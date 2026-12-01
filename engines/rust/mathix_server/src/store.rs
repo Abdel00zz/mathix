@@ -180,39 +180,7 @@ impl Store {
         }
     }
 
-    /* ── Authentification & secret interne ───────────────────────────────── */
-
-    pub fn get_admin_auth(&self) -> Option<Value> {
-        let db = self.read_db();
-        let v = db.get("adminAuth")?;
-        if v.is_object() {
-            Some(v.clone())
-        } else {
-            None
-        }
-    }
-
-    pub fn claim_admin_auth(&self, record: Value) -> bool {
-        let mut db = self.write_db();
-        if db.get("adminAuth").map(Value::is_object).unwrap_or(false) {
-            return false;
-        }
-        if let Some(m) = db.as_object_mut() {
-            m.insert("adminAuth".into(), record);
-        }
-        self.persist_locked(&db);
-        true
-    }
-
-    pub fn update_admin_auth(&self, record: Value) -> bool {
-        let mut db = self.write_db();
-        if let Some(m) = db.as_object_mut() {
-            m.insert("adminAuth".into(), record);
-            self.persist_locked(&db);
-            return true;
-        }
-        false
-    }
+    /* ── Secret de signature interne ─────────────────────────────────────── */
 
     pub fn get_or_create_token_secret<F: FnOnce() -> String>(&self, gen: F) -> String {
         {

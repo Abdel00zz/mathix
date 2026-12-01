@@ -48,7 +48,6 @@ export function getPersistenceMode() {
   return 'memory';
 }
 
-export const hasDurableKV = getKvConfig().enabled;
 export const persistenceMode = getPersistenceMode();
 
 const P = 'mathix:v2:';
@@ -57,7 +56,6 @@ const K_PUB_REV = `${P}pub_rev`;
 const K_EVENTS = `${P}events`;
 const K_STUDENTS_META = `${P}students_meta`;
 const K_ST_REV = `${P}st_rev`;
-const K_ADMIN_AUTH = `${P}admin_auth`;
 const K_STUDENT_ACCOUNTS = `${P}student_accounts`;
 const K_TOKEN_SECRET = `${P}token_secret`;
 
@@ -84,7 +82,6 @@ const mem = globalThis.__MATHIX_CLOUD_DB || (globalThis.__MATHIX_CLOUD_DB = {
   studentsMeta: {},
   stRev: {},
   events: [],
-  adminAuth: null,
   studentAccounts: {},
   tokenSecret: null,
   publicDocCache: { data: null, fetchedAt: 0 },
@@ -92,7 +89,7 @@ const mem = globalThis.__MATHIX_CLOUD_DB || (globalThis.__MATHIX_CLOUD_DB = {
   fsSummariesCache: { list: null, fetchedAt: 0 },
 });
 
-export async function kvPipeline(commands) {
+async function kvPipeline(commands) {
   const { url, token } = getKvConfig();
   const res = await fetch(`${url}/pipeline`, {
     method: 'POST',
@@ -246,57 +243,6 @@ export async function pingStore() {
     pubRev,
     latencyMs: Date.now() - t0,
   };
-}
-
-/* ── Authentification Admin & Révocation / Rate-limit distribués (Redis) ── */
-
-export async function getAdminAuthRecord() {
-  if (getKvConfig().enabled) {
-    const raw = await kvCmd(['GET', K_ADMIN_AUTH]);
-    const parsed = safeJsonParse(raw, null);
-    if (parsed) return parsed;
-  }
-  if (isServiceAccountConfigured()) {
-    const st = await readFirestoreAdminState({ force: true });
-    if (isPlainObject(st?.adminAuth)) {
-      mem.adminAuth = st.adminAuth;
-      return st.adminAuth;
-    }
-  }
-  return mem.adminAuth;
-}
-
-export async function claimAdminAuthRecord(record) {
-  if (getKvConfig().enabled) {
-    const res = await kvCmd(['SET', K_ADMIN_AUTH, JSON.stringify(record), 'NX']);
-    if (res !== 'OK') return false;
-    if (isServiceAccountConfigured()) {
-      await patchFirestoreAdminState({ adminAuth: record }).catch(() => {});
-    }
-    mem.adminAuth = record;
-    return true;
-  }
-  if (isServiceAccountConfigured()) {
-    const st = await readFirestoreAdminState({ force: true });
-    if (isPlainObject(st?.adminAuth)) return false;
-    await patchFirestoreAdminState({ adminAuth: record });
-    mem.adminAuth = record;
-    return true;
-  }
-  if (mem.adminAuth) return false;
-  mem.adminAuth = record;
-  return true;
-}
-
-export async function updateAdminAuthRecord(record) {
-  mem.adminAuth = record;
-  if (getKvConfig().enabled) {
-    await kvCmd(['SET', K_ADMIN_AUTH, JSON.stringify(record)]);
-  }
-  if (isServiceAccountConfigured()) {
-    await patchFirestoreAdminState({ adminAuth: record }).catch(() => {});
-  }
-  return true;
 }
 
 /* ── Comptes élèves (Téléphone + Nom + Prénom + Mot de passe) ───────────── */

@@ -54,8 +54,11 @@ if (fs.existsSync('engines/mathix_app.wasm')) {
 
 if (fs.existsSync('engines/mathix_admin.wasm')) {
   const adminWasm = fs.readFileSync('engines/mathix_admin.wasm', 'utf8');
-  if (adminWasm.includes('mathplus-admin-2026')) {
-    console.error('✗ Erreur de sécurité : un mot de passe codé en dur a été détecté dans engines/mathix_admin.wasm !');
+  if (
+    adminWasm.includes('mathplus-admin-2026') ||
+    adminWasm.includes('7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c')
+  ) {
+    console.error('✗ Erreur de sécurité : un secret admin codé en dur a été détecté dans engines/mathix_admin.wasm !');
     process.exit(1);
   }
   console.log('  ✓ Zéro secret codé en dur vérifié sur engines/mathix_admin.wasm');
@@ -103,11 +106,8 @@ if (withDist) {
   // KaTeX local (CSS, JS, polices woff2)
   copyDir('vendor/katex');
 
-  // Données JSON + illustrations + icônes PWA (exclut les pièces jointes dev public/assets/aistudio)
-  copyDir('public', path.join(DIST, 'public'), (srcPath) => {
-    const norm = srcPath.replace(/\\/g, '/');
-    return norm === 'public/assets/aistudio' || norm.startsWith('public/assets/aistudio/');
-  });
+  // Données JSON + illustrations + icônes PWA
+  copyDir('public');
 
   // Statistiques rapides de dist/
   let files = 0;

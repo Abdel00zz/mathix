@@ -76,7 +76,6 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
         None => String::new(),
     };
 
-    let is_setup = st.auth_mode == "setup";
     let is_disabled = st.auth_loading || locked.is_some();
     let disabled = if is_disabled { " disabled" } else { "" };
     let ico_eye = icon("eye", 17, "");
@@ -92,57 +91,14 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
           <div class="skeleton" style="height:42px;border-radius:10px;margin-top:12px"></div>
         </div>"##
             .to_string()
-    } else if is_setup {
-        format!(
-            r##"<p class="adm-login-sub">Première configuration : définissez un code robuste (10 caractères minimum). Il est haché côté serveur.</p>
-            <form id="adm-claim-form" class="adm-login-form" data-action="admin-claim" novalidate>
-              <div class="adm-fld-grp">
-                <label class="adm-fld-lbl" for="adm-pass">Nouveau code d’accès</label>
-                <div class="adm-pass-wrap">
-                  <input id="adm-pass" class="adm-pass-inp" name="pass" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="Minimum 10 caractères…" required autofocus{disabled} />
-                  <button type="button" class="adm-pass-eye" data-toggle-pass="adm-pass" aria-label="Afficher le code" aria-pressed="false" title="Afficher / Masquer">
-                    <span class="adm-eye-show">{ico_eye}</span>
-                    <span class="adm-eye-hide" hidden>{ico_eye_off}</span>
-                  </button>
-                </div>
-                <div class="adm-strength" id="adm-strength" data-score="0" aria-live="polite">
-                  <div class="adm-strength__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                  <span class="adm-strength__txt" id="adm-strength-txt">Saisissez au moins 10 caractères</span>
-                </div>
-                <ul class="adm-rules" id="adm-rules" aria-label="Exigences de sécurité">
-                  <li data-rule="len">10+ car.</li>
-                  <li data-rule="case">Maj. &amp; min.</li>
-                  <li data-rule="num">Chiffre / symbole</li>
-                </ul>
-              </div>
-              <div class="adm-fld-grp">
-                <label class="adm-fld-lbl" for="adm-pass-confirm">Confirmer le code</label>
-                <div class="adm-pass-wrap">
-                  <input id="adm-pass-confirm" class="adm-pass-inp" name="confirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="Répétez le code…" required{disabled} />
-                  <button type="button" class="adm-pass-eye" data-toggle-pass="adm-pass-confirm" aria-label="Afficher la confirmation" aria-pressed="false" title="Afficher / Masquer">
-                    <span class="adm-eye-show">{ico_eye}</span>
-                    <span class="adm-eye-hide" hidden>{ico_eye_off}</span>
-                  </button>
-                </div>
-              </div>
-              <p class="adm-caps" id="adm-caps-warn" hidden role="status">Verr. Maj activé</p>
-              {err_html}
-              <button class="adm-submit" type="submit"{disabled}>{ico_shield}<span>{btn_lbl}</span></button>
-            </form>"##,
-            btn_lbl = if st.auth_loading {
-                "Initialisation…"
-            } else {
-                "Initialiser la console"
-            },
-        )
     } else {
         format!(
-            r##"<p class="adm-login-sub">Accès réservé à l’équipe éditoriale Mathix.</p>
+            r##"<p class="adm-login-sub">Saisissez le code d’accès exclusif pour ouvrir la console.</p>
             <form id="adm-login-form" class="adm-login-form" data-action="admin-login" novalidate>
               <div class="adm-fld-grp">
                 <label class="adm-fld-lbl" for="adm-pass">Code d’accès</label>
                 <div class="adm-pass-wrap">
-                  <input id="adm-pass" class="adm-pass-inp" name="pass" type="password" maxlength="128" autocomplete="current-password" placeholder="Saisissez votre code…" required autofocus{disabled} />
+                  <input id="adm-pass" class="adm-pass-inp" name="pass" type="password" inputmode="numeric" maxlength="128" autocomplete="current-password" placeholder="Code d’accès…" required autofocus{disabled} />
                   <button type="button" class="adm-pass-eye" data-toggle-pass="adm-pass" aria-label="Afficher le code" aria-pressed="false" title="Afficher / Masquer">
                     <span class="adm-eye-show">{ico_eye}</span>
                     <span class="adm-eye-hide" hidden>{ico_eye_off}</span>
@@ -180,7 +136,7 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
               {theme_btn}
             </header>
 
-            <h1 id="adm-login-title" class="adm-login-title">{title}</h1>
+            <h1 id="adm-login-title" class="adm-login-title">Connexion sécurisée</h1>
             {form_html}
 
             <footer class="adm-login-foot">
@@ -195,11 +151,6 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
             </footer>
           </section>
         </main>"##,
-        title = if is_setup {
-            "Initialiser l’accès"
-        } else {
-            "Connexion sécurisée"
-        },
     )
 }
 
@@ -269,18 +220,6 @@ pub fn render_admin_shell(
 
     let is_studio = st.tab == "studio";
 
-    let change_pass_btn = if st.auth_mode == "claimed" {
-        format!(
-            r##"<button type="button" class="adm-sb__item" data-action="admin-passcode-modal" data-tip="Changer le code">
-                <span class="adm-sb__ico">{ico_sh}</span>
-                <span class="adm-sb__lbl">Changer le code</span>
-              </button>"##,
-            ico_sh = icon("shield", 16, ""),
-        )
-    } else {
-        String::new()
-    };
-
     let session_btn = match st.session_expires_at {
         Some(exp) if exp > 0 => {
             let rem = if now_ms > 0 { fmt_session_remaining(exp, now_ms) } else { "4h00".into() };
@@ -329,7 +268,6 @@ pub fn render_admin_shell(
                 <span class="adm-sb__ico">{ico_ext}</span>
                 <span class="adm-sb__lbl">Vue élève</span>
               </a>
-              {change_pass_btn}
               <button type="button" class="adm-sb__item" data-action="admin-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" data-tip="{th_lbl}" title="{th_lbl}" aria-label="{th_lbl}">
                 <span class="adm-sb__ico" data-theme-icon="1">{ico_th}</span>
                 <span class="adm-sb__lbl">{th_lbl}</span>
@@ -1108,20 +1046,6 @@ pub fn audit_classes_local(
         }
     }
     reports
-}
-
-pub fn render_passcode_modal() -> String {
-    r##"<form id="adm-passcode-form" data-action="admin-passcode-submit">
-      <p class="body-muted" style="margin:0 0 14px;font-size:13px">Le nouveau code doit comporter 10 à 128 caractères et combiner au moins 3 types (minuscules, majuscules, chiffres, symboles).</p>
-      <label class="fld">Code actuel<input name="current" type="password" autocomplete="current-password" required maxlength="128" /></label>
-      <label class="fld">Nouveau code<input name="next" type="password" autocomplete="new-password" required minlength="10" maxlength="128" /></label>
-      <label class="fld">Confirmer le nouveau code<input name="confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128" /></label>
-      <div class="row" style="margin-top:16px">
-        <button type="button" class="btn" data-action="modal-close">Annuler</button>
-        <button type="submit" class="btn primary">Mettre à jour</button>
-      </div>
-    </form>"##
-        .into()
 }
 
 pub fn render_media_modal(items: &[Value], loading: bool, root_prefix: &str) -> String {

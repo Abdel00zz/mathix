@@ -19,9 +19,9 @@ use std::time::{Instant, UNIX_EPOCH};
 
 use auth::{
     authenticate_passcode, authenticate_student_phone, build_student_cookie_header,
-    change_admin_passcode, claim_first_run, get_auth_status, get_student_auth_status,
-    refresh_admin_token, refresh_student_token, register_student_phone, revoke_student_request,
-    verify_admin_request, verify_student_request, RateLimiter,
+    get_auth_status, get_student_auth_status, refresh_admin_token, refresh_student_token,
+    register_student_phone, revoke_student_request, verify_admin_request, verify_student_request,
+    RateLimiter,
 };
 use http::{
     compute_weak_etag, etag_matches, is_same_origin_request, mime_for_path, read_request,
@@ -551,80 +551,17 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
                 }
                 return;
             }
-            if action == "change-passcode" {
-                let current_pass = body
-                    .get("currentPasscode")
-                    .or_else(|| body.get("current"))
-                    .and_then(Value::as_str)
-                    .unwrap_or("");
-                let new_pass = body
-                    .get("newPasscode")
-                    .or_else(|| body.get("passcode"))
-                    .and_then(Value::as_str)
-                    .unwrap_or("");
-                match change_admin_passcode(req, current_pass, new_pass, &state.store) {
-                    Ok((token, expires_at, mode)) => {
-                        state.rate_limiter.clear(&ip);
-                        state.store.log_event(
-                            "admin-passcode-change",
-                            "Code administrateur mis à jour",
-                            "admin",
-                        );
-                        write_json(
-                            stream,
-                            method,
-                            200,
-                            &json!({
-                                "ok": true,
-                                "backend": "rust",
-                                "persistence": "file",
-                                "mode": mode,
-                                "token": token,
-                                "expiresAt": expires_at
-                            })
-                            .to_string(),
-                        );
-                    }
-                    Err((status, msg)) => {
-                        let (rem, lock_sec) = if status == 401 {
-                            state.rate_limiter.record_failure(&ip)
-                        } else {
-                            (6, None)
-                        };
-                        let mut payload = json!({ "ok": false, "error": msg });
-                        if status == 401 {
-                            if let Some(m) = payload.as_object_mut() {
-                                m.insert("remainingAttempts".into(), json!(rem));
-                                if let Some(sec) = lock_sec {
-                                    m.insert("retryAfterSec".into(), json!(sec));
-                                }
-                            }
-                        }
-                        write_json(stream, method, status, &payload.to_string());
-                    }
-                }
-                return;
-            }
             let pass = body
                 .get("passcode")
                 .or_else(|| body.get("pass"))
                 .and_then(Value::as_str)
                 .unwrap_or("");
-            let res = if action == "claim" {
-                claim_first_run(pass, &state.store)
-            } else {
-                authenticate_passcode(pass, &state.store)
-            };
-            match res {
+            match authenticate_passcode(pass, &state.store) {
                 Ok((token, expires_at, mode)) => {
                     state.rate_limiter.clear(&ip);
                     state.store.log_event(
-                        if action == "claim" { "admin-setup" } else { "admin-login" },
-                        if action == "claim" {
-                            "Accès administrateur initialisé"
-                        } else {
-                            "Connexion console administration"
-                        },
+                        "admin-login",
+                        "Connexion console administration",
                         "admin",
                     );
                     write_json(
@@ -1165,12 +1102,10 @@ fn is_allowed_static_path(pathname: &str) -> bool {
             | "/robots.txt"
             | "/favicon.svg"
             | "/icon-maskable.svg"
-            | "/logo.png"
+            | "/icon-512.png"
             | "/admin/index.html"
             | "/engines/mathix_app.wasm"
             | "/engines/mathix_admin.wasm"
-            | "/engines/math_engine.wasm"
-            | "/engines/json_engine.wasm"
     ) {
         return true;
     }

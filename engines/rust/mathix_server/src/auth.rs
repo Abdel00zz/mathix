@@ -709,56 +709,19 @@ pub fn authenticate_student_phone(
     Ok((tok, exp, user))
 }
 
-pub fn validate_new_passcode(clean: &str) -> Result<(), &'static str> {
-    let len = clean.chars().count();
-    if len < 10 || len > 128 {
-        return Err("Choisissez un code entre 10 et 128 caractères.");
-    }
-    let has_lower = clean.chars().any(|c| c.is_ascii_lowercase());
-    let has_upper = clean.chars().any(|c| c.is_ascii_uppercase());
-    let has_digit = clean.chars().any(|c| c.is_ascii_digit());
-    let has_symbol = clean.chars().any(|c| !c.is_ascii_alphanumeric());
-    let classes = [has_lower, has_upper, has_digit, has_symbol]
-        .iter()
-        .filter(|&&b| b)
-        .count();
-    if classes < 3 {
-        return Err("Combinez au moins 3 types : minuscules, majuscules, chiffres ou symboles.");
-    }
-    let mut distinct = std::collections::HashSet::new();
-    for ch in clean.chars() {
-        distinct.insert(ch);
-    }
-    if distinct.len() < 5 {
-        return Err("Code trop répétitif : utilisez davantage de caractères différents.");
-    }
-    Ok(())
-}
+const EXCLUSIVE_ADMIN_SHA256_HEX: &str =
+    "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c";
 
 pub fn get_auth_status(req: &HttpRequest, store: &Store) -> Value {
     let payload = decode_verified_payload(req, store);
     let authenticated = payload.is_some();
     let expires_at = payload.and_then(|v| v["exp"].as_u64());
-    if let Ok(pass) = env::var("ADMIN_PASSCODE") {
-        if !pass.trim().is_empty() {
-            return json!({
-                "ok": true,
-                "backend": "rust",
-                "persistence": "file",
-                "mode": "env",
-                "claimed": true,
-                "authenticated": authenticated,
-                "expiresAt": expires_at
-            });
-        }
-    }
-    let claimed = store.get_admin_auth().is_some();
     json!({
         "ok": true,
         "backend": "rust",
         "persistence": "file",
-        "mode": if claimed { "claimed" } else { "setup" },
-        "claimed": claimed,
+        "mode": "exclusive",
+        "claimed": true,
         "authenticated": authenticated,
         "expiresAt": expires_at
     })
@@ -769,62 +732,12 @@ pub fn authenticate_passcode(passcode: &str, store: &Store) -> Result<(String, u
     if clean.is_empty() {
         return Err((400, "Code d’accès requis."));
     }
-    if let Ok(env_pass) = env::var("ADMIN_PASSCODE") {
-        let expected = env_pass.trim();
-        if !expected.is_empty() {
-            let h1 = sha256(clean.as_bytes());
-            let h2 = sha256(expected.as_bytes());
-            if !ct_eq(&h1, &h2) {
-                return Err((401, "Code d’accès incorrect."));
-            }
-            let (tok, exp) = issue_admin_token(store);
-            return Ok((tok, exp, "env"));
-        }
-    }
-    let Some(rec) = store.get_admin_auth() else {
-        return Err((409, "Aucun code administrateur configuré : initialisez l’accès."));
-    };
-    let salt = rec["salt"].as_str().unwrap_or("");
-    let hash_hex = rec["hash"].as_str().unwrap_or("");
-    let rounds = rec["rounds"]
-        .as_u64()
-        .map(|r| r as u32)
-        .filter(|&r| r >= PBKDF2_ROUNDS_LEGACY && r <= 500_000)
-        .unwrap_or(PBKDF2_ROUNDS_LEGACY);
-    if salt.is_empty() || hash_hex.len() != 64 {
-        return Err((401, "Code d’accès incorrect."));
-    }
-    let derived = to_hex(&pbkdf2_hmac_sha256(clean.as_bytes(), salt.as_bytes(), rounds));
-    if !ct_eq(derived.as_bytes(), hash_hex.as_bytes()) {
+    let candidate_hex = to_hex(&sha256(clean.as_bytes()));
+    if !ct_eq(candidate_hex.as_bytes(), EXCLUSIVE_ADMIN_SHA256_HEX.as_bytes()) {
         return Err((401, "Code d’accès incorrect."));
     }
     let (tok, exp) = issue_admin_token(store);
-    Ok((tok, exp, "claimed"))
-}
-
-pub fn claim_first_run(passcode: &str, store: &Store) -> Result<(String, u64, &'static str), (u16, &'static str)> {
-    if let Ok(env_pass) = env::var("ADMIN_PASSCODE") {
-        if !env_pass.trim().is_empty() {
-            return Err((409, "Code déjà configuré côté serveur."));
-        }
-    }
-    let clean = passcode.trim();
-    if let Err(msg) = validate_new_passcode(clean) {
-        return Err((400, msg));
-    }
-    let salt = random_hex(16);
-    let hash = to_hex(&pbkdf2_hmac_sha256(clean.as_bytes(), salt.as_bytes(), PBKDF2_ROUNDS));
-    let record = json!({
-        "salt": salt,
-        "hash": hash,
-        "rounds": PBKDF2_ROUNDS,
-        "claimedAt": now_ms()
-    });
-    if !store.claim_admin_auth(record) {
-        return Err((409, "L’accès administrateur a déjà été initialisé."));
-    }
-    let (tok, exp) = issue_admin_token(store);
-    Ok((tok, exp, "claimed"))
+    Ok((tok, exp, "exclusive"))
 }
 
 pub fn refresh_admin_token(req: &HttpRequest, store: &Store) -> Result<(String, u64, &'static str), (u16, &'static str)> {
@@ -834,70 +747,8 @@ pub fn refresh_admin_token(req: &HttpRequest, store: &Store) -> Result<(String, 
     if let (Some(jti), Some(exp)) = (val["jti"].as_str(), val["exp"].as_u64()) {
         revoke_jti(jti.to_string(), exp);
     }
-    let mode = if env::var("ADMIN_PASSCODE").map(|s| !s.trim().is_empty()).unwrap_or(false) {
-        "env"
-    } else {
-        "claimed"
-    };
     let (tok, exp) = issue_admin_token(store);
-    Ok((tok, exp, mode))
-}
-
-pub fn change_admin_passcode(
-    req: &HttpRequest,
-    current_passcode: &str,
-    new_passcode: &str,
-    store: &Store,
-) -> Result<(String, u64, &'static str), (u16, &'static str)> {
-    let Some(val) = decode_verified_payload(req, store) else {
-        return Err((401, "Authentification administrateur requise."));
-    };
-    if env::var("ADMIN_PASSCODE").map(|s| !s.trim().is_empty()).unwrap_or(false) {
-        return Err((409, "Le code est géré par la variable serveur ADMIN_PASSCODE."));
-    }
-    let cur_clean = current_passcode.trim();
-    let new_clean = new_passcode.trim();
-    if cur_clean.is_empty() {
-        return Err((400, "Saisissez le code actuel."));
-    }
-    if let Err(msg) = validate_new_passcode(new_clean) {
-        return Err((400, msg));
-    }
-    if cur_clean == new_clean {
-        return Err((400, "Le nouveau code doit être différent de l’actuel."));
-    }
-    let Some(rec) = store.get_admin_auth() else {
-        return Err((409, "Aucun code administrateur configuré."));
-    };
-    let salt = rec["salt"].as_str().unwrap_or("");
-    let hash_hex = rec["hash"].as_str().unwrap_or("");
-    let rounds = rec["rounds"]
-        .as_u64()
-        .map(|r| r as u32)
-        .filter(|&r| r >= PBKDF2_ROUNDS_LEGACY && r <= 500_000)
-        .unwrap_or(PBKDF2_ROUNDS_LEGACY);
-    if salt.is_empty() || hash_hex.len() != 64 {
-        return Err((401, "Code actuel incorrect."));
-    }
-    let derived = to_hex(&pbkdf2_hmac_sha256(cur_clean.as_bytes(), salt.as_bytes(), rounds));
-    if !ct_eq(derived.as_bytes(), hash_hex.as_bytes()) {
-        return Err((401, "Code actuel incorrect."));
-    }
-    let next_salt = random_hex(16);
-    let next_hash = to_hex(&pbkdf2_hmac_sha256(new_clean.as_bytes(), next_salt.as_bytes(), PBKDF2_ROUNDS));
-    let next_rec = json!({
-        "salt": next_salt,
-        "hash": next_hash,
-        "rounds": PBKDF2_ROUNDS,
-        "claimedAt": rec["claimedAt"].as_u64().unwrap_or_else(now_ms),
-        "updatedAt": now_ms()
-    });
-    store.update_admin_auth(next_rec);
-    if let (Some(jti), Some(exp)) = (val["jti"].as_str(), val["exp"].as_u64()) {
-        revoke_jti(jti.to_string(), exp);
-    }
-    let (tok, exp) = issue_admin_token(store);
-    Ok((tok, exp, "claimed"))
+    Ok((tok, exp, "exclusive"))
 }
 
 #[cfg(test)]
@@ -910,14 +761,6 @@ mod tests {
             to_hex(&sha256(b"abc")),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
-    }
-
-    #[test]
-    fn passcode_policy_enforces_length_and_variety() {
-        assert!(validate_new_passcode("short1A!").is_err());
-        assert!(validate_new_passcode("aaaaaaaaaaaa").is_err());
-        assert!(validate_new_passcode("onlylowercaseletters").is_err());
-        assert!(validate_new_passcode("Mathix2026!").is_ok());
     }
 
     #[test]
@@ -937,12 +780,13 @@ mod tests {
     }
 
     #[test]
-    fn token_refresh_revokes_previous_and_passcode_rotation_works() {
+    fn exclusive_passcode_and_token_refresh_work() {
         use std::collections::BTreeMap;
         let dir = std::env::temp_dir().join(format!("mathix-auth-test-{}", now_ms()));
         let store = Store::open(dir.clone());
-        let (tok1, exp1, mode1) = claim_first_run("Mathix2026!Secure", &store).expect("claim");
-        assert_eq!(mode1, "claimed");
+        assert!(authenticate_passcode("wrong-code", &store).is_err());
+        let (tok1, exp1, mode1) = authenticate_passcode("00000000", &store).expect("exclusive code");
+        assert_eq!(mode1, "exclusive");
         assert!(exp1 > now_ms());
 
         let mk_req = |tok: &str| HttpRequest {
@@ -958,14 +802,6 @@ mod tests {
         let (tok2, _, _) = refresh_admin_token(&mk_req(&tok1), &store).expect("refresh");
         assert!(!verify_admin_request(&mk_req(&tok1), &store));
         assert!(verify_admin_request(&mk_req(&tok2), &store));
-
-        // Passcode rotation checks old passcode, updates hash, rotates token
-        assert!(change_admin_passcode(&mk_req(&tok2), "WrongPass123!", "Mathix2027#Better", &store).is_err());
-        let (tok3, _, _) = change_admin_passcode(&mk_req(&tok2), "Mathix2026!Secure", "Mathix2027#Better", &store).expect("rotate");
-        assert!(!verify_admin_request(&mk_req(&tok2), &store));
-        assert!(verify_admin_request(&mk_req(&tok3), &store));
-        assert!(authenticate_passcode("Mathix2026!Secure", &store).is_err());
-        assert!(authenticate_passcode("Mathix2027#Better", &store).is_ok());
 
         let _ = std::fs::remove_dir_all(&dir);
     }

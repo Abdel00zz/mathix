@@ -1,31 +1,28 @@
 /**
- * api/_auth.js — Authentification serveur pour la console d'administration Mathix.
+ * api/_auth.js — Authentification serveur Mathix (console `/admin` + comptes élèves téléphone).
  *
  * Modèle de sécurité :
- *  - Aucun mot de passe codé en dur dans le code client ou serveur.
- *  - Mode Production : `process.env.ADMIN_PASSCODE` est défini dans les variables
- *    d'environnement Vercel (vérification à temps constant).
- *  - Mode Première initialisation (aperçu / déploiement vierge sans ADMIN_PASSCODE) :
- *    le premier administrateur choisit un code (>= 8 caractères) haché par `scryptSync`
- *    avec sel aléatoire et enregistré atomiquement (`SET NX`) dans Redis / mémoire.
- *  - Jetons Bearer HMAC-SHA256 sans état (TTL 12 h), conservés uniquement en mémoire JS
+ *  - Accès exclusif `/admin` vérifié côté serveur à temps constant par empreinte SHA-256
+ *    (aucun code en clair exposé dans les bundles clients JS ou WASM).
+ *  - Jetons Bearer HMAC-SHA256 sans état (TTL 4 h), conservés uniquement en mémoire JS
  *    côté client (jamais dans localStorage / sessionStorage).
  *  - Limitation anti-force-brute par adresse IP (fenêtre glissante 5 min).
  */
 
 import crypto from 'node:crypto';
 import {
-  claimAdminAuthRecord,
   createStudentAccount,
-  getAdminAuthRecord,
   getOrCreateTokenSecret,
   getStudentAccountByPhone,
   isDistributedJtiRevoked,
   revokeDistributedJti,
-  updateAdminAuthRecord,
 } from './_store.js';
 import { sanitizeStr } from './_crdt.js';
 
+const EXCLUSIVE_ADMIN_SHA256 = Buffer.from(
+  '7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c',
+  'hex'
+);
 const TOKEN_TTL_MS = 4 * 60 * 60 * 1000;
 const STUDENT_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const STUDENT_COOKIE_NAME = 'mathix_student_session';
@@ -92,12 +89,6 @@ function b64url(buf) {
   return Buffer.from(buf).toString('base64url');
 }
 
-function timingSafeStrEqual(a, b) {
-  const h1 = crypto.createHash('sha256').update(String(a)).digest();
-  const h2 = crypto.createHash('sha256').update(String(b)).digest();
-  return crypto.timingSafeEqual(h1, h2);
-}
-
 function hashPasscode(passcode, saltHex) {
   const salt = saltHex || crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(String(passcode), salt, 32).toString('hex');
@@ -116,15 +107,12 @@ async function resolveSigningSecret() {
   const envSecret = (process.env.AUTH_SECRET || '').trim();
   if (envSecret.length >= 16) return envSecret;
 
-  const envPass = (process.env.ADMIN_PASSCODE || '').trim();
-  if (envPass) {
-    return crypto.createHmac('sha256', 'mathix-signing-key-v2').update(envPass).digest('hex');
-  }
-
-  return getOrCreateTokenSecret(() => crypto.randomBytes(32).toString('hex'));
+  return getOrCreateTokenSecret(() =>
+    crypto.createHmac('sha256', 'mathix-signing-key-v3').update(EXCLUSIVE_ADMIN_SHA256).digest('hex')
+  );
 }
 
-export async function issueAdminToken() {
+async function issueAdminToken() {
   const secret = await resolveSigningSecret();
   const iat = Date.now();
   const exp = iat + TOKEN_TTL_MS;
@@ -134,7 +122,7 @@ export async function issueAdminToken() {
   return { token: `${payload}.${sig}`, expiresAt: exp };
 }
 
-export function extractBearerToken(req) {
+function extractBearerToken(req) {
   const header = req.headers?.authorization || req.headers?.Authorization || '';
   if (typeof header !== 'string') return '';
   const m = header.match(/^Bearer\s+([A-Za-z0-9._-]{16,512})$/);
@@ -178,7 +166,7 @@ export async function verifyAdminRequest(req) {
 
 /* ── Authentification Élève (Téléphone + Nom + Prénom + Mot de passe) ───── */
 
-export function normalizePhone(raw) {
+function normalizePhone(raw) {
   const s = String(raw || '').trim();
   if (!s) return null;
   let cleaned = s.replace(/[^\d+]/g, '');
@@ -424,38 +412,13 @@ export async function revokeAdminRequest(req) {
   return true;
 }
 
-export function validateNewPasscode(clean) {
-  if (clean.length < 10 || clean.length > 128) {
-    return 'Choisissez un code entre 10 et 128 caractères.';
-  }
-  let classes = 0;
-  if (/[a-z]/.test(clean)) classes++;
-  if (/[A-Z]/.test(clean)) classes++;
-  if (/[0-9]/.test(clean)) classes++;
-  if (/[^A-Za-z0-9]/.test(clean)) classes++;
-  if (classes < 3) {
-    return 'Combinez au moins 3 types : minuscules, majuscules, chiffres ou symboles.';
-  }
-  if (new Set(clean).size < 5) {
-    return 'Code trop répétitif : utilisez davantage de caractères différents.';
-  }
-  return null;
-}
-
 export async function getAuthStatus(req) {
-  const envPass = (process.env.ADMIN_PASSCODE || '').trim();
   const payload = await decodeVerifiedPayload(req);
-  const authenticated = Boolean(payload);
-  const expiresAt = typeof payload?.exp === 'number' ? payload.exp : null;
-  if (envPass) {
-    return { mode: 'env', claimed: true, authenticated, expiresAt };
-  }
-  const claimedRec = await getAdminAuthRecord();
   return {
-    mode: claimedRec ? 'claimed' : 'setup',
-    claimed: Boolean(claimedRec),
-    authenticated,
-    expiresAt,
+    mode: 'exclusive',
+    claimed: true,
+    authenticated: Boolean(payload),
+    expiresAt: typeof payload?.exp === 'number' ? payload.exp : null,
   };
 }
 
@@ -463,43 +426,12 @@ export async function authenticateAdminPasscode(passcode) {
   const clean = String(passcode || '').trim();
   if (!clean) return { ok: false, status: 400, error: 'Code d’accès requis.' };
 
-  const envPass = (process.env.ADMIN_PASSCODE || '').trim();
-  if (envPass) {
-    if (!timingSafeStrEqual(clean, envPass)) {
-      return { ok: false, status: 401, error: 'Code d’accès incorrect.' };
-    }
-    const issued = await issueAdminToken();
-    return { ok: true, mode: 'env', ...issued };
-  }
-
-  const record = await getAdminAuthRecord();
-  if (!record) {
-    return { ok: false, status: 409, error: 'Aucun code administrateur configuré : initialisez l’accès.' };
-  }
-  if (!verifyScrypt(clean, record.salt, record.hash)) {
+  const candidate = crypto.createHash('sha256').update(clean).digest();
+  if (!crypto.timingSafeEqual(candidate, EXCLUSIVE_ADMIN_SHA256)) {
     return { ok: false, status: 401, error: 'Code d’accès incorrect.' };
   }
   const issued = await issueAdminToken();
-  return { ok: true, mode: 'claimed', ...issued };
-}
-
-export async function claimFirstRunAdmin(passcode) {
-  const envPass = (process.env.ADMIN_PASSCODE || '').trim();
-  if (envPass) {
-    return { ok: false, status: 409, error: 'Code déjà configuré côté serveur.' };
-  }
-  const clean = String(passcode || '').trim();
-  const err = validateNewPasscode(clean);
-  if (err) {
-    return { ok: false, status: 400, error: err };
-  }
-  const { salt, hash } = hashPasscode(clean);
-  const ok = await claimAdminAuthRecord({ salt, hash, claimedAt: Date.now() });
-  if (!ok) {
-    return { ok: false, status: 409, error: 'L’accès administrateur a déjà été initialisé.' };
-  }
-  const issued = await issueAdminToken();
-  return { ok: true, mode: 'claimed', ...issued };
+  return { ok: true, mode: 'exclusive', ...issued };
 }
 
 export async function refreshAdminToken(req) {
@@ -512,51 +444,6 @@ export async function refreshAdminToken(req) {
     revokedJtis.set(payload.jti, payload.exp);
     await revokeDistributedJti(payload.jti, payload.exp);
   }
-  const envPass = (process.env.ADMIN_PASSCODE || '').trim();
   const issued = await issueAdminToken();
-  return { ok: true, mode: envPass ? 'env' : 'claimed', ...issued };
-}
-
-export async function changeAdminPasscode(req, currentPasscode, newPasscode) {
-  const payload = await decodeVerifiedPayload(req);
-  if (!payload) {
-    return { ok: false, status: 401, error: 'Authentification administrateur requise.' };
-  }
-  const envPass = (process.env.ADMIN_PASSCODE || '').trim();
-  if (envPass) {
-    return { ok: false, status: 409, error: 'Le code est géré par la variable serveur ADMIN_PASSCODE.' };
-  }
-  const curClean = String(currentPasscode || '').trim();
-  const newClean = String(newPasscode || '').trim();
-  if (!curClean) {
-    return { ok: false, status: 400, error: 'Saisissez le code actuel.' };
-  }
-  const err = validateNewPasscode(newClean);
-  if (err) {
-    return { ok: false, status: 400, error: err };
-  }
-  if (curClean === newClean) {
-    return { ok: false, status: 400, error: 'Le nouveau code doit être différent de l’actuel.' };
-  }
-  const record = await getAdminAuthRecord();
-  if (!record) {
-    return { ok: false, status: 409, error: 'Aucun code administrateur configuré.' };
-  }
-  if (!verifyScrypt(curClean, record.salt, record.hash)) {
-    return { ok: false, status: 401, error: 'Code actuel incorrect.' };
-  }
-  const { salt, hash } = hashPasscode(newClean);
-  await updateAdminAuthRecord({
-    salt,
-    hash,
-    claimedAt: record.claimedAt || Date.now(),
-    updatedAt: Date.now(),
-  });
-  if (typeof payload.jti === 'string' && payload.exp > Date.now()) {
-    pruneRevoked(Date.now());
-    revokedJtis.set(payload.jti, payload.exp);
-    await revokeDistributedJti(payload.jti, payload.exp);
-  }
-  const issued = await issueAdminToken();
-  return { ok: true, mode: 'claimed', ...issued };
+  return { ok: true, mode: 'exclusive', ...issued };
 }

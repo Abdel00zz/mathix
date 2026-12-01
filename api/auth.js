@@ -2,9 +2,7 @@ import {
   authenticateAdminPasscode,
   authenticateStudentPhone,
   buildStudentCookieHeader,
-  changeAdminPasscode,
   checkAuthRateLimit,
-  claimFirstRunAdmin,
   clearAuthFailures,
   getAuthStatus,
   getStudentAuthStatus,
@@ -129,36 +127,8 @@ export default async function handler(req, res) {
         });
       }
 
-      if (action === 'change-passcode') {
-        const curPass = String(body?.currentPasscode ?? body?.current ?? '');
-        const newPass = String(body?.newPasscode ?? body?.passcode ?? '');
-        const changed = await changeAdminPasscode(req, curPass, newPass);
-        if (!changed.ok) {
-          if (changed.status === 401) {
-            const fail = recordAuthFailure(req);
-            const bodyErr = { ok: false, error: changed.error, remainingAttempts: fail.remainingAttempts };
-            if (fail.retryAfterSec) bodyErr.retryAfterSec = fail.retryAfterSec;
-            return res.status(401).json(bodyErr);
-          }
-          return res.status(changed.status || 400).json({ ok: false, error: changed.error });
-        }
-        clearAuthFailures(req);
-        await appendEvent('admin-passcode-change', 'Code administrateur mis à jour', 'admin');
-        return res.status(200).json({
-          ok: true,
-          backend: 'vercel',
-          persistence: persistenceMode,
-          mode: changed.mode,
-          token: changed.token,
-          expiresAt: changed.expiresAt,
-        });
-      }
-
       const passcode = String(body?.passcode ?? body?.pass ?? '');
-
-      const result = action === 'claim'
-        ? await claimFirstRunAdmin(passcode)
-        : await authenticateAdminPasscode(passcode);
+      const result = await authenticateAdminPasscode(passcode);
 
       if (!result.ok) {
         const fail = recordAuthFailure(req);
@@ -172,13 +142,7 @@ export default async function handler(req, res) {
       }
 
       clearAuthFailures(req);
-      await appendEvent(
-        action === 'claim' ? 'admin-setup' : 'admin-login',
-        action === 'claim'
-          ? 'Accès administrateur initialisé'
-          : 'Connexion console administration',
-        'admin'
-      );
+      await appendEvent('admin-login', 'Connexion console administration', 'admin');
 
       return res.status(200).json({
         ok: true,

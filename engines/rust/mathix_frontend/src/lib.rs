@@ -50,7 +50,7 @@ use crate::views::role::{needs_login_screen, render_login_screen, render_role_pi
 use crate::views::admin::{
     audit_classes_local, render_admin_content, render_admin_dashboard, render_admin_journal,
     render_admin_login, render_admin_pilotage, render_admin_shell, render_admin_stats,
-    render_admin_users, render_media_modal, render_passcode_modal, AdminState,
+    render_admin_users, render_media_modal, AdminState,
 };
 #[cfg(feature = "admin")]
 use crate::views::studio::{render_live_preview, render_studio, StudioState};
@@ -192,8 +192,6 @@ impl App {
             "health-result" => self.op_health_result(req),
             #[cfg(feature = "admin")]
             "media-result" => self.op_media_result(req),
-            #[cfg(feature = "admin")]
-            "passcode-result" => self.op_passcode_result(req),
             "file-import" => self.op_file_import(req),
             "media-change" => {
                 self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(self.prefers_dark);
@@ -2404,27 +2402,6 @@ impl App {
         json!({ "ok": true, "effects": effs })
     }
 
-    #[cfg(feature = "admin")]
-    fn op_passcode_result(&mut self, req: &Value) -> Value {
-        let mut effs = Vec::new();
-        if req["ok"].as_bool().unwrap_or(false) {
-            if let Some(exp) = req["expiresAt"].as_u64() {
-                self.admin_state.session_expires_at = Some(exp);
-            }
-            if let Some(m) = req["mode"].as_str() {
-                self.admin_state.auth_mode = m.to_string();
-            }
-            effs.push(self.store.push_activity("admin-passcode", "Code d’accès administrateur modifié", "admin", self.now_ms));
-            effs.push(json!({ "type": "modal", "open": false }));
-            effs.push(json!({ "type": "toast", "message": "Code d’accès mis à jour", "tone": "ok" }));
-            self.render_current_route(&mut effs, "none");
-        } else {
-            let err = req["error"].as_str().unwrap_or("Impossible de modifier le code d’accès.");
-            effs.push(json!({ "type": "toast", "message": err, "tone": "err" }));
-        }
-        json!({ "ok": true, "effects": effs })
-    }
-
     fn op_file_import(&mut self, req: &Value) -> Value {
         let raw = req["text"].as_str().unwrap_or("");
         let mut effs = Vec::new();
@@ -4083,43 +4060,6 @@ impl App {
                     self.render_current_route(effs, "none");
                 }
             }
-            "admin-claim" => {
-                let pass = data["pass"].as_str().unwrap_or("").trim();
-                let confirm = data["confirm"].as_str().unwrap_or("").trim();
-                let len = pass.chars().count();
-                let classes = [
-                    pass.chars().any(|c| c.is_ascii_lowercase()),
-                    pass.chars().any(|c| c.is_ascii_uppercase()),
-                    pass.chars().any(|c| c.is_ascii_digit()),
-                    pass.chars().any(|c| !c.is_ascii_alphanumeric()),
-                ]
-                .iter()
-                .filter(|&&b| b)
-                .count();
-                let distinct: std::collections::HashSet<char> = pass.chars().collect();
-                if len < 10 || len > 128 {
-                    self.admin_state.login_error = Some("Choisissez un code entre 10 et 128 caractères.".into());
-                    self.render_current_route(effs, "none");
-                } else if classes < 3 {
-                    self.admin_state.login_error = Some("Combinez au moins 3 types : minuscules, majuscules, chiffres ou symboles.".into());
-                    self.render_current_route(effs, "none");
-                } else if distinct.len() < 5 {
-                    self.admin_state.login_error = Some("Code trop répétitif : utilisez davantage de caractères différents.".into());
-                    self.render_current_route(effs, "none");
-                } else if pass != confirm {
-                    self.admin_state.login_error = Some("Les deux codes ne correspondent pas.".into());
-                    self.render_current_route(effs, "none");
-                } else {
-                    self.admin_state.auth_loading = true;
-                    self.admin_state.login_error = None;
-                    effs.push(json!({
-                        "type": "auth-submit",
-                        "action": "claim",
-                        "passcode": pass
-                    }));
-                    self.render_current_route(effs, "none");
-                }
-            }
             "admin-logout" => {
                 self.store.admin_authed = false;
                 self.admin_state.auth_loading = false;
@@ -4133,49 +4073,6 @@ impl App {
             }
             "admin-refresh-session" => {
                 effs.push(json!({ "type": "auth-refresh", "manual": true }));
-            }
-            "admin-passcode-modal" => {
-                effs.push(json!({
-                    "type": "modal",
-                    "open": true,
-                    "title": "Modifier le code d’accès",
-                    "subtitle": "Rotation sécurisée avec renouvellement immédiat de la session",
-                    "body": render_passcode_modal(),
-                    "footer": ""
-                }));
-            }
-            "admin-passcode-submit" => {
-                let cur = data["current"].as_str().unwrap_or("").trim();
-                let next = data["next"].as_str().unwrap_or("").trim();
-                let confirm = data["confirm"].as_str().unwrap_or("").trim();
-                let len = next.chars().count();
-                let classes = [
-                    next.chars().any(|c| c.is_ascii_lowercase()),
-                    next.chars().any(|c| c.is_ascii_uppercase()),
-                    next.chars().any(|c| c.is_ascii_digit()),
-                    next.chars().any(|c| !c.is_ascii_alphanumeric()),
-                ]
-                .iter()
-                .filter(|&&b| b)
-                .count();
-                let distinct: std::collections::HashSet<char> = next.chars().collect();
-                if cur.is_empty() {
-                    effs.push(json!({ "type": "toast", "message": "Saisissez le code actuel.", "tone": "err" }));
-                } else if len < 10 || len > 128 {
-                    effs.push(json!({ "type": "toast", "message": "Le nouveau code doit contenir 10 à 128 caractères.", "tone": "err" }));
-                } else if classes < 3 {
-                    effs.push(json!({ "type": "toast", "message": "Combinez au moins 3 types de caractères.", "tone": "err" }));
-                } else if distinct.len() < 5 {
-                    effs.push(json!({ "type": "toast", "message": "Nouveau code trop répétitif.", "tone": "err" }));
-                } else if next != confirm {
-                    effs.push(json!({ "type": "toast", "message": "La confirmation ne correspond pas.", "tone": "err" }));
-                } else {
-                    effs.push(json!({
-                        "type": "auth-change-passcode",
-                        "currentPasscode": cur,
-                        "newPasscode": next
-                    }));
-                }
             }
             "admin-tab" => {
                 let tab = data["tab"].as_str().unwrap_or("dashboard").to_string();
@@ -5764,11 +5661,11 @@ mod tests {
 
     #[cfg(feature = "admin")]
     #[test]
-    fn admin_claim_rejects_weak_passcode_and_renders_lockout() {
+    fn admin_login_handles_empty_passcode_and_server_lockout() {
         let mut app = guest_app();
         app.handle("init", &json!({
             "isAdmin": true,
-            "rootPrefix": "../",
+            "rootPrefix": "/",
             "hash": "#/dashboard",
             "prefersDark": false,
             "storage": {},
@@ -5776,22 +5673,22 @@ mod tests {
             "now": 1000
         }));
         app.handle("auth-status", &json!({
-            "mode": "setup",
-            "claimed": false,
+            "mode": "exclusive",
+            "claimed": true,
             "authenticated": false,
             "now": 1100
         }));
 
-        // Weak password rejected locally before hitting server
-        let weak = app.handle("event", &json!({
-            "action": "admin-claim",
-            "data": { "pass": "password12", "confirm": "password12" },
+        // Empty passcode rejected locally before hitting server
+        let empty = app.handle("event", &json!({
+            "action": "admin-login",
+            "data": { "pass": "   " },
             "now": 1200
         }));
-        assert!(!weak["effects"].as_array().unwrap().iter().any(|e| e["type"] == "auth-submit"));
-        let weak_html = weak["effects"].as_array().unwrap().iter()
+        assert!(!empty["effects"].as_array().unwrap().iter().any(|e| e["type"] == "auth-submit"));
+        let empty_html = empty["effects"].as_array().unwrap().iter()
             .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
-        assert!(weak_html.contains("Combinez au moins 3 types"));
+        assert!(empty_html.contains("Saisissez votre code"));
 
         // Lockout feedback from server disables submit button
         let locked = app.handle("auth-result", &json!({
@@ -5827,8 +5724,8 @@ mod tests {
         let html = res["effects"].as_array().unwrap().iter()
             .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
         assert!(html.contains(r#"class="hero-actions""#));
-        assert!(html.contains(r#"class="hero-theme-btn""#));
-        assert!(html.contains(r#"data-action="sb-theme""#));
+        assert!(html.contains("hero-theme-btn"));
+        assert!(html.contains(r#"data-action="toggle-theme""#));
         assert!(!html.contains(r#"class="hero-switch""#));
         assert!(!html.contains(r#"data-action="toggle-lang""#));
         assert!(html.contains("Bonjour :"));

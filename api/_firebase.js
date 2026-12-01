@@ -20,21 +20,11 @@ export function getFirebaseProjectId() {
   return (process.env.FIREBASE_PROJECT_ID || 'mathix-5a799').trim();
 }
 
-export function getFirebaseApiKey() {
+function getFirebaseApiKey() {
   return (process.env.FIREBASE_API_KEY || 'AIzaSyCLvv5KNn_tHtQhNlF6IqKHY40-jXeyi48').trim();
 }
 
 export const FIREBASE_PROJECT_ID = getFirebaseProjectId();
-export const FIREBASE_API_KEY = getFirebaseApiKey();
-
-export const FIREBASE_WEB_CONFIG = {
-  apiKey: FIREBASE_API_KEY,
-  authDomain: (process.env.FIREBASE_AUTH_DOMAIN || `${FIREBASE_PROJECT_ID}.firebaseapp.com`).trim(),
-  projectId: FIREBASE_PROJECT_ID,
-  storageBucket: (process.env.FIREBASE_STORAGE_BUCKET || `${FIREBASE_PROJECT_ID}.firebasestorage.app`).trim(),
-  messagingSenderId: (process.env.FIREBASE_MESSAGING_SENDER_ID || '335465310291').trim(),
-  appId: (process.env.FIREBASE_APP_ID || '1:335465310291:web:9a4d1b70273f5c095e7ea6').trim(),
-};
 
 function getSaCredentials() {
   const projectId = getFirebaseProjectId();
@@ -58,9 +48,6 @@ export function isServiceAccountConfigured() {
 export function isFirestoreConfigured() {
   return Boolean(getFirebaseProjectId() && getFirebaseApiKey());
 }
-
-export const hasServiceAccount = isServiceAccountConfigured();
-export const hasFirestoreConfigured = isFirestoreConfigured();
 
 function getFsBase() {
   return `https://firestore.googleapis.com/v1/projects/${getFirebaseProjectId()}/databases/(default)/documents`;

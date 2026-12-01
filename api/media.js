@@ -28,7 +28,6 @@ function walkMedia(publicRoot, dir, out) {
   for (const ent of entries) {
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) {
-      if (ent.name === 'aistudio') continue;
       walkMedia(publicRoot, full, out);
       continue;
     }

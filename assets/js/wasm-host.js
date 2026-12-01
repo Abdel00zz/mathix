@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261201c`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261201e`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -404,36 +404,6 @@ async function runAuthRefresh(manual = false) {
     });
   } catch {
     if (manual) showToast('Impossible de prolonger la session hors ligne', 'warn');
-  }
-}
-
-async function runAuthChangePasscode(currentPasscode, newPasscode) {
-  if (!IS_ADMIN || !adminToken || location.protocol === 'file:') {
-    send({ op: 'passcode-result', ok: false, error: 'Session administrateur requise.' });
-    return;
-  }
-  try {
-    const res = await fetch(apiUrl('api/auth'), {
-      method: 'POST',
-      headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ action: 'change-passcode', currentPasscode, newPasscode }),
-      cache: 'no-store',
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok || !data.token) {
-      send({ op: 'passcode-result', ok: false, error: data.error || 'Impossible de modifier le code d’accès.' });
-      return;
-    }
-    adminToken = data.token;
-    adminTokenExpiresAt = typeof data.expiresAt === 'number' ? data.expiresAt : 0;
-    send({
-      op: 'passcode-result',
-      ok: true,
-      mode: data.mode || 'claimed',
-      expiresAt: adminTokenExpiresAt || null,
-    });
-  } catch {
-    send({ op: 'passcode-result', ok: false, error: 'Serveur d’authentification inaccessible.' });
   }
 }
 
@@ -1484,10 +1454,6 @@ function runEffects(effects) {
         runAuthRefresh(!!e.manual);
         break;
       }
-      case 'auth-change-passcode': {
-        runAuthChangePasscode(e.currentPasscode, e.newPasscode);
-        break;
-      }
       case 'health-fetch': {
         fetchHealth();
         break;
@@ -2018,51 +1984,10 @@ function bindEvents() {
     }
   });
 
-  // Live password strength indicator (first-run admin claim) & CapsLock detection
-  const updateAdminStrength = (val) => {
-    const box = document.getElementById('adm-strength');
-    const txt = document.getElementById('adm-strength-txt');
-    const rules = document.getElementById('adm-rules');
-    if (!box) return;
-    const s = String(val || '');
-    const hasLen = s.length >= 10;
-    const hasLower = /[a-z]/.test(s);
-    const hasUpper = /[A-Z]/.test(s);
-    const hasDigit = /[0-9]/.test(s);
-    const hasSym = /[^A-Za-z0-9]/.test(s);
-    const classes = [hasLower, hasUpper, hasDigit, hasSym].filter(Boolean).length;
-    const distinct = new Set(s).size;
-    let score = 0;
-    if (s.length > 0) score = 1;
-    if (s.length >= 8 && classes >= 2) score = 2;
-    if (hasLen && classes >= 3 && distinct >= 5) score = 3;
-    if (s.length >= 14 && classes >= 3 && distinct >= 7) score = 4;
-    box.dataset.score = String(score);
-    const labels = [
-      'Saisissez au moins 10 caractères',
-      'Faible — ajoutez des caractères',
-      'Moyen — combinez 3 types de caractères',
-      'Robuste — conforme',
-      'Excellent — très robuste',
-    ];
-    if (txt) txt.textContent = labels[score] || labels[0];
-    if (rules) {
-      rules.querySelector('[data-rule="len"]')?.classList.toggle('is-met', hasLen);
-      rules.querySelector('[data-rule="case"]')?.classList.toggle('is-met', hasLower && hasUpper);
-      rules.querySelector('[data-rule="num"]')?.classList.toggle('is-met', hasDigit || hasSym);
-    }
-  };
-
-  document.addEventListener('input', (ev) => {
-    const el = ev.target;
-    if (el instanceof HTMLInputElement && el.id === 'adm-pass') {
-      updateAdminStrength(el.value);
-    }
-  });
-
+  // CapsLock detection on admin passcode input
   const syncCapsWarn = (ev) => {
     const el = ev.target;
-    if (!(el instanceof HTMLInputElement) || (el.id !== 'adm-pass' && el.id !== 'adm-pass-confirm')) return;
+    if (!(el instanceof HTMLInputElement) || el.id !== 'adm-pass') return;
     const warn = document.getElementById('adm-caps-warn');
     if (!warn || typeof ev.getModifierState !== 'function') return;
     warn.hidden = !ev.getModifierState('CapsLock');

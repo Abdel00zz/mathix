@@ -138,7 +138,7 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
       pathname === '/robots.txt' ||
       pathname === '/favicon.svg' ||
       pathname === '/icon-maskable.svg' ||
-      pathname === '/logo.png' ||
+      pathname === '/icon-512.png' ||
       pathname === '/admin/index.html'
     ) {
       return true;
