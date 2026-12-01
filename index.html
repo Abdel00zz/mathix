@@ -44,10 +44,8 @@
         if (p && p.paletteVer === 2 && p.palette && p.palette !== 'quizlet' && p.palette !== 'botanique') {
           document.documentElement.dataset.palette = p.palette;
         }
-        var sbPref = localStorage.getItem('mathplus:sb-collapsed');
-        if (sbPref !== '0') {
-          document.documentElement.dataset.sb = 'collapsed';
-        }
+        localStorage.setItem('mathplus:sb-collapsed', '1');
+        document.documentElement.dataset.sb = 'collapsed';
         if (window.CSS && 'paintWorklet' in window.CSS && !window.__mxFleckLoaded) {
           window.__mxFleckLoaded = true;
           window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261201c');

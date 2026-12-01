@@ -157,6 +157,7 @@ impl App {
             now_ms: 0,
             #[cfg(feature = "admin")]
             admin_state: AdminState {
+                collapsed: true,
                 tab: "dashboard".into(),
                 ..AdminState::default()
             },
@@ -6191,24 +6192,25 @@ mod tests {
         app.is_admin = true;
         app.admin_state.auth_mode = "ready".into();
 
-        // Click admin-toggle-sb
-        let r1 = app.handle("event", &json!({ "action": "admin-toggle-sb", "data": {}, "now": 1000 }));
+        // The admin sidebar starts collapsed; clicking expands it.
         assert!(app.admin_state.collapsed);
+        let r1 = app.handle("event", &json!({ "action": "admin-toggle-sb", "data": {}, "now": 1000 }));
+        assert!(!app.admin_state.collapsed);
         let e1 = r1["effects"].as_array().unwrap();
-        assert!(e1.iter().any(|e| e["type"] == "set-class" && e["selector"] == "#adm-shell" && e["on"] == true));
-        assert!(e1.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-expanded" && e["value"] == "false"));
-        assert!(e1.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-label" && e["value"] == "Déplier la barre latérale"));
+        assert!(e1.iter().any(|e| e["type"] == "set-class" && e["selector"] == "#adm-shell" && e["on"] == false));
+        assert!(e1.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-expanded" && e["value"] == "true"));
+        assert!(e1.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-label" && e["value"] == "Replier la barre latérale"));
         assert!(e1.iter().any(|e| e["type"] == "patch" && e["selector"] == "#adm-sb-toggle"));
         // Must NOT re-mount whole #app DOM
         assert!(!e1.iter().any(|e| e["type"] == "mount"));
 
-        // Ctrl+B expands back with updated ARIA & icon
+        // Ctrl+B collapses again with updated ARIA & icon.
         let r2 = app.handle("event", &json!({ "action": "keydown", "data": { "key": "b", "ctrl": true, "shift": false }, "now": 1100 }));
-        assert!(!app.admin_state.collapsed);
+        assert!(app.admin_state.collapsed);
         let e2 = r2["effects"].as_array().unwrap();
-        assert!(e2.iter().any(|e| e["type"] == "set-class" && e["selector"] == "#adm-shell" && e["on"] == false));
-        assert!(e2.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-expanded" && e["value"] == "true"));
-        assert!(e2.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-label" && e["value"] == "Replier la barre latérale"));
+        assert!(e2.iter().any(|e| e["type"] == "set-class" && e["selector"] == "#adm-shell" && e["on"] == true));
+        assert!(e2.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-expanded" && e["value"] == "false"));
+        assert!(e2.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-label" && e["value"] == "Déplier la barre latérale"));
         assert!(e2.iter().any(|e| e["type"] == "patch" && e["selector"] == "#adm-sb-toggle"));
     }
 

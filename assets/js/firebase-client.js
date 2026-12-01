@@ -603,7 +603,13 @@ export async function triggerGoogleSignIn({ onToast } = {}) {
         const { authMod, auth, provider } = await ensureFirebaseSdk();
         await authMod.signInWithRedirect(auth, provider);
         return true;
-      } catch {}
+      } catch (redirectErr) {
+        console.error(
+          '[Mathix Firebase] Échec de la redirection Google :',
+          String(redirectErr?.code || ''),
+          redirectErr?.message || redirectErr
+        );
+      }
     }
     sessionStorage.removeItem('mathplus:just-signed-in');
     if (typeof onToast === 'function') {
@@ -642,7 +648,13 @@ export async function initStudentFirebase({ onAuthState, onStudentMerged, onToas
   if (typeof window === 'undefined' || location.protocol === 'file:') return;
   try {
     const { authMod, auth } = await ensureFirebaseSdk();
-    authMod.getRedirectResult(auth).catch(() => {});
+    authMod.getRedirectResult(auth).catch((redirectErr) => {
+      console.error(
+        '[Mathix Firebase] Échec du retour OAuth Google :',
+        String(redirectErr?.code || ''),
+        redirectErr?.message || redirectErr
+      );
+    });
     authMod.onAuthStateChanged(auth, async (user) => {
       currentUser = user || null;
       if (user) {
