@@ -69,29 +69,14 @@
     #splash-screen {
       position: fixed; inset: 0; z-index: 99999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; background: var(--bg, #f6f7fb); color: var(--ink, #2e3856);
+      padding: 20px; background: transparent; color: var(--ink, #2e3856);
       text-align: center; opacity: 1; transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #splash-screen.fade-out { opacity: 0; pointer-events: none; }
     #splash-card {
       position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
-      width: min(420px, calc(100vw - 32px)); padding: 40px 28px 34px; border-radius: 20px;
-      border: 1px solid rgba(46, 56, 86, 0.12);
-      --fleck-seed: 123456; --fleck-count: 340; --fleck-size-base: 4.8px;
-      --fleck-color-1: #ffb5d7; --fleck-color-2: #a6bfeb; --fleck-color-3: #cce0ee;
-      --fleck-color-4: #ebaedc; --fleck-color-5: #f3d78a; --fleck-color-6: #6f82ff;
-      background-color: hsl(213, 48%, 97%);
-      background-image: radial-gradient(ellipse 80% 68% at 50% 52%, rgba(244, 248, 253, 0.72) 0%, rgba(244, 248, 253, 0.24) 68%, transparent 100%), paint(fleck);
-      box-shadow: 0 24px 56px -28px rgba(46, 56, 86, 0.22);
-    }
-    :root[data-theme="dark"] #splash-card {
-      border-color: rgba(255, 255, 255, 0.1);
-      --fleck-seed: 123453; --fleck-count: 360; --fleck-size-base: 4.4px;
-      --fleck-color-1: #e8ad3c; --fleck-color-2: #a96c1a; --fleck-color-3: #d7b54e;
-      --fleck-color-4: #8f9eff; --fleck-color-5: #d6cdc4; --fleck-color-6: #e2b84b;
-      background-color: #16152c;
-      background-image: radial-gradient(ellipse 80% 68% at 50% 52%, rgba(22, 21, 44, 0.74) 0%, rgba(22, 21, 44, 0.24) 68%, transparent 100%), paint(fleck);
-      box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.68);
+      width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 0;
+      background: transparent; box-shadow: none;
     }
     #splash-title {
       position: relative; display: inline-flex; align-items: baseline; justify-content: center;
@@ -144,7 +129,7 @@
 
   <div id="splash-screen" role="status" aria-live="polite" aria-label="Chargement">
     <div id="splash-card">
-      <div id="splash-title" class="mx-art-badge mx-art-badge--splash">
+      <div id="splash-title">
         <span class="mx-wordmark" aria-label="Mathix"><span class="mx-wm-pre" aria-hidden="true">M</span><span class="mx-alpha" aria-hidden="true"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span><span class="mx-wm-post" aria-hidden="true">thix</span></span>
       </div>
       <div id="splash-track" aria-hidden="true"></div>
