@@ -6,7 +6,7 @@
  * - Nettoyage atomique des versions de cache obsolètes
  * - Isolation stricte /api/* et /admin/* (réseau pur)
  */
-const CACHE_NAME = 'mathix-pwa-v71';
+const CACHE_NAME = 'mathix-pwa-v72';
 
 const CORE_ASSETS = [
   './',
@@ -15,7 +15,7 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
   './public/favicon.svg',
   './public/icon-maskable.svg',
-  './public/logo.png',
+  './public/icon-512.png',
   './assets/min/app.min.css',
   './assets/min/host.min.js',
   './vendor/katex/katex.min.css',
