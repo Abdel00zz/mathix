@@ -22,24 +22,29 @@ use crate::store::{
     storage_effect, storage_str_effect, Store, KEY_MUTED, KEY_PROFILE, KEY_SB_COLLAPSED,
 };
 use crate::views::dashboard::{
-    active_concours_school_id, exam_themes_list, render_cadre_view, render_concours_body,
-    render_concours_results, render_dashboard, render_dashboard_panel, render_exams_results,
-    render_exams_subbar, render_olympiads_view, render_problems_view, DashboardData,
-    DashboardState,
+    active_concours_school_id, exam_themes_list, render_cadre_view,
+    render_concours_body, render_concours_results, render_dashboard, render_dashboard_panel,
+    render_exams_results, render_exams_subbar, render_olympiads_view, render_problems_view,
+    DashboardData, DashboardState,
 };
 use crate::views::exercise::{
-    render_exam_detail, render_exercise_detail, render_exercise_list, ExerciseState,
+    pick_smart_exercise_path, render_exam_detail, render_exercise_detail, render_exercise_list,
+    ExerciseState,
 };
 use crate::views::modals::{
     orientation_subtitle, render_help_modal_body, render_lightbox_html,
     render_orientation_chapter_items, render_orientation_modal_body,
     render_orientation_tab_content, OrientationModalState,
 };
+use crate::views::print::{
+    render_print_modal_html, render_print_surface, PrintContext, PrintExerciseEntry,
+    PrintStudioState,
+};
 use crate::views::quiz::{render_quiz_view, QuizState};
 use crate::views::revision::{
     open_focus_for_block, render_focus_dialog, render_revision_view, RevisionState,
 };
-use crate::views::role::{render_role_picker, render_role_results};
+use crate::views::role::{needs_login_screen, render_login_screen, render_role_picker, render_role_results};
 
 #[cfg(feature = "admin")]
 use crate::views::admin::{
@@ -100,10 +105,14 @@ pub struct App {
     pub dash_state: DashboardState,
     pub rev_state: RevisionState,
     pub exo_state: ExerciseState,
+    pub print_state: PrintStudioState,
     pub quiz_state: QuizState,
     pub quiz_loaded_key: String,
     pub orient_state: OrientationModalState,
+    pub help_open: bool,
     pub reset_armed: bool,
+    pub login_error: Option<String>,
+    pub student_auth_loading: bool,
     pub now_ms: u64,
     #[cfg(feature = "admin")]
     pub admin_state: AdminState,
@@ -137,10 +146,14 @@ impl App {
             dash_state: DashboardState::default(),
             rev_state: RevisionState::default(),
             exo_state: ExerciseState::default(),
+            print_state: PrintStudioState::default(),
             quiz_state: QuizState::default(),
             quiz_loaded_key: String::new(),
             orient_state: OrientationModalState::default(),
+            help_open: false,
             reset_armed: false,
+            login_error: None,
+            student_auth_loading: false,
             now_ms: 0,
             #[cfg(feature = "admin")]
             admin_state: AdminState {
@@ -164,11 +177,12 @@ impl App {
             "hashchange" => self.op_hashchange(req),
             "fetch-result" => self.op_fetch_result(req),
             "event" => self.op_event(req),
-            "tick" => self.op_tick(),
+            "tick" => self.op_tick(req),
             "scroll" => self.op_scroll(req),
             "storage-sync" => self.op_storage_sync(req),
             "cloud-sync-apply" => self.op_cloud_sync_apply(req),
             "student-auth-state" => self.op_student_auth_state(req),
+            "student-phone-auth-result" => self.op_student_phone_auth_result(req),
             #[cfg(feature = "admin")]
             "auth-status" => self.op_auth_status(req),
             #[cfg(feature = "admin")]
@@ -186,6 +200,17 @@ impl App {
                 self.push_shell_sync(&mut effs);
                 json!({ "ok": true, "effects": effs })
             }
+            "resize" => {
+                let prev_col = self.is_sb_collapsed();
+                if let Some(w) = req["viewportWidth"].as_u64() {
+                    self.viewport_width = w;
+                }
+                let mut effs = Vec::new();
+                if !self.is_admin && self.is_sb_collapsed() != prev_col {
+                    self.push_shell_sync(&mut effs);
+                }
+                json!({ "ok": true, "effects": effs })
+            }
             _ => json!({ "ok": false, "error": format!("Unknown op: {op}"), "effects": [] }),
         }
     }
@@ -201,7 +226,7 @@ impl App {
     fn is_sb_collapsed(&self) -> bool {
         match self.store.sb_collapsed {
             Some(v) => v,
-            None => self.viewport_width > 720 && self.viewport_width < 1120,
+            None => true,
         }
     }
 
@@ -284,15 +309,11 @@ impl App {
         format!("data/classes/{class_id}.json")
     }
 
-    fn push_shell_sync(&self, effs: &mut Vec<Value>) {
-        let dark = self.is_dark();
-        let sb_col = self.is_sb_collapsed();
-        let theme_attr = match self.store.theme() {
-            "dark" => "dark",
-            "light" => "light",
-            _ => "",
-        };
-        let active_cid = match &self.current_route {
+    fn active_student_class_id(&self) -> Option<&str> {
+        if self.is_admin {
+            return None;
+        }
+        let cid = match &self.current_route {
             Route::Dashboard { class_id, .. }
             | Route::Cadre { class_id }
             | Route::Revision { class_id, .. }
@@ -303,9 +324,39 @@ impl App {
             | Route::ExamDetail { class_id, .. } => Some(class_id.as_str()),
             _ => self.store.class_id(),
         };
-        let class_sub = active_cid
-            .map(format_class_short)
-            .unwrap_or_else(|| "Espace élève".into());
+        cid.filter(|s| !s.is_empty())
+    }
+
+    fn active_student_class_short(&self) -> Option<String> {
+        self.active_student_class_id().map(format_class_short)
+    }
+
+    fn push_shell_sync(&self, effs: &mut Vec<Value>) {
+        let dark = self.is_dark();
+        let is_ar = self.store.is_ar();
+        let sb_col = self.is_sb_collapsed();
+        let theme_attr = match self.store.theme() {
+            "dark" => "dark",
+            "light" => "light",
+            _ => "",
+        };
+        let (sb_home_tip, sb_orient_tip) = match self.active_student_class_short() {
+            Some(cls) => (
+                if is_ar { format!("{cls} · تغيير المستوى") } else { format!("{cls} · Changer de classe") },
+                if is_ar { format!("التوجيه · {cls}") } else { format!("Orientation · {cls}") },
+            ),
+            None => (
+                if is_ar { "تغيير المستوى".into() } else { "Changer de classe".into() },
+                if is_ar { "التوجيه".into() } else { "Orientation".into() },
+            ),
+        };
+        let theme_label = if dark {
+            if is_ar { "الوضع الفاتح" } else { "Mode clair" }
+        } else if is_ar {
+            "الوضع الداكن"
+        } else {
+            "Mode sombre"
+        };
         effs.push(json!({
             "type": "sync-shell",
             "view": self.current_route.view_type(),
@@ -313,12 +364,89 @@ impl App {
             "hasSb": self.current_route.has_sidebar(),
             "theme": theme_attr,
             "isDark": dark,
+            "lang": self.store.lang(),
             "palette": self.store.palette(),
             "sbCollapsed": sb_col,
-            "classSub": class_sub,
-            "themeLabel": if dark { "Mode clair" } else { "Mode sombre" },
+            "orientOpen": self.orient_state.open,
+            "helpOpen": self.help_open,
+            "sbHomeTip": sb_home_tip,
+            "sbOrientTip": sb_orient_tip,
+            "sbOrientLabel": if is_ar { "التوجيه" } else { "Orientation" },
+            "sbHelpLabel": if is_ar { "مساعدة" } else { "Aide" },
+            "sbHelpTip": if is_ar { "مساعدة" } else { "Aide" },
+            "sbSettingsLabel": if is_ar { "الإعدادات" } else { "Paramètres" },
+            "sbSettingsTip": if is_ar { "الإعدادات والملف الشخصي" } else { "Paramètres et profil" },
+            "themeLabel": theme_label,
             "themeIcon": icon(if dark { "sun" } else { "moon" }, 18, ""),
+            "sbToggleLabel": if is_ar {
+                if sb_col { "توسيع الشريط الجانبي" } else { "طي الشريط الجانبي" }
+            } else if sb_col {
+                "Déplier la barre latérale"
+            } else {
+                "Replier la barre latérale"
+            },
+            "sbToggleTip": if is_ar {
+                if sb_col { "توسيع (Ctrl+B)" } else { "طي (Ctrl+B)" }
+            } else if sb_col {
+                "Déplier (Ctrl+B)"
+            } else {
+                "Replier (Ctrl+B)"
+            },
             "sbToggleIcon": icon(if sb_col { "panel-left-open" } else { "panel-left-close" }, 18, "")
+        }));
+    }
+
+    fn toggle_student_sidebar(&mut self, effs: &mut Vec<Value>) {
+        if !self.is_admin && self.current_route.has_sidebar() {
+            let next = !self.is_sb_collapsed();
+            self.store.sb_collapsed = Some(next);
+            effs.push(storage_str_effect(KEY_SB_COLLAPSED, Some(if next { "1" } else { "0" }), false));
+            self.push_shell_sync(effs);
+            effs.push(json!({ "type": "sound", "name": "tap" }));
+        }
+    }
+
+    #[cfg(feature = "admin")]
+    fn toggle_admin_sidebar(&mut self, effs: &mut Vec<Value>) {
+        self.admin_state.collapsed = !self.admin_state.collapsed;
+        let col = self.admin_state.collapsed;
+        let lbl = if col { "Déplier la barre latérale" } else { "Replier la barre latérale" };
+        let tip = if col { "Déplier (Ctrl+B)" } else { "Replier (Ctrl+B)" };
+        let ico = icon(if col { "panel-left-open" } else { "panel-left-close" }, 17, "");
+        effs.push(json!({
+            "type": "set-class",
+            "selector": "#adm-shell",
+            "class": "is-collapsed",
+            "on": col
+        }));
+        effs.push(json!({
+            "type": "set-attr",
+            "selector": "#adm-sb-toggle",
+            "attr": "aria-expanded",
+            "value": if col { "false" } else { "true" }
+        }));
+        effs.push(json!({
+            "type": "set-attr",
+            "selector": "#adm-sb-toggle",
+            "attr": "aria-label",
+            "value": lbl
+        }));
+        effs.push(json!({
+            "type": "set-attr",
+            "selector": "#adm-sb-toggle",
+            "attr": "title",
+            "value": tip
+        }));
+        effs.push(json!({
+            "type": "set-attr",
+            "selector": "#adm-sb-toggle",
+            "attr": "data-tip",
+            "value": tip
+        }));
+        effs.push(json!({
+            "type": "patch",
+            "selector": "#adm-sb-toggle",
+            "html": ico
         }));
     }
 
@@ -330,16 +458,20 @@ impl App {
                 "panel-left-open": icon("panel-left-open", 18, ""),
                 "compass": icon("compass", 20, ""),
                 "question-circle": icon("question-circle", 20, ""),
-                "moon": icon("moon", 18, ""),
-                "sun": icon("sun", 18, ""),
-                "settings": icon("settings", 20, ""),
-                "chevron-left": icon("chevron-left", 15, "")
+                "settings": icon("settings", 20, "")
             }
         }));
     }
 
     fn op_init(&mut self, req: &Value) -> Value {
-        self.is_admin = req["isAdmin"].as_bool().unwrap_or(false);
+        #[cfg(feature = "admin")]
+        {
+            self.is_admin = req["isAdmin"].as_bool().unwrap_or(false);
+        }
+        #[cfg(not(feature = "admin"))]
+        {
+            self.is_admin = false;
+        }
         self.root_prefix = req["rootPrefix"].as_str().unwrap_or("").to_string();
         self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(false);
         self.viewport_width = req["viewportWidth"].as_u64().unwrap_or(1280);
@@ -373,26 +505,151 @@ impl App {
         json!({ "ok": true, "effects": effs })
     }
 
+    fn guest_gate_route(&self, route: &Route) -> Option<&'static str> {
+        if self.is_admin || self.store.is_authenticated() {
+            return None;
+        }
+        match route {
+            Route::Dashboard { tab, .. } if tab != "cours" => {
+                Some("Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.")
+            }
+            Route::Cadre { .. } | Route::ExamDetail { .. } | Route::Concours { .. } => {
+                Some("Connectez-vous pour accéder aux examens, concours et au cadre référentiel.")
+            }
+            Route::Revision { class_id, chapter_id, path } => {
+                let mp = self.class_manifest_path(class_id);
+                if let Some(class_doc) = self.get_doc(&mp) {
+                    if !self.store.is_guest_allowed_revision(&class_doc, chapter_id, path) {
+                        return Some("Accès sans compte limité à 1 fiche de cours. Connectez-vous pour tout débloquer.");
+                    }
+                }
+                None
+            }
+            Route::Quiz { class_id, chapter_id, path } => {
+                let mp = self.class_manifest_path(class_id);
+                if let Some(class_doc) = self.get_doc(&mp) {
+                    if !self.store.is_guest_allowed_quiz(&class_doc, chapter_id, path) {
+                        return Some("Accès sans compte limité à 1 quiz. Connectez-vous pour tout débloquer.");
+                    }
+                }
+                None
+            }
+            Route::ExerciseList { class_id, chapter_id } => {
+                let mp = self.class_manifest_path(class_id);
+                if let Some(class_doc) = self.get_doc(&mp) {
+                    if !self.store.is_guest_allowed_exercise_chapter(&class_doc, chapter_id) {
+                        return Some("Accès sans compte limité au 1er exercice du 1er chapitre. Connectez-vous pour tout débloquer.");
+                    }
+                }
+                None
+            }
+            Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
+                let mp = self.class_manifest_path(class_id);
+                if let Some(class_doc) = self.get_doc(&mp) {
+                    if !self.store.is_guest_allowed_exercise_chapter(&class_doc, chapter_id) {
+                        return Some("Accès sans compte limité au 1er exercice du 1er chapitre. Connectez-vous pour tout débloquer.");
+                    }
+                }
+                let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
+                if let Some(man) = self.get_doc(&ch_man) {
+                    if !self.store.is_guest_allowed_exercise_path(&man, ex_path) {
+                        return Some("Accès sans compte limité au 1er exercice. Connectez-vous pour accéder à toute la série.");
+                    }
+                }
+                None
+            }
+            _ => None,
+        }
+    }
+
+    fn redirect_guest_to_login(&mut self, msg: &str, effs: &mut Vec<Value>, with_transition: bool) {
+        self.login_error = None;
+        self.student_auth_loading = false;
+        effs.push(json!({ "type": "toast", "msg": msg, "tone": "info" }));
+        self.navigate_to("#/connexion", effs, with_transition);
+        effs.push(json!({ "type": "set-hash", "hash": "#/connexion", "silent": true }));
+    }
+
     fn navigate_to(&mut self, raw_hash: &str, effs: &mut Vec<Value>, with_transition: bool) {
         let prev_hash = self.current_hash.clone();
-        let route = parse_route(raw_hash, self.is_admin, self.store.class_id());
+        let prev_route = self.current_route.clone();
+        let require_login = !self.is_admin && needs_login_screen(&self.store);
+        let mut route = parse_route(raw_hash, self.is_admin, self.store.class_id(), require_login);
+
+        // Enforce guest discovery scope before resolving sub-routes
+        if let Some(gate_msg) = self.guest_gate_route(&route) {
+            self.login_error = None;
+            self.student_auth_loading = false;
+            effs.push(json!({ "type": "toast", "msg": gate_msg, "tone": "info" }));
+            route = Route::Login { mode: "login".into() };
+        }
+
+        // If entering a chapter's exercise series directly without ?ex=..., skip list page when manifest is cached
+        let mut auto_resolved_hash = false;
+        if let Route::ExerciseList { ref class_id, ref chapter_id } = route {
+            let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
+            if let Some(man) = self.get_doc(&ch_man) {
+                if let Some(ex_path) = pick_smart_exercise_path(&man, class_id, chapter_id, &self.store) {
+                    route = Route::ExerciseDetail {
+                        class_id: class_id.clone(),
+                        chapter_id: chapter_id.clone(),
+                        ex_path,
+                    };
+                    auto_resolved_hash = true;
+                }
+            }
+        }
+
         let next_hash = route.canonical_hash();
-        let (nav_kind, nav_dir) = if with_transition {
+        let (nav_kind, mut nav_dir) = if with_transition {
             classify_transition(&prev_hash, &next_hash)
         } else {
             ("none".into(), String::new())
         };
 
-        self.current_hash = next_hash;
+        if with_transition {
+            if let (
+                Route::ExerciseDetail { class_id: pc, chapter_id: pch, ex_path: pex },
+                Route::ExerciseDetail { class_id: nc, chapter_id: nch, ex_path: nex },
+            ) = (&prev_route, &route)
+            {
+                if pc == nc && pch == nch && pex != nex {
+                    if let Some(man) = self.get_doc(&format!("data/{nc}/{nch}/manifest.json")) {
+                        if let Some(arr) = man["exercises"].as_array() {
+                            let pi = arr.iter().position(|e| e["path"].as_str() == Some(pex.as_str()));
+                            let ni = arr.iter().position(|e| e["path"].as_str() == Some(nex.as_str()));
+                            if let (Some(p), Some(n)) = (pi, ni) {
+                                nav_dir = if n < p { "back".into() } else { "forward".into() };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        self.current_hash = next_hash.clone();
         self.current_route = route.clone();
+        if auto_resolved_hash {
+            effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));
+        }
         self.reset_armed = false;
         if self.rev_state.focus_open {
             self.rev_state.focus_open = false;
             effs.push(json!({ "type": "dialog", "selector": "#focus-dlg", "open": false }));
         }
+        if self.print_state.open {
+            self.print_state.open = false;
+            effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
+        }
 
         // Route-specific state resets & required fetches
         match &route {
+            Route::Login { .. } => {
+                effs.push(json!({ "type": "timer", "active": false }));
+                if raw_hash.trim() != next_hash {
+                    effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));
+                }
+            }
             Route::RolePicker => {
                 effs.push(json!({ "type": "timer", "active": false }));
                 if self.classes.is_empty() {
@@ -441,22 +698,45 @@ impl App {
                 }
             }
             Route::Revision { class_id, chapter_id, path } => {
-                effs.push(json!({ "type": "timer", "active": false }));
+                effs.push(json!({ "type": "timer", "active": true }));
+                let same_sheet = self.rev_state.class_id == *class_id
+                    && self.rev_state.chapter_id == *chapter_id
+                    && self.rev_state.path == *path;
                 self.rev_state.class_id = class_id.clone();
                 self.rev_state.chapter_id = chapter_id.clone();
                 self.rev_state.path = path.clone();
                 self.rev_state.toc_open = false;
                 self.rev_state.menu_open = false;
+                self.rev_state.last_activity_at = self.now_ms;
+                if !same_sheet {
+                    self.rev_state.all_blanks = false;
+                    self.rev_state.all_open = false;
+                    self.rev_state.last_blank_at = 0;
+                    self.rev_state.pending_active_sec = 0;
+                    self.rev_state.dom_blank_counts.clear();
+                }
+                if !self.is_admin && !self.store.is_authenticated() {
+                    let mp = self.class_manifest_path(class_id);
+                    self.queue_fetch(effs, &mp, true);
+                }
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
-                // Minimum 15% reading credit upon opening a lesson sheet
-                let mut rev_effs = self.store.set_revision_pct(class_id, chapter_id, path, 15, self.now_ms);
-                effs.append(&mut rev_effs);
+                // Crédit initial mesuré (3 % à l'ouverture, calculé par le cerveau dès chargement de la fiche)
+                if self.get_doc(path).is_some() {
+                    let _ = self.recompute_revision_progress(effs, false, false);
+                } else if self.store.revision_pct(class_id, chapter_id, Some(path)) == 0 {
+                    let mut rev_effs = self.store.set_revision_pct(class_id, chapter_id, path, 3, self.now_ms);
+                    effs.append(&mut rev_effs);
+                }
             }
             Route::Quiz { class_id, chapter_id, path } => {
                 let key = format!("quiz::{class_id}::{chapter_id}::{path}");
                 if self.quiz_loaded_key != key {
                     self.quiz_loaded_key.clear();
+                }
+                if !self.is_admin && !self.store.is_authenticated() {
+                    let mp = self.class_manifest_path(class_id);
+                    self.queue_fetch(effs, &mp, true);
                 }
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
@@ -495,6 +775,10 @@ impl App {
             }
             Route::ExerciseList { class_id, chapter_id } => {
                 effs.push(json!({ "type": "timer", "active": false }));
+                self.exo_state.elapsed_sec = 0;
+                self.exo_state.open_hints.clear();
+                self.exo_state.open_sols.clear();
+                self.exo_state.switcher_open = false;
                 let mp = self.class_manifest_path(class_id);
                 let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
                 self.failed_paths.remove(&Self::canonical_path(&mp));
@@ -506,6 +790,11 @@ impl App {
                 self.exo_state.elapsed_sec = 0;
                 self.exo_state.open_hints.clear();
                 self.exo_state.open_sols.clear();
+                self.exo_state.switcher_open = false;
+                if !self.is_admin && !self.store.is_authenticated() {
+                    let mp = self.class_manifest_path(class_id);
+                    self.queue_fetch(effs, &mp, true);
+                }
                 let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
                 self.failed_paths.remove(&Self::canonical_path(&ch_man));
                 self.failed_paths.remove(&Self::canonical_path(ex_path));
@@ -519,6 +808,7 @@ impl App {
                 self.exo_state.active_exam_idx = 0;
                 self.exo_state.open_hints.clear();
                 self.exo_state.open_sols.clear();
+                self.exo_state.switcher_open = false;
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
                 self.apply_exam_theme_focus(effs, path, theme.as_deref());
@@ -569,6 +859,205 @@ impl App {
         for p in paths {
             self.queue_fetch(effs, &p, true);
         }
+    }
+
+    fn queue_chapter_exercises(&mut self, effs: &mut Vec<Value>, class_id: &str, chapter_id: &str) {
+        let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
+        let Some(man) = self.get_doc(&ch_man) else {
+            return;
+        };
+        let paths: Vec<String> = man["exercises"]
+            .as_array()
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|e| e["path"].as_str())
+                    .filter(|s| !s.is_empty())
+                    .map(|s| s.to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        for p in paths {
+            self.queue_fetch(effs, &p, true);
+        }
+    }
+
+    fn class_label_for(&self, class_id: &str) -> String {
+        self.classes
+            .iter()
+            .find(|c| c["id"].as_str() == Some(class_id))
+            .and_then(|c| c["title"].as_str())
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| format_class_short(class_id))
+    }
+
+    fn build_print_context(&self) -> Option<PrintContext> {
+        match &self.current_route {
+            Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
+                let man = self.get_doc(&format!("data/{class_id}/{chapter_id}/manifest.json"));
+                let all_ex = man
+                    .as_ref()
+                    .and_then(|m| m["exercises"].as_array())
+                    .cloned()
+                    .unwrap_or_default();
+                let ch_title = man
+                    .as_ref()
+                    .and_then(|m| m["title"].as_str())
+                    .map(math_engine::analyze::plain_title)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| math_engine::analyze::plain_title(chapter_id));
+
+                let can_scope_all = all_ex.len() > 1;
+                let mut entries = Vec::new();
+                let mut missing_count = 0usize;
+
+                if self.print_state.scope == "all" && !all_ex.is_empty() {
+                    for (k, item) in all_ex.iter().enumerate() {
+                        let p = item["path"].as_str().unwrap_or("").to_string();
+                        let doc = if p.is_empty() { None } else { self.get_doc(&p) };
+                        if doc.is_none() {
+                            missing_count += 1;
+                        }
+                        let num = doc
+                            .as_ref()
+                            .and_then(|d| d["number"].as_u64())
+                            .or_else(|| item["number"].as_u64())
+                            .unwrap_or((k + 1) as u64);
+                        let title = doc
+                            .as_ref()
+                            .and_then(|d| d["topic"].as_str().or_else(|| d["title"].as_str()))
+                            .map(|s| s.to_string());
+                        entries.push(PrintExerciseEntry { num, title, path: p, doc });
+                    }
+                } else {
+                    let doc = self.get_doc(ex_path);
+                    let cur_idx = all_ex
+                        .iter()
+                        .position(|e| e["path"].as_str() == Some(ex_path.as_str()))
+                        .unwrap_or(0);
+                    let num = doc
+                        .as_ref()
+                        .and_then(|d| d["number"].as_u64())
+                        .or_else(|| all_ex.get(cur_idx).and_then(|e| e["number"].as_u64()))
+                        .unwrap_or((cur_idx + 1) as u64);
+                    let title = doc
+                        .as_ref()
+                        .and_then(|d| d["topic"].as_str().or_else(|| d["title"].as_str()))
+                        .map(|s| s.to_string());
+                    entries.push(PrintExerciseEntry {
+                        num,
+                        title,
+                        path: ex_path.clone(),
+                        doc,
+                    });
+                }
+
+                Some(PrintContext {
+                    header_kicker: "Série d’exercices · Mathématiques".into(),
+                    doc_title: ch_title,
+                    class_label: self.class_label_for(class_id),
+                    year_label: "Édition A4".into(),
+                    scope_all_label: format!("Toute la série ({})", all_ex.len()),
+                    can_scope_all,
+                    missing_count,
+                    entries,
+                    root_prefix: self.root_prefix.clone(),
+                })
+            }
+            Route::ExamDetail { class_id, path, .. } => {
+                let exam = self.get_doc(path)?;
+                let all_ex = exam["exercises"].as_array().cloned().unwrap_or_default();
+                let doc_title = math_engine::analyze::plain_title(
+                    exam["title"].as_str().unwrap_or("Examen national"),
+                );
+                let can_scope_all = all_ex.len() > 1;
+                let active_idx = self.exo_state.active_exam_idx.min(all_ex.len().saturating_sub(1));
+                let mut entries = Vec::new();
+                if self.print_state.scope == "all" || all_ex.len() <= 1 {
+                    for (k, ex) in all_ex.iter().enumerate() {
+                        let num = ex["number"].as_u64().unwrap_or((k + 1) as u64);
+                        let title = ex["topic"]
+                            .as_str()
+                            .or_else(|| ex["title"].as_str())
+                            .map(|s| s.to_string());
+                        entries.push(PrintExerciseEntry {
+                            num,
+                            title,
+                            path: path.clone(),
+                            doc: Some(ex.clone()),
+                        });
+                    }
+                } else if let Some(ex) = all_ex.get(active_idx) {
+                    let num = ex["number"].as_u64().unwrap_or((active_idx + 1) as u64);
+                    let title = ex["topic"]
+                        .as_str()
+                        .or_else(|| ex["title"].as_str())
+                        .map(|s| s.to_string());
+                    entries.push(PrintExerciseEntry {
+                        num,
+                        title,
+                        path: path.clone(),
+                        doc: Some(ex.clone()),
+                    });
+                }
+                Some(PrintContext {
+                    header_kicker: "Épreuve d’examen · Mathématiques".into(),
+                    doc_title,
+                    class_label: self.class_label_for(class_id),
+                    year_label: "Édition A4".into(),
+                    scope_all_label: format!("Toute l’épreuve ({})", all_ex.len()),
+                    can_scope_all,
+                    missing_count: 0,
+                    entries,
+                    root_prefix: self.root_prefix.clone(),
+                })
+            }
+            #[cfg(feature = "admin")]
+            Route::Admin { tab, .. } if tab == "studio" => {
+                if self.studio_state.kind != "exercise" {
+                    return None;
+                }
+                let doc = self.studio_state.draft_doc.as_ref()?.clone();
+                let num = doc["number"].as_u64().unwrap_or(1);
+                let doc_title = doc["topic"]
+                    .as_str()
+                    .or_else(|| doc["title"].as_str())
+                    .map(math_engine::analyze::plain_title)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| format!("Exercice {num:02}"));
+                let path = self.studio_state.current_path.clone().unwrap_or_default();
+                Some(PrintContext {
+                    header_kicker: "Atelier éditorial · Mathématiques".into(),
+                    doc_title: doc_title.clone(),
+                    class_label: self.class_label_for(&self.studio_state.class_id),
+                    year_label: "Édition A4".into(),
+                    scope_all_label: "Exercice complet".into(),
+                    can_scope_all: false,
+                    missing_count: 0,
+                    entries: vec![PrintExerciseEntry {
+                        num,
+                        title: Some(doc_title),
+                        path,
+                        doc: Some(doc),
+                    }],
+                    root_prefix: self.root_prefix.clone(),
+                })
+            }
+            _ => None,
+        }
+    }
+
+    fn push_print_modal_effects(&self, effs: &mut Vec<Value>, reopen: bool) {
+        let Some(ctx) = self.build_print_context() else {
+            return;
+        };
+        let html = render_print_modal_html(&ctx, &self.print_state);
+        effs.push(json!({
+            "type": "dialog",
+            "selector": "#print-dlg",
+            "open": true,
+            "html": html,
+            "preserveScroll": !reopen
+        }));
     }
 
     fn apply_exam_theme_focus(&mut self, effs: &mut Vec<Value>, path: &str, theme: Option<&str>) {
@@ -937,6 +1426,12 @@ impl App {
                 }
             }
 
+            // Re-verify guest access when class/chapter manifests arrive after a deep-link
+            if let Some(gate_msg) = self.guest_gate_route(&self.current_route.clone()) {
+                self.redirect_guest_to_login(gate_msg, &mut effs, true);
+                return json!({ "ok": true, "effects": effs });
+            }
+
             // If Examens index arrived while viewing Examens tab, queue individual exam docs for theme filtering
             if let Route::Dashboard { ref class_id, ref tab } = self.current_route.clone() {
                 if tab == "examens" && id == format!("data/{class_id}/examen/index.json") {
@@ -963,6 +1458,13 @@ impl App {
                 self.try_init_concours_quiz(class_id, school_id, mode, path.as_deref(), theme.as_deref());
             }
 
+            // Initialize Revision Brain baseline as soon as revision JSON arrives
+            if let Route::Revision { ref path, .. } = self.current_route.clone() {
+                if id == Self::canonical_path(path) {
+                    let _ = self.recompute_revision_progress(&mut effs, false, false);
+                }
+            }
+
             // Initialize Quiz when quiz JSON arrives
             if let Route::Quiz { ref class_id, ref chapter_id, ref path } = self.current_route.clone() {
                 let canon = Self::canonical_path(path);
@@ -972,6 +1474,32 @@ impl App {
                         self.quiz_state.init_from_doc(class_id, chapter_id, &doc, false, "", "");
                         self.quiz_state.set_source_path(&canon);
                         self.quiz_loaded_key = key;
+                    }
+                }
+            }
+
+            // Directly open first smart exercise when entering a chapter's exercise series
+            if let Route::ExerciseList { ref class_id, ref chapter_id } = self.current_route.clone() {
+                let man_canon = Self::canonical_path(&format!("data/{class_id}/{chapter_id}/manifest.json"));
+                if id == man_canon {
+                    if let Some(ex_path) = pick_smart_exercise_path(&data, class_id, chapter_id, &self.store) {
+                        let next_route = Route::ExerciseDetail {
+                            class_id: class_id.clone(),
+                            chapter_id: chapter_id.clone(),
+                            ex_path: ex_path.clone(),
+                        };
+                        let next_hash = next_route.canonical_hash();
+                        self.current_route = next_route;
+                        self.current_hash = next_hash.clone();
+                        self.exo_state.elapsed_sec = 0;
+                        self.exo_state.open_hints.clear();
+                        self.exo_state.open_sols.clear();
+                        self.exo_state.switcher_open = false;
+                        self.failed_paths.remove(&Self::canonical_path(&ex_path));
+                        self.queue_fetch(&mut effs, &ex_path, false);
+                        effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));
+                        effs.push(json!({ "type": "timer", "active": true }));
+                        self.push_shell_sync(&mut effs);
                     }
                 }
             }
@@ -1033,6 +1561,10 @@ impl App {
         // Re-render current route (skip redundant full re-mounts from background prefetches)
         let mut should_render = match &self.current_route {
             Route::Quiz { .. } | Route::Concours { .. } => self.quiz_state.questions.is_empty() || !self.quiz_loaded_key.is_empty(),
+            Route::Revision { ref path, .. } => {
+                let canon = Self::canonical_path(path);
+                id == canon || self.get_doc(&canon).is_none()
+            }
             _ => true,
         };
         if let Route::Dashboard { ref class_id, ref tab } = self.current_route.clone() {
@@ -1067,6 +1599,12 @@ impl App {
         if should_render {
             self.render_current_route(&mut effs, "none");
         }
+        if matches!(self.current_route, Route::Dashboard { .. }) {
+            self.push_shell_sync(&mut effs);
+        }
+        if ok && self.print_state.open && self.print_state.scope == "all" {
+            self.push_print_modal_effects(&mut effs, false);
+        }
         json!({ "ok": true, "effects": effs })
     }
 
@@ -1075,6 +1613,9 @@ impl App {
     }
 
     fn render_current_route_with_dir(&self, effs: &mut Vec<Value>, nav_kind: &str, nav_dir: &str) {
+        if let Route::Revision { ref class_id, ref chapter_id, ref path } = self.current_route {
+            self.push_revision_blanks_sync(effs, class_id, chapter_id, path);
+        }
         let html = self.render_route_html();
         effs.push(json!({
             "type": "mount",
@@ -1090,6 +1631,97 @@ impl App {
         ) {
             effs.push(json!({ "type": "sync-pill" }));
         }
+    }
+
+    fn push_revision_blanks_sync(&self, effs: &mut Vec<Value>, class_id: &str, chapter_id: &str, path: &str) {
+        let sh = json_engine::pedagogy::sheet_hash(path);
+        let revealed: Vec<String> = self
+            .store
+            .revealed_blanks_for_sheet(class_id, chapter_id, path)
+            .into_iter()
+            .collect();
+        effs.push(json!({
+            "type": "sync-blanks",
+            "sheetHash": sh,
+            "revealed": revealed,
+            "revealAll": self.rev_state.all_blanks
+        }));
+    }
+
+    fn push_revision_progress_effects(
+        effs: &mut Vec<Value>,
+        pct: u64,
+        blanks_pct: u32,
+        stage: &str,
+        tooltip: &str,
+    ) {
+        let pct_str = format!("{pct}%");
+        let pct_num = pct.to_string();
+        let blanks_num = blanks_pct.to_string();
+        effs.push(json!({ "type": "patch", "selector": "#les-pct", "html": pct_str }));
+        effs.push(json!({ "type": "set-attr", "selector": "#les-pct", "attr": "title", "value": tooltip }));
+        effs.push(json!({ "type": "set-attr", "selector": "#les-pct", "attr": "aria-label", "value": tooltip }));
+        effs.push(json!({ "type": "set-attr", "selector": "#les", "attr": "data-stage", "value": stage }));
+        effs.push(json!({ "type": "set-style", "selector": "#les", "prop": "--rev-pct", "value": pct_num }));
+        effs.push(json!({ "type": "set-style", "selector": "#les", "prop": "--rev-blanks", "value": blanks_num }));
+        effs.push(json!({ "type": "set-attr", "selector": ".rp", "attr": "data-stage", "value": stage }));
+        effs.push(json!({ "type": "set-attr", "selector": ".rp", "attr": "aria-valuenow", "value": pct_num }));
+        effs.push(json!({ "type": "set-attr", "selector": ".rp", "attr": "aria-label", "value": tooltip }));
+        effs.push(json!({ "type": "set-style", "selector": ".rp", "prop": "--rev-pct", "value": pct_num }));
+        effs.push(json!({ "type": "set-style", "selector": ".rp", "prop": "--rev-blanks", "value": blanks_num }));
+    }
+
+    fn recompute_revision_progress(
+        &mut self,
+        effs: &mut Vec<Value>,
+        push_dom_patch: bool,
+        play_milestone: bool,
+    ) -> Option<json_engine::pedagogy::PedagogicalAssessment> {
+        let Route::Revision { ref class_id, ref chapter_id, ref path } = self.current_route.clone() else {
+            return None;
+        };
+        let doc = self.get_doc(path)?;
+        let dom_counts_opt = if self.rev_state.dom_blank_counts.is_empty() {
+            None
+        } else {
+            Some(&self.rev_state.dom_blank_counts)
+        };
+        let topo = json_engine::pedagogy::extract_sheet_topology(&doc, path, dom_counts_opt);
+        let signals = self.store.revision_signals(class_id, chapter_id, path);
+        let revealed = self.store.revealed_blanks_for_sheet(class_id, chapter_id, path);
+        let prev_pct = self.store.revision_pct(class_id, chapter_id, Some(path));
+        let assessment = json_engine::pedagogy::evaluate_revision_progress(&topo, &signals, &revealed, prev_pct);
+
+        let mut store_effs = self.store.save_revision_brain_state(
+            class_id,
+            chapter_id,
+            path,
+            &signals,
+            assessment.blanks_total,
+            assessment.pct,
+            self.now_ms,
+        );
+        effs.append(&mut store_effs);
+
+        if push_dom_patch {
+            Self::push_revision_progress_effects(
+                effs,
+                assessment.pct,
+                assessment.blanks_weighted_pct,
+                assessment.mastery_stage,
+                &assessment.summary_tooltip,
+            );
+        }
+
+        if play_milestone && assessment.pct > prev_pct {
+            let crossed = (prev_pct < 50 && assessment.pct >= 50)
+                || (prev_pct < 80 && assessment.pct >= 80)
+                || (prev_pct < 100 && assessment.pct >= 100);
+            if crossed {
+                effs.push(json!({ "type": "sound", "name": "ok" }));
+            }
+        }
+        Some(assessment)
     }
 
     fn push_rev_theme_sync(&self, effs: &mut Vec<Value>) {
@@ -1116,6 +1748,13 @@ impl App {
 
     fn render_route_html(&self) -> String {
         match &self.current_route {
+            Route::Login { mode } => render_login_screen(
+                mode,
+                self.login_error.as_deref(),
+                self.student_auth_loading,
+                self.is_dark(),
+                self.store.is_ar(),
+            ),
             Route::RolePicker => {
                 if self.classes.is_empty() {
                     if self.failed_paths.contains("data/manifest.json")
@@ -1269,9 +1908,25 @@ impl App {
                     }
                     return loading_skeleton("Chargement de l’exercice…");
                 };
-                let man = self
+                let mut man = self
                     .get_doc(&format!("data/{class_id}/{chapter_id}/manifest.json"))
                     .unwrap_or_else(|| json!({ "exercises": [] }));
+                if let Some(arr) = man.get_mut("exercises").and_then(Value::as_array_mut) {
+                    for it in arr.iter_mut() {
+                        if let Some(p) = it["path"].as_str().map(str::to_string) {
+                            let c = Self::canonical_path(&p);
+                            if let Some(cached) = self.get_doc(&c) {
+                                if let Some(obj) = it.as_object_mut() {
+                                    for key in ["title", "topic", "theme", "subtitle", "difficulty", "number", "questions", "points"] {
+                                        if !obj.contains_key(key) && !cached[key].is_null() {
+                                            obj.insert(key.to_string(), cached[key].clone());
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 render_exercise_detail(
                     class_id,
                     chapter_id,
@@ -1335,9 +1990,50 @@ impl App {
         map
     }
 
-    fn op_tick(&mut self) -> Value {
+    fn op_tick(&mut self, req: &Value) -> Value {
         let mut effs = Vec::new();
-        match &self.current_route {
+        let visible = req["visible"].as_bool().unwrap_or(true);
+        match self.current_route.clone() {
+            Route::Revision { ref class_id, ref chapter_id, ref path } => {
+                // Temps actif uniquement si l'onglet est visible et l'élève actif (< 45 s depuis dernière action)
+                let recently_active = self.rev_state.last_activity_at == 0
+                    || self.now_ms.saturating_sub(self.rev_state.last_activity_at) <= 45_000;
+                if visible && recently_active && self.get_doc(path).is_some() {
+                    self.rev_state.pending_active_sec += 1;
+                    if self.rev_state.pending_active_sec >= 5 {
+                        let delta = self.rev_state.pending_active_sec;
+                        self.rev_state.pending_active_sec = 0;
+                        let mut sig = self.store.revision_signals(class_id, chapter_id, path);
+                        sig.add_active_seconds(delta);
+                        let dom_opt = if self.rev_state.dom_blank_counts.is_empty() { None } else { Some(&self.rev_state.dom_blank_counts) };
+                        if let Some(doc) = self.get_doc(path) {
+                            let topo = json_engine::pedagogy::extract_sheet_topology(&doc, path, dom_opt);
+                            let revealed = self.store.revealed_blanks_for_sheet(class_id, chapter_id, path);
+                            let prev_pct = self.store.revision_pct(class_id, chapter_id, Some(path));
+                            let assessment = json_engine::pedagogy::evaluate_revision_progress(&topo, &sig, &revealed, prev_pct);
+                            let mut se = self.store.save_revision_brain_state(
+                                class_id,
+                                chapter_id,
+                                path,
+                                &sig,
+                                assessment.blanks_total,
+                                assessment.pct,
+                                self.now_ms,
+                            );
+                            effs.append(&mut se);
+                            if assessment.pct != prev_pct {
+                                Self::push_revision_progress_effects(
+                                    &mut effs,
+                                    assessment.pct,
+                                    assessment.blanks_weighted_pct,
+                                    assessment.mastery_stage,
+                                    &assessment.summary_tooltip,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
             Route::Quiz { .. } | Route::Concours { .. } => {
                 if !self.quiz_state.finished && !self.quiz_state.submitted && !self.quiz_state.questions.is_empty() {
                     self.quiz_state.total_elapsed += 1;
@@ -1356,7 +2052,12 @@ impl App {
                     }
                 }
             }
-            Route::ExerciseDetail { .. } | Route::ExamDetail { .. } => {
+            Route::ExerciseDetail { .. } => {
+                if !self.exo_state.timer_paused {
+                    self.exo_state.elapsed_sec += 1;
+                }
+            }
+            Route::ExamDetail { .. } => {
                 if !self.exo_state.timer_paused {
                     self.exo_state.elapsed_sec += 1;
                     let tm = crate::html::fmt_time(self.exo_state.elapsed_sec);
@@ -1371,14 +2072,51 @@ impl App {
     fn op_scroll(&mut self, req: &Value) -> Value {
         let mut effs = Vec::new();
         if let Route::Revision { ref class_id, ref chapter_id, ref path } = self.current_route.clone() {
+            self.rev_state.last_activity_at = self.now_ms;
             let ratio = req["ratio"].as_f64().unwrap_or(0.0).clamp(0.0, 1.0);
-            let pct = (ratio * 100.0).round() as u64;
-            let mut rev_effs = self.store.set_revision_pct(class_id, chapter_id, path, pct, self.now_ms);
-            let cur = self.store.revision_pct(class_id, chapter_id, Some(path));
-            if !rev_effs.is_empty() {
-                effs.append(&mut rev_effs);
-                effs.push(json!({ "type": "patch", "selector": "#les-pct", "html": format!("{cur}%") }));
-                effs.push(json!({ "type": "set-style", "selector": "#les-prog", "prop": "width", "value": format!("{cur}%") }));
+            let scroll_pct = (ratio * 100.0).round() as u32;
+            let mut sig = self.store.revision_signals(class_id, chapter_id, path);
+            let mut changed = false;
+            if scroll_pct > sig.scroll_pct {
+                sig.scroll_pct = scroll_pct;
+                changed = true;
+            }
+            if let Some(arr) = req.get("sections").and_then(Value::as_array) {
+                for v in arr {
+                    if let Some(si) = v.as_u64() {
+                        if sig.visited_sections.insert(si as usize) {
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            if changed {
+                let dom_opt = if self.rev_state.dom_blank_counts.is_empty() { None } else { Some(&self.rev_state.dom_blank_counts) };
+                if let Some(doc) = self.get_doc(path) {
+                    let topo = json_engine::pedagogy::extract_sheet_topology(&doc, path, dom_opt);
+                    let revealed = self.store.revealed_blanks_for_sheet(class_id, chapter_id, path);
+                    let prev_pct = self.store.revision_pct(class_id, chapter_id, Some(path));
+                    let assessment = json_engine::pedagogy::evaluate_revision_progress(&topo, &sig, &revealed, prev_pct);
+                    let mut se = self.store.save_revision_brain_state(
+                        class_id,
+                        chapter_id,
+                        path,
+                        &sig,
+                        assessment.blanks_total,
+                        assessment.pct,
+                        self.now_ms,
+                    );
+                    if !se.is_empty() || assessment.pct != prev_pct {
+                        effs.append(&mut se);
+                        Self::push_revision_progress_effects(
+                            &mut effs,
+                            assessment.pct,
+                            assessment.blanks_weighted_pct,
+                            assessment.mastery_stage,
+                            &assessment.summary_tooltip,
+                        );
+                    }
+                }
             }
         }
         json!({ "ok": true, "effects": effs })
@@ -1390,7 +2128,20 @@ impl App {
         self.store.apply_storage_sync(key, val);
         let mut effs = Vec::new();
         self.push_shell_sync(&mut effs);
-        self.render_current_route(&mut effs, "none");
+        let allow_rerender = !matches!(
+            self.current_route,
+            Route::Login { .. }
+                | Route::Revision { .. }
+                | Route::Quiz { .. }
+                | Route::Concours { .. }
+                | Route::ExerciseDetail { .. }
+                | Route::ExamDetail { .. }
+        );
+        if allow_rerender {
+            self.render_current_route(&mut effs, "none");
+        } else if matches!(self.current_route, Route::Revision { .. }) {
+            let _ = self.recompute_revision_progress(&mut effs, false, false);
+        }
         json!({ "ok": true, "effects": effs })
     }
 
@@ -1417,13 +2168,27 @@ impl App {
                 false
             }
         } else {
-            // Ne jamais interrompre un quiz ou une saisie en cours
-            !matches!(self.current_route, Route::Quiz { .. } | Route::Concours { .. })
+            // Ne jamais remonter le DOM sur une fiche de révision, un exercice, un examen, un quiz ou la connexion
+            // afin de ne jamais refermer les blocs <details> ouverts par l'élève.
+            !matches!(
+                self.current_route,
+                Route::Login { .. }
+                    | Route::Revision { .. }
+                    | Route::Quiz { .. }
+                    | Route::Concours { .. }
+                    | Route::ExerciseDetail { .. }
+                    | Route::ExamDetail { .. }
+            )
         };
 
-        if changed && allow_rerender {
-            self.push_shell_sync(&mut effs);
-            self.render_current_route(&mut effs, "none");
+        if changed {
+            if allow_rerender {
+                self.push_shell_sync(&mut effs);
+                self.render_current_route(&mut effs, "none");
+            } else if !self.is_admin && matches!(self.current_route, Route::Revision { .. }) {
+                // Met à jour la barre de progression en place sans détruire les <details> ouverts
+                let _ = self.recompute_revision_progress(&mut effs, false, false);
+            }
         }
         if req["manual"].as_bool().unwrap_or(false) {
             let msg = if changed {
@@ -1442,11 +2207,86 @@ impl App {
         }
         let mut effs = Vec::new();
         let user = req.get("user").cloned().filter(|v| v.is_object());
+        let signed_in = user.is_some();
         let mut prof_effs = self.store.set_google_user(user);
         effs.append(&mut prof_effs);
-        if !matches!(self.current_route, Route::Quiz { .. } | Route::Concours { .. }) {
+        if signed_in {
+            self.login_error = None;
+            if matches!(self.current_route, Route::Login { .. }) {
+                let target = self
+                    .store
+                    .class_id()
+                    .map(|cid| format!("#/eleve/{cid}"))
+                    .unwrap_or_else(|| "#/eleve".to_string());
+                self.navigate_to(&target, &mut effs, true);
+                effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
+                return json!({ "ok": true, "effects": effs });
+            }
+        }
+        if !matches!(
+            self.current_route,
+            Route::Login { .. }
+                | Route::Revision { .. }
+                | Route::Quiz { .. }
+                | Route::Concours { .. }
+                | Route::ExerciseDetail { .. }
+                | Route::ExamDetail { .. }
+        ) {
             self.push_shell_sync(&mut effs);
             self.render_current_route(&mut effs, "none");
+        }
+        json!({ "ok": true, "effects": effs })
+    }
+
+    fn op_student_phone_auth_result(&mut self, req: &Value) -> Value {
+        if self.is_admin {
+            return json!({ "ok": true, "effects": [] });
+        }
+        let mut effs = Vec::new();
+        self.student_auth_loading = false;
+        let ok = req["ok"].as_bool().unwrap_or(false);
+        let silent = req["silent"].as_bool().unwrap_or(false);
+        if ok {
+            self.login_error = None;
+            let user = req.get("user").cloned().filter(|v| v.is_object());
+            let mut user_effs = self.store.set_student_user(user);
+            effs.append(&mut user_effs);
+            effs.push(self.store.set_profile_field("loginSkipped", json!(false)));
+            effs.push(json!({ "type": "cloud-sync-pull", "force": true }));
+            if !silent {
+                effs.push(json!({ "type": "toast", "message": "Connecté avec succès", "tone": "ok" }));
+            }
+            if matches!(self.current_route, Route::Login { .. }) {
+                let target = self
+                    .store
+                    .class_id()
+                    .map(|cid| format!("#/eleve/{cid}"))
+                    .unwrap_or_else(|| "#/eleve".to_string());
+                self.navigate_to(&target, &mut effs, !silent);
+                effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
+            } else if !matches!(
+                self.current_route,
+                Route::Revision { .. }
+                    | Route::Quiz { .. }
+                    | Route::Concours { .. }
+                    | Route::ExerciseDetail { .. }
+                    | Route::ExamDetail { .. }
+            ) {
+                self.push_shell_sync(&mut effs);
+                self.render_current_route(&mut effs, "none");
+            }
+        } else if !silent {
+            self.login_error = Some(
+                req["error"]
+                    .as_str()
+                    .unwrap_or("Vérifiez votre numéro et votre mot de passe.")
+                    .to_string(),
+            );
+            if matches!(self.current_route, Route::Login { .. }) {
+                self.render_current_route(&mut effs, "none");
+            } else if let Some(msg) = self.login_error.as_deref() {
+                effs.push(json!({ "type": "toast", "message": msg, "tone": "err" }));
+            }
         }
         json!({ "ok": true, "effects": effs })
     }
@@ -1638,12 +2478,7 @@ impl App {
                 self.navigate_to(&cur, &mut effs, false);
             }
             "sb-toggle" => {
-                if self.current_route.has_sidebar() {
-                    let next = !self.is_sb_collapsed();
-                    self.store.sb_collapsed = Some(next);
-                    effs.push(storage_str_effect(KEY_SB_COLLAPSED, Some(if next { "1" } else { "0" }), false));
-                    self.push_shell_sync(&mut effs);
-                }
+                self.toggle_student_sidebar(&mut effs);
             }
             "sb-theme" | "toggle-theme" => {
                 self.toggle_theme(&mut effs);
@@ -1651,55 +2486,199 @@ impl App {
                     self.push_rev_theme_sync(&mut effs);
                 }
             }
-            "sb-orient" => {
-                let route_cid = match &self.current_route {
-                    Route::Dashboard { class_id, .. }
-                    | Route::Cadre { class_id }
-                    | Route::Revision { class_id, .. }
-                    | Route::Quiz { class_id, .. }
-                    | Route::Concours { class_id, .. }
-                    | Route::ExerciseList { class_id, .. }
-                    | Route::ExerciseDetail { class_id, .. }
-                    | Route::ExamDetail { class_id, .. } => Some(class_id.as_str()),
-                    _ => None,
-                };
-                if let Some(cid) = route_cid.or_else(|| self.store.class_id()) {
-                    if self.orient_state.class_id != cid {
-                        self.orient_state.class_id = cid.to_string();
-                        self.orient_state.detail_modes.clear();
-                    }
+            "toggle-lang" => {
+                let next = if self.store.is_ar() { "fr" } else { "ar" };
+                effs.push(self.store.set_profile_field("lang", json!(next)));
+                self.push_shell_sync(&mut effs);
+                self.render_current_route(&mut effs, "none");
+                effs.push(json!({ "type": "sound", "name": "tap" }));
+            }
+            "set-lang" => {
+                let next = if value == "ar" || data["lang"].as_str() == Some("ar") { "ar" } else { "fr" };
+                effs.push(self.store.set_profile_field("lang", json!(next)));
+                self.push_shell_sync(&mut effs);
+                self.render_current_route(&mut effs, "none");
+                effs.push(json!({ "type": "sound", "name": "tap" }));
+            }
+            "set-class" => {
+                let cid = value.trim();
+                let cid = if cid.is_empty() { data["class"].as_str().unwrap_or("").trim() } else { cid };
+                if !cid.is_empty() && !self.is_admin {
+                    let target = format!("#/eleve/{cid}");
+                    effs.push(self.store.set_profile_field("classId", json!(cid)));
+                    effs.push(json!({ "type": "dialog", "selector": "#set", "open": false }));
+                    self.navigate_to(&target, &mut effs, true);
+                    effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
+                    effs.push(json!({ "type": "sound", "name": "tap" }));
                 }
-                self.orient_state.open = true;
-                self.queue_orientation_docs(&mut effs);
-                self.push_orientation_modal(&mut effs);
+            }
+            "settings-pick-class" => {
+                if !self.is_admin {
+                    effs.push(json!({ "type": "dialog", "selector": "#set", "open": false }));
+                    self.navigate_to("#/eleve", &mut effs, true);
+                    effs.push(json!({ "type": "set-hash", "hash": "#/eleve", "silent": true }));
+                }
+            }
+            "sb-orient" => {
+                if !self.is_admin {
+                    if let Some(cid) = self.active_student_class_id().map(str::to_string) {
+                        if self.orient_state.class_id != cid {
+                            self.orient_state.class_id = cid;
+                            self.orient_state.detail_modes.clear();
+                        }
+                    }
+                    self.orient_state.open = true;
+                    self.help_open = false;
+                    self.push_shell_sync(&mut effs);
+                    self.queue_orientation_docs(&mut effs);
+                    self.push_orientation_modal(&mut effs);
+                }
             }
             "sb-help" => {
-                effs.push(json!({
-                    "type": "modal",
-                    "open": true,
-                    "title": "Aide et raccourcis",
-                    "subtitle": "Guide de prise en main Mathix",
-                    "body": render_help_modal_body(),
-                    "footer": ""
-                }));
+                if !self.is_admin {
+                    self.orient_state.open = false;
+                    self.help_open = true;
+                    self.push_shell_sync(&mut effs);
+                    effs.push(json!({
+                        "type": "modal",
+                        "open": true,
+                        "title": "Aide et raccourcis",
+                        "subtitle": "Guide de prise en main Mathix",
+                        "body": render_help_modal_body(),
+                        "footer": ""
+                    }));
+                }
             }
             "open-settings" => {
-                self.reset_armed = false;
-                effs.push(json!({
-                    "type": "open-settings",
-                    "profile": self.store.profile,
-                    "muted": self.store.muted,
-                    "googleUser": self.store.google_user
-                }));
+                if !self.is_admin {
+                    self.reset_armed = false;
+                    if self.classes.is_empty() {
+                        self.queue_fetch(&mut effs, "data/manifest.json", false);
+                    }
+                    let cur_cid = self.active_student_class_id().unwrap_or("").to_string();
+                    let classes_meta: Vec<Value> = self
+                        .classes
+                        .iter()
+                        .filter_map(|c| {
+                            let id = c["id"].as_str()?;
+                            let title = c["title"].as_str().unwrap_or(id);
+                            Some(json!({ "id": id, "title": title }))
+                        })
+                        .collect();
+                    effs.push(json!({
+                        "type": "open-settings",
+                        "profile": self.store.profile,
+                        "muted": self.store.muted,
+                        "googleUser": self.store.google_user,
+                        "studentUser": self.store.student_user,
+                        "currentClassId": cur_cid,
+                        "classes": classes_meta
+                    }));
+                }
+            }
+            "login-mode" => {
+                if !self.is_admin {
+                    let mode = if data["mode"].as_str() == Some("register") { "register" } else { "login" };
+                    self.login_error = None;
+                    self.student_auth_loading = false;
+                    self.current_route = Route::Login { mode: mode.into() };
+                    let h = self.current_route.canonical_hash();
+                    self.current_hash = h.clone();
+                    effs.push(json!({ "type": "set-hash", "hash": h, "silent": true }));
+                    self.push_shell_sync(&mut effs);
+                    self.render_current_route(&mut effs, "none");
+                }
+            }
+            "go-login" => {
+                if !self.is_admin {
+                    self.login_error = None;
+                    self.student_auth_loading = false;
+                    effs.push(json!({ "type": "dialog", "selector": "#set", "open": false }));
+                    self.navigate_to("#/connexion", &mut effs, true);
+                    effs.push(json!({ "type": "set-hash", "hash": "#/connexion", "silent": true }));
+                }
+            }
+            "require-account" => {
+                if !self.is_admin {
+                    let msg = match data["reason"].as_str().unwrap_or("") {
+                        "revision" => "Connectez-vous pour accéder à toutes les fiches de cours.",
+                        "quiz" => "Connectez-vous pour accéder à tous les quiz.",
+                        "exercice" | "exercices" => "Connectez-vous pour débloquer tous les exercices.",
+                        "tab" => "Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.",
+                        _ => "Connectez-vous avec votre compte Mathix pour débloquer cet élément.",
+                    };
+                    effs.push(json!({ "type": "sound", "name": "tap" }));
+                    self.redirect_guest_to_login(msg, &mut effs, true);
+                }
+            }
+            "student-phone-submit" => {
+                if !self.is_admin {
+                    let mode = match &self.current_route {
+                        Route::Login { mode } => mode.as_str(),
+                        _ => data["mode"].as_str().unwrap_or("login"),
+                    };
+                    let action = if mode == "register" { "register" } else { "login" };
+                    let phone = data["phone"].as_str().unwrap_or("").trim();
+                    let first_name = data["firstName"].as_str().unwrap_or("").trim();
+                    let last_name = data["lastName"].as_str().unwrap_or("").trim();
+                    let password = data["password"].as_str().unwrap_or("");
+                    if phone.is_empty()
+                        || password.is_empty()
+                        || (action == "register" && (first_name.len() < 2 || last_name.len() < 2))
+                    {
+                        self.login_error = Some(if action == "register" {
+                            "Complétez votre prénom, nom, numéro de téléphone et mot de passe.".into()
+                        } else {
+                            "Saisissez votre numéro de téléphone et votre mot de passe.".into()
+                        });
+                        self.render_current_route(&mut effs, "none");
+                    } else {
+                        self.login_error = None;
+                        self.student_auth_loading = true;
+                        self.render_current_route(&mut effs, "none");
+                        effs.push(json!({
+                            "type": "student-phone-auth",
+                            "action": action,
+                            "phone": phone,
+                            "firstName": first_name,
+                            "lastName": last_name,
+                            "password": password,
+                            "classId": self.store.class_id().unwrap_or("")
+                        }));
+                    }
+                }
             }
             "student-google-login" => {
                 if !self.is_admin {
                     effs.push(json!({ "type": "firebase-google-login" }));
                 }
             }
-            "student-google-logout" => {
+            "student-logout" | "student-google-logout" => {
                 if !self.is_admin {
-                    effs.push(json!({ "type": "firebase-google-logout" }));
+                    self.login_error = None;
+                    self.student_auth_loading = false;
+                    effs.push(self.store.set_profile_field("loginSkipped", json!(false)));
+                    let mut se = self.store.set_student_user(None);
+                    effs.append(&mut se);
+                    let mut ge = self.store.set_google_user(None);
+                    effs.append(&mut ge);
+                    effs.push(json!({ "type": "student-logout" }));
+                    self.navigate_to("#/connexion", &mut effs, true);
+                    effs.push(json!({ "type": "set-hash", "hash": "#/connexion", "silent": true }));
+                }
+            }
+            "student-continue-guest" => {
+                if !self.is_admin {
+                    self.login_error = None;
+                    self.student_auth_loading = false;
+                    effs.push(self.store.set_profile_field("loginSkipped", json!(true)));
+                    let target = self
+                        .store
+                        .class_id()
+                        .map(|cid| format!("#/eleve/{cid}"))
+                        .unwrap_or_else(|| "#/eleve".to_string());
+                    self.navigate_to(&target, &mut effs, true);
+                    effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
                 }
             }
             "set-palette" => {
@@ -1733,13 +2712,27 @@ impl App {
                 let ln_v = data["ln"].as_str().unwrap_or("").trim();
                 let sc_v = data["sc"].as_str().unwrap_or("").trim();
                 let th_v = data["th"].as_str().unwrap_or("auto");
+                let lang_v = data["lang"].as_str().unwrap_or("");
+                let cls_v = data["cls"].as_str().unwrap_or("").trim();
                 effs.push(self.store.set_profile_field("firstName", json!(fn_v)));
                 effs.push(self.store.set_profile_field("lastName", json!(ln_v)));
                 effs.push(self.store.set_profile_field("school", json!(sc_v)));
                 effs.push(self.store.set_profile_field("theme", json!(th_v)));
-                self.push_shell_sync(&mut effs);
-                self.render_current_route(&mut effs, "none");
-                effs.push(json!({ "type": "toast", "message": "Paramètres enregistrés", "tone": "ok" }));
+                if lang_v == "fr" || lang_v == "ar" {
+                    effs.push(self.store.set_profile_field("lang", json!(lang_v)));
+                }
+                let prev_cid = self.active_student_class_id().unwrap_or("").to_string();
+                if !cls_v.is_empty() && !self.is_admin && cls_v != prev_cid {
+                    let target = format!("#/eleve/{cls_v}");
+                    effs.push(self.store.set_profile_field("classId", json!(cls_v)));
+                    self.navigate_to(&target, &mut effs, true);
+                    effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
+                } else {
+                    self.push_shell_sync(&mut effs);
+                    self.render_current_route(&mut effs, "none");
+                }
+                let msg = if self.store.is_ar() { "تم حفظ الإعدادات" } else { "Paramètres enregistrés" };
+                effs.push(json!({ "type": "toast", "message": msg, "tone": "ok" }));
             }
             "export-backup" => {
                 let content = self.store.export_backup(self.now_ms);
@@ -1773,7 +2766,16 @@ impl App {
             // === Modals & Lightbox ===
             "modal-close" => {
                 self.orient_state.open = false;
+                self.help_open = false;
+                self.push_shell_sync(&mut effs);
                 effs.push(json!({ "type": "modal", "open": false }));
+            }
+            "modal-closed" => {
+                if self.orient_state.open || self.help_open {
+                    self.orient_state.open = false;
+                    self.help_open = false;
+                    self.push_shell_sync(&mut effs);
+                }
             }
             "orient-tab" => {
                 let tab = data["otab"].as_str().unwrap_or("programme").to_string();
@@ -1861,6 +2863,15 @@ impl App {
             // === Dashboard & Cadre ===
             "dash-tab" => {
                 let tab = data["tab"].as_str().unwrap_or("cours").to_string();
+                if !self.is_admin && !self.store.is_authenticated() && tab != "cours" {
+                    effs.push(json!({ "type": "sound", "name": "tap" }));
+                    self.redirect_guest_to_login(
+                        "Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.",
+                        &mut effs,
+                        true,
+                    );
+                    return json!({ "ok": true, "effects": effs });
+                }
                 let tab_rank = |t: &str| -> i32 {
                     match t {
                         "cours" => 0,
@@ -2025,6 +3036,7 @@ impl App {
                         "value": "true"
                     }));
                 }
+                self.push_shell_sync(&mut effs);
             }
             "prob-theme" => {
                 let theme = data["theme"].as_str().unwrap_or("").to_string();
@@ -2038,6 +3050,7 @@ impl App {
                     let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
                     effs.push(json!({ "type": "sync-pill" }));
+                    self.push_shell_sync(&mut effs);
                 }
             }
             "prob-diff" => {
@@ -2077,6 +3090,7 @@ impl App {
                     let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
                     effs.push(json!({ "type": "sync-pill" }));
+                    self.push_shell_sync(&mut effs);
                 }
             }
             "exam-filter" => {
@@ -2103,6 +3117,7 @@ impl App {
                     effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": sub_html }));
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
                     effs.push(json!({ "type": "sync-pill" }));
+                    self.push_shell_sync(&mut effs);
                 }
             }
             "exam-year" => {
@@ -2416,28 +3431,182 @@ impl App {
             "rev-toggle-blanks" => {
                 self.rev_state.all_blanks = !self.rev_state.all_blanks;
                 effs.push(json!({ "type": "set-class", "selector": "#les", "class": "reveal-all-blanks", "on": self.rev_state.all_blanks }));
+                let cid = self.rev_state.class_id.clone();
+                let chid = self.rev_state.chapter_id.clone();
+                let p = self.rev_state.path.clone();
+                self.push_revision_blanks_sync(&mut effs, &cid, &chid, &p);
                 effs.push(json!({ "type": "toggle-all-blanks", "revealed": self.rev_state.all_blanks }));
                 let lbl = if self.rev_state.all_blanks { "Masquer les blancs" } else { "Révéler les blancs" };
                 effs.push(json!({ "type": "patch", "selector": r#"[data-action="rev-toggle-blanks"] span"#, "html": lbl }));
             }
-            "rev-print" | "exo-print" => {
+            "rev-print" => {
                 effs.push(json!({ "type": "print" }));
+            }
+            "exo-print" => {
+                self.print_state.source_kind = match self.current_route {
+                    Route::ExamDetail { .. } => "exam".into(),
+                    _ => "exercise".into(),
+                };
+                self.print_state.open = true;
+                self.print_state.mobile_preview = false;
+                if self.print_state.scope == "all" {
+                    if let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
+                        self.queue_chapter_exercises(&mut effs, class_id, chapter_id);
+                    }
+                }
+                self.push_print_modal_effects(&mut effs, true);
+            }
+            "print-opt" => {
+                let opt = data["opt"].as_str().unwrap_or("");
+                let val = data["val"].as_str().unwrap_or("");
+                let chk = if matches!(opt, "showHeader" | "showStudentLine" | "pageBreak") {
+                    Some(checked)
+                } else {
+                    None
+                };
+                self.print_state.apply_option(opt, val, chk);
+                if opt == "scope" && self.print_state.scope == "all" {
+                    if let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
+                        self.queue_chapter_exercises(&mut effs, class_id, chapter_id);
+                    }
+                }
+                if self.print_state.open {
+                    self.push_print_modal_effects(&mut effs, false);
+                }
+            }
+            "print-preset" => {
+                let preset = data["preset"].as_str().unwrap_or("");
+                self.print_state.apply_preset(preset);
+                if self.print_state.open {
+                    self.push_print_modal_effects(&mut effs, false);
+                }
+            }
+            "print-toggle-pv" => {
+                self.print_state.mobile_preview = !self.print_state.mobile_preview;
+                if self.print_state.open {
+                    self.push_print_modal_effects(&mut effs, false);
+                }
+            }
+            "print-close" => {
+                self.print_state.open = false;
+                effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
+            }
+            "print-closed" => {
+                self.print_state.open = false;
+            }
+            "print-confirm" => {
+                if let Some(ctx) = self.build_print_context() {
+                    let html = render_print_surface(&ctx, &self.print_state);
+                    self.print_state.open = false;
+                    effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
+                    effs.push(json!({ "type": "print-document", "html": html }));
+                }
             }
             "rev-mark-done" => {
                 let cid = self.rev_state.class_id.clone();
                 let chid = self.rev_state.chapter_id.clone();
                 let p = self.rev_state.path.clone();
-                let mut re = self.store.set_revision_pct(&cid, &chid, &p, 100, self.now_ms);
+                self.rev_state.last_activity_at = self.now_ms;
+                let mut sig = self.store.revision_signals(&cid, &chid, &p);
+                sig.manual_done = true;
+                let dom_opt = if self.rev_state.dom_blank_counts.is_empty() { None } else { Some(&self.rev_state.dom_blank_counts) };
+                let (blanks_worked, blanks_total, blanks_pct, tooltip) = if let Some(doc) = self.get_doc(&p) {
+                    let topo = json_engine::pedagogy::extract_sheet_topology(&doc, &p, dom_opt);
+                    let revealed = self.store.revealed_blanks_for_sheet(&cid, &chid, &p);
+                    let a = json_engine::pedagogy::evaluate_revision_progress(&topo, &sig, &revealed, 100);
+                    (a.blanks_worked, a.blanks_total, a.blanks_weighted_pct, a.summary_tooltip)
+                } else {
+                    (0, 0, 100, "Progression réelle : 100 %".to_string())
+                };
+                let mut re = self.store.save_revision_brain_state(&cid, &chid, &p, &sig, blanks_total, 100, self.now_ms);
                 effs.append(&mut re);
-                effs.push(json!({ "type": "set-style", "selector": "#les-prog", "prop": "width", "value": "100%" }));
-                effs.push(json!({ "type": "patch", "selector": "#les-pct", "html": "100%" }));
+                Self::push_revision_progress_effects(&mut effs, 100, blanks_pct, "maitrise", &tooltip);
                 effs.push(json!({ "type": "sound", "name": "ok" }));
-                effs.push(json!({ "type": "toast", "message": "Fiche marquée comme lue à 100 % !", "tone": "ok" }));
+                let remaining = blanks_total.saturating_sub(blanks_worked);
+                let msg = if blanks_total > 0 && remaining == 0 {
+                    "Fiche maîtrisée à 100 % — tous les blancs ont été travaillés !".to_string()
+                } else if remaining > 0 {
+                    format!("Fiche marquée à 100 % · {remaining} blanc{} reste{} à tester en rappel actif.",
+                        if remaining > 1 { "s" } else { "" },
+                        if remaining > 1 { "nt" } else { "" })
+                } else {
+                    "Fiche marquée comme lue à 100 % !".to_string()
+                };
+                effs.push(json!({ "type": "toast", "message": msg, "tone": "ok" }));
+            }
+            "rev-toggle-block" => {
+                let blk_idx = data["blkIdx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                if blk_idx > 0 && !self.rev_state.class_id.is_empty() {
+                    self.rev_state.last_activity_at = self.now_ms;
+                    let cid = self.rev_state.class_id.clone();
+                    let chid = self.rev_state.chapter_id.clone();
+                    let p = self.rev_state.path.clone();
+                    let mut sig = self.store.revision_signals(&cid, &chid, &p);
+                    if sig.opened_blocks.insert(blk_idx) {
+                        let dom_opt = if self.rev_state.dom_blank_counts.is_empty() { None } else { Some(&self.rev_state.dom_blank_counts) };
+                        if let Some(doc) = self.get_doc(&p) {
+                            let topo = json_engine::pedagogy::extract_sheet_topology(&doc, &p, dom_opt);
+                            let revealed = self.store.revealed_blanks_for_sheet(&cid, &chid, &p);
+                            let prev_pct = self.store.revision_pct(&cid, &chid, Some(&p));
+                            let a = json_engine::pedagogy::evaluate_revision_progress(&topo, &sig, &revealed, prev_pct);
+                            let mut se = self.store.save_revision_brain_state(&cid, &chid, &p, &sig, a.blanks_total, a.pct, self.now_ms);
+                            effs.append(&mut se);
+                            Self::push_revision_progress_effects(
+                                &mut effs,
+                                a.pct,
+                                a.blanks_weighted_pct,
+                                a.mastery_stage,
+                                &a.summary_tooltip,
+                            );
+                        }
+                    }
+                }
+            }
+            "rev-sync-dom" => {
+                if let Some(raw) = data["blankCounts"].as_str() {
+                    if let Ok(parsed) = serde_json::from_str(raw) {
+                        if let Some(obj) = parsed.as_object() {
+                            self.rev_state.dom_blank_counts.clear();
+                            for (k, v) in obj {
+                                if let (Ok(bi), Some(cnt)) = (k.parse::<usize>(), v.as_u64()) {
+                                    if cnt > 0 {
+                                        self.rev_state.dom_blank_counts.insert(bi, cnt as usize);
+                                    }
+                                }
+                            }
+                            let _ = self.recompute_revision_progress(&mut effs, true, false);
+                        }
+                    }
+                }
             }
             "rev-focus" | "focus-nav-block" => {
                 let blk_idx = data["blkIdx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                 if let Some(doc) = self.get_doc(&self.rev_state.path) {
                     if open_focus_for_block(&doc, blk_idx, &mut self.rev_state, &self.root_prefix) {
+                        self.rev_state.last_activity_at = self.now_ms;
+                        let cid = self.rev_state.class_id.clone();
+                        let chid = self.rev_state.chapter_id.clone();
+                        let p = self.rev_state.path.clone();
+                        if blk_idx > 0 && !cid.is_empty() {
+                            let mut sig = self.store.revision_signals(&cid, &chid, &p);
+                            let changed = sig.focus_blocks.insert(blk_idx) | sig.opened_blocks.insert(blk_idx);
+                            if changed {
+                                let dom_opt = if self.rev_state.dom_blank_counts.is_empty() { None } else { Some(&self.rev_state.dom_blank_counts) };
+                                let topo = json_engine::pedagogy::extract_sheet_topology(&doc, &p, dom_opt);
+                                let revealed = self.store.revealed_blanks_for_sheet(&cid, &chid, &p);
+                                let prev_pct = self.store.revision_pct(&cid, &chid, Some(&p));
+                                let a = json_engine::pedagogy::evaluate_revision_progress(&topo, &sig, &revealed, prev_pct);
+                                let mut se = self.store.save_revision_brain_state(&cid, &chid, &p, &sig, a.blanks_total, a.pct, self.now_ms);
+                                effs.append(&mut se);
+                                Self::push_revision_progress_effects(
+                                    &mut effs,
+                                    a.pct,
+                                    a.blanks_weighted_pct,
+                                    a.mastery_stage,
+                                    &a.summary_tooltip,
+                                );
+                            }
+                        }
                         if action == "focus-nav-block" {
                             effs.push(json!({ "type": "sound", "name": "tap" }));
                         }
@@ -2448,6 +3617,7 @@ impl App {
             "focus-prev" => {
                 if self.rev_state.focus_step_mode && self.rev_state.focus_idx > 0 {
                     self.rev_state.focus_idx -= 1;
+                    self.rev_state.last_activity_at = self.now_ms;
                     self.push_focus_dialog_effects(&mut effs);
                 }
             }
@@ -2456,6 +3626,7 @@ impl App {
                     && self.rev_state.focus_idx + 1 < self.rev_state.focus_steps.len()
                 {
                     self.rev_state.focus_idx += 1;
+                    self.rev_state.last_activity_at = self.now_ms;
                     self.push_focus_dialog_effects(&mut effs);
                 }
             }
@@ -2464,6 +3635,7 @@ impl App {
                     if idx < self.rev_state.focus_steps.len() {
                         self.rev_state.focus_idx = idx;
                         self.rev_state.focus_step_mode = true;
+                        self.rev_state.last_activity_at = self.now_ms;
                         self.push_focus_dialog_effects(&mut effs);
                     }
                 }
@@ -2488,13 +3660,64 @@ impl App {
                 let bid = data["bid"].as_str().unwrap_or("");
                 let revealed = data["revealed"].as_str() == Some("true");
                 if !bid.is_empty() && !self.rev_state.class_id.is_empty() {
+                    self.rev_state.last_activity_at = self.now_ms;
                     let cid = self.rev_state.class_id.clone();
                     let chid = self.rev_state.chapter_id.clone();
+                    let p = self.rev_state.path.clone();
                     effs.push(self.store.set_blank_revealed(&cid, &chid, bid, revealed, self.now_ms));
+
+                    if revealed {
+                        let dt_ms = if self.rev_state.last_blank_at > 0 {
+                            Some(self.now_ms.saturating_sub(self.rev_state.last_blank_at))
+                        } else {
+                            None
+                        };
+                        self.rev_state.last_blank_at = self.now_ms;
+                        let mut sig = self.store.revision_signals(&cid, &chid, &p);
+                        sig.record_blank_reveal(bid, dt_ms);
+                        // Enregistre aussi le bloc parent comme exploré si le blanc y appartient (`b:<hash>:<blk>:<idx>`)
+                        if let Some(blk_idx) = bid.split(':').nth(2).and_then(|s| s.parse::<usize>().ok()) {
+                            if blk_idx > 0 {
+                                sig.opened_blocks.insert(blk_idx);
+                            }
+                        }
+                        let dom_opt = if self.rev_state.dom_blank_counts.is_empty() { None } else { Some(&self.rev_state.dom_blank_counts) };
+                        if let Some(doc) = self.get_doc(&p) {
+                            let topo = json_engine::pedagogy::extract_sheet_topology(&doc, &p, dom_opt);
+                            let rev_set = self.store.revealed_blanks_for_sheet(&cid, &chid, &p);
+                            let prev_pct = self.store.revision_pct(&cid, &chid, Some(&p));
+                            let a = json_engine::pedagogy::evaluate_revision_progress(&topo, &sig, &rev_set, prev_pct);
+                            let mut se = self.store.save_revision_brain_state(&cid, &chid, &p, &sig, a.blanks_total, a.pct, self.now_ms);
+                            effs.append(&mut se);
+                            Self::push_revision_progress_effects(
+                                &mut effs,
+                                a.pct,
+                                a.blanks_weighted_pct,
+                                a.mastery_stage,
+                                &a.summary_tooltip,
+                            );
+                            let crossed = (prev_pct < 50 && a.pct >= 50)
+                                || (prev_pct < 80 && a.pct >= 80)
+                                || (prev_pct < 100 && a.pct >= 100);
+                            effs.push(json!({ "type": "sound", "name": if crossed { "ok" } else { "tap" } }));
+                        }
+                    }
+                    self.push_revision_blanks_sync(&mut effs, &cid, &chid, &p);
                 }
             }
 
             // === Exercises & Exams ===
+            "exo-switcher-toggle" => {
+                self.exo_state.switcher_open = !self.exo_state.switcher_open;
+                effs.push(json!({ "type": "sound", "name": "tap" }));
+                self.render_current_route(&mut effs, "none");
+            }
+            "exo-switcher-close" => {
+                if self.exo_state.switcher_open {
+                    self.exo_state.switcher_open = false;
+                    self.render_current_route(&mut effs, "none");
+                }
+            }
             "exo-toggle-hint" => {
                 let target = data["target"].as_str().unwrap_or("").to_string();
                 if self.exo_state.open_hints.contains(&target) {
@@ -2559,6 +3782,7 @@ impl App {
             "exam-tab" | "exam-jump" => {
                 let idx = data["exI"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                 self.exo_state.active_exam_idx = idx;
+                self.exo_state.switcher_open = false;
                 self.render_current_route(&mut effs, "none");
                 effs.push(json!({ "type": "scroll-to", "selector": format!("#exo-sheet-{idx}") }));
             }
@@ -2690,13 +3914,62 @@ impl App {
                     }
                     return json!({ "ok": true, "effects": effs });
                 }
-                if ctrl && (key == "b" || key == "B") && !self.is_admin && self.current_route.has_sidebar() {
-                    let next = !self.is_sb_collapsed();
-                    self.store.sb_collapsed = Some(next);
-                    effs.push(storage_str_effect(KEY_SB_COLLAPSED, Some(if next { "1" } else { "0" }), false));
-                    self.push_shell_sync(&mut effs);
+                if self.print_state.open {
+                    if key == "Escape" {
+                        self.print_state.open = false;
+                        effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
+                    }
+                    return json!({ "ok": true, "effects": effs });
+                }
+                if ctrl && (key == "b" || key == "B") {
+                    if !self.is_admin {
+                        self.toggle_student_sidebar(&mut effs);
+                    }
+                    #[cfg(feature = "admin")]
+                    if self.is_admin && self.admin_state.auth_mode == "ready" {
+                        self.toggle_admin_sidebar(&mut effs);
+                    }
                 } else if shift && (key == "D" || key == "d") {
                     self.toggle_theme(&mut effs);
+                } else if matches!(self.current_route, Route::ExerciseDetail { .. } | Route::ExamDetail { .. }) {
+                    if key == "Escape" && self.exo_state.switcher_open {
+                        self.exo_state.switcher_open = false;
+                        self.render_current_route(&mut effs, "none");
+                    } else if !ctrl && !shift && (key == "ArrowLeft" || key == "ArrowRight") {
+                        if let Route::ExerciseDetail { ref class_id, ref chapter_id, ref ex_path } = self.current_route.clone() {
+                            if let Some(man) = self.get_doc(&format!("data/{class_id}/{chapter_id}/manifest.json")) {
+                                if let Some(arr) = man["exercises"].as_array() {
+                                    if let Some(cur_idx) = arr.iter().position(|e| e["path"].as_str() == Some(ex_path.as_str())) {
+                                        let target_idx = if key == "ArrowLeft" {
+                                            cur_idx.checked_sub(1)
+                                        } else if cur_idx + 1 < arr.len() {
+                                            Some(cur_idx + 1)
+                                        } else {
+                                            None
+                                        };
+                                        if let Some(ti) = target_idx {
+                                            if !self.is_admin && !self.store.is_authenticated() && ti > 0 {
+                                                self.redirect_guest_to_login(
+                                                    "Accès sans compte limité au 1er exercice. Connectez-vous pour accéder à toute la série.",
+                                                    &mut effs,
+                                                    true,
+                                                );
+                                            } else if let Some(np) = arr[ti]["path"].as_str().filter(|s| !s.is_empty()) {
+                                                let next_route = Route::ExerciseDetail {
+                                                    class_id: class_id.clone(),
+                                                    chapter_id: chapter_id.clone(),
+                                                    ex_path: np.to_string(),
+                                                };
+                                                let next_hash = next_route.canonical_hash();
+                                                self.navigate_to(&next_hash, &mut effs, true);
+                                                effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 } else if matches!(self.current_route, Route::Quiz { .. } | Route::Concours { .. }) && !self.quiz_state.finished {
                     let pick = match key {
                         "a" | "A" | "1" => Some(0),
@@ -2735,6 +4008,14 @@ impl App {
     }
 
     fn push_focus_dialog_effects(&self, effs: &mut Vec<Value>) {
+        if !self.rev_state.class_id.is_empty() && !self.rev_state.path.is_empty() {
+            self.push_revision_blanks_sync(
+                effs,
+                &self.rev_state.class_id,
+                &self.rev_state.chapter_id,
+                &self.rev_state.path,
+            );
+        }
         effs.push(json!({
             "type": "dialog",
             "selector": "#focus-dlg",
@@ -2911,8 +4192,7 @@ impl App {
                 self.render_current_route(effs, "none");
             }
             "admin-toggle-sb" => {
-                self.admin_state.collapsed = !self.admin_state.collapsed;
-                self.render_current_route(effs, "none");
+                self.toggle_admin_sidebar(effs);
             }
             "admin-toggle-drawer" => {
                 self.admin_state.drawer_open = !self.admin_state.drawer_open;
@@ -2924,7 +4204,6 @@ impl App {
             }
             "admin-theme" => {
                 self.toggle_theme(effs);
-                self.render_current_route(effs, "none");
             }
             "admin-open-class" => {
                 let cid = data["class"].as_str().unwrap_or("").to_string();
@@ -2933,6 +4212,7 @@ impl App {
                 }
                 self.admin_state.tab = "pilotage".into();
                 self.current_route = Route::Admin { tab: "pilotage".into(), query: BTreeMap::new() };
+                self.current_hash = "#/pilotage".into();
                 effs.push(json!({ "type": "set-hash", "hash": "#/pilotage", "silent": true }));
                 self.render_current_route(effs, "none");
             }
@@ -3325,6 +4605,15 @@ impl App {
                     self.render_current_route(effs, "none");
                 }
             }
+            "studio-print" => {
+                if self.studio_state.draft_doc.is_some() && self.studio_state.kind == "exercise" {
+                    self.print_state.source_kind = "studio".into();
+                    self.print_state.scope = "current".into();
+                    self.print_state.open = true;
+                    self.print_state.mobile_preview = false;
+                    self.push_print_modal_effects(effs, true);
+                }
+            }
             _ => {}
         }
     }
@@ -3355,18 +4644,299 @@ mod tests {
     use super::*;
     use crate::math_html::{render_inline_title, render_math};
 
+    /// App élève authentifiée pour les tests fonctionnels complets.
+    fn guest_app() -> App {
+        let mut app = App::new();
+        let _ = app.store.set_profile_field("loginSkipped", json!(true));
+        let _ = app.store.set_student_user(Some(json!({
+            "uid": "st-test-01",
+            "phone": "+212600000001",
+            "firstName": "Amina",
+            "lastName": "Test",
+            "displayName": "Amina Test",
+            "provider": "phone"
+        })));
+        app
+    }
+
+    /// App élève véritablement en mode « Accès sans compte » (non authentifiée).
+    fn unauthed_guest_app() -> App {
+        let mut app = App::new();
+        let _ = app.store.set_profile_field("loginSkipped", json!(true));
+        app
+    }
+
+    #[test]
+    fn login_screen_gates_entry_until_google_or_guest() {
+        let mut app = App::new();
+        app.classes = vec![json!({ "id": "tronc-commun-sc", "title": "Tronc commun" })];
+        let res = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/eleve",
+            "prefersDark": false,
+            "viewportWidth": 1280,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+        assert!(!app.current_route.has_sidebar());
+        let effs = res["effects"].as_array().unwrap();
+        let sync = effs.iter().find(|e| e["type"] == "sync-shell").unwrap();
+        assert_eq!(sync["hasSb"], json!(false));
+        assert_eq!(sync["view"], json!("login"));
+        let html = effs.iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
+        assert!(html.contains("login-screen"));
+        assert!(html.contains(r#"data-action="student-phone-submit""#));
+        assert!(html.contains(r#"name="phone""#));
+        assert!(html.contains(r#"name="password""#));
+        assert!(html.contains(r#"data-action="student-google-login""#));
+        assert!(html.contains(r#"data-action="student-continue-guest""#));
+
+        // Switch to register mode -> Prénom & Nom fields appear
+        let reg = app.handle("event", &json!({ "action": "login-mode", "data": { "mode": "register" }, "now": 1200 }));
+        assert_eq!(app.current_route, Route::Login { mode: "register".into() });
+        let reg_html = reg["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
+        assert!(reg_html.contains(r#"name="firstName""#));
+        assert!(reg_html.contains(r#"name="lastName""#));
+
+        // Phone auth result signs in and redirects away from Route::Login
+        let ph_ok = app.handle("student-phone-auth-result", &json!({
+            "ok": true,
+            "user": {
+                "uid": "st-p-1234",
+                "phone": "+212612345678",
+                "firstName": "Salma",
+                "lastName": "Bennani",
+                "displayName": "Salma Bennani",
+                "provider": "phone"
+            },
+            "now": 1500
+        }));
+        assert_eq!(app.current_route, Route::RolePicker);
+        let role_html = ph_ok["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
+        assert!(role_html.contains("Votre classe"));
+        assert!(role_html.contains("Salma"));
+
+        // Logout returns cleanly to Route::Login with sidebar disabled
+        let out = app.handle("event", &json!({ "action": "student-logout", "data": {}, "now": 2000 }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+        assert_eq!(
+            out["effects"].as_array().unwrap().iter().find(|e| e["type"] == "sync-shell").unwrap()["hasSb"],
+            json!(false)
+        );
+
+        // Guest continuation exits Route::Login
+        let gst = app.handle("event", &json!({ "action": "student-continue-guest", "data": {}, "now": 2500 }));
+        assert_eq!(app.current_route, Route::RolePicker);
+        assert!(gst["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/eleve"));
+    }
+
+    #[test]
+    fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
+        let mut app = App::new();
+        let res = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/connexion",
+            "prefersDark": false,
+            "viewportWidth": 1280,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        let html = res["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["type"] == "mount")
+            .unwrap()["html"]
+            .as_str()
+            .unwrap();
+        assert!(!html.contains("Bienvenue sur Mathix"), "Bienvenue sur Mathix must be removed: {html}");
+        assert!(!html.contains("mx-logo-svg"), "login SVG icon logo must be removed: {html}");
+        assert!(!html.contains("login-mark"), "login-mark logo box must be removed: {html}");
+        assert!(!html.contains("mx-art-frame"), "frameless Mathix wordmark must not render an ink box frame: {html}");
+        assert!(html.contains("mx-art-badge"), "Mathix wordmark container missing: {html}");
+        assert!(html.contains("login-wordmark"), "single Mathix wordmark missing: {html}");
+        assert!(html.contains("mx-alpha"), "KaTeX red alpha span missing: {html}");
+        assert!(html.contains("mathnormal") && html.contains("α"), "KaTeX alpha symbol missing: {html}");
+        assert!(html.contains(r#"aria-label="Mathix""#), "accessible Mathix aria-label missing: {html}");
+        assert!(html.contains(r#"class="login-card" data-mode="login""#), "login-card data-mode=login missing: {html}");
+        assert!(
+            html.contains("Connectez-vous à Mathix pour retrouver tous vos cours, quiz, exercices et scores."),
+            "login lead must mention Mathix: {html}"
+        );
+
+        let reg_res = app.handle("event", &json!({ "action": "login-mode", "data": { "mode": "register" }, "now": 1100 }));
+        let reg_html = reg_res["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["type"] == "mount")
+            .unwrap()["html"]
+            .as_str()
+            .unwrap();
+        assert!(reg_html.contains(r#"class="login-card" data-mode="register""#), "login-card data-mode=register missing: {reg_html}");
+        assert!(
+            reg_html.contains("Créez votre compte Mathix pour débloquer tous les chapitres, quiz, exercices et examens."),
+            "register lead must mention Mathix: {reg_html}"
+        );
+        assert!(reg_html.contains(r#"data-action="toggle-lang""#), "FR/AR lang toggle button missing: {reg_html}");
+
+        let ar_res = app.handle("event", &json!({ "action": "toggle-lang", "data": {}, "now": 1200 }));
+        let ar_html = ar_res["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["type"] == "mount")
+            .unwrap()["html"]
+            .as_str()
+            .unwrap();
+        assert!(ar_html.contains("أنشئ حسابك على Mathix"), "Arabic register lead missing after toggle-lang: {ar_html}");
+        assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "sync-shell" && e["lang"] == "ar"));
+    }
+
+    #[test]
+    fn guest_access_is_restricted_to_one_revision_one_quiz_and_first_exercise() {
+        let mut app = unauthed_guest_app();
+        let _ = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/eleve/2eme-bac-sc-math",
+            "prefersDark": false,
+            "viewportWidth": 1280,
+            "storage": { "mathplus:profile": r#"{"classId":"2eme-bac-sc-math","loginSkipped":true}"# },
+            "session": {},
+            "now": 1000
+        }));
+        let class_doc = json!({
+            "title": "2e Bac Sciences Mathématiques",
+            "chapters": [
+                {
+                    "id": "mise-a-niveau",
+                    "title": "Mise à niveau",
+                    "pinned": true,
+                    "revisions": [{ "path": "data/2eme-bac-sc-math/mise-a-niveau/rev.json" }],
+                    "quizzes": [{ "path": "data/2eme-bac-sc-math/mise-a-niveau/quiz.json" }],
+                    "hasExercises": false
+                },
+                {
+                    "id": "limites-continuite",
+                    "title": "Limites et continuité",
+                    "revisions": [
+                        { "path": "data/2eme-bac-sc-math/limites-continuite/rev1.json" },
+                        { "path": "data/2eme-bac-sc-math/limites-continuite/rev2.json" }
+                    ],
+                    "quizzes": [{ "path": "data/2eme-bac-sc-math/limites-continuite/quiz1.json" }],
+                    "hasExercises": true
+                },
+                {
+                    "id": "suites-numeriques",
+                    "title": "Suites numériques",
+                    "revisions": [{ "path": "data/2eme-bac-sc-math/suites-numeriques/rev1.json" }],
+                    "quizzes": [{ "path": "data/2eme-bac-sc-math/suites-numeriques/quiz1.json" }],
+                    "hasExercises": true
+                }
+            ]
+        });
+        let dash = app.handle("fetch-result", &json!({
+            "id": "data/classes/2eme-bac-sc-math.json",
+            "ok": true,
+            "data": class_doc
+        }));
+        let dash_html = dash["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["type"] == "mount")
+            .unwrap()["html"]
+            .as_str()
+            .unwrap();
+        // Other tabs are locked for guests
+        assert!(dash_html.contains(r#"data-tab="examens" aria-selected="false" data-locked="true""#));
+        // Primary chapter trial links are open
+        assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"));
+        assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/quiz/limites-continuite/data/2eme-bac-sc-math/limites-continuite/quiz1.json"));
+        assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/exercices/limites-continuite"));
+        // Second revision & other chapters are account-locked
+        assert!(!dash_html.contains("rev2.json"));
+        assert!(!dash_html.contains("#/eleve/2eme-bac-sc-math/revision/suites-numeriques/"));
+        assert!(dash_html.contains(r#"data-action="require-account""#));
+
+        // Clicking Examens tab as guest redirects to login
+        let ex_tab = app.handle("event", &json!({ "action": "dash-tab", "data": { "tab": "examens" }, "now": 1200 }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+        assert!(ex_tab["effects"].as_array().unwrap().iter().any(|e| e["type"] == "toast"));
+
+        // Direct navigation to allowed 1st revision, 1st quiz, and 1st exercise works
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"
+        }));
+        assert!(matches!(app.current_route, Route::Revision { ref chapter_id, .. } if chapter_id == "limites-continuite"));
+
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/quiz/limites-continuite/data/2eme-bac-sc-math/limites-continuite/quiz1.json"
+        }));
+        assert!(matches!(app.current_route, Route::Quiz { ref chapter_id, .. } if chapter_id == "limites-continuite"));
+
+        // Direct navigation to chapter 2 revision or quiz bounces to login
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/rev1.json"
+        }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/quiz/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/quiz1.json"
+        }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+
+        // Exercise 1 allowed, Exercise 2 blocked
+        let _ = app.handle("fetch-result", &json!({
+            "id": "data/2eme-bac-sc-math/limites-continuite/manifest.json",
+            "ok": true,
+            "data": {
+                "title": "Limites",
+                "exercises": [
+                    { "id": "e1", "number": 1, "path": "data/2eme-bac-sc-math/limites-continuite/ex1.json" },
+                    { "id": "e2", "number": 2, "path": "data/2eme-bac-sc-math/limites-continuite/ex2.json" }
+                ]
+            }
+        }));
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites-continuite?ex=data/2eme-bac-sc-math/limites-continuite/ex1.json"
+        }));
+        assert!(matches!(app.current_route, Route::ExerciseDetail { ref ex_path, .. } if ex_path.ends_with("ex1.json")));
+
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites-continuite?ex=data/2eme-bac-sc-math/limites-continuite/ex2.json"
+        }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+
+        // Signing in unlocks chapter 2 and exercise 2 immediately
+        let _ = app.store.set_student_user(Some(json!({ "uid": "st-99", "provider": "phone" })));
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites-continuite?ex=data/2eme-bac-sc-math/limites-continuite/ex2.json"
+        }));
+        assert!(matches!(app.current_route, Route::ExerciseDetail { ref ex_path, .. } if ex_path.ends_with("ex2.json")));
+    }
+
     #[test]
     fn route_parsing_student() {
-        assert_eq!(parse_route("#/eleve", false, None), Route::RolePicker);
+        assert_eq!(parse_route("#/connexion", false, None, false), Route::Login { mode: "login".into() });
+        assert_eq!(parse_route("#/inscription", false, None, false), Route::Login { mode: "register".into() });
+        assert_eq!(parse_route("#/eleve", false, None, true), Route::Login { mode: "login".into() });
+        assert_eq!(parse_route("#/eleve", false, None, false), Route::RolePicker);
         assert_eq!(
-            parse_route("#/eleve/2eme-bac-sc-math?tab=problemes", false, None),
+            parse_route("#/eleve/2eme-bac-sc-math?tab=problemes", false, None, false),
             Route::Dashboard {
                 class_id: "2eme-bac-sc-math".into(),
                 tab: "problemes".into()
             }
         );
         assert_eq!(
-            parse_route("#/eleve/2eme-bac-sc-math/revision/problemes/data/2eme-bac-sc-math/problemes/prob_vote.json", false, None),
+            parse_route("#/eleve/2eme-bac-sc-math/revision/problemes/data/2eme-bac-sc-math/problemes/prob_vote.json", false, None, false),
             Route::Revision {
                 class_id: "2eme-bac-sc-math".into(),
                 chapter_id: "problemes".into(),
@@ -3448,7 +5018,7 @@ mod tests {
 
     #[test]
     fn app_end_to_end_init_and_render() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let res = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -3478,14 +5048,14 @@ mod tests {
     #[test]
     fn dashboard_recovers_from_invalid_class_and_transient_fetch_error() {
         // 1. Stale/invalid classId in localStorage redirects to RolePicker once manifest loads
-        let mut app = App::new();
+        let mut app = guest_app();
         let _ = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
             "hash": "",
             "prefersDark": false,
             "viewportWidth": 1280,
-            "storage": { "mathplus:profile": r#"{"classId":"obsolete-class"}"# },
+            "storage": { "mathplus:profile": r#"{"classId":"obsolete-class","loginSkipped":true}"# },
             "session": {},
             "now": 1000
         }));
@@ -3523,7 +5093,7 @@ mod tests {
 
     #[test]
     fn dashboard_hides_cadre_in_learn_tab_and_locks_mise_a_niveau() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let _ = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -3585,7 +5155,7 @@ mod tests {
 
     #[test]
     fn revision_warning_button_and_upgraded_focus_mode() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let sheet_path = "data/2eme-bac-sc-math/limites-continuite/revisions/fiche.json";
         let _ = app.handle("init", &json!({
             "isAdmin": false,
@@ -3663,7 +5233,7 @@ mod tests {
 
     #[test]
     fn examens_unboxed_clean_rows_and_filters() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let _ = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -3755,7 +5325,7 @@ mod tests {
 
     #[test]
     fn concours_school_tabs_filters_and_is_correct_grading() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let _ = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -3889,7 +5459,7 @@ mod tests {
         assert!(!sim_html.contains("Session 2016 · Rabat"));
 
         // Route::Concours parses explicit path & thematic bank routes
-        let route = parse_route("#/eleve/2eme-bac-sc-math/concours/medecine?mode=simulation&path=data%2Fconcours%2Fmedecine%2Fmed_rabat_2016.json", false, None);
+        let route = parse_route("#/eleve/2eme-bac-sc-math/concours/medecine?mode=simulation&path=data%2Fconcours%2Fmedecine%2Fmed_rabat_2016.json", false, None, false);
         assert_eq!(route, Route::Concours {
             class_id: "2eme-bac-sc-math".into(),
             school_id: "medecine".into(),
@@ -3932,7 +5502,7 @@ mod tests {
 
     #[test]
     fn sidebar_only_on_student_dashboard() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let has_sb_for = |app: &mut App, hash: &str| -> bool {
             let res = app.handle("hashchange", &json!({ "hash": hash, "now": 1000 }));
             res["effects"]
@@ -3960,7 +5530,7 @@ mod tests {
 
     #[test]
     fn orientation_active_class_direct_and_patch_in_place() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let init_res = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -4044,7 +5614,7 @@ mod tests {
 
     #[test]
     fn olympiads_and_problems_smart_facet_filtering_without_search_bar() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let _ = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -4114,7 +5684,7 @@ mod tests {
 
     #[test]
     fn chapter_steps_use_only_padlock_icons() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let _ = app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -4149,8 +5719,8 @@ mod tests {
         // Fiche de cours unlocked -> si u + lock-open path; Quiz & Exercices locked -> si l + lock path
         assert!(html.contains(r#"<span class="si u" aria-hidden="true">"#));
         assert!(html.contains(r#"<span class="si l" aria-hidden="true">"#));
-        assert!(html.contains("M7.5 10.5V7.2a4.5 4.5 0 0 1 8.4-2.1"), "Unlocked step must use lock-open icon");
-        assert!(html.contains("M8 10.5V7.2a4 4 0 0 1 8 0v3.3"), "Locked step must use lock icon");
+        assert!(html.contains("M7.5 10.5V7.25a4.5 4.5 0 0 1 8.4-2.1"), "Unlocked step must use lock-open icon");
+        assert!(html.contains("M8 10.5V7.25a4 4 0 0 1 8 0v3.25"), "Locked step must use lock icon");
         assert!(!html.contains("M12 6.5C10.6 5 8.5 4.2"), "Old book-open icon must not appear on steps");
         assert!(!html.contains("M3 13h2.5l2 6.5L12 4h9"), "Old square-root icon must not appear on steps");
         assert!(!html.contains("M8.5 18.5h.01"), "Old calculator icon must not appear on steps");
@@ -4159,7 +5729,7 @@ mod tests {
     #[cfg(feature = "admin")]
     #[test]
     fn admin_login_and_studio_preview() {
-        let mut app = App::new();
+        let mut app = guest_app();
         let init_res = app.handle("init", &json!({
             "isAdmin": true,
             "rootPrefix": "../",
@@ -4194,7 +5764,7 @@ mod tests {
     #[cfg(feature = "admin")]
     #[test]
     fn admin_claim_rejects_weak_passcode_and_renders_lockout() {
-        let mut app = App::new();
+        let mut app = guest_app();
         app.handle("init", &json!({
             "isAdmin": true,
             "rootPrefix": "../",
@@ -4237,7 +5807,7 @@ mod tests {
 
     #[test]
     fn dashboard_places_theme_toggle_next_to_changer() {
-        let mut app = App::new();
+        let mut app = guest_app();
         app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -4250,15 +5820,30 @@ mod tests {
         let res = app.handle("fetch-result", &json!({
             "id": "data/classes/2eme-bac-sc-math.json",
             "ok": true,
-            "data": { "id": "2eme-bac-sc-math", "title": "2e Bac Sc. Math", "chapters": [] },
+            "data": { "id": "2eme-bac-sc-math", "title": "2e Bac Sc. Math", "chapters": [{ "id": "limites", "title": "Limites" }] },
             "now": 1100
         }));
         let html = res["effects"].as_array().unwrap().iter()
             .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
         assert!(html.contains(r#"class="hero-actions""#));
-        assert!(html.contains(r#"class="hero-switch""#));
         assert!(html.contains(r#"class="hero-theme-btn""#));
         assert!(html.contains(r#"data-action="sb-theme""#));
+        assert!(!html.contains(r#"class="hero-switch""#));
+        assert!(!html.contains(r#"data-action="toggle-lang""#));
+        assert!(html.contains("Bonjour :"));
+        assert!(html.contains("Programme :"));
+
+        // Language & class switching happen through the Paramètres modal in session
+        let os = app.handle("event", &json!({ "action": "open-settings", "data": {}, "now": 1150 }));
+        let open_eff = os["effects"].as_array().unwrap().iter().find(|e| e["type"] == "open-settings").unwrap();
+        assert_eq!(open_eff["currentClassId"], "2eme-bac-sc-math");
+        let lang_res = app.handle("event", &json!({ "action": "set-lang", "value": "ar", "data": {}, "now": 1200 }));
+        let ar_html = lang_res["effects"].as_array().unwrap().iter()
+            .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
+        assert!(ar_html.contains("مرحباً :"));
+        assert!(ar_html.contains("البرنامج الدراسي :"));
+        let cls_res = app.handle("event", &json!({ "action": "set-class", "value": "2eme-bac-sc-ex", "data": {}, "now": 1250 }));
+        assert!(cls_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/eleve/2eme-bac-sc-ex"));
     }
 
     #[test]
@@ -4272,7 +5857,7 @@ mod tests {
 
     #[test]
     fn quiz_hint_and_retry_wrong_only_events() {
-        let mut app = App::new();
+        let mut app = guest_app();
         app.handle("init", &json!({
             "isAdmin": false,
             "rootPrefix": "",
@@ -4325,7 +5910,7 @@ mod tests {
     #[cfg(feature = "admin")]
     #[test]
     fn admin_full_audit_fetches_missing_classes_and_audits_overrides() {
-        let mut app = App::new();
+        let mut app = guest_app();
         app.handle("init", &json!({
             "isAdmin": true,
             "rootPrefix": "../",
@@ -4376,6 +5961,438 @@ mod tests {
         assert_eq!(app.admin_state.audit_reports[0]["chapters"].as_u64(), Some(1));
         assert_eq!(app.admin_state.audit_reports[1]["kind"].as_str(), Some("override"));
         assert_eq!(app.admin_state.audit_reports[1]["valid"].as_bool(), Some(false));
-        assert!(done["effects"].as_array().unwrap().iter().any(|e| e["type"] == "toast"));
+        assert_eq!(done["effects"].as_array().unwrap().iter().find(|e| e["type"] == "toast").is_some(), true);
+    }
+
+    #[test]
+    fn direct_exercise_entry_skips_list_and_supports_switcher_keyboard() {
+        let mut app = guest_app();
+        app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites",
+            "prefersDark": false,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+
+        let man_res = app.handle("fetch-result", &json!({
+            "id": "data/2eme-bac-sc-math/limites/manifest.json",
+            "ok": true,
+            "data": {
+                "title": "Limites",
+                "exercises": [
+                    { "id": "ex1", "path": "data/2eme-bac-sc-math/limites/exercises/ex1.json" },
+                    { "id": "ex2", "path": "data/2eme-bac-sc-math/limites/exercises/ex2.json" }
+                ]
+            },
+            "now": 1100
+        }));
+        let effs = man_res["effects"].as_array().unwrap();
+        assert!(effs.iter().any(|e| e["type"] == "set-hash"), "must sync hash directly to ?ex=...");
+        assert!(effs.iter().any(|e| e["type"] == "timer" && e["active"] == true));
+        assert!(matches!(
+            app.current_route,
+            Route::ExerciseDetail { ref ex_path, .. } if ex_path == "data/2eme-bac-sc-math/limites/exercises/ex1.json"
+        ));
+
+        // Load ex1 and toggle quick-switcher
+        let _ = app.handle("fetch-result", &json!({
+            "id": "data/2eme-bac-sc-math/limites/exercises/ex1.json",
+            "ok": true,
+            "data": { "id": "ex1", "context": "Test", "questions": [] },
+            "now": 1200
+        }));
+        let sw = app.handle("event", &json!({ "action": "exo-switcher-toggle", "data": {}, "now": 1250 }));
+        let sw_html = sw["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
+        assert!(sw_html.contains("exo-switcher-pop is-open"));
+
+        // ArrowRight moves directly to ex2 and closes switcher
+        let nav = app.handle("event", &json!({ "action": "keydown", "data": { "key": "ArrowRight", "ctrl": false, "shift": false }, "now": 1300 }));
+        assert!(matches!(
+            app.current_route,
+            Route::ExerciseDetail { ref ex_path, .. } if ex_path == "data/2eme-bac-sc-math/limites/exercises/ex2.json"
+        ));
+        assert!(!app.exo_state.switcher_open);
+        assert!(nav["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash"));
+    }
+
+    #[test]
+    fn print_studio_opens_updates_options_and_emits_print_document() {
+        let mut app = guest_app();
+        app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites?ex=data/2eme-bac-sc-math/limites/exercises/ex1.json",
+            "prefersDark": false,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        let _ = app.handle("fetch-result", &json!({
+            "id": "data/2eme-bac-sc-math/limites/manifest.json",
+            "ok": true,
+            "data": {
+                "title": "Limites et continuité",
+                "exercises": [
+                    { "id": "ex1", "number": 1, "path": "data/2eme-bac-sc-math/limites/exercises/ex1.json" },
+                    { "id": "ex2", "number": 2, "path": "data/2eme-bac-sc-math/limites/exercises/ex2.json" }
+                ]
+            },
+            "now": 1050
+        }));
+        let _ = app.handle("fetch-result", &json!({
+            "id": "data/2eme-bac-sc-math/limites/exercises/ex1.json",
+            "ok": true,
+            "data": {
+                "id": "ex1",
+                "number": 1,
+                "context": "Soit $f(x) = x^2$.",
+                "questions": [
+                    {
+                        "id": "q1",
+                        "content": "Calculer $f(2)$.",
+                        "hint": "Remplacer $x$ par $2$.",
+                        "correction": "$f(2) = 4$."
+                    }
+                ]
+            },
+            "now": 1100
+        }));
+
+        // Tick must NOT emit DOM patch #tm on ExerciseDetail
+        let tick_res = app.handle("tick", &json!({ "now": 2100 }));
+        let tick_effs = tick_res["effects"].as_array().unwrap();
+        assert!(!tick_effs.iter().any(|e| e["selector"] == "#tm"));
+        assert_eq!(app.exo_state.elapsed_sec, 1);
+
+        // Open print studio
+        let open_res = app.handle("event", &json!({ "action": "exo-print", "data": {}, "now": 2200 }));
+        assert!(app.print_state.open);
+        let open_effs = open_res["effects"].as_array().unwrap();
+        let dlg_eff = open_effs.iter().find(|e| e["type"] == "dialog" && e["selector"] == "#print-dlg").unwrap();
+        assert_eq!(dlg_eff["open"], true);
+        let dlg_html = dlg_eff["html"].as_str().unwrap();
+        assert!(dlg_html.contains("Atelier d’impression A4"));
+        assert!(dlg_html.contains(r#"<span class="print-question-number">1.</span>"#));
+
+        // Switch scope to "all" -> prefetches ex2 and refreshes dialog
+        let scope_res = app.handle("event", &json!({
+            "action": "print-opt",
+            "data": { "opt": "scope", "val": "all" },
+            "now": 2300
+        }));
+        let scope_effs = scope_res["effects"].as_array().unwrap();
+        assert!(scope_effs.iter().any(|e| e["type"] == "fetch" && e["id"] == "data/2eme-bac-sc-math/limites/exercises/ex2.json"));
+
+        // Switch mode to full and confirm print -> emits print-document
+        let _ = app.handle("event", &json!({
+            "action": "print-opt",
+            "data": { "opt": "mode", "val": "full" },
+            "now": 2350
+        }));
+        let confirm_res = app.handle("event", &json!({ "action": "print-confirm", "data": {}, "now": 2400 }));
+        assert!(!app.print_state.open);
+        let confirm_effs = confirm_res["effects"].as_array().unwrap();
+        let print_eff = confirm_effs.iter().find(|e| e["type"] == "print-document").unwrap();
+        let doc_html = print_eff["html"].as_str().unwrap();
+        assert!(doc_html.contains("print-surface"));
+        assert!(doc_html.contains("print-correction"));
+    }
+
+    #[test]
+    fn sidebar_contextual_tips_and_modal_states_sync() {
+        let mut app = guest_app();
+        let init = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/eleve/2eme-bac-sc-ex",
+            "prefersDark": false,
+            "viewportWidth": 1440,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        let sh = init["effects"].as_array().unwrap().iter().rev().find(|e| e["type"] == "sync-shell").unwrap();
+        assert_eq!(sh["sbHomeTip"], "2e Bac Sc. Ex. · Changer de classe");
+        assert_eq!(sh["sbOrientTip"], "Orientation · 2e Bac Sc. Ex.");
+        assert_eq!(sh["orientOpen"], false);
+        assert_eq!(sh["helpOpen"], false);
+
+        // Open Orientation -> orientOpen=true, helpOpen=false
+        let r_or = app.handle("event", &json!({ "action": "sb-orient", "data": {}, "now": 1100 }));
+        let sh_or = r_or["effects"].as_array().unwrap().iter().rev().find(|e| e["type"] == "sync-shell").unwrap();
+        assert_eq!(sh_or["orientOpen"], true);
+        assert_eq!(sh_or["helpOpen"], false);
+
+        // Open Help -> helpOpen=true, orientOpen=false
+        let r_hp = app.handle("event", &json!({ "action": "sb-help", "data": {}, "now": 1200 }));
+        let sh_hp = r_hp["effects"].as_array().unwrap().iter().rev().find(|e| e["type"] == "sync-shell").unwrap();
+        assert_eq!(sh_hp["orientOpen"], false);
+        assert_eq!(sh_hp["helpOpen"], true);
+
+        // Modal dismissed via Escape/backdrop (modal-closed) -> clears both
+        let r_cl = app.handle("event", &json!({ "action": "modal-closed", "data": {}, "now": 1300 }));
+        let sh_cl = r_cl["effects"].as_array().unwrap().iter().rev().find(|e| e["type"] == "sync-shell").unwrap();
+        assert_eq!(sh_cl["orientOpen"], false);
+        assert_eq!(sh_cl["helpOpen"], false);
+    }
+
+    #[test]
+    fn sidebar_collapse_button_and_resize_stay_in_sync() {
+        let mut app = guest_app();
+        let _ = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/eleve/2eme-bac-sc-ex",
+            "prefersDark": false,
+            "viewportWidth": 1440,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        // Sidebar is collapsed by default
+        assert!(app.is_sb_collapsed());
+
+        // Resize while unpinned keeps collapsed default
+        let r_tab = app.handle("resize", &json!({ "viewportWidth": 960 }));
+        assert!(app.is_sb_collapsed());
+        assert!(r_tab["effects"].as_array().unwrap().is_empty());
+
+        // Explicit click on #sb-toggle expands and updates icon + labels
+        let exp = app.handle("event", &json!({ "action": "sb-toggle", "data": {}, "now": 1100 }));
+        assert!(!app.is_sb_collapsed());
+        let sh_exp = exp["effects"].as_array().unwrap().iter().find(|e| e["type"] == "sync-shell").unwrap();
+        assert_eq!(sh_exp["sbCollapsed"], false);
+        assert_eq!(sh_exp["sbToggleLabel"], "Replier la barre latérale");
+        assert_eq!(sh_exp["sbToggleTip"], "Replier (Ctrl+B)");
+        assert!(sh_exp["sbToggleIcon"].as_str().unwrap().contains("<svg"));
+
+        // Resize while pinned expanded must NOT override user preference
+        let r_pinned = app.handle("resize", &json!({ "viewportWidth": 960 }));
+        assert!(!app.is_sb_collapsed());
+        assert!(r_pinned["effects"].as_array().unwrap().is_empty());
+
+        // Second click collapses in 1 click
+        let col = app.handle("event", &json!({ "action": "sb-toggle", "data": {}, "now": 1200 }));
+        assert!(app.is_sb_collapsed());
+        let sh_col = col["effects"].as_array().unwrap().iter().find(|e| e["type"] == "sync-shell").unwrap();
+        assert_eq!(sh_col["sbCollapsed"], true);
+        assert_eq!(sh_col["sbToggleLabel"], "Déplier la barre latérale");
+        assert_eq!(sh_col["sbToggleTip"], "Déplier (Ctrl+B)");
+        assert_ne!(sh_col["sbToggleIcon"], sh_exp["sbToggleIcon"]);
+    }
+
+    #[cfg(feature = "admin")]
+    #[test]
+    fn admin_sidebar_toggle_updates_aria_and_icon_for_click_and_ctrl_b() {
+        let mut app = App::new();
+        app.is_admin = true;
+        app.admin_state.auth_mode = "ready".into();
+
+        // Click admin-toggle-sb
+        let r1 = app.handle("event", &json!({ "action": "admin-toggle-sb", "data": {}, "now": 1000 }));
+        assert!(app.admin_state.collapsed);
+        let e1 = r1["effects"].as_array().unwrap();
+        assert!(e1.iter().any(|e| e["type"] == "set-class" && e["selector"] == "#adm-shell" && e["on"] == true));
+        assert!(e1.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-expanded" && e["value"] == "false"));
+        assert!(e1.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-label" && e["value"] == "Déplier la barre latérale"));
+        assert!(e1.iter().any(|e| e["type"] == "patch" && e["selector"] == "#adm-sb-toggle"));
+        // Must NOT re-mount whole #app DOM
+        assert!(!e1.iter().any(|e| e["type"] == "mount"));
+
+        // Ctrl+B expands back with updated ARIA & icon
+        let r2 = app.handle("event", &json!({ "action": "keydown", "data": { "key": "b", "ctrl": true, "shift": false }, "now": 1100 }));
+        assert!(!app.admin_state.collapsed);
+        let e2 = r2["effects"].as_array().unwrap();
+        assert!(e2.iter().any(|e| e["type"] == "set-class" && e["selector"] == "#adm-shell" && e["on"] == false));
+        assert!(e2.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-expanded" && e["value"] == "true"));
+        assert!(e2.iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#adm-sb-toggle" && e["attr"] == "aria-label" && e["value"] == "Replier la barre latérale"));
+        assert!(e2.iter().any(|e| e["type"] == "patch" && e["selector"] == "#adm-sb-toggle"));
+    }
+
+    #[test]
+    fn revision_brain_tracks_blanks_blocks_scroll_and_resists_gaming() {
+        let mut app = guest_app();
+        let sheet_path = "data/2eme-bac-sc-ex/calcul-integral/revisions/fiche.json";
+        let doc = json!({
+            "header": { "title": "Calcul intégral" },
+            "sections": [
+                {
+                    "title": "Primitives",
+                    "blocks": [
+                        { "type": "definition", "title": "Primitive", "content": "$F'(x) = \\blank{f(x)}$ et $\\blank{F+C}$." },
+                        { "type": "application", "difficulty": 2, "content": "\\qst{Calculer $\\int_0^1 x\\,dx$.} On a $\\blank{\\frac{1}{2}}$ et $\\blank{1}$." }
+                    ]
+                },
+                {
+                    "title": "Propriétés",
+                    "blocks": [
+                        { "type": "theorem", "title": "Linéarité", "content": "$\\int (af+bg) = a\\blank{\\int f} + b\\blank{\\int g}$." }
+                    ]
+                }
+            ]
+        });
+        let sh = json_engine::pedagogy::sheet_hash(sheet_path);
+
+        let _ = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": format!("#/eleve/2eme-bac-sc-ex/revision/calcul-integral/{sheet_path}"),
+            "prefersDark": false,
+            "viewportWidth": 1440,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        let _ = app.handle("fetch-result", &json!({
+            "id": sheet_path,
+            "ok": true,
+            "data": doc,
+            "now": 1050
+        }));
+
+        // 1. Initial opening gives 3% (not 15%)
+        assert_eq!(app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path)), 3);
+
+        // 2. Whipping scroll to 100% without opening blocks or blanks is strongly capped
+        let _ = app.handle("scroll", &json!({ "ratio": 1.0, "sections": [0, 1], "now": 1500 }));
+        let after_scroll = app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path));
+        assert!(after_scroll <= 25, "scroll alone gave too much: {after_scroll}");
+
+        // 3. Bulk "Révéler les blancs" does NOT cheat the progression score
+        let _ = app.handle("event", &json!({ "action": "rev-toggle-blanks", "data": {}, "now": 2000 }));
+        assert_eq!(
+            app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path)),
+            after_scroll,
+            "bulk reveal must not cheat progress"
+        );
+        // Turn bulk reveal off
+        let _ = app.handle("event", &json!({ "action": "rev-toggle-blanks", "data": {}, "now": 2100 }));
+
+        // 4. Opening a Socratic block & Focus mode increases progress
+        let _ = app.handle("event", &json!({ "action": "rev-toggle-block", "data": { "blkIdx": "1" }, "now": 3000 }));
+        let _ = app.handle("event", &json!({ "action": "rev-focus", "data": { "blkIdx": "2" }, "now": 4000 }));
+        let after_blocks = app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path));
+        assert!(after_blocks > after_scroll && after_blocks <= 36, "blocks alone should stay <= 36 with 0 blanks: {after_blocks}");
+
+        // 5. Deliberately revealing fill-in-the-blanks visibly drives progress up
+        let b1 = format!("b:{sh}:1:0");
+        let b2 = format!("b:{sh}:1:1");
+        let b3 = format!("b:{sh}:2:0");
+        let b4 = format!("b:{sh}:2:1");
+        let b5 = format!("b:{sh}:3:0");
+        let b6 = format!("b:{sh}:3:1");
+
+        let r_b1 = app.handle("event", &json!({ "action": "toggle-blank", "data": { "bid": b1, "revealed": "true" }, "now": 5500 }));
+        let pct_b1 = app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path));
+        assert!(pct_b1 > after_blocks, "revealing first blank must increase progress ({pct_b1} vs {after_blocks})");
+        assert!(r_b1["effects"].as_array().unwrap().iter().any(|e| e["type"] == "patch" && e["selector"] == "#les-pct"));
+
+        // Hiding a blank to self-test never regresses progress
+        let _ = app.handle("event", &json!({ "action": "toggle-blank", "data": { "bid": b1, "revealed": "false" }, "now": 6500 }));
+        assert_eq!(app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path)), pct_b1);
+
+        // Working all remaining blanks + block 3 reaches 100% organically
+        for (i, bid) in [b2, b3, b4, b5, b6].iter().enumerate() {
+            let _ = app.handle("event", &json!({
+                "action": "toggle-blank",
+                "data": { "bid": bid.as_str(), "revealed": "true" },
+                "now": 8000 + (i as u64) * 1200
+            }));
+        }
+        // Active dwell ticks (10 seconds while visible)
+        for t in 0..10 {
+            let _ = app.handle("tick", &json!({ "visible": true, "now": 16000 + t * 1000 }));
+        }
+        let final_pct = app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path));
+        assert_eq!(final_pct, 100, "full active recall + reading should reach 100% organically");
+        let (bw, bt) = app.store.chapter_blank_stats("2eme-bac-sc-ex", "calcul-integral");
+        assert_eq!((bw, bt), (6, 6));
+    }
+
+    #[test]
+    fn revision_does_not_remount_on_cloud_sync_auth_storage_or_unrelated_fetch() {
+        let mut app = guest_app();
+        let sheet_path = "data/2eme-bac-sc-ex/calcul-integral/revisions/fiche.json";
+        let _ = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": format!("#/eleve/2eme-bac-sc-ex/revision/calcul-integral/{sheet_path}"),
+            "prefersDark": false,
+            "viewportWidth": 1280,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        let sheet_doc = json!({
+            "title": "Fiche Calcul intégral",
+            "sections": [
+                {
+                    "title": "Intégrale",
+                    "blocks": [
+                        { "type": "definition", "title": "Déf", "question": "Quelle définition ?", "content": "Contenu $\\fill{F(b)-F(a)}$" }
+                    ]
+                }
+            ]
+        });
+        let _ = app.handle("fetch-result", &json!({
+            "id": sheet_path,
+            "ok": true,
+            "data": sheet_doc,
+            "now": 1100
+        }));
+        // User opens a question block
+        let _ = app.handle("event", &json!({ "action": "rev-toggle-block", "data": { "blkIdx": "1" }, "now": 2000 }));
+
+        // 1. Cloud sync echoes back revision progress (or merges remote progress) -> MUST NOT remount #app
+        let cloud_res = app.handle("cloud-sync-apply", &json!({
+            "student": {
+                "progress-revision": {
+                    "2eme-bac-sc-ex::calcul-integral": {
+                        "sheets": { (sheet_path): 40 },
+                        "lastActiveAt": 3000
+                    }
+                }
+            },
+            "manual": false,
+            "now": 4800
+        }));
+        assert!(
+            !cloud_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "mount"),
+            "cloud-sync-apply must never remount an open revision sheet and collapse <details>"
+        );
+
+        // 2. Async Firebase auth resolution -> MUST NOT remount #app
+        let auth_res = app.handle("student-auth-state", &json!({ "user": null, "now": 5000 }));
+        assert!(
+            !auth_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "mount"),
+            "student-auth-state must never remount an open revision sheet"
+        );
+
+        // 3. Cross-tab storage-sync -> MUST NOT remount #app
+        let st_res = app.handle("storage-sync", &json!({
+            "key": "mathplus:progress:revision",
+            "value": "{}",
+            "now": 5500
+        }));
+        assert!(
+            !st_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "mount"),
+            "storage-sync must never remount an open revision sheet"
+        );
+
+        // 4. Unrelated background fetch finishing -> MUST NOT remount #app
+        let fetch_res = app.handle("fetch-result", &json!({
+            "id": "data/manifest.json",
+            "ok": true,
+            "data": { "classes": [] },
+            "now": 6000
+        }));
+        assert!(
+            !fetch_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "mount"),
+            "unrelated background fetch must never remount an already loaded revision sheet"
+        );
     }
 }
+

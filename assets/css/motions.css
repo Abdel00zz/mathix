@@ -12,13 +12,13 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .41 0 0 0 0 .46 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-body:is([data-v="learn"], [data-v="classes"], [data-v="admin"]) .sheet {
+body:is([data-v="learn"], [data-v="classes"], [data-v="admin"], [data-v="exo"], [data-v="exo-list"]) .sheet {
   opacity: 1;
   background-color: transparent;
   background-image: radial-gradient(
     circle at center,
     light-dark(
-      color-mix(in srgb, var(--ink) 15%, transparent),
+      color-mix(in srgb, var(--ink) 13%, transparent),
       color-mix(in srgb, var(--ink) 12%, transparent)
     ) 1.15px,
     transparent 1.15px
@@ -71,8 +71,12 @@ body:is([data-v="learn"], [data-v="classes"], [data-v="admin"]) .sheet {
   animation-delay: -14s;
 }
 
-body:is([data-v="les"], [data-v="quiz"], [data-v="exo"], [data-v="exo-list"]) .paint {
+body:is([data-v="les"], [data-v="quiz"]) .paint {
   opacity: light-dark(0.72, 0.48);
+}
+
+body:is([data-v="exo"], [data-v="exo-list"]) .paint {
+  opacity: light-dark(0.28, 0.42);
 }
 
 @media print {
@@ -94,7 +98,7 @@ body:is([data-v="les"], [data-v="quiz"], [data-v="exo"], [data-v="exo-list"]) .p
   pointer-events: none;
 }
 
-/* ── Barre de progression de lecture en CSS pur ─────────────────────────── */
+/* ── Barre de progression de lecture (Cerveau Rust + Houdini @property --rev-pct) ── */
 .rp {
   position: fixed;
   top: 0;
@@ -103,14 +107,59 @@ body:is([data-v="les"], [data-v="quiz"], [data-v="exo"], [data-v="exo-list"]) .p
   z-index: 20;
   height: 2.5px;
   pointer-events: none;
+  background: color-mix(in oklch, var(--line) 42%, transparent);
 }
 
 .rp i {
   display: block;
+  width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, var(--accent) 0%, var(--gold, var(--am)) 100%);
+  background: linear-gradient(90deg, var(--accent) 0%, var(--prog-practice, var(--gold, var(--am))) 100%);
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: left center;
+}
+html[dir="rtl"] .rp i {
+  transform-origin: right center;
+}
+
+.rp[data-brain="1"] {
+  transition:
+    --rev-pct 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    --rev-blanks 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rp[data-brain="1"] i {
+  animation: none !important;
+  transform: scaleX(calc(clamp(0, var(--rev-pct, 0), 100) / 100));
+  transition: background 360ms ease;
+}
+.rp[data-brain="1"][data-stage="decouverte"] i {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    color-mix(in oklch, var(--accent) 72%, var(--prog-practice)) 100%
+  );
+}
+.rp[data-brain="1"]:is([data-stage="exploration"], [data-stage="pratique"]) i {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--prog-practice) 100%
+  );
+}
+.rp[data-brain="1"][data-stage="consolide"] i {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--prog-consolidate) 58%,
+    var(--prog-mastery) 100%
+  );
+}
+.rp[data-brain="1"][data-stage="maitrise"] i {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--accent) 32%, var(--prog-mastery)) 0%,
+    var(--prog-mastery) 100%
+  );
 }
 
 @media (max-width: 720px) {
@@ -127,7 +176,7 @@ body:is([data-v="les"], [data-v="quiz"], [data-v="exo"], [data-v="exo-list"]) .p
 }
 
 @supports (animation-timeline: scroll()) {
-  .rp i {
+  .rp:not([data-brain="1"]) i {
     animation: rp linear both;
     animation-timeline: scroll(root);
   }
@@ -158,6 +207,43 @@ body:is([data-v="les"], [data-v="quiz"], [data-v="exo"], [data-v="exo-list"]) .p
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* ── Wordmark Mathix : micro-motion d'entrée du α mathématique ────────────── */
+@keyframes mx-logo-sheen-sweep {
+  0%   { transform: translateX(-150%) skewX(-24deg); opacity: 0; }
+  18%  { opacity: 0.65; }
+  52%  { opacity: 0.45; }
+  100% { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes mx-alpha-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mx-art-badge--hero .mx-alpha {
+  animation: mx-alpha-settle 540ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.mx-logo-sheen {
+  position: absolute;
+  inset: -16%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 72%
+  );
+  transform: translateX(-150%) skewX(-24deg);
 }
 
 /* ── Ancres de morphing View Transitions (chrome stable + scène dynamique) ─ */
@@ -255,6 +341,34 @@ html[data-nav-dir="forward"]::view-transition-new(page-stage) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ── Transition circulaire View Transition API (WAAPI rayon exact GPU) ───── */
+html.is-theme-vt-snap *,
+html.is-theme-vt-snap *::before,
+html.is-theme-vt-snap *::after {
+  transition: none !important;
+}
+html.is-theme-vt .sb,
+html.is-theme-vt #app > .page-main {
+  view-transition-name: none !important;
+}
+html.is-theme-vt::view-transition-group(root) {
+  animation: none;
+}
+html.is-theme-vt::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+html.is-theme-vt::view-transition-old(root),
+html.is-theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.is-theme-vt::view-transition-old(root) {
+  z-index: 1;
+}
+html.is-theme-vt::view-transition-new(root) {
+  z-index: 2;
+}
+
 /* ── Réduction du mouvement ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -262,6 +376,9 @@ html[data-nav-dir="forward"]::view-transition-new(page-stage) {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .mx-logo-sheen {
+    display: none !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -27,6 +27,29 @@ export const FIREBASE_CONFIG = {
 const STORAGE_GOOGLE_USER = 'mathplus:google-user';
 const STORAGE_RESET_AT = 'mathplus:reset-at';
 
+// Connexion « téléphone + mot de passe » 100 % gratuite (sans SMS) : le numéro normalisé
+// est mappé sur un identifiant Email/Mot de passe Firebase interne, jamais affiché.
+const PHONE_EMAIL_DOMAIN = 'tel.mathix.app';
+function phoneFromUser(u) {
+  const e = String(u?.email || '');
+  return e.endsWith(`@${PHONE_EMAIL_DOMAIN}`) ? `+${e.split('@')[0]}` : '';
+}
+function publicEmail(u) {
+  return phoneFromUser(u) ? '' : String(u?.email || '');
+}
+function toLightUser(user) {
+  const phone = phoneFromUser(user);
+  return {
+    uid: user.uid,
+    email: publicEmail(user),
+    phone,
+    provider: phone ? 'phone' : 'google',
+    displayName: user.displayName || '',
+    photoURL: user.photoURL || '',
+  };
+}
+let authStateCallback = null;
+
 let sdkPromise = null;
 let authInstance = null;
 let dbInstance = null;
@@ -91,11 +114,38 @@ function mergeStudentNamespaces(local, remote) {
           if (rev) blanks[bid] = true;
         }
       }
+      const mergeNumSet = (x, y) =>
+        Array.from(new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])].map(Number).filter(Number.isFinite))).sort((m, n) => m - n);
+      const signals = { ...(isPlainObj(cur.signals) ? cur.signals : {}) };
+      if (isPlainObj(inc.signals)) {
+        for (const [sp, rSig] of Object.entries(inc.signals)) {
+          if (!isPlainObj(rSig)) continue;
+          const lSig = isPlainObj(signals[sp]) ? signals[sp] : {};
+          const bq = { ...(isPlainObj(lSig.blankQuality) ? lSig.blankQuality : {}) };
+          if (isPlainObj(rSig.blankQuality)) {
+            for (const [bid, q] of Object.entries(rSig.blankQuality)) {
+              const nq = Number(q) || 0;
+              if (nq > (Number(bq[bid]) || 0)) bq[bid] = Math.min(1, Math.max(0.45, nq));
+            }
+          }
+          signals[sp] = {
+            scrollPct: Math.min(100, Math.max(Number(lSig.scrollPct) || 0, Number(rSig.scrollPct) || 0)),
+            activeSec: Math.max(Number(lSig.activeSec) || 0, Number(rSig.activeSec) || 0),
+            openedBlocks: mergeNumSet(lSig.openedBlocks, rSig.openedBlocks),
+            focusBlocks: mergeNumSet(lSig.focusBlocks, rSig.focusBlocks),
+            visitedSections: mergeNumSet(lSig.visitedSections, rSig.visitedSections),
+            blankQuality: bq,
+            manualDone: Boolean(lSig.manualDone || rSig.manualDone),
+            blanksTotal: Math.max(Number(lSig.blanksTotal) || 0, Number(rSig.blanksTotal) || 0),
+          };
+        }
+      }
       out[chKey] = {
         ...cur,
         ...inc,
         sheets,
         blanks,
+        ...(Object.keys(signals).length ? { signals } : {}),
         lastActiveAt: Math.max(Number(cur.lastActiveAt) || 0, Number(inc.lastActiveAt) || 0),
       };
     }
@@ -236,14 +286,16 @@ function buildClientSummary(uid, user, state, updatedAt) {
     }
   }
 
-  const fullName = `${prof.firstName || ''} ${prof.lastName || ''}`.trim() || user?.displayName || 'Élève Google';
+  const fullName = `${prof.firstName || ''} ${prof.lastName || ''}`.trim() || user?.displayName || 'Élève';
+  const phone = phoneFromUser(user);
   return sanitizeMapForFirestore(
     {
       studentId: uid,
-      name: clampStr(fullName, 80) || 'Élève Google',
-      email: clampStr(user?.email || '', 160),
+      name: clampStr(fullName, 80) || 'Élève',
+      email: clampStr(publicEmail(user), 160),
+      phone: clampStr(phone, 20),
       photoURL: clampStr(user?.photoURL || '', 512),
-      authProvider: 'google',
+      authProvider: phone ? 'phone' : 'google',
       classId: clampStr(prof.classId || '', 48),
       school: clampStr(prof.school || '', 80),
       chaptersCount: chapters.size,
@@ -397,7 +449,7 @@ export async function writeStudentFirestoreDirect({ stRevHint = 0, force = false
     // Conforme à 100 % aux règles strictes `firestore.rules` (isValidStudent)
     const docPayload = {
       uid,
-      email: clampStr(currentUser.email || '', 160),
+      email: clampStr(publicEmail(currentUser), 160),
       displayName: clampStr(currentUser.displayName || '', 120),
       photoURL: clampStr(currentUser.photoURL || '', 512),
       stRev: nextStRev,
@@ -529,8 +581,8 @@ async function syncStudentOnSignIn(user, { onStudentMerged, onToast } = {}) {
 
   if (typeof onToast === 'function' && sessionStorage.getItem('mathplus:just-signed-in') === '1') {
     sessionStorage.removeItem('mathplus:just-signed-in');
-    const label = user.displayName || user.email || 'Google';
-    onToast(`Connecté avec Google (${label}) · Firestore synchronisé`, 'ok');
+    const label = user.displayName || phoneFromUser(user) || user.email || 'Google';
+    onToast(`Connecté (${label}) · progression synchronisée`, 'ok');
   }
 }
 
@@ -594,12 +646,7 @@ export async function initStudentFirebase({ onAuthState, onStudentMerged, onToas
     authMod.onAuthStateChanged(auth, async (user) => {
       currentUser = user || null;
       if (user) {
-        const lightUser = {
-          uid: user.uid,
-          email: user.email || '',
-          displayName: user.displayName || '',
-          photoURL: user.photoURL || '',
-        };
+        const lightUser = toLightUser(user);
         persistCachedGoogleUser(lightUser);
         if (typeof onAuthState === 'function') onAuthState(lightUser);
         await syncStudentOnSignIn(user, { onStudentMerged, onToast });

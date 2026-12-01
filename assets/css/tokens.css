@@ -11,6 +11,36 @@
   initial-value: 0;
 }
 
+@property --rev-pct {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --rev-blanks {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --ui-curve {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1.35;
+}
+
+@property --logo-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 132deg;
+}
+
+@property --logo-sheen {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: -60%;
+}
+
 :root {
   /* ── Palette 1 (défaut) : Quizlet (Indigo Cobalt #4255FF · Brume #F6F7FB · Marine #2E3856 · Or #FFCD1F) ─ */
   /* Échelle d'élévation unifiée à 4 niveaux : L0 canvas · L1 gravé · L2 carte · L3 élevé */
@@ -46,6 +76,12 @@
   --v: light-dark(#5e3bee, #b4a2ff);
   --am: light-dark(#c2850a, #ffcd1f);
   --r: light-dark(#d93848, #ff725b);
+
+  /* ── Spectre perceptuel oklch() de maîtrise pédagogique & géométrie superellipse ── */
+  --ui-curve: 1.35;
+  --prog-practice: light-dark(oklch(68% 0.16 74), oklch(82% 0.15 84));
+  --prog-consolidate: light-dark(oklch(58% 0.13 196), oklch(75% 0.12 196));
+  --prog-mastery: light-dark(oklch(56% 0.145 156), oklch(76% 0.14 158));
 
   /* ── Courbes & durées de motion conscientes (Fluide × Précis) ── */
   --ease-notion: cubic-bezier(0.16, 1, 0.3, 1);
@@ -105,7 +141,6 @@
   --space-y: 1;
 
   /* ── Layout & couches ─────────────────────────────────────────────────── */
-  --sbw: 56px;
   --z-sidebar: 5;
   --z-modal: 500;
   --z-toast: 900;
@@ -463,4 +498,5 @@
 .t-mono { font-family: var(--mono); }
 html[lang="ar"] .ar-auto,
 html[dir="rtl"] .ar-auto,
-.ar-auto { font-family: var(--arabic); }
+.ar-auto[lang="ar"],
+.ar-auto[dir="rtl"] { font-family: var(--arabic); }

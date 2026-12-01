@@ -313,6 +313,7 @@ pub fn render_studio(
         .unwrap_or_default();
 
     let dis = if has_doc { "" } else { " disabled" };
+    let print_dis = if has_doc && st.kind == "exercise" { "" } else { " disabled" };
 
     format!(
         r##"<div class="studio-shell{col_cls}" id="studio-shell">
@@ -338,6 +339,7 @@ pub fn render_studio(
               </div>
               <div class="st-actions">
                 {st_btn}
+                <button class="ib" type="button" data-action="studio-print" title="Atelier d’impression A4" aria-label="Atelier d’impression A4"{print_dis}>{ico_pr}</button>
                 <button class="ib" type="button" data-action="studio-media-modal" title="Médiathèque (/api/media)">{ico_med}</button>
                 <button class="ib" type="button" data-action="studio-format" title="Formater & normaliser (Rust)"{dis}>{ico_sp}</button>
                 <button class="ib" type="button" data-action="studio-download" title="Télécharger .json"{dis}>{ico_dl}</button>
@@ -352,6 +354,7 @@ pub fn render_studio(
         col_cls = if st.rail_collapsed { " is-rail-collapsed" } else { "" },
         f_val = esc_attr(&st.filter_text),
         ico_list = icon("list", 16, ""),
+        ico_pr = icon("print", 15, ""),
         ico_med = icon("upload", 15, ""),
         m_f = st.mode == "fields",
         m_s = st.mode == "split",

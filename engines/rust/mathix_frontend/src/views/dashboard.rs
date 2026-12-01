@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Value};
 
-use crate::html::{esc, esc_attr, fmt_pct, format_class_name, icon, url_encode};
+use crate::html::{esc, esc_attr, fmt_pct, format_class_name, icon, theme_toggle_button, url_encode};
 use crate::math_html::{render_inline_title, render_math_inline};
 use crate::store::{Store, EXERCISE_UNLOCK_THRESHOLD, QUIZ_UNLOCK_THRESHOLD};
 
@@ -79,12 +79,17 @@ pub fn render_dashboard_panel<'a>(
     let class_id = data.class_id;
     let (has_exams, has_probs, has_oly, has_conc, has_cadre) = dashboard_capabilities(class_id, data);
 
-    let active_tab = match st.active_tab.as_str() {
-        "examens" if has_exams => "examens",
-        "problemes" if has_probs => "problemes",
-        "olympiades" if has_oly => "olympiades",
-        "concours" if has_conc => "concours",
-        _ => "cours",
+    let is_auth = store.is_authenticated();
+    let active_tab = if !is_auth {
+        "cours"
+    } else {
+        match st.active_tab.as_str() {
+            "examens" if has_exams => "examens",
+            "problemes" if has_probs => "problemes",
+            "olympiades" if has_oly => "olympiades",
+            "concours" if has_conc => "concours",
+            _ => "cours",
+        }
     };
 
     let panel_html = match active_tab {
@@ -99,12 +104,15 @@ pub fn render_dashboard_panel<'a>(
 }
 
 pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store, is_dark: bool) -> String {
+    let is_ar = store.is_ar();
     let class_id = data.class_id;
     let first = store.first_name().trim();
     let greeting = if first.is_empty() {
-        "Bonjour".to_string()
+        if is_ar { "مرحباً :".to_string() } else { "Bonjour :".to_string() }
+    } else if is_ar {
+        format!("مرحباً : {}", esc(first))
     } else {
-        format!("Bonjour, {}", esc(first))
+        format!("Bonjour : {}", esc(first))
     };
     let cls_title = data
         .class_doc
@@ -116,51 +124,84 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
     let (has_exams, has_probs, has_oly, has_conc, _) = dashboard_capabilities(class_id, data);
     let (active_tab, panel_html) = render_dashboard_panel(data, st, store);
 
+    let is_auth = store.is_authenticated();
+    let tab_lock_ico = if is_auth {
+        String::new()
+    } else {
+        format!(r##"<span class="tab-lock-ico" aria-hidden="true">{}</span>"##, icon("lock", 12, ""))
+    };
+    let tab_lock_attr = if is_auth {
+        ""
+    } else {
+        r##" data-locked="true" title="Connectez-vous pour accéder à cette section""##
+    };
+
+    let (t_learn, t_exams, t_probs, t_oly, t_conc) = if is_ar {
+        ("التعلّم", "الامتحانات", "المسائل", "الأولمبياد", "المباريات")
+    } else {
+        ("Apprendre", "Examens", "Problèmes", "Olympiades", "Concours")
+    };
     let mut tabs_html = format!(
-        r##"<button type="button" role="tab" data-action="dash-tab" data-tab="cours" aria-selected="{sel}">Apprendre</button>"##,
+        r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="cours" aria-selected="{sel}">{t_learn}</button>"##,
         sel = active_tab == "cours",
     );
     if has_exams {
         tabs_html.push_str(&format!(
-            r##"<button type="button" role="tab" data-action="dash-tab" data-tab="examens" aria-selected="{sel}">Examens</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="examens" aria-selected="{sel}"{tab_lock_attr}>{t_exams}{tab_lock_ico}</button>"##,
             sel = active_tab == "examens",
         ));
     }
     if has_probs {
         tabs_html.push_str(&format!(
-            r##"<button type="button" role="tab" data-action="dash-tab" data-tab="problemes" aria-selected="{sel}">Problèmes</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="problemes" aria-selected="{sel}"{tab_lock_attr}>{t_probs}{tab_lock_ico}</button>"##,
             sel = active_tab == "problemes",
         ));
     }
     if has_oly {
         tabs_html.push_str(&format!(
-            r##"<button type="button" role="tab" data-action="dash-tab" data-tab="olympiades" aria-selected="{sel}">Olympiades</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="olympiades" aria-selected="{sel}"{tab_lock_attr}>{t_oly}{tab_lock_ico}</button>"##,
             sel = active_tab == "olympiades",
         ));
     }
     if has_conc {
         tabs_html.push_str(&format!(
-            r##"<button type="button" role="tab" data-action="dash-tab" data-tab="concours" aria-selected="{sel}">Concours</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="concours" aria-selected="{sel}"{tab_lock_attr}>{t_conc}{tab_lock_ico}</button>"##,
             sel = active_tab == "concours",
         ));
     }
 
-    let theme_lbl = if is_dark { "Mode clair" } else { "Mode sombre" };
-    let theme_ico = icon(if is_dark { "sun" } else { "moon" }, 18, "");
-    let google_chip = if let Some(ref u) = store.google_user {
+    let theme_lbl = if is_dark {
+        if is_ar { "الوضع الفاتح" } else { "Mode clair" }
+    } else if is_ar {
+        "الوضع الداكن"
+    } else {
+        "Mode sombre"
+    };
+    let theme_btn = theme_toggle_button(is_dark, theme_lbl, "hero-theme-btn");
+    let google_chip = if let Some(u) = store.active_user() {
+        let fn_s = u.get("firstName").and_then(Value::as_str).unwrap_or("").trim();
         let dn = u.get("displayName").and_then(Value::as_str).unwrap_or("").trim();
         let email = u.get("email").and_then(Value::as_str).unwrap_or("").trim();
-        let short = if !dn.is_empty() {
+        let phone = u.get("phone").and_then(Value::as_str).unwrap_or("").trim();
+        let provider = u.get("provider").and_then(Value::as_str).unwrap_or("");
+        let is_phone = provider == "phone" || (!phone.is_empty() && email.is_empty());
+        let short = if !fn_s.is_empty() {
+            fn_s
+        } else if !dn.is_empty() {
             dn.split_whitespace().next().unwrap_or(dn)
+        } else if !phone.is_empty() {
+            phone
         } else if !email.is_empty() {
             email.split('@').next().unwrap_or(email)
         } else {
-            "Cloud"
+            "Connecté"
         };
-        let tip = if email.is_empty() {
-            "Compte Google synchronisé (Paramètres)".to_string()
-        } else {
+        let tip = if is_phone {
+            format!("Compte Téléphone ({phone}) · Paramètres")
+        } else if !email.is_empty() {
             format!("Synchronisé sur Cloud Firestore ({email})")
+        } else {
+            "Compte synchronisé (Paramètres)".to_string()
         };
         format!(
             r##"<button type="button" class="google-user-chip" data-action="open-settings" title="{tip_a}"><span class="google-user-dot" aria-hidden="true"></span><span class="google-user-name">{short_e}</span></button>"##,
@@ -168,7 +209,8 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
             short_e = esc(short),
         )
     } else {
-        r##"<button type="button" class="google-auth-btn google-auth-btn--sm" data-action="student-google-login" title="Sauvegarder ma progression avec Google"><svg class="google-g-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Google</span></button>"##.to_string()
+        let login_lbl = if is_ar { "تسجيل الدخول" } else { "Se connecter" };
+        format!(r##"<a class="google-auth-btn google-auth-btn--sm ar-auto" href="#/connexion" data-action="go-login" title="{login_lbl}"><span>{login_lbl}</span></a>"##)
     };
 
     format!(
@@ -178,13 +220,10 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
               <span class="hero-kicker">{cls_esc}</span>
               <div class="hero-actions">
                 {google_chip}
-                <a class="hero-switch" href="#/eleve">Changer</a>
-                <button type="button" class="hero-theme-btn" id="hero-theme-btn" data-action="sb-theme" data-theme-toggle="1" aria-label="{theme_lbl}" title="{theme_lbl}">
-                  <span class="hero-theme-ico" data-theme-icon="1">{theme_ico}</span>
-                </button>
+                {theme_btn}
               </div>
             </div>
-            <h1 id="hi" data-greet="1" tabindex="-1">{greeting}</h1>
+            <h1 id="hi" class="ar-auto" data-greet="1" tabindex="-1">{greeting}</h1>
           </header>
           <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Sections">
             <span class="morph-pill" aria-hidden="true"></span>
@@ -207,6 +246,25 @@ fn render_learn_tab(
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
+
+    let is_ar = store.is_ar();
+    let is_auth = store.is_authenticated();
+    let trial = Store::guest_trial_scope(class_doc);
+    let acct_cta = if is_ar { "دخول" } else { "Connexion" };
+    let acct_req = if is_ar { "يتطلب حساب Mathix" } else { "Compte Mathix requis" };
+    let lbl_rev = if is_ar { "ملخص الدرس" } else { "Fiche de cours" };
+    let lbl_quiz = if is_ar { "اختبار" } else { "Quiz" };
+    let lbl_exo = if is_ar { "تمارين" } else { "Exercices" };
+    let account_lock_row = |label: &str, detail: &str, reason: &str| -> String {
+        format!(
+            r##"<li class="stp l stp--account" data-locked="true" title="Connectez-vous pour débloquer cet élément">
+              <span class="si l" aria-hidden="true">{lock}</span>
+              <span class="tx"><b class="ar-auto">{label}</b><small class="ar-auto">{detail}</small></span>
+              <button type="button" class="stp-btn stp-btn--acct ar-auto" data-action="require-account" data-reason="{reason}">{acct_cta}</button>
+            </li>"##,
+            lock = icon("lock", 17, ""),
+        )
+    };
 
     let mut total_pct_sum: u64 = 0;
     let mut chapter_rows = String::new();
@@ -231,11 +289,14 @@ fn render_learn_tab(
         } else {
             0
         };
+        let (blanks_worked, blanks_total) = store.chapter_blank_stats(class_id, ch_id);
         let mastery_res = json_engine::exercise::op_chapter_mastery(&json!({
             "hasRevision": !revisions.is_empty(),
             "hasQuiz": !quizzes.is_empty(),
             "exerciseTotal": ex_total_est,
             "revPct": rev_pct,
+            "blanksWorked": blanks_worked,
+            "blanksTotal": blanks_total,
             "quizBestPct": quiz_best.unwrap_or(0),
             "quizAnsweredPct": quiz_ans,
             "quizSubmitted": quiz_best.is_some(),
@@ -248,89 +309,138 @@ fn render_learn_tab(
         let has_started = rev_pct > 0 || quiz_best.is_some() || quiz_ans > 0 || ex_done > 0;
 
         let pct_res = json_engine::domain::op_chapter_pct(&json!({
-            "revPct": rev_pct,
-            "quizBest": quiz_best.unwrap_or(0),
-            "exDone": ex_done,
+            "hasRevision": !revisions.is_empty(),
             "hasQuiz": !quizzes.is_empty(),
-            "hasEx": has_exercises
+            "exerciseTotal": ex_total_est,
+            "revPct": rev_pct,
+            "quizSubmitted": quiz_best.is_some(),
+            "quizAnsweredPct": quiz_ans,
+            "exercisesDone": ex_done
         }));
         let ch_pct = pct_res.get("pct").and_then(Value::as_u64).unwrap_or(rev_pct);
         total_pct_sum += ch_pct;
 
+        let is_guest_chapter = !is_auth
+            && (trial.rev_ch_id.as_deref() == Some(ch_id)
+                || trial.quiz_ch_id.as_deref() == Some(ch_id)
+                || trial.ex_ch_id.as_deref() == Some(ch_id));
+
         let is_open = match st.open_chapter_id.as_deref() {
             Some("") => false,
             Some(open_id) => open_id == ch_id,
-            None => idx == 0,
+            None => {
+                if !is_auth {
+                    trial.primary_ch_id.as_deref() == Some(ch_id)
+                        || (trial.primary_ch_id.is_none() && idx == 0)
+                } else {
+                    idx == 0
+                }
+            }
         };
 
         let mut steps_html = String::new();
 
-        // 1. Revision sheets (toujours déverrouillées → cadenas ouvert)
+        // 1. Revision sheets (1 seule fiche autorisée en accès sans compte)
         if let Some(first_rev) = revisions.first() {
             let r_path = first_rev.get("path").and_then(Value::as_str).unwrap_or("");
-            let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if rev_pct >= 80 {
-                ("d", "si u d", "d", "Relire", format!("Lu · {}", fmt_pct(rev_pct as f64)))
-            } else if rev_pct > 0 {
-                ("p", "si u p", "p", "Continuer", format!("En cours · {}", fmt_pct(rev_pct as f64)))
-            } else {
-                ("", "si u", "", "Lire", "Rappel actif".into())
-            };
-            steps_html.push_str(&format!(
-                r##"<li class="stp" data-state="{st_attr}">
-                  <span class="{si_cls}" aria-hidden="true">{ico}</span>
-                  <span class="tx"><b>Fiche de cours</b><small>{sub_txt}</small></span>
-                  <a class="stp-btn" data-cta="{cta_attr}" href="#/eleve/{cid}/revision/{chid}/{rpath}">{cta_lbl}</a>
-                </li>"##,
-                ico = icon("lock-open", 17, ""),
-                cid = esc_attr(class_id),
-                chid = esc_attr(ch_id),
-                rpath = esc_attr(r_path),
-            ));
-            for (k, extra) in revisions.iter().enumerate().skip(1) {
-                let ep = extra.get("path").and_then(Value::as_str).unwrap_or("");
-                let et = extra.get("title").and_then(Value::as_str).unwrap_or("Complément");
-                let epct = store.revision_pct(class_id, ch_id, Some(ep));
-                let (ea, esi, ec, elbl) = if epct >= 80 {
-                    ("d", "si u d", "d", "Relire")
-                } else if epct > 0 {
-                    ("p", "si u p", "p", "Continuer")
+            if is_auth || store.is_guest_allowed_revision(class_doc, ch_id, r_path) {
+                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if rev_pct >= 80 {
+                    ("d", "si u d", "d", if is_ar { "مراجعة" } else { "Relire" }, format!("{} · {}", if is_ar { "مقروء" } else { "Lu" }, fmt_pct(rev_pct as f64)))
+                } else if rev_pct > 0 {
+                    ("p", "si u p", "p", if is_ar { "متابعة" } else { "Continuer" }, format!("{} · {}", if is_ar { "قيد القراءة" } else { "En cours" }, fmt_pct(rev_pct as f64)))
+                } else if !is_auth {
+                    ("", "si u", "", if is_ar { "قراءة" } else { "Lire" }, if is_ar { "تذكير نشط · معاينة" } else { "Rappel actif · Aperçu" }.into())
                 } else {
-                    ("", "si u", "", "Lire")
-                };
-                steps_html.push_str(&format!(
-                    r##"<li class="stp" data-state="{ea}">
-                      <span class="{esi}" aria-hidden="true">{ico}</span>
-                      <span class="tx"><b>Fiche {} · {}</b><small>{}</small></span>
-                      <a class="stp-btn" data-cta="{ec}" href="#/eleve/{cid}/revision/{chid}/{ep}">{elbl}</a>
-                    </li>"##,
-                    k + 1,
-                    render_inline_title(et),
-                    if epct > 0 { format!("Lu · {}", fmt_pct(epct as f64)) } else { "Complément".into() },
-                    ico = icon("lock-open", 17, ""),
-                    cid = esc_attr(class_id),
-                    chid = esc_attr(ch_id),
-                    ep = esc_attr(ep),
-                ));
-            }
-        }
-
-        // 2. Quizzes
-        if let Some(first_qz) = quizzes.first() {
-            let q_path = first_qz.get("path").and_then(Value::as_str).unwrap_or("");
-            if quiz_open {
-                let qb = quiz_best.unwrap_or(0);
-                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 {
-                    ("d", "si u d", "d", "Refaire", format!("Score {}", fmt_pct(qb as f64)))
-                } else if quiz_best.is_some() {
-                    ("p", "si u p", "p", "Améliorer", format!("Score {}", fmt_pct(qb as f64)))
-                } else {
-                    ("", "si u", "", "Démarrer", "Chronométré".into())
+                    ("", "si u", "", if is_ar { "قراءة" } else { "Lire" }, if is_ar { "تذكير نشط" } else { "Rappel actif" }.into())
                 };
                 steps_html.push_str(&format!(
                     r##"<li class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
-                      <span class="tx"><b>Quiz</b><small>{sub_txt}</small></span>
-                      <a class="stp-btn" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
+                      <span class="tx"><b class="ar-auto">{lbl_rev}</b><small class="ar-auto">{sub_txt}</small></span>
+                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/revision/{chid}/{rpath}">{cta_lbl}</a>
+                    </li>"##,
+                    ico = icon("lock-open", 17, ""),
+                    cid = esc_attr(class_id),
+                    chid = esc_attr(ch_id),
+                    rpath = esc_attr(r_path),
+                ));
+            } else {
+                steps_html.push_str(&account_lock_row(lbl_rev, acct_req, "revision"));
+            }
+            for (k, extra) in revisions.iter().enumerate().skip(1) {
+                let ep = extra.get("path").and_then(Value::as_str).unwrap_or("");
+                let et = extra.get("title").and_then(Value::as_str).unwrap_or("Complément");
+                if is_auth {
+                    let epct = store.revision_pct(class_id, ch_id, Some(ep));
+                    let (ea, esi, ec, elbl) = if epct >= 80 {
+                        ("d", "si u d", "d", if is_ar { "مراجعة" } else { "Relire" })
+                    } else if epct > 0 {
+                        ("p", "si u p", "p", if is_ar { "متابعة" } else { "Continuer" })
+                    } else {
+                        ("", "si u", "", if is_ar { "قراءة" } else { "Lire" })
+                    };
+                    steps_html.push_str(&format!(
+                        r##"<li class="stp" data-state="{ea}">
+                          <span class="{esi}" aria-hidden="true">{ico}</span>
+                          <span class="tx"><b>Fiche {} · {}</b><small>{}</small></span>
+                          <a class="stp-btn ar-auto" data-cta="{ec}" href="#/eleve/{cid}/revision/{chid}/{ep}">{elbl}</a>
+                        </li>"##,
+                        k + 1,
+                        render_inline_title(et),
+                        if epct > 0 { format!("Lu · {}", fmt_pct(epct as f64)) } else { "Complément".into() },
+                        ico = icon("lock-open", 17, ""),
+                        cid = esc_attr(class_id),
+                        chid = esc_attr(ch_id),
+                        ep = esc_attr(ep),
+                    ));
+                } else {
+                    let lbl = format!("Fiche {} · {}", k + 1, render_inline_title(et));
+                    steps_html.push_str(&account_lock_row(&lbl, acct_req, "revision"));
+                }
+            }
+        }
+
+        // 2. Quizzes (1 seul quiz autorisé en accès sans compte)
+        if let Some(first_qz) = quizzes.first() {
+            let q_path = first_qz.get("path").and_then(Value::as_str).unwrap_or("");
+            if !is_auth {
+                if store.is_guest_allowed_quiz(class_doc, ch_id, q_path) {
+                    let qb = quiz_best.unwrap_or(0);
+                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 {
+                        ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
+                    } else if quiz_best.is_some() {
+                        ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
+                    } else {
+                        ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "مؤقت · معاينة" } else { "Chronométré · Aperçu" }.into())
+                    };
+                    steps_html.push_str(&format!(
+                        r##"<li class="stp" data-state="{st_attr}">
+                          <span class="{si_cls}" aria-hidden="true">{ico}</span>
+                          <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
+                          <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
+                        </li>"##,
+                        ico = icon("lock-open", 17, ""),
+                        cid = esc_attr(class_id),
+                        chid = esc_attr(ch_id),
+                        qpath = esc_attr(q_path),
+                    ));
+                } else {
+                    steps_html.push_str(&account_lock_row(lbl_quiz, acct_req, "quiz"));
+                }
+            } else if quiz_open {
+                let qb = quiz_best.unwrap_or(0);
+                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 {
+                    ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
+                } else if quiz_best.is_some() {
+                    ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
+                } else {
+                    ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "اختبار مؤقت" } else { "Chronométré" }.into())
+                };
+                steps_html.push_str(&format!(
+                    r##"<li class="stp" data-state="{st_attr}">
+                      <span class="{si_cls}" aria-hidden="true">{ico}</span>
+                      <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
+                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
                     </li>"##,
                     ico = icon("lock-open", 17, ""),
                     cid = esc_attr(class_id),
@@ -338,41 +448,73 @@ fn render_learn_tab(
                     qpath = esc_attr(q_path),
                 ));
             } else {
+                let lock_tag = if is_ar { "مقفل" } else { "Verrouillé" };
+                let lock_sub = if is_ar {
+                    format!("ابتداءً من {QUIZ_UNLOCK_THRESHOLD}&nbsp;% من الدرس")
+                } else {
+                    format!("Dès {QUIZ_UNLOCK_THRESHOLD}&nbsp;% du cours")
+                };
                 steps_html.push_str(&format!(
                     r##"<li class="stp l" aria-disabled="true" title="Lisez {QUIZ_UNLOCK_THRESHOLD}&nbsp;% du cours pour débloquer">
                       <span class="si l" aria-hidden="true">{lock}</span>
-                      <span class="tx"><b>Quiz</b><small>Dès {QUIZ_UNLOCK_THRESHOLD}&nbsp;% du cours</small></span>
-                      <span class="stp-lock-tag">Verrouillé</span>
+                      <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{lock_sub}</small></span>
+                      <span class="stp-lock-tag ar-auto">{lock_tag}</span>
                     </li>"##,
                     lock = icon("lock", 17, ""),
                 ));
             }
         }
 
-        // 3. Exercises
+        // 3. Exercises (1er exercice du 1er chapitre autorisé en accès sans compte)
         if has_exercises {
-            if ex_open {
-                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
-                    ("d", "si u d", "d", "Continuer", format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" }))
+            if !is_auth {
+                if store.is_guest_allowed_exercise_chapter(class_doc, ch_id) {
+                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
+                        ("d", "si u d", "d", if is_ar { "مراجعة" } else { "Revoir" }, if is_ar { "التمرين 01 · منجز" } else { "Exercice 01 · Validé" })
+                    } else {
+                        ("", "si u", "", if is_ar { "فتح" } else { "Ouvrir" }, if is_ar { "التمرين 01 · معاينة" } else { "Exercice 01 · Aperçu" })
+                    };
+                    steps_html.push_str(&format!(
+                        r##"<li class="stp" data-state="{st_attr}">
+                          <span class="{si_cls}" aria-hidden="true">{ico}</span>
+                          <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
+                          <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
+                        </li>"##,
+                        ico = icon("lock-open", 17, ""),
+                        cid = esc_attr(class_id),
+                        chid = esc_attr(ch_id),
+                    ));
                 } else {
-                    ("", "si u", "", "Ouvrir", "Série corrigée".into())
+                    steps_html.push_str(&account_lock_row(lbl_exo, acct_req, "exercices"));
+                }
+            } else if ex_open {
+                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
+                    ("d", "si u d", "d", if is_ar { "متابعة" } else { "Continuer" }, if is_ar { format!("{ex_done} منجز") } else { format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" }) })
+                } else {
+                    ("", "si u", "", if is_ar { "فتح" } else { "Ouvrir" }, if is_ar { "سلسلة مصححة" } else { "Série corrigée" }.into())
                 };
                 steps_html.push_str(&format!(
                     r##"<li class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
-                      <span class="tx"><b>Exercices</b><small>{sub_txt}</small></span>
-                      <a class="stp-btn" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
+                      <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
+                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
                     </li>"##,
                     ico = icon("lock-open", 17, ""),
                     cid = esc_attr(class_id),
                     chid = esc_attr(ch_id),
                 ));
             } else {
+                let lock_tag = if is_ar { "مقفل" } else { "Verrouillé" };
+                let lock_sub = if is_ar {
+                    format!("ابتداءً من {EXERCISE_UNLOCK_THRESHOLD}&nbsp;% من الاختبار")
+                } else {
+                    format!("Dès {EXERCISE_UNLOCK_THRESHOLD}&nbsp;% du quiz")
+                };
                 steps_html.push_str(&format!(
                     r##"<li class="stp l" aria-disabled="true" title="Complétez {EXERCISE_UNLOCK_THRESHOLD}&nbsp;% du quiz pour débloquer">
                       <span class="si l" aria-hidden="true">{lock}</span>
-                      <span class="tx"><b>Exercices</b><small>Dès {EXERCISE_UNLOCK_THRESHOLD}&nbsp;% du quiz</small></span>
-                      <span class="stp-lock-tag">Verrouillé</span>
+                      <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{lock_sub}</small></span>
+                      <span class="stp-lock-tag ar-auto">{lock_tag}</span>
                     </li>"##,
                     lock = icon("lock", 17, ""),
                 ));
@@ -386,6 +528,11 @@ fn render_learn_tab(
         } else {
             ""
         };
+        let guest_cls = if !is_auth && !is_guest_chapter {
+            " is-guest-locked"
+        } else {
+            ""
+        };
 
         let guide_html = if has_started && !mastery_rec.is_empty() {
             format!(r##"<p class="ch-guide">{}</p>"##, esc(mastery_rec))
@@ -394,7 +541,7 @@ fn render_learn_tab(
         };
 
         chapter_rows.push_str(&format!(
-            r##"<li class="ch{open_cls}" data-ch-id="{chid}"{prog_attr}>
+            r##"<li class="ch{open_cls}{guest_cls}" data-ch-id="{chid}"{prog_attr}>
               <span class="node" style="--p:{ch_pct}"><span>{num}</span></span>
               <button type="button" class="head" data-action="dash-toggle-chapter" data-ch="{chid}" aria-expanded="{is_open}">
                 <span>
@@ -428,14 +575,20 @@ fn render_learn_tab(
         );
     }
 
+    let is_ar = store.is_ar();
+    let prog_title = if is_ar { "البرنامج الدراسي :" } else { "Programme :" };
     let ch_pl = if chapters.len() > 1 { "s" } else { "" };
+    let total_lbl = if is_ar {
+        format!("{} درس · {}&nbsp;%", chapters.len(), avg_pct)
+    } else {
+        format!("{} chapitre{ch_pl} · {}&nbsp;%", chapters.len(), avg_pct)
+    };
     format!(
         r##"<div class="sec sec--prog">
-            <h2>Programme</h2>
-            <span id="total">{n} chapitre{ch_pl} · {avg_pct}&nbsp;%</span>
+            <h2 class="ar-auto">{prog_title}</h2>
+            <span id="total" class="ar-auto">{total_lbl}</span>
           </div>
           <ol class="path">{chapter_rows}</ol>"##,
-        n = chapters.len(),
     )
 }
 

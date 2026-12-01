@@ -67,10 +67,7 @@ pub fn resolve_parent_route(raw: &str) -> Option<String> {
     let segs: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
     if segs.first() == Some(&"eleve") {
         match segs.as_slice() {
-            ["eleve", class_id, "exercices", chap_id] => {
-                if query_param(qs, "ex").is_some() {
-                    return Some(format!("/eleve/{class_id}/exercices/{chap_id}"));
-                }
+            ["eleve", class_id, "exercices", _chap_id] => {
                 return Some(format!("/eleve/{class_id}"));
             }
             ["eleve", class_id, "revision", chap_id, ..] => {
@@ -226,13 +223,7 @@ pub fn route_depth(raw: &str) -> u32 {
     if segs.len() == 2 && segs[0] == "eleve" {
         return 1;
     }
-    if segs.len() == 4
-        && segs[0] == "eleve"
-        && segs[2] == "exercices"
-        && query_param(qs, "ex").is_some()
-    {
-        return 3;
-    }
+    let _ = qs;
     if (segs.len() > 2 && segs[0] == "eleve") || path.starts_with("/studio") {
         return 2;
     }
@@ -351,14 +342,11 @@ mod tests {
         assert_eq!(resolve_parent_route("#/"), None);
         assert_eq!(
             resolve_parent_route("#/eleve/2eme-bac-sc-math/exercices/limites?ex=e1"),
-            Some("/eleve/2eme-bac-sc-math/exercices/limites".to_string())
+            Some("/eleve/2eme-bac-sc-math".to_string())
         );
         assert_eq!(
             resolve_cold_start_ancestors("#/eleve/2eme-bac-sc-math/exercices/limites?ex=e1", 2),
-            vec![
-                "/eleve/2eme-bac-sc-math".to_string(),
-                "/eleve/2eme-bac-sc-math/exercices/limites".to_string()
-            ]
+            vec!["/eleve/2eme-bac-sc-math".to_string()]
         );
     }
 

@@ -58,6 +58,7 @@ const K_EVENTS = `${P}events`;
 const K_STUDENTS_META = `${P}students_meta`;
 const K_ST_REV = `${P}st_rev`;
 const K_ADMIN_AUTH = `${P}admin_auth`;
+const K_STUDENT_ACCOUNTS = `${P}student_accounts`;
 const K_TOKEN_SECRET = `${P}token_secret`;
 
 const MAX_EVENTS = 200;
@@ -84,6 +85,7 @@ const mem = globalThis.__MATHIX_CLOUD_DB || (globalThis.__MATHIX_CLOUD_DB = {
   stRev: {},
   events: [],
   adminAuth: null,
+  studentAccounts: {},
   tokenSecret: null,
   publicDocCache: { data: null, fetchedAt: 0 },
   adminStateCache: { data: null, fetchedAt: 0 },
@@ -297,6 +299,100 @@ export async function updateAdminAuthRecord(record) {
   return true;
 }
 
+/* ── Comptes élèves (Téléphone + Nom + Prénom + Mot de passe) ───────────── */
+
+async function readStudentAccountsMap({ force = false } = {}) {
+  if (getKvConfig().enabled) {
+    const raw = await kvCmd(['GET', K_STUDENT_ACCOUNTS]);
+    const parsed = safeJsonParse(raw, null);
+    if (isPlainObject(parsed)) {
+      mem.studentAccounts = parsed;
+      return parsed;
+    }
+  }
+  if (isServiceAccountConfigured()) {
+    const st = await readFirestoreAdminState({ force });
+    if (isPlainObject(st?.studentAccounts)) {
+      mem.studentAccounts = { ...(mem.studentAccounts || {}), ...st.studentAccounts };
+      return mem.studentAccounts;
+    }
+  }
+  return isPlainObject(mem.studentAccounts) ? mem.studentAccounts : {};
+}
+
+export async function getStudentAccountByPhone(normalizedPhone) {
+  if (!normalizedPhone) return null;
+  const map = await readStudentAccountsMap({ force: false });
+  if (isPlainObject(map[normalizedPhone])) return map[normalizedPhone];
+  // Force-refresh once if not in L1 cache (multi-instance / cold start safety)
+  const fresh = await readStudentAccountsMap({ force: true });
+  return isPlainObject(fresh[normalizedPhone]) ? fresh[normalizedPhone] : null;
+}
+
+export async function createStudentAccount(record) {
+  const phone = record?.phone;
+  if (!phone) return { ok: false, reason: 'invalid' };
+  const map = { ...(await readStudentAccountsMap({ force: true })) };
+  if (isPlainObject(map[phone])) {
+    return { ok: false, reason: 'duplicate' };
+  }
+  map[phone] = record;
+  mem.studentAccounts = map;
+
+  if (getKvConfig().enabled) {
+    await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(map)]);
+  }
+  if (isServiceAccountConfigured()) {
+    await patchFirestoreAdminState({ studentAccounts: map }).catch(() => {});
+  }
+
+  // Enregistre aussi le profil élève initial et l'annuaire utilisateurs Admin
+  const studentId = record.studentId;
+  if (studentId) {
+    await mergeStudentSync(
+      studentId,
+      {
+        profile: {
+          firstName: record.firstName || '',
+          lastName: record.lastName || '',
+          phone,
+          authProvider: 'phone',
+          ...(record.classId ? { classId: record.classId } : {}),
+        },
+      },
+      [],
+      {
+        phoneUser: {
+          uid: studentId,
+          phone,
+          firstName: record.firstName || '',
+          lastName: record.lastName || '',
+          name: `${record.firstName || ''} ${record.lastName || ''}`.trim(),
+        },
+      }
+    ).catch(() => {});
+
+    const curUsers = await getNamespace('users').catch(() => []);
+    const list = Array.isArray(curUsers) ? [...curUsers] : [];
+    const idx = list.findIndex((u) => u && (u.id === studentId || u.phone === phone));
+    const entry = {
+      id: studentId,
+      name: `${record.firstName || ''} ${record.lastName || ''}`.trim() || phone,
+      phone,
+      classId: sanitizeStr(record.classId || '', 60),
+      role: 'student',
+      status: 'approved',
+      authProvider: 'phone',
+      createdAt: record.createdAt || Date.now(),
+    };
+    if (idx >= 0) list[idx] = { ...list[idx], ...entry };
+    else list.unshift(entry);
+    await setNamespaceValue('users', list, { bumpPubRev: false }).catch(() => {});
+  }
+
+  return { ok: true, account: record };
+}
+
 export async function getOrCreateTokenSecret(generatorFn) {
   if (getKvConfig().enabled) {
     const existing = await kvCmd(['GET', K_TOKEN_SECRET]);
@@ -488,6 +584,8 @@ function fromFirestoreStudentDoc(doc) {
   return {
     uid: doc.uid || '',
     email: doc.email || '',
+    phone: doc.phone || '',
+    authProvider: doc.authProvider || (doc.phone ? 'phone' : (doc.email ? 'google' : 'local')),
     displayName: doc.displayName || '',
     photoURL: doc.photoURL || '',
     stRev: Number(doc.stRev) || 0,
@@ -505,6 +603,8 @@ function toFirestoreStudentDoc(uid, rec, summary) {
   return {
     uid,
     email: sanitizeStr(rec.email || '', 160),
+    phone: sanitizeStr(rec.phone || '', 40),
+    authProvider: sanitizeStr(rec.authProvider || (rec.phone ? 'phone' : (rec.email ? 'google' : 'local')), 20),
     displayName: sanitizeStr(rec.displayName || '', 120),
     photoURL: sanitizeStr(rec.photoURL || '', 512),
     stRev: Number(rec.stRev) || 1,
@@ -519,11 +619,15 @@ function toFirestoreStudentDoc(uid, rec, summary) {
   };
 }
 
-async function getStudentRecord(studentId, fbUser = null) {
+async function getStudentRecord(studentId, fbUser = null, phoneUser = null) {
+  const authActor = fbUser || phoneUser;
+  const effectiveUid = authActor?.uid || studentId || '';
   const empty = {
-    uid: fbUser?.uid || studentId || '',
+    uid: effectiveUid,
     email: fbUser?.email || '',
-    displayName: fbUser?.name || '',
+    phone: phoneUser?.phone || '',
+    authProvider: phoneUser?.phone ? 'phone' : (fbUser?.uid ? 'google' : 'local'),
+    displayName: authActor?.name || '',
     photoURL: fbUser?.picture || '',
     stRev: 0,
     resetAt: 0,
@@ -549,32 +653,51 @@ async function getStudentRecord(studentId, fbUser = null) {
         };
       }
     } catch {}
+  } else if (phoneUser?.uid && isServiceAccountConfigured()) {
+    try {
+      const fsDoc = await fsGetDoc(`students/${phoneUser.uid}`);
+      const parsed = fromFirestoreStudentDoc(fsDoc);
+      if (parsed) {
+        return {
+          ...empty,
+          ...parsed,
+          phone: phoneUser.phone || parsed.phone,
+          authProvider: 'phone',
+          displayName: phoneUser.name || parsed.displayName,
+        };
+      }
+    } catch {}
   }
 
-  if (!isValidStudentId(studentId)) return empty;
+  if (!isValidStudentId(effectiveUid)) return empty;
   if (getKvConfig().enabled) {
-    const raw = await kvCmd(['GET', `${P}st:${studentId}`]);
+    const raw = await kvCmd(['GET', `${P}st:${effectiveUid}`]);
     return { ...empty, ...safeJsonParse(raw, {}) };
   }
-  return mem.students[studentId] ? { ...empty, ...mem.students[studentId] } : empty;
+  return mem.students[effectiveUid] ? { ...empty, ...mem.students[effectiveUid] } : empty;
 }
 
-export async function mergeStudentSync(studentId, namespaces = {}, events = [], { fbUser = null, reset = false } = {}) {
-  const effectiveId = fbUser?.uid || studentId;
+export async function mergeStudentSync(studentId, namespaces = {}, events = [], { fbUser = null, phoneUser = null, reset = false } = {}) {
+  const authActor = fbUser || phoneUser;
+  const effectiveId = authActor?.uid || studentId;
   if (!fbUser?.uid && !isValidStudentId(effectiveId)) {
     throw new Error('Identifiant élève invalide');
   }
 
-  const current = await getStudentRecord(effectiveId, fbUser);
+  const current = await getStudentRecord(effectiveId, fbUser, phoneUser);
   const now = Date.now();
   const nextStRev = (Number(current.stRev) || Number(mem.stRev[effectiveId]) || 0) + 1;
+  const nextPhone = phoneUser?.phone || current.phone || '';
+  const nextProvider = nextPhone ? 'phone' : (fbUser?.uid ? 'google' : (current.authProvider || 'local'));
 
   const next = reset
     ? {
         ...current,
-        uid: fbUser?.uid || effectiveId,
+        uid: effectiveId,
         email: fbUser?.email || current.email || '',
-        displayName: fbUser?.name || current.displayName || '',
+        phone: nextPhone,
+        authProvider: nextProvider,
+        displayName: authActor?.name || current.displayName || '',
         photoURL: fbUser?.picture || current.photoURL || '',
         stRev: nextStRev,
         resetAt: now,
@@ -589,9 +712,11 @@ export async function mergeStudentSync(studentId, namespaces = {}, events = [], 
       }
     : {
         ...current,
-        uid: fbUser?.uid || effectiveId,
+        uid: effectiveId,
         email: fbUser?.email || current.email || '',
-        displayName: fbUser?.name || current.displayName || '',
+        phone: nextPhone,
+        authProvider: nextProvider,
+        displayName: authActor?.name || current.displayName || '',
         photoURL: fbUser?.picture || current.photoURL || '',
         stRev: nextStRev,
         updatedAt: now,
@@ -606,8 +731,16 @@ export async function mergeStudentSync(studentId, namespaces = {}, events = [], 
     }
   }
 
-  // Enrichit automatiquement le prénom/nom depuis le compte Google si vides
-  if (fbUser?.name && isPlainObject(next.profile) && !next.profile.firstName && !next.profile.lastName) {
+  // Enrichit automatiquement le prénom/nom/téléphone depuis le compte connecté
+  if (phoneUser && isPlainObject(next.profile)) {
+    next.profile = {
+      ...next.profile,
+      firstName: next.profile.firstName || sanitizeStr(phoneUser.firstName || '', 60),
+      lastName: next.profile.lastName || sanitizeStr(phoneUser.lastName || '', 60),
+      phone: phoneUser.phone || next.profile.phone || '',
+      authProvider: 'phone',
+    };
+  } else if (fbUser?.name && isPlainObject(next.profile) && !next.profile.firstName && !next.profile.lastName) {
     const parts = fbUser.name.trim().split(/\s+/);
     next.profile = {
       ...next.profile,
@@ -618,10 +751,14 @@ export async function mergeStudentSync(studentId, namespaces = {}, events = [], 
 
   const summary = summarizeStudent(effectiveId, next);
 
-  // 1. Écriture directe dans Cloud Firestore pour les élèves authentifiés Google
+  // 1. Écriture directe dans Cloud Firestore pour les élèves authentifiés (Google ou Téléphone via Admin SDK)
   if (fbUser?.uid && isFirestoreConfigured()) {
     const fsPayload = toFirestoreStudentDoc(fbUser.uid, next, summary);
     await fsSetDoc(`students/${fbUser.uid}`, fsPayload, { userToken: fbUser.rawToken });
+    mem.fsSummariesCache.fetchedAt = 0;
+  } else if (phoneUser?.uid && isServiceAccountConfigured()) {
+    const fsPayload = toFirestoreStudentDoc(phoneUser.uid, next, summary);
+    await fsSetDoc(`students/${phoneUser.uid}`, fsPayload).catch(() => {});
     mem.fsSummariesCache.fetchedAt = 0;
   }
 
@@ -683,9 +820,10 @@ export async function mergeStudentSync(studentId, namespaces = {}, events = [], 
   };
 }
 
-export async function getStudentSyncSnapshot(studentId, { sincePub = 0, sinceSt = 0, fbUser = null } = {}) {
-  const effectiveId = fbUser?.uid || studentId;
-  const validSt = Boolean(fbUser?.uid) || isValidStudentId(effectiveId);
+export async function getStudentSyncSnapshot(studentId, { sincePub = 0, sinceSt = 0, fbUser = null, phoneUser = null } = {}) {
+  const authActor = fbUser || phoneUser;
+  const effectiveId = authActor?.uid || studentId;
+  const validSt = Boolean(authActor?.uid) || isValidStudentId(effectiveId);
 
   // Étape 1 : vérification ultra-rapide O(1) via Redis ou cache L1 (0 lecture Firestore si à jour)
   let pubRev = mem.pubRev;
@@ -704,8 +842,11 @@ export async function getStudentSyncSnapshot(studentId, { sincePub = 0, sinceSt 
     if (pubDoc?.pubRev) pubRev = Math.max(pubRev, pubDoc.pubRev);
   }
 
-  // Si l'élève Google se connecte sur un nouvel appareil (sinceSt === 0) ou si pubRev a avancé, on charge Firestore
-  const needsFirestoreStudent = Boolean(fbUser?.uid && isFirestoreConfigured() && (sinceSt === 0 || stRev > sinceSt));
+  // Si l'élève authentifié se connecte sur un nouvel appareil (sinceSt === 0) ou si pubRev a avancé, on charge Firestore
+  const needsFirestoreStudent = Boolean(
+    ((fbUser?.uid && isFirestoreConfigured()) || (phoneUser?.uid && isServiceAccountConfigured()))
+    && (sinceSt === 0 || stRev > sinceSt)
+  );
 
   if (!needsFirestoreStudent && sincePub > 0 && pubRev <= sincePub && stRev <= sinceSt) {
     return { changed: false, rev: pubRev, stRev, syncedAt: Date.now() };
@@ -738,8 +879,8 @@ export async function getStudentSyncSnapshot(studentId, { sincePub = 0, sinceSt 
     }
   }
 
-  if (fbUser?.uid && isFirestoreConfigured()) {
-    const rec = await getStudentRecord(fbUser.uid, fbUser);
+  if ((fbUser?.uid && isFirestoreConfigured()) || (phoneUser?.uid && isServiceAccountConfigured())) {
+    const rec = await getStudentRecord(effectiveId, fbUser, phoneUser);
     stRev = Math.max(stRev, Number(rec?.stRev) || 0);
     if (sincePub > 0 && pubRev <= sincePub && stRev <= sinceSt && sinceSt > 0) {
       return { changed: false, rev: pubRev, stRev, syncedAt: Date.now() };

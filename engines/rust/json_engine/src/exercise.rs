@@ -437,7 +437,7 @@ fn merge_revision(local: &Map<String, Value>, remote: &Map<String, Value>) -> Va
             for (sid, r_pct) in r_sheets {
                 let prev = val_f64(sheets.get(sid));
                 let next = val_f64(Some(r_pct));
-                sheets.insert(sid.clone(), json!(prev.max(next).round() as i64));
+                sheets.insert(sid.clone(), json!(prev.max(next).round().max(0.0) as u64));
             }
         }
         merged.insert("sheets".to_string(), Value::Object(sheets));
@@ -458,7 +458,25 @@ fn merge_revision(local: &Map<String, Value>, remote: &Map<String, Value>) -> Va
                 }
             }
         }
-        merged.insert("blanks".to_string(), Value::Object(blanks));
+        if !blanks.is_empty() || l_obj.contains_key("blanks") || r_obj.contains_key("blanks") {
+            merged.insert("blanks".to_string(), Value::Object(blanks));
+        }
+
+        // Fusion CRDT monotone des signaux pédagogiques par fiche
+        let mut signals = l_obj
+            .get("signals")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        if let Some(r_signals) = r_obj.get("signals").and_then(Value::as_object) {
+            for (sid, r_sig) in r_signals {
+                let merged_sig = crate::pedagogy::merge_signals_value(signals.get(sid), Some(r_sig));
+                signals.insert(sid.clone(), merged_sig);
+            }
+        }
+        if !signals.is_empty() {
+            merged.insert("signals".to_string(), Value::Object(signals));
+        }
 
         let last_at = val_u64(l_obj.get("lastActiveAt")).max(val_u64(r_obj.get("lastActiveAt")));
         merged.insert("lastActiveAt".to_string(), json!(last_at));
@@ -760,16 +778,31 @@ pub fn op_chapter_mastery(req: &Value) -> Value {
         _ => "maitrise",
     };
 
-    let (next_action, recommendation) = if has_rev && rev_pct < 60.0 {
-        ("revision", "Poursuivre la fiche de révision")
+    let blanks_worked = val_u64(req.get("blanksWorked"));
+    let blanks_total = val_u64(req.get("blanksTotal"));
+
+    let (next_action, recommendation): (&str, String) = if has_rev && rev_pct < 60.0 {
+        if blanks_total > 0 && blanks_worked < blanks_total {
+            (
+                "revision",
+                format!("Travailler les blancs de la fiche ({blanks_worked}/{blanks_total})"),
+            )
+        } else {
+            ("revision", "Poursuivre la fiche de révision".to_string())
+        }
     } else if has_quiz && (!quiz_submitted || quiz_best < 70.0) {
-        ("quiz", "Consolider les acquis avec le quiz")
+        ("quiz", "Consolider les acquis avec le quiz".to_string())
     } else if ex_total > 0 && ex_done < ex_total {
-        ("exercises", "Continuer la série d'exercices")
+        ("exercises", "Continuer la série d'exercices".to_string())
     } else if ex_hard > 0 {
-        ("review_hard", "Retravailler les exercices jugés difficiles")
+        ("review_hard", "Retravailler les exercices jugés difficiles".to_string())
+    } else if has_rev && blanks_total > 0 && blanks_worked * 5 < blanks_total * 4 {
+        (
+            "revision",
+            format!("Ancrer le cours en complétant les blancs ({blanks_worked}/{blanks_total})"),
+        )
     } else {
-        ("complete", "Chapitre maîtrisé — prêt pour les annales")
+        ("complete", "Chapitre maîtrisé — prêt pour les annales".to_string())
     };
 
     json!({
@@ -878,6 +911,32 @@ mod tests {
         }));
         assert_eq!(rev_map_merge["merged"]["2bac::lim"]["blanks"]["b1"], true);
         assert_eq!(rev_map_merge["merged"]["2bac::lim"]["blanks"]["b2"], true);
+
+        // Fusion CRDT idempotente des signaux pédagogiques (préserve blanksTotal sans faux diff)
+        let sig_state = json!({
+            "2bac::lim": {
+                "sheets": { "f1": 18 },
+                "signals": {
+                    "f1": {
+                        "scrollPct": 25,
+                        "activeSec": 10,
+                        "openedBlocks": [3],
+                        "focusBlocks": [],
+                        "visitedSections": [0],
+                        "blankQuality": {},
+                        "manualDone": false,
+                        "blanksTotal": 14
+                    }
+                },
+                "lastActiveAt": 1000
+            }
+        });
+        let sig_merge = op_merge_progress(&json!({
+            "namespace": "progress-revision",
+            "local": sig_state,
+            "remote": sig_state
+        }));
+        assert_eq!(sig_merge["merged"], sig_state, "merging identical revision signals must be idempotent");
 
         // masteredSkills (Cadre référentiel) fusionné par union ensembliste sans écrasement
         let core_merge = op_merge_progress(&json!({

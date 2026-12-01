@@ -98,75 +98,152 @@ pub fn format_class_short(id: &str) -> String {
 
 pub fn icon_path(name: &str) -> &'static str {
     match name {
-        "xmark" => r#"<path d="M6 6l12 12M18 6L6 18"/>"#,
+        // ── Contrôles & flèches de précision ─────────────────────────────────
+        "xmark" => r#"<path d="M18 6L6 18M6 6l12 12"/>"#,
         "chevron-down" => r#"<path d="M6 9l6 6 6-6"/>"#,
         "chevron-up" => r#"<path d="M6 15l6-6 6 6"/>"#,
-        "chevron-left" => r#"<path d="M15 6l-6 6 6 6"/>"#,
-        "chevron-right" => r#"<path d="M9 6l6 6-6 6"/>"#,
-        "expand" => r#"<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>"#,
-        "check" => r#"<path d="M5 12.5l4.5 4.5L19 7.5"/>"#,
-        "circle-check" => r#"<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/>"#,
-        "circle-xmark" => r#"<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>"#,
+        "chevron-left" => r#"<path d="M14.5 6.5L9 12l5.5 5.5"/>"#,
+        "chevron-right" => r#"<path d="M9.5 6.5L15 12l-5.5 5.5"/>"#,
+        "arrow-up" => r#"<path d="M12 19V5M6 11l6-6 6 6"/>"#,
+        "expand" => r#"<path d="M15 4h5v5M9 20H4v-5M20 4l-6.5 6.5M4 20l6.5-6.5"/>"#,
+        "check" => r#"<path d="M4.5 12.75l4.75 4.75L19.5 7.25"/>"#,
         "plus" => r#"<path d="M12 5v14M5 12h14"/>"#,
-        "users" => r#"<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/><circle cx="17.5" cy="9.5" r="2.8"/><path d="M16 15.2c2.6.3 4.6 1.7 5.5 4.3"/>"#,
-        "book-open" => r#"<path d="M12 6.5C10.6 5 8.5 4.2 6 4.2c-1 0-2 .15-3 .45v13.6c1-.3 2-.45 3-.45 2.5 0 4.6.8 6 2.2 1.4-1.4 3.5-2.2 6-2.2 1 0 2 .15 3 .45V4.65c-1-.3-2-.45-3-.45-2.5 0-4.6.8-6 2.3z"/><path d="M12 6.5v13.5"/>"#,
-        "shield" => r#"<path d="M12 2.6l7.6 2.85v6.15c0 4.95-3.25 8.55-7.6 9.8-4.35-1.25-7.6-4.85-7.6-9.8V5.45L12 2.6z"/><path d="M9.1 12.1l2.1 2.15 3.95-4.25"/>"#,
-        "print" => r#"<path d="M7 8V3.5h10V8M7 17H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 9h16a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 20 17h-3"/><rect x="7" y="14" width="10" height="6.5" rx="1"/>"#,
-        "file" => r#"<path d="M6 2.8h7.5L19 8.3V21.2H6z"/><path d="M13.5 2.8v5.5H19M9 12.5h6M9 16h6"/>"#,
-        "upload" => r#"<path d="M12 14.5v-11m0 0 4 4m-4-4-4 4"/><path d="M4 17.5v2A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-2"/>"#,
-        "trash" => r#"<path d="M4.5 6.5h15M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7M6.5 6.5l1 14a1.5 1.5 0 0 0 1.5 1.4h7a1.5 1.5 0 0 0 1.5-1.4l1-14M10 10.5v7M14 10.5v7"/>"#,
-        "square-root" => r#"<path d="M3 13h2.5l2 6.5L12 4h9"/>"#,
-        "calculator" => r#"<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01"/>"#,
-        "logout" => r#"<path d="M9 21H5.5A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3H9"/><path d="M15 16.5l4.5-4.5L15 7.5M19.5 12H9"/>"#,
-        "eye" => r#"<path d="M2.25 12S5.9 5.75 12 5.75 21.75 12 21.75 12 18.1 18.25 12 18.25 2.25 12 2.25 12z"/><circle cx="12" cy="12" r="2.85"/>"#,
+        "menu" => r#"<path d="M4 7h16M4 12h12M4 17h16"/>"#,
+        "more-vertical" => r#"<circle cx="12" cy="5.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor" stroke="none"/>"#,
+
+        // ── Sidebar Élève (Phosphor Duotone) ─────────────────────────────────
+        "panel-left-close" => r#"<path class="ico-duo" d="M5.5 4.25h4v15.5h-4a2.25 2.25 0 0 1-2.25-2.25v-11A2.25 2.25 0 0 1 5.5 4.25Z" fill="currentColor" stroke="none"/><rect x="3.25" y="4.25" width="17.5" height="15.5" rx="2.5"/><path d="M9.5 4.25v15.5"/><path d="M16 9.5L13.5 12l2.5 2.5"/>"#,
+        "panel-left-open" => r#"<path class="ico-duo" d="M5.5 4.25h4v15.5h-4a2.25 2.25 0 0 1-2.25-2.25v-11A2.25 2.25 0 0 1 5.5 4.25Z" fill="currentColor" stroke="none"/><rect x="3.25" y="4.25" width="17.5" height="15.5" rx="2.5"/><path d="M9.5 4.25v15.5"/><path d="M13.5 9.5L16 12l-2.5 2.5"/>"#,
+        "compass" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.15 5.45-5.45 2.15 2.15-5.45 5.45-2.15Z"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/>"#,
+        "question-circle" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M9.4 9.5a2.65 2.65 0 0 1 5.15.85c0 1.45-1.95 1.95-2.55 2.95v.45"/><circle cx="12" cy="16.7" r="1.05" fill="currentColor" stroke="none"/>"#,
+        "settings" => r#"<path class="ico-duo" d="M12 3.25l2.2 1.25 2.5-.1 1.3 2.15 2.15 1.3-.1 2.5 1.25 2.2-1.25 2.2.1 2.5-2.15 1.3-1.3 2.15-2.5-.1L12 20.75l-2.2-1.25-2.5.1-1.3-2.15-2.15-1.3.1-2.5-1.25-2.2 1.25-2.2-.1-2.5 2.15-1.3 1.3-2.15 2.5.1Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.25"/><path d="M19.35 14.9a1.6 1.6 0 0 0 .32 1.76l.05.05a1.88 1.88 0 1 1-2.66 2.66l-.05-.05a1.6 1.6 0 0 0-1.76-.32 1.6 1.6 0 0 0-.96 1.46v.08a1.88 1.88 0 1 1-3.76 0v-.08a1.6 1.6 0 0 0-1-1.46 1.6 1.6 0 0 0-1.76.32l-.05.05a1.88 1.88 0 1 1-2.66-2.66l.05-.05a1.6 1.6 0 0 0 .32-1.76 1.6 1.6 0 0 0-1.46-.96h-.08a1.88 1.88 0 1 1 0-3.76h.08a1.6 1.6 0 0 0 1.46-1 1.6 1.6 0 0 0-.32-1.76l-.05-.05a1.88 1.88 0 1 1 2.66-2.66l.05.05a1.6 1.6 0 0 0 1.76.32h.08a1.6 1.6 0 0 0 .92-1.46v-.08a1.88 1.88 0 1 1 3.76 0v.08a1.6 1.6 0 0 0 .96 1.46 1.6 1.6 0 0 0 1.76-.32l.05-.05a1.88 1.88 0 1 1 2.66 2.66l-.05.05a1.6 1.6 0 0 0-.32 1.76v.08a1.6 1.6 0 0 0 1.46.92h.08a1.88 1.88 0 1 1 0 3.76h-.08a1.6 1.6 0 0 0-1.46 1Z"/>"#,
+
+        // ── Sidebar Admin & Navigation (Phosphor Duotone) ────────────────────
+        "chart" => r#"<rect class="ico-duo" x="14.75" y="4.5" width="4.5" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect class="ico-duo" x="9.75" y="9.5" width="4.5" height="10" rx="1.2" fill="currentColor" stroke="none"/><path d="M3.5 19.5h17"/><path d="M4.75 19.5v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.5"/><path d="M9.75 19.5v-9.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9.5"/><path d="M14.75 19.5v-14a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14"/>"#,
+        "target" => r#"<circle class="ico-duo" cx="12" cy="12" r="5.25" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.75" fill="currentColor" stroke="none"/>"#,
+        "history" => r#"<circle class="ico-duo" cx="12.5" cy="12" r="8" fill="currentColor" stroke="none"/><path d="M4 9.5H7.75V5.75"/><path d="M4.5 9.5a8.25 8.25 0 1 1 .4 6.1"/><path d="M12.25 7.75v4.5l3.25 1.85"/>"#,
+        "edit" => r#"<path class="ico-duo" d="M14.75 4.75l4.5 4.5-9.75 9.75H5v-4.5l9.75-9.75Z" fill="currentColor" stroke="none"/><path d="M14.75 4.75l4.5 4.5-9.75 9.75H5v-4.5l9.75-9.75Z"/><path d="M12.5 7l4.5 4.5"/><path d="M13.5 19h6.5"/>"#,
+        "database" => r#"<ellipse class="ico-duo" cx="12" cy="6" rx="7.75" ry="2.75" fill="currentColor" stroke="none"/><path class="ico-duo" d="M4.25 12c0 1.5 3.47 2.75 7.75 2.75s7.75-1.25 7.75-2.75v6c0 1.5-3.47 2.75-7.75 2.75S4.25 19.5 4.25 18Z" fill="currentColor" stroke="none"/><ellipse cx="12" cy="6" rx="7.75" ry="2.75"/><path d="M4.25 6v12c0 1.52 3.47 2.75 7.75 2.75s7.75-1.23 7.75-2.75V6"/><path d="M4.25 12c0 1.52 3.47 2.75 7.75 2.75s7.75-1.23 7.75-2.75"/>"#,
+        "upload" => r#"<path class="ico-duo" d="M6.5 17.5h11a3.75 3.75 0 0 0 .55-7.45A5.5 5.5 0 0 0 7.4 8.55 4.25 4.25 0 0 0 6.5 17.5Z" fill="currentColor" stroke="none"/><path d="M8 17.5H6.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 16.85 8.1a3.75 3.75 0 0 1 .65 7.44H16"/><path d="M12 20v-7.5m0 0-2.75 2.75M12 12.5l2.75 2.75"/>"#,
+        "users" => r#"<circle class="ico-duo" cx="9.25" cy="8.5" r="3.4" fill="currentColor" stroke="none"/><circle class="ico-duo" cx="16.75" cy="9.5" r="2.6" fill="currentColor" stroke="none"/><circle cx="9.25" cy="8.5" r="3.4"/><path d="M3 19.25c1.15-3 3.45-4.5 6.25-4.5s5.1 1.5 6.25 4.5"/><circle cx="16.75" cy="9.5" r="2.6"/><path d="M15.75 15.1c2.35.3 4.25 1.65 5.25 4.15"/>"#,
+        "external" => r#"<rect class="ico-duo" x="4" y="6.5" width="13.5" height="13.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M14.5 4h5.5v5.5M11.5 12.5L20 4"/><path d="M17.5 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h5"/>"#,
+        "shield" => r#"<path class="ico-duo" d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z" fill="currentColor" stroke="none"/><path d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z"/><path d="M9.1 12.1l2.1 2.15 3.95-4.25"/>"#,
+        "logout" => r#"<path class="ico-duo" d="M4.25 5.25A1.75 1.75 0 0 1 6 3.5h4.5v17H6a1.75 1.75 0 0 1-1.75-1.75Z" fill="currentColor" stroke="none"/><path d="M10.5 20.5H6a1.75 1.75 0 0 1-1.75-1.75V5.25A1.75 1.75 0 0 1 6 3.5h4.5"/><path d="M15.5 16l4-4-4-4M19.5 12h-9"/>"#,
+        "sun" => r#"<circle class="ico-duo" cx="12" cy="12" r="7.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.9" fill="currentColor" stroke="none"/><path d="M12 2.4v2.1M12 19.5v2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M2.4 12h2.1M19.5 12h2.1M5.2 18.8l1.5-1.5M17.3 6.7l1.5-1.5"/>"#,
+        "moon" => r#"<circle class="ico-duo" cx="12" cy="12" r="8.6" fill="currentColor" stroke="none"/><path d="M19.6 14.4A7.6 7.6 0 0 1 9.6 4.4a8.25 8.25 0 1 0 10 10Z" fill="currentColor" stroke="none"/><path d="M17.4 3.4c.22 1.55.9 2.23 2.45 2.45-1.55.22-2.23.9-2.45 2.45-.22-1.55-.9-2.23-2.45-2.45 1.55-.22 2.23-.9 2.45-2.45Z" fill="currentColor" stroke="none"/>"#,
+
+        // ── Contenu, Studio, Impression & État (Phosphor Duotone) ────────────
+        "circle-check" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M8.25 12.4l2.55 2.55L16.25 9.25"/>"#,
+        "circle-xmark" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>"#,
+        "book-open" => r#"<path class="ico-duo" d="M12 6.5C10.6 5.1 8.6 4.3 6.2 4.3c-1 0-1.95.15-2.95.45v13.5c1-.3 1.95-.45 2.95-.45 2.4 0 4.4.8 5.8 2.2Z" fill="currentColor" stroke="none"/><path d="M12 6.5C10.6 5.1 8.6 4.3 6.2 4.3c-1 0-1.95.15-2.95.45v13.5c1-.3 1.95-.45 2.95-.45 2.4 0 4.4.8 5.8 2.2 1.4-1.4 3.4-2.2 5.8-2.2 1 0 1.95.15 2.95.45V4.75c-1-.3-1.95-.45-2.95-.45-2.4 0-4.4.8-5.8 2.2Z"/><path d="M12 6.5V20"/>"#,
+        "print" => r#"<rect class="ico-duo" x="7" y="14" width="10" height="6.25" rx="1" fill="currentColor" stroke="none"/><path d="M7 8.5V3.75h10V8.5M7 16.75H4.25a1.5 1.5 0 0 1-1.5-1.5v-5a1.5 1.5 0 0 1 1.5-1.5h15.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6.25" rx="1"/><circle cx="17.5" cy="11.75" r=".85" fill="currentColor" stroke="none"/>"#,
+        "file" => r#"<path class="ico-duo" d="M13.5 3v5.25h5.25L13.5 3Z" fill="currentColor" stroke="none"/><path d="M6 3h7.5l5.25 5.25V20.5a1 1 0 0 1-1 1H6.75a1 1 0 0 1-1-1V4a1 1 0 0 1 .25-1Z"/><path d="M13.5 3v5.25h5.25M9 12.75h6M9 16.25h6"/>"#,
+        "trash" => r#"<path class="ico-duo" d="M6.75 6.75l.95 13.5a1.5 1.5 0 0 0 1.5 1.25h5.6a1.5 1.5 0 0 0 1.5-1.25l.95-13.5Z" fill="currentColor" stroke="none"/><path d="M4.5 6.75h15M9.5 6.75V5c0-.7.55-1.25 1.25-1.25h2.5c.7 0 1.25.55 1.25 1.25v1.75M6.75 6.75l.95 13.5a1.5 1.5 0 0 0 1.5 1.25h5.6a1.5 1.5 0 0 0 1.5-1.25l.95-13.5M10 10.75v6.75M14 10.75v6.75"/>"#,
+        "square-root" => r#"<path d="M3 13h2.5l2.2 6.5L12 4.25h9"/>"#,
+        "calculator" => r#"<rect class="ico-duo" x="7.75" y="6" width="8.5" height="3.25" rx=".8" fill="currentColor" stroke="none"/><rect x="5" y="3.25" width="14" height="17.5" rx="2.25"/><rect x="7.75" y="6" width="8.5" height="3.25" rx=".8"/><path d="M8.5 12.75h.01M12 12.75h.01M15.5 12.75h.01M8.5 16.25h.01M12 16.25h.01M15.5 16.25h.01"/>"#,
+        "eye" => r#"<circle class="ico-duo" cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M2.25 12S5.9 5.75 12 5.75 21.75 12 21.75 12 18.1 18.25 12 18.25 2.25 12 2.25 12Z"/><circle cx="12" cy="12" r="3"/>"#,
         "eye-off" => r#"<path d="M3.2 3.2l17.6 17.6"/><path d="M10.4 5.9A9.7 9.7 0 0 1 12 5.75C18.1 5.75 21.75 12 21.75 12a16.8 16.8 0 0 1-3.15 3.85"/><path d="M14.1 14.1A2.85 2.85 0 0 1 9.9 9.9"/><path d="M6.4 7.7A16.5 16.5 0 0 0 2.25 12S5.9 18.25 12 18.25c1.55 0 2.95-.32 4.2-.85"/>"#,
-        "save" => r#"<path d="M5 3.5h11L20.5 8v12.5a1 1 0 0 1-1 1h-14a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M8 3.5V8h7V3.5M8 21.5v-7h8v7"/>"#,
-        "history" => r#"<path d="M3.5 12a8.5 8.5 0 1 1 2.6 6.1M3.5 12H2m1.5 0V7.5M3 18.2l3.1-3.1"/><path d="M12 8v4.5l3 2"/>"#,
-        "warning" => r#"<path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5M12 17.2h.01"/>"#,
-        "list" => r#"<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>"#,
-        "chart" => r#"<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8.5 16v-5M12.5 16V8M16.5 16v-3"/>"#,
-        "folder" => r#"<path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/>"#,
-        "key" => r#"<circle cx="8" cy="15.5" r="4.5"/><path d="M11.2 12.3L20.5 3M17 6.5l3 3M14.5 9l2 2"/>"#,
-        "database" => r#"<ellipse cx="12" cy="5.5" rx="8" ry="2.7"/><path d="M4 5.5v13c0 1.5 3.6 2.7 8 2.7s8-1.2 8-2.7v-13"/><path d="M4 12c0 1.5 3.6 2.7 8 2.7s8-1.2 8-2.7"/>"#,
-        "refresh" => r#"<path d="M20 5.5v5h-5"/><path d="M19.4 10.5A7.8 7.8 0 1 0 20 13"/>"#,
-        "info" => r#"<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>"#,
-        "target" => r#"<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/>"#,
-        "lock" => r#"<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.2a4 4 0 0 1 8 0v3.3"/><circle cx="12" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>"#,
-        "lock-open" => r#"<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M7.5 10.5V7.2a4.5 4.5 0 0 1 8.4-2.1"/><circle cx="12" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>"#,
-        "image" => r#"<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="M20.5 16l-5-5L6 19.5"/>"#,
-        "copy" => r#"<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 3h9A1.5 1.5 0 0 1 14.5 4.5V5"/>"#,
-        "sparkles" => r#"<path d="M12 3l1.6 4.8L18.5 9.5l-4.9 1.7L12 16l-1.6-4.8L5.5 9.5l4.9-1.7z"/><path d="M18.5 15.5l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z"/>"#,
-        "download" => r#"<path d="M12 3.5v11m0 0-4-4m4 4 4-4"/><path d="M4 17.5v2A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-2"/>"#,
-        "edit" => r#"<path d="M14.5 4.5l5 5L8 21H3v-5z"/><path d="M12 7l5 5"/>"#,
-        "compass" => r#"<circle cx="12" cy="12" r="9.25"/><path d="M12 2.75v1.5M12 19.75v1.5M2.75 12h1.5M19.75 12h1.5" opacity=".55"/><polygon points="16.1 7.9 13.85 13.85 7.9 16.1 10.15 10.15 16.1 7.9"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/>"#,
-        "sliders" => r#"<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>"#,
-        "settings" => r#"<circle cx="12" cy="12" r="3.1"/><path d="M19.4 14.95a1.65 1.65 0 0 0 .33 1.82l.06.06a1.95 1.95 0 1 1-2.76 2.76l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a1.95 1.95 0 1 1-3.9 0v-.09a1.65 1.65 0 0 0-1.05-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a1.95 1.95 0 1 1-2.76-2.76l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a1.95 1.95 0 1 1 0-3.9h.09a1.65 1.65 0 0 0 1.51-1.05 1.65 1.65 0 0 0-.33-1.82l-.06-.06a1.95 1.95 0 1 1 2.76-2.76l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .97-1.51V3a1.95 1.95 0 1 1 3.9 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a1.95 1.95 0 1 1 2.76 2.76l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.97H21a1.95 1.95 0 1 1 0 3.9h-.09a1.65 1.65 0 0 0-1.51 1.05Z"/>"#,
-        "more-vertical" => r#"<circle cx="12" cy="5.5" r="1.45" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.45" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.45" fill="currentColor" stroke="none"/>"#,
-        "sun" => r#"<circle cx="12" cy="12" r="4.1"/><path d="M12 2.4v2.1M12 19.5v2.1M4.85 4.85l1.5 1.5M17.65 17.65l1.5 1.5M2.4 12h2.1M19.5 12h2.1M4.85 19.15l1.5-1.5M17.65 6.35l1.5-1.5"/>"#,
-        "moon" => r#"<path d="M20.4 14.35A8.35 8.35 0 0 1 9.65 3.6a8.65 8.65 0 1 0 10.75 10.75z"/><path d="M18.2 4.6v2.2M17.1 5.7h2.2" opacity=".7"/>"#,
-        "monitor" => r#"<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>"#,
-        "grid" => r#"<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>"#,
-        "arrow-up" => r#"<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>"#,
-        "external" => r#"<path d="M14 4h6v6M10 14L20 4M19 13v6a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19v-12A1.5 1.5 0 0 1 5.5 5.5H11"/>"#,
-        "search" => r#"<circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/>"#,
-        "menu" => r#"<path d="M4 7h16M4 12h16M4 17h16"/>"#,
-        "panel-left-close" => r#"<rect x="2.75" y="3.75" width="18.5" height="16.5" rx="3"/><path d="M9 3.75v16.5"/><path d="M16.25 9.25L13.5 12l2.75 2.75"/>"#,
-        "panel-left-open" => r#"<rect x="2.75" y="3.75" width="18.5" height="16.5" rx="3"/><path d="M9 3.75v16.5"/><path d="M13.5 9.25L16.25 12l-2.75 2.75"/>"#,
-        "graduation" => r#"<path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5z"/><path d="M6 11.3v4.7c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.7"/><path d="M21 10v5"/>"#,
-        "code" => r#"<path d="M9 8l-4 4 4 4M15 8l4 4-4 4M13.5 5l-3 14"/>"#,
-        _ => r#"<circle cx="12" cy="12" r="9.25"/><path d="M9.4 9.35a2.65 2.65 0 0 1 5.15.8c0 1.55-2.05 2.1-2.55 3.25"/><circle cx="12" cy="16.85" r=".95" fill="currentColor" stroke="none"/>"#,
+        "save" => r#"<path class="ico-duo" d="M8 20.75v-6.5h8v6.5Z" fill="currentColor" stroke="none"/><path d="M5.25 3.5h10.75L20.5 8v11.75a1 1 0 0 1-1 1h-14.25a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M8 3.5V8h7V3.5M8 20.75v-6.5h8v6.5"/>"#,
+        "warning" => r#"<path class="ico-duo" d="M12 3.5L21.5 19.75H2.5L12 3.5Z" fill="currentColor" stroke="none"/><path d="M12 3.5L21.5 19.75H2.5L12 3.5Z"/><path d="M12 10v4.25"/><circle cx="12" cy="16.9" r=".95" fill="currentColor" stroke="none"/>"#,
+        "list" => r#"<path d="M8.5 6.5h11.5M8.5 12h11.5M8.5 17.5h11.5"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor" stroke="none"/>"#,
+        "folder" => r#"<path class="ico-duo" d="M3.5 8.5h17v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5Z" fill="currentColor" stroke="none"/><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18Z"/>"#,
+        "key" => r#"<circle class="ico-duo" cx="8.25" cy="15.5" r="4.25" fill="currentColor" stroke="none"/><circle cx="8.25" cy="15.5" r="4.25"/><path d="M11.35 12.4L20.5 3.25M17.25 6.5l2.75 2.75M14.75 9l2 2"/>"#,
+        "refresh" => r#"<path d="M19.75 5.5v4.75H15"/><path d="M19.2 10.25a7.75 7.75 0 1 0 .55 3"/>"#,
+        "info" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M12 11.25v4.75"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/>"#,
+        "lock" => r#"<rect class="ico-duo" x="4.5" y="10.5" width="15" height="10" rx="2.75" fill="currentColor" stroke="none"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.75"/><path d="M8 10.5V7.25a4 4 0 0 1 8 0v3.25"/><circle cx="12" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>"#,
+        "lock-open" => r#"<rect class="ico-duo" x="4.5" y="10.5" width="15" height="10" rx="2.75" fill="currentColor" stroke="none"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.75"/><path d="M7.5 10.5V7.25a4.5 4.5 0 0 1 8.4-2.1"/><circle cx="12" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>"#,
+        "image" => r#"<path class="ico-duo" d="M20.5 16.5l-5-5L6.5 19.5h12a2 2 0 0 0 2-2Z" fill="currentColor" stroke="none"/><rect x="3.5" y="4.5" width="17" height="15" rx="2.25"/><circle cx="9" cy="9.5" r="1.5"/><path d="M20.5 16l-5-5-9 8.5"/>"#,
+        "copy" => r#"<rect class="ico-duo" x="9" y="9" width="11" height="11" rx="2" fill="currentColor" stroke="none"/><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 3h9a1.5 1.5 0 0 1 1.5 1.5V5"/>"#,
+        "sparkles" => r#"<path class="ico-duo" d="M12 3l1.75 4.95L18.75 9.7l-5 1.75L12 16.5l-1.75-5.05-5-1.75 5-1.75Z" fill="currentColor" stroke="none"/><path d="M12 3l1.75 4.95L18.75 9.7l-5 1.75L12 16.5l-1.75-5.05-5-1.75 5-1.75Z"/><path d="M18.5 15.5l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7Z"/>"#,
+        "download" => r#"<path d="M12 3.75v10.75m0 0-3.75-3.75M12 14.5l3.75-3.75"/><path d="M4.25 17.5v1.75a1.5 1.5 0 0 0 1.5 1.5h12.5a1.5 1.5 0 0 0 1.5-1.5V17.5"/>"#,
+        "sliders" => r#"<circle class="ico-duo" cx="9" cy="6.5" r="2" fill="currentColor" stroke="none"/><circle class="ico-duo" cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle class="ico-duo" cx="10" cy="17.5" r="2" fill="currentColor" stroke="none"/><path d="M4 6.5h3M11 6.5h9M4 12h9M17 12h3M4 17.5h4M12 17.5h8"/><circle cx="9" cy="6.5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17.5" r="2"/>"#,
+        "monitor" => r#"<rect class="ico-duo" x="3.25" y="4.25" width="17.5" height="11.5" rx="2" fill="currentColor" stroke="none"/><rect x="3.25" y="4.25" width="17.5" height="11.5" rx="2"/><path d="M8 19.75h8M12 15.75v4"/>"#,
+        "grid" => r#"<rect class="ico-duo" x="3.75" y="3.75" width="7" height="7" rx="1.5" fill="currentColor" stroke="none"/><rect class="ico-duo" x="13.25" y="13.25" width="7" height="7" rx="1.5" fill="currentColor" stroke="none"/><rect x="3.75" y="3.75" width="7" height="7" rx="1.5"/><rect x="13.25" y="3.75" width="7" height="7" rx="1.5"/><rect x="3.75" y="13.25" width="7" height="7" rx="1.5"/><rect x="13.25" y="13.25" width="7" height="7" rx="1.5"/>"#,
+        "search" => r#"<circle class="ico-duo" cx="10.75" cy="10.75" r="6.75" fill="currentColor" stroke="none"/><circle cx="10.75" cy="10.75" r="6.75"/><path d="M20 20l-4.4-4.4"/>"#,
+        "graduation" => r#"<path class="ico-duo" d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5Z" fill="currentColor" stroke="none"/><path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5Z"/><path d="M6 11.3v4.7c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.7"/><path d="M21 10v5"/>"#,
+        "code" => r#"<path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4M13.5 5l-3 14"/>"#,
+        _ => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M9.4 9.5a2.65 2.65 0 0 1 5.15.85c0 1.45-1.95 1.95-2.55 2.95v.45"/><circle cx="12" cy="16.7" r="1.05" fill="currentColor" stroke="none"/>"#,
     }
 }
 
 pub fn icon(name: &str, size: u32, cls: &str) -> String {
     let p = icon_path(name);
     let cls_attr = if cls.is_empty() {
-        String::new()
+        r#" class="mx-ico""#.to_string()
     } else {
-        format!(r#" class="{}""#, esc_attr(cls))
+        format!(r#" class="mx-ico {}""#, esc_attr(cls))
     };
     format!(
         r#"<svg{cls_attr} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" width="{size}" height="{size}" aria-hidden="true" style="width:{size}px;height:{size}px">{p}</svg>"#
+    )
+}
+
+/// Wordmark typographique Mathix avec le « a » remplacé par le symbole mathématique KaTeX α en rouge.
+pub fn brand_wordmark_html(suffix: &str) -> String {
+    let aria_label = if suffix.is_empty() {
+        "Mathix".to_string()
+    } else {
+        format!("Mathix{suffix}")
+    };
+    let suffix_html = if suffix.is_empty() {
+        String::new()
+    } else {
+        format!(r##"<span class="mx-wm-suffix" aria-hidden="true">{}</span>"##, esc(suffix))
+    };
+    format!(
+        r##"<span class="mx-wordmark" aria-label="{aria_attr}"><span class="mx-wm-pre" aria-hidden="true">M</span><span class="mx-alpha" aria-hidden="true"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span><span class="mx-wm-post" aria-hidden="true">thix</span>{suffix_html}</span>"##,
+        aria_attr = esc_attr(&aria_label),
+    )
+}
+
+/// Conteneur typographique Mathix sans cadre (libre sur le fond peint Houdini paint(fleck)).
+pub fn brand_art_badge(inner_html: &str, extra_cls: &str) -> String {
+    let cls_attr = if extra_cls.is_empty() {
+        "mx-art-badge".to_string()
+    } else {
+        format!("mx-art-badge {}", esc_attr(extra_cls))
+    };
+    format!(r##"<span class="{cls_attr}">{inner_html}</span>"##)
+}
+
+/// Sélecteur compact de langue FR / AR (عربي) pour basculer les éléments bilingues de l'interface.
+pub fn lang_toggle_button(is_ar: bool, extra_cls: &str) -> String {
+    let cls = if extra_cls.is_empty() {
+        "hero-lang-btn".to_string()
+    } else {
+        format!("hero-lang-btn {}", esc_attr(extra_cls))
+    };
+    let (aria, title) = if is_ar {
+        ("Passer en français", "Changer la langue en Français (FR)")
+    } else {
+        ("التبديل إلى العربية", "Changer la langue en Arabe (عربي)")
+    };
+    let fr_cls = if !is_ar { " is-active" } else { "" };
+    let ar_cls = if is_ar { " is-active" } else { "" };
+    format!(
+        r##"<button type="button" class="{cls}" data-action="toggle-lang" data-lang-toggle="1" data-ar="{is_ar}" aria-pressed="{is_ar}" aria-label="{aria}" title="{title}"><span class="hl-opt hl-opt--fr{fr_cls}" lang="fr">FR</span><span class="hl-track" aria-hidden="true"><span class="hl-thumb"></span></span><span class="hl-opt hl-opt--ar ar-auto{ar_cls}" lang="ar">عربي</span></button>"##,
+    )
+}
+
+/// Bouton moderne de bascule clair / sombre à morphing éclipse (lune ↔ soleil à 8 rayons)
+/// couplé à la transition circulaire View Transition API depuis le centre du bouton.
+pub fn theme_toggle_button(is_dark: bool, label: &str, id_attr: &str) -> String {
+    let id_part = if id_attr.is_empty() {
+        String::new()
+    } else {
+        format!(r##" id="{}""##, esc_attr(id_attr))
+    };
+    let lbl = esc_attr(label);
+    format!(
+        r##"<button type="button" class="hero-theme-btn"{id_part} data-action="sb-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-orb" aria-hidden="true"></span></button>"##,
+    )
+}
+
+/// Variante compacte (34px) du bouton éclipse pour les barres d’exercices et d’outils.
+pub fn theme_toggle_button_compact(is_dark: bool, label: &str) -> String {
+    let lbl = esc_attr(label);
+    format!(
+        r##"<button type="button" class="hero-theme-btn hero-theme-btn--sm" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-orb" aria-hidden="true"></span></button>"##,
     )
 }
 
@@ -216,4 +293,41 @@ pub fn search_matches(text: &str, query: &str) -> bool {
     }
     let hay = math_engine::answer::norm_answer(&math_engine::analyze::plain_title(text));
     q_norm.split_whitespace().all(|tok| hay.contains(tok))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sidebar_and_admin_icons_render_phosphor_duotone_svg() {
+        let duotone_names = [
+            "panel-left-close",
+            "panel-left-open",
+            "compass",
+            "question-circle",
+            "settings",
+            "chart",
+            "target",
+            "history",
+            "edit",
+            "database",
+            "upload",
+            "users",
+            "external",
+            "shield",
+            "sun",
+            "moon",
+            "logout",
+        ];
+        for name in duotone_names {
+            let svg = icon(name, 20, "");
+            assert!(svg.starts_with(r#"<svg class="mx-ico""#), "bad svg start for {name}");
+            assert!(svg.ends_with("</svg>"), "bad svg end for {name}");
+            assert!(svg.contains(r#"viewBox="0 0 24 24""#), "missing viewBox for {name}");
+            assert!(svg.contains(r#"class="ico-duo""#), "missing duotone layer for {name}");
+        }
+        let extra_cls = icon("compass", 18, "custom-cls");
+        assert!(extra_cls.contains(r#"class="mx-ico custom-cls""#));
+    }
 }

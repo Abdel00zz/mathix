@@ -87,11 +87,11 @@
   .math-renderer .math-display-fitted > .katex-display > .katex { font-size: calc(0.94em * var(--math-display-scale, var(--math-scale, 1)) * var(--fit-ratio, 0.86)); }
 }
 
-/* ── Blancs interactifs (\blank{…} / .fill) : pointillés fins bleus, nombreux, minimalistes & GPU ─ */
+/* ── Blancs interactifs (\blank{…} / .fill) : pointillés fins oklch(), minimalistes & GPU ─ */
 .math-blank {
-  --blank-blue: light-dark(#1d4ed8, #60a5fa);
-  --blank-tint: light-dark(rgba(37, 99, 235, 0.085), rgba(96, 165, 250, 0.14));
-  --blank-tint-strong: light-dark(rgba(37, 99, 235, 0.16), rgba(96, 165, 250, 0.24));
+  --blank-blue: light-dark(oklch(48% 0.19 262), oklch(73% 0.14 252));
+  --blank-tint: light-dark(oklch(52% 0.18 262 / 0.085), oklch(73% 0.14 252 / 0.14));
+  --blank-tint-strong: light-dark(oklch(52% 0.18 262 / 0.16), oklch(73% 0.14 252 / 0.24));
 
   position: relative;
   display: inline-block;
@@ -183,12 +183,12 @@
   transform: translateY(0.5px) scaleX(0.96);
 }
 
-/* État révélé : apparition cinétique GPU + encre rouge nette sans soulignement */
+/* État révélé : apparition cinétique GPU + encre carmin oklch() nette sans soulignement */
 .math-blank.revealed,
 .fill {
-  --blank-reveal-ink: light-dark(#c81e3a, #ff7f90);
-  --blank-reveal-tint: light-dark(rgba(208, 56, 76, 0.085), rgba(255, 127, 144, 0.14));
-  --blank-reveal-flash: light-dark(rgba(208, 56, 76, 0.16), rgba(255, 127, 144, 0.24));
+  --blank-reveal-ink: light-dark(oklch(49% 0.195 16), oklch(75% 0.155 14));
+  --blank-reveal-tint: light-dark(oklch(52% 0.19 16 / 0.085), oklch(75% 0.155 14 / 0.14));
+  --blank-reveal-flash: light-dark(oklch(52% 0.19 16 / 0.17), oklch(75% 0.155 14 / 0.24));
 
   position: relative;
   display: inline-block;
@@ -207,6 +207,15 @@
   animation: mathBlankReveal 240ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
   transition: color 160ms ease, background-color 160ms ease;
 }
+@supports (corner-shape: superellipse(1.35)) {
+  .math-blank,
+  .math-blank::before,
+  .math-blank.revealed,
+  .math-blank.revealed::before,
+  .fill {
+    corner-shape: superellipse(var(--ui-curve, 1.35));
+  }
+}
 .math-blank.revealed .katex,
 .fill .katex {
   color: inherit;
@@ -215,7 +224,7 @@
   background-color: var(--blank-reveal-tint);
 }
 
-/* Halo éclair rouge fugace à la révélation (GPU : opacity + transform) */
+/* Halo éclair carmin fugace à la révélation (GPU : opacity + transform) */
 .math-blank.revealed::before {
   content: "";
   position: absolute;

@@ -240,6 +240,8 @@ export function mergeProgress(ns, local, remote) {
         firstName: sanitizeStr(r.firstName ?? l.firstName ?? '', 60),
         lastName: sanitizeStr(r.lastName ?? l.lastName ?? '', 60),
         school: sanitizeStr(r.school ?? l.school ?? '', 100),
+        phone: sanitizeStr(r.phone ?? l.phone ?? '', 40),
+        authProvider: sanitizeStr(r.authProvider ?? l.authProvider ?? '', 20),
       };
     default:
       return r;
@@ -322,14 +324,17 @@ export function summarizeStudent(studentId, record) {
     `${sanitizeStr(profile.firstName || '', 60)} ${sanitizeStr(profile.lastName || '', 60)}`.trim() ||
     sanitizeStr(record?.displayName || profile.displayName || '', 100);
   const email = sanitizeStr(record?.email || profile.email || '', 160);
+  const phone = sanitizeStr(record?.phone || profile.phone || '', 40);
   const photoURL = sanitizeStr(record?.photoURL || profile.photoURL || '', 512);
+  const authProvider = phone ? 'phone' : (email ? 'google' : 'local');
 
   return {
     studentId,
-    name: fullName || (email ? email.split('@')[0] : `Élève ${studentId.slice(-5)}`),
+    name: fullName || (phone || (email ? email.split('@')[0] : `Élève ${studentId.slice(-5)}`)),
     email,
+    phone,
     photoURL,
-    authProvider: email ? 'google' : 'local',
+    authProvider,
     classId: sanitizeStr(profile.classId || '', 60),
     school: sanitizeStr(profile.school || '', 100),
     chaptersCount: chapters.length,

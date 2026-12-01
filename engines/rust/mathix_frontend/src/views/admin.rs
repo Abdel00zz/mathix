@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use serde_json::{json, Value};
 
-use crate::html::{esc, esc_attr, format_class_name, icon, search_matches, url_encode};
+use crate::html::{brand_art_badge, brand_wordmark_html, esc, esc_attr, format_class_name, icon, search_matches, theme_toggle_button, url_encode};
 use crate::router::build_student_href_for_path;
 use crate::store::Store;
 
@@ -84,7 +84,7 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
     let ico_shield = icon("shield", 16, "");
     let ico_lock = icon("lock", 16, "");
     let theme_lbl = if is_dark { "Mode clair" } else { "Mode sombre" };
-    let theme_ico = icon(if is_dark { "sun" } else { "moon" }, 18, "");
+    let theme_btn = theme_toggle_button(is_dark, theme_lbl, "adm-login-theme");
 
     let form_html = if st.auth_mode == "checking" {
         r##"<div class="adm-login-loading" aria-busy="true">
@@ -163,20 +163,21 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
         )
     };
 
+    let adm_login_wordmark = brand_wordmark_html("");
+    let adm_login_badge = brand_art_badge(
+        &format!(r##"<strong class="sb-brand-name">{adm_login_wordmark}</strong>"##),
+        "mx-art-badge--sb",
+    );
+
     format!(
         r##"<main class="page-main adm-login-stage">
           <section class="admin-login" aria-labelledby="adm-login-title">
             <header class="adm-login-head">
               <div class="adm-login-brand">
-                <span class="adm-sb__mark" aria-hidden="true">M</span>
-                <div class="adm-login-brand-txt">
-                  <strong>Mathix</strong>
-                  <span class="adm-login-tag">Administration</span>
-                </div>
+                {adm_login_badge}
+                <span class="adm-login-tag">Administration</span>
               </div>
-              <button type="button" class="hero-theme-btn" id="hero-theme-btn" data-action="sb-theme" data-theme-toggle="1" aria-label="{theme_lbl}" title="{theme_lbl}">
-                <span class="hero-theme-ico" data-theme-icon="1">{theme_ico}</span>
-              </button>
+              {theme_btn}
             </header>
 
             <h1 id="adm-login-title" class="adm-login-title">{title}</h1>
@@ -190,7 +191,7 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
                 <span class="adm-sec-sep" aria-hidden="true">·</span>
                 <span class="adm-sec-item">Anti&#8209;force&#8209;brute</span>
               </div>
-              <a class="adm-back-link" href="../">← Retour à l’espace élève</a>
+              <a class="adm-back-link" href="/">← Retour à l’espace élève</a>
             </footer>
           </section>
         </main>"##,
@@ -209,8 +210,13 @@ pub fn render_admin_shell(
     is_dark: bool,
     now_ms: u64,
 ) -> String {
-    let cid = store.class_id().unwrap_or("2eme-bac-sc-math");
-    let student_href = format!("../#/eleve/{}", url_encode(cid));
+    let cid = st
+        .selected_chapter
+        .as_ref()
+        .map(|(c, _)| c.as_str())
+        .or_else(|| store.class_id())
+        .unwrap_or("2eme-bac-sc-math");
+    let student_href = format!("/#/eleve/{}", url_encode(cid));
     let pending_users = store
         .users
         .as_array()
@@ -286,19 +292,21 @@ pub fn render_admin_shell(
         _ => String::new(),
     };
 
+    let adm_sb_wordmark = brand_wordmark_html(" Admin");
+    let adm_sb_badge = brand_art_badge(
+        &format!(r##"<strong class="sb-brand-name">{adm_sb_wordmark}</strong><span class="sb-brand-monogram" aria-hidden="true">M</span>"##),
+        "mx-art-badge--sb",
+    );
+
     format!(
         r##"<div class="adm-shell{col_cls}" id="adm-shell">
           <div class="adm-backdrop" id="adm-backdrop" data-action="admin-close-drawer"{bd_hid}></div>
           <aside class="adm-sb{drw_cls}" id="adm-sb" aria-label="Navigation administration">
             <div class="adm-sb__head">
               <div class="adm-sb__brand">
-                <span class="adm-sb__mark">M</span>
-                <div class="adm-sb__title">
-                  <strong>Mathix Admin</strong>
-                  <small>Rust · WASM</small>
-                </div>
+                {adm_sb_badge}
               </div>
-              <button type="button" class="ib adm-sb__toggle" id="adm-sb-toggle" data-action="admin-toggle-sb" aria-expanded="{exp}" aria-label="Replier la barre latérale">{ico_sb}</button>
+              <button type="button" class="ib adm-sb__toggle" id="adm-sb-toggle" data-action="admin-toggle-sb" aria-controls="adm-sb" aria-expanded="{exp}" aria-label="{sb_lbl}" title="{sb_tip}" data-tip="{sb_tip}">{ico_sb}</button>
             </div>
 
             <nav class="adm-sb__nav">
@@ -322,8 +330,8 @@ pub fn render_admin_shell(
                 <span class="adm-sb__lbl">Vue élève</span>
               </a>
               {change_pass_btn}
-              <button type="button" class="adm-sb__item" data-action="admin-theme" data-tip="{th_lbl}">
-                <span class="adm-sb__ico">{ico_th}</span>
+              <button type="button" class="adm-sb__item" data-action="admin-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" data-tip="{th_lbl}" title="{th_lbl}" aria-label="{th_lbl}">
+                <span class="adm-sb__ico" data-theme-icon="1">{ico_th}</span>
                 <span class="adm-sb__lbl">{th_lbl}</span>
               </button>
               <button type="button" class="adm-sb__item adm-sb__item--danger" id="admin-logout" data-action="admin-logout" data-tip="Déconnexion">
@@ -358,6 +366,8 @@ pub fn render_admin_shell(
         bd_hid = if st.drawer_open { "" } else { " hidden" },
         drw_cls = if st.drawer_open { " is-open" } else { "" },
         exp = !st.collapsed,
+        sb_lbl = if st.collapsed { "Déplier la barre latérale" } else { "Replier la barre latérale" },
+        sb_tip = if st.collapsed { "Déplier (Ctrl+B)" } else { "Replier (Ctrl+B)" },
         ico_sb = icon(if st.collapsed { "panel-left-open" } else { "panel-left-close" }, 17, ""),
         ico_ext = icon("external", 15, ""),
         ico_th = icon(if is_dark { "sun" } else { "moon" }, 17, ""),
@@ -878,7 +888,9 @@ pub fn render_admin_stats(store: &Store) -> String {
             .map(|st| {
                 let s_name = st["name"].as_str().unwrap_or("Élève");
                 let s_email = st["email"].as_str().unwrap_or("").trim();
-                let is_google = st["authProvider"].as_str() == Some("google") || !s_email.is_empty();
+                let s_phone = st["phone"].as_str().unwrap_or("").trim();
+                let is_phone = st["authProvider"].as_str() == Some("phone") || !s_phone.is_empty();
+                let is_google = !is_phone && (st["authProvider"].as_str() == Some("google") || !s_email.is_empty());
                 let s_cid = st["classId"].as_str().unwrap_or("");
                 let s_ch = st["chaptersCount"].as_u64().unwrap_or(0);
                 let s_bl = st["blanksCount"].as_u64().unwrap_or(0);
@@ -886,12 +898,15 @@ pub fn render_admin_stats(store: &Store) -> String {
                 let s_ex = st["exercisesDone"].as_u64().unwrap_or(0);
                 let s_ca = st["cadreMastered"].as_u64().unwrap_or(0);
                 let cls_lbl = if s_cid.is_empty() { "—".to_string() } else { format_class_name(s_cid) };
-                let email_sub = if s_email.is_empty() {
+                let contact = if is_phone { s_phone } else { s_email };
+                let email_sub = if contact.is_empty() {
                     String::new()
                 } else {
-                    format!(r##"<div class="t-mono body-muted" style="font-size:11.5px">{}</div>"##, esc(s_email))
+                    format!(r##"<div class="t-mono body-muted" style="font-size:11.5px">{}</div>"##, esc(contact))
                 };
-                let auth_badge = if is_google {
+                let auth_badge = if is_phone {
+                    r##"<span class="badge badge--ok">Téléphone</span>"##
+                } else if is_google {
                     r##"<span class="badge badge--ok">Google</span>"##
                 } else {
                     r##"<span class="badge">Local</span>"##

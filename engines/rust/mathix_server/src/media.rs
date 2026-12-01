@@ -210,6 +210,34 @@ pub fn upload_media(public_dir: &Path, body: &Value) -> Result<(Value, String, u
     Ok((Value::Object(payload), url_path, raw_bytes.len()))
 }
 
+/// Supprime de façon strictement confinée un média importé dans `public/images/uploads/`.
+/// Rejette tout chemin hors dossier `uploads/`, segment `..`, séparateur ou octet nul.
+pub fn delete_media(public_dir: &Path, raw_url: &str) -> Result<String, (u16, &'static str)> {
+    let trimmed = raw_url.trim();
+    let Some(file_name) = trimmed.strip_prefix("/images/uploads/") else {
+        return Err((403, "Suppression autorisée uniquement dans /images/uploads/"));
+    };
+    if file_name.is_empty()
+        || file_name.contains('/')
+        || file_name.contains('\\')
+        || file_name.contains("..")
+        || file_name.bytes().any(|b| b == 0)
+    {
+        return Err((400, "Nom de fichier média invalide"));
+    }
+
+    let upload_dir = public_dir.join("images").join("uploads");
+    let upload_canon = fs::canonicalize(&upload_dir).map_err(|_| (404, "Média introuvable"))?;
+    let target = upload_canon.join(file_name);
+    let target_canon = fs::canonicalize(&target).map_err(|_| (404, "Média introuvable"))?;
+    if target_canon.parent() != Some(upload_canon.as_path()) || !target_canon.is_file() {
+        return Err((403, "Chemin média interdit"));
+    }
+
+    fs::remove_file(&target_canon).map_err(|_| (500, "Suppression du média impossible"))?;
+    Ok(format!("/images/uploads/{file_name}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -224,5 +252,23 @@ mod tests {
             "filename": "fake.png"
         }));
         assert!(matches!(bad, Err((400, _))));
+    }
+
+    #[test]
+    fn deletes_uploaded_media_and_blocks_traversal() {
+        let root = std::env::temp_dir().join(format!("mathix-media-del-test-{}", now_ms()));
+        let uploads = root.join("images").join("uploads");
+        fs::create_dir_all(&uploads).unwrap();
+        let sample = uploads.join("sample.png");
+        fs::write(&sample, b"\x89PNG\r\n\x1a\n").unwrap();
+
+        assert!(matches!(delete_media(&root, "/images/uploads/../secret.txt"), Err((400, _))));
+        assert!(matches!(delete_media(&root, "/favicon.svg"), Err((403, _))));
+        assert!(matches!(delete_media(&root, "/images/uploads/missing.png"), Err((404, _))));
+
+        let deleted = delete_media(&root, "/images/uploads/sample.png").expect("delete ok");
+        assert_eq!(deleted, "/images/uploads/sample.png");
+        assert!(!sample.exists());
+        let _ = fs::remove_dir_all(&root);
     }
 }

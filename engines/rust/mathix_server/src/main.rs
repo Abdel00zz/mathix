@@ -6,6 +6,7 @@
 mod auth;
 mod http;
 mod media;
+mod pool;
 mod store;
 
 use serde_json::{json, Value};
@@ -14,30 +15,81 @@ use std::fs;
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::thread;
-use std::time::Instant;
+use std::time::{Instant, UNIX_EPOCH};
 
 use auth::{
-    authenticate_passcode, change_admin_passcode, claim_first_run, get_auth_status,
-    refresh_admin_token, verify_admin_request, RateLimiter,
+    authenticate_passcode, authenticate_student_phone, build_student_cookie_header,
+    change_admin_passcode, claim_first_run, get_auth_status, get_student_auth_status,
+    refresh_admin_token, refresh_student_token, register_student_phone, revoke_student_request,
+    verify_admin_request, verify_student_request, RateLimiter,
 };
 use http::{
-    mime_for_path, read_request, safe_resolve_under, write_json, write_response, HttpRequest,
+    compute_weak_etag, etag_matches, is_same_origin_request, mime_for_path, read_request,
+    safe_resolve_under, write_json, write_json_with_headers, write_response, HttpRequest,
     ReadError,
 };
+use pool::ThreadPool;
 use store::{
     is_admin_only_read_ns, is_admin_write_ns, is_valid_key, is_valid_ns, is_valid_student_id,
     Store,
 };
 
-const SERVER_VERSION: &str = "2.2.0";
+const SERVER_VERSION: &str = "2.3.0";
 
 struct AppState {
     vroot: PathBuf,
     public_dir: PathBuf,
     store: Store,
     rate_limiter: RateLimiter,
+    pool: Arc<ThreadPool>,
     started_at: Instant,
+}
+
+/// Parse une ligne `.env` (clé=valeur) en ignorant les commentaires et en déquotant les chaînes.
+fn parse_dotenv_line(raw_line: &str) -> Option<(String, String)> {
+    let line = raw_line.trim();
+    if line.is_empty() || line.starts_with('#') {
+        return None;
+    }
+    let line = line.strip_prefix("export ").map(str::trim).unwrap_or(line);
+    let (raw_key, raw_val) = line.split_once('=')?;
+    let key = raw_key.trim();
+    if key.is_empty() || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        return None;
+    }
+    let mut val = raw_val.trim();
+    if (val.starts_with('"') && val.ends_with('"') && val.len() >= 2)
+        || (val.starts_with('\'') && val.ends_with('\'') && val.len() >= 2)
+    {
+        val = &val[1..val.len() - 1];
+    }
+    Some((key.to_string(), val.to_string()))
+}
+
+/// Charge `.env` dans les variables d'environnement sans jamais écraser une variable déjà définie.
+fn load_dotenv(env_file: &Path) {
+    let Ok(raw) = fs::read_to_string(env_file) else {
+        return;
+    };
+    for line in raw.lines() {
+        if let Some((key, val)) = parse_dotenv_line(line) {
+            if env::var_os(&key).is_none() {
+                // SAFETY: appelé une seule fois dans `main()` avant la création du pool de threads.
+                unsafe { env::set_var(&key, &val) };
+            }
+        }
+    }
+}
+
+fn resolve_worker_count() -> usize {
+    if let Ok(raw) = env::var("MATHIX_WORKERS") {
+        if let Ok(n) = raw.trim().parse::<usize>() {
+            return n.clamp(2, 64);
+        }
+    }
+    std::thread::available_parallelism()
+        .map(|n| (n.get() * 2).clamp(4, 32))
+        .unwrap_or(8)
 }
 
 fn resolve_port() -> u16 {
@@ -171,15 +223,11 @@ fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
         },
     };
 
-    let Ok(bytes) = fs::read(&resolved) else {
-        write_json(
-            stream,
-            &req.method,
-            404,
-            &json!({ "error": format!("fichier introuvable : {}", req.pathname) }).to_string(),
-        );
-        return;
-    };
+    let meta = fs::metadata(&resolved).ok();
+    let etag = meta.as_ref().and_then(|m| {
+        let dur = m.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
+        Some(compute_weak_etag(m.len(), dur.as_secs(), dur.subsec_nanos()))
+    });
 
     let mime = mime_for_path(&resolved);
     let ext = resolved
@@ -193,7 +241,31 @@ fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
         "no-cache"
     };
 
+    if let (Some(tag), Some(inm)) = (etag.as_deref(), req.headers.get("if-none-match")) {
+        if etag_matches(inm, tag) {
+            let mut extra = vec![("Cache-Control", cache), ("ETag", tag)];
+            if req.pathname.starts_with("/admin") {
+                extra.push(("X-Robots-Tag", "noindex, nofollow"));
+            }
+            write_response(stream, &req.method, 304, None, &[], &extra);
+            return;
+        }
+    }
+
+    let Ok(bytes) = fs::read(&resolved) else {
+        write_json(
+            stream,
+            &req.method,
+            404,
+            &json!({ "error": format!("fichier introuvable : {}", req.pathname) }).to_string(),
+        );
+        return;
+    };
+
     let mut extra = vec![("Cache-Control", cache)];
+    if let Some(tag) = etag.as_deref() {
+        extra.push(("ETag", tag));
+    }
     if req.pathname.starts_with("/admin") {
         extra.push(("X-Robots-Tag", "noindex, nofollow"));
     }
@@ -201,17 +273,103 @@ fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
     write_response(stream, &req.method, 200, Some(mime), &bytes, &extra);
 }
 
+fn audit_catalog_dir(data_dir: &Path) -> Value {
+    let started = Instant::now();
+    let mut files = Vec::new();
+    fn collect_json(dir: &Path, out: &mut Vec<PathBuf>) {
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for ent in entries.flatten() {
+            let path = ent.path();
+            if path.is_dir() {
+                collect_json(&path, out);
+            } else if path.extension().and_then(|e| e.to_str()) == Some("json") {
+                out.push(path);
+            }
+        }
+    }
+    collect_json(data_dir, &mut files);
+    files.sort();
+
+    let mut invalid_json = 0usize;
+    let mut total_errors = 0usize;
+    let mut total_warnings = 0usize;
+    let mut issues: Vec<Value> = Vec::new();
+
+    for path in &files {
+        let rel = path
+            .strip_prefix(data_dir)
+            .unwrap_or(path)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let Ok(raw) = fs::read_to_string(path) else {
+            invalid_json += 1;
+            total_errors += 1;
+            if issues.len() < 100 {
+                issues.push(json!({ "file": rel, "severity": "error", "message": "Lecture impossible" }));
+            }
+            continue;
+        };
+        let doc: Value = match serde_json::from_str(&raw) {
+            Ok(v) => v,
+            Err(_) => {
+                invalid_json += 1;
+                total_errors += 1;
+                if issues.len() < 100 {
+                    issues.push(json!({ "file": rel, "severity": "error", "message": "JSON invalide" }));
+                }
+                continue;
+            }
+        };
+        let audit = json_engine::studio::op_studio_audit(&doc, &rel);
+        let errs = audit["errors"].as_array().map(|a| a.len()).unwrap_or(0);
+        let warns = audit["warnings"].as_array().map(|a| a.len()).unwrap_or(0);
+        total_errors += errs;
+        total_warnings += warns;
+        if errs > 0 && issues.len() < 100 {
+            let first = audit["errors"][0]
+                .as_str()
+                .unwrap_or("Erreur structurelle");
+            issues.push(json!({ "file": rel, "severity": "error", "count": errs, "message": first }));
+        }
+    }
+
+    json!({
+        "ok": invalid_json == 0 && total_errors == 0,
+        "backend": "rust",
+        "filesScanned": files.len(),
+        "invalidJson": invalid_json,
+        "totalErrors": total_errors,
+        "totalWarnings": total_warnings,
+        "durationMs": started.elapsed().as_millis() as u64,
+        "issues": issues
+    })
+}
+
 fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
     let method = req.method.as_str();
     let pathname = req.pathname.as_str();
 
-    // 1. Santé du serveur Rust + versions des moteurs intégrés + révisions
+    // Défense CSRF : bloque toute mutation cross-origin déclarée
+    if matches!(method, "POST" | "PUT" | "PATCH" | "DELETE") && !is_same_origin_request(req) {
+        write_json(
+            stream,
+            method,
+            403,
+            &json!({ "ok": false, "error": "Origine non autorisée" }).to_string(),
+        );
+        return;
+    }
+
+    // 1. Santé du serveur Rust + versions des moteurs intégrés + métriques pool + révisions
     if pathname == "/api/health" && (method == "GET" || method == "HEAD") {
         let math_info: Value = serde_json::from_str(&math_engine::dispatch(r#"{"op":"info"}"#))
             .unwrap_or_else(|_| json!({}));
         let json_info: Value = serde_json::from_str(&json_engine::dispatch(r#"{"op":"info"}"#))
             .unwrap_or_else(|_| json!({}));
         let (rev, pub_rev) = state.store.revisions();
+        let pm = state.pool.metrics();
         let payload = json!({
             "ok": true,
             "backend": "rust",
@@ -221,6 +379,13 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
             "pubRev": pub_rev,
             "latencyMs": 0,
             "uptimeSec": state.started_at.elapsed().as_secs(),
+            "pool": {
+                "workers": pm.workers,
+                "queueCapacity": pm.queue_capacity,
+                "active": pm.active,
+                "requestsTotal": pm.total_requests,
+                "rejected": pm.rejected_requests,
+            },
             "engines": {
                 "math": math_info.get("version").and_then(Value::as_str).unwrap_or("math_engine"),
                 "json": json_info.get("version").and_then(Value::as_str).unwrap_or("json_engine"),
@@ -230,9 +395,15 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
         return;
     }
 
-    // 2. Authentification administrateur serveur (/api/auth)
+    // 2. Authentification administrateur & élève (/api/auth)
     if pathname == "/api/auth" {
+        let query_scope = req.query.get("scope").map(String::as_str).unwrap_or("");
         if method == "GET" {
+            if query_scope == "student" {
+                let status = get_student_auth_status(req, &state.store);
+                write_json(stream, method, 200, &status.to_string());
+                return;
+            }
             let status = get_auth_status(req, &state.store);
             write_json(stream, method, 200, &status.to_string());
             return;
@@ -261,7 +432,101 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
                     return;
                 }
             };
+            let scope = body
+                .get("scope")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(if query_scope.is_empty() { "admin" } else { query_scope });
             let action = body.get("action").and_then(Value::as_str).unwrap_or("login");
+            if scope == "student" {
+                if action == "refresh" {
+                    match refresh_student_token(req, &state.store) {
+                        Ok((token, expires_at, user)) => {
+                            let cookie = build_student_cookie_header(req, &token, 7 * 24 * 60 * 60);
+                            write_json_with_headers(
+                                stream,
+                                method,
+                                200,
+                                &json!({
+                                    "ok": true,
+                                    "backend": "rust",
+                                    "persistence": "file",
+                                    "scope": "student",
+                                    "token": token,
+                                    "expiresAt": expires_at,
+                                    "user": user
+                                })
+                                .to_string(),
+                                &[("Set-Cookie", cookie.as_str())],
+                            );
+                        }
+                        Err((status, msg)) => {
+                            write_json(stream, method, status, &json!({ "ok": false, "error": msg }).to_string());
+                        }
+                    }
+                    return;
+                }
+                let phone = body.get("phone").and_then(Value::as_str).unwrap_or("");
+                let password = body.get("password").and_then(Value::as_str).unwrap_or("");
+                let res = if action == "register" {
+                    let first_name = body.get("firstName").and_then(Value::as_str).unwrap_or("");
+                    let last_name = body.get("lastName").and_then(Value::as_str).unwrap_or("");
+                    let class_id = body.get("classId").and_then(Value::as_str).unwrap_or("");
+                    register_student_phone(phone, first_name, last_name, password, class_id, &state.store)
+                } else {
+                    authenticate_student_phone(phone, password, &state.store)
+                };
+                match res {
+                    Ok((token, expires_at, user)) => {
+                        state.rate_limiter.clear(&ip);
+                        let dn = user["displayName"].as_str().unwrap_or("Téléphone");
+                        state.store.log_event(
+                            if action == "register" { "student-register" } else { "student-login" },
+                            &format!(
+                                "{} ({dn})",
+                                if action == "register" { "Nouveau compte élève" } else { "Connexion élève" }
+                            ),
+                            "eleve",
+                        );
+                        let cookie = build_student_cookie_header(req, &token, 7 * 24 * 60 * 60);
+                        write_json_with_headers(
+                            stream,
+                            method,
+                            200,
+                            &json!({
+                                "ok": true,
+                                "backend": "rust",
+                                "persistence": "file",
+                                "scope": "student",
+                                "token": token,
+                                "expiresAt": expires_at,
+                                "user": user
+                            })
+                            .to_string(),
+                            &[("Set-Cookie", cookie.as_str())],
+                        );
+                    }
+                    Err((status, msg)) => {
+                        if status == 401 {
+                            let (rem, lock_sec) = state.rate_limiter.record_failure(&ip);
+                            let mut payload = json!({
+                                "ok": false,
+                                "error": msg,
+                                "remainingAttempts": rem
+                            });
+                            if let Some(sec) = lock_sec {
+                                if let Some(m) = payload.as_object_mut() {
+                                    m.insert("retryAfterSec".into(), json!(sec));
+                                }
+                            }
+                            write_json(stream, method, status, &payload.to_string());
+                        } else {
+                            write_json(stream, method, status, &json!({ "ok": false, "error": msg }).to_string());
+                        }
+                    }
+                }
+                return;
+            }
             if action == "refresh" {
                 match refresh_admin_token(req, &state.store) {
                     Ok((token, expires_at, mode)) => {
@@ -399,6 +664,18 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
             return;
         }
         if method == "DELETE" {
+            if query_scope == "student" {
+                let revoked = revoke_student_request(req, &state.store);
+                let clear_cookie = build_student_cookie_header(req, "", 0);
+                write_json_with_headers(
+                    stream,
+                    method,
+                    200,
+                    &json!({ "ok": true, "scope": "student", "revoked": revoked }).to_string(),
+                    &[("Set-Cookie", clear_cookie.as_str())],
+                );
+                return;
+            }
             let revoked = auth::revoke_admin_request(req, &state.store);
             if revoked {
                 state.store.log_event("admin-logout", "Déconnexion console administration", "admin");
@@ -441,7 +718,9 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
                 return;
             }
 
-            let snap = state.store.get_student_sync(student_id, since, st_since);
+            let phone_uid = verify_student_request(req, &state.store).map(|(uid, _)| uid);
+            let effective_student_id = phone_uid.as_deref().unwrap_or(student_id);
+            let snap = state.store.get_student_sync(effective_student_id, since, st_since);
             write_json(stream, method, 200, &snap.to_string());
             return;
         }
@@ -475,11 +754,13 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
                 return;
             }
 
-            let student_id = body
+            let phone_uid = verify_student_request(req, &state.store).map(|(uid, _)| uid);
+            let raw_student_id = body
                 .get("studentId")
                 .and_then(Value::as_str)
                 .unwrap_or("")
                 .trim();
+            let student_id = phone_uid.as_deref().unwrap_or(raw_student_id);
             if !is_valid_student_id(student_id) {
                 write_json(
                     stream,
@@ -589,11 +870,48 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
             }
             return;
         }
+        if method == "DELETE" {
+            if !verify_admin_request(req, &state.store) {
+                write_json(
+                    stream,
+                    method,
+                    403,
+                    &json!({ "ok": false, "error": "Droits administrateur requis" }).to_string(),
+                );
+                return;
+            }
+            let body = parse_json_body(&req.body).unwrap_or_else(|_| json!({}));
+            let raw_url = req
+                .query
+                .get("url")
+                .map(String::as_str)
+                .or_else(|| body.get("url").and_then(Value::as_str))
+                .unwrap_or("");
+            match media::delete_media(&state.public_dir, raw_url) {
+                Ok(deleted_url) => {
+                    state.store.log_event(
+                        "media-delete",
+                        &format!("Image supprimée : {deleted_url}"),
+                        "admin",
+                    );
+                    write_json(
+                        stream,
+                        method,
+                        200,
+                        &json!({ "ok": true, "deleted": deleted_url }).to_string(),
+                    );
+                }
+                Err((status, msg)) => {
+                    write_json(stream, method, status, &json!({ "ok": false, "error": msg }).to_string());
+                }
+            }
+            return;
+        }
         write_json(stream, method, 405, &json!({ "error": "méthode non autorisée" }).to_string());
         return;
     }
 
-    // 6. Audit Rust natif serveur (json_engine + math_engine in-process, réservé Admin)
+    // 6. Moteurs Rust natifs serveur (in-process, réservés Admin)
     if pathname == "/api/rust/audit" && method == "POST" {
         if !verify_admin_request(req, &state.store) {
             write_json(
@@ -615,6 +933,43 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
         let doc = body.get("doc").or_else(|| body.get("json")).cloned().unwrap_or(Value::Null);
         let audit = json_engine::studio::op_studio_audit(&doc, name);
         write_json(stream, method, 200, &audit.to_string());
+        return;
+    }
+
+    if pathname == "/api/rust/audit-catalog" && method == "POST" {
+        if !verify_admin_request(req, &state.store) {
+            write_json(
+                stream,
+                method,
+                401,
+                &json!({ "ok": false, "error": "Authentification administrateur requise" }).to_string(),
+            );
+            return;
+        }
+        let report = audit_catalog_dir(&state.public_dir.join("data"));
+        write_json(stream, method, 200, &report.to_string());
+        return;
+    }
+
+    if pathname == "/api/rust/math" && method == "POST" {
+        if !verify_admin_request(req, &state.store) {
+            write_json(
+                stream,
+                method,
+                401,
+                &json!({ "ok": false, "error": "Authentification administrateur requise" }).to_string(),
+            );
+            return;
+        }
+        let body = match parse_json_body(&req.body) {
+            Ok(v) => v,
+            Err(msg) => {
+                write_json(stream, method, 400, &json!({ "ok": false, "error": msg }).to_string());
+                return;
+            }
+        };
+        let out = math_engine::dispatch(&body.to_string());
+        write_json(stream, method, 200, &out);
         return;
     }
 
@@ -744,6 +1099,7 @@ fn handle_client(mut stream: TcpStream, state: Arc<AppState>) {
 
 fn main() {
     let vroot = resolve_root();
+    load_dotenv(&vroot.join(".env"));
     let public_dir = vroot.join("public");
     let data_dir = env::var("MATHIX_DATA_DIR")
         .ok()
@@ -754,6 +1110,9 @@ fn main() {
         .or_else(|_| env::var("HOST"))
         .unwrap_or_else(|_| "0.0.0.0".to_string());
     let port = resolve_port();
+    let workers = resolve_worker_count();
+    let queue_cap = (workers * 16).max(64);
+    let pool = Arc::new(ThreadPool::new(workers, queue_cap));
 
     let store = Store::open(data_dir);
     let db_display = store.db_path_display();
@@ -762,6 +1121,7 @@ fn main() {
         public_dir,
         store,
         rate_limiter: RateLimiter::new(),
+        pool: Arc::clone(&pool),
         started_at: Instant::now(),
     });
 
@@ -774,13 +1134,20 @@ fn main() {
         }
     };
 
-    println!("mathPlus backend Rust ({SERVER_VERSION}) + static → http://{addr}");
+    println!("Mathix backend Rust ({SERVER_VERSION}) · {workers} workers + static → http://{addr}");
     println!("persistance : {db_display}");
 
     for incoming in listener.incoming() {
         let Ok(stream) = incoming else { continue };
         let st = Arc::clone(&state);
-        thread::spawn(move || handle_client(stream, st));
+        if let Err(mut busy_stream) = pool.try_dispatch(stream, move |conn| handle_client(conn, st)) {
+            write_json(
+                &mut busy_stream,
+                "GET",
+                503,
+                &json!({ "ok": false, "error": "Serveur momentanément saturé, réessayez." }).to_string(),
+            );
+        }
     }
 }
 
@@ -816,7 +1183,7 @@ fn is_allowed_static_path(pathname: &str) -> bool {
 
 #[cfg(test)]
 mod static_guard_tests {
-    use super::is_allowed_static_path;
+    use super::{audit_catalog_dir, is_allowed_static_path, parse_dotenv_line};
 
     #[test]
     fn blocks_sensitive_server_and_dotfile_paths() {
@@ -830,5 +1197,37 @@ mod static_guard_tests {
         assert!(is_allowed_static_path("/assets/min/app.min.css"));
         assert!(is_allowed_static_path("/engines/mathix_app.wasm"));
         assert!(is_allowed_static_path("/public/data/manifest.json"));
+    }
+
+    #[test]
+    fn parses_dotenv_lines_safely() {
+        assert_eq!(parse_dotenv_line("# comment"), None);
+        assert_eq!(parse_dotenv_line("   "), None);
+        assert_eq!(
+            parse_dotenv_line("MATHIX_PORT=\"3000\""),
+            Some(("MATHIX_PORT".into(), "3000".into()))
+        );
+        assert_eq!(
+            parse_dotenv_line("export FOO='bar=baz'"),
+            Some(("FOO".into(), "bar=baz".into()))
+        );
+        assert_eq!(parse_dotenv_line("INVALID KEY=123"), None);
+    }
+
+    #[test]
+    fn audits_catalog_directory_and_detects_broken_json() {
+        let dir = std::env::temp_dir().join(format!(
+            "mathix-catalog-audit-{}",
+            crate::store::now_ms()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("ok.json"), r#"{"title":"Test","sections":[]}"#).unwrap();
+        std::fs::write(dir.join("broken.json"), r#"{bad json"#).unwrap();
+
+        let report = audit_catalog_dir(&dir);
+        assert_eq!(report["filesScanned"], 2);
+        assert_eq!(report["invalidJson"], 1);
+        assert_eq!(report["ok"], false);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

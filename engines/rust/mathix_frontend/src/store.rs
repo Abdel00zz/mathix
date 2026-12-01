@@ -15,9 +15,20 @@ pub const KEY_HISTORY: &str = "mathplus:studio:history";
 pub const KEY_SB_COLLAPSED: &str = "mathplus:sb-collapsed";
 pub const KEY_MUTED: &str = "mathplus:muted";
 pub const KEY_GOOGLE_USER: &str = "mathplus:google-user";
+pub const KEY_STUDENT_USER: &str = "mathplus:student-user";
 
 pub const QUIZ_UNLOCK_THRESHOLD: u64 = 10;
 pub const EXERCISE_UNLOCK_THRESHOLD: u64 = 15;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct GuestTrialScope {
+    pub primary_ch_id: Option<String>,
+    pub rev_ch_id: Option<String>,
+    pub rev_path: Option<String>,
+    pub quiz_ch_id: Option<String>,
+    pub quiz_path: Option<String>,
+    pub ex_ch_id: Option<String>,
+}
 
 pub struct Store {
     pub profile: Value,
@@ -32,6 +43,7 @@ pub struct Store {
     pub history: Value,
     pub students_summary: Value,
     pub google_user: Option<Value>,
+    pub student_user: Option<Value>,
     pub muted: bool,
     pub sb_collapsed: Option<bool>,
     pub admin_authed: bool,
@@ -49,10 +61,12 @@ impl Store {
             profile: json!({
                 "classId": null,
                 "theme": "auto",
+                "lang": "fr",
                 "palette": "quizlet",
                 "paletteVer": 2,
                 "firstName": "",
                 "lastName": "",
+                "phone": "",
                 "school": "",
                 "freeMode": false
             }),
@@ -67,6 +81,7 @@ impl Store {
             history: json!({}),
             students_summary: json!([]),
             google_user: None,
+            student_user: None,
             muted: false,
             sb_collapsed: None,
             admin_authed: false,
@@ -141,12 +156,25 @@ impl Store {
                 }
             }
         }
+        if let Some(s) = storage.get(KEY_STUDENT_USER).and_then(Value::as_str) {
+            if let Ok(v) = serde_json::from_str(s) {
+                if v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
+                    self.student_user = Some(v);
+                }
+            }
+        }
         migrated
     }
 
     pub fn apply_storage_sync(&mut self, key: &str, raw_val: Option<&str>) {
         if key == KEY_GOOGLE_USER {
             self.google_user = raw_val
+                .and_then(|s| serde_json::from_str(s).ok())
+                .filter(|v| v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false));
+            return;
+        }
+        if key == KEY_STUDENT_USER {
+            self.student_user = raw_val
                 .and_then(|s| serde_json::from_str(s).ok())
                 .filter(|v| v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false));
             return;
@@ -173,6 +201,17 @@ impl Store {
 
     pub fn theme(&self) -> &str {
         self.profile.get("theme").and_then(Value::as_str).unwrap_or("auto")
+    }
+
+    pub fn lang(&self) -> &str {
+        match self.profile.get("lang").and_then(Value::as_str) {
+            Some("ar") => "ar",
+            _ => "fr",
+        }
+    }
+
+    pub fn is_ar(&self) -> bool {
+        self.lang() == "ar"
     }
 
     pub fn palette(&self) -> &str {
@@ -213,6 +252,137 @@ impl Store {
             .unwrap_or(false)
     }
 
+    pub fn active_user(&self) -> Option<&Value> {
+        self.google_user.as_ref().or(self.student_user.as_ref())
+    }
+
+    pub fn is_authenticated(&self) -> bool {
+        self.active_user().is_some()
+    }
+
+    /// Résout le périmètre de découverte autorisé en mode « Accès sans compte » :
+    /// 1 fiche de cours, 1 quiz et le 1er exercice du premier chapitre du programme.
+    pub fn guest_trial_scope(class_doc: &Value) -> GuestTrialScope {
+        let Some(chapters) = class_doc.get("chapters").and_then(Value::as_array) else {
+            return GuestTrialScope::default();
+        };
+        if chapters.is_empty() {
+            return GuestTrialScope::default();
+        }
+        let is_pinned = |ch: &Value| {
+            ch.get("pinned").and_then(Value::as_bool).unwrap_or(false)
+                || ch.get("id").and_then(Value::as_str) == Some("mise-a-niveau")
+        };
+        let primary = chapters
+            .iter()
+            .find(|ch| !is_pinned(ch))
+            .or_else(|| chapters.first());
+
+        let first_rev_path = |ch: &Value| -> Option<String> {
+            ch.get("revisions")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .and_then(|r| r.get("path"))
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(|s| s.to_string())
+        };
+        let first_quiz_path = |ch: &Value| -> Option<String> {
+            ch.get("quizzes")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .and_then(|q| q.get("path"))
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(|s| s.to_string())
+        };
+        let has_exercises = |ch: &Value| ch.get("hasExercises").and_then(Value::as_bool).unwrap_or(true);
+
+        let rev_ch = primary
+            .filter(|ch| first_rev_path(ch).is_some())
+            .or_else(|| chapters.iter().find(|ch| first_rev_path(ch).is_some()));
+        let quiz_ch = primary
+            .filter(|ch| first_quiz_path(ch).is_some())
+            .or_else(|| chapters.iter().find(|ch| first_quiz_path(ch).is_some()));
+        let ex_ch = primary
+            .filter(|ch| has_exercises(ch))
+            .or_else(|| chapters.iter().find(|ch| !is_pinned(ch) && has_exercises(ch)))
+            .or_else(|| chapters.iter().find(|ch| has_exercises(ch)));
+
+        GuestTrialScope {
+            primary_ch_id: primary
+                .and_then(|c| c.get("id"))
+                .and_then(Value::as_str)
+                .map(|s| s.to_string()),
+            rev_ch_id: rev_ch
+                .and_then(|c| c.get("id"))
+                .and_then(Value::as_str)
+                .map(|s| s.to_string()),
+            rev_path: rev_ch.and_then(first_rev_path),
+            quiz_ch_id: quiz_ch
+                .and_then(|c| c.get("id"))
+                .and_then(Value::as_str)
+                .map(|s| s.to_string()),
+            quiz_path: quiz_ch.and_then(first_quiz_path),
+            ex_ch_id: ex_ch
+                .and_then(|c| c.get("id"))
+                .and_then(Value::as_str)
+                .map(|s| s.to_string()),
+        }
+    }
+
+    fn norm_guest_path(p: &str) -> &str {
+        p.trim().trim_start_matches("./").trim_start_matches('/')
+    }
+
+    pub fn is_guest_allowed_revision(&self, class_doc: &Value, chapter_id: &str, sheet_path: &str) -> bool {
+        if self.is_authenticated() {
+            return true;
+        }
+        let scope = Self::guest_trial_scope(class_doc);
+        scope.rev_ch_id.as_deref() == Some(chapter_id)
+            && scope
+                .rev_path
+                .as_deref()
+                .map(|p| Self::norm_guest_path(p) == Self::norm_guest_path(sheet_path))
+                .unwrap_or(false)
+    }
+
+    pub fn is_guest_allowed_quiz(&self, class_doc: &Value, chapter_id: &str, quiz_path: &str) -> bool {
+        if self.is_authenticated() {
+            return true;
+        }
+        let scope = Self::guest_trial_scope(class_doc);
+        scope.quiz_ch_id.as_deref() == Some(chapter_id)
+            && scope
+                .quiz_path
+                .as_deref()
+                .map(|p| Self::norm_guest_path(p) == Self::norm_guest_path(quiz_path))
+                .unwrap_or(false)
+    }
+
+    pub fn is_guest_allowed_exercise_chapter(&self, class_doc: &Value, chapter_id: &str) -> bool {
+        if self.is_authenticated() {
+            return true;
+        }
+        let scope = Self::guest_trial_scope(class_doc);
+        scope.ex_ch_id.as_deref() == Some(chapter_id)
+    }
+
+    pub fn is_guest_allowed_exercise_path(&self, ex_manifest: &Value, ex_path: &str) -> bool {
+        if self.is_authenticated() {
+            return true;
+        }
+        ex_manifest
+            .get("exercises")
+            .and_then(Value::as_array)
+            .and_then(|arr| arr.first())
+            .and_then(|ex| ex.get("path"))
+            .and_then(Value::as_str)
+            .map(|first_p| Self::norm_guest_path(first_p) == Self::norm_guest_path(ex_path))
+            .unwrap_or(false)
+    }
+
     pub fn set_google_user(&mut self, user: Option<Value>) -> Vec<Value> {
         let valid_user = user.filter(|u| {
             u.get("uid")
@@ -240,6 +410,52 @@ impl Store {
             }
         }
         self.google_user = valid_user;
+        effs
+    }
+
+    pub fn set_student_user(&mut self, user: Option<Value>) -> Vec<Value> {
+        let valid_user = user.filter(|u| {
+            u.get("uid")
+                .and_then(Value::as_str)
+                .map(|s| !s.is_empty())
+                .unwrap_or(false)
+        });
+        let mut effs = Vec::new();
+        if let Some(ref u) = valid_user {
+            let serialized = u.to_string();
+            effs.push(storage_str_effect(KEY_STUDENT_USER, Some(&serialized), false));
+            let mut prof_changed = false;
+            if let Some(m) = self.profile.as_object_mut() {
+                if let Some(fn_s) = u.get("firstName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+                    if m.get("firstName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                        m.insert("firstName".into(), json!(fn_s));
+                        prof_changed = true;
+                    }
+                }
+                if let Some(ln_s) = u.get("lastName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+                    if m.get("lastName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                        m.insert("lastName".into(), json!(ln_s));
+                        prof_changed = true;
+                    }
+                }
+                if let Some(ph_s) = u.get("phone").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+                    if m.get("phone").and_then(Value::as_str).unwrap_or("") != ph_s {
+                        m.insert("phone".into(), json!(ph_s));
+                        prof_changed = true;
+                    }
+                }
+                if m.get("authProvider").and_then(Value::as_str) != Some("phone") {
+                    m.insert("authProvider".into(), json!("phone"));
+                    prof_changed = true;
+                }
+            }
+            if prof_changed {
+                effs.push(storage_effect(KEY_PROFILE, &self.profile));
+            }
+        } else if self.student_user.is_some() {
+            effs.push(storage_str_effect(KEY_STUDENT_USER, None, false));
+        }
+        self.student_user = valid_user;
         effs
     }
 
@@ -284,7 +500,7 @@ impl Store {
             if let Some(rprof) = st.get("profile").and_then(Value::as_object) {
                 let mut prof_changed = false;
                 if let Some(lprof) = self.profile.as_object_mut() {
-                    for k in ["firstName", "lastName", "school"] {
+                    for k in ["firstName", "lastName", "school", "phone"] {
                         let local_empty = lprof.get(k).and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(true);
                         if local_empty {
                             if let Some(rv) = rprof.get(k).and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
@@ -456,6 +672,135 @@ impl Store {
             .and_then(|b| b.get(blank_id))
             .and_then(Value::as_bool)
             .unwrap_or(false)
+    }
+
+    pub fn revealed_blanks_for_sheet(
+        &self,
+        class_id: &str,
+        chapter_id: &str,
+        sheet_path: &str,
+    ) -> std::collections::BTreeSet<String> {
+        let k = Self::chap_key(class_id, chapter_id);
+        let prefix = json_engine::pedagogy::blank_prefix(&json_engine::pedagogy::sheet_hash(sheet_path));
+        let mut set = std::collections::BTreeSet::new();
+        if let Some(blanks) = self
+            .revision
+            .get(&k)
+            .and_then(|r| r.get("blanks"))
+            .and_then(Value::as_object)
+        {
+            for (bid, v) in blanks {
+                if v.as_bool() == Some(true) && bid.starts_with(&prefix) {
+                    set.insert(bid.clone());
+                }
+            }
+        }
+        set
+    }
+
+    pub fn revision_signals(
+        &self,
+        class_id: &str,
+        chapter_id: &str,
+        sheet_path: &str,
+    ) -> json_engine::pedagogy::RevisionSignals {
+        let k = Self::chap_key(class_id, chapter_id);
+        let sig_val = self
+            .revision
+            .get(&k)
+            .and_then(|r| r.get("signals"))
+            .and_then(|s| s.get(sheet_path));
+        json_engine::pedagogy::RevisionSignals::from_value(sig_val)
+    }
+
+    pub fn has_revision_signals(&self, class_id: &str, chapter_id: &str, sheet_path: &str) -> bool {
+        let k = Self::chap_key(class_id, chapter_id);
+        self.revision
+            .get(&k)
+            .and_then(|r| r.get("signals"))
+            .and_then(|s| s.get(sheet_path))
+            .map(Value::is_object)
+            .unwrap_or(false)
+    }
+
+    pub fn save_revision_brain_state(
+        &mut self,
+        class_id: &str,
+        chapter_id: &str,
+        sheet_path: &str,
+        signals: &json_engine::pedagogy::RevisionSignals,
+        blanks_total: usize,
+        pct: u64,
+        now: u64,
+    ) -> Vec<Value> {
+        let k = Self::chap_key(class_id, chapter_id);
+        let clamped = pct.min(100);
+        let mut sig_json = signals.to_value();
+        if let Some(m) = sig_json.as_object_mut() {
+            m.insert("blanksTotal".into(), json!(blanks_total));
+        }
+
+        let prev_pct = self.revision_pct(class_id, chapter_id, Some(sheet_path));
+        let prev_sig = self
+            .revision
+            .get(&k)
+            .and_then(|r| r.get("signals"))
+            .and_then(|s| s.get(sheet_path))
+            .cloned();
+
+        let next_pct = clamped.max(prev_pct).min(100);
+        if prev_sig.as_ref() == Some(&sig_json) && next_pct == prev_pct && prev_pct > 0 {
+            return Vec::new();
+        }
+
+        let rec = ensure_obj(&mut self.revision, &k);
+        {
+            let sheets = ensure_obj(rec, "sheets");
+            if let Some(m) = sheets.as_object_mut() {
+                m.insert(sheet_path.to_string(), json!(next_pct));
+            }
+        }
+        {
+            let sigs = ensure_obj(rec, "signals");
+            if let Some(m) = sigs.as_object_mut() {
+                m.insert(sheet_path.to_string(), sig_json);
+            }
+        }
+        if let Some(m) = rec.as_object_mut() {
+            m.insert("lastActiveAt".into(), json!(now));
+        }
+
+        let mut effs = vec![storage_effect(KEY_REVISION, &self.revision)];
+        if next_pct >= QUIZ_UNLOCK_THRESHOLD {
+            if let Some(e) = self.mark_sticky(class_id, chapter_id, "quiz") {
+                effs.push(e);
+            }
+        }
+        effs
+    }
+
+    pub fn chapter_blank_stats(&self, class_id: &str, chapter_id: &str) -> (usize, usize) {
+        let k = Self::chap_key(class_id, chapter_id);
+        let Some(rec) = self.revision.get(&k) else {
+            return (0, 0);
+        };
+        let Some(sigs) = rec.get("signals").and_then(Value::as_object) else {
+            return (0, 0);
+        };
+        let mut worked = 0usize;
+        let mut total = 0usize;
+        for sig in sigs.values() {
+            let t = sig.get("blanksTotal").and_then(Value::as_u64).unwrap_or(0) as usize;
+            let w = sig
+                .get("blankQuality")
+                .and_then(Value::as_object)
+                .map(|m| m.len())
+                .unwrap_or(0)
+                .min(t);
+            worked += w;
+            total += t;
+        }
+        (worked, total)
     }
 
     pub fn quiz_best_pct(&self, class_id: &str, chapter_id: &str) -> Option<u64> {
@@ -775,6 +1120,7 @@ fn ensure_obj<'a>(root: &'a mut Value, key: &str) -> &'a mut Value {
 fn merge_profile_defaults(mut v: Value) -> Value {
     if let Some(m) = v.as_object_mut() {
         m.entry("theme".into()).or_insert_with(|| json!("auto"));
+        m.entry("lang".into()).or_insert_with(|| json!("fr"));
         if m.get("paletteVer").and_then(Value::as_u64) != Some(2) {
             m.insert("palette".into(), json!("quizlet"));
             m.insert("paletteVer".into(), json!(2));
@@ -786,6 +1132,7 @@ fn merge_profile_defaults(mut v: Value) -> Value {
         }
         m.entry("firstName".into()).or_insert_with(|| json!(""));
         m.entry("lastName".into()).or_insert_with(|| json!(""));
+        m.entry("phone".into()).or_insert_with(|| json!(""));
         m.entry("school".into()).or_insert_with(|| json!(""));
         m.entry("freeMode".into()).or_insert_with(|| json!(false));
     }

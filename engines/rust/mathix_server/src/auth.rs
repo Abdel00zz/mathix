@@ -12,6 +12,8 @@ use crate::http::HttpRequest;
 use crate::store::{now_ms, Store};
 
 const TOKEN_TTL_MS: u64 = 4 * 60 * 60 * 1000;
+const STUDENT_TOKEN_TTL_MS: u64 = 7 * 24 * 60 * 60 * 1000;
+const STUDENT_COOKIE_NAME: &str = "mathix_student_session";
 const RATE_WINDOW_MS: u64 = 5 * 60 * 1000;
 const RATE_LOCKOUT_MS: u64 = 15 * 60 * 1000;
 const RATE_MAX_ATTEMPTS: usize = 6;
@@ -363,6 +365,350 @@ pub fn revoke_admin_request(req: &HttpRequest, store: &Store) -> bool {
     false
 }
 
+/* ── Authentification Élève (Téléphone + Nom + Prénom + Mot de passe) ──── */
+
+pub fn normalize_phone(raw: &str) -> Option<(String, String)> {
+    let s = raw.trim();
+    if s.is_empty() {
+        return None;
+    }
+    let mut cleaned: String = s
+        .chars()
+        .filter(|c| c.is_ascii_digit() || *c == '+')
+        .collect();
+    if let Some(rest) = cleaned.strip_prefix("00") {
+        cleaned = format!("+{rest}");
+    }
+    let mut digits: String = cleaned.chars().filter(|c| c.is_ascii_digit()).collect();
+    if cleaned.starts_with('+') {
+        if digits.starts_with("2120") && digits.len() == 13 {
+            digits = format!("212{}", &digits[4..]);
+        }
+    } else if digits.starts_with('0') && digits.len() == 10 {
+        digits = format!("212{}", &digits[1..]);
+    } else if digits.starts_with("2120") && digits.len() == 13 {
+        digits = format!("212{}", &digits[4..]);
+    }
+    if digits.len() < 8 || digits.len() > 15 {
+        return None;
+    }
+    let normalized = format!("+{digits}");
+    let hash_hex = to_hex(&sha256(normalized.as_bytes()));
+    let student_id = format!("st-p-{}", &hash_hex[..16]);
+    Some((normalized, student_id))
+}
+
+fn sanitize_text(raw: &str, max_len: usize) -> String {
+    raw.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(max_len)
+        .collect()
+}
+
+fn extract_cookie_value(req: &HttpRequest, name: &str) -> Option<String> {
+    let raw = req.headers.get("cookie")?;
+    for part in raw.split(';') {
+        if let Some((k, v)) = part.split_once('=') {
+            if k.trim() == name {
+                let decoded = crate::http::percent_decode(v.trim());
+                if !decoded.is_empty() {
+                    return Some(decoded);
+                }
+            }
+        }
+    }
+    None
+}
+
+pub fn build_student_cookie_header(req: &HttpRequest, token: &str, max_age_sec: u64) -> String {
+    let proto = req
+        .headers
+        .get("x-forwarded-proto")
+        .map(|s| s.to_ascii_lowercase())
+        .unwrap_or_default();
+    let is_https = proto == "https";
+    let mut parts = vec![
+        format!("{STUDENT_COOKIE_NAME}={token}"),
+        "Path=/api".to_string(),
+        "HttpOnly".to_string(),
+        if is_https {
+            "SameSite=None".to_string()
+        } else {
+            "SameSite=Lax".to_string()
+        },
+        format!("Max-Age={max_age_sec}"),
+    ];
+    if is_https {
+        parts.push("Secure".to_string());
+        parts.push("Partitioned".to_string());
+    }
+    parts.join("; ")
+}
+
+fn extract_student_token(req: &HttpRequest) -> Option<String> {
+    if let Some(header) = req.headers.get("authorization") {
+        if let Some(tok) = header.strip_prefix("Bearer ").map(str::trim) {
+            if !tok.is_empty() {
+                return Some(tok.to_string());
+            }
+        }
+    }
+    extract_cookie_value(req, STUDENT_COOKIE_NAME)
+}
+
+fn issue_student_token(store: &Store, account: &Value) -> (String, u64) {
+    let secret = resolve_signing_secret(store);
+    let iat = now_ms();
+    let exp = iat.saturating_add(STUDENT_TOKEN_TTL_MS);
+    let jti = random_hex(16);
+    let first_name = account["firstName"].as_str().unwrap_or("");
+    let last_name = account["lastName"].as_str().unwrap_or("");
+    let name = format!("{first_name} {last_name}").trim().to_string();
+    let payload_json = json!({
+        "role": "student",
+        "sub": account["studentId"].as_str().unwrap_or(""),
+        "phone": account["phone"].as_str().unwrap_or(""),
+        "firstName": first_name,
+        "lastName": last_name,
+        "name": name,
+        "iat": iat,
+        "exp": exp,
+        "jti": jti
+    })
+    .to_string();
+    let payload_hex = to_hex(payload_json.as_bytes());
+    let sig_hex = to_hex(&hmac_sha256(secret.as_bytes(), payload_hex.as_bytes()));
+    (format!("{payload_hex}.{sig_hex}"), exp)
+}
+
+fn decode_verified_student_payload(req: &HttpRequest, store: &Store) -> Option<Value> {
+    let token = extract_student_token(req)?;
+    let (payload_hex, sig_hex) = token.split_once('.')?;
+    if payload_hex.is_empty() || sig_hex.len() != 64 {
+        return None;
+    }
+    let secret = resolve_signing_secret(store);
+    let expected = to_hex(&hmac_sha256(secret.as_bytes(), payload_hex.as_bytes()));
+    if !ct_eq(sig_hex.as_bytes(), expected.as_bytes()) {
+        return None;
+    }
+    let raw = from_hex(payload_hex)?;
+    let raw_str = std::str::from_utf8(&raw).ok()?;
+    let val: Value = serde_json::from_str(raw_str).ok()?;
+    if val["role"].as_str() != Some("student") {
+        return None;
+    }
+    let sub = val["sub"].as_str().filter(|s| !s.is_empty())?;
+    let _ = sub;
+    let exp = val["exp"].as_u64()?;
+    let now = now_ms();
+    if now > exp {
+        return None;
+    }
+    if let Some(jti) = val["jti"].as_str() {
+        if is_jti_revoked(jti, now) {
+            return None;
+        }
+    }
+    Some(val)
+}
+
+fn to_public_student_user(payload: &Value) -> Value {
+    let first_name = sanitize_text(payload["firstName"].as_str().unwrap_or(""), 60);
+    let last_name = sanitize_text(payload["lastName"].as_str().unwrap_or(""), 60);
+    let phone = sanitize_text(payload["phone"].as_str().unwrap_or(""), 40);
+    let raw_name = payload["name"].as_str().unwrap_or("");
+    let fallback_name = format!("{first_name} {last_name}").trim().to_string();
+    let display_name = sanitize_text(
+        if !raw_name.is_empty() {
+            raw_name
+        } else if !fallback_name.is_empty() {
+            &fallback_name
+        } else {
+            &phone
+        },
+        120,
+    );
+    json!({
+        "uid": payload["sub"].as_str().unwrap_or(""),
+        "phone": phone,
+        "email": "",
+        "provider": "phone",
+        "firstName": first_name,
+        "lastName": last_name,
+        "displayName": if display_name.is_empty() { "Élève".to_string() } else { display_name },
+        "photoURL": ""
+    })
+}
+
+pub fn verify_student_request(req: &HttpRequest, store: &Store) -> Option<(String, String)> {
+    let payload = decode_verified_student_payload(req, store)?;
+    let uid = payload["sub"].as_str()?.to_string();
+    let phone = payload["phone"].as_str().unwrap_or("").to_string();
+    Some((uid, phone))
+}
+
+pub fn get_student_auth_status(req: &HttpRequest, store: &Store) -> Value {
+    let Some(payload) = decode_verified_student_payload(req, store) else {
+        return json!({
+            "ok": true,
+            "backend": "rust",
+            "persistence": "file",
+            "scope": "student",
+            "authenticated": false,
+            "expiresAt": Value::Null,
+            "user": Value::Null
+        });
+    };
+    json!({
+        "ok": true,
+        "backend": "rust",
+        "persistence": "file",
+        "scope": "student",
+        "authenticated": true,
+        "expiresAt": payload["exp"].as_u64(),
+        "user": to_public_student_user(&payload)
+    })
+}
+
+pub fn revoke_student_request(req: &HttpRequest, store: &Store) -> bool {
+    let Some(val) = decode_verified_student_payload(req, store) else {
+        return false;
+    };
+    if let (Some(jti), Some(exp)) = (val["jti"].as_str(), val["exp"].as_u64()) {
+        revoke_jti(jti.to_string(), exp);
+        return true;
+    }
+    false
+}
+
+pub fn refresh_student_token(req: &HttpRequest, store: &Store) -> Result<(String, u64, Value), (u16, &'static str)> {
+    let Some(val) = decode_verified_student_payload(req, store) else {
+        return Err((401, "Session élève expirée ou invalide."));
+    };
+    let phone = val["phone"].as_str().unwrap_or("");
+    let account = store
+        .get_student_account_by_phone(phone)
+        .unwrap_or_else(|| {
+            json!({
+                "studentId": val["sub"].as_str().unwrap_or(""),
+                "phone": phone,
+                "firstName": val["firstName"].as_str().unwrap_or(""),
+                "lastName": val["lastName"].as_str().unwrap_or(""),
+                "classId": ""
+            })
+        });
+    if let (Some(jti), Some(exp)) = (val["jti"].as_str(), val["exp"].as_u64()) {
+        revoke_jti(jti.to_string(), exp);
+    }
+    let (token, exp) = issue_student_token(store, &account);
+    let user = to_public_student_user(&json!({
+        "sub": account["studentId"].as_str().unwrap_or(""),
+        "phone": account["phone"].as_str().unwrap_or(""),
+        "firstName": account["firstName"].as_str().unwrap_or(""),
+        "lastName": account["lastName"].as_str().unwrap_or(""),
+        "name": format!(
+            "{} {}",
+            account["firstName"].as_str().unwrap_or(""),
+            account["lastName"].as_str().unwrap_or("")
+        ).trim().to_string(),
+    }));
+    Ok((token, exp, user))
+}
+
+pub fn register_student_phone(
+    phone: &str,
+    first_name: &str,
+    last_name: &str,
+    password: &str,
+    class_id: &str,
+    store: &Store,
+) -> Result<(String, u64, Value), (u16, &'static str)> {
+    let Some((norm_phone, student_id)) = normalize_phone(phone) else {
+        return Err((400, "Numéro de téléphone invalide (ex. 06 12 34 56 78)."));
+    };
+    let fn_clean = sanitize_text(first_name, 60);
+    let ln_clean = sanitize_text(last_name, 60);
+    if fn_clean.chars().count() < 2 || ln_clean.chars().count() < 2 {
+        return Err((400, "Saisissez votre prénom et votre nom (2 caractères min.)."));
+    }
+    let pass_len = password.chars().count();
+    if pass_len < 6 || pass_len > 128 {
+        return Err((400, "Choisissez un mot de passe d’au moins 6 caractères."));
+    }
+    let distinct: std::collections::HashSet<char> = password.chars().collect();
+    if distinct.len() < 3 {
+        return Err((400, "Mot de passe trop répétitif : utilisez au moins 3 caractères différents."));
+    }
+
+    let salt = random_hex(16);
+    let hash = to_hex(&pbkdf2_hmac_sha256(password.as_bytes(), salt.as_bytes(), PBKDF2_ROUNDS));
+    let now = now_ms();
+    let record = json!({
+        "studentId": student_id,
+        "phone": norm_phone,
+        "firstName": fn_clean,
+        "lastName": ln_clean,
+        "classId": sanitize_text(class_id, 60),
+        "salt": salt,
+        "hash": hash,
+        "rounds": PBKDF2_ROUNDS,
+        "createdAt": now,
+        "updatedAt": now,
+    });
+    if !store.create_student_account(record.clone()) {
+        return Err((409, "Un compte existe déjà avec ce numéro. Connectez-vous avec votre mot de passe."));
+    }
+    let (tok, exp) = issue_student_token(store, &record);
+    let user = to_public_student_user(&json!({
+        "sub": record["studentId"],
+        "phone": record["phone"],
+        "firstName": record["firstName"],
+        "lastName": record["lastName"],
+    }));
+    Ok((tok, exp, user))
+}
+
+pub fn authenticate_student_phone(
+    phone: &str,
+    password: &str,
+    store: &Store,
+) -> Result<(String, u64, Value), (u16, &'static str)> {
+    let Some((norm_phone, _)) = normalize_phone(phone) else {
+        return Err((400, "Numéro de téléphone et mot de passe requis."));
+    };
+    if password.is_empty() {
+        return Err((400, "Numéro de téléphone et mot de passe requis."));
+    }
+    let Some(account) = store.get_student_account_by_phone(&norm_phone) else {
+        return Err((401, "Numéro de téléphone ou mot de passe incorrect."));
+    };
+    let salt = account["salt"].as_str().unwrap_or("");
+    let hash_hex = account["hash"].as_str().unwrap_or("");
+    let rounds = account["rounds"]
+        .as_u64()
+        .map(|r| r as u32)
+        .filter(|&r| r >= PBKDF2_ROUNDS_LEGACY && r <= 500_000)
+        .unwrap_or(PBKDF2_ROUNDS);
+    if salt.is_empty() || hash_hex.len() != 64 {
+        return Err((401, "Numéro de téléphone ou mot de passe incorrect."));
+    }
+    let derived = to_hex(&pbkdf2_hmac_sha256(password.as_bytes(), salt.as_bytes(), rounds));
+    if !ct_eq(derived.as_bytes(), hash_hex.as_bytes()) {
+        return Err((401, "Numéro de téléphone ou mot de passe incorrect."));
+    }
+    let (tok, exp) = issue_student_token(store, &account);
+    let user = to_public_student_user(&json!({
+        "sub": account["studentId"],
+        "phone": account["phone"],
+        "firstName": account["firstName"],
+        "lastName": account["lastName"],
+    }));
+    Ok((tok, exp, user))
+}
+
 pub fn validate_new_passcode(clean: &str) -> Result<(), &'static str> {
     let len = clean.chars().count();
     if len < 10 || len > 128 {
@@ -620,6 +966,96 @@ mod tests {
         assert!(verify_admin_request(&mk_req(&tok3), &store));
         assert!(authenticate_passcode("Mathix2026!Secure", &store).is_err());
         assert!(authenticate_passcode("Mathix2027#Better", &store).is_ok());
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn student_phone_auth_normalizes_registers_and_revokes() {
+        use std::collections::BTreeMap;
+        let (p1, id1) = normalize_phone("06 12 34 56 78").expect("morocco local");
+        let (p2, id2) = normalize_phone("+212 612-345-678").expect("morocco intl");
+        assert_eq!(p1, "+212612345678");
+        assert_eq!(p1, p2);
+        assert_eq!(id1, id2);
+        assert!(id1.starts_with("st-p-"));
+        assert!(normalize_phone("123").is_none());
+
+        let dir = std::env::temp_dir().join(format!("mathix-student-auth-test-{}", now_ms()));
+        let store = Store::open(dir.clone());
+
+        let (tok, exp, user) = register_student_phone(
+            "06 12 34 56 78",
+            "Salma",
+            "Bennani",
+            "Secret2026!",
+            "2eme-bac-sc-math",
+            &store,
+        )
+        .expect("register ok");
+        assert!(exp > now_ms());
+        assert_eq!(user["provider"], "phone");
+        assert_eq!(user["firstName"], "Salma");
+        assert_eq!(user["lastName"], "Bennani");
+        assert_eq!(user["phone"], "+212612345678");
+
+        // Duplicate phone returns 409 conflict
+        let dup = register_student_phone("0612345678", "Salma", "Bennani", "OtherPass26", "", &store);
+        assert!(matches!(dup, Err((409, _))));
+
+        // Wrong password returns 401
+        let bad_pw = authenticate_student_phone("0612345678", "WrongPass", &store);
+        assert!(matches!(bad_pw, Err((401, _))));
+
+        // Correct password logs in
+        let (tok_login, _, user_login) =
+            authenticate_student_phone("+212 612345678", "Secret2026!", &store).expect("login ok");
+        assert_eq!(user_login["uid"], user["uid"]);
+
+        // Cookie & Bearer both verify, and revocation invalidates token
+        let req_cookie = HttpRequest {
+            method: "GET".into(),
+            pathname: "/api/auth".into(),
+            query: BTreeMap::new(),
+            headers: BTreeMap::from([("cookie".into(), format!("{STUDENT_COOKIE_NAME}={tok_login}"))]),
+            body: Vec::new(),
+        };
+        assert_eq!(verify_student_request(&req_cookie, &store).unwrap().0, user["uid"].as_str().unwrap());
+
+        // HTTPS cookie emits SameSite=None; Secure; Partitioned; HTTP emits SameSite=Lax
+        let req_https = HttpRequest {
+            method: "POST".into(),
+            pathname: "/api/auth".into(),
+            query: BTreeMap::new(),
+            headers: BTreeMap::from([("x-forwarded-proto".into(), "https".into())]),
+            body: Vec::new(),
+        };
+        let https_cookie = build_student_cookie_header(&req_https, &tok_login, 3600);
+        assert!(https_cookie.contains("SameSite=None"));
+        assert!(https_cookie.contains("Secure"));
+        assert!(https_cookie.contains("Partitioned"));
+        let http_cookie = build_student_cookie_header(&req_cookie, &tok_login, 3600);
+        assert!(http_cookie.contains("SameSite=Lax"));
+        assert!(!http_cookie.contains("Partitioned"));
+
+        // Refresh rotates token and revokes previous token
+        let (tok_refreshed, _, user_ref) =
+            refresh_student_token(&req_cookie, &store).expect("refresh ok");
+        assert_eq!(user_ref["uid"], user["uid"]);
+        assert_ne!(tok_refreshed, tok_login);
+        assert!(verify_student_request(&req_cookie, &store).is_none());
+
+        let req_refreshed = HttpRequest {
+            method: "GET".into(),
+            pathname: "/api/auth".into(),
+            query: BTreeMap::new(),
+            headers: BTreeMap::from([("cookie".into(), format!("{STUDENT_COOKIE_NAME}={tok_refreshed}"))]),
+            body: Vec::new(),
+        };
+        assert!(verify_student_request(&req_refreshed, &store).is_some());
+        assert!(revoke_student_request(&req_refreshed, &store));
+        assert!(verify_student_request(&req_refreshed, &store).is_none());
+        let _ = tok;
 
         let _ = std::fs::remove_dir_all(&dir);
     }

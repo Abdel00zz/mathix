@@ -16,14 +16,19 @@
 import crypto from 'node:crypto';
 import {
   claimAdminAuthRecord,
+  createStudentAccount,
   getAdminAuthRecord,
   getOrCreateTokenSecret,
+  getStudentAccountByPhone,
   isDistributedJtiRevoked,
   revokeDistributedJti,
   updateAdminAuthRecord,
 } from './_store.js';
+import { sanitizeStr } from './_crdt.js';
 
 const TOKEN_TTL_MS = 4 * 60 * 60 * 1000;
+const STUDENT_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const STUDENT_COOKIE_NAME = 'mathix_student_session';
 const RATE_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LOCKOUT_MS = 15 * 60 * 1000;
 const RATE_MAX_ATTEMPTS = 6;
@@ -169,6 +174,242 @@ async function decodeVerifiedPayload(req) {
 
 export async function verifyAdminRequest(req) {
   return Boolean(await decodeVerifiedPayload(req));
+}
+
+/* ── Authentification Élève (Téléphone + Nom + Prénom + Mot de passe) ───── */
+
+export function normalizePhone(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  let cleaned = s.replace(/[^\d+]/g, '');
+  if (cleaned.startsWith('00')) cleaned = '+' + cleaned.slice(2);
+  let digits = cleaned.replace(/\D/g, '');
+  if (cleaned.startsWith('+')) {
+    if (digits.startsWith('2120') && digits.length === 13) {
+      digits = '212' + digits.slice(4);
+    }
+  } else if (digits.startsWith('0') && digits.length === 10) {
+    digits = '212' + digits.slice(1);
+  } else if (digits.startsWith('2120') && digits.length === 13) {
+    digits = '212' + digits.slice(4);
+  }
+  if (digits.length < 8 || digits.length > 15) return null;
+  const normalized = '+' + digits;
+  const hash = crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 16);
+  const studentId = `st-p-${hash}`;
+  return { normalized, studentId };
+}
+
+function parseCookies(req) {
+  const raw = req.headers?.cookie || req.headers?.Cookie || '';
+  if (typeof raw !== 'string' || !raw) return {};
+  const out = {};
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+export function buildStudentCookieHeader(req, token, maxAgeSec) {
+  const proto = String(req.headers?.['x-forwarded-proto'] || '').toLowerCase();
+  const isHttps = proto === 'https' || Boolean(req.socket?.encrypted);
+  const parts = [
+    `${STUDENT_COOKIE_NAME}=${encodeURIComponent(token || '')}`,
+    'Path=/api',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${Math.max(0, Math.trunc(maxAgeSec || 0))}`,
+  ];
+  if (isHttps) parts.push('Secure');
+  return parts.join('; ');
+}
+
+function extractStudentToken(req) {
+  const bearer = extractBearerToken(req);
+  if (bearer) return bearer;
+  const cookies = parseCookies(req);
+  const tok = cookies[STUDENT_COOKIE_NAME] || '';
+  return /^[A-Za-z0-9._-]{16,1024}$/.test(tok) ? tok : '';
+}
+
+async function issueStudentToken(account) {
+  const secret = await resolveSigningSecret();
+  const iat = Date.now();
+  const exp = iat + STUDENT_TOKEN_TTL_MS;
+  const jti = crypto.randomBytes(16).toString('hex');
+  const displayName = `${account.firstName || ''} ${account.lastName || ''}`.trim();
+  const payload = b64url(JSON.stringify({
+    role: 'student',
+    sub: account.studentId,
+    phone: account.phone,
+    firstName: account.firstName || '',
+    lastName: account.lastName || '',
+    name: displayName,
+    iat,
+    exp,
+    jti,
+  }));
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  return { token: `${payload}.${sig}`, expiresAt: exp };
+}
+
+async function decodeVerifiedStudentPayload(req) {
+  const token = extractStudentToken(req);
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, sigB64] = parts;
+  try {
+    const secret = await resolveSigningSecret();
+    const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+    const a = Buffer.from(sigB64);
+    const b = Buffer.from(expectedSig);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    const now = Date.now();
+    if (payload?.role !== 'student' || !payload?.sub) return null;
+    if (typeof payload.exp !== 'number' || now > payload.exp) return null;
+    if (typeof payload.jti === 'string') {
+      pruneRevoked(now);
+      if (revokedJtis.has(payload.jti)) return null;
+      if (await isDistributedJtiRevoked(payload.jti)) {
+        revokedJtis.set(payload.jti, payload.exp);
+        return null;
+      }
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function toPublicStudentUser(payload) {
+  if (!payload) return null;
+  const firstName = sanitizeStr(payload.firstName || '', 60);
+  const lastName = sanitizeStr(payload.lastName || '', 60);
+  const displayName = sanitizeStr(payload.name || `${firstName} ${lastName}`.trim(), 120);
+  return {
+    uid: payload.sub,
+    phone: sanitizeStr(payload.phone || '', 40),
+    email: '',
+    provider: 'phone',
+    firstName,
+    lastName,
+    displayName: displayName || payload.phone || 'Élève',
+    photoURL: '',
+  };
+}
+
+export async function verifyStudentRequest(req) {
+  const payload = await decodeVerifiedStudentPayload(req);
+  if (!payload) return null;
+  return {
+    uid: String(payload.sub),
+    phone: String(payload.phone || ''),
+    firstName: String(payload.firstName || ''),
+    lastName: String(payload.lastName || ''),
+    name: String(payload.name || `${payload.firstName || ''} ${payload.lastName || ''}`.trim()),
+    exp: payload.exp,
+  };
+}
+
+export async function getStudentAuthStatus(req) {
+  const payload = await decodeVerifiedStudentPayload(req);
+  if (!payload) {
+    return { scope: 'student', authenticated: false, expiresAt: null, user: null };
+  }
+  return {
+    scope: 'student',
+    authenticated: true,
+    expiresAt: typeof payload.exp === 'number' ? payload.exp : null,
+    user: toPublicStudentUser(payload),
+  };
+}
+
+export async function revokeStudentRequest(req) {
+  const payload = await decodeVerifiedStudentPayload(req);
+  if (!payload || typeof payload.jti !== 'string') return false;
+  const now = Date.now();
+  pruneRevoked(now);
+  if (payload.exp > now) {
+    revokedJtis.set(payload.jti, payload.exp);
+    await revokeDistributedJti(payload.jti, payload.exp);
+  }
+  return true;
+}
+
+export async function registerStudentPhone({ phone, firstName, lastName, password, classId } = {}) {
+  const norm = normalizePhone(phone);
+  if (!norm) {
+    return { ok: false, status: 400, error: 'Numéro de téléphone invalide (ex. 06 12 34 56 78).' };
+  }
+  const fn = sanitizeStr(String(firstName || ''), 60);
+  const ln = sanitizeStr(String(lastName || ''), 60);
+  if (fn.length < 2 || ln.length < 2) {
+    return { ok: false, status: 400, error: 'Saisissez votre prénom et votre nom (2 caractères min.).' };
+  }
+  const pass = String(password || '');
+  if (pass.length < 6 || pass.length > 128) {
+    return { ok: false, status: 400, error: 'Choisissez un mot de passe d’au moins 6 caractères.' };
+  }
+  if (new Set(pass).size < 3) {
+    return { ok: false, status: 400, error: 'Mot de passe trop répétitif : utilisez au moins 3 caractères différents.' };
+  }
+
+  const { salt, hash } = hashPasscode(pass);
+  const now = Date.now();
+  const record = {
+    studentId: norm.studentId,
+    phone: norm.normalized,
+    firstName: fn,
+    lastName: ln,
+    classId: sanitizeStr(String(classId || ''), 60),
+    salt,
+    hash,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const created = await createStudentAccount(record);
+  if (!created.ok) {
+    return {
+      ok: false,
+      status: 409,
+      error: 'Un compte existe déjà avec ce numéro. Connectez-vous avec votre mot de passe.',
+    };
+  }
+  const issued = await issueStudentToken(record);
+  const user = toPublicStudentUser({
+    sub: record.studentId,
+    phone: record.phone,
+    firstName: record.firstName,
+    lastName: record.lastName,
+  });
+  return { ok: true, ...issued, user };
+}
+
+export async function authenticateStudentPhone({ phone, password } = {}) {
+  const norm = normalizePhone(phone);
+  const pass = String(password || '');
+  if (!norm || !pass) {
+    return { ok: false, status: 400, error: 'Numéro de téléphone et mot de passe requis.' };
+  }
+  const account = await getStudentAccountByPhone(norm.normalized);
+  if (!account || !verifyScrypt(pass, account.salt, account.hash)) {
+    return { ok: false, status: 401, error: 'Numéro de téléphone ou mot de passe incorrect.' };
+  }
+  const issued = await issueStudentToken(account);
+  const user = toPublicStudentUser({
+    sub: account.studentId,
+    phone: account.phone,
+    firstName: account.firstName,
+    lastName: account.lastName,
+  });
+  return { ok: true, ...issued, user };
 }
 
 export async function revokeAdminRequest(req) {

@@ -3,18 +3,21 @@
   "framework": null,
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
-  "trailingSlash": false,
+  "cleanUrls": false,
   "regions": ["cdg1"],
   "functions": {
     "api/**/*.js": {
       "maxDuration": 10
     }
   },
-  "redirects": [
+  "rewrites": [
     {
       "source": "/admin",
-      "destination": "/admin/",
-      "permanent": true
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/index.html"
     }
   ],
   "headers": [
@@ -72,7 +75,7 @@
       ]
     },
     {
-      "source": "/admin/(.*)",
+      "source": "/admin(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "no-store, must-revalidate" }

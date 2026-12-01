@@ -7,6 +7,7 @@ use crate::html::{format_class_name, url_decode};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Route {
+    Login { mode: String },
     RolePicker,
     Dashboard { class_id: String, tab: String },
     Cadre { class_id: String },
@@ -34,7 +35,12 @@ pub fn parse_query(qs: &str) -> BTreeMap<String, String> {
     map
 }
 
-pub fn parse_route(raw_hash: &str, is_admin: bool, default_class: Option<&str>) -> Route {
+pub fn parse_route(
+    raw_hash: &str,
+    is_admin: bool,
+    default_class: Option<&str>,
+    require_login: bool,
+) -> Route {
     let trimmed = raw_hash.trim_start_matches('#');
     let (path_part, query_part) = match trimmed.split_once('?') {
         Some((p, q)) => (p, q),
@@ -59,6 +65,24 @@ pub fn parse_route(raw_hash: &str, is_admin: bool, default_class: Option<&str>) 
         return Route::Admin { tab, query };
     }
     let _ = is_admin;
+
+    if let Some(first) = segs.first().map(|s| s.as_str()) {
+        if matches!(first, "connexion" | "login") {
+            let mode = if query.get("mode").map(String::as_str) == Some("register") {
+                "register"
+            } else {
+                "login"
+            };
+            return Route::Login { mode: mode.into() };
+        }
+        if matches!(first, "inscription" | "register") {
+            return Route::Login { mode: "register".into() };
+        }
+    }
+
+    if require_login && (segs.is_empty() || segs[0] != "eleve" || segs.len() <= 2) {
+        return Route::Login { mode: "login".into() };
+    }
 
     if segs.is_empty() {
         if let Some(cid) = default_class {
@@ -137,6 +161,7 @@ pub fn parse_route(raw_hash: &str, is_admin: bool, default_class: Option<&str>) 
 impl Route {
     pub fn view_type(&self) -> &'static str {
         match self {
+            Route::Login { .. } => "login",
             Route::RolePicker => "classes",
             Route::Dashboard { .. } | Route::Cadre { .. } => "learn",
             Route::Revision { .. } => "les",
@@ -154,6 +179,13 @@ impl Route {
 
     pub fn document_title(&self) -> String {
         match self {
+            Route::Login { mode } => {
+                if mode == "register" {
+                    "Mathix — Créer un compte".into()
+                } else {
+                    "Mathix — Connexion".into()
+                }
+            }
             Route::RolePicker => "Mathix — Choisir une classe".into(),
             Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
             Route::Cadre { class_id } => format!("Cadre référentiel — {}", format_class_name(class_id)),
@@ -170,6 +202,13 @@ impl Route {
 
     pub fn canonical_hash(&self) -> String {
         match self {
+            Route::Login { mode } => {
+                if mode == "register" {
+                    "#/connexion?mode=register".into()
+                } else {
+                    "#/connexion".into()
+                }
+            }
             Route::RolePicker => "#/eleve".into(),
             Route::Dashboard { class_id, tab } => {
                 if tab == "cours" || tab.is_empty() {
@@ -229,9 +268,44 @@ pub fn classify_transition(prev_hash: &str, next_hash: &str) -> (String, String)
 }
 
 pub fn build_student_href_for_path(path: &str, prefix: &str) -> Option<String> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
     let res = json_engine::routing::op_build_student_href(&json!({
-        "path": path,
+        "path": trimmed,
         "prefix": prefix
     }));
-    res.get("href").and_then(|v| v.as_str()).map(|s| s.to_string())
+    res.get("href")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty() && *s != prefix)
+        .map(|s| s.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn student_href_builder_filters_invalid_paths_and_links_valid_resources() {
+        assert_eq!(build_student_href_for_path("", "../"), None);
+        assert_eq!(build_student_href_for_path("invalid/path.json", "../"), None);
+        assert_eq!(
+            build_student_href_for_path("data/2eme-bac-sc-math/limites/exercises/ex1.json", "../").as_deref(),
+            Some("../#/eleve/2eme-bac-sc-math/exercices/limites?ex=data%2F2eme-bac-sc-math%2Flimites%2Fexercises%2Fex1.json")
+        );
+        assert_eq!(
+            build_student_href_for_path("data/2eme-bac-sc-math/limites/revisions/rev1.json", "../").as_deref(),
+            Some("../#/eleve/2eme-bac-sc-math/revision/limites/data%2F2eme-bac-sc-math%2Flimites%2Frevisions%2Frev1.json")
+        );
+    }
+
+    #[test]
+    fn route_parsing_enforces_feature_gated_admin_isolation() {
+        let r = parse_route("#/pilotage", true, Some("2eme-bac-sc-math"), false);
+        #[cfg(feature = "admin")]
+        assert!(matches!(r, Route::Admin { ref tab, .. } if tab == "pilotage"));
+        #[cfg(not(feature = "admin"))]
+        assert!(matches!(r, Route::RolePicker));
+    }
 }

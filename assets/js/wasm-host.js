@@ -17,8 +17,17 @@ const dec = new TextDecoder();
 
 const metaScript = document.querySelector('script[data-wasm]');
 const IS_ADMIN = metaScript?.dataset.admin === '1' || document.body?.dataset.v === 'admin';
-const ROOT_PREFIX = IS_ADMIN ? '../' : '';
-const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '../engines/mathix_admin.wasm' : 'engines/mathix_app.wasm');
+const ROOT_PREFIX = IS_ADMIN ? '/' : '';
+const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.wasm' : 'engines/mathix_app.wasm');
+
+if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
+  window.__mxFleckLoaded = true;
+  try {
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261201c`);
+  } catch {
+    // Graceful fallback handled in CSS when Paint Worklet is unavailable
+  }
+}
 
 let wasm = null;
 let MACROS = {};
@@ -28,14 +37,20 @@ let ignoreHash = false;
 let audioCtx = null;
 let mountSeq = 0;
 let activeVT = null;
+let activeSheetHash = '';
+let revealedBlanksSet = new Set();
+let revealAllBlanks = false;
+let isBulkDetailsToggle = false;
 
 // Single-flight JSON fetch deduplication & in-memory cache
 const jsonCache = new Map();
 const inFlightFetches = new Map();
 
-// Bidirectional Cloud Sync & Server Auth (adminToken stays strictly in JS memory)
+// Bidirectional Cloud Sync & Server Auth (adminToken & studentToken stay strictly in JS memory)
 let adminToken = null;
 let adminTokenExpiresAt = 0;
+let studentToken = null;
+let activeStudentUid = null;
 let lastSyncRev = 0;
 let lastStRev = 0;
 let lastPullAt = 0;
@@ -89,9 +104,15 @@ function apiUrl(path) {
   return `${ROOT_PREFIX}${path.replace(/^\/+/, '')}`;
 }
 
+function getEffectiveStudentId() {
+  if (IS_ADMIN) return '';
+  return getActiveGoogleUid() || activeStudentUid || STUDENT_ID;
+}
+
 function authHeaders(extra = {}) {
   const h = { ...extra };
   if (IS_ADMIN && adminToken) h.Authorization = `Bearer ${adminToken}`;
+  else if (!IS_ADMIN && studentToken) h.Authorization = `Bearer ${studentToken}`;
   return h;
 }
 
@@ -165,7 +186,7 @@ async function flushCloudPush({ keepalive = false } = {}) {
   const events = pendingEvents.splice(0, 20);
   pendingNamespaces.clear();
 
-  const effStudentId = getActiveGoogleUid() || STUDENT_ID;
+  const effStudentId = getEffectiveStudentId();
   const body = IS_ADMIN
     ? { scope: 'admin', namespaces, events }
     : { scope: 'student', studentId: effStudentId, sincePub: lastSyncRev, namespaces, events };
@@ -246,7 +267,7 @@ async function pullCloudSync({ force = false, manual = false } = {}) {
     qs.set('scope', IS_ADMIN ? 'admin' : 'student');
     qs.set('since', String(force ? 0 : lastSyncRev));
     if (!IS_ADMIN) {
-      qs.set('studentId', getActiveGoogleUid() || STUDENT_ID);
+      qs.set('studentId', getEffectiveStudentId());
       qs.set('stSince', String(force ? 0 : lastStRev));
     }
     const headers = await buildStudentOrAdminHeaders();
@@ -414,6 +435,78 @@ async function runAuthChangePasscode(currentPasscode, newPasscode) {
   } catch {
     send({ op: 'passcode-result', ok: false, error: 'Serveur d’authentification inaccessible.' });
   }
+}
+
+async function runStudentPhoneAuth({ action, phone, firstName, lastName, password, classId }) {
+  if (IS_ADMIN || location.protocol === 'file:') {
+    send({
+      op: 'student-phone-auth-result',
+      ok: false,
+      error: 'Connexion par téléphone disponible uniquement sur le serveur Mathix.',
+    });
+    return;
+  }
+  try {
+    const res = await fetch(apiUrl('api/auth?scope=student'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scope: 'student',
+        action: action || 'login',
+        phone,
+        firstName,
+        lastName,
+        password,
+        classId,
+      }),
+      cache: 'no-store',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.user) {
+      send({
+        op: 'student-phone-auth-result',
+        ok: false,
+        error: data.error || 'Numéro ou mot de passe incorrect.',
+      });
+      return;
+    }
+    studentToken = data.token || null;
+    activeStudentUid = data.user.uid || null;
+    lastSyncRev = 0;
+    lastStRev = 0;
+    send({
+      op: 'student-phone-auth-result',
+      ok: true,
+      user: data.user,
+    });
+  } catch {
+    send({
+      op: 'student-phone-auth-result',
+      ok: false,
+      error: 'Serveur d’authentification inaccessible.',
+    });
+  }
+}
+
+async function runStudentSessionRestore() {
+  if (IS_ADMIN || location.protocol === 'file:') return;
+  try {
+    const res = await fetch(apiUrl('api/auth?scope=student'), {
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => ({}));
+    if (data?.authenticated && data.user?.uid) {
+      activeStudentUid = data.user.uid;
+      send({
+        op: 'student-phone-auth-result',
+        ok: true,
+        silent: true,
+        user: data.user,
+      });
+    }
+  } catch {}
 }
 
 async function fetchHealth() {
@@ -620,7 +713,89 @@ function hydrateMath(root) {
     }
     el.dataset.rendered = '1';
   }
+  hydrateBlanks(root);
   fitDisplayMath(root);
+}
+
+function applyBlankVisualState(el) {
+  const bid = el.dataset.bid || '';
+  const isRevealed = revealAllBlanks || (bid !== '' && revealedBlanksSet.has(bid));
+  el.classList.toggle('revealed', isRevealed);
+  el.setAttribute('aria-pressed', String(isRevealed));
+}
+
+function syncBlanksInDom() {
+  for (const b of document.querySelectorAll('#les .math-blank, #focus-dlg .math-blank')) {
+    if (b.dataset.bid) applyBlankVisualState(b);
+  }
+}
+
+function hydrateBlanks(root) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  const lesEl = root.id === 'les' ? root : root.querySelector?.('#les') || document.getElementById('les');
+  const sh = lesEl?.dataset?.sheetHash || activeSheetHash || '';
+  if (!sh) return;
+  activeSheetHash = sh;
+
+  // 1. Focus dialog blanks map to the exact same data-bid as their source block
+  const focusContent = root.id === 'focus-dlg'
+    ? root.querySelector('.focus-dlg__content[data-focus-blk-idx]')
+    : root.matches?.('.focus-dlg__content[data-focus-blk-idx]')
+      ? root
+      : null;
+  if (focusContent) {
+    const fBlk = focusContent.dataset.focusBlkIdx || '0';
+    let localIdx = 0;
+    for (const b of focusContent.querySelectorAll('.math-blank')) {
+      const bid = `b:${sh}:${fBlk}:${localIdx++}`;
+      b.dataset.bid = bid;
+      b.setAttribute('role', 'button');
+      b.setAttribute('tabindex', '0');
+      if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Réponse à révéler');
+      applyBlankVisualState(b);
+    }
+    return;
+  }
+
+  // 2. Lesson sheet blanks indexed deterministically by [data-blk-idx]
+  if (!lesEl || (root !== lesEl && !root.contains?.(lesEl))) return;
+  const counts = {};
+  const seen = new Set();
+  for (const blk of lesEl.querySelectorAll('[data-blk-idx]')) {
+    const blkIdx = blk.dataset.blkIdx;
+    if (!blkIdx) continue;
+    let localIdx = 0;
+    for (const b of blk.querySelectorAll('.math-blank')) {
+      if (seen.has(b)) continue;
+      seen.add(b);
+      const bid = `b:${sh}:${blkIdx}:${localIdx++}`;
+      b.dataset.bid = bid;
+      b.setAttribute('role', 'button');
+      b.setAttribute('tabindex', '0');
+      if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Réponse à révéler');
+      applyBlankVisualState(b);
+    }
+    if (localIdx > 0) counts[blkIdx] = localIdx;
+  }
+  // Fallback for any blank outside [data-blk-idx] (e.g. section intro)
+  let orphanIdx = 0;
+  for (const b of lesEl.querySelectorAll('.math-blank')) {
+    if (seen.has(b)) continue;
+    seen.add(b);
+    const bid = `b:${sh}:0:${orphanIdx++}`;
+    b.dataset.bid = bid;
+    b.setAttribute('role', 'button');
+    b.setAttribute('tabindex', '0');
+    if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Réponse à révéler');
+    applyBlankVisualState(b);
+  }
+  if (orphanIdx > 0) counts['0'] = orphanIdx;
+
+  const sigKey = `${sh}:${JSON.stringify(counts)}`;
+  if (lesEl.dataset.blanksSynced !== sigKey) {
+    lesEl.dataset.blanksSynced = sigKey;
+    send({ op: 'event', action: 'rev-sync-dom', data: { blankCounts: JSON.stringify(counts) } });
+  }
 }
 
 function fitDisplayMath(root) {
@@ -814,6 +989,9 @@ function ensureModal() {
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) dlg.close();
     });
+    dlg.addEventListener('close', () => {
+      send({ op: 'event', action: 'modal-closed', data: {} });
+    });
     document.body.appendChild(dlg);
   }
   return dlg;
@@ -849,48 +1027,227 @@ function runEffects(effects) {
         const nextPalette = e.palette && e.palette !== 'quizlet' ? e.palette : '';
         const nextHasSb = !IS_ADMIN && typeof e.hasSb === 'boolean' ? (e.hasSb ? '1' : '0') : null;
         const hasSbChanged = nextHasSb !== null && (document.body.dataset.hasSb || '') !== nextHasSb;
+        const themeOnlyChanged = (root.dataset.theme || '') !== nextTheme;
         const themeChanged =
-          (root.dataset.theme || '') !== nextTheme ||
+          themeOnlyChanged ||
           (root.dataset.palette || '') !== nextPalette ||
           hasSbChanged;
-        if (themeChanged) {
-          root.classList.add('is-theme-switching');
-          void root.offsetHeight;
-        }
-        if (e.view) document.body.dataset.v = e.view;
-        if (nextHasSb !== null) {
-          document.body.dataset.hasSb = nextHasSb;
-          const sbEl = document.getElementById('sidebar');
-          if (sbEl) sbEl.hidden = nextHasSb === '0';
-        }
-        if (e.title) document.title = e.title;
-        if (nextTheme) root.dataset.theme = nextTheme;
-        else delete root.dataset.theme;
-        if (nextPalette) root.dataset.palette = nextPalette;
-        else delete root.dataset.palette;
-        if (themeChanged) {
-          requestAnimationFrame(() => root.classList.remove('is-theme-switching'));
-        }
-        const wasCollapsed = root.dataset.sb === 'collapsed';
-        if (e.sbCollapsed) {
-          root.dataset.sb = 'collapsed';
-          if (!wasCollapsed) {
-            root.dataset.sbQuiet = '1';
+        const applyRootThemeAttrs = () => {
+          if (e.view) document.body.dataset.v = e.view;
+          if (nextHasSb !== null) {
+            document.body.dataset.hasSb = nextHasSb;
             const sbEl = document.getElementById('sidebar');
-            if (sbEl && document.activeElement && sbEl.contains(document.activeElement)) {
-              document.activeElement.blur();
+            if (sbEl) sbEl.hidden = nextHasSb === '0';
+          }
+          if (e.title) document.title = e.title;
+          if (nextTheme) root.dataset.theme = nextTheme;
+          else delete root.dataset.theme;
+          if (nextPalette) root.dataset.palette = nextPalette;
+          else delete root.dataset.palette;
+          if (typeof e.isDark === 'boolean') {
+            for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+              btn.dataset.dark = String(e.isDark);
+              btn.setAttribute('aria-pressed', String(e.isDark));
             }
           }
+        };
+        const origin = window.__mxThemeOrigin || null;
+        window.__mxThemeOrigin = null;
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (themeOnlyChanged && origin && typeof document.startViewTransition === 'function' && !reducedMotion) {
+          if (window.__mxActiveThemeVt && typeof window.__mxActiveThemeVt.skipTransition === 'function') {
+            try { window.__mxActiveThemeVt.skipTransition(); } catch {}
+          }
+          const x = origin.x;
+          const y = origin.y;
+          const maxR = Math.ceil(
+            Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)),
+          );
+          root.classList.add('is-theme-vt', 'is-theme-vt-snap');
+          try {
+            const vt = document.startViewTransition(() => {
+              applyRootThemeAttrs();
+            });
+            window.__mxActiveThemeVt = vt;
+            vt.ready
+              .then(() => {
+                if (window.__mxActiveThemeVt !== vt) return;
+                root.classList.remove('is-theme-vt-snap');
+                root.animate(
+                  {
+                    clipPath: [
+                      `circle(0px at ${x}px ${y}px)`,
+                      `circle(${maxR}px at ${x}px ${y}px)`,
+                    ],
+                  },
+                  {
+                    duration: 360,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    pseudoElement: '::view-transition-new(root)',
+                  },
+                );
+              })
+              .catch(() => {});
+            vt.finished
+              .catch(() => {})
+              .finally(() => {
+                if (window.__mxActiveThemeVt === vt) {
+                  window.__mxActiveThemeVt = null;
+                  root.classList.remove('is-theme-vt', 'is-theme-vt-snap');
+                }
+              });
+          } catch {
+            window.__mxActiveThemeVt = null;
+            root.classList.remove('is-theme-vt', 'is-theme-vt-snap');
+            applyRootThemeAttrs();
+          }
+        } else {
+          if (themeChanged) {
+            root.classList.add('is-theme-switching');
+            void root.offsetHeight;
+          }
+          applyRootThemeAttrs();
+          if (themeChanged) {
+            requestAnimationFrame(() => root.classList.remove('is-theme-switching'));
+          }
+        }
+        const wasCollapsed = root.dataset.sb === 'collapsed';
+        const nextCollapsed = !!e.sbCollapsed;
+        if (nextCollapsed) {
+          root.dataset.sb = 'collapsed';
         } else {
           delete root.dataset.sb;
-          delete root.dataset.sbQuiet;
         }
-        const sub = document.getElementById('sb-class-sub');
-        if (sub && e.classSub) sub.textContent = e.classSub;
-        const tlbl = document.getElementById('sb-theme-lbl');
-        if (tlbl && e.themeLabel) tlbl.textContent = e.themeLabel;
-        const tico = document.querySelector('#sb-theme [data-sb-icon]');
-        if (tico && e.themeIcon) tico.innerHTML = e.themeIcon;
+        if (wasCollapsed !== nextCollapsed) {
+          const reflowMain = () => {
+            syncPill();
+            const app = document.getElementById('app');
+            if (app) fitDisplayMath(app);
+          };
+          requestAnimationFrame(reflowMain);
+          setTimeout(reflowMain, 260);
+        }
+        const homeLink = document.getElementById('sb-home');
+        if (homeLink && e.sbHomeTip) {
+          homeLink.setAttribute('data-tip', e.sbHomeTip);
+          homeLink.setAttribute('title', e.sbHomeTip);
+        }
+        const orientBtn = document.getElementById('sb-orient');
+        if (orientBtn) {
+          orientBtn.classList.toggle('is-open', !!e.orientOpen);
+          orientBtn.setAttribute('aria-pressed', String(!!e.orientOpen));
+          if (e.sbOrientTip) {
+            orientBtn.setAttribute('data-tip', e.sbOrientTip);
+            orientBtn.setAttribute('title', e.sbOrientTip);
+          }
+        }
+        const helpBtn = document.getElementById('sb-help');
+        if (helpBtn) {
+          helpBtn.classList.toggle('is-open', !!e.helpOpen);
+          helpBtn.setAttribute('aria-pressed', String(!!e.helpOpen));
+          if (e.sbHelpTip) {
+            helpBtn.setAttribute('data-tip', e.sbHelpTip);
+            helpBtn.setAttribute('title', e.sbHelpTip);
+          }
+        }
+        const avTipBtn = document.getElementById('av');
+        if (avTipBtn && e.sbSettingsTip) {
+          avTipBtn.setAttribute('data-tip', e.sbSettingsTip);
+          avTipBtn.setAttribute('title', e.sbSettingsTip);
+        }
+        if (e.lang && !IS_ADMIN) {
+          const isAr = e.lang === 'ar';
+          root.lang = e.lang;
+          root.dataset.lang = e.lang;
+          root.dir = isAr ? 'rtl' : 'ltr';
+          const setDlg = document.getElementById('set');
+          if (setDlg) {
+            const dict = isAr
+              ? {
+                  title: 'الإعدادات',
+                  lang: 'اللغة',
+                  class: 'المستوى الدراسي',
+                  allClasses: 'جميع المستويات',
+                  theme: 'المظهر',
+                  thAuto: 'تلقائي',
+                  thLight: 'فاتح',
+                  thDark: 'داكن',
+                  palette: 'الألوان',
+                  firstName: 'الاسم الشخصي',
+                  lastName: 'الاسم العائلي',
+                  school: 'المؤسسة',
+                  sounds: 'الأصوات',
+                  soundsSub: 'تنبيهات صوتية',
+                  freeMode: 'وصول حر',
+                  freeModeSub: 'فتح كل الدروس دون شروط',
+                  backup: 'حفظ',
+                  restore: 'استعادة',
+                  sync: 'مزامنة',
+                  editor: 'المحرر',
+                  reset: 'إعادة ضبط',
+                  cancel: 'إلغاء',
+                  save: 'حفظ',
+                }
+              : {
+                  title: 'Paramètres',
+                  lang: 'Langue',
+                  class: 'Classe',
+                  allClasses: 'Toutes',
+                  theme: 'Thème',
+                  thAuto: 'Auto',
+                  thLight: 'Clair',
+                  thDark: 'Sombre',
+                  palette: 'Palette',
+                  firstName: 'Prénom',
+                  lastName: 'Nom',
+                  school: 'Établissement',
+                  sounds: 'Sons',
+                  soundsSub: 'Retours audio',
+                  freeMode: 'Accès libre',
+                  freeModeSub: 'Tout débloquer sans prérequis',
+                  backup: 'Sauvegarder',
+                  restore: 'Restaurer',
+                  sync: 'Synchroniser',
+                  editor: 'Éditeur',
+                  reset: 'Réinitialiser',
+                  cancel: 'Annuler',
+                  save: 'Enregistrer',
+                };
+            for (const el of setDlg.querySelectorAll('[data-set-i18n]')) {
+              const k = el.getAttribute('data-set-i18n');
+              if (k && dict[k]) el.textContent = dict[k];
+            }
+            const fnInp = setDlg.querySelector('input[name="fn"]');
+            if (fnInp) fnInp.placeholder = dict.firstName;
+            const lnInp = setDlg.querySelector('input[name="ln"]');
+            if (lnInp) lnInp.placeholder = dict.lastName;
+            const scInp = setDlg.querySelector('input[name="sc"]');
+            if (scInp) scInp.placeholder = dict.school;
+            const nextLang = isAr ? 'ar' : 'fr';
+            const langChk = setDlg.querySelector('#set-lang-check');
+            if (langChk instanceof HTMLInputElement) langChk.checked = isAr;
+            const langVal = setDlg.querySelector('#set-lang-val');
+            if (langVal instanceof HTMLInputElement) langVal.value = nextLang;
+            for (const btn of setDlg.querySelectorAll('.set-lang-lbl[data-lang]')) {
+              btn.classList.toggle('is-active', btn.dataset.lang === nextLang);
+            }
+          }
+        }
+        const orientLblEl = document.querySelector('#sb-orient .sn-lbl');
+        if (orientLblEl && e.sbOrientLabel) {
+          orientLblEl.textContent = e.sbOrientLabel;
+          orientLblEl.classList.toggle('ar-auto', e.lang === 'ar');
+        }
+        const helpLblEl = document.querySelector('#sb-help .sn-lbl');
+        if (helpLblEl && e.sbHelpLabel) {
+          helpLblEl.textContent = e.sbHelpLabel;
+          helpLblEl.classList.toggle('ar-auto', e.lang === 'ar');
+        }
+        const setLblEl = document.querySelector('#av .sn-lbl');
+        if (setLblEl && e.sbSettingsLabel) {
+          setLblEl.textContent = e.sbSettingsLabel;
+          setLblEl.classList.toggle('ar-auto', e.lang === 'ar');
+        }
         if (e.themeIcon) {
           for (const el of document.querySelectorAll('[data-theme-icon]')) {
             el.innerHTML = e.themeIcon;
@@ -905,7 +1262,14 @@ function runEffects(effects) {
         const sbIco = document.querySelector('#sb-toggle [data-sb-icon]');
         if (sbIco && e.sbToggleIcon) sbIco.innerHTML = e.sbToggleIcon;
         const sbBtn = document.getElementById('sb-toggle');
-        if (sbBtn) sbBtn.setAttribute('aria-expanded', String(!e.sbCollapsed));
+        if (sbBtn) {
+          sbBtn.setAttribute('aria-expanded', String(!nextCollapsed));
+          if (e.sbToggleLabel) sbBtn.setAttribute('aria-label', e.sbToggleLabel);
+          if (e.sbToggleTip) {
+            sbBtn.setAttribute('title', e.sbToggleTip);
+            sbBtn.setAttribute('data-tip', e.sbToggleTip);
+          }
+        }
         break;
       }
       case 'mount': {
@@ -1014,6 +1378,16 @@ function runEffects(effects) {
         }
         break;
       }
+      case 'scroll-to': {
+        const sel = e.selector;
+        const block = e.block || 'start';
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        requestAnimationFrame(() => {
+          const el = sel ? document.querySelector(sel) : null;
+          if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block });
+        });
+        break;
+      }
       case 'popover-hide': {
         const el = document.querySelector(e.selector);
         if (el && typeof el.hidePopover === 'function') {
@@ -1028,8 +1402,13 @@ function runEffects(effects) {
       }
       case 'toggle-all-details': {
         const open = !!e.open;
-        for (const d of document.querySelectorAll('#les details')) {
-          d.open = open;
+        isBulkDetailsToggle = true;
+        try {
+          for (const d of document.querySelectorAll('#les details')) {
+            d.open = open;
+          }
+        } finally {
+          setTimeout(() => { isBulkDetailsToggle = false; }, 0);
         }
         if (open) {
           const les = document.getElementById('les');
@@ -1037,11 +1416,23 @@ function runEffects(effects) {
         }
         break;
       }
+      case 'sync-blanks': {
+        if (typeof e.sheetHash === 'string' && e.sheetHash) {
+          activeSheetHash = e.sheetHash;
+        }
+        if (Array.isArray(e.revealed)) {
+          revealedBlanksSet = new Set(e.revealed);
+        }
+        if (typeof e.revealAll === 'boolean') {
+          revealAllBlanks = e.revealAll;
+        }
+        syncBlanksInDom();
+        break;
+      }
       case 'toggle-all-blanks': {
-        const revealed = !!e.revealed;
+        revealAllBlanks = !!e.revealed;
         for (const b of document.querySelectorAll('#les .math-blank')) {
-          b.classList.toggle('revealed', revealed);
-          b.setAttribute('aria-pressed', String(revealed));
+          applyBlankVisualState(b);
         }
         break;
       }
@@ -1129,6 +1520,30 @@ function runEffects(effects) {
         })();
         break;
       }
+      case 'student-phone-auth': {
+        runStudentPhoneAuth(e);
+        break;
+      }
+      case 'student-logout': {
+        if (!IS_ADMIN) {
+          const setDlg = document.getElementById('set');
+          if (setDlg?.open) setDlg.close('cancel');
+          const headers = authHeaders();
+          studentToken = null;
+          activeStudentUid = null;
+          lastStRev = 0;
+          pendingNamespaces.clear();
+          if (location.protocol !== 'file:') {
+            fetch(apiUrl('api/auth?scope=student'), { method: 'DELETE', headers, cache: 'no-store' }).catch(() => {});
+          }
+          if (getActiveGoogleUid()) {
+            triggerGoogleSignOut({ onToast: showToast });
+          } else {
+            showToast('Déconnecté (données locales conservées)', 'ok');
+          }
+        }
+        break;
+      }
       case 'firebase-google-login': {
         if (!IS_ADMIN) triggerGoogleSignIn({ onToast: showToast });
         break;
@@ -1148,7 +1563,7 @@ function runEffects(effects) {
               headers,
               body: JSON.stringify({
                 scope: 'student',
-                studentId: getActiveGoogleUid() || STUDENT_ID,
+                studentId: getEffectiveStudentId(),
                 reset: true,
                 namespaces: {},
               }),
@@ -1195,7 +1610,7 @@ function runEffects(effects) {
       }
       case 'timer': {
         if (e.active && !timerId) {
-          timerId = setInterval(() => send({ op: 'tick' }), 1000);
+          timerId = setInterval(() => send({ op: 'tick', visible: !document.hidden }), 1000);
         } else if (!e.active && timerId) {
           clearInterval(timerId);
           timerId = null;
@@ -1256,7 +1671,13 @@ function runEffects(effects) {
         break;
       }
       case 'dialog': {
-        const dlg = document.querySelector(e.selector);
+        let dlg = document.querySelector(e.selector);
+        if (!dlg && e.selector === '#print-dlg') {
+          dlg = document.createElement('dialog');
+          dlg.id = 'print-dlg';
+          dlg.className = 'st-print-modal';
+          document.body.appendChild(dlg);
+        }
         if (!dlg) break;
         if (!dlg.dataset.backdropBound) {
           dlg.dataset.backdropBound = '1';
@@ -1267,8 +1688,14 @@ function runEffects(effects) {
             dlg.addEventListener('close', () => {
               send({ op: 'event', action: 'focus-closed', data: {} });
             });
+          } else if (dlg.id === 'print-dlg') {
+            dlg.addEventListener('close', () => {
+              send({ op: 'event', action: 'print-closed', data: {} });
+            });
           }
         }
+        const prevPvScroll = e.preserveScroll ? (dlg.querySelector('.st-pv-viewport')?.scrollTop || 0) : 0;
+        const prevAsideScroll = e.preserveScroll ? (dlg.querySelector('.st-print-modal__aside')?.scrollTop || 0) : 0;
         if (e.attrs && typeof e.attrs === 'object') {
           for (const [k, v] of Object.entries(e.attrs)) {
             if (v === null || v === undefined) dlg.removeAttribute(k);
@@ -1288,6 +1715,12 @@ function runEffects(effects) {
         else if (!e.open && dlg.open) dlg.close();
         if (e.open) {
           fitDisplayMath(dlg);
+          if (e.preserveScroll) {
+            const pv = dlg.querySelector('.st-pv-viewport');
+            const aside = dlg.querySelector('.st-print-modal__aside');
+            if (pv) pv.scrollTop = prevPvScroll;
+            if (aside) aside.scrollTop = prevAsideScroll;
+          }
           const curStep = dlg.querySelector('.is-focus-current');
           const bodyEl = dlg.querySelector('.focus-dlg__body');
           if (curStep) {
@@ -1315,6 +1748,36 @@ function runEffects(effects) {
         const th = p.theme || 'auto';
         const r = form.querySelector(`input[name="th"][value="${th}"]`);
         if (r) r.checked = true;
+        const lang = p.lang === 'ar' ? 'ar' : 'fr';
+        const langChk = form.querySelector('#set-lang-check');
+        if (langChk instanceof HTMLInputElement) langChk.checked = lang === 'ar';
+        const langVal = form.querySelector('#set-lang-val');
+        if (langVal instanceof HTMLInputElement) langVal.value = lang;
+        for (const btn of form.querySelectorAll('.set-lang-lbl[data-lang]')) {
+          btn.classList.toggle('is-active', btn.dataset.lang === lang);
+        }
+        const clsSel = document.getElementById('set-class-select');
+        if (clsSel instanceof HTMLSelectElement) {
+          const curId = e.currentClassId || p.classId || '';
+          const classes = Array.isArray(e.classes) ? e.classes : [];
+          clsSel.innerHTML = '';
+          if (classes.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = curId;
+            opt.textContent = curId || (lang === 'ar' ? 'اختر المستوى…' : 'Choisir une classe…');
+            clsSel.appendChild(opt);
+          } else {
+            for (const c of classes) {
+              const cid = c && c.id ? String(c.id) : '';
+              if (!cid) continue;
+              const opt = document.createElement('option');
+              opt.value = cid;
+              opt.textContent = (c && c.title) ? String(c.title) : cid;
+              if (cid === curId) opt.selected = true;
+              clsSel.appendChild(opt);
+            }
+          }
+        }
         const pal = p.palette || 'quizlet';
         for (const btn of dlg.querySelectorAll('[data-pal]')) {
           btn.setAttribute('aria-pressed', String(btn.dataset.pal === pal));
@@ -1333,28 +1796,45 @@ function runEffects(effects) {
         }
         const gBox = document.getElementById('set-google-box');
         if (gBox) {
+          const isAr = lang === 'ar';
           const gu = e.googleUser;
-          if (gu && gu.uid) {
-            const label = gu.displayName || gu.email || 'Compte Google';
-            const sub = gu.email && gu.displayName ? gu.email : 'Cloud Firestore synchronisé';
+          const su = e.studentUser;
+          const active = (gu && gu.uid ? gu : null) || (su && su.uid ? su : null);
+          if (active) {
+            const isPhone = active.provider === 'phone' || (!!active.phone && !active.email);
+            const label = active.displayName || active.phone || active.email || (isAr ? 'حساب التلميذ' : 'Compte élève');
+            const sub = isPhone
+              ? `${isAr ? 'الهاتف' : 'Téléphone'} · ${active.phone || (isAr ? 'متزامن' : 'Synchronisé')}`
+              : active.email && active.displayName
+                ? active.email
+                : isAr ? 'متزامن عبر Cloud Firestore' : 'Cloud Firestore synchronisé';
+            const outLbl = isAr ? 'خروج' : 'Déconnexion';
             gBox.innerHTML =
               '<div class="set-google-info">' +
               '<span class="google-user-dot" aria-hidden="true"></span>' +
-              '<div class="set-google-meta"><strong></strong><small></small></div>' +
+              '<div class="set-google-meta"><strong class="ar-auto"></strong><small class="ar-auto"></small></div>' +
               '</div>' +
-              '<button type="button" class="btn sm" data-action="student-google-logout">Déconnexion</button>';
+              `<button type="button" class="btn sm ar-auto" data-action="student-logout">${outLbl}</button>`;
             gBox.querySelector('strong').textContent = label;
             gBox.querySelector('small').textContent = sub;
           } else {
+            const titleTxt = isAr ? 'حساب التلميذ' : 'Compte élève';
+            const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك الدراسي' : 'Téléphone ou Google pour sauvegarder votre progression';
+            const btnTxt = isAr ? 'تسجيل الدخول' : 'Se connecter';
             gBox.innerHTML =
-              '<div class="set-google-meta"><strong>Sauvegarde Google</strong><small>Synchronisez votre progression sur tous vos appareils</small></div>' +
-              '<button type="button" class="google-auth-btn google-auth-btn--sm" data-action="student-google-login">Connexion Google</button>';
+              `<div class="set-google-meta"><strong class="ar-auto">${titleTxt}</strong><small class="ar-auto">${subTxt}</small></div>` +
+              `<button type="button" class="google-auth-btn google-auth-btn--sm ar-auto" data-action="go-login">${btnTxt}</button>`;
           }
         }
         if (!dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
           dlg.showModal();
           try { dlg.focus({ preventScroll: true }); } catch {}
+          const avBtn = document.getElementById('av');
+          if (avBtn) {
+            avBtn.classList.add('is-open');
+            avBtn.setAttribute('aria-pressed', 'true');
+          }
         }
         break;
       }
@@ -1383,9 +1863,33 @@ function runEffects(effects) {
         window.print();
         break;
       }
-      case 'scroll-to': {
-        const el = document.querySelector(e.selector);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      case 'print-document': {
+        let job = document.getElementById('prof-studio-print-job');
+        if (!job) {
+          job = document.createElement('div');
+          job.id = 'prof-studio-print-job';
+          job.className = 'prof-studio-print-job';
+          document.body.appendChild(job);
+        }
+        job.innerHTML = e.html || '';
+        hydrateMath(job);
+        fitDisplayMath(job);
+        document.body.dataset.studioPrinting = '1';
+        let cleaned = false;
+        const cleanup = () => {
+          if (cleaned) return;
+          cleaned = true;
+          delete document.body.dataset.studioPrinting;
+          window.removeEventListener('afterprint', cleanup);
+          job.remove();
+        };
+        window.addEventListener('afterprint', cleanup, { once: true });
+        setTimeout(cleanup, 120000);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            window.print();
+          });
+        });
         break;
       }
       case 'hide-splash': {
@@ -1416,8 +1920,6 @@ function readAllStorage(store) {
 function bindEvents() {
   const idActions = {
     'sb-toggle': 'sb-toggle',
-    'sb-rail-btn': 'sb-toggle',
-    'sb-theme': 'sb-theme',
     'sb-orient': 'sb-orient',
     'sb-help': 'sb-help',
     av: 'open-settings',
@@ -1438,12 +1940,21 @@ function bindEvents() {
       return;
     }
 
-    // Interactive \blank{} reveal
+    // Interactive \blank{} reveal (synchronized across #les and #focus-dlg)
     const blank = t.closest('.math-blank');
     if (blank) {
+      const bid = blank.dataset.bid || '';
       const revealed = blank.classList.toggle('revealed');
       blank.setAttribute('aria-pressed', String(revealed));
-      send({ op: 'event', action: 'toggle-blank', data: { bid: blank.dataset.bid || '', revealed: String(revealed) } });
+      if (bid) {
+        if (revealed) revealedBlanksSet.add(bid);
+        else revealedBlanksSet.delete(bid);
+        for (const peer of document.querySelectorAll(`.math-blank[data-bid="${CSS.escape(bid)}"]`)) {
+          peer.classList.toggle('revealed', revealed);
+          peer.setAttribute('aria-pressed', String(revealed));
+        }
+      }
+      send({ op: 'event', action: 'toggle-blank', data: { bid, revealed: String(revealed) } });
       return;
     }
 
@@ -1496,6 +2007,13 @@ function bindEvents() {
       const tag = actEl.tagName;
       if (tag === 'FORM' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       const action = actEl.dataset.action;
+      if (action === 'sb-theme' || action === 'toggle-theme' || action === 'admin-theme') {
+        const rect = actEl.getBoundingClientRect();
+        window.__mxThemeOrigin = {
+          x: Math.round(rect.left + rect.width / 2),
+          y: Math.round(rect.top + rect.height / 2),
+        };
+      }
       send({ op: 'event', action, data: { ...actEl.dataset } });
     }
   });
@@ -1552,10 +2070,17 @@ function bindEvents() {
   document.addEventListener('keydown', syncCapsWarn);
   document.addEventListener('keyup', syncCapsWarn);
 
-  // Re-fit display formulas when any <details> (e.g. solution / socratic block) opens
+  // Re-fit display formulas and credit genuine block exploration when any <details> opens
   document.addEventListener('toggle', (ev) => {
     const el = ev.target;
     if (!(el instanceof HTMLDetailsElement) || !el.open) return;
+    if (!isBulkDetailsToggle && el.closest('#les')) {
+      const blk = el.closest('[data-blk-idx]');
+      const blkIdx = blk?.dataset?.blkIdx;
+      if (blkIdx) {
+        send({ op: 'event', action: 'rev-toggle-block', data: { blkIdx } });
+      }
+    }
     requestAnimationFrame(() => {
       fitDisplayMath(el);
       setTimeout(() => { if (el.open) fitDisplayMath(el); }, 90);
@@ -1632,7 +2157,18 @@ function bindEvents() {
     if (el instanceof HTMLSelectElement) {
       send({ op: 'event', action, data: { ...el.dataset }, value: el.value });
     } else if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) {
-      send({ op: 'event', action, data: { ...el.dataset }, value: el.value, checked: el.checked });
+      if (action === 'set-lang' && el.type === 'checkbox') {
+        const nextLang = el.checked ? 'ar' : 'fr';
+        const root = el.closest('#set') || document;
+        const langVal = root.querySelector('#set-lang-val');
+        if (langVal instanceof HTMLInputElement) langVal.value = nextLang;
+        for (const btn of root.querySelectorAll('.set-lang-lbl[data-lang]')) {
+          btn.classList.toggle('is-active', btn.dataset.lang === nextLang);
+        }
+        send({ op: 'event', action, data: { ...el.dataset, lang: nextLang }, value: nextLang, checked: el.checked });
+      } else {
+        send({ op: 'event', action, data: { ...el.dataset }, value: el.value, checked: el.checked });
+      }
     }
   });
 
@@ -1647,6 +2183,12 @@ function bindEvents() {
   });
 
   document.getElementById('set')?.addEventListener('close', (ev) => {
+    const avBtn = document.getElementById('av');
+    if (avBtn) {
+      avBtn.classList.remove('is-open');
+      avBtn.setAttribute('aria-pressed', 'false');
+      if (document.activeElement === avBtn) avBtn.blur();
+    }
     const dlg = ev.target;
     if (dlg.returnValue !== 'ok') return;
     const form = document.getElementById('sf');
@@ -1672,9 +2214,18 @@ function bindEvents() {
     const active = document.activeElement;
     if (active instanceof Element && active.classList.contains('math-blank') && (ev.key === 'Enter' || ev.key === ' ')) {
       ev.preventDefault();
+      const bid = active.dataset.bid || '';
       const revealed = active.classList.toggle('revealed');
       active.setAttribute('aria-pressed', String(revealed));
-      send({ op: 'event', action: 'toggle-blank', data: { bid: active.dataset.bid || '', revealed: String(revealed) } });
+      if (bid) {
+        if (revealed) revealedBlanksSet.add(bid);
+        else revealedBlanksSet.delete(bid);
+        for (const peer of document.querySelectorAll(`.math-blank[data-bid="${CSS.escape(bid)}"]`)) {
+          peer.classList.toggle('revealed', revealed);
+          peer.setAttribute('aria-pressed', String(revealed));
+        }
+      }
+      send({ op: 'event', action: 'toggle-blank', data: { bid, revealed: String(revealed) } });
       return;
     }
     const tag = active?.tagName;
@@ -1704,31 +2255,31 @@ function bindEvents() {
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
-      send({ op: 'scroll', ratio });
+      const sections = [];
+      const lesEl = document.getElementById('les');
+      if (lesEl) {
+        const threshold = window.innerHeight * 0.84;
+        for (const sec of lesEl.querySelectorAll('section[id^="sec-"]')) {
+          const idx = Number(sec.id.slice(4));
+          if (!Number.isNaN(idx) && sec.getBoundingClientRect().top <= threshold) {
+            sections.push(idx);
+          }
+        }
+      }
+      send({ op: 'scroll', ratio, sections });
     });
   }, { passive: true });
 
-  const sidebarEl = document.getElementById('sidebar');
-  if (sidebarEl) {
-    sidebarEl.addEventListener('pointerleave', () => {
-      delete document.documentElement.dataset.sbQuiet;
-    });
-  }
-
+  let lastResizeW = window.innerWidth;
   window.addEventListener('resize', () => {
     requestAnimationFrame(() => {
       syncPill();
       const app = document.getElementById('app');
       if (app) fitDisplayMath(app);
-      if (!IS_ADMIN) {
-        let pinned = null;
-        try { pinned = localStorage.getItem('mathplus:sb-collapsed'); } catch {}
-        if (pinned === null) {
-          const autoCollapse = window.innerWidth > 720 && window.innerWidth < 1120;
-          if (autoCollapse) document.documentElement.dataset.sb = 'collapsed';
-          else delete document.documentElement.dataset.sb;
-          delete document.documentElement.dataset.sbQuiet;
-        }
+      const w = window.innerWidth;
+      if (w !== lastResizeW) {
+        lastResizeW = w;
+        send({ op: 'resize', viewportWidth: w });
       }
     });
   }, { passive: true });
@@ -1810,6 +2361,11 @@ async function boot() {
   });
 
   if (!IS_ADMIN) {
+    try {
+      const cachedSu = storage['mathplus:student-user'] ? JSON.parse(storage['mathplus:student-user']) : null;
+      if (cachedSu?.uid) activeStudentUid = String(cachedSu.uid);
+    } catch {}
+    runStudentSessionRestore();
     // Initialise Firebase Auth (Google Élève) + lecture/écriture directe Firestore
     initStudentFirebase({
       onAuthState: (user) => {

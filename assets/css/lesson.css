@@ -30,7 +30,6 @@ body[data-v="les"] {
 }
 body[data-v="les"] .sheet { display: none; }
 body[data-v="les"] .rp { height: 2.5px; }
-body[data-v="les"] .rp i { background: linear-gradient(90deg, var(--accent) 0%, var(--gold, var(--am)) 100%); }
 body[data-v="les"] :focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 body[data-v="les"] [tabindex="-1"]:focus { outline: 0; }
 body[data-v="learn"] {
@@ -173,6 +172,21 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 .top-meta .katex { text-transform: none; letter-spacing: 0; font-size: calc(1.18em * var(--math-scale, 1)); vertical-align: -0.02em; }
 #les .top.is-scrolled .top-meta { opacity: 1; transform: translateY(0); pointer-events: auto; }
 #les .top .cnt { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: 500 12.5px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+#les #les-pct {
+  font-variant-numeric: tabular-nums;
+  transition: color 260ms ease;
+}
+#les:is([data-stage="exploration"], [data-stage="pratique"]) #les-pct {
+  color: color-mix(in oklch, var(--ink) 78%, var(--accent));
+}
+#les[data-stage="consolide"] #les-pct {
+  color: var(--accent);
+  font-weight: 600;
+}
+#les[data-stage="maitrise"] #les-pct {
+  color: var(--ok);
+  font-weight: 600;
+}
 #les #rt {
   display: inline-flex;
   align-items: center;
@@ -200,13 +214,16 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   inset-inline-end: max(16px, calc((100vw - 820px) / 2 + 16px));
   margin: 0;
   max-height: 76dvh;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--line) 92%, var(--ink) 8%);
+  border: 1px solid color-mix(in srgb, var(--line) 88%, var(--ink) 12%);
   border-radius: 14px;
-  background: var(--surface);
+  background: light-dark(rgba(255, 255, 255, 0.98), rgba(18, 22, 38, 0.97));
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
   color: var(--ink);
   box-shadow: var(--notion-modal-shadow);
   transform-origin: top right;
@@ -229,12 +246,15 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   align-items: baseline;
   gap: 10px;
   width: 100%;
+  min-width: 0;
   padding: 8px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   text-align: start;
   font-size: 13.5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: background-color var(--dur-fast), color var(--dur-fast);
 }
@@ -1678,11 +1698,56 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 
 /* ── Sélecteur visuel de palettes dans Paramètres (#set) ────────────────── */
 .pal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0 0 12px; }
-.pal-opt { display: flex; align-items: center; gap: 7px; padding: 6.5px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font: 500 12px var(--sans); cursor: pointer; transition: border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur-fast) var(--ease-spring); }
-.pal-opt:hover { border-color: var(--accent); transform: translateY(-1px); }
-.pal-opt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-weight: 600; }
+.pal-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 12px var(--sans);
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 220ms ease,
+    box-shadow 200ms ease,
+    transform 180ms var(--ease-spring);
+}
+.pal-opt:hover {
+  border-color: var(--ink);
+  transform: translateY(-2.5px);
+  box-shadow: 0 6px 14px -8px light-dark(oklch(28% 0.04 260 / 0.24), rgba(0, 0, 0, 0.55));
+}
+.pal-opt[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 10%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--accent) 32%, transparent);
+  font-weight: 600;
+}
 .pal-swatches { display: inline-flex; gap: 3px; flex: none; }
-.pal-swatches i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.12); }
+.pal-swatches i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid oklch(40% 0.06 260 / 0.28);
+  transition: transform 180ms var(--ease-spring);
+}
+.pal-opt:hover .pal-swatches i { transform: scale(1.08); }
+
+/* ── Amélioration progressive superellipse (navigateurs modernes) ────────── */
+@supports (corner-shape: superellipse(1.35)) {
+  #les .ls-zone,
+  #les .app-correction-panel,
+  :is(#les-menu, #toc),
+  .pal-opt,
+  .btn,
+  dialog {
+    corner-shape: superellipse(var(--ui-curve, 1.35));
+    transition-property: --ui-curve, border-radius, background-color, border-color, box-shadow, transform, opacity;
+  }
+}
 
 /* ── Adaptations intelligentes par largeur de feuille (Container Queries) & Responsive ── */
 @container les-sheet (max-width: 520px) {
@@ -1723,12 +1788,19 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
     height: 48px;
     min-height: 48px;
     margin: 0 -10px 6px;
-    padding: 0 8px 0 12px;
-    gap: 5px;
+    padding: 0 8px 0 10px;
+    gap: 6px;
+  }
+  #les .top .cnt {
+    margin-inline-end: 3px;
+  }
+  #les .top .hero-lang-btn--sm {
+    height: 34px;
+    padding: 0 8px;
   }
   #les .top .ib {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
   }
   #les .revision-hero {
     margin: 14px 0 20px;
@@ -1815,7 +1887,8 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   #les .les-top-fab {
     width: 40px;
     height: 40px;
-    right: max(10px, env(safe-area-inset-right, 0px));
+    right: auto;
+    inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
     bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 10px));
   }
   .app-steps-list {

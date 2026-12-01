@@ -25,7 +25,12 @@ execSync(
   { stdio: 'inherit' }
 );
 
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js']) {
+execSync(
+  'npx --yes esbuild assets/js/fleck-worklet.js --minify --outfile=assets/min/fleck-worklet.js',
+  { stdio: 'inherit' }
+);
+
+for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
 }

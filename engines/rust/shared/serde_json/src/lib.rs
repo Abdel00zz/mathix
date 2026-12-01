@@ -7,11 +7,25 @@ use std::ops::Index;
 
 pub type Map<K, V> = BTreeMap<K, V>;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug)]
 pub enum Number {
     Int(i64),
     UInt(u64),
     Float(f64),
+}
+
+impl PartialEq for Number {
+    fn eq(&self, other: &Self) -> bool {
+        match (*self, *other) {
+            (Number::Int(a), Number::Int(b)) => a == b,
+            (Number::UInt(a), Number::UInt(b)) => a == b,
+            (Number::Int(a), Number::UInt(b)) => a >= 0 && (a as u64) == b,
+            (Number::UInt(a), Number::Int(b)) => b >= 0 && a == (b as u64),
+            (Number::Float(a), Number::Float(b)) => a == b,
+            (Number::Float(f), Number::Int(i)) | (Number::Int(i), Number::Float(f)) => f == (i as f64),
+            (Number::Float(f), Number::UInt(u)) | (Number::UInt(u), Number::Float(f)) => f == (u as f64),
+        }
+    }
 }
 
 impl Number {

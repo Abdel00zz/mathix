@@ -1,4 +1,4 @@
-import { verifyAdminRequest } from './_auth.js';
+import { verifyAdminRequest, verifyStudentRequest } from './_auth.js';
 import { ADMIN_WRITE_NS, isPlainObject, isValidStudentId } from './_crdt.js';
 import { extractFirebaseToken, verifyFirebaseIdToken } from './_firebase.js';
 import {
@@ -49,14 +49,16 @@ export default async function handler(req, res) {
 
       const rawFbToken = extractFirebaseToken(req);
       const fbUser = rawFbToken ? await verifyFirebaseIdToken(rawFbToken) : null;
-      const snap = await getStudentSyncSnapshot(studentId, { sincePub: since, sinceSt: stSince, fbUser });
+      const phoneUser = fbUser ? null : await verifyStudentRequest(req);
+      const snap = await getStudentSyncSnapshot(studentId, { sincePub: since, sinceSt: stSince, fbUser, phoneUser });
+      const activeUid = fbUser?.uid || phoneUser?.uid || null;
       return res.status(200).json({
         ok: true,
         backend: 'vercel',
         persistence: persistenceMode,
         scope: 'student',
-        authenticated: Boolean(fbUser),
-        uid: fbUser?.uid || null,
+        authenticated: Boolean(fbUser || phoneUser),
+        uid: activeUid,
         ...snap,
       });
     }
@@ -88,18 +90,20 @@ export default async function handler(req, res) {
 
       const rawFbToken = extractFirebaseToken(req, body);
       const fbUser = rawFbToken ? await verifyFirebaseIdToken(rawFbToken) : null;
-      const studentId = fbUser?.uid || String(body?.studentId || '').trim();
-      if (!fbUser && !isValidStudentId(studentId)) {
+      const phoneUser = fbUser ? null : await verifyStudentRequest(req);
+      const studentId = fbUser?.uid || phoneUser?.uid || String(body?.studentId || '').trim();
+      if (!fbUser && !phoneUser && !isValidStudentId(studentId)) {
         return res.status(400).json({ ok: false, error: 'Identifiant élève invalide' });
       }
 
       const merged = await mergeStudentSync(studentId, namespaces, events, {
         fbUser,
+        phoneUser,
         reset: Boolean(body?.reset),
       });
       const sincePub = Math.max(0, Number(body?.sincePub) || 0);
       const pubSnap = sincePub < merged.pubRev
-        ? await getStudentSyncSnapshot(studentId, { sincePub: 0, sinceSt: merged.stRev, fbUser })
+        ? await getStudentSyncSnapshot(studentId, { sincePub: 0, sinceSt: merged.stRev, fbUser, phoneUser })
         : null;
 
       return res.status(200).json({
@@ -107,8 +111,8 @@ export default async function handler(req, res) {
         backend: 'vercel',
         persistence: persistenceMode,
         scope: 'student',
-        authenticated: Boolean(fbUser),
-        uid: fbUser?.uid || null,
+        authenticated: Boolean(fbUser || phoneUser),
+        uid: fbUser?.uid || phoneUser?.uid || null,
         updated: merged.updated,
         rev: merged.pubRev,
         stRev: merged.stRev,

@@ -4,7 +4,7 @@
 
 use serde_json::{json, Value};
 
-use crate::html::{dir_of_path, esc, esc_attr, format_class_name, icon};
+use crate::html::{dir_of_path, esc, esc_attr, format_class_name, icon, lang_toggle_button};
 use crate::math_html::{
     media_by_anchor, render_content_with_item_figures, render_inline_title, render_math,
     render_math_inline, render_structured_solution, without_anchor, wrap_with_media,
@@ -41,6 +41,10 @@ pub struct RevisionState {
     pub focus_step_mode: bool,
     pub focus_nav: Vec<FocusBlockNav>,
     pub focus_open: bool,
+    pub last_blank_at: u64,
+    pub last_activity_at: u64,
+    pub pending_active_sec: u32,
+    pub dom_blank_counts: std::collections::BTreeMap<usize, usize>,
 }
 
 impl Default for RevisionState {
@@ -67,6 +71,10 @@ impl Default for RevisionState {
             focus_step_mode: true,
             focus_nav: Vec::new(),
             focus_open: false,
+            last_blank_at: 0,
+            last_activity_at: 0,
+            pending_active_sec: 0,
+            dom_blank_counts: std::collections::BTreeMap::new(),
         }
     }
 }
@@ -478,25 +486,30 @@ pub fn render_revision_view(
         }
     }
 
-    // Lexique (if present)
+    let is_ar = store.is_ar();
+    // Lexique bilingue FR/AR (if present)
     let lexique_html = if let Some(lex) = doc.get("lexique").or_else(|| doc.get("glossary")).and_then(Value::as_array) {
         if !lex.is_empty() {
             let items: String = lex
                 .iter()
                 .map(|it| {
                     let term = it["term"].as_str().or_else(|| it["fr"].as_str()).unwrap_or("");
-                    let ar = it["ar"].as_str().unwrap_or("");
+                    let ar = it["ar"]
+                        .as_str()
+                        .or_else(|| it["arabic"].as_str())
+                        .unwrap_or("");
                     let def = it["definition"].as_str().or_else(|| it["desc"].as_str()).unwrap_or("");
                     format!(
-                        r##"<div class="lex-item"><div class="lex-hd"><strong>{}</strong>{}</div>{}</div>"##,
+                        r##"<div class="lex-item"><div class="lex-hd"><strong class="lex-term">{}</strong>{}</div>{}</div>"##,
                         render_inline_title(term),
-                        if ar.is_empty() { String::new() } else { format!(r##"<span class="lex-ar" dir="rtl">{}</span>"##, esc(ar)) },
+                        if ar.is_empty() { String::new() } else { format!(r##"<span class="lex-ar ar-auto" dir="rtl" lang="ar">{}</span>"##, esc(ar)) },
                         if def.is_empty() { String::new() } else { format!(r##"<div class="lex-def">{}</div>"##, render_math_inline(def)) },
                     )
                 })
                 .collect();
+            let lex_title = if is_ar { "المعجم الرياضي · Lexique" } else { "Lexique" };
             format!(
-                r##"<section class="ls-zone"><header class="section-header"><h2 class="lh"><span class="lh-t">Lexique</span></h2></header><div class="section-body"><div class="lex-grid">{items}</div></div></section>"##
+                r##"<section class="ls-zone" id="les-lexique"><header class="section-header"><h2 class="lh"><span class="lh-t ar-auto">{lex_title}</span></h2></header><div class="section-body"><div class="lex-grid">{items}</div></div></section>"##
             )
         } else {
             String::new()
@@ -505,6 +518,12 @@ pub fn render_revision_view(
         String::new()
     };
 
+    let lang_btn = lang_toggle_button(is_ar, "hero-lang-btn--sm");
+    let toc_lbl = if is_ar { "الفهرس" } else { "Sommaire" };
+    let app_lbl = if is_ar { "المظهر" } else { "Apparence" };
+    let done_btn_lbl = if is_ar { "تحديد الدرس كمقروء (100%)" } else { "Marquer la fiche comme lue (100%)" };
+    let back_prog_lbl = if is_ar { "العودة إلى البرنامج" } else { "Retour au programme" };
+
     let th = store.theme();
     let seg_idx = match th { "light" => 0, "dark" => 1, _ => 2 };
     let th_state = match th {
@@ -512,7 +531,21 @@ pub fn render_revision_view(
         "dark" => "Sombre".into(),
         _ => "Clair".into(),
     };
-    let rev_pct = store.revision_pct(&st.class_id, &st.chapter_id, Some(&st.path));
+    let dom_counts_opt = if st.dom_blank_counts.is_empty() {
+        None
+    } else {
+        Some(&st.dom_blank_counts)
+    };
+    let topo = json_engine::pedagogy::extract_sheet_topology(doc, &st.path, dom_counts_opt);
+    let signals = store.revision_signals(&st.class_id, &st.chapter_id, &st.path);
+    let revealed = store.revealed_blanks_for_sheet(&st.class_id, &st.chapter_id, &st.path);
+    let legacy_floor = store.revision_pct(&st.class_id, &st.chapter_id, Some(&st.path));
+    let assessment = json_engine::pedagogy::evaluate_revision_progress(&topo, &signals, &revealed, legacy_floor);
+    let rev_pct = assessment.pct;
+    let blanks_pct = assessment.blanks_weighted_pct;
+    let stage_attr = esc_attr(assessment.mastery_stage);
+    let pct_tip = esc_attr(&assessment.summary_tooltip);
+    let sheet_hash_attr = esc_attr(&topo.sheet_hash);
     let back_href = if is_problem {
         format!("#/eleve/{}?tab=problemes", esc_attr(&st.class_id))
     } else {
@@ -525,14 +558,15 @@ pub fn render_revision_view(
     let paper_attr = if st.seyes && !is_problem { "seyes" } else { "plain" };
 
     format!(
-        r##"<div class="rp no-print"><i id="les-prog" style="width:{rev_pct}%"></i></div>
-        <main class="{page_cls}" id="les" data-paper="{paper_attr}" style="font-size:{zoom}%">
+        r##"<div class="rp no-print" data-brain="1" data-stage="{stage_attr}" style="--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{rev_pct}" aria-label="{pct_tip}"><i id="les-prog"></i></div>
+        <main class="{page_cls}" id="les" data-paper="{paper_attr}" data-stage="{stage_attr}" data-sheet-hash="{sheet_hash_attr}" style="font-size:{zoom}%;--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}">
           <header class="top no-print">
             <a class="ib" href="{back_href}" aria-label="Retour au programme" title="Retour">{ico_back}</a>
             <span class="top-meta">{title_inline}</span>
             <span class="cnt">
               <span id="rt">~{minutes} min</span>
-              <span id="les-pct">{rev_pct}%</span>
+              <span id="les-pct" title="{pct_tip}" aria-label="{pct_tip}">{rev_pct}%</span>
+              {lang_btn}
               {toc_btn}
               <button type="button" class="ib" id="les-menu-btn" popovertarget="les-menu" aria-label="Options de lecture" title="Options">{ico_more}</button>
             </span>
@@ -540,7 +574,7 @@ pub fn render_revision_view(
 
           <div id="toc" popover>
             <div style="display:flex;align-items:center;justify-content:space-between">
-              <p class="ctx">Sommaire</p>
+              <p class="ctx ar-auto">{toc_lbl}</p>
               <button type="button" class="ib" popovertarget="toc" popovertargetaction="hide" aria-label="Fermer">{ico_x}</button>
             </div>
             {toc_items}
@@ -548,7 +582,7 @@ pub fn render_revision_view(
 
           <div id="les-menu" popover>
             <div class="les-menu__head">
-              <p class="ctx">Apparence</p>
+              <p class="ctx ar-auto">{app_lbl}</p>
               <span class="les-menu__state" id="les-theme-state">{th_state}</span>
             </div>
             <div class="les-theme-seg" id="les-theme-seg" role="radiogroup" aria-label="Thème" style="--seg-idx:{seg_idx}">
@@ -584,8 +618,8 @@ pub fn render_revision_view(
 
           <footer class="les-footer no-print">
             <div class="row" style="margin-bottom:10px">
-              <button type="button" class="btn primary" data-action="rev-mark-done">{ico_chk} Marquer la fiche comme lue (100%)</button>
-              <a class="btn" href="{back_href}">Retour au programme</a>
+              <button type="button" class="btn primary ar-auto" data-action="rev-mark-done">{ico_chk} {done_btn_lbl}</button>
+              <a class="btn ar-auto" href="{back_href}">{back_prog_lbl}</a>
             </div>
             <p class="les-footer__meta">{cls_name} · ~{minutes} min de lecture</p>
           </footer>
@@ -1141,7 +1175,7 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
           </header>
           <div class="focus-dlg__body{stepping_cls}">
             {title_html}
-            <div class="focus-dlg__content">{stmt_html}{sol_wrap}{extra_html}</div>
+            <div class="focus-dlg__content" data-focus-blk-idx="{focus_blk_idx}">{stmt_html}{sol_wrap}{extra_html}</div>
             {tap_hint}
           </div>
           <footer class="focus-dlg__foot">
@@ -1153,6 +1187,7 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
         badge = esc(&st.focus_badge),
         ico_x = icon("xmark", 18, ""),
         stepping_cls = if is_step_mode && cur + 1 < total { " is-stepping" } else { "" },
+        focus_blk_idx = st.focus_blk_idx,
         extra_html = st.focus_extra_html,
     )
 }

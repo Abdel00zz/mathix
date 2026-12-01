@@ -1,366 +1,307 @@
 {
   "header": {
-    "title": "Calcul intégral",
-    "subtitle": "Calculer une intégrale, interpréter une aire et appliquer les méthodes classiques",
-    "context": "2e Baccalauréat scientifique"
+    "title": "Nombres complexes · Révision Express",
+    "subtitle": "Cours clair en 9 parties (I à IX) et exercices guidés pour le 2BAC",
+    "context": "2BAC Sciences · Fiche de révision"
   },
-  "lexique": [
-    {"term":"Intégrale","arabic":"تكامل","category":"concept","symbol":"\\int_a^b f(x)\\,dx","definition":"Nombre qui mesure une accumulation, notamment une aire algébrique.","variants":["intégrales"]},
-    {"term":"Primitive","arabic":"دالة أصلية","category":"concept","definition":"Fonction dont la dérivée est la fonction à intégrer.","variants":["primitives"]},
-    {"term":"Intervalle d'intégration","arabic":"مجال التكامل","category":"concept","definition":"Intervalle fermé sur lequel on calcule une intégrale.","variants":["sur l'intervalle"]},
-    {"term":"Bornes d'intégration","arabic":"حدود التكامل","category":"concept","definition":"Valeurs qui délimitent l'intervalle d'une intégrale définie.","variants":["borne inférieure","borne supérieure"]},
-    {"term":"Aire algébrique","arabic":"مساحة جبرية","category":"concept","definition":"Aire comptée avec un signe selon la position par rapport à l'axe des abscisses.","variants":["aire sous la courbe","aires algébriques"]},
-    {"term":"Linéarité","arabic":"خطية","category":"concept","definition":"Propriété qui permet de séparer une somme et de sortir un coefficient d'une intégrale.","variants":["linéarité de l'intégrale"]},
-    {"term":"Relation de Chasles","arabic":"علاقة شال","category":"concept","definition":"Propriété qui découpe une intégrale sur deux intervalles successifs.","variants":["Chasles"]},
-    {"term":"Intégration par parties","arabic":"التكامل بالتجزئة","category":"concept","definition":"Méthode qui transforme l'intégrale d'un produit à l'aide de dérivées et primitives.","variants":["IPP"]},
-    {"term":"Valeur moyenne","arabic":"القيمة المتوسطة","category":"concept","definition":"Valeur constante ayant la même intégrale qu'une fonction sur un intervalle.","variants":["valeur moyenne d'une fonction"]},
-    {"term":"Fonction intégrable","arabic":"دالة قابلة للتكامل","category":"concept","definition":"Fonction pour laquelle l'intégrale sur l'intervalle considéré est définie.","variants":["intégrable"]},
-    {"term":"Changement de variable","arabic":"تغيير المتغير","category":"concept","definition":"Transformation qui simplifie une intégrale en remplaçant la variable.","variants":["substitution"]}
-  ],
   "sections": [
     {
-      "id": "intro",
+      "id": "cplx-la-intro",
       "category": "course",
-      "title": "Introduction",
+      "title": "",
       "blocks": [
         {
           "type": "text",
-          "content": "Dans ce chapitre, on apprend à calculer des grandeurs accumulées : une aire, une valeur moyenne ou un volume de révolution. L’idée centrale est de relier une \\textbf{intégrale} à une \\textbf{primitive}, puis de choisir la bonne technique selon la forme de la fonction."
-        },
-        {
-          "type": "remark",
-          "content": "\\textbf{Fil conducteur :} calculer une intégrale demande toujours trois réflexes : vérifier la \\textbf{continuité}, trouver une \\textbf{primitive} adaptée, puis utiliser correctement les \\textbf{bornes}."
+          "content": "Dans $\\mathbb{R}$, l'équation $x^2 + 1 = 0$ n'a pas de solution. Ce chapitre construit les nombres complexes pour résoudre ce problème, puis montre comment ils transforment la géométrie en calculs simples."
         }
       ]
     },
     {
-      "id": "definition_integrale",
+      "id": "cplx-la-algebrique",
       "category": "course",
-      "title": "Intégrale d’une fonction continue",
+      "title": "Qu'est-ce qu'un nombre complexe sous forme algébrique ?",
       "blocks": [
         {
           "type": "text",
-          "content": "On commence par donner le sens calculatoire de l’intégrale. Cette définition permet de transformer un calcul d’intégrale en calcul de primitive."
+          "content": "Pour résoudre $x^2 = -1$, on introduit un nouveau nombre $i$ tel que $i^2 = -1$. L'objectif ici est d'écrire tout nombre complexe sous forme algébrique $z = a + ib$ et de savoir calculer avec."
         },
         {
+          "uid": "cplx-la-def-01",
           "type": "definition",
-          "title": "Que signifie \\mathqst{\\displaystyle\\int_a^b f(x)\\,dx}",
-          "content": "Soit $f$ une fonction \\textbf{continue} sur un intervalle $I$, et soient $a$ et $b$ deux éléments de $I$.\\par\\smallskip On appelle \\textbf{intégrale de $f$ de $a$ à $b$} le nombre réel :\\par\\smallskip $$\\boxed{\\displaystyle\\int_a^b f(x)\\,dx=F(b)-F(a)}$$ où $F$ est une primitive quelconque de $f$ sur $I$."
-        },
-        {
-          "type": "property",
-          "title": "Comment \\mathqst{écrire le calcul avec les bornes}",
-          "content": "Si $F$ est une primitive de $f$ sur $I$, alors :\\par\\smallskip $$\\boxed{\\displaystyle\\int_a^b f(x)\\,dx=\\left[F(x)\\right]_a^b=F(b)-F(a)}$$\\par\\smallskip La variable d’intégration est \\textbf{muette} : $$\\displaystyle\\int_a^b f(x)\\,dx=\\int_a^b f(t)\\,dt=\\int_a^b f(u)\\,du.$$"
+          "title": "Comment écrire et calculer avec \\mathqst{la forme algébrique $z = a + ib$} ?",
+          "content": "Tout nombre complexe $z \\in \\mathbb{C}$ s'écrit d'une seule façon sous sa \\textbf{forme algébrique} :$$\\boxed{z = a + ib \\quad \\text{avec } a, b \\in \\mathbb{R} \\text{ et } i^2 = -1}$$On appelle $a = \\operatorname{Re}(z)$ sa \\textbf{partie réelle} et $b = \\operatorname{Im}(z)$ sa \\textbf{partie imaginaire}.\\begin{itemize}\\item \\textbf{Cas particuliers :} $z$ est réel si $b = 0$ ; $z$ est imaginaire pur ($z \\in i\\mathbb{R}$) si $a = 0$.\\item \\textbf{Égalité :} $a + ib = a' + ib' \\iff a = a' \\text{ et } b = b'$.\\item \\textbf{Inverse} ($z \\neq 0$) : pour enlever $i$ au dénominateur, on multiplie en haut et en bas par $a - ib$ :$$\\frac{1}{a + ib} = \\frac{a - ib}{a^2 + b^2}$$\\end{itemize}"
         },
         {
           "type": "warning",
-          "content": "Un piège à éviter absolument : le symbole $dx$ ne se supprime pas. Il indique la variable d’intégration et aide à choisir la primitive correcte."
+          "content": "Attention, la partie imaginaire de $z = 5 + 7i$ est le réel $7$, et non $7i$ : ne mettez jamais $i$ dans $\\operatorname{Im}(z)$."
         },
         {
-          "type": "method",
-          "title": "Comment \\mathqst{calculer une intégrale par primitive}",
-          "content": "Vérifier d’abord que la fonction est \\textbf{continue} sur l’intervalle d’intégration. Chercher ensuite une \\textbf{primitive} $F$ de la fonction. Appliquer enfin la formule $F(b)-F(a)$.\\par\\smallskip \\textbf{Astuce :} retenir la phrase : \\textbf{continuité, primitive, bornes}."
+          "type": "cela_permet_de",
+          "content": [
+            "Lire directement la partie réelle $a$ et la partie imaginaire $b$ d'un complexe ;",
+            "Additionner, multiplier et diviser deux nombres complexes ;",
+            "Trouver des réels inconnus en comparant deux nombres complexes égaux."
+          ]
         },
         {
+          "uid": "cplx-la-app-01",
           "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale polynomiale} : $\\displaystyle\\int_{-2}^{2}x^2\\,dx$.}\\par\\smallskip La fonction $x\\mapsto x^2$ est continue sur $\\mathbb{R}$, donc elle est continue sur $[-2,2]$. Une primitive de $x^2$ est $\\displaystyle F(x)=\\frac{x^3}{3}$.\\par\\smallskip\\begin{align*}\\int_{-2}^{2}x^2\\,dx&=\\left[\\frac{x^3}{3}\\right]_{-2}^{2}\\\\&=\\frac{2^3}{3}-\\frac{(-2)^3}{3}\\\\&=\\frac{8}{3}+\\frac{8}{3}\\\\&=\\boxed{\\blank{\\frac{16}{3}}}.\n\\end{align*}\\par\\smallskip Le résultat est positif, ce qui est cohérent car $x^2\\geq 0$ sur $[-2,2]$."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale logarithmique} : $\\displaystyle\\int_{1}^{e}\\frac{1}{x}\\,dx$.}\\par\\smallskip Sur $[1,e]$, on a $x>0$, donc la fonction $x\\mapsto \\frac{1}{x}$ est continue. Sa primitive naturelle est $x\\mapsto \\ln x$.\\par\\smallskip\\begin{align*}\\int_{1}^{e}\\frac{1}{x}\\,dx&=\\left[\\ln x\\right]_{1}^{e}\\\\&=\\ln(e)-\\ln(1)\\\\&=\\blank{1}-\\blank{0}\\\\&=\\boxed{\\blank{1}}.\n\\end{align*}\\par\\smallskip Ici, les bornes $1$ et $e$ sont choisies pour utiliser directement $\\ln(e)=1$."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale avec racine} : $\\displaystyle\\int_{1}^{2}\\sqrt{x}\\,dx$.}\\par\\smallskip On écrit $\\sqrt{x}=x^{\\frac12}$. Une primitive de $x^{\\frac12}$ sur $]0,+\\infty[$ est $\\displaystyle\\frac{x^{\\frac32}}{\\frac32}=\\frac{2}{3}x^{\\frac32}$.\\par\\smallskip\\begin{align*}\\int_{1}^{2}\\sqrt{x}\\,dx&=\\left[\\frac{2}{3}x^{\\frac32}\\right]_{1}^{2}\\\\&=\\frac{2}{3}\\cdot 2^{\\frac32}-\\frac{2}{3}\\cdot 1^{\\frac32}\\\\&=\\frac{2}{3}\\left(2\\sqrt{2}-1\\right)\\\\&=\\boxed{\\blank{\\frac{2}{3}(2\\sqrt{2}-1)}}.\n\\end{align*}\\par\\smallskip La puissance $\\frac32$ vient de la règle : on ajoute $1$ à l’exposant."
+          "difficulty": 1,
+          "content": "\\qst{Écrivons sous forme algébrique $z_1 = (2 + 3i)(-1 + i)$ et $z_2 = \\dfrac{1 + i}{1 - i}$.}\\par\\smallskip Pour $z_1$, on développe puis on remplace $i^2$ par $-1$ :\\begin{align*}z_1 &= -2 + 2i - 3i + 3i^2 \\\\&= -2 - i + 3(\\blank{-1}) = \\blank{-5 - i}\\end{align*}Pour $z_2$, on multiplie le numérateur et le dénominateur par $(1 + i)$ :\\begin{align*}z_2 &= \\frac{(1 + i)(1 + i)}{(1 - i)(1 + i)} = \\frac{1 + 2i + i^2}{1^2 + 1^2} = \\frac{\\blank{2i}}{2} = \\blank{i}\\end{align*}On obtient :$$\\boxed{z_1 = -5 - i \\qquad \\text{et} \\qquad z_2 = i}$$"
         }
       ]
     },
     {
-      "id": "proprietes_integrales",
+      "id": "cplx-la-geometrie",
       "category": "course",
-      "title": "Propriétés de base des intégrales",
+      "title": "Où placer un nombre complexe dans le plan ?",
       "blocks": [
         {
           "type": "text",
-          "content": "Après la définition, on utilise les propriétés pour simplifier les calculs. Ces règles permettent de changer l’ordre des bornes, de découper un intervalle et de séparer une somme."
+          "content": "Maintenant que chaque complexe s'écrit $z = a + ib$, on peut l'associer au point $M(a, b)$ dans un repère orthonormé direct $(O \\,;\\, \\overrightarrow{e_1}, \\overrightarrow{e_2})$. L'objectif est de traduire les vecteurs, l'alignement et le cercle par des calculs sur les affixes."
         },
         {
+          "uid": "cplx-la-prop-01",
           "type": "property",
-          "title": "Comment \\mathqst{utiliser les bornes et la relation de Chasles}",
-          "content": "Soit $f$ une fonction continue sur un intervalle $I$, et soient $a$, $b$ et $c$ trois éléments de $I$. On a :\\par\\smallskip $$\\boxed{\\displaystyle\\int_a^a f(x)\\,dx=0}$$ $$\\boxed{\\displaystyle\\int_a^b f(x)\\,dx=-\\int_b^a f(x)\\,dx}$$ $$\\boxed{\\displaystyle\\int_a^b f(x)\\,dx=\\int_a^c f(x)\\,dx+\\int_c^b f(x)\\,dx}$$"
+          "title": "Quelles formules relient \\mathqst{les affixes aux vecteurs, à l'alignement et au cercle} ?",
+          "content": "Soient $A(z_A)$, $B(z_B)$, $C(z_C)$ et $D(z_D)$ des points du plan complexe :\\begin{itemize}\\item \\textbf{Vecteur $\\overrightarrow{AB}$ :} $z_{\\overrightarrow{AB}} = z_B - z_A$ (arrivée moins départ).\\item \\textbf{Milieu $I$ de $[AB]$ :} $z_I = \\dfrac{z_A + z_B}{2}$.\\item \\textbf{Points alignés :} $A, B, C$ sont alignés $\\iff \\dfrac{z_B - z_A}{z_C - z_A} \\in \\mathbb{R}$.\\item \\textbf{Points sur un même cercle (cocycliques) :} $A, B, C, D$ (non alignés) sont sur un même cercle $\\iff \\dfrac{z_A - z_B}{z_C - z_B} \\times \\dfrac{z_C - z_D}{z_A - z_D} \\in \\mathbb{R}$.\\end{itemize}"
         },
         {
-          "type": "property",
-          "title": "Comment \\mathqst{intégrer une somme et un multiple}",
-          "content": "Soient $f$ et $g$ deux fonctions continues sur $[a,b]$, et soit $\\alpha\\in\\mathbb{R}$. Par \\textbf{linéarité} :\\par\\smallskip $$\\boxed{\\displaystyle\\int_a^b (f+g)(x)\\,dx=\\int_a^b f(x)\\,dx+\\int_a^b g(x)\\,dx}$$ $$\\boxed{\\displaystyle\\int_a^b (\\alpha f)(x)\\,dx=\\alpha\\int_a^b f(x)\\,dx}$$"
+          "type": "cela_permet_de",
+          "content": [
+            "Calculer l'affixe d'un vecteur, d'un milieu ou du sommet d'un parallélogramme ;",
+            "Montrer que trois points sont alignés ;",
+            "Montrer que quatre points sont sur un même cercle."
+          ]
         },
         {
-          "type": "method",
-          "title": "Comment \\mathqst{découper une intégrale avec une valeur absolue}",
-          "content": "Repérer les points où l’expression à l’intérieur de la valeur absolue peut changer de signe. Découper l’intervalle avec la \\textbf{relation de Chasles}. Remplacer ensuite $|u(x)|$ par $u(x)$ quand $u(x)\\geq0$, et par $-u(x)$ quand $u(x)\\leq0$.\\par\\smallskip \\textbf{Astuce :} valeur absolue signifie souvent \\textbf{tableau de signe avant intégration}."
-        },
-        {
+          "uid": "cplx-la-app-02",
           "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale avec valeur absolue} : $\\displaystyle\\int_{-1}^{2}|x^3|\\,dx$.}\\par\\smallskip Le signe de $x^3$ est celui de $x$. Ainsi $x^3\\leq0$ sur $[-1,0]$ et $x^3\\geq0$ sur $[0,2]$.\\par\\smallskip On enlève donc la valeur absolue en découpant :\\par\\smallskip\\begin{align*}\\int_{-1}^{2}|x^3|\\,dx&=\\int_{-1}^{0}(-x^3)\\,dx+\\int_{0}^{2}x^3\\,dx\\\\&=\\left[-\\frac{x^4}{4}\\right]_{-1}^{0}+\\left[\\frac{x^4}{4}\\right]_{0}^{2}\\\\&=\\left(0+\\frac{1}{4}\\right)+\\left(\\frac{16}{4}-0\\right)\\\\&=\\frac14+4\\\\&=\\boxed{\\blank{\\frac{17}{4}}}.\n\\end{align*}\\par\\smallskip Le découpage en $0$ est obligatoire car $x^3$ change de signe en $0$."
-        },
-        {
-          "type": "warning",
-          "content": "Restez vigilant sur ce point : il ne faut pas écrire directement $\\displaystyle\\int |x^3|\\,dx=\\left|\\int x^3\\,dx\\right|$. Cette égalité est fausse en général."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale par linéarité} : $\\displaystyle\\int_{0}^{2}(3e^x-4x)\\,dx$.}\\par\\smallskip La fonction $x\\mapsto 3e^x-4x$ est continue sur $\\mathbb{R}$. On utilise la linéarité pour séparer les deux termes.\\par\\smallskip\\begin{align*}\\int_0^2(3e^x-4x)\\,dx&=3\\int_0^2 e^x\\,dx-4\\int_0^2x\\,dx\\\\&=3\\left[e^x\\right]_0^2-4\\left[\\frac{x^2}{2}\\right]_0^2\\\\&=3(e^2-1)-4\\cdot2\\\\&=3e^2-3-8\\\\&=\\boxed{\\blank{3e^2-11}}.\n\\end{align*}\\par\\smallskip La linéarité sert ici à éviter une primitive écrite trop vite."
-        },
-        {
-          "type": "property",
-          "title": "Comment \\mathqst{comparer des intégrales}",
-          "content": "Soient $f$ et $g$ deux fonctions continues sur $[a,b]$ avec $a\\leq b$.\\par\\smallskip $$\\begin{array}{c|c}\\text{Hypothèse sur }[a,b] & \\text{Conclusion}\\\\ \\hline f(x)\\geq0 & \\displaystyle\\int_a^b f(x)\\,dx\\geq0\\\\ f(x)\\leq0 & \\displaystyle\\int_a^b f(x)\\,dx\\leq0\\\\ f(x)\\geq g(x)&\\displaystyle\\int_a^b f(x)\\,dx\\geq\\int_a^b g(x)\\,dx\\\\ \\end{array}$$\\par\\smallskip On a aussi : $$\\boxed{\\displaystyle\\left|\\int_a^b f(x)\\,dx\\right|\\leq\\int_a^b |f(x)|\\,dx}$$"
-        },
-        {
-          "type": "warning",
-          "content": "Un piège de logique à ne pas laisser passer : si $\\displaystyle\\int_a^b f(x)\\,dx\\geq0$, cela ne prouve pas que $f(x)\\geq0$ sur $[a,b]$. Une intégrale positive peut venir d’une compensation entre zones positives et négatives."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Utilisons une \\textbf{comparaison} pour encadrer une intégrale : $\\displaystyle\\int_0^1\\frac{x^2}{x+1}\\,dx$.}\\par\\smallskip Pour $x\\in[0,1]$, on a $1\\leq x+1\\leq2$. Comme $x^2\\geq0$, on obtient :\\par\\smallskip $$\\frac{x^2}{2}\\leq\\frac{x^2}{x+1}\\leq x^2.$$\\par\\smallskip En intégrant membre à membre sur $[0,1]$ :\\par\\smallskip\\begin{align*}\\int_0^1\\frac{x^2}{2}\\,dx&\\leq\\int_0^1\\frac{x^2}{x+1}\\,dx\\leq\\int_0^1x^2\\,dx\\\\\\left[\\frac{x^3}{6}\\right]_0^1&\\leq\\int_0^1\\frac{x^2}{x+1}\\,dx\\leq\\left[\\frac{x^3}{3}\\right]_0^1.\n\\end{align*}\\par\\smallskip Donc :\\par\\smallskip $$\\boxed{\\blank{\\frac16}\\leq\\displaystyle\\int_0^1\\frac{x^2}{x+1}\\,dx\\leq\\blank{\\frac13}}.$$"
+          "difficulty": 2,
+          "content": "\\qst{On donne les points $A(2i)$, $B(1 - i)$ et $C(3)$. Déterminons l'affixe du vecteur $\\overrightarrow{AB}$, l'affixe du point $D$ tel que $ABCD$ soit un parallélogramme, et l'affixe du milieu $I$ de $[AC]$.}\\par\\smallskip 1. Pour le vecteur $\\overrightarrow{AB}$ :$$z_{\\overrightarrow{AB}} = z_B - z_A = (1 - i) - 2i = \\blank{1 - 3i}$$2. $ABCD$ est un parallélogramme si $\\overrightarrow{AB} = \\overrightarrow{DC}$, donc $z_B - z_A = z_C - z_D$. On isole $z_D$ :\\begin{align*}z_D &= z_C - (z_B - z_A) \\\\&= 3 - (1 - 3i) = \\blank{2 + 3i}\\end{align*}3. Le milieu $I$ de $[AC]$ a pour affixe :$$z_I = \\frac{z_A + z_C}{2} = \\frac{2i + 3}{2} = \\blank{\\frac{3}{2} + i}$$On obtient :$$\\boxed{z_{\\overrightarrow{AB}} = 1 - 3i, \\quad z_D = 2 + 3i, \\quad z_I = \\frac{3}{2} + i}$$"
         }
       ]
     },
     {
-      "id": "primitives_usuelles",
+      "id": "cplx-la-conjugue",
       "category": "course",
-      "title": "Choisir une primitive adaptée",
+      "title": "À quoi sert le conjugué $\\overline{z}$ d'un nombre complexe ?",
       "blocks": [
         {
           "type": "text",
-          "content": "Le calcul intégral dépend surtout de la reconnaissance des formes. Plus on reconnaît vite la primitive, plus le calcul devient court et sûr."
+          "content": "Pour simplifier un quotient ou étudier la symétrie par rapport à l'axe réel, on utilise le conjugué $\\overline{z}$. L'objectif est de reconnaître vite si un nombre est réel ou imaginaire pur sans tout développer."
         },
         {
-          "type": "property",
-          "title": "Quelles sont les \\mathqst{primitives usuelles à reconnaître}",
-          "content": "Les primitives suivantes sont les plus utilisées :\\par\\smallskip $$\\begin{array}{c|c}\\text{Fonction }f(x)&\\text{Une primitive }F(x)\\\\ \\hline a&ax\\\\ x^n\\;(n\\neq-1)&\\displaystyle\\frac{x^{n+1}}{n+1}\\\\ \\displaystyle\\frac1x&\\ln|x|\\\\ e^x&e^x\\\\ \\cos(ax+b)&\\displaystyle\\frac1a\\sin(ax+b)\\\\ \\sin(ax+b)&\\displaystyle-\\frac1a\\cos(ax+b)\\\\ \\displaystyle\\frac{u'(x)}{u(x)}&\\ln|u(x)|\\\\ u'(x)e^{u(x)}&e^{u(x)}\\\\ u'(x)u(x)^r&\\displaystyle\\frac{u(x)^{r+1}}{r+1}\\;(r\\neq-1)\\end{array}$$"
-        },
-        {
-          "type": "method",
-          "title": "Comment \\mathqst{reconnaître une forme composée}",
-          "content": "Chercher d’abord une fonction intérieure $u(x)$. Vérifier ensuite si son dérivé $u'(x)$ apparaît, éventuellement à un facteur constant près. Si oui, utiliser une primitive composée.\\par\\smallskip \\textbf{Astuce mnémotechnique :} quand on voit $\\frac{u'}{u}$, on pense \\textbf{logarithme}; quand on voit $u'e^u$, on pense \\textbf{exponentielle}; quand on voit $u'u^r$, on pense \\textbf{puissance}."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale de type logarithme} : $\\displaystyle\\int_0^1\\frac{2x+1}{x^2+x+1}\\,dx$.}\\par\\smallskip On reconnaît $u(x)=x^2+x+1$. Alors $u'(x)=2x+1$, exactement le numérateur.\\par\\smallskip\\begin{align*}\\int_0^1\\frac{2x+1}{x^2+x+1}\\,dx&=\\left[\\ln(x^2+x+1)\\right]_0^1\\\\&=\\ln(3)-\\ln(1)\\\\&=\\boxed{\\blank{\\ln 3}}.\n\\end{align*}\\par\\smallskip Le dénominateur est strictement positif sur $[0,1]$, donc le logarithme est bien défini."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale avec racine composée} : $\\displaystyle\\int_{-2}^{1}\\frac{1}{\\sqrt{x+3}}\\,dx$.}\\par\\smallskip On écrit $\\displaystyle\\frac{1}{\\sqrt{x+3}}=(x+3)^{-\\frac12}$. La fonction intérieure est $u(x)=x+3$ et $u'(x)=1$.\\par\\smallskip\\begin{align*}\\int_{-2}^{1}\\frac{1}{\\sqrt{x+3}}\\,dx&=\\int_{-2}^{1}(x+3)^{-\\frac12}\\,dx\\\\&=\\left[2\\sqrt{x+3}\\right]_{-2}^{1}\\\\&=2\\sqrt4-2\\sqrt1\\\\&=4-2\\\\&=\\boxed{\\blank{2}}.\n\\end{align*}\\par\\smallskip La borne $-2$ donne $x+3=1>0$, donc il n’y a pas de problème de définition."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale exponentielle composée} : $\\displaystyle\\int_{0}^{1}\\frac{e^x}{(e^x+1)^2}\\,dx$.}\\par\\smallskip On pose mentalement $u(x)=e^x+1$. Alors $u'(x)=e^x$. L’intégrale devient une forme $\\displaystyle\\int \\frac{u'}{u^2}$.\\par\\smallskip\\begin{align*}\\int_0^1\\frac{e^x}{(e^x+1)^2}\\,dx&=\\left[-\\frac{1}{e^x+1}\\right]_0^1\\\\&=-\\frac{1}{e+1}+\\frac{1}{2}\\\\&=\\frac{e+1-2}{2(e+1)}\\\\&=\\boxed{\\blank{\\frac{e-1}{2(e+1)}}}.\n\\end{align*}\\par\\smallskip On a utilisé que $\\left(-\\frac1u\\right)'=\\frac{u'}{u^2}$."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{intégrale trigonométrique composée} : $\\displaystyle\\int_{-\\frac{\\pi}{3}}^{0}\\cos x\\,e^{\\sin x}\\,dx$.}\\par\\smallskip Ici, $u(x)=\\sin x$ et $u'(x)=\\cos x$. On reconnaît la forme $u'e^u$.\\par\\smallskip\\begin{align*}\\int_{-\\frac{\\pi}{3}}^{0}\\cos x\\,e^{\\sin x}\\,dx&=\\left[e^{\\sin x}\\right]_{-\\frac{\\pi}{3}}^{0}\\\\&=e^{\\sin 0}-e^{\\sin(-\\frac{\\pi}{3})}\\\\&=1-e^{-\\frac{\\sqrt3}{2}}\\\\&=\\boxed{\\blank{1-e^{-\\frac{\\sqrt3}{2}}}}.\n\\end{align*}\\par\\smallskip Le choix de $\\sin x$ comme fonction intérieure est naturel car sa dérivée $\\cos x$ est présente."
-        }
-      ]
-    },
-    {
-      "id": "integration_par_parties",
-      "category": "course",
-      "title": "Intégration par parties",
-      "blocks": [
-        {
-          "type": "text",
-          "content": "Certaines intégrales ne se calculent pas par une primitive immédiate. L’intégration par parties sert quand le produit contient un facteur que l’on veut dériver et un autre que l’on veut intégrer."
-        },
-        {
-          "type": "property",
-          "title": "Quand utiliser \\mathqst{l’intégration par parties}",
-          "content": "Soient $u$ et $v$ deux fonctions dérivables sur un intervalle $I$, telles que $u'$ et $v'$ soient continues sur $I$. Pour $a,b\\in I$, on a :\\par\\smallskip $$\\boxed{\\displaystyle\\int_a^b u'(x)v(x)\\,dx=\\left[u(x)v(x)\\right]_a^b-\\int_a^b u(x)v'(x)\\,dx}$$"
-        },
-        {
-          "type": "method",
-          "title": "Comment \\mathqst{choisir les deux fonctions dans une intégration par parties}",
-          "content": "Choisir comme $v(x)$ le facteur qui devient plus simple quand on le dérive : souvent $x$, $x^2$, $\\ln x$. Choisir comme $u'(x)$ le facteur que l’on sait intégrer facilement : souvent $e^x$, $\\sin x$, $\\cos x$.\\par\\smallskip \\textbf{Astuce :} dans un produit avec $x$ ou $\\ln x$, on dérive souvent ce facteur."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons par \\textbf{intégration par parties} : $\\displaystyle I=\\int_0^{\\frac{\\pi}{2}}x\\sin x\\,dx$.}\\par\\smallskip On dérive $v(x)=x$ car cela donne $v'(x)=1$. On intègre $u'(x)=\\sin x$, donc $u(x)=-\\cos x$.\\par\\smallskip $$\\begin{array}{c|c}u'(x)=\\sin x&u(x)=-\\cos x\\\\ v(x)=x&v'(x)=1\\end{array}$$\\par\\smallskip\\begin{align*}I&=\\left[-x\\cos x\\right]_0^{\\frac{\\pi}{2}}-\\int_0^{\\frac{\\pi}{2}}(-\\cos x)\\,dx\\\\&=0+\\int_0^{\\frac{\\pi}{2}}\\cos x\\,dx\\\\&=\\left[\\sin x\\right]_0^{\\frac{\\pi}{2}}\\\\&=\\boxed{\\blank{1}}.\n\\end{align*}\\par\\smallskip Le premier terme vaut $0$ car $\\cos\\left(\\frac{\\pi}{2}\\right)=0$ et $x=0$ à l’autre borne."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une intégrale du type \\textbf{polynôme fois exponentielle} : $\\displaystyle I=\\int_1^2(2-x)e^{-x}\\,dx$.}\\par\\smallskip On choisit $v(x)=2-x$, donc $v'(x)=-1$. On choisit $u'(x)=e^{-x}$, donc $u(x)=-e^{-x}$.\\par\\smallskip\\begin{align*}I&=\\left[-(2-x)e^{-x}\\right]_1^2-\\int_1^2(-e^{-x})(-1)\\,dx\\\\&=\\left(0+e^{-1}\\right)-\\int_1^2 e^{-x}\\,dx\\\\&=e^{-1}-\\left[-e^{-x}\\right]_1^2\\\\&=e^{-1}-(-e^{-2}+e^{-1})\\\\&=\\boxed{\\blank{e^{-2}}}.\n\\end{align*}\\par\\smallskip Le produit devient plus simple après dérivation de $2-x$."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une intégrale avec \\textbf{logarithme} : $\\displaystyle I=\\int_2^e x\\ln(x-1)\\,dx$.}\\par\\smallskip Le logarithme se simplifie quand on le dérive. On prend donc $v(x)=\\ln(x-1)$ et $u'(x)=x$. Alors $u(x)=\\frac{x^2}{2}$ et $v'(x)=\\frac{1}{x-1}$.\\par\\smallskip\\begin{align*}I&=\\left[\\frac{x^2}{2}\\ln(x-1)\\right]_2^e-\\int_2^e\\frac{x^2}{2(x-1)}\\,dx.\n\\end{align*}\\par\\smallskip Pour continuer, on simplifie le quotient : $$\\frac{x^2}{x-1}=x+1+\\frac{1}{x-1}.$$\\par\\smallskip Donc :\\par\\smallskip\\begin{align*}I&=\\frac{e^2}{2}\\ln(e-1)-0-\\frac12\\int_2^e\\left(x+1+\\frac1{x-1}\\right)dx\\\\&=\\frac{e^2}{2}\\ln(e-1)-\\frac12\\left[\\frac{x^2}{2}+x+\\ln(x-1)\\right]_2^e.\n\\end{align*}\\par\\smallskip Cette forme est déjà structurée. Elle montre clairement le rôle de l’intégration par parties et de la simplification algébrique."
-        },
-        {
-          "type": "warning",
-          "content": "Prenez garde à ce piège, il est facile d’y tomber : dans l’intégration par parties, il ne suffit pas de choisir deux facteurs. Il faut aussi vérifier que la nouvelle intégrale est plus simple que l’intégrale de départ."
-        }
-      ]
-    },
-    {
-      "id": "interpretation_geometrique",
-      "category": "course",
-      "title": "Interprétation géométrique de l’intégrale",
-      "blocks": [
-        {
-          "type": "text",
-          "content": "Une intégrale ne sert pas seulement à calculer un nombre. Elle peut représenter une aire, à condition de tenir compte du signe de la fonction."
-        },
-        {
-          "type": "property",
-          "title": "Comment \\mathqst{interpréter l’aire quand $f\\geq0$}",
-          "content": "Si $f$ est continue et positive sur $[a,b]$, alors l’aire du domaine limité par $\\mathcal{C}_f$, l’axe des abscisses et les droites $x=a$, $x=b$ est :\\par\\smallskip $$\\boxed{\\mathcal{A}=\\displaystyle\\int_a^b f(x)\\,dx}$$ en unité d’aire. Si les unités graphiques sont $\\|\\vec i\\|$ et $\\|\\vec j\\|$, alors l’aire en $\\mathrm{cm}^2$ est multipliée par $\\|\\vec i\\|\\times\\|\\vec j\\|$."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{aire sous une courbe positive}.}\\par\\smallskip Soit $f(x)=x^3+6$. On veut l’aire du domaine limité par $\\mathcal{C}_f$, l’axe des abscisses et les droites $x=-1$ et $x=2$, avec $\\|\\vec i\\|=2\\,\\mathrm{cm}$ et $\\|\\vec j\\|=1\\,\\mathrm{cm}$.\\par\\smallskip Sur $[-1,2]$, on a $x^3\\geq -1$, donc $x^3+6\\geq5>0$. Ainsi :\\par\\smallskip\\begin{align*}\\mathcal{A}_{u.a.}&=\\int_{-1}^{2}(x^3+6)\\,dx\\\\&=\\left[\\frac{x^4}{4}+6x\\right]_{-1}^{2}\\\\&=\\left(4+12\\right)-\\left(\\frac14-6\\right)\\\\&=\\frac{87}{4}.\n\\end{align*}\\par\\smallskip Comme $1$ unité d’aire vaut $2\\times1=2\\,\\mathrm{cm}^2$, alors :\\par\\smallskip $$\\boxed{\\mathcal{A}=\\blank{\\frac{87}{2}\\,\\mathrm{cm}^2}}.$$"
-        },
-        {
-          "type": "property",
-          "title": "Comment \\mathqst{interpréter l’aire quand $f\\leq0$}",
-          "content": "Si $f$ est continue et négative sur $[a,b]$, l’intégrale $\\displaystyle\\int_a^b f(x)\\,dx$ est négative. L’aire, elle, doit être positive :\\par\\smallskip $$\\boxed{\\mathcal{A}=\\displaystyle\\int_a^b -f(x)\\,dx=-\\int_a^b f(x)\\,dx}$$"
-        },
-        {
-          "type": "warning",
-          "content": "Attention au signe, c’est là que les erreurs arrivent : une aire est toujours positive. Si la courbe est sous l’axe des abscisses, on change le signe de l’intégrale."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{aire sous l’axe des abscisses}.}\\par\\smallskip Soit $f(x)=e^{-x}-x$. On admet que $f$ est négative sur $[1,2]$. L’aire cherchée est donc $\\displaystyle\\int_1^2(x-e^{-x})\\,dx$.\\par\\smallskip\\begin{align*}\\mathcal{A}_{u.a.}&=\\int_1^2(x-e^{-x})\\,dx\\\\&=\\left[\\frac{x^2}{2}+e^{-x}\\right]_1^2\\\\&=\\left(2+e^{-2}\\right)-\\left(\\frac12+e^{-1}\\right)\\\\&=\\frac32+e^{-2}-e^{-1}.\n\\end{align*}\\par\\smallskip Si $\\|\\vec i\\|=1.5\\,\\mathrm{cm}$ et $\\|\\vec j\\|=2\\,\\mathrm{cm}$, alors une unité d’aire vaut $3\\,\\mathrm{cm}^2$. Donc :\\par\\smallskip $$\\boxed{\\mathcal{A}=\\blank{3\\left(\\frac32+e^{-2}-e^{-1}\\right)\\,\\mathrm{cm}^2}}.$$"
-        },
-        {
-          "type": "property",
-          "title": "Comment \\mathqst{calculer l’aire quand le signe change}",
-          "content": "Si $f$ est continue sur $[a,b]$, alors l’aire entre $\\mathcal{C}_f$ et l’axe des abscisses est :\\par\\smallskip $$\\boxed{\\mathcal{A}=\\displaystyle\\int_a^b |f(x)|\\,dx}$$\\par\\smallskip En pratique, on étudie le \\textbf{signe} de $f$, puis on découpe l’intégrale."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une aire quand la fonction \\textbf{change de signe} : $f(x)=x^3-2x$ sur $[0,2]$.}\\par\\smallskip On factorise : $$f(x)=x(x^2-2)=x(x-\\sqrt2)(x+\\sqrt2).$$\\par\\smallskip Sur $[0,2]$, les changements de signe utiles sont $0$ et $\\sqrt2$. Donc $f(x)\\leq0$ sur $[0,\\sqrt2]$ et $f(x)\\geq0$ sur $[\\sqrt2,2]$.\\par\\smallskip\\begin{align*}\\mathcal{A}_{u.a.}&=\\int_0^{\\sqrt2}-(x^3-2x)\\,dx+\\int_{\\sqrt2}^{2}(x^3-2x)\\,dx\\\\&=\\left[-\\frac{x^4}{4}+x^2\\right]_0^{\\sqrt2}+\\left[\\frac{x^4}{4}-x^2\\right]_{\\sqrt2}^{2}\\\\&=\\left(-1+2\\right)+\\left((4-4)-(1-2)\\right)\\\\&=1+1\\\\&=2.\n\\end{align*}\\par\\smallskip Si $\\|\\vec i\\|=1.5\\,\\mathrm{cm}$ et $\\|\\vec j\\|=2\\,\\mathrm{cm}$, alors :\\par\\smallskip $$\\boxed{\\mathcal{A}=\\blank{6\\,\\mathrm{cm}^2}}.$$"
-        },
-        {
-          "type": "property",
-          "title": "Comment \\mathqst{calculer l’aire entre deux courbes}",
-          "content": "Soient $f$ et $g$ deux fonctions continues sur $[a,b]$. L’aire du domaine limité par $\\mathcal{C}_f$, $\\mathcal{C}_g$ et les droites $x=a$, $x=b$ est :\\par\\smallskip $$\\boxed{\\mathcal{A}=\\displaystyle\\int_a^b |f(x)-g(x)|\\,dx}$$\\par\\smallskip Si $f\\geq g$ sur $[a,b]$, alors $\\mathcal{A}=\\displaystyle\\int_a^b(f(x)-g(x))\\,dx$."
-        },
-        {
-          "type": "method",
-          "title": "Comment \\mathqst{choisir la courbe du dessus}",
-          "content": "Comparer $f(x)$ et $g(x)$ sur l’intervalle. Étudier le signe de $f(x)-g(x)$. Si ce signe change, découper l’intervalle aux points d’intersection.\\par\\smallskip \\textbf{Astuce :} aire entre deux courbes = \\textbf{dessus moins dessous}."
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{aire entre deux courbes} : $f(x)=x^2$ et $g(x)=\\sqrt{x}$ sur $[0,2]$.}\\par\\smallskip Les courbes se coupent quand $x^2=\\sqrt{x}$, avec $x\\geq0$. On obtient $x^4=x$, donc $x(x^3-1)=0$, ainsi $x=0$ ou $x=1$.\\par\\smallskip Sur $[0,1]$, on a $\\sqrt{x}\\geq x^2$. Sur $[1,2]$, on a $x^2\\geq\\sqrt{x}$.\\par\\smallskip\\begin{align*}\\mathcal{A}_{u.a.}&=\\int_0^1(\\sqrt{x}-x^2)\\,dx+\\int_1^2(x^2-\\sqrt{x})\\,dx\\\\&=\\left[\\frac{2}{3}x^{\\frac32}-\\frac{x^3}{3}\\right]_0^1+\\left[\\frac{x^3}{3}-\\frac{2}{3}x^{\\frac32}\\right]_1^2\\\\&=\\frac13+\\left(\\frac{8}{3}-\\frac{4\\sqrt2}{3}-\\frac13+\\frac23\\right)\\\\&=\\frac{10-4\\sqrt2}{3}.\n\\end{align*}\\par\\smallskip Si l’unité graphique est $\\|\\vec i\\|=2\\,\\mathrm{cm}$ dans un repère orthonormé, alors une unité d’aire vaut $4\\,\\mathrm{cm}^2$.\\par\\smallskip $$\\boxed{\\mathcal{A}=\\blank{\\frac{40-16\\sqrt2}{3}\\,\\mathrm{cm}^2}}.$$ "
-        }
-      ]
-    },
-    {
-      "id": "valeur_moyenne",
-      "category": "course",
-      "title": "Valeur moyenne d’une fonction",
-      "blocks": [
-        {
-          "type": "text",
-          "content": "La valeur moyenne transforme une aire sous une courbe en hauteur constante équivalente. Elle sert à résumer une fonction continue par un seul nombre sur un intervalle."
-        },
-        {
+          "uid": "cplx-la-def-02",
           "type": "definition",
-          "title": "Que signifie \\mathqst{la valeur moyenne d’une fonction}",
-          "content": "Soit $f$ une fonction continue sur $[a,b]$ avec $a\\neq b$. La \\textbf{valeur moyenne} de $f$ sur $[a,b]$ est le nombre :\\par\\smallskip $$\\boxed{\\displaystyle \\mu=\\frac{1}{b-a}\\int_a^b f(x)\\,dx}$$"
+          "title": "Comment calculer avec \\mathqst{le conjugué $\\overline{z}$} ?",
+          "content": "Le \\textbf{conjugué} de $z = a + ib$ est $\\overline{z} = a - ib$. Il passe à travers toutes les opérations :\\begin{itemize}\\item $\\overline{z + z'} = \\overline{z} + \\overline{z'}$, \\quad $\\overline{zz'} = \\overline{z}\\,\\overline{z'}$, \\quad $\\overline{\\left(\\dfrac{z}{z'}\\right)} = \\dfrac{\\overline{z}}{\\overline{z'}}$, \\quad $\\overline{z^n} = (\\overline{z})^n$.\\item \\textbf{Somme et différence :} $z + \\overline{z} = 2\\operatorname{Re}(z)$ et $z - \\overline{z} = 2i\\operatorname{Im}(z)$.\\item \\textbf{Tests rapides :} $z \\in \\mathbb{R} \\iff \\overline{z} = z$ \\quad et \\quad $z \\in i\\mathbb{R} \\iff \\overline{z} = -z$.\\end{itemize}"
         },
         {
+          "type": "cela_permet_de",
+          "content": [
+            "Montrer qu'un nombre est réel ou imaginaire pur sans développer les calculs ;",
+            "Simplifier facilement le conjugué d'une somme, d'un produit ou d'un quotient."
+          ]
+        },
+        {
+          "uid": "cplx-la-app-03",
+          "type": "application",
+          "difficulty": 2,
+          "content": "\\qst{On pose $u = \\dfrac{2 + 3i}{3 + 2i}$ et $v = \\dfrac{2 - 3i}{3 - 2i}$. Sans calculer $u + v$ ni $u - v$, montrons que $u + v$ est réel et que $u - v$ est imaginaire pur.}\\par\\smallskip Calculons le conjugué de $u$ en prenant le conjugué en haut et en bas :$$\\overline{u} = \\overline{\\left(\\frac{2 + 3i}{3 + 2i}\\right)} = \\frac{\\blank{2 - 3i}}{\\blank{3 - 2i}} = v$$Donc $v = \\overline{u}$. On utilise alors les deux formules du cours :\\begin{align*}u + v &= u + \\overline{u} = \\blank{2\\operatorname{Re}(u)} \\in \\mathbb{R} \\\\u - v &= u - \\overline{u} = \\blank{2i\\operatorname{Im}(u)} \\in i\\mathbb{R}\\end{align*}On conclut :$$\\boxed{u + v \\in \\mathbb{R} \\qquad \\text{et} \\qquad u - v \\in i\\mathbb{R}}$$"
+        }
+      ]
+    },
+    {
+      "id": "cplx-la-module",
+      "category": "course",
+      "title": "Que mesure le module $|z|$ d'un nombre complexe ?",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Le produit $z\\overline{z} = x^2 + y^2$ donne un nombre positif qui mesure la longueur $OM$ : c'est le module $|z|$. L'objectif est de calculer des distances dans le plan et de reconnaître un cercle ou une médiatrice."
+        },
+        {
+          "uid": "cplx-la-def-03",
+          "type": "definition",
+          "title": "Quelles règles donnent \\mathqst{le module $|z|$ et la distance $AB$} ?",
+          "content": "Pour $z = x + iy$, le \\textbf{module} de $z$ est :$$\\boxed{|z| = \\sqrt{x^2 + y^2} = \\sqrt{z\\overline{z}} = OM}$$\\begin{itemize}\\item \\textbf{Distance entre deux points $A(z_A)$ et $B(z_B)$ :} $AB = |z_B - z_A|$.\\item \\textbf{Opérations :} $|z| = |-z| = |\\overline{z}|$, \\quad $|zz'| = |z|\\,|z'|$, \\quad $\\left|\\dfrac{z}{z'}\\right| = \\dfrac{|z|}{|z'|}$, \\quad $|z^n| = |z|^n$.\\item \\textbf{Ensembles de points :} $|z - z_A| = r$ donne le cercle de centre $A$ et de rayon $r$ ; $|z - z_A| = |z - z_B|$ donne la médiatrice du segment $[AB]$.\\end{itemize}"
+        },
+        {
+          "type": "cela_permet_de",
+          "content": [
+            "Calculer des longueurs pour montrer qu'un triangle est isocèle ou équilatéral ;",
+            "Calculer le module d'un produit, d'un quotient ou d'une puissance ;",
+            "Reconnaître un cercle ou une médiatrice à partir d'une égalité de modules."
+          ]
+        },
+        {
+          "uid": "cplx-la-app-04",
+          "type": "application",
+          "difficulty": 2,
+          "content": "\\qst{On donne les points $A(-1 + 6i)$, $B(1 + 9i)$ et $C(2 + 4i)$. Montrons que le triangle $ABC$ est isocèle en $A$.}\\par\\smallskip On calcule d'abord les longueurs $AB$ et $AC$ avec la formule $AB = |z_B - z_A|$ :\\begin{align*}AB &= |z_B - z_A| = |(1 + 9i) - (-1 + 6i)| = |\\blank{2 + 3i}| = \\sqrt{2^2 + 3^2} = \\blank{\\sqrt{13}} \\\\AC &= |z_C - z_A| = |(2 + 4i) - (-1 + 6i)| = |\\blank{3 - 2i}| = \\sqrt{3^2 + (-2)^2} = \\blank{\\sqrt{13}}\\end{align*}Comme $AB = AC$, on conclut :$$\\boxed{\\text{Le triangle } ABC \\text{ est isocèle en } A}$$"
+        }
+      ]
+    },
+    {
+      "id": "cplx-la-trigo",
+      "category": "course",
+      "title": "Comment écrire un complexe avec son module et son angle ?",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Le module $r$ donne la distance à l'origine, mais il manque la direction : c'est le rôle de l'angle $\\theta$, appelé argument. L'objectif est d'écrire $z = r(\\cos\\theta + i\\sin\\theta)$ pour calculer facilement les produits, les puissances et les angles."
+        },
+        {
+          "uid": "cplx-la-def-04",
+          "type": "definition",
+          "title": "Qu'est-ce que \\mathqst{l'argument et la forme trigonométrique} ?",
+          "content": "Pour $z = x + iy \\neq 0$, son \\textbf{argument} est l'angle $\\theta = \\arg(z) \\equiv (\\overrightarrow{e_1} \\,;\\, \\overrightarrow{OM}) \\pmod{2\\pi}$. Sa \\textbf{forme trigonométrique} est :$$\\boxed{z = r(\\cos\\theta + i\\sin\\theta) \\quad \\text{avec } r = |z| > 0, \\; \\cos\\theta = \\frac{x}{r}, \\; \\sin\\theta = \\frac{y}{r}}$$\\begin{itemize}\\item \\textbf{Calculs avec les arguments :} $\\arg(zz') \\equiv \\arg(z) + \\arg(z')$, \\quad $\\arg\\left(\\dfrac{z}{z'}\\right) \\equiv \\arg(z) - \\arg(z')$, \\quad $\\arg(z^n) \\equiv n\\arg(z) \\pmod{2\\pi}$.\\item \\textbf{Angle entre deux vecteurs :} $(\\overrightarrow{AB} \\,;\\, \\overrightarrow{AC}) \\equiv \\arg\\left(\\dfrac{z_C - z_A}{z_B - z_A}\\right) \\pmod{2\\pi}$.\\end{itemize}"
+        },
+        {
+          "type": "warning",
+          "content": "Vérifiez toujours que $r > 0$ devant $(\\cos\\theta + i\\sin\\theta)$ : si vous avez un signe moins devant, comme $-3(\\cos\\alpha + i\\sin\\alpha)$, remplacez $-1$ par $\\cos\\pi + i\\sin\\pi$."
+        },
+        {
+          "type": "cela_permet_de",
+          "content": [
+            "Passer de la forme algébrique à la forme trigonométrique en factorisant par le module ;",
+            "Calculer facilement l'argument d'un produit, d'un quotient ou d'une puissance ;",
+            "Déterminer la mesure d'un angle orienté $(\\overrightarrow{AB} \\,;\\, \\overrightarrow{AC})$."
+          ]
+        },
+        {
+          "uid": "cplx-la-app-05",
+          "type": "application",
+          "difficulty": 2,
+          "content": "\\qst{Écrivons sous forme trigonométrique les nombres $z_1 = 1 + i\\sqrt{3}$ et $z_2 = -2\\sqrt{3} + 2i$.}\\par\\smallskip 1. Pour $z_1 = 1 + i\\sqrt{3}$, on calcule le module : $|z_1| = \\sqrt{1^2 + (\\sqrt{3})^2} = \\blank{2}$. On factorise par $2$ :$$z_1 = 2\\left(\\frac{1}{2} + i\\frac{\\sqrt{3}}{2}\\right) = 2\\left(\\cos\\blank{\\frac{\\pi}{3}} + i\\sin\\frac{\\pi}{3}\\right)$$2. Pour $z_2 = -2\\sqrt{3} + 2i$, on calcule le module : $|z_2| = \\sqrt{(-2\\sqrt{3})^2 + 2^2} = \\blank{4}$. On factorise par $4$ :$$z_2 = 4\\left(-\\frac{\\sqrt{3}}{2} + \\frac{1}{2}i\\right) = 4\\left(\\cos\\blank{\\frac{5\\pi}{6}} + i\\sin\\frac{5\\pi}{6}\\right)$$On conclut :$$\\boxed{z_1 = 2\\left(\\cos\\frac{\\pi}{3} + i\\sin\\frac{\\pi}{3}\\right) \\qquad \\text{et} \\qquad z_2 = 4\\left(\\cos\\frac{5\\pi}{6} + i\\sin\\frac{5\\pi}{6}\\right)}$$"
+        }
+      ]
+    },
+    {
+      "id": "cplx-la-trans-homo",
+      "category": "course",
+      "title": "Quelle formule traduit une translation ou une homothétie ?",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Après avoir décrit les points, les distances et les angles avec les complexes, on passe aux déplacements dans le plan. L'objectif est de traduire une translation et une homothétie par une formule simple sur les affixes."
+        },
+        {
+          "uid": "cplx-la-prop-02",
           "type": "property",
-          "title": "Comment \\mathqst{encadrer une intégrale avec des bornes}",
-          "content": "Si $m\\leq f(x)\\leq M$ pour tout $x\\in[a,b]$, alors :\\par\\smallskip $$\\boxed{m(b-a)\\leq\\displaystyle\\int_a^b f(x)\\,dx\\leq M(b-a)}$$\\par\\smallskip Si $|f(x)|\\leq k$ sur $[a,b]$, alors :\\par\\smallskip $$\\boxed{\\displaystyle\\left|\\int_a^b f(x)\\,dx\\right|\\leq k|b-a|}$$"
+          "title": "Comment écrire \\mathqst{une translation et une homothétie} avec les affixes ?",
+          "content": "Soit $M'(z')$ l'image du point $M(z)$ :\\begin{itemize}\\item \\textbf{Translation} $t$ de vecteur $\\overrightarrow{u}(b)$ : on ajoute simplement $b$ :$$\\boxed{z' = z + b}$$\\item \\textbf{Homothétie} $h$ de centre $\\Omega(z_\\Omega)$ et de rapport $k \\in \\mathbb{R}^*$ :$$\\boxed{z' - z_\\Omega = k(z - z_\\Omega)}$$\\end{itemize}"
         },
         {
+          "type": "cela_permet_de",
+          "content": [
+            "Trouver l'écriture complexe d'une translation ou d'une homothétie ;",
+            "Calculer l'affixe de l'image $M'$ d'un point $M$ donné ;",
+            "Reconnaître une translation ($z' = z + b$) ou une homothétie ($z' = kz + b$ avec $k \\in \\mathbb{R}^* \\setminus \\{1\\}$)."
+          ]
+        },
+        {
+          "uid": "cplx-la-app-06",
+          "type": "application",
+          "difficulty": 2,
+          "content": "\\qst{1. Soit $t$ la translation de vecteur $\\overrightarrow{u}(-1 + 2i)$. Calculons l'affixe de l'image $A'$ de $A(2i)$.\\par 2. Soit $h$ l'homothétie de centre $\\Omega(2 - i)$ et de rapport $4$. Déterminons son écriture complexe puis l'image $B'$ de $B(1 + i)$.}\\par\\smallskip 1. Pour la translation $t$, on a $z' = z + (-1 + 2i)$. Pour $A(2i)$ :$$z_{A'} = 2i - 1 + 2i = \\blank{-1 + 4i}$$2. Pour l'homothétie $h$, on écrit $z' - (2 - i) = 4\\big(z - (2 - i)\\big)$, puis on développe :\\begin{align*}z' &= 4z - 8 + 4i + 2 - i = \\blank{4z - 6 + 3i}\\end{align*}On remplace $z$ par $z_B = 1 + i$ :$$z_{B'} = 4(1 + i) - 6 + 3i = \\blank{-2 + 7i}$$On obtient :$$\\boxed{z_{A'} = -1 + 4i \\qquad \\text{et} \\qquad z_{B'} = -2 + 7i}$$"
+        }
+      ]
+    },
+    {
+      "id": "cplx-la-expo",
+      "category": "course",
+      "title": "Pourquoi utilise-t-on la forme exponentielle $r e^{i\\theta}$ ?",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "L'écriture $r(\\cos\\theta + i\\sin\\theta)$ devient vite longue dans les puissances : on la raccourcit en $r e^{i\\theta}$. L'objectif est d'utiliser cette forme avec les formules de Moivre et d'Euler pour simplifier les calculs trigonométriques."
+        },
+        {
+          "uid": "cplx-la-thm-01",
           "type": "theorem",
-          "title": "Pourquoi \\mathqst{la valeur moyenne est atteinte}",
-          "content": "Si $f$ est continue sur $[a,b]$, alors il existe au moins un réel $c\\in[a,b]$ tel que :\\par\\smallskip $$\\boxed{f(c)=\\mu}$$ c’est-à-dire : $$\\boxed{(b-a)f(c)=\\displaystyle\\int_a^b f(x)\\,dx}$$"
+          "title": "Que disent \\mathqst{les formules de Moivre et d'Euler} ?",
+          "content": "Un complexe de module $r > 0$ et d'argument $\\theta$ s'écrit sous \\textbf{forme exponentielle} $z = r e^{i\\theta}$ (avec $|e^{i\\theta}| = 1$ et $\\overline{e^{i\\theta}} = e^{-i\\theta}$).\\begin{itemize}\\item \\textbf{Formule de Moivre} ($n \\in \\mathbb{Z}$) : sert à calculer une puissance :$$(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)$$\\item \\textbf{Formules d'Euler} ($\\theta \\in \\mathbb{R}$) : servent à linéariser $\\cos^n\\theta$ ou $\\sin^n\\theta$ :$$\\cos\\theta = \\frac{e^{i\\theta} + e^{-i\\theta}}{2} \\qquad \\text{et} \\qquad \\sin\\theta = \\frac{e^{i\\theta} - e^{-i\\theta}}{2i}$$\\end{itemize}"
         },
         {
+          "type": "cela_permet_de",
+          "content": [
+            "Passer rapidement entre forme exponentielle et forme algébrique ;",
+            "Calculer des puissances et des quotients avec les règles des exposants ;",
+            "Linéariser $\\cos^n(x)$ ou $\\sin^n(x)$ à l'aide des formules d'Euler."
+          ]
+        },
+        {
+          "uid": "cplx-la-app-07",
           "type": "application",
           "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{valeur moyenne} : $f(x)=x\\sqrt{x^2+1}$ sur $[-1,0]$.}\\par\\smallskip La fonction est continue sur $[-1,0]$. La longueur de l’intervalle vaut $0-(-1)=1$. Donc :\\par\\smallskip\\begin{align*}\\mu&=\\frac{1}{1}\\int_{-1}^{0}x\\sqrt{x^2+1}\\,dx.\n\\end{align*}\\par\\smallskip On reconnaît $u(x)=x^2+1$ et $u'(x)=2x$. Ainsi :\\par\\smallskip\\begin{align*}\\int x\\sqrt{x^2+1}\\,dx&=\\frac12\\int 2x(x^2+1)^{\\frac12}\\,dx\\\\&=\\frac12\\cdot\\frac{(x^2+1)^{\\frac32}}{\\frac32}\\\\&=\\frac13(x^2+1)^{\\frac32}.\n\\end{align*}\\par\\smallskip Donc :\\par\\smallskip\\begin{align*}\\mu&=\\left[\\frac13(x^2+1)^{\\frac32}\\right]_{-1}^{0}\\\\&=\\frac13-\\frac13(2)^{\\frac32}\\\\&=\\boxed{\\blank{\\frac{1-2\\sqrt2}{3}}}.\n\\end{align*}"
-        },
-        {
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{valeur moyenne avec exponentielle} : $f(x)=(x-1)e^x$ sur $[0,1]$.}\\par\\smallskip On applique la formule : $$\\displaystyle \\mu=\\int_0^1(x-1)e^x\\,dx,$$ car $b-a=1$.\\par\\smallskip Une primitive de $(x-1)e^x$ est $(x-2)e^x$, car $\\big((x-2)e^x\\big)'=e^x+(x-2)e^x=(x-1)e^x$.\\par\\smallskip\\begin{align*}\\mu&=\\left[(x-2)e^x\\right]_0^1\\\\&=(-1)e-(-2)\\\\&=\\boxed{\\blank{2-e}}.\n\\end{align*}\\par\\smallskip Le résultat est positif car $2-e<0$ est faux : en réalité $2-e<0$. Comme $(x-1)e^x\\leq0$ sur $[0,1]$, la valeur moyenne est bien négative. On garde donc : $$\\boxed{\\mu=2-e}.$$"
-        },
-        {
-          "type": "warning",
-          "content": "\\textbf{Contrôle rapide :} la valeur moyenne doit rester entre le minimum et le maximum de la fonction sur l’intervalle. C’est un bon test pour détecter une erreur de signe."
+          "content": "\\qst{1. Écrivons $z_1 = 4e^{-i\\frac{\\pi}{3}}$ sous forme algébrique.\\par 2. Linéarisons $\\cos^2(x)$ à l'aide de la formule d'Euler.}\\par\\smallskip 1. On remplace $e^{-i\\frac{\\pi}{3}}$ par $\\cos\\left(-\\dfrac{\\pi}{3}\\right) + i\\sin\\left(-\\dfrac{\\pi}{3}\\right)$ :$$z_1 = 4\\left(\\frac{1}{2} - i\\frac{\\sqrt{3}}{2}\\right) = \\blank{2 - 2i\\sqrt{3}}$$2. On remplace $\\cos(x)$ par $\\dfrac{e^{ix} + e^{-ix}}{2}$, puis on développe le carré :\\begin{align*}\\cos^2(x) &= \\left(\\frac{e^{ix} + e^{-ix}}{2}\\right)^2 = \\frac{\\blank{e^{i2x}} + 2 + e^{-i2x}}{4} \\\\&= \\frac{1}{2}\\left(\\frac{e^{i2x} + e^{-i2x}}{2}\\right) + \\frac{1}{2} = \\blank{\\frac{1}{2}\\cos(2x) + \\frac{1}{2}}\\end{align*}On conclut :$$\\boxed{z_1 = 2 - 2i\\sqrt{3} \\qquad \\text{et} \\qquad \\cos^2(x) = \\frac{1}{2}\\cos(2x) + \\frac{1}{2}}$$"
         }
       ]
     },
     {
-      "id": "volume_revolution",
+      "id": "cplx-la-equations",
       "category": "course",
-      "title": "Volume de révolution",
+      "title": "Comment résoudre une équation du second degré dans $\\mathbb{C}$ ?",
       "blocks": [
         {
           "type": "text",
-          "content": "Les intégrales permettent aussi de calculer des volumes. Quand un domaine tourne autour de l’axe des abscisses, chaque tranche devient un disque."
+          "content": "Nous avons commencé ce chapitre pour résoudre $x^2 + 1 = 0$. L'objectif est maintenant de résoudre toute équation $az^2 + bz + c = 0$ dans $\\mathbb{C}$, même lorsque le discriminant $\\Delta$ est négatif."
         },
         {
+          "uid": "cplx-la-prop-03",
           "type": "property",
-          "title": "Comment \\mathqst{calculer un volume de révolution}",
-          "content": "Soit $f$ une fonction continue sur $[a,b]$. Le volume du solide obtenu par rotation autour de l’axe des abscisses du domaine sous la courbe est :\\par\\smallskip $$\\boxed{\\displaystyle V=\\pi\\int_a^b (f(x))^2\\,dx}$$ en unité de volume. Si les unités du repère valent $\\|\\vec i\\|$, $\\|\\vec j\\|$ et $\\|\\vec k\\|$, on multiplie par $\\|\\vec i\\|\\times\\|\\vec j\\|\\times\\|\\vec k\\|$."
+          "title": "Quelles sont les solutions de \\mathqst{$az^2 + bz + c = 0$ selon le signe de $\\Delta$} ?",
+          "content": "Soit l'équation $az^2 + bz + c = 0$ ($a, b, c \\in \\mathbb{R}$, $a \\neq 0$) et $\\Delta = b^2 - 4ac$.\\begin{itemize}\\item Si $\\Delta > 0$ : deux solutions réelles $z_1 = \\dfrac{-b - \\sqrt{\\Delta}}{2a}$ et $z_2 = \\dfrac{-b + \\sqrt{\\Delta}}{2a}$.\\item Si $\\Delta = 0$ : une seule solution réelle $z_0 = -\\dfrac{b}{2a}$.\\item Si $\\Delta < 0$ : on écrit $\\Delta = -|\\Delta|$, et on obtient deux solutions conjuguées :$$\\boxed{z_1 = \\frac{-b - i\\sqrt{-\\Delta}}{2a} \\qquad \\text{et} \\qquad z_2 = \\overline{z_1} = \\frac{-b + i\\sqrt{-\\Delta}}{2a}}$$\\end{itemize}"
         },
         {
-          "type": "method",
-          "title": "Comment \\mathqst{ne pas confondre aire et volume}",
-          "content": "Pour une \\textbf{aire sous une courbe}, on intègre $|f(x)|$. Pour un \\textbf{volume de révolution}, on intègre $(f(x))^2$ puis on multiplie par $\\pi$.\\par\\smallskip \\textbf{Astuce :} aire = hauteur ; volume de révolution = disque, donc rayon au carré."
+          "type": "cela_permet_de",
+          "content": [
+            "Résoudre dans $\\mathbb{C}$ toute équation du second degré à coefficients réels ;",
+            "Factoriser un polynôme de degré $3$ quand on connaît une racine, puis trouver les autres."
+          ]
         },
         {
+          "uid": "cplx-la-app-08",
           "type": "application",
-          "difficulty": 3,
-          "content": "\\question{Calculons une \\textbf{aire puis un volume de révolution} avec $f(x)=e^x$ sur $[\\ln2,\\ln3]$.}\\par\\smallskip D’abord, l’aire sous la courbe vaut :\\par\\smallskip\\begin{align*}\\mathcal{A}&=\\int_{\\ln2}^{\\ln3}e^x\\,dx\\\\&=\\left[e^x\\right]_{\\ln2}^{\\ln3}\\\\&=3-2\\\\&=\\boxed{\\blank{1\\,\\mathrm{cm}^2}}.\n\\end{align*}\\par\\smallskip Ensuite, le volume engendré par la rotation autour de l’axe des abscisses vaut :\\par\\smallskip\\begin{align*}V&=\\pi\\int_{\\ln2}^{\\ln3}(e^x)^2\\,dx\\\\&=\\pi\\int_{\\ln2}^{\\ln3}e^{2x}\\,dx\\\\&=\\pi\\left[\\frac12e^{2x}\\right]_{\\ln2}^{\\ln3}\\\\&=\\frac{\\pi}{2}\\left(e^{2\\ln3}-e^{2\\ln2}\\right)\\\\&=\\frac{\\pi}{2}(9-4)\\\\&=\\boxed{\\blank{\\frac{5\\pi}{2}\\,\\mathrm{cm}^3}}.\n\\end{align*}"
-        },
-        {
-          "type": "warning",
-          "content": "Un piège classique dans lequel vous ne devez pas tomber : dans le volume, on n’intègre pas $f(x)$ mais $(f(x))^2$. Oublier le carré change totalement le résultat."
+          "difficulty": 2,
+          "content": "\\qst{Résolvons dans $\\mathbb{C}$ l'équation $(E) : z^2 + 2\\sqrt{3}z + 4 = 0$.}\\par\\smallskip On identifie $a = 1$, $b = 2\\sqrt{3}$ et $c = 4$, puis on calcule le discriminant :$$\\Delta = (2\\sqrt{3})^2 - 4 \\times 1 \\times 4 = 12 - 16 = \\blank{-4}$$Comme $\\Delta < 0$, on a $\\sqrt{-\\Delta} = \\sqrt{4} = \\blank{2}$. Les deux solutions conjuguées sont :\\begin{align*}z_1 &= \\frac{-2\\sqrt{3} - 2i}{2} = \\blank{-\\sqrt{3} - i} \\\\z_2 &= \\overline{z_1} = \\blank{-\\sqrt{3} + i}\\end{align*}On conclut :$$\\boxed{S = \\{-\\sqrt{3} - i \\,;\\, -\\sqrt{3} + i\\}}$$"
         }
       ]
     },
     {
-      "id": "synthese_methodes",
+      "id": "cplx-la-rotation",
       "category": "course",
-      "title": "Synthèse des choix de méthode",
+      "title": "Quel calcul donne l'image d'un point par une rotation ?",
       "blocks": [
         {
           "type": "text",
-          "content": "À la fin du chapitre, l’objectif est de choisir rapidement la bonne stratégie. Le tableau suivant aide à reconnaître le type de calcul à effectuer."
+          "content": "Pour conclure le chapitre, on combine les transformations géométriques et la notation $e^{i\\theta}$. L'objectif est d'écrire la formule complexe d'une rotation et de calculer l'image d'un point."
         },
         {
+          "uid": "cplx-la-prop-04",
           "type": "property",
-          "title": "Comment \\mathqst{choisir la bonne technique}",
-          "content": "$$\\begin{array}{c|c|c}\\text{Situation} & \\text{Indice à repérer} & \\text{Outil conseillé}\\\\ \\hline \\text{Primitive directe} & x^n,\\ e^x,\\ \\sin x,\\ \\cos x & \\text{Table des primitives}\\\\ \\text{Forme composée} & u',u \\text{ apparaissent ensemble} & u'/u,\\ u'e^u,\\ u'u^r\\\\ \\text{Produit} & x\\sin x,\\ x e^x,\\ x\\ln x & \\text{Intégration par parties}\\\\ \\text{Valeur absolue} & |f(x)| & \\text{Tableau de signe puis Chasles}\\\\ \\text{Aire entre deux courbes} & f-g & \\text{Dessus moins dessous}\\\\ \\text{Volume de révolution} & \\text{rotation autour de }Ox & \\pi\\int(f(x))^2 dx\\end{array}$$"
+          "title": "Comment écrire \\mathqst{une rotation de centre $\\Omega$ et d'angle $\\theta$} ?",
+          "content": "Soit $R$ la rotation de centre $\\Omega(z_\\Omega)$ et d'angle $\\theta$. Le point $M'(z')$ est l'image de $M(z)$ par $R$ si et seulement si :$$\\boxed{z' - z_\\Omega = e^{i\\theta}(z - z_\\Omega) \\iff z' = e^{i\\theta}(z - z_\\Omega) + z_\\Omega}$$Géométriquement, cela signifie que $\\Omega M' = \\Omega M$ et $(\\overrightarrow{\\Omega M} \\,;\\, \\overrightarrow{\\Omega M'}) \\equiv \\theta \\pmod{2\\pi}$."
         },
         {
+          "type": "warning",
+          "content": "Ne confondez pas avec une rotation de centre $O$ : dès que le centre $\\Omega$ n'est pas l'origine, vous devez soustraire $z_\\Omega$ puis le rajouter à la fin."
+        },
+        {
+          "type": "cela_permet_de",
+          "content": [
+            "Trouver l'écriture complexe d'une rotation à partir de son centre et de son angle ;",
+            "Calculer l'affixe de l'image d'un point par une rotation ;",
+            "Reconnaître une rotation dans $z' = az + b$ lorsque $|a| = 1$ et $a \\neq 1$."
+          ]
+        },
+        {
+          "uid": "cplx-la-app-09",
           "type": "application",
           "difficulty": 3,
-          "content": "\\question{Mini-synthèse : choisissons la \\textbf{méthode adaptée} sans calculer entièrement.}\\par\\smallskip $$\\begin{array}{c|c|c}\\text{Intégrale} & \\text{Observation} & \\text{Méthode}\\\\ \\hline \\displaystyle\\int_0^1\\frac{2x}{x^2+1}\\,dx & \\frac{u'}{u} & \\blank{\\ln|u|}\\\\ \\displaystyle\\int_0^1 x e^x\\,dx & \\text{produit }x\\cdot e^x & \\blank{\\text{intégration par parties}}\\\\ \\displaystyle\\int_0^2|x^2-1|\\,dx & \\text{valeur absolue} & \\blank{\\text{signe puis Chasles}}\\\\ \\displaystyle\\pi\\int_1^2(\\sqrt{x})^2\\,dx & \\text{volume} & \\blank{\\text{carré du rayon}}\\end{array}$$\\par\\smallskip Cette lecture rapide évite de commencer un calcul avec une méthode inadaptée."
+          "content": "\\qst{Soit $R$ la rotation de centre $\\Omega(2 + 3i)$ et d'angle $\\dfrac{\\pi}{2}$. Déterminons son écriture complexe puis l'affixe de l'image $A'$ du point $A(2 - i)$.}\\par\\smallskip 1. On sait que $e^{i\\frac{\\pi}{2}} = \\blank{i}$. On applique la formule $z' = e^{i\\theta}(z - z_\\Omega) + z_\\Omega$ :\\begin{align*}z' &= i\\big(z - (2 + 3i)\\big) + 2 + 3i \\\\&= iz - 2i - 3i^2 + 2 + 3i \\\\&= \\blank{iz + 5 + i}\\end{align*}2. Pour trouver $A'$, on remplace $z$ par $z_A = 2 - i$ :\\begin{align*}z_{A'} &= i(2 - i) + 5 + i = 2i - i^2 + 5 + i = \\blank{6 + 3i}\\end{align*}On obtient :$$\\boxed{z' = iz + 5 + i \\qquad \\text{et} \\qquad z_{A'} = 6 + 3i}$$"
         }
       ]
     }

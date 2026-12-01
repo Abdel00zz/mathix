@@ -100,6 +100,7 @@ fn default_db() -> Value {
         "stRev": {},
         "events": [],
         "adminAuth": null,
+        "studentAccounts": {},
         "tokenSecret": null,
     })
 }
@@ -140,12 +141,20 @@ impl Store {
         }
     }
 
+    fn read_db(&self) -> std::sync::RwLockReadGuard<'_, Value> {
+        self.state.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn write_db(&self) -> std::sync::RwLockWriteGuard<'_, Value> {
+        self.state.write().unwrap_or_else(|e| e.into_inner())
+    }
+
     pub fn db_path_display(&self) -> String {
         self.db_file.display().to_string()
     }
 
     pub fn revisions(&self) -> (u64, u64) {
-        let db = self.state.read().unwrap();
+        let db = self.read_db();
         let rev = db["rev"].as_u64().unwrap_or(1);
         let pub_rev = db["pubRev"].as_u64().unwrap_or(1);
         (rev, pub_rev)
@@ -174,7 +183,7 @@ impl Store {
     /* ── Authentification & secret interne ───────────────────────────────── */
 
     pub fn get_admin_auth(&self) -> Option<Value> {
-        let db = self.state.read().unwrap();
+        let db = self.read_db();
         let v = db.get("adminAuth")?;
         if v.is_object() {
             Some(v.clone())
@@ -184,7 +193,7 @@ impl Store {
     }
 
     pub fn claim_admin_auth(&self, record: Value) -> bool {
-        let mut db = self.state.write().unwrap();
+        let mut db = self.write_db();
         if db.get("adminAuth").map(Value::is_object).unwrap_or(false) {
             return false;
         }
@@ -196,7 +205,7 @@ impl Store {
     }
 
     pub fn update_admin_auth(&self, record: Value) -> bool {
-        let mut db = self.state.write().unwrap();
+        let mut db = self.write_db();
         if let Some(m) = db.as_object_mut() {
             m.insert("adminAuth".into(), record);
             self.persist_locked(&db);
@@ -207,14 +216,14 @@ impl Store {
 
     pub fn get_or_create_token_secret<F: FnOnce() -> String>(&self, gen: F) -> String {
         {
-            let db = self.state.read().unwrap();
+            let db = self.read_db();
             if let Some(s) = db.get("tokenSecret").and_then(Value::as_str) {
                 if s.len() >= 32 {
                     return s.to_string();
                 }
             }
         }
-        let mut db = self.state.write().unwrap();
+        let mut db = self.write_db();
         if let Some(s) = db.get("tokenSecret").and_then(Value::as_str) {
             if s.len() >= 32 {
                 return s.to_string();
@@ -226,6 +235,137 @@ impl Store {
         }
         self.persist_locked(&db);
         fresh
+    }
+
+    /* ── Comptes élèves (Téléphone + Nom + Prénom + Mot de passe) ──────── */
+
+    pub fn get_student_account_by_phone(&self, normalized_phone: &str) -> Option<Value> {
+        let db = self.read_db();
+        let rec = db.get("studentAccounts")?.get(normalized_phone)?;
+        if rec.is_object() {
+            Some(rec.clone())
+        } else {
+            None
+        }
+    }
+
+    pub fn create_student_account(&self, record: Value) -> bool {
+        let Some(phone) = record.get("phone").and_then(Value::as_str).map(|s| s.to_string()) else {
+            return false;
+        };
+        let Some(student_id) = record.get("studentId").and_then(Value::as_str).map(|s| s.to_string()) else {
+            return false;
+        };
+        if phone.is_empty() || !is_valid_student_id(&student_id) {
+            return false;
+        }
+        let mut db = self.write_db();
+        if db
+            .get("studentAccounts")
+            .and_then(|m| m.get(&phone))
+            .map(Value::is_object)
+            .unwrap_or(false)
+        {
+            return false;
+        }
+
+        let first_name = record["firstName"].as_str().unwrap_or("").trim().to_string();
+        let last_name = record["lastName"].as_str().unwrap_or("").trim().to_string();
+        let class_id = record["classId"].as_str().unwrap_or("").trim().to_string();
+        let full_name = format!("{first_name} {last_name}").trim().to_string();
+        let now = record["createdAt"].as_u64().unwrap_or_else(now_ms);
+
+        if let Some(root) = db.as_object_mut() {
+            let accounts = root
+                .entry("studentAccounts".to_string())
+                .or_insert_with(|| Value::Object(Map::new()));
+            if let Some(am) = accounts.as_object_mut() {
+                am.insert(phone.clone(), record);
+            }
+
+            // Crée le document élève initial s'il n'existe pas encore
+            let students = root
+                .entry("students".to_string())
+                .or_insert_with(|| Value::Object(Map::new()));
+            let has_student = students
+                .as_object()
+                .map(|m| m.contains_key(&student_id))
+                .unwrap_or(false);
+            if !has_student {
+                if let Some(sm) = students.as_object_mut() {
+                    sm.insert(
+                        student_id.clone(),
+                        json!({
+                            "uid": student_id,
+                            "phone": phone,
+                            "authProvider": "phone",
+                            "displayName": full_name,
+                            "profile": {
+                                "classId": if class_id.is_empty() { Value::Null } else { json!(class_id) },
+                                "theme": "auto",
+                                "palette": "quizlet",
+                                "paletteVer": 2,
+                                "firstName": first_name,
+                                "lastName": last_name,
+                                "school": "",
+                                "phone": phone,
+                                "authProvider": "phone",
+                                "freeMode": false,
+                            },
+                            "progress-revision": {},
+                            "progress-quiz": {},
+                            "progress-exercises": {},
+                            "progress-core": {},
+                            "updatedAt": now,
+                        }),
+                    );
+                }
+                let st_rev_map = root
+                    .entry("stRev".to_string())
+                    .or_insert_with(|| Value::Object(Map::new()));
+                if let Some(rm) = st_rev_map.as_object_mut() {
+                    rm.entry(student_id.clone()).or_insert_with(|| json!(1));
+                }
+            }
+
+            // Ajoute l'élève dans la liste admin `users` si absent
+            let users = root
+                .entry("users".to_string())
+                .or_insert_with(|| json!([]));
+            if let Some(arr) = users.as_array_mut() {
+                let exists = arr
+                    .iter()
+                    .any(|u| u["id"].as_str() == Some(&student_id) || u["phone"].as_str() == Some(&phone));
+                if !exists {
+                    arr.insert(
+                        0,
+                        json!({
+                            "id": student_id,
+                            "name": if full_name.is_empty() { phone.clone() } else { full_name.clone() },
+                            "phone": phone,
+                            "classId": if class_id.is_empty() { "2eme-bac-sc-math" } else { class_id.as_str() },
+                            "role": "student",
+                            "status": "approved",
+                            "provider": "phone",
+                            "createdAt": now,
+                        }),
+                    );
+                }
+            }
+        }
+
+        Self::bump_rev(&mut db, false);
+        Self::push_event_locked(
+            &mut db,
+            "student-register",
+            &format!(
+                "Nouveau compte élève ({})",
+                if full_name.is_empty() { &phone } else { &full_name }
+            ),
+            "eleve",
+        );
+        self.persist_locked(&db);
+        true
     }
 
     /* ── Événements ──────────────────────────────────────────────────────── */
@@ -262,7 +402,7 @@ impl Store {
     }
 
     pub fn list_events(&self) -> Value {
-        let db = self.state.read().unwrap();
+        let db = self.read_db();
         let events: Vec<Value> = db
             .get("events")
             .and_then(Value::as_array)
@@ -274,7 +414,7 @@ impl Store {
     /* ── Store clé-valeur ────────────────────────────────────────────────── */
 
     pub fn get_store(&self, ns: &str, key: Option<&str>) -> Value {
-        let db = self.state.read().unwrap();
+        let db = self.read_db();
         let ns_val = db
             .get(ns)
             .cloned()
@@ -287,7 +427,7 @@ impl Store {
     }
 
     pub fn set_store(&self, ns: &str, key: &str, value: Value) -> Value {
-        let mut db = self.state.write().unwrap();
+        let mut db = self.write_db();
         let merged_val = if PROGRESS_NS.contains(&ns) && value.is_object() {
             let existing = db
                 .get(ns)
@@ -320,7 +460,7 @@ impl Store {
     }
 
     pub fn delete_store(&self, ns: &str, key: &str) -> Value {
-        let mut db = self.state.write().unwrap();
+        let mut db = self.write_db();
         if let Some(ns_map) = db.get_mut(ns).and_then(Value::as_object_mut) {
             ns_map.remove(key);
         }
@@ -333,7 +473,7 @@ impl Store {
     /* ── Synchronisation Élève (partitionnée CRDT + publications Admin) ──── */
 
     pub fn get_student_sync(&self, student_id: &str, since_pub: u64, since_st: u64) -> Value {
-        let db = self.state.read().unwrap();
+        let db = self.read_db();
         let pub_rev = db["pubRev"].as_u64().unwrap_or(1);
         let valid_st = is_valid_student_id(student_id);
         let st_rev = if valid_st {
@@ -374,7 +514,7 @@ impl Store {
     }
 
     pub fn merge_student_sync(&self, student_id: &str, body: &Value) -> Value {
-        let mut db = self.state.write().unwrap();
+        let mut db = self.write_db();
         let mut current = db["students"]
             .get(student_id)
             .cloned()
@@ -477,7 +617,7 @@ impl Store {
     /* ── Synchronisation Admin (vue complète + publications) ─────────────── */
 
     pub fn get_admin_sync(&self, since: u64) -> Value {
-        let db = self.state.read().unwrap();
+        let db = self.read_db();
         let rev = db["rev"].as_u64().unwrap_or(1);
         let pub_rev = db["pubRev"].as_u64().unwrap_or(1);
         if since > 0 && rev <= since {
@@ -496,7 +636,7 @@ impl Store {
     }
 
     pub fn merge_admin_sync(&self, body: &Value) -> Value {
-        let mut db = self.state.write().unwrap();
+        let mut db = self.write_db();
         let mut updated = 0usize;
         let mut bump_pub = false;
 
@@ -727,12 +867,34 @@ fn summarize_student(student_id: &str, rec: &Value) -> Value {
     let first = profile.and_then(|p| p.get("firstName")).and_then(Value::as_str).unwrap_or("").trim();
     let last = profile.and_then(|p| p.get("lastName")).and_then(Value::as_str).unwrap_or("").trim();
     let full = format!("{first} {last}").trim().to_string();
+    let phone = profile
+        .and_then(|p| p.get("phone"))
+        .and_then(Value::as_str)
+        .or_else(|| rec.get("phone").and_then(Value::as_str))
+        .unwrap_or("")
+        .trim();
+    let email = profile
+        .and_then(|p| p.get("email"))
+        .and_then(Value::as_str)
+        .or_else(|| rec.get("email").and_then(Value::as_str))
+        .unwrap_or("")
+        .trim();
+    let auth_provider = if !phone.is_empty() {
+        "phone"
+    } else if !email.is_empty() {
+        "google"
+    } else {
+        "local"
+    };
     let tail = if student_id.len() > 5 { &student_id[student_id.len() - 5..] } else { student_id };
     let name = if full.is_empty() { format!("Élève {tail}") } else { full };
 
     json!({
         "studentId": student_id,
         "name": name,
+        "phone": phone,
+        "email": email,
+        "authProvider": auth_provider,
         "classId": profile.and_then(|p| p.get("classId")).and_then(Value::as_str).unwrap_or(""),
         "school": profile.and_then(|p| p.get("school")).and_then(Value::as_str).unwrap_or(""),
         "chaptersCount": chapters.len(),

@@ -144,6 +144,7 @@ fn status_reason(status: u16) -> &'static str {
     match status {
         200 => "OK",
         301 => "Moved Permanently",
+        304 => "Not Modified",
         400 => "Bad Request",
         401 => "Unauthorized",
         403 => "Forbidden",
@@ -169,6 +170,7 @@ pub fn write_response(
     let mut head = format!(
         "HTTP/1.1 {} {}\r\n\
          X-Content-Type-Options: nosniff\r\n\
+         Cross-Origin-Opener-Policy: same-origin-allow-popups\r\n\
          Referrer-Policy: strict-origin-when-cross-origin\r\n\
          Permissions-Policy: camera=(), microphone=(), geolocation=()\r\n\
          Content-Length: {}\r\n\
@@ -193,13 +195,26 @@ pub fn write_response(
 }
 
 pub fn write_json(stream: &mut TcpStream, method: &str, status: u16, body: &str) {
+    write_json_with_headers(stream, method, status, body, &[]);
+}
+
+pub fn write_json_with_headers(
+    stream: &mut TcpStream,
+    method: &str,
+    status: u16,
+    body: &str,
+    extra_headers: &[(&str, &str)],
+) {
+    let mut headers = Vec::with_capacity(extra_headers.len() + 1);
+    headers.push(("Cache-Control", "no-store"));
+    headers.extend_from_slice(extra_headers);
     write_response(
         stream,
         method,
         status,
         Some("application/json; charset=utf-8"),
         body.as_bytes(),
-        &[("Cache-Control", "no-store")],
+        &headers,
     );
 }
 
@@ -259,6 +274,78 @@ pub fn safe_resolve_under(root_canon: &Path, pathname: &str) -> Result<PathBuf, 
     Ok(canon)
 }
 
+/// Calcule un ETag faible déterministe à partir de la taille et de la date de modification.
+pub fn compute_weak_etag(len: u64, mtime_secs: u64, mtime_nanos: u32) -> String {
+    format!("W/\"{len:x}-{mtime_secs:x}-{mtime_nanos:x}\"")
+}
+
+/// Vérifie si l'en-tête `If-None-Match` correspond à l'ETag calculé.
+pub fn etag_matches(if_none_match: &str, current_etag: &str) -> bool {
+    fn norm(s: &str) -> &str {
+        let t = s.trim();
+        t.strip_prefix("W/").unwrap_or(t)
+    }
+    let cur = norm(current_etag);
+    for candidate in if_none_match.split(',') {
+        let trimmed = candidate.trim();
+        if trimmed == "*" || norm(trimmed) == cur {
+            return true;
+        }
+    }
+    false
+}
+
+fn extract_origin_host(origin: &str) -> Option<&str> {
+    let rest = origin
+        .strip_prefix("https://")
+        .or_else(|| origin.strip_prefix("http://"))?;
+    let host = rest.split('/').next().unwrap_or("");
+    if host.is_empty() {
+        None
+    } else {
+        Some(host)
+    }
+}
+
+fn is_loopback_host(host: &str) -> bool {
+    let h = host.split(':').next().unwrap_or(host);
+    matches!(h, "localhost" | "127.0.0.1" | "::1" | "[::1]")
+}
+
+/// Défense CSRF : si l'en-tête `Origin` est présent sur une mutation (`POST`/`PUT`/`PATCH`/`DELETE`),
+/// son hôte doit correspondre à `X-Forwarded-Host` ou `Host` (avec tolérance loopback local).
+pub fn is_same_origin_request(req: &HttpRequest) -> bool {
+    let Some(origin) = req.headers.get("origin") else {
+        return true;
+    };
+    let origin = origin.trim();
+    if origin.is_empty() || origin == "null" {
+        return false;
+    }
+    let Some(origin_host) = extract_origin_host(origin) else {
+        return false;
+    };
+    let expected_host = req
+        .headers
+        .get("x-forwarded-host")
+        .or_else(|| req.headers.get("host"))
+        .map(|s| s.split(',').next().unwrap_or(s).trim())
+        .unwrap_or("");
+    if expected_host.is_empty() {
+        return false;
+    }
+    if origin_host.eq_ignore_ascii_case(expected_host) {
+        return true;
+    }
+    // Tolère localhost <-> 127.0.0.1 sur le même port en développement local
+    if is_loopback_host(origin_host) && is_loopback_host(expected_host) {
+        let o_port = origin_host.rsplit_once(':').map(|(_, p)| p);
+        let e_port = expected_host.rsplit_once(':').map(|(_, p)| p);
+        return o_port == e_port;
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -269,5 +356,37 @@ mod tests {
         let root = std::env::temp_dir().canonicalize().unwrap();
         assert!(safe_resolve_under(&root, "/../etc/passwd").is_err());
         assert!(safe_resolve_under(&root, "/foo\0bar").is_err());
+    }
+
+    #[test]
+    fn etag_matching_handles_weak_lists_and_wildcards() {
+        let tag = compute_weak_etag(1024, 1_700_000_000, 123);
+        assert!(etag_matches(&tag, &tag));
+        assert!(etag_matches(&format!("\"other\", {}", tag), &tag));
+        assert!(etag_matches("*", &tag));
+        assert!(!etag_matches("\"mismatch\"", &tag));
+    }
+
+    #[test]
+    fn validates_same_origin_for_mutations() {
+        let mk = |origin: Option<&str>, host: &str| {
+            let mut headers = BTreeMap::new();
+            headers.insert("host".into(), host.into());
+            if let Some(o) = origin {
+                headers.insert("origin".into(), o.into());
+            }
+            HttpRequest {
+                method: "POST".into(),
+                pathname: "/api/sync".into(),
+                query: BTreeMap::new(),
+                headers,
+                body: Vec::new(),
+            }
+        };
+        assert!(is_same_origin_request(&mk(None, "mathix.example")));
+        assert!(is_same_origin_request(&mk(Some("https://mathix.example"), "mathix.example")));
+        assert!(is_same_origin_request(&mk(Some("http://127.0.0.1:3000"), "localhost:3000")));
+        assert!(!is_same_origin_request(&mk(Some("https://evil.example"), "mathix.example")));
+        assert!(!is_same_origin_request(&mk(Some("null"), "mathix.example")));
     }
 }

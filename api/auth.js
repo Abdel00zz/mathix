@@ -1,13 +1,18 @@
 import {
   authenticateAdminPasscode,
+  authenticateStudentPhone,
+  buildStudentCookieHeader,
   changeAdminPasscode,
   checkAuthRateLimit,
   claimFirstRunAdmin,
   clearAuthFailures,
   getAuthStatus,
+  getStudentAuthStatus,
   recordAuthFailure,
   refreshAdminToken,
+  registerStudentPhone,
   revokeAdminRequest,
+  revokeStudentRequest,
 } from './_auth.js';
 import {
   appendEvent,
@@ -20,7 +25,19 @@ export default async function handler(req, res) {
   setCommonHeaders(res);
   res.setHeader('Cache-Control', 'no-store');
   try {
+    const reqUrl = new URL(req.url || '/', 'http://localhost');
+    const queryScope = req.query?.scope ?? reqUrl.searchParams.get('scope') ?? '';
+
     if (req.method === 'GET') {
+      if (queryScope === 'student') {
+        const st = await getStudentAuthStatus(req);
+        return res.status(200).json({
+          ok: true,
+          backend: 'vercel',
+          persistence: persistenceMode,
+          ...st,
+        });
+      }
       const status = await getAuthStatus(req);
       return res.status(200).json({
         ok: true,
@@ -42,7 +59,60 @@ export default async function handler(req, res) {
       }
 
       const body = await parseJsonBody(req);
+      const scope = String(body?.scope || queryScope || 'admin');
       const action = String(body?.action || 'login');
+
+      if (scope === 'student') {
+        const result = action === 'register'
+          ? await registerStudentPhone({
+              phone: body?.phone,
+              firstName: body?.firstName,
+              lastName: body?.lastName,
+              password: body?.password,
+              classId: body?.classId,
+            })
+          : await authenticateStudentPhone({
+              phone: body?.phone,
+              password: body?.password,
+            });
+
+        if (!result.ok) {
+          if (result.status === 401) {
+            const fail = recordAuthFailure(req);
+            const bodyErr = {
+              ok: false,
+              error: result.error || 'Authentification refusée.',
+              remainingAttempts: fail.remainingAttempts,
+            };
+            if (fail.retryAfterSec) bodyErr.retryAfterSec = fail.retryAfterSec;
+            return res.status(401).json(bodyErr);
+          }
+          return res.status(result.status || 400).json({
+            ok: false,
+            error: result.error || 'Vérifiez vos informations.',
+          });
+        }
+
+        clearAuthFailures(req);
+        res.setHeader('Set-Cookie', buildStudentCookieHeader(req, result.token, 7 * 24 * 60 * 60));
+        await appendEvent(
+          action === 'register' ? 'student-register' : 'student-login',
+          action === 'register'
+            ? `Nouveau compte élève (${result.user?.displayName || 'Téléphone'})`
+            : `Connexion élève (${result.user?.displayName || 'Téléphone'})`,
+          'eleve'
+        );
+
+        return res.status(200).json({
+          ok: true,
+          backend: 'vercel',
+          persistence: persistenceMode,
+          scope: 'student',
+          token: result.token,
+          expiresAt: result.expiresAt,
+          user: result.user,
+        });
+      }
 
       if (action === 'refresh') {
         const ref = await refreshAdminToken(req);
@@ -121,6 +191,11 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
+      if (queryScope === 'student') {
+        const revoked = await revokeStudentRequest(req);
+        res.setHeader('Set-Cookie', buildStudentCookieHeader(req, '', 0));
+        return res.status(200).json({ ok: true, scope: 'student', revoked });
+      }
       const revoked = await revokeAdminRequest(req);
       if (revoked) {
         await appendEvent('admin-logout', 'Déconnexion console administration', 'admin');

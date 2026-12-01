@@ -242,16 +242,10 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
       return;
     }
 
-    if (pathname === '/admin') {
-      res.writeHead(301, { Location: '/admin/' });
-      res.end();
-      return;
-    }
-
     const lookupPath =
       pathname === '/'
         ? '/index.html'
-        : pathname === '/admin/'
+        : pathname === '/admin' || pathname === '/admin/'
           ? '/admin/index.html'
           : pathname;
 
@@ -299,8 +293,30 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
     }
   });
 
-  const port = Number(process.env.MATHIX_PORT || process.env.PORT || 3000) || 3000;
+  function resolvePort() {
+    const parsePort = (raw) => {
+      const n = Number(String(raw ?? '').trim());
+      return Number.isInteger(n) && n > 0 && n < 65536 ? n : null;
+    };
+    const mathixPort = parsePort(process.env.MATHIX_PORT);
+    if (mathixPort) return mathixPort;
+
+    const envPort = parsePort(process.env.PORT);
+    const nginxPort = parsePort(process.env.NGINX_PORT);
+    const hasNginxProxy = nginxPort !== null || fs.existsSync('/etc/nginx');
+    if (envPort && !(hasNginxProxy && (envPort === nginxPort || envPort === 8080))) {
+      return envPort;
+    }
+    return parsePort(process.env.DEFAULT_APP_PORT) || 3000;
+  }
+
+  const port = resolvePort();
   const host = process.env.MATHIX_HOST || process.env.HOST || '0.0.0.0';
+
+  server.on('error', (err) => {
+    console.error(`[server] échec d’écoute sur http://${host}:${port} : ${err?.message || err}`);
+    process.exit(1);
+  });
 
   server.listen(port, host, () => {
     console.log(`Mathix Hybrid Server (Firestore + Redis + Rust/WASM) → http://${host === '0.0.0.0' ? 'localhost' : host}:${port}`);
