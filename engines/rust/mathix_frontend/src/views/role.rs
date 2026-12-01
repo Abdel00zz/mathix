@@ -235,7 +235,7 @@ pub fn render_login_screen(
     let sep_lbl = if is_ar { "أو" } else { "أو" };
     let sep_lbl = if is_ar { sep_lbl } else { "ou" };
     let google_lbl = if is_ar { "المتابعة عبر Google" } else { "Continuer avec Google" };
-    let guest_lbl = if is_ar { "الدخول بدون حساب" } else { "Accès sans compte" };
+    let guest_lbl = if is_ar { "الدخول بدون حساب" } else { "Accéder sans compte" };
     let dir_attr = if is_ar { r#" dir="rtl""# } else { "" };
     let wordmark = brand_wordmark_html("");
     let brand_badge = brand_art_badge(

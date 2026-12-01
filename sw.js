@@ -6,7 +6,7 @@
  * - Nettoyage atomique des versions de cache obsolètes
  * - Isolation stricte /api/* et /admin/* (réseau pur)
  */
-const CACHE_NAME = 'mathix-pwa-v72';
+const CACHE_NAME = 'mathix-pwa-v73';
 
 const CORE_ASSETS = [
   './',
