@@ -130,7 +130,7 @@ pub fn icon_path(name: &str) -> &'static str {
         "shield" => r#"<path class="ico-duo" d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z" fill="currentColor" stroke="none"/><path d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z"/><path d="M9.1 12.1l2.1 2.15 3.95-4.25"/>"#,
         "logout" => r#"<path class="ico-duo" d="M4.25 5.25A1.75 1.75 0 0 1 6 3.5h4.5v17H6a1.75 1.75 0 0 1-1.75-1.75Z" fill="currentColor" stroke="none"/><path d="M10.5 20.5H6a1.75 1.75 0 0 1-1.75-1.75V5.25A1.75 1.75 0 0 1 6 3.5h4.5"/><path d="M15.5 16l4-4-4-4M19.5 12h-9"/>"#,
         "sun" => r#"<circle class="ico-duo" cx="12" cy="12" r="7.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.9" fill="currentColor" stroke="none"/><path d="M12 2.4v2.1M12 19.5v2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M2.4 12h2.1M19.5 12h2.1M5.2 18.8l1.5-1.5M17.3 6.7l1.5-1.5"/>"#,
-        "moon" => r#"<circle class="ico-duo" cx="12" cy="12" r="8.6" fill="currentColor" stroke="none"/><path d="M19.6 14.4A7.6 7.6 0 0 1 9.6 4.4a8.25 8.25 0 1 0 10 10Z" fill="currentColor" stroke="none"/><path d="M17.4 3.4c.22 1.55.9 2.23 2.45 2.45-1.55.22-2.23.9-2.45 2.45-.22-1.55-.9-2.23-2.45-2.45 1.55-.22 2.23-.9 2.45-2.45Z" fill="currentColor" stroke="none"/>"#,
+        "moon" => r#"<path class="ico-duo" d="M20.2 14.7A8.35 8.35 0 1 1 9.3 3.8a6.8 6.8 0 0 0 10.9 10.9Z" fill="currentColor" stroke="none"/><path d="M18 2.8v3.2M16.4 4.4h3.2"/>"#,
 
         // ── Contenu, Studio, Impression & État (Phosphor Duotone) ────────────
         "circle-check" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M8.25 12.4l2.55 2.55L16.25 9.25"/>"#,
@@ -234,7 +234,7 @@ pub fn theme_toggle_button(is_dark: bool, label: &str, id_attr: &str) -> String 
         format!(r##" id="{}""##, esc_attr(id_attr))
     };
     let lbl = esc_attr(label);
-    let theme_icon = icon(if is_dark { "sun" } else { "moon" }, 18, "");
+    let theme_icon = icon(if is_dark { "moon" } else { "sun" }, 18, "");
     format!(
         r##"<button type="button" class="hero-theme-btn"{id_part} data-action="sb-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
     )
@@ -243,7 +243,7 @@ pub fn theme_toggle_button(is_dark: bool, label: &str, id_attr: &str) -> String 
 /// Variante compacte (34px) du bouton éclipse pour les barres d’exercices et d’outils.
 pub fn theme_toggle_button_compact(is_dark: bool, label: &str) -> String {
     let lbl = esc_attr(label);
-    let theme_icon = icon(if is_dark { "sun" } else { "moon" }, 18, "");
+    let theme_icon = icon(if is_dark { "moon" } else { "sun" }, 18, "");
     format!(
         r##"<button type="button" class="hero-theme-btn hero-theme-btn--sm" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
     )

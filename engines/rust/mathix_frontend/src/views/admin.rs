@@ -308,7 +308,7 @@ pub fn render_admin_shell(
         sb_tip = if st.collapsed { "Déplier (Ctrl+B)" } else { "Replier (Ctrl+B)" },
         ico_sb = icon(if st.collapsed { "panel-left-open" } else { "panel-left-close" }, 17, ""),
         ico_ext = icon("external", 15, ""),
-        ico_th = icon(if is_dark { "sun" } else { "moon" }, 17, ""),
+        ico_th = icon(if is_dark { "moon" } else { "sun" }, 17, ""),
         th_lbl = if is_dark { "Thème clair" } else { "Thème sombre" },
         ico_out = icon("logout", 16, ""),
         ico_menu = icon("menu", 18, ""),

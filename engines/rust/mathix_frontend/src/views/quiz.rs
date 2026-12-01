@@ -597,7 +597,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
         tm = fmt_time(st.time_left),
         title_html = render_inline_title(&st.title),
         th_lbl = if is_dark { "Mode clair (Maj+D)" } else { "Mode sombre (Maj+D)" },
-        ico_th = icon(if is_dark { "sun" } else { "moon" }, 16, ""),
+        ico_th = icon(if is_dark { "moon" } else { "sun" }, 16, ""),
     )
 }
 
