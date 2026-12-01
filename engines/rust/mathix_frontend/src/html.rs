@@ -234,18 +234,16 @@ pub fn theme_toggle_button(is_dark: bool, label: &str, id_attr: &str) -> String 
         format!(r##" id="{}""##, esc_attr(id_attr))
     };
     let lbl = esc_attr(label);
-    let theme_icon = icon(if is_dark { "moon" } else { "sun" }, 18, "");
     format!(
-        r##"<button type="button" class="hero-theme-btn"{id_part} data-action="sb-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
+        r##"<button type="button" class="hero-theme-btn"{id_part} data-action="sb-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-orb" aria-hidden="true"></span></button>"##,
     )
 }
 
 /// Variante compacte (34px) du bouton éclipse pour les barres d’exercices et d’outils.
 pub fn theme_toggle_button_compact(is_dark: bool, label: &str) -> String {
     let lbl = esc_attr(label);
-    let theme_icon = icon(if is_dark { "moon" } else { "sun" }, 18, "");
     format!(
-        r##"<button type="button" class="hero-theme-btn hero-theme-btn--sm" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
+        r##"<button type="button" class="hero-theme-btn hero-theme-btn--sm" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-orb" aria-hidden="true"></span></button>"##,
     )
 }
 

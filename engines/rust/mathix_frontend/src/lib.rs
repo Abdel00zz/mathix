@@ -376,7 +376,6 @@ impl App {
             "sbSettingsLabel": if is_ar { "الإعدادات" } else { "Paramètres" },
             "sbSettingsTip": if is_ar { "الإعدادات والملف الشخصي" } else { "Paramètres et profil" },
             "themeLabel": theme_label,
-            "themeIcon": icon(if dark { "moon" } else { "sun" }, 18, ""),
             "sbToggleLabel": if is_ar {
                 if sb_col { "توسيع الشريط الجانبي" } else { "طي الشريط الجانبي" }
             } else if sb_col {

@@ -1218,11 +1218,6 @@ function runEffects(effects) {
           setLblEl.textContent = e.sbSettingsLabel;
           setLblEl.classList.toggle('ar-auto', e.lang === 'ar');
         }
-        if (e.themeIcon) {
-          for (const el of document.querySelectorAll('[data-theme-icon]')) {
-            el.innerHTML = e.themeIcon;
-          }
-        }
         if (e.themeLabel) {
           for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
             btn.setAttribute('aria-label', e.themeLabel);

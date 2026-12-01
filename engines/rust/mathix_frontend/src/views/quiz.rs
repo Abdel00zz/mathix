@@ -560,7 +560,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
               <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer">{tm}</span>
               <span class="quiz-bar__title">{title_html}</span>
               <span class="quiz-bar__cnt">{} / {total}</span>
-              <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" aria-label="{th_lbl}" title="{th_lbl}"><span data-theme-icon="1">{ico_th}</span></button>
+              <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" aria-label="{th_lbl}" title="{th_lbl}"><span class="theme-orb" aria-hidden="true"></span></button>
             </div>
             <div id="quiz-prog" style="transform:scaleX({ratio:.3})"></div>
           </header>
@@ -597,7 +597,6 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
         tm = fmt_time(st.time_left),
         title_html = render_inline_title(&st.title),
         th_lbl = if is_dark { "Mode clair (Maj+D)" } else { "Mode sombre (Maj+D)" },
-        ico_th = icon(if is_dark { "moon" } else { "sun" }, 16, ""),
     )
 }
 
@@ -728,7 +727,7 @@ mod quiz_media_tests {
         assert!(html.contains("shadow-md"));
         assert!(html.contains("is-round"));
         assert!(html.contains("is-svg"));
-        assert!(html.contains(r#"data-theme-icon="1""#));
+        assert!(html.contains(r#"class="theme-orb""#));
     }
 
     #[test]
