@@ -3175,6 +3175,77 @@ body[data-v="admin"] {
   border-color: var(--accent);
 }
 
+/* ═════════════════ SÉLECTION DES CLASSES — LISTE ÉDITORIALE ═════════════════ */
+#classes-page #role-results {
+  max-width: 920px;
+  margin-inline: auto;
+}
+#classes-page .lst {
+  max-width: 900px;
+  gap: 0;
+  margin: 12px auto 0;
+  padding: 0 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 58%, transparent);
+}
+#classes-page .lst > li {
+  min-width: 0;
+}
+#classes-page .lst a.it {
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  gap: 8px 20px;
+  padding: 19px 12px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 58%, transparent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+#classes-page .lst a.it:hover,
+#classes-page .lst a.it:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--line));
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+#classes-page .lst a.it:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  outline-offset: 2px;
+}
+#classes-page .it .rt2 {
+  color: var(--ink);
+  font: 500 clamp(18px, 1.65vw, 22px)/1.24 var(--display);
+  letter-spacing: -0.018em;
+}
+#classes-page .it .sub2 {
+  margin-top: 5px;
+  color: var(--muted);
+  font: 400 12px/1.45 var(--sans);
+}
+#classes-page .it .mt {
+  justify-self: end;
+  color: var(--muted);
+  font: 500 9.8px/1.25 var(--mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#classes-page .it .chev {
+  color: var(--muted);
+  opacity: 0.58;
+}
+#classes-page .lst a.it:hover .rt2,
+#classes-page .lst a.it:hover .chev {
+  color: var(--accent);
+}
+#classes-page .lst a.it:hover .chev {
+  opacity: 1;
+}
+#classes-page .lst a.it.is-cur .rt2,
+#classes-page .lst a.it.is-cur .mt {
+  color: var(--accent);
+}
+
 /* ═════════════════ OPTIMISATIONS SMARTPHONE (VUES & MODALES) ═════════════════ */
 @media (max-width: 640px) {
   /* En-têtes & barres d'outils du tableau de bord */
@@ -3193,6 +3264,30 @@ body[data-v="admin"] {
   #classes-page .hero-actions {
     margin-inline-start: auto;
     order: 1;
+  }
+  #classes-page .lst {
+    margin-top: 8px;
+    padding-inline: 0;
+  }
+  #classes-page .lst a.it {
+    grid-template-columns: minmax(0, 1fr) 14px;
+    gap: 5px 10px;
+    padding: 16px 4px;
+  }
+  #classes-page .it .rt2 {
+    font-size: 17px;
+  }
+  #classes-page .it .sub2 {
+    font-size: 11.5px;
+  }
+  #classes-page .it .mt {
+    grid-column: 1;
+    justify-self: start;
+    margin-top: 2px;
+  }
+  #classes-page .it .chev {
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
   .hero-kicker {
     margin-bottom: 4px;
