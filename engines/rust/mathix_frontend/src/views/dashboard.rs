@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Value};
 
-use crate::html::{esc, esc_attr, fmt_pct, format_class_name, icon, theme_toggle_button, url_encode};
+use crate::html::{esc, esc_attr, fmt_pct, format_class_name, icon, theme_toggle_button_compact, url_encode};
 use crate::math_html::{render_inline_title, render_math_inline};
 use crate::store::{Store, EXERCISE_UNLOCK_THRESHOLD, QUIZ_UNLOCK_THRESHOLD};
 
@@ -177,37 +177,9 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
     } else {
         "Mode sombre"
     };
-    let theme_btn = theme_toggle_button(is_dark, theme_lbl, "hero-theme-btn");
-    let google_chip = if let Some(u) = store.active_user() {
-        let fn_s = u.get("firstName").and_then(Value::as_str).unwrap_or("").trim();
-        let dn = u.get("displayName").and_then(Value::as_str).unwrap_or("").trim();
-        let email = u.get("email").and_then(Value::as_str).unwrap_or("").trim();
-        let phone = u.get("phone").and_then(Value::as_str).unwrap_or("").trim();
-        let provider = u.get("provider").and_then(Value::as_str).unwrap_or("");
-        let is_phone = provider == "phone" || (!phone.is_empty() && email.is_empty());
-        let short = if !fn_s.is_empty() {
-            fn_s
-        } else if !dn.is_empty() {
-            dn.split_whitespace().next().unwrap_or(dn)
-        } else if !phone.is_empty() {
-            phone
-        } else if !email.is_empty() {
-            email.split('@').next().unwrap_or(email)
-        } else {
-            "Connecté"
-        };
-        let tip = if is_phone {
-            format!("Compte Téléphone ({phone}) · Paramètres")
-        } else if !email.is_empty() {
-            format!("Synchronisé sur Cloud Firestore ({email})")
-        } else {
-            "Compte synchronisé (Paramètres)".to_string()
-        };
-        format!(
-            r##"<button type="button" class="google-user-chip" data-action="open-settings" title="{tip_a}"><span class="google-user-dot" aria-hidden="true"></span><span class="google-user-name">{short_e}</span></button>"##,
-            tip_a = esc_attr(&tip),
-            short_e = esc(short),
-        )
+    let theme_btn = theme_toggle_button_compact(is_dark, theme_lbl);
+    let google_chip = if store.active_user().is_some() {
+        String::new()
     } else {
         let login_lbl = if is_ar { "تسجيل الدخول" } else { "Se connecter" };
         format!(r##"<a class="google-auth-btn google-auth-btn--sm ar-auto" href="#/connexion" data-action="go-login" title="{login_lbl}"><span>{login_lbl}</span></a>"##)

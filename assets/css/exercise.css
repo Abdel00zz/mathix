@@ -321,6 +321,7 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   background: light-dark(rgba(15, 23, 42, 0.14), rgba(2, 6, 23, 0.48));
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
+  animation: exoSwitcherBackdrop 180ms ease-out both;
 }
 
 #exo .exo-switcher-pop {
@@ -339,7 +340,7 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.06)),
     0 20px 44px -14px light-dark(rgba(15, 23, 42, 0.24), rgba(0, 0, 0, 0.78));
   overflow: hidden;
-  animation: exoReveal 150ms var(--ease-spring);
+  animation: exoSwitcherReveal 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 #exo .exo-switcher-pop[hidden] {
@@ -419,12 +420,16 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   text-align: start;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 #exo .exo-pop-item:hover {
   background: light-dark(rgba(15, 23, 42, 0.045), rgba(255, 255, 255, 0.055));
   border-color: light-dark(rgba(15, 23, 42, 0.08), rgba(148, 163, 184, 0.14));
+  transform: translateX(2px);
 }
 
 #exo .exo-pop-item.is-active {
@@ -516,11 +521,7 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
 }
 
 #exo .exo-pop-st.is-cur i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 80%, transparent);
+  display: none;
 }
 
 #exo .exo-pop-st.is-seen i {
@@ -1408,6 +1409,25 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes exoSwitcherReveal {
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes exoSwitcherBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #exo .exo-switcher-pop,
+  #exo .exo-pop-backdrop,
+  #exo .exo-pop-item {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* ============================================================================
    4. PIED DE FEUILLE (#exo & #quiz)
    ============================================================================ */
@@ -1899,10 +1919,7 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
 }
 
 #exo .exo-title-badge--mini .exo-badge-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--sy-blue);
-  opacity: 0.7;
+  display: none;
 }
 
 #exo .exo-title-badge--mini .exo-badge-num {
