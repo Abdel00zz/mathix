@@ -1133,6 +1133,42 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 }
 #les .blk:is([data-t="remark"], [data-t="intuition"], [data-t="note"]) > .bx { margin-top: 8px; }
 
+/* Remarque : même pense-bête centré que l'avertissement, en bleu céleste. */
+#les .blk.is-remark-trigger[data-t="remark"] { margin: 26px 0 10px; }
+#les .warn-btn.is-remark {
+  border-color: color-mix(in srgb, light-dark(#0369a1, #7dd3fc) 54%, var(--border));
+  background:
+    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.08)) 0 6px, transparent 6px 12px),
+    light-dark(#d4effe, rgba(56, 189, 248, 0.22));
+  color: light-dark(#0369a1, #7dd3fc);
+}
+#les .warn-btn.is-remark::after {
+  background: #111827;
+  outline: 1px solid light-dark(#ffffff, rgba(255, 255, 255, 0.78));
+  outline-offset: 1px;
+}
+#les .warn-btn.is-remark:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, light-dark(#0369a1, #7dd3fc) 72%, var(--border));
+  background:
+    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1)) 0 6px, transparent 6px 12px),
+    light-dark(#c2e9fb, rgba(56, 189, 248, 0.32));
+  color: light-dark(#0369a1, #7dd3fc);
+}
+#les .blk.is-remark-trigger[data-t="remark"] .warn-btn .remark-label {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: currentColor;
+  font: 600 1.44rem/1.28 var(--hand);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  box-shadow: none;
+  clip-path: none;
+  transform: none;
+}
+#les .warn-btn.is-remark .remark-ico { filter: drop-shadow(0 1px 1px rgba(3, 105, 161, 0.2)); }
+
 /* ── Blocs Preuve : Encre éditoriale gravée (harmonisée au thème) ── */
 #les .blk[data-t="proof"] {
   margin: 26px 0 22px;

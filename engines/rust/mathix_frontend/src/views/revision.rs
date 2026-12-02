@@ -426,6 +426,11 @@ pub fn render_revision_view(
                     </details>"##,
                     ico_exp = icon("expand", 13, ""),
                 ));
+            } else if ctype == "remark" {
+                blocks_html.push_str(&format!(
+                    r##"<div class="blk is-warn-trigger is-remark-trigger no-print" data-k="r" data-t="remark" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn is-remark" data-action="rev-focus" data-blk-idx="{global_blk_idx}" title="Ouvrir la remarque en mode Focus" aria-label="Remarque — Ouvrir en mode Focus">{ico_remark}<span class="bt remark-label">{base_label}</span></button></div>"##,
+                    ico_remark = icon("sparkles", 15, "warn-ico remark-ico"),
+                ));
             } else if ctype == "warning" {
                 blocks_html.push_str(&format!(
                     r##"<div class="blk is-warn-trigger no-print" data-k="a" data-t="warning" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn" data-action="rev-focus" data-blk-idx="{global_blk_idx}" title="Ouvrir le point de vigilance en mode Focus" aria-label="Attention — Ouvrir en mode Focus">{ico_warn}<span class="bt">{base_label}</span></button></div>"##,
@@ -866,7 +871,7 @@ pub fn open_focus_for_block(
             let is_focusable = !is_plain_problem_block
                 && (qst_split.is_some()
                     || is_revealable
-                    || matches!(ctype.as_str(), "warning" | "application" | "example"));
+                    || matches!(ctype.as_str(), "warning" | "remark" | "application" | "example"));
 
             if is_focusable {
                 nav.push(FocusBlockNav {
@@ -966,6 +971,7 @@ pub fn extract_focus_steps(doc: &Value, target_blk_idx: usize) -> Option<(String
 fn focus_badge_icon(ctype: &str, kind: &str) -> &'static str {
     match (ctype, kind) {
         ("warning", _) | (_, "a") => "warning",
+        ("remark", _) => "sparkles",
         ("theorem" | "lemma" | "corollary" | "formula", _) => "square-root",
         ("method", _) | (_, "m") => "sliders",
         ("application" | "example", _) | (_, "e") => "calculator",
