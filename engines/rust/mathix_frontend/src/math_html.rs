@@ -897,6 +897,12 @@ pub fn resolve_media_src(src: &str, base_dir: &str, root_prefix: &str) -> String
     if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("data:") || lower.starts_with("blob:") {
         return s.to_string();
     }
+    if lower.starts_with("/api/") {
+        return s.to_string();
+    }
+    if lower.starts_with("api/") {
+        return format!("/{s}");
+    }
     let is_root_rel = s.starts_with('/');
     let clean = s.trim_start_matches('/');
     if clean.starts_with("public/") {
@@ -1500,6 +1506,26 @@ mod media_tests {
 
         let html_span = wrap_with_media(&m, "<span></span>", "revision", "default", "", "");
         assert!(html_span.contains("media-stack--solo"));
+    }
+
+    #[test]
+    fn resolves_cloud_api_media_urls_without_public_prefix() {
+        assert_eq!(
+            resolve_media_src("/api/media?id=abc123-courbe.png", "data/2eme-bac-sc-math/suites", "../"),
+            "/api/media?id=abc123-courbe.png"
+        );
+        assert_eq!(
+            resolve_media_src("api/media?id=xyz999.webp", "", ""),
+            "/api/media?id=xyz999.webp"
+        );
+        let m = json!({
+            "src": "/api/media?id=abc123-courbe.png",
+            "position": "bottom",
+            "caption": "Courbe de ln"
+        });
+        let html = wrap_with_media(&m, "<p>Cours</p>", "revision", "default", "data/2eme-bac-sc-math/suites", "../");
+        assert!(html.contains(r#"src="/api/media?id=abc123-courbe.png""#));
+        assert!(html.contains("Courbe de ln"));
     }
 }
 

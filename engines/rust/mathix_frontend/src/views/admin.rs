@@ -1167,19 +1167,24 @@ pub fn render_media_modal(items: &[Value], loading: bool, root_prefix: &str) -> 
                 let url = it["url"].as_str().unwrap_or("");
                 let name = it["name"].as_str().unwrap_or(url);
                 let size_kb = (it["size"].as_u64().unwrap_or(0) + 512) / 1024;
-                let preview_src = if url.starts_with('/') {
-                    format!("{root_prefix}{}", url.trim_start_matches('/'))
+                let preview_src = crate::math_html::resolve_media_src(url, "", root_prefix);
+                let is_cloud = it["cloud"].as_bool().unwrap_or(false);
+                let cloud_id = it["id"].as_str().unwrap_or("");
+                let cloud_badge = if is_cloud { r#" <span class="badge badge--accent">Cloud</span>"# } else { "" };
+                let del_btn = if is_cloud && !cloud_id.is_empty() {
+                    format!(r##"<button type="button" class="btn sm st-ib-danger" data-action="studio-media-delete" data-id="{}" title="Supprimer du cloud">Suppr.</button>"##, esc_attr(cloud_id))
                 } else {
-                    format!("{root_prefix}{url}")
+                    String::new()
                 };
                 format!(
                     r##"<div class="pub-row" style="align-items:center">
                       <img src="{src_a}" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:6px;border:1px solid var(--line);background:var(--bg);flex:none" loading="lazy" />
                       <div style="flex:1;min-width:0">
-                        <div class="pub-row__title" style="font-size:13px">{name_e}</div>
+                        <div class="pub-row__title" style="font-size:13px">{name_e}{cloud_badge}</div>
                         <div class="pub-row__body t-mono" style="font-size:11.5px">{url_e} · {size_kb} Ko</div>
                       </div>
                       <button type="button" class="btn sm" data-action="studio-copy-media" data-url="{url_a}">Copier JSON</button>
+                      {del_btn}
                     </div>"##,
                     src_a = esc_attr(&preview_src),
                     name_e = esc(name),
@@ -1193,8 +1198,8 @@ pub fn render_media_modal(items: &[Value], loading: bool, root_prefix: &str) -> 
 
     format!(
         r##"<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)">
-          <input type="file" id="st-media-file" accept="image/png,image/jpeg,image/webp,image/gif" style="flex:1;min-width:180px;font-size:13px" />
-          <button type="button" class="btn primary sm" data-action="studio-media-upload">Importer (max 750 Ko)</button>
+          <input type="file" id="st-media-file" accept="image/*" multiple style="flex:1;min-width:180px;font-size:13px" />
+          <button type="button" class="btn primary sm" data-action="studio-media-upload">Importer (compression auto)</button>
         </div>
         {list_html}"##
     )

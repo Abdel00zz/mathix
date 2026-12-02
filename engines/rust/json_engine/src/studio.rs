@@ -496,7 +496,18 @@ pub fn op_studio_parse_import(parsed: &Value) -> Value {
             continue;
         }
 
-        let audit = op_studio_audit(&item, &item_source);
+        let mut audit_doc = item.clone();
+        if detected == "exercise" {
+            if let Some(m) = audit_doc.as_object_mut() {
+                if m.get("id").and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(true) {
+                    m.insert("id".into(), Value::String("auto-import".into()));
+                }
+                if m.get("difficulty").and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(true) {
+                    m.insert("difficulty".into(), Value::String("moyen".into()));
+                }
+            }
+        }
+        let audit = op_studio_audit(&audit_doc, &item_source);
         let schema_errs = audit.get("schemaErrors").and_then(Value::as_array).cloned().unwrap_or_default();
         let err_msg = if !schema_errs.is_empty() {
             let first_msg = schema_errs[0].get("message").and_then(Value::as_str).unwrap_or("Erreur de schéma");

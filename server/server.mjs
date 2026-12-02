@@ -177,6 +177,10 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
       res.end(JSON.stringify(obj));
       return res;
     };
+    res.send = (body) => {
+      res.end(body);
+      return res;
+    };
   }
 
   const PUBLIC_DIR = path.join(VROOT, 'public');

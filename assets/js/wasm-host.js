@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202x`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202y`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -718,49 +718,220 @@ async function fetchMediaList() {
   }
 }
 
-async function uploadMediaFile(inputId) {
+let lastStudioTextarea = null;
+
+function sniffBrowserImageFormat(bytes) {
+  if (!bytes || bytes.length < 12) return null;
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'png';
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg';
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return 'gif';
+  if (
+    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+    bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+  ) return 'webp';
+  const head = new TextDecoder('utf-8', { fatal: false }).decode(bytes.subarray(0, Math.min(bytes.length, 1024))).toLowerCase();
+  if (head.includes('<svg')) return 'svg';
+  return null;
+}
+
+async function compressImageFile(file) {
+  if (!file || file.size === 0) throw new Error('Fichier image vide.');
+  if (file.size > 25 * 1024 * 1024) throw new Error('Fichier trop lourd (max 25 Mo).');
+  const buf = await file.arrayBuffer();
+  const fmt = sniffBrowserImageFormat(new Uint8Array(buf));
+  if (!fmt) throw new Error('Format non reconnu (PNG, JPEG, WebP, GIF ou SVG attendu).');
+
+  const blobToUrl = (blob) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ''));
+    r.onerror = () => reject(new Error('Lecture impossible'));
+    r.readAsDataURL(blob);
+  });
+
+  // GIF animé ou petite image raster déjà sous 420 Ko (hors SVG toujours rastérisé)
+  if (fmt === 'gif' && file.size <= 680 * 1024) {
+    const dataUrl = await blobToUrl(new Blob([buf], { type: 'image/gif' }));
+    return { dataUrl, width: 0, height: 0, bytes: buf.byteLength, filename: file.name };
+  }
+
+  const decodeBlob = new Blob([buf], { type: fmt === 'svg' ? 'image/svg+xml' : `image/${fmt}` });
+  const objUrl = URL.createObjectURL(decodeBlob);
+  let img;
+  try {
+    img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = 'anonymous';
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Image illisible ou corrompue.'));
+      el.src = objUrl;
+    });
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+  const srcW = img.naturalWidth || 1024;
+  const srcH = img.naturalHeight || 768;
+  const maxBytes = 480 * 1024;
+  const maxEdge = 1600;
+
+  if (fmt !== 'svg' && buf.byteLength <= maxBytes && Math.max(srcW, srcH) <= maxEdge) {
+    const dataUrl = await blobToUrl(decodeBlob);
+    return { dataUrl, width: srcW, height: srcH, bytes: buf.byteLength, filename: file.name };
+  }
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) throw new Error('Canvas indisponible.');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  const hasAlpha = fmt !== 'jpeg';
+  const edges = [1, 0.85, 0.7, 0.55, 0.4];
+  const quals = [0.88, 0.76, 0.64, 0.52];
+  let best = null;
+
+  for (const ef of edges) {
+    const scale = Math.min(1, (maxEdge * ef) / Math.max(srcW, srcH));
+    const w = Math.max(1, Math.round(srcW * scale));
+    const h = Math.max(1, Math.round(srcH * scale));
+    canvas.width = w;
+    canvas.height = h;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    for (const q of quals) {
+      const mimes = hasAlpha ? ['image/webp', 'image/png'] : ['image/webp', 'image/jpeg'];
+      for (const mime of mimes) {
+        const outBlob = await new Promise((res) => canvas.toBlob(res, mime, q));
+        if (!outBlob || outBlob.size === 0 || outBlob.type !== mime) continue;
+        if (!best || outBlob.size < best.blob.size) best = { blob: outBlob, width: w, height: h };
+        if (outBlob.size <= maxBytes) {
+          const dataUrl = await blobToUrl(outBlob);
+          return { dataUrl, width: w, height: h, bytes: outBlob.size, filename: file.name };
+        }
+      }
+    }
+  }
+  if (best && best.blob.size <= 700 * 1024) {
+    const dataUrl = await blobToUrl(best.blob);
+    return { dataUrl, width: best.width, height: best.height, bytes: best.blob.size, filename: file.name };
+  }
+  throw new Error('Image trop complexe pour tenir sous 700 Ko.');
+}
+
+async function uploadMediaFile(inputId, target = null, folder = '') {
   if (!IS_ADMIN || !adminToken || location.protocol === 'file:') {
     showToast('Session administrateur requise', 'err');
     return;
   }
   const inp = document.getElementById(inputId || 'st-media-file');
-  const file = inp instanceof HTMLInputElement ? inp.files?.[0] : null;
-  if (!file) {
+  const files = inp instanceof HTMLInputElement && inp.files ? Array.from(inp.files) : [];
+  if (!files.length) {
     showToast('Sélectionnez une image à importer', 'warn');
     return;
   }
-  if (file.size > 750 * 1024) {
-    showToast('Image trop volumineuse (max 750 Ko)', 'err');
-    return;
+  const uploaded = [];
+  const errors = [];
+  for (const file of files) {
+    try {
+      const prepared = await compressImageFile(file);
+      const res = await fetch(apiUrl('api/media'), {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          dataUrl: prepared.dataUrl,
+          filename: prepared.filename,
+          width: prepared.width,
+          height: prepared.height,
+          folder: folder || 'uploads',
+        }),
+        cache: 'no-store',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.url) {
+        errors.push(`${file.name}: ${data.error || 'Import refusé'}`);
+        continue;
+      }
+      uploaded.push({
+        id: data.id || '',
+        url: data.url,
+        name: data.name || file.name,
+        width: data.width || prepared.width || 0,
+        height: data.height || prepared.height || 0,
+        bytes: data.bytes || prepared.bytes || 0,
+      });
+    } catch (err) {
+      errors.push(`${file.name}: ${err?.message || 'Erreur'}`);
+    }
   }
-  const dataUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('read-error'));
-    reader.readAsDataURL(file);
-  }).catch(() => '');
-  if (!dataUrl) {
-    showToast('Lecture du fichier impossible', 'err');
-    return;
+  if (inp instanceof HTMLInputElement) inp.value = '';
+  if (uploaded.length) {
+    showToast(
+      uploaded.length === 1
+        ? `Image importée (${uploaded[0].name})`
+        : `${uploaded.length} images importées`,
+      'ok',
+    );
+    send({ op: 'media-uploaded', ok: true, items: uploaded, target: target || null });
+    await fetchMediaList();
   }
+  if (errors.length) {
+    showToast(errors[0], 'err');
+  }
+}
+
+async function deleteCloudMedia(id) {
+  if (!IS_ADMIN || !adminToken || !id) return;
   try {
-    const res = await fetch(apiUrl('api/media'), {
-      method: 'POST',
-      headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ dataUrl, filename: file.name }),
+    const res = await fetch(apiUrl(`api/media?id=${encodeURIComponent(id)}`), {
+      method: 'DELETE',
+      headers: authHeaders(),
       cache: 'no-store',
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
-      showToast(data.error || 'Import refusé', 'err');
+      showToast(data.error || 'Suppression impossible', 'err');
       return;
     }
-    if (inp instanceof HTMLInputElement) inp.value = '';
-    showToast(`Image importée (${data.url})`, 'ok');
+    showToast('Image supprimée du cloud', 'ok');
     await fetchMediaList();
   } catch {
-    showToast('Échec de l’import média', 'err');
+    showToast('Échec de suppression média', 'err');
   }
+}
+
+function insertStudioLatex(before = '', after = '', placeholder = 'texte') {
+  let el = document.activeElement;
+  if (!(el instanceof HTMLTextAreaElement) || !el.closest('#studio-shell')) {
+    el = lastStudioTextarea && document.contains(lastStudioTextarea) ? lastStudioTextarea : null;
+  }
+  if (!(el instanceof HTMLTextAreaElement)) {
+    el = document.querySelector('#studio-shell textarea[data-action^="studio-"]');
+  }
+  if (!(el instanceof HTMLTextAreaElement)) {
+    showToast('Cliquez d’abord dans un champ texte du Studio', 'warn');
+    return;
+  }
+  const start = el.selectionStart ?? el.value.length;
+  const end = el.selectionEnd ?? el.value.length;
+  const selected = el.value.slice(start, end);
+  const inner = selected || placeholder;
+  const inserted = `${before}${inner}${after}`;
+  el.value = el.value.slice(0, start) + inserted + el.value.slice(end);
+  el.focus();
+  const innerStart = start + before.length;
+  el.setSelectionRange(innerStart, innerStart + inner.length);
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+async function readStudioImportFiles(inputId) {
+  const inp = document.getElementById(inputId || 'st-import-files');
+  const files = inp instanceof HTMLInputElement && inp.files ? Array.from(inp.files) : [];
+  if (!files.length) return;
+  const loaded = [];
+  for (const file of files) {
+    const text = await file.text().catch(() => '');
+    loaded.push({ name: file.name, text });
+  }
+  if (inp instanceof HTMLInputElement) inp.value = '';
+  send({ op: 'studio-import-files-loaded', files: loaded });
 }
 
 async function fetchAdminStudentDetail(studentId) {
@@ -1774,7 +1945,19 @@ function runEffects(effects) {
         break;
       }
       case 'media-upload': {
-        uploadMediaFile(e.inputId);
+        uploadMediaFile(e.inputId, e.target || null, e.folder || '');
+        break;
+      }
+      case 'media-delete': {
+        deleteCloudMedia(e.id);
+        break;
+      }
+      case 'studio-insert-latex': {
+        insertStudioLatex(e.before || '', e.after || '', e.placeholder || 'texte');
+        break;
+      }
+      case 'studio-read-import-files': {
+        readStudioImportFiles(e.inputId || 'st-import-files');
         break;
       }
       case 'admin-fetch-student-detail': {
@@ -2552,6 +2735,20 @@ function bindEvents() {
     }
   }, { passive: false });
 
+  document.addEventListener('focusin', (ev) => {
+    const el = ev.target;
+    if (el instanceof HTMLTextAreaElement && el.closest('#studio-shell')) {
+      lastStudioTextarea = el;
+    }
+  });
+
+  document.addEventListener('mousedown', (ev) => {
+    const t = ev.target;
+    if (t instanceof Element && t.closest('[data-action="studio-latex-fmt"]')) {
+      ev.preventDefault();
+    }
+  });
+
   document.addEventListener('input', (ev) => {
     const el = ev.target;
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
@@ -2568,6 +2765,14 @@ function bindEvents() {
       reader.onload = () => send({ op: 'file-import', text: String(reader.result || '') });
       reader.readAsText(el.files[0]);
       el.value = '';
+      return;
+    }
+    if (el.id === 'st-import-files' && el instanceof HTMLInputElement && el.files?.length) {
+      readStudioImportFiles('st-import-files');
+      return;
+    }
+    if (el.id === 'st-blk-media-file' && el instanceof HTMLInputElement && el.files?.length) {
+      uploadMediaFile('st-blk-media-file', { mode: 'block-editor' }, el.dataset.folder || '');
       return;
     }
     const action = el.dataset.action;
@@ -2645,6 +2850,15 @@ function bindEvents() {
       return;
     }
     const tag = active?.tagName;
+    if (IS_ADMIN && (ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === 's' || ev.key === 'S')) {
+      ev.preventDefault();
+      send({
+        op: 'event',
+        action: 'keydown',
+        data: { key: 's', ctrl: true, shift: ev.shiftKey },
+      });
+      return;
+    }
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     const focusOpen = !!document.getElementById('focus-dlg')?.hasAttribute('open');
     if ((tag === 'BUTTON' || active?.getAttribute?.('role') === 'button') && (ev.key === ' ' || ev.key === 'Enter')) {
@@ -2653,7 +2867,9 @@ function bindEvents() {
     if (focusOpen && (ev.key === ' ' || ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
       ev.preventDefault();
     }
-    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'b' || ev.key === 'B')) ev.preventDefault();
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'b' || ev.key === 'B' || ev.key === 'z' || ev.key === 'Z' || ev.key === 'y' || ev.key === 'Y')) {
+      ev.preventDefault();
+    }
     send({
       op: 'event',
       action: 'keydown',

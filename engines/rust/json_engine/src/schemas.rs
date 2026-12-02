@@ -13,8 +13,8 @@ const MEDIA_POSITIONS: &[&str] = &[
 ];
 
 const BLOCK_TYPES: &[&str] = &[
-    "intro", "text", "definition", "theorem", "proposition", "lemma", "corollary", "property",
-    "method", "methode", "proof", "demonstration", "example", "exemple", "counterexample",
+    "intro", "text", "definition", "theorem", "proposition", "lemma", "corollary", "consequence", "property",
+    "method", "methode", "strategy", "technique", "proof", "demonstration", "example", "exemple", "counterexample",
     "remark", "warning", "tip", "astuce", "recall", "rappel", "summary", "keypoint", "intuition",
     "trick", "algorithm", "checklist", "application", "problem", "probleme", "hint", "solution",
     "note", "activity", "exploration", "objectif", "conclusion", "convention", "notation",
@@ -140,7 +140,7 @@ pub fn v_exercise(doc: &Value, name: &str) -> Value {
     require_str(doc, "id", &mut errors);
     require_str(doc, "topic", &mut errors);
     match doc.get("difficulty") {
-        Some(Value::String(d)) if !DIFFICULTIES.contains(&d.as_str()) => {
+        Some(Value::String(d)) if !DIFFICULTIES.contains(&d.trim().to_lowercase().as_str()) => {
             push_err(&mut errors, "difficulty", format!("difficulté « {d} » hors {DIFFICULTIES:?}"));
         }
         Some(Value::String(_)) => {}
@@ -260,13 +260,17 @@ pub fn v_quiz(doc: &Value, name: &str) -> Value {
                 }
             }
             "error" => {
-                if q.get("steps").and_then(Value::as_array).is_none() {
-                    push_err(&mut errors, &format!("{p}.steps"), "tableau steps requis".into());
+                if q.get("steps").and_then(Value::as_array).is_none()
+                    && q.get("options").and_then(Value::as_array).is_none()
+                {
+                    push_err(&mut errors, &format!("{p}.steps"), "tableau steps ou options requis".into());
                 }
             }
             "input" => {
-                if q.get("correctAnswers").and_then(Value::as_array).is_none() {
-                    push_err(&mut errors, &format!("{p}.correctAnswers"), "tableau correctAnswers requis".into());
+                let has_arr = q.get("correctAnswers").and_then(Value::as_array).is_some();
+                let has_str = q.get("answer").and_then(Value::as_str).is_some();
+                if !has_arr && !has_str {
+                    push_err(&mut errors, &format!("{p}.correctAnswers"), "champ answer ou correctAnswers requis".into());
                 }
             }
             _ => {}

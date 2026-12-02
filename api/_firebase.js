@@ -470,3 +470,48 @@ export async function fsQueryStudentsFull(limitCount = 300, classId = '') {
   }
   return out;
 }
+
+/**
+ * Liste les métadonnées des médias téléversés dans Firestore (`media/*`) sans
+ * transférer les champs `dataUrl` afin de préserver la bande passante Spark.
+ */
+export async function fsListMediaMeta(limitCount = 120) {
+  if (!isServiceAccountConfigured()) return [];
+  const headers = await buildAuthHeaders('');
+  const structuredQuery = {
+    from: [{ collectionId: 'media' }],
+    select: {
+      fields: [
+        { fieldPath: 'id' },
+        { fieldPath: 'name' },
+        { fieldPath: 'mime' },
+        { fieldPath: 'size' },
+        { fieldPath: 'width' },
+        { fieldPath: 'height' },
+        { fieldPath: 'folder' },
+        { fieldPath: 'uploadedAt' },
+      ],
+    },
+    orderBy: [{ field: { fieldPath: 'uploadedAt' }, direction: 'DESCENDING' }],
+    limit: Math.min(200, Math.max(1, limitCount)),
+  };
+  try {
+    const res = await fetch(`${getFsBase()}:runQuery`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ structuredQuery }),
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return [];
+    const out = [];
+    for (const row of rows) {
+      if (!row?.document) continue;
+      const d = fromFirestoreDoc(row.document);
+      if (d?.id) out.push(d);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
