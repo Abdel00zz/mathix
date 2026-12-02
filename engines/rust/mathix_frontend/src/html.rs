@@ -130,7 +130,7 @@ pub fn icon_path(name: &str) -> &'static str {
         "shield" => r#"<path class="ico-duo" d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z" fill="currentColor" stroke="none"/><path d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z"/><path d="M9.1 12.1l2.1 2.15 3.95-4.25"/>"#,
         "logout" => r#"<path class="ico-duo" d="M4.25 5.25A1.75 1.75 0 0 1 6 3.5h4.5v17H6a1.75 1.75 0 0 1-1.75-1.75Z" fill="currentColor" stroke="none"/><path d="M10.5 20.5H6a1.75 1.75 0 0 1-1.75-1.75V5.25A1.75 1.75 0 0 1 6 3.5h4.5"/><path d="M15.5 16l4-4-4-4M19.5 12h-9"/>"#,
         "sun" => r#"<circle class="ico-duo" cx="12" cy="12" r="7.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.9" fill="currentColor" stroke="none"/><path d="M12 2.4v2.1M12 19.5v2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M2.4 12h2.1M19.5 12h2.1M5.2 18.8l1.5-1.5M17.3 6.7l1.5-1.5"/>"#,
-        "moon" => r#"<path class="ico-duo" d="M19.15 15.15A8 8 0 0 1 8.85 4.85a8 8 0 1 0 10.3 10.3Z" fill="currentColor" stroke="none"/>"#,
+        "moon" => r#"<path class="ico-duo" d="M19.76 14.4A8.4 8.4 0 1 1 9.6 4.24A7.2 7.2 0 0 0 19.76 14.4Z" fill="currentColor" stroke="none"/><path d="M19.76 14.4A8.4 8.4 0 1 1 9.6 4.24A7.2 7.2 0 0 0 19.76 14.4Z"/><path d="M17.2 4.6l.52 1.38 1.38.52-1.38.52-.52 1.38-.52-1.38-1.38-.52 1.38-.52Z" fill="currentColor" stroke="none"/>"#,
 
         // ── Contenu, Studio, Impression & État (Phosphor Duotone) ────────────
         "circle-check" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M8.25 12.4l2.55 2.55L16.25 9.25"/>"#,

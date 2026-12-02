@@ -29,52 +29,22 @@ pub fn render_role_results(classes: &[Value], filter: &str, store: &Store) -> St
 
     let items: String = filtered
         .iter()
-        .enumerate()
-        .map(|(i, c)| {
+        .map(|c| {
             let id = c.get("id").and_then(Value::as_str).unwrap_or("");
             let title = c.get("title").and_then(Value::as_str).unwrap_or(id);
-            let sub = c.get("subtitle").and_then(Value::as_str).unwrap_or("");
-            let level = if id.contains("college") {
-                if is_ar { "الإعدادي" } else { "Collège" }
-            } else if is_ar {
-                "الثانوي التأهيلي"
-            } else {
-                "Lycée"
-            };
             let is_cur = id == cur_class;
-            let meta_lbl = if is_cur {
-                if is_ar { "الحالي".to_string() } else { "Actuelle".to_string() }
-            } else {
-                format!("{:02} · {level}", i + 1)
-            };
-            let sub_txt = if !sub.is_empty() {
-                sub.to_string()
-            } else if id == "2eme-bac-sc-math" || id == "2eme-bac-sc-ex" {
-                if is_ar { "دروس · امتحانات · مسائل · مباريات".into() } else { "Cours · Examens · Problèmes · Concours".into() }
-            } else if id == "1ere-bac-sc-math" || id == "tronc-commun-sc" {
-                if is_ar { "دروس · مسائل · أولمبياد".into() } else { "Cours · Problèmes · Olympiades".into() }
-            } else if is_ar {
-                "دروس · اختبارات · تمارين".into()
-            } else {
-                "Cours · Quiz · Exercices".into()
-            };
             format!(
                 r##"<li>
                   <a class="it{cur_cls}" href="#/eleve/{id_attr}" data-action="pick-class" data-class="{id_attr}">
-                    <div>
-                      <span class="rt2">{title_esc}</span>
-                      <span class="sub2">{sub_esc}</span>
-                    </div>
-                    <span class="mt">{meta_esc}</span>
+                    <span class="rt2">{cur_dot}{title_esc}</span>
                     {chev}
                   </a>
                 </li>"##,
                 cur_cls = if is_cur { " is-cur" } else { "" },
+                cur_dot = if is_cur { r#"<span class="cls-cur-dot" aria-hidden="true"></span>"# } else { "" },
                 id_attr = esc_attr(id),
                 title_esc = esc(title),
-                sub_esc = esc(&sub_txt),
-                meta_esc = esc(&meta_lbl),
-                chev = icon("chevron-down", 15, "chev"),
+                chev = icon("chevron-right", 14, "chev"),
             )
         })
         .collect();
