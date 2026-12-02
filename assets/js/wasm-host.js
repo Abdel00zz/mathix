@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202n`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202o`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -141,6 +141,8 @@ function syncStudentDialogsLang(isAr) {
           school: 'المؤسسة',
           sounds: 'الأصوات',
           soundsSub: 'تنبيهات صوتية',
+          notif: 'الإشعارات',
+          notifSub: 'تنبيهات وإعلانات على الهاتف',
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
           pwaTitle: 'تطبيق Mathix',
@@ -172,6 +174,8 @@ function syncStudentDialogsLang(isAr) {
           school: 'Établissement',
           sounds: 'Sons',
           soundsSub: 'Retours audio',
+          notif: 'Notifications',
+          notifSub: 'Alertes et annonces sur téléphone',
           freeMode: 'Accès libre',
           freeModeSub: 'Tout débloquer sans prérequis',
           pwaTitle: 'Application Mathix',
@@ -1699,6 +1703,10 @@ function runEffects(effects) {
         showToast(e.message || e.msg || '', e.tone || 'ok');
         break;
       }
+      case 'native-notify': {
+        handleNativeNotifyEffect(e);
+        break;
+      }
       case 'sound': {
         playSound(e.name || 'tap');
         break;
@@ -1860,6 +1868,12 @@ function runEffects(effects) {
           swS.setAttribute('aria-checked', String(on));
           swS.classList.toggle('is-on', on);
         }
+        const swN = document.getElementById('sw-notif');
+        if (swN) {
+          const on = isNativeNotifEnabled();
+          swN.setAttribute('aria-checked', String(on));
+          swN.classList.toggle('is-on', on);
+        }
         const swF = document.getElementById('sw-free');
         if (swF) {
           const on = !!p.freeMode;
@@ -1948,6 +1962,144 @@ function runEffects(effects) {
   }
 }
 
+const STORAGE_NOTIF_PREF = 'mathplus:notif';
+const STORAGE_NOTIF_SEEN = 'mathplus:notif-seen';
+
+function isNativeNotifEnabled() {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+  try {
+    return localStorage.getItem(STORAGE_NOTIF_PREF) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function hasSeenNotifId(id) {
+  if (!id) return false;
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_NOTIF_SEEN) || '[]');
+    return Array.isArray(arr) && arr.includes(id);
+  } catch {
+    return false;
+  }
+}
+
+function markSeenNotifId(id) {
+  if (!id) return;
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_NOTIF_SEEN) || '[]');
+    const arr = Array.isArray(raw) ? raw.filter((x) => x !== id) : [];
+    arr.unshift(id);
+    if (arr.length > 30) arr.length = 30;
+    localStorage.setItem(STORAGE_NOTIF_SEEN, JSON.stringify(arr));
+  } catch {}
+}
+
+async function dispatchNativeNotification({ id, title, body, url } = {}) {
+  if (!isNativeNotifEnabled()) return false;
+  const cleanTitle = String(title || 'Mathix').slice(0, 120);
+  const cleanBody = String(body || '').slice(0, 240);
+  const cleanUrl = String(url || './');
+  const tag = String(id || 'mathix-alert');
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(cleanTitle, {
+          body: cleanBody,
+          icon: `${ROOT_PREFIX}public/icon-192.png`,
+          badge: `${ROOT_PREFIX}public/icon-192.png`,
+          vibrate: [120, 40, 120],
+          tag,
+          renotify: true,
+          data: { url: cleanUrl },
+        });
+        return true;
+      }
+    }
+    if (typeof Notification !== 'undefined') {
+      new Notification(cleanTitle, {
+        body: cleanBody,
+        icon: `${ROOT_PREFIX}public/icon-192.png`,
+        tag,
+      });
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+function handleNativeNotifyEffect(e) {
+  const id = String(e.id || '').trim();
+  if (id && hasSeenNotifId(id)) return;
+  if (id) markSeenNotifId(id);
+  const title = String(e.title || 'Mathix').trim();
+  const body = String(e.body || '').trim();
+  const combined = body ? `${title} · ${body}` : title;
+  if (combined) showToast(combined, 'info');
+  if (isNativeNotifEnabled()) {
+    dispatchNativeNotification({ id, title, body, url: e.url || '' });
+  }
+}
+
+async function toggleNativeNotifications(swBtn) {
+  const isAr = document.documentElement.lang === 'ar';
+  if (typeof Notification === 'undefined') {
+    showToast(
+      isAr
+        ? 'على iPhone/iPad، ثبّت Mathix على الشاشة الرئيسية لتفعيل إشعارات الهاتف.'
+        : 'Sur iPhone/iPad, installez Mathix sur l’écran d’accueil pour activer les notifications.',
+      'info'
+    );
+    return;
+  }
+  const currentlyOn = isNativeNotifEnabled();
+  if (currentlyOn) {
+    try { localStorage.setItem(STORAGE_NOTIF_PREF, '0'); } catch {}
+    if (swBtn) {
+      swBtn.setAttribute('aria-checked', 'false');
+      swBtn.classList.remove('is-on');
+    }
+    showToast(isAr ? 'تم إيقاف الإشعارات' : 'Notifications désactivées', 'ok');
+    return;
+  }
+  let perm = Notification.permission;
+  if (perm === 'default') {
+    try {
+      perm = await Notification.requestPermission();
+    } catch {
+      perm = 'denied';
+    }
+  }
+  if (perm === 'granted') {
+    try { localStorage.setItem(STORAGE_NOTIF_PREF, '1'); } catch {}
+    if (swBtn) {
+      swBtn.setAttribute('aria-checked', 'true');
+      swBtn.classList.add('is-on');
+    }
+    showToast(isAr ? 'تم تفعيل الإشعارات' : 'Notifications activées', 'ok');
+    dispatchNativeNotification({
+      id: `welcome-${Date.now()}`,
+      title: 'Mathix',
+      body: isAr
+        ? 'ستتلقى تنبيهات الدروس الجديدة وإعلانات الأستاذ مباشرة على هاتفك.'
+        : 'Vous recevrez les nouveaux cours et annonces directement sur votre appareil.',
+      url: location.hash || './',
+    });
+  } else {
+    if (swBtn) {
+      swBtn.setAttribute('aria-checked', 'false');
+      swBtn.classList.remove('is-on');
+    }
+    showToast(
+      isAr
+        ? 'الإشعارات محظورة في إعدادات المتصفح.'
+        : 'Notifications bloquées dans les réglages du navigateur.',
+      'warn'
+    );
+  }
+}
+
 function readAllStorage(store) {
   const out = {};
   try {
@@ -2027,6 +2179,13 @@ function bindEvents() {
           .then(() => promptEv.userChoice)
           .catch(() => {});
       }
+      return;
+    }
+
+    // Native phone notification switch inside Paramètres
+    const swNotif = t.closest('#sw-notif');
+    if (swNotif) {
+      toggleNativeNotifications(swNotif);
       return;
     }
 
@@ -2441,6 +2600,13 @@ async function boot() {
   }
 
   if (!IS_ADMIN && 'serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      if (ev.data?.type === 'OPEN_HASH' && typeof ev.data.hash === 'string' && ev.data.hash.startsWith('#')) {
+        if (location.hash !== ev.data.hash) {
+          location.hash = ev.data.hash;
+        }
+      }
+    });
     navigator.serviceWorker
       .register(`${ROOT_PREFIX}sw.js`, { scope: `${ROOT_PREFIX || './'}`, updateViaCache: 'none' })
       .then((reg) => reg.update().catch(() => {}))

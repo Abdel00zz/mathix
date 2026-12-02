@@ -877,14 +877,71 @@ pub fn render_admin_stats(store: &Store) -> String {
         String::new()
     };
 
+    let cur_ann = store.config.get("announcement").filter(|v| v.is_object());
+    let active_ann_html = if let Some(ann) = cur_ann {
+        let at = ann["title"].as_str().unwrap_or("Annonce");
+        let ab = ann["body"].as_str().unwrap_or("");
+        let ac = ann["classId"].as_str().unwrap_or("");
+        let scope_lbl = if ac.is_empty() {
+            "Toutes les classes".to_string()
+        } else {
+            format_class_name(ac)
+        };
+        format!(
+            r##"<div class="pub-row" style="margin-top:10px">
+              <div style="flex:1;min-width:0">
+                <div class="pub-row__title">{at_e} <span class="badge badge--accent" style="margin-inline-start:6px">{sc_e}</span></div>
+                <div class="pub-row__body">{ab_e}</div>
+              </div>
+              <button class="btn sm danger" type="button" data-action="admin-clear-notif">{ico_tr} Effacer</button>
+            </div>"##,
+            at_e = esc(at),
+            sc_e = esc(&scope_lbl),
+            ab_e = esc(ab),
+            ico_tr = icon("trash", 13, ""),
+        )
+    } else {
+        String::new()
+    };
+
+    let broadcast_section = format!(
+        r##"<div class="card" style="padding:16px 18px;margin-bottom:20px">
+          <div class="sec" style="margin-top:0;margin-bottom:10px">
+            <h2>Diffuser une notification élève (In-App + Téléphone PWA)</h2>
+          </div>
+          <form data-action="admin-send-notif" style="display:grid;gap:10px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+              <input class="inp" type="text" name="title" maxlength="90" required placeholder="Titre (ex. Nouveau cours disponible)" />
+              <select class="inp" name="classId" aria-label="Classe cible">
+                <option value="">Toutes les classes</option>
+                <option value="2eme-bac-sc-math">2e Bac Sciences Mathématiques</option>
+                <option value="2eme-bac-sc-ex">2e Bac Sciences Expérimentales</option>
+                <option value="1ere-bac-sc-math">1re Bac Sciences Mathématiques</option>
+                <option value="1ere-bac-sc-ex">1re Bac Sciences Expérimentales</option>
+                <option value="tronc-commun-sc">Tronc Commun Scientifique</option>
+                <option value="3eme-annee-college">3e année collégiale</option>
+                <option value="2eme-annee-college">2e année collégiale</option>
+                <option value="1ere-annee-college">1re année collégiale</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input class="inp" style="flex:1;min-width:220px" type="text" name="body" maxlength="220" required placeholder="Message envoyé aux élèves (ex. La série sur les suites est en ligne)" />
+              <button class="btn primary sm" type="submit" style="height:40px;padding:0 16px">Diffuser</button>
+            </div>
+          </form>
+          {active_ann_html}
+        </div>"##
+    );
+
     format!(
         r##"<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-          <p class="body-muted" style="margin:0">Synchronisation bidirectionnelle Élève ↔ Admin active (Redis / Cloud + BroadcastChannel).</p>
+          <p class="body-muted" style="margin:0">Synchronisation bidirectionnelle Élève ↔ Admin active (Firestore / Cloud + BroadcastChannel).</p>
           <label class="badge {fm_cls}" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 12px">
             <input type="checkbox" data-action="admin-free-mode"{fm_chk} />
             <span>Mode libre global élèves</span>
           </label>
         </div>
+        {broadcast_section}
         <div class="sec"><h2>Session locale active — {name_e}</h2><span>{cls_e}</span></div>
         <div class="kpi-grid" style="margin-bottom:20px">
           <div class="kpi"><div class="kpi__value">{ch_n}</div><div class="kpi__label">Chapitres suivis</div></div>

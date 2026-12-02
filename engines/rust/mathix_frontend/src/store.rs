@@ -265,6 +265,61 @@ impl Store {
             .unwrap_or(false)
     }
 
+    /// Diffuse une annonce / notification native Admin → Élèves (stockée dans `config.announcement`).
+    pub fn set_config_announcement(
+        &mut self,
+        title: &str,
+        body: &str,
+        class_id: &str,
+        url: &str,
+        now_ms: u64,
+    ) -> Value {
+        if !self.config.is_object() {
+            self.config = json!({});
+        }
+        let id = format!("ntf-{now_ms}");
+        if let Some(m) = self.config.as_object_mut() {
+            m.insert(
+                "announcement".into(),
+                json!({
+                    "id": id,
+                    "title": title.trim(),
+                    "body": body.trim(),
+                    "classId": class_id.trim(),
+                    "url": url.trim(),
+                    "sentAt": now_ms,
+                }),
+            );
+        }
+        storage_effect(KEY_CONFIG, &self.config)
+    }
+
+    pub fn clear_config_announcement(&mut self) -> Value {
+        if let Some(m) = self.config.as_object_mut() {
+            m.insert("announcement".into(), Value::Null);
+        }
+        storage_effect(KEY_CONFIG, &self.config)
+    }
+
+    /// Retourne l'annonce active ciblant l'élève courant (toutes classes ou classe correspondante).
+    pub fn active_announcement_for_student(&self) -> Option<&Value> {
+        let ann = self.config.get("announcement").filter(|v| v.is_object())?;
+        let id = ann.get("id").and_then(Value::as_str).unwrap_or("").trim();
+        let body = ann.get("body").and_then(Value::as_str).unwrap_or("").trim();
+        let title = ann.get("title").and_then(Value::as_str).unwrap_or("").trim();
+        if id.is_empty() || (title.is_empty() && body.is_empty()) {
+            return None;
+        }
+        let target_cls = ann.get("classId").and_then(Value::as_str).unwrap_or("").trim();
+        if !target_cls.is_empty() {
+            let cur_cls = self.class_id().unwrap_or("");
+            if !cur_cls.is_empty() && cur_cls != target_cls {
+                return None;
+            }
+        }
+        Some(ann)
+    }
+
     pub fn active_user(&self) -> Option<&Value> {
         self.google_user.as_ref().or(self.student_user.as_ref())
     }

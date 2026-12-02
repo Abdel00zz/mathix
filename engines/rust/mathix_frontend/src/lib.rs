@@ -2222,12 +2222,36 @@ impl App {
         json!({ "ok": true, "effects": effs })
     }
 
+    fn maybe_emit_announcement_notify(&self, effs: &mut Vec<Value>) {
+        if self.is_admin {
+            return;
+        }
+        if let Some(ann) = self.store.active_announcement_for_student() {
+            let id = ann["id"].as_str().unwrap_or("");
+            let title = ann["title"].as_str().unwrap_or("Mathix");
+            let body = ann["body"].as_str().unwrap_or("");
+            let url = ann["url"].as_str().unwrap_or("");
+            if !id.is_empty() && (!title.is_empty() || !body.is_empty()) {
+                effs.push(json!({
+                    "type": "native-notify",
+                    "id": id,
+                    "title": title,
+                    "body": body,
+                    "url": url,
+                }));
+            }
+        }
+    }
+
     fn op_storage_sync(&mut self, req: &Value) -> Value {
         let key = req["key"].as_str().unwrap_or("");
         let val = req["value"].as_str();
         self.store.apply_storage_sync(key, val);
         let mut effs = Vec::new();
         self.push_shell_sync(&mut effs);
+        if key == crate::store::KEY_CONFIG {
+            self.maybe_emit_announcement_notify(&mut effs);
+        }
         if key == KEY_GUEST_QUOTA {
             let cur_snap = self.current_route.clone();
             if let Some(gate_msg) = self.guest_gate_route(&cur_snap) {
@@ -2289,6 +2313,9 @@ impl App {
         };
 
         if changed {
+            if !self.is_admin {
+                self.maybe_emit_announcement_notify(&mut effs);
+            }
             if allow_rerender {
                 self.push_shell_sync(&mut effs);
                 self.render_current_route(&mut effs, "none");
@@ -4397,9 +4424,38 @@ impl App {
                 }
             }
             "admin-free-mode" => {
-                effs.push(self.store.set_profile_field("freeMode", json!(checked)));
                 effs.push(self.store.set_config_free_mode(checked));
                 effs.push(self.store.push_activity("free-mode", if checked { "Mode libre global activé" } else { "Mode libre global désactivé" }, "admin", self.now_ms));
+                self.render_current_route(effs, "none");
+            }
+            "admin-send-notif" => {
+                let title = data["title"].as_str().unwrap_or("").trim();
+                let body = data["body"].as_str().unwrap_or("").trim();
+                let target_cls = data["classId"].as_str().unwrap_or("").trim();
+                if title.is_empty() && body.is_empty() {
+                    effs.push(json!({ "type": "toast", "message": "Saisissez un titre ou un message à diffuser.", "tone": "warn" }));
+                } else {
+                    let final_title = if title.is_empty() { "Mathix" } else { title };
+                    let target_url = if target_cls.is_empty() {
+                        String::new()
+                    } else {
+                        format!("#/eleve/{target_cls}")
+                    };
+                    effs.push(self.store.set_config_announcement(final_title, body, target_cls, &target_url, self.now_ms));
+                    let log_msg = if body.is_empty() {
+                        format!("Notification diffusée : {final_title}")
+                    } else {
+                        format!("Notification diffusée : {final_title} — {body}")
+                    };
+                    effs.push(self.store.push_activity("announcement", &log_msg, "admin", self.now_ms));
+                    effs.push(json!({ "type": "toast", "message": "Notification diffusée aux élèves", "tone": "ok" }));
+                    self.render_current_route(effs, "none");
+                }
+            }
+            "admin-clear-notif" => {
+                effs.push(self.store.clear_config_announcement());
+                effs.push(self.store.push_activity("announcement", "Annonce active effacée", "admin", self.now_ms));
+                effs.push(json!({ "type": "toast", "message": "Annonce effacée", "tone": "ok" }));
                 self.render_current_route(effs, "none");
             }
             "admin-unlock-ch" => {
@@ -4906,9 +4962,9 @@ mod tests {
             .unwrap();
         // Advanced tabs stay locked for guests
         assert!(dash_html.contains(r#"data-tab="examens" aria-selected="false" data-locked="true""#));
-        // Before choosing a chapter: 0/1 flexible quota bar & ALL chapters are selectable!
-        assert!(dash_html.contains("guest-quota-bar is-open"));
-        assert!(dash_html.contains(">0/1<"));
+        // No extra banner zone created: tooltip conveys the flexible 1-chapter-per-class rule
+        assert!(!dash_html.contains("guest-quota-bar"));
+        assert!(dash_html.contains("1 chapitre complet au choix dans cette classe"));
         assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"));
         assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/rev1.json"));
         assert!(!dash_html.contains("is-guest-locked"));
@@ -4965,7 +5021,7 @@ mod tests {
         }));
         assert_eq!(app.current_route, Route::Login { mode: "login".into() });
 
-        // Returning to 2eme-bac dashboard shows 1/1 active badge on Suites numériques and locks other chapters
+        // Returning to 2eme-bac dashboard shows Offert badge & tooltip on Suites numériques and locks other chapters
         let dash_after = app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-math" }));
         let dash_after_html = dash_after["effects"]
             .as_array()
@@ -4975,8 +5031,8 @@ mod tests {
             .unwrap()["html"]
             .as_str()
             .unwrap();
-        assert!(dash_after_html.contains("guest-quota-bar is-claimed"));
-        assert!(dash_after_html.contains(">1/1<"));
+        assert!(!dash_after_html.contains("guest-quota-bar"));
+        assert!(dash_after_html.contains("Chapitre offert actif : « Suites numériques »"));
         assert!(dash_after_html.contains("is-guest-claimed"));
         assert!(dash_after_html.contains("is-guest-locked"));
         assert!(!dash_after_html.contains("#/eleve/2eme-bac-sc-math/revision/limites-continuite/"));
@@ -5034,8 +5090,9 @@ mod tests {
             .unwrap()["html"]
             .as_str()
             .unwrap();
-        assert!(dash_1bac_html.contains("guest-quota-bar is-open"));
-        assert!(dash_1bac_html.contains(">0/1<"));
+        assert!(!dash_1bac_html.contains("guest-quota-bar"));
+        assert!(!dash_1bac_html.contains("is-guest-locked"));
+        assert!(dash_1bac_html.contains("1 chapitre complet au choix dans cette classe"));
 
         // Guest claims "ensembles" in 1ere-bac; "logique" then locks while "suites-numeriques" stays active in 2eme-bac
         let _ = app.handle("hashchange", &json!({
@@ -5055,6 +5112,58 @@ mod tests {
             "hash": "#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"
         }));
         assert!(matches!(app.current_route, Route::Revision { ref chapter_id, .. } if chapter_id == "limites-continuite"));
+    }
+
+    #[test]
+    fn admin_announcement_emits_native_notify_to_matching_student() {
+        let mut st = guest_app();
+        let _ = st.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": "#/eleve/2eme-bac-sc-math",
+            "prefersDark": false,
+            "viewportWidth": 1280,
+            "storage": { "mathplus:profile": r#"{"classId":"2eme-bac-sc-math","loginSkipped":true}"# },
+            "session": {},
+            "now": 1000
+        }));
+
+        // Announcement targeting another class is filtered out
+        let other_res = st.handle("cloud-sync-apply", &json!({
+            "config": {
+                "announcement": {
+                    "id": "ntf-10",
+                    "title": "Info 1re Bac",
+                    "body": "Révision logique",
+                    "classId": "1ere-bac-sc-math",
+                    "url": "#/eleve/1ere-bac-sc-math",
+                    "sentAt": 10
+                }
+            },
+            "manual": false
+        }));
+        assert!(!other_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "native-notify"));
+
+        // Announcement targeting this student's class emits native-notify effect
+        let match_res = st.handle("cloud-sync-apply", &json!({
+            "config": {
+                "announcement": {
+                    "id": "ntf-20",
+                    "title": "Examen blanc",
+                    "body": "Nouvelle série 2e Bac disponible",
+                    "classId": "2eme-bac-sc-math",
+                    "url": "#/eleve/2eme-bac-sc-math",
+                    "sentAt": 20
+                }
+            },
+            "manual": false
+        }));
+        assert!(match_res["effects"].as_array().unwrap().iter().any(|e| {
+            e["type"] == "native-notify"
+                && e["id"] == "ntf-20"
+                && e["title"] == "Examen blanc"
+                && e["url"] == "#/eleve/2eme-bac-sc-math"
+        }));
     }
 
     #[test]

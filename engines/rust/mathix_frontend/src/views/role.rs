@@ -206,6 +206,11 @@ pub fn render_login_screen(
     let sep_lbl = if is_ar { sep_lbl } else { "ou" };
     let google_lbl = if is_ar { "المتابعة عبر Google" } else { "Continuer avec Google" };
     let guest_lbl = if is_ar { "الدخول بدون حساب" } else { "Accéder sans compte" };
+    let guest_tip = if is_ar {
+        "وصول لجميع المستويات · فصل واحد كامل من اختيارك لكل مستوى (الملخص، الاختبار والتمارين)"
+    } else {
+        "Accès à toutes les classes · 1 chapitre complet au choix par classe (cours, quiz et exercices)"
+    };
     let dir_attr = if is_ar { r#" dir="rtl""# } else { "" };
     let wordmark = brand_wordmark_html("");
     let brand_badge = brand_art_badge(
@@ -251,9 +256,10 @@ pub fn render_login_screen(
             </form>
             <div class="login-sep ar-auto" role="separator"><span>{sep_lbl}</span></div>
             <button type="button" class="login-google ar-auto" data-action="student-google-login">{big_g}<span>{google_lbl}</span></button>
-            <button type="button" class="login-guest ar-auto" data-action="student-continue-guest">{guest_lbl}</button>
+            <button type="button" class="login-guest ar-auto" data-action="student-continue-guest" title="{guest_tip_attr}">{guest_lbl}</button>
           </section>
         </main>"##,
+        guest_tip_attr = esc_attr(guest_tip),
         is_login = !is_register,
         mode_attr = if is_register { "register" } else { "login" },
     )

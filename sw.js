@@ -6,7 +6,7 @@
  * - Nettoyage atomique des versions de cache obsolètes
  * - Isolation stricte /api/* et /admin/* (réseau pur)
  */
-const CACHE_NAME = 'mathix-pwa-v84';
+const CACHE_NAME = 'mathix-pwa-v85';
 
 const CORE_ASSETS = [
   './',
@@ -137,9 +137,87 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Écoute des ordres de maintenance silencieuse depuis l'application
+// Écoute des ordres de maintenance silencieuse et notifications locales depuis l'application
 self.addEventListener('message', (event) => {
   if (event.data?.action === 'skipWaiting') {
     self.skipWaiting();
+    return;
   }
+  if (event.data?.type === 'SHOW_NOTIFICATION') {
+    const p = event.data.payload || {};
+    const title = String(p.title || 'Mathix').slice(0, 120);
+    const body = String(p.body || '').slice(0, 240);
+    const url = String(p.url || './');
+    const tag = String(p.tag || p.id || 'mathix-alert');
+    event.waitUntil(
+      self.registration.showNotification(title, {
+        body,
+        icon: './public/icon-192.png',
+        badge: './public/icon-192.png',
+        vibrate: [120, 40, 120],
+        tag,
+        renotify: true,
+        data: { url },
+      }).catch(() => {})
+    );
+  }
+});
+
+// Réception Web Push natif (Android Chrome / iOS Safari 16.4+ PWA / Desktop)
+self.addEventListener('push', (event) => {
+  let payload = { title: 'Mathix', body: 'Nouvelle mise à jour disponible.', url: './', tag: 'mathix-push' };
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') {
+        payload = {
+          title: String(parsed.title || 'Mathix').slice(0, 120),
+          body: String(parsed.body || parsed.message || '').slice(0, 240),
+          url: String(parsed.url || parsed.hash || './'),
+          tag: String(parsed.tag || parsed.id || 'mathix-push'),
+        };
+      }
+    } catch {
+      const txt = event.data.text?.();
+      if (txt) payload.body = String(txt).slice(0, 240);
+    }
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: './public/icon-192.png',
+      badge: './public/icon-192.png',
+      vibrate: [120, 40, 120],
+      tag: payload.tag,
+      renotify: true,
+      data: { url: payload.url },
+    })
+  );
+});
+
+// Ouverture directe de la PWA et navigation vers la cible au clic sur une notification téléphone
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const rawTarget = String(event.notification?.data?.url || './').trim() || './';
+  const hashOnly = rawTarget.startsWith('#') ? rawTarget : '';
+  const targetUrl = new URL(hashOnly ? `./${hashOnly}` : rawTarget, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin) && !client.url.includes('/admin')) {
+          if (hashOnly) {
+            client.postMessage({ type: 'OPEN_HASH', hash: hashOnly });
+          } else if (typeof client.navigate === 'function' && client.url !== targetUrl) {
+            client.navigate(targetUrl).catch(() => {});
+          }
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
 });

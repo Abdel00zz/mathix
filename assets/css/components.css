@@ -1552,94 +1552,6 @@ body[data-has-sb="0"] .sb {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 16%, transparent);
 }
 
-/* ── Bandeau intelligent du quota invité (max 1 chapitre / classe) ── */
-.guest-quota-bar {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin: 2px 0 14px;
-  padding: 10px 13px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
-  background: color-mix(in srgb, var(--accent) 4.5%, var(--paper));
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-.guest-quota-bar.is-claimed {
-  border-color: color-mix(in srgb, var(--ok) 26%, var(--line));
-  background: color-mix(in srgb, var(--ok) 4.5%, var(--paper));
-}
-.gq-pill {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font: 700 11.5px/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-}
-.guest-quota-bar.is-claimed .gq-pill {
-  color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 12%, transparent);
-  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
-}
-.gq-copy {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-.gq-copy strong {
-  font: 600 12.5px/1.32 var(--sans);
-  color: var(--ink);
-}
-.gq-copy span {
-  font: 400 11.5px/1.38 var(--sans);
-  color: var(--muted);
-}
-.gq-cta {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
-  background: var(--paper);
-  color: var(--accent);
-  font: 600 11.5px/1 var(--sans);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 150ms ease;
-}
-.gq-cta:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-  transform: translateY(-0.5px);
-}
-.gq-cta:active {
-  transform: translateY(0) scale(0.98);
-}
-@media (max-width: 560px) {
-  .guest-quota-bar {
-    flex-wrap: wrap;
-    padding: 10px 11px;
-    gap: 8px 10px;
-  }
-  .gq-cta {
-    width: 100%;
-    height: 32px;
-    margin-top: 2px;
-  }
-}
-
 .si {
   flex: none;
   width: 34px;
@@ -2622,9 +2534,11 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 58px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(28px, env(safe-area-inset-bottom, 0px));
   overflow-x: clip;
   overflow-y: auto;
   background:
@@ -2696,18 +2610,38 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
   pointer-events: none;
 }
 .login-top-tools {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  position: relative;
   z-index: 4;
-  display: inline-flex;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+  margin-bottom: 12px;
 }
-.login-top-tools .mx-lang-capsule,
+.login-top-tools .mx-lang-capsule {
+  height: 34px;
+  padding: 3px 3px 3px 9px;
+  gap: 5px;
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+.login-top-tools .mx-lang-rail {
+  height: 26px;
+}
+.login-top-tools .mx-lang-pill {
+  height: 22px;
+  padding: 0 9px;
+  font-size: 11px;
+}
 .login-top-tools .hero-theme-btn {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
 }
 .login-card {
   position: relative;
@@ -3284,17 +3218,29 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
 }
 @media (max-width: 480px) {
   .login-screen {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(18px, env(safe-area-inset-bottom, 0px));
+    gap: 0;
+    padding: max(14px, env(safe-area-inset-top, 0px)) 12px max(20px, env(safe-area-inset-bottom, 0px));
   }
   .login-top-tools {
-    position: static;
-    align-self: flex-end;
-    gap: 6px;
+    padding: 0 2px;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .login-top-tools .mx-lang-capsule {
+    height: 36px;
+    padding: 3px 3px 3px 9px;
+  }
+  .login-top-tools .mx-lang-rail {
+    height: 28px;
+  }
+  .login-top-tools .mx-lang-pill {
+    height: 24px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+  .login-top-tools .hero-theme-btn {
+    width: 36px;
+    height: 36px;
   }
   .login-card {
     padding: 22px 16px 18px;

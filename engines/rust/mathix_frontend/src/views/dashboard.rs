@@ -184,7 +184,23 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
         String::new()
     } else {
         let login_lbl = if is_ar { "تسجيل الدخول" } else { "Se connecter" };
-        format!(r##"<a class="google-auth-btn google-auth-btn--sm ar-auto" href="#/connexion" data-action="go-login" title="{login_lbl}"><span>{login_lbl}</span></a>"##)
+        let quota = store.guest_class_quota(class_id, data.class_doc);
+        let login_tip = if let Some(ref ct) = quota.claimed_ch_title {
+            let clean_t = math_engine::analyze::plain_title(ct);
+            if is_ar {
+                format!("الفصل المجاني المفعّل : « {clean_t} » (1/1 في هذا المستوى) · سجّل دخولك لفتح كل الفصول")
+            } else {
+                format!("Chapitre offert actif : « {clean_t} » (1/1 dans cette classe) · Connectez-vous pour tout débloquer")
+            }
+        } else if is_ar {
+            "دخول بدون حساب : فصل واحد كامل من اختيارك في هذا المستوى (الملخص، الاختبار والتمارين)".into()
+        } else {
+            "Accès sans compte : 1 chapitre complet au choix dans cette classe (cours, quiz et exercices)".into()
+        };
+        format!(
+            r##"<a class="google-auth-btn google-auth-btn--sm ar-auto" href="#/connexion" data-action="go-login" title="{tip}" data-tip="{tip}"><span>{login_lbl}</span></a>"##,
+            tip = esc_attr(&login_tip),
+        )
     };
 
     format!(
@@ -546,14 +562,51 @@ fn render_learn_tab(
 
         let ch_badge_html = if is_guest_claimed {
             let tag = if is_ar { "مجاني" } else { "Offert" };
-            format!(r##"<span class="ch-trial-tag ar-auto">{tag}</span>"##)
+            let tag_tip = if is_ar {
+                "الفصل المجاني المفعّل (1/1 في هذا المستوى) · الملخص والاختبار والتمارين متاحة بالكامل"
+            } else {
+                "Chapitre offert actif (1/1 dans cette classe) · Cours, quiz et exercices complets"
+            };
+            format!(r##"<span class="ch-trial-tag ar-auto" title="{tag_tip}">{tag}</span>"##)
+        } else {
+            String::new()
+        };
+        let locked_ch_tip = if !is_auth && !is_chapter_allowed {
+            let active_t = quota
+                .claimed_ch_title
+                .as_deref()
+                .map(math_engine::analyze::plain_title)
+                .filter(|s| !s.trim().is_empty());
+            match (is_ar, active_t) {
+                (true, Some(t)) => format!(
+                    "الدخول بدون حساب محدود في فصل واحد لكل مستوى (« {t} » مفعّل حالياً) · سجّل دخولك لفتح كل الفصول"
+                ),
+                (true, None) => "الدخول بدون حساب محدود في فصل واحد لكل مستوى · سجّل دخولك لفتح كل الفصول".into(),
+                (false, Some(t)) => format!(
+                    "Accès sans compte limité à 1 chapitre par classe (« {t} » actif) · Connectez-vous pour tout débloquer"
+                ),
+                (false, None) => "Accès sans compte limité à 1 chapitre par classe · Connectez-vous pour tout débloquer".into(),
+            }
+        } else {
+            String::new()
+        };
+        let head_tip_attr = if !locked_ch_tip.is_empty() {
+            format!(r#" title="{}""#, esc_attr(&locked_ch_tip))
+        } else if !is_auth && !has_claimed {
+            let open_tip = if is_ar {
+                "دخول بدون حساب : اختر فصلاً واحداً مجانياً في هذا المستوى (الملخص، الاختبار والتمارين)"
+            } else {
+                "Accès sans compte : 1 chapitre complet au choix dans cette classe (cours, quiz et exercices)"
+            };
+            format!(r#" title="{}""#, esc_attr(open_tip))
         } else {
             String::new()
         };
         let rside_meta_html = if !is_auth && !is_chapter_allowed {
             let lock_ico = format!(
-                r##"<span class="ch-lock-ico" aria-hidden="true">{}</span>"##,
-                icon("lock", 13, "")
+                r##"<span class="ch-lock-ico" aria-hidden="true" title="{tip}">{ico}</span>"##,
+                tip = esc_attr(&locked_ch_tip),
+                ico = icon("lock", 13, ""),
             );
             if ch_pct > 0 {
                 format!("{lock_ico}<span>{ch_pct}&nbsp;%</span>")
@@ -573,7 +626,7 @@ fn render_learn_tab(
         chapter_rows.push_str(&format!(
             r##"<li class="ch{open_cls}{guest_cls}" data-ch-id="{chid}"{prog_attr}>
               <span class="node" style="--p:{ch_pct}"><span>{num}</span></span>
-              <button type="button" class="head" data-action="dash-toggle-chapter" data-ch="{chid}" aria-expanded="{is_open}">
+              <button type="button" class="head" data-action="dash-toggle-chapter" data-ch="{chid}" aria-expanded="{is_open}"{head_tip_attr}>
                 <span class="head-main">
                   <span class="ttl">{title_html}</span>
                   {ch_badge_html}
@@ -606,62 +659,6 @@ fn render_learn_tab(
         );
     }
 
-    let guest_bar_html = if !is_auth {
-        let dir_attr = if is_ar { r#" dir="rtl""# } else { "" };
-        if let Some(ref claimed_title) = quota.claimed_ch_title {
-            let clean_t = math_engine::analyze::plain_title(claimed_title);
-            let (headline, sub, cta) = if is_ar {
-                (
-                    format!("الفصل المجاني المفعّل : « {} »", esc(&clean_t)),
-                    "الملخص والاختبار والتمارين متاحة بالكامل · فصل مجاني لكل مستوى.".to_string(),
-                    "فتح كل الفصول",
-                )
-            } else {
-                (
-                    format!("Chapitre offert actif : « {} »", esc(&clean_t)),
-                    "Cours, quiz et exercices complets · 1 chapitre offert par classe.".to_string(),
-                    "Tout débloquer",
-                )
-            };
-            format!(
-                r##"<div class="guest-quota-bar is-claimed" role="status"{dir_attr}>
-                  <span class="gq-pill" aria-label="1 chapitre utilisé sur 1">1/1</span>
-                  <div class="gq-copy">
-                    <strong class="ar-auto">{headline}</strong>
-                    <span class="ar-auto">{sub}</span>
-                  </div>
-                  <a class="gq-cta ar-auto" href="#/connexion" data-action="go-login">{cta}</a>
-                </div>"##
-            )
-        } else {
-            let (headline, sub, cta) = if is_ar {
-                (
-                    "تجربة مجانية · فصل واحد من اختيارك في هذا المستوى",
-                    "اختر أي فصل بحرية (الملخص، الاختبار وجميع التمارين مشمولة).",
-                    "تسجيل الدخول",
-                )
-            } else {
-                (
-                    "Accès sans compte · 1 chapitre au choix dans cette classe",
-                    "Choisissez librement n’importe quel chapitre (cours, quiz et exercices inclus).",
-                    "Se connecter",
-                )
-            };
-            format!(
-                r##"<div class="guest-quota-bar is-open" role="status"{dir_attr}>
-                  <span class="gq-pill" aria-label="0 chapitre utilisé sur 1">0/1</span>
-                  <div class="gq-copy">
-                    <strong class="ar-auto">{headline}</strong>
-                    <span class="ar-auto">{sub}</span>
-                  </div>
-                  <a class="gq-cta ar-auto" href="#/connexion" data-action="go-login">{cta}</a>
-                </div>"##
-            )
-        }
-    } else {
-        String::new()
-    };
-
     let prog_title = if is_ar { "البرنامج الدراسي :" } else { "Programme :" };
     let ch_pl = if chapters.len() > 1 { "s" } else { "" };
     let total_lbl = if is_ar {
@@ -670,7 +667,7 @@ fn render_learn_tab(
         format!("{} chapitre{ch_pl} · {}&nbsp;%", chapters.len(), avg_pct)
     };
     format!(
-        r##"{guest_bar_html}<div class="sec sec--prog">
+        r##"<div class="sec sec--prog">
             <h2 class="ar-auto">{prog_title}</h2>
             <span id="total" class="ar-auto">{total_lbl}</span>
           </div>
