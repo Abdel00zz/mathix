@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261201h`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202k`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -61,6 +61,176 @@ let pushInFlight = false;
 const pendingNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
+let lastSettingsAuth = { googleUser: null, studentUser: null };
+let deferredInstallPrompt = null;
+
+function syncLangControl(rootEl, lang) {
+  const nextLang = lang === 'ar' ? 'ar' : 'fr';
+  const seg = rootEl?.querySelector('#set-lang-chips');
+  if (seg) seg.dataset.lang = nextLang;
+  const langVal = rootEl?.querySelector('#set-lang-val');
+  if (langVal instanceof HTMLInputElement) langVal.value = nextLang;
+  for (const btn of rootEl?.querySelectorAll('.set-lang-opt[data-lang]') || []) {
+    const active = btn.dataset.lang === nextLang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(active));
+  }
+}
+
+function renderSettingsGoogleBox(lang) {
+  const gBox = document.getElementById('set-google-box');
+  if (!gBox) return;
+  const isAr = lang === 'ar';
+  const gu = lastSettingsAuth.googleUser;
+  const su = lastSettingsAuth.studentUser;
+  const active = (gu && gu.uid ? gu : null) || (su && su.uid ? su : null);
+  if (active) {
+    const isPhone = active.provider === 'phone' || (!!active.phone && !active.email);
+    const label = active.displayName || active.phone || active.email || (isAr ? 'حساب التلميذ' : 'Compte élève');
+    const sub = isPhone
+      ? `${isAr ? 'الهاتف' : 'Téléphone'} · ${active.phone || (isAr ? 'متزامن' : 'Synchronisé')}`
+      : active.email && active.displayName
+        ? active.email
+        : isAr ? 'متزامن عبر Cloud Firestore' : 'Cloud Firestore synchronisé';
+    const outLbl = isAr ? 'خروج' : 'Déconnexion';
+    gBox.innerHTML =
+      '<div class="set-google-info">' +
+      '<span class="google-user-dot" aria-hidden="true"></span>' +
+      '<div class="set-google-meta"><strong class="ar-auto"></strong><small class="ar-auto"></small></div>' +
+      '</div>' +
+      `<button type="button" class="btn sm ar-auto" data-action="student-logout">${outLbl}</button>`;
+    gBox.querySelector('strong').textContent = label;
+    gBox.querySelector('small').textContent = sub;
+  } else {
+    const titleTxt = isAr ? 'حساب التلميذ' : 'Compte élève';
+    const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك الدراسي' : 'Téléphone ou Google pour sauvegarder votre progression';
+    const btnTxt = isAr ? 'تسجيل الدخول' : 'Se connecter';
+    gBox.innerHTML =
+      `<div class="set-google-meta"><strong class="ar-auto">${titleTxt}</strong><small class="ar-auto">${subTxt}</small></div>` +
+      `<button type="button" class="google-auth-btn google-auth-btn--sm ar-auto" data-action="go-login">${btnTxt}</button>`;
+  }
+}
+
+function syncStudentDialogsLang(isAr) {
+  const nextLang = isAr ? 'ar' : 'fr';
+  const setDlg = document.getElementById('set');
+  if (setDlg) {
+    const dict = isAr
+      ? {
+          title: 'الإعدادات',
+          lang: 'اللغة',
+          langHint: 'الواجهة والتنقل',
+          class: 'المستوى الدراسي',
+          allClasses: 'جميع المستويات',
+          theme: 'المظهر',
+          thAuto: 'تلقائي',
+          thLight: 'فاتح',
+          thDark: 'داكن',
+          palette: 'الألوان',
+          firstName: 'الاسم الشخصي',
+          lastName: 'الاسم العائلي',
+          school: 'المؤسسة',
+          sounds: 'الأصوات',
+          soundsSub: 'تنبيهات صوتية',
+          freeMode: 'وصول حر',
+          freeModeSub: 'فتح كل الدروس دون شروط',
+          pwaTitle: 'تطبيق Mathix',
+          pwaSub: 'وصول سريع وعمل دون إنترنت',
+          pwaInstall: 'تثبيت',
+          backup: 'حفظ',
+          restore: 'استعادة',
+          sync: 'مزامنة',
+          reset: 'إعادة ضبط',
+          cancel: 'إلغاء',
+          save: 'حفظ',
+          closeAria: 'إغلاق الإعدادات',
+          closeTitle: 'إغلاق',
+          classAria: 'اختر المستوى الدراسي',
+        }
+      : {
+          title: 'Paramètres',
+          lang: 'Langue',
+          langHint: 'Interface et navigation',
+          class: 'Classe',
+          allClasses: 'Toutes',
+          theme: 'Thème',
+          thAuto: 'Auto',
+          thLight: 'Clair',
+          thDark: 'Sombre',
+          palette: 'Palette',
+          firstName: 'Prénom',
+          lastName: 'Nom',
+          school: 'Établissement',
+          sounds: 'Sons',
+          soundsSub: 'Retours audio',
+          freeMode: 'Accès libre',
+          freeModeSub: 'Tout débloquer sans prérequis',
+          pwaTitle: 'Application Mathix',
+          pwaSub: 'Accès rapide et hors ligne',
+          pwaInstall: 'Installer',
+          backup: 'Sauvegarder',
+          restore: 'Restaurer',
+          sync: 'Synchroniser',
+          reset: 'Réinitialiser',
+          cancel: 'Annuler',
+          save: 'Enregistrer',
+          closeAria: 'Fermer les paramètres',
+          closeTitle: 'Fermer',
+          classAria: 'Choisir une classe',
+        };
+    for (const el of setDlg.querySelectorAll('[data-set-i18n]')) {
+      const k = el.getAttribute('data-set-i18n');
+      if (k && dict[k]) el.textContent = dict[k];
+    }
+    const closeBtn = setDlg.querySelector('.close-x');
+    if (closeBtn) {
+      closeBtn.setAttribute('aria-label', dict.closeAria);
+      closeBtn.setAttribute('title', dict.closeTitle);
+    }
+    const clsSel = setDlg.querySelector('#set-class-select');
+    if (clsSel) clsSel.setAttribute('aria-label', dict.classAria);
+    const syncBtn = setDlg.querySelector('#btn-cloud-sync');
+    if (syncBtn) syncBtn.setAttribute('title', dict.sync);
+    const fnInp = setDlg.querySelector('input[name="fn"]');
+    if (fnInp) fnInp.placeholder = dict.firstName;
+    const lnInp = setDlg.querySelector('input[name="ln"]');
+    if (lnInp) lnInp.placeholder = dict.lastName;
+    const scInp = setDlg.querySelector('input[name="sc"]');
+    if (scInp) scInp.placeholder = dict.school;
+    const langGroup = setDlg.querySelector('#set-lang-chips');
+    if (langGroup) langGroup.setAttribute('aria-label', dict.lang);
+    const palGroup = setDlg.querySelector('#pal-grid');
+    if (palGroup) palGroup.setAttribute('aria-label', dict.palette);
+    syncLangControl(setDlg, nextLang);
+    renderSettingsGoogleBox(nextLang);
+  }
+  const evalDlg = document.getElementById('dlg');
+  if (evalDlg) {
+    const evalDict = isAr
+      ? {
+          title: 'هل أنهيت التمرين؟',
+          prompt: 'كيف وجدت مستوى الصعوبة؟',
+          hard: 'صعب',
+          medium: 'متوسط',
+          easy: 'سهل',
+          cancel: 'إلغاء',
+          save: 'حفظ',
+        }
+      : {
+          title: 'Exercice terminé ?',
+          prompt: 'Comment l’avez-vous trouvé ?',
+          hard: 'Difficile',
+          medium: 'Correct',
+          easy: 'Facile',
+          cancel: 'Annuler',
+          save: 'Enregistrer',
+        };
+    for (const el of evalDlg.querySelectorAll('[data-dlg-i18n]')) {
+      const k = el.getAttribute('data-dlg-i18n');
+      if (k && evalDict[k]) el.textContent = evalDict[k];
+    }
+  }
+}
 
 const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('mathplus-sync') : null;
 
@@ -1130,78 +1300,7 @@ function runEffects(effects) {
           root.lang = e.lang;
           root.dataset.lang = e.lang;
           root.dir = isAr ? 'rtl' : 'ltr';
-          const setDlg = document.getElementById('set');
-          if (setDlg) {
-            const dict = isAr
-              ? {
-                  title: 'الإعدادات',
-                  lang: 'اللغة',
-                  class: 'المستوى الدراسي',
-                  allClasses: 'جميع المستويات',
-                  theme: 'المظهر',
-                  thAuto: 'تلقائي',
-                  thLight: 'فاتح',
-                  thDark: 'داكن',
-                  palette: 'الألوان',
-                  firstName: 'الاسم الشخصي',
-                  lastName: 'الاسم العائلي',
-                  school: 'المؤسسة',
-                  sounds: 'الأصوات',
-                  soundsSub: 'تنبيهات صوتية',
-                  freeMode: 'وصول حر',
-                  freeModeSub: 'فتح كل الدروس دون شروط',
-                  backup: 'حفظ',
-                  restore: 'استعادة',
-                  sync: 'مزامنة',
-                  editor: 'المحرر',
-                  reset: 'إعادة ضبط',
-                  cancel: 'إلغاء',
-                  save: 'حفظ',
-                }
-              : {
-                  title: 'Paramètres',
-                  lang: 'Langue',
-                  class: 'Classe',
-                  allClasses: 'Toutes',
-                  theme: 'Thème',
-                  thAuto: 'Auto',
-                  thLight: 'Clair',
-                  thDark: 'Sombre',
-                  palette: 'Palette',
-                  firstName: 'Prénom',
-                  lastName: 'Nom',
-                  school: 'Établissement',
-                  sounds: 'Sons',
-                  soundsSub: 'Retours audio',
-                  freeMode: 'Accès libre',
-                  freeModeSub: 'Tout débloquer sans prérequis',
-                  backup: 'Sauvegarder',
-                  restore: 'Restaurer',
-                  sync: 'Synchroniser',
-                  editor: 'Éditeur',
-                  reset: 'Réinitialiser',
-                  cancel: 'Annuler',
-                  save: 'Enregistrer',
-                };
-            for (const el of setDlg.querySelectorAll('[data-set-i18n]')) {
-              const k = el.getAttribute('data-set-i18n');
-              if (k && dict[k]) el.textContent = dict[k];
-            }
-            const fnInp = setDlg.querySelector('input[name="fn"]');
-            if (fnInp) fnInp.placeholder = dict.firstName;
-            const lnInp = setDlg.querySelector('input[name="ln"]');
-            if (lnInp) lnInp.placeholder = dict.lastName;
-            const scInp = setDlg.querySelector('input[name="sc"]');
-            if (scInp) scInp.placeholder = dict.school;
-            const nextLang = isAr ? 'ar' : 'fr';
-            const langChk = setDlg.querySelector('#set-lang-check');
-            if (langChk instanceof HTMLInputElement) langChk.checked = isAr;
-            const langVal = setDlg.querySelector('#set-lang-val');
-            if (langVal instanceof HTMLInputElement) langVal.value = nextLang;
-            for (const btn of setDlg.querySelectorAll('.set-lang-lbl[data-lang]')) {
-              btn.classList.toggle('is-active', btn.dataset.lang === nextLang);
-            }
-          }
+          syncStudentDialogsLang(isAr);
         }
         const orientLblEl = document.querySelector('#sb-orient .sn-lbl');
         if (orientLblEl && e.sbOrientLabel) {
@@ -1222,6 +1321,11 @@ function runEffects(effects) {
           for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
             btn.setAttribute('aria-label', e.themeLabel);
             btn.setAttribute('title', e.themeLabel);
+          }
+        }
+        if (e.themeIcon) {
+          for (const el of document.querySelectorAll('[data-theme-icon]')) {
+            el.innerHTML = e.themeIcon;
           }
         }
         const sbIco = document.querySelector('#sb-toggle [data-sb-icon]');
@@ -1710,13 +1814,11 @@ function runEffects(effects) {
         const r = form.querySelector(`input[name="th"][value="${th}"]`);
         if (r) r.checked = true;
         const lang = p.lang === 'ar' ? 'ar' : 'fr';
-        const langChk = form.querySelector('#set-lang-check');
-        if (langChk instanceof HTMLInputElement) langChk.checked = lang === 'ar';
-        const langVal = form.querySelector('#set-lang-val');
-        if (langVal instanceof HTMLInputElement) langVal.value = lang;
-        for (const btn of form.querySelectorAll('.set-lang-lbl[data-lang]')) {
-          btn.classList.toggle('is-active', btn.dataset.lang === lang);
-        }
+        lastSettingsAuth = {
+          googleUser: e.googleUser || null,
+          studentUser: e.studentUser || null,
+        };
+        syncStudentDialogsLang(lang === 'ar');
         const clsSel = document.getElementById('set-class-select');
         if (clsSel instanceof HTMLSelectElement) {
           const curId = e.currentClassId || p.classId || '';
@@ -1755,38 +1857,8 @@ function runEffects(effects) {
           swF.setAttribute('aria-checked', String(on));
           swF.classList.toggle('is-on', on);
         }
-        const gBox = document.getElementById('set-google-box');
-        if (gBox) {
-          const isAr = lang === 'ar';
-          const gu = e.googleUser;
-          const su = e.studentUser;
-          const active = (gu && gu.uid ? gu : null) || (su && su.uid ? su : null);
-          if (active) {
-            const isPhone = active.provider === 'phone' || (!!active.phone && !active.email);
-            const label = active.displayName || active.phone || active.email || (isAr ? 'حساب التلميذ' : 'Compte élève');
-            const sub = isPhone
-              ? `${isAr ? 'الهاتف' : 'Téléphone'} · ${active.phone || (isAr ? 'متزامن' : 'Synchronisé')}`
-              : active.email && active.displayName
-                ? active.email
-                : isAr ? 'متزامن عبر Cloud Firestore' : 'Cloud Firestore synchronisé';
-            const outLbl = isAr ? 'خروج' : 'Déconnexion';
-            gBox.innerHTML =
-              '<div class="set-google-info">' +
-              '<span class="google-user-dot" aria-hidden="true"></span>' +
-              '<div class="set-google-meta"><strong class="ar-auto"></strong><small class="ar-auto"></small></div>' +
-              '</div>' +
-              `<button type="button" class="btn sm ar-auto" data-action="student-logout">${outLbl}</button>`;
-            gBox.querySelector('strong').textContent = label;
-            gBox.querySelector('small').textContent = sub;
-          } else {
-            const titleTxt = isAr ? 'حساب التلميذ' : 'Compte élève';
-            const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك الدراسي' : 'Téléphone ou Google pour sauvegarder votre progression';
-            const btnTxt = isAr ? 'تسجيل الدخول' : 'Se connecter';
-            gBox.innerHTML =
-              `<div class="set-google-meta"><strong class="ar-auto">${titleTxt}</strong><small class="ar-auto">${subTxt}</small></div>` +
-              `<button type="button" class="google-auth-btn google-auth-btn--sm ar-auto" data-action="go-login">${btnTxt}</button>`;
-          }
-        }
+        const pwaBox = document.getElementById('set-pwa-box');
+        if (pwaBox) pwaBox.hidden = !deferredInstallPrompt;
         if (!dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
           dlg.showModal();
@@ -1935,6 +2007,20 @@ function bindEvents() {
       return;
     }
 
+    // PWA native install trigger inside Paramètres
+    if (t.closest('#btn-pwa-install')) {
+      if (deferredInstallPrompt) {
+        const promptEv = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        const pwaBox = document.getElementById('set-pwa-box');
+        if (pwaBox) pwaBox.hidden = true;
+        Promise.resolve(promptEv.prompt?.())
+          .then(() => promptEv.userChoice)
+          .catch(() => {});
+      }
+      return;
+    }
+
     // Static sidebar / settings IDs
     for (const [id, act] of Object.entries(idActions)) {
       if (t.closest(`#${id}`)) {
@@ -1975,8 +2061,22 @@ function bindEvents() {
           y: Math.round(rect.top + rect.height / 2),
         };
       }
-      send({ op: 'event', action, data: { ...actEl.dataset } });
+      if (action === 'set-lang' && actEl.dataset.lang) {
+        syncLangControl(actEl.closest('#set') || document, actEl.dataset.lang);
+      }
+      send({ op: 'event', action, data: { ...actEl.dataset }, value: actEl.dataset.lang || '' });
     }
+  });
+
+  // Keyboard arrow navigation for language radiogroup in #set
+  document.getElementById('set-lang-chips')?.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault();
+    const nextLang = ev.key === 'ArrowRight' ? 'ar' : 'fr';
+    const root = ev.currentTarget.closest('#set') || document;
+    syncLangControl(root, nextLang);
+    root.querySelector(`.set-lang-opt[data-lang="${nextLang}"]`)?.focus();
+    send({ op: 'event', action: 'set-lang', data: { lang: nextLang }, value: nextLang });
   });
 
   // CapsLock detection on admin passcode input
@@ -2077,18 +2177,7 @@ function bindEvents() {
     if (el instanceof HTMLSelectElement) {
       send({ op: 'event', action, data: { ...el.dataset }, value: el.value });
     } else if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) {
-      if (action === 'set-lang' && el.type === 'checkbox') {
-        const nextLang = el.checked ? 'ar' : 'fr';
-        const root = el.closest('#set') || document;
-        const langVal = root.querySelector('#set-lang-val');
-        if (langVal instanceof HTMLInputElement) langVal.value = nextLang;
-        for (const btn of root.querySelectorAll('.set-lang-lbl[data-lang]')) {
-          btn.classList.toggle('is-active', btn.dataset.lang === nextLang);
-        }
-        send({ op: 'event', action, data: { ...el.dataset, lang: nextLang }, value: nextLang, checked: el.checked });
-      } else {
-        send({ op: 'event', action, data: { ...el.dataset }, value: el.value, checked: el.checked });
-      }
+      send({ op: 'event', action, data: { ...el.dataset }, value: el.value, checked: el.checked });
     }
   });
 
@@ -2323,9 +2412,25 @@ async function boot() {
     }, 350);
   }
 
+  if (!IS_ADMIN && location.protocol !== 'file:') {
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      const pwaBox = document.getElementById('set-pwa-box');
+      if (pwaBox) pwaBox.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const pwaBox = document.getElementById('set-pwa-box');
+      if (pwaBox) pwaBox.hidden = true;
+      const isAr = document.documentElement.lang === 'ar';
+      showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
+    });
+  }
+
   if (!IS_ADMIN && 'serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker
-      .register(`${ROOT_PREFIX}sw.js`, { updateViaCache: 'none' })
+      .register(`${ROOT_PREFIX}sw.js`, { scope: `${ROOT_PREFIX || './'}`, updateViaCache: 'none' })
       .then((reg) => reg.update().catch(() => {}))
       .catch(() => {});
   }

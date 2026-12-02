@@ -359,7 +359,7 @@ impl App {
         effs.push(json!({
             "type": "sync-shell",
             "view": self.current_route.view_type(),
-            "title": self.current_route.document_title(),
+            "title": self.current_route.document_title(is_ar),
             "hasSb": self.current_route.has_sidebar(),
             "theme": theme_attr,
             "isDark": dark,
@@ -2472,10 +2472,23 @@ impl App {
             }
             "set-lang" => {
                 let next = if value == "ar" || data["lang"].as_str() == Some("ar") { "ar" } else { "fr" };
-                effs.push(self.store.set_profile_field("lang", json!(next)));
-                self.push_shell_sync(&mut effs);
-                self.render_current_route(&mut effs, "none");
-                effs.push(json!({ "type": "sound", "name": "tap" }));
+                if next != self.store.lang() {
+                    effs.push(self.store.set_profile_field("lang", json!(next)));
+                    self.push_shell_sync(&mut effs);
+                    self.render_current_route(&mut effs, "none");
+                    effs.push(json!({ "type": "sound", "name": "tap" }));
+                }
+            }
+            "set-theme" => {
+                let th = if !value.is_empty() { value } else { data["theme"].as_str().unwrap_or("auto") };
+                if matches!(th, "auto" | "light" | "dark") && th != self.store.theme() {
+                    effs.push(self.store.set_profile_field("theme", json!(th)));
+                    self.push_shell_sync(&mut effs);
+                    if matches!(self.current_route, Route::Revision { .. }) {
+                        self.push_rev_theme_sync(&mut effs);
+                    }
+                    effs.push(json!({ "type": "sound", "name": "tap" }));
+                }
             }
             "set-class" => {
                 let cid = value.trim();
@@ -2718,12 +2731,18 @@ impl App {
                     "filename": "mathix-sauvegarde.json",
                     "content": content
                 }));
-                effs.push(json!({ "type": "toast", "message": "Sauvegarde téléchargée", "tone": "ok" }));
+                let msg = if self.store.is_ar() { "تم تحميل النسخة الاحتياطية" } else { "Sauvegarde téléchargée" };
+                effs.push(json!({ "type": "toast", "message": msg, "tone": "ok" }));
             }
             "reset-progress" => {
                 if !self.reset_armed {
                     self.reset_armed = true;
-                    effs.push(json!({ "type": "toast", "message": "Cliquez à nouveau sur Réinitialiser pour confirmer", "tone": "warn" }));
+                    let msg = if self.store.is_ar() {
+                        "انقر مرة أخرى على إعادة ضبط للتأكيد"
+                    } else {
+                        "Cliquez à nouveau sur Réinitialiser pour confirmer"
+                    };
+                    effs.push(json!({ "type": "toast", "message": msg, "tone": "warn" }));
                 } else {
                     self.reset_armed = false;
                     let mut re = self.store.reset_all();
@@ -2732,7 +2751,8 @@ impl App {
                         effs.push(json!({ "type": "cloud-reset" }));
                     }
                     effs.push(json!({ "type": "dialog", "selector": "#set", "open": false }));
-                    effs.push(json!({ "type": "toast", "message": "Progression réinitialisée", "tone": "ok" }));
+                    let msg = if self.store.is_ar() { "تمت إعادة ضبط التقدم" } else { "Progression réinitialisée" };
+                    effs.push(json!({ "type": "toast", "message": msg, "tone": "ok" }));
                     self.render_current_route(&mut effs, "none");
                 }
             }
@@ -5739,6 +5759,12 @@ mod tests {
             .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
         assert!(ar_html.contains("مرحباً :"));
         assert!(ar_html.contains("البرنامج الدراسي :"));
+        // Redundant set-lang to the already-active language is a clean no-op
+        let noop_lang = app.handle("event", &json!({ "action": "set-lang", "value": "ar", "data": {}, "now": 1210 }));
+        assert!(noop_lang["effects"].as_array().unwrap().is_empty());
+        // Live theme switch from Paramètres radios updates shell immediately
+        let th_res = app.handle("event", &json!({ "action": "set-theme", "value": "dark", "data": {}, "now": 1220 }));
+        assert!(th_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "sync-shell" && e["theme"] == "dark"));
         let cls_res = app.handle("event", &json!({ "action": "set-class", "value": "2eme-bac-sc-ex", "data": {}, "now": 1250 }));
         assert!(cls_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/eleve/2eme-bac-sc-ex"));
     }

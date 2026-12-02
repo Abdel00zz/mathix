@@ -138,7 +138,8 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
       pathname === '/robots.txt' ||
       pathname === '/favicon.svg' ||
       pathname === '/icon-maskable.svg' ||
-      pathname === '/icon-512.png' ||
+      pathname === '/logo.png' ||
+      pathname === '/icon-192.png' ||
       pathname === '/admin/index.html'
     ) {
       return true;
@@ -245,9 +246,11 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
     const lookupPath =
       pathname === '/'
         ? '/index.html'
-        : pathname === '/admin' || pathname === '/admin/'
-          ? '/admin/index.html'
-          : pathname;
+        : pathname === '/favicon.ico'
+          ? '/public/logo.png'
+          : pathname === '/admin' || pathname === '/admin/'
+            ? '/admin/index.html'
+            : pathname;
 
     if (!isAllowedStaticPath(lookupPath)) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });

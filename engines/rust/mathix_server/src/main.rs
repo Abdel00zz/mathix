@@ -177,8 +177,10 @@ fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
         return;
     }
 
-    let lookup_path = if req.pathname == "/admin/" {
+    let lookup_path = if req.pathname == "/admin/" || req.pathname == "/admin" {
         "/admin/index.html"
+    } else if req.pathname == "/favicon.ico" {
+        "/public/logo.png"
     } else {
         req.pathname.as_str()
     };
@@ -1102,7 +1104,8 @@ fn is_allowed_static_path(pathname: &str) -> bool {
             | "/robots.txt"
             | "/favicon.svg"
             | "/icon-maskable.svg"
-            | "/icon-512.png"
+            | "/logo.png"
+            | "/icon-192.png"
             | "/admin/index.html"
             | "/engines/mathix_app.wasm"
             | "/engines/mathix_admin.wasm"

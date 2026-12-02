@@ -20,12 +20,16 @@
   <meta property="og:site_name" content="Mathix" />
   <meta property="og:title" content="Mathix — Programme, leçons, quiz et exercices" />
   <meta property="og:description" content="Plateforme éditoriale de mathématiques : fiches à rappel actif, tableaux de variations, quiz interactifs, examens nationaux et concours." />
+  <meta property="og:image" content="https://mathix-eight.vercel.app/public/logo.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Mathix — Programme, leçons, quiz et exercices" />
   <meta name="twitter:description" content="Cours interactifs, quiz, exercices, examens nationaux et cadre référentiel de mathématiques." />
+  <meta name="twitter:image" content="https://mathix-eight.vercel.app/public/logo.png" />
 
-  <link rel="icon" type="image/png" sizes="512x512" href="public/logo.png?v=20261201g" />
-  <link rel="apple-touch-icon" sizes="512x512" href="public/logo.png?v=20261201g" />
+  <link rel="icon" type="image/png" sizes="512x512" href="public/logo.png?v=20261202k" />
+  <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192.png?v=20261202k" />
+  <link rel="shortcut icon" type="image/png" href="public/logo.png?v=20261202k" />
+  <link rel="apple-touch-icon" sizes="180x180" href="public/logo.png?v=20261202k" />
   <link rel="manifest" href="manifest.webmanifest" />
 
   <title>Mathix — Programme, leçons, quiz et exercices</title>
@@ -49,17 +53,17 @@
         document.documentElement.dataset.sb = 'collapsed';
         if (window.CSS && 'paintWorklet' in window.CSS && !window.__mxFleckLoaded) {
           window.__mxFleckLoaded = true;
-          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261201h');
+          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261202k');
         }
       } catch (e) {}
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=20261201h" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=20261201i" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=20261202k" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=20261202k" as="style" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=20261201i" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=20261202k" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -192,28 +196,34 @@
         <h2 data-set-i18n="title" class="ar-auto">Paramètres</h2>
         <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres" title="Fermer">×</button>
       </div>
-      <p style="margin-bottom:8px" data-set-i18n="lang" class="ar-auto">Langue</p>
-      <div class="set-lang-row" id="set-lang-chips" dir="ltr">
-        <button type="button" class="set-lang-lbl is-active" data-action="set-lang" data-lang="fr" lang="fr">Français</button>
-        <label class="lang-switch-pill" aria-label="Basculer entre Français et العربية">
-          <input type="checkbox" id="set-lang-check" class="lang-check" data-action="set-lang" aria-label="Langue Arabe" />
-          <span class="lang-slider" aria-hidden="true"></span>
-        </label>
-        <button type="button" class="set-lang-lbl ar-auto" data-action="set-lang" data-lang="ar" lang="ar">العربية</button>
+      <div class="set-sec-head">
+        <span class="set-sec-lbl ar-auto" data-set-i18n="lang">Langue</span>
+        <span class="set-sec-hint ar-auto" data-set-i18n="langHint">Interface et navigation</span>
+      </div>
+      <div class="set-lang-seg" id="set-lang-chips" role="radiogroup" aria-label="Langue" data-lang="fr" dir="ltr">
+        <span class="set-lang-thumb" aria-hidden="true"></span>
+        <button type="button" class="set-lang-opt is-active" role="radio" aria-checked="true" data-action="set-lang" data-lang="fr" lang="fr">
+          <span class="set-lang-code" aria-hidden="true">FR</span>
+          <span class="set-lang-name">Français</span>
+        </button>
+        <button type="button" class="set-lang-opt ar-auto" role="radio" aria-checked="false" data-action="set-lang" data-lang="ar" lang="ar">
+          <span class="set-lang-code" aria-hidden="true">ع</span>
+          <span class="set-lang-name">العربية</span>
+        </button>
         <input type="hidden" name="lang" id="set-lang-val" value="fr" />
       </div>
-      <p style="margin-bottom:8px" data-set-i18n="class" class="ar-auto">Classe</p>
+      <p class="set-sec-lbl ar-auto" data-set-i18n="class">Classe</p>
       <div class="set-class-row">
         <select name="cls" id="set-class-select" data-action="set-class" aria-label="Choisir une classe"></select>
         <button class="btn sm ar-auto" type="button" id="btn-choose-class" data-action="settings-pick-class" data-set-i18n="allClasses">Toutes</button>
       </div>
-      <p style="margin-bottom:8px" data-set-i18n="theme" class="ar-auto">Thème</p>
+      <p class="set-sec-lbl ar-auto" data-set-i18n="theme">Thème</p>
       <div class="chips">
-        <label><input type="radio" name="th" value="auto" /><span data-set-i18n="thAuto" class="ar-auto">Auto</span></label>
-        <label><input type="radio" name="th" value="light" /><span data-set-i18n="thLight" class="ar-auto">Clair</span></label>
-        <label><input type="radio" name="th" value="dark" /><span data-set-i18n="thDark" class="ar-auto">Sombre</span></label>
+        <label><input type="radio" name="th" value="auto" data-action="set-theme" /><span data-set-i18n="thAuto" class="ar-auto">Auto</span></label>
+        <label><input type="radio" name="th" value="light" data-action="set-theme" /><span data-set-i18n="thLight" class="ar-auto">Clair</span></label>
+        <label><input type="radio" name="th" value="dark" data-action="set-theme" /><span data-set-i18n="thDark" class="ar-auto">Sombre</span></label>
       </div>
-      <p style="margin-bottom:8px" data-set-i18n="palette" class="ar-auto">Palette</p>
+      <p class="set-sec-lbl ar-auto" data-set-i18n="palette">Palette</p>
       <div class="pal-grid" id="pal-grid" role="group" aria-label="Palette">
         <button class="pal-opt" type="button" data-pal="quizlet" aria-pressed="true">
           <span class="pal-swatches"><i style="background:#F6F7FB"></i><i style="background:#4255FF"></i><i style="background:#FFCD1F"></i></span>
@@ -235,24 +245,31 @@
       <label class="fld"><span data-set-i18n="firstName" class="ar-auto">Prénom</span><input name="fn" autocomplete="given-name" placeholder="Prénom" /></label>
       <label class="fld"><span data-set-i18n="lastName" class="ar-auto">Nom</span><input name="ln" autocomplete="family-name" placeholder="Nom" /></label>
       <label class="fld"><span data-set-i18n="school" class="ar-auto">Établissement</span><input name="sc" placeholder="Établissement" /></label>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0">
+      <div class="set-toggle-row">
         <div>
-          <div style="font-size:13.5px;font-weight:500" data-set-i18n="sounds" class="ar-auto">Sons</div>
-          <div style="font-size:11.5px;color:var(--muted)" data-set-i18n="soundsSub" class="ar-auto">Retours audio</div>
+          <div class="set-toggle-title ar-auto" data-set-i18n="sounds">Sons</div>
+          <div class="set-toggle-sub ar-auto" data-set-i18n="soundsSub">Retours audio</div>
         </div>
         <button class="switch" type="button" id="sw-sound" role="switch" aria-checked="true"></button>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 14px">
+      <div class="set-toggle-row set-toggle-row--last">
         <div>
-          <div style="font-size:13.5px;font-weight:500" data-set-i18n="freeMode" class="ar-auto">Accès libre</div>
-          <div style="font-size:11.5px;color:var(--muted)" data-set-i18n="freeModeSub" class="ar-auto">Tout débloquer sans prérequis</div>
+          <div class="set-toggle-title ar-auto" data-set-i18n="freeMode">Accès libre</div>
+          <div class="set-toggle-sub ar-auto" data-set-i18n="freeModeSub">Tout débloquer sans prérequis</div>
         </div>
         <button class="switch" type="button" id="sw-free" role="switch" aria-checked="false"></button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding-top:12px;border-top:1px solid var(--line)">
-        <button class="btn sm ar-auto" type="button" id="btn-exp-prog" style="flex:1" data-set-i18n="backup">Sauvegarder</button>
-        <button class="btn sm ar-auto" type="button" id="btn-imp-prog" style="flex:1" data-set-i18n="restore">Restaurer</button>
-        <button class="btn sm ar-auto" type="button" id="btn-cloud-sync" style="flex:1" title="Synchroniser" data-set-i18n="sync">Synchroniser</button>
+      <div class="set-pwa-box" id="set-pwa-box" hidden>
+        <div class="set-google-meta">
+          <strong class="ar-auto" data-set-i18n="pwaTitle">Application Mathix</strong>
+          <small class="ar-auto" data-set-i18n="pwaSub">Accès rapide et hors ligne</small>
+        </div>
+        <button class="btn sm primary ar-auto" type="button" id="btn-pwa-install" data-set-i18n="pwaInstall">Installer</button>
+      </div>
+      <div class="set-tools-row">
+        <button class="btn sm ar-auto" type="button" id="btn-exp-prog" data-set-i18n="backup">Sauvegarder</button>
+        <button class="btn sm ar-auto" type="button" id="btn-imp-prog" data-set-i18n="restore">Restaurer</button>
+        <button class="btn sm ar-auto" type="button" id="btn-cloud-sync" title="Synchroniser" data-set-i18n="sync">Synchroniser</button>
         <input type="file" id="inp-imp-prog" accept="application/json,.json" hidden />
       </div>
       <div id="set-google-box" class="set-google-box"></div>
@@ -267,17 +284,17 @@
   <!-- Auto-évaluation d'exercice -->
   <dialog id="dlg">
     <form method="dialog">
-      <h2>Exercice terminé ?</h2>
+      <h2 data-dlg-i18n="title" class="ar-auto">Exercice terminé ?</h2>
       <p id="dt"></p>
-      <p style="margin-bottom:8px">Comment l’avez-vous trouvé ?</p>
+      <p style="margin-bottom:8px" data-dlg-i18n="prompt" class="ar-auto">Comment l’avez-vous trouvé ?</p>
       <div class="chips">
-        <label><input type="radio" name="lv" value="hard" />Difficile</label>
-        <label><input type="radio" name="lv" value="medium" checked />Correct</label>
-        <label><input type="radio" name="lv" value="easy" />Facile</label>
+        <label><input type="radio" name="lv" value="hard" /><span data-dlg-i18n="hard" class="ar-auto">Difficile</span></label>
+        <label><input type="radio" name="lv" value="medium" checked /><span data-dlg-i18n="medium" class="ar-auto">Correct</span></label>
+        <label><input type="radio" name="lv" value="easy" /><span data-dlg-i18n="easy" class="ar-auto">Facile</span></label>
       </div>
       <div class="row">
-        <button class="btn" value="no">Annuler</button>
-        <button class="btn primary" value="ok">Enregistrer</button>
+        <button class="btn ar-auto" value="no" data-dlg-i18n="cancel">Annuler</button>
+        <button class="btn primary ar-auto" value="ok" data-dlg-i18n="save">Enregistrer</button>
       </div>
     </form>
   </dialog>
@@ -312,8 +329,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=20261201h';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=20261201h';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=20261202k';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=20261202k';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');

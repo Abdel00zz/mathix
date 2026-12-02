@@ -6,25 +6,30 @@
  * - Nettoyage atomique des versions de cache obsolètes
  * - Isolation stricte /api/* et /admin/* (réseau pur)
  */
-const CACHE_NAME = 'mathix-pwa-v79';
+const CACHE_NAME = 'mathix-pwa-v81';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './404.html',
   './manifest.webmanifest',
-  './public/favicon.svg',
-  './public/icon-maskable.svg',
   './public/logo.png',
+  './public/icon-192.png',
   './assets/min/app.min.css',
   './assets/min/host.min.js',
+  './assets/min/fleck-worklet.js',
   './vendor/katex/katex.min.css',
   './vendor/katex/katex.min.js',
   './vendor/katex/fonts/KaTeX_Main-Regular.woff2',
   './vendor/katex/fonts/KaTeX_Math-Italic.woff2',
   './vendor/katex/fonts/KaTeX_Size1-Regular.woff2',
   './engines/mathix_app.wasm',
+  './data/manifest.json',
 ];
+
+function matchCached(req) {
+  return caches.match(req).then((hit) => hit || caches.match(req, { ignoreSearch: true }));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -66,10 +71,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation racine / sous-pages : Network-First avec repli sur le shell index.html en cache
+  // Navigation racine / sous-pages : Network-First avec mise à jour du shell et repli hors ligne fiable
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).catch(() => caches.match('./index.html') || caches.match('./'))
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./index.html', clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
     );
     return;
   }
@@ -85,12 +98,12 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((c) => c || new Response(null, { status: 503 })))
+        .catch(() => matchCached(req).then((c) => c || new Response(null, { status: 503 })))
     );
     return;
   }
 
-  // Bundles applicatifs (CSS/JS/WASM) : Network-First avec repli cache pour des mises à jour visuelles instantanées
+  // Bundles applicatifs (CSS/JS/WASM) : Network-First avec repli cache (tolérant ?v=...)
   if (url.pathname.startsWith('/assets/min/') || url.pathname.endsWith('.css') || url.pathname.endsWith('.js') || url.pathname.endsWith('.wasm')) {
     event.respondWith(
       fetch(req)
@@ -101,14 +114,14 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((c) => c || new Response(null, { status: 503 })))
+        .catch(() => matchCached(req).then((c) => c || new Response(null, { status: 503 })))
     );
     return;
   }
 
-  // Assets statiques immuables (Polices KaTeX, Images) : Stale-While-Revalidate
+  // Assets statiques immuables (Polices KaTeX, Icônes, Images) : Stale-While-Revalidate
   event.respondWith(
-    caches.match(req).then((cached) => {
+    matchCached(req).then((cached) => {
       const netFetch = fetch(req)
         .then((res) => {
           if (res && res.status === 200) {

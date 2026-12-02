@@ -177,7 +177,29 @@ impl Route {
         matches!(self, Route::Dashboard { .. })
     }
 
-    pub fn document_title(&self) -> String {
+    pub fn document_title(&self, is_ar: bool) -> String {
+        if is_ar {
+            return match self {
+                Route::Login { mode } => {
+                    if mode == "register" {
+                        "Mathix — إنشاء حساب".into()
+                    } else {
+                        "Mathix — تسجيل الدخول".into()
+                    }
+                }
+                Route::RolePicker => "Mathix — اختيار المستوى".into(),
+                Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
+                Route::Cadre { class_id } => format!("الإطار المرجعي — {}", format_class_name(class_id)),
+                Route::Revision { .. } => "Mathix — ملخص الدرس".into(),
+                Route::Quiz { .. } => "Mathix — اختبار تفاعلي".into(),
+                Route::Concours { school_id, .. } => format!("Mathix — مباراة {}", school_id.to_uppercase()),
+                Route::ExerciseList { .. } => "Mathix — سلسلة التمارين".into(),
+                Route::ExerciseDetail { .. } => "Mathix — تمرين".into(),
+                Route::ExamDetail { .. } => "Mathix — امتحان".into(),
+                #[cfg(feature = "admin")]
+                Route::Admin { .. } => "Mathix — Administration".into(),
+            };
+        }
         match self {
             Route::Login { mode } => {
                 if mode == "register" {

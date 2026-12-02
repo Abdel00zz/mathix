@@ -269,7 +269,7 @@ pub fn render_admin_shell(
                 <span class="adm-sb__lbl">Vue élève</span>
               </a>
               <button type="button" class="adm-sb__item" data-action="admin-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" data-tip="{th_lbl}" title="{th_lbl}" aria-label="{th_lbl}">
-                <span class="adm-sb__ico"><span class="theme-orb" aria-hidden="true"></span></span>
+                <span class="adm-sb__ico" data-theme-icon="1">{ico_th}</span>
                 <span class="adm-sb__lbl">{th_lbl}</span>
               </button>
               <button type="button" class="adm-sb__item adm-sb__item--danger" id="admin-logout" data-action="admin-logout" data-tip="Déconnexion">
@@ -308,6 +308,7 @@ pub fn render_admin_shell(
         sb_tip = if st.collapsed { "Déplier (Ctrl+B)" } else { "Replier (Ctrl+B)" },
         ico_sb = icon(if st.collapsed { "panel-left-open" } else { "panel-left-close" }, 17, ""),
         ico_ext = icon("external", 15, ""),
+        ico_th = icon(if is_dark { "sun" } else { "moon" }, 17, ""),
         th_lbl = if is_dark { "Thème clair" } else { "Thème sombre" },
         ico_out = icon("logout", 16, ""),
         ico_menu = icon("menu", 18, ""),
