@@ -4291,6 +4291,42 @@ impl App {
                     self.render_current_route(&mut effs, "none");
                 }
             }
+            "quiz-prev" => {
+                if self.quiz_state.go_prev() {
+                    effs.push(json!({ "type": "sound", "name": "tap" }));
+                    self.render_current_route(&mut effs, "none");
+                }
+            }
+            "quiz-skip" => {
+                if !self.quiz_state.submitted && !self.quiz_state.finished {
+                    let done = self.quiz_state.skip_current();
+                    effs.push(json!({ "type": "sound", "name": "tap" }));
+                    if done {
+                        effs.push(json!({ "type": "timer", "active": false }));
+                        if self.quiz_state.is_concours {
+                            let mut ce = self.store.record_concours_attempt(
+                                &self.quiz_state.school_id,
+                                &self.quiz_state.mode,
+                                self.quiz_state.score,
+                                self.quiz_state.questions.len(),
+                                self.now_ms,
+                            );
+                            effs.append(&mut ce);
+                        } else {
+                            let mut qe = self.store.record_quiz_attempt(
+                                &self.quiz_state.class_id,
+                                &self.quiz_state.chapter_id,
+                                self.quiz_state.score,
+                                self.quiz_state.questions.len(),
+                                self.quiz_state.total_elapsed,
+                                self.now_ms,
+                            );
+                            effs.append(&mut qe);
+                        }
+                    }
+                    self.render_current_route(&mut effs, "none");
+                }
+            }
             "quiz-next" => {
                 if self.quiz_state.submitted && !self.quiz_state.finished {
                     let done = self.quiz_state.advance();
@@ -4448,6 +4484,16 @@ impl App {
                             return self.op_event(&json!({ "action": "quiz-next" }));
                         } else if self.quiz_state.selected_choice.is_some() || !self.quiz_state.input_value.trim().is_empty() {
                             return self.op_event(&json!({ "action": "quiz-submit" }));
+                        }
+                    } else if !ctrl && !shift && (key == "ArrowLeft" || key == "ArrowRight") {
+                        let is_ar = self.store.is_ar();
+                        let go_prev = if is_ar { key == "ArrowRight" } else { key == "ArrowLeft" };
+                        if go_prev {
+                            return self.op_event(&json!({ "action": "quiz-prev" }));
+                        } else if self.quiz_state.submitted {
+                            return self.op_event(&json!({ "action": "quiz-next" }));
+                        } else {
+                            return self.op_event(&json!({ "action": "quiz-skip" }));
                         }
                     }
                 }

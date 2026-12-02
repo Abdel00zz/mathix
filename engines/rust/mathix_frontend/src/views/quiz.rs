@@ -17,6 +17,19 @@ pub struct QuizAnswerRecord {
 }
 
 #[derive(Clone, Debug, Default)]
+pub struct QuizQuestionSlot {
+    pub selected_choice: Option<usize>,
+    pub input_value: String,
+    pub order_items: Vec<usize>,
+    pub submitted: bool,
+    pub skipped: bool,
+    pub correct: bool,
+    pub feedback_hint: Option<String>,
+    pub hint_revealed: bool,
+    pub time_left: u64,
+}
+
+#[derive(Clone, Debug, Default)]
 pub struct QuizState {
     pub class_id: String,
     pub chapter_id: String,
@@ -26,6 +39,7 @@ pub struct QuizState {
     pub mode: String,
     pub all_questions: Vec<Value>,
     pub questions: Vec<Value>,
+    pub slots: Vec<QuizQuestionSlot>,
     pub current_idx: usize,
     pub selected_choice: Option<usize>,
     pub input_value: String,
@@ -47,6 +61,7 @@ impl QuizState {
     pub fn set_source_path(&mut self, path: &str) {
         self.base_dir = dir_of_path(path);
     }
+
     pub fn init_from_doc(
         &mut self,
         class_id: &str,
@@ -107,7 +122,101 @@ impl QuizState {
         self.finished = false;
         self.total_elapsed = 0;
         self.history.clear();
-        self.prepare_current_question();
+        self.init_slots();
+        self.load_current_slot();
+    }
+
+    fn default_order_for(q: &Value) -> Vec<usize> {
+        let mut order = Vec::new();
+        if let Some(items) = q.get("items").or_else(|| q.get("steps")).and_then(Value::as_array) {
+            order = (0..items.len()).collect();
+            if order.len() > 1 {
+                order.rotate_left(1);
+            }
+        }
+        order
+    }
+
+    fn fresh_slot(&self, q: &Value) -> QuizQuestionSlot {
+        QuizQuestionSlot {
+            selected_choice: None,
+            input_value: String::new(),
+            order_items: Self::default_order_for(q),
+            submitted: false,
+            skipped: false,
+            correct: false,
+            feedback_hint: None,
+            hint_revealed: false,
+            time_left: if self.time_limit > 0 { self.time_limit } else { QUESTION_TIME_LIMIT },
+        }
+    }
+
+    fn init_slots(&mut self) {
+        let tl = if self.time_limit > 0 { self.time_limit } else { QUESTION_TIME_LIMIT };
+        self.slots = self
+            .questions
+            .iter()
+            .map(|q| QuizQuestionSlot {
+                selected_choice: None,
+                input_value: String::new(),
+                order_items: Self::default_order_for(q),
+                submitted: false,
+                skipped: false,
+                correct: false,
+                feedback_hint: None,
+                hint_revealed: false,
+                time_left: tl,
+            })
+            .collect();
+    }
+
+    fn ensure_slots(&mut self) {
+        if self.slots.len() != self.questions.len() {
+            self.init_slots();
+        }
+    }
+
+    fn save_current_slot(&mut self) {
+        self.ensure_slots();
+        if let Some(slot) = self.slots.get_mut(self.current_idx) {
+            slot.selected_choice = self.selected_choice;
+            slot.input_value = self.input_value.clone();
+            slot.order_items = self.order_items.clone();
+            slot.submitted = self.submitted;
+            slot.correct = self.last_correct;
+            slot.feedback_hint = self.last_feedback_hint.clone();
+            slot.hint_revealed = self.hint_revealed;
+            slot.time_left = self.time_left;
+        }
+    }
+
+    fn load_current_slot(&mut self) {
+        self.ensure_slots();
+        if let Some(slot) = self.slots.get(self.current_idx).cloned() {
+            self.selected_choice = slot.selected_choice;
+            self.input_value = slot.input_value;
+            self.order_items = slot.order_items;
+            self.submitted = slot.submitted;
+            self.last_correct = slot.correct;
+            self.last_feedback_hint = slot.feedback_hint;
+            self.hint_revealed = slot.hint_revealed;
+            self.time_left = if slot.time_left > 0 {
+                slot.time_left
+            } else if self.time_limit > 0 {
+                self.time_limit
+            } else {
+                QUESTION_TIME_LIMIT
+            };
+        } else {
+            self.prepare_current_question();
+        }
+    }
+
+    pub fn is_current_skipped(&self) -> bool {
+        self.slots
+            .get(self.current_idx)
+            .map(|s| s.skipped && !s.submitted)
+            .unwrap_or(false)
     }
 
     pub fn restart_full(&mut self) {
@@ -119,10 +228,12 @@ impl QuizState {
         self.finished = false;
         self.total_elapsed = 0;
         self.history.clear();
-        self.prepare_current_question();
+        self.init_slots();
+        self.load_current_slot();
     }
 
     pub fn retry_wrong_only(&mut self) -> usize {
+        self.finalize_history();
         let missed: Vec<Value> = self
             .history
             .iter()
@@ -139,7 +250,8 @@ impl QuizState {
         self.finished = false;
         self.total_elapsed = 0;
         self.history.clear();
-        self.prepare_current_question();
+        self.init_slots();
+        self.load_current_slot();
         count
     }
 
@@ -152,12 +264,12 @@ impl QuizState {
         self.hint_revealed = false;
         self.time_left = if self.time_limit > 0 { self.time_limit } else { QUESTION_TIME_LIMIT };
         self.order_items.clear();
-        if let Some(q) = self.questions.get(self.current_idx) {
-            if let Some(items) = q.get("items").or_else(|| q.get("steps")).and_then(Value::as_array) {
-                self.order_items = (0..items.len()).collect();
-                if self.order_items.len() > 1 {
-                    self.order_items.rotate_left(1);
-                }
+        if let Some(q) = self.questions.get(self.current_idx).cloned() {
+            let slot = self.fresh_slot(&q);
+            self.order_items = slot.order_items.clone();
+            self.ensure_slots();
+            if let Some(dst) = self.slots.get_mut(self.current_idx) {
+                *dst = slot;
             }
         }
     }
@@ -218,6 +330,50 @@ impl QuizState {
         }
     }
 
+    fn upsert_history_record(&mut self, question_idx: usize, correct: bool) {
+        let Some(q) = self.questions.get(question_idx) else {
+            return;
+        };
+        let prompt = q["prompt"]
+            .as_str()
+            .or_else(|| q["question"].as_str())
+            .or_else(|| q["statement"].as_str())
+            .unwrap_or("")
+            .to_string();
+        let explanation = q["explanation"]
+            .as_str()
+            .or_else(|| q["correction"].as_str())
+            .unwrap_or("")
+            .to_string();
+        let rec = QuizAnswerRecord {
+            question_idx,
+            prompt,
+            correct,
+            explanation,
+        };
+        if let Some(existing) = self.history.iter_mut().find(|r| r.question_idx == question_idx) {
+            *existing = rec;
+        } else {
+            self.history.push(rec);
+            self.history.sort_by_key(|r| r.question_idx);
+        }
+    }
+
+    fn finalize_history(&mut self) {
+        self.ensure_slots();
+        for idx in 0..self.questions.len() {
+            let correct = self
+                .slots
+                .get(idx)
+                .map(|s| s.submitted && s.correct)
+                .unwrap_or(false);
+            if !self.history.iter().any(|r| r.question_idx == idx) {
+                self.upsert_history_record(idx, correct);
+            }
+        }
+        self.score = self.slots.iter().filter(|s| s.submitted && s.correct).count();
+    }
+
     pub fn evaluate_current(&mut self) -> bool {
         if self.submitted {
             return self.last_correct;
@@ -245,7 +401,11 @@ impl QuizState {
                 self.selected_choice == Some(expected_idx)
             }
             "order" => {
-                let items_len = q["items"].as_array().or_else(|| q["steps"].as_array()).map(|a| a.len()).unwrap_or(0);
+                let items_len = q["items"]
+                    .as_array()
+                    .or_else(|| q["steps"].as_array())
+                    .map(|a| a.len())
+                    .unwrap_or(0);
                 let expected: Vec<usize> = q["correctOrder"]
                     .as_array()
                     .map(|a| a.iter().filter_map(|v| v.as_u64().map(|n| n as usize)).collect())
@@ -261,7 +421,12 @@ impl QuizState {
                     if let Some(s) = q["answer"].as_str().or_else(|| q["correctAnswer"].as_str()) {
                         candidates.push(s);
                     }
-                    if let Some(arr) = q.get("acceptedAnswers").or_else(|| q.get("answers")).and_then(Value::as_array) {
+                    if let Some(arr) = q
+                        .get("acceptedAnswers")
+                        .or_else(|| q.get("answers"))
+                        .or_else(|| q.get("correctAnswers"))
+                        .and_then(Value::as_array)
+                    {
                         for v in arr {
                             if let Some(s) = v.as_str() {
                                 candidates.push(s);
@@ -301,38 +466,81 @@ impl QuizState {
 
         self.submitted = true;
         self.last_correct = is_correct;
-        if is_correct {
-            self.score += 1;
+        self.save_current_slot();
+        if let Some(slot) = self.slots.get_mut(self.current_idx) {
+            slot.skipped = false;
         }
-        let prompt = q["prompt"]
-            .as_str()
-            .or_else(|| q["question"].as_str())
-            .or_else(|| q["statement"].as_str())
-            .unwrap_or("")
-            .to_string();
-        let explanation = q["explanation"]
-            .as_str()
-            .or_else(|| q["correction"].as_str())
-            .unwrap_or("")
-            .to_string();
-        self.history.push(QuizAnswerRecord {
-            question_idx: self.current_idx,
-            prompt,
-            correct: is_correct,
-            explanation,
-        });
+        self.score = self.slots.iter().filter(|s| s.submitted && s.correct).count();
+        let idx = self.current_idx;
+        self.upsert_history_record(idx, is_correct);
         is_correct
     }
 
-    pub fn advance(&mut self) -> bool {
+    pub fn go_prev(&mut self) -> bool {
+        if self.finished || self.current_idx == 0 {
+            return false;
+        }
+        self.save_current_slot();
+        self.current_idx -= 1;
+        self.load_current_slot();
+        true
+    }
+
+    pub fn skip_current(&mut self) -> bool {
+        if self.finished || self.questions.is_empty() {
+            return false;
+        }
+        self.save_current_slot();
+        if let Some(slot) = self.slots.get_mut(self.current_idx) {
+            if !slot.submitted {
+                slot.skipped = true;
+            }
+        }
         if self.current_idx + 1 >= self.questions.len() {
+            self.finalize_history();
             self.finished = true;
             true
         } else {
             self.current_idx += 1;
-            self.prepare_current_question();
+            self.load_current_slot();
             false
         }
+    }
+
+    pub fn advance(&mut self) -> bool {
+        self.save_current_slot();
+        if self.current_idx + 1 >= self.questions.len() {
+            self.finalize_history();
+            self.finished = true;
+            true
+        } else {
+            self.current_idx += 1;
+            self.load_current_slot();
+            false
+        }
+    }
+}
+
+fn localize_diag_hint(raw: &str, is_ar: bool) -> &str {
+    if !is_ar {
+        return raw;
+    }
+    if raw.contains("signe") {
+        "انتبه إلى الإشارة!"
+    } else if raw.contains("arrondi") || raw.contains("fraction") {
+        "قريب جداً! تحقق من التقريب أو الكسر المضبوط."
+    } else {
+        raw
+    }
+}
+
+fn question_type_label(qtype: &str, is_ar: bool) -> &'static str {
+    match qtype {
+        "mcq" => if is_ar { "اختيار من متعدد" } else { "QCM" },
+        "boolean" => if is_ar { "صحيح أو خطأ" } else { "Vrai ou Faux" },
+        "order" => if is_ar { "ترتيب" } else { "Ordre" },
+        "error" => if is_ar { "اكتشف الخطأ" } else { "Erreur" },
+        _ => if is_ar { "إجابة قصيرة" } else { "Saisie" },
     }
 }
 
@@ -360,7 +568,9 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
     let qtype = QuizState::question_type(q);
     let total = st.questions.len();
     let idx = st.current_idx;
-    let ratio = ((idx + if st.submitted { 1 } else { 0 }) as f64) / (total as f64);
+    let answered_cnt = st.slots.iter().filter(|s| s.submitted).count();
+    let progress_num = answered_cnt.max(idx + if st.submitted { 1 } else { 0 }).min(total);
+    let ratio = (progress_num as f64) / (total as f64);
 
     let prompt = q["prompt"]
         .as_str()
@@ -371,6 +581,10 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         .as_str()
         .or_else(|| q["correction"].as_str())
         .unwrap_or("");
+
+    let ok_tag_txt = if is_ar { "✓ إجابة صحيحة" } else { "✓ Bonne réponse" };
+    let bad_tag_txt = if is_ar { "✗ اختيارك" } else { "✗ Votre choix" };
+    let em_dir = if is_ar { r#" dir="rtl" class="ar-auto""# } else { "" };
 
     let body_html = match qtype {
         "mcq" | "error" => {
@@ -389,17 +603,17 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                     let txt = opt.as_str().or_else(|| opt["text"].as_str()).unwrap_or("");
                     let letter = letters.get(oi).copied().unwrap_or("?");
                     let mut cls = String::from("opt");
-                    let mut tag = "";
+                    let mut tag = String::new();
                     if !st.submitted {
                         if st.selected_choice == Some(oi) {
                             cls.push_str(" sel");
                         }
                     } else if Some(oi) == correct_idx {
                         cls.push_str(" ok");
-                        tag = "<em>✓ Bonne réponse</em>";
+                        tag = format!(r#"<em{em_dir}>{ok_tag_txt}</em>"#);
                     } else if st.selected_choice == Some(oi) {
                         cls.push_str(" bad");
-                        tag = "<em>✗ Votre choix</em>";
+                        tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
                     } else {
                         cls.push_str(" dim");
                     }
@@ -424,59 +638,75 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                 .or_else(|| q["correctAnswer"].as_bool())
                 .unwrap_or(true);
             let exp_idx = if expected { 0 } else { 1 };
-            let labels = [("Vrai", "A"), ("Faux", "B")];
+            let labels = if is_ar {
+                [("صحيح", "أ"), ("خطأ", "ب")]
+            } else {
+                [("Vrai", "A"), ("Faux", "B")]
+            };
             let btns: String = labels
                 .iter()
                 .enumerate()
                 .map(|(oi, (lbl, k))| {
                     let mut cls = String::from("opt");
-                    let mut tag = "";
+                    let mut tag = String::new();
                     if !st.submitted {
-                        if st.selected_choice == Some(oi) { cls.push_str(" sel"); }
+                        if st.selected_choice == Some(oi) {
+                            cls.push_str(" sel");
+                        }
                     } else if oi == exp_idx {
                         cls.push_str(" ok");
-                        tag = "<em>✓</em>";
+                        tag = format!(r#"<em{em_dir}>{ok_tag_txt}</em>"#);
                     } else if st.selected_choice == Some(oi) {
                         cls.push_str(" bad");
-                        tag = "<em>✗</em>";
+                        tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
                     } else {
                         cls.push_str(" dim");
                     }
                     format!(
                         r##"<button type="button" class="{cls}" data-action="quiz-pick" data-idx="{oi}"{dis}>
-                          <b>{k}</b>
-                          <span class="opt-tx">{lbl}</span>
+                          <b class="ar-auto">{k}</b>
+                          <span class="opt-tx ar-auto">{lbl}</span>
                           {tag}
                         </button>"##,
                         dis = if st.submitted { " disabled" } else { "" },
                     )
                 })
                 .collect();
-            format!(r##"<div class="opts">{btns}</div>"##)
+            let dir_cls = if is_ar { " opts--rtl" } else { "" };
+            format!(r##"<div class="opts{dir_cls}">{btns}</div>"##)
         }
         "order" => {
-            let items = q["items"].as_array().or_else(|| q["steps"].as_array()).cloned().unwrap_or_default();
+            let items = q["items"]
+                .as_array()
+                .or_else(|| q["steps"].as_array())
+                .cloned()
+                .unwrap_or_default();
+            let up_aria = if is_ar { "أعلى" } else { "Monter" };
+            let dn_aria = if is_ar { "أسفل" } else { "Descendre" };
             let rows: String = st
                 .order_items
                 .iter()
                 .enumerate()
                 .map(|(pos, &orig_idx)| {
-                    let txt = items.get(orig_idx).and_then(|v| v.as_str().or_else(|| v["text"].as_str())).unwrap_or("");
+                    let txt = items
+                        .get(orig_idx)
+                        .and_then(|v| v.as_str().or_else(|| v["text"].as_str()))
+                        .unwrap_or("");
                     format!(
                         r##"<div class="opt" style="cursor:default">
                           <b>{}</b>
                           <span class="opt-tx">{}</span>
-                          <span style="display:inline-flex;gap:4px">
-                            <button type="button" class="ib" data-action="quiz-move" data-pos="{pos}" data-dir="-1"{up_dis} aria-label="Monter">{ico_u}</button>
-                            <button type="button" class="ib" data-action="quiz-move" data-pos="{pos}" data-dir="1"{dn_dis} aria-label="Descendre">{ico_d}</button>
+                          <span class="quiz-order-acts">
+                            <button type="button" class="ib" data-action="quiz-move" data-pos="{pos}" data-dir="-1"{up_dis} aria-label="{up_aria}">{ico_u}</button>
+                            <button type="button" class="ib" data-action="quiz-move" data-pos="{pos}" data-dir="1"{dn_dis} aria-label="{dn_aria}">{ico_d}</button>
                           </span>
                         </div>"##,
                         pos + 1,
                         render_math_inline(txt),
                         up_dis = if st.submitted || pos == 0 { " disabled" } else { "" },
                         dn_dis = if st.submitted || pos + 1 >= st.order_items.len() { " disabled" } else { "" },
-                        ico_u = icon("chevron-up", 15, ""),
-                        ico_d = icon("chevron-down", 15, ""),
+                        ico_u = icon("chevron-up", 14, ""),
+                        ico_d = icon("chevron-down", 14, ""),
                     )
                 })
                 .collect();
@@ -487,7 +717,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
             let inp_ph = if is_ar { "أدخل إجابتك…" } else { "Saisissez votre réponse…" };
             format!(
                 r##"<label class="quiz-input-fld ar-auto">{inp_lbl}
-                  <input type="text" id="quiz-input" data-action="quiz-input" value="{val}" placeholder="{inp_ph}" autocomplete="off"{dis} />
+                  <input type="text" id="quiz-input" dir="ltr" data-action="quiz-input" value="{val}" placeholder="{inp_ph}" autocomplete="off"{dis} />
                 </label>"##,
                 val = esc_attr(&st.input_value),
                 dis = if st.submitted { " disabled" } else { "" },
@@ -511,7 +741,10 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
     let hint_lbl = if is_ar { "تلميح" } else { "Indice" };
     let hint_box_html = if !st.submitted && st.hint_revealed {
         if let Some(h) = q_hint {
-            format!(r##"<div class="why quiz-hint-box"><strong class="ar-auto">{hint_lbl}</strong><div>{}</div></div>"##, render_math(h))
+            format!(
+                r##"<div class="why quiz-hint-box"><strong class="ar-auto">{hint_lbl}</strong><div class="quiz-why-body">{}</div></div>"##,
+                render_math(h)
+            )
         } else {
             String::new()
         }
@@ -520,7 +753,10 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
     };
 
     let hint_btn_html = if !st.submitted && !st.hint_revealed && q_hint.is_some() {
-        format!(r##"<button type="button" class="btn sm ar-auto" data-action="quiz-hint">{hint_lbl}</button>"##)
+        format!(
+            r##"<button type="button" class="quiz-hint-trigger ar-auto" data-action="quiz-hint">{ico}<span>{hint_lbl}</span></button>"##,
+            ico = icon("question-circle", 13, ""),
+        )
     } else {
         String::new()
     };
@@ -536,11 +772,14 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         };
         let pista_lbl = if is_ar { "ملاحظة :" } else { "Piste :" };
         let diag_html = match st.last_feedback_hint.as_deref() {
-            Some(h) if !h.is_empty() => format!(r##"<div class="quiz-diag-hint"><strong class="ar-auto">{pista_lbl}</strong> {}</div>"##, esc(h)),
+            Some(h) if !h.is_empty() => format!(
+                r##"<div class="quiz-diag-hint ar-auto"><strong>{pista_lbl}</strong> {}</div>"##,
+                esc(localize_diag_hint(h, is_ar))
+            ),
             _ => String::new(),
         };
         let exp_html = if !explanation.is_empty() {
-            format!(r##"<div>{}</div>"##, render_math(explanation))
+            format!(r##"<div class="quiz-why-body">{}</div>"##, render_math(explanation))
         } else {
             String::new()
         };
@@ -549,32 +788,54 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         String::new()
     };
 
+    // Logical spatial buttons:
+    // FR (LTR): [ ‹ Précédent ]  ------------  Passer  [ Valider ] (or [ Suivant › ])
+    // AR (RTL): [ تأكيد ]  تخطي  ------------  [ السابق › ] (or [ ‹ التالي ])
+    let prev_lbl = if is_ar { "السابق" } else { "Précédent" };
+    let prev_ico = icon(if is_ar { "chevron-right" } else { "chevron-left" }, 14, "");
+    let prev_dis = if idx == 0 { " disabled" } else { "" };
+
+    let skip_btn_html = if !st.submitted {
+        let skip_lbl = if is_ar { "تخطي" } else { "Passer" };
+        format!(r##"<button type="button" class="quiz-skip ar-auto" data-action="quiz-skip">{skip_lbl}</button>"##)
+    } else {
+        String::new()
+    };
+
     let cta_btn = if st.submitted {
-        let lbl = if idx + 1 >= total {
+        let next_lbl = if idx + 1 >= total {
             if is_ar { "عرض النتائج" } else { "Voir les résultats" }
         } else if is_ar {
-            "السؤال التالي ←"
+            "التالي"
         } else {
-            "Question suivante →"
+            "Suivant"
         };
-        format!(r##"<button type="button" class="quiz-val ar-auto" data-action="quiz-next">{lbl}</button>"##)
+        let next_ico = icon(if is_ar { "chevron-left" } else { "chevron-right" }, 14, "");
+        format!(
+            r##"<button type="button" class="quiz-val is-next ar-auto" data-action="quiz-next"><span>{next_lbl}</span>{next_ico}</button>"##
+        )
     } else {
         let val_lbl = if is_ar { "تأكيد" } else { "Valider" };
         format!(
-            r##"<button type="button" class="quiz-val ar-auto" data-action="quiz-submit"{dis}>{val_lbl}</button>"##,
+            r##"<button type="button" class="quiz-val ar-auto" data-action="quiz-submit"{dis}><span>{val_lbl}</span></button>"##,
             dis = if can_submit { "" } else { " disabled" }
         )
     };
 
     let urgent_time = st.time_left <= 10 && !st.submitted;
-
     let prompt_h2 = format!(r##"<h2 class="qt">{}</h2>"##, render_math(prompt));
     let prompt_wrapped = wrap_with_media(&q["media"], &prompt_h2, "quiz", "default", &st.base_dir, root_prefix);
 
     let quit_aria = if is_ar { "مغادرة الاختبار" } else { "Quitter le quiz" };
     let quit_title = if is_ar { "مغادرة" } else { "Quitter" };
     let q_badge_lbl = if is_ar { "سؤال" } else { "Question" };
-    let shortcuts_lbl = if is_ar { "اختصارات: A–D · Enter" } else { "Raccourcis : A–D · Entrée" };
+    let type_lbl = question_type_label(qtype, is_ar);
+    let skipped_tag = if st.is_current_skipped() {
+        let s_lbl = if is_ar { "تم التخطي" } else { "Passée" };
+        format!(r##"<span class="quiz-state-tag is-skipped ar-auto">{s_lbl}</span>"##)
+    } else {
+        String::new()
+    };
     let th_lbl = if is_dark {
         if is_ar { "الوضع الفاتح (Shift+D)" } else { "Mode clair (Maj+D)" }
     } else if is_ar {
@@ -588,9 +849,9 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
           <header class="quiz-bar no-print">
             <div class="quiz-bar__in">
               <a class="quiz-ib" href="{back_href}" aria-label="{quit_aria}" title="{quit_title}">{ico_x}</a>
-              <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer">{tm}</span>
+              <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer" dir="ltr">{tm}</span>
               <span class="quiz-bar__title">{title_html}</span>
-              <span class="quiz-bar__cnt">{} / {total}</span>
+              <span class="quiz-bar__cnt" dir="ltr">{} / {total}</span>
               <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{th_lbl}" title="{th_lbl}"><span data-theme-icon="1">{ico_th}</span></button>
             </div>
             <div id="quiz-prog" style="transform:scaleX({ratio:.3})"></div>
@@ -599,9 +860,14 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
           <div class="quiz-sheets">
             <section class="quiz-sheet">
               <header class="quiz-sheet-head">
-                <div class="exo-title-badge">
-                  <span class="exo-badge-label ar-auto"><i class="exo-badge-dot" aria-hidden="true"></i>{q_badge_lbl}</span>
-                  <span class="exo-badge-num">{:02} / {:02}</span>
+                <div class="quiz-kicker">
+                  <span class="quiz-kicker__lbl ar-auto">{q_badge_lbl}</span>
+                  <span class="quiz-kicker__num" dir="ltr">{:02} / {:02}</span>
+                </div>
+                <div class="quiz-sheet-meta">
+                  {skipped_tag}
+                  <span class="quiz-type-tag ar-auto">{type_lbl}</span>
+                  {hint_btn_html}
                 </div>
               </header>
               <div class="quiz-prompt-wrap">
@@ -611,9 +877,11 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
               {hint_box_html}
               {feedback_html}
               <footer class="quiz-foot no-print">
-                <span class="quiz-sub-hint ar-auto" style="margin:0">{shortcuts_lbl}</span>
-                <div style="display:inline-flex;gap:8px;align-items:center">
-                  {hint_btn_html}
+                <div class="quiz-foot__start">
+                  <button type="button" class="quiz-prev ar-auto" data-action="quiz-prev"{prev_dis}>{prev_ico}<span>{prev_lbl}</span></button>
+                </div>
+                <div class="quiz-foot__end">
+                  {skip_btn_html}
                   {cta_btn}
                 </div>
               </footer>
@@ -623,11 +891,11 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         idx + 1,
         idx + 1,
         total,
-        ico_x = icon("xmark", 18, ""),
+        ico_x = icon("xmark", 17, ""),
         urg_cls = if urgent_time { " is-urgent" } else { "" },
         tm = fmt_time(st.time_left),
         title_html = render_inline_title(&st.title),
-        ico_th = icon(if is_dark { "sun" } else { "moon" }, 18, ""),
+        ico_th = icon(if is_dark { "sun" } else { "moon" }, 17, ""),
     )
 }
 
@@ -652,20 +920,20 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         .map(|(i, rec)| {
             format!(
                 r##"<div class="quiz-review-item {cls}">
-                  <span>{ico}</span>
-                  <div style="flex:1;min-width:0">
-                    <div><strong>Q{}</strong> · {}</div>
+                  <span class="quiz-review-ico">{ico}</span>
+                  <div class="quiz-review-body">
+                    <div class="quiz-review-prompt"><span class="quiz-review-qnum" dir="ltr">Q{}</span><span class="quiz-review-txt">{}</span></div>
                     {exp}
                   </div>
                 </div>"##,
                 i + 1,
                 render_math_inline(&rec.prompt),
                 cls = if rec.correct { "is-good" } else { "is-bad" },
-                ico = icon(if rec.correct { "circle-check" } else { "circle-xmark" }, 16, ""),
+                ico = icon(if rec.correct { "circle-check" } else { "circle-xmark" }, 15, ""),
                 exp = if rec.explanation.is_empty() {
                     String::new()
                 } else {
-                    format!(r##"<div style="margin-top:4px;color:var(--muted)">{}</div>"##, render_math(&rec.explanation))
+                    format!(r##"<div class="quiz-review-exp">{}</div>"##, render_math(&rec.explanation))
                 }
             )
         })
@@ -703,10 +971,15 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         String::new()
     };
 
-    let summary_txt = if is_ar {
-        format!("{score} / {total} إجابات صحيحة · المدة الإجمالية : {dur}", score = st.score, dur = fmt_time(st.total_elapsed))
+    let score_pill = if is_ar {
+        format!(r#"<span class="ar-auto"><b dir="ltr">{score} / {total}</b> إجابات صحيحة</span>"#, score = st.score)
     } else {
-        format!("{score} / {total} bonnes réponses · Temps total : {dur}", score = st.score, dur = fmt_time(st.total_elapsed))
+        format!(r#"<span><b>{score} / {total}</b> bonnes réponses</span>"#, score = st.score)
+    };
+    let time_pill = if is_ar {
+        format!(r#"<span class="ar-auto">المدة <b dir="ltr">{dur}</b></span>"#, dur = fmt_time(st.total_elapsed))
+    } else {
+        format!(r#"<span>Temps <b>{dur}</b></span>"#, dur = fmt_time(st.total_elapsed))
     };
     let retry_lbl = if is_ar { "إعادة المحاولة" } else { "Recommencer" };
     let back_lbl = if st.is_concours {
@@ -722,9 +995,9 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
           <div class="quiz-sheets">
             <section class="quiz-sheet">
               <div class="end">
-                <div class="ring" style="--p:{pct_num}"><b>{pct_str}</b></div>
+                <div class="ring" style="--p:{pct_num}"><b dir="ltr">{pct_str}</b></div>
                 <h2 class="ar-auto">{headline}</h2>
-                <p class="ar-auto">{summary_txt}</p>
+                <div class="quiz-end-stats">{score_pill}{time_pill}</div>
                 <div class="row">
                   {retry_wrong_btn}
                   <button type="button" class="btn ar-auto" data-action="quiz-retry">{ico_re} {retry_lbl}</button>
@@ -737,7 +1010,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
           </div>
         </main>"##,
         pct_str = fmt_pct(pct_f),
-        ico_re = icon("refresh", 15, ""),
+        ico_re = icon("refresh", 14, ""),
     )
 }
 
@@ -779,10 +1052,72 @@ mod quiz_media_tests {
         assert!(html.contains(r#"data-theme-icon="1""#));
         assert!(!html.contains(r#"data-action="set-lang""#));
         assert!(!html.contains(r#"data-action="toggle-lang""#));
-        // Arabic mode translates quiz chrome cleanly without rendering any language toggle
+        // Top label has no dot & footer places Précédent on start and Passer + Valider on end
+        assert!(!html.contains("exo-badge-dot"));
+        assert!(html.contains(r#"data-action="quiz-prev" disabled"#));
+        assert!(html.contains(r#"data-action="quiz-skip">Passer</button>"#));
+        assert!(html.contains(r#"data-action="quiz-submit""#));
+        // Arabic mode translates quiz chrome cleanly with RTL-mirrored labels & directional chevrons
         let ar_html = render_quiz_view(&st, true, true, "");
         assert!(ar_html.contains("تأكيد"));
+        assert!(ar_html.contains("تخطي"));
+        assert!(ar_html.contains("السابق"));
+        assert!(ar_html.contains("اختيار من متعدد"));
+        assert!(!ar_html.contains("exo-badge-dot"));
         assert!(ar_html.contains(r#"data-dark="true""#));
+    }
+
+    #[test]
+    fn quiz_prev_and_skip_preserve_state_and_support_rtl_boolean() {
+        let doc = json!({
+            "title": "Logarithmes",
+            "questions": [
+                { "type": "boolean", "prompt": "$\\ln(1)=0$", "isTrue": true },
+                { "type": "mcq", "prompt": "$\\ln(e)=$", "options": ["0", "1"], "correctIndex": 1 }
+            ]
+        });
+        let mut st = QuizState::default();
+        st.init_from_doc("2eme-bac-sc-math", "fonctions-logarithmes", &doc, false, "", "");
+        let ar_bool = render_quiz_view(&st, false, true, "");
+        assert!(ar_bool.contains("opts--rtl"));
+        assert!(ar_bool.contains("صحيح"));
+        assert!(ar_bool.contains("خطأ"));
+
+        // Skip Q1 -> moves to Q2 with Précédent enabled
+        assert!(!st.skip_current());
+        assert_eq!(st.current_idx, 1);
+        let q2_html = render_quiz_view(&st, false, false, "");
+        assert!(q2_html.contains(r#"data-action="quiz-prev">"#));
+
+        // Answer Q2 correctly
+        st.selected_choice = Some(1);
+        assert!(st.evaluate_current());
+        assert_eq!(st.score, 1);
+
+        // Go back to skipped Q1 -> displays Passée tag and allows answering now
+        assert!(st.go_prev());
+        assert_eq!(st.current_idx, 0);
+        assert!(st.is_current_skipped());
+        let q1_back = render_quiz_view(&st, false, false, "");
+        assert!(q1_back.contains("Passée"));
+        st.selected_choice = Some(0);
+        assert!(st.evaluate_current());
+        assert_eq!(st.score, 2);
+        assert!(!st.is_current_skipped());
+
+        // Advance back to already-submitted Q2 -> shows Suivant/Voir les résultats without Passer
+        assert!(!st.advance());
+        assert_eq!(st.current_idx, 1);
+        assert!(st.submitted);
+        let q2_done = render_quiz_view(&st, false, false, "");
+        assert!(!q2_done.contains(r#"data-action="quiz-skip""#));
+        assert!(q2_done.contains("Voir les résultats"));
+
+        // Finish cleanly without duplicating score
+        assert!(st.advance());
+        assert!(st.finished);
+        assert_eq!(st.score, 2);
+        assert_eq!(st.history.len(), 2);
     }
 
     #[test]
