@@ -962,32 +962,40 @@ body[data-has-sb="0"] .sb {
   border-radius: 12px;
   background: var(--bg);
   color: var(--ink);
+  opacity: 0.72;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
   transition:
+    opacity 180ms ease,
     border-color 200ms ease,
-    background-color 200ms ease,
+    background 220ms ease,
     box-shadow 220ms var(--ease-notion),
     transform 160ms var(--ease-notion);
   -webkit-tap-highlight-color: transparent;
 }
-.mx-lang-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 44%, var(--line));
-  background: color-mix(in srgb, var(--accent) 3%, var(--surface));
+.mx-lang-card:not(.is-active):hover {
+  opacity: 1;
+  border-color: light-dark(rgba(66, 85, 255, 0.42), rgba(143, 158, 255, 0.44));
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+.mx-lang-card[data-lang="ar"]:not(.is-active):hover {
+  opacity: 1;
+  border-color: light-dark(rgba(13, 122, 95, 0.5), rgba(52, 211, 153, 0.48));
+  background: light-dark(rgba(16, 185, 129, 0.06), rgba(16, 185, 129, 0.09));
 }
 .mx-lang-card:active {
   transform: scale(0.985);
 }
 .mx-lang-card.is-active {
-  border-color: color-mix(in srgb, var(--accent) 72%, var(--line));
-  background:
-    radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 68%),
-    var(--surface);
+  opacity: 1;
+  border-color: light-dark(#3747e6, #6366f1);
+  background: linear-gradient(135deg, #4f63ff 0%, #3747e6 100%);
+  color: #ffffff;
   box-shadow:
-    inset 0 1px 0 var(--box-bevel-top),
-    0 0 0 2.5px color-mix(in srgb, var(--accent) 14%, transparent),
-    0 6px 18px -10px color-mix(in srgb, var(--accent) 45%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 0 2.5px rgba(66, 85, 255, 0.22),
+    0 8px 20px -10px rgba(55, 71, 230, 0.65);
 }
 .mx-lang-card__top {
   display: flex;
@@ -1015,8 +1023,8 @@ body[data-has-sb="0"] .sb {
   letter-spacing: 0;
 }
 .mx-lang-card.is-active .mx-lang-card__glyph {
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 .mx-lang-beacon {
   width: 8px;
@@ -1027,37 +1035,21 @@ body[data-has-sb="0"] .sb {
   transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms var(--ease-spring);
 }
 .mx-lang-card.is-active .mx-lang-beacon {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: #ffffff;
+  background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(255, 255, 255, 0.28);
   transform: scale(1.06);
 }
-/* Style vert moderne Minéral dédié au bouton / carte langue Arabe */
-.mx-lang-card[data-lang="ar"] {
-  border-color: light-dark(rgba(15, 118, 110, 0.28), rgba(52, 211, 153, 0.26));
-  background:
-    radial-gradient(120% 100% at 100% 0%, light-dark(rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0.16)), transparent 72%),
-    var(--bg);
-}
-.mx-lang-card[data-lang="ar"] .mx-lang-card__glyph {
-  background: light-dark(rgba(16, 185, 129, 0.16), rgba(52, 211, 153, 0.18));
-  color: light-dark(#0d6e57, #6ee7b7);
-}
-.mx-lang-card[data-lang="ar"]:hover {
-  border-color: light-dark(rgba(13, 122, 95, 0.56), rgba(52, 211, 153, 0.52));
-  background:
-    radial-gradient(120% 100% at 100% 0%, light-dark(rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.24)), transparent 72%),
-    var(--surface);
-}
+/* État actif vert moderne Minéral dédié à la langue Arabe */
 .mx-lang-card[data-lang="ar"].is-active {
   border-color: light-dark(#0f5257, #10b981);
   background: light-dark(
-    linear-gradient(135deg, #109972 0%, #0f5257 100%),
-    linear-gradient(135deg, #0d8a6a 0%, #0f5257 100%)
+    linear-gradient(135deg, #10b981 0%, #0f5257 100%),
+    linear-gradient(135deg, #0d9488 0%, #0f5257 100%)
   );
   color: #f8fcfc;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 0 0 2.5px rgba(16, 185, 129, 0.24),
     0 8px 20px -10px rgba(15, 82, 87, 0.65);
 }
@@ -1065,16 +1057,18 @@ body[data-has-sb="0"] .sb {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
+.mx-lang-card.is-active .mx-lang-card__title,
 .mx-lang-card[data-lang="ar"].is-active .mx-lang-card__title {
   color: #ffffff;
 }
+.mx-lang-card.is-active .mx-lang-card__sub,
 .mx-lang-card[data-lang="ar"].is-active .mx-lang-card__sub {
-  color: rgba(248, 252, 252, 0.82);
+  color: rgba(255, 255, 255, 0.82);
 }
 .mx-lang-card[data-lang="ar"].is-active .mx-lang-beacon {
   border-color: #ffffff;
   background: #a7f3d0;
-  box-shadow: 0 0 0 3.5px rgba(167, 243, 208, 0.34);
+  box-shadow: 0 0 0 3.5px rgba(167, 243, 208, 0.36);
 }
 .mx-lang-card__title {
   font: 600 13.8px/1.25 var(--sans);
@@ -2064,6 +2058,7 @@ button.it:active {
 }
 #set .set-footer {
   flex: 0 0 auto;
+  margin: 0;
   padding: 12px 23px calc(14px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid color-mix(in srgb, var(--line) 76%, transparent);
   background: color-mix(in srgb, var(--surface) 94%, var(--bg));
@@ -2525,8 +2520,22 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
 
   /* Modale Paramètres (#set) & Auto-évaluation (#dlg) */
   #set {
-    padding: 15px 14px calc(18px + env(safe-area-inset-bottom, 0px));
-    max-height: 92dvh;
+    height: min(90dvh, 780px);
+    min-height: min(460px, 90dvh);
+    max-height: 90dvh;
+    padding: 0;
+  }
+  #set .dlg-head {
+    padding: 17px 16px 12px;
+  }
+  #set .set-scroll {
+    padding: 0 16px 8px;
+  }
+  #set .set-footer {
+    padding: 10px 16px calc(13px + env(safe-area-inset-bottom, 0px));
+  }
+  #set .set-section {
+    padding: 12px 0;
   }
   #set h2 {
     margin-bottom: 8px;
@@ -2592,6 +2601,9 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
 }
 
 @media (max-width: 480px) {
+  #set .set-actions {
+    grid-template-columns: 1fr 1fr;
+  }
   #set .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -2824,18 +2836,18 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
 }
 .login-top-tools .mx-lang-capsule {
   height: 34px;
-  padding: 3px 3px 3px 9px;
-  gap: 5px;
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  padding: 3px;
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
 }
 .login-top-tools .mx-lang-rail {
-  height: 26px;
+  height: 100%;
+  min-width: 122px;
 }
 .login-top-tools .mx-lang-pill {
-  height: 22px;
-  padding: 0 9px;
-  font-size: 11px;
+  height: 100%;
+  padding: 0 11px;
+  font-size: 11.2px;
 }
 .login-top-tools .hero-theme-btn {
   width: 34px;
@@ -3429,15 +3441,16 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
   }
   .login-top-tools .mx-lang-capsule {
     height: 36px;
-    padding: 3px 3px 3px 9px;
+    padding: 3px;
   }
   .login-top-tools .mx-lang-rail {
-    height: 28px;
+    height: 100%;
+    min-width: 126px;
   }
   .login-top-tools .mx-lang-pill {
-    height: 24px;
-    padding: 0 9px;
-    font-size: 11px;
+    height: 100%;
+    padding: 0 11px;
+    font-size: 11.4px;
   }
   .login-top-tools .hero-theme-btn {
     width: 36px;

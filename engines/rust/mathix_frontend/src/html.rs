@@ -207,16 +207,15 @@ pub fn brand_art_badge(inner_html: &str, extra_cls: &str) -> String {
     format!(r##"<span class="{cls_attr}">{inner_html}</span>"##)
 }
 
-/// Sélecteur futuriste de langue (capsule de verre morphing, sans interrupteur switch)
+/// Sélecteur chromatique de langue (capsule liquide FR ↔ العربية sans icône planète)
 /// réservé exclusivement à la page de connexion (`#/connexion`).
 pub fn lang_selector_capsule(is_ar: bool) -> String {
     let lang_attr = if is_ar { "ar" } else { "fr" };
     let group_aria = if is_ar { "لغة المنصة" } else { "Langue de la plateforme" };
     let fr_cls = if !is_ar { " is-active" } else { "" };
     let ar_cls = if is_ar { " is-active" } else { "" };
-    let globe_svg = icon("globe", 14, "mx-lang-globe");
     format!(
-        r##"<div class="mx-lang-capsule" role="radiogroup" aria-label="{group_aria}" data-lang-capsule="1" data-lang="{lang_attr}" dir="ltr"><span class="mx-lang-globe-wrap" aria-hidden="true">{globe_svg}</span><div class="mx-lang-rail"><span class="mx-lang-glider" aria-hidden="true"></span><button type="button" class="mx-lang-pill{fr_cls}" role="radio" aria-checked="{is_fr}" data-action="set-lang" data-lang="fr" lang="fr">FR</button><button type="button" class="mx-lang-pill ar-auto{ar_cls}" role="radio" aria-checked="{is_ar}" data-action="set-lang" data-lang="ar" lang="ar">العربية</button></div></div>"##,
+        r##"<div class="mx-lang-capsule" role="radiogroup" aria-label="{group_aria}" data-lang-capsule="1" data-lang="{lang_attr}" dir="ltr"><div class="mx-lang-rail"><span class="mx-lang-glider" aria-hidden="true"></span><button type="button" class="mx-lang-pill{fr_cls}" role="radio" aria-checked="{is_fr}" data-action="set-lang" data-lang="fr" lang="fr"><span class="mx-lang-dot" aria-hidden="true"></span><span>FR</span></button><button type="button" class="mx-lang-pill ar-auto{ar_cls}" role="radio" aria-checked="{is_ar}" data-action="set-lang" data-lang="ar" lang="ar"><span class="mx-lang-dot" aria-hidden="true"></span><span>العربية</span></button></div></div>"##,
         is_fr = !is_ar,
     )
 }
