@@ -70,13 +70,6 @@ pub fn pick_smart_exercise_path(
     if exercises.is_empty() {
         return None;
     }
-    if !store.is_authenticated() {
-        return exercises
-            .first()
-            .and_then(|ex| ex["path"].as_str())
-            .map(|s| s.to_string())
-            .filter(|s| !s.is_empty());
-    }
     let mut first_hard: Option<usize> = None;
     for (i, ex) in exercises.iter().enumerate() {
         let ex_id = ex["id"].as_str().unwrap_or("");
@@ -561,7 +554,6 @@ pub fn render_exercise_detail(
     let done = ev_code.is_some();
     let saved_dur = saved.and_then(|s| s["durationSec"].as_u64()).unwrap_or(0);
 
-    let is_auth = store.is_authenticated();
     let mut done_count = 0usize;
     let mut pop_items = String::new();
     for (k, item) in all_ex.iter().enumerate() {
@@ -574,7 +566,6 @@ pub fn render_exercise_detail(
             done_count += 1;
         }
         let is_cur = k == cur_idx;
-        let is_locked = !is_auth && k > 0;
         let rich_item = if is_cur { exercise } else { item };
         let item_num = rich_item["number"].as_u64().or_else(|| item["number"].as_u64()).unwrap_or((k + 1) as u64);
         let outline = json_engine::exercise::op_exercise_outline(rich_item, &json!({ "path": p }));
@@ -597,17 +588,6 @@ pub fn render_exercise_detail(
             None => (format!("Ex. {item_num:02}"), true, String::new()),
         };
         let sub_cls = if sub_muted { "exo-pop-sub is-muted" } else { "exo-pop-sub" };
-        if is_locked {
-            pop_items.push_str(&format!(
-                r##"<button type="button" class="exo-pop-item is-locked" role="listitem" data-action="require-account" data-reason="exercice" title="Connectez-vous pour accéder à cet exercice">
-                  <span class="exo-pop-num">{item_num:02}</span>
-                  <span class="exo-pop-main"><span class="{sub_cls}">{sub_lbl}</span>{q_tag}</span>
-                  <span class="exo-pop-st is-lock" aria-label="Compte requis">{lock_ico}</span>
-                </button>"##,
-                lock_ico = icon("lock", 12, ""),
-            ));
-            continue;
-        }
         let st_html = if let Some(code) = item_ev {
             let (lbl, cls) = eval_label(code);
             format!(r##"<span class="exo-pop-st is-{cls}" title="Validé · {lbl}" aria-label="Validé ({lbl})">✓</span>"##)
@@ -668,12 +648,7 @@ pub fn render_exercise_detail(
     };
 
     let next_ex = all_ex.get(cur_idx + 1);
-    let next_locked = next_ex.is_some() && !is_auth;
     let next_cap = match next_ex {
-        Some(_) if next_locked => format!(
-            r##"<button type="button" class="exo-cap-arrow is-locked" data-action="require-account" data-reason="exercice" aria-label="Connectez-vous pour l’exercice suivant" title="Connectez-vous pour débloquer les autres exercices">{}</button>"##,
-            icon("lock", 14, "")
-        ),
         Some(next) => format!(
             r##"<a class="exo-cap-arrow" href="#/eleve/{}/exercices/{}?ex={}" aria-label="Exercice suivant" title="Exercice suivant (→)">{}</a>"##,
             esc_attr(class_id),
@@ -689,11 +664,6 @@ pub fn render_exercise_detail(
 
     let is_ar = store.is_ar();
     let pass_btn = match next_ex {
-        Some(_) if next_locked => format!(
-            r##"<button type="button" class="exo-pass is-locked ar-auto" data-action="require-account" data-reason="exercice">{}<span>{}</span></button>"##,
-            icon("lock", 13, ""),
-            if is_ar { "فتح الباقي" } else { "DÉBLOQUER LA SUITE" }
-        ),
         Some(next) => format!(
             r##"<a class="exo-pass ar-auto" href="#/eleve/{}/exercices/{}?ex={}">{}</a>"##,
             esc_attr(class_id),
@@ -1189,7 +1159,7 @@ mod tests {
     }
 
     #[test]
-    fn guest_exercise_picker_and_detail_lock_subsequent_exercises() {
+    fn guest_exercise_picker_and_detail_allow_full_series_in_claimed_chapter() {
         let man = json!({
             "title": "Limites",
             "exercises": [
@@ -1201,8 +1171,8 @@ mod tests {
         let mut p1 = serde_json::Map::new();
         p1.insert("evaluated".into(), json!("easy"));
         let _ = guest_store.set_exercise("c", "ch", "e1", p1, 100);
-        // Même si l'exercice 1 est validé, un invité reste sur le 1er exercice
-        assert_eq!(pick_smart_exercise_path(&man, "c", "ch", &guest_store).as_deref(), Some("p1.json"));
+        // Dans le chapitre offert (max 1 chapitre/classe), toute la série d'exercices est accessible
+        assert_eq!(pick_smart_exercise_path(&man, "c", "ch", &guest_store).as_deref(), Some("p2.json"));
 
         let ex1 = json!({ "id": "e1", "number": 1, "questions": [{ "content": "Calculer $1+1$." }] });
         let html = render_exercise_detail(
@@ -1216,8 +1186,8 @@ mod tests {
             false,
             "",
         );
-        assert!(html.contains(r#"data-action="require-account""#));
-        assert!(html.contains("DÉBLOQUER LA SUITE"));
-        assert!(html.contains("exo-pop-item is-locked"));
+        assert!(!html.contains("exo-pop-item is-locked"));
+        assert!(html.contains("PASSER"));
+        assert!(html.contains("p2.json"));
     }
 }

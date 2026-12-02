@@ -19,7 +19,8 @@ use crate::html::{esc, format_class_short, icon};
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::{classify_transition, parse_route, Route};
 use crate::store::{
-    storage_effect, storage_str_effect, Store, KEY_MUTED, KEY_PROFILE, KEY_SB_COLLAPSED,
+    storage_effect, storage_str_effect, Store, KEY_GUEST_QUOTA, KEY_MUTED, KEY_PROFILE,
+    KEY_SB_COLLAPSED,
 };
 use crate::views::dashboard::{
     active_concours_school_id, exam_themes_list, render_cadre_view,
@@ -504,55 +505,107 @@ impl App {
         json!({ "ok": true, "effects": effs })
     }
 
-    fn guest_gate_route(&self, route: &Route) -> Option<&'static str> {
+    fn guest_chapter_limit_msg(&self, class_id: &str, class_doc: Option<&Value>) -> String {
+        let is_ar = self.store.is_ar();
+        let active_title = self
+            .store
+            .guest_claimed_chapter(class_id, class_doc)
+            .and_then(|cid| {
+                class_doc.and_then(|doc| {
+                    Store::find_chapter(doc, &cid)
+                        .and_then(|c| c.get("title"))
+                        .and_then(Value::as_str)
+                        .map(math_engine::analyze::plain_title)
+                })
+            })
+            .filter(|s| !s.trim().is_empty());
+
+        match (is_ar, active_title) {
+            (true, Some(t)) => format!(
+                "الدخول بدون حساب محدود في فصل واحد لكل مستوى (« {t} » مفعّل حالياً). سجّل دخولك لفتح كل الفصول."
+            ),
+            (true, None) => {
+                "الدخول بدون حساب محدود في فصل واحد لكل مستوى (الملخص، الاختبار والتمارين). سجّل دخولك لفتح كل الفصول.".into()
+            }
+            (false, Some(t)) => format!(
+                "Accès sans compte limité à 1 chapitre par classe (« {t} » déjà actif). Connectez-vous pour tout débloquer."
+            ),
+            (false, None) => {
+                "Accès sans compte limité à 1 chapitre par classe (cours, quiz et exercices). Connectez-vous pour tout débloquer.".into()
+            }
+        }
+    }
+
+    fn guest_gate_route(&self, route: &Route) -> Option<String> {
         if self.is_admin || self.store.is_authenticated() {
             return None;
         }
+        let is_ar = self.store.is_ar();
         match route {
-            Route::Dashboard { tab, .. } if tab != "cours" => {
-                Some("Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.")
-            }
-            Route::Cadre { .. } | Route::ExamDetail { .. } | Route::Concours { .. } => {
-                Some("Connectez-vous pour accéder aux examens, concours et au cadre référentiel.")
-            }
+            Route::Dashboard { tab, .. } if tab != "cours" => Some(if is_ar {
+                "سجّل دخولك للوصول إلى الامتحانات والمسائل والأولمبياد والمباريات.".into()
+            } else {
+                "Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.".into()
+            }),
+            Route::Cadre { .. } | Route::ExamDetail { .. } | Route::Concours { .. } => Some(if is_ar {
+                "سجّل دخولك للوصول إلى الامتحانات والمباريات والإطار المرجعي.".into()
+            } else {
+                "Connectez-vous pour accéder aux examens, concours et au cadre référentiel.".into()
+            }),
             Route::Revision { class_id, chapter_id, path } => {
                 let mp = self.class_manifest_path(class_id);
-                if let Some(class_doc) = self.get_doc(&mp) {
-                    if !self.store.is_guest_allowed_revision(&class_doc, chapter_id, path) {
-                        return Some("Accès sans compte limité à 1 fiche de cours. Connectez-vous pour tout débloquer.");
+                let class_doc = self.get_doc(&mp);
+                if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
+                    return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
+                }
+                if let Some(doc) = class_doc.as_ref() {
+                    if !self.store.is_guest_allowed_revision(class_id, doc, chapter_id, path) {
+                        return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
                 }
                 None
             }
             Route::Quiz { class_id, chapter_id, path } => {
                 let mp = self.class_manifest_path(class_id);
-                if let Some(class_doc) = self.get_doc(&mp) {
-                    if !self.store.is_guest_allowed_quiz(&class_doc, chapter_id, path) {
-                        return Some("Accès sans compte limité à 1 quiz. Connectez-vous pour tout débloquer.");
+                let class_doc = self.get_doc(&mp);
+                if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
+                    return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
+                }
+                if let Some(doc) = class_doc.as_ref() {
+                    if !self.store.is_guest_allowed_quiz(class_id, doc, chapter_id, path) {
+                        return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
                 }
                 None
             }
             Route::ExerciseList { class_id, chapter_id } => {
                 let mp = self.class_manifest_path(class_id);
-                if let Some(class_doc) = self.get_doc(&mp) {
-                    if !self.store.is_guest_allowed_exercise_chapter(&class_doc, chapter_id) {
-                        return Some("Accès sans compte limité au 1er exercice du 1er chapitre. Connectez-vous pour tout débloquer.");
+                let class_doc = self.get_doc(&mp);
+                if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
+                    return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
+                }
+                if let Some(doc) = class_doc.as_ref() {
+                    if !self.store.is_guest_allowed_exercise_chapter(class_id, doc, chapter_id) {
+                        return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
                 }
                 None
             }
             Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
                 let mp = self.class_manifest_path(class_id);
-                if let Some(class_doc) = self.get_doc(&mp) {
-                    if !self.store.is_guest_allowed_exercise_chapter(&class_doc, chapter_id) {
-                        return Some("Accès sans compte limité au 1er exercice du 1er chapitre. Connectez-vous pour tout débloquer.");
+                let class_doc = self.get_doc(&mp);
+                if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
+                    return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
+                }
+                if let Some(doc) = class_doc.as_ref() {
+                    if !self.store.is_guest_allowed_exercise_chapter(class_id, doc, chapter_id) {
+                        return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
                 }
                 let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
                 if let Some(man) = self.get_doc(&ch_man) {
                     if !self.store.is_guest_allowed_exercise_path(&man, ex_path) {
-                        return Some("Accès sans compte limité au 1er exercice. Connectez-vous pour accéder à toute la série.");
+                        return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
                     }
                 }
                 None
@@ -561,10 +614,50 @@ impl App {
         }
     }
 
+    /// Active automatiquement le chapitre choisi comme quota unique (1/1) de la classe en mode invité.
+    fn maybe_claim_guest_route(&mut self, route: &Route, effs: &mut Vec<Value>) {
+        if self.is_admin || self.store.is_authenticated() {
+            return;
+        }
+        let (class_id, chapter_id) = match route {
+            Route::Revision { class_id, chapter_id, .. }
+            | Route::Quiz { class_id, chapter_id, .. }
+            | Route::ExerciseList { class_id, chapter_id }
+            | Route::ExerciseDetail { class_id, chapter_id, .. } => (class_id.as_str(), chapter_id.as_str()),
+            _ => return,
+        };
+        let mp = self.class_manifest_path(class_id);
+        let Some(class_doc) = self.get_doc(&mp) else {
+            return;
+        };
+        if !self.store.is_guest_chapter_allowed(class_id, Some(&class_doc), chapter_id) {
+            return;
+        }
+        let (se_opt, newly_claimed) =
+            self.store.claim_guest_chapter(class_id, chapter_id, Some(&class_doc), self.now_ms);
+        if let Some(se) = se_opt {
+            effs.push(se);
+        }
+        if newly_claimed {
+            let clean_title = Store::find_chapter(&class_doc, chapter_id)
+                .and_then(|c| c.get("title"))
+                .and_then(Value::as_str)
+                .map(math_engine::analyze::plain_title)
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| chapter_id.to_string());
+            let msg = if self.store.is_ar() {
+                format!("تم تفعيل فصل « {clean_title} » (1/1 مجاني لهذا المستوى).")
+            } else {
+                format!("Chapitre « {clean_title} » activé (1/1 offert pour cette classe).")
+            };
+            effs.push(json!({ "type": "toast", "message": msg, "tone": "info" }));
+        }
+    }
+
     fn redirect_guest_to_login(&mut self, msg: &str, effs: &mut Vec<Value>, with_transition: bool) {
         self.login_error = None;
         self.student_auth_loading = false;
-        effs.push(json!({ "type": "toast", "msg": msg, "tone": "info" }));
+        effs.push(json!({ "type": "toast", "message": msg, "tone": "info" }));
         self.navigate_to("#/connexion", effs, with_transition);
         effs.push(json!({ "type": "set-hash", "hash": "#/connexion", "silent": true }));
     }
@@ -575,12 +668,14 @@ impl App {
         let require_login = !self.is_admin && needs_login_screen(&self.store);
         let mut route = parse_route(raw_hash, self.is_admin, self.store.class_id(), require_login);
 
-        // Enforce guest discovery scope before resolving sub-routes
+        // Enforce intelligent per-class guest quota (max 1 chapter/class: revision, quiz & exercises)
         if let Some(gate_msg) = self.guest_gate_route(&route) {
             self.login_error = None;
             self.student_auth_loading = false;
-            effs.push(json!({ "type": "toast", "msg": gate_msg, "tone": "info" }));
+            effs.push(json!({ "type": "toast", "message": gate_msg, "tone": "info" }));
             route = Route::Login { mode: "login".into() };
+        } else {
+            self.maybe_claim_guest_route(&route, effs);
         }
 
         // If entering a chapter's exercise series directly without ?ex=..., skip list page when manifest is cached
@@ -660,6 +755,7 @@ impl App {
                 effs.push(json!({ "type": "timer", "active": false }));
                 self.dash_state.active_tab = tab.clone();
                 if self.store.class_id() != Some(class_id.as_str()) {
+                    self.dash_state.open_chapter_id = None;
                     effs.push(self.store.set_profile_field("classId", json!(class_id.as_str())));
                 }
                 let mp = self.class_manifest_path(class_id);
@@ -721,9 +817,12 @@ impl App {
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
                 // Crédit initial mesuré (3 % à l'ouverture, calculé par le cerveau dès chargement de la fiche)
-                if self.get_doc(path).is_some() {
+                let guest_manifest_verified = self.is_admin
+                    || self.store.is_authenticated()
+                    || self.get_doc(&self.class_manifest_path(class_id)).is_some();
+                if self.get_doc(path).is_some() && guest_manifest_verified {
                     let _ = self.recompute_revision_progress(effs, false, false);
-                } else if self.store.revision_pct(class_id, chapter_id, Some(path)) == 0 {
+                } else if guest_manifest_verified && self.store.revision_pct(class_id, chapter_id, Some(path)) == 0 {
                     let mut rev_effs = self.store.set_revision_pct(class_id, chapter_id, path, 3, self.now_ms);
                     effs.append(&mut rev_effs);
                 }
@@ -1426,10 +1525,12 @@ impl App {
             }
 
             // Re-verify guest access when class/chapter manifests arrive after a deep-link
-            if let Some(gate_msg) = self.guest_gate_route(&self.current_route.clone()) {
-                self.redirect_guest_to_login(gate_msg, &mut effs, true);
+            let cur_route_snap = self.current_route.clone();
+            if let Some(gate_msg) = self.guest_gate_route(&cur_route_snap) {
+                self.redirect_guest_to_login(&gate_msg, &mut effs, true);
                 return json!({ "ok": true, "effects": effs });
             }
+            self.maybe_claim_guest_route(&cur_route_snap, &mut effs);
 
             // If Examens index arrived while viewing Examens tab, queue individual exam docs for theme filtering
             if let Route::Dashboard { ref class_id, ref tab } = self.current_route.clone() {
@@ -2127,6 +2228,13 @@ impl App {
         self.store.apply_storage_sync(key, val);
         let mut effs = Vec::new();
         self.push_shell_sync(&mut effs);
+        if key == KEY_GUEST_QUOTA {
+            let cur_snap = self.current_route.clone();
+            if let Some(gate_msg) = self.guest_gate_route(&cur_snap) {
+                self.redirect_guest_to_login(&gate_msg, &mut effs, true);
+                return json!({ "ok": true, "effects": effs });
+            }
+        }
         let allow_rerender = !matches!(
             self.current_route,
             Route::Login { .. }
@@ -2592,15 +2700,37 @@ impl App {
             }
             "require-account" => {
                 if !self.is_admin {
-                    let msg = match data["reason"].as_str().unwrap_or("") {
-                        "revision" => "Connectez-vous pour accéder à toutes les fiches de cours.",
-                        "quiz" => "Connectez-vous pour accéder à tous les quiz.",
-                        "exercice" | "exercices" => "Connectez-vous pour débloquer tous les exercices.",
-                        "tab" => "Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.",
-                        _ => "Connectez-vous avec votre compte Mathix pour débloquer cet élément.",
+                    let is_ar = self.store.is_ar();
+                    let reason = data["reason"].as_str().unwrap_or("");
+                    let msg: String = match reason {
+                        "revision" | "quiz" | "exercice" | "exercices" => {
+                            if let Route::Dashboard { ref class_id, .. } = self.current_route {
+                                let mp = self.class_manifest_path(class_id);
+                                let doc = self.get_doc(&mp);
+                                self.guest_chapter_limit_msg(class_id, doc.as_ref())
+                            } else if is_ar {
+                                "الدخول بدون حساب محدود في فصل واحد لكل مستوى. سجّل دخولك لفتح كل الفصول.".into()
+                            } else {
+                                "Accès sans compte limité à 1 chapitre par classe. Connectez-vous pour tout débloquer.".into()
+                            }
+                        }
+                        "tab" => {
+                            if is_ar {
+                                "سجّل دخولك للوصول إلى الامتحانات والمسائل والأولمبياد والمباريات.".into()
+                            } else {
+                                "Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.".into()
+                            }
+                        }
+                        _ => {
+                            if is_ar {
+                                "سجّل دخولك بحساب Mathix لفتح هذا العنصر.".into()
+                            } else {
+                                "Connectez-vous avec votre compte Mathix pour débloquer cet élément.".into()
+                            }
+                        }
                     };
                     effs.push(json!({ "type": "sound", "name": "tap" }));
-                    self.redirect_guest_to_login(msg, &mut effs, true);
+                    self.redirect_guest_to_login(&msg, &mut effs, true);
                 }
             }
             "student-phone-submit" => {
@@ -2864,11 +2994,12 @@ impl App {
                 let tab = data["tab"].as_str().unwrap_or("cours").to_string();
                 if !self.is_admin && !self.store.is_authenticated() && tab != "cours" {
                     effs.push(json!({ "type": "sound", "name": "tap" }));
-                    self.redirect_guest_to_login(
-                        "Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours.",
-                        &mut effs,
-                        true,
-                    );
+                    let tab_msg = if self.store.is_ar() {
+                        "سجّل دخولك للوصول إلى الامتحانات والمسائل والأولمبياد والمباريات."
+                    } else {
+                        "Connectez-vous pour accéder aux Examens, Problèmes, Olympiades et Concours."
+                    };
+                    self.redirect_guest_to_login(tab_msg, &mut effs, true);
                     return json!({ "ok": true, "effects": effs });
                 }
                 let tab_rank = |t: &str| -> i32 {
@@ -2998,7 +3129,7 @@ impl App {
                     None => {
                         if let Route::Dashboard { ref class_id, .. } = self.current_route {
                             self.get_doc(&self.class_manifest_path(class_id))
-                                .and_then(|d| d["chapters"].as_array().and_then(|a| a.first()).and_then(|c| c["id"].as_str()).map(|s| s.to_string()))
+                                .and_then(|d| self.store.default_open_chapter_id(class_id, &d))
                                 .unwrap_or_default()
                         } else {
                             String::new()
@@ -3947,13 +4078,7 @@ impl App {
                                             None
                                         };
                                         if let Some(ti) = target_idx {
-                                            if !self.is_admin && !self.store.is_authenticated() && ti > 0 {
-                                                self.redirect_guest_to_login(
-                                                    "Accès sans compte limité au 1er exercice. Connectez-vous pour accéder à toute la série.",
-                                                    &mut effs,
-                                                    true,
-                                                );
-                                            } else if let Some(np) = arr[ti]["path"].as_str().filter(|s| !s.is_empty()) {
+                                            if let Some(np) = arr[ti]["path"].as_str().filter(|s| !s.is_empty()) {
                                                 let next_route = Route::ExerciseDetail {
                                                     class_id: class_id.clone(),
                                                     chapter_id: chapter_id.clone(),
@@ -4721,7 +4846,7 @@ mod tests {
     }
 
     #[test]
-    fn guest_access_is_restricted_to_one_revision_one_quiz_and_first_exercise() {
+    fn guest_access_allows_any_class_with_flexible_max_one_full_chapter_per_class() {
         let mut app = unauthed_guest_app();
         let _ = app.handle("init", &json!({
             "isAdmin": false,
@@ -4733,7 +4858,7 @@ mod tests {
             "session": {},
             "now": 1000
         }));
-        let class_doc = json!({
+        let class_doc_2bac = json!({
             "title": "2e Bac Sciences Mathématiques",
             "chapters": [
                 {
@@ -4757,7 +4882,10 @@ mod tests {
                 {
                     "id": "suites-numeriques",
                     "title": "Suites numériques",
-                    "revisions": [{ "path": "data/2eme-bac-sc-math/suites-numeriques/rev1.json" }],
+                    "revisions": [
+                        { "path": "data/2eme-bac-sc-math/suites-numeriques/rev1.json" },
+                        { "path": "data/2eme-bac-sc-math/suites-numeriques/rev2.json" }
+                    ],
                     "quizzes": [{ "path": "data/2eme-bac-sc-math/suites-numeriques/quiz1.json" }],
                     "hasExercises": true
                 }
@@ -4766,7 +4894,7 @@ mod tests {
         let dash = app.handle("fetch-result", &json!({
             "id": "data/classes/2eme-bac-sc-math.json",
             "ok": true,
-            "data": class_doc
+            "data": class_doc_2bac
         }));
         let dash_html = dash["effects"]
             .as_array()
@@ -4776,72 +4904,157 @@ mod tests {
             .unwrap()["html"]
             .as_str()
             .unwrap();
-        // Other tabs are locked for guests
+        // Advanced tabs stay locked for guests
         assert!(dash_html.contains(r#"data-tab="examens" aria-selected="false" data-locked="true""#));
-        // Primary chapter trial links are open
+        // Before choosing a chapter: 0/1 flexible quota bar & ALL chapters are selectable!
+        assert!(dash_html.contains("guest-quota-bar is-open"));
+        assert!(dash_html.contains(">0/1<"));
         assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"));
-        assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/quiz/limites-continuite/data/2eme-bac-sc-math/limites-continuite/quiz1.json"));
-        assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/exercices/limites-continuite"));
-        // Second revision & other chapters are account-locked
-        assert!(!dash_html.contains("rev2.json"));
-        assert!(!dash_html.contains("#/eleve/2eme-bac-sc-math/revision/suites-numeriques/"));
-        assert!(dash_html.contains(r#"data-action="require-account""#));
+        assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/rev1.json"));
+        assert!(!dash_html.contains("is-guest-locked"));
 
-        // Clicking Examens tab as guest redirects to login
+        // Clicking Examens tab as guest redirects to login with a real toast message
         let ex_tab = app.handle("event", &json!({ "action": "dash-tab", "data": { "tab": "examens" }, "now": 1200 }));
         assert_eq!(app.current_route, Route::Login { mode: "login".into() });
-        assert!(ex_tab["effects"].as_array().unwrap().iter().any(|e| e["type"] == "toast"));
+        assert!(ex_tab["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["type"] == "toast" && e["message"].as_str().map(|s| !s.is_empty()).unwrap_or(false)));
 
-        // Direct navigation to allowed 1st revision, 1st quiz, and 1st exercise works
-        let _ = app.handle("hashchange", &json!({
-            "hash": "#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"
-        }));
-        assert!(matches!(app.current_route, Route::Revision { ref chapter_id, .. } if chapter_id == "limites-continuite"));
-
-        let _ = app.handle("hashchange", &json!({
-            "hash": "#/eleve/2eme-bac-sc-math/quiz/limites-continuite/data/2eme-bac-sc-math/limites-continuite/quiz1.json"
-        }));
-        assert!(matches!(app.current_route, Route::Quiz { ref chapter_id, .. } if chapter_id == "limites-continuite"));
-
-        // Direct navigation to chapter 2 revision or quiz bounces to login
-        let _ = app.handle("hashchange", &json!({
+        // Guest freely chooses Chapter 3 ("suites-numeriques") instead of Chapter 1!
+        let claim_res = app.handle("hashchange", &json!({
             "hash": "#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/rev1.json"
         }));
-        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+        assert!(matches!(app.current_route, Route::Revision { ref chapter_id, .. } if chapter_id == "suites-numeriques"));
+        // Persists mathplus:guest-quota and shows activation toast
+        let claim_effs = claim_res["effects"].as_array().unwrap();
+        assert!(claim_effs.iter().any(|e| e["type"] == "storage-set" && e["key"] == KEY_GUEST_QUOTA));
+        assert!(claim_effs.iter().any(|e| e["type"] == "toast" && e["message"].as_str().unwrap_or("").contains("Suites numériques")));
+
+        // Inside the claimed chapter ("suites-numeriques"): ALL revisions, quiz, and ALL exercises work!
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/rev2.json"
+        }));
+        assert!(matches!(app.current_route, Route::Revision { ref path, .. } if path.ends_with("rev2.json")));
 
         let _ = app.handle("hashchange", &json!({
             "hash": "#/eleve/2eme-bac-sc-math/quiz/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/quiz1.json"
         }));
-        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+        assert!(matches!(app.current_route, Route::Quiz { ref chapter_id, .. } if chapter_id == "suites-numeriques"));
 
-        // Exercise 1 allowed, Exercise 2 blocked
         let _ = app.handle("fetch-result", &json!({
-            "id": "data/2eme-bac-sc-math/limites-continuite/manifest.json",
+            "id": "data/2eme-bac-sc-math/suites-numeriques/manifest.json",
             "ok": true,
             "data": {
-                "title": "Limites",
+                "title": "Suites numériques",
                 "exercises": [
-                    { "id": "e1", "number": 1, "path": "data/2eme-bac-sc-math/limites-continuite/ex1.json" },
-                    { "id": "e2", "number": 2, "path": "data/2eme-bac-sc-math/limites-continuite/ex2.json" }
+                    { "id": "e1", "number": 1, "path": "data/2eme-bac-sc-math/suites-numeriques/ex1.json" },
+                    { "id": "e2", "number": 2, "path": "data/2eme-bac-sc-math/suites-numeriques/ex2.json" }
                 ]
             }
         }));
         let _ = app.handle("hashchange", &json!({
-            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites-continuite?ex=data/2eme-bac-sc-math/limites-continuite/ex1.json"
+            "hash": "#/eleve/2eme-bac-sc-math/exercices/suites-numeriques?ex=data/2eme-bac-sc-math/suites-numeriques/ex2.json"
         }));
-        assert!(matches!(app.current_route, Route::ExerciseDetail { ref ex_path, .. } if ex_path.ends_with("ex1.json")));
+        assert!(matches!(app.current_route, Route::ExerciseDetail { ref ex_path, .. } if ex_path.ends_with("ex2.json")));
 
+        // Path-spoofing another chapter's file under the claimed chapter ID is blocked!
         let _ = app.handle("hashchange", &json!({
-            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites-continuite?ex=data/2eme-bac-sc-math/limites-continuite/ex2.json"
+            "hash": "#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/limites-continuite/rev1.json"
         }));
         assert_eq!(app.current_route, Route::Login { mode: "login".into() });
 
-        // Signing in unlocks chapter 2 and exercise 2 immediately
+        // Returning to 2eme-bac dashboard shows 1/1 active badge on Suites numériques and locks other chapters
+        let dash_after = app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-math" }));
+        let dash_after_html = dash_after["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["type"] == "mount")
+            .unwrap()["html"]
+            .as_str()
+            .unwrap();
+        assert!(dash_after_html.contains("guest-quota-bar is-claimed"));
+        assert!(dash_after_html.contains(">1/1<"));
+        assert!(dash_after_html.contains("is-guest-claimed"));
+        assert!(dash_after_html.contains("is-guest-locked"));
+        assert!(!dash_after_html.contains("#/eleve/2eme-bac-sc-math/revision/limites-continuite/"));
+        assert!(dash_after_html.contains("#/eleve/2eme-bac-sc-math/revision/suites-numeriques/"));
+
+        // Direct navigation to another chapter in the SAME class bounces to login with message
+        let blk = app.handle("hashchange", &json!({
+            "hash": "#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"
+        }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+        assert!(blk["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["type"] == "toast" && e["message"].as_str().unwrap_or("").contains("Suites numériques")));
+
+        // Resetting progress does NOT bypass the consumed guest quota!
+        let _ = app.store.reset_all();
+        assert_eq!(
+            app.store.guest_claimed_chapter("2eme-bac-sc-math", Some(&class_doc_2bac)).as_deref(),
+            Some("suites-numeriques")
+        );
+
+        // Switching to ANOTHER class ("1ere-bac-sc-math") gives an independent fresh 0/1 chapter choice!
+        let _ = app.handle("hashchange", &json!({ "hash": "#/eleve/1ere-bac-sc-math" }));
+        let class_doc_1bac = json!({
+            "title": "1re Bac Sciences Mathématiques",
+            "chapters": [
+                {
+                    "id": "logique",
+                    "title": "Notions de logique",
+                    "revisions": [{ "path": "data/1ere-bac-sc-math/logique/rev1.json" }],
+                    "quizzes": [{ "path": "data/1ere-bac-sc-math/logique/quiz1.json" }],
+                    "hasExercises": true
+                },
+                {
+                    "id": "ensembles",
+                    "title": "Ensembles et applications",
+                    "revisions": [{ "path": "data/1ere-bac-sc-math/ensembles/rev1.json" }],
+                    "quizzes": [{ "path": "data/1ere-bac-sc-math/ensembles/quiz1.json" }],
+                    "hasExercises": true
+                }
+            ]
+        });
+        let dash_1bac = app.handle("fetch-result", &json!({
+            "id": "data/classes/1ere-bac-sc-math.json",
+            "ok": true,
+            "data": class_doc_1bac
+        }));
+        let dash_1bac_html = dash_1bac["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["type"] == "mount")
+            .unwrap()["html"]
+            .as_str()
+            .unwrap();
+        assert!(dash_1bac_html.contains("guest-quota-bar is-open"));
+        assert!(dash_1bac_html.contains(">0/1<"));
+
+        // Guest claims "ensembles" in 1ere-bac; "logique" then locks while "suites-numeriques" stays active in 2eme-bac
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/1ere-bac-sc-math/quiz/ensembles/data/1ere-bac-sc-math/ensembles/quiz1.json"
+        }));
+        assert!(matches!(app.current_route, Route::Quiz { ref chapter_id, .. } if chapter_id == "ensembles"));
+        assert_eq!(app.store.guest_total_claimed_classes(), 2);
+
+        let _ = app.handle("hashchange", &json!({
+            "hash": "#/eleve/1ere-bac-sc-math/revision/logique/data/1ere-bac-sc-math/logique/rev1.json"
+        }));
+        assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+
+        // Signing in unlocks all chapters across all classes immediately
         let _ = app.store.set_student_user(Some(json!({ "uid": "st-99", "provider": "phone" })));
         let _ = app.handle("hashchange", &json!({
-            "hash": "#/eleve/2eme-bac-sc-math/exercices/limites-continuite?ex=data/2eme-bac-sc-math/limites-continuite/ex2.json"
+            "hash": "#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"
         }));
-        assert!(matches!(app.current_route, Route::ExerciseDetail { ref ex_path, .. } if ex_path.ends_with("ex2.json")));
+        assert!(matches!(app.current_route, Route::Revision { ref chapter_id, .. } if chapter_id == "limites-continuite"));
     }
 
     #[test]

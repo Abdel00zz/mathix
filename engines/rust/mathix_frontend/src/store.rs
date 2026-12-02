@@ -16,18 +16,17 @@ pub const KEY_SB_COLLAPSED: &str = "mathplus:sb-collapsed";
 pub const KEY_MUTED: &str = "mathplus:muted";
 pub const KEY_GOOGLE_USER: &str = "mathplus:google-user";
 pub const KEY_STUDENT_USER: &str = "mathplus:student-user";
+pub const KEY_GUEST_QUOTA: &str = "mathplus:guest-quota";
 
 pub const QUIZ_UNLOCK_THRESHOLD: u64 = 10;
 pub const EXERCISE_UNLOCK_THRESHOLD: u64 = 15;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct GuestTrialScope {
-    pub primary_ch_id: Option<String>,
-    pub rev_ch_id: Option<String>,
-    pub rev_path: Option<String>,
-    pub quiz_ch_id: Option<String>,
-    pub quiz_path: Option<String>,
-    pub ex_ch_id: Option<String>,
+pub struct GuestClassQuota {
+    pub claimed_ch_id: Option<String>,
+    pub claimed_ch_title: Option<String>,
+    pub default_open_ch_id: Option<String>,
+    pub total_claimed_classes: usize,
 }
 
 pub struct Store {
@@ -44,6 +43,7 @@ pub struct Store {
     pub students_summary: Value,
     pub google_user: Option<Value>,
     pub student_user: Option<Value>,
+    pub guest_quota: Value,
     pub muted: bool,
     pub sb_collapsed: Option<bool>,
     pub admin_authed: bool,
@@ -82,6 +82,7 @@ impl Store {
             students_summary: json!([]),
             google_user: None,
             student_user: None,
+            guest_quota: json!({ "v": 1, "chapters": {} }),
             muted: false,
             sb_collapsed: None,
             admin_authed: false,
@@ -163,6 +164,13 @@ impl Store {
                 }
             }
         }
+        if let Some(s) = storage.get(KEY_GUEST_QUOTA).and_then(Value::as_str) {
+            if let Ok(v) = serde_json::from_str(s) {
+                if v.is_object() {
+                    self.guest_quota = normalize_guest_quota(v);
+                }
+            }
+        }
         migrated
     }
 
@@ -191,6 +199,11 @@ impl Store {
             KEY_USERS => if let Ok(v) = serde_json::from_str(s) { if v.is_array() { self.users = v; } },
             KEY_ACTIVITY => if let Ok(v) = serde_json::from_str(s) { if v.is_array() { self.activity = v; } },
             KEY_HISTORY => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.history = v; } },
+            KEY_GUEST_QUOTA => if let Ok(v) = serde_json::from_str(s) {
+                if v.is_object() {
+                    merge_guest_quota(&mut self.guest_quota, &normalize_guest_quota(v));
+                }
+            },
             _ => {}
         }
     }
@@ -260,74 +273,265 @@ impl Store {
         self.active_user().is_some()
     }
 
-    /// Résout le périmètre de découverte autorisé en mode « Accès sans compte » :
-    /// 1 fiche de cours, 1 quiz et le 1er exercice du premier chapitre du programme.
-    pub fn guest_trial_scope(class_doc: &Value) -> GuestTrialScope {
-        let Some(chapters) = class_doc.get("chapters").and_then(Value::as_array) else {
-            return GuestTrialScope::default();
-        };
-        if chapters.is_empty() {
-            return GuestTrialScope::default();
-        }
+    /// Trouve un chapitre par son identifiant dans le manifeste de classe.
+    pub fn find_chapter<'a>(class_doc: &'a Value, chapter_id: &str) -> Option<&'a Value> {
+        class_doc
+            .get("chapters")
+            .and_then(Value::as_array)?
+            .iter()
+            .find(|ch| ch.get("id").and_then(Value::as_str) == Some(chapter_id))
+    }
+
+    fn first_core_chapter_id(class_doc: &Value) -> Option<String> {
+        let chapters = class_doc.get("chapters").and_then(Value::as_array)?;
         let is_pinned = |ch: &Value| {
             ch.get("pinned").and_then(Value::as_bool).unwrap_or(false)
                 || ch.get("id").and_then(Value::as_str) == Some("mise-a-niveau")
         };
-        let primary = chapters
+        chapters
             .iter()
             .find(|ch| !is_pinned(ch))
-            .or_else(|| chapters.first());
+            .or_else(|| chapters.first())
+            .and_then(|c| c.get("id"))
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+    }
 
-        let first_rev_path = |ch: &Value| -> Option<String> {
-            ch.get("revisions")
+    fn infer_guest_chapter_from_progress(
+        &self,
+        class_id: &str,
+        class_doc: Option<&Value>,
+    ) -> Option<String> {
+        let prefix = format!("{class_id}::");
+        let mut best: Option<(u64, String)> = None;
+        let mut consider = |ch_id: &str, ts: u64| {
+            if ch_id.is_empty() {
+                return;
+            }
+            if let Some(doc) = class_doc {
+                if Self::find_chapter(doc, ch_id).is_none() {
+                    return;
+                }
+            }
+            let rank = if ts == 0 { u64::MAX } else { ts };
+            match &best {
+                None => best = Some((rank, ch_id.to_string())),
+                Some((b_rank, b_id)) => {
+                    if rank < *b_rank || (rank == *b_rank && ch_id < b_id.as_str()) {
+                        best = Some((rank, ch_id.to_string()));
+                    }
+                }
+            }
+        };
+
+        if let Some(map) = self.revision.as_object() {
+            for (k, v) in map {
+                if let Some(ch_id) = k.strip_prefix(&prefix) {
+                    let pct = v.get("pct").and_then(Value::as_u64).unwrap_or(0);
+                    let has_sheets = v
+                        .get("sheets")
+                        .and_then(Value::as_object)
+                        .map(|m| !m.is_empty())
+                        .unwrap_or(false);
+                    if pct > 0 || has_sheets {
+                        let ts = v.get("lastAt").and_then(Value::as_u64).unwrap_or(0);
+                        consider(ch_id, ts);
+                    }
+                }
+            }
+        }
+        if let Some(map) = self.quiz.as_object() {
+            for (k, v) in map {
+                if let Some(ch_id) = k.strip_prefix(&prefix) {
+                    let att = v.get("attempts").and_then(Value::as_u64).unwrap_or(0);
+                    let best_p = v.get("bestPct").and_then(Value::as_u64).unwrap_or(0);
+                    let ans_p = v.get("answeredPct").and_then(Value::as_u64).unwrap_or(0);
+                    if att > 0 || best_p > 0 || ans_p > 0 {
+                        let ts = v.get("lastAt").and_then(Value::as_u64).unwrap_or(0);
+                        consider(ch_id, ts);
+                    }
+                }
+            }
+        }
+        if let Some(map) = self.exercises.as_object() {
+            for (k, v) in map {
+                if let Some(ch_id) = k.strip_prefix(&prefix) {
+                    if let Some(exs) = v.as_object() {
+                        if !exs.is_empty() {
+                            let ts = exs
+                                .values()
+                                .filter_map(|e| e.get("lastAt").and_then(Value::as_u64))
+                                .filter(|t| *t > 0)
+                                .min()
+                                .unwrap_or(0);
+                            consider(ch_id, ts);
+                        }
+                    }
+                }
+            }
+        }
+        best.map(|(_, id)| id)
+    }
+
+    /// Retourne le chapitre actif (unique) choisi en mode « Accès sans compte » pour cette classe.
+    /// Tant qu'aucun chapitre n'est ouvert dans cette classe, renvoie `None` (libre choix parmi tous les chapitres).
+    pub fn guest_claimed_chapter(
+        &self,
+        class_id: &str,
+        class_doc: Option<&Value>,
+    ) -> Option<String> {
+        if class_id.trim().is_empty() {
+            return None;
+        }
+        if let Some(ch_id) = self
+            .guest_quota
+            .get("chapters")
+            .and_then(|c| c.get(class_id))
+            .and_then(|e| e.get("chapterId"))
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+        {
+            if let Some(doc) = class_doc {
+                if Self::find_chapter(doc, ch_id).is_some() {
+                    return Some(ch_id.to_string());
+                }
+            } else {
+                return Some(ch_id.to_string());
+            }
+        }
+        self.infer_guest_chapter_from_progress(class_id, class_doc)
+    }
+
+    pub fn guest_total_claimed_classes(&self) -> usize {
+        self.guest_quota
+            .get("chapters")
+            .and_then(Value::as_object)
+            .map(|m| {
+                m.values()
+                    .filter(|e| {
+                        e.get("chapterId")
+                            .and_then(Value::as_str)
+                            .map(|s| !s.is_empty())
+                            .unwrap_or(false)
+                    })
+                    .count()
+            })
+            .unwrap_or(0)
+    }
+
+    /// Synthèse du quota invité pour une classe donnée (chapitre actif, titre, chapitre ouvert par défaut).
+    pub fn guest_class_quota(&self, class_id: &str, class_doc: &Value) -> GuestClassQuota {
+        let claimed_ch_id = self.guest_claimed_chapter(class_id, Some(class_doc));
+        let claimed_ch_title = claimed_ch_id.as_deref().and_then(|cid| {
+            Self::find_chapter(class_doc, cid)
+                .and_then(|ch| ch.get("title"))
+                .and_then(Value::as_str)
+                .map(|s| s.to_string())
+        });
+        let default_open_ch_id = claimed_ch_id
+            .clone()
+            .or_else(|| Self::first_core_chapter_id(class_doc));
+        GuestClassQuota {
+            claimed_ch_id,
+            claimed_ch_title,
+            default_open_ch_id,
+            total_claimed_classes: self.guest_total_claimed_classes(),
+        }
+    }
+
+    /// Chapitre ouvert par défaut dans l'accordéon du tableau de bord.
+    pub fn default_open_chapter_id(&self, class_id: &str, class_doc: &Value) -> Option<String> {
+        if !self.is_authenticated() {
+            self.guest_claimed_chapter(class_id, Some(class_doc))
+                .or_else(|| Self::first_core_chapter_id(class_doc))
+        } else {
+            class_doc
+                .get("chapters")
                 .and_then(Value::as_array)
                 .and_then(|a| a.first())
-                .and_then(|r| r.get("path"))
+                .and_then(|c| c.get("id"))
                 .and_then(Value::as_str)
                 .filter(|s| !s.is_empty())
                 .map(|s| s.to_string())
-        };
-        let first_quiz_path = |ch: &Value| -> Option<String> {
-            ch.get("quizzes")
-                .and_then(Value::as_array)
-                .and_then(|a| a.first())
-                .and_then(|q| q.get("path"))
-                .and_then(Value::as_str)
-                .filter(|s| !s.is_empty())
-                .map(|s| s.to_string())
-        };
-        let has_exercises = |ch: &Value| ch.get("hasExercises").and_then(Value::as_bool).unwrap_or(true);
+        }
+    }
 
-        let rev_ch = primary
-            .filter(|ch| first_rev_path(ch).is_some())
-            .or_else(|| chapters.iter().find(|ch| first_rev_path(ch).is_some()));
-        let quiz_ch = primary
-            .filter(|ch| first_quiz_path(ch).is_some())
-            .or_else(|| chapters.iter().find(|ch| first_quiz_path(ch).is_some()));
-        let ex_ch = primary
-            .filter(|ch| has_exercises(ch))
-            .or_else(|| chapters.iter().find(|ch| !is_pinned(ch) && has_exercises(ch)))
-            .or_else(|| chapters.iter().find(|ch| has_exercises(ch)));
+    /// Enregistre le choix du chapitre offert (max 1 par classe) en mode « Accès sans compte ».
+    /// Renvoie `(effet_stockage, nouvellement_activé)`.
+    pub fn claim_guest_chapter(
+        &mut self,
+        class_id: &str,
+        chapter_id: &str,
+        class_doc: Option<&Value>,
+        now_ms: u64,
+    ) -> (Option<Value>, bool) {
+        if self.is_authenticated() || class_id.trim().is_empty() || chapter_id.trim().is_empty() {
+            return (None, false);
+        }
+        if let Some(doc) = class_doc {
+            if Self::find_chapter(doc, chapter_id).is_none() {
+                return (None, false);
+            }
+        }
+        let stored_valid = self
+            .guest_quota
+            .get("chapters")
+            .and_then(|c| c.get(class_id))
+            .and_then(|e| e.get("chapterId"))
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .filter(|cid| {
+                class_doc
+                    .map(|doc| Self::find_chapter(doc, cid).is_some())
+                    .unwrap_or(true)
+            })
+            .map(|s| s.to_string());
+        if stored_valid.is_some() {
+            return (None, false);
+        }
+        let inferred = self.infer_guest_chapter_from_progress(class_id, class_doc);
+        let newly_claimed = match inferred.as_deref() {
+            Some(inf) if inf != chapter_id => return (None, false),
+            Some(_) => false,
+            None => true,
+        };
+        if !self.guest_quota.is_object() {
+            self.guest_quota = json!({ "v": 1, "chapters": {} });
+        }
+        let chapters_map = ensure_obj(&mut self.guest_quota, "chapters");
+        if let Some(m) = chapters_map.as_object_mut() {
+            m.insert(
+                class_id.to_string(),
+                json!({
+                    "chapterId": chapter_id,
+                    "claimedAt": now_ms
+                }),
+            );
+        }
+        (Some(storage_effect(KEY_GUEST_QUOTA, &self.guest_quota)), newly_claimed)
+    }
 
-        GuestTrialScope {
-            primary_ch_id: primary
-                .and_then(|c| c.get("id"))
-                .and_then(Value::as_str)
-                .map(|s| s.to_string()),
-            rev_ch_id: rev_ch
-                .and_then(|c| c.get("id"))
-                .and_then(Value::as_str)
-                .map(|s| s.to_string()),
-            rev_path: rev_ch.and_then(first_rev_path),
-            quiz_ch_id: quiz_ch
-                .and_then(|c| c.get("id"))
-                .and_then(Value::as_str)
-                .map(|s| s.to_string()),
-            quiz_path: quiz_ch.and_then(first_quiz_path),
-            ex_ch_id: ex_ch
-                .and_then(|c| c.get("id"))
-                .and_then(Value::as_str)
-                .map(|s| s.to_string()),
+    pub fn is_guest_chapter_allowed(
+        &self,
+        class_id: &str,
+        class_doc: Option<&Value>,
+        chapter_id: &str,
+    ) -> bool {
+        if self.is_authenticated() {
+            return true;
+        }
+        if class_id.trim().is_empty() || chapter_id.trim().is_empty() {
+            return false;
+        }
+        if let Some(doc) = class_doc {
+            if Self::find_chapter(doc, chapter_id).is_none() {
+                return false;
+            }
+        }
+        match self.guest_claimed_chapter(class_id, class_doc) {
+            None => true,
+            Some(claimed) => claimed == chapter_id,
         }
     }
 
@@ -335,51 +539,104 @@ impl Store {
         p.trim().trim_start_matches("./").trim_start_matches('/')
     }
 
-    pub fn is_guest_allowed_revision(&self, class_doc: &Value, chapter_id: &str, sheet_path: &str) -> bool {
+    pub fn is_guest_allowed_revision(
+        &self,
+        class_id: &str,
+        class_doc: &Value,
+        chapter_id: &str,
+        sheet_path: &str,
+    ) -> bool {
         if self.is_authenticated() {
             return true;
         }
-        let scope = Self::guest_trial_scope(class_doc);
-        scope.rev_ch_id.as_deref() == Some(chapter_id)
-            && scope
-                .rev_path
-                .as_deref()
-                .map(|p| Self::norm_guest_path(p) == Self::norm_guest_path(sheet_path))
-                .unwrap_or(false)
+        if !self.is_guest_chapter_allowed(class_id, Some(class_doc), chapter_id) {
+            return false;
+        }
+        let target = Self::norm_guest_path(sheet_path);
+        if target.is_empty() {
+            return false;
+        }
+        Self::find_chapter(class_doc, chapter_id)
+            .and_then(|ch| ch.get("revisions"))
+            .and_then(Value::as_array)
+            .map(|revs| {
+                revs.iter().any(|r| {
+                    r.get("path")
+                        .and_then(Value::as_str)
+                        .map(|p| Self::norm_guest_path(p) == target)
+                        .unwrap_or(false)
+                })
+            })
+            .unwrap_or(false)
     }
 
-    pub fn is_guest_allowed_quiz(&self, class_doc: &Value, chapter_id: &str, quiz_path: &str) -> bool {
+    pub fn is_guest_allowed_quiz(
+        &self,
+        class_id: &str,
+        class_doc: &Value,
+        chapter_id: &str,
+        quiz_path: &str,
+    ) -> bool {
         if self.is_authenticated() {
             return true;
         }
-        let scope = Self::guest_trial_scope(class_doc);
-        scope.quiz_ch_id.as_deref() == Some(chapter_id)
-            && scope
-                .quiz_path
-                .as_deref()
-                .map(|p| Self::norm_guest_path(p) == Self::norm_guest_path(quiz_path))
-                .unwrap_or(false)
+        if !self.is_guest_chapter_allowed(class_id, Some(class_doc), chapter_id) {
+            return false;
+        }
+        let target = Self::norm_guest_path(quiz_path);
+        if target.is_empty() {
+            return false;
+        }
+        Self::find_chapter(class_doc, chapter_id)
+            .and_then(|ch| ch.get("quizzes"))
+            .and_then(Value::as_array)
+            .map(|qs| {
+                qs.iter().any(|q| {
+                    q.get("path")
+                        .and_then(Value::as_str)
+                        .map(|p| Self::norm_guest_path(p) == target)
+                        .unwrap_or(false)
+                })
+            })
+            .unwrap_or(false)
     }
 
-    pub fn is_guest_allowed_exercise_chapter(&self, class_doc: &Value, chapter_id: &str) -> bool {
+    pub fn is_guest_allowed_exercise_chapter(
+        &self,
+        class_id: &str,
+        class_doc: &Value,
+        chapter_id: &str,
+    ) -> bool {
         if self.is_authenticated() {
             return true;
         }
-        let scope = Self::guest_trial_scope(class_doc);
-        scope.ex_ch_id.as_deref() == Some(chapter_id)
+        if !self.is_guest_chapter_allowed(class_id, Some(class_doc), chapter_id) {
+            return false;
+        }
+        Self::find_chapter(class_doc, chapter_id)
+            .map(|ch| ch.get("hasExercises").and_then(Value::as_bool).unwrap_or(true))
+            .unwrap_or(false)
     }
 
     pub fn is_guest_allowed_exercise_path(&self, ex_manifest: &Value, ex_path: &str) -> bool {
         if self.is_authenticated() {
             return true;
         }
+        let target = Self::norm_guest_path(ex_path);
+        if target.is_empty() {
+            return false;
+        }
         ex_manifest
             .get("exercises")
             .and_then(Value::as_array)
-            .and_then(|arr| arr.first())
-            .and_then(|ex| ex.get("path"))
-            .and_then(Value::as_str)
-            .map(|first_p| Self::norm_guest_path(first_p) == Self::norm_guest_path(ex_path))
+            .map(|arr| {
+                arr.iter().any(|ex| {
+                    ex.get("path")
+                        .and_then(Value::as_str)
+                        .map(|p| Self::norm_guest_path(p) == target)
+                        .unwrap_or(false)
+                })
+            })
             .unwrap_or(false)
     }
 
@@ -1115,6 +1372,76 @@ fn ensure_obj<'a>(root: &'a mut Value, key: &str) -> &'a mut Value {
         .unwrap()
         .entry(key.to_string())
         .or_insert_with(|| json!({}))
+}
+
+fn normalize_guest_quota(v: Value) -> Value {
+    let mut clean_chapters = Map::new();
+    let src = v
+        .get("chapters")
+        .and_then(Value::as_object)
+        .or_else(|| v.as_object());
+    if let Some(map) = src {
+        for (class_id, entry) in map {
+            if class_id == "v" || class_id == "chapters" || class_id.trim().is_empty() {
+                continue;
+            }
+            if let Some(ch_id) = entry.as_str().filter(|s| !s.trim().is_empty()) {
+                clean_chapters.insert(
+                    class_id.clone(),
+                    json!({ "chapterId": ch_id.trim(), "claimedAt": 0 }),
+                );
+            } else if let Some(ch_id) = entry
+                .get("chapterId")
+                .and_then(Value::as_str)
+                .filter(|s| !s.trim().is_empty())
+            {
+                let claimed_at = entry.get("claimedAt").and_then(Value::as_u64).unwrap_or(0);
+                clean_chapters.insert(
+                    class_id.clone(),
+                    json!({ "chapterId": ch_id.trim(), "claimedAt": claimed_at }),
+                );
+            }
+        }
+    }
+    json!({ "v": 1, "chapters": Value::Object(clean_chapters) })
+}
+
+fn merge_guest_quota(target: &mut Value, incoming: &Value) {
+    let dst = ensure_obj(target, "chapters");
+    let Some(dst_map) = dst.as_object_mut() else {
+        return;
+    };
+    let Some(src_map) = incoming.get("chapters").and_then(Value::as_object) else {
+        return;
+    };
+    for (class_id, entry) in src_map {
+        let Some(inc_ch) = entry
+            .get("chapterId")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+        else {
+            continue;
+        };
+        let inc_ts = entry.get("claimedAt").and_then(Value::as_u64).unwrap_or(0);
+        match dst_map.get(class_id) {
+            None => {
+                dst_map.insert(
+                    class_id.clone(),
+                    json!({ "chapterId": inc_ch, "claimedAt": inc_ts }),
+                );
+            }
+            Some(cur) => {
+                let cur_ts = cur.get("claimedAt").and_then(Value::as_u64).unwrap_or(0);
+                // Keep earliest valid claim across tabs (strictly monotonic anti-bypass)
+                if inc_ts > 0 && (cur_ts == 0 || inc_ts < cur_ts) {
+                    dst_map.insert(
+                        class_id.clone(),
+                        json!({ "chapterId": inc_ch, "claimedAt": inc_ts }),
+                    );
+                }
+            }
+        }
+    }
 }
 
 fn merge_profile_defaults(mut v: Value) -> Value {

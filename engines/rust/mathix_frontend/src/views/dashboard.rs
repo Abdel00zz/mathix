@@ -132,6 +132,8 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
     };
     let tab_lock_attr = if is_auth {
         ""
+    } else if is_ar {
+        r##" data-locked="true" title="سجّل دخولك للوصول إلى هذا القسم""##
     } else {
         r##" data-locked="true" title="Connectez-vous pour accéder à cette section""##
     };
@@ -221,15 +223,21 @@ fn render_learn_tab(
 
     let is_ar = store.is_ar();
     let is_auth = store.is_authenticated();
-    let trial = Store::guest_trial_scope(class_doc);
+    let quota = store.guest_class_quota(class_id, class_doc);
+    let has_claimed = quota.claimed_ch_id.is_some();
     let acct_cta = if is_ar { "دخول" } else { "Connexion" };
     let acct_req = if is_ar { "يتطلب حساب Mathix" } else { "Compte Mathix requis" };
+    let lock_title_attr = if is_ar {
+        "سجّل دخولك لفتح هذا العنصر"
+    } else {
+        "Connectez-vous pour débloquer cet élément"
+    };
     let lbl_rev = if is_ar { "ملخص الدرس" } else { "Fiche de cours" };
     let lbl_quiz = if is_ar { "اختبار" } else { "Quiz" };
     let lbl_exo = if is_ar { "تمارين" } else { "Exercices" };
     let account_lock_row = |label: &str, detail: &str, reason: &str| -> String {
         format!(
-            r##"<li class="stp l stp--account" data-locked="true" title="Connectez-vous pour débloquer cet élément">
+            r##"<li class="stp l stp--account" data-locked="true" title="{lock_title_attr}">
               <span class="si l" aria-hidden="true">{lock}</span>
               <span class="tx"><b class="ar-auto">{label}</b><small class="ar-auto">{detail}</small></span>
               <button type="button" class="stp-btn stp-btn--acct ar-auto" data-action="require-account" data-reason="{reason}">{acct_cta}</button>
@@ -240,6 +248,19 @@ fn render_learn_tab(
 
     let mut total_pct_sum: u64 = 0;
     let mut chapter_rows = String::new();
+
+    let open_id_valid = st.open_chapter_id.as_deref().and_then(|oid| {
+        if oid.is_empty() {
+            Some("")
+        } else if chapters
+            .iter()
+            .any(|c| c.get("id").and_then(Value::as_str) == Some(oid))
+        {
+            Some(oid)
+        } else {
+            None
+        }
+    });
 
     for (idx, ch) in chapters.iter().enumerate() {
         let ch_id = ch.get("id").and_then(Value::as_str).unwrap_or("");
@@ -293,18 +314,16 @@ fn render_learn_tab(
         let ch_pct = pct_res.get("pct").and_then(Value::as_u64).unwrap_or(rev_pct);
         total_pct_sum += ch_pct;
 
-        let is_guest_chapter = !is_auth
-            && (trial.rev_ch_id.as_deref() == Some(ch_id)
-                || trial.quiz_ch_id.as_deref() == Some(ch_id)
-                || trial.ex_ch_id.as_deref() == Some(ch_id));
+        let is_guest_claimed = !is_auth && quota.claimed_ch_id.as_deref() == Some(ch_id);
+        let is_chapter_allowed = is_auth || !has_claimed || is_guest_claimed;
 
-        let is_open = match st.open_chapter_id.as_deref() {
+        let is_open = match open_id_valid {
             Some("") => false,
             Some(open_id) => open_id == ch_id,
             None => {
                 if !is_auth {
-                    trial.primary_ch_id.as_deref() == Some(ch_id)
-                        || (trial.primary_ch_id.is_none() && idx == 0)
+                    quota.default_open_ch_id.as_deref() == Some(ch_id)
+                        || (quota.default_open_ch_id.is_none() && idx == 0)
                 } else {
                     idx == 0
                 }
@@ -313,16 +332,16 @@ fn render_learn_tab(
 
         let mut steps_html = String::new();
 
-        // 1. Revision sheets (1 seule fiche autorisée en accès sans compte)
+        // 1. Revision sheets (toutes les fiches du chapitre offert sont accessibles en accès sans compte)
         if let Some(first_rev) = revisions.first() {
             let r_path = first_rev.get("path").and_then(Value::as_str).unwrap_or("");
-            if is_auth || store.is_guest_allowed_revision(class_doc, ch_id, r_path) {
+            if is_auth || store.is_guest_allowed_revision(class_id, class_doc, ch_id, r_path) {
                 let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if rev_pct >= 80 {
                     ("d", "si u d", "d", if is_ar { "مراجعة" } else { "Relire" }, format!("{} · {}", if is_ar { "مقروء" } else { "Lu" }, fmt_pct(rev_pct as f64)))
                 } else if rev_pct > 0 {
                     ("p", "si u p", "p", if is_ar { "متابعة" } else { "Continuer" }, format!("{} · {}", if is_ar { "قيد القراءة" } else { "En cours" }, fmt_pct(rev_pct as f64)))
                 } else if !is_auth {
-                    ("", "si u", "", if is_ar { "قراءة" } else { "Lire" }, if is_ar { "تذكير نشط · معاينة" } else { "Rappel actif · Aperçu" }.into())
+                    ("", "si u", "", if is_ar { "قراءة" } else { "Lire" }, if is_ar { "تذكير نشط · مجاني" } else { "Rappel actif · Offert" }.into())
                 } else {
                     ("", "si u", "", if is_ar { "قراءة" } else { "Lire" }, if is_ar { "تذكير نشط" } else { "Rappel actif" }.into())
                 };
@@ -343,7 +362,7 @@ fn render_learn_tab(
             for (k, extra) in revisions.iter().enumerate().skip(1) {
                 let ep = extra.get("path").and_then(Value::as_str).unwrap_or("");
                 let et = extra.get("title").and_then(Value::as_str).unwrap_or("Complément");
-                if is_auth {
+                if is_auth || store.is_guest_allowed_revision(class_id, class_doc, ch_id, ep) {
                     let epct = store.revision_pct(class_id, ch_id, Some(ep));
                     let (ea, esi, ec, elbl) = if epct >= 80 {
                         ("d", "si u d", "d", if is_ar { "مراجعة" } else { "Relire" })
@@ -373,18 +392,18 @@ fn render_learn_tab(
             }
         }
 
-        // 2. Quizzes (1 seul quiz autorisé en accès sans compte)
+        // 2. Quizzes (quiz complet du chapitre offert accessible en accès sans compte)
         if let Some(first_qz) = quizzes.first() {
             let q_path = first_qz.get("path").and_then(Value::as_str).unwrap_or("");
             if !is_auth {
-                if store.is_guest_allowed_quiz(class_doc, ch_id, q_path) {
+                if store.is_guest_allowed_quiz(class_id, class_doc, ch_id, q_path) {
                     let qb = quiz_best.unwrap_or(0);
                     let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 {
                         ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
                     } else if quiz_best.is_some() {
                         ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
                     } else {
-                        ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "مؤقت · معاينة" } else { "Chronométré · Aperçu" }.into())
+                        ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "مؤقت · مجاني" } else { "Chronométré · Offert" }.into())
                     };
                     steps_html.push_str(&format!(
                         r##"<li class="stp" data-state="{st_attr}">
@@ -438,14 +457,30 @@ fn render_learn_tab(
             }
         }
 
-        // 3. Exercises (1er exercice du 1er chapitre autorisé en accès sans compte)
+        // 3. Exercises (toute la série du chapitre offert est accessible en accès sans compte)
         if has_exercises {
             if !is_auth {
-                if store.is_guest_allowed_exercise_chapter(class_doc, ch_id) {
+                if store.is_guest_allowed_exercise_chapter(class_id, class_doc, ch_id) {
                     let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
-                        ("d", "si u d", "d", if is_ar { "مراجعة" } else { "Revoir" }, if is_ar { "التمرين 01 · منجز" } else { "Exercice 01 · Validé" })
+                        (
+                            "d",
+                            "si u d",
+                            "d",
+                            if is_ar { "متابعة" } else { "Continuer" },
+                            if is_ar {
+                                format!("{ex_done} منجز")
+                            } else {
+                                format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" })
+                            },
+                        )
                     } else {
-                        ("", "si u", "", if is_ar { "فتح" } else { "Ouvrir" }, if is_ar { "التمرين 01 · معاينة" } else { "Exercice 01 · Aperçu" })
+                        (
+                            "",
+                            "si u",
+                            "",
+                            if is_ar { "فتح" } else { "Ouvrir" },
+                            if is_ar { "سلسلة مصححة · مجاني" } else { "Série corrigée · Offert" }.into(),
+                        )
                     };
                     steps_html.push_str(&format!(
                         r##"<li class="stp" data-state="{st_attr}">
@@ -501,10 +536,32 @@ fn render_learn_tab(
         } else {
             ""
         };
-        let guest_cls = if !is_auth && !is_guest_chapter {
+        let guest_cls = if !is_auth && !is_chapter_allowed {
             " is-guest-locked"
+        } else if is_guest_claimed {
+            " is-guest-claimed"
         } else {
             ""
+        };
+
+        let ch_badge_html = if is_guest_claimed {
+            let tag = if is_ar { "مجاني" } else { "Offert" };
+            format!(r##"<span class="ch-trial-tag ar-auto">{tag}</span>"##)
+        } else {
+            String::new()
+        };
+        let rside_meta_html = if !is_auth && !is_chapter_allowed {
+            let lock_ico = format!(
+                r##"<span class="ch-lock-ico" aria-hidden="true">{}</span>"##,
+                icon("lock", 13, "")
+            );
+            if ch_pct > 0 {
+                format!("{lock_ico}<span>{ch_pct}&nbsp;%</span>")
+            } else {
+                lock_ico
+            }
+        } else {
+            format!("<span>{ch_pct}&nbsp;%</span>")
         };
 
         let guide_html = if has_started && !mastery_rec.is_empty() {
@@ -517,11 +574,12 @@ fn render_learn_tab(
             r##"<li class="ch{open_cls}{guest_cls}" data-ch-id="{chid}"{prog_attr}>
               <span class="node" style="--p:{ch_pct}"><span>{num}</span></span>
               <button type="button" class="head" data-action="dash-toggle-chapter" data-ch="{chid}" aria-expanded="{is_open}">
-                <span>
+                <span class="head-main">
                   <span class="ttl">{title_html}</span>
+                  {ch_badge_html}
                 </span>
                 <span class="rside">
-                  <span>{ch_pct}&nbsp;%</span>
+                  {rside_meta_html}
                   {chev}
                 </span>
               </button>
@@ -548,7 +606,62 @@ fn render_learn_tab(
         );
     }
 
-    let is_ar = store.is_ar();
+    let guest_bar_html = if !is_auth {
+        let dir_attr = if is_ar { r#" dir="rtl""# } else { "" };
+        if let Some(ref claimed_title) = quota.claimed_ch_title {
+            let clean_t = math_engine::analyze::plain_title(claimed_title);
+            let (headline, sub, cta) = if is_ar {
+                (
+                    format!("الفصل المجاني المفعّل : « {} »", esc(&clean_t)),
+                    "الملخص والاختبار والتمارين متاحة بالكامل · فصل مجاني لكل مستوى.".to_string(),
+                    "فتح كل الفصول",
+                )
+            } else {
+                (
+                    format!("Chapitre offert actif : « {} »", esc(&clean_t)),
+                    "Cours, quiz et exercices complets · 1 chapitre offert par classe.".to_string(),
+                    "Tout débloquer",
+                )
+            };
+            format!(
+                r##"<div class="guest-quota-bar is-claimed" role="status"{dir_attr}>
+                  <span class="gq-pill" aria-label="1 chapitre utilisé sur 1">1/1</span>
+                  <div class="gq-copy">
+                    <strong class="ar-auto">{headline}</strong>
+                    <span class="ar-auto">{sub}</span>
+                  </div>
+                  <a class="gq-cta ar-auto" href="#/connexion" data-action="go-login">{cta}</a>
+                </div>"##
+            )
+        } else {
+            let (headline, sub, cta) = if is_ar {
+                (
+                    "تجربة مجانية · فصل واحد من اختيارك في هذا المستوى",
+                    "اختر أي فصل بحرية (الملخص، الاختبار وجميع التمارين مشمولة).",
+                    "تسجيل الدخول",
+                )
+            } else {
+                (
+                    "Accès sans compte · 1 chapitre au choix dans cette classe",
+                    "Choisissez librement n’importe quel chapitre (cours, quiz et exercices inclus).",
+                    "Se connecter",
+                )
+            };
+            format!(
+                r##"<div class="guest-quota-bar is-open" role="status"{dir_attr}>
+                  <span class="gq-pill" aria-label="0 chapitre utilisé sur 1">0/1</span>
+                  <div class="gq-copy">
+                    <strong class="ar-auto">{headline}</strong>
+                    <span class="ar-auto">{sub}</span>
+                  </div>
+                  <a class="gq-cta ar-auto" href="#/connexion" data-action="go-login">{cta}</a>
+                </div>"##
+            )
+        }
+    } else {
+        String::new()
+    };
+
     let prog_title = if is_ar { "البرنامج الدراسي :" } else { "Programme :" };
     let ch_pl = if chapters.len() > 1 { "s" } else { "" };
     let total_lbl = if is_ar {
@@ -557,7 +670,7 @@ fn render_learn_tab(
         format!("{} chapitre{ch_pl} · {}&nbsp;%", chapters.len(), avg_pct)
     };
     format!(
-        r##"<div class="sec sec--prog">
+        r##"{guest_bar_html}<div class="sec sec--prog">
             <h2 class="ar-auto">{prog_title}</h2>
             <span id="total" class="ar-auto">{total_lbl}</span>
           </div>
