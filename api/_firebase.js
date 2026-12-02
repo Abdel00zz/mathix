@@ -417,3 +417,56 @@ export async function fsQueryStudentSummaries(limitCount = 60) {
   }
   return out;
 }
+
+export async function fsDeleteDoc(docPath) {
+  if (!isServiceAccountConfigured()) return false;
+  const cleanPath = String(docPath).replace(/^\/+/, '');
+  const headers = await buildAuthHeaders('');
+  const url = withApiKey(`${getFsBase()}/${cleanPath}`, headers);
+  const res = await fetch(url, { method: 'DELETE', headers });
+  if (res.status === 404) return true;
+  if (!res.ok) {
+    throw new Error(`Firestore DELETE ${cleanPath} HTTP ${res.status}`);
+  }
+  return true;
+}
+
+/**
+ * Lit les dossiers d'une classe (sans index composite requis) pour les capteurs
+ * de pilotage, en limitant la réponse à 500 élèves.
+ */
+export async function fsQueryStudentsFull(limitCount = 300, classId = '') {
+  if (!isServiceAccountConfigured()) return null;
+  const headers = await buildAuthHeaders('');
+  const cid = String(classId || '').trim();
+  const structuredQuery = {
+    from: [{ collectionId: 'students' }],
+    ...(cid ? {
+      where: {
+        fieldFilter: {
+          field: { fieldPath: 'profile.classId' },
+          op: 'EQUAL',
+          value: { stringValue: cid },
+        },
+      },
+    } : {}),
+    limit: Math.min(500, Math.max(1, limitCount)),
+  };
+  const res = await fetch(`${getFsBase()}:runQuery`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ structuredQuery }),
+  });
+  if (!res.ok) {
+    throw new Error(`Firestore runQuery students full HTTP ${res.status}`);
+  }
+  const rows = await res.json();
+  if (!Array.isArray(rows)) return [];
+  const out = [];
+  for (const row of rows) {
+    if (!row?.document) continue;
+    const d = fromFirestoreDoc(row.document);
+    if (d) out.push(d);
+  }
+  return out;
+}

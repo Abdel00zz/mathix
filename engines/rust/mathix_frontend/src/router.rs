@@ -59,7 +59,7 @@ pub fn parse_route(
         let tab = segs
             .first()
             .map(|s| s.as_str())
-            .filter(|t| matches!(*t, "dashboard" | "stats" | "journal" | "studio" | "pilotage" | "contenu" | "users"))
+            .filter(|t| matches!(*t, "dashboard" | "stats" | "notifications" | "journal" | "studio" | "pilotage" | "contenu" | "users"))
             .unwrap_or("dashboard")
             .to_string();
         return Route::Admin { tab, query };

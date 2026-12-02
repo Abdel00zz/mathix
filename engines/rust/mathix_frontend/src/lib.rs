@@ -16,6 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Map, Value};
 
 use crate::html::{esc, format_class_short, icon};
+#[cfg(feature = "admin")]
+use crate::html::esc_attr;
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::{classify_transition, parse_route, Route};
 use crate::store::{
@@ -50,8 +52,8 @@ use crate::views::role::{needs_login_screen, render_login_screen, render_role_pi
 #[cfg(feature = "admin")]
 use crate::views::admin::{
     audit_classes_local, render_admin_content, render_admin_dashboard, render_admin_journal,
-    render_admin_login, render_admin_pilotage, render_admin_shell, render_admin_stats,
-    render_admin_users, render_media_modal, AdminState,
+    render_admin_login, render_admin_pilotage, render_admin_shell,
+    render_media_modal, AdminState,
 };
 #[cfg(feature = "admin")]
 use crate::views::studio::{render_live_preview, render_studio, StudioState};
@@ -193,6 +195,12 @@ impl App {
             "health-result" => self.op_health_result(req),
             #[cfg(feature = "admin")]
             "media-result" => self.op_media_result(req),
+            #[cfg(feature = "admin")]
+            "admin-student-detail-result" => self.op_admin_student_detail_result(req),
+            #[cfg(feature = "admin")]
+            "admin-class-sensors-result" => self.op_admin_class_sensors_result(req),
+            #[cfg(feature = "admin")]
+            "admin-user-mutate-result" => self.op_admin_user_mutate_result(req),
             "file-import" => self.op_file_import(req),
             "media-change" => {
                 self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(self.prefers_dark);
@@ -917,6 +925,9 @@ impl App {
                 effs.push(json!({ "type": "timer", "active": false }));
                 self.admin_state.tab = tab.clone();
                 self.admin_state.drawer_open = false;
+                if tab == "stats" {
+                    self.request_admin_pilot_sensors(effs);
+                }
                 if tab == "studio" {
                     if let Some(p) = query.get("path").filter(|s| !s.is_empty()) {
                         let clean = Self::canonical_path(p);
@@ -1628,6 +1639,27 @@ impl App {
                     }
                 }
             }
+
+            #[cfg(feature = "admin")]
+            if self.is_admin && self.admin_state.tab == "stats" {
+                let pilot_manifest = if self.admin_state.pilot_class_id.is_empty() {
+                    None
+                } else {
+                    Some(Self::canonical_path(&self.class_manifest_path(&self.admin_state.pilot_class_id)))
+                };
+                if id == "data/manifest.json" || pilot_manifest.as_deref() == Some(id.as_str()) {
+                    self.request_admin_pilot_sensors(&mut effs);
+                }
+            }
+            #[cfg(feature = "admin")]
+            if self.is_admin && self.admin_state.portfolio_student_id.is_some() && !self.admin_state.portfolio_loading {
+                if let Some(ref pcid) = self.admin_state.portfolio_class_id {
+                    let pf_manifest = Self::canonical_path(&self.class_manifest_path(pcid));
+                    if id == pf_manifest {
+                        self.push_admin_portfolio_modal(&mut effs);
+                    }
+                }
+            }
         } else {
             self.failed_paths.insert(id.clone());
         }
@@ -2060,10 +2092,27 @@ impl App {
                 }
                 let class_cache = self.build_admin_class_cache();
                 let panel = match self.admin_state.tab.as_str() {
-                    "users" => render_admin_users(&self.store),
+                    "users" => crate::views::admin_portfolio::render_admin_users_hub(
+                        &self.admin_state,
+                        &self.store,
+                        &self.classes,
+                        self.now_ms,
+                    ),
                     "pilotage" => render_admin_pilotage(&self.classes, &class_cache, &self.admin_state),
                     "contenu" => render_admin_content(&self.store, &self.admin_state),
-                    "stats" => render_admin_stats(&self.store),
+                    "stats" => crate::views::admin_portfolio::render_admin_pilot_panel(
+                        &self.admin_state,
+                        &self.store,
+                        &self.classes,
+                        &class_cache,
+                        self.now_ms,
+                    ),
+                    "notifications" => crate::views::admin_portfolio::render_admin_notifications_panel(
+                        &self.admin_state,
+                        &self.store,
+                        &self.classes,
+                        self.now_ms,
+                    ),
                     "journal" => render_admin_journal(&self.store, &self.admin_state.journal_filter),
                     "studio" => {
                         let cdoc = class_cache.get(&self.studio_state.class_id);
@@ -2088,6 +2137,71 @@ impl App {
             }
         }
         map
+    }
+
+    #[cfg(feature = "admin")]
+    fn request_admin_pilot_sensors(&mut self, effs: &mut Vec<Value>) {
+        if !self.store.admin_authed {
+            return;
+        }
+
+        let previous_cid = self.admin_state.pilot_class_id.clone();
+        let previous_chid = self.admin_state.pilot_chapter_id.clone();
+        let requested_cid = self.admin_state.pilot_class_id.clone();
+        let cid = if requested_cid.is_empty() {
+            self.classes.first().and_then(|c| c["id"].as_str()).map(str::to_string)
+        } else {
+            Some(requested_cid)
+        };
+        let Some(cid) = cid else { return };
+        self.admin_state.pilot_class_id = cid.clone();
+
+        let manifest_path = Self::canonical_path(&self.class_manifest_path(&cid));
+        let Some(class_doc) = self.get_doc(&manifest_path) else {
+            self.failed_paths.remove(&manifest_path);
+            self.queue_fetch(effs, &manifest_path, false);
+            return;
+        };
+
+        let chapters = class_doc["chapters"].as_array();
+        let configured_chapter = self.store.class_pilot(&cid)
+            .and_then(|p| p["chapterId"].as_str())
+            .map(str::to_string);
+        let selected_chapter = self.admin_state.pilot_chapter_id.clone();
+        let chapter_exists = |candidate: &str| chapters
+            .map(|chs| chs.iter().any(|ch| ch["id"].as_str() == Some(candidate)))
+            .unwrap_or(false);
+        let chid = if !selected_chapter.is_empty() && chapter_exists(&selected_chapter) {
+            selected_chapter
+        } else if let Some(ch) = configured_chapter.filter(|ch| chapter_exists(ch)) {
+            ch
+        } else {
+            chapters
+                .and_then(|chs| chs.first())
+                .and_then(|ch| ch["id"].as_str())
+                .unwrap_or("")
+                .to_string()
+        };
+        if chid.is_empty() {
+            self.admin_state.pilot_sensors_records.clear();
+            self.admin_state.pilot_sensors_loading = false;
+            self.admin_state.pilot_sensors_error = None;
+            return;
+        }
+
+        let changed_target = previous_cid != cid || previous_chid != chid;
+        self.admin_state.pilot_chapter_id = chid.clone();
+        if changed_target {
+            self.admin_state.pilot_sensors_records.clear();
+            self.admin_state.pilot_sensors_updated_at = None;
+        }
+        self.admin_state.pilot_sensors_loading = true;
+        self.admin_state.pilot_sensors_error = None;
+        effs.push(json!({
+            "type": "admin-fetch-class-sensors",
+            "classId": cid,
+            "chapterId": chid,
+        }));
     }
 
     fn op_tick(&mut self, req: &Value) -> Value {
@@ -2243,10 +2357,38 @@ impl App {
         }
     }
 
+    /// Recharge le quiz actif lorsqu'une publication Studio (`overrides`) arrive en direct.
+    fn reload_active_route_for_overrides(&mut self) {
+        self.quiz_loaded_key.clear();
+        match self.current_route.clone() {
+            Route::Quiz { class_id, chapter_id, path } => {
+                let canon = Self::canonical_path(&path);
+                if let Some(doc) = self.get_doc(&canon) {
+                    self.quiz_state.init_from_doc(&class_id, &chapter_id, &doc, false, "", "");
+                    self.quiz_state.set_source_path(&canon);
+                    self.quiz_loaded_key = format!("quiz::{class_id}::{chapter_id}::{path}");
+                }
+            }
+            Route::Concours { class_id, school_id, mode, path, theme } => {
+                self.try_init_concours_quiz(&class_id, &school_id, &mode, path.as_deref(), theme.as_deref());
+            }
+            _ => {}
+        }
+    }
+
     fn op_storage_sync(&mut self, req: &Value) -> Value {
         let key = req["key"].as_str().unwrap_or("");
         let val = req["value"].as_str();
+        let prev_overrides = if key == crate::store::KEY_OVERRIDES {
+            Some(self.store.overrides.clone())
+        } else {
+            None
+        };
         self.store.apply_storage_sync(key, val);
+        let overrides_changed = prev_overrides
+            .as_ref()
+            .map(|prev| *prev != self.store.overrides)
+            .unwrap_or(false);
         let mut effs = Vec::new();
         self.push_shell_sync(&mut effs);
         if key == crate::store::KEY_CONFIG {
@@ -2258,6 +2400,13 @@ impl App {
                 self.redirect_guest_to_login(&gate_msg, &mut effs, true);
                 return json!({ "ok": true, "effects": effs });
             }
+        }
+        if overrides_changed && !self.is_admin {
+            self.reload_active_route_for_overrides();
+            if !matches!(self.current_route, Route::Login { .. }) {
+                self.render_current_route(&mut effs, "none");
+            }
+            return json!({ "ok": true, "effects": effs });
         }
         let allow_rerender = !matches!(
             self.current_route,
@@ -2278,15 +2427,24 @@ impl App {
 
     fn op_cloud_sync_apply(&mut self, req: &Value) -> Value {
         let mut effs = Vec::new();
+        let prev_overrides = self.store.overrides.clone();
         let (changed, mut seffs) = if self.is_admin {
             self.store.apply_cloud_admin(req)
         } else {
             self.store.apply_cloud_student(req)
         };
+        let overrides_changed = self.store.overrides != prev_overrides;
         effs.append(&mut seffs);
         #[cfg(feature = "admin")]
         if self.is_admin {
             self.admin_state.last_sync_at = Some(self.now_ms);
+            if changed && self.admin_state.tab == "stats" {
+                self.request_admin_pilot_sensors(&mut effs);
+            }
+        }
+
+        if overrides_changed && !self.is_admin {
+            self.reload_active_route_for_overrides();
         }
 
         let allow_rerender = if self.is_admin {
@@ -2298,9 +2456,12 @@ impl App {
             {
                 false
             }
+        } else if overrides_changed {
+            // Une publication Studio a changé : toujours rafraîchir le contenu actif (Révision, Quiz, Exercice, Dashboard)
+            !matches!(self.current_route, Route::Login { .. })
         } else {
             // Ne jamais remonter le DOM sur une fiche de révision, un exercice, un examen, un quiz ou la connexion
-            // afin de ne jamais refermer les blocs <details> ouverts par l'élève.
+            // lors d'une simple synchro de progression afin de ne jamais refermer les blocs <details> ouverts.
             !matches!(
                 self.current_route,
                 Route::Login { .. }
@@ -2443,6 +2604,9 @@ impl App {
         if authenticated {
             effs.push(json!({ "type": "cloud-sync-pull", "force": true }));
             effs.push(json!({ "type": "health-fetch" }));
+            if self.admin_state.tab == "stats" {
+                self.request_admin_pilot_sensors(&mut effs);
+            }
         }
         self.render_current_route(&mut effs, "none");
         json!({ "ok": true, "effects": effs })
@@ -2478,6 +2642,9 @@ impl App {
                 effs.push(self.store.push_activity("admin-login", "Connexion console administration", "admin", self.now_ms));
                 effs.push(json!({ "type": "cloud-sync-pull", "force": true }));
                 effs.push(json!({ "type": "health-fetch" }));
+                if self.admin_state.tab == "stats" {
+                    self.request_admin_pilot_sensors(&mut effs);
+                }
             }
         } else {
             self.store.admin_authed = false;
@@ -2533,6 +2700,102 @@ impl App {
         } else {
             let err = req["error"].as_str().unwrap_or("Impossible de charger la médiathèque.");
             effs.push(json!({ "type": "toast", "message": err, "tone": "err" }));
+        }
+        json!({ "ok": true, "effects": effs })
+    }
+
+    #[cfg(feature = "admin")]
+    fn push_admin_portfolio_modal(&self, effs: &mut Vec<Value>) {
+        let class_cache = self.build_admin_class_cache();
+        let (title, subtitle, body, footer, _) = crate::views::admin_portfolio::render_student_portfolio_modal(
+            &self.admin_state,
+            &self.store,
+            &class_cache,
+            self.now_ms,
+        );
+        effs.push(json!({
+            "type": "modal",
+            "open": true,
+            "wide": true,
+            "portfolio": true,
+            "preserveScroll": true,
+            "title": title,
+            "subtitle": subtitle,
+            "body": body,
+            "footer": footer,
+        }));
+    }
+
+    #[cfg(feature = "admin")]
+    fn op_admin_student_detail_result(&mut self, req: &Value) -> Value {
+        let sid = req["studentId"].as_str().unwrap_or("");
+        if self.admin_state.portfolio_student_id.as_deref() != Some(sid) {
+            return json!({ "ok": true, "effects": [] });
+        }
+        self.admin_state.portfolio_loading = false;
+        let mut effs = Vec::new();
+        if req["ok"].as_bool().unwrap_or(false) {
+            let rec = req.get("record").filter(|v| v.is_object()).cloned();
+            if let Some(ref r) = rec {
+                if let Some(rcid) = r["profile"]["classId"].as_str().filter(|s| !s.is_empty()) {
+                    self.admin_state.portfolio_class_id = Some(rcid.to_string());
+                    let mp = self.class_manifest_path(rcid);
+                    self.queue_fetch(&mut effs, &mp, false);
+                }
+            }
+            self.admin_state.portfolio_record = rec;
+            self.admin_state.portfolio_error = None;
+        } else {
+            self.admin_state.portfolio_record = None;
+            self.admin_state.portfolio_error = Some(
+                req["error"].as_str().unwrap_or("Dossier élève indisponible.").to_string(),
+            );
+        }
+        self.push_admin_portfolio_modal(&mut effs);
+        json!({ "ok": true, "effects": effs })
+    }
+
+    #[cfg(feature = "admin")]
+    fn op_admin_class_sensors_result(&mut self, req: &Value) -> Value {
+        let cid = req["classId"].as_str().unwrap_or("");
+        let chid = req["chapterId"].as_str().unwrap_or("");
+        if self.admin_state.tab != "stats"
+            || self.admin_state.pilot_class_id != cid
+            || self.admin_state.pilot_chapter_id != chid
+        {
+            return json!({ "ok": true, "effects": [] });
+        }
+
+        self.admin_state.pilot_sensors_loading = false;
+        if req["ok"].as_bool().unwrap_or(false) {
+            self.admin_state.pilot_sensors_records = req["records"].as_array().cloned().unwrap_or_default();
+            self.admin_state.pilot_sensors_error = None;
+            self.admin_state.pilot_sensors_updated_at = Some(self.now_ms);
+        } else {
+            self.admin_state.pilot_sensors_records.clear();
+            self.admin_state.pilot_sensors_error = Some(
+                req["error"].as_str().unwrap_or("Impossible de charger les données de la classe.").to_string(),
+            );
+            self.admin_state.pilot_sensors_updated_at = None;
+        }
+        let mut effs = Vec::new();
+        self.render_current_route(&mut effs, "none");
+        json!({ "ok": true, "effects": effs })
+    }
+
+    #[cfg(feature = "admin")]
+    fn op_admin_user_mutate_result(&mut self, req: &Value) -> Value {
+        let mut effs = Vec::new();
+        if req["ok"].as_bool().unwrap_or(false) {
+            let act = req["adminAction"].as_str().unwrap_or("");
+            let msg = match act {
+                "user-set-password" => "Mot de passe mis à jour avec succès",
+                "user-delete" => "Compte supprimé du serveur",
+                _ => "Compte mis à jour",
+            };
+            effs.push(json!({ "type": "modal", "open": false }));
+            effs.push(json!({ "type": "toast", "message": msg, "tone": "ok" }));
+            self.render_current_route(&mut effs, "none");
         }
         json!({ "ok": true, "effects": effs })
     }
@@ -2964,6 +3227,11 @@ impl App {
             "modal-close" => {
                 self.orient_state.open = false;
                 self.help_open = false;
+                #[cfg(feature = "admin")]
+                {
+                    self.admin_state.portfolio_student_id = None;
+                    self.admin_state.portfolio_loading = false;
+                }
                 self.push_shell_sync(&mut effs);
                 effs.push(json!({ "type": "modal", "open": false }));
             }
@@ -4303,7 +4571,86 @@ impl App {
                     let mp = self.class_manifest_path(&cid);
                     self.queue_fetch(effs, &mp, false);
                 }
+                if tab == "stats" {
+                    self.request_admin_pilot_sensors(effs);
+                }
                 self.render_current_route(effs, "none");
+            }
+            "admin-pilot-class" => {
+                self.admin_state.pilot_class_id = value.trim().to_string();
+                self.admin_state.pilot_chapter_id.clear();
+                self.admin_state.pilot_sensors_records.clear();
+                self.admin_state.pilot_sensors_updated_at = None;
+                self.request_admin_pilot_sensors(effs);
+                self.render_current_route(effs, "none");
+            }
+            "admin-pilot-chapter" => {
+                self.admin_state.pilot_chapter_id = value.trim().to_string();
+                self.admin_state.pilot_sensors_records.clear();
+                self.admin_state.pilot_sensors_updated_at = None;
+                self.request_admin_pilot_sensors(effs);
+                self.render_current_route(effs, "none");
+            }
+            "admin-pilot-refresh-sensors" => {
+                self.request_admin_pilot_sensors(effs);
+                self.render_current_route(effs, "none");
+            }
+            "admin-pilot-save" => {
+                let cid = data["classId"].as_str().filter(|s| !s.is_empty())
+                    .unwrap_or(self.admin_state.pilot_class_id.as_str()).to_string();
+                let chid = data["chapterId"].as_str().unwrap_or("").trim().to_string();
+                if cid.is_empty() || chid.is_empty() {
+                    effs.push(json!({ "type": "toast", "message": "Choisissez une classe et un chapitre avant d’enregistrer.", "tone": "warn" }));
+                    return;
+                }
+                let chapter_title = self
+                    .get_doc(&Self::canonical_path(&self.class_manifest_path(&cid)))
+                    .and_then(|doc| doc["chapters"].as_array().cloned())
+                    .and_then(|chs| chs.into_iter().find(|ch| ch["id"].as_str() == Some(chid.as_str())))
+                    .and_then(|ch| ch["title"].as_str().map(str::to_string))
+                    .unwrap_or_else(|| chid.clone());
+                let exercises: Vec<Value> = data["exercisesCsv"].as_str().unwrap_or("")
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|id| !id.is_empty())
+                    .map(|id| json!({ "id": id }))
+                    .collect();
+                let quiz_asap = data["quizAsap"].as_bool().unwrap_or_else(|| data["quizAsap"].as_str() == Some("1"));
+                let pilot = json!({
+                    "chapterId": chid,
+                    "chapterTitle": chapter_title,
+                    "deadline": data["deadline"].as_str().unwrap_or("").trim(),
+                    "note": data["note"].as_str().unwrap_or("").trim(),
+                    "quizAsap": quiz_asap,
+                    "exercises": exercises,
+                    "updatedAt": self.now_ms,
+                });
+                self.admin_state.pilot_class_id = cid.clone();
+                self.admin_state.pilot_chapter_id = chid;
+                self.admin_state.pilot_sensors_records.clear();
+                self.admin_state.pilot_sensors_updated_at = None;
+                effs.push(self.store.set_config_pilot(&cid, pilot));
+                effs.push(json!({ "type": "cloud-push-now" }));
+                effs.push(self.store.push_activity("pilotage", &format!("Suivi pédagogique mis à jour pour {cid}"), "admin", self.now_ms));
+                effs.push(json!({ "type": "toast", "message": "Suivi de classe enregistré", "tone": "ok" }));
+                self.request_admin_pilot_sensors(effs);
+                self.render_current_route(effs, "none");
+            }
+            "admin-pilot-remove" => {
+                let cid = data["class"].as_str().unwrap_or(&self.admin_state.pilot_class_id).to_string();
+                if !cid.is_empty() {
+                    effs.push(self.store.remove_config_pilot(&cid));
+                    effs.push(json!({ "type": "cloud-push-now" }));
+                    effs.push(self.store.push_activity("pilotage", &format!("Suivi pédagogique retiré pour {cid}"), "admin", self.now_ms));
+                    if self.admin_state.pilot_class_id == cid {
+                        self.admin_state.pilot_chapter_id.clear();
+                        self.admin_state.pilot_sensors_records.clear();
+                        self.admin_state.pilot_sensors_updated_at = None;
+                    }
+                    effs.push(json!({ "type": "toast", "message": "Suivi de classe retiré", "tone": "ok" }));
+                    self.request_admin_pilot_sensors(effs);
+                    self.render_current_route(effs, "none");
+                }
             }
             "admin-toggle-sb" => {
                 self.toggle_admin_sidebar(effs);
@@ -4391,13 +4738,32 @@ impl App {
                 let p = data["path"].as_str().unwrap_or("");
                 let mut oe = self.store.remove_override(p, self.now_ms);
                 effs.append(&mut oe);
+                effs.push(json!({ "type": "cloud-push-now" }));
                 effs.push(json!({ "type": "toast", "message": "Publication supprimée", "tone": "ok" }));
                 self.render_current_route(effs, "none");
             }
             "admin-ov-clear" => {
                 let mut oe = self.store.clear_overrides(self.now_ms);
                 effs.append(&mut oe);
+                effs.push(json!({ "type": "cloud-push-now" }));
                 effs.push(json!({ "type": "toast", "message": "Toutes les publications annulées", "tone": "ok" }));
+                self.render_current_route(effs, "none");
+            }
+            "admin-users-search" => {
+                self.admin_state.user_search = value.to_string();
+                self.render_current_route(effs, "none");
+            }
+            "admin-users-role" => {
+                self.admin_state.user_role_filter = data["role"].as_str().unwrap_or("all").to_string();
+                self.render_current_route(effs, "none");
+            }
+            "admin-users-class" => {
+                self.admin_state.user_class_filter = value.to_string();
+                self.render_current_route(effs, "none");
+            }
+            "admin-users-sort" => {
+                self.admin_state.user_sort_key = value.to_string();
+                self.admin_state.user_sort_dir = if value == "name" { "asc".into() } else { "desc".into() };
                 self.render_current_route(effs, "none");
             }
             "admin-user-status" => {
@@ -4413,31 +4779,230 @@ impl App {
                     }
                 }
                 effs.push(storage_effect(crate::store::KEY_USERS, &self.store.users));
+                effs.push(json!({
+                    "type": "admin-user-mutate",
+                    "adminAction": "user-update",
+                    "accountId": id,
+                    "patch": { "status": status }
+                }));
                 effs.push(self.store.push_activity("user-status", &format!("Compte {id} → {status}"), "admin", self.now_ms));
                 self.render_current_route(effs, "none");
+            }
+            "admin-open-user-config" => {
+                let id = data["id"].as_str().unwrap_or("");
+                let unified = json_engine::portfolio::op_unify_admin_users(&json!({
+                    "users": &self.store.users,
+                    "studentsSummary": &self.store.students_summary,
+                    "query": "",
+                    "roleFilter": "all",
+                    "classFilter": "",
+                    "sortKey": "name",
+                    "sortDir": "asc",
+                    "nowMs": self.now_ms,
+                }));
+                let rows = unified["rows"].as_array().cloned().unwrap_or_default();
+                let profs: Vec<Value> = rows
+                    .iter()
+                    .filter(|u| u["role"].as_str() == Some("prof"))
+                    .cloned()
+                    .collect();
+                if let Some(user) = rows.iter().find(|u| u["id"].as_str() == Some(id) || u["studentId"].as_str() == Some(id)) {
+                    let (title, subtitle, body, footer) =
+                        crate::views::admin_portfolio::render_user_config_modal(user, &self.classes, &profs);
+                    effs.push(json!({
+                        "type": "modal",
+                        "open": true,
+                        "wide": false,
+                        "portfolio": false,
+                        "title": title,
+                        "subtitle": subtitle,
+                        "body": body,
+                        "footer": footer
+                    }));
+                }
+            }
+            "admin-user-config-save" => {
+                let id = data["accountId"].as_str().unwrap_or("").trim();
+                let name = data["name"].as_str().unwrap_or("").trim();
+                let cid = data["classId"].as_str().unwrap_or("").trim();
+                let role = data["role"].as_str().unwrap_or("student").trim();
+                let status = data["status"].as_str().unwrap_or("approved").trim();
+                let prof_id = data["profId"].as_str().unwrap_or("").trim();
+                let school = data["school"].as_str().unwrap_or("").trim();
+                if !id.is_empty() && !name.is_empty() {
+                    let mut found = false;
+                    if let Some(arr) = self.store.users.as_array_mut() {
+                        for u in arr.iter_mut() {
+                            if u["id"].as_str() == Some(id) {
+                                if let Some(m) = u.as_object_mut() {
+                                    m.insert("name".into(), json!(name));
+                                    m.insert("classId".into(), json!(cid));
+                                    m.insert("role".into(), json!(role));
+                                    m.insert("status".into(), json!(status));
+                                    m.insert("profId".into(), json!(prof_id));
+                                    m.insert("school".into(), json!(school));
+                                }
+                                found = true;
+                            }
+                        }
+                        if !found {
+                            arr.insert(0, json!({
+                                "id": id,
+                                "name": name,
+                                "classId": cid,
+                                "role": role,
+                                "status": status,
+                                "profId": prof_id,
+                                "school": school,
+                                "createdAt": self.now_ms
+                            }));
+                        }
+                    }
+                    effs.push(storage_effect(crate::store::KEY_USERS, &self.store.users));
+                    effs.push(json!({
+                        "type": "admin-user-mutate",
+                        "adminAction": "user-update",
+                        "accountId": id,
+                        "patch": {
+                            "name": name,
+                            "classId": cid,
+                            "role": role,
+                            "status": status,
+                            "profId": prof_id,
+                            "school": school
+                        }
+                    }));
+                    effs.push(json!({ "type": "modal", "open": false }));
+                    effs.push(json!({ "type": "toast", "message": "Configuration enregistrée", "tone": "ok" }));
+                    self.render_current_route(effs, "none");
+                }
+            }
+            "admin-user-set-password" => {
+                let id = data["accountId"].as_str().unwrap_or("").trim();
+                let phone = data["phone"].as_str().unwrap_or("").trim();
+                let new_pass = data["newPassword"].as_str().unwrap_or("");
+                if new_pass.len() < 6 {
+                    effs.push(json!({ "type": "toast", "message": "Le mot de passe doit contenir au moins 6 caractères.", "tone": "warn" }));
+                } else {
+                    effs.push(json!({
+                        "type": "admin-user-mutate",
+                        "adminAction": "user-set-password",
+                        "accountId": id,
+                        "phone": phone,
+                        "newPassword": new_pass
+                    }));
+                }
+            }
+            "admin-open-portfolio" => {
+                let sid = data["student"].as_str().unwrap_or("").trim().to_string();
+                if sid.is_empty() { return; }
+                let cid = data["class"].as_str().unwrap_or("").trim().to_string();
+                self.admin_state.portfolio_student_id = Some(sid.clone());
+                self.admin_state.portfolio_class_id = if cid.is_empty() { None } else { Some(cid.clone()) };
+                self.admin_state.portfolio_record = None;
+                self.admin_state.portfolio_error = None;
+                self.admin_state.portfolio_tab = "cours".into();
+                self.admin_state.portfolio_chapter_key = None;
+                self.admin_state.portfolio_loading = sid != "__local__";
+                if !cid.is_empty() {
+                    let mp = self.class_manifest_path(&cid);
+                    self.queue_fetch(effs, &mp, false);
+                }
+                if sid != "__local__" {
+                    effs.push(json!({ "type": "admin-fetch-student-detail", "studentId": sid }));
+                }
+                self.push_admin_portfolio_modal(effs);
+            }
+            "admin-pf-refresh" => {
+                if let Some(sid) = self.admin_state.portfolio_student_id.clone().filter(|s| s != "__local__") {
+                    self.admin_state.portfolio_loading = true;
+                    self.admin_state.portfolio_error = None;
+                    effs.push(json!({ "type": "admin-fetch-student-detail", "studentId": sid }));
+                    self.push_admin_portfolio_modal(effs);
+                }
+            }
+            "admin-pf-tab" => {
+                self.admin_state.portfolio_tab = data["tab"].as_str().unwrap_or("cours").to_string();
+                self.push_admin_portfolio_modal(effs);
+            }
+            "admin-pf-ch" => {
+                self.admin_state.portfolio_chapter_key = data["key"].as_str().map(str::to_string);
+                self.push_admin_portfolio_modal(effs);
+            }
+            "admin-pf-copy-report" => {
+                let cache = self.build_admin_class_cache();
+                if let Some(pf) = crate::views::admin_portfolio::compute_active_portfolio(
+                    &self.admin_state, &self.store, &cache, self.now_ms,
+                ) {
+                    let text = pf["reportText"].as_str().unwrap_or("");
+                    if !text.is_empty() {
+                        effs.push(json!({ "type": "copy-text", "text": text }));
+                        effs.push(json!({ "type": "toast", "message": "Relevé copié dans le presse-papiers", "tone": "ok" }));
+                    }
+                }
+            }
+            "admin-pf-notify" => {
+                let sid = data["student"].as_str().unwrap_or("");
+                let name = data["name"].as_str().unwrap_or("Élève");
+                let cid = data["class"].as_str().unwrap_or("");
+                let body = format!(
+                    r##"<form data-action="admin-send-notif" class="adm-cfg-form">
+                      <input type="hidden" name="targetStudent" value="{}" />
+                      <input type="hidden" name="classId" value="{}" />
+                      <label class="fld">Titre<input class="inp" name="title" maxlength="90" value="Suivi de votre progression" required /></label>
+                      <label class="fld">Message<textarea class="inp" name="body" rows="4" maxlength="260" placeholder="Votre professeur vous adresse un message…" required></textarea></label>
+                      <label class="fld">Priorité<select class="inp" name="priority"><option value="normal">Normale</option><option value="high">Prioritaire</option></select></label>
+                      <div class="adm-modal-actions"><button type="button" class="btn" data-action="modal-close">Annuler</button><button class="btn primary" type="submit">Envoyer à {}</button></div>
+                    </form>"##,
+                    esc_attr(sid), esc_attr(cid), esc(name)
+                );
+                effs.push(json!({ "type": "modal", "open": true, "wide": false, "portfolio": false, "title": "Écrire à l’élève", "subtitle": name, "body": body, "footer": "" }));
             }
             "admin-user-del" => {
                 let id = data["id"].as_str().unwrap_or("");
                 if let Some(arr) = self.store.users.as_array_mut() {
                     arr.retain(|u| u["id"].as_str() != Some(id));
                 }
+                if let Some(arr) = self.store.students_summary.as_array_mut() {
+                    arr.retain(|s| s["studentId"].as_str() != Some(id));
+                }
                 effs.push(storage_effect(crate::store::KEY_USERS, &self.store.users));
+                effs.push(json!({
+                    "type": "admin-user-mutate",
+                    "adminAction": "user-delete",
+                    "accountId": id
+                }));
                 self.render_current_route(effs, "none");
             }
             "admin-add-user-modal" => {
-                let body = r#"<form id="adm-new-user" data-action="admin-add-user-submit">
-                  <label class="fld">Nom complet<input name="name" required placeholder="Ex. Nadia Bennani" /></label>
-                  <label class="fld">Téléphone<input name="phone" placeholder="06 00 00 00 00" /></label>
-                  <label class="fld">Classe<input name="classId" value="2eme-bac-sc-math" /></label>
-                  <label class="fld">Rôle<select name="role"><option value="student">Élève</option><option value="prof">Professeur</option></select></label>
-                  <div class="row" style="margin-top:16px">
-                    <button type="button" class="btn" data-action="modal-close">Annuler</button>
-                    <button type="submit" class="btn primary">Créer</button>
-                  </div>
-                </form>"#;
+                let cls_opts: String = self
+                    .classes
+                    .iter()
+                    .map(|c| {
+                        let cid = c["id"].as_str().unwrap_or("");
+                        let ct = c["title"].as_str().unwrap_or(cid);
+                        format!(r##"<option value="{}">{}</option>"##, esc_attr(cid), esc(ct))
+                    })
+                    .collect();
+                let body = format!(
+                    r##"<form id="adm-new-user" data-action="admin-add-user-submit" class="adm-cfg-form">
+                      <label class="fld">Nom complet<input class="inp" name="name" required placeholder="Ex. Nadia Bennani" /></label>
+                      <label class="fld">Téléphone<input class="inp" name="phone" placeholder="06 00 00 00 00" /></label>
+                      <div class="adm-cfg-grid">
+                        <label class="fld">Classe<select class="inp" name="classId">{cls_opts}</select></label>
+                        <label class="fld">Rôle<select class="inp" name="role"><option value="student">Élève</option><option value="prof">Professeur</option></select></label>
+                      </div>
+                      <div class="row" style="margin-top:16px">
+                        <button type="button" class="btn" data-action="modal-close">Annuler</button>
+                        <button type="submit" class="btn primary">Créer</button>
+                      </div>
+                    </form>"##
+                );
                 effs.push(json!({
                     "type": "modal",
                     "open": true,
+                    "wide": false,
+                    "portfolio": false,
                     "title": "Nouveau compte",
                     "subtitle": "Ajouter un élève ou un professeur",
                     "body": body,
@@ -4448,17 +5013,22 @@ impl App {
                 let name = data["name"].as_str().unwrap_or("").trim();
                 if !name.is_empty() {
                     let uid = format!("u-{}", self.now_ms);
+                    let phone = data["phone"].as_str().unwrap_or("—").trim();
+                    let cid = data["classId"].as_str().unwrap_or("2eme-bac-sc-math").trim();
+                    let role = data["role"].as_str().unwrap_or("student").trim();
                     if let Some(arr) = self.store.users.as_array_mut() {
                         arr.insert(0, json!({
                             "id": uid,
                             "name": name,
-                            "phone": data["phone"].as_str().unwrap_or("—"),
-                            "classId": data["classId"].as_str().unwrap_or("2eme-bac-sc-math"),
-                            "role": data["role"].as_str().unwrap_or("student"),
-                            "status": "approved"
+                            "phone": if phone.is_empty() { "—" } else { phone },
+                            "classId": cid,
+                            "role": role,
+                            "status": "approved",
+                            "createdAt": self.now_ms
                         }));
                     }
                     effs.push(storage_effect(crate::store::KEY_USERS, &self.store.users));
+                    effs.push(json!({ "type": "cloud-push-now" }));
                     effs.push(json!({ "type": "modal", "open": false }));
                     effs.push(json!({ "type": "toast", "message": "Compte ajouté", "tone": "ok" }));
                     self.render_current_route(effs, "none");
@@ -4466,13 +5036,36 @@ impl App {
             }
             "admin-free-mode" => {
                 effs.push(self.store.set_config_free_mode(checked));
+                effs.push(json!({ "type": "cloud-push-now" }));
                 effs.push(self.store.push_activity("free-mode", if checked { "Mode libre global activé" } else { "Mode libre global désactivé" }, "admin", self.now_ms));
                 self.render_current_route(effs, "none");
+            }
+            "admin-notif-subtab" => {
+                self.admin_state.notif_subtab = data["sub"].as_str().unwrap_or("send").to_string();
+                self.render_current_route(effs, "none");
+            }
+            "admin-notif-clear-target" => {
+                self.admin_state.notif_target_student.clear();
+                self.admin_state.notif_target_student_name.clear();
+                self.render_current_route(effs, "none");
+            }
+            "admin-notif-reuse" => {
+                let idx = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                let hist = self.store.announcement_history();
+                if let Some(item) = hist.get(idx) {
+                    self.admin_state.notif_prefill_title = item["title"].as_str().unwrap_or("").to_string();
+                    self.admin_state.notif_prefill_body = item["body"].as_str().unwrap_or("").to_string();
+                    self.admin_state.notif_prefill_class = item["classId"].as_str().unwrap_or("").to_string();
+                    self.admin_state.notif_subtab = "send".into();
+                    self.render_current_route(effs, "none");
+                }
             }
             "admin-send-notif" => {
                 let title = data["title"].as_str().unwrap_or("").trim();
                 let body = data["body"].as_str().unwrap_or("").trim();
                 let target_cls = data["classId"].as_str().unwrap_or("").trim();
+                let target_student = data["targetStudent"].as_str().unwrap_or("").trim();
+                let priority = data["priority"].as_str().unwrap_or("high").trim();
                 if title.is_empty() && body.is_empty() {
                     effs.push(json!({ "type": "toast", "message": "Saisissez un titre ou un message à diffuser.", "tone": "warn" }));
                 } else {
@@ -4482,19 +5075,38 @@ impl App {
                     } else {
                         format!("#/eleve/{target_cls}")
                     };
-                    effs.push(self.store.set_config_announcement(final_title, body, target_cls, &target_url, self.now_ms));
+                    effs.push(self.store.set_config_announcement_ext(
+                        final_title,
+                        body,
+                        target_cls,
+                        target_student,
+                        priority,
+                        &target_url,
+                        self.now_ms,
+                    ));
+                    effs.push(json!({ "type": "cloud-push-now" }));
                     let log_msg = if body.is_empty() {
                         format!("Notification diffusée : {final_title}")
                     } else {
                         format!("Notification diffusée : {final_title} — {body}")
                     };
                     effs.push(self.store.push_activity("announcement", &log_msg, "admin", self.now_ms));
-                    effs.push(json!({ "type": "toast", "message": "Notification diffusée aux élèves", "tone": "ok" }));
+                    self.admin_state.notif_prefill_title.clear();
+                    self.admin_state.notif_prefill_body.clear();
+                    self.admin_state.notif_target_student.clear();
+                    self.admin_state.notif_target_student_name.clear();
+                    effs.push(json!({ "type": "modal", "open": false }));
+                    effs.push(json!({
+                        "type": "toast",
+                        "message": if target_student.is_empty() { "Notification diffusée aux élèves" } else { "Message envoyé à l’élève" },
+                        "tone": "ok"
+                    }));
                     self.render_current_route(effs, "none");
                 }
             }
             "admin-clear-notif" => {
                 effs.push(self.store.clear_config_announcement());
+                effs.push(json!({ "type": "cloud-push-now" }));
                 effs.push(self.store.push_activity("announcement", "Annonce active effacée", "admin", self.now_ms));
                 effs.push(json!({ "type": "toast", "message": "Annonce effacée", "tone": "ok" }));
                 self.render_current_route(effs, "none");
@@ -4505,8 +5117,12 @@ impl App {
                 if let Some(e) = self.store.mark_sticky(cid, chid, "quiz") { effs.push(e); }
                 if let Some(e) = self.store.mark_sticky(cid, chid, "exercises") { effs.push(e); }
                 effs.push(self.store.set_config_unlock_chapter(cid, chid));
+                effs.push(json!({ "type": "cloud-push-now" }));
                 effs.push(self.store.push_activity("chapter-unlock", &format!("Chapitre {cid}/{chid} débloqué"), "admin", self.now_ms));
                 effs.push(json!({ "type": "toast", "message": format!("Chapitre {chid} débloqué pour les élèves"), "tone": "ok" }));
+                if self.admin_state.portfolio_student_id.is_some() {
+                    self.push_admin_portfolio_modal(effs);
+                }
                 self.render_current_route(effs, "none");
             }
             "admin-journal-filter" => {
@@ -4570,13 +5186,19 @@ impl App {
                 if let Some(ref mut doc) = self.studio_state.draft_doc {
                     match action {
                         "studio-rev-title" => {
-                            if let Some(h) = doc.get_mut("header").and_then(Value::as_object_mut) {
-                                h.insert("title".into(), json!(value));
+                            if let Some(root) = doc.as_object_mut() {
+                                let hdr = root.entry("header".to_string()).or_insert_with(|| json!({}));
+                                if let Some(h) = hdr.as_object_mut() {
+                                    h.insert("title".into(), json!(value));
+                                }
                             }
                         }
                         "studio-rev-sub" => {
-                            if let Some(h) = doc.get_mut("header").and_then(Value::as_object_mut) {
-                                h.insert("subtitle".into(), json!(value));
+                            if let Some(root) = doc.as_object_mut() {
+                                let hdr = root.entry("header".to_string()).or_insert_with(|| json!({}));
+                                if let Some(h) = hdr.as_object_mut() {
+                                    h.insert("subtitle".into(), json!(value));
+                                }
                             }
                         }
                         "studio-rev-sec-title" => {
@@ -4596,7 +5218,19 @@ impl App {
                             let si = data["si"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                             let bi = data["bi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                             if let Some(blk) = doc.get_mut("sections").and_then(Value::as_array_mut).and_then(|a| a.get_mut(si)).and_then(|s| s.get_mut("blocks")).and_then(Value::as_array_mut).and_then(|b| b.get_mut(bi)).and_then(Value::as_object_mut) {
-                                blk.insert("content".into(), json!(value));
+                                let keep_array = blk.get("content").map(Value::is_array).unwrap_or(false)
+                                    || blk.get("type").and_then(Value::as_str) == Some("cela_permet_de");
+                                if keep_array {
+                                    let items: Vec<Value> = value
+                                        .lines()
+                                        .map(str::trim)
+                                        .filter(|l| !l.is_empty())
+                                        .map(|l| json!(l))
+                                        .collect();
+                                    blk.insert("content".into(), Value::Array(items));
+                                } else {
+                                    blk.insert("content".into(), json!(value));
+                                }
                             }
                         }
                         _ => {}
@@ -4607,7 +5241,7 @@ impl App {
                     effs.push(json!({ "type": "patch", "selector": "#st-live-preview", "html": prev_html }));
                 }
             }
-            "studio-quiz-title" | "studio-quiz-prompt" | "studio-quiz-exp" => {
+            "studio-quiz-title" | "studio-quiz-prompt" | "studio-quiz-exp" | "studio-quiz-opt-text" | "studio-quiz-opt-correct" | "studio-quiz-bool" | "studio-quiz-answer" => {
                 if let Some(ref mut doc) = self.studio_state.draft_doc {
                     match action {
                         "studio-quiz-title" => {
@@ -4617,12 +5251,54 @@ impl App {
                             let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                             if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
                                 q.insert("prompt".into(), json!(value));
+                                q.remove("question");
                             }
                         }
                         "studio-quiz-exp" => {
                             let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                             if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
                                 q.insert("explanation".into(), json!(value));
+                            }
+                        }
+                        "studio-quiz-opt-text" => {
+                            let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            let oi = data["oi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            if let Some(opt) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(|q| q.get_mut("options")).and_then(Value::as_array_mut).and_then(|o| o.get_mut(oi)) {
+                                if let Some(om) = opt.as_object_mut() {
+                                    om.insert("text".into(), json!(value));
+                                } else {
+                                    *opt = json!(value);
+                                }
+                            }
+                        }
+                        "studio-quiz-opt-correct" => {
+                            let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            let oi = data["oi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
+                                let mut has_obj_opts = false;
+                                if let Some(opts) = q.get_mut("options").and_then(Value::as_array_mut) {
+                                    for (idx, opt) in opts.iter_mut().enumerate() {
+                                        if let Some(om) = opt.as_object_mut() {
+                                            has_obj_opts = true;
+                                            om.insert("isCorrect".into(), json!(idx == oi));
+                                        }
+                                    }
+                                }
+                                if !has_obj_opts || q.contains_key("correctIndex") {
+                                    q.insert("correctIndex".into(), json!(oi));
+                                }
+                            }
+                        }
+                        "studio-quiz-bool" => {
+                            let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
+                                q.insert("isTrue".into(), json!(value == "true"));
+                            }
+                        }
+                        "studio-quiz-answer" => {
+                            let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
+                                q.insert("answer".into(), json!(value));
                             }
                         }
                         _ => {}
@@ -4633,7 +5309,7 @@ impl App {
                     effs.push(json!({ "type": "patch", "selector": "#st-live-preview", "html": prev_html }));
                 }
             }
-            "studio-exo-topic" | "studio-exo-diff" | "studio-exo-ctx" | "studio-exo-q-content" | "studio-exo-q-hint" | "studio-exo-q-corr" => {
+            "studio-exo-topic" | "studio-exo-diff" | "studio-exo-ctx" | "studio-exo-q-content" | "studio-exo-q-hint" | "studio-exo-q-corr" | "studio-exo-sq-content" | "studio-exo-sq-hint" | "studio-exo-sq-corr" => {
                 if let Some(ref mut doc) = self.studio_state.draft_doc {
                     match action {
                         "studio-exo-topic" => {
@@ -4662,6 +5338,33 @@ impl App {
                             let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                             if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
                                 q.insert("correction".into(), json!(value));
+                            }
+                        }
+                        "studio-exo-sq-content" | "studio-exo-sq-hint" | "studio-exo-sq-corr" => {
+                            let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            let sqi = data["sqi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            if let Some(sq) = doc
+                                .get_mut("questions")
+                                .and_then(Value::as_array_mut)
+                                .and_then(|a| a.get_mut(qi))
+                                .and_then(|q| q.get_mut("subQuestions"))
+                                .and_then(Value::as_array_mut)
+                                .and_then(|s| s.get_mut(sqi))
+                                .and_then(Value::as_object_mut)
+                            {
+                                match action {
+                                    "studio-exo-sq-content" => {
+                                        sq.insert("content".into(), json!(value));
+                                        sq.remove("question");
+                                    }
+                                    "studio-exo-sq-hint" => {
+                                        sq.insert("hint".into(), json!(value));
+                                    }
+                                    "studio-exo-sq-corr" => {
+                                        sq.insert("correction".into(), json!(value));
+                                    }
+                                    _ => {}
+                                }
                             }
                         }
                         _ => {}
@@ -4733,18 +5436,29 @@ impl App {
                 }
             }
             "studio-publish" => {
+                if let Some(ref err) = self.studio_state.parse_error {
+                    effs.push(json!({
+                        "type": "toast",
+                        "message": format!("Publication impossible : JSON invalide ({err})"),
+                        "tone": "err"
+                    }));
+                    return;
+                }
                 if let (Some(p), Some(doc)) = (self.studio_state.current_path.clone(), self.studio_state.draft_doc.clone()) {
+                    let canon = Self::canonical_path(&p);
                     let title = doc["header"]["title"]
                         .as_str()
                         .or_else(|| doc["title"].as_str())
+                        .or_else(|| doc["topic"].as_str())
                         .unwrap_or("Publication Studio")
                         .to_string();
                     let raw = serde_json::to_string_pretty(&doc).unwrap_or_else(|_| doc.to_string());
-                    let mut pe = self.store.publish_override(&p, &raw, &title, self.now_ms);
+                    let mut pe = self.store.publish_override(&canon, &raw, &title, self.now_ms);
                     effs.append(&mut pe);
+                    effs.push(json!({ "type": "cloud-push-now", "reason": "publish" }));
                     self.studio_state.original_doc = Some(doc);
                     self.studio_state.dirty = false;
-                    effs.push(json!({ "type": "toast", "message": "Publié côté élève en temps réel !", "tone": "ok" }));
+                    effs.push(json!({ "type": "toast", "message": "Publié et synchronisé côté élève !", "tone": "ok" }));
                     self.render_current_route(effs, "none");
                 }
             }
@@ -6695,6 +7409,207 @@ mod tests {
             !fetch_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "mount"),
             "unrelated background fetch must never remount an already loaded revision sheet"
         );
+    }
+
+    #[test]
+    fn published_overrides_refresh_open_revision_quiz_and_exercise_live() {
+        // 1. Open Revision sheet updates live when override arrives via cloud-sync-apply
+        let mut app = guest_app();
+        let rev_path = "data/2eme-bac-sc-math/fonctions-logarithmes/revisions/fiche.json";
+        let _ = app.handle("init", &json!({
+            "isAdmin": false,
+            "rootPrefix": "",
+            "hash": format!("#/eleve/2eme-bac-sc-math/revision/fonctions-logarithmes/{rev_path}"),
+            "prefersDark": false,
+            "viewportWidth": 1280,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        let _ = app.handle("fetch-result", &json!({
+            "id": rev_path,
+            "ok": true,
+            "data": { "header": { "title": "Ancien cours" }, "sections": [{ "title": "S1", "blocks": [{ "type": "text", "content": "Ancien texte" }] }] },
+            "now": 1100
+        }));
+        let ov_rev = json!({
+            "header": { "title": "Nouveau cours Studio" },
+            "sections": [{ "title": "S1", "blocks": [{ "type": "text", "content": "Texte modifié par admin" }] }]
+        }).to_string();
+        let sync_rev = app.handle("cloud-sync-apply", &json!({
+            "overrides": {
+                (rev_path): { "json": ov_rev, "title": "Nouveau cours Studio", "publishedAt": 2000 }
+            },
+            "now": 2000
+        }));
+        let rev_html = sync_rev["effects"].as_array().unwrap().iter()
+            .find(|e| e["type"] == "mount")
+            .expect("revision must remount when published override changes")["html"].as_str().unwrap();
+        assert!(rev_html.contains("Nouveau cours Studio"));
+        assert!(rev_html.contains("Texte modifié par admin"));
+
+        // 2. Open Quiz reloads questions live when override arrives via storage-sync (BroadcastChannel)
+        let q_path = "data/2eme-bac-sc-math/fonctions-logarithmes/quiz/q.json";
+        let _ = app.handle("hashchange", &json!({
+            "hash": format!("#/eleve/2eme-bac-sc-math/quiz/fonctions-logarithmes/{q_path}"),
+            "now": 2100
+        }));
+        let _ = app.handle("fetch-result", &json!({
+            "id": q_path,
+            "ok": true,
+            "data": { "title": "Ancien Quiz", "questions": [{ "id": "q1", "type": "boolean", "prompt": "Ancien énoncé", "isTrue": true }] },
+            "now": 2200
+        }));
+        let ov_map = json!({
+            (q_path): {
+                "json": json!({ "title": "Quiz Studio Live", "questions": [{ "id": "q1", "type": "boolean", "prompt": "Nouvel énoncé Studio", "isTrue": false }] }).to_string(),
+                "title": "Quiz Studio Live",
+                "publishedAt": 2300
+            }
+        }).to_string();
+        let sync_qz = app.handle("storage-sync", &json!({
+            "key": "mathplus:overrides",
+            "value": ov_map,
+            "now": 2300
+        }));
+        let qz_html = sync_qz["effects"].as_array().unwrap().iter()
+            .find(|e| e["type"] == "mount")
+            .expect("quiz must reload and remount when published override changes")["html"].as_str().unwrap();
+        assert!(qz_html.contains("Nouvel énoncé Studio"));
+
+        // 3. Open Exercise updates live when override arrives via cloud-sync-apply
+        let ex_path = "data/2eme-bac-sc-math/fonctions-logarithmes/exercises/ex_01.json";
+        let _ = app.handle("hashchange", &json!({
+            "hash": format!("#/eleve/2eme-bac-sc-math/exercices/fonctions-logarithmes?ex={}", crate::html::url_encode(ex_path)),
+            "now": 2400
+        }));
+        let _ = app.handle("fetch-result", &json!({
+            "id": ex_path,
+            "ok": true,
+            "data": { "id": "ex-1", "topic": "Ancien Exo", "questions": [{ "id": "q1", "subQuestions": [{ "id": "a", "content": "Vieille sous-question" }] }] },
+            "now": 2500
+        }));
+        let sync_ex = app.handle("cloud-sync-apply", &json!({
+            "overrides": {
+                (ex_path): {
+                    "json": json!({ "id": "ex-1", "topic": "Exo Studio Live", "questions": [{ "id": "q1", "subQuestions": [{ "id": "a", "content": "Sous-question modifiée Studio" }] }] }).to_string(),
+                    "title": "Exo Studio Live",
+                    "publishedAt": 2600
+                }
+            },
+            "now": 2600
+        }));
+        let ex_html = sync_ex["effects"].as_array().unwrap().iter()
+            .find(|e| e["type"] == "mount")
+            .expect("exercise must remount when published override changes")["html"].as_str().unwrap();
+        assert!(ex_html.contains("Sous-question modifiée Studio"));
+    }
+
+    #[cfg(feature = "admin")]
+    #[test]
+    fn admin_studio_editing_portfolio_pilotage_and_notifications_work_end_to_end() {
+        let mut app = App::new();
+        app.classes = vec![json!({ "id": "2eme-bac-sc-math", "title": "2e Bac SM" })];
+        let _ = app.handle("init", &json!({
+            "isAdmin": true,
+            "rootPrefix": "/",
+            "hash": "#/users",
+            "prefersDark": false,
+            "viewportWidth": 1280,
+            "storage": {},
+            "session": {},
+            "now": 1000
+        }));
+        let _ = app.handle("auth-result", &json!({ "ok": true, "mode": "exclusive", "now": 1100 }));
+        let _ = app.handle("fetch-result", &json!({
+            "id": "data/classes/2eme-bac-sc-math.json",
+            "ok": true,
+            "data": {
+                "id": "2eme-bac-sc-math",
+                "chapters": [{ "id": "suites", "title": "Suites numériques", "revisions": [{ "path": "data/2eme-bac-sc-math/suites/rev.json", "title": "Cours" }] }]
+            },
+            "now": 1150
+        }));
+
+        // 1. Studio editing: preserve array on cela_permet_de, edit quiz option & exercise subQuestion, publish pushes immediately
+        app.studio_state.open_doc("data/2eme-bac-sc-math/suites/rev.json", json!({
+            "header": { "title": "Suites" },
+            "sections": [{ "title": "S1", "blocks": [{ "type": "cela_permet_de", "content": ["A", "B"] }] }]
+        }));
+        let _ = app.handle("event", &json!({
+            "action": "studio-rev-blk-content",
+            "data": { "si": "0", "bi": "0" },
+            "value": "Item 1\nItem 2\nItem 3",
+            "now": 1200
+        }));
+        assert_eq!(app.studio_state.draft_doc.as_ref().unwrap()["sections"][0]["blocks"][0]["content"], json!(["Item 1", "Item 2", "Item 3"]));
+
+        app.studio_state.open_doc("data/2eme-bac-sc-math/suites/quiz.json", json!({
+            "title": "Quiz Suites",
+            "questions": [{ "id": "q1", "type": "mcq", "question": "Old", "options": [{ "id": "a", "text": "X", "isCorrect": true }, { "id": "b", "text": "Y", "isCorrect": false }] }]
+        }));
+        let _ = app.handle("event", &json!({ "action": "studio-quiz-prompt", "data": { "qi": "0" }, "value": "New Prompt", "now": 1210 }));
+        let _ = app.handle("event", &json!({ "action": "studio-quiz-opt-text", "data": { "qi": "0", "oi": "1" }, "value": "Z", "now": 1220 }));
+        let _ = app.handle("event", &json!({ "action": "studio-quiz-opt-correct", "data": { "qi": "0", "oi": "1" }, "now": 1230 }));
+        let q0 = &app.studio_state.draft_doc.as_ref().unwrap()["questions"][0];
+        assert_eq!(q0["prompt"], "New Prompt");
+        assert!(q0.get("question").is_none());
+        assert_eq!(q0["options"][1]["text"], "Z");
+        assert_eq!(q0["options"][1]["isCorrect"], true);
+        assert_eq!(q0["options"][0]["isCorrect"], false);
+
+        app.studio_state.open_doc("data/2eme-bac-sc-math/suites/ex_01.json", json!({
+            "id": "ex-1",
+            "topic": "Suites",
+            "questions": [{ "id": "q1", "content": "Q1", "subQuestions": [{ "id": "a", "content": "Old SQ" }] }]
+        }));
+        let _ = app.handle("event", &json!({ "action": "studio-exo-sq-content", "data": { "qi": "0", "sqi": "0" }, "value": "Updated SQ", "now": 1240 }));
+        assert_eq!(app.studio_state.draft_doc.as_ref().unwrap()["questions"][0]["subQuestions"][0]["content"], "Updated SQ");
+
+        let pub_res = app.handle("event", &json!({ "action": "studio-publish", "data": {}, "now": 1250 }));
+        assert!(pub_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "cloud-push-now"));
+        assert!(app.store.get_override("data/2eme-bac-sc-math/suites/ex_01.json").is_some());
+
+        // 2. Portfolio modal open -> detail result -> switch tabs -> copy report
+        let pf_open = app.handle("event", &json!({
+            "action": "admin-open-portfolio",
+            "data": { "student": "st-42", "class": "2eme-bac-sc-math" },
+            "now": 1300
+        }));
+        assert!(pf_open["effects"].as_array().unwrap().iter().any(|e| e["type"] == "admin-fetch-student-detail" && e["studentId"] == "st-42"));
+        let pf_res = app.handle("admin-student-detail-result", &json!({
+            "studentId": "st-42",
+            "ok": true,
+            "found": true,
+            "record": {
+                "uid": "st-42",
+                "displayName": "Adam El Mansouri",
+                "profile": { "firstName": "Adam", "lastName": "El Mansouri", "classId": "2eme-bac-sc-math" },
+                "progress-revision": { "2eme-bac-sc-math::suites": { "sheets": { "data/2eme-bac-sc-math/suites/rev.json": 85 } } },
+                "progress-quiz": { "2eme-bac-sc-math::suites": { "history": [{ "at": 1200, "score": 9, "total": 10, "pct": 90, "durationSec": 180 }] } },
+                "progress-exercises": {},
+                "progress-core": { "masteredSkills": { "2eme-bac-sc-math": ["sk1"] } }
+            },
+            "now": 1350
+        }));
+        let pf_modal = pf_res["effects"].as_array().unwrap().iter().find(|e| e["type"] == "modal").unwrap();
+        assert_eq!(pf_modal["portfolio"], true);
+        assert!(pf_modal["body"].as_str().unwrap().contains("Suites numériques"));
+
+        let pf_diag = app.handle("event", &json!({ "action": "admin-pf-tab", "data": { "tab": "diagnostic" }, "now": 1360 }));
+        assert!(pf_diag["effects"].as_array().unwrap().iter().find(|e| e["type"] == "modal").unwrap()["body"].as_str().unwrap().contains("Comparaison avec la classe"));
+
+        let pf_copy = app.handle("event", &json!({ "action": "admin-pf-copy-report", "data": {}, "now": 1370 }));
+        assert!(pf_copy["effects"].as_array().unwrap().iter().any(|e| e["type"] == "copy-text" && e["text"].as_str().unwrap().contains("Adam El Mansouri")));
+
+        // 3. Notifications send + history persistence
+        let n_res = app.handle("event", &json!({
+            "action": "admin-send-notif",
+            "data": { "title": "Devoir", "body": "Préparez les suites", "classId": "2eme-bac-sc-math", "priority": "high" },
+            "now": 1400
+        }));
+        assert!(n_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "cloud-push-now"));
+        assert_eq!(app.store.announcement_history().len(), 1);
     }
 }
 

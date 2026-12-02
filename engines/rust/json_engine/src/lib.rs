@@ -12,6 +12,7 @@ pub mod exercise;
 pub mod helpers;
 pub mod index_stats;
 pub mod pedagogy;
+pub mod portfolio;
 pub mod routing;
 pub mod schemas;
 pub mod studio;
@@ -21,7 +22,7 @@ pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
 
 use serde_json::{json, Value};
 
-const VERSION: &str = "json_engine 1.8.0 (rust/wasm32 modular + studio + exercise-intelligence + crdt-sync + routing + domain + pedagogy-brain)";
+const VERSION: &str = "json_engine 1.9.0 (rust/wasm32 modular + studio + exercise-intelligence + crdt-sync + routing + domain + pedagogy-brain + admin-portfolio)";
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
 #[no_mangle]
@@ -58,6 +59,9 @@ pub fn dispatch(input: &str) -> String {
         "chapter-pct" => return domain::op_chapter_pct(&parsed).to_string(),
         "revision-brain" => return pedagogy::op_revision_brain(&parsed).to_string(),
         "inspect-image" => return domain::op_inspect_image(&parsed).to_string(),
+        "student-portfolio" => return portfolio::op_student_portfolio(&parsed).to_string(),
+        "class-pilotage-sensors" => return portfolio::op_class_pilotage_sensors(&parsed).to_string(),
+        "unify-admin-users" => return portfolio::op_unify_admin_users(&parsed).to_string(),
         _ => {}
     }
 

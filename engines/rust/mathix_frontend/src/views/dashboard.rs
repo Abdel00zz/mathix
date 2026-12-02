@@ -560,7 +560,13 @@ fn render_learn_tab(
             ""
         };
 
-        let ch_badge_html = if is_guest_claimed {
+        let class_pilot = store.class_pilot(class_id);
+        let is_piloted_ch = class_pilot
+            .and_then(|p| p.get("chapterId"))
+            .and_then(Value::as_str)
+            == Some(ch_id);
+
+        let mut ch_badge_html = if is_guest_claimed {
             let tag = if is_ar { "مجاني" } else { "Offert" };
             let tag_tip = if is_ar {
                 "الفصل المجاني المفعّل (1/1 في هذا المستوى) · الملخص والاختبار والتمارين متاحة بالكامل"
@@ -571,6 +577,30 @@ fn render_learn_tab(
         } else {
             String::new()
         };
+        if is_piloted_ch {
+            let p_tag = if is_ar { "في القسم" } else { "En cours" };
+            let p_dl = class_pilot
+                .and_then(|p| p.get("deadline"))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim();
+            let p_tip = if p_dl.is_empty() {
+                if is_ar {
+                    "الفصل المقرّر حالياً من طرف الأستاذ"
+                } else {
+                    "Chapitre actuellement suivi en classe"
+                }
+                .to_string()
+            } else if is_ar {
+                format!("الفصل المقرّر حالياً · الأجل : {p_dl}")
+            } else {
+                format!("Chapitre actuellement suivi en classe · Échéance : {p_dl}")
+            };
+            ch_badge_html.push_str(&format!(
+                r##"<span class="ch-pilot-tag ar-auto" title="{}">{p_tag}</span>"##,
+                esc_attr(&p_tip)
+            ));
+        }
         let locked_ch_tip = if !is_auth && !is_chapter_allowed {
             let active_t = quota
                 .claimed_ch_title
@@ -623,6 +653,38 @@ fn render_learn_tab(
             String::new()
         };
 
+        let pilot_note_html = if is_piloted_ch {
+            let p_note = class_pilot
+                .and_then(|p| p.get("note"))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim();
+            let p_dl = class_pilot
+                .and_then(|p| p.get("deadline"))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim();
+            if p_note.is_empty() && p_dl.is_empty() {
+                String::new()
+            } else {
+                let lbl = if is_ar { "توجيه الأستاذ" } else { "Consigne" };
+                let dl_part = if p_dl.is_empty() {
+                    String::new()
+                } else if is_ar {
+                    format!(" · الأجل : {}", esc(p_dl))
+                } else {
+                    format!(" · Échéance : {}", esc(p_dl))
+                };
+                format!(
+                    r##"<p class="ch-pilot-note ar-auto"><strong>{lbl}{dl_part}</strong>{sep}{}</p>"##,
+                    esc(p_note),
+                    sep = if p_note.is_empty() { "" } else { " — " },
+                )
+            }
+        } else {
+            String::new()
+        };
+
         chapter_rows.push_str(&format!(
             r##"<li class="ch{open_cls}{guest_cls}" data-ch-id="{chid}"{prog_attr}>
               <span class="node" style="--p:{ch_pct}"><span>{num}</span></span>
@@ -636,7 +698,7 @@ fn render_learn_tab(
                   {chev}
                 </span>
               </button>
-              <div class="panel"><div><ul class="steps">{steps_html}</ul>{guide_html}</div></div>
+              <div class="panel"><div>{pilot_note_html}<ul class="steps">{steps_html}</ul>{guide_html}</div></div>
             </li>"##,
             open_cls = if is_open { " open" } else { "" },
             chid = esc_attr(ch_id),

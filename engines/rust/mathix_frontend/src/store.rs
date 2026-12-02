@@ -265,7 +265,8 @@ impl Store {
             .unwrap_or(false)
     }
 
-    /// Diffuse une annonce / notification native Admin → Élèves (stockée dans `config.announcement`).
+    /// Diffuse une annonce / notification native Admin → Élèves (stockée dans `config.announcement`
+    /// et historisée dans `config.announcementHistory`, 50 dernières).
     pub fn set_config_announcement(
         &mut self,
         title: &str,
@@ -274,24 +275,56 @@ impl Store {
         url: &str,
         now_ms: u64,
     ) -> Value {
+        self.set_config_announcement_ext(title, body, class_id, "", "high", url, now_ms)
+    }
+
+    pub fn set_config_announcement_ext(
+        &mut self,
+        title: &str,
+        body: &str,
+        class_id: &str,
+        target_student: &str,
+        priority: &str,
+        url: &str,
+        now_ms: u64,
+    ) -> Value {
         if !self.config.is_object() {
             self.config = json!({});
         }
         let id = format!("ntf-{now_ms}");
+        let prio = if priority == "normal" { "normal" } else { "high" };
+        let entry = json!({
+            "id": id,
+            "title": title.trim(),
+            "body": body.trim(),
+            "classId": class_id.trim(),
+            "targetStudent": target_student.trim(),
+            "priority": prio,
+            "url": url.trim(),
+            "sentAt": now_ms,
+        });
         if let Some(m) = self.config.as_object_mut() {
-            m.insert(
-                "announcement".into(),
-                json!({
-                    "id": id,
-                    "title": title.trim(),
-                    "body": body.trim(),
-                    "classId": class_id.trim(),
-                    "url": url.trim(),
-                    "sentAt": now_ms,
-                }),
-            );
+            m.insert("announcement".into(), entry.clone());
+            let mut hist = m
+                .get("announcementHistory")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            hist.insert(0, entry);
+            if hist.len() > 50 {
+                hist.truncate(50);
+            }
+            m.insert("announcementHistory".into(), Value::Array(hist));
         }
         storage_effect(KEY_CONFIG, &self.config)
+    }
+
+    pub fn announcement_history(&self) -> Vec<Value> {
+        self.config
+            .get("announcementHistory")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
     }
 
     pub fn clear_config_announcement(&mut self) -> Value {
@@ -301,7 +334,37 @@ impl Store {
         storage_effect(KEY_CONFIG, &self.config)
     }
 
-    /// Retourne l'annonce active ciblant l'élève courant (toutes classes ou classe correspondante).
+    /// Définit ou retire le chapitre piloté (en cours en classe) pour une classe donnée.
+    pub fn set_config_pilot(&mut self, class_id: &str, pilot: Value) -> Value {
+        if !self.config.is_object() {
+            self.config = json!({});
+        }
+        let pil = ensure_obj(&mut self.config, "pilotage");
+        if let Some(m) = pil.as_object_mut() {
+            m.insert(class_id.to_string(), pilot);
+        }
+        storage_effect(KEY_CONFIG, &self.config)
+    }
+
+    pub fn remove_config_pilot(&mut self, class_id: &str) -> Value {
+        if !self.config.is_object() {
+            self.config = json!({});
+        }
+        let pil = ensure_obj(&mut self.config, "pilotage");
+        if let Some(m) = pil.as_object_mut() {
+            m.insert(class_id.to_string(), Value::Null);
+        }
+        storage_effect(KEY_CONFIG, &self.config)
+    }
+
+    pub fn class_pilot(&self, class_id: &str) -> Option<&Value> {
+        self.config
+            .get("pilotage")
+            .and_then(|p| p.get(class_id))
+            .filter(|v| v.is_object() && v.get("chapterId").and_then(Value::as_str).map(|s| !s.is_empty()).unwrap_or(false))
+    }
+
+    /// Retourne l'annonce active ciblant l'élève courant (toutes classes, classe ou élève précis).
     pub fn active_announcement_for_student(&self) -> Option<&Value> {
         let ann = self.config.get("announcement").filter(|v| v.is_object())?;
         let id = ann.get("id").and_then(Value::as_str).unwrap_or("").trim();
@@ -309,6 +372,17 @@ impl Store {
         let title = ann.get("title").and_then(Value::as_str).unwrap_or("").trim();
         if id.is_empty() || (title.is_empty() && body.is_empty()) {
             return None;
+        }
+        let target_st = ann.get("targetStudent").and_then(Value::as_str).unwrap_or("").trim();
+        if !target_st.is_empty() {
+            let my_uid = self
+                .active_user()
+                .and_then(|u| u.get("uid"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            if my_uid != target_st {
+                return None;
+            }
         }
         let target_cls = ann.get("classId").and_then(Value::as_str).unwrap_or("").trim();
         if !target_cls.is_empty() {
@@ -1309,13 +1383,25 @@ impl Store {
         ]
     }
 
+    fn canonical_override_key(path: &str) -> String {
+        let s = path.trim().trim_start_matches("./").trim_start_matches('/');
+        if let Some(rest) = s.strip_prefix("public/") {
+            rest.to_string()
+        } else {
+            s.to_string()
+        }
+    }
+
     pub fn get_override(&self, path: &str) -> Option<&Value> {
-        let clean = path.trim_start_matches('/');
-        self.overrides.get(clean)
+        let clean = Self::canonical_override_key(path);
+        self.overrides
+            .get(&clean)
+            .or_else(|| self.overrides.get(&format!("public/{clean}")))
+            .or_else(|| self.overrides.get(&format!("/{clean}")))
     }
 
     pub fn publish_override(&mut self, path: &str, json_str: &str, title: &str, now: u64) -> Vec<Value> {
-        let clean = path.trim_start_matches('/').to_string();
+        let clean = Self::canonical_override_key(path);
         if let Some(m) = self.overrides.as_object_mut() {
             m.insert(clean.clone(), json!({
                 "json": json_str,
@@ -1337,9 +1423,11 @@ impl Store {
     }
 
     pub fn remove_override(&mut self, path: &str, now: u64) -> Vec<Value> {
-        let clean = path.trim_start_matches('/');
+        let clean = Self::canonical_override_key(path);
         if let Some(m) = self.overrides.as_object_mut() {
-            m.remove(clean);
+            m.remove(&clean);
+            m.remove(&format!("public/{clean}"));
+            m.remove(&format!("/{clean}"));
         }
         vec![
             storage_effect(KEY_OVERRIDES, &self.overrides),

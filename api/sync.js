@@ -1,7 +1,12 @@
-import { verifyAdminRequest, verifyStudentRequest } from './_auth.js';
+import { hashPasscode, normalizePhone, verifyAdminRequest, verifyStudentRequest } from './_auth.js';
 import { ADMIN_WRITE_NS, isPlainObject, isValidStudentId } from './_crdt.js';
 import { extractFirebaseToken, verifyFirebaseIdToken } from './_firebase.js';
 import {
+  adminDeleteUser,
+  adminSetStudentPassword,
+  adminUpdateUser,
+  getAdminClassSensors,
+  getAdminStudentDetail,
   getAdminSyncSnapshot,
   getStudentSyncSnapshot,
   mergeAdminSync,
@@ -36,6 +41,33 @@ export default async function handler(req, res) {
         const isAdmin = await verifyAdminRequest(req);
         if (!isAdmin) {
           return res.status(401).json({ ok: false, error: 'Authentification administrateur requise' });
+        }
+        const action = getQueryParam(req, 'action');
+        if (action === 'student-detail') {
+          const detail = await getAdminStudentDetail(studentId);
+          return res.status(200).json({
+            ok: true,
+            backend: 'vercel',
+            persistence: persistenceMode,
+            scope: 'admin',
+            action: 'student-detail',
+            ...detail,
+          });
+        }
+        if (action === 'class-sensors') {
+          const classId = getQueryParam(req, 'classId');
+          const chapterId = getQueryParam(req, 'chapterId');
+          const records = await getAdminClassSensors(classId, chapterId);
+          return res.status(200).json({
+            ok: true,
+            backend: 'vercel',
+            persistence: persistenceMode,
+            scope: 'admin',
+            action: 'class-sensors',
+            classId,
+            chapterId,
+            records,
+          });
         }
         const snap = await getAdminSyncSnapshot({ since });
         return res.status(200).json({
@@ -77,6 +109,30 @@ export default async function handler(req, res) {
             ok: false,
             error: 'Droits administrateur requis pour publier ou modifier la plateforme',
           });
+        }
+        const adminAction = typeof body?.adminAction === 'string' ? body.adminAction : '';
+        if (adminAction === 'user-update') {
+          const r = await adminUpdateUser({ accountId: body?.accountId, patch: body?.patch || {} });
+          if (!r.ok) return res.status(r.status || 400).json({ ok: false, error: r.error || 'Mise à jour impossible' });
+          const snap = await getAdminSyncSnapshot({ since: 0 });
+          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...snap });
+        }
+        if (adminAction === 'user-set-password') {
+          const r = await adminSetStudentPassword({
+            accountId: body?.accountId,
+            phone: body?.phone,
+            newPassword: body?.newPassword,
+            hashFn: hashPasscode,
+            normalizePhoneFn: normalizePhone,
+          });
+          if (!r.ok) return res.status(r.status || 400).json({ ok: false, error: r.error || 'Modification impossible' });
+          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin' });
+        }
+        if (adminAction === 'user-delete') {
+          const r = await adminDeleteUser({ accountId: body?.accountId });
+          if (!r.ok) return res.status(r.status || 400).json({ ok: false, error: r.error || 'Suppression impossible' });
+          const snap = await getAdminSyncSnapshot({ since: 0 });
+          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...snap });
         }
         const resAdmin = await mergeAdminSync({ namespaces, events });
         return res.status(200).json({

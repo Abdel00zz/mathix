@@ -34,6 +34,32 @@ pub struct AdminState {
     pub last_sync_at: Option<u64>,
     pub media_items: Vec<Value>,
     pub media_loading: bool,
+    // Admin analytics and student portfolio state.
+    pub user_search: String,
+    pub user_role_filter: String,
+    pub user_class_filter: String,
+    pub user_sort_key: String,
+    pub user_sort_dir: String,
+    pub portfolio_student_id: Option<String>,
+    pub portfolio_class_id: Option<String>,
+    pub portfolio_loading: bool,
+    pub portfolio_record: Option<Value>,
+    pub portfolio_error: Option<String>,
+    pub portfolio_tab: String,
+    pub portfolio_chapter_key: Option<String>,
+    pub portfolio_report_text: String,
+    pub pilot_class_id: String,
+    pub pilot_chapter_id: String,
+    pub pilot_sensors_records: Vec<Value>,
+    pub pilot_sensors_loading: bool,
+    pub pilot_sensors_error: Option<String>,
+    pub pilot_sensors_updated_at: Option<u64>,
+    pub notif_subtab: String,
+    pub notif_prefill_class: String,
+    pub notif_prefill_title: String,
+    pub notif_prefill_body: String,
+    pub notif_target_student: String,
+    pub notif_target_student_name: String,
 }
 
 fn fmt_session_remaining(expires_at: u64, now_ms: u64) -> String {
@@ -197,6 +223,7 @@ pub fn render_admin_shell(
     let grp_pilotage = [
         render_item("dashboard", "Tableau de bord", "chart", 0),
         render_item("stats", "Suivi élèves", "target", 0),
+        render_item("notifications", "Notifications", "bell", 0),
         render_item("journal", "Journal", "history", 0),
     ]
     .join("");
@@ -213,6 +240,7 @@ pub fn render_admin_shell(
         "pilotage" => "Catalogue & Audit",
         "contenu" => "Publications actives",
         "stats" => "Suivi élèves",
+        "notifications" => "Notifications & Annonces",
         "users" => "Utilisateurs",
         "journal" => "Journal d’activité",
         _ => "Tableau de bord",
@@ -328,29 +356,35 @@ pub fn render_admin_dashboard(
     let mut tot_ch = 0usize;
     let mut tot_rev = 0usize;
     let mut tot_qz = 0usize;
+    let mut tot_ex = 0usize;
+    let mut loaded_classes = 0usize;
     let mut rows = String::new();
 
     for c in classes {
         let cid = c["id"].as_str().unwrap_or("");
         let title = c["title"].as_str().unwrap_or(cid);
-        let (ch_n, rev_n, qz_n) = if let Some(doc) = class_cache.get(cid) {
+        let (ch_n, rev_n, qz_n, ex_n, loaded) = if let Some(doc) = class_cache.get(cid) {
             let chs = doc["chapters"].as_array().cloned().unwrap_or_default();
             let rn: usize = chs.iter().map(|ch| ch["revisions"].as_array().map(|a| a.len()).unwrap_or(0)).sum();
             let qn: usize = chs.iter().map(|ch| ch["quizzes"].as_array().map(|a| a.len()).unwrap_or(0)).sum();
-            (chs.len(), rn, qn)
+            let en: usize = chs.iter().map(|ch| ch["exercises"].as_array().map(|a| a.len()).unwrap_or(0)).sum();
+            (chs.len(), rn, qn, en, true)
         } else {
-            (0, 0, 0)
+            (0, 0, 0, 0, false)
         };
+        if loaded { loaded_classes += 1; }
         tot_ch += ch_n;
         tot_rev += rev_n;
         tot_qz += qz_n;
+        tot_ex += ex_n;
 
         rows.push_str(&format!(
             r##"<tr>
               <td><strong>{title_esc}</strong><div class="t-mono body-muted" style="font-size:11.5px">{cid_esc}</div></td>
-              <td>{ch_n}</td>
-              <td>{rev_n}</td>
-              <td>{qz_n}</td>
+              <td>{ch_count}</td>
+              <td>{rev_count}</td>
+              <td>{qz_count}</td>
+              <td>{ex_count}</td>
               <td>
                 <div class="user-row-actions">
                   <a class="btn sm" href="../#/eleve/{cid_enc}">{ico_ext} Élève</a>
@@ -360,6 +394,10 @@ pub fn render_admin_dashboard(
             </tr>"##,
             title_esc = esc(title),
             cid_esc = esc(cid),
+            ch_count = if loaded { ch_n.to_string() } else { "—".into() },
+            rev_count = if loaded { rev_n.to_string() } else { "—".into() },
+            qz_count = if loaded { qz_n.to_string() } else { "—".into() },
+            ex_count = if loaded { ex_n.to_string() } else { "—".into() },
             cid_enc = url_encode(cid),
             cid_attr = esc_attr(cid),
             ico_ext = icon("external", 13, ""),
@@ -418,20 +456,31 @@ pub fn render_admin_dashboard(
     };
 
     format!(
-        r##"<div class="kpi-grid">
-          <div class="kpi"><div class="kpi__value">{cls_n}</div><div class="kpi__label">Classes publiées</div></div>
-          <div class="kpi"><div class="kpi__value">{tot_ch}</div><div class="kpi__label">Chapitres</div></div>
-          <div class="kpi"><div class="kpi__value">{tot_rev}</div><div class="kpi__label">Fiches de cours</div></div>
-          <div class="kpi"><div class="kpi__value">{tot_qz}</div><div class="kpi__label">Quiz</div></div>
-          <div class="kpi"><div class="kpi__value">{ov_count}</div><div class="kpi__label">Publications actives</div></div>
-          <div class="kpi"><div class="kpi__value" style="color:{pcol}">{pending}</div><div class="kpi__label">Comptes en attente</div></div>
+        r##"<section class="adm-page-intro">
+          <div>
+            <span class="adm-page-eyebrow">Vue générale</span>
+            <h2>État de la plateforme</h2>
+            <p>Un aperçu des classes, des ressources pédagogiques et des éléments qui demandent votre attention.</p>
+          </div>
+          <span class="adm-intro-note">{loaded_classes} programme(s) chargé(s) sur {cls_n}</span>
+        </section>
+        <div class="adm-metric-grid">
+          <article class="adm-metric"><span class="adm-metric__label">Classes</span><strong class="adm-metric__value">{cls_n}</strong><span class="adm-metric__hint">dans le catalogue</span></article>
+          <article class="adm-metric"><span class="adm-metric__label">Chapitres</span><strong class="adm-metric__value">{tot_ch}</strong><span class="adm-metric__hint">programmes chargés</span></article>
+          <article class="adm-metric"><span class="adm-metric__label">Ressources</span><strong class="adm-metric__value">{resource_total}</strong><span class="adm-metric__hint">{tot_rev} cours · {tot_qz} quiz · {tot_ex} exercices</span></article>
+          <article class="adm-metric"><span class="adm-metric__label">Publications</span><strong class="adm-metric__value">{ov_count}</strong><span class="adm-metric__hint">contenus actifs</span></article>
+          <article class="adm-metric adm-metric--attention"><span class="adm-metric__label">À valider</span><strong class="adm-metric__value" style="color:{pcol}">{pending}</strong><span class="adm-metric__hint">comptes en attente</span></article>
         </div>
         {health_strip}
-        <div class="table-wrap"><table class="data">
-          <thead><tr><th>Classe</th><th>Chapitres</th><th>Fiches</th><th>Quiz</th><th>Accès rapide</th></tr></thead>
+        <section class="adm-section-block">
+          <div class="adm-section-head"><div><h2>Programmes par classe</h2><p>Volumes calculés à partir des manifestes chargés.</p></div><span class="adm-section-count">{cls_n} classes</span></div>
+          <div class="table-wrap"><table class="data">
+          <thead><tr><th>Classe</th><th>Chapitres</th><th>Cours</th><th>Quiz</th><th>Exercices</th><th>Accès</th></tr></thead>
           <tbody>{rows}</tbody>
-        </table></div>"##,
+        </table></div>
+        </section>"##,
         cls_n = classes.len(),
+        resource_total = tot_rev + tot_qz + tot_ex,
         pcol = if pending > 0 { "var(--am)" } else { "var(--ink)" },
     )
 }

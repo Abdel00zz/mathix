@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202s`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202t`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -58,6 +58,7 @@ let syncPollId = null;
 let pushTimerId = null;
 let pullInFlight = false;
 let pushInFlight = false;
+let pushRetryNeeded = false;
 const pendingNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
@@ -365,11 +366,14 @@ function scheduleCloudPush(delayMs = 2800) {
   }, delayMs);
 }
 
-async function flushCloudPush({ keepalive = false } = {}) {
+async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
   if (location.protocol === 'file:') return false;
   if (IS_ADMIN && !adminToken) return false;
   if (pendingNamespaces.size === 0 && pendingEvents.length === 0) return false;
-  if (pushInFlight && !keepalive) return false;
+  if (pushInFlight && !keepalive) {
+    pushRetryNeeded = true;
+    return false;
+  }
 
   const namespaces = Object.fromEntries(pendingNamespaces.entries());
   const events = pendingEvents.splice(0, 20);
@@ -379,6 +383,9 @@ async function flushCloudPush({ keepalive = false } = {}) {
   const body = IS_ADMIN
     ? { scope: 'admin', namespaces, events }
     : { scope: 'student', studentId: effStudentId, sincePub: lastSyncRev, namespaces, events };
+  const serialized = JSON.stringify(body);
+  // Chrome/Edge rejettent silencieusement `keepalive: true` au-delà de 64 Ko
+  const safeKeepalive = Boolean(keepalive && serialized.length < 58000);
 
   pushInFlight = true;
   try {
@@ -386,8 +393,8 @@ async function flushCloudPush({ keepalive = false } = {}) {
     const res = await fetch(apiUrl('api/sync'), {
       method: 'POST',
       headers,
-      body: JSON.stringify(body),
-      keepalive: !!keepalive,
+      body: serialized,
+      keepalive: safeKeepalive,
       cache: 'no-store',
     });
     if (!res.ok) {
@@ -399,7 +406,8 @@ async function flushCloudPush({ keepalive = false } = {}) {
         }
         return false;
       }
-      throw new Error(`HTTP ${res.status}`);
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error || `HTTP ${res.status}`);
     }
     const data = await res.json();
     if (typeof data.rev === 'number') lastSyncRev = Math.max(lastSyncRev, data.rev);
@@ -425,7 +433,7 @@ async function flushCloudPush({ keepalive = false } = {}) {
       });
     }
     return true;
-  } catch {
+  } catch (err) {
     // Re-queue for automatic retry on next online/sync cycle
     for (const [k, v] of Object.entries(namespaces)) {
       if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
@@ -433,9 +441,17 @@ async function flushCloudPush({ keepalive = false } = {}) {
     for (const ev of events) {
       if (pendingEvents.length < 20) pendingEvents.push(ev);
     }
+    if (notifyError) {
+      showToast(`Synchronisation Cloud échouée : ${err?.message || 'vérifiez la connexion'}`, 'err');
+    }
     return false;
   } finally {
     pushInFlight = false;
+    if (pushRetryNeeded || (pendingNamespaces.size > 0 && !keepalive)) {
+      const hadRetry = pushRetryNeeded;
+      pushRetryNeeded = false;
+      if (hadRetry) scheduleCloudPush(120);
+    }
   }
 }
 
@@ -746,6 +762,181 @@ async function uploadMediaFile(inputId) {
     await fetchMediaList();
   } catch {
     showToast('Échec de l’import média', 'err');
+  }
+}
+
+async function fetchAdminStudentDetail(studentId) {
+  if (!IS_ADMIN || !adminToken || location.protocol === 'file:') {
+    send({
+      op: 'admin-student-detail-result',
+      studentId: String(studentId || ''),
+      ok: false,
+      found: false,
+      record: null,
+      error: 'Session administrateur ou serveur requis.',
+    });
+    return;
+  }
+  const sid = String(studentId || '').trim();
+  try {
+    const qs = new URLSearchParams({ scope: 'admin', action: 'student-detail', studentId: sid });
+    const res = await fetch(`${apiUrl('api/sync')}?${qs.toString()}`, {
+      method: 'GET',
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    if (res.status === 401 || res.status === 403) {
+      adminToken = null;
+      adminTokenExpiresAt = 0;
+      send({ op: 'auth-result', ok: false, error: 'Session expirée. Reconnectez-vous.' });
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      send({
+        op: 'admin-student-detail-result',
+        studentId: sid,
+        ok: false,
+        found: false,
+        record: null,
+        error: data.error || 'Chargement du dossier élève impossible.',
+      });
+      return;
+    }
+    send({
+      op: 'admin-student-detail-result',
+      studentId: sid,
+      ok: true,
+      found: !!data.found,
+      record: data.record || null,
+    });
+  } catch {
+    send({
+      op: 'admin-student-detail-result',
+      studentId: sid,
+      ok: false,
+      found: false,
+      record: null,
+      error: 'Serveur inaccessible (mode hors ligne).',
+    });
+  }
+}
+
+async function fetchAdminClassSensors(classId, chapterId) {
+  if (!IS_ADMIN || !adminToken || location.protocol === 'file:') {
+    send({
+      op: 'admin-class-sensors-result',
+      classId: String(classId || ''),
+      chapterId: String(chapterId || ''),
+      ok: false,
+      records: [],
+      error: 'Session administrateur requise.',
+    });
+    return;
+  }
+  const cid = String(classId || '').trim();
+  const chid = String(chapterId || '').trim();
+  try {
+    const qs = new URLSearchParams({ scope: 'admin', action: 'class-sensors', classId: cid, chapterId: chid });
+    const res = await fetch(`${apiUrl('api/sync')}?${qs.toString()}`, {
+      method: 'GET',
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    if (res.status === 401 || res.status === 403) {
+      adminToken = null;
+      adminTokenExpiresAt = 0;
+      send({ op: 'auth-result', ok: false, error: 'Session expirée. Reconnectez-vous.' });
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      send({
+        op: 'admin-class-sensors-result',
+        classId: cid,
+        chapterId: chid,
+        ok: false,
+        records: [],
+        error: data.error || 'Chargement des capteurs impossible.',
+      });
+      return;
+    }
+    send({
+      op: 'admin-class-sensors-result',
+      classId: cid,
+      chapterId: chid,
+      ok: true,
+      records: Array.isArray(data.records) ? data.records : [],
+    });
+  } catch {
+    send({
+      op: 'admin-class-sensors-result',
+      classId: cid,
+      chapterId: chid,
+      ok: false,
+      records: [],
+      error: 'Serveur inaccessible.',
+    });
+  }
+}
+
+async function runAdminUserMutate(e) {
+  if (!IS_ADMIN || !adminToken || location.protocol === 'file:') {
+    showToast('Session administrateur serveur requise', 'warn');
+    return;
+  }
+  try {
+    const res = await fetch(apiUrl('api/sync'), {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        scope: 'admin',
+        adminAction: e.adminAction,
+        accountId: e.accountId,
+        patch: e.patch,
+        phone: e.phone,
+        newPassword: e.newPassword,
+      }),
+      cache: 'no-store',
+    });
+    if (res.status === 401 || res.status === 403) {
+      adminToken = null;
+      adminTokenExpiresAt = 0;
+      send({ op: 'auth-result', ok: false, error: 'Session expirée. Reconnectez-vous.' });
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      showToast(data.error || 'Modification refusée', 'err');
+      send({
+        op: 'admin-user-mutate-result',
+        ok: false,
+        adminAction: e.adminAction || '',
+        error: data.error || 'Modification refusée',
+      });
+      return;
+    }
+    if (typeof data.rev === 'number') lastSyncRev = Math.max(lastSyncRev, data.rev);
+    if (data.users || data.studentsSummary || data.events) {
+      send({
+        op: 'cloud-sync-apply',
+        overrides: data.overrides,
+        config: data.config,
+        users: data.users,
+        history: data.history,
+        events: data.events,
+        studentsSummary: data.studentsSummary,
+        manual: false,
+      });
+    }
+    send({
+      op: 'admin-user-mutate-result',
+      ok: true,
+      adminAction: e.adminAction || '',
+      accountId: e.accountId || '',
+    });
+  } catch {
+    showToast('Impossible de joindre le serveur', 'err');
   }
 }
 
@@ -1588,6 +1779,18 @@ function runEffects(effects) {
         uploadMediaFile(e.inputId);
         break;
       }
+      case 'admin-fetch-student-detail': {
+        fetchAdminStudentDetail(e.studentId);
+        break;
+      }
+      case 'admin-fetch-class-sensors': {
+        fetchAdminClassSensors(e.classId, e.chapterId);
+        break;
+      }
+      case 'admin-user-mutate': {
+        runAdminUserMutate(e);
+        break;
+      }
       case 'copy-text': {
         if (typeof e.text === 'string') {
           navigator.clipboard?.writeText(e.text).catch(() => {});
@@ -1596,6 +1799,14 @@ function runEffects(effects) {
       }
       case 'cloud-sync-pull': {
         pullCloudSync({ force: !!e.force, manual: false });
+        break;
+      }
+      case 'cloud-push-now': {
+        if (pushTimerId) {
+          clearTimeout(pushTimerId);
+          pushTimerId = null;
+        }
+        flushCloudPush({ keepalive: false, notifyError: true });
         break;
       }
       case 'cloud-sync-now': {
@@ -1727,12 +1938,15 @@ function runEffects(effects) {
           if (dlg.open) dlg.close();
           break;
         }
+        const b = dlg.querySelector('#mp-modal-b');
+        const prevBodyScroll = e.preserveScroll ? (b?.scrollTop || 0) : 0;
+        const prevRailScroll = e.preserveScroll ? (b?.querySelector('.adm-pf-rail')?.scrollTop || 0) : 0;
         dlg.classList.toggle('modal--wide', !!e.wide);
+        dlg.classList.toggle('modal--portfolio', !!e.portfolio);
         dlg.querySelector('#mp-modal-t').textContent = e.title || '';
         const s = dlg.querySelector('#mp-modal-s');
         s.textContent = e.subtitle || '';
         s.hidden = !e.subtitle;
-        const b = dlg.querySelector('#mp-modal-b');
         b.innerHTML = e.body || '';
         hydrateMath(b);
         const f = dlg.querySelector('#mp-modal-f');
@@ -1745,6 +1959,11 @@ function runEffects(effects) {
           try { d.focus({ preventScroll: true }); } catch {}
         };
         if (!dlg.open) openDialogClean(dlg);
+        if (e.preserveScroll) {
+          if (b) b.scrollTop = prevBodyScroll;
+          const rail = b?.querySelector('.adm-pf-rail');
+          if (rail) rail.scrollTop = prevRailScroll;
+        }
         break;
       }
       case 'lightbox': {
@@ -2368,7 +2587,16 @@ function bindEvents() {
     const action = form.dataset.action;
     if (!action) return;
     ev.preventDefault();
-    const data = Object.fromEntries(new FormData(form).entries());
+    const fd = new FormData(form);
+    const data = {};
+    for (const [k, v] of fd.entries()) {
+      const sv = typeof v === 'string' ? v : '';
+      if (Object.prototype.hasOwnProperty.call(data, k)) {
+        data[k] = data[k] ? `${data[k]},${sv}` : sv;
+      } else {
+        data[k] = sv;
+      }
+    }
     send({ op: 'event', action, data });
   });
 
@@ -2576,21 +2804,23 @@ async function boot() {
       },
       onToast: showToast,
     });
-    // Premier pull non bloquant après le rendu initial + heartbeat visible-only
-    setTimeout(async () => {
+    // Premier pull immédiat non bloquant + heartbeat visible-only (publications Studio en temps réel)
+    (async () => {
       await pullCloudSync({ force: true, manual: false });
-      const pub = await readPublicPlatformDirect({ force: false });
-      if (pub?.exists && pub.pubRev > lastSyncRev) {
-        lastSyncRev = pub.pubRev;
-        send({
-          op: 'cloud-sync-apply',
-          overrides: pub.overrides,
-          config: pub.config,
-          manual: false,
-        });
+      if (lastSyncRev === 0) {
+        const pub = await readPublicPlatformDirect({ force: false });
+        if (pub?.exists && pub.pubRev > lastSyncRev) {
+          lastSyncRev = pub.pubRev;
+          send({
+            op: 'cloud-sync-apply',
+            overrides: pub.overrides,
+            config: pub.config,
+            manual: false,
+          });
+        }
       }
       startCloudHeartbeat();
-    }, 350);
+    })();
   }
 
   if (!IS_ADMIN && location.protocol !== 'file:') {

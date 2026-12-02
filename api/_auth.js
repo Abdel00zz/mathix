@@ -89,7 +89,7 @@ function b64url(buf) {
   return Buffer.from(buf).toString('base64url');
 }
 
-function hashPasscode(passcode, saltHex) {
+export function hashPasscode(passcode, saltHex) {
   const salt = saltHex || crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(String(passcode), salt, 32).toString('hex');
   return { salt, hash: derived };
@@ -166,7 +166,7 @@ export async function verifyAdminRequest(req) {
 
 /* ── Authentification Élève (Téléphone + Nom + Prénom + Mot de passe) ───── */
 
-function normalizePhone(raw) {
+export function normalizePhone(raw) {
   const s = String(raw || '').trim();
   if (!s) return null;
   let cleaned = s.replace(/[^\d+]/g, '');

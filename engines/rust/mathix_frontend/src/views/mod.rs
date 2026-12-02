@@ -11,4 +11,6 @@ pub mod modals;
 #[cfg(feature = "admin")]
 pub mod admin;
 #[cfg(feature = "admin")]
+pub mod admin_portfolio;
+#[cfg(feature = "admin")]
 pub mod studio;

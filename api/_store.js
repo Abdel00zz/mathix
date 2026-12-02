@@ -22,8 +22,10 @@ import {
   summarizeStudent,
 } from './_crdt.js';
 import {
+  fsDeleteDoc,
   fsGetDoc,
   fsQueryStudentSummaries,
+  fsQueryStudentsFull,
   fsSetDoc,
   getFirebaseProjectId,
   isFirestoreConfigured,
@@ -61,7 +63,7 @@ const K_TOKEN_SECRET = `${P}token_secret`;
 
 const MAX_EVENTS = 200;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
-const PUBLIC_CACHE_TTL_MS = 15_000;
+const PUBLIC_CACHE_TTL_MS = 2_000;
 const ADMIN_SUMMARIES_TTL_MS = 8_000;
 
 const mem = globalThis.__MATHIX_CLOUD_DB || (globalThis.__MATHIX_CLOUD_DB = {
@@ -817,7 +819,7 @@ export async function getStudentSyncSnapshot(studentId, { sincePub = 0, sinceSt 
   }
 
   if (isFirestoreConfigured()) {
-    const pubDoc = await readFirestorePublicDoc({ force: false });
+    const pubDoc = await readFirestorePublicDoc({ force: sincePub === 0 });
     if (pubDoc?.exists && (pubDoc.pubRev >= kvPubRev || !getKvConfig().enabled)) {
       overrides = pubDoc.overrides;
       config = pubDoc.config;
@@ -995,6 +997,21 @@ export async function mergeAdminSync({ namespaces = {}, events = [] } = {}) {
           ...(isPlainObject(namespaces.config.unlockedChapters) ? namespaces.config.unlockedChapters : {}),
         };
       }
+      if (isPlainObject(prevCfg?.pilotage) || isPlainObject(namespaces.config.pilotage)) {
+        const nextPilotage = {
+          ...(isPlainObject(prevCfg?.pilotage) ? prevCfg.pilotage : {}),
+        };
+        if (isPlainObject(namespaces.config.pilotage)) {
+          for (const [cid, val] of Object.entries(namespaces.config.pilotage)) {
+            if (val === null) delete nextPilotage[cid];
+            else if (isPlainObject(val)) nextPilotage[cid] = val;
+          }
+        }
+        mergedCfg.pilotage = nextPilotage;
+      }
+      if (Array.isArray(namespaces.config.announcementHistory)) {
+        mergedCfg.announcementHistory = namespaces.config.announcementHistory.slice(0, 50);
+      }
       mem.namespaces.config = mergedCfg;
       nextConfig = mergedCfg;
       if (getKvConfig().enabled) cmds.push(['SET', `${P}ns:config`, JSON.stringify(mergedCfg)]);
@@ -1054,7 +1071,7 @@ export async function mergeAdminSync({ namespaces = {}, events = [] } = {}) {
 
   if (isServiceAccountConfigured()) {
     if (bumpPubRev) {
-      const curPub = (await readFirestorePublicDoc({ force: false })) || {
+      const curPub = (await readFirestorePublicDoc({ force: true })) || {
         overrides: mem.namespaces.overrides,
         config: mem.namespaces.config,
         pubRev: 1,
@@ -1064,7 +1081,7 @@ export async function mergeAdminSync({ namespaces = {}, events = [] } = {}) {
         overrides: nextOverrides ?? curPub.overrides,
         config: nextConfig ?? curPub.config,
         pubRev: finalPubRev,
-      }).catch(() => {});
+      });
     }
     if (cleanEvents.length && !getKvConfig().enabled) {
       const st = await readFirestoreAdminState({ force: false });
@@ -1079,6 +1096,461 @@ export async function mergeAdminSync({ namespaces = {}, events = [] } = {}) {
 
   const snap = await getAdminSyncSnapshot({ since: 0 });
   return { updated, ...snap };
+}
+
+/* ── Inspection Portfolio Élève, Capteurs Pilotage & Gestion Comptes (Admin) ─ */
+
+function isValidAdminLookupId(id) {
+  return typeof id === 'string' && /^[a-zA-Z0-9_.:@-]{2,128}$/.test(id.trim());
+}
+
+/**
+ * Lit le dossier cloud complet d'un élève pour la vue Portfolio Admin.
+ * Priorité : Firestore (`students/{uid}`) → Redis (`st:{uid}`) → mémoire locale.
+ * Ne renvoie jamais de mot de passe ni de sel cryptographique.
+ */
+export async function getAdminStudentDetail(studentId) {
+  const sid = String(studentId || '').trim();
+  if (!isValidAdminLookupId(sid)) {
+    return { found: false, studentId: sid, record: null, summary: null };
+  }
+
+  let rec = null;
+  if (isServiceAccountConfigured()) {
+    try {
+      const fsDoc = await fsGetDoc(`students/${sid}`);
+      const parsed = fromFirestoreStudentDoc(fsDoc);
+      if (parsed) rec = parsed;
+    } catch {}
+  }
+  if (!rec && getKvConfig().enabled) {
+    try {
+      const raw = await kvCmd(['GET', `${P}st:${sid}`]);
+      const parsed = safeJsonParse(raw, null);
+      if (isPlainObject(parsed)) rec = parsed;
+    } catch {}
+  }
+  if (!rec && isPlainObject(mem.students[sid])) {
+    rec = mem.students[sid];
+  }
+
+  // Enrichissement depuis l'annuaire Admin (users) si présent
+  const usersList = await getNamespace('users').catch(() => []);
+  const dirEntry = Array.isArray(usersList)
+    ? usersList.find((u) => u && (u.id === sid || u.studentId === sid))
+    : null;
+
+  if (!rec) {
+    const fallbackProfile = {
+      firstName: '',
+      lastName: '',
+      classId: dirEntry?.classId || '',
+      phone: dirEntry?.phone && dirEntry.phone !== '—' ? dirEntry.phone : '',
+      email: dirEntry?.email || '',
+      school: dirEntry?.school || '',
+    };
+    return {
+      found: false,
+      studentId: sid,
+      record: {
+        uid: sid,
+        displayName: dirEntry?.name || '',
+        phone: fallbackProfile.phone,
+        email: fallbackProfile.email,
+        authProvider: dirEntry?.authProvider || (fallbackProfile.phone ? 'phone' : 'local'),
+        stRev: 0,
+        updatedAt: Number(dirEntry?.createdAt) || 0,
+        profile: fallbackProfile,
+        'progress-revision': {},
+        'progress-quiz': {},
+        'progress-exercises': {},
+        'progress-core': {},
+      },
+      summary: null,
+    };
+  }
+
+  const summary = summarizeStudent(sid, rec);
+  return {
+    found: true,
+    studentId: sid,
+    record: {
+      uid: rec.uid || sid,
+      email: rec.email || dirEntry?.email || '',
+      phone: rec.phone || (dirEntry?.phone && dirEntry.phone !== '—' ? dirEntry.phone : ''),
+      authProvider: rec.authProvider || dirEntry?.authProvider || 'local',
+      displayName: rec.displayName || dirEntry?.name || '',
+      photoURL: rec.photoURL || '',
+      stRev: Number(rec.stRev) || 0,
+      updatedAt: Number(rec.updatedAt) || 0,
+      profile: isPlainObject(rec.profile) ? rec.profile : {},
+      'progress-revision': isPlainObject(rec['progress-revision']) ? rec['progress-revision'] : {},
+      'progress-quiz': isPlainObject(rec['progress-quiz']) ? rec['progress-quiz'] : {},
+      'progress-exercises': isPlainObject(rec['progress-exercises']) ? rec['progress-exercises'] : {},
+      'progress-core': isPlainObject(rec['progress-core']) ? rec['progress-core'] : {},
+    },
+    summary,
+  };
+}
+
+function extractChapterSensorSlice(studentId, rec, classId, chapterId) {
+  const key = `${classId}::${chapterId}`;
+  const profile = isPlainObject(rec?.profile) ? rec.profile : {};
+  const r = isPlainObject(rec?.['progress-revision']?.[key]) ? rec['progress-revision'][key] : {};
+  const q = isPlainObject(rec?.['progress-quiz']?.[key]) ? rec['progress-quiz'][key] : {};
+  const e = isPlainObject(rec?.['progress-exercises']?.[key]) ? rec['progress-exercises'][key] : {};
+
+  const sheets = isPlainObject(r.sheets) ? Object.values(r.sheets).map((n) => Number(n) || 0) : [];
+  const revPct = sheets.length ? Math.min(100, Math.max(...sheets)) : 0;
+  const hist = Array.isArray(q.history) ? q.history : [];
+  const quizBest = hist.length ? Math.max(...hist.map((h) => Number(h.pct) || 0)) : null;
+  const quizAnsweredPct = Number(q.answeredPct) || 0;
+  const exObj = isPlainObject(e.exercises) ? e.exercises : {};
+  const exercisesDone = Object.values(exObj).filter((v) => v && typeof v.evaluated === 'string').length;
+  const chapterLastActiveAt = Math.max(
+    Number(r.lastActiveAt) || 0,
+    Number(q.lastActiveAt) || 0,
+    Number(e.lastActiveAt) || 0
+  );
+  const hasChapterProgress = Boolean(
+    rec?.['progress-revision']?.[key] ||
+    rec?.['progress-quiz']?.[key] ||
+    rec?.['progress-exercises']?.[key]
+  );
+  // Une activité dans un autre chapitre ne doit pas rendre celui-ci artificiellement récent.
+  const lastActiveAt = chapterLastActiveAt || (hasChapterProgress ? (Number(rec?.updatedAt) || 0) : 0);
+
+  const fullName =
+    `${sanitizeStr(profile.firstName || '', 60)} ${sanitizeStr(profile.lastName || '', 60)}`.trim() ||
+    sanitizeStr(rec?.displayName || '', 100) ||
+    sanitizeStr(rec?.phone || rec?.email || studentId, 80);
+
+  return {
+    studentId,
+    name: fullName,
+    phone: sanitizeStr(rec?.phone || profile.phone || '', 40),
+    email: sanitizeStr(rec?.email || profile.email || '', 160),
+    authProvider: rec?.authProvider || (rec?.phone ? 'phone' : (rec?.email ? 'google' : 'local')),
+    revPct,
+    quizBest,
+    quizAttempts: hist.length,
+    quizAnsweredPct,
+    exercises: exObj,
+    exercisesDone,
+    lastActiveAt,
+  };
+}
+
+/**
+ * Capteurs temps réel d'une classe sur un chapitre piloté (1 requête groupée max).
+ */
+export async function getAdminClassSensors(classId, chapterId) {
+  const cid = sanitizeStr(classId || '', 64);
+  const chid = sanitizeStr(chapterId || '', 96);
+  if (!cid || !chid) return [];
+
+  const byId = new Map();
+  const usersList = await getNamespace('users').catch(() => []);
+  const usersById = new Map(
+    (Array.isArray(usersList) ? usersList : [])
+      .filter((u) => u && u.id)
+      .map((u) => [u.id, u])
+  );
+  const isEligibleStudent = (sid) => {
+    const user = usersById.get(sid);
+    if (!user) return true;
+    const role = user.role || 'student';
+    const status = user.status || 'approved';
+    return role !== 'prof' && role !== 'admin' && status === 'approved';
+  };
+
+  // 1. Firestore : filtre serveur sur la classe pour éviter de tronquer
+  // l'effectif en ne lisant que les 100 derniers dossiers de toute la plateforme.
+  if (isServiceAccountConfigured()) {
+    try {
+      const docs = await fsQueryStudentsFull(500, cid);
+      if (Array.isArray(docs)) {
+        for (const d of docs) {
+          const parsed = fromFirestoreStudentDoc(d);
+          if (!parsed?.uid) continue;
+          const pCid = parsed.profile?.classId || d?.summary?.classId || '';
+          const hasCh = Boolean(
+            parsed['progress-revision']?.[`${cid}::${chid}`] ||
+            parsed['progress-quiz']?.[`${cid}::${chid}`] ||
+            parsed['progress-exercises']?.[`${cid}::${chid}`]
+          );
+          if (isEligibleStudent(parsed.uid) && (pCid === cid || (!pCid && hasCh))) {
+            byId.set(parsed.uid, extractChapterSensorSlice(parsed.uid, parsed, cid, chid));
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // 2. Mémoire locale (complément dev / instances chaudes)
+  for (const [sid, rec] of Object.entries(mem.students)) {
+    if (byId.has(sid) || !isPlainObject(rec)) continue;
+    const pCid = rec.profile?.classId || '';
+    const hasCh = Boolean(
+      rec['progress-revision']?.[`${cid}::${chid}`] ||
+      rec['progress-quiz']?.[`${cid}::${chid}`] ||
+      rec['progress-exercises']?.[`${cid}::${chid}`]
+    );
+    if (isEligibleStudent(sid) && (pCid === cid || (!pCid && hasCh))) {
+      byId.set(sid, extractChapterSensorSlice(sid, rec, cid, chid));
+    }
+  }
+
+  // 3. Complète avec les élèves de la classe présents dans l'annuaire `users` (même sans progression)
+  if (Array.isArray(usersList)) {
+    for (const u of usersList) {
+      if (!u || !u.id) continue;
+      if (!isEligibleStudent(u.id)) continue;
+      if (u.classId !== cid) continue;
+      if (byId.has(u.id)) continue;
+      byId.set(u.id, {
+        studentId: u.id,
+        name: u.name || u.phone || u.id,
+        phone: u.phone && u.phone !== '—' ? u.phone : '',
+        email: u.email || '',
+        authProvider: u.authProvider || (u.phone && u.phone !== '—' ? 'phone' : 'local'),
+        revPct: 0,
+        quizBest: null,
+        quizAttempts: 0,
+        quizAnsweredPct: 0,
+        exercises: {},
+        exercisesDone: 0,
+        // La création du compte n'est pas une activité élève.
+        lastActiveAt: 0,
+      });
+    }
+  }
+
+  return Array.from(byId.values());
+}
+
+/**
+ * Met à jour la configuration d'un compte (classe, rôle, statut, professeur référent, nom).
+ */
+export async function adminUpdateUser({ accountId, patch = {} } = {}) {
+  const uid = String(accountId || '').trim();
+  if (!isValidAdminLookupId(uid)) {
+    return { ok: false, status: 400, error: 'Identifiant compte invalide' };
+  }
+
+  const curUsers = await getNamespace('users').catch(() => []);
+  const list = Array.isArray(curUsers) ? [...curUsers] : [];
+  const idx = list.findIndex((u) => u && u.id === uid);
+
+  const cleanPatch = {};
+  if (typeof patch.name === 'string' && patch.name.trim()) {
+    cleanPatch.name = sanitizeStr(patch.name, 100);
+  }
+  if (typeof patch.classId === 'string') {
+    cleanPatch.classId = sanitizeStr(patch.classId, 60);
+  }
+  if (patch.role === 'prof' || patch.role === 'student') {
+    cleanPatch.role = patch.role;
+  }
+  if (patch.status === 'approved' || patch.status === 'pending' || patch.status === 'rejected') {
+    cleanPatch.status = patch.status;
+  }
+  if (typeof patch.profId === 'string') {
+    cleanPatch.profId = sanitizeStr(patch.profId, 80);
+  }
+  if (typeof patch.school === 'string') {
+    cleanPatch.school = sanitizeStr(patch.school, 100);
+  }
+  if (typeof patch.phone === 'string') {
+    cleanPatch.phone = sanitizeStr(patch.phone, 40);
+  }
+
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], ...cleanPatch, updatedAt: Date.now() };
+  } else {
+    list.unshift({
+      id: uid,
+      name: cleanPatch.name || 'Compte',
+      phone: cleanPatch.phone || '—',
+      classId: cleanPatch.classId || '',
+      role: cleanPatch.role || 'student',
+      status: cleanPatch.status || 'approved',
+      profId: cleanPatch.profId || '',
+      school: cleanPatch.school || '',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  }
+
+  await setNamespaceValue('users', list, { bumpPubRev: false });
+
+  // Synchronise aussi `studentAccounts` (comptes téléphone) si présent
+  if (cleanPatch.classId !== undefined || cleanPatch.name) {
+    const accounts = { ...(await readStudentAccountsMap({ force: false })) };
+    let accChanged = false;
+    for (const [ph, rec] of Object.entries(accounts)) {
+      if (rec && rec.studentId === uid) {
+        const nextRec = { ...rec, updatedAt: Date.now() };
+        if (cleanPatch.classId !== undefined) nextRec.classId = cleanPatch.classId;
+        if (cleanPatch.name) {
+          const parts = cleanPatch.name.split(/\s+/);
+          nextRec.firstName = parts[0] || nextRec.firstName || '';
+          nextRec.lastName = parts.slice(1).join(' ') || nextRec.lastName || '';
+        }
+        accounts[ph] = nextRec;
+        accChanged = true;
+      }
+    }
+    if (accChanged) {
+      mem.studentAccounts = accounts;
+      if (getKvConfig().enabled) {
+        await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(accounts)]).catch(() => {});
+      }
+      if (isServiceAccountConfigured()) {
+        await patchFirestoreAdminState({ studentAccounts: accounts }).catch(() => {});
+      }
+    }
+  }
+
+  // Synchronise le profil cloud de l'élève (`students/{uid}.profile.classId`) si la classe change
+  if (cleanPatch.classId !== undefined) {
+    const detail = await getAdminStudentDetail(uid);
+    if (detail.found && detail.record) {
+      const updatedRec = {
+        ...detail.record,
+        updatedAt: Date.now(),
+        stRev: (Number(detail.record.stRev) || 0) + 1,
+        profile: {
+          ...(isPlainObject(detail.record.profile) ? detail.record.profile : {}),
+          classId: cleanPatch.classId,
+        },
+      };
+      const nextSummary = summarizeStudent(uid, updatedRec);
+      mem.students[uid] = updatedRec;
+      mem.studentsMeta[uid] = nextSummary;
+      mem.fsSummariesCache.fetchedAt = 0;
+      if (isServiceAccountConfigured()) {
+        await fsSetDoc(`students/${uid}`, toFirestoreStudentDoc(uid, updatedRec, nextSummary)).catch(() => {});
+      }
+      if (getKvConfig().enabled) {
+        await kvPipeline([
+          ['HSET', K_STUDENTS_META, uid, JSON.stringify(nextSummary)],
+          ['HSET', K_ST_REV, uid, String(updatedRec.stRev)],
+        ]).catch(() => {});
+      }
+    }
+  }
+
+  await appendEvent('user-config', `Compte ${cleanPatch.name || uid} mis à jour`, 'admin');
+  return { ok: true, users: list };
+}
+
+/**
+ * Réinitialise ou définit le mot de passe d'un compte élève téléphone (hash scrypt salé).
+ */
+export async function adminSetStudentPassword({
+  accountId,
+  phone,
+  newPassword,
+  hashFn,
+  normalizePhoneFn,
+} = {}) {
+  const pass = String(newPassword || '');
+  if (pass.length < 6 || pass.length > 128) {
+    return { ok: false, status: 400, error: 'Le mot de passe doit contenir au moins 6 caractères.' };
+  }
+  const accounts = { ...(await readStudentAccountsMap({ force: true })) };
+  let targetKey = null;
+
+  for (const [ph, rec] of Object.entries(accounts)) {
+    if (rec && rec.studentId === accountId) {
+      targetKey = ph;
+      break;
+    }
+  }
+  if (!targetKey && phone && typeof normalizePhoneFn === 'function') {
+    const norm = normalizePhoneFn(phone);
+    if (norm && accounts[norm.normalized]) {
+      targetKey = norm.normalized;
+    }
+  }
+  if (!targetKey) {
+    return {
+      ok: false,
+      status: 404,
+      error: 'Aucun compte téléphone associé à cet utilisateur (les comptes Google se gèrent via Google).',
+    };
+  }
+
+  const { salt, hash } = hashFn(pass);
+  accounts[targetKey] = {
+    ...accounts[targetKey],
+    salt,
+    hash,
+    updatedAt: Date.now(),
+  };
+  mem.studentAccounts = accounts;
+  if (getKvConfig().enabled) {
+    await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(accounts)]).catch(() => {});
+  }
+  if (isServiceAccountConfigured()) {
+    await patchFirestoreAdminState({ studentAccounts: accounts }).catch(() => {});
+  }
+  await appendEvent('user-password', `Mot de passe réinitialisé pour ${targetKey}`, 'admin');
+  return { ok: true };
+}
+
+/**
+ * Supprime proprement un compte utilisateur (annuaire + téléphone + dossier cloud).
+ */
+export async function adminDeleteUser({ accountId } = {}) {
+  const uid = String(accountId || '').trim();
+  if (!isValidAdminLookupId(uid)) {
+    return { ok: false, status: 400, error: 'Identifiant compte invalide' };
+  }
+
+  const curUsers = await getNamespace('users').catch(() => []);
+  const list = Array.isArray(curUsers) ? curUsers.filter((u) => u && u.id !== uid) : [];
+  await setNamespaceValue('users', list, { bumpPubRev: false });
+
+  // Supprime l'éventuel compte téléphone
+  const accounts = { ...(await readStudentAccountsMap({ force: true })) };
+  let accDeleted = false;
+  for (const [ph, rec] of Object.entries(accounts)) {
+    if (rec && rec.studentId === uid) {
+      delete accounts[ph];
+      accDeleted = true;
+    }
+  }
+  if (accDeleted) {
+    mem.studentAccounts = accounts;
+    if (getKvConfig().enabled) {
+      await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(accounts)]).catch(() => {});
+    }
+    if (isServiceAccountConfigured()) {
+      await patchFirestoreAdminState({ studentAccounts: accounts }).catch(() => {});
+    }
+  }
+
+  // Nettoie les caches et le document cloud élève
+  delete mem.students[uid];
+  delete mem.studentsMeta[uid];
+  delete mem.stRev[uid];
+  mem.fsSummariesCache.fetchedAt = 0;
+
+  if (getKvConfig().enabled) {
+    await kvPipeline([
+      ['DEL', `${P}st:${uid}`],
+      ['HDEL', K_STUDENTS_META, uid],
+      ['HDEL', K_ST_REV, uid],
+    ]).catch(() => {});
+  }
+  if (isServiceAccountConfigured()) {
+    await fsDeleteDoc(`students/${uid}`).catch(() => {});
+  }
+
+  await appendEvent('user-delete', `Compte ${uid} supprimé`, 'admin');
+  return { ok: true, users: list };
 }
 
 /* ── Utilitaires HTTP communs ────────────────────────────────────────────── */

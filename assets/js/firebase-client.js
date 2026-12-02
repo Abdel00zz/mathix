@@ -386,7 +386,7 @@ export function getActiveGoogleUid() {
 /** Lecture directe de `/platform/public` dans Cloud Firestore (cache client 45 s). */
 export async function readPublicPlatformDirect({ force = false } = {}) {
   const now = Date.now();
-  if (!force && cachedPublicDoc && now - lastPublicFetchAt < 45_000) {
+  if (!force && cachedPublicDoc && now - lastPublicFetchAt < 5_000) {
     return cachedPublicDoc;
   }
   try {

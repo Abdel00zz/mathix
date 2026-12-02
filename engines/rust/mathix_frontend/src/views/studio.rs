@@ -163,7 +163,7 @@ pub fn render_studio(
             }
             if !exercises.is_empty() {
                 f.push_str(&format!(r##"<p class="st-cat-sec-lbl">Exercices ({})</p>"##, exercises.len()));
-                for (k, r) in exercises.iter().take(10).enumerate() {
+                for (k, r) in exercises.iter().enumerate() {
                     let p = r["path"].as_str().unwrap_or("");
                     f.push_str(&file_btn(&format!("Exercice {}", k + 1), p, "calculator"));
                 }
@@ -434,17 +434,62 @@ fn render_fields_editor(doc: &Value, kind: &str) -> String {
             .iter()
             .enumerate()
             .map(|(qi, q)| {
+                let qtype = q["type"].as_str().unwrap_or("mcq");
                 let pr = q["prompt"].as_str().or_else(|| q["question"].as_str()).unwrap_or("");
                 let ex = q["explanation"].as_str().unwrap_or("");
+                let extra_editor = if let Some(opts) = q["options"].as_array() {
+                    let rows: String = opts
+                        .iter()
+                        .enumerate()
+                        .map(|(oi, o)| {
+                            let ot = o["text"].as_str().or_else(|| o.as_str()).unwrap_or("");
+                            let is_ok = o["isCorrect"].as_bool().unwrap_or(false)
+                                || q["correctIndex"].as_u64() == Some(oi as u64);
+                            let ltr = (b'A' + (oi % 26) as u8) as char;
+                            format!(
+                                r##"<div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+                                  <input type="radio" name="st-q-corr-{qi}" data-action="studio-quiz-opt-correct" data-qi="{qi}" data-oi="{oi}"{chk} title="Bonne réponse" />
+                                  <span class="badge">{ltr}</span>
+                                  <input type="text" class="inp" style="flex:1" data-action="studio-quiz-opt-text" data-qi="{qi}" data-oi="{oi}" value="{ot_a}" />
+                                </div>"##,
+                                chk = if is_ok { " checked" } else { "" },
+                                ot_a = esc_attr(ot),
+                            )
+                        })
+                        .collect();
+                    format!(r##"<div style="margin:6px 0"><small class="body-muted">Choix (cocher la bonne réponse)</small>{rows}</div>"##)
+                } else if qtype == "boolean" {
+                    let is_true = q["isTrue"].as_bool().unwrap_or(true);
+                    format!(
+                        r##"<label class="fld">Réponse Vrai / Faux
+                          <select class="inp" data-action="studio-quiz-bool" data-qi="{qi}">
+                            <option value="true"{s1}>Vrai</option>
+                            <option value="false"{s2}>Faux</option>
+                          </select>
+                        </label>"##,
+                        s1 = if is_true { " selected" } else { "" },
+                        s2 = if !is_true { " selected" } else { "" },
+                    )
+                } else if qtype == "input" {
+                    let ans = q["answer"].as_str().or_else(|| q["correctAnswer"].as_str()).unwrap_or("");
+                    format!(
+                        r##"<label class="fld">Réponse attendue<input type="text" class="inp" data-action="studio-quiz-answer" data-qi="{qi}" value="{}" /></label>"##,
+                        esc_attr(ans)
+                    )
+                } else {
+                    String::new()
+                };
                 format!(
                     r##"<div class="st-blk">
-                      <div class="st-blk__hd"><span class="badge">Q{}</span></div>
+                      <div class="st-blk__hd"><span class="badge">Q{} · {qt_e}</span></div>
                       <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:68px" rows="2" data-action="studio-quiz-prompt" data-qi="{qi}">{}</textarea></label>
+                      {extra_editor}
                       <label class="fld">Explication<textarea class="st-json-ta" style="min-height:68px" rows="2" data-action="studio-quiz-exp" data-qi="{qi}">{}</textarea></label>
                     </div>"##,
                     qi + 1,
                     esc(pr),
                     esc(ex),
+                    qt_e = esc(qtype),
                 )
             })
             .collect();
@@ -469,13 +514,41 @@ fn render_fields_editor(doc: &Value, kind: &str) -> String {
             .map(|(qi, q)| {
                 let content = q["content"].as_str().or_else(|| q["question"].as_str()).unwrap_or("");
                 let hint = q["hint"].as_str().unwrap_or("");
-                let corr = q["correction"].as_str().unwrap_or("");
+                let corr = q["correction"].as_str().or_else(|| q["solution"].as_str()).unwrap_or("");
+                let sq_html: String = q["subQuestions"]
+                    .as_array()
+                    .map(|sqs| {
+                        sqs.iter()
+                            .enumerate()
+                            .map(|(sqi, sq)| {
+                                let sid = sq["id"].as_str().unwrap_or("");
+                                let sc = sq["content"].as_str().or_else(|| sq["question"].as_str()).unwrap_or("");
+                                let sh = sq["hint"].as_str().or_else(|| sq["indication"].as_str()).unwrap_or("");
+                                let sk = sq["correction"].as_str().or_else(|| sq["solution"].as_str()).unwrap_or("");
+                                let lbl = if sid.is_empty() { format!("{})", (b'a' + (sqi % 26) as u8) as char) } else { format!("{sid})") };
+                                format!(
+                                    r##"<div style="margin-top:10px;padding:10px 12px;border-inline-start:3px solid var(--accent);background:var(--surface);border-radius:8px">
+                                      <div class="st-blk__hd" style="margin-bottom:6px"><span class="badge badge--accent">Sous-question {lbl_e}</span></div>
+                                      <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:56px" rows="2" data-action="studio-exo-sq-content" data-qi="{qi}" data-sqi="{sqi}">{sc_e}</textarea></label>
+                                      <label class="fld">Indice<textarea class="st-json-ta" style="min-height:46px" rows="2" data-action="studio-exo-sq-hint" data-qi="{qi}" data-sqi="{sqi}">{sh_e}</textarea></label>
+                                      <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:68px" rows="2" data-action="studio-exo-sq-corr" data-qi="{qi}" data-sqi="{sqi}">{sk_e}</textarea></label>
+                                    </div>"##,
+                                    lbl_e = esc(&lbl),
+                                    sc_e = esc(sc),
+                                    sh_e = esc(sh),
+                                    sk_e = esc(sk),
+                                )
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 format!(
                     r##"<div class="st-blk">
                       <div class="st-blk__hd"><span class="badge">Question {}</span></div>
                       <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:68px" rows="2" data-action="studio-exo-q-content" data-qi="{qi}">{}</textarea></label>
                       <label class="fld">Indice<textarea class="st-json-ta" style="min-height:52px" rows="2" data-action="studio-exo-q-hint" data-qi="{qi}">{}</textarea></label>
                       <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:84px" rows="3" data-action="studio-exo-q-corr" data-qi="{qi}">{}</textarea></label>
+                      {sq_html}
                     </div>"##,
                     qi + 1,
                     esc(content),
@@ -547,8 +620,29 @@ pub fn render_live_preview(doc: &Value, kind: &str) -> String {
             .enumerate()
             .map(|(i, q)| {
                 let pr = q["prompt"].as_str().or_else(|| q["question"].as_str()).unwrap_or("");
+                let opts_h: String = q["options"]
+                    .as_array()
+                    .map(|arr| {
+                        let lis: String = arr
+                            .iter()
+                            .enumerate()
+                            .map(|(oi, o)| {
+                                let ot = o["text"].as_str().or_else(|| o.as_str()).unwrap_or("");
+                                let ok = o["isCorrect"].as_bool().unwrap_or(false)
+                                    || q["correctIndex"].as_u64() == Some(oi as u64);
+                                format!(
+                                    r##"<li style="margin:4px 0;color:{}">{} {}</li>"##,
+                                    if ok { "var(--ok)" } else { "var(--ink)" },
+                                    if ok { "✓" } else { "•" },
+                                    render_math(ot)
+                                )
+                            })
+                            .collect();
+                        format!(r##"<ul style="margin:8px 0 0;padding-left:16px;list-style:none">{lis}</ul>"##)
+                    })
+                    .unwrap_or_default();
                 format!(
-                    r##"<div class="blk" data-k="e"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{}</div></div>"##,
+                    r##"<div class="blk" data-k="e"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{}{opts_h}</div></div>"##,
                     i + 1,
                     render_math(pr)
                 )
@@ -564,9 +658,29 @@ pub fn render_live_preview(doc: &Value, kind: &str) -> String {
             .enumerate()
             .map(|(i, q)| {
                 let c = q["content"].as_str().or_else(|| q["question"].as_str()).unwrap_or("");
-                let corr = q["correction"].as_str().unwrap_or("");
+                let corr = q["correction"].as_str().or_else(|| q["solution"].as_str()).unwrap_or("");
+                let sq_prev: String = q["subQuestions"]
+                    .as_array()
+                    .map(|sqs| {
+                        sqs.iter()
+                            .enumerate()
+                            .map(|(sqi, sq)| {
+                                let sid = sq["id"].as_str().unwrap_or("");
+                                let sc = sq["content"].as_str().or_else(|| sq["question"].as_str()).unwrap_or("");
+                                let sk = sq["correction"].as_str().or_else(|| sq["solution"].as_str()).unwrap_or("");
+                                let lbl = if sid.is_empty() { format!("{})", (b'a' + (sqi % 26) as u8) as char) } else { format!("{sid})") };
+                                format!(
+                                    r##"<div style="margin-top:8px;padding-left:12px;border-left:2px solid var(--line)"><strong>{}</strong> {}{}</div>"##,
+                                    esc(&lbl),
+                                    render_math(sc),
+                                    if sk.is_empty() { String::new() } else { format!(r##"<div style="margin-top:4px;font-size:13px;color:var(--muted)">{}</div>"##, render_structured_solution(sk)) }
+                                )
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 format!(
-                    r##"<div class="blk" data-k="b"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{}{}</div></div>"##,
+                    r##"<div class="blk" data-k="b"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{}{sq_prev}{}</div></div>"##,
                     i + 1,
                     render_math(c),
                     if corr.is_empty() { String::new() } else { format!(r##"<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">{}</div>"##, render_structured_solution(corr)) }
