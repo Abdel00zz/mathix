@@ -534,16 +534,6 @@ fn localize_diag_hint(raw: &str, is_ar: bool) -> &str {
     }
 }
 
-fn question_type_label(qtype: &str, is_ar: bool) -> &'static str {
-    match qtype {
-        "mcq" => if is_ar { "اختيار من متعدد" } else { "QCM" },
-        "boolean" => if is_ar { "صحيح أو خطأ" } else { "Vrai ou Faux" },
-        "order" => if is_ar { "ترتيب" } else { "Ordre" },
-        "error" => if is_ar { "اكتشف الخطأ" } else { "Erreur" },
-        _ => if is_ar { "إجابة قصيرة" } else { "Saisie" },
-    }
-}
-
 pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix: &str) -> String {
     let back_href = if st.is_concours {
         format!("#/eleve/{}?tab=concours", esc_attr(&st.class_id))
@@ -829,10 +819,14 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
     let quit_aria = if is_ar { "مغادرة الاختبار" } else { "Quitter le quiz" };
     let quit_title = if is_ar { "مغادرة" } else { "Quitter" };
     let q_badge_lbl = if is_ar { "سؤال" } else { "Question" };
-    let type_lbl = question_type_label(qtype, is_ar);
     let skipped_tag = if st.is_current_skipped() {
         let s_lbl = if is_ar { "تم التخطي" } else { "Passée" };
         format!(r##"<span class="quiz-state-tag is-skipped ar-auto">{s_lbl}</span>"##)
+    } else {
+        String::new()
+    };
+    let meta_html = if !skipped_tag.is_empty() || !hint_btn_html.is_empty() {
+        format!(r##"<div class="quiz-sheet-meta">{skipped_tag}{hint_btn_html}</div>"##)
     } else {
         String::new()
     };
@@ -864,11 +858,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                   <span class="quiz-kicker__lbl ar-auto">{q_badge_lbl}</span>
                   <span class="quiz-kicker__num"><bdi dir="ltr">{:02} / {:02}</bdi></span>
                 </div>
-                <div class="quiz-sheet-meta">
-                  {skipped_tag}
-                  <span class="quiz-type-tag ar-auto">{type_lbl}</span>
-                  {hint_btn_html}
-                </div>
+                {meta_html}
               </header>
               <div class="quiz-prompt-wrap">
                 {prompt_wrapped}
@@ -1067,7 +1057,8 @@ mod quiz_media_tests {
         assert!(ar_html.contains("تأكيد"));
         assert!(ar_html.contains("تخطي"));
         assert!(ar_html.contains("السابق"));
-        assert!(ar_html.contains("اختيار من متعدد"));
+        assert!(!ar_html.contains("quiz-type-tag"));
+        assert!(!ar_html.contains("اختيار من متعدد"));
         assert!(!ar_html.contains("exo-badge-dot"));
         assert!(ar_html.contains(r#"data-dark="true""#));
     }

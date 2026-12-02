@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202v`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202w`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -129,7 +129,6 @@ function syncStudentDialogsLang(isAr) {
       ? {
           title: 'الإعدادات',
           lang: 'اللغة',
-          langHint: 'كامل المنصة',
           class: 'المستوى الدراسي',
           allClasses: 'جميع المستويات',
           theme: 'المظهر',
@@ -165,7 +164,6 @@ function syncStudentDialogsLang(isAr) {
       : {
           title: 'Paramètres',
           lang: 'Langue',
-          langHint: 'Toute la plateforme',
           class: 'Classe',
           allClasses: 'Toutes',
           theme: 'Thème',
