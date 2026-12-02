@@ -1026,20 +1026,6 @@ body[data-has-sb="0"] .sb {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
-.mx-lang-beacon {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--muted) 42%, transparent);
-  background: transparent;
-  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms var(--ease-spring);
-}
-.mx-lang-card.is-active .mx-lang-beacon {
-  border-color: #ffffff;
-  background: #ffffff;
-  box-shadow: 0 0 0 3.5px rgba(255, 255, 255, 0.28);
-  transform: scale(1.06);
-}
 /* État actif vert moderne Minéral dédié à la langue Arabe */
 .mx-lang-card[data-lang="ar"].is-active {
   border-color: light-dark(#0f5257, #10b981);
@@ -1064,11 +1050,6 @@ body[data-has-sb="0"] .sb {
 .mx-lang-card.is-active .mx-lang-card__sub,
 .mx-lang-card[data-lang="ar"].is-active .mx-lang-card__sub {
   color: rgba(255, 255, 255, 0.82);
-}
-.mx-lang-card[data-lang="ar"].is-active .mx-lang-beacon {
-  border-color: #ffffff;
-  background: #a7f3d0;
-  box-shadow: 0 0 0 3.5px rgba(167, 243, 208, 0.36);
 }
 .mx-lang-card__title {
   font: 600 13.8px/1.25 var(--sans);
@@ -1983,15 +1964,20 @@ button.it:active {
   letter-spacing: -0.025em;
 }
 #set .set-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior-y: contain;
   padding: 0 23px 10px;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--muted) 28%, transparent) transparent;
 }
 #set .set-section {
+  min-width: 0;
   padding: 13px 0 14px;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 76%, transparent);
 }
@@ -2119,6 +2105,46 @@ button.it:active {
 @media (prefers-reduced-motion: reduce) {
   #set[open] .set-section { animation: none; }
   #set .set-toggle-row { transition: none; }
+}
+
+/* Feuille de réglages ancrée en bas pour les tablettes et les téléphones. */
+@media (max-width: 900px) {
+  #set[open] {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(90vw, 640px);
+    height: min(90dvh, 820px);
+    min-height: min(520px, 90dvh);
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+    margin: 0 auto;
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+  }
+  #set::before {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 50%;
+    z-index: 2;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 34%, var(--line));
+    content: "";
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  #set .dlg-head { padding: 24px 24px 14px; }
+  #set .set-scroll { padding-inline: 24px; }
+  #set .set-footer { padding: 12px 24px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  #set .set-sec-lbl { font-size: 12px; }
+  #set .set-sec-hint { font-size: 11.5px; }
+  #set .set-toggle-title { font-size: 13.5px; }
+  #set .set-toggle-sub { font-size: 12px; }
+  #set .set-actions .btn { min-height: 44px; font-size: 13px; }
+  #set .set-tools-row .btn,
+  #set .set-pwa-box .btn { min-height: 42px; font-size: 12.8px; }
+  #set .set-theme-options label { min-height: 42px; font-size: 13px; }
+  #set .set-class-row .btn { min-height: 42px; }
 }
 
 /* ── Commutateur ────────────────────────────────────────────────────────── */
@@ -2520,19 +2546,28 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
 
   /* Modale Paramètres (#set) & Auto-évaluation (#dlg) */
   #set {
+    width: 100vw;
     height: min(90dvh, 780px);
     min-height: min(460px, 90dvh);
     max-height: 90dvh;
     padding: 0;
   }
+  #set[open] {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100vw, 560px);
+    margin: 0 auto;
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+  }
   #set .dlg-head {
-    padding: 17px 16px 12px;
+    padding: 24px 18px 12px;
   }
   #set .set-scroll {
-    padding: 0 16px 8px;
+    padding: 0 18px 8px;
   }
   #set .set-footer {
-    padding: 10px 16px calc(13px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 18px calc(13px + env(safe-area-inset-bottom, 0px));
   }
   #set .set-section {
     padding: 12px 0;
@@ -2612,13 +2647,13 @@ table.data tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transpare
   }
   #set .row .btn {
     width: 100%;
-    min-height: 38px;
+    min-height: 44px;
     padding: 0 10px;
-    font-size: 12.4px;
+    font-size: 13px;
   }
   #set .row .btn.primary {
     grid-column: 1 / -1;
-    order: -1;
+    order: 0;
   }
   .modal__footer .btn {
     min-height: 36px;

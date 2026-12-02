@@ -215,7 +215,7 @@ pub fn lang_selector_capsule(is_ar: bool) -> String {
     let fr_cls = if !is_ar { " is-active" } else { "" };
     let ar_cls = if is_ar { " is-active" } else { "" };
     format!(
-        r##"<div class="mx-lang-capsule" role="radiogroup" aria-label="{group_aria}" data-lang-capsule="1" data-lang="{lang_attr}" dir="ltr"><div class="mx-lang-rail"><span class="mx-lang-glider" aria-hidden="true"></span><button type="button" class="mx-lang-pill{fr_cls}" role="radio" aria-checked="{is_fr}" data-action="set-lang" data-lang="fr" lang="fr"><span class="mx-lang-dot" aria-hidden="true"></span><span>FR</span></button><button type="button" class="mx-lang-pill ar-auto{ar_cls}" role="radio" aria-checked="{is_ar}" data-action="set-lang" data-lang="ar" lang="ar"><span class="mx-lang-dot" aria-hidden="true"></span><span>العربية</span></button></div></div>"##,
+        r##"<div class="mx-lang-capsule" role="radiogroup" aria-label="{group_aria}" data-lang-capsule="1" data-lang="{lang_attr}" dir="ltr"><div class="mx-lang-rail"><span class="mx-lang-glider" aria-hidden="true"></span><button type="button" class="mx-lang-pill{fr_cls}" role="radio" aria-checked="{is_fr}" data-action="set-lang" data-lang="fr" lang="fr">FR</button><button type="button" class="mx-lang-pill ar-auto{ar_cls}" role="radio" aria-checked="{is_ar}" data-action="set-lang" data-lang="ar" lang="ar">العربية</button></div></div>"##,
         is_fr = !is_ar,
     )
 }
