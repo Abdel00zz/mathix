@@ -849,9 +849,9 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
           <header class="quiz-bar no-print">
             <div class="quiz-bar__in">
               <a class="quiz-ib" href="{back_href}" aria-label="{quit_aria}" title="{quit_title}">{ico_x}</a>
-              <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer" dir="ltr">{tm}</span>
-              <span class="quiz-bar__title">{title_html}</span>
-              <span class="quiz-bar__cnt" dir="ltr">{} / {total}</span>
+              <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer"><bdi dir="ltr">{tm}</bdi></span>
+              <span class="quiz-bar__title{title_ar_cls}">{title_html}</span>
+              <span class="quiz-bar__cnt"><bdi dir="ltr">{} / {total}</bdi></span>
               <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{th_lbl}" title="{th_lbl}"><span data-theme-icon="1">{ico_th}</span></button>
             </div>
             <div id="quiz-prog" style="transform:scaleX({ratio:.3})"></div>
@@ -862,7 +862,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
               <header class="quiz-sheet-head">
                 <div class="quiz-kicker">
                   <span class="quiz-kicker__lbl ar-auto">{q_badge_lbl}</span>
-                  <span class="quiz-kicker__num" dir="ltr">{:02} / {:02}</span>
+                  <span class="quiz-kicker__num"><bdi dir="ltr">{:02} / {:02}</bdi></span>
                 </div>
                 <div class="quiz-sheet-meta">
                   {skipped_tag}
@@ -894,7 +894,12 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         ico_x = icon("xmark", 17, ""),
         urg_cls = if urgent_time { " is-urgent" } else { "" },
         tm = fmt_time(st.time_left),
-        title_html = render_inline_title(&st.title),
+        title_ar_cls = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") { " ar-auto" } else { "" },
+        title_html = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") {
+            "اختبار تفاعلي".to_string()
+        } else {
+            render_inline_title(&st.title)
+        },
         ico_th = icon(if is_dark { "sun" } else { "moon" }, 17, ""),
     )
 }

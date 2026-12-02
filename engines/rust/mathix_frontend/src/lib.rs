@@ -2260,7 +2260,7 @@ impl App {
                         self.record_quiz_step_progress(&mut effs);
                         self.render_current_route(&mut effs, "none");
                     } else {
-                        let tm = crate::html::fmt_time(self.quiz_state.time_left);
+                        let tm = format!(r#"<bdi dir="ltr">{}</bdi>"#, crate::html::fmt_time(self.quiz_state.time_left));
                         effs.push(json!({ "type": "patch", "selector": "#quiz-timer", "html": tm }));
                         effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-urgent", "on": self.quiz_state.time_left <= 10 }));
                     }
