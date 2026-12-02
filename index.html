@@ -196,8 +196,10 @@
         <h2 data-set-i18n="title" class="ar-auto">Paramètres</h2>
         <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres" title="Fermer">×</button>
       </div>
+      <div class="set-scroll">
+        <section class="set-section" aria-labelledby="set-section-lang">
       <div class="set-sec-head">
-        <span class="set-sec-lbl ar-auto" data-set-i18n="lang">Langue</span>
+        <h3 class="set-sec-lbl ar-auto" id="set-section-lang" data-set-i18n="lang">Langue</h3>
         <span class="set-sec-hint ar-auto" data-set-i18n="langHint">Toute la plateforme</span>
       </div>
       <div class="mx-lang-deck" id="set-lang-chips" role="radiogroup" aria-label="Langue" data-lang="fr" dir="ltr">
@@ -219,18 +221,24 @@
         </button>
         <input type="hidden" name="lang" id="set-lang-val" value="fr" />
       </div>
-      <p class="set-sec-lbl ar-auto" data-set-i18n="class">Classe</p>
+        </section>
+        <section class="set-section" aria-labelledby="set-section-class">
+      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-class" data-set-i18n="class">Classe</h3></div>
       <div class="set-class-row">
         <select name="cls" id="set-class-select" data-action="set-class" aria-label="Choisir une classe"></select>
         <button class="btn sm ar-auto" type="button" id="btn-choose-class" data-action="settings-pick-class" data-set-i18n="allClasses">Toutes</button>
       </div>
-      <p class="set-sec-lbl ar-auto" data-set-i18n="theme">Thème</p>
-      <div class="chips">
+        </section>
+        <section class="set-section" aria-labelledby="set-section-theme">
+      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-theme" data-set-i18n="theme">Thème</h3></div>
+      <div class="chips set-theme-options">
         <label><input type="radio" name="th" value="auto" data-action="set-theme" /><span data-set-i18n="thAuto" class="ar-auto">Auto</span></label>
         <label><input type="radio" name="th" value="light" data-action="set-theme" /><span data-set-i18n="thLight" class="ar-auto">Clair</span></label>
         <label><input type="radio" name="th" value="dark" data-action="set-theme" /><span data-set-i18n="thDark" class="ar-auto">Sombre</span></label>
       </div>
-      <p class="set-sec-lbl ar-auto" data-set-i18n="palette">Palette</p>
+        </section>
+        <section class="set-section" aria-labelledby="set-section-palette">
+      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-palette" data-set-i18n="palette">Palette</h3></div>
       <div class="pal-grid" id="pal-grid" role="group" aria-label="Palette">
         <button class="pal-opt" type="button" data-pal="quizlet" aria-pressed="true">
           <span class="pal-swatches"><i style="background:#F6F7FB"></i><i style="background:#4255FF"></i><i style="background:#FFCD1F"></i></span>
@@ -249,9 +257,18 @@
           <span>Manuscrit</span>
         </button>
       </div>
+        </section>
+        <section class="set-section set-section--identity" aria-labelledby="set-section-identity">
+      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-identity" data-set-i18n="identity">Identité</h3></div>
+      <div class="set-profile-grid">
       <label class="fld"><span data-set-i18n="firstName" class="ar-auto">Prénom</span><input name="fn" autocomplete="given-name" placeholder="Prénom" /></label>
       <label class="fld"><span data-set-i18n="lastName" class="ar-auto">Nom</span><input name="ln" autocomplete="family-name" placeholder="Nom" /></label>
-      <label class="fld"><span data-set-i18n="school" class="ar-auto">Établissement</span><input name="sc" placeholder="Établissement" /></label>
+      <label class="fld set-school-field"><span data-set-i18n="school" class="ar-auto">Établissement</span><input name="sc" placeholder="Établissement" /></label>
+      </div>
+        </section>
+        <section class="set-section" aria-labelledby="set-section-preferences">
+      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-preferences" data-set-i18n="preferences">Préférences</h3></div>
+      <div class="set-toggle-list">
       <div class="set-toggle-row">
         <div>
           <div class="set-toggle-title ar-auto" data-set-i18n="sounds">Sons</div>
@@ -273,6 +290,10 @@
         </div>
         <button class="switch" type="button" id="sw-free" role="switch" aria-checked="false"></button>
       </div>
+      </div>
+        </section>
+        <section class="set-section set-section--account" aria-labelledby="set-section-data">
+      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-data" data-set-i18n="data">Compte et données</h3></div>
       <div class="set-pwa-box" id="set-pwa-box" hidden>
         <div class="set-google-meta">
           <strong class="ar-auto" data-set-i18n="pwaTitle">Application Mathix</strong>
@@ -287,10 +308,14 @@
         <input type="file" id="inp-imp-prog" accept="application/json,.json" hidden />
       </div>
       <div id="set-google-box" class="set-google-box"></div>
-      <div class="row">
+        </section>
+      </div>
+      <div class="set-footer">
+      <div class="row set-actions">
         <button class="btn danger ar-auto" type="button" id="rst" data-set-i18n="reset">Réinitialiser</button>
         <button class="btn ar-auto" value="no" data-set-i18n="cancel">Annuler</button>
         <button class="btn primary ar-auto" value="ok" data-set-i18n="save">Enregistrer</button>
+      </div>
       </div>
     </form>
   </dialog>
