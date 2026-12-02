@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202o`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202p`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -1197,6 +1197,10 @@ function runEffects(effects) {
           else delete root.dataset.theme;
           if (nextPalette) root.dataset.palette = nextPalette;
           else delete root.dataset.palette;
+          const activePal = nextPalette || 'quizlet';
+          for (const btn of document.querySelectorAll('#pal-grid [data-pal]')) {
+            btn.setAttribute('aria-pressed', String(btn.dataset.pal === activePal));
+          }
           if (typeof e.isDark === 'boolean') {
             for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
               btn.dataset.dark = String(e.isDark);

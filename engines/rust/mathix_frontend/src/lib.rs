@@ -2609,6 +2609,25 @@ impl App {
             "set-lang" => {
                 let next = if value == "ar" || data["lang"].as_str() == Some("ar") { "ar" } else { "fr" };
                 if next != self.store.lang() {
+                    if next == "ar" {
+                        let cur_pal = self.store.palette().to_string();
+                        if cur_pal != "mineral" {
+                            let _ = self.store.set_profile_field("frPalette", json!(cur_pal));
+                        }
+                        let _ = self.store.set_profile_field("paletteVer", json!(2));
+                        let _ = self.store.set_profile_field("palette", json!("mineral"));
+                    } else {
+                        let restore_pal = self
+                            .store
+                            .profile
+                            .get("frPalette")
+                            .and_then(Value::as_str)
+                            .filter(|s| !s.is_empty() && *s != "botanique")
+                            .unwrap_or("quizlet")
+                            .to_string();
+                        let _ = self.store.set_profile_field("paletteVer", json!(2));
+                        let _ = self.store.set_profile_field("palette", json!(restore_pal));
+                    }
                     effs.push(self.store.set_profile_field("lang", json!(next)));
                     self.push_shell_sync(&mut effs);
                     self.render_current_route(&mut effs, "none");
@@ -2833,6 +2852,9 @@ impl App {
             "set-palette" => {
                 let pal = data["pal"].as_str().unwrap_or("quizlet");
                 let _ = self.store.set_profile_field("paletteVer", json!(2));
+                if !self.store.is_ar() {
+                    let _ = self.store.set_profile_field("frPalette", json!(pal));
+                }
                 effs.push(self.store.set_profile_field("palette", json!(pal)));
                 self.push_shell_sync(&mut effs);
                 effs.push(json!({ "type": "sound", "name": "tap" }));
@@ -2867,7 +2889,26 @@ impl App {
                 effs.push(self.store.set_profile_field("lastName", json!(ln_v)));
                 effs.push(self.store.set_profile_field("school", json!(sc_v)));
                 effs.push(self.store.set_profile_field("theme", json!(th_v)));
-                if lang_v == "fr" || lang_v == "ar" {
+                if (lang_v == "fr" || lang_v == "ar") && lang_v != self.store.lang() {
+                    if lang_v == "ar" {
+                        let cur_pal = self.store.palette().to_string();
+                        if cur_pal != "mineral" {
+                            let _ = self.store.set_profile_field("frPalette", json!(cur_pal));
+                        }
+                        let _ = self.store.set_profile_field("paletteVer", json!(2));
+                        let _ = self.store.set_profile_field("palette", json!("mineral"));
+                    } else {
+                        let restore_pal = self
+                            .store
+                            .profile
+                            .get("frPalette")
+                            .and_then(Value::as_str)
+                            .filter(|s| !s.is_empty() && *s != "botanique")
+                            .unwrap_or("quizlet")
+                            .to_string();
+                        let _ = self.store.set_profile_field("paletteVer", json!(2));
+                        let _ = self.store.set_profile_field("palette", json!(restore_pal));
+                    }
                     effs.push(self.store.set_profile_field("lang", json!(lang_v)));
                 }
                 let prev_cid = self.active_student_class_id().unwrap_or("").to_string();
@@ -4898,7 +4939,17 @@ mod tests {
             .as_str()
             .unwrap();
         assert!(ar_html.contains("أنشئ حسابك على Mathix"), "Arabic register lead missing after set-lang: {ar_html}");
-        assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "sync-shell" && e["lang"] == "ar"));
+        assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| {
+            e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "mineral"
+        }));
+        assert_eq!(app.store.palette(), "mineral");
+
+        // Switching back to FR restores previous palette ("quizlet")
+        let fr_res = app.handle("event", &json!({ "action": "set-lang", "data": { "lang": "fr" }, "now": 1350 }));
+        assert!(fr_res["effects"].as_array().unwrap().iter().any(|e| {
+            e["type"] == "sync-shell" && e["lang"] == "fr" && e["palette"] == "quizlet"
+        }));
+        assert_eq!(app.store.palette(), "quizlet");
     }
 
     #[test]
