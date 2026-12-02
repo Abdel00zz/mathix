@@ -818,15 +818,16 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
 
     let quit_aria = if is_ar { "مغادرة الاختبار" } else { "Quitter le quiz" };
     let quit_title = if is_ar { "مغادرة" } else { "Quitter" };
-    let q_badge_lbl = if is_ar { "سؤال" } else { "Question" };
     let skipped_tag = if st.is_current_skipped() {
         let s_lbl = if is_ar { "تم التخطي" } else { "Passée" };
         format!(r##"<span class="quiz-state-tag is-skipped ar-auto">{s_lbl}</span>"##)
     } else {
         String::new()
     };
-    let meta_html = if !skipped_tag.is_empty() || !hint_btn_html.is_empty() {
-        format!(r##"<div class="quiz-sheet-meta">{skipped_tag}{hint_btn_html}</div>"##)
+    let sheet_head_html = if !skipped_tag.is_empty() || !hint_btn_html.is_empty() {
+        format!(
+            r##"<header class="quiz-sheet-head"><div class="quiz-sheet-meta">{skipped_tag}{hint_btn_html}</div></header>"##
+        )
     } else {
         String::new()
     };
@@ -853,13 +854,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
 
           <div class="quiz-sheets">
             <section class="quiz-sheet">
-              <header class="quiz-sheet-head">
-                <div class="quiz-kicker">
-                  <span class="quiz-kicker__lbl ar-auto">{q_badge_lbl}</span>
-                  <span class="quiz-kicker__num"><bdi dir="ltr">{:02} / {:02}</bdi></span>
-                </div>
-                {meta_html}
-              </header>
+              {sheet_head_html}
               <div class="quiz-prompt-wrap">
                 {prompt_wrapped}
               </div>
@@ -879,8 +874,6 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
           </div>
         </main>"##,
         idx + 1,
-        idx + 1,
-        total,
         ico_x = icon("xmark", 17, ""),
         urg_cls = if urgent_time { " is-urgent" } else { "" },
         tm = fmt_time(st.time_left),
@@ -1047,8 +1040,9 @@ mod quiz_media_tests {
         assert!(html.contains(r#"data-theme-icon="1""#));
         assert!(!html.contains(r#"data-action="set-lang""#));
         assert!(!html.contains(r#"data-action="toggle-lang""#));
-        // Top label has no dot & footer places Précédent on start and Passer + Valider on end
+        // No redundant Question X/Y badge or dot inside quiz card; counter lives in top bar
         assert!(!html.contains("exo-badge-dot"));
+        assert!(!html.contains("quiz-kicker"));
         assert!(html.contains(r#"data-action="quiz-prev" disabled"#));
         assert!(html.contains(r#"data-action="quiz-skip">Passer</button>"#));
         assert!(html.contains(r#"data-action="quiz-submit""#));
@@ -1057,6 +1051,7 @@ mod quiz_media_tests {
         assert!(ar_html.contains("تأكيد"));
         assert!(ar_html.contains("تخطي"));
         assert!(ar_html.contains("السابق"));
+        assert!(!ar_html.contains("quiz-kicker"));
         assert!(!ar_html.contains("quiz-type-tag"));
         assert!(!ar_html.contains("اختيار من متعدد"));
         assert!(!ar_html.contains("exo-badge-dot"));
