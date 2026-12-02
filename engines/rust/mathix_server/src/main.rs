@@ -34,7 +34,7 @@ use store::{
     Store,
 };
 
-const SERVER_VERSION: &str = "2.3.0";
+const SERVER_VERSION: &str = "2.4.0";
 
 struct AppState {
     vroot: PathBuf,
@@ -165,18 +165,6 @@ fn client_ip(stream: &TcpStream, req: &HttpRequest) -> String {
 }
 
 fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
-    if req.pathname == "/admin" {
-        write_response(
-            stream,
-            &req.method,
-            301,
-            None,
-            &[],
-            &[("Location", "/admin/")],
-        );
-        return;
-    }
-
     let lookup_path = if req.pathname == "/admin/" || req.pathname == "/admin" {
         "/admin/index.html"
     } else if req.pathname == "/favicon.ico" {
@@ -237,8 +225,16 @@ fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
         .and_then(|e| e.to_str())
         .map(|s| s.to_ascii_lowercase())
         .unwrap_or_default();
-    let cache = if ext == "woff2" {
+    let cache = if ext == "woff2" || ext == "wasm" || lookup_path.starts_with("/vendor/") {
         "public, max-age=31536000, immutable"
+    } else if lookup_path == "/sw.js"
+        || lookup_path == "/manifest.webmanifest"
+        || lookup_path == "/index.html"
+        || lookup_path == "/"
+    {
+        "public, max-age=0, must-revalidate"
+    } else if lookup_path == "/public/logo.png" || lookup_path == "/public/icon-192.png" {
+        "public, max-age=604800, stale-while-revalidate=2592000"
     } else {
         "no-cache"
     };
@@ -248,6 +244,9 @@ fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
             let mut extra = vec![("Cache-Control", cache), ("ETag", tag)];
             if req.pathname.starts_with("/admin") {
                 extra.push(("X-Robots-Tag", "noindex, nofollow"));
+            }
+            if lookup_path == "/sw.js" {
+                extra.push(("Service-Worker-Allowed", "/"));
             }
             write_response(stream, &req.method, 304, None, &[], &extra);
             return;
@@ -270,6 +269,9 @@ fn serve_static(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
     }
     if req.pathname.starts_with("/admin") {
         extra.push(("X-Robots-Tag", "noindex, nofollow"));
+    }
+    if lookup_path == "/sw.js" {
+        extra.push(("Service-Worker-Allowed", "/"));
     }
 
     write_response(stream, &req.method, 200, Some(mime), &bytes, &extra);
@@ -1001,12 +1003,83 @@ fn handle_api(stream: &mut TcpStream, req: &HttpRequest, state: &AppState) {
         }
     }
 
+    // 6. Intelligence native Rust (évaluation mathématique & maîtrise adaptative)
+    if pathname == "/api/intelligence/evaluate" {
+        if method != "POST" {
+            write_json(stream, method, 405, &json!({ "error": "méthode non autorisée" }).to_string());
+            return;
+        }
+        let body = match parse_json_body(&req.body) {
+            Ok(v) => v,
+            Err(msg) => {
+                write_json(stream, method, 400, &json!({ "ok": false, "error": msg }).to_string());
+                return;
+            }
+        };
+        let payload = evaluate_math_payload(&body);
+        write_json(stream, method, 200, &payload.to_string());
+        return;
+    }
+
+    if pathname == "/api/intelligence/mastery" {
+        if method != "POST" {
+            write_json(stream, method, 405, &json!({ "error": "méthode non autorisée" }).to_string());
+            return;
+        }
+        let body = match parse_json_body(&req.body) {
+            Ok(v) => v,
+            Err(msg) => {
+                write_json(stream, method, 400, &json!({ "ok": false, "error": msg }).to_string());
+                return;
+            }
+        };
+        let payload = json_engine::exercise::op_chapter_mastery(&body);
+        write_json(stream, method, 200, &payload.to_string());
+        return;
+    }
+
     write_json(
         stream,
         method,
         404,
         &json!({ "error": format!("route API inconnue : {pathname}") }).to_string(),
     );
+}
+
+fn evaluate_math_payload(body: &Value) -> Value {
+    let user = body.get("user").and_then(Value::as_str).unwrap_or("");
+    let expected = body.get("expected").and_then(Value::as_str).unwrap_or("");
+    let is_ar = body.get("lang").and_then(Value::as_str) == Some("ar");
+    let matched = math_engine::answer::check_math_answer(user, expected);
+    let (status, equivalent, diagnostic) = match matched {
+        math_engine::answer::AnswerMatch::Exact => (
+            "exact",
+            true,
+            if is_ar { "إجابة صحيحة ومكافئة رياضياً" } else { "Réponse exacte et mathématiquement équivalente" },
+        ),
+        math_engine::answer::AnswerMatch::SignError => (
+            "sign_error",
+            false,
+            if is_ar { "انتبه للإشارة (+ / −)" } else { "Attention au signe (+ / −)" },
+        ),
+        math_engine::answer::AnswerMatch::NearNumeric => (
+            "near_numeric",
+            false,
+            if is_ar { "قيمة مقربة — راجع الدقة أو الكسر المضبوط" } else { "Valeur proche — vérifiez la précision ou la forme exacte" },
+        ),
+        math_engine::answer::AnswerMatch::Mismatch => (
+            "mismatch",
+            false,
+            if is_ar { "إجابة مختلفة عن النتيجة المنتظرة" } else { "Réponse différente du résultat attendu" },
+        ),
+    };
+    json!({
+        "ok": true,
+        "engine": "math",
+        "match": status,
+        "equivalent": equivalent,
+        "diagnostic": diagnostic,
+    })
 }
 
 fn handle_client(mut stream: TcpStream, state: Arc<AppState>) {
@@ -1167,5 +1240,25 @@ mod static_guard_tests {
         assert_eq!(report["invalidJson"], 1);
         assert_eq!(report["ok"], false);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn evaluates_math_payload_with_bilingual_diagnostics() {
+        let ok = super::evaluate_math_payload(&serde_json::json!({
+            "user": "\\cos(\\frac{\\pi}{3})",
+            "expected": "0,5",
+            "lang": "fr"
+        }));
+        assert_eq!(ok["match"], "exact");
+        assert_eq!(ok["equivalent"], true);
+
+        let sign = super::evaluate_math_payload(&serde_json::json!({
+            "user": "-2",
+            "expected": "2",
+            "lang": "ar"
+        }));
+        assert_eq!(sign["match"], "sign_error");
+        assert_eq!(sign["equivalent"], false);
+        assert!(sign["diagnostic"].as_str().unwrap().contains("لإشارة"));
     }
 }

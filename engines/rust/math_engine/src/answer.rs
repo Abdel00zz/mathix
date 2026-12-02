@@ -47,8 +47,31 @@ enum MathValue {
     NegInf,
 }
 
+fn normalize_arabic_digits(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for c in raw.chars() {
+        let mapped = match c {
+            '٠' => '0',
+            '١' => '1',
+            '٢' => '2',
+            '٣' => '3',
+            '٤' => '4',
+            '٥' => '5',
+            '٦' => '6',
+            '٧' => '7',
+            '٨' => '8',
+            '٩' => '9',
+            '٫' => '.',
+            _ => c,
+        };
+        out.push(mapped);
+    }
+    out
+}
+
 fn clean_math_expr(raw: &str) -> String {
-    let mut s = raw
+    let normalized = normalize_arabic_digits(raw);
+    let mut s = normalized
         .trim()
         .replace("$$", "")
         .replace('$', "")
@@ -68,10 +91,32 @@ fn clean_math_expr(raw: &str) -> String {
         .replace("\\cdot", "*")
         .replace("\\infty", "inf")
         .replace("\\pi", "pi")
+        .replace("\\ln", "ln")
+        .replace("\\exp", "exp")
+        .replace("\\sin", "sin")
+        .replace("\\cos", "cos")
+        .replace("\\tan", "tan")
+        .replace("\\abs", "abs")
         .replace("\\,", "")
         .replace("\\;", "")
         .replace("\\!", "")
         .replace("\\ ", "");
+
+    // Convert |expr| -> abs(expr) for simple non-nested absolute values
+    while let Some(first) = s.find('|') {
+        if let Some(rel_end) = s[first + 1..].find('|') {
+            let end = first + 1 + rel_end;
+            let mut rebuilt = String::with_capacity(s.len() + 4);
+            rebuilt.push_str(&s[..first]);
+            rebuilt.push_str("abs(");
+            rebuilt.push_str(&s[first + 1..end]);
+            rebuilt.push(')');
+            rebuilt.push_str(&s[end + 1..]);
+            s = rebuilt;
+            continue;
+        }
+        break;
+    }
 
     // Convert \frac{a}{b} -> ((a)/(b))
     while let Some(pos) = s.find("\\frac{") {
@@ -239,8 +284,8 @@ impl<'a> ExprParser<'a> {
                     }
                     lhs /= rhs;
                 }
-                // Implicit multiplication: 2pi, 2sqrt(3), 2(x), (2)(3)
-                Some(b'(') | Some(b'p') | Some(b'e') | Some(b's') => {
+                // Implicit multiplication: 2pi, 2sqrt(3), 2cos(pi), 2(x), (2)(3)
+                Some(b'(') | Some(b'p') | Some(b'e') | Some(b's') | Some(b'c') | Some(b't') | Some(b'l') | Some(b'a') => {
                     lhs *= self.parse_power()?;
                 }
                 _ => break,
@@ -311,6 +356,35 @@ impl<'a> ExprParser<'a> {
                 return None;
             }
             return Some(arg.ln());
+        }
+        if self.starts_with("exp") {
+            self.pos += 3;
+            let arg = self.parse_primary()?;
+            return Some(arg.exp());
+        }
+        if self.starts_with("sin") {
+            self.pos += 3;
+            let arg = self.parse_primary()?;
+            return Some(arg.sin());
+        }
+        if self.starts_with("cos") {
+            self.pos += 3;
+            let arg = self.parse_primary()?;
+            return Some(arg.cos());
+        }
+        if self.starts_with("tan") {
+            self.pos += 3;
+            let arg = self.parse_primary()?;
+            let c = arg.cos();
+            if c.abs() < 1e-12 {
+                return None;
+            }
+            return Some(arg.tan());
+        }
+        if self.starts_with("abs") {
+            self.pos += 3;
+            let arg = self.parse_primary()?;
+            return Some(arg.abs());
         }
         if self.starts_with("pi") {
             self.pos += 2;
@@ -422,6 +496,13 @@ mod tests {
         assert_eq!(check_math_answer("sqrt(2)/2", "$\\frac{\\sqrt{2}}{2}$"), AnswerMatch::Exact);
         assert_eq!(check_math_answer("2x - 1", "$2x-1$"), AnswerMatch::Exact);
         assert_eq!(check_math_answer("Strictement croissante", "strictement croissante"), AnswerMatch::Exact);
+        // Fonctions transcendantes, valeurs absolues et chiffres arabo-indiens
+        assert_eq!(check_math_answer("\\cos(\\frac{\\pi}{3})", "0,5"), AnswerMatch::Exact);
+        assert_eq!(check_math_answer("\\sin(\\frac{\\pi}{6})", "\\frac{1}{2}"), AnswerMatch::Exact);
+        assert_eq!(check_math_answer("\\exp(0)", "1"), AnswerMatch::Exact);
+        assert_eq!(check_math_answer("|-5|", "5"), AnswerMatch::Exact);
+        assert_eq!(check_math_answer("2\\cos(0)", "2"), AnswerMatch::Exact);
+        assert_eq!(check_math_answer("٠٫٥", "\\frac{1}{2}"), AnswerMatch::Exact);
     }
 
     #[test]

@@ -263,6 +263,7 @@ fn render_learn_tab(
         };
         let (blanks_worked, blanks_total) = store.chapter_blank_stats(class_id, ch_id);
         let mastery_res = json_engine::exercise::op_chapter_mastery(&json!({
+            "lang": store.lang(),
             "hasRevision": !revisions.is_empty(),
             "hasQuiz": !quizzes.is_empty(),
             "exerciseTotal": ex_total_est,

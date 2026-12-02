@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202l`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202m`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -66,14 +66,23 @@ let deferredInstallPrompt = null;
 
 function syncLangControl(rootEl, lang) {
   const nextLang = lang === 'ar' ? 'ar' : 'fr';
-  const seg = rootEl?.querySelector('#set-lang-chips');
-  if (seg) seg.dataset.lang = nextLang;
-  const langVal = rootEl?.querySelector('#set-lang-val');
+  const scope = rootEl || document;
+  const deck = scope.querySelector('#set-lang-chips');
+  if (deck) deck.dataset.lang = nextLang;
+  const langVal = scope.querySelector('#set-lang-val');
   if (langVal instanceof HTMLInputElement) langVal.value = nextLang;
-  for (const btn of rootEl?.querySelectorAll('.set-lang-opt[data-lang]') || []) {
+  for (const btn of scope.querySelectorAll('.mx-lang-card[data-lang]')) {
     const active = btn.dataset.lang === nextLang;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-checked', String(active));
+  }
+  for (const cap of document.querySelectorAll('[data-lang-capsule]')) {
+    cap.dataset.lang = nextLang;
+    for (const pill of cap.querySelectorAll('.mx-lang-pill[data-lang]')) {
+      const active = pill.dataset.lang === nextLang;
+      pill.classList.toggle('is-active', active);
+      pill.setAttribute('aria-checked', String(active));
+    }
   }
 }
 
@@ -119,7 +128,7 @@ function syncStudentDialogsLang(isAr) {
       ? {
           title: 'الإعدادات',
           lang: 'اللغة',
-          langHint: 'الواجهة والتنقل',
+          langHint: 'كامل المنصة',
           class: 'المستوى الدراسي',
           allClasses: 'جميع المستويات',
           theme: 'المظهر',
@@ -150,7 +159,7 @@ function syncStudentDialogsLang(isAr) {
       : {
           title: 'Paramètres',
           lang: 'Langue',
-          langHint: 'Interface et navigation',
+          langHint: 'Toute la plateforme',
           class: 'Classe',
           allClasses: 'Toutes',
           theme: 'Thème',
@@ -2068,14 +2077,17 @@ function bindEvents() {
     }
   });
 
-  // Keyboard arrow navigation for language radiogroup in #set
-  document.getElementById('set-lang-chips')?.addEventListener('keydown', (ev) => {
+  // Keyboard arrow navigation for futuristic language selectors (#set & #/connexion)
+  document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    const t = ev.target;
+    if (!(t instanceof Element)) return;
+    const grp = t.closest('#set-lang-chips, [data-lang-capsule]');
+    if (!grp) return;
     ev.preventDefault();
     const nextLang = ev.key === 'ArrowRight' ? 'ar' : 'fr';
-    const root = ev.currentTarget.closest('#set') || document;
-    syncLangControl(root, nextLang);
-    root.querySelector(`.set-lang-opt[data-lang="${nextLang}"]`)?.focus();
+    syncLangControl(grp.closest('#set') || document, nextLang);
+    grp.querySelector(`[data-action="set-lang"][data-lang="${nextLang}"]`)?.focus();
     send({ op: 'event', action: 'set-lang', data: { lang: nextLang }, value: nextLang });
   });
 

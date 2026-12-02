@@ -26,10 +26,10 @@
   <meta name="twitter:description" content="Cours interactifs, quiz, exercices, examens nationaux et cadre référentiel de mathématiques." />
   <meta name="twitter:image" content="https://mathix-eight.vercel.app/public/logo.png" />
 
-  <link rel="icon" type="image/png" sizes="512x512" href="public/logo.png?v=20261202l" />
-  <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192.png?v=20261202l" />
-  <link rel="shortcut icon" type="image/png" href="public/logo.png?v=20261202l" />
-  <link rel="apple-touch-icon" sizes="180x180" href="public/logo.png?v=20261202l" />
+  <link rel="icon" type="image/png" sizes="512x512" href="public/logo.png?v=20261202m" />
+  <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192.png?v=20261202m" />
+  <link rel="shortcut icon" type="image/png" href="public/logo.png?v=20261202m" />
+  <link rel="apple-touch-icon" sizes="180x180" href="public/logo.png?v=20261202m" />
   <link rel="manifest" href="manifest.webmanifest" />
 
   <title>Mathix — Programme, leçons, quiz et exercices</title>
@@ -53,17 +53,17 @@
         document.documentElement.dataset.sb = 'collapsed';
         if (window.CSS && 'paintWorklet' in window.CSS && !window.__mxFleckLoaded) {
           window.__mxFleckLoaded = true;
-          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261202l');
+          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261202m');
         }
       } catch (e) {}
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=20261202l" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=20261202l" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=20261202m" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=20261202m" as="style" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=20261202l" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=20261202m" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -198,17 +198,24 @@
       </div>
       <div class="set-sec-head">
         <span class="set-sec-lbl ar-auto" data-set-i18n="lang">Langue</span>
-        <span class="set-sec-hint ar-auto" data-set-i18n="langHint">Interface et navigation</span>
+        <span class="set-sec-hint ar-auto" data-set-i18n="langHint">Toute la plateforme</span>
       </div>
-      <div class="set-lang-seg" id="set-lang-chips" role="radiogroup" aria-label="Langue" data-lang="fr" dir="ltr">
-        <span class="set-lang-thumb" aria-hidden="true"></span>
-        <button type="button" class="set-lang-opt is-active" role="radio" aria-checked="true" data-action="set-lang" data-lang="fr" lang="fr">
-          <span class="set-lang-code" aria-hidden="true">FR</span>
-          <span class="set-lang-name">Français</span>
+      <div class="mx-lang-deck" id="set-lang-chips" role="radiogroup" aria-label="Langue" data-lang="fr" dir="ltr">
+        <button type="button" class="mx-lang-card is-active" role="radio" aria-checked="true" data-action="set-lang" data-lang="fr" lang="fr">
+          <span class="mx-lang-card__top">
+            <span class="mx-lang-card__glyph" aria-hidden="true">FR</span>
+            <span class="mx-lang-beacon" aria-hidden="true"></span>
+          </span>
+          <span class="mx-lang-card__title">Français</span>
+          <span class="mx-lang-card__sub">LTR · Interface</span>
         </button>
-        <button type="button" class="set-lang-opt ar-auto" role="radio" aria-checked="false" data-action="set-lang" data-lang="ar" lang="ar">
-          <span class="set-lang-code" aria-hidden="true">ع</span>
-          <span class="set-lang-name">العربية</span>
+        <button type="button" class="mx-lang-card ar-auto" role="radio" aria-checked="false" data-action="set-lang" data-lang="ar" lang="ar">
+          <span class="mx-lang-card__top">
+            <span class="mx-lang-card__glyph" aria-hidden="true">ع</span>
+            <span class="mx-lang-beacon" aria-hidden="true"></span>
+          </span>
+          <span class="mx-lang-card__title">العربية</span>
+          <span class="mx-lang-card__sub">RTL · الواجهة</span>
         </button>
         <input type="hidden" name="lang" id="set-lang-val" value="fr" />
       </div>
@@ -329,8 +336,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=20261202l';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=20261202l';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=20261202m';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=20261202m';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');

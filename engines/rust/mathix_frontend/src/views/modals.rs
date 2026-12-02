@@ -171,13 +171,19 @@ pub fn render_orientation_modal_body(
     index_doc: Option<&Value>,
     class_doc: Option<&Value>,
     has_cadre: bool,
+    is_ar: bool,
 ) -> (String, String) {
     let list_html = render_orientation_tab_content(st, index_doc, class_doc);
+    let (l1, l2, l3, cadre_lbl) = if is_ar {
+        ("البرنامج", "المنهجية", "المسالك", "الإطار المرجعي")
+    } else {
+        ("Programme", "Méthode", "Filières", "Cadre référentiel")
+    };
     let body = format!(
         r##"<div class="orient-tabs" id="orient-tabs" role="tablist" aria-label="Sections">
-          <button type="button" role="tab" data-action="orient-tab" data-otab="programme" aria-selected="{t1}">Programme</button>
-          <button type="button" role="tab" data-action="orient-tab" data-otab="conseils" aria-selected="{t2}">Méthode</button>
-          <button type="button" role="tab" data-action="orient-tab" data-otab="filieres" aria-selected="{t3}">Filières</button>
+          <button type="button" role="tab" class="ar-auto" data-action="orient-tab" data-otab="programme" aria-selected="{t1}">{l1}</button>
+          <button type="button" role="tab" class="ar-auto" data-action="orient-tab" data-otab="conseils" aria-selected="{t2}">{l2}</button>
+          <button type="button" role="tab" class="ar-auto" data-action="orient-tab" data-otab="filieres" aria-selected="{t3}">{l3}</button>
         </div>
         <div id="orient-list">{list_html}</div>"##,
         t1 = st.active_tab == "programme",
@@ -187,7 +193,7 @@ pub fn render_orientation_modal_body(
 
     let footer = if has_cadre {
         format!(
-            r##"<a class="btn primary" href="#/eleve/{}/cadre" data-action="modal-close">Cadre référentiel</a>"##,
+            r##"<a class="btn primary ar-auto" href="#/eleve/{}/cadre" data-action="modal-close">{cadre_lbl}</a>"##,
             esc_attr(&st.class_id)
         )
     } else {
@@ -196,21 +202,30 @@ pub fn render_orientation_modal_body(
     (body, footer)
 }
 
-pub fn render_help_modal_body() -> String {
-    let faq = [
-        ("Rappel actif", "Notions repliées par défaut.", "Essayez de formuler chaque définition ou théorème avant de l’ouvrir. Double-cliquez sur un bloc pour passer en mode Focus."),
-        ("Zones à révéler", "Étapes masquées.", "Cliquez sur les zones « ? » pour révéler une étape, ou ouvrez tout depuis le menu Options."),
-        ("Progression", "Cours → Quiz → Exercices.", "Quiz débloqué à 10\u{00a0}% du cours, exercices à 15\u{00a0}% du quiz. Mode libre disponible dans Paramètres."),
-        ("Raccourcis", "Clavier rapide.", "Quiz : <kbd>A</kbd>–<kbd>D</kbd> ou <kbd>1</kbd>–<kbd>4</kbd>, <kbd>Entrée</kbd> valide · <kbd>Ctrl</kbd>+<kbd>B</kbd> barre latérale · <kbd>Maj</kbd>+<kbd>D</kbd> thème."),
-    ];
+pub fn render_help_modal_body(is_ar: bool) -> String {
+    let faq = if is_ar {
+        [
+            ("الاسترجاع النشط", "فقرات مطوية افتراضياً.", "حاول استحضار كل تعريف أو مبرهنة قبل فتحها. انقر مرتين على أي فقرة لتفعيل وضع التركيز."),
+            ("خانات الكشف", "خطوات مخفية للتدريب.", "انقر على خانات « ? » لإظهار خطوة البرهان، أو افتح الكل من قائمة الخيارات."),
+            ("التقدم التدريجي", "الدرس ← الاختبار ← التمارين.", "يُفتح الاختبار عند 10\u{00a0}% من الدرس، والتمارين عند 15\u{00a0}% من الاختبار. يمكنك تفعيل الوصول الحر من الإعدادات."),
+            ("الاختصارات", "لوحة مفاتيح سريعة.", "الاختبار: <kbd>A</kbd>–<kbd>D</kbd> أو <kbd>1</kbd>–<kbd>4</kbd> و<kbd>Enter</kbd> للتأكيد · <kbd>Ctrl</kbd>+<kbd>B</kbd> للشريط الجانبي · <kbd>Shift</kbd>+<kbd>D</kbd> للمظهر."),
+        ]
+    } else {
+        [
+            ("Rappel actif", "Notions repliées par défaut.", "Essayez de formuler chaque définition ou théorème avant de l’ouvrir. Double-cliquez sur un bloc pour passer en mode Focus."),
+            ("Zones à révéler", "Étapes masquées.", "Cliquez sur les zones « ? » pour révéler une étape, ou ouvrez tout depuis le menu Options."),
+            ("Progression", "Cours → Quiz → Exercices.", "Quiz débloqué à 10\u{00a0}% du cours, exercices à 15\u{00a0}% du quiz. Mode libre disponible dans Paramètres."),
+            ("Raccourcis", "Clavier rapide.", "Quiz : <kbd>A</kbd>–<kbd>D</kbd> ou <kbd>1</kbd>–<kbd>4</kbd>, <kbd>Entrée</kbd> valide · <kbd>Ctrl</kbd>+<kbd>B</kbd> barre latérale · <kbd>Maj</kbd>+<kbd>D</kbd> thème."),
+        ]
+    };
     let items: String = faq
         .iter()
         .enumerate()
         .map(|(i, (t, d, b))| {
             format!(
                 r##"<details class="cr" name="help-faq"{}>
-                  <summary><span class="cn">{:02}</span><span><b>{t}</b><small>{d}</small></span>{}</summary>
-                  <div class="bx"><p style="margin:0; font-size:13.5px; line-height:1.58; color:var(--muted)">{b}</p></div>
+                  <summary><span class="cn">{:02}</span><span><b class="ar-auto">{t}</b><small class="ar-auto">{d}</small></span>{}</summary>
+                  <div class="bx"><p class="ar-auto" style="margin:0; font-size:13.5px; line-height:1.58; color:var(--muted)">{b}</p></div>
                 </details>"##,
                 if i == 0 { " open" } else { "" },
                 i + 1,

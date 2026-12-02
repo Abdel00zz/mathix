@@ -1867,7 +1867,7 @@ impl App {
                         true,
                     );
                 }
-                render_quiz_view(&self.quiz_state, self.is_dark(), &self.root_prefix)
+                render_quiz_view(&self.quiz_state, self.is_dark(), self.store.is_ar(), &self.root_prefix)
             }
             Route::ExerciseList { class_id, chapter_id } => {
                 let man_path = format!("data/{class_id}/{chapter_id}/manifest.json");
@@ -2530,12 +2530,13 @@ impl App {
                     self.orient_state.open = false;
                     self.help_open = true;
                     self.push_shell_sync(&mut effs);
+                    let is_ar = self.store.is_ar();
                     effs.push(json!({
                         "type": "modal",
                         "open": true,
-                        "title": "Aide et raccourcis",
-                        "subtitle": "Guide de prise en main Mathix",
-                        "body": render_help_modal_body(),
+                        "title": if is_ar { "المساعدة والاختصارات" } else { "Aide et raccourcis" },
+                        "subtitle": if is_ar { "دليل الاستخدام السريع لـ Mathix" } else { "Guide de prise en main Mathix" },
+                        "body": render_help_modal_body(is_ar),
                         "footer": ""
                     }));
                 }
@@ -4037,17 +4038,19 @@ impl App {
         let idx_doc = self.get_doc(ORIENTATION_INDEX_PATH);
         let opath = orientation_class_path(idx_doc.as_ref(), &self.orient_state.class_id);
         let cls_doc = self.get_doc(&opath);
+        let is_ar = self.store.is_ar();
         let (body, footer) = render_orientation_modal_body(
             &self.orient_state,
             idx_doc.as_ref(),
             cls_doc.as_ref(),
             Self::has_cadre(&self.orient_state.class_id),
+            is_ar,
         );
         effs.push(json!({
             "type": "modal",
             "open": true,
             "wide": true,
-            "title": "Orientation & Programme officiel",
+            "title": if is_ar { "التوجيه والبرنامج الرسمي" } else { "Orientation & Programme officiel" },
             "subtitle": orientation_subtitle(&self.orient_state.class_id),
             "body": body,
             "footer": footer
@@ -4701,9 +4704,10 @@ mod tests {
             reg_html.contains("Créez votre compte Mathix pour débloquer tous les chapitres, quiz, exercices et examens."),
             "register lead must mention Mathix: {reg_html}"
         );
-        assert!(reg_html.contains(r#"data-action="toggle-lang""#), "FR/AR lang toggle button missing: {reg_html}");
+        assert!(reg_html.contains(r#"class="mx-lang-capsule""#), "Futuristic FR/AR lang capsule missing on login: {reg_html}");
+        assert!(reg_html.contains(r#"data-action="set-lang" data-lang="ar""#), "Arabic capsule pill missing: {reg_html}");
 
-        let ar_res = app.handle("event", &json!({ "action": "toggle-lang", "data": {}, "now": 1200 }));
+        let ar_res = app.handle("event", &json!({ "action": "set-lang", "value": "ar", "data": { "lang": "ar" }, "now": 1200 }));
         let ar_html = ar_res["effects"]
             .as_array()
             .unwrap()
@@ -4712,7 +4716,7 @@ mod tests {
             .unwrap()["html"]
             .as_str()
             .unwrap();
-        assert!(ar_html.contains("أنشئ حسابك على Mathix"), "Arabic register lead missing after toggle-lang: {ar_html}");
+        assert!(ar_html.contains("أنشئ حسابك على Mathix"), "Arabic register lead missing after set-lang: {ar_html}");
         assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "sync-shell" && e["lang"] == "ar"));
     }
 

@@ -778,37 +778,104 @@ pub fn op_chapter_mastery(req: &Value) -> Value {
         _ => "maitrise",
     };
 
+    let is_ar = req.get("lang").and_then(Value::as_str) == Some("ar");
     let blanks_worked = val_u64(req.get("blanksWorked"));
     let blanks_total = val_u64(req.get("blanksTotal"));
+    let days_idle = val_f64(req.get("daysSinceLastActive")).max(0.0);
 
-    let (next_action, recommendation): (&str, String) = if has_rev && rev_pct < 60.0 {
+    // Modèle de rétention d'Ebbinghaus (demi-vie adaptée au niveau de maîtrise)
+    let half_life_days = match mastery {
+        0..=39 => 4.0,
+        40..=69 => 9.0,
+        70..=89 => 18.0,
+        _ => 35.0,
+    };
+    let retention_score = if mastery == 0 {
+        0u32
+    } else {
+        let decay = (-days_idle / half_life_days).exp();
+        ((mastery as f64) * decay).round().clamp(0.0, 100.0) as u32
+    };
+    let retention_risk = if mastery >= 50 && days_idle >= 7.0 && retention_score + 18 < mastery {
+        "high"
+    } else if mastery >= 35 && days_idle >= 4.0 && retention_score + 8 < mastery {
+        "medium"
+    } else {
+        "low"
+    };
+    let priority_score = ((100.0 - retention_score as f64) * 0.65
+        + (ex_hard as f64 * 12.0).min(30.0)
+        + if retention_risk == "high" { 18.0 } else if retention_risk == "medium" { 8.0 } else { 0.0 })
+        .round()
+        .clamp(0.0, 100.0) as u32;
+
+    let (next_action, recommendation): (&str, String) = if retention_risk == "high" && has_quiz {
+        (
+            "spaced_review",
+            if is_ar {
+                "مراجعة سريعة لتثبيت الذاكرة بعد فترة انقطاع".to_string()
+            } else {
+                "Révision éclair recommandée pour consolider la mémorisation".to_string()
+            },
+        )
+    } else if has_rev && rev_pct < 60.0 {
         if blanks_total > 0 && blanks_worked < blanks_total {
             (
                 "revision",
-                format!("Travailler les blancs de la fiche ({blanks_worked}/{blanks_total})"),
+                if is_ar {
+                    format!("إتمام خانات الاسترجاع في الملخص ({blanks_worked}/{blanks_total})")
+                } else {
+                    format!("Travailler les blancs de la fiche ({blanks_worked}/{blanks_total})")
+                },
             )
         } else {
-            ("revision", "Poursuivre la fiche de révision".to_string())
+            (
+                "revision",
+                if is_ar { "مواصلة قراءة ملخص الدرس".to_string() } else { "Poursuivre la fiche de révision".to_string() },
+            )
         }
     } else if has_quiz && (!quiz_submitted || quiz_best < 70.0) {
-        ("quiz", "Consolider les acquis avec le quiz".to_string())
+        (
+            "quiz",
+            if is_ar { "تثبيت المكتسبات عبر الاختبار التفاعلي".to_string() } else { "Consolider les acquis avec le quiz".to_string() },
+        )
     } else if ex_total > 0 && ex_done < ex_total {
-        ("exercises", "Continuer la série d'exercices".to_string())
+        (
+            "exercises",
+            if is_ar { "مواصلة سلسلة التمارين".to_string() } else { "Continuer la série d'exercices".to_string() },
+        )
     } else if ex_hard > 0 {
-        ("review_hard", "Retravailler les exercices jugés difficiles".to_string())
+        (
+            "review_hard",
+            if is_ar { "إعادة التمارين المصنفة صعبة".to_string() } else { "Retravailler les exercices jugés difficiles".to_string() },
+        )
     } else if has_rev && blanks_total > 0 && blanks_worked * 5 < blanks_total * 4 {
         (
             "revision",
-            format!("Ancrer le cours en complétant les blancs ({blanks_worked}/{blanks_total})"),
+            if is_ar {
+                format!("ترسيخ الدرس بإتمام خانات الاسترجاع ({blanks_worked}/{blanks_total})")
+            } else {
+                format!("Ancrer le cours en complétant les blancs ({blanks_worked}/{blanks_total})")
+            },
         )
     } else {
-        ("complete", "Chapitre maîtrisé — prêt pour les annales".to_string())
+        (
+            "complete",
+            if is_ar {
+                "فصل متقن — جاهز للامتحانات الوطنية".to_string()
+            } else {
+                "Chapitre maîtrisé — prêt pour les annales".to_string()
+            },
+        )
     };
 
     json!({
         "ok": true,
         "engine": "json",
         "masteryScore": mastery,
+        "retentionScore": retention_score,
+        "retentionRisk": retention_risk,
+        "priorityScore": priority_score,
         "level": level,
         "exercisesDone": ex_done,
         "exercisesHard": ex_hard,
@@ -967,5 +1034,26 @@ mod tests {
         assert_eq!(res["exercisesHard"], 1);
         assert_eq!(res["nextAction"], "exercises");
         assert!(res["masteryScore"].as_u64().unwrap() >= 65);
+        assert_eq!(res["retentionRisk"], "low");
+
+        // Rétention d'Ebbinghaus + recommandation bilingue arabe après 15 jours d'inactivité
+        let decayed = op_chapter_mastery(&json!({
+            "lang": "ar",
+            "hasRevision": true,
+            "hasQuiz": true,
+            "exerciseTotal": 2,
+            "revPct": 90,
+            "quizSubmitted": true,
+            "quizBestPct": 75,
+            "daysSinceLastActive": 15,
+            "exercises": {
+                "e1": { "evaluated": "medium" },
+                "e2": { "evaluated": "medium" }
+            }
+        }));
+        assert_eq!(decayed["retentionRisk"], "high");
+        assert_eq!(decayed["nextAction"], "spaced_review");
+        assert!(decayed["recommendation"].as_str().unwrap().contains("مراجعة"));
+        assert!(decayed["priorityScore"].as_u64().unwrap() >= 50);
     }
 }

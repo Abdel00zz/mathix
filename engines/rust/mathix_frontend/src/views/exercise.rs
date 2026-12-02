@@ -31,9 +31,18 @@ fn eval_label(code: &str) -> (&'static str, &'static str) {
     }
 }
 
-fn validate_label(evaluated: Option<&str>) -> String {
+fn validate_label(evaluated: Option<&str>, is_ar: bool) -> String {
     match evaluated {
+        Some(code) if is_ar => {
+            let lbl = match code {
+                "easy" => "سهل",
+                "hard" => "صعب",
+                _ => "متوسط",
+            };
+            format!("✓ {lbl}")
+        }
         Some(code) => format!("✓ {}", eval_label(code).0.to_uppercase()),
+        None if is_ar => "تأكيد التمرين".into(),
         None => "VALIDER EXERCICE".into(),
     }
 }
@@ -678,20 +687,24 @@ pub fn render_exercise_detail(
         ),
     };
 
+    let is_ar = store.is_ar();
     let pass_btn = match next_ex {
         Some(_) if next_locked => format!(
-            r##"<button type="button" class="exo-pass is-locked" data-action="require-account" data-reason="exercice">{}<span>DÉBLOQUER LA SUITE</span></button>"##,
-            icon("lock", 13, "")
+            r##"<button type="button" class="exo-pass is-locked ar-auto" data-action="require-account" data-reason="exercice">{}<span>{}</span></button>"##,
+            icon("lock", 13, ""),
+            if is_ar { "فتح الباقي" } else { "DÉBLOQUER LA SUITE" }
         ),
         Some(next) => format!(
-            r##"<a class="exo-pass" href="#/eleve/{}/exercices/{}?ex={}">PASSER</a>"##,
+            r##"<a class="exo-pass ar-auto" href="#/eleve/{}/exercices/{}?ex={}">{}</a>"##,
             esc_attr(class_id),
             esc_attr(chapter_id),
-            url_encode(next["path"].as_str().unwrap_or(""))
+            url_encode(next["path"].as_str().unwrap_or("")),
+            if is_ar { "التالي" } else { "PASSER" }
         ),
         None => format!(
-            r##"<a class="exo-pass" href="#/eleve/{}">TERMINER</a>"##,
-            esc_attr(class_id)
+            r##"<a class="exo-pass ar-auto" href="#/eleve/{}">{}</a>"##,
+            esc_attr(class_id),
+            if is_ar { "إنهاء" } else { "TERMINER" }
         ),
     };
 
@@ -723,12 +736,28 @@ pub fn render_exercise_detail(
     let parts_html = render_exercise_parts(&qs, done, "ex0", &base_dir, root_prefix, st);
 
     let foot_status = if let Some(code) = ev_code {
-        let lbl = eval_label(code).0;
+        let lbl = if is_ar {
+            match code {
+                "easy" => "سهل",
+                "hard" => "صعب",
+                _ => "متوسط",
+            }
+        } else {
+            eval_label(code).0
+        };
         if saved_dur > 0 {
-            format!("Validé ({lbl}) en {}.", fmt_time(saved_dur))
+            if is_ar {
+                format!("تم التحقق ({lbl}) في {}.", fmt_time(saved_dur))
+            } else {
+                format!("Validé ({lbl}) en {}.", fmt_time(saved_dur))
+            }
+        } else if is_ar {
+            format!("تم التحقق ({lbl}).")
         } else {
             format!("Validé ({lbl}).")
         }
+    } else if is_ar {
+        "قم بالتحقق لحفظ تقدمك.".into()
     } else {
         "Validez pour enregistrer votre progression.".into()
     };
@@ -744,20 +773,33 @@ pub fn render_exercise_detail(
         ""
     };
 
+    let back_aria = if is_ar { "العودة إلى البرنامج" } else { "Retour au programme" };
+    let kicker_exo = if is_ar { "تمرين" } else { "EXERCICE" };
+    let badge_exo = if is_ar { "تمرين" } else { "Exercice" };
+    let done_chip = if is_ar { "✓ مكتمل" } else { "✓ Validé" };
+    let print_tip = if is_ar { "طباعة / تصدير PDF" } else { "Imprimer / Exporter en PDF" };
+    let th_lbl = if is_dark {
+        if is_ar { "الوضع الفاتح (Shift+D)" } else { "Mode clair (Maj+D)" }
+    } else if is_ar {
+        "الوضع الداكن (Shift+D)"
+    } else {
+        "Mode sombre (Maj+D)"
+    };
+
     format!(
         r##"<main class="page-main page-main--exo" id="exo">
           {backdrop}
           <header class="exo-bar no-print">
             <div class="exo-bar__in">
-              <a class="exo-float-back" href="#/eleve/{cid}" aria-label="Retour au programme" title="Retour au programme">
+              <a class="exo-float-back" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">
                 {ico_back}
               </a>
 
               <div class="exo-cap-wrap" id="exo-cap-wrap">
                 <div class="exo-nav-capsule" role="navigation" aria-label="Navigation dans la série">
                   {prev_cap}
-                  <button type="button" class="exo-cap-center" id="exo-switcher-btn" data-action="exo-switcher-toggle" aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="Changer d’exercice">
-                    <span class="exo-cap-kicker">EXERCICE</span>
+                  <button type="button" class="exo-cap-center" id="exo-switcher-btn" data-action="exo-switcher-toggle" aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{kicker_exo}">
+                    <span class="exo-cap-kicker ar-auto">{kicker_exo}</span>
                     <span class="exo-cap-idx">{cur_num}</span>
                     <span class="exo-cap-tot">/ {total}</span>
                     <span class="exo-cap-dot{done_cls}" aria-hidden="true"></span>
@@ -788,21 +830,21 @@ pub fn render_exercise_detail(
               <header class="exo-sheet-head">
                 <div class="exo-sheet-head__l">
                   <h1 class="exo-title-badge" tabindex="-1">
-                    <span class="exo-badge-label">Exercice</span>
+                    <span class="exo-badge-label ar-auto">{badge_exo}</span>
                     <span class="exo-badge-num">{ex_num:02}</span>
                   </h1>
                   <div class="exo-sheet-meta">
                     {pts_html}
-                    <span class="exo-done-chip" id="ex-done-chip"{chip_hid}>✓ Validé</span>
+                    <span class="exo-done-chip ar-auto" id="ex-done-chip"{chip_hid}>{done_chip}</span>
                     {diff_html}
                   </div>
                 </div>
-                <button type="button" class="exo-sheet-print no-print" data-action="exo-print" title="Imprimer / Exporter en PDF" aria-label="Imprimer ou exporter en PDF">{ico_print}</button>
+                <button type="button" class="exo-sheet-print no-print" data-action="exo-print" title="{print_tip}" aria-label="{print_tip}">{ico_print}</button>
               </header>
               {ctx_html}
               <ol class="exo-parts" id="ex-questions">{parts_html}</ol>
               <footer class="exo-foot no-print">
-                <span class="exo-foot-status">{foot_status}</span>
+                <span class="exo-foot-status ar-auto">{foot_status}</span>
                 <div class="exo-foot-acts">
                   <button type="button" class="exo-val exo-ico" id="ex-validate" data-action="exo-open-eval" data-eval-idx="0" aria-pressed="{done}">{val_lbl}</button>
                   {pass_btn}
@@ -819,10 +861,10 @@ pub fn render_exercise_detail(
         pop_open_cls = if st.switcher_open { " is-open" } else { "" },
         pop_hidden = if st.switcher_open { "" } else { " hidden" },
         ico_print = icon("print", 17, ""),
-        theme_btn = theme_toggle_button_compact(is_dark, if is_dark { "Mode clair (Maj+D)" } else { "Mode sombre (Maj+D)" }),
+        theme_btn = theme_toggle_button_compact(is_dark, th_lbl),
         sheet_done = if done { " done" } else { "" },
         chip_hid = if done { "" } else { " hidden" },
-        val_lbl = validate_label(ev_code),
+        val_lbl = validate_label(ev_code, is_ar),
     )
 }
 
@@ -835,6 +877,7 @@ pub fn render_exam_detail(
     is_dark: bool,
     root_prefix: &str,
 ) -> String {
+    let is_ar = store.is_ar();
     let exercises = exam["exercises"].as_array().cloned().unwrap_or_default();
     if exercises.is_empty() {
         return format!(
@@ -983,7 +1026,7 @@ pub fn render_exam_detail(
             done_cls = if done { " done" } else { "" },
             ti = if i == 0 { r##" tabindex="-1""## } else { "" },
             chip_hid = if done { "" } else { " hidden" },
-            val_lbl = validate_label(ev_code),
+            val_lbl = validate_label(ev_code, is_ar),
         ));
     }
 

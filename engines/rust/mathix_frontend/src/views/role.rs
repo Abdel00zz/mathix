@@ -1,7 +1,7 @@
 //! Class picker view (#/eleve) with concise editorial copy and smart Lycée / Collège switcher.
 
 use serde_json::Value;
-use crate::html::{brand_art_badge, brand_wordmark_html, esc, esc_attr, icon, lang_toggle_button, theme_toggle_button};
+use crate::html::{brand_art_badge, brand_wordmark_html, esc, esc_attr, icon, lang_selector_capsule, theme_toggle_button};
 use crate::store::Store;
 
 pub fn render_role_results(classes: &[Value], filter: &str, store: &Store) -> String {
@@ -122,7 +122,7 @@ pub fn render_login_screen(
         "Mode sombre"
     };
     let theme_btn = theme_toggle_button(is_dark, theme_lbl, "");
-    let lang_btn = lang_toggle_button(is_ar, "");
+    let lang_btn = lang_selector_capsule(is_ar);
     let ico_eye = icon("eye", 17, "");
     let ico_eye_off = icon("eye-off", 17, "");
     let big_g = GOOGLE_G_SVG.replace(r#"width="15" height="15""#, r#"width="18" height="18""#);
@@ -276,7 +276,6 @@ pub fn render_role_picker(classes: &[Value], filter: &str, store: &Store, is_dar
         "Mode sombre"
     };
     let theme_btn = theme_toggle_button(is_dark, theme_lbl, "hero-theme-btn");
-    let lang_btn = lang_toggle_button(is_ar, "");
     let google_html = render_role_google_auth(store);
     let (kicker_lbl, h1_lbl, all_lbl, lyc_lbl, col_lbl) = if is_ar {
         ("المستويات", "مستواك الدراسي", "الكل", "الثانوي التأهيلي", "الإعدادي")
@@ -291,7 +290,6 @@ pub fn render_role_picker(classes: &[Value], filter: &str, store: &Store, is_dar
               <span class="hero-kicker ar-auto">{kicker_lbl}</span>
               <div class="hero-actions">
                 {google_html}
-                {lang_btn}
                 {theme_btn}
               </div>
             </div>

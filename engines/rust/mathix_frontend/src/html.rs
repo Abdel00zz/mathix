@@ -129,8 +129,9 @@ pub fn icon_path(name: &str) -> &'static str {
         "external" => r#"<rect class="ico-duo" x="4" y="6.5" width="13.5" height="13.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M14.5 4h5.5v5.5M11.5 12.5L20 4"/><path d="M17.5 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h5"/>"#,
         "shield" => r#"<path class="ico-duo" d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z" fill="currentColor" stroke="none"/><path d="M12 2.75l7.5 2.85v5.9c0 4.85-3.2 8.45-7.5 9.75-4.3-1.3-7.5-4.9-7.5-9.75V5.6L12 2.75Z"/><path d="M9.1 12.1l2.1 2.15 3.95-4.25"/>"#,
         "logout" => r#"<path class="ico-duo" d="M4.25 5.25A1.75 1.75 0 0 1 6 3.5h4.5v17H6a1.75 1.75 0 0 1-1.75-1.75Z" fill="currentColor" stroke="none"/><path d="M10.5 20.5H6a1.75 1.75 0 0 1-1.75-1.75V5.25A1.75 1.75 0 0 1 6 3.5h4.5"/><path d="M15.5 16l4-4-4-4M19.5 12h-9"/>"#,
-        "sun" => r#"<circle class="ico-duo" cx="12" cy="12" r="7.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.9" fill="currentColor" stroke="none"/><path d="M12 2.4v2.1M12 19.5v2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M2.4 12h2.1M19.5 12h2.1M5.2 18.8l1.5-1.5M17.3 6.7l1.5-1.5"/>"#,
+        "sun" => r#"<circle class="ico-duo" cx="12" cy="12" r="4.35" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="4.35"/><path d="M12 2.25v2.2M12 19.55v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.25 12h2.2M19.55 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>"#,
         "moon" => r#"<path class="ico-duo" d="M19.76 14.4A8.4 8.4 0 1 1 9.6 4.24A7.2 7.2 0 0 0 19.76 14.4Z" fill="currentColor" stroke="none"/><path d="M19.76 14.4A8.4 8.4 0 1 1 9.6 4.24A7.2 7.2 0 0 0 19.76 14.4Z"/><path d="M17.2 4.6l.52 1.38 1.38.52-1.38.52-.52 1.38-.52-1.38-1.38-.52 1.38-.52Z" fill="currentColor" stroke="none"/>"#,
+        "globe" => r#"<circle class="ico-duo" cx="12" cy="12" r="8.75" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.75"/><ellipse cx="12" cy="12" rx="3.9" ry="8.75"/><path d="M3.6 9.25h16.8M3.6 14.75h16.8"/>"#,
 
         // ── Contenu, Studio, Impression & État (Phosphor Duotone) ────────────
         "circle-check" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M8.25 12.4l2.55 2.55L16.25 9.25"/>"#,
@@ -206,22 +207,17 @@ pub fn brand_art_badge(inner_html: &str, extra_cls: &str) -> String {
     format!(r##"<span class="{cls_attr}">{inner_html}</span>"##)
 }
 
-/// Sélecteur compact de langue FR / AR (عربي) pour basculer les éléments bilingues de l'interface.
-pub fn lang_toggle_button(is_ar: bool, extra_cls: &str) -> String {
-    let cls = if extra_cls.is_empty() {
-        "hero-lang-btn".to_string()
-    } else {
-        format!("hero-lang-btn {}", esc_attr(extra_cls))
-    };
-    let (aria, title) = if is_ar {
-        ("Passer en français", "Changer la langue en Français (FR)")
-    } else {
-        ("التبديل إلى العربية", "Changer la langue en Arabe (عربي)")
-    };
+/// Sélecteur futuriste de langue (capsule de verre morphing, sans interrupteur switch)
+/// réservé exclusivement à la page de connexion (`#/connexion`).
+pub fn lang_selector_capsule(is_ar: bool) -> String {
+    let lang_attr = if is_ar { "ar" } else { "fr" };
+    let group_aria = if is_ar { "لغة المنصة" } else { "Langue de la plateforme" };
     let fr_cls = if !is_ar { " is-active" } else { "" };
     let ar_cls = if is_ar { " is-active" } else { "" };
+    let globe_svg = icon("globe", 14, "mx-lang-globe");
     format!(
-        r##"<button type="button" class="{cls}" data-action="toggle-lang" data-lang-toggle="1" data-ar="{is_ar}" aria-pressed="{is_ar}" aria-label="{aria}" title="{title}"><span class="hl-opt hl-opt--fr{fr_cls}" lang="fr">FR</span><span class="hl-track" aria-hidden="true"><span class="hl-thumb"></span></span><span class="hl-opt hl-opt--ar ar-auto{ar_cls}" lang="ar">عربي</span></button>"##,
+        r##"<div class="mx-lang-capsule" role="radiogroup" aria-label="{group_aria}" data-lang-capsule="1" data-lang="{lang_attr}" dir="ltr"><span class="mx-lang-globe-wrap" aria-hidden="true">{globe_svg}</span><div class="mx-lang-rail"><span class="mx-lang-glider" aria-hidden="true"></span><button type="button" class="mx-lang-pill{fr_cls}" role="radio" aria-checked="{is_fr}" data-action="set-lang" data-lang="fr" lang="fr">FR</button><button type="button" class="mx-lang-pill ar-auto{ar_cls}" role="radio" aria-checked="{is_ar}" data-action="set-lang" data-lang="ar" lang="ar">العربية</button></div></div>"##,
+        is_fr = !is_ar,
     )
 }
 
@@ -320,6 +316,7 @@ mod tests {
             "shield",
             "sun",
             "moon",
+            "globe",
             "logout",
         ];
         for name in duotone_names {

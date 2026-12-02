@@ -4,7 +4,7 @@
 
 use serde_json::{json, Value};
 
-use crate::html::{dir_of_path, esc, esc_attr, format_class_name, icon, lang_toggle_button};
+use crate::html::{dir_of_path, esc, esc_attr, format_class_name, icon};
 use crate::math_html::{
     media_by_anchor, render_content_with_item_figures, render_inline_title, render_math,
     render_math_inline, render_structured_solution, without_anchor, wrap_with_media,
@@ -518,18 +518,30 @@ pub fn render_revision_view(
         String::new()
     };
 
-    let lang_btn = lang_toggle_button(is_ar, "hero-lang-btn--sm");
     let toc_lbl = if is_ar { "الفهرس" } else { "Sommaire" };
     let app_lbl = if is_ar { "المظهر" } else { "Apparence" };
     let done_btn_lbl = if is_ar { "تحديد الدرس كمقروء (100%)" } else { "Marquer la fiche comme lue (100%)" };
     let back_prog_lbl = if is_ar { "العودة إلى البرنامج" } else { "Retour au programme" };
+    let back_tip = if is_ar { "عودة" } else { "Retour" };
+    let opts_tip = if is_ar { "خيارات القراءة" } else { "Options de lecture" };
+    let close_tip = if is_ar { "إغلاق" } else { "Fermer" };
+    let seyes_lbl = if is_ar { "ورقة مسطرة (Seyès)" } else { "Papier Seyès" };
+    let seyes_hint = if is_ar { "تسطير الدفتر" } else { "Quadrillage cahier" };
+    let zoom_lbl = if is_ar { "حجم النص" } else { "Taille du texte" };
+    let print_lbl = if is_ar { "طباعة / PDF" } else { "Imprimer / PDF" };
+    let read_min_lbl = if is_ar { "دقيقة قراءة" } else { "min de lecture" };
 
     let th = store.theme();
     let seg_idx = match th { "light" => 0, "dark" => 1, _ => 2 };
+    let (th_l_lbl, th_d_lbl, th_a_lbl) = if is_ar {
+        ("فاتح", "داكن", "تلقائي")
+    } else {
+        ("Clair", "Sombre", "Auto")
+    };
     let th_state = match th {
-        "auto" => format!("Auto · {}", if is_dark { "Sombre" } else { "Clair" }),
-        "dark" => "Sombre".into(),
-        _ => "Clair".into(),
+        "auto" => format!("{th_a_lbl} · {}", if is_dark { th_d_lbl } else { th_l_lbl }),
+        "dark" => th_d_lbl.into(),
+        _ => th_l_lbl.into(),
     };
     let dom_counts_opt = if st.dom_blank_counts.is_empty() {
         None
@@ -561,21 +573,20 @@ pub fn render_revision_view(
         r##"<div class="rp no-print" data-brain="1" data-stage="{stage_attr}" style="--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{rev_pct}" aria-label="{pct_tip}"><i id="les-prog"></i></div>
         <main class="{page_cls}" id="les" data-paper="{paper_attr}" data-stage="{stage_attr}" data-sheet-hash="{sheet_hash_attr}" style="font-size:{zoom}%;--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}">
           <header class="top no-print">
-            <a class="ib" href="{back_href}" aria-label="Retour au programme" title="Retour">{ico_back}</a>
+            <a class="ib" href="{back_href}" aria-label="{back_prog_lbl}" title="{back_tip}">{ico_back}</a>
             <span class="top-meta">{title_inline}</span>
             <span class="cnt">
               <span id="rt">~{minutes} min</span>
               <span id="les-pct" title="{pct_tip}" aria-label="{pct_tip}">{rev_pct}%</span>
-              {lang_btn}
               {toc_btn}
-              <button type="button" class="ib" id="les-menu-btn" popovertarget="les-menu" aria-label="Options de lecture" title="Options">{ico_more}</button>
+              <button type="button" class="ib" id="les-menu-btn" popovertarget="les-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
             </span>
           </header>
 
           <div id="toc" popover>
             <div style="display:flex;align-items:center;justify-content:space-between">
               <p class="ctx ar-auto">{toc_lbl}</p>
-              <button type="button" class="ib" popovertarget="toc" popovertargetaction="hide" aria-label="Fermer">{ico_x}</button>
+              <button type="button" class="ib" popovertarget="toc" popovertargetaction="hide" aria-label="{close_tip}">{ico_x}</button>
             </div>
             {toc_items}
           </div>
@@ -583,29 +594,29 @@ pub fn render_revision_view(
           <div id="les-menu" popover>
             <div class="les-menu__head">
               <p class="ctx ar-auto">{app_lbl}</p>
-              <span class="les-menu__state" id="les-theme-state">{th_state}</span>
+              <span class="les-menu__state ar-auto" id="les-theme-state">{th_state}</span>
             </div>
-            <div class="les-theme-seg" id="les-theme-seg" role="radiogroup" aria-label="Thème" style="--seg-idx:{seg_idx}">
-              <button type="button" role="radio" class="les-theme-opt{cls_l}" data-action="rev-theme" data-les-theme="light" aria-checked="{th_l}">Clair</button>
-              <button type="button" role="radio" class="les-theme-opt{cls_d}" data-action="rev-theme" data-les-theme="dark" aria-checked="{th_d}">Sombre</button>
-              <button type="button" role="radio" class="les-theme-opt{cls_a}" data-action="rev-theme" data-les-theme="auto" aria-checked="{th_a}">Auto</button>
+            <div class="les-theme-seg" id="les-theme-seg" role="radiogroup" aria-label="{app_lbl}" style="--seg-idx:{seg_idx}">
+              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_l}" data-action="rev-theme" data-les-theme="light" aria-checked="{th_l}">{th_l_lbl}</button>
+              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_d}" data-action="rev-theme" data-les-theme="dark" aria-checked="{th_d}">{th_d_lbl}</button>
+              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_a}" data-action="rev-theme" data-les-theme="auto" aria-checked="{th_a}">{th_a_lbl}</button>
             </div>
             <div class="les-menu__row">
-              <span class="les-menu__row-meta">{ico_grid}<span class="les-menu__row-txt"><span class="les-menu__lbl">Papier Seyès</span><span class="les-menu__hint">Quadrillage cahier</span></span></span>
-              <button type="button" class="les-switch" role="switch" data-action="rev-seyes" aria-checked="{seyes}" aria-label="Papier Seyès"></button>
+              <span class="les-menu__row-meta">{ico_grid}<span class="les-menu__row-txt"><span class="les-menu__lbl ar-auto">{seyes_lbl}</span><span class="les-menu__hint ar-auto">{seyes_hint}</span></span></span>
+              <button type="button" class="les-switch" role="switch" data-action="rev-seyes" aria-checked="{seyes}" aria-label="{seyes_lbl}"></button>
             </div>
             <div class="les-menu__zoom">
-              <span class="les-menu__lbl">Taille du texte</span>
+              <span class="les-menu__lbl ar-auto">{zoom_lbl}</span>
               <div class="les-menu__stepper">
-                <button type="button" id="btn-zoom-out" data-action="rev-zoom" data-delta="-10" aria-label="Réduire">A-</button>
+                <button type="button" id="btn-zoom-out" data-action="rev-zoom" data-delta="-10" aria-label="A-">A-</button>
                 <span id="les-zoom-val">{zoom}%</span>
-                <button type="button" id="btn-zoom-in" data-action="rev-zoom" data-delta="10" aria-label="Agrandir">A+</button>
+                <button type="button" id="btn-zoom-in" data-action="rev-zoom" data-delta="10" aria-label="A+">A+</button>
               </div>
             </div>
             <hr class="les-menu__sep" />
-            <button type="button" class="les-menu__item" data-action="rev-toggle-all">{ico_eye}<span>{open_lbl}</span></button>
-            <button type="button" class="les-menu__item" data-action="rev-toggle-blanks">{ico_sp}<span>{blank_lbl}</span></button>
-            <button type="button" class="les-menu__item" data-action="rev-print">{ico_pr}<span>Imprimer / PDF</span></button>
+            <button type="button" class="les-menu__item ar-auto" data-action="rev-toggle-all">{ico_eye}<span>{open_lbl}</span></button>
+            <button type="button" class="les-menu__item ar-auto" data-action="rev-toggle-blanks">{ico_sp}<span>{blank_lbl}</span></button>
+            <button type="button" class="les-menu__item ar-auto" data-action="rev-print">{ico_pr}<span>{print_lbl}</span></button>
           </div>
 
           <header class="revision-hero">
@@ -621,7 +632,7 @@ pub fn render_revision_view(
               <button type="button" class="btn primary ar-auto" data-action="rev-mark-done">{ico_chk} {done_btn_lbl}</button>
               <a class="btn ar-auto" href="{back_href}">{back_prog_lbl}</a>
             </div>
-            <p class="les-footer__meta">{cls_name} · ~{minutes} min de lecture</p>
+            <p class="les-footer__meta ar-auto">{cls_name} · ~{minutes} {read_min_lbl}</p>
           </footer>
           <button type="button" class="les-top-fab no-print" id="les-top-fab" aria-label="Haut de page" title="Haut de page">{ico_up}</button>
         </main>"##,

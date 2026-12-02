@@ -336,7 +336,7 @@ impl QuizState {
     }
 }
 
-pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> String {
+pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix: &str) -> String {
     let back_href = if st.is_concours {
         format!("#/eleve/{}?tab=concours", esc_attr(&st.class_id))
     } else {
@@ -344,14 +344,16 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
     };
 
     if st.questions.is_empty() {
+        let empty_lbl = if is_ar { "لا توجد أسئلة في هذا الاختبار." } else { "Aucune question dans ce quiz." };
+        let back_lbl = if is_ar { "عودة" } else { "Retour" };
         return format!(
-            r##"<main class="page-main page-main--quiz" id="quiz"><div class="empty">{}<div>Aucune question dans ce quiz.</div><a class="btn sm" href="{back_href}">Retour</a></div></main>"##,
+            r##"<main class="page-main page-main--quiz" id="quiz"><div class="empty">{}<div class="ar-auto">{empty_lbl}</div><a class="btn sm ar-auto" href="{back_href}">{back_lbl}</a></div></main>"##,
             icon("square-root", 26, "")
         );
     }
 
     if st.finished {
-        return render_quiz_results(st, &back_href);
+        return render_quiz_results(st, &back_href, is_ar);
     }
 
     let q = &st.questions[st.current_idx];
@@ -481,9 +483,11 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
             format!(r##"<div class="opts">{rows}</div>"##)
         }
         _ => {
+            let inp_lbl = if is_ar { "إجابتك" } else { "Votre réponse" };
+            let inp_ph = if is_ar { "أدخل إجابتك…" } else { "Saisissez votre réponse…" };
             format!(
-                r##"<label class="quiz-input-fld">Votre réponse
-                  <input type="text" id="quiz-input" data-action="quiz-input" value="{val}" placeholder="Saisissez votre réponse…" autocomplete="off"{dis} />
+                r##"<label class="quiz-input-fld ar-auto">{inp_lbl}
+                  <input type="text" id="quiz-input" data-action="quiz-input" value="{val}" placeholder="{inp_ph}" autocomplete="off"{dis} />
                 </label>"##,
                 val = esc_attr(&st.input_value),
                 dis = if st.submitted { " disabled" } else { "" },
@@ -504,9 +508,10 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
         .map(str::trim)
         .filter(|s| !s.is_empty());
 
+    let hint_lbl = if is_ar { "تلميح" } else { "Indice" };
     let hint_box_html = if !st.submitted && st.hint_revealed {
         if let Some(h) = q_hint {
-            format!(r##"<div class="why quiz-hint-box"><strong>Indice</strong><div>{}</div></div>"##, render_math(h))
+            format!(r##"<div class="why quiz-hint-box"><strong class="ar-auto">{hint_lbl}</strong><div>{}</div></div>"##, render_math(h))
         } else {
             String::new()
         }
@@ -515,16 +520,23 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
     };
 
     let hint_btn_html = if !st.submitted && !st.hint_revealed && q_hint.is_some() {
-        r##"<button type="button" class="btn sm" data-action="quiz-hint">Indice</button>"##
+        format!(r##"<button type="button" class="btn sm ar-auto" data-action="quiz-hint">{hint_lbl}</button>"##)
     } else {
-        ""
+        String::new()
     };
 
     let feedback_html = if st.submitted {
         let cls = if st.last_correct { "why why--ok" } else { "why" };
-        let head = if st.last_correct { "Bonne réponse !" } else { "Réponse incorrecte" };
+        let head = if st.last_correct {
+            if is_ar { "إجابة صحيحة!" } else { "Bonne réponse !" }
+        } else if is_ar {
+            "إجابة غير صحيحة"
+        } else {
+            "Réponse incorrecte"
+        };
+        let pista_lbl = if is_ar { "ملاحظة :" } else { "Piste :" };
         let diag_html = match st.last_feedback_hint.as_deref() {
-            Some(h) if !h.is_empty() => format!(r##"<div class="quiz-diag-hint"><strong>Piste :</strong> {}</div>"##, esc(h)),
+            Some(h) if !h.is_empty() => format!(r##"<div class="quiz-diag-hint"><strong class="ar-auto">{pista_lbl}</strong> {}</div>"##, esc(h)),
             _ => String::new(),
         };
         let exp_html = if !explanation.is_empty() {
@@ -532,17 +544,24 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
         } else {
             String::new()
         };
-        format!(r##"<div class="{cls}"><strong>{head}</strong>{diag_html}{exp_html}</div>"##)
+        format!(r##"<div class="{cls}"><strong class="ar-auto">{head}</strong>{diag_html}{exp_html}</div>"##)
     } else {
         String::new()
     };
 
     let cta_btn = if st.submitted {
-        let lbl = if idx + 1 >= total { "Voir les résultats" } else { "Question suivante →" };
-        format!(r##"<button type="button" class="quiz-val" data-action="quiz-next">{lbl}</button>"##)
+        let lbl = if idx + 1 >= total {
+            if is_ar { "عرض النتائج" } else { "Voir les résultats" }
+        } else if is_ar {
+            "السؤال التالي ←"
+        } else {
+            "Question suivante →"
+        };
+        format!(r##"<button type="button" class="quiz-val ar-auto" data-action="quiz-next">{lbl}</button>"##)
     } else {
+        let val_lbl = if is_ar { "تأكيد" } else { "Valider" };
         format!(
-            r##"<button type="button" class="quiz-val" data-action="quiz-submit"{dis}>Valider</button>"##,
+            r##"<button type="button" class="quiz-val ar-auto" data-action="quiz-submit"{dis}>{val_lbl}</button>"##,
             dis = if can_submit { "" } else { " disabled" }
         )
     };
@@ -552,15 +571,27 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
     let prompt_h2 = format!(r##"<h2 class="qt">{}</h2>"##, render_math(prompt));
     let prompt_wrapped = wrap_with_media(&q["media"], &prompt_h2, "quiz", "default", &st.base_dir, root_prefix);
 
+    let quit_aria = if is_ar { "مغادرة الاختبار" } else { "Quitter le quiz" };
+    let quit_title = if is_ar { "مغادرة" } else { "Quitter" };
+    let q_badge_lbl = if is_ar { "سؤال" } else { "Question" };
+    let shortcuts_lbl = if is_ar { "اختصارات: A–D · Enter" } else { "Raccourcis : A–D · Entrée" };
+    let th_lbl = if is_dark {
+        if is_ar { "الوضع الفاتح (Shift+D)" } else { "Mode clair (Maj+D)" }
+    } else if is_ar {
+        "الوضع الداكن (Shift+D)"
+    } else {
+        "Mode sombre (Maj+D)"
+    };
+
     format!(
         r##"<main class="page-main page-main--quiz" id="quiz">
           <header class="quiz-bar no-print">
             <div class="quiz-bar__in">
-              <a class="quiz-ib" href="{back_href}" aria-label="Quitter le quiz" title="Quitter">{ico_x}</a>
+              <a class="quiz-ib" href="{back_href}" aria-label="{quit_aria}" title="{quit_title}">{ico_x}</a>
               <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer">{tm}</span>
               <span class="quiz-bar__title">{title_html}</span>
               <span class="quiz-bar__cnt">{} / {total}</span>
-              <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" aria-label="{th_lbl}" title="{th_lbl}"><span data-theme-icon="1">{ico_th}</span></button>
+              <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{th_lbl}" title="{th_lbl}"><span data-theme-icon="1">{ico_th}</span></button>
             </div>
             <div id="quiz-prog" style="transform:scaleX({ratio:.3})"></div>
           </header>
@@ -569,7 +600,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
             <section class="quiz-sheet">
               <header class="quiz-sheet-head">
                 <div class="exo-title-badge">
-                  <span class="exo-badge-label"><i class="exo-badge-dot" aria-hidden="true"></i>Question</span>
+                  <span class="exo-badge-label ar-auto"><i class="exo-badge-dot" aria-hidden="true"></i>{q_badge_lbl}</span>
                   <span class="exo-badge-num">{:02} / {:02}</span>
                 </div>
               </header>
@@ -580,7 +611,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
               {hint_box_html}
               {feedback_html}
               <footer class="quiz-foot no-print">
-                <span class="quiz-sub-hint" style="margin:0">Raccourcis : A–D · Entrée</span>
+                <span class="quiz-sub-hint ar-auto" style="margin:0">{shortcuts_lbl}</span>
                 <div style="display:inline-flex;gap:8px;align-items:center">
                   {hint_btn_html}
                   {cta_btn}
@@ -596,19 +627,20 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, root_prefix: &str) -> Str
         urg_cls = if urgent_time { " is-urgent" } else { "" },
         tm = fmt_time(st.time_left),
         title_html = render_inline_title(&st.title),
-        th_lbl = if is_dark { "Mode clair (Maj+D)" } else { "Mode sombre (Maj+D)" },
-        ico_th = icon(if is_dark { "sun" } else { "moon" }, 16, ""),
+        ico_th = icon(if is_dark { "sun" } else { "moon" }, 18, ""),
     )
 }
 
-fn render_quiz_results(st: &QuizState, back_href: &str) -> String {
+fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
     let total = st.questions.len().max(1);
     let pct_num = ((st.score * 100) / total) as u64;
     let pct_f = (st.score as f64 * 100.0) / (total as f64);
     let headline = if pct_f >= 80.0 {
-        "Excellent travail !"
+        if is_ar { "عمل ممتاز!" } else { "Excellent travail !" }
     } else if pct_f >= 50.0 {
-        "Bon résultat, continuez !"
+        if is_ar { "نتيجة جيدة، واصل!" } else { "Bon résultat, continuez !" }
+    } else if is_ar {
+        "راجع ملخص الدرس وحاول مجدداً"
     } else {
         "À retravailler avec la fiche"
     };
@@ -641,23 +673,28 @@ fn render_quiz_results(st: &QuizState, back_href: &str) -> String {
 
     let wrong_count = st.history.iter().filter(|r| !r.correct).count();
     let retry_wrong_btn = if wrong_count > 0 {
-        format!(
-            r##"<button type="button" class="btn primary" data-action="quiz-retry-wrong">Retravailler mes erreurs ({wrong_count})</button>"##
-        )
+        let lbl = if is_ar {
+            format!("مراجعة أخطائي ({wrong_count})")
+        } else {
+            format!("Retravailler mes erreurs ({wrong_count})")
+        };
+        format!(r##"<button type="button" class="btn primary ar-auto" data-action="quiz-retry-wrong">{lbl}</button>"##)
     } else {
         String::new()
     };
 
     let ex_link = if !st.is_concours {
         if pct_f < 50.0 {
+            let lbl = if is_ar { "مراجعة ملخص الدرس" } else { "Revoir la fiche de cours" };
             format!(
-                r##"<a class="btn" href="#/eleve/{}">Revoir la fiche de cours</a>"##,
+                r##"<a class="btn ar-auto" href="#/eleve/{}">{lbl}</a>"##,
                 esc_attr(&st.class_id)
             )
         } else {
-            let ex_cls = if wrong_count == 0 { "btn primary" } else { "btn" };
+            let ex_cls = if wrong_count == 0 { "btn primary ar-auto" } else { "btn ar-auto" };
+            let lbl = if is_ar { "الانتقال إلى التمارين ←" } else { "Passer aux exercices →" };
             format!(
-                r##"<a class="{ex_cls}" href="#/eleve/{}/exercices/{}">Passer aux exercices →</a>"##,
+                r##"<a class="{ex_cls}" href="#/eleve/{}/exercices/{}">{lbl}</a>"##,
                 esc_attr(&st.class_id),
                 esc_attr(&st.chapter_id)
             )
@@ -666,19 +703,33 @@ fn render_quiz_results(st: &QuizState, back_href: &str) -> String {
         String::new()
     };
 
+    let summary_txt = if is_ar {
+        format!("{score} / {total} إجابات صحيحة · المدة الإجمالية : {dur}", score = st.score, dur = fmt_time(st.total_elapsed))
+    } else {
+        format!("{score} / {total} bonnes réponses · Temps total : {dur}", score = st.score, dur = fmt_time(st.total_elapsed))
+    };
+    let retry_lbl = if is_ar { "إعادة المحاولة" } else { "Recommencer" };
+    let back_lbl = if st.is_concours {
+        if is_ar { "العودة إلى المباريات" } else { "Retour aux concours" }
+    } else if is_ar {
+        "العودة إلى البرنامج"
+    } else {
+        "Retour au programme"
+    };
+
     format!(
         r##"<main class="page-main page-main--quiz" id="quiz">
           <div class="quiz-sheets">
             <section class="quiz-sheet">
               <div class="end">
                 <div class="ring" style="--p:{pct_num}"><b>{pct_str}</b></div>
-                <h2>{headline}</h2>
-                <p>{score} / {total} bonnes réponses · Temps total : {dur}</p>
+                <h2 class="ar-auto">{headline}</h2>
+                <p class="ar-auto">{summary_txt}</p>
                 <div class="row">
                   {retry_wrong_btn}
-                  <button type="button" class="btn" data-action="quiz-retry">{ico_re} Recommencer</button>
+                  <button type="button" class="btn ar-auto" data-action="quiz-retry">{ico_re} {retry_lbl}</button>
                   {ex_link}
-                  <a class="btn" href="{back_href}">{back_lbl}</a>
+                  <a class="btn ar-auto" href="{back_href}">{back_lbl}</a>
                 </div>
                 <div class="quiz-review">{review}</div>
               </div>
@@ -686,10 +737,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str) -> String {
           </div>
         </main>"##,
         pct_str = fmt_pct(pct_f),
-        score = st.score,
-        dur = fmt_time(st.total_elapsed),
         ico_re = icon("refresh", 15, ""),
-        back_lbl = if st.is_concours { "Retour aux concours" } else { "Retour au programme" },
     )
 }
 
@@ -720,7 +768,7 @@ mod quiz_media_tests {
         let mut st = QuizState::default();
         st.init_from_doc("2eme-bac-sc-math", "mise-a-niveau", &doc, false, "", "");
         st.set_source_path("data/2eme-bac-sc-math/mise-a-niveau/quiz/mise-a-niveau_quiz.json");
-        let html = render_quiz_view(&st, false, "");
+        let html = render_quiz_view(&st, false, false, "");
         assert!(html.contains(r#"class="media-fig media-fig--quiz""#));
         assert!(html.contains("public/data/2eme-bac-sc-math/mise-a-niveau/quiz/figures/qcm_lecture_graphique_limites_variations.svg"));
         assert!(html.contains(r#"style="max-width:62%""#));
@@ -729,6 +777,12 @@ mod quiz_media_tests {
         assert!(html.contains("is-round"));
         assert!(html.contains("is-svg"));
         assert!(html.contains(r#"data-theme-icon="1""#));
+        assert!(!html.contains(r#"data-action="set-lang""#));
+        assert!(!html.contains(r#"data-action="toggle-lang""#));
+        // Arabic mode translates quiz chrome cleanly without rendering any language toggle
+        let ar_html = render_quiz_view(&st, true, true, "");
+        assert!(ar_html.contains("تأكيد"));
+        assert!(ar_html.contains(r#"data-dark="true""#));
     }
 
     #[test]
@@ -754,7 +808,7 @@ mod quiz_media_tests {
         assert!(st.advance());
         assert!(st.finished);
         // Results screen proposes targeted retry
-        let res_html = render_quiz_view(&st, false, "");
+        let res_html = render_quiz_view(&st, false, false, "");
         assert!(res_html.contains("Retravailler mes erreurs (1)"));
         // Retry wrong only keeps only Q2
         assert_eq!(st.retry_wrong_only(), 1);
