@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202r`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202s`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
