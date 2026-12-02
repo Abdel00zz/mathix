@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202z`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202aa`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -1210,9 +1210,187 @@ function enhanceFocusDialog(dlg) {
   }
 }
 
+const lexiconRestoreTimers = new WeakMap();
+const lexiconWordChar = /[\p{L}\p{N}]/u;
+
+function foldLexiconText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/[’‘‛`´]/g, "'")
+    .replace(/[‐‑‒–—−]/g, '-');
+}
+
+function lexiconKey(value) {
+  return foldLexiconText(value).replace(/\s+/g, ' ').trim();
+}
+
+function normalizeLexiconNodeText(value) {
+  let normalized = '';
+  const starts = [];
+  const ends = [];
+  for (let i = 0; i < value.length;) {
+    const cp = value.codePointAt(i);
+    const char = String.fromCodePoint(cp);
+    const next = i + char.length;
+    const folded = foldLexiconText(char);
+    if (!folded && /\p{M}/u.test(char) && ends.length) {
+      ends[ends.length - 1] = next;
+    } else {
+      for (let j = 0; j < folded.length; j++) {
+        normalized += folded[j];
+        starts.push(i);
+        ends.push(next);
+      }
+    }
+    i = next;
+  }
+  return { normalized, starts, ends };
+}
+
+function lexiconCharBefore(value, index) {
+  if (index <= 0) return '';
+  const low = value.charCodeAt(index - 1);
+  const start = low >= 0xdc00 && low <= 0xdfff && index > 1 ? index - 2 : index - 1;
+  return value.slice(start, index);
+}
+
+function lexiconCharAt(value, index) {
+  if (index >= value.length) return '';
+  const cp = value.codePointAt(index);
+  return String.fromCodePoint(cp);
+}
+
+function lexiconEntriesFrom(lesson) {
+  const entries = new Map();
+  for (const item of lesson.querySelectorAll('.lex-item[data-lex-term][data-lex-ar]')) {
+    const term = (item.dataset.lexTerm || '').trim();
+    const arabic = (item.dataset.lexAr || '').trim();
+    if (!term || !arabic) continue;
+    let variants = [];
+    try {
+      const parsed = JSON.parse(item.dataset.lexVariants || '[]');
+      if (Array.isArray(parsed)) variants = parsed.filter((variant) => typeof variant === 'string');
+    } catch {}
+    for (const candidate of [term, ...variants]) {
+      const key = lexiconKey(candidate);
+      if (key && !entries.has(key)) entries.set(key, { term, arabic });
+    }
+  }
+  const terms = [...entries.keys()].sort((a, b) => b.length - a.length);
+  if (!terms.length) return null;
+  const patterns = terms.map((term) => term.split(' ').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'));
+  return { entries, matcher: new RegExp(patterns.join('|'), 'giu') };
+}
+
+function makeLexiconTerm(displayText, entry) {
+  const span = document.createElement('span');
+  span.className = 'lexicon-term';
+  span.dataset.lexiconTerm = '1';
+  span.dataset.lexFr = displayText;
+  span.dataset.lexAr = entry.arabic;
+  span.setAttribute('role', 'button');
+  span.setAttribute('tabindex', '0');
+  span.setAttribute('aria-pressed', 'false');
+  span.setAttribute('aria-label', `Traduire « ${displayText} » en arabe`);
+  span.setAttribute('title', 'Cliquer pour voir la traduction en arabe');
+  span.textContent = displayText;
+  return span;
+}
+
+function highlightLexiconTextNode(node, lexicon) {
+  const source = node.nodeValue || '';
+  if (!source.trim()) return;
+  const mapped = normalizeLexiconNodeText(source);
+  const matches = [];
+  lexicon.matcher.lastIndex = 0;
+  let match;
+  while ((match = lexicon.matcher.exec(mapped.normalized))) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (lexiconWordChar.test(lexiconCharBefore(mapped.normalized, start)) || lexiconWordChar.test(lexiconCharAt(mapped.normalized, end))) continue;
+    const entry = lexicon.entries.get(lexiconKey(match[0]));
+    const originalStart = mapped.starts[start];
+    const originalEnd = mapped.ends[end - 1];
+    if (entry && Number.isInteger(originalStart) && Number.isInteger(originalEnd)) {
+      matches.push({ start: originalStart, end: originalEnd, entry });
+    }
+  }
+  if (!matches.length || !node.parentNode) return;
+  const fragment = document.createDocumentFragment();
+  let cursor = 0;
+  for (const item of matches) {
+    if (item.start < cursor) continue;
+    fragment.appendChild(document.createTextNode(source.slice(cursor, item.start)));
+    fragment.appendChild(makeLexiconTerm(source.slice(item.start, item.end), item.entry));
+    cursor = item.end;
+  }
+  fragment.appendChild(document.createTextNode(source.slice(cursor)));
+  node.parentNode.replaceChild(fragment, node);
+}
+
+function highlightLessonLexicon(root) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  const lesson = root.id === 'les' ? root : root.querySelector('#les') || document.getElementById('les');
+  if (!lesson) return;
+  const lexicon = lexiconEntriesFrom(lesson);
+  if (!lexicon) return;
+  const isFocus = root.id === 'focus-dlg' || root.closest?.('#focus-dlg');
+  const scope = isFocus ? root : lesson;
+  const containers = isFocus
+    ? [...(scope.matches?.('.focus-dlg__content') ? [scope] : []), ...scope.querySelectorAll('.focus-dlg__content')]
+    : [...scope.querySelectorAll('.blk .bx')];
+  const excluded = '.math-tex, .math-inline-rendered, .math-display-shell, .katex, .math-blank, .lex-item, .lexicon-term, button, a, input, textarea, select, code, pre, [role="button"]';
+  for (const container of containers) {
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest(excluded)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) highlightLexiconTextNode(node, lexicon);
+  }
+}
+
+function setLexiconTranslation(term, translated) {
+  const previous = lexiconRestoreTimers.get(term);
+  if (previous) clearTimeout(previous);
+  const french = term.dataset.lexFr || '';
+  if (translated) {
+    term.textContent = term.dataset.lexAr || french;
+    term.classList.add('is-translated');
+    term.setAttribute('lang', 'ar');
+    term.setAttribute('dir', 'rtl');
+    term.setAttribute('aria-pressed', 'true');
+    term.setAttribute('aria-label', `Afficher en français : ${french}`);
+    term.setAttribute('title', 'Cliquer pour revenir au français');
+    lexiconRestoreTimers.set(term, setTimeout(() => setLexiconTranslation(term, false), 5000));
+  } else {
+    term.textContent = french;
+    term.classList.remove('is-translated');
+    term.removeAttribute('lang');
+    term.removeAttribute('dir');
+    term.setAttribute('aria-pressed', 'false');
+    term.setAttribute('aria-label', `Traduire « ${french} » en arabe`);
+    term.setAttribute('title', 'Cliquer pour voir la traduction en arabe');
+    lexiconRestoreTimers.delete(term);
+  }
+}
+
+function toggleLexiconTranslation(term) {
+  setLexiconTranslation(term, term.getAttribute('aria-pressed') !== 'true');
+}
+
 function hydrateMath(root) {
   if (!root) return;
   enhanceLessonUI(root);
+  highlightLessonLexicon(root);
   if (typeof window.katex === 'undefined') return;
   const slots = root.querySelectorAll('.math-tex[data-tex]');
   for (const el of slots) {
@@ -2538,6 +2716,12 @@ function bindEvents() {
     const t = ev.target;
     if (!(t instanceof Element)) return;
 
+    const lexiconTerm = t.closest('.lexicon-term[data-lexicon-term="1"]');
+    if (lexiconTerm) {
+      toggleLexiconTranslation(lexiconTerm);
+      return;
+    }
+
     // Scroll-to-top FAB in lesson view
     if (t.closest('#les-top-fab')) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2648,8 +2832,16 @@ function bindEvents() {
 
   // Keyboard arrow navigation for futuristic language selectors (#set & #/connexion)
   document.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
     const t = ev.target;
+    if (t instanceof Element && (ev.key === 'Enter' || ev.key === ' ')) {
+      const lexiconTerm = t.closest('.lexicon-term[data-lexicon-term="1"]');
+      if (lexiconTerm) {
+        ev.preventDefault();
+        toggleLexiconTranslation(lexiconTerm);
+        return;
+      }
+    }
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
     if (!(t instanceof Element)) return;
     const grp = t.closest('#set-lang-chips, [data-lang-capsule]');
     if (!grp) return;

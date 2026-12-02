@@ -1843,6 +1843,34 @@
 .lex-item:hover {
   border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
 }
+.lexicon-term {
+  display: inline;
+  padding: 0 0.035em;
+  border-radius: 0.2em;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lexicon-term:is(:hover, :focus-visible) {
+  border-radius: 0.22em;
+  outline: 2px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  text-decoration-color: var(--accent);
+}
+.lexicon-term.is-translated {
+  display: inline-block;
+  direction: rtl;
+  unicode-bidi: isolate;
+  color: var(--accent);
+  font-family: var(--arabic, 'IBM Plex Sans Arabic', sans-serif);
+  font-size: 0.98em;
+  font-weight: 600;
+}
 .lex-hd {
   display: flex;
   flex-wrap: wrap;

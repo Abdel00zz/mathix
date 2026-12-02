@@ -504,8 +504,19 @@ pub fn render_revision_view(
                         .or_else(|| it["arabic"].as_str())
                         .unwrap_or("");
                     let def = it["definition"].as_str().or_else(|| it["desc"].as_str()).unwrap_or("");
+                    let variants: Vec<&str> = it["variants"]
+                        .as_array()
+                        .map(|items| items.iter().filter_map(Value::as_str).collect())
+                        .unwrap_or_default();
+                    let variants_value = Value::Array(
+                        variants.iter().map(|variant| Value::String((*variant).to_string())).collect(),
+                    );
+                    let variants_attr = esc_attr(&serde_json::to_string(&variants_value).unwrap_or_else(|_| "[]".to_string()));
                     format!(
-                        r##"<div class="lex-item"><div class="lex-hd"><strong class="lex-term">{}</strong>{}</div>{}</div>"##,
+                        r##"<div class="lex-item" data-lex-term="{}" data-lex-ar="{}" data-lex-variants="{}"><div class="lex-hd"><strong class="lex-term">{}</strong>{}</div>{}</div>"##,
+                        esc_attr(term),
+                        esc_attr(ar),
+                        variants_attr,
                         render_inline_title(term),
                         if ar.is_empty() { String::new() } else { format!(r##"<span class="lex-ar ar-auto" dir="rtl" lang="ar">{}</span>"##, esc(ar)) },
                         if def.is_empty() { String::new() } else { format!(r##"<div class="lex-def">{}</div>"##, render_math_inline(def)) },
