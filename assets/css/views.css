@@ -1216,9 +1216,9 @@
 
 /* ── Mode Lecture / Focus : minimaliste épuré façon Notion ─────────────────── */
 .focus-dlg {
-  --notion-tag-bg: light-dark(rgba(55, 53, 47, 0.065), rgba(255, 255, 255, 0.08));
-  --notion-tag-hover: light-dark(rgba(55, 53, 47, 0.12), rgba(255, 255, 255, 0.14));
-  --notion-tag-ink: light-dark(rgba(55, 53, 47, 0.72), rgba(255, 255, 255, 0.74));
+  --notion-tag-bg: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  --notion-tag-hover: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --notion-tag-ink: color-mix(in srgb, var(--ink) 84%, var(--accent) 16%);
 
   margin: auto;
   width: min(92vw, 720px);
@@ -1259,19 +1259,39 @@
 .focus-dlg__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
   flex: none;
-  padding: 12px 18px;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
-  background: var(--surface);
+  min-height: 44px;
+  padding: 8px 12px 0;
+  border: 0;
+  background: transparent;
 }
-.focus-dlg__id {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+.focus-dlg__id,
+.focus-dlg__mode-tag { display: none; }
+.focus-dlg__head-actions { display: inline-flex; align-items: center; gap: 6px; }
+.focus-dlg .focus-close-btn {
+  width: 32px;
+  height: 32px;
+  border-color: transparent;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 68%, transparent);
+  opacity: 0.5;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
+.focus-dlg .focus-close-btn svg { width: 14px !important; height: 14px !important; }
+.focus-dlg .focus-close-btn:hover:not(:disabled),
+.focus-dlg .focus-close-btn:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  color: var(--accent);
+  opacity: 0.92;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
+  transform: none;
+}
+.focus-dlg__head .focus-pill-btn { display: none; }
 .focus-dlg__badge,
 .focus-dlg__head[data-k] .focus-dlg__badge {
   display: inline-flex;
@@ -1294,40 +1314,33 @@
   color: var(--muted);
   white-space: nowrap;
 }
-.focus-dlg__head-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-}
-
 /* Labels interactifs gris style Notion */
 .focus-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 28px;
-  min-height: 28px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--notion-tag-bg);
-  color: var(--notion-tag-ink);
-  font: 500 11.8px/1 var(--sans);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
-  white-space: nowrap;
   box-shadow: none;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
-.focus-pill-btn svg { display: none !important; }
+.focus-pill-btn span { display: none; }
+.focus-pill-btn svg { display: block; width: 16px; height: 16px; }
 .focus-pill-btn:hover {
   background: var(--notion-tag-hover);
-  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent);
 }
 .focus-pill-btn.is-active {
-  background: var(--notion-tag-hover);
-  color: var(--ink);
+  background: var(--notion-tag-bg);
+  color: var(--accent);
 }
 
 .focus-dlg__body {
@@ -1337,7 +1350,7 @@
   overflow-x: hidden;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 22px 26px 24px;
+  padding: 12px 26px 22px;
   font-size: 0.98rem;
   line-height: 1.72;
 }
@@ -1366,22 +1379,14 @@
   line-height: 1.7;
 }
 .focus-section-eyebrow {
-  display: inline-block;
-  margin-bottom: 7px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: var(--notion-tag-bg);
-  font: 500 11px/1.2 var(--sans);
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--notion-tag-ink);
+  display: none;
 }
 .focus-stmt {
   padding: 13px 15px;
   margin-bottom: 16px;
   border: 0;
   border-radius: 10px;
-  background: light-dark(rgba(55, 53, 47, 0.035), rgba(255, 255, 255, 0.04));
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
 }
 .focus-sol {
   padding-top: 2px;
@@ -1410,7 +1415,7 @@
   padding: 14px 16px;
   border: 0;
   border-radius: 10px;
-  background: light-dark(rgba(55, 53, 47, 0.04), rgba(255, 255, 255, 0.05));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
 }
 .focus-step-idx {
   flex: none;
@@ -1432,8 +1437,8 @@
   background: transparent;
 }
 .focus-step-unit.is-focus-current {
-  border-color: color-mix(in srgb, var(--line) 90%, var(--ink) 10%);
-  background: light-dark(rgba(55, 53, 47, 0.03), rgba(255, 255, 255, 0.04));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
   box-shadow: none;
   animation: focusStepIn 220ms var(--ease-spring);
 }
@@ -1446,7 +1451,7 @@
   position: relative;
   cursor: pointer;
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--line) 72%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
   background: transparent;
 }
 .focus-step-hidden .focus-step-body,
@@ -1458,8 +1463,8 @@
   transition: opacity 0.2s ease, filter 0.2s ease;
 }
 .focus-step-hidden:hover {
-  border-color: color-mix(in srgb, var(--ink) 28%, var(--line));
-  background: light-dark(rgba(55, 53, 47, 0.025), rgba(255, 255, 255, 0.03));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
 }
 .focus-step-hidden:hover .focus-step-body {
   opacity: 0.24;
@@ -1477,9 +1482,9 @@
   flex-wrap: wrap;
   flex: none;
   gap: 8px;
-  padding: 10px 18px;
-  border-top: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
-  background: var(--surface);
+  padding: 8px 18px 12px;
+  border-top: 0;
+  background: transparent;
 }
 .focus-foot-meta {
   display: inline-flex;
@@ -1490,7 +1495,7 @@
 .focus-step-label {
   font: 500 11.5px/1.2 var(--sans);
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
+  display: none;
 }
 .focus-dots {
   display: inline-flex;
@@ -1504,7 +1509,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: light-dark(rgba(55, 53, 47, 0.16), rgba(255, 255, 255, 0.18));
+  background: color-mix(in srgb, var(--accent) 22%, var(--line));
   cursor: pointer;
   transition: width 0.22s var(--ease-spring), background-color 0.2s ease;
 }
@@ -1514,11 +1519,11 @@
   inset: -12px -4px;
 }
 .focus-dot.is-done {
-  background: light-dark(rgba(55, 53, 47, 0.4), rgba(255, 255, 255, 0.44));
+  background: color-mix(in srgb, var(--accent) 48%, var(--line));
 }
 .focus-dot.is-now {
   width: 16px;
-  background: var(--ink);
+  background: var(--accent);
 }
 .focus-foot-controls {
   display: inline-flex;
@@ -1551,7 +1556,7 @@
 }
 .focus-dlg .focus-nav-btn:hover:not(:disabled),
 .focus-dlg .focus-next-btn:hover:not(:disabled) {
-  background: light-dark(rgba(55, 53, 47, 0.16), rgba(255, 255, 255, 0.2));
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
   color: var(--ink);
   filter: none;
   transform: none;
@@ -1572,7 +1577,8 @@
     border-bottom: 0;
   }
   .focus-dlg__head {
-    padding: 10px 14px;
+    min-height: 42px;
+    padding: 7px 12px 0;
   }
   .focus-dlg__foot {
     padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
@@ -1581,7 +1587,7 @@
     display: none;
   }
   .focus-dlg__body {
-    padding: 16px 15px 20px;
+    padding: 10px 15px 16px;
     font-size: 0.94rem;
   }
   .focus-step-unit {
@@ -1595,6 +1601,8 @@
     height: auto;
     padding: 6px 10px;
   }
+  .focus-dlg .focus-pill-btn { width: 32px; height: 32px; padding: 0; }
+  .focus-dlg .focus-close-btn { width: 44px; height: 44px; opacity: 0.46; }
   .clean-it,
   .opt,
   .hint summary,
@@ -3450,10 +3458,11 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
 
   /* Modale Mode Focus (#focus-dlg) */
   .focus-dlg__head {
-    padding: 9px 11px;
+    min-height: 40px;
+    padding: 5px 11px 0;
   }
   .focus-dlg__body {
-    padding: 13px 13px 16px;
+    padding: 9px 13px 14px;
     font-size: 0.92rem;
     line-height: 1.62;
   }

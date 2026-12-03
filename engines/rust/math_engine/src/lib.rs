@@ -26,7 +26,7 @@ use serde_json::{json, Map, Value};
 const VERSION: &str = "math_engine 1.5.0 (rust/wasm32 modular + socratic + structure + tkztab + preprocess)";
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn process(ptr: *const u8, len: u32) {
     let input = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
     let text = String::from_utf8_lossy(input);

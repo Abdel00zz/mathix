@@ -602,7 +602,7 @@ pub fn render_studio(
             } else if total_errs > 0 {
                 format!("{total_errs} erreur(s)")
             } else {
-                "Valide · Rust OK".into()
+                "Valide".into()
             },
             k = esc(&st.kind),
             f = m["formulas"].as_u64().unwrap_or(0),
@@ -704,7 +704,7 @@ pub fn render_studio(
                 <button class="ib" type="button" data-action="studio-history-modal" title="Historique des versions ({hist_count})"{dis}>{ico_hist}</button>
                 <button class="ib" type="button" data-action="studio-print" title="Atelier d’impression A4" aria-label="Atelier d’impression A4"{print_dis}>{ico_pr}</button>
                 <button class="ib" type="button" data-action="studio-media-modal" title="Médiathèque cloud (/api/media)">{ico_med}</button>
-                <button class="ib" type="button" data-action="studio-format" title="Formater & normaliser (Rust)"{dis}>{ico_sp}</button>
+                <button class="ib" type="button" data-action="studio-format" title="Formater & normaliser"{dis}>{ico_sp}</button>
                 <button class="ib" type="button" data-action="studio-download" title="Télécharger .json"{dis}>{ico_dl}</button>
                 <button class="ib" type="button" data-action="studio-revert" title="Annuler les modifications"{dis}>{ico_rev}</button>
                 <button class="btn primary sm" type="button" data-action="studio-publish" title="Publier (Ctrl+S)"{pub_dis}>{ico_sv} Publier</button>
@@ -1815,7 +1815,7 @@ pub fn render_resource_manager_modal(
     let import_input_html = if st.import_paste_mode {
         format!(
             r##"<textarea class="st-json-ta" style="min-height:110px" rows="4" data-action="studio-import-paste-input" placeholder="Collez un objet JSON {{ ... }} ou un tableau [{{ ... }}, {{ ... }}] (exercice, quiz ou révision)…">{}</textarea>
-            <button type="button" class="btn sm" style="margin-top:6px" data-action="studio-import-analyze">Analyser le JSON (Rust)</button>"##,
+            <button type="button" class="btn sm" style="margin-top:6px" data-action="studio-import-analyze">Analyser le JSON</button>"##,
             esc(&st.import_paste_text)
         )
     } else {
@@ -1931,7 +1931,7 @@ pub fn render_new_chapter_modal() -> String {
       <label class="fld">Titre du chapitre
         <input type="text" class="inp" name="title" required placeholder="Ex. Nombres complexes" autofocus />
       </label>
-      <p class="body-muted" style="margin:0;font-size:12px">Un identifiant normalisé (slug) et un <code>manifest.json</code> seront générés automatiquement en Rust.</p>
+      <p class="body-muted" style="margin:0;font-size:12px">Un identifiant normalisé (slug) et un <code>manifest.json</code> seront générés automatiquement.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px">
         <button type="button" class="btn sm" data-action="modal-close">Annuler</button>
         <button type="submit" class="btn primary sm">Créer le chapitre</button>

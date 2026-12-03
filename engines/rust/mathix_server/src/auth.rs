@@ -1,6 +1,7 @@
 //! Authentification serveur zéro dépendance (SHA-256, HMAC-SHA256, PBKDF2-HMAC-SHA256,
 //! jetons Bearer signés, comparaison à temps constant et anti-force-brute).
 
+use dashmap::DashMap;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::env;
@@ -32,20 +33,19 @@ struct RateEntry {
 }
 
 pub struct RateLimiter {
-    entries: Mutex<HashMap<String, RateEntry>>,
+    entries: DashMap<String, RateEntry>,
 }
 
 impl RateLimiter {
     pub fn new() -> Self {
         Self {
-            entries: Mutex::new(HashMap::new()),
+            entries: DashMap::new(),
         }
     }
 
     pub fn check(&self, ip: &str) -> Result<usize, u64> {
         let now = now_ms();
-        let mut guard = self.entries.lock().unwrap();
-        let entry = guard.entry(ip.to_string()).or_insert_with(|| RateEntry {
+        let mut entry = self.entries.entry(ip.to_string()).or_insert_with(|| RateEntry {
             failures: Vec::new(),
             locked_until: 0,
         });
@@ -65,8 +65,7 @@ impl RateLimiter {
 
     pub fn record_failure(&self, ip: &str) -> (usize, Option<u64>) {
         let now = now_ms();
-        let mut guard = self.entries.lock().unwrap();
-        let entry = guard.entry(ip.to_string()).or_insert_with(|| RateEntry {
+        let mut entry = self.entries.entry(ip.to_string()).or_insert_with(|| RateEntry {
             failures: Vec::new(),
             locked_until: 0,
         });
@@ -81,8 +80,7 @@ impl RateLimiter {
     }
 
     pub fn clear(&self, ip: &str) {
-        let mut guard = self.entries.lock().unwrap();
-        guard.remove(ip);
+        self.entries.remove(ip);
     }
 }
 

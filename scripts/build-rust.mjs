@@ -26,10 +26,26 @@ const cargoBin = (() => {
   return fs.existsSync(homeCargo) ? homeCargo : 'cargo';
 })();
 
+const extraBins = [path.join(os.homedir(), '.cargo', 'bin')];
+if (process.platform === 'win32') {
+  const gnuSelf = path.join(
+    os.homedir(),
+    '.rustup',
+    'toolchains',
+    'stable-x86_64-pc-windows-gnu',
+    'lib',
+    'rustlib',
+    'x86_64-pc-windows-gnu',
+    'bin',
+    'self-contained',
+  );
+  if (fs.existsSync(gnuSelf)) extraBins.push(gnuSelf);
+}
+
 const env = {
   ...process.env,
   CARGO_TARGET_DIR: TARGET_DIR,
-  PATH: `${path.join(os.homedir(), '.cargo', 'bin')}${path.delimiter}${process.env.PATH || ''}`,
+  PATH: `${extraBins.join(path.delimiter)}${path.delimiter}${process.env.PATH || ''}`,
 };
 
 function runCargo(args) {
@@ -69,8 +85,13 @@ runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'mat
   console.log(`✓ ${path.relative(ROOT, dst)} (${kb} Ko)`);
 }
 
-// 3. Serveur natif Rust (mathix-server)
-runCargo(['build', '--release', '-p', 'mathix_server']);
+// 4. Serveur natif asynchrone (Axum 0.8 + Tokio + Firestore + SSE)
+const nativeToolchain = (() => {
+  if (process.platform !== 'win32') return [];
+  const msvcDir = path.join(os.homedir(), '.rustup', 'toolchains', 'stable-x86_64-pc-windows-msvc');
+  return fs.existsSync(msvcDir) ? ['+stable-x86_64-pc-windows-msvc'] : [];
+})();
+runCargo([...nativeToolchain, 'build', '--release', '-p', 'mathix_server']);
 
 const exeExt = process.platform === 'win32' ? '.exe' : '';
 const binSrc = path.join(TARGET_DIR, 'release', `mathix-server${exeExt}`);

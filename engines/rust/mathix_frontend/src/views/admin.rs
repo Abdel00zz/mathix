@@ -684,7 +684,7 @@ pub fn render_admin_pilotage(
         .collect();
 
     let status_txt = if st.audit_running || st.audit_pending {
-        "Audit Rust/WASM en cours (chargement du catalogue)…".into()
+        "Audit en cours (chargement du catalogue)…".into()
     } else if !st.audit_reports.is_empty() {
         let ko = st.audit_reports.iter().filter(|r| !r["valid"].as_bool().unwrap_or(false)).count();
         format!("{} élément(s) audité(s) · {ko} anomalie(s)", st.audit_reports.len())
@@ -694,7 +694,7 @@ pub fn render_admin_pilotage(
 
     format!(
         r##"<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
-          <button class="btn primary sm" id="btn-audit" type="button" data-action="admin-run-audit" style="height:36px">{ico_sh} Audit complet (Rust/WASM)</button>
+          <button class="btn primary sm" id="btn-audit" type="button" data-action="admin-run-audit" style="height:36px">{ico_sh} Audit complet</button>
           <span class="badge badge--bl" id="audit-status">{status_txt}</span>
           <div class="orient-search" style="margin-inline-start:auto;max-width:260px">
             {ico_s}
@@ -739,7 +739,7 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
                         </div>"##,
                         ico_f = icon("file", 16, ""),
                         p_e = esc(p),
-                        t_e = esc(if t.is_empty() { "Publication active (validée Rust)" } else { t }),
+                        t_e = esc(if t.is_empty() { "Publication active (validée)" } else { t }),
                         p_enc = url_encode(p),
                         ico_ed = icon("edit", 13, ""),
                         p_attr = esc_attr(p),
@@ -758,7 +758,7 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
 
     format!(
         r##"<div style="max-width:760px">
-          <p class="body-muted" style="margin:0 0 18px">Publiez un remplacement de fichier : la session élève charge immédiatement la version validée par Rust/WASM.</p>
+          <p class="body-muted" style="margin:0 0 18px">Publiez un remplacement de fichier : la session élève charge immédiatement la version validée.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
             <a class="btn primary" href="#/studio">{ico_ed} Ouvrir le Studio éditorial</a>
             {clear_btn}

@@ -67,7 +67,7 @@ use crate::views::studio::{
 pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
 
 #[cfg(target_arch = "wasm32")]
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn process(ptr: *const u8, len: u32) {
     let input = if ptr.is_null() || len == 0 {
         ""
@@ -1693,7 +1693,7 @@ impl App {
                     audit_classes_local(&self.classes, &cache, &self.store.overrides);
                 effs.push(json!({
                     "type": "toast",
-                    "message": "Audit complet Rust/WASM terminé",
+                    "message": "Audit complet terminé",
                     "tone": "ok"
                 }));
             }
@@ -1702,7 +1702,7 @@ impl App {
         // Re-render current route (skip redundant full re-mounts from background prefetches)
         let mut should_render = match &self.current_route {
             Route::Quiz { .. } | Route::Concours { .. } => self.quiz_state.questions.is_empty() || !self.quiz_loaded_key.is_empty(),
-            Route::Revision { ref path, .. } => {
+            Route::Revision { path, .. } => {
                 let canon = Self::canonical_path(path);
                 id == canon || self.get_doc(&canon).is_none()
             }
@@ -4962,7 +4962,7 @@ impl App {
                     let cache = self.build_admin_class_cache();
                     self.admin_state.audit_reports =
                         audit_classes_local(&self.classes, &cache, &self.store.overrides);
-                    effs.push(json!({ "type": "toast", "message": "Audit complet Rust/WASM terminé", "tone": "ok" }));
+                    effs.push(json!({ "type": "toast", "message": "Audit complet terminé", "tone": "ok" }));
                     self.render_current_route(effs, "none");
                 }
             }
@@ -6519,7 +6519,7 @@ impl App {
                     if let Some(txt) = res["formatted"].as_str() {
                         self.studio_state.push_undo();
                         self.studio_state.update_raw_json(txt);
-                        effs.push(json!({ "type": "toast", "message": "JSON formaté et normalisé par Rust", "tone": "ok" }));
+                        effs.push(json!({ "type": "toast", "message": "JSON formaté et normalisé", "tone": "ok" }));
                         self.render_current_route(effs, "none");
                     }
                 }
@@ -8841,6 +8841,42 @@ mod tests {
         // Exercise manifest now has 1 imported exercise, and chapter manifest now has quizCount = 1
         let ex_man = app.get_doc("data/2eme-bac-sc-math/suites/manifest.json").unwrap();
         assert_eq!(ex_man["exercises"].as_array().unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "admin")]
+    #[test]
+    fn frontend_ui_never_exposes_rust_or_webassembly_mentions() {
+        let mut app = App::new();
+        app.is_admin = true;
+        app.root_prefix = "../".into();
+        app.admin_state.auth_mode = "ready".into();
+        app.studio_state.class_id = "2eme-bac-sc-math".into();
+        app.data_cache.insert(
+            "data/2eme-bac-sc-math/manifest.json".into(),
+            json!({
+                "classId": "2eme-bac-sc-math",
+                "chapters": [{ "id": "suites", "title": "Suites", "revisionPath": "data/2eme-bac-sc-math/suites/rev.json" }]
+            }),
+        );
+        app.studio_state.open_doc("data/2eme-bac-sc-math/suites/rev.json", json!({
+            "title": "Révision Suites",
+            "sections": [{ "title": "Intro", "blocks": [{ "type": "text", "content": "Cours." }] }]
+        }));
+
+        for tab in ["dashboard", "contenu", "studio", "pilotage", "users", "notifications", "journal"] {
+            app.current_route = Route::Admin { tab: tab.into(), query: BTreeMap::new() };
+            let mut effs = Vec::new();
+            app.render_current_route(&mut effs, "none");
+            let combined: String = effs
+                .iter()
+                .filter_map(|e| e.get("html").and_then(Value::as_str))
+                .collect::<Vec<_>>()
+                .join("\n")
+                .to_lowercase();
+            assert!(!combined.contains("rust"), "tab {tab} exposed 'rust' in rendered HTML");
+            assert!(!combined.contains("wasm"), "tab {tab} exposed 'wasm' in rendered HTML");
+            assert!(!combined.contains("webassembly"), "tab {tab} exposed 'webassembly' in rendered HTML");
+        }
     }
 }
 

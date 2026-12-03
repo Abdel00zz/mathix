@@ -1,32 +1,240 @@
-//! Gestionnaire de médias natif Rust : inventaire `public/` + import défensif
-//! (décodage base64 pur Rust, validation par octets magiques, confinement d'écriture).
+//! Gestionnaire de médias asynchrone unifié :
+//! - Cache binaire concurrent sans verrou (`DashMap`, 64 entrées)
+//! - Persistance Cloud Firestore (`media/{id}`) + repli local `.data/media/{id}.json`
+//! - Inventaire fusionné (cloud + local + statique `public/`)
+//! - Décodage base64, validation par octets magiques réels (`json_engine::domain`) et ID SHA-256 déterministe.
 
-use serde_json::{json, Value};
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine as _;
+use bytes::Bytes;
+use dashmap::DashMap;
+use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::firestore::FirestoreClient;
 use crate::store::now_ms;
 
 const MAX_UPLOAD_BYTES: usize = 750 * 1024;
+const MAX_CACHE_ITEMS: usize = 64;
 const IMG_EXTS: &[&str] = &["png", "jpg", "jpeg", "webp", "svg", "gif"];
 
-pub fn list_media(public_dir: &Path) -> Value {
-    let mut files: Vec<(String, String, String, u64)> = Vec::new();
-    walk_media(public_dir, public_dir, &mut files);
-    files.sort_by(|a, b| a.2.cmp(&b.2).then_with(|| a.1.cmp(&b.1)));
+#[derive(Clone, Debug)]
+pub struct CachedMedia {
+    pub bytes: Bytes,
+    pub mime: String,
+    pub touched_ms: u64,
+}
 
-    let list: Vec<Value> = files
-        .into_iter()
-        .map(|(url, name, folder, size)| {
-            json!({
-                "url": url,
-                "name": name,
-                "folder": folder,
-                "size": size,
-            })
-        })
-        .collect();
-    json!({ "ok": true, "files": list })
+pub struct MediaCache {
+    entries: DashMap<String, CachedMedia>,
+}
+
+impl MediaCache {
+    pub fn new() -> Self {
+        Self {
+            entries: DashMap::new(),
+        }
+    }
+
+    pub fn get(&self, id: &str) -> Option<CachedMedia> {
+        self.entries.get(id).map(|e| e.value().clone())
+    }
+
+    pub fn put(&self, id: String, mime: String, bytes: Bytes) {
+        if self.entries.len() >= MAX_CACHE_ITEMS {
+            if let Some(oldest_key) = self
+                .entries
+                .iter()
+                .min_by_key(|e| e.value().touched_ms)
+                .map(|e| e.key().clone())
+            {
+                self.entries.remove(&oldest_key);
+            }
+        }
+        self.entries.insert(
+            id,
+            CachedMedia {
+                bytes,
+                mime,
+                touched_ms: now_ms(),
+            },
+        );
+    }
+
+    pub fn remove(&self, id: &str) {
+        self.entries.remove(id);
+    }
+}
+
+pub fn is_valid_media_id(id: &str) -> bool {
+    let s = id.trim();
+    if s.len() < 4 || s.len() > 120 {
+        return false;
+    }
+    if s.contains('/') || s.contains('\\') || s.contains("..") || s.bytes().any(|b| b == 0) {
+        return false;
+    }
+    s.bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+}
+
+fn local_media_dir(vroot: &Path) -> PathBuf {
+    vroot.join(".data").join("media")
+}
+
+pub fn decode_base64(input: &str) -> Result<Vec<u8>, &'static str> {
+    let cleaned: String = input.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+    STANDARD
+        .decode(cleaned.as_bytes())
+        .map_err(|_| "encodage base64 invalide")
+}
+
+fn parse_data_url(data_url: &str) -> Result<(&'static str, &'static str, &'static str, Vec<u8>), (u16, &'static str)> {
+    let rest = data_url
+        .strip_prefix("data:")
+        .ok_or((400, "dataUrl image invalide (WebP, PNG, JPEG ou GIF attendu)"))?;
+    let (meta, b64) = rest
+        .split_once(";base64,")
+        .ok_or((400, "dataUrl image invalide (WebP, PNG, JPEG ou GIF attendu)"))?;
+
+    let (expected_fmt, mime, ext) = match meta {
+        "image/webp" => ("webp", "image/webp", "webp"),
+        "image/png" => ("png", "image/png", "png"),
+        "image/jpeg" => ("jpeg", "image/jpeg", "jpg"),
+        "image/gif" => ("gif", "image/gif", "gif"),
+        _ => return Err((400, "dataUrl image invalide (WebP, PNG, JPEG ou GIF attendu)")),
+    };
+
+    let raw_bytes = decode_base64(b64).map_err(|_| (400, "encodage base64 invalide"))?;
+    if raw_bytes.is_empty() || raw_bytes.len() > MAX_UPLOAD_BYTES {
+        return Err((413, "Image trop volumineuse (max 750 Ko après compression)"));
+    }
+
+    let detected = json_engine::domain::sniff_format_bytes(&raw_bytes);
+    if detected != Some(expected_fmt) {
+        return Err((400, "Signature binaire incohérente avec le format image déclaré"));
+    }
+
+    Ok((expected_fmt, mime, ext, raw_bytes))
+}
+
+/// Résout une image cloud/locale par son identifiant (`GET /api/media?id=...`).
+pub async fn fetch_media_binary(
+    vroot: &Path,
+    firestore: &FirestoreClient,
+    cache: &MediaCache,
+    id: &str,
+) -> Option<CachedMedia> {
+    if !is_valid_media_id(id) {
+        return None;
+    }
+    if let Some(hit) = cache.get(id) {
+        return Some(hit);
+    }
+
+    // 1. Cloud Firestore `media/{id}`
+    if firestore.is_configured() {
+        if let Ok(Some(doc)) = firestore.get_doc(&format!("media/{id}")).await {
+            if let Some(du) = doc.get("dataUrl").and_then(Value::as_str) {
+                if let Ok((_, mime, _, raw)) = parse_data_url(du) {
+                    let bytes = Bytes::from(raw);
+                    cache.put(id.to_string(), mime.to_string(), bytes.clone());
+                    return Some(CachedMedia {
+                        bytes,
+                        mime: mime.to_string(),
+                        touched_ms: now_ms(),
+                    });
+                }
+            }
+        }
+    }
+
+    // 2. Repli disque local `.data/media/{id}.json`
+    let local_path = local_media_dir(vroot).join(format!("{id}.json"));
+    if let Ok(raw_text) = tokio::fs::read_to_string(&local_path).await {
+        if let Ok(doc) = serde_json::from_str(&raw_text) {
+            if let Some(du) = doc.get("dataUrl").and_then(Value::as_str) {
+                if let Ok((_, mime, _, raw)) = parse_data_url(du) {
+                    let bytes = Bytes::from(raw);
+                    cache.put(id.to_string(), mime.to_string(), bytes.clone());
+                    return Some(CachedMedia {
+                        bytes,
+                        mime: mime.to_string(),
+                        touched_ms: now_ms(),
+                    });
+                }
+            }
+        }
+    }
+
+    None
+}
+
+/// Liste fusionnée des médias cloud Firestore, locaux `.data/media/` et statiques `public/`.
+pub async fn list_all_media(vroot: &Path, public_dir: &Path, firestore: &FirestoreClient) -> Value {
+    let mut merged: Vec<Value> = Vec::new();
+    let mut seen_ids = std::collections::BTreeSet::new();
+
+    // 1. Médias Cloud Firestore
+    if firestore.is_configured() {
+        if let Ok(cloud_items) = firestore.list_media_meta(120).await {
+            for item in cloud_items {
+                if let Some(id) = item.get("id").and_then(Value::as_str) {
+                    seen_ids.insert(id.to_string());
+                }
+                merged.push(item);
+            }
+        }
+    }
+
+    // 2. Médias locaux `.data/media/*.json`
+    let ldir = local_media_dir(vroot);
+    if let Ok(entries) = fs::read_dir(&ldir) {
+        for ent in entries.flatten() {
+            let p = ent.path();
+            if p.extension().and_then(|e| e.to_str()) != Some("json") {
+                continue;
+            }
+            if let Ok(raw) = fs::read_to_string(&p) {
+                if let Ok(doc) = serde_json::from_str(&raw) {
+                    let id = doc.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                    if id.is_empty() || !seen_ids.insert(id.clone()) {
+                        continue;
+                    }
+                    let size = doc.get("bytes").and_then(Value::as_u64).unwrap_or(0);
+                    merged.push(json!({
+                        "id": id,
+                        "url": format!("/api/media?id={id}"),
+                        "name": doc.get("name").and_then(Value::as_str).unwrap_or(&id),
+                        "folder": doc.get("folder").and_then(Value::as_str).unwrap_or("cloud"),
+                        "size": size,
+                        "bytes": size,
+                        "width": doc.get("width").and_then(Value::as_u64).unwrap_or(0),
+                        "height": doc.get("height").and_then(Value::as_u64).unwrap_or(0),
+                        "cloud": true
+                    }));
+                }
+            }
+        }
+    }
+
+    // 3. Médias statiques dans `public/`
+    let mut static_files: Vec<(String, String, String, u64)> = Vec::new();
+    walk_media(public_dir, public_dir, &mut static_files);
+    static_files.sort_by(|a, b| a.2.cmp(&b.2).then_with(|| a.1.cmp(&b.1)));
+    for (url, name, folder, size) in static_files {
+        merged.push(json!({
+            "url": url,
+            "name": name,
+            "folder": folder,
+            "size": size,
+            "cloud": false
+        }));
+    }
+
+    json!({ "ok": true, "files": merged })
 }
 
 fn walk_media(public_root: &Path, dir: &Path, out: &mut Vec<(String, String, String, u64)>) {
@@ -76,93 +284,15 @@ fn walk_media(public_root: &Path, dir: &Path, out: &mut Vec<(String, String, Str
     }
 }
 
-pub fn decode_base64(input: &str) -> Result<Vec<u8>, &'static str> {
-    let mut out = Vec::with_capacity(input.len() * 3 / 4);
-    let mut quad = [0u8; 4];
-    let mut qlen = 0usize;
-    let mut pad = 0usize;
-
-    for b in input.bytes() {
-        if b.is_ascii_whitespace() {
-            continue;
-        }
-        if b == b'=' {
-            pad += 1;
-            quad[qlen] = 0;
-            qlen += 1;
-        } else {
-            if pad > 0 {
-                return Err("padding base64 invalide");
-            }
-            let val = match b {
-                b'A'..=b'Z' => b - b'A',
-                b'a'..=b'z' => b - b'a' + 26,
-                b'0'..=b'9' => b - b'0' + 52,
-                b'+' => 62,
-                b'/' => 63,
-                _ => return Err("caractère base64 invalide"),
-            };
-            quad[qlen] = val;
-            qlen += 1;
-        }
-        if qlen == 4 {
-            out.push((quad[0] << 2) | (quad[1] >> 4));
-            if pad < 2 {
-                out.push((quad[1] << 4) | (quad[2] >> 2));
-            }
-            if pad < 1 {
-                out.push((quad[2] << 6) | quad[3]);
-            }
-            qlen = 0;
-            pad = 0;
-        }
-    }
-    if qlen != 0 {
-        return Err("longueur base64 invalide");
-    }
-    Ok(out)
-}
-
-fn to_base36(mut n: u64) -> String {
-    const DIGITS: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
-    if n == 0 {
-        return "0".to_string();
-    }
-    let mut buf = Vec::new();
-    while n > 0 {
-        buf.push(DIGITS[(n % 36) as usize] as char);
-        n /= 36;
-    }
-    buf.into_iter().rev().collect()
-}
-
-pub fn upload_media(public_dir: &Path, body: &Value) -> Result<(Value, String, usize), (u16, &'static str)> {
+/// Upload défensif d'une image : validation magic-bytes, ID SHA-256, persistance Cloud Firestore + cache `DashMap`.
+pub async fn upload_media_cloud(
+    vroot: &Path,
+    firestore: &FirestoreClient,
+    cache: &MediaCache,
+    body: &Value,
+) -> Result<(Value, String, usize), (u16, &'static str)> {
     let data_url = body.get("dataUrl").and_then(Value::as_str).unwrap_or("");
-    let rest = data_url
-        .strip_prefix("data:")
-        .ok_or((400, "dataUrl image invalide (WebP, PNG, JPEG ou GIF attendu)"))?;
-    let (meta, b64) = rest
-        .split_once(";base64,")
-        .ok_or((400, "dataUrl image invalide (WebP, PNG, JPEG ou GIF attendu)"))?;
-
-    let (expected_fmt, ext) = match meta {
-        "image/webp" => ("webp", "webp"),
-        "image/png" => ("png", "png"),
-        "image/jpeg" => ("jpeg", "jpg"),
-        "image/gif" => ("gif", "gif"),
-        _ => return Err((400, "dataUrl image invalide (WebP, PNG, JPEG ou GIF attendu)")),
-    };
-
-    let raw_bytes = decode_base64(b64).map_err(|_| (400, "encodage base64 invalide"))?;
-    if raw_bytes.is_empty() || raw_bytes.len() > MAX_UPLOAD_BYTES {
-        return Err((413, "Image trop volumineuse (max 750 Ko après compression)"));
-    }
-
-    // Vérification défensive par octets magiques réels (via json_engine::domain)
-    let detected = json_engine::domain::sniff_format_bytes(&raw_bytes);
-    if detected != Some(expected_fmt) {
-        return Err((400, "Signature binaire incohérente avec le format image déclaré"));
-    }
+    let (_fmt, mime, ext, raw_bytes) = parse_data_url(data_url)?;
 
     let raw_name = body.get("filename").and_then(Value::as_str).unwrap_or("figure");
     let stem = raw_name.rsplit_once('.').map(|(s, _)| s).unwrap_or(raw_name);
@@ -172,47 +302,112 @@ pub fn upload_media(public_dir: &Path, body: &Value) -> Result<(Value, String, u
         .and_then(Value::as_str)
         .unwrap_or("figure")
         .to_string();
-    if slug.len() > 48 {
-        slug.truncate(48);
+    if slug.len() > 44 {
+        slug.truncate(44);
     }
     if slug.is_empty() || slug == "nouveau" {
         slug = "figure".to_string();
     }
 
-    let upload_dir: PathBuf = public_dir.join("images").join("uploads");
-    fs::create_dir_all(&upload_dir).map_err(|_| (500, "création du dossier uploads impossible"))?;
-    let upload_canon = fs::canonicalize(&upload_dir).map_err(|_| (500, "dossier uploads inaccessible"))?;
+    let mut hasher = Sha256::new();
+    hasher.update(&raw_bytes);
+    let hash_bytes = hasher.finalize();
+    let hex14: String = hash_bytes[..7].iter().map(|b| format!("{b:02x}")).collect();
+    let id = format!("{hex14}-{slug}.{ext}");
+    let url_path = format!("/api/media?id={id}");
+    let folder = body
+        .get("folder")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or("studio")
+        .to_string();
+    let width = body.get("width").and_then(Value::as_u64).unwrap_or(0);
+    let height = body.get("height").and_then(Value::as_u64).unwrap_or(0);
+    let created_at = now_ms();
 
-    let file_name = format!("{}-{}.{}", to_base36(now_ms()), slug, ext);
-    let target_file = upload_canon.join(&file_name);
-    if target_file.parent() != Some(upload_canon.as_path()) {
-        return Err((403, "chemin interdit"));
-    }
+    let record = json!({
+        "id": id,
+        "name": format!("{slug}.{ext}"),
+        "folder": folder,
+        "mime": mime,
+        "bytes": raw_bytes.len(),
+        "width": width,
+        "height": height,
+        "createdAt": created_at,
+        "dataUrl": data_url
+    });
 
-    fs::write(&target_file, &raw_bytes).map_err(|_| (500, "écriture image impossible"))?;
-    let url_path = format!("/images/uploads/{file_name}");
-
-    let mut payload = serde_json::Map::new();
-    payload.insert("ok".to_string(), Value::Bool(true));
-    payload.insert("url".to_string(), Value::String(url_path.clone()));
-    payload.insert("bytes".to_string(), json!(raw_bytes.len()));
-    if let Some(w) = body.get("width").and_then(Value::as_u64) {
-        if w > 0 {
-            payload.insert("width".to_string(), json!(w));
+    let mut cloud_saved = false;
+    if firestore.is_configured() {
+        if firestore.set_doc(&format!("media/{id}"), &record).await.is_ok() {
+            cloud_saved = true;
         }
     }
-    if let Some(h) = body.get("height").and_then(Value::as_u64) {
-        if h > 0 {
-            payload.insert("height".to_string(), json!(h));
+
+    // Toujours conserver une copie locale `.data/media/{id}.json` en mode serveur local
+    if !cloud_saved || cfg!(debug_assertions) {
+        let ldir = local_media_dir(vroot);
+        if tokio::fs::create_dir_all(&ldir).await.is_ok() {
+            let _ = tokio::fs::write(ldir.join(format!("{id}.json")), record.to_string()).await;
         }
+    }
+
+    cache.put(id.clone(), mime.to_string(), Bytes::from(raw_bytes.clone()));
+
+    let mut payload = Map::new();
+    payload.insert("ok".into(), Value::Bool(true));
+    payload.insert("id".into(), Value::String(id));
+    payload.insert("url".into(), Value::String(url_path.clone()));
+    payload.insert("name".into(), Value::String(format!("{slug}.{ext}")));
+    payload.insert("folder".into(), Value::String(folder));
+    payload.insert("bytes".into(), json!(raw_bytes.len()));
+    payload.insert("cloud".into(), Value::Bool(true));
+    if width > 0 {
+        payload.insert("width".into(), json!(width));
+    }
+    if height > 0 {
+        payload.insert("height".into(), json!(height));
     }
 
     Ok((Value::Object(payload), url_path, raw_bytes.len()))
 }
 
+/// Supprime un média par `id` (cloud Firestore + `.data/media/` + cache) ou par `url` héritée (`/images/uploads/...`).
+pub async fn delete_media_any(
+    vroot: &Path,
+    public_dir: &Path,
+    firestore: &FirestoreClient,
+    cache: &MediaCache,
+    raw_id: &str,
+    raw_url: &str,
+) -> Result<String, (u16, &'static str)> {
+    let id = raw_id.trim();
+    if !id.is_empty() {
+        if !is_valid_media_id(id) {
+            return Err((400, "Identifiant média invalide"));
+        }
+        cache.remove(id);
+        let mut removed = false;
+        if firestore.is_configured() {
+            if let Ok(true) = firestore.delete_doc(&format!("media/{id}")).await {
+                removed = true;
+            }
+        }
+        let local_file = local_media_dir(vroot).join(format!("{id}.json"));
+        if tokio::fs::remove_file(&local_file).await.is_ok() {
+            removed = true;
+        }
+        if removed {
+            return Ok(format!("/api/media?id={id}"));
+        }
+        return Err((404, "Média introuvable"));
+    }
+
+    delete_legacy_upload(public_dir, raw_url)
+}
+
 /// Supprime de façon strictement confinée un média importé dans `public/images/uploads/`.
-/// Rejette tout chemin hors dossier `uploads/`, segment `..`, séparateur ou octet nul.
-pub fn delete_media(public_dir: &Path, raw_url: &str) -> Result<String, (u16, &'static str)> {
+pub fn delete_legacy_upload(public_dir: &Path, raw_url: &str) -> Result<String, (u16, &'static str)> {
     let trimmed = raw_url.trim();
     let Some(file_name) = trimmed.strip_prefix("/images/uploads/") else {
         return Err((403, "Suppression autorisée uniquement dans /images/uploads/"));
@@ -246,11 +441,7 @@ mod tests {
     fn decodes_base64_and_rejects_fake_png_magic() {
         let b = decode_base64("SGVsbG8=").unwrap();
         assert_eq!(b, b"Hello");
-        let dir = std::env::temp_dir();
-        let bad = upload_media(&dir, &json!({
-            "dataUrl": "data:image/png;base64,SGVsbG8=",
-            "filename": "fake.png"
-        }));
+        let bad = parse_data_url("data:image/png;base64,SGVsbG8=");
         assert!(matches!(bad, Err((400, _))));
     }
 
@@ -262,11 +453,11 @@ mod tests {
         let sample = uploads.join("sample.png");
         fs::write(&sample, b"\x89PNG\r\n\x1a\n").unwrap();
 
-        assert!(matches!(delete_media(&root, "/images/uploads/../secret.txt"), Err((400, _))));
-        assert!(matches!(delete_media(&root, "/favicon.svg"), Err((403, _))));
-        assert!(matches!(delete_media(&root, "/images/uploads/missing.png"), Err((404, _))));
+        assert!(matches!(delete_legacy_upload(&root, "/images/uploads/../secret.txt"), Err((400, _))));
+        assert!(matches!(delete_legacy_upload(&root, "/favicon.svg"), Err((403, _))));
+        assert!(matches!(delete_legacy_upload(&root, "/images/uploads/missing.png"), Err((404, _))));
 
-        let deleted = delete_media(&root, "/images/uploads/sample.png").expect("delete ok");
+        let deleted = delete_legacy_upload(&root, "/images/uploads/sample.png").expect("delete ok");
         assert_eq!(deleted, "/images/uploads/sample.png");
         assert!(!sample.exists());
         let _ = fs::remove_dir_all(&root);

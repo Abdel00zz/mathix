@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202aa`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202ab`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -1179,14 +1179,23 @@ const EMOJI_STRIP_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu;
 
 function enhanceFocusDialog(dlg) {
   if (!dlg || dlg.id !== 'focus-dlg') return;
-  // Clean decorative icons and emojis inside Focus modal
-  for (const el of dlg.querySelectorAll('.focus-badge-ico, .focus-pill-btn svg')) {
+  // Keep the compact view-toggle icon and place it with the footer controls.
+  const viewToggle = dlg.querySelector('.focus-pill-btn[data-action="focus-toggle-mode"]');
+  const controls = dlg.querySelector('.focus-foot-controls');
+  if (viewToggle && controls && viewToggle.parentElement !== controls) controls.prepend(viewToggle);
+  // Clean decorative icons and emojis inside the Focus modal.
+  for (const el of dlg.querySelectorAll('.focus-badge-ico')) {
     el.remove();
   }
   for (const el of dlg.querySelectorAll('.focus-dlg__badge span, .focus-dlg__mode-tag, .focus-section-eyebrow')) {
     if (el.textContent && EMOJI_STRIP_RE.test(el.textContent)) {
       el.textContent = el.textContent.replace(EMOJI_STRIP_RE, '').replace(/\s+/g, ' ').trim();
     }
+  }
+  const closeBtn = dlg.querySelector('.focus-close-btn');
+  if (closeBtn) {
+    closeBtn.setAttribute('aria-label', 'Fermer');
+    closeBtn.setAttribute('title', 'Fermer');
   }
   // Clean Notion-style labels on remaining footer controls
   for (const btn of dlg.querySelectorAll('.focus-foot-controls button')) {
@@ -3261,7 +3270,7 @@ async function boot() {
 }
 
 boot().catch((err) => {
-  console.error('[Mathix WASM]', err);
+  console.error('[Mathix]', err);
   const eye = document.getElementById('splash-eyebrow');
-  if (eye) eye.textContent = 'Erreur de chargement WebAssembly';
+  if (eye) eye.textContent = 'Erreur de chargement de l’application';
 });

@@ -25,7 +25,7 @@ use serde_json::{json, Value};
 const VERSION: &str = "json_engine 1.9.0 (rust/wasm32 modular + studio + exercise-intelligence + crdt-sync + routing + domain + pedagogy-brain + admin-portfolio)";
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn process(ptr: *const u8, len: u32) {
     let input = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
     let text = String::from_utf8_lossy(input);

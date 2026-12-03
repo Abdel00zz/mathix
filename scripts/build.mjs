@@ -64,6 +64,16 @@ if (fs.existsSync('engines/mathix_admin.wasm')) {
   console.log('  ✓ Zéro secret codé en dur vérifié sur engines/mathix_admin.wasm');
 }
 
+for (const htmlFile of ['index.html', 'admin/index.html', '404.html']) {
+  if (!fs.existsSync(htmlFile)) continue;
+  const html = fs.readFileSync(htmlFile, 'utf8');
+  if (/\b(?:rust|webassembly)\b/i.test(html)) {
+    console.error(`✗ Mention technique interdite (Rust/WebAssembly) détectée dans ${htmlFile} !`);
+    process.exit(1);
+  }
+}
+console.log('  ✓ Zéro mention visible Rust/WebAssembly dans les pages HTML frontend');
+
 /* ── Assemblage propre du dossier dist/ pour déploiement Vercel ──────────── */
 if (withDist) {
   const DIST = 'dist';

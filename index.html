@@ -26,10 +26,10 @@
   <meta name="twitter:description" content="Cours interactifs, quiz, exercices, examens nationaux et cadre référentiel de mathématiques." />
   <meta name="twitter:image" content="https://mathix-eight.vercel.app/public/logo.png" />
 
-  <link rel="icon" type="image/png" sizes="512x512" href="public/logo.png?v=20261202aa" />
-  <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192.png?v=20261202aa" />
-  <link rel="shortcut icon" type="image/png" href="public/logo.png?v=20261202aa" />
-  <link rel="apple-touch-icon" sizes="180x180" href="public/logo.png?v=20261202aa" />
+  <link rel="icon" type="image/png" sizes="512x512" href="public/logo.png?v=20261202ab" />
+  <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192.png?v=20261202ab" />
+  <link rel="shortcut icon" type="image/png" href="public/logo.png?v=20261202ab" />
+  <link rel="apple-touch-icon" sizes="180x180" href="public/logo.png?v=20261202ab" />
   <link rel="manifest" href="manifest.webmanifest" />
 
   <title>Mathix — Programme, leçons, quiz et exercices</title>
@@ -53,17 +53,17 @@
         document.documentElement.dataset.sb = 'collapsed';
         if (window.CSS && 'paintWorklet' in window.CSS && !window.__mxFleckLoaded) {
           window.__mxFleckLoaded = true;
-          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261202aa');
+          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261202ab');
         }
       } catch (e) {}
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=20261202aa" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=20261202aa" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=20261202ab" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=20261202ab" as="style" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=20261202aa" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=20261202ab" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -185,7 +185,7 @@
   <noscript>
     <div style="max-width:520px;margin:12vh auto;padding:28px;border:1px solid #E1DFD8;border-radius:16px;background:#fff;color:#171B24;font-family:system-ui,sans-serif;text-align:center">
       <h1 style="margin:0 0 10px;font-size:22px">JavaScript requis</h1>
-      <p style="margin:0;color:#5F6777;line-height:1.6">Mathix nécessite JavaScript et WebAssembly pour afficher les leçons interactives, les formules LaTeX et vos quiz.</p>
+      <p style="margin:0;color:#5F6777;line-height:1.6">Mathix nécessite JavaScript pour afficher les leçons interactives, les formules LaTeX et vos quiz.</p>
     </div>
   </noscript>
 
@@ -194,7 +194,7 @@
     <form method="dialog" id="sf">
       <div class="dlg-head">
         <h2 data-set-i18n="title" class="ar-auto">Paramètres</h2>
-        <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres" title="Fermer">×</button>
+        <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres" title="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
       </div>
       <div class="set-scroll">
         <section class="set-section" aria-labelledby="set-section-lang">
@@ -330,7 +330,7 @@
   <!-- Mode Focus / Lecture agrandie étape par étape (Leçon) -->
   <dialog id="focus-dlg" class="focus-dlg"></dialog>
 
-  <!-- Atelier d'impression A4 (Rust Print Engine) -->
+  <!-- Atelier d'impression A4 -->
   <dialog id="print-dlg" class="st-print-modal"></dialog>
 
   <script src="vendor/katex/katex.min.js"></script>
@@ -346,7 +346,7 @@
         if (card) {
           card.insertAdjacentHTML('beforeend',
             '<div style="margin-top:18px;max-width:480px;font-size:13.5px;color:var(--muted,#666B78);line-height:1.65">' +
-            'Les navigateurs bloquent les modules ES, <code>fetch</code> et WebAssembly en <code>file://</code>.<br>' +
+            'Les navigateurs bloquent les modules ES et <code>fetch</code> en <code>file://</code>.<br>' +
             'Lancez un serveur dans ce dossier :<br>' +
             '<code style="display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid var(--line,#DEDFE6);background:var(--surface,#fff);color:var(--ink,#1A1C25)">node server/server.mjs</code> ' +
             'ou <code style="display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid var(--line,#DEDFE6);background:var(--surface,#fff);color:var(--ink,#1A1C25)">python -m http.server 8080</code>' +
@@ -357,8 +357,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=20261202aa';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=20261202aa';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=20261202ab';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=20261202ab';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');

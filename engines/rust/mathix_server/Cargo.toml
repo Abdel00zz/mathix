@@ -1,8 +1,9 @@
 [package]
 name = "mathix_server"
-version = "2.4.0"
+version = "3.0.0"
 edition.workspace = true
-description = "Serveur HTTP + API persistante natif Rust de Mathix (zéro dépendance externe)."
+rust-version.workspace = true
+description = "Serveur HTTP/2 asynchrone natif haute performance (Axum 0.8 + Tokio + Tower-HTTP + Firestore REST + SSE)."
 
 [[bin]]
 name = "mathix-server"
@@ -12,3 +13,23 @@ path = "src/main.rs"
 serde_json = { path = "../shared/serde_json" }
 math_engine = { path = "../math_engine" }
 json_engine = { path = "../json_engine" }
+
+# Modern async HTTP/1.1 + HTTP/2 + SSE + middleware stack
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time", "fs"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "tokio", "query"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["compression-br", "compression-gzip", "trace", "limit", "timeout", "catch-panic", "set-header"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+bytes = "1"
+dashmap = "6"
+
+# Native async Cloud Firestore v1 REST + Google RS256 Service Account JWT (pure Rust TLS via ring)
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rsa = { version = "0.9", features = ["sha2"] }
+sha2 = "0.10"
+base64 = "0.22"
+
+# Structured async observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

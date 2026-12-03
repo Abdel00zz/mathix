@@ -182,7 +182,7 @@ impl Store {
 
     /* ── Secret de signature interne ─────────────────────────────────────── */
 
-    pub fn get_or_create_token_secret<F: FnOnce() -> String>(&self, gen: F) -> String {
+    pub fn get_or_create_token_secret<F: FnOnce() -> String>(&self, make_secret: F) -> String {
         {
             let db = self.read_db();
             if let Some(s) = db.get("tokenSecret").and_then(Value::as_str) {
@@ -197,7 +197,7 @@ impl Store {
                 return s.to_string();
             }
         }
-        let fresh = gen();
+        let fresh = make_secret();
         if let Some(m) = db.as_object_mut() {
             m.insert("tokenSecret".into(), json!(fresh));
         }

@@ -14,7 +14,7 @@ pub fn write_output(bytes: Vec<u8>) {
     OUT_BUF.with(|cell| *cell.borrow_mut() = bytes);
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn alloc(len: u32) -> *mut u8 {
     let mut buf: Vec<u8> = Vec::with_capacity(len as usize);
     let ptr = buf.as_mut_ptr();
@@ -22,7 +22,7 @@ pub extern "C" fn alloc(len: u32) -> *mut u8 {
     ptr
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn dealloc(ptr: *mut u8, len: u32) {
     if ptr.is_null() || len == 0 {
         return;
@@ -32,7 +32,7 @@ pub extern "C" fn dealloc(ptr: *mut u8, len: u32) {
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn out_ptr() -> *const u8 {
     OUT_BUF.with(|cell| {
         let b = cell.borrow();
@@ -40,12 +40,12 @@ pub extern "C" fn out_ptr() -> *const u8 {
     })
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn out_len() -> u32 {
     OUT_BUF.with(|cell| cell.borrow().len() as u32)
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn out_free() {
     OUT_BUF.with(|cell| {
         let mut b = cell.borrow_mut();
