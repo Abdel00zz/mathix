@@ -238,14 +238,26 @@ pub fn render_admin_users_hub(
     let local_cid = store.class_id().unwrap_or("2eme-bac-sc-math");
 
     format!(
-        r##"<div class="kpi-grid">
-          <div class="kpi"><div class="kpi__value">{c_total}</div><div class="kpi__label">Total comptes</div></div>
-          <div class="kpi"><div class="kpi__value">{c_students}</div><div class="kpi__label">Élèves</div></div>
-          <div class="kpi"><div class="kpi__value">{c_profs}</div><div class="kpi__label">Professeurs</div></div>
-          <div class="kpi"><div class="kpi__value" style="color:{pcol}">{c_pending}</div><div class="kpi__label">En attente</div></div>
-          <div class="kpi"><div class="kpi__value" style="color:var(--ok)">{c_active7d}</div><div class="kpi__label">Actifs (7 j)</div></div>
-          <div class="kpi"><div class="kpi__value" style="color:var(--accent)">{c_cloud}</div><div class="kpi__label">Synchronisés Cloud</div></div>
+        r##"<div class="adm-page-intro">
+          <div>
+            <span class="adm-eyebrow">Accès &amp; Comptes</span>
+            <h2>Utilisateurs</h2>
+            <p>Gérez les comptes élèves et professeurs, suivez la progression et inspectez les portfolios.</p>
+          </div>
+          <div class="adm-intro-actions">
+            <button class="btn sm" type="button" data-action="admin-open-portfolio" data-student="__local__" data-class="{lcid_a}" title="Inspecter le portfolio de la session locale de ce navigateur">{ico_loc} Session locale</button>
+            <button class="btn primary sm" type="button" data-action="admin-add-user-modal">{ico_p} Nouveau compte</button>
+          </div>
         </div>
+
+        <section class="adm-metric-grid adm-metric-grid--6" aria-label="Synthèse des comptes">
+          <div class="adm-metric"><span class="adm-metric__label">Total comptes</span><strong class="adm-metric__value">{c_total}</strong><span class="adm-metric__hint">Répertoire</span></div>
+          <div class="adm-metric"><span class="adm-metric__label">Élèves</span><strong class="adm-metric__value">{c_students}</strong><span class="adm-metric__hint">Inscrits</span></div>
+          <div class="adm-metric"><span class="adm-metric__label">Professeurs</span><strong class="adm-metric__value">{c_profs}</strong><span class="adm-metric__hint">Équipe</span></div>
+          <div class="adm-metric"><span class="adm-metric__label">En attente</span><strong class="adm-metric__value" style="color:{pcol}">{c_pending}</strong><span class="adm-metric__hint">À valider</span></div>
+          <div class="adm-metric"><span class="adm-metric__label">Actifs (7 j)</span><strong class="adm-metric__value" style="color:var(--ok)">{c_active7d}</strong><span class="adm-metric__hint">Récents</span></div>
+          <div class="adm-metric"><span class="adm-metric__label">Cloud</span><strong class="adm-metric__value" style="color:var(--accent)">{c_cloud}</strong><span class="adm-metric__hint">Synchronisés</span></div>
+        </section>
 
         <div class="adm-cmd-bar">
           <div class="adm-cmd-bar__row">
@@ -263,9 +275,7 @@ pub fn render_admin_users_hub(
               <option value="name"{s3}>Tri : Nom (A→Z)</option>
               <option value="registered"{s4}>Tri : Inscription</option>
             </select>
-            <span class="badge" style="margin-inline-start:auto">{c_filtered} affiché(s)</span>
-            <button class="btn sm" type="button" data-action="admin-open-portfolio" data-student="__local__" data-class="{lcid_a}" title="Inspecter le portfolio de la session locale de ce navigateur">{ico_loc} Session locale</button>
-            <button class="btn primary sm" type="button" data-action="admin-add-user-modal">{ico_p} Nouveau compte</button>
+            <span class="adm-intro-note" style="margin-inline-start:auto">{c_filtered} affiché(s)</span>
           </div>
         </div>
 
@@ -1452,10 +1462,17 @@ pub fn render_admin_notifications_panel(
     let sub = if st.notif_subtab == "history" { "history" } else { "send" };
     let history = store.announcement_history();
 
-    let tabs = format!(
-        r##"<div class="adm-pf-tabs" style="margin-bottom:16px">
-          <button type="button" class="adm-pf-tab{t1}" data-action="admin-notif-subtab" data-sub="send">{ico_b} Diffuser une notification</button>
-          <button type="button" class="adm-pf-tab{t2}" data-action="admin-notif-subtab" data-sub="history">{ico_h} Historique ({hn})</button>
+    let intro = format!(
+        r##"<div class="adm-page-intro">
+          <div>
+            <span class="adm-eyebrow">Communication</span>
+            <h2>Notifications &amp; Annonces</h2>
+            <p>Diffusez des messages ciblés dans l’espace élève et sur les appareils ayant activé les alertes PWA.</p>
+          </div>
+          <div class="adm-pf-tabs adm-pf-tabs--compact">
+            <button type="button" class="adm-pf-tab{t1}" data-action="admin-notif-subtab" data-sub="send">{ico_b} Diffuser</button>
+            <button type="button" class="adm-pf-tab{t2}" data-action="admin-notif-subtab" data-sub="history">{ico_h} Historique ({hn})</button>
+          </div>
         </div>"##,
         t1 = if sub == "send" { " is-active" } else { "" },
         t2 = if sub == "history" { " is-active" } else { "" },
@@ -1511,13 +1528,13 @@ pub fn render_admin_notifications_panel(
                 })
                 .collect()
         };
-        return format!(r##"{tabs}<div style="max-width:820px">{rows}</div>"##);
+        return format!(r##"{intro}<div class="adm-pub-list">{rows}</div>"##);
     }
 
     let cls_opts = class_options_html(classes, &st.notif_prefill_class, Some("Toutes les classes"));
     let target_student_banner = if !st.notif_target_student.is_empty() {
         format!(
-            r##"<div class="adm-pilot-active" style="margin-bottom:12px">
+            r##"<div class="adm-pilot-active" style="margin-bottom:14px">
               <span>Destinataire ciblé : <strong>{}</strong></span>
               <button type="button" class="btn sm" data-action="admin-notif-clear-target">Cibler toute la classe</button>
             </div>"##,
@@ -1541,60 +1558,70 @@ pub fn render_admin_notifications_panel(
             let ac = ann["classId"].as_str().unwrap_or("");
             let sc = if ac.is_empty() { "Toutes les classes".into() } else { format_class_name(ac) };
             format!(
-                r##"<div class="sec" style="margin-top:20px"><h2>Annonce actuellement diffusée</h2></div>
-                <div class="pub-row">
-                  {ico}
-                  <div style="flex:1;min-width:0">
-                    <div class="pub-row__title">{at_e} <span class="badge badge--accent" style="margin-inline-start:6px">{sc_e}</span></div>
-                    <div class="pub-row__body">{ab_e}</div>
+                r##"<div class="adm-notif-live">
+                  <div class="adm-notif-live__head">
+                    <span class="badge badge--accent">{sc_e}</span>
+                    <button class="btn sm danger" type="button" data-action="admin-clear-notif">{ico_tr} Retirer</button>
                   </div>
-                  <button class="btn sm danger" type="button" data-action="admin-clear-notif">{ico_tr} Retirer</button>
+                  <div class="pub-row__title">{at_e}</div>
+                  <div class="pub-row__body">{ab_e}</div>
                 </div>"##,
-                ico = icon("bell", 16, ""),
                 at_e = esc(at),
                 sc_e = esc(&sc),
                 ab_e = esc(ab),
                 ico_tr = icon("trash", 13, ""),
             )
         })
-        .unwrap_or_default();
+        .unwrap_or_else(|| {
+            format!(
+                r##"<div class="adm-notif-empty">{ico}<span>Aucune annonce active actuellement diffusée.</span></div>"##,
+                ico = icon("bell", 18, ""),
+            )
+        });
 
     format!(
-        r##"{tabs}
-        <div style="max-width:780px">
-          {target_student_banner}
-          <section class="card" style="padding:20px">
-            <p class="body-muted" style="margin:0 0 14px">Chaque notification est immédiatement délivrée dans l’application élève et sur les téléphones ayant activé les alertes PWA.</p>
+        r##"{intro}
+        {target_student_banner}
+        <div class="adm-notif-grid">
+          <section class="adm-notif-card">
             <form data-action="admin-send-notif" class="adm-cfg-form">
               <input type="hidden" name="targetStudent" value="{ts_a}" />
               <div class="adm-cfg-grid">
-                <label class="fld">Titre
+                <label class="fld"><span>Titre</span>
                   <input class="inp" type="text" name="title" maxlength="90" required value="{pt_a}" placeholder="Ex. Nouvelle série d’exercices" />
                 </label>
-                <label class="fld">Classe cible
+                <label class="fld"><span>Classe cible</span>
                   <select class="inp" name="classId">{cls_opts}</select>
                 </label>
               </div>
-              <label class="fld">Message
-                <textarea class="inp" name="body" rows="3" maxlength="260" required placeholder="Ex. La fiche sur les suites et le quiz sont en ligne pour vendredi.">{pb_e}</textarea>
+              <label class="fld"><span>Message</span>
+                <textarea class="inp" name="body" rows="4" maxlength="260" required placeholder="Ex. La fiche sur les suites et le quiz sont en ligne pour vendredi.">{pb_e}</textarea>
               </label>
-              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px">
-                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px">
-                  <span>Priorité :</span>
-                  <select class="inp" name="priority" style="width:auto">
+              <div class="adm-notif-foot">
+                <label class="adm-notif-prio">
+                  <span>Priorité</span>
+                  <select class="inp" name="priority">
                     <option value="high">Haute (alerte téléphone)</option>
                     <option value="normal">Normale</option>
                   </select>
                 </label>
-                <button class="btn primary" type="submit" style="margin-inline-start:auto">{ico_b} Diffuser maintenant</button>
+                <button class="btn primary" type="submit">{ico_b} Diffuser maintenant</button>
               </div>
             </form>
           </section>
-          {active_ann}
+          <aside class="adm-notif-side">
+            <div class="adm-notif-side__title">Annonce en cours</div>
+            {active_ann}
+            <div class="adm-notif-meta">
+              <span>{hn_cnt} diffusion(s) enregistrée(s) dans l’historique.</span>
+              <span>Réception instantanée dans l’espace élève et par alerte PWA.</span>
+            </div>
+          </aside>
         </div>"##,
         ts_a = esc_attr(&st.notif_target_student),
         pt_a = esc_attr(&st.notif_prefill_title),
         pb_e = esc(&st.notif_prefill_body),
         ico_b = icon("bell", 15, ""),
+        hn_cnt = history.len(),
     )
 }

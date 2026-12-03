@@ -601,11 +601,12 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                     } else if Some(oi) == correct_idx {
                         cls.push_str(" ok");
                         tag = format!(r#"<em{em_dir}>{ok_tag_txt}</em>"#);
-                    } else if st.selected_choice == Some(oi) {
-                        cls.push_str(" bad");
-                        tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
                     } else {
-                        cls.push_str(" dim");
+                        cls.push_str(" bad");
+                        if st.selected_choice == Some(oi) {
+                            cls.push_str(" bad-choice");
+                            tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
+                        }
                     }
                     format!(
                         r##"<button type="button" class="{cls}" data-action="quiz-pick" data-idx="{oi}"{dis}>
@@ -646,11 +647,12 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                     } else if oi == exp_idx {
                         cls.push_str(" ok");
                         tag = format!(r#"<em{em_dir}>{ok_tag_txt}</em>"#);
-                    } else if st.selected_choice == Some(oi) {
-                        cls.push_str(" bad");
-                        tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
                     } else {
-                        cls.push_str(" dim");
+                        cls.push_str(" bad");
+                        if st.selected_choice == Some(oi) {
+                            cls.push_str(" bad-choice");
+                            tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
+                        }
                     }
                     format!(
                         r##"<button type="button" class="{cls}" data-action="quiz-pick" data-idx="{oi}"{dis}>
@@ -753,12 +755,38 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
 
     let feedback_html = if st.submitted {
         let cls = if st.last_correct { "why why--ok" } else { "why" };
-        let head = if st.last_correct {
-            if is_ar { "إجابة صحيحة!" } else { "Bonne réponse !" }
+        let correct_idx = match qtype {
+            "mcq" | "error" => QuizState::resolve_mcq_correct_idx(q),
+            "boolean" => {
+                let expected = q["isTrue"]
+                    .as_bool()
+                    .or_else(|| q["correct"].as_bool())
+                    .or_else(|| q["answer"].as_bool())
+                    .or_else(|| q["correctAnswer"].as_bool())
+                    .unwrap_or(true);
+                Some(if expected { 0 } else { 1 })
+            }
+            _ => None,
+        };
+        let correct_label = correct_idx.and_then(|correct_idx| {
+            if is_ar {
+                ["أ", "ب", "ج", "د", "هـ", "و"].get(correct_idx).copied()
+            } else {
+                ["A", "B", "C", "D", "E", "F"].get(correct_idx).copied()
+            }
+        });
+        let head = if let Some(label) = correct_label {
+            if is_ar {
+                format!("الإجابة الصحيحة هي الخيار {label}. الشرح:")
+            } else {
+                format!("La réponse correcte est le choix {label}. Explication :")
+            }
+        } else if st.last_correct {
+            if is_ar { "إجابة صحيحة. الشرح:".to_string() } else { "Bonne réponse. Explication :".to_string() }
         } else if is_ar {
-            "إجابة غير صحيحة"
+            "تصحيح الإجابة. الشرح:".to_string()
         } else {
-            "Réponse incorrecte"
+            "Correction. Explication :".to_string()
         };
         let pista_lbl = if is_ar { "ملاحظة :" } else { "Piste :" };
         let diag_html = match st.last_feedback_hint.as_deref() {
@@ -831,6 +859,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
     } else {
         String::new()
     };
+    let question_lbl = if is_ar { "السؤال" } else { "QUESTION" };
     let th_lbl = if is_dark {
         if is_ar { "الوضع الفاتح (Shift+D)" } else { "Mode clair (Maj+D)" }
     } else if is_ar {
@@ -843,10 +872,9 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         r##"<main class="page-main page-main--quiz" id="quiz">
           <header class="quiz-bar no-print">
             <div class="quiz-bar__in">
+              <span class="quiz-bar__cnt"><span class="quiz-bar__cnt-label ar-auto">{question_lbl}</span><bdi dir="ltr">{:02} / {total}</bdi></span>
               <a class="quiz-ib" href="{back_href}" aria-label="{quit_aria}" title="{quit_title}">{ico_x}</a>
-              <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer"><bdi dir="ltr">{tm}</bdi></span>
               <span class="quiz-bar__title{title_ar_cls}">{title_html}</span>
-              <span class="quiz-bar__cnt"><bdi dir="ltr">{} / {total}</bdi></span>
               <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{th_lbl}" title="{th_lbl}"><span data-theme-icon="1">{ico_th}</span></button>
             </div>
             <div id="quiz-prog" style="transform:scaleX({ratio:.3})"></div>
@@ -854,8 +882,11 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
 
           <div class="quiz-sheets">
             <section class="quiz-sheet">
-              {sheet_head_html}
               <div class="quiz-prompt-wrap">
+                <div class="quiz-prompt-meta">
+                  {sheet_head_html}
+                  <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer"><bdi dir="ltr">{tm}</bdi></span>
+                </div>
                 {prompt_wrapped}
               </div>
               {body_html}
@@ -874,6 +905,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
           </div>
         </main>"##,
         idx + 1,
+        question_lbl = question_lbl,
         ico_x = icon("xmark", 17, ""),
         urg_cls = if urgent_time { " is-urgent" } else { "" },
         tm = fmt_time(st.time_left),

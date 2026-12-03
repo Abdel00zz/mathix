@@ -23,7 +23,7 @@ const WASM_URL = metaScript?.dataset.wasm || (IS_ADMIN ? '/engines/mathix_admin.
 if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'paintWorklet' in window.CSS) {
   window.__mxFleckLoaded = true;
   try {
-    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261202ab`);
+    window.CSS.paintWorklet.addModule(`${ROOT_PREFIX}assets/min/fleck-worklet.js?v=20261203ac`);
   } catch {
     // Graceful fallback handled in CSS when Paint Worklet is unavailable
   }
@@ -1345,13 +1345,15 @@ function highlightLessonLexicon(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
   const lesson = root.id === 'les' ? root : root.querySelector('#les') || document.getElementById('les');
   if (!lesson) return;
-  const lexicon = lexiconEntriesFrom(lesson);
-  if (!lexicon) return;
   const isFocus = root.id === 'focus-dlg' || root.closest?.('#focus-dlg');
   const scope = isFocus ? root : lesson;
+  // Fast-path: Rust WASM `lexicon.rs` already highlighted terms at render time (0ms JS overhead).
+  if (scope.dataset?.lexReady === '1' || scope.querySelector?.('[data-lex-ready="1"]')) return;
+  const lexicon = lexiconEntriesFrom(lesson);
+  if (!lexicon) return;
   const containers = isFocus
     ? [...(scope.matches?.('.focus-dlg__content') ? [scope] : []), ...scope.querySelectorAll('.focus-dlg__content')]
-    : [...scope.querySelectorAll('.blk .bx')];
+    : [...scope.querySelectorAll('.blk .bx, .revision-purpose-list')];
   const excluded = '.math-tex, .math-inline-rendered, .math-display-shell, .katex, .math-blank, .lex-item, .lexicon-term, button, a, input, textarea, select, code, pre, [role="button"]';
   for (const container of containers) {
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {

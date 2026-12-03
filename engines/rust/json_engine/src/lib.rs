@@ -22,7 +22,7 @@ pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
 
 use serde_json::{json, Value};
 
-const VERSION: &str = "json_engine 1.9.0 (rust/wasm32 modular + studio + exercise-intelligence + crdt-sync + routing + domain + pedagogy-brain + admin-portfolio)";
+const VERSION: &str = "json_engine 1.10.0 (rust/wasm32 modular + studio + exercise-intelligence + crdt-sync + routing + domain + pedagogy-brain + admin-portfolio + lexique-validation)";
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
 #[unsafe(no_mangle)]
@@ -140,5 +140,55 @@ mod tests {
         let diff = studio::op_studio_diff(&json!({ "original": orig }), &draft);
         assert_eq!(diff["changed"], true);
         assert_eq!(diff["count"], 1);
+    }
+
+    #[test]
+    fn revision_validates_lexique_entries() {
+        let valid_doc = json!({
+            "header": { "title": "Calcul intégral" },
+            "sections": [{
+                "title": "Définition",
+                "blocks": [{ "type": "definition", "content": "L'intégrale d'une fonction continue." }]
+            }],
+            "lexique": [
+                { "term": "intégrale", "ar": "تكامل", "variants": ["intégrales"] },
+                { "term": "continue", "ar": "متصلة" }
+            ]
+        });
+        let ok_res = schemas::v_revision(&valid_doc, "ok.json");
+        assert_eq!(ok_res["valid"], true);
+
+        let warn_doc = json!({
+            "header": { "title": "Calcul intégral" },
+            "sections": [{
+                "title": "Définition",
+                "blocks": [{ "type": "definition", "content": "Test" }]
+            }],
+            "lexique": [
+                { "term": "intégrale", "ar": "" },
+                { "term": "integrale", "ar": "تكامل" },
+                { "term": "$x^2$", "ar": "مربع" }
+            ]
+        });
+        let warn_res = schemas::v_revision(&warn_doc, "warn.json");
+        assert_eq!(warn_res["valid"], true);
+        let warns = warn_res["warnings"].as_array().unwrap();
+        assert!(warns.len() >= 3, "expected lexique warnings, got: {:?}", warns);
+
+        let err_doc = json!({
+            "header": { "title": "Calcul intégral" },
+            "sections": [{
+                "title": "Définition",
+                "blocks": [{ "type": "definition", "content": "Test" }]
+            }],
+            "lexique": [
+                { "term": "", "ar": "تكامل" },
+                { "term": "borne", "ar": "حد", "variants": [123] }
+            ]
+        });
+        let err_res = schemas::v_revision(&err_doc, "err.json");
+        assert_eq!(err_res["valid"], false);
+        let errs = err_res["errors"].as_array().unwrap();
+        assert_eq!(errs.len(), 2, "expected 2 lexique errors, got: {:?}", errs);
     }
 }

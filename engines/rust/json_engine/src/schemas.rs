@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use serde_json::{json, Value};
 use crate::helpers::{
-    check_path_shape, count_inline, optional_str, push_err, require_array, require_str,
+    check_path_shape, count_inline, norm_text, optional_str, push_err, require_array, require_str,
 };
 
 const DIFFICULTIES: &[&str] = &["facile", "moyen", "difficile"];
@@ -350,10 +350,69 @@ pub fn v_revision(doc: &Value, name: &str) -> Value {
     }
 
     let mut n_lex = 0u32;
-    if let Some(lex) = doc.get("lexique").and_then(Value::as_array) {
+    if let Some(lex) = doc.get("lexique").or_else(|| doc.get("glossary")).and_then(Value::as_array) {
+        let mut seen_keys = std::collections::HashSet::new();
         for (i, l) in lex.iter().enumerate() {
-            if l.get("term").and_then(Value::as_str).is_none() {
+            let term = l
+                .get("term")
+                .or_else(|| l.get("fr"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("");
+            if term.is_empty() {
                 push_err(&mut errors, &format!("lexique[{i}].term"), "terme manquant".into());
+            } else {
+                if term.contains('<') || term.contains('$') || term.contains('\\') {
+                    warnings.push(json!({
+                        "path": format!("lexique[{i}].term"),
+                        "message": "éviter HTML ou LaTeX dans le terme du lexique"
+                    }));
+                }
+                let k = norm_text(term);
+                if !seen_keys.insert(k) {
+                    warnings.push(json!({
+                        "path": format!("lexique[{i}].term"),
+                        "message": format!("terme « {term} » en double dans le lexique")
+                    }));
+                }
+            }
+            let ar = l
+                .get("arabic")
+                .or_else(|| l.get("ar"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("");
+            if ar.is_empty() {
+                warnings.push(json!({
+                    "path": format!("lexique[{i}].arabic"),
+                    "message": "traduction arabe manquante"
+                }));
+            }
+            if let Some(vars) = l.get("variants").and_then(Value::as_array) {
+                for (vi, v) in vars.iter().enumerate() {
+                    if let Some(vs) = v.as_str() {
+                        let vt = vs.trim();
+                        if vt.contains('<') || vt.contains('$') || vt.contains('\\') {
+                            warnings.push(json!({
+                                "path": format!("lexique[{i}].variants[{vi}]"),
+                                "message": "éviter HTML ou LaTeX dans une variante du lexique"
+                            }));
+                        }
+                        let vk = norm_text(vt);
+                        if !vk.is_empty() && !seen_keys.insert(vk) {
+                            warnings.push(json!({
+                                "path": format!("lexique[{i}].variants[{vi}]"),
+                                "message": format!("variante « {vt} » déjà couverte par une autre entrée")
+                            }));
+                        }
+                    } else {
+                        push_err(
+                            &mut errors,
+                            &format!("lexique[{i}].variants[{vi}]"),
+                            "chaîne attendue".into(),
+                        );
+                    }
+                }
             }
             n_lex += 1;
         }

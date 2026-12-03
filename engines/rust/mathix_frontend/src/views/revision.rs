@@ -5,6 +5,7 @@
 use serde_json::{json, Value};
 
 use crate::html::{dir_of_path, esc, esc_attr, format_class_name, icon};
+use crate::lexicon::CompiledLexicon;
 use crate::math_html::{
     media_by_anchor, render_content_with_item_figures, render_inline_title, render_math,
     render_math_inline, render_structured_solution, without_anchor, wrap_with_media,
@@ -235,6 +236,13 @@ pub fn render_revision_view(
         .join("\n");
     let rm = math_engine::socratic::compute_reading_metrics(&corpus);
     let minutes = rm["minutes"].as_u64().unwrap_or(5);
+    let lexicon = CompiledLexicon::from_doc(doc);
+    let hl = |html: String| -> String {
+        match lexicon.as_ref() {
+            Some(lex) => lex.highlight_html(&html),
+            None => html,
+        }
+    };
 
     let mut toc_items = String::new();
     let mut sections_html = String::new();
@@ -303,7 +311,7 @@ pub fn render_revision_view(
                     root_prefix,
                 );
                 let lead_media = without_anchor(media, "item");
-                let wrapped = wrap_with_media(&lead_media, &body_html, "revision", "default", &base_dir, root_prefix);
+                let wrapped = hl(wrap_with_media(&lead_media, &body_html, "revision", "default", &base_dir, root_prefix));
                 let is_dup_title = !blk_title.is_empty()
                     && (blk_title.trim().eq_ignore_ascii_case(display_title.trim())
                         || blk_title.trim() == display_title.trim()
@@ -321,35 +329,35 @@ pub fn render_revision_view(
                     Value::Array(arr) => arr
                         .iter()
                         .filter_map(Value::as_str)
-                        .map(|s| format!(r##"<li class="revision-purpose-item"><span class="revision-purpose-bullet" aria-hidden="true"></span><span>{}</span></li>"##, render_math_inline(s)))
+                        .map(|s| format!(r##"<li class="revision-purpose-item"><span class="revision-purpose-bullet" aria-hidden="true"></span><span>{}</span></li>"##, hl(render_math_inline(s))))
                         .collect(),
-                    _ => format!(r##"<li class="revision-purpose-item"><span class="revision-purpose-bullet" aria-hidden="true"></span><span>{}</span></li>"##, render_math(&content_raw)),
+                    _ => format!(r##"<li class="revision-purpose-item"><span class="revision-purpose-bullet" aria-hidden="true"></span><span>{}</span></li>"##, hl(render_math(&content_raw))),
                 };
                 blocks_html.push_str(&format!(
                     r##"<div class="revision-purpose-block" data-blk-idx="{global_blk_idx}">
-                      <div class="revision-purpose-heading"><span class="revision-purpose-badge">Cela permet de</span></div>
+                      <div class="revision-purpose-heading"><span class="revision-purpose-badge">Cela permet de&nbsp;:</span></div>
                       <ul class="revision-purpose-list">{items}</ul>
                     </div>"##
                 ));
             } else if let Some((stmt, corr)) = qst_split {
                 let lead_m = media_by_anchor(media, "lead", "application");
                 let content_m = media_by_anchor(media, "content", "application");
-                let stmt_html = wrap_with_media(
+                let stmt_html = hl(wrap_with_media(
                     &lead_m,
                     &render_math(&stmt),
                     "revision",
                     "default",
                     &base_dir,
                     root_prefix,
-                );
-                let corr_html = wrap_with_media(
+                ));
+                let corr_html = hl(wrap_with_media(
                     &content_m,
                     &render_structured_solution(&corr),
                     "revision",
                     "default",
                     &base_dir,
                     root_prefix,
-                );
+                ));
                 let open_attr = if st.all_open { " open" } else { "" };
                 blocks_html.push_str(&format!(
                     r##"<div class="blk" data-k="{kind_code}" data-t="{ctype}" data-blk-idx="{global_blk_idx}">
@@ -399,7 +407,7 @@ pub fn render_revision_view(
                     )
                 };
                 let rem_media = without_anchor(media, "item");
-                let wrapped = wrap_with_media(&rem_media, &inner_body, "revision", "default", &base_dir, root_prefix);
+                let wrapped = hl(wrap_with_media(&rem_media, &inner_body, "revision", "default", &base_dir, root_prefix));
                 let open_attr = if st.all_open { " open" } else { "" };
                 let bx_label = if base_label.is_empty() {
                     String::new()
@@ -446,7 +454,7 @@ pub fn render_revision_view(
                     root_prefix,
                 );
                 let rem_media = without_anchor(media, "item");
-                let wrapped = wrap_with_media(&rem_media, &inner_body, "revision", "default", &base_dir, root_prefix);
+                let wrapped = hl(wrap_with_media(&rem_media, &inner_body, "revision", "default", &base_dir, root_prefix));
                 let label_badge = if base_label.is_empty() {
                     String::new()
                 } else {
@@ -481,7 +489,7 @@ pub fn render_revision_view(
                 None => String::new(),
             };
             let intro_h = if !sec_intro.is_empty() {
-                format!(r##"<div class="blk" data-t="text"><div class="bx">{}</div></div>"##, render_math(sec_intro))
+                format!(r##"<div class="blk" data-t="text"><div class="bx">{}</div></div>"##, hl(render_math(sec_intro)))
             } else {
                 String::new()
             };
@@ -584,10 +592,11 @@ pub fn render_revision_view(
     if is_problem { page_cls.push_str(" is-problem-sheet"); }
     if st.all_blanks { page_cls.push_str(" reveal-all-blanks"); }
     let paper_attr = if st.seyes && !is_problem { "seyes" } else { "plain" };
+    let lex_ready_attr = if lexicon.is_some() { r#" data-lex-ready="1""# } else { "" };
 
     format!(
         r##"<div class="rp no-print" data-brain="1" data-stage="{stage_attr}" style="--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{rev_pct}" aria-label="{pct_tip}"><i id="les-prog"></i></div>
-        <main class="{page_cls}" id="les" data-paper="{paper_attr}" data-stage="{stage_attr}" data-sheet-hash="{sheet_hash_attr}" style="font-size:{zoom}%;--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}">
+        <main class="{page_cls}" id="les" data-paper="{paper_attr}" data-stage="{stage_attr}" data-sheet-hash="{sheet_hash_attr}"{lex_ready_attr} style="font-size:{zoom}%;--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}">
           <header class="top no-print">
             <a class="ib" href="{back_href}" aria-label="{back_prog_lbl}" title="{back_tip}">{ico_back}</a>
             <span class="top-meta">{title_inline}</span>
@@ -924,32 +933,39 @@ pub fn open_focus_for_block(
                     String::new()
                 };
 
+                let lexicon = CompiledLexicon::from_doc(doc);
+                let hl_focus = |html: String| -> String {
+                    match lexicon.as_ref() {
+                        Some(lex) => lex.highlight_html(&html),
+                        None => html,
+                    }
+                };
                 if let Some((stmt, corr)) = qst_split {
                     let lead_m = media_by_anchor(media, "lead", "application");
                     let content_m = media_by_anchor(media, "content", "application");
-                    st.focus_stmt_html = wrap_with_media(
+                    st.focus_stmt_html = hl_focus(wrap_with_media(
                         &lead_m,
                         &render_math(&stmt),
                         "revision",
                         "default",
                         &base_dir,
                         root_prefix,
-                    );
+                    ));
                     let steps = focus_split_steps(&corr);
                     let steps = if steps.is_empty() { vec![corr] } else { steps };
-                    st.focus_steps = steps.iter().map(|s| render_math(s)).collect();
-                    st.focus_extra_html = wrap_with_media(&content_m, "", "revision", "default", &base_dir, root_prefix);
+                    st.focus_steps = steps.iter().map(|s| hl_focus(render_math(s))).collect();
+                    st.focus_extra_html = hl_focus(wrap_with_media(&content_m, "", "revision", "default", &base_dir, root_prefix));
                 } else {
                     st.focus_stmt_html.clear();
                     let steps = focus_split_steps(&content_raw);
                     let steps = if steps.is_empty() { vec![content_raw.clone()] } else { steps };
                     st.focus_steps = if ctype == "solution" {
-                        steps.iter().map(|s| render_structured_solution(s)).collect()
+                        steps.iter().map(|s| hl_focus(render_structured_solution(s))).collect()
                     } else {
-                        steps.iter().map(|s| render_math(s)).collect()
+                        steps.iter().map(|s| hl_focus(render_math(s))).collect()
                     };
                     let rem_media = without_anchor(media, "item");
-                    st.focus_extra_html = wrap_with_media(&rem_media, "", "revision", "default", &base_dir, root_prefix);
+                    st.focus_extra_html = hl_focus(wrap_with_media(&rem_media, "", "revision", "default", &base_dir, root_prefix));
                 }
 
                 st.focus_idx = 0;
@@ -1203,7 +1219,7 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
           </header>
           <div class="focus-dlg__body{stepping_cls}">
             {title_html}
-            <div class="focus-dlg__content" data-focus-blk-idx="{focus_blk_idx}">{stmt_html}{sol_wrap}{extra_html}</div>
+            <div class="focus-dlg__content" data-focus-blk-idx="{focus_blk_idx}" data-lex-ready="1">{stmt_html}{sol_wrap}{extra_html}</div>
             {tap_hint}
           </div>
           <footer class="focus-dlg__foot">

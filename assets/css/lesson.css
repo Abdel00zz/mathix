@@ -567,27 +567,174 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 #les .lh-t .katex { font-size: calc(0.94em * var(--math-scale, 1)); vertical-align: -0.02em; }
 #les .section-body { padding: 0.65rem var(--les-px) clamp(1.4rem, 3cqi, 2.15rem); }
 
-/* ── Paragraphe d'introduction de partie (libre, sans cadre, Inter) ─────── */
+/* ── Chapeau / Intro de section (#les .ls-zone .blk[data-t="intro"] sans portrait) : cadre Vercel noir, serré, sans arrondi ── */
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) {
+  position: relative;
+  width: 100%;
+  margin: 0.3rem 0 calc(var(--u) * 1.05);
+  padding: 0.72rem 1.05rem;
+  border-radius: 0;
+  border: 1px solid light-dark(#18181b, rgba(255, 255, 255, 0.26));
+  border-top-color: light-dark(#27272a, rgba(255, 255, 255, 0.38));
+  background: light-dark(#09090b, #050508);
+  color: #f4f4f6;
+  box-shadow: light-dark(
+    0 10px 26px -18px rgba(0, 0, 0, 0.48),
+    0 14px 32px -14px rgba(0, 0, 0, 0.92)
+  );
+  transition:
+    transform 180ms var(--ease-notion),
+    border-color 180ms ease,
+    box-shadow 200ms var(--ease-notion);
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)):hover {
+  transform: translateY(-1px);
+  border-color: light-dark(#3f3f46, rgba(255, 255, 255, 0.44));
+  border-top-color: light-dark(#52525b, rgba(255, 255, 255, 0.58));
+  box-shadow: light-dark(
+    0 14px 30px -18px rgba(0, 0, 0, 0.56),
+    0 18px 36px -14px rgba(0, 0, 0, 0.96)
+  );
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) > .bx {
+  position: relative;
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer {
+  width: 100%;
+  max-width: none;
+  font: 400 0.945rem/1.58 var(--font-inter);
+  letter-spacing: 0.002em;
+  color: #f4f4f6;
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer :is(strong, b) {
+  color: #ffffff;
+  font-weight: 600;
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer .katex {
+  color: #ffffff;
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .lexicon-term {
+  color: #ffffff;
+  text-decoration-color: rgba(255, 255, 255, 0.48);
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .lexicon-term:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, 0.13);
+  outline-color: rgba(255, 255, 255, 0.35);
+  text-decoration-color: #ffffff;
+}
+#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .lexicon-term.is-translated {
+  color: #a5b4fc;
+}
+
+/* ── Paragraphe libre (#les .blk[data-t="text"]) : sans cadre, touche éditoriale claire & fluide ── */
 #les .blk[data-t="text"] {
-  margin: 0 0 var(--u);
-  padding: 0;
+  position: relative;
+  width: 100%;
+  margin: 0.45rem 0 calc(var(--u) * 1.15);
+  padding: 0.22rem 0.1rem;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  width: 100%;
+}
+#les .blk[data-t="text"] > .bx {
+  position: relative;
 }
 #les .blk[data-t="text"] > .bx > .math-renderer,
 #les .blk[data-t="text"] > .bx > .media-stack > .math-renderer,
 #les .blk[data-t="text"] .media-body > .math-renderer,
 #les .blk[data-t="text"] .media-flow > .math-renderer {
-  max-width: 46rem;
-  font: 400 0.965rem/1.7 var(--font-inter);
-  letter-spacing: -0.006em;
-  color: var(--muted);
+  max-width: none;
+  font: 400 1.005rem/1.82 var(--font-inter);
+  letter-spacing: -0.004em;
+  color: light-dark(
+    color-mix(in oklch, var(--ink) 95%, #0f172a 5%),
+    color-mix(in oklch, var(--ink) 92%, #ffffff 8%)
+  );
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+:root[data-theme="dark"] #les .blk[data-t="text"] > .bx > .math-renderer,
+:root[data-theme="dark"] #les .blk[data-t="text"] > .bx > .media-stack > .math-renderer,
+:root[data-theme="dark"] #les .blk[data-t="text"] .media-body > .math-renderer,
+:root[data-theme="dark"] #les .blk[data-t="text"] .media-flow > .math-renderer {
+  letter-spacing: 0.004em;
+}
+#les .blk[data-t="text"] .math-renderer :is(strong, b) {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: light-dark(
+    color-mix(in oklch, var(--accent) 28%, transparent),
+    color-mix(in oklch, var(--accent) 42%, transparent)
+  );
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
+}
+#les .blk[data-t="text"] .math-renderer .katex-display {
+  margin: 1.1em 0;
+  padding: 0.25rem 0;
+}
+#les .blk[data-t="text"] .math-renderer .katex {
+  color: var(--ink);
 }
 #les .blk[data-t="text"] > .bx > .media-stack > .math-renderer {
   align-self: flex-start;
+}
+/* Discret filet de respiration lorsqu'un paragraphe suit un autre bloc sans cadre */
+#les .blk[data-t="text"] + .blk[data-t="text"] {
+  padding-top: 0.95rem;
+}
+#les .blk[data-t="text"] + .blk[data-t="text"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: min(7.5rem, 26%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--accent) 32%, transparent) 0%,
+    color-mix(in oklch, var(--sy-gold) 28%, transparent) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+@container les-sheet (max-width: 540px) {
+  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) {
+    padding: 0.65rem 0.88rem;
+    border-radius: 0;
+  }
+  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer {
+    font-size: 0.92rem;
+    line-height: 1.54;
+  }
+  #les .blk[data-t="text"] > .bx > .math-renderer,
+  #les .blk[data-t="text"] > .bx > .media-stack > .math-renderer,
+  #les .blk[data-t="text"] .media-body > .math-renderer,
+  #les .blk[data-t="text"] .media-flow > .math-renderer {
+    font-size: 0.98rem;
+    line-height: 1.76;
+  }
+}
+@media print {
+  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) {
+    background: transparent !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border-color: #111827 !important;
+  }
+  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer,
+  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer .katex,
+  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .lexicon-term {
+    color: #111827 !important;
+  }
+  #les .blk[data-t="text"] + .blk[data-t="text"]::before {
+    display: none;
+  }
 }
 
 /* ── Questions Socratiques (centrées · lettrine rouge · surligneur jaune) ─ */
@@ -1316,17 +1463,17 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   box-shadow: var(--sculpt-engraved-shadow);
   color: var(--ink);
 }
-#les .revision-purpose-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+#les .revision-purpose-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 #les .revision-purpose-badge {
   display: inline-block;
-  padding: 3px 12px;
-  font: 700 10.5px/1.2 var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 0;
+  font: 600 0.9rem/1.3 var(--sans);
+  letter-spacing: 0.005em;
+  text-transform: none;
   color: var(--sy-blue);
-  background: var(--sy-blue-bg);
-  border: 1px solid var(--accent-border);
-  border-radius: 999px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
 #les .revision-purpose-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 #les .revision-purpose-item {
@@ -1819,6 +1966,7 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 /* ── Amélioration progressive superellipse (navigateurs modernes) ────────── */
 @supports (corner-shape: superellipse(1.35)) {
   #les .ls-zone,
+  #les .revision-purpose-block,
   #les .app-correction-panel,
   :is(#les-menu, #toc),
   .pal-opt,
@@ -1854,6 +2002,21 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 
 @media (max-width: 1024px) and (min-width: 721px) {
   #les .ls-zone { --les-px: clamp(1.25rem, 3.2vw, 1.85rem); }
+  #les .ls-intro-zone .media-side {
+    grid-template-columns: minmax(0, 1fr) minmax(132px, 168px);
+    gap: 18px;
+  }
+  #les .ls-intro-zone .media-fig {
+    max-width: 168px;
+    margin-inline: auto;
+  }
+  #les .katex-display,
+  #les .math-display-shell {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1861,8 +2024,9 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
     background-attachment: scroll;
   }
   #les.page-main--lesson {
-    --les-katex-size: 0.98rem;
-    padding: 0 max(10px, env(safe-area-inset-left, 0px)) calc(42px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-right, 0px));
+    --les-katex-size: 0.96rem;
+    padding: 0 max(10px, env(safe-area-inset-left, 0px)) calc(52px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-right, 0px));
+    overflow-x: clip;
   }
   #les .top {
     height: 48px;
@@ -1875,32 +2039,72 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
     margin-inline-end: 3px;
   }
   #les .top .hero-lang-btn--sm {
-    height: 34px;
-    padding: 0 8px;
+    height: 36px;
+    padding: 0 10px;
   }
   #les .top .ib {
     width: 40px;
     height: 40px;
   }
   #les .revision-hero {
-    margin: 14px 0 20px;
+    margin: 14px 0 18px;
   }
   #les .revision-hero-title {
-    font-size: clamp(1.62rem, 6.8vw, 2.02rem);
+    font-size: clamp(1.58rem, 6.4vw, 1.98rem);
     line-height: 1.16;
   }
   #les .ls-intro-zone {
     margin-bottom: 1.35rem;
   }
-  #les .blk[data-t="intro"] {
+  #les .ls-intro-zone .blk[data-t="intro"] {
     padding: 0 2px;
     font-size: 0.94rem;
     line-height: 1.66;
+  }
+  #les .ls-intro-zone .media-side {
+    gap: 12px;
+  }
+  #les .ls-intro-zone .media-fig {
+    width: min(168px, 50%) !important;
+    max-width: 168px !important;
+    margin: 6px auto 10px !important;
+    transform: rotate(1deg);
+  }
+  #les .ls-intro-zone .media-fig__img {
+    max-height: 210px;
+    object-fit: cover;
+  }
+  #les .ls-intro-zone .media-fig__cap {
+    font-size: 0.96rem;
+    margin-top: 0.32rem;
   }
   #les .ls-zone {
     --les-px: 0.95rem;
     border-radius: 10px;
     margin-bottom: 1.25rem;
+  }
+  #les .ls-zone .section-body,
+  #les .blk,
+  #les .blk > .bx,
+  #les .blk .math-renderer {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #les .katex-display,
+  #les .math-display-shell {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 2px;
+    scrollbar-width: thin;
+  }
+  #les .katex-display > .katex {
+    max-width: none;
+    white-space: nowrap;
+  }
+  #les .math-renderer {
+    overflow-wrap: break-word;
   }
   #les .section-header {
     padding: 1.05rem var(--les-px) 0.5rem;
@@ -2082,6 +2286,9 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 }
 
 @media (max-width: 480px) {
+  #les.page-main--lesson {
+    --les-katex-size: 0.91rem;
+  }
   #les .top {
     padding: 0 6px 0 10px;
     gap: 3px;
@@ -2092,5 +2299,9 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   }
   #les .ls-zone {
     --les-px: 0.82rem;
+  }
+  #les .ls-intro-zone .media-fig {
+    width: min(156px, 48%) !important;
+    max-width: 156px !important;
   }
 }

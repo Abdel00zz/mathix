@@ -5,6 +5,7 @@
 //! - `--features admin` → `engines/mathix_admin.wasm` (Admin Console + Editorial Studio)
 
 pub mod html;
+pub mod lexicon;
 pub mod math_html;
 pub mod orientation;
 pub mod router;

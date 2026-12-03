@@ -153,13 +153,13 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
 
     format!(
         r##"<main class="page-main adm-login-stage">
+          <div class="adm-login-top-tools">{theme_btn}</div>
           <section class="admin-login" aria-labelledby="adm-login-title">
             <header class="adm-login-head">
               <div class="adm-login-brand">
                 {adm_login_badge}
                 <span class="adm-login-tag">Administration</span>
               </div>
-              {theme_btn}
             </header>
 
             <h1 id="adm-login-title" class="adm-login-title">Connexion sécurisée</h1>
@@ -168,9 +168,7 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
             <footer class="adm-login-foot">
               <div class="adm-sec-strip">
                 <span class="adm-sec-item"><span class="adm-sec-ico">{ico_shield}</span><span>Accès chiffré</span></span>
-                <span class="adm-sec-sep" aria-hidden="true">·</span>
                 <span class="adm-sec-item">Session mémoire</span>
-                <span class="adm-sec-sep" aria-hidden="true">·</span>
                 <span class="adm-sec-item">Anti&#8209;force&#8209;brute</span>
               </div>
               <a class="adm-back-link" href="/">← Retour à l’espace élève</a>
@@ -693,18 +691,27 @@ pub fn render_admin_pilotage(
     };
 
     format!(
-        r##"<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
-          <button class="btn primary sm" id="btn-audit" type="button" data-action="admin-run-audit" style="height:36px">{ico_sh} Audit complet</button>
-          <span class="badge badge--bl" id="audit-status">{status_txt}</span>
-          <div class="orient-search" style="margin-inline-start:auto;max-width:260px">
-            {ico_s}
-            <input type="search" id="tree-search" data-action="admin-tree-search" value="{q_val}" placeholder="Filtrer le catalogue…" autocomplete="off" />
+        r##"<div class="adm-page-intro">
+          <div>
+            <span class="adm-eyebrow">Édition &amp; Qualité</span>
+            <h2>Catalogue &amp; Audit</h2>
+            <p>Explorez les classes et chapitres, contrôlez les schémas JSON et vérifiez les formules LaTeX.</p>
+          </div>
+          <div class="adm-intro-actions">
+            <span class="adm-intro-note" id="audit-status">{status_txt}</span>
+            <button class="btn primary sm" id="btn-audit" type="button" data-action="admin-run-audit">{ico_sh} Audit complet</button>
           </div>
         </div>
-        <div class="valid-report" id="audit-report" style="margin-bottom:16px">{audit_rows}</div>
+        <div class="adm-pilotage-bar">
+          <div class="orient-search adm-pilotage-search">
+            {ico_s}
+            <input type="search" id="tree-search" data-action="admin-tree-search" value="{q_val}" placeholder="Filtrer les classes et chapitres…" autocomplete="off" />
+          </div>
+        </div>
+        <div class="valid-report" id="audit-report">{audit_rows}</div>
         <div class="pilotage-grid">
           <div class="content-tree" id="content-tree">{tree_html}</div>
-          <div id="tree-detail" style="min-height:200px">{detail_html}</div>
+          <div id="tree-detail">{detail_html}</div>
         </div>"##,
         ico_sh = icon("shield", 15, ""),
         ico_s = icon("search", 14, ""),
@@ -757,18 +764,22 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
     };
 
     format!(
-        r##"<div style="max-width:760px">
-          <p class="body-muted" style="margin:0 0 18px">Publiez un remplacement de fichier : la session élève charge immédiatement la version validée.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
-            <a class="btn primary" href="#/studio">{ico_ed} Ouvrir le Studio éditorial</a>
-            {clear_btn}
+        r##"<div class="adm-page-intro">
+          <div>
+            <span class="adm-eyebrow">Déploiement</span>
+            <h2>Publications actives</h2>
+            <p>Publiez un remplacement de fichier depuis le Studio : la session élève charge immédiatement la version validée.</p>
           </div>
-          <div class="sec"><h2>Publications actives</h2><span>{count}</span></div>
-          <div>{list_html}</div>
-        </div>"##,
-        ico_ed = icon("edit", 15, ""),
+          <div class="adm-intro-actions">
+            <span class="adm-intro-note">{count} active(s)</span>
+            {clear_btn}
+            <a class="btn primary sm" href="#/studio">{ico_ed} Ouvrir le Studio éditorial</a>
+          </div>
+        </div>
+        <div class="adm-pub-list">{list_html}</div>"##,
+        ico_ed = icon("edit", 14, ""),
         clear_btn = if count > 0 {
-            format!(r##"<button class="btn danger" type="button" data-action="admin-ov-clear" style="height:44px">{} Tout annuler ({count})</button>"##, icon("trash", 15, ""))
+            format!(r##"<button class="btn danger sm" type="button" data-action="admin-ov-clear">{} Tout annuler ({count})</button>"##, icon("trash", 14, ""))
         } else {
             String::new()
         },
@@ -1049,15 +1060,21 @@ pub fn render_admin_journal(store: &Store, filter: &str) -> String {
     };
 
     format!(
-        r##"<div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
-          <span class="engine-badge"><span class="dot"></span>sync temps réel active</span>
-          <div class="exam-filters" role="group" aria-label="Filtrer par acteur" style="margin-inline-start:auto">
-            <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="all" aria-pressed="{p1}">Tous</button>
-            <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="eleve" aria-pressed="{p2}">Élève</button>
-            <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="admin" aria-pressed="{p3}">Admin</button>
+        r##"<div class="adm-page-intro">
+          <div>
+            <span class="adm-eyebrow">Observabilité</span>
+            <h2>Journal d’activité</h2>
+            <p>Flux bidirectionnel Élève ↔ Admin synchronisé en temps réel ({cnt} événement(s)).</p>
+          </div>
+          <div class="adm-intro-actions">
+            <span class="engine-badge"><span class="dot"></span>sync temps réel</span>
+            <div class="exam-filters" role="group" aria-label="Filtrer par acteur">
+              <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="all" aria-pressed="{p1}">Tous</button>
+              <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="eleve" aria-pressed="{p2}">Élève</button>
+              <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="admin" aria-pressed="{p3}">Admin</button>
+            </div>
           </div>
         </div>
-        <div class="sec"><h2>Flux bidirectionnel Élève ↔ Admin</h2><span>{cnt}</span></div>
         <div class="valid-report">{body}</div>"##,
         p1 = f == "all",
         p2 = f == "eleve",

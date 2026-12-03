@@ -157,7 +157,13 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
   }
 
   function safeResolve(baseDir, reqPath) {
-    const clean = decodeURIComponent(reqPath).replace(/^\/+/, '');
+    let decoded;
+    try {
+      decoded = decodeURIComponent(reqPath);
+    } catch {
+      return null;
+    }
+    const clean = decoded.replace(/^\/+/, '');
     const resolved = path.resolve(baseDir, clean);
     const rel = path.relative(baseDir, resolved);
     if (rel.startsWith('..') || path.isAbsolute(rel)) return null;
@@ -186,11 +192,19 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
   const PUBLIC_DIR = path.join(VROOT, 'public');
 
   const server = http.createServer(async (req, res) => {
-    const parsedUrl = new URL(req.url || '/', 'http://localhost');
-    const pathname = parsedUrl.pathname;
+    try {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(req.url || '/', 'http://localhost');
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'URL invalide' }));
+        return;
+      }
+      const pathname = parsedUrl.pathname;
 
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
 
     if (pathname.startsWith('/api/')) {
       augmentVercelCompat(req, res, parsedUrl);
@@ -292,11 +306,27 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
     if (pathname.startsWith('/admin')) {
       headers['X-Robots-Tag'] = 'noindex, nofollow';
     }
-    res.writeHead(200, headers);
-    if (req.method === 'HEAD') {
-      res.end();
-    } else {
-      fs.createReadStream(filePath).pipe(res);
+      res.writeHead(200, headers);
+      if (req.method === 'HEAD') {
+        res.end();
+      } else {
+        const stream = fs.createReadStream(filePath);
+        stream.on('error', () => {
+          if (!res.headersSent) {
+            res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+          }
+          if (!res.writableEnded) res.end();
+        });
+        stream.pipe(res);
+      }
+    } catch (err) {
+      console.error('[server] erreur requête :', err?.message || err);
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      }
+      if (!res.writableEnded) {
+        res.end(JSON.stringify({ ok: false, error: 'Erreur interne du serveur' }));
+      }
     }
   });
 
@@ -318,15 +348,33 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
   }
 
   const port = resolvePort();
-  const host = process.env.MATHIX_HOST || process.env.HOST || '0.0.0.0';
+  const explicitHost = (process.env.MATHIX_HOST || process.env.HOST || '').trim();
 
   server.on('error', (err) => {
-    console.error(`[server] échec d’écoute sur http://${host}:${port} : ${err?.message || err}`);
+    console.error(`[server] échec d’écoute sur le port ${port} : ${err?.message || err}`);
     process.exit(1);
   });
 
-  server.listen(port, host, () => {
-    console.log(`Mathix Hybrid Server (Firestore + Redis + Rust/WASM) → http://${host === '0.0.0.0' ? 'localhost' : host}:${port}`);
+  const onListening = () => {
+    const displayHost = !explicitHost || explicitHost === '0.0.0.0' || explicitHost === '::' ? 'localhost' : explicitHost;
+    console.log(`Mathix Hybrid Server (Firestore + Redis + Rust/WASM) → http://${displayHost}:${port}`);
     console.log(`Persistance active : ${getPersistenceMode()} (projet Firebase : ${process.env.FIREBASE_PROJECT_ID || 'mathix-5a799'})`);
+  };
+
+  if (explicitHost) {
+    server.listen(port, explicitHost, onListening);
+  } else {
+    // Dual-stack bind (accepts both 127.0.0.1 / 0.0.0.0 and ::1 localhost probes)
+    server.listen(port, onListening);
+  }
+
+  const shutdown = () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
+  process.on('unhandledRejection', (err) => {
+    console.error('[server] unhandledRejection :', err?.message || err);
   });
 }
