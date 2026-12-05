@@ -654,30 +654,38 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
     let m_rec = sel_ch["recommendation"].as_str().unwrap_or("");
     let ch_last = sel_ch["lastActiveLabel"].as_str().unwrap_or("Jamais");
     let unlocked = sel_ch["unlockedByAdmin"].as_bool().unwrap_or(false);
+    // Rétention (courbe d'oubli) : portée par le badge « Maîtrise » et la recommandation existants.
     let ret = &sel_ch["retention"];
-    let ret_badge = match ret["status"].as_str() {
-        Some(st) if st != "nouveau" => {
-            let cls = match st {
-                "solide" => "badge--ok",
-                "a-consolider" => "badge--accent",
-                "a-revoir" => "badge--am",
-                _ => "badge--err",
-            };
-            let tip = format!(
-                "Rétention estimée aujourd'hui (courbe d'oubli) : {}% · stabilité {} j · maîtrise récente {}%",
-                ret["retentionPct"].as_u64().unwrap_or(0),
+    let ret_status = ret["status"].as_str().unwrap_or("nouveau");
+    let ret_pct = ret["retentionPct"].as_u64().unwrap_or(0);
+    let m_tip = if ret_status == "nouveau" {
+        String::new()
+    } else {
+        format!(
+            r##" title="{}""##,
+            esc_attr(&format!(
+                "Rétention estimée aujourd'hui : {ret_pct}% ({}) · stabilité {} j · réussite récente {}%",
+                ret["label"].as_str().unwrap_or(""),
                 ret["stabilityDays"].as_f64().unwrap_or(0.0),
                 ret["masteryPct"].as_u64().unwrap_or(0),
-            );
-            format!(
-                r##"<span class="badge {cls}" title="{tip_a}">Rétention : {lbl} ({pct}%)</span>"##,
-                tip_a = esc_attr(&tip),
-                lbl = esc(ret["label"].as_str().unwrap_or("")),
-                pct = ret["retentionPct"].as_u64().unwrap_or(0),
-            )
-        }
-        _ => String::new(),
+            ))
+        )
     };
+    let m_rec_owned = if matches!(ret_status, "a-revoir" | "fragile") {
+        let lead = if ret_status == "fragile" {
+            "Échecs récents répétés".to_string()
+        } else {
+            format!("Rétention estimée à {ret_pct}%")
+        };
+        if m_rec.is_empty() {
+            format!("{lead} : prescrire une relecture de la fiche puis un nouveau quiz.")
+        } else {
+            format!("{lead} : prescrire une relecture puis un nouveau quiz. {m_rec}")
+        }
+    } else {
+        m_rec.to_string()
+    };
+    let m_rec = m_rec_owned.as_str();
     let (m_cls, m_lbl) = match m_lvl {
         "maitrise" => ("badge--ok", "Maîtrisé"),
         "solide" => ("badge--accent", "Solide"),
@@ -803,8 +811,7 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
               <div>
                 <h3 class="adm-pf-ch-head__title">{ch_title_e}</h3>
                 <div class="adm-pf-ch-head__sub">
-                  <span class="badge {m_cls}">Maîtrise : {m_lbl} ({m_score}%)</span>
-                  {ret_badge}
+                  <span class="badge {m_cls}"{m_tip}>Maîtrise : {m_lbl} ({m_score}%)</span>
                   <span class="body-muted" style="font-size:12px">Dernière activité : {ch_last_e}</span>
                 </div>
               </div>

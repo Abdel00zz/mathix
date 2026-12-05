@@ -753,15 +753,13 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
                         .map(|h| format!(r##"<a class="btn sm" href="{h}">{} Élève</a>"##, icon("external", 13, "")))
                         .unwrap_or_default();
                     let t = v["title"].as_str().unwrap_or("");
-                    let drift = match store.override_base_drift(p) {
-                        Some(true) => r##" <span class="badge badge--am" title="Le fichier source déployé a changé depuis cette publication : vérifiez et republiez, ou retirez la publication pour revenir à la version déployée.">Source modifiée</span>"##,
-                        _ => "",
-                    };
+                    // Dérive : le fichier déployé a changé depuis la publication (texte de la ligne existante).
+                    let drifted = store.override_base_drift(p) == Some(true);
                     format!(
                         r##"<div class="pub-row">
                           {ico_f}
                           <div style="flex:1;min-width:0">
-                            <div class="pub-row__title">{p_e}{drift}</div>
+                            <div class="pub-row__title">{p_e}</div>
                             <div class="pub-row__body">{t_e}</div>
                           </div>
                           <div class="user-row-actions">
@@ -772,7 +770,14 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
                         </div>"##,
                         ico_f = icon("file", 16, ""),
                         p_e = esc(p),
-                        t_e = esc(if t.is_empty() { "Publication active (validée)" } else { t }),
+                        t_e = if drifted {
+                            format!(
+                                "{} · Attention : le fichier source déployé a changé depuis cette publication (vérifier puis republier, ou retirer)",
+                                esc(if t.is_empty() { "Publication active" } else { t })
+                            )
+                        } else {
+                            esc(if t.is_empty() { "Publication active (validée)" } else { t })
+                        },
                         p_enc = url_encode(p),
                         ico_ed = icon("edit", 13, ""),
                         p_attr = esc_attr(p),

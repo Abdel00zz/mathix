@@ -1,9 +1,10 @@
 // offline.js — Kit hors ligne de l'espace élève :
 //   1. File d'envoi persistante (IndexedDB) : les écritures de synchronisation survivent à la
 //      fermeture de l'onglet et à une coupure réseau ; rejouées au retour en ligne (Background Sync).
-//   2. Packs hors ligne par classe : téléchargement/suppression du corpus d'une classe via le SW.
+//   2. Contenu hors ligne par classe, piloté depuis la boîte existante « Application Mathix »
+//      des Paramètres (installer → la classe est aussi téléchargée ; sans invite d'installation,
+//      le même bouton télécharge la classe). Aucun nouvel élément d'interface.
 //   3. Stockage persistant (`navigator.storage.persist`) et écriture localStorage tolérante au quota.
-//   4. Indicateur de connectivité et aide à l'installation sur iOS (pas de `beforeinstallprompt`).
 
 const DB_NAME = 'mathix-offline';
 const STORE = 'outbox';
@@ -127,40 +128,34 @@ export async function requestPersistentStorage() {
   }
 }
 
-/* ── Packs hors ligne (UI Paramètres) ────────────────────────────────── */
+/* ── Boîte « Application Mathix » (Paramètres) ───────────────────────── */
 
 const T = {
   fr: {
-    title: 'Hors ligne',
-    none: 'Téléchargez la classe pour réviser sans connexion.',
-    noClass: 'Choisissez d’abord une classe.',
-    ready: (mb, d) => `Disponible hors ligne · ${mb} Mo · ${d}`,
-    stale: 'Nouvelle version du contenu : mise à jour automatique en cours.',
-    progress: (d, t) => `Téléchargement… ${d}/${t}`,
-    dl: 'Télécharger',
-    del: 'Retirer',
+    sub: 'Accès rapide et hors ligne',
+    subNoInstall: 'Classe utilisable sans connexion',
+    ready: (mb) => `Classe disponible hors ligne · ${mb} Mo`,
+    progress: (d, t) => `Préparation hors ligne… ${d}/${t}`,
+    install: 'Installer',
+    download: 'Hors ligne',
     done: 'Classe disponible hors ligne',
-    partial: (n) => `Téléchargement incomplet (${n} fichier(s)) : réessayez en ligne`,
+    partial: (n) => `Préparation hors ligne incomplète (${n} fichier(s)) : réessayez en ligne`,
     offline: 'Hors ligne : vos progrès sont enregistrés sur cet appareil',
-    online: 'De retour en ligne : synchronisation…',
     update: 'Nouvelle version de Mathix installée : elle s’appliquera à la prochaine ouverture.',
-    iosHint: 'Sur iPhone : Partager → « Sur l’écran d’accueil »',
+    iosHint: 'iPhone : Partager → « Sur l’écran d’accueil »',
   },
   ar: {
-    title: 'دون إنترنت',
-    none: 'حمّل المستوى للمراجعة دون اتصال.',
-    noClass: 'اختر المستوى الدراسي أولاً.',
-    ready: (mb, d) => `متاح دون إنترنت · ${mb} م.ب · ${d}`,
-    stale: 'نسخة جديدة من المحتوى: يجري التحديث تلقائياً.',
-    progress: (d, t) => `جارٍ التحميل… ${d}/${t}`,
-    dl: 'تحميل',
-    del: 'حذف',
+    sub: 'وصول سريع وعمل دون إنترنت',
+    subNoInstall: 'المستوى متاح دون اتصال',
+    ready: (mb) => `المستوى متاح دون إنترنت · ${mb} م.ب`,
+    progress: (d, t) => `التحضير دون إنترنت… ${d}/${t}`,
+    install: 'تثبيت',
+    download: 'دون إنترنت',
     done: 'المستوى متاح دون إنترنت',
-    partial: (n) => `تحميل غير مكتمل (${n} ملف): أعد المحاولة عند الاتصال`,
+    partial: (n) => `تحضير غير مكتمل (${n} ملف): أعد المحاولة عند الاتصال`,
     offline: 'دون اتصال: يتم حفظ تقدمك على هذا الجهاز',
-    online: 'عاد الاتصال: جارٍ المزامنة…',
     update: 'تم تثبيت نسخة جديدة من Mathix: ستُطبَّق عند الفتح القادم.',
-    iosHint: 'على iPhone: مشاركة ← «إضافة إلى الشاشة الرئيسية»',
+    iosHint: 'iPhone: مشاركة ← «إضافة إلى الشاشة الرئيسية»',
   },
 };
 
@@ -177,66 +172,11 @@ function currentClassId() {
   }
 }
 
+const hasSW = () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator && location.protocol !== 'file:';
 let packState = {};
-let packIndex = null;
 let packProgress = null;
-
-function fmtDate(ts) {
-  try {
-    return new Date(ts).toLocaleDateString(lang() === 'ar' ? 'ar-MA' : 'fr-FR', { day: 'numeric', month: 'short' });
-  } catch {
-    return '';
-  }
-}
-
-function renderPackBox() {
-  const box = document.getElementById('set-offline-box');
-  if (!box) return;
-  box.hidden = false;
-  const status = document.getElementById('set-offline-status');
-  const bar = document.getElementById('set-offline-progress');
-  const dl = document.getElementById('btn-offline-dl');
-  const del = document.getElementById('btn-offline-del');
-  const title = box.querySelector('[data-offline-title]');
-  const L = t();
-  if (title) title.textContent = L.title;
-  if (dl) dl.textContent = L.dl;
-  if (del) del.textContent = L.del;
-
-  const cid = currentClassId();
-  const saved = cid ? packState[cid] : null;
-  const latest = cid && packIndex ? packIndex[cid] : null;
-  if (bar) bar.hidden = !packProgress || packProgress.classId !== cid;
-  if (packProgress && packProgress.classId === cid) {
-    if (bar) { bar.max = packProgress.total || 1; bar.value = packProgress.done || 0; }
-    if (status) status.textContent = L.progress(packProgress.done || 0, packProgress.total || 0);
-    if (dl) dl.disabled = true;
-    if (del) del.hidden = true;
-    return;
-  }
-  if (dl) dl.disabled = !cid;
-  if (!cid) {
-    if (status) status.textContent = L.noClass;
-    if (del) del.hidden = true;
-    return;
-  }
-  if (saved) {
-    const mb = ((saved.bytes || 0) / 1048576).toFixed(1);
-    if (status) status.textContent = latest && latest.version !== saved.version ? L.stale : L.ready(mb, fmtDate(saved.savedAt));
-    if (dl) dl.hidden = true;
-    if (del) del.hidden = false;
-  } else {
-    if (status) status.textContent = L.none;
-    if (dl) dl.hidden = false;
-    if (del) del.hidden = true;
-  }
-}
-
-function postToSW(msg) {
-  if (!('serviceWorker' in navigator)) return false;
-  navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage(msg)).catch(() => {});
-  return true;
-}
+let installPrompt = null;
+let toast = () => {};
 
 function isIos() {
   const ua = navigator.userAgent || '';
@@ -247,86 +187,114 @@ function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
 }
 
+function postToSW(msg) {
+  if (!hasSW()) return;
+  navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage(msg)).catch(() => {});
+}
+
+function startPack(classId = currentClassId()) {
+  if (!classId || !hasSW() || (packProgress && packProgress.classId === classId)) return;
+  packProgress = { classId, done: 0, total: 0 };
+  renderPwaBox();
+  requestPersistentStorage();
+  postToSW({ type: 'CACHE_PACK', classId });
+  navigator.serviceWorker.ready
+    .then((reg) => reg.periodicSync?.register('mx-packs', { minInterval: 24 * 3600 * 1000 }))
+    .catch(() => {});
+}
+
+/** Met à jour la boîte existante `#set-pwa-box` (visibilité, sous-titre, bouton). */
+export function renderPwaBox() {
+  const box = document.getElementById('set-pwa-box');
+  if (!box) return;
+  const sub = document.getElementById('set-pwa-sub');
+  const btn = document.getElementById('btn-pwa-install');
+  const L = t();
+  const cid = currentClassId();
+  const saved = cid ? packState[cid] : null;
+  const busy = packProgress && packProgress.classId === cid;
+
+  if (!hasSW()) {
+    box.hidden = true;
+    return;
+  }
+  // Rien à proposer : application installée ou non installable, et classe déjà disponible.
+  box.hidden = !installPrompt && !busy && (Boolean(saved) || !cid) && !(isIos() && !isStandalone());
+
+  let subText = installPrompt ? L.sub : L.subNoInstall;
+  if (busy) subText = L.progress(packProgress.done || 0, packProgress.total || 0);
+  else if (saved) subText = L.ready(((saved.bytes || 0) / 1048576).toFixed(1));
+  else if (isIos() && !isStandalone()) subText = L.iosHint;
+  if (sub) sub.textContent = subText;
+
+  if (btn) {
+    btn.textContent = installPrompt ? L.install : L.download;
+    btn.hidden = !installPrompt && (Boolean(saved) || !cid);
+    btn.disabled = Boolean(busy) && !installPrompt;
+  }
+}
+
+/** Mémorise (ou oublie) l'invite d'installation native `beforeinstallprompt`. */
+export function setInstallPrompt(ev) {
+  installPrompt = ev || null;
+  renderPwaBox();
+}
+
+/** Clic sur le bouton de la boîte : installer si possible, sinon préparer la classe hors ligne. */
+export function handlePwaButton() {
+  if (installPrompt) {
+    const ev = installPrompt;
+    installPrompt = null;
+    renderPwaBox();
+    Promise.resolve(ev.prompt?.())
+      .then(() => ev.userChoice)
+      .then((choice) => {
+        if (choice?.outcome === 'accepted') startPack();
+      })
+      .catch(() => {});
+    return;
+  }
+  startPack();
+}
+
 /**
  * Branche le kit hors ligne sur la page élève. `showToast(message, tone)` est fourni par l'hôte.
  */
-export function initOfflineKit({ showToast, onBackOnline }) {
-  const hasSW = 'serviceWorker' in navigator && location.protocol !== 'file:';
-
-  // Indicateur de connectivité (classe CSS + toasts discrets).
-  const applyNet = () => document.documentElement.toggleAttribute('data-offline', !navigator.onLine);
-  applyNet();
-  window.addEventListener('offline', () => {
-    applyNet();
-    showToast(t().offline, 'warn');
+export function initOfflineKit({ showToast }) {
+  toast = showToast;
+  window.addEventListener('offline', () => toast(t().offline, 'warn'));
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    startPack();
   });
-  window.addEventListener('online', () => {
-    applyNet();
-    showToast(t().online, 'ok');
-    onBackOnline?.();
+  // Les libellés suivent la langue de l'interface.
+  new MutationObserver(renderPwaBox).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  document.addEventListener('change', (e) => {
+    if (e.target instanceof Element && e.target.id === 'set-class-select') renderPwaBox();
   });
 
-  if (!hasSW) return;
+  if (!hasSW()) return;
 
   navigator.serviceWorker.addEventListener('message', (ev) => {
     const d = ev.data || {};
     if (d.type === 'PACK_STATUS') {
       packState = d.state || {};
-      packIndex = d.index || packIndex;
-      renderPackBox();
+      renderPwaBox();
+      // Application installée : la classe choisie est préparée hors ligne sans action de l'élève.
+      if (isStandalone() && currentClassId() && !packState[currentClassId()]) startPack();
     } else if (d.type === 'PACK_PROGRESS') {
       packProgress = d;
-      renderPackBox();
+      renderPwaBox();
     } else if (d.type === 'PACK_DONE') {
       packProgress = null;
-      if (d.ok) showToast(t().done, 'ok');
-      else if (d.failed) showToast(t().partial(d.failed), 'warn');
+      if (d.ok) toast(t().done, 'ok');
+      else if (d.failed) toast(t().partial(d.failed), 'warn');
       postToSW({ type: 'PACK_STATUS' });
     } else if (d.type === 'SW_ACTIVATED' && navigator.serviceWorker.controller) {
-      // Une nouvelle version a pris le contrôle d'une page déjà ouverte.
-      showToast(t().update, 'ok');
+      toast(t().update, 'ok');
     }
   });
 
-  document.addEventListener('click', (e) => {
-    const target = e.target instanceof Element ? e.target : null;
-    if (!target) return;
-    if (target.closest('#btn-offline-dl')) {
-      const cid = currentClassId();
-      if (!cid) return;
-      packProgress = { classId: cid, done: 0, total: 0 };
-      renderPackBox();
-      requestPersistentStorage();
-      postToSW({ type: 'CACHE_PACK', classId: cid });
-      // Mise à jour périodique des packs (Chrome Android installé uniquement).
-      navigator.serviceWorker.ready
-        .then((reg) => reg.periodicSync?.register('mx-packs', { minInterval: 24 * 3600 * 1000 }))
-        .catch(() => {});
-    } else if (target.closest('#btn-offline-del')) {
-      const cid = currentClassId();
-      if (cid) postToSW({ type: 'DELETE_PACK', classId: cid });
-    } else if (target.closest('#av')) {
-      // Ouverture des Paramètres : rafraîchir l'état des packs.
-      postToSW({ type: 'PACK_STATUS' });
-    }
-  });
-  document.addEventListener('change', (e) => {
-    if (e.target instanceof Element && e.target.id === 'set-class-select') renderPackBox();
-  });
-
-  // Aide à l'installation iOS (Safari n'émet pas `beforeinstallprompt`).
-  if (isIos() && !isStandalone()) {
-    const pwaBox = document.getElementById('set-pwa-box');
-    const btn = document.getElementById('btn-pwa-install');
-    const sub = pwaBox?.querySelector('small');
-    if (pwaBox && btn && sub) {
-      pwaBox.hidden = false;
-      btn.hidden = true;
-      sub.textContent = t().iosHint;
-    }
-  }
-
-  // Les installations existantes réclament un stockage persistant (évite l'éviction iOS/Chrome).
   if (isStandalone()) requestPersistentStorage();
   navigator.serviceWorker.ready.then(() => postToSW({ type: 'PACK_STATUS' })).catch(() => {});
 }

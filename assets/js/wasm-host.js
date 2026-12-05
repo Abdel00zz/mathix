@@ -11,7 +11,15 @@ import {
   triggerGoogleSignOut,
   writeStudentFirestoreDirect,
 } from './firebase-client.js';
-import { initOfflineKit, outboxLoad, outboxSave, safeLocalSet } from './offline.js';
+import {
+  handlePwaButton,
+  initOfflineKit,
+  outboxLoad,
+  outboxSave,
+  renderPwaBox,
+  safeLocalSet,
+  setInstallPrompt,
+} from './offline.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -64,7 +72,6 @@ const pendingNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
 let lastSettingsAuth = { googleUser: null, studentUser: null };
-let deferredInstallPrompt = null;
 let storageFullWarned = false;
 
 function syncLangControl(rootEl, lang) {
@@ -151,8 +158,6 @@ function syncStudentDialogsLang(isAr) {
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
           pwaTitle: 'تطبيق Mathix',
-          pwaSub: 'وصول سريع وعمل دون إنترنت',
-          pwaInstall: 'تثبيت',
           backup: 'حفظ',
           restore: 'استعادة',
           sync: 'مزامنة',
@@ -186,8 +191,6 @@ function syncStudentDialogsLang(isAr) {
           freeMode: 'Accès libre',
           freeModeSub: 'Tout débloquer sans prérequis',
           pwaTitle: 'Application Mathix',
-          pwaSub: 'Accès rapide et hors ligne',
-          pwaInstall: 'Installer',
           backup: 'Sauvegarder',
           restore: 'Restaurer',
           sync: 'Synchroniser',
@@ -1166,20 +1169,34 @@ async function runAdminUserMutate(e) {
   }
 }
 
+// Cadence adaptative : 20 s quand l'utilisateur interagit, puis 1 min après 2 min
+// d'inactivité et 3 min après 10 min (moins de requêtes et de batterie, même onglet ouvert).
+// Une écriture en attente est toujours envoyée au prochain battement.
+let lastUserActivity = Date.now();
+let heartbeatTick = 0;
+function markUserActivity() {
+  lastUserActivity = Date.now();
+}
+
 function startCloudHeartbeat() {
   if (syncPollId || location.protocol === 'file:') return;
-  // Intervalle adaptatif uniquement lorsque l'onglet est visible (0 requête en arrière-plan)
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+    window.addEventListener(type, markUserActivity, { passive: true, capture: true });
+  }
   syncPollId = setInterval(() => {
     if (document.hidden || !navigator.onLine) return;
     if (IS_ADMIN && !adminToken) return;
+    heartbeatTick += 1;
     if (IS_ADMIN && adminToken && adminTokenExpiresAt > 0 && adminTokenExpiresAt - Date.now() < 30 * 60 * 1000) {
       runAuthRefresh(false);
     }
     if (pendingNamespaces.size > 0 || pendingEvents.length > 0) {
       flushCloudPush({ keepalive: false });
-    } else {
-      pullCloudSync({ force: false, manual: false });
+      return;
     }
+    const idle = Date.now() - lastUserActivity;
+    const every = idle > 10 * 60 * 1000 ? 9 : idle > 2 * 60 * 1000 ? 3 : 1;
+    if (heartbeatTick % every === 0) pullCloudSync({ force: false, manual: false });
   }, 20000);
 }
 
@@ -2546,8 +2563,7 @@ function runEffects(effects) {
           swF.setAttribute('aria-checked', String(on));
           swF.classList.toggle('is-on', on);
         }
-        const pwaBox = document.getElementById('set-pwa-box');
-        if (pwaBox) pwaBox.hidden = !deferredInstallPrompt;
+        renderPwaBox();
         if (!dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
           dlg.showModal();
@@ -2856,15 +2872,7 @@ function bindEvents() {
 
     // PWA native install trigger inside Paramètres
     if (t.closest('#btn-pwa-install')) {
-      if (deferredInstallPrompt) {
-        const promptEv = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-        const pwaBox = document.getElementById('set-pwa-box');
-        if (pwaBox) pwaBox.hidden = true;
-        Promise.resolve(promptEv.prompt?.())
-          .then(() => promptEv.userChoice)
-          .catch(() => {});
-      }
+      handlePwaButton();
       return;
     }
 
@@ -3240,6 +3248,7 @@ function bindEvents() {
     if (document.hidden) {
       flushCloudPush({ keepalive: true });
     } else {
+      markUserActivity();
       pullCloudSync({ force: false, manual: false });
     }
   });
@@ -3341,14 +3350,10 @@ async function boot() {
   if (!IS_ADMIN && location.protocol !== 'file:') {
     window.addEventListener('beforeinstallprompt', (ev) => {
       ev.preventDefault();
-      deferredInstallPrompt = ev;
-      const pwaBox = document.getElementById('set-pwa-box');
-      if (pwaBox) pwaBox.hidden = false;
+      setInstallPrompt(ev);
     });
     window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      const pwaBox = document.getElementById('set-pwa-box');
-      if (pwaBox) pwaBox.hidden = true;
+      setInstallPrompt(null);
       const isAr = document.documentElement.lang === 'ar';
       showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
     });

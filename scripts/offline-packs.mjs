@@ -21,7 +21,7 @@ const ASSET_RE = /\.(json|svg|png|jpe?g|webp|gif)$/i;
 
 // Ressources partagées mises en cache avec n'importe quel pack de classe.
 const COMMON_DIRS = ['public/images/revision'];
-const COMMON_FILES = ['public/data/manifest.json', 'public/data/olympiad-index.json'];
+const COMMON_FILES = ['public/data/manifest.json'];
 // Corpus partagé rattaché à certaines classes seulement.
 const EXTRA_DIRS = {
   '2eme-bac-sc-math': ['public/data/concours'],

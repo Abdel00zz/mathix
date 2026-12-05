@@ -67,7 +67,7 @@
 
 **Problème :** un override est une copie *complète* du fichier. Si le fichier est ensuite corrigé dans le dépôt et redéployé, l’override **masque la correction pour toujours**, sans que personne ne le sache.
 
-**Correctif :** à chaque publication, on enregistre `baseHash` (empreinte FNV-1a du fichier déployé au moment de l’édition). Dans « Publications », un badge **« Source modifiée »** apparaît quand la version déployée a changé depuis : l’admin peut comparer, republier ou retirer l’override.
+**Correctif :** à chaque publication, on enregistre `baseHash` (empreinte FNV-1a du fichier déployé au moment de l’édition). Dans « Publications », la ligne existante de la publication l’indique en clair (« le fichier source déployé a changé depuis cette publication ») quand la version déployée a changé depuis : l’admin peut comparer, republier ou retirer l’override. Aucun élément visuel supplémentaire.
 
 🔜 **Recommandé ensuite :** stocker des *patchs* (JSON Patch RFC 6902) plutôt que des copies complètes, pour rejouer les modifications Studio sur la nouvelle version déployée (fusion à trois voies) ; et un écran « diff base ↔ override » dans le Studio.
 
@@ -90,9 +90,12 @@
 
 | Problème | Statut |
 |---|---|
-| `olympiad-index.json` et `1ere-bac-sc-math/olympiad/manifest.json` pointaient vers `data/1er-bac-sc-math/…` (coquille) → **404 à l’ouverture des olympiades 1re Bac SM**. | ✅ corrigé |
-| `tronc-commun-sc/ds/index.json` (2) et `1ere-bac-sc-ex/ds/index.json` (3) référencent des devoirs surveillés **absents** du dépôt. | 🔜 ajouter les fichiers ou retirer les entrées |
-| `2eme-bac-sc-math/examen/nat_2024_rattrapage.json` existe mais **n’est pas indexé** (le test `examens_2bac_sc_math` échoue). | 🔜 décider : l’ajouter à `index.json` (et mettre à jour le test) ou supprimer le fichier |
+| `1ere-bac-sc-math/olympiad/manifest.json` pointait vers `data/1er-bac-sc-math/…` (coquille) → **404 à l’ouverture des olympiades 1re Bac SM**. | ✅ corrigé |
+| `olympiad-index.json` : index orphelin (jamais lu par l’application). | ✅ supprimé |
+| Dossiers `*/ds/` (devoirs surveillés) : type de contenu **inexistant** dans l’application (aucune vue ne les lit), dont des index pointant vers des fichiers absents. | ✅ supprimés (parasites) |
+| `2eme-bac-sc-math/examen/nat_2024_rattrapage.json` existait sans être indexé (le test `examens_2bac_sc_math` échouait). | ✅ supprimé (orphelin) ; tests verts |
+| `public/favicon.svg`, `public/icon-maskable.svg` : référencés par le SW/serveur mais absents du `index.html` et du manifeste. | ✅ supprimés avec leurs références |
+| Références `data/…` mortes dans le corpus. | ✅ `npm run audit` échoue désormais si une référence pointe vers un fichier absent (0 aujourd’hui) |
 | Le logo de la page de connexion (`/public/assets/aistudio/image_064897e0.png`) et des PDF d’orientation sont dans un dossier **ignoré par git** → image cassée en production. | 🔜 committer ces fichiers (retirer `public/assets/aistudio/` du `.gitignore`) ou changer la source |
 
 ---
@@ -109,10 +112,10 @@
 
 - **Caches séparés** : `mx-shell-<version>` (coque, remplacée à chaque build), `mx-data-v1` (contenu, **conservé entre les versions**), `mx-fonts-v1`, `mx-runtime-v1` (borné à 250 entrées).
 - **Version du SW calculée au build** (empreinte des fichiers de la coque) ; paramètres `?v=` des bundles calculés par **empreinte de contenu** (plus de cache-busting manuel, plus de bundle périmé 24 h).
-- **Packs hors ligne par classe** : `scripts/offline-packs.mjs` génère `public/data/offline-packs.json` (8 packs, 13,6 Mo au total). Bouton **Paramètres → Hors ligne → Télécharger** (barre de progression, FR/AR), suppression, **mise à jour automatique** d’un pack quand son contenu change (comparaison de versions, Periodic Background Sync sur Android installé).
+- **Packs hors ligne par classe** : `scripts/offline-packs.mjs` génère `public/data/offline-packs.json` (8 packs, 13,6 Mo au total). Piloté par la boîte **existante** « Application Mathix » des Paramètres (aucun nouvel élément) : « Installer » installe l’app **et** prépare la classe hors ligne ; sans invite d’installation, le même bouton prépare la classe ; une fois installée, la classe choisie est préparée automatiquement ; la progression s’affiche dans le sous-titre de la boîte (FR/AR) ; **mise à jour automatique** d’un pack quand son contenu change (comparaison de versions, Periodic Background Sync sur Android installé).
 - Données : réseau avec délai max 3,5 s puis cache (fini l’attente de 12 s en « lie-fi ») ; navigation preload ; polices KaTeX complètes et Google Fonts en cache.
 - `navigator.storage.persist()` demandé au téléchargement d’un pack et pour les installations (évite l’éviction iOS/Chrome).
-- Écriture `localStorage` **tolérante au quota** (libère les clés reconstructibles, alerte l’élève pour sauvegarder) ; indicateur visuel hors ligne ; aide à l’installation sur iPhone (« Partager → Sur l’écran d’accueil »).
+- Écriture `localStorage` **tolérante au quota** (libère les clés reconstructibles) ; notification lors du passage hors ligne ; aide à l’installation sur iPhone (« Partager → Sur l’écran d’accueil »).
 - Vérifié en navigateur (Chromium/Playwright) : pack téléchargé, réseau coupé, rechargement, **quiz jamais ouvert en ligne affiché hors connexion**.
 
 ### 3.3 🔜 Reste à faire
@@ -141,8 +144,8 @@ Nouveau module `json_engine::retention` (6 tests) — modèle simple et explicab
 - statut par chapitre : `solide`, `à consolider`, `à revoir` (R < 80 %), `fragile` (≥ 2 échecs consécutifs).
 
 Intégration :
-- **Élève** : étiquette **« À réviser » / « للمراجعة »** sur les chapitres à réactiver, avec infobulle explicative ;
-- **Admin** : badge « Rétention » dans le portfolio par chapitre + `reviewQueue` dans le portfolio ; opération WASM `retention-plan` (file de révision triée par urgence) réutilisable.
+- **Élève** : pas de nouvel élément ; l’étape « Quiz » existante du chapitre passe à **« Réviser » / « مراجعة »** quand la rétention est basse, et la recommandation existante du chapitre propose « relis la fiche puis refais le quiz » ;
+- **Admin** : le badge existant « Maîtrise » porte la rétention estimée en infobulle, et la recommandation existante du portfolio prescrit la révision ; `reviewQueue` dans le portfolio ; opération WASM `retention-plan` (file de révision triée par urgence) réutilisable.
 
 ### 4.3 🔜 Recommandations pédagogiques (par impact)
 
@@ -163,7 +166,7 @@ Onglets : Tableau de bord · Suivi élèves · Notifications · Journal · Studi
 | Constat | Recommandation |
 |---|---|
 | Les KPIs reposent sur des maxima (voir §4). | Ajouter « rétention moyenne de la classe » et « chapitres à revoir » par élève (données déjà calculées par `retention`). |
-| « Publications » liste des chemins bruts. | ✅ badge « Source modifiée ». 🔜 regrouper par classe/chapitre, afficher auteur + date + diff. |
+| « Publications » liste des chemins bruts. | ✅ dérive signalée dans le texte de la ligne. 🔜 regrouper par classe/chapitre, afficher auteur + date + diff. |
 | Pas de notion d’auteur ni de rôle : un seul code admin partagé. | Comptes admin nominatifs (Google) + rôles (`editeur`, `enseignant`, `admin`), journal signé par auteur. |
 | Le Studio publie directement en production. | Ajouter un état **brouillon → relecture → publié**, et une prévisualisation « vue élève » avant publication (le moteur sait déjà rendre). |
 | Pas de verrou d’édition. | Indiquer « en cours d’édition par X » (présence via `/api/sync`), suffisant avec la fusion par clé ajoutée. |
@@ -173,13 +176,13 @@ Onglets : Tableau de bord · Suivi élèves · Notifications · Journal · Studi
 
 ## 6. Performance, fluidité, scalabilité
 
-**Constats chiffrés :** `mathix_app.wasm` 1,2 Mo, `mathix_admin.wasm` 1,8 Mo, CSS unique 393 Ko partagé Élève/Admin (inclut `studio.css`), hôte JS 3 300 lignes, 11 familles Google Fonts, sondage `/api/sync` toutes les 20 s par onglet visible.
+**Constats chiffrés :** `mathix_app.wasm` 1,2 Mo, `mathix_admin.wasm` 1,8 Mo, CSS unique 393 Ko partagé Élève/Admin (inclut `studio.css`), hôte JS 3 300 lignes, 11 familles Google Fonts, sondage `/api/sync` toutes les 20 s par onglet visible (désormais adaptatif, voir ci-dessous).
 
 | Axe | Recommandation |
 |---|---|
 | Poids initial | Séparer la CSS élève/admin (retirer `studio.css` du bundle élève : −50 Ko), auto-héberger 3 polices, `wasm-opt -Oz` sur les binaires (souvent −15 à −25 %). |
 | Rendu | Le WASM renvoie du HTML complet à chaque rendu ; pour les listes longues (examens, problèmes) envisager un rendu partiel (remplacer seulement le panneau) — déjà amorcé avec `dash-panel`. |
-| Réseau | Remplacer le sondage 20 s par **SSE** (Server-Sent Events) ou par un sondage adaptatif (20 s → 2 min après 5 min d’inactivité) : à 1 000 élèves connectés, 20 s ≈ 180 000 requêtes/h. |
+| Réseau | ✅ Sondage adaptatif : 20 s si l’utilisateur interagit, 1 min après 2 min d’inactivité, 3 min après 10 min (une écriture en attente part toujours au battement suivant ; retour sur l’onglet = synchronisation immédiate). 🔜 SSE si le nombre d’élèves connectés simultanément dépasse quelques milliers. |
 | Serveur | `getAdminClassSensors` / `fsQueryStudentsFull` lisent tous les élèves : pré-agréger par classe dans Redis (`class:<id>:summary`) mis à jour à chaque `mergeStudentSync`. |
 | Concurrence | Les écritures `overrides`/`config` font lire-fusionner-écrire sans verrou. La fusion par clé + ré-émission client rend le système convergent ; pour une garantie forte, utiliser une transaction Firestore (`commit` avec `currentDocument.updateTime`). |
 | Contenu | Valider tous les JSON au build avec les schémas de `json_engine::schemas` (aujourd’hui à la demande dans l’admin) et échouer en cas de référence morte (cf. §2.5). |
@@ -204,7 +207,7 @@ doc/                guides de contenu + ce document
 
 ### 7.2 Décisions à prendre
 
-- **`engines/rust/mathix_server/`** (serveur Axum, ~200 Ko) n’est **pas** membre du workspace et **ne compile pas** (`rust-version.workspace` absent). Il duplique `api/*.js`. Choisir : (a) le supprimer et garder les fonctions Vercel, ou (b) l’intégrer au workspace et en faire le backend unique (alors supprimer `api/`). Maintenir deux backends garantit des divergences de sémantique (CRDT, auth). Laissé intact dans ce lot.
+- ✅ **`engines/rust/mathix_server/`** (serveur Axum hors workspace, ne compilait pas, dupliquait `api/*.js`) et sa copie locale `shared/serde_json` ont été **supprimés** : un seul backend (fonctions Vercel `api/`, servi en local par `server/server.mjs`), donc une seule sémantique CRDT/auth.
 - **Règle de sémantique unique** : la fusion CRDT existe en Rust **et** en JS. Toute évolution doit modifier les deux et leurs tests (comme fait pour `merge_overrides`) — ou compiler `json_engine` en WASM côté serveur (déjà utilisé par `server.mjs` pour l’audit).
 - **Découper `wasm-host.js`** (3 300 lignes) en modules : `bridge` (appel WASM + effets), `sync`, `auth`, `media`, `lexicon`, `ui-effects`. `offline.js` montre le gabarit.
 
@@ -222,7 +225,8 @@ doc/                guides de contenu + ce document
 |---|---|
 | Fusion des publications + tombstones + dérive | `engines/rust/mathix_frontend/src/store.rs`, `sync.rs`, `admin_ops.rs`, `views/admin.rs`, `api/_crdt.js`, `api/_store.js`, `tests/sync_overrides.test.mjs` |
 | Sécurité API | `api/_auth.js`, `api/_store.js`, `api/sync.js`, `api/events.js`, suppression de `api/store/`, `server/server.mjs` |
-| PWA / hors ligne | `sw.js`, `assets/js/offline.js`, `assets/js/wasm-host.js`, `index.html`, `scripts/offline-packs.mjs`, `scripts/build.mjs`, `assets/css/components.css` |
-| Rétention / répétition espacée | `engines/rust/json_engine/src/retention.rs`, `portfolio.rs`, `lib.rs`, `mathix_frontend/src/views/dashboard.rs`, `views/admin_portfolio.rs`, `assets/css/views.css` |
-| Contenu | `public/data/olympiad-index.json`, `public/data/1ere-bac-sc-math/olympiad/manifest.json` |
+| PWA / hors ligne / synchronisation | `sw.js`, `assets/js/offline.js`, `assets/js/wasm-host.js` (sondage adaptatif), `index.html`, `scripts/offline-packs.mjs`, `scripts/build.mjs` |
+| Rétention / répétition espacée | `engines/rust/json_engine/src/retention.rs`, `portfolio.rs`, `lib.rs`, `mathix_frontend/src/views/dashboard.rs`, `views/admin_portfolio.rs` (aucune nouvelle classe CSS) |
+| Contenu | `public/data/1ere-bac-sc-math/olympiad/manifest.json` ; suppression des parasites (`*/ds/`, `olympiad-index.json`, `nat_2024_rattrapage.json`, `favicon.svg`, `icon-maskable.svg`) ; contrôle des références mortes dans `scripts/audit.mjs` |
+| Nettoyage du code | suppression de `engines/rust/mathix_server/` et `engines/rust/shared/serde_json/` |
 | Outillage | `package.json` (`test`, `test:rust`, `build:packs`), suppression de `bun.lock` vide, cache-busting automatique, `dist/` sans doublon `public/fiches` |

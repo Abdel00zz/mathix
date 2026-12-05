@@ -55,7 +55,7 @@ Le dépôt est configuré pour un déploiement **Vercel** conforme aux bonnes pr
 - **Fiches statiques pré-générées (`/fiches/`)** : pages HTML5 indexables générées au build à partir du moteur de rendu natif avec métadonnées SEO, OpenGraph, JSON-LD et sitemap.
 - **Quiz, Exercices, Examens nationaux & Prépa Concours** : 5 types de questions, minuteur, auto-évaluation, annales classées par année et **Cadre référentiel** hiérarchique avec suivi de maîtrise compétence par compétence.
 - **Personnalisation chromatique** : 4 palettes éditoriales (*Atelier*, *Minéral*, *Manuscrit*, *Botanique*) adaptées en mode clair et sombre, sans flash au chargement.
-- **PWA hors ligne** : `manifest.webmanifest`, `sw.js` (caches coque / contenu / polices séparés), **packs hors ligne par classe** téléchargeables depuis les Paramètres, file de synchronisation persistante (IndexedDB + Background Sync), page `404.html` dédiée.
+- **PWA hors ligne** : `manifest.webmanifest`, `sw.js` (caches coque / contenu / polices séparés), **packs hors ligne par classe** préparés depuis la boîte « Application Mathix » des Paramètres (installation = classe disponible hors ligne), file de synchronisation persistante (IndexedDB + Background Sync), page `404.html` dédiée.
 - **Répétition espacée** : estimation de la rétention par chapitre (courbe d’oubli) et étiquette « À réviser » sur les chapitres à réactiver.
 
 ### Console Administration (`/admin/`)

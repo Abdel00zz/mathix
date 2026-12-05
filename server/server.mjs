@@ -117,8 +117,6 @@ const [
       pathname === '/manifest.webmanifest' ||
       pathname === '/robots.txt' ||
       pathname === '/sitemap.xml' ||
-      pathname === '/favicon.svg' ||
-      pathname === '/icon-maskable.svg' ||
       pathname === '/logo.png' ||
       pathname === '/icon-192.png' ||
       pathname === '/admin/index.html'
