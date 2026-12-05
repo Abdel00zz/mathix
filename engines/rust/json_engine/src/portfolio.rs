@@ -347,6 +347,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
 
     // 2. Analyse chapitre par chapitre
     let mut chapters_out: Vec<Value> = Vec::new();
+    let mut review_queue: Vec<(u64, Value)> = Vec::new();
     let mut global_completion_sum: u64 = 0;
     let mut global_completion_count: u64 = 0;
     let mut chapters_started: usize = 0;
@@ -733,7 +734,23 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             .and_then(Value::as_bool)
             .unwrap_or(false);
 
+        // Rétention actuelle (courbe d'oubli) : complète les indicateurs monotones (meilleur score).
+        let retention = crate::retention::estimate(
+            &crate::retention::reviews_for_chapter(r_rec, q_rec, e_rec),
+            now_ms,
+        );
+        if matches!(retention.status, "a-revoir" | "fragile") {
+            review_queue.push((retention.retention_pct, json!({
+                "chapterId": ch_id.as_str(),
+                "title": ch_title.as_str(),
+                "retentionPct": retention.retention_pct,
+                "status": retention.status,
+                "label": crate::retention::status_label_fr(retention.status),
+            })));
+        }
+
         chapters_out.push(json!({
+            "retention": retention.to_value(now_ms),
             "key": key,
             "classId": cid.as_str(),
             "chapterId": ch_id.as_str(),
@@ -1036,6 +1053,9 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         }
     }
 
+    review_queue.sort_by_key(|(pct, _)| *pct);
+    let review_queue_out: Vec<Value> = review_queue.into_iter().map(|(_, v)| v).collect();
+
     json!({
         "ok": true,
         "engine": "json",
@@ -1069,6 +1089,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             "inactiveDays": inactive_days,
         },
         "chapters": chapters_out,
+        "reviewQueue": review_queue_out,
         "comparison": {
             "cohortSize": cohort_size,
             "studentRank": student_rank,

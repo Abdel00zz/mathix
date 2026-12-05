@@ -7,9 +7,11 @@
  *   node scripts/build.mjs          # reconstruit assets/min/*
  *   node scripts/build.mjs --dist   # reconstruit assets/min/* + assemble dist/
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { buildOfflinePacks } from './offline-packs.mjs';
 
 const withDist = process.argv.includes('--dist');
 
@@ -33,6 +35,48 @@ execSync(
 for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
+}
+
+/* ── Cache-busting par empreinte de contenu dans les pages HTML ─────────── */
+// Remplace les `?v=…` manuels : un bundle modifié change d'URL, un bundle inchangé garde la sienne.
+{
+  const fileHash = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+  const assets = ['assets/min/host.min.js', 'assets/min/app.min.css', 'engines/mathix_app.wasm', 'engines/mathix_admin.wasm']
+    .filter((f) => fs.existsSync(f))
+    .map((f) => [f, fileHash(f)]);
+  for (const html of ['index.html', 'admin/index.html']) {
+    const src = fs.readFileSync(html, 'utf8');
+    let out = src;
+    for (const [f, h] of assets) {
+      const re = new RegExp(`(${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\?v=[A-Za-z0-9]+`, 'g');
+      out = out.replace(re, `$1?v=${h}`);
+    }
+    if (out !== src) fs.writeFileSync(html, out, 'utf8');
+  }
+  console.log('  ✓ Empreintes ?v= mises à jour dans index.html et admin/index.html');
+}
+
+/* ── Packs hors ligne par classe + version du Service Worker ─────────────── */
+const packs = buildOfflinePacks();
+const packBytes = Object.values(packs.classes).reduce((n, p) => n + p.bytes, 0);
+console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).length} packs · ${(packBytes / 1048576).toFixed(1)} Mo de contenu)`);
+
+// La version du SW est l'empreinte de la coque : elle ne change que si un fichier de la coque change,
+// ce qui évite d'invalider les caches des élèves à chaque build sans modification réelle.
+{
+  const SHELL_FILES = [
+    'index.html', '404.html', 'manifest.webmanifest', 'assets/min/app.min.css', 'assets/min/host.min.js',
+    'assets/min/fleck-worklet.js', 'engines/mathix_app.wasm', 'vendor/katex/katex.min.js', 'vendor/katex/katex.min.css',
+  ];
+  const h = crypto.createHash('sha256');
+  for (const f of SHELL_FILES) if (fs.existsSync(f)) h.update(f).update(fs.readFileSync(f));
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  const withoutVersion = swSrc.replace(/const SW_VERSION = '[^']*';/, "const SW_VERSION = '';");
+  h.update(withoutVersion);
+  const version = h.digest('hex').slice(0, 10);
+  const swOut = swSrc.replace(/const SW_VERSION = '[^']*';/, `const SW_VERSION = '${version}';`);
+  if (swOut !== swSrc) fs.writeFileSync('sw.js', swOut, 'utf8');
+  console.log(`  ✓ sw.js version ${version}`);
 }
 
 /* ── Vérification stricte de l'isolation Élève / Admin sur le binaire WASM ── */
@@ -116,8 +160,12 @@ if (withDist) {
   // KaTeX local (CSS, JS, polices woff2)
   copyDir('vendor/katex');
 
-  // Données JSON + illustrations + icônes PWA
-  copyDir('public');
+  // Données JSON + illustrations + icônes PWA (les fiches statiques sont servies sous /fiches/ :
+  // on ne les duplique pas sous /public/fiches/).
+  copyDir('public', path.join(DIST, 'public'), (src) => {
+    const relPath = src.split(path.sep).join('/');
+    return relPath === 'public/fiches' || relPath === 'public/sitemap.xml';
+  });
 
   // Fiches HTML statiques SEO & sitemap exposés à la racine (/fiches/... & /sitemap.xml)
   if (fs.existsSync('public/fiches')) {

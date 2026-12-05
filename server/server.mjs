@@ -49,8 +49,6 @@ const [
   { default: eventsHandler },
   { default: healthHandler },
   { default: mediaHandler },
-  { default: storeNsHandler },
-  { default: storeKeyHandler },
   { verifyAdminRequest },
   { getPersistenceMode },
 ] = await Promise.all([
@@ -59,8 +57,6 @@ const [
   import('../api/events.js'),
   import('../api/health.js'),
   import('../api/media.js'),
-  import('../api/store/[ns].js'),
-  import('../api/store/[ns]/[key].js'),
   import('../api/_auth.js'),
   import('../api/_store.js'),
 ]);
@@ -216,20 +212,6 @@ const [
             doc: body?.doc ?? body?.json ?? null,
           });
           return res.status(200).json(out);
-        }
-
-        if (pathname.startsWith('/api/store/')) {
-          const rest = pathname.slice('/api/store/'.length);
-          const parts = rest.split('/').filter(Boolean);
-          if (parts.length === 1) {
-            req.query.ns = decodeURIComponent(parts[0]);
-            return await storeNsHandler(req, res);
-          }
-          if (parts.length >= 2) {
-            req.query.ns = decodeURIComponent(parts[0]);
-            req.query.key = decodeURIComponent(parts.slice(1).join('/'));
-            return await storeKeyHandler(req, res);
-          }
         }
 
         return res.status(404).json({ ok: false, error: `Route API inconnue : ${pathname}` });

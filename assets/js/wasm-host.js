@@ -11,6 +11,7 @@ import {
   triggerGoogleSignOut,
   writeStudentFirestoreDirect,
 } from './firebase-client.js';
+import { initOfflineKit, outboxLoad, outboxSave, safeLocalSet } from './offline.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -64,6 +65,7 @@ const pendingEvents = [];
 const sentEventKeys = new Set();
 let lastSettingsAuth = { googleUser: null, studentUser: null };
 let deferredInstallPrompt = null;
+let storageFullWarned = false;
 
 function syncLangControl(rootEl, lang) {
   const nextLang = lang === 'ar' ? 'ar' : 'fr';
@@ -367,7 +369,47 @@ function queueCloudFromStorage(key, rawValue) {
   } catch {}
 }
 
+// File d'envoi persistante : la file mémoire (pendingNamespaces/pendingEvents) est recopiée dans
+// IndexedDB pour survivre à une fermeture d'onglet hors ligne ; rechargée au démarrage.
+const OUTBOX_SCOPE = IS_ADMIN ? 'admin' : 'student';
+let outboxTimerId = null;
+function persistOutbox() {
+  if (location.protocol === 'file:') return;
+  if (outboxTimerId) clearTimeout(outboxTimerId);
+  outboxTimerId = setTimeout(() => {
+    outboxTimerId = null;
+    const namespaces = Object.fromEntries(pendingNamespaces.entries());
+    const events = pendingEvents.slice(0, 20);
+    const studentId = IS_ADMIN ? '' : getEffectiveStudentId();
+    const anonymous = !IS_ADMIN && !studentToken && !getActiveGoogleUid() && /^st-[0-9a-f]{16}$/.test(studentId);
+    outboxSave(OUTBOX_SCOPE, {
+      namespaces,
+      events,
+      anonymous,
+      body: anonymous ? { scope: 'student', studentId, sincePub: 0, namespaces, events } : null,
+    }).catch(() => {});
+  }, 150);
+}
+
+async function restoreOutbox() {
+  if (location.protocol === 'file:') return;
+  const saved = await outboxLoad(OUTBOX_SCOPE).catch(() => null);
+  if (!saved) return;
+  for (const [k, v] of Object.entries(saved.namespaces || {})) {
+    if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
+  }
+  for (const ev of saved.events || []) {
+    const evKey = `${ev.at}:${ev.type}:${ev.message}`;
+    if (!sentEventKeys.has(evKey) && pendingEvents.length < 20) {
+      sentEventKeys.add(evKey);
+      pendingEvents.push(ev);
+    }
+  }
+  if (pendingNamespaces.size || pendingEvents.length) scheduleCloudPush(1200);
+}
+
 function scheduleCloudPush(delayMs = 2800) {
+  persistOutbox();
   if (pushTimerId) clearTimeout(pushTimerId);
   pushTimerId = setTimeout(() => {
     pushTimerId = null;
@@ -408,6 +450,8 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     });
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
+        // État complet conservé dans localStorage : renvoyé après reconnexion, inutile de le rejouer.
+        persistOutbox();
         if (IS_ADMIN) {
           adminToken = null;
           adminTokenExpiresAt = 0;
@@ -421,6 +465,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     const data = await res.json();
     if (typeof data.rev === 'number') lastSyncRev = Math.max(lastSyncRev, data.rev);
     if (typeof data.stRev === 'number') lastStRev = Math.max(lastStRev, data.stRev);
+    persistOutbox();
     if (!IS_ADMIN && (data.overrides || data.config || data.student)) {
       send({
         op: 'cloud-sync-apply',
@@ -450,6 +495,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     for (const ev of events) {
       if (pendingEvents.length < 20) pendingEvents.push(ev);
     }
+    persistOutbox();
     if (notifyError) {
       showToast(`Synchronisation Cloud échouée : ${err?.message || 'vérifiez la connexion'}`, 'err');
     }
@@ -2104,10 +2150,15 @@ function runEffects(effects) {
       case 'storage-set': {
         const store = e.session ? sessionStorage : localStorage;
         if (e.key === 'mathplus:muted') muted = e.value === '1';
-        try {
-          if (e.value === null || e.value === undefined) store.removeItem(e.key);
-          else store.setItem(e.key, String(e.value));
-        } catch {}
+        if (!safeLocalSet(e.key, e.value, store) && !storageFullWarned) {
+          storageFullWarned = true;
+          showToast(
+            document.documentElement.lang === 'ar'
+              ? 'ذاكرة المتصفح ممتلئة: احفظ نسخة احتياطية من تقدمك'
+              : 'Stockage du navigateur plein : faites une sauvegarde de votre progression',
+            'err'
+          );
+        }
         if (!e.session && !e.fromCloud) {
           if (channel) {
             try { channel.postMessage({ key: e.key, value: e.value }); } catch {}
@@ -3228,6 +3279,8 @@ async function boot() {
   muted = storage['mathplus:muted'] === '1';
 
   bindEvents();
+  restoreOutbox();
+  if (!IS_ADMIN) initOfflineKit({ showToast });
 
   send({
     op: 'init',

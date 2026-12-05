@@ -198,7 +198,7 @@ pub fn render_admin_shell(
         .as_array()
         .map(|a| a.iter().filter(|u| u["status"].as_str() == Some("pending")).count())
         .unwrap_or(0);
-    let ov_count = store.overrides.as_object().map(|m| m.len()).unwrap_or(0);
+    let ov_count = store.live_override_count();
 
     let render_item = |id: &str, label: &str, ico: &str, badge: usize| -> String {
         let active = st.tab == id;
@@ -413,7 +413,7 @@ pub fn render_admin_dashboard(
         ));
     }
 
-    let ov_count = store.overrides.as_object().map(|m| m.len()).unwrap_or(0);
+    let ov_count = store.live_override_count();
     let pending = store
         .users
         .as_array()
@@ -740,7 +740,8 @@ pub fn render_admin_pilotage(
 }
 
 pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
-    let ovs = store.overrides.as_object();
+    let live = store.live_overrides();
+    let ovs = live.as_object();
     let count = ovs.map(|m| m.len()).unwrap_or(0);
     let act_ov_del = data_action(Action::AdminOvDel);
     let rows: String = ovs
@@ -752,11 +753,15 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
                         .map(|h| format!(r##"<a class="btn sm" href="{h}">{} Élève</a>"##, icon("external", 13, "")))
                         .unwrap_or_default();
                     let t = v["title"].as_str().unwrap_or("");
+                    let drift = match store.override_base_drift(p) {
+                        Some(true) => r##" <span class="badge badge--am" title="Le fichier source déployé a changé depuis cette publication : vérifiez et republiez, ou retirez la publication pour revenir à la version déployée.">Source modifiée</span>"##,
+                        _ => "",
+                    };
                     format!(
                         r##"<div class="pub-row">
                           {ico_f}
                           <div style="flex:1;min-width:0">
-                            <div class="pub-row__title">{p_e}</div>
+                            <div class="pub-row__title">{p_e}{drift}</div>
                             <div class="pub-row__body">{t_e}</div>
                           </div>
                           <div class="user-row-actions">

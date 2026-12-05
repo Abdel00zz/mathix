@@ -47,6 +47,12 @@ pub struct Store {
     pub muted: bool,
     pub sb_collapsed: Option<bool>,
     pub admin_authed: bool,
+    /// Empreintes (FNV-1a 64) des documents de base déployés, indexées par chemin canonique.
+    /// Non persistées : alimentées à chaque `fetch-result` pour détecter la dérive
+    /// entre une publication Studio et la version déployée du fichier source.
+    pub base_hashes: std::collections::BTreeMap<String, String>,
+    /// Horloge de la dernière opération (ms), pour les calculs dépendants du temps (rétention).
+    pub clock_ms: u64,
 }
 
 impl Default for Store {
@@ -86,6 +92,8 @@ impl Store {
             muted: false,
             sb_collapsed: None,
             admin_authed: false,
+            base_hashes: std::collections::BTreeMap::new(),
+            clock_ms: 0,
         }
     }
 
@@ -194,7 +202,7 @@ impl Store {
             KEY_QUIZ => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.quiz = v; } },
             KEY_EXERCISES => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.exercises = v; } },
             KEY_CORE => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.core = v; } },
-            KEY_OVERRIDES => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.overrides = v; } },
+            KEY_OVERRIDES => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.overrides = merge_overrides(&self.overrides, &v); } },
             KEY_CONFIG => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.config = v; } },
             KEY_USERS => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_array() { self.users = v; } },
             KEY_ACTIVITY => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_array() { self.activity = v; } },
@@ -938,10 +946,18 @@ impl Store {
         let mut effs = Vec::new();
 
         if let Some(ov) = payload.get("overrides").filter(|v| v.is_object()) {
-            if self.overrides != *ov {
-                self.overrides = ov.clone();
-                effs.push(storage_effect_cloud(KEY_OVERRIDES, &self.overrides));
+            // Fusion par clé (LWW sur `publishedAt` + tombstones) : une publication locale encore
+            // en file d'envoi, ou faite depuis un autre poste, n'est jamais écrasée par un pull.
+            let merged = merge_overrides(&self.overrides, ov);
+            if merged != self.overrides {
+                self.overrides = merged;
                 changed = true;
+            }
+            if self.overrides != *ov {
+                // Le serveur est en retard sur ce poste : ré-émettre pour pousser la fusion.
+                effs.push(storage_effect(KEY_OVERRIDES, &self.overrides));
+            } else if changed {
+                effs.push(storage_effect_cloud(KEY_OVERRIDES, &self.overrides));
             }
         }
         if let Some(cfg) = payload.get("config").filter(|v| v.is_object()) {
@@ -1195,6 +1211,21 @@ impl Store {
         hist.iter().filter_map(|h| h.get("pct").and_then(Value::as_u64)).max()
     }
 
+    /// Rétention estimée d'un chapitre (courbe d'oubli + répétition espacée), à partir des
+    /// traces quiz / exercices / révision. `None` si l'horloge n'est pas encore connue.
+    pub fn chapter_retention(&self, class_id: &str, chapter_id: &str) -> Option<json_engine::retention::RetentionEstimate> {
+        if self.clock_ms == 0 {
+            return None;
+        }
+        let k = Self::chap_key(class_id, chapter_id);
+        let reviews = json_engine::retention::reviews_for_chapter(
+            self.revision.get(&k),
+            self.quiz.get(&k),
+            self.exercises.get(&k),
+        );
+        Some(json_engine::retention::estimate(&reviews, self.clock_ms))
+    }
+
     pub fn quiz_answered_pct(&self, class_id: &str, chapter_id: &str) -> u64 {
         let k = Self::chap_key(class_id, chapter_id);
         self.quiz
@@ -1398,17 +1429,57 @@ impl Store {
             .get(&clean)
             .or_else(|| self.overrides.get(&format!("public/{clean}")))
             .or_else(|| self.overrides.get(&format!("/{clean}")))
+            .filter(|v| !is_override_tombstone(v))
+    }
+
+    /// Publications actives uniquement (sans tombstones de suppression), pour l'affichage et l'audit.
+    pub fn live_overrides(&self) -> Value {
+        let mut out = Map::new();
+        if let Some(m) = self.overrides.as_object() {
+            for (k, v) in m {
+                if !is_override_tombstone(v) {
+                    out.insert(k.clone(), v.clone());
+                }
+            }
+        }
+        Value::Object(out)
+    }
+
+    /// Nombre de publications actives.
+    pub fn live_override_count(&self) -> usize {
+        self.overrides
+            .as_object()
+            .map(|m| m.values().filter(|v| !is_override_tombstone(v)).count())
+            .unwrap_or(0)
+    }
+
+    /// Indique si la version déployée du fichier source a changé depuis la publication
+    /// (`Some(true)`), est identique (`Some(false)`) ou n'est pas encore connue (`None`).
+    pub fn override_base_drift(&self, path: &str) -> Option<bool> {
+        let clean = Self::canonical_override_key(path);
+        let ov = self.get_override(&clean)?;
+        let published_base = ov.get("baseHash").and_then(Value::as_str)?;
+        let current = self.base_hashes.get(&clean)?;
+        Some(current != published_base)
     }
 
     pub fn publish_override(&mut self, path: &str, json_str: &str, title: &str, now: u64) -> Vec<Value> {
         let clean = Self::canonical_override_key(path);
+        let mut rec = json!({
+            "json": json_str,
+            "title": title,
+            "publishedAt": now,
+            "validated": true
+        });
+        if let Some(h) = self.base_hashes.get(&clean) {
+            rec["baseHash"] = json!(h);
+        } else if let Some(prev) = self.overrides.get(&clean).and_then(|p| p.get("baseHash")) {
+            rec["baseHash"] = prev.clone();
+        }
         if let Some(m) = self.overrides.as_object_mut() {
-            m.insert(clean.clone(), json!({
-                "json": json_str,
-                "title": title,
-                "publishedAt": now,
-                "validated": true
-            }));
+            m.remove(&format!("public/{clean}"));
+            m.remove(&format!("/{clean}"));
+            m.insert(clean.clone(), rec);
         }
         let h_arr = self.history.as_object_mut().unwrap().entry(clean.clone()).or_insert_with(|| json!([]));
         if let Some(arr) = h_arr.as_array_mut() {
@@ -1425,9 +1496,11 @@ impl Store {
     pub fn remove_override(&mut self, path: &str, now: u64) -> Vec<Value> {
         let clean = Self::canonical_override_key(path);
         if let Some(m) = self.overrides.as_object_mut() {
-            m.remove(&clean);
             m.remove(&format!("public/{clean}"));
             m.remove(&format!("/{clean}"));
+            // Tombstone : la suppression se propage aux autres postes au lieu d'être
+            // « ressuscitée » par la fusion par clé côté serveur.
+            m.insert(clean.clone(), override_tombstone(now));
         }
         vec![
             storage_effect(KEY_OVERRIDES, &self.overrides),
@@ -1436,7 +1509,13 @@ impl Store {
     }
 
     pub fn clear_overrides(&mut self, now: u64) -> Vec<Value> {
-        self.overrides = json!({});
+        let mut out = Map::new();
+        if let Some(m) = self.overrides.as_object() {
+            for k in m.keys() {
+                out.insert(Self::canonical_override_key(k), override_tombstone(now));
+            }
+        }
+        self.overrides = Value::Object(out);
         vec![
             storage_effect(KEY_OVERRIDES, &self.overrides),
             self.push_activity("override-clear", "Toutes les publications annulées", "admin", now),
@@ -1610,6 +1689,63 @@ fn merge_profile_defaults(mut v: Value) -> Value {
     v
 }
 
+/// Durée de conservation des tombstones de publication (30 jours).
+pub const OVERRIDE_TOMBSTONE_TTL_MS: u64 = 30 * 24 * 3600 * 1000;
+
+pub fn override_tombstone(now: u64) -> Value {
+    json!({ "deleted": true, "publishedAt": now })
+}
+
+pub fn is_override_tombstone(v: &Value) -> bool {
+    v.get("deleted").and_then(Value::as_bool).unwrap_or(false)
+}
+
+fn override_stamp(v: &Value) -> u64 {
+    v.get("publishedAt").and_then(Value::as_u64).unwrap_or(0)
+}
+
+/// Fusion déterministe des publications Studio, clé par clé (Last-Writer-Wins sur `publishedAt`).
+/// Commutative et idempotente : `merge(a, b) == merge(b, a)` et `merge(a, a) == a`.
+/// En cas d'égalité stricte d'horodatage, la tombstone l'emporte, puis le contenu le plus grand
+/// lexicographiquement (départage stable, indépendant de l'ordre d'arrivée).
+pub fn merge_overrides(local: &Value, remote: &Value) -> Value {
+    let mut out = local.as_object().cloned().unwrap_or_default();
+    if let Some(r) = remote.as_object() {
+        for (k, rv) in r {
+            if !rv.is_object() {
+                continue;
+            }
+            let take_remote = match out.get(k) {
+                None => true,
+                Some(lv) => {
+                    let (ls, rs) = (override_stamp(lv), override_stamp(rv));
+                    if rs != ls {
+                        rs > ls
+                    } else if is_override_tombstone(rv) != is_override_tombstone(lv) {
+                        is_override_tombstone(rv)
+                    } else {
+                        rv.to_string() > lv.to_string()
+                    }
+                }
+            };
+            if take_remote {
+                out.insert(k.clone(), rv.clone());
+            }
+        }
+    }
+    Value::Object(out)
+}
+
+/// Empreinte FNV-1a 64 bits d'un document JSON (sérialisation canonique à clés triées).
+pub fn doc_fingerprint(v: &Value) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in v.to_string().as_bytes() {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{h:016x}")
+}
+
 pub fn storage_effect(key: &str, val: &Value) -> Value {
     json!({
         "type": "storage-set",
@@ -1645,4 +1781,82 @@ fn default_users() -> Value {
         { "id": "u-3", "name": "Salma Chraibi", "phone": "06 34 56 78 90", "classId": "2eme-bac-sc-ex", "role": "student", "status": "pending" },
         { "id": "u-4", "name": "Prof. Karim Tazi", "phone": "06 45 67 89 01", "classId": "2eme-bac-sc-math", "role": "prof", "status": "approved" }
     ])
+}
+
+#[cfg(test)]
+mod override_merge_tests {
+    use super::*;
+
+    fn rec(json: &str, at: u64) -> Value {
+        json!({ "json": json, "title": "t", "publishedAt": at, "validated": true })
+    }
+
+    #[test]
+    fn merge_is_per_key_commutative_and_idempotent() {
+        // Deux postes admin publient des chapitres différents : aucune perte.
+        let a = json!({ "data/a.json": rec("{\"v\":1}", 10), "data/c.json": rec("{\"c\":1}", 30) });
+        let b = json!({ "data/b.json": rec("{\"v\":2}", 20), "data/c.json": rec("{\"c\":2}", 40) });
+        let ab = merge_overrides(&a, &b);
+        let ba = merge_overrides(&b, &a);
+        assert_eq!(ab, ba);
+        assert_eq!(merge_overrides(&ab, &ab), ab);
+        assert!(ab.get("data/a.json").is_some());
+        assert!(ab.get("data/b.json").is_some());
+        assert_eq!(ab["data/c.json"]["publishedAt"], 40);
+    }
+
+    #[test]
+    fn tombstone_wins_over_older_publication_and_hides_override() {
+        let mut st = Store::new();
+        st.publish_override("data/a.json", "{\"v\":1}", "x", 100);
+        assert!(st.get_override("data/a.json").is_some());
+        st.remove_override("data/a.json", 200);
+        assert!(st.get_override("data/a.json").is_none());
+        assert_eq!(st.live_override_count(), 0);
+
+        // Un poste en retard renvoie l'ancienne publication : la suppression tient.
+        let stale = json!({ "data/a.json": rec("{\"v\":1}", 100) });
+        let merged = merge_overrides(&st.overrides, &stale);
+        assert!(is_override_tombstone(&merged["data/a.json"]));
+
+        // Une republication plus récente l'emporte sur la tombstone.
+        let newer = json!({ "data/a.json": rec("{\"v\":3}", 300) });
+        let merged = merge_overrides(&merged, &newer);
+        assert!(!is_override_tombstone(&merged["data/a.json"]));
+    }
+
+    #[test]
+    fn cloud_pull_never_drops_pending_local_publication() {
+        let mut st = Store::new();
+        st.publish_override("data/local.json", "{\"l\":1}", "x", 500);
+        let server = json!({ "data/remote.json": rec("{\"r\":1}", 400) });
+        let (changed, effs) = st.apply_cloud_admin(&json!({ "overrides": server }));
+        assert!(changed);
+        assert!(st.get_override("data/local.json").is_some());
+        assert!(st.get_override("data/remote.json").is_some());
+        // Le serveur est en retard : l'effet doit relancer un push (pas `fromCloud`).
+        let ov_eff = effs.iter().find(|e| e["key"] == KEY_OVERRIDES).unwrap();
+        assert!(ov_eff.get("fromCloud").is_none());
+    }
+
+    #[test]
+    fn drift_detected_when_deployed_source_changes() {
+        let mut st = Store::new();
+        let base_v1 = json!({ "title": "v1" });
+        st.base_hashes.insert("data/a.json".into(), doc_fingerprint(&base_v1));
+        st.publish_override("public/data/a.json", "{\"title\":\"edit\"}", "x", 10);
+        assert_eq!(st.override_base_drift("data/a.json"), Some(false));
+        st.base_hashes.insert("data/a.json".into(), doc_fingerprint(&json!({ "title": "v2" })));
+        assert_eq!(st.override_base_drift("data/a.json"), Some(true));
+    }
+
+    #[test]
+    fn clear_overrides_writes_tombstones() {
+        let mut st = Store::new();
+        st.publish_override("data/a.json", "{}", "x", 1);
+        st.publish_override("data/b.json", "{}", "x", 2);
+        st.clear_overrides(10);
+        assert_eq!(st.live_override_count(), 0);
+        assert_eq!(st.overrides.as_object().unwrap().len(), 2);
+    }
 }

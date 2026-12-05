@@ -19,9 +19,14 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, persistence: persistenceMode, events });
     }
     if (req.method === 'POST') {
-      const body = await parseJsonBody(req);
+      // Écriture réservée à l'admin : les événements élèves transitent par /api/sync
+      // (validés et dédupliqués), ce qui ferme une porte de spam anonyme du journal.
       const isAdmin = await verifyAdminRequest(req);
-      const actor = isAdmin ? (body?.actor || 'admin') : 'eleve';
+      if (!isAdmin) {
+        return res.status(403).json({ ok: false, error: 'Droits administrateur requis' });
+      }
+      const body = await parseJsonBody(req);
+      const actor = body?.actor || 'admin';
       const ok = await appendEvent(body?.type || 'info', body?.message || '', actor);
       if (!ok) {
         return res.status(400).json({ ok: false, error: 'Message d’événement requis' });

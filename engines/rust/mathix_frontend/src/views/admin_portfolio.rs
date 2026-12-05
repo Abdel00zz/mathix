@@ -654,6 +654,30 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
     let m_rec = sel_ch["recommendation"].as_str().unwrap_or("");
     let ch_last = sel_ch["lastActiveLabel"].as_str().unwrap_or("Jamais");
     let unlocked = sel_ch["unlockedByAdmin"].as_bool().unwrap_or(false);
+    let ret = &sel_ch["retention"];
+    let ret_badge = match ret["status"].as_str() {
+        Some(st) if st != "nouveau" => {
+            let cls = match st {
+                "solide" => "badge--ok",
+                "a-consolider" => "badge--accent",
+                "a-revoir" => "badge--am",
+                _ => "badge--err",
+            };
+            let tip = format!(
+                "Rétention estimée aujourd'hui (courbe d'oubli) : {}% · stabilité {} j · maîtrise récente {}%",
+                ret["retentionPct"].as_u64().unwrap_or(0),
+                ret["stabilityDays"].as_f64().unwrap_or(0.0),
+                ret["masteryPct"].as_u64().unwrap_or(0),
+            );
+            format!(
+                r##"<span class="badge {cls}" title="{tip_a}">Rétention : {lbl} ({pct}%)</span>"##,
+                tip_a = esc_attr(&tip),
+                lbl = esc(ret["label"].as_str().unwrap_or("")),
+                pct = ret["retentionPct"].as_u64().unwrap_or(0),
+            )
+        }
+        _ => String::new(),
+    };
     let (m_cls, m_lbl) = match m_lvl {
         "maitrise" => ("badge--ok", "Maîtrisé"),
         "solide" => ("badge--accent", "Solide"),
@@ -780,6 +804,7 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
                 <h3 class="adm-pf-ch-head__title">{ch_title_e}</h3>
                 <div class="adm-pf-ch-head__sub">
                   <span class="badge {m_cls}">Maîtrise : {m_lbl} ({m_score}%)</span>
+                  {ret_badge}
                   <span class="body-muted" style="font-size:12px">Dernière activité : {ch_last_e}</span>
                 </div>
               </div>

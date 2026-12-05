@@ -605,6 +605,30 @@ fn render_learn_tab(
                 esc_attr(&p_tip)
             ));
         }
+        // Répétition espacée : signale les chapitres dont la rétention estimée est passée
+        // sous le seuil cible (ou fragilisés par des échecs récents).
+        if let Some(ret) = store.chapter_retention(class_id, ch_id) {
+            if matches!(ret.status, "a-revoir" | "fragile") {
+                let (r_tag, r_tip) = if is_ar {
+                    (
+                        "للمراجعة",
+                        format!("الاحتفاظ المقدّر اليوم : {}% · راجع الملخص ثم أعد الاختبار لتثبيت الفصل", ret.retention_pct),
+                    )
+                } else {
+                    (
+                        "À réviser",
+                        format!(
+                            "Rétention estimée aujourd'hui : {}% · relis la fiche puis refais le quiz pour consolider",
+                            ret.retention_pct
+                        ),
+                    )
+                };
+                ch_badge_html.push_str(&format!(
+                    r##"<span class="ch-pilot-tag ch-review-tag ar-auto" title="{}">{r_tag}</span>"##,
+                    esc_attr(&r_tip)
+                ));
+            }
+        }
         let locked_ch_tip = if !is_auth && !is_chapter_allowed {
             let active_t = quota
                 .claimed_ch_title

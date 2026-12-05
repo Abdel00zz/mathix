@@ -526,7 +526,7 @@ impl App {
                     self.admin_state.audit_running = false;
                     let cache = self.build_admin_class_cache();
                     self.admin_state.audit_reports =
-                        audit_classes_local(&self.classes, &cache, &self.store.overrides);
+                        audit_classes_local(&self.classes, &cache, &self.store.live_overrides());
                     effs.push(json!({ "type": "toast", "message": "Audit complet terminé", "tone": "ok" }));
                     self.render_current_route(effs, "none");
                 }
