@@ -167,6 +167,7 @@ impl App {
     pub fn handle(&mut self, op: &str, req: &Value) -> Value {
         if let Some(n) = req["now"].as_u64() {
             self.now_ms = n;
+            self.store.clock_ms = n;
         }
         match op {
             "macros" => json!({ "ok": true, "macros": math_html::katex_macros_json() }),

@@ -16,6 +16,14 @@ import {
   setCommonHeaders,
 } from './_store.js';
 
+// Identifiants « appareil » anonymes générés côté client (st- + 64 bits aléatoires).
+// Tout autre identifiant (comptes téléphone `st-p-<sha256(tél)>`, uid Google) est dérivable
+// ou nominatif : il exige un jeton valide, sinon lecture/écriture d'un tiers possible (IDOR).
+const ANON_DEVICE_ID_RE = /^st-[0-9a-f]{16}$/;
+export function isAnonymousDeviceId(id) {
+  return typeof id === 'string' && ANON_DEVICE_ID_RE.test(id);
+}
+
 function getQueryParam(req, name) {
   if (req.query && req.query[name] !== undefined) {
     return Array.isArray(req.query[name]) ? req.query[name][0] : String(req.query[name]);
@@ -82,7 +90,8 @@ export default async function handler(req, res) {
       const rawFbToken = extractFirebaseToken(req);
       const fbUser = rawFbToken ? await verifyFirebaseIdToken(rawFbToken) : null;
       const phoneUser = fbUser ? null : await verifyStudentRequest(req);
-      const snap = await getStudentSyncSnapshot(studentId, { sincePub: since, sinceSt: stSince, fbUser, phoneUser });
+      const readableId = fbUser || phoneUser || isAnonymousDeviceId(studentId) ? studentId : '';
+      const snap = await getStudentSyncSnapshot(readableId, { sincePub: since, sinceSt: stSince, fbUser, phoneUser });
       const activeUid = fbUser?.uid || phoneUser?.uid || null;
       return res.status(200).json({
         ok: true,
@@ -150,6 +159,9 @@ export default async function handler(req, res) {
       const studentId = fbUser?.uid || phoneUser?.uid || String(body?.studentId || '').trim();
       if (!fbUser && !phoneUser && !isValidStudentId(studentId)) {
         return res.status(400).json({ ok: false, error: 'Identifiant élève invalide' });
+      }
+      if (!fbUser && !phoneUser && !isAnonymousDeviceId(studentId)) {
+        return res.status(401).json({ ok: false, error: 'Session élève expirée : reconnectez-vous pour synchroniser' });
       }
 
       const merged = await mergeStudentSync(studentId, namespaces, events, {

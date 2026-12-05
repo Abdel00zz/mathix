@@ -86,6 +86,10 @@ impl App {
         let mut effs = Vec::new();
         if ok && !req["data"].is_null() {
             let data = req["data"].clone();
+            #[cfg(feature = "admin")]
+            if self.is_admin {
+                self.store.base_hashes.insert(id.clone(), crate::store::doc_fingerprint(&data));
+            }
             self.data_cache.insert(id.clone(), data.clone());
 
             if id == "data/manifest.json" {
@@ -294,7 +298,7 @@ impl App {
                 self.admin_state.audit_running = false;
                 let cache = self.build_admin_class_cache();
                 self.admin_state.audit_reports =
-                    audit_classes_local(&self.classes, &cache, &self.store.overrides);
+                    audit_classes_local(&self.classes, &cache, &self.store.live_overrides());
                 effs.push(json!({
                     "type": "toast",
                     "message": "Audit complet terminé",

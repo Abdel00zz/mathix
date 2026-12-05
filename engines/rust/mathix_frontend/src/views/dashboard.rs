@@ -316,10 +316,28 @@ fn render_learn_tab(
             "quizSubmitted": quiz_best.is_some(),
             "exercises": store.chapter_exercises_map(class_id, ch_id),
         }));
-        let mastery_rec = mastery_res
-            .get("recommendation")
-            .and_then(Value::as_str)
-            .unwrap_or("");
+        // Répétition espacée : un chapitre réussi mais dont la rétention estimée est passée sous
+        // le seuil (ou fragilisé par des échecs récents) est signalé dans les éléments existants
+        // (étape Quiz + ligne de conseil), au lieu d'afficher « terminé » indéfiniment.
+        let review_due = store
+            .chapter_retention(class_id, ch_id)
+            .filter(|r| matches!(r.status, "a-revoir" | "fragile"));
+        // Côté élève : un conseil d'action, sans pourcentage (le chiffre exact reste côté enseignant).
+        let review_rec = review_due.as_ref().map(|r| {
+            let fragile = r.status == "fragile";
+            match (is_ar, fragile) {
+                (true, true) => "مراجعة مقترحة: أخطاء متكررة مؤخرًا، أعد قراءة الملخص ثم أعد الاختبار".to_string(),
+                (true, false) => "مراجعة مقترحة: مرّ وقت على آخر اختبار، أعد قراءة الملخص ثم أعد الاختبار".to_string(),
+                (false, true) => "Révision conseillée : erreurs récentes répétées, relis la fiche puis refais le quiz".to_string(),
+                (false, false) => "Révision conseillée : ton dernier quiz date un peu, relis la fiche puis refais le quiz pour ancrer le chapitre".to_string(),
+            }
+        });
+        let mastery_rec = review_rec.as_deref().unwrap_or_else(|| {
+            mastery_res
+                .get("recommendation")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+        });
         let has_started = rev_pct > 0 || quiz_best.is_some() || quiz_ans > 0 || ex_done > 0;
 
         let pct_res = json_engine::domain::op_chapter_pct(&json!({
@@ -418,7 +436,9 @@ fn render_learn_tab(
             if !is_auth {
                 if store.is_guest_allowed_quiz(class_id, class_doc, ch_id, q_path) {
                     let qb = quiz_best.unwrap_or(0);
-                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 {
+                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 && review_due.is_some() {
+                        ("p", "si u p", "p", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
+                    } else if qb >= 60 {
                         ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
                     } else if quiz_best.is_some() {
                         ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
@@ -441,7 +461,9 @@ fn render_learn_tab(
                 }
             } else if quiz_open {
                 let qb = quiz_best.unwrap_or(0);
-                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 {
+                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 && review_due.is_some() {
+                    ("p", "si u p", "p", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
+                } else if qb >= 60 {
                     ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
                 } else if quiz_best.is_some() {
                     ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))

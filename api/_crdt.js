@@ -346,3 +346,52 @@ export function summarizeStudent(studentId, record) {
     chapters: chapters.slice(0, 40),
   };
 }
+
+/* ── Publications Studio (`overrides`) : fusion par clé + tombstones ─────────
+ * Miroir exact de `mathix_frontend::store::merge_overrides` (Rust) :
+ *   - Last-Writer-Wins par chemin sur `publishedAt` ;
+ *   - égalité stricte : la tombstone `{ deleted: true }` l'emporte, puis le contenu
+ *     canonique le plus grand (départage stable, indépendant de l'ordre d'arrivée) ;
+ *   - les tombstones de plus de 30 jours sont purgées côté serveur.
+ * Deux postes admin qui publient des fichiers différents ne s'écrasent plus.
+ */
+export const OVERRIDE_TOMBSTONE_TTL_MS = 30 * 24 * 3600 * 1000;
+
+function canonicalStringify(v) {
+  if (Array.isArray(v)) return `[${v.map(canonicalStringify).join(',')}]`;
+  if (isPlainObject(v)) {
+    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalStringify(v[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
+export function isOverrideTombstone(v) {
+  return isPlainObject(v) && v.deleted === true;
+}
+
+export function mergeOverrides(local, remote, { now = Date.now(), pruneTombstones = true } = {}) {
+  const out = safeClone(local);
+  for (const [k, rv] of Object.entries(isPlainObject(remote) ? remote : {})) {
+    if (FORBIDDEN_KEYS.has(k) || !isPlainObject(rv)) continue;
+    const lv = out[k];
+    let takeRemote;
+    if (!isPlainObject(lv)) {
+      takeRemote = true;
+    } else {
+      const ls = Number(lv.publishedAt) || 0;
+      const rs = Number(rv.publishedAt) || 0;
+      if (rs !== ls) takeRemote = rs > ls;
+      else if (isOverrideTombstone(rv) !== isOverrideTombstone(lv)) takeRemote = isOverrideTombstone(rv);
+      else takeRemote = canonicalStringify(rv) > canonicalStringify(lv);
+    }
+    if (takeRemote) out[k] = rv;
+  }
+  if (pruneTombstones) {
+    for (const [k, v] of Object.entries(out)) {
+      if (isOverrideTombstone(v) && now - (Number(v.publishedAt) || 0) > OVERRIDE_TOMBSTONE_TTL_MS) {
+        delete out[k];
+      }
+    }
+  }
+  return out;
+}

@@ -16,6 +16,7 @@ import {
   getStudentAccountByPhone,
   isDistributedJtiRevoked,
   revokeDistributedJti,
+  rotateTokenSecret,
 } from './_store.js';
 import { sanitizeStr } from './_crdt.js';
 
@@ -103,13 +104,24 @@ function verifyScrypt(passcode, salt, expectedHex) {
   return crypto.timingSafeEqual(derived, expected);
 }
 
+// Ancienne clé dérivée de constantes publiques du dépôt : elle permettait à quiconque lit le code
+// de forger un jeton admin. Elle est désormais refusée et remplacée automatiquement.
+const LEGACY_DERIVED_SECRET = crypto
+  .createHmac('sha256', 'mathix-signing-key-v3')
+  .update(EXCLUSIVE_ADMIN_SHA256)
+  .digest('hex');
+
 async function resolveSigningSecret() {
   const envSecret = (process.env.AUTH_SECRET || '').trim();
   if (envSecret.length >= 16) return envSecret;
 
-  return getOrCreateTokenSecret(() =>
-    crypto.createHmac('sha256', 'mathix-signing-key-v3').update(EXCLUSIVE_ADMIN_SHA256).digest('hex')
-  );
+  const generate = () => crypto.randomBytes(32).toString('hex');
+  const secret = await getOrCreateTokenSecret(generate);
+  if (secret === LEGACY_DERIVED_SECRET) {
+    // Rotation unique : les sessions admin ouvertes devront se reconnecter.
+    return rotateTokenSecret(generate());
+  }
+  return secret;
 }
 
 async function issueAdminToken() {

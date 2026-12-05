@@ -13,6 +13,7 @@ pub mod helpers;
 pub mod index_stats;
 pub mod pedagogy;
 pub mod portfolio;
+pub mod retention;
 pub mod routing;
 pub mod schemas;
 pub mod studio;
@@ -62,6 +63,7 @@ pub fn dispatch(input: &str) -> String {
         "student-portfolio" => return portfolio::op_student_portfolio(&parsed).to_string(),
         "class-pilotage-sensors" => return portfolio::op_class_pilotage_sensors(&parsed).to_string(),
         "unify-admin-users" => return portfolio::op_unify_admin_users(&parsed).to_string(),
+        "retention-plan" => return retention::op_retention_plan(&parsed).to_string(),
         _ => {}
     }
 

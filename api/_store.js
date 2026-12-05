@@ -17,6 +17,7 @@ import {
   isPlainObject,
   isValidKey,
   isValidStudentId,
+  mergeOverrides,
   mergeProgress,
   sanitizeStr,
   summarizeStudent,
@@ -367,6 +368,17 @@ export async function getOrCreateTokenSecret(generatorFn) {
   return mem.tokenSecret;
 }
 
+/** Remplace la clé de signature persistée (rotation forcée d'une clé compromise). */
+export async function rotateTokenSecret(nextSecret) {
+  if (getKvConfig().enabled) {
+    await kvCmd(['SET', K_TOKEN_SECRET, nextSecret]);
+  } else if (isServiceAccountConfigured()) {
+    await patchFirestoreAdminState({ tokenSecret: nextSecret }).catch(() => {});
+  }
+  mem.tokenSecret = nextSecret;
+  return nextSecret;
+}
+
 export async function revokeDistributedJti(jti, expMs) {
   if (!getKvConfig().enabled || !jti) return;
   const ttlSec = Math.max(1, Math.ceil((expMs - Date.now()) / 1000));
@@ -501,28 +513,6 @@ export async function setNamespaceValue(ns, value, { bumpPubRev = false } = {}) 
     }
   }
   return true;
-}
-
-export async function setNamespaceKey(ns, key, value) {
-  if (!VALID_NS.has(ns) || !isValidKey(key)) return false;
-  const current = await getNamespace(ns);
-  const obj = isPlainObject(current) ? { ...current } : {};
-  if (PROGRESS_NS.has(ns) && isPlainObject(value)) {
-    obj[key] = mergeProgress(ns, obj[key], value);
-  } else {
-    obj[key] = value ?? null;
-  }
-  const bumpPubRev = ns === 'overrides' || ns === 'config';
-  return setNamespaceValue(ns, obj, { bumpPubRev });
-}
-
-export async function deleteNamespaceKey(ns, key) {
-  if (!VALID_NS.has(ns) || !isValidKey(key)) return false;
-  const current = await getNamespace(ns);
-  const obj = isPlainObject(current) ? { ...current } : {};
-  delete obj[key];
-  const bumpPubRev = ns === 'overrides' || ns === 'config';
-  return setNamespaceValue(ns, obj, { bumpPubRev });
 }
 
 /* ── Stockage Élève : Firestore direct (`students/{uid}`) + Redis hot meta ─ */
@@ -979,9 +969,13 @@ export async function mergeAdminSync({ namespaces = {}, events = [] } = {}) {
 
   if (isPlainObject(namespaces)) {
     if (isPlainObject(namespaces.overrides)) {
-      mem.namespaces.overrides = namespaces.overrides;
-      nextOverrides = namespaces.overrides;
-      if (getKvConfig().enabled) cmds.push(['SET', `${P}ns:overrides`, JSON.stringify(namespaces.overrides)]);
+      // Fusion par clé (LWW `publishedAt` + tombstones) au lieu d'un remplacement global :
+      // deux postes admin publiant des fichiers différents ne s'écrasent plus mutuellement.
+      const prevOv = await getNamespace('overrides');
+      const mergedOv = mergeOverrides(isPlainObject(prevOv) ? prevOv : {}, namespaces.overrides);
+      mem.namespaces.overrides = mergedOv;
+      nextOverrides = mergedOv;
+      if (getKvConfig().enabled) cmds.push(['SET', `${P}ns:overrides`, JSON.stringify(mergedOv)]);
       bumpPubRev = true;
       updated += 1;
     }

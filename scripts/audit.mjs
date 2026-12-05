@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scripts/audit.mjs — Audit intégral des 891 fichiers JSON de public/data/
+ * scripts/audit.mjs — Audit intégral des fichiers JSON de public/data/
  * propulsé par les moteurs Rust compilés en WebAssembly (engines/math_engine.wasm
  * et engines/json_engine.wasm) + compilation KaTeX stricte.
  */
@@ -54,7 +54,8 @@ const walk = (d) => {
 };
 walk('public/data');
 
-let jsonErrs = 0, missingImgs = 0, unclosedQ = 0, katexErrs = 0;
+let jsonErrs = 0, missingImgs = 0, unclosedQ = 0, katexErrs = 0, deadRefs = 0;
+const REF_RE = /^(?:public\/)?(data\/[^\s"]+\.(?:json|svg|png|jpe?g|webp))$/;
 
 for (const f of files) {
   let doc;
@@ -63,6 +64,12 @@ for (const f of files) {
 
   const scan = (v, p) => {
     if (typeof v === 'string') {
+      // Référence de corpus (data/…) pointant vers un fichier absent du dépôt.
+      const ref = REF_RE.exec(v.trim());
+      if (ref && !f.endsWith('offline-packs.json') && !fs.existsSync(path.join('public', ref[1]))) {
+        deadRefs++;
+        console.error('REF MORTE:', f, p, v);
+      }
       if (/^\s*\\(?:question|qst)\{/.test(v)) {
         const sp = mathWasm({ op: 'split-question', content: v });
         if (!sp?.hasQuestion) { unclosedQ++; console.error('UNCLOSED Q:', f, p); }
@@ -92,5 +99,6 @@ console.log(`  JSON invalides : ${jsonErrs}`);
 console.log(`  Images /images/* manquantes : ${missingImgs}`);
 console.log(`  \\question{} / \\qst{} non fermés : ${unclosedQ}`);
 console.log(`  Erreurs KaTeX strictes ($$ / align) : ${katexErrs}`);
-if (jsonErrs || missingImgs || unclosedQ || katexErrs) process.exit(1);
+console.log(`  Références data/… vers des fichiers absents : ${deadRefs}`);
+if (jsonErrs || missingImgs || unclosedQ || katexErrs || deadRefs) process.exit(1);
 console.log('  ✓ 100 % VALIDE');

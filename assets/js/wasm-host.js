@@ -11,6 +11,15 @@ import {
   triggerGoogleSignOut,
   writeStudentFirestoreDirect,
 } from './firebase-client.js';
+import {
+  handlePwaButton,
+  initOfflineKit,
+  outboxLoad,
+  outboxSave,
+  renderPwaBox,
+  safeLocalSet,
+  setInstallPrompt,
+} from './offline.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -63,7 +72,7 @@ const pendingNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
 let lastSettingsAuth = { googleUser: null, studentUser: null };
-let deferredInstallPrompt = null;
+let storageFullWarned = false;
 
 function syncLangControl(rootEl, lang) {
   const nextLang = lang === 'ar' ? 'ar' : 'fr';
@@ -149,8 +158,6 @@ function syncStudentDialogsLang(isAr) {
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
           pwaTitle: 'تطبيق Mathix',
-          pwaSub: 'وصول سريع وعمل دون إنترنت',
-          pwaInstall: 'تثبيت',
           backup: 'حفظ',
           restore: 'استعادة',
           sync: 'مزامنة',
@@ -184,8 +191,6 @@ function syncStudentDialogsLang(isAr) {
           freeMode: 'Accès libre',
           freeModeSub: 'Tout débloquer sans prérequis',
           pwaTitle: 'Application Mathix',
-          pwaSub: 'Accès rapide et hors ligne',
-          pwaInstall: 'Installer',
           backup: 'Sauvegarder',
           restore: 'Restaurer',
           sync: 'Synchroniser',
@@ -367,7 +372,47 @@ function queueCloudFromStorage(key, rawValue) {
   } catch {}
 }
 
+// File d'envoi persistante : la file mémoire (pendingNamespaces/pendingEvents) est recopiée dans
+// IndexedDB pour survivre à une fermeture d'onglet hors ligne ; rechargée au démarrage.
+const OUTBOX_SCOPE = IS_ADMIN ? 'admin' : 'student';
+let outboxTimerId = null;
+function persistOutbox() {
+  if (location.protocol === 'file:') return;
+  if (outboxTimerId) clearTimeout(outboxTimerId);
+  outboxTimerId = setTimeout(() => {
+    outboxTimerId = null;
+    const namespaces = Object.fromEntries(pendingNamespaces.entries());
+    const events = pendingEvents.slice(0, 20);
+    const studentId = IS_ADMIN ? '' : getEffectiveStudentId();
+    const anonymous = !IS_ADMIN && !studentToken && !getActiveGoogleUid() && /^st-[0-9a-f]{16}$/.test(studentId);
+    outboxSave(OUTBOX_SCOPE, {
+      namespaces,
+      events,
+      anonymous,
+      body: anonymous ? { scope: 'student', studentId, sincePub: 0, namespaces, events } : null,
+    }).catch(() => {});
+  }, 150);
+}
+
+async function restoreOutbox() {
+  if (location.protocol === 'file:') return;
+  const saved = await outboxLoad(OUTBOX_SCOPE).catch(() => null);
+  if (!saved) return;
+  for (const [k, v] of Object.entries(saved.namespaces || {})) {
+    if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
+  }
+  for (const ev of saved.events || []) {
+    const evKey = `${ev.at}:${ev.type}:${ev.message}`;
+    if (!sentEventKeys.has(evKey) && pendingEvents.length < 20) {
+      sentEventKeys.add(evKey);
+      pendingEvents.push(ev);
+    }
+  }
+  if (pendingNamespaces.size || pendingEvents.length) scheduleCloudPush(1200);
+}
+
 function scheduleCloudPush(delayMs = 2800) {
+  persistOutbox();
   if (pushTimerId) clearTimeout(pushTimerId);
   pushTimerId = setTimeout(() => {
     pushTimerId = null;
@@ -408,6 +453,8 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     });
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
+        // État complet conservé dans localStorage : renvoyé après reconnexion, inutile de le rejouer.
+        persistOutbox();
         if (IS_ADMIN) {
           adminToken = null;
           adminTokenExpiresAt = 0;
@@ -421,6 +468,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     const data = await res.json();
     if (typeof data.rev === 'number') lastSyncRev = Math.max(lastSyncRev, data.rev);
     if (typeof data.stRev === 'number') lastStRev = Math.max(lastStRev, data.stRev);
+    persistOutbox();
     if (!IS_ADMIN && (data.overrides || data.config || data.student)) {
       send({
         op: 'cloud-sync-apply',
@@ -450,6 +498,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     for (const ev of events) {
       if (pendingEvents.length < 20) pendingEvents.push(ev);
     }
+    persistOutbox();
     if (notifyError) {
       showToast(`Synchronisation Cloud échouée : ${err?.message || 'vérifiez la connexion'}`, 'err');
     }
@@ -1120,20 +1169,34 @@ async function runAdminUserMutate(e) {
   }
 }
 
+// Cadence adaptative : 20 s quand l'utilisateur interagit, puis 1 min après 2 min
+// d'inactivité et 3 min après 10 min (moins de requêtes et de batterie, même onglet ouvert).
+// Une écriture en attente est toujours envoyée au prochain battement.
+let lastUserActivity = Date.now();
+let heartbeatTick = 0;
+function markUserActivity() {
+  lastUserActivity = Date.now();
+}
+
 function startCloudHeartbeat() {
   if (syncPollId || location.protocol === 'file:') return;
-  // Intervalle adaptatif uniquement lorsque l'onglet est visible (0 requête en arrière-plan)
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+    window.addEventListener(type, markUserActivity, { passive: true, capture: true });
+  }
   syncPollId = setInterval(() => {
     if (document.hidden || !navigator.onLine) return;
     if (IS_ADMIN && !adminToken) return;
+    heartbeatTick += 1;
     if (IS_ADMIN && adminToken && adminTokenExpiresAt > 0 && adminTokenExpiresAt - Date.now() < 30 * 60 * 1000) {
       runAuthRefresh(false);
     }
     if (pendingNamespaces.size > 0 || pendingEvents.length > 0) {
       flushCloudPush({ keepalive: false });
-    } else {
-      pullCloudSync({ force: false, manual: false });
+      return;
     }
+    const idle = Date.now() - lastUserActivity;
+    const every = idle > 10 * 60 * 1000 ? 9 : idle > 2 * 60 * 1000 ? 3 : 1;
+    if (heartbeatTick % every === 0) pullCloudSync({ force: false, manual: false });
   }, 20000);
 }
 
@@ -2104,10 +2167,15 @@ function runEffects(effects) {
       case 'storage-set': {
         const store = e.session ? sessionStorage : localStorage;
         if (e.key === 'mathplus:muted') muted = e.value === '1';
-        try {
-          if (e.value === null || e.value === undefined) store.removeItem(e.key);
-          else store.setItem(e.key, String(e.value));
-        } catch {}
+        if (!safeLocalSet(e.key, e.value, store) && !storageFullWarned) {
+          storageFullWarned = true;
+          showToast(
+            document.documentElement.lang === 'ar'
+              ? 'ذاكرة المتصفح ممتلئة: احفظ نسخة احتياطية من تقدمك'
+              : 'Stockage du navigateur plein : faites une sauvegarde de votre progression',
+            'err'
+          );
+        }
         if (!e.session && !e.fromCloud) {
           if (channel) {
             try { channel.postMessage({ key: e.key, value: e.value }); } catch {}
@@ -2495,8 +2563,7 @@ function runEffects(effects) {
           swF.setAttribute('aria-checked', String(on));
           swF.classList.toggle('is-on', on);
         }
-        const pwaBox = document.getElementById('set-pwa-box');
-        if (pwaBox) pwaBox.hidden = !deferredInstallPrompt;
+        renderPwaBox();
         if (!dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
           dlg.showModal();
@@ -2805,15 +2872,7 @@ function bindEvents() {
 
     // PWA native install trigger inside Paramètres
     if (t.closest('#btn-pwa-install')) {
-      if (deferredInstallPrompt) {
-        const promptEv = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-        const pwaBox = document.getElementById('set-pwa-box');
-        if (pwaBox) pwaBox.hidden = true;
-        Promise.resolve(promptEv.prompt?.())
-          .then(() => promptEv.userChoice)
-          .catch(() => {});
-      }
+      handlePwaButton();
       return;
     }
 
@@ -3189,6 +3248,7 @@ function bindEvents() {
     if (document.hidden) {
       flushCloudPush({ keepalive: true });
     } else {
+      markUserActivity();
       pullCloudSync({ force: false, manual: false });
     }
   });
@@ -3228,6 +3288,8 @@ async function boot() {
   muted = storage['mathplus:muted'] === '1';
 
   bindEvents();
+  restoreOutbox();
+  if (!IS_ADMIN) initOfflineKit({ showToast });
 
   send({
     op: 'init',
@@ -3288,14 +3350,10 @@ async function boot() {
   if (!IS_ADMIN && location.protocol !== 'file:') {
     window.addEventListener('beforeinstallprompt', (ev) => {
       ev.preventDefault();
-      deferredInstallPrompt = ev;
-      const pwaBox = document.getElementById('set-pwa-box');
-      if (pwaBox) pwaBox.hidden = false;
+      setInstallPrompt(ev);
     });
     window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      const pwaBox = document.getElementById('set-pwa-box');
-      if (pwaBox) pwaBox.hidden = true;
+      setInstallPrompt(null);
       const isAr = document.documentElement.lang === 'ar';
       showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
     });

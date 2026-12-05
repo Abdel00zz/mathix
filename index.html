@@ -59,15 +59,15 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=20261203ah" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=20261203ah" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=951c8c0712" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=67a0edf43b" as="style" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=20261203ah" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=67a0edf43b" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
+  <link rel="stylesheet" crossorigin="anonymous"
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Young+Serif&family=Gloock&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Math&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" />
 
   <style>
@@ -286,9 +286,9 @@
       <div class="set-pwa-box" id="set-pwa-box" hidden>
         <div class="set-google-meta">
           <strong class="ar-auto" data-set-i18n="pwaTitle">Application Mathix</strong>
-          <small class="ar-auto" data-set-i18n="pwaSub">Accès rapide et hors ligne</small>
+          <small class="ar-auto" id="set-pwa-sub" aria-live="polite">Accès rapide et hors ligne</small>
         </div>
-        <button class="btn sm primary ar-auto" type="button" id="btn-pwa-install" data-set-i18n="pwaInstall">Installer</button>
+        <button class="btn sm primary ar-auto" type="button" id="btn-pwa-install">Installer</button>
       </div>
       <div class="set-tools-row">
         <button class="btn sm ar-auto" type="button" id="btn-exp-prog" data-set-i18n="backup">Sauvegarder</button>
@@ -399,8 +399,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=20261203ah';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=20261203ah';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=951c8c0712';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=28dc0e718e';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');
