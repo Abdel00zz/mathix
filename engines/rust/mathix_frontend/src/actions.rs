@@ -314,13 +314,11 @@ pub enum Action {
     #[cfg(feature = "admin")]
     StudioExoQHint,
     #[cfg(feature = "admin")]
-    StudioExoQCorr,
     #[cfg(feature = "admin")]
     StudioExoSqContent,
     #[cfg(feature = "admin")]
     StudioExoSqHint,
     #[cfg(feature = "admin")]
-    StudioExoSqCorr,
     #[cfg(feature = "admin")]
     StudioExoSqBareme,
     #[cfg(feature = "admin")]
@@ -703,13 +701,11 @@ impl Action {
             #[cfg(feature = "admin")]
             Self::StudioExoQHint => "studio-exo-q-hint",
             #[cfg(feature = "admin")]
-            Self::StudioExoQCorr => "studio-exo-q-corr",
             #[cfg(feature = "admin")]
             Self::StudioExoSqContent => "studio-exo-sq-content",
             #[cfg(feature = "admin")]
             Self::StudioExoSqHint => "studio-exo-sq-hint",
             #[cfg(feature = "admin")]
-            Self::StudioExoSqCorr => "studio-exo-sq-corr",
             #[cfg(feature = "admin")]
             Self::StudioExoSqBareme => "studio-exo-sq-bareme",
             #[cfg(feature = "admin")]
@@ -1092,13 +1088,11 @@ impl Action {
             #[cfg(feature = "admin")]
             "studio-exo-q-hint" => Self::StudioExoQHint,
             #[cfg(feature = "admin")]
-            "studio-exo-q-corr" => Self::StudioExoQCorr,
             #[cfg(feature = "admin")]
             "studio-exo-sq-content" => Self::StudioExoSqContent,
             #[cfg(feature = "admin")]
             "studio-exo-sq-hint" => Self::StudioExoSqHint,
             #[cfg(feature = "admin")]
-            "studio-exo-sq-corr" => Self::StudioExoSqCorr,
             #[cfg(feature = "admin")]
             "studio-exo-sq-bareme" => Self::StudioExoSqBareme,
             #[cfg(feature = "admin")]
@@ -1280,10 +1274,8 @@ impl Action {
                 | Self::StudioExoCtx
                 | Self::StudioExoQContent
                 | Self::StudioExoQHint
-                | Self::StudioExoQCorr
                 | Self::StudioExoSqContent
                 | Self::StudioExoSqHint
-                | Self::StudioExoSqCorr
                 | Self::StudioExoSqBareme
                 | Self::StudioExoQAdd
                 | Self::StudioExoQMove
@@ -1547,10 +1539,8 @@ mod tests {
         Action::StudioExoCtx,
         Action::StudioExoQContent,
         Action::StudioExoQHint,
-        Action::StudioExoQCorr,
         Action::StudioExoSqContent,
         Action::StudioExoSqHint,
-        Action::StudioExoSqCorr,
         Action::StudioExoSqBareme,
         Action::StudioExoQAdd,
         Action::StudioExoQMove,

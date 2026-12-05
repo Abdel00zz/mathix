@@ -562,13 +562,6 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   display: none;
 }
 
-#exo .exo-pop-st.is-seen i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1.5px solid light-dark(#64748b, rgba(148, 163, 184, 0.7));
-}
-
 #exo .exo-pop-st.is-ok {
   color: var(--sy-green);
 }
@@ -1343,15 +1336,20 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   margin-bottom: 0;
 }
 
+/* Barème : discret, à gauche du bouton « ? », aligné sur sa hauteur. */
 #exo .exo-q-pts {
-  display: inline-block;
-  margin-inline-start: 0.45rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: 4px;
-  background: light-dark(#f1f5f9, var(--sy-recessed));
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 0.4rem;
+  border: 1px solid light-dark(#e2e8f0, var(--sy-line));
+  border-radius: 999px;
+  background: transparent;
   color: light-dark(#64748b, var(--sy-ink-2));
-  font: 600 0.72rem/1.2 var(--mono);
-  vertical-align: middle;
+  font: 500 0.66rem/1 var(--mono);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 #exo .exo-q-actions {
@@ -3348,7 +3346,7 @@ body[data-v="quiz"] {
   #quiz .quiz-foot,
   #exo .exo-idx,
   #exo .exo-sol-btn,
-  #exo .exo-q-actions,
+  #exo .exo-q-actions:not(:has(.exo-q-pts)),
   #exo .exo-done-chip,
   #exo .no-print-other {
     display: none !important;
@@ -3498,5 +3496,151 @@ body[data-v="quiz"] {
   body[data-print-ex-mode="solutions-only"] #exo .exo-pre,
   body[data-print-ex-mode="solutions-only"] #exo .exo-qt {
     display: none !important;
+  }
+}
+
+/* ============================================================================
+   SYSTÈME VISUEL UNIFIÉ DE LA FEUILLE (écran) — sobre, académique, minimaliste
+   Une seule famille de badges (bord fin, rayon 6 px, fond transparent),
+   un seul accent (celui de la palette), des actions alignées sur une même ligne
+   de base. L'impression garde ses propres règles (section 6).
+   ============================================================================ */
+@media screen {
+  #exo {
+    --exo-badge-r: 6px;
+    --exo-badge-h: 24px;
+    --exo-badge-bd: light-dark(color-mix(in oklch, var(--sy-line) 92%, var(--sy-ink) 8%), var(--sy-line));
+  }
+
+  /* Badge « Exercice | 01 » : plat, bord fin, libellé en petites capitales. */
+  #exo .exo-title-badge {
+    height: var(--exo-badge-h);
+    border: 1px solid var(--exo-badge-bd);
+    border-radius: var(--exo-badge-r);
+    background: transparent;
+    box-shadow: none;
+  }
+  #exo .exo-badge-label {
+    padding: 0 0.6rem;
+    background: transparent;
+    color: var(--sy-ink-2);
+    font: 600 0.64rem/1 var(--f-text);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  #exo .exo-badge-num {
+    min-width: 1.9rem;
+    padding: 0 0.5rem;
+    border-inline-start: 1px solid var(--exo-badge-bd);
+    background: transparent;
+    color: var(--sy-ink);
+    font: 600 0.74rem/1 var(--mono);
+  }
+
+  /* Points de l'exercice et « Partie I » : même famille que le badge. */
+  #exo .exo-pts-tag,
+  #exo .exo-part-pill {
+    height: var(--exo-badge-h);
+    padding: 0 0.6rem;
+    border: 1px solid var(--exo-badge-bd);
+    border-radius: var(--exo-badge-r);
+    background: transparent;
+    color: var(--sy-ink-2);
+    font: 600 0.66rem/1 var(--mono);
+    letter-spacing: 0.06em;
+  }
+  #exo .exo-part-pill {
+    color: var(--sy-ink);
+    font-family: var(--f-text);
+    letter-spacing: 0.12em;
+  }
+
+  /* Difficulté : étoiles fines, or accessible. */
+  #exo .exo-stars i {
+    font-size: 0.7rem;
+    color: var(--exo-badge-bd);
+  }
+  #exo .exo-stars i.on {
+    color: var(--sy-gold);
+  }
+
+  /* Sous-questions a., b., c. : accent de la palette (plus de bleu codé en dur). */
+  #exo .exo-q::before {
+    color: var(--sy-blue);
+    font-weight: 600;
+  }
+
+  /* Ligne de question : léger retour au survol, sans bruit. */
+  #exo .exo-q {
+    border-radius: 8px;
+    transition: background-color 160ms ease;
+  }
+  #exo .exo-q:hover {
+    background: color-mix(in srgb, var(--sy-recessed) 45%, transparent);
+  }
+
+  /* Actions : Corrigé (24 px) · barème (20 px) · indice « ? » (26 px). */
+  #exo .exo-q-actions {
+    gap: 0.35rem;
+  }
+  #exo .exo-sol-btn {
+    height: var(--exo-badge-h);
+    padding: 0 0.6rem;
+    border: 1px solid var(--exo-badge-bd);
+    border-radius: var(--exo-badge-r);
+    background: transparent;
+    color: var(--sy-blue);
+    font: 600 0.72rem/1 var(--f-text);
+  }
+  #exo .exo-sol-btn:hover {
+    background: var(--sy-blue-bg);
+    border-color: color-mix(in srgb, var(--sy-blue) 45%, var(--exo-badge-bd));
+    color: var(--sy-blue);
+  }
+  #exo .exo-sol-btn[aria-expanded="true"] {
+    background: var(--sy-blue-bg);
+    border-color: color-mix(in srgb, var(--sy-blue) 55%, transparent);
+    color: var(--sy-blue);
+  }
+  #exo .exo-q-pts {
+    border-color: var(--exo-badge-bd);
+    border-radius: var(--exo-badge-r);
+  }
+  #exo .exo-idx {
+    background: transparent;
+    border-color: var(--exo-badge-bd);
+    color: var(--sy-ink-2);
+  }
+
+  #exo :is(.exo-sol-btn, .exo-idx, .exo-val, .exo-pass):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--sy-blue) 60%, transparent);
+    outline-offset: 2px;
+  }
+
+  /* Pied de feuille : accent de la palette, casse normale. */
+  #exo .exo-val {
+    border-radius: 10px;
+    background: var(--sy-blue);
+    color: var(--sy-on);
+    font: 600 0.88rem/1.1 var(--f-text);
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--sy-blue) 60%, transparent);
+  }
+  #exo .exo-val:hover {
+    background: color-mix(in oklch, var(--sy-blue) 88%, var(--sy-ink));
+    box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--sy-blue) 65%, transparent);
+  }
+  #exo .exo-val[aria-pressed="true"] {
+    background: var(--sy-green);
+    color: #ffffff;
+  }
+  #exo .exo-pass {
+    border-radius: 10px;
+    border-color: var(--exo-badge-bd);
+    background: transparent;
+    font: 600 0.88rem/1.1 var(--f-text);
+    letter-spacing: 0;
+    text-transform: none;
   }
 }

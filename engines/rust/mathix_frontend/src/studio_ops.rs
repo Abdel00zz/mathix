@@ -575,10 +575,8 @@ impl App {
             | Action::StudioExoCtx
             | Action::StudioExoQContent
             | Action::StudioExoQHint
-            | Action::StudioExoQCorr
             | Action::StudioExoSqContent
             | Action::StudioExoSqHint
-            | Action::StudioExoSqCorr
             | Action::StudioExoSqBareme => {
                 if let Some(ref mut doc) = self.studio_state.draft_doc {
                     match action {
@@ -598,15 +596,8 @@ impl App {
                                 q.insert("hint".into(), json!(value));
                             }
                         }
-                        Action::StudioExoQCorr => {
-                            let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
-                            if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
-                                q.insert("correction".into(), json!(value));
-                            }
-                        }
                         Action::StudioExoSqContent
                         | Action::StudioExoSqHint
-                        | Action::StudioExoSqCorr
                         | Action::StudioExoSqBareme => {
                             let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                             let sqi = data["sqi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
@@ -622,7 +613,6 @@ impl App {
                                 match action {
                                     Action::StudioExoSqContent => { sq.insert("content".into(), json!(value)); sq.remove("question"); }
                                     Action::StudioExoSqHint => { sq.insert("hint".into(), json!(value)); }
-                                    Action::StudioExoSqCorr => { sq.insert("correction".into(), json!(value)); }
                                     Action::StudioExoSqBareme => {
                                         if let Ok(n) = value.trim().replace(',', ".").parse::<f64>() {
                                             sq.insert("bareme".into(), json!(n));
@@ -655,7 +645,7 @@ impl App {
                                 let qs = root.entry("questions".to_string()).or_insert_with(|| json!([]));
                                 if let Some(arr) = qs.as_array_mut() {
                                     let n = arr.len() + 1;
-                                    arr.push(json!({ "id": format!("q{n}"), "content": "", "hint": "", "correction": "" }));
+                                    arr.push(json!({ "id": format!("q{n}"), "content": "", "hint": "" }));
                                 }
                             }
                         }
@@ -675,7 +665,7 @@ impl App {
                                 let sqs = q.entry("subQuestions".to_string()).or_insert_with(|| json!([]));
                                 if let Some(arr) = sqs.as_array_mut() {
                                     let sid = format!("{}", (b'a' + (arr.len() % 26) as u8) as char);
-                                    arr.push(json!({ "id": sid, "content": "", "hint": "", "correction": "" }));
+                                    arr.push(json!({ "id": sid, "content": "", "hint": "" }));
                                 }
                             }
                         }
@@ -1012,7 +1002,7 @@ impl App {
                         "topic": stopic,
                         "difficulty": "moyen",
                         "context": "",
-                        "questions": [{ "id": "q1", "content": "Énoncé de la question 1.", "hint": "", "correction": "" }]
+                        "questions": [{ "id": "q1", "content": "Énoncé de la question 1.", "hint": "" }]
                     });
                     if let Some(arr) = ex_man.as_object_mut().and_then(|m| m.entry("exercises".to_string()).or_insert_with(|| json!([])).as_array_mut()) {
                         arr.push(json!({ "id": sid, "path": spath }));

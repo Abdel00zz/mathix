@@ -64,9 +64,9 @@ fn validate_label(evaluated: Option<&str>, is_ar: bool) -> String {
                 }
             } else {
                 match code {
-                    "easy" => "FACILE",
-                    "hard" => "DIFFICILE",
-                    _ => "CORRECT",
+                    "easy" => "Facile",
+                    "hard" => "Difficile",
+                    _ => "Correct",
                 }
             };
             html! {
@@ -76,7 +76,7 @@ fn validate_label(evaluated: Option<&str>, is_ar: bool) -> String {
             .into_string()
         }
         None if is_ar => "تأكيد التمرين".into(),
-        None => "VALIDER EXERCICE".into(),
+        None => "Valider l’exercice".into(),
     }
 }
 
@@ -136,6 +136,7 @@ fn render_subquestion_row(
     st: &ExerciseState,
     prefix_num: Option<usize>,
     is_solo: bool,
+    with_corrections: bool,
 ) -> String {
     let hint_id = format!("{q_id}-hint");
     let sol_id = format!("{q_id}-sol");
@@ -168,11 +169,12 @@ fn render_subquestion_row(
         .or_else(|| sq.get("indication"))
         .and_then(Value::as_str)
         .filter(|s| !s.trim().is_empty());
+    // Corrigés : examens uniquement (les séries d'exercices n'en proposent pas).
     let corr = sq
         .get("correction")
         .or_else(|| sq.get("solution"))
         .and_then(Value::as_str)
-        .filter(|s| !s.trim().is_empty());
+        .filter(|s| with_corrections && !s.trim().is_empty());
 
     let media = &sq["media"];
     let q_body = wrap_with_media(
@@ -183,8 +185,9 @@ fn render_subquestion_row(
         base_dir,
         root_prefix,
     );
+    // Barème : petite étiquette placée dans la zone d'actions, juste avant le bouton « ? ».
     let pts_badge = pts
-        .map(|p| format!(r##"<span class="exo-q-pts">{}</span>"##, esc(&p)))
+        .map(|p| format!(r##"<span class="exo-q-pts" title="Barème">{}</span>"##, esc(&p)))
         .unwrap_or_default();
 
     let hint_open = st.all_hints ^ st.open_hints.contains(&hint_id);
@@ -197,6 +200,7 @@ fn render_subquestion_row(
             r##"<button type="button" class="exo-sol-btn" {act_sol} data-target="{sol_id}" aria-expanded="{sol_open}" aria-controls="{sol_id}">Corrigé</button>"##
         ));
     }
+    acts.push_str(&pts_badge);
     if hint.is_some() {
         let act_hint = data_action(Action::ExoToggleHint);
         let h_lbl = if hint_open {
@@ -211,7 +215,8 @@ fn render_subquestion_row(
 
     let has_acts = !acts.is_empty();
     let acts_html = if has_acts {
-        format!(r##"<div class="exo-q-actions no-print">{acts}</div>"##)
+        // Pas de « no-print » : le barème reste imprimé, les boutons sont masqués par la feuille d'impression.
+        format!(r##"<div class="exo-q-actions">{acts}</div>"##)
     } else {
         String::new()
     };
@@ -254,7 +259,7 @@ fn render_subquestion_row(
     format!(
         r##"<li class="{q_cls}">
           {num_slot}
-          <div class="exo-qt">{q_body}{pts_badge}</div>
+          <div class="exo-qt">{q_body}</div>
           {acts_html}
           {hint_html}
           {sol_html}
@@ -284,6 +289,7 @@ fn render_exercise_parts(
     base_dir: &str,
     root_prefix: &str,
     st: &ExerciseState,
+    with_corrections: bool,
 ) -> String {
     let mut parts_html = String::new();
     let partie_total = questions
@@ -385,7 +391,7 @@ fn render_exercise_parts(
                 .get("correction")
                 .or_else(|| p.get("solution"))
                 .and_then(Value::as_str)
-                .filter(|s| !s.trim().is_empty());
+                .filter(|s| with_corrections && !s.trim().is_empty());
             let parent_media = &p["media"];
 
             let mut sub_html = String::new();
@@ -400,6 +406,7 @@ fn render_exercise_parts(
                     st,
                     None,
                     false,
+                    with_corrections,
                 ));
             }
 
@@ -484,6 +491,7 @@ fn render_exercise_parts(
                 st,
                 Some(q_num),
                 true,
+                with_corrections,
             );
             parts_html.push_str(&format!(
                 r##"<li class="exo-part is-q is-direct" data-qnum="{q_num}">
@@ -572,6 +580,7 @@ fn render_exo_options_menu(
     store: &Store,
     _is_dark: bool,
     show_content_actions: bool,
+    show_corrections: bool,
 ) -> String {
     let is_ar = store.is_ar();
     let disp_lbl = if is_ar { "العرض" } else { "Affichage" };
@@ -623,9 +632,11 @@ fn render_exo_options_menu(
             }
             @if show_content_actions {
                 hr class="les-menu__sep";
-                button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoToggleAllSols.as_str()) {
-                    (PreEscaped(ico_eye))
-                    span { (sols_lbl) }
+                @if show_corrections {
+                    button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoToggleAllSols.as_str()) {
+                        (PreEscaped(ico_eye))
+                        span { (sols_lbl) }
+                    }
                 }
                 button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoToggleAllHints.as_str()) {
                     (PreEscaped(ico_sp))
@@ -678,7 +689,7 @@ pub fn render_exercise_list(
     let ico_more = icon("more-vertical", 17, "");
     let ico_calc = icon("calculator", 26, "");
     let title_html = render_inline_title(chapter_title);
-    let menu_html = render_exo_options_menu(&ExerciseState::default(), store, is_dark, false);
+    let menu_html = render_exo_options_menu(&ExerciseState::default(), store, is_dark, false, false);
 
     html! {
         main class="page-main page-main--exo" id="exo" data-paper="seyes" {
@@ -770,8 +781,6 @@ pub fn render_exercise_detail(
             format!(r##"<span class="exo-pop-st is-{cls}" title="Validé · {lbl}" aria-label="Validé ({lbl})">✓</span>"##)
         } else if is_cur {
             r##"<span class="exo-pop-st is-cur" title="En cours" aria-label="En cours"><i></i></span>"##.into()
-        } else if item_saved.and_then(|s| s["correctionsViewed"].as_bool()).unwrap_or(false) {
-            r##"<span class="exo-pop-st is-seen" title="Corrigé consulté" aria-label="Corrigé consulté"><i></i></span>"##.into()
         } else {
             r##"<span class="exo-pop-st is-idle" aria-hidden="true"></span>"##.into()
         };
@@ -846,7 +855,7 @@ pub fn render_exercise_detail(
             esc_attr(class_id),
             esc_attr(chapter_id),
             url_encode(next["path"].as_str().unwrap_or("")),
-            if is_ar { "التالي" } else { "PASSER" }
+            if is_ar { "التالي" } else { "Passer" }
         ),
         None => format!(
             r##"<a class="exo-pass ar-auto" href="#/eleve/{}">{}</a>"##,
@@ -880,7 +889,7 @@ pub fn render_exercise_detail(
     };
 
     let qs = exercise["questions"].as_array().cloned().unwrap_or_default();
-    let parts_html = render_exercise_parts(&qs, done, "ex0", &base_dir, root_prefix, st);
+    let parts_html = render_exercise_parts(&qs, done, "ex0", &base_dir, root_prefix, st, false);
 
     let foot_status = if let Some(code) = ev_code {
         let lbl = if is_ar {
@@ -932,7 +941,7 @@ pub fn render_exercise_detail(
         format!("Progression de la série : {done_count}/{total} ({pct}%)")
     };
     let rp_html = render_exo_progress_bar(pct, &prog_lbl);
-    let menu_html = render_exo_options_menu(st, store, is_dark, true);
+    let menu_html = render_exo_options_menu(st, store, is_dark, true, false);
     let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
 
     format!(
@@ -1116,7 +1125,7 @@ pub fn render_exam_detail(
         };
 
         let qs = ex["questions"].as_array().cloned().unwrap_or_default();
-        let parts_html = render_exercise_parts(&qs, done, &format!("exam-{i}"), &base_dir, root_prefix, st);
+        let parts_html = render_exercise_parts(&qs, done, &format!("exam-{i}"), &base_dir, root_prefix, st, true);
 
         let foot_status = if let Some(code) = ev_code {
             format!("Validé ({}).", eval_label(code).0)
@@ -1126,7 +1135,7 @@ pub fn render_exam_detail(
 
         let next_btn = if i + 1 < exercises.len() {
             format!(
-                r##"<button type="button" class="exo-pass" {} data-ex-i="{}">PASSER</button>"##,
+                r##"<button type="button" class="exo-pass" {} data-ex-i="{}">Exercice suivant</button>"##,
                 data_action(Action::ExamJump),
                 i + 1
             )
@@ -1194,7 +1203,7 @@ pub fn render_exam_detail(
         format!("Progression de l’épreuve : {done_count}/{total} ({pct}%)")
     };
     let rp_html = render_exo_progress_bar(pct, &prog_lbl);
-    let menu_html = render_exo_options_menu(st, store, is_dark, true);
+    let menu_html = render_exo_options_menu(st, store, is_dark, true, true);
     let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
 
     format!(
@@ -1306,7 +1315,7 @@ mod tests {
         assert!(html.contains(r#"<ol class="exo-qs">"#), "single subquestion under heading should still show letter 'a'");
         assert!(html.contains("Tracer la courbe."));
         assert!(html.contains(r#"class="exo-idx""#));
-        assert!(html.contains("VALIDER EXERCICE"));
+        assert!(html.contains("Valider l’exercice"));
         assert!(html.contains(r#"<header class="top no-print">"#), "expected unified .top navbar");
         assert!(html.contains(r##"<a class="ib" href="#/eleve/2eme-bac-sc-math""##), "expected unified .ib back button");
         assert!(html.contains(r#"<span class="exo-top-idx">3</span>"#));
@@ -1374,7 +1383,7 @@ mod tests {
             "",
         );
         assert!(!html.contains("exo-pop-item is-locked"));
-        assert!(html.contains("PASSER"));
+        assert!(html.contains(">Passer<"));
         assert!(html.contains("p2.json"));
     }
 
@@ -1419,12 +1428,38 @@ mod tests {
             "",
         );
         assert!(html.contains("3 pts"), "expected exercise total points");
-        assert!(html.contains(r#"<span class="exo-q-pts">1.25 pts</span>"#), "expected bareme 1.25 pts: {html}");
-        assert!(html.contains(r#"<span class="exo-q-pts">0.5 pt</span>"#), "expected bareme 0.5 pt: {html}");
+        assert!(html.contains(r#"<span class="exo-q-pts" title="Barème">1.25 pts</span>"#), "expected bareme 1.25 pts: {html}");
+        assert!(html.contains(r#"<span class="exo-q-pts" title="Barème">0.5 pt</span>"#), "expected bareme 0.5 pt: {html}");
+        // Le barème est dans la zone d'actions, juste avant le bouton « ? » (et non dans l'énoncé).
+        assert!(
+            html.contains(r#"<span class="exo-q-pts" title="Barème">0.5 pt</span><button type="button" class="exo-idx""#),
+            "barème must sit right before the hint button: {html}"
+        );
+        assert!(!html.contains(r#"Distance.<span class="exo-q-pts""#));
         assert!(html.contains("Corrigé"), "expected Corrigé button when correction exists");
         assert!(!html.contains("exo-done-chip"), "top Valide badge should not be rendered");
         assert!(html.contains(r#"class="exo-sheet-print no-print""#));
         assert!(!html.contains("exo-sheet-print__lbl"), "print button must be icon-only without text label");
+    }
+
+    #[test]
+    fn exercise_series_never_render_corrections() {
+        let man = json!({ "title": "Suites", "exercises": [{ "id": "e1", "number": 1, "path": "p1.json" }] });
+        let ex1 = json!({
+            "id": "e1",
+            "number": 1,
+            "questions": [{
+                "content": "Calculer $1+1$.",
+                "hint": "Additionner.",
+                "correction": "\\method Somme.",
+                "subQuestions": [{ "id": "a", "content": "Puis $2+2$.", "correction": "4" }]
+            }]
+        });
+        let html = render_exercise_detail("c", "ch", "p1.json", &ex1, &man, &ExerciseState::default(), &Store::new(), false, "");
+        assert!(!html.contains("exo-sol-btn"), "no Corrigé button in exercise series: {html}");
+        assert!(!html.contains("exo-sol-panel"), "no correction panel in exercise series");
+        assert!(!html.contains("Afficher les corrigés"), "no « show all corrections » menu item");
+        assert!(html.contains("exo-idx"), "hint button stays");
     }
 
     #[test]
@@ -1460,7 +1495,7 @@ mod tests {
         assert!(!html.contains("les-theme-seg"), "theme selector must not be shown in Exercise options menu");
         assert!(!html.contains("exo-done-chip"), "top Valide badge must remain absent");
         assert!(!html.contains("✓ FACILE"), "validate button must use Phosphor check icon without text checkmark");
-        assert!(html.contains("<span>FACILE</span>"));
+        assert!(html.contains("<span>Facile</span>"));
 
         let xss_list = render_exercise_list(
             "c\" onclick=\"alert(1)",
