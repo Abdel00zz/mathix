@@ -127,6 +127,8 @@
   --exo-max: clamp(760px, 68vw, 1080px);
   --wide-max: clamp(980px, 78vw, 1340px);
   --space-y: 1;
+  /* 0 en clair, 1 en sombre : pour les valeurs non colorées (opacité…), que light-dark() ne gère pas. */
+  --dark: 0;
 
   /* ── Layout & couches ─────────────────────────────────────────────────── */
   --z-sidebar: 5;
@@ -306,6 +308,7 @@
     --bg-glow-1: rgba(66, 85, 255, 0.12);
     --bg-glow-2: rgba(255, 205, 31, 0.04);
     --bg-glow-3: rgba(60, 207, 207, 0.04);
+    --dark: 1;
     color-scheme: dark;
   }
   :root:not([data-theme="light"])[data-palette="mineral"] {
@@ -383,6 +386,7 @@
 }
 
 :root[data-theme="dark"] {
+  --dark: 1;
   --bg: #0a092d;
   --surface-recessed: #131438;
   --surface: #1b1e47;
@@ -481,6 +485,14 @@
   --ok: #9ec086;
   --ring: oklch(67% 0.148 35 / 0.28);
   --scrim: oklch(8% 0.014 154 / 0.64);
+}
+
+/* Lueurs d'arrière-plan dérivées de la palette active (Atelier, Minéral, Manuscrit), en clair
+   comme en sombre : sans cela, les lueurs indigo/or de la palette par défaut s'appliquaient. */
+:root[data-palette] {
+  --bg-glow-1: color-mix(in oklch, var(--accent) calc(4% + 7% * var(--dark)), transparent);
+  --bg-glow-2: color-mix(in oklch, var(--gold) calc(3.5% + 0.5% * var(--dark)), transparent);
+  --bg-glow-3: color-mix(in oklch, var(--ok) calc(3.5% + 0.5% * var(--dark)), transparent);
 }
 
 .t-mono { font-family: var(--mono); }

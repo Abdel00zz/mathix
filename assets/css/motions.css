@@ -8,7 +8,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: light-dark(0.46, 0.34);
+  opacity: calc(0.46 - 0.12 * var(--dark));
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .41 0 0 0 0 .46 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -72,11 +72,11 @@ body:is([data-v="learn"], [data-v="classes"], [data-v="admin"], [data-v="exo"], 
 }
 
 body:is([data-v="les"], [data-v="quiz"]) .paint {
-  opacity: light-dark(0.72, 0.48);
+  opacity: calc(0.72 - 0.24 * var(--dark));
 }
 
 body:is([data-v="exo"], [data-v="exo-list"]) .paint {
-  opacity: light-dark(0.28, 0.42);
+  opacity: calc(0.28 + 0.14 * var(--dark));
 }
 
 @media print {
