@@ -194,17 +194,17 @@ d'accents simultanés (voir §3.2).
 
 | Priorité | Action | Effort |
 |---|---|---|
-| P0 | Logo de connexion : committer l'image ou revenir au mot-symbole texte | 15 min |
-| P0 | « Accéder sans compte » en bouton secondaire lisible | 15 min |
-| P0 | Or et vert de la palette par défaut au niveau AA | 15 min |
-| P0 | « Bonjour : » → « Bonjour » / « Bonjour Prénom » ; retirer les deux-points des titres | 30 min |
-| P1 | Échelle typographique en `rem` + planchers 13/14 px ; cibles tactiles 44 px | 1 j |
-| P1 | Réduire à 4 familles de polices (+ Caveat optionnelle) | 0,5 j |
-| P1 | Fond de connexion adouci ; `.paint` figé sur mobile | 0,5 j |
-| P2 | Renommer la palette « Quizlet », accent de marque propre (rouge α) | 1 j |
+| P0 | ✅ Logo de connexion : repli automatique sur le mot-symbole texte si l'image échoue | fait |
+| P0 | « Accéder sans compte » : style conservé à la demande | — |
+| P0 | ✅ Or `#9a6a00` (4,7:1) et vert `#0f7a57` (5,3:1) | fait |
+| P0 | ✅ « Bonjour » / « Bonjour Prénom », « Programme », titres de Paramètres sans deux-points | fait |
+| P1 | ✅ partiel : textes < 12 px du tableau de bord 109 → 15, cibles tactiles < 40 px 36 → 5 ; 🔜 échelle en `rem` globale | 1 j |
+| P1 | ✅ partiel : Gloock (jamais rendue) et « G2 Curve » (inexistante) retirées ; 🔜 unifier fiches/exercices | 0,5 j |
+| P1 | ✅ Anneaux de connexion adoucis derrière le formulaire, confettis réduits de moitié, halos figés sur mobile | fait |
+| P2 | ✅ Palette renommée « Cobalt » (identifiant interne inchangé) ; 🔜 accent de marque propre | 1 j |
 | P2 | Remplacer les couleurs codées en dur par des jetons ; pastilles de langue sur l'accent | 1–2 j |
 | P2 | Ne plus changer de palette selon la langue | 1 h |
-| P3 | Monogramme α (icônes 192/512/maskable), image de partage 1200×630 FR/AR | 1 j (design) |
+| P3 | ✅ Icône *maskable* dédiée (`icon-maskable-512.png`, zone sûre respectée), `theme_color` aligné ; 🔜 monogramme α, image de partage 1200×630 | 1 j (design) |
 | P3 | Unifier les blocs sombres dupliqués ; plafonner les rayons (6 valeurs) et ombres (4 niveaux) | 1 j |
 
 Indicateurs de dette visuelle mesurés aujourd'hui (à suivre) : 130 tailles de police, 47 rayons

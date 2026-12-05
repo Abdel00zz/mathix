@@ -5,7 +5,7 @@ use maud::{html, PreEscaped};
 use serde_json::Value;
 
 use crate::actions::Action;
-use crate::html::{icon, lang_selector_capsule, theme_toggle_button};
+use crate::html::{brand_wordmark_html, icon, lang_selector_capsule, theme_toggle_button};
 use crate::models::ClassEntry;
 use crate::store::Store;
 
@@ -268,6 +268,8 @@ pub fn render_login_screen(
                             width="2000"
                             height="676"
                             decoding="async";
+                        // Repli : mot-symbole texte (Fraunces + α) si l'image ne se charge pas.
+                        (PreEscaped(brand_wordmark_html("")))
                     }
                 }
                 @if is_ar {

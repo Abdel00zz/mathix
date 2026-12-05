@@ -71,6 +71,16 @@ body:is([data-v="learn"], [data-v="classes"], [data-v="admin"], [data-v="exo"], 
   animation-delay: -14s;
 }
 
+/* Mobiles : halos figés et flou réduit (le flou animé de grande surface coûte batterie et fluidité). */
+@media (max-width: 720px) {
+  .paint::before,
+  .paint::after {
+    animation: none;
+    filter: blur(56px);
+    will-change: auto;
+  }
+}
+
 body:is([data-v="les"], [data-v="quiz"]) .paint {
   opacity: calc(0.72 - 0.24 * var(--dark));
 }

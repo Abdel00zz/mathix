@@ -1300,7 +1300,7 @@ body[data-has-sb="0"] .sb {
   display: flex;
   align-items: center;
   gap: 5px;
-  font: 500 11px/1 var(--mono);
+  font: 500 12px/1 var(--mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   transition: color 160ms ease;
@@ -1411,13 +1411,13 @@ body[data-has-sb="0"] .sb {
 .stp .tx { flex: 1; min-width: 0; }
 .stp b {
   display: block;
-  font: 600 12.6px/1.28 var(--sans);
+  font: 600 13.5px/1.28 var(--sans);
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 .stp small {
   display: block;
-  font: 500 10.8px/1.3 var(--sans);
+  font: 500 12px/1.3 var(--sans);
   color: var(--muted);
   transition: color 160ms ease;
 }
@@ -1431,8 +1431,8 @@ body[data-has-sb="0"] .sb {
 /* ── Boutons d'action d'étape éditoriaux (pilule fine compacte) ─ */
 .stp-btn {
   flex: none;
-  height: 26px;
-  padding: 0 11px;
+  height: 28px;
+  padding: 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1441,7 +1441,7 @@ body[data-has-sb="0"] .sb {
   border: 1px solid color-mix(in srgb, var(--accent) 56%, var(--line));
   background: color-mix(in srgb, var(--accent) 10%, var(--paper));
   color: var(--accent);
-  font: 600 11.2px/1 var(--sans);
+  font: 600 12.5px/1 var(--sans);
   letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
@@ -2221,10 +2221,8 @@ button.it:active {
   line-height: 1.35;
   text-transform: uppercase;
 }
-#set .set-sec-lbl::after,
 #set .set-toggle-title::after,
-#set .fld > span::after,
-#set .set-google-meta > strong::after {
+#set .fld > span::after {
   content: ":";
   margin-inline-start: 0.16em;
   letter-spacing: normal;
@@ -2592,7 +2590,7 @@ body[data-v="admin"] .close-x:hover:not(:disabled) svg {
     min-height: 36px;
   }
   .stp-btn {
-    min-height: 30px;
+    min-height: 40px;
   }
   .ib {
     min-width: 36px;
@@ -2738,14 +2736,14 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
     line-height: 1.25;
   }
   .stp small {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.32;
   }
   .stp-btn {
-    min-height: 30px;
+    min-height: 40px;
     height: auto;
-    padding: 4px 10px;
-    font-size: 11.2px;
+    padding: 4px 14px;
+    font-size: 12.5px;
   }
   .stp-lock-tag {
     height: 23px;
@@ -3112,8 +3110,11 @@ body[data-v="login"] .sheet {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.2;
+  opacity: 0.13;
   mix-blend-mode: multiply;
+  /* Motif plus présent sur le pourtour, apaisé derrière le formulaire. */
+  -webkit-mask-image: radial-gradient(ellipse 46% 56% at 50% 52%, rgba(0, 0, 0, 0.35) 0%, #000 100%);
+  mask-image: radial-gradient(ellipse 46% 56% at 50% 52%, rgba(0, 0, 0, 0.35) 0%, #000 100%);
   background-color: transparent;
   background-image:
     radial-gradient(#00d936 28.5em, #0000 calc(28.5em + 1px)),
@@ -3131,7 +3132,7 @@ body[data-v="login"] .sheet {
   background-blend-mode: lighten;
 }
 :root[data-theme="dark"] .login-screen::before {
-  opacity: 0.24;
+  opacity: 0.16;
   mix-blend-mode: screen;
   background-image:
     radial-gradient(#22ff77 28.5em, #0000 calc(28.5em + 1px)),
@@ -3141,7 +3142,7 @@ body[data-v="login"] .sheet {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .login-screen::before {
-    opacity: 0.24;
+    opacity: 0.16;
     mix-blend-mode: screen;
     background-image:
       radial-gradient(#22ff77 28.5em, #0000 calc(28.5em + 1px)),
@@ -3236,7 +3237,7 @@ body[data-v="login"] .sheet {
   border-radius: 20px;
   /* Fond peint Houdini paint(fleck) étendu à toute la zone de connexion */
   --fleck-seed: 123456;
-  --fleck-count: 340;
+  --fleck-count: 160;
   --fleck-size-base: 5px;
   --fleck-color-1: #ffb5d7;
   --fleck-color-2: #a6bfeb;
@@ -3265,7 +3266,7 @@ body[data-v="login"] .sheet {
 }
 :root[data-theme="dark"] .login-card {
   --fleck-seed: 123453;
-  --fleck-count: 360;
+  --fleck-count: 170;
   --fleck-size-base: 4.5px;
   --fleck-color-1: #e8ad3c;
   --fleck-color-2: #a96c1a;
@@ -3291,7 +3292,7 @@ body[data-v="login"] .sheet {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .login-card {
     --fleck-seed: 123453;
-    --fleck-count: 360;
+    --fleck-count: 170;
     --fleck-size-base: 4.5px;
     --fleck-color-1: #e8ad3c;
     --fleck-color-2: #a96c1a;
@@ -3352,6 +3353,10 @@ body[data-v="login"] .sheet {
   user-select: none;
   -webkit-user-drag: none;
 }
+/* Repli du logo de connexion : le mot-symbole texte n'apparaît que si l'image échoue. */
+.login-wordmark--img .mx-wordmark { display: none; line-height: 1; }
+.login-wordmark--img.is-img-broken .login-logo-img { display: none; }
+.login-wordmark--img.is-img-broken .mx-wordmark { display: inline-flex; }
 :root[data-theme="dark"] .login-logo-img {
   filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.04);
 }
@@ -3595,7 +3600,7 @@ body[data-v="login"] .sheet {
 /* ── Mode « Créer un compte » : palettes Ship Of Fools (blue en clair, grunge en sombre) + textes noir foncé moderne ── */
 .login-card[data-mode="register"] {
   --fleck-seed: 123449;
-  --fleck-count: 580;
+  --fleck-count: 300;
   --fleck-size-base: 4px;
   --fleck-color-1: #0193c1;
   --fleck-color-2: #74d8e6;
@@ -3624,7 +3629,7 @@ body[data-v="login"] .sheet {
 }
 :root[data-theme="dark"] .login-card[data-mode="register"] {
   --fleck-seed: 123448;
-  --fleck-count: 580;
+  --fleck-count: 300;
   --fleck-size-base: 4px;
   --fleck-color-1: #000001;
   --fleck-color-2: #171920;
@@ -3654,7 +3659,7 @@ body[data-v="login"] .sheet {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .login-card[data-mode="register"] {
     --fleck-seed: 123448;
-    --fleck-count: 580;
+    --fleck-count: 300;
     --fleck-size-base: 4px;
     --fleck-color-1: #000001;
     --fleck-color-2: #171920;
@@ -3919,5 +3924,5 @@ input[type="reset"],
 .btn,
 .tabs a,
 [role="tab"] {
-  font-family: "G2 Curve Premium Edition", var(--sans);
+  font-family: var(--sans);
 }

@@ -1369,8 +1369,9 @@ fn dashboard_places_theme_toggle_next_to_changer() {
     assert!(html.contains(&data_action(Action::ToggleTheme)));
     assert!(!html.contains(r#"class="hero-switch""#));
     assert!(!html.contains(&data_action(Action::ToggleLang)));
-    assert!(html.contains("Bonjour :"));
-    assert!(html.contains("Programme :"));
+    // Titres sans deux-points (typographie française) ; « Bonjour » seul sans prénom.
+    assert!(html.contains(">Bonjour") && !html.contains("Bonjour :"));
+    assert!(html.contains(">Programme<") && !html.contains("Programme :"));
 
     // Language & class switching happen through the Paramètres modal in session
     let os = app.handle("event", &json!({ "action": "open-settings", "data": {}, "now": 1150 }));
@@ -1379,8 +1380,8 @@ fn dashboard_places_theme_toggle_next_to_changer() {
     let lang_res = app.handle("event", &json!({ "action": "set-lang", "value": "ar", "data": {}, "now": 1200 }));
     let ar_html = lang_res["effects"].as_array().unwrap().iter()
         .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
-    assert!(ar_html.contains("مرحباً :"));
-    assert!(ar_html.contains("البرنامج الدراسي :"));
+    assert!(ar_html.contains("مرحباً") && !ar_html.contains("مرحباً :"));
+    assert!(ar_html.contains("البرنامج الدراسي") && !ar_html.contains("البرنامج الدراسي :"));
     // Redundant set-lang to the already-active language is a clean no-op
     let noop_lang = app.handle("event", &json!({ "action": "set-lang", "value": "ar", "data": {}, "now": 1210 }));
     assert!(noop_lang["effects"].as_array().unwrap().is_empty());

@@ -1178,6 +1178,15 @@ function markUserActivity() {
   lastUserActivity = Date.now();
 }
 
+// Logo de connexion : bascule sur le mot-symbole texte si l'image est absente ou en erreur.
+function markBrokenLoginLogo(root = document) {
+  for (const img of root.querySelectorAll('.login-logo-img')) {
+    const flag = () => img.closest('.login-wordmark--img')?.classList.add('is-img-broken');
+    if (img.complete && img.naturalWidth === 0) flag();
+    else img.addEventListener('error', flag, { once: true });
+  }
+}
+
 function startCloudHeartbeat() {
   if (syncPollId || location.protocol === 'file:') return;
   for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
@@ -2002,6 +2011,7 @@ function runEffects(effects) {
           hydrateMath(target);
           syncPill();
           syncLessonScrollUI();
+          markBrokenLoginLogo(target);
         };
         const navKind = e.navKind || e.transition || 'none';
         const navDir = e.navDir || '';
