@@ -426,10 +426,14 @@ impl App {
         let Some(tid) = theme.filter(|s| !s.is_empty()) else { return };
         let Some(doc) = self.get_doc(path) else { return };
         if let Some(exs) = doc.get("exercises").and_then(Value::as_array) {
-            if let Some(idx) = exs
+            // Priorité à l'exercice dont c'est le thème principal ; à défaut, un sous-thème.
+            let primary = exs
                 .iter()
-                .position(|e| crate::views::dashboard::exercise_matches_theme(e, tid))
-            {
+                .position(|e| e.get("theme").and_then(Value::as_str) == Some(tid));
+            if let Some(idx) = primary.or_else(|| {
+                exs.iter()
+                    .position(|e| crate::views::dashboard::exercise_matches_theme(e, tid))
+            }) {
                 self.exo_state.active_exam_idx = idx;
                 if idx > 0 {
                     effs.push(json!({ "type": "scroll-to", "selector": format!("#exo-sheet-{idx}") }));

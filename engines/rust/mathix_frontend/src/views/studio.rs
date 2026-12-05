@@ -12,7 +12,7 @@ use serde_json::{json, Map, Value};
 use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, icon, search_matches};
 use crate::math_html::{
-    render_inline_title, render_math, render_structured_solution, resolve_media_src,
+    render_inline_title, render_math, resolve_media_src,
     wrap_with_media,
 };
 use crate::router::build_student_href_for_path;
@@ -1295,13 +1295,9 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
             .filter_map(|(qi, q)| {
                 let content = q["content"].as_str().or_else(|| q["question"].as_str()).unwrap_or("");
                 let hint = q["hint"].as_str().unwrap_or("");
-                let corr = q["correction"].as_str().or_else(|| q["solution"].as_str()).unwrap_or("");
-                if !sq.is_empty() && !search_matches(content, sq) && !search_matches(corr, sq) {
+                if !sq.is_empty() && !search_matches(content, sq) {
                     let sub_hit = q["subQuestions"].as_array().map(|a| {
-                        a.iter().any(|s| {
-                            search_matches(s["content"].as_str().unwrap_or(""), sq)
-                                || search_matches(s["correction"].as_str().unwrap_or(""), sq)
-                        })
+                        a.iter().any(|s| search_matches(s["content"].as_str().unwrap_or(""), sq))
                     }).unwrap_or(false);
                     if !sub_hit {
                         return None;
@@ -1322,7 +1318,6 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                                 let sid = sq_item["id"].as_str().unwrap_or("");
                                 let sc = sq_item["content"].as_str().or_else(|| sq_item["question"].as_str()).unwrap_or("");
                                 let sh = sq_item["hint"].as_str().or_else(|| sq_item["indication"].as_str()).unwrap_or("");
-                                let sk = sq_item["correction"].as_str().or_else(|| sq_item["solution"].as_str()).unwrap_or("");
                                 let bar = sq_item["bareme"]
                                     .as_f64()
                                     .map(|n| format!("{n}"))
@@ -1352,18 +1347,15 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                                       <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:56px" rows="2" {act_sc} data-qi="{qi}" data-sqi="{sqi}">{sc_e}</textarea></label>
                                       {sq_m_thumbs}
                                       <label class="fld">Indice<textarea class="st-json-ta" style="min-height:46px" rows="2" {act_sh} data-qi="{qi}" data-sqi="{sqi}">{sh_e}</textarea></label>
-                                      <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:68px" rows="2" {act_sk} data-qi="{qi}" data-sqi="{sqi}">{sk_e}</textarea></label>
                                     </div>"##,
                                     act_sb = data_action(Action::StudioExoSqBareme),
                                     act_sd = data_action(Action::StudioExoSqDel),
                                     act_sc = data_action(Action::StudioExoSqContent),
                                     act_sh = data_action(Action::StudioExoSqHint),
-                                    act_sk = data_action(Action::StudioExoSqCorr),
                                     lbl_e = esc(&lbl),
                                     bar_a = esc_attr(&bar),
                                     sc_e = esc(sc),
                                     sh_e = esc(sh),
-                                    sk_e = esc(sk),
                                     ico_del = icon("trash", 12, ""),
                                 )
                             })
@@ -1388,19 +1380,16 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                       <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:64px" rows="2" {act_qc} data-qi="{qi}">{}</textarea></label>
                       {q_m_thumbs}
                       <label class="fld">Indice<textarea class="st-json-ta" style="min-height:48px" rows="2" {act_qh} data-qi="{qi}">{}</textarea></label>
-                      <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:76px" rows="3" {act_qk} data-qi="{qi}">{}</textarea></label>
                       {sq_html}
                     </div>"##,
                     qi + 1,
                     esc(content),
                     esc(hint),
-                    esc(corr),
                     act_qm = data_action(Action::StudioExoQMove),
                     act_sa = data_action(Action::StudioExoSqAdd),
                     act_qd = data_action(Action::StudioExoQDel),
                     act_qc = data_action(Action::StudioExoQContent),
                     act_qh = data_action(Action::StudioExoQHint),
-                    act_qk = data_action(Action::StudioExoQCorr),
                     ico_u = icon("chevron-up", 13, ""),
                     ico_d = icon("chevron-down", 13, ""),
                     ico_p = icon("plus", 12, ""),
@@ -1579,15 +1568,6 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                 } else {
                     c_html
                 };
-                let corr = q["correction"].as_str().or_else(|| q["solution"].as_str()).unwrap_or("");
-                let corr_h = if corr.is_empty() {
-                    String::new()
-                } else {
-                    format!(
-                        r##"<div class="exo-corr" style="margin-top:8px">{}</div>"##,
-                        render_structured_solution(corr)
-                    )
-                };
                 let sqs_h: String = q["subQuestions"]
                     .as_array()
                     .map(|arr| {
@@ -1607,17 +1587,8 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                                 } else {
                                     sc_html
                                 };
-                                let sk = sq["correction"].as_str().or_else(|| sq["solution"].as_str()).unwrap_or("");
-                                let sk_h = if sk.is_empty() {
-                                    String::new()
-                                } else {
-                                    format!(
-                                        r##"<div class="exo-corr" style="margin-top:6px">{}</div>"##,
-                                        render_structured_solution(sk)
-                                    )
-                                };
                                 format!(
-                                    r##"<div style="margin-top:8px;padding-left:12px;border-left:2px solid var(--line)"><strong>{lbl_e}</strong> {sc_w}{sk_h}</div>"##,
+                                    r##"<div style="margin-top:8px;padding-left:12px;border-left:2px solid var(--line)"><strong>{lbl_e}</strong> {sc_w}</div>"##,
                                     lbl_e = esc(&lbl),
                                 )
                             })
@@ -1625,7 +1596,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                     })
                     .unwrap_or_default();
                 format!(
-                    r##"<div class="blk" data-k="e"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{c_wrapped}{corr_h}{sqs_h}</div></div>"##,
+                    r##"<div class="blk" data-k="e"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{c_wrapped}{sqs_h}</div></div>"##,
                     i + 1,
                 )
             })
