@@ -1,18 +1,17 @@
 //! Exercise Detail & Exam/Olympiad Detail views (Cahier Seyès & Floating Switcher).
 
 use std::collections::BTreeSet;
+use maud::{html, PreEscaped};
 use serde_json::{json, Value};
 
-use crate::html::{
-    dir_of_path, esc, esc_attr, fmt_time, icon, render_difficulty_stars,
-    theme_toggle_button_compact, url_encode,
-};
+use crate::actions::{data_action, Action};
+use crate::html::{dir_of_path, esc, esc_attr, fmt_time, icon, render_difficulty_stars, url_encode};
 use crate::math_html::{
     render_inline_title, render_math, render_structured_solution, wrap_with_media,
 };
 use crate::store::Store;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct ExerciseState {
     pub elapsed_sec: u64,
     pub timer_paused: bool,
@@ -21,6 +20,28 @@ pub struct ExerciseState {
     pub active_exam_idx: usize,
     pub pending_eval_idx: usize,
     pub switcher_open: bool,
+    pub grid_paper: bool,
+    pub zoom: i32,
+    pub all_sols: bool,
+    pub all_hints: bool,
+}
+
+impl Default for ExerciseState {
+    fn default() -> Self {
+        Self {
+            elapsed_sec: 0,
+            timer_paused: false,
+            open_hints: BTreeSet::new(),
+            open_sols: BTreeSet::new(),
+            active_exam_idx: 0,
+            pending_eval_idx: 0,
+            switcher_open: false,
+            grid_paper: true,
+            zoom: 100,
+            all_sols: false,
+            all_hints: false,
+        }
+    }
 }
 
 fn eval_label(code: &str) -> (&'static str, &'static str) {
@@ -33,15 +54,27 @@ fn eval_label(code: &str) -> (&'static str, &'static str) {
 
 fn validate_label(evaluated: Option<&str>, is_ar: bool) -> String {
     match evaluated {
-        Some(code) if is_ar => {
-            let lbl = match code {
-                "easy" => "سهل",
-                "hard" => "صعب",
-                _ => "متوسط",
+        Some(code) => {
+            let ico = icon("check", 15, "");
+            let lbl = if is_ar {
+                match code {
+                    "easy" => "سهل",
+                    "hard" => "صعب",
+                    _ => "متوسط",
+                }
+            } else {
+                match code {
+                    "easy" => "FACILE",
+                    "hard" => "DIFFICILE",
+                    _ => "CORRECT",
+                }
             };
-            format!("✓ {lbl}")
+            html! {
+                (PreEscaped(ico))
+                span { (lbl) }
+            }
+            .into_string()
         }
-        Some(code) => format!("✓ {}", eval_label(code).0.to_uppercase()),
         None if is_ar => "تأكيد التمرين".into(),
         None => "VALIDER EXERCICE".into(),
     }
@@ -115,16 +148,19 @@ fn render_subquestion_row(
         .and_then(Value::as_str)
         .unwrap_or("");
 
-    let pts = sq.get("points").and_then(|v| {
+    let pts = sq.get("points").or_else(|| sq.get("bareme")).and_then(|v| {
         v.as_f64()
+            .filter(|&f| f > 0.0)
             .map(|f| {
                 if f.fract() == 0.0 {
                     format!("{} pt{}", f as i64, if f > 1.0 { "s" } else { "" })
+                } else if f <= 1.0 {
+                    format!("{f} pt")
                 } else {
                     format!("{f} pts")
                 }
             })
-            .or_else(|| v.as_str().map(|s| s.to_string()))
+            .or_else(|| v.as_str().map(|s| s.to_string()).filter(|s| !s.trim().is_empty()))
     });
 
     let hint = sq
@@ -151,23 +187,25 @@ fn render_subquestion_row(
         .map(|p| format!(r##"<span class="exo-q-pts">{}</span>"##, esc(&p)))
         .unwrap_or_default();
 
-    let hint_open = st.open_hints.contains(&hint_id);
-    let sol_open = done || st.open_sols.contains(&sol_id);
+    let hint_open = st.all_hints ^ st.open_hints.contains(&hint_id);
+    let sol_open = done || (st.all_sols ^ st.open_sols.contains(&sol_id));
 
     let mut acts = String::new();
     if corr.is_some() {
+        let act_sol = data_action(Action::ExoToggleSol);
         acts.push_str(&format!(
-            r##"<button type="button" class="exo-sol-btn" data-action="exo-toggle-sol" data-target="{sol_id}" aria-expanded="{sol_open}" aria-controls="{sol_id}">Corrigé</button>"##
+            r##"<button type="button" class="exo-sol-btn" {act_sol} data-target="{sol_id}" aria-expanded="{sol_open}" aria-controls="{sol_id}">Corrigé</button>"##
         ));
     }
     if hint.is_some() {
+        let act_hint = data_action(Action::ExoToggleHint);
         let h_lbl = if hint_open {
             "Masquer l’indice"
         } else {
             "Afficher l’indice"
         };
         acts.push_str(&format!(
-            r##"<button type="button" class="exo-idx" data-action="exo-toggle-hint" data-target="{hint_id}" aria-expanded="{hint_open}" aria-controls="{hint_id}" title="{h_lbl}" aria-label="{h_lbl}">?</button>"##
+            r##"<button type="button" class="exo-idx" {act_hint} data-target="{hint_id}" aria-expanded="{hint_open}" aria-controls="{hint_id}" title="{h_lbl}" aria-label="{h_lbl}">?</button>"##
         ));
     }
 
@@ -378,18 +416,20 @@ fn render_exercise_parts(
                 let head_uid = format!("{uid_prefix}-p{idx}-head");
                 let h_id = format!("{head_uid}-hint");
                 let s_id = format!("{head_uid}-sol");
-                let h_open = st.open_hints.contains(&h_id);
-                let s_open = done || st.open_sols.contains(&s_id);
+                let h_open = st.all_hints ^ st.open_hints.contains(&h_id);
+                let s_open = done || (st.all_sols ^ st.open_sols.contains(&s_id));
                 let mut h_acts = String::new();
                 if parent_corr.is_some() {
+                    let act_sol = data_action(Action::ExoToggleSol);
                     h_acts.push_str(&format!(
-                        r##"<button type="button" class="exo-sol-btn" data-action="exo-toggle-sol" data-target="{s_id}" aria-expanded="{s_open}" aria-controls="{s_id}">Corrigé</button>"##
+                        r##"<button type="button" class="exo-sol-btn" {act_sol} data-target="{s_id}" aria-expanded="{s_open}" aria-controls="{s_id}">Corrigé</button>"##
                     ));
                 }
                 if parent_hint.is_some() {
+                    let act_hint = data_action(Action::ExoToggleHint);
                     let h_lbl = if h_open { "Masquer l’indice" } else { "Afficher l’indice" };
                     h_acts.push_str(&format!(
-                        r##"<button type="button" class="exo-idx" data-action="exo-toggle-hint" data-target="{h_id}" aria-expanded="{h_open}" aria-controls="{h_id}" title="{h_lbl}" aria-label="{h_lbl}">?</button>"##
+                        r##"<button type="button" class="exo-idx" {act_hint} data-target="{h_id}" aria-expanded="{h_open}" aria-controls="{h_id}" title="{h_lbl}" aria-label="{h_lbl}">?</button>"##
                     ));
                 }
                 let h_acts_html = if h_acts.is_empty() {
@@ -481,53 +521,190 @@ fn exercise_card_subtitle(ex: &Value) -> Option<String> {
     None
 }
 
+fn render_exo_progress_bar(pct: u64, label: &str) -> String {
+    let stage = if pct >= 100 {
+        "maitrise"
+    } else if pct >= 50 {
+        "consolide"
+    } else if pct > 0 {
+        "pratique"
+    } else {
+        "decouverte"
+    };
+    let style_val = format!("--rev-pct:{pct}");
+    html! {
+        div class="rp no-print"
+            data-brain="1"
+            data-stage=(stage)
+            style=(style_val)
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow=(pct)
+            aria-label=(label) {
+            i id="exo-prog" {}
+        }
+    }
+    .into_string()
+}
+
+fn render_exo_print_button(is_ar: bool) -> String {
+    let tip = if is_ar {
+        "طباعة / تصدير PDF"
+    } else {
+        "Imprimer / Exporter en PDF"
+    };
+    let ico = icon("print", 17, "");
+    html! {
+        button type="button"
+            class="exo-sheet-print no-print"
+            data-action=(Action::ExoPrint.as_str())
+            title=(tip)
+            aria-label=(tip) {
+            span class="exo-sheet-print__ico" aria-hidden="true" { (PreEscaped(ico)) }
+        }
+    }
+    .into_string()
+}
+
+fn render_exo_options_menu(
+    st: &ExerciseState,
+    store: &Store,
+    _is_dark: bool,
+    show_content_actions: bool,
+) -> String {
+    let is_ar = store.is_ar();
+    let disp_lbl = if is_ar { "العرض" } else { "Affichage" };
+    let paper_lbl = if is_ar { "ورق مربعات" } else { "Papier quadrillé" };
+    let paper_hint = if is_ar { "شبكة دفتر التمارين" } else { "Quadrillage cahier" };
+    let zoom_lbl = if is_ar { "حجم النص" } else { "Taille du texte" };
+
+    let sols_lbl = if st.all_sols {
+        if is_ar { "إخفاء جميع الحلول" } else { "Masquer les corrigés" }
+    } else if is_ar {
+        "إظهار جميع الحلول"
+    } else {
+        "Afficher les corrigés"
+    };
+    let hints_lbl = if st.all_hints {
+        if is_ar { "إخفاء جميع التلميحات" } else { "Masquer les indices" }
+    } else if is_ar {
+        "إظهار جميع التلميحات"
+    } else {
+        "Afficher les indices"
+    };
+    let print_lbl = if is_ar { "طباعة / PDF" } else { "Imprimer / PDF" };
+
+    let ico_grid = icon("grid", 15, "");
+    let ico_eye = icon("eye", 15, "");
+    let ico_sp = icon("sparkles", 15, "");
+    let ico_pr = icon("print", 15, "");
+
+    html! {
+        div id="exo-menu" popover {
+            p class="ctx ar-auto" { (disp_lbl) }
+            div class="les-menu__row" {
+                span class="les-menu__row-meta" {
+                    (PreEscaped(ico_grid))
+                    span class="les-menu__row-txt" {
+                        span class="les-menu__lbl ar-auto" { (paper_lbl) }
+                        span class="les-menu__hint ar-auto" { (paper_hint) }
+                    }
+                }
+                button type="button" class="les-switch" role="switch" data-action=(Action::ExoPaper.as_str()) aria-checked=(st.grid_paper) aria-label=(paper_lbl) {}
+            }
+            div class="les-menu__zoom" {
+                span class="les-menu__lbl ar-auto" { (zoom_lbl) }
+                div class="les-menu__stepper" {
+                    button type="button" id="exo-zoom-out" data-action=(Action::ExoZoom.as_str()) data-delta="-10" aria-label="A-" { "A-" }
+                    span id="exo-zoom-val" { (st.zoom) "%" }
+                    button type="button" id="exo-zoom-in" data-action=(Action::ExoZoom.as_str()) data-delta="10" aria-label="A+" { "A+" }
+                }
+            }
+            @if show_content_actions {
+                hr class="les-menu__sep";
+                button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoToggleAllSols.as_str()) {
+                    (PreEscaped(ico_eye))
+                    span { (sols_lbl) }
+                }
+                button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoToggleAllHints.as_str()) {
+                    (PreEscaped(ico_sp))
+                    span { (hints_lbl) }
+                }
+                button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoPrint.as_str()) {
+                    (PreEscaped(ico_pr))
+                    span { (print_lbl) }
+                }
+            }
+        }
+    }
+    .into_string()
+}
+
 /// Fallback view when a chapter manifest truly has 0 exercises or is unavailable.
 pub fn render_exercise_list(
     class_id: &str,
     _chapter_id: &str,
     chapter_title: &str,
     manifest: &Value,
-    _store: &Store,
+    store: &Store,
     is_dark: bool,
 ) -> String {
     let exercises = manifest["exercises"].as_array().cloned().unwrap_or_default();
-    let clean_ch = math_engine::analyze::plain_title(chapter_title);
-    let cid = esc_attr(class_id);
-    let th_lbl = if is_dark { "Mode clair (Maj+D)" } else { "Mode sombre (Maj+D)" };
-    let ico_back = icon("chevron-left", 16, "");
-
     if !exercises.is_empty() {
-        return format!(
-            r##"<main class="page-main page-main--exo" id="exo">
-              <div class="exo-sheets"><section class="exo-sheet"><p class="exo-stmt">Ouverture de l’exercice…</p></section></div>
-            </main>"##
-        );
+        return html! {
+            main class="page-main page-main--exo" id="exo" {
+                div class="exo-sheets" {
+                    section class="exo-sheet" {
+                        p class="exo-stmt" { "Ouverture de l’exercice…" }
+                    }
+                }
+            }
+        }
+        .into_string();
     }
 
-    format!(
-        r##"<main class="page-main page-main--exo" id="exo">
-          <header class="exo-bar no-print">
-            <div class="exo-bar__in">
-              <a class="exo-float-back" href="#/eleve/{cid}" aria-label="Retour au programme" title="Retour au programme">
-                {ico_back}
-              </a>
-              <div class="exo-bar-right">
-                {theme_btn}
-              </div>
-            </div>
-          </header>
-          <div class="exo-sheets">
-            <section class="exo-sheet">
-              <h1 class="exo-title--list" data-plain-title="{clean_attr}">{title_html}</h1>
-              <div class="empty">{ico_calc}<div>Aucun exercice publié pour ce chapitre.</div><a class="btn sm" href="#/eleve/{cid}">Retour au programme</a></div>
-            </section>
-          </div>
-        </main>"##,
-        clean_attr = esc_attr(&clean_ch),
-        title_html = render_inline_title(chapter_title),
-        ico_calc = icon("calculator", 26, ""),
-        theme_btn = theme_toggle_button_compact(is_dark, th_lbl),
-    )
+    let clean_ch = math_engine::analyze::plain_title(chapter_title);
+    let back_href = format!("#/eleve/{class_id}");
+    let is_ar = store.is_ar();
+    let back_aria = if is_ar { "العودة إلى البرنامج" } else { "Retour au programme" };
+    let opts_tip = if is_ar { "خيارات العرض" } else { "Options d’affichage" };
+    let empty_msg = if is_ar {
+        "لا يوجد أي تمرين منشور لهذا الدرس."
+    } else {
+        "Aucun exercice publié pour ce chapitre."
+    };
+    let ico_back = icon("chevron-left", 18, "");
+    let ico_more = icon("more-vertical", 17, "");
+    let ico_calc = icon("calculator", 26, "");
+    let title_html = render_inline_title(chapter_title);
+    let menu_html = render_exo_options_menu(&ExerciseState::default(), store, is_dark, false);
+
+    html! {
+        main class="page-main page-main--exo" id="exo" data-paper="seyes" {
+            header class="top no-print" {
+                a class="ib" href=(back_href) aria-label=(back_aria) title=(back_aria) { (PreEscaped(ico_back)) }
+                span class="top-meta" { (PreEscaped(&title_html)) }
+                span class="cnt" {
+                    button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label=(opts_tip) title=(opts_tip) {
+                        (PreEscaped(ico_more))
+                    }
+                }
+            }
+            (PreEscaped(menu_html))
+            div class="exo-sheets" {
+                section class="exo-sheet" {
+                    h1 class="exo-title--list" data-plain-title=(clean_ch) { (PreEscaped(&title_html)) }
+                    div class="empty" {
+                        (PreEscaped(ico_calc))
+                        div class="ar-auto" { (empty_msg) }
+                        a class="btn sm ar-auto" href=(back_href) { (back_aria) }
+                    }
+                }
+            }
+        }
+    }
+    .into_string()
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -628,7 +805,7 @@ pub fn render_exercise_detail(
     let prev_cap = if cur_idx > 0 {
         if let Some(prev) = all_ex.get(cur_idx - 1) {
             format!(
-                r##"<a class="exo-cap-arrow" href="#/eleve/{}/exercices/{}?ex={}" aria-label="Exercice précédent" title="Exercice précédent (←)">{}</a>"##,
+                r##"<a class="ib exo-top-arrow" href="#/eleve/{}/exercices/{}?ex={}" aria-label="Exercice précédent" title="Exercice précédent (←)">{}</a>"##,
                 esc_attr(class_id),
                 esc_attr(chapter_id),
                 url_encode(prev["path"].as_str().unwrap_or("")),
@@ -636,13 +813,13 @@ pub fn render_exercise_detail(
             )
         } else {
             format!(
-                r##"<button type="button" class="exo-cap-arrow" disabled aria-label="Exercice précédent">{}</button>"##,
+                r##"<button type="button" class="ib exo-top-arrow" disabled aria-label="Exercice précédent">{}</button>"##,
                 icon("chevron-left", 15, "")
             )
         }
     } else {
         format!(
-            r##"<button type="button" class="exo-cap-arrow" disabled aria-label="Exercice précédent">{}</button>"##,
+            r##"<button type="button" class="ib exo-top-arrow" disabled aria-label="Exercice précédent">{}</button>"##,
             icon("chevron-left", 15, "")
         )
     };
@@ -650,14 +827,14 @@ pub fn render_exercise_detail(
     let next_ex = all_ex.get(cur_idx + 1);
     let next_cap = match next_ex {
         Some(next) => format!(
-            r##"<a class="exo-cap-arrow" href="#/eleve/{}/exercices/{}?ex={}" aria-label="Exercice suivant" title="Exercice suivant (→)">{}</a>"##,
+            r##"<a class="ib exo-top-arrow" href="#/eleve/{}/exercices/{}?ex={}" aria-label="Exercice suivant" title="Exercice suivant (→)">{}</a>"##,
             esc_attr(class_id),
             esc_attr(chapter_id),
             url_encode(next["path"].as_str().unwrap_or("")),
             icon("chevron-right", 15, "")
         ),
         None => format!(
-            r##"<button type="button" class="exo-cap-arrow" disabled aria-label="Exercice suivant">{}</button>"##,
+            r##"<button type="button" class="ib exo-top-arrow" disabled aria-label="Exercice suivant">{}</button>"##,
             icon("chevron-right", 15, "")
         ),
     };
@@ -738,62 +915,56 @@ pub fn render_exercise_detail(
     };
 
     let backdrop = if st.switcher_open {
-        r##"<div class="exo-pop-backdrop no-print" data-action="exo-switcher-close" aria-hidden="true"></div>"##
+        format!(r##"<div class="exo-pop-backdrop no-print" {} aria-hidden="true"></div>"##, data_action(Action::ExoSwitcherClose))
     } else {
-        ""
+        String::new()
     };
 
     let back_aria = if is_ar { "العودة إلى البرنامج" } else { "Retour au programme" };
-    let kicker_exo = if is_ar { "تمرين" } else { "EXERCICE" };
+    let list_tip = if is_ar { "قائمة التمارين" } else { "Liste des exercices" };
+    let opts_tip = if is_ar { "خيارات العرض" } else { "Options d’affichage" };
+    let close_tip = if is_ar { "إغلاق" } else { "Fermer" };
     let badge_exo = if is_ar { "تمرين" } else { "Exercice" };
-    let done_chip = if is_ar { "✓ مكتمل" } else { "✓ Validé" };
-    let print_tip = if is_ar { "طباعة / تصدير PDF" } else { "Imprimer / Exporter en PDF" };
-    let th_lbl = if is_dark {
-        if is_ar { "الوضع الفاتح (Shift+D)" } else { "Mode clair (Maj+D)" }
-    } else if is_ar {
-        "الوضع الداكن (Shift+D)"
+    let print_btn = render_exo_print_button(is_ar);
+    let prog_lbl = if is_ar {
+        format!("تقدم السلسلة : {done_count}/{total}")
     } else {
-        "Mode sombre (Maj+D)"
+        format!("Progression de la série : {done_count}/{total} ({pct}%)")
     };
+    let rp_html = render_exo_progress_bar(pct, &prog_lbl);
+    let menu_html = render_exo_options_menu(st, store, is_dark, true);
+    let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
 
     format!(
-        r##"<main class="page-main page-main--exo" id="exo">
+        r##"{rp_html}
+        <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" style="font-size:{zoom}%">
           {backdrop}
-          <header class="exo-bar no-print">
-            <div class="exo-bar__in">
-              <a class="exo-float-back" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">
-                {ico_back}
-              </a>
+          <header class="top no-print">
+            <a class="ib" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
+            <span class="top-meta">{series_title}</span>
+            <span class="cnt">
+              <nav class="exo-top-nav" aria-label="Navigation dans la série">
+                {prev_cap}
+                <button type="button" class="exo-top-pos{done_cls}" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
+                  <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
+                </button>
+                {next_cap}
+              </nav>
+              <button type="button" class="ib{sw_active_cls}" id="exo-list-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" aria-label="{list_tip}" title="{list_tip}">{ico_list}</button>
+              <button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
+            </span>
 
-              <div class="exo-cap-wrap" id="exo-cap-wrap">
-                <div class="exo-nav-capsule" role="navigation" aria-label="Navigation dans la série">
-                  {prev_cap}
-                  <button type="button" class="exo-cap-center" id="exo-switcher-btn" data-action="exo-switcher-toggle" aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{kicker_exo}">
-                    <span class="exo-cap-kicker ar-auto">{kicker_exo}</span>
-                    <span class="exo-cap-idx">{cur_num}</span>
-                    <span class="exo-cap-tot">/ {total}</span>
-                    <span class="exo-cap-dot{done_cls}" aria-hidden="true"></span>
-                    <span class="exo-cap-chev" aria-hidden="true">{ico_chev_down}</span>
-                  </button>
-                  {next_cap}
-                  <div class="exo-cap-prog" id="exo-prog" style="transform:scaleX({ratio:.3})"></div>
-                </div>
-
-                <div class="exo-switcher-pop{pop_open_cls}" id="exo-switcher-pop" role="region" aria-label="Série d’exercices"{pop_hidden}>
-                  <div class="exo-pop-head">
-                    <strong class="exo-pop-title">{series_title}</strong>
-                    <span class="exo-pop-stat">{done_count}/{total}</span>
-                  </div>
-                  <div class="exo-pop-bar" aria-hidden="true"><i style="width:{pct}%"></i></div>
-                  <div class="exo-pop-list" role="list">{pop_items}</div>
-                </div>
+            <div class="exo-switcher-pop{pop_open_cls}" id="exo-switcher-pop" role="region" aria-label="{list_tip}"{pop_hidden}>
+              <div class="exo-pop-head">
+                <strong class="exo-pop-title">{series_title}</strong>
+                <span class="exo-pop-stat">{done_count}/{total}</span>
+                <button type="button" class="ib exo-pop-close" {act_sw_close} aria-label="{close_tip}" title="{close_tip}">{ico_x}</button>
               </div>
-
-              <div class="exo-bar-right">
-                {theme_btn}
-              </div>
+              <div class="exo-pop-bar" aria-hidden="true"><i style="width:{pct}%"></i></div>
+              <div class="exo-pop-list" role="list">{pop_items}</div>
             </div>
           </header>
+          {menu_html}
 
           <div class="exo-sheets">
             <section class="exo-sheet{sheet_done}" id="exo-sheet-0" data-i="0">
@@ -805,35 +976,38 @@ pub fn render_exercise_detail(
                   </h1>
                   <div class="exo-sheet-meta">
                     {pts_html}
-                    <span class="exo-done-chip ar-auto" id="ex-done-chip"{chip_hid}>{done_chip}</span>
                     {diff_html}
                   </div>
                 </div>
-                <button type="button" class="exo-sheet-print no-print" data-action="exo-print" title="{print_tip}" aria-label="{print_tip}">{ico_print}</button>
+                {print_btn}
               </header>
               {ctx_html}
               <ol class="exo-parts" id="ex-questions">{parts_html}</ol>
               <footer class="exo-foot no-print">
                 <span class="exo-foot-status ar-auto">{foot_status}</span>
                 <div class="exo-foot-acts">
-                  <button type="button" class="exo-val exo-ico" id="ex-validate" data-action="exo-open-eval" data-eval-idx="0" aria-pressed="{done}">{val_lbl}</button>
+                  <button type="button" class="exo-val" id="ex-validate" {act_eval} data-eval-idx="0" aria-pressed="{done}">{val_lbl}</button>
                   {pass_btn}
                 </div>
               </footer>
             </section>
           </div>
         </main>"##,
+        zoom = st.zoom,
+        act_sw_tog = data_action(Action::ExoSwitcherToggle),
+        act_sw_close = data_action(Action::ExoSwitcherClose),
+        act_eval = data_action(Action::ExoOpenEval),
         cid = esc_attr(class_id),
-        ico_back = icon("chevron-left", 16, ""),
-        ico_chev_down = icon("chevron-down", 13, ""),
+        ico_back = icon("chevron-left", 18, ""),
+        ico_list = icon("list", 17, ""),
+        ico_more = icon("more-vertical", 17, ""),
+        ico_x = icon("xmark", 15, ""),
         sw_open = st.switcher_open,
+        sw_active_cls = if st.switcher_open { " is-active" } else { "" },
         done_cls = if done { " is-done" } else { "" },
         pop_open_cls = if st.switcher_open { " is-open" } else { "" },
         pop_hidden = if st.switcher_open { "" } else { " hidden" },
-        ico_print = icon("print", 17, ""),
-        theme_btn = theme_toggle_button_compact(is_dark, th_lbl),
         sheet_done = if done { " done" } else { "" },
-        chip_hid = if done { "" } else { " hidden" },
         val_lbl = validate_label(ev_code, is_ar),
     )
 }
@@ -904,11 +1078,12 @@ pub fn render_exam_detail(
         };
 
         pop_items.push_str(&format!(
-            r##"<button type="button" class="exo-pop-item{cur_cls}{done_cls}" role="listitem" data-action="exam-tab" data-ex-i="{k}"{aria}>
+            r##"<button type="button" class="exo-pop-item{cur_cls}{done_cls}" role="listitem" {act_tab} data-ex-i="{k}"{aria}>
               <span class="exo-pop-num">{num:02}</span>
               <span class="exo-pop-main"><span class="{sub_cls}">{sub_lbl}</span>{pts_tag}</span>
               {st_html}
             </button>"##,
+            act_tab = data_action(Action::ExamTab),
             cur_cls = if is_cur { " is-active" } else { "" },
             done_cls = if item_done { " is-done" } else { "" },
             aria = if is_cur { r##" aria-current="true""## } else { "" },
@@ -951,7 +1126,8 @@ pub fn render_exam_detail(
 
         let next_btn = if i + 1 < exercises.len() {
             format!(
-                r##"<button type="button" class="exo-pass" data-action="exam-jump" data-ex-i="{}">PASSER</button>"##,
+                r##"<button type="button" class="exo-pass" {} data-ex-i="{}">PASSER</button>"##,
+                data_action(Action::ExamJump),
                 i + 1
             )
         } else {
@@ -959,10 +1135,7 @@ pub fn render_exam_detail(
         };
 
         let print_btn = if i == 0 {
-            format!(
-                r##"<button type="button" class="exo-sheet-print no-print" data-action="exo-print" title="Imprimer / Exporter en PDF" aria-label="Imprimer">{}</button>"##,
-                icon("print", 17, "")
-            )
+            render_exo_print_button(is_ar)
         } else {
             String::new()
         };
@@ -977,7 +1150,6 @@ pub fn render_exam_detail(
                   </h2>
                   <div class="exo-sheet-meta">
                     {pts_html}
-                    <span class="exo-done-chip"{chip_hid}>✓ Validé</span>
                     {diff_html}
                   </div>
                 </div>
@@ -988,14 +1160,14 @@ pub fn render_exam_detail(
               <footer class="exo-foot no-print">
                 <span class="exo-foot-status">{foot_status}</span>
                 <div class="exo-foot-acts">
-                  <button type="button" class="exo-val exo-ico" data-action="exo-open-eval" data-eval-idx="{i}" aria-pressed="{done}">{val_lbl}</button>
+                  <button type="button" class="exo-val" {act_eval} data-eval-idx="{i}" aria-pressed="{done}">{val_lbl}</button>
                   {next_btn}
                 </div>
               </footer>
             </section>"##,
+            act_eval = data_action(Action::ExoOpenEval),
             done_cls = if done { " done" } else { "" },
             ti = if i == 0 { r##" tabindex="-1""## } else { "" },
-            chip_hid = if done { "" } else { " hidden" },
             val_lbl = validate_label(ev_code, is_ar),
         ));
     }
@@ -1004,67 +1176,79 @@ pub fn render_exam_detail(
     let prev_dis = if cur_idx == 0 { " disabled" } else { "" };
     let next_dis = if cur_idx + 1 >= total { " disabled" } else { "" };
     let backdrop = if st.switcher_open {
-        r##"<div class="exo-pop-backdrop no-print" data-action="exo-switcher-close" aria-hidden="true"></div>"##
+        format!(r##"<div class="exo-pop-backdrop no-print" {} aria-hidden="true"></div>"##, data_action(Action::ExoSwitcherClose))
     } else {
-        ""
+        String::new()
     };
 
+    let act_exam_jump = data_action(Action::ExamJump);
+    let act_sw_tog = data_action(Action::ExoSwitcherToggle);
+    let act_sw_close = data_action(Action::ExoSwitcherClose);
+    let back_aria = if is_ar { "العودة إلى الامتحانات" } else { "Retour aux examens" };
+    let list_tip = if is_ar { "تمارين الموضوع" } else { "Exercices du sujet" };
+    let opts_tip = if is_ar { "خيارات العرض" } else { "Options d’affichage" };
+    let close_tip = if is_ar { "إغلاق" } else { "Fermer" };
+    let prog_lbl = if is_ar {
+        format!("تقدم الامتحان : {done_count}/{total}")
+    } else {
+        format!("Progression de l’épreuve : {done_count}/{total} ({pct}%)")
+    };
+    let rp_html = render_exo_progress_bar(pct, &prog_lbl);
+    let menu_html = render_exo_options_menu(st, store, is_dark, true);
+    let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
+
     format!(
-        r##"<main class="page-main page-main--exo" id="exo">
+        r##"{rp_html}
+        <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" style="font-size:{zoom}%">
           <h1 class="sr-only" data-plain-title="{t_attr}">{t_esc}</h1>
           {backdrop}
-          <header class="exo-bar no-print">
-            <div class="exo-bar__in">
-              <a class="exo-float-back" href="#/eleve/{cid}?tab={back_tab}" aria-label="Retour aux examens" title="Retour">
-                {ico_back}
-              </a>
+          <header class="top no-print">
+            <a class="ib" href="#/eleve/{cid}?tab={back_tab}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
+            <span class="top-meta">{t_esc}</span>
+            <span class="cnt">
+              <span class="exo-top-chrono" aria-live="off">{dur_h}<span id="tm">{tm}</span></span>
+              <nav class="exo-top-nav" aria-label="Exercices de l’épreuve">
+                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{prev_i}" aria-label="Exercice précédent"{prev_dis}>{ico_prev}</button>
+                <button type="button" class="exo-top-pos" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
+                  <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
+                </button>
+                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{next_i}" aria-label="Exercice suivant"{next_dis}>{ico_next}</button>
+              </nav>
+              <button type="button" class="ib{sw_active_cls}" id="exo-list-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" aria-label="{list_tip}" title="{list_tip}">{ico_list}</button>
+              <button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
+            </span>
 
-              <div class="exo-cap-wrap" id="exo-cap-wrap">
-                <div class="exo-nav-capsule" role="navigation" aria-label="Exercices de l’épreuve">
-                  <button type="button" class="exo-cap-arrow" data-action="exam-jump" data-ex-i="{prev_i}" aria-label="Exercice précédent"{prev_dis}>{ico_prev}</button>
-                  <button type="button" class="exo-cap-center" id="exo-switcher-btn" data-action="exo-switcher-toggle" aria-expanded="{sw_open}" aria-controls="exo-switcher-pop">
-                    <span class="exo-cap-kicker">EXERCICE</span>
-                    <span class="exo-cap-idx">{cur_num}</span>
-                    <span class="exo-cap-tot">/ {total}</span>
-                    <span class="exo-cap-chev" aria-hidden="true">{ico_chev_down}</span>
-                  </button>
-                  <button type="button" class="exo-cap-arrow" data-action="exam-jump" data-ex-i="{next_i}" aria-label="Exercice suivant"{next_dis}>{ico_next}</button>
-                  <div class="exo-cap-prog" id="exo-prog" style="transform:scaleX({ratio:.3})"></div>
-                </div>
-
-                <div class="exo-switcher-pop{pop_open_cls}" id="exo-switcher-pop" role="region" aria-label="Exercices du sujet"{pop_hidden}>
-                  <div class="exo-pop-head">
-                    <strong class="exo-pop-title">{t_esc}</strong>
-                    <span class="exo-pop-stat">{done_count}/{total}</span>
-                  </div>
-                  <div class="exo-pop-bar" aria-hidden="true"><i style="width:{pct}%"></i></div>
-                  <div class="exo-pop-list" role="list">{pop_items}</div>
-                </div>
+            <div class="exo-switcher-pop{pop_open_cls}" id="exo-switcher-pop" role="region" aria-label="{list_tip}"{pop_hidden}>
+              <div class="exo-pop-head">
+                <strong class="exo-pop-title">{t_esc}</strong>
+                <span class="exo-pop-stat">{done_count}/{total}</span>
+                <button type="button" class="ib exo-pop-close" {act_sw_close} aria-label="{close_tip}" title="{close_tip}">{ico_x}</button>
               </div>
-
-              <div class="exo-bar-right">
-                <span class="exo-chrono exo-ico" aria-live="off">{dur_h}<span id="tm">{tm}</span></span>
-                {theme_btn}
-              </div>
+              <div class="exo-pop-bar" aria-hidden="true"><i style="width:{pct}%"></i></div>
+              <div class="exo-pop-list" role="list">{pop_items}</div>
             </div>
           </header>
+          {menu_html}
           <div class="exo-sheets" id="exam-sheets">{sheets_html}</div>
         </main>"##,
+        zoom = st.zoom,
         t_attr = esc_attr(&clean_title),
         t_esc = esc(&clean_title),
         cid = esc_attr(class_id),
-        ico_back = icon("chevron-left", 16, ""),
+        ico_back = icon("chevron-left", 18, ""),
         ico_prev = icon("chevron-left", 15, ""),
         ico_next = icon("chevron-right", 15, ""),
-        ico_chev_down = icon("chevron-down", 13, ""),
+        ico_list = icon("list", 17, ""),
+        ico_more = icon("more-vertical", 17, ""),
+        ico_x = icon("xmark", 15, ""),
         prev_i = cur_idx.saturating_sub(1),
         next_i = (cur_idx + 1).min(total - 1),
         cur_num = cur_idx + 1,
         sw_open = st.switcher_open,
+        sw_active_cls = if st.switcher_open { " is-active" } else { "" },
         pop_open_cls = if st.switcher_open { " is-open" } else { "" },
         pop_hidden = if st.switcher_open { "" } else { " hidden" },
         tm = fmt_time(st.elapsed_sec),
-        theme_btn = theme_toggle_button_compact(is_dark, if is_dark { "Mode clair (Maj+D)" } else { "Mode sombre (Maj+D)" }),
     )
 }
 
@@ -1123,9 +1307,12 @@ mod tests {
         assert!(html.contains("Tracer la courbe."));
         assert!(html.contains(r#"class="exo-idx""#));
         assert!(html.contains("VALIDER EXERCICE"));
-        assert!(html.contains("TERMINER"));
-        assert!(html.contains("EXERCICE"));
-        assert!(html.contains(r#"<span class="exo-cap-idx">3</span>"#));
+        assert!(html.contains(r#"<header class="top no-print">"#), "expected unified .top navbar");
+        assert!(html.contains(r##"<a class="ib" href="#/eleve/2eme-bac-sc-math""##), "expected unified .ib back button");
+        assert!(html.contains(r#"<span class="exo-top-idx">3</span>"#));
+        assert!(html.contains(r#"id="exo-list-btn""#), "expected exercise list button");
+        assert!(html.contains(r#"id="exo-menu-btn""#), "expected options menu button");
+        assert!(html.contains(r#"id="exo-menu""#), "expected unified options popover");
         assert!(!html.contains("Programme"), "back button should only keep chevron arrow");
         assert!(!html.contains("ex-chrono"), "top chrono should be purged in exercise view");
         assert!(!html.contains("min<"), "duration approximation should be purged");
@@ -1189,5 +1376,101 @@ mod tests {
         assert!(!html.contains("exo-pop-item is-locked"));
         assert!(html.contains("PASSER"));
         assert!(html.contains("p2.json"));
+    }
+
+    #[test]
+    fn renders_exam_bareme_and_correction_toggle() {
+        let exam = json!({
+            "id": "nat-2008-n",
+            "title": "Examen National 2008 — Session Normale",
+            "duration": 180,
+            "exercises": [
+                {
+                    "id": "nat2008n-ex1",
+                    "number": 1,
+                    "theme": "geometrie-espace",
+                    "points": 3,
+                    "topic": "Sphère et plan",
+                    "questions": [
+                        {
+                            "id": "q1",
+                            "content": "Montrer le centre.",
+                            "bareme": 1.25,
+                            "hint": "Complétez les carrés.",
+                            "correction": "\\method Forme canonique."
+                        },
+                        {
+                            "id": "q2",
+                            "content": "Distance.",
+                            "bareme": 0.5,
+                            "hint": "Formule distance."
+                        }
+                    ]
+                }
+            ]
+        });
+        let html = render_exam_detail(
+            "2eme-bac-sc-ex",
+            "data/2eme-bac-sc-ex/examen/nat_2008_normale.json",
+            &exam,
+            &ExerciseState::default(),
+            &Store::new(),
+            false,
+            "",
+        );
+        assert!(html.contains("3 pts"), "expected exercise total points");
+        assert!(html.contains(r#"<span class="exo-q-pts">1.25 pts</span>"#), "expected bareme 1.25 pts: {html}");
+        assert!(html.contains(r#"<span class="exo-q-pts">0.5 pt</span>"#), "expected bareme 0.5 pt: {html}");
+        assert!(html.contains("Corrigé"), "expected Corrigé button when correction exists");
+        assert!(!html.contains("exo-done-chip"), "top Valide badge should not be rendered");
+        assert!(html.contains(r#"class="exo-sheet-print no-print""#));
+        assert!(!html.contains("exo-sheet-print__lbl"), "print button must be icon-only without text label");
+    }
+
+    #[test]
+    fn print_button_uses_project_phosphor_icon_and_validates_without_double_check() {
+        let man = json!({
+            "title": "Suites",
+            "exercises": [{ "id": "e1", "number": 1, "path": "p1.json" }]
+        });
+        let ex1 = json!({ "id": "e1", "number": 1, "questions": [{ "content": "Calculer $1+1$." }] });
+        let mut store = Store::new();
+        let mut p1 = serde_json::Map::new();
+        p1.insert("evaluated".into(), json!("easy"));
+        let _ = store.set_exercise("c", "ch", "e1", p1, 100);
+
+        let html = render_exercise_detail(
+            "c",
+            "ch",
+            "p1.json",
+            &ex1,
+            &man,
+            &ExerciseState::default(),
+            &store,
+            false,
+            "",
+        );
+        assert!(html.contains(r#"class="exo-sheet-print no-print""#));
+        assert!(html.contains(&data_action(Action::ExoPrint)));
+        assert!(html.contains(r#"class="mx-ico""#));
+        assert!(html.contains(r#"class="ico-duo""#));
+        assert!(html.contains(r#"aria-label="Imprimer / Exporter en PDF""#));
+        assert!(!html.contains("exo-sheet-print__lbl"), "print button must stay icon-only");
+        assert!(!html.contains("data-theme-toggle"), "dark mode button must not be shown on Exercise page");
+        assert!(!html.contains("les-theme-seg"), "theme selector must not be shown in Exercise options menu");
+        assert!(!html.contains("exo-done-chip"), "top Valide badge must remain absent");
+        assert!(!html.contains("✓ FACILE"), "validate button must use Phosphor check icon without text checkmark");
+        assert!(html.contains("<span>FACILE</span>"));
+
+        let xss_list = render_exercise_list(
+            "c\" onclick=\"alert(1)",
+            "ch",
+            "<script>alert(1)</script>",
+            &json!({ "exercises": [] }),
+            &store,
+            false,
+        );
+        assert!(!xss_list.contains("<script>"));
+        assert!(!xss_list.contains("\" onclick=\""));
     }
 }

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * scripts/build-rust.mjs — compile l'ensemble de l'espace de travail Rust de Mathix :
+ * scripts/build-rust.mjs — compile l'ensemble des moteurs Rust/WASM de Mathix :
  *   1. engines/math_engine.wasm  (wasm32-unknown-unknown --release)
  *   2. engines/json_engine.wasm  (wasm32-unknown-unknown --release)
- *   3. engines/mathix-server     (binaire natif serveur HTTP + API Rust)
+ *   3. engines/mathix_app.wasm   (SPA élève isolé)
+ *   4. engines/mathix_admin.wasm (Console Admin + Studio éditorial)
  *
  * Utilise CARGO_TARGET_DIR=/tmp/mathix-cargo-target par défaut pour ne pas
  * alourdir le dépôt avec le cache de compilation Rust.
@@ -66,7 +67,7 @@ for (const name of ['math_engine.wasm', 'json_engine.wasm']) {
 }
 
 // 2. Frontend Student 100% Rust/WASM (zéro code Admin)
-runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'mathix_frontend']);
+runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'mathix_frontend', '--lib']);
 {
   const src = path.join(wasmOut, 'mathix_frontend.wasm');
   const dst = path.join(ENGINES_DIR, 'mathix_app.wasm');
@@ -76,7 +77,7 @@ runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'mat
 }
 
 // 3. Frontend Admin + Studio éditorial (isolation stricte via --features admin)
-runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'mathix_frontend', '--features', 'admin']);
+runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'mathix_frontend', '--lib', '--features', 'admin']);
 {
   const src = path.join(wasmOut, 'mathix_frontend.wasm');
   const dst = path.join(ENGINES_DIR, 'mathix_admin.wasm');
@@ -85,20 +86,7 @@ runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'mat
   console.log(`✓ ${path.relative(ROOT, dst)} (${kb} Ko)`);
 }
 
-// 4. Serveur natif asynchrone (Axum 0.8 + Tokio + Firestore + SSE)
-const nativeToolchain = (() => {
-  if (process.platform !== 'win32') return [];
-  const msvcDir = path.join(os.homedir(), '.rustup', 'toolchains', 'stable-x86_64-pc-windows-msvc');
-  return fs.existsSync(msvcDir) ? ['+stable-x86_64-pc-windows-msvc'] : [];
-})();
-runCargo([...nativeToolchain, 'build', '--release', '-p', 'mathix_server']);
-
-const exeExt = process.platform === 'win32' ? '.exe' : '';
-const binSrc = path.join(TARGET_DIR, 'release', `mathix-server${exeExt}`);
-const binDst = path.join(ENGINES_DIR, `mathix-server${exeExt}`);
-const binTmp = `${binDst}.tmp`;
-fs.copyFileSync(binSrc, binTmp);
-if (process.platform !== 'win32') fs.chmodSync(binTmp, 0o755);
-fs.renameSync(binTmp, binDst);
-const mb = (fs.statSync(binDst).size / 1024).toFixed(1);
-console.log(`✓ ${path.relative(ROOT, binDst)} (${mb} Ko)`);
+// 4. Pré-génération statique SEO des fiches de révision (binaire natif)
+if (!process.argv.includes('--wasm-only')) {
+  runCargo(['run', '--release', '-p', 'mathix_frontend', '--features', 'prerender', '--bin', 'prerender_fiches']);
+}

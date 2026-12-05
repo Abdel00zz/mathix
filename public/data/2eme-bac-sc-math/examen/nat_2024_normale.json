@@ -12,30 +12,179 @@
     {
       "id": "natsm2024n-ex1",
       "number": 1,
-      "theme": "arithmetique",
-      "difficulty": "moyen",
-      "points": 4,
-      "topic": "Arithmétique — Congruences et divisibilité",
-      "context": "",
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 7.5,
+      "topic": "Analyse — Fonction (ln x)/(x^2 - 1), TAF, encadrement intégral de f', point fixe et suite contractante",
+      "context": "Soit $f$ la fonction numérique définie sur $[1, +\\infty[$ par :\n$$f(1) = \\frac{1}{2} \\quad \\text{et} \\quad (\\forall x \\in ]1, +\\infty[) ; \\; f(x) = \\frac{\\ln x}{x^2 - 1}$$\nSoit $(C)$ sa courbe représentative dans un repère orthogonal $(O, \\vec{i}, \\vec{j})$.",
       "questions": [
         {
           "id": "q1",
-          "content": "Congruences",
+          "content": "Montrer que $f$ est continue à droite en $1$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Écrivez $f(x) = \\dfrac{\\ln x}{x - 1} \\cdot \\dfrac{1}{x + 1}$ et utilisez $\\lim_{x \\to 1} \\dfrac{\\ln x}{x - 1} = 1$.",
+          "correction": "\\method Factoriser $x^2 - 1 = (x - 1)(x + 1)$ pour faire apparaître le taux d'accroissement de $\\ln$ en $1$.\n\\step{Pour tout $x > 1$, $f(x) = \\dfrac{\\ln x - \\ln 1}{x - 1} \\cdot \\dfrac{1}{x + 1}$.}\n\\step{Comme $\\lim_{x \\to 1^+} \\dfrac{\\ln x}{x - 1} = 1$ et $\\lim_{x \\to 1^+} \\dfrac{1}{x + 1} = \\dfrac{1}{2}$, on obtient $\\lim_{x \\to 1^+} f(x) = \\dfrac{1}{2} = f(1)$.}\n\\conclusion $f$ est continue à droite en $1$."
+        },
+        {
+          "id": "q2",
+          "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$ puis interpréter graphiquement.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Écrivez $f(x) = \\dfrac{\\ln x}{x} \\cdot \\dfrac{x}{x^2 - 1}$ et utilisez la croissance comparée en $+\\infty$.",
+          "correction": "\\method Factoriser par $x$ et appliquer $\\lim_{x \\to +\\infty} \\dfrac{\\ln x}{x} = 0$.\n\\step{Pour $x > 1$, $f(x) = \\dfrac{\\ln x}{x} \\cdot \\dfrac{1}{x - \\frac{1}{x}}$. Comme $\\lim_{x \\to +\\infty} \\dfrac{\\ln x}{x} = 0$ et $\\lim_{x \\to +\\infty} \\left(x - \\dfrac{1}{x}\\right) = +\\infty$, on a $\\lim_{x \\to +\\infty} f(x) = 0$.}\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = 0$, donc l'axe des abscisses ($y = 0$) est asymptote horizontale à $(C)$ en $+\\infty$."
+        },
+        {
+          "id": "q3",
+          "content": "Étude d'un développement au voisinage de $1$ :",
           "subQuestions": [
             {
-              "id": "sq1a",
-              "content": "Résoudre dans $\\mathbb{Z}$ la congruence $3x \\equiv 5 \\pmod{7}$.",
-              "hint": "L'inverse de 3 modulo 7 est 5 car $3 \\times 5 = 15 \\equiv 1 \\pmod{7}$. Donc $x \\equiv 5 \\times 5 \\equiv 25 \\equiv 4 \\pmod{7}$."
+              "id": "3a",
+              "content": "Pour $x > 1$, en posant $t = x - 1$, vérifier que $\\dfrac{1 - x + \\ln x}{(x - 1)^2} = \\dfrac{-t + \\ln(1 + t)}{t^2}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Remplacez $x = 1 + t$ et $1 - x = -t$ dans le quotient.",
+              "correction": "\\method Substituer $x = 1 + t$ ($t > 0$).\n\\step{Avec $t = x - 1$, on a $1 - x = -t$ et $\\ln x = \\ln(1 + t)$, d'où $\\dfrac{1 - x + \\ln x}{(x - 1)^2} = \\dfrac{-t + \\ln(1 + t)}{t^2}$.}\n\\conclusion L'identité est vérifiée."
             },
             {
-              "id": "sq1b",
-              "content": "Montrer que pour tout $n \\in \\mathbb{N}$, $7 \\mid 2^{3n} - 1$.",
-              "hint": "$2^3 = 8 \\equiv 1 \\pmod{7}$, donc $2^{3n} = (2^3)^n \\equiv 1^n = 1 \\pmod{7}$."
+              "id": "3b",
+              "content": "Montrer que $(\\forall t > 0) ; \\; -\\dfrac{1}{2} < \\dfrac{-t + \\ln(1 + t)}{t^2} < -\\dfrac{1}{2(1 + t)}$ (utiliser le TAF sur $[0, t]$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Pour $t > 0$ fixé, posez $\\varphi(u) = (-u + \\ln(1 + u))t^2 - (-t + \\ln(1 + t))u^2$ sur $[0, t]$ (qui vérifie $\\varphi(0) = \\varphi(t) = 0$) et appliquez le théorème de Rolle/TAF à $\\varphi$ pour obtenir $\\dfrac{-t + \\ln(1 + t)}{t^2} = -\\dfrac{1}{2(1 + c)}$ avec $c \\in ]0, t[$.",
+              "correction": "\\method Appliquer le TAF (via une fonction auxiliaire) sur $[0, t]$ à $t > 0$ fixé.\n\\step{Pour $t > 0$ fixé, posons sur $[0, t]$ la fonction $\\varphi(u) = (-u + \\ln(1 + u))t^2 - (-t + \\ln(1 + t))u^2$. Elle est continue sur $[0, t]$, dérivable sur $[0, t]$ et vérifie $\\varphi(0) = \\varphi(t) = 0$.}\n\\step{D'après le TAF (ou Rolle) sur $[0, t]$, il existe $c \\in ]0, t[$ tel que $\\varphi'(c) = 0$, soit $\\left(-1 + \\dfrac{1}{1 + c}\\right)t^2 - 2c(-t + \\ln(1 + t)) = 0$, c'est-à-dire $-\\dfrac{c}{1 + c}t^2 = 2c(-t + \\ln(1 + t))$.}\n\\step{En divisant par $2ct^2 > 0$, on obtient $\\dfrac{-t + \\ln(1 + t)}{t^2} = -\\dfrac{1}{2(1 + c)}$. Comme $0 < c < t$, on a $1 < 1 + c < 1 + t$, soit $-\\dfrac{1}{2} < -\\dfrac{1}{2(1 + c)} < -\\dfrac{1}{2(1 + t)}$.}\n\\conclusion $(\\forall t > 0),\\; -\\dfrac{1}{2} < \\dfrac{-t + \\ln(1 + t)}{t^2} < -\\dfrac{1}{2(1 + t)}$."
             },
             {
-              "id": "sq1c",
-              "content": "Déterminer le PGCD de $2024$ et $756$ et écrire $d = 2024a + 756b$ avec $a, b \\in \\mathbb{Z}$.",
-              "hint": "Algorithme d'Euclide : $2024 = 2 \\times 756 + 512$, $756 = 1 \\times 512 + 244$, ... Remonter les calculs pour Bézout."
+              "id": "3c",
+              "content": "En déduire que $\\lim_{x \\to 1^+} \\dfrac{1 - x + \\ln x}{(x - 1)^2} = -\\dfrac{1}{2}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Passez à la limite quand $t = x - 1 \\to 0^+$ dans 3.b) à l'aide du théorème des gendarmes.",
+              "correction": "\\method Appliquer le théorème des gendarmes avec $t = x - 1 \\to 0^+$.\n\\step{Comme $\\lim_{t \\to 0^+} -\\dfrac{1}{2(1 + t)} = -\\dfrac{1}{2}$, 3.a) et 3.b) donnent $\\lim_{x \\to 1^+} \\dfrac{1 - x + \\ln x}{(x - 1)^2} = -\\dfrac{1}{2}$.}\n\\conclusion $\\lim_{x \\to 1^+} \\dfrac{1 - x + \\ln x}{(x - 1)^2} = -\\dfrac{1}{2}$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Dérivabilité à droite en $1$ :",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que pour tout $x > 1$ : $\\dfrac{f(x) - \\frac{1}{2}}{x - 1} = \\dfrac{1 - x + \\ln x}{(x - 1)^2} \\times \\dfrac{1}{x + 1} - \\dfrac{1}{2(x + 1)}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Réduisez $\\dfrac{\\ln x}{x^2 - 1} - \\dfrac{1}{2}$ au même dénominateur $2(x - 1)(x + 1)$, ou développez le membre de droite.",
+              "correction": "\\method Transformer le taux d'accroissement en factorisant $x^2 - 1 = (x - 1)(x + 1)$.\n\\step{Pour $x > 1$, $\\dfrac{f(x) - \\frac{1}{2}}{x - 1} = \\dfrac{2\\ln x - (x^2 - 1)}{2(x - 1)^2(x + 1)} = \\dfrac{2(1 - x + \\ln x) - (x^2 - 2x + 1)}{2(x - 1)^2(x + 1)} = \\dfrac{1 - x + \\ln x}{(x - 1)^2}\\cdot\\dfrac{1}{x + 1} - \\dfrac{1}{2(x + 1)}$.}\n\\conclusion L'identité est établie pour tout $x > 1$."
+            },
+            {
+              "id": "4b",
+              "content": "En déduire que $f$ est dérivable à droite en $1$ puis interpréter graphiquement.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez la limite 3.c) et $\\lim_{x \\to 1^+} \\dfrac{1}{x + 1} = \\dfrac{1}{2}$ dans 4.a) pour trouver $f'_d(1) = -\\dfrac{1}{2}$.",
+              "correction": "\\method Passer à la limite en $1^+$ dans 4.a).\n\\step{D'après 3.c) et 4.a), $\\lim_{x \\to 1^+} \\dfrac{f(x) - f(1)}{x - 1} = \\left(-\\dfrac{1}{2}\\right)\\cdot\\dfrac{1}{2} - \\dfrac{1}{2\\cdot 2} = -\\dfrac{1}{2}$.}\n\\conclusion $f$ est dérivable à droite en $1$ ($f'_d(1) = -\\dfrac{1}{2}$), donc $(C)$ admet au point $\\left(1, \\dfrac{1}{2}\\right)$ une demi-tangente oblique de pente $-\\dfrac{1}{2}$, d'équation $y = -\\dfrac{1}{2}x + 1$."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "content": "Pour tout $x \\ge 1$, on pose $I(x) = \\displaystyle\\int_1^x \\dfrac{t^2 - 1}{t^3} \\, dt$ et $J(x) = \\displaystyle\\int_1^x \\dfrac{t^2 - 1}{t^2} \\, dt$.",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Montrer que $(\\forall x \\ge 1) ; \\; 0 \\le I(x) \\le J(x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comparez $\\dfrac{t^2 - 1}{t^3}$ et $\\dfrac{t^2 - 1}{t^2}$ sur $[1, x]$ (où $t^3 \\ge t^2$ et $t^2 - 1 \\ge 0$), puis intégrez entre $1$ et $x$.",
+              "correction": "\\method Comparer les intégrandes sur $[1, x]$ ($x \\ge 1$).\n\\step{Pour tout $t \\ge 1$, $t^2 - 1 \\ge 0$ et $0 < t^2 \\le t^3$, donc $0 \\le \\dfrac{t^2 - 1}{t^3} \\le \\dfrac{t^2 - 1}{t^2}$.}\n\\step{En intégrant de $1$ à $x \\ge 1$, par croissance de l'intégrale, $0 \\le I(x) \\le J(x)$.}\n\\conclusion $(\\forall x \\ge 1),\\; 0 \\le I(x) \\le J(x)$."
+            },
+            {
+              "id": "5b",
+              "content": "Montrer que $I(x) = \\ln x - \\dfrac{x^2 - 1}{2x^2}$ et $J(x) = \\dfrac{(x - 1)^2}{x}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Décomposez $\\dfrac{t^2 - 1}{t^3} = \\dfrac{1}{t} - t^{-3}$ et $\\dfrac{t^2 - 1}{t^2} = 1 - t^{-2}$ avant d'intégrer de $1$ à $x$.",
+              "correction": "\\method Décomposer les fractions et calculer les primitives entre $1$ et $x$.\n\\step{$I(x) = \\displaystyle\\int_1^x \\left(\\dfrac{1}{t} - \\dfrac{1}{t^3}\\right)\\,dt = \\left[\\ln t + \\dfrac{1}{2t^2}\\right]_1^x = \\ln x + \\dfrac{1}{2x^2} - \\dfrac{1}{2} = \\ln x - \\dfrac{x^2 - 1}{2x^2}$.}\n\\step{$J(x) = \\displaystyle\\int_1^x \\left(1 - \\dfrac{1}{t^2}\\right)\\,dt = \\left[t + \\dfrac{1}{t}\\right]_1^x = x + \\dfrac{1}{x} - 2 = \\dfrac{(x - 1)^2}{x}$.}\n\\conclusion Les expressions de $I(x)$ et $J(x)$ sont démontrées."
+            },
+            {
+              "id": "5c",
+              "content": "Montrer que $(\\forall x > 1) ; \\; f'(x) = \\dfrac{-2}{(x + 1)^2} \\times \\dfrac{I(x)}{J(x)}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $f'(x) = \\dfrac{\\frac{x^2 - 1}{x} - 2x\\ln x}{(x^2 - 1)^2}$ puis mettez $-2x$ en facteur au numérateur et factorisez $(x^2 - 1)^2 = (x - 1)^2(x + 1)^2$.",
+              "correction": "\\method Dériver $f$ sur $]1, +\\infty[$ et faire apparaître $I(x)$ et $J(x)$.\n\\step{Sur $]1, +\\infty[$, $f$ est dérivable et $f'(x) = \\dfrac{\\dfrac{x^2 - 1}{x} - 2x\\ln x}{(x^2 - 1)^2} = \\dfrac{-2x\\left(\\ln x - \\dfrac{x^2 - 1}{2x^2}\\right)}{(x - 1)^2(x + 1)^2} = \\dfrac{-2}{(x + 1)^2} \\cdot \\dfrac{I(x)}{\\frac{(x - 1)^2}{x}} = \\dfrac{-2}{(x + 1)^2}\\times\\dfrac{I(x)}{J(x)}$.}\n\\conclusion La formule de $f'(x)$ est établie pour tout $x > 1$."
+            },
+            {
+              "id": "5d",
+              "content": "En déduire que $(\\forall x > 1) ; \\; -\\dfrac{1}{2} \\le f'(x) \\le 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Combinez $0 \\le \\dfrac{I(x)}{J(x)} \\le 1$ (issu de 5.a) avec $J(x) > 0$) et $0 < \\dfrac{2}{(x + 1)^2} < \\dfrac{1}{2}$ pour $x > 1$.",
+              "correction": "\\method Encadrer $\\dfrac{I(x)}{J(x)}$ et $\\dfrac{2}{(x + 1)^2}$ pour $x > 1$.\n\\step{Pour $x > 1$, $J(x) > 0$ et d'après 5.a), $0 \\le \\dfrac{I(x)}{J(x)} \\le 1$.}\n\\step{De plus, $(x + 1)^2 > 4$, donc $0 < \\dfrac{2}{(x + 1)^2} < \\dfrac{1}{2}$, d'où $0 \\le \\dfrac{2}{(x + 1)^2}\\cdot\\dfrac{I(x)}{J(x)} < \\dfrac{1}{2}$, soit $-\\dfrac{1}{2} < f'(x) \\le 0$.}\n\\conclusion $(\\forall x > 1),\\; -\\dfrac{1}{2} \\le f'(x) \\le 0$."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "content": "Variations et courbe $(C)$ :",
+          "subQuestions": [
+            {
+              "id": "6a",
+              "content": "Dresser le tableau de variations de $f$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Notez que $f'(x) < 0$ sur $]1, +\\infty[$ (car $I(x) > 0$ pour $x > 1$), $f(1) = \\dfrac{1}{2}$, $f'_d(1) = -\\dfrac{1}{2}$ et $\\lim_{+\\infty} f = 0$.",
+              "correction": "\\method Synthétiser le signe de $f'$ (strictement négatif sur $]1, +\\infty[$ car $\\frac{t^2-1}{t^3} > 0$ sur $]1, x]$) et les bornes.\n\\step{$$\\begin{array}{c|ccc} x & 1 & & +\\infty \\\\ \\hline f'(x) & -\\frac{1}{2} & - & \\\\ \\hline f(x) & \\frac{1}{2} & \\searrow & 0 \\end{array}$$}\n\\conclusion $f$ est strictement décroissante de $\\dfrac{1}{2}$ à $0$ sur $[1, +\\infty[$."
+            },
+            {
+              "id": "6b",
+              "content": "Tracer $(C)$ ($\\Vert{}\\vec{i}\\Vert{} = 1\\text{ cm}$ et $\\Vert{}\\vec{j}\\Vert{} = 2\\text{ cm}$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Placez le point $\\left(1, \\frac{1}{2}\\right)$ et sa demi-tangente de pente $-\\frac{1}{2}$ (passant par $(2, 0)$), puis tracez la courbe décroissante asymptote à $y = 0$ en $+\\infty$ en respectant les unités.",
+              "correction": "\\method Tracer la demi-tangente en $\\left(1, \\dfrac{1}{2}\\right)$ et la branche asymptotique vers $y = 0$.\n\\step{On place $A\\left(1, \\dfrac{1}{2}\\right)$ et la demi-tangente d'équation $y = -\\dfrac{1}{2}x + 1$ qui coupe $(Ox)$ en $(2, 0)$, puis on trace $(C)$ strictement décroissante jusqu'à l'asymptote horizontale $y = 0$ (avec $1\\text{ cm}$ en abscisse et $2\\text{ cm}$ en ordonnée).}\n\\conclusion La courbe $(C)$ est tracée sur $[1, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "content": "Montrer que l'équation $f(x) = x - 1$ admet une unique solution $\\alpha \\in ]1, 2[$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Appliquez le théorème de la bijection (ou TVI) à $h(x) = 1 + f(x) - x$ sur $[1, 2]$ en calculant $h(1) = \\dfrac{1}{2}$ et $h(2) = \\dfrac{\\ln 2}{3} - 1$.",
+          "correction": "\\method Étudier $h(x) = f(x) - (x - 1)$ sur $[1, 2]$.\n\\step{$h$ est continue et strictement décroissante sur $[1, 2]$ comme somme de $f$ et $x \\mapsto 1 - x$.}\n\\step{$h(1) = \\dfrac{1}{2} > 0$ et $h(2) = \\dfrac{\\ln 2}{3} - 1 < 0$ (car $\\ln 2 < 1$).}\n\\conclusion D'après le TVI, l'équation $f(x) = x - 1$ admet une unique solution $\\alpha \\in ]1, 2[$."
+        },
+        {
+          "id": "q8",
+          "content": "Soit $(a_n)_{n \\in \\mathbb{N}}$ la suite définie par $a_0 \\in [1, +\\infty[$ et $a_{n+1} = 1 + f(a_n)$.",
+          "subQuestions": [
+            {
+              "id": "8a",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; \\vert{}a_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\vert{}a_n - \\alpha\\vert{}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $\\psi(x) = 1 + f(x)$ (de sorte que $\\psi(\\alpha) = \\alpha$ et $a_n \\ge 1$), puis appliquez l'IAF avec $\\vert{}\\psi'(x)\\vert{} = \\vert{}f'(x)\\vert{} \\le \\dfrac{1}{2}$ (question 5.d).",
+              "correction": "\\method Appliquer l'IAF à $\\psi(x) = 1 + f(x)$ sur $[1, +\\infty[$.\n\\step{Par récurrence immédiate, puisque $f \\ge 0$ sur $[1, +\\infty[$, $a_n \\ge 1$ pour tout $n \\in \\mathbb{N}$, et $\\psi(\\alpha) = 1 + f(\\alpha) = \\alpha$.}\n\\step{$\\psi$ est continue sur $[1, +\\infty[$, dérivable sur $]1, +\\infty[$ et $\\vert{}\\psi'(x)\\vert{} = \\vert{}f'(x)\\vert{} \\le \\dfrac{1}{2}$ d'après 5.d).}\n\\step{Par l'IAF entre $a_n$ et $\\alpha$, $\\vert{}\\psi(a_n) - \\psi(\\alpha)\\vert{} \\le \\dfrac{1}{2}\\vert{}a_n - \\alpha\\vert{}$, soit $\\vert{}a_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\vert{}a_n - \\alpha\\vert{}$.}\n\\conclusion $(\\forall n \\in \\mathbb{N}),\\; \\vert{}a_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\vert{}a_n - \\alpha\\vert{}$."
+            },
+            {
+              "id": "8b",
+              "content": "Montrer par récurrence que $(\\forall n \\in \\mathbb{N}) ; \\; \\vert{}a_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n \\vert{}a_0 - \\alpha\\vert{}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Initialisez à $n = 0$ puis utilisez l'inégalité 8.a) pour l'hérédité.",
+              "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$.\n\\step{Pour $n = 0$, $\\vert{}a_0 - \\alpha\\vert{} \\le 1\\cdot\\vert{}a_0 - \\alpha\\vert{}$ est vraie.}\n\\step{Si $\\vert{}a_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n\\vert{}a_0 - \\alpha\\vert{}$, alors d'après 8.a), $\\vert{}a_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\left(\\dfrac{1}{2}\\right)^n\\vert{}a_0 - \\alpha\\vert{} = \\left(\\dfrac{1}{2}\\right)^{n+1}\\vert{}a_0 - \\alpha\\vert{}$.}\n\\conclusion $(\\forall n \\in \\mathbb{N}),\\; \\vert{}a_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n\\vert{}a_0 - \\alpha\\vert{}$."
+            },
+            {
+              "id": "8c",
+              "content": "En déduire que $(a_n)$ est convergente.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n = 0$ et le théorème des gendarmes pour prouver $\\lim a_n = \\alpha$.",
+              "correction": "\\method Appliquer le théorème des gendarmes à 8.b).\n\\step{On a $0 \\le \\vert{}a_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n\\vert{}a_0 - \\alpha\\vert{}$ et $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n = 0$, donc $\\lim_{n \\to +\\infty} a_n = \\alpha$.}\n\\conclusion La suite $(a_n)$ est convergente (de limite $\\alpha$)."
             }
           ]
         }
@@ -44,41 +193,65 @@
     {
       "id": "natsm2024n-ex2",
       "number": 2,
-      "theme": "analyse",
-      "difficulty": "difficile",
-      "points": 5,
-      "topic": "Analyse — Équations différentielles et intégrales",
-      "context": "On considère l'équation différentielle $(E) : y' - 2y = e^{2x}$.",
+      "theme": "calcul-integral",
+      "subThemes": [
+        "analyse",
+        "suites-numeriques"
+      ],
+      "difficulty": "moyen",
+      "points": 2.5,
+      "topic": "Calcul intégral & Suites — Réciproque d'une fonction intégrale F(x) = ∫_0^x e^t^2 dt et sommes de Riemann",
+      "context": "Soit $F$ définie sur $[0, 1]$ par $F(x) = \\displaystyle\\int_0^x e^{t^2} \\, dt$.",
       "questions": [
         {
           "id": "q1",
-          "content": "Résolution de $(E)$",
+          "content": "Bijection associée à $F$ :",
           "subQuestions": [
             {
-              "id": "sq1a",
-              "content": "Résoudre l'équation homogène associée $y' - 2y = 0$.",
-              "hint": "Solutions : $y_h = Ce^{2x}$, $C \\in \\mathbb{R}$."
+              "id": "1a",
+              "content": "Montrer que $F$ est continue et strictement croissante sur $[0, 1]$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Justifiez que $F$ est dérivable sur $[0, 1]$ de dérivée $F'(x) = e^{x^2} > 0$.",
+              "correction": "\\method Dériver $F$ grâce au théorème fondamental du calcul intégral.\n\\step{$t \\mapsto e^{t^2}$ est continue sur $[0, 1]$, donc $F$ est dérivable (et par suite continue) sur $[0, 1]$ avec $F'(x) = e^{x^2} > 0$.}\n\\conclusion $F$ est continue et strictement croissante sur $[0, 1]$."
             },
             {
-              "id": "sq1b",
-              "content": "Chercher une solution particulière de la forme $y_p = axe^{2x}$.",
-              "hint": "$y_p' = ae^{2x} + 2axe^{2x}$. En substituant : $ae^{2x} = e^{2x}$, donc $a = 1$."
-            },
-            {
-              "id": "sq1c",
-              "content": "En déduire la solution générale de $(E)$ et la solution vérifiant $y(0) = 3$.",
-              "hint": "$y = (C + x)e^{2x}$. $y(0) = C = 3$, donc $y = (3+x)e^{2x}$."
+              "id": "1b",
+              "content": "En déduire que $F$ est une bijection de $[0, 1]$ vers $[0, \\beta]$ avec $\\beta = \\displaystyle\\int_0^1 e^{t^2} \\, dt$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $F([0, 1]) = [F(0), F(1)]$ avec $F(0) = 0$ et $F(1) = \\beta$.",
+              "correction": "\\method Appliquer le théorème de la bijection sur le segment $[0, 1]$.\n\\step{D'après 1.a), $F$ est continue et strictement croissante sur $[0, 1]$, donc elle réalise une bijection de $[0, 1]$ vers $[F(0), F(1)] = [0, \\beta]$ où $\\beta = F(1) = \\displaystyle\\int_0^1 e^{t^2}\\,dt$.}\n\\conclusion $F$ est une bijection de $[0, 1]$ vers $[0, \\beta]$."
             }
           ]
         },
         {
           "id": "q2",
-          "content": "Calcul intégral",
+          "content": "On note $F^{-1}$ sa bijection réciproque. Pour $n \\in \\mathbb{N}^*$, on pose $S_n = \\dfrac{1}{n} \\displaystyle\\sum_{k=1}^n F^{-1}\\left(\\dfrac{k\\beta}{n}\\right)$.",
           "subQuestions": [
             {
-              "id": "sq2a",
-              "content": "Calculer $I = \\int_0^1 xe^{2x} \\, dx$ par intégration par parties.",
-              "hint": "Poser $u = x$, $dv = e^{2x}dx$. Alors $du = dx$, $v = \\frac{e^{2x}}{2}$."
+              "id": "2a",
+              "content": "Montrer que $(S_n)$ est convergente de limite $\\ell = \\dfrac{1}{\\beta} \\displaystyle\\int_0^\\beta F^{-1}(t) \\, dt$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $S_n = \\dfrac{1}{\\beta} \\cdot \\dfrac{\\beta - 0}{n} \\displaystyle\\sum_{k=1}^n F^{-1}\\left(0 + k\\dfrac{\\beta - 0}{n}\\right)$ pour reconnaître une somme de Riemann de $F^{-1}$ continue sur $[0, \\beta]$.",
+              "correction": "\\method Utiliser les sommes de Riemann de la fonction continue $F^{-1}$ sur $[0, \\beta]$.\n\\step{$F^{-1}$ est continue sur $[0, \\beta]$ (comme réciproque de $F$ continue et strictement monotone sur le segment $[0, 1]$).}\n\\step{On écrit $S_n = \\dfrac{1}{\\beta}\\left(\\dfrac{\\beta - 0}{n}\\displaystyle\\sum_{k=1}^n F^{-1}\\left(0 + k\\dfrac{\\beta - 0}{n}\\right)\\right)$, qui est $\\dfrac{1}{\\beta}$ fois une somme de Riemann de $F^{-1}$ sur $[0, \\beta]$.}\n\\conclusion $(S_n)$ converge vers $\\ell = \\dfrac{1}{\\beta}\\displaystyle\\int_0^\\beta F^{-1}(t)\\,dt$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $\\ell = \\dfrac{1}{\\beta} \\displaystyle\\int_0^1 u e^{u^2} \\, du$ (poser $u = F^{-1}(t)$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $u = F^{-1}(t) \\iff t = F(u)$ (qui est de classe $\\mathcal{C}^1$ sur $[0, 1]$), d'où $dt = F'(u)\\,du = e^{u^2}\\,du$ et les bornes $u(0) = 0$, $u(\\beta) = 1$.",
+              "correction": "\\method Effectuer le changement de variable $t = F(u)$.\n\\step{$F$ est de classe $\\mathcal{C}^1$ sur $[0, 1]$, avec $F(0) = 0$, $F(1) = \\beta$ et $F'(u) = e^{u^2}$.}\n\\step{En posant $t = F(u)$ (soit $u = F^{-1}(t)$), on a $dt = e^{u^2}\\,du$, d'où $\\ell = \\dfrac{1}{\\beta}\\displaystyle\\int_0^\\beta F^{-1}(t)\\,dt = \\dfrac{1}{\\beta}\\displaystyle\\int_0^1 u e^{u^2}\\,du$.}\n\\conclusion $\\ell = \\dfrac{1}{\\beta}\\displaystyle\\int_0^1 u e^{u^2}\\,du$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire que $\\ell = \\dfrac{e - 1}{2\\beta}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Reconnaissez $\\dfrac{1}{2}\\cdot 2u e^{u^2}$, dérivée de $\\dfrac{1}{2}e^{u^2}$.",
+              "correction": "\\method Calculer l'intégrale obtenue en 2.b).\n\\step{Une primitive de $u e^{u^2} = \\dfrac{1}{2}(2u e^{u^2})$ est $\\dfrac{1}{2}e^{u^2}$, donc $\\displaystyle\\int_0^1 u e^{u^2}\\,du = \\left[\\dfrac{1}{2}e^{u^2}\\right]_0^1 = \\dfrac{e - 1}{2}$.}\n\\conclusion $\\ell = \\dfrac{e - 1}{2\\beta}$."
             }
           ]
         }
@@ -88,29 +261,124 @@
       "id": "natsm2024n-ex3",
       "number": 3,
       "theme": "nombres-complexes",
-      "difficulty": "difficile",
-      "points": 4,
-      "topic": "Nombres complexes — Racines de l'unité",
-      "context": "Soit $j = e^{i\\frac{2\\pi}{3}}$.",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Équation (E_α) : z^2 - 2iz + α = 0, orthogonalité OM_1 ⊥ OM_2 et lieu géométrique",
+      "context": "Dans $(O, \\vec{u}, \\vec{v})$, on considère l'équation $(E_\\alpha) : z^2 - 2iz + \\alpha = 0$ où $\\alpha \\in \\mathbb{C}$.",
       "questions": [
         {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Discriminant et relations coefficients-racines de $(E_\\alpha)$."
+        },
+        {
           "id": "q1",
-          "content": "Propriétés de $j$",
+          "content": "Discriminant de $(E_\\alpha)$ :",
           "subQuestions": [
             {
-              "id": "sq1a",
-              "content": "Montrer que $1 + j + j^2 = 0$.",
-              "hint": "$j$ est racine de $z^3 - 1 = 0$, soit $(z-1)(z^2+z+1) = 0$. Comme $j \\neq 1$, $j^2 + j + 1 = 0$."
+              "id": "1a",
+              "content": "Montrer que le discriminant de $(E_\\alpha)$ est $\\Delta = -4(1 + \\alpha)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $\\Delta = (-2i)^2 - 4(1)(\\alpha)$.",
+              "correction": "\\method Calculer $\\Delta = b^2 - 4ac$.\n\\step{$\\Delta = (-2i)^2 - 4\\alpha = -4 - 4\\alpha = -4(1 + \\alpha)$.}\n\\conclusion $\\Delta = -4(1 + \\alpha)$."
             },
             {
-              "id": "sq1b",
-              "content": "En déduire les valeurs de $j^2 + j$ et $(1-j)(1-j^2)$.",
-              "hint": "$j^2 + j = -1$. $(1-j)(1-j^2) = 1 - j - j^2 + j^3 = 1 - (-1) + 1 = 3$."
+              "id": "1b",
+              "content": "Déterminer l'ensemble des valeurs de $\\alpha$ pour lesquelles $(E_\\alpha)$ admet deux solutions distinctes.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "L'équation du second degré dans $\\mathbb{C}$ admet deux racines distinctes si et seulement si $\\Delta \\neq 0$.",
+              "correction": "\\method Traduire l'existence de deux racines distinctes par $\\Delta \\neq 0$.\n\\step{$\\Delta \\neq 0 \\iff -4(1 + \\alpha) \\neq 0 \\iff \\alpha \\neq -1$.}\n\\conclusion L'ensemble cherché est $\\mathbb{C} \\setminus \\{-1\\}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Déterminer $z_1 + z_2$ et $z_1 z_2$, où $z_1$ et $z_2$ sont les solutions de $(E_\\alpha)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Utilisez les formules de Viète : $z_1 + z_2 = -\\dfrac{b}{a}$ et $z_1 z_2 = \\dfrac{c}{a}$ (même si $\\alpha = -1$, où $z_1 = z_2 = i$).",
+          "correction": "\\method Appliquer les relations entre coefficients et racines.\n\\step{Dans $z^2 - 2iz + \\alpha = 0$, on a $z_1 + z_2 = -(-2i) = 2i$ et $z_1 z_2 = \\alpha$.}\n\\conclusion $z_1 + z_2 = 2i$ et $z_1 z_2 = \\alpha$."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Soient $\\Omega(\\alpha)$, $M_1(z_1)$ et $M_2(z_2)$."
+        },
+        {
+          "id": "qb1",
+          "content": "On suppose que $\\alpha = m^2 - 2m$ avec $m \\in \\mathbb{R}$.",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Déterminer $z_1$ et $z_2$ en fonction de $m$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Remplacez $\\alpha = m^2 - 2m$ dans $\\Delta = -4(1 + m^2 - 2m) = -4(m - 1)^2 = \\big(2i(m - 1)\\big)^2$.",
+              "correction": "\\method Factoriser le discriminant $\\Delta$ pour $\\alpha = m^2 - 2m$.\n\\step{$\\Delta = -4(m^2 - 2m + 1) = -4(m - 1)^2 = \\big(2i(m - 1)\\big)^2$.}\n\\step{Les solutions sont $\\dfrac{2i + 2i(m - 1)}{2} = im$ et $\\dfrac{2i - 2i(m - 1)}{2} = i(2 - m)$.}\n\\conclusion $\\{z_1, z_2\\} = \\{im,\\; i(2 - m)\\}$."
             },
             {
-              "id": "sq1c",
-              "content": "Résoudre $z^3 = 8$ dans $\\mathbb{C}$.",
-              "hint": "Les solutions sont $z_k = 2 e^{i\\frac{2k\\pi}{3}}$ pour $k = 0, 1, 2$. Soit $z_0 = 2$, $z_1 = 2j$, $z_2 = 2j^2$."
+              "id": "1b",
+              "content": "En déduire que $O$, $M_1$ et $M_2$ sont alignés.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Remarquez que $z_1$ et $z_2$ sont tous deux imaginaires purs ($m \\in \\mathbb{R}$), donc $M_1$ et $M_2$ appartiennent à l'axe des imaginaires passant par $O$.",
+              "correction": "\\method Constater que $M_1$ et $M_2$ appartiennent à l'axe $(O, \\vec{v})$.\n\\step{Comme $m \\in \\mathbb{R}$, $z_1$ et $z_2$ sont tous deux imaginaires purs, donc $O$, $M_1$ et $M_2$ appartiennent tous à l'axe des ordonnées.}\n\\conclusion Les points $O$, $M_1$ et $M_2$ sont alignés."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "On suppose que $O$, $M_1$ et $M_2$ ne sont pas alignés.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $\\dfrac{z_1}{z_2}$ est imaginaire pur si et seulement si $\\operatorname{Re}(z_1 \\overline{z_2}) = 0$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Écrivez $\\dfrac{z_1}{z_2} = \\dfrac{z_1 \\overline{z_2}}{\\vert{}z_2\\vert{}^2}$ (avec $z_2 \\neq 0$ car $O, M_1, M_2$ non alignés).",
+              "correction": "\\method Multiplier numérateur et dénominateur par $\\overline{z_2}$.\n\\step{Comme $O, M_1, M_2$ ne sont pas alignés, $z_2 \\neq 0$ et $\\dfrac{z_1}{z_2} = \\dfrac{z_1\\overline{z_2}}{\\vert{}z_2\\vert{}^2}$.}\n\\step{Ce quotient est imaginaire pur si et seulement si sa partie réelle est nulle, soit $\\operatorname{Re}(z_1\\overline{z_2}) = 0$.}\n\\conclusion $\\dfrac{z_1}{z_2} \\in i\\mathbb{R} \\iff \\operatorname{Re}(z_1\\overline{z_2}) = 0$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $\\vert{}z_1 - z_2\\vert{}^2 = \\vert{}z_1 + z_2\\vert{}^2 - 4\\operatorname{Re}(z_1 \\overline{z_2})$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Développez $\\vert{}z_1 \\pm z_2\\vert{}^2 = (z_1 \\pm z_2)(\\overline{z_1} \\pm \\overline{z_2}) = \\vert{}z_1\\vert{}^2 + \\vert{}z_2\\vert{}^2 \\pm 2\\operatorname{Re}(z_1\\overline{z_2})$.",
+              "correction": "\\method Développer les modules au carré avec $z\\overline{z} = \\vert{}z\\vert{}^2$.\n\\step{$\\vert{}z_1 + z_2\\vert{}^2 = \\vert{}z_1\\vert{}^2 + \\vert{}z_2\\vert{}^2 + z_1\\overline{z_2} + \\overline{z_1}z_2 = \\vert{}z_1\\vert{}^2 + \\vert{}z_2\\vert{}^2 + 2\\operatorname{Re}(z_1\\overline{z_2})$.}\n\\step{$\\vert{}z_1 - z_2\\vert{}^2 = \\vert{}z_1\\vert{}^2 + \\vert{}z_2\\vert{}^2 - 2\\operatorname{Re}(z_1\\overline{z_2}) = \\vert{}z_1 + z_2\\vert{}^2 - 4\\operatorname{Re}(z_1\\overline{z_2})$.}\n\\conclusion L'identité est établie."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire que $\\dfrac{z_1}{z_2}$ est imaginaire pur si et seulement si $\\vert{}z_1 - z_2\\vert{} = 2$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Remplacez $\\vert{}z_1 + z_2\\vert{} = \\vert{}2i\\vert{} = 2$ dans 2.b) et utilisez 2.a).",
+              "correction": "\\method Combiner I.2), II.2.a) et II.2.b).\n\\step{D'après I.2), $\\vert{}z_1 + z_2\\vert{} = \\vert{}2i\\vert{} = 2$, donc par 2.b), $\\vert{}z_1 - z_2\\vert{}^2 = 4 - 4\\operatorname{Re}(z_1\\overline{z_2})$.}\n\\step{Ainsi, $\\dfrac{z_1}{z_2} \\in i\\mathbb{R} \\iff \\operatorname{Re}(z_1\\overline{z_2}) = 0 \\iff \\vert{}z_1 - z_2\\vert{}^2 = 4 \\iff \\vert{}z_1 - z_2\\vert{} = 2$.}\n\\conclusion $\\dfrac{z_1}{z_2}$ est imaginaire pur si et seulement si $\\vert{}z_1 - z_2\\vert{} = 2$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "Lieu géométrique des points $\\Omega$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $(z_1 - z_2)^2 = \\Delta$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $(z_1 - z_2)^2 = (z_1 + z_2)^2 - 4z_1 z_2$ avec I.2) (ou les formules des racines).",
+              "correction": "\\method Utiliser $(z_1 - z_2)^2 = (z_1 + z_2)^2 - 4z_1 z_2$.\n\\step{$(z_1 - z_2)^2 = (z_1 + z_2)^2 - 4z_1 z_2 = (2i)^2 - 4\\alpha = -4(1 + \\alpha) = \\Delta$.}\n\\conclusion $(z_1 - z_2)^2 = \\Delta$."
+            },
+            {
+              "id": "3b",
+              "content": "Déterminer l'ensemble $(\\Gamma)$ des points $\\Omega$ pour que le triangle $OM_1 M_2$ soit rectangle en $O$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Traduisez $OM_1 M_2$ rectangle en $O$ par : $O, M_1, M_2$ non alignés et $\\dfrac{z_1}{z_2} \\in i\\mathbb{R}^*$, soit $\\vert{}\\Delta\\vert{} = 4 \\iff \\vert{}\\alpha + 1\\vert{} = 1$, puis vérifiez quel point du cercle $\\vert{}\\alpha + 1\\vert{} = 1$ rend $O, M_1, M_2$ alignés ($\\alpha = 0$!).",
+              "correction": "\\method Traduire la condition de triangle rectangle en $O$ à l'aide de 2.c) et 3.a), sans oublier la non-colinéarité.\n\\step{$OM_1 M_2$ est rectangle en $O$ si et seulement si $O, M_1, M_2$ sont non alignés et $\\dfrac{z_1}{z_2} \\in i\\mathbb{R}^*$, ce qui équivaut d'après 2.c) et 3.a) à : $O, M_1, M_2$ non alignés et $\\vert{}\\Delta\\vert{} = \\vert{}z_1 - z_2\\vert{}^2 = 4$, soit $\\vert{}\\alpha - (-1)\\vert{} = 1$.}\n\\step{Sur le cercle de centre $A(-1)$ et de rayon $1$, $O, M_1, M_2$ sont alignés si et seulement si $\\dfrac{z_1}{z_2} \\in \\mathbb{R}$, soit $z_1, z_2 \\in i\\mathbb{R}$ (car $z_1 + z_2 = 2i$) et donc $\\alpha = z_1 z_2 \\in \\mathbb{R}$ avec $\\Delta = -4(1 + \\alpha) \\ge 0$? Plus précisément, $z_1 = i(1+t), z_2 = i(1-t)$ ($t \\in \\mathbb{R}$) donne $\\alpha = t^2 - 1 \\in [-1, +\\infty[$ ; l'intersection de $[-1, +\\infty[$ avec le cercle $\\vert{}\\alpha + 1\\vert{} = 1$ est le seul point $\\alpha = 0$ (pour lequel $M_1$ ou $M_2$ est en $O$). Pour $\\alpha = -2$, $z_{1,2} = i \\pm 1$ et $\\frac{1+i}{-1+i} = -i$.}\n\\conclusion $(\\Gamma)$ est le cercle de centre le point d'affixe $-1$ et de rayon $1$, privé de l'origine $O$."
             }
           ]
         }
@@ -119,25 +387,91 @@
     {
       "id": "natsm2024n-ex4",
       "number": 4,
-      "theme": "probabilites",
+      "theme": "algebre",
       "difficulty": "moyen",
-      "points": 3,
-      "topic": "Probabilités conditionnelles",
-      "context": "On lance un dé truqué dont les probabilités sont proportionnelles au numéro de la face.",
+      "points": 3.5,
+      "topic": "Structures algébriques — Groupe non commutatif (ℂ × ℂ^*, ⊤) et sous-groupe ℝ × ℝ^*",
+      "context": "On considère dans $\\mathbb{C} \\times \\mathbb{C}^*$ la loi interne $\\top$ définie par :\n$$(a, b) \\top (c, d) = (a\\overline{d} + c,\\; bd)$$",
       "questions": [
         {
           "id": "q1",
-          "content": "Loi du dé",
+          "content": "Non-commutativité de $\\top$ :",
           "subQuestions": [
             {
-              "id": "sq1a",
-              "content": "Déterminer $P(X = k)$ pour $k \\in \\{1, ..., 6\\}$.",
-              "hint": "$P(X=k) = \\frac{k}{1+2+3+4+5+6} = \\frac{k}{21}$."
+              "id": "1a",
+              "content": "Vérifier que $(i, 2) \\top (1, i) = (2, 2i)$, puis calculer $(1, i) \\top (i, 2)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez la définition $(a, b) \\top (c, d) = (a\\overline{d} + c,\\; bd)$ en faisant attention au conjugué $\\overline{d}$ ($\\overline{i} = -i$, $\\overline{2} = 2$).",
+              "correction": "\\method Appliquer directement la définition de $\\top$.\n\\step{$(i, 2) \\top (1, i) = (i\\overline{i} + 1,\\; 2i) = (i(-i) + 1,\\; 2i) = (1 + 1,\\; 2i) = (2, 2i)$.}\n\\step{$(1, i) \\top (i, 2) = (1\\cdot\\overline{2} + i,\\; i\\cdot 2) = (2 + i,\\; 2i)$.}\n\\conclusion $(i, 2) \\top (1, i) = (2, 2i)$ et $(1, i) \\top (i, 2) = (2 + i, 2i)$."
             },
             {
-              "id": "sq1b",
-              "content": "Calculer $E(X)$ et $V(X)$.",
-              "hint": "$E(X) = \\sum_{k=1}^{6} k \\cdot \\frac{k}{21} = \\frac{1}{21} \\sum k^2 = \\frac{91}{21} = \\frac{13}{3}$."
+              "id": "1b",
+              "content": "En déduire que $\\top$ n'est pas commutative.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Comparez les deux résultats obtenus en 1.a).",
+              "correction": "\\method Constater la différence entre les deux produits de 1.a).\n\\step{D'après 1.a), $(i, 2) \\top (1, i) = (2, 2i) \\neq (2 + i, 2i) = (1, i) \\top (i, 2)$.}\n\\conclusion La loi $\\top$ n'est pas commutative dans $\\mathbb{C} \\times \\mathbb{C}^*$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Montrer que $\\top$ est associative dans $\\mathbb{C} \\times \\mathbb{C}^*$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Calculez $\\big((a, b) \\top (c, d)\\big) \\top (e, f)$ et $(a, b) \\top \\big((c, d) \\top (e, f)\\big)$ en utilisant $\\overline{d}\\cdot\\overline{f} = \\overline{df}$.",
+          "correction": "\\method Comparer les deux parenthésages pour trois couples $(a, b), (c, d), (e, f) \\in \\mathbb{C} \\times \\mathbb{C}^*$.\n\\step{$\\big((a, b) \\top (c, d)\\big) \\top (e, f) = (a\\overline{d} + c,\\; bd) \\top (e, f) = \\big((a\\overline{d} + c)\\overline{f} + e,\\; bdf\\big) = (a\\overline{df} + c\\overline{f} + e,\\; bdf)$.}\n\\step{$(a, b) \\top \\big((c, d) \\top (e, f)\\big) = (a, b) \\top (c\\overline{f} + e,\\; df) = \\big(a\\overline{df} + c\\overline{f} + e,\\; bdf\\big)$.}\n\\conclusion La loi $\\top$ est associative dans $\\mathbb{C} \\times \\mathbb{C}^*$."
+        },
+        {
+          "id": "q3",
+          "content": "Vérifier que $(0, 1)$ est l'élément neutre pour $\\top$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Calculez à la fois $(a, b) \\top (0, 1)$ et $(0, 1) \\top (a, b)$ car $\\top$ n'est pas commutative.",
+          "correction": "\\method Vérifier la propriété à droite et à gauche.\n\\step{Pour tout $(a, b) \\in \\mathbb{C} \\times \\mathbb{C}^*$, $(a, b) \\top (0, 1) = (a\\overline{1} + 0,\\; b\\cdot 1) = (a, b)$ et $(0, 1) \\top (a, b) = (0\\cdot\\overline{b} + a,\\; 1\\cdot b) = (a, b)$.}\n\\conclusion $(0, 1)$ est l'élément neutre pour $\\top$ dans $\\mathbb{C} \\times \\mathbb{C}^*$."
+        },
+        {
+          "id": "q4",
+          "content": "Symétrique et structure de groupe :",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Vérifier que $(\\forall (a, b) \\in \\mathbb{C} \\times \\mathbb{C}^*) ; \\; (a, b) \\top \\left(-\\dfrac{a}{\\overline{b}}, \\dfrac{1}{b}\\right) = (0, 1)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez le composé avec $\\overline{\\left(\\dfrac{1}{b}\\right)} = \\dfrac{1}{\\overline{b}}$ (pensez aussi à vérifier le produit dans l'autre sens pour la question 4.b).",
+              "correction": "\\method Effectuer le calcul en utilisant $\\overline{(1/b)} = 1/\\overline{b}$.\n\\step{Pour tout $(a, b) \\in \\mathbb{C} \\times \\mathbb{C}^*$, on a $-\\dfrac{a}{\\overline{b}} \\in \\mathbb{C}$ et $\\dfrac{1}{b} \\in \\mathbb{C}^*$, et $(a, b) \\top \\left(-\\dfrac{a}{\\overline{b}}, \\dfrac{1}{b}\\right) = \\left(a\\overline{\\left(\\dfrac{1}{b}\\right)} - \\dfrac{a}{\\overline{b}},\\; b\\cdot\\dfrac{1}{b}\\right) = \\left(\\dfrac{a}{\\overline{b}} - \\dfrac{a}{\\overline{b}},\\; 1\\right) = (0, 1)$.}\n\\conclusion L'égalité est vérifiée."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que $(\\mathbb{C} \\times \\mathbb{C}^*, \\top)$ est un groupe non commutatif.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Rassemblez 1.b), 2), 3) et 4.a) en vérifiant également le symétrique à gauche $\\left(-\\dfrac{a}{\\overline{b}}, \\dfrac{1}{b}\\right) \\top (a, b) = (0, 1)$.",
+              "correction": "\\method Vérifier le symétrique à gauche puis synthétiser tous les axiomes.\n\\step{La loi $\\top$ est interne et associative sur $\\mathbb{C} \\times \\mathbb{C}^*$ (2), et admet $(0, 1)$ pour élément neutre (3).}\n\\step{Pour tout $(a, b) \\in \\mathbb{C} \\times \\mathbb{C}^*$, $\\left(-\\dfrac{a}{\\overline{b}}, \\dfrac{1}{b}\\right) \\in \\mathbb{C} \\times \\mathbb{C}^*$ vérifie $\\left(-\\dfrac{a}{\\overline{b}}, \\dfrac{1}{b}\\right) \\top (a, b) = \\left(-\\dfrac{a}{\\overline{b}}\\overline{b} + a,\\; \\dfrac{1}{b}b\\right) = (0, 1)$, donc $\\left(-\\dfrac{a}{\\overline{b}}, \\dfrac{1}{b}\\right)$ est l'inverse bilatère de $(a, b)$.}\n\\conclusion D'après 1.b), $(\\mathbb{C} \\times \\mathbb{C}^*, \\top)$ est un groupe non commutatif."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "content": "Sous-groupe $\\mathbb{R} \\times \\mathbb{R}^*$ :",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Montrer que $\\mathbb{R} \\times \\mathbb{R}^*$ est stable par $\\top$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Si $(a, b), (c, d) \\in \\mathbb{R} \\times \\mathbb{R}^*$, notez que $\\overline{d} = d \\in \\mathbb{R}^*$, d'où $ad + c \\in \\mathbb{R}$ et $bd \\in \\mathbb{R}^*$.",
+              "correction": "\\method Vérifier que le composé de deux éléments de $\\mathbb{R} \\times \\mathbb{R}^*$ reste dans $\\mathbb{R} \\times \\mathbb{R}^*$.\n\\step{Pour tous $(a, b), (c, d) \\in \\mathbb{R} \\times \\mathbb{R}^*$, comme $d \\in \\mathbb{R}$ on a $\\overline{d} = d$, donc $(a, b) \\top (c, d) = (ad + c,\\; bd)$.}\n\\step{Or $ad + c \\in \\mathbb{R}$ et $bd \\in \\mathbb{R}^*$, donc $(a, b) \\top (c, d) \\in \\mathbb{R} \\times \\mathbb{R}^*$.}\n\\conclusion $\\mathbb{R} \\times \\mathbb{R}^*$ est une partie stable de $(\\mathbb{C} \\times \\mathbb{C}^*, \\top)$."
+            },
+            {
+              "id": "5b",
+              "content": "Montrer que $\\mathbb{R} \\times \\mathbb{R}^*$ est un sous-groupe de $(\\mathbb{C} \\times \\mathbb{C}^*, \\top)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Vérifiez que $(0, 1) \\in \\mathbb{R} \\times \\mathbb{R}^*$ (ou $\\mathbb{R} \\times \\mathbb{R}^* \\neq \\emptyset$), la stabilité par $\\top$ (5.a) et la stabilité par passage à l'inverse $\\left(-\\dfrac{a}{b}, \\dfrac{1}{b}\\right) \\in \\mathbb{R} \\times \\mathbb{R}^*$.",
+              "correction": "\\method Appliquer la caractérisation d'un sous-groupe.\n\\step{$\\mathbb{R} \\times \\mathbb{R}^* \\subset \\mathbb{C} \\times \\mathbb{C}^*$ et $(0, 1) \\in \\mathbb{R} \\times \\mathbb{R}^*$, donc il est non vide.}\n\\step{Il est stable pour $\\top$ d'après 5.a).}\n\\step{Pour tout $(a, b) \\in \\mathbb{R} \\times \\mathbb{R}^*$, son symétrique dans $(\\mathbb{C} \\times \\mathbb{C}^*, \\top)$ est $\\left(-\\dfrac{a}{\\overline{b}}, \\dfrac{1}{b}\\right) = \\left(-\\dfrac{a}{b}, \\dfrac{1}{b}\\right) \\in \\mathbb{R} \\times \\mathbb{R}^*$.}\n\\conclusion $(\\mathbb{R} \\times \\mathbb{R}^*, \\top)$ est un sous-groupe de $(\\mathbb{C} \\times \\mathbb{C}^*, \\top)$."
             }
           ]
         }
@@ -146,32 +480,49 @@
     {
       "id": "natsm2024n-ex5",
       "number": 5,
-      "theme": "geometrie-espace",
-      "difficulty": "difficile",
-      "points": 4,
-      "topic": "Géométrie dans l'Espace — Produit mixte",
-      "context": "Dans un repère orthonormé, on donne $A(1,0,0)$, $B(0,2,0)$, $C(0,0,3)$, $D(1,1,1)$.",
+      "theme": "arithmetique",
+      "difficulty": "moyen",
+      "points": 3,
+      "topic": "Arithmétique — Théorème de Fermat généralisé à pq et équation x^192 ≡ 3^2024 [mod 221]",
+      "context": "Soient $p$ et $q$ deux nombres premiers distincts et $r \\in \\mathbb{N}$ premier avec $p$ et avec $q$.",
       "questions": [
         {
           "id": "q1",
-          "content": "Volume et distances",
+          "content": "Congruence modulo $pq$ :",
           "subQuestions": [
             {
-              "id": "sq1a",
-              "content": "Calculer le produit mixte $[\\overrightarrow{AB}, \\overrightarrow{AC}, \\overrightarrow{AD}]$.",
-              "hint": "$\\overrightarrow{AB} = (-1,2,0)$, $\\overrightarrow{AC} = (-1,0,3)$, $\\overrightarrow{AD} = (0,1,1)$. Le produit mixte est le déterminant de la matrice formée par ces vecteurs."
+              "id": "1a",
+              "content": "Montrer que $p$ divise $r^{p-1} - 1$ et que $q$ divise $r^{q-1} - 1$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Appliquez directement le petit théorème de Fermat à $r$ modulo $p$ puis modulo $q$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat avec les nombres premiers $p$ et $q$.\n\\step{$p$ est premier et $\\gcd(r, p) = 1$, donc d'après le petit théorème de Fermat, $r^{p-1} \\equiv 1 \\pmod{p}$, c'est-à-dire $p \\mid (r^{p-1} - 1)$.}\n\\step{De même, $q$ est premier et $\\gcd(r, q) = 1$, donc $q \\mid (r^{q-1} - 1)$.}\n\\conclusion $p$ divise $r^{p-1} - 1$ et $q$ divise $r^{q-1} - 1$."
             },
             {
-              "id": "sq1b",
-              "content": "En déduire le volume du tétraèdre $ABCD$.",
-              "hint": "$V = \\frac{1}{6} |[\\overrightarrow{AB}, \\overrightarrow{AC}, \\overrightarrow{AD}]|$."
+              "id": "1b",
+              "content": "En déduire que $p$ et $q$ divisent $r^{(p-1)(q-1)} - 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Élevez $r^{p-1} \\equiv 1 \\pmod{p}$ à la puissance $q - 1$, et $r^{q-1} \\equiv 1 \\pmod{q}$ à la puissance $p - 1$.",
+              "correction": "\\method Élever chaque congruence de 1.a) à la puissance adéquate.\n\\step{D'après 1.a), $r^{p-1} \\equiv 1 \\pmod{p} \\implies r^{(p-1)(q-1)} = (r^{p-1})^{q-1} \\equiv 1 \\pmod{p}$, donc $p \\mid (r^{(p-1)(q-1)} - 1)$.}\n\\step{De même, $r^{q-1} \\equiv 1 \\pmod{q} \\implies r^{(p-1)(q-1)} = (r^{q-1})^{p-1} \\equiv 1 \\pmod{q}$, donc $q \\mid (r^{(p-1)(q-1)} - 1)$.}\n\\conclusion $p$ et $q$ divisent $r^{(p-1)(q-1)} - 1$."
             },
             {
-              "id": "sq1c",
-              "content": "Déterminer l'aire du triangle $ABC$ et en déduire la distance de $D$ à $(ABC)$.",
-              "hint": "Aire $= \\frac{1}{2} |\\overrightarrow{AB} \\wedge \\overrightarrow{AC}|$. Puis $V = \\frac{1}{3} \\times \\text{Aire} \\times h$, donc $h = \\frac{3V}{\\text{Aire}}$."
+              "id": "1c",
+              "content": "Montrer que $pq$ divise $r^{(p-1)(q-1)} - 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez le corollaire du théorème de Gauss avec $\\gcd(p, q) = 1$ ($p$ et $q$ étant deux nombres premiers distincts).",
+              "correction": "\\method Utiliser le fait que $\\gcd(p, q) = 1$.\n\\step{$p$ et $q$ sont deux nombres premiers distincts, donc $\\gcd(p, q) = 1$.}\n\\step{Comme $p$ et $q$ divisent tous deux $r^{(p-1)(q-1)} - 1$, leur produit $pq$ le divise également.}\n\\conclusion $pq$ divise $r^{(p-1)(q-1)} - 1$."
             }
           ]
+        },
+        {
+          "id": "q2",
+          "content": "Résoudre dans $\\mathbb{Z}$ l'équation $x^{192} \\equiv 3^{2024} \\pmod{221}$ (on donne $221 = 13 \\times 17$).",
+          "bareme": 1,
+          "points": 1,
+          "hint": "Remarquez que $(13 - 1)(17 - 1) = 12 \\times 16 = 192$, réduisez $3^{2024} \\pmod{13}$ (en notant $3^3 = 27 \\equiv 1 \\pmod{13}$ et $2024 = 3 \\times 674 + 2$) et comparez à $x^{192} \\pmod{13}$ selon que $13 \\mid x$ ou $13 \\nmid x$ !",
+          "correction": "\\method Passer modulo $13$ (diviseur de $221 = 13 \\times 17$) pour tester l'existence de solutions.\n\\step{Soit $x \\in \\mathbb{Z}$ une éventuelle solution de $x^{192} \\equiv 3^{2024} \\pmod{221}$. Alors $x^{192} \\equiv 3^{2024} \\pmod{13}$.}\n\\step{Calculons $3^{2024} \\pmod{13}$ : comme $3^3 = 27 \\equiv 1 \\pmod{13}$ et $2024 = 3 \\times 674 + 2$, on a $3^{2024} = (3^3)^{674}\\cdot 3^2 \\equiv 9 \\pmod{13}$.}\n\\step{Or pour tout $x \\in \\mathbb{Z}$ : si $13 \\mid x$, alors $x^{192} \\equiv 0 \\pmod{13}$ ; si $13 \\nmid x$, par Fermat $x^{12} \\equiv 1 \\pmod{13}$, d'où $x^{192} = (x^{12})^{16} \\equiv 1 \\pmod{13}$.}\n\\step{Dans aucun cas $x^{192}$ n'est congru à $9$ modulo $13$, ce qui est absurde.}\n\\conclusion L'équation n'admet aucune solution dans $\\mathbb{Z}$ ($S = \\emptyset$)."
         }
       ]
     }

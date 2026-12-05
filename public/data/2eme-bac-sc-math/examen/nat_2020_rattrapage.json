@@ -1,0 +1,533 @@
+{
+  "id": "nat-sm-2020-r",
+  "title": "Examen National 2020 — Session Rattrapage",
+  "type": "national",
+  "year": 2020,
+  "session": "rattrapage",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2020r-ex1",
+      "number": 1,
+      "optional": true,
+      "theme": "arithmetique",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Arithmétique (au choix avec l'Ex. 2) — Petit théorème de Fermat, théorème de Bézout et nombres premiers",
+      "context": "Soient $p$ et $q$ deux nombres premiers vérifiant $p < q$ et $9^{p+q-1} \\equiv 1 \\pmod{pq}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Premières congruences modulo $p$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $p$ et $9$ sont premiers entre eux.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $9^{p+q-1} \\equiv 1 \\pmod{p}$ : si $p$ divisait $9$, alors $p$ diviserait $9^{p+q-1}$, donc $1$.",
+              "correction": "\\method Raisonner par l'absurde en passant à la congruence modulo $p$.\n\\step{Comme $p \\mid pq$ et $9^{p+q-1} \\equiv 1 \\pmod{pq}$, on a $9^{p+q-1} \\equiv 1 \\pmod{p}$.}\n\\step{Si $p$ divisait $9$, comme $p + q - 1 \\ge 1$, $p$ diviserait $9^{p+q-1}$ donc $p$ diviserait $1$, impossible. $p$ étant premier, on a $\\gcd(p, 9) = 1$.}\n\\conclusion $p$ et $9$ sont premiers entre eux."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire que $9^{p-1} \\equiv 1 \\pmod{p}$ et que $9^q \\equiv 1 \\pmod{p}$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Appliquez Fermat pour $9^{p-1} \\equiv 1 \\pmod{p}$, puis écrivez $9^{p+q-1} = 9^{p-1} \\cdot 9^q$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat et factoriser l'exposant.\n\\step{$p$ est premier et $\\gcd(p, 9) = 1$, donc d'après Fermat, $9^{p-1} \\equiv 1 \\pmod{p}$.}\n\\step{Or $1 \\equiv 9^{p+q-1} = 9^{p-1} \\cdot 9^q \\equiv 1 \\cdot 9^q = 9^q \\pmod{p}$.}\n\\conclusion On obtient $9^{p-1} \\equiv 1 \\pmod{p}$ et $9^q \\equiv 1 \\pmod{p}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Détermination de $p$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $p - 1$ et $q$ sont premiers entre eux.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comme $q$ est premier et $1 \\le p - 1 < q$, $q$ ne peut pas diviser $p - 1$.",
+              "correction": "\\method Utiliser la primalité de $q$ et l'inégalité $1 \\le p - 1 < q$.\n\\step{Puisque $2 \\le p < q$, on a $1 \\le p - 1 < q$, donc $q$ ne divise pas $p - 1$.}\n\\step{Comme $q$ est premier et $q \\nmid (p - 1)$, on a $\\gcd(p - 1, q) = 1$.}\n\\conclusion $p - 1$ et $q$ sont premiers entre eux."
+            },
+            {
+              "id": "2b",
+              "content": "Par Bézout, montrer que $p = 2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $(p - 1)u - qv = 1$ avec des entiers naturels $u, v$ (ou Bézout puis élévation aux puissances), déduisez $9 \\equiv 1 \\pmod{p}$, d'où $p \\mid 8$.",
+              "correction": "\\method Utiliser Bézout pour relier $9$ à $9^{p-1}$ et $9^q$ modulo $p$.\n\\step{Comme $\\gcd(p - 1, q) = 1$, d'après Bézout il existe $a, b \\in \\mathbb{Z}$ tels que $(p - 1)a + qb = 1$. En ajoutant $kq(p-1)$ à $a$ et soustrayant $k(p-1)$ à $b$ si besoin, on obtient $u, v \\in \\mathbb{N}^*$ tels que $(p - 1)u = 1 + qv$.}\n\\step{Alors $9 \\cdot (9^q)^v = 9^{1 + qv} = (9^{p-1})^u$. Or $9^{p-1} \\equiv 1 \\pmod{p}$ et $9^q \\equiv 1 \\pmod{p}$, donc $9 \\equiv 1 \\pmod{p}$, c'est-à-dire $p \\mid 8$.}\n\\step{Le seul diviseur premier de $8 = 2^3$ est $2$.}\n\\conclusion On a nécessairement $p = 2$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Détermination de $q$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Par Fermat, montrer que $9^{q-1} \\equiv 1 \\pmod{q}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Montrez d'abord que $q \\nmid 9$ exactement comme en 1.a), puis appliquez le petit théorème de Fermat.",
+              "correction": "\\method Vérifier $\\gcd(q, 9) = 1$ puis appliquer Fermat.\n\\step{De $9^{p+q-1} \\equiv 1 \\pmod{pq}$, on tire $9^{p+q-1} \\equiv 1 \\pmod{q}$, donc $q \\nmid 9$. Comme $q$ est premier, $\\gcd(q, 9) = 1$.}\n\\step{D'après le petit théorème de Fermat, $9^{q-1} \\equiv 1 \\pmod{q}$.}\n\\conclusion $9^{q-1} \\equiv 1 \\pmod{q}$."
+            },
+            {
+              "id": "3b",
+              "content": "En déduire que $q = 5$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Remplacez $p = 2$ dans $9^{p+q-1} \\equiv 1 \\pmod{q}$, combinez avec $9^{q-1} \\equiv 1 \\pmod{q}$ pour obtenir $9^2 \\equiv 1 \\pmod{q}$, soit $q \\mid 80$.",
+              "correction": "\\method Combiner $9^{q+1} \\equiv 1 \\pmod{q}$ et $9^{q-1} \\equiv 1 \\pmod{q}$.\n\\step{Avec $p = 2$, la relation $9^{p+q-1} \\equiv 1 \\pmod{q}$ devient $9^{q+1} = 9^{q-1}\\cdot 9^2 \\equiv 1 \\pmod{q}$.}\n\\step{Comme $9^{q-1} \\equiv 1 \\pmod{q}$, il vient $9^2 \\equiv 1 \\pmod{q}$, soit $q \\mid 80$.}\n\\step{Or $80 = 2^4 \\times 5$, et $q$ est un nombre premier tel que $q > p = 2$, donc $q = 5$.}\n\\conclusion On obtient $q = 5$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2020r-ex2",
+      "number": 2,
+      "optional": true,
+      "theme": "algebre",
+      "difficulty": "difficile",
+      "points": 3.5,
+      "topic": "Structures algébriques (au choix avec l'Ex. 1) — Espace vectoriel, anneau commutatif et corps de matrices d'ordre 3",
+      "context": "Dans $(\\mathcal{M}_3(\\mathbb{R}), +, \\times)$, on considère :\n$$E = \\left\\{ M(x, y, z) = \\begin{pmatrix} x & -y & -y \\\\ 0 & z & 0 \\\\ y & x - z & x \\end{pmatrix} \\;\\middle/\\; (x, y, z) \\in \\mathbb{R}^3 \\right\\}$$",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Structure d'espace vectoriel et d'anneau commutatif sur $E$."
+        },
+        {
+          "id": "q1",
+          "content": "Structure d'espace vectoriel :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $E$ est un sous-espace vectoriel de $(\\mathcal{M}_3(\\mathbb{R}), +, \\cdot)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Décomposez $M(x, y, z) = x A + y B + z C$ pour écrire $E = \\operatorname{Vect}(A, B, C)$ (ou vérifiez la stabilité par combinaison linéaire).",
+              "correction": "\\method Écrire $E$ comme sous-espace engendré ou vérifier la stabilité par combinaison linéaire.\n\\step{$O = M(0, 0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $\\alpha, \\beta \\in \\mathbb{R}$ et $(x, y, z), (x', y', z') \\in \\mathbb{R}^3$, $\\alpha M(x, y, z) + \\beta M(x', y', z') = M(\\alpha x + \\beta x',\\; \\alpha y + \\beta y',\\; \\alpha z + \\beta z') \\in E$.}\n\\conclusion $E$ est un sous-espace vectoriel de $(\\mathcal{M}_3(\\mathbb{R}), +, \\cdot)$."
+            },
+            {
+              "id": "1b",
+              "content": "Déterminer une base de $(E, +, \\cdot)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $A = M(1, 0, 0)$, $B = M(0, 1, 0)$ et $C = M(0, 0, 1)$, puis montrez que la famille $(A, B, C)$ est génératrice et libre.",
+              "correction": "\\method Extraire les trois matrices associées aux paramètres $x, y, z$ et vérifier leur indépendance linéaire.\n\\step{Posons $A = M(1,0,0) = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 1 & 1 \\end{pmatrix}$, $B = M(0,1,0) = \\begin{pmatrix} 0 & -1 & -1 \\\\ 0 & 0 & 0 \\\\ 1 & 0 & 0 \\end{pmatrix}$ et $C = M(0,0,1) = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & -1 & 0 \\end{pmatrix}$.}\n\\step{Pour toute matrice de $E$, $M(x, y, z) = xA + yB + zC$, donc $(A, B, C)$ engendre $E$.}\n\\step{De plus, $xA + yB + zC = O \\iff M(x, y, z) = O \\iff x = y = z = 0$ (en lisant les coefficients $(1,1), (3,1), (2,2)$), donc $(A, B, C)$ est libre.}\n\\conclusion $(A, B, C)$ est une base de $(E, +, \\cdot)$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Structure d'anneau sur $E$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Vérifier que $M(x, y, z) \\times M(x', y', z') = M(xx' - yy',\\; xy' + yx',\\; zz')$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez le produit matriciel $3 \\times 3$ ligne par colonne et factorisez le terme $(3, 2)$ par $(xx' - yy') - zz'$.",
+              "correction": "\\method Effectuer le produit matriciel.\n\\step{$\\begin{pmatrix} x & -y & -y \\\\ 0 & z & 0 \\\\ y & x - z & x \\end{pmatrix}\\begin{pmatrix} x' & -y' & -y' \\\\ 0 & z' & 0 \\\\ y' & x' - z' & x' \\end{pmatrix} = \\begin{pmatrix} xx' - yy' & -xy' - yz' - yx' + yz' & -xy' - yx' \\\\ 0 & zz' & 0 \\\\ yx' + xy' & -yy' + (x - z)z' + x(x' - z') & -yy' + xx' \\end{pmatrix}$.}\n\\step{Le coefficient $(3, 2)$ vaut $(xx' - yy') - zz'$ et $(1, 2) = -(xy' + yx')$.}\n\\conclusion On obtient bien $M(xx' - yy',\\; xy' + yx',\\; zz')$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $(E, +, \\times)$ est un anneau commutatif.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "$(E, +)$ est un groupe commutatif (sous-espace vectoriel) ; vérifiez la stabilité pour $\\times$, la commutativité via 2.a), l'associativité et la distributivité héritées de $\\mathcal{M}_3(\\mathbb{R})$ (et notez que $I_3 = M(1, 0, 1) \\in E$).",
+              "correction": "\\method Vérifier les axiomes d'un anneau commutatif (et unitaire).\n\\step{$(E, +)$ est un sous-espace vectoriel donc un groupe commutatif.}\n\\step{D'après 2.a), $E$ est stable pour $\\times$, et comme $x'x - y'y = xx' - yy'$, $x'y + y'x = xy' + yx'$ et $z'z = zz'$, la multiplication est commutative sur $E$.}\n\\step{L'associativité de $\\times$ et la distributivité de $\\times$ par rapport à $+$ sont héritées de $\\mathcal{M}_3(\\mathbb{R})$ (de plus $I_3 = M(1, 0, 1) \\in E$).}\n\\conclusion $(E, +, \\times)$ est un anneau commutatif (unitaire)."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Soit $F = \\{M(x, y, 0) \\mid (x, y) \\in \\mathbb{R}^2\\}$."
+        },
+        {
+          "id": "qb1",
+          "content": "Montrer que $F$ est un sous-groupe de $(E, +)$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Vérifiez que $O = M(0, 0, 0) \\in F$ et que $M(x, y, 0) - M(x', y', 0) = M(x - x', y - y', 0) \\in F$.",
+          "correction": "\\method Appliquer la caractérisation d'un sous-groupe additif.\n\\step{$F \\subset E$ et $O = M(0, 0, 0) \\in F$, donc $F \\neq \\emptyset$.}\n\\step{Pour tous $M(x, y, 0), M(x', y', 0) \\in F$, $M(x, y, 0) - M(x', y', 0) = M(x - x',\\; y - y',\\; 0) \\in F$.}\n\\conclusion $F$ est un sous-groupe de $(E, +)$."
+        },
+        {
+          "id": "qb2",
+          "content": "Soit $\\varphi : \\mathbb{C}^* \\to E$ définie par $\\varphi(x + iy) = M(x, y, 0)$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E, \\times)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Comparez $\\varphi(z)\\varphi(z')$ à l'aide de I.2.a) avec $z = x + iy$, $z' = x' + iy'$ et $zz' = (xx' - yy') + i(xy' + yx')$.",
+              "correction": "\\method Utiliser I.2.a) pour comparer $\\varphi(z)\\varphi(z')$ et $\\varphi(zz')$.\n\\step{Soient $z = x + iy \\in \\mathbb{C}^*$ et $z' = x' + iy' \\in \\mathbb{C}^*$.}\n\\step{$\\varphi(z) \\times \\varphi(z') = M(x, y, 0) \\times M(x', y', 0) = M(xx' - yy',\\; xy' + yx',\\; 0) = \\varphi((xx' - yy') + i(xy' + yx')) = \\varphi(zz')$.}\n\\conclusion $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E, \\times)$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $(F^*, \\times)$ est un groupe commutatif ($F^* = F \\setminus \\{O\\}$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Vérifiez que $F^* = \\varphi(\\mathbb{C}^*)$ et utilisez le fait que $(\\mathbb{C}^*, \\times)$ est un groupe commutatif.",
+              "correction": "\\method Identifier $F^*$ à l'image de $\\varphi$.\n\\step{$M(x, y, 0) = O \\iff x = y = 0$, donc $F^* = \\{M(x, y, 0) \\mid (x, y) \\neq (0, 0)\\} = \\varphi(\\mathbb{C}^*)$.}\n\\step{Comme $(\\mathbb{C}^*, \\times)$ est un groupe commutatif et $\\varphi$ est un homomorphisme, son image $(F^*, \\times)$ est un groupe commutatif (sous-groupe de $(E, \\times)$ au sens d'une loi interne associative avec neutre propre).}\n\\conclusion $(F^*, \\times)$ est un groupe commutatif."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que $(F, +, \\times)$ est un corps commutatif dont on précisera l'unité.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Combinez II.1) ($(F, +)$ groupe commutatif), II.2.b) ($(F^*, \\times)$ groupe commutatif) et la distributivité héritée de $(E, +, \\times)$ ; l'unité est $\\varphi(1) = M(1, 0, 0)$.",
+              "correction": "\\method Vérifier la définition d'un corps commutatif.\n\\step{$(F, +)$ est un groupe commutatif d'après 1).}\n\\step{$(F^*, \\times)$ est un groupe commutatif d'après 2.b), et $F$ est stable pour $\\times$ (puisque $O \\times M = M \\times O = O$).}\n\\step{La multiplication est distributive par rapport à l'addition dans $F$ comme dans $E$. L'élément unité de $F$ est $\\varphi(1) = M(1, 0, 0) = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 1 & 1 \\end{pmatrix}$.}\n\\conclusion $(F, +, \\times)$ est un corps commutatif d'unité $M(1, 0, 0)$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "Non-inversibilité des éléments de $F$ dans $\\mathcal{M}_3(\\mathbb{R})$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Vérifier que $(\\forall M(x, y, 0) \\in F) ; \\; \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix} \\times M(x, y, 0) = O$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "La matrice de gauche ne sélectionne que la deuxième ligne de $M(x, y, 0)$, qui est nulle lorsque $z = 0$.",
+              "correction": "\\method Effectuer le produit matriciel.\n\\step{$\\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix} \\begin{pmatrix} x & -y & -y \\\\ 0 & 0 & 0 \\\\ y & x & x \\end{pmatrix} = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix} = O$.}\n\\conclusion L'égalité est vérifiée pour tout $M(x, y, 0) \\in F$."
+            },
+            {
+              "id": "3b",
+              "content": "En déduire qu'aucun élément de $F$ n'admet d'inverse dans $\\mathcal{M}_3(\\mathbb{R})$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Si $M(x, y, 0)$ était inversible dans $\\mathcal{M}_3(\\mathbb{R})$, multipliez l'égalité de 3.a) à droite par $M(x, y, 0)^{-1}$.",
+              "correction": "\\method Raisonner par l'absurde à partir de 3.a).\n\\step{Posons $K = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix} \\neq O$. Si $M = M(x, y, 0) \\in F$ admettait un inverse $M^{-1}$ dans $\\mathcal{M}_3(\\mathbb{R})$, alors $K \\cdot M = O \\implies K \\cdot M \\cdot M^{-1} = O \\cdot M^{-1} \\implies K = O$, ce qui est absurde.}\n\\conclusion Aucun élément de $F$ n'est inversible dans $\\mathcal{M}_3(\\mathbb{R})$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2020r-ex3",
+      "number": 3,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Équation de degré 3 à racine imaginaire pure, rotations d'angle -(π)/(2) et orthogonalité",
+      "context": "Le plan complexe est rapporté à un repère orthonormé direct $(O, \\vec{u}, \\vec{v})$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Soit $m \\in \\mathbb{R}^*$. On considère $(E) : z^2 + 2z + 1 + m^2 = 0$ et $(F) : z^3 + 2(1 - i)z^2 + (1 + m^2 - 4i)z - 2i(1 + m^2) = 0$."
+        },
+        {
+          "id": "q1",
+          "content": "Résoudre $(E)$ dans $\\mathbb{C}$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Reconnaissez $(z + 1)^2 + m^2 = 0$ (ou calculez $\\Delta' = 1 - (1 + m^2) = -m^2 = (im)^2$).",
+          "correction": "\\method Écrire $(E)$ sous forme canonique.\n\\step{$z^2 + 2z + 1 + m^2 = 0 \\iff (z + 1)^2 = -m^2 = (im)^2 \\iff z + 1 = im$ ou $z + 1 = -im$.}\n\\conclusion $S_E = \\{-1 + im,\\; -1 - im\\}$."
+        },
+        {
+          "id": "q2",
+          "content": "Résolution de l'équation $(F)$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(F)$ admet une solution imaginaire pure à déterminer.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Substituez $z = yi$ ($y \\in \\mathbb{R}$) dans $(F)$ et annulez la partie réelle $-2y^2 + 4y = 0$ (ou testez $z = 2i$).",
+              "correction": "\\method Poser $z = iy$ ($y \\in \\mathbb{R}$) et séparer parties réelle et imaginaire.\n\\step{$(iy)^3 + 2(1 - i)(iy)^2 + (1 + m^2 - 4i)(iy) - 2i(1 + m^2) = (-2y^2 + 4y) + i\\big(-y^3 + 2y^2 + (1 + m^2)y - 2(1 + m^2)\\big)$.}\n\\step{La partie réelle s'annule pour $y = 0$ ou $y = 2$. Comme $y = 0$ ne vérifie pas $-2(1 + m^2) = 0$, on teste $y = 2$ : $-8 + 8 + 2(1 + m^2) - 2(1 + m^2) = 0$.}\n\\conclusion $(F)$ admet une unique solution imaginaire pure : $z_0 = 2i$."
+            },
+            {
+              "id": "2b",
+              "content": "Résoudre $(F)$ dans $\\mathbb{C}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Factorisez le membre de gauche de $(F)$ par $(z - 2i)$ pour retrouver $(E)$ : $(z - 2i)(z^2 + 2z + 1 + m^2) = 0$.",
+              "correction": "\\method Factoriser $(F)$ par $(z - 2i)$.\n\\step{En développant $(z - 2i)(z^2 + 2z + 1 + m^2) = z^3 + (2 - 2i)z^2 + (1 + m^2 - 4i)z - 2i(1 + m^2)$, on obtient exactement $(F)$.}\n\\step{Ainsi, $z$ est solution de $(F)$ si et seulement si $z = 2i$ ou $z$ est solution de $(E)$.}\n\\conclusion $S_F = \\{2i,\\; -1 + im,\\; -1 - im\\}$."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Dans $(O, \\vec{u}, \\vec{v})$, soient $A(-1 + im)$, $B(-1 - im)$, $\\Omega$ le milieu de $[AB]$, $A'$ le milieu de $[OB]$ et $B'$ le milieu de $[OA]$. Les rotations d'angle $-\\dfrac{\\pi}{2}$ de centres $\\Omega, A', B'$ transforment respectivement $A$ en $P(p)$, $B$ en $Q(q)$ et $O$ en $R(r)$."
+        },
+        {
+          "id": "qb1",
+          "content": "Montrer que $p = -1 + m$, $q = \\dfrac{1 - i}{2}(-1 - im)$ et $r = \\overline{q}$.",
+          "bareme": 1.5,
+          "points": 1.5,
+          "hint": "Calculez $\\omega = -1$, $a' = \\dfrac{b}{2}$ et $b' = \\dfrac{a}{2} = \\overline{a'}$, puis appliquez $z' - \\omega_0 = -i(z - \\omega_0)$ pour chacune des trois rotations.",
+          "correction": "\\method Calculer les affixes des milieux puis appliquer la formule $z' - z_0 = -i(z - z_0)$.\n\\step{On a $\\omega = \\dfrac{a + b}{2} = -1$, $a' = \\dfrac{b}{2} = \\dfrac{-1 - im}{2}$ et $b' = \\dfrac{a}{2} = \\dfrac{-1 + im}{2} = \\overline{a'}$ (car $m \\in \\mathbb{R}^*$).}\n\\step{$p - \\omega = -i(a - \\omega) \\implies p = -1 - i(-1 + im + 1) = -1 - i(im) = -1 + m$.}\n\\step{$q - a' = -i(b - a') = -i\\left(b - \\dfrac{b}{2}\\right) \\implies q = a' - i a' = (1 - i)\\dfrac{-1 - im}{2}$.}\n\\step{$r - b' = -i(0 - b') \\implies r = (1 + i)b' = \\overline{(1 - i)a'} = \\overline{q}$.}\n\\conclusion On obtient $p = -1 + m$, $q = \\dfrac{1 - i}{2}(-1 - im)$ et $r = \\overline{q}$."
+        },
+        {
+          "id": "qb2",
+          "content": "Étude des segments $[OP]$ et $[QR]$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Vérifier que $q - r = -ip$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Développez $q = \\dfrac{1}{2}\\big((-1 - m) + i(1 - m)\\big)$ et utilisez $q - \\overline{q} = 2i\\operatorname{Im}(q)$.",
+              "correction": "\\method Utiliser $q - r = q - \\overline{q} = 2i\\operatorname{Im}(q)$.\n\\step{On a $q = \\dfrac{(1 - i)(-1 - im)}{2} = \\dfrac{-1 - im + i - m}{2} = \\dfrac{-(1 + m)}{2} + i\\dfrac{1 - m}{2}$.}\n\\step{Donc $q - r = q - \\overline{q} = 2i\\cdot\\dfrac{1 - m}{2} = i(1 - m) = -i(-1 + m) = -ip$.}\n\\conclusion On a bien $q - r = -ip$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $OP = QR$ et $(OP) \\perp (QR)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Si $m \\neq 1$ (sinon $p = 0$ et $q = r$), écrivez $\\dfrac{q - r}{p - 0} = -i$ et concluez en module et argument (pour $m = 1$, $P = O$ et $Q = R$ donnent une longueur nulle).",
+              "correction": "\\method Interpréter géométriquement $q - r = -ip$.\n\\step{Pour $m \\neq 1$, $p = m - 1 \\neq 0$, et $\\dfrac{q - r}{p - 0} = -i$ ; son module vaut $1$ et un argument vaut $-\\dfrac{\\pi}{2}$.}\n\\step{Ainsi, $QR = \\vert{}q - r\\vert{} = \\vert{}p\\vert{} = OP$ et $(\\overrightarrow{OP}, \\overrightarrow{RQ}) \\equiv -\\dfrac{\\pi}{2} \\pmod{2\\pi}$, soit $(OP) \\perp (QR)$. (Si $m = 1$, $P = O$ et $Q = R$.)}\n\\conclusion Pour $m \\neq 1$, $OP = QR$ et $(OP) \\perp (QR)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2020r-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 13,
+      "topic": "Problème d'analyse — Fonction xln(2 - x), concavité, suite d'extrema α_n et suite d'intégrales I_n",
+      "context": "On considère la fonction $f$ définie sur $I = [0, 1]$ par :\n$$f(x) = x\\ln(2 - x)$$\nOn note $(C)$ sa courbe représentative dans un repère orthonormé $(O, \\vec{i}, \\vec{j})$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Étude de $f$ sur $[0, 1]$, concavité et calcul d'aire."
+        },
+        {
+          "id": "q1",
+          "content": "Dérivabilité de $f$ et étude de $f'$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $f$ est dérivable sur $I$ et que $f'(x) = \\ln(2 - x) - \\dfrac{x}{2 - x}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Vérifiez que $2 - x > 0$ sur $[0, 1]$, puis appliquez la dérivée d'un produit et de $\\ln u$.",
+              "correction": "\\method Justifier la dérivabilité de $f$ sur $[0, 1]$ et appliquer les règles de dérivation.\n\\step{Sur $I = [0, 1]$, $2 - x \\in [1, 2] \\subset ]0, +\\infty[$, donc $x \\mapsto \\ln(2 - x)$ est dérivable sur $I$ comme composée de fonctions dérivables, et par produit $f$ est dérivable sur $I$.}\n\\step{Pour tout $x \\in I$, $f'(x) = 1\\cdot\\ln(2 - x) + x\\cdot\\dfrac{-1}{2 - x} = \\ln(2 - x) - \\dfrac{x}{2 - x}$.}\n\\conclusion $f$ est dérivable sur $I$ et $f'(x) = \\ln(2 - x) - \\dfrac{x}{2 - x}$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $f'$ est strictement décroissante sur $I$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $f''(x) = \\dfrac{x - 4}{(2 - x)^2}$ (ou additionnez deux fonctions strictement décroissantes sur $[0, 1]$).",
+              "correction": "\\method Calculer le signe de $f''(x)$ sur $I$.\n\\step{$f'$ est dérivable sur $I$ et pour tout $x \\in [0, 1]$, $f''(x) = \\dfrac{-1}{2 - x} - \\dfrac{2}{(2 - x)^2} = \\dfrac{-(2 - x) - 2}{(2 - x)^2} = \\dfrac{x - 4}{(2 - x)^2}$.}\n\\step{Sur $[0, 1]$, $x - 4 \\le -3 < 0$ et $(2 - x)^2 > 0$, donc $f''(x) < 0$.}\n\\conclusion $f'$ est strictement décroissante sur $I$."
+            },
+            {
+              "id": "1c",
+              "content": "Montrer qu'il existe un unique $\\alpha \\in ]0, 1[$ tel que $f'(\\alpha) = 0$ et $f(\\alpha) = \\dfrac{\\alpha^2}{2 - \\alpha}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Appliquez le TVI à $f'$ sur $[0, 1]$ en calculant $f'(0) = \\ln 2$ et $f'(1) = -1$, puis remplacez $\\ln(2 - \\alpha)$ par $\\dfrac{\\alpha}{2 - \\alpha}$ dans $f(\\alpha)$.",
+              "correction": "\\method Appliquer le TVI à $f'$ puis utiliser l'équation $f'(\\alpha) = 0$.\n\\step{$f'$ est continue et strictement décroissante sur $[0, 1]$, avec $f'(0) = \\ln 2 > 0$ et $f'(1) = \\ln 1 - 1 = -1 < 0$. D'après le TVI, il existe un unique $\\alpha \\in ]0, 1[$ tel que $f'(\\alpha) = 0$.}\n\\step{$f'(\\alpha) = 0 \\iff \\ln(2 - \\alpha) = \\dfrac{\\alpha}{2 - \\alpha}$, d'où $f(\\alpha) = \\alpha\\ln(2 - \\alpha) = \\dfrac{\\alpha^2}{2 - \\alpha}$.}\n\\conclusion Il existe un unique $\\alpha \\in ]0, 1[$ tel que $f'(\\alpha) = 0$, et $f(\\alpha) = \\dfrac{\\alpha^2}{2 - \\alpha}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Variations, concavité et inégalités :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Étudier les variations de $f$ et dresser son tableau de variations.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Déduisez le signe de $f'(x)$ de la décroissance de $f'$ et de $f'(\\alpha) = 0$, puis calculez $f(0) = 0$ et $f(1) = 0$.",
+              "correction": "\\method Déterminer le signe de $f'(x)$ par rapport à $\\alpha$.\n\\step{$f'$ étant strictement décroissante avec $f'(\\alpha) = 0$, on a $f'(x) > 0$ sur $[0, \\alpha[$ et $f'(x) < 0$ sur $]\\alpha, 1]$.}\n\\step{De plus $f(0) = 0$ et $f(1) = 1\\cdot\\ln 1 = 0$.}\n\\step{$$\\begin{array}{c|ccccc} x & 0 & & \\alpha & & 1 \\\\ \\hline f'(x) & & + & 0 & - & \\\\ \\hline f(x) & 0 & \\nearrow & \\dfrac{\\alpha^2}{2 - \\alpha} & \\searrow & 0 \\end{array}$$}\n\\conclusion $f$ est croissante sur $[0, \\alpha]$ et décroissante sur $[\\alpha, 1]$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $(C)$ est concave.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez le signe de $f''(x)$ trouvé en 1.b).",
+              "correction": "\\method Étudier le signe de la dérivée seconde $f''$.\n\\step{D'après 1.b), pour tout $x \\in [0, 1]$, $f''(x) = \\dfrac{x - 4}{(2 - x)^2} < 0$.}\n\\conclusion La courbe $(C)$ est concave sur $I = [0, 1]$."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que $(\\forall t \\in I)(\\forall x \\in I) ; \\; f(x) \\le f'(t)(x - t) + f(t)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Pour $t \\in I$ fixé, étudiez le signe de la dérivée de $h_t(x) = f(x) - f'(t)(x - t) - f(t)$ grâce à la décroissance de $f'$.",
+              "correction": "\\method Étudier les variations de $h_t(x) = f(x) - f'(t)(x - t) - f(t)$ à $t \\in I$ fixé.\n\\step{$h_t$ est dérivable sur $I$ et $h_t'(x) = f'(x) - f'(t)$.}\n\\step{Comme $f'$ est décroissante sur $I$, pour $x \\le t$ on a $h_t'(x) \\ge 0$ et pour $x \\ge t$ on a $h_t'(x) \\le 0$. Ainsi $h_t$ atteint son maximum en $x = t$, qui vaut $h_t(t) = 0$.}\n\\conclusion Pour tous $t, x \\in I$, $f(x) \\le f'(t)(x - t) + f(t)$."
+            },
+            {
+              "id": "2d",
+              "content": "En déduire que $(\\forall x \\in I) ; \\; f(x) \\le x\\ln 2$ et $f(x) \\le -x + 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez l'inégalité 2.c) successivement pour $t = 0$ puis pour $t = 1$.",
+              "correction": "\\method Choisir des valeurs particulières de $t$ dans 2.c).\n\\step{Pour $t = 0$, $f(0) = 0$ et $f'(0) = \\ln 2$, d'où $f(x) \\le (\\ln 2)(x - 0) + 0 = x\\ln 2$.}\n\\step{Pour $t = 1$, $f(1) = 0$ et $f'(1) = -1$, d'où $f(x) \\le -1(x - 1) + 0 = -x + 1$.}\n\\conclusion Pour tout $x \\in I$, $f(x) \\le x\\ln 2$ et $f(x) \\le -x + 1$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Représenter $(C)$ ($\\Vert{}\\vec{i}\\Vert{} = 2\\text{ cm}$).",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Tracez les deux tangentes $y = x\\ln 2$ (en $x = 0$) et $y = -x + 1$ (en $x = 1$), et placez $(C)$ au-dessous de ces tangentes avec le sommet en $\\alpha \\in ]0, 1[$.",
+          "correction": "\\method Tracer les tangentes aux extrémités puis l'arc concave.\n\\step{$(C)$ passe par $(0, 0)$ avec une tangente de pente $\\ln 2 \\approx 0{,}69$, atteint son maximum en $\\alpha$ (tangente horizontale), et passe par $(1, 0)$ avec une tangente de pente $-1$.}\n\\step{D'après 2.d), $(C)$ est située entièrement sous les deux tangentes $y = x\\ln 2$ et $y = -x + 1$.}\n\\conclusion La courbe $(C)$ est représentée sur $[0, 1]$ à l'échelle $2\\text{ cm}$ par unité."
+        },
+        {
+          "id": "q4",
+          "content": "Calculer en $\\text{cm}^2$ l'aire limitée par $(C)$, $x = 0$, $x = 1$ et $y = 0$.",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "Calculez $\\displaystyle\\int_0^1 x\\ln(2 - x)\\,dx$ par intégration par parties ($u(x) = \\ln(2 - x)$, $v'(x) = x$, et choisissez $v(x) = \\dfrac{x^2}{2}$ ou $\\dfrac{x^2 - 4}{2}$), puis multipliez par $\\Vert{}\\vec{i}\\Vert{}\\cdot\\Vert{}\\vec{j}\\Vert{} = 4\\text{ cm}^2$.",
+          "correction": "\\method Calculer l'intégrale par parties sans oublier l'unité d'aire $4\\text{ cm}^2$.\n\\step{Sur $[0, 1]$, $f(x) \\ge 0$. Posons $u(x) = \\ln(2 - x) \\implies u'(x) = \\dfrac{-1}{2 - x}$ et $v'(x) = x \\implies v(x) = \\dfrac{x^2 - 4}{2} = \\dfrac{(x - 2)(x + 2)}{2}$.}\n\\step{$\\displaystyle\\int_0^1 x\\ln(2 - x)\\,dx = \\left[\\dfrac{x^2 - 4}{2}\\ln(2 - x)\\right]_0^1 - \\dfrac{1}{2}\\displaystyle\\int_0^1 (x + 2)\\,dx = 2\\ln 2 - \\dfrac{1}{2}\\left[\\dfrac{x^2}{2} + 2x\\right]_0^1 = 2\\ln 2 - \\dfrac{5}{4}$.}\n\\step{L'unité d'aire vaut $2 \\times 2 = 4\\text{ cm}^2$, d'où $\\mathcal{A} = 4\\left(2\\ln 2 - \\dfrac{5}{4}\\right) = (8\\ln 2 - 5)\\text{ cm}^2$.}\n\\conclusion L'aire demandée vaut $(8\\ln 2 - 5)\\text{ cm}^2$."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Pour $n \\ge 2$, on pose $f_n(x) = x^n \\ln(2 - x)$ sur $I = [0, 1]$."
+        },
+        {
+          "id": "qb1",
+          "content": "Existence d'un zéro de $f_n'$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Vérifier que $f_n$ est positive sur $I$ et $f_n(0) = f_n(1)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Sur $[0, 1]$, $x^n \\ge 0$ et $2 - x \\in [1, 2]$ donc $\\ln(2 - x) \\ge 0$.",
+              "correction": "\\method Étudier le signe de chacun des deux facteurs sur $[0, 1]$.\n\\step{Pour tout $x \\in [0, 1]$, $x^n \\ge 0$ et $2 - x \\ge 1 \\implies \\ln(2 - x) \\ge 0$, donc $f_n(x) \\ge 0$.}\n\\step{De plus, $f_n(0) = 0^n\\ln 2 = 0$ et $f_n(1) = 1^n\\ln 1 = 0$, soit $f_n(0) = f_n(1) = 0$.}\n\\conclusion $f_n$ est positive sur $I$ et $f_n(0) = f_n(1)$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer qu'il existe au moins $\\alpha_n \\in ]0, 1[$ tel que $f_n'(\\alpha_n) = 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez directement le théorème de Rolle à $f_n$ sur $[0, 1]$.",
+              "correction": "\\method Appliquer le théorème de Rolle.\n\\step{$f_n$ est continue sur $[0, 1]$, dérivable sur $]0, 1[$ (même sur $[0, 1]$) et $f_n(0) = f_n(1) = 0$.}\n\\conclusion D'après le théorème de Rolle, il existe au moins un réel $\\alpha_n \\in ]0, 1[$ tel que $f_n'(\\alpha_n) = 0$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "Unicité de $\\alpha_n$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $f_n'(x) = x^{n-1} g_n(x)$ où $g_n(x) = n\\ln(2 - x) - \\dfrac{x}{2 - x}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Dérivez le produit $x^n \\ln(2 - x)$ et mettez $x^{n-1}$ en facteur.",
+              "correction": "\\method Dériver $f_n$ sur $I$ et factoriser par $x^{n-1}$.\n\\step{Pour tout $x \\in I$, $f_n'(x) = nx^{n-1}\\ln(2 - x) - \\dfrac{x^n}{2 - x} = x^{n-1}\\left(n\\ln(2 - x) - \\dfrac{x}{2 - x}\\right) = x^{n-1}g_n(x)$.}\n\\conclusion On obtient bien $f_n'(x) = x^{n-1}g_n(x)$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $g_n$ est strictement décroissante sur $I$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $g_n'(x) = -\\dfrac{n}{2 - x} - \\dfrac{2}{(2 - x)^2} < 0$ sur $[0, 1]$.",
+              "correction": "\\method Étudier le signe de $g_n'(x)$.\n\\step{$g_n$ est dérivable sur $I$ et $g_n'(x) = -\\dfrac{n}{2 - x} - \\dfrac{2}{(2 - x)^2} < 0$ pour tout $x \\in [0, 1]$.}\n\\conclusion $g_n$ est strictement décroissante sur $I$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire que $\\alpha_n$ est unique.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Sur $]0, 1[$, $x^{n-1} > 0$, donc $f_n'(x) = 0 \\iff g_n(x) = 0$ ; concluez par stricte monotonie de $g_n$.",
+              "correction": "\\method Relier les zéros de $f_n'$ sur $]0, 1[$ à ceux de $g_n$.\n\\step{Pour $x \\in ]0, 1[$, $x^{n-1} > 0$, donc $f_n'(x) = 0 \\iff g_n(x) = 0$.}\n\\step{Comme $g_n$ est strictement décroissante sur $]0, 1[$, elle s'annule au plus une fois ; l'existence ayant été établie en 1.b), $\\alpha_n$ est unique.}\n\\conclusion $\\alpha_n$ est l'unique réel de $]0, 1[$ tel que $f_n'(\\alpha_n) = 0$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "Étude de la suite $(\\alpha_n)_{n \\ge 2}$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $f_n(\\alpha_n) = \\dfrac{1}{n} \\dfrac{\\alpha_n^{n+1}}{2 - \\alpha_n}$ et en déduire $\\lim_{n \\to +\\infty} f_n(\\alpha_n) = 0$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Utilisez $g_n(\\alpha_n) = 0 \\implies \\ln(2 - \\alpha_n) = \\dfrac{\\alpha_n}{n(2 - \\alpha_n)}$ puis encadrez $0 < f_n(\\alpha_n) < \\dfrac{1}{n}$ sachant $0 < \\alpha_n < 1$.",
+              "correction": "\\method Exprimer $\\ln(2 - \\alpha_n)$ grâce à $g_n(\\alpha_n) = 0$ puis encadrer.\n\\step{$g_n(\\alpha_n) = 0 \\implies \\ln(2 - \\alpha_n) = \\dfrac{\\alpha_n}{n(2 - \\alpha_n)}$, d'où $f_n(\\alpha_n) = \\alpha_n^n \\ln(2 - \\alpha_n) = \\dfrac{1}{n}\\dfrac{\\alpha_n^{n+1}}{2 - \\alpha_n}$.}\n\\step{Comme $0 < \\alpha_n < 1$, on a $0 < \\alpha_n^{n+1} < 1$ et $2 - \\alpha_n > 1$, donc $0 < f_n(\\alpha_n) < \\dfrac{1}{n}$.}\n\\step{Par le théorème des gendarmes, $\\lim_{n \\to +\\infty} f_n(\\alpha_n) = 0$.}\n\\conclusion $f_n(\\alpha_n) = \\dfrac{1}{n}\\dfrac{\\alpha_n^{n+1}}{2 - \\alpha_n}$ et $\\lim_{n \\to +\\infty} f_n(\\alpha_n) = 0$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que $g_n(\\alpha_{n+1}) = -\\ln(2 - \\alpha_{n+1})$ et en déduire que $(\\alpha_n)$ est strictement croissante.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Écrivez $g_n(x) = g_{n+1}(x) - \\ln(2 - x)$ en $x = \\alpha_{n+1}$, puis comparez le signe de $g_n(\\alpha_{n+1})$ à $g_n(\\alpha_n) = 0$.",
+              "correction": "\\method Relier $g_n$ et $g_{n+1}$ puis utiliser la stricte décroissance de $g_n$.\n\\step{Pour tout $x \\in I$, $g_n(x) = (n + 1)\\ln(2 - x) - \\dfrac{x}{2 - x} - \\ln(2 - x) = g_{n+1}(x) - \\ln(2 - x)$.}\n\\step{En évaluant en $\\alpha_{n+1}$ (où $g_{n+1}(\\alpha_{n+1}) = 0$), on obtient $g_n(\\alpha_{n+1}) = -\\ln(2 - \\alpha_{n+1}) < 0$ (car $2 - \\alpha_{n+1} > 1$).}\n\\step{Ainsi $g_n(\\alpha_{n+1}) < 0 = g_n(\\alpha_n)$. Comme $g_n$ est strictement décroissante sur $I$, on en déduit $\\alpha_{n+1} > \\alpha_n$.}\n\\conclusion $g_n(\\alpha_{n+1}) = -\\ln(2 - \\alpha_{n+1})$ et $(\\alpha_n)$ est strictement croissante."
+            },
+            {
+              "id": "3c",
+              "content": "Montrer que $(\\alpha_n)$ est convergente.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "La suite $(\\alpha_n)$ est croissante et majorée par $1$.",
+              "correction": "\\method Appliquer le théorème de convergence monotone.\n\\step{$(\\alpha_n)$ est croissante et majorée par $1$ (car $\\alpha_n \\in ]0, 1[$).}\n\\conclusion La suite $(\\alpha_n)$ est convergente."
+            },
+            {
+              "id": "3d",
+              "content": "Montrer que $\\lim_{n \\to +\\infty} \\alpha_n = 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Supposons $\\lim \\alpha_n = \\ell \\in [\\alpha_2, 1]$ ; si $\\ell < 1$, regardez $g_n(\\alpha_n) = 0 \\implies n\\ln(2 - \\alpha_n) = \\dfrac{\\alpha_n}{2 - \\alpha_n}$ lorsque $n \\to +\\infty$ !",
+              "correction": "\\method Raisonner par l'absurde à l'aide de l'égalité $n\\ln(2 - \\alpha_n) = \\dfrac{\\alpha_n}{2 - \\alpha_n}$.\n\\step{Soit $\\ell = \\lim \\alpha_n$. Comme $\\alpha_2 \\le \\alpha_n < 1$, on a $\\alpha_2 \\le \\ell \\le 1$.}\n\\step{Or $g_n(\\alpha_n) = 0$ donne $n\\ln(2 - \\alpha_n) = \\dfrac{\\alpha_n}{2 - \\alpha_n}$.}\n\\step{Si $\\ell < 1$, alors $\\ln(2 - \\ell) > 0$, donc $\\lim_{n \\to +\\infty} n\\ln(2 - \\alpha_n) = +\\infty$, alors que $\\lim_{n \\to +\\infty} \\dfrac{\\alpha_n}{2 - \\alpha_n} = \\dfrac{\\ell}{2 - \\ell} \\in \\mathbb{R}$, contradiction.}\n\\conclusion Nécessairement $\\ell = 1$, soit $\\lim_{n \\to +\\infty} \\alpha_n = 1$."
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "partie",
+          "title": "Partie III",
+          "content": "Pour $n \\ge 2$, on pose $I_n = \\displaystyle\\int_0^1 f_n(x) \\, dx$."
+        },
+        {
+          "id": "qc1",
+          "content": "Montrer que $(I_n)$ est décroissante et convergente.",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "Comparez $f_{n+1}(x) = x f_n(x) \\le f_n(x)$ sur $[0, 1]$ et utilisez la positivité $I_n \\ge 0$.",
+          "correction": "\\method Comparer $f_{n+1}$ et $f_n$ sur $[0, 1]$, puis minorer $I_n$ par $0$.\n\\step{Pour tout $x \\in [0, 1]$, $0 \\le x \\le 1$ et $f_n(x) \\ge 0$, donc $0 \\le x f_n(x) \\le f_n(x)$, soit $0 \\le f_{n+1}(x) \\le f_n(x)$.}\n\\step{Par croissance de l'intégrale, $0 \\le I_{n+1} \\le I_n$ pour tout $n \\ge 2$.}\n\\step{$(I_n)$ est décroissante et minorée par $0$, donc convergente.}\n\\conclusion $(I_n)$ est décroissante et convergente."
+        },
+        {
+          "id": "qc2",
+          "content": "Par intégration par parties, montrer que $I_n = \\dfrac{1}{n + 1} \\displaystyle\\int_0^1 \\dfrac{x^{n+1}}{2 - x} \\, dx$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Posez $u(x) = \\ln(2 - x)$ et $v'(x) = x^n$ ($v(x) = \\dfrac{x^{n+1}}{n + 1}$).",
+          "correction": "\\method Intégrer $I_n$ par parties sur $[0, 1]$.\n\\step{Posons $u(x) = \\ln(2 - x) \\implies u'(x) = \\dfrac{-1}{2 - x}$ et $v'(x) = x^n \\implies v(x) = \\dfrac{x^{n+1}}{n + 1}$.}\n\\step{Les fonctions étant de classe $\\mathcal{C}^1$ sur $[0, 1]$, $I_n = \\left[\\dfrac{x^{n+1}}{n + 1}\\ln(2 - x)\\right]_0^1 + \\dfrac{1}{n + 1}\\displaystyle\\int_0^1 \\dfrac{x^{n+1}}{2 - x}\\,dx = \\dfrac{1}{n + 1}\\displaystyle\\int_0^1 \\dfrac{x^{n+1}}{2 - x}\\,dx$ (car $\\ln 1 = 0$ et $0^{n+1} = 0$).}\n\\conclusion La formule est établie."
+        },
+        {
+          "id": "qc3",
+          "content": "Montrer que $(\\forall n \\ge 2) ; \\; 0 \\le I_n \\le \\dfrac{1}{n + 1}$, et en déduire $\\lim_{n \\to +\\infty} I_n = 0$.",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "Encadrez $\\dfrac{x^{n+1}}{2 - x}$ sur $[0, 1]$ à l'aide de $2 - x \\ge 1$ et $0 \\le x^{n+1} \\le 1$ (ou calculez $\\int_0^1 x^{n+1}\\,dx = \\dfrac{1}{n+2} \\le 1$), puis appliquez les gendarmes.",
+          "correction": "\\method Majorer l'intégrande dans l'expression issue de 2).\n\\step{Pour tout $x \\in [0, 1]$, on a $2 - x \\ge 1$ et $0 \\le x^{n+1} \\le 1$, d'où $0 \\le \\dfrac{x^{n+1}}{2 - x} \\le 1$.}\n\\step{En intégrant sur $[0, 1]$, $0 \\le \\displaystyle\\int_0^1 \\dfrac{x^{n+1}}{2 - x}\\,dx \\le 1$, donc $0 \\le I_n \\le \\dfrac{1}{n + 1}$.}\n\\step{Comme $\\lim_{n \\to +\\infty} \\dfrac{1}{n + 1} = 0$, le théorème des gendarmes donne $\\lim_{n \\to +\\infty} I_n = 0$.}\n\\conclusion $(\\forall n \\ge 2),\\; 0 \\le I_n \\le \\dfrac{1}{n + 1}$ et $\\lim_{n \\to +\\infty} I_n = 0$."
+        }
+      ]
+    }
+  ]
+}

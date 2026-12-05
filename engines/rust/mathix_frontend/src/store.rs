@@ -92,7 +92,7 @@ impl Store {
     pub fn load_from_storage(&mut self, storage: &Value, _session: &Value) -> bool {
         let mut migrated = false;
         if let Some(s) = storage.get(KEY_PROFILE).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() {
                     migrated = v.get("paletteVer").and_then(Value::as_u64) != Some(2);
                     self.profile = merge_profile_defaults(v);
@@ -100,47 +100,47 @@ impl Store {
             }
         }
         if let Some(s) = storage.get(KEY_REVISION).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() { self.revision = v; }
             }
         }
         if let Some(s) = storage.get(KEY_QUIZ).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() { self.quiz = v; }
             }
         }
         if let Some(s) = storage.get(KEY_EXERCISES).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() { self.exercises = v; }
             }
         }
         if let Some(s) = storage.get(KEY_CORE).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() { self.core = v; }
             }
         }
         if let Some(s) = storage.get(KEY_OVERRIDES).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() { self.overrides = v; }
             }
         }
         if let Some(s) = storage.get(KEY_CONFIG).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() { self.config = v; }
             }
         }
         if let Some(s) = storage.get(KEY_USERS).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_array() { self.users = v; }
             }
         }
         if let Some(s) = storage.get(KEY_ACTIVITY).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_array() { self.activity = v; }
             }
         }
         if let Some(s) = storage.get(KEY_HISTORY).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() { self.history = v; }
             }
         }
@@ -151,21 +151,21 @@ impl Store {
             self.sb_collapsed = Some(s == "1" || s == "true");
         }
         if let Some(s) = storage.get(KEY_GOOGLE_USER).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
                     self.google_user = Some(v);
                 }
             }
         }
         if let Some(s) = storage.get(KEY_STUDENT_USER).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
                     self.student_user = Some(v);
                 }
             }
         }
         if let Some(s) = storage.get(KEY_GUEST_QUOTA).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str(s) {
+            if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() {
                     self.guest_quota = normalize_guest_quota(v);
                 }
@@ -177,29 +177,29 @@ impl Store {
     pub fn apply_storage_sync(&mut self, key: &str, raw_val: Option<&str>) {
         if key == KEY_GOOGLE_USER {
             self.google_user = raw_val
-                .and_then(|s| serde_json::from_str(s).ok())
+                .and_then(|s| serde_json::from_str::<Value>(s).ok())
                 .filter(|v| v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false));
             return;
         }
         if key == KEY_STUDENT_USER {
             self.student_user = raw_val
-                .and_then(|s| serde_json::from_str(s).ok())
+                .and_then(|s| serde_json::from_str::<Value>(s).ok())
                 .filter(|v| v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false));
             return;
         }
         let Some(s) = raw_val else { return };
         match key {
-            KEY_PROFILE => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.profile = merge_profile_defaults(v); } },
-            KEY_REVISION => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.revision = v; } },
-            KEY_QUIZ => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.quiz = v; } },
-            KEY_EXERCISES => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.exercises = v; } },
-            KEY_CORE => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.core = v; } },
-            KEY_OVERRIDES => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.overrides = v; } },
-            KEY_CONFIG => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.config = v; } },
-            KEY_USERS => if let Ok(v) = serde_json::from_str(s) { if v.is_array() { self.users = v; } },
-            KEY_ACTIVITY => if let Ok(v) = serde_json::from_str(s) { if v.is_array() { self.activity = v; } },
-            KEY_HISTORY => if let Ok(v) = serde_json::from_str(s) { if v.is_object() { self.history = v; } },
-            KEY_GUEST_QUOTA => if let Ok(v) = serde_json::from_str(s) {
+            KEY_PROFILE => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.profile = merge_profile_defaults(v); } },
+            KEY_REVISION => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.revision = v; } },
+            KEY_QUIZ => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.quiz = v; } },
+            KEY_EXERCISES => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.exercises = v; } },
+            KEY_CORE => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.core = v; } },
+            KEY_OVERRIDES => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.overrides = v; } },
+            KEY_CONFIG => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.config = v; } },
+            KEY_USERS => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_array() { self.users = v; } },
+            KEY_ACTIVITY => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_array() { self.activity = v; } },
+            KEY_HISTORY => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.history = v; } },
+            KEY_GUEST_QUOTA => if let Ok(v) = serde_json::from_str::<Value>(s) {
                 if v.is_object() {
                     merge_guest_quota(&mut self.guest_quota, &normalize_guest_quota(v));
                 }
@@ -1226,7 +1226,7 @@ impl Store {
         let pct = if total > 0 { ((score * 100) / total) as u64 } else { 0 };
         let k = Self::chap_key(class_id, chapter_id);
         let rec = ensure_obj(&mut self.quiz, &k);
-        let hist = rec.as_object_mut().unwrap().entry("history".into()).or_insert_with(|| json!([]));
+        let hist = rec.as_object_mut().unwrap().entry("history").or_insert_with(|| json!([]));
         if let Some(arr) = hist.as_array_mut() {
             arr.push(json!({ "at": now, "score": score, "total": total, "pct": pct, "durationSec": duration_sec }));
             if arr.len() > 20 {
@@ -1465,7 +1465,8 @@ impl Store {
     }
 
     pub fn import_backup(&mut self, raw: &str) -> Result<Vec<Value>, String> {
-        let parsed = serde_json::from_str(raw).map_err(|_| "Fichier JSON invalide".to_string())?;
+        let clean = raw.strip_prefix('\u{feff}').unwrap_or(raw);
+        let parsed: Value = serde_json::from_str(clean).map_err(|_| "Fichier JSON invalide".to_string())?;
         if !parsed.is_object() {
             return Err("Format de sauvegarde invalide".into());
         }
@@ -1589,8 +1590,8 @@ fn merge_guest_quota(target: &mut Value, incoming: &Value) {
 
 fn merge_profile_defaults(mut v: Value) -> Value {
     if let Some(m) = v.as_object_mut() {
-        m.entry("theme".into()).or_insert_with(|| json!("auto"));
-        m.entry("lang".into()).or_insert_with(|| json!("fr"));
+        m.entry("theme").or_insert_with(|| json!("auto"));
+        m.entry("lang").or_insert_with(|| json!("fr"));
         if m.get("paletteVer").and_then(Value::as_u64) != Some(2) {
             m.insert("palette".into(), json!("quizlet"));
             m.insert("paletteVer".into(), json!(2));
@@ -1600,11 +1601,11 @@ fn merge_profile_defaults(mut v: Value) -> Value {
                 m.insert("palette".into(), json!("quizlet"));
             }
         }
-        m.entry("firstName".into()).or_insert_with(|| json!(""));
-        m.entry("lastName".into()).or_insert_with(|| json!(""));
-        m.entry("phone".into()).or_insert_with(|| json!(""));
-        m.entry("school".into()).or_insert_with(|| json!(""));
-        m.entry("freeMode".into()).or_insert_with(|| json!(false));
+        m.entry("firstName").or_insert_with(|| json!(""));
+        m.entry("lastName").or_insert_with(|| json!(""));
+        m.entry("phone").or_insert_with(|| json!(""));
+        m.entry("school").or_insert_with(|| json!(""));
+        m.entry("freeMode").or_insert_with(|| json!(false));
     }
     v
 }

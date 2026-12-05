@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 use serde_json::{json, Value};
 
+use crate::actions::{data_action, Action};
 use crate::html::{esc, esc_attr, format_class_name, icon};
 use crate::store::Store;
 use crate::views::admin::AdminState;
@@ -95,8 +96,9 @@ pub fn render_admin_users_hub(
     let render_role_pill = |id: &str, lbl: &str, cnt: u64| -> String {
         let active = rf == id;
         format!(
-            r##"<button type="button" class="adm-pill{act}" data-action="admin-users-role" data-role="{id}" aria-pressed="{active}"><span>{lbl}</span><span class="adm-pill__n">{cnt}</span></button>"##,
+            r##"<button type="button" class="adm-pill{act}" {act_role} data-role="{id}" aria-pressed="{active}"><span>{lbl}</span><span class="adm-pill__n">{cnt}</span></button>"##,
             act = if active { " is-active" } else { "" },
+            act_role = data_action(Action::AdminUsersRole),
         )
     };
 
@@ -182,24 +184,28 @@ pub fn render_admin_users_hub(
                 let mut acts = String::new();
                 if role != "prof" {
                     acts.push_str(&format!(
-                        r##"<button class="btn primary sm" type="button" data-action="admin-open-portfolio" data-student="{sid_a}" data-class="{cid_a}" title="Ouvrir le portfolio et la progression détaillée">{ico_ch} Portfolio</button>"##,
+                        r##"<button class="btn primary sm" type="button" {act_pf} data-student="{sid_a}" data-class="{cid_a}" title="Ouvrir le portfolio et la progression détaillée">{ico_ch} Portfolio</button>"##,
+                        act_pf = data_action(Action::AdminOpenPortfolio),
                         sid_a = esc_attr(sid),
                         cid_a = esc_attr(cid),
                         ico_ch = icon("chart", 13, ""),
                     ));
                 }
                 if status == "pending" {
+                    let act_st = data_action(Action::AdminUserStatus);
                     acts.push_str(&format!(
-                        r##"<button class="btn sm" type="button" data-action="admin-user-status" data-id="{id_a}" data-status="approved" title="Valider">{c}</button>
-                           <button class="btn danger sm" type="button" data-action="admin-user-status" data-id="{id_a}" data-status="rejected" title="Rejeter">{x}</button>"##,
+                        r##"<button class="btn sm" type="button" {act_st} data-id="{id_a}" data-status="approved" title="Valider">{c}</button>
+                           <button class="btn danger sm" type="button" {act_st} data-id="{id_a}" data-status="rejected" title="Rejeter">{x}</button>"##,
                         id_a = esc_attr(id),
                         c = icon("check", 13, ""),
                         x = icon("xmark", 13, ""),
                     ));
                 }
                 acts.push_str(&format!(
-                    r##"<button class="btn sm" type="button" data-action="admin-open-user-config" data-id="{id_a}" title="Configurer classe, rôle, mot de passe">{ico_sl}</button>
-                       <button class="btn danger sm" type="button" data-action="admin-user-del" data-id="{id_a}" title="Supprimer le compte">{ico_tr}</button>"##,
+                    r##"<button class="btn sm" type="button" {act_cfg} data-id="{id_a}" title="Configurer classe, rôle, mot de passe">{ico_sl}</button>
+                       <button class="btn danger sm" type="button" {act_del} data-id="{id_a}" title="Supprimer le compte">{ico_tr}</button>"##,
+                    act_cfg = data_action(Action::AdminOpenUserConfig),
+                    act_del = data_action(Action::AdminUserDel),
                     id_a = esc_attr(id),
                     ico_sl = icon("sliders", 13, ""),
                     ico_tr = icon("trash", 13, ""),
@@ -245,8 +251,8 @@ pub fn render_admin_users_hub(
             <p>Gérez les comptes élèves et professeurs, suivez la progression et inspectez les portfolios.</p>
           </div>
           <div class="adm-intro-actions">
-            <button class="btn sm" type="button" data-action="admin-open-portfolio" data-student="__local__" data-class="{lcid_a}" title="Inspecter le portfolio de la session locale de ce navigateur">{ico_loc} Session locale</button>
-            <button class="btn primary sm" type="button" data-action="admin-add-user-modal">{ico_p} Nouveau compte</button>
+            <button class="btn sm" type="button" {act_pf} data-student="__local__" data-class="{lcid_a}" title="Inspecter le portfolio de la session locale de ce navigateur">{ico_loc} Session locale</button>
+            <button class="btn primary sm" type="button" {act_add}>{ico_p} Nouveau compte</button>
           </div>
         </div>
 
@@ -263,13 +269,13 @@ pub fn render_admin_users_hub(
           <div class="adm-cmd-bar__row">
             <div class="orient-search adm-cmd-search">
               {ico_s}
-              <input type="search" id="adm-user-search" data-action="admin-users-search" value="{q_val}" placeholder="Rechercher élève, téléphone, email, classe…" autocomplete="off" />
+              <input type="search" id="adm-user-search" {act_srch} value="{q_val}" placeholder="Rechercher élève, téléphone, email, classe…" autocomplete="off" />
             </div>
             <div class="adm-role-pills" role="group" aria-label="Filtrer par rôle">{role_pills}</div>
           </div>
           <div class="adm-cmd-bar__row adm-cmd-bar__row--sub">
-            <select class="inp adm-cmd-sel" data-action="admin-users-class" aria-label="Filtrer par classe">{cls_opts}</select>
-            <select class="inp adm-cmd-sel" data-action="admin-users-sort" aria-label="Trier les comptes">
+            <select class="inp adm-cmd-sel" {act_cls} aria-label="Filtrer par classe">{cls_opts}</select>
+            <select class="inp adm-cmd-sel" {act_srt} aria-label="Trier les comptes">
               <option value="lastActive"{s1}>Tri : Dernière activité</option>
               <option value="progress"{s2}>Tri : Progression</option>
               <option value="name"{s3}>Tri : Nom (A→Z)</option>
@@ -283,6 +289,11 @@ pub fn render_admin_users_hub(
           <thead><tr><th>Identité</th><th>Classe &amp; Accès</th><th>Rôle / Statut</th><th>Progression globale</th><th>Activité</th><th>Actions</th></tr></thead>
           <tbody>{table_rows}</tbody>
         </table></div>"##,
+        act_pf = data_action(Action::AdminOpenPortfolio),
+        act_add = data_action(Action::AdminAddUserModal),
+        act_srch = data_action(Action::AdminUsersSearch),
+        act_cls = data_action(Action::AdminUsersClass),
+        act_srt = data_action(Action::AdminUsersSort),
         pcol = if c_pending > 0 { "var(--am)" } else { "var(--ink)" },
         ico_s = icon("search", 14, ""),
         q_val = esc_attr(&st.user_search),
@@ -412,7 +423,7 @@ pub fn render_student_portfolio_modal(
             "Portfolio élève".into(),
             "Chargement du relevé cloud…".into(),
             body,
-            r##"<button type="button" class="btn" data-action="modal-close">Fermer</button>"##.into(),
+            format!(r##"<button type="button" class="btn" {}>Fermer</button>"##, data_action(Action::ModalClose)),
             String::new(),
         );
     }
@@ -422,7 +433,7 @@ pub fn render_student_portfolio_modal(
             "Portfolio élève".into(),
             "".into(),
             r##"<div class="empty">Aucun élève sélectionné.</div>"##.into(),
-            r##"<button type="button" class="btn" data-action="modal-close">Fermer</button>"##.into(),
+            format!(r##"<button type="button" class="btn" {}>Fermer</button>"##, data_action(Action::ModalClose)),
             String::new(),
         );
     };
@@ -533,10 +544,11 @@ pub fn render_student_portfolio_modal(
 
     let tabs_html = format!(
         r##"<div class="adm-pf-tabs" role="tablist">
-          <button type="button" class="adm-pf-tab{t1}" role="tab" aria-selected="{a1}" data-action="admin-pf-tab" data-tab="cours">{ico_b} Progression des cours</button>
-          <button type="button" class="adm-pf-tab{t2}" role="tab" aria-selected="{a2}" data-action="admin-pf-tab" data-tab="diagnostic">{ico_t} Diagnostic &amp; Classe</button>
-          <button type="button" class="adm-pf-tab{t3}" role="tab" aria-selected="{a3}" data-action="admin-pf-tab" data-tab="concours">{ico_c} Concours &amp; Examens</button>
+          <button type="button" class="adm-pf-tab{t1}" role="tab" aria-selected="{a1}" {act_tab} data-tab="cours">{ico_b} Progression des cours</button>
+          <button type="button" class="adm-pf-tab{t2}" role="tab" aria-selected="{a2}" {act_tab} data-tab="diagnostic">{ico_t} Diagnostic &amp; Classe</button>
+          <button type="button" class="adm-pf-tab{t3}" role="tab" aria-selected="{a3}" {act_tab} data-tab="concours">{ico_c} Concours &amp; Examens</button>
         </div>"##,
+        act_tab = data_action(Action::AdminPfTab),
         t1 = if active_tab == "cours" { " is-active" } else { "" },
         t2 = if active_tab == "diagnostic" { " is-active" } else { "" },
         t3 = if active_tab == "concours" { " is-active" } else { "" },
@@ -559,12 +571,15 @@ pub fn render_student_portfolio_modal(
     let footer = format!(
         r##"<div class="adm-pf-foot">
           <div class="adm-pf-foot__left">
-            <button type="button" class="btn sm" data-action="admin-pf-copy-report">{ico_cp} Copier le relevé</button>
-            <button type="button" class="btn sm" data-action="admin-pf-notify" data-student="{sid_a}" data-name="{nm_a}" data-class="{cid_a}">{ico_bl} Notifier</button>
+            <button type="button" class="btn sm" {act_cp}>{ico_cp} Copier le relevé</button>
+            <button type="button" class="btn sm" {act_nt} data-student="{sid_a}" data-name="{nm_a}" data-class="{cid_a}">{ico_bl} Notifier</button>
             {ref_btn}
           </div>
-          <button type="button" class="btn primary sm" data-action="modal-close">Fermer</button>
+          <button type="button" class="btn primary sm" {act_cls}>Fermer</button>
         </div>"##,
+        act_cp = data_action(Action::AdminPfCopyReport),
+        act_nt = data_action(Action::AdminPfNotify),
+        act_cls = data_action(Action::ModalClose),
         ico_cp = icon("copy", 14, ""),
         ico_bl = icon("bell", 14, ""),
         sid_a = esc_attr(sid),
@@ -572,7 +587,8 @@ pub fn render_student_portfolio_modal(
         cid_a = esc_attr(s_cid),
         ref_btn = if sid != "__local__" {
             format!(
-                r##"<button type="button" class="btn sm" data-action="admin-pf-refresh">{ico_r} Actualiser</button>"##,
+                r##"<button type="button" class="btn sm" {act_rf}>{ico_r} Actualiser</button>"##,
+                act_rf = data_action(Action::AdminPfRefresh),
                 ico_r = icon("refresh", 14, ""),
             )
         } else {
@@ -598,6 +614,7 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
         .unwrap_or(&chapters[0]);
     let active_k = sel_ch["key"].as_str().unwrap_or("");
 
+    let act_ch = data_action(Action::AdminPfCh);
     let rail_html: String = chapters
         .iter()
         .map(|ch| {
@@ -612,7 +629,7 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
                 _ => "is-todo",
             };
             format!(
-                r##"<button type="button" class="adm-pf-ch{sel_c}" data-action="admin-pf-ch" data-key="{k_a}">
+                r##"<button type="button" class="adm-pf-ch{sel_c}" {act_ch} data-key="{k_a}">
                   <span class="adm-pf-ch__dot {dot_cls}" aria-hidden="true"></span>
                   <div class="adm-pf-ch__txt">
                     <span class="adm-pf-ch__title">{t_e}</span>
@@ -746,7 +763,8 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
         format!(r##"<span class="badge badge--ok">{} Débloqué (Admin)</span>"##, icon("lock-open", 12, ""))
     } else {
         format!(
-            r##"<button type="button" class="btn sm" data-action="admin-unlock-ch" data-class="{c_a}" data-ch="{ch_a}">{ico} Débloquer ce chapitre</button>"##,
+            r##"<button type="button" class="btn sm" {act} data-class="{c_a}" data-ch="{ch_a}">{ico} Débloquer ce chapitre</button>"##,
+            act = data_action(Action::AdminUnlockCh),
             c_a = esc_attr(ch_cid),
             ch_a = esc_attr(ch_id),
             ico = icon("lock-open", 13, ""),
@@ -1048,7 +1066,7 @@ pub fn render_user_config_modal(
     let pass_section = if prov == "phone" || (!phone.is_empty() && phone != "—") {
         format!(
             r##"<div class="adm-cfg-sep"></div>
-            <form data-action="admin-user-set-password" class="adm-cfg-form">
+            <form {act_pw} class="adm-cfg-form">
               <input type="hidden" name="accountId" value="{uid_a}" />
               <input type="hidden" name="phone" value="{ph_a}" />
               <div class="adm-cfg-title">{ico_k} Réinitialiser le mot de passe (compte téléphone)</div>
@@ -1057,6 +1075,7 @@ pub fn render_user_config_modal(
                 <button class="btn sm" type="submit">Appliquer</button>
               </div>
             </form>"##,
+            act_pw = data_action(Action::AdminUserSetPassword),
             uid_a = esc_attr(uid),
             ph_a = esc_attr(phone),
             ico_k = icon("key", 14, ""),
@@ -1066,7 +1085,7 @@ pub fn render_user_config_modal(
     };
 
     let body = format!(
-        r##"<form id="adm-cfg-user-form" data-action="admin-user-config-save" class="adm-cfg-form">
+        r##"<form id="adm-cfg-user-form" {act_sv} class="adm-cfg-form">
           <input type="hidden" name="accountId" value="{uid_a}" />
           <label class="fld">Nom complet<input class="inp" name="name" value="{nm_a}" required /></label>
           <div class="adm-cfg-grid">
@@ -1090,11 +1109,13 @@ pub fn render_user_config_modal(
           </div>
           <label class="fld">Établissement<input class="inp" name="school" value="{sc_a}" placeholder="Ex. Lycée Mohammed V" /></label>
           <div class="row" style="margin-top:14px">
-            <button type="button" class="btn" data-action="modal-close">Annuler</button>
+            <button type="button" class="btn" {act_cls}>Annuler</button>
             <button type="submit" class="btn primary">Enregistrer</button>
           </div>
         </form>
         {pass_section}"##,
+        act_sv = data_action(Action::AdminUserConfigSave),
+        act_cls = data_action(Action::ModalClose),
         uid_a = esc_attr(uid),
         nm_a = esc_attr(name),
         r1 = if role != "prof" { " selected" } else { "" },
@@ -1343,8 +1364,9 @@ pub fn render_admin_pilot_panel(
                       <td>{q_cell}</td>
                       <td>{presc_pills}</td>
                       <td><span class="badge {st_cls}">{st_lbl}</span><span class="adm-sensor-completion">{comp_p}%</span></td>
-                      <td><button type="button" class="btn sm" data-action="admin-open-portfolio" data-student="{sid_a}" data-class="{cid_a}">{ico_c} Dossier</button></td>
+                      <td><button type="button" class="btn sm" {act_pf} data-student="{sid_a}" data-class="{cid_a}">{ico_c} Dossier</button></td>
                     </tr>"##,
+                    act_pf = data_action(Action::AdminOpenPortfolio),
                     name_e = esc(name),
                     last_e = esc(last_l),
                     sid_a = esc_attr(sid),
@@ -1369,8 +1391,9 @@ pub fn render_admin_pilot_panel(
                 <strong style="margin-inline-start:8px">{pt_e}</strong>
                 {dl_h}
               </div>
-              <button type="button" class="btn danger sm" data-action="admin-pilot-remove" data-class="{cid_a}">{ico_tr} Retirer</button>
+              <button type="button" class="btn danger sm" {act_rm} data-class="{cid_a}">{ico_tr} Retirer</button>
             </div>"##,
+            act_rm = data_action(Action::AdminPilotRemove),
             pt_e = esc(pt),
             dl_h = if dl.is_empty() {
                 String::new()
@@ -1388,8 +1411,8 @@ pub fn render_admin_pilot_panel(
         r##"<section class="adm-page-intro adm-pilot-intro">
           <div><span class="adm-page-eyebrow">Suivi pédagogique</span><h2>Progression de la classe</h2>
             <p>Les indicateurs décrivent les progrès enregistrés dans le chapitre sélectionné. Ils ne signalent pas une présence en ligne.</p></div>
-          <div class="adm-pilot-controls"><label for="adm-pilot-class">Classe</label><select id="adm-pilot-class" class="inp adm-cmd-sel" data-action="admin-pilot-class">{cls_opts}</select>
-            <button type="button" class="btn sm" data-action="admin-pilot-refresh-sensors">{ico_rf} Actualiser</button></div>
+          <div class="adm-pilot-controls"><label for="adm-pilot-class">Classe</label><select id="adm-pilot-class" class="inp adm-cmd-sel" {act_pcls}>{cls_opts}</select>
+            <button type="button" class="btn sm" {act_prf}>{ico_rf} Actualiser</button></div>
         </section>
         <div class="adm-pilot-top">
           {active_banner}
@@ -1398,10 +1421,10 @@ pub fn render_admin_pilot_panel(
         <div class="adm-pilot-layout">
           <section class="card adm-pilot-card">
             <div class="adm-section-head"><div><h2>Chapitre à suivre</h2><p>Définissez le travail attendu pour la classe.</p></div></div>
-            <form data-action="admin-pilot-save" class="adm-cfg-form">
+            <form {act_psv} class="adm-cfg-form">
               <input type="hidden" name="classId" value="{cid_a}" />
               <label class="fld">Chapitre actif
-                <select class="inp" name="chapterId" data-action="admin-pilot-chapter">{ch_opts}</select>
+                <select class="inp" name="chapterId" {act_pch}>{ch_opts}</select>
               </label>
               <label class="fld">Échéance (optionnel)
                 <input class="inp" type="date" name="deadline" value="{dl_a}" />
@@ -1438,6 +1461,10 @@ pub fn render_admin_pilot_panel(
             <div class="adm-sensor-legend"><span><i class="is-ok">✓</i> Maîtrisé</span><span><i class="is-mid">~</i> Correct</span><span><i class="is-ko">!</i> À revoir</span><span><i class="is-todo">·</i> À faire</span></div>
           </section>
         </div>"##,
+        act_pcls = data_action(Action::AdminPilotClass),
+        act_prf = data_action(Action::AdminPilotRefreshSensors),
+        act_psv = data_action(Action::AdminPilotSave),
+        act_pch = data_action(Action::AdminPilotChapter),
         ico_rf = icon("refresh", 14, ""),
         cid_a = esc_attr(cid),
         dl_a = esc_attr(deadline_val),
@@ -1470,10 +1497,11 @@ pub fn render_admin_notifications_panel(
             <p>Diffusez des messages ciblés dans l’espace élève et sur les appareils ayant activé les alertes PWA.</p>
           </div>
           <div class="adm-pf-tabs adm-pf-tabs--compact">
-            <button type="button" class="adm-pf-tab{t1}" data-action="admin-notif-subtab" data-sub="send">{ico_b} Diffuser</button>
-            <button type="button" class="adm-pf-tab{t2}" data-action="admin-notif-subtab" data-sub="history">{ico_h} Historique ({hn})</button>
+            <button type="button" class="adm-pf-tab{t1}" {act_sub} data-sub="send">{ico_b} Diffuser</button>
+            <button type="button" class="adm-pf-tab{t2}" {act_sub} data-sub="history">{ico_h} Historique ({hn})</button>
           </div>
         </div>"##,
+        act_sub = data_action(Action::AdminNotifSubtab),
         t1 = if sub == "send" { " is-active" } else { "" },
         t2 = if sub == "history" { " is-active" } else { "" },
         ico_b = icon("bell", 14, ""),
@@ -1482,6 +1510,7 @@ pub fn render_admin_notifications_panel(
     );
 
     if sub == "history" {
+        let act_reuse = data_action(Action::AdminNotifReuse);
         let rows: String = if history.is_empty() {
             format!(
                 r##"<div class="empty">{}<div>Aucune notification envoyée pour l’instant.</div></div>"##,
@@ -1515,7 +1544,7 @@ pub fn render_admin_notifications_panel(
                             <div class="pub-row__body">{b_e}</div>
                             <div class="body-muted" style="font-size:11.5px;margin-top:4px">{rel_e}</div>
                           </div>
-                          <button type="button" class="btn sm" data-action="admin-notif-reuse" data-idx="{idx}">Réutiliser</button>
+                          <button type="button" class="btn sm" {act_reuse} data-idx="{idx}">Réutiliser</button>
                         </div>"##,
                         ico = icon("bell", 16, ""),
                         t_e = esc(t),
@@ -1536,13 +1565,14 @@ pub fn render_admin_notifications_panel(
         format!(
             r##"<div class="adm-pilot-active" style="margin-bottom:14px">
               <span>Destinataire ciblé : <strong>{}</strong></span>
-              <button type="button" class="btn sm" data-action="admin-notif-clear-target">Cibler toute la classe</button>
+              <button type="button" class="btn sm" {act_ct}>Cibler toute la classe</button>
             </div>"##,
             esc(if st.notif_target_student_name.is_empty() {
                 &st.notif_target_student
             } else {
                 &st.notif_target_student_name
-            })
+            }),
+            act_ct = data_action(Action::AdminNotifClearTarget),
         )
     } else {
         String::new()
@@ -1561,11 +1591,12 @@ pub fn render_admin_notifications_panel(
                 r##"<div class="adm-notif-live">
                   <div class="adm-notif-live__head">
                     <span class="badge badge--accent">{sc_e}</span>
-                    <button class="btn sm danger" type="button" data-action="admin-clear-notif">{ico_tr} Retirer</button>
+                    <button class="btn sm danger" type="button" {act_cn}>{ico_tr} Retirer</button>
                   </div>
                   <div class="pub-row__title">{at_e}</div>
                   <div class="pub-row__body">{ab_e}</div>
                 </div>"##,
+                act_cn = data_action(Action::AdminClearNotif),
                 at_e = esc(at),
                 sc_e = esc(&sc),
                 ab_e = esc(ab),
@@ -1584,7 +1615,7 @@ pub fn render_admin_notifications_panel(
         {target_student_banner}
         <div class="adm-notif-grid">
           <section class="adm-notif-card">
-            <form data-action="admin-send-notif" class="adm-cfg-form">
+            <form {act_sn} class="adm-cfg-form">
               <input type="hidden" name="targetStudent" value="{ts_a}" />
               <div class="adm-cfg-grid">
                 <label class="fld"><span>Titre</span>
@@ -1618,6 +1649,7 @@ pub fn render_admin_notifications_panel(
             </div>
           </aside>
         </div>"##,
+        act_sn = data_action(Action::AdminSendNotif),
         ts_a = esc_attr(&st.notif_target_student),
         pt_a = esc_attr(&st.notif_prefill_title),
         pb_e = esc(&st.notif_prefill_body),

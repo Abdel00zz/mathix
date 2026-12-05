@@ -1,0 +1,359 @@
+{
+  "id": "nat-2011-n",
+  "title": "Examen National 2011 — Session Normale",
+  "type": "national",
+  "year": 2011,
+  "session": "normale",
+  "classId": "2eme-bac-sc-ex",
+  "duration": 180,
+  "coefficient": 7,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "nat2011n-ex1",
+      "number": 1,
+      "theme": "analyse",
+      "difficulty": "facile",
+      "points": 2.5,
+      "topic": "Équations et inéquations logarithmiques",
+      "context": "",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Résoudre dans $\\mathbb{R}$ l'équation $x^2 + 4x - 5 = 0$.",
+              "bareme": 0.5,
+              "hint": "Calculez $\\Delta = 4^2 - 4(1)(-5) = 36$ ou remarquez que $x = 1$ est une solution évidente ($1 + 4 - 5 = 0$).",
+              "correction": "\\method Le discriminant de $x^2 + 4x - 5 = 0$ est $\\Delta = 4^2 - 4(1)(-5) = 16 + 20 = 36 = 6^2 > 0$.\nLes deux racines réelles sont $x_1 = \\dfrac{-4 - 6}{2} = -5$ et $x_2 = \\dfrac{-4 + 6}{2} = 1$.\n\\conclusion $S = \\{-5 \\,;\\, 1\\}$.",
+              "points": 0.5
+            },
+            {
+              "id": "1b",
+              "content": "Résoudre dans l'intervalle $]0, +\\infty[$ l'équation $\\ln(x^2 + 5) = \\ln(x + 2) + \\ln(2x)$.",
+              "bareme": 1,
+              "hint": "Utilisez $\\ln A + \\ln B = \\ln(AB)$ sur $]0, +\\infty[$, puis l'injectivité de $\\ln$ pour vous ramener à l'équation de 1a et ne garder que les racines positives.",
+              "correction": "\\method Pour tout $x \\in ]0, +\\infty[$, on a $x^2 + 5 > 0$, $x + 2 > 0$ et $2x > 0$. L'équation équivaut à :\n$$\\ln(x^2 + 5) = \\ln\\big(2x(x + 2)\\big) \\iff x^2 + 5 = 2x^2 + 4x \\iff x^2 + 4x - 5 = 0$$\nD'après 1a, les solutions dans $\\mathbb{R}$ sont $-5$ et $1$. Comme on résout sur $]0, +\\infty[$, seule $1$ convient.\n\\conclusion $S = \\{1\\}$.",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Résoudre dans l'intervalle $]0, +\\infty[$ l'inéquation $\\ln x + \\ln(x + 1) \\ge \\ln(x^2 + 1)$.",
+          "bareme": 1,
+          "hint": "Regroupez $\\ln x + \\ln(x+1) = \\ln(x^2 + x)$ puis utilisez la croissance stricte de $\\ln$ sur $]0, +\\infty[$.",
+          "correction": "\\method Sur $]0, +\\infty[$, tous les arguments des logarithmes sont strictement positifs et l'inéquation s'écrit :\n$$\\ln\\big(x(x + 1)\\big) \\ge \\ln(x^2 + 1) \\iff x^2 + x \\ge x^2 + 1 \\iff x \\ge 1$$\n\\conclusion L'ensemble des solutions dans $]0, +\\infty[$ est $S = [1, +\\infty[$.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "nat2011n-ex2",
+      "number": 2,
+      "theme": "suites-numeriques",
+      "difficulty": "facile",
+      "points": 3,
+      "topic": "Suites numériques — Suite homographique, récurrence et suite géométrique auxiliaire",
+      "context": "Soit $(u_n)$ la suite numérique définie par $u_0 = 1$ et $u_{n+1} = \\dfrac{u_n}{5 + 8u_n}$ pour tout $n \\in \\mathbb{N}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Montrer par récurrence que $u_n > 0$ pour tout $n \\in \\mathbb{N}$.",
+          "bareme": 0.5,
+          "hint": "Initialisez à $n = 0$ avec $u_0 = 1 > 0$, puis montrez que si $u_n > 0$, numérateur et dénominateur de $u_{n+1}$ restent strictement positifs.",
+          "correction": "\\method Démontrons par récurrence que $\\forall n \\in \\mathbb{N}, \\; u_n > 0$.\n\\step{Initialisation : pour $n = 0$, $u_0 = 1 > 0$.}\n\\step{Hérédité : soit $n \\in \\mathbb{N}$ tel que $u_n > 0$. Alors $5 + 8u_n > 5 > 0$, donc le quotient $u_{n+1} = \\dfrac{u_n}{5 + 8u_n}$ est strictement positif.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n > 0$.",
+          "points": 0.5
+        },
+        {
+          "id": "q2",
+          "content": "On pose $v_n = \\dfrac{1}{u_n} + 2$ pour tout $n \\in \\mathbb{N}$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(v_n)$ est une suite géométrique de raison $5$, puis exprimer $v_n$ en fonction de $n$.",
+              "bareme": 1.5,
+              "hint": "Calculez $v_{n+1} = \\dfrac{5 + 8u_n}{u_n} + 2 = \\dfrac{5}{u_n} + 10$ et factorisez par $5$, puis calculez $v_0$.",
+              "correction": "\\method Pour tout $n \\in \\mathbb{N}$, comme $u_n > 0$ :\n$$v_{n+1} = \\frac{1}{u_{n+1}} + 2 = \\frac{5 + 8u_n}{u_n} + 2 = \\frac{5}{u_n} + 8 + 2 = \\frac{5}{u_n} + 10 = 5\\left(\\frac{1}{u_n} + 2\\right) = 5v_n$$\n$(v_n)$ est donc une suite géométrique de raison $q = 5$ et de premier terme $v_0 = \\dfrac{1}{1} + 2 = 3$.\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $v_n = 3 \\times 5^n$.",
+              "points": 1.5
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $u_n = \\dfrac{1}{3 \\times 5^n - 2}$ pour tout $n \\in \\mathbb{N}$, puis calculer $\\displaystyle\\lim_{n \\to +\\infty} u_n$.",
+              "bareme": 1,
+              "hint": "De $v_n = \\dfrac{1}{u_n} + 2$, isolez $u_n = \\dfrac{1}{v_n - 2}$, puis utilisez $\\lim_{n\\to+\\infty} 5^n = +\\infty$.",
+              "correction": "\\method De $v_n = \\dfrac{1}{u_n} + 2$, on tire $\\dfrac{1}{u_n} = v_n - 2$, d'où :\n$$u_n = \\frac{1}{v_n - 2} = \\frac{1}{3 \\times 5^n - 2}$$\n\\step{Comme $5 > 1$, $\\lim_{n \\to +\\infty} 5^n = +\\infty$, donc $\\lim_{n \\to +\\infty} (3 \\times 5^n - 2) = +\\infty$, d'où $\\lim_{n \\to +\\infty} u_n = 0$.}\n\\conclusion $u_n = \\dfrac{1}{3 \\times 5^n - 2}$ et $\\displaystyle\\lim_{n \\to +\\infty} u_n = 0$.",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nat2011n-ex3",
+      "number": 3,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 5,
+      "topic": "Nombres complexes — Équation du 2nd degré, triangle rectangle isocèle, modules et rotation",
+      "context": "",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Résoudre dans l'ensemble des nombres complexes $\\mathbb{C}$ l'équation $z^2 - 18z + 82 = 0$.",
+          "bareme": 1,
+          "hint": "Calculez $\\Delta = (-18)^2 - 4(82) = 324 - 328 = -4 = (2i)^2$.",
+          "correction": "\\method Le discriminant de $z^2 - 18z + 82 = 0$ est :\n$$\\Delta = (-18)^2 - 4(1)(82) = 324 - 328 = -4 = (2i)^2 < 0$$\nLes deux solutions sont $z_1 = \\dfrac{18 - 2i}{2} = 9 - i$ et $z_2 = 9 + i$.\n\\conclusion $S = \\{9 - i \\,;\\, 9 + i\\}$.",
+          "points": 1
+        },
+        {
+          "id": "q2",
+          "content": "Dans le plan complexe rapporté à un repère orthonormé direct $(O, \\vec{u}, \\vec{v})$, on considère les points $A$, $B$ et $C$ d'affixes respectives $a = 9 + i$, $b = 9 - i$ et $c = 11 - i$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $\\dfrac{c - b}{a - b} = -i$, puis en déduire que le triangle $ABC$ est rectangle isocèle en $B$.",
+              "bareme": 1,
+              "hint": "Calculez $\\dfrac{2}{2i} = -i$, puis interprétez son module $1$ ($BC = BA$) et son argument $-\\dfrac{\\pi}{2}$ (angle droit en $B$).",
+              "correction": "\\method Calculons :\n$$\\frac{c - b}{a - b} = \\frac{(11 - i) - (9 - i)}{(9 + i) - (9 - i)} = \\frac{2}{2i} = \\frac{1}{i} = -i$$\n\\step{On en déduit :}\n- $\\dfrac{BC}{BA} = \\left|\\dfrac{c - b}{a - b}\\right| = |-i| = 1 \\implies BC = BA$ ;\n- $(\\overrightarrow{BA}, \\overrightarrow{BC}) \\equiv \\arg(-i) \\equiv -\\dfrac{\\pi}{2} \\pmod{2\\pi} \\implies (BA) \\perp (BC)$.\n\\conclusion Le triangle $ABC$ est rectangle isocèle en $B$.",
+              "points": 1
+            },
+            {
+              "id": "2b",
+              "content": "Donner une forme trigonométrique du nombre complexe $4(1 - i)$.",
+              "bareme": 0.5,
+              "hint": "Écrivez d'abord $1 - i = \\sqrt{2}\\left(\\cos\\left(-\\dfrac{\\pi}{4}\\right) + i\\sin\\left(-\\dfrac{\\pi}{4}\\right)\\right)$ puis multipliez par $4$.",
+              "correction": "\\method On a $|4(1 - i)| = 4\\sqrt{1^2 + (-1)^2} = 4\\sqrt{2}$, donc :\n$$4(1 - i) = 4\\sqrt{2}\\left(\\frac{\\sqrt{2}}{2} - i\\frac{\\sqrt{2}}{2}\\right) = 4\\sqrt{2}\\left(\\cos\\left(-\\frac{\\pi}{4}\\right) + i\\sin\\left(-\\frac{\\pi}{4}\\right)\\right)$$\n\\conclusion Une forme trigonométrique est $4\\sqrt{2}\\left(\\cos\\left(-\\dfrac{\\pi}{4}\\right) + i\\sin\\left(-\\dfrac{\\pi}{4}\\right)\\right)$.",
+              "points": 0.5
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que $(c - a)(c - b) = 4(1 - i)$, puis en déduire que $AC \\times BC = 4\\sqrt{2}$.",
+              "bareme": 1,
+              "hint": "Calculez $c - a = 2 - 2i$ et $c - b = 2$, effectuez le produit puis prenez le module des deux membres.",
+              "correction": "\\method On a $c - a = (11 - i) - (9 + i) = 2 - 2i = 2(1 - i)$ et $c - b = 11 - i - (9 - i) = 2$.\nAinsi $(c - a)(c - b) = 2(1 - i) \\times 2 = 4(1 - i)$.\n\\step{En passant aux modules : $AC \\times BC = |c - a| \\cdot |c - b| = |4(1 - i)| = 4\\sqrt{2}$.}\n\\conclusion $(c - a)(c - b) = 4(1 - i)$ et $AC \\times BC = 4\\sqrt{2}$.",
+              "points": 1
+            },
+            {
+              "id": "2d",
+              "content": "Soit $z'$ l'affixe de $M'$ image de $M(z)$ par la rotation $R$ de centre $B$ et d'angle $\\dfrac{3\\pi}{2}$. Montrer que $z' = -iz + 10 + 8i$, puis vérifier que l'affixe du point $C'$ image de $C$ par $R$ est $9 - 3i$.",
+              "bareme": 1.5,
+              "hint": "Utilisez $z' - b = e^{i\\frac{3\\pi}{2}}(z - b) = -i(z - 9 + i)$ et substituez ensuite $z = c = 11 - i$.",
+              "correction": "\\method On a $e^{i\\frac{3\\pi}{2}} = -i$ et $b = 9 - i$, donc :\n$$z' - b = -i(z - b) \\iff z' = -i(z - 9 + i) + 9 - i = -iz + 9i + 1 + 9 - i = -iz + 10 + 8i$$\n\\step{Pour $C(11 - i)$ : $c' = -i(11 - i) + 10 + 8i = -11i - 1 + 10 + 8i = 9 - 3i$.}\n\\conclusion $z' = -iz + 10 + 8i$ et $C'$ a pour affixe $9 - 3i$.",
+              "points": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nat2011n-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "difficulty": "difficile",
+      "points": 9.5,
+      "topic": "Étude de fonction — Exponentielle, TVI, point d'inflexion et aire",
+      "context": "On considère la fonction numérique $f$ définie sur $\\mathbb{R}$ par $f(x) = (2 - x)e^x - x$. Soit $(C)$ sa courbe représentative dans un repère orthonormé $(O, \\vec{i}, \\vec{j})$ (unité : $1\\text{ cm}$).",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "content": "Partie I : Soit $g$ la fonction numérique définie sur $\\mathbb{R}$ par $g(x) = (1 - x)e^x - 1$."
+        },
+        {
+          "id": "q1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $g'(x) = -xe^x$ pour tout $x \\in \\mathbb{R}$.",
+              "bareme": 0.5,
+              "hint": "Dérivez le produit $(1 - x)e^x$ à l'aide de $(uv)' = u'v + uv'$.",
+              "correction": "\\method $g$ est dérivable sur $\\mathbb{R}$ et :\n$$g'(x) = -1\\cdot e^x + (1 - x)e^x = (-1 + 1 - x)e^x = -xe^x$$\n\\conclusion $g'(x) = -xe^x$.",
+              "points": 0.5
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $g$ est décroissante sur $[0, +\\infty[$ et croissante sur $]-\\infty, 0]$, et vérifier que $g(0) = 0$.",
+              "bareme": 0.75,
+              "hint": "Comme $e^x > 0$, le signe de $g'(x)$ est celui de $-x$.",
+              "correction": "\\method Comme $e^x > 0$ sur $\\mathbb{R}$, le signe de $g'(x) = -xe^x$ est celui de $-x$ :\n- Sur $]-\\infty, 0]$, $-x \\ge 0 \\implies g'(x) \\ge 0$, donc $g$ est croissante ;\n- Sur $[0, +\\infty[$, $-x \\le 0 \\implies g'(x) \\le 0$, donc $g$ est décroissante.\nDe plus, $g(0) = (1 - 0)e^0 - 1 = 0$.\n\\conclusion La monotonie de $g$ est établie et $g(0) = 0$.",
+              "points": 0.75
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "En déduire que $g(x) \\le 0$ pour tout $x \\in \\mathbb{R}$.",
+          "bareme": 0.5,
+          "hint": "$g(0) = 0$ est le maximum absolu de $g$ sur $\\mathbb{R}$.",
+          "correction": "\\method D'après 1b, $g$ admet un maximum absolu sur $\\mathbb{R}$ atteint en $x = 0$, qui vaut $g(0) = 0$.\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $g(x) \\le 0$.",
+          "points": 0.5
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "content": "Partie II : Étude de la fonction $f$ et calcul intégral."
+        },
+        {
+          "id": "r1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $\\displaystyle\\lim_{x \\to +\\infty} f(x) = -\\infty$.",
+              "bareme": 0.5,
+              "hint": "En $+\\infty$, $(2 - x) \\to -\\infty$, $e^x \\to +\\infty$ et $-x \\to -\\infty$ : il n'y a aucune forme indéterminée.",
+              "correction": "\\method En $+\\infty$, on a $\\lim_{x \\to +\\infty} (2 - x) = -\\infty$ et $\\lim_{x \\to +\\infty} e^x = +\\infty$, donc $\\lim_{x \\to +\\infty} (2 - x)e^x = -\\infty$. Comme $\\lim_{x \\to +\\infty} (-x) = -\\infty$, par somme :\n$$\\lim_{x \\to +\\infty} f(x) = -\\infty$$\n\\conclusion $\\displaystyle\\lim_{x \\to +\\infty} f(x) = -\\infty$.",
+              "points": 0.5
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $\\displaystyle\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = -\\infty$, puis en déduire la branche infinie de $(C)$ au voisinage de $+\\infty$.",
+              "bareme": 0.75,
+              "hint": "Écrivez $\\dfrac{f(x)}{x} = \\left(\\dfrac{2}{x} - 1\\right)e^x - 1$ et passez à la limite en $+\\infty$.",
+              "correction": "\\method Pour $x > 0$ :\n$$\\frac{f(x)}{x} = \\left(\\frac{2}{x} - 1\\right)e^x - 1$$\nQuand $x \\to +\\infty$, $\\dfrac{2}{x} - 1 \\to -1$ et $e^x \\to +\\infty$, donc $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = -\\infty$.\n\\conclusion $(C)$ admet au voisinage de $+\\infty$ une branche parabolique de direction l'axe des ordonnées $(Oy)$.",
+              "points": 0.75
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $\\displaystyle\\lim_{x \\to -\\infty} f(x) = +\\infty$, puis calculer $\\displaystyle\\lim_{x \\to -\\infty} [f(x) + x]$.",
+              "bareme": 0.75,
+              "hint": "Écrivez $(2 - x)e^x = 2e^x - xe^x$ et utilisez les limites usuelles en $-\\infty$ ($xe^x \\to 0$).",
+              "correction": "\\method On a $(2 - x)e^x = 2e^x - xe^x$. Par croissance comparée, $\\lim_{x \\to -\\infty} xe^x = 0$ et $\\lim_{x \\to -\\infty} e^x = 0$.\nComme $\\lim_{x \\to -\\infty} (-x) = +\\infty$, on obtient $\\lim_{x \\to -\\infty} f(x) = +\\infty$, et :\n$$\\lim_{x \\to -\\infty} [f(x) + x] = \\lim_{x \\to -\\infty} (2e^x - xe^x) = 0$$\n\\conclusion $\\displaystyle\\lim_{x \\to -\\infty} f(x) = +\\infty$ et $\\displaystyle\\lim_{x \\to -\\infty} [f(x) + x] = 0$.",
+              "points": 0.75
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que la droite $(D)$ d'équation $y = -x$ est asymptote à $(C)$ au voisinage de $-\\infty$.",
+              "bareme": 0.25,
+              "hint": "Utilisez directement le résultat $\\lim_{x\\to-\\infty} [f(x) - (-x)] = 0$ trouvé en 2a.",
+              "correction": "\\method D'après 2a, $\\lim_{x \\to -\\infty} [f(x) - (-x)] = \\lim_{x \\to -\\infty} [f(x) + x] = 0$.\n\\conclusion La droite $(D) : y = -x$ est asymptote oblique à $(C)$ au voisinage de $-\\infty$.",
+              "points": 0.25
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $f'(x) = g(x)$ pour tout $x \\in \\mathbb{R}$.",
+              "bareme": 0.5,
+              "hint": "Dérivez le produit $(2 - x)e^x$ et n'oubliez pas le terme $-1$ provenant de $-x$.",
+              "correction": "\\method $f$ est dérivable sur $\\mathbb{R}$ et :\n$$f'(x) = -e^x + (2 - x)e^x - 1 = (1 - x)e^x - 1 = g(x)$$\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $f'(x) = g(x)$.",
+              "points": 0.5
+            },
+            {
+              "id": "3b",
+              "content": "Interpréter géométriquement le résultat $f'(0) = 0$.",
+              "bareme": 0.25,
+              "hint": "Calculez $f(0) = 2$ ; une dérivée nulle en un point indique une tangente horizontale.",
+              "correction": "\\method On a $f(0) = 2$ et $f'(0) = g(0) = 0$.\n\\conclusion La courbe $(C)$ admet une tangente horizontale au point $(0, 2)$.",
+              "points": 0.25
+            },
+            {
+              "id": "3c",
+              "content": "Montrer que $f$ est strictement décroissante sur $\\mathbb{R}$ et dresser son tableau de variations.",
+              "bareme": 0.5,
+              "hint": "D'après la Partie I, $f'(x) = g(x) \\le 0$ sur $\\mathbb{R}$ et ne s'annule qu'en un seul point ($x = 0$).",
+              "correction": "\\method Pour tout $x \\in \\mathbb{R}$, $f'(x) = g(x) \\le 0$, et $f'(x) = 0$ uniquement pour $x = 0$. La fonction $f$ est donc strictement décroissante sur $\\mathbb{R}$.\n$$\\begin{array}{|c|ccccc|} \\hline x & -\\infty & & 0 & & +\\infty \\\\ \\hline f'(x) & & - & 0 & - & \\\\ \\hline f(x) & +\\infty & \\searrow & 2 & \\searrow & -\\infty \\\\ \\hline \\end{array}$$\n\\conclusion $f$ est strictement décroissante sur $\\mathbb{R}$.",
+              "points": 0.5
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "content": "Montrer que l'équation $f(x) = 0$ admet une solution unique $\\alpha$ dans $\\mathbb{R}$ et que $\\dfrac{3}{2} < \\alpha < 2$ (on admet que $e^{\\frac{3}{2}} > 3$).",
+          "bareme": 0.5,
+          "hint": "Appliquez le théorème des valeurs intermédiaires (TVI) à $f$ continue et strictement décroissante sur $\\mathbb{R}$ avec $f(\\mathbb{R}) = \\mathbb{R}$, puis vérifiez $f\\left(\\frac{3}{2}\\right) > 0$ et $f(2) < 0$.",
+          "correction": "\\method $f$ est continue et strictement décroissante sur $\\mathbb{R}$, et $f(\\mathbb{R}) = ]-\\infty, +\\infty[ = \\mathbb{R}$. Comme $0 \\in \\mathbb{R}$, l'équation $f(x) = 0$ admet une unique solution $\\alpha \\in \\mathbb{R}$.\n\\step{Calculons aux bornes de $\\left]\\dfrac{3}{2}, 2\\right[$ :}\n$$f\\left(\\frac{3}{2}\\right) = \\frac{1}{2}e^{\\frac{3}{2}} - \\frac{3}{2} = \\frac{1}{2}\\left(e^{\\frac{3}{2}} - 3\\right) > 0 \\quad \\text{et} \\quad f(2) = 0 - 2 = -2 < 0$$\nDonc $f\\left(\\dfrac{3}{2}\\right) \\cdot f(2) < 0$.\n\\conclusion L'unique solution $\\alpha$ vérifie $\\dfrac{3}{2} < \\alpha < 2$.",
+          "points": 0.5
+        },
+        {
+          "id": "r5",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Résoudre dans $\\mathbb{R}$ l'équation $f(x) + x = 0$ et en déduire que la droite $(D)$ et la courbe $(C)$ se coupent au point $A(2, -2)$.",
+              "bareme": 0.5,
+              "hint": "Résolvez $(2 - x)e^x = 0$ sachant que $e^x > 0$ pour tout $x \\in \\mathbb{R}$.",
+              "correction": "\\method $f(x) + x = 0 \\iff (2 - x)e^x = 0 \\iff 2 - x = 0 \\iff x = 2$ (car $e^x > 0$).\nOr $f(2) = -2$.\n\\conclusion L'équation a pour unique solution $x = 2$, donc $(C) \\cap (D) = \\{A(2, -2)\\}$.",
+              "points": 0.5
+            },
+            {
+              "id": "5b",
+              "content": "Étudier le signe de $f(x) + x$ sur $\\mathbb{R}$.",
+              "bareme": 0.25,
+              "hint": "Le signe de $(2 - x)e^x$ est uniquement celui de $2 - x$.",
+              "correction": "\\method Comme $e^x > 0$, $f(x) + x = (2 - x)e^x$ a le même signe que $2 - x$ : positif ou nul sur $]-\\infty, 2]$ et négatif ou nul sur $[2, +\\infty[$.\n\\conclusion $f(x) + x \\ge 0$ sur $]-\\infty, 2]$ et $f(x) + x \\le 0$ sur $[2, +\\infty[$.",
+              "points": 0.25
+            },
+            {
+              "id": "5c",
+              "content": "En déduire la position relative de la courbe $(C)$ et la droite $(D)$.",
+              "bareme": 0.25,
+              "hint": "Observez le signe de $f(x) - (-x) = f(x) + x$ obtenu en 5b.",
+              "correction": "\\method Sur $]-\\infty, 2]$, $f(x) - (-x) \\ge 0$, donc $(C)$ est au-dessus de $(D)$ ; sur $[2, +\\infty[$, $f(x) - (-x) \\le 0$, donc $(C)$ est au-dessous de $(D)$.\n\\conclusion $(C)$ est au-dessus de $(D)$ sur $]-\\infty, 2]$ et au-dessous sur $[2, +\\infty[$.",
+              "points": 0.25
+            }
+          ]
+        },
+        {
+          "id": "r6",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "6a",
+              "content": "Montrer que la courbe $(C)$ possède un unique point d'inflexion de coordonnées $(0, 2)$.",
+              "bareme": 0.5,
+              "hint": "Calculez $f''(x) = g'(x) = -xe^x$ et vérifiez qu'elle s'annule en changeant de signe uniquement en $x = 0$.",
+              "correction": "\\method On a $f''(x) = g'(x) = -xe^x$, qui s'annule uniquement en $x = 0$ en changeant de signe ($f'' > 0$ sur $]-\\infty, 0[$ et $f'' < 0$ sur $]0, +\\infty[$).\nComme $f(0) = 2$, le point $(0, 2)$ est l'unique point d'inflexion de $(C)$.\n\\conclusion $(0, 2)$ est l'unique point d'inflexion de $(C)$.",
+              "points": 0.5
+            },
+            {
+              "id": "6b",
+              "content": "Construire la droite $(D)$ et la courbe $(C)$ dans le repère $(O, \\vec{i}, \\vec{j})$.",
+              "bareme": 1,
+              "hint": "Placez l'asymptote $(D) : y = -x$ en $-\\infty$, la tangente horizontale et inflexion en $(0, 2)$, le zéro $\\alpha \\in ]1{,}5 ; 2[$, l'intersection $A(2, -2)$ avec $(D)$, et la branche parabolique vers $-\\infty$ selon $(Oy)$.",
+              "correction": "\\method Points clés du tracé :\n\\step{Asymptote oblique $(D) : y = -x$ en $-\\infty$, au-dessous de $(C)$ jusqu'à $A(2, -2)$, puis au-dessus.}\n\\step{Point d'inflexion à tangente horizontale en $(0, 2)$, traverse $(Ox)$ en $\\alpha \\in ]1{,}5 ; 2[$, puis branche parabolique de direction $(Oy)$ en $+\\infty$.}\n\\conclusion Tracé conforme à l'étude complète.",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "r7",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "7a",
+              "content": "En utilisant une intégration par parties, montrer que $\\displaystyle\\int_{-1}^0 (2 - x)e^x\\,dx = 3 - \\dfrac{4}{e}$.",
+              "bareme": 1,
+              "hint": "Posez $u(x) = 2 - x$ ($u'(x) = -1$) et $v'(x) = e^x$ ($v(x) = e^x$).",
+              "correction": "\\method Posons $u(x) = 2 - x \\implies u'(x) = -1$ et $v'(x) = e^x \\implies v(x) = e^x$. Par IPP :\n$$\\int_{-1}^0 (2 - x)e^x\\,dx = \\Big[(2 - x)e^x\\Big]_{-1}^0 + \\int_{-1}^0 e^x\\,dx = \\left(2 - \\frac{3}{e}\\right) + \\left(1 - \\frac{1}{e}\\right) = 3 - \\frac{4}{e}$$\n\\conclusion $\\displaystyle\\int_{-1}^0 (2 - x)e^x\\,dx = 3 - \\dfrac{4}{e}$.",
+              "points": 1
+            },
+            {
+              "id": "7b",
+              "content": "En déduire, en $\\text{cm}^2$, l'aire du domaine plan délimité par la courbe $(C)$, la droite $(D)$ et les droites d'équations $x = -1$ et $x = 0$.",
+              "bareme": 0.25,
+              "hint": "Sur $[-1, 0]$, $(C)$ est au-dessus de $(D)$, donc $\\mathcal{A} = \\int_{-1}^0 (f(x) + x)\\,dx = \\int_{-1}^0 (2-x)e^x\\,dx$.",
+              "correction": "\\method Sur $[-1, 0] \\subset ]-\\infty, 2]$, $(C)$ est au-dessus de $(D)$, donc $|f(x) - (-x)| = f(x) + x = (2 - x)e^x$. L'unité d'aire valant $1\\text{ cm}^2$ :\n$$\\mathcal{A} = \\int_{-1}^0 (2 - x)e^x\\,dx = \\left(3 - \\frac{4}{e}\\right)\\text{ cm}^2$$\n\\conclusion L'aire demandée est $\\left(3 - \\dfrac{4}{e}\\right)\\text{ cm}^2$.",
+              "points": 0.25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

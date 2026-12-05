@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use serde_json::{json, Value};
 
+use crate::actions::{data_action, Action};
 use crate::html::{brand_art_badge, brand_wordmark_html, esc, esc_attr, format_class_name, icon, search_matches, theme_toggle_button, url_encode};
 use crate::router::build_student_href_for_path;
 use crate::store::Store;
@@ -120,7 +121,7 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
     } else {
         format!(
             r##"<p class="adm-login-sub">Saisissez le code d’accès exclusif pour ouvrir la console.</p>
-            <form id="adm-login-form" class="adm-login-form" data-action="admin-login" novalidate>
+            <form id="adm-login-form" class="adm-login-form" {act_login} novalidate>
               <div class="adm-fld-grp">
                 <label class="adm-fld-lbl" for="adm-pass">Code d’accès</label>
                 <div class="adm-pass-wrap">
@@ -135,6 +136,7 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
               {err_html}
               <button class="adm-submit" type="submit"{disabled}>{ico_lock}<span>{btn_lbl}</span></button>
             </form>"##,
+            act_login = data_action(Action::AdminLogin),
             btn_lbl = if st.auth_loading {
                 "Vérification…"
             } else if locked.is_some() {
@@ -147,21 +149,20 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
 
     let adm_login_wordmark = brand_wordmark_html("");
     let adm_login_badge = brand_art_badge(
-        &format!(r##"<strong class="sb-brand-name">{adm_login_wordmark}</strong>"##),
-        "mx-art-badge--sb",
+        &format!(r##"<div class="adm-login-wordmark">{adm_login_wordmark}</div>"##),
+        "mx-art-badge--hero",
     );
 
     format!(
         r##"<main class="page-main adm-login-stage">
           <div class="adm-login-top-tools">{theme_btn}</div>
+          <header class="adm-login-hero">
+            <div class="adm-login-brand">
+              {adm_login_badge}
+            </div>
+            <p class="adm-login-tag">Administration · Console sécurisée</p>
+          </header>
           <section class="admin-login" aria-labelledby="adm-login-title">
-            <header class="adm-login-head">
-              <div class="adm-login-brand">
-                {adm_login_badge}
-                <span class="adm-login-tag">Administration</span>
-              </div>
-            </header>
-
             <h1 id="adm-login-title" class="adm-login-title">Connexion sécurisée</h1>
             {form_html}
 
@@ -207,12 +208,13 @@ pub fn render_admin_shell(
             String::new()
         };
         format!(
-            r##"<button type="button" class="adm-sb__item{act}" data-action="admin-tab" data-tab="{id}" data-tip="{label}" aria-current="{cur}">
+            r##"<button type="button" class="adm-sb__item{act}" {act_tab} data-tab="{id}" data-tip="{label}" aria-current="{cur}">
               <span class="adm-sb__ico">{i}</span>
               <span class="adm-sb__lbl">{label}</span>
               {badge_h}
             </button>"##,
             act = if active { " is-active" } else { "" },
+            act_tab = data_action(Action::AdminTab),
             cur = if active { "page" } else { "false" },
             i = icon(ico, 17, ""),
         )
@@ -250,7 +252,8 @@ pub fn render_admin_shell(
         Some(exp) if exp > 0 => {
             let rem = if now_ms > 0 { fmt_session_remaining(exp, now_ms) } else { "4h00".into() };
             format!(
-                r##"<button type="button" class="btn sm" id="adm-session-btn" data-action="admin-refresh-session" title="Cliquer pour prolonger la session de 4 heures">{ico_sh} Session · {rem}</button>"##,
+                r##"<button type="button" class="btn sm" id="adm-session-btn" {act_sess} title="Cliquer pour prolonger la session de 4 heures">{ico_sh} Session · {rem}</button>"##,
+                act_sess = data_action(Action::AdminRefreshSession),
                 ico_sh = icon("shield", 14, ""),
             )
         }
@@ -265,13 +268,13 @@ pub fn render_admin_shell(
 
     format!(
         r##"<div class="adm-shell{col_cls}" id="adm-shell">
-          <div class="adm-backdrop" id="adm-backdrop" data-action="admin-close-drawer"{bd_hid}></div>
+          <div class="adm-backdrop" id="adm-backdrop" {act_cdrw}{bd_hid}></div>
           <aside class="adm-sb{drw_cls}" id="adm-sb" aria-label="Navigation administration">
             <div class="adm-sb__head">
               <div class="adm-sb__brand">
                 {adm_sb_badge}
               </div>
-              <button type="button" class="ib adm-sb__toggle" id="adm-sb-toggle" data-action="admin-toggle-sb" aria-controls="adm-sb" aria-expanded="{exp}" aria-label="{sb_lbl}" title="{sb_tip}" data-tip="{sb_tip}">{ico_sb}</button>
+              <button type="button" class="ib adm-sb__toggle" id="adm-sb-toggle" {act_tsb} aria-controls="adm-sb" aria-expanded="{exp}" aria-label="{sb_lbl}" title="{sb_tip}" data-tip="{sb_tip}">{ico_sb}</button>
             </div>
 
             <nav class="adm-sb__nav">
@@ -294,11 +297,11 @@ pub fn render_admin_shell(
                 <span class="adm-sb__ico">{ico_ext}</span>
                 <span class="adm-sb__lbl">Vue élève</span>
               </a>
-              <button type="button" class="adm-sb__item" data-action="admin-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" data-tip="{th_lbl}" title="{th_lbl}" aria-label="{th_lbl}">
+              <button type="button" class="adm-sb__item" {act_th} data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" data-tip="{th_lbl}" title="{th_lbl}" aria-label="{th_lbl}">
                 <span class="adm-sb__ico" data-theme-icon="1">{ico_th}</span>
                 <span class="adm-sb__lbl">{th_lbl}</span>
               </button>
-              <button type="button" class="adm-sb__item adm-sb__item--danger" id="admin-logout" data-action="admin-logout" data-tip="Déconnexion">
+              <button type="button" class="adm-sb__item adm-sb__item--danger" id="admin-logout" {act_out} data-tip="Déconnexion">
                 <span class="adm-sb__ico">{ico_out}</span>
                 <span class="adm-sb__lbl">Déconnexion</span>
               </button>
@@ -308,7 +311,7 @@ pub fn render_admin_shell(
           <div class="adm-main">
             <header class="adm-topbar">
               <div class="adm-topbar__left">
-                <button type="button" class="ib adm-mobile-btn" data-action="admin-toggle-drawer" aria-label="Menu">{ico_menu}</button>
+                <button type="button" class="ib adm-mobile-btn" {act_tdrw} aria-label="Menu">{ico_menu}</button>
                 <div class="adm-crumb">
                   <span class="adm-crumb__root">Mathix</span>
                   <span class="adm-crumb__sep">/</span>
@@ -317,7 +320,7 @@ pub fn render_admin_shell(
               </div>
               <div class="adm-topbar__right">
                 {session_btn}
-                <button type="button" class="btn sm" id="adm-cloud-sync" data-action="cloud-sync" title="Synchroniser avec Redis / Cloud">{ico_sync} Synchroniser</button>
+                <button type="button" class="btn sm" id="adm-cloud-sync" {act_csync} title="Synchroniser avec Redis / Cloud">{ico_sync} Synchroniser</button>
                 <a class="btn sm" id="adm-top-student" href="{student_href}">{ico_ext} Espace élève</a>
               </div>
             </header>
@@ -326,13 +329,19 @@ pub fn render_admin_shell(
             </div>
           </div>
         </div>"##,
+        act_cdrw = data_action(Action::AdminCloseDrawer),
+        act_tsb = data_action(Action::AdminToggleSb),
+        act_th = data_action(Action::AdminTheme),
+        act_out = data_action(Action::AdminLogout),
+        act_tdrw = data_action(Action::AdminToggleDrawer),
+        act_csync = data_action(Action::CloudSync),
         col_cls = if st.collapsed { " is-collapsed" } else { "" },
         bd_hid = if st.drawer_open { "" } else { " hidden" },
         drw_cls = if st.drawer_open { " is-open" } else { "" },
         exp = !st.collapsed,
         sb_lbl = if st.collapsed { "Déplier la barre latérale" } else { "Replier la barre latérale" },
         sb_tip = if st.collapsed { "Déplier (Ctrl+B)" } else { "Replier (Ctrl+B)" },
-        ico_sb = icon(if st.collapsed { "panel-left-open" } else { "panel-left-close" }, 17, ""),
+        ico_sb = icon(if st.collapsed { "panel-left-open" } else { "panel-left-close" }, 20, ""),
         ico_ext = icon("external", 15, ""),
         ico_th = icon(if is_dark { "sun" } else { "moon" }, 17, ""),
         th_lbl = if is_dark { "Thème clair" } else { "Thème sombre" },
@@ -386,10 +395,11 @@ pub fn render_admin_dashboard(
               <td>
                 <div class="user-row-actions">
                   <a class="btn sm" href="../#/eleve/{cid_enc}">{ico_ext} Élève</a>
-                  <button type="button" class="btn sm" data-action="admin-open-class" data-class="{cid_attr}">{ico_db} Catalogue</button>
+                  <button type="button" class="btn sm" {act_oc} data-class="{cid_attr}">{ico_db} Catalogue</button>
                 </div>
               </td>
             </tr>"##,
+            act_oc = data_action(Action::AdminOpenClass),
             title_esc = esc(title),
             cid_esc = esc(cid),
             ch_count = if loaded { ch_n.to_string() } else { "—".into() },
@@ -437,12 +447,15 @@ pub fn render_admin_dashboard(
             _ => "Synchro active".into(),
         };
         format!(
-            r##"<div class="adm-health-strip" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2,var(--surf))">
-              <span class="badge badge--ok">Backend · {b_e}</span>
-              <span class="badge">Stockage · {p_e}</span>
-              <span class="badge">{m_e} · {j_e}</span>
-              <span class="badge">Rév. #{rev} · Pub #{pub_rev}</span>
-              <span class="body-muted" style="margin-inline-start:auto;font-size:12px">{sync_lbl}</span>
+            r##"<div class="adm-health-strip">
+              <span class="adm-health-item"><i class="adm-health-dot" aria-hidden="true"></i>Backend <strong>{b_e}</strong></span>
+              <span class="adm-health-sep" aria-hidden="true">·</span>
+              <span class="adm-health-item">Stockage <strong>{p_e}</strong></span>
+              <span class="adm-health-sep" aria-hidden="true">·</span>
+              <span class="adm-health-item">{m_e} · {j_e}</span>
+              <span class="adm-health-sep" aria-hidden="true">·</span>
+              <span class="adm-health-item">Rév. <strong>#{rev}</strong> · Pub <strong>#{pub_rev}</strong></span>
+              <span class="adm-health-sync">{sync_lbl}</span>
             </div>"##,
             b_e = esc(backend),
             p_e = esc(persistence),
@@ -495,16 +508,18 @@ pub fn render_admin_users(store: &Store) -> String {
             let role = u["role"].as_str().unwrap_or("student");
             let status = u["status"].as_str().unwrap_or("approved");
             let acts = if status == "pending" {
+                let act_st = data_action(Action::AdminUserStatus);
                 format!(
-                    r##"<button class="btn sm" type="button" data-action="admin-user-status" data-id="{id_a}" data-status="approved" title="Valider">{c}</button>
-                       <button class="btn danger sm" type="button" data-action="admin-user-status" data-id="{id_a}" data-status="rejected" title="Rejeter">{x}</button>"##,
+                    r##"<button class="btn sm" type="button" {act_st} data-id="{id_a}" data-status="approved" title="Valider">{c}</button>
+                       <button class="btn danger sm" type="button" {act_st} data-id="{id_a}" data-status="rejected" title="Rejeter">{x}</button>"##,
                     id_a = esc_attr(id),
                     c = icon("check", 14, ""),
                     x = icon("xmark", 14, ""),
                 )
             } else {
                 format!(
-                    r##"<button class="btn danger sm" type="button" data-action="admin-user-del" data-id="{id_a}" title="Supprimer">{t}</button>"##,
+                    r##"<button class="btn danger sm" type="button" {act_del} data-id="{id_a}" title="Supprimer">{t}</button>"##,
+                    act_del = data_action(Action::AdminUserDel),
                     id_a = esc_attr(id),
                     t = icon("trash", 14, ""),
                 )
@@ -530,13 +545,14 @@ pub fn render_admin_users(store: &Store) -> String {
 
     format!(
         r##"<div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
-          <button class="btn primary sm" type="button" data-action="admin-add-user-modal" style="height:36px">{ico_p} Ajouter un compte</button>
+          <button class="btn primary sm" type="button" {act_add} style="height:36px">{ico_p} Ajouter un compte</button>
           <span class="badge" style="margin-inline-start:auto">{n} compte(s)</span>
         </div>
         <div class="table-wrap"><table class="data">
           <thead><tr><th>Compte</th><th>Classe</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
           <tbody>{rows}</tbody>
         </table></div>"##,
+        act_add = data_action(Action::AdminAddUserModal),
         ico_p = icon("plus", 15, ""),
         n = users.len(),
     )
@@ -566,13 +582,15 @@ pub fn render_admin_pilotage(
         }
         let is_open = st.open_classes.iter().any(|x| x == cid);
         tree_html.push_str(&format!(
-            r##"<button class="tree-row" type="button" data-action="admin-tree-class" data-class="{cid_a}">{ico}<span>{title_e}</span></button>"##,
+            r##"<button class="tree-row" type="button" {act_tc} data-class="{cid_a}">{ico}<span>{title_e}</span></button>"##,
+            act_tc = data_action(Action::AdminTreeClass),
             cid_a = esc_attr(cid),
             ico = icon("folder", 15, ""),
             title_e = esc(ctitle),
         ));
         if is_open {
             let mut ch_rows = String::new();
+            let act_tch = data_action(Action::AdminTreeCh);
             for ch in &chs {
                 let chid = ch["id"].as_str().unwrap_or("");
                 let cht = ch["title"].as_str().unwrap_or(chid);
@@ -582,7 +600,7 @@ pub fn render_admin_pilotage(
                 let r_n = ch["revisions"].as_array().map(|a| a.len()).unwrap_or(0);
                 let q_n = ch["quizzes"].as_array().map(|a| a.len()).unwrap_or(0);
                 ch_rows.push_str(&format!(
-                    r##"<button class="tree-row tree-row--depth1" type="button" data-action="admin-tree-ch" data-class="{cid_a}" data-ch="{chid_a}">
+                    r##"<button class="tree-row tree-row--depth1" type="button" {act_tch} data-class="{cid_a}" data-ch="{chid_a}">
                       {ico}<span>{cht_e}</span><span class="tree-count">{r_n}f · {q_n}q</span>
                     </button>"##,
                     cid_a = esc_attr(cid),
@@ -699,13 +717,13 @@ pub fn render_admin_pilotage(
           </div>
           <div class="adm-intro-actions">
             <span class="adm-intro-note" id="audit-status">{status_txt}</span>
-            <button class="btn primary sm" id="btn-audit" type="button" data-action="admin-run-audit">{ico_sh} Audit complet</button>
+            <button class="btn primary sm" id="btn-audit" type="button" {act_aud}>{ico_sh} Audit complet</button>
           </div>
         </div>
         <div class="adm-pilotage-bar">
           <div class="orient-search adm-pilotage-search">
             {ico_s}
-            <input type="search" id="tree-search" data-action="admin-tree-search" value="{q_val}" placeholder="Filtrer les classes et chapitres…" autocomplete="off" />
+            <input type="search" id="tree-search" {act_ts} value="{q_val}" placeholder="Filtrer les classes et chapitres…" autocomplete="off" />
           </div>
         </div>
         <div class="valid-report" id="audit-report">{audit_rows}</div>
@@ -713,6 +731,8 @@ pub fn render_admin_pilotage(
           <div class="content-tree" id="content-tree">{tree_html}</div>
           <div id="tree-detail">{detail_html}</div>
         </div>"##,
+        act_aud = data_action(Action::AdminRunAudit),
+        act_ts = data_action(Action::AdminTreeSearch),
         ico_sh = icon("shield", 15, ""),
         ico_s = icon("search", 14, ""),
         q_val = esc_attr(&st.tree_search),
@@ -722,6 +742,7 @@ pub fn render_admin_pilotage(
 pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
     let ovs = store.overrides.as_object();
     let count = ovs.map(|m| m.len()).unwrap_or(0);
+    let act_ov_del = data_action(Action::AdminOvDel);
     let rows: String = ovs
         .map(|m| {
             m.iter()
@@ -741,7 +762,7 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
                           <div class="user-row-actions">
                             <a class="btn sm" href="#/studio?path={p_enc}">{ico_ed} Studio</a>
                             {st_btn}
-                            <button class="ib" type="button" data-action="admin-ov-del" data-path="{p_attr}" title="Supprimer">{ico_tr}</button>
+                            <button class="ib" type="button" {act_ov_del} data-path="{p_attr}" title="Supprimer">{ico_tr}</button>
                           </div>
                         </div>"##,
                         ico_f = icon("file", 16, ""),
@@ -779,7 +800,11 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
         <div class="adm-pub-list">{list_html}</div>"##,
         ico_ed = icon("edit", 14, ""),
         clear_btn = if count > 0 {
-            format!(r##"<button class="btn danger sm" type="button" data-action="admin-ov-clear">{} Tout annuler ({count})</button>"##, icon("trash", 14, ""))
+            format!(
+                r##"<button class="btn danger sm" type="button" {act}>{} Tout annuler ({count})</button>"##,
+                icon("trash", 14, ""),
+                act = data_action(Action::AdminOvClear),
+            )
         } else {
             String::new()
         },
@@ -853,9 +878,10 @@ pub fn render_admin_stats(store: &Store) -> String {
               <td><span class="badge {m_cls}" title="{m_rec_a}">{m_lbl} · {m_score}%</span></td>
               <td><span class="badge {s_cls}">{s_lbl}</span></td>
               <td><div class="user-row-actions">
-                <button class="btn sm" type="button" data-action="admin-unlock-ch" data-class="{c_a}" data-ch="{ch_a}">{ico_chk} Débloquer</button>
+                <button class="btn sm" type="button" {act_uch} data-class="{c_a}" data-ch="{ch_a}">{ico_chk} Débloquer</button>
               </div></td>
             </tr>"##,
+            act_uch = data_action(Action::AdminUnlockCh),
             cls_e = esc(&format_class_name(c_id)),
             ch_e = esc(ch_id),
             m_rec_a = esc_attr(m_rec),
@@ -953,8 +979,9 @@ pub fn render_admin_stats(store: &Store) -> String {
                 <div class="pub-row__title">{at_e} <span class="badge badge--accent" style="margin-inline-start:6px">{sc_e}</span></div>
                 <div class="pub-row__body">{ab_e}</div>
               </div>
-              <button class="btn sm danger" type="button" data-action="admin-clear-notif">{ico_tr} Effacer</button>
+              <button class="btn sm danger" type="button" {act_cn}>{ico_tr} Effacer</button>
             </div>"##,
+            act_cn = data_action(Action::AdminClearNotif),
             at_e = esc(at),
             sc_e = esc(&scope_lbl),
             ab_e = esc(ab),
@@ -969,7 +996,7 @@ pub fn render_admin_stats(store: &Store) -> String {
           <div class="sec" style="margin-top:0;margin-bottom:10px">
             <h2>Diffuser une notification élève (In-App + Téléphone PWA)</h2>
           </div>
-          <form data-action="admin-send-notif" style="display:grid;gap:10px">
+          <form {act_sn} style="display:grid;gap:10px">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
               <input class="inp" type="text" name="title" maxlength="90" required placeholder="Titre (ex. Nouveau cours disponible)" />
               <select class="inp" name="classId" aria-label="Classe cible">
@@ -990,14 +1017,15 @@ pub fn render_admin_stats(store: &Store) -> String {
             </div>
           </form>
           {active_ann_html}
-        </div>"##
+        </div>"##,
+        act_sn = data_action(Action::AdminSendNotif),
     );
 
     format!(
         r##"<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
           <p class="body-muted" style="margin:0">Synchronisation bidirectionnelle Élève ↔ Admin active (Firestore / Cloud + BroadcastChannel).</p>
           <label class="badge {fm_cls}" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 12px">
-            <input type="checkbox" data-action="admin-free-mode"{fm_chk} />
+            <input type="checkbox" {act_fm}{fm_chk} />
             <span>Mode libre global élèves</span>
           </label>
         </div>
@@ -1015,6 +1043,7 @@ pub fn render_admin_stats(store: &Store) -> String {
           <tbody>{rows}</tbody>
         </table></div>
         {cloud_section}"##,
+        act_fm = data_action(Action::AdminFreeMode),
         fm_cls = if store.free_mode() { "badge--ok" } else { "" },
         fm_chk = if store.free_mode() { " checked" } else { "" },
         name_e = esc(&live_name),
@@ -1069,13 +1098,14 @@ pub fn render_admin_journal(store: &Store, filter: &str) -> String {
           <div class="adm-intro-actions">
             <span class="engine-badge"><span class="dot"></span>sync temps réel</span>
             <div class="exam-filters" role="group" aria-label="Filtrer par acteur">
-              <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="all" aria-pressed="{p1}">Tous</button>
-              <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="eleve" aria-pressed="{p2}">Élève</button>
-              <button class="ef-btn" type="button" data-action="admin-journal-filter" data-af="admin" aria-pressed="{p3}">Admin</button>
+              <button class="ef-btn" type="button" {act_jf} data-af="all" aria-pressed="{p1}">Tous</button>
+              <button class="ef-btn" type="button" {act_jf} data-af="eleve" aria-pressed="{p2}">Élève</button>
+              <button class="ef-btn" type="button" {act_jf} data-af="admin" aria-pressed="{p3}">Admin</button>
             </div>
           </div>
         </div>
         <div class="valid-report">{body}</div>"##,
+        act_jf = data_action(Action::AdminJournalFilter),
         p1 = f == "all",
         p2 = f == "eleve",
         p3 = f == "admin",
@@ -1189,7 +1219,11 @@ pub fn render_media_modal(items: &[Value], loading: bool, root_prefix: &str) -> 
                 let cloud_id = it["id"].as_str().unwrap_or("");
                 let cloud_badge = if is_cloud { r#" <span class="badge badge--accent">Cloud</span>"# } else { "" };
                 let del_btn = if is_cloud && !cloud_id.is_empty() {
-                    format!(r##"<button type="button" class="btn sm st-ib-danger" data-action="studio-media-delete" data-id="{}" title="Supprimer du cloud">Suppr.</button>"##, esc_attr(cloud_id))
+                    format!(
+                        r##"<button type="button" class="btn sm st-ib-danger" {act} data-id="{}" title="Supprimer du cloud">Suppr.</button>"##,
+                        esc_attr(cloud_id),
+                        act = data_action(Action::StudioMediaDelete),
+                    )
                 } else {
                     String::new()
                 };
@@ -1200,9 +1234,10 @@ pub fn render_media_modal(items: &[Value], loading: bool, root_prefix: &str) -> 
                         <div class="pub-row__title" style="font-size:13px">{name_e}{cloud_badge}</div>
                         <div class="pub-row__body t-mono" style="font-size:11.5px">{url_e} · {size_kb} Ko</div>
                       </div>
-                      <button type="button" class="btn sm" data-action="studio-copy-media" data-url="{url_a}">Copier JSON</button>
+                      <button type="button" class="btn sm" {act_cm} data-url="{url_a}">Copier JSON</button>
                       {del_btn}
                     </div>"##,
+                    act_cm = data_action(Action::StudioCopyMedia),
                     src_a = esc_attr(&preview_src),
                     name_e = esc(name),
                     url_e = esc(url),
@@ -1216,8 +1251,9 @@ pub fn render_media_modal(items: &[Value], loading: bool, root_prefix: &str) -> 
     format!(
         r##"<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)">
           <input type="file" id="st-media-file" accept="image/*" multiple style="flex:1;min-width:180px;font-size:13px" />
-          <button type="button" class="btn primary sm" data-action="studio-media-upload">Importer (compression auto)</button>
+          <button type="button" class="btn primary sm" {act_up}>Importer (compression auto)</button>
         </div>
-        {list_html}"##
+        {list_html}"##,
+        act_up = data_action(Action::StudioMediaUpload),
     )
 }

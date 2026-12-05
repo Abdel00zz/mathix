@@ -1,0 +1,493 @@
+{
+  "id": "nat-sm-2010-n",
+  "title": "Examen National 2010 — Session Normale",
+  "type": "national",
+  "year": 2010,
+  "session": "normale",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2010n-ex1",
+      "number": 1,
+      "theme": "algebre",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Structures algébriques — Loi interne exponentielle-logarithmique, corps commutatif et matrices",
+      "context": "",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On munit $I = ]0, +\\infty[$ de la loi $*$ définie par $(\\forall (a, b) \\in I^2) ; \\; a * b = e^{\\ln a \\cdot \\ln b}$."
+        },
+        {
+          "id": "qa1",
+          "content": "Montrer que $*$ est commutative et associative sur $I$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Utilisez $\\ln(a * b) = \\ln a \\cdot \\ln b$ ainsi que la commutativité et l'associativité de la multiplication dans $\\mathbb{R}$.",
+          "correction": "\\method Utiliser les propriétés de la multiplication usuelle dans $\\mathbb{R}$ via $\\ln(a * b) = \\ln a \\cdot \\ln b$.\n\\step{Commutativité : $a * b = e^{\\ln a \\cdot \\ln b} = e^{\\ln b \\cdot \\ln a} = b * a$.}\n\\step{Associativité : $(a * b) * c = e^{\\ln(a*b) \\cdot \\ln c} = e^{\\ln a \\cdot \\ln b \\cdot \\ln c} = e^{\\ln a \\cdot \\ln(b*c)} = a * (b * c)$.}\n\\conclusion $*$ est commutative et associative sur $I$."
+        },
+        {
+          "id": "qa2",
+          "content": "Montrer que $*$ admet un élément neutre $e_0$ dans $I$ à déterminer.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Résolvez $a * e_0 = a \\iff \\ln a \\cdot \\ln e_0 = \\ln a$ pour tout $a > 0$, ce qui donne $\\ln e_0 = 1$.",
+          "correction": "\\method Chercher $e_0 \\in I$ tel que $\\forall a \\in I,\\; a * e_0 = a$.\n\\step{Pour $e_0 = e \\in I$, $\\forall a \\in I$, $a * e = e^{\\ln a \\cdot \\ln e} = e^{\\ln a} = a$ (et $e * a = a$ par commutativité).}\n\\conclusion $e_0 = e$ est l'élément neutre de $*$ dans $I$."
+        },
+        {
+          "id": "qa3",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $(I \\setminus \\{1\\}, *)$ est un groupe commutatif.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Vérifiez la stabilité ($a \\neq 1, b \\neq 1 \\implies \\ln a \\cdot \\ln b \\neq 0 \\implies a * b \\neq 1$), notez $e \\in I \\setminus \\{1\\}$ et résolvez $a * a' = e \\iff \\ln a \\cdot \\ln a' = 1$.",
+              "correction": "\\method Vérifier stabilité, associativité, commutativité, neutre et symétrique dans $I \\setminus \\{1\\}$.\n\\step{Si $a, b \\in I \\setminus \\{1\\}$, alors $\\ln a \\neq 0$ et $\\ln b \\neq 0$, donc $\\ln(a * b) = \\ln a \\cdot \\ln b \\neq 0$, soit $a * b \\in I \\setminus \\{1\\}$.}\n\\step{Associativité, commutativité et neutre $e \\neq 1$ découlent de 1 et 2. Tout $a \\in I \\setminus \\{1\\}$ admet pour symétrique $a' = e^{1/\\ln a} \\in I \\setminus \\{1\\}$ car $a * a' = e^1 = e$.}\n\\conclusion $(I \\setminus \\{1\\}, *)$ est un groupe commutatif."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que $J = ]1, +\\infty[$ est un sous-groupe de $(I \\setminus \\{1\\}, *)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Vérifiez $e \\in J$ et, pour $a, b \\in J$ ($\\ln a > 0, \\ln b > 0$), que $a * b' = e^{\\ln a / \\ln b} > 1$.",
+              "correction": "\\method Appliquer la caractérisation des sous-groupes.\n\\step{$e \\in ]1, +\\infty[ = J$, donc $J \\neq \\emptyset$.}\n\\step{Pour tous $a, b \\in J$, $\\ln a > 0$ et $\\ln b > 0$, donc $\\ln(a * b^{-1}) = \\dfrac{\\ln a}{\\ln b} > 0$, soit $a * b^{-1} > 1$ ($a * b^{-1} \\in J$).}\n\\conclusion $J$ est un sous-groupe de $(I \\setminus \\{1\\}, *)$."
+            }
+          ]
+        },
+        {
+          "id": "qa4",
+          "content": "On munit $I$ de la multiplication usuelle $\\times$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que $*$ est distributive par rapport à $\\times$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $a * (b \\times c) = e^{\\ln a \\cdot (\\ln b + \\ln c)}$ et développez.",
+              "correction": "\\method Développer $\\ln a \\cdot \\ln(bc)$ et utiliser la propriété de l'exponentielle.\n\\step{$a * (b \\times c) = e^{\\ln a \\cdot (\\ln b + \\ln c)} = e^{\\ln a \\cdot \\ln b + \\ln a \\cdot \\ln c} = e^{\\ln a \\cdot \\ln b} \\times e^{\\ln a \\cdot \\ln c} = (a * b) \\times (a * c)$.}\n\\step{Par commutativité de $*$, la distributivité est valable à gauche et à droite.}\n\\conclusion $*$ est distributive par rapport à $\\times$ dans $I$."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que $(I, \\times, *)$ est un corps commutatif.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Rassemblez : $(I, \\times) = (\\mathbb{R}_+^*, \\times)$ est un groupe commutatif d'élément neutre $1$, $(I \\setminus \\{1\\}, *)$ est un groupe commutatif (3a), et $*$ est distributive par rapport à $\\times$ (4a).",
+              "correction": "\\method Regrouper les trois propriétés caractéristiques d'un corps commutatif.\n\\step{$(I, \\times) = (\\mathbb{R}_+^*, \\times)$ est un groupe commutatif d'élément neutre $1$.}\n\\step{$(I \\setminus \\{1\\}, *)$ est un groupe commutatif (question 3a) et $*$ est distributive par rapport à $\\times$ (question 4a).}\n\\conclusion $(I, \\times, *)$ est un corps commutatif."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "On considère la matrice $A = \\begin{pmatrix} 1 & 1 & -2 \\\\ -1 & -1 & 2 \\\\ -2 & -2 & 0 \\end{pmatrix}$."
+        },
+        {
+          "id": "qb1",
+          "content": "Calculer $A^2$ et $A^3$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Effectuez le produit $A \\times A$ ligne par colonne ; vous devez trouver une relation très simple pour $A^3$.",
+          "correction": "\\method Calculer les produits matriciels $A^2 = A \\times A$ et $A^3 = A^2 \\times A$.\n\\step{$A^2 = \\begin{pmatrix} 4 & 4 & 0 \\\\ -4 & -4 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix}$ et $A^3 = \\begin{pmatrix} 4 & 4 & 0 \\\\ -4 & -4 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix}\\begin{pmatrix} 1 & 1 & -2 \\\\ -1 & -1 & 2 \\\\ -2 & -2 & 0 \\end{pmatrix} = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix} = O$.}\n\\conclusion $A^2 = \\begin{pmatrix} 4 & 4 & 0 \\\\ -4 & -4 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix}$ et $A^3 = O$."
+        },
+        {
+          "id": "qb2",
+          "content": "En déduire que la matrice $A$ est non inversible.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Raisonnez par l'absurde : si $A$ était inversible d'inverse $A^{-1}$, multipliez $A^3 = O$ par $(A^{-1})^3$ (ou par $A^{-1}$ deux fois) pour obtenir $A = O$, contradiction.",
+          "correction": "\\method Raisonner par l'absurde en utilisant $A^3 = O$ (ou remarquer $A^2 \\neq O$ et $A \\cdot A^2 = O$).\n\\step{Si $A$ était inversible dans $\\mathcal{M}_3(\\mathbb{R})$, en multipliant $A \\times A^2 = O$ à gauche par $A^{-1}$ on obtiendrait $A^2 = O$, ce qui est faux d'après II.1.}\n\\conclusion La matrice $A$ n'est pas inversible."
+        }
+      ]
+    },
+    {
+      "id": "natsm2010n-ex2",
+      "number": 2,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Racines carrées, équation du 2nd degré et triangles rectangles isocèles",
+      "context": "Le plan complexe est muni d'un repère orthonormé direct $(O, \\vec{u}, \\vec{v})$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Déterminer les deux racines carrées du nombre complexe $3 + 4i$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Posez $\\delta = x + iy$ avec $x^2 - y^2 = 3$, $2xy = 4$ et $x^2 + y^2 = \\sqrt{3^2 + 4^2} = 5$.",
+              "correction": "\\method Résoudre $\\delta^2 = 3 + 4i$ avec $\\delta = x + iy$.\n\\step{Le système $x^2 - y^2 = 3$, $x^2 + y^2 = 5$, $2xy = 4 > 0$ donne $x^2 = 4$, $y^2 = 1$ avec $x, y$ de même signe.}\n\\conclusion Les racines carrées de $3 + 4i$ sont $2 + i$ et $-2 - i$."
+            },
+            {
+              "id": "1b",
+              "content": "Résoudre dans $\\mathbb{C}$ l'équation $(E) : 4z^2 - 10iz - 7 - i = 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez le discriminant réduit $\\Delta' = (-5i)^2 - 4(-7 - i) = 3 + 4i$ et réutilisez 1a !",
+              "correction": "\\method Calculer le discriminant réduit $\\Delta'$ et utiliser les racines trouvées en 1a.\n\\step{$\\Delta' = (-5i)^2 - 4(-7 - i) = -25 + 28 + 4i = 3 + 4i = (2 + i)^2$.}\n\\step{Les racines sont $z_1 = \\dfrac{5i - (2 + i)}{4} = -\\dfrac{1}{2} + i$ et $z_2 = \\dfrac{5i + (2 + i)}{4} = \\dfrac{1}{2} + \\dfrac{3}{2}i$.}\n\\conclusion $S = \\left\\{ -\\dfrac{1}{2} + i,\\; \\dfrac{1}{2} + \\dfrac{3}{2}i \\right\\}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Soient $a$ et $b$ les solutions de $(E)$ avec $\\operatorname{Re}(a) < 0$, et $A(a)$, $B(b)$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Vérifier que $\\dfrac{b}{a} = 1 - i$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Identifiez $a = -\\dfrac{1}{2} + i$ et $b = \\dfrac{1}{2} + \\dfrac{3}{2}i$, puis vérifiez $(1 - i)a = b$.",
+              "correction": "\\method Vérifier que $(1 - i)a = b$.\n\\step{Comme $\\operatorname{Re}(a) < 0$, $a = -\\dfrac{1}{2} + i$ et $b = \\dfrac{1}{2} + \\dfrac{3}{2}i$. Or $(1 - i)\\left(-\\frac{1}{2} + i\\right) = -\\frac{1}{2} + 1 + i + \\frac{1}{2}i = b$.}\n\\conclusion $\\dfrac{b}{a} = 1 - i$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que le triangle $AOB$ est rectangle et isocèle en $A$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "De $\\dfrac{b}{a} = 1 - i$, déduisez $\\dfrac{0 - a}{b - a} = \\dfrac{-a}{a(1 - i - 1)} = -i$ (ou $\\dfrac{b - a}{0 - a} = i$).",
+              "correction": "\\method Calculer le rapport $\\dfrac{b - a}{0 - a}$ à partir de $\\dfrac{b}{a} = 1 - i$.\n\\step{$\\dfrac{b - a}{-a} = 1 - \\dfrac{b}{a} = 1 - (1 - i) = i = e^{i\\frac{\\pi}{2}}$.}\n\\step{Donc $\\dfrac{AB}{AO} = |i| = 1 \\implies AB = AO$ et $\\left(\\overrightarrow{AO}, \\overrightarrow{AB}\\right) \\equiv \\dfrac{\\pi}{2} \\pmod{2\\pi}$.}\n\\conclusion Le triangle $AOB$ est rectangle et isocèle en $A$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Soient $C(c)$ distinct de $A$, $D$ l'image de $B$ par la rotation de centre $C$ et d'angle $\\dfrac{\\pi}{2}$, et $L$ l'image de $D$ par la translation de vecteur $\\overrightarrow{AO}$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Déterminer en fonction de $c$ l'affixe $d$ de $D$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $d - c = i(b - c)$ et remplacez $b$ par $\\dfrac{1}{2} + \\dfrac{3}{2}i$ (ou $(1 - i)a$).",
+              "correction": "\\method Traduire la rotation de centre $C$ et d'angle $\\frac{\\pi}{2}$.\n\\step{$d = c + i(b - c) = (1 - i)c + i\\left(\\dfrac{1}{2} + \\dfrac{3}{2}i\\right) = (1 - i)c - \\dfrac{3}{2} + \\dfrac{1}{2}i$.}\n\\conclusion $d = (1 - i)c - \\dfrac{3}{2} + \\dfrac{1}{2}i$."
+            },
+            {
+              "id": "3b",
+              "content": "Déterminer en fonction de $c$ l'affixe $l$ de $L$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $l = d + (0 - a)$ avec $a = -\\dfrac{1}{2} + i$.",
+              "correction": "\\method Ajouter l'affixe $-a$ du vecteur $\\overrightarrow{AO}$ à $d$.\n\\step{$l = d - a = (1 - i)c - \\dfrac{3}{2} + \\dfrac{1}{2}i - \\left(-\\dfrac{1}{2} + i\\right) = (1 - i)c - 1 - \\dfrac{1}{2}i$.}\n\\conclusion $l = (1 - i)c - 1 - \\dfrac{1}{2}i$."
+            },
+            {
+              "id": "3c",
+              "content": "Déterminer la forme algébrique de $\\dfrac{l - c}{a - c}$ puis en déduire la nature du triangle $ACL$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Factorisez $-i$ au numérateur de $l - c = -ic - 1 - \\frac{1}{2}i = -i\\left(c + \\frac{1}{2} - i\\right) = i(a - c)$ !",
+              "correction": "\\method Calculer $l - c$ et comparer à $a - c$.\n\\step{$l - c = -ic - 1 - \\dfrac{1}{2}i = -i\\left(c - i + \\dfrac{1}{2}\\right) = -i(c - a) = i(a - c)$.}\n\\step{Donc $\\dfrac{l - c}{a - c} = i = e^{i\\frac{\\pi}{2}}$, d'où $CL = CA$ et $\\left(\\overrightarrow{CA}, \\overrightarrow{CL}\\right) \\equiv \\dfrac{\\pi}{2} \\pmod{2\\pi}$.}\n\\conclusion $\\dfrac{l - c}{a - c} = i$ et le triangle $ACL$ est rectangle isocèle en $C$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2010n-ex3",
+      "number": 3,
+      "theme": "arithmetique",
+      "difficulty": "moyen",
+      "points": 3,
+      "topic": "Arithmétique — Congruences, petit théorème de Fermat et non-existence de solution",
+      "context": "",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Déterminer tous les entiers naturels $m$ tels que $m^2 + 1 \\equiv 0 \\pmod{5}$.",
+          "bareme": 1,
+          "points": 1,
+          "hint": "Dressez le tableau des restes de $m^2 + 1$ modulo $5$ pour $m \\equiv 0, 1, 2, 3, 4 \\pmod{5}$.",
+          "correction": "\\method Étudier les congruences modulo $5$ par disjonction des cas sur $m \\pmod{5}$.\n\\step{$$\\begin{array}{c|ccccc} m \\pmod{5} & 0 & 1 & 2 & 3 & 4 \\\\ \\hline m^2 \\pmod{5} & 0 & 1 & 4 & 4 & 1 \\\\ \\hline m^2 + 1 \\pmod{5} & 1 & 2 & 0 & 0 & 2 \\end{array}$$}\n\\step{On a $m^2 + 1 \\equiv 0 \\pmod{5} \\iff m \\equiv 2 \\pmod{5}$ ou $m \\equiv 3 \\pmod{5}$.}\n\\conclusion Les entiers naturels cherchés sont les entiers de la forme $5k + 2$ ou $5k + 3$ ($k \\in \\mathbb{N}$)."
+        },
+        {
+          "id": "q2",
+          "content": "Soit $p = 3 + 4k$ ($k \\in \\mathbb{N}$) un nombre premier, et $n \\in \\mathbb{N}$ tel que $n^2 + 1 \\equiv 0 \\pmod{p}$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Vérifier que $(n^2)^{1 + 2k} \\equiv -1 \\pmod{p}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "De $n^2 \\equiv -1 \\pmod{p}$, élevez à la puissance impaire $1 + 2k$.",
+              "correction": "\\method Utiliser $n^2 \\equiv -1 \\pmod{p}$ et la parité de $1 + 2k$.\n\\step{$(n^2)^{1 + 2k} \\equiv (-1)^{1 + 2k} = -1 \\pmod{p}$ car $1 + 2k$ est impair.}\n\\conclusion $(n^2)^{1 + 2k} \\equiv -1 \\pmod{p}$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $n$ et $p$ sont premiers entre eux.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Raisonnez par l'absurde : si $p \\mid n$, alors $n^2 + 1 \\equiv 1 \\pmod{p}$, contradiction.",
+              "correction": "\\method Raisonner par l'absurde en utilisant la primalité de $p$.\n\\step{Si $p$ divisait $n$, on aurait $n \\equiv 0 \\pmod{p}$, donc $n^2 + 1 \\equiv 1 \\not\\equiv 0 \\pmod{p}$ (car $p \\ge 3$).}\n\\step{Comme $p$ est premier et $p \\nmid n$, $n$ et $p$ sont premiers entre eux.}\n\\conclusion $n \\land p = 1$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire que $(n^2)^{2k + 1} \\equiv 1 \\pmod{p}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Calculez $p - 1 = 2 + 4k = 2(2k + 1)$ et appliquez le petit théorème de Fermat à $n$ et $p$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat avec $p - 1 = 2(2k + 1)$.\n\\step{D'après Fermat et 2b, $n^{p-1} \\equiv 1 \\pmod{p}$. Or $p - 1 = 2 + 4k = 2(2k + 1)$, donc $(n^2)^{2k + 1} = n^{p-1} \\equiv 1 \\pmod{p}$.}\n\\conclusion $(n^2)^{2k + 1} \\equiv 1 \\pmod{p}$."
+            },
+            {
+              "id": "2d",
+              "content": "Déduire de ce qui précède qu'il n'existe aucun entier naturel $n$ vérifiant $n^2 + 1 \\equiv 0 \\pmod{p}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comparez 2a et 2c : $-1 \\equiv 1 \\pmod{p}$ implique $p \\mid 2$, impossible puisque $p = 3 + 4k \\ge 3$.",
+              "correction": "\\method Mettre en évidence une contradiction entre 2a et 2c.\n\\step{S'il existait un tel $n$, d'après 2a et 2c on aurait $1 \\equiv -1 \\pmod{p}$, donc $p$ diviserait $2$, ce qui est impossible car $p = 3 + 4k \\ge 3$.}\n\\conclusion Il n'existe aucun entier naturel $n$ tel que $n^2 + 1 \\equiv 0 \\pmod{p}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2010n-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 6.25,
+      "topic": "Analyse — Fonctions 4x^n e^-x^2, aire et suite définie implicitement",
+      "context": "",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère $f$ définie sur $[0, +\\infty[$ par $f(x) = 4x e^{-x^2}$, de courbe $(C)$ dans $(O, \\vec{i}, \\vec{j})$."
+        },
+        {
+          "id": "qa1",
+          "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Notez que $0 \\le 4x e^{-x^2} \\le 4x e^{-x}$ pour $x \\ge 1$ (ou posez $t = x^2$) et utilisez les croissances comparées.",
+          "correction": "\\method Utiliser les croissances comparées via $0 < 4xe^{-x^2} \\le 4xe^{-x}$ pour $x \\ge 1$.\n\\step{Pour $x \\ge 1$, $x^2 \\ge x \\implies 0 < f(x) \\le 4xe^{-x} \\xrightarrow[x\\to+\\infty]{} 0$.}\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = 0$."
+        },
+        {
+          "id": "qa2",
+          "content": "Étudier les variations de $f$ sur $[0, +\\infty[$ puis dresser son tableau de variations.",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "Dérivez le produit $4x \\cdot e^{-x^2}$ et factorisez $f'(x) = 4(1 - 2x^2)e^{-x^2}$.",
+          "correction": "\\method Dériver $f$ sur $[0, +\\infty[$ et étudier le signe de $1 - 2x^2$.\n\\step{$f'(x) = 4e^{-x^2}(1 - 2x^2)$, qui s'annule sur $[0, +\\infty[$ en $x = \\dfrac{\\sqrt{2}}{2}$.}\n\\step{$f'(x) > 0$ sur $\\left[0, \\frac{\\sqrt{2}}{2}\\right[$ et $f'(x) < 0$ sur $\\left]\\frac{\\sqrt{2}}{2}, +\\infty\\right[$ ; $f(0) = 0$ et $f\\left(\\frac{\\sqrt{2}}{2}\\right) = 2\\sqrt{2}e^{-1/2}$.}\n$$\\begin{array}{c|ccccc} x & 0 & & \\frac{\\sqrt{2}}{2} & & +\\infty \\\\ \\hline f'(x) & & + & 0 & - & \\\\ \\hline f(x) & 0 & \\nearrow & 2\\sqrt{2}e^{-\\frac{1}{2}} & \\searrow & 0 \\end{array}$$\n\\conclusion Tableau de variations établi sur $[0, +\\infty[$."
+        },
+        {
+          "id": "qa3",
+          "content": "Déterminer l'équation de la demi-tangente à $(C)$ à l'origine puis construire $(C)$ ($\\|\\vec{i}\\| = \\|\\vec{j}\\| = 2\\text{ cm}$, point d'inflexion d'abscisse $\\sqrt{\\frac{3}{2}}$).",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "Calculez $f'(0) = 4$ pour la demi-tangente $y = 4x$, placez le maximum $(\\frac{\\sqrt{2}}{2}, 2\\sqrt{2}e^{-1/2}) \\approx (0{,}71\\,;\\, 1{,}72)$, le point d'inflexion et l'asymptote $y = 0$.",
+          "correction": "\\method Calculer $f'(0)$ puis tracer la courbe.\n\\step{Au point $O(0, 0)$, $f'(0) = 4$, donc la demi-tangente a pour équation $y = 4x$ ($x \\ge 0$).}\n\\step{Asymptote horizontale $y = 0$ en $+\\infty$, maximum en $\\left(\\frac{\\sqrt{2}}{2}, 2\\sqrt{2}e^{-1/2}\\right) \\approx (0{,}71\\,;\\, 1{,}72)$, inflexion en $\\sqrt{3/2} \\approx 1{,}22$.}\n\\conclusion Demi-tangente $y = 4x$ ($x \\ge 0$) et tracé conforme de $(C)$."
+        },
+        {
+          "id": "qa4",
+          "content": "Calculer $a = \\displaystyle\\int_0^1 f(x) \\, dx$ puis en déduire en $\\text{cm}^2$ l'aire limitée par $(C)$, les deux axes et $x = 1$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Reconnaissez $4x e^{-x^2} = -2 \\cdot (-2x e^{-x^2})$ de la forme $-2 u' e^u$, puis multipliez par l'unité d'aire $2 \\times 2 = 4\\text{ cm}^2$.",
+          "correction": "\\method Trouver une primitive de $f$ sous la forme $-2e^{-x^2}$.\n\\step{$a = \\left[-2e^{-x^2}\\right]_0^1 = 2(1 - e^{-1})$.}\n\\step{Comme $f \\ge 0$ sur $[0, 1]$ et $\\|\\vec{i}\\|\\|\\vec{j}\\| = 4\\text{ cm}^2$, $\\mathcal{A} = 4a = 8(1 - e^{-1})\\text{ cm}^2$.}\n\\conclusion $a = 2(1 - e^{-1})$ et l'aire vaut $8(1 - e^{-1})\\text{ cm}^2$."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Pour $n \\ge 2$, on considère $f_n(x) = 4x^n e^{-x^2}$ sur $[0, +\\infty[$."
+        },
+        {
+          "id": "qb1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $(\\forall x > 1) ; \\; e^{-x^2} < e^{-x}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Pour $x > 1$, comparez $x^2 > x$ puis appliquez la décroissance de $t \\mapsto e^{-t}$.",
+              "correction": "\\method Comparer les exposants pour $x > 1$.\n\\step{Pour $x > 1$, $x^2 > x \\implies -x^2 < -x \\implies e^{-x^2} < e^{-x}$.}\n\\conclusion Pour tout $x > 1$, $e^{-x^2} < e^{-x}$."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire $\\lim_{x \\to +\\infty} f_n(x)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Encadrez $0 < f_n(x) < 4x^n e^{-x}$ pour $x > 1$ et utilisez la croissance comparée.",
+              "correction": "\\method Appliquer le théorème des gendarmes avec 1a.\n\\step{Pour $x > 1$, $0 < f_n(x) < 4x^n e^{-x} \\xrightarrow[x\\to+\\infty]{} 0$.}\n\\conclusion $\\lim_{x \\to +\\infty} f_n(x) = 0$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "Étudier les variations de $f_n$ sur $[0, +\\infty[$ et dresser son tableau de variations.",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "Calculez $f_n'(x) = 4x^{n-1}(n - 2x^2)e^{-x^2}$ et étudiez son signe autour de $x_n = \\sqrt{\\dfrac{n}{2}}$.",
+          "correction": "\\method Dériver $f_n$ sur $[0, +\\infty[$ et factoriser.\n\\step{$f_n'(x) = 4x^{n-1}(n - 2x^2)e^{-x^2}$, positif sur $\\left]0, \\sqrt{\\frac{n}{2}}\\right[$ et négatif sur $\\left]\\sqrt{\\frac{n}{2}}, +\\infty\\right[$.}\n\\step{$f_n(0) = 0$, $f_n\\left(\\sqrt{\\frac{n}{2}}\\right) = 4\\left(\\frac{n}{2}\\right)^{n/2} e^{-n/2}$ et $\\lim_{+\\infty} f_n = 0$.}\n\\conclusion $f_n$ croît sur $\\left[0, \\sqrt{\\frac{n}{2}}\\right]$ puis décroît vers $0$ sur $\\left[\\sqrt{\\frac{n}{2}}, +\\infty\\right[$."
+        },
+        {
+          "id": "qb3",
+          "content": "Montrer qu'il existe un unique $u_n \\in ]0, 1[$ tel que $f_n(u_n) = 1$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Pour $n \\ge 2$, $\\sqrt{\\dfrac{n}{2}} \\ge 1$, donc $f_n$ est strictement croissante sur $[0, 1]$ ; comparez $f_n(0) = 0$ et $f_n(1) = 4e^{-1} > 1$.",
+          "correction": "\\method Appliquer le théorème de la bijection sur $[0, 1]$.\n\\step{Comme $n \\ge 2$, $\\sqrt{\\frac{n}{2}} \\ge 1$, donc $f_n$ est continue et strictement croissante sur $[0, 1]$.}\n\\step{$f_n(0) = 0 < 1$ et $f_n(1) = \\dfrac{4}{e} > 1$ (car $e < 3 < 4$).}\n\\conclusion Il existe un unique $u_n \\in ]0, 1[$ tel que $f_n(u_n) = 1$."
+        },
+        {
+          "id": "qb4",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Vérifier que $(\\forall n \\ge 2) ; \\; f_{n+1}(u_n) = u_n$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Écrivez $f_{n+1}(u_n) = u_n f_n(u_n)$ et utilisez $f_n(u_n) = 1$.",
+              "correction": "\\method Factoriser $u_n$ dans $f_{n+1}(u_n)$.\n\\step{$f_{n+1}(u_n) = u_n \\cdot 4u_n^n e^{-u_n^2} = u_n f_n(u_n) = u_n \\times 1 = u_n$.}\n\\conclusion Pour tout $n \\ge 2$, $f_{n+1}(u_n) = u_n$."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que $(u_n)_{n \\ge 2}$ est strictement croissante puis en déduire qu'elle est convergente.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Comparez $f_{n+1}(u_n) = u_n < 1 = f_{n+1}(u_{n+1})$ et utilisez la stricte croissance de $f_{n+1}$ sur $[0, 1]$, puis majorez par $1$.",
+              "correction": "\\method Comparer $f_{n+1}(u_n)$ et $f_{n+1}(u_{n+1})$ sur $[0, 1]$.\n\\step{Comme $u_n \\in ]0, 1[$, $f_{n+1}(u_n) = u_n < 1 = f_{n+1}(u_{n+1})$. Or $f_{n+1}$ est strictement croissante sur $[0, 1]$, donc $u_n < u_{n+1}$.}\n\\step{Croissante et majorée par $1$, la suite $(u_n)_{n \\ge 2}$ converge.}\n\\conclusion $(u_n)_{n \\ge 2}$ est strictement croissante et convergente."
+            }
+          ]
+        },
+        {
+          "id": "qb5",
+          "content": "On pose $\\ell = \\lim_{n \\to +\\infty} u_n$.",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Montrer que $0 < \\ell \\le 1$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Puisque $(u_n)$ est croissante et majorée par $1$, $0 < u_2 \\le u_n < 1$ passe à la limite.",
+              "correction": "\\method Encadrer $u_n$ par $u_2$ et $1$ puis passer à la limite.\n\\step{Pour tout $n \\ge 2$, $0 < u_2 \\le u_n < 1$. Par passage à la limite, $0 < u_2 \\le \\ell \\le 1$.}\n\\conclusion $0 < \\ell \\le 1$."
+            },
+            {
+              "id": "5b",
+              "content": "Montrer que $(\\forall n \\ge 2) ; \\; -\\dfrac{\\ln 4}{n} < \\ln(u_n) < \\dfrac{1}{n} - \\dfrac{\\ln 4}{n}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Prenez le $\\ln$ de $4 u_n^n e^{-u_n^2} = 1$, isolez $\\ln(u_n) = \\dfrac{u_n^2 - \\ln 4}{n}$, et utilisez $0 < u_n^2 < 1$.",
+              "correction": "\\method Passer au logarithme dans $f_n(u_n) = 1$ et encadrer $u_n^2$.\n\\step{$\\ln(4u_n^n e^{-u_n^2}) = 0 \\iff \\ln 4 + n\\ln(u_n) - u_n^2 = 0 \\iff \\ln(u_n) = \\dfrac{u_n^2 - \\ln 4}{n}$.}\n\\step{Comme $0 < u_n < 1$, $0 < u_n^2 < 1$, d'où $-\\dfrac{\\ln 4}{n} < \\ln(u_n) < \\dfrac{1 - \\ln 4}{n}$.}\n\\conclusion L'encadrement est démontré pour tout $n \\ge 2$."
+            },
+            {
+              "id": "5c",
+              "content": "En déduire que $\\ell = 1$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Par les gendarmes dans 5b, $\\lim \\ln(u_n) = 0$, et par continuité de $\\ln$ en $\\ell > 0$, $\\ln \\ell = 0$.",
+              "correction": "\\method Appliquer le théorème des gendarmes à $\\ln(u_n)$.\n\\step{D'après 5b, $\\lim_{n \\to +\\infty} \\ln(u_n) = 0$. Comme $u_n \\to \\ell > 0$, $\\ln \\ell = 0$.}\n\\conclusion $\\ell = 1$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2010n-ex5",
+      "number": 5,
+      "theme": "calcul-integral",
+      "subThemes": [
+        "analyse"
+      ],
+      "difficulty": "difficile",
+      "points": 3.75,
+      "topic": "Analyse — Fonction définie par une intégrale, TAF et équation F(x) = x",
+      "context": "On considère $F$ définie sur $\\mathbb{R}^*$ par $F(x) = \\displaystyle\\int_x^{2x} \\dfrac{1}{\\ln(1 + t^2)} \\, dt$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Montrer que $F$ est impaire.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Effectuez le changement de variable $u = -t$ dans $F(-x) = \\int_{-x}^{-2x} \\dfrac{dt}{\\ln(1+t^2)}$ (notez que le domaine $\\mathbb{R}^*$ est symétrique).",
+          "correction": "\\method Changer de variable $u = -t$ dans l'intégrale définissant $F(-x)$.\n\\step{$\\mathbb{R}^*$ est symétrique par rapport à $0$. Pour $x \\in \\mathbb{R}^*$, posons $u = -t$ ($du = -dt$) : $F(-x) = \\int_x^{2x} \\dfrac{-du}{\\ln(1 + u^2)} = -F(x)$.}\n\\conclusion $F$ est impaire sur $\\mathbb{R}^*$."
+        },
+        {
+          "id": "q2",
+          "content": "Pour tout $x > 0$, on pose $\\varphi(x) = \\displaystyle\\int_1^x \\dfrac{1}{\\ln(1 + t^2)} \\, dt$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Vérifier que $(\\forall x > 0) ; \\; F(x) = \\varphi(2x) - \\varphi(x)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez la relation de Chasles en insérant la borne $1$ entre $x$ et $2x$.",
+              "correction": "\\method Appliquer la relation de Chasles.\n\\step{$F(x) = \\int_x^1 \\dfrac{dt}{\\ln(1+t^2)} + \\int_1^{2x} \\dfrac{dt}{\\ln(1+t^2)} = \\varphi(2x) - \\varphi(x)$.}\n\\conclusion Pour tout $x > 0$, $F(x) = \\varphi(2x) - \\varphi(x)$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $F$ est dérivable sur $]0, +\\infty[$ puis calculer $F'(x)$ pour $x > 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "$\\varphi$ est dérivable sur $]0, +\\infty[$ car $t \\mapsto \\dfrac{1}{\\ln(1 + t^2)}$ y est continue ; dérivez $F(x) = \\varphi(2x) - \\varphi(x)$.",
+              "correction": "\\method Dériver $\\varphi(2x) - \\varphi(x)$ sur $]0, +\\infty[$.\n\\step{La fonction $t \\mapsto \\dfrac{1}{\\ln(1+t^2)}$ est continue sur $]0, +\\infty[$, donc $\\varphi$ y est dérivable de dérivée $\\dfrac{1}{\\ln(1+x^2)}$. Par composition, $F$ est dérivable sur $]0, +\\infty[$.}\n\\step{$F'(x) = 2\\varphi'(2x) - \\varphi'(x) = \\dfrac{2}{\\ln(1 + 4x^2)} - \\dfrac{1}{\\ln(1 + x^2)} = \\dfrac{2\\ln(1 + x^2) - \\ln(1 + 4x^2)}{\\ln(1 + x^2)\\ln(1 + 4x^2)}$.}\n\\conclusion $F'(x) = \\dfrac{2}{\\ln(1 + 4x^2)} - \\dfrac{1}{\\ln(1 + x^2)}$ pour $x > 0$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire le sens de variations de $F$ sur $]0, +\\infty[$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comparez $(1 + x^2)^2 = 1 + 2x^2 + x^4$ et $1 + 4x^2$ : leur différence vaut $x^2(x^2 - 2)$, qui change de signe en $x = \\sqrt{2}$ !",
+              "correction": "\\method Étudier le signe de $2\\ln(1 + x^2) - \\ln(1 + 4x^2) = \\ln\\left(\\dfrac{(1 + x^2)^2}{1 + 4x^2}\\right)$.\n\\step{$(1 + x^2)^2 - (1 + 4x^2) = x^4 - 2x^2 = x^2(x^2 - 2)$.}\n\\step{Pour $x \\in ]0, \\sqrt{2}[$, $(1+x^2)^2 < 1+4x^2 \\implies F'(x) < 0$ ; pour $x > \\sqrt{2}$, $(1+x^2)^2 > 1+4x^2 \\implies F'(x) > 0$.}\n\\conclusion $F$ est strictement décroissante sur $]0, \\sqrt{2}]$ et strictement croissante sur $[\\sqrt{2}, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "En utilisant le TAF, montrer que $(\\forall x > 0)(\\exists c \\in ]x, 2x[) ; \\; F(x) = \\dfrac{x}{\\ln(1 + c^2)}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez le théorème des accroissements finis à $\\varphi$ sur $[x, 2x]$.",
+              "correction": "\\method Appliquer le TAF à $\\varphi$ sur $[x, 2x]$.\n\\step{Pour $x > 0$, $\\varphi$ est continue sur $[x, 2x]$ et dérivable sur $]x, 2x[$. Il existe $c \\in ]x, 2x[$ tel que $\\varphi(2x) - \\varphi(x) = (2x - x)\\varphi'(c)$.}\n\\conclusion Il existe $c \\in ]x, 2x[$ tel que $F(x) = \\dfrac{x}{\\ln(1 + c^2)}$."
+            },
+            {
+              "id": "3b",
+              "content": "En déduire que $(\\forall x > 0) ; \\; \\dfrac{x}{\\ln(1 + 4x^2)} < F(x) < \\dfrac{x}{\\ln(1 + x^2)}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Encadrez $\\ln(1 + x^2) < \\ln(1 + c^2) < \\ln(1 + 4x^2)$ à partir de $x < c < 2x$ et passez aux inverses.",
+              "correction": "\\method Encadrer $\\dfrac{1}{\\ln(1 + c^2)}$ pour $x < c < 2x$.\n\\step{$0 < x < c < 2x \\implies 0 < \\ln(1+x^2) < \\ln(1+c^2) < \\ln(1+4x^2) \\implies \\dfrac{x}{\\ln(1+4x^2)} < \\dfrac{x}{\\ln(1+c^2)} < \\dfrac{x}{\\ln(1+x^2)}$.}\n\\conclusion L'encadrement est démontré pour tout $x > 0$."
+            },
+            {
+              "id": "3c",
+              "content": "Déterminer $\\lim_{x \\to 0^+} F(x)$, $\\lim_{x \\to +\\infty} F(x)$ et $\\lim_{x \\to +\\infty} \\dfrac{F(x)}{x}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "En $0^+$, utilisez $\\lim_{u\\to 0} \\dfrac{\\ln(1 + u)}{u} = 1$ dans 3b ($\\dfrac{x}{4x^2} = \\dfrac{1}{4x} \\to +\\infty$) ; en $+\\infty$, utilisez $\\lim_{x\\to+\\infty} \\dfrac{x}{\\ln(1 + 4x^2)} = +\\infty$ et divisez 3b par $x$.",
+              "correction": "\\method Exploiter l'encadrement 3b aux deux bornes.\n\\step{En $0^+$ : $\\dfrac{x}{\\ln(1+4x^2)} = \\dfrac{1}{4x} \\cdot \\dfrac{4x^2}{\\ln(1+4x^2)} \\to +\\infty$, donc $\\lim_{x \\to 0^+} F(x) = +\\infty$.}\n\\step{En $+\\infty$ : $\\dfrac{x}{\\ln(1+4x^2)} \\to +\\infty$ (croissance comparée), donc $\\lim_{x \\to +\\infty} F(x) = +\\infty$.}\n\\step{En divisant 3b par $x > 0$ : $\\dfrac{1}{\\ln(1+4x^2)} < \\dfrac{F(x)}{x} < \\dfrac{1}{\\ln(1+x^2)}$, et par encadrement $\\lim_{x \\to +\\infty} \\dfrac{F(x)}{x} = 0$.}\n\\conclusion $\\lim_{x\\to 0^+} F(x) = +\\infty$, $\\lim_{x\\to +\\infty} F(x) = +\\infty$ et $\\lim_{x\\to +\\infty} \\dfrac{F(x)}{x} = 0$."
+            },
+            {
+              "id": "3d",
+              "content": "Vérifier que $F(\\sqrt{e - 1}) < \\sqrt{e - 1}$ et $F\\left(\\dfrac{\\sqrt{e - 1}}{2}\\right) > \\dfrac{\\sqrt{e - 1}}{2}$, puis déduire que l'équation $F(x) = x$ admet une solution unique dans $]0, +\\infty[$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Appliquez 3b à $x_1 = \\sqrt{e - 1}$ (borne droite : $\\ln(1 + x_1^2) = 1$) et $x_2 = \\dfrac{\\sqrt{e - 1}}{2}$ (borne gauche : $\\ln(1 + 4x_2^2) = 1$). Puis examinez les variations de $g(x) = F(x) - x$ en séparant $]0, \\sqrt{2}]$ et $[\\sqrt{2}, +\\infty[$ (attention : vérifiez où se trouvent $x_2, x_1, \\sqrt{2}$ !).",
+              "correction": "\\method Utiliser 3b pour les deux inégalités puis étudier les variations de $g(x) = F(x) - x$.\n\\step{Pour $x_1 = \\sqrt{e - 1}$, $\\ln(1 + x_1^2) = \\ln e = 1$, donc par 3b : $F(x_1) < \\dfrac{x_1}{1} = x_1$. Pour $x_2 = \\dfrac{\\sqrt{e - 1}}{2}$, $\\ln(1 + 4x_2^2) = 1$, donc par 3b : $F(x_2) > \\dfrac{x_2}{1} = x_2$.}\n\\step{Ainsi $\\frac{\\sqrt{e - 1}}{2} < \\sqrt{e - 1} < \\sqrt{2}$ (car $e - 1 \\approx 1{,}72 < 2$). Sur $]0, \\sqrt{2}]$, $F$ est strictement décroissante et $-x$ aussi, donc $g(x) = F(x) - x$ est strictement décroissante, et $g(x_2) > 0 > g(x_1)$ donne une unique solution $\\alpha \\in ]x_2, x_1[ \\subset ]0, \\sqrt{2}]$.}\n\\step{Pour tout $x \\ge \\sqrt{2}$, d'après 3b, $F(x) < \\dfrac{x}{\\ln(1+x^2)} \\le \\dfrac{x}{\\ln 3} < x$ (car $\\ln 3 > 1$), donc $F(x) < x$ : il n'y a aucune solution sur $[\\sqrt{2}, +\\infty[$.}\n\\conclusion L'équation $F(x) = x$ admet une unique solution dans $]0, +\\infty[$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

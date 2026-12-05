@@ -6,17 +6,17 @@ Application web **offline-first**, modulaire et prête pour **Vercel**, combinan
 
 ## Démarrage rapide
 
-### 1. Développement local (serveur Rust natif + persistance locale)
+### 1. Développement local (serveur Node unifié + persistance locale)
 ```bash
 npm start
 # → http://localhost:3000        (Espace élève)
 # → http://localhost:3000/admin/ (Console administration & Studio)
 ```
 
-### 2. Audit du corpus, compilation Rust & build de production
+### 2. Audit du corpus, compilation WASM & build de production
 ```bash
-npm run build:rust   # Recompile engines/math_engine.wasm, json_engine.wasm & mathix-server
-npm run audit        # Vérifie les 889 fichiers JSON, médias et formules KaTeX
+npm run build:rust   # Recompile les moteurs WASM et pré-génère les fiches statiques SEO
+npm run audit        # Vérifie les fichiers JSON, médias et formules KaTeX
 npm run build        # Reconstruit assets/min/{app.min.css,main.min.js,admin.min.js}
 npm run build:vercel # Build + assemblage du dossier dist/ pour Vercel
 npm run check        # Audit intégral + build complet dist/
@@ -45,15 +45,16 @@ Le dépôt est configuré pour un déploiement **Vercel** conforme aux bonnes pr
 ## Architecture fonctionnelle
 
 ### Espace Élève (`/`)
-- **8 classes officielles** (`public/data/manifest.json`), 889 fichiers JSON validés.
+- **8 classes officielles** (`public/data/manifest.json`).
 - **Leçons socratiques** : blocs pédagogiques dépliables avec badges fusionnés sur la bordure supérieure, formules `$$…$$` centrées, blancs interactifs `\blank{…}`, mode Focus plein écran, lexique bilingue FR/AR, schémas & médias (`MediaRenderer`), **tableaux de signes et de variations `tkz-tab`** en DOM/SVG natif.
+- **Fiches statiques pré-générées (`/fiches/`)** : pages HTML5 indexables générées au build à partir du moteur de rendu natif avec métadonnées SEO, OpenGraph, JSON-LD et sitemap.
 - **Quiz, Exercices, Examens nationaux & Prépa Concours** : 5 types de questions, minuteur, auto-évaluation, annales classées par année et **Cadre référentiel** hiérarchique avec suivi de maîtrise compétence par compétence.
 - **Personnalisation chromatique** : 4 palettes éditoriales (*Atelier*, *Minéral*, *Manuscrit*, *Botanique*) adaptées en mode clair et sombre, sans flash au chargement.
 - **PWA hors ligne** : `manifest.webmanifest`, `sw.js`, `public/favicon.svg`, page `404.html` dédiée.
 
 ### Console Administration (`/admin/`)
 Totalement isolée du bundle élève (`admin/index.html` + `assets/min/admin.min.js`, vérifié à chaque build) :
-- **Tableau de bord KPIs**, **Studio éditorial** (édition visuelle & JSON, audit temps réel, diff structuré, prévisualisation LaTeX/Socratique, publication d’overrides), **Utilisateurs**, **Statistiques élèves**, **Pilotage & Audit Rust/WASM**, **Publications** et **Journal d’activité**.
+- **Tableau de bord KPIs**, **Studio éditorial** (édition visuelle & JSON, audit temps réel, diff structuré, prévisualisation LaTeX/Socratique, publication d’overrides), **Utilisateurs**, **Statistiques élèves**, **Pilotage & Audit**, **Publications** et **Journal d’activité**.
 - Clé de session par défaut : `mathplus-admin-2026`.
 
 ---
@@ -83,20 +84,23 @@ Vhtml/
 │   ├── js/                    # Modules ES (main, admin-main, math, tkztab, views/, studio/)
 │   └── min/                   # Bundles esbuild de production (app.min.css, main.min.js, admin.min.js)
 ├── engines/
-│   ├── math_engine.wasm       # Moteur LaTeX, macros & tkz-tab (Rust → WASM)
-│   ├── json_engine.wasm       # Moteur JSON, Studio, CRDT & routage (Rust → WASM)
-│   ├── mathix-server          # Serveur HTTP + API natif compilé en Rust
-│   └── rust/                  # Workspace Cargo (wasm_abi, math_engine, json_engine, mathix_server)
+│   ├── math_engine.wasm       # Moteur LaTeX, macros & tkz-tab (WASM)
+│   ├── json_engine.wasm       # Moteur JSON, Studio, CRDT & routage (WASM)
+│   ├── mathix_app.wasm        # Frontend élève isolé (WASM)
+│   ├── mathix_admin.wasm      # Frontend administration & Studio (WASM)
+│   └── rust/                  # Workspace Cargo (wasm_abi, math_engine, json_engine, mathix_frontend)
 ├── public/
 │   ├── favicon.svg            # Icône vectorielle légère (< 500 octets)
-│   ├── data/                  # 889 fichiers JSON (cours, quiz, exercices, examens, concours)
+│   ├── data/                  # Corpus JSON (cours, quiz, exercices, examens, concours)
+│   ├── fiches/                # Pages HTML statiques pré-générées pour le référencement
+│   ├── sitemap.xml            # Sitemap généré au build
 │   └── images/                # Illustrations mathématiques & portraits
 ├── scripts/
-│   ├── build-rust.mjs         # Compilation WASM + binaire serveur Rust natif
+│   ├── build-rust.mjs         # Compilation WASM + pré-génération des fiches statiques
 │   ├── build.mjs              # Build esbuild + contrôle d'isolation + assemblage dist/
 │   ├── audit.mjs              # Audit intégral JSON, médias et KaTeX strict
-│   └── *.test.mjs             # Tests unitaires (navigation, Rust/WASM, serveur, CSS)
+│   └── *.test.mjs             # Tests unitaires (navigation, moteurs, serveur, CSS)
 ├── server/
-│   └── server.mjs             # Lanceur fin du binaire Rust engines/mathix-server
+│   └── server.mjs             # Serveur Node local unifié (statique + API /api/*)
 └── vendor/katex/              # KaTeX local complet (CSS, JS, polices woff2)
 ```

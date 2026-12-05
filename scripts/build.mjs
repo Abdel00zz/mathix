@@ -64,7 +64,7 @@ if (fs.existsSync('engines/mathix_admin.wasm')) {
   console.log('  ✓ Zéro secret codé en dur vérifié sur engines/mathix_admin.wasm');
 }
 
-for (const htmlFile of ['index.html', 'admin/index.html', '404.html']) {
+for (const htmlFile of ['index.html', 'admin/index.html', '404.html', 'public/fiches/index.html']) {
   if (!fs.existsSync(htmlFile)) continue;
   const html = fs.readFileSync(htmlFile, 'utf8');
   if (/\b(?:rust|webassembly)\b/i.test(html)) {
@@ -107,7 +107,7 @@ if (withDist) {
   // Bundles minifiés uniquement (aucune source dev exposée)
   copyDir('assets/min');
 
-  // Moteurs & frontends Rust compilés en WebAssembly uniquement (aucune source Rust)
+  // Moteurs & frontends compilés en WebAssembly uniquement (aucune source Rust)
   copyFile('engines/mathix_app.wasm');
   copyFile('engines/mathix_admin.wasm');
   copyFile('engines/math_engine.wasm');
@@ -118,6 +118,14 @@ if (withDist) {
 
   // Données JSON + illustrations + icônes PWA
   copyDir('public');
+
+  // Fiches HTML statiques SEO & sitemap exposés à la racine (/fiches/... & /sitemap.xml)
+  if (fs.existsSync('public/fiches')) {
+    copyDir('public/fiches', path.join(DIST, 'fiches'));
+  }
+  if (fs.existsSync('public/sitemap.xml')) {
+    copyFile('public/sitemap.xml', path.join(DIST, 'sitemap.xml'));
+  }
 
   // Statistiques rapides de dist/
   let files = 0;

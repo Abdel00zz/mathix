@@ -1151,7 +1151,8 @@ fn render_figure_html(item: &Value, surface: &str, base_dir: &str, root_prefix: 
     let zoom_attrs = if zoomable {
         let cap_raw = item.get("caption").and_then(Value::as_str).unwrap_or("");
         format!(
-            r#" data-action="media-zoom" data-src="{}" data-alt="{}" data-cap="{}""#,
+            r#" {} data-src="{}" data-alt="{}" data-cap="{}""#,
+            crate::actions::data_action(crate::actions::Action::MediaZoom),
             esc_attr(&src),
             esc_attr(alt),
             esc_attr(cap_raw)

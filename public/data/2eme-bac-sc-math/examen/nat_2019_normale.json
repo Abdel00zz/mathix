@@ -1,0 +1,556 @@
+{
+  "id": "nat-sm-2019-n",
+  "title": "Examen National 2019 — Session Normale",
+  "type": "national",
+  "year": 2019,
+  "session": "normale",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2019n-ex1",
+      "number": 1,
+      "theme": "algebre",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Structures algébriques — Loi interne * sur ℂ, groupe (E, *), sous-groupe et isomorphisme matriciel",
+      "context": "Soit $*$ la loi interne définie sur $\\mathbb{C}$ par :\n$$(\\forall (x, y) \\in \\mathbb{R}^2)(\\forall (a, b) \\in \\mathbb{R}^2) ; \\quad (x + yi) * (a + bi) = xa + (x^2 b + a^2 y)i$$",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Propriétés de la loi $*$ sur $\\mathbb{C}$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $*$ est commutative sur $\\mathbb{C}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Vérifiez que $(a + bi) * (x + yi) = ax + (a^2 y + x^2 b)i$ est identique à $(x + yi) * (a + bi)$.",
+              "correction": "\\method Vérifier la symétrie de la définition par rapport à $(x, y)$ et $(a, b)$.\n\\step{Pour tous $x, y, a, b \\in \\mathbb{R}$, $(a + bi) * (x + yi) = ax + (a^2 y + x^2 b)i = xa + (x^2 b + a^2 y)i = (x + yi) * (a + bi)$.}\n\\conclusion La loi $*$ est commutative sur $\\mathbb{C}$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $*$ est associative sur $\\mathbb{C}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $\\big((x + yi) * (a + bi)\\big) * (u + vi)$ et $(x + yi) * \\big((a + bi) * (u + vi)\\big)$ et comparez leurs parties réelles et imaginaires.",
+              "correction": "\\method Calculer les deux parenthésages pour trois complexes $x + yi$, $a + bi$, $u + vi$.\n\\step{$\\big((x + yi) * (a + bi)\\big) * (u + vi) = \\big(xa + (x^2 b + a^2 y)i\\big) * (u + vi) = xau + \\big(x^2 a^2 v + u^2(x^2 b + a^2 y)\\big)i$.}\n\\step{$(x + yi) * \\big((a + bi) * (u + vi)\\big) = (x + yi) * \\big(au + (a^2 v + u^2 b)i\\big) = xau + \\big(x^2(a^2 v + u^2 b) + a^2 u^2 y\\big)i$.}\n\\step{Les deux résultats sont égaux à $xau + (x^2 a^2 v + x^2 u^2 b + a^2 u^2 y)i$.}\n\\conclusion La loi $*$ est associative sur $\\mathbb{C}$."
+            },
+            {
+              "id": "1c",
+              "content": "Montrer que $*$ admet un élément neutre $e$ à déterminer.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Testez $e = 1 + 0i = 1$ dans $(x + yi) * e = x + yi$ (et par commutativité).",
+              "correction": "\\method Chercher $e = a + bi$ tel que $(x + yi) * e = x + yi$ pour tout $x + yi \\in \\mathbb{C}$.\n\\step{En particulier pour $1 = 1 + 0i$ : $1 * (a + bi) = a + bi$ doit valoir $1$, donc $a = 1$ et $b = 0$, soit $e = 1$.}\n\\step{Réciproquement, pour tout $x + yi \\in \\mathbb{C}$, $(x + yi) * 1 = x\\cdot 1 + (x^2\\cdot 0 + 1^2 y)i = x + yi$, et par commutativité $1 * (x + yi) = x + yi$.}\n\\conclusion La loi $*$ admet $e = 1$ comme élément neutre."
+            },
+            {
+              "id": "1d",
+              "content": "Soit $(x, y) \\in \\mathbb{R}^* \\times \\mathbb{R}$. Montrer que $x + yi$ admet $\\dfrac{1}{x} - \\dfrac{y}{x^4}i$ comme symétrique pour $*$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $(x + yi) * \\left(\\dfrac{1}{x} - \\dfrac{y}{x^4}i\\right)$ en remplaçant $a = \\dfrac{1}{x}$ et $b = -\\dfrac{y}{x^4}$ (puis concluez grâce à la commutativité).",
+              "correction": "\\method Calculer directement le produit $*$ et invoquer la commutativité.\n\\step{$(x + yi) * \\left(\\dfrac{1}{x} - \\dfrac{y}{x^4}i\\right) = x\\cdot\\dfrac{1}{x} + \\left(x^2\\left(-\\dfrac{y}{x^4}\\right) + \\dfrac{1}{x^2}y\\right)i = 1 + \\left(-\\dfrac{y}{x^2} + \\dfrac{y}{x^2}\\right)i = 1$.}\n\\step{Par commutativité, $\\left(\\dfrac{1}{x} - \\dfrac{y}{x^4}i\\right) * (x + yi) = 1$.}\n\\conclusion Le symétrique de $x + yi$ ($x \\neq 0$) pour $*$ est $\\dfrac{1}{x} - \\dfrac{y}{x^4}i$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "On considère $E = \\{x + yi \\mid x \\in \\mathbb{R}_+^*, \\; y \\in \\mathbb{R}\\}$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $E$ est stable pour $*$ dans $\\mathbb{C}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Si $x > 0$ et $a > 0$, alors la partie réelle $xa$ de $(x + yi) * (a + bi)$ est strictement positive.",
+              "correction": "\\method Vérifier que le composé de deux éléments de $E$ a sa partie réelle strictement positive.\n\\step{Si $x + yi \\in E$ et $a + bi \\in E$, alors $x > 0$ et $a > 0$, d'où $xa > 0$ et $x^2 b + a^2 y \\in \\mathbb{R}$.}\n\\step{Donc $(x + yi) * (a + bi) = xa + (x^2 b + a^2 y)i \\in E$.}\n\\conclusion $E$ est une partie stable de $(\\mathbb{C}, *)$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $(E, *)$ est un groupe commutatif.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Vérifiez que $*$ est interne, associative et commutative sur $E$, que $1 \\in E$, et que le symétrique $\\dfrac{1}{x} - \\dfrac{y}{x^4}i$ appartient à $E$ lorsque $x > 0$.",
+              "correction": "\\method Vérifier les axiomes d'un groupe commutatif sur $E$.\n\\step{D'après 1.a), 1.b) et 2.a), $*$ est interne, associative et commutative sur $E$.}\n\\step{L'élément neutre $e = 1 = 1 + 0i$ appartient à $E$ ($1 > 0$).}\n\\step{Pour tout $x + yi \\in E$, $x > 0 \\implies \\dfrac{1}{x} > 0$, donc son symétrique $\\dfrac{1}{x} - \\dfrac{y}{x^4}i$ appartient à $E$.}\n\\conclusion $(E, *)$ est un groupe commutatif."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Montrer que $G = \\{1 + yi \\mid y \\in \\mathbb{R}\\}$ est un sous-groupe de $(E, *)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez que $G \\subset E$, $1 = 1 + 0i \\in G$, et pour $1 + yi, 1 + bi \\in G$, calculez $(1 + yi) * (1 + bi)' = (1 + yi) * (1 - bi) = 1 + (y - b)i \\in G$.",
+          "correction": "\\method Appliquer la caractérisation d'un sous-groupe de $(E, *)$.\n\\step{$G \\subset E$ et $1 = 1 + 0i \\in G$, donc $G \\neq \\emptyset$.}\n\\step{Soient $z = 1 + yi \\in G$ et $w = 1 + bi \\in G$. D'après 1.d), le symétrique de $w$ est $w' = 1 - bi$, et $z * w' = (1 + yi) * (1 - bi) = 1 + (-b + y)i \\in G$.}\n\\conclusion $G$ est un sous-groupe de $(E, *)$."
+        },
+        {
+          "id": "q4",
+          "content": "On considère $F = \\left\\{ M(x, y) = \\begin{pmatrix} x & y \\\\ 0 & x \\end{pmatrix} \\;\\middle/\\; (x, y) \\in \\mathbb{R}_+^* \\times \\mathbb{R} \\right\\}$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que $F$ est stable pour $\\times$ dans $\\mathcal{M}_2(\\mathbb{R})$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $M(x, y) \\times M(a, b) = M(xa,\\; xb + ay)$ avec $xa > 0$.",
+              "correction": "\\method Effectuer le produit de deux matrices de $F$.\n\\step{Pour tous $(x, y), (a, b) \\in \\mathbb{R}_+^* \\times \\mathbb{R}$, $M(x, y) \\times M(a, b) = \\begin{pmatrix} x & y \\\\ 0 & x \\end{pmatrix}\\begin{pmatrix} a & b \\\\ 0 & a \\end{pmatrix} = \\begin{pmatrix} xa & xb + ay \\\\ 0 & xa \\end{pmatrix} = M(xa,\\; xb + ay) \\in F$ (car $xa > 0$).}\n\\conclusion $F$ est stable pour $\\times$ dans $\\mathcal{M}_2(\\mathbb{R})$."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que $\\varphi : E \\to F$ définie par $\\varphi(x + yi) = M(x^2, y)$ est un isomorphisme de $(E, *)$ vers $(F, \\times)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Vérifiez la propriété d'homomorphisme $\\varphi((x + yi) * (a + bi)) = M(x^2 a^2,\\; x^2 b + a^2 y) = M(x^2, y) \\times M(a^2, b)$, puis la bijectivité en résolvant $M(X, Y) = M(x^2, y)$ avec $x > 0$.",
+              "correction": "\\method Prouver successivement que $\\varphi$ est un homomorphisme et qu'elle est bijective.\n\\step{Homomorphisme : pour tous $x + yi, a + bi \\in E$, $\\varphi\\big((x + yi) * (a + bi)\\big) = \\varphi\\big(xa + (x^2 b + a^2 y)i\\big) = M(x^2 a^2,\\; x^2 b + a^2 y) = M(x^2, y) \\times M(a^2, b) = \\varphi(x + yi) \\times \\varphi(a + bi)$.}\n\\step{Bijectivité : pour toute matrice $M(X, Y) \\in F$ ($X > 0, Y \\in \\mathbb{R}$), l'équation $\\varphi(x + yi) = M(X, Y)$ avec $x > 0$ équivaut à $x^2 = X$ et $y = Y$, soit l'unique solution $x + yi = \\sqrt{X} + Yi \\in E$.}\n\\conclusion $\\varphi$ est un isomorphisme de $(E, *)$ vers $(F, \\times)$."
+            },
+            {
+              "id": "4c",
+              "content": "En déduire que $(F, \\times)$ est un groupe commutatif.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Transférez la structure de groupe commutatif de $(E, *)$ à $(F, \\times)$ par l'isomorphisme $\\varphi$.",
+              "correction": "\\method Transférer la structure via l'isomorphisme $\\varphi$.\n\\step{$(E, *)$ est un groupe commutatif (d'après 2.b)) et $\\varphi$ est un isomorphisme de $(E, *)$ sur $(F, \\times)$ (d'après 4.b)).}\n\\conclusion $(F, \\times)$ est un groupe commutatif."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2019n-ex2",
+      "number": 2,
+      "theme": "nombres-complexes",
+      "difficulty": "difficile",
+      "points": 3.5,
+      "topic": "Nombres complexes — Équation à paramètre m ∉ ℝ, forme exponentielle, rotation et projeté orthogonal",
+      "context": "Soit $m \\in \\mathbb{C} \\setminus \\mathbb{R}$.",
+      "questions": [
+        {
+          "id": "part1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère $(E) : z^2 - (1 + i)(1 + m)z + 2im = 0$."
+        },
+        {
+          "id": "qa1",
+          "content": "Résolution de $(E)$ :",
+          "subQuestions": [
+            {
+              "id": "qa1a",
+              "content": "Montrer que le discriminant de $(E)$ est non nul.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $\\Delta = (1 + i)^2(1 + m)^2 - 8im = 2i(m - 1)^2$ et utilisez l'hypothèse $m \\notin \\mathbb{R}$ (donc $m \\neq 1$).",
+              "correction": "\\method Calculer $\\Delta$ et exploiter l'hypothèse $m \\notin \\mathbb{R}$.\n\\step{$\\Delta = (1 + i)^2(1 + m)^2 - 8im = 2i(m^2 + 2m + 1) - 8im = 2i(m^2 - 2m + 1) = 2i(m - 1)^2$.}\n\\step{Comme $m \\in \\mathbb{C} \\setminus \\mathbb{R}$, on a $m \\neq 1$, donc $\\Delta \\neq 0$.}\n\\conclusion Le discriminant de $(E)$ est non nul."
+            },
+            {
+              "id": "qa1b",
+              "content": "Déterminer $z_1$ et $z_2$, les deux solutions de $(E)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $\\Delta = \\big((1 + i)(m - 1)\\big)^2$ (car $(1 + i)^2 = 2i$) puis calculez $\\dfrac{(1 + i)(1 + m) \\pm (1 + i)(m - 1)}{2}$.",
+              "correction": "\\method Extraire une racine carrée de $\\Delta$ à l'aide de $(1 + i)^2 = 2i$.\n\\step{On a $\\Delta = 2i(m - 1)^2 = \\big((1 + i)(m - 1)\\big)^2$.}\n\\step{Les deux solutions sont $z_1 = \\dfrac{(1 + i)(1 + m) - (1 + i)(m - 1)}{2} = 1 + i$ et $z_2 = \\dfrac{(1 + i)(1 + m) + (1 + i)(m - 1)}{2} = (1 + i)m$.}\n\\conclusion Les deux solutions de $(E)$ sont $1 + i$ et $(1 + i)m$."
+            }
+          ]
+        },
+        {
+          "id": "qa2",
+          "content": "On suppose $m = e^{i\\theta}$ avec $0 < \\theta < \\pi$.",
+          "subQuestions": [
+            {
+              "id": "qa2a",
+              "content": "Déterminer le module et un argument de $z_1 + z_2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Factorisez $z_1 + z_2 = (1 + i)(1 + e^{i\\theta})$ par $\\sqrt{2}e^{i\\frac{\\pi}{4}}$ et l'angle moitié $e^{i\\frac{\\theta}{2}}$, en notant que $\\cos\\left(\\dfrac{\\theta}{2}\\right) > 0$ pour $\\theta \\in ]0, \\pi[$.",
+              "correction": "\\method Mettre $(1 + i)(1 + e^{i\\theta})$ sous forme exponentielle par l'angle moitié.\n\\step{$z_1 + z_2 = (1 + i)(1 + m) = \\sqrt{2}e^{i\\frac{\\pi}{4}}\\cdot e^{i\\frac{\\theta}{2}}\\left(e^{-i\\frac{\\theta}{2}} + e^{i\\frac{\\theta}{2}}\\right) = 2\\sqrt{2}\\cos\\left(\\dfrac{\\theta}{2}\\right)e^{i\\left(\\frac{\\theta}{2} + \\frac{\\pi}{4}\\right)}$.}\n\\step{Comme $0 < \\theta < \\pi$, on a $0 < \\dfrac{\\theta}{2} < \\dfrac{\\pi}{2}$, donc $\\cos\\left(\\dfrac{\\theta}{2}\\right) > 0$.}\n\\conclusion $|z_1 + z_2| = 2\\sqrt{2}\\cos\\left(\\dfrac{\\theta}{2}\\right)$ et $\\arg(z_1 + z_2) \\equiv \\dfrac{\\theta}{2} + \\dfrac{\\pi}{4} \\pmod{2\\pi}$."
+            },
+            {
+              "id": "qa2b",
+              "content": "Montrer que si $z_1 z_2 \\in \\mathbb{R}$, alors $z_1 + z_2 = 2i$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $z_1 z_2 = 2im = 2e^{i\\left(\\theta + \\frac{\\pi}{2}\\right)}$ avec $\\theta \\in ]0, \\pi[$ pour déduire $\\theta = \\dfrac{\\pi}{2}$, soit $m = i$.",
+              "correction": "\\method Déterminer $\\theta \\in ]0, \\pi[$ tel que $z_1 z_2 = 2im \\in \\mathbb{R}$.\n\\step{On a $z_1 z_2 = 2im = 2e^{i\\left(\\theta + \\frac{\\pi}{2}\\right)}$ avec $\\theta + \\dfrac{\\pi}{2} \\in \\left]\\dfrac{\\pi}{2},\\; \\dfrac{3\\pi}{2}\\right[$.}\n\\step{$z_1 z_2 \\in \\mathbb{R} \\iff \\theta + \\dfrac{\\pi}{2} = \\pi \\iff \\theta = \\dfrac{\\pi}{2}$, d'où $m = e^{i\\frac{\\pi}{2}} = i$.}\n\\step{On en déduit $z_1 + z_2 = (1 + i)(1 + i) = 2i$.}\n\\conclusion Si $z_1 z_2 \\in \\mathbb{R}$, alors $z_1 + z_2 = 2i$."
+            }
+          ]
+        },
+        {
+          "id": "part2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Dans $(O, \\vec{u}, \\vec{v})$, soient $A(a = 1 + i)$, $B(b = (1 + i)m)$, $C(c = 1 - i)$, $D$ l'image de $B$ par la rotation de centre $O$ et d'angle $\\dfrac{\\pi}{2}$, et $\\Omega$ le milieu de $[CD]$."
+        },
+        {
+          "id": "qb1",
+          "content": "Propriétés géométriques du milieu $\\Omega$ de $[CD]$ :",
+          "subQuestions": [
+            {
+              "id": "qb1a",
+              "content": "Montrer que l'affixe de $\\Omega$ est $\\omega = \\dfrac{(1 - i)(1 - m)}{2}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez d'abord l'affixe $d = ib = -(1 - i)m$ de $D$, puis $\\omega = \\dfrac{c + d}{2}$.",
+              "correction": "\\method Déterminer l'affixe $d$ de $D$ puis la demi-somme $\\dfrac{c + d}{2}$.\n\\step{$D$ étant l'image de $B$ par la rotation de centre $O$ et d'angle $\\dfrac{\\pi}{2}$, on a $d = ib = i(1 + i)m = (-1 + i)m = -(1 - i)m$.}\n\\step{L'affixe du milieu $\\Omega$ de $[CD]$ vaut donc $\\omega = \\dfrac{c + d}{2} = \\dfrac{(1 - i) - (1 - i)m}{2} = \\dfrac{(1 - i)(1 - m)}{2}$.}\n\\conclusion $\\omega = \\dfrac{(1 - i)(1 - m)}{2}$."
+            },
+            {
+              "id": "qb1b",
+              "content": "Calculer $\\dfrac{b - a}{\\omega}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Factorisez $b - a = -(1 + i)(1 - m)$ et simplifiez par $1 - m \\neq 0$ (car $m \\notin \\mathbb{R}$).",
+              "correction": "\\method Factoriser le numérateur et simplifier par $1 - m \\neq 0$.\n\\step{Comme $m \\notin \\mathbb{R}$, $1 - m \\neq 0$ et $\\omega \\neq 0$. On a $b - a = (1 + i)(m - 1) = -(1 + i)(1 - m)$.}\n\\step{Ainsi $\\dfrac{b - a}{\\omega} = \\dfrac{-(1 + i)(1 - m)}{\\frac{1}{2}(1 - i)(1 - m)} = -2\\cdot\\dfrac{1 + i}{1 - i} = -2i$.}\n\\conclusion $\\dfrac{b - a}{\\omega} = -2i$."
+            },
+            {
+              "id": "qb1c",
+              "content": "En déduire que $(O\\Omega) \\perp (AB)$ et que $AB = 2O\\Omega$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez l'argument et le module de $\\dfrac{b - a}{\\omega - 0} = -2i$.",
+              "correction": "\\method Interpréter l'argument et le module de $\\dfrac{b - a}{\\omega} = -2i$.\n\\step{$(\\overrightarrow{O\\Omega}, \\overrightarrow{AB}) \\equiv \\arg\\left(\\dfrac{b - a}{\\omega}\\right) \\equiv \\arg(-2i) \\equiv -\\dfrac{\\pi}{2} \\pmod{2\\pi}$, donc $(O\\Omega) \\perp (AB)$.}\n\\step{De plus, $\\dfrac{AB}{O\\Omega} = \\left|\\dfrac{b - a}{\\omega}\\right| = |-2i| = 2$, soit $AB = 2O\\Omega$.}\n\\conclusion $(O\\Omega) \\perp (AB)$ et $AB = 2O\\Omega$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "La droite $(O\\Omega)$ coupe $(AB)$ en $H(h)$.",
+          "subQuestions": [
+            {
+              "id": "qb2a",
+              "content": "Montrer que $\\dfrac{h - a}{b - a}$ est réel et que $\\dfrac{h}{b - a}$ est imaginaire pur.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "$H \\in (AB)$ donne $\\dfrac{h - a}{b - a} \\in \\mathbb{R}$, et $H \\in (O\\Omega)$ avec $(O\\Omega) \\perp (AB)$ donne $\\overrightarrow{OH} \\perp \\overrightarrow{AB}$, donc $\\dfrac{h - 0}{b - a} \\in i\\mathbb{R}$.",
+              "correction": "\\method Traduire l'appartenance de $H$ aux deux droites perpendiculaires $(AB)$ et $(O\\Omega)$.\n\\step{Puisque $H \\in (AB)$ et $A \\neq B$, les points $A, B, H$ sont alignés, donc $\\dfrac{h - a}{b - a} \\in \\mathbb{R}$.}\n\\step{Puisque $H \\in (O\\Omega)$ et $(O\\Omega) \\perp (AB)$ (d'après 1.c)), on a soit $H = O$ ($h = 0$), soit $(OH) \\perp (AB)$ ; dans les deux cas $\\dfrac{h}{b - a} \\in i\\mathbb{R}$.}\n\\conclusion $\\dfrac{h - a}{b - a} \\in \\mathbb{R}$ et $\\dfrac{h}{b - a} \\in i\\mathbb{R}$."
+            },
+            {
+              "id": "qb2b",
+              "content": "En déduire $h$ en fonction de $m$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "En utilisant $\\dfrac{h - a}{b - a} = \\overline{\\left(\\dfrac{h - a}{b - a}\\right)}$ et $\\dfrac{h}{b - a} = -\\overline{\\left(\\dfrac{h}{b - a}\\right)}$, éliminez $\\overline{h}$ par addition pour exprimer $\\dfrac{2h}{b - a} = \\dfrac{a}{b - a} - \\overline{\\left(\\dfrac{a}{b - a}\\right)}$ en notant que $\\dfrac{a}{b - a} = \\dfrac{1}{m - 1}$.",
+              "correction": "\\method Combiner les conditions de conjugaison de 2.a) en remarquant que $\\dfrac{a}{b - a} = \\dfrac{1}{m - 1}$.\n\\step{D'après 2.a), $\\dfrac{h - a}{b - a} = \\overline{\\left(\\dfrac{h - a}{b - a}\\right)}$ et $\\dfrac{h}{b - a} = -\\overline{\\left(\\dfrac{h}{b - a}\\right)}$. En soustrayant la première égalité de la seconde (ou en écrivant $\\dfrac{h}{b - a} = i\\operatorname{Im}\\left(\\dfrac{a}{b - a}\\right)$), il vient :}\n\\step{$\\dfrac{2h}{b - a} = \\dfrac{a}{b - a} - \\overline{\\left(\\dfrac{a}{b - a}\\right)} = \\dfrac{1}{m - 1} - \\dfrac{1}{\\overline{m} - 1} = \\dfrac{\\overline{m} - m}{(m - 1)(\\overline{m} - 1)}$ (car $\\dfrac{a}{b - a} = \\dfrac{1 + i}{(1 + i)(m - 1)} = \\dfrac{1}{m - 1}$).}\n\\step{En multipliant par $\\dfrac{b - a}{2} = \\dfrac{(1 + i)(m - 1)}{2}$, on obtient $h = \\dfrac{(\\overline{m} - m)(1 + i)}{2(\\overline{m} - 1)}$.}\n\\conclusion $h = \\dfrac{(1 + i)(\\overline{m} - m)}{2(\\overline{m} - 1)}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2019n-ex3",
+      "number": 3,
+      "theme": "arithmetique",
+      "difficulty": "moyen",
+      "points": 3,
+      "topic": "Arithmétique — Congruence n^8 + m^8 ≡ 0 [mod 2969], inverse modulaire et théorème de Fermat",
+      "context": "On admet que $2969$ est premier. Soient $n, m \\in \\mathbb{N}$ vérifiant $n^8 + m^8 \\equiv 0 \\pmod{2969}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "On suppose que $2969$ ne divise pas $n$.",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Par Bézout, montrer que $(\\exists u \\in \\mathbb{Z}) ; \\; u \\times n \\equiv 1 \\pmod{2969}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "$2969$ est premier et ne divise pas $n$, donc $n \\land 2969 = 1$ ; appliquez le théorème de Bézout.",
+              "correction": "\\method Appliquer le théorème de Bézout à $n$ et $2969$.\n\\step{Comme $2969$ est premier et $2969 \\nmid n$, on a $n \\land 2969 = 1$.}\n\\step{D'après le théorème de Bézout, il existe $(u, v) \\in \\mathbb{Z}^2$ tel que $un + 2969v = 1$, d'où $u \\times n \\equiv 1 \\pmod{2969}$.}\n\\conclusion Il existe $u \\in \\mathbb{Z}$ tel que $u \\times n \\equiv 1 \\pmod{2969}$."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire que $(u \\times m)^8 \\equiv -1 \\pmod{2969}$ et $(u \\times m)^{2968} \\equiv -1 \\pmod{2969}$ ($2968 = 8 \\times 371$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Multipliez $m^8 \\equiv -n^8 \\pmod{2969}$ par $u^8$ en utilisant $un \\equiv 1 \\pmod{2969}$, puis élevez à la puissance impaire $371$.",
+              "correction": "\\method Multiplier la congruence par $u^8$ puis élever à la puissance $371$.\n\\step{De $n^8 + m^8 \\equiv 0 \\pmod{2969}$, on tire $m^8 \\equiv -n^8 \\pmod{2969}$. En multipliant par $u^8$ : $(um)^8 \\equiv -(un)^8 \\equiv -1^8 = -1 \\pmod{2969}$.}\n\\step{Comme $2968 = 8 \\times 371$ avec $371$ impair, on a $(um)^{2968} = \\big((um)^8\\big)^{371} \\equiv (-1)^{371} = -1 \\pmod{2969}$.}\n\\conclusion $(u \\times m)^8 \\equiv -1 \\pmod{2969}$ et $(u \\times m)^{2968} \\equiv -1 \\pmod{2969}$."
+            },
+            {
+              "id": "1c",
+              "content": "Montrer que $2969$ ne divise pas $u \\times m$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Raisonnez par l'absurde : si $2969 \\mid um$, alors $(um)^{2968} \\equiv 0 \\pmod{2969}$, contredisant 1.b).",
+              "correction": "\\method Raisonner par l'absurde à l'aide de 1.b).\n\\step{Si $2969$ divisait $u \\times m$, on aurait $(u \\times m)^{2968} \\equiv 0 \\pmod{2969}$, ce qui contredit 1.b) car $0 \\not\\equiv -1 \\pmod{2969}$.}\n\\conclusion $2969$ ne divise pas $u \\times m$."
+            },
+            {
+              "id": "1d",
+              "content": "En déduire qu'on a aussi $(u \\times m)^{2968} \\equiv 1 \\pmod{2969}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez le petit théorème de Fermat avec le nombre premier $p = 2969$ et $2969 \\nmid um$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat.\n\\step{Puisque $2969$ est premier et ne divise pas $u \\times m$ (d'après 1.c)), le petit théorème de Fermat donne $(u \\times m)^{2969 - 1} \\equiv 1 \\pmod{2969}$.}\n\\conclusion $(u \\times m)^{2968} \\equiv 1 \\pmod{2969}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Conclusion sur la divisibilité de $n$ et $m$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $2969$ divise $n$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "De 1.b) et 1.d), déduisez $1 \\equiv -1 \\pmod{2969}$, soit $2969 \\mid 2$, ce qui est absurde ; donc l'hypothèse $2969 \\nmid n$ est fausse.",
+              "correction": "\\method Conclure le raisonnement par l'absurde engagé en 1.\n\\step{Si $2969$ ne divisait pas $n$, alors d'après 1.b) et 1.d), on aurait $-1 \\equiv 1 \\pmod{2969}$, soit $2969 \\mid 2$, ce qui est absurde.}\n\\conclusion Nécessairement, $2969$ divise $n$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $n^8 + m^8 \\equiv 0 \\pmod{2969} \\iff n \\equiv 0 \\pmod{2969} \\text{ et } m \\equiv 0 \\pmod{2969}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Pour le sens direct, $2969 \\mid n$ implique $m^8 \\equiv 0 \\pmod{2969}$, puis utilisez la primalité de $2969$ ; la réciproque est immédiate.",
+              "correction": "\\method Démontrer les deux implications de l'équivalence.\n\\step{$(\\Rightarrow)$ Si $n^8 + m^8 \\equiv 0 \\pmod{2969}$, d'après 2.a), $n \\equiv 0 \\pmod{2969}$, d'où $m^8 \\equiv 0 \\pmod{2969}$. Comme $2969$ est premier, il divise $m$, soit $m \\equiv 0 \\pmod{2969}$.}\n\\step{$(\\Leftarrow)$ Réciproquement, si $n \\equiv 0 \\pmod{2969}$ et $m \\equiv 0 \\pmod{2969}$, alors $n^8 + m^8 \\equiv 0^8 + 0^8 = 0 \\pmod{2969}$.}\n\\conclusion $n^8 + m^8 \\equiv 0 \\pmod{2969} \\iff n \\equiv 0 \\pmod{2969} \\text{ et } m \\equiv 0 \\pmod{2969}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2019n-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "subThemes": [
+        "calcul-integral",
+        "suites-numeriques"
+      ],
+      "difficulty": "difficile",
+      "points": 10,
+      "topic": "Problème d'analyse — Fonction 4x(e^-x + (1)/(2)x - 1), Rolle, IPP, aire et suite u_n+1 = u_n + f(u_n)",
+      "questions": [
+        {
+          "id": "part1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère $f(x) = 4x\\left(e^{-x} + \\dfrac{1}{2}x - 1\\right)$ sur $\\mathbb{R}$, de courbe $(C)$ dans $(O, \\vec{i}, \\vec{j})$."
+        },
+        {
+          "id": "qa1",
+          "content": "Calculer $\\lim_{x \\to -\\infty} f(x)$ et $\\lim_{x \\to +\\infty} f(x)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "En $-\\infty$, $4x \\to -\\infty$ et $e^{-x} + \\frac{1}{2}x - 1 = e^{-x}\\left(1 + \\frac{x}{2e^{-x}} - e^x\\right) \\to +\\infty$ ; en $+\\infty$, $e^{-x} \\to 0$.",
+          "correction": "\\method Calculer les limites en $-\\infty$ et $+\\infty$.\n\\step{En $-\\infty$, $e^{-x} + \\dfrac{1}{2}x - 1 = e^{-x}\\left(1 + \\dfrac{x e^x}{2} - e^x\\right) \\to +\\infty$ (car $\\lim_{x \\to -\\infty} x e^x = 0$), tandis que $4x \\to -\\infty$, donc $\\lim_{x \\to -\\infty} f(x) = -\\infty$.}\n\\step{En $+\\infty$, $\\lim_{x \\to +\\infty} e^{-x} = 0$ et $\\lim_{x \\to +\\infty} \\left(\\dfrac{1}{2}x - 1\\right) = +\\infty$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$.}\n\\conclusion $\\lim_{x \\to -\\infty} f(x) = -\\infty$ et $\\lim_{x \\to +\\infty} f(x) = +\\infty$."
+        },
+        {
+          "id": "qa2",
+          "content": "Dérivée, variations et zéro $\\alpha$ de $f$ :",
+          "subQuestions": [
+            {
+              "id": "qa2a",
+              "content": "Montrer que $f$ est dérivable sur $\\mathbb{R}$ et que $f'(x) = 4(e^{-x} - 1)(1 - x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Développez $f(x) = 4xe^{-x} + 2x^2 - 4x$, dérivez et factorisez par $4(1 - x)$.",
+              "correction": "\\method Dériver $f$ comme somme et produit de fonctions dérivables sur $\\mathbb{R}$.\n\\step{$f(x) = 4x e^{-x} + 2x^2 - 4x$ est dérivable sur $\\mathbb{R}$.}\n\\step{$f'(x) = 4(1 - x)e^{-x} + 4x - 4 = 4(1 - x)e^{-x} - 4(1 - x) = 4(e^{-x} - 1)(1 - x)$.}\n\\conclusion $f$ est dérivable sur $\\mathbb{R}$ et $f'(x) = 4(e^{-x} - 1)(1 - x)$."
+            },
+            {
+              "id": "qa2b",
+              "content": "Étudier les variations de $f$ et dresser son tableau de variations.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Étudiez le signe de $(e^{-x} - 1)$ et de $(1 - x)$ ($f'(x) = 0 \\iff x = 0 \\text{ ou } x = 1$) ; notez $f(0) = 0$ et $f(1) = 4e^{-1} - 2$.",
+              "correction": "\\method Étudier le signe de $f'(x)$ selon les signes de $e^{-x} - 1$ et $1 - x$.\n\\step{$e^{-x} - 1 \\ge 0 \\iff x \\le 0$ et $1 - x \\ge 0 \\iff x \\le 1$. Ainsi $f'(x) > 0$ sur $]-\\infty, 0[ \\cup ]1, +\\infty[$ et $f'(x) < 0$ sur $]0, 1[$.}\n\\step{$f(0) = 0$ et $f(1) = 4\\left(e^{-1} - \\dfrac{1}{2}\\right) = 4e^{-1} - 2 < 0$.}\n$$\\begin{array}{c|lcccccr} x & -\\infty & & 0 & & 1 & & +\\infty \\\\ \\hline f'(x) & & + & 0 & - & 0 & + & \\\\ \\hline & & & 0 & & & & +\\infty \\\\ f(x) & & \\nearrow & & \\searrow & & \\nearrow & \\\\ & -\\infty & & & & 4e^{-1} - 2 & & \\end{array}$$\n\\conclusion $f$ est croissante sur $]-\\infty, 0]$, décroissante sur $[0, 1]$ et croissante sur $[1, +\\infty[$."
+            },
+            {
+              "id": "qa2c",
+              "content": "Montrer qu'il existe un unique $\\alpha \\in \\left]\\dfrac{3}{2}, 2\\right[$ tel que $f(\\alpha) = 0$ (on prendra $e^{\\frac{3}{2}} \\approx 4{,}5$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez le théorème de la bijection sur $\\left[\\dfrac{3}{2}, 2\\right] \\subset [1, +\\infty[$ en calculant $f\\left(\\dfrac{3}{2}\\right) = 6\\left(e^{-\\frac{3}{2}} - \\dfrac{1}{4}\\right) < 0$ et $f(2) = 8e^{-2} > 0$.",
+              "correction": "\\method Appliquer le théorème des valeurs intermédiaires et la stricte monotonie sur $[\\frac{3}{2}, 2]$.\n\\step{Sur $\\left[\\dfrac{3}{2}, 2\\right] \\subset [1, +\\infty[$, $f$ est continue et strictement croissante.}\n\\step{On a $f\\left(\\dfrac{3}{2}\\right) = 6\\left(e^{-\\frac{3}{2}} - \\dfrac{1}{4}\\right) \\approx 6\\left(\\dfrac{1}{4{,}5} - 0{,}25\\right) < 0$ (car $e^{\\frac{3}{2}} > 4$) et $f(2) = 8 e^{-2} > 0$.}\n\\step{Comme $f\\left(\\dfrac{3}{2}\\right) f(2) < 0$, il existe un unique $\\alpha \\in \\left]\\dfrac{3}{2}, 2\\right[$ tel que $f(\\alpha) = 0$.}\n\\conclusion L'équation $f(x) = 0$ admet une unique solution $\\alpha \\in \\left]\\dfrac{3}{2}, 2\\right[$."
+            },
+            {
+              "id": "qa2d",
+              "content": "Vérifier que $e^{-\\alpha} = 1 - \\dfrac{\\alpha}{2}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $f(\\alpha) = 0$ et $\\alpha \\neq 0$ (car $\\alpha > \\dfrac{3}{2}$).",
+              "correction": "\\method Diviser l'égalité $f(\\alpha) = 0$ par $4\\alpha \\neq 0$.\n\\step{Comme $f(\\alpha) = 4\\alpha\\left(e^{-\\alpha} + \\dfrac{\\alpha}{2} - 1\\right) = 0$ et $\\alpha > 0$, on a $e^{-\\alpha} + \\dfrac{\\alpha}{2} - 1 = 0$.}\n\\conclusion $e^{-\\alpha} = 1 - \\dfrac{\\alpha}{2}$."
+            }
+          ]
+        },
+        {
+          "id": "qa3",
+          "content": "Point d'inflexion de $(C)$ :",
+          "subQuestions": [
+            {
+              "id": "qa3a",
+              "content": "Par le théorème de Rolle appliqué à $f'$, montrer qu'il existe $x_0 \\in ]0, 1[$ tel que $f''(x_0) = 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Vérifiez que $f'$ est continue sur $[0, 1]$, dérivable sur $]0, 1[$ et que $f'(0) = f'(1) = 0$.",
+              "correction": "\\method Appliquer le théorème de Rolle à $f'$ sur $[0, 1]$.\n\\step{La fonction $f'$ est dérivable sur $\\mathbb{R}$, donc continue sur $[0, 1]$ et dérivable sur $]0, 1[$.}\n\\step{De plus, d'après 2.a), $f'(0) = 0$ et $f'(1) = 0$, donc $f'(0) = f'(1)$.}\n\\conclusion D'après le théorème de Rolle, il existe $x_0 \\in ]0, 1[$ tel que $f''(x_0) = 0$."
+            },
+            {
+              "id": "qa3b",
+              "content": "Par le TAF appliqué à $f''$, montrer que pour tout $x \\in [0, 1] \\setminus \\{x_0\\}$, $\\dfrac{f''(x)}{x - x_0} > 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez d'abord $f'''(t)$ ($f''(x) = 4\\big((x - 2)e^{-x} + 1\\big)$ et $f'''(t) = 4(3 - t)e^{-t} > 0$ sur $[0, 1]$), puis appliquez le TAF à $f''$ entre $x$ et $x_0$ avec $f''(x_0) = 0$.",
+              "correction": "\\method Calculer $f'''$ sur $[0, 1]$ puis appliquer le TAF à $f''$ entre $x$ et $x_0$.\n\\step{On calcule $f''(t) = 4\\big(-e^{-t}(1 - t) - (e^{-t} - 1)\\big) = 4\\big((t - 2)e^{-t} + 1\\big)$, puis $f'''(t) = 4(3 - t)e^{-t}$. Sur $[0, 1]$, $3 - t \\ge 2 > 0$, donc $f'''(t) > 0$.}\n\\step{Pour tout $x \\in [0, 1] \\setminus \\{x_0\\}$, par le TAF appliqué à $f''$ entre $x$ et $x_0$, il existe $c$ strictement compris entre $x$ et $x_0$ (donc $c \\in ]0, 1[$) tel que $\\dfrac{f''(x) - f''(x_0)}{x - x_0} = f'''(c)$.}\n\\step{Comme $f''(x_0) = 0$ et $f'''(c) > 0$, on a $\\dfrac{f''(x)}{x - x_0} > 0$.}\n\\conclusion Pour tout $x \\in [0, 1] \\setminus \\{x_0\\}$, $\\dfrac{f''(x)}{x - x_0} > 0$."
+            },
+            {
+              "id": "qa3c",
+              "content": "En déduire que $I(x_0, f(x_0))$ est un point d'inflexion de $(C)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "D'après 3.b), $f''(x)$ est négative sur $[0, x_0[$ et positive sur $]x_0, 1]$, donc s'annule en changeant de signe en $x_0$.",
+              "correction": "\\method Étudier le changement de signe de $f''$ au voisinage de $x_0$.\n\\step{D'après 3.b), pour $x \\in [0, x_0[$, $x - x_0 < 0 \\implies f''(x) < 0$, et pour $x \\in ]x_0, 1]$, $x - x_0 > 0 \\implies f''(x) > 0$.}\n\\step{Ainsi $f''$ s'annule en $x_0$ en changeant de signe.}\n\\conclusion $I(x_0, f(x_0))$ est un point d'inflexion de $(C)$."
+            }
+          ]
+        },
+        {
+          "id": "qa4",
+          "content": "Branches infinies et tracé de $(C)$ :",
+          "subQuestions": [
+            {
+              "id": "qa4a",
+              "content": "Étudier les branches infinies de $(C)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $\\lim_{x \\to \\pm\\infty} \\dfrac{f(x)}{x} = \\lim_{x \\to \\pm\\infty} 4\\left(e^{-x} + \\dfrac{1}{2}x - 1\\right) = +\\infty$ : deux branches paraboliques de direction $(Oy)$.",
+              "correction": "\\method Calculer $\\lim_{x \\to -\\infty} \\dfrac{f(x)}{x}$ et $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$.\n\\step{Pour $x \\neq 0$, $\\dfrac{f(x)}{x} = 4\\left(e^{-x} + \\dfrac{1}{2}x - 1\\right)$.}\n\\step{En $-\\infty$ comme en $+\\infty$, on obtient $\\lim_{x \\to -\\infty} \\dfrac{f(x)}{x} = +\\infty$ et $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = +\\infty$.}\n\\conclusion $(C)$ admet deux branches paraboliques de direction l'axe des ordonnées $(Oy)$, l'une au voisinage de $-\\infty$ et l'autre au voisinage de $+\\infty$."
+            },
+            {
+              "id": "qa4b",
+              "content": "Représenter graphiquement $(C)$ (unité $1\\text{ cm}$, $f(1) \\approx -0{,}5$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Placez les deux tangentes horizontales en $(0, 0)$ et $(1, f(1)) \\approx (1, -0{,}5)$, le point d'inflexion sur $]0, 1[$, l'intersection $(\\alpha, 0)$ avec $\\alpha \\in ]1{,}5\\,;\\,1{,}73]$ et les deux branches paraboliques verticales.",
+              "correction": "\\method Construire $(C)$ à l'aide de ses extremums, du point d'inflexion et des branches infinies.\n\\step{Dans un repère orthonormé d'unité $1\\text{ cm}$, on place le maximum local $O(0, 0)$ à tangente horizontale, le minimum local $(1, 4e^{-1} - 2) \\approx (1\\,;\\,-0{,}53)$ à tangente horizontale, un point d'inflexion entre $0$ et $1$, et le point $(\\alpha, 0)$ avec $1{,}5 < \\alpha < 1{,}74$.}\n\\step{On trace la courbe avec les deux branches paraboliques de direction $(Oy)$ en $-\\infty$ et $+\\infty$.}\n\\conclusion On obtient le tracé complet de $(C)$."
+            }
+          ]
+        },
+        {
+          "id": "qa5",
+          "content": "Signe sur $]-\\infty, \\alpha]$, intégrale et aire :",
+          "subQuestions": [
+            {
+              "id": "qa5a",
+              "content": "Vérifier que $(\\forall x \\in ]-\\infty, \\alpha]) ; \\; f(x) \\le 0$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Lisez le tableau de variations de $f$ sur $]-\\infty, 0]$, $[0, 1]$ et $[1, \\alpha]$ ($f(0) = 0$ et $f(\\alpha) = 0$).",
+              "correction": "\\method Exploiter le tableau de variations de $f$ sur $]-\\infty, \\alpha]$.\n\\step{Sur $]-\\infty, 0]$, $f$ est croissante avec $f(0) = 0$, donc $f(x) \\le 0$.}\n\\step{Sur $[0, 1]$, $f$ décroît de $0$ à $4e^{-1} - 2 < 0$, puis croît sur $[1, \\alpha]$ jusqu'à $f(\\alpha) = 0$, donc $f(x) \\le 0$ sur $[0, \\alpha]$.}\n\\conclusion Pour tout $x \\in ]-\\infty, \\alpha]$, $f(x) \\le 0$."
+            },
+            {
+              "id": "qa5b",
+              "content": "Montrer que $\\displaystyle\\int_0^\\alpha f(x)\\,dx = \\dfrac{2\\alpha(\\alpha^2 - 3)}{3}$, puis en déduire que $\\dfrac{3}{2} < \\alpha \\le \\sqrt{3}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Calculez $\\displaystyle\\int_0^\\alpha 4xe^{-x}\\,dx$ par intégration par parties ($u(x) = 4x$, $v'(x) = e^{-x}$), remplacez $e^{-\\alpha}$ par $1 - \\dfrac{\\alpha}{2}$ (2.d), puis utilisez $\\displaystyle\\int_0^\\alpha f(x)\\,dx \\le 0$ (5.a).",
+              "correction": "\\method Intégrer par parties $4xe^{-x}$ puis utiliser $e^{-\\alpha} = 1 - \\dfrac{\\alpha}{2}$ et 5.a).\n\\step{$\\displaystyle\\int_0^\\alpha f(x)\\,dx = 4\\displaystyle\\int_0^\\alpha x e^{-x}\\,dx + \\displaystyle\\int_0^\\alpha (2x^2 - 4x)\\,dx$. Par IPP ($u(x) = x, v'(x) = e^{-x}$) : $\\displaystyle\\int_0^\\alpha x e^{-x}\\,dx = \\big[-xe^{-x} - e^{-x}\\big]_0^\\alpha = 1 - (\\alpha + 1)e^{-\\alpha}$.}\n\\step{En utilisant $e^{-\\alpha} = 1 - \\dfrac{\\alpha}{2}$ : $4\\big(1 - (\\alpha + 1)(1 - \\dfrac{\\alpha}{2})\\big) = 4\\left(\\dfrac{\\alpha^2}{2} - \\dfrac{\\alpha}{2}\\right) = 2\\alpha^2 - 2\\alpha$, et $\\left[\\dfrac{2}{3}x^3 - 2x^2\\right]_0^\\alpha = \\dfrac{2}{3}\\alpha^3 - 2\\alpha^2$.}\n\\step{Par somme, $\\displaystyle\\int_0^\\alpha f(x)\\,dx = \\dfrac{2}{3}\\alpha^3 - 2\\alpha = \\dfrac{2\\alpha(\\alpha^2 - 3)}{3}$. D'après 5.a), $f \\le 0$ sur $[0, \\alpha]$, donc $\\dfrac{2\\alpha(\\alpha^2 - 3)}{3} \\le 0$, d'où $\\alpha^2 \\le 3$ (car $\\alpha > 0$) et $\\alpha \\le \\sqrt{3}$.}\n\\conclusion $\\displaystyle\\int_0^\\alpha f(x)\\,dx = \\dfrac{2\\alpha(\\alpha^2 - 3)}{3}$ et $\\dfrac{3}{2} < \\alpha \\le \\sqrt{3}$."
+            },
+            {
+              "id": "qa5c",
+              "content": "Calculer en fonction de $\\alpha$, en $\\text{cm}^2$, l'aire limitée par $(C)$ et les droites $y = 0$, $x = 0$ et $x = \\alpha$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comme $f(x) \\le 0$ sur $[0, \\alpha]$ et l'unité est $1\\text{ cm}$, l'aire vaut $\\displaystyle\\int_0^\\alpha (-f(x))\\,dx = -\\displaystyle\\int_0^\\alpha f(x)\\,dx$.",
+              "correction": "\\method Utiliser le signe négatif de $f$ sur $[0, \\alpha]$ et le résultat de 5.b).\n\\step{Sur $[0, \\alpha]$, $f(x) \\le 0$, donc $|f(x)| = -f(x)$. Comme $\\|\\vec{i}\\| = \\|\\vec{j}\\| = 1\\text{ cm}$, $1\\text{ u.a.} = 1\\text{ cm}^2$.}\n\\step{$\\mathcal{A} = -\\displaystyle\\int_0^\\alpha f(x)\\,dx = \\dfrac{2\\alpha(3 - \\alpha^2)}{3}\\text{ cm}^2$.}\n\\conclusion L'aire demandée vaut $\\dfrac{2\\alpha(3 - \\alpha^2)}{3}\\text{ cm}^2$."
+            }
+          ]
+        },
+        {
+          "id": "part2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "On considère $(u_n)_{n \\in \\mathbb{N}}$ définie par $u_0 < \\alpha$ et $u_{n+1} = u_n + f(u_n)$."
+        },
+        {
+          "id": "qb1",
+          "content": "Majoration par $\\alpha$ et monotonie :",
+          "subQuestions": [
+            {
+              "id": "qb1a",
+              "content": "Montrer par récurrence que $(\\forall n \\in \\mathbb{N}) ; \\; u_n < \\alpha$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $h(x) = x + f(x)$ et montrez que $h'(x) = 1 + 4(e^{-x} - 1)(1 - x) > 0$ sur $\\mathbb{R}$ (sur $]0, 1[$, utilisez $1 - e^{-x} < x$ et $4x(1 - x) \\le 1$), puis utilisez $h(\\alpha) = \\alpha$.",
+              "correction": "\\method Montrer que $h(x) = x + f(x)$ est strictement croissante sur $\\mathbb{R}$ puis raisonner par récurrence.\n\\step{Pour $x \\le 0$ ou $x \\ge 1$, $f'(x) \\ge 0$ donc $h'(x) = 1 + f'(x) \\ge 1 > 0$. Pour $x \\in ]0, 1[$, on a $0 < 1 - e^{-x} < x$ et $0 < 1 - x < 1$, donc $4(1 - x)(1 - e^{-x}) < 4x(1 - x) = 1 - (2x - 1)^2 \\le 1$, d'où $h'(x) = 1 - 4(1 - x)(1 - e^{-x}) > 0$. Ainsi $h$ est strictement croissante sur $\\mathbb{R}$ avec $h(\\alpha) = \\alpha + f(\\alpha) = \\alpha$.}\n\\step{Récurrence : $u_0 < \\alpha$ par hypothèse ; si $u_n < \\alpha$, alors $u_{n+1} = h(u_n) < h(\\alpha) = \\alpha$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n < \\alpha$."
+            },
+            {
+              "id": "qb1b",
+              "content": "En déduire que $(u_n)$ est décroissante.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Écrivez $u_{n+1} - u_n = f(u_n)$ et utilisez I.5.a) avec $u_n < \\alpha$.",
+              "correction": "\\method Étudier le signe de $u_{n+1} - u_n = f(u_n)$.\n\\step{D'après 1.a), $u_n < \\alpha$ pour tout $n \\in \\mathbb{N}$, donc d'après I.5.a), $u_{n+1} - u_n = f(u_n) \\le 0$.}\n\\conclusion La suite $(u_n)_{n \\in \\mathbb{N}}$ est décroissante."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "On suppose $0 \\le u_0$ et on pose $g(x) = e^{-x} + \\dfrac{1}{2}x - \\dfrac{3}{4}$.",
+          "subQuestions": [
+            {
+              "id": "qb2a",
+              "content": "Montrer que $(\\forall x \\in \\mathbb{R}) ; \\; g(x) > 0$ ($\\ln 2 \\approx 0{,}69$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Étudiez les variations de $g$ ($g'(x) = -e^{-x} + \\dfrac{1}{2}$ s'annule en $x = \\ln 2$) et calculez son minimum $g(\\ln 2) = \\dfrac{\\ln 2}{2} - \\dfrac{1}{4}$.",
+              "correction": "\\method Déterminer le minimum global de $g$ sur $\\mathbb{R}$.\n\\step{$g$ est dérivable sur $\\mathbb{R}$ et $g'(x) = -e^{-x} + \\dfrac{1}{2}$ s'annule en $x = \\ln 2$ (négative sur $]-\\infty, \\ln 2[$, positive sur $]\\ln 2, +\\infty[$).}\n\\step{$g$ admet donc pour minimum global $g(\\ln 2) = \\dfrac{1}{2} + \\dfrac{\\ln 2}{2} - \\dfrac{3}{4} = \\dfrac{\\ln 2}{2} - \\dfrac{1}{4} \\approx 0{,}095 > 0$.}\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $g(x) > 0$."
+            },
+            {
+              "id": "qb2b",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; 0 \\le u_n$ (remarquer que $f(x) + x = 4x g(x)$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $u_{n+1} = 4u_n g(u_n)$ et $g(x) > 0$ dans une récurrence immédiate à partir de $u_0 \\ge 0$.",
+              "correction": "\\method Raisonner par récurrence en factorisant $u_{n+1} = 4 u_n g(u_n)$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $x + f(x) = x + 4x\\left(e^{-x} + \\dfrac{1}{2}x - 1\\right) = 4x\\left(e^{-x} + \\dfrac{1}{2}x - \\dfrac{3}{4}\\right) = 4x g(x)$.}\n\\step{Récurrence : $u_0 \\ge 0$ par hypothèse ; si $u_n \\ge 0$, comme $g(u_n) > 0$ (2.a)), alors $u_{n+1} = 4u_n g(u_n) \\ge 0$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $0 \\le u_n$."
+            },
+            {
+              "id": "qb2c",
+              "content": "Montrer que $(u_n)$ est convergente.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "$(u_n)$ est décroissante (1.b) et minorée par $0$ (2.b).",
+              "correction": "\\method Appliquer le théorème de convergence monotone.\n\\step{La suite $(u_n)$ est décroissante (1.b)) et minorée par $0$ (2.b)).}\n\\conclusion $(u_n)$ est convergente."
+            },
+            {
+              "id": "qb2d",
+              "content": "Calculer $\\lim_{n \\to +\\infty} u_n$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "La limite $\\ell \\in [0, u_0] \\subset [0, \\alpha[$ vérifie $\\ell = \\ell + f(\\ell) \\iff f(\\ell) = 0$ ; concluez par I.2.c) et I.5.a) que $\\ell = 0$.",
+              "correction": "\\method Résoudre l'équation du point fixe $f(\\ell) = 0$ sur $[0, \\alpha[$.\n\\step{$(u_n)$ converge vers un réel $\\ell$ vérifiant $0 \\le \\ell \\le u_0 < \\alpha$ (car $(u_n)$ est décroissante et $u_0 < \\alpha$).}\n\\step{Par continuité de $h : x \\mapsto x + f(x)$, on a $\\ell = \\ell + f(\\ell)$, soit $f(\\ell) = 0$. Or sur $[0, \\alpha[$, l'unique solution de $f(x) = 0$ est $0$ (d'après le tableau de variations I.2.b) et I.2.c)).}\n\\conclusion $\\lim_{n \\to +\\infty} u_n = 0$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "On suppose $u_0 < 0$.",
+          "subQuestions": [
+            {
+              "id": "qb3a",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; u_{n+1} - u_n \\le f(u_0)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comme $(u_n)$ est décroissante, $u_n \\le u_0 < 0$ pour tout $n \\in \\mathbb{N}$ ; utilisez la croissance de $f$ sur $]-\\infty, 0]$ dans $u_{n+1} - u_n = f(u_n)$.",
+              "correction": "\\method Utiliser la décroissance de $(u_n)$ et la croissance de $f$ sur $]-\\infty, 0]$.\n\\step{Puisque $(u_n)$ est décroissante (1.b)), on a pour tout $n \\in \\mathbb{N}$ : $u_n \\le u_0 < 0$.}\n\\step{Or $f$ est croissante sur $]-\\infty, 0]$ (I.2.b)), donc $u_{n+1} - u_n = f(u_n) \\le f(u_0)$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_{n+1} - u_n \\le f(u_0)$."
+            },
+            {
+              "id": "qb3b",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; u_n \\le u_0 + n f(u_0)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Sommez l'inégalité $u_{k+1} - u_k \\le f(u_0)$ pour $k$ allant de $0$ à $n - 1$ (somme télescopique, ou par récurrence).",
+              "correction": "\\method Sommer télescopiquement l'inégalité de 3.a) (ou raisonner par récurrence).\n\\step{Pour $n = 0$, $u_0 \\le u_0 + 0$ est vraie. Pour $n \\ge 1$, en sommant $u_{k+1} - u_k \\le f(u_0)$ de $k = 0$ à $n - 1$ : $u_n - u_0 = \\sum_{k=0}^{n-1} (u_{k+1} - u_k) \\le n f(u_0)$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n \\le u_0 + n f(u_0)$."
+            },
+            {
+              "id": "qb3c",
+              "content": "En déduire $\\lim_{n \\to +\\infty} u_n$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Puisque $u_0 < 0$, $f(u_0) < 0$, donc $\\lim_{n \\to +\\infty} (u_0 + n f(u_0)) = -\\infty$.",
+              "correction": "\\method Appliquer le théorème de comparaison en $+\\infty$.\n\\step{Comme $u_0 < 0$, $f(u_0) < 0$, d'où $\\lim_{n \\to +\\infty} \\big(u_0 + n f(u_0)\\big) = -\\infty$.}\n\\conclusion Par comparaison avec 3.b), $\\lim_{n \\to +\\infty} u_n = -\\infty$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

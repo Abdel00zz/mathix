@@ -227,25 +227,36 @@ function syncStudentDialogsLang(isAr) {
     const evalDict = isAr
       ? {
           title: 'هل أنهيت التمرين؟',
-          prompt: 'كيف وجدت مستوى الصعوبة؟',
+          prompt: 'كيف كان مستواك في هذا التمرين؟',
           hard: 'صعب',
+          hardSub: 'للمراجعة',
           medium: 'متوسط',
+          mediumSub: 'في تطور',
           easy: 'سهل',
-          cancel: 'إلغاء',
-          save: 'حفظ',
+          easySub: 'متقن',
+          closeAria: 'إغلاق',
+          closeTitle: 'إغلاق',
         }
       : {
           title: 'Exercice terminé ?',
-          prompt: 'Comment l’avez-vous trouvé ?',
+          prompt: 'As-tu réussi cet exercice ?',
           hard: 'Difficile',
+          hardSub: 'À revoir',
           medium: 'Correct',
+          mediumSub: 'En progrès',
           easy: 'Facile',
-          cancel: 'Annuler',
-          save: 'Enregistrer',
+          easySub: 'Maîtrisé',
+          closeAria: 'Fermer',
+          closeTitle: 'Fermer',
         };
     for (const el of evalDlg.querySelectorAll('[data-dlg-i18n]')) {
       const k = el.getAttribute('data-dlg-i18n');
       if (k && evalDict[k]) el.textContent = evalDict[k];
+    }
+    const evalCloseBtn = evalDlg.querySelector('.close-x');
+    if (evalCloseBtn) {
+      evalCloseBtn.setAttribute('aria-label', evalDict.closeAria);
+      evalCloseBtn.setAttribute('title', evalDict.closeTitle);
     }
   }
 }
@@ -1661,9 +1672,13 @@ function syncPill() {
 document.fonts?.ready?.then(() => requestAnimationFrame(syncPill));
 
 function syncLessonScrollUI() {
+  const y = window.scrollY || 0;
+  const exoTop = document.querySelector('#exo .top');
+  if (exoTop) exoTop.classList.toggle('is-scrolled', y > 24);
+  const quizTop = document.querySelector('#quiz .top');
+  if (quizTop) quizTop.classList.toggle('is-scrolled', y > 24);
   const les = document.getElementById('les');
   if (!les) return;
-  const y = window.scrollY || 0;
   const top = les.querySelector('.top');
   if (top) top.classList.toggle('is-scrolled', y > 96);
   const fab = document.getElementById('les-top-fab');
@@ -2045,7 +2060,8 @@ function runEffects(effects) {
         const open = !!e.open;
         isBulkDetailsToggle = true;
         try {
-          for (const d of document.querySelectorAll('#les details')) {
+          for (const d of document.querySelectorAll('#les details:not([data-bulk-exclude="1"])')) {
+            if (d.closest('.blk[data-t="application"]')) continue;
             d.open = open;
           }
         } finally {
@@ -2496,7 +2512,21 @@ function runEffects(effects) {
       case 'open-eval': {
         const dlg = document.getElementById('dlg');
         const dt = document.getElementById('dt');
-        if (dt) dt.textContent = e.timeText || '';
+        const dtLbl = document.getElementById('dt-lbl');
+        const dtVal = document.getElementById('dt-val');
+        if (dt) {
+          const sec = Number(e.elapsedSec ?? 0);
+          const tone = e.tone || (sec < 300 ? 'fast' : sec < 900 ? 'mid' : 'long');
+          dt.dataset.tone = tone;
+          if (dtLbl && dtVal && e.duration) {
+            dtLbl.textContent = e.timeLabel || (document.documentElement.lang === 'ar' ? 'الوقت المستغرق' : 'Temps passé');
+            dtVal.textContent = e.duration;
+          } else if (dtVal) {
+            dtVal.textContent = e.timeText || '';
+          } else {
+            dt.textContent = e.timeText || '';
+          }
+        }
         if (dlg && !dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
           dlg.showModal();
@@ -3021,13 +3051,28 @@ function bindEvents() {
     send({ op: 'event', action: 'settings-save', data });
   });
 
-  document.getElementById('dlg')?.addEventListener('close', (ev) => {
-    const dlg = ev.target;
-    if (dlg.returnValue !== 'ok') return;
-    const form = dlg.querySelector('form');
-    const data = form ? Object.fromEntries(new FormData(form).entries()) : {};
-    send({ op: 'event', action: 'eval-save', data });
-  });
+  const evalDlgEl = document.getElementById('dlg');
+  if (evalDlgEl) {
+    evalDlgEl.addEventListener('click', (ev) => {
+      if (ev.target === evalDlgEl) {
+        evalDlgEl.close('no');
+        return;
+      }
+      const btn = ev.target instanceof Element ? ev.target.closest('[data-eval-lv]') : null;
+      if (!btn) return;
+      const lv = btn.getAttribute('data-eval-lv');
+      if (!lv) return;
+      evalDlgEl.close(`save:${lv}`);
+    });
+    evalDlgEl.addEventListener('close', (ev) => {
+      const dlg = ev.target;
+      const rv = String(dlg.returnValue || '');
+      if (!rv.startsWith('save:')) return;
+      const lv = rv.slice(5);
+      if (!lv) return;
+      send({ op: 'event', action: 'eval-save', data: { lv } });
+    });
+  }
 
   window.addEventListener('hashchange', () => {
     if (ignoreHash) return;

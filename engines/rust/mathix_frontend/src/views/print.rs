@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 
+use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, icon};
 use crate::math_html::{
     render_inline_title, render_math, render_structured_solution, wrap_with_media,
@@ -562,8 +563,9 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
 }
 
 fn seg_btn(opt: &str, val: &str, label: &str, active: bool) -> String {
+    let act = data_action(Action::PrintOpt);
     format!(
-        r##"<button type="button" data-action="print-opt" data-opt="{opt}" data-val="{val}" aria-pressed="{active}">{label}</button>"##
+        r##"<button type="button" {act} data-opt="{opt}" data-val="{val}" aria-pressed="{active}">{label}</button>"##
     )
 }
 
@@ -612,10 +614,11 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
     };
 
     let pb_toggle = if count > 1 {
+        let act_opt = data_action(Action::PrintOpt);
         format!(
             r##"<label class="st-pr-toggle">
               <span>1 exercice par page</span>
-              <input type="checkbox" data-action="print-opt" data-opt="pageBreak"{chk} />
+              <input type="checkbox" {act_opt} data-opt="pageBreak"{chk} />
             </label>"##,
             chk = if st.page_break_per_ex { " checked" } else { "" },
         )
@@ -643,8 +646,8 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
               <p class="st-print-modal__sub">{sub_e}</p>
             </div>
             <div class="st-print-modal__head-acts">
-              <button type="button" class="btn sm st-print-modal__toggle-pv" data-action="print-toggle-pv">{pv_btn_lbl}</button>
-              <button type="button" class="close-x" data-action="print-close" aria-label="Fermer" title="Fermer">×</button>
+              <button type="button" class="btn sm st-print-modal__toggle-pv" {act_pv}>{pv_btn_lbl}</button>
+              <button type="button" class="close-x" {act_close} aria-label="Fermer" title="Fermer">{ico_x}</button>
             </div>
           </header>
 
@@ -664,10 +667,10 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
               <div class="st-pr-presets">
                 <div class="st-pr-presets__hd"><span>Modèles rapides</span></div>
                 <div class="st-pr-presets__list">
-                  <span class="st-pr-chip"><button type="button" data-action="print-preset" data-preset="exam" aria-pressed="{p_exam}">Sujet A4</button></span>
-                  <span class="st-pr-chip"><button type="button" data-action="print-preset" data-preset="teacher" aria-pressed="{p_teach}">Sujet &amp; Corrigé</button></span>
-                  <span class="st-pr-chip"><button type="button" data-action="print-preset" data-preset="seyes" aria-pressed="{p_seyes}">Cahier Seyès</button></span>
-                  <span class="st-pr-chip"><button type="button" data-action="print-preset" data-preset="compact" aria-pressed="{p_comp}">2 col.</button></span>
+                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="exam" aria-pressed="{p_exam}">Sujet A4</button></span>
+                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="teacher" aria-pressed="{p_teach}">Sujet &amp; Corrigé</button></span>
+                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="seyes" aria-pressed="{p_seyes}">Cahier Seyès</button></span>
+                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="compact" aria-pressed="{p_comp}">2 col.</button></span>
                 </div>
               </div>
               <details class="st-pr-sec" open>
@@ -722,11 +725,11 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
                 <div class="st-pr-sec__body">
                   <label class="st-pr-toggle">
                     <span>Cartouche &amp; titre Mathix</span>
-                    <input type="checkbox" data-action="print-opt" data-opt="showHeader"{chk_hd} />
+                    <input type="checkbox" {act_opt} data-opt="showHeader"{chk_hd} />
                   </label>
                   <label class="st-pr-toggle">
                     <span>Ligne Nom / Prénom / Date</span>
-                    <input type="checkbox" data-action="print-opt" data-opt="showStudentLine"{chk_st} />
+                    <input type="checkbox" {act_opt} data-opt="showStudentLine"{chk_st} />
                   </label>
                   {pb_toggle}
                 </div>
@@ -737,11 +740,16 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
           <footer class="st-print-modal__foot">
             <span class="body-muted" style="font-size:12px">A4 · {count} exercice{pl} · {mode_lbl}</span>
             <div class="st-print-modal__foot-right">
-              <button type="button" class="btn" data-action="print-close">Annuler</button>
-              <button type="button" class="btn primary" data-action="print-confirm">{ico_print} Imprimer / PDF</button>
+              <button type="button" class="btn" {act_close}>Annuler</button>
+              <button type="button" class="btn primary" {act_confirm}>{ico_print} Imprimer / PDF</button>
             </div>
           </footer>
         </div>"##,
+        act_pv = data_action(Action::PrintTogglePv),
+        act_close = data_action(Action::PrintClose),
+        act_preset = data_action(Action::PrintPreset),
+        act_opt = data_action(Action::PrintOpt),
+        act_confirm = data_action(Action::PrintConfirm),
         sub_e = esc(&ctx.doc_title),
         pv_btn_lbl = if st.mobile_preview { "Réglages" } else { "Aperçu A4" },
         mob_cls = if st.mobile_preview { " is-mob-pv" } else { "" },
@@ -765,7 +773,8 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
         chk_hd = if st.show_header { " checked" } else { "" },
         chk_st = if st.show_student_line { " checked" } else { "" },
         pl = if count > 1 { "s" } else { "" },
-        ico_print = icon("print", 15, ""),
+        ico_x = icon("xmark", 18, ""),
+        ico_print = icon("print", 16, ""),
     )
 }
 
@@ -849,8 +858,8 @@ mod tests {
         let st = PrintStudioState::default();
         let modal = render_print_modal_html(&ctx, &st);
         assert!(modal.contains("Atelier d’impression A4"));
-        assert!(modal.contains("data-action=\"print-confirm\""));
-        assert!(modal.contains("data-action=\"print-preset\""));
+        assert!(modal.contains(&data_action(Action::PrintConfirm)));
+        assert!(modal.contains(&data_action(Action::PrintPreset)));
         assert!(modal.contains("Toute la série (2)"));
     }
 }

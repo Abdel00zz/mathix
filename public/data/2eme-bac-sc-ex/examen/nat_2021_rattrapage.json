@@ -22,7 +22,9 @@
           "id": "q1",
           "content": "Montrer que pour tout $n$ de $\\mathbb{N}$, $0 < U_n < 1$.",
           "bareme": 0.5,
-          "hint": "Procédez par récurrence. Pour l'hérédité, montrez séparément que $U_{n+1} > 0$ et que la différence $U_{n+1} - 1$ est strictement négative en utilisant l'hypothèse de récurrence."
+          "hint": "Procédez par récurrence. Pour l'hérédité, montrez séparément que $U_{n+1} > 0$ et que la différence $U_{n+1} - 1$ est strictement négative en utilisant l'hypothèse de récurrence.",
+          "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$.\\n\\step{Initialisation} Pour $n = 0$, $U_0 = \\dfrac{1}{3}$ vérifie $0 < U_0 < 1$.\\n\\step{Hérédité} Soit $n \\in \\mathbb{N}$ tel que $0 < U_n < 1$. Alors $1 + U_n > 0$ et $3 - U_n > 2 > 0$, donc $U_{n+1} > 0$. De plus, $U_{n+1} - 1 = \\dfrac{1 + U_n - (3 - U_n)}{3 - U_n} = \\dfrac{2(U_n - 1)}{3 - U_n} < 0$ car $U_n < 1$ et $3 - U_n > 0$, d'où $U_{n+1} < 1$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $0 < U_n < 1$.",
+          "points": 0.5
         },
         {
           "id": "q2",
@@ -30,15 +32,19 @@
           "subQuestions": [
             {
               "id": "2a",
-              "content": "Montrer que pour tout $n$ de $\\mathbb{N}$, $U_{n+1} - U_n = -\\dfrac{(U_n - 1)^2}{3 - U_n}$.",
+              "content": "Montrer que pour tout $n$ de $\\mathbb{N}$, $U_{n+1} - U_n = \\dfrac{(U_n - 1)^2}{3 - U_n}$.",
               "bareme": 0.5,
-              "hint": "Remplacez $U_{n+1}$ par son expression, réduisez au même dénominateur, développez le numérateur, puis reconnaissez et factorisez une identité remarquable."
+              "hint": "Remplacez $U_{n+1}$ par son expression, réduisez au même dénominateur, développez le numérateur, puis reconnaissez et factorisez une identité remarquable.",
+              "correction": "\\method Réduire $U_{n+1} - U_n$ au même dénominateur.\\n\\step{Calcul} $U_{n+1} - U_n = \\dfrac{1 + U_n}{3 - U_n} - U_n = \\dfrac{1 + U_n - 3U_n + U_n^2}{3 - U_n} = \\dfrac{U_n^2 - 2U_n + 1}{3 - U_n} = \\dfrac{(U_n - 1)^2}{3 - U_n}$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $U_{n+1} - U_n = \\dfrac{(U_n - 1)^2}{3 - U_n}$.",
+              "points": 0.5
             },
             {
               "id": "2b",
               "content": "Montrer que la suite $(U_n)$ est convergente.",
               "bareme": 0.5,
-              "hint": "Déduisez de l'égalité précédente (et du fait que $U_n < 1$) le signe de $U_{n+1} - U_n$, ce qui vous donnera la monotonie. Associez cela à l'encadrement trouvé en Q1."
+              "hint": "Déduisez de l'égalité précédente (et du fait que $U_n < 1$) le signe de $U_{n+1} - U_n$, ce qui vous donnera la monotonie. Associez cela à l'encadrement trouvé en Q1.",
+              "correction": "\\method Étudier la monotonie puis appliquer le théorème de la convergence monotone.\\n\\step{Monotonie} Pour tout $n \\in \\mathbb{N}$, $(U_n - 1)^2 > 0$ (car $U_n < 1$) et $3 - U_n > 2 > 0$, donc $U_{n+1} - U_n > 0$ : la suite $(U_n)$ est strictement croissante.\\n\\step{Convergence} $(U_n)$ est croissante et majorée par $1$.\\n\\conclusion La suite $(U_n)$ est convergente.",
+              "points": 0.5
             }
           ]
         },
@@ -50,19 +56,25 @@
               "id": "3a",
               "content": "Montrer que $(V_n)$ est une suite arithmétique et déterminer sa raison et son premier terme.",
               "bareme": 0.75,
-              "hint": "Calculez la différence $V_{n+1} - V_n$. Remplacez $U_{n+1}$ par sa définition, simplifiez avec soin les fractions superposées jusqu'à obtenir une constante."
+              "hint": "Calculez la différence $V_{n+1} - V_n$. Remplacez $U_{n+1}$ par sa définition, simplifiez avec soin les fractions superposées jusqu'à obtenir une constante.",
+              "correction": "\\method Calculer $V_{n+1} - V_n$.\\n\\step{Expression de $V_{n+1}$} $1 - U_{n+1} = \\dfrac{2(1 - U_n)}{3 - U_n}$, donc $V_{n+1} = \\dfrac{3 - U_n}{2(1 - U_n)} = \\dfrac{(1 - U_n) + 2}{2(1 - U_n)} = \\dfrac{1}{2} + \\dfrac{1}{1 - U_n} = V_n + \\dfrac{1}{2}$.\\n\\step{Premier terme} $V_0 = \\dfrac{1}{1 - \\frac{1}{3}} = \\dfrac{3}{2}$.\\n\\conclusion $(V_n)$ est une suite arithmétique de raison $r = \\dfrac{1}{2}$ et de premier terme $V_0 = \\dfrac{3}{2}$.",
+              "points": 0.75
             },
             {
               "id": "3b",
               "content": "Déterminer $V_n$ en fonction de $n$ et en déduire $U_n = \\dfrac{n + 1}{n + 3}$, pour tout $n$ de $\\mathbb{N}$.",
               "bareme": 0.5,
-              "hint": "Écrivez le terme général de la suite arithmétique $V_n = V_0 + n \\cdot r$. Ensuite, manipulez l'égalité $V_n = \\dfrac{1}{1 - U_n}$ pour exprimer $U_n$ en fonction de $V_n$."
+              "hint": "Écrivez le terme général de la suite arithmétique $V_n = V_0 + n \\cdot r$. Ensuite, manipulez l'égalité $V_n = \\dfrac{1}{1 - U_n}$ pour exprimer $U_n$ en fonction de $V_n$.",
+              "correction": "\\method Utiliser le terme général d'une suite arithmétique puis isoler $U_n$.\\n\\step{Expression de $V_n$} $V_n = V_0 + nr = \\dfrac{3}{2} + \\dfrac{n}{2} = \\dfrac{n + 3}{2}$.\\n\\step{Expression de $U_n$} $1 - U_n = \\dfrac{1}{V_n} = \\dfrac{2}{n + 3} \\implies U_n = 1 - \\dfrac{2}{n + 3} = \\dfrac{n + 1}{n + 3}$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $V_n = \\dfrac{n + 3}{2}$ et $U_n = \\dfrac{n + 1}{n + 3}$.",
+              "points": 0.5
             },
             {
               "id": "3c",
               "content": "Calculer la limite de la suite $(U_n)$.",
               "bareme": 0.5,
-              "hint": "Utilisez l'expression explicite de $U_n$ trouvée à la question 3b. Factorisez par $n$ au numérateur et au dénominateur pour calculer la limite en $+\\infty$."
+              "hint": "Utilisez l'expression explicite de $U_n$ trouvée à la question 3b. Factorisez par $n$ au numérateur et au dénominateur pour calculer la limite en $+\\infty$.",
+              "correction": "\\method Utiliser le quotient des termes de plus haut degré en $+\\infty$.\\n\\step{Calcul} $\\lim_{n \\to +\\infty} U_n = \\lim_{n \\to +\\infty} \\dfrac{n + 1}{n + 3} = \\lim_{n \\to +\\infty} \\dfrac{1 + \\frac{1}{n}}{1 + \\frac{3}{n}} = 1$.\\n\\conclusion $\\lim_{n \\to +\\infty} U_n = 1$.",
+              "points": 0.5
             }
           ]
         },
@@ -70,7 +82,9 @@
           "id": "q4",
           "content": "A partir de quelle valeur de $n$, a-t-on $U_n \\geq \\dfrac{1011}{1012}$ ?",
           "bareme": 0.75,
-          "hint": "Remplacez $U_n$ par l'expression $\\dfrac{n+1}{n+3}$ et résolvez l'inéquation d'inconnue $n$. Attention au sens de l'inégalité en effectuant les produits en croix (justifiés car les termes sont positifs)."
+          "hint": "Remplacez $U_n$ par l'expression $\\dfrac{n+1}{n+3}$ et résolvez l'inéquation d'inconnue $n$. Attention au sens de l'inégalité en effectuant les produits en croix (justifiés car les termes sont positifs).",
+          "correction": "\\method Résoudre l'inéquation $\\dfrac{n + 1}{n + 3} \\geq \\dfrac{1011}{1012}$ pour $n \\in \\mathbb{N}$.\\n\\step{Résolution} $1 - \\dfrac{2}{n + 3} \\geq 1 - \\dfrac{1}{1012} \\iff \\dfrac{2}{n + 3} \\leq \\dfrac{1}{1012} \\iff n + 3 \\geq 2024 \\iff n \\geq 2021$.\\n\\conclusion On a $U_n \\geq \\dfrac{1011}{1012}$ à partir du rang $n = 2021$.",
+          "points": 0.75
         }
       ]
     },
@@ -87,7 +101,9 @@
           "id": "q1",
           "content": "Résoudre dans l'ensemble $\\mathbb{C}$ des nombres complexes, l'équation : $z^2 - 6z + 13 = 0$",
           "bareme": 0.75,
-          "hint": "Calculez le discriminant $\\Delta$. Puisqu'il est strictement négatif, l'équation admettra deux solutions complexes conjuguées en fonction de $i\\sqrt{-\\Delta}$."
+          "hint": "Calculez le discriminant $\\Delta$. Puisqu'il est strictement négatif, l'équation admettra deux solutions complexes conjuguées en fonction de $i\\sqrt{-\\Delta}$.",
+          "correction": "\\method Calculer le discriminant de l'équation du second degré.\\n\\step{Discriminant} $\\Delta = (-6)^2 - 4(1)(13) = 36 - 52 = -16 = (4i)^2 < 0$.\\n\\step{Solutions} $z_1 = \\dfrac{6 - 4i}{2} = 3 - 2i$ et $z_2 = \\overline{z_1} = 3 + 2i$.\\n\\conclusion $\\mathcal{S} = \\{3 - 2i \\; ; \\; 3 + 2i\\}$.",
+          "points": 0.75
         },
         {
           "id": "q2",
@@ -97,13 +113,17 @@
               "id": "2a",
               "content": "Écrire $\\dfrac{c - b}{a - b}$ sous forme trigonométrique.",
               "bareme": 0.5,
-              "hint": "Déterminez d'abord la forme algébrique du quotient. Calculez ensuite son module et factorisez pour identifier l'angle remarquable associé."
+              "hint": "Déterminez d'abord la forme algébrique du quotient. Calculez ensuite son module et factorisez pour identifier l'angle remarquable associé.",
+              "correction": "\\method Simplifier le quotient sous forme algébrique puis passer à la forme trigonométrique.\\n\\step{Calcul} $\\dfrac{c - b}{a - b} = \\dfrac{(-1 - 2i) - (3 - 2i)}{(3 + 2i) - (3 - 2i)} = \\dfrac{-4}{4i} = -\\dfrac{1}{i} = i$.\\n\\step{Forme trigonométrique} $|i| = 1$ et $\\arg(i) \\equiv \\dfrac{\\pi}{2}\\;[2\\pi]$.\\n\\conclusion $\\dfrac{c - b}{a - b} = \\cos\\left(\\dfrac{\\pi}{2}\\right) + i\\sin\\left(\\dfrac{\\pi}{2}\\right) = e^{i\\frac{\\pi}{2}}$.",
+              "points": 0.5
             },
             {
               "id": "2b",
               "content": "En déduire la nature de triangle $ABC$.",
               "bareme": 0.5,
-              "hint": "Interprétez le module obtenu en termes de rapport de distances et l'argument en termes de mesure d'angle orienté. La combinaison des deux donne la nature exacte du triangle."
+              "hint": "Interprétez le module obtenu en termes de rapport de distances et l'argument en termes de mesure d'angle orienté. La combinaison des deux donne la nature exacte du triangle.",
+              "correction": "\\method Interpréter le module et l'argument de $\\dfrac{c - b}{a - b} = i$.\\n\\step{Distances et angle} $\\dfrac{BC}{BA} = \\left|\\dfrac{c - b}{a - b}\\right| = 1 \\implies BC = BA$, et $(\\overrightarrow{BA}, \\overrightarrow{BC}) \\equiv \\arg(i) \\equiv \\dfrac{\\pi}{2}\\;[2\\pi]$.\\n\\conclusion Le triangle $ABC$ est rectangle et isocèle en $B$.",
+              "points": 0.5
             }
           ]
         },
@@ -115,13 +135,17 @@
               "id": "3a",
               "content": "Écrire $z'$ en fonction de $z$.",
               "bareme": 0.5,
-              "hint": "L'expression complexe de la rotation est $z' - b = e^{i\\frac{\\pi}{2}}(z - b)$. Remplacez $e^{i\\frac{\\pi}{2}}$ par sa valeur algébrique et développez."
+              "hint": "L'expression complexe de la rotation est $z' - b = e^{i\\frac{\\pi}{2}}(z - b)$. Remplacez $e^{i\\frac{\\pi}{2}}$ par sa valeur algébrique et développez.",
+              "correction": "\\method Appliquer la formule de la rotation de centre $B(b)$ et d'angle $\\dfrac{\\pi}{2}$.\\n\\step{Calcul} $z' - b = i(z - b) \\implies z' = iz + b(1 - i) = iz + (3 - 2i)(1 - i) = iz + 3 - 3i - 2i - 2 = iz + 1 - 5i$.\\n\\conclusion $z' = iz + 1 - 5i$.",
+              "points": 0.5
             },
             {
               "id": "3b",
               "content": "Vérifier que $C$ est l'image de point $A$ par $R$.",
               "bareme": 0.25,
-              "hint": "Substituez $z$ par l'affixe $a$ dans l'expression trouvée à la question précédente et vérifiez que le résultat est exactement l'affixe $c$."
+              "hint": "Substituez $z$ par l'affixe $a$ dans l'expression trouvée à la question précédente et vérifiez que le résultat est exactement l'affixe $c$.",
+              "correction": "\\method Calculer l'image de $a$ par $R$.\\n\\step{Calcul} $ia + 1 - 5i = i(3 + 2i) + 1 - 5i = 3i - 2 + 1 - 5i = -1 - 2i = c$.\\n\\conclusion Le point $C$ est l'image du point $A$ par la rotation $R$.",
+              "points": 0.25
             }
           ]
         },
@@ -133,19 +157,25 @@
               "id": "4a",
               "content": "Montrer que les points $A, C$ et $D$ sont alignés.",
               "bareme": 0.5,
-              "hint": "Calculez le quotient $\\dfrac{c - a}{d - a}$ et montrez que le résultat est un nombre réel pur, ce qui traduit la colinéarité des vecteurs $\\overrightarrow{AC}$ et $\\overrightarrow{AD}$."
+              "hint": "Calculez le quotient $\\dfrac{c - a}{d - a}$ et montrez que le résultat est un nombre réel pur, ce qui traduit la colinéarité des vecteurs $\\overrightarrow{AC}$ et $\\overrightarrow{AD}$.",
+              "correction": "\\method Calculer le rapport $\\dfrac{c - a}{d - a}$.\\n\\step{Calcul} $\\dfrac{c - a}{d - a} = \\dfrac{(-1 - 2i) - (3 + 2i)}{(-3 - 4i) - (3 + 2i)} = \\dfrac{-4 - 4i}{-6 - 6i} = \\dfrac{-4(1 + i)}{-6(1 + i)} = \\dfrac{2}{3} \\in \\mathbb{R}$.\\n\\conclusion Les points $A$, $C$ et $D$ sont alignés.",
+              "points": 0.5
             },
             {
               "id": "4b",
               "content": "Déterminer le rapport de l'homothétie $h$ de centre $C$ et qui transforme $A$ en $D$.",
               "bareme": 0.5,
-              "hint": "L'homothétie se traduit par $d - c = k(a - c)$. Calculez le réel $k$ satisfaisant cette égalité."
+              "hint": "L'homothétie se traduit par $d - c = k(a - c)$. Calculez le réel $k$ satisfaisant cette égalité.",
+              "correction": "\\method Calculer $k = \\dfrac{d - c}{a - c}$.\\n\\step{Calcul} $d - c = (-3 - 4i) - (-1 - 2i) = -2 - 2i$ et $a - c = (3 + 2i) - (-1 - 2i) = 4 + 4i$, d'où $\\dfrac{d - c}{a - c} = \\dfrac{-2(1 + i)}{4(1 + i)} = -\\dfrac{1}{2}$.\\n\\conclusion Le rapport de l'homothétie $h$ est $k = -\\dfrac{1}{2}$.",
+              "points": 0.5
             },
             {
               "id": "4c",
               "content": "Déterminer l'affixe $m$ du point $E$ pour que le quadrilatère $BCDE$ soit un parallélogramme.",
               "bareme": 0.5,
-              "hint": "La condition géométrique pour un parallélogramme se traduit par l'égalité vectorielle $\\overrightarrow{BC} = \\overrightarrow{ED}$. Passez aux affixes pour isoler $m$."
+              "hint": "La condition géométrique pour un parallélogramme se traduit par l'égalité vectorielle $\\overrightarrow{BC} = \\overrightarrow{ED}$. Passez aux affixes pour isoler $m$.",
+              "correction": "\\method Utiliser $\\overrightarrow{BC} = \\overrightarrow{ED} \\iff c - b = d - m$.\\n\\step{Calcul} $m = d - c + b = (-3 - 4i) - (-1 - 2i) + (3 - 2i) = (-2 - 2i) + (3 - 2i) = 1 - 4i$.\\n\\conclusion L'affixe du point $E$ est $m = 1 - 4i$.",
+              "points": 0.5
             }
           ]
         },
@@ -157,13 +187,17 @@
               "id": "5a",
               "content": "Montrer que $\\dfrac{d - a}{m - b}$ est un nombre réel.",
               "bareme": 0.5,
-              "hint": "Remplacez chaque affixe par sa valeur. Effectuez les calculs au numérateur et au dénominateur, simplifiez la fraction et constatez l'absence de partie imaginaire."
+              "hint": "Remplacez chaque affixe par sa valeur. Effectuez les calculs au numérateur et au dénominateur, simplifiez la fraction et constatez l'absence de partie imaginaire.",
+              "correction": "\\method Calculer le quotient algébrique $\\dfrac{d - a}{m - b}$.\\n\\step{Calcul} $d - a = (-3 - 4i) - (3 + 2i) = -6 - 6i$ et $m - b = (1 - 4i) - (3 - 2i) = -2 - 2i$, donc $\\dfrac{d - a}{m - b} = \\dfrac{-6 - 6i}{-2 - 2i} = 3 \\in \\mathbb{R}$.\\n\\conclusion $\\dfrac{d - a}{m - b} = 3$ est bien un nombre réel.",
+              "points": 0.5
             },
             {
               "id": "5b",
               "content": "En déduire que quadrilatère $ABED$ est un trapèze isocèle.",
               "bareme": 0.5,
-              "hint": "Le résultat de la Q5a montre que les droites $(AD)$ et $(BE)$ sont parallèles. Utilisez les questions précédentes (rotation et parallélogramme) pour comparer les longueurs $AB$ et $ED$."
+              "hint": "Le résultat de la Q5a montre que les droites $(AD)$ et $(BE)$ sont parallèles. Utilisez les questions précédentes (rotation et parallélogramme) pour comparer les longueurs $AB$ et $ED$.",
+              "correction": "\\method Montrer que $(AD) \\parallel (BE)$ avec $AD \\neq BE$, et que $AB = ED$.\\n\\step{Parallélisme} D'après 5a, $\\overrightarrow{AD} = 3\\overrightarrow{BE}$, donc $(AD) \\parallel (BE)$ et $AD = 3BE \\neq BE$ : $ABED$ est un trapèze.\\n\\step{Côtés égaux} D'après 2b, $AB = BC$, et comme $BCDE$ est un parallélogramme (4c), $BC = ED$, d'où $AB = ED$.\\n\\conclusion $ABED$ est un trapèze isocèle.",
+              "points": 0.5
             }
           ]
         }
@@ -182,13 +216,17 @@
           "id": "q1",
           "content": "Montrer que la fonction $h$ est strictement croissante sur $]0, +\\infty[$.",
           "bareme": 0.5,
-          "hint": "Calculez la dérivée $h'(x)$ à l'aide des formules usuelles. Étudiez son signe, qui devrait être trivialement positif sur l'intervalle donné."
+          "hint": "Calculez la dérivée $h'(x)$ à l'aide des formules usuelles. Étudiez son signe, qui devrait être trivialement positif sur l'intervalle donné.",
+          "correction": "\\method Calculer $h'(x)$ et étudier son signe sur $]0, +\\infty[$.\\n\\step{Dérivation} $h$ est dérivable sur $]0, +\\infty[$ et $h'(x) = 1 + \\dfrac{1}{x} > 0$ pour tout $x > 0$.\\n\\conclusion La fonction $h$ est strictement croissante sur $]0, +\\infty[$.",
+          "points": 0.5
         },
         {
           "id": "q2",
           "content": "Déterminer $h(]0, +\\infty[)$.",
           "bareme": 0.5,
-          "hint": "La fonction étant continue et strictement croissante, l'image de l'intervalle s'obtient en calculant les limites de $h(x)$ en $0^+$ et en $+\\infty$."
+          "hint": "La fonction étant continue et strictement croissante, l'image de l'intervalle s'obtient en calculant les limites de $h(x)$ en $0^+$ et en $+\\infty$.",
+          "correction": "\\method Calculer les limites aux bornes de $]0, +\\infty[$ (avec $h$ continue et strictement croissante).\\n\\step{Limites} $\\lim_{x \\to 0^+} (x + \\ln x) = -\\infty$ et $\\lim_{x \\to +\\infty} (x + \\ln x) = +\\infty$.\\n\\conclusion $h(]0, +\\infty[) = ]-\\infty, +\\infty[ = \\mathbb{R}$.",
+          "points": 0.5
         },
         {
           "id": "q3",
@@ -198,13 +236,17 @@
               "id": "3a",
               "content": "En déduire que l'équation $h(x) = 0$ admet une solution unique $\\alpha$ dans $]0, +\\infty[$.",
               "bareme": 0.5,
-              "hint": "Appliquez le théorème de la bijection en utilisant les conclusions des questions 1 et 2 (stricte monotonie et appartenance de 0 à l'intervalle image)."
+              "hint": "Appliquez le théorème de la bijection en utilisant les conclusions des questions 1 et 2 (stricte monotonie et appartenance de 0 à l'intervalle image).",
+              "correction": "\\method Appliquer le théorème de la bijection.\\n\\step{Bijection} $h$ est continue et strictement croissante sur $]0, +\\infty[$, donc elle réalise une bijection de $]0, +\\infty[$ sur $h(]0, +\\infty[) = \\mathbb{R}$.\\n\\step{Existence et unicité} Comme $0 \\in \\mathbb{R}$, $0$ admet un unique antécédent $\\alpha$ par $h$.\\n\\conclusion L'équation $h(x) = 0$ admet une solution unique $\\alpha \\in ]0, +\\infty[$.",
+              "points": 0.5
             },
             {
               "id": "3b",
               "content": "Montrer que $0 < \\alpha < 1$.",
               "bareme": 0.5,
-              "hint": "Calculez $h(1)$ et utilisez la limite en $0^+$. Le changement de signe de la fonction entre ces deux valeurs confirmera l'encadrement de $\\alpha$."
+              "hint": "Calculez $h(1)$ et utilisez la limite en $0^+$. Le changement de signe de la fonction entre ces deux valeurs confirmera l'encadrement de $\\alpha$.",
+              "correction": "\\method Comparer $h(\\alpha) = 0$ à $h(1)$ par stricte croissance de $h$.\\n\\step{Calcul} $h(1) = 1 + \\ln 1 = 1 > 0 = h(\\alpha)$. Comme $h$ est strictement croissante sur $]0, +\\infty[$, $\\alpha < 1$, et $\\alpha \\in ]0, +\\infty[ \\implies \\alpha > 0$.\\n\\conclusion $0 < \\alpha < 1$.",
+              "points": 0.5
             }
           ]
         },
@@ -216,13 +258,17 @@
               "id": "4a",
               "content": "Vérifier que $h\\left(\\dfrac{1}{\\alpha}\\right) = \\alpha + \\dfrac{1}{\\alpha}$.",
               "bareme": 0.5,
-              "hint": "Remplacez $x$ par $\\dfrac{1}{\\alpha}$ dans l'expression de $h$. Servez-vous ensuite de la propriété $h(\\alpha) = 0$, qui équivaut à $\\ln(\\alpha) = -\\alpha$, pour transformer le terme logarithmique."
+              "hint": "Remplacez $x$ par $\\dfrac{1}{\\alpha}$ dans l'expression de $h$. Servez-vous ensuite de la propriété $h(\\alpha) = 0$, qui équivaut à $\\ln(\\alpha) = -\\alpha$, pour transformer le terme logarithmique.",
+              "correction": "\\method Utiliser $h(\\alpha) = 0 \\iff \\ln \\alpha = -\\alpha$.\\n\\step{Calcul} $h\\left(\\dfrac{1}{\\alpha}\\right) = \\dfrac{1}{\\alpha} + \\ln\\left(\\dfrac{1}{\\alpha}\\right) = \\dfrac{1}{\\alpha} - \\ln\\alpha = \\dfrac{1}{\\alpha} - (-\\alpha) = \\alpha + \\dfrac{1}{\\alpha}$.\\n\\conclusion $h\\left(\\dfrac{1}{\\alpha}\\right) = \\alpha + \\dfrac{1}{\\alpha}$.",
+              "points": 0.5
             },
             {
               "id": "4b",
               "content": "En déduire que $h\\left(\\dfrac{1}{\\alpha}\\right) > 2$.",
               "bareme": 0.5,
-              "hint": "Étudiez le signe de la différence $\\left(\\alpha + \\dfrac{1}{\\alpha}\\right) - 2$. En réduisant au même dénominateur, vous ferez apparaître un carré parfait au numérateur."
+              "hint": "Étudiez le signe de la différence $\\left(\\alpha + \\dfrac{1}{\\alpha}\\right) - 2$. En réduisant au même dénominateur, vous ferez apparaître un carré parfait au numérateur.",
+              "correction": "\\method Calculer la différence $h\\left(\\dfrac{1}{\\alpha}\\right) - 2$.\\n\\step{Factorisation} $h\\left(\\dfrac{1}{\\alpha}\\right) - 2 = \\alpha + \\dfrac{1}{\\alpha} - 2 = \\dfrac{\\alpha^2 - 2\\alpha + 1}{\\alpha} = \\dfrac{(\\alpha - 1)^2}{\\alpha}$.\\n\\step{Signe} Comme $0 < \\alpha < 1$, on a $\\alpha > 0$ et $(\\alpha - 1)^2 > 0$, donc $h\\left(\\dfrac{1}{\\alpha}\\right) - 2 > 0$.\\n\\conclusion $h\\left(\\dfrac{1}{\\alpha}\\right) > 2$.",
+              "points": 0.5
             }
           ]
         }
@@ -241,7 +287,9 @@
           "id": "q1",
           "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$ et interpréter le résultat géométriquement.",
           "bareme": 0.5,
-          "hint": "Transformez $xe^{-x+1}$ en sortant la constante $e$ pour obtenir $e \\cdot \\dfrac{x}{e^x}$. Appliquez ensuite la limite usuelle de l'exponentielle en l'infini. Une limite finie indique une asymptote horizontale."
+          "hint": "Transformez $xe^{-x+1}$ en sortant la constante $e$ pour obtenir $e \\cdot \\dfrac{x}{e^x}$. Appliquez ensuite la limite usuelle de l'exponentielle en l'infini. Une limite finie indique une asymptote horizontale.",
+          "correction": "\\method Utiliser la croissance comparée $\\lim_{x \\to +\\infty} \\dfrac{x}{e^x} = 0$.\\n\\step{Calcul} $f(x) = 2 - e \\cdot \\dfrac{x}{e^x}$, d'où $\\lim_{x \\to +\\infty} f(x) = 2 - e \\times 0 = 2$.\\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = 2$, donc la droite d'équation $y = 2$ est asymptote horizontale à $(C)$ au voisinage de $+\\infty$.",
+          "points": 0.5
         },
         {
           "id": "q2",
@@ -251,13 +299,17 @@
               "id": "2a",
               "content": "Calculer $\\lim_{x \\to -\\infty} f(x)$.",
               "bareme": 0.5,
-              "hint": "En $-\\infty$, évaluez séparément la limite de $x$ et de l'exponentielle $e^{-x+1}$. Attention à la règle des signes lors du produit."
+              "hint": "En $-\\infty$, évaluez séparément la limite de $x$ et de l'exponentielle $e^{-x+1}$. Attention à la règle des signes lors du produit.",
+              "correction": "\\method Calculer la limite par produit en $-\\infty$.\\n\\step{Calcul} $\\lim_{x \\to -\\infty} (-x) = +\\infty$ et $\\lim_{x \\to -\\infty} e^{-x+1} = +\\infty$, donc $\\lim_{x \\to -\\infty} (-xe^{-x+1}) = +\\infty$.\\n\\conclusion $\\lim_{x \\to -\\infty} f(x) = +\\infty$.",
+              "points": 0.5
             },
             {
               "id": "2b",
               "content": "Montrer que $\\lim_{x \\to -\\infty} \\dfrac{f(x)}{x} = -\\infty$, et interpréter le résultat géométriquement.",
               "bareme": 0.75,
-              "hint": "Calculez le quotient en séparant les termes. La limite du second terme l'emportera et tendra vers l'infini. Ce résultat géométrique qualifie une branche parabolique de direction particulière."
+              "hint": "Calculez le quotient en séparant les termes. La limite du second terme l'emportera et tendra vers l'infini. Ce résultat géométrique qualifie une branche parabolique de direction particulière.",
+              "correction": "\\method Simplifier $\\dfrac{f(x)}{x}$ pour $x \\neq 0$.\\n\\step{Calcul} $\\dfrac{f(x)}{x} = \\dfrac{2}{x} - e^{-x+1}$. Or $\\lim_{x \\to -\\infty} \\dfrac{2}{x} = 0$ et $\\lim_{x \\to -\\infty} e^{-x+1} = +\\infty$, d'où $\\lim_{x \\to -\\infty} \\dfrac{f(x)}{x} = -\\infty$.\\n\\conclusion $(C)$ admet une branche parabolique de direction l'axe des ordonnées $(Oy)$ au voisinage de $-\\infty$.",
+              "points": 0.75
             }
           ]
         },
@@ -269,13 +321,17 @@
               "id": "3a",
               "content": "Montrer que pour tout $x$ de $\\mathbb{R}$ : $f'(x) = (x - 1)e^{-x+1}$.",
               "bareme": 0.5,
-              "hint": "Appliquez la formule de la dérivée d'un produit $(u \\cdot v)'$ pour le terme $xe^{-x+1}$. N'oubliez pas la dérivée de l'exposant."
+              "hint": "Appliquez la formule de la dérivée d'un produit $(u \\cdot v)'$ pour le terme $xe^{-x+1}$. N'oubliez pas la dérivée de l'exposant.",
+              "correction": "\\method Dériver $f$ sur $\\mathbb{R}$ à l'aide de la formule du produit.\\n\\step{Calcul} Pour tout $x \\in \\mathbb{R}$, $f'(x) = -\\left(1 \\cdot e^{-x+1} + x(-e^{-x+1})\\right) = (x - 1)e^{-x+1}$.\\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $f'(x) = (x - 1)e^{-x+1}$.",
+              "points": 0.5
             },
             {
               "id": "3b",
               "content": "Dresser le tableau de variations de la fonction $f$.",
               "bareme": 0.5,
-              "hint": "L'exponentielle étant toujours positive, le signe de la dérivée ne dépend que de $(x-1)$. Déduisez-en les intervalles de monotonie et incluez les limites calculées précédemment.\\n\\n$$\\begin{array}{|c|lcccr|}\\hline x & -\\infty & & 1 & & +\\infty \\\\\\\\ \\hline f'(x) & & - & 0 & + & \\\\\\\\ \\hline f & +\\infty & \\searrow & 1 & \\nearrow & 2 \\\\\\\\ \\hline \\end{array}$$"
+              "hint": "L'exponentielle étant toujours positive, le signe de la dérivée ne dépend que de $(x-1)$. Déduisez-en les intervalles de monotonie et incluez les limites calculées précédemment.",
+              "correction": "\\method Étudier le signe de $f'(x) = (x - 1)e^{-x+1}$.\\n\\step{Signe} Comme $e^{-x+1} > 0$, $f'(x)$ a le même signe que $x - 1$ : négatif sur $]-\\infty, 1[$ et positif sur $]1, +\\infty[$, avec $f(1) = 2 - 1 \\cdot e^0 = 1$.\\n\\step{Tableau de variations}\\n$$\\begin{array}{|c|lcccr|}\\hline x & -\\infty & & 1 & & +\\infty \\\\ \\hline f'(x) & & - & 0 & + & \\\\ \\hline f(x) & +\\infty & \\searrow & 1 & \\nearrow & 2 \\\\ \\hline \\end{array}$$\\n\\conclusion $f$ est décroissante sur $]-\\infty, 1]$ et croissante sur $[1, +\\infty[$.",
+              "points": 0.5
             }
           ]
         },
@@ -287,13 +343,17 @@
               "id": "4a",
               "content": "Calculer $f''(x)$ pour tout $x$ de $\\mathbb{R}$.",
               "bareme": 0.5,
-              "hint": "Dérivez à nouveau $f'(x)$ en utilisant la règle de dérivation d'un produit sur l'expression $(x - 1)e^{-x+1}$."
+              "hint": "Dérivez à nouveau $f'(x)$ en utilisant la règle de dérivation d'un produit sur l'expression $(x - 1)e^{-x+1}$.",
+              "correction": "\\method Dériver $f'$ sur $\\mathbb{R}$.\\n\\step{Calcul} $f''(x) = 1 \\cdot e^{-x+1} + (x - 1)(-e^{-x+1}) = (1 - x + 1)e^{-x+1} = (2 - x)e^{-x+1}$.\\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $f''(x) = (2 - x)e^{-x+1}$.",
+              "points": 0.5
             },
             {
               "id": "4b",
               "content": "Montrer que la courbe $(C)$ admet un point d'inflexion d'abscisse 2.",
               "bareme": 0.5,
-              "hint": "Cherchez la valeur pour laquelle $f''(x) = 0$ et vérifiez que la dérivée seconde change de signe de part et d'autre de cette abscisse."
+              "hint": "Cherchez la valeur pour laquelle $f''(x) = 0$ et vérifiez que la dérivée seconde change de signe de part et d'autre de cette abscisse.",
+              "correction": "\\method Étudier l'annulation et le changement de signe de $f''(x)$.\\n\\step{Signe de $f''$} Comme $e^{-x+1} > 0$, $f''(x) = 0 \\iff x = 2$. De plus, $f''(x) > 0$ pour $x < 2$ et $f''(x) < 0$ pour $x > 2$.\\n\\conclusion $f''$ s'annule et change de signe en $x = 2$, donc $(C)$ admet un point d'inflexion d'abscisse $2$ (de coordonnées $(2, 2 - 2e^{-1})$).",
+              "points": 0.5
             }
           ]
         },
@@ -301,13 +361,17 @@
           "id": "q5",
           "content": "Construire la courbe $(C)$ dans le repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$ (on prend : $f(2) \\simeq 1,25$).",
           "bareme": 1,
-          "hint": "Tracez l'asymptote horizontale $y=2$ en $+\\infty$. Placez le point minimum en $(1, 1)$ avec sa tangente horizontale, positionnez le point d'inflexion, et respectez la direction de la branche parabolique en $-\\infty$."
+          "hint": "Tracez l'asymptote horizontale $y=2$ en $+\\infty$. Placez le point minimum en $(1, 1)$ avec sa tangente horizontale, positionnez le point d'inflexion, et respectez la direction de la branche parabolique en $-\\infty$.",
+          "correction": "\\method Utiliser les asymptotes, extremums et points remarquables pour tracer $(C)$.\\n\\step{Éléments graphiques} Placer $(0, 2)$, le minimum $(1, 1)$ à tangente horizontale, le point d'inflexion $(2\\,; 1,25)$, tracer l'asymptote horizontale $y = 2$ en $+\\infty$ et la branche parabolique de direction $(Oy)$ en $-\\infty$.\\n\\conclusion $(C)$ décroît de $+\\infty$ jusqu'à $(1,1)$ puis croît vers l'asymptote $y = 2$ en s'infléchissant en $(2\\,; 1,25)$.",
+          "points": 1
         },
         {
           "id": "q6",
           "content": "Déterminer la valeur minimale de la fonction $f$ et en déduire que pour tout $x$ de $\\mathbb{R}, e^{x-1} \\geq x$.",
-          "bareme": 0.5,
-          "hint": "Lisez le minimum global dans le tableau de variations, ce qui donne $f(x) \\geq 1$. Remplacez $f(x)$ par son expression, manipulez l'inégalité et divisez par l'exponentielle pour retrouver l'expression demandée."
+          "bareme": 1,
+          "hint": "Lisez le minimum global dans le tableau de variations, ce qui donne $f(x) \\geq 1$. Remplacez $f(x)$ par son expression, manipulez l'inégalité et divisez par l'exponentielle pour retrouver l'expression demandée.",
+          "correction": "\\method Lire le minimum de $f$ sur $\\mathbb{R}$ puis isoler $e^{x-1}$.\\n\\step{Minimum} D'après le tableau de variations, le minimum de $f$ sur $\\mathbb{R}$ est $f(1) = 1$.\\n\\step{Inégalité} Pour tout $x \\in \\mathbb{R}$, $f(x) \\geq 1 \\iff 2 - xe^{-x+1} \\geq 1 \\iff xe^{-(x-1)} \\leq 1$. En multipliant par $e^{x-1} > 0$, on obtient $x \\leq e^{x-1}$.\\n\\conclusion La valeur minimale est $1$, et pour tout $x \\in \\mathbb{R}$, $e^{x-1} \\geq x$.",
+          "points": 1
         },
         {
           "id": "q7",
@@ -317,13 +381,17 @@
               "id": "7a",
               "content": "En utilisant une intégration par parties, calculer : $\\displaystyle\\int_0^2 xe^{-x} dx$.",
               "bareme": 0.5,
-              "hint": "Posez $u(x) = x$ et $v'(x) = e^{-x}$. La dérivée de $u$ étant $1$, l'intégrale résiduelle sera l'intégrale de $-e^{-x}$, qui se calcule directement."
+              "hint": "Posez $u(x) = x$ et $v'(x) = e^{-x}$. La dérivée de $u$ étant $1$, l'intégrale résiduelle sera l'intégrale de $-e^{-x}$, qui se calcule directement.",
+              "correction": "\\method Poser $u(x) = x$ et $v'(x) = e^{-x}$, d'où $u'(x) = 1$ et $v(x) = -e^{-x}$.\\n\\step{IPP} $\\displaystyle\\int_0^2 xe^{-x}\\,dx = \\left[-xe^{-x}\\right]_0^2 + \\int_0^2 e^{-x}\\,dx = -2e^{-2} + \\left[-e^{-x}\\right]_0^2 = -2e^{-2} - e^{-2} + 1 = 1 - 3e^{-2}$.\\n\\conclusion $\\displaystyle\\int_0^2 xe^{-x}\\,dx = 1 - 3e^{-2}$.",
+              "points": 0.5
             },
             {
               "id": "7b",
               "content": "En déduire que $\\displaystyle\\int_0^2 f(x) dx = 4 - e + 3e^{-1}$.",
               "bareme": 0.5,
-              "hint": "Séparez l'intégrale de $f(x)$ en deux par linéarité. Pour le second terme, extrayez la constante $e$ de l'exponentielle afin d'utiliser le résultat exact de la question 7a."
+              "hint": "Séparez l'intégrale de $f(x)$ en deux par linéarité. Pour le second terme, extrayez la constante $e$ de l'exponentielle afin d'utiliser le résultat exact de la question 7a.",
+              "correction": "\\method Utiliser la linéarité et $e^{-x+1} = e \\cdot e^{-x}$.\\n\\step{Calcul} $\\displaystyle\\int_0^2 f(x)\\,dx = \\int_0^2 2\\,dx - e\\int_0^2 xe^{-x}\\,dx = [2x]_0^2 - e(1 - 3e^{-2}) = 4 - e + 3e^{-1}$.\\n\\conclusion $\\displaystyle\\int_0^2 f(x)\\,dx = 4 - e + 3e^{-1}$.",
+              "points": 0.5
             }
           ]
         },
@@ -335,19 +403,25 @@
               "id": "8a",
               "content": "Montrer que $g$ admet une fonction réciproque $g^{-1}$ définie sur un intervalle $J$ à déterminer.",
               "bareme": 0.5,
-              "hint": "Justifiez que $g$ est continue et strictement monotone (décroissante) sur cet intervalle spécifique. L'intervalle $J$ correspond aux bornes des limites ou images trouvées dans le tableau de variations."
+              "hint": "Justifiez que $g$ est continue et strictement monotone (décroissante) sur cet intervalle spécifique. L'intervalle $J$ correspond aux bornes des limites ou images trouvées dans le tableau de variations.",
+              "correction": "\\method Appliquer le théorème de la bijection sur $]-\\infty, 1]$.\\n\\step{Bijection} $g$ est continue et strictement décroissante sur $]-\\infty, 1]$.\\n\\step{Intervalle image} $J = g(]-\\infty, 1]) = \\left[g(1), \\lim_{x \\to -\\infty} g(x)\\right[ = [1, +\\infty[$.\\n\\conclusion $g$ admet une fonction réciproque $g^{-1}$ définie sur $J = [1, +\\infty[$.",
+              "points": 0.5
             },
             {
               "id": "8b",
               "content": "Construire la courbe représentative de $g^{-1}$ dans le même repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$.",
               "bareme": 0.5,
-              "hint": "La courbe de la fonction réciproque est le symétrique de la portion correspondante de la courbe $(C)$ par rapport à la première bissectrice, d'équation $y = x$."
+              "hint": "La courbe de la fonction réciproque est le symétrique de la portion correspondante de la courbe $(C)$ par rapport à la première bissectrice, d'équation $y = x$.",
+              "correction": "\\method Utiliser la symétrie par rapport à la droite $y = x$.\\n\\step{Tracé} $(C_{g^{-1}})$ est la symétrique par rapport à $(D) : y = x$ de la branche de $(C)$ correspondant à $x \\in ]-\\infty, 1]$ : elle part de $(1, 1)$ avec une demi-tangente verticale dirigée vers le bas, passe par $(2, 0)$ et décroît vers $-\\infty$.\\n\\conclusion $(C_{g^{-1}})$ est obtenue par symétrie de la branche $x \\leq 1$ de $(C)$ par rapport à $y = x$.",
+              "points": 0.5
             },
             {
               "id": "8c",
               "content": "A partir de la courbe représentative de $g^{-1}$, déterminer $\\lim_{x \\to +\\infty} \\dfrac{g^{-1}(x)}{x}$.",
               "bareme": 0.25,
-              "hint": "Observez graphiquement l'allure de la courbe de $g^{-1}$ en $+\\infty$. C'est le symétrique de la branche parabolique de $f$ en $-\\infty$ (de direction $Oy$), elle aura donc une direction parabolique liée à l'axe des abscisses."
+              "hint": "Observez graphiquement l'allure de la courbe de $g^{-1}$ en $+\\infty$. C'est le symétrique de la branche parabolique de $f$ en $-\\infty$ (de direction $Oy$), elle aura donc une direction parabolique liée à l'axe des abscisses.",
+              "correction": "\\method Interpréter la symétrie des branches infinies par rapport à $y = x$.\\n\\step{Analyse graphique} La courbe $(C)$ présente en $-\\infty$ une branche parabolique de direction $(Oy)$ ; par symétrie par rapport à $y = x$, $(C_{g^{-1}})$ présente en $+\\infty$ une branche parabolique de direction $(Ox)$.\\n\\conclusion $\\lim_{x \\to +\\infty} \\dfrac{g^{-1}(x)}{x} = 0$.",
+              "points": 0.25
             }
           ]
         }

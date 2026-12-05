@@ -1,0 +1,543 @@
+{
+  "id": "nat-sm-2023-r",
+  "title": "Examen National 2023 — Session Rattrapage",
+  "type": "national",
+  "year": 2023,
+  "session": "rattrapage",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2023r-ex1",
+      "number": 1,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 10,
+      "topic": "Problème d'analyse — Famille f_n(x) = √(x)(ln x)^n, suites (u_n) et (x_n), double IPP et volume de révolution",
+      "context": "Étude d'une famille de fonctions dépendant d'un entier $n \\ge 1$, de suites associées et d'un volume de révolution autour de l'axe des abscisses.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Pour tout entier naturel non nul $n$, on considère la fonction $f_n$ définie sur $I = [0, +\\infty[$ par $f_n(0) = 0$ et $(\\forall x \\in ]0, +\\infty[) ; \\; f_n(x) = \\sqrt{x}(\\ln x)^n$. Soit $(C_n)$ sa courbe représentative dans un repère orthonormé $(O, \\vec{i}, \\vec{j})$."
+        },
+        {
+          "id": "q1",
+          "content": "Limites aux bornes et branches infinies :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Vérifier que $(\\forall x \\in ]0, +\\infty[) ; \\; \\sqrt{x}(\\ln x)^n = \\left(2n x^{\\frac{1}{2n}} \\ln\\left(x^{\\frac{1}{2n}}\\right)\\right)^n$, et en déduire que $f_n$ est continue à droite en $0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $\\ln\\left(x^{\\frac{1}{2n}}\\right) = \\dfrac{1}{2n}\\ln x$ et $\\left(x^{\\frac{1}{2n}}\\right)^n = x^{\\frac{1}{2}} = \\sqrt{x}$, puis posez $t = x^{\\frac{1}{2n}} \\to 0^+$ quand $x \\to 0^+$.",
+              "correction": "\\method Transformer l'écriture avec les propriétés de $\\ln$ puis utiliser $\\lim_{t \\to 0^+} t\\ln t = 0$.\n\\step{Pour $x > 0$, $\\left(2n x^{\\frac{1}{2n}}\\ln\\left(x^{\\frac{1}{2n}}\\right)\\right)^n = \\left(2n x^{\\frac{1}{2n}} \\cdot \\dfrac{1}{2n}\\ln x\\right)^n = x^{\\frac{n}{2n}}(\\ln x)^n = \\sqrt{x}(\\ln x)^n = f_n(x)$.}\n\\step{Quand $x \\to 0^+$, $t = x^{\\frac{1}{2n}} \\to 0^+$, donc $\\lim_{x \\to 0^+} t\\ln t = 0$, et par suite $\\lim_{x \\to 0^+} f_n(x) = (2n \\cdot 0)^n = 0 = f_n(0)$.}\n\\conclusion $f_n$ est continue à droite en $0$."
+            },
+            {
+              "id": "1b",
+              "content": "Calculer $\\lim_{x \\to +\\infty} f_n(x)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "En $+\\infty$, $\\sqrt{x} \\to +\\infty$ et $(\\ln x)^n \\to +\\infty$ (produit sans indétermination).",
+              "correction": "\\method Calculer directement la limite d'un produit en $+\\infty$.\n\\step{Comme $\\lim_{x \\to +\\infty} \\sqrt{x} = +\\infty$ et $\\lim_{x \\to +\\infty} \\ln x = +\\infty$ avec $n \\ge 1$, on a $\\lim_{x \\to +\\infty} \\sqrt{x}(\\ln x)^n = +\\infty$.}\n\\conclusion $\\lim_{x \\to +\\infty} f_n(x) = +\\infty$."
+            },
+            {
+              "id": "1c",
+              "content": "Vérifier que $(\\forall x \\in ]0, +\\infty[) ; \\; \\dfrac{f_n(x)}{x} = \\left(2n \\dfrac{\\ln\\left(x^{\\frac{1}{2n}}\\right)}{x^{\\frac{1}{2n}}}\\right)^n$, en déduire $\\lim_{x \\to +\\infty} \\dfrac{f_n(x)}{x}$ puis interpréter graphiquement le résultat obtenu.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Écrivez $\\dfrac{\\sqrt{x}}{x} = x^{-\\frac{1}{2}} = \\left(x^{-\\frac{1}{2n}}\\right)^n$, puis posez $t = x^{\\frac{1}{2n}} \\to +\\infty$ pour utiliser $\\lim_{t \\to +\\infty} \\dfrac{\\ln t}{t} = 0$.",
+              "correction": "\\method Transformer $\\dfrac{f_n(x)}{x}$ en puissance $n$-ième et appliquer la croissance comparée.\n\\step{Pour $x > 0$, $\\dfrac{f_n(x)}{x} = x^{-\\frac{1}{2}}(\\ln x)^n = \\left(x^{-\\frac{1}{2n}}\\cdot 2n\\ln\\left(x^{\\frac{1}{2n}}\\right)\\right)^n = \\left(2n\\dfrac{\\ln\\left(x^{\\frac{1}{2n}}\\right)}{x^{\\frac{1}{2n}}}\\right)^n$.}\n\\step{Lorsque $x \\to +\\infty$, $t = x^{\\frac{1}{2n}} \\to +\\infty$, donc $\\lim_{t \\to +\\infty} \\dfrac{\\ln t}{t} = 0$ et par suite $\\lim_{x \\to +\\infty} \\dfrac{f_n(x)}{x} = 0$.}\n\\conclusion $(C_n)$ admet en $+\\infty$ une branche parabolique de direction l'axe des abscisses."
+            },
+            {
+              "id": "1d",
+              "content": "Calculer, suivant la parité de $n$, $\\lim_{x \\to 0^+} \\dfrac{f_n(x)}{x}$ puis interpréter graphiquement le résultat obtenu.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $\\dfrac{f_n(x)}{x} = \\dfrac{(\\ln x)^n}{\\sqrt{x}}$ et distinguez $n$ pair ($(\\ln x)^n \\to +\\infty$) de $n$ impair ($(\\ln x)^n \\to -\\infty$).",
+              "correction": "\\method Étudier $\\dfrac{(\\ln x)^n}{\\sqrt{x}}$ en $0^+$ selon la parité de $n$.\n\\step{Pour $x > 0$, $\\dfrac{f_n(x) - f_n(0)}{x - 0} = \\dfrac{(\\ln x)^n}{\\sqrt{x}}$. Lorsque $x \\to 0^+$, $\\sqrt{x} \\to 0^+$ et $\\ln x \\to -\\infty$.}\n\\step{Si $n$ est pair, $(\\ln x)^n \\to +\\infty$, donc $\\lim_{x \\to 0^+} \\dfrac{f_n(x)}{x} = +\\infty$ ; si $n$ est impair, $(\\ln x)^n \\to -\\infty$, donc $\\lim_{x \\to 0^+} \\dfrac{f_n(x)}{x} = -\\infty$.}\n\\conclusion Dans les deux cas, $f_n$ n'est pas dérivable à droite en $0$ et $(C_n)$ admet en $O(0, 0)$ une demi-tangente verticale (dirigée vers le haut si $n$ est pair, vers le bas si $n$ est impair)."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Dérivée, variations et point d'inflexion :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $f_n$ est dérivable sur $]0, +\\infty[$ et que : $(\\forall x \\in ]0, +\\infty[) ; \\; f_n'(x) = \\dfrac{1}{2\\sqrt{x}}(\\ln x)^{n-1}(2n + \\ln x)$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Dérivez le produit $\\sqrt{x} \\cdot (\\ln x)^n$ et mettez $\\dfrac{1}{2\\sqrt{x}}(\\ln x)^{n-1}$ en facteur.",
+              "correction": "\\method Justifier la dérivabilité et dériver le produit $\\sqrt{x}(\\ln x)^n$.\n\\step{Sur $]0, +\\infty[$, $\\sqrt{\\cdot}$ et $(\\ln)^n$ sont dérivables, donc $f_n$ est dérivable sur $]0, +\\infty[$.}\n\\step{Pour tout $x > 0$, $f_n'(x) = \\dfrac{1}{2\\sqrt{x}}(\\ln x)^n + \\sqrt{x}\\cdot n\\cdot\\dfrac{1}{x}(\\ln x)^{n-1} = \\dfrac{1}{2\\sqrt{x}}(\\ln x)^{n-1}(\\ln x + 2n)$.}\n\\conclusion $(\\forall x \\in ]0, +\\infty[),\\; f_n'(x) = \\dfrac{1}{2\\sqrt{x}}(\\ln x)^{n-1}(2n + \\ln x)$."
+            },
+            {
+              "id": "2b",
+              "content": "Vérifier que pour tout $n \\ge 2$, $f_n'(x) = 0 \\iff x = 1 \\text{ ou } x = e^{-2n}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Comme $n - 1 \\ge 1$ et $\\dfrac{1}{2\\sqrt{x}} > 0$, annulez chacun des facteurs $(\\ln x)^{n-1}$ et $2n + \\ln x$.",
+              "correction": "\\method Résoudre l'équation produit $f_n'(x) = 0$ pour $n \\ge 2$.\n\\step{Pour $n \\ge 2$ et $x > 0$, $n - 1 \\ge 1$ et $\\dfrac{1}{2\\sqrt{x}} > 0$, donc $f_n'(x) = 0 \\iff \\ln x = 0$ ou $\\ln x = -2n \\iff x = 1$ ou $x = e^{-2n}$.}\n\\conclusion Pour tout $n \\ge 2$, $f_n'(x) = 0 \\iff x = 1 \\text{ ou } x = e^{-2n}$."
+            },
+            {
+              "id": "2c",
+              "content": "Étudier, suivant la parité de $n$, le sens de variation de $f_n$ et donner son tableau de variations.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Distinguez $n = 1$, $n \\ge 2$ pair (où $(\\ln x)^{n-1}$ change de signe en $1$) et $n \\ge 3$ impair (où $(\\ln x)^{n-1} \\ge 0$ et seul $2n + \\ln x$ change de signe en $e^{-2n}$).",
+              "correction": "\\method Étudier le signe de $f_n'(x)$ selon $n = 1$, $n \\ge 2$ pair ou $n \\ge 3$ impair.\n\\step{Si $n = 1$ : $f_1'(x) = \\dfrac{2 + \\ln x}{2\\sqrt{x}}$ s'annule en $e^{-2}$ ($< 0$ sur $]0, e^{-2}[$ et $> 0$ sur $]e^{-2}, +\\infty[$), avec $f_1(e^{-2}) = -\\dfrac{2}{e}$. $$\\begin{array}{c|ccccc} x & 0 & & e^{-2} & & +\\infty \\\\ \\hline f_1'(x) & & - & 0 & + & \\\\ \\hline f_1(x) & 0 & \\searrow & -\\frac{2}{e} & \\nearrow & +\\infty \\end{array}$$}\n\\step{Si $n \\ge 2$ est pair : $n - 1$ est impair, donc $(\\ln x)^{n-1}$ est négatif sur $]0, 1[$ et positif sur $]1, +\\infty[$, tandis que $2n + \\ln x$ est négatif sur $]0, e^{-2n}[$ et positif sur $]e^{-2n}, +\\infty[$. Ainsi $f_n$ est croissante sur $[0, e^{-2n}]$, décroissante sur $[e^{-2n}, 1]$ et croissante sur $[1, +\\infty[$, avec $f_n(e^{-2n}) = (2n)^n e^{-n}$ et $f_n(1) = 0$. $$\\begin{array}{c|ccccccc} x & 0 & & e^{-2n} & & 1 & & +\\infty \\\\ \\hline f_n'(x) & & + & 0 & - & 0 & + & \\\\ \\hline f_n(x) & 0 & \\nearrow & (2n)^n e^{-n} & \\searrow & 0 & \\nearrow & +\\infty \\end{array}$$}\n\\step{Si $n \\ge 3$ est impair : $n - 1$ est pair, donc $(\\ln x)^{n-1} \\ge 0$ sur $]0, +\\infty[$, et $f_n'(x)$ a le signe de $2n + \\ln x$ (nul en $1$ sans changer de signe) : $f_n$ est décroissante sur $[0, e^{-2n}]$ et croissante sur $[e^{-2n}, +\\infty[$, avec $f_n(e^{-2n}) = -(2n)^n e^{-n}$. $$\\begin{array}{c|ccccccc} x & 0 & & e^{-2n} & & 1 & & +\\infty \\\\ \\hline f_n'(x) & & - & 0 & + & 0 & + & \\\\ \\hline f_n(x) & 0 & \\searrow & -(2n)^n e^{-n} & \\nearrow & 0 & \\nearrow & +\\infty \\end{array}$$}\n\\conclusion Les variations et tableaux de $f_n$ sont établis pour tout $n \\ge 1$."
+            },
+            {
+              "id": "2d",
+              "content": "Montrer que si $n$ est impair et $n \\ge 3$, alors le point d'abscisse $1$ est un point d'inflexion de $(C_n)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "D'après 2.c), pour $n \\ge 3$ impair, $f_n'(x) \\ge 0$ au voisinage de $1$ et $f_n'(1) = 0$ : la tangente horizontale traverse la courbe (ou calculez $f_n''(x)$ qui contient $(\\ln x)^{n-2}$ de puissance impaire).",
+              "correction": "\\method Utiliser les variations de $f_n$ autour de $1$ (ou la dérivée seconde $f_n''$).\n\\step{Pour $n \\ge 3$ impair, $f_n'(1) = 0$ et $f_n'$ est positive sur $]e^{-2n}, +\\infty[$ tout en s'annulant en $x = 1$ ; ainsi $f_n'$ atteint un minimum local en $1$, donc $f_n''$ s'annule et change de signe en $x = 1$ (ou encore $f_n(x) < 0$ pour $x \\in ]0, 1[$ et $f_n(x) > 0$ pour $x > 1$, donc la tangente horizontale $y = 0$ traverse $(C_n)$ en $(1, 0)$).}\n\\conclusion Le point $(1, 0)$ est un point d'inflexion de $(C_n)$."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Étude de la suite $u_n = f_n(\\beta)$ et de la suite implicite $(x_n)$ solution de $f_n(x) = 1$ sur $]1, e[$."
+        },
+        {
+          "id": "qb1",
+          "content": "Soit $\\beta \\in ]1, e[$ un réel fixé. On considère la suite $(u_n)_{n \\ge 1}$ définie par $(\\forall n \\in \\mathbb{N}^*) ; \\; u_n = f_n(\\beta)$.",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}^*) ; \\; 0 < u_n < \\sqrt{e}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Encadrez $1 < \\sqrt{\\beta} < \\sqrt{e}$ et $0 < \\ln \\beta < 1$ pour $\\beta \\in ]1, e[$.",
+              "correction": "\\method Encadrer $\\sqrt{\\beta}$ et $(\\ln\\beta)^n$ pour $\\beta \\in ]1, e[$.\n\\step{Comme $1 < \\beta < e$, on a $1 < \\sqrt{\\beta} < \\sqrt{e}$ et $0 < \\ln\\beta < 1$, donc $0 < (\\ln\\beta)^n < 1$ pour tout $n \\ge 1$.}\n\\step{Par produit de termes strictement positifs, $0 < \\sqrt{\\beta}(\\ln\\beta)^n < \\sqrt{e}$.}\n\\conclusion $(\\forall n \\in \\mathbb{N}^*),\\; 0 < u_n < \\sqrt{e}$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que la suite $(u_n)_{n \\ge 1}$ est décroissante.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $u_{n+1} - u_n = \\sqrt{\\beta}(\\ln\\beta)^n(\\ln\\beta - 1)$ et utilisez $0 < \\ln\\beta < 1$.",
+              "correction": "\\method Étudier le signe de $u_{n+1} - u_n$.\n\\step{Pour tout $n \\ge 1$, $u_{n+1} - u_n = \\sqrt{\\beta}(\\ln\\beta)^n(\\ln\\beta - 1) < 0$ car $\\sqrt{\\beta} > 0$, $(\\ln\\beta)^n > 0$ et $\\ln\\beta - 1 < 0$.}\n\\conclusion La suite $(u_n)_{n \\ge 1}$ est (strictement) décroissante."
+            },
+            {
+              "id": "1c",
+              "content": "Déterminer $\\lim_{n \\to +\\infty} u_n$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez le fait que $(u_n)$ est une suite géométrique de raison $q = \\ln\\beta \\in ]0, 1[$.",
+              "correction": "\\method Utiliser la limite de la suite géométrique $(\\ln\\beta)^n$.\n\\step{Comme $0 < \\ln\\beta < 1$, $\\lim_{n \\to +\\infty} (\\ln\\beta)^n = 0$, d'où $\\lim_{n \\to +\\infty} u_n = \\sqrt{\\beta} \\cdot 0 = 0$.}\n\\conclusion $\\lim_{n \\to +\\infty} u_n = 0$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "Existence et convergence de $(x_n)_{n \\ge 1}$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que pour tout entier $n \\ge 1$, il existe un unique réel $x_n \\in ]1, e[$ tel que $f_n(x_n) = 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez le théorème de la bijection (ou TVI) à $f_n$ sur $[1, e]$, sachant que $f_n$ y est strictement croissante avec $f_n(1) = 0$ et $f_n(e) = \\sqrt{e} > 1$.",
+              "correction": "\\method Appliquer le TVI et la stricte croissance de $f_n$ sur $[1, e]$.\n\\step{D'après I.2.c), pour tout $n \\ge 1$, $f_n$ est continue et strictement croissante sur $[1, e]$ (car $e^{-2n} < 1$).}\n\\step{De plus, $f_n(1) = 0 < 1$ et $f_n(e) = \\sqrt{e} > 1$.}\n\\conclusion D'après le TVI, il existe un unique réel $x_n \\in ]1, e[$ tel que $f_n(x_n) = 1$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que la suite $(x_n)_{n \\ge 1}$ est croissante, et en déduire qu'elle est convergente.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Calculez $f_{n+1}(x_n) = f_n(x_n)\\ln x_n = \\ln x_n < 1 = f_{n+1}(x_{n+1})$, puis utilisez la stricte croissance de $f_{n+1}$ sur $[1, e]$ et le majorant $e$.",
+              "correction": "\\method Comparer $f_{n+1}(x_n)$ et $f_{n+1}(x_{n+1})$ puis conclure avec le majorant $e$.\n\\step{Pour tout $n \\ge 1$, $x_n \\in ]1, e[$ donc $0 < \\ln x_n < 1$, et $f_{n+1}(x_n) = \\sqrt{x_n}(\\ln x_n)^{n+1} = f_n(x_n)\\ln x_n = \\ln x_n < 1 = f_{n+1}(x_{n+1})$.}\n\\step{Comme $f_{n+1}$ est strictement croissante sur $[1, e]$, on en déduit $x_n < x_{n+1}$.}\n\\step{La suite $(x_n)_{n \\ge 1}$ est croissante et majorée par $e$, donc convergente.}\n\\conclusion $(x_n)_{n \\ge 1}$ est croissante et convergente."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "On pose $\\ell = \\lim_{n \\to +\\infty} x_n$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $1 < \\ell \\le e$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez la croissance de $(x_n)$ et $x_1 \\in ]1, e[$ : $(\\forall n \\ge 1),\\; 1 < x_1 \\le x_n < e$, puis passez à la limite.",
+              "correction": "\\method Encadrer $x_n$ entre $x_1$ et $e$ puis passer à la limite.\n\\step{Comme $(x_n)_{n \\ge 1}$ est croissante et $1 < x_1 < e$, on a $(\\forall n \\ge 1),\\; 1 < x_1 \\le x_n < e$.}\n\\step{En passant à la limite lorsque $n \\to +\\infty$, on obtient $1 < x_1 \\le \\ell \\le e$.}\n\\conclusion $1 < \\ell \\le e$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que $\\lim_{n \\to +\\infty} (\\ln x_n)^n = \\dfrac{1}{\\sqrt{\\ell}}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Tirez $(\\ln x_n)^n = \\dfrac{1}{\\sqrt{x_n}}$ de l'équation $f_n(x_n) = 1$, puis passez à la limite.",
+              "correction": "\\method Isoler $(\\ln x_n)^n$ dans $f_n(x_n) = 1$.\n\\step{Pour tout $n \\ge 1$, $\\sqrt{x_n}(\\ln x_n)^n = 1 \\implies (\\ln x_n)^n = \\dfrac{1}{\\sqrt{x_n}}$.}\n\\step{Comme $\\lim_{n \\to +\\infty} x_n = \\ell > 1$, par continuité de $\\sqrt{\\cdot}$ en $\\ell$, on obtient $\\lim_{n \\to +\\infty} (\\ln x_n)^n = \\dfrac{1}{\\sqrt{\\ell}}$.}\n\\conclusion $\\lim_{n \\to +\\infty} (\\ln x_n)^n = \\dfrac{1}{\\sqrt{\\ell}}$."
+            },
+            {
+              "id": "3c",
+              "content": "Montrer que si $\\ell < e$, alors $\\lim_{n \\to +\\infty} n\\ln(\\ln x_n) = -\\infty$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Si $1 < \\ell < e$, alors $0 < \\ln\\ell < 1$, donc $\\lim_{n \\to +\\infty} \\ln(\\ln x_n) = \\ln(\\ln\\ell) < 0$.",
+              "correction": "\\method Calculer la limite de $\\ln(\\ln x_n)$ lorsque $1 < \\ell < e$.\n\\step{Si $\\ell < e$, comme $\\ell > 1$, on a $0 < \\ln\\ell < 1$, donc $\\ln(\\ln\\ell) < 0$.}\n\\step{Par continuité, $\\lim_{n \\to +\\infty} \\ln(\\ln x_n) = \\ln(\\ln\\ell) < 0$, et puisque $\\lim_{n \\to +\\infty} n = +\\infty$, on obtient $\\lim_{n \\to +\\infty} n\\ln(\\ln x_n) = -\\infty$.}\n\\conclusion Si $\\ell < e$, alors $\\lim_{n \\to +\\infty} n\\ln(\\ln x_n) = -\\infty$."
+            },
+            {
+              "id": "3d",
+              "content": "En déduire la valeur de $\\ell$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Écrivez $(\\ln x_n)^n = e^{n\\ln(\\ln x_n)}$ : si $\\ell < e$, cette quantité tendrait vers $0$, ce qui contredirait $\\dfrac{1}{\\sqrt{\\ell}} > 0$ de 3.b).",
+              "correction": "\\method Raisonner par l'absurde en utilisant 3.b) et 3.c).\n\\step{Si l'on avait $\\ell < e$, alors d'après 3.c), $\\lim_{n \\to +\\infty} (\\ln x_n)^n = \\lim_{n \\to +\\infty} e^{n\\ln(\\ln x_n)} = 0$, ce qui contredit $\\lim_{n \\to +\\infty} (\\ln x_n)^n = \\dfrac{1}{\\sqrt{\\ell}} > 0$.}\n\\step{D'après 3.a), on a donc nécessairement $\\ell = e$.}\n\\conclusion $\\ell = e$."
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "partie",
+          "title": "Partie III",
+          "content": "On pose pour tout $x \\in I$, $F(x) = \\displaystyle\\int_x^1 (f_1(t))^2 \\, dt$."
+        },
+        {
+          "id": "qc1",
+          "content": "Continuité et expression explicite de $F(x)$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que la fonction $F$ est continue sur $I$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Montrez que $t \\mapsto (f_1(t))^2$ est continue sur $I = [0, +\\infty[$, donc sa primitive $F$ s'annulant en $1$ est dérivable (et par suite continue) sur $I$.",
+              "correction": "\\method Utiliser la dérivabilité de la primitive d'une fonction continue sur $I$.\n\\step{D'après I.1.a), $f_1$ est continue sur $I = [0, +\\infty[$, donc $t \\mapsto (f_1(t))^2$ l'est aussi.}\n\\step{Ainsi, $F(x) = -\\displaystyle\\int_1^x (f_1(t))^2\\,dt$ est dérivable sur $I$, donc continue sur $I$.}\n\\conclusion $F$ est continue sur $I$."
+            },
+            {
+              "id": "1b",
+              "content": "En utilisant une double intégration par parties, montrer que : $(\\forall x \\in ]0, +\\infty[) ; \\; F(x) = -\\dfrac{x^2}{2}\\ln^2(x) + \\dfrac{x^2}{2}\\ln(x) + \\dfrac{1}{4}(1 - x^2)$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Écrivez $(f_1(t))^2 = t\\ln^2(t)$, intégrez par parties avec $u(t) = \\ln^2 t$ et $v'(t) = t$, puis appliquez une seconde IPP à $\\displaystyle\\int_x^1 t\\ln t\\,dt$ avec $u_1(t) = \\ln t$ et $v_1'(t) = t$.",
+              "correction": "\\method Effectuer deux intégrations par parties successives sur $[x, 1]$ ($x > 0$).\n\\step{Pour $t > 0$, $(f_1(t))^2 = t\\ln^2 t$. Posons $u(t) = \\ln^2 t \\implies u'(t) = \\dfrac{2\\ln t}{t}$ et $v'(t) = t \\implies v(t) = \\dfrac{t^2}{2}$ : $F(x) = \\left[\\dfrac{t^2}{2}\\ln^2 t\\right]_x^1 - \\displaystyle\\int_x^1 t\\ln t\\,dt = -\\dfrac{x^2}{2}\\ln^2 x - \\displaystyle\\int_x^1 t\\ln t\\,dt$.}\n\\step{Pour la seconde intégrale, posons $u_1(t) = \\ln t \\implies u_1'(t) = \\dfrac{1}{t}$ et $v_1'(t) = t \\implies v_1(t) = \\dfrac{t^2}{2}$ : $\\displaystyle\\int_x^1 t\\ln t\\,dt = \\left[\\dfrac{t^2}{2}\\ln t\\right]_x^1 - \\displaystyle\\int_x^1 \\dfrac{t}{2}\\,dt = -\\dfrac{x^2}{2}\\ln x - \\dfrac{1}{4}(1 - x^2)$.}\n\\step{En remplaçant dans $F(x)$, il vient $F(x) = -\\dfrac{x^2}{2}\\ln^2 x + \\dfrac{x^2}{2}\\ln x + \\dfrac{1}{4}(1 - x^2)$.}\n\\conclusion La formule de $F(x)$ est démontrée sur $]0, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "qc2",
+          "content": "Valeur de $F(0)$ et volume de révolution :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Calculer $\\lim_{x \\to 0^+} F(x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $x^2\\ln^2 x = (x\\ln x)^2$ et $x^2\\ln x = x(x\\ln x)$ puis utilisez $\\lim_{x \\to 0^+} x\\ln x = 0$.",
+              "correction": "\\method Utiliser $\\lim_{x \\to 0^+} x\\ln x = 0$ dans l'expression 1.b).\n\\step{On a $\\lim_{x \\to 0^+} x^2\\ln^2 x = \\lim_{x \\to 0^+} (x\\ln x)^2 = 0$, $\\lim_{x \\to 0^+} x^2\\ln x = \\lim_{x \\to 0^+} x(x\\ln x) = 0$ et $\\lim_{x \\to 0^+} \\dfrac{1}{4}(1 - x^2) = \\dfrac{1}{4}$.}\n\\conclusion $\\lim_{x \\to 0^+} F(x) = \\dfrac{1}{4}$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire la valeur de $F(0)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez la continuité de $F$ à droite en $0$ démontrée en 1.a).",
+              "correction": "\\method Utiliser la continuité de $F$ en $0$.\n\\step{D'après 1.a), $F$ est continue à droite en $0$, donc $F(0) = \\lim_{x \\to 0^+} F(x) = \\dfrac{1}{4}$.}\n\\conclusion $F(0) = \\dfrac{1}{4}$."
+            },
+            {
+              "id": "2c",
+              "content": "Calculer, en $\\text{cm}^3$, le volume du solide engendré par la rotation d'un tour complet autour de l'axe des abscisses de la portion de la courbe $(C_1)$ relative à l'intervalle $[0, 1]$ (on prendra $\\Vert{}\\vec{i}\\Vert{} = 1\\text{ cm}$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez la formule $V = \\pi \\displaystyle\\int_0^1 (f_1(t))^2\\,dt \\cdot \\Vert{}\\vec{i}\\Vert{}^3 = \\pi F(0)\\text{ cm}^3$.",
+              "correction": "\\method Appliquer la formule du volume de révolution autour de $(Ox)$.\n\\step{L'unité de volume vaut $1^3 = 1\\text{ cm}^3$, donc $V = \\pi \\displaystyle\\int_0^1 (f_1(t))^2\\,dt = \\pi F(0) = \\dfrac{\\pi}{4}\\text{ cm}^3$.}\n\\conclusion Le volume recherché vaut $\\dfrac{\\pi}{4}\\text{ cm}^3$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2023r-ex2",
+      "number": 2,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Résolution d'un système irrationnel via ℂ et géométrie sur le cercle unité",
+      "context": "Résolution complexe d'un système réel puis propriétés de parallélisme et d'orthogonalité sur le cercle trigonométrique $(U)$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère dans $\\mathbb{R}_+^2$ le système $(S) : \\begin{cases} \\sqrt{x}\\left(1 + \\dfrac{1}{x + y}\\right) = \\dfrac{12}{5} \\\\ \\sqrt{y}\\left(1 - \\dfrac{1}{x + y}\\right) = \\dfrac{4}{5} \\end{cases}$."
+        },
+        {
+          "id": "q1",
+          "content": "Soit $(x, y) \\in \\mathbb{R}_+^2$ une solution de $(S)$. On pose $z = \\sqrt{x} + i\\sqrt{y}$.",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $z + \\dfrac{1}{z} = \\dfrac{12}{5} + \\dfrac{4}{5}i$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Remplacez $\\dfrac{1}{z} = \\dfrac{\\overline{z}}{\\vert{}z\\vert{}^2} = \\dfrac{\\sqrt{x} - i\\sqrt{y}}{x + y}$ puis regroupez parties réelle et imaginaire.",
+              "correction": "\\method Exprimer $\\dfrac{1}{z} = \\dfrac{\\overline{z}}{\\vert{}z\\vert{}^2}$ avec $\\vert{}z\\vert{}^2 = x + y$.\n\\step{Puisque $x + y$ apparaît au dénominateur dans $(S)$, $z \\neq 0$ et $\\dfrac{1}{z} = \\dfrac{\\sqrt{x} - i\\sqrt{y}}{x + y}$.}\n\\step{Donc $z + \\dfrac{1}{z} = \\sqrt{x}\\left(1 + \\dfrac{1}{x + y}\\right) + i\\sqrt{y}\\left(1 - \\dfrac{1}{x + y}\\right) = \\dfrac{12}{5} + \\dfrac{4}{5}i$.}\n\\conclusion $z + \\dfrac{1}{z} = \\dfrac{12}{5} + \\dfrac{4}{5}i$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $z^2 - \\left(\\dfrac{12}{5} + \\dfrac{4}{5}i\\right)z + 1 = 0$, et en déduire les valeurs possibles de $z$ (on remarque que $\\dfrac{28}{25} + \\dfrac{96}{25}i = \\left(\\dfrac{2}{5}(4 + 3i)\\right)^2$).",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Multipliez 1.a) par $z$, calculez le discriminant $\\Delta = \\dfrac{28}{25} + \\dfrac{96}{25}i$, puis écrivez les deux racines.",
+              "correction": "\\method Ramener 1.a) à une équation du second degré et résoudre avec la racine carrée donnée de $\\Delta$.\n\\step{En multipliant $z + \\dfrac{1}{z} = \\dfrac{12}{5} + \\dfrac{4}{5}i$ par $z \\neq 0$, on obtient $z^2 - \\left(\\dfrac{12}{5} + \\dfrac{4}{5}i\\right)z + 1 = 0$.}\n\\step{$\\Delta = \\left(\\dfrac{12 + 4i}{5}\\right)^2 - 4 = \\dfrac{144 - 16 + 96i - 100}{25} = \\dfrac{28}{25} + \\dfrac{96}{25}i = \\left(\\dfrac{2}{5}(4 + 3i)\\right)^2$.}\n\\step{Les racines sont $z_1 = \\dfrac{\\frac{12 + 4i}{5} + \\frac{8 + 6i}{5}}{2} = 2 + i$ et $z_2 = \\dfrac{\\frac{12 + 4i}{5} - \\frac{8 + 6i}{5}}{2} = \\dfrac{2}{5} - \\dfrac{1}{5}i$.}\n\\conclusion Les valeurs possibles de $z$ sont $2 + i$ et $\\dfrac{2}{5} - \\dfrac{1}{5}i$."
+            },
+            {
+              "id": "1c",
+              "content": "En déduire les valeurs du couple $(x, y)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Identifiez $\\operatorname{Re}(z) = \\sqrt{x} \\ge 0$ et $\\operatorname{Im}(z) = \\sqrt{y} \\ge 0$ pour écarter $z_2 = \\dfrac{2}{5} - \\dfrac{1}{5}i$.",
+              "correction": "\\method Ne retenir que les valeurs de $z$ à parties réelle et imaginaire positives ou nulles.\n\\step{Comme $\\sqrt{x} \\ge 0$ et $\\sqrt{y} \\ge 0$, le cas $z = \\dfrac{2}{5} - \\dfrac{1}{5}i$ est exclu (car $-\\dfrac{1}{5} < 0$).}\n\\step{Il reste $z = 2 + i$, ce qui donne $\\sqrt{x} = 2$ et $\\sqrt{y} = 1$, soit $(x, y) = (4, 1)$.}\n\\conclusion La seule valeur possible est $(x, y) = (4, 1)$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Résoudre dans $\\mathbb{R}_+^2$ le système $(S)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez par substitution directe que le couple $(4, 1)$ satisfait bien les deux équations de $(S)$ (réciproque).",
+          "correction": "\\method Vérifier la réciproque en remplaçant $(x, y) = (4, 1)$ dans $(S)$.\n\\step{Pour $(x, y) = (4, 1) \\in \\mathbb{R}_+^2$, $x + y = 5 \\neq 0$, $\\sqrt{4}\\left(1 + \\dfrac{1}{5}\\right) = 2\\cdot\\dfrac{6}{5} = \\dfrac{12}{5}$ et $\\sqrt{1}\\left(1 - \\dfrac{1}{5}\\right) = \\dfrac{4}{5}$.}\n\\conclusion L'ensemble des solutions dans $\\mathbb{R}_+^2$ est $S = \\{(4, 1)\\}$."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Le plan complexe est rapporté à un repère orthonormé direct $(O, \\vec{u}, \\vec{v})$. Soit $(U)$ le cercle de centre $O$ et de rayon $1$, et $A(a)$, $B(b)$, $C(c)$ trois points de $(U)$ deux à deux distincts."
+        },
+        {
+          "id": "qb1",
+          "content": "Montrer que $(\\forall z \\in \\mathbb{C}^*) ; \\; \\vert{}z\\vert{} = 1 \\iff \\overline{z} = \\dfrac{1}{z}$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Utilisez la relation $z\\overline{z} = \\vert{}z\\vert{}^2$.",
+          "correction": "\\method Utiliser $z\\overline{z} = \\vert{}z\\vert{}^2$.\n\\step{Pour $z \\neq 0$, $\\vert{}z\\vert{} = 1 \\iff \\vert{}z\\vert{}^2 = 1 \\iff z\\overline{z} = 1 \\iff \\overline{z} = \\dfrac{1}{z}$.}\n\\conclusion $(\\forall z \\in \\mathbb{C}^*),\\; \\vert{}z\\vert{} = 1 \\iff \\overline{z} = \\dfrac{1}{z}$."
+        },
+        {
+          "id": "qb2",
+          "content": "Points d'intersection avec le cercle unité $(U)$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "La droite passant par $A$ et parallèle à $(BC)$ coupe $(U)$ au point $P(p)$. Montrer que $p = \\dfrac{bc}{a}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Si $P \\neq A$, écrivez que $\\dfrac{p - a}{b - c} \\in \\mathbb{R}$, prenez le conjugué en remplaçant chaque conjugué par son inverse (question 1), et si $P = A$, notez que la tangente en $A$ est parallèle à $(BC)$ ce qui donne également $a^2 = bc$.",
+              "correction": "\\method Traduire le parallélisme $(AP) \\parallel (BC)$ par la réalité d'un quotient et utiliser $\\overline{z} = \\dfrac{1}{z}$ sur $(U)$.\n\\step{Si $P \\neq A$, $\\dfrac{p - a}{b - c} \\in \\mathbb{R} \\iff \\dfrac{p - a}{b - c} = \\overline{\\left(\\dfrac{p - a}{b - c}\\right)} = \\dfrac{\\frac{1}{p} - \\frac{1}{a}}{\\frac{1}{b} - \\frac{1}{c}} = \\dfrac{\\frac{a - p}{ap}}{\\frac{c - b}{bc}} = \\dfrac{p - a}{b - c}\\cdot\\dfrac{bc}{ap}$, d'où $\\dfrac{bc}{ap} = 1 \\iff p = \\dfrac{bc}{a}$.}\n\\step{(Si la droite est tangente à $(U)$ en $A$, alors $P = A$, $(OA) \\perp (BC) \\iff \\frac{a}{b - c} \\in i\\mathbb{R} \\iff \\frac{a}{b - c} = -\\frac{bc}{a(c - b)} \\iff a^2 = bc \\iff a = \\frac{bc}{a}$.)}\n\\conclusion On obtient bien $p = \\dfrac{bc}{a}$."
+            },
+            {
+              "id": "2b",
+              "content": "La droite passant par $A$ et perpendiculaire à $(BC)$ coupe $(U)$ au point $Q(q)$. Montrer que $q = -p$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Traduisez $(AQ) \\perp (BC)$ par $\\dfrac{q - a}{b - c} \\in i\\mathbb{R}$ (soit $\\overline{z} = -z$) et remplacez les conjugués par leurs inverses sur $(U)$.",
+              "correction": "\\method Utiliser $\\dfrac{q - a}{b - c} \\in i\\mathbb{R}$ avec $\\overline{z} = \\dfrac{1}{z}$.\n\\step{Si $Q \\neq A$, $\\dfrac{q - a}{b - c} = -\\overline{\\left(\\dfrac{q - a}{b - c}\\right)} = -\\dfrac{q - a}{b - c}\\cdot\\dfrac{bc}{aq}$, d'où $\\dfrac{bc}{aq} = -1 \\iff q = -\\dfrac{bc}{a} = -p$.}\n\\step{(Si la perpendiculaire est tangente en $A$, $Q = A$ et $A, B, C$ seraient... en réalité $(OA) \\perp (BC)$ donne $(AQ) = (OA)$ qui coupe $(U)$ en $Q = -A$, soit $q = -a$, et $a^2 = -bc$ n'arrive que si $B, C$ symétriques ; plus directement $A \\neq Q$ si $(BC)$ ne passe pas par $O$, sinon $(AQ)$ est tangente en $A$ lorsque $a^2 = -bc$, d'où $q = a = -\\frac{bc}{a} = -p$.)}\n\\conclusion On a dans tous les cas $q = -p$."
+            },
+            {
+              "id": "2c",
+              "content": "La droite passant par $C$ et parallèle à $(AB)$ coupe $(U)$ au point $R(r)$. Montrer que les droites $(PR)$ et $(OB)$ sont perpendiculaires.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Déduisez de 2.a) par permutation que $r = \\dfrac{ab}{c}$, puis montrez que $\\dfrac{p - r}{b} = \\dfrac{c}{a} - \\dfrac{a}{c}$ est imaginaire pur en calculant son conjugué.",
+              "correction": "\\method Exprimer $r$ par analogie avec 2.a) puis calculer $\\dfrac{p - r}{b - 0}$.\n\\step{En appliquant 2.a) au point $C$ et à $(AB)$, on a $r = \\dfrac{ab}{c}$. (Notons que $p \\neq r$ car $c^2 \\neq a^2$, ou si $c = -a$ alors $P = R$ est exclu par l'orthogonalité usuelle? En fait $\\frac{p-r}{b} = \\frac{c}{a} - \\frac{a}{c}$.)}\n\\step{On calcule $\\dfrac{p - r}{b} = \\dfrac{\\frac{bc}{a} - \\frac{ab}{c}}{b} = \\dfrac{c}{a} - \\dfrac{a}{c}$.}\n\\step{Comme $\\vert{}a\\vert{} = \\vert{}c\\vert{} = 1$, $\\overline{\\left(\\dfrac{p - r}{b}\\right)} = \\dfrac{\\frac{1}{c}}{\\frac{1}{a}} - \\dfrac{\\frac{1}{a}}{\\frac{1}{c}} = \\dfrac{a}{c} - \\dfrac{c}{a} = -\\dfrac{p - r}{b}$, donc $\\dfrac{p - r}{b} \\in i\\mathbb{R}$ (non nul si $c \\neq \\pm a$).}\n\\conclusion Les droites $(PR)$ et $(OB)$ sont perpendiculaires."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2023r-ex3",
+      "number": 3,
+      "theme": "algebre",
+      "difficulty": "difficile",
+      "points": 3.5,
+      "topic": "Structures algébriques — Sous-groupe matriciel, produit direct (ℝ × ℂ, *, ⊤), non-associativité et corps commutatif (G, *, ⊤)",
+      "context": "Dans $(\\mathcal{M}_3(\\mathbb{R}), +, \\times)$, soit $E = \\left\\{ M(a, b, c) = \\begin{pmatrix} a & 0 & 0 \\\\ 0 & b & -c \\\\ 0 & c & b \\end{pmatrix} \\;\\middle/\\; (a, b, c) \\in \\mathbb{R}^3 \\right\\}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Montrer que $E$ est un sous-groupe de $(\\mathcal{M}_3(\\mathbb{R}), +)$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Vérifiez que $O = M(0, 0, 0) \\in E$ et que $M(a, b, c) - M(a', b', c') = M(a - a',\\; b - b',\\; c - c') \\in E$.",
+          "correction": "\\method Utiliser la caractérisation d'un sous-groupe additif.\n\\step{$E \\subset \\mathcal{M}_3(\\mathbb{R})$ et $O = M(0, 0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $(a, b, c), (a', b', c') \\in \\mathbb{R}^3$, $M(a, b, c) - M(a', b', c') = M(a - a',\\; b - b',\\; c - c') \\in E$.}\n\\conclusion $E$ est un sous-groupe de $(\\mathcal{M}_3(\\mathbb{R}), +)$."
+        },
+        {
+          "id": "q2",
+          "content": "On munit $\\mathbb{R} \\times \\mathbb{C}$ de la loi $*$ définie par $(x, z) * (x', z') = (x + x', z + z')$, et on considère $\\varphi : E \\to \\mathbb{R} \\times \\mathbb{C}$ définie par $\\varphi(M(a, b, c)) = (a, b + ci)$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $\\varphi$ est un homomorphisme de $(E, +)$ vers $(\\mathbb{R} \\times \\mathbb{C}, *)$ et que $\\varphi(E) = \\mathbb{R} \\times \\mathbb{C}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $\\varphi\\big(M(a, b, c) + M(a', b', c')\\big)$ pour le morphisme, et notez que tout $(x, z) \\in \\mathbb{R} \\times \\mathbb{C}$ s'écrit $\\varphi\\big(M(x, \\operatorname{Re}(z), \\operatorname{Im}(z))\\big)$.",
+              "correction": "\\method Vérifier le morphisme et la surjectivité de $\\varphi$.\n\\step{Pour tous $M = M(a, b, c)$ et $M' = M(a', b', c')$ dans $E$, $\\varphi(M + M') = \\varphi(M(a + a', b + b', c + c')) = (a + a',\\; (b + b') + (c + c')i) = (a, b + ci) * (a', b' + c'i) = \\varphi(M) * \\varphi(M')$.}\n\\step{Soit $(x, z) \\in \\mathbb{R} \\times \\mathbb{C}$. En écrivant $z = b + ci$ avec $(b, c) \\in \\mathbb{R}^2$, on a $M(x, b, c) \\in E$ et $\\varphi(M(x, b, c)) = (x, z)$.}\n\\conclusion $\\varphi$ est un homomorphisme surjectif de $(E, +)$ vers $(\\mathbb{R} \\times \\mathbb{C}, *)$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $(\\mathbb{R} \\times \\mathbb{C}, *)$ est un groupe commutatif.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez le fait que $(E, +)$ est un groupe commutatif et $\\mathbb{R} \\times \\mathbb{C} = \\varphi(E)$.",
+              "correction": "\\method Transférer la structure de groupe commutatif par l'homomorphisme surjectif $\\varphi$.\n\\step{$(E, +)$ est un groupe commutatif (sous-groupe de $(\\mathcal{M}_3(\\mathbb{R}), +)$) et $\\mathbb{R} \\times \\mathbb{C} = \\varphi(E)$.}\n\\conclusion $(\\mathbb{R} \\times \\mathbb{C}, *)$ est un groupe commutatif."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "On munit $\\mathbb{R} \\times \\mathbb{C}$ de la loi $\\top$ définie par $(x, z) \\top (x', z') = \\big(x\\operatorname{Re}(z') + x'\\operatorname{Re}(z),\\; zz'\\big)$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $\\top$ est commutative.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez la symétrie de $x\\operatorname{Re}(z') + x'\\operatorname{Re}(z)$ et la commutativité de $\\times$ dans $\\mathbb{C}$.",
+              "correction": "\\method Comparer $(x', z') \\top (x, z)$ et $(x, z) \\top (x', z')$.\n\\step{$(x', z') \\top (x, z) = \\big(x'\\operatorname{Re}(z) + x\\operatorname{Re}(z'),\\; z'z\\big) = \\big(x\\operatorname{Re}(z') + x'\\operatorname{Re}(z),\\; zz'\\big) = (x, z) \\top (x', z')$.}\n\\conclusion La loi $\\top$ est commutative sur $\\mathbb{R} \\times \\mathbb{C}$."
+            },
+            {
+              "id": "3b",
+              "content": "Vérifier que $(0, 1)$ est l'élément neutre de $\\top$ dans $\\mathbb{R} \\times \\mathbb{C}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $(x, z) \\top (0, 1)$ avec $\\operatorname{Re}(1) = 1$, puis invoquez la commutativité de $\\top$.",
+              "correction": "\\method Calculer $(x, z) \\top (0, 1)$ et invoquer 3.a).\n\\step{Pour tout $(x, z) \\in \\mathbb{R} \\times \\mathbb{C}$, $(x, z) \\top (0, 1) = (x\\operatorname{Re}(1) + 0\\cdot\\operatorname{Re}(z),\\; z\\cdot 1) = (x, z)$, et par commutativité $(0, 1) \\top (x, z) = (x, z)$.}\n\\conclusion $(0, 1)$ est l'élément neutre de $\\top$ dans $\\mathbb{R} \\times \\mathbb{C}$."
+            },
+            {
+              "id": "3c",
+              "content": "Vérifier que $(\\forall x \\in \\mathbb{R}) ; \\; (1, i) \\top (x, i) = (0, -1)$, et en déduire que $\\top$ n'est pas associative dans $\\mathbb{R} \\times \\mathbb{C}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $(1, i) \\top (x, i)$ en utilisant $\\operatorname{Re}(i) = 0$, puis comparez $\\big((1, i) \\top (0, i)\\big) \\top (1, 1)$ et $(1, i) \\top \\big((0, i) \\top (1, 1)\\big)$.",
+              "correction": "\\method Calculer le produit particulier puis exhiber un contre-exemple à l'associativité.\n\\step{Pour tout $x \\in \\mathbb{R}$, $\\operatorname{Re}(i) = 0$, donc $(1, i) \\top (x, i) = (1\\cdot 0 + x\\cdot 0,\\; i^2) = (0, -1)$.}\n\\step{D'une part, $\\big((1, i) \\top (0, i)\\big) \\top (1, 1) = (0, -1) \\top (1, 1) = (0\\cdot 1 + 1\\cdot(-1),\\; -1) = (-1, -1)$.}\n\\step{D'autre part, $(0, i) \\top (1, 1) = (0\\cdot 1 + 1\\cdot 0,\\; i) = (0, i)$, donc $(1, i) \\top \\big((0, i) \\top (1, 1)\\big) = (1, i) \\top (0, i) = (0, -1) \\neq (-1, -1)$.}\n\\conclusion La loi $\\top$ n'est pas associative dans $\\mathbb{R} \\times \\mathbb{C}$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Soit $G = \\{(\\operatorname{Im}(z), z) \\mid z \\in \\mathbb{C}\\}$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que $G$ est un sous-groupe de $(\\mathbb{R} \\times \\mathbb{C}, *)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Vérifiez que $(0, 0) = (\\operatorname{Im}(0), 0) \\in G$ et que $(\\operatorname{Im}(z), z) * (-\\operatorname{Im}(z'), -z') = (\\operatorname{Im}(z - z'),\\; z - z') \\in G$.",
+              "correction": "\\method Utiliser la caractérisation d'un sous-groupe de $(\\mathbb{R} \\times \\mathbb{C}, *)$.\n\\step{$(0, 0) = (\\operatorname{Im}(0), 0) \\in G$, donc $G \\neq \\emptyset$.}\n\\step{Pour tous $(\\operatorname{Im}(z), z), (\\operatorname{Im}(z'), z') \\in G$, l'opposé de $(\\operatorname{Im}(z'), z')$ est $(-\\operatorname{Im}(z'), -z')$, et $(\\operatorname{Im}(z), z) * (-\\operatorname{Im}(z'), -z') = (\\operatorname{Im}(z) - \\operatorname{Im}(z'),\\; z - z') = (\\operatorname{Im}(z - z'),\\; z - z') \\in G$.}\n\\conclusion $G$ est un sous-groupe de $(\\mathbb{R} \\times \\mathbb{C}, *)$."
+            },
+            {
+              "id": "4b",
+              "content": "Soit $\\psi : \\mathbb{C}^* \\to \\mathbb{R} \\times \\mathbb{C}$ définie par $\\psi(z) = (\\operatorname{Im}(z), z)$. Montrer que $\\psi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(\\mathbb{R} \\times \\mathbb{C}, \\top)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Développez $\\operatorname{Im}(zz') = \\operatorname{Im}(z)\\operatorname{Re}(z') + \\operatorname{Im}(z')\\operatorname{Re}(z)$ pour identifier $\\psi(zz')$ et $\\psi(z) \\top \\psi(z')$.",
+              "correction": "\\method Calculer $\\psi(z) \\top \\psi(z')$ et utiliser la formule de $\\operatorname{Im}(zz')$.\n\\step{Pour tous $z, z' \\in \\mathbb{C}^*$, $\\psi(z) \\top \\psi(z') = \\big(\\operatorname{Im}(z)\\operatorname{Re}(z') + \\operatorname{Im}(z')\\operatorname{Re}(z),\\; zz'\\big) = (\\operatorname{Im}(zz'),\\; zz') = \\psi(zz')$.}\n\\conclusion $\\psi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(\\mathbb{R} \\times \\mathbb{C}, \\top)$."
+            },
+            {
+              "id": "4c",
+              "content": "En déduire que $(G \\setminus \\{(0, 0)\\}, \\top)$ est un groupe commutatif.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Montrez que $G \\setminus \\{(0, 0)\\} = \\psi(\\mathbb{C}^*)$ et notez que $\\psi$ est même un isomorphisme (ou que la loi induite $\\top$ hérite via $\\psi$ de l'associativité, de la commutativité, du neutre $(0,1) = \\psi(1)$ et des inverses de $(\\mathbb{C}^*, \\times)$).",
+              "correction": "\\method Identifier $G \\setminus \\{(0, 0)\\}$ à $\\psi(\\mathbb{C}^*)$ et transférer la structure de $(\\mathbb{C}^*, \\times)$.\n\\step{$(\\operatorname{Im}(z), z) = (0, 0) \\iff z = 0$, donc $G \\setminus \\{(0, 0)\\} = \\psi(\\mathbb{C}^*)$.}\n\\step{Par 4.b), pour tous $z, z', z'' \\in \\mathbb{C}^*$, $\\big(\\psi(z) \\top \\psi(z')\\big) \\top \\psi(z'') = \\psi((zz')z'') = \\psi(z(z'z'')) = \\psi(z) \\top \\big(\\psi(z') \\top \\psi(z'')\\big)$, donc $\\top$ est interne, associative et commutative sur $G \\setminus \\{(0, 0)\\}$ ; de plus $\\psi(1) = (0, 1)$ est neutre et tout $\\psi(z)$ admet $\\psi(1/z)$ pour symétrique.}\n\\conclusion $(G \\setminus \\{(0, 0)\\}, \\top)$ est un groupe commutatif."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "content": "Montrer que $(G, *, \\top)$ est un corps commutatif.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez la stabilité de $G$ pour $\\top$ (y compris avec $(0, 0)$) et la distributivité de $\\top$ par rapport à $*$ sur $G$ (en plus de 4.a) et 4.c)).",
+          "correction": "\\method Vérifier la stabilité de $G$ pour $\\top$ et la distributivité de $\\top$ par rapport à $*$.\n\\step{D'après 4.a), $(G, *)$ est un groupe commutatif. D'après 4.c), $(G \\setminus \\{(0, 0)\\}, \\top)$ est un groupe commutatif, et comme $(0, 0) \\top (\\operatorname{Im}(z), z) = (0, 0) \\in G$, $\\top$ est bien interne sur $G$ et associative sur $G$.}\n\\step{Distributivité sur $G$ : pour tous $u = (\\operatorname{Im}(z), z)$, $v = (\\operatorname{Im}(z'), z')$, $w = (\\operatorname{Im}(z''), z'')$ dans $G$, $u \\top (v * w) = (\\operatorname{Im}(z), z) \\top (\\operatorname{Im}(z' + z''),\\; z' + z'') = (\\operatorname{Im}(z(z' + z'')),\\; z(z' + z'')) = (\\operatorname{Im}(zz') + \\operatorname{Im}(zz''),\\; zz' + zz'') = (u \\top v) * (u \\top w)$, et de même à droite par commutativité de $\\top$.}\n\\conclusion $(G, *, \\top)$ est un corps commutatif."
+        }
+      ]
+    },
+    {
+      "id": "natsm2023r-ex4",
+      "number": 4,
+      "theme": "arithmetique",
+      "difficulty": "moyen",
+      "points": 3,
+      "topic": "Arithmétique — Diviseurs premiers de 1 + p + … + p^p-1, Fermat et Bézout",
+      "context": "Soit $p$ un nombre premier impair. On pose $S = 1 + p + p^2 + \\dots + p^{p-1}$. Soit $q$ un nombre premier qui divise $S$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Congruences modulo $q$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $p$ et $q$ sont premiers entre eux.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Si $p = q$ (car $p$ et $q$ sont premiers), réduisez $S = 1 + p(1 + p + \\dots + p^{p-2})$ modulo $p$.",
+              "correction": "\\method Comparer les nombres premiers $p$ et $q$ en réduisant $S$ modulo $p$.\n\\step{On a $S = 1 + p(1 + p + \\dots + p^{p-2}) \\equiv 1 \\pmod{p}$, donc $p \\nmid S$.}\n\\step{Or $q \\mid S$, donc $q \\neq p$. Comme $p$ et $q$ sont deux nombres premiers distincts, $\\gcd(p, q) = 1$.}\n\\conclusion $p$ et $q$ sont premiers entre eux."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire que $p^{q-1} \\equiv 1 \\pmod{q}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Appliquez directement le petit théorème de Fermat avec le nombre premier $q$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat.\n\\step{$q$ est premier et $\\gcd(p, q) = 1$ d'après 1.a).}\n\\conclusion Par le petit théorème de Fermat, $p^{q-1} \\equiv 1 \\pmod{q}$."
+            },
+            {
+              "id": "1c",
+              "content": "Vérifier que $p^p - 1 = (p - 1)S$, et en déduire que $p^p \\equiv 1 \\pmod{q}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Reconnaissez la somme d'une suite géométrique de raison $p$ et utilisez $q \\mid S$.",
+              "correction": "\\method Somme géométrique puis passage modulo $q$.\n\\step{En développant $(p - 1)S = (p - 1)(1 + p + \\dots + p^{p-1}) = (p + p^2 + \\dots + p^p) - (1 + p + \\dots + p^{p-1}) = p^p - 1$.}\n\\step{Comme $q \\mid S$, on a $q \\mid (p - 1)S = p^p - 1$, soit $p^p \\equiv 1 \\pmod{q}$.}\n\\conclusion $p^p - 1 = (p - 1)S$ et $p^p \\equiv 1 \\pmod{q}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "On suppose que $p$ et $q - 1$ sont premiers entre eux.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "En utilisant le théorème de Bézout, montrer que $p \\equiv 1 \\pmod{q}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Écrivez $pu = 1 + (q - 1)v$ avec $u, v \\in \\mathbb{N}^*$ à partir de $\\gcd(p, q - 1) = 1$, puis combinez $p^p \\equiv 1 \\pmod{q}$ et $p^{q-1} \\equiv 1 \\pmod{q}$.",
+              "correction": "\\method Appliquer Bézout à $p$ et $q - 1$ puis élever les congruences de 1.b) et 1.c).\n\\step{Comme $\\gcd(p, q - 1) = 1$, d'après Bézout il existe $u_0, v_0 \\in \\mathbb{Z}$ tels que $pu_0 + (q - 1)v_0 = 1$, et quitte à ajouter un multiple de $p(q - 1)$, il existe $u, v \\in \\mathbb{N}^*$ tels que $pu = 1 + (q - 1)v$.}\n\\step{Alors $p \\cdot (p^{q-1})^v = (p^p)^u$. Or $p^{q-1} \\equiv 1 \\pmod{q}$ et $p^p \\equiv 1 \\pmod{q}$, donc $p \\equiv 1 \\pmod{q}$.}\n\\conclusion $p \\equiv 1 \\pmod{q}$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $S \\equiv p \\pmod{q}$ (et aboutir à une contradiction).",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Remplacez $p \\equiv 1 \\pmod{q}$ dans $S = 1 + p + \\dots + p^{p-1}$ ($p$ termes) et concluez avec $q \\mid S$ et $\\gcd(p, q) = 1$.",
+              "correction": "\\method Évaluer $S$ modulo $q$ grâce à $p \\equiv 1 \\pmod{q}$.\n\\step{Si $p \\equiv 1 \\pmod{q}$, alors $S = \\displaystyle\\sum_{k=0}^{p-1} p^k \\equiv \\displaystyle\\sum_{k=0}^{p-1} 1 = p \\pmod{q}$.}\n\\step{Or $q \\mid S$, donc $q \\mid p$, ce qui contredit $\\gcd(p, q) = 1$ (1.a).}\n\\conclusion L'hypothèse $\\gcd(p, q - 1) = 1$ est absurde."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Montrer que $q \\equiv 1 \\pmod{p}$.",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "D'après 2.b), $\\gcd(p, q - 1) \\neq 1$ ; utilisez le fait que $p$ est premier pour en déduire que $p$ divise $q - 1$.",
+          "correction": "\\method Conclure à partir de la négation de l'hypothèse 2) et de la primalité de $p$.\n\\step{D'après 2), il est impossible que $\\gcd(p, q - 1) = 1$, donc $\\gcd(p, q - 1) > 1$.}\n\\step{Comme $p$ est premier, ses seuls diviseurs positifs sont $1$ et $p$, donc $\\gcd(p, q - 1) = p$, c'est-à-dire $p \\mid (q - 1)$.}\n\\conclusion $q \\equiv 1 \\pmod{p}$."
+        }
+      ]
+    }
+  ]
+}

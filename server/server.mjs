@@ -2,16 +2,13 @@
 /**
  * server/server.mjs — Serveur local hybride Mathix (Node HTTP + Cloud Firestore + Upstash Redis + moteurs WASM).
  *
- * Charge automatiquement `.env`, expose exactement les mêmes routes `/api/*` que Vercel
- * (`auth`, `sync`, `events`, `media`, `store/*`, `health`, `rust/audit`) connectées en direct
- * à Google Cloud Firestore (`mathix-5a799`) et Upstash Redis, et sert les fichiers statiques
- * avec liste blanche stricte et en-tête `Cross-Origin-Opener-Policy: same-origin-allow-popups`
+ * Serveur unique Node.js : charge automatiquement `.env`, expose les mêmes routes `/api/*`
+ * que Vercel (`auth`, `sync`, `events`, `media`, `store/*`, `health`, `rust/audit`) connectées
+ * en direct à Google Cloud Firestore (`mathix-5a799`) et Upstash Redis, et sert les fichiers
+ * statiques avec liste blanche stricte et en-tête `Cross-Origin-Opener-Policy: same-origin-allow-popups`
  * (requis par Google Sign-In côté élève).
- *
- * Si `MATHIX_NATIVE_RUST=1` est défini, délègue au binaire hors-ligne `engines/mathix-server`.
  */
 
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -46,41 +43,27 @@ function loadDotEnv(envFile) {
 
 loadDotEnv(path.join(VROOT, '.env'));
 
-if (process.env.MATHIX_NATIVE_RUST === '1') {
-  const binName = process.platform === 'win32' ? 'mathix-server.exe' : 'mathix-server';
-  const rustBin = path.join(VROOT, 'engines', binName);
-  if (!fs.existsSync(rustBin)) {
-    console.error(`[server] binaire Rust introuvable : ${rustBin}`);
-    process.exit(1);
-  }
-  const child = spawn(rustBin, [], {
-    cwd: VROOT,
-    env: { ...process.env, MATHIX_ROOT: VROOT },
-    stdio: 'inherit',
-  });
-  child.on('exit', (code) => process.exit(code ?? 0));
-} else {
-  const [
-    { default: authHandler },
-    { default: syncHandler },
-    { default: eventsHandler },
-    { default: healthHandler },
-    { default: mediaHandler },
-    { default: storeNsHandler },
-    { default: storeKeyHandler },
-    { verifyAdminRequest },
-    { getPersistenceMode },
-  ] = await Promise.all([
-    import('../api/auth.js'),
-    import('../api/sync.js'),
-    import('../api/events.js'),
-    import('../api/health.js'),
-    import('../api/media.js'),
-    import('../api/store/[ns].js'),
-    import('../api/store/[ns]/[key].js'),
-    import('../api/_auth.js'),
-    import('../api/_store.js'),
-  ]);
+const [
+  { default: authHandler },
+  { default: syncHandler },
+  { default: eventsHandler },
+  { default: healthHandler },
+  { default: mediaHandler },
+  { default: storeNsHandler },
+  { default: storeKeyHandler },
+  { verifyAdminRequest },
+  { getPersistenceMode },
+] = await Promise.all([
+  import('../api/auth.js'),
+  import('../api/sync.js'),
+  import('../api/events.js'),
+  import('../api/health.js'),
+  import('../api/media.js'),
+  import('../api/store/[ns].js'),
+  import('../api/store/[ns]/[key].js'),
+  import('../api/_auth.js'),
+  import('../api/_store.js'),
+]);
 
   let jsonWasmCall = null;
   async function getJsonWasm() {
@@ -123,6 +106,7 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
     '.woff': 'font/woff',
     '.ttf': 'font/ttf',
     '.txt': 'text/plain; charset=utf-8',
+    '.xml': 'application/xml; charset=utf-8',
   };
 
   function isAllowedStaticPath(pathname) {
@@ -136,6 +120,7 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
       pathname === '/sw.js' ||
       pathname === '/manifest.webmanifest' ||
       pathname === '/robots.txt' ||
+      pathname === '/sitemap.xml' ||
       pathname === '/favicon.svg' ||
       pathname === '/icon-maskable.svg' ||
       pathname === '/logo.png' ||
@@ -152,7 +137,8 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
       pathname.startsWith('/vendor/') ||
       pathname.startsWith('/public/') ||
       pathname.startsWith('/data/') ||
-      pathname.startsWith('/images/')
+      pathname.startsWith('/images/') ||
+      pathname.startsWith('/fiches/')
     );
   }
 
@@ -268,7 +254,9 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
           ? '/public/logo.png'
           : pathname === '/admin' || pathname === '/admin/'
             ? '/admin/index.html'
-            : pathname;
+            : pathname === '/fiches' || pathname === '/fiches/'
+              ? '/fiches/index.html'
+              : pathname;
 
     if (!isAllowedStaticPath(lookupPath)) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -377,4 +365,3 @@ if (process.env.MATHIX_NATIVE_RUST === '1') {
   process.on('unhandledRejection', (err) => {
     console.error('[server] unhandledRejection :', err?.message || err);
   });
-}

@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Value};
 
+use crate::actions::{data_action, Action};
 use crate::html::{esc, esc_attr, fmt_pct, format_class_name, icon, theme_toggle_button_compact, url_encode};
 use crate::math_html::{render_inline_title, render_math_inline};
 use crate::store::{Store, EXERCISE_UNLOCK_THRESHOLD, QUIZ_UNLOCK_THRESHOLD};
@@ -143,31 +144,32 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
     } else {
         ("Apprendre", "Examens", "Problèmes", "Olympiades", "Concours")
     };
+    let act_tab = data_action(Action::DashTab);
     let mut tabs_html = format!(
-        r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="cours" aria-selected="{sel}">{t_learn}</button>"##,
+        r##"<button type="button" class="ar-auto" role="tab" {act_tab} data-tab="cours" aria-selected="{sel}">{t_learn}</button>"##,
         sel = active_tab == "cours",
     );
     if has_exams {
         tabs_html.push_str(&format!(
-            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="examens" aria-selected="{sel}"{tab_lock_attr}>{t_exams}{tab_lock_ico}</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" {act_tab} data-tab="examens" aria-selected="{sel}"{tab_lock_attr}>{t_exams}{tab_lock_ico}</button>"##,
             sel = active_tab == "examens",
         ));
     }
     if has_probs {
         tabs_html.push_str(&format!(
-            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="problemes" aria-selected="{sel}"{tab_lock_attr}>{t_probs}{tab_lock_ico}</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" {act_tab} data-tab="problemes" aria-selected="{sel}"{tab_lock_attr}>{t_probs}{tab_lock_ico}</button>"##,
             sel = active_tab == "problemes",
         ));
     }
     if has_oly {
         tabs_html.push_str(&format!(
-            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="olympiades" aria-selected="{sel}"{tab_lock_attr}>{t_oly}{tab_lock_ico}</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" {act_tab} data-tab="olympiades" aria-selected="{sel}"{tab_lock_attr}>{t_oly}{tab_lock_ico}</button>"##,
             sel = active_tab == "olympiades",
         ));
     }
     if has_conc {
         tabs_html.push_str(&format!(
-            r##"<button type="button" class="ar-auto" role="tab" data-action="dash-tab" data-tab="concours" aria-selected="{sel}"{tab_lock_attr}>{t_conc}{tab_lock_ico}</button>"##,
+            r##"<button type="button" class="ar-auto" role="tab" {act_tab} data-tab="concours" aria-selected="{sel}"{tab_lock_attr}>{t_conc}{tab_lock_ico}</button>"##,
             sel = active_tab == "concours",
         ));
     }
@@ -198,7 +200,8 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
             "Accès sans compte : 1 chapitre complet au choix dans cette classe (cours, quiz et exercices)".into()
         };
         format!(
-            r##"<a class="google-auth-btn google-auth-btn--sm ar-auto" href="#/connexion" data-action="go-login" title="{tip}" data-tip="{tip}"><span>{login_lbl}</span></a>"##,
+            r##"<a class="google-auth-btn google-auth-btn--sm ar-auto" href="#/connexion" {act} title="{tip}" data-tip="{tip}"><span>{login_lbl}</span></a>"##,
+            act = data_action(Action::GoLogin),
             tip = esc_attr(&login_tip),
         )
     };
@@ -256,9 +259,10 @@ fn render_learn_tab(
             r##"<li class="stp l stp--account" data-locked="true" title="{lock_title_attr}">
               <span class="si l" aria-hidden="true">{lock}</span>
               <span class="tx"><b class="ar-auto">{label}</b><small class="ar-auto">{detail}</small></span>
-              <button type="button" class="stp-btn stp-btn--acct ar-auto" data-action="require-account" data-reason="{reason}">{acct_cta}</button>
+              <button type="button" class="stp-btn stp-btn--acct ar-auto" {act} data-reason="{reason}">{acct_cta}</button>
             </li>"##,
             lock = icon("lock", 17, ""),
+            act = data_action(Action::RequireAccount),
         )
     };
 
@@ -688,7 +692,7 @@ fn render_learn_tab(
         chapter_rows.push_str(&format!(
             r##"<li class="ch{open_cls}{guest_cls}" data-ch-id="{chid}"{prog_attr}>
               <span class="node" style="--p:{ch_pct}"><span>{num}</span></span>
-              <button type="button" class="head" data-action="dash-toggle-chapter" data-ch="{chid}" aria-expanded="{is_open}"{head_tip_attr}>
+              <button type="button" class="head" {act_ch} data-ch="{chid}" aria-expanded="{is_open}"{head_tip_attr}>
                 <span class="head-main">
                   <span class="ttl">{title_html}</span>
                   {ch_badge_html}
@@ -700,6 +704,7 @@ fn render_learn_tab(
               </button>
               <div class="panel"><div>{pilot_note_html}<ul class="steps">{steps_html}</ul>{guide_html}</div></div>
             </li>"##,
+            act_ch = data_action(Action::DashToggleChapter),
             open_cls = if is_open { " open" } else { "" },
             chid = esc_attr(ch_id),
             num = idx + 1,
@@ -870,9 +875,10 @@ pub fn render_problems_view(
 
     // Build difficulty + progress lens row (only when >1 difficulty exists or student started reading)
     let mut lens_btns = String::new();
+    let act_pdiff = data_action(Action::ProbDiff);
     if present_diffs.len() > 1 || any_started {
         lens_btns.push_str(&format!(
-            r##"<button type="button" class="ef-btn" data-action="prob-diff" data-diff="" aria-pressed="{sel}">Tous</button>"##,
+            r##"<button type="button" class="ef-btn" {act_pdiff} data-diff="" aria-pressed="{sel}">Tous</button>"##,
             sel = st.prob_diff.is_empty() && st.prob_status.is_empty(),
         ));
         for code in ["facile", "moyen", "difficile"] {
@@ -886,7 +892,7 @@ pub fn render_problems_view(
                     })
                     .count();
                 lens_btns.push_str(&format!(
-                    r##"<button type="button" class="ef-btn{dim}" data-action="prob-diff" data-diff="{code}" aria-pressed="{sel}">{lbl} <em class="flt-cnt">{cnt}</em></button>"##,
+                    r##"<button type="button" class="ef-btn{dim}" {act_pdiff} data-diff="{code}" aria-pressed="{sel}">{lbl} <em class="flt-cnt">{cnt}</em></button>"##,
                     dim = if cnt == 0 && st.prob_diff != code { " is-dim" } else { "" },
                     sel = st.prob_diff == code,
                     lbl = diff_display(code),
@@ -895,15 +901,17 @@ pub fn render_problems_view(
         }
         if any_started {
             lens_btns.push_str(&format!(
-                r##"<button type="button" class="ef-btn" data-action="prob-status" data-status="unread" aria-pressed="{sel}">Non lus</button>"##,
+                r##"<button type="button" class="ef-btn" {act_pst} data-status="unread" aria-pressed="{sel}">Non lus</button>"##,
+                act_pst = data_action(Action::ProbStatus),
                 sel = st.prob_status == "unread",
             ));
         }
     }
 
     // Build theme ribbon
+    let act_pthm = data_action(Action::ProbTheme);
     let mut theme_chips = format!(
-        r##"<button type="button" class="flt-chip" data-action="prob-theme" data-theme="" aria-pressed="{sel}">Tous <em class="flt-cnt">{lens_total}</em></button>"##,
+        r##"<button type="button" class="flt-chip" {act_pthm} data-theme="" aria-pressed="{sel}">Tous <em class="flt-cnt">{lens_total}</em></button>"##,
         sel = st.prob_theme.is_empty(),
     );
     for th_id in &theme_order {
@@ -918,7 +926,7 @@ pub fn render_problems_view(
         }
         let lbl = theme_labels.get(th_id).map(|s| s.as_str()).unwrap_or(th_id);
         theme_chips.push_str(&format!(
-            r##"<button type="button" class="flt-chip{dim}" data-action="prob-theme" data-theme="{ta}" aria-pressed="{sel}">{te} <em class="flt-cnt">{cnt}</em></button>"##,
+            r##"<button type="button" class="flt-chip{dim}" {act_pthm} data-theme="{ta}" aria-pressed="{sel}">{te} <em class="flt-cnt">{cnt}</em></button>"##,
             dim = if cnt == 0 && st.prob_theme != *th_id { " is-dim" } else { "" },
             ta = esc_attr(th_id),
             sel = st.prob_theme == *th_id,
@@ -931,7 +939,8 @@ pub fn render_problems_view(
     let total = list.len();
     let count_lbl = if has_active {
         format!(
-            r##"<button type="button" class="flt-reset" data-action="prob-reset" title="Tout afficher">{shown}/{total} · ×</button>"##
+            r##"<button type="button" class="flt-reset" {act_prst} title="Tout afficher">{shown}/{total} · ×</button>"##,
+            act_prst = data_action(Action::ProbReset),
         )
     } else {
         format!(r##"<span class="flt-total">{total}</span>"##)
@@ -1054,7 +1063,10 @@ fn render_problems_results_counted(
     }
 
     let html = if shown == 0 {
-        r##"<div class="empty"><div>Aucun problème pour cette sélection.</div><button type="button" class="flt-reset" data-action="prob-reset">Tout afficher</button></div>"##.into()
+        format!(
+            r##"<div class="empty"><div>Aucun problème pour cette sélection.</div><button type="button" class="flt-reset" {act}>Tout afficher</button></div>"##,
+            act = data_action(Action::ProbReset),
+        )
     } else {
         format!(r##"<ul class="clean-lst">{rows}</ul>"##)
     };
@@ -1085,10 +1097,21 @@ fn canonical_doc_key(path: &str) -> &str {
     s.strip_prefix("public/").unwrap_or(s)
 }
 
-pub fn exam_themes_list(
-    exams_doc: Option<&Value>,
-    exam_docs: &BTreeMap<String, Value>,
-) -> Vec<(String, String)> {
+pub fn exercise_matches_theme(ex: &Value, theme_id: &str) -> bool {
+    if ex.get("theme").and_then(Value::as_str) == Some(theme_id) {
+        return true;
+    }
+    ex.get("subThemes")
+        .or_else(|| ex.get("themes"))
+        .and_then(Value::as_array)
+        .map(|arr| arr.iter().any(|v| v.as_str() == Some(theme_id)))
+        .unwrap_or(false)
+}
+
+fn collect_loaded_exams<'a>(
+    exams_doc: Option<&'a Value>,
+    exam_docs: &'a BTreeMap<String, Value>,
+) -> (usize, Vec<&'a Value>) {
     let list = exams_doc
         .and_then(|d| d.get("examens").or_else(|| d.get("exams")))
         .and_then(Value::as_array);
@@ -1101,6 +1124,14 @@ pub fn exam_themes_list(
                 .collect()
         })
         .unwrap_or_default();
+    (total_exams, loaded_exams)
+}
+
+pub fn exam_themes_list(
+    exams_doc: Option<&Value>,
+    exam_docs: &BTreeMap<String, Value>,
+) -> Vec<(String, String)> {
+    let (total_exams, loaded_exams) = collect_loaded_exams(exams_doc, exam_docs);
     let all_loaded = total_exams > 0 && loaded_exams.len() == total_exams;
 
     let dist = exams_doc
@@ -1119,7 +1150,7 @@ pub fn exam_themes_list(
                 let matches_any = loaded_exams.iter().any(|doc| {
                     doc.get("exercises")
                         .and_then(Value::as_array)
-                        .map(|exs| exs.iter().any(|e| e.get("theme").and_then(Value::as_str) == Some(id)))
+                        .map(|exs| exs.iter().any(|e| exercise_matches_theme(e, id)))
                         .unwrap_or(false)
                 });
                 if !matches_any {
@@ -1143,6 +1174,14 @@ pub fn exam_themes_list(
                     if let Some(tid) = e.get("theme").and_then(Value::as_str).filter(|s| !s.is_empty()) {
                         seen.entry(tid.to_string())
                             .or_insert_with(|| capitalize_word(&tid.replace('-', " ")));
+                    }
+                    if let Some(sub) = e.get("subThemes").or_else(|| e.get("themes")).and_then(Value::as_array) {
+                        for st in sub {
+                            if let Some(tid) = st.as_str().filter(|s| !s.is_empty()) {
+                                seen.entry(tid.to_string())
+                                    .or_insert_with(|| capitalize_word(&tid.replace('-', " ")));
+                            }
+                        }
                     }
                 }
             }
@@ -1181,13 +1220,14 @@ pub fn render_exams_subbar(
             if years.is_empty() {
                 return String::new();
             }
+            let act_eyr = data_action(Action::ExamYear);
             let mut ticks = format!(
-                r##"<button type="button" class="flt-yr" data-action="exam-year" data-year="" aria-pressed="{sel}">Toutes</button>"##,
+                r##"<button type="button" class="flt-yr" {act_eyr} data-year="" aria-pressed="{sel}">Toutes</button>"##,
                 sel = st.exam_year.is_empty(),
             );
             for y in &years {
                 ticks.push_str(&format!(
-                    r##"<button type="button" class="flt-yr" data-action="exam-year" data-year="{ya}" aria-pressed="{sel}">{ye}</button>"##,
+                    r##"<button type="button" class="flt-yr" {act_eyr} data-year="{ya}" aria-pressed="{sel}">{ye}</button>"##,
                     ya = esc_attr(y),
                     sel = st.exam_year == *y,
                     ye = esc(y),
@@ -1200,13 +1240,37 @@ pub fn render_exams_subbar(
             if themes.is_empty() {
                 return String::new();
             }
-            let mut chips = format!(
-                r##"<button type="button" class="flt-chip" data-action="exam-theme" data-theme="" aria-pressed="{sel}">Tous</button>"##,
-                sel = st.exam_theme.is_empty(),
-            );
+            let (total_exams, loaded_exams) = collect_loaded_exams(exams_doc, exam_docs);
+            let all_loaded = total_exams > 0 && loaded_exams.len() == total_exams;
+            let act_ethm = data_action(Action::ExamTheme);
+            let mut chips = if all_loaded {
+                format!(
+                    r##"<button type="button" class="flt-chip" {act_ethm} data-theme="" aria-pressed="{sel}">Tous <em class="flt-cnt">{total_exams}</em></button>"##,
+                    sel = st.exam_theme.is_empty(),
+                )
+            } else {
+                format!(
+                    r##"<button type="button" class="flt-chip" {act_ethm} data-theme="" aria-pressed="{sel}">Tous</button>"##,
+                    sel = st.exam_theme.is_empty(),
+                )
+            };
             for (tid, tname) in &themes {
+                let cnt_html = if all_loaded {
+                    let cnt = loaded_exams
+                        .iter()
+                        .filter(|doc| {
+                            doc.get("exercises")
+                                .and_then(Value::as_array)
+                                .map(|exs| exs.iter().any(|e| exercise_matches_theme(e, tid)))
+                                .unwrap_or(false)
+                        })
+                        .count();
+                    format!(r##" <em class="flt-cnt">{cnt}</em>"##)
+                } else {
+                    String::new()
+                };
                 chips.push_str(&format!(
-                    r##"<button type="button" class="flt-chip" data-action="exam-theme" data-theme="{ta}" aria-pressed="{sel}">{te}</button>"##,
+                    r##"<button type="button" class="flt-chip" {act_ethm} data-theme="{ta}" aria-pressed="{sel}">{te}{cnt_html}</button>"##,
                     ta = esc_attr(tid),
                     sel = st.exam_theme == *tid,
                     te = esc(tname),
@@ -1233,10 +1297,11 @@ pub fn render_exams_subbar(
             }
             format!(
                 r##"<div class="flt-rail" role="group" aria-label="Session">
-                  <button type="button" class="flt-chip" data-action="exam-session" data-session="" aria-pressed="{s0}">Toutes sessions</button>
-                  <button type="button" class="flt-chip" data-action="exam-session" data-session="normale" aria-pressed="{s1}">Normale</button>
-                  <button type="button" class="flt-chip" data-action="exam-session" data-session="rattrapage" aria-pressed="{s2}">Rattrapage</button>
+                  <button type="button" class="flt-chip" {act_es} data-session="" aria-pressed="{s0}">Toutes sessions</button>
+                  <button type="button" class="flt-chip" {act_es} data-session="normale" aria-pressed="{s1}">Normale</button>
+                  <button type="button" class="flt-chip" {act_es} data-session="rattrapage" aria-pressed="{s2}">Rattrapage</button>
                 </div>"##,
+                act_es = data_action(Action::ExamSession),
                 s0 = st.exam_session.is_empty(),
                 s1 = st.exam_session == "normale",
                 s2 = st.exam_session == "rattrapage",
@@ -1303,7 +1368,7 @@ fn render_exam_row(
                 .and_then(Value::as_array)
                 .map(|exs| {
                     exs.iter()
-                        .filter(|e| e.get("theme").and_then(Value::as_str) == Some(active_theme))
+                        .filter(|e| exercise_matches_theme(e, active_theme))
                         .collect()
                 })
                 .unwrap_or_default();
@@ -1314,11 +1379,20 @@ fn render_exam_row(
                 let e = matching[0];
                 let num = e.get("number").and_then(Value::as_u64).unwrap_or(1);
                 let topic = e.get("topic").and_then(Value::as_str).unwrap_or("").trim();
-                theme_match_lbl = if !topic.is_empty() {
-                    format!("Ex. {num} · {topic}")
-                } else {
-                    format!("Ex. {num}")
-                };
+                let pts = e
+                    .get("points")
+                    .and_then(Value::as_f64)
+                    .filter(|&p| p > 0.0)
+                    .map(|p| format!("{p} pts"))
+                    .unwrap_or_default();
+                let mut parts = vec![format!("Ex. {num}")];
+                if !pts.is_empty() {
+                    parts.push(pts);
+                }
+                if !topic.is_empty() {
+                    parts.push(topic.to_string());
+                }
+                theme_match_lbl = parts.join(" · ");
             } else {
                 theme_match_lbl = format!("{} ex.", matching.len());
             }
@@ -1482,16 +1556,17 @@ fn render_exams_tab(
             <div class="flt-row">
               <div class="exam-filters" role="group" aria-label="Vue">
                 <span class="ef-morph-pill" aria-hidden="true"></span>
-                <button type="button" class="ef-btn" data-action="exam-filter" data-filter="" aria-pressed="{f_all}">Tous</button>
-                <button type="button" class="ef-btn" data-action="exam-filter" data-filter="year" aria-pressed="{f_year}">Années</button>
-                <button type="button" class="ef-btn" data-action="exam-filter" data-filter="themes" aria-pressed="{f_thm}">Thèmes</button>
-                <button type="button" class="ef-btn" data-action="exam-filter" data-filter="simulations" aria-pressed="{f_sim}">Simulations</button>
+                <button type="button" class="ef-btn" {act_ef} data-filter="" aria-pressed="{f_all}">Tous</button>
+                <button type="button" class="ef-btn" {act_ef} data-filter="year" aria-pressed="{f_year}">Années</button>
+                <button type="button" class="ef-btn" {act_ef} data-filter="themes" aria-pressed="{f_thm}">Thèmes</button>
+                <button type="button" class="ef-btn" {act_ef} data-filter="simulations" aria-pressed="{f_sim}">Simulations</button>
               </div>
               <div class="flt-meta">{cadre_link}</div>
             </div>
             <div id="exam-subbar">{subbar_html}</div>
           </div>
           <div id="exam-results">{results_html}</div>"##,
+        act_ef = data_action(Action::ExamFilter),
         f_all = st.exam_filter.is_empty(),
         f_year = st.exam_filter == "year",
         f_thm = st.exam_filter == "themes",
@@ -1606,14 +1681,15 @@ pub fn render_olympiads_view(class_id: &str, oly_doc: Option<&Value>, st: &Dashb
 
     // Build scope segmented buttons
     let total = list.len();
+    let act_osc = data_action(Action::OlyScope);
     let mut scope_btns = format!(
-        r##"<button type="button" class="ef-btn" data-action="oly-scope" data-scope="" aria-pressed="{sel}">Toutes <em class="flt-cnt">{total}</em></button>"##,
+        r##"<button type="button" class="ef-btn" {act_osc} data-scope="" aria-pressed="{sel}">Toutes <em class="flt-cnt">{total}</em></button>"##,
         sel = st.oly_scope.is_empty(),
     );
     for sc in &scopes_order {
         let cnt = *scope_counts.get(sc).unwrap_or(&0);
         scope_btns.push_str(&format!(
-            r##"<button type="button" class="ef-btn{dim}" data-action="oly-scope" data-scope="{sa}" aria-pressed="{sel}">{sl} <em class="flt-cnt">{cnt}</em></button>"##,
+            r##"<button type="button" class="ef-btn{dim}" {act_osc} data-scope="{sa}" aria-pressed="{sel}">{sl} <em class="flt-cnt">{cnt}</em></button>"##,
             dim = if cnt == 0 && st.oly_scope != *sc { " is-dim" } else { "" },
             sa = esc_attr(sc),
             sel = st.oly_scope == *sc,
@@ -1622,8 +1698,9 @@ pub fn render_olympiads_view(class_id: &str, oly_doc: Option<&Value>, st: &Dashb
     }
 
     // Build Chrono-Ribbon timeline (dims years unavailable under current scope!)
+    let act_oyr = data_action(Action::OlyYear);
     let mut year_ticks = format!(
-        r##"<button type="button" class="flt-yr" data-action="oly-year" data-year="" aria-pressed="{sel}">Tout</button>"##,
+        r##"<button type="button" class="flt-yr" {act_oyr} data-year="" aria-pressed="{sel}">Tout</button>"##,
         sel = st.oly_year.is_empty(),
     );
     for yr in &all_years {
@@ -1632,7 +1709,7 @@ pub fn render_olympiads_view(class_id: &str, oly_doc: Option<&Value>, st: &Dashb
         let cls = if !avail && !active { "flt-yr is-dim" } else { "flt-yr" };
         let dis = if !avail && !active { " disabled" } else { "" };
         year_ticks.push_str(&format!(
-            r##"<button type="button" class="{cls}" data-action="oly-year" data-year="{ya}" aria-pressed="{active}"{dis}>{ye}</button>"##,
+            r##"<button type="button" class="{cls}" {act_oyr} data-year="{ya}" aria-pressed="{active}"{dis}>{ye}</button>"##,
             ya = esc_attr(yr),
             ye = esc(yr),
         ));
@@ -1643,7 +1720,8 @@ pub fn render_olympiads_view(class_id: &str, oly_doc: Option<&Value>, st: &Dashb
     let sort_lbl = if st.oly_asc { "↑ Ancien" } else { "↓ Récent" };
     let reset_html = if has_active {
         format!(
-            r##"<button type="button" class="flt-reset" data-action="oly-reset" title="Réinitialiser">{shown}/{total} · ×</button>"##
+            r##"<button type="button" class="flt-reset" {act_orst} title="Réinitialiser">{shown}/{total} · ×</button>"##,
+            act_orst = data_action(Action::OlyReset),
         )
     } else {
         String::new()
@@ -1658,12 +1736,13 @@ pub fn render_olympiads_view(class_id: &str, oly_doc: Option<&Value>, st: &Dashb
               </div>
               <div class="flt-meta">
                 {reset_html}
-                <button type="button" class="flt-sort" data-action="oly-sort" title="Inverser l’ordre chronologique">{sort_lbl}</button>
+                <button type="button" class="flt-sort" {act_osrt} title="Inverser l’ordre chronologique">{sort_lbl}</button>
               </div>
             </div>
             <div class="flt-timeline" role="group" aria-label="Années">{year_ticks}</div>
           </div>
           <div id="oly-results">{results_html}</div>"##,
+        act_osrt = data_action(Action::OlySort),
     )
 }
 
@@ -1727,7 +1806,10 @@ fn render_olympiads_results_counted(
     }
 
     let html = if shown == 0 {
-        r##"<div class="empty"><div>Aucun sujet pour cette sélection.</div><button type="button" class="flt-reset" data-action="oly-reset">Tout afficher</button></div>"##.into()
+        format!(
+            r##"<div class="empty"><div>Aucun sujet pour cette sélection.</div><button type="button" class="flt-reset" {act}>Tout afficher</button></div>"##,
+            act = data_action(Action::OlyReset),
+        )
     } else {
         format!(r##"<ul class="clean-lst">{rows}</ul>"##)
     };
@@ -2077,11 +2159,12 @@ fn render_concours_tab(data: &DashboardData, st: &DashboardState, store: &Store)
     }
     let active_sid = active_concours_school_id(data, st);
 
+    let act_csch = data_action(Action::ConcSchool);
     let school_btns: String = schools
         .iter()
         .map(|s| {
             format!(
-                r##"<button type="button" class="cc-school-tab" data-action="conc-school" data-school="{sid}" aria-selected="{sel}">{lbl}</button>"##,
+                r##"<button type="button" class="cc-school-tab" {act_csch} data-school="{sid}" aria-selected="{sel}">{lbl}</button>"##,
                 sid = esc_attr(&s.id),
                 sel = s.id == active_sid,
                 lbl = esc(&s.tab_label),
@@ -2100,14 +2183,15 @@ fn render_concours_tab(data: &DashboardData, st: &DashboardState, store: &Store)
               </div>
               <div class="cc-filters" role="group" aria-label="Mode">
                 <span class="cc-morph-pill" aria-hidden="true"></span>
-                <button type="button" class="cc-fbtn" data-action="conc-kind" data-kind="" aria-pressed="{k_all}">Tous</button>
-                <button type="button" class="cc-fbtn" data-action="conc-kind" data-kind="annales" aria-pressed="{k_ann}">Annales</button>
-                <button type="button" class="cc-fbtn" data-action="conc-kind" data-kind="themes" aria-pressed="{k_thm}">Thèmes</button>
-                <button type="button" class="cc-fbtn" data-action="conc-kind" data-kind="simulation" aria-pressed="{k_sim}">Simulation</button>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="" aria-pressed="{k_all}">Tous</button>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="annales" aria-pressed="{k_ann}">Annales</button>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="themes" aria-pressed="{k_thm}">Thèmes</button>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="simulation" aria-pressed="{k_sim}">Simulation</button>
               </div>
             </div>
           </div>
           <div id="conc-body" class="cc-body" data-school="{active_sid}">{body_html}</div>"##,
+        act_ck = data_action(Action::ConcKind),
         k_all = st.conc_kind.is_empty(),
         k_ann = st.conc_kind == "annales",
         k_thm = st.conc_kind == "themes",
@@ -2187,8 +2271,9 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
     }
 
     // Domain chips with live mastery fraction
+    let act_cdom = data_action(Action::CadreDomain);
     let mut domain_chips = format!(
-        r##"<button type="button" class="flt-chip" data-action="cadre-domain" data-domain="" aria-pressed="{}">Tous</button>"##,
+        r##"<button type="button" class="flt-chip" {act_cdom} data-domain="" aria-pressed="{}">Tous</button>"##,
         st.cadre_domain.is_empty()
     );
     for (dom_title, subs) in &grouped {
@@ -2203,7 +2288,7 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
             }
         }
         domain_chips.push_str(&format!(
-            r##"<button type="button" class="flt-chip" data-action="cadre-domain" data-domain="{da}" aria-pressed="{sel}">{de} <em class="flt-cnt">{d_done}/{d_tot}</em></button>"##,
+            r##"<button type="button" class="flt-chip" {act_cdom} data-domain="{da}" aria-pressed="{sel}">{de} <em class="flt-cnt">{d_done}/{d_tot}</em></button>"##,
             da = esc_attr(dom_title),
             sel = st.cadre_domain == *dom_title,
             de = esc(dom_title),
@@ -2211,6 +2296,7 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
     }
 
     let mut sections_html = String::new();
+    let act_ctog = data_action(Action::CadreToggle);
     for (dom_title, subs) in &grouped {
         if !st.cadre_domain.is_empty() && st.cadre_domain != *dom_title {
             continue;
@@ -2231,7 +2317,7 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
                 visible_in_sub += 1;
                 if done { done_in_sub += 1; }
                 skills_html.push_str(&format!(
-                    r##"<button type="button" class="cadre-skill{dcls}" data-action="cadre-toggle" data-skill="{sid}" aria-pressed="{done}">
+                    r##"<button type="button" class="cadre-skill{dcls}" {act_ctog} data-skill="{sid}" aria-pressed="{done}">
                       <span class="cadre-skill__txt">{txt}</span>
                       <span class="cadre-skill__box" aria-hidden="true">✓</span>
                     </button>"##,
@@ -2263,7 +2349,10 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
     }
 
     if sections_html.is_empty() {
-        sections_html = r##"<div class="empty"><div>Aucune compétence dans cette vue.</div><button type="button" class="flt-reset" data-action="cadre-reset">Tout afficher</button></div>"##.into();
+        sections_html = format!(
+            r##"<div class="empty"><div>Aucune compétence dans cette vue.</div><button type="button" class="flt-reset" {act}>Tout afficher</button></div>"##,
+            act = data_action(Action::CadreReset),
+        );
     }
 
     let done_banner = if total_skills > 0 && mastered >= total_skills {
@@ -2287,9 +2376,9 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
             <div class="flt-row">
               <div class="exam-filters" role="group" aria-label="Maîtrise">
                 <span class="ef-morph-pill" aria-hidden="true"></span>
-                <button type="button" class="ef-btn" data-action="cadre-status" data-status="" aria-pressed="{s_all}">Tout <em class="flt-cnt">{total_skills}</em></button>
-                <button type="button" class="ef-btn" data-action="cadre-status" data-status="todo" aria-pressed="{s_todo}">À revoir <em class="flt-cnt">{remaining}</em></button>
-                <button type="button" class="ef-btn" data-action="cadre-status" data-status="done" aria-pressed="{s_done}">Maîtrisé <em class="flt-cnt">{mastered}</em></button>
+                <button type="button" class="ef-btn" {act_cst} data-status="" aria-pressed="{s_all}">Tout <em class="flt-cnt">{total_skills}</em></button>
+                <button type="button" class="ef-btn" {act_cst} data-status="todo" aria-pressed="{s_todo}">À revoir <em class="flt-cnt">{remaining}</em></button>
+                <button type="button" class="ef-btn" {act_cst} data-status="done" aria-pressed="{s_done}">Maîtrisé <em class="flt-cnt">{mastered}</em></button>
               </div>
             </div>
             <div class="flt-rail" role="group" aria-label="Domaines">{domain_chips}</div>
@@ -2300,8 +2389,68 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
         cid = esc_attr(class_id),
         ico_back = icon("chevron-left", 15, ""),
         cls_esc = esc(&format_class_name(class_id)),
+        act_cst = data_action(Action::CadreStatus),
         s_all = st.cadre_status.is_empty(),
         s_todo = st.cadre_status == "todo",
         s_done = st.cadre_status == "done",
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn subthemes_match_suites_embedded_in_analyse() {
+        let ex = json!({
+            "id": "nat2008n-ex4",
+            "number": 4,
+            "theme": "analyse",
+            "subThemes": ["suites-numeriques"],
+            "points": 11,
+            "topic": "Analyse et suite récurrente"
+        });
+        assert!(exercise_matches_theme(&ex, "analyse"));
+        assert!(exercise_matches_theme(&ex, "suites-numeriques"));
+        assert!(!exercise_matches_theme(&ex, "probabilites"));
+    }
+
+    #[test]
+    fn exam_themes_counts_include_subthemes_when_all_loaded() {
+        let index = json!({
+            "themes": [
+                { "id": "analyse", "name": "Étude de fonctions" },
+                { "id": "suites-numeriques", "name": "Suites Numériques" }
+            ],
+            "examens": [
+                {
+                    "id": "nat-2008-n",
+                    "year": 2008,
+                    "session": "normale",
+                    "exerciseCount": 4,
+                    "path": "data/2eme-bac-sc-ex/examen/nat_2008_normale.json"
+                }
+            ]
+        });
+        let mut docs = BTreeMap::new();
+        docs.insert(
+            "data/2eme-bac-sc-ex/examen/nat_2008_normale.json".into(),
+            json!({
+                "exercises": [
+                    { "id": "ex4", "number": 4, "theme": "analyse", "subThemes": ["suites-numeriques"], "points": 11, "topic": "Fonction et suite" }
+                ]
+            }),
+        );
+        let st = DashboardState {
+            exam_filter: "themes".into(),
+            exam_theme: "suites-numeriques".into(),
+            ..DashboardState::default()
+        };
+        let sub = render_exams_subbar(Some(&index), &docs, &st);
+        assert!(sub.contains(r#"data-theme="suites-numeriques""#));
+        assert!(sub.contains(r#"<em class="flt-cnt">1</em>"#));
+        let res = render_exams_results("2eme-bac-sc-ex", Some(&index), &docs, &st);
+        assert!(res.contains("Ex. 4 · 11 pts · Fonction et suite"));
+        assert!(res.contains("?theme=suites-numeriques"));
+    }
 }

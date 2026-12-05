@@ -10,9 +10,17 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 admin = []
+prerender = []
+
+[[bin]]
+name = "prerender_fiches"
+path = "src/bin/prerender_fiches.rs"
+required-features = ["prerender"]
 
 [dependencies]
-serde_json = { path = "../shared/serde_json" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+maud = { workspace = true }
 math_engine = { path = "../math_engine", default-features = false }
 json_engine = { path = "../json_engine", default-features = false }
 

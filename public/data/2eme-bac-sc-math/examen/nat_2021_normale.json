@@ -1,0 +1,488 @@
+{
+  "id": "nat-sm-2021-n",
+  "title": "Examen National 2021 — Session Normale",
+  "type": "national",
+  "year": 2021,
+  "session": "normale",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2021n-ex1",
+      "number": 1,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 12,
+      "topic": "Problème d'analyse — Famille de fonctions f_n(x) = (-2e^x)/(1 + e^x) + nx, aire, suite contractante et suite implicite x_n",
+      "context": "Pour tout entier naturel $n$, on considère la fonction $f_n$ définie sur $\\mathbb{R}$ par :\n$$f_n(x) = \\frac{-2e^x}{1 + e^x} + nx$$\nSoit $(C_n)$ sa courbe représentative dans un repère orthonormé $(O, \\vec{i}, \\vec{j})$ (unité : $1\\text{ cm}$).",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Étude de la famille de fonctions $f_n$, tracé de $(C_0)$ et $(C_2)$, et calcul d'aire."
+        },
+        {
+          "id": "q1",
+          "content": "Comportement asymptotique de $(C_n)$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Calculer $\\lim_{x \\to +\\infty} (f_n(x) - nx + 2)$ puis interpréter graphiquement le résultat obtenu.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Réduisez $f_n(x) - nx + 2 = \\dfrac{-2e^x}{1 + e^x} + 2$ au même dénominateur $\\dfrac{2}{1 + e^x}$.",
+              "correction": "\\method Simplifier $f_n(x) - (nx - 2)$ avant de passer à la limite en $+\\infty$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $f_n(x) - nx + 2 = \\dfrac{-2e^x + 2 + 2e^x}{1 + e^x} = \\dfrac{2}{1 + e^x}$.}\n\\step{Comme $\\lim_{x \\to +\\infty} e^x = +\\infty$, on obtient $\\lim_{x \\to +\\infty} (f_n(x) - (nx - 2)) = 0$.}\n\\conclusion $\\lim_{x \\to +\\infty} (f_n(x) - nx + 2) = 0$, donc la droite $(D_n)$ d'équation $y = nx - 2$ est asymptote à $(C_n)$ au voisinage de $+\\infty$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que la courbe $(C_n)$ admet, en $-\\infty$, une asymptote $(\\Delta_n)$ dont on déterminera une équation cartésienne.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $\\lim_{x \\to -\\infty} (f_n(x) - nx)$ en utilisant $\\lim_{x \\to -\\infty} e^x = 0$.",
+              "correction": "\\method Étudier la limite de $f_n(x) - nx$ en $-\\infty$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $f_n(x) - nx = \\dfrac{-2e^x}{1 + e^x}$.}\n\\step{Comme $\\lim_{x \\to -\\infty} e^x = 0$, on a $\\lim_{x \\to -\\infty} (f_n(x) - nx) = 0$.}\n\\conclusion La courbe $(C_n)$ admet en $-\\infty$ l'asymptote $(\\Delta_n)$ d'équation $y = nx$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Dérivabilité et sens de variations de $f_n$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que la fonction $f_n$ est dérivable sur $\\mathbb{R}$ et que : $(\\forall x \\in \\mathbb{R}) ; \\; f_n'(x) = \\dfrac{-2e^x}{(1 + e^x)^2} + n$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Justifiez que $1 + e^x > 0$ sur $\\mathbb{R}$, puis dérivez le quotient $\\dfrac{-2e^x}{1 + e^x}$.",
+              "correction": "\\method Justifier la dérivabilité et appliquer la dérivée d'un quotient.\n\\step{La fonction $x \\mapsto 1 + e^x$ est dérivable et strictement positive sur $\\mathbb{R}$, donc $f_n$ est dérivable sur $\\mathbb{R}$ comme somme et quotient de fonctions dérivables.}\n\\step{$f_n'(x) = \\dfrac{-2e^x(1 + e^x) - (-2e^x)e^x}{(1 + e^x)^2} + n = \\dfrac{-2e^x}{(1 + e^x)^2} + n$.}\n\\conclusion $f_n$ est dérivable sur $\\mathbb{R}$ et $f_n'(x) = \\dfrac{-2e^x}{(1 + e^x)^2} + n$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $(\\forall x \\in \\mathbb{R}) ; \\; \\dfrac{4e^x}{(1 + e^x)^2} \\le 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Étudiez le signe de $1 - \\dfrac{4e^x}{(1 + e^x)^2} = \\dfrac{(1 - e^x)^2}{(1 + e^x)^2}$.",
+              "correction": "\\method Calculer la différence $1 - \\dfrac{4e^x}{(1 + e^x)^2}$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $1 - \\dfrac{4e^x}{(1 + e^x)^2} = \\dfrac{1 + 2e^x + e^{2x} - 4e^x}{(1 + e^x)^2} = \\dfrac{(1 - e^x)^2}{(1 + e^x)^2} \\ge 0$.}\n\\conclusion On a bien $(\\forall x \\in \\mathbb{R}),\\; \\dfrac{4e^x}{(1 + e^x)^2} \\le 1$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire le sens de variations de $f_n$ sur $\\mathbb{R}$ (on distinguera les deux cas : $n = 0$ et $n \\ge 1$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Pour $n = 0$, $f_0'(x) < 0$ ; pour $n \\ge 1$, déduisez de 2.b) que $\\dfrac{-2e^x}{(1 + e^x)^2} \\ge -\\dfrac{1}{2}$, donc $f_n'(x) \\ge n - \\dfrac{1}{2} > 0$.",
+              "correction": "\\method Étudier le signe de $f_n'(x)$ selon la valeur de $n$.\n\\step{Si $n = 0$, $f_0'(x) = \\dfrac{-2e^x}{(1 + e^x)^2} < 0$ pour tout $x \\in \\mathbb{R}$, donc $f_0$ est strictement décroissante sur $\\mathbb{R}$.}\n\\step{Si $n \\ge 1$, d'après 2.b), $\\dfrac{2e^x}{(1 + e^x)^2} \\le \\dfrac{1}{2}$, d'où $f_n'(x) \\ge n - \\dfrac{1}{2} \\ge \\dfrac{1}{2} > 0$ pour tout $x \\in \\mathbb{R}$, donc $f_n$ est strictement croissante sur $\\mathbb{R}$.}\n\\conclusion $f_0$ est strictement décroissante sur $\\mathbb{R}$, et pour tout $n \\ge 1$, $f_n$ est strictement croissante sur $\\mathbb{R}$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Tangente et point d'inflexion :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Déterminer l'équation de la tangente à la courbe $(C_n)$ au point $I$ d'abscisse $0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $f_n(0) = -1$ et $f_n'(0) = n - \\dfrac{1}{2}$, puis utilisez $y = f_n'(0)(x - 0) + f_n(0)$.",
+              "correction": "\\method Appliquer la formule de la tangente en $x_0 = 0$.\n\\step{On a $f_n(0) = \\dfrac{-2}{2} + 0 = -1$ et $f_n'(0) = \\dfrac{-2}{4} + n = n - \\dfrac{1}{2}$.}\n\\step{La tangente en $I(0, -1)$ a pour équation $y = f_n'(0)x + f_n(0) = \\left(n - \\dfrac{1}{2}\\right)x - 1$.}\n\\conclusion L'équation de la tangente en $I$ est $y = \\left(n - \\dfrac{1}{2}\\right)x - 1$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que le point $I$ est le seul point d'inflexion de la courbe $(C_n)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $f_n''(x) = \\dfrac{2e^x(e^x - 1)}{(1 + e^x)^3}$ et vérifiez qu'elle s'annule en changeant de signe uniquement en $x = 0$.",
+              "correction": "\\method Calculer la dérivée seconde $f_n''(x)$ et étudier son signe.\n\\step{$f_n'$ est dérivable sur $\\mathbb{R}$ et $f_n''(x) = \\dfrac{-2e^x(1 + e^x)^2 - (-2e^x)\\cdot 2e^x(1 + e^x)}{(1 + e^x)^4} = \\dfrac{2e^x(e^x - 1)}{(1 + e^x)^3}$.}\n\\step{Comme $\\dfrac{2e^x}{(1 + e^x)^3} > 0$, $f_n''(x)$ a le signe de $e^x - 1$ : elle est négative pour $x < 0$, nulle en $x = 0$ et positive pour $x > 0$.}\n\\conclusion $f_n''$ s'annule et change de signe uniquement en $0$, donc $I(0, -1)$ est l'unique point d'inflexion de $(C_n)$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Représenter graphiquement, dans le même repère, les deux courbes $(C_0)$ et $(C_2)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Pour $(C_0)$, tracez les asymptotes $y = 0$ ($-\\infty$) et $y = -2$ ($+\\infty$) avec la tangente $y = -\\frac{1}{2}x - 1$ en $I(0,-1)$ ; pour $(C_2)$, tracez $y = 2x$ ($-\\infty$), $y = 2x - 2$ ($+\\infty$) et la tangente $y = \\frac{3}{2}x - 1$ en $I$.",
+          "correction": "\\method Tracer les asymptotes, le point d'inflexion commun $I(0, -1)$ et les tangentes.\n\\step{$(C_0)$ est strictement décroissante de $0$ (asymptote $y = 0$ en $-\\infty$) à $-2$ (asymptote $y = -2$ en $+\\infty$), passant par $I(0, -1)$ avec tangente $y = -\\dfrac{1}{2}x - 1$.}\n\\step{$(C_2)$ est strictement croissante entre les deux asymptotes obliques parallèles $y = 2x$ (en $-\\infty$) et $y = 2x - 2$ (en $+\\infty$), passant par $I(0, -1)$ avec tangente $y = \\dfrac{3}{2}x - 1$.}\n\\conclusion Les deux courbes sont tracées avec leurs asymptotes et leur point d'inflexion commun $I(0, -1)$."
+        },
+        {
+          "id": "q5",
+          "content": "Pour tout réel $t > 0$, on pose $A(t)$ l'aire du domaine plan limité par $(C_n)$ et les droites d'équations respectives $y = nx - 2$, $x = 0$ et $x = t$.",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Calculer $A(t)$ pour tout $t > 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $f_n(x) - (nx - 2) = \\dfrac{2}{1 + e^x} = \\dfrac{2e^{-x}}{1 + e^{-x}} > 0$ (l'unité d'aire vaut $1\\text{ cm}^2$).",
+              "correction": "\\method Utiliser $f_n(x) - (nx - 2) = \\dfrac{2e^{-x}}{1 + e^{-x}}$ de la forme $-2\\dfrac{u'}{u}$.\n\\step{Pour tout $x \\in [0, t]$, $f_n(x) - (nx - 2) = \\dfrac{2}{1 + e^x} = \\dfrac{2e^{-x}}{1 + e^{-x}} > 0$, et l'unité d'aire vaut $1 \\times 1 = 1\\text{ cm}^2$.}\n\\step{Ainsi, $A(t) = \\displaystyle\\int_0^t \\dfrac{2e^{-x}}{1 + e^{-x}}\\,dx = \\big[-2\\ln(1 + e^{-x})\\big]_0^t = 2\\ln 2 - 2\\ln(1 + e^{-t}) = 2\\ln\\left(\\dfrac{2}{1 + e^{-t}}\\right)\\text{ cm}^2$.}\n\\conclusion $A(t) = 2\\ln\\left(\\dfrac{2}{1 + e^{-t}}\\right)\\text{ cm}^2$."
+            },
+            {
+              "id": "5b",
+              "content": "Calculer $\\lim_{t \\to +\\infty} A(t)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $\\lim_{t \\to +\\infty} e^{-t} = 0$ dans l'expression de $A(t)$.",
+              "correction": "\\method Passer à la limite lorsque $t \\to +\\infty$.\n\\step{Comme $\\lim_{t \\to +\\infty} e^{-t} = 0$, on a $\\lim_{t \\to +\\infty} 2\\ln\\left(\\dfrac{2}{1 + e^{-t}}\\right) = 2\\ln 2$.}\n\\conclusion $\\lim_{t \\to +\\infty} A(t) = 2\\ln 2\\text{ cm}^2$."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "On considère la suite $(u_n)_{n \\ge 0}$ définie par : $u_0 = 0$ et $(\\forall n \\in \\mathbb{N}) ; \\; u_{n+1} = f_0(u_n)$."
+        },
+        {
+          "id": "qb1",
+          "content": "Point fixe et majoration de $|f_0'(x)|$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que l'équation $f_0(x) = x$ admet une unique solution $\\alpha$ dans $\\mathbb{R}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Étudiez la fonction $h(x) = f_0(x) - x$, qui est continue et strictement décroissante de $+\\infty$ vers $-\\infty$ sur $\\mathbb{R}$.",
+              "correction": "\\method Appliquer le théorème de la bijection à $h(x) = f_0(x) - x$.\n\\step{$h$ est continue et strictement décroissante sur $\\mathbb{R}$ (car $f_0$ est strictement décroissante et $-x$ aussi).}\n\\step{$\\lim_{x \\to -\\infty} h(x) = +\\infty$ et $\\lim_{x \\to +\\infty} h(x) = -\\infty$, donc $h(\\mathbb{R}) = \\mathbb{R}$ contient $0$.}\n\\conclusion L'équation $f_0(x) = x$ admet une unique solution $\\alpha \\in \\mathbb{R}$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $(\\forall x \\in \\mathbb{R}) ; \\; \\vert{}f_0'(x)\\vert{} \\le \\dfrac{1}{2}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez l'inégalité de I.2.b) : $0 < \\dfrac{2e^x}{(1 + e^x)^2} \\le \\dfrac{1}{2}$.",
+              "correction": "\\method Exploiter directement l'inégalité de I.2.b).\n\\step{Pour tout $x \\in \\mathbb{R}$, $\\vert{}f_0'(x)\\vert{} = \\dfrac{2e^x}{(1 + e^x)^2} = \\dfrac{1}{2}\\cdot\\dfrac{4e^x}{(1 + e^x)^2} \\le \\dfrac{1}{2}$ d'après I.2.b).}\n\\conclusion $(\\forall x \\in \\mathbb{R}),\\; \\vert{}f_0'(x)\\vert{} \\le \\dfrac{1}{2}$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "Convergence de la suite $(u_n)_{n \\ge 0}$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; \\vert{}u_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\vert{}u_n - \\alpha\\vert{}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez l'inégalité des accroissements finis à $f_0$ entre $u_n$ et $\\alpha$, en utilisant $f_0(\\alpha) = \\alpha$.",
+              "correction": "\\method Appliquer l'inégalité des accroissements finis (IAF) à $f_0$.\n\\step{La fonction $f_0$ est dérivable sur $\\mathbb{R}$ et $\\vert{}f_0'(x)\\vert{} \\le \\dfrac{1}{2}$ pour tout $x \\in \\mathbb{R}$.}\n\\step{D'après l'IAF entre $u_n$ et $\\alpha$, $\\vert{}f_0(u_n) - f_0(\\alpha)\\vert{} \\le \\dfrac{1}{2}\\vert{}u_n - \\alpha\\vert{}$, soit $\\vert{}u_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\vert{}u_n - \\alpha\\vert{}$.}\n\\conclusion $(\\forall n \\in \\mathbb{N}),\\; \\vert{}u_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\vert{}u_n - \\alpha\\vert{}$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $(\\forall n \\in \\mathbb{N}) ; \\; \\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n \\vert{}\\alpha\\vert{}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Procédez par récurrence sur $n \\in \\mathbb{N}$ en partant de $\\vert{}u_0 - \\alpha\\vert{} = \\vert{}\\alpha\\vert{}$.",
+              "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$.\n\\step{Pour $n = 0$, $\\vert{}u_0 - \\alpha\\vert{} = \\vert{}0 - \\alpha\\vert{} = \\left(\\dfrac{1}{2}\\right)^0\\vert{}\\alpha\\vert{}$.}\n\\step{Si $\\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n\\vert{}\\alpha\\vert{}$, alors d'après 2.a), $\\vert{}u_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{2}\\left(\\dfrac{1}{2}\\right)^n\\vert{}\\alpha\\vert{} = \\left(\\dfrac{1}{2}\\right)^{n+1}\\vert{}\\alpha\\vert{}$.}\n\\conclusion Par récurrence, $(\\forall n \\in \\mathbb{N}),\\; \\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n\\vert{}\\alpha\\vert{}$."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que la suite $(u_n)_{n \\ge 0}$ converge vers $\\alpha$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n = 0$ et le théorème des gendarmes.",
+              "correction": "\\method Appliquer le théorème des gendarmes.\n\\step{On a $0 \\le \\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{2}\\right)^n\\vert{}\\alpha\\vert{}$ et $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n = 0$ car $-1 < \\dfrac{1}{2} < 1$.}\n\\step{Donc $\\lim_{n \\to +\\infty} \\vert{}u_n - \\alpha\\vert{} = 0$.}\n\\conclusion La suite $(u_n)_{n \\ge 0}$ converge vers $\\alpha$."
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "partie",
+          "title": "Partie III",
+          "content": "On suppose dans cette partie que $n$ est un entier tel que $n \\ge 2$."
+        },
+        {
+          "id": "qc1",
+          "content": "Existence et encadrement de $x_n$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que pour tout $n \\ge 2$, il existe un unique réel $x_n$ solution de l'équation $f_n(x) = 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez le théorème de la bijection sur $\\mathbb{R}$ après avoir vérifié $\\lim_{-\\infty} f_n = -\\infty$ et $\\lim_{+\\infty} f_n = +\\infty$.",
+              "correction": "\\method Appliquer le théorème de la bijection à $f_n$ sur $\\mathbb{R}$.\n\\step{Pour $n \\ge 2$, $f_n$ est continue et strictement croissante sur $\\mathbb{R}$.}\n\\step{De plus $\\lim_{x \\to -\\infty} f_n(x) = -\\infty$ et $\\lim_{x \\to +\\infty} f_n(x) = +\\infty$, donc $f_n(\\mathbb{R}) = \\mathbb{R}$ contient $0$.}\n\\conclusion Pour tout $n \\ge 2$, l'équation $f_n(x) = 0$ admet une unique solution $x_n \\in \\mathbb{R}$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que pour tout entier $n \\ge 2$, $0 < x_n < 1$ (on prendra $\\dfrac{2e}{1 + e} < 1{,}47$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Évaluez $f_n(0) = -1 < 0$ et $f_n(1) = n - \\dfrac{2e}{1 + e} > 2 - 1{,}47 > 0$.",
+              "correction": "\\method Appliquer le TVI sur $[0, 1]$ (ou comparer $f_n(0) < f_n(x_n) < f_n(1)$).\n\\step{$f_n(0) = -1 < 0$ et $f_n(1) = -\\dfrac{2e}{1 + e} + n \\ge 2 - \\dfrac{2e}{1 + e} > 2 - 1{,}47 = 0{,}53 > 0$.}\n\\step{Ainsi $f_n(0) < f_n(x_n) = 0 < f_n(1)$ ; par stricte croissance de $f_n$, on a $0 < x_n < 1$.}\n\\conclusion Pour tout $n \\ge 2$, $0 < x_n < 1$."
+            }
+          ]
+        },
+        {
+          "id": "qc2",
+          "content": "Monotonie et convergence de $(x_n)_{n \\ge 2}$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que pour tout entier $n \\ge 2$, $f_{n+1}(x_n) > 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Exprimez $f_{n+1}(x_n) = f_n(x_n) + x_n = x_n$ et utilisez $x_n > 0$.",
+              "correction": "\\method Relier $f_{n+1}(x_n)$ à $f_n(x_n)$.\n\\step{Pour tout $n \\ge 2$, $f_{n+1}(x_n) = \\dfrac{-2e^{x_n}}{1 + e^{x_n}} + (n + 1)x_n = f_n(x_n) + x_n = 0 + x_n = x_n$.}\n\\step{Or $x_n > 0$ d'après 1.b).}\n\\conclusion Pour tout $n \\ge 2$, $f_{n+1}(x_n) > 0$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que la suite $(x_n)_{n \\ge 2}$ est strictement décroissante.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comparez $f_{n+1}(x_n) > 0 = f_{n+1}(x_{n+1})$ à l'aide de la stricte croissance de $f_{n+1}$.",
+              "correction": "\\method Utiliser la stricte croissance de $f_{n+1}$.\n\\step{On a $f_{n+1}(x_n) > 0 = f_{n+1}(x_{n+1})$.}\n\\step{Comme $f_{n+1}$ est strictement croissante sur $\\mathbb{R}$, cela entraîne $x_n > x_{n+1}$.}\n\\conclusion La suite $(x_n)_{n \\ge 2}$ est strictement décroissante."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que la suite $(x_n)_{n \\ge 2}$ est convergente.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "La suite $(x_n)_{n \\ge 2}$ est décroissante et minorée par $0$.",
+              "correction": "\\method Appliquer le théorème de convergence monotone.\n\\step{$(x_n)_{n \\ge 2}$ est décroissante (2.b)) et minorée par $0$ (1.b)).}\n\\conclusion La suite $(x_n)_{n \\ge 2}$ est convergente."
+            }
+          ]
+        },
+        {
+          "id": "qc3",
+          "content": "Asymptotique de $(x_n)$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que pour tout entier $n \\ge 2$, $\\dfrac{1}{n} < x_n < \\dfrac{1}{n}\\left(\\dfrac{2e}{1 + e}\\right)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "De $f_n(x_n) = 0$, tirez $n x_n = \\dfrac{2e^{x_n}}{1 + e^{x_n}}$, puis encadrez cette fonction croissante de $x_n$ sur $]0, 1[$.",
+              "correction": "\\method Exprimer $n x_n$ en fonction de $x_n$ et encadrer sur $]0, 1[$.\n\\step{$f_n(x_n) = 0 \\iff n x_n = \\dfrac{2e^{x_n}}{1 + e^{x_n}} = \\dfrac{2}{e^{-x_n} + 1}$.}\n\\step{La fonction $x \\mapsto \\dfrac{2}{1 + e^{-x}}$ est strictement croissante sur $\\mathbb{R}$ ; comme $0 < x_n < 1$, on a $\\dfrac{2}{1 + 1} < n x_n < \\dfrac{2}{1 + e^{-1}} = \\dfrac{2e}{1 + e}$.}\n\\step{En divisant par $n > 0$, on obtient $\\dfrac{1}{n} < x_n < \\dfrac{1}{n}\\left(\\dfrac{2e}{1 + e}\\right)$.}\n\\conclusion L'encadrement est démontré pour tout $n \\ge 2$."
+            },
+            {
+              "id": "3b",
+              "content": "En déduire $\\lim_{n \\to +\\infty} x_n$, puis montrer que $\\lim_{n \\to +\\infty} n x_n = 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez les gendarmes à 3.a) pour $\\lim x_n = 0$, puis passez à la limite dans $n x_n = \\dfrac{2e^{x_n}}{1 + e^{x_n}}$.",
+              "correction": "\\method Utiliser les gendarmes puis la continuité en $0$.\n\\step{Par le théorème des gendarmes appliqué à 3.a), $\\lim_{n \\to +\\infty} x_n = 0$.}\n\\step{D'autre part, $n x_n = \\dfrac{2e^{x_n}}{1 + e^{x_n}}$, et comme $x_n \\to 0$, on obtient $\\lim_{n \\to +\\infty} n x_n = \\dfrac{2e^0}{1 + e^0} = 1$.}\n\\conclusion $\\lim_{n \\to +\\infty} x_n = 0$ et $\\lim_{n \\to +\\infty} n x_n = 1$."
+            }
+          ]
+        },
+        {
+          "id": "qc4",
+          "content": "Limite de $(x_n)^n$ :",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que pour tout entier $n \\ge 2$, on a $x_n \\le x_2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez directement le fait que $(x_n)_{n \\ge 2}$ est décroissante.",
+              "correction": "\\method Utiliser la décroissance de la suite $(x_n)_{n \\ge 2}$.\n\\step{D'après 2.b), $(x_n)_{n \\ge 2}$ est décroissante, donc pour tout $n \\ge 2$, $x_n \\le x_2$.}\n\\conclusion $(\\forall n \\ge 2),\\; x_n \\le x_2$."
+            },
+            {
+              "id": "4b",
+              "content": "En déduire $\\lim_{n \\to +\\infty} (x_n)^n$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Encadrez $0 < (x_n)^n \\le (x_2)^n$ sachant que $0 < x_2 < 1$.",
+              "correction": "\\method Encadrer $(x_n)^n$ et utiliser la limite d'une suite géométrique.\n\\step{Pour tout $n \\ge 2$, $0 < x_n \\le x_2 < 1$, donc $0 < (x_n)^n \\le (x_2)^n$.}\n\\step{Comme $0 < x_2 < 1$, $\\lim_{n \\to +\\infty} (x_2)^n = 0$. Par le théorème des gendarmes, $\\lim_{n \\to +\\infty} (x_n)^n = 0$.}\n\\conclusion $\\lim_{n \\to +\\infty} (x_n)^n = 0$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2021n-ex2",
+      "number": 2,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 4,
+      "topic": "Nombres complexes — Équation quadratique à paramètres, rotations d'angle ±(π)/(2) et cocyclicité",
+      "context": "Soient $a$, $b$ et $c$ trois nombres complexes non nuls tels que $a + b \\neq c$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Résolution d'une équation du second degré :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Résoudre dans $\\mathbb{C}$ l'équation d'inconnue $z$ : $(E) : \\; z^2 - (a + b + c)z + c(a + b) = 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Factorisez $(E)$ sous la forme $(z - c)\\big(z - (a + b)\\big) = 0$ (ou calculez $\\Delta = (a + b - c)^2$).",
+              "correction": "\\method Factoriser l'équation ou calculer son discriminant.\n\\step{On a $\\Delta = (a + b + c)^2 - 4c(a + b) = (a + b - c)^2 \\neq 0$, ou directement $(z - c)(z - (a + b)) = 0$.}\n\\step{Les deux solutions sont $z_1 = c$ et $z_2 = a + b$.}\n\\conclusion $S = \\{c,\\; a + b\\}$."
+            },
+            {
+              "id": "1b",
+              "content": "On suppose dans cette question que $a = i$, $b = e^{i\\frac{\\pi}{3}}$ et $c = a - b$. Écrire les deux solutions de $(E)$ sous forme exponentielle.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $a = e^{i\\frac{\\pi}{2}}$ et $b = e^{i\\frac{\\pi}{3}}$, puis factorisez $a - b$ et $a + b$ par l'angle moitié $e^{i\\frac{5\\pi}{12}}$.",
+              "correction": "\\method Factoriser par l'exponentielle de l'angle moitié $e^{i\\frac{5\\pi}{12}}$.\n\\step{Avec $a = e^{i\\frac{\\pi}{2}}$ et $b = e^{i\\frac{\\pi}{3}}$, la moyenne des arguments est $\\dfrac{\\frac{\\pi}{2} + \\frac{\\pi}{3}}{2} = \\dfrac{5\\pi}{12}$ et la demi-différence vaut $\\dfrac{\\pi}{12}$.}\n\\step{$a + b = e^{i\\frac{5\\pi}{12}}\\left(e^{i\\frac{\\pi}{12}} + e^{-i\\frac{\\pi}{12}}\\right) = 2\\cos\\left(\\dfrac{\\pi}{12}\\right)e^{i\\frac{5\\pi}{12}}$.}\n\\step{$c = a - b = e^{i\\frac{5\\pi}{12}}\\left(e^{i\\frac{\\pi}{12}} - e^{-i\\frac{\\pi}{12}}\\right) = 2i\\sin\\left(\\dfrac{\\pi}{12}\\right)e^{i\\frac{5\\pi}{12}} = 2\\sin\\left(\\dfrac{\\pi}{12}\\right)e^{i\\frac{11\\pi}{12}}$ (car $\\cos\\frac{\\pi}{12} > 0$ et $\\sin\\frac{\\pi}{12} > 0$).}\n\\conclusion Les deux solutions sont $2\\cos\\left(\\dfrac{\\pi}{12}\\right)e^{i\\frac{5\\pi}{12}}$ et $2\\sin\\left(\\dfrac{\\pi}{12}\\right)e^{i\\frac{11\\pi}{12}}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Le plan complexe est rapporté à un repère orthonormé direct $(O, \\vec{u}, \\vec{v})$. On considère les points $A(a)$, $B(b)$ et $C(c)$ non alignés. Soient $P(p)$ le centre de la rotation d'angle $\\dfrac{\\pi}{2}$ qui transforme $B$ en $A$, $Q(q)$ le centre de la rotation d'angle $-\\dfrac{\\pi}{2}$ qui transforme $C$ en $A$, et $D(d)$ le milieu du segment $[BC]$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $2p = b + a + (a - b)i$ et $2q = c + a + (c - a)i$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Traduisez $a - p = i(b - p)$ et $a - q = -i(c - q)$, puis multipliez respectivement par $(1 + i)$ et $(1 - i)$ (notez que $(1 - i)(1 + i) = 2$).",
+              "correction": "\\method Utiliser l'écriture complexe des deux rotations.\n\\step{$R_P(B) = A \\iff a - p = i(b - p) \\iff p(1 - i) = a - ib$. En multipliant par $1 + i$, on obtient $2p = (1 + i)(a - ib) = a + b + (a - b)i$.}\n\\step{$R_Q(C) = A \\iff a - q = -i(c - q) \\iff q(1 + i) = a + ic$. En multipliant par $1 - i$, on obtient $2q = (1 - i)(a + ic) = c + a + (c - a)i$.}\n\\conclusion Les deux formules sont établies."
+            },
+            {
+              "id": "2b",
+              "content": "Calculer $\\dfrac{p - d}{q - d}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Exprimez $2(p - d)$ et $2(q - d)$ avec $2d = b + c$, et vérifiez que $2(p - d) = i\\cdot 2(q - d)$.",
+              "correction": "\\method Calculer $2(p - d)$ et $2(q - d)$ avec $2d = b + c$.\n\\step{$2(p - d) = a + b + (a - b)i - (b + c) = (a - c) + i(a - b)$.}\n\\step{$2(q - d) = c + a + (c - a)i - (b + c) = (a - b) + i(c - a)$.}\n\\step{Or $i\\big[(a - b) + i(c - a)\\big] = (a - c) + i(a - b) = 2(p - d)$ (et $q \\neq d$ car $A, B, C$ ne sont pas alignés, sinon $2(q-d)=0 \\implies c-a = i(a-b)$? En fait si $q=d$, $d$ serait le centre d'angle $-\\pi/2$ envoyant $C$ sur $A$, mais ici $A, B, C$ non alignés : si $q=d$, $a-b=i(a-c)$ reste possible ? En réalité $q=d$ donne $DA=DC=DB$ et $A,B,C$ non alignés mais $p-d = i(q-d) = 0$ ferait $P=Q=D$, soit $a-c=i(b-a)$ et $a-b=i(c-a)$, donc $a-c = -(c-a)$, absurde car $A, B, C$ distincts et non alignés). Ainsi $\\dfrac{p - d}{q - d} = i$.}\n\\conclusion $\\dfrac{p - d}{q - d} = i$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire la nature du triangle $PDQ$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Interprétez le module $1$ et l'argument $\\dfrac{\\pi}{2}$ de $\\dfrac{p - d}{q - d} = i$.",
+              "correction": "\\method Interpréter géométriquement $\\dfrac{p - d}{q - d} = i$.\n\\step{On a $\\left\\vert{}\\dfrac{p - d}{q - d}\\right\\vert{} = \\vert{}i\\vert{} = 1 \\implies DP = DQ$ et $\\arg\\left(\\dfrac{p - d}{q - d}\\right) \\equiv \\dfrac{\\pi}{2} \\pmod{2\\pi} \\implies (\\overrightarrow{DQ}, \\overrightarrow{DP}) \\equiv \\dfrac{\\pi}{2} \\pmod{2\\pi}$.}\n\\conclusion Le triangle $PDQ$ est rectangle et isocèle en $D$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Soient $E$ le symétrique de $B$ par rapport à $P$, $F$ le symétrique de $C$ par rapport à $Q$ et $K$ le milieu du segment $[EF]$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que l'affixe de $K$ est $k = a + \\dfrac{i}{2}(c - b)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $e = 2p - b$, $f = 2q - c$ et $k = \\dfrac{e + f}{2}$ en remplaçant $2p$ et $2q$ grâce à 2.a).",
+              "correction": "\\method Exprimer $e$ et $f$ puis calculer $k = \\dfrac{e + f}{2}$.\n\\step{$P$ est le milieu de $[BE]$ donc $e = 2p - b = a + (a - b)i$.}\n\\step{$Q$ est le milieu de $[CF]$ donc $f = 2q - c = a + (c - a)i$.}\n\\step{Ainsi, $k = \\dfrac{e + f}{2} = \\dfrac{2a + i(a - b + c - a)}{2} = a + \\dfrac{i}{2}(c - b)$.}\n\\conclusion L'affixe de $K$ est $k = a + \\dfrac{i}{2}(c - b)$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que les points $K$, $P$, $Q$ et $D$ sont cocycliques.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $p + q$ et comparez-le à $k + d$ pour montrer que $PKQD$ est un parallélogramme (et même un carré grâce à 2.c), donc inscriptible dans un cercle !).",
+              "correction": "\\method Montrer que $PKQD$ est un carré (ou calculer le birapport $\\dfrac{p - d}{q - d} \\cdot \\dfrac{q - k}{p - k}$).\n\\step{On a $p + q = \\dfrac{2p + 2q}{2} = \\dfrac{2a + b + c + (c - b)i}{2} = a + \\dfrac{i}{2}(c - b) + \\dfrac{b + c}{2} = k + d$.}\n\\step{Les diagonales $[PQ]$ et $[KD]$ ayant le même milieu, le quadrilatère $PKQD$ est un parallélogramme.}\n\\step{Comme le triangle $PDQ$ est rectangle isocèle en $D$, $PKQD$ est un carré (donc $K, P, Q, D$ appartiennent au cercle de diamètre $[PQ]$).}\n\\conclusion Les points $K$, $P$, $Q$ et $D$ sont cocycliques."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2021n-ex3",
+      "number": 3,
+      "theme": "arithmetique",
+      "difficulty": "moyen",
+      "points": 4,
+      "topic": "Arithmétique — Équation diophantienne 47x - 43y = 1, congruence x^41 ≡ 4 [mod 43] et système chinois",
+      "context": "On résout successivement une équation diophantienne linéaire, une équation de congruence modulo $43$ puis un système modulo $43$ et $47$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère dans $\\mathbb{Z} \\times \\mathbb{Z}$ l'équation $(E) : 47x - 43y = 1$."
+        },
+        {
+          "id": "q1",
+          "content": "Vérifier que le couple $(11, 12)$ est une solution particulière de $(E)$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Calculez directement $47 \\times 11 - 43 \\times 12$.",
+          "correction": "\\method Effectuer le calcul numérique.\n\\step{$47 \\times 11 - 43 \\times 12 = 517 - 516 = 1$.}\n\\conclusion Le couple $(11, 12)$ est une solution particulière de $(E)$."
+        },
+        {
+          "id": "q2",
+          "content": "Résoudre dans $\\mathbb{Z} \\times \\mathbb{Z}$ l'équation $(E)$.",
+          "bareme": 0.75,
+          "points": 0.75,
+          "hint": "Soustrayez $47 \\times 11 - 43 \\times 12 = 1$ de $(E)$ puis appliquez le théorème de Gauss avec $\\gcd(47, 43) = 1$ (sans oublier la réciproque).",
+          "correction": "\\method Utiliser la solution particulière et le théorème de Gauss.\n\\step{$(x, y)$ est solution de $(E) \\iff 47(x - 11) = 43(y - 12)$.}\n\\step{Si $(x, y)$ est solution, alors $43 \\mid 47(x - 11)$ ; comme $\\gcd(43, 47) = 1$, le théorème de Gauss donne $x - 11 = 43k$ ($k \\in \\mathbb{Z}$), puis $y - 12 = 47k$.}\n\\step{Réciproquement, pour tout $k \\in \\mathbb{Z}$, $47(11 + 43k) - 43(12 + 47k) = 1$.}\n\\conclusion $S = \\{(11 + 43k,\\; 12 + 47k) \\mid k \\in \\mathbb{Z}\\}$."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "On considère dans $\\mathbb{Z}$ l'équation $(F) : x^{41} \\equiv 4 \\pmod{43}$."
+        },
+        {
+          "id": "qb1",
+          "content": "Soit $x \\in \\mathbb{Z}$ une solution de $(F)$.",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $x$ et $43$ sont premiers entre eux, et en déduire que $x^{42} \\equiv 1 \\pmod{43}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Si $43 \\mid x$, alors $43 \\mid 4$, impossible ; puis appliquez le petit théorème de Fermat avec $p = 43$.",
+              "correction": "\\method Raisonner par l'absurde puis appliquer le petit théorème de Fermat.\n\\step{Si $43 \\mid x$, alors $x^{41} \\equiv 0 \\pmod{43}$, ce qui contredit $x^{41} \\equiv 4 \\pmod{43}$. Comme $43$ est premier, $\\gcd(x, 43) = 1$.}\n\\step{D'après le petit théorème de Fermat, $x^{43-1} = x^{42} \\equiv 1 \\pmod{43}$.}\n\\conclusion $\\gcd(x, 43) = 1$ et $x^{42} \\equiv 1 \\pmod{43}$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $4x \\equiv 1 \\pmod{43}$, et en déduire que $x \\equiv 11 \\pmod{43}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Multipliez $x^{41} \\equiv 4 \\pmod{43}$ par $x$, puis multipliez $4x \\equiv 1 \\pmod{43}$ par $11$ (car $4 \\times 11 = 44 \\equiv 1 \\pmod{43}$).",
+              "correction": "\\method Utiliser $x^{42} = x \\cdot x^{41}$ puis l'inverse de $4$ modulo $43$.\n\\step{En multipliant $x^{41} \\equiv 4 \\pmod{43}$ par $x$, on obtient $x^{42} \\equiv 4x \\pmod{43}$, d'où $4x \\equiv 1 \\pmod{43}$.}\n\\step{Or $11 \\times 4 = 44 \\equiv 1 \\pmod{43}$ ; en multipliant par $11$, il vient $x \\equiv 11 \\pmod{43}$.}\n\\conclusion On a $4x \\equiv 1 \\pmod{43}$ et $x \\equiv 11 \\pmod{43}$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "Donner l'ensemble des solutions dans $\\mathbb{Z}$ de l'équation $(F)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez la réciproque : si $x \\equiv 11 \\pmod{43}$, montrez que $x^{41} \\equiv 4 \\pmod{43}$ en utilisant $11^{42} \\equiv 1 \\pmod{43}$ et $4 \\times 11 \\equiv 1 \\pmod{43}$.",
+          "correction": "\\method Vérifier la réciproque de la condition $x \\equiv 11 \\pmod{43}$.\n\\step{D'après 1.b), toute solution de $(F)$ vérifie $x \\equiv 11 \\pmod{43}$.}\n\\step{Réciproquement, si $x \\equiv 11 \\pmod{43}$, alors $\\gcd(x, 43) = 1$, donc $x^{42} \\equiv 1 \\pmod{43}$. Or $4x \\equiv 44 \\equiv 1 \\pmod{43}$, soit $x(x^{41} - 4) \\equiv 0 \\pmod{43}$. Comme $\\gcd(x, 43) = 1$, $x^{41} \\equiv 4 \\pmod{43}$.}\n\\conclusion $S_F = \\{11 + 43k \\mid k \\in \\mathbb{Z}\\}$."
+        },
+        {
+          "id": "p3",
+          "type": "partie",
+          "title": "Partie III",
+          "content": "On considère dans $\\mathbb{Z}$ le système $(S) : \\begin{cases} x^{41} \\equiv 4 \\pmod{43} \\\\ x^{47} \\equiv 10 \\pmod{47} \\end{cases}$."
+        },
+        {
+          "id": "qc1",
+          "content": "Soit $x$ une solution du système $(S)$.",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $x$ est solution du système $(S') : \\begin{cases} x \\equiv 11 \\pmod{43} \\\\ x \\equiv 10 \\pmod{47} \\end{cases}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez la Partie II pour la première congruence, et le petit théorème de Fermat pour $p = 47$ (valable pour tout $x \\in \\mathbb{Z}$ sous la forme $x^{47} \\equiv x \\pmod{47}$).",
+              "correction": "\\method Utiliser II.1.b) et le petit théorème de Fermat pour $p = 47$.\n\\step{Par II.1.b), $x^{41} \\equiv 4 \\pmod{43} \\implies x \\equiv 11 \\pmod{43}$.}\n\\step{$47$ étant premier, pour tout $x \\in \\mathbb{Z}$, $x^{47} \\equiv x \\pmod{47}$ (évident si $47 \\mid x$, et par Fermat si $47 \\nmid x$). Ainsi $x^{47} \\equiv 10 \\pmod{47} \\implies x \\equiv 10 \\pmod{47}$.}\n\\conclusion $x$ est solution de $(S')$."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire que $x \\equiv 527 \\pmod{2021}$ (on pourra utiliser la Partie I).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $x = 11 + 43k$ et remplacez dans $x \\equiv 10 \\pmod{47}$ (ou utilisez $47 \\times 11 - 43 \\times 12 = 1$ pour exprimer $10 \\times 517 - 11 \\times 516$ modulo $43 \\times 47 = 2021$).",
+              "correction": "\\method Résoudre $(S')$ à l'aide de I.1) (ou par substitution).\n\\step{D'après $(S')$, il existe $u, v \\in \\mathbb{Z}$ tels que $x = 11 + 43u = 10 + 47v$, d'où $47v - 43u = 1$.}\n\\step{D'après I.2), il existe $k \\in \\mathbb{Z}$ tel que $u = 12 + 47k$ et $v = 11 + 43k$.}\n\\step{On en déduit $x = 11 + 43(12 + 47k) = 527 + 2021k$, soit $x \\equiv 527 \\pmod{2021}$.}\n\\conclusion $x \\equiv 527 \\pmod{2021}$."
+            }
+          ]
+        },
+        {
+          "id": "qc2",
+          "content": "Donner l'ensemble des solutions dans $\\mathbb{Z}$ du système $(S)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez que si $x \\equiv 527 \\pmod{2021}$, alors $x \\equiv 11 \\pmod{43}$ et $x \\equiv 10 \\pmod{47}$, d'où $x^{41} \\equiv 4 \\pmod{43}$ et $x^{47} \\equiv 10 \\pmod{47}$.",
+          "correction": "\\method Vérifier la réciproque.\n\\step{D'après 1.b), toute solution de $(S)$ vérifie $x \\equiv 527 \\pmod{2021}$.}\n\\step{Réciproquement, si $x = 527 + 2021k$, alors $x = 11 + 43(12 + 47k) \\equiv 11 \\pmod{43}$ (donc $x^{41} \\equiv 4 \\pmod{43}$ par II.2)) et $x = 10 + 47(11 + 43k) \\equiv 10 \\pmod{47}$ (donc $x^{47} \\equiv x \\equiv 10 \\pmod{47}$).}\n\\conclusion $S = \\{527 + 2021k \\mid k \\in \\mathbb{Z}\\}$."
+        }
+      ]
+    }
+  ]
+}

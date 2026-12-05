@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 
+use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, fmt_pct, fmt_time, icon};
 use crate::math_html::{render_inline_title, render_math, render_math_inline, wrap_with_media};
 
@@ -534,7 +535,7 @@ fn localize_diag_hint(raw: &str, is_ar: bool) -> &str {
     }
 }
 
-pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix: &str) -> String {
+pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix: &str) -> String {
     let back_href = if st.is_concours {
         format!("#/eleve/{}?tab=concours", esc_attr(&st.class_id))
     } else {
@@ -609,12 +610,13 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                         }
                     }
                     format!(
-                        r##"<button type="button" class="{cls}" data-action="quiz-pick" data-idx="{oi}"{dis}>
+                        r##"<button type="button" class="{cls}" {act_pick} data-idx="{oi}"{dis}>
                           <b>{letter}</b>
                           <span class="opt-tx">{}</span>
                           {tag}
                         </button>"##,
                         render_math_inline(txt),
+                        act_pick = data_action(Action::QuizPick),
                         dis = if st.submitted { " disabled" } else { "" },
                     )
                 })
@@ -655,11 +657,12 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                         }
                     }
                     format!(
-                        r##"<button type="button" class="{cls}" data-action="quiz-pick" data-idx="{oi}"{dis}>
+                        r##"<button type="button" class="{cls}" {act_pick} data-idx="{oi}"{dis}>
                           <b class="ar-auto">{k}</b>
                           <span class="opt-tx ar-auto">{lbl}</span>
                           {tag}
                         </button>"##,
+                        act_pick = data_action(Action::QuizPick),
                         dis = if st.submitted { " disabled" } else { "" },
                     )
                 })
@@ -689,12 +692,13 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
                           <b>{}</b>
                           <span class="opt-tx">{}</span>
                           <span class="quiz-order-acts">
-                            <button type="button" class="ib" data-action="quiz-move" data-pos="{pos}" data-dir="-1"{up_dis} aria-label="{up_aria}">{ico_u}</button>
-                            <button type="button" class="ib" data-action="quiz-move" data-pos="{pos}" data-dir="1"{dn_dis} aria-label="{dn_aria}">{ico_d}</button>
+                            <button type="button" class="ib" {act_mv} data-pos="{pos}" data-dir="-1"{up_dis} aria-label="{up_aria}">{ico_u}</button>
+                            <button type="button" class="ib" {act_mv} data-pos="{pos}" data-dir="1"{dn_dis} aria-label="{dn_aria}">{ico_d}</button>
                           </span>
                         </div>"##,
                         pos + 1,
                         render_math_inline(txt),
+                        act_mv = data_action(Action::QuizMove),
                         up_dis = if st.submitted || pos == 0 { " disabled" } else { "" },
                         dn_dis = if st.submitted || pos + 1 >= st.order_items.len() { " disabled" } else { "" },
                         ico_u = icon("chevron-up", 14, ""),
@@ -709,8 +713,9 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
             let inp_ph = if is_ar { "أدخل إجابتك…" } else { "Saisissez votre réponse…" };
             format!(
                 r##"<label class="quiz-input-fld ar-auto">{inp_lbl}
-                  <input type="text" id="quiz-input" dir="ltr" data-action="quiz-input" value="{val}" placeholder="{inp_ph}" autocomplete="off"{dis} />
+                  <input type="text" id="quiz-input" dir="ltr" {act_inp} value="{val}" placeholder="{inp_ph}" autocomplete="off"{dis} />
                 </label>"##,
+                act_inp = data_action(Action::QuizInput),
                 val = esc_attr(&st.input_value),
                 dis = if st.submitted { " disabled" } else { "" },
             )
@@ -746,7 +751,8 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
 
     let hint_btn_html = if !st.submitted && !st.hint_revealed && q_hint.is_some() {
         format!(
-            r##"<button type="button" class="quiz-hint-trigger ar-auto" data-action="quiz-hint">{ico}<span>{hint_lbl}</span></button>"##,
+            r##"<button type="button" class="quiz-hint-trigger ar-auto" {}>{ico}<span>{hint_lbl}</span></button>"##,
+            data_action(Action::QuizHint),
             ico = icon("question-circle", 13, ""),
         )
     } else {
@@ -815,7 +821,10 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
 
     let skip_btn_html = if !st.submitted {
         let skip_lbl = if is_ar { "تخطي" } else { "Passer" };
-        format!(r##"<button type="button" class="quiz-skip ar-auto" data-action="quiz-skip">{skip_lbl}</button>"##)
+        format!(
+            r##"<button type="button" class="quiz-skip ar-auto" {}>{skip_lbl}</button>"##,
+            data_action(Action::QuizSkip),
+        )
     } else {
         String::new()
     };
@@ -830,12 +839,14 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         };
         let next_ico = icon(if is_ar { "chevron-left" } else { "chevron-right" }, 14, "");
         format!(
-            r##"<button type="button" class="quiz-val is-next ar-auto" data-action="quiz-next"><span>{next_lbl}</span>{next_ico}</button>"##
+            r##"<button type="button" class="quiz-val is-next ar-auto" {}><span>{next_lbl}</span>{next_ico}</button>"##,
+            data_action(Action::QuizNext),
         )
     } else {
         let val_lbl = if is_ar { "تأكيد" } else { "Valider" };
         format!(
-            r##"<button type="button" class="quiz-val ar-auto" data-action="quiz-submit"{dis}><span>{val_lbl}</span></button>"##,
+            r##"<button type="button" class="quiz-val ar-auto" {act_sub}{dis}><span>{val_lbl}</span></button>"##,
+            act_sub = data_action(Action::QuizSubmit),
             dis = if can_submit { "" } else { " disabled" }
         )
     };
@@ -844,8 +855,33 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
     let prompt_h2 = format!(r##"<h2 class="qt">{}</h2>"##, render_math(prompt));
     let prompt_wrapped = wrap_with_media(&q["media"], &prompt_h2, "quiz", "default", &st.base_dir, root_prefix);
 
-    let quit_aria = if is_ar { "مغادرة الاختبار" } else { "Quitter le quiz" };
-    let quit_title = if is_ar { "مغادرة" } else { "Quitter" };
+    let back_aria = if st.is_concours {
+        if is_ar { "العودة إلى المباريات" } else { "Retour aux concours" }
+    } else if is_ar {
+        "العودة إلى البرنامج"
+    } else {
+        "Retour au programme"
+    };
+    let timer_aria = if is_ar { "الوقت المتبقي" } else { "Temps restant" };
+    let qnum_aria = if is_ar {
+        format!("السؤال {} من {}", idx + 1, total)
+    } else {
+        format!("Question {} sur {}", idx + 1, total)
+    };
+    let prog_lbl = if is_ar {
+        format!("تقدم الاختبار : {}/{}", idx + 1, total)
+    } else {
+        format!("Progression du quiz : {}/{}", idx + 1, total)
+    };
+    let pct = ((ratio * 100.0).round() as u32).min(100);
+    let warn_time = st.time_left <= 20 && st.time_left > 10 && !st.submitted;
+    let timer_cls = if urgent_time {
+        " is-urgent"
+    } else if warn_time {
+        " is-warn"
+    } else {
+        ""
+    };
     let skipped_tag = if st.is_current_skipped() {
         let s_lbl = if is_ar { "تم التخطي" } else { "Passée" };
         format!(r##"<span class="quiz-state-tag is-skipped ar-auto">{s_lbl}</span>"##)
@@ -859,34 +895,27 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
     } else {
         String::new()
     };
-    let question_lbl = if is_ar { "السؤال" } else { "QUESTION" };
-    let th_lbl = if is_dark {
-        if is_ar { "الوضع الفاتح (Shift+D)" } else { "Mode clair (Maj+D)" }
-    } else if is_ar {
-        "الوضع الداكن (Shift+D)"
-    } else {
-        "Mode sombre (Maj+D)"
-    };
-
     format!(
-        r##"<main class="page-main page-main--quiz" id="quiz">
-          <header class="quiz-bar no-print">
-            <div class="quiz-bar__in">
-              <span class="quiz-bar__cnt"><span class="quiz-bar__cnt-label ar-auto">{question_lbl}</span><bdi dir="ltr">{:02} / {total}</bdi></span>
-              <a class="quiz-ib" href="{back_href}" aria-label="{quit_aria}" title="{quit_title}">{ico_x}</a>
-              <span class="quiz-bar__title{title_ar_cls}">{title_html}</span>
-              <button type="button" class="quiz-ib" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{th_lbl}" title="{th_lbl}"><span data-theme-icon="1">{ico_th}</span></button>
-            </div>
-            <div id="quiz-prog" style="transform:scaleX({ratio:.3})"></div>
+        r##"<div class="rp no-print" style="--p:{pct}%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct}" aria-label="{prog_lbl}"><i id="quiz-prog"></i></div>
+        <main class="page-main page-main--quiz" id="quiz">
+          <header class="top no-print">
+            <a class="ib" href="{back_href}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
+            <span class="top-meta{title_ar_cls}">{title_html}</span>
+            <span class="cnt">
+              <span class="quiz-top-pos" aria-label="{qnum_aria}" title="{qnum_aria}">
+                <span class="quiz-top-idx">{cur:02}</span><span class="quiz-top-tot">/{total}</span>
+              </span>
+              <span class="quiz-top-sep" aria-hidden="true"></span>
+              <span class="quiz-top-timer{timer_cls}" id="quiz-timer" aria-label="{timer_aria}" title="{timer_aria}">
+                {ico_clock}<bdi id="quiz-timer-val" dir="ltr">{tm}</bdi>
+              </span>
+            </span>
           </header>
 
           <div class="quiz-sheets">
             <section class="quiz-sheet">
               <div class="quiz-prompt-wrap">
-                <div class="quiz-prompt-meta">
-                  {sheet_head_html}
-                  <span class="quiz-chrono quiz-ico{urg_cls}" id="quiz-timer"><bdi dir="ltr">{tm}</bdi></span>
-                </div>
+                {sheet_head_html}
                 {prompt_wrapped}
               </div>
               {body_html}
@@ -894,7 +923,7 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
               {feedback_html}
               <footer class="quiz-foot no-print">
                 <div class="quiz-foot__start">
-                  <button type="button" class="quiz-prev ar-auto" data-action="quiz-prev"{prev_dis}>{prev_ico}<span>{prev_lbl}</span></button>
+                  <button type="button" class="quiz-prev ar-auto" {act_prev}{prev_dis}>{prev_ico}<span>{prev_lbl}</span></button>
                 </div>
                 <div class="quiz-foot__end">
                   {skip_btn_html}
@@ -904,10 +933,10 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
             </section>
           </div>
         </main>"##,
-        idx + 1,
-        question_lbl = question_lbl,
-        ico_x = icon("xmark", 17, ""),
-        urg_cls = if urgent_time { " is-urgent" } else { "" },
+        cur = idx + 1,
+        act_prev = data_action(Action::QuizPrev),
+        ico_back = icon("chevron-left", 18, ""),
+        ico_clock = icon("clock", 15, ""),
         tm = fmt_time(st.time_left),
         title_ar_cls = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") { " ar-auto" } else { "" },
         title_html = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") {
@@ -915,7 +944,6 @@ pub fn render_quiz_view(st: &QuizState, is_dark: bool, is_ar: bool, root_prefix:
         } else {
             render_inline_title(&st.title)
         },
-        ico_th = icon(if is_dark { "sun" } else { "moon" }, 17, ""),
     )
 }
 
@@ -966,7 +994,10 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         } else {
             format!("Retravailler mes erreurs ({wrong_count})")
         };
-        format!(r##"<button type="button" class="btn primary ar-auto" data-action="quiz-retry-wrong">{lbl}</button>"##)
+        format!(
+            r##"<button type="button" class="btn primary ar-auto" {}>{lbl}</button>"##,
+            data_action(Action::QuizRetryWrong),
+        )
     } else {
         String::new()
     };
@@ -1020,7 +1051,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
                 <div class="quiz-end-stats">{score_pill}{time_pill}</div>
                 <div class="row">
                   {retry_wrong_btn}
-                  <button type="button" class="btn ar-auto" data-action="quiz-retry">{ico_re} {retry_lbl}</button>
+                  <button type="button" class="btn ar-auto" {act_retry}>{ico_re} {retry_lbl}</button>
                   {ex_link}
                   <a class="btn ar-auto" href="{back_href}">{back_lbl}</a>
                 </div>
@@ -1029,6 +1060,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
             </section>
           </div>
         </main>"##,
+        act_retry = data_action(Action::QuizRetry),
         pct_str = fmt_pct(pct_f),
         ico_re = icon("refresh", 14, ""),
     )
@@ -1069,15 +1101,16 @@ mod quiz_media_tests {
         assert!(html.contains("shadow-md"));
         assert!(html.contains("is-round"));
         assert!(html.contains("is-svg"));
-        assert!(html.contains(r#"data-theme-icon="1""#));
-        assert!(!html.contains(r#"data-action="set-lang""#));
-        assert!(!html.contains(r#"data-action="toggle-lang""#));
+        assert!(!html.contains("data-theme-toggle"));
+        assert!(!html.contains(r#"data-theme-icon="1""#));
+        assert!(!html.contains(&data_action(Action::SetLang)));
+        assert!(!html.contains(&data_action(Action::ToggleLang)));
         // No redundant Question X/Y badge or dot inside quiz card; counter lives in top bar
         assert!(!html.contains("exo-badge-dot"));
         assert!(!html.contains("quiz-kicker"));
-        assert!(html.contains(r#"data-action="quiz-prev" disabled"#));
-        assert!(html.contains(r#"data-action="quiz-skip">Passer</button>"#));
-        assert!(html.contains(r#"data-action="quiz-submit""#));
+        assert!(html.contains(&format!("{} disabled", data_action(Action::QuizPrev))));
+        assert!(html.contains(&format!("{}>Passer</button>", data_action(Action::QuizSkip))));
+        assert!(html.contains(&data_action(Action::QuizSubmit)));
         // Arabic mode translates quiz chrome cleanly with RTL-mirrored labels & directional chevrons
         let ar_html = render_quiz_view(&st, true, true, "");
         assert!(ar_html.contains("تأكيد"));
@@ -1087,7 +1120,7 @@ mod quiz_media_tests {
         assert!(!ar_html.contains("quiz-type-tag"));
         assert!(!ar_html.contains("اختيار من متعدد"));
         assert!(!ar_html.contains("exo-badge-dot"));
-        assert!(ar_html.contains(r#"data-dark="true""#));
+        assert!(!ar_html.contains("data-theme-toggle"));
     }
 
     #[test]
@@ -1110,7 +1143,7 @@ mod quiz_media_tests {
         assert!(!st.skip_current());
         assert_eq!(st.current_idx, 1);
         let q2_html = render_quiz_view(&st, false, false, "");
-        assert!(q2_html.contains(r#"data-action="quiz-prev">"#));
+        assert!(q2_html.contains(&format!("{}>", data_action(Action::QuizPrev))));
 
         // Answer Q2 correctly
         st.selected_choice = Some(1);
@@ -1133,7 +1166,7 @@ mod quiz_media_tests {
         assert_eq!(st.current_idx, 1);
         assert!(st.submitted);
         let q2_done = render_quiz_view(&st, false, false, "");
-        assert!(!q2_done.contains(r#"data-action="quiz-skip""#));
+        assert!(!q2_done.contains(&data_action(Action::QuizSkip)));
         assert!(q2_done.contains("Voir les résultats"));
 
         // Finish cleanly without duplicating score
@@ -1175,5 +1208,28 @@ mod quiz_media_tests {
         // Restart full restores both questions
         st.restart_full();
         assert_eq!(st.questions.len(), 2);
+    }
+
+    #[test]
+    fn renders_unified_top_navbar_with_number_and_timer() {
+        let doc = json!({
+            "title": "Suites numériques",
+            "questions": [
+                { "type": "mcq", "prompt": "Q1 ?", "options": ["A", "B"], "correctIndex": 0 },
+                { "type": "mcq", "prompt": "Q2 ?", "options": ["C", "D"], "correctIndex": 1 }
+            ]
+        });
+        let mut st = QuizState::default();
+        st.init_from_doc("2eme-bac-sc-math", "suites-numeriques", &doc, false, "", "");
+        st.time_left = 18;
+        let html = render_quiz_view(&st, false, false, "");
+        assert!(html.contains(r#"<header class="top no-print">"#));
+        assert!(html.contains(r#"class="quiz-top-pos""#));
+        assert!(html.contains(r#"<span class="quiz-top-idx">01</span><span class="quiz-top-tot">/2</span>"#));
+        assert!(html.contains(r#"class="quiz-top-timer is-warn" id="quiz-timer""#));
+        assert!(html.contains(r#"<bdi id="quiz-timer-val" dir="ltr">0:18</bdi>"#));
+        assert!(html.contains(r#"class="mx-ico""#));
+        assert!(!html.contains(r#"class="quiz-prompt-meta""#));
+        assert!(!html.contains("data-theme-toggle"), "dark mode button must not be displayed on Quiz page");
     }
 }

@@ -1,0 +1,533 @@
+{
+  "id": "nat-sm-2009-n",
+  "title": "Examen National 2009 — Session Normale",
+  "type": "national",
+  "year": 2009,
+  "session": "normale",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2009n-ex1",
+      "number": 1,
+      "theme": "algebre",
+      "difficulty": "moyen",
+      "points": 3,
+      "topic": "Structures algébriques — Groupe matriciel non commutatif, sous-groupe et isomorphisme",
+      "context": "On rappelle que $(\\mathcal{M}_2(\\mathbb{R}), +, \\times)$ est un anneau unitaire dont l'élément neutre est $I_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$.\nSoit $\\mathcal{F}$ l'ensemble des matrices carrées $M(x, y)$ de $\\mathcal{M}_2(\\mathbb{R})$ telles que :\n$$M(x, y) = \\begin{pmatrix} x & y \\\\ 0 & \\frac{1}{x} \\end{pmatrix} \\quad \\text{avec } (x, y) \\in \\mathbb{R}^* \\times \\mathbb{R}$$",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que l'ensemble $\\mathcal{F}$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $M(x, y) \\times M(a, b)$ et exprimez le produit sous la forme $M(ax,\\; bx + \\frac{y}{a})$.",
+              "correction": "\\method Effectuer le produit de deux matrices de $\\mathcal{F}$.\n\\step{$M(x, y) \\times M(a, b) = \\begin{pmatrix} ax & bx + \\frac{y}{a} \\\\ 0 & \\frac{1}{ax} \\end{pmatrix} = M\\left(ax,\\; bx + \\frac{y}{a}\\right) \\in \\mathcal{F}$ car $ax \\in \\mathbb{R}^*$.}\n\\conclusion $\\mathcal{F}$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $(\\mathcal{F}, \\times)$ est un groupe non commutatif.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "L'associativité hérite de $\\mathcal{M}_2(\\mathbb{R})$, le neutre est $I_2 = M(1, 0)$, l'inverse de $M(x, y)$ est $M(\\frac{1}{x}, -y)$, et comparez $M(1, 1)M(2, 3)$ et $M(2, 3)M(1, 1)$.",
+              "correction": "\\method Vérifier les axiomes d'un groupe et exhiber un contre-exemple à la commutativité.\n\\step{La loi $\\times$ est associative dans $\\mathcal{F}$ par héritage de $\\mathcal{M}_2(\\mathbb{R})$, et $I_2 = M(1, 0) \\in \\mathcal{F}$ est élément neutre.}\n\\step{Tout $M(x, y) \\in \\mathcal{F}$ admet pour inverse $M\\left(\\frac{1}{x}, -y\\right) \\in \\mathcal{F}$ car $M(x, y)M\\left(\\frac{1}{x}, -y\\right) = M(1, 0) = I_2$.}\n\\step{$M(1, 1)M(2, 3) = M\\left(2, \\frac{7}{2}\\right) \\neq M(2, 5) = M(2, 3)M(1, 1)$.}\n\\conclusion $(\\mathcal{F}, \\times)$ est un groupe non commutatif."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Soit $G$ l'ensemble des matrices $M(x, 0)$ de $\\mathcal{F}$ avec $x \\in \\mathbb{R}^*$. Montrer que $G$ est un sous-groupe du groupe $(\\mathcal{F}, \\times)$.",
+          "bareme": 1,
+          "points": 1,
+          "hint": "Vérifiez que $G \\neq \\emptyset$ ($I_2 = M(1, 0) \\in G$) et que pour tous $M(x, 0), M(y, 0) \\in G$, $M(x, 0) \\times M(y, 0)^{-1} \\in G$.",
+          "correction": "\\method Appliquer la caractérisation des sous-groupes.\n\\step{$G \\subset \\mathcal{F}$ et $I_2 = M(1, 0) \\in G$, donc $G \\neq \\emptyset$.}\n\\step{Pour tous $x, y \\in \\mathbb{R}^*$, $M(y, 0)^{-1} = M\\left(\\frac{1}{y}, 0\\right)$ et $M(x, 0) \\times M(y, 0)^{-1} = M\\left(\\frac{x}{y}, 0\\right) \\in G$.}\n\\conclusion $G$ est un sous-groupe de $(\\mathcal{F}, \\times)$."
+        },
+        {
+          "id": "q3",
+          "content": "On pose $E = \\mathbb{R}^* \\times \\mathbb{R}$. On munit $E$ de la loi de composition interne $\\perp$ définie par $(\\forall (x, y) \\in E)(\\forall (a, b) \\in E) ; \\; (x, y) \\perp (a, b) = \\left(ax,\\; bx + \\dfrac{y}{a}\\right)$, et on considère l'application $\\phi : (\\mathcal{F}, \\times) \\longrightarrow (E, \\perp)$ définie par $\\phi(M(x, y)) = (x, y)$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Calculer $(1, 1) \\perp (2, 3)$ et $(2, 3) \\perp (1, 1)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Appliquez $(x, y) \\perp (a, b) = \\left(ax,\\; bx + \\dfrac{y}{a}\\right)$ en veillant à l'ordre des couples.",
+              "correction": "\\method Appliquer la définition de $\\perp$.\n\\step{$(1, 1) \\perp (2, 3) = \\left(2, 3 + \\frac{1}{2}\\right) = \\left(2, \\frac{7}{2}\\right)$ et $(2, 3) \\perp (1, 1) = (2, 2 + 3) = (2, 5)$.}\n\\conclusion $(1, 1) \\perp (2, 3) = \\left(2, \\dfrac{7}{2}\\right)$ et $(2, 3) \\perp (1, 1) = (2, 5)$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que $\\phi$ est un isomorphisme.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez 1a pour montrer $\\phi(M(x, y)M(a, b)) = (x, y) \\perp (a, b)$ et vérifiez la bijectivité de $\\phi$.",
+              "correction": "\\method Vérifier le morphisme et la bijectivité de $\\phi$.\n\\step{Pour tous $(x, y), (a, b) \\in E$, $\\phi(M(x, y)M(a, b)) = \\phi\\left(M\\left(ax, bx + \\frac{y}{a}\\right)\\right) = (x, y) \\perp (a, b) = \\phi(M(x, y)) \\perp \\phi(M(a, b))$.}\n\\step{Tout $(x, y) \\in E$ possède un unique antécédent $M(x, y) \\in \\mathcal{F}$, donc $\\phi$ est bijective.}\n\\conclusion $\\phi$ est un isomorphisme de $(\\mathcal{F}, \\times)$ sur $(E, \\perp)$."
+            },
+            {
+              "id": "3c",
+              "content": "En déduire la structure de $(E, \\perp)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Un isomorphisme conserve la structure de groupe et la non-commutativité.",
+              "correction": "\\method Transférer la structure de $(\\mathcal{F}, \\times)$ par l'isomorphisme $\\phi$.\n\\step{Comme $(\\mathcal{F}, \\times)$ est un groupe non commutatif et $\\phi$ est un isomorphisme vers $(E, \\perp)$, $(E, \\perp)$ a la même structure.}\n\\conclusion $(E, \\perp)$ est un groupe non commutatif (d'élément neutre $(1, 0)$)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2009n-ex2",
+      "number": 2,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 4,
+      "topic": "Nombres complexes — Équation à paramètre, forme trigonométrique et cocyclicité",
+      "context": "Soit $m$ un nombre complexe différent de $1$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère dans $\\mathbb{C}$ l'équation d'inconnue $z$ :\n$$(E) : \\quad z^2 - (1 - i)(m + 1)z - i(m^2 + 1) = 0$$"
+        },
+        {
+          "id": "qa1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Vérifier que le discriminant de l'équation $(E)$ est $\\Delta = \\big[(1 + i)(m - 1)\\big]^2$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $(1 - i)^2 = -2i$ et $(1 + i)^2 = 2i$ pour factoriser $\\Delta$.",
+              "correction": "\\method Calculer $\\Delta$ et factoriser par $2i = (1 + i)^2$.\n\\step{$\\Delta = (1 - i)^2(m + 1)^2 + 4i(m^2 + 1) = -2i(m^2 + 2m + 1) + 4i(m^2 + 1) = 2i(m - 1)^2 = \\big[(1 + i)(m - 1)\\big]^2$.}\n\\conclusion $\\Delta = \\big[(1 + i)(m - 1)\\big]^2$."
+            },
+            {
+              "id": "1b",
+              "content": "Résoudre dans $\\mathbb{C}$ l'équation $(E)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Appliquez les formules des racines avec $\\delta = (1 + i)(m - 1)$.",
+              "correction": "\\method Calculer les deux solutions à l'aide de $\\delta = (1 + i)(m - 1)$.\n\\step{$z_1 = \\dfrac{(1 - i)(m + 1) - (1 + i)(m - 1)}{2} = 1 - im$ et $z_2 = \\dfrac{(1 - i)(m + 1) + (1 + i)(m - 1)}{2} = m - i$.}\n\\conclusion $S = \\{1 - im,\\; m - i\\}$."
+            },
+            {
+              "id": "1c",
+              "content": "Déterminer sous forme algébrique les deux valeurs du complexe $m$ afin que le produit des deux solutions de $(E)$ soit égal à $1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Le produit vaut $-i(m^2 + 1) = 1$, soit $m^2 = i - 1$ ; résolvez pour $m = x + iy$ avec $x^2 - y^2 = -1$, $2xy = 1$ et $x^2 + y^2 = \\sqrt{2}$.",
+              "correction": "\\method Utiliser $z_1 z_2 = -i(m^2 + 1) = 1$, soit $m^2 = -1 + i$.\n\\step{En posant $m = x + iy$ ($x, y \\in \\mathbb{R}$), on obtient $x^2 - y^2 = -1$, $2xy = 1$ et $x^2 + y^2 = \\sqrt{2}$.}\n\\step{Ainsi $x^2 = \\dfrac{\\sqrt{2} - 1}{2}$, $y^2 = \\dfrac{\\sqrt{2} + 1}{2}$ et $x, y$ sont de même signe.}\n\\conclusion $m_1 = \\sqrt{\\dfrac{\\sqrt{2} - 1}{2}} + i\\sqrt{\\dfrac{\\sqrt{2} + 1}{2}}$ et $m_2 = -\\sqrt{\\dfrac{\\sqrt{2} - 1}{2}} - i\\sqrt{\\dfrac{\\sqrt{2} + 1}{2}}$."
+            }
+          ]
+        },
+        {
+          "id": "qa2",
+          "content": "On pose $z_1 = 1 - im$ et $z_2 = m - i$. Écrire $z_1$ et $z_2$ sous forme trigonométrique dans le cas où $m = e^{i\\theta}$ avec $\\dfrac{\\pi}{2} < \\theta < \\pi$.",
+          "bareme": 1,
+          "points": 1,
+          "hint": "Écrivez $i = e^{i\\frac{\\pi}{2}}$ puis factorisez par l'exponentielle de l'angle moitié dans $1 - e^{i(\\theta + \\frac{\\pi}{2})}$ et $e^{i\\theta} - e^{i\\frac{\\pi}{2}}$, en vérifiant le signe du sinus sur $\\left]\\frac{\\pi}{2}, \\pi\\right[$.",
+          "correction": "\\method Factoriser par l'angle moitié et utiliser les formules d'Euler.\n\\step{$z_1 = 1 - e^{i(\\theta + \\frac{\\pi}{2})} = -2i\\sin\\left(\\frac{\\theta}{2} + \\frac{\\pi}{4}\\right)e^{i(\\frac{\\theta}{2} + \\frac{\\pi}{4})} = 2\\sin\\left(\\frac{\\theta}{2} + \\frac{\\pi}{4}\\right)e^{i(\\frac{\\theta}{2} - \\frac{\\pi}{4})}$ (module positif car $\\frac{\\pi}{2} < \\frac{\\theta}{2} + \\frac{\\pi}{4} < \\frac{3\\pi}{4}$).}\n\\step{$z_2 = e^{i\\theta} - e^{i\\frac{\\pi}{2}} = 2i\\sin\\left(\\frac{\\theta}{2} - \\frac{\\pi}{4}\\right)e^{i(\\frac{\\theta}{2} + \\frac{\\pi}{4})} = 2\\sin\\left(\\frac{\\theta}{2} - \\frac{\\pi}{4}\\right)e^{i(\\frac{\\theta}{2} + \\frac{3\\pi}{4})}$ (module positif car $0 < \\frac{\\theta}{2} - \\frac{\\pi}{4} < \\frac{\\pi}{4}$).}\n\\conclusion $z_1 = 2\\sin\\left(\\frac{\\theta}{2} + \\frac{\\pi}{4}\\right)\\left(\\cos\\left(\\frac{\\theta}{2} - \\frac{\\pi}{4}\\right) + i\\sin\\left(\\frac{\\theta}{2} - \\frac{\\pi}{4}\\right)\\right)$ et $z_2 = 2\\sin\\left(\\frac{\\theta}{2} - \\frac{\\pi}{4}\\right)\\left(\\cos\\left(\\frac{\\theta}{2} + \\frac{3\\pi}{4}\\right) + i\\sin\\left(\\frac{\\theta}{2} + \\frac{3\\pi}{4}\\right)\\right)$."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Le plan complexe $(P)$ est rapporté à un repère orthonormé direct $(O, \\vec{e}_1, \\vec{e}_2)$. On considère les points $M$, $M_1$ et $M_2$ d'affixes respectives $m$, $z_1 = 1 - im$ et $z_2 = m - i$."
+        },
+        {
+          "id": "qb1",
+          "content": "Déterminer l'ensemble des points $M$ pour lesquels les points $M$, $M_1$ et $M_2$ sont alignés.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Comme $z_2 - m = -i \\neq 0$, exprimez $\\dfrac{z_1 - m}{z_2 - m} = (i - 1)m + i$ et annulez sa partie imaginaire avec $m = x + iy$.",
+          "correction": "\\method Utiliser le critère d'alignement $\\dfrac{z_1 - m}{z_2 - m} \\in \\mathbb{R}$.\n\\step{$\\dfrac{z_1 - m}{z_2 - m} = \\dfrac{1 - (1 + i)m}{-i} = (i - 1)m + i$. Avec $m = x + iy$, on obtient $(-x - y) + i(x - y + 1)$.}\n\\step{Ce quotient est réel ssi $x - y + 1 = 0$ (le point exclu $m = 1$ n'appartient pas à cette droite).}\n\\conclusion L'ensemble des points $M$ est la droite d'équation $x - y + 1 = 0$."
+        },
+        {
+          "id": "qb2",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que la transformation $R$ qui associe à chaque point $M(z)$ le point $M'(z')$ tel que $z' = 1 - iz$ est une rotation dont on déterminera l'affixe de son centre $\\Omega$ et une mesure de son angle.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $-i = e^{-i\\frac{\\pi}{2}}$ et résolvez $\\omega = 1 - i\\omega$ pour trouver le centre $\\Omega$.",
+              "correction": "\\method Identifier $z' = e^{-i\\frac{\\pi}{2}}z + 1$ et chercher son point invariant.\n\\step{$R$ est une rotation d'angle $-\\dfrac{\\pi}{2}$ dont le centre $\\Omega(\\omega)$ vérifie $\\omega = 1 - i\\omega \\iff \\omega = \\dfrac{1 - i}{2}$.}\n\\conclusion $R$ est la rotation de centre $\\Omega\\left(\\dfrac{1 - i}{2}\\right)$ et d'angle $-\\dfrac{\\pi}{2}$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que le nombre complexe $\\dfrac{z_2 - z_1}{z_2 - m}$ est imaginaire pur si, et seulement si, $\\operatorname{Re}(m) + \\operatorname{Im}(m) = 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Simplifiez $\\dfrac{z_2 - z_1}{z_2 - m} = i(1 + i)(m - 1)$ puis annulez sa partie réelle avec $m = x + iy$.",
+              "correction": "\\method Calculer $\\dfrac{z_2 - z_1}{z_2 - m}$ avec $m = x + iy$.\n\\step{$\\dfrac{z_2 - z_1}{z_2 - m} = \\dfrac{(1 + i)(m - 1)}{-i} = (-1 + i)(x - 1 + iy) = (1 - x - y) + i(x - y - 1)$.}\n\\step{Ce nombre est imaginaire pur ssi $1 - x - y = 0 \\iff x + y = 1$.}\n\\conclusion $\\dfrac{z_2 - z_1}{z_2 - m} \\in i\\mathbb{R} \\iff \\operatorname{Re}(m) + \\operatorname{Im}(m) = 1$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire l'ensemble des points $M$ tels que les points $\\Omega$, $M$, $M_1$ et $M_2$ soient cocycliques.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comme $M_1 = R(M)$, $\\dfrac{\\omega - z_1}{\\omega - m} = -i$ ; formez le birapport $\\dfrac{z_2 - z_1}{z_2 - m} : \\dfrac{\\omega - z_1}{\\omega - m}$ et reliez-le à 2b en excluant les points d'alignement.",
+              "correction": "\\method Utiliser le birapport et le fait que $R(M) = M_1$ donne $\\dfrac{\\omega - z_1}{\\omega - m} = -i$.\n\\step{Pour quatre points distincts non alignés ($m \\neq 1$, $m \\neq \\omega$, $m \\neq i$ puisque $x + y = 1$ coupe $x - y + 1 = 0$ en $(0, 1)$), le birapport vaut $\\dfrac{z_2 - z_1}{z_2 - m} \\div (-i) = i\\dfrac{z_2 - z_1}{z_2 - m}$.}\n\\step{Il est réel non nul ssi $\\dfrac{z_2 - z_1}{z_2 - m}$ est imaginaire pur non nul, soit $\\operatorname{Re}(m) + \\operatorname{Im}(m) = 1$ avec $m \\notin \\{1, i\\}$.}\n\\conclusion L'ensemble cherché est la droite d'équation $x + y = 1$ privée des points $A(1)$ et $B(i)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2009n-ex3",
+      "number": 3,
+      "theme": "arithmetique",
+      "difficulty": "difficile",
+      "points": 3,
+      "topic": "Arithmétique — Congruences, petit théorème de Fermat et divisibilité",
+      "context": "Pour tout entier naturel non nul $n$, on pose : $a_n = 2^n + 3^n + 6^n - 1$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Vérifier que pour tout $n \\in \\mathbb{N}^*$, $a_n$ est pair.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Travaillez modulo $2$ pour $n \\ge 1$ : $2^n \\equiv 0$, $6^n \\equiv 0$ et $3^n \\equiv 1 \\pmod{2}$.",
+              "correction": "\\method Réduire $a_n$ modulo $2$.\n\\step{Pour $n \\ge 1$, $2^n \\equiv 0 \\pmod{2}$, $6^n \\equiv 0 \\pmod{2}$ et $3^n \\equiv 1 \\pmod{2}$, donc $a_n \\equiv 1 - 1 = 0 \\pmod{2}$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}^*$, $a_n$ est pair."
+            },
+            {
+              "id": "1b",
+              "content": "Déterminer les valeurs de $n$ pour lesquelles $a_n \\equiv 0 \\pmod{3}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Réduisez modulo $3$ : $a_n \\equiv (-1)^n - 1 \\pmod{3}$, et discutez selon la parité de $n$.",
+              "correction": "\\method Calculer $a_n \\pmod{3}$ pour $n \\ge 1$.\n\\step{$3^n \\equiv 0$, $6^n \\equiv 0$ et $2^n \\equiv (-1)^n \\pmod{3}$, d'où $a_n \\equiv (-1)^n - 1 \\pmod{3}$.}\n\\step{Cette congruence est nulle ssi $(-1)^n = 1$, c'est-à-dire $n$ pair.}\n\\conclusion $a_n \\equiv 0 \\pmod{3}$ si, et seulement si, $n \\in 2\\mathbb{N}^*$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Soit $p$ un entier premier tel que $p > 3$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $2^{p-1} \\equiv 1 \\pmod{p}$, $3^{p-1} \\equiv 1 \\pmod{p}$ et $6^{p-1} \\equiv 1 \\pmod{p}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Puisque $p > 3$ est premier, $p$ est premier avec $2$, $3$ et $6$ : appliquez le petit théorème de Fermat.",
+              "correction": "\\method Appliquer le petit théorème de Fermat.\n\\step{$p$ étant premier et $p > 3$, on a $2 \\land p = 1$, $3 \\land p = 1$ et $6 \\land p = 1$.}\n\\step{Par le petit théorème de Fermat, $2^{p-1} \\equiv 1 \\pmod{p}$, $3^{p-1} \\equiv 1 \\pmod{p}$ et $6^{p-1} \\equiv 1 \\pmod{p}$.}\n\\conclusion Les trois congruences sont démontrées."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que l'entier $p$ divise $a_{p-2}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Multipliez $a_{p-2}$ par $6$ pour faire apparaître $2^{p-1}$, $3^{p-1}$ et $6^{p-1}$, puis appliquez le théorème de Gauss car $6 \\land p = 1$.",
+              "correction": "\\method Calculer $6a_{p-2}$ modulo $p$ puis appliquer le théorème de Gauss.\n\\step{$6a_{p-2} = 3\\cdot 2^{p-1} + 2\\cdot 3^{p-1} + 6^{p-1} - 6 \\equiv 3 + 2 + 1 - 6 = 0 \\pmod{p}$.}\n\\step{Comme $p \\land 6 = 1$, le théorème de Gauss donne $p \\mid a_{p-2}$.}\n\\conclusion L'entier premier $p > 3$ divise $a_{p-2}$."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que pour tout entier naturel non nul $q$, il existe un entier naturel non nul $n$ tel que $a_n \\wedge q = q$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "$a_n \\wedge q = q$ équivaut à $q \\mid a_n$. Pour $q$ premier, utilisez 1a ($q=2$), 1b ($q=3$) et 2b ($q > 3$) ; pour un entier $q$ sans facteur $4$ combiné à $p > 3$ (ou $q \\land 6 = 1$), utilisez le théorème d'Euler $6a_{\\varphi(q)-1} \\equiv 0 \\pmod{q}$.",
+              "correction": "\\method Traduire $a_n \\wedge q = q$ par $q \\mid a_n$.\n\\step{Si $q = 1$, $n = 1$ convient. Pour $q$ premier : $n = 1$ pour $q = 2$, $n = 2$ pour $q = 3$, et $n = p - 2$ pour $q = p > 3$ (d'après 1a, 1b et 2b).}\n\\step{Plus généralement, si $q \\land 6 = 1$ ($q > 1$), par le théorème d'Euler $2^{\\varphi(q)} \\equiv 3^{\\varphi(q)} \\equiv 6^{\\varphi(q)} \\equiv 1 \\pmod{q}$, donc $6a_{\\varphi(q)-1} \\equiv 3 + 2 + 1 - 6 = 0 \\pmod{q}$ et $q \\mid a_{\\varphi(q)-1}$ par Gauss (si $q = 2^\\alpha 3^\\beta$, $n = \\max(\\alpha,\\beta)\\varphi(q)$ convient aussi).}\n\\step{Remarque de rigueur : dans le cas général d'un entier composé mixte comme $q = 20 = 4 \\times 5$, l'énoncé historique est en défaut car $4 \\mid a_n$ impose $n$ pair tandis que pour $n$ pair $a_n \\equiv 2^{n+1} \\not\\equiv 0 \\pmod{5}$ ; l'énoncé visait le cas premier (ou $\\operatorname{pgcd}(q, 6) = 1$).}\n\\conclusion Pour tout premier $q$ (et tout $q$ premier avec $6$), il existe $n \\in \\mathbb{N}^*$ tel que $a_n \\wedge q = q$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2009n-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 10,
+      "topic": "Problème d'analyse — Famille de fonctions x(1 - ln x)^n, intégrales et suite associée",
+      "context": "",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Soit $n \\in \\mathbb{N}^*$. On considère la fonction $f_n$ définie sur $[0, +\\infty[$ par :\n$$\\begin{cases} f_n(x) = x(1 - \\ln x)^n & \\text{si } x > 0 \\\\ f_n(0) = 0 \\end{cases}$$\nSoit $(\\mathcal{C}_n)$ sa courbe représentative dans un repère orthonormé $(O, \\vec{i}, \\vec{j})$ (unité : $2\\text{ cm}$)."
+        },
+        {
+          "id": "qa1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $f_n$ est continue à droite en $0$ (poser $x = t^n$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Avec $t = x^{1/n} \\to 0^+$, écrivez $f_n(x) = (t - nt\\ln t)^n$ et utilisez $\\lim_{t \\to 0^+} t\\ln t = 0$.",
+              "correction": "\\method Poser $t = x^{1/n} > 0$.\n\\step{$f_n(x) = t^n(1 - n\\ln t)^n = (t - n t\\ln t)^n$. Quand $x \\to 0^+$, $t \\to 0^+$ et $t\\ln t \\to 0$, donc $f_n(x) \\to 0 = f_n(0)$.}\n\\conclusion $f_n$ est continue à droite en $0$."
+            },
+            {
+              "id": "1b",
+              "content": "Étudier la dérivabilité de $f_n$ à droite en $0$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $\\lim_{x \\to 0^+} \\dfrac{f_n(x)}{x} = \\lim_{x \\to 0^+} (1 - \\ln x)^n$.",
+              "correction": "\\method Calculer la limite du taux d'accroissement à droite en $0$.\n\\step{$\\lim_{x \\to 0^+} \\dfrac{f_n(x) - f_n(0)}{x} = \\lim_{x \\to 0^+} (1 - \\ln x)^n = +\\infty$.}\n\\conclusion $f_n$ n'est pas dérivable à droite en $0$ (demi-tangente verticale en $O$)."
+            },
+            {
+              "id": "1c",
+              "content": "Calculer $\\lim_{x \\to +\\infty} f_1(x)$, $\\lim_{x \\to +\\infty} f_2(x)$, $\\lim_{x \\to +\\infty} \\dfrac{f_1(x)}{x}$ et $\\lim_{x \\to +\\infty} \\dfrac{f_2(x)}{x}$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Utilisez directement $\\lim_{x \\to +\\infty} (1 - \\ln x) = -\\infty$ et son carré.",
+              "correction": "\\method Calculer les quatre limites en $+\\infty$.\n\\step{$\\dfrac{f_1(x)}{x} = 1 - \\ln x \\to -\\infty$, donc $f_1(x) \\to -\\infty$ ; $\\dfrac{f_2(x)}{x} = (1 - \\ln x)^2 \\to +\\infty$, donc $f_2(x) \\to +\\infty$.}\n\\conclusion $\\lim_{x\\to+\\infty} f_1 = -\\infty$, $\\lim_{x\\to+\\infty} f_2 = +\\infty$, $\\lim_{x\\to+\\infty} \\dfrac{f_1(x)}{x} = -\\infty$ et $\\lim_{x\\to+\\infty} \\dfrac{f_2(x)}{x} = +\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "qa2",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Étudier les variations de $f_1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $f_1'(x) = -\\ln x$ pour $x > 0$.",
+              "correction": "\\method Dériver $f_1(x) = x(1 - \\ln x)$ sur $]0, +\\infty[$.\n\\step{$f_1'(x) = -\\ln x$, positif sur $]0, 1[$ et négatif sur $]1, +\\infty[$.}\n\\conclusion $f_1$ est croissante sur $[0, 1]$ (maximum $1$) et décroissante sur $[1, +\\infty[$."
+            },
+            {
+              "id": "2b",
+              "content": "Étudier les variations de $f_2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Dérivez $f_2$ et factorisez $f_2'(x) = (\\ln x - 1)(\\ln x + 1)$ pour obtenir les zéros $e^{-1}$ et $e$.",
+              "correction": "\\method Calculer $f_2'(x)$ et étudier son signe.\n\\step{$f_2'(x) = (1 - \\ln x)^2 - 2(1 - \\ln x) = (\\ln x - 1)(\\ln x + 1)$, qui s'annule en $e^{-1}$ et $e$.}\n\\step{$f_2'(x) > 0$ sur $]0, e^{-1}[ \\cup ]e, +\\infty[$ et $f_2'(x) < 0$ sur $]e^{-1}, e[$.}\n\\conclusion $f_2$ croît sur $[0, e^{-1}]$, décroît sur $[e^{-1}, e]$ jusqu'à $0$, puis croît sur $[e, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "qa3",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Étudier la position relative des courbes $(\\mathcal{C}_1)$ et $(\\mathcal{C}_2)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Factorisez $f_2(x) - f_1(x) = x\\ln x (\\ln x - 1)$.",
+              "correction": "\\method Étudier le signe de $f_2(x) - f_1(x)$.\n\\step{$f_2(x) - f_1(x) = x(1 - \\ln x)(-\\ln x) = x\\ln x (\\ln x - 1)$ pour $x > 0$.}\n\\step{Positif sur $]0, 1[ \\cup ]e, +\\infty[$, négatif sur $]1, e[$, nul en $0, 1, e$.}\n\\conclusion $(\\mathcal{C}_2)$ est au-dessus de $(\\mathcal{C}_1)$ sur $]0, 1[ \\cup ]e, +\\infty[$ et en dessous sur $]1, e[$."
+            },
+            {
+              "id": "3b",
+              "content": "Construire $(\\mathcal{C}_1)$ et $(\\mathcal{C}_2)$ (on admet que $A(1, 1)$ est un point d'inflexion pour $(\\mathcal{C}_2)$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Placez $(0,0)$ avec demi-tangente verticale, $A(1,1)$, $(e^{-1}, 4e^{-1})$ et $(e, 0)$ (où $(\\mathcal{C}_2)$ est tangente à $(Ox)$).",
+              "correction": "\\method Placer les points remarquables et tracer les branches.\n\\step{Demi-tangente verticale en $O(0,0)$ ; $(\\mathcal{C}_1)$ culmine en $A(1,1)$ et coupe $(Ox)$ en $(e,0)$ ; $(\\mathcal{C}_2)$ culmine en $(e^{-1}, 4e^{-1})$, traverse $(\\mathcal{C}_1)$ en $A(1,1)$, touche $(Ox)$ en $(e,0)$ et repart vers $+\\infty$.}\n\\conclusion Construction de $(\\mathcal{C}_1)$ et $(\\mathcal{C}_2)$ conforme."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "On considère la fonction $F$ définie sur $]-\\infty, 0]$ par $F(x) = \\displaystyle\\int_{e^x}^1 \\dfrac{f_1(t)}{1 + t^2} \\, dt$."
+        },
+        {
+          "id": "qb1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $F$ est dérivable sur $]-\\infty, 0[$ et que $(\\forall x < 0) ; \\; F'(x) = \\dfrac{(x - 1)e^{2x}}{1 + e^{2x}}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $H(u) = \\int_1^u \\dfrac{f_1(t)}{1 + t^2}\\,dt$ et dérivez $F(x) = -H(e^x)$.",
+              "correction": "\\method Dériver la fonction composée $F(x) = -H(e^x)$.\n\\step{La fonction $t \\mapsto \\frac{f_1(t)}{1+t^2}$ étant continue sur $]0, +\\infty[$, $H(u) = \\int_1^u \\frac{f_1(t)}{1+t^2}\\,dt$ est dérivable et $F'(x) = -e^x H'(e^x) = -e^x \\dfrac{e^x(1 - x)}{1 + e^{2x}} = \\dfrac{(x - 1)e^{2x}}{1 + e^{2x}}$.}\n\\conclusion $F'(x) = \\dfrac{(x - 1)e^{2x}}{1 + e^{2x}}$ pour tout $x < 0$."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire le sens de variations de $F$ sur $]-\\infty, 0]$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Signe de $x - 1$ pour $x < 0$ et continuité de $F$ en $0$.",
+              "correction": "\\method Étudier le signe de $F'$ et conclure par continuité en $0$.\n\\step{Pour $x < 0$, $F'(x) < 0$, et $F$ est continue sur $]-\\infty, 0]$.}\n\\conclusion $F$ est strictement décroissante sur $]-\\infty, 0]$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(\\forall x < 0) ; \\; \\dfrac{1}{2}\\displaystyle\\int_{e^x}^1 f_1(t) \\, dt \\le F(x) \\le \\dfrac{1}{1 + e^{2x}}\\displaystyle\\int_{e^x}^1 f_1(t) \\, dt$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Pour $t \\in [e^x, 1]$, encadrez $1 + e^{2x} \\le 1 + t^2 \\le 2$, passez à l'inverse et multipliez par $f_1(t) \\ge 0$.",
+              "correction": "\\method Encadrer $\\dfrac{1}{1 + t^2}$ sur $[e^x, 1]$ et intégrer.\n\\step{Pour $t \\in [e^x, 1]$, $\\dfrac{1}{2} \\le \\dfrac{1}{1+t^2} \\le \\dfrac{1}{1+e^{2x}}$ et $f_1(t) \\ge 0$, d'où l'encadrement par intégration sur $[e^x, 1]$.}\n\\conclusion L'encadrement est vérifié."
+            },
+            {
+              "id": "2b",
+              "content": "Vérifier que $x \\mapsto x^2\\left(\\dfrac{3}{4} - \\dfrac{\\ln x}{2}\\right)$ est une primitive de $f_1$ sur $]0, +\\infty[$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Dérivez $G(x) = x^2\\left(\\dfrac{3}{4} - \\dfrac{\\ln x}{2}\\right)$ comme produit.",
+              "correction": "\\method Calculer $G'(x)$ sur $]0, +\\infty[$.\n\\step{$G'(x) = 2x\\left(\\dfrac{3}{4} - \\dfrac{\\ln x}{2}\\right) - \\dfrac{x}{2} = x - x\\ln x = f_1(x)$.}\n\\conclusion $G$ est une primitive de $f_1$ sur $]0, +\\infty[$."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que $\\lim_{x \\to -\\infty} \\displaystyle\\int_{e^x}^1 f_1(t) \\, dt = \\dfrac{3}{4}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $G(1) - G(e^x)$ puis utilisez $\\lim_{x \\to -\\infty} x e^{2x} = 0$.",
+              "correction": "\\method Utiliser $G$ et les croissances comparées.\n\\step{$\\int_{e^x}^1 f_1(t)\\,dt = \\dfrac{3}{4} - e^{2x}\\left(\\dfrac{3}{4} - \\dfrac{x}{2}\\right) \\xrightarrow[x \\to -\\infty]{} \\dfrac{3}{4}$.}\n\\conclusion $\\lim_{x \\to -\\infty} \\displaystyle\\int_{e^x}^1 f_1(t)\\,dt = \\dfrac{3}{4}$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "On suppose que $F$ admet une limite finie $L$ quand $x \\to -\\infty$. Montrer que $\\dfrac{3}{8} \\le L \\le \\dfrac{3}{4}$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Passez à la limite quand $x \\to -\\infty$ dans II.2a en utilisant II.2c.",
+          "correction": "\\method Passer à la limite dans les deux membres de II.2a.\n\\step{$\\dfrac{1}{2}\\int_{e^x}^1 f_1(t)\\,dt \\to \\dfrac{3}{8}$ et $\\dfrac{1}{1+e^{2x}}\\int_{e^x}^1 f_1(t)\\,dt \\to \\dfrac{3}{4}$ quand $x \\to -\\infty$.}\n\\conclusion $\\dfrac{3}{8} \\le L \\le \\dfrac{3}{4}$."
+        },
+        {
+          "id": "p3",
+          "type": "partie",
+          "title": "Partie III",
+          "content": "Pour tout $n \\in \\mathbb{N}^*$, on pose $U_n = \\displaystyle\\int_1^e f_n(x) \\, dx$."
+        },
+        {
+          "id": "qc1",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $(\\forall n \\ge 1) ; \\; U_n \\ge 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Sur $[1, e]$, $0 \\le \\ln x \\le 1 \\implies f_n(x) \\ge 0$.",
+              "correction": "\\method Utiliser la positivité de l'intégrale.\n\\step{Sur $[1, e]$, $1 - \\ln x \\ge 0$ et $x > 0$, donc $f_n(x) \\ge 0$ et $U_n = \\int_1^e f_n(x)\\,dx \\ge 0$.}\n\\conclusion Pour tout $n \\ge 1$, $U_n \\ge 0$."
+            },
+            {
+              "id": "1b",
+              "content": "Déterminer le signe de $f_{n+1}(x) - f_n(x)$ sur $[1, e]$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Factorisez $f_{n+1}(x) - f_n(x) = -x \\ln x (1 - \\ln x)^n$.",
+              "correction": "\\method Factoriser $f_{n+1}(x) - f_n(x)$ sur $[1, e]$.\n\\step{$f_{n+1}(x) - f_n(x) = -x\\ln x (1 - \\ln x)^n \\le 0$ car $x > 0$, $\\ln x \\ge 0$ et $1 - \\ln x \\ge 0$ sur $[1, e]$.}\n\\conclusion $f_{n+1}(x) - f_n(x) \\le 0$ sur $[1, e]$."
+            },
+            {
+              "id": "1c",
+              "content": "Montrer que $(\\forall n \\ge 1) ; \\; U_{n+1} \\le U_n$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Intégrez l'inégalité précédente entre $1$ et $e$.",
+              "correction": "\\method Intégrer $f_{n+1}(x) \\le f_n(x)$ sur $[1, e]$.\n\\step{Par croissance de l'intégrale, $U_{n+1} \\le U_n$ pour tout $n \\ge 1$.}\n\\conclusion $(U_n)_{n \\ge 1}$ est décroissante."
+            },
+            {
+              "id": "1d",
+              "content": "En déduire que la suite $(U_n)_{n \\ge 1}$ est convergente.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Décroissante et minorée par $0$.",
+              "correction": "\\method Appliquer le théorème de convergence monotone.\n\\step{$(U_n)$ est décroissante et minorée par $0$.}\n\\conclusion La suite $(U_n)_{n \\ge 1}$ est convergente."
+            }
+          ]
+        },
+        {
+          "id": "qc2",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(\\forall n \\ge 1) ; \\; U_{n+1} = -\\dfrac{1}{2} + \\dfrac{n + 1}{2} U_n$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Intégrez $U_{n+1}$ par parties en posant $u(x) = (1 - \\ln x)^{n+1}$ et $v'(x) = x$.",
+              "correction": "\\method Effectuer une intégration par parties sur $U_{n+1}$.\n\\step{Avec $u(x) = (1 - \\ln x)^{n+1}$ et $v(x) = \\frac{x^2}{2}$, on obtient $U_{n+1} = \\left[\\frac{x^2}{2}(1 - \\ln x)^{n+1}\\right]_1^e + \\frac{n+1}{2}\\int_1^e x(1 - \\ln x)^n\\,dx = -\\dfrac{1}{2} + \\dfrac{n + 1}{2}U_n$.}\n\\conclusion Pour tout $n \\ge 1$, $U_{n+1} = -\\dfrac{1}{2} + \\dfrac{n + 1}{2} U_n$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire en $\\text{cm}^2$ l'aire du domaine délimité par $(\\mathcal{C}_1)$, $(\\mathcal{C}_2)$ et les droites $x = 1$ et $x = e$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "L'aire vaut $(U_1 - U_2) \\times 4\\text{ cm}^2$ ; calculez $U_1$ avec $G$ de II.2b puis $U_2$ avec III.2a.",
+              "correction": "\\method Exprimer $U_1$ puis $U_2$ et multiplier $(U_1 - U_2)$ par $4\\text{ cm}^2$.\n\\step{$U_1 = G(e) - G(1) = \\dfrac{e^2 - 3}{4}$ et $U_2 = -\\dfrac{1}{2} + U_1$, donc $U_1 - U_2 = \\dfrac{1}{2}$.}\n\\step{$\\mathcal{A} = (U_1 - U_2) \\times 2 \\times 2 = 2\\text{ cm}^2$.}\n\\conclusion L'aire demandée est $2\\text{ cm}^2$."
+            }
+          ]
+        },
+        {
+          "id": "qc3",
+          "content": "",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $(\\forall n \\ge 2) ; \\; \\dfrac{1}{n + 1} \\le U_n \\le \\dfrac{1}{n - 1}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Utilisez $U_{n+1} \\ge 0$ pour minorer $U_n$ par $\\dfrac{1}{n+1}$, et $U_{n+1} \\le U_n$ pour majorer $U_n$ par $\\dfrac{1}{n-1}$, en remplaçant $U_{n+1}$ par III.2a.",
+              "correction": "\\method Substituer $U_{n+1} = -\\frac{1}{2} + \\frac{n+1}{2}U_n$ dans $0 \\le U_{n+1} \\le U_n$.\n\\step{$U_{n+1} \\ge 0 \\iff \\dfrac{n+1}{2}U_n \\ge \\dfrac{1}{2} \\iff U_n \\ge \\dfrac{1}{n+1}$.}\n\\step{$U_{n+1} \\le U_n \\iff \\dfrac{n-1}{2}U_n \\le \\dfrac{1}{2} \\iff U_n \\le \\dfrac{1}{n-1}$ (pour $n \\ge 2$).}\n\\conclusion Pour tout $n \\ge 2$, $\\dfrac{1}{n + 1} \\le U_n \\le \\dfrac{1}{n - 1}$."
+            },
+            {
+              "id": "3b",
+              "content": "Calculer $\\lim_{n \\to +\\infty} U_n$ et $\\lim_{n \\to +\\infty} n U_n$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez le théorème des gendarmes à 3a puis après multiplication par $n$.",
+              "correction": "\\method Appliquer le théorème des gendarmes.\n\\step{$\\frac{1}{n+1} \\le U_n \\le \\frac{1}{n-1} \\implies U_n \\to 0$ et $\\frac{n}{n+1} \\le nU_n \\le \\frac{n}{n-1} \\implies nU_n \\to 1$.}\n\\conclusion $\\lim_{n \\to +\\infty} U_n = 0$ et $\\lim_{n \\to +\\infty} n U_n = 1$."
+            }
+          ]
+        },
+        {
+          "id": "qc4",
+          "content": "Soit $a \\in \\mathbb{R} \\setminus \\{U_1\\}$. On définit $(V_n)_{n \\ge 1}$ par $V_1 = a$ et $V_{n+1} = -\\dfrac{1}{2} + \\dfrac{n + 1}{2} V_n$, et on pose $d_n = |V_n - U_n|$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que $(\\forall n \\ge 1) ; \\; d_n = \\dfrac{n!}{2^{n-1}} d_1$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Montrez $d_{n+1} = \\dfrac{n + 1}{2} d_n$ par différence, puis concluez par récurrence.",
+              "correction": "\\method Soustraire les relations de récurrence et raisonner par récurrence.\n\\step{$d_{n+1} = |V_{n+1} - U_{n+1}| = \\dfrac{n+1}{2}d_n$, d'où par récurrence $d_n = \\dfrac{n!}{2^{n-1}}d_1$.}\n\\conclusion Pour tout $n \\ge 1$, $d_n = \\dfrac{n!}{2^{n-1}} d_1$."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que $(\\forall n \\ge 2) ; \\; \\dfrac{n!}{2} \\ge 3^{n-2}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Écrivez $\\dfrac{n!}{2} = 3 \\times 4 \\times \\dots \\times n$ et minorez chaque facteur par $3$.",
+              "correction": "\\method Minorer chaque facteur de $\\frac{n!}{2} = \\prod_{k=3}^n k$ par $3$.\n\\step{Pour $n = 2$, $\\frac{2!}{2} = 1 = 3^0$ ; pour $n \\ge 3$, $\\frac{n!}{2} = 3 \\times 4 \\times \\dots \\times n \\ge 3^{n-2}$.}\n\\conclusion Pour tout $n \\ge 2$, $\\dfrac{n!}{2} \\ge 3^{n-2}$."
+            },
+            {
+              "id": "4c",
+              "content": "Montrer que $\\lim_{n \\to +\\infty} d_n = +\\infty$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez 4a et 4b pour minorer $d_n \\ge d_1 \\left(\\dfrac{3}{2}\\right)^{n-2}$ avec $d_1 > 0$.",
+              "correction": "\\method Minorer $d_n$ par une suite géométrique divergente.\n\\step{$d_n = \\dfrac{n!}{2} \\cdot \\dfrac{d_1}{2^{n-2}} \\ge d_1 \\left(\\dfrac{3}{2}\\right)^{n-2} \\xrightarrow[n\\to+\\infty]{} +\\infty$ car $d_1 > 0$ et $\\frac{3}{2} > 1$.}\n\\conclusion $\\lim_{n \\to +\\infty} d_n = +\\infty$."
+            },
+            {
+              "id": "4d",
+              "content": "En déduire que la suite $(V_n)_{n \\ge 1}$ est divergente.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $|V_n| \\ge d_n - U_n$ et les limites $\\lim d_n = +\\infty$, $\\lim U_n = 0$.",
+              "correction": "\\method Utiliser l'inégalité triangulaire $|V_n| \\ge d_n - U_n$.\n\\step{Comme $d_n \\to +\\infty$ et $U_n \\to 0$, on obtient $\\lim_{n \\to +\\infty} |V_n| = +\\infty$.}\n\\conclusion La suite $(V_n)_{n \\ge 1}$ est divergente."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   "session": "normale",
   "classId": "2eme-bac-sc-ex",
   "duration": 180,
-  "coefficient": 4,
+  "coefficient": 7,
   "totalPoints": 20,
   "exercises": [
     {
@@ -26,13 +26,17 @@
               "id": "1a",
               "content": "Montrer que $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = \\overrightarrow{i} + \\overrightarrow{k}$",
               "bareme": 0.5,
-              "hint": "Calculez les coordonnées de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$, puis appliquez la formule du produit vectoriel composante par composante."
+              "hint": "Calculez les coordonnées de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$, puis appliquez la formule du produit vectoriel composante par composante.",
+              "correction": "\\method Calculer les coordonnées de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$, puis le produit vectoriel.\\n\\step{Vecteurs} $\\overrightarrow{AB}(1, 1, -1)$ et $\\overrightarrow{AC}(-1, 0, 1)$.\\n\\step{Produit vectoriel} $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = \\begin{vmatrix} 1 & 0 \\\\ -1 & 1 \\end{vmatrix}\\overrightarrow{i} - \\begin{vmatrix} 1 & -1 \\\\ -1 & 1 \\end{vmatrix}\\overrightarrow{j} + \\begin{vmatrix} 1 & -1 \\\\ 1 & 0 \\end{vmatrix}\\overrightarrow{k} = \\overrightarrow{i} + \\overrightarrow{k}$.\\n\\conclusion $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = \\overrightarrow{i} + \\overrightarrow{k}$.",
+              "points": 0.5
             },
             {
               "id": "1b",
               "content": "En déduire que $x + z - 1 = 0$ est une équation cartésienne du plan $(ABC)$",
               "bareme": 0.25,
-              "hint": "Le vecteur $\\overrightarrow{AB} \\wedge \\overrightarrow{AC}$ est normal au plan $(ABC)$. Utilisez un point du plan (par exemple $A$) pour déterminer la constante $d$."
+              "hint": "Le vecteur $\\overrightarrow{AB} \\wedge \\overrightarrow{AC}$ est normal au plan $(ABC)$. Utilisez un point du plan (par exemple $A$) pour déterminer la constante $d$.",
+              "correction": "\\method Utiliser $\\overrightarrow{n} = \\overrightarrow{AB} \\wedge \\overrightarrow{AC}(1, 0, 1)$ comme vecteur normal au plan $(ABC)$.\\n\\step{Équation cartésienne} $(ABC) : 1\\cdot x + 0\\cdot y + 1\\cdot z + d = 0$. Comme $A(0, 1, 1) \\in (ABC)$, on a $0 + 1 + d = 0 \\implies d = -1$.\\n\\conclusion Une équation cartésienne du plan $(ABC)$ est $x + z - 1 = 0$.",
+              "points": 0.25
             }
           ]
         },
@@ -40,13 +44,17 @@
           "id": "q2",
           "content": "Soit $(S)$ la sphère de centre $\\Omega(1,1,2)$ et de rayon $R = \\sqrt{2}$. Déterminer une équation de la sphère $(S)$.",
           "bareme": 0.5,
-          "hint": "L'équation d'une sphère de centre $\\Omega(x_0, y_0, z_0)$ et de rayon $R$ est $(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = R^2$."
+          "hint": "L'équation d'une sphère de centre $\\Omega(x_0, y_0, z_0)$ et de rayon $R$ est $(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = R^2$.",
+          "correction": "\\method Appliquer l'équation cartésienne d'une sphère connaissant son centre $\\Omega(1, 1, 2)$ et son rayon $R = \\sqrt{2}$.\\n\\step{Équation} $(x - 1)^2 + (y - 1)^2 + (z - 2)^2 = (\\sqrt{2})^2 = 2$.\\n\\step{Forme développée} $x^2 + y^2 + z^2 - 2x - 2y - 4z + 4 = 0$.\\n\\conclusion Une équation de $(S)$ est $(x - 1)^2 + (y - 1)^2 + (z - 2)^2 = 2$ (soit $x^2 + y^2 + z^2 - 2x - 2y - 4z + 4 = 0$).",
+          "points": 0.5
         },
         {
           "id": "q3",
           "content": "Montrer que le plan $(ABC)$ est tangent à la sphère $(S)$ au point $A$.",
           "bareme": 0.5,
-          "hint": "Calculez la distance $d(\\Omega, (ABC))$ à l'aide de la formule $d = \\frac{|ax_\\Omega + by_\\Omega + cz_\\Omega + d|}{\\sqrt{a^2+b^2+c^2}}$, puis vérifiez qu'elle est égale à $R$ et que $A \\in (ABC) \\cap (S)$."
+          "hint": "Calculez la distance $d(\\Omega, (ABC))$ à l'aide de la formule $d = \\frac{|ax_\\Omega + by_\\Omega + cz_\\Omega + d|}{\\sqrt{a^2+b^2+c^2}}$, puis vérifiez qu'elle est égale à $R$ et que $A \\in (ABC) \\cap (S)$.",
+          "correction": "\\method Comparer $d(\\Omega, (ABC))$ au rayon $R$ et vérifier l'appartenance de $A$ à l'intersection.\\n\\step{Distance} $d(\\Omega, (ABC)) = \\dfrac{|1 + 2 - 1|}{\\sqrt{1^2 + 0^2 + 1^2}} = \\dfrac{2}{\\sqrt{2}} = \\sqrt{2} = R$, donc $(ABC)$ est tangent à $(S)$.\\n\\step{Point de contact} $A(0, 1, 1) \\in (ABC)$ et $(0 - 1)^2 + (1 - 1)^2 + (1 - 2)^2 = 1 + 0 + 1 = 2$, donc $A \\in (S)$ (de plus $\\overrightarrow{\\Omega A} = (-1, 0, -1) = -\\overrightarrow{n}$).\\n\\conclusion Le plan $(ABC)$ est tangent à la sphère $(S)$ au point $A$.",
+          "points": 0.5
         },
         {
           "id": "q4",
@@ -56,19 +64,25 @@
               "id": "4a",
               "content": "Déterminer une représentation paramétrique de la droite $(\\Delta)$.",
               "bareme": 0.25,
-              "hint": "La droite est perpendiculaire au plan $(ABC)$, donc son vecteur directeur est le vecteur normal $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = (1, 0, 1)$. Utilisez le point $C(-1, 1, 2)$."
+              "hint": "La droite est perpendiculaire au plan $(ABC)$, donc son vecteur directeur est le vecteur normal $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = (1, 0, 1)$. Utilisez le point $C(-1, 1, 2)$.",
+              "correction": "\\method Prendre $\\overrightarrow{n}(1, 0, 1)$ comme vecteur directeur de $(\\Delta)$ passant par $C(-1, 1, 2)$.\\n\\step{Système} $\\begin{cases} x = -1 + t \\\\ y = 1 \\\\ z = 2 + t \\end{cases} \\quad (t \\in \\mathbb{R})$.\\n\\conclusion Une représentation paramétrique de $(\\Delta)$ est $\\begin{cases} x = -1 + t \\\\ y = 1 \\\\ z = 2 + t \\end{cases} \\; (t \\in \\mathbb{R})$.",
+              "points": 0.25
             },
             {
               "id": "4b",
               "content": "Montrer que la droite $(\\Delta)$ est tangente à la sphère $(S)$ en un point $D$ dont on déterminera les coordonnées.",
               "bareme": 0.5,
-              "hint": "Substituez la représentation paramétrique de $(\\Delta)$ dans l'équation de $(S)$ pour obtenir une équation en $t$. Un discriminant nul indique la tangence ; résolvez pour trouver $D$."
+              "hint": "Substituez la représentation paramétrique de $(\\Delta)$ dans l'équation de $(S)$ pour obtenir une équation en $t$. Un discriminant nul indique la tangence ; résolvez pour trouver $D$.",
+              "correction": "\\method Injecter le paramétrage de $(\\Delta)$ dans l'équation de $(S)$.\\n\\step{Équation en $t$} $(-1 + t - 1)^2 + (1 - 1)^2 + (2 + t - 2)^2 = 2 \\iff (t - 2)^2 + t^2 = 2 \\iff 2t^2 - 4t + 2 = 0 \\iff 2(t - 1)^2 = 0$.\\n\\step{Unique solution} $t = 1$, donnant le point $D(0, 1, 3)$.\\n\\conclusion $(\\Delta)$ est tangente à $(S)$ au point $D(0, 1, 3)$.",
+              "points": 0.5
             },
             {
               "id": "4c",
               "content": "Calculer le produit scalaire $\\overrightarrow{AC} \\cdot (\\overrightarrow{i} + \\overrightarrow{k})$, puis en déduire la distance $d(A, (\\Delta))$.",
               "bareme": 0.5,
-              "hint": "Calculez $\\overrightarrow{AC} \\cdot (\\overrightarrow{i} + \\overrightarrow{k})$ directement. Si ce produit est nul, alors $\\overrightarrow{AC} \\perp (\\Delta)$, ce qui signifie que $C$ est le projeté orthogonal de $A$ sur $(\\Delta)$, donc $d(A, (\\Delta)) = AC$."
+              "hint": "Calculez $\\overrightarrow{AC} \\cdot (\\overrightarrow{i} + \\overrightarrow{k})$ directement. Si ce produit est nul, alors $\\overrightarrow{AC} \\perp (\\Delta)$, ce qui signifie que $C$ est le projeté orthogonal de $A$ sur $(\\Delta)$, donc $d(A, (\\Delta)) = AC$.",
+              "correction": "\\method Calculer $\\overrightarrow{AC} \\cdot (\\overrightarrow{i} + \\overrightarrow{k})$ et interpréter orthogonalement.\\n\\step{Produit scalaire} $\\overrightarrow{AC}(-1, 0, 1) \\cdot (1, 0, 1) = -1 + 0 + 1 = 0$.\\n\\step{Distance} Comme $C \\in (\\Delta)$ et $\\overrightarrow{AC}$ est orthogonal au vecteur directeur $\\overrightarrow{i} + \\overrightarrow{k}$ de $(\\Delta)$, $C$ est le projeté orthogonal de $A$ sur $(\\Delta)$, d'où $d(A, (\\Delta)) = AC = \\sqrt{(-1)^2 + 0^2 + 1^2} = \\sqrt{2}$.\\n\\conclusion $\\overrightarrow{AC} \\cdot (\\overrightarrow{i} + \\overrightarrow{k}) = 0$ et $d(A, (\\Delta)) = \\sqrt{2}$.",
+              "points": 0.5
             }
           ]
         }
@@ -87,13 +101,17 @@
           "id": "q1",
           "content": "Prouver que l'affixe du point $D$ image du point $B$ par la translation $t$ est $d = -2$.",
           "bareme": 0.5,
-          "hint": "L'écriture complexe de la translation de vecteur $\\overrightarrow{OA}$ d'affixe $a$ est $z' = z + a$. Calculez $d = b + a$."
+          "hint": "L'écriture complexe de la translation de vecteur $\\overrightarrow{OA}$ d'affixe $a$ est $z' = z + a$. Calculez $d = b + a$.",
+          "correction": "\\method Utiliser l'écriture complexe de la translation $t$ : $z' = z + a$.\\n\\step{Calcul} $d = b + a = (-1 + i\\sqrt{3}) + (-1 - i\\sqrt{3}) = -2$.\\n\\conclusion L'affixe du point $D$ est $d = -2$.",
+          "points": 0.5
         },
         {
           "id": "q2",
           "content": "On considère la rotation $R$ de centre $D$ et d'angle $\\dfrac{2\\pi}{3}$. Montrer que l'affixe du point $C$ image du point $B$ par la rotation $R$ est $c = -4$.",
           "bareme": 0.5,
-          "hint": "L'écriture complexe de la rotation de centre $\\omega$ et d'angle $\\theta$ est $z' - \\omega = e^{i\\theta}(z - \\omega)$. Posez $\\omega = d = -2$, $z = b$ et $e^{i\\frac{2\\pi}{3}} = -\\frac{1}{2} + i\\frac{\\sqrt{3}}{2}$."
+          "hint": "L'écriture complexe de la rotation de centre $\\omega$ et d'angle $\\theta$ est $z' - \\omega = e^{i\\theta}(z - \\omega)$. Posez $\\omega = d = -2$, $z = b$ et $e^{i\\frac{2\\pi}{3}} = -\\frac{1}{2} + i\\frac{\\sqrt{3}}{2}$.",
+          "correction": "\\method Appliquer $c - d = e^{i\\frac{2\\pi}{3}}(b - d)$.\\n\\step{Calcul} $b - d = (-1 + i\\sqrt{3}) - (-2) = 1 + i\\sqrt{3}$ et $e^{i\\frac{2\\pi}{3}} = -\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2}$.\\n\\step{Simplification} $c = -2 + \\left(-\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2}\\right)(1 + i\\sqrt{3}) = -2 + \\left(-\\dfrac{1}{2} - \\dfrac{3}{2}\\right) + i\\left(-\\dfrac{\\sqrt{3}}{2} + \\dfrac{\\sqrt{3}}{2}\\right) = -2 - 2 = -4$.\\n\\conclusion L'affixe du point $C$ est $c = -4$.",
+          "points": 0.5
         },
         {
           "id": "q3",
@@ -103,13 +121,17 @@
               "id": "3a",
               "content": "Écrire le nombre $\\dfrac{b-c}{a-c}$ sous forme trigonométrique.",
               "bareme": 0.5,
-              "hint": "Substituez les valeurs de $a$, $b$, $c$ pour calculer $\\frac{b-c}{a-c} = \\frac{3 + i\\sqrt{3}}{3 - i\\sqrt{3}}$. Multipliez par le conjugué du dénominateur, puis identifiez le module et l'argument."
+              "hint": "Substituez les valeurs de $a$, $b$, $c$ pour calculer $\\frac{b-c}{a-c} = \\frac{3 + i\\sqrt{3}}{3 - i\\sqrt{3}}$. Multipliez par le conjugué du dénominateur, puis identifiez le module et l'argument.",
+              "correction": "\\method Simplifier le quotient sous forme algébrique puis écrire sous forme trigonométrique.\\n\\step{Forme algébrique} $\\dfrac{b - c}{a - c} = \\dfrac{(-1 + i\\sqrt{3}) + 4}{(-1 - i\\sqrt{3}) + 4} = \\dfrac{3 + i\\sqrt{3}}{3 - i\\sqrt{3}} = \\dfrac{(3 + i\\sqrt{3})^2}{9 + 3} = \\dfrac{6 + 6i\\sqrt{3}}{12} = \\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2}$.\\n\\step{Forme trigonométrique} $\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2} = \\cos\\left(\\dfrac{\\pi}{3}\\right) + i\\sin\\left(\\dfrac{\\pi}{3}\\right) = e^{i\\frac{\\pi}{3}}$.\\n\\conclusion $\\dfrac{b - c}{a - c} = \\cos\\left(\\dfrac{\\pi}{3}\\right) + i\\sin\\left(\\dfrac{\\pi}{3}\\right)$.",
+              "points": 0.5
             },
             {
               "id": "3b",
               "content": "En déduire que $\\left(\\dfrac{b-c}{a-c}\\right)^2 = \\dfrac{c-d}{b-d}$.",
               "bareme": 0.5,
-              "hint": "Réutilisez le résultat de 3a). On a $R(B) = C$ donc $c - d = e^{i\\frac{2\\pi}{3}}(b - d)$, ce qui donne $\\frac{c-d}{b-d} = e^{i\\frac{2\\pi}{3}}$. Comparez avec $\\left(\\frac{b-c}{a-c}\\right)^2$."
+              "hint": "Réutilisez le résultat de 3a). On a $R(B) = C$ donc $c - d = e^{i\\frac{2\\pi}{3}}(b - d)$, ce qui donne $\\frac{c-d}{b-d} = e^{i\\frac{2\\pi}{3}}$. Comparez avec $\\left(\\frac{b-c}{a-c}\\right)^2$.",
+              "correction": "\\method Comparer les formes exponentielles des deux membres.\\n\\step{Calcul} D'après 3a, $\\left(\\dfrac{b - c}{a - c}\\right)^2 = \\left(e^{i\\frac{\\pi}{3}}\\right)^2 = e^{i\\frac{2\\pi}{3}}$. D'autre part, comme $C = R(B)$, on a $c - d = e^{i\\frac{2\\pi}{3}}(b - d)$, soit $\\dfrac{c - d}{b - d} = e^{i\\frac{2\\pi}{3}}$.\\n\\conclusion $\\left(\\dfrac{b - c}{a - c}\\right)^2 = \\dfrac{c - d}{b - d}$.",
+              "points": 0.5
             }
           ]
         },
@@ -121,19 +143,25 @@
               "id": "4a",
               "content": "Vérifier que $|z + 2| = 2$.",
               "bareme": 0.25,
-              "hint": "M appartient à $(\\Gamma)$ de centre $D(-2)$ et de rayon 2, donc $|z - d| = 2$, soit $|z - (-2)| = 2$."
+              "hint": "M appartient à $(\\Gamma)$ de centre $D(-2)$ et de rayon 2, donc $|z - d| = 2$, soit $|z - (-2)| = 2$.",
+              "correction": "\\method Traduire l'appartenance de $M(z)$ au cercle $(\\Gamma)$ de centre $D(-2)$ et de rayon $2$.\\n\\step{Distance} $DM = 2 \\iff |z - d| = 2 \\iff |z - (-2)| = 2 \\iff |z + 2| = 2$.\\n\\conclusion $|z + 2| = 2$.",
+              "points": 0.25
             },
             {
               "id": "4b",
               "content": "Prouver que $z + \\bar{z} = -8$ (remarquer que $|z| = 4$).",
               "bareme": 0.5,
-              "hint": "De $|z+2| = 2$, élevez au carré : $(z+2)\\overline{(z+2)} = 4$, soit $z\\bar{z} + 2(z + \\bar{z}) + 4 = 4$. Utilisez alors $|z| = 4$ donc $z\\bar{z} = 16$ pour conclure."
+              "hint": "De $|z+2| = 2$, élevez au carré : $(z+2)\\overline{(z+2)} = 4$, soit $z\\bar{z} + 2(z + \\bar{z}) + 4 = 4$. Utilisez alors $|z| = 4$ donc $z\\bar{z} = 16$ pour conclure.",
+              "correction": "\\method Développer $|z + 2|^2 = 4$ en utilisant $|z|^2 = z\\bar{z} = 16$.\\n\\step{Calcul} $|z + 2|^2 = 4 \\iff (z + 2)(\\bar{z} + 2) = 4 \\iff z\\bar{z} + 2(z + \\bar{z}) + 4 = 4$.\\n\\step{Substitution} Comme $M \\in (\\Gamma')$, $OM = |z| = 4$, soit $z\\bar{z} = 16$. D'où $16 + 2(z + \\bar{z}) = 0$.\\n\\conclusion $z + \\bar{z} = -8$.",
+              "points": 0.5
             },
             {
               "id": "4c",
               "content": "En déduire que les cercles $(\\Gamma)$ et $(\\Gamma')$ se coupent en un point unique qu'on déterminera.",
               "bareme": 0.25,
-              "hint": "De $z + \\bar{z} = -8$, on tire $2\\text{Re}(z) = -8$ donc $\\text{Re}(z) = -4$. Avec $|z| = 4$, calculez la partie imaginaire et concluez sur l'unicité du point."
+              "hint": "De $z + \\bar{z} = -8$, on tire $2\\text{Re}(z) = -8$ donc $\\text{Re}(z) = -4$. Avec $|z| = 4$, calculez la partie imaginaire et concluez sur l'unicité du point.",
+              "correction": "\\method Déterminer les parties réelle et imaginaire de $z = x + iy$.\\n\\step{Partie réelle et imaginaire} $z + \\bar{z} = 2x = -8 \\implies x = -4$. Or $|z|^2 = x^2 + y^2 = 16$, donc $(-4)^2 + y^2 = 16 \\implies y^2 = 0 \\implies y = 0$.\\n\\conclusion L'unique solution est $z = -4 = c$, donc $(\\Gamma)$ et $(\\Gamma')$ se coupent au point unique $C(-4)$.",
+              "points": 0.25
             }
           ]
         }
@@ -152,25 +180,33 @@
           "id": "q1",
           "content": "Montrer que $p(A) = \\dfrac{1}{6}$ ; où $A$ est l'évènement « N'obtenir aucune boule rouge ».",
           "bareme": 0.75,
-          "hint": "L'univers $\\Omega$ est l'ensemble des combinaisons de 3 boules parmi 10 : $\\text{Card}(\\Omega) = C_{10}^3$. Pour $A$, choisir 3 boules parmi les 6 non rouges : $\\text{Card}(A) = C_6^3$."
+          "hint": "L'univers $\\Omega$ est l'ensemble des combinaisons de 3 boules parmi 10 : $\\text{Card}(\\Omega) = C_{10}^3$. Pour $A$, choisir 3 boules parmi les 6 non rouges : $\\text{Card}(A) = C_6^3$.",
+          "correction": "\\method Compter le nombre de combinaisons favorables parmi les $C_{10}^3$ tirages possibles.\\n\\step{Univers} $\\operatorname{Card}(\\Omega) = C_{10}^3 = \\dfrac{10 \\times 9 \\times 8}{6} = 120$.\\n\\step{Cas favorables} Choisir $3$ boules parmi les $6$ boules non rouges : $\\operatorname{Card}(A) = C_6^3 = \\dfrac{6 \\times 5 \\times 4}{6} = 20$.\\n\\step{Probabilité} $p(A) = \\dfrac{20}{120} = \\dfrac{1}{6}$.\\n\\conclusion $p(A) = \\dfrac{1}{6}$.",
+          "points": 0.75
         },
         {
           "id": "q2",
           "content": "Calculer $p(B)$ ; où $B$ est l'évènement « Obtenir trois boules blanches ou trois boules vertes ».",
           "bareme": 0.75,
-          "hint": "$B$ est la réunion de deux événements incompatibles : 3 blanches ($C_3^3$ façons) ou 3 vertes ($C_3^3$ façons). Donc $\\text{Card}(B) = C_3^3 + C_3^3$."
+          "hint": "$B$ est la réunion de deux événements incompatibles : 3 blanches ($C_3^3$ façons) ou 3 vertes ($C_3^3$ façons). Donc $\\text{Card}(B) = C_3^3 + C_3^3$.",
+          "correction": "\\method Additionner les combinaisons de $3$ boules blanches et de $3$ boules vertes.\\n\\step{Dénombrement} $\\operatorname{Card}(B) = C_3^3 + C_3^3 = 1 + 1 = 2$.\\n\\step{Probabilité} $p(B) = \\dfrac{2}{120} = \\dfrac{1}{60}$.\\n\\conclusion $p(B) = \\dfrac{1}{60}$.",
+          "points": 0.75
         },
         {
           "id": "q3",
           "content": "Montrer que $p(C) = \\dfrac{1}{2}$ ; où $C$ est l'évènement « Obtenir exactement une boule rouge ».",
           "bareme": 0.75,
-          "hint": "Choisir 1 rouge parmi 4 et 2 non rouges parmi 6 : $\\text{Card}(C) = C_4^1 \\times C_6^2$."
+          "hint": "Choisir 1 rouge parmi 4 et 2 non rouges parmi 6 : $\\text{Card}(C) = C_4^1 \\times C_6^2$.",
+          "correction": "\\method Choisir $1$ boule rouge parmi $4$ et $2$ boules non rouges parmi $6$.\\n\\step{Dénombrement} $\\operatorname{Card}(C) = C_4^1 \\times C_6^2 = 4 \\times 15 = 60$.\\n\\step{Probabilité} $p(C) = \\dfrac{60}{120} = \\dfrac{1}{2}$.\\n\\conclusion $p(C) = \\dfrac{1}{2}$.",
+          "points": 0.75
         },
         {
           "id": "q4",
           "content": "Calculer $p(D)$ ; où $D$ est l'évènement « Obtenir au moins deux boules rouges ».",
           "bareme": 0.75,
-          "hint": "Utilisez l'événement contraire : $\\bar{D}$ = « aucune rouge » $\\cup$ « exactement une rouge » = $A \\cup C$ (incompatibles). Donc $p(D) = 1 - p(A) - p(C)$."
+          "hint": "Utilisez l'événement contraire : $\\bar{D}$ = « aucune rouge » $\\cup$ « exactement une rouge » = $A \\cup C$ (incompatibles). Donc $p(D) = 1 - p(A) - p(C)$.",
+          "correction": "\\method Passer par l'événement contraire $\\bar{D} = A \\cup C$ (avec $A \\cap C = \\varnothing$).\\n\\step{Calcul} $p(D) = 1 - p(A \\cup C) = 1 - (p(A) + p(C)) = 1 - \\left(\\dfrac{1}{6} + \\dfrac{1}{2}\\right) = 1 - \\dfrac{2}{3} = \\dfrac{1}{3}$.\\n\\conclusion $p(D) = \\dfrac{1}{3}$.",
+          "points": 0.75
         }
       ]
     },
@@ -191,13 +227,17 @@
               "id": "1a",
               "content": "Vérifier que $x \\mapsto xe^x$ est une primitive de la fonction $h$ sur $\\mathbb{R}$ ; puis calculer $I = \\displaystyle\\int_{-1}^{0} h(x)\\,dx$.",
               "bareme": 0.75,
-              "hint": "Dérivez $H(x) = xe^x$ : on a $H'(x) = e^x + xe^x = (x+1)e^x = h(x)$. Puis $I = [xe^x]_{-1}^0 = H(0) - H(-1)$."
+              "hint": "Dérivez $H(x) = xe^x$ : on a $H'(x) = e^x + xe^x = (x+1)e^x = h(x)$. Puis $I = [xe^x]_{-1}^0 = H(0) - H(-1)$.",
+              "correction": "\\method Dériver $H(x) = xe^x$ sur $\\mathbb{R}$ puis appliquer le théorème fondamental.\\n\\step{Primitive} Pour tout $x \\in \\mathbb{R}$, $H'(x) = 1\\cdot e^x + x e^x = (x + 1)e^x = h(x)$, donc $H$ est une primitive de $h$ sur $\\mathbb{R}$.\\n\\step{Intégrale} $I = \\left[xe^x\\right]_{-1}^{0} = 0 - (-e^{-1}) = \\dfrac{1}{e}$.\\n\\conclusion $H$ est une primitive de $h$ sur $\\mathbb{R}$ et $I = \\dfrac{1}{e}$.",
+              "points": 0.75
             },
             {
               "id": "1b",
               "content": "À l'aide d'une intégration par parties calculer $J = \\displaystyle\\int_{-1}^{0} (x+1)^2 e^x\\,dx$.",
               "bareme": 0.75,
-              "hint": "Posez $u(x) = (x+1)^2$ et $v'(x) = e^x$, alors $u'(x) = 2(x+1)$ et $v(x) = e^x$. Après IPP, l'intégrale restante fait apparaître $2I$."
+              "hint": "Posez $u(x) = (x+1)^2$ et $v'(x) = e^x$, alors $u'(x) = 2(x+1)$ et $v(x) = e^x$. Après IPP, l'intégrale restante fait apparaître $2I$.",
+              "correction": "\\method Poser $u(x) = (x + 1)^2$ et $v'(x) = e^x$, d'où $u'(x) = 2(x + 1)$ et $v(x) = e^x$.\\n\\step{IPP} $J = \\left[(x + 1)^2 e^x\\right]_{-1}^{0} - 2\\displaystyle\\int_{-1}^{0} (x + 1)e^x\\,dx = (1\\cdot e^0 - 0) - 2I = 1 - \\dfrac{2}{e}$.\\n\\conclusion $J = 1 - \\dfrac{2}{e}$.",
+              "points": 0.75
             }
           ]
         },
@@ -209,13 +249,17 @@
               "id": "2a",
               "content": "Résoudre l'équation différentielle $(E) : y'' - 2y' + y = 0$.",
               "bareme": 0.5,
-              "hint": "L'équation caractéristique est $r^2 - 2r + 1 = 0$. Calculez le discriminant $\\Delta$ pour déterminer le type de racines, puis écrivez la solution générale."
+              "hint": "L'équation caractéristique est $r^2 - 2r + 1 = 0$. Calculez le discriminant $\\Delta$ pour déterminer le type de racines, puis écrivez la solution générale.",
+              "correction": "\\method Résoudre l'équation caractéristique $r^2 - 2r + 1 = 0$.\\n\\step{Racine} $(r - 1)^2 = 0$, donc l'équation caractéristique admet une racine double $r = 1$.\\n\\step{Solution générale} Les solutions sont de la forme $y(x) = (\\alpha x + \\beta)e^x$ avec $(\\alpha, \\beta) \\in \\mathbb{R}^2$.\\n\\conclusion Les solutions de $(E)$ sont les fonctions $x \\mapsto (\\alpha x + \\beta)e^x$ ($\\alpha, \\beta \\in \\mathbb{R}$).",
+              "points": 0.5
             },
             {
               "id": "2b",
               "content": "Montrer que la fonction $h$ est la solution de $(E)$ qui vérifie les conditions $h(0) = 1$ et $h'(0) = 2$.",
               "bareme": 0.5,
-              "hint": "La solution générale est $y = (\\alpha x + \\beta)e^x$. Utilisez $h(0) = 1$ pour trouver $\\beta$, et $h'(0) = 2$ pour trouver $\\alpha$. Vérifiez que $h$ satisfait $(E)$."
+              "hint": "La solution générale est $y = (\\alpha x + \\beta)e^x$. Utilisez $h(0) = 1$ pour trouver $\\beta$, et $h'(0) = 2$ pour trouver $\\alpha$. Vérifiez que $h$ satisfait $(E)$.",
+              "correction": "\\method Identifier $(\\alpha, \\beta)$ dans la solution générale grâce aux conditions initiales.\\n\\step{Solution de $(E)$} $h(x) = (x + 1)e^x$ est de la forme $(\\alpha x + \\beta)e^x$ avec $\\alpha = 1$ et $\\beta = 1$, donc $h$ est solution de $(E)$.\\n\\step{Conditions initiales} $h(0) = (0 + 1)e^0 = 1$, et $h'(x) = e^x + (x + 1)e^x = (x + 2)e^x$, d'où $h'(0) = 2e^0 = 2$.\\n\\conclusion Par unicité de la solution vérifiant ces conditions initiales, $h$ est la solution cherchée.",
+              "points": 0.5
             }
           ]
         }
@@ -234,13 +278,17 @@
           "id": "q1",
           "content": "Calculer $\\displaystyle\\lim_{x \\to +\\infty} f(x)$ et $\\displaystyle\\lim_{x \\to -\\infty} f(x)$.",
           "bareme": 0.5,
-          "hint": "Pour $x \\to +\\infty$ : $x \\to +\\infty$ et $e^{\\frac{x}{2}} - 1 \\to +\\infty$. Pour $x \\to -\\infty$ : $e^{\\frac{x}{2}} \\to 0$ donc $(e^{\\frac{x}{2}} - 1)^2 \\to 1$, et $x \\to -\\infty$."
+          "hint": "Pour $x \\to +\\infty$ : $x \\to +\\infty$ et $e^{\\frac{x}{2}} - 1 \\to +\\infty$. Pour $x \\to -\\infty$ : $e^{\\frac{x}{2}} \\to 0$ donc $(e^{\\frac{x}{2}} - 1)^2 \\to 1$, et $x \\to -\\infty$.",
+          "correction": "\\method Calculer les limites de chaque facteur en $+\\infty$ et en $-\\infty$.\\n\\step{En $+\\infty$} $\\lim_{x \\to +\\infty} x = +\\infty$ et $\\lim_{x \\to +\\infty} \\left(e^{\\frac{x}{2}} - 1\\right)^2 = +\\infty$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$.\\n\\step{En $-\\infty$} $\\lim_{x \\to -\\infty} e^{\\frac{x}{2}} = 0$, donc $\\lim_{x \\to -\\infty} \\left(e^{\\frac{x}{2}} - 1\\right)^2 = 1$ ; comme $\\lim_{x \\to -\\infty} x = -\\infty$, on obtient $-\\infty$.\\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = +\\infty$ et $\\lim_{x \\to -\\infty} f(x) = -\\infty$.",
+          "points": 0.5
         },
         {
           "id": "q2",
           "content": "Calculer $\\displaystyle\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$ et interpréter géométriquement le résultat.",
           "bareme": 0.5,
-          "hint": "$\\frac{f(x)}{x} = \\left(e^{\\frac{x}{2}} - 1\\right)^2 \\to +\\infty$. Une limite infinie signifie que $(C)$ admet une branche parabolique de direction $(Oy)$ au voisinage de $+\\infty$."
+          "hint": "$\\frac{f(x)}{x} = \\left(e^{\\frac{x}{2}} - 1\\right)^2 \\to +\\infty$. Une limite infinie signifie que $(C)$ admet une branche parabolique de direction $(Oy)$ au voisinage de $+\\infty$.",
+          "correction": "\\method Simplifier $\\dfrac{f(x)}{x}$ pour $x \\neq 0$.\\n\\step{Calcul} $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = \\lim_{x \\to +\\infty} \\left(e^{\\frac{x}{2}} - 1\\right)^2 = +\\infty$.\\n\\conclusion $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = +\\infty$, donc $(C)$ admet une branche parabolique de direction l'axe des ordonnées $(Oy)$ au voisinage de $+\\infty$.",
+          "points": 0.5
         },
         {
           "id": "q3",
@@ -250,13 +298,17 @@
               "id": "3a",
               "content": "Montrer que la droite $(\\Delta)$ d'équation $y = x$ est asymptote à la courbe $(C)$ au voisinage de $-\\infty$.",
               "bareme": 0.5,
-              "hint": "Calculez $\\lim_{x \\to -\\infty} [f(x) - x] = \\lim_{x \\to -\\infty} x\\left(e^{\\frac{x}{2}} - 1\\right)^2 - x = \\lim_{x \\to -\\infty} xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 2\\right)$. Utilisez $\\lim_{x \\to -\\infty} xe^{\\frac{x}{2}} = 0$."
+              "hint": "Calculez $\\lim_{x \\to -\\infty} [f(x) - x] = \\lim_{x \\to -\\infty} x\\left(e^{\\frac{x}{2}} - 1\\right)^2 - x = \\lim_{x \\to -\\infty} xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 2\\right)$. Utilisez $\\lim_{x \\to -\\infty} xe^{\\frac{x}{2}} = 0$.",
+              "correction": "\\method Développer $f(x) - x$ et utiliser $\\lim_{x \\to -\\infty} xe^{\\frac{x}{2}} = 0$.\\n\\step{Calcul} $f(x) - x = x\\left(e^x - 2e^{\\frac{x}{2}} + 1\\right) - x = xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 2\\right)$. Or $\\lim_{x \\to -\\infty} xe^{\\frac{x}{2}} = 0$ (par croissance comparée) et $\\lim_{x \\to -\\infty} \\left(e^{\\frac{x}{2}} - 2\\right) = -2$, d'où $\\lim_{x \\to -\\infty} (f(x) - x) = 0$.\\n\\conclusion La droite $(\\Delta) : y = x$ est asymptote oblique à $(C)$ au voisinage de $-\\infty$.",
+              "points": 0.5
             },
             {
               "id": "3b",
               "content": "Étudier le signe de $(f(x) - x)$ pour tout $x$ de $\\mathbb{R}$ et en déduire la position relative de la courbe $(C)$ et la droite $(\\Delta)$.",
               "bareme": 0.75,
-              "hint": "$f(x) - x = xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 2\\right)$. Étudiez le signe de chaque facteur : $e^{\\frac{x}{2}} - 2 = 0 \\Leftrightarrow x = 2\\ln 2$. Dressez un tableau de signes."
+              "hint": "$f(x) - x = xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 2\\right)$. Étudiez le signe de chaque facteur : $e^{\\frac{x}{2}} - 2 = 0 \\Leftrightarrow x = 2\\ln 2$. Dressez un tableau de signes.",
+              "correction": "\\method Factoriser $f(x) - x = xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 2\\right)$ et dresser un tableau de signes.\\n\\step{Tableau de signes} Comme $e^{\\frac{x}{2}} > 0$ et $e^{\\frac{x}{2}} - 2 = 0 \\iff x = 2\\ln 2 = \\ln 4$ :\\n$$\\begin{array}{|c|lcccr|}\\hline x & -\\infty & & 0 & & \\ln 4 & & +\\infty \\\\ \\hline x & & - & 0 & + & | & + & \\\\ \\hline e^{x/2}-2 & & - & | & - & 0 & + & \\\\ \\hline f(x)-x & & + & 0 & - & 0 & + & \\\\ \\hline \\end{array}$$\\n\\conclusion $(C)$ est au-dessus de $(\\Delta)$ sur $]-\\infty, 0]$ et sur $[\\ln 4, +\\infty[$, au-dessous sur $[0, \\ln 4]$, et les coupe en $(0, 0)$ et $(\\ln 4, \\ln 4)$.",
+              "points": 0.75
             }
           ]
         },
@@ -268,19 +320,25 @@
               "id": "4a",
               "content": "Montrer que $f'(x) = \\left(e^{\\frac{x}{2}} - 1\\right)^2 + xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 1\\right)$ pour tout $x$ de $\\mathbb{R}$.",
               "bareme": 0.5,
-              "hint": "Dérivez $f(x) = x\\left(e^{\\frac{x}{2}}-1\\right)^2$ par la règle du produit : $f'(x) = 1 \\cdot \\left(e^{\\frac{x}{2}}-1\\right)^2 + x \\cdot 2\\left(e^{\\frac{x}{2}}-1\\right) \\cdot \\frac{1}{2}e^{\\frac{x}{2}}$."
+              "hint": "Dérivez $f(x) = x\\left(e^{\\frac{x}{2}}-1\\right)^2$ par la règle du produit : $f'(x) = 1 \\cdot \\left(e^{\\frac{x}{2}}-1\\right)^2 + x \\cdot 2\\left(e^{\\frac{x}{2}}-1\\right) \\cdot \\frac{1}{2}e^{\\frac{x}{2}}$.",
+              "correction": "\\method Dériver le produit $f(x) = x\\left(e^{\\frac{x}{2}} - 1\\right)^2$ sur $\\mathbb{R}$.\\n\\step{Calcul} Pour tout $x \\in \\mathbb{R}$, $f'(x) = 1\\cdot\\left(e^{\\frac{x}{2}} - 1\\right)^2 + x \\cdot 2\\left(e^{\\frac{x}{2}} - 1\\right) \\cdot \\dfrac{1}{2}e^{\\frac{x}{2}} = \\left(e^{\\frac{x}{2}} - 1\\right)^2 + xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 1\\right)$.\\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $f'(x) = \\left(e^{\\frac{x}{2}} - 1\\right)^2 + xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 1\\right)$.",
+              "points": 0.5
             },
             {
               "id": "4b",
               "content": "Vérifier que $x\\left(e^{\\frac{x}{2}} - 1\\right) \\geq 0$ pour tout $x$ de $\\mathbb{R}$, puis en déduire le signe de la fonction dérivée $f'$ sur $\\mathbb{R}$.",
               "bareme": 0.5,
-              "hint": "Distinguez deux cas : $x \\geq 0$ implique $e^{\\frac{x}{2}} \\geq 1$ donc $e^{\\frac{x}{2}} - 1 \\geq 0$ ; $x \\leq 0$ implique $e^{\\frac{x}{2}} \\leq 1$ donc $e^{\\frac{x}{2}} - 1 \\leq 0$. Dans les deux cas le produit $x(e^{\\frac{x}{2}}-1) \\geq 0$."
+              "hint": "Distinguez deux cas : $x \\geq 0$ implique $e^{\\frac{x}{2}} \\geq 1$ donc $e^{\\frac{x}{2}} - 1 \\geq 0$ ; $x \\leq 0$ implique $e^{\\frac{x}{2}} \\leq 1$ donc $e^{\\frac{x}{2}} - 1 \\leq 0$. Dans les deux cas le produit $x(e^{\\frac{x}{2}}-1) \\geq 0$.",
+              "correction": "\\method Étudier le signe de $x\\left(e^{\\frac{x}{2}} - 1\\right)$ selon le signe de $x$.\\n\\step{Disjonction de cas} Si $x \\geq 0$, alors $e^{\\frac{x}{2}} \\geq 1$ donc $x\\left(e^{\\frac{x}{2}} - 1\\right) \\geq 0$. Si $x \\leq 0$, alors $e^{\\frac{x}{2}} \\leq 1$ donc $e^{\\frac{x}{2}} - 1 \\leq 0$ et le produit reste $\\geq 0$.\\n\\step{Signe de $f'$} Comme $\\left(e^{\\frac{x}{2}} - 1\\right)^2 \\geq 0$ et $e^{\\frac{x}{2}} > 0$, on a $f'(x) \\geq 0$ pour tout $x \\in \\mathbb{R}$ (et $f'(x) = 0 \\iff x = 0$).\\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $x\\left(e^{\\frac{x}{2}} - 1\\right) \\geq 0$ et $f'(x) \\geq 0$.",
+              "points": 0.5
             },
             {
               "id": "4c",
               "content": "Dresser le tableau des variations de la fonction $f$ sur $\\mathbb{R}$.",
               "bareme": 0.25,
-              "hint": "De 4b), $f'(x) \\geq 0$ pour tout $x \\in \\mathbb{R}$, avec $f'(0) = 0$. La fonction $f$ est donc strictement croissante sur $\\mathbb{R}$, avec $\\lim_{x\\to-\\infty} f(x) = -\\infty$ et $\\lim_{x\\to+\\infty} f(x) = +\\infty$."
+              "hint": "De 4b), $f'(x) \\geq 0$ pour tout $x \\in \\mathbb{R}$, avec $f'(0) = 0$. La fonction $f$ est donc strictement croissante sur $\\mathbb{R}$, avec $\\lim_{x\\to-\\infty} f(x) = -\\infty$ et $\\lim_{x\\to+\\infty} f(x) = +\\infty$.",
+              "correction": "\\method Synthétiser le signe de $f'$ (qui ne s'annule qu'en $0$) et les limites en $\\pm\\infty$.\\n\\step{Tableau de variations}\\n$$\\begin{array}{|c|lcccr|}\\hline x & -\\infty & & 0 & & +\\infty \\\\ \\hline f'(x) & & + & 0 & + & \\\\ \\hline f(x) & -\\infty & \\nearrow & 0 & \\nearrow & +\\infty \\\\ \\hline \\end{array}$$\\n\\conclusion $f$ est strictement croissante sur $\\mathbb{R}$.",
+              "points": 0.25
             }
           ]
         },
@@ -292,19 +350,25 @@
               "id": "5a",
               "content": "Montrer que $f''(x) = \\dfrac{1}{2}e^{\\frac{x}{2}}g(x)$ ; où $g(x) = (2x+4)e^{\\frac{x}{2}} - x - 4$ pour tout $x$ de $\\mathbb{R}$.",
               "bareme": 0.5,
-              "hint": "Dérivez $f'(x) = \\left(e^{\\frac{x}{2}}-1\\right)^2 + xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}}-1\\right)$ terme par terme, puis factorisez par $\\frac{1}{2}e^{\\frac{x}{2}}$."
+              "hint": "Dérivez $f'(x) = \\left(e^{\\frac{x}{2}}-1\\right)^2 + xe^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}}-1\\right)$ terme par terme, puis factorisez par $\\frac{1}{2}e^{\\frac{x}{2}}$.",
+              "correction": "\\method Dériver $f'(x) = \\left(e^{\\frac{x}{2}} - 1\\right)^2 + xe^x - xe^{\\frac{x}{2}}$.\\n\\step{Calcul} $f''(x) = e^{\\frac{x}{2}}\\left(e^{\\frac{x}{2}} - 1\\right) + (1 + x)e^x - \\left(1 + \\dfrac{x}{2}\\right)e^{\\frac{x}{2}} = \\dfrac{1}{2}e^{\\frac{x}{2}}\\left[2e^{\\frac{x}{2}} - 2 + 2(1 + x)e^{\\frac{x}{2}} - (2 + x)\\right] = \\dfrac{1}{2}e^{\\frac{x}{2}}\\left[(2x + 4)e^{\\frac{x}{2}} - x - 4\\right]$.\\n\\conclusion Pour tout $x \\in \\mathbb{R}$, $f''(x) = \\dfrac{1}{2}e^{\\frac{x}{2}}g(x)$.",
+              "points": 0.5
             },
             {
               "id": "5b",
               "content": "À partir de la courbe ci-contre de la fonction $g$, déterminer le signe de $g(x)$ sur $\\mathbb{R}$ (Remarque : $g(\\alpha) = 0$).",
               "bareme": 0.5,
-              "hint": "Lisez directement le signe de $g$ sur la courbe donnée : $g(x) \\geq 0$ sur $]-\\infty; \\alpha]$, $g(x) \\leq 0$ sur $[\\alpha; 0]$, et $g(x) \\geq 0$ sur $[0; +\\infty[$."
+              "hint": "Lisez directement le signe de $g$ sur la courbe donnée : $g(x) \\geq 0$ sur $]-\\infty; \\alpha]$, $g(x) \\leq 0$ sur $[\\alpha; 0]$, et $g(x) \\geq 0$ sur $[0; +\\infty[$.",
+              "correction": "\\method Lire les positions de la courbe de $g$ par rapport à l'axe des abscisses.\\n\\step{Lecture graphique} La courbe de $g$ coupe $(Ox)$ en $x = \\alpha$ et $x = 0$ : elle est au-dessus de $(Ox)$ sur $]-\\infty, \\alpha]$ et $[0, +\\infty[$, et au-dessous sur $[\\alpha, 0]$.\\n\\conclusion $g(x) \\geq 0$ sur $]-\\infty, \\alpha] \\cup [0, +\\infty[$ et $g(x) \\leq 0$ sur $[\\alpha, 0]$.",
+              "points": 0.5
             },
             {
               "id": "5c",
               "content": "Étudier la concavité de la courbe $(C)$ et déterminer les abscisses des deux points d'inflexions.",
               "bareme": 0.5,
-              "hint": "Le signe de $f''(x)$ est celui de $g(x)$ (car $\\frac{1}{2}e^{\\frac{x}{2}} > 0$). Réutilisez le signe de $g$ de 5b) : $f''$ s'annule en $\\alpha$ et $0$ en changeant de signe, ce sont les abscisses des points d'inflexion."
+              "hint": "Le signe de $f''(x)$ est celui de $g(x)$ (car $\\frac{1}{2}e^{\\frac{x}{2}} > 0$). Réutilisez le signe de $g$ de 5b) : $f''$ s'annule en $\\alpha$ et $0$ en changeant de signe, ce sont les abscisses des points d'inflexion.",
+              "correction": "\\method Relier le signe de $f''(x)$ à celui de $g(x)$ puisque $\\dfrac{1}{2}e^{\\frac{x}{2}} > 0$.\\n\\step{Concavité} $f''(x) \\geq 0$ sur $]-\\infty, \\alpha] \\cup [0, +\\infty[$ ($(C)$ est convexe) et $f''(x) \\leq 0$ sur $[\\alpha, 0]$ ($(C)$ est concave).\\n\\step{Points d'inflexion} $f''$ s'annule et change de signe en $\\alpha$ et en $0$.\\n\\conclusion $(C)$ est convexe sur $]-\\infty, \\alpha]$ et $[0, +\\infty[$, concave sur $[\\alpha, 0]$, et admet deux points d'inflexion d'abscisses $\\alpha$ et $0$.",
+              "points": 0.5
             }
           ]
         },
@@ -312,7 +376,9 @@
           "id": "q6",
           "content": "Construire la courbe $(C)$ dans le repère $(O; \\overrightarrow{i}, \\overrightarrow{j})$ (On prend : $\\ln(4) \\approx 1{,}4$, $\\alpha \\approx -4{,}5$ et $f(\\alpha) \\approx -3{,}5$).",
           "bareme": 1,
-          "hint": "Utilisez les éléments clés : asymptote $y = x$ en $-\\infty$, points d'inflexion en $\\alpha$ et $0$, point d'intersection avec $(\\Delta)$ en $O(0,0)$ et $A(2\\ln 2, 2\\ln 2)$, et la branche parabolique en $+\\infty$."
+          "hint": "Utilisez les éléments clés : asymptote $y = x$ en $-\\infty$, points d'inflexion en $\\alpha$ et $0$, point d'intersection avec $(\\Delta)$ en $O(0,0)$ et $A(2\\ln 2, 2\\ln 2)$, et la branche parabolique en $+\\infty$.",
+          "correction": "\\method Rassembler asymptotes, points d'intersection avec $y = x$ et points d'inflexion.\\n\\step{Éléments graphiques} Tracer $(\\Delta): y = x$ (asymptote en $-\\infty$), placer le point d'inflexion $(\\alpha, f(\\alpha)) \\approx (-4,5\\,; -3,5)$, la tangente horizontale et inflexion en $(0,0)$, l'intersection $(\\ln 4, \\ln 4) \\approx (1,4\\,; 1,4)$, puis la branche parabolique de direction $(Oy)$ en $+\\infty$.\\n\\conclusion La courbe $(C)$ respecte sa concavité et ses positions relatives par rapport à $(\\Delta)$.",
+          "points": 1
         },
         {
           "id": "q7",
@@ -322,13 +388,17 @@
               "id": "7a",
               "content": "Montrer que la fonction $f$ admet une fonction réciproque $f^{-1}$ définie sur $\\mathbb{R}$.",
               "bareme": 0.5,
-              "hint": "$f$ est continue sur $\\mathbb{R}$ (dérivable), strictement croissante sur $\\mathbb{R}$, et $f(\\mathbb{R}) = \\mathbb{R}$ (car $\\lim_{-\\infty} f = -\\infty$ et $\\lim_{+\\infty} f = +\\infty$). Ces trois conditions garantissent l'existence de $f^{-1}$ définie sur $\\mathbb{R}$."
+              "hint": "$f$ est continue sur $\\mathbb{R}$ (dérivable), strictement croissante sur $\\mathbb{R}$, et $f(\\mathbb{R}) = \\mathbb{R}$ (car $\\lim_{-\\infty} f = -\\infty$ et $\\lim_{+\\infty} f = +\\infty$). Ces trois conditions garantissent l'existence de $f^{-1}$ définie sur $\\mathbb{R}$.",
+              "correction": "\\method Appliquer le théorème de la bijection sur $\\mathbb{R}$.\\n\\step{Hypothèses} $f$ est continue et strictement croissante sur $\\mathbb{R}$.\\n\\step{Intervalle image} $f(\\mathbb{R}) = \\left]\\lim_{x \\to -\\infty} f(x), \\lim_{x \\to +\\infty} f(x)\\right[ = ]-\\infty, +\\infty[ = \\mathbb{R}$.\\n\\conclusion $f$ admet une fonction réciproque $f^{-1}$ définie sur $\\mathbb{R}$.",
+              "points": 0.5
             },
             {
               "id": "7b",
               "content": "Calculer $\\left(f^{-1}\\right)'(\\ln 4)$.",
               "bareme": 0.25,
-              "hint": "Utilisez la formule $(f^{-1})'(y) = \\frac{1}{f'(f^{-1}(y))}$. Vérifiez que $f(\\ln 4) = \\ln 4$ en calculant $f(\\ln 4)$, puis évaluez $f'(\\ln 4)$."
+              "hint": "Utilisez la formule $(f^{-1})'(y) = \\frac{1}{f'(f^{-1}(y))}$. Vérifiez que $f(\\ln 4) = \\ln 4$ en calculant $f(\\ln 4)$, puis évaluez $f'(\\ln 4)$.",
+              "correction": "\\method Identifier $f^{-1}(\\ln 4)$ puis appliquer $\\left(f^{-1}\\right)'(y_0) = \\dfrac{1}{f'(x_0)}$.\\n\\step{Calcul de $f(\\ln 4)$} $f(\\ln 4) = \\ln 4 \\left(e^{\\ln 2} - 1\\right)^2 = \\ln 4 \\implies f^{-1}(\\ln 4) = \\ln 4$.\\n\\step{Dérivée} $f'(\\ln 4) = (2 - 1)^2 + (\\ln 4)\\cdot 2 \\cdot (2 - 1) = 1 + 2\\ln 4 \\neq 0$.\\n\\conclusion $\\left(f^{-1}\\right)'(\\ln 4) = \\dfrac{1}{1 + 2\\ln 4}$.",
+              "points": 0.25
             }
           ]
         },
@@ -340,28 +410,39 @@
               "id": "8a",
               "content": "Montrer par récurrence que $0 < u_n < \\ln 4$ pour tout $n$ de $\\mathbb{N}$.",
               "bareme": 0.5,
-              "hint": "Initialisation : $u_0 = 1$ et $0 < 1 < \\ln 4 \\approx 1{,}4$. Hérédité : si $0 < u_n < \\ln 4$, comme $f$ est croissante sur $]0; \\ln 4[$, on a $f(0) < f(u_n) < f(\\ln 4)$, c'est-à-dire $0 < u_{n+1} < \\ln 4$."
+              "hint": "Initialisation : $u_0 = 1$ et $0 < 1 < \\ln 4 \\approx 1{,}4$. Hérédité : si $0 < u_n < \\ln 4$, comme $f$ est croissante sur $]0; \\ln 4[$, on a $f(0) < f(u_n) < f(\\ln 4)$, c'est-à-dire $0 < u_{n+1} < \\ln 4$.",
+              "correction": "\\method Raisonner par récurrence en utilisant la stricte croissance de $f$ sur $[0, \\ln 4]$.\\n\\step{Initialisation} $u_0 = 1$ et $0 < 1 < \\ln 4$ (car $e < 4$).\\n\\step{Hérédité} Si $0 < u_n < \\ln 4$, alors comme $f$ est strictement croissante sur $\\mathbb{R}$, $f(0) < f(u_n) < f(\\ln 4)$, soit $0 < u_{n+1} < \\ln 4$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $0 < u_n < \\ln 4$.",
+              "points": 0.5
             },
             {
               "id": "8b",
               "content": "Montrer que la suite $(u_n)$ est décroissante.",
               "bareme": 0.5,
-              "hint": "Réutilisez le résultat de 3b) : pour tout $x \\in ]0; \\ln 4[$, $f(x) - x \\leq 0$, donc $f(u_n) \\leq u_n$, c'est-à-dire $u_{n+1} \\leq u_n$."
+              "hint": "Réutilisez le résultat de 3b) : pour tout $x \\in ]0; \\ln 4[$, $f(x) - x \\leq 0$, donc $f(u_n) \\leq u_n$, c'est-à-dire $u_{n+1} \\leq u_n$.",
+              "correction": "\\method Utiliser le signe de $f(x) - x$ établi à la question 3b.\\n\\step{Calcul} Pour tout $n \\in \\mathbb{N}$, $u_n \\in ]0, \\ln 4[$, et d'après 3b, $f(x) - x < 0$ sur $]0, \\ln 4[$. Ainsi $u_{n+1} - u_n = f(u_n) - u_n < 0$.\\n\\conclusion La suite $(u_n)$ est décroissante.",
+              "points": 0.5
             },
             {
               "id": "8c",
               "content": "En déduire que la suite $(u_n)$ est convergente.",
               "bareme": 0.25,
-              "hint": "$(u_n)$ est décroissante (8b) et minorée par $0$ (8a) : le théorème de la convergence monotone s'applique."
+              "hint": "$(u_n)$ est décroissante (8b) et minorée par $0$ (8a) : le théorème de la convergence monotone s'applique.",
+              "correction": "\\method Appliquer le théorème de la convergence monotone.\\n\\step{Justification} $(u_n)$ est décroissante (8b) et minorée par $0$ (8a).\\n\\conclusion La suite $(u_n)$ est convergente.",
+              "points": 0.25
             },
             {
               "id": "8d",
               "content": "Calculer la limite de la suite $(u_n)$.",
               "bareme": 0.5,
-              "hint": "Soit $L = \\lim u_n$. Par continuité de $f$, $L = f(L)$, i.e. $f(L) - L = 0$. D'après 3b), les solutions sont $L = 0$ ou $L = 2\\ln 2$. Comme $(u_n)$ est décroissante et $u_0 = 1 < 2\\ln 2$, concluez sur la valeur de $L$."
+              "hint": "Soit $L = \\lim u_n$. Par continuité de $f$, $L = f(L)$, i.e. $f(L) - L = 0$. D'après 3b), les solutions sont $L = 0$ ou $L = 2\\ln 2$. Comme $(u_n)$ est décroissante et $u_0 = 1 < 2\\ln 2$, concluez sur la valeur de $L$.",
+              "correction": "\\method Résoudre $f(L) = L$ dans l'intervalle contenant la limite.\\n\\step{Équation aux limites} $f$ étant continue sur $\\mathbb{R}$, la limite $L$ vérifie $f(L) = L$, soit $f(L) - L = 0$. D'après 3b, $L = 0$ ou $L = \\ln 4$.\\n\\step{Sélection} Comme $(u_n)$ est décroissante et $0 < u_n \\leq u_0 = 1$, on a $0 \\leq L \\leq 1 < \\ln 4$, donc $L \\neq \\ln 4$.\\n\\conclusion $\\lim_{n \\to +\\infty} u_n = 0$.",
+              "points": 0.5
             }
           ]
         }
+      ],
+      "subThemes": [
+        "suites-numeriques"
       ]
     }
   ]

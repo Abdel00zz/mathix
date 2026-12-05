@@ -2,16 +2,18 @@
 resolver = "3"
 members = [
   "shared/wasm_abi",
-  "shared/serde_json",
   "math_engine",
   "json_engine",
-  "mathix_server",
   "mathix_frontend",
 ]
 
 [workspace.package]
 edition = "2024"
-rust-version = "1.85"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+maud = "0.27"
 
 [profile.release]
 opt-level = "z"

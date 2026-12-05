@@ -6,7 +6,7 @@
   "session": "normale",
   "classId": "2eme-bac-sc-ex",
   "duration": 180,
-  "coefficient": 4,
+  "coefficient": 7,
   "totalPoints": 20,
   "exercises": [
     {
@@ -22,13 +22,17 @@
           "id": "q1",
           "content": "Montrer que $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = 2\\overrightarrow{i} + 2\\overrightarrow{j} + \\overrightarrow{k}$ et en déduire que $2x + 2y + z + 6 = 0$ est une équation cartésienne du plan $(ABC)$.",
           "bareme": 1,
-          "hint": "Calculez les coordonnées de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$, puis appliquez la formule du produit vectoriel. Le vecteur obtenu est normal au plan ; utilisez le point $A$ pour trouver la constante."
+          "hint": "Calculez les coordonnées de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$, puis appliquez la formule du produit vectoriel. Le vecteur obtenu est normal au plan ; utilisez le point $A$ pour trouver la constante.",
+          "correction": "\\method Calculer le produit vectoriel $\\overrightarrow{AB} \\wedge \\overrightarrow{AC}$ pour obtenir un vecteur normal à $(ABC)$.\n\\step{On a $\\overrightarrow{AB}(1, 0, -2)$ et $\\overrightarrow{AC}(-3, 1, 4)$, donc $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = \\begin{vmatrix} 0 & 1 \\\\ -2 & 4 \\end{vmatrix}\\overrightarrow{i} - \\begin{vmatrix} 1 & -3 \\\\ -2 & 4 \\end{vmatrix}\\overrightarrow{j} + \\begin{vmatrix} 1 & -3 \\\\ 0 & 1 \\end{vmatrix}\\overrightarrow{k} = 2\\overrightarrow{i} + 2\\overrightarrow{j} + \\overrightarrow{k}$.}\n\\step{$(ABC)$ a une équation de la forme $2x + 2y + z + d = 0$. Comme $A(0, -2, -2) \\in (ABC)$, on a $0 - 4 - 2 + d = 0$, soit $d = 6$.}\n\\conclusion $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = 2\\overrightarrow{i} + 2\\overrightarrow{j} + \\overrightarrow{k}$ et $(ABC) : 2x + 2y + z + 6 = 0$.",
+          "points": 1
         },
         {
           "id": "q2",
           "content": "On considère la sphère $(S)$ dont une équation est $x^2 + y^2 + z^2 - 2x - 2z - 23 = 0$. Vérifier que la sphère $(S)$ a pour centre $\\Omega(1, 0, 1)$ et pour rayon $R = 5$.",
           "bareme": 0.5,
-          "hint": "Mettez l'équation sous forme canonique en complétant les carrés : $(x-1)^2 + y^2 + (z-1)^2 = R^2$, puis identifiez le centre et calculez $R$."
+          "hint": "Mettez l'équation sous forme canonique en complétant les carrés : $(x-1)^2 + y^2 + (z-1)^2 = R^2$, puis identifiez le centre et calculez $R$.",
+          "correction": "\\method Mettre l'équation cartésienne de $(S)$ sous forme canonique.\n\\step{$x^2 - 2x + y^2 + z^2 - 2z - 23 = 0 \\iff (x - 1)^2 - 1 + y^2 + (z - 1)^2 - 1 - 23 = 0$.}\n\\step{On obtient $(x - 1)^2 + y^2 + (z - 1)^2 = 25 = 5^2$.}\n\\conclusion $(S)$ est la sphère de centre $\\Omega(1, 0, 1)$ et de rayon $R = 5$.",
+          "points": 0.5
         },
         {
           "id": "q3",
@@ -38,13 +42,17 @@
               "id": "3a",
               "content": "Vérifier que $\\begin{cases} x = 1 + 2t \\\\ y = 2t \\\\ z = 1 + t \\end{cases}$ $(t \\in \\mathbb{R})$ est une représentation paramétrique de la droite $(\\Delta)$ passant par le point $\\Omega$ et orthogonale au plan $(ABC)$.",
               "bareme": 0.25,
-              "hint": "Vérifiez que $\\Omega(1,0,1)$ correspond à $t = 0$, et que le vecteur directeur $(2, 2, 1)$ est bien le vecteur normal au plan $(ABC)$ trouvé en 1)."
+              "hint": "Vérifiez que $\\Omega(1,0,1)$ correspond à $t = 0$, et que le vecteur directeur $(2, 2, 1)$ est bien le vecteur normal au plan $(ABC)$ trouvé en 1).",
+              "correction": "\\method Identifier un point de passage et un vecteur directeur de $(\\Delta)$.\n\\step{$(\\Delta)$ passe par $\\Omega(1, 0, 1)$ et est orthogonale à $(ABC)$, donc elle est dirigée par le vecteur normal $\\overrightarrow{n}(2, 2, 1)$.}\n\\step{Sa représentation paramétrique est donc $\\begin{cases} x = 1 + 2t \\\\ y = 0 + 2t \\\\ z = 1 + t \\end{cases}$ $(t \\in \\mathbb{R})$.}\n\\conclusion Le système donné est bien une représentation paramétrique de $(\\Delta)$.",
+              "points": 0.25
             },
             {
               "id": "3b",
               "content": "Déterminer les coordonnées de $H$ point d'intersection de la droite $(\\Delta)$ et du plan $(ABC)$.",
               "bareme": 0.5,
-              "hint": "Substituez la représentation paramétrique de $(\\Delta)$ dans l'équation $2x + 2y + z + 6 = 0$ pour trouver $t$, puis calculez les coordonnées de $H$."
+              "hint": "Substituez la représentation paramétrique de $(\\Delta)$ dans l'équation $2x + 2y + z + 6 = 0$ pour trouver $t$, puis calculez les coordonnées de $H$.",
+              "correction": "\\method Résoudre le système formé par la représentation de $(\\Delta)$ et l'équation de $(ABC)$.\n\\step{En remplaçant dans $(ABC)$ : $2(1 + 2t) + 2(2t) + (1 + t) + 6 = 0 \\iff 9t + 9 = 0 \\iff t = -1$.}\n\\step{Pour $t = -1$ : $x_H = 1 - 2 = -1$, $y_H = -2$, $z_H = 1 - 1 = 0$.}\n\\conclusion $H(-1, -2, 0)$.",
+              "points": 0.5
             }
           ]
         },
@@ -52,7 +60,9 @@
           "id": "q4",
           "content": "Vérifier que $d(\\Omega, (ABC)) = 3$, puis montrer que le plan $(ABC)$ coupe la sphère $(S)$ selon un cercle de rayon 4, dont on déterminera le centre.",
           "bareme": 0.75,
-          "hint": "Utilisez la formule $d = \\frac{|2 \\cdot 1 + 2 \\cdot 0 + 1 - 6|}{\\sqrt{4+4+1}}$. Puis appliquez la relation de Pythagore dans la section : $r^2 = R^2 - d^2$. Le centre du cercle de section est le point $H$."
+          "hint": "Utilisez la formule $d = \\frac{|2 \\cdot 1 + 2 \\cdot 0 + 1 + 6|}{\\sqrt{4+4+1}}$. Puis appliquez la relation de Pythagore dans la section : $r^2 = R^2 - d^2$. Le centre du cercle de section est le point $H$.",
+          "correction": "\\method Calculer $d(\\Omega, (ABC))$ et la comparer au rayon $R = 5$.\n\\step{$d(\\Omega, (ABC)) = \\dfrac{|2(1) + 2(0) + 1 + 6|}{\\sqrt{2^2 + 2^2 + 1^2}} = \\dfrac{9}{3} = 3$.}\n\\step{Comme $d = 3 < R = 5$, le plan $(ABC)$ coupe $(S)$ selon un cercle de centre $H(-1, -2, 0)$ (projeté orthogonal de $\\Omega$ sur $(ABC)$) et de rayon $r = \\sqrt{R^2 - d^2} = \\sqrt{25 - 9} = 4$.}\n\\conclusion $d(\\Omega, (ABC)) = 3$ et la section est le cercle de centre $H(-1, -2, 0)$ et de rayon $4$.",
+          "points": 0.75
         }
       ]
     },
@@ -69,7 +79,9 @@
           "id": "q1",
           "content": "Résoudre dans l'ensemble $\\mathbb{C}$ des nombres complexes l'équation : $2z^2 + 2z + 5 = 0$.",
           "bareme": 0.75,
-          "hint": "Calculez le discriminant $\\Delta = 4 - 40 = -36 < 0$. Exprimez $\\sqrt{\\Delta} = 6i$ et donnez les deux racines complexes conjuguées."
+          "hint": "Calculez le discriminant $\\Delta = 4 - 40 = -36 < 0$. Exprimez $\\sqrt{\\Delta} = 6i$ et donnez les deux racines complexes conjuguées.",
+          "correction": "\\method Calculer le discriminant de l'équation du second degré.\n\\step{$\\Delta = 2^2 - 4(2)(5) = 4 - 40 = -36 = (6i)^2 < 0$.}\n\\step{Les deux solutions conjuguées sont $z_1 = \\dfrac{-2 - 6i}{4} = -\\dfrac{1}{2} - \\dfrac{3}{2}i$ et $z_2 = -\\dfrac{1}{2} + \\dfrac{3}{2}i$.}\n\\conclusion $S = \\left\\{-\\dfrac{1}{2} - \\dfrac{3}{2}i \\; ; \\; -\\dfrac{1}{2} + \\dfrac{3}{2}i\\right\\}$.",
+          "points": 0.75
         },
         {
           "id": "q2",
@@ -79,13 +91,17 @@
               "id": "2a",
               "content": "Écrire sous forme trigonométrique le nombre complexe $d = -\\dfrac{1}{2} + \\dfrac{\\sqrt{3}}{2}i$.",
               "bareme": 0.25,
-              "hint": "Calculez $|d| = \\sqrt{\\frac{1}{4} + \\frac{3}{4}} = 1$, puis identifiez $\\cos\\theta = -\\frac{1}{2}$ et $\\sin\\theta = \\frac{\\sqrt{3}}{2}$ pour lire l'argument."
+              "hint": "Calculez $|d| = \\sqrt{\\frac{1}{4} + \\frac{3}{4}} = 1$, puis identifiez $\\cos\\theta = -\\frac{1}{2}$ et $\\sin\\theta = \\frac{\\sqrt{3}}{2}$ pour lire l'argument.",
+              "correction": "\\method Calculer le module de $d$ et factoriser pour identifier $\\cos\\theta$ et $\\sin\\theta$.\n\\step{$|d| = \\sqrt{\\left(-\\dfrac{1}{2}\\right)^2 + \\left(\\dfrac{\\sqrt{3}}{2}\\right)^2} = \\sqrt{\\dfrac{1}{4} + \\dfrac{3}{4}} = 1$.}\n\\step{$d = -\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2} = \\cos\\left(\\dfrac{2\\pi}{3}\\right) + i\\sin\\left(\\dfrac{2\\pi}{3}\\right)$.}\n\\conclusion $d = \\cos\\left(\\dfrac{2\\pi}{3}\\right) + i\\sin\\left(\\dfrac{2\\pi}{3}\\right) = e^{i\\frac{2\\pi}{3}}$.",
+              "points": 0.25
             },
             {
               "id": "2b",
               "content": "On considère le point $A$ d'affixe $a = -\\dfrac{1}{2} + \\dfrac{3}{2}i$ et le point $B$ image du point $A$ par la rotation $R$. Soit $b$ l'affixe du point $B$, montrer que $b = d \\cdot a$.",
               "bareme": 0.5,
-              "hint": "L'écriture complexe de la rotation de centre $O$ et d'angle $\\theta$ est $z' = e^{i\\theta} \\cdot z$. Ici $e^{i\\frac{2\\pi}{3}} = d$ d'après 2a), donc $b = d \\cdot a$."
+              "hint": "L'écriture complexe de la rotation de centre $O$ et d'angle $\\theta$ est $z' = e^{i\\theta} \\cdot z$. Ici $e^{i\\frac{2\\pi}{3}} = d$ d'après 2a), donc $b = d \\cdot a$.",
+              "correction": "\\method Utiliser l'écriture complexe de la rotation de centre $O$ et d'angle $\\dfrac{2\\pi}{3}$.\n\\step{Comme $R(A) = B$, on a $b - 0 = e^{i\\frac{2\\pi}{3}}(a - 0)$.}\n\\step{D'après 2a), $e^{i\\frac{2\\pi}{3}} = d$.}\n\\conclusion $b = d \\cdot a$.",
+              "points": 0.5
             }
           ]
         },
@@ -97,13 +113,17 @@
               "id": "3a",
               "content": "Vérifier que $c = b + a$ et en déduire que $c = a\\left(\\dfrac{1}{2} + \\dfrac{\\sqrt{3}}{2}i\\right)$ (on pourra utiliser la question 2b)).",
               "bareme": 0.75,
-              "hint": "La translation de vecteur $\\overrightarrow{OA}$ donne $c = b + a$. Substituez $b = da$ pour obtenir $c = da + a = a(d+1)$. Calculez $d + 1 = \\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$."
+              "hint": "La translation de vecteur $\\overrightarrow{OA}$ donne $c = b + a$. Substituez $b = da$ pour obtenir $c = da + a = a(d+1)$. Calculez $d + 1 = \\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$.",
+              "correction": "\\method Traduire vectoriellement la translation $t$ puis factoriser par $a$.\n\\step{$C = t(B) \\iff \\overrightarrow{BC} = \\overrightarrow{OA} \\iff c - b = a - 0 \\iff c = b + a$.}\n\\step{En remplaçant $b$ par $da$, on obtient $c = da + a = a(d + 1) = a\\left(-\\dfrac{1}{2} + \\dfrac{\\sqrt{3}}{2}i + 1\\right) = a\\left(\\dfrac{1}{2} + \\dfrac{\\sqrt{3}}{2}i\\right)$.}\n\\conclusion $c = b + a$ et $c = a\\left(\\dfrac{1}{2} + \\dfrac{\\sqrt{3}}{2}i\\right)$.",
+              "points": 0.75
             },
             {
               "id": "3b",
               "content": "Déterminer $\\arg\\left(\\dfrac{c}{a}\\right)$ puis en déduire que le triangle $OAC$ est équilatéral.",
               "bareme": 0.75,
-              "hint": "$\\frac{c}{a} = \\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$ d'après 3a). Lisez l'argument : $\\arg\\left(\\frac{c}{a}\\right) = \\frac{\\pi}{3}$. Montrez aussi que $|c| = |a|$ (car $|d+1| = 1$) pour conclure que $OA = OC$ et l'angle $\\widehat{AOC} = \\frac{\\pi}{3}$."
+              "hint": "$\\frac{c}{a} = \\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$ d'après 3a). Lisez l'argument : $\\arg\\left(\\frac{c}{a}\\right) = \\frac{\\pi}{3}$. Montrez aussi que $|c| = |a|$ (car $|d+1| = 1$) pour conclure que $OA = OC$ et l'angle $\\widehat{AOC} = \\frac{\\pi}{3}$.",
+              "correction": "\\method Écrire le quotient $\\dfrac{c}{a}$ sous forme trigonométrique et interpréter géométriquement son module et son argument.\n\\step{D'après 3a), $\\dfrac{c}{a} = \\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2} = \\cos\\left(\\dfrac{\\pi}{3}\\right) + i\\sin\\left(\\dfrac{\\pi}{3}\\right) = e^{i\\frac{\\pi}{3}}$.}\n\\step{Ainsi $\\arg\\left(\\dfrac{c}{a}\\right) \\equiv \\dfrac{\\pi}{3} \\,[2\\pi]$ et $\\left|\\dfrac{c}{a}\\right| = 1$, d'où $OC = OA$ et $(\\overrightarrow{OA}, \\overrightarrow{OC}) \\equiv \\dfrac{\\pi}{3} \\,[2\\pi]$.}\n\\conclusion Le triangle $OAC$ est isocèle en $O$ avec un angle de $\\dfrac{\\pi}{3}$, donc il est équilatéral.",
+              "points": 0.75
             }
           ]
         }
@@ -122,7 +142,9 @@
           "id": "q1",
           "content": "Montrer que $p(A) = \\dfrac{1}{6}$, $p(B) = \\dfrac{1}{4}$ et $p(C) = \\dfrac{1}{42}$.",
           "bareme": 1.5,
-          "hint": "L'univers est $\\Omega = C_9^3 = 84$ combinaisons. Pour $A$ : $C_5^3 + C_4^3$ (3 rouges ou 3 blanches). Pour $B$ : compter les triplets portant le même numéro (numéro 1 : $C_2^3 + ...$, numéro 2 : $C_5^3$). Pour $C$ : intersection de $A$ et $B$."
+          "hint": "L'univers est $\\Omega = C_9^3 = 84$ combinaisons. Pour $A$ : $C_5^3 + C_4^3$ (3 rouges ou 3 blanches). Pour $B$ : compter les triplets portant le même numéro (trois « 1 » parmi 3, ou trois « 2 » parmi 6). Pour $C$ : intersection de $A$ et $B$.",
+          "correction": "\\method Calculer le cardinal de l'univers $\\Omega$ puis dénombrer les cas favorables pour chaque événement.\n\\step{Le tirage étant simultané de $3$ boules parmi $9$, $\\text{card}(\\Omega) = C_9^3 = \\dfrac{9 \\times 8 \\times 7}{6} = 84$.}\n\\step{$A$ (3 rouges ou 3 blanches) : $\\text{card}(A) = C_5^3 + C_4^3 = 10 + 4 = 14$, donc $p(A) = \\dfrac{14}{84} = \\dfrac{1}{6}$.}\n\\step{$B$ (trois boules « 1 » parmi $3$, ou trois boules « 2 » parmi $6$) : $\\text{card}(B) = C_3^3 + C_6^3 = 1 + 20 = 21$, donc $p(B) = \\dfrac{21}{84} = \\dfrac{1}{4}$.}\n\\step{$C$ (3 rouges « 2 » ou 3 blanches « 2 ») : $\\text{card}(C) = C_3^3 + C_3^3 = 2$, donc $p(C) = \\dfrac{2}{84} = \\dfrac{1}{42}$.}\n\\conclusion $p(A) = \\dfrac{1}{6}$, $p(B) = \\dfrac{1}{4}$ et $p(C) = \\dfrac{1}{42}$.",
+          "points": 1.5
         },
         {
           "id": "q2",
@@ -132,13 +154,17 @@
               "id": "2a",
               "content": "Déterminer les paramètres de la variable aléatoire binomiale $X$.",
               "bareme": 0.5,
-              "hint": "$X$ suit une loi binomiale $\\mathcal{B}(n, p)$ : l'expérience est répétée $n = 3$ fois de façon indépendante, avec probabilité de succès $p = p(A) = \\frac{1}{6}$."
+              "hint": "$X$ suit une loi binomiale $\\mathcal{B}(n, p)$ : l'expérience est répétée $n = 3$ fois de façon indépendante, avec probabilité de succès $p = p(A) = \\frac{1}{6}$.",
+              "correction": "\\method Identifier le schéma de Bernoulli et ses paramètres.\n\\step{L'épreuve élémentaire admet le succès $A$ de probabilité $p = p(A) = \\dfrac{1}{6}$, et elle est répétée $n = 3$ fois de manière indépendante (tirages avec remise).}\n\\conclusion $X$ suit la loi binomiale de paramètres $n = 3$ et $p = \\dfrac{1}{6}$.",
+              "points": 0.5
             },
             {
               "id": "2b",
               "content": "Montrer que $p(X = 1) = \\dfrac{25}{72}$ et calculer $p(X = 2)$.",
               "bareme": 1,
-              "hint": "Utilisez la formule $p(X = k) = C_3^k \\left(\\frac{1}{6}\\right)^k \\left(\\frac{5}{6}\\right)^{3-k}$. Pour $k=1$ : $C_3^1 \\cdot \\frac{1}{6} \\cdot \\frac{25}{36}$. Pour $k=2$ : $C_3^2 \\cdot \\left(\\frac{1}{6}\\right)^2 \\cdot \\frac{5}{6}$."
+              "hint": "Utilisez la formule $p(X = k) = C_3^k \\left(\\frac{1}{6}\\right)^k \\left(\\frac{5}{6}\\right)^{3-k}$. Pour $k=1$ : $C_3^1 \\cdot \\frac{1}{6} \\cdot \\frac{25}{36}$. Pour $k=2$ : $C_3^2 \\cdot \\left(\\frac{1}{6}\\right)^2 \\cdot \\frac{5}{6}$.",
+              "correction": "\\method Appliquer la formule de la loi binomiale $p(X = k) = C_3^k \\left(\\dfrac{1}{6}\\right)^k \\left(\\dfrac{5}{6}\\right)^{3-k}$.\n\\step{Pour $k = 1$ : $p(X = 1) = C_3^1 \\left(\\dfrac{1}{6}\\right)^1 \\left(\\dfrac{5}{6}\\right)^2 = 3 \\times \\dfrac{1}{6} \\times \\dfrac{25}{36} = \\dfrac{25}{72}$.}\n\\step{Pour $k = 2$ : $p(X = 2) = C_3^2 \\left(\\dfrac{1}{6}\\right)^2 \\left(\\dfrac{5}{6}\\right)^1 = 3 \\times \\dfrac{1}{36} \\times \\dfrac{5}{6} = \\dfrac{5}{72}$.}\n\\conclusion $p(X = 1) = \\dfrac{25}{72}$ et $p(X = 2) = \\dfrac{5}{72}$.",
+              "points": 1
             }
           ]
         }
@@ -162,13 +188,17 @@
           "id": "q1",
           "content": "Vérifier que $g(0) = 0$.",
           "bareme": 0.25,
-          "hint": "Substituez directement $x = 0$ dans $g(x) = e^x - x^2 + 3x - 1$."
+          "hint": "Remplacez $x$ par $0$ dans $g(x) = e^x - x^2 + 3x - 1$ en rappelant que $e^0 = 1$, afin de préparer l’étude du signe de $g(x)$.",
+          "correction": "\\method Évaluer $g(x)$ en $x = 0$.\n\\step{$g(0) = e^0 - 0^2 + 3(0) - 1 = 1 - 1 = 0$.}\n\\conclusion $g(0) = 0$.",
+          "points": 0.25
         },
         {
           "id": "q2",
           "content": "Déterminer le signe de $g(x)$ sur chacun des intervalles $]-\\infty, 0]$ et $[0, +\\infty[$.",
           "bareme": 0.5,
-          "hint": "$g$ est strictement croissante sur $\\mathbb{R}$ et s'annule uniquement en $0$. Donc $g(x) \\leq 0$ pour $x \\leq 0$ et $g(x) \\geq 0$ pour $x \\geq 0$."
+          "hint": "$g$ est strictement croissante sur $\\mathbb{R}$ et s'annule uniquement en $0$. Donc $g(x) \\leq 0$ pour $x \\leq 0$ et $g(x) \\geq 0$ pour $x \\geq 0$.",
+          "correction": "\\method Utiliser la stricte croissance de $g$ donnée par le tableau de variations et la valeur $g(0) = 0$.\n\\step{Sur $]-\\infty, 0]$, $x \\le 0$ et $g$ est croissante, donc $g(x) \\le g(0) = 0$.}\n\\step{Sur $[0, +\\infty[$, $x \\ge 0$ et $g$ est croissante, donc $g(x) \\ge g(0) = 0$.}\n\\conclusion $g(x) \\le 0$ sur $]-\\infty, 0]$ et $g(x) \\ge 0$ sur $[0, +\\infty[$.",
+          "points": 0.5
         },
         {
           "id": "p2",
@@ -183,25 +213,33 @@
               "id": "r1a",
               "content": "Vérifier que $f(x) = \\dfrac{x^2}{e^x} - \\dfrac{x}{e^x} + x$ pour tout $x$ de $\\mathbb{R}$, puis montrer que $\\displaystyle\\lim_{x \\to +\\infty} f(x) = +\\infty$.",
               "bareme": 0.5,
-              "hint": "Développez $(x^2-x)e^{-x} + x$ directement. Pour la limite, $\\frac{x^2}{e^x} \\to 0$ et $\\frac{x}{e^x} \\to 0$ donc $f(x) \\sim x \\to +\\infty$."
+              "hint": "Développez $(x^2-x)e^{-x} + x$ directement. Pour la limite, $\\frac{x^2}{e^x} \\to 0$ et $\\frac{x}{e^x} \\to 0$ donc $f(x) \\sim x \\to +\\infty$.",
+              "correction": "\\method Utiliser $e^{-x} = \\dfrac{1}{e^x}$ puis les croissances comparées en $+\\infty$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $f(x) = (x^2 - x)\\dfrac{1}{e^x} + x = \\dfrac{x^2}{e^x} - \\dfrac{x}{e^x} + x$.}\n\\step{On a $\\displaystyle\\lim_{x \\to +\\infty} \\dfrac{x^2}{e^x} = 0$, $\\displaystyle\\lim_{x \\to +\\infty} \\dfrac{x}{e^x} = 0$ et $\\displaystyle\\lim_{x \\to +\\infty} x = +\\infty$.}\n\\conclusion $\\displaystyle\\lim_{x \\to +\\infty} f(x) = +\\infty$.",
+              "points": 0.5
             },
             {
               "id": "r1b",
               "content": "Calculer $\\displaystyle\\lim_{x \\to +\\infty} (f(x) - x)$ puis en déduire que $(C)$ admet une asymptote $(D)$ au voisinage de $+\\infty$ d'équation $y = x$.",
               "bareme": 0.75,
-              "hint": "$f(x) - x = (x^2-x)e^{-x}$. Comme $\\lim_{x\\to+\\infty} x^2 e^{-x} = 0$ et $\\lim_{x\\to+\\infty} xe^{-x} = 0$, on conclut $\\lim(f(x)-x) = 0$ : asymptote oblique $y = x$."
+              "hint": "$f(x) - x = (x^2-x)e^{-x}$. Comme $\\lim_{x\\to+\\infty} x^2 e^{-x} = 0$ et $\\lim_{x\\to+\\infty} xe^{-x} = 0$, on conclut $\\lim(f(x)-x) = 0$ : asymptote oblique $y = x$.",
+              "correction": "\\method Calculer la limite de $f(x) - x$ en $+\\infty$ grâce aux croissances comparées.\n\\step{$\\displaystyle\\lim_{x \\to +\\infty} (f(x) - x) = \\lim_{x \\to +\\infty} \\left(\\dfrac{x^2}{e^x} - \\dfrac{x}{e^x}\\right) = 0 - 0 = 0$.}\n\\conclusion La droite $(D)$ d'équation $y = x$ est asymptote oblique à $(C)$ au voisinage de $+\\infty$.",
+              "points": 0.75
             },
             {
               "id": "r1c",
               "content": "Vérifier que $f(x) = \\dfrac{x^2 - x + xe^x}{e^x}$ pour tout $x$ de $\\mathbb{R}$, puis calculer $\\displaystyle\\lim_{x \\to -\\infty} f(x)$.",
               "bareme": 0.5,
-              "hint": "Réduisez au même dénominateur $e^x$. Pour $x \\to -\\infty$ : $\\frac{x^2-x}{e^x} \\to +\\infty$ (croissances comparées) et $x \\to -\\infty$, donc étudiez le signe dominant."
+              "hint": "Réduisez au même dénominateur $e^x$. Pour $x \\to -\\infty$ : $\\lim xe^x = 0$ et $x^2 - x \\to +\\infty$ tandis que $e^x \\to 0^+$.",
+              "correction": "\\method Mettre l'expression sur le dénominateur $e^x$ puis appliquer les limites usuelles en $-\\infty$.\n\\step{$f(x) = \\dfrac{x^2 - x}{e^x} + x = \\dfrac{x^2 - x + xe^x}{e^x}$.}\n\\step{En $-\\infty$, $\\displaystyle\\lim_{x \\to -\\infty} (x^2 - x) = +\\infty$, $\\displaystyle\\lim_{x \\to -\\infty} xe^x = 0$ et $\\displaystyle\\lim_{x \\to -\\infty} e^x = 0^+$, donc le numérateur tend vers $+\\infty$ et le dénominateur vers $0^+$.}\n\\conclusion $\\displaystyle\\lim_{x \\to -\\infty} f(x) = +\\infty$.",
+              "points": 0.5
             },
             {
               "id": "r1d",
               "content": "Montrer que $\\displaystyle\\lim_{x \\to -\\infty} \\dfrac{f(x)}{x} = -\\infty$ et interpréter le résultat géométriquement.",
               "bareme": 0.5,
-              "hint": "$\\frac{f(x)}{x} = \\frac{x^2-x}{xe^x} + 1 = \\frac{x-1}{e^x} + 1$. En $-\\infty$ : $e^x \\to 0^+$ et $x-1 \\to -\\infty$, donc $\\frac{x-1}{e^x} \\to -\\infty$. La courbe admet une branche parabolique de direction $(Ox)$."
+              "hint": "$\\frac{f(x)}{x} = \\frac{x^2-x}{xe^x} + 1 = \\frac{x-1}{e^x} + 1$. En $-\\infty$ : $e^x \\to 0^+$ et $x-1 \\to -\\infty$, donc $\\frac{x-1}{e^x} \\to -\\infty$. La courbe admet une branche parabolique de direction $(Oy)$.",
+              "correction": "\\method Simplifier le quotient $\\dfrac{f(x)}{x}$ puis conclure géométriquement sur la branche infinie en $-\\infty$.\n\\step{Pour $x \\ne 0$, $\\dfrac{f(x)}{x} = \\dfrac{x - 1}{e^x} + 1$.}\n\\step{Comme $\\displaystyle\\lim_{x \\to -\\infty} (x - 1) = -\\infty$ et $\\displaystyle\\lim_{x \\to -\\infty} e^x = 0^+$, on a $\\displaystyle\\lim_{x \\to -\\infty} \\dfrac{f(x)}{x} = -\\infty$.}\n\\conclusion $(C)$ admet une branche parabolique de direction l'axe des ordonnées $(Oy)$ au voisinage de $-\\infty$.",
+              "points": 0.5
             }
           ]
         },
@@ -213,13 +251,17 @@
               "id": "r2a",
               "content": "Montrer que $f(x) - x$ et $x^2 - x$ ont le même signe pour tout $x$ de $\\mathbb{R}$.",
               "bareme": 0.25,
-              "hint": "$f(x) - x = (x^2-x)e^{-x}$. Comme $e^{-x} > 0$ pour tout $x$, le signe de $f(x)-x$ est identique à celui de $x^2 - x = x(x-1)$."
+              "hint": "$f(x) - x = (x^2-x)e^{-x}$. Comme $e^{-x} > 0$ pour tout $x$, le signe de $f(x)-x$ est identique à celui de $x^2 - x = x(x-1)$.",
+              "correction": "\\method Factoriser $f(x) - x$ et utiliser la stricte positivité de $e^{-x}$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $f(x) - x = (x^2 - x)e^{-x}$.}\n\\step{Comme $e^{-x} > 0$ pour tout $x \\in \\mathbb{R}$, $f(x) - x$ et $x^2 - x$ ont le même signe.}\n\\conclusion $f(x) - x$ et $x^2 - x$ ont le même signe sur $\\mathbb{R}$.",
+              "points": 0.25
             },
             {
               "id": "r2b",
               "content": "En déduire que $(C)$ est au dessus de $(D)$ sur chacun des intervalles $]-\\infty, 0]$ et $[1, +\\infty[$, et en dessous de $(D)$ sur l'intervalle $[0, 1]$.",
               "bareme": 0.5,
-              "hint": "Réutilisez r2a) : $x^2 - x = x(x-1) \\geq 0$ sur $]-\\infty,0]$ et $[1,+\\infty[$, et $x(x-1) \\leq 0$ sur $[0,1]$. Donc $f(x) - x \\geq 0$ ou $\\leq 0$ selon l'intervalle."
+              "hint": "Réutilisez r2a) : $x^2 - x = x(x-1) \\geq 0$ sur $]-\\infty,0]$ et $[1,+\\infty[$, et $x(x-1) \\leq 0$ sur $[0,1]$. Donc $f(x) - x \\geq 0$ ou $\\leq 0$ selon l'intervalle.",
+              "correction": "\\method Étudier le signe du trinôme $x^2 - x = x(x - 1)$ qui s'annule en $0$ et $1$.\n\\step{On a $x^2 - x \\ge 0$ sur $]-\\infty, 0] \\cup [1, +\\infty[$ et $x^2 - x \\le 0$ sur $[0, 1]$.}\n\\step{D'après 2a), $f(x) - x \\ge 0$ sur $]-\\infty, 0]$ et $[1, +\\infty[$, et $f(x) - x \\le 0$ sur $[0, 1]$.}\n\\conclusion $(C)$ est au-dessus de $(D)$ sur $]-\\infty, 0]$ et $[1, +\\infty[$, et au-dessous de $(D)$ sur $[0, 1]$.",
+              "points": 0.5
             }
           ]
         },
@@ -231,19 +273,25 @@
               "id": "r3a",
               "content": "Montrer que $f'(x) = g(x) e^{-x}$ pour tout $x$ de $\\mathbb{R}$.",
               "bareme": 0.75,
-              "hint": "Dérivez $f(x) = (x^2-x)e^{-x} + x$ par la règle du produit : $f'(x) = (2x-1)e^{-x} + (x^2-x)(-e^{-x}) + 1$. Factorisez par $e^{-x}$ et vérifiez que le terme entre parenthèses vaut $g(x) = e^x - x^2 + 3x - 1$."
+              "hint": "Dérivez $f(x) = (x^2-x)e^{-x} + x$ par la règle du produit : $f'(x) = (2x-1)e^{-x} + (x^2-x)(-e^{-x}) + 1$. Factorisez par $e^{-x}$ et vérifiez que le terme entre parenthèses vaut $g(x) = e^x - x^2 + 3x - 1$.",
+              "correction": "\\method Dériver le produit $(x^2 - x)e^{-x}$ et factoriser par $e^{-x}$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $f'(x) = (2x - 1)e^{-x} - (x^2 - x)e^{-x} + 1 = (-x^2 + 3x - 1)e^{-x} + e^x e^{-x}$.}\n\\step{En factorisant par $e^{-x}$, on obtient $f'(x) = (e^x - x^2 + 3x - 1)e^{-x} = g(x)e^{-x}$.}\n\\conclusion $f'(x) = g(x)e^{-x}$ pour tout $x \\in \\mathbb{R}$.",
+              "points": 0.75
             },
             {
               "id": "r3b",
               "content": "En déduire que la fonction $f$ est décroissante sur $]-\\infty, 0]$ et croissante sur $[0, +\\infty[$.",
               "bareme": 0.5,
-              "hint": "$f'(x) = g(x)e^{-x}$. Comme $e^{-x} > 0$, le signe de $f'$ est celui de $g$. Réutilisez le résultat de Partie I : $g(x) \\leq 0$ sur $]-\\infty,0]$ et $g(x) \\geq 0$ sur $[0,+\\infty[$."
+              "hint": "$f'(x) = g(x)e^{-x}$. Comme $e^{-x} > 0$, le signe de $f'$ est celui de $g$. Réutilisez le résultat de Partie I : $g(x) \\leq 0$ sur $]-\\infty,0]$ et $g(x) \\geq 0$ sur $[0,+\\infty[$.",
+              "correction": "\\method Déduire le signe de $f'(x)$ de celui de $g(x)$.\n\\step{Comme $e^{-x} > 0$, $f'(x)$ a le même signe que $g(x)$.}\n\\step{D'après la Partie I, $f'(x) \\le 0$ sur $]-\\infty, 0]$ et $f'(x) \\ge 0$ sur $[0, +\\infty[$.}\n\\conclusion $f$ est décroissante sur $]-\\infty, 0]$ et croissante sur $[0, +\\infty[$.",
+              "points": 0.5
             },
             {
               "id": "r3c",
               "content": "Dresser le tableau de variations de la fonction $f$.",
               "bareme": 0.25,
-              "hint": "$f$ est décroissante sur $]-\\infty,0]$, minimum en $0$ : $f(0) = 0$, croissante sur $[0,+\\infty[$. Aux bornes : $\\lim_{-\\infty} f = -\\infty$ et $\\lim_{+\\infty} f = +\\infty$."
+              "hint": "$f$ est décroissante sur $]-\\infty,0]$, minimum en $0$ : $f(0) = 0$, croissante sur $[0,+\\infty[$. Aux bornes : $\\lim_{-\\infty} f = +\\infty$ et $\\lim_{+\\infty} f = +\\infty$.",
+              "correction": "\\method Rassembler les variations, l'extremum $f(0) = 0$ et les limites aux bornes.\n\\step{On a $f(0) = 0$, $\\displaystyle\\lim_{x \\to -\\infty} f(x) = +\\infty$ et $\\displaystyle\\lim_{x \\to +\\infty} f(x) = +\\infty$.}\n\\step{$$\\begin{array}{|c|ccccc|} \\hline x & -\\infty & & 0 & & +\\infty \\\\ \\hline f'(x) & & - & 0 & + & \\\\ \\hline f(x) & +\\infty & \\searrow & 0 & \\nearrow & +\\infty \\\\ \\hline \\end{array}$$}\n\\conclusion Le tableau de variations de $f$ montre un minimum global égal à $0$ atteint en $x = 0$.",
+              "points": 0.25
             }
           ]
         },
@@ -255,13 +303,17 @@
               "id": "r4a",
               "content": "Vérifier que $f''(x) = (x^2 - 5x + 4)e^{-x}$ pour tout $x$ de $\\mathbb{R}$.",
               "bareme": 0.25,
-              "hint": "Dérivez $f'(x) = g(x)e^{-x}$ : $f''(x) = g'(x)e^{-x} - g(x)e^{-x} = (g'(x) - g(x))e^{-x}$. Calculez $g'(x) = e^x - 2x + 3$ et simplifiez."
+              "hint": "Dérivez $f'(x) = g(x)e^{-x}$ : $f''(x) = g'(x)e^{-x} - g(x)e^{-x} = (g'(x) - g(x))e^{-x}$. Calculez $g'(x) = e^x - 2x + 3$ et simplifiez.",
+              "correction": "\\method Dériver $f'(x) = (e^x - x^2 + 3x - 1)e^{-x} = 1 + (-x^2 + 3x - 1)e^{-x}$.\n\\step{$f''(x) = (-2x + 3)e^{-x} - (-x^2 + 3x - 1)e^{-x} = (x^2 - 5x + 4)e^{-x}$.}\n\\conclusion $f''(x) = (x^2 - 5x + 4)e^{-x}$ pour tout $x \\in \\mathbb{R}$.",
+              "points": 0.25
             },
             {
               "id": "r4b",
               "content": "En déduire que la courbe $(C)$ admet deux points d'inflexion d'abscisses respectives 1 et 4.",
               "bareme": 0.5,
-              "hint": "$f''(x) = (x^2-5x+4)e^{-x} = (x-1)(x-4)e^{-x}$. Étudiez le signe : $f''$ s'annule en changeant de signe en $x=1$ et $x=4$, ce sont les abscisses des points d'inflexion."
+              "hint": "$f''(x) = (x^2-5x+4)e^{-x} = (x-1)(x-4)e^{-x}$. Étudiez le signe : $f''$ s'annule en changeant de signe en $x=1$ et $x=4$, ce sont les abscisses des points d'inflexion.",
+              "correction": "\\method Factoriser $x^2 - 5x + 4$ et étudier le changement de signe de $f''(x)$.\n\\step{$f''(x) = (x - 1)(x - 4)e^{-x}$, et comme $e^{-x} > 0$, $f''(x)$ s'annule et change de signe en $x = 1$ et $x = 4$.}\n\\conclusion $(C)$ admet deux points d'inflexion d'abscisses $1$ et $4$.",
+              "points": 0.5
             }
           ]
         },
@@ -269,7 +321,9 @@
           "id": "r5",
           "content": "Construire $(D)$ et $(C)$ dans le même repère $(O; \\overrightarrow{i}, \\overrightarrow{j})$ (on prend $f(4) \\approx 4{,}2$).",
           "bareme": 1,
-          "hint": "Placez les éléments clés : minimum en $(0, 0)$, points d'inflexion en $x = 1$ et $x = 4$ (avec $f(1) = 1$ et $f(4) \\approx 4{,}2$), asymptote $y = x$, comportement en $-\\infty$ (branche parabolique vers le bas)."
+          "hint": "Placez les éléments clés : minimum en $(0, 0)$, points d'inflexion en $x = 1$ et $x = 4$ (avec $f(1) = 1$ et $f(4) \\approx 4{,}2$), asymptote $y = x$, comportement en $-\\infty$ (branche parabolique vers le bas).",
+          "correction": "\\method Rassembler les éléments géométriques caractéristiques dans le repère orthonormé $(O; \\overrightarrow{i}, \\overrightarrow{j})$ (unité $1\\text{ cm}$).\n\\step{Tracer la droite $(D) : y = x$ (asymptote en $+\\infty$) qui coupe $(C)$ en $(0, 0)$ et $(1, 1)$.}\n\\step{Placer la tangente horizontale en $(0, 0)$ et les points d'inflexion $(1, 1)$ et $(4 ; 4{,}2)$.}\n\\step{Tracer $(C)$ : branche parabolique de direction $(Oy)$ vers $+\\infty$ quand $x \\to -\\infty$, au-dessus de $(D)$ sur $]-\\infty, 0]$ et $[1, +\\infty[$, au-dessous sur $[0, 1]$, et asymptote à $(D)$ en $+\\infty$.}\n\\conclusion La courbe $(C)$ et la droite $(D)$ sont construites avec toutes leurs propriétés asymptotiques et de position.",
+          "points": 1
         },
         {
           "id": "r6",
@@ -279,19 +333,25 @@
               "id": "r6a",
               "content": "Montrer que la fonction $H : x \\mapsto (x^2 + 2x + 2)e^{-x}$ est une primitive de la fonction $h : x \\mapsto -x^2 e^{-x}$ sur $\\mathbb{R}$, puis en déduire que $\\displaystyle\\int_0^1 x^2 e^{-x}\\,dx = \\dfrac{2e-5}{e}$.",
               "bareme": 0.5,
-              "hint": "Dérivez $H(x) = (x^2+2x+2)e^{-x}$ : $H'(x) = (2x+2)e^{-x} - (x^2+2x+2)e^{-x} = -x^2 e^{-x} = h(x)$. Puis $\\int_0^1 x^2 e^{-x}dx = -[H(x)]_0^1 = -(H(1) - H(0))$."
+              "hint": "Dérivez $H(x) = (x^2+2x+2)e^{-x}$ : $H'(x) = (2x+2)e^{-x} - (x^2+2x+2)e^{-x} = -x^2 e^{-x} = h(x)$. Puis $\\int_0^1 x^2 e^{-x}dx = -[H(x)]_0^1 = -(H(1) - H(0))$.",
+              "correction": "\\method Dériver $H(x)$ puis appliquer le théorème fondamental pour l'intégrale.\n\\step{$H'(x) = (2x + 2)e^{-x} - (x^2 + 2x + 2)e^{-x} = -x^2 e^{-x} = h(x)$, donc $H$ est une primitive de $h$ sur $\\mathbb{R}$.}\n\\step{$\\displaystyle\\int_0^1 x^2 e^{-x}\\,dx = -\\int_0^1 h(x)\\,dx = -[H(x)]_0^1 = -5e^{-1} + 2 = \\dfrac{2e - 5}{e}$.}\n\\conclusion $H$ est une primitive de $h$ et $\\displaystyle\\int_0^1 x^2 e^{-x}\\,dx = \\dfrac{2e - 5}{e}$.",
+              "points": 0.5
             },
             {
               "id": "r6b",
               "content": "À l'aide d'une intégration par parties montrer que $\\displaystyle\\int_0^1 xe^{-x}\\,dx = \\dfrac{e-2}{e}$.",
               "bareme": 0.75,
-              "hint": "Posez $u = x$, $v' = e^{-x}$, donc $u' = 1$ et $v = -e^{-x}$. Après IPP : $\\int_0^1 xe^{-x}dx = [-xe^{-x}]_0^1 + \\int_0^1 e^{-x}dx$."
+              "hint": "Posez $u = x$, $v' = e^{-x}$, donc $u' = 1$ et $v = -e^{-x}$. Après IPP : $\\int_0^1 xe^{-x}dx = [-xe^{-x}]_0^1 + \\int_0^1 e^{-x}dx$.",
+              "correction": "\\method Effectuer une intégration par parties en posant $u(x) = x$ et $v'(x) = e^{-x}$.\n\\step{On a $u'(x) = 1$ et $v(x) = -e^{-x}$, d'où $\\displaystyle\\int_0^1 xe^{-x}\\,dx = \\left[-xe^{-x}\\right]_0^1 + \\int_0^1 e^{-x}\\,dx = -e^{-1} + \\left[-e^{-x}\\right]_0^1$.}\n\\step{On obtient $-e^{-1} + (-e^{-1} + 1) = 1 - \\dfrac{2}{e} = \\dfrac{e - 2}{e}$.}\n\\conclusion $\\displaystyle\\int_0^1 xe^{-x}\\,dx = \\dfrac{e - 2}{e}$.",
+              "points": 0.75
             },
             {
               "id": "r6c",
               "content": "Calculer en $cm^2$ l'aire du domaine plan limité par $(C)$ et $(D)$ et les droites d'équations $x = 0$ et $x = 1$.",
               "bareme": 0.75,
-              "hint": "Sur $[0,1]$, $(C)$ est en dessous de $(D)$ donc l'aire est $\\int_0^1 |f(x)-x|\\,dx = \\int_0^1 (x - f(x))\\,dx = \\int_0^1 (x^2-x)e^{-x} \\cdot (-1)\\,dx$. Décomposez en utilisant les résultats de r6a) et r6b)."
+              "hint": "Sur $[0,1]$, $(C)$ est en dessous de $(D)$ donc l'aire est $\\int_0^1 |f(x)-x|\\,dx = \\int_0^1 (x - f(x))\\,dx = \\int_0^1 (x^2-x)e^{-x} \\cdot (-1)\\,dx$. Décomposez en utilisant les résultats de r6a) et r6b).",
+              "correction": "\\method Utiliser la position relative sur $[0, 1]$ et la linéarité de l'intégrale.\n\\step{Sur $[0, 1]$, $(C)$ est au-dessous de $(D)$, donc $|f(x) - x| = x - f(x) = xe^{-x} - x^2 e^{-x}$.}\n\\step{L'unité d'aire étant $1\\text{ cm}^2$, $\\mathcal{A} = \\displaystyle\\int_0^1 xe^{-x}\\,dx - \\int_0^1 x^2 e^{-x}\\,dx = \\dfrac{e - 2}{e} - \\dfrac{2e - 5}{e} = \\dfrac{3 - e}{e}\\text{ cm}^2$.}\n\\conclusion $\\mathcal{A} = \\dfrac{3 - e}{e}\\text{ cm}^2$.",
+              "points": 0.75
             }
           ]
         },
@@ -304,20 +364,29 @@
           "id": "s1",
           "content": "Montrer que $0 \\leq u_n \\leq 1$ pour tout $n$ de $\\mathbb{N}$ (on pourra utiliser le résultat de la question II.3b)).",
           "bareme": 0.75,
-          "hint": "Initialisation : $u_0 = \\frac{1}{2} \\in [0,1]$. Hérédité : si $u_n \\in [0,1]$, montrez que $f(u_n) \\in [0,1]$. Utilisez le fait que $f$ est croissante sur $[0,+\\infty[$ et $f(0) = 0$, $f(1) = 1$."
+          "hint": "Initialisation : $u_0 = \\frac{1}{2} \\in [0,1]$. Hérédité : si $u_n \\in [0,1]$, montrez que $f(u_n) \\in [0,1]$. Utilisez le fait que $f$ est croissante sur $[0,+\\infty[$ et $f(0) = 0$, $f(1) = 1$.",
+          "correction": "\\method Raisonner par récurrence en utilisant la croissance de $f$ sur $[0, 1]$.\n\\step{Initialisation : pour $n = 0$, $u_0 = \\dfrac{1}{2}$ vérifie $0 \\le u_0 \\le 1$.}\n\\step{Hérédité : soit $n \\in \\mathbb{N}$ tel que $0 \\le u_n \\le 1$. Comme $f$ est croissante sur $[0, +\\infty[$ (donc sur $[0, 1]$), $f(0) \\le f(u_n) \\le f(1)$, soit $0 \\le u_{n+1} \\le 1$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $0 \\le u_n \\le 1$.",
+          "points": 0.75
         },
         {
           "id": "s2",
           "content": "Montrer que la suite $(u_n)$ est décroissante.",
           "bareme": 0.5,
-          "hint": "Réutilisez le résultat II.2a) : sur $[0,1]$, $f(x) - x \\leq 0$, donc $f(u_n) \\leq u_n$, c'est-à-dire $u_{n+1} \\leq u_n$."
+          "hint": "Réutilisez le résultat II.2a) : sur $[0,1]$, $f(x) - x \\leq 0$, donc $f(u_n) \\leq u_n$, c'est-à-dire $u_{n+1} \\leq u_n$.",
+          "correction": "\\method Comparer $u_{n+1}$ et $u_n$ grâce à la position relative sur $[0, 1]$.\n\\step{D'après II.2b), pour tout $x \\in [0, 1]$, $f(x) \\le x$.}\n\\step{Comme $u_n \\in [0, 1]$ pour tout $n \\in \\mathbb{N}$, on a $u_{n+1} = f(u_n) \\le u_n$.}\n\\conclusion La suite $(u_n)$ est décroissante.",
+          "points": 0.5
         },
         {
           "id": "s3",
           "content": "En déduire que $(u_n)$ est convergente et déterminer sa limite.",
           "bareme": 0.75,
-          "hint": "$(u_n)$ est décroissante et minorée par $0$ : elle converge vers $L$. Par continuité de $f$, $L = f(L)$, i.e. $f(L) - L = 0$. D'après II.2a), $f(x) - x = (x^2-x)e^{-x} = 0 \\ Leftrightarrow x = 0$ ou $x = 1$. Comme $(u_n)$ est décroissante avec $u_0 = \\frac{1}{2} < 1$, la limite est $0$."
+          "hint": "$(u_n)$ est décroissante et minorée par $0$ : elle converge vers $L$. Par continuité de $f$, $L = f(L)$, i.e. $f(L) - L = 0$. D'après II.2a), $f(x) - x = (x^2-x)e^{-x} = 0 \\iff x = 0$ ou $x = 1$. Comme $(u_n)$ est décroissante avec $u_0 = \\frac{1}{2} < 1$, la limite est $0$.",
+          "correction": "\\method Utiliser le théorème de convergence monotone puis résoudre l'équation de point fixe $f(l) = l$.\n\\step{$(u_n)$ est décroissante et minorée par $0$, donc elle converge vers une limite $l \\in [0, 1]$. Comme $(u_n)$ est décroissante, $l \\le u_0 = \\dfrac{1}{2}$.}\n\\step{$f$ est continue sur $[0, 1]$ et $f([0, 1]) \\subset [0, 1]$, donc $f(l) = l \\iff (l^2 - l)e^{-l} = 0 \\iff l = 0$ ou $l = 1$.}\n\\step{Puisque $l \\le \\dfrac{1}{2}$, on écarte $l = 1$.}\n\\conclusion La suite $(u_n)$ converge vers $0$.",
+          "points": 0.75
         }
+      ],
+      "subThemes": [
+        "suites-numeriques"
       ]
     }
   ]

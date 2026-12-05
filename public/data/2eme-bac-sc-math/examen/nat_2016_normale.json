@@ -1,0 +1,538 @@
+{
+  "id": "nat-sm-2016-n",
+  "title": "Examen National 2016 — Session Normale",
+  "type": "national",
+  "year": 2016,
+  "session": "normale",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2016n-ex1",
+      "number": 1,
+      "theme": "algebre",
+      "difficulty": "difficile",
+      "points": 3.5,
+      "topic": "Structures algébriques — Matrices 3 × 3, corps commutatif isomorphe à ℂ et non-inversibilité dans M_3(ℝ)",
+      "context": "Dans $(\\mathcal{M}_3(\\mathbb{R}), +, \\times)$ d'unité $I$, on pose $M(x, y) = \\begin{pmatrix} x + y & 0 & -2y \\\\ 0 & 0 & 0 \\\\ y & 0 & x - y \\end{pmatrix}$ et $E = \\{M(x, y) \\mid (x, y) \\in \\mathbb{R}^2\\}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Montrer que $E$ est un sous-groupe de $(\\mathcal{M}_3(\\mathbb{R}), +)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez que $M(0, 0) \\in E$ et que $M(x, y) - M(x', y') = M(x - x', y - y') \\in E$.",
+          "correction": "\\method Utiliser la caractérisation des sous-groupes de $(\\mathcal{M}_3(\\mathbb{R}), +)$.\n\\step{$O_3 = M(0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $(x, y), (x', y') \\in \\mathbb{R}^2$, $M(x, y) - M(x', y') = M(x - x',\\; y - y') \\in E$.}\n\\conclusion $E$ est un sous-groupe de $(\\mathcal{M}_3(\\mathbb{R}), +)$."
+        },
+        {
+          "id": "q2",
+          "content": "Vérifier que $M(x, y) \\times M(x', y') = M(xx' - yy', xy' + yx')$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Calculez le produit matriciel ligne par colonne et réduisez les quatre coefficients non nuls aux coins.",
+          "correction": "\\method Effectuer le produit matriciel $M(x, y) \\times M(x', y')$.\n\\step{La deuxième ligne et la deuxième colonne étant nulles, il suffit de calculer les coefficients des lignes et colonnes $1$ et $3$ :}\n\\step{$(x + y)(x' + y') - 2yy' = xx' - yy' + xy' + yx'$, $-2y'(x + y) - 2y(x' - y') = -2(xy' + yx')$, $y(x' + y') + y'(x - y) = xy' + yx'$, et $-2yy' + (x - y)(x' - y') = xx' - yy' - (xy' + yx')$.}\n\\conclusion $M(x, y) \\times M(x', y') = M(xx' - yy',\\; xy' + yx')$."
+        },
+        {
+          "id": "q3",
+          "content": "On pose $E^* = E \\setminus \\{M(0, 0)\\}$ et $\\varphi : \\mathbb{C}^* \\to E$ définie par $\\varphi(x + iy) = M(x, y)$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E, \\times)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez directement l'identité de la question 2 avec $(x + iy)(x' + iy') = (xx' - yy') + i(xy' + yx')$.",
+              "correction": "\\method Comparer $\\varphi(zz')$ et $\\varphi(z) \\times \\varphi(z')$.\n\\step{Pour tous $z = x + iy \\in \\mathbb{C}^*$ et $z' = x' + iy' \\in \\mathbb{C}^*$, $\\varphi(zz') = M(xx' - yy',\\; xy' + yx') = M(x, y) \\times M(x', y') = \\varphi(z) \\times \\varphi(z')$ d'après 2.}\n\\conclusion $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E, \\times)$."
+            },
+            {
+              "id": "3b",
+              "content": "En déduire que $(E^*, \\times)$ est un groupe commutatif d'élément neutre $M(1, 0)$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Montrez que $\\varphi(\\mathbb{C}^*) = E^*$ (car $M(x, y) = M(0, 0) \\iff x = y = 0$), transférez la structure de groupe commutatif de $(\\mathbb{C}^*, \\times)$ et calculez $\\varphi(1)$.",
+              "correction": "\\method Utiliser le transfert de structure par morphisme surjectif.\n\\step{$M(x, y) = M(0, 0) \\iff y = 0 \\text{ et } x + y = 0 \\iff x = y = 0$. Donc $z \\in \\mathbb{C}^* \\iff \\varphi(z) \\in E^*$, ce qui prouve que $E^*$ est stable pour $\\times$ et $\\varphi(\\mathbb{C}^*) = E^*$.}\n\\step{Comme $(\\mathbb{C}^*, \\times)$ est un groupe commutatif d'élément neutre $1 = 1 + i\\cdot 0$, $(E^*, \\times)$ est un groupe commutatif d'élément neutre $\\varphi(1) = M(1, 0)$.}\n\\conclusion $(E^*, \\times)$ est un groupe commutatif d'élément neutre $M(1, 0)$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Montrer que $(E, +, \\times)$ est un corps commutatif.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Regroupez 1 ($E$ sous-groupe de $(\\mathcal{M}_3(\\mathbb{R}), +)$), 2 et 3.b) ($(E^*, \\times)$ groupe commutatif), et la distributivité de $\\times$ sur $+$ héritée de $\\mathcal{M}_3(\\mathbb{R})$.",
+          "correction": "\\method Vérifier les axiomes d'un corps commutatif sur $E$.\n\\step{$(E, +)$ est un groupe commutatif de neutre $M(0, 0)$ (d'après 1).}\n\\step{$E$ est stable pour $\\times$, $(E^*, \\times)$ est un groupe commutatif de neutre $M(1, 0) \\neq M(0, 0)$, et la distributivité de $\\times$ sur $+$ dans $\\mathcal{M}_3(\\mathbb{R})$ reste vraie dans $E$.}\n\\conclusion $(E, +, \\times)$ est un corps commutatif."
+        },
+        {
+          "id": "q5",
+          "content": "On pose $A = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix}$.",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Calculer $A \\times M(x, y)$ pour $M(x, y) \\in E$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Seule la 2e ligne de $A$ est non nulle, et la 2e ligne de $M(x, y)$ est nulle : effectuez le produit.",
+              "correction": "\\method Calculer le produit matriciel $A \\times M(x, y)$.\n\\step{$A \\times M(x, y) = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix}\\begin{pmatrix} x + y & 0 & -2y \\\\ 0 & 0 & 0 \\\\ y & 0 & x - y \\end{pmatrix} = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix}$.}\n\\conclusion Pour tout $M(x, y) \\in E$, $A \\times M(x, y) = O_3$."
+            },
+            {
+              "id": "5b",
+              "content": "En déduire qu'aucun élément de $E$ n'admet de symétrique dans $(\\mathcal{M}_3(\\mathbb{R}), \\times)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Raisonnez par l'absurde : si $M(x, y)$ admettait un inverse $N \\in \\mathcal{M}_3(\\mathbb{R})$, multipliez $A \\times M(x, y) = O_3$ à droite par $N$.",
+              "correction": "\\method Raisonner par l'absurde à l'aide de 5.a).\n\\step{Supposons qu'un élément $M(x, y) \\in E$ admette un symétrique $N$ dans $(\\mathcal{M}_3(\\mathbb{R}), \\times)$, c'est-à-dire $M(x, y) \\times N = I$.}\n\\step{Alors $A = A \\times I = (A \\times M(x, y)) \\times N = O_3 \\times N = O_3$, ce qui est absurde car $A \\neq O_3$.}\n\\conclusion Aucun élément de $E$ n'est inversible dans $(\\mathcal{M}_3(\\mathbb{R}), \\times)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2016n-ex2",
+      "number": 2,
+      "theme": "arithmetique",
+      "difficulty": "difficile",
+      "points": 3,
+      "topic": "Arithmétique — Divisibilité de a^3 + b^3 par 173, petit théorème de Fermat et équation diophantienne",
+      "questions": [
+        {
+          "id": "part1",
+          "type": "partie",
+          "title": "Partie A",
+          "content": "Soit $(a, b) \\in (\\mathbb{N}^*)^2$ tel que le nombre premier $173$ divise $a^3 + b^3$."
+        },
+        {
+          "id": "qa1",
+          "content": "Montrer que $a^{171} \\equiv -b^{171} \\pmod{173}$ (remarquer que $171 = 3 \\times 57$).",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Traduisez $173 \\mid (a^3 + b^3)$ par $a^3 \\equiv -b^3 \\pmod{173}$ et élevez à la puissance impaire $57$.",
+          "correction": "\\method Élever la congruence $a^3 \\equiv -b^3 \\pmod{173}$ à la puissance $57$.\n\\step{Puisque $173 \\mid (a^3 + b^3)$, on a $a^3 \\equiv -b^3 \\pmod{173}$.}\n\\step{En élevant à la puissance impaire $57$ : $a^{171} = (a^3)^{57} \\equiv (-b^3)^{57} = -b^{171} \\pmod{173}$.}\n\\conclusion $a^{171} \\equiv -b^{171} \\pmod{173}$."
+        },
+        {
+          "id": "qa2",
+          "content": "Montrer que $173$ divise $a$ si et seulement si $173$ divise $b$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Utilisez $173 \\mid (a^3 + b^3)$ : si $173 \\mid a$, alors $173 \\mid b^3$, puis appliquez le lemme d'Euclide ($173$ premier).",
+          "correction": "\\method Utiliser la primalité de $173$ et la divisibilité de $a^3 + b^3$.\n\\step{Si $173 \\mid a$, alors $173 \\mid a^3$, et comme $173 \\mid (a^3 + b^3)$, on a $173 \\mid b^3$. Comme $173$ est premier, $173 \\mid b$.}\n\\step{La réciproque est identique par symétrie des rôles de $a$ et $b$.}\n\\conclusion $173 \\mid a \\iff 173 \\mid b$."
+        },
+        {
+          "id": "qa3",
+          "content": "On suppose que $173$ divise $a$. Montrer que $173$ divise $a + b$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "D'après 2, $173$ divise à la fois $a$ et $b$, donc leur somme $a + b$.",
+          "correction": "\\method Appliquer directement l'équivalence de la question 2.\n\\step{Si $173 \\mid a$, alors d'après 2, $173 \\mid b$, donc $173$ divise $a + b$.}\n\\conclusion Si $173 \\mid a$, alors $173 \\mid (a + b)$."
+        },
+        {
+          "id": "qa4",
+          "content": "On suppose que $173$ ne divise pas $a$.",
+          "subQuestions": [
+            {
+              "id": "qa4a",
+              "content": "Par Fermat, montrer que $a^{172} \\equiv b^{172} \\pmod{173}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "D'après 2, $173$ ne divise ni $a$ ni $b$ ; appliquez le petit théorème de Fermat avec $p = 173$ à $a$ et à $b$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat à $a$ et $b$ modulo $173$.\n\\step{Puisque $173 \\nmid a$, la question 2 assure que $173 \\nmid b$. Comme $173$ est premier, Fermat donne $a^{172} \\equiv 1 \\pmod{173}$ et $b^{172} \\equiv 1 \\pmod{173}$.}\n\\conclusion Par transitivité, $a^{172} \\equiv b^{172} \\pmod{173}$."
+            },
+            {
+              "id": "qa4b",
+              "content": "Montrer que $a^{171}(a + b) \\equiv 0 \\pmod{173}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Multipliez $a^{171} \\equiv -b^{171} \\pmod{173}$ par $b$ pour remplacer $-b^{172}$ par $-a^{172}$ grâce à 4.a).",
+              "correction": "\\method Combiner 1 et 4.a) pour éliminer $b^{172}$.\n\\step{D'après 1, $a^{171} \\equiv -b^{171} \\pmod{173}$, soit en multipliant par $b$ : $a^{171}b \\equiv -b^{172} \\pmod{173}$.}\n\\step{Or d'après 4.a), $b^{172} \\equiv a^{172} \\pmod{173}$, d'où $a^{171}b \\equiv -a^{172} \\pmod{173}$, soit $a^{171}(a + b) \\equiv 0 \\pmod{173}$.}\n\\conclusion $a^{171}(a + b) \\equiv 0 \\pmod{173}$."
+            },
+            {
+              "id": "qa4c",
+              "content": "En déduire que $173$ divise $a + b$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comme $173$ est premier et ne divise pas $a$, $173 \\land a^{171} = 1$ ; appliquez le théorème de Gauss.",
+              "correction": "\\method Appliquer le théorème de Gauss à $173 \\mid a^{171}(a + b)$.\n\\step{$173$ est premier et $173 \\nmid a$, donc $173 \\land a = 1$ et par suite $173 \\land a^{171} = 1$.}\n\\step{Comme $173 \\mid a^{171}(a + b)$, le théorème de Gauss implique $173 \\mid (a + b)$.}\n\\conclusion Dans tous les cas, $173$ divise $a + b$."
+            }
+          ]
+        },
+        {
+          "id": "part2",
+          "type": "partie",
+          "title": "Partie B",
+          "content": "On considère dans $(\\mathbb{N}^*)^2$ l'équation $(E) : x^3 + y^3 = 173(xy + 1)$. Soit $(x, y)$ une solution, on pose $x + y = 173k$ ($k \\in \\mathbb{N}^*$)."
+        },
+        {
+          "id": "qb1",
+          "content": "Vérifier que $k(x - y)^2 + (k - 1)xy = 1$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Factorisez $x^3 + y^3 = (x + y)\\big((x - y)^2 + xy\\big)$, remplacez $x + y = 173k$ et simplifiez par $173$.",
+          "correction": "\\method Factoriser $x^3 + y^3$ en faisant apparaître $(x - y)^2 + xy$.\n\\step{On a $x^3 + y^3 = (x + y)(x^2 - xy + y^2) = (x + y)\\big((x - y)^2 + xy\\big) = 173k\\big((x - y)^2 + xy\\big)$.}\n\\step{L'équation $(E)$ devient $173k\\big((x - y)^2 + xy\\big) = 173(xy + 1)$, soit après division par $173$ : $k(x - y)^2 + kxy = xy + 1$.}\n\\conclusion On obtient bien $k(x - y)^2 + (k - 1)xy = 1$."
+        },
+        {
+          "id": "qb2",
+          "content": "Montrer que $k = 1$, puis résoudre $(E)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Montrez par disjonction que $k \\ge 2$ entraîne $(k - 1)xy = 1$ avec $k = 2, x = y = 1$ (impossible car $x + y = 173k$) ; pour $k = 1$, résolvez $(x - y)^2 = 1$ avec $x + y = 173$.",
+          "correction": "\\method Encadrer la somme de deux entiers positifs égale à $1$.\n\\step{Si $k \\ge 2$, comme $k(x - y)^2 \\ge 0$ et $(k - 1)xy \\ge 1$, l'égalité $k(x - y)^2 + (k - 1)xy = 1$ impose $(k - 1)xy = 1$, d'où $k - 1 = 1$ et $x = y = 1$. Or $x + y = 2 \\neq 173 \\times 2$, absurde. Ainsi $k = 1$.}\n\\step{Pour $k = 1$, on obtient $(x - y)^2 = 1$ et $x + y = 173$, soit $x - y = 1$ (donnant $x = 87, y = 86$) ou $x - y = -1$ (donnant $x = 86, y = 87$). Réciproquement, ces deux couples vérifient $173\\big((x - y)^2 + xy\\big) = 173(1 + xy)$.}\n\\conclusion $k = 1$ et l'ensemble des solutions de $(E)$ dans $(\\mathbb{N}^*)^2$ est $S = \\{(87, 86),\\; (86, 87)\\}$."
+        }
+      ]
+    },
+    {
+      "id": "natsm2016n-ex3",
+      "number": 3,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Point z = (2z_1z_2)/(z_1+z_2), cocyclicité, médiatrice et équation à paramètre angulaire",
+      "context": "Dans $(O, \\vec{u}, \\vec{v})$, soient $M_1(z_1)$ et $M_2(z_2)$ tels que $O, M_1, M_2$ soient distincts et non alignés, et $M(z)$ tel que $z = \\dfrac{2z_1 z_2}{z_1 + z_2}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Cocyclicité de $O, M_1, M_2, M$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $\\dfrac{z_1 - z}{z_2 - z} \\times \\dfrac{z_2}{z_1} = -1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Exprimez $z_1 - z = \\dfrac{z_1(z_1 - z_2)}{z_1 + z_2}$ et $z_2 - z = \\dfrac{z_2(z_2 - z_1)}{z_1 + z_2}$, puis faites le quotient.",
+              "correction": "\\method Remplacer $z$ par $\\dfrac{2z_1 z_2}{z_1 + z_2}$ dans $z_1 - z$ et $z_2 - z$.\n\\step{On note d'abord que $z_1 + z_2 \\neq 0$ (sinon $O$ serait le milieu de $[M_1 M_2]$, contredisant que $O, M_1, M_2$ sont non alignés) et $z \\neq z_2$ (sinon $z_1 = z_2$).}\n\\step{$z_1 - z = z_1 - \\dfrac{2z_1 z_2}{z_1 + z_2} = \\dfrac{z_1(z_1 - z_2)}{z_1 + z_2}$ et $z_2 - z = z_2 - \\dfrac{2z_1 z_2}{z_1 + z_2} = \\dfrac{z_2(z_2 - z_1)}{z_1 + z_2}$.}\n\\step{D'où $\\dfrac{z_1 - z}{z_2 - z} \\times \\dfrac{z_2}{z_1} = \\dfrac{z_1(z_1 - z_2)}{z_2(z_2 - z_1)} \\times \\dfrac{z_2}{z_1} = -1$.}\n\\conclusion $\\dfrac{z_1 - z}{z_2 - z} \\times \\dfrac{z_2}{z_1} = -1$."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire que $M$ appartient au cercle circonscrit au triangle $OM_1 M_2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Réécrivez 1.a) sous la forme $\\dfrac{z_1 - z}{z_2 - z} \\div \\dfrac{z_1 - 0}{z_2 - 0} = -1 \\in \\mathbb{R}^*$, qui est le critère de cocyclicité de $O, M_1, M_2, M$.",
+              "correction": "\\method Utiliser le critère complexe de cocyclicité de quatre points.\n\\step{D'après 1.a), le birapport $\\dfrac{z_1 - z}{z_2 - z} \\div \\dfrac{z_1 - 0}{z_2 - 0} = -1$ est un réel non nul (et $O, M_1, M_2$ sont non alignés).}\n\\conclusion Les points $O, M_1, M_2$ et $M$ sont cocycliques : $M$ appartient au cercle circonscrit au triangle $OM_1 M_2$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Montrer que si $z_2 = \\overline{z_1}$, alors $M$ appartient à l'axe des réels.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Remplacez $z_2 = \\overline{z_1}$ dans $z = \\dfrac{2z_1 z_2}{z_1 + z_2}$ pour exprimer $z = \\dfrac{|z_1|^2}{\\operatorname{Re}(z_1)} \\in \\mathbb{R}$ (ou vérifiez $\\overline{z} = z$).",
+          "correction": "\\method Vérifier que $z = \\overline{z}$ (ou exprimer directement $z$ à l'aide de $|z_1|^2$ et $\\operatorname{Re}(z_1)$).\n\\step{Si $z_2 = \\overline{z_1}$, alors $\\overline{z} = \\dfrac{2\\overline{z_1}\\,\\overline{z_2}}{\\overline{z_1} + \\overline{z_2}} = \\dfrac{2 z_2 z_1}{z_2 + z_1} = z$ (de façon équivalente, $z = \\dfrac{|z_1|^2}{\\operatorname{Re}(z_1)} \\in \\mathbb{R}$).}\n\\conclusion $z \\in \\mathbb{R}$, donc $M$ appartient à l'axe des réels."
+        },
+        {
+          "id": "q3",
+          "content": "On suppose que $M_2$ est l'image de $M_1$ par la rotation de centre $O$ et d'angle $\\alpha \\in ]0, \\pi[$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Calculer $z_2$ en fonction de $z_1$ et $\\alpha$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Traduction complexe de la rotation de centre $O$ et d'angle $\\alpha$ : $z_2 = e^{i\\alpha} z_1$.",
+              "correction": "\\method Écrire l'expression complexe de la rotation de centre $O$ et d'angle $\\alpha$.\n\\step{Comme $M_2$ est l'image de $M_1$ par la rotation de centre $O$ et d'angle $\\alpha$, on a $z_2 - 0 = e^{i\\alpha}(z_1 - 0)$.}\n\\conclusion $z_2 = z_1 e^{i\\alpha}$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que $M$ appartient à la médiatrice du segment $[M_1 M_2]$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "D'après 1.a), $\\left|\\dfrac{z_1 - z}{z_2 - z}\\right| = \\left|\\dfrac{z_1}{z_2}\\right|$, et d'après 3.a), $|z_2| = |z_1|$, donc $MM_1 = MM_2$.",
+              "correction": "\\method Prendre les modules dans la relation de 1.a) grâce à $|z_2| = |z_1|$.\n\\step{D'après 3.a), $|z_2| = |z_1 e^{i\\alpha}| = |z_1|$.}\n\\step{Or d'après 1.a), $\\dfrac{z_1 - z}{z_2 - z} = -\\dfrac{z_1}{z_2}$, d'où en passant aux modules : $\\dfrac{MM_1}{MM_2} = \\dfrac{|z_1|}{|z_2|} = 1$, soit $MM_1 = MM_2$.}\n\\conclusion $M$ appartient à la médiatrice du segment $[M_1 M_2]$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Soit $\\theta \\in ]0, \\pi[$. On suppose que $z_1$ et $z_2$ sont les solutions de $6t^2 - (e^{i\\theta} + 1)t + (e^{i\\theta} - 1) = 0$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Sans calculer $z_1$ et $z_2$, vérifier que $z = 2\\dfrac{e^{i\\theta} - 1}{e^{i\\theta} + 1}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez les relations entre coefficients et racines de $at^2 + bt + c = 0$ : $z_1 + z_2 = -\\dfrac{b}{a}$ et $z_1 z_2 = \\dfrac{c}{a}$.",
+              "correction": "\\method Utiliser les formules de Viète (somme et produit des racines).\n\\step{Pour l'équation $6t^2 - (e^{i\\theta} + 1)t + (e^{i\\theta} - 1) = 0$, on a $z_1 + z_2 = \\dfrac{e^{i\\theta} + 1}{6}$ et $z_1 z_2 = \\dfrac{e^{i\\theta} - 1}{6}$.}\n\\step{En remplaçant dans $z = \\dfrac{2z_1 z_2}{z_1 + z_2}$, les facteurs $\\dfrac{1}{6}$ se simplifient : $z = 2\\dfrac{e^{i\\theta} - 1}{e^{i\\theta} + 1}$.}\n\\conclusion On obtient bien $z = 2\\dfrac{e^{i\\theta} - 1}{e^{i\\theta} + 1}$."
+            },
+            {
+              "id": "4b",
+              "content": "Donner en fonction de $\\theta$ la forme trigonométrique de $z$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Factorisez par l'angle moitié $e^{i\\theta/2}$ au numérateur et au dénominateur pour faire apparaître $2i\\tan\\left(\\dfrac{\\theta}{2}\\right)$, avec $\\tan\\left(\\dfrac{\\theta}{2}\\right) > 0$ car $\\theta \\in ]0, \\pi[$.",
+              "correction": "\\method Factoriser par $e^{i\\frac{\\theta}{2}}$ et appliquer les formules d'Euler.\n\\step{$z = 2\\dfrac{e^{i\\frac{\\theta}{2}}\\left(e^{i\\frac{\\theta}{2}} - e^{-i\\frac{\\theta}{2}}\\right)}{e^{i\\frac{\\theta}{2}}\\left(e^{i\\frac{\\theta}{2}} + e^{-i\\frac{\\theta}{2}}\\right)} = 2\\dfrac{2i\\sin\\left(\\frac{\\theta}{2}\\right)}{2\\cos\\left(\\frac{\\theta}{2}\\right)} = 2i\\tan\\left(\\frac{\\theta}{2}\\right)$.}\n\\step{Puisque $\\theta \\in ]0, \\pi[$, on a $\\dfrac{\\theta}{2} \\in ]0, \\dfrac{\\pi}{2}[$ donc $2\\tan\\left(\\dfrac{\\theta}{2}\\right) > 0$, et $i = \\cos\\dfrac{\\pi}{2} + i\\sin\\dfrac{\\pi}{2}$.}\n\\conclusion La forme trigonométrique de $z$ est $z = 2\\tan\\left(\\dfrac{\\theta}{2}\\right)\\left(\\cos\\dfrac{\\pi}{2} + i\\sin\\dfrac{\\pi}{2}\\right)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2016n-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques"
+      ],
+      "difficulty": "difficile",
+      "points": 7,
+      "topic": "Analyse — Étude de f(x) = (xe^x)/(e^x - 1) via TAF, prolongement en 0^+ et suite u_n+1 = ln(f(u_n))",
+      "questions": [
+        {
+          "id": "part1",
+          "type": "partie",
+          "title": "Partie A",
+          "content": "Inégalités préliminaires par le théorème des accroissements finis."
+        },
+        {
+          "id": "qa1",
+          "content": "En appliquant le TAF à $t \\mapsto e^{-t}$, montrer que $(\\forall x > 0)(\\exists \\theta \\in ]0, x[) ; \\; e^\\theta = \\dfrac{x}{1 - e^{-x}}$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Appliquez le TAF à $\\varphi(t) = e^{-t}$ sur $[0, x]$ ($x > 0$), puis passez aux inverses dans $\\dfrac{e^{-x} - 1}{x} = -e^{-\\theta}$.",
+          "correction": "\\method Appliquer le TAF à $\\varphi(t) = e^{-t}$ sur $[0, x]$.\n\\step{Pour $x > 0$, $\\varphi : t \\mapsto e^{-t}$ est continue sur $[0, x]$ et dérivable sur $]0, x[$. Par le TAF, il existe $\\theta \\in ]0, x[$ tel que $\\varphi(x) - \\varphi(0) = x\\varphi'(\\theta)$, soit $e^{-x} - 1 = -xe^{-\\theta}$.}\n\\step{D'où $1 - e^{-x} = x e^{-\\theta} > 0$, et en divisant : $e^\\theta = \\dfrac{x}{1 - e^{-x}}$.}\n\\conclusion Pour tout $x > 0$, il existe $\\theta \\in ]0, x[$ tel que $e^\\theta = \\dfrac{x}{1 - e^{-x}}$."
+        },
+        {
+          "id": "qa2",
+          "content": "En déduire les trois inégalités suivantes :",
+          "subQuestions": [
+            {
+              "id": "qa2a",
+              "content": "$(\\forall x > 0) ; \\; 1 - x < e^{-x}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $\\theta > 0 \\implies e^\\theta > 1$ dans $\\dfrac{x}{1 - e^{-x}} = e^\\theta$.",
+              "correction": "\\method Exploiter l'encadrement $0 < \\theta < x$.\n\\step{Pour $x > 0$, $\\theta > 0$ donc $e^\\theta > 1$, soit $\\dfrac{x}{1 - e^{-x}} > 1$.}\n\\step{Comme $1 - e^{-x} > 0$, on obtient $x > 1 - e^{-x}$, c'est-à-dire $1 - x < e^{-x}$.}\n\\conclusion Pour tout $x > 0$, $1 - x < e^{-x}$."
+            },
+            {
+              "id": "qa2b",
+              "content": "$(\\forall x > 0) ; \\; x + 1 < e^x$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $\\theta < x \\implies e^\\theta < e^x$ dans $\\dfrac{x}{1 - e^{-x}} = e^\\theta$, et remarquez que $\\dfrac{x}{1 - e^{-x}} = \\dfrac{xe^x}{e^x - 1}$.",
+              "correction": "\\method Exploiter $\\theta < x$ et multiplier par $e^x$.\n\\step{Pour $x > 0$, $\\theta < x$ entraîne $\\dfrac{xe^x}{e^x - 1} = \\dfrac{x}{1 - e^{-x}} = e^\\theta < e^x$.}\n\\step{En divisant par $e^x > 0$ et en multipliant par $e^x - 1 > 0$ : $x < e^x - 1$, soit $x + 1 < e^x$.}\n\\conclusion Pour tout $x > 0$, $x + 1 < e^x$."
+            },
+            {
+              "id": "qa2c",
+              "content": "$(\\forall x > 0) ; \\; 0 < \\ln\\left(\\dfrac{xe^x}{e^x - 1}\\right) < x$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Notez que $\\dfrac{xe^x}{e^x - 1} = \\dfrac{x}{1 - e^{-x}} = e^\\theta$ et appliquez $\\ln$ à $0 < \\theta < x$.",
+              "correction": "\\method Prendre le logarithme de l'égalité $e^\\theta = \\dfrac{xe^x}{e^x - 1}$.\n\\step{Comme $\\dfrac{xe^x}{e^x - 1} = \\dfrac{x}{1 - e^{-x}} = e^\\theta$, on a $\\ln\\left(\\dfrac{xe^x}{e^x - 1}\\right) = \\theta$.}\n\\step{Or $0 < \\theta < x$.}\n\\conclusion Pour tout $x > 0$, $0 < \\ln\\left(\\dfrac{xe^x}{e^x - 1}\\right) < x$."
+            }
+          ]
+        },
+        {
+          "id": "part2",
+          "type": "partie",
+          "title": "Partie B",
+          "content": "On considère $f$ définie sur $[0, +\\infty[$ par $f(x) = \\dfrac{xe^x}{e^x - 1}$ si $x > 0$ et $f(0) = 1$, de courbe $(C)$."
+        },
+        {
+          "id": "qb1",
+          "content": "Continuité en $0$ et branche infinie en $+\\infty$ :",
+          "subQuestions": [
+            {
+              "id": "qb1a",
+              "content": "Montrer que $f$ est continue à droite en $0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $f(x) = \\dfrac{x}{e^x - 1} \\cdot e^x$ et utilisez $\\lim_{x \\to 0^+} \\dfrac{e^x - 1}{x} = 1$.",
+              "correction": "\\method Utiliser la limite usuelle $\\lim_{x \\to 0} \\dfrac{e^x - 1}{x} = 1$.\n\\step{Pour $x > 0$, $f(x) = \\dfrac{1}{\\frac{e^x - 1}{x}} \\cdot e^x$.}\n\\step{Comme $\\lim_{x \\to 0^+} \\dfrac{e^x - 1}{x} = 1$ et $\\lim_{x \\to 0^+} e^x = 1$, on obtient $\\lim_{x \\to 0^+} f(x) = 1 = f(0)$.}\n\\conclusion $f$ est continue à droite en $0$."
+            },
+            {
+              "id": "qb1b",
+              "content": "Montrer que $\\lim_{x \\to +\\infty} (f(x) - x) = 0$ puis interpréter graphiquement.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Réduisez au même dénominateur : $f(x) - x = \\dfrac{x}{e^x - 1}$, puis utilisez $\\lim_{x \\to +\\infty} \\dfrac{e^x}{x} = +\\infty$.",
+              "correction": "\\method Calculer $f(x) - x$ puis passer à la limite en $+\\infty$.\n\\step{Pour $x > 0$, $f(x) - x = \\dfrac{xe^x - x(e^x - 1)}{e^x - 1} = \\dfrac{x}{e^x - 1} = \\dfrac{1}{\\frac{e^x}{x} - \\frac{1}{x}}$.}\n\\step{Comme $\\lim_{x \\to +\\infty} \\dfrac{e^x}{x} = +\\infty$, il vient $\\lim_{x \\to +\\infty} (f(x) - x) = 0$.}\n\\conclusion La droite $(\\Delta) : y = x$ est asymptote oblique à $(C)$ au voisinage de $+\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "Encadrement polynomial :",
+          "subQuestions": [
+            {
+              "id": "qb2a",
+              "content": "Montrer que $(\\forall x \\ge 0) ; \\; x - \\dfrac{x^2}{2} \\le 1 - e^{-x}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Intégrez sur $[0, x]$ l'inégalité $1 - t \\le e^{-t}$ obtenue en Partie A 2.a).",
+              "correction": "\\method Intégrer l'inégalité $1 - t \\le e^{-t}$ sur $[0, x]$.\n\\step{D'après A.2.a), pour tout $t \\ge 0$, $1 - t \\le e^{-t}$ (égalité en $t = 0$).}\n\\step{En intégrant de $0$ à $x \\ge 0$ : $\\displaystyle\\int_0^x (1 - t)\\,dt \\le \\displaystyle\\int_0^x e^{-t}\\,dt$, soit $x - \\dfrac{x^2}{2} \\le 1 - e^{-x}$.}\n\\conclusion Pour tout $x \\ge 0$, $x - \\dfrac{x^2}{2} \\le 1 - e^{-x}$."
+            },
+            {
+              "id": "qb2b",
+              "content": "En déduire que $(\\forall x \\ge 0) ; \\; \\dfrac{x^2}{2} - \\dfrac{x^3}{6} \\le e^{-x} + x - 1 \\le \\dfrac{x^2}{2}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Intégrez entre $0$ et $x$ le double encadrement $t - \\dfrac{t^2}{2} \\le 1 - e^{-t} \\le t$ (d'après B.2.a et A.2.a).",
+              "correction": "\\method Intégrer l'encadrement de $1 - e^{-t}$ entre $0$ et $x$.\n\\step{D'après A.2.a) et B.2.a), pour tout $t \\ge 0$, $t - \\dfrac{t^2}{2} \\le 1 - e^{-t} \\le t$.}\n\\step{En intégrant sur $[0, x]$ ($x \\ge 0$) : $\\left[\\dfrac{t^2}{2} - \\dfrac{t^3}{6}\\right]_0^x \\le \\left[t + e^{-t}\\right]_0^x \\le \\left[\\dfrac{t^2}{2}\\right]_0^x$, c'est-à-dire $\\dfrac{x^2}{2} - \\dfrac{x^3}{6} \\le e^{-x} + x - 1 \\le \\dfrac{x^2}{2}$.}\n\\conclusion Le double encadrement est établi pour tout $x \\ge 0$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "Dérivabilité à droite en $0$ :",
+          "subQuestions": [
+            {
+              "id": "qb3a",
+              "content": "Vérifier que $(\\forall x > 0) ; \\; \\dfrac{f(x) - 1}{x} = \\dfrac{e^{-x} + x - 1}{x^2} f(x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Factorisez $f(x)$ dans $f(x) - 1 = f(x)\\left(1 - \\dfrac{1}{f(x)}\\right)$ et remarquez que $\\dfrac{1}{f(x)} = \\dfrac{1 - e^{-x}}{x}$.",
+              "correction": "\\method Mettre $f(x)$ en facteur dans $f(x) - 1$.\n\\step{Pour $x > 0$, $\\dfrac{1}{f(x)} = \\dfrac{e^x - 1}{x e^x} = \\dfrac{1 - e^{-x}}{x}$, d'où $1 - \\dfrac{1}{f(x)} = \\dfrac{x - 1 + e^{-x}}{x}$.}\n\\step{En multipliant par $\\dfrac{f(x)}{x}$, on obtient $\\dfrac{f(x) - 1}{x} = \\dfrac{f(x)}{x}\\left(1 - \\dfrac{1}{f(x)}\\right) = \\dfrac{e^{-x} + x - 1}{x^2} f(x)$.}\n\\conclusion La relation est vérifiée pour tout $x > 0$."
+            },
+            {
+              "id": "qb3b",
+              "content": "En déduire que $\\lim_{x \\to 0^+} \\dfrac{f(x) - 1}{x} = \\dfrac{1}{2}$ puis interpréter.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Divisez l'encadrement B.2.b) par $x^2 > 0$, appliquez le théorème des gendarmes pour trouver $\\lim_{x \\to 0^+} \\dfrac{e^{-x} + x - 1}{x^2} = \\dfrac{1}{2}$, puis utilisez $\\lim_{x \\to 0^+} f(x) = 1$.",
+              "correction": "\\method Utiliser B.2.b), B.3.a) et le théorème des gendarmes.\n\\step{En divisant B.2.b) par $x^2 > 0$, on a $\\dfrac{1}{2} - \\dfrac{x}{6} \\le \\dfrac{e^{-x} + x - 1}{x^2} \\le \\dfrac{1}{2}$, donc par le théorème des gendarmes $\\lim_{x \\to 0^+} \\dfrac{e^{-x} + x - 1}{x^2} = \\dfrac{1}{2}$.}\n\\step{D'après B.1.a), $\\lim_{x \\to 0^+} f(x) = 1$, donc d'après B.3.a), $\\lim_{x \\to 0^+} \\dfrac{f(x) - f(0)}{x - 0} = \\dfrac{1}{2} \\times 1 = \\dfrac{1}{2}$.}\n\\conclusion $f$ est dérivable à droite en $0$ avec $f'_d(0) = \\dfrac{1}{2}$ : $(C)$ admet au point $(0, 1)$ une demi-tangente de coefficient directeur $\\dfrac{1}{2}$."
+            }
+          ]
+        },
+        {
+          "id": "qb4",
+          "content": "Dérivée et monotonie de $f$ :",
+          "subQuestions": [
+            {
+              "id": "qb4a",
+              "content": "Montrer que $f$ est dérivable sur $]0, +\\infty[$ et que $f'(x) = \\dfrac{e^x(e^x - 1 - x)}{(e^x - 1)^2}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Dérivez le quotient $\\dfrac{xe^x}{e^x - 1}$ sur $]0, +\\infty[$ et simplifiez $(1 + x)e^x(e^x - 1) - xe^x\\cdot e^x$.",
+              "correction": "\\method Dériver le quotient $\\dfrac{xe^x}{e^x - 1}$ sur $]0, +\\infty[$.\n\\step{Les fonctions $x \\mapsto xe^x$ et $x \\mapsto e^x - 1$ sont dérivables sur $]0, +\\infty[$ et $e^x - 1 > 0$, donc $f$ est dérivable sur $]0, +\\infty[$.}\n\\step{$f'(x) = \\dfrac{(e^x + xe^x)(e^x - 1) - xe^{2x}}{(e^x - 1)^2} = \\dfrac{e^x\\big((1 + x)(e^x - 1) - xe^x\\big)}{(e^x - 1)^2} = \\dfrac{e^x(e^x - 1 - x)}{(e^x - 1)^2}$.}\n\\conclusion $f$ est dérivable sur $]0, +\\infty[$ et $f'(x) = \\dfrac{e^x(e^x - 1 - x)}{(e^x - 1)^2}$."
+            },
+            {
+              "id": "qb4b",
+              "content": "En déduire que $f$ est strictement croissante sur $[0, +\\infty[$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez l'inégalité $e^x - 1 - x > 0$ pour $x > 0$ (Partie A 2.b) et la continuité à droite en $0$.",
+              "correction": "\\method Étudier le signe de $f'(x)$ à l'aide de A.2.b).\n\\step{D'après A.2.b), pour tout $x > 0$, $e^x - 1 - x > 0$, donc $f'(x) > 0$ sur $]0, +\\infty[$.}\n\\step{Comme $f$ est de plus continue à droite en $0$, $f$ est strictement croissante sur $[0, +\\infty[$.}\n\\conclusion $f$ est strictement croissante sur $[0, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "part3",
+          "type": "partie",
+          "title": "Partie C",
+          "content": "Soit $(u_n)_{n \\ge 0}$ définie par $u_0 > 0$ et $u_{n+1} = \\ln(f(u_n))$."
+        },
+        {
+          "id": "qc1",
+          "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; u_n > 0$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Raisonnez par récurrence : si $u_n > 0$, l'inégalité A.2.c) donne directement $\\ln(f(u_n)) > 0$.",
+          "correction": "\\method Raisonner par récurrence en utilisant l'encadrement A.2.c).\n\\step{Initialisation : $u_0 > 0$ par hypothèse.}\n\\step{Hérédité : si $u_n > 0$, alors d'après A.2.c), $u_{n+1} = \\ln\\big(f(u_n)\\big) > 0$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n > 0$."
+        },
+        {
+          "id": "qc2",
+          "content": "Montrer que $(u_n)$ est strictement décroissante et convergente.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "L'inégalité de droite de A.2.c) donne $\\ln(f(u_n)) < u_n$, soit $u_{n+1} < u_n$, et $(u_n)$ est minorée par $0$.",
+          "correction": "\\method Utiliser à nouveau A.2.c) puis le théorème de convergence monotone.\n\\step{Pour tout $n \\in \\mathbb{N}$, comme $u_n > 0$, la partie droite de A.2.c) donne $u_{n+1} = \\ln\\big(f(u_n)\\big) < u_n$ : la suite $(u_n)$ est strictement décroissante.}\n\\step{Étant minorée par $0$ d'après C.1, $(u_n)$ est convergente.}\n\\conclusion $(u_n)$ est strictement décroissante et convergente."
+        },
+        {
+          "id": "qc3",
+          "content": "Montrer que $0$ est l'unique solution de $\\ln(f(x)) = x$ puis déterminer $\\lim_{n \\to +\\infty} u_n$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "D'après A.2.c), $\\ln(f(x)) < x$ pour tout $x > 0$ (donc aucune solution sur $]0, +\\infty[$) et $\\ln(f(0)) = \\ln 1 = 0$ ; passez ensuite à la limite par continuité de $x \\mapsto \\ln(f(x))$ sur $[0, +\\infty[$.",
+          "correction": "\\method Résoudre $\\ln(f(x)) = x$ sur $[0, +\\infty[$ et utiliser la continuité de $\\ln \\circ f$.\n\\step{Pour $x = 0$, $\\ln(f(0)) = \\ln 1 = 0$. Pour tout $x > 0$, d'après A.2.c), $\\ln(f(x)) < x$. Donc $0$ est l'unique solution sur $[0, +\\infty[$ de $\\ln(f(x)) = x$.}\n\\step{La suite $(u_n)$ converge vers une limite $\\ell \\ge 0$ (car $u_n > 0$). La fonction $g : x \\mapsto \\ln(f(x))$ étant continue sur $[0, +\\infty[$ ($f$ continue et $\\ge 1 > 0$), on a $\\ln(f(\\ell)) = \\ell$, donc $\\ell = 0$.}\n\\conclusion $0$ est l'unique solution de $\\ln(f(x)) = x$ et $\\lim_{n \\to +\\infty} u_n = 0$."
+        }
+      ]
+    },
+    {
+      "id": "natsm2016n-ex5",
+      "number": 5,
+      "theme": "calcul-integral",
+      "subThemes": [
+        "analyse"
+      ],
+      "difficulty": "moyen",
+      "points": 3,
+      "topic": "Analyse — Intégrale F(x) = ∫_ln 2^x (dt)/(√(e^t - 1)), changement de variable et bijection réciproque",
+      "context": "On considère $F(x) = \\displaystyle\\int_{\\ln 2}^x \\dfrac{1}{\\sqrt{e^t - 1}}\\,dt$ sur $I = ]0, +\\infty[$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Signe, dérivabilité et variations de $F$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Étudier le signe de $F(x)$ sur $I$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "L'intégrande $\\dfrac{1}{\\sqrt{e^t - 1}}$ est strictement positif sur $I$ : discutez selon $x > \\ln 2$, $x = \\ln 2$ ou $0 < x < \\ln 2$.",
+              "correction": "\\method Utiliser la positivité de l'intégrande et l'ordre des bornes.\n\\step{Sur $I = ]0, +\\infty[$, $e^t - 1 > 0$ donc $\\dfrac{1}{\\sqrt{e^t - 1}} > 0$.}\n\\step{Ainsi : $F(\\ln 2) = 0$ ; si $x > \\ln 2$, $F(x) > 0$ ; si $0 < x < \\ln 2$, $F(x) = -\\displaystyle\\int_x^{\\ln 2} \\dfrac{dt}{\\sqrt{e^t - 1}} < 0$.}\n\\conclusion $F(x) < 0$ sur $]0, \\ln 2[$, $F(\\ln 2) = 0$ et $F(x) > 0$ sur $]\\ln 2, +\\infty[$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $F$ est dérivable sur $I$ et calculer $F'(x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "La fonction $t \\mapsto \\dfrac{1}{\\sqrt{e^t - 1}}$ est continue sur $I$ et $\\ln 2 \\in I$ : appliquez le théorème fondamental.",
+              "correction": "\\method Appliquer le théorème fondamental de l'intégration.\n\\step{La fonction $t \\mapsto \\dfrac{1}{\\sqrt{e^t - 1}}$ est continue sur $I = ]0, +\\infty[$ et $\\ln 2 \\in I$.}\n\\step{Donc $F$ est l'unique primitive de cette fonction sur $I$ s'annulant en $\\ln 2$ : $F$ est dérivable sur $I$ et $F'(x) = \\dfrac{1}{\\sqrt{e^x - 1}}$.}\n\\conclusion $F$ est dérivable sur $I$ et $F'(x) = \\dfrac{1}{\\sqrt{e^x - 1}}$."
+            },
+            {
+              "id": "1c",
+              "content": "Montrer que $F$ est strictement croissante sur $I$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "$F'(x) = \\dfrac{1}{\\sqrt{e^x - 1}} > 0$ sur $I$.",
+              "correction": "\\method Conclure à partir du signe de $F'(x)$.\n\\step{Pour tout $x \\in I$, $F'(x) = \\dfrac{1}{\\sqrt{e^x - 1}} > 0$.}\n\\conclusion $F$ est strictement croissante sur $I$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Expression explicite et limites de $F$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "En posant $u = \\sqrt{e^t - 1}$, montrer que $(\\forall x \\in I) ; \\; F(x) = 2\\arctan(\\sqrt{e^x - 1}) - \\dfrac{\\pi}{2}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Exprimez $e^t = u^2 + 1$, différentiez $e^t\\,dt = 2u\\,du \\implies dt = \\dfrac{2u}{u^2 + 1}\\,du$, et n'oubliez pas de changer les bornes ($t = \\ln 2 \\implies u = 1$).",
+              "correction": "\\method Effectuer le changement de variable $u = \\sqrt{e^t - 1}$.\n\\step{On a $u^2 = e^t - 1$, soit $t = \\ln(u^2 + 1)$ et $dt = \\dfrac{2u}{u^2 + 1}\\,du$. Quand $t = \\ln 2$, $u = 1$ ; quand $t = x$, $u = \\sqrt{e^x - 1}$.}\n\\step{$F(x) = \\displaystyle\\int_1^{\\sqrt{e^x - 1}} \\dfrac{1}{u}\\cdot\\dfrac{2u}{u^2 + 1}\\,du = \\left[2\\arctan u\\right]_1^{\\sqrt{e^x - 1}} = 2\\arctan\\left(\\sqrt{e^x - 1}\\right) - 2\\cdot\\dfrac{\\pi}{4}$.}\n\\conclusion Pour tout $x \\in I$, $F(x) = 2\\arctan(\\sqrt{e^x - 1}) - \\dfrac{\\pi}{2}$."
+            },
+            {
+              "id": "2b",
+              "content": "Calculer $\\lim_{x \\to 0^+} F(x)$ et $\\lim_{x \\to +\\infty} F(x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez la formule de 2.a) : $\\sqrt{e^x - 1} \\to 0$ quand $x \\to 0^+$ et $\\sqrt{e^x - 1} \\to +\\infty$ quand $x \\to +\\infty$.",
+              "correction": "\\method Calculer les limites à l'aide de l'expression explicite de 2.a).\n\\step{Quand $x \\to 0^+$, $\\sqrt{e^x - 1} \\to 0$, donc $\\lim_{x \\to 0^+} F(x) = 2\\arctan(0) - \\dfrac{\\pi}{2} = -\\dfrac{\\pi}{2}$.}\n\\step{Quand $x \\to +\\infty$, $\\sqrt{e^x - 1} \\to +\\infty$, donc $\\lim_{x \\to +\\infty} F(x) = 2\\cdot\\dfrac{\\pi}{2} - \\dfrac{\\pi}{2} = \\dfrac{\\pi}{2}$.}\n\\conclusion $\\lim_{x \\to 0^+} F(x) = -\\dfrac{\\pi}{2}$ et $\\lim_{x \\to +\\infty} F(x) = \\dfrac{\\pi}{2}$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Bijection réciproque :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $F$ est une bijection de $I$ vers un intervalle $J$ à déterminer.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "$F$ est continue (car dérivable) et strictement croissante sur $I = ]0, +\\infty[$ ; déduisez $J = ]\\lim_{0^+} F, \\lim_{+\\infty} F[$.",
+              "correction": "\\method Appliquer le théorème de la bijection.\n\\step{$F$ est continue et strictement croissante sur $I = ]0, +\\infty[$, donc elle réalise une bijection de $I$ sur $J = F(]0, +\\infty[) = \\left]\\lim_{x \\to 0^+} F(x),\\; \\lim_{x \\to +\\infty} F(x)\\right[ = \\left]-\\dfrac{\\pi}{2},\\; \\dfrac{\\pi}{2}\\right[$.}\n\\conclusion $F$ est une bijection de $I$ vers $J = \\left]-\\dfrac{\\pi}{2},\\; \\dfrac{\\pi}{2}\\right[$."
+            },
+            {
+              "id": "3b",
+              "content": "Déterminer $F^{-1}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Résolvez $2\\arctan(\\sqrt{e^x - 1}) - \\dfrac{\\pi}{2} = y$ pour $y \\in \\left]-\\dfrac{\\pi}{2}, \\dfrac{\\pi}{2}\\right[$ en isolant $\\sqrt{e^x - 1} = \\tan\\left(\\dfrac{y}{2} + \\dfrac{\\pi}{4}\\right)$, puis utilisez $1 + \\tan^2 \\theta = \\dfrac{1}{\\cos^2 \\theta}$.",
+              "correction": "\\method Résoudre $F(x) = y$ d'inconnue $x \\in I$ pour $y \\in J$.\n\\step{Soit $y \\in \\left]-\\dfrac{\\pi}{2},\\; \\dfrac{\\pi}{2}\\right[$, alors $\\dfrac{y}{2} + \\dfrac{\\pi}{4} \\in \\left]0,\\; \\dfrac{\\pi}{2}\\right[$.}\n\\step{$F(x) = y \\iff \\arctan(\\sqrt{e^x - 1}) = \\dfrac{y}{2} + \\dfrac{\\pi}{4} \\iff \\sqrt{e^x - 1} = \\tan\\left(\\dfrac{y}{2} + \\dfrac{\\pi}{4}\\right) \\iff e^x = 1 + \\tan^2\\left(\\dfrac{y}{2} + \\dfrac{\\pi}{4}\\right) = \\dfrac{1}{\\cos^2\\left(\\frac{y}{2} + \\frac{\\pi}{4}\\right)}$.}\n\\step{Par passage au logarithme, $x = -2\\ln\\left(\\cos\\left(\\dfrac{y}{2} + \\dfrac{\\pi}{4}\\right)\\right) = \\ln\\left(1 + \\tan^2\\left(\\dfrac{y}{2} + \\dfrac{\\pi}{4}\\right)\\right)$.}\n\\conclusion Pour tout $x \\in \\left]-\\dfrac{\\pi}{2},\\; \\dfrac{\\pi}{2}\\right[$, $F^{-1}(x) = -2\\ln\\left(\\cos\\left(\\dfrac{x}{2} + \\dfrac{\\pi}{4}\\right)\\right)$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

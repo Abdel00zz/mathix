@@ -2,8 +2,10 @@
 //! Uses native Mathix lesson.css classes (#les.page-main--lesson, .is-problem-sheet,
 //! .rp, .top, .ls-zone, .ls-intro-zone, details.blk.is-socratic, .bx[data-label], .app-sol).
 
+use maud::{html, PreEscaped};
 use serde_json::{json, Value};
 
+use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, format_class_name, icon};
 use crate::lexicon::CompiledLexicon;
 use crate::math_html::{
@@ -142,6 +144,17 @@ fn block_meta(btype: &str) -> (&'static str, &'static str, bool, bool) {
     }
 }
 
+/// Determines whether a rendered revision block participates in the
+/// "Tout déplier / Tout replier" bulk disclosure control.
+/// `application` exercises are intentionally excluded so students reveal
+/// their solutions individually rather than opening them in bulk.
+pub fn is_bulk_collapsible_block(ctype: &str, has_qst_split: bool, is_revealable: bool) -> bool {
+    if ctype == "application" {
+        return false;
+    }
+    has_qst_split || is_revealable
+}
+
 fn content_to_string(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
@@ -201,13 +214,71 @@ fn format_socratic_lead(prefix: &str) -> String {
     }
 }
 
-pub fn render_revision_view(
+#[derive(Clone, Debug)]
+pub struct StaticRevisionOutput {
+    pub display_title: String,
+    pub plain_title: String,
+    pub subtitle: String,
+    pub excerpt: String,
+    pub minutes: u64,
+    pub is_problem: bool,
+    pub has_lexicon: bool,
+    pub collapsible_count: usize,
+    pub has_collapsible: bool,
+    pub has_blanks: bool,
+    pub toc_items_html: String,
+    pub hero_title_html: String,
+    pub subtitle_html: String,
+    pub sections_html: String,
+    pub lexique_html: String,
+}
+
+fn plain_excerpt(doc: &Value, fallback: &str) -> String {
+    if let Some(sub) = doc["header"]["subtitle"].as_str() {
+        let cleaned = math_engine::analyze::plain_title(sub).trim().to_string();
+        if cleaned.len() >= 24 {
+            return truncate_excerpt(&cleaned, 158);
+        }
+    }
+    if let Some(sections) = doc["sections"].as_array() {
+        for sec in sections {
+            if let Some(blocks) = sec["blocks"].as_array() {
+                for blk in blocks {
+                    let raw = content_to_string(&blk["content"]);
+                    let cleaned = math_engine::analyze::plain_title(&raw);
+                    let compact: String = cleaned.split_whitespace().collect::<Vec<_>>().join(" ");
+                    if compact.len() >= 30 {
+                        return truncate_excerpt(&compact, 158);
+                    }
+                }
+            }
+        }
+    }
+    truncate_excerpt(fallback, 158)
+}
+
+fn truncate_excerpt(text: &str, max_chars: usize) -> String {
+    let trimmed = text.trim();
+    if trimmed.chars().count() <= max_chars {
+        return trimmed.to_string();
+    }
+    let mut out: String = trimmed.chars().take(max_chars.saturating_sub(1)).collect();
+    if let Some(idx) = out.rfind(' ') {
+        if idx > max_chars / 2 {
+            out.truncate(idx);
+        }
+    }
+    out.push('…');
+    out
+}
+
+fn render_revision_core(
     doc: &Value,
     st: &RevisionState,
-    store: &Store,
-    is_dark: bool,
+    is_ar: bool,
     root_prefix: &str,
-) -> String {
+    is_static: bool,
+) -> StaticRevisionOutput {
     let is_problem = st.chapter_id == "problemes"
         || st.path.contains("/problemes/")
         || doc["header"]["category"].as_str() == Some("probleme");
@@ -237,6 +308,7 @@ pub fn render_revision_view(
     let rm = math_engine::socratic::compute_reading_metrics(&corpus);
     let minutes = rm["minutes"].as_u64().unwrap_or(5);
     let lexicon = CompiledLexicon::from_doc(doc);
+    let has_lexicon = lexicon.is_some();
     let hl = |html: String| -> String {
         match lexicon.as_ref() {
             Some(lex) => lex.highlight_html(&html),
@@ -244,11 +316,13 @@ pub fn render_revision_view(
         }
     };
 
+    let open_all = is_static || st.all_open;
     let mut toc_items = String::new();
     let mut sections_html = String::new();
     let mut type_counters: std::collections::BTreeMap<&'static str, usize> = std::collections::BTreeMap::new();
     let mut global_blk_idx = 0usize;
     let mut letter_idx = 0usize;
+    let mut collapsible_count = 0usize;
 
     for (si, sec) in sections.iter().enumerate() {
         let sec_id = format!("sec-{si}");
@@ -266,10 +340,18 @@ pub fn render_revision_view(
         let ltr = if !sec_title.is_empty() {
             let l = section_letter(letter_idx);
             letter_idx += 1;
-            toc_items.push_str(&format!(
-                r##"<button type="button" data-action="rev-jump" data-target="#{sec_id}"><b>{l}</b><span>{}</span></button>"##,
-                render_inline_title(sec_title)
-            ));
+            if is_static {
+                toc_items.push_str(&format!(
+                    r##"<a class="static-toc-link" href="#{sec_id}"><b>{l}</b><span>{}</span></a>"##,
+                    render_inline_title(sec_title)
+                ));
+            } else {
+                toc_items.push_str(&format!(
+                    r##"<button type="button" {} data-target="#{sec_id}"><b>{l}</b><span>{}</span></button>"##,
+                    data_action(Action::RevJump),
+                    render_inline_title(sec_title)
+                ));
+            }
             Some(l)
         } else {
             None
@@ -340,6 +422,10 @@ pub fn render_revision_view(
                     </div>"##
                 ));
             } else if let Some((stmt, corr)) = qst_split {
+                let bulk_eligible = is_bulk_collapsible_block(&ctype, true, is_revealable);
+                if bulk_eligible {
+                    collapsible_count += 1;
+                }
                 let lead_m = media_by_anchor(media, "lead", "application");
                 let content_m = media_by_anchor(media, "content", "application");
                 let stmt_html = hl(wrap_with_media(
@@ -358,28 +444,38 @@ pub fn render_revision_view(
                     &base_dir,
                     root_prefix,
                 ));
-                let open_attr = if st.all_open { " open" } else { "" };
+                let exclude_attr = if bulk_eligible { "" } else { r#" data-bulk-exclude="1""# };
+                let open_attr = if open_all && (is_static || bulk_eligible) { " open" } else { "" };
+                let focus_tools = if is_static {
+                    String::new()
+                } else {
+                    format!(
+                        r##"<div class="blk-tools"><button type="button" class="ib blk-focus-btn no-print" {} data-blk-idx="{global_blk_idx}" title="Mode Focus étape par étape" aria-label="Mode Focus">{}</button></div>"##,
+                        data_action(Action::RevFocus),
+                        icon("expand", 14, ""),
+                    )
+                };
                 blocks_html.push_str(&format!(
                     r##"<div class="blk" data-k="{kind_code}" data-t="{ctype}" data-blk-idx="{global_blk_idx}">
                       <div class="bh">
                         <span class="bt">{base_label}{num_suffix}</span>
-                        <div class="blk-tools">
-                          <button type="button" class="ib blk-focus-btn no-print" data-action="rev-focus" data-blk-idx="{global_blk_idx}" title="Mode Focus étape par étape" aria-label="Mode Focus">{ico_exp}</button>
-                        </div>
+                        {focus_tools}
                       </div>
                       <div class="bx">
                         <div>{stmt_html}</div>
-                        <details class="app-sol"{open_attr}>
+                        <details class="app-sol"{exclude_attr}{open_attr}>
                           <summary class="app-sol-summary"><span class="app-sol-pill">Résolvons l’exercice</span></summary>
                           <div class="app-correction-panel sol-bx">
                             <div class="app-steps-list">{corr_html}</div>
                           </div>
                         </details>
                       </div>
-                    </div>"##,
-                    ico_exp = icon("expand", 14, ""),
+                    </div>"##
                 ));
             } else if is_revealable {
+                if is_bulk_collapsible_block(&ctype, false, true) {
+                    collapsible_count += 1;
+                }
                 let (prefix, focus) = if !blk_title.is_empty() {
                     math_engine::socratic::split_socratic_focus(blk_title)
                 } else {
@@ -408,7 +504,7 @@ pub fn render_revision_view(
                 };
                 let rem_media = without_anchor(media, "item");
                 let wrapped = hl(wrap_with_media(&rem_media, &inner_body, "revision", "default", &base_dir, root_prefix));
-                let open_attr = if st.all_open { " open" } else { "" };
+                let open_attr = if open_all { " open" } else { "" };
                 let bx_label = if base_label.is_empty() {
                     String::new()
                 } else {
@@ -420,6 +516,15 @@ pub fn render_revision_view(
                 } else {
                     ""
                 };
+                let focus_row = if is_static {
+                    String::new()
+                } else {
+                    format!(
+                        r##"<div class="blk-focus-row no-print"><button type="button" class="blk-focus-chip" {} data-blk-idx="{global_blk_idx}" title="Ouvrir ce bloc en mode Focus">{}<span>Mode Focus</span></button></div>"##,
+                        data_action(Action::RevFocus),
+                        icon("expand", 13, ""),
+                    )
+                };
                 blocks_html.push_str(&format!(
                     r##"<details class="blk is-socratic" data-k="{kind_code}" data-t="{ctype}" data-blk-idx="{global_blk_idx}"{open_attr}>
                       <summary>
@@ -427,21 +532,20 @@ pub fn render_revision_view(
                       </summary>
                       <div class="bx"{bx_label}>
                         {wrapped}
-                        <div class="blk-focus-row no-print">
-                          <button type="button" class="blk-focus-chip" data-action="rev-focus" data-blk-idx="{global_blk_idx}" title="Ouvrir ce bloc en mode Focus">{ico_exp}<span>Mode Focus</span></button>
-                        </div>
+                        {focus_row}
                       </div>
-                    </details>"##,
-                    ico_exp = icon("expand", 13, ""),
+                    </details>"##
                 ));
-            } else if ctype == "remark" {
+            } else if ctype == "remark" && !is_static {
                 blocks_html.push_str(&format!(
-                    r##"<div class="blk is-warn-trigger is-remark-trigger no-print" data-k="r" data-t="remark" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn is-remark" data-action="rev-focus" data-blk-idx="{global_blk_idx}" title="Ouvrir la remarque en mode Focus" aria-label="Remarque — Ouvrir en mode Focus">{ico_remark}<span class="bt remark-label">{base_label}</span></button></div>"##,
+                    r##"<div class="blk is-warn-trigger is-remark-trigger no-print" data-k="r" data-t="remark" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn is-remark" {act_focus} data-blk-idx="{global_blk_idx}" title="Ouvrir la remarque en mode Focus" aria-label="Remarque — Ouvrir en mode Focus">{ico_remark}<span class="bt remark-label">{base_label}</span></button></div>"##,
+                    act_focus = data_action(Action::RevFocus),
                     ico_remark = icon("sparkles", 15, "warn-ico remark-ico"),
                 ));
-            } else if ctype == "warning" {
+            } else if ctype == "warning" && !is_static {
                 blocks_html.push_str(&format!(
-                    r##"<div class="blk is-warn-trigger no-print" data-k="a" data-t="warning" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn" data-action="rev-focus" data-blk-idx="{global_blk_idx}" title="Ouvrir le point de vigilance en mode Focus" aria-label="Attention — Ouvrir en mode Focus">{ico_warn}<span class="bt">{base_label}</span></button></div>"##,
+                    r##"<div class="blk is-warn-trigger no-print" data-k="a" data-t="warning" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn" {act_focus} data-blk-idx="{global_blk_idx}" title="Ouvrir le point de vigilance en mode Focus" aria-label="Attention — Ouvrir en mode Focus">{ico_warn}<span class="bt">{base_label}</span></button></div>"##,
+                    act_focus = data_action(Action::RevFocus),
                     ico_warn = icon("warning", 15, "warn-ico"),
                 ));
             } else {
@@ -499,7 +603,6 @@ pub fn render_revision_view(
         }
     }
 
-    let is_ar = store.is_ar();
     // Lexique bilingue FR/AR (if present)
     let lexique_html = if let Some(lex) = doc.get("lexique").or_else(|| doc.get("glossary")).and_then(Value::as_array) {
         if !lex.is_empty() {
@@ -541,6 +644,75 @@ pub fn render_revision_view(
     } else {
         String::new()
     };
+
+    let hero_title_html = format_hero_title(&display_title, is_problem);
+    let subtitle_html = if subtitle.is_empty() {
+        String::new()
+    } else {
+        format!(r##"<p class="sub" style="margin-top:8px">{}</p>"##, render_inline_title(subtitle))
+    };
+    let excerpt = plain_excerpt(doc, &plain_title);
+
+    let has_collapsible = collapsible_count > 0;
+    let has_blanks = sections_html.contains("math-blank");
+
+    StaticRevisionOutput {
+        display_title,
+        plain_title,
+        subtitle: subtitle.to_string(),
+        excerpt,
+        minutes,
+        is_problem,
+        has_lexicon,
+        collapsible_count,
+        has_collapsible,
+        has_blanks,
+        toc_items_html: toc_items,
+        hero_title_html,
+        subtitle_html,
+        sections_html,
+        lexique_html,
+    }
+}
+
+/// Renders a revision document into static SEO-indexable HTML fragments, reusing
+/// the exact same native Rust lesson renderer as the live SPA.
+pub fn render_revision_static_article(
+    doc: &Value,
+    class_id: &str,
+    chapter_id: &str,
+    path: &str,
+    root_prefix: &str,
+) -> StaticRevisionOutput {
+    let st = RevisionState {
+        class_id: class_id.to_string(),
+        chapter_id: chapter_id.to_string(),
+        path: path.to_string(),
+        all_open: true,
+        ..RevisionState::default()
+    };
+    render_revision_core(doc, &st, false, root_prefix, true)
+}
+
+pub fn render_revision_view(
+    doc: &Value,
+    st: &RevisionState,
+    store: &Store,
+    is_dark: bool,
+    root_prefix: &str,
+) -> String {
+    let is_ar = store.is_ar();
+    let core = render_revision_core(doc, st, is_ar, root_prefix, false);
+    let is_problem = core.is_problem;
+    let display_title = core.display_title;
+    let plain_title = core.plain_title;
+    let minutes = core.minutes;
+    let toc_items = core.toc_items_html;
+    let sections_html = core.sections_html;
+    let lexique_html = core.lexique_html;
+    let hero_title = core.hero_title_html;
+    let sub_html = core.subtitle_html;
+    let has_lexicon = core.has_lexicon;
 
     let toc_lbl = if is_ar { "الفهرس" } else { "Sommaire" };
     let app_lbl = if is_ar { "المظهر" } else { "Apparence" };
@@ -592,7 +764,44 @@ pub fn render_revision_view(
     if is_problem { page_cls.push_str(" is-problem-sheet"); }
     if st.all_blanks { page_cls.push_str(" reveal-all-blanks"); }
     let paper_attr = if st.seyes && !is_problem { "seyes" } else { "plain" };
-    let lex_ready_attr = if lexicon.is_some() { r#" data-lex-ready="1""# } else { "" };
+    let lex_ready_attr = if has_lexicon { r#" data-lex-ready="1""# } else { "" };
+
+    let toggle_all_btn = if core.has_collapsible {
+        let open_lbl = if is_ar {
+            if st.all_open { "طي الكل" } else { "توسيع الكل" }
+        } else if st.all_open {
+            "Tout replier"
+        } else {
+            "Tout déplier"
+        };
+        html! {
+            button type="button" class="les-menu__item ar-auto" data-action=(Action::RevToggleAll.as_str()) {
+                (PreEscaped(icon("eye", 15, "")))
+                span { (open_lbl) }
+            }
+        }
+        .into_string()
+    } else {
+        String::new()
+    };
+    let toggle_blanks_btn = if !topo.blanks.is_empty() || core.has_blanks {
+        let blank_lbl = if is_ar {
+            if st.all_blanks { "إخفاء الفراغات" } else { "إظهار الفراغات" }
+        } else if st.all_blanks {
+            "Masquer les blancs"
+        } else {
+            "Révéler les blancs"
+        };
+        html! {
+            button type="button" class="les-menu__item ar-auto" data-action=(Action::RevToggleBlanks.as_str()) {
+                (PreEscaped(icon("sparkles", 15, "")))
+                span { (blank_lbl) }
+            }
+        }
+        .into_string()
+    } else {
+        String::new()
+    };
 
     format!(
         r##"<div class="rp no-print" data-brain="1" data-stage="{stage_attr}" style="--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{rev_pct}" aria-label="{pct_tip}"><i id="les-prog"></i></div>
@@ -622,26 +831,26 @@ pub fn render_revision_view(
               <span class="les-menu__state ar-auto" id="les-theme-state">{th_state}</span>
             </div>
             <div class="les-theme-seg" id="les-theme-seg" role="radiogroup" aria-label="{app_lbl}" style="--seg-idx:{seg_idx}">
-              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_l}" data-action="rev-theme" data-les-theme="light" aria-checked="{th_l}">{th_l_lbl}</button>
-              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_d}" data-action="rev-theme" data-les-theme="dark" aria-checked="{th_d}">{th_d_lbl}</button>
-              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_a}" data-action="rev-theme" data-les-theme="auto" aria-checked="{th_a}">{th_a_lbl}</button>
+              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_l}" {act_theme} data-les-theme="light" aria-checked="{th_l}">{th_l_lbl}</button>
+              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_d}" {act_theme} data-les-theme="dark" aria-checked="{th_d}">{th_d_lbl}</button>
+              <button type="button" role="radio" class="les-theme-opt ar-auto{cls_a}" {act_theme} data-les-theme="auto" aria-checked="{th_a}">{th_a_lbl}</button>
             </div>
             <div class="les-menu__row">
               <span class="les-menu__row-meta">{ico_grid}<span class="les-menu__row-txt"><span class="les-menu__lbl ar-auto">{seyes_lbl}</span><span class="les-menu__hint ar-auto">{seyes_hint}</span></span></span>
-              <button type="button" class="les-switch" role="switch" data-action="rev-seyes" aria-checked="{seyes}" aria-label="{seyes_lbl}"></button>
+              <button type="button" class="les-switch" role="switch" {act_seyes} aria-checked="{seyes}" aria-label="{seyes_lbl}"></button>
             </div>
             <div class="les-menu__zoom">
               <span class="les-menu__lbl ar-auto">{zoom_lbl}</span>
               <div class="les-menu__stepper">
-                <button type="button" id="btn-zoom-out" data-action="rev-zoom" data-delta="-10" aria-label="A-">A-</button>
+                <button type="button" id="btn-zoom-out" {act_zoom} data-delta="-10" aria-label="A-">A-</button>
                 <span id="les-zoom-val">{zoom}%</span>
-                <button type="button" id="btn-zoom-in" data-action="rev-zoom" data-delta="10" aria-label="A+">A+</button>
+                <button type="button" id="btn-zoom-in" {act_zoom} data-delta="10" aria-label="A+">A+</button>
               </div>
             </div>
             <hr class="les-menu__sep" />
-            <button type="button" class="les-menu__item ar-auto" data-action="rev-toggle-all">{ico_eye}<span>{open_lbl}</span></button>
-            <button type="button" class="les-menu__item ar-auto" data-action="rev-toggle-blanks">{ico_sp}<span>{blank_lbl}</span></button>
-            <button type="button" class="les-menu__item ar-auto" data-action="rev-print">{ico_pr}<span>{print_lbl}</span></button>
+            {toggle_all_btn}
+            {toggle_blanks_btn}
+            <button type="button" class="les-menu__item ar-auto" {act_print}>{ico_pr}<span>{print_lbl}</span></button>
           </div>
 
           <header class="revision-hero">
@@ -654,17 +863,21 @@ pub fn render_revision_view(
 
           <footer class="les-footer no-print">
             <div class="row" style="margin-bottom:10px">
-              <button type="button" class="btn primary ar-auto" data-action="rev-mark-done">{ico_chk} {done_btn_lbl}</button>
+              <button type="button" class="btn primary ar-auto" {act_done}>{ico_chk} {done_btn_lbl}</button>
               <a class="btn ar-auto" href="{back_href}">{back_prog_lbl}</a>
             </div>
             <p class="les-footer__meta ar-auto">{cls_name} · ~{minutes} {read_min_lbl}</p>
           </footer>
           <button type="button" class="les-top-fab no-print" id="les-top-fab" aria-label="Haut de page" title="Haut de page">{ico_up}</button>
         </main>"##,
+        act_theme = data_action(Action::RevTheme),
+        act_seyes = data_action(Action::RevSeyes),
+        act_zoom = data_action(Action::RevZoom),
+        act_print = data_action(Action::RevPrint),
+        act_done = data_action(Action::RevMarkDone),
         zoom = st.zoom,
         ico_back = icon("chevron-left", 18, ""),
         title_inline = render_inline_title(&display_title),
-        hero_title = format_hero_title(&display_title, is_problem),
         toc_btn = if !toc_items.is_empty() {
             format!(r##"<button type="button" class="ib" id="les-toc-btn" popovertarget="toc" aria-label="Sommaire" title="Sommaire">{}</button>"##, icon("list", 17, ""))
         } else {
@@ -680,16 +893,11 @@ pub fn render_revision_view(
         cls_a = if th == "auto" { " is-active" } else { "" },
         seyes = st.seyes,
         ico_grid = icon("grid", 15, ""),
-        ico_eye = icon("eye", 15, ""),
-        ico_sp = icon("sparkles", 15, ""),
         ico_pr = icon("print", 15, ""),
         ico_chk = icon("circle-check", 16, ""),
         ico_up = icon("arrow-up", 18, ""),
-        open_lbl = if st.all_open { "Tout replier" } else { "Tout déplier" },
-        blank_lbl = if st.all_blanks { "Masquer les blancs" } else { "Révéler les blancs" },
         cls_name = esc(&format_class_name(&st.class_id)),
         plain_attr = esc_attr(&plain_title),
-        sub_html = if subtitle.is_empty() { String::new() } else { format!(r##"<p class="sub" style="margin-top:8px">{}</p>"##, render_inline_title(subtitle)) },
     )
 }
 
@@ -1037,7 +1245,8 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
             ("Étape par étape", "sliders", " is-active")
         };
         format!(
-            r##"<button type="button" class="focus-pill-btn{active_cls}" data-action="focus-toggle-mode" title="Basculer entre l’affichage étape par étape et la vue complète (V)">{ico}<span>{lbl}</span></button>"##,
+            r##"<button type="button" class="focus-pill-btn{active_cls}" {} title="Basculer entre l’affichage étape par étape et la vue complète (V)">{ico}<span>{lbl}</span></button>"##,
+            data_action(Action::FocusToggleMode),
             ico = icon(ico_name, 13, ""),
         )
     } else {
@@ -1050,7 +1259,8 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
         let next_blk = nav_pos.and_then(|p| st.focus_nav.get(p + 1));
         let prev_btn = match prev_blk {
             Some(b) => format!(
-                r##"<button type="button" class="ib focus-blk-nav" data-action="focus-nav-block" data-blk-idx="{}" title="Bloc précédent : {}" aria-label="Bloc précédent : {}">{}</button>"##,
+                r##"<button type="button" class="ib focus-blk-nav" {} data-blk-idx="{}" title="Bloc précédent : {}" aria-label="Bloc précédent : {}">{}</button>"##,
+                data_action(Action::FocusNavBlock),
                 b.blk_idx,
                 esc_attr(&b.label),
                 esc_attr(&b.label),
@@ -1063,7 +1273,8 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
         };
         let next_btn = match next_blk {
             Some(b) => format!(
-                r##"<button type="button" class="ib focus-blk-nav" data-action="focus-nav-block" data-blk-idx="{}" title="Bloc suivant : {}" aria-label="Bloc suivant : {}">{}</button>"##,
+                r##"<button type="button" class="ib focus-blk-nav" {} data-blk-idx="{}" title="Bloc suivant : {}" aria-label="Bloc suivant : {}">{}</button>"##,
+                data_action(Action::FocusNavBlock),
                 b.blk_idx,
                 esc_attr(&b.label),
                 esc_attr(&b.label),
@@ -1106,9 +1317,12 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
             "focus-step-unit focus-step-hidden"
         };
         let hidden_attrs = if is_step_mode && i > cur {
-            r##" data-action="focus-next" role="button" tabindex="0" title="Cliquez pour révéler l’étape suivante" aria-label="Révéler l’étape suivante""##
+            format!(
+                r##" {} role="button" tabindex="0" title="Cliquez pour révéler l’étape suivante" aria-label="Révéler l’étape suivante""##,
+                data_action(Action::FocusNext),
+            )
         } else {
-            ""
+            String::new()
         };
         let step_num = if total > 1 {
             format!(r##"<span class="focus-step-idx" aria-hidden="true">{:02}</span>"##, i + 1)
@@ -1145,7 +1359,8 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
                     "focus-dot"
                 };
                 format!(
-                    r##"<button type="button" class="{cls}" data-action="focus-goto" data-idx="{i}" aria-label="Aller à l’étape {}"></button>"##,
+                    r##"<button type="button" class="{cls}" {} data-idx="{i}" aria-label="Aller à l’étape {}"></button>"##,
+                    data_action(Action::FocusGoto),
                     i + 1
                 )
             })
@@ -1171,36 +1386,47 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
 
     let controls_html = if is_step_mode {
         let prev_btn = format!(
-            r##"<button type="button" class="btn sm focus-nav-btn" data-action="focus-prev"{}>← Précédent</button>"##,
+            r##"<button type="button" class="btn sm focus-nav-btn" {}{}>← Précédent</button>"##,
+            data_action(Action::FocusPrev),
             if cur == 0 { " disabled" } else { "" }
         );
         if cur + 1 < total {
             format!(
-                r##"{prev_btn}<button type="button" class="btn primary sm focus-next-btn" data-action="focus-next">Étape suivante →</button>"##
+                r##"{prev_btn}<button type="button" class="btn primary sm focus-next-btn" {}>Étape suivante →</button>"##,
+                data_action(Action::FocusNext),
             )
         } else {
-            let restart = r##"<button type="button" class="btn sm focus-ghost-btn" data-action="focus-goto" data-idx="0" title="Reprendre depuis l’étape 1">Recommencer</button>"##;
+            let restart = format!(
+                r##"<button type="button" class="btn sm focus-ghost-btn" {} data-idx="0" title="Reprendre depuis l’étape 1">Recommencer</button>"##,
+                data_action(Action::FocusGoto),
+            );
             let next_or_close = match nav_pos.and_then(|p| st.focus_nav.get(p + 1)) {
                 Some(nb) => format!(
-                    r##"<button type="button" class="btn primary sm focus-next-btn" data-action="focus-nav-block" data-blk-idx="{}" title="Passer à : {}">Bloc suivant →</button>"##,
+                    r##"<button type="button" class="btn primary sm focus-next-btn" {} data-blk-idx="{}" title="Passer à : {}">Bloc suivant →</button>"##,
+                    data_action(Action::FocusNavBlock),
                     nb.blk_idx,
                     esc_attr(&nb.label)
                 ),
-                None => r##"<button type="button" class="btn primary sm focus-next-btn" data-action="focus-close">Terminer</button>"##.to_string(),
+                None => format!(
+                    r##"<button type="button" class="btn primary sm focus-next-btn" {}>Terminer</button>"##,
+                    data_action(Action::FocusClose),
+                ),
             };
             format!("{prev_btn}{restart}{next_or_close}")
         }
     } else {
         let next_blk_btn = match nav_pos.and_then(|p| st.focus_nav.get(p + 1)) {
             Some(nb) => format!(
-                r##"<button type="button" class="btn sm focus-nav-btn" data-action="focus-nav-block" data-blk-idx="{}">{} →</button>"##,
+                r##"<button type="button" class="btn sm focus-nav-btn" {} data-blk-idx="{}">{} →</button>"##,
+                data_action(Action::FocusNavBlock),
                 nb.blk_idx,
                 esc(&nb.label)
             ),
             None => String::new(),
         };
         format!(
-            r##"{next_blk_btn}<button type="button" class="btn primary sm focus-next-btn" data-action="focus-close">Fermer</button>"##
+            r##"{next_blk_btn}<button type="button" class="btn primary sm focus-next-btn" {}>Fermer</button>"##,
+            data_action(Action::FocusClose),
         )
     };
 
@@ -1214,7 +1440,7 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
             <div class="focus-dlg__head-actions">
               {mode_toggle_btn}
               {block_nav_btns}
-              <button type="button" class="ib focus-close-btn" data-action="focus-close" aria-label="Fermer le mode Focus" title="Fermer (Échap)">{ico_x}</button>
+              <button type="button" class="ib focus-close-btn" {act_focus_close} aria-label="Fermer le mode Focus" title="Fermer (Échap)">{ico_x}</button>
             </div>
           </header>
           <div class="focus-dlg__body{stepping_cls}">
@@ -1226,6 +1452,7 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
             {foot_meta}
             <div class="focus-foot-controls">{controls_html}</div>
           </footer>"##,
+        act_focus_close = data_action(Action::FocusClose),
         kind_attr = esc_attr(kind),
         ctype_attr = esc_attr(&st.focus_ctype),
         badge = esc(&st.focus_badge),
@@ -1234,4 +1461,96 @@ pub fn render_focus_dialog(st: &RevisionState) -> String {
         focus_blk_idx = st.focus_blk_idx,
         extra_html = st.focus_extra_html,
     )
+}
+
+#[cfg(test)]
+mod smart_menu_tests {
+    use super::*;
+
+    fn mk_state() -> RevisionState {
+        RevisionState {
+            class_id: "2eme-bac-sc-math".into(),
+            chapter_id: "suites-numeriques".into(),
+            path: "data/2eme-bac-sc-math/suites-numeriques/revisions/test.json".into(),
+            ..RevisionState::default()
+        }
+    }
+
+    #[test]
+    fn hides_toggle_all_and_blanks_when_sheet_has_nothing_to_expand() {
+        let doc = json!({
+            "header": { "title": "Fiche simple" },
+            "sections": [{
+                "title": "Introduction",
+                "blocks": [
+                    { "type": "intro", "content": "Un rappel rapide sans accordéon." },
+                    { "type": "example", "content": "Exemple direct sans commande qst : $u_n = n+1$." },
+                    { "type": "remark", "content": "Une remarque ouverte en mode Focus." }
+                ]
+            }]
+        });
+        let html = render_revision_view(&doc, &mk_state(), &Store::new(), false, "");
+        assert!(!html.contains(&data_action(Action::RevToggleAll)), "Tout déplier must be hidden when no <details> exist");
+        assert!(!html.contains("Tout déplier"));
+        assert!(!html.contains(&data_action(Action::RevToggleBlanks)), "Révéler les blancs must be hidden when no blanks exist");
+        assert!(html.contains(&data_action(Action::RevPrint)), "Print action must remain available");
+    }
+
+    #[test]
+    fn bulk_collapsible_helper_excludes_application_blocks() {
+        assert!(!is_bulk_collapsible_block("application", true, false));
+        assert!(!is_bulk_collapsible_block("application", false, false));
+        assert!(is_bulk_collapsible_block("example", true, false));
+        assert!(!is_bulk_collapsible_block("example", false, false));
+        assert!(is_bulk_collapsible_block("definition", false, true));
+        assert!(is_bulk_collapsible_block("theorem", false, true));
+        assert!(!is_bulk_collapsible_block("intro", false, false));
+        assert!(!is_bulk_collapsible_block("remark", false, false));
+    }
+
+    #[test]
+    fn hides_toggle_all_when_only_application_qst_blocks_exist() {
+        let doc = json!({
+            "header": { "title": "Fiche avec applications uniquement" },
+            "sections": [{
+                "title": "Applications",
+                "blocks": [
+                    { "type": "intro", "content": "Un peu de contexte." },
+                    { "type": "application", "content": "\\qst{Calculer $2+2$.} On trouve $4$." },
+                    { "type": "exercice", "content": "\\question{Calculer $3+3$.} On trouve $6$." }
+                ]
+            }]
+        });
+        let mut st = mk_state();
+        st.all_open = true;
+        let html = render_revision_view(&doc, &st, &Store::new(), false, "");
+        assert!(html.contains(r#"<details class="app-sol" data-bulk-exclude="1">"#));
+        assert!(!html.contains(r#"<details class="app-sol" data-bulk-exclude="1" open>"#), "application solutions must stay closed during bulk open");
+        assert!(!html.contains(&data_action(Action::RevToggleAll)), "Tout déplier must NOT appear when only application blocks are collapsible");
+        assert!(!html.contains("Tout déplier"));
+        assert!(!html.contains("Tout replier"));
+    }
+
+    #[test]
+    fn shows_toggle_all_for_non_application_collapsible_blocks_while_excluding_applications() {
+        let doc = json!({
+            "header": { "title": "Fiche mixte" },
+            "sections": [{
+                "title": "Cours et applications",
+                "blocks": [
+                    { "type": "definition", "title": "Suite bornée ?", "content": "Il existe $M$ tel que \\blank{$|u_n| \\le M$}." },
+                    { "type": "example", "content": "\\qst{Calculer $u_1$.} On trouve $u_1=2$." },
+                    { "type": "application", "content": "\\qst{Calculer $u_2$.} On trouve $u_2=4$." }
+                ]
+            }]
+        });
+        let mut st = mk_state();
+        st.all_open = true;
+        let html = render_revision_view(&doc, &st, &Store::new(), false, "");
+        assert!(html.contains(r#"<details class="blk is-socratic" data-k="d" data-t="definition" data-blk-idx="1" open>"#));
+        assert!(html.contains(r#"<details class="app-sol" open>"#), "example qst block participates in bulk open");
+        assert!(html.contains(r#"<details class="app-sol" data-bulk-exclude="1">"#), "application qst block is excluded from bulk open");
+        assert!(html.contains(&data_action(Action::RevToggleAll)));
+        assert!(html.contains(&data_action(Action::RevToggleBlanks)));
+    }
 }

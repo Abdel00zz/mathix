@@ -1,0 +1,545 @@
+{
+  "id": "nat-sm-2020-n",
+  "title": "Examen National 2020 — Session Normale",
+  "type": "national",
+  "year": 2020,
+  "session": "normale",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2020n-ex1",
+      "number": 1,
+      "optional": true,
+      "theme": "arithmetique",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Arithmétique (au choix avec l'Ex. 2) — Équation diophantienne 7x^3 - 13y = 5 et petit théorème de Fermat",
+      "context": "On considère dans $\\mathbb{Z} \\times \\mathbb{Z}$ l'équation $(D) : 7x^3 - 13y = 5$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Soit $(x, y) \\in \\mathbb{Z}^2$ une solution de $(D)$.",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $x$ et $13$ sont premiers entre eux.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "$13$ étant premier, supposez par l'absurde que $13$ divise $x$ et regardez ce que devient l'égalité $7x^3 - 13y = 5$.",
+              "correction": "\\method Raisonner par l'absurde en utilisant le fait que $13$ est premier.\n\\step{Si $13$ divisait $x$, alors $13$ diviserait $7x^3 - 13y = 5$, ce qui est impossible car $0 < 5 < 13$.}\n\\step{Comme $13$ est premier et ne divise pas $x$, on a $\\gcd(x, 13) = 1$.}\n\\conclusion $x$ et $13$ sont premiers entre eux."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire que $x^{12} \\equiv 1 \\pmod{13}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez directement le petit théorème de Fermat avec le nombre premier $p = 13$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat.\n\\step{$13$ est premier et $13 \\nmid x$ d'après 1.a), donc $x^{13-1} \\equiv 1 \\pmod{13}$.}\n\\conclusion On obtient bien $x^{12} \\equiv 1 \\pmod{13}$."
+            },
+            {
+              "id": "1c",
+              "content": "Montrer que $x^3 \\equiv 10 \\pmod{13}$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Réduisez $(D)$ modulo $13$ puis multipliez la congruence $7x^3 \\equiv 5 \\pmod{13}$ par l'inverse de $7$ modulo $13$ (remarquez que $2 \\times 7 = 14 \\equiv 1 \\pmod{13}$).",
+              "correction": "\\method Utiliser l'inverse de $7$ modulo $13$.\n\\step{Comme $7x^3 - 13y = 5$, on a $7x^3 \\equiv 5 \\pmod{13}$.}\n\\step{Or $2 \\times 7 = 14 \\equiv 1 \\pmod{13}$ ; en multipliant par $2$, on trouve $x^3 \\equiv 10 \\pmod{13}$.}\n\\conclusion On a $x^3 \\equiv 10 \\pmod{13}$."
+            },
+            {
+              "id": "1d",
+              "content": "En déduire que $x^{12} \\equiv 3 \\pmod{13}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Élevez $x^3 \\equiv 10 \\equiv -3 \\pmod{13}$ à la puissance $4$.",
+              "correction": "\\method Élever la congruence précédente à la puissance $4$.\n\\step{On a $x^3 \\equiv 10 \\equiv -3 \\pmod{13}$, donc $x^{12} = (x^3)^4 \\equiv (-3)^4 = 81 \\pmod{13}$.}\n\\step{Comme $81 = 6 \\times 13 + 3$, on obtient $x^{12} \\equiv 3 \\pmod{13}$.}\n\\conclusion $x^{12} \\equiv 3 \\pmod{13}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Déduire que l'équation $(D)$ n'admet pas de solution dans $\\mathbb{Z} \\times \\mathbb{Z}$.",
+          "bareme": 1,
+          "points": 1,
+          "hint": "Confrontez les deux congruences obtenues pour $x^{12}$ modulo $13$ en 1.b) et 1.d).",
+          "correction": "\\method Conclure par contradiction à l'aide des questions précédentes.\n\\step{Si $(x, y) \\in \\mathbb{Z}^2$ était solution de $(D)$, on aurait à la fois $x^{12} \\equiv 1 \\pmod{13}$ et $x^{12} \\equiv 3 \\pmod{13}$, d'où $1 \\equiv 3 \\pmod{13}$, c'est-à-dire $13 \\mid 2$, ce qui est absurde.}\n\\conclusion L'équation $(D)$ n'admet aucune solution dans $\\mathbb{Z} \\times \\mathbb{Z}$."
+        }
+      ]
+    },
+    {
+      "id": "natsm2020n-ex2",
+      "number": 2,
+      "optional": true,
+      "theme": "algebre",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Structures algébriques (au choix avec l'Ex. 1) — Sous-groupe multiplicatif de M_2(ℝ) et homomorphisme",
+      "context": "Dans $(\\mathcal{M}_2(\\mathbb{R}), +, \\times)$, on considère $E = \\left\\{ \\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix} \\;\\middle/\\; x \\in \\mathbb{R}, \\; y \\in \\mathbb{R}^* \\right\\}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Étude de l'ensemble $E$ pour la multiplication matricielle :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $E$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $\\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix}\\begin{pmatrix} 1 & x' \\\\ 0 & y' \\end{pmatrix}$ et vérifiez que $yy' \\neq 0$.",
+              "correction": "\\method Effectuer le produit de deux matrices quelconques de $E$.\n\\step{Soient $A = \\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix} \\in E$ et $B = \\begin{pmatrix} 1 & x' \\\\ 0 & y' \\end{pmatrix} \\in E$, avec $x, x' \\in \\mathbb{R}$ et $y, y' \\in \\mathbb{R}^*$.}\n\\step{$AB = \\begin{pmatrix} 1 & x' + xy' \\\\ 0 & yy' \\end{pmatrix}$. Comme $x' + xy' \\in \\mathbb{R}$ et $yy' \\in \\mathbb{R}^*$, on a $AB \\in E$.}\n\\conclusion $E$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que la multiplication n'est pas commutative dans $E$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Exhibez deux matrices simples de $E$, par exemple $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 2 \\end{pmatrix}$ et $B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$, puis comparez $AB$ et $BA$.",
+              "correction": "\\method Donner un contre-exemple explicite dans $E$.\n\\step{Posons $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 2 \\end{pmatrix} \\in E$ et $B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix} \\in E$.}\n\\step{$AB = \\begin{pmatrix} 1 & 2 \\\\ 0 & 2 \\end{pmatrix}$ tandis que $BA = \\begin{pmatrix} 1 & 3 \\\\ 0 & 2 \\end{pmatrix}$, donc $AB \\neq BA$.}\n\\conclusion La multiplication n'est pas commutative dans $E$."
+            },
+            {
+              "id": "1c",
+              "content": "Vérifier que $\\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix} \\begin{pmatrix} 1 & -\\dfrac{x}{y} \\\\ 0 & \\dfrac{1}{y} \\end{pmatrix} = \\begin{pmatrix} 1 & -\\dfrac{x}{y} \\\\ 0 & \\dfrac{1}{y} \\end{pmatrix} \\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix} = I$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Effectuez directement les deux produits matriciels en utilisant que $y \\neq 0$.",
+              "correction": "\\method Calculer les deux produits matriciels.\n\\step{$\\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix}\\begin{pmatrix} 1 & -\\dfrac{x}{y} \\\\ 0 & \\dfrac{1}{y} \\end{pmatrix} = \\begin{pmatrix} 1 & -\\dfrac{x}{y} + \\dfrac{x}{y} \\\\ 0 & y\\cdot\\dfrac{1}{y} \\end{pmatrix} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} = I$.}\n\\step{$\\begin{pmatrix} 1 & -\\dfrac{x}{y} \\\\ 0 & \\dfrac{1}{y} \\end{pmatrix}\\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix} = \\begin{pmatrix} 1 & x - \\dfrac{x}{y}\\cdot y \\\\ 0 & \\dfrac{1}{y}\\cdot y \\end{pmatrix} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} = I$.}\n\\conclusion L'égalité est vérifiée (où $I = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$)."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Montrer que $(E, \\times)$ est un groupe non commutatif.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez que $\\times$ est interne et associative sur $E$, que $I \\in E$, et que l'inverse trouvé en 1.c) appartient bien à $E$.",
+          "correction": "\\method Vérifier les propriétés d'un groupe pour $(E, \\times)$.\n\\step{La loi $\\times$ est interne sur $E$ (1.a)) et associative car la multiplication matricielle l'est sur $\\mathcal{M}_2(\\mathbb{R})$.}\n\\step{La matrice identité $I = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$ appartient à $E$ ($1 \\in \\mathbb{R}^*$) et est l'élément neutre.}\n\\step{Pour tout $M = \\begin{pmatrix} 1 & x \\\\ 0 & y \\end{pmatrix} \\in E$, on a $-\\dfrac{x}{y} \\in \\mathbb{R}$ et $\\dfrac{1}{y} \\in \\mathbb{R}^*$, donc $M^{-1} = \\begin{pmatrix} 1 & -\\dfrac{x}{y} \\\\ 0 & \\dfrac{1}{y} \\end{pmatrix} \\in E$ d'après 1.c).}\n\\conclusion $(E, \\times)$ est un groupe, et il est non commutatif d'après 1.b)."
+        },
+        {
+          "id": "q3",
+          "content": "On considère $F = \\left\\{ M(x) = \\begin{pmatrix} 1 & x - 1 \\\\ 0 & x \\end{pmatrix} \\;\\middle/\\; x \\in \\mathbb{R}^* \\right\\}$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $\\varphi : x \\mapsto M(x)$ est un homomorphisme de $(\\mathbb{R}^*, \\times)$ vers $(E, \\times)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Vérifiez d'abord que $M(x) \\in E$ pour tout $x \\in \\mathbb{R}^*$, puis montrez que $M(x)M(y) = M(xy)$.",
+              "correction": "\\method Vérifier que $\\varphi$ est bien définie à valeurs dans $E$ et qu'elle respecte la loi.\n\\step{Pour tout $x \\in \\mathbb{R}^*$, $x - 1 \\in \\mathbb{R}$ et $x \\in \\mathbb{R}^*$, donc $M(x) \\in E$.}\n\\step{Pour tous $x, y \\in \\mathbb{R}^*$, $\\varphi(x)\\varphi(y) = \\begin{pmatrix} 1 & x - 1 \\\\ 0 & x \\end{pmatrix}\\begin{pmatrix} 1 & y - 1 \\\\ 0 & y \\end{pmatrix} = \\begin{pmatrix} 1 & (y - 1) + (x - 1)y \\\\ 0 & xy \\end{pmatrix} = \\begin{pmatrix} 1 & xy - 1 \\\\ 0 & xy \\end{pmatrix} = \\varphi(xy)$.}\n\\conclusion $\\varphi$ est un homomorphisme de $(\\mathbb{R}^*, \\times)$ vers $(E, \\times)$."
+            },
+            {
+              "id": "3b",
+              "content": "En déduire que $(F, \\times)$ est un groupe commutatif dont on précisera l'élément neutre.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Observez que $F = \\varphi(\\mathbb{R}^*)$ est l'image directe d'un groupe commutatif par un homomorphisme.",
+              "correction": "\\method Utiliser le transfert de structure par l'homomorphisme $\\varphi$.\n\\step{On a $F = \\varphi(\\mathbb{R}^*)$ et $(\\mathbb{R}^*, \\times)$ est un groupe commutatif.}\n\\step{L'image d'un groupe commutatif par un homomorphisme étant un sous-groupe commutatif du groupe d'arrivée, $(F, \\times)$ est un groupe commutatif.}\n\\step{Son élément neutre est l'image du neutre $1$ de $(\\mathbb{R}^*, \\times)$, soit $\\varphi(1) = M(1) = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} = I$.}\n\\conclusion $(F, \\times)$ est un groupe commutatif d'élément neutre $I$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2020n-ex3",
+      "number": 3,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Équation de degré 3, écriture algébrique et rotations d'angle (π)/(2)",
+      "context": "Soit $m \\in \\mathbb{C}^*$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère $(E) : z^3 - 2mz^2 + 2m^2 z - m^3 = 0$."
+        },
+        {
+          "id": "q1",
+          "content": "Résoudre $(E)$ dans $\\mathbb{C}$ (remarquer que $m$ est solution).",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Factorisez $z^3 - 2mz^2 + 2m^2z - m^3$ par $(z - m)$, puis calculez le discriminant du facteur quadratique $z^2 - mz + m^2$.",
+          "correction": "\\method Factoriser par $(z - m)$ puis résoudre l'équation du second degré.\n\\step{Comme $m^3 - 2m^3 + 2m^3 - m^3 = 0$, $m$ est solution et $z^3 - 2mz^2 + 2m^2z - m^3 = (z - m)(z^2 - mz + m^2)$.}\n\\step{Le discriminant de $z^2 - mz + m^2 = 0$ vaut $\\Delta = m^2 - 4m^2 = -3m^2 = (i\\sqrt{3}\\,m)^2$.}\n\\step{Les racines sont $z_1 = m\\dfrac{1 + i\\sqrt{3}}{2} = me^{i\\frac{\\pi}{3}}$ et $z_2 = m\\dfrac{1 - i\\sqrt{3}}{2} = me^{-i\\frac{\\pi}{3}}$.}\n\\conclusion $S = \\left\\{m,\\; m\\dfrac{1 + i\\sqrt{3}}{2},\\; m\\dfrac{1 - i\\sqrt{3}}{2}\\right\\}$."
+        },
+        {
+          "id": "q2",
+          "content": "Soient $z_1$ et $z_2$ les deux autres solutions de $(E)$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Vérifier que $\\dfrac{1}{z_1} + \\dfrac{1}{z_2} = \\dfrac{1}{m}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez les relations coefficients-racines ($z_1 + z_2 = m$ et $z_1 z_2 = m^2$) dans $\\dfrac{1}{z_1} + \\dfrac{1}{z_2} = \\dfrac{z_1 + z_2}{z_1 z_2}$.",
+              "correction": "\\method Mettre au même dénominateur et utiliser la somme et le produit des racines.\n\\step{Puisque $z_1, z_2$ sont racines de $z^2 - mz + m^2 = 0$, on a $z_1 + z_2 = m$ et $z_1 z_2 = m^2 \\neq 0$.}\n\\step{Ainsi, $\\dfrac{1}{z_1} + \\dfrac{1}{z_2} = \\dfrac{z_1 + z_2}{z_1 z_2} = \\dfrac{m}{m^2} = \\dfrac{1}{m}$.}\n\\conclusion L'égalité $\\dfrac{1}{z_1} + \\dfrac{1}{z_2} = \\dfrac{1}{m}$ est vérifiée."
+            },
+            {
+              "id": "2b",
+              "content": "Dans le cas où $m = 1 + e^{i\\frac{\\pi}{3}}$, écrire $z_1$ et $z_2$ sous forme algébrique.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Mettez $m = 1 + e^{i\\frac{\\pi}{3}}$ sous forme trigonométrique ($\\sqrt{3}e^{i\\frac{\\pi}{6}}$) ou calculez directement $m\\dfrac{1 \\pm i\\sqrt{3}}{2}$ avec $m = \\dfrac{3}{2} + i\\dfrac{\\sqrt{3}}{2}$.",
+              "correction": "\\method Utiliser la forme algébrique $m = \\dfrac{3}{2} + i\\dfrac{\\sqrt{3}}{2}$ (ou exponentielle $m = \\sqrt{3}e^{i\\frac{\\pi}{6}}$).\n\\step{On a $m = 1 + \\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2} = \\dfrac{3 + i\\sqrt{3}}{2} = \\sqrt{3}e^{i\\frac{\\pi}{6}}$.}\n\\step{Ainsi, $z_1 = me^{i\\frac{\\pi}{3}} = \\sqrt{3}e^{i\\frac{\\pi}{2}} = i\\sqrt{3}$ et $z_2 = me^{-i\\frac{\\pi}{3}} = \\sqrt{3}e^{-i\\frac{\\pi}{6}} = \\dfrac{3}{2} - i\\dfrac{\\sqrt{3}}{2}$ (à l'ordre près entre $z_1$ et $z_2$).}\n\\conclusion Les deux solutions sont $i\\sqrt{3}$ et $\\dfrac{3}{2} - i\\dfrac{\\sqrt{3}}{2}$."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Dans $(O, \\vec{u}, \\vec{v})$, soient $A(a = me^{i\\frac{\\pi}{3}})$ et $B(b = me^{-i\\frac{\\pi}{3}})$. On note $P, Q, R$ les centres des rotations d'angle $\\dfrac{\\pi}{2}$ qui transforment respectivement $O$ en $A$, $A$ en $B$ et $B$ en $O$."
+        },
+        {
+          "id": "qb1",
+          "content": "Montrer que $O$, $A$ et $B$ ne sont pas alignés.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Calculez le quotient $\\dfrac{b - 0}{a - 0} = e^{-i\\frac{2\\pi}{3}}$ et vérifiez qu'il n'est pas réel.",
+          "correction": "\\method Calculer le rapport d'affixes $\\dfrac{b}{a}$.\n\\step{Comme $m \\neq 0$, on a $\\dfrac{b - 0}{a - 0} = \\dfrac{me^{-i\\frac{\\pi}{3}}}{me^{i\\frac{\\pi}{3}}} = e^{-i\\frac{2\\pi}{3}} = -\\dfrac{1}{2} - i\\dfrac{\\sqrt{3}}{2} \\notin \\mathbb{R}$.}\n\\conclusion Les points $O$, $A$ et $B$ ne sont pas alignés."
+        },
+        {
+          "id": "qb2",
+          "content": "Calcul des affixes $p$, $q$ et $r$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $p = m\\dfrac{\\sqrt{2}}{2}e^{i\\frac{7\\pi}{12}}$ et $r = m\\dfrac{\\sqrt{2}}{2}e^{-i\\frac{7\\pi}{12}}$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Traduisez $R_P(O) = A$ par $a - p = i(0 - p)$ et $R_R(B) = O$ par $0 - r = i(b - r)$, puis mettez $1 - i$ sous forme exponentielle $\\sqrt{2}e^{-i\\frac{\\pi}{4}}$.",
+              "correction": "\\method Utiliser l'écriture complexe d'une rotation d'angle $\\dfrac{\\pi}{2}$ ($e^{i\\frac{\\pi}{2}} = i$).\n\\step{$R_P(O) = A \\iff a - p = i(0 - p) \\iff p(1 - i) = a \\iff p = \\dfrac{me^{i\\frac{\\pi}{3}}}{\\sqrt{2}e^{-i\\frac{\\pi}{4}}} = m\\dfrac{\\sqrt{2}}{2}e^{i\\left(\\frac{\\pi}{3} + \\frac{\\pi}{4}\\right)} = m\\dfrac{\\sqrt{2}}{2}e^{i\\frac{7\\pi}{12}}$.}\n\\step{$R_R(B) = O \\iff 0 - r = i(b - r) \\iff r(1 - i) = -ib = be^{-i\\frac{\\pi}{2}} \\iff r = \\dfrac{me^{-i\\frac{5\\pi}{6}}}{\\sqrt{2}e^{-i\\frac{\\pi}{4}}} = m\\dfrac{\\sqrt{2}}{2}e^{-i\\frac{7\\pi}{12}}$.}\n\\conclusion On obtient $p = m\\dfrac{\\sqrt{2}}{2}e^{i\\frac{7\\pi}{12}}$ et $r = m\\dfrac{\\sqrt{2}}{2}e^{-i\\frac{7\\pi}{12}}$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $q = m\\sqrt{2}\\sin\\left(\\dfrac{7\\pi}{12}\\right)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Exprimez $q = \\dfrac{b - ia}{1 - i}$ en développant $a$ et $b$ sous forme algébrique ($\\dfrac{1 \\pm i\\sqrt{3}}{2}$) ou remarquez que $p - r = iq$ en comparant $b - ia$ à $a + ib$ via $i$.",
+              "correction": "\\method Calculer $q$ à partir de $b - q = i(a - q)$.\n\\step{$R_Q(A) = B \\iff b - q = i(a - q) \\iff q(1 - i) = b - ia$.}\n\\step{Or $b - ia = m\\left(\\dfrac{1}{2} - i\\dfrac{\\sqrt{3}}{2} - i\\left(\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2}\\right)\\right) = m\\dfrac{1 + \\sqrt{3}}{2}(1 - i)$, donc $q = m\\dfrac{1 + \\sqrt{3}}{2}$.}\n\\step{D'autre part, $\\sin\\left(\\dfrac{7\\pi}{12}\\right) = \\sin\\left(\\dfrac{\\pi}{3} + \\dfrac{\\pi}{4}\\right) = \\dfrac{\\sqrt{3}}{2}\\cdot\\dfrac{\\sqrt{2}}{2} + \\dfrac{1}{2}\\cdot\\dfrac{\\sqrt{2}}{2} = \\dfrac{\\sqrt{2}(1 + \\sqrt{3})}{4}$, d'où $m\\sqrt{2}\\sin\\left(\\dfrac{7\\pi}{12}\\right) = m\\dfrac{1 + \\sqrt{3}}{2} = q$.}\n\\conclusion On a bien $q = m\\sqrt{2}\\sin\\left(\\dfrac{7\\pi}{12}\\right)$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "Montrer que $OQ = PR$ et $(OQ) \\perp (PR)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Calculez le rapport $\\dfrac{p - r}{q - 0}$ en utilisant la formule d'Euler $e^{i\\theta} - e^{-i\\theta} = 2i\\sin\\theta$.",
+          "correction": "\\method Calculer $\\dfrac{p - r}{q}$.\n\\step{D'après 2.a), $p - r = m\\dfrac{\\sqrt{2}}{2}\\left(e^{i\\frac{7\\pi}{12}} - e^{-i\\frac{7\\pi}{12}}\\right) = m\\dfrac{\\sqrt{2}}{2}\\cdot 2i\\sin\\left(\\dfrac{7\\pi}{12}\\right) = i\\,m\\sqrt{2}\\sin\\left(\\dfrac{7\\pi}{12}\\right) = iq$.}\n\\step{Comme $q \\neq 0$, on a $\\dfrac{p - r}{q - 0} = i$, dont le module vaut $1$ et un argument vaut $\\dfrac{\\pi}{2}$.}\n\\conclusion On en déduit $PR = OQ$ et $(OQ) \\perp (PR)$."
+        }
+      ]
+    },
+    {
+      "id": "natsm2020n-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 13,
+      "topic": "Problème d'analyse — Fonction x^3ln(1 + (1)/(x)) via TAF, suite récurrente u_n+1 = f^-1(u_n), primitive et sommes de Riemann",
+      "context": "On considère la fonction $f$ définie sur $I = [0, +\\infty[$ par :\n$$f(0) = 0 \\quad \\text{et} \\quad f(x) = x^3 \\ln\\left(1 + \\dfrac{1}{x}\\right) \\text{ pour } x > 0$$\nOn note $(C)$ sa courbe représentative dans un repère orthonormé $(O, \\vec{i}, \\vec{j})$ (unité : $1\\text{ cm}$).",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "Étude de la fonction $f$, de la fonction auxiliaire $g$ et de la bijection réciproque $f^{-1}$."
+        },
+        {
+          "id": "q1",
+          "content": "En appliquant le TAF à $t \\mapsto \\ln t$ sur $[x, x + 1]$, montrer que $(P) : (\\forall x > 0) ; \\; \\dfrac{1}{x + 1} < \\ln\\left(1 + \\dfrac{1}{x}\\right) < \\dfrac{1}{x}$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Remarquez que $\\ln(x + 1) - \\ln x = \\ln\\left(1 + \\dfrac{1}{x}\\right)$ et encadrez $\\dfrac{1}{c}$ pour $c \\in ]x, x + 1[$.",
+          "correction": "\\method Appliquer le théorème des accroissements finis (TAF) à $t \\mapsto \\ln t$ sur $[x, x + 1]$.\n\\step{Pour $x > 0$, la fonction $\\ln$ est continue sur $[x, x + 1]$ et dérivable sur $]x, x + 1[$. Il existe donc $c \\in ]x, x + 1[$ tel que $\\ln(x + 1) - \\ln x = (x + 1 - x)\\cdot\\dfrac{1}{c} = \\dfrac{1}{c}$.}\n\\step{Or $\\ln(x + 1) - \\ln x = \\ln\\left(\\dfrac{x + 1}{x}\\right) = \\ln\\left(1 + \\dfrac{1}{x}\\right)$, et comme $0 < x < c < x + 1$, on a $\\dfrac{1}{x + 1} < \\dfrac{1}{c} < \\dfrac{1}{x}$.}\n\\conclusion Pour tout $x > 0$, $\\dfrac{1}{x + 1} < \\ln\\left(1 + \\dfrac{1}{x}\\right) < \\dfrac{1}{x}$."
+        },
+        {
+          "id": "q2",
+          "content": "Comportement de $f$ en $0^+$ et en $+\\infty$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "À l'aide de $(P)$, montrer que $f$ est dérivable à droite en $0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Encadrez le taux d'accroissement $\\dfrac{f(x) - f(0)}{x - 0} = x^2 \\ln\\left(1 + \\dfrac{1}{x}\\right)$ à l'aide de $(P)$ et passez à la limite en $0^+$.",
+              "correction": "\\method Encadrer $\\dfrac{f(x) - f(0)}{x}$ pour $x > 0$.\n\\step{D'après $(P)$, pour tout $x > 0$, $\\dfrac{x^2}{x + 1} < x^2 \\ln\\left(1 + \\dfrac{1}{x}\\right) < x$, c'est-à-dire $\\dfrac{x^2}{x + 1} < \\dfrac{f(x) - f(0)}{x - 0} < x$.}\n\\step{Comme $\\lim_{x \\to 0^+} \\dfrac{x^2}{x + 1} = 0$ et $\\lim_{x \\to 0^+} x = 0$, le théorème des gendarmes donne $\\lim_{x \\to 0^+} \\dfrac{f(x) - f(0)}{x} = 0$.}\n\\conclusion $f$ est dérivable à droite en $0$ et $f'_d(0) = 0$."
+            },
+            {
+              "id": "2b",
+              "content": "À l'aide de $(P)$, montrer que $(C)$ admet une branche parabolique dont on précisera la direction.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Encadrez $f(x)$ puis $\\dfrac{f(x)}{x}$ lorsque $x \\to +\\infty$ à l'aide de $(P)$.",
+              "correction": "\\method Encadrer $f(x)$ et $\\dfrac{f(x)}{x}$ pour $x > 0$.\n\\step{D'après $(P)$, pour tout $x > 0$, $\\dfrac{x^3}{x + 1} < f(x) < x^2$ et $\\dfrac{x^2}{x + 1} < \\dfrac{f(x)}{x} < x$.}\n\\step{Comme $\\lim_{x \\to +\\infty} \\dfrac{x^3}{x + 1} = +\\infty$ et $\\lim_{x \\to +\\infty} \\dfrac{x^2}{x + 1} = +\\infty$, on obtient $\\lim_{x \\to +\\infty} f(x) = +\\infty$ et $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = +\\infty$.}\n\\conclusion $(C)$ admet en $+\\infty$ une branche parabolique de direction l'axe des ordonnées."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Dérivée et variations de $f$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $f$ est dérivable sur $]0, +\\infty[$ et que $f'(x) = 3x^2\\left(\\ln\\left(1 + \\dfrac{1}{x}\\right) - \\dfrac{1}{3(1 + x)}\\right)$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Dérivez le produit $x^3 \\cdot \\ln\\left(1 + \\dfrac{1}{x}\\right)$ en simplifiant $-\\dfrac{1}{x^2} \\cdot \\dfrac{1}{1 + \\frac{1}{x}} = -\\dfrac{1}{x(x + 1)}$.",
+              "correction": "\\method Utiliser les opérations sur les fonctions dérivables sur $]0, +\\infty[$.\n\\step{Sur $]0, +\\infty[$, $x \\mapsto x^3$ et $x \\mapsto \\ln\\left(1 + \\dfrac{1}{x}\\right)$ sont dérivables, donc $f$ est dérivable sur $]0, +\\infty[$.}\n\\step{Pour tout $x > 0$, $f'(x) = 3x^2\\ln\\left(1 + \\dfrac{1}{x}\\right) + x^3 \\cdot \\dfrac{-1/x^2}{1 + 1/x} = 3x^2\\ln\\left(1 + \\dfrac{1}{x}\\right) - \\dfrac{x^2}{x + 1} = 3x^2\\left(\\ln\\left(1 + \\dfrac{1}{x}\\right) - \\dfrac{1}{3(1 + x)}\\right)$.}\n\\conclusion La formule de $f'(x)$ est établie."
+            },
+            {
+              "id": "3b",
+              "content": "En déduire que $f$ est strictement croissante sur $I$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comparez $\\ln\\left(1 + \\dfrac{1}{x}\\right) > \\dfrac{1}{x + 1}$ à $\\dfrac{1}{3(1 + x)}$ pour obtenir $f'(x) > 0$ sur $]0, +\\infty[$.",
+              "correction": "\\method Minorer $f'(x)$ à l'aide de l'inégalité $(P)$.\n\\step{Pour tout $x > 0$, d'après $(P)$, $\\ln\\left(1 + \\dfrac{1}{x}\\right) > \\dfrac{1}{x + 1} > \\dfrac{1}{3(1 + x)}$, donc $f'(x) > 0$.}\n\\step{De plus, $f$ est continue sur $I$ (car dérivable à droite en $0$).}\n\\conclusion $f$ est strictement croissante sur $I = [0, +\\infty[$."
+            },
+            {
+              "id": "3c",
+              "content": "Dresser le tableau de variations de $f$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Indiquez $f(0) = 0$, $f'(0^+) = 0$, le signe strictement positif de $f'$ sur $]0, +\\infty[$ et la limite $+\\infty$ en $+\\infty$.",
+              "correction": "\\method Synthétiser les résultats de 2.a), 2.b) et 3.b).\n\\step{$$\\begin{array}{c|ccc} x & 0 & & +\\infty \\\\ \\hline f'(x) & 0 & + & \\\\ \\hline f(x) & 0 & \\nearrow & +\\infty \\end{array}$$}\n\\conclusion $f$ croît strictement de $0$ à $+\\infty$ sur $[0, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Pour $x > 0$, on pose $g(x) = \\dfrac{f(x)}{x}$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Vérifier que $g'(x) = 2x\\left(\\ln\\left(1 + \\dfrac{1}{x}\\right) - \\dfrac{1}{2(x + 1)}\\right)$ et en déduire que $g$ est strictement croissante sur $\\mathbb{R}_+^*$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Dérivez $g(x) = x^2\\ln\\left(1 + \\dfrac{1}{x}\\right)$ puis utilisez $\\ln\\left(1 + \\dfrac{1}{x}\\right) > \\dfrac{1}{x + 1} > \\dfrac{1}{2(x + 1)}$.",
+              "correction": "\\method Dériver $g$ et minorer $g'(x)$ grâce à $(P)$.\n\\step{Pour tout $x > 0$, $g(x) = x^2\\ln\\left(1 + \\dfrac{1}{x}\\right)$ est dérivable et $g'(x) = 2x\\ln\\left(1 + \\dfrac{1}{x}\\right) - \\dfrac{x}{x + 1} = 2x\\left(\\ln\\left(1 + \\dfrac{1}{x}\\right) - \\dfrac{1}{2(x + 1)}\\right)$.}\n\\step{D'après $(P)$, $\\ln\\left(1 + \\dfrac{1}{x}\\right) > \\dfrac{1}{x + 1} > \\dfrac{1}{2(x + 1)}$, donc $g'(x) > 0$ pour tout $x > 0$.}\n\\conclusion $g$ est strictement croissante sur $\\mathbb{R}_+^*$."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que $g(x) = 1$ admet une unique solution $\\alpha \\in ]1, 2[$ (on prendra $\\ln 2 \\approx 0{,}7$ et $\\ln\\dfrac{3}{2} \\approx 0{,}4$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez le TVI à $g$ continue et strictement croissante sur $[1, 2]$ en calculant $g(1) = \\ln 2$ et $g(2) = 4\\ln\\frac{3}{2}$.",
+              "correction": "\\method Appliquer le théorème des valeurs intermédiaires à $g$ sur $[1, 2]$.\n\\step{$g$ est continue et strictement croissante sur $[1, 2]$.}\n\\step{$g(1) = 1^2\\ln 2 = \\ln 2 \\approx 0{,}7 < 1$ et $g(2) = 2^2\\ln\\dfrac{3}{2} = 4\\ln\\dfrac{3}{2} \\approx 1{,}6 > 1$.}\n\\conclusion D'après le TVI, l'équation $g(x) = 1$ admet une unique solution $\\alpha \\in ]1, 2[$."
+            },
+            {
+              "id": "4c",
+              "content": "En déduire que les seules solutions de $f(x) = x$ sont $0$ et $\\alpha$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Traitez séparément le cas $x = 0$ et le cas $x > 0$ où $f(x) = x \\iff g(x) = 1$.",
+              "correction": "\\method Résoudre $f(x) = x$ sur $[0, +\\infty[$ par disjonction de cas.\n\\step{$f(0) = 0$, donc $0$ est solution.}\n\\step{Pour $x > 0$, $f(x) = x \\iff \\dfrac{f(x)}{x} = 1 \\iff g(x) = 1$. Comme $g$ est strictement croissante sur $\\mathbb{R}_+^*$, $\\alpha$ est l'unique solution de $g(x) = 1$ sur $\\mathbb{R}_+^*$.}\n\\conclusion Les seules solutions de $f(x) = x$ sur $I$ sont $0$ et $\\alpha$."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "content": "Courbe $(C)$ et bijection réciproque :",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Représenter graphiquement $(C)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Placez la demi-tangente horizontale en $O(0, 0)$, le point fixe $(\\alpha, \\alpha)$ avec $\\alpha \\in ]1, 2[$, et tracez la branche parabolique de direction $(Oy)$.",
+              "correction": "\\method Utiliser tous les éléments géométriques obtenus.\n\\step{En $O(0, 0)$, $(C)$ admet une demi-tangente horizontale car $f'_d(0) = 0$.}\n\\step{$(C)$ est strictement croissante, coupe la première bissectrice $y = x$ en $O(0, 0)$ et au point $(\\alpha, \\alpha)$ avec $1 < \\alpha < 2$, et présente une branche parabolique de direction $(Oy)$ en $+\\infty$.}\n\\conclusion La courbe $(C)$ est tracée en respectant l'unité $1\\text{ cm}$ et l'intersection en $(\\alpha, \\alpha)$."
+            },
+            {
+              "id": "5b",
+              "content": "Montrer que $f$ est une bijection de $I$ vers $I$ (notée $f^{-1}$ sa réciproque).",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Invoquez la continuité et la stricte monotonie de $f$ sur $I = [0, +\\infty[$ puis calculez $f(I)$.",
+              "correction": "\\method Appliquer le théorème de la bijection.\n\\step{$f$ est continue et strictement croissante sur $I = [0, +\\infty[$.}\n\\step{Son intervalle image est $f(I) = [f(0), \\lim_{x \\to +\\infty} f(x)[ = [0, +\\infty[ = I$.}\n\\conclusion $f$ réalise une bijection de $I$ vers $I$, de réciproque $f^{-1}$."
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Soit $(u_n)_{n \\ge 0}$ définie par $0 < u_0 < \\alpha$ et $u_{n+1} = f^{-1}(u_n)$."
+        },
+        {
+          "id": "qb1",
+          "content": "Montrer par récurrence que $(\\forall n \\in \\mathbb{N}) ; \\; 0 < u_n < \\alpha$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Utilisez le fait que $f^{-1}$ est strictement croissante sur $I$, avec $f^{-1}(0) = 0$ et $f^{-1}(\\alpha) = \\alpha$.",
+          "correction": "\\method Procéder par récurrence en utilisant la croissance stricte de $f^{-1}$.\n\\step{Initialisation : pour $n = 0$, $0 < u_0 < \\alpha$ par hypothèse.}\n\\step{Hérédité : supposons $0 < u_n < \\alpha$. Comme $f$ est strictement croissante sur $I$, $f^{-1}$ l'est aussi ; sachant $f(0) = 0$ et $f(\\alpha) = \\alpha$, on a $f^{-1}(0) < f^{-1}(u_n) < f^{-1}(\\alpha)$, soit $0 < u_{n+1} < \\alpha$.}\n\\conclusion Par récurrence, $(\\forall n \\in \\mathbb{N}),\\; 0 < u_n < \\alpha$."
+        },
+        {
+          "id": "qb2",
+          "content": "Monotonie et convergence de la suite $(u_n)$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $g(]0, \\alpha[) = ]0, 1[$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $\\lim_{x \\to 0^+} g(x) = 0$ grâce à $f'_d(0) = 0$ et utilisez $g(\\alpha) = 1$ avec la continuité et stricte croissance de $g$.",
+              "correction": "\\method Utiliser la continuité et la stricte croissance de $g$ sur $]0, \\alpha]$.\n\\step{Pour $x > 0$, $g(x) = \\dfrac{f(x) - f(0)}{x - 0}$, donc $\\lim_{x \\to 0^+} g(x) = f'_d(0) = 0$.}\n\\step{$g$ étant continue et strictement croissante sur $]0, \\alpha]$ avec $g(\\alpha) = 1$, on obtient $g(]0, \\alpha[) = ]\\lim_{0^+} g,\\; g(\\alpha)[ = ]0, 1[$.}\n\\conclusion $g(]0, \\alpha[) = ]0, 1[$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $(u_n)$ est strictement croissante.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Montrez d'abord que $f(x) < x$ sur $]0, \\alpha[$ via 2.a), puis appliquez $f^{-1}$ strictement croissante à $f(u_n) < u_n$.",
+              "correction": "\\method Comparer $f(x)$ et $x$ sur $]0, \\alpha[$ puis appliquer $f^{-1}$.\n\\step{Pour tout $x \\in ]0, \\alpha[$, $g(x) \\in ]0, 1[$, donc $\\dfrac{f(x)}{x} < 1$, soit $f(x) < x$.}\n\\step{Comme $0 < u_n < \\alpha$, on a $f(u_n) < u_n$. En appliquant $f^{-1}$ (strictement croissante sur $I$), on obtient $u_n < f^{-1}(u_n) = u_{n+1}$.}\n\\conclusion La suite $(u_n)$ est strictement croissante."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que $(u_n)$ est convergente.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Une suite croissante et majorée par $\\alpha$ converge.",
+              "correction": "\\method Appliquer le théorème de convergence monotone.\n\\step{D'après 1) et 2.b), $(u_n)$ est croissante et majorée par $\\alpha$.}\n\\conclusion $(u_n)$ est convergente."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "Déterminer $\\lim_{n \\to +\\infty} u_n$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Passez à la limite dans $u_{n+1} = f^{-1}(u_n)$ (soit $f(u_{n+1}) = u_n$) et utilisez le fait que $u_0 < u_n \\le \\alpha$.",
+          "correction": "\\method Passer à la limite dans la relation de récurrence.\n\\step{Soit $\\ell = \\lim u_n$. Comme $(u_n)$ est strictement croissante et $0 < u_0 \\le u_n < \\alpha$, on a $\\ell \\in [u_0, \\alpha] \\subset ]0, \\alpha]$.}\n\\step{$f^{-1}$ est continue sur $I$, donc $\\ell = f^{-1}(\\ell) \\iff f(\\ell) = \\ell$. D'après I.4.c), les seules solutions sur $I$ sont $0$ et $\\alpha$. Comme $\\ell \\ge u_0 > 0$, on obtient $\\ell = \\alpha$.}\n\\conclusion $\\lim_{n \\to +\\infty} u_n = \\alpha$."
+        },
+        {
+          "id": "p3",
+          "type": "partie",
+          "title": "Partie III",
+          "content": "On considère $F(x) = \\displaystyle\\int_x^1 f(t) \\, dt$ sur $I$."
+        },
+        {
+          "id": "qc1",
+          "content": "Signe, dérivabilité et variations de $F$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Étudier le signe de $F(x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Séparez les cas $x \\in [0, 1]$ ($F(x) \\ge 0$), $x = 1$ ($F(1) = 0$) et $x > 1$ (inversez les bornes : $F(x) = -\\int_1^x f(t)\\,dt < 0$).",
+              "correction": "\\method Utiliser la positivité de $f$ et l'ordre des bornes d'intégration.\n\\step{$f(t) > 0$ pour tout $t > 0$. Si $0 \\le x < 1$, alors $\\int_x^1 f(t)\\,dt > 0$, donc $F(x) > 0$.}\n\\step{Pour $x = 1$, $F(1) = 0$. Pour $x > 1$, $F(x) = -\\int_1^x f(t)\\,dt < 0$.}\n\\conclusion $F(x) > 0$ sur $[0, 1[$, $F(1) = 0$ et $F(x) < 0$ sur $]1, +\\infty[$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $F$ est dérivable sur $I$ et calculer $F'(x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $F(x) = -\\displaystyle\\int_1^x f(t)\\,dt$ avec $f$ continue sur $I = [0, +\\infty[$.",
+              "correction": "\\method Appliquer le théorème fondamental du calcul intégral.\n\\step{$f$ est continue sur $I = [0, +\\infty[$ et $F(x) = -\\int_1^x f(t)\\,dt$ avec $1 \\in I$.}\n\\step{Donc $F$ est dérivable sur $I$ et pour tout $x \\in I$, $F'(x) = -f(x)$.}\n\\conclusion $F$ est dérivable sur $I$ et $F'(x) = -f(x)$."
+            },
+            {
+              "id": "1c",
+              "content": "En déduire que $F$ est strictement décroissante sur $I$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez le fait que $F'(x) = -f(x) < 0$ pour tout $x > 0$.",
+              "correction": "\\method Étudier le signe de $F'(x)$.\n\\step{Pour tout $x > 0$, $f(x) > 0$ donc $F'(x) = -f(x) < 0$ (et $F'(0) = 0$).}\n\\conclusion $F$ est strictement décroissante sur $I$."
+            }
+          ]
+        },
+        {
+          "id": "qc2",
+          "content": "Comportement de $F$ en $+\\infty$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(\\forall x \\ge 1) ; \\; F(x) \\le (1 - x)\\ln 2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comme $f$ est croissante, pour $t \\in [1, x]$ on a $f(t) \\ge f(1) = \\ln 2$ ; intégrez entre $1$ et $x$ puis prenez l'opposé.",
+              "correction": "\\method Minorer $f(t)$ sur $[1, x]$ pour $x \\ge 1$.\n\\step{Pour $x \\ge 1$ et $t \\in [1, x]$, comme $f$ est croissante, $f(t) \\ge f(1) = \\ln 2$.}\n\\step{En intégrant sur $[1, x]$, on obtient $\\int_1^x f(t)\\,dt \\ge (x - 1)\\ln 2$, soit $F(x) = -\\int_1^x f(t)\\,dt \\le (1 - x)\\ln 2$.}\n\\conclusion Pour tout $x \\ge 1$, $F(x) \\le (1 - x)\\ln 2$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire $\\lim_{x \\to +\\infty} F(x)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Passez à la limite dans l'inégalité précédente lorsque $x \\to +\\infty$.",
+              "correction": "\\method Utiliser le théorème de comparaison.\n\\step{On a $\\lim_{x \\to +\\infty} (1 - x)\\ln 2 = -\\infty$ car $\\ln 2 > 0$.}\n\\step{Puisque $F(x) \\le (1 - x)\\ln 2$ pour $x \\ge 1$, on en déduit $\\lim_{x \\to +\\infty} F(x) = -\\infty$.}\n\\conclusion $\\lim_{x \\to +\\infty} F(x) = -\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "qc3",
+          "content": "Calcul explicite de $F(x)$ et de $\\displaystyle\\int_0^1 f(t)\\,dt$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Par intégration par parties, montrer que $F(x) = \\dfrac{\\ln 2}{4} - \\dfrac{x^4}{4}\\ln\\left(1 + \\dfrac{1}{x}\\right) + \\dfrac{1}{4}\\displaystyle\\int_x^1 \\dfrac{t^3}{1 + t} \\, dt$ (pour $x > 0$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $u(t) = \\ln\\left(1 + \\dfrac{1}{t}\\right)$ (soit $u'(t) = -\\dfrac{1}{t(t + 1)}$) et $v'(t) = t^3$ (soit $v(t) = \\dfrac{t^4}{4}$).",
+              "correction": "\\method Intégrer par parties sur $[x, 1]$ ($x > 0$).\n\\step{Posons $u(t) = \\ln\\left(1 + \\dfrac{1}{t}\\right) \\implies u'(t) = -\\dfrac{1}{t(1 + t)}$, et $v'(t) = t^3 \\implies v(t) = \\dfrac{t^4}{4}$.}\n\\step{On obtient $F(x) = \\left[\\dfrac{t^4}{4}\\ln\\left(1 + \\dfrac{1}{t}\\right)\\right]_x^1 + \\dfrac{1}{4}\\displaystyle\\int_x^1 \\dfrac{t^4}{t(1 + t)}\\,dt = \\dfrac{\\ln 2}{4} - \\dfrac{x^4}{4}\\ln\\left(1 + \\dfrac{1}{x}\\right) + \\dfrac{1}{4}\\displaystyle\\int_x^1 \\dfrac{t^3}{1 + t}\\,dt$.}\n\\conclusion L'identité demandée est établie."
+            },
+            {
+              "id": "3b",
+              "content": "Calculer $\\displaystyle\\int_x^1 \\dfrac{t^3}{1 + t} \\, dt$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Effectuez la division euclidienne de $t^3$ par $t + 1$ : $\\dfrac{t^3}{1 + t} = t^2 - t + 1 - \\dfrac{1}{1 + t}$.",
+              "correction": "\\method Décomposer la fraction rationnelle $\\dfrac{t^3}{1 + t}$.\n\\step{On a $\\dfrac{t^3}{1 + t} = \\dfrac{t^3 + 1 - 1}{1 + t} = t^2 - t + 1 - \\dfrac{1}{1 + t}$.}\n\\step{Ainsi, $\\displaystyle\\int_x^1 \\dfrac{t^3}{1 + t}\\,dt = \\left[\\dfrac{t^3}{3} - \\dfrac{t^2}{2} + t - \\ln(1 + t)\\right]_x^1 = \\left(\\dfrac{1}{3} - \\dfrac{1}{2} + 1 - \\ln 2\\right) - \\left(\\dfrac{x^3}{3} - \\dfrac{x^2}{2} + x - \\ln(1 + x)\\right)$.}\n\\conclusion $\\displaystyle\\int_x^1 \\dfrac{t^3}{1 + t}\\,dt = \\dfrac{5}{6} - \\ln 2 - \\dfrac{x^3}{3} + \\dfrac{x^2}{2} - x + \\ln(1 + x)$."
+            },
+            {
+              "id": "3c",
+              "content": "En déduire que $F(x) = \\dfrac{5}{24} - \\dfrac{x^3}{12} + \\dfrac{x^2}{8} - \\dfrac{x}{4} + \\dfrac{1}{4}\\ln(1 + x) - \\dfrac{x^4}{4}\\ln\\left(1 + \\dfrac{1}{x}\\right)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Substituez le résultat de 3.b) dans 3.a) et remarquez que les termes en $\\ln 2$ se simplifient.",
+              "correction": "\\method Remplacer l'intégrale dans l'expression de 3.a).\n\\step{$F(x) = \\dfrac{\\ln 2}{4} - \\dfrac{x^4}{4}\\ln\\left(1 + \\dfrac{1}{x}\\right) + \\dfrac{1}{4}\\left(\\dfrac{5}{6} - \\ln 2 - \\dfrac{x^3}{3} + \\dfrac{x^2}{2} - x + \\ln(1 + x)\\right)$.}\n\\step{Les termes $\\dfrac{\\ln 2}{4}$ et $-\\dfrac{\\ln 2}{4}$ s'annulent.}\n\\conclusion On obtient $F(x) = \\dfrac{5}{24} - \\dfrac{x^3}{12} + \\dfrac{x^2}{8} - \\dfrac{x}{4} + \\dfrac{1}{4}\\ln(1 + x) - \\dfrac{x^4}{4}\\ln\\left(1 + \\dfrac{1}{x}\\right)$."
+            },
+            {
+              "id": "3d",
+              "content": "Calculer $\\lim_{x \\to 0^+} F(x)$ et en déduire $\\displaystyle\\int_0^1 f(t) \\, dt$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $\\lim_{x \\to 0^+} x\\,f(x) = 0$ (ou $(P)$) pour $\\lim_{x \\to 0^+} x^4\\ln\\left(1 + \\dfrac{1}{x}\\right) = 0$, puis la continuité de $F$ en $0$.",
+              "correction": "\\method Utiliser la limite de $x^4\\ln\\left(1 + \\dfrac{1}{x}\\right)$ en $0^+$ et la continuité de $F$ sur $I$.\n\\step{D'après $(P)$, pour $x > 0$, $0 < \\dfrac{x^4}{4}\\ln\\left(1 + \\dfrac{1}{x}\\right) < \\dfrac{x^3}{4}$, donc $\\lim_{x \\to 0^+} \\dfrac{x^4}{4}\\ln\\left(1 + \\dfrac{1}{x}\\right) = 0$.}\n\\step{Par suite, $\\lim_{x \\to 0^+} F(x) = \\dfrac{5}{24}$. Or $F$ est dérivable donc continue en $0$, d'où $F(0) = \\lim_{x \\to 0^+} F(x) = \\dfrac{5}{24}$.}\n\\conclusion $\\lim_{x \\to 0^+} F(x) = \\dfrac{5}{24}$ et $\\displaystyle\\int_0^1 f(t)\\,dt = \\dfrac{5}{24}$."
+            }
+          ]
+        },
+        {
+          "id": "qc4",
+          "content": "Pour $n \\in \\mathbb{N}^*$, on pose $v_n = \\displaystyle\\sum_{k=0}^{n-1} \\left(F\\left(\\dfrac{2k + 1}{2n}\\right) - F\\left(\\dfrac{k}{n}\\right)\\right)$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que $-\\dfrac{1}{2n}f\\left(\\dfrac{2k + 1}{2n}\\right) \\le F\\left(\\dfrac{2k + 1}{2n}\\right) - F\\left(\\dfrac{k}{n}\\right) \\le -\\dfrac{1}{2n}f\\left(\\dfrac{k}{n}\\right)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $F\\left(\\dfrac{2k + 1}{2n}\\right) - F\\left(\\dfrac{k}{n}\\right) = -\\displaystyle\\int_{\\frac{k}{n}}^{\\frac{2k+1}{2n}} f(t)\\,dt$ et encadrez $f(t)$ par croissance de $f$ (la longueur de l'intervalle vaut $\\dfrac{1}{2n}$).",
+              "correction": "\\method Exprimer la différence comme une intégrale sur un intervalle de longueur $\\dfrac{1}{2n}$ et encadrer $f$.\n\\step{Pour tout $k \\in \\{0, \\dots, n - 1\\}$, $F\\left(\\dfrac{2k + 1}{2n}\\right) - F\\left(\\dfrac{k}{n}\\right) = -\\displaystyle\\int_{\\frac{k}{n}}^{\\frac{2k + 1}{2n}} f(t)\\,dt$.}\n\\step{Pour $t \\in \\left[\\dfrac{k}{n}, \\dfrac{2k + 1}{2n}\\right]$, $f$ étant croissante, $f\\left(\\dfrac{k}{n}\\right) \\le f(t) \\le f\\left(\\dfrac{2k + 1}{2n}\\right)$.}\n\\step{En intégrant sur $\\left[\\dfrac{k}{n}, \\dfrac{2k + 1}{2n}\\right]$ de longueur $\\dfrac{1}{2n}$ puis en multipliant par $-1$, on obtient l'encadrement voulu.}\n\\conclusion L'inégalité est établie pour tout $k \\in \\{0, \\dots, n - 1\\}$."
+            },
+            {
+              "id": "4b",
+              "content": "En déduire que $-\\dfrac{1}{2n}\\displaystyle\\sum_{k=1}^n f\\left(\\dfrac{k}{n}\\right) \\le v_n \\le -\\dfrac{1}{2n}\\displaystyle\\sum_{k=0}^{n-1} f\\left(\\dfrac{k}{n}\\right)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez la croissance de $f$ avec $\\dfrac{2k + 1}{2n} < \\dfrac{k + 1}{n}$ pour majorer $f\\left(\\dfrac{2k + 1}{2n}\\right) \\le f\\left(\\dfrac{k + 1}{n}\\right)$, puis sommez de $k = 0$ à $n - 1$.",
+              "correction": "\\method Majorer $f\\left(\\dfrac{2k + 1}{2n}\\right)$ par $f\\left(\\dfrac{k + 1}{n}\\right)$ et sommer.\n\\step{Comme $\\dfrac{2k + 1}{2n} < \\dfrac{2k + 2}{2n} = \\dfrac{k + 1}{n}$ et $f$ est croissante, $f\\left(\\dfrac{2k + 1}{2n}\\right) \\le f\\left(\\dfrac{k + 1}{n}\\right)$, soit $-\\dfrac{1}{2n}f\\left(\\dfrac{k + 1}{n}\\right) \\le -\\dfrac{1}{2n}f\\left(\\dfrac{2k + 1}{2n}\\right)$.}\n\\step{En sommant les encadrements de $k = 0$ à $n - 1$ et en posant $j = k + 1$ dans la somme de gauche, on obtient $-\\dfrac{1}{2n}\\displaystyle\\sum_{j=1}^n f\\left(\\dfrac{j}{n}\\right) \\le v_n \\le -\\dfrac{1}{2n}\\displaystyle\\sum_{k=0}^{n-1} f\\left(\\dfrac{k}{n}\\right)$.}\n\\conclusion L'encadrement de $v_n$ est démontré."
+            },
+            {
+              "id": "4c",
+              "content": "Montrer que $(v_n)$ est convergente et déterminer sa limite.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Reconnaissez deux sommes de Riemann de $f$ sur $[0, 1]$ dans les bornes de l'encadrement et appliquez le théorème des gendarmes avec 3.d).",
+              "correction": "\\method Utiliser les sommes de Riemann de $f$ sur $[0, 1]$ et le théorème des gendarmes.\n\\step{$f$ est continue sur $[0, 1]$, donc $\\lim_{n \\to +\\infty} \\dfrac{1}{n}\\displaystyle\\sum_{k=1}^n f\\left(\\dfrac{k}{n}\\right) = \\lim_{n \\to +\\infty} \\dfrac{1}{n}\\displaystyle\\sum_{k=0}^{n-1} f\\left(\\dfrac{k}{n}\\right) = \\displaystyle\\int_0^1 f(t)\\,dt = \\dfrac{5}{24}$.}\n\\step{Par le théorème des gendarmes appliqué à 4.b), $v_n$ converge vers $-\\dfrac{1}{2}\\displaystyle\\int_0^1 f(t)\\,dt = -\\dfrac{5}{48}$.}\n\\conclusion $(v_n)$ est convergente et $\\lim_{n \\to +\\infty} v_n = -\\dfrac{5}{48}$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

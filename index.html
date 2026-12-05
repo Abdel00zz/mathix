@@ -94,7 +94,7 @@
     #splash-title .mx-alpha { display: inline-flex; align-items: baseline; color: #d62828; margin-inline: -0.015em 0.01em; }
     :root[data-theme="dark"] #splash-title .mx-alpha { color: #ff5260; }
     #splash-title .mx-alpha .katex { font-size: 1.22em; line-height: 1; font-weight: 400; color: inherit; -webkit-text-stroke: 0.022em currentColor; paint-order: stroke fill; }
-    #splash-title .katex-mathml { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+    #splash-title .katex-mathml { display: none; }
     #splash-title .katex-html { display: inline; font-family: KaTeX_Math, "Times New Roman", Georgia, serif; font-style: italic; }
     #splash-track { position: relative; width: min(210px, 64vw); height: 2px; margin-top: 22px; overflow: hidden; border-radius: 0; background: rgba(46, 56, 86, 0.16); }
     :root[data-theme="dark"] #splash-track { background: rgba(255, 255, 255, 0.14); }
@@ -311,18 +311,60 @@
 
   <!-- Auto-évaluation d'exercice -->
   <dialog id="dlg">
-    <form method="dialog">
-      <h2 data-dlg-i18n="title" class="ar-auto">Exercice terminé ?</h2>
-      <p id="dt"></p>
-      <p style="margin-bottom:8px" data-dlg-i18n="prompt" class="ar-auto">Comment l’avez-vous trouvé ?</p>
-      <div class="chips">
-        <label><input type="radio" name="lv" value="hard" /><span data-dlg-i18n="hard" class="ar-auto">Difficile</span></label>
-        <label><input type="radio" name="lv" value="medium" checked /><span data-dlg-i18n="medium" class="ar-auto">Correct</span></label>
-        <label><input type="radio" name="lv" value="easy" /><span data-dlg-i18n="easy" class="ar-auto">Facile</span></label>
+    <form method="dialog" class="eval-form">
+      <div class="dlg-head">
+        <h2 data-dlg-i18n="title" class="ar-auto">Exercice terminé ?</h2>
+        <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer" title="Fermer">
+          <svg class="mx-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
       </div>
-      <div class="row">
-        <button class="btn ar-auto" value="no" data-dlg-i18n="cancel">Annuler</button>
-        <button class="btn primary ar-auto" value="ok" data-dlg-i18n="save">Enregistrer</button>
+      <div id="dt" class="eval-time" data-tone="fast">
+        <span class="eval-time__ico" aria-hidden="true">
+          <svg class="mx-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle class="ico-duo" cx="12" cy="12" r="8.75" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="8.75" />
+            <path d="M12 7.25v4.75l3.25 2" />
+          </svg>
+        </span>
+        <span id="dt-lbl" class="eval-time__lbl ar-auto">Temps passé</span>
+        <span class="eval-time__sep" aria-hidden="true">·</span>
+        <bdi id="dt-val" class="eval-time__val" dir="ltr">0:00</bdi>
+      </div>
+      <p class="eval-prompt ar-auto" data-dlg-i18n="prompt">As-tu réussi cet exercice ?</p>
+      <div class="eval-grid" role="group" aria-label="Auto-évaluation">
+        <button type="button" class="eval-choice eval-choice--hard" data-eval-lv="hard">
+          <span class="eval-choice__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 14V2" />
+              <path class="eval-hand-fill" d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />
+            </svg>
+          </span>
+          <span class="eval-choice__name ar-auto" data-dlg-i18n="hard">Difficile</span>
+          <span class="eval-choice__sub ar-auto" data-dlg-i18n="hardSub">À revoir</span>
+        </button>
+        <button type="button" class="eval-choice eval-choice--medium" data-eval-lv="medium">
+          <span class="eval-choice__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path class="eval-hand-fill" stroke="none" d="M6 14V6a2 2 0 0 1 4 0V4a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14Z" />
+              <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+              <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" />
+              <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+            </svg>
+          </span>
+          <span class="eval-choice__name ar-auto" data-dlg-i18n="medium">Correct</span>
+          <span class="eval-choice__sub ar-auto" data-dlg-i18n="mediumSub">En progrès</span>
+        </button>
+        <button type="button" class="eval-choice eval-choice--easy" data-eval-lv="easy">
+          <span class="eval-choice__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 10v12" />
+              <path class="eval-hand-fill" d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+            </svg>
+          </span>
+          <span class="eval-choice__name ar-auto" data-dlg-i18n="easy">Facile</span>
+          <span class="eval-choice__sub ar-auto" data-dlg-i18n="easySub">Maîtrisé</span>
+        </button>
       </div>
     </form>
   </dialog>

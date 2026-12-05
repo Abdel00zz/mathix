@@ -1,0 +1,595 @@
+{
+  "id": "nat-sm-2022-n",
+  "title": "Examen National 2022 — Session Normale",
+  "type": "national",
+  "year": 2022,
+  "session": "normale",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2022n-ex1",
+      "number": 1,
+      "theme": "analyse",
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
+      "difficulty": "difficile",
+      "points": 10,
+      "topic": "Problème d'analyse — Fonction (x - ln(1 + x))/(x^2), encadrements polynomiaux, suite contractante, intégrale et série télescopique",
+      "context": "Étude d'un encadrement de $\\ln(1 + x)$, d'une fonction prolongée par continuité en $0$, d'une suite récurrente et de la suite des restes intégraux $S_n$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie A",
+          "content": "Encadrements préliminaires sur $\\mathbb{R}_+$."
+        },
+        {
+          "id": "q1",
+          "content": "Vérifier que $(\\forall x \\in \\mathbb{R}_+) ; \\; 0 \\le 1 - x + x^2 - \\dfrac{1}{x + 1} \\le x^3$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Réduisez $1 - x + x^2 - \\dfrac{1}{x + 1}$ au même dénominateur pour obtenir $\\dfrac{x^3}{x + 1}$ et utilisez $x + 1 \\ge 1$ pour $x \\ge 0$.",
+          "correction": "\\method Mettre au même dénominateur puis encadrer $x + 1$ sur $\\mathbb{R}_+$.\n\\step{Pour tout $x \\ge 0$, $1 - x + x^2 - \\dfrac{1}{x + 1} = \\dfrac{(x + 1)(1 - x + x^2) - 1}{x + 1} = \\dfrac{x^3 + 1 - 1}{x + 1} = \\dfrac{x^3}{x + 1}$.}\n\\step{Comme $x \\ge 0$, on a $x^3 \\ge 0$ et $x + 1 \\ge 1$, donc $0 \\le \\dfrac{x^3}{x + 1} \\le x^3$.}\n\\conclusion $(\\forall x \\in \\mathbb{R}_+),\\; 0 \\le 1 - x + x^2 - \\dfrac{1}{x + 1} \\le x^3$."
+        },
+        {
+          "id": "q2",
+          "content": "En déduire que $(\\forall x \\in \\mathbb{R}_+) ; \\; 0 \\le x - \\dfrac{x^2}{2} + \\dfrac{x^3}{3} - \\ln(1 + x) \\le \\dfrac{x^4}{4}$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Intégrez l'encadrement de la question 1 entre $0$ et $x \\ge 0$.",
+          "correction": "\\method Intégrer les inégalités de 1) entre $0$ et $x \\ge 0$.\n\\step{Les fonctions étant continues sur $[0, x]$, par croissance de l'intégrale : $0 \\le \\displaystyle\\int_0^x \\left(1 - t + t^2 - \\dfrac{1}{t + 1}\\right)\\,dt \\le \\displaystyle\\int_0^x t^3\\,dt$.}\n\\step{En calculant les primitives nulles en $0$, on obtient $0 \\le x - \\dfrac{x^2}{2} + \\dfrac{x^3}{3} - \\ln(1 + x) \\le \\dfrac{x^4}{4}$.}\n\\conclusion L'encadrement est démontré pour tout $x \\in \\mathbb{R}_+$."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie B",
+          "content": "On considère la fonction $f$ définie sur $I = [0, +\\infty[$ par $f(0) = \\dfrac{1}{2}$ et $f(x) = \\dfrac{x - \\ln(1 + x)}{x^2}$ pour $x > 0$, de courbe $(C)$ dans $(O, \\vec{i}, \\vec{j})$."
+        },
+        {
+          "id": "qb1",
+          "content": "Étude de $f$ aux bornes de $I$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $f$ est continue à droite en $0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Isolez $\\dfrac{x - \\ln(1 + x)}{x^2}$ dans l'encadrement de A.2) en divisant par $x^2 > 0$ pour $x > 0$, puis utilisez le théorème des gendarmes.",
+              "correction": "\\method Déduire un encadrement de $f(x)$ pour $x > 0$ à partir de A.2).\n\\step{D'après A.2), pour tout $x > 0$, $\\dfrac{x^2}{2} - \\dfrac{x^3}{3} \\le x - \\ln(1 + x) \\le \\dfrac{x^2}{2} - \\dfrac{x^3}{3} + \\dfrac{x^4}{4}$.}\n\\step{En divisant par $x^2 > 0$, il vient $\\dfrac{1}{2} - \\dfrac{x}{3} \\le f(x) \\le \\dfrac{1}{2} - \\dfrac{x}{3} + \\dfrac{x^2}{4}$.}\n\\step{Par les gendarmes, $\\lim_{x \\to 0^+} f(x) = \\dfrac{1}{2} = f(0)$.}\n\\conclusion $f$ est continue à droite en $0$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $f$ est dérivable à droite en $0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Encadrez le taux d'accroissement $\\dfrac{f(x) - \\frac{1}{2}}{x}$ à l'aide de l'inégalité précédente : $-\\dfrac{1}{3} \\le \\dfrac{f(x) - f(0)}{x} \\le -\\dfrac{1}{3} + \\dfrac{x}{4}$.",
+              "correction": "\\method Encadrer le taux d'accroissement en $0^+$ grâce à 1.a).\n\\step{Pour tout $x > 0$, $-\\dfrac{x}{3} \\le f(x) - \\dfrac{1}{2} \\le -\\dfrac{x}{3} + \\dfrac{x^2}{4}$, d'où $-\\dfrac{1}{3} \\le \\dfrac{f(x) - f(0)}{x - 0} \\le -\\dfrac{1}{3} + \\dfrac{x}{4}$.}\n\\step{Par le théorème des gendarmes, $\\lim_{x \\to 0^+} \\dfrac{f(x) - f(0)}{x} = -\\dfrac{1}{3}$.}\n\\conclusion $f$ est dérivable à droite en $0$ et $f'_d(0) = -\\dfrac{1}{3}$."
+            },
+            {
+              "id": "1c",
+              "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$ puis interpréter graphiquement.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $f(x) = \\dfrac{1}{x} - \\dfrac{\\ln(1 + x)}{1 + x}\\cdot\\dfrac{1 + x}{x^2}$ et utilisez la croissance comparée $\\lim_{t \\to +\\infty} \\dfrac{\\ln t}{t} = 0$.",
+              "correction": "\\method Factoriser et utiliser $\\lim_{t \\to +\\infty} \\dfrac{\\ln t}{t} = 0$.\n\\step{Pour $x > 0$, $f(x) = \\dfrac{1}{x} - \\dfrac{\\ln(1 + x)}{1 + x}\\cdot\\dfrac{1 + x}{x^2}$.}\n\\step{Comme $\\lim_{x \\to +\\infty} \\dfrac{1}{x} = 0$, $\\lim_{x \\to +\\infty} \\dfrac{\\ln(1 + x)}{1 + x} = 0$ et $\\lim_{x \\to +\\infty} \\dfrac{1 + x}{x^2} = 0$, on obtient $\\lim_{x \\to +\\infty} f(x) = 0$.}\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = 0$, donc l'axe des abscisses ($y = 0$) est asymptote horizontale à $(C)$ en $+\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "qb2",
+          "content": "Dérivée et monotonie de $f$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(\\forall x > 0) ; \\; f'(x) = -\\dfrac{g(x)}{x^3}$ où $g(x) = x + \\dfrac{x}{x + 1} - 2\\ln(1 + x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Dérivez le quotient $\\dfrac{x - \\ln(1 + x)}{x^2}$, simplifiez par $x$ et réduisez $\\dfrac{x^2}{x + 1} - 2x = -x - \\dfrac{x}{x + 1}$.",
+              "correction": "\\method Dériver $f$ sur $]0, +\\infty[$ et factoriser.\n\\step{$f$ est dérivable sur $]0, +\\infty[$ et $f'(x) = \\dfrac{\\left(1 - \\dfrac{1}{x + 1}\\right)x^2 - 2x\\big(x - \\ln(1 + x)\\big)}{x^4} = \\dfrac{\\dfrac{x^2}{x + 1} - 2x + 2\\ln(1 + x)}{x^3}$.}\n\\step{Or $\\dfrac{x^2}{x + 1} - 2x = \\dfrac{x^2 - 2x^2 - 2x}{x + 1} = \\dfrac{-x(x + 1) - x}{x + 1} = -x - \\dfrac{x}{x + 1}$, d'où $f'(x) = -\\dfrac{x + \\dfrac{x}{x + 1} - 2\\ln(1 + x)}{x^3} = -\\dfrac{g(x)}{x^3}$.}\n\\conclusion La formule de $f'(x)$ est établie."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $(\\forall x \\in I) ; \\; 0 \\le g'(x) \\le x^2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez $g'(x) = 1 + \\dfrac{1}{(x + 1)^2} - \\dfrac{2}{x + 1} = \\left(\\dfrac{x}{x + 1}\\right)^2$ et utilisez $x + 1 \\ge 1$ pour $x \\ge 0$.",
+              "correction": "\\method Dériver $g$ et reconnaître un carré parfait.\n\\step{Pour tout $x \\in I$, $g'(x) = 1 + \\dfrac{1}{(x + 1)^2} - \\dfrac{2}{x + 1} = \\left(1 - \\dfrac{1}{x + 1}\\right)^2 = \\left(\\dfrac{x}{x + 1}\\right)^2$.}\n\\step{Comme $x \\ge 0$ et $x + 1 \\ge 1$, on a $0 \\le \\dfrac{x}{x + 1} \\le x$, d'où $0 \\le g'(x) \\le x^2$.}\n\\conclusion $(\\forall x \\in I),\\; 0 \\le g'(x) \\le x^2$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire que $(\\forall x \\in I) ; \\; 0 \\le g(x) \\le \\dfrac{x^3}{3}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Intégrez $0 \\le g'(t) \\le t^2$ entre $0$ et $x \\ge 0$ en notant que $g(0) = 0$.",
+              "correction": "\\method Intégrer 2.b) sur $[0, x]$ avec $g(0) = 0$.\n\\step{Comme $g(0) = 0$, en intégrant $0 \\le g'(t) \\le t^2$ sur $[0, x]$ ($x \\ge 0$), on obtient $0 \\le g(x) - g(0) \\le \\left[\\dfrac{t^3}{3}\\right]_0^x = \\dfrac{x^3}{3}$.}\n\\conclusion $(\\forall x \\in I),\\; 0 \\le g(x) \\le \\dfrac{x^3}{3}$."
+            },
+            {
+              "id": "2d",
+              "content": "Déterminer le sens de variations de $f$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $g'(x) > 0$ pour $x > 0$ (donc $g(x) > g(0) = 0$), ce qui implique $f'(x) = -\\dfrac{g(x)}{x^3} < 0$ sur $]0, +\\infty[$.",
+              "correction": "\\method Déduire le signe de $f'(x)$ de celui de $g(x)$.\n\\step{Pour $x > 0$, $g'(x) = \\left(\\dfrac{x}{x + 1}\\right)^2 > 0$, donc $g$ est strictement croissante et $g(x) > g(0) = 0$.}\n\\step{Ainsi, $f'(x) = -\\dfrac{g(x)}{x^3} < 0$ pour tout $x > 0$, et $f$ est continue en $0$.}\n\\conclusion $f$ est strictement décroissante sur $I = [0, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "qb3",
+          "content": "Tableau de variations et courbe de $f$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Dresser le tableau de variations de $f$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Faites apparaître $f(0) = \\dfrac{1}{2}$, $f'_d(0) = -\\dfrac{1}{3}$, le signe négatif de $f'$ et $\\lim_{+\\infty} f = 0$.",
+              "correction": "\\method Synthétiser les résultats de 1.a), 1.b), 1.c) et 2.d).\n\\step{$$\\begin{array}{c|ccc} x & 0 & & +\\infty \\\\ \\hline f'(x) & -\\frac{1}{3} & - & \\\\ \\hline f(x) & \\frac{1}{2} & \\searrow & 0 \\end{array}$$}\n\\conclusion $f$ décroît strictement de $\\dfrac{1}{2}$ vers $0$ sur $[0, +\\infty[$."
+            },
+            {
+              "id": "3b",
+              "content": "Représenter graphiquement $(C)$ (unité : $2\\text{ cm}$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Placez le point de départ $(0, \\frac{1}{2})$ avec la demi-tangente de pente $-\\frac{1}{3}$ et l'asymptote horizontale $y = 0$ en $+\\infty$ (unité $2\\text{ cm}$).",
+              "correction": "\\method Tracer la courbe avec sa demi-tangente en $0$ et son asymptote horizontale.\n\\step{La courbe part du point $\\left(0, \\dfrac{1}{2}\\right)$ avec une demi-tangente de coefficient directeur $-\\dfrac{1}{3}$, décroît strictement tout en restant positive, et admet l'axe $(Ox)$ comme asymptote horizontale en $+\\infty$.}\n\\conclusion La courbe $(C)$ est tracée en respectant l'unité graphique de $2\\text{ cm}$."
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "partie",
+          "title": "Partie C",
+          "content": "Étude du point fixe $\\alpha$ et de la suite récurrente $(u_n)$."
+        },
+        {
+          "id": "qc1",
+          "content": "Montrer qu'il existe un unique réel $\\alpha \\in ]0, 1[$ tel que $f(\\alpha) = \\alpha$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Appliquez le théorème de la bijection (ou TVI) à $h(x) = f(x) - x$ sur $[0, 1]$ en calculant $h(0) = \\dfrac{1}{2}$ et $h(1) = -\\ln 2$.",
+          "correction": "\\method Étudier $h(x) = f(x) - x$ sur $[0, 1]$.\n\\step{$h$ est continue et strictement décroissante sur $[0, 1]$ (comme somme de $f$ et $-x$ toutes deux strictement décroissantes).}\n\\step{$h(0) = \\dfrac{1}{2} > 0$ et $h(1) = 1 - \\ln 2 - 1 = -\\ln 2 < 0$.}\n\\conclusion D'après le TVI, il existe un unique $\\alpha \\in ]0, 1[$ tel que $h(\\alpha) = 0$, soit $f(\\alpha) = \\alpha$."
+        },
+        {
+          "id": "qc2",
+          "content": "On considère la suite $(u_n)_{n \\in \\mathbb{N}}$ définie par $u_0 = \\dfrac{1}{3}$ et $u_{n+1} = f(u_n)$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; u_n \\in [0, 1]$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Procédez par récurrence en montrant d'abord que $f([0, 1]) = [1 - \\ln 2, \\frac{1}{2}] \\subset [0, 1]$.",
+              "correction": "\\method Raisonner par récurrence en utilisant la décroissance de $f$ sur $[0, 1]$.\n\\step{Initialisation : $u_0 = \\dfrac{1}{3} \\in [0, 1]$.}\n\\step{Hérédité : si $u_n \\in [0, 1]$, comme $f$ est décroissante sur $[0, 1]$, on a $f(1) \\le f(u_n) \\le f(0)$, soit $0 < 1 - \\ln 2 \\le u_{n+1} \\le \\dfrac{1}{2} < 1$, donc $u_{n+1} \\in [0, 1]$.}\n\\conclusion Par récurrence, $(\\forall n \\in \\mathbb{N}),\\; u_n \\in [0, 1]$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; \\vert{}u_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{3}\\vert{}u_n - \\alpha\\vert{}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Déduisez de B.2.a) et B.2.c) que $\\vert{}f'(x)\\vert{} = \\dfrac{g(x)}{x^3} \\le \\dfrac{1}{3}$ sur $I$, puis appliquez l'IAF entre $u_n$ et $\\alpha$.",
+              "correction": "\\method Borner $\\vert{}f'(x)\\vert{}$ grâce à B.2.c) puis appliquer l'IAF.\n\\step{D'après B.2.a) et B.2.c), pour tout $x > 0$, $\\vert{}f'(x)\\vert{} = \\dfrac{g(x)}{x^3} \\le \\dfrac{1}{3}$, et $\\vert{}f'_d(0)\\vert{} = \\dfrac{1}{3}$.}\n\\step{$f$ étant continue sur $[0, 1]$ et dérivable sur $]0, 1[$ avec $\\vert{}f'(x)\\vert{} \\le \\dfrac{1}{3}$, l'IAF entre $u_n$ et $\\alpha$ donne $\\vert{}f(u_n) - f(\\alpha)\\vert{} \\le \\dfrac{1}{3}\\vert{}u_n - \\alpha\\vert{}$.}\n\\conclusion $(\\forall n \\in \\mathbb{N}),\\; \\vert{}u_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{3}\\vert{}u_n - \\alpha\\vert{}$."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer par récurrence que $(\\forall n \\in \\mathbb{N}) ; \\; \\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{3}\\right)^n$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Initialisez avec $u_0, \\alpha \\in [0, 1] \\implies \\vert{}u_0 - \\alpha\\vert{} \\le 1 = \\left(\\dfrac{1}{3}\\right)^0$, puis utilisez 2.b).",
+              "correction": "\\method Procéder par récurrence sur $n \\in \\mathbb{N}$.\n\\step{Initialisation : comme $u_0 \\in [0, 1]$ et $\\alpha \\in ]0, 1[$, on a $\\vert{}u_0 - \\alpha\\vert{} \\le 1 = \\left(\\dfrac{1}{3}\\right)^0$.}\n\\step{Hérédité : si $\\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{3}\\right)^n$, alors d'après 2.b), $\\vert{}u_{n+1} - \\alpha\\vert{} \\le \\dfrac{1}{3}\\left(\\dfrac{1}{3}\\right)^n = \\left(\\dfrac{1}{3}\\right)^{n+1}$.}\n\\conclusion Par récurrence, $(\\forall n \\in \\mathbb{N}),\\; \\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{3}\\right)^n$."
+            },
+            {
+              "id": "2d",
+              "content": "En déduire que $(u_n)$ converge vers $\\alpha$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{3}\\right)^n = 0$ et le théorème des gendarmes.",
+              "correction": "\\method Appliquer le théorème des gendarmes.\n\\step{On a $0 \\le \\vert{}u_n - \\alpha\\vert{} \\le \\left(\\dfrac{1}{3}\\right)^n$ et $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{3}\\right)^n = 0$.}\n\\conclusion $(u_n)$ converge vers $\\alpha$."
+            }
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "partie",
+          "title": "Partie D",
+          "content": "Pour tout $x \\in I$, on pose $F(x) = \\displaystyle\\int_x^1 f(t) \\, dt$."
+        },
+        {
+          "id": "qd1",
+          "content": "Montrer que $F$ est dérivable sur $I$ et calculer $F'(x)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Écrivez $F(x) = -\\displaystyle\\int_1^x f(t)\\,dt$ avec $f$ continue sur $I = [0, +\\infty[$.",
+          "correction": "\\method Appliquer le théorème fondamental du calcul intégral.\n\\step{La fonction $f$ est continue sur $I = [0, +\\infty[$ et $F(x) = -\\displaystyle\\int_1^x f(t)\\,dt$ avec $1 \\in I$.}\n\\step{Donc $F$ est dérivable sur $I$ et $(\\forall x \\in I),\\; F'(x) = -f(x)$.}\n\\conclusion $F$ est dérivable sur $I$ et $F'(x) = -f(x)$."
+        },
+        {
+          "id": "qd2",
+          "content": "Calcul de $F(x)$ et d'une aire :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Par intégration par parties, montrer que $(\\forall x > 0) ; \\; F(x) = 2\\ln 2 - \\left(1 + \\dfrac{1}{x}\\right)\\ln(1 + x)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $u(t) = t - \\ln(1 + t)$ (donc $u'(t) = \\dfrac{t}{1 + t}$) et $v'(t) = \\dfrac{1}{t^2}$ (donc $v(t) = -\\dfrac{1}{t}$).",
+              "correction": "\\method Intégrer par parties sur $[x, 1]$ ($x > 0$).\n\\step{Posons $u(t) = t - \\ln(1 + t) \\implies u'(t) = \\dfrac{t}{1 + t}$, et $v'(t) = \\dfrac{1}{t^2} \\implies v(t) = -\\dfrac{1}{t}$.}\n\\step{$F(x) = \\left[-\\dfrac{t - \\ln(1 + t)}{t}\\right]_x^1 + \\displaystyle\\int_x^1 \\dfrac{1}{1 + t}\\,dt = (-1 + \\ln 2) - \\left(-1 + \\dfrac{\\ln(1 + x)}{x}\\right) + \\big[\\ln(1 + t)\\big]_x^1$.}\n\\step{$F(x) = \\ln 2 - \\dfrac{\\ln(1 + x)}{x} + \\ln 2 - \\ln(1 + x) = 2\\ln 2 - \\left(1 + \\dfrac{1}{x}\\right)\\ln(1 + x)$.}\n\\conclusion La formule de $F(x)$ est établie pour tout $x > 0$."
+            },
+            {
+              "id": "2b",
+              "content": "Calculer $\\lim_{x \\to 0^+} F(x)$, puis déduire que $\\displaystyle\\int_0^1 f(t) \\, dt = 2\\ln 2 - 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $\\lim_{x \\to 0^+} \\dfrac{\\ln(1 + x)}{x} = 1$ puis la continuité de $F$ en $0$ ($F(0) = \\lim_{x \\to 0^+} F(x)$).",
+              "correction": "\\method Calculer la limite en $0^+$ puis utiliser la continuité de $F$ en $0$.\n\\step{On écrit $F(x) = 2\\ln 2 - \\ln(1 + x) - \\dfrac{\\ln(1 + x)}{x}$. Comme $\\lim_{x \\to 0^+} \\dfrac{\\ln(1 + x)}{x} = 1$, il vient $\\lim_{x \\to 0^+} F(x) = 2\\ln 2 - 1$.}\n\\step{$F$ étant dérivable sur $I$, elle est continue en $0$, d'où $\\displaystyle\\int_0^1 f(t)\\,dt = F(0) = \\lim_{x \\to 0^+} F(x) = 2\\ln 2 - 1$.}\n\\conclusion $\\lim_{x \\to 0^+} F(x) = 2\\ln 2 - 1$ et $\\displaystyle\\int_0^1 f(t)\\,dt = 2\\ln 2 - 1$."
+            },
+            {
+              "id": "2c",
+              "content": "Calculer en $\\text{cm}^2$ l'aire limitée par $(C)$, les deux axes et la droite $x = 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Comme $f \\ge 0$ sur $[0, 1]$ et que l'unité du repère vaut $2\\text{ cm}$ (d'après B.3.b), multipliez $\\displaystyle\\int_0^1 f(t)\\,dt$ par $4\\text{ cm}^2$.",
+              "correction": "\\method Multiplier l'intégrale par l'unité d'aire $2 \\times 2 = 4\\text{ cm}^2$.\n\\step{Sur $[0, 1]$, $f(t) > 0$, et l'unité d'aire vaut $2 \\times 2 = 4\\text{ cm}^2$.}\n\\step{Donc $\\mathcal{A} = 4\\displaystyle\\int_0^1 f(t)\\,dt = 4(2\\ln 2 - 1) = (8\\ln 2 - 4)\\text{ cm}^2$.}\n\\conclusion L'aire demandée vaut $(8\\ln 2 - 4)\\text{ cm}^2$."
+            }
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "partie",
+          "title": "Partie E",
+          "content": "Pour tout $k \\in \\mathbb{N}$, on pose $\\Delta_k = f(k) - \\displaystyle\\int_k^{k+1} f(t) \\, dt$, et pour $n \\in \\mathbb{N}^*$, $S_n = \\displaystyle\\sum_{k=0}^{n-1} \\Delta_k$."
+        },
+        {
+          "id": "qe1",
+          "content": "Encadrement de $\\Delta_k$ et de $S_n$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Vérifier que $(\\forall k \\in \\mathbb{N}) ; \\; 0 \\le \\Delta_k \\le f(k) - f(k + 1)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Sur $[k, k + 1]$, la décroissance de $f$ donne $f(k + 1) \\le f(t) \\le f(k)$ ; intégrez entre $k$ et $k + 1$.",
+              "correction": "\\method Encadrer $f(t)$ sur $[k, k + 1]$ par décroissance de $f$.\n\\step{Pour $t \\in [k, k + 1]$, comme $f$ est décroissante sur $I$, $f(k + 1) \\le f(t) \\le f(k)$.}\n\\step{En intégrant sur $[k, k + 1]$ de longueur $1$, on a $f(k + 1) \\le \\displaystyle\\int_k^{k+1} f(t)\\,dt \\le f(k)$, d'où $0 \\le f(k) - \\displaystyle\\int_k^{k+1} f(t)\\,dt \\le f(k) - f(k + 1)$.}\n\\conclusion $(\\forall k \\in \\mathbb{N}),\\; 0 \\le \\Delta_k \\le f(k) - f(k + 1)$."
+            },
+            {
+              "id": "1b",
+              "content": "En déduire que $(\\forall n \\in \\mathbb{N}^*) ; \\; 0 \\le S_n \\le \\dfrac{1}{2}$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Sommez l'inégalité précédente de $k = 0$ à $n - 1$, télescopez $\\displaystyle\\sum_{k=0}^{n-1} \\big(f(k) - f(k + 1)\\big) = f(0) - f(n)$, puis utilisez $f(n) > 0$.",
+              "correction": "\\method Sommer les inégalités et utiliser une somme télescopique.\n\\step{En sommant 1.a) de $k = 0$ à $n - 1$, $0 \\le S_n \\le \\displaystyle\\sum_{k=0}^{n-1} \\big(f(k) - f(k + 1)\\big) = f(0) - f(n)$.}\n\\step{Or $f(0) = \\dfrac{1}{2}$ et $f(n) > 0$, donc $0 \\le S_n \\le \\dfrac{1}{2}$.}\n\\conclusion $(\\forall n \\in \\mathbb{N}^*),\\; 0 \\le S_n \\le \\dfrac{1}{2}$."
+            }
+          ]
+        },
+        {
+          "id": "qe2",
+          "content": "Convergence et encadrement de la limite de $(S_n)$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que la suite $(S_n)_{n \\ge 1}$ est monotone.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $S_{n+1} - S_n = \\Delta_n$ et utilisez le signe $\\Delta_n \\ge 0$ obtenu en 1.a).",
+              "correction": "\\method Calculer la différence $S_{n+1} - S_n$.\n\\step{Pour tout $n \\ge 1$, $S_{n+1} - S_n = \\Delta_n \\ge 0$ d'après 1.a).}\n\\conclusion La suite $(S_n)_{n \\ge 1}$ est croissante (donc monotone)."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $(S_n)$ est convergente.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Une suite croissante et majorée par $\\dfrac{1}{2}$ converge.",
+              "correction": "\\method Appliquer le théorème de convergence monotone.\n\\step{$(S_n)_{n \\ge 1}$ est croissante (2.a)) et majorée par $\\dfrac{1}{2}$ (1.b)).}\n\\conclusion La suite $(S_n)$ est convergente."
+            },
+            {
+              "id": "2c",
+              "content": "Montrer que sa limite $\\ell$ vérifie $\\dfrac{3}{2} - 2\\ln 2 \\le \\ell \\le \\dfrac{1}{2}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Puisque $(S_n)_{n \\ge 1}$ est croissante, $\\ell \\ge S_1 = \\Delta_0 = f(0) - \\displaystyle\\int_0^1 f(t)\\,dt$ ; utilisez D.2.b) pour calculer $S_1$.",
+              "correction": "\\method Encadrer la limite entre le premier terme $S_1$ (par croissance) et le majorant $\\dfrac{1}{2}$.\n\\step{La suite $(S_n)_{n \\ge 1}$ étant croissante et majorée par $\\dfrac{1}{2}$, pour tout $n \\ge 1$, $S_1 \\le S_n \\le \\dfrac{1}{2}$, d'où en passant à la limite $S_1 \\le \\ell \\le \\dfrac{1}{2}$.}\n\\step{Or $S_1 = \\Delta_0 = f(0) - \\displaystyle\\int_0^1 f(t)\\,dt = \\dfrac{1}{2} - (2\\ln 2 - 1) = \\dfrac{3}{2} - 2\\ln 2$.}\n\\conclusion $\\dfrac{3}{2} - 2\\ln 2 \\le \\ell \\le \\dfrac{1}{2}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2022n-ex2",
+      "number": 2,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Racines cubiques de l'unité j, équation du second degré, rotation et triangle équilatéral",
+      "context": "Soit $m \\in \\mathbb{C}^*$ et $j = -\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2} = e^{i\\frac{2\\pi}{3}}$.",
+      "questions": [
+        {
+          "id": "p1",
+          "type": "partie",
+          "title": "Partie I",
+          "content": "On considère dans $\\mathbb{C}$ l'équation $(E_m) : z^2 + mj^2 z + m^2 j = 0$."
+        },
+        {
+          "id": "q1",
+          "content": "Vérifier que $j^3 = 1$ et $1 + j + j^2 = 0$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Utilisez la forme exponentielle $j = e^{i\\frac{2\\pi}{3}}$ pour $j^3$, puis $j^3 - 1 = (j - 1)(1 + j + j^2)$ (ou calculez $j^2 = \\overline{j} = -\\frac{1}{2} - i\\frac{\\sqrt{3}}{2}$).",
+          "correction": "\\method Utiliser $j = e^{i\\frac{2\\pi}{3}}$ et sa forme algébrique.\n\\step{$j^3 = \\left(e^{i\\frac{2\\pi}{3}}\\right)^3 = e^{i 2\\pi} = 1$.}\n\\step{Comme $j \\neq 1$ et $j^3 - 1 = (j - 1)(1 + j + j^2) = 0$, on a $1 + j + j^2 = 0$.}\n\\conclusion $j^3 = 1$ et $1 + j + j^2 = 0$."
+        },
+        {
+          "id": "q2",
+          "content": "Résolution de l'équation $(E_m)$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que le discriminant de $(E_m)$ est $\\Delta = [m(1 - j)]^2$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $\\Delta = m^2 j^4 - 4m^2 j = -3m^2 j$ grâce à $j^3 = 1$, puis développez $m^2(1 - j)^2 = m^2(1 - 2j + j^2)$ avec $1 + j^2 = -j$.",
+              "correction": "\\method Calculer $\\Delta$ et utiliser $j^3 = 1$ et $1 + j^2 = -j$.\n\\step{$\\Delta = (mj^2)^2 - 4m^2 j = m^2(j^4 - 4j) = m^2(j - 4j) = -3m^2 j$.}\n\\step{D'autre part, $[m(1 - j)]^2 = m^2(1 - 2j + j^2) = m^2(-j - 2j) = -3m^2 j$.}\n\\conclusion $\\Delta = [m(1 - j)]^2$."
+            },
+            {
+              "id": "2b",
+              "content": "Déterminer $z_1$ et $z_2$ les deux solutions de $(E_m)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Appliquez $\\dfrac{-mj^2 \\pm m(1 - j)}{2}$ et simplifiez à l'aide de $1 + j + j^2 = 0$ (c'est-à-dire $1 - j - j^2 = 2$ et $j - 1 - j^2 = 2j$).",
+              "correction": "\\method Utiliser les formules des racines et $1 + j + j^2 = 0$.\n\\step{$z_1 = \\dfrac{-mj^2 + m(1 - j)}{2} = \\dfrac{m(1 - j - j^2)}{2} = \\dfrac{m(1 + 1)}{2} = m$.}\n\\step{$z_2 = \\dfrac{-mj^2 - m(1 - j)}{2} = \\dfrac{m(j - 1 - j^2)}{2} = \\dfrac{m(j + j)}{2} = mj$.}\n\\conclusion Les deux solutions de $(E_m)$ sont $m$ et $mj$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Dans le cas où $m = 1 + i$, montrer que $(z_1 + z_2)^{2022}$ est un imaginaire pur.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Remarquez que $z_1 + z_2 = -mj^2 = m(1 + j)$, et écrivez $m = \\sqrt{2}e^{i\\frac{\\pi}{4}}$ et $1 + j = -j^2 = e^{i\\frac{\\pi}{3}}$ avant d'élever à la puissance $2022$.",
+          "correction": "\\method Mettre $z_1 + z_2$ sous forme exponentielle.\n\\step{On a $z_1 + z_2 = -mj^2 = m(1 + j)$. Or $1 + j = \\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2} = e^{i\\frac{\\pi}{3}}$ et $m = 1 + i = \\sqrt{2}e^{i\\frac{\\pi}{4}}$.}\n\\step{Donc $z_1 + z_2 = \\sqrt{2}e^{i\\left(\\frac{\\pi}{4} + \\frac{\\pi}{3}\\right)} = \\sqrt{2}e^{i\\frac{7\\pi}{12}}$.}\n\\step{$(z_1 + z_2)^{2022} = (\\sqrt{2})^{2022} e^{i\\frac{2022 \\times 7\\pi}{12}} = 2^{1011} e^{i\\left(337\\cdot\\frac{7\\pi}{2}\\right)}$. Comme $337 \\times 7 = 2359 = 4 \\times 589 + 3$, l'argument vaut $\\dfrac{3\\pi}{2} \\equiv -\\dfrac{\\pi}{2} \\pmod{2\\pi}$, d'où $(z_1 + z_2)^{2022} = -2^{1011}i$.}\n\\conclusion $(z_1 + z_2)^{2022}$ est un imaginaire pur."
+        },
+        {
+          "id": "p2",
+          "type": "partie",
+          "title": "Partie II",
+          "content": "Dans $(O, \\vec{u}, \\vec{v})$, soit $\\varphi$ la transformation associant à $M(z)$ le point $M'(z')$ tel que $z' = (1 + j)z$."
+        },
+        {
+          "id": "qb1",
+          "content": "Déterminer la nature et les éléments caractéristiques de $\\varphi$.",
+          "bareme": 0.25,
+          "points": 0.25,
+          "hint": "Écrivez $1 + j = \\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2}$ sous forme exponentielle $e^{i\\frac{\\pi}{3}}$.",
+          "correction": "\\method Mettre le coefficient $1 + j$ sous forme exponentielle.\n\\step{Comme $1 + j = -j^2 = e^{i\\frac{\\pi}{3}}$, on a $z' = e^{i\\frac{\\pi}{3}}z$.}\n\\conclusion $\\varphi$ est la rotation de centre $O$ et d'angle $\\dfrac{\\pi}{3}$."
+        },
+        {
+          "id": "qb2",
+          "content": "Soient $A(m)$, $B(mj)$ et $C(mj^2)$, leurs images $A'(a')$, $B'(b')$ et $C'(c')$ par $\\varphi$, et $P(p)$, $Q(q)$ et $R(r)$ les milieux respectifs de $[BA']$, $[CB']$ et $[AC']$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $a' = -mj^2$, $b' = -m$ et $c' = -mj$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Utilisez $1 + j + j^2 = 0$ et $j^3 = 1$ dans $a' = (1 + j)m$, $b' = (1 + j)mj$ et $c' = (1 + j)mj^2$.",
+              "correction": "\\method Calculer les images avec $1 + j = -j^2$ et $j^3 = 1$.\n\\step{$a' = (1 + j)m = -j^2 m = -mj^2$.}\n\\step{$b' = (1 + j)mj = -mj^3 = -m$.}\n\\step{$c' = (1 + j)mj^2 = -mj^4 = -mj$.}\n\\conclusion $a' = -mj^2$, $b' = -m$ et $c' = -mj$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $p + qj + rj^2 = 0$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Exprimez $2p = mj - mj^2$, $2q = mj^2 - m$ et $2r = m - mj$, puis substituez dans $2(p + qj + rj^2)$ en utilisant $j^3 = 1$.",
+              "correction": "\\method Exprimer $2p, 2q, 2r$ et simplifier $2(p + qj + rj^2)$.\n\\step{On a $2p = mj - mj^2$, $2q = mj^2 - m$ et $2r = m - mj$.}\n\\step{Ainsi, $2(p + qj + rj^2) = (mj - mj^2) + (mj^3 - mj) + (mj^2 - mj^3) = 0$.}\n\\conclusion On a bien $p + qj + rj^2 = 0$."
+            },
+            {
+              "id": "2c",
+              "content": "En déduire que le triangle $PQR$ est équilatéral.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez $r(1 + j + j^2) = 0$ pour transformer $p + qj + rj^2 = 0$ en $p - r = -j(q - r) = e^{-i\\frac{\\pi}{3}}(q - r)$.",
+              "correction": "\\method Relier $p - r$ à $q - r$ à l'aide de $1 + j + j^2 = 0$.\n\\step{Comme $1 + j + j^2 = 0$, on a $r + rj + rj^2 = 0$ ; en soustrayant de $p + qj + rj^2 = 0$, il vient $(p - r) + j(q - r) = 0$, soit $p - r = -j(q - r) = e^{-i\\frac{\\pi}{3}}(q - r)$.}\n\\step{Notons que $q \\neq r$ car $q - r = \\dfrac{m}{2}(j^2 + j - 2) = -\\dfrac{3m}{2} \\neq 0$. Donc $\\dfrac{p - r}{q - r} = e^{-i\\frac{\\pi}{3}}$, ce qui signifie $RP = RQ$ et $(\\overrightarrow{RQ}, \\overrightarrow{RP}) \\equiv -\\dfrac{\\pi}{3} \\pmod{2\\pi}$.}\n\\conclusion Le triangle $PQR$ est équilatéral."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2022n-ex3",
+      "number": 3,
+      "theme": "arithmetique",
+      "difficulty": "difficile",
+      "points": 3,
+      "topic": "Arithmétique — Équation (x + 1)^n - x^n = ny, petit théorème de Fermat, Bézout et division euclidienne",
+      "context": "Soit $n > 1$ un entier naturel. On considère dans $\\mathbb{N}^2$ l'équation $(E_n) : (x + 1)^n - x^n = ny$. Soit $(x, y)$ une solution de $(E_n)$ et $p$ le plus petit diviseur premier de $n$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Propriétés modulo $p$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $(x + 1)^n \\equiv x^n \\pmod{p}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Utilisez le fait que $p$ divise $n$, donc $p$ divise $ny = (x + 1)^n - x^n$.",
+              "correction": "\\method Passer modulo $p$ dans $(E_n)$.\n\\step{Puisque $p$ divise $n$, on a $ny \\equiv 0 \\pmod{p}$, donc $(x + 1)^n - x^n \\equiv 0 \\pmod{p}$.}\n\\conclusion $(x + 1)^n \\equiv x^n \\pmod{p}$."
+            },
+            {
+              "id": "1b",
+              "content": "Montrer que $p$ est premier avec $x$ et avec $x + 1$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Si $p$ divisait l'un des deux entiers $x$ ou $x + 1$, la congruence 1.a) impliquerait qu'il divise aussi l'autre, donc leur différence $1$.",
+              "correction": "\\method Raisonner par l'absurde en utilisant 1.a) et le fait que $p$ est premier.\n\\step{Si $p \\mid x$, alors par 1.a), $p \\mid (x + 1)^n$, et comme $p$ est premier, $p \\mid (x + 1)$, donc $p \\mid ((x + 1) - x) = 1$, impossible.}\n\\step{De même, si $p \\mid (x + 1)$, alors $p \\mid x^n \\implies p \\mid x \\implies p \\mid 1$, impossible.}\n\\step{$p$ étant premier et ne divisant ni $x$ ni $x + 1$, on a $\\gcd(p, x) = 1$ et $\\gcd(p, x + 1) = 1$.}\n\\conclusion $p$ est premier avec $x$ et avec $x + 1$."
+            },
+            {
+              "id": "1c",
+              "content": "En déduire que $(x + 1)^{p-1} \\equiv x^{p-1} \\pmod{p}$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Appliquez le petit théorème de Fermat à $x$ et à $x + 1$ modulo le nombre premier $p$.",
+              "correction": "\\method Appliquer le petit théorème de Fermat à $x$ et à $x + 1$.\n\\step{D'après 1.b) et Fermat, $(x + 1)^{p-1} \\equiv 1 \\pmod{p}$ et $x^{p-1} \\equiv 1 \\pmod{p}$.}\n\\conclusion En particulier, $(x + 1)^{p-1} \\equiv x^{p-1} \\pmod{p}$ (et les deux valent $1$ modulo $p$)."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Montrer que si $n$ est pair, alors $(E_n)$ n'admet pas de solution dans $\\mathbb{N}^2$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Étudiez la parité de $(x + 1)^n - x^n$ (les entiers consécutifs $x$ et $x + 1$ sont de parités contraires) et comparez à celle de $ny$ lorsque $n$ est pair.",
+          "correction": "\\method Comparer la parité des deux membres de $(E_n)$.\n\\step{Si $n$ est pair, alors $ny$ est pair. Or $x$ et $x + 1$ ont des parités opposées, donc $(x + 1)^n$ et $x^n$ ont des parités opposées, ce qui rend $(x + 1)^n - x^n$ impair.}\n\\step{Un entier impair ne peut être égal à un entier pair.}\n\\conclusion Si $n$ est pair, $(E_n)$ n'admet aucune solution dans $\\mathbb{N}^2$."
+        },
+        {
+          "id": "q3",
+          "content": "On suppose que $n$ est impair.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer qu'il existe $(u, v) \\in \\mathbb{Z}^2$ tel que $nu + (p - 1)v = 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Justifiez que $\\gcd(n, p - 1) = 1$ grâce au fait que $p$ est le plus petit diviseur premier de $n$ (donc aucun diviseur premier de $p - 1$, strictement inférieur à $p$, ne peut diviser $n$), puis appliquez Bézout.",
+              "correction": "\\method Montrer que $\\gcd(n, p - 1) = 1$ grâce à la minimalité de $p$.\n\\step{Si $d > 1$ divisait $n$ et $p - 1$, $d$ admettrait un diviseur premier $q$ tel que $q \\mid n$ et $q \\le p - 1 < p$, ce qui contredit le fait que $p$ est le plus petit diviseur premier de $n$.}\n\\step{Donc $\\gcd(n, p - 1) = 1$. D'après le théorème de Bézout, il existe $(u, v) \\in \\mathbb{Z}^2$ tel que $nu + (p - 1)v = 1$.}\n\\conclusion Il existe $(u, v) \\in \\mathbb{Z}^2$ tel que $nu + (p - 1)v = 1$."
+            },
+            {
+              "id": "3b",
+              "content": "Soient $q$ et $r$ le quotient et le reste de la division euclidienne de $u$ par $p - 1$. Vérifier que $nr = 1 - (p - 1)(v + nq)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Écrivez $u = (p - 1)q + r$ (avec $0 \\le r < p - 1$) et remplacez $u$ dans $nu + (p - 1)v = 1$.",
+              "correction": "\\method Substituer $u = (p - 1)q + r$ dans la relation de Bézout.\n\\step{Par division euclidienne de $u$ par $p - 1 > 0$, $u = (p - 1)q + r$ avec $0 \\le r < p - 1$.}\n\\step{Ainsi, $n((p - 1)q + r) + (p - 1)v = 1 \\iff nr + (p - 1)(v + nq) = 1 \\iff nr = 1 - (p - 1)(v + nq)$.}\n\\conclusion L'égalité $nr = 1 - (p - 1)(v + nq)$ est vérifiée."
+            },
+            {
+              "id": "3c",
+              "content": "On pose $v' = -(v + nq)$. Montrer que $v' \\ge 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Exprimez $(p - 1)v' = nr - 1$ et utilisez $r \\ge 0$ et $n > 1$ (remarquez que si $r = 0$, $(p - 1)v' = -1$ imposerait $p - 1 = 1$, impossible car $n$ est impair donc $p \\ge 3$ !).",
+              "correction": "\\method Écrire $(p - 1)v' = nr - 1$ et vérifier que $r \\ge 1$ car $n$ est impair.\n\\step{On a $(p - 1)v' = nr - 1$. Comme $n$ est impair, $p \\ge 3$, donc $p - 1 \\ge 2$.}\n\\step{Si $r = 0$, alors $(p - 1)v' = -1$, impossible car $p - 1 \\ge 2$. Donc $r \\ge 1$, et par suite $nr - 1 \\ge n - 1 > 0$.}\n\\step{Puisque $p - 1 > 0$, il vient $v' > 0$, et en particulier $v' \\ge 0$.}\n\\conclusion On a bien $v' \\ge 0$ (et même $v' \\ge 1$)."
+            },
+            {
+              "id": "3d",
+              "content": "Montrer que $(E_n)$ n'admet pas de solution dans $\\mathbb{N}^2$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Élevez $(x + 1)^n \\equiv x^n \\pmod{p}$ à la puissance $r \\ge 1$, puis utilisez $nr = 1 + (p - 1)v'$ ($v' \\ge 0$) et 1.c) pour aboutir à $x + 1 \\equiv x \\pmod{p}$.",
+              "correction": "\\method Exploiter $nr = 1 + (p - 1)v'$ avec les congruences 1.a) et 1.c).\n\\step{Si $(x, y) \\in \\mathbb{N}^2$ était solution de $(E_n)$, alors comme $r \\ge 1$, 1.a) donnerait $(x + 1)^{nr} \\equiv x^{nr} \\pmod{p}$.}\n\\step{Or $nr = 1 + (p - 1)v'$ avec $v' \\ge 0$, donc $(x + 1)^{nr} = (x + 1)\\big((x + 1)^{p-1}\\big)^{v'} \\equiv x + 1 \\pmod{p}$ et $x^{nr} = x\\big(x^{p-1}\\big)^{v'} \\equiv x \\pmod{p}$ (d'après 1.c), $(x+1)^{p-1} \\equiv x^{p-1} \\equiv 1 \\pmod p$).}\n\\step{On en déduit $x + 1 \\equiv x \\pmod{p}$, soit $1 \\equiv 0 \\pmod{p}$, ce qui est absurde.}\n\\conclusion Pour $n$ impair également, $(E_n)$ n'admet aucune solution dans $\\mathbb{N}^2$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2022n-ex4",
+      "number": 4,
+      "theme": "algebre",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Structures algébriques — Anneau intègre ℤ[√(3)] matriciel, homomorphisme norme φ et éléments inversibles",
+      "context": "Dans $(\\mathcal{M}_2(\\mathbb{R}), +, \\times)$, soit $E = \\left\\{ M(a, b) = \\begin{pmatrix} a & 3b \\\\ b & a \\end{pmatrix} \\;\\middle/\\; (a, b) \\in \\mathbb{Z}^2 \\right\\}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Structure d'anneau de $(E, +, \\times)$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Vérifiez que $O = M(0, 0) \\in E$ et que $M(a, b) - M(c, d) = M(a - c, b - d) \\in E$.",
+              "correction": "\\method Appliquer la caractérisation d'un sous-groupe additif.\n\\step{$E \\subset \\mathcal{M}_2(\\mathbb{R})$ et $O = M(0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $(a, b), (c, d) \\in \\mathbb{Z}^2$, $M(a, b) - M(c, d) = M(a - c,\\; b - d) \\in E$ car $a - c \\in \\mathbb{Z}$ et $b - d \\in \\mathbb{Z}$.}\n\\conclusion $E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$."
+            },
+            {
+              "id": "1b",
+              "content": "Vérifier que $M(a, b) \\times M(c, d) = M(ac + 3bd,\\; ad + bc)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Effectuez le produit matriciel $2 \\times 2$ de $\\begin{pmatrix} a & 3b \\\\ b & a \\end{pmatrix}$ par $\\begin{pmatrix} c & 3d \\\\ d & c \\end{pmatrix}$.",
+              "correction": "\\method Calculer le produit des deux matrices.\n\\step{$\\begin{pmatrix} a & 3b \\\\ b & a \\end{pmatrix}\\begin{pmatrix} c & 3d \\\\ d & c \\end{pmatrix} = \\begin{pmatrix} ac + 3bd & 3(ad + bc) \\\\ bc + ad & 3bd + ac \\end{pmatrix} = M(ac + 3bd,\\; ad + bc)$.}\n\\conclusion La formule du produit est vérifiée."
+            },
+            {
+              "id": "1c",
+              "content": "Montrer que $(E, +, \\times)$ est un anneau commutatif et unitaire.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "$(E, +)$ est un groupe commutatif ; montrez que $\\times$ est interne et commutative sur $E$ grâce à 1.b), associative et distributive héritée de $\\mathcal{M}_2(\\mathbb{R})$, et que $I = M(1, 0) \\in E$.",
+              "correction": "\\method Vérifier tous les axiomes d'un anneau commutatif unitaire.\n\\step{$(E, +)$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$, donc un groupe commutatif.}\n\\step{D'après 1.b), $E$ est stable pour $\\times$ (car $ac + 3bd, ad + bc \\in \\mathbb{Z}$) et $\\times$ est commutative sur $E$ (symétrie de $ac + 3bd$ et $ad + bc$).}\n\\step{L'associativité de $\\times$ et sa distributivité par rapport à $+$ sont héritées de $\\mathcal{M}_2(\\mathbb{R})$. De plus, $I = M(1, 0) \\in E$ est l'élément unité.}\n\\conclusion $(E, +, \\times)$ est un anneau commutatif et unitaire."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Soit $\\varphi : E \\to \\mathbb{Z}$ définie par $\\varphi(M(a, b)) = \\vert{}a^2 - 3b^2\\vert{}$. Montrer que $\\varphi$ est un homomorphisme de $(E, \\times)$ vers $(\\mathbb{Z}, \\times)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Calculez $(ac + 3bd)^2 - 3(ad + bc)^2$ et comparez-le à $(a^2 - 3b^2)(c^2 - 3d^2)$ (ou utilisez $\\varphi(M) = \\vert{}\\det M\\vert{}$).",
+          "correction": "\\method Vérifier que $\\varphi(M(a, b) \\times M(c, d)) = \\varphi(M(a, b))\\varphi(M(c, d))$.\n\\step{$(ac + 3bd)^2 - 3(ad + bc)^2 = a^2c^2 + 6abcd + 9b^2d^2 - 3a^2d^2 - 6abcd - 3b^2c^2 = (a^2 - 3b^2)(c^2 - 3d^2)$.}\n\\step{En passant aux valeurs absolues, $\\varphi(M(a, b) \\times M(c, d)) = \\vert{}(a^2 - 3b^2)(c^2 - 3d^2)\\vert{} = \\varphi(M(a, b))\\cdot\\varphi(M(c, d))$.}\n\\conclusion $\\varphi$ est un homomorphisme de $(E, \\times)$ vers $(\\mathbb{Z}, \\times)$."
+        },
+        {
+          "id": "q3",
+          "content": "Soit $M(a, b) \\in E$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $M(a, b) \\times M(a, -b) = (a^2 - 3b^2)I$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Appliquez directement la formule 1.b) avec $(c, d) = (a, -b)$.",
+              "correction": "\\method Utiliser la formule du produit de 1.b).\n\\step{D'après 1.b), $M(a, b) \\times M(a, -b) = M(a^2 - 3b^2,\\; -ab + ba) = M(a^2 - 3b^2, 0) = (a^2 - 3b^2)I$.}\n\\conclusion $M(a, b) \\times M(a, -b) = (a^2 - 3b^2)I$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que si $M(a, b)$ est inversible dans $(E, \\times)$, alors $\\varphi(M(a, b)) = 1$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Si $M(a, b) \\times M(c, d) = I$, appliquez $\\varphi$ et utilisez $\\varphi(I) = 1$ avec le fait que $\\varphi(M) \\in \\mathbb{N}$.",
+              "correction": "\\method Appliquer l'homomorphisme $\\varphi$ à l'égalité $M(a, b) \\times M(c, d) = I$.\n\\step{Si $M(a, b)$ admet un inverse $M(c, d) \\in E$, alors $M(a, b) \\times M(c, d) = I$.}\n\\step{En appliquant $\\varphi$, on obtient $\\varphi(M(a, b))\\cdot\\varphi(M(c, d)) = \\varphi(I) = 1$.}\n\\step{Comme $\\varphi(M(a, b))$ et $\\varphi(M(c, d))$ sont des entiers naturels, leur produit vaut $1$ si et seulement si chacun vaut $1$.}\n\\conclusion $\\varphi(M(a, b)) = 1$."
+            },
+            {
+              "id": "3c",
+              "content": "On suppose $\\varphi(M(a, b)) = 1$. Montrer que $M(a, b)$ est inversible dans $(E, \\times)$ et préciser son inverse.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "D'après 3.a), distinguez les deux cas $a^2 - 3b^2 = 1$ et $a^2 - 3b^2 = -1$ pour exprimer l'inverse à l'aide de $M(a, -b)$ ou $M(-a, b)$.",
+              "correction": "\\method Utiliser 3.a) selon le signe de $a^2 - 3b^2 = \\pm 1$.\n\\step{Si $\\varphi(M(a, b)) = 1$, alors $a^2 - 3b^2 = \\varepsilon \\in \\{-1, 1\\}$.}\n\\step{D'après 3.a) et la commutativité dans $E$, $M(a, b) \\times M(\\varepsilon a,\\; -\\varepsilon b) = \\varepsilon(a^2 - 3b^2)I = \\varepsilon^2 I = I$, avec $M(\\varepsilon a, -\\varepsilon b) \\in E$.}\n\\conclusion $M(a, b)$ est inversible dans $(E, \\times)$ et son inverse est $M(a, -b)$ si $a^2 - 3b^2 = 1$, ou $M(-a, b)$ si $a^2 - 3b^2 = -1$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Intégrité de l'anneau $(E, +, \\times)$ :",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que $(\\forall (a, b) \\in \\mathbb{Z}^2) ; \\; \\varphi(M(a, b)) = 0 \\iff a = b = 0$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Si $a^2 = 3b^2$ avec $b \\neq 0$, utilisez l'irrationalité de $\\sqrt{3}$ (ou la parité / valuation $3$-adique).",
+              "correction": "\\method Utiliser l'irrationalité de $\\sqrt{3}$.\n\\step{Si $a = b = 0$, alors $\\varphi(M(0, 0)) = 0$.}\n\\step{Réciproquement, si $\\varphi(M(a, b)) = 0$, alors $a^2 = 3b^2$. Si $b \\neq 0$, on aurait $\\sqrt{3} = \\left\\vert{}\\dfrac{a}{b}\\right\\vert{} \\in \\mathbb{Q}$, ce qui contredit l'irrationalité de $\\sqrt{3}$. Donc $b = 0$, puis $a^2 = 0 \\implies a = 0$.}\n\\conclusion $\\varphi(M(a, b)) = 0 \\iff a = b = 0$."
+            },
+            {
+              "id": "4b",
+              "content": "En déduire que l'anneau $(E, +, \\times)$ est intègre.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Si $M(a, b) \\times M(c, d) = O$, appliquez $\\varphi$ pour obtenir $\\varphi(M(a, b))\\varphi(M(c, d)) = 0$ dans $\\mathbb{Z}$, puis utilisez 4.a).",
+              "correction": "\\method Appliquer $\\varphi$ à un produit nul dans $E$.\n\\step{$(E, +, \\times)$ est un anneau commutatif unitaire non réduit à $\\{O\\}$.}\n\\step{Si $M(a, b) \\times M(c, d) = O$, alors $\\varphi(M(a, b))\\cdot\\varphi(M(c, d)) = \\varphi(O) = 0$ dans $\\mathbb{Z}$, donc $\\varphi(M(a, b)) = 0$ ou $\\varphi(M(c, d)) = 0$.}\n\\step{D'après 4.a), $M(a, b) = O$ ou $M(c, d) = O$.}\n\\conclusion $(E, +, \\times)$ est un anneau intègre."
+            },
+            {
+              "id": "4c",
+              "content": "$(E, +, \\times)$ est-il un corps ? Justifier.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Testez si un élément simple non nul comme $M(2, 0) = 2I$ ou $M(0, 1)$ satisfait la condition $\\varphi(M) = 1$ de 3.b).",
+              "correction": "\\method Exhiber un élément non nul de $E$ qui n'est pas inversible via 3.b).\n\\step{Considérons $M(2, 0) \\in E \\setminus \\{O\\}$. On a $\\varphi(M(2, 0)) = \\vert{}2^2 - 0\\vert{} = 4 \\neq 1$.}\n\\step{D'après 3.b), $M(2, 0)$ n'est pas inversible dans $(E, \\times)$.}\n\\conclusion $(E, +, \\times)$ n'est pas un corps."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

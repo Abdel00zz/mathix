@@ -1,0 +1,394 @@
+{
+  "id": "nat-sm-2018-r",
+  "title": "Examen National 2018 — Session Rattrapage",
+  "type": "national",
+  "year": 2018,
+  "session": "rattrapage",
+  "classId": "2eme-bac-sc-math",
+  "duration": 240,
+  "coefficient": 9,
+  "totalPoints": 20,
+  "exercises": [
+    {
+      "id": "natsm2018r-ex1",
+      "number": 1,
+      "theme": "algebre",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Structures algébriques — Matrices triangulaires 2 × 2, loi tordue ⊤ isomorphe à ℂ^* et corps (E, +, ⊤)",
+      "context": "Dans $(\\mathcal{M}_2(\\mathbb{R}), +, \\times)$ de zéro $\\theta$ et d'unité $I$, on pose $M(x, y) = \\begin{pmatrix} x & y \\\\ 0 & x \\end{pmatrix}$ et $E = \\{M(x, y) \\mid (x, y) \\in \\mathbb{R}^2\\}$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Montrer que $E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$.",
+          "bareme": 0.5,
+          "points": 0.5,
+          "hint": "Vérifiez que $\\theta = M(0, 0) \\in E$ et que $M(x, y) - M(x', y') = M(x - x', y - y') \\in E$.",
+          "correction": "\\method Utiliser la caractérisation des sous-groupes de $(\\mathcal{M}_2(\\mathbb{R}), +)$.\n\\step{$\\theta = M(0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $(x, y), (x', y') \\in \\mathbb{R}^2$, $M(x, y) - M(x', y') = M(x - x',\\; y - y') \\in E$.}\n\\conclusion $E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$."
+        },
+        {
+          "id": "q2",
+          "content": "Structure d'espace vectoriel :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $E$ est un sous-espace vectoriel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Vérifiez que $\\theta \\in E$ et que $\\alpha M(x, y) + \\beta M(x', y') = M(\\alpha x + \\beta x', \\alpha y + \\beta y') \\in E$.",
+              "correction": "\\method Vérifier la stabilité par combinaison linéaire.\n\\step{$\\theta = M(0, 0) \\in E$ et pour tous $\\alpha, \\beta \\in \\mathbb{R}$, $\\alpha M(x, y) + \\beta M(x', y') = M(\\alpha x + \\beta x',\\; \\alpha y + \\beta y') \\in E$.}\n\\conclusion $E$ est un sous-espace vectoriel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $(E, +, \\cdot)$ est de dimension $2$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Exhibez la base $(I, J)$ avec $I = M(1, 0)$ et $J = M(0, 1)$, et montrez qu'elle est génératrice et libre.",
+              "correction": "\\method Exhiber une base de $E$ formée de deux vecteurs.\n\\step{Pour tout $(x, y) \\in \\mathbb{R}^2$, $M(x, y) = xI + yJ$ avec $I = M(1, 0)$ et $J = M(0, 1)$, et $xI + yJ = \\theta \\iff x = y = 0$.}\n\\step{La famille $(I, J)$ est donc une base de $(E, +, \\cdot)$ à $2$ éléments.}\n\\conclusion $\\dim(E) = 2$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Structure d'anneau pour la multiplication matricielle :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $E$ est une partie stable pour la loi $\\times$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Calculez $M(x, y) \\times M(x', y')$ et identifiez $M(xx',\\; xy' + yx') \\in E$.",
+              "correction": "\\method Effectuer le produit de deux matrices de $E$.\n\\step{Pour tous $(x, y), (x', y') \\in \\mathbb{R}^2$, $M(x, y) \\times M(x', y') = \\begin{pmatrix} x & y \\\\ 0 & x \\end{pmatrix}\\begin{pmatrix} x' & y' \\\\ 0 & x' \\end{pmatrix} = \\begin{pmatrix} xx' & xy' + yx' \\\\ 0 & xx' \\end{pmatrix} = M(xx',\\; xy' + yx') \\in E$.}\n\\conclusion $E$ est stable pour $\\times$."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que $(E, +, \\times)$ est un anneau commutatif.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez 1, 3.a), les propriétés héritées de $\\mathcal{M}_2(\\mathbb{R})$ et la symétrie de $M(xx', xy' + yx')$.",
+              "correction": "\\method Vérifier les axiomes d'anneau commutatif sur $E$.\n\\step{D'après 1 et 3.a), $(E, +)$ est un groupe commutatif, $E$ est stable pour $\\times$ (associative et distributive sur $+$ par héritage de $\\mathcal{M}_2(\\mathbb{R})$), et contient $I = M(1, 0)$.}\n\\step{De plus, $xx' = x'x$ et $xy' + yx' = x'y + y'x$, donc $\\times$ est commutative dans $E$.}\n\\conclusion $(E, +, \\times)$ est un anneau commutatif (unitaire)."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "On définit dans $E$ la loi interne $\\top$ par :\n$$M(x, y) \\top M(x', y') = M(x, y) \\times M(x', y') - M(y, 0) \\times M(y', 0)$$\nSoit $\\varphi : \\mathbb{C}^* \\to E$ définie par $\\varphi(x + iy) = M(x, y)$.",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Montrer que $E$ est une partie stable pour $\\top$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Simplifiez $M(x, y) \\top M(x', y') = M(xx' - yy',\\; xy' + yx') \\in E$.",
+              "correction": "\\method Calculer explicitement $M(x, y) \\top M(x', y')$.\n\\step{D'après 3.a), $M(x, y) \\times M(x', y') = M(xx', xy' + yx')$ et $M(y, 0) \\times M(y', 0) = M(yy', 0)$.}\n\\step{Par différence, $M(x, y) \\top M(x', y') = M(xx' - yy',\\; xy' + yx') \\in E$.}\n\\conclusion $E$ est stable pour la loi $\\top$."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E, \\top)$.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Comparez $\\varphi((x + iy)(x' + iy'))$ et $M(x, y) \\top M(x', y')$ grâce à 4.a).",
+              "correction": "\\method Comparer $\\varphi(zz')$ et $\\varphi(z) \\top \\varphi(z')$.\n\\step{Pour $z = x + iy \\in \\mathbb{C}^*$ et $z' = x' + iy' \\in \\mathbb{C}^*$, $\\varphi(zz') = M(xx' - yy',\\; xy' + yx') = M(x, y) \\top M(x', y') = \\varphi(z) \\top \\varphi(z')$.}\n\\conclusion $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E, \\top)$."
+            },
+            {
+              "id": "4c",
+              "content": "On pose $E^* = E \\setminus \\{\\theta\\}$. Montrer que $(E^*, \\top)$ est un groupe commutatif.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Vérifiez que $\\varphi(\\mathbb{C}^*) = E^*$ et transférez la structure de groupe commutatif de $(\\mathbb{C}^*, \\times)$.",
+              "correction": "\\method Transférer la structure de $(\\mathbb{C}^*, \\times)$ à $E^* = \\varphi(\\mathbb{C}^*)$.\n\\step{$M(x, y) = \\theta \\iff x = y = 0$, donc $z \\in \\mathbb{C}^* \\iff \\varphi(z) \\in E^*$, et $\\varphi(\\mathbb{C}^*) = E^*$.}\n\\step{Comme $(\\mathbb{C}^*, \\times)$ est un groupe commutatif et $\\varphi$ est un homomorphisme surjectif sur $(E^*, \\top)$, $(E^*, \\top)$ est un groupe commutatif (d'élément neutre $I = M(1, 0)$).}\n\\conclusion $(E^*, \\top)$ est un groupe commutatif."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "content": "Structure de corps de $(E, +, \\top)$ :",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Montrer que $\\top$ est distributive par rapport à $+$ dans $E$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Utilisez la formule $M(x, y) \\top M(x', y') = M(xx' - yy',\\; xy' + yx')$ (ou l'identification à la multiplication complexe).",
+              "correction": "\\method Vérifier la distributivité à l'aide de la formule établie en 4.a) (par commutativité de $\\top$).\n\\step{Pour tous $A = M(x, y), B = M(x', y'), C = M(x'', y'')$ dans $E$, $B + C = M(x' + x'',\\; y' + y'')$.}\n\\step{$A \\top (B + C) = M\\big(x(x' + x'') - y(y' + y''),\\; x(y' + y'') + y(x' + x'')\\big) = M(xx' - yy',\\; xy' + yx') + M(xx'' - yy'',\\; xy'' + yx'') = (A \\top B) + (A \\top C)$.}\n\\step{La commutativité de $\\top$ assure aussi $(B + C) \\top A = (B \\top A) + (C \\top A)$.}\n\\conclusion La loi $\\top$ est distributive par rapport à $+$ dans $E$."
+            },
+            {
+              "id": "5b",
+              "content": "Montrer que $(E, +, \\top)$ est un corps commutatif.",
+              "bareme": 0.25,
+              "points": 0.25,
+              "hint": "Vérifiez l'associativité de $\\top$ sur tout $E$ (évidente avec $\\theta \\top M = M \\top \\theta = \\theta$, et sur $E^*$ par 4.c)) puis réunissez 1, 4.c) et 5.a).",
+              "correction": "\\method Vérifier tous les axiomes d'un corps commutatif.\n\\step{D'après 1, $(E, +)$ est un groupe commutatif de neutre $\\theta$.}\n\\step{De plus $\\top$ est associative sur $E$ (via la multiplication complexe sur $\\mathbb{C}$), distributive par rapport à $+$ (5.a)), et $(E^*, \\top)$ est un groupe commutatif d'élément neutre $I \\neq \\theta$ (4.c)).}\n\\conclusion $(E, +, \\top)$ est un corps commutatif."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2018r-ex2",
+      "number": 2,
+      "theme": "nombres-complexes",
+      "difficulty": "moyen",
+      "points": 3.5,
+      "topic": "Nombres complexes — Homographie h(z) = i(z - 2i)/(z - i), points fixes, alignement et cocyclicité",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Points invariants de la transformation $h$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Pour tout $z \\in \\mathbb{C} \\setminus \\{i\\}$, on pose $h(z) = i\\left(\\dfrac{z - 2i}{z - i}\\right)$. Vérifier que $h(z) = z \\iff z^2 - 2iz - 2 = 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Multipliez par $z - i \\neq 0$ et développez $z(z - i) = iz + 2$.",
+              "correction": "\\method Chasser le dénominateur $z - i \\neq 0$ et regrouper.\n\\step{Pour tout $z \\in \\mathbb{C} \\setminus \\{i\\}$, $h(z) = z \\iff i(z - 2i) = z(z - i) \\iff iz + 2 = z^2 - iz \\iff z^2 - 2iz - 2 = 0$.}\n\\conclusion Pour $z \\neq i$, $h(z) = z \\iff z^2 - 2iz - 2 = 0$."
+            },
+            {
+              "id": "1b",
+              "content": "Résoudre dans $\\mathbb{C}$ l'équation $(E) : z^2 - 2iz - 2 = 0$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Complétez le carré $(z - i)^2 - 1 = 0$ (ou calculez $\\Delta = -4 + 8 = 4$).",
+              "correction": "\\method Factoriser via la forme canonique (ou calculer $\\Delta$).\n\\step{$z^2 - 2iz - 2 = (z - i)^2 + 1 - 2 = (z - i)^2 - 1 = 0 \\iff (z - i)^2 = 1 \\iff z - i = 1 \\text{ ou } z - i = -1$.}\n\\conclusion L'ensemble des solutions de $(E)$ est $S = \\{1 + i,\\; -1 + i\\}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Dans $(O, \\vec{e}_1, \\vec{e}_2)$, on note $a$ et $b$ les solutions de $(E)$ avec $\\operatorname{Re}(a) = 1$. Pour $z \\in \\mathbb{C} \\setminus \\{i, a, b\\}$, soient $M(z)$, $M'(h(z))$, $A(a)$ et $B(b)$.",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Montrer que $\\dfrac{h(z) - a}{h(z) - b} = -\\dfrac{z - a}{z - b}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Avec $a = 1 + i$ et $b = -1 + i$, réduisez $h(z) - a = -\\dfrac{z - a}{z - i}$ et $h(z) - b = \\dfrac{z - b}{z - i}$ au même dénominateur.",
+              "correction": "\\method Calculer séparément $h(z) - a$ et $h(z) - b$ avec $a = 1 + i$ et $b = -1 + i$.\n\\step{$h(z) - a = \\dfrac{iz + 2 - (1 + i)(z - i)}{z - i} = \\dfrac{iz + 2 - (1 + i)z - 1 + i}{z - i} = \\dfrac{-z + 1 + i}{z - i} = -\\dfrac{z - a}{z - i}$.}\n\\step{$h(z) - b = \\dfrac{iz + 2 - (-1 + i)(z - i)}{z - i} = \\dfrac{iz + 2 + (1 - i)z - 1 - i}{z - i} = \\dfrac{z + 1 - i}{z - i} = \\dfrac{z - b}{z - i}$.}\n\\step{Comme $z \\notin \\{i, a, b\\}$, on a $h(z) \\neq b$ et $\\dfrac{h(z) - a}{h(z) - b} = -\\dfrac{z - a}{z - b}$.}\n\\conclusion $\\dfrac{h(z) - a}{h(z) - b} = -\\dfrac{z - a}{z - b}$."
+            },
+            {
+              "id": "2b",
+              "content": "En déduire que $\\left(\\overrightarrow{M'B}, \\overrightarrow{M'A}\\right) \\equiv \\pi + \\left(\\overrightarrow{MB}, \\overrightarrow{MA}\\right) \\pmod{2\\pi}$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Prenez les arguments des deux membres de 2.a) en rappelant que $\\arg(-Z) \\equiv \\pi + \\arg(Z) \\pmod{2\\pi}$.",
+              "correction": "\\method Passer aux arguments dans la relation de 2.a).\n\\step{D'après 2.a), $\\arg\\left(\\dfrac{h(z) - a}{h(z) - b}\\right) \\equiv \\arg(-1) + \\arg\\left(\\dfrac{z - a}{z - b}\\right) \\pmod{2\\pi}$.}\n\\step{Or $\\arg\\left(\\dfrac{h(z) - a}{h(z) - b}\\right) \\equiv (\\overrightarrow{M'B}, \\overrightarrow{M'A}) \\pmod{2\\pi}$, $\\arg\\left(\\dfrac{z - a}{z - b}\\right) \\equiv (\\overrightarrow{MB}, \\overrightarrow{MA}) \\pmod{2\\pi}$ et $\\arg(-1) \\equiv \\pi \\pmod{2\\pi}$.}\n\\conclusion $(\\overrightarrow{M'B}, \\overrightarrow{M'A}) \\equiv \\pi + (\\overrightarrow{MB}, \\overrightarrow{MA}) \\pmod{2\\pi}$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Alignement et cocyclicité de $M, A, B, M'$ :",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que si $M$, $A$ et $B$ sont alignés, alors $M, A, B$ et $M'$ sont alignés.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Si $M, A, B$ sont alignés, $\\dfrac{z - a}{z - b} \\in \\mathbb{R}^*$, donc d'après 2.a) $\\dfrac{h(z) - a}{h(z) - b} \\in \\mathbb{R}^*$, ce qui prouve l'alignement de $M', A, B$.",
+              "correction": "\\method Utiliser la caractérisation complexe de l'alignement et la relation 2.a).\n\\step{Si $M, A$ et $B$ sont alignés (avec $M \\notin \\{i, a, b\\}$), alors $\\dfrac{z - a}{z - b} \\in \\mathbb{R}^*$.}\n\\step{D'après 2.a), $\\dfrac{h(z) - a}{h(z) - b} = -\\dfrac{z - a}{z - b} \\in \\mathbb{R}^*$, donc $M', A$ et $B$ sont alignés, c'est-à-dire $M' \\in (AB)$ tout comme $M$.}\n\\conclusion Les points $M, A, B$ et $M'$ sont alignés."
+            },
+            {
+              "id": "3b",
+              "content": "Montrer que si $M$, $A$ et $B$ ne sont pas alignés, alors $M, A, B$ et $M'$ sont cocycliques.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Calculez le birapport $\\dfrac{h(z) - a}{h(z) - b} \\div \\dfrac{z - a}{z - b} = -1 \\in \\mathbb{R}^*$ grâce à 2.a) (et notez que $M, A, B$ sont non alignés).",
+              "correction": "\\method Utiliser le critère complexe de cocyclicité issu de 2.a).\n\\step{Si $M, A$ et $B$ ne sont pas alignés, alors $\\dfrac{z - a}{z - b} \\notin \\mathbb{R}$, et d'après 2.a), $\\dfrac{h(z) - a}{h(z) - b} \\div \\dfrac{z - a}{z - b} = -1 \\in \\mathbb{R}^*$ (et $M' \\neq M$ car $a$ et $b$ sont les seuls points invariants de $h$).}\n\\conclusion Les quatre points $M, A, B$ et $M'$ sont cocycliques."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "natsm2018r-ex3",
+      "number": 3,
+      "theme": "probabilites",
+      "difficulty": "facile",
+      "points": 3,
+      "topic": "Probabilités — Schéma de Bernoulli, fréquence d'apparition et loi binomiale",
+      "context": "On lance $10$ fois de suite une pièce de monnaie parfaitement équilibrée. On désigne par $X$ la variable aléatoire égale à la fréquence d'apparition de la face « pile » (nombre d'apparitions de « pile » divisé par $10$).",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Valeurs de $X$ et probabilité $P\\left(X = \\dfrac{1}{2}\\right)$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Déterminer les valeurs prises par $X$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Le nombre $Y$ d'apparitions de « pile » en $10$ lancers prend toutes les valeurs entières de $0$ à $10$, et $X = \\dfrac{Y}{10}$.",
+              "correction": "\\method Relier $X$ au nombre entier $Y$ de faces « pile » obtenues.\n\\step{Lors de $10$ lancers, le nombre $Y$ d'apparitions de « pile » peut prendre toute valeur entière $k \\in \\{0, 1, 2, \\dots, 10\\}$.}\n\\step{Comme $X = \\dfrac{Y}{10}$, les valeurs possibles de $X$ sont $\\dfrac{k}{10}$ pour $k \\in \\{0, 1, \\dots, 10\\}$.}\n\\conclusion $X(\\Omega) = \\left\\{0,\\; \\dfrac{1}{10},\\; \\dfrac{1}{5},\\; \\dfrac{3}{10},\\; \\dfrac{2}{5},\\; \\dfrac{1}{2},\\; \\dfrac{3}{5},\\; \\dfrac{7}{10},\\; \\dfrac{4}{5},\\; \\dfrac{9}{10},\\; 1\\right\\}$."
+            },
+            {
+              "id": "1b",
+              "content": "Déterminer $P\\left(X = \\dfrac{1}{2}\\right)$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Le nombre $Y$ de « pile » suit la loi binomiale $\\mathcal{B}\\left(10, \\dfrac{1}{2}\\right)$ et $X = \\dfrac{1}{2} \\iff Y = 5$.",
+              "correction": "\\method Utiliser la loi binomiale de $Y = 10X \\sim \\mathcal{B}\\left(10,\\; \\dfrac{1}{2}\\right)$.\n\\step{La pièce étant équilibrée et les $10$ lancers indépendants, $Y \\sim \\mathcal{B}\\left(10,\\; \\dfrac{1}{2}\\right)$.}\n\\step{$P\\left(X = \\dfrac{1}{2}\\right) = P(Y = 5) = C_{10}^5 \\left(\\dfrac{1}{2}\\right)^5 \\left(\\dfrac{1}{2}\\right)^5 = \\dfrac{252}{2^{10}} = \\dfrac{252}{1024} = \\dfrac{63}{256}$.}\n\\conclusion $P\\left(X = \\dfrac{1}{2}\\right) = \\dfrac{63}{256}$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Quelle est la probabilité de l'événement $X \\ge \\dfrac{9}{10}$ ?",
+          "bareme": 1,
+          "points": 1,
+          "hint": "Traduisez $X \\ge \\dfrac{9}{10}$ en $Y \\in \\{9, 10\\}$ et additionnez $P(Y = 9) + P(Y = 10)$.",
+          "correction": "\\method Décomposer l'événement $X \\ge \\dfrac{9}{10}$ en événements disjoints.\n\\step{$X \\ge \\dfrac{9}{10} \\iff Y \\ge 9 \\iff (Y = 9) \\cup (Y = 10)$.}\n\\step{$P\\left(X \\ge \\dfrac{9}{10}\\right) = C_{10}^9 \\left(\\dfrac{1}{2}\\right)^{10} + C_{10}^{10} \\left(\\dfrac{1}{2}\\right)^{10} = \\dfrac{10 + 1}{1024} = \\dfrac{11}{1024}$.}\n\\conclusion $P\\left(X \\ge \\dfrac{9}{10}\\right) = \\dfrac{11}{1024}$."
+        }
+      ]
+    },
+    {
+      "id": "natsm2018r-ex4",
+      "number": 4,
+      "theme": "analyse",
+      "subThemes": [
+        "calcul-integral",
+        "suites-numeriques"
+      ],
+      "difficulty": "difficile",
+      "points": 10,
+      "topic": "Problème d'analyse — Fonction √(x)(ln x)^2, primitive par IPP, aire et suite u_n = ∫_1/n^1 f(x) dx",
+      "context": "Soit $f$ définie sur $[0, +\\infty[$ par $f(x) = \\sqrt{x}(\\ln x)^2$ si $x > 0$ et $f(0) = 0$, de courbe $(C)$ dans $(O, \\vec{i}, \\vec{j})$.",
+      "questions": [
+        {
+          "id": "q1",
+          "content": "Continuité en $0$ et branche infinie en $+\\infty$ :",
+          "subQuestions": [
+            {
+              "id": "1a",
+              "content": "Montrer que $f$ est continue à droite en $0$ (remarquer que $f(x) = \\big(4x^{\\frac{1}{4}}\\ln(x^{\\frac{1}{4}})\\big)^2$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Posez $t = x^{\\frac{1}{4}} \\to 0^+$ et appliquez $\\lim_{t \\to 0^+} t\\ln t = 0$.",
+              "correction": "\\method Utiliser l'indication et la limite usuelle $\\lim_{t \\to 0^+} t\\ln t = 0$.\n\\step{Pour $x > 0$, $\\ln x = 4\\ln(x^{\\frac{1}{4}})$, donc $f(x) = \\big(x^{\\frac{1}{4}} \\ln x\\big)^2 = \\big(4x^{\\frac{1}{4}}\\ln(x^{\\frac{1}{4}})\\big)^2$.}\n\\step{En posant $t = x^{\\frac{1}{4}}$, $t \\to 0^+$ lorsque $x \\to 0^+$, et $\\lim_{t \\to 0^+} t\\ln t = 0$, donc $\\lim_{x \\to 0^+} f(x) = 0 = f(0)$.}\n\\conclusion $f$ est continue à droite en $0$."
+            },
+            {
+              "id": "1b",
+              "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$ et $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$, puis interpréter graphiquement.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Pour $\\dfrac{f(x)}{x} = \\dfrac{(\\ln x)^2}{\\sqrt{x}} = \\left(\\dfrac{4\\ln(x^{\\frac{1}{4}})}{x^{\\frac{1}{4}}}\\right)^2$, utilisez $\\lim_{t \\to +\\infty} \\dfrac{\\ln t}{t} = 0$.",
+              "correction": "\\method Calculer les limites en $+\\infty$ par croissance comparée.\n\\step{$\\lim_{x \\to +\\infty} \\sqrt{x} = +\\infty$ et $\\lim_{x \\to +\\infty} (\\ln x)^2 = +\\infty$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$.}\n\\step{Pour $x > 0$, $\\dfrac{f(x)}{x} = \\dfrac{(\\ln x)^2}{\\sqrt{x}} = \\left(\\dfrac{4\\ln(x^{\\frac{1}{4}})}{x^{\\frac{1}{4}}}\\right)^2$. Or $\\lim_{t \\to +\\infty} \\dfrac{\\ln t}{t} = 0$, donc $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = 0$.}\n\\conclusion $(C)$ admet une branche parabolique de direction l'axe des abscisses $(Ox)$ au voisinage de $+\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "content": "Dérivabilité, variations et courbe $(C)$ :",
+          "subQuestions": [
+            {
+              "id": "2a",
+              "content": "Étudier la dérivabilité de $f$ à droite en $0$, puis interpréter graphiquement.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Calculez $\\lim_{x \\to 0^+} \\dfrac{f(x) - f(0)}{x} = \\lim_{x \\to 0^+} \\dfrac{(\\ln x)^2}{\\sqrt{x}} = +\\infty$ et déduisez une demi-tangente verticale en $O$.",
+              "correction": "\\method Calculer la limite du taux d'accroissement en $0^+$.\n\\step{Pour $x > 0$, $\\dfrac{f(x) - f(0)}{x - 0} = \\dfrac{\\sqrt{x}(\\ln x)^2}{x} = \\dfrac{(\\ln x)^2}{\\sqrt{x}}$.}\n\\step{Quand $x \\to 0^+$, $(\\ln x)^2 \\to +\\infty$ et $\\sqrt{x} \\to 0^+$, donc $\\lim_{x \\to 0^+} \\dfrac{f(x)}{x} = +\\infty$.}\n\\conclusion $f$ n'est pas dérivable à droite en $0$, et $(C)$ admet en $O(0, 0)$ une demi-tangente verticale dirigée vers le haut."
+            },
+            {
+              "id": "2b",
+              "content": "Montrer que $f$ est dérivable sur $]0, +\\infty[$ puis calculer $f'(x)$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Dérivez le produit $\\sqrt{x}(\\ln x)^2$ et factorisez $\\dfrac{\\ln x}{2\\sqrt{x}}$.",
+              "correction": "\\method Dériver $f$ comme produit de fonctions dérivables sur $]0, +\\infty[$.\n\\step{$x \\mapsto \\sqrt{x}$ et $x \\mapsto (\\ln x)^2$ sont dérivables sur $]0, +\\infty[$, donc $f$ l'est aussi.}\n\\step{$f'(x) = \\dfrac{1}{2\\sqrt{x}}(\\ln x)^2 + \\sqrt{x}\\cdot\\dfrac{2\\ln x}{x} = \\dfrac{(\\ln x)^2 + 4\\ln x}{2\\sqrt{x}} = \\dfrac{\\ln x(\\ln x + 4)}{2\\sqrt{x}}$.}\n\\conclusion $f$ est dérivable sur $]0, +\\infty[$ et $f'(x) = \\dfrac{\\ln x(\\ln x + 4)}{2\\sqrt{x}}$."
+            },
+            {
+              "id": "2c",
+              "content": "Étudier les variations de $f$ sur $[0, +\\infty[$ et en déduire que $(\\forall x \\in [0, 1]) ; \\; 0 \\le \\sqrt{x}(\\ln x)^2 \\le \\left(\\dfrac{4}{e}\\right)^2$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Étudiez le signe de $\\ln x(\\ln x + 4)$ ($f'(x) = 0 \\iff x = e^{-4} \\text{ ou } x = 1$) et calculez le maximum local $f(e^{-4}) = \\left(\\dfrac{4}{e}\\right)^2$ sur $[0, 1]$.",
+              "correction": "\\method Étudier le signe de $f'(x)$ et dresser le tableau de variations.\n\\step{Sur $]0, +\\infty[$, $2\\sqrt{x} > 0$, donc $f'(x)$ a le signe de $\\ln x(\\ln x + 4)$, qui s'annule en $x = e^{-4}$ et $x = 1$.}\n\\step{$f'(x) > 0$ sur $]0, e^{-4}[ \\cup ]1, +\\infty[$ et $f'(x) < 0$ sur $]e^{-4}, 1[$ ; de plus $f(e^{-4}) = e^{-2}(-4)^2 = \\left(\\dfrac{4}{e}\\right)^2$ et $f(1) = 0$.}\n$$\\begin{array}{c|lcccccr} x & 0 & & e^{-4} & & 1 & & +\\infty \\\\ \\hline f'(x) & & + & 0 & - & 0 & + & \\\\ \\hline & & & \\left(\\frac{4}{e}\\right)^2 & & & & +\\infty \\\\ f(x) & & \\nearrow & & \\searrow & & \\nearrow & \\\\ & 0 & & & & 0 & & \\end{array}$$\n\\step{Sur $[0, 1]$, $f$ atteint son minimum $0$ en $0$ et $1$, et son maximum $\\left(\\dfrac{4}{e}\\right)^2$ en $e^{-4}$ (et $f(0) = 0$).}\n\\conclusion Pour tout $x \\in [0, 1]$, $0 \\le \\sqrt{x}(\\ln x)^2 \\le \\left(\\dfrac{4}{e}\\right)^2$."
+            },
+            {
+              "id": "2d",
+              "content": "Tracer $(C)$ (unité : $2\\text{ cm}$).",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Placez la demi-tangente verticale en $O(0, 0)$, le maximum local $(e^{-4}, 16e^{-2}) \\approx (0{,}02\\,;\\,2{,}17)$, la tangente horizontale en $(1, 0)$, le point $(e, \\sqrt{e})$ et la branche parabolique de direction $(Ox)$.",
+              "correction": "\\method Tracer $(C)$ à partir des variations, des tangentes et des points remarquables.\n\\step{En unité $2\\text{ cm}$, on trace en $O(0, 0)$ la demi-tangente verticale vers le haut, le maximum local très près de l'axe des ordonnées en $x = e^{-4} \\approx 0{,}018$ d'ordonnée $\\left(\\dfrac{4}{e}\\right)^2 \\approx 2{,}17$, puis la courbe décroît jusqu'au minimum $(1, 0)$ où elle est tangente à $(Ox)$.}\n\\step{Pour $x > 1$, la courbe croît indéfiniment (passant par $(e, \\sqrt{e}) \\approx (2{,}72\\,;\\,1{,}65)$) avec une branche parabolique de direction $(Ox)$.}\n\\conclusion On obtient le tracé complet de $(C)$."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "content": "Pour tout $x \\ge 0$, on pose $F(x) = \\displaystyle\\int_x^1 f(t)\\,dt$.",
+          "subQuestions": [
+            {
+              "id": "3a",
+              "content": "Montrer que $F$ est dérivable sur $[0, +\\infty[$.",
+              "bareme": 0.5,
+              "points": 0.5,
+              "hint": "Écrivez $F(x) = -\\displaystyle\\int_1^x f(t)\\,dt$ et utilisez la continuité de $f$ sur $[0, +\\infty[$ ($1 \\in [0, +\\infty[$).",
+              "correction": "\\method Appliquer le théorème fondamental de l'intégration.\n\\step{D'après 1.a), $f$ est continue sur $[0, +\\infty[$ et $1 \\in [0, +\\infty[$.}\n\\step{Donc $x \\mapsto \\displaystyle\\int_1^x f(t)\\,dt$ est dérivable sur $[0, +\\infty[$, ce qui assure que $F(x) = -\\displaystyle\\int_1^x f(t)\\,dt$ est dérivable sur $[0, +\\infty[$.}\n\\conclusion $F$ est dérivable sur $[0, +\\infty[$."
+            },
+            {
+              "id": "3b",
+              "content": "Calculer $F'(x)$ pour $x \\ge 0$, et en déduire le sens de variation de $F$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "$F'(x) = -f(x) \\le 0$ sur $[0, +\\infty[$ (et ne s'annule qu'aux points isolés $0$ et $1$).",
+              "correction": "\\method Calculer $F'(x)$ et étudier son signe.\n\\step{Pour tout $x \\ge 0$, $F'(x) = -f(x) \\le 0$ (car $f(0) = 0$ et $f(x) = \\sqrt{x}(\\ln x)^2 \\ge 0$ pour $x > 0$).}\n\\step{Comme $F'(x) < 0$ sur $[0, +\\infty[ \\setminus \\{0, 1\\}$, $F$ est strictement décroissante sur $[0, +\\infty[$.}\n\\conclusion $F'(x) = -f(x)$ et $F$ est strictement décroissante sur $[0, +\\infty[$."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "content": "Calcul explicite de $F(x)$ et aire :",
+          "subQuestions": [
+            {
+              "id": "4a",
+              "content": "Par intégration par parties, calculer $\\displaystyle\\int_x^1 \\sqrt{t}\\ln t\\,dt$ pour $x > 0$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Posez $u(t) = \\ln t$ ($u'(t) = \\dfrac{1}{t}$) et $v'(t) = t^{\\frac{1}{2}}$ ($v(t) = \\dfrac{2}{3}t\\sqrt{t}$).",
+              "correction": "\\method Appliquer une intégration par parties sur les bornes $x > 0$ et $1$.\n\\step{On pose $u(t) = \\ln t$ ($u'(t) = \\dfrac{1}{t}$) et $v'(t) = \\sqrt{t}$ ($v(t) = \\dfrac{2}{3}t\\sqrt{t}$), de classe $\\mathcal{C}^1$ sur $]0, +\\infty[$.}\n\\step{$\\displaystyle\\int_x^1 \\sqrt{t}\\ln t\\,dt = \\left[\\dfrac{2}{3}t\\sqrt{t}\\ln t\\right]_x^1 - \\dfrac{2}{3}\\displaystyle\\int_x^1 \\sqrt{t}\\,dt = -\\dfrac{2}{3}x\\sqrt{x}\\ln x - \\dfrac{4}{9}\\big[t\\sqrt{t}\\big]_x^1$.}\n\\conclusion $\\displaystyle\\int_x^1 \\sqrt{t}\\ln t\\,dt = -\\dfrac{2}{3}x\\sqrt{x}\\ln x + \\dfrac{4}{9}x\\sqrt{x} - \\dfrac{4}{9}$."
+            },
+            {
+              "id": "4b",
+              "content": "Montrer que pour tout $x > 0$ :\n$$F(x) = -\\frac{2}{3}x\\sqrt{x}(\\ln x)^2 + \\frac{8}{9}x\\sqrt{x}\\ln x - \\frac{16}{27}x\\sqrt{x} + \\frac{16}{27}$$",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Faites une IPP sur $F(x) = \\displaystyle\\int_x^1 \\sqrt{t}(\\ln t)^2\\,dt$ avec $u(t) = (\\ln t)^2$ et $v'(t) = \\sqrt{t}$, puis remplacez $\\displaystyle\\int_x^1 \\sqrt{t}\\ln t\\,dt$ par 4.a).",
+              "correction": "\\method Effectuer une intégration par parties puis injecter le résultat de 4.a).\n\\step{Pour $x > 0$, posons $u(t) = (\\ln t)^2$ ($u'(t) = \\dfrac{2\\ln t}{t}$) et $v'(t) = \\sqrt{t}$ ($v(t) = \\dfrac{2}{3}t\\sqrt{t}$).}\n\\step{$F(x) = \\left[\\dfrac{2}{3}t\\sqrt{t}(\\ln t)^2\\right]_x^1 - \\dfrac{4}{3}\\displaystyle\\int_x^1 \\sqrt{t}\\ln t\\,dt = -\\dfrac{2}{3}x\\sqrt{x}(\\ln x)^2 - \\dfrac{4}{3}\\left(-\\dfrac{2}{3}x\\sqrt{x}\\ln x + \\dfrac{4}{9}x\\sqrt{x} - \\dfrac{4}{9}\\right)$.}\n\\step{En développant : $F(x) = -\\dfrac{2}{3}x\\sqrt{x}(\\ln x)^2 + \\dfrac{8}{9}x\\sqrt{x}\\ln x - \\dfrac{16}{27}x\\sqrt{x} + \\dfrac{16}{27}$.}\n\\conclusion La formule de $F(x)$ est démontrée pour tout $x > 0$."
+            },
+            {
+              "id": "4c",
+              "content": "En déduire, en $\\text{cm}^2$, l'aire du domaine limité par $(C)$ et les droites $x = 0$, $x = 1$ et $y = 0$.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Par continuité de $F$ en $0$, calculez $F(0) = \\lim_{x \\to 0^+} F(x) = \\dfrac{16}{27}$, puis multipliez par $\\|\\vec{i}\\|\\cdot\\|\\vec{j}\\| = 4\\text{ cm}^2$.",
+              "correction": "\\method Calculer $\\displaystyle\\int_0^1 f(x)\\,dx = F(0) = \\lim_{x \\to 0^+} F(x)$ et convertir en $\\text{cm}^2$.\n\\step{Comme $F$ est dérivable donc continue en $0$, et que $\\lim_{x \\to 0^+} x\\sqrt{x}(\\ln x)^2 = 0$, $\\lim_{x \\to 0^+} x\\sqrt{x}\\ln x = 0$ et $\\lim_{x \\to 0^+} x\\sqrt{x} = 0$, on a $\\displaystyle\\int_0^1 f(t)\\,dt = F(0) = \\lim_{x \\to 0^+} F(x) = \\dfrac{16}{27}$.}\n\\step{Comme $f(x) \\ge 0$ sur $[0, 1]$ et que l'unité vaut $2\\text{ cm}$ ($1\\text{ u.a.} = 4\\text{ cm}^2$), l'aire cherchée vaut $\\mathcal{A} = 4 \\times \\dfrac{16}{27} = \\dfrac{64}{27}\\text{ cm}^2$.}\n\\conclusion L'aire demandée vaut $\\dfrac{64}{27}\\text{ cm}^2$."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "content": "Pour tout $n \\in \\mathbb{N}^*$, on pose $u_n = \\displaystyle\\int_{\\frac{1}{n}}^1 f(x)\\,dx$.",
+          "subQuestions": [
+            {
+              "id": "5a",
+              "content": "Montrer que $(u_n)_{n \\ge 1}$ est bornée et strictement monotone.",
+              "bareme": 1,
+              "points": 1,
+              "hint": "Écrivez $u_n = F\\left(\\dfrac{1}{n}\\right)$ : utilisez la décroissance stricte de $F$ (3.b) pour montrer que $(u_n)$ est strictement croissante, et encadrez $0 = F(1) \\le u_n \\le F(0) = \\dfrac{16}{27}$.",
+              "correction": "\\method Exprimer $u_n = F\\left(\\dfrac{1}{n}\\right)$ et exploiter les propriétés de $F$ sur $[0, 1]$.\n\\step{Pour tout $n \\in \\mathbb{N}^*$, $u_n = F\\left(\\dfrac{1}{n}\\right)$. Comme $\\dfrac{1}{n + 1} < \\dfrac{1}{n}$ et $F$ est strictement décroissante sur $[0, +\\infty[$, on a $F\\left(\\dfrac{1}{n}\\right) < F\\left(\\dfrac{1}{n + 1}\\right)$, soit $u_n < u_{n+1}$ : $(u_n)$ est strictement croissante.}\n\\step{De plus, $0 < \\dfrac{1}{n} \\le 1$ donne $F(1) \\le F\\left(\\dfrac{1}{n}\\right) < F(0)$, soit $0 \\le u_n < \\dfrac{16}{27}$ (on peut aussi utiliser 2.c)).}\n\\conclusion $(u_n)_{n \\ge 1}$ est bornée et strictement croissante (donc strictement monotone)."
+            },
+            {
+              "id": "5b",
+              "content": "Montrer que $(u_n)_{n \\ge 1}$ est convergente puis calculer $\\lim_{n \\to +\\infty} u_n$.",
+              "bareme": 0.75,
+              "points": 0.75,
+              "hint": "Croissante et majorée $\\implies$ convergente ; puis passez à la limite dans $u_n = F\\left(\\dfrac{1}{n}\\right)$ par continuité de $F$ en $0$.",
+              "correction": "\\method Utiliser le théorème de convergence monotone puis la continuité de $F$ en $0$.\n\\step{La suite $(u_n)_{n \\ge 1}$ est croissante et majorée par $\\dfrac{16}{27}$, donc elle est convergente.}\n\\step{Comme $\\lim_{n \\to +\\infty} \\dfrac{1}{n} = 0$ et $F$ est continue en $0$, $\\lim_{n \\to +\\infty} u_n = \\lim_{n \\to +\\infty} F\\left(\\dfrac{1}{n}\\right) = F(0) = \\dfrac{16}{27}$.}\n\\conclusion $(u_n)_{n \\ge 1}$ est convergente et $\\lim_{n \\to +\\infty} u_n = \\dfrac{16}{27}$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

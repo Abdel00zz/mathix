@@ -138,7 +138,7 @@ pub fn icon_path(name: &str) -> &'static str {
         "circle-check" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M8.25 12.4l2.55 2.55L16.25 9.25"/>"#,
         "circle-xmark" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>"#,
         "book-open" => r#"<path class="ico-duo" d="M12 6.5C10.6 5.1 8.6 4.3 6.2 4.3c-1 0-1.95.15-2.95.45v13.5c1-.3 1.95-.45 2.95-.45 2.4 0 4.4.8 5.8 2.2Z" fill="currentColor" stroke="none"/><path d="M12 6.5C10.6 5.1 8.6 4.3 6.2 4.3c-1 0-1.95.15-2.95.45v13.5c1-.3 1.95-.45 2.95-.45 2.4 0 4.4.8 5.8 2.2 1.4-1.4 3.4-2.2 5.8-2.2 1 0 1.95.15 2.95.45V4.75c-1-.3-1.95-.45-2.95-.45-2.4 0-4.4.8-5.8 2.2Z"/><path d="M12 6.5V20"/>"#,
-        "print" => r#"<rect class="ico-duo" x="7" y="14" width="10" height="6.25" rx="1" fill="currentColor" stroke="none"/><path d="M7 8.5V3.75h10V8.5M7 16.75H4.25a1.5 1.5 0 0 1-1.5-1.5v-5a1.5 1.5 0 0 1 1.5-1.5h15.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="6.25" rx="1"/><circle cx="17.5" cy="11.75" r=".85" fill="currentColor" stroke="none"/>"#,
+        "print" => r#"<path class="ico-duo" d="M6.75 8.5V4a1 1 0 0 1 1-1h8.5a1 1 0 0 1 1 1v4.5Z" fill="currentColor" stroke="none"/><rect class="ico-duo" x="6.75" y="13.75" width="10.5" height="6.5" rx="1.25" fill="currentColor" stroke="none"/><path d="M6.75 8.5V4a1 1 0 0 1 1-1h8.5a1 1 0 0 1 1 1v4.5"/><path d="M6.75 16.75H4.25a1.5 1.5 0 0 1-1.5-1.5v-5.25a1.5 1.5 0 0 1 1.5-1.5h15.5a1.5 1.5 0 0 1 1.5 1.5v5.25a1.5 1.5 0 0 1-1.5 1.5h-2.5"/><rect x="6.75" y="13.75" width="10.5" height="6.5" rx="1.25"/><path d="M9.5 16.5h5"/><circle cx="17.5" cy="11.25" r=".95" fill="currentColor" stroke="none"/>"#,
         "file" => r#"<path class="ico-duo" d="M13.5 3v5.25h5.25L13.5 3Z" fill="currentColor" stroke="none"/><path d="M6 3h7.5l5.25 5.25V20.5a1 1 0 0 1-1 1H6.75a1 1 0 0 1-1-1V4a1 1 0 0 1 .25-1Z"/><path d="M13.5 3v5.25h5.25M9 12.75h6M9 16.25h6"/>"#,
         "trash" => r#"<path class="ico-duo" d="M6.75 6.75l.95 13.5a1.5 1.5 0 0 0 1.5 1.25h5.6a1.5 1.5 0 0 0 1.5-1.25l.95-13.5Z" fill="currentColor" stroke="none"/><path d="M4.5 6.75h15M9.5 6.75V5c0-.7.55-1.25 1.25-1.25h2.5c.7 0 1.25.55 1.25 1.25v1.75M6.75 6.75l.95 13.5a1.5 1.5 0 0 0 1.5 1.25h5.6a1.5 1.5 0 0 0 1.5-1.25l.95-13.5M10 10.75v6.75M14 10.75v6.75"/>"#,
         "square-root" => r#"<path d="M3 13h2.5l2.2 6.5L12 4.25h9"/>"#,
@@ -217,8 +217,9 @@ pub fn lang_selector_capsule(is_ar: bool) -> String {
     let group_aria = if is_ar { "لغة المنصة" } else { "Langue de la plateforme" };
     let fr_cls = if !is_ar { " is-active" } else { "" };
     let ar_cls = if is_ar { " is-active" } else { "" };
+    let act_set_lang = crate::actions::data_action(crate::actions::Action::SetLang);
     format!(
-        r##"<div class="mx-lang-capsule" role="radiogroup" aria-label="{group_aria}" data-lang-capsule="1" data-lang="{lang_attr}" dir="ltr"><div class="mx-lang-rail"><span class="mx-lang-glider" aria-hidden="true"></span><button type="button" class="mx-lang-pill{fr_cls}" role="radio" aria-checked="{is_fr}" data-action="set-lang" data-lang="fr" lang="fr">FR</button><button type="button" class="mx-lang-pill ar-auto{ar_cls}" role="radio" aria-checked="{is_ar}" data-action="set-lang" data-lang="ar" lang="ar">العربية</button></div></div>"##,
+        r##"<div class="mx-lang-capsule" role="radiogroup" aria-label="{group_aria}" data-lang-capsule="1" data-lang="{lang_attr}" dir="ltr"><div class="mx-lang-rail"><span class="mx-lang-glider" aria-hidden="true"></span><button type="button" class="mx-lang-pill{fr_cls}" role="radio" aria-checked="{is_fr}" {act_set_lang} data-lang="fr" lang="fr">FR</button><button type="button" class="mx-lang-pill ar-auto{ar_cls}" role="radio" aria-checked="{is_ar}" {act_set_lang} data-lang="ar" lang="ar">العربية</button></div></div>"##,
         is_fr = !is_ar,
     )
 }
@@ -233,8 +234,9 @@ pub fn theme_toggle_button(is_dark: bool, label: &str, id_attr: &str) -> String 
     };
     let lbl = esc_attr(label);
     let theme_icon = icon(if is_dark { "sun" } else { "moon" }, 18, "");
+    let act_sb_theme = crate::actions::data_action(crate::actions::Action::SbTheme);
     format!(
-        r##"<button type="button" class="hero-theme-btn"{id_part} data-action="sb-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
+        r##"<button type="button" class="hero-theme-btn"{id_part} {act_sb_theme} data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
     )
 }
 
@@ -242,8 +244,9 @@ pub fn theme_toggle_button(is_dark: bool, label: &str, id_attr: &str) -> String 
 pub fn theme_toggle_button_compact(is_dark: bool, label: &str) -> String {
     let lbl = esc_attr(label);
     let theme_icon = icon(if is_dark { "sun" } else { "moon" }, 18, "");
+    let act_toggle_theme = crate::actions::data_action(crate::actions::Action::ToggleTheme);
     format!(
-        r##"<button type="button" class="hero-theme-btn hero-theme-btn--sm" data-action="toggle-theme" data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
+        r##"<button type="button" class="hero-theme-btn hero-theme-btn--sm" {act_toggle_theme} data-theme-toggle="1" data-dark="{is_dark}" aria-pressed="{is_dark}" aria-label="{lbl}" title="{lbl}"><span class="theme-icon" data-theme-icon="1">{theme_icon}</span></button>"##,
     )
 }
 

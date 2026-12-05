@@ -9,6 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Map, Value};
 
+use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, icon, search_matches};
 use crate::math_html::{
     render_inline_title, render_math, render_structured_solution, resolve_media_src,
@@ -411,7 +412,7 @@ impl StudioState {
                 self.parse_error = None;
             }
             Err(e) => {
-                self.parse_error = Some(e);
+                self.parse_error = Some(e.to_string());
             }
         }
         self.recompute_dirty();
@@ -477,11 +478,12 @@ pub fn render_studio(
         }
 
         let is_open = !q.is_empty() || st.open_chapters.contains(ch_id);
+        let act_open = data_action(Action::StudioOpen);
         let file_btn = |lbl: &str, path: &str, ico: &str| -> String {
             let is_active = st.current_path.as_deref() == Some(path);
             let is_ov = store.get_override(path).is_some();
             format!(
-                r##"<button type="button" class="st-cat-item{act}" data-action="studio-open" data-path="{pa}">
+                r##"<button type="button" class="st-cat-item{act}" {act_open} data-path="{pa}">
                   {ic}
                   <span class="st-cat-item__lbl">{le}</span>
                   {ov}
@@ -528,16 +530,18 @@ pub fn render_studio(
         cat_html.push_str(&format!(
             r##"<div class="st-cat-group{op}">
               <div class="st-cat-group__hd">
-                <button type="button" class="st-cat-group__toggle" data-action="studio-toggle-ch" data-ch="{cid_a}" aria-expanded="{is_open}">
+                <button type="button" class="st-cat-group__toggle" {act_tch} data-ch="{cid_a}" aria-expanded="{is_open}">
                   <span class="st-cat-group__chev">{chev}</span>
                   <span class="st-cat-group__num">{:02}</span>
                   <span class="st-cat-group__title">{ct_e}</span>
                 </button>
-                <button type="button" class="st-cat-group__edit" data-action="studio-open-res-manager" data-ch="{cid_a}" title="Gérer / importer des ressources (JSON)" aria-label="Gérer les ressources de {ct_a}">{ico_ed}</button>
+                <button type="button" class="st-cat-group__edit" {act_rm} data-ch="{cid_a}" title="Gérer / importer des ressources (JSON)" aria-label="Gérer les ressources de {ct_a}">{ico_ed}</button>
               </div>
               {files_html}
             </div>"##,
             idx + 1,
+            act_tch = data_action(Action::StudioToggleCh),
+            act_rm = data_action(Action::StudioOpenResManager),
             op = if is_open { " is-open" } else { "" },
             cid_a = esc_attr(ch_id),
             chev = icon("chevron-right", 13, ""),
@@ -613,6 +617,37 @@ pub fn render_studio(
         String::new()
     };
 
+    let active_class_title = classes
+        .iter()
+        .find(|c| c["id"].as_str() == Some(st.class_id.as_str()))
+        .and_then(|c| c["title"].as_str())
+        .unwrap_or(&st.class_id);
+    let ch_count = chapters.len();
+    let first_ch_action = chapters
+        .first()
+        .and_then(|c| c["id"].as_str())
+        .map(|first_id| {
+            let first_title = math_engine::analyze::plain_title(
+                chapters[0]["title"].as_str().unwrap_or(first_id),
+            );
+            format!(
+                r##"<button type="button" class="st-welcome__action" {act_rm} data-ch="{fid}">
+                  <span class="st-welcome__action-ico">{ico_ed}</span>
+                  <span class="st-welcome__action-txt">
+                    <strong>Gérer &amp; importer dans « {ft} »</strong>
+                    <span>Créer des fiches, quiz, exercices ou importer un lot JSON</span>
+                  </span>
+                  <span class="st-welcome__action-chev">{ico_ch}</span>
+                </button>"##,
+                act_rm = data_action(Action::StudioOpenResManager),
+                fid = esc_attr(first_id),
+                ft = esc(&first_title),
+                ico_ed = icon("upload", 15, ""),
+                ico_ch = icon("chevron-right", 14, ""),
+            )
+        })
+        .unwrap_or_default();
+
     let base_dir = st.base_dir();
     let workspace_html = if let Some(ref doc) = st.draft_doc {
         let mut panes = String::new();
@@ -628,8 +663,9 @@ pub fn render_studio(
                 None => String::new(),
             };
             panes.push_str(&format!(
-                r##"<div class="st-pane st-pane--json">{err_h}<textarea class="st-json-ta" id="st-json-ta" data-action="studio-json-input" spellcheck="false">{}</textarea></div>"##,
-                esc(&st.raw_json)
+                r##"<div class="st-pane st-pane--json">{err_h}<textarea class="st-json-ta" id="st-json-ta" {act} spellcheck="false">{}</textarea></div>"##,
+                esc(&st.raw_json),
+                act = data_action(Action::StudioJsonInput),
             ));
         }
         if st.mode == "render" || st.mode == "split" {
@@ -641,12 +677,47 @@ pub fn render_studio(
         format!(r##"<div class="st-workspace is-{}">{panes}</div>"##, esc_attr(&st.mode))
     } else {
         format!(
-            r##"<div class="st-workspace"><div class="empty" style="margin:auto">
-              {}
-              <div><strong>Studio éditorial Mathix</strong></div>
-              <div class="body-muted">Sélectionnez une ressource à gauche, ou cliquez sur <strong>✎</strong> à côté d’un chapitre pour créer / importer des exercices, quiz et fiches de révision en lot (JSON).</div>
-            </div></div>"##,
-            icon("edit", 28, "")
+            r##"<div class="st-workspace">
+              <div class="st-welcome">
+                <div class="st-welcome__head">
+                  <div class="st-welcome__ico">{ico_ed_lg}</div>
+                  <div>
+                    <h2 class="st-welcome__title">Studio éditorial Mathix</h2>
+                    <p class="st-welcome__sub">{cls_e} · {ch_count} chapitre(s). Ouvrez un fichier à gauche ou lancez une action rapide ci-dessous.</p>
+                  </div>
+                </div>
+                <div class="st-welcome__list">
+                  <button type="button" class="st-welcome__action" {act_nc}>
+                    <span class="st-welcome__action-ico">{ico_p_lg}</span>
+                    <span class="st-welcome__action-txt">
+                      <strong>Nouveau chapitre</strong>
+                      <span>Ajouter un chapitre et son manifeste dans {cls_e}</span>
+                    </span>
+                    <span class="st-welcome__action-chev">{ico_ch}</span>
+                  </button>
+                  {first_ch_action}
+                  <button type="button" class="st-welcome__action" {act_mm}>
+                    <span class="st-welcome__action-ico">{ico_img}</span>
+                    <span class="st-welcome__action-txt">
+                      <strong>Médiathèque cloud</strong>
+                      <span>Parcourir ou téléverser les figures et schémas mathématiques</span>
+                    </span>
+                    <span class="st-welcome__action-chev">{ico_ch}</span>
+                  </button>
+                </div>
+                <div class="st-welcome__keys">
+                  <span><kbd>Ctrl</kbd><kbd>S</kbd> Publier</span>
+                  <span><kbd>Ctrl</kbd><kbd>B</kbd> Replier la navigation</span>
+                </div>
+              </div>
+            </div>"##,
+            ico_ed_lg = icon("edit", 20, ""),
+            ico_p_lg = icon("plus", 15, ""),
+            ico_img = icon("image", 15, ""),
+            ico_ch = icon("chevron-right", 14, ""),
+            cls_e = esc(active_class_title),
+            act_nc = data_action(Action::StudioNewChapterModal),
+            act_mm = data_action(Action::StudioMediaModal),
         )
     };
 
@@ -655,7 +726,7 @@ pub fn render_studio(
             let fname = p.rsplit('/').next().unwrap_or(p);
             format!(r##"<strong>{}</strong><small class="st-path__full">{}</small>"##, esc(fname), esc(p))
         }
-        None => "Sélectionnez une ressource dans le catalogue".into(),
+        None => r##"<span class="st-path__empty">Sélectionnez une ressource dans le catalogue</span>"##.into(),
     };
 
     let st_btn = st
@@ -679,44 +750,63 @@ pub fn render_studio(
           <aside class="st-rail" aria-label="Catalogue des contenus">
             <div class="st-rail__top">
               <div class="st-rail__brand-row">
-                <p class="st-rail__kicker">Chapitres</p>
-                <button type="button" class="btn sm" data-action="studio-new-chapter-modal" title="Créer un nouveau chapitre">{ico_plus} Chapitre</button>
+                <span class="st-rail__title-wrap">
+                  <p class="st-rail__kicker">Chapitres</p>
+                  <span class="st-rail__count">{ch_count}</span>
+                </span>
+                <button type="button" class="btn sm st-rail__add" {act_nc} title="Créer un nouveau chapitre">{ico_plus} Chapitre</button>
               </div>
-              <select id="st-class-sel" data-action="studio-class" aria-label="Choisir une classe">{class_opts}</select>
-              <input id="st-cat-filter" type="search" data-action="studio-filter" value="{f_val}" placeholder="Filtrer chapitres / fichiers…" aria-label="Filtrer le catalogue" />
+              <select id="st-class-sel" {act_cls} aria-label="Choisir une classe">{class_opts}</select>
+              <div class="st-rail__search">
+                {ico_search}
+                <input id="st-cat-filter" type="search" {act_flt} value="{f_val}" placeholder="Filtrer chapitres ou fichiers…" aria-label="Filtrer le catalogue" />
+              </div>
             </div>
             <div class="st-rail__list">{cat_html}</div>
           </aside>
 
           <section class="st-main">
             <header class="st-bar">
-              <button class="ib" type="button" data-action="studio-toggle-rail" title="Afficher / masquer le catalogue">{ico_list}</button>
+              <button class="ib" type="button" {act_tr} title="Afficher / masquer le catalogue">{ico_list}</button>
               <span class="st-status-pill {status_cls}" role="status"><i class="st-status-dot"></i><span>{status_txt}</span></span>
               <span class="st-path">{path_label}</span>
               <div class="st-modes" role="tablist" aria-label="Mode du Studio">
-                <button type="button" data-action="studio-mode" data-m="fields" aria-selected="{m_f}">Champs</button>
-                <button type="button" data-action="studio-mode" data-m="split" aria-selected="{m_s}">Split</button>
-                <button type="button" data-action="studio-mode" data-m="json" aria-selected="{m_j}">JSON</button>
-                <button type="button" data-action="studio-mode" data-m="render" aria-selected="{m_r}">Rendu</button>
+                <button type="button" {act_md} data-m="fields" aria-selected="{m_f}">Champs</button>
+                <button type="button" {act_md} data-m="split" aria-selected="{m_s}">Split</button>
+                <button type="button" {act_md} data-m="json" aria-selected="{m_j}">JSON</button>
+                <button type="button" {act_md} data-m="render" aria-selected="{m_r}">Rendu</button>
               </div>
               <div class="st-actions">
                 {st_btn}
-                <button class="ib" type="button" data-action="studio-history-modal" title="Historique des versions ({hist_count})"{dis}>{ico_hist}</button>
-                <button class="ib" type="button" data-action="studio-print" title="Atelier d’impression A4" aria-label="Atelier d’impression A4"{print_dis}>{ico_pr}</button>
-                <button class="ib" type="button" data-action="studio-media-modal" title="Médiathèque cloud (/api/media)">{ico_med}</button>
-                <button class="ib" type="button" data-action="studio-format" title="Formater & normaliser"{dis}>{ico_sp}</button>
-                <button class="ib" type="button" data-action="studio-download" title="Télécharger .json"{dis}>{ico_dl}</button>
-                <button class="ib" type="button" data-action="studio-revert" title="Annuler les modifications"{dis}>{ico_rev}</button>
-                <button class="btn primary sm" type="button" data-action="studio-publish" title="Publier (Ctrl+S)"{pub_dis}>{ico_sv} Publier</button>
+                <button class="ib" type="button" {act_hs} title="Historique des versions ({hist_count})"{dis}>{ico_hist}</button>
+                <button class="ib" type="button" {act_pr} title="Atelier d’impression A4" aria-label="Atelier d’impression A4"{print_dis}>{ico_pr}</button>
+                <button class="ib" type="button" {act_mm} title="Médiathèque cloud (/api/media)">{ico_med}</button>
+                <button class="ib" type="button" {act_fm} title="Formater & normaliser"{dis}>{ico_sp}</button>
+                <button class="ib" type="button" {act_dl} title="Télécharger .json"{dis}>{ico_dl}</button>
+                <button class="ib" type="button" {act_rv} title="Annuler les modifications"{dis}>{ico_rev}</button>
+                <button class="btn primary sm" type="button" {act_pb} title="Publier (Ctrl+S)"{pub_dis}>{ico_sv} Publier</button>
               </div>
             </header>
             {diag_html}
             {workspace_html}
           </section>
         </div>"##,
+        act_nc = data_action(Action::StudioNewChapterModal),
+        act_cls = data_action(Action::StudioClass),
+        act_flt = data_action(Action::StudioFilter),
+        act_tr = data_action(Action::StudioToggleRail),
+        act_md = data_action(Action::StudioMode),
+        act_hs = data_action(Action::StudioHistoryModal),
+        act_pr = data_action(Action::StudioPrint),
+        act_mm = data_action(Action::StudioMediaModal),
+        act_fm = data_action(Action::StudioFormat),
+        act_dl = data_action(Action::StudioDownload),
+        act_rv = data_action(Action::StudioRevert),
+        act_pb = data_action(Action::StudioPublish),
         col_cls = if st.rail_collapsed { " is-rail-collapsed" } else { "" },
         f_val = esc_attr(&st.filter_text),
         ico_plus = icon("plus", 12, ""),
+        ico_search = icon("search", 13, ""),
         ico_list = icon("list", 16, ""),
         ico_hist = icon("clock", 15, ""),
         ico_pr = icon("print", 15, ""),
@@ -734,11 +824,12 @@ pub fn render_studio(
 }
 
 fn render_latex_toolbar() -> String {
+    let act_ltx = data_action(Action::StudioLatexFmt);
     let btns: String = LATEX_MACROS
         .iter()
         .map(|&(id, label, _, _, _)| {
             format!(
-                r##"<button type="button" class="st-ltx-btn" data-action="studio-latex-fmt" data-fmt="{id}" title="Appliquer « {label} » sur la sélection">{label}</button>"##
+                r##"<button type="button" class="st-ltx-btn" {act_ltx} data-fmt="{id}" title="Appliquer « {label} » sur la sélection">{label}</button>"##
             )
         })
         .collect();
@@ -752,16 +843,19 @@ fn render_command_bar(st: &StudioState, section_pills: &str, count_label: &str) 
     format!(
         r##"<div class="st-cmdbar">
           <div class="st-cmdbar__row">
-            <input type="search" class="st-cmdbar__search" data-action="studio-doc-search" value="{sq}" placeholder="Rechercher dans ce document…" aria-label="Rechercher dans le document" />
+            <input type="search" class="st-cmdbar__search" {act_ds} value="{sq}" placeholder="Rechercher dans ce document…" aria-label="Rechercher dans le document" />
             {sec_h}
             <span class="st-cmdbar__cnt">{cnt}</span>
             <div class="st-pos-pill" role="group" aria-label="Annuler / Rétablir">
-              <button type="button" class="ib" data-action="studio-undo" title="Annuler (Ctrl+Z)" aria-label="Annuler"{undo_dis}>{ico_u}</button>
-              <button type="button" class="ib" data-action="studio-redo" title="Rétablir (Ctrl+Shift+Z)" aria-label="Rétablir"{redo_dis}>{ico_r}</button>
+              <button type="button" class="ib" {act_un} title="Annuler (Ctrl+Z)" aria-label="Annuler"{undo_dis}>{ico_u}</button>
+              <button type="button" class="ib" {act_rd} title="Rétablir (Ctrl+Shift+Z)" aria-label="Rétablir"{redo_dis}>{ico_r}</button>
             </div>
           </div>
           {ltx}
         </div>"##,
+        act_ds = data_action(Action::StudioDocSearch),
+        act_un = data_action(Action::StudioUndo),
+        act_rd = data_action(Action::StudioRedo),
         sq = esc_attr(&st.doc_search),
         sec_h = if section_pills.is_empty() {
             String::new()
@@ -782,7 +876,8 @@ fn render_media_btn(count: usize, attrs: &str, label_prefix: &str) -> String {
         label_prefix.to_string()
     };
     format!(
-        r##"<button type="button" class="{cls}" data-action="studio-open-media-editor" {attrs} title="Gérer / importer des images">{ico}<span>{txt}</span></button>"##,
+        r##"<button type="button" class="{cls}" {act} {attrs} title="Gérer / importer des images">{ico}<span>{txt}</span></button>"##,
+        act = data_action(Action::StudioOpenMediaEditor),
         ico = icon("image", 13, ""),
     )
 }
@@ -852,8 +947,9 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
             .map(|(si, s)| {
                 let ltr = (b'A' + (si % 26) as u8) as char;
                 let st_t = s["title"].as_str().unwrap_or("");
+                let act_js = data_action(Action::StudioJumpSec);
                 format!(
-                    r##"<button type="button" class="st-sec-pill" data-action="studio-jump-sec" data-si="{si}" title="{ta}">{ltr}</button>"##,
+                    r##"<button type="button" class="st-sec-pill" {act_js} data-si="{si}" title="{ta}">{ltr}</button>"##,
                     ta = esc_attr(st_t),
                 )
             })
@@ -903,13 +999,14 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                 let m_thumbs = render_media_thumbs(b.get("media"), base_dir, root_prefix);
                 let type_sel = render_block_type_select(
                     bt,
-                    &format!(r#"data-action="studio-rev-blk-type" data-si="{si}" data-bi="{bi}""#),
+                    &format!(r#"{} data-si="{si}" data-bi="{bi}""#, data_action(Action::StudioRevBlkType)),
                 );
                 let up_dis = if bi == 0 { " disabled" } else { "" };
                 let dn_dis = if bi + 1 >= blocks.len() { " disabled" } else { "" };
                 let purpose_foot = if json_engine::studio::canonical_block_type(bt) == "cela_permet_de" {
                     format!(
-                        r##"<div class="st-blk__hint">Une compétence par ligne · <button type="button" class="st-inline-link" data-action="studio-rev-blk-add-item" data-si="{si}" data-bi="{bi}">+ Ajouter une compétence</button></div>"##
+                        r##"<div class="st-blk__hint">Une compétence par ligne · <button type="button" class="st-inline-link" {act} data-si="{si}" data-bi="{bi}">+ Ajouter une compétence</button></div>"##,
+                        act = data_action(Action::StudioRevBlkAddItem),
                     )
                 } else {
                     String::new()
@@ -918,21 +1015,26 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                     r##"<div class="st-blk">
                       <div class="st-blk__hd">
                         <span class="st-blk__group-pill{grp_cls}">{type_sel}<span class="st-blk__num">#{bnum}</span></span>
-                        <input class="st-blk__title" type="text" data-action="studio-rev-blk-title" data-si="{si}" data-bi="{bi}" value="{btl_a}" placeholder="Titre du bloc (optionnel)…" />
+                        <input class="st-blk__title" type="text" {act_btl} data-si="{si}" data-bi="{bi}" value="{btl_a}" placeholder="Titre du bloc (optionnel)…" />
                         <div class="st-row-acts">
                           <div class="st-pos-pill">
-                            <button type="button" class="ib" data-action="studio-rev-blk-move" data-si="{si}" data-bi="{bi}" data-dir="-1" title="Monter le bloc"{up_dis}>{ico_u}</button>
-                            <button type="button" class="ib" data-action="studio-rev-blk-move" data-si="{si}" data-bi="{bi}" data-dir="1" title="Descendre le bloc"{dn_dis}>{ico_d}</button>
+                            <button type="button" class="ib" {act_bmv} data-si="{si}" data-bi="{bi}" data-dir="-1" title="Monter le bloc"{up_dis}>{ico_u}</button>
+                            <button type="button" class="ib" {act_bmv} data-si="{si}" data-bi="{bi}" data-dir="1" title="Descendre le bloc"{dn_dis}>{ico_d}</button>
                           </div>
-                          <button type="button" class="ib" data-action="studio-rev-blk-insert" data-si="{si}" data-bi="{bi}" title="Insérer un bloc juste après">{ico_p}</button>
+                          <button type="button" class="ib" {act_bin} data-si="{si}" data-bi="{bi}" title="Insérer un bloc juste après">{ico_p}</button>
                           {m_btn}
-                          <button type="button" class="ib st-ib-danger" data-action="studio-rev-blk-del" data-si="{si}" data-bi="{bi}" title="Supprimer ce bloc">{ico_del}</button>
+                          <button type="button" class="ib st-ib-danger" {act_bdl} data-si="{si}" data-bi="{bi}" title="Supprimer ce bloc">{ico_del}</button>
                         </div>
                       </div>
-                      <textarea class="st-json-ta" style="min-height:88px" rows="4" data-action="studio-rev-blk-content" data-si="{si}" data-bi="{bi}" placeholder="Contenu LaTeX / texte du bloc…">{c_e}</textarea>
+                      <textarea class="st-json-ta" style="min-height:88px" rows="4" {act_bcn} data-si="{si}" data-bi="{bi}" placeholder="Contenu LaTeX / texte du bloc…">{c_e}</textarea>
                       {purpose_foot}
                       {m_thumbs}
                     </div>"##,
+                    act_btl = data_action(Action::StudioRevBlkTitle),
+                    act_bmv = data_action(Action::StudioRevBlkMove),
+                    act_bin = data_action(Action::StudioRevBlkInsert),
+                    act_bdl = data_action(Action::StudioRevBlkDel),
+                    act_bcn = data_action(Action::StudioRevBlkContent),
                     bnum = bi + 1,
                     btl_a = esc_attr(btitle),
                     c_e = esc(&content),
@@ -950,28 +1052,32 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
             let sdel_dis = if sections.len() <= 1 { " disabled" } else { "" };
             let add_sel = render_block_type_select(
                 &st.add_block_type,
-                r#"data-action="studio-add-blk-type-pick""#,
+                &data_action(Action::StudioAddBlkTypePick),
             );
             sec_html.push_str(&format!(
                 r##"<div class="st-sec" id="st-sec-{si}">
                   <div class="st-sec__hd">
                     <span class="st-sec__ltr">{ltr}.</span>
-                    <input class="st-sec__title" type="text" data-action="studio-rev-sec-title" data-si="{si}" value="{st_a}" placeholder="Titre de section…" />
+                    <input class="st-sec__title" type="text" {act_st} data-si="{si}" value="{st_a}" placeholder="Titre de section…" />
                     <span class="badge">{n} blocs</span>
                     <div class="st-row-acts">
                       <div class="st-pos-pill">
-                        <button type="button" class="ib" data-action="studio-rev-sec-move" data-si="{si}" data-dir="-1" title="Monter la section"{su_dis}>{ico_u}</button>
-                        <button type="button" class="ib" data-action="studio-rev-sec-move" data-si="{si}" data-dir="1" title="Descendre la section"{sd_dis}>{ico_d}</button>
+                        <button type="button" class="ib" {act_smv} data-si="{si}" data-dir="-1" title="Monter la section"{su_dis}>{ico_u}</button>
+                        <button type="button" class="ib" {act_smv} data-si="{si}" data-dir="1" title="Descendre la section"{sd_dis}>{ico_d}</button>
                       </div>
-                      <button type="button" class="ib st-ib-danger" data-action="studio-rev-sec-del" data-si="{si}" title="Supprimer la section"{sdel_dis}>{ico_del}</button>
+                      <button type="button" class="ib st-ib-danger" {act_sdl} data-si="{si}" title="Supprimer la section"{sdel_dis}>{ico_del}</button>
                     </div>
                   </div>
                   <div class="st-blocks">{b_html}</div>
                   <div class="st-add-bar">
                     {add_sel}
-                    <button type="button" class="btn sm" data-action="studio-rev-blk-add" data-si="{si}">{ico_p} Ajouter un bloc en {ltr}</button>
+                    <button type="button" class="btn sm" {act_ba} data-si="{si}">{ico_p} Ajouter un bloc en {ltr}</button>
                   </div>
                 </div>"##,
+                act_st = data_action(Action::StudioRevSecTitle),
+                act_smv = data_action(Action::StudioRevSecMove),
+                act_sdl = data_action(Action::StudioRevSecDel),
+                act_ba = data_action(Action::StudioRevBlkAdd),
                 st_a = esc_attr(stitle),
                 n = blocks.len(),
                 ico_u = icon("chevron-up", 13, ""),
@@ -987,14 +1093,18 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
               <div class="st-card">
                 <div class="st-card__hd">En-tête de la fiche</div>
                 <div class="st-grid2">
-                  <label class="fld">Titre<input type="text" data-action="studio-rev-title" value="{t_a}" /></label>
-                  <label class="fld">Sous-titre<input type="text" data-action="studio-rev-sub" value="{s_a}" /></label>
+                  <label class="fld">Titre<input type="text" {act_rt} value="{t_a}" /></label>
+                  <label class="fld">Sous-titre<input type="text" {act_rs} value="{s_a}" /></label>
                 </div>
-                <label class="fld" style="margin-top:8px">Contexte / Niveau<input type="text" data-action="studio-rev-ctx" value="{ctx_a}" placeholder="Ex. 2e Bac Sciences Mathématiques" /></label>
+                <label class="fld" style="margin-top:8px">Contexte / Niveau<input type="text" {act_rc} value="{ctx_a}" placeholder="Ex. 2e Bac Sciences Mathématiques" /></label>
               </div>
               <div class="st-sections">{sec_html}</div>
-              <button type="button" class="btn" style="justify-content:center" data-action="studio-rev-sec-add">{ico_p} Ajouter une section</button>
+              <button type="button" class="btn" style="justify-content:center" {act_rsa}>{ico_p} Ajouter une section</button>
             </div>"##,
+            act_rt = data_action(Action::StudioRevTitle),
+            act_rs = data_action(Action::StudioRevSub),
+            act_rc = data_action(Action::StudioRevCtx),
+            act_rsa = data_action(Action::StudioRevSecAdd),
             t_a = esc_attr(title),
             s_a = esc_attr(subtitle),
             ctx_a = esc_attr(context),
@@ -1034,11 +1144,14 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                             let ltr = (b'A' + (oi % 26) as u8) as char;
                             format!(
                                 r##"<div style="display:flex;gap:7px;align-items:center;margin-top:6px">
-                                  <input type="radio" name="st-q-corr-{qi}" data-action="studio-quiz-opt-correct" data-qi="{qi}" data-oi="{oi}"{chk} title="Définir comme bonne réponse" />
+                                  <input type="radio" name="st-q-corr-{qi}" {act_oc} data-qi="{qi}" data-oi="{oi}"{chk} title="Définir comme bonne réponse" />
                                   <span class="badge">{ltr}</span>
-                                  <input type="text" class="inp" style="flex:1" data-action="studio-quiz-opt-text" data-qi="{qi}" data-oi="{oi}" value="{ot_a}" />
-                                  <button type="button" class="ib st-ib-danger" data-action="studio-quiz-opt-del" data-qi="{qi}" data-oi="{oi}" title="Supprimer ce choix"{del_dis}>{ico_x}</button>
+                                  <input type="text" class="inp" style="flex:1" {act_ot} data-qi="{qi}" data-oi="{oi}" value="{ot_a}" />
+                                  <button type="button" class="ib st-ib-danger" {act_od} data-qi="{qi}" data-oi="{oi}" title="Supprimer ce choix"{del_dis}>{ico_x}</button>
                                 </div>"##,
+                                act_oc = data_action(Action::StudioQuizOptCorrect),
+                                act_ot = data_action(Action::StudioQuizOptText),
+                                act_od = data_action(Action::StudioQuizOptDel),
                                 chk = if is_ok { " checked" } else { "" },
                                 ot_a = esc_attr(ot),
                                 del_dis = if opts.len() <= 2 { " disabled" } else { "" },
@@ -1050,28 +1163,31 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                         r##"<div style="margin:6px 0">
                           <div style="display:flex;justify-content:space-between;align-items:center">
                             <small class="body-muted">Choix (cocher la bonne réponse)</small>
-                            <button type="button" class="st-inline-link" data-action="studio-quiz-opt-add" data-qi="{qi}">+ Ajouter un choix</button>
+                            <button type="button" class="st-inline-link" {act_oa} data-qi="{qi}">+ Ajouter un choix</button>
                           </div>
                           {rows}
-                        </div>"##
+                        </div>"##,
+                        act_oa = data_action(Action::StudioQuizOptAdd),
                     )
                 } else if qtype == "boolean" || qtype == "true-false" {
                     let is_true = q["isTrue"].as_bool().unwrap_or(true);
                     format!(
                         r##"<label class="fld">Réponse Vrai / Faux
-                          <select class="inp" data-action="studio-quiz-bool" data-qi="{qi}">
+                          <select class="inp" {act_qb} data-qi="{qi}">
                             <option value="true"{s1}>Vrai</option>
                             <option value="false"{s2}>Faux</option>
                           </select>
                         </label>"##,
+                        act_qb = data_action(Action::StudioQuizBool),
                         s1 = if is_true { " selected" } else { "" },
                         s2 = if !is_true { " selected" } else { "" },
                     )
                 } else if qtype == "input" {
                     let ans = q["answer"].as_str().or_else(|| q["correctAnswer"].as_str()).unwrap_or("");
                     format!(
-                        r##"<label class="fld">Réponse attendue (LaTeX ou nombre)<input type="text" class="inp" data-action="studio-quiz-answer" data-qi="{qi}" value="{}" /></label>"##,
-                        esc_attr(ans)
+                        r##"<label class="fld">Réponse attendue (LaTeX ou nombre)<input type="text" class="inp" {act_qa} data-qi="{qi}" value="{}" /></label>"##,
+                        esc_attr(ans),
+                        act_qa = data_action(Action::StudioQuizAnswer),
                     )
                 } else {
                     String::new()
@@ -1095,25 +1211,31 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                     r##"<div class="st-blk">
                       <div class="st-blk__hd">
                         <span class="badge">Q{}</span>
-                        <select class="st-blk__type" data-action="studio-quiz-type" data-qi="{qi}">{qt_opts}</select>
+                        <select class="st-blk__type" {act_qt} data-qi="{qi}">{qt_opts}</select>
                         <div class="st-row-acts" style="margin-inline-start:auto">
                           <div class="st-pos-pill">
-                            <button type="button" class="ib" data-action="studio-quiz-move" data-qi="{qi}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
-                            <button type="button" class="ib" data-action="studio-quiz-move" data-qi="{qi}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
+                            <button type="button" class="ib" {act_qm} data-qi="{qi}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
+                            <button type="button" class="ib" {act_qm} data-qi="{qi}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
                           </div>
                           {m_btn}
-                          <button type="button" class="ib st-ib-danger" data-action="studio-quiz-del" data-qi="{qi}" title="Supprimer la question">{ico_del}</button>
+                          <button type="button" class="ib st-ib-danger" {act_qd} data-qi="{qi}" title="Supprimer la question">{ico_del}</button>
                         </div>
                       </div>
-                      <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:64px" rows="2" data-action="studio-quiz-prompt" data-qi="{qi}">{pr_e}</textarea></label>
+                      <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:64px" rows="2" {act_qp} data-qi="{qi}">{pr_e}</textarea></label>
                       {m_thumbs}
                       {extra_editor}
                       <div class="st-grid2" style="margin-top:6px">
-                        <label class="fld">Indice (optionnel)<input type="text" class="inp" data-action="studio-quiz-hint" data-qi="{qi}" value="{h_a}" placeholder="Piste pour l’élève…" /></label>
-                        <label class="fld">Explication<input type="text" class="inp" data-action="studio-quiz-exp" data-qi="{qi}" value="{ex_a}" placeholder="Justification après réponse…" /></label>
+                        <label class="fld">Indice (optionnel)<input type="text" class="inp" {act_qh} data-qi="{qi}" value="{h_a}" placeholder="Piste pour l’élève…" /></label>
+                        <label class="fld">Explication<input type="text" class="inp" {act_qe} data-qi="{qi}" value="{ex_a}" placeholder="Justification après réponse…" /></label>
                       </div>
                     </div>"##,
                     qi + 1,
+                    act_qt = data_action(Action::StudioQuizType),
+                    act_qm = data_action(Action::StudioQuizMove),
+                    act_qd = data_action(Action::StudioQuizDel),
+                    act_qp = data_action(Action::StudioQuizPrompt),
+                    act_qh = data_action(Action::StudioQuizHint),
+                    act_qe = data_action(Action::StudioQuizExp),
                     pr_e = esc(pr),
                     h_a = esc_attr(hint),
                     ex_a = esc_attr(ex),
@@ -1143,15 +1265,18 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
               {cmdbar}
               <div class="st-card">
                 <div class="st-card__hd">En-tête du quiz</div>
-                <label class="fld">Titre<input type="text" data-action="studio-quiz-title" value="{}" /></label>
+                <label class="fld">Titre<input type="text" {act_qtl} value="{}" /></label>
               </div>
               <div class="st-blocks">{items}</div>
               <div class="st-add-bar">
-                <select class="st-add-sel" data-action="studio-add-quiz-type-pick">{add_q_opts}</select>
-                <button type="button" class="btn sm" data-action="studio-quiz-add">{ico_p} Ajouter une question</button>
+                <select class="st-add-sel" {act_qtp}>{add_q_opts}</select>
+                <button type="button" class="btn sm" {act_qad}>{ico_p} Ajouter une question</button>
               </div>
             </div>"##,
             esc_attr(title),
+            act_qtl = data_action(Action::StudioQuizTitle),
+            act_qtp = data_action(Action::StudioAddQuizTypePick),
+            act_qad = data_action(Action::StudioQuizAdd),
             ico_p = icon("plus", 13, ""),
         )
     } else if kind == "exercise" {
@@ -1218,17 +1343,22 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                                     r##"<div style="margin-top:10px;padding:10px 12px;border-inline-start:3px solid var(--accent);background:var(--surface);border-radius:8px">
                                       <div class="st-blk__hd" style="margin-bottom:6px">
                                         <span class="badge badge--accent">Sous-question {lbl_e}</span>
-                                        <label class="st-inline-bareme">Barème<input type="text" data-action="studio-exo-sq-bareme" data-qi="{qi}" data-sqi="{sqi}" value="{bar_a}" placeholder="pt" /></label>
+                                        <label class="st-inline-bareme">Barème<input type="text" {act_sb} data-qi="{qi}" data-sqi="{sqi}" value="{bar_a}" placeholder="pt" /></label>
                                         <div class="st-row-acts" style="margin-inline-start:auto">
                                           {sq_m_btn}
-                                          <button type="button" class="ib st-ib-danger" data-action="studio-exo-sq-del" data-qi="{qi}" data-sqi="{sqi}" title="Supprimer la sous-question">{ico_del}</button>
+                                          <button type="button" class="ib st-ib-danger" {act_sd} data-qi="{qi}" data-sqi="{sqi}" title="Supprimer la sous-question">{ico_del}</button>
                                         </div>
                                       </div>
-                                      <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:56px" rows="2" data-action="studio-exo-sq-content" data-qi="{qi}" data-sqi="{sqi}">{sc_e}</textarea></label>
+                                      <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:56px" rows="2" {act_sc} data-qi="{qi}" data-sqi="{sqi}">{sc_e}</textarea></label>
                                       {sq_m_thumbs}
-                                      <label class="fld">Indice<textarea class="st-json-ta" style="min-height:46px" rows="2" data-action="studio-exo-sq-hint" data-qi="{qi}" data-sqi="{sqi}">{sh_e}</textarea></label>
-                                      <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:68px" rows="2" data-action="studio-exo-sq-corr" data-qi="{qi}" data-sqi="{sqi}">{sk_e}</textarea></label>
+                                      <label class="fld">Indice<textarea class="st-json-ta" style="min-height:46px" rows="2" {act_sh} data-qi="{qi}" data-sqi="{sqi}">{sh_e}</textarea></label>
+                                      <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:68px" rows="2" {act_sk} data-qi="{qi}" data-sqi="{sqi}">{sk_e}</textarea></label>
                                     </div>"##,
+                                    act_sb = data_action(Action::StudioExoSqBareme),
+                                    act_sd = data_action(Action::StudioExoSqDel),
+                                    act_sc = data_action(Action::StudioExoSqContent),
+                                    act_sh = data_action(Action::StudioExoSqHint),
+                                    act_sk = data_action(Action::StudioExoSqCorr),
                                     lbl_e = esc(&lbl),
                                     bar_a = esc_attr(&bar),
                                     sc_e = esc(sc),
@@ -1247,24 +1377,30 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                         <span class="badge">Question {}</span>
                         <div class="st-row-acts" style="margin-inline-start:auto">
                           <div class="st-pos-pill">
-                            <button type="button" class="ib" data-action="studio-exo-q-move" data-qi="{qi}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
-                            <button type="button" class="ib" data-action="studio-exo-q-move" data-qi="{qi}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
+                            <button type="button" class="ib" {act_qm} data-qi="{qi}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
+                            <button type="button" class="ib" {act_qm} data-qi="{qi}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
                           </div>
-                          <button type="button" class="btn sm" data-action="studio-exo-sq-add" data-qi="{qi}">{ico_p} Sous-question</button>
+                          <button type="button" class="btn sm" {act_sa} data-qi="{qi}">{ico_p} Sous-question</button>
                           {q_m_btn}
-                          <button type="button" class="ib st-ib-danger" data-action="studio-exo-q-del" data-qi="{qi}" title="Supprimer la question">{ico_del}</button>
+                          <button type="button" class="ib st-ib-danger" {act_qd} data-qi="{qi}" title="Supprimer la question">{ico_del}</button>
                         </div>
                       </div>
-                      <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:64px" rows="2" data-action="studio-exo-q-content" data-qi="{qi}">{}</textarea></label>
+                      <label class="fld">Énoncé<textarea class="st-json-ta" style="min-height:64px" rows="2" {act_qc} data-qi="{qi}">{}</textarea></label>
                       {q_m_thumbs}
-                      <label class="fld">Indice<textarea class="st-json-ta" style="min-height:48px" rows="2" data-action="studio-exo-q-hint" data-qi="{qi}">{}</textarea></label>
-                      <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:76px" rows="3" data-action="studio-exo-q-corr" data-qi="{qi}">{}</textarea></label>
+                      <label class="fld">Indice<textarea class="st-json-ta" style="min-height:48px" rows="2" {act_qh} data-qi="{qi}">{}</textarea></label>
+                      <label class="fld">Corrigé<textarea class="st-json-ta" style="min-height:76px" rows="3" {act_qk} data-qi="{qi}">{}</textarea></label>
                       {sq_html}
                     </div>"##,
                     qi + 1,
                     esc(content),
                     esc(hint),
                     esc(corr),
+                    act_qm = data_action(Action::StudioExoQMove),
+                    act_sa = data_action(Action::StudioExoSqAdd),
+                    act_qd = data_action(Action::StudioExoQDel),
+                    act_qc = data_action(Action::StudioExoQContent),
+                    act_qh = data_action(Action::StudioExoQHint),
+                    act_qk = data_action(Action::StudioExoQCorr),
                     ico_u = icon("chevron-up", 13, ""),
                     ico_d = icon("chevron-down", 13, ""),
                     ico_p = icon("plus", 12, ""),
@@ -1282,15 +1418,19 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                   {lead_m_btn}
                 </div>
                 <div class="st-grid2">
-                  <label class="fld">Thème / Sujet<input type="text" data-action="studio-exo-topic" value="{t_a}" /></label>
-                  <label class="fld">Difficulté<input type="text" data-action="studio-exo-diff" value="{d_a}" placeholder="facile | moyen | difficile" /></label>
+                  <label class="fld">Thème / Sujet<input type="text" {act_tp} value="{t_a}" /></label>
+                  <label class="fld">Difficulté<input type="text" {act_df} value="{d_a}" placeholder="facile | moyen | difficile" /></label>
                 </div>
-                <label class="fld" style="margin-top:10px">Contexte / Énoncé initial<textarea class="st-json-ta" style="min-height:68px" rows="2" data-action="studio-exo-ctx">{c_e}</textarea></label>
+                <label class="fld" style="margin-top:10px">Contexte / Énoncé initial<textarea class="st-json-ta" style="min-height:68px" rows="2" {act_ct}>{c_e}</textarea></label>
                 {lead_m_thumbs}
               </div>
               <div class="st-blocks">{items}</div>
-              <button type="button" class="btn" style="justify-content:center" data-action="studio-exo-q-add">{ico_p} Ajouter une question</button>
+              <button type="button" class="btn" style="justify-content:center" {act_qa}>{ico_p} Ajouter une question</button>
             </div>"##,
+            act_tp = data_action(Action::StudioExoTopic),
+            act_df = data_action(Action::StudioExoDiff),
+            act_ct = data_action(Action::StudioExoCtx),
+            act_qa = data_action(Action::StudioExoQAdd),
             t_a = esc_attr(topic),
             d_a = esc_attr(diff),
             c_e = esc(ctx),
@@ -1301,9 +1441,10 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
         format!(
             r##"<div class="st-ed-body">
               <p class="body-muted">Édition JSON directe (aperçu temps réel synchronisé) :</p>
-              <textarea class="st-json-ta" rows="20" data-action="studio-json-input" spellcheck="false">{}</textarea>
+              <textarea class="st-json-ta" rows="20" {act} spellcheck="false">{}</textarea>
             </div>"##,
-            esc(&pretty)
+            esc(&pretty),
+            act = data_action(Action::StudioJsonInput),
         )
     }
 }
@@ -1523,6 +1664,7 @@ pub fn render_block_media_modal(
     );
 
     let gallery_html = if st.media_pick_gallery {
+        let act_pick = data_action(Action::StudioBlkMediaPick);
         let cards: String = gallery_items
             .iter()
             .take(60)
@@ -1532,7 +1674,7 @@ pub fn render_block_media_modal(
                 let resolved = resolve_media_src(url, &base_dir, root_prefix);
                 let cloud = item["cloud"].as_bool().unwrap_or(false);
                 format!(
-                    r##"<button type="button" class="st-gal-pick" data-action="studio-blk-media-pick" data-url="{ua}" data-name="{na}">
+                    r##"<button type="button" class="st-gal-pick" {act_pick} data-url="{ua}" data-name="{na}">
                       <img src="{ra}" alt="" loading="lazy" />
                       <span>{ne}</span>
                       {cl}
@@ -1547,15 +1689,19 @@ pub fn render_block_media_modal(
             .collect();
         format!(
             r##"<div class="st-gal-box">
-              <div class="st-gal-box__hd"><strong>Choisir une image existante ({})</strong><button type="button" class="btn sm" data-action="studio-blk-media-toggle-gal">Fermer la galerie</button></div>
+              <div class="st-gal-box__hd"><strong>Choisir une image existante ({})</strong><button type="button" class="btn sm" {act_tg}>Fermer la galerie</button></div>
               <div class="st-gal-grid">{cards}</div>
             </div>"##,
-            gallery_items.len()
+            gallery_items.len(),
+            act_tg = data_action(Action::StudioBlkMediaToggleGal),
         )
     } else {
         String::new()
     };
 
+    let act_fld = data_action(Action::StudioBlkMediaField);
+    let act_mv = data_action(Action::StudioBlkMediaMove);
+    let act_dl = data_action(Action::StudioBlkMediaDel);
     let items_html = if st.media_draft.is_empty() {
         r##"<div class="empty" style="padding:28px 16px"><div class="body-muted">Aucune image attachée à cet élément. Importez une image depuis votre ordinateur, choisissez dans la médiathèque ou ajoutez une URL.</div></div>"##.to_string()
     } else {
@@ -1602,13 +1748,13 @@ pub fn render_block_media_modal(
                     let lead_sel = if anc == "lead" || (anc.is_empty() && is_app && pos != "bottom") { " selected" } else { "" };
                     let cont_sel = if anc == "content" || (anc.is_empty() && !(is_app && pos != "bottom")) { " selected" } else { "" };
                     let item_num = if anc == "item" {
-                        format!(r##"<label class="fld">Question n°<input type="number" min="1" class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="targetItem" value="{ti}" /></label>"##)
+                        format!(r##"<label class="fld">Question n°<input type="number" min="1" class="inp" {act_fld} data-mi="{mi}" data-f="targetItem" value="{ti}" /></label>"##)
                     } else {
                         String::new()
                     };
                     format!(
                         r##"<label class="fld">Association (zone)
-                          <select class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="anchor">
+                          <select class="inp" {act_fld} data-mi="{mi}" data-f="anchor">
                             <option value="lead"{lead_sel}>{lead_lbl}</option>
                             <option value="content"{cont_sel}>{cont_lbl}</option>
                             <option value="item"{item_sel}>Entre deux questions (liste)</option>
@@ -1630,21 +1776,21 @@ pub fn render_block_media_modal(
                       <div class="st-med-ed__hd">
                         <strong>Image {}</strong>
                         <div class="st-row-acts">
-                          <button type="button" class="ib" data-action="studio-blk-media-move" data-mi="{mi}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
-                          <button type="button" class="ib" data-action="studio-blk-media-move" data-mi="{mi}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
-                          <button type="button" class="ib st-ib-danger" data-action="studio-blk-media-del" data-mi="{mi}" title="Supprimer">{ico_del}</button>
+                          <button type="button" class="ib" {act_mv} data-mi="{mi}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
+                          <button type="button" class="ib" {act_mv} data-mi="{mi}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
+                          <button type="button" class="ib st-ib-danger" {act_dl} data-mi="{mi}" title="Supprimer">{ico_del}</button>
                         </div>
                       </div>
                       <div class="st-med-ed__grid">
                         <div class="st-med-ed__thumb">{thumb_h}</div>
                         <div class="st-med-ed__fields">
-                          <label class="fld" style="grid-column:1/-1">URL de l’image<input type="text" class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="src" value="{src_a}" placeholder="/api/media?id=… ou https://…" /></label>
+                          <label class="fld" style="grid-column:1/-1">URL de l’image<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="src" value="{src_a}" placeholder="/api/media?id=… ou https://…" /></label>
                           {anchor_field}
-                          <label class="fld">Position<select class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="position">{pos_opts}</select></label>
-                          <label class="fld">Largeur (px ou %)<input type="text" class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="width" value="{w_a}" placeholder="65% ou 360" /></label>
-                          <label class="fld">Hauteur (px ou %)<input type="text" class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="height" value="{h_a}" placeholder="auto" /></label>
-                          <label class="fld">Description (alt)<input type="text" class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="alt" value="{alt_a}" placeholder="Courbe représentative…" /></label>
-                          <label class="fld" style="grid-column:1/-1">Légende<input type="text" class="inp" data-action="studio-blk-media-field" data-mi="{mi}" data-f="caption" value="{cap_a}" placeholder="Figure 1 — …" /></label>
+                          <label class="fld">Position<select class="inp" {act_fld} data-mi="{mi}" data-f="position">{pos_opts}</select></label>
+                          <label class="fld">Largeur (px ou %)<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="width" value="{w_a}" placeholder="65% ou 360" /></label>
+                          <label class="fld">Hauteur (px ou %)<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="height" value="{h_a}" placeholder="auto" /></label>
+                          <label class="fld">Description (alt)<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="alt" value="{alt_a}" placeholder="Courbe représentative…" /></label>
+                          <label class="fld" style="grid-column:1/-1">Légende<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="caption" value="{cap_a}" placeholder="Figure 1 — …" /></label>
                         </div>
                       </div>
                     </section>"##,
@@ -1670,12 +1816,14 @@ pub fn render_block_media_modal(
               {ico_up} Importer image(s) (PC / Cloud)
               <input type="file" id="st-blk-media-file" data-folder="{folder_a}" accept="image/*" multiple style="display:none" />
             </label>
-            <button type="button" class="btn sm" data-action="studio-blk-media-toggle-gal">{ico_img} Médiathèque</button>
-            <button type="button" class="btn sm" data-action="studio-blk-media-add-url">{ico_p} Ajouter une URL</button>
+            <button type="button" class="btn sm" {act_tg}>{ico_img} Médiathèque</button>
+            <button type="button" class="btn sm" {act_au}>{ico_p} Ajouter une URL</button>
           </div>
           {gallery_html}
           <div class="st-med-ed__list">{items_html}</div>
         </div>"##,
+        act_tg = data_action(Action::StudioBlkMediaToggleGal),
+        act_au = data_action(Action::StudioBlkMediaAddUrl),
         folder_a = esc_attr(&folder),
         ico_up = icon("upload", 14, ""),
         ico_img = icon("image", 14, ""),
@@ -1688,10 +1836,12 @@ pub fn render_block_media_footer(count: usize) -> String {
         r##"<div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px">
           <span class="body-muted" style="font-size:12px">{count} image(s) prête(s)</span>
           <div style="display:inline-flex;gap:8px">
-            <button type="button" class="btn sm" data-action="modal-close">Annuler</button>
-            <button type="button" class="btn primary sm" data-action="studio-blk-media-save">Enregistrer sur le bloc</button>
+            <button type="button" class="btn sm" {act_cls}>Annuler</button>
+            <button type="button" class="btn primary sm" {act_sv}>Enregistrer sur le bloc</button>
           </div>
-        </div>"##
+        </div>"##,
+        act_cls = data_action(Action::ModalClose),
+        act_sv = data_action(Action::StudioBlkMediaSave),
     )
 }
 
@@ -1715,17 +1865,18 @@ pub fn render_resource_manager_modal(
         .unwrap_or_default();
 
     let tab = st.res_modal_tab.as_str();
+    let act_rt = data_action(Action::StudioResTab);
     let tab_btn = |id: &str, lbl: &str, cnt: usize| -> String {
         let act = if tab == id { " is-active" } else { "" };
         format!(
-            r##"<button type="button" class="st-res-tab{act}" data-action="studio-res-tab" data-tab="{id}"><span>{lbl}</span><span class="badge">{cnt}</span></button>"##
+            r##"<button type="button" class="st-res-tab{act}" {act_rt} data-tab="{id}"><span>{lbl}</span><span class="badge">{cnt}</span></button>"##
         )
     };
 
     let rows_html = match tab {
         "revision" => {
             if revisions.is_empty() {
-                r##"<p class="body-muted" style="text-align:center;padding:18px 0">Aucune fiche de révision dans ce chapitre.</p>"##.to_string()
+                r##"<div class="st-res-empty"><strong>Aucune fiche de révision</strong>Créez une fiche vierge ou importez un fichier JSON à droite.</div>"##.to_string()
             } else {
                 revisions
                     .iter()
@@ -1739,7 +1890,7 @@ pub fn render_resource_manager_modal(
         }
         "quiz" => {
             if quizzes.is_empty() {
-                r##"<p class="body-muted" style="text-align:center;padding:18px 0">Aucun quiz dans ce chapitre.</p>"##.to_string()
+                r##"<div class="st-res-empty"><strong>Aucun quiz dans ce chapitre</strong>Créez un quiz vierge ou importez un fichier JSON à droite.</div>"##.to_string()
             } else {
                 quizzes
                     .iter()
@@ -1753,7 +1904,7 @@ pub fn render_resource_manager_modal(
         }
         _ => {
             if exercises.is_empty() {
-                r##"<p class="body-muted" style="text-align:center;padding:18px 0">Aucun exercice dans ce chapitre.</p>"##.to_string()
+                r##"<div class="st-res-empty"><strong>Aucun exercice dans ce chapitre</strong>Créez un exercice vierge ou importez un ou plusieurs fichiers JSON à droite.</div>"##.to_string()
             } else {
                 exercises
                     .iter()
@@ -1772,10 +1923,10 @@ pub fn render_resource_manager_modal(
         }
     };
 
-    let create_lbl = match tab {
-        "revision" => "Créer une fiche de révision vierge",
-        "quiz" => "Créer un quiz vierge",
-        _ => "Créer un exercice vierge",
+    let (section_lbl, create_lbl) = match tab {
+        "revision" => ("Fiches de révision", "Nouvelle révision"),
+        "quiz" => ("Quiz du chapitre", "Nouveau quiz"),
+        _ => ("Exercices du chapitre", "Nouvel exercice"),
     };
 
     let valid_cnt = st
@@ -1814,17 +1965,21 @@ pub fn render_resource_manager_modal(
 
     let import_input_html = if st.import_paste_mode {
         format!(
-            r##"<textarea class="st-json-ta" style="min-height:110px" rows="4" data-action="studio-import-paste-input" placeholder="Collez un objet JSON {{ ... }} ou un tableau [{{ ... }}, {{ ... }}] (exercice, quiz ou révision)…">{}</textarea>
-            <button type="button" class="btn sm" style="margin-top:6px" data-action="studio-import-analyze">Analyser le JSON</button>"##,
-            esc(&st.import_paste_text)
+            r##"<textarea class="st-json-ta" style="min-height:112px" rows="4" {act_pi} placeholder="Collez un objet JSON {{ ... }} ou un tableau [{{ ... }}, {{ ... }}] (exercice, quiz ou révision)…">{}</textarea>
+            <button type="button" class="btn sm" style="align-self:flex-start" {act_pa}>Analyser le JSON</button>"##,
+            esc(&st.import_paste_text),
+            act_pi = data_action(Action::StudioImportPasteInput),
+            act_pa = data_action(Action::StudioImportAnalyze),
         )
     } else {
         format!(
             r##"<label class="st-file-drop">
-              {ico_up} <span>Sélectionner un ou plusieurs fichiers <code>.json</code></span>
+              {ico_up}
+              <span>Sélectionner un ou plusieurs fichiers <code>.json</code></span>
+              <small>Détection automatique : exercice, quiz ou révision</small>
               <input type="file" id="st-import-files" accept=".json,application/json" multiple style="display:none" />
             </label>"##,
-            ico_up = icon("upload", 15, ""),
+            ico_up = icon("upload", 18, ""),
         )
     };
 
@@ -1834,47 +1989,61 @@ pub fn render_resource_manager_modal(
         .map(|m| format!(r##"<div class="st-imp-msg">{m_e}</div>"##, m_e = esc(m)))
         .unwrap_or_default();
 
+    let files_act = if st.import_paste_mode { data_action(Action::StudioImportTogglePaste) } else { String::new() };
+    let paste_act = if !st.import_paste_mode { data_action(Action::StudioImportTogglePaste) } else { String::new() };
+
     format!(
         r##"<div class="st-res-mgr">
           <div class="st-res-mgr__chbar">
-            <form data-action="studio-ch-rename" style="display:flex;gap:8px;flex:1;min-width:0">
-              <input type="text" class="inp" name="title" value="{ct_a}" style="flex:1" aria-label="Titre du chapitre" />
+            <form class="st-res-mgr__rename" {act_cr}>
+              <input type="text" class="inp" name="title" value="{ct_a}" aria-label="Titre du chapitre" />
               <button type="submit" class="btn sm">Renommer</button>
             </form>
-            <button type="button" class="btn sm st-ib-danger" data-action="studio-ch-delete" data-ch="{cid_a}" title="Supprimer ce chapitre du catalogue">{ico_del} Supprimer chapitre</button>
+            <button type="button" class="btn sm st-res-mgr__del" {act_cd} data-ch="{cid_a}" title="Supprimer ce chapitre du catalogue">{ico_del} Supprimer</button>
+          </div>
+
+          <div class="st-res-mgr__tabs" role="tablist" aria-label="Types de ressources">
+            {t_rev}
+            {t_q}
+            {t_ex}
           </div>
 
           <div class="st-res-mgr__grid">
-            <aside class="st-res-mgr__tabs">
-              {t_rev}
-              {t_q}
-              {t_ex}
-            </aside>
-
-            <div class="st-res-mgr__body">
-              <div class="st-res-create">
-                <button type="button" class="btn primary sm" style="width:100%;justify-content:center" data-action="studio-res-create">{ico_p} {create_lbl}</button>
+            <div class="st-res-mgr__col st-res-mgr__col--list">
+              <div class="st-res-col__hd">
+                <h3 class="st-res-col__title">{section_lbl}</h3>
+                <button type="button" class="btn primary sm" {act_rc}>{ico_p} {create_lbl}</button>
               </div>
-
               <div class="st-res-list">{rows_html}</div>
+            </div>
 
+            <div class="st-res-mgr__col st-res-mgr__col--import">
               <section class="st-imp-box">
                 <div class="st-imp-box__hd">
-                  <strong>Import par lot (JSON · Exercices, Quiz, Révisions)</strong>
-                  <button type="button" class="st-inline-link" data-action="studio-import-toggle-paste">{paste_toggle}</button>
+                  <div>
+                    <h3 class="st-imp-box__title">Import par lot (JSON)</h3>
+                    <p class="st-imp-box__sub">Exercices, quiz et révisions</p>
+                  </div>
+                  <div class="st-imp-seg" role="group" aria-label="Mode d'import">
+                    <button type="button" {files_act} aria-pressed="{is_files}">Fichiers</button>
+                    <button type="button" {paste_act} aria-pressed="{is_paste}">Coller JSON</button>
+                  </div>
                 </div>
                 {import_input_html}
                 <div class="st-imp-entries">{entries_html}</div>
                 {imp_msg}
-                <button type="button" class="btn primary sm" style="width:100%;justify-content:center;margin-top:8px" data-action="studio-import-commit"{imp_dis}>
-                  {ico_up} Importer {valid_cnt} ressource(s) dans « {ct_e} »
+                <button type="button" class="btn primary sm st-imp-commit" {act_ic}{imp_dis}>
+                  {ico_up} Importer {valid_cnt} ressource(s)
                 </button>
               </section>
             </div>
           </div>
         </div>"##,
+        act_cr = data_action(Action::StudioChRename),
+        act_cd = data_action(Action::StudioChDelete),
+        act_rc = data_action(Action::StudioResCreate),
+        act_ic = data_action(Action::StudioImportCommit),
         ct_a = esc_attr(ch_title),
-        ct_e = esc(ch_title),
         cid_a = esc_attr(ch_id),
         ico_del = icon("trash", 13, ""),
         ico_p = icon("plus", 13, ""),
@@ -1882,7 +2051,8 @@ pub fn render_resource_manager_modal(
         t_rev = tab_btn("revision", "Révisions", revisions.len()),
         t_q = tab_btn("quiz", "Quiz", quizzes.len()),
         t_ex = tab_btn("exercise", "Exercices", exercises.len()),
-        paste_toggle = if st.import_paste_mode { "Choisir des fichiers" } else { "Coller du JSON" },
+        is_files = !st.import_paste_mode,
+        is_paste = st.import_paste_mode,
         imp_dis = if valid_cnt == 0 { " disabled" } else { "" },
     )
 }
@@ -1898,10 +2068,11 @@ fn render_resource_row(
     let move_btns = if can_reorder {
         let up_dis = if idx == 0 { " disabled" } else { "" };
         let dn_dis = if idx + 1 >= total { " disabled" } else { "" };
+        let act_mv = data_action(Action::StudioResMove);
         format!(
             r##"<div class="st-pos-pill">
-              <button type="button" class="ib" data-action="studio-res-move" data-idx="{idx}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
-              <button type="button" class="ib" data-action="studio-res-move" data-idx="{idx}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
+              <button type="button" class="ib" {act_mv} data-idx="{idx}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
+              <button type="button" class="ib" {act_mv} data-idx="{idx}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
             </div>"##,
             ico_u = icon("chevron-up", 12, ""),
             ico_d = icon("chevron-down", 12, ""),
@@ -1913,12 +2084,14 @@ fn render_resource_row(
     format!(
         r##"<div class="st-res-row">
           {move_btns}
-          <button type="button" class="st-res-row__open" data-action="studio-res-open" data-path="{pa}">
+          <button type="button" class="st-res-row__open" {act_ro} data-path="{pa}">
             <strong>{le}</strong>
             <small>{fe}</small>
           </button>
-          <button type="button" class="ib st-ib-danger" data-action="studio-res-delete" data-path="{pa}" data-kind="{kind}" title="Retirer du catalogue">{ico_del}</button>
+          <button type="button" class="ib st-ib-danger" {act_rd} data-path="{pa}" data-kind="{kind}" title="Retirer du catalogue">{ico_del}</button>
         </div>"##,
+        act_ro = data_action(Action::StudioResOpen),
+        act_rd = data_action(Action::StudioResDelete),
         pa = esc_attr(path),
         le = esc(label),
         fe = esc(fname),
@@ -1927,22 +2100,27 @@ fn render_resource_row(
 }
 
 pub fn render_new_chapter_modal() -> String {
-    r##"<form data-action="studio-ch-create" style="display:grid;gap:12px">
+    format!(
+        r##"<form {act_cc} style="display:grid;gap:12px">
       <label class="fld">Titre du chapitre
         <input type="text" class="inp" name="title" required placeholder="Ex. Nombres complexes" autofocus />
       </label>
       <p class="body-muted" style="margin:0;font-size:12px">Un identifiant normalisé (slug) et un <code>manifest.json</code> seront générés automatiquement.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px">
-        <button type="button" class="btn sm" data-action="modal-close">Annuler</button>
+        <button type="button" class="btn sm" {act_mc}>Annuler</button>
         <button type="submit" class="btn primary sm">Créer le chapitre</button>
       </div>
-    </form>"##.to_string()
+    </form>"##,
+        act_cc = data_action(Action::StudioChCreate),
+        act_mc = data_action(Action::ModalClose),
+    )
 }
 
 pub fn render_history_modal(path: &str, entries: &[Value]) -> String {
     if entries.is_empty() {
         return r##"<div class="empty" style="padding:24px"><div class="body-muted">Aucune version antérieure enregistrée pour ce document. Publiez une modification pour démarrer l’historique.</div></div>"##.to_string();
     }
+    let act_hl = data_action(Action::StudioHistoryLoad);
     let rows: String = entries
         .iter()
         .enumerate()
@@ -1956,7 +2134,7 @@ pub fn render_history_modal(path: &str, entries: &[Value]) -> String {
                     <strong>Version {} · {ne}</strong>
                     <div class="body-muted" style="font-size:11.5px">{kb} Ko · horodatage {at_ms}</div>
                   </div>
-                  <button type="button" class="btn sm" data-action="studio-history-load" data-hi="{i}" data-path="{pa}">Charger</button>
+                  <button type="button" class="btn sm" {act_hl} data-hi="{i}" data-path="{pa}">Charger</button>
                 </div>"##,
                 entries.len() - i,
                 ne = esc(note),
