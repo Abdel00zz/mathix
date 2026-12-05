@@ -275,6 +275,9 @@ export function initOfflineKit({ showToast }) {
 
   if (!hasSW()) return;
 
+  // Première visite : le SW prend le contrôle (clients.claim) puis annonce son activation ;
+  // ce n'est pas une mise à jour, donc pas de message « nouvelle version ».
+  const hadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('message', (ev) => {
     const d = ev.data || {};
     if (d.type === 'PACK_STATUS') {
@@ -290,7 +293,7 @@ export function initOfflineKit({ showToast }) {
       if (d.ok) toast(t().done, 'ok');
       else if (d.failed) toast(t().partial(d.failed), 'warn');
       postToSW({ type: 'PACK_STATUS' });
-    } else if (d.type === 'SW_ACTIVATED' && navigator.serviceWorker.controller) {
+    } else if (d.type === 'SW_ACTIVATED' && hadController) {
       toast(t().update, 'ok');
     }
   });

@@ -26,6 +26,7 @@ npm run build:packs  # Régénère public/data/offline-packs.json (aussi fait pa
 ```
 
 > Analyse d’architecture, circuits Élève ↔ Admin, sécurité, pédagogie et feuille de route : [`doc/AUDIT_ARCHITECTURE.md`](doc/AUDIT_ARCHITECTURE.md).
+> Audit visuel (couches, couleurs, typographie, mobile) et marketing : [`doc/AUDIT_UI_MARKETING.md`](doc/AUDIT_UI_MARKETING.md).
 
 Ajoutez `?dev=1` à l’URL pour charger directement les modules sources non minifiés (`assets/js/` et `assets/css/`).
 

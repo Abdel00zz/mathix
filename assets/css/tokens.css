@@ -30,7 +30,7 @@
 }
 
 :root {
-  /* ── Palette 1 (défaut) : Quizlet (Indigo Cobalt #4255FF · Brume #F6F7FB · Marine #2E3856 · Or #FFCD1F) ─ */
+  /* ── Palette 1 (défaut) : Cobalt (Indigo #4255FF · Brume #F6F7FB · Marine #2E3856 · Or) — identifiant interne « quizlet » conservé pour les profils existants ─ */
   /* Échelle d'élévation unifiée à 4 niveaux : L0 canvas · L1 gravé · L2 carte · L3 élevé */
   --bg: #f6f7fb;
   --surface-recessed: #edeff6;
@@ -45,24 +45,24 @@
   --accent: #4255ff;
   --accent-soft: #ecefff;
   --accent-border: #b8c2ff;
-  --gold: #c2850a;
+  --gold: #9a6a00; /* texte or ≥ 4,5:1 sur blanc (WCAG AA) */
   --gold-soft: #fff6d6;
   --gold-border: #f5d66b;
   --on-accent: #ffffff;
   --rule: rgba(46, 56, 86, 0.07);
   --err: #d93848;
-  --ok: #138a63;
+  --ok: #0f7a57; /* ≥ 4,5:1 sur blanc */
   --ring: rgba(66, 85, 255, 0.24);
   --scrim: rgba(10, 9, 45, 0.44);
   --bg-glow-1: rgba(66, 85, 255, 0.04);
   --bg-glow-2: rgba(255, 205, 31, 0.035);
   --bg-glow-3: rgba(60, 207, 207, 0.035);
 
-  /* ── Encres sémantiques adaptatives — Harmonie Quizlet Indigo · Menthe · Corail · Or ── */
-  --g: light-dark(#138a63, #3cd6a0);
+  /* ── Encres sémantiques adaptatives — Harmonie Cobalt Indigo · Menthe · Corail · Or ── */
+  --g: light-dark(#0f7a57, #3cd6a0);
   --bl: light-dark(#2b59c3, #80a8ff);
   --v: light-dark(#5e3bee, #b4a2ff);
-  --am: light-dark(#c2850a, #ffcd1f);
+  --am: light-dark(#9a6a00, #ffcd1f);
   --r: light-dark(#d93848, #ff725b);
 
   /* ── Spectre perceptuel oklch() de maîtrise pédagogique & géométrie superellipse ── */
@@ -111,8 +111,8 @@
     0 14px 36px -6px light-dark(rgba(46, 56, 86, 0.14), rgba(0, 0, 0, 0.58)),
     0 28px 64px -14px light-dark(rgba(10, 9, 45, 0.18), rgba(0, 0, 0, 0.72));
 
-  /* ── Typographie Éditoriale Papier (Young Serif · Gloock · DM Sans · DM Mono) ── */
-  --display: "Young Serif", "Gloock", Georgia, serif;
+  /* ── Typographie Éditoriale Papier (Young Serif · DM Sans · DM Mono) ── */
+  --display: "Young Serif", Georgia, serif;
   --serif: "Young Serif", Georgia, serif;
   --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-inter: "DM Sans", system-ui, -apple-system, sans-serif;
@@ -127,6 +127,8 @@
   --exo-max: clamp(760px, 68vw, 1080px);
   --wide-max: clamp(980px, 78vw, 1340px);
   --space-y: 1;
+  /* 0 en clair, 1 en sombre : pour les valeurs non colorées (opacité…), que light-dark() ne gère pas. */
+  --dark: 0;
 
   /* ── Layout & couches ─────────────────────────────────────────────────── */
   --z-sidebar: 5;
@@ -278,7 +280,7 @@
   --r: light-dark(#b64524, #ef8b73);
 }
 
-/* ── Mode sombre harmonisé (Quizlet Midnight Navy #0A092D · Indigo #7583FF · Or #FFCD1F) ── */
+/* ── Mode sombre harmonisé (Cobalt : Midnight Navy #0A092D · Indigo #7583FF · Or #FFCD1F) ── */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0a092d;
@@ -306,6 +308,7 @@
     --bg-glow-1: rgba(66, 85, 255, 0.12);
     --bg-glow-2: rgba(255, 205, 31, 0.04);
     --bg-glow-3: rgba(60, 207, 207, 0.04);
+    --dark: 1;
     color-scheme: dark;
   }
   :root:not([data-theme="light"])[data-palette="mineral"] {
@@ -383,6 +386,7 @@
 }
 
 :root[data-theme="dark"] {
+  --dark: 1;
   --bg: #0a092d;
   --surface-recessed: #131438;
   --surface: #1b1e47;
@@ -481,6 +485,14 @@
   --ok: #9ec086;
   --ring: oklch(67% 0.148 35 / 0.28);
   --scrim: oklch(8% 0.014 154 / 0.64);
+}
+
+/* Lueurs d'arrière-plan dérivées de la palette active (Atelier, Minéral, Manuscrit), en clair
+   comme en sombre : sans cela, les lueurs indigo/or de la palette par défaut s'appliquaient. */
+:root[data-palette] {
+  --bg-glow-1: color-mix(in oklch, var(--accent) calc(4% + 7% * var(--dark)), transparent);
+  --bg-glow-2: color-mix(in oklch, var(--gold) calc(3.5% + 0.5% * var(--dark)), transparent);
+  --bg-glow-3: color-mix(in oklch, var(--ok) calc(3.5% + 0.5% * var(--dark)), transparent);
 }
 
 .t-mono { font-family: var(--mono); }

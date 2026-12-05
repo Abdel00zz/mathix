@@ -118,6 +118,7 @@
   border-radius: 8px;
 }
 
+
 .hero-theme-btn .theme-icon {
   display: grid;
   place-items: center;
@@ -140,6 +141,15 @@
   background: transparent;
   color: color-mix(in srgb, var(--ink) 74%, var(--muted));
   box-shadow: none;
+}
+/* Écrans tactiles : cible d'au moins 40 px (le pictogramme garde sa taille). */
+@media (pointer: coarse) {
+  .hero-theme-btn--sm,
+  #dash .hero-actions .hero-theme-btn,
+  #dash .hero-actions .hero-theme-btn--sm {
+    width: 40px;
+    height: 40px;
+  }
 }
 #dash .hero-actions .hero-theme-btn:hover {
   border-color: transparent;
@@ -293,7 +303,7 @@
 
 /* Le nom de classe est plus discret en haut du tableau de bord principal. */
 #dash .hero-kicker {
-  font-size: 9.35px;
+  font-size: 11px;
 }
 
 /* ── Smart Facet Dock & Chrono-Ribbon (sans barre de recherche) ─────────── */
@@ -3446,6 +3456,14 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   .hero-top {
     flex-wrap: wrap;
     row-gap: 6px;
+  }
+  /* Tableau de bord : kicker et actions sur une seule ligne (le kicker s'abrège si besoin). */
+  #dash .hero-top {
+    flex-wrap: nowrap;
+  }
+  #dash .hero-kicker {
+    flex: 1 1 auto;
+    font-size: 10.5px;
   }
   #classes-page .hero-kicker {
     flex: 1 1 100%;

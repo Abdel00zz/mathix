@@ -109,11 +109,11 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
     let class_id = data.class_id;
     let first = store.first_name().trim();
     let greeting = if first.is_empty() {
-        if is_ar { "مرحباً :".to_string() } else { "Bonjour :".to_string() }
+        if is_ar { "مرحباً".to_string() } else { "Bonjour".to_string() }
     } else if is_ar {
-        format!("مرحباً : {}", esc(first))
+        format!("مرحباً {}", esc(first))
     } else {
-        format!("Bonjour : {}", esc(first))
+        format!("Bonjour {}", esc(first))
     };
     let cls_title = data
         .class_doc
@@ -748,7 +748,7 @@ fn render_learn_tab(
         );
     }
 
-    let prog_title = if is_ar { "البرنامج الدراسي :" } else { "Programme :" };
+    let prog_title = if is_ar { "البرنامج الدراسي" } else { "Programme" };
     let ch_pl = if chapters.len() > 1 { "s" } else { "" };
     let total_lbl = if is_ar {
         format!("{} درس · {}&nbsp;%", chapters.len(), avg_pct)
