@@ -23,8 +23,7 @@
           "content": "Montrer que $E$ est un sous-espace vectoriel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$ de dimension $2$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Écrivez $M(x, y) = xI + yJ$, ce qui prouve que $E = \\operatorname{Vect}(I, J)$ est un sev, puis vérifiez que $(I, J)$ est une famille libre.",
-          "correction": "\\method Exprimer $E$ comme espace engendré par la famille libre $(I, J)$.\n\\step{Pour tout $(x, y) \\in \\mathbb{R}^2$, $M(x, y) = x\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} + y\\begin{pmatrix} 0 & -3 \\\\ 1 & 0 \\end{pmatrix} = xI + yJ$. Ainsi $E = \\operatorname{Vect}(I, J)$ est un sous-espace vectoriel de $\\mathcal{M}_2(\\mathbb{R})$ engendré par $(I, J)$.}\n\\step{Si $xI + yJ = O_2$, alors $M(x, y) = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$, ce qui impose $x = 0$ et $y = 0$ : la famille $(I, J)$ est libre, c'est donc une base de $E$.}\n\\conclusion $E$ est un sous-espace vectoriel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$ de dimension $2$."
+          "hint": "Écrivez $M(x, y) = xI + yJ$, ce qui prouve que $E = \\operatorname{Vect}(I, J)$ est un sev, puis vérifiez que $(I, J)$ est une famille libre."
         },
         {
           "id": "q2",
@@ -35,16 +34,14 @@
               "content": "Montrer que $E$ est stable dans $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $M(x, y) \\times M(x', y')$ et vérifiez qu'on obtient $M(xx' - 3yy',\\; xy' + yx') \\in E$.",
-              "correction": "\\method Calculer le produit de deux matrices quelconques de $E$.\n\\step{Pour tous $(x, y), (x', y') \\in \\mathbb{R}^2$, $M(x, y) \\times M(x', y') = \\begin{pmatrix} x & -3y \\\\ y & x \\end{pmatrix}\\begin{pmatrix} x' & -3y' \\\\ y' & x' \\end{pmatrix} = \\begin{pmatrix} xx' - 3yy' & -3(xy' + yx') \\\\ xy' + yx' & xx' - 3yy' \\end{pmatrix} = M(xx' - 3yy',\\; xy' + yx') \\in E$.}\n\\conclusion $E$ est stable dans $(\\mathcal{M}_2(\\mathbb{R}), \\times)$."
+              "hint": "Calculez $M(x, y) \\times M(x', y')$ et vérifiez qu'on obtient $M(xx' - 3yy',\\; xy' + yx') \\in E$."
             },
             {
               "id": "2b",
               "content": "Montrer que $(E, +, \\times)$ est un anneau unitaire commutatif.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Notez que $E$ est un sous-espace vectoriel contenant $I = M(1, 0)$, stable par $\\times$, et que la formule de 2.a) est symétrique en $(x, y)$ et $(x', y')$.",
-              "correction": "\\method Vérifier que $E$ est un sous-anneau commutatif de $\\mathcal{M}_2(\\mathbb{R})$ contenant $I$.\n\\step{$E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$ (car sev), stable pour $\\times$, et contient l'unité $I = M(1, 0)$ : $(E, +, \\times)$ est donc un anneau unitaire (associativité et distributivité héritées de $\\mathcal{M}_2(\\mathbb{R})$).}\n\\step{D'après 2.a), $M(x, y) \\times M(x', y') = M(xx' - 3yy',\\; xy' + yx') = M(x', y') \\times M(x, y)$, donc $\\times$ est commutative dans $E$.}\n\\conclusion $(E, +, \\times)$ est un anneau unitaire commutatif."
+              "hint": "Notez que $E$ est un sous-espace vectoriel contenant $I = M(1, 0)$, stable par $\\times$, et que la formule de 2.a) est symétrique en $(x, y)$ et $(x', y')$."
             }
           ]
         },
@@ -57,24 +54,21 @@
               "content": "Montrer que $\\varphi$ est un isomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E^*, \\times)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Vérifiez d'abord que $\\varphi$ est bien à valeurs dans $E^*$ et bijective (d'inverse $M(a, b) \\mapsto a + ib\\sqrt{3}$), puis calculez $\\varphi(z) \\times \\varphi(z')$ à l'aide de 2.a).",
-              "correction": "\\method Vérifier le caractère bijectif et la propriété de morphisme.\n\\step{Si $z = x + iy \\in \\mathbb{C}^*$, alors $(x, \\frac{y}{\\sqrt{3}}) \\neq (0, 0)$ donc $\\varphi(z) \\in E^*$. Pour toute matrice $M(a, b) \\in E^*$, l'équation $\\varphi(x + iy) = M(a, b)$ admet une unique solution $z = a + ib\\sqrt{3} \\in \\mathbb{C}^*$ : $\\varphi$ est bijective.}\n\\step{Pour $z = x + iy$ et $z' = x' + iy'$ dans $\\mathbb{C}^*$, $zz' = (xx' - yy') + i(xy' + yx')$, donc $\\varphi(zz') = M\\left(xx' - yy',\\; \\dfrac{xy' + yx'}{\\sqrt{3}}\\right)$.}\n\\step{Or d'après 2.a), $\\varphi(z) \\times \\varphi(z') = M\\left(x, \\dfrac{y}{\\sqrt{3}}\\right) \\times M\\left(x', \\dfrac{y'}{\\sqrt{3}}\\right) = M\\left(xx' - 3\\dfrac{yy'}{3},\\; \\dfrac{xy' + yx'}{\\sqrt{3}}\\right) = \\varphi(zz')$.}\n\\conclusion $\\varphi$ est un isomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E^*, \\times)$."
+              "hint": "Vérifiez d'abord que $\\varphi$ est bien à valeurs dans $E^*$ et bijective (d'inverse $M(a, b) \\mapsto a + ib\\sqrt{3}$), puis calculez $\\varphi(z) \\times \\varphi(z')$ à l'aide de 2.a)."
             },
             {
               "id": "3b",
               "content": "En déduire que $(E^*, \\times)$ est un groupe commutatif.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez le transfert de structure par l'isomorphisme $\\varphi$ depuis le groupe commutatif $(\\mathbb{C}^*, \\times)$.",
-              "correction": "\\method Transférer la structure de $(\\mathbb{C}^*, \\times)$ via l'isomorphisme $\\varphi$.\n\\step{$(\\mathbb{C}^*, \\times)$ étant un groupe commutatif et $\\varphi$ un isomorphisme de $(\\mathbb{C}^*, \\times)$ sur $(E^*, \\times)$, $(E^*, \\times)$ hérite de la structure de groupe commutatif.}\n\\conclusion $(E^*, \\times)$ est un groupe commutatif."
+              "hint": "Utilisez le transfert de structure par l'isomorphisme $\\varphi$ depuis le groupe commutatif $(\\mathbb{C}^*, \\times)$."
             },
             {
               "id": "3c",
               "content": "Montrer que $J^{2017} = \\varphi(3^{1008} i\\sqrt{3})$, puis déterminer l'inverse de $J^{2017}$ dans $(E^*, \\times)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Remarquez que $J = M(0, 1) = \\varphi(i\\sqrt{3})$, calculez $(i\\sqrt{3})^{2017}$ avec $2017 = 4 \\times 504 + 1$, et utilisez $\\big(\\varphi(z)\\big)^{-1} = \\varphi(z^{-1})$.",
-              "correction": "\\method Utiliser le morphisme $\\varphi$ et le fait que $J = \\varphi(i\\sqrt{3})$.\n\\step{On a $J = M(0, 1) = \\varphi(i\\sqrt{3})$. Comme $\\varphi$ est un morphisme de groupes, $J^{2017} = \\big(\\varphi(i\\sqrt{3})\\big)^{2017} = \\varphi\\big((i\\sqrt{3})^{2017}\\big)$.}\n\\step{Or $2017 = 4 \\times 504 + 1$, donc $i^{2017} = i$ et $(\\sqrt{3})^{2017} = 3^{1008}\\sqrt{3}$, d'où $J^{2017} = \\varphi(3^{1008} i\\sqrt{3})$.}\n\\step{Son inverse dans $(E^*, \\times)$ est $(J^{2017})^{-1} = \\varphi\\left(\\dfrac{1}{3^{1008} i\\sqrt{3}}\\right) = \\varphi\\left(-\\dfrac{i\\sqrt{3}}{3^{1009}}\\right) = M\\left(0,\\; -\\dfrac{1}{3^{1009}}\\right) = -\\dfrac{1}{3^{1009}} J$.}\n\\conclusion $J^{2017} = \\varphi(3^{1008} i\\sqrt{3})$ et $(J^{2017})^{-1} = \\begin{pmatrix} 0 & 3^{-1008} \\\\ -3^{-1009} & 0 \\end{pmatrix} = -3^{-1009}J$."
+              "hint": "Remarquez que $J = M(0, 1) = \\varphi(i\\sqrt{3})$, calculez $(i\\sqrt{3})^{2017}$ avec $2017 = 4 \\times 504 + 1$, et utilisez $\\big(\\varphi(z)\\big)^{-1} = \\varphi(z^{-1})$."
             }
           ]
         },
@@ -83,8 +77,7 @@
           "content": "Montrer que $(E, +, \\times)$ est un corps commutatif.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Combinez 2.b) ($(E, +, \\times)$ anneau unitaire commutatif avec $I \\neq O_2$) et 3.b) ($(E^*, \\times)$ groupe).",
-          "correction": "\\method Réunir 2.b) et 3.b).\n\\step{D'après 2.b), $(E, +, \\times)$ est un anneau unitaire commutatif (avec $I \\neq O_2$).}\n\\step{D'après 3.b), tout élément non nul $M \\in E^*$ est inversible dans $(E, \\times)$.}\n\\conclusion $(E, +, \\times)$ est un corps commutatif."
+          "hint": "Combinez 2.b) ($(E, +, \\times)$ anneau unitaire commutatif avec $I \\neq O_2$) et 3.b) ($(E^*, \\times)$ groupe)."
         }
       ]
     },
@@ -102,8 +95,7 @@
           "content": "Calculer la probabilité de gagner $20$ points, de perdre $20$ points et d'avoir un gain nul.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Chaque tirage avec remise donne une boule blanche avec probabilité $\\dfrac{1}{2}$ et une noire avec probabilité $\\dfrac{1}{2}$ ; les deux tirages sont indépendants.",
-          "correction": "\\method Utiliser l'indépendance des deux tirages avec remise.\n\\step{À chaque tirage, la probabilité de tirer une boule blanche est $\\dfrac{n}{2n} = \\dfrac{1}{2}$ et celle de tirer une boule noire est $\\dfrac{1}{2}$.}\n\\step{$P(+20) = \\dfrac{1}{2} \\times \\dfrac{1}{2} = \\dfrac{1}{4}$, $P(-20) = \\dfrac{1}{2} \\times \\dfrac{1}{2} = \\dfrac{1}{4}$, et $P(0) = 1 - \\dfrac{1}{4} - \\dfrac{1}{4} = \\dfrac{1}{2}$.}\n\\conclusion $P(+20) = \\dfrac{1}{4}$, $P(-20) = \\dfrac{1}{4}$ et $P(0) = \\dfrac{1}{2}$."
+          "hint": "Chaque tirage avec remise donne une boule blanche avec probabilité $\\dfrac{1}{2}$ et une noire avec probabilité $\\dfrac{1}{2}$ ; les deux tirages sont indépendants."
         },
         {
           "id": "q2",
@@ -114,16 +106,14 @@
               "content": "Calculer la probabilité de gagner $100$ points.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Pour obtenir $100$ points en $5$ parties, il faut gagner $+20$ points à chacune des $5$ parties.",
-              "correction": "\\method Identifier l'unique configuration donnant $100$ points.\n\\step{Le gain maximal par partie étant $20$, gagner $100$ points en $5$ parties impose de réaliser $+20$ à chaque partie.}\n\\step{Par indépendance des $5$ jeux, $p_1 = \\left(\\dfrac{1}{4}\\right)^5 = \\dfrac{1}{1024}$.}\n\\conclusion La probabilité de gagner $100$ points est $\\dfrac{1}{1024}$."
+              "hint": "Pour obtenir $100$ points en $5$ parties, il faut gagner $+20$ points à chacune des $5$ parties."
             },
             {
               "id": "2b",
               "content": "Calculer la probabilité de gagner $40$ points.",
               "bareme": 1,
               "points": 1,
-              "hint": "Si $a$ est le nombre de $+20$ et $b$ celui de $-20$, cherchez $(a, b, 5 - a - b)$ tels que $a - b = 2$ : seuls $(2, 0, 3)$ et $(3, 1, 1)$ conviennent, puis utilisez des coefficients multinomiaux.",
-              "correction": "\\method Déterminer toutes les répartitions possibles des $5$ parties donnant un total de $40$ points.\n\\step{Soient $a$ le nombre de $+20$, $b$ le nombre de $-20$ et $c = 5 - a - b$ le nombre de $0$. On veut $20(a - b) = 40 \\iff a = b + 2$, avec $a + b \\le 5$, soit $2b + 2 \\le 5 \\implies b \\in \\{0, 1\\}$.}\n\\step{Cas $b = 0$ ($a = 2, c = 3$) : probabilité $\\dfrac{5!}{2!3!}\\left(\\dfrac{1}{4}\\right)^2\\left(\\dfrac{1}{2}\\right)^3 = 10 \\times \\dfrac{1}{16} \\times \\dfrac{1}{8} = \\dfrac{10}{128}$.}\n\\step{Cas $b = 1$ ($a = 3, c = 1$) : probabilité $\\dfrac{5!}{3!1!1!}\\left(\\dfrac{1}{4}\\right)^3\\left(\\dfrac{1}{4}\\right)^1\\left(\\dfrac{1}{2}\\right)^1 = 20 \\times \\dfrac{1}{256} \\times \\dfrac{1}{2} = \\dfrac{5}{128}$.}\n\\conclusion La probabilité de gagner $40$ points est $\\dfrac{10}{128} + \\dfrac{5}{128} = \\dfrac{15}{128}$."
+              "hint": "Si $a$ est le nombre de $+20$ et $b$ celui de $-20$, cherchez $(a, b, 5 - a - b)$ tels que $a - b = 2$ : seuls $(2, 0, 3)$ et $(3, 1, 1)$ conviennent, puis utilisez des coefficients multinomiaux."
             }
           ]
         },
@@ -136,16 +126,14 @@
               "content": "Déterminer la loi de probabilité de $X$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Reprise directe des probabilités calculées à la question 1 dans un tableau.",
-              "correction": "\\method Dresser le tableau de la loi de $X$ à partir de la question 1.\n\\step{$P(X = -20) = \\dfrac{1}{4}$, $P(X = 0) = \\dfrac{1}{2}$ et $P(X = 20) = \\dfrac{1}{4}$ (somme égale à $1$).}\n$$\\begin{array}{c|ccc} x_i & -20 & 0 & 20 \\\\ \\hline P(X = x_i) & \\dfrac{1}{4} & \\dfrac{1}{2} & \\dfrac{1}{4} \\end{array}$$\n\\conclusion La loi de probabilité de $X$ est donnée par le tableau ci-dessus."
+              "hint": "Reprise directe des probabilités calculées à la question 1 dans un tableau."
             },
             {
               "id": "3b",
               "content": "Calculer l'espérance mathématique $E(X)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Appliquez $E(X) = \\sum x_i P(X = x_i)$.",
-              "correction": "\\method Calculer $E(X)$ par définition.\n\\step{$E(X) = -20 \\times \\dfrac{1}{4} + 0 \\times \\dfrac{1}{2} + 20 \\times \\dfrac{1}{4} = -5 + 0 + 5 = 0$.}\n\\conclusion $E(X) = 0$."
+              "hint": "Appliquez $E(X) = \\sum x_i P(X = x_i)$."
             }
           ]
         }
@@ -165,32 +153,28 @@
           "content": "Déterminer $z$ pour que $M$ et $M'$ soient confondus.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Résolvez $z' = z \\iff \\dfrac{1}{2}\\left(z + \\dfrac{1}{z}\\right) = z$ dans $\\mathbb{C}^*$.",
-          "correction": "\\method Résoudre $z' = z$ dans $\\mathbb{C}^*$.\n\\step{Pour $z \\in \\mathbb{C}^*$, $M = M' \\iff z = \\dfrac{1}{2}\\left(z + \\dfrac{1}{z}\\right) \\iff 2z = z + \\dfrac{1}{z} \\iff z = \\dfrac{1}{z} \\iff z^2 = 1 \\iff z = 1 \\text{ ou } z = -1$.}\n\\conclusion $M$ et $M'$ sont confondus si et seulement si $z = 1$ ou $z = -1$."
+          "hint": "Résolvez $z' = z \\iff \\dfrac{1}{2}\\left(z + \\dfrac{1}{z}\\right) = z$ dans $\\mathbb{C}^*$."
         },
         {
           "id": "q2",
           "content": "On suppose $M$ distinct de $A(1)$ et $B(-1)$. Montrer que $\\dfrac{z' + 1}{z' - 1} = \\left(\\dfrac{z + 1}{z - 1}\\right)^2$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Calculez $z' + 1 = \\dfrac{(z + 1)^2}{2z}$ et $z' - 1 = \\dfrac{(z - 1)^2}{2z}$ (en notant d'abord que $z' \\neq 1$ puisque $z \\neq 1$).",
-          "correction": "\\method Mettre $z' + 1$ et $z' - 1$ au même dénominateur $2z$.\n\\step{Comme $z \\neq 1$, on a $z' - 1 = \\dfrac{z^2 - 2z + 1}{2z} = \\dfrac{(z - 1)^2}{2z} \\neq 0$.}\n\\step{De même, $z' + 1 = \\dfrac{z^2 + 2z + 1}{2z} = \\dfrac{(z + 1)^2}{2z}$.}\n\\step{En faisant le quotient : $\\dfrac{z' + 1}{z' - 1} = \\dfrac{(z + 1)^2}{(z - 1)^2} = \\left(\\dfrac{z + 1}{z - 1}\\right)^2$.}\n\\conclusion Pour tout $z \\in \\mathbb{C} \\setminus \\{0, 1, -1\\}$, $\\dfrac{z' + 1}{z' - 1} = \\left(\\dfrac{z + 1}{z - 1}\\right)^2$."
+          "hint": "Calculez $z' + 1 = \\dfrac{(z + 1)^2}{2z}$ et $z' - 1 = \\dfrac{(z - 1)^2}{2z}$ (en notant d'abord que $z' \\neq 1$ puisque $z \\neq 1$)."
         },
         {
           "id": "q3",
           "content": "Soit $(\\Delta)$ la médiatrice de $[AB]$. Montrer que si $M \\in (\\Delta)$, alors $M' \\in (\\Delta)$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Traduisez $M \\in (\\Delta)$ par $MA = MB$, soit $\\left|\\dfrac{z + 1}{z - 1}\\right| = 1$, puis passez aux modules dans l'égalité de la question 2.",
-          "correction": "\\method Utiliser les modules dans la relation de la question 2.\n\\step{Si $M \\in (\\Delta)$, $M$ est distinct de $A(1)$ et $B(-1)$ et vérifie $MA = MB$, donc $|z - 1| = |z + 1|$, soit $\\left|\\dfrac{z + 1}{z - 1}\\right| = 1$.}\n\\step{D'après la question 2, $\\left|\\dfrac{z' + 1}{z' - 1}\\right| = \\left|\\dfrac{z + 1}{z - 1}\\right|^2 = 1$, d'où $|z' + 1| = |z' - 1|$, c'est-à-dire $M'B = M'A$.}\n\\conclusion Si $M \\in (\\Delta)$, alors $M' \\in (\\Delta)$."
+          "hint": "Traduisez $M \\in (\\Delta)$ par $MA = MB$, soit $\\left|\\dfrac{z + 1}{z - 1}\\right| = 1$, puis passez aux modules dans l'égalité de la question 2."
         },
         {
           "id": "q4",
           "content": "Soit $(\\Gamma)$ le cercle de diamètre $[AB]$. Montrer que si $M \\in (\\Gamma)$, alors $M' \\in (AB)$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Traitez à part $M \\in \\{A, B\\}$ (où $M' = M \\in (AB)$), puis pour $M \\in (\\Gamma) \\setminus \\{A, B\\}$, traduisez $\\overrightarrow{MA} \\perp \\overrightarrow{MB}$ par $\\dfrac{z + 1}{z - 1} \\in i\\mathbb{R}^*$, d'où $\\dfrac{z' + 1}{z' - 1} \\in \\mathbb{R}^*$.",
-          "correction": "\\method Utiliser la caractérisation complexe du cercle de diamètre $[AB]$ et la question 2.\n\\step{Si $M = A$ ou $M = B$, d'après 1, $M' = M \\in (AB)$.}\n\\step{Si $M \\in (\\Gamma) \\setminus \\{A, B\\}$ (et $M \\neq O$ puisque $z \\neq 0$), on a $(\\overrightarrow{MA}, \\overrightarrow{MB}) \\equiv \\dfrac{\\pi}{2} \\pmod{\\pi}$, donc $\\dfrac{z + 1}{z - 1} \\in i\\mathbb{R}^*$.}\n\\step{D'après 2, $\\dfrac{z' + 1}{z' - 1} = \\left(\\dfrac{z + 1}{z - 1}\\right)^2 \\in \\mathbb{R}_-^* \\subset \\mathbb{R}$, donc les points $M', A, B$ sont alignés.}\n\\conclusion Pour tout $M \\in (\\Gamma) \\setminus \\{O\\}$, on a $M' \\in (AB)$ (et même $M' \\in [AB]$)."
+          "hint": "Traitez à part $M \\in \\{A, B\\}$ (où $M' = M \\in (AB)$), puis pour $M \\in (\\Gamma) \\setminus \\{A, B\\}$, traduisez $\\overrightarrow{MA} \\perp \\overrightarrow{MB}$ par $\\dfrac{z + 1}{z - 1} \\in i\\mathbb{R}^*$, d'où $\\dfrac{z' + 1}{z' - 1} \\in \\mathbb{R}^*$."
         }
       ]
     },
@@ -217,8 +201,7 @@
           "content": "Montrer que $f$ est continue sur $I$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Justifiez la continuité sur $]0, +\\infty[$ par quotient, et en $0^+$ par le taux d'accroissement de $\\arctan$ en $0$ ($\\arctan'(0) = 1$).",
-          "correction": "\\method Étudier la continuité sur $]0, +\\infty[$ puis à droite en $0$.\n\\step{Sur $]0, +\\infty[$, $f$ est continue comme quotient de fonctions continues à dénominateur non nul.}\n\\step{En $0^+$, $\\lim_{x \\to 0^+} f(x) = \\lim_{x \\to 0^+} \\dfrac{\\arctan x - \\arctan 0}{x - 0} = \\arctan'(0) = \\dfrac{1}{1 + 0^2} = 1 = f(0)$, donc $f$ est continue à droite en $0$.}\n\\conclusion $f$ est continue sur $I = [0, +\\infty[$."
+          "hint": "Justifiez la continuité sur $]0, +\\infty[$ par quotient, et en $0^+$ par le taux d'accroissement de $\\arctan$ en $0$ ($\\arctan'(0) = 1$)."
         },
         {
           "id": "qa2",
@@ -229,24 +212,21 @@
               "content": "Montrer que $(\\forall x \\in I)(\\forall t \\in [0, x]) ; \\; \\dfrac{1}{1 + x^2} \\le \\dfrac{1}{1 + t^2} \\le 1$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Partez de $0 \\le t \\le x$, passez au carré, ajoutez $1$ et inversez.",
-              "correction": "\\method Encadrer $1 + t^2$ sur $[0, x]$ puis passer à l'inverse.\n\\step{Pour $x \\ge 0$ et $t \\in [0, x]$, on a $0 \\le t^2 \\le x^2$, donc $1 \\le 1 + t^2 \\le 1 + x^2$.}\n\\step{Par décroissance de $u \\mapsto \\dfrac{1}{u}$ sur $]0, +\\infty[$, $\\dfrac{1}{1 + x^2} \\le \\dfrac{1}{1 + t^2} \\le 1$.}\n\\conclusion L'encadrement est établi pour tout $x \\in I$ et $t \\in [0, x]$."
+              "hint": "Partez de $0 \\le t \\le x$, passez au carré, ajoutez $1$ et inversez."
             },
             {
               "id": "qa2b",
               "content": "Montrer que $(\\forall x \\in I) ; \\; \\dfrac{x}{1 + x^2} \\le \\arctan x \\le x$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Intégrez l'encadrement de 2.a) sur $[0, x]$ en utilisant $\\displaystyle\\int_0^x \\dfrac{dt}{1 + t^2} = \\arctan x$.",
-              "correction": "\\method Intégrer l'encadrement de 2.a) entre $0$ et $x \\ge 0$.\n\\step{Comme $\\displaystyle\\int_0^x \\dfrac{dt}{1 + t^2} = [\\arctan t]_0^x = \\arctan x$, l'intégration de 2.a) sur $[0, x]$ ($0 \\le x$) donne $\\displaystyle\\int_0^x \\dfrac{dt}{1 + x^2} \\le \\arctan x \\le \\displaystyle\\int_0^x 1\\,dt$.}\n\\conclusion Pour tout $x \\in I$, $\\dfrac{x}{1 + x^2} \\le \\arctan x \\le x$."
+              "hint": "Intégrez l'encadrement de 2.a) sur $[0, x]$ en utilisant $\\displaystyle\\int_0^x \\dfrac{dt}{1 + t^2} = \\arctan x$."
             },
             {
               "id": "qa2c",
               "content": "Montrer que $f$ est dérivable à droite en $0$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Divisez 2.b) par $x > 0$, retranchez $1$ et divisez encore par $x$ pour encadrer $\\dfrac{-x}{1 + x^2} \\le \\dfrac{f(x) - 1}{x} \\le 0$, puis concluez par les gendarmes.",
-              "correction": "\\method Encadrer le taux d'accroissement $\\dfrac{f(x) - f(0)}{x}$ grâce à 2.b).\n\\step{Pour $x > 0$, en divisant 2.b) par $x$ : $\\dfrac{1}{1 + x^2} \\le f(x) \\le 1$.}\n\\step{En retranchant $1$ puis en divisant par $x > 0$ : $\\dfrac{1}{x}\\left(\\dfrac{1}{1 + x^2} - 1\\right) \\le \\dfrac{f(x) - 1}{x} \\le 0$, soit $\\dfrac{-x}{1 + x^2} \\le \\dfrac{f(x) - f(0)}{x - 0} \\le 0$.}\n\\step{Comme $\\lim_{x \\to 0^+} \\dfrac{-x}{1 + x^2} = 0$, le théorème des gendarmes donne $\\lim_{x \\to 0^+} \\dfrac{f(x) - f(0)}{x - 0} = 0$.}\n\\conclusion $f$ est dérivable à droite en $0$ et $f'_d(0) = 0$."
+              "hint": "Divisez 2.b) par $x > 0$, retranchez $1$ et divisez encore par $x$ pour encadrer $\\dfrac{-x}{1 + x^2} \\le \\dfrac{f(x) - 1}{x} \\le 0$, puis concluez par les gendarmes."
             }
           ]
         },
@@ -259,16 +239,14 @@
               "content": "Calculer $f'(x)$ pour tout $x > 0$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez le quotient $\\dfrac{\\arctan x}{x}$ sur $]0, +\\infty[$.",
-              "correction": "\\method Dériver $f$ comme quotient de fonctions dérivables sur $]0, +\\infty[$.\n\\step{Sur $]0, +\\infty[$, $f$ est dérivable et $f'(x) = \\dfrac{\\frac{x}{1 + x^2} - \\arctan x}{x^2} = \\dfrac{x - (1 + x^2)\\arctan x}{x^2(1 + x^2)}$.}\n\\conclusion Pour tout $x > 0$, $f'(x) = \\dfrac{\\frac{x}{1 + x^2} - \\arctan x}{x^2}$."
+              "hint": "Dérivez le quotient $\\dfrac{\\arctan x}{x}$ sur $]0, +\\infty[$."
             },
             {
               "id": "qa3b",
               "content": "Étudier les variations de $f$ sur $I$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez 2.b) pour montrer que $\\dfrac{x}{1 + x^2} - \\arctan x \\le 0$ (et même strictement négatif sur $]0, +\\infty[$ car $\\frac{1}{1+t^2} > \\frac{1}{1+x^2}$ sur $[0, x[$).",
-              "correction": "\\method Déterminer le signe de $f'(x)$ à l'aide de 2.b).\n\\step{D'après 2.b), pour tout $x > 0$, $\\dfrac{x}{1 + x^2} \\le \\arctan x$ (et l'inégalité est stricte car $t \\mapsto \\dfrac{1}{1 + t^2} - \\dfrac{1}{1 + x^2}$ est continue, positive et non nulle sur $[0, x]$).}\n\\step{Donc $f'(x) < 0$ sur $]0, +\\infty[$, et $f$ est continue en $0$.}\n\\conclusion $f$ est strictement décroissante sur $I = [0, +\\infty[$."
+              "hint": "Utilisez 2.b) pour montrer que $\\dfrac{x}{1 + x^2} - \\arctan x \\le 0$ (et même strictement négatif sur $]0, +\\infty[$ car $\\frac{1}{1+t^2} > \\frac{1}{1+x^2}$ sur $[0, x[$)."
             }
           ]
         },
@@ -287,16 +265,14 @@
               "content": "Montrer que $(\\forall x > 0) ; \\; f(x) \\le g(x) \\le 1$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Sur $[0, x]$, la décroissance de $f$ implique $f(x) \\le f(t) \\le f(0) = 1$ ; intégrez entre $0$ et $x$ puis divisez par $x > 0$.",
-              "correction": "\\method Encadrer $f(t)$ sur $[0, x]$ grâce à la décroissance de $f$.\n\\step{Pour $x > 0$ et $t \\in [0, x]$, la décroissance de $f$ sur $I$ donne $f(x) \\le f(t) \\le f(0) = 1$.}\n\\step{En intégrant sur $[0, x]$ puis en divisant par $x > 0$, il vient $f(x) \\le \\dfrac{1}{x}\\displaystyle\\int_0^x f(t)\\,dt \\le 1$.}\n\\conclusion Pour tout $x > 0$, $f(x) \\le g(x) \\le 1$."
+              "hint": "Sur $[0, x]$, la décroissance de $f$ implique $f(x) \\le f(t) \\le f(0) = 1$ ; intégrez entre $0$ et $x$ puis divisez par $x > 0$."
             },
             {
               "id": "qb1b",
               "content": "Montrer que $g$ est dérivable à droite en $0$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Déduisez de 1.a) que $\\dfrac{f(x) - 1}{x} \\le \\dfrac{g(x) - 1}{x} \\le 0$ pour tout $x > 0$, et utilisez $f'_d(0) = 0$.",
-              "correction": "\\method Encadrer le taux d'accroissement de $g$ en $0^+$ à l'aide de 1.a).\n\\step{D'après 1.a), pour tout $x > 0$, $f(x) - 1 \\le g(x) - 1 \\le 0$, donc $\\dfrac{f(x) - 1}{x} \\le \\dfrac{g(x) - g(0)}{x - 0} \\le 0$.}\n\\step{Or d'après A.2.c), $\\lim_{x \\to 0^+} \\dfrac{f(x) - 1}{x} = 0$, donc par le théorème des gendarmes $\\lim_{x \\to 0^+} \\dfrac{g(x) - g(0)}{x - 0} = 0$.}\n\\conclusion $g$ est dérivable à droite en $0$ et $g'_d(0) = 0$ (et en particulier $g$ est continue en $0$)."
+              "hint": "Déduisez de 1.a) que $\\dfrac{f(x) - 1}{x} \\le \\dfrac{g(x) - 1}{x} \\le 0$ pour tout $x > 0$, et utilisez $f'_d(0) = 0$."
             }
           ]
         },
@@ -305,16 +281,14 @@
           "content": "Montrer que $g$ est dérivable sur $]0, +\\infty[$ et que $g'(x) = \\dfrac{1}{x}(f(x) - g(x))$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Posez $F(x) = \\displaystyle\\int_0^x f(t)\\,dt$ (dérivable sur $I$ car $f$ continue sur $I$, avec $F'(x) = f(x)$) et dérivez le quotient $g(x) = \\dfrac{F(x)}{x}$.",
-          "correction": "\\method Écrire $g(x) = \\dfrac{F(x)}{x}$ où $F(x) = \\displaystyle\\int_0^x f(t)\\,dt$.\n\\step{La fonction $f$ étant continue sur $[0, +\\infty[$, la fonction $F(x) = \\displaystyle\\int_0^x f(t)\\,dt$ est dérivable sur $[0, +\\infty[$ et $F'(x) = f(x)$.}\n\\step{Donc $g(x) = \\dfrac{F(x)}{x}$ est dérivable sur $]0, +\\infty[$ comme quotient de fonctions dérivables, et $g'(x) = \\dfrac{x F'(x) - F(x)}{x^2} = \\dfrac{1}{x}\\left(f(x) - \\dfrac{F(x)}{x}\\right) = \\dfrac{1}{x}\\big(f(x) - g(x)\\big)$.}\n\\conclusion $g$ est dérivable sur $]0, +\\infty[$ et $g'(x) = \\dfrac{1}{x}\\big(f(x) - g(x)\\big)$."
+          "hint": "Posez $F(x) = \\displaystyle\\int_0^x f(t)\\,dt$ (dérivable sur $I$ car $f$ continue sur $I$, avec $F'(x) = f(x)$) et dérivez le quotient $g(x) = \\dfrac{F(x)}{x}$."
         },
         {
           "id": "qb3",
           "content": "Montrer que $g$ est décroissante sur $I$.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "D'après 1.a) et 2, $g'(x) \\le 0$ sur $]0, +\\infty[$ et $g$ est continue en $0$.",
-          "correction": "\\method Utiliser le signe de $g'(x)$ issu de 1.a) et 2.\n\\step{D'après 1.a) et 2, pour tout $x > 0$, $f(x) - g(x) \\le 0$ et $x > 0$, donc $g'(x) \\le 0$.}\n\\step{De plus, $g$ est continue à droite en $0$ d'après 1.b).}\n\\conclusion $g$ est décroissante sur $I = [0, +\\infty[$."
+          "hint": "D'après 1.a) et 2, $g'(x) \\le 0$ sur $]0, +\\infty[$ et $g$ est continue en $0$."
         },
         {
           "id": "qb4",
@@ -325,16 +299,14 @@
               "content": "Montrer que $\\lim_{x \\to +\\infty} \\dfrac{1}{x}\\displaystyle\\int_1^x f(t)\\,dt = 0$ (remarquer que $0 < \\arctan x < \\dfrac{\\pi}{2}$).",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Pour $x \\ge 1$, encadrez $0 \\le \\dfrac{1}{x}\\displaystyle\\int_1^x \\dfrac{\\arctan t}{t}\\,dt \\le \\dfrac{\\pi}{2x}\\displaystyle\\int_1^x \\dfrac{dt}{t} = \\dfrac{\\pi \\ln x}{2x}$ et concluez par les gendarmes.",
-              "correction": "\\method Encadrer l'intégrale pour $x \\ge 1$ à l'aide de $0 < \\arctan t < \\dfrac{\\pi}{2}$.\n\\step{Pour $x \\ge 1$ et $t \\in [1, x]$, $0 < \\dfrac{\\arctan t}{t} < \\dfrac{\\pi}{2t}$.}\n\\step{En intégrant de $1$ à $x$ et en divisant par $x$ : $0 \\le \\dfrac{1}{x}\\displaystyle\\int_1^x f(t)\\,dt \\le \\dfrac{\\pi}{2x}\\displaystyle\\int_1^x \\dfrac{dt}{t} = \\dfrac{\\pi \\ln x}{2x}$.}\n\\step{Or $\\lim_{x \\to +\\infty} \\dfrac{\\ln x}{x} = 0$.}\n\\conclusion Par le théorème des gendarmes, $\\lim_{x \\to +\\infty} \\dfrac{1}{x}\\displaystyle\\int_1^x f(t)\\,dt = 0$."
+              "hint": "Pour $x \\ge 1$, encadrez $0 \\le \\dfrac{1}{x}\\displaystyle\\int_1^x \\dfrac{\\arctan t}{t}\\,dt \\le \\dfrac{\\pi}{2x}\\displaystyle\\int_1^x \\dfrac{dt}{t} = \\dfrac{\\pi \\ln x}{2x}$ et concluez par les gendarmes."
             },
             {
               "id": "qb4b",
               "content": "Calculer $\\lim_{x \\to +\\infty} g(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Décomposez par Chasles $g(x) = \\dfrac{1}{x}\\displaystyle\\int_0^1 f(t)\\,dt + \\dfrac{1}{x}\\displaystyle\\int_1^x f(t)\\,dt$ et utilisez 4.a).",
-              "correction": "\\method Découper l'intégrale en $1$ par la relation de Chasles.\n\\step{Pour tout $x > 0$, $g(x) = \\dfrac{1}{x}\\displaystyle\\int_0^1 f(t)\\,dt + \\dfrac{1}{x}\\displaystyle\\int_1^x f(t)\\,dt$.}\n\\step{Comme $\\displaystyle\\int_0^1 f(t)\\,dt$ est une constante, $\\lim_{x \\to +\\infty} \\dfrac{1}{x}\\displaystyle\\int_0^1 f(t)\\,dt = 0$, et le second terme tend vers $0$ d'après 4.a).}\n\\conclusion $\\lim_{x \\to +\\infty} g(x) = 0$."
+              "hint": "Décomposez par Chasles $g(x) = \\dfrac{1}{x}\\displaystyle\\int_0^1 f(t)\\,dt + \\dfrac{1}{x}\\displaystyle\\int_1^x f(t)\\,dt$ et utilisez 4.a)."
             }
           ]
         },
@@ -349,8 +321,7 @@
           "content": "Montrer que l'équation $g(x) = x$ admet une solution unique $\\alpha \\in ]0, 1[$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Posez $\\varphi(x) = g(x) - x$ : elle est continue et strictement décroissante sur $[0, 1]$ (car $g$ décroissante et $-x$ strictement décroissante) ; vérifiez $\\varphi(0) = 1 > 0$ et $\\varphi(1) = g(1) - 1 < 0$ (ou $\\le 0$ ? Montrez $g(1) < 1$ car $f(t) < 1$ pour $t > 0$).",
-          "correction": "\\method Appliquer le théorème de la bijection à $\\varphi(x) = g(x) - x$ sur $[0, 1]$.\n\\step{Sur $[0, 1]$, $g$ est continue et décroissante et $x \\mapsto -x$ est continue et strictement décroissante, donc $\\varphi : x \\mapsto g(x) - x$ est continue et strictement décroissante sur $[0, 1]$.}\n\\step{On a $\\varphi(0) = g(0) - 0 = 1 > 0$. De plus, $f$ étant strictement décroissante sur $[0, 1]$, on a $f(t) < f(0) = 1$ pour tout $t \\in ]0, 1]$, d'où $g(1) = \\displaystyle\\int_0^1 f(t)\\,dt < \\displaystyle\\int_0^1 1\\,dt = 1$, soit $\\varphi(1) = g(1) - 1 < 0$.}\n\\step{D'après le TVI (et la stricte monotonie), il existe un unique $\\alpha \\in ]0, 1[$ tel que $\\varphi(\\alpha) = 0$.}\n\\conclusion L'équation $g(x) = x$ admet une unique solution $\\alpha \\in ]0, 1[$."
+          "hint": "Posez $\\varphi(x) = g(x) - x$ : elle est continue et strictement décroissante sur $[0, 1]$ (car $g$ décroissante et $-x$ strictement décroissante) ; vérifiez $\\varphi(0) = 1 > 0$ et $\\varphi(1) = g(1) - 1 < 0$ (ou $\\le 0$ ? Montrez $g(1) < 1$ car $f(t) < 1$ pour $t > 0$)."
         },
         {
           "id": "qc2",
@@ -361,16 +332,14 @@
               "content": "Vérifier que $(\\forall x > 0) ; \\; 0 \\le 1 - f(x) \\le \\dfrac{x^2}{1 + x^2}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez l'encadrement $\\dfrac{1}{1 + x^2} \\le f(x) \\le 1$ issu de A.2.b).",
-              "correction": "\\method Exploiter A.2.b) divisé par $x > 0$.\n\\step{D'après A.2.b), pour tout $x > 0$, $\\dfrac{1}{1 + x^2} \\le f(x) \\le 1$.}\n\\step{En passant aux opposés puis en ajoutant $1$ : $0 \\le 1 - f(x) \\le 1 - \\dfrac{1}{1 + x^2} = \\dfrac{x^2}{1 + x^2}$.}\n\\conclusion Pour tout $x > 0$, $0 \\le 1 - f(x) \\le \\dfrac{x^2}{1 + x^2}$."
+              "hint": "Utilisez l'encadrement $\\dfrac{1}{1 + x^2} \\le f(x) \\le 1$ issu de A.2.b)."
             },
             {
               "id": "qc2b",
               "content": "Montrer que $(\\forall x > 0) ; \\; |g'(x)| \\le \\dfrac{1}{2}$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "D'après B.1.a) et B.2, $|g'(x)| = \\dfrac{g(x) - f(x)}{x} \\le \\dfrac{1 - f(x)}{x} \\le \\dfrac{x}{1 + x^2}$, et remarquez que $\\dfrac{x}{1 + x^2} \\le \\dfrac{1}{2}$ car $(x - 1)^2 \\ge 0$.",
-              "correction": "\\method Combiner B.1.a), B.2, C.2.a) et l'inégalité $2x \\le 1 + x^2$.\n\\step{D'après B.1.a) et B.2, pour tout $x > 0$, $f(x) \\le g(x) \\le 1$, donc $|g'(x)| = \\dfrac{g(x) - f(x)}{x} \\le \\dfrac{1 - f(x)}{x}$.}\n\\step{D'après 2.a), $\\dfrac{1 - f(x)}{x} \\le \\dfrac{x}{1 + x^2}$. Or $(x - 1)^2 \\ge 0 \\iff 2x \\le 1 + x^2 \\iff \\dfrac{x}{1 + x^2} \\le \\dfrac{1}{2}$.}\n\\conclusion Pour tout $x > 0$, $|g'(x)| \\le \\dfrac{1}{2}$."
+              "hint": "D'après B.1.a) et B.2, $|g'(x)| = \\dfrac{g(x) - f(x)}{x} \\le \\dfrac{1 - f(x)}{x} \\le \\dfrac{x}{1 + x^2}$, et remarquez que $\\dfrac{x}{1 + x^2} \\le \\dfrac{1}{2}$ car $(x - 1)^2 \\ge 0$."
             }
           ]
         },
@@ -383,16 +352,14 @@
               "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; |u_{n+1} - \\alpha| \\le \\dfrac{1}{2}|u_n - \\alpha|$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Appliquez l'inégalité des accroissements finis à $g$ entre $u_n$ et $\\alpha$ en utilisant $|g'(x)| \\le \\dfrac{1}{2}$ sur $I$ (avec $g'_d(0) = 0$) et $g(\\alpha) = \\alpha$.",
-              "correction": "\\method Appliquer le théorème des accroissements finis à $g$ entre $u_n$ et $\\alpha$.\n\\step{Notons d'abord que $u_n \\ge 0$ pour tout $n \\in \\mathbb{N}$ (car $g(I) \\subset ]0, 1] \\subset I$). La fonction $g$ est continue sur $I$, dérivable sur $I$ avec $|g'(x)| \\le \\dfrac{1}{2}$ pour tout $x \\ge 0$ (car $g'_d(0) = 0$ et 2.b)).}\n\\step{D'après l'inégalité des accroissements finis entre $u_n$ et $\\alpha$, et comme $g(\\alpha) = \\alpha$ : $|u_{n+1} - \\alpha| = |g(u_n) - g(\\alpha)| \\le \\dfrac{1}{2}|u_n - \\alpha|$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $|u_{n+1} - \\alpha| \\le \\dfrac{1}{2}|u_n - \\alpha|$."
+              "hint": "Appliquez l'inégalité des accroissements finis à $g$ entre $u_n$ et $\\alpha$ en utilisant $|g'(x)| \\le \\dfrac{1}{2}$ sur $I$ (avec $g'_d(0) = 0$) et $g(\\alpha) = \\alpha$."
             },
             {
               "id": "qc3b",
               "content": "Montrer que $(u_n)_{n \\in \\mathbb{N}}$ est convergente.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Montrez par récurrence sur $n$ que $0 \\le |u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^n |u_0 - \\alpha|$ puis appliquez le théorème des gendarmes.",
-              "correction": "\\method Majorer $|u_n - \\alpha|$ par une suite géométrique de raison $\\dfrac{1}{2}$.\n\\step{Par récurrence immédiate à partir de 3.a), pour tout $n \\in \\mathbb{N}$, $0 \\le |u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^n |u_0 - \\alpha|$.}\n\\step{Comme $-1 < \\dfrac{1}{2} < 1$, $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n = 0$, donc par le théorème des gendarmes $\\lim_{n \\to +\\infty} |u_n - \\alpha| = 0$.}\n\\conclusion La suite $(u_n)_{n \\in \\mathbb{N}}$ converge vers $\\alpha$."
+              "hint": "Montrez par récurrence sur $n$ que $0 \\le |u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^n |u_0 - \\alpha|$ puis appliquez le théorème des gendarmes."
             }
           ]
         }

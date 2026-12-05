@@ -50,7 +50,7 @@ test('index.json lists all 37 2008-2025 sessions sorted newest first with accura
   assert.equal(INDEX.themeDistribution.probabilites, 31);
 });
 
-test('all 37 exam JSONs sum to 20 points, match baremes, have targeted hints, and 2008 + 2024-2025 include structured corrections', () => {
+test('all 37 exam JSONs sum to 20 points, match baremes, have targeted hints and no corrections', () => {
   const validThemes = new Set(INDEX.themes.map((t) => t.id));
 
   for (const entry of INDEX.examens) {
@@ -94,17 +94,8 @@ test('all 37 exam JSONs sum to 20 points, match baremes, have targeted hints, an
           const minHintLen = doc.year === 2008 || doc.year >= 2017 ? 50 : 25;
           assert.ok(item.hint.trim().length >= minHintLen, `hint too short on ${entry.id}/${ex.id}/${item.id}`);
 
-          if (doc.year === 2008 || doc.year === 2024 || doc.year === 2025) {
-            assert.equal(typeof item.correction, 'string', `missing correction on ${entry.id}/${ex.id}/${item.id}`);
-            assert.ok(item.correction.includes('\\conclusion'), `missing \\conclusion in ${entry.id}/${ex.id}/${item.id}`);
-            if (doc.year === 2024 || doc.year === 2025) {
-              assert.ok(item.correction.includes('\\method'), `missing \\method in ${entry.id}/${ex.id}/${item.id}`);
-              assert.ok(item.correction.includes('\\step'), `missing \\step in ${entry.id}/${ex.id}/${item.id}`);
-            }
-          }
-          if (typeof item.correction === 'string') {
-            assert.ok(!/\|---/.test(item.correction), `markdown table found in ${entry.id}/${ex.id}/${item.id}`);
-          }
+          // Les sujets ne proposent plus de corrigé : l'élève travaille avec l'indice.
+          assert.ok(!('correction' in item) && !('solution' in item), `correction left on ${entry.id}/${ex.id}/${item.id}`);
         }
       }
 

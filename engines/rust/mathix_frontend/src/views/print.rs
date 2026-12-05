@@ -6,7 +6,7 @@ use serde_json::Value;
 use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, icon};
 use crate::math_html::{
-    render_inline_title, render_math, render_structured_solution, wrap_with_media,
+    render_inline_title, render_math, wrap_with_media,
 };
 
 #[derive(Clone, Debug)]
@@ -15,7 +15,7 @@ pub struct PrintStudioState {
     pub mobile_preview: bool,
     pub source_kind: String, // "exercise" | "exam" | "studio"
     pub scope: String,       // "current" | "all"
-    pub mode: String,        // "statement" | "hints" | "full" | "worksheet"
+    pub mode: String,        // "statement" | "hints" | "worksheet"
     pub columns: u8,         // 1 | 2
     pub font: String,        // "serif" | "sans"
     pub font_size_pt: String, // "9.5" | "10.2" | "11.2"
@@ -48,7 +48,7 @@ impl PrintStudioState {
     pub fn apply_option(&mut self, opt: &str, val: &str, checked: Option<bool>) {
         match opt {
             "scope" if matches!(val, "current" | "all") => self.scope = val.to_string(),
-            "mode" if matches!(val, "statement" | "hints" | "full" | "worksheet") => {
+            "mode" if matches!(val, "statement" | "hints" | "worksheet") => {
                 self.mode = val.to_string();
             }
             "columns" => {
@@ -83,14 +83,6 @@ impl PrintStudioState {
                 self.font_size_pt = "10.2".into();
                 self.show_header = true;
                 self.show_student_line = true;
-            }
-            "teacher" => {
-                self.mode = "full".into();
-                self.columns = 1;
-                self.font = "serif".into();
-                self.font_size_pt = "10.2".into();
-                self.show_header = true;
-                self.show_student_line = false;
             }
             "seyes" => {
                 self.mode = "worksheet".into();
@@ -190,27 +182,12 @@ fn render_print_subquestion(
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|s| !s.is_empty());
-    let corr = sq
-        .get("correction")
-        .or_else(|| sq.get("solution"))
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|s| !s.is_empty());
-
     let extra_html = match st.mode.as_str() {
         "hints" => hint
             .map(|h| {
                 format!(
                     r##"<div class="print-correction print-hint-box"><strong>Indice :</strong> {}</div>"##,
                     render_math(h)
-                )
-            })
-            .unwrap_or_default(),
-        "full" => corr
-            .map(|c| {
-                format!(
-                    r##"<div class="print-correction">{}</div>"##,
-                    render_structured_solution(c)
                 )
             })
             .unwrap_or_default(),
@@ -511,7 +488,6 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
             yr_lbl = esc(&ctx.year_label),
             mode_kicker = match st.mode.as_str() {
                 "hints" => "ÉNONCÉ &amp; INDICES",
-                "full" => "ÉNONCÉ &amp; CORRIGÉ",
                 "worksheet" => "FEUILLE D’EXERCICES",
                 _ => "SÉRIE D’EXERCICES",
             },
@@ -535,7 +511,6 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
 
     let mode_label = match st.mode.as_str() {
         "hints" => "Avec indices",
-        "full" => "Corrigé complet",
         "worksheet" => "Feuille de rédaction",
         _ => "Énoncé",
     };
@@ -574,7 +549,6 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
     let count = ctx.entries.len();
     let mode_lbl = match st.mode.as_str() {
         "hints" => "Avec indices",
-        "full" => "Corrigé complet",
         "worksheet" => "Feuille élève",
         _ => "Énoncé seul",
     };
@@ -668,7 +642,6 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
                 <div class="st-pr-presets__hd"><span>Modèles rapides</span></div>
                 <div class="st-pr-presets__list">
                   <span class="st-pr-chip"><button type="button" {act_preset} data-preset="exam" aria-pressed="{p_exam}">Sujet A4</button></span>
-                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="teacher" aria-pressed="{p_teach}">Sujet &amp; Corrigé</button></span>
                   <span class="st-pr-chip"><button type="button" {act_preset} data-preset="seyes" aria-pressed="{p_seyes}">Cahier Seyès</button></span>
                   <span class="st-pr-chip"><button type="button" {act_preset} data-preset="compact" aria-pressed="{p_comp}">2 col.</button></span>
                 </div>
@@ -682,9 +655,6 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
                     <div class="st-seg">
                       {m_stmt}
                       {m_hint}
-                    </div>
-                    <div class="st-seg">
-                      {m_full}
                       {m_work}
                     </div>
                   </div>
@@ -755,12 +725,10 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
         mob_cls = if st.mobile_preview { " is-mob-pv" } else { "" },
         ico_chev = icon("chevron-down", 14, ""),
         p_exam = st.mode == "statement" && st.columns == 1 && st.show_student_line,
-        p_teach = st.mode == "full" && st.columns == 1,
         p_seyes = st.mode == "worksheet" && st.answer_style == "seyes",
         p_comp = st.mode == "statement" && st.columns == 2,
         m_stmt = seg_btn("mode", "statement", "Énoncé", st.mode == "statement"),
         m_hint = seg_btn("mode", "hints", "Indices", st.mode == "hints"),
-        m_full = seg_btn("mode", "full", "Corrigé", st.mode == "full"),
         m_work = seg_btn("mode", "worksheet", "Rédaction", st.mode == "worksheet"),
         c1 = seg_btn("columns", "1", "1 colonne", st.columns == 1),
         c2 = seg_btn("columns", "2", "2 colonnes", st.columns == 2),
@@ -841,9 +809,7 @@ mod tests {
         assert!(!stmt_html.contains("print-answer-box"));
 
         st.apply_option("mode", "full", None);
-        let full_html = render_print_surface(&ctx, &st);
-        assert!(full_html.contains("print-correction"));
-        assert!(full_html.contains("Parabole."));
+        assert_eq!(st.mode, "statement", "le mode « corrigé » n'existe plus");
 
         st.apply_preset("seyes");
         assert_eq!(st.mode, "worksheet");

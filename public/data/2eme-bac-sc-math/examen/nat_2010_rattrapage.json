@@ -23,8 +23,7 @@
           "content": "Montrer que $E$ est une partie stable de $(\\mathcal{M}_3(\\mathbb{R}), \\times)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Calculez $M(x) \\times M(y)$ et reconnaissez les développements de $x + y$ et $(x + y)^2$ pour identifier $M(x + y)$.",
-          "correction": "\\method Effectuer le produit matriciel $M(x) \\times M(y)$ pour tous $x, y \\in \\mathbb{R}$.\n\\step{$M(x) \\times M(y) = \\begin{pmatrix} 1 & 0 & 0 \\\\ x + y & 1 & 0 \\\\ x^2 + 2xy + y^2 & 2x + 2y & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 0 & 0 \\\\ x + y & 1 & 0 \\\\ (x+y)^2 & 2(x+y) & 1 \\end{pmatrix} = M(x + y) \\in E$.}\n\\conclusion $E$ est une partie stable de $(\\mathcal{M}_3(\\mathbb{R}), \\times)$."
+          "hint": "Calculez $M(x) \\times M(y)$ et reconnaissez les développements de $x + y$ et $(x + y)^2$ pour identifier $M(x + y)$."
         },
         {
           "id": "q2",
@@ -35,32 +34,28 @@
               "content": "Montrer que $\\varphi : x \\mapsto M(x)$ est un isomorphisme de $(\\mathbb{R}, +)$ vers $(E, \\times)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez $\\varphi(x + y) = M(x + y) = M(x)M(y)$ puis montrez la bijectivité par identification du coefficient $(2, 1)$.",
-              "correction": "\\method Vérifier que $\\varphi$ est un morphisme bijectif de $(\\mathbb{R}, +)$ dans $(E, \\times)$.\n\\step{D'après 1, $\\varphi(x + y) = M(x + y) = M(x) \\times M(y) = \\varphi(x) \\times \\varphi(y)$ : $\\varphi$ est un morphisme.}\n\\step{Tout élément $M(y) \\in E$ admet un unique antécédent $y \\in \\mathbb{R}$ (donné par le coefficient de la $2^\\text{e}$ ligne, $1^\\text{re}$ colonne) : $\\varphi$ est bijective.}\n\\conclusion $\\varphi$ est un isomorphisme de $(\\mathbb{R}, +)$ vers $(E, \\times)$."
+              "hint": "Utilisez $\\varphi(x + y) = M(x + y) = M(x)M(y)$ puis montrez la bijectivité par identification du coefficient $(2, 1)$."
             },
             {
               "id": "2b",
               "content": "En déduire que $(E, \\times)$ est un groupe commutatif.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Transportez la structure de groupe commutatif de $(\\mathbb{R}, +)$ sur $(E, \\times)$ via l'isomorphisme $\\varphi$.",
-              "correction": "\\method Utiliser le transfert de structure par isomorphisme.\n\\step{$(\\mathbb{R}, +)$ est un groupe commutatif et $\\varphi : (\\mathbb{R}, +) \\to (E, \\times)$ est un isomorphisme.}\n\\conclusion $(E, \\times)$ est un groupe commutatif (d'élément neutre $M(0) = I_3$)."
+              "hint": "Transportez la structure de groupe commutatif de $(\\mathbb{R}, +)$ sur $(E, \\times)$ via l'isomorphisme $\\varphi$."
             },
             {
               "id": "2c",
               "content": "Déterminer $M^{-1}(x)$ pour tout réel $x$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Le symétrique de $x$ dans $(\\mathbb{R}, +)$ est $-x$ ; prenez son image par l'isomorphisme $\\varphi$.",
-              "correction": "\\method Utiliser la propriété de morphisme $\\varphi(-x) = (\\varphi(x))^{-1}$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $M(x) \\times M(-x) = M(0) = I_3$.}\n\\conclusion $M^{-1}(x) = M(-x) = \\begin{pmatrix} 1 & 0 & 0 \\\\ -x & 1 & 0 \\\\ x^2 & -2x & 1 \\end{pmatrix}$."
+              "hint": "Le symétrique de $x$ dans $(\\mathbb{R}, +)$ est $-x$ ; prenez son image par l'isomorphisme $\\varphi$."
             },
             {
               "id": "2d",
               "content": "Résoudre dans $E$ l'équation $A^5 X = B$ où $A = M(2)$ et $B = M(12)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Poser $X = M(x)$ et utiliser $A^5 = M(5 \\times 2) = M(10)$ grâce à l'isomorphisme $\\varphi$.",
-              "correction": "\\method Traduire l'équation dans $(\\mathbb{R}, +)$ via $X = M(x)$.\n\\step{$A^5 = (M(2))^5 = M(10)$, donc $A^5 X = B \\iff M(10 + x) = M(12) \\iff 10 + x = 12 \\iff x = 2$.}\n\\conclusion L'unique solution dans $E$ est $X = M(2) = \\begin{pmatrix} 1 & 0 & 0 \\\\ 2 & 1 & 0 \\\\ 4 & 4 & 1 \\end{pmatrix}$."
+              "hint": "Poser $X = M(x)$ et utiliser $A^5 = M(5 \\times 2) = M(10)$ grâce à l'isomorphisme $\\varphi$."
             }
           ]
         },
@@ -69,8 +64,7 @@
           "content": "Montrer que $F = \\{M(\\ln x) \\mid x \\in \\mathbb{R}_+^*\\}$ est un sous-groupe de $(E, \\times)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Montrez que $\\ln(\\mathbb{R}_+^*) = \\mathbb{R}$, donc $F = E$ (ou appliquez la caractérisation des sous-groupes avec $M(\\ln x) \\cdot M(\\ln y)^{-1} = M(\\ln(x/y))$).",
-          "correction": "\\method Utiliser la caractérisation des sous-groupes (ou remarquer que $F = \\varphi(\\mathbb{R}) = E$).\n\\step{$M(\\ln 1) = M(0) = I_3 \\in F$, donc $F \\neq \\emptyset$.}\n\\step{Pour tous $x, y \\in \\mathbb{R}_+^*$, $M(\\ln x) \\times (M(\\ln y))^{-1} = M(\\ln x) \\times M(-\\ln y) = M(\\ln(x/y)) \\in F$ car $x/y \\in \\mathbb{R}_+^*$.}\n\\conclusion $F$ est un sous-groupe de $(E, \\times)$."
+          "hint": "Montrez que $\\ln(\\mathbb{R}_+^*) = \\mathbb{R}$, donc $F = E$ (ou appliquez la caractérisation des sous-groupes avec $M(\\ln x) \\cdot M(\\ln y)^{-1} = M(\\ln(x/y))$)."
         }
       ]
     },
@@ -92,16 +86,14 @@
               "content": "Vérifier que $a = 1 + i(2 - \\sqrt{3})$ est solution de $(E)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez directement $a^2 - 4ia$ (ou écrivez $(a - 2i)^2 = (1 - i\\sqrt{3})^2$) et comparez à $2 - 2i\\sqrt{3}$.",
-              "correction": "\\method Réécrire $z^2 - 4iz$ sous forme canonique $(z - 2i)^2 + 4$ et évaluer en $z = a$.\n\\step{$a - 2i = 1 - i\\sqrt{3}$, donc $(a - 2i)^2 = 1 - 3 - 2i\\sqrt{3} = -2 - 2i\\sqrt{3}$.}\n\\step{Ainsi $a^2 - 4ia - 2 + 2i\\sqrt{3} = (a - 2i)^2 + 4 - 2 + 2i\\sqrt{3} = (-2 - 2i\\sqrt{3}) + 2 + 2i\\sqrt{3} = 0$.}\n\\conclusion $a = 1 + i(2 - \\sqrt{3})$ est solution de $(E)$."
+              "hint": "Calculez directement $a^2 - 4ia$ (ou écrivez $(a - 2i)^2 = (1 - i\\sqrt{3})^2$) et comparez à $2 - 2i\\sqrt{3}$."
             },
             {
               "id": "1b",
               "content": "En déduire $b$, la deuxième solution de $(E)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez la somme des racines $a + b = 4i$ (relations de Viète).",
-              "correction": "\\method Utiliser la somme des racines de l'équation $(E)$.\n\\step{$a + b = 4i \\implies b = 4i - (1 + i(2 - \\sqrt{3})) = -1 + i(2 + \\sqrt{3})$.}\n\\conclusion La deuxième solution est $b = -1 + i(2 + \\sqrt{3})$."
+              "hint": "Utilisez la somme des racines $a + b = 4i$ (relations de Viète)."
             }
           ]
         },
@@ -114,16 +106,14 @@
               "content": "Montrer que $a^2 = 4(2 - \\sqrt{3})e^{i\\frac{\\pi}{6}}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Développez $a^2 = 1 - (2 - \\sqrt{3})^2 + 2i(2 - \\sqrt{3})$ et factorisez $4(2 - \\sqrt{3})$ en utilisant $1 - (7 - 4\\sqrt{3}) = 2\\sqrt{3}(2 - \\sqrt{3})$.",
-              "correction": "\\method Développer $a^2$ et mettre $4(2 - \\sqrt{3})$ en facteur.\n\\step{$a^2 = 1 - (7 - 4\\sqrt{3}) + 2i(2 - \\sqrt{3}) = (-6 + 4\\sqrt{3}) + 2i(2 - \\sqrt{3}) = 2\\sqrt{3}(2 - \\sqrt{3}) + 2i(2 - \\sqrt{3})$.}\n\\step{$a^2 = 4(2 - \\sqrt{3})\\left(\\dfrac{\\sqrt{3}}{2} + \\dfrac{1}{2}i\\right) = 4(2 - \\sqrt{3})e^{i\\frac{\\pi}{6}}$.}\n\\conclusion $a^2 = 4(2 - \\sqrt{3})e^{i\\frac{\\pi}{6}}$."
+              "hint": "Développez $a^2 = 1 - (2 - \\sqrt{3})^2 + 2i(2 - \\sqrt{3})$ et factorisez $4(2 - \\sqrt{3})$ en utilisant $1 - (7 - 4\\sqrt{3}) = 2\\sqrt{3}(2 - \\sqrt{3})$."
             },
             {
               "id": "2b",
               "content": "Écrire $a$ sous forme trigonométrique.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Prenez le module $|a| = 2\\sqrt{2 - \\sqrt{3}} = \\sqrt{6} - \\sqrt{2}$ et un argument en utilisant $2\\arg(a) \\equiv \\frac{\\pi}{6} \\pmod{2\\pi}$ avec $\\operatorname{Re}(a) > 0, \\operatorname{Im}(a) > 0$.",
-              "correction": "\\method Déduire le module et l'argument de $a$ à partir de $a^2$ et du signe des parties réelle et imaginaire de $a$.\n\\step{$|a|^2 = |a^2| = 4(2 - \\sqrt{3}) \\implies |a| = 2\\sqrt{2 - \\sqrt{3}} = \\sqrt{6} - \\sqrt{2}$.}\n\\step{$2\\arg(a) \\equiv \\frac{\\pi}{6} \\pmod{2\\pi} \\implies \\arg(a) \\equiv \\frac{\\pi}{12} \\pmod{\\pi}$. Or $\\operatorname{Re}(a) = 1 > 0$ et $\\operatorname{Im}(a) = 2 - \\sqrt{3} > 0$, donc $\\arg(a) \\equiv \\frac{\\pi}{12} \\pmod{2\\pi}$.}\n\\conclusion $a = 2\\sqrt{2 - \\sqrt{3}}\\left(\\cos\\dfrac{\\pi}{12} + i\\sin\\dfrac{\\pi}{12}\\right)$."
+              "hint": "Prenez le module $|a| = 2\\sqrt{2 - \\sqrt{3}} = \\sqrt{6} - \\sqrt{2}$ et un argument en utilisant $2\\arg(a) \\equiv \\frac{\\pi}{6} \\pmod{2\\pi}$ avec $\\operatorname{Re}(a) > 0, \\operatorname{Im}(a) > 0$."
             }
           ]
         },
@@ -136,24 +126,21 @@
               "content": "Déterminer $\\omega$, l'affixe du centre $\\Omega$ de $(\\Gamma)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$\\Omega$ est le milieu de $[AB]$, donc $\\omega = \\dfrac{a + b}{2}$.",
-              "correction": "\\method Calculer l'affixe du milieu de $[AB]$.\n\\step{$\\omega = \\dfrac{a + b}{2} = \\dfrac{4i}{2} = 2i$.}\n\\conclusion $\\omega = 2i$."
+              "hint": "$\\Omega$ est le milieu de $[AB]$, donc $\\omega = \\dfrac{a + b}{2}$."
             },
             {
               "id": "3b",
               "content": "Montrer que $O$ et $C$ appartiennent à $(\\Gamma)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez d'abord le rayon $R = \\Omega A = |a - 2i| = |1 - i\\sqrt{3}| = 2$, puis comparez à $|0 - \\omega|$ et $|c - \\omega|$.",
-              "correction": "\\method Calculer le rayon $R$ de $(\\Gamma)$ et vérifier $\\Omega O = \\Omega C = R$.\n\\step{$R = |a - \\omega| = |1 - i\\sqrt{3}| = \\sqrt{1 + 3} = 2$.}\n\\step{$\\Omega O = |0 - 2i| = 2 = R$ et $\\Omega C = |c - 2i| = \\left|2e^{i\\frac{\\pi}{7}}\\right| = 2 = R$.}\n\\conclusion Les points $O$ et $C$ appartiennent au cercle $(\\Gamma)$."
+              "hint": "Calculez d'abord le rayon $R = \\Omega A = |a - 2i| = |1 - i\\sqrt{3}| = 2$, puis comparez à $|0 - \\omega|$ et $|c - \\omega|$."
             },
             {
               "id": "3c",
               "content": "Montrer que $\\dfrac{c - a}{c - b}$ est un imaginaire pur.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Le point $C$ appartient au cercle $(\\Gamma)$ de diamètre $[AB]$ (et $C \\neq A, C \\neq B$) : le triangle $ABC$ est rectangle en $C$.",
-              "correction": "\\method Utiliser l'angle inscrit interceptant un diamètre (ou calculer l'argument de $\\dfrac{c - a}{c - b}$).\n\\step{$C \\in (\\Gamma)$ de diamètre $[AB]$, et $c - 2i = 2e^{i\\frac{\\pi}{7}}$ est distinct de $a - 2i = 2e^{-i\\frac{\\pi}{3}}$ et de $b - 2i = 2e^{i\\frac{2\\pi}{3}}$, donc $C \\neq A$ et $C \\neq B$.}\n\\step{Ainsi le triangle $ABC$ est rectangle en $C$, c'est-à-dire $\\left(\\overrightarrow{CB}, \\overrightarrow{CA}\\right) \\equiv \\pm\\dfrac{\\pi}{2} \\pmod{2\\pi}$, soit $\\arg\\left(\\dfrac{a - c}{b - c}\\right) \\equiv \\pm\\dfrac{\\pi}{2} \\pmod{2\\pi}$.}\n\\conclusion $\\dfrac{c - a}{c - b}$ est un imaginaire pur."
+              "hint": "Le point $C$ appartient au cercle $(\\Gamma)$ de diamètre $[AB]$ (et $C \\neq A, C \\neq B$) : le triangle $ABC$ est rectangle en $C$."
             }
           ]
         }
@@ -177,32 +164,28 @@
               "content": "Déterminer l'ensemble des valeurs prises par $X$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Comme il n'y a que $2$ boules rouges, on tire au plus $2$ rouges avant de tirer obligatoirement une blanche au $3^\\text{e}$ tirage.",
-              "correction": "\\method Compter le nombre maximal d'échecs possibles avant d'obtenir une boule blanche.\n\\step{Il y a $2$ boules rouges, donc on peut tirer $0$, $1$ ou $2$ boules rouges avant la première blanche.}\n\\conclusion $X(\\Omega) = \\{1, 2, 3\\}$."
+              "hint": "Comme il n'y a que $2$ boules rouges, on tire au plus $2$ rouges avant de tirer obligatoirement une blanche au $3^\\text{e}$ tirage."
             },
             {
               "id": "1b",
               "content": "Calculer $P(X = 1)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$\\{X = 1\\}$ signifie tirer une boule blanche dès le premier tirage parmi les $12$ boules.",
-              "correction": "\\method Calculer la probabilité de tirer une boule blanche au $1^\\text{er}$ tirage.\n\\step{$P(X = 1) = \\dfrac{10}{12} = \\dfrac{5}{6}$.}\n\\conclusion $P(X = 1) = \\dfrac{5}{6}$."
+              "hint": "$\\{X = 1\\}$ signifie tirer une boule blanche dès le premier tirage parmi les $12$ boules."
             },
             {
               "id": "1c",
               "content": "Montrer que $P(X = 2) = \\dfrac{5}{33}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$\\{X = 2\\}$ correspond à la séquence $(R, B)$ lors des deux premiers tirages sans remise.",
-              "correction": "\\method Utiliser les probabilités conditionnelles pour la séquence $(R_1, B_2)$.\n\\step{$P(X = 2) = \\dfrac{2}{12} \\times \\dfrac{10}{11} = \\dfrac{20}{132} = \\dfrac{5}{33}$.}\n\\conclusion $P(X = 2) = \\dfrac{5}{33}$."
+              "hint": "$\\{X = 2\\}$ correspond à la séquence $(R, B)$ lors des deux premiers tirages sans remise."
             },
             {
               "id": "1d",
               "content": "Calculer $P(X = 3)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$\\{X = 3\\}$ correspond à $(R, R, B)$, ou utilisez $1 - P(X=1) - P(X=2)$.",
-              "correction": "\\method Calculer la probabilité de la séquence $(R_1, R_2, B_3)$.\n\\step{$P(X = 3) = \\dfrac{2}{12} \\times \\dfrac{1}{11} \\times \\dfrac{10}{10} = \\dfrac{1}{66}$ (vérification : $\\frac{55 + 10 + 1}{66} = 1$).}\n\\conclusion $P(X = 3) = \\dfrac{1}{66}$."
+              "hint": "$\\{X = 3\\}$ correspond à $(R, R, B)$, ou utilisez $1 - P(X=1) - P(X=2)$."
             }
           ]
         },
@@ -215,16 +198,14 @@
               "content": "Montrer que $E(X) = \\dfrac{13}{11}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez $E(X) = 1\\cdot P(X=1) + 2\\cdot P(X=2) + 3\\cdot P(X=3)$ avec le dénominateur commun $66$.",
-              "correction": "\\method Appliquer la définition de l'espérance mathématique.\n\\step{$E(X) = 1 \\times \\dfrac{5}{6} + 2 \\times \\dfrac{5}{33} + 3 \\times \\dfrac{1}{66} = \\dfrac{55 + 20 + 3}{66} = \\dfrac{78}{66} = \\dfrac{13}{11}$.}\n\\conclusion $E(X) = \\dfrac{13}{11}$."
+              "hint": "Appliquez $E(X) = 1\\cdot P(X=1) + 2\\cdot P(X=2) + 3\\cdot P(X=3)$ avec le dénominateur commun $66$."
             },
             {
               "id": "2b",
               "content": "Calculer $E(X^2)$, puis en déduire la variance $V(X)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Calculez $E(X^2) = \\sum_{k=1}^3 k^2 P(X=k)$ puis appliquez la formule de Koenig-Huygens $V(X) = E(X^2) - (E(X))^2$.",
-              "correction": "\\method Calculer $E(X^2)$ puis utiliser $V(X) = E(X^2) - (E(X))^2$.\n\\step{$E(X^2) = 1^2 \\times \\dfrac{55}{66} + 2^2 \\times \\dfrac{10}{66} + 3^2 \\times \\dfrac{1}{66} = \\dfrac{55 + 40 + 9}{66} = \\dfrac{104}{66} = \\dfrac{52}{33}$.}\n\\step{$V(X) = \\dfrac{52}{33} - \\left(\\dfrac{13}{11}\\right)^2 = \\dfrac{572 - 507}{363} = \\dfrac{65}{363}$.}\n\\conclusion $E(X^2) = \\dfrac{52}{33}$ et $V(X) = \\dfrac{65}{363}$."
+              "hint": "Calculez $E(X^2) = \\sum_{k=1}^3 k^2 P(X=k)$ puis appliquez la formule de Koenig-Huygens $V(X) = E(X^2) - (E(X))^2$."
             }
           ]
         }
@@ -234,7 +215,10 @@
       "id": "natsm2010r-ex4",
       "number": 4,
       "theme": "analyse",
-      "subThemes": ["calcul-integral", "suites-numeriques"],
+      "subThemes": [
+        "calcul-integral",
+        "suites-numeriques"
+      ],
       "difficulty": "difficile",
       "points": 10,
       "topic": "Analyse — Fonction logarithmique, réciproque, suite d'intégrales et somme de fonctions intégrales",
@@ -251,24 +235,21 @@
           "content": "Montrer que $f$ est continue à gauche en $1$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Calculez $\\lim_{x \\to 1^-} (1 - \\ln(1 - x))$ sachant que $\\lim_{u \\to 0^+} \\ln u = -\\infty$.",
-          "correction": "\\method Calculer $\\lim_{x \\to 1^-} f(x)$.\n\\step{Quand $x \\to 1^-$, $1 - x \\to 0^+$, donc $\\ln(1 - x) \\to -\\infty$, d'où $1 - \\ln(1 - x) \\to +\\infty$ et $\\lim_{x \\to 1^-} f(x) = 0 = f(1)$.}\n\\conclusion $f$ est continue à gauche en $1$."
+          "hint": "Calculez $\\lim_{x \\to 1^-} (1 - \\ln(1 - x))$ sachant que $\\lim_{u \\to 0^+} \\ln u = -\\infty$."
         },
         {
           "id": "qa2",
           "content": "Étudier la dérivabilité de $f$ à gauche en $1$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Étudiez le taux $\\dfrac{f(x) - f(1)}{x - 1} = \\dfrac{-1}{(1 - x)(1 - \\ln(1 - x))}$ en posant $u = 1 - x \\to 0^+$ et utilisez $\\lim_{u \\to 0^+} u\\ln u = 0$.",
-          "correction": "\\method Calculer la limite du taux d'accroissement à gauche en $1$.\n\\step{Pour $x \\in [0, 1[$, $\\dfrac{f(x) - f(1)}{x - 1} = \\dfrac{-1}{(1 - x) - (1 - x)\\ln(1 - x)}$.}\n\\step{Quand $x \\to 1^-$, $(1 - x) \\to 0^+$ et $(1 - x)\\ln(1 - x) \\to 0^-$, donc le dénominateur tend vers $0^+$ et $\\lim_{x \\to 1^-} \\dfrac{f(x) - f(1)}{x - 1} = -\\infty$.}\n\\conclusion $f$ n'est pas dérivable à gauche en $1$ (demi-tangente verticale dirigée vers le haut au point $(1, 0)$)."
+          "hint": "Étudiez le taux $\\dfrac{f(x) - f(1)}{x - 1} = \\dfrac{-1}{(1 - x)(1 - \\ln(1 - x))}$ en posant $u = 1 - x \\to 0^+$ et utilisez $\\lim_{u \\to 0^+} u\\ln u = 0$."
         },
         {
           "id": "qa3",
           "content": "Étudier les variations de $f$ sur $I$ et dresser son tableau de variations.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Dérivez $\\dfrac{1}{1 - \\ln(1 - x)}$ sur $[0, 1[$ ; vous obtenez $f'(x) = \\dfrac{-1}{(1 - x)(1 - \\ln(1 - x))^2} < 0$.",
-          "correction": "\\method Dériver $f$ sur $[0, 1[$ et vérifier son signe.\n\\step{Sur $[0, 1[$, $f$ est dérivable et $f'(x) = -\\dfrac{-\\frac{-1}{1 - x}}{(1 - \\ln(1 - x))^2} = \\dfrac{-1}{(1 - x)(1 - \\ln(1 - x))^2} < 0$.}\n\\step{$f$ est continue sur $[0, 1]$ et strictement décroissante de $f(0) = 1$ à $f(1) = 0$.}\n$$\\begin{array}{c|ccc} x & 0 & & 1 \\\\ \\hline f'(x) & -1 & - & \\parallel \\\\ \\hline f(x) & 1 & \\searrow & 0 \\end{array}$$\n\\conclusion $f$ est strictement décroissante sur $[0, 1]$."
+          "hint": "Dérivez $\\dfrac{1}{1 - \\ln(1 - x)}$ sur $[0, 1[$ ; vous obtenez $f'(x) = \\dfrac{-1}{(1 - x)(1 - \\ln(1 - x))^2} < 0$."
         },
         {
           "id": "qa4",
@@ -279,16 +260,14 @@
               "content": "Montrer que $(C)$ admet un unique point d'inflexion d'abscisse $\\dfrac{e - 1}{e}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez $f'(x) = -[(1 - x)(1 - \\ln(1 - x))^2]^{-1}$ : vous obtenez $f''(x) = \\dfrac{1 + \\ln(1 - x)}{(1 - x)^2 (1 - \\ln(1 - x))^3}$.",
-              "correction": "\\method Calculer $f''(x)$ sur $[0, 1[$ et étudier son changement de signe.\n\\step{Soit $g(x) = (1 - x)(1 - \\ln(1 - x))^2$. Alors $g'(x) = -(1 - \\ln(1 - x))^2 + 2(1 - \\ln(1 - x)) = (1 - \\ln(1 - x))(1 + \\ln(1 - x))$.}\n\\step{Donc $f''(x) = \\dfrac{g'(x)}{(g(x))^2} = \\dfrac{1 + \\ln(1 - x)}{(1 - x)^2(1 - \\ln(1 - x))^3}$, du signe de $1 + \\ln(1 - x)$.}\n\\step{$1 + \\ln(1 - x) = 0 \\iff x = 1 - e^{-1} = \\dfrac{e - 1}{e} \\in ]0, 1[$, et $f''$ change de signe ($+$ puis $-$) en cette abscisse.}\n\\conclusion $(C)$ admet un unique point d'inflexion d'abscisse $\\dfrac{e - 1}{e}$."
+              "hint": "Dérivez $f'(x) = -[(1 - x)(1 - \\ln(1 - x))^2]^{-1}$ : vous obtenez $f''(x) = \\dfrac{1 + \\ln(1 - x)}{(1 - x)^2 (1 - \\ln(1 - x))^3}$."
             },
             {
               "id": "4b",
               "content": "Tracer $(C)$ en précisant sa demi-tangente en $0$ ($\\|\\vec{i}\\| = \\|\\vec{j}\\| = 2\\text{ cm}$).",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Calculez $f'(0) = -1$ (demi-tangente $y = -x + 1$), placez le point d'inflexion $\\left(\\frac{e-1}{e}, \\frac{1}{2}\\right) \\approx (0{,}63\\,;\\, 0{,}5)$ et la demi-tangente verticale en $(1, 0)$.",
-              "correction": "\\method Déterminer les éléments caractéristiques et tracer $(C)$ sur $[0, 1]$.\n\\step{En $0$ : $f(0) = 1$ et $f'(0) = -1$, donc la demi-tangente a pour équation $y = -x + 1$ ($x \\ge 0$).}\n\\step{Point d'inflexion en $\\left(\\frac{e - 1}{e}, \\frac{1}{2}\\right)$ et demi-tangente verticale en $(1, 0)$.}\n\\conclusion Demi-tangente en $0$ d'équation $y = 1 - x$ et tracé de $(C)$ sur $[0, 1]$."
+              "hint": "Calculez $f'(0) = -1$ (demi-tangente $y = -x + 1$), placez le point d'inflexion $\\left(\\frac{e-1}{e}, \\frac{1}{2}\\right) \\approx (0{,}63\\,;\\, 0{,}5)$ et la demi-tangente verticale en $(1, 0)$."
             }
           ]
         },
@@ -297,8 +276,7 @@
           "content": "Montrer qu'il existe un unique $\\alpha \\in I$ tel que $f(\\alpha) = \\alpha$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Appliquez le théorème de la bijection (ou TVI + stricte monotonie) à $\\varphi(x) = f(x) - x$ sur $[0, 1]$.",
-          "correction": "\\method Étudier $\\varphi(x) = f(x) - x$ sur $I = [0, 1]$.\n\\step{$\\varphi$ est continue et strictement décroissante sur $[0, 1]$ comme somme de deux fonctions strictement décroissantes.}\n\\step{$\\varphi(0) = 1 > 0$ et $\\varphi(1) = -1 < 0$, donc $0 \\in [\\varphi(1), \\varphi(0)]$.}\n\\conclusion Il existe un unique $\\alpha \\in ]0, 1[ \\subset I$ tel que $f(\\alpha) = \\alpha$."
+          "hint": "Appliquez le théorème de la bijection (ou TVI + stricte monotonie) à $\\varphi(x) = f(x) - x$ sur $[0, 1]$."
         },
         {
           "id": "qa6",
@@ -309,16 +287,14 @@
               "content": "Montrer que $f$ est une bijection de $I$ vers $I$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "$f$ est continue et strictement décroissante sur $[0, 1]$, et $f([0, 1]) = [f(1), f(0)] = [0, 1]$.",
-              "correction": "\\method Appliquer le théorème de la bijection sur le segment $[0, 1]$.\n\\step{$f$ est continue et strictement décroissante sur $I = [0, 1]$, donc réalise une bijection de $I$ vers $f(I) = [f(1), f(0)] = [0, 1] = I$.}\n\\conclusion $f$ est une bijection de $I$ vers $I$."
+              "hint": "$f$ est continue et strictement décroissante sur $[0, 1]$, et $f([0, 1]) = [f(1), f(0)] = [0, 1]$."
             },
             {
               "id": "6b",
               "content": "Déterminer $f^{-1}(x)$ pour tout $x \\in I$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Résolvez $f(y) = x$ pour $x \\in ]0, 1]$ en isolant $\\ln(1 - y) = 1 - \\dfrac{1}{x}$, et traitez séparément $x = 0$.",
-              "correction": "\\method Résoudre $f(y) = x$ pour $x \\in [0, 1]$ et $y \\in [0, 1]$.\n\\step{Pour $x = 0$, l'unique antécédent est $f^{-1}(0) = 1$.}\n\\step{Pour $x \\in ]0, 1]$, $\\dfrac{1}{1 - \\ln(1 - y)} = x \\iff \\ln(1 - y) = 1 - \\dfrac{1}{x} \\iff y = 1 - e^{1 - \\frac{1}{x}}$.}\n\\conclusion $f^{-1}(x) = 1 - e^{1 - \\frac{1}{x}}$ si $x \\in ]0, 1]$ et $f^{-1}(0) = 1$."
+              "hint": "Résolvez $f(y) = x$ pour $x \\in ]0, 1]$ en isolant $\\ln(1 - y) = 1 - \\dfrac{1}{x}$, et traitez séparément $x = 0$."
             }
           ]
         },
@@ -337,16 +313,14 @@
               "content": "Montrer que $(I_n)_{n \\ge 0}$ est décroissante et en déduire qu'elle est convergente.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Comparez $t^{n+1} f(t) \\le t^n f(t)$ sur $[0, 1]$ (puisque $f(t) \\ge 0$ et $t \\in [0, 1]$) et notez que $I_n \\ge 0$.",
-              "correction": "\\method Étudier le signe de $I_{n+1} - I_n$ puis minorer $I_n$ par $0$.\n\\step{Pour tout $t \\in [0, 1]$, $f(t) \\ge 0$ et $t^{n+1} - t^n = t^n(t - 1) \\le 0$, donc $I_{n+1} - I_n = \\int_0^1 t^n(t - 1)f(t)\\,dt \\le 0$ : $(I_n)$ est décroissante.}\n\\step{Comme $t^n f(t) \\ge 0$ sur $[0, 1]$, $I_n \\ge 0$ : décroissante et minorée par $0$, elle converge.}\n\\conclusion $(I_n)_{n \\ge 0}$ est décroissante donc convergente."
+              "hint": "Comparez $t^{n+1} f(t) \\le t^n f(t)$ sur $[0, 1]$ (puisque $f(t) \\ge 0$ et $t \\in [0, 1]$) et notez que $I_n \\ge 0$."
             },
             {
               "id": "1b",
               "content": "Montrer que $(\\forall n \\ge 0) ; \\; 0 \\le I_n \\le \\dfrac{1}{n + 1}$ puis déterminer $\\lim_{n \\to +\\infty} I_n$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Utilisez $0 \\le f(t) \\le 1$ sur $[0, 1]$ puis intégrez $0 \\le t^n f(t) \\le t^n$ entre $0$ et $1$.",
-              "correction": "\\method Encadrer $f(t)$ sur $[0, 1]$ puis appliquer le théorème des gendarmes.\n\\step{D'après I.3, $(\\forall t \\in [0, 1]),\\; 0 \\le f(t) \\le 1$, donc $0 \\le t^n f(t) \\le t^n$.}\n\\step{En intégrant sur $[0, 1]$ : $0 \\le I_n \\le \\int_0^1 t^n\\,dt = \\dfrac{1}{n + 1}$. Comme $\\lim \\dfrac{1}{n+1} = 0$, $\\lim I_n = 0$.}\n\\conclusion $0 \\le I_n \\le \\dfrac{1}{n + 1}$ pour tout $n \\ge 0$ et $\\lim_{n \\to +\\infty} I_n = 0$."
+              "hint": "Utilisez $0 \\le f(t) \\le 1$ sur $[0, 1]$ puis intégrez $0 \\le t^n f(t) \\le t^n$ entre $0$ et $1$."
             }
           ]
         },
@@ -361,8 +335,7 @@
           "content": "Montrer que $(\\forall n \\in \\mathbb{N})(\\forall x \\in J) ; \\; F(x) - S_n(x) = \\displaystyle\\int_0^x \\dfrac{t^{n+1} f(t)}{1 - t} \\, dt$.",
           "bareme": 1,
           "points": 1,
-          "hint": "Utilisez la linéarité de l'intégrale et la somme géométrique $\\sum_{k=0}^n t^k = \\dfrac{1 - t^{n+1}}{1 - t}$ pour $t \\in [0, x] \\subset [0, 1[$.",
-          "correction": "\\method Sommer géométriquement $\\sum_{k=0}^n t^k$ sous le signe intégral.\n\\step{Par linéarité, $S_n(x) = \\int_0^x \\left(\\sum_{k=0}^n t^k\\right) f(t)\\,dt = \\int_0^x \\dfrac{1 - t^{n+1}}{1 - t} f(t)\\,dt$.}\n\\step{Ainsi $F(x) - S_n(x) = \\int_0^x \\left(\\dfrac{1}{1 - t} - \\dfrac{1 - t^{n+1}}{1 - t}\\right) f(t)\\,dt = \\int_0^x \\dfrac{t^{n+1}f(t)}{1 - t}\\,dt$.}\n\\conclusion L'identité est démontrée pour tout $n \\in \\mathbb{N}$ et tout $x \\in J$."
+          "hint": "Utilisez la linéarité de l'intégrale et la somme géométrique $\\sum_{k=0}^n t^k = \\dfrac{1 - t^{n+1}}{1 - t}$ pour $t \\in [0, x] \\subset [0, 1[$."
         },
         {
           "id": "qc2",
@@ -373,16 +346,14 @@
               "content": "Montrer que $x \\mapsto (1 - x)(1 - \\ln(1 - x))$ est strictement décroissante sur $J$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez le produit $h(x) = (1 - x)(1 - \\ln(1 - x))$ ; les termes se simplifient pour donner $h'(x) = \\ln(1 - x)$.",
-              "correction": "\\method Dériver $h(x) = (1 - x)(1 - \\ln(1 - x))$ sur $J = [0, 1[$.\n\\step{$h'(x) = -(1 - \\ln(1 - x)) + (1 - x)\\dfrac{1}{1 - x} = \\ln(1 - x)$.}\n\\step{Pour $x \\in ]0, 1[$, $0 < 1 - x < 1 \\implies h'(x) = \\ln(1 - x) < 0$ (et $h'(0) = 0$).}\n\\conclusion $x \\mapsto (1 - x)(1 - \\ln(1 - x))$ est strictement décroissante sur $J$."
+              "hint": "Dérivez le produit $h(x) = (1 - x)(1 - \\ln(1 - x))$ ; les termes se simplifient pour donner $h'(x) = \\ln(1 - x)$."
             },
             {
               "id": "2b",
               "content": "En déduire que $t \\mapsto \\dfrac{f(t)}{1 - t}$ est strictement croissante sur $[0, x]$ pour $x \\in J$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Remarquez que $\\dfrac{f(t)}{1 - t} = \\dfrac{1}{h(t)}$ avec $h(t) > 0$ sur $[0, x]$.",
-              "correction": "\\method Passer à l'inverse de la fonction positive $h$ sur $[0, x]$.\n\\step{Pour $t \\in [0, x] \\subset [0, 1[$, $h(t) = (1 - t)(1 - \\ln(1 - t)) > 0$ et $\\dfrac{f(t)}{1 - t} = \\dfrac{1}{h(t)}$.}\n\\step{Comme $h > 0$ est strictement décroissante sur $[0, x]$, son inverse $\\dfrac{1}{h}$ y est strictement croissante.}\n\\conclusion $t \\mapsto \\dfrac{f(t)}{1 - t}$ est strictement croissante sur $[0, x]$."
+              "hint": "Remarquez que $\\dfrac{f(t)}{1 - t} = \\dfrac{1}{h(t)}$ avec $h(t) > 0$ sur $[0, x]$."
             }
           ]
         },
@@ -395,16 +366,14 @@
               "content": "Montrer que $(\\forall n \\in \\mathbb{N})(\\forall x \\in J) ; \\; 0 \\le F(x) - S_n(x) \\le \\dfrac{1}{n + 2} \\cdot \\dfrac{1}{1 - x}$.",
               "bareme": 1,
               "points": 1,
-              "hint": "Majorez $\\dfrac{f(t)}{1 - t} \\le \\dfrac{f(x)}{1 - x} \\le \\dfrac{1}{1 - x}$ pour $t \\in [0, x]$, puis intégrez $t^{n+1}$ sur $[0, x]$ et majorez $x^{n+2} \\le 1$.",
-              "correction": "\\method Utiliser la croissance de $t \\mapsto \\dfrac{f(t)}{1 - t}$ sur $[0, x]$ puis majorer $f(x) \\le 1$ et $x^{n+2} \\le 1$.\n\\step{Pour $t \\in [0, x]$, $0 \\le \\dfrac{f(t)}{1 - t} \\le \\dfrac{f(x)}{1 - x} \\le \\dfrac{1}{1 - x}$ (car $f(x) \\le 1$).}\n\\step{Donc $0 \\le \\int_0^x \\dfrac{t^{n+1}f(t)}{1 - t}\\,dt \\le \\dfrac{1}{1 - x} \\int_0^x t^{n+1}\\,dt = \\dfrac{x^{n+2}}{(n + 2)(1 - x)} \\le \\dfrac{1}{n + 2}\\cdot \\dfrac{1}{1 - x}$.}\n\\conclusion L'encadrement est établi pour tout $n \\in \\mathbb{N}$ et tout $x \\in J$."
+              "hint": "Majorez $\\dfrac{f(t)}{1 - t} \\le \\dfrac{f(x)}{1 - x} \\le \\dfrac{1}{1 - x}$ pour $t \\in [0, x]$, puis intégrez $t^{n+1}$ sur $[0, x]$ et majorez $x^{n+2} \\le 1$."
             },
             {
               "id": "3b",
               "content": "En déduire que pour tout $x \\in J$, $\\lim_{n \\to +\\infty} S_n(x) = F(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Fixez $x \\in [0, 1[$ et faites tendre $n$ vers $+\\infty$ dans l'encadrement de 3a (théorème des gendarmes).",
-              "correction": "\\method Appliquer le théorème des gendarmes à $x \\in J$ fixé.\n\\step{Pour $x \\in J$ fixé, $\\lim_{n \\to +\\infty} \\dfrac{1}{(n + 2)(1 - x)} = 0$, donc d'après 3a, $\\lim_{n \\to +\\infty} (F(x) - S_n(x)) = 0$.}\n\\conclusion Pour tout $x \\in J$, $\\lim_{n \\to +\\infty} S_n(x) = F(x)$."
+              "hint": "Fixez $x \\in [0, 1[$ et faites tendre $n$ vers $+\\infty$ dans l'encadrement de 3a (théorème des gendarmes)."
             }
           ]
         },
@@ -417,16 +386,14 @@
               "content": "Déterminer $F(x)$ pour $x \\in J$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Écrivez $\\dfrac{f(t)}{1 - t} = \\dfrac{u'(t)}{u(t)}$ en posant $u(t) = 1 - \\ln(1 - t)$.",
-              "correction": "\\method Reconnaître une forme $\\dfrac{u'(t)}{u(t)}$ sous l'intégrale.\n\\step{Posons $u(t) = 1 - \\ln(1 - t) \\ge 1 > 0$ sur $[0, x]$ ; alors $u'(t) = \\dfrac{1}{1 - t}$.}\n\\step{Donc $F(x) = \\int_0^x \\dfrac{u'(t)}{u(t)}\\,dt = \\left[\\ln(1 - \\ln(1 - t))\\right]_0^x = \\ln(1 - \\ln(1 - x))$.}\n\\conclusion Pour tout $x \\in J$, $F(x) = \\ln(1 - \\ln(1 - x))$."
+              "hint": "Écrivez $\\dfrac{f(t)}{1 - t} = \\dfrac{u'(t)}{u(t)}$ en posant $u(t) = 1 - \\ln(1 - t)$."
             },
             {
               "id": "4b",
               "content": "Déterminer $\\lim_{x \\to 1^-} F(x)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Quand $x \\to 1^-$, $1 - \\ln(1 - x) \\to +\\infty$ ; prenez le logarithme.",
-              "correction": "\\method Composer les limites en $1^-$ dans l'expression de $F(x)$.\n\\step{Quand $x \\to 1^-$, $1 - \\ln(1 - x) \\to +\\infty$, d'où $\\ln(1 - \\ln(1 - x)) \\to +\\infty$.}\n\\conclusion $\\lim_{x \\to 1^-} F(x) = +\\infty$."
+              "hint": "Quand $x \\to 1^-$, $1 - \\ln(1 - x) \\to +\\infty$ ; prenez le logarithme."
             }
           ]
         }

@@ -166,9 +166,12 @@ impl App {
             }
 
             // If ExamDetail paper arrived with a theme filter, focus matching exercise
-            if let Route::ExamDetail { ref path, ref theme, .. } = self.current_route.clone() {
+            if let Route::ExamDetail { ref class_id, ref path, ref theme, ref ex } = self.current_route.clone() {
                 if id == Self::canonical_path(path) {
-                    self.apply_exam_theme_focus(&mut effs, path, theme.as_deref());
+                    self.apply_exam_theme_focus(&mut effs, path, theme.as_deref(), ex.as_deref());
+                }
+                if theme.is_some() && id == format!("data/{class_id}/examen/index.json") {
+                    self.queue_exam_docs(&mut effs, class_id);
                 }
             }
 
@@ -219,9 +222,7 @@ impl App {
                         self.current_hash = next_hash.clone();
                         self.exo_state.elapsed_sec = 0;
                         self.exo_state.open_hints.clear();
-                        self.exo_state.open_sols.clear();
                         self.exo_state.all_hints = false;
-                        self.exo_state.all_sols = false;
                         self.exo_state.switcher_open = false;
                         self.failed_paths.remove(&Self::canonical_path(&ex_path));
                         self.queue_fetch(&mut effs, &ex_path, false);

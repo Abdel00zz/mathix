@@ -29,16 +29,14 @@
           "content": "Calculer $I - A$ et $A^2$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Calculez séparément $\\left(\\dfrac{\\sqrt{5}-1}{2}\\right)^2 = \\dfrac{3 - \\sqrt{5}}{2}$ et le bloc $2 \\times 2$ inférieur droit de $A^2$, puis comparez à $I - A$.",
-          "correction": "\\method Soustraire $A$ de $I$ et effectuer le produit $A \\times A$.\n\\step{$I - A = \\begin{pmatrix} \\frac{3 - \\sqrt{5}}{2} & 0 & 0 \\\\ 0 & 3 & 1 \\\\ 0 & -1 & 0 \\end{pmatrix}$.}\n\\step{Or $\\left(\\dfrac{\\sqrt{5} - 1}{2}\\right)^2 = \\dfrac{6 - 2\\sqrt{5}}{4} = \\dfrac{3 - \\sqrt{5}}{2}$ et $\\begin{pmatrix} -2 & -1 \\\\ 1 & 1 \\end{pmatrix}^2 = \\begin{pmatrix} 3 & 1 \\\\ -1 & 0 \\end{pmatrix}$, donc $A^2 = \\begin{pmatrix} \\frac{3 - \\sqrt{5}}{2} & 0 & 0 \\\\ 0 & 3 & 1 \\\\ 0 & -1 & 0 \\end{pmatrix} = I - A$.}\n\\conclusion $I - A = A^2 = \\begin{pmatrix} \\frac{3 - \\sqrt{5}}{2} & 0 & 0 \\\\ 0 & 3 & 1 \\\\ 0 & -1 & 0 \\end{pmatrix}$."
+          "hint": "Calculez séparément $\\left(\\dfrac{\\sqrt{5}-1}{2}\\right)^2 = \\dfrac{3 - \\sqrt{5}}{2}$ et le bloc $2 \\times 2$ inférieur droit de $A^2$, puis comparez à $I - A$."
         },
         {
           "id": "qa2",
           "content": "En déduire que $A$ admet une matrice inverse que l'on déterminera.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Réécrivez $A^2 = I - A$ sous la forme $A(A + I) = I$.",
-          "correction": "\\method Factoriser $A$ dans l'égalité $A^2 + A = I$.\n\\step{D'après 1, $A^2 = I - A \\iff A^2 + A = I \\iff A(A + I) = (A + I)A = I$.}\n\\conclusion $A$ est inversible et $A^{-1} = A + I = \\begin{pmatrix} \\frac{\\sqrt{5}+1}{2} & 0 & 0 \\\\ 0 & -1 & -1 \\\\ 0 & 1 & 2 \\end{pmatrix}$."
+          "hint": "Réécrivez $A^2 = I - A$ sous la forme $A(A + I) = I$."
         },
         {
           "id": "p2",
@@ -51,16 +49,14 @@
           "content": "Vérifier que $(\\forall (x, y) \\in \\mathbb{R}^2) ; \\; x^2 y^2 - x^2 - y^2 + 2 = (x^2 - 1)(y^2 - 1) + 1$.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "Développez le membre de droite $(x^2 - 1)(y^2 - 1) + 1$.",
-          "correction": "\\method Développer $(x^2 - 1)(y^2 - 1) + 1$.\n\\step{$(x^2 - 1)(y^2 - 1) + 1 = x^2 y^2 - x^2 - y^2 + 1 + 1 = x^2 y^2 - x^2 - y^2 + 2$.}\n\\conclusion L'identité est vérifiée pour tout $(x, y) \\in \\mathbb{R}^2$."
+          "hint": "Développez le membre de droite $(x^2 - 1)(y^2 - 1) + 1$."
         },
         {
           "id": "qb2",
           "content": "Montrer que $*$ est une loi de composition interne dans $I$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Pour $a, b > 1$, utilisez $a^2 - 1 > 0$ et $b^2 - 1 > 0$ dans l'identité de la question 1 pour montrer que $(a^2 - 1)(b^2 - 1) + 1 > 1$.",
-          "correction": "\\method Utiliser la factorisation 1 pour montrer que le radicande est strictement supérieur à $1$.\n\\step{Si $a > 1$ et $b > 1$, alors $a^2 - 1 > 0$ et $b^2 - 1 > 0$, donc $(a^2 - 1)(b^2 - 1) + 1 > 1$.}\n\\step{Par stricte croissance de la racine carrée, $a * b = \\sqrt{(a^2 - 1)(b^2 - 1) + 1} > 1$, soit $a * b \\in I$.}\n\\conclusion $*$ est une loi de composition interne dans $I$."
+          "hint": "Pour $a, b > 1$, utilisez $a^2 - 1 > 0$ et $b^2 - 1 > 0$ dans l'identité de la question 1 pour montrer que $(a^2 - 1)(b^2 - 1) + 1 > 1$."
         },
         {
           "id": "qb3",
@@ -71,24 +67,21 @@
               "content": "Montrer que $\\varphi$ est un isomorphisme de $(\\mathbb{R}_+^*, \\times)$ vers $(I, *)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Remplacez $(\\varphi(x))^2 - 1 = x$ dans $\\varphi(x) * \\varphi(y) = \\sqrt{((\\varphi(x))^2 - 1)((\\varphi(y))^2 - 1) + 1}$ et vérifiez la bijectivité en résolvant $\\sqrt{x + 1} = y$ ($y > 1$).",
-              "correction": "\\method Vérifier le morphisme puis la bijectivité de $\\varphi : \\mathbb{R}_+^* \\to I$.\n\\step{Pour $x, y \\in \\mathbb{R}_+^*$, $\\varphi(x) * \\varphi(y) = \\sqrt{(x + 1 - 1)(y + 1 - 1) + 1} = \\sqrt{xy + 1} = \\varphi(xy)$.}\n\\step{Pour tout $y > 1$, $\\sqrt{x + 1} = y \\iff x = y^2 - 1 \\in \\mathbb{R}_+^*$ (unique antécédent), donc $\\varphi$ est bijective.}\n\\conclusion $\\varphi$ est un isomorphisme de $(\\mathbb{R}_+^*, \\times)$ vers $(I, *)$."
+              "hint": "Remplacez $(\\varphi(x))^2 - 1 = x$ dans $\\varphi(x) * \\varphi(y) = \\sqrt{((\\varphi(x))^2 - 1)((\\varphi(y))^2 - 1) + 1}$ et vérifiez la bijectivité en résolvant $\\sqrt{x + 1} = y$ ($y > 1$)."
             },
             {
               "id": "3b",
               "content": "En déduire la structure de $(I, *)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Transportez la structure de groupe commutatif de $(\\mathbb{R}_+^*, \\times)$ sur $(I, *)$ par l'isomorphisme $\\varphi$.",
-              "correction": "\\method Utiliser le transfert de structure par isomorphisme.\n\\step{$(\\mathbb{R}_+^*, \\times)$ étant un groupe commutatif et $\\varphi$ un isomorphisme de $(\\mathbb{R}_+^*, \\times)$ vers $(I, *)$, $(I, *)$ hérite de la même structure.}\n\\conclusion $(I, *)$ est un groupe commutatif (d'élément neutre $\\varphi(1) = \\sqrt{2}$)."
+              "hint": "Transportez la structure de groupe commutatif de $(\\mathbb{R}_+^*, \\times)$ sur $(I, *)$ par l'isomorphisme $\\varphi$."
             },
             {
               "id": "3c",
               "content": "Montrer que l'ensemble $\\Gamma = \\left\\{\\sqrt{1 + 2^m} \\;\\middle/\\; m \\in \\mathbb{Z}\\right\\}$ est un sous-groupe de $(I, *)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Remarquez que $\\Gamma = \\varphi(H)$ où $H = \\{2^m \\mid m \\in \\mathbb{Z}\\}$ est un sous-groupe de $(\\mathbb{R}_+^*, \\times)$ (ou vérifiez $\\sqrt{2} \\in \\Gamma$ et la stabilité de $a * b^{-1}$).",
-              "correction": "\\method Montrer que $\\Gamma$ est l'image directe d'un sous-groupe de $(\\mathbb{R}_+^*, \\times)$ par l'isomorphisme $\\varphi$.\n\\step{Soit $H = \\{2^m \\mid m \\in \\mathbb{Z}\\}$. Comme $1 = 2^0 \\in H$ et $2^m \\cdot (2^n)^{-1} = 2^{m - n} \\in H$, $H$ est un sous-groupe de $(\\mathbb{R}_+^*, \\times)$.}\n\\step{Or $\\Gamma = \\{\\varphi(2^m) \\mid m \\in \\mathbb{Z}\\} = \\varphi(H)$, et l'image d'un sous-groupe par un morphisme de groupes est un sous-groupe.}\n\\conclusion $\\Gamma$ est un sous-groupe de $(I, *)$."
+              "hint": "Remarquez que $\\Gamma = \\varphi(H)$ où $H = \\{2^m \\mid m \\in \\mathbb{Z}\\}$ est un sous-groupe de $(\\mathbb{R}_+^*, \\times)$ (ou vérifiez $\\sqrt{2} \\in \\Gamma$ et la stabilité de $a * b^{-1}$)."
             }
           ]
         }
@@ -114,8 +107,7 @@
           "content": "Déterminer $z_1$ et $z_2$ les solutions de l'équation $(E)$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Calculez le discriminant $\\Delta = (2 - i)^2 a^2 + 4i(1 + i)a^2$ : il se simplifie en $-a^2 = (ia)^2$ !",
-          "correction": "\\method Résoudre $(E)$ via son discriminant $\\Delta$.\n\\step{$\\Delta = (2 - i)^2 a^2 - 4i(-(1 + i)a^2) = (3 - 4i - 4 + 4i)a^2 = -a^2 = (ia)^2$.}\n\\step{Les solutions sont $z_1 = \\dfrac{-(2 - i)a + ia}{2i} = \\dfrac{(-1 + i)a}{i} = (1 + i)a$ et $z_2 = \\dfrac{-(2 - i)a - ia}{2i} = \\dfrac{-2a}{2i} = ia$.}\n\\conclusion $z_1 = (1 + i)a$ et $z_2 = ia$."
+          "hint": "Calculez le discriminant $\\Delta = (2 - i)^2 a^2 + 4i(1 + i)a^2$ : il se simplifie en $-a^2 = (ia)^2$ !"
         },
         {
           "id": "qa2",
@@ -126,16 +118,14 @@
               "content": "Vérifier que $z_1 z_2 = a^2(i - 1)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Multipliez $z_1 = (1 + i)a$ par $z_2 = ia$ (ou utilisez le produit des racines $\\dfrac{-(1+i)a^2}{i}$).",
-              "correction": "\\method Calculer le produit $z_1 z_2$.\n\\step{$z_1 z_2 = (1 + i)a \\cdot (ia) = a^2(i + i^2) = a^2(i - 1)$.}\n\\conclusion $z_1 z_2 = a^2(i - 1)$."
+              "hint": "Multipliez $z_1 = (1 + i)a$ par $z_2 = ia$ (ou utilisez le produit des racines $\\dfrac{-(1+i)a^2}{i}$)."
             },
             {
               "id": "2b",
               "content": "Montrer que $z_1 z_2 \\in \\mathbb{R} \\iff \\arg(a) \\equiv -\\dfrac{3\\pi}{8} \\pmod{\\dfrac{\\pi}{2}}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Comme $z_1 z_2 \\neq 0$, $z_1 z_2 \\in \\mathbb{R} \\iff \\arg(z_1 z_2) \\equiv 0 \\pmod{\\pi}$ ; utilisez $\\arg(i - 1) \\equiv \\dfrac{3\\pi}{4} \\pmod{2\\pi}$.",
-              "correction": "\\method Traduire $z_1 z_2 \\in \\mathbb{R}^*$ par une congruence sur son argument.\n\\step{Comme $a \\neq 0$, $z_1 z_2 \\neq 0$, donc $z_1 z_2 \\in \\mathbb{R} \\iff \\arg(z_1 z_2) \\equiv 0 \\pmod{\\pi}$.}\n\\step{Or $\\arg(i - 1) \\equiv \\frac{3\\pi}{4} \\pmod{2\\pi}$, donc $2\\arg(a) + \\frac{3\\pi}{4} \\equiv 0 \\pmod{\\pi} \\iff 2\\arg(a) \\equiv -\\frac{3\\pi}{4} \\pmod{\\pi}$.}\n\\conclusion $z_1 z_2 \\in \\mathbb{R} \\iff \\arg(a) \\equiv -\\dfrac{3\\pi}{8} \\pmod{\\dfrac{\\pi}{2}}$."
+              "hint": "Comme $z_1 z_2 \\neq 0$, $z_1 z_2 \\in \\mathbb{R} \\iff \\arg(z_1 z_2) \\equiv 0 \\pmod{\\pi}$ ; utilisez $\\arg(i - 1) \\equiv \\dfrac{3\\pi}{4} \\pmod{2\\pi}$."
             }
           ]
         },
@@ -154,16 +144,14 @@
               "content": "Montrer que $A$, $D$ et $M$ sont alignés $\\iff (ic + 1)z + (ic - 1)\\overline{z} = 2ic$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Traduisez l'alignement de $A(1), D(ic), M(z)$ par $\\dfrac{z - 1}{ic - 1} \\in \\mathbb{R}$, soit $\\dfrac{z - 1}{ic - 1} = \\overline{\\left(\\dfrac{z - 1}{ic - 1}\\right)}$ (notez que $\\overline{ic - 1} = -ic - 1$ car $c \\in \\mathbb{R}$).",
-              "correction": "\\method Exprimer la colinéarité de $\\overrightarrow{AM}$ et $\\overrightarrow{AD}$ par la réalité d'un quotient ($A \\neq D$ car $1 \\neq ic$).\n\\step{$A, D, M$ alignés $\\iff \\dfrac{z - 1}{ic - 1} \\in \\mathbb{R} \\iff \\dfrac{z - 1}{ic - 1} = \\dfrac{\\overline{z} - 1}{-ic - 1}$.}\n\\step{En multipliant en croix : $-(ic + 1)(z - 1) = (ic - 1)(\\overline{z} - 1) \\iff (ic + 1)z + (ic - 1)\\overline{z} = (ic + 1) + (ic - 1) = 2ic$.}\n\\conclusion $A, D, M$ alignés $\\iff (ic + 1)z + (ic - 1)\\overline{z} = 2ic$."
+              "hint": "Traduisez l'alignement de $A(1), D(ic), M(z)$ par $\\dfrac{z - 1}{ic - 1} \\in \\mathbb{R}$, soit $\\dfrac{z - 1}{ic - 1} = \\overline{\\left(\\dfrac{z - 1}{ic - 1}\\right)}$ (notez que $\\overline{ic - 1} = -ic - 1$ car $c \\in \\mathbb{R}$)."
             },
             {
               "id": "1b",
               "content": "Montrer que $(AD) \\perp (OM) \\iff (ic + 1)z - (ic - 1)\\overline{z} = 0$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Traduisez $(AD) \\perp (OM)$ par $\\dfrac{z}{ic - 1} \\in i\\mathbb{R}$, c'est-à-dire $\\dfrac{z}{ic - 1} = -\\dfrac{\\overline{z}}{-ic - 1}$.",
-              "correction": "\\method Traduire l'orthogonalité de $\\overrightarrow{OM}$ ($z \\neq 0$) et $\\overrightarrow{AD}$ par un quotient imaginaire pur.\n\\step{$(AD) \\perp (OM) \\iff \\dfrac{z}{ic - 1} \\in i\\mathbb{R} \\iff \\dfrac{z}{ic - 1} = -\\dfrac{\\overline{z}}{-ic - 1}$.}\n\\step{Par produit en croix : $-(ic + 1)z = -(ic - 1)\\overline{z} \\iff (ic + 1)z - (ic - 1)\\overline{z} = 0$.}\n\\conclusion $(AD) \\perp (OM) \\iff (ic + 1)z - (ic - 1)\\overline{z} = 0$."
+              "hint": "Traduisez $(AD) \\perp (OM)$ par $\\dfrac{z}{ic - 1} \\in i\\mathbb{R}$, c'est-à-dire $\\dfrac{z}{ic - 1} = -\\dfrac{\\overline{z}}{-ic - 1}$."
             }
           ]
         },
@@ -176,16 +164,14 @@
               "content": "Montrer que $h - (1 + i) = \\dfrac{i}{c}(h - c)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Comme $H \\in (AD)$ et $(OH) \\perp (AD)$ (notez $H \\neq O$ car $c \\neq 0$), additionnez les deux relations de 1a et 1b pour $z = h$ afin d'obtenir $h = \\dfrac{ic}{1 + ic}$.",
-              "correction": "\\method Déterminer $h$ en combinant 1a et 1b, puis comparer $h - (1 + i)$ et $\\frac{i}{c}(h - c)$.\n\\step{Comme $c \\neq 0$, $O \\notin (AD)$, donc $h \\neq 0$. Puisque $H \\in (AD)$ et $(OH) \\perp (AD)$, $h$ vérifie les deux équations de 1a et 1b. En les additionnant : $2(ic + 1)h = 2ic \\implies h = \\dfrac{ic}{1 + ic}$.}\n\\step{$h - (1 + i) = \\dfrac{ic - (1 + i)(1 + ic)}{1 + ic} = \\dfrac{c - 1 - i}{1 + ic}$, et $\\dfrac{i}{c}(h - c) = \\dfrac{i}{c}\\left(\\dfrac{ic - c - ic^2}{1 + ic}\\right) = \\dfrac{i(i - 1 - ic)}{1 + ic} = \\dfrac{-1 - i + c}{1 + ic}$.}\n\\conclusion $h - (1 + i) = \\dfrac{i}{c}(h - c)$."
+              "hint": "Comme $H \\in (AD)$ et $(OH) \\perp (AD)$ (notez $H \\neq O$ car $c \\neq 0$), additionnez les deux relations de 1a et 1b pour $z = h$ afin d'obtenir $h = \\dfrac{ic}{1 + ic}$."
             },
             {
               "id": "2b",
               "content": "En déduire que $(CH) \\perp (BH)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Écrivez $\\dfrac{h - (1 + i)}{h - c} = \\dfrac{i}{c} \\in i\\mathbb{R}^*$ (après avoir vérifié $h \\neq c$ car $h \\notin \\mathbb{R}$ ou $|1 + ic|^2 \\neq \\dots$).",
-              "correction": "\\method Interpréter géométriquement le rapport $\\dfrac{z_H - z_B}{z_H - z_C} = \\dfrac{i}{c}$.\n\\step{On a $h - c = \\dfrac{c(-1 + i - ic)}{1 + ic} \\neq 0$ (car $c \\in \\mathbb{R}^*$ donc $\\operatorname{Im}(-1 + i - ic) = 1 - c$ et $\\operatorname{Re} = -1 \\neq 0$), donc $H \\neq C$ et $H \\neq B$.}\n\\step{D'après 2a, $\\dfrac{z_H - z_B}{z_H - z_C} = \\dfrac{i}{c} \\in i\\mathbb{R}^*$, d'où $\\left(\\overrightarrow{CH}, \\overrightarrow{BH}\\right) \\equiv \\pm\\dfrac{\\pi}{2} \\pmod{2\\pi}$.}\n\\conclusion Les droites $(CH)$ et $(BH)$ sont perpendiculaires."
+              "hint": "Écrivez $\\dfrac{h - (1 + i)}{h - c} = \\dfrac{i}{c} \\in i\\mathbb{R}^*$ (après avoir vérifié $h \\neq c$ car $h \\notin \\mathbb{R}$ ou $|1 + ic|^2 \\neq \\dots$)."
             }
           ]
         }
@@ -209,16 +195,14 @@
               "content": "Déterminer le $\\operatorname{pgcd}(143, 195)$, puis déduire que $(E)$ admet des solutions dans $\\mathbb{Z}^2$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez l'algorithme d'Euclide sur $195$ et $143$ ($195 = 1 \\times 143 + 52$, $143 = 2 \\times 52 + 39$, ...) puis vérifiez que le $\\operatorname{pgcd}$ divise $52$.",
-              "correction": "\\method Appliquer l'algorithme d'Euclide puis la condition d'existence de solutions d'une équation diophantienne.\n\\step{$195 = 1 \\times 143 + 52$, $143 = 2 \\times 52 + 39$, $52 = 1 \\times 39 + 13$, $39 = 3 \\times 13 + 0$, donc $\\operatorname{pgcd}(143, 195) = 13$.}\n\\step{Comme $13$ divise $52$ ($52 = 4 \\times 13$), l'équation $(E)$ admet des solutions dans $\\mathbb{Z}^2$.}\n\\conclusion $\\operatorname{pgcd}(143, 195) = 13$ et $(E)$ admet des solutions dans $\\mathbb{Z}^2$."
+              "hint": "Utilisez l'algorithme d'Euclide sur $195$ et $143$ ($195 = 1 \\times 143 + 52$, $143 = 2 \\times 52 + 39$, ...) puis vérifiez que le $\\operatorname{pgcd}$ divise $52$."
             },
             {
               "id": "1b",
               "content": "Sachant que $(-1, -1)$ est une solution particulière de $(E)$, résoudre $(E)$ dans $\\mathbb{Z}^2$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Divisez par $13$ pour obtenir $11(x + 1) = 15(y + 1)$, puis appliquez le théorème de Gauss avec $11 \\land 15 = 1$.",
-              "correction": "\\method Simplifier par $13$, utiliser la solution particulière $(-1, -1)$ et appliquer le théorème de Gauss.\n\\step{$(E) \\iff 11x - 15y = 4$. Or $11(-1) - 15(-1) = 4$, donc $11(x + 1) = 15(y + 1)$.}\n\\step{Par Gauss avec $11 \\land 15 = 1$, $15 \\mid (x + 1)$, soit $x = 15k - 1$ ($k \\in \\mathbb{Z}$), d'où $y = 11k - 1$. Réciproquement, tout couple $(15k - 1, 11k - 1)$ vérifie $(E)$.}\n\\conclusion $S = \\{(15k - 1,\\; 11k - 1) \\mid k \\in \\mathbb{Z}\\}$."
+              "hint": "Divisez par $13$ pour obtenir $11(x + 1) = 15(y + 1)$, puis appliquez le théorème de Gauss avec $11 \\land 15 = 1$."
             }
           ]
         },
@@ -227,8 +211,7 @@
           "content": "Soit $n \\in \\mathbb{N}^*$ premier avec $5$. Montrer que pour tout $k \\in \\mathbb{N}$, $n^{4k} \\equiv 1 \\pmod{5}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Appliquez le petit théorème de Fermat à $n$ et au nombre premier $p = 5$, puis élevez à la puissance $k$.",
-          "correction": "\\method Appliquer le petit théorème de Fermat avec $p = 5$.\n\\step{Comme $5$ est premier et $n \\land 5 = 1$, le petit théorème de Fermat donne $n^4 \\equiv 1 \\pmod{5}$.}\n\\step{En élevant à la puissance $k \\in \\mathbb{N}$, on obtient $n^{4k} = (n^4)^k \\equiv 1^k = 1 \\pmod{5}$.}\n\\conclusion Pour tout $k \\in \\mathbb{N}$, $n^{4k} \\equiv 1 \\pmod{5}$."
+          "hint": "Appliquez le petit théorème de Fermat à $n$ et au nombre premier $p = 5$, puis élevez à la puissance $k$."
         },
         {
           "id": "q3",
@@ -239,16 +222,14 @@
               "content": "Montrer que pour tout $n \\in \\mathbb{N}^*$, $n^x \\equiv n^y \\pmod{5}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Supposant par symétrie $x \\ge y$, écrivez $x = y + 4k$ ($k \\in \\mathbb{N}$) et distinguez selon que $5$ divise $n$ ou non.",
-              "correction": "\\method Écrire $x = y + 4k$ (quitte à échanger $x$ et $y$) et distinguer deux cas sur $n \\pmod{5}$.\n\\step{Quitte à supposer $x \\ge y$, posons $x = y + 4k$ avec $k \\in \\mathbb{N}$.}\n\\step{Si $5 \\mid n$, comme $x, y \\ge 1$, $n^x \\equiv 0 \\equiv n^y \\pmod{5}$. Sinon $n \\land 5 = 1$, donc d'après 2 : $n^x = n^y \\cdot n^{4k} \\equiv n^y \\cdot 1 = n^y \\pmod{5}$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}^*$, $n^x \\equiv n^y \\pmod{5}$."
+              "hint": "Supposant par symétrie $x \\ge y$, écrivez $x = y + 4k$ ($k \\in \\mathbb{N}$) et distinguez selon que $5$ divise $n$ ou non."
             },
             {
               "id": "3b",
               "content": "En déduire que pour tout $n \\in \\mathbb{N}^*$, $n^x \\equiv n^y \\pmod{10}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Observez que $n^x$ et $n^y$ ont toujours la même parité (donc $n^x \\equiv n^y \\pmod{2}$), et combinez avec $n^x \\equiv n^y \\pmod{5}$ puisque $2 \\land 5 = 1$.",
-              "correction": "\\method Combiner les congruences modulo $2$ et modulo $5$.\n\\step{Comme $x, y \\in \\mathbb{N}^*$, $n^x \\equiv n \\equiv n^y \\pmod{2}$, donc $2 \\mid (n^x - n^y)$.}\n\\step{D'après 3a, $5 \\mid (n^x - n^y)$. Comme $2 \\land 5 = 1$, le corollaire de Gauss assure que $10 \\mid (n^x - n^y)$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}^*$, $n^x \\equiv n^y \\pmod{10}$."
+              "hint": "Observez que $n^x$ et $n^y$ ont toujours la même parité (donc $n^x \\equiv n^y \\pmod{2}$), et combinez avec $n^x \\equiv n^y \\pmod{5}$ puisque $2 \\land 5 = 1$."
             }
           ]
         },
@@ -257,8 +238,7 @@
           "content": "Soient $x, y \\in \\mathbb{N}^*$ tels que $(x, y)$ soit solution de $(E)$. Montrer que pour tout $n \\in \\mathbb{N}^*$, $n^x$ et $n^y$ ont le même chiffre des unités dans le système décimal.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "D'après 1b, $x - y = 4k$, donc $x \\equiv y \\pmod{4}$, puis appliquez 3b.",
-          "correction": "\\method Vérifier $x \\equiv y \\pmod{4}$ à partir de 1b puis conclure via 3b.\n\\step{D'après 1b, il existe $k \\in \\mathbb{Z}$ tel que $x = 15k - 1$ et $y = 11k - 1$, d'où $x - y = 4k$, soit $x \\equiv y \\pmod{4}$.}\n\\step{D'après 3b, $n^x \\equiv n^y \\pmod{10}$, ils ont donc le même reste modulo $10$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}^*$, $n^x$ et $n^y$ ont le même chiffre des unités en base $10$."
+          "hint": "D'après 1b, $x - y = 4k$, donc $x \\equiv y \\pmod{4}$, puis appliquez 3b."
         }
       ]
     },
@@ -279,8 +259,7 @@
           "content": "Calculer $\\lim_{x \\to -\\infty} f_n(x)$ et $\\lim_{x \\to +\\infty} f_n(x)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "En $-\\infty$, factorisez $e^{-x}$ ($f_n(x) = e^{-x}\\left(xe^x + \\frac{1}{n}\\right)$) et utilisez $\\lim_{x \\to -\\infty} xe^x = 0$.",
-          "correction": "\\method Lever l'indétermination en $-\\infty$ par factorisation de $e^{-x}$.\n\\step{En $-\\infty$ : $f_n(x) = e^{-x}\\left(xe^x + \\dfrac{1}{n}\\right)$. Comme $\\lim_{x\\to -\\infty} xe^x = 0$ et $\\lim_{x\\to -\\infty} e^{-x} = +\\infty$, on obtient $\\lim_{x\\to -\\infty} f_n(x) = +\\infty$.}\n\\step{En $+\\infty$ : $\\lim_{x\\to +\\infty} x = +\\infty$ et $\\lim_{x\\to +\\infty} \\dfrac{e^{-x}}{n} = 0$, donc $\\lim_{x\\to +\\infty} f_n(x) = +\\infty$.}\n\\conclusion $\\lim_{x \\to -\\infty} f_n(x) = +\\infty$ et $\\lim_{x \\to +\\infty} f_n(x) = +\\infty$."
+          "hint": "En $-\\infty$, factorisez $e^{-x}$ ($f_n(x) = e^{-x}\\left(xe^x + \\frac{1}{n}\\right)$) et utilisez $\\lim_{x \\to -\\infty} xe^x = 0$."
         },
         {
           "id": "q2",
@@ -291,16 +270,14 @@
               "content": "Étudier la branche infinie de $(C_n)$ au voisinage de $-\\infty$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $\\lim_{x \\to -\\infty} \\dfrac{f_n(x)}{x} = \\lim_{x \\to -\\infty} \\left(1 + \\dfrac{e^{-x}}{nx}\\right)$.",
-              "correction": "\\method Calculer $\\lim_{x \\to -\\infty} \\dfrac{f_n(x)}{x}$.\n\\step{$\\dfrac{f_n(x)}{x} = 1 + \\dfrac{e^{-x}}{nx}$. Quand $x \\to -\\infty$, $\\dfrac{e^{-x}}{x} = -\\dfrac{e^{-x}}{-x} \\to -\\infty$, donc $\\lim_{x \\to -\\infty} \\dfrac{f_n(x)}{x} = -\\infty$.}\n\\conclusion $(C_n)$ admet une branche parabolique de direction l'axe des ordonnées $(Oy)$ au voisinage de $-\\infty$."
+              "hint": "Calculez $\\lim_{x \\to -\\infty} \\dfrac{f_n(x)}{x} = \\lim_{x \\to -\\infty} \\left(1 + \\dfrac{e^{-x}}{nx}\\right)$."
             },
             {
               "id": "2b",
               "content": "Montrer que $(D) : y = x$ est asymptote oblique à $(C_n)$ en $+\\infty$, puis déterminer la position relative de $(C_n)$ et $(D)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Étudiez $\\lim_{x \\to +\\infty} (f_n(x) - x) = \\lim_{x \\to +\\infty} \\dfrac{e^{-x}}{n}$ et le signe de $f_n(x) - x$.",
-              "correction": "\\method Calculer $\\lim_{x \\to +\\infty} (f_n(x) - x)$ et étudier son signe.\n\\step{$f_n(x) - x = \\dfrac{e^{-x}}{n} \\xrightarrow[x \\to +\\infty]{} 0$, donc $(D) : y = x$ est asymptote oblique à $(C_n)$ en $+\\infty$.}\n\\step{Pour tout $x \\in \\mathbb{R}$, $\\dfrac{e^{-x}}{n} > 0$, donc $(C_n)$ est strictement au-dessus de $(D)$ sur $\\mathbb{R}$.}\n\\conclusion $(D) : y = x$ est asymptote oblique à $(C_n)$ en $+\\infty$ et $(C_n)$ est toujours au-dessus de $(D)$."
+              "hint": "Étudiez $\\lim_{x \\to +\\infty} (f_n(x) - x) = \\lim_{x \\to +\\infty} \\dfrac{e^{-x}}{n}$ et le signe de $f_n(x) - x$."
             }
           ]
         },
@@ -309,16 +286,14 @@
           "content": "Étudier les variations de $f_n$ et dresser son tableau de variations.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Dérivez $f_n$ : $f_n'(x) = 1 - \\dfrac{e^{-x}}{n}$ s'annule et change de signe en $x = -\\ln n$.",
-          "correction": "\\method Dériver $f_n$ sur $\\mathbb{R}$ et résoudre $f_n'(x) > 0$.\n\\step{$f_n'(x) = 1 - \\dfrac{e^{-x}}{n}$. On a $f_n'(x) > 0 \\iff e^{-x} < n \\iff -x < \\ln n \\iff x > -\\ln n$.}\n\\step{Le minimum vaut $f_n(-\\ln n) = -\\ln n + \\dfrac{e^{\\ln n}}{n} = 1 - \\ln n$.}\n$$\\begin{array}{c|ccccc} x & -\\infty & & -\\ln n & & +\\infty \\\\ \\hline f_n'(x) & & - & 0 & + & \\\\ \\hline f_n(x) & +\\infty & \\searrow & 1 - \\ln n & \\nearrow & +\\infty \\end{array}$$\n\\conclusion $f_n$ décroît sur $]-\\infty, -\\ln n]$ et croît sur $[-\\ln n, +\\infty[$."
+          "hint": "Dérivez $f_n$ : $f_n'(x) = 1 - \\dfrac{e^{-x}}{n}$ s'annule et change de signe en $x = -\\ln n$."
         },
         {
           "id": "q4",
           "content": "Construire $(C_3)$ (on prendra $f_3(-0{,}6) \\approx 0$, $f_3(-1{,}5) \\approx 0$ et $\\ln 3 \\approx 1{,}1$).",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Placez le minimum $(-\\ln 3, 1 - \\ln 3) \\approx (-1{,}1\\,;\\, -0{,}1)$, les zéros approchés $-1{,}5$ et $-0{,}6$, l'ordonnée à l'origine $\\frac{1}{3}$, l'asymptote $y = x$ et la branche parabolique suivant $(Oy)$.",
-          "correction": "\\method Exploiter l'étude complète pour $n = 3$.\n\\step{Minimum en $(-\\ln 3, 1 - \\ln 3) \\approx (-1{,}1\\,;\\, -0{,}1)$, intersections avec $(Ox)$ vers $-1{,}5$ et $-0{,}6$, $(C_3)$ au-dessus de $(D) : y = x$ et convexe car $f_3''(x) = \\frac{e^{-x}}{3} > 0$.}\n\\conclusion Tracé conforme de $(C_3)$ avec son asymptote $(D) : y = x$."
+          "hint": "Placez le minimum $(-\\ln 3, 1 - \\ln 3) \\approx (-1{,}1\\,;\\, -0{,}1)$, les zéros approchés $-1{,}5$ et $-0{,}6$, l'ordonnée à l'origine $\\frac{1}{3}$, l'asymptote $y = x$ et la branche parabolique suivant $(Oy)$."
         },
         {
           "id": "q5",
@@ -329,24 +304,21 @@
               "content": "Montrer que pour $n \\ge 3$, $\\dfrac{e}{n} < \\ln n$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Comparez les deux quantités à $1$ sachant que $n \\ge 3 > e$.",
-              "correction": "\\method Encadrer chacun des deux termes par $1$ pour $n \\ge 3 > e$.\n\\step{Pour $n \\ge 3 > e$, on a $\\dfrac{e}{n} < 1$ et $\\ln n > \\ln e = 1$, d'où $\\dfrac{e}{n} < 1 < \\ln n$.}\n\\conclusion Pour tout $n \\ge 3$, $\\dfrac{e}{n} < \\ln n$."
+              "hint": "Comparez les deux quantités à $1$ sachant que $n \\ge 3 > e$."
             },
             {
               "id": "5b",
               "content": "Montrer que pour $n \\ge 3$, l'équation $f_n(x) = 0$ admet exactement deux solutions $x_n$ et $y_n$ telles que $x_n \\le -\\ln n$ et $-\\dfrac{e}{n} \\le y_n \\le 0$.",
               "bareme": 1,
               "points": 1,
-              "hint": "Utilisez la stricte monotonie de $f_n$ sur $]-\\infty, -\\ln n]$ et sur $[-\\ln n, 0]$ (avec $f_n(-\\ln n) = 1 - \\ln n < 0$), puis évaluez $f_n\\left(-\\dfrac{e}{n}\\right) = \\dfrac{e^{e/n} - e}{n} < 0$ et $f_n(0) = \\dfrac{1}{n} > 0$.",
-              "correction": "\\method Appliquer le théorème de la bijection sur chaque intervalle de monotonie.\n\\step{Pour $n \\ge 3 > e$, $f_n(-\\ln n) = 1 - \\ln n < 0$. Sur $]-\\infty, -\\ln n]$, $f_n$ décroît strictement de $+\\infty$ à $1 - \\ln n < 0$ : unique solution $x_n < -\\ln n$.}\n\\step{Sur $[-\\ln n, +\\infty[$, $f_n$ croît strictement de $1 - \\ln n < 0$ à $+\\infty$ : unique solution $y_n > -\\ln n$.}\n\\step{D'après 5a, $-\\ln n < -\\frac{e}{n} < 0$. Or $f_n\\left(-\\dfrac{e}{n}\\right) = \\dfrac{e^{e/n} - e}{n} < 0$ (car $\\frac{e}{n} < 1$) et $f_n(0) = \\dfrac{1}{n} > 0$, donc $-\\dfrac{e}{n} < y_n < 0$.}\n\\conclusion L'équation $f_n(x) = 0$ admet exactement deux solutions $x_n \\le -\\ln n$ et $-\\dfrac{e}{n} \\le y_n \\le 0$."
+              "hint": "Utilisez la stricte monotonie de $f_n$ sur $]-\\infty, -\\ln n]$ et sur $[-\\ln n, 0]$ (avec $f_n(-\\ln n) = 1 - \\ln n < 0$), puis évaluez $f_n\\left(-\\dfrac{e}{n}\\right) = \\dfrac{e^{e/n} - e}{n} < 0$ et $f_n(0) = \\dfrac{1}{n} > 0$."
             },
             {
               "id": "5c",
               "content": "Calculer $\\lim_{n \\to +\\infty} x_n$ et $\\lim_{n \\to +\\infty} y_n$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez les encadrements $x_n \\le -\\ln n$ et $-\\dfrac{e}{n} \\le y_n \\le 0$ obtenus en 5b.",
-              "correction": "\\method Appliquer les théorèmes de comparaison et d'encadrement aux inégalités de 5b.\n\\step{Comme $x_n \\le -\\ln n$ et $\\lim_{n\\to +\\infty} (-\\ln n) = -\\infty$, on a $\\lim_{n\\to +\\infty} x_n = -\\infty$.}\n\\step{Comme $-\\dfrac{e}{n} \\le y_n \\le 0$ et $\\lim_{n\\to +\\infty} \\left(-\\dfrac{e}{n}\\right) = 0$, le théorème des gendarmes donne $\\lim_{n\\to +\\infty} y_n = 0$.}\n\\conclusion $\\lim_{n \\to +\\infty} x_n = -\\infty$ et $\\lim_{n \\to +\\infty} y_n = 0$."
+              "hint": "Utilisez les encadrements $x_n \\le -\\ln n$ et $-\\dfrac{e}{n} \\le y_n \\le 0$ obtenus en 5b."
             }
           ]
         },
@@ -359,24 +331,21 @@
               "content": "Montrer que $g$ est continue à droite en $0$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez la limite usuelle $\\lim_{x \\to 0^+} x \\ln x = 0$.",
-              "correction": "\\method Calculer $\\lim_{x \\to 0^+} g(x)$.\n\\step{$\\lim_{x \\to 0^+} (-1 - x\\ln x) = -1 - 0 = -1 = g(0)$.}\n\\conclusion $g$ est continue à droite en $0$."
+              "hint": "Utilisez la limite usuelle $\\lim_{x \\to 0^+} x \\ln x = 0$."
             },
             {
               "id": "6b",
               "content": "Vérifier que pour $n \\ge 3$, $g\\left(-\\dfrac{1}{x_n}\\right) = \\dfrac{\\ln n}{x_n}$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "De $x_n + \\dfrac{e^{-x_n}}{n} = 0$, tirez $e^{-x_n} = -n x_n$, passez au logarithme pour obtenir $-x_n = \\ln n + \\ln(-x_n)$ et divisez par $x_n$.",
-              "correction": "\\method Traduire $f_n(x_n) = 0$ à l'aide du logarithme népérien.\n\\step{Comme $x_n < 0$ et $f_n(x_n) = 0$, on a $e^{-x_n} = -n x_n > 0$, soit $-x_n = \\ln n + \\ln(-x_n)$.}\n\\step{En divisant par $x_n$ : $-1 = \\dfrac{\\ln n}{x_n} + \\dfrac{\\ln(-x_n)}{x_n} = \\dfrac{\\ln n}{x_n} - \\dfrac{1}{x_n}\\ln\\left(-\\dfrac{1}{x_n}\\right)$, d'où $\\dfrac{\\ln n}{x_n} = -1 - \\left(-\\dfrac{1}{x_n}\\right)\\ln\\left(-\\dfrac{1}{x_n}\\right) = g\\left(-\\dfrac{1}{x_n}\\right)$.}\n\\conclusion Pour tout $n \\ge 3$, $g\\left(-\\dfrac{1}{x_n}\\right) = \\dfrac{\\ln n}{x_n}$."
+              "hint": "De $x_n + \\dfrac{e^{-x_n}}{n} = 0$, tirez $e^{-x_n} = -n x_n$, passez au logarithme pour obtenir $-x_n = \\ln n + \\ln(-x_n)$ et divisez par $x_n$."
             },
             {
               "id": "6c",
               "content": "En déduire $\\lim_{n \\to +\\infty} \\dfrac{\\ln n}{x_n}$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez $\\lim_{n \\to +\\infty} \\left(-\\dfrac{1}{x_n}\\right) = 0^+$ (5c) et la continuité de $g$ à droite en $0$ (6a).",
-              "correction": "\\method Composer les limites via 5c, 6a et 6b.\n\\step{Comme $\\lim_{n\\to +\\infty} x_n = -\\infty$, $\\lim_{n\\to +\\infty} \\left(-\\dfrac{1}{x_n}\\right) = 0^+$, et par continuité de $g$ en $0^+$, $\\lim_{n\\to +\\infty} g\\left(-\\dfrac{1}{x_n}\\right) = g(0) = -1$.}\n\\conclusion $\\lim_{n \\to +\\infty} \\dfrac{\\ln n}{x_n} = -1$."
+              "hint": "Utilisez $\\lim_{n \\to +\\infty} \\left(-\\dfrac{1}{x_n}\\right) = 0^+$ (5c) et la continuité de $g$ à droite en $0$ (6a)."
             }
           ]
         }
@@ -399,8 +368,7 @@
           "content": "Soit $x \\in [0, 1]$. Montrer que pour tout $t \\in [0, x]$, $\\dfrac{1}{1 + 2x} \\le \\dfrac{1}{1 + 2t} \\le 1$.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "Partez de $0 \\le t \\le x$, multipliez par $2$, ajoutez $1$, puis passez aux inverses.",
-          "correction": "\\method Encadrer $1 + 2t$ sur $[0, x]$ puis passer à l'inverse.\n\\step{Pour $0 \\le t \\le x$, $1 \\le 1 + 2t \\le 1 + 2x$, d'où $\\dfrac{1}{1 + 2x} \\le \\dfrac{1}{1 + 2t} \\le 1$.}\n\\conclusion L'encadrement est démontré pour tout $t \\in [0, x]$."
+          "hint": "Partez de $0 \\le t \\le x$, multipliez par $2$, ajoutez $1$, puis passez aux inverses."
         },
         {
           "id": "q2",
@@ -411,16 +379,14 @@
               "content": "Montrer que $F(x) = \\dfrac{2}{x^2} \\displaystyle\\int_0^x \\dfrac{t}{1 + 2t} \\, dt$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Décomposez $\\dfrac{t}{1 + 2t} = \\dfrac{1}{2} - \\dfrac{1}{2(1 + 2t)}$ avant d'intégrer de $0$ à $x$.",
-              "correction": "\\method Décomposer la fraction rationnelle $\\dfrac{t}{1 + 2t}$ et intégrer.\n\\step{$\\dfrac{t}{1 + 2t} = \\dfrac{1}{2} - \\dfrac{1}{2(1 + 2t)} \\implies \\int_0^x \\dfrac{t}{1 + 2t}\\,dt = \\left[\\dfrac{t}{2} - \\dfrac{1}{4}\\ln(1 + 2t)\\right]_0^x = \\dfrac{x}{2} - \\dfrac{\\ln(1 + 2x)}{4}$.}\n\\step{En multipliant par $\\dfrac{2}{x^2}$, on obtient $\\dfrac{1}{x} - \\dfrac{\\ln(1 + 2x)}{2x^2} = F(x)$.}\n\\conclusion Pour tout $x \\in ]0, 1]$, $F(x) = \\dfrac{2}{x^2} \\displaystyle\\int_0^x \\dfrac{t}{1 + 2t}\\,dt$."
+              "hint": "Décomposez $\\dfrac{t}{1 + 2t} = \\dfrac{1}{2} - \\dfrac{1}{2(1 + 2t)}$ avant d'intégrer de $0$ à $x$."
             },
             {
               "id": "2b",
               "content": "Montrer que $\\dfrac{1}{1 + 2x} \\le F(x) \\le 1$ et en déduire que $F$ est continue à droite en $0$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Multipliez l'encadrement de 1 par $t \\ge 0$, intégrez sur $[0, x]$ et multipliez par $\\dfrac{2}{x^2}$ ; appliquez ensuite les gendarmes en $0^+$.",
-              "correction": "\\method Intégrer l'inégalité 1 multipliée par $t$ sur $[0, x]$ puis utiliser le théorème des gendarmes.\n\\step{Pour $t \\in [0, x]$, $\\dfrac{t}{1 + 2x} \\le \\dfrac{t}{1 + 2t} \\le t$. En intégrant de $0$ à $x$ : $\\dfrac{x^2}{2(1 + 2x)} \\le \\int_0^x \\dfrac{t}{1 + 2t}\\,dt \\le \\dfrac{x^2}{2}$.}\n\\step{En multipliant par $\\dfrac{2}{x^2} > 0$, on a $\\dfrac{1}{1 + 2x} \\le F(x) \\le 1$. Comme $\\lim_{x\\to 0^+} \\dfrac{1}{1 + 2x} = 1$, $\\lim_{x\\to 0^+} F(x) = 1 = F(0)$.}\n\\conclusion $\\dfrac{1}{1 + 2x} \\le F(x) \\le 1$ et $F$ est continue à droite en $0$."
+              "hint": "Multipliez l'encadrement de 1 par $t \\ge 0$, intégrez sur $[0, x]$ et multipliez par $\\dfrac{2}{x^2}$ ; appliquez ensuite les gendarmes en $0^+$."
             }
           ]
         },
@@ -429,8 +395,7 @@
           "content": "Par intégration par parties, montrer que pour tout $x \\in ]0, 1]$ :\n$$2\\int_0^x \\frac{t}{1 + 2t} \\, dt = \\frac{x^2}{1 + 2x} + 2\\int_0^x \\left(\\frac{t}{1 + 2t}\\right)^2 dt$$",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Posez $u'(t) = 2t \\implies u(t) = t^2$ et $v(t) = \\dfrac{1}{1 + 2t} \\implies v'(t) = \\dfrac{-2}{(1 + 2t)^2}$.",
-          "correction": "\\method Intégrer par parties $2\\int_0^x t \\cdot \\dfrac{1}{1 + 2t}\\,dt$ sur $[0, x]$.\n\\step{Posons $u'(t) = 2t \\implies u(t) = t^2$ et $v(t) = \\dfrac{1}{1 + 2t} \\implies v'(t) = \\dfrac{-2}{(1 + 2t)^2}$.}\n\\step{$2\\int_0^x \\dfrac{t}{1 + 2t}\\,dt = \\left[\\dfrac{t^2}{1 + 2t}\\right]_0^x - \\int_0^x \\dfrac{-2t^2}{(1 + 2t)^2}\\,dt = \\dfrac{x^2}{1 + 2x} + 2\\int_0^x \\left(\\dfrac{t}{1 + 2t}\\right)^2 dt$.}\n\\conclusion L'égalité est démontrée pour tout $x \\in ]0, 1]$."
+          "hint": "Posez $u'(t) = 2t \\implies u(t) = t^2$ et $v(t) = \\dfrac{1}{1 + 2t} \\implies v'(t) = \\dfrac{-2}{(1 + 2t)^2}$."
         },
         {
           "id": "q4",
@@ -441,32 +406,28 @@
               "content": "Montrer que $F'(x) = -\\dfrac{4}{x^3} \\displaystyle\\int_0^x \\left(\\dfrac{t}{1 + 2t}\\right)^2 dt$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez $F(x) = \\dfrac{2}{x^2}\\displaystyle\\int_0^x \\dfrac{t}{1 + 2t}\\,dt$ comme un produit, puis substituez $2\\displaystyle\\int_0^x \\dfrac{t}{1 + 2t}\\,dt$ grâce à la question 3.",
-              "correction": "\\method Dériver $F$ sur $]0, 1]$ via 2a et remplacer l'intégrale grâce à 3.\n\\step{$F'(x) = -\\dfrac{4}{x^3}\\int_0^x \\dfrac{t}{1 + 2t}\\,dt + \\dfrac{2}{x^2}\\cdot\\dfrac{x}{1 + 2x} = \\dfrac{2}{x^3}\\left(\\dfrac{x^2}{1 + 2x} - 2\\int_0^x \\dfrac{t}{1 + 2t}\\,dt\\right)$.}\n\\step{D'après 3, $\\dfrac{x^2}{1 + 2x} - 2\\int_0^x \\dfrac{t}{1 + 2t}\\,dt = -2\\int_0^x \\left(\\dfrac{t}{1 + 2t}\\right)^2 dt$, d'où $F'(x) = -\\dfrac{4}{x^3}\\int_0^x \\left(\\dfrac{t}{1 + 2t}\\right)^2 dt$.}\n\\conclusion Formule de $F'(x)$ démontrée pour tout $x \\in ]0, 1]$."
+              "hint": "Dérivez $F(x) = \\dfrac{2}{x^2}\\displaystyle\\int_0^x \\dfrac{t}{1 + 2t}\\,dt$ comme un produit, puis substituez $2\\displaystyle\\int_0^x \\dfrac{t}{1 + 2t}\\,dt$ grâce à la question 3."
             },
             {
               "id": "4b",
               "content": "Montrer que $-\\dfrac{4}{3} \\le F'(x) \\le -\\dfrac{4}{3(1 + 2x)^2}$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Élevez au carré $\\dfrac{t}{1 + 2x} \\le \\dfrac{t}{1 + 2t} \\le t$ sur $[0, x]$, intégrez entre $0$ et $x$, puis multipliez par $-\\dfrac{4}{x^3} < 0$.",
-              "correction": "\\method Encadrer $\\left(\\dfrac{t}{1 + 2t}\\right)^2$ sur $[0, x]$ puis intégrer.\n\\step{D'après 1, $\\dfrac{t^2}{(1 + 2x)^2} \\le \\left(\\dfrac{t}{1 + 2t}\\right)^2 \\le t^2$ sur $[0, x]$. En intégrant de $0$ à $x$ : $\\dfrac{x^3}{3(1 + 2x)^2} \\le \\int_0^x \\left(\\dfrac{t}{1 + 2t}\\right)^2 dt \\le \\dfrac{x^3}{3}$.}\n\\step{En multipliant par $-\\dfrac{4}{x^3} < 0$, les inégalités changent de sens : $-\\dfrac{4}{3} \\le F'(x) \\le -\\dfrac{4}{3(1 + 2x)^2}$.}\n\\conclusion L'encadrement de $F'(x)$ est établi sur $]0, 1]$."
+              "hint": "Élevez au carré $\\dfrac{t}{1 + 2x} \\le \\dfrac{t}{1 + 2t} \\le t$ sur $[0, x]$, intégrez entre $0$ et $x$, puis multipliez par $-\\dfrac{4}{x^3} < 0$."
             },
             {
               "id": "4c",
               "content": "En appliquant le TAF à $F$ sur $[0, x]$, montrer que $-\\dfrac{4}{3} \\le \\dfrac{F(x) - 1}{x} \\le -\\dfrac{4}{3(1 + 2x)^2}$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Le TAF donne $c \\in ]0, x[$ tel que $\\dfrac{F(x) - F(0)}{x} = F'(c)$ ; encadrez $F'(c)$ par 4b puis utilisez $c < x \\implies (1 + 2c)^2 < (1 + 2x)^2$.",
-              "correction": "\\method Appliquer le théorème des accroissements finis à $F$ sur $[0, x]$ (continue sur $[0, x]$ d'après 2b, dérivable sur $]0, x[$).\n\\step{Il existe $c \\in ]0, x[$ tel que $\\dfrac{F(x) - 1}{x} = F'(c)$.}\n\\step{D'après 4b, $-\\dfrac{4}{3} \\le F'(c) \\le -\\dfrac{4}{3(1 + 2c)^2}$. Or $0 < c < x \\implies 0 < 1 + 2c < 1 + 2x \\implies -\\dfrac{4}{3(1 + 2c)^2} \\le -\\dfrac{4}{3(1 + 2x)^2}$.}\n\\conclusion $-\\dfrac{4}{3} \\le \\dfrac{F(x) - 1}{x} \\le -\\dfrac{4}{3(1 + 2x)^2}$ pour tout $x \\in ]0, 1]$."
+              "hint": "Le TAF donne $c \\in ]0, x[$ tel que $\\dfrac{F(x) - F(0)}{x} = F'(c)$ ; encadrez $F'(c)$ par 4b puis utilisez $c < x \\implies (1 + 2c)^2 < (1 + 2x)^2$."
             },
             {
               "id": "4d",
               "content": "En déduire que $F$ est dérivable à droite en $0$ en précisant $F'_d(0)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Faites tendre $x \\to 0^+$ dans l'encadrement 4c et concluez par le théorème des gendarmes.",
-              "correction": "\\method Appliquer le théorème des gendarmes à l'encadrement 4c quand $x \\to 0^+$.\n\\step{$\\lim_{x\\to 0^+} \\left(-\\dfrac{4}{3(1 + 2x)^2}\\right) = -\\dfrac{4}{3}$, donc $\\lim_{x\\to 0^+} \\dfrac{F(x) - F(0)}{x - 0} = -\\dfrac{4}{3}$.}\n\\conclusion $F$ est dérivable à droite en $0$ et $F'_d(0) = -\\dfrac{4}{3}$."
+              "hint": "Faites tendre $x \\to 0^+$ dans l'encadrement 4c et concluez par le théorème des gendarmes."
             }
           ]
         }

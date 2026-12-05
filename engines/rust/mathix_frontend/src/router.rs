@@ -16,7 +16,7 @@ pub enum Route {
     Concours { class_id: String, school_id: String, mode: String, path: Option<String>, theme: Option<String> },
     ExerciseList { class_id: String, chapter_id: String },
     ExerciseDetail { class_id: String, chapter_id: String, ex_path: String },
-    ExamDetail { class_id: String, path: String, theme: Option<String> },
+    ExamDetail { class_id: String, path: String, theme: Option<String>, ex: Option<String> },
     #[cfg(feature = "admin")]
     Admin { tab: String, query: BTreeMap<String, String> },
 }
@@ -150,6 +150,10 @@ pub fn parse_route(
                 .get("theme")
                 .map(|s| s.trim().to_string())
                 .filter(|s| !s.is_empty()),
+            ex: query
+                .get("ex")
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty()),
         },
         _ => Route::Dashboard {
             class_id,
@@ -258,10 +262,22 @@ impl Route {
             Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
                 format!("#/eleve/{class_id}/exercices/{chapter_id}?ex={}", crate::html::url_encode(ex_path))
             }
-            Route::ExamDetail { class_id, path, theme } => match theme.as_deref().filter(|s| !s.is_empty()) {
-                Some(t) => format!("#/eleve/{class_id}/examen/{path}?theme={}", crate::html::url_encode(t)),
-                None => format!("#/eleve/{class_id}/examen/{path}"),
-            },
+            Route::ExamDetail { class_id, path, theme, ex } => {
+                let mut h = format!("#/eleve/{class_id}/examen/{path}");
+                let mut sep = '?';
+                if let Some(t) = theme.as_deref().filter(|s| !s.is_empty()) {
+                    h.push(sep);
+                    h.push_str("theme=");
+                    h.push_str(&crate::html::url_encode(t));
+                    sep = '&';
+                }
+                if let Some(e) = ex.as_deref().filter(|s| !s.is_empty()) {
+                    h.push(sep);
+                    h.push_str("ex=");
+                    h.push_str(&crate::html::url_encode(e));
+                }
+                h
+            }
             #[cfg(feature = "admin")]
             Route::Admin { tab, .. } => format!("#/{tab}"),
         }
@@ -320,6 +336,20 @@ mod tests {
             build_student_href_for_path("data/2eme-bac-sc-math/limites/revisions/rev1.json", "../").as_deref(),
             Some("../#/eleve/2eme-bac-sc-math/revision/limites/data%2F2eme-bac-sc-math%2Flimites%2Frevisions%2Frev1.json")
         );
+    }
+
+    #[test]
+    fn exam_theme_route_keeps_theme_and_exercise() {
+        let r = parse_route("#/eleve/c/examen/data/c/examen/nat_2020_normale.json?theme=suites-numeriques&ex=e2", false, Some("c"), false);
+        match &r {
+            Route::ExamDetail { path, theme, ex, .. } => {
+                assert_eq!(path, "data/c/examen/nat_2020_normale.json");
+                assert_eq!(theme.as_deref(), Some("suites-numeriques"));
+                assert_eq!(ex.as_deref(), Some("e2"));
+            }
+            other => panic!("unexpected route {other:?}"),
+        }
+        assert_eq!(r.canonical_hash(), "#/eleve/c/examen/data/c/examen/nat_2020_normale.json?theme=suites-numeriques&ex=e2");
     }
 
     #[test]

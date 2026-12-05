@@ -27,7 +27,6 @@
               "content": "Montrer que pour tout $n$ de $\\mathbb{N}$, $U_n > 1$",
               "bareme": 0.5,
               "hint": "Procédez par récurrence. Pour l'hérédité, montrez que la différence $U_{n+1} - 1$ est strictement positive en utilisant l'hypothèse de récurrence $U_n > 1$.",
-              "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$.\\n\\step{Initialisation} $U_0 = 2 > 1$.\\n\\step{Hérédité} Soit $n \\in \\mathbb{N}$ tel que $U_n > 1$. Alors $U_{n+1} - 1 = \\dfrac{\\sqrt{2}}{2}U_n + \\dfrac{2 - \\sqrt{2}}{2} - 1 = \\dfrac{\\sqrt{2}}{2}(U_n - 1) > 0$, donc $U_{n+1} > 1$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $U_n > 1$.",
               "points": 0.5
             },
             {
@@ -35,7 +34,6 @@
               "content": "Montrer que pour tout $n$ de $\\mathbb{N}$, $U_{n+1} - U_n = \\dfrac{\\sqrt{2} - 2}{2}(U_n - 1)$ et déduire que la suite $(U_n)$ est décroissante et convergente",
               "bareme": 0.75,
               "hint": "Remplacez $U_{n+1}$ par son expression, puis mettez $\\dfrac{\\sqrt{2} - 2}{2}$ en facteur. Le signe de cette différence dépendra du résultat de la question 1a. Concluez ensuite avec le théorème de la convergence monotone.",
-              "correction": "\\method Exprimer $U_{n+1} - U_n$ en fonction de $U_n - 1$.\\n\\step{Calcul} $U_{n+1} - U_n = \\left(\\dfrac{\\sqrt{2}}{2} - 1\\right)U_n + \\dfrac{2 - \\sqrt{2}}{2} = \\dfrac{\\sqrt{2} - 2}{2}(U_n - 1)$.\\n\\step{Monotonie et convergence} Comme $\\sqrt{2} < 2$ et $U_n - 1 > 0$, on a $U_{n+1} - U_n < 0$, donc $(U_n)$ est décroissante. Comme elle est minorée par $1$, elle est convergente.\\n\\conclusion $U_{n+1} - U_n = \\dfrac{\\sqrt{2} - 2}{2}(U_n - 1)$ et $(U_n)$ est décroissante et convergente.",
               "points": 0.75
             }
           ]
@@ -49,7 +47,6 @@
               "content": "Montrer que $(V_n)$ est une suite géométrique et déterminer sa raison et son premier terme",
               "bareme": 0.5,
               "hint": "Calculez $V_{n+1}$ en remplaçant $U_{n+1}$ par sa définition. Simplifiez l'expression pour faire apparaître la relation $V_{n+1} = q \\times V_n$.",
-              "correction": "\\method Exprimer $V_{n+1}$ en fonction de $V_n$.\\n\\step{Calcul} $V_{n+1} = U_{n+1} - 1 = \\dfrac{\\sqrt{2}}{2}(U_n - 1) = \\dfrac{\\sqrt{2}}{2}V_n$.\\n\\step{Premier terme} $V_0 = U_0 - 1 = 2 - 1 = 1$.\\n\\conclusion $(V_n)$ est géométrique de raison $q = \\dfrac{\\sqrt{2}}{2}$ et de premier terme $V_0 = 1$.",
               "points": 0.5
             },
             {
@@ -57,7 +54,6 @@
               "content": "Écrire $U_n$ en fonction de $n$ puis déduire la limite de la suite $(U_n)$",
               "bareme": 0.5,
               "hint": "Utilisez d'abord la formule explicite $V_n = V_0 \\times q^n$, puis isolez $U_n$. Pour la limite, observez que la raison $q = \\dfrac{\\sqrt{2}}{2}$ est comprise entre $-1$ et $1$.",
-              "correction": "\\method Utiliser $V_n = V_0 q^n$ puis en déduire $U_n$.\\n\\step{Expression de $U_n$} $V_n = \\left(\\dfrac{\\sqrt{2}}{2}\\right)^n$, donc $U_n = 1 + \\left(\\dfrac{\\sqrt{2}}{2}\\right)^n$.\\n\\step{Limite} Comme $-1 < \\dfrac{\\sqrt{2}}{2} < 1$, $\\lim_{n \\to +\\infty} \\left(\\dfrac{\\sqrt{2}}{2}\\right)^n = 0$.\\n\\conclusion $U_n = 1 + \\left(\\dfrac{\\sqrt{2}}{2}\\right)^n$ et $\\lim_{n \\to +\\infty} U_n = 1$.",
               "points": 0.5
             },
             {
@@ -65,7 +61,6 @@
               "content": "Calculer la somme $S = U_0 + U_1 + U_2 + \\dots + U_{2021}$",
               "bareme": 0.25,
               "hint": "Remplacez chaque terme $U_k$ par $V_k + 1$. Séparez ensuite la somme en deux parties : la somme des termes d'une suite géométrique et l'addition répétée de la constante $1$ (attention au nombre de termes).",
-              "correction": "\\method Décomposer $U_k = 1 + V_k$ pour les $2022$ termes ($k$ de $0$ à $2021$).\\n\\step{Calcul} $S = \\displaystyle\\sum_{k=0}^{2021} (1 + V_k) = 2022 + \\dfrac{1 - \\left(\\frac{\\sqrt{2}}{2}\\right)^{2022}}{1 - \\frac{\\sqrt{2}}{2}} = 2022 + \\dfrac{1 - 2^{-1011}}{1 - \\frac{\\sqrt{2}}{2}}$.\\n\\conclusion $S = 2022 + (2 + \\sqrt{2})\\left(1 - \\dfrac{1}{2^{1011}}\\right)$.",
               "points": 0.25
             }
           ]
@@ -90,7 +85,6 @@
               "content": "Calculer la distance $\\Omega A$",
               "bareme": 0.25,
               "hint": "Appliquez la formule classique de la distance entre deux points dans l'espace en utilisant les coordonnées fournies.",
-              "correction": "\\method Calculer la norme du vecteur $\\overrightarrow{\\Omega A}$.\\n\\step{Calcul} $\\overrightarrow{\\Omega A}(1 - 3, -1 - 0, 1 - (-1)) = (-2, -1, 2)$, d'où $\\Omega A = \\sqrt{(-2)^2 + (-1)^2 + 2^2} = \\sqrt{9} = 3$.\\n\\conclusion $\\Omega A = 3$.",
               "points": 0.25
             },
             {
@@ -98,7 +92,6 @@
               "content": "Montrer que la droite $(\\Delta)$ et $(\\Omega A)$ sont perpendiculaires",
               "bareme": 0.5,
               "hint": "Calculez les coordonnées du vecteur $\\overrightarrow{\\Omega A}$, puis vérifiez que son produit scalaire avec le vecteur directeur $\\overrightarrow{u}$ de la droite $(\\Delta)$ est nul.",
-              "correction": "\\method Calculer le produit scalaire $\\overrightarrow{\\Omega A} \\cdot \\overrightarrow{u}$.\\n\\step{Produit scalaire} $\\overrightarrow{\\Omega A}(-2, -1, 2) \\cdot \\overrightarrow{u}(2, -2, 1) = (-2)(2) + (-1)(-2) + 2(1) = -4 + 2 + 2 = 0$.\\n\\conclusion $(\\Delta)$ et $(\\Omega A)$ sont orthogonales et sécantes en $A$, donc perpendiculaires.",
               "points": 0.5
             },
             {
@@ -106,7 +99,6 @@
               "content": "Déduire la position relative de la droite $(\\Delta)$ et la sphère $(S)$",
               "bareme": 0.25,
               "hint": "Comparez la distance trouvée en 1a avec le rayon $R$. Utilisez la conclusion de la question 1b pour caractériser géométriquement l'intersection.",
-              "correction": "\\method Identifier $d(\\Omega, (\\Delta))$ grâce à l'orthogonalité démontrée en 1b.\\n\\step{Distance} Comme $A \\in (\\Delta)$ et $(\\Omega A) \\perp (\\Delta)$, $d(\\Omega, (\\Delta)) = \\Omega A = 3 = R$.\\n\\conclusion La droite $(\\Delta)$ est tangente à la sphère $(S)$ au point $A$.",
               "points": 0.25
             }
           ]
@@ -116,7 +108,6 @@
           "content": "Soit le point $M_a(2a - 3, 3 - 2a, a - 1)$ avec $a \\in \\mathbb{R}$, montrer que $\\overrightarrow{AM_a} = (a - 2)\\overrightarrow{u}$ et déduire que $M_a \\in (\\Delta)$ pour tout $a \\in \\mathbb{R}$",
           "bareme": 0.5,
           "hint": "Déterminez les coordonnées du vecteur $\\overrightarrow{AM_a}$ en fonction de $a$, puis factorisez par $(a-2)$. La colinéarité garantit l'appartenance à la droite.",
-          "correction": "\\method Exprimer les coordonnées de $\\overrightarrow{AM_a}$ et factoriser par $(a - 2)$.\\n\\step{Calcul} $\\overrightarrow{AM_a}(2a - 4, 4 - 2a, a - 2) = (a - 2)(2, -2, 1) = (a - 2)\\overrightarrow{u}$.\\n\\step{Appartenance} Les vecteurs $\\overrightarrow{AM_a}$ et $\\overrightarrow{u}$ étant colinéaires, $M_a$ appartient à la droite passant par $A$ de vecteur directeur $\\overrightarrow{u}$.\\n\\conclusion $\\overrightarrow{AM_a} = (a - 2)\\overrightarrow{u}$ et $M_a \\in (\\Delta)$ pour tout $a \\in \\mathbb{R}$.",
           "points": 0.5
         },
         {
@@ -128,7 +119,6 @@
               "content": "Vérifier que $2x - 2y + z - 9a + 13 = 0$ est une équation du plan $(P_a)$ passant par $M_a$ et perpendiculaire à la droite $(\\Delta)$",
               "bareme": 0.5,
               "hint": "Le plan étant perpendiculaire à $(\\Delta)$, le vecteur directeur $\\overrightarrow{u}$ lui sert de vecteur normal. Trouvez la constante de l'équation en utilisant le point de passage $M_a$.",
-              "correction": "\\method Utiliser $\\overrightarrow{u}(2, -2, 1)$ comme vecteur normal à $(P_a)$ passant par $M_a$.\\n\\step{Équation} Une équation de $(P_a)$ est $2x - 2y + z + d = 0$. En substituant $M_a(2a - 3, 3 - 2a, a - 1)$ : $2(2a - 3) - 2(3 - 2a) + (a - 1) + d = 0 \\iff 9a - 13 + d = 0 \\iff d = -9a + 13$.\\n\\conclusion $(P_a)$ a bien pour équation cartésienne $2x - 2y + z - 9a + 13 = 0$.",
               "points": 0.5
             },
             {
@@ -136,7 +126,6 @@
               "content": "Montrer que $d(\\Omega, (P_a)) = |3a - 6|$",
               "bareme": 0.5,
               "hint": "Appliquez la formule de la distance d'un point à un plan en remplaçant les coordonnées $(x,y,z)$ par celles de $\\Omega$ dans l'équation de $(P_a)$.",
-              "correction": "\\method Appliquer la formule de distance du point $\\Omega(3, 0, -1)$ au plan $(P_a)$.\\n\\step{Calcul} $d(\\Omega, (P_a)) = \\dfrac{|2(3) - 2(0) + (-1) - 9a + 13|}{\\sqrt{2^2 + (-2)^2 + 1^2}} = \\dfrac{|18 - 9a|}{3} = |6 - 3a| = |3a - 6|$.\\n\\conclusion $d(\\Omega, (P_a)) = |3a - 6|$.",
               "points": 0.5
             },
             {
@@ -144,7 +133,6 @@
               "content": "Déterminer les deux valeurs de $a$ pour lesquelles le plan $(P_a)$ est tangent à la sphère $(S)$",
               "bareme": 0.5,
               "hint": "La condition de tangence se traduit par $d(\\Omega, (P_a)) = R$. Résolvez l'équation en valeur absolue associée avec $R=3$.",
-              "correction": "\\method Résoudre $d(\\Omega, (P_a)) = R = 3$.\\n\\step{Équation} $|3a - 6| = 3 \\iff 3a - 6 = 3 \\text{ ou } 3a - 6 = -3 \\iff a = 3 \\text{ ou } a = 1$.\\n\\conclusion Les deux valeurs de $a$ sont $a = 1$ et $a = 3$.",
               "points": 0.5
             }
           ]
@@ -165,7 +153,6 @@
           "content": "Déterminer le nombre complexe $Z_D$ affixe du point $D$ milieu du segment $[AC]$",
           "bareme": 0.25,
           "hint": "Appliquez la définition de l'affixe du milieu : $Z_D = \\dfrac{Z_A + Z_C}{2}$.",
-          "correction": "\\method Calculer la demi-somme des affixes de $A$ et $C$.\\n\\step{Calcul} $Z_D = \\dfrac{Z_A + Z_C}{2} = \\dfrac{(1 + 5i) + (5 - 3i)}{2} = \\dfrac{6 + 2i}{2} = 3 + i$.\\n\\conclusion $Z_D = 3 + i$.",
           "points": 0.25
         },
         {
@@ -173,7 +160,6 @@
           "content": "Soit $h$ l'homothétie de centre $A$ et de rapport $\\dfrac{1}{2}$.\\nDéterminer le nombre complexe $Z_E$ affixe du point $E$ l'image de $B$ par $h$",
           "bareme": 0.5,
           "hint": "Traduisez l'homothétie par la relation complexe $Z_E - Z_A = k(Z_B - Z_A)$, en remplaçant $k$ par le rapport donné.",
-          "correction": "\\method Appliquer $Z_E - Z_A = \\dfrac{1}{2}(Z_B - Z_A)$.\\n\\step{Calcul} $Z_E = Z_A + \\dfrac{1}{2}(Z_B - Z_A) = (1 + 5i) + \\dfrac{1}{2}((1 - 5i) - (1 + 5i)) = 1 + 5i - 5i = 1$.\\n\\conclusion L'affixe du point $E$ est $Z_E = 1$.",
           "points": 0.5
         },
         {
@@ -181,7 +167,6 @@
           "content": "On considère la rotation $R$ de centre $C$ et d'angle $\\left(-\\dfrac{\\pi}{2}\\right)$, déterminer l'image de $B$ par la rotation $R$",
           "bareme": 0.5,
           "hint": "L'expression de la rotation est $Z' - Z_C = e^{-i\\frac{\\pi}{2}}(Z_B - Z_C)$. Rappelez-vous que $e^{-i\\frac{\\pi}{2}} = -i$. Calculez $Z'$ et comparez ce résultat avec les affixes des points déjà définis.",
-          "correction": "\\method Calculer l'affixe $Z'$ de $R(B)$ par $Z' - Z_C = -i(Z_B - Z_C)$.\\n\\step{Calcul} $Z' = Z_C - i(Z_B - Z_C) = (5 - 3i) - i((1 - 5i) - (5 - 3i)) = 5 - 3i - i(-4 - 2i) = 5 - 3i + 4i - 2 = 3 + i = Z_D$.\\n\\conclusion L'image de $B$ par la rotation $R$ est le point $D$.",
           "points": 0.5
         },
         {
@@ -193,7 +178,6 @@
               "content": "Vérifier que $\\dfrac{Z_D - Z_A}{Z_F - Z_A} \\times \\dfrac{Z_F - Z_E}{Z_D - Z_E} = -1$",
               "bareme": 0.25,
               "hint": "Remplacez chaque affixe par sa valeur algébrique. Simplifiez les deux fractions séparément, par exemple en utilisant la quantité conjuguée, avant d'effectuer le produit final.",
-              "correction": "\\method Simplifier chaque quotient sous forme algébrique puis multiplier.\\n\\step{Calculs intermédiaires} $\\dfrac{Z_D - Z_A}{Z_F - Z_A} = \\dfrac{2 - 4i}{-2 - 4i} = \\dfrac{1 - 2i}{-1 - 2i} = \\dfrac{(1 - 2i)(-1 + 2i)}{5} = \\dfrac{3 + 4i}{5}$, et $\\dfrac{Z_F - Z_E}{Z_D - Z_E} = \\dfrac{-2 + i}{2 + i} = \\dfrac{(-2 + i)(2 - i)}{5} = \\dfrac{-3 + 4i}{5}$.\\n\\step{Produit} $\\dfrac{3 + 4i}{5} \\times \\dfrac{-3 + 4i}{5} = \\dfrac{-9 + 12i - 12i - 16}{25} = \\dfrac{-25}{25} = -1$.\\n\\conclusion $\\dfrac{Z_D - Z_A}{Z_F - Z_A} \\times \\dfrac{Z_F - Z_E}{Z_D - Z_E} = -1$.",
               "points": 0.25
             },
             {
@@ -201,7 +185,6 @@
               "content": "En déduire que $(\\overrightarrow{AF}, \\overrightarrow{AD}) + (\\overrightarrow{ED}, \\overrightarrow{EF}) \\equiv \\pi \\; [2\\pi]$",
               "bareme": 0.5,
               "hint": "Passez aux arguments sur l'égalité de la question 4a. Rappelez-vous que l'argument d'un produit est la somme des arguments, et que $\\arg(-1) \\equiv \\pi \\; [2\\pi]$.",
-              "correction": "\\method Prendre l'argument de l'égalité de la question 4a.\\n\\step{Calcul} $\\arg\\left(\\dfrac{Z_D - Z_A}{Z_F - Z_A}\\right) + \\arg\\left(\\dfrac{Z_F - Z_E}{Z_D - Z_E}\\right) \\equiv \\arg(-1)\\;[2\\pi]$, soit $(\\overrightarrow{AF}, \\overrightarrow{AD}) + (\\overrightarrow{ED}, \\overrightarrow{EF}) \\equiv \\pi\\;[2\\pi]$.\\n\\conclusion $(\\overrightarrow{AF}, \\overrightarrow{AD}) + (\\overrightarrow{ED}, \\overrightarrow{EF}) \\equiv \\pi\\;[2\\pi]$.",
               "points": 0.5
             },
             {
@@ -209,7 +192,6 @@
               "content": "Déterminer la forme trigonométrique du nombre $\\dfrac{Z_E - Z_F}{Z_A - Z_F}$ et déduire la nature du triangle $AEF$",
               "bareme": 0.5,
               "hint": "Calculez d'abord la forme algébrique du quotient, puis déterminez son module et son argument. Interprétez ces deux résultats géométriquement pour obtenir la nature complète du triangle.",
-              "correction": "\\method Calculer le quotient sous forme algébrique puis trigonométrique.\\n\\step{Calcul} $\\dfrac{Z_E - Z_F}{Z_A - Z_F} = \\dfrac{2 - i}{2 + 4i} = \\dfrac{(2 - i)(1 - 2i)}{2(1 + 4)} = \\dfrac{-5i}{10} = -\\dfrac{1}{2}i = \\dfrac{1}{2}\\left(\\cos\\left(-\\dfrac{\\pi}{2}\\right) + i\\sin\\left(-\\dfrac{\\pi}{2}\\right)\\right)$.\\n\\step{Nature de $AEF$} $(\\overrightarrow{FA}, \\overrightarrow{FE}) \\equiv -\\dfrac{\\pi}{2}\\;[2\\pi]$ et $FE = \\dfrac{1}{2}FA$.\\n\\conclusion $\\dfrac{Z_E - Z_F}{Z_A - Z_F} = \\dfrac{1}{2}\\left(\\cos\\left(-\\dfrac{\\pi}{2}\\right) + i\\sin\\left(-\\dfrac{\\pi}{2}\\right)\\right)$ et le triangle $AEF$ est rectangle en $F$.",
               "points": 0.5
             },
             {
@@ -217,7 +199,6 @@
               "content": "Déduire que les points $A$, $D$, $E$ et $F$ appartiennent à un cercle dont on déterminera un diamètre",
               "bareme": 0.5,
               "hint": "La relation sur les angles démontrée en 4b traduit la cocyclicité des quatre points. Utilisez le fait que le triangle $AEF$ est rectangle pour identifier le segment qui joue le rôle de diamètre.",
-              "correction": "\\method Exploiter la cocyclicité (4b) et le triangle rectangle (4c).\\n\\step{Cocyclicité} D'après 4a et 4b, les points $A$, $D$, $E$ et $F$ sont cocycliques (non alignés car $AEF$ est rectangle en $F$).\\n\\step{Diamètre} Le triangle $AEF$ étant rectangle en $F$, son hypoténuse $[AE]$ est un diamètre du cercle circonscrit à $A$, $E$, $F$, et donc à $A$, $D$, $E$, $F$.\\n\\conclusion Les points $A$, $D$, $E$ et $F$ appartiennent au cercle de diamètre $[AE]$.",
               "points": 0.5
             }
           ]
@@ -242,7 +223,6 @@
               "content": "Montrer que : $P(A) = \\dfrac{12}{55}$ et $P(B) = \\dfrac{21}{44}$",
               "bareme": 0.75,
               "hint": "Le tirage est simultané, utilisez les combinaisons. L'univers a $C_{12}^3$ éventualités. Pour $A$, choisissez 2 boules rouges et 1 boule d'une autre couleur. Pour $B$, choisissez 1 boule verte et 2 boules d'une autre couleur.",
-              "correction": "\\method Dénombrer les combinaisons de $3$ boules parmi $12$.\\n\\step{Univers} $\\operatorname{Card}(\\Omega) = C_{12}^3 = \\dfrac{12 \\times 11 \\times 10}{6} = 220$.\\n\\step{Probabilités} $P(A) = \\dfrac{C_4^2 \\times C_8^1}{220} = \\dfrac{6 \\times 8}{220} = \\dfrac{48}{220} = \\dfrac{12}{55}$, et $P(B) = \\dfrac{C_5^1 \\times C_7^2}{220} = \\dfrac{5 \\times 21}{220} = \\dfrac{105}{220} = \\dfrac{21}{44}$.\\n\\conclusion $P(A) = \\dfrac{12}{55}$ et $P(B) = \\dfrac{21}{44}$.",
               "points": 0.75
             },
             {
@@ -250,7 +230,6 @@
               "content": "Calculer $P(A/B)$, la probabilité de l'événement $A$ sachant que l'événement $B$ est réalisé. Les événements $A$ et $B$ sont-ils indépendants ?",
               "bareme": 0.75,
               "hint": "Calculez d'abord la probabilité de l'intersection $A \\cap B$ (tirer exactement 2 rouges ET exactement 1 verte). Appliquez la formule $P(A/B) = \\dfrac{P(A \\cap B)}{P(B)}$. Comparez avec $P(A)$ pour conclure sur l'indépendance.",
-              "correction": "\\method Calculer $P(A \\cap B)$ puis $P(A/B) = \\dfrac{P(A \\cap B)}{P(B)}$.\\n\\step{Intersection} $A \\cap B$ correspond à $2$ rouges et $1$ verte : $P(A \\cap B) = \\dfrac{C_4^2 \\times C_5^1}{220} = \\dfrac{30}{220} = \\dfrac{3}{22}$.\\n\\step{Conditionnelle et indépendance} $P(A/B) = \\dfrac{3/22}{21/44} = \\dfrac{6}{21} = \\dfrac{2}{7}$. Comme $P(A/B) = \\dfrac{2}{7} \\neq \\dfrac{12}{55} = P(A)$, les événements ne sont pas indépendants.\\n\\conclusion $P(A/B) = \\dfrac{2}{7}$, et $A$ et $B$ ne sont pas indépendants.",
               "points": 0.75
             }
           ]
@@ -264,7 +243,6 @@
               "content": "Déterminer la loi de probabilité de $X$",
               "bareme": 1,
               "hint": "Les valeurs possibles pour $X$ sont $x_i \\in \\{0, 1, 2, 3\\}$. Calculez la probabilité correspondante pour chaque valeur en tirant $x_i$ boules vertes et $3-x_i$ boules non-vertes.",
-              "correction": "\\method Calculer $P(X = k) = \\dfrac{C_5^k \\times C_7^{3-k}}{220}$ pour $k \\in \\{0, 1, 2, 3\\}$.\\n\\step{Calculs} $P(X = 0) = \\dfrac{C_7^3}{220} = \\dfrac{35}{220} = \\dfrac{7}{44}$ ; $P(X = 1) = P(B) = \\dfrac{21}{44}$ ; $P(X = 2) = \\dfrac{C_5^2 C_7^1}{220} = \\dfrac{70}{220} = \\dfrac{7}{22}$ ; $P(X = 3) = \\dfrac{C_5^3}{220} = \\dfrac{10}{220} = \\dfrac{1}{22}$.\\n\\step{Tableau de la loi}\\n$$\\begin{array}{|c|cccc|}\\hline x_i & 0 & 1 & 2 & 3 \\\\ \\hline P(X = x_i) & \\dfrac{7}{44} & \\dfrac{21}{44} & \\dfrac{7}{22} & \\dfrac{1}{22} \\\\ \\hline \\end{array}$$\\n\\conclusion La somme des probabilités vaut bien $1$.",
               "points": 1
             },
             {
@@ -272,7 +250,6 @@
               "content": "Calculer la probabilité d'obtenir au moins deux boules vertes",
               "bareme": 0.5,
               "hint": "Traduisez cette phrase par $P(X \\geq 2)$, ce qui correspond à la somme des probabilités $P(X = 2)$ et $P(X = 3)$ déjà calculées.",
-              "correction": "\\method Sommer $P(X = 2)$ et $P(X = 3)$.\\n\\step{Calcul} $P(X \\geq 2) = P(X = 2) + P(X = 3) = \\dfrac{7}{22} + \\dfrac{1}{22} = \\dfrac{8}{22} = \\dfrac{4}{11}$.\\n\\conclusion La probabilité d'obtenir au moins deux boules vertes est $\\dfrac{4}{11}$.",
               "points": 0.5
             }
           ]
@@ -293,7 +270,6 @@
           "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$, puis détermine la branche infinie de $(C)$ au voisinage de $+\\infty$",
           "bareme": 0.75,
           "hint": "La limite en $+\\infty$ s'obtient directement. Pour étudier la branche infinie, calculez $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$. Une limite infinie met en évidence une branche parabolique dont il faut donner la direction.",
-          "correction": "\\method Calculer $\\lim_{x \\to +\\infty} f(x)$ puis étudier le rapport $\\dfrac{f(x)}{x}$.\\n\\step{Limites} $\\lim_{x \\to +\\infty} x^4 = +\\infty$ et $\\lim_{x \\to +\\infty} (\\ln x - 1)^2 = +\\infty$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$. De même, $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = \\lim_{x \\to +\\infty} x^3(\\ln x - 1)^2 = +\\infty$.\\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = +\\infty$, et $(C)$ admet une branche parabolique de direction $(Oy)$ au voisinage de $+\\infty$.",
           "points": 0.75
         },
         {
@@ -305,7 +281,6 @@
               "content": "Montrer que $f$ est continue à droite en $0$",
               "bareme": 0.5,
               "hint": "Calculez $\\lim_{x \\to 0^+} f(x)$. Vous pouvez regrouper l'expression sous la forme $(x^2 \\ln x - x^2)^2$ et utiliser la limite fondamentale $\\lim_{x \\to 0^+} x^n \\ln x = 0$.",
-              "correction": "\\method Calculer $\\lim_{x \\to 0^+} f(x)$ à l'aide de $\\lim_{x \\to 0^+} x^2\\ln x = 0$.\\n\\step{Calcul} $\\lim_{x \\to 0^+} f(x) = \\lim_{x \\to 0^+} (x^2\\ln x - x^2)^2 = 0^2 = 0 = f(0)$.\\n\\conclusion $f$ est continue à droite en $0$.",
               "points": 0.5
             },
             {
@@ -313,7 +288,6 @@
               "content": "Étudier la dérivabilité de $f$ à droite en $0$ puis interpréter le résultat géométriquement",
               "bareme": 0.75,
               "hint": "Formez le taux d'accroissement $\\dfrac{f(x) - f(0)}{x}$ en $0^+$. Transformez-le de sorte à réutiliser les limites usuelles de la forme $x^p \\ln x$. Concluez géométriquement sur l'existence et la nature de la demi-tangente en l'origine.",
-              "correction": "\\method Calculer la limite du taux d'accroissement en $0^+$.\\n\\step{Calcul} $\\lim_{x \\to 0^+} \\dfrac{f(x) - f(0)}{x} = \\lim_{x \\to 0^+} x^3(\\ln x - 1)^2 = \\lim_{x \\to 0^+} x(x\\ln x - x)^2 = 0$.\\n\\conclusion $f$ est dérivable à droite en $0$ avec $f'_d(0) = 0$, donc $(C)$ admet à l'origine $O$ une demi-tangente horizontale.",
               "points": 0.75
             }
           ]
@@ -327,7 +301,6 @@
               "content": "Montrer que $f'(x) = 2x^3(\\ln x - 1)(2\\ln x - 1)$ pour tout $x$ de l'intervalle $]0, +\\infty[$",
               "bareme": 0.5,
               "hint": "Appliquez la règle de dérivation d'un produit $(u \\cdot v)'$. Attention à bien utiliser la dérivée d'une fonction composée pour le terme $(\\ln x - 1)^2$. Factorisez pour trouver l'expression demandée.",
-              "correction": "\\method Dériver $f$ comme produit sur $]0, +\\infty[$.\\n\\step{Calcul} $f'(x) = 4x^3(\\ln x - 1)^2 + x^4 \\cdot 2(\\ln x - 1)\\cdot\\dfrac{1}{x} = 2x^3(\\ln x - 1)\\left[2(\\ln x - 1) + 1\\right] = 2x^3(\\ln x - 1)(2\\ln x - 1)$.\\n\\conclusion Pour tout $x \\in ]0, +\\infty[$, $f'(x) = 2x^3(\\ln x - 1)(2\\ln x - 1)$.",
               "points": 0.5
             },
             {
@@ -335,7 +308,6 @@
               "content": "Dresser le tableau de variations de $f$",
               "bareme": 0.5,
               "hint": "Étudiez le signe de $f'(x)$ en résolvant séparément $\\ln x - 1 = 0$ et $2\\ln x - 1 = 0$. Ces deux racines (passant à l'exponentielle) délimitent les zones de croissance et décroissance de $f$.",
-              "correction": "\\method Déterminer les racines et le signe de $f'(x)$ sur $]0, +\\infty[$.\\n\\step{Racines} $\\ln x - 1 = 0 \\iff x = e$ et $2\\ln x - 1 = 0 \\iff x = \\sqrt{e}$. On a $f(\\sqrt{e}) = e^2\\left(\\dfrac{1}{2} - 1\\right)^2 = \\dfrac{e^2}{4}$ et $f(e) = 0$.\\n\\step{Tableau de variations}\\n$$\\begin{array}{|c|lcccccr|}\\hline x & 0 & & \\sqrt{e} & & e & & +\\infty \\\\ \\hline f'(x) & 0 & + & 0 & - & 0 & + & \\\\ \\hline f(x) & 0 & \\nearrow & \\dfrac{e^2}{4} & \\searrow & 0 & \\nearrow & +\\infty \\\\ \\hline \\end{array}$$\\n\\conclusion $f$ est croissante sur $[0, \\sqrt{e}]$ et $[e, +\\infty[$, et décroissante sur $[\\sqrt{e}, e]$.",
               "points": 0.5
             }
           ]
@@ -349,7 +321,6 @@
               "content": "Sachant que $f''(x) = 2x^2(6\\ln x - 5)\\ln x$ pour tout $x$ de l'intervalle $]0, +\\infty[$, étudier le signe de $f''(x)$ sur $]0, +\\infty[$",
               "bareme": 0.5,
               "hint": "Le terme $2x^2$ est strictement positif. Le signe dépend du produit $\\ln x \\times (6\\ln x - 5)$. Posez un tableau de signes pour ce produit après avoir trouvé ses deux racines.",
-              "correction": "\\method Dresser le tableau de signes de $(6\\ln x - 5)\\ln x$ (car $2x^2 > 0$).\\n\\step{Racines} $\\ln x = 0 \\iff x = 1$ et $6\\ln x - 5 = 0 \\iff x = e^{\\frac{5}{6}}$.\\n\\step{Tableau de signes}\\n$$\\begin{array}{|c|lcccccr|}\\hline x & 0 & & 1 & & e^{5/6} & & +\\infty \\\\ \\hline \\ln x & \\Vert & - & 0 & + & | & + & \\\\ \\hline 6\\ln x - 5 & \\Vert & - & | & - & 0 & + & \\\\ \\hline f''(x) & \\Vert & + & 0 & - & 0 & + & \\\\ \\hline \\end{array}$$\\n\\conclusion $f''(x) \\geq 0$ sur $]0, 1] \\cup [e^{\\frac{5}{6}}, +\\infty[$ et $f''(x) \\leq 0$ sur $[1, e^{\\frac{5}{6}}]$.",
               "points": 0.5
             },
             {
@@ -357,7 +328,6 @@
               "content": "Déduire que la courbe $(C)$ admet deux points d'inflexion dont on déterminera les abscisses",
               "bareme": 0.5,
               "hint": "Recherchez les abscisses pour lesquelles la dérivée seconde $f''$ s'annule en changeant de signe, d'après votre étude de la question 4a.",
-              "correction": "\\method Repérer les points où $f''(x)$ s'annule en changeant de signe.\\n\\step{Analyse} D'après 4a, $f''$ s'annule et change de signe en $x = 1$ et en $x = e^{\\frac{5}{6}}$.\\n\\conclusion La courbe $(C)$ admet deux points d'inflexion d'abscisses $1$ et $e^{\\frac{5}{6}}$.",
               "points": 0.5
             }
           ]
@@ -371,7 +341,6 @@
               "content": "Construire la courbe $(C)$ dans le repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$, (on prend : $\\sqrt{e} \\simeq 1,6$ et $e^2 \\simeq 7,2$)",
               "bareme": 1,
               "hint": "Représentez le point origine avec sa demi-tangente. Placez précisément les extremums locaux (déduits du tableau de variations) avec leurs tangentes horizontales, marquez les points d'inflexion, et tracez la direction de la branche parabolique vers $+\\infty$.",
-              "correction": "\\method Rassembler les tangentes remarquables, extremums et points d'inflexion.\\n\\step{Éléments graphiques} Demi-tangente horizontale en $(0,0)$, maximum local en $(\\sqrt{e}, \\frac{e^2}{4}) \\approx (1,6\\,; 1,8)$, minimum en $(e, 0) \\approx (2,7\\,; 0)$, points d'inflexion en $(1, 1)$ et $(e^{5/6}, f(e^{5/6}))$, et branche parabolique de direction $(Oy)$ en $+\\infty$.\\n\\conclusion Le tracé de $(C)$ est conforme au tableau de variations et aux changements de concavité.",
               "points": 1
             },
             {
@@ -379,7 +348,6 @@
               "content": "En utilisant la courbe $(C)$, déterminer le nombre de solutions de l'équation $x^2(\\ln x - 1) = -1$",
               "bareme": 0.5,
               "hint": "Transformez cette équation en élevant ses deux membres au carré, sachant que pour $x \\in ]0, e]$, la quantité $x^2(\\ln x - 1)$ est bien négative. Vous retomberez sur l'équation $f(x) = 1$, que vous pouvez résoudre graphiquement.",
-              "correction": "\\method Se ramener à l'intersection de $(C)$ avec la droite $y = 1$ sur $]0, e[$.\\n\\step{Équivalence} $x^2(\\ln x - 1) = -1 < 0 \\iff \\begin{cases} \\ln x - 1 < 0 \\\\ x^4(\\ln x - 1)^2 = 1 \\end{cases} \\iff \\begin{cases} 0 < x < e \\\\ f(x) = 1 \\end{cases}$.\\n\\step{Lecture graphique} Sur $]0, e[$, comme $\\dfrac{e^2}{4} \\approx 1,85 > 1$, la droite horizontale $y = 1$ coupe $(C)$ en deux points ($x = 1$ et un point dans $]\\sqrt{e}, e[$).\\n\\conclusion L'équation admet exactement $2$ solutions.",
               "points": 0.5
             }
           ]
@@ -393,7 +361,6 @@
               "content": "Montrer que la fonction $g$ est paire",
               "bareme": 0.5,
               "hint": "Le domaine $\\mathbb{R}$ est symétrique. Évaluez $g(-x)$ et utilisez la propriété fondamentale de la valeur absolue : $|-x| = |x|$.",
-              "correction": "\\method Vérifier la symétrie du domaine et calculer $g(-x)$.\\n\\step{Calcul} Pour tout $x \\in \\mathbb{R}$, $-x \\in \\mathbb{R}$ et $g(-x) = f(|-x|) = f(|x|) = g(x)$.\\n\\conclusion La fonction $g$ est paire sur $\\mathbb{R}$.",
               "points": 0.5
             },
             {
@@ -401,7 +368,6 @@
               "content": "Construire $(C_g)$ la courbe représentative de $g$ dans le même repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$",
               "bareme": 0.5,
               "hint": "Identifiez que pour $x \\geq 0$, les courbes $(C_g)$ et $(C)$ sont confondues. Pour les $x$ négatifs, complétez le tracé en effectuant une symétrie par rapport à l'axe des ordonnées.",
-              "correction": "\\method Exploiter la parité de $g$ et le fait que $g(x) = f(x)$ pour $x \\geq 0$.\\n\\step{Tracé} Sur $[0, +\\infty[$, $(C_g)$ est confondue avec $(C)$. On complète sur $]-\\infty, 0]$ par symétrie orthogonale par rapport à l'axe des ordonnées $(Oy)$.\\n\\conclusion $(C_g)$ est l'union de $(C)$ et de son symétrique par rapport à $(Oy)$.",
               "points": 0.5
             }
           ]
@@ -415,7 +381,6 @@
               "content": "On pose $I = \\displaystyle\\int_1^e x^4(\\ln x - 1)dx$, en utilisant une intégration par parties, montrer que $I = \\dfrac{6 - e^5}{25}$",
               "bareme": 0.5,
               "hint": "Effectuez une intégration par parties en posant $u'(x) = x^4$ et $v(x) = \\ln x - 1$. L'intégrale résiduelle sera très facile à calculer.",
-              "correction": "\\method Poser $v(x) = \\ln x - 1$ et $u'(x) = x^4$, d'où $v'(x) = \\dfrac{1}{x}$ et $u(x) = \\dfrac{x^5}{5}$.\\n\\step{IPP} $I = \\left[\\dfrac{x^5}{5}(\\ln x - 1)\\right]_1^e - \\displaystyle\\int_1^e \\dfrac{x^4}{5}\\,dx = \\left(0 - \\left(-\\dfrac{1}{5}\\right)\\right) - \\left[\\dfrac{x^5}{25}\\right]_1^e = \\dfrac{1}{5} - \\dfrac{e^5 - 1}{25} = \\dfrac{6 - e^5}{25}$.\\n\\conclusion $I = \\dfrac{6 - e^5}{25}$.",
               "points": 0.5
             },
             {
@@ -423,7 +388,6 @@
               "content": "On considère la fonction $h$ définie sur l'intervalle $]0, +\\infty[$ par $h(x) = x^5(\\ln x - 1)^2$.\\nVérifier que $h'(x) = 5f(x) + 2x^4(\\ln x - 1)$",
               "bareme": 0.5,
               "hint": "Dérivez $h(x)$ en tant que produit. Dans l'expression développée résultante, vous ferez naturellement apparaître $f(x)$ d'un côté.",
-              "correction": "\\method Dériver le produit $h(x) = x^5(\\ln x - 1)^2$ sur $]0, +\\infty[$.\\n\\step{Calcul} $h'(x) = 5x^4(\\ln x - 1)^2 + x^5 \\cdot 2(\\ln x - 1) \\cdot \\dfrac{1}{x} = 5f(x) + 2x^4(\\ln x - 1)$.\\n\\conclusion Pour tout $x \\in ]0, +\\infty[$, $h'(x) = 5f(x) + 2x^4(\\ln x - 1)$.",
               "points": 0.5
             },
             {
@@ -431,7 +395,6 @@
               "content": "Déduire que $\\displaystyle\\int_1^e f(x)dx = -\\dfrac{1}{5} - \\dfrac{2}{5}I$",
               "bareme": 0.5,
               "hint": "À partir de l'égalité prouvée en 7b, exprimez $f(x)$ en fonction de $h'(x)$ et de $x^4(\\ln x - 1)$. Intégrez le tout entre $1$ et $e$. L'intégrale de $h'(x)$ se calcule directement grâce à la primitive $h(x)$, et l'autre morceau correspond à l'intégrale $I$.",
-              "correction": "\\method Isoler $f(x) = \\dfrac{1}{5}h'(x) - \\dfrac{2}{5}x^4(\\ln x - 1)$ puis intégrer entre $1$ et $e$.\\n\\step{Calcul} $\\displaystyle\\int_1^e f(x)\\,dx = \\dfrac{1}{5}\\left[h(x)\\right]_1^e - \\dfrac{2}{5}I = \\dfrac{1}{5}(h(e) - h(1)) - \\dfrac{2}{5}I = \\dfrac{1}{5}(0 - 1) - \\dfrac{2}{5}I$.\\n\\conclusion $\\displaystyle\\int_1^e f(x)\\,dx = -\\dfrac{1}{5} - \\dfrac{2}{5}I$.",
               "points": 0.5
             },
             {
@@ -439,7 +402,6 @@
               "content": "Calculer l'aire du domaine délimité par la courbe $(C)$ et l'axe des abscisses et les droites d'équations $x = 1$ et $x = e$",
               "bareme": 0.5,
               "hint": "La fonction $f$ étant positive sur l'intervalle considéré, l'aire (en $u.a.$) équivaut à l'intégrale de $f(x)$ de $1$ à $e$. Utilisez la relation trouvée en 7c pour le calcul, et ajoutez l'unité de mesure adéquate en $cm^2$.",
-              "correction": "\\method Comme $f(x) \\geq 0$ sur $[1, e]$ et l'unité vaut $1\\text{ cm}$, calculer $\\mathcal{A} = \\displaystyle\\int_1^e f(x)\\,dx\\text{ cm}^2$.\\n\\step{Calcul} $\\mathcal{A} = -\\dfrac{1}{5} - \\dfrac{2}{5} \\cdot \\dfrac{6 - e^5}{25} = \\dfrac{-25 - 12 + 2e^5}{125} = \\dfrac{2e^5 - 37}{125}\\text{ cm}^2$.\\n\\conclusion L'aire demandée est $\\mathcal{A} = \\dfrac{2e^5 - 37}{125}\\text{ cm}^2$.",
               "points": 0.5
             }
           ]

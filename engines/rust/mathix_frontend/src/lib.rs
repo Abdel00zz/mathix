@@ -593,9 +593,7 @@ impl App {
                 effs.push(json!({ "type": "timer", "active": false }));
                 self.exo_state.elapsed_sec = 0;
                 self.exo_state.open_hints.clear();
-                self.exo_state.open_sols.clear();
                 self.exo_state.all_hints = false;
-                self.exo_state.all_sols = false;
                 self.exo_state.switcher_open = false;
                 let mp = self.class_manifest_path(class_id);
                 let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
@@ -607,9 +605,7 @@ impl App {
             Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
                 self.exo_state.elapsed_sec = 0;
                 self.exo_state.open_hints.clear();
-                self.exo_state.open_sols.clear();
                 self.exo_state.all_hints = false;
-                self.exo_state.all_sols = false;
                 self.exo_state.switcher_open = false;
                 if !self.is_admin && !self.store.is_authenticated() {
                     let mp = self.class_manifest_path(class_id);
@@ -622,18 +618,21 @@ impl App {
                 self.queue_fetch(effs, ex_path, false);
                 effs.push(json!({ "type": "timer", "active": true }));
             }
-            Route::ExamDetail { class_id, path, theme } => {
-                let _ = class_id;
+            Route::ExamDetail { class_id, path, theme, ex } => {
                 self.exo_state.elapsed_sec = 0;
                 self.exo_state.active_exam_idx = 0;
                 self.exo_state.open_hints.clear();
-                self.exo_state.open_sols.clear();
                 self.exo_state.all_hints = false;
-                self.exo_state.all_sols = false;
                 self.exo_state.switcher_open = false;
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
-                self.apply_exam_theme_focus(effs, path, theme.as_deref());
+                if theme.is_some() {
+                    // Mode thème : l'index et les autres sujets servent à enchaîner les exercices du thème.
+                    let idx_path = format!("data/{class_id}/examen/index.json");
+                    self.queue_fetch(effs, &idx_path, true);
+                    self.queue_exam_docs(effs, class_id);
+                }
+                self.apply_exam_theme_focus(effs, path, theme.as_deref(), ex.as_deref());
                 effs.push(json!({ "type": "timer", "active": true }));
             }
             #[cfg(feature = "admin")]
@@ -885,7 +884,7 @@ impl App {
                     &self.root_prefix,
                 )
             }
-            Route::ExamDetail { class_id, path, .. } => {
+            Route::ExamDetail { class_id, path, theme, .. } => {
                 let canon = Self::canonical_path(path);
                 let Some(exam_doc) = self.get_doc(&canon) else {
                     if self.failed_paths.contains(&canon) || !self.in_flight.contains(&canon) {
@@ -897,7 +896,24 @@ impl App {
                     }
                     return loading_skeleton("Chargement du sujet…");
                 };
-                render_exam_detail(class_id, path, &exam_doc, &self.exo_state, &self.store, self.is_dark(), &self.root_prefix)
+                let theme_nav = theme.as_deref().filter(|t| !t.is_empty()).map(|tid| {
+                    let idx_doc = self.get_doc(&format!("data/{class_id}/examen/index.json"));
+                    crate::views::exercise::ExamThemeNav {
+                        theme_id: tid.to_string(),
+                        theme_name: crate::views::dashboard::exam_theme_name(idx_doc.as_ref(), tid),
+                        items: crate::views::dashboard::theme_exercises(idx_doc.as_ref(), &self.data_cache, tid).0,
+                    }
+                });
+                render_exam_detail(
+                    class_id,
+                    path,
+                    &exam_doc,
+                    &self.exo_state,
+                    &self.store,
+                    self.is_dark(),
+                    &self.root_prefix,
+                    theme_nav.as_ref(),
+                )
             }
             #[cfg(feature = "admin")]
             Route::Admin { .. } => {

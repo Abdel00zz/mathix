@@ -23,8 +23,7 @@
           "content": "Montrer que $E$ est un sous-groupe du groupe $(\\mathcal{M}_2(\\mathbb{R}), +)$.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "Vérifiez que $O = M(0, 0) \\in E$ et que $M(x, y) - M(x', y') = M(x - x', y - y') \\in E$.",
-          "correction": "\\method Utiliser la caractérisation des sous-groupes de $(\\mathcal{M}_2(\\mathbb{R}), +)$.\n\\step{$O = M(0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $(x, y), (x', y') \\in \\mathbb{R}^2$, $M(x, y) - M(x', y') = M(x - x',\\; y - y') \\in E$.}\n\\conclusion $E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$."
+          "hint": "Vérifiez que $O = M(0, 0) \\in E$ et que $M(x, y) - M(x', y') = M(x - x', y - y') \\in E$."
         },
         {
           "id": "q2",
@@ -35,16 +34,14 @@
               "content": "Montrer que $E$ est un sous-espace vectoriel de l'espace vectoriel $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Vérifiez que $E \\neq \\emptyset$ et que toute combinaison linéaire $\\alpha M(x, y) + \\beta M(x', y')$ reste dans $E$ (ou écrivez $M(x, y) = xI + yJ$).",
-              "correction": "\\method Utiliser la stabilité par combinaison linéaire (ou écrire $E = \\operatorname{Vect}(I, J)$).\n\\step{$O = M(0, 0) \\in E$ et pour tous $\\alpha, \\beta \\in \\mathbb{R}$, $\\alpha M(x, y) + \\beta M(x', y') = M(\\alpha x + \\beta x',\\; \\alpha y + \\beta y') \\in E$.}\n\\conclusion $E$ est un sous-espace vectoriel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$."
+              "hint": "Vérifiez que $E \\neq \\emptyset$ et que toute combinaison linéaire $\\alpha M(x, y) + \\beta M(x', y')$ reste dans $E$ (ou écrivez $M(x, y) = xI + yJ$)."
             },
             {
               "id": "2b",
               "content": "On pose $J = M(0, 1)$. Montrer que $(I, J)$ est une base de l'espace vectoriel $(E, +, \\cdot)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Vérifiez que $M(x, y) = xI + yJ$ (famille génératrice) et que $xI + yJ = O \\implies x = y = 0$ (famille libre).",
-              "correction": "\\method Montrer que la famille $(I, J)$ est à la fois génératrice de $E$ et libre.\n\\step{Pour tout $(x, y) \\in \\mathbb{R}^2$, $M(x, y) = x\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} + y\\begin{pmatrix} 0 & -2 \\\\ 1 & 2 \\end{pmatrix} = xI + yJ$, donc $(I, J)$ engendre $E$.}\n\\step{De plus, $xI + yJ = O \\iff M(x, y) = O \\iff x = 0 \\text{ et } y = 0$ : la famille $(I, J)$ est libre.}\n\\conclusion $(I, J)$ est une base de $(E, +, \\cdot)$."
+              "hint": "Vérifiez que $M(x, y) = xI + yJ$ (famille génératrice) et que $xI + yJ = O \\implies x = y = 0$ (famille libre)."
             }
           ]
         },
@@ -57,16 +54,14 @@
               "content": "Montrer que $E$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $M(x, y) \\times M(x', y')$ et identifiez-le à $M(xx' - 2yy',\\; xy' + yx' + 2yy')$.",
-              "correction": "\\method Calculer le produit $M(x, y) \\times M(x', y')$.\n\\step{$M(x, y) \\times M(x', y') = \\begin{pmatrix} x & -2y \\\\ y & x + 2y \\end{pmatrix}\\begin{pmatrix} x' & -2y' \\\\ y' & x' + 2y' \\end{pmatrix} = \\begin{pmatrix} xx' - 2yy' & -2(xy' + yx' + 2yy') \\\\ xy' + yx' + 2yy' & xx' + 2xy' + 2yx' + 2yy' \\end{pmatrix}$.}\n\\step{En remarquant que $xx' + 2xy' + 2yx' + 2yy' = (xx' - 2yy') + 2(xy' + yx' + 2yy')$, on obtient $M(x, y) \\times M(x', y') = M(xx' - 2yy',\\; xy' + yx' + 2yy') \\in E$.}\n\\conclusion $E$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$."
+              "hint": "Calculez $M(x, y) \\times M(x', y')$ et identifiez-le à $M(xx' - 2yy',\\; xy' + yx' + 2yy')$."
             },
             {
               "id": "3b",
               "content": "Montrer que $(E, +, \\times)$ est un anneau commutatif.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Rassemblez 1 ($E$ sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$), 3.a) ($E$ stable pour $\\times$), associativité/distributivité héritées de $\\mathcal{M}_2(\\mathbb{R})$, et la symétrie de la formule de 3.a) en $(x, y)$ et $(x', y')$ (ainsi que $I = M(1, 0) \\in E$).",
-              "correction": "\\method Vérifier que $(E, +, \\times)$ est un sous-anneau commutatif (et unitaire) de $\\mathcal{M}_2(\\mathbb{R})$.\n\\step{D'après 1 et 3.a), $(E, +)$ est un groupe commutatif, $E$ est stable pour $\\times$ et contient $I = M(1, 0)$. L'associativité de $\\times$ et la distributivité de $\\times$ sur $+$ sont héritées de $\\mathcal{M}_2(\\mathbb{R})$.}\n\\step{Enfin, $xx' - 2yy'$ et $xy' + yx' + 2yy'$ sont symétriques en $(x, y)$ et $(x', y')$, donc $M(x, y) \\times M(x', y') = M(x', y') \\times M(x, y)$.}\n\\conclusion $(E, +, \\times)$ est un anneau commutatif (unitaire d'unité $I$)."
+              "hint": "Rassemblez 1 ($E$ sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$), 3.a) ($E$ stable pour $\\times$), associativité/distributivité héritées de $\\mathcal{M}_2(\\mathbb{R})$, et la symétrie de la formule de 3.a) en $(x, y)$ et $(x', y')$ (ainsi que $I = M(1, 0) \\in E$)."
             }
           ]
         },
@@ -79,24 +74,21 @@
               "content": "Montrer que $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $\\varphi(x + iy) \\times \\varphi(x' + iy')$ (directement ou via 3.a)) et vérifiez qu'on retrouve $M((xx' - yy') + (xy' + yx'),\\; -(xy' + yx')) = \\varphi((x + iy)(x' + iy'))$.",
-              "correction": "\\method Calculer $\\varphi(z) \\times \\varphi(z')$ pour $z = x + iy \\in \\mathbb{C}^*$ et $z' = x' + iy' \\in \\mathbb{C}^*$.\n\\step{$\\varphi(z) \\times \\varphi(z') = \\begin{pmatrix} x + y & 2y \\\\ -y & x - y \\end{pmatrix}\\begin{pmatrix} x' + y' & 2y' \\\\ -y' & x' - y' \\end{pmatrix} = \\begin{pmatrix} (xx' - yy') + (xy' + yx') & 2(xy' + yx') \\\\ -(xy' + yx') & (xx' - yy') - (xy' + yx') \\end{pmatrix}$.}\n\\step{Or $zz' = (xx' - yy') + i(xy' + yx')$, donc cette matrice vaut exactement $\\varphi(zz')$.}\n\\conclusion $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(\\mathcal{M}_2(\\mathbb{R}), \\times)$."
+              "hint": "Calculez $\\varphi(x + iy) \\times \\varphi(x' + iy')$ (directement ou via 3.a)) et vérifiez qu'on retrouve $M((xx' - yy') + (xy' + yx'),\\; -(xy' + yx')) = \\varphi((x + iy)(x' + iy'))$."
             },
             {
               "id": "4b",
               "content": "On pose $E^* = E \\setminus \\{O\\}$. Montrer que $\\varphi(\\mathbb{C}^*) = E^*$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Vérifiez que $(x + y, -y) = (0, 0) \\iff (x, y) = (0, 0)$ et résolvez $M(a, b) = M(x + y, -y)$ pour tout $M(a, b) \\in E^*$.",
-              "correction": "\\method Montrer la double inclusion entre $\\varphi(\\mathbb{C}^*)$ et $E^*$.\n\\step{Si $z = x + iy \\in \\mathbb{C}^*$, alors $(x, y) \\neq (0, 0) \\implies (x + y, -y) \\neq (0, 0)$, donc $\\varphi(z) = M(x + y, -y) \\in E^*$.}\n\\step{Réciproquement, tout $M(a, b) \\in E^*$ vérifie $(a, b) \\neq (0, 0)$ et s'écrit $\\varphi\\big((a + b) - ib\\big)$ avec $(a + b, -b) \\neq (0, 0)$.}\n\\conclusion $\\varphi(\\mathbb{C}^*) = E^*$."
+              "hint": "Vérifiez que $(x + y, -y) = (0, 0) \\iff (x, y) = (0, 0)$ et résolvez $M(a, b) = M(x + y, -y)$ pour tout $M(a, b) \\in E^*$."
             },
             {
               "id": "4c",
               "content": "En déduire que $(E^*, \\times)$ est un groupe commutatif.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Transférez la structure de groupe commutatif de $(\\mathbb{C}^*, \\times)$ à $E^* = \\varphi(\\mathbb{C}^*)$ via l'homomorphisme $\\varphi$.",
-              "correction": "\\method Utiliser le transfert de structure par homomorphisme surjectif.\n\\step{$(\\mathbb{C}^*, \\times)$ est un groupe commutatif et $\\varphi$ induit un homomorphisme surjectif de $(\\mathbb{C}^*, \\times)$ sur $(E^*, \\times)$ (d'où la stabilité de $E^*$ et les propriétés de groupe commutatif).}\n\\conclusion $(E^*, \\times)$ est un groupe commutatif."
+              "hint": "Transférez la structure de groupe commutatif de $(\\mathbb{C}^*, \\times)$ à $E^* = \\varphi(\\mathbb{C}^*)$ via l'homomorphisme $\\varphi$."
             }
           ]
         },
@@ -105,8 +97,7 @@
           "content": "Montrer que $(E, +, \\times)$ est un corps commutatif.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Combinez 3.b) ($(E, +, \\times)$ anneau commutatif unitaire avec $I \\neq O$) et 4.c) ($(E^*, \\times)$ groupe commutatif).",
-          "correction": "\\method Réunir 3.b) et 4.c).\n\\step{D'après 3.b), $(E, +, \\times)$ est un anneau commutatif unitaire (avec $I \\neq O$).}\n\\step{D'après 4.c), $(E^*, \\times)$ est un groupe commutatif, donc tout élément non nul de $E$ est inversible dans $(E, \\times)$.}\n\\conclusion $(E, +, \\times)$ est un corps commutatif."
+          "hint": "Combinez 3.b) ($(E, +, \\times)$ anneau commutatif unitaire avec $I \\neq O$) et 4.c) ($(E^*, \\times)$ groupe commutatif)."
         }
       ]
     },
@@ -124,8 +115,7 @@
           "content": "Montrer que pour tout entier relatif $x$, si $x^2 \\equiv 1 \\pmod{p}$, alors $x^{p-5} \\equiv 1 \\pmod{p}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Exprimez $p - 5 = 4k - 2 = 2(2k - 1)$ et utilisez $(x^2)^{2k - 1} \\equiv 1 \\pmod{p}$.",
-          "correction": "\\method Factoriser $p - 5$ par $2$.\n\\step{Comme $p = 3 + 4k$ ($k \\ge 1$), on a $p - 5 = 4k - 2 = 2(2k - 1)$ avec $2k - 1 \\ge 1$.}\n\\step{Si $x^2 \\equiv 1 \\pmod{p}$, alors $x^{p-5} = (x^2)^{2k-1} \\equiv 1^{2k-1} = 1 \\pmod{p}$.}\n\\conclusion Pour tout $x \\in \\mathbb{Z}$, $x^2 \\equiv 1 \\pmod{p} \\implies x^{p-5} \\equiv 1 \\pmod{p}$."
+          "hint": "Exprimez $p - 5 = 4k - 2 = 2(2k - 1)$ et utilisez $(x^2)^{2k - 1} \\equiv 1 \\pmod{p}$."
         },
         {
           "id": "q2",
@@ -136,32 +126,28 @@
               "content": "Montrer que $x$ et $p$ sont premiers entre eux.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Écrivez $x \\cdot x^{p-6} - p q = 1$ (avec $p - 5 = 4k - 2 \\ge 2$) pour appliquer Bézout, ou raisonnez par l'absurde en utilisant $p$ premier.",
-              "correction": "\\method Utiliser l'identité de Bézout (ou la primalité de $p$).\n\\step{Puisque $k \\ge 1$, $p - 5 = 4k - 2 \\ge 2$. De $x^{p-5} \\equiv 1 \\pmod{p}$, on déduit qu'il existe $q \\in \\mathbb{Z}$ tel que $x \\cdot x^{p-6} - pq = 1$.}\n\\step{D'après le théorème de Bézout, $x \\land p = 1$.}\n\\conclusion $x$ et $p$ sont premiers entre eux."
+              "hint": "Écrivez $x \\cdot x^{p-6} - p q = 1$ (avec $p - 5 = 4k - 2 \\ge 2$) pour appliquer Bézout, ou raisonnez par l'absurde en utilisant $p$ premier."
             },
             {
               "id": "2b",
               "content": "Montrer que $x^{p-1} \\equiv 1 \\pmod{p}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez directement le petit théorème de Fermat avec $p$ premier et $x \\land p = 1$.",
-              "correction": "\\method Appliquer le petit théorème de Fermat.\n\\step{$p$ étant premier et $p \\nmid x$ d'après 2.a), le petit théorème de Fermat implique $x^{p-1} \\equiv 1 \\pmod{p}$.}\n\\conclusion $x^{p-1} \\equiv 1 \\pmod{p}$."
+              "hint": "Appliquez directement le petit théorème de Fermat avec $p$ premier et $x \\land p = 1$."
             },
             {
               "id": "2c",
               "content": "Vérifier que $2 + (k - 1)(p - 1) = k(p - 5)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Remplacez $p = 3 + 4k$ dans les deux membres pour obtenir $4k^2 - 2k$.",
-              "correction": "\\method Développer les deux membres en remplaçant $p$ par $3 + 4k$.\n\\step{$2 + (k - 1)(p - 1) = 2 + (k - 1)(4k + 2) = 2 + 4k^2 + 2k - 4k - 2 = 4k^2 - 2k$.}\n\\step{$k(p - 5) = k(4k - 2) = 4k^2 - 2k$.}\n\\conclusion $2 + (k - 1)(p - 1) = k(p - 5)$."
+              "hint": "Remplacez $p = 3 + 4k$ dans les deux membres pour obtenir $4k^2 - 2k$."
             },
             {
               "id": "2d",
               "content": "En déduire que $x^2 \\equiv 1 \\pmod{p}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez 2.c) pour écrire $x^{k(p-5)} = x^2 \\cdot (x^{p-1})^{k-1}$ et remplacez $x^{p-5} \\equiv 1$ et $x^{p-1} \\equiv 1 \\pmod{p}$.",
-              "correction": "\\method Passer à la congruence modulo $p$ dans l'égalité de puissances issue de 2.c).\n\\step{D'après 2.c), $x^2 \\cdot (x^{p-1})^{k-1} = (x^{p-5})^k$ (avec $k - 1 \\ge 0$).}\n\\step{Comme $x^{p-1} \\equiv 1 \\pmod{p}$ et $x^{p-5} \\equiv 1 \\pmod{p}$, il vient $x^2 \\cdot 1^{k-1} \\equiv 1^k \\pmod{p}$, soit $x^2 \\equiv 1 \\pmod{p}$.}\n\\conclusion $x^2 \\equiv 1 \\pmod{p}$."
+              "hint": "Utilisez 2.c) pour écrire $x^{k(p-5)} = x^2 \\cdot (x^{p-1})^{k-1}$ et remplacez $x^{p-5} \\equiv 1$ et $x^{p-1} \\equiv 1 \\pmod{p}$."
             }
           ]
         },
@@ -170,8 +156,7 @@
           "content": "Résoudre dans $\\mathbb{Z}$ l'équation $x^{62} \\equiv 1 \\pmod{67}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Remarquez que $p = 67 = 3 + 4 \\times 16$ est premier avec $p - 5 = 62$, donc $x^{62} \\equiv 1 \\pmod{67} \\iff x^2 \\equiv 1 \\pmod{67} \\iff 67 \\mid (x - 1)(x + 1)$.",
-          "correction": "\\method Appliquer l'équivalence des questions 1 et 2 à $p = 67$.\n\\step{Le nombre $67 = 3 + 4 \\times 16$ est premier (avec $k = 16$) et $67 - 5 = 62$. D'après 1 et 2.d), $x^{62} \\equiv 1 \\pmod{67} \\iff x^2 \\equiv 1 \\pmod{67}$.}\n\\step{Or $x^2 - 1 = (x - 1)(x + 1)$ et $67$ est premier, donc par le lemme d'Euclide : $67 \\mid (x - 1)(x + 1) \\iff 67 \\mid (x - 1) \\text{ ou } 67 \\mid (x + 1)$, soit $x \\equiv 1 \\pmod{67}$ ou $x \\equiv -1 \\pmod{67}$.}\n\\conclusion $S = \\{67m + 1,\\; 67m - 1 \\mid m \\in \\mathbb{Z}\\}$."
+          "hint": "Remarquez que $p = 67 = 3 + 4 \\times 16$ est premier avec $p - 5 = 62$, donc $x^{62} \\equiv 1 \\pmod{67} \\iff x^2 \\equiv 1 \\pmod{67} \\iff 67 \\mid (x - 1)(x + 1)$."
         }
       ]
     },
@@ -199,16 +184,14 @@
               "content": "Vérifier que le discriminant de $(E_m)$ est $\\Delta = (im - 2i)^2$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Calculez $\\Delta = (im + 2)^2 - 4(im + 2 - m) = -m^2 + 4m - 4 = -(m - 2)^2$.",
-              "correction": "\\method Développer $\\Delta = b^2 - 4ac$ et factoriser.\n\\step{$\\Delta = (im + 2)^2 - 4(im + 2 - m) = -m^2 + 4im + 4 - 4im - 8 + 4m = -(m^2 - 4m + 4) = -(m - 2)^2$.}\n\\step{Or $i^2 = -1$, donc $-(m - 2)^2 = \\big(i(m - 2)\\big)^2 = (im - 2i)^2$.}\n\\conclusion $\\Delta = (im - 2i)^2$."
+              "hint": "Calculez $\\Delta = (im + 2)^2 - 4(im + 2 - m) = -m^2 + 4m - 4 = -(m - 2)^2$."
             },
             {
               "id": "qa1b",
               "content": "Donner, suivant les valeurs de $m$, l'ensemble des solutions de $(E_m)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Distinguez $m = 2$ (discriminant nul, racine double $-1 - i$) et $m \\neq 2$ (deux racines distinctes $-1 - i$ et $-im - 1 + i$).",
-              "correction": "\\method Discuter selon que $\\Delta = 0$ ($m = 2$) ou $\\Delta \\neq 0$ ($m \\neq 2$).\n\\step{Si $m = 2$, alors $\\Delta = 0$ et $(E_2)$ admet une unique solution : $z_0 = \\dfrac{-(2i + 2)}{2} = -1 - i$.}\n\\step{Si $m \\neq 2$, les deux solutions distinctes sont $z_1 = \\dfrac{-(im + 2) + (im - 2i)}{2} = -1 - i$ et $z_2 = \\dfrac{-(im + 2) - (im - 2i)}{2} = -im - 1 + i$.}\n\\conclusion Si $m = 2$, $S = \\{-1 - i\\}$ ; si $m \\neq 2$, $S = \\{-1 - i,\\; -im - 1 + i\\}$."
+              "hint": "Distinguez $m = 2$ (discriminant nul, racine double $-1 - i$) et $m \\neq 2$ (deux racines distinctes $-1 - i$ et $-im - 1 + i$)."
             }
           ]
         },
@@ -217,8 +200,7 @@
           "content": "Pour $m = i\\sqrt{2}$, écrire les deux solutions de $(E_m)$ sous forme exponentielle.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Pour $z_1 = -1 - i$, le module est $\\sqrt{2}$ et l'argument $-\\frac{3\\pi}{4}$ ; pour $z_2 = (\\sqrt{2} - 1) + i = \\sqrt{2} + (-1 + i)$, factorisez $\\sqrt{2}(1 + e^{i\\frac{3\\pi}{4}})$ par l'angle moitié $e^{i\\frac{3\\pi}{8}}$.",
-          "correction": "\\method Écrire $z_1$ et $z_2 = \\sqrt{2}(1 + e^{i\\frac{3\\pi}{4}})$ sous forme exponentielle.\n\\step{$z_1 = -1 - i = \\sqrt{2}\\left(-\\dfrac{\\sqrt{2}}{2} - i\\dfrac{\\sqrt{2}}{2}\\right) = \\sqrt{2}\\,e^{-i\\frac{3\\pi}{4}}$.}\n\\step{Pour $m = i\\sqrt{2}$, $z_2 = -i(i\\sqrt{2}) - 1 + i = \\sqrt{2} + (-1 + i) = \\sqrt{2}\\left(1 + e^{i\\frac{3\\pi}{4}}\\right)$.}\n\\step{En factorisant par l'angle moitié : $z_2 = \\sqrt{2}\\,e^{i\\frac{3\\pi}{8}}\\left(e^{-i\\frac{3\\pi}{8}} + e^{i\\frac{3\\pi}{8}}\\right) = 2\\sqrt{2}\\cos\\left(\\dfrac{3\\pi}{8}\\right)e^{i\\frac{3\\pi}{8}}$ (avec $2\\sqrt{2}\\cos\\left(\\dfrac{3\\pi}{8}\\right) = \\sqrt{4 - 2\\sqrt{2}} > 0$).}\n\\conclusion $z_1 = \\sqrt{2}\\,e^{-i\\frac{3\\pi}{4}}$ et $z_2 = 2\\sqrt{2}\\cos\\left(\\dfrac{3\\pi}{8}\\right)e^{i\\frac{3\\pi}{8}}$."
+          "hint": "Pour $z_1 = -1 - i$, le module est $\\sqrt{2}$ et l'argument $-\\frac{3\\pi}{4}$ ; pour $z_2 = (\\sqrt{2} - 1) + i = \\sqrt{2} + (-1 + i)$, factorisez $\\sqrt{2}(1 + e^{i\\frac{3\\pi}{4}})$ par l'angle moitié $e^{i\\frac{3\\pi}{8}}$."
         },
         {
           "id": "part2",
@@ -235,16 +217,14 @@
               "content": "Vérifier que $\\Omega$ est le centre de la rotation $R$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Vérifiez que $m' - \\omega = -i(m - \\omega) = e^{-i\\frac{\\pi}{2}}(m - \\omega)$ (ou que l'image de $\\Omega$ par $R$ est $\\Omega$ : $-i\\omega - 1 + i = \\omega$).",
-              "correction": "\\method Vérifier la relation $m' - \\omega = e^{-i\\frac{\\pi}{2}}(m - \\omega)$.\n\\step{$m' - \\omega = (-im - 1 + i) - i = -im - 1 = -i(m - i) = e^{-i\\frac{\\pi}{2}}(m - \\omega)$.}\n\\conclusion $\\Omega(\\omega = i)$ est bien le centre de la rotation $R$."
+              "hint": "Vérifiez que $m' - \\omega = -i(m - \\omega) = e^{-i\\frac{\\pi}{2}}(m - \\omega)$ (ou que l'image de $\\Omega$ par $R$ est $\\Omega$ : $-i\\omega - 1 + i = \\omega$)."
             },
             {
               "id": "qb1b",
               "content": "Déterminer l'affixe $b$ du point $B$ tel que $A = R(B)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Résolvez $a = -ib - 1 + i$ (ou $a - \\omega = -i(b - \\omega)$) d'inconnue $b$.",
-              "correction": "\\method Résoudre l'équation $a - \\omega = -i(b - \\omega)$ d'inconnue $b$.\n\\step{$A = R(B) \\iff a = -ib - 1 + i \\iff -1 - i = -ib - 1 + i \\iff ib = 2i \\iff b = 2$.}\n\\conclusion L'affixe du point $B$ est $b = 2$."
+              "hint": "Résolvez $a = -ib - 1 + i$ (ou $a - \\omega = -i(b - \\omega)$) d'inconnue $b$."
             }
           ]
         },
@@ -257,24 +237,21 @@
               "content": "Vérifier que $m' - a = \\dfrac{\\omega - a}{\\omega - b}(m - b)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $\\dfrac{\\omega - a}{\\omega - b} = \\dfrac{1 + 2i}{i - 2} = -i$ et comparez $-i(m - 2)$ à $m' - a$.",
-              "correction": "\\method Calculer séparément $\\dfrac{\\omega - a}{\\omega - b}(m - b)$ et $m' - a$.\n\\step{$\\dfrac{\\omega - a}{\\omega - b} = \\dfrac{i - (-1 - i)}{i - 2} = \\dfrac{1 + 2i}{-2 + i} = \\dfrac{-i(-2 + i)}{-2 + i} = -i$.}\n\\step{Ainsi $\\dfrac{\\omega - a}{\\omega - b}(m - b) = -i(m - 2) = -im + 2i$, et $m' - a = (-im - 1 + i) - (-1 - i) = -im + 2i$.}\n\\conclusion $m' - a = \\dfrac{\\omega - a}{\\omega - b}(m - b)$."
+              "hint": "Calculez $\\dfrac{\\omega - a}{\\omega - b} = \\dfrac{1 + 2i}{i - 2} = -i$ et comparez $-i(m - 2)$ à $m' - a$."
             },
             {
               "id": "qb2b",
               "content": "En déduire que les points $A$, $M$ et $M'$ sont alignés si et seulement si les points $A$, $B$, $\\Omega$ et $M$ sont cocycliques.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Divisez l'égalité de 2.a) par $m - a$ (pour $M \\notin \\{A, B, \\Omega\\}$) : $\\dfrac{m' - a}{m - a} = \\dfrac{\\omega - a}{\\omega - b} \\cdot \\dfrac{m - b}{m - a}$, et traitez les cas $M = A$, $M = B$, $M = \\Omega$.",
-              "correction": "\\method Relier le critère d'alignement au birapport de cocyclicité grâce à 2.a).\n\\step{Notons que $\\dfrac{\\omega - a}{\\omega - b} = -i \\notin \\mathbb{R}$, donc $A, B, \\Omega$ ne sont pas alignés et définissent un unique cercle $(\\Gamma)$.}\n\\step{Pour $M \\notin \\{A, B, \\Omega\\}$, $A, M, M'$ sont alignés $\\iff \\dfrac{m' - a}{m - a} \\in \\mathbb{R}^* \\iff \\dfrac{\\omega - a}{\\omega - b}\\cdot\\dfrac{m - b}{m - a} \\in \\mathbb{R}^* \\iff A, B, \\Omega, M$ sont cocycliques.}\n\\step{Cas limites : si $M = A$ ou $M = B$ (alors $M' = A$) ou $M = \\Omega$ (alors $M' = \\Omega$), les trois points $A, M, M'$ sont alignés et $M \\in (\\Gamma)$ (les 4 points appartiennent à $(\\Gamma)$).}\n\\conclusion $A, M$ et $M'$ sont alignés si et seulement si $A, B, \\Omega$ et $M$ sont cocycliques."
+              "hint": "Divisez l'égalité de 2.a) par $m - a$ (pour $M \\notin \\{A, B, \\Omega\\}$) : $\\dfrac{m' - a}{m - a} = \\dfrac{\\omega - a}{\\omega - b} \\cdot \\dfrac{m - b}{m - a}$, et traitez les cas $M = A$, $M = B$, $M = \\Omega$."
             },
             {
               "id": "qb2c",
               "content": "Montrer que l'ensemble des points $M$ tels que $A$, $M$ et $M'$ soient alignés est un cercle dont on déterminera le centre et le rayon.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "L'ensemble est le cercle circonscrit à $AB\\Omega$ ; comme $\\dfrac{\\omega - a}{\\omega - b} = -i$, le triangle $AB\\Omega$ est rectangle en $\\Omega$, donc ce cercle a pour diamètre $[AB]$.",
-              "correction": "\\method Identifier le cercle circonscrit au triangle rectangle $AB\\Omega$.\n\\step{D'après 2.b), l'ensemble cherché est le cercle $(\\Gamma)$ circonscrit au triangle $AB\\Omega$.}\n\\step{Comme $\\dfrac{\\omega - a}{\\omega - b} = -i$, l'angle $(\\overrightarrow{\\Omega B}, \\overrightarrow{\\Omega A})$ est droit, donc $(\\Gamma)$ est le cercle de diamètre $[AB]$.}\n\\step{Son centre $K$ a pour affixe $\\dfrac{a + b}{2} = \\dfrac{(-1 - i) + 2}{2} = \\dfrac{1}{2} - \\dfrac{1}{2}i$ et son rayon vaut $R_0 = \\dfrac{AB}{2} = \\dfrac{|2 - (-1 - i)|}{2} = \\dfrac{|3 + i|}{2} = \\dfrac{\\sqrt{10}}{2}$.}\n\\conclusion L'ensemble cherché est le cercle de centre $K\\left(\\dfrac{1}{2} - \\dfrac{1}{2}i\\right)$ et de rayon $\\dfrac{\\sqrt{10}}{2}$."
+              "hint": "L'ensemble est le cercle circonscrit à $AB\\Omega$ ; comme $\\dfrac{\\omega - a}{\\omega - b} = -i$, le triangle $AB\\Omega$ est rectangle en $\\Omega$, donc ce cercle a pour diamètre $[AB]$."
             }
           ]
         }
@@ -307,32 +284,28 @@
               "content": "Montrer que $(\\forall x \\in ]0, +\\infty[) ; \\; \\displaystyle\\int_0^x \\dfrac{t}{1 + t}\\,dt = x - \\ln(1 + x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Écrivez $\\dfrac{t}{1 + t} = 1 - \\dfrac{1}{1 + t}$ et intégrez sur $[0, x]$.",
-              "correction": "\\method Décomposer la fraction rationnelle $\\dfrac{t}{1 + t} = 1 - \\dfrac{1}{1 + t}$.\n\\step{Pour tout $t \\in [0, x]$ ($x > 0$), $\\dfrac{t}{1 + t} = \\dfrac{1 + t - 1}{1 + t} = 1 - \\dfrac{1}{1 + t}$.}\n\\step{En intégrant : $\\displaystyle\\int_0^x \\dfrac{t}{1 + t}\\,dt = \\big[t - \\ln(1 + t)\\big]_0^x = x - \\ln(1 + x)$.}\n\\conclusion Pour tout $x > 0$, $\\displaystyle\\int_0^x \\dfrac{t}{1 + t}\\,dt = x - \\ln(1 + x)$."
+              "hint": "Écrivez $\\dfrac{t}{1 + t} = 1 - \\dfrac{1}{1 + t}$ et intégrez sur $[0, x]$."
             },
             {
               "id": "qa1b",
               "content": "En utilisant le changement de variable $u = t^2$, montrer que :\n$$(\\forall x \\in ]0, +\\infty[) ; \\quad \\int_0^x \\frac{t}{1 + t}\\,dt = \\frac{1}{2} \\int_0^{x^2} \\frac{1}{1 + \\sqrt{u}}\\,du$$",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "De $u = t^2$ sur $[0, x]$, on tire $du = 2t\\,dt \\implies t\\,dt = \\dfrac{1}{2}\\,du$ et $t = \\sqrt{u}$, avec les nouvelles bornes $0$ et $x^2$.",
-              "correction": "\\method Appliquer le changement de variable $u = t^2$ sur $[0, x]$.\n\\step{Sur $[0, x]$, $u = t^2$ donne $t = \\sqrt{u}$ et $du = 2t\\,dt$, soit $t\\,dt = \\dfrac{1}{2}\\,du$. Quand $t = 0$, $u = 0$ ; quand $t = x$, $u = x^2$.}\n\\step{Ainsi $\\displaystyle\\int_0^x \\dfrac{t}{1 + t}\\,dt = \\displaystyle\\int_0^{x^2} \\dfrac{1}{1 + \\sqrt{u}}\\cdot\\dfrac{1}{2}\\,du = \\dfrac{1}{2}\\displaystyle\\int_0^{x^2} \\dfrac{1}{1 + \\sqrt{u}}\\,du$.}\n\\conclusion L'identité intégrale est vérifiée pour tout $x > 0$."
+              "hint": "De $u = t^2$ sur $[0, x]$, on tire $du = 2t\\,dt \\implies t\\,dt = \\dfrac{1}{2}\\,du$ et $t = \\sqrt{u}$, avec les nouvelles bornes $0$ et $x^2$."
             },
             {
               "id": "qa1c",
               "content": "En déduire que $(\\forall x \\in ]0, +\\infty[) ; \\; \\dfrac{1}{2(1 + x)} \\le \\dfrac{x - \\ln(1 + x)}{x^2} \\le \\dfrac{1}{2}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Encadrez $\\dfrac{1}{1 + x} \\le \\dfrac{1}{1 + \\sqrt{u}} \\le 1$ pour $u \\in [0, x^2]$, intégrez sur $[0, x^2]$ et divisez par $x^2 > 0$.",
-              "correction": "\\method Encadrer $\\dfrac{1}{1 + \\sqrt{u}}$ sur $[0, x^2]$ puis intégrer.\n\\step{Pour $u \\in [0, x^2]$, $0 \\le \\sqrt{u} \\le x$, d'où $\\dfrac{1}{1 + x} \\le \\dfrac{1}{1 + \\sqrt{u}} \\le 1$.}\n\\step{En intégrant sur $[0, x^2]$ et en multipliant par $\\dfrac{1}{2}$ : $\\dfrac{x^2}{2(1 + x)} \\le x - \\ln(1 + x) \\le \\dfrac{x^2}{2}$ (d'après 1.a) et 1.b)).}\n\\step{En divisant par $x^2 > 0$, on obtient $\\dfrac{1}{2(1 + x)} \\le \\dfrac{x - \\ln(1 + x)}{x^2} \\le \\dfrac{1}{2}$.}\n\\conclusion L'encadrement est vérifié pour tout $x > 0$."
+              "hint": "Encadrez $\\dfrac{1}{1 + x} \\le \\dfrac{1}{1 + \\sqrt{u}} \\le 1$ pour $u \\in [0, x^2]$, intégrez sur $[0, x^2]$ et divisez par $x^2 > 0$."
             },
             {
               "id": "qa1d",
               "content": "Déterminer $\\lim_{x \\to 0^+} \\dfrac{x - \\ln(1 + x)}{x^2}$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Appliquez le théorème des gendarmes à l'encadrement de 1.c) lorsque $x \\to 0^+$.",
-              "correction": "\\method Utiliser le théorème des gendarmes en $0^+$.\n\\step{Comme $\\lim_{x \\to 0^+} \\dfrac{1}{2(1 + x)} = \\dfrac{1}{2}$, le théorème des gendarmes appliqué à 1.c) donne $\\lim_{x \\to 0^+} \\dfrac{x - \\ln(1 + x)}{x^2} = \\dfrac{1}{2}$.}\n\\conclusion $\\lim_{x \\to 0^+} \\dfrac{x - \\ln(1 + x)}{x^2} = \\dfrac{1}{2}$."
+              "hint": "Appliquez le théorème des gendarmes à l'encadrement de 1.c) lorsque $x \\to 0^+$."
             }
           ]
         },
@@ -351,24 +324,21 @@
               "content": "Montrer que $f$ est continue à droite en $0$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez $\\lim_{x \\to 0^+} \\dfrac{\\ln(1 + x)}{x} = 1$ dans $f(x) = (x + 1)\\dfrac{\\ln(1 + x)}{x}$.",
-              "correction": "\\method Utiliser la limite usuelle $\\lim_{x \\to 0} \\dfrac{\\ln(1 + x)}{x} = 1$.\n\\step{$\\lim_{x \\to 0^+} f(x) = \\lim_{x \\to 0^+} (x + 1)\\dfrac{\\ln(1 + x)}{x} = 1 \\times 1 = 1 = f(0)$.}\n\\conclusion $f$ est continue à droite en $0$."
+              "hint": "Utilisez $\\lim_{x \\to 0^+} \\dfrac{\\ln(1 + x)}{x} = 1$ dans $f(x) = (x + 1)\\dfrac{\\ln(1 + x)}{x}$."
             },
             {
               "id": "qb1b",
               "content": "Montrer que $f$ est dérivable à droite en $0$ (utiliser le résultat de la Partie I).",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Décomposez $\\dfrac{f(x) - 1}{x} = \\dfrac{\\ln(1 + x)}{x} - \\dfrac{x - \\ln(1 + x)}{x^2}$ et passez à la limite via I.1.d).",
-              "correction": "\\method Exprimer $\\dfrac{f(x) - f(0)}{x}$ en faisant apparaître $\\dfrac{x - \\ln(1 + x)}{x^2}$.\n\\step{Pour $x > 0$, $\\dfrac{f(x) - 1}{x} = \\dfrac{(x + 1)\\ln(1 + x) - x}{x^2} = \\dfrac{\\ln(1 + x)}{x} - \\dfrac{x - \\ln(1 + x)}{x^2}$.}\n\\step{Comme $\\lim_{x \\to 0^+} \\dfrac{\\ln(1 + x)}{x} = 1$ et $\\lim_{x \\to 0^+} \\dfrac{x - \\ln(1 + x)}{x^2} = \\dfrac{1}{2}$ (I.1.d), on a $\\lim_{x \\to 0^+} \\dfrac{f(x) - 1}{x} = 1 - \\dfrac{1}{2} = \\dfrac{1}{2}$.}\n\\conclusion $f$ est dérivable à droite en $0$ et $f'_d(0) = \\dfrac{1}{2}$."
+              "hint": "Décomposez $\\dfrac{f(x) - 1}{x} = \\dfrac{\\ln(1 + x)}{x} - \\dfrac{x - \\ln(1 + x)}{x^2}$ et passez à la limite via I.1.d)."
             },
             {
               "id": "qb1c",
               "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$ et $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$, puis interpréter graphiquement.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "En $+\\infty$, $\\dfrac{x + 1}{x} \\to 1$ et $\\ln(x + 1) \\to +\\infty$, puis $\\dfrac{f(x)}{x} = \\dfrac{x + 1}{x}\\cdot\\dfrac{\\ln(x + 1)}{x} \\to 0$.",
-              "correction": "\\method Calculer les limites en $+\\infty$ et conclure sur la branche infinie.\n\\step{$\\lim_{x \\to +\\infty} \\dfrac{x + 1}{x} = 1$ et $\\lim_{x \\to +\\infty} \\ln(x + 1) = +\\infty$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$.}\n\\step{De plus, $\\dfrac{f(x)}{x} = \\dfrac{x + 1}{x}\\cdot\\dfrac{\\ln(x + 1)}{x + 1}\\cdot\\dfrac{x + 1}{x}$, et comme $\\lim_{t \\to +\\infty} \\dfrac{\\ln t}{t} = 0$, on obtient $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = 0$.}\n\\conclusion $(C)$ admet une branche parabolique de direction l'axe des abscisses $(Ox)$ au voisinage de $+\\infty$."
+              "hint": "En $+\\infty$, $\\dfrac{x + 1}{x} \\to 1$ et $\\ln(x + 1) \\to +\\infty$, puis $\\dfrac{f(x)}{x} = \\dfrac{x + 1}{x}\\cdot\\dfrac{\\ln(x + 1)}{x} \\to 0$."
             }
           ]
         },
@@ -381,24 +351,21 @@
               "content": "Montrer que $f$ est dérivable sur $]0, +\\infty[$, puis vérifier que $f'(x) = \\dfrac{x - \\ln(1 + x)}{x^2}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez le produit $\\left(1 + \\dfrac{1}{x}\\right)\\ln(x + 1)$ sur $]0, +\\infty[$ et réduisez au dénominateur $x^2$.",
-              "correction": "\\method Dériver $f(x) = \\left(1 + \\dfrac{1}{x}\\right)\\ln(1 + x)$ sur $]0, +\\infty[$.\n\\step{Sur $]0, +\\infty[$, $x \\mapsto 1 + \\dfrac{1}{x}$ et $x \\mapsto \\ln(1 + x)$ sont dérivables, donc $f$ est dérivable sur $]0, +\\infty[$.}\n\\step{$f'(x) = -\\dfrac{1}{x^2}\\ln(1 + x) + \\dfrac{x + 1}{x}\\cdot\\dfrac{1}{1 + x} = \\dfrac{x - \\ln(1 + x)}{x^2}$.}\n\\conclusion $f$ est dérivable sur $]0, +\\infty[$ et $f'(x) = \\dfrac{x - \\ln(1 + x)}{x^2}$."
+              "hint": "Dérivez le produit $\\left(1 + \\dfrac{1}{x}\\right)\\ln(x + 1)$ sur $]0, +\\infty[$ et réduisez au dénominateur $x^2$."
             },
             {
               "id": "qb2b",
               "content": "En déduire que $f$ est strictement croissante sur $[0, +\\infty[$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "D'après I.1.c), $\\dfrac{x - \\ln(1 + x)}{x^2} \\ge \\dfrac{1}{2(1 + x)} > 0$ pour tout $x > 0$, et $f$ est continue en $0$.",
-              "correction": "\\method Utiliser le signe de $f'(x)$ issu de I.1.c).\n\\step{D'après I.1.c), pour tout $x > 0$, $f'(x) \\ge \\dfrac{1}{2(1 + x)} > 0$.}\n\\step{Comme $f$ est de plus continue en $0$, $f$ est strictement croissante sur $[0, +\\infty[$.}\n\\conclusion $f$ est strictement croissante sur $[0, +\\infty[$."
+              "hint": "D'après I.1.c), $\\dfrac{x - \\ln(1 + x)}{x^2} \\ge \\dfrac{1}{2(1 + x)} > 0$ pour tout $x > 0$, et $f$ est continue en $0$."
             },
             {
               "id": "qb2c",
               "content": "Vérifier que $f([0, +\\infty[) = [1, +\\infty[$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "$f$ est continue et strictement croissante sur $[0, +\\infty[$, donc son image est $[f(0), \\lim_{+\\infty} f[$.",
-              "correction": "\\method Utiliser l'image d'un intervalle par une fonction continue et strictement croissante.\n\\step{$f$ est continue et strictement croissante sur $[0, +\\infty[$, donc $f([0, +\\infty[) = \\left[f(0),\\; \\lim_{x \\to +\\infty} f(x)\\right[ = [1, +\\infty[$.}\n\\conclusion $f([0, +\\infty[) = [1, +\\infty[$."
+              "hint": "$f$ est continue et strictement croissante sur $[0, +\\infty[$, donc son image est $[f(0), \\lim_{+\\infty} f[$."
             }
           ]
         },
@@ -407,8 +374,7 @@
           "content": "Représenter graphiquement $(C)$ (construire la demi-tangente à droite en $0$).",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Tracez la demi-tangente au point $(0, 1)$ d'équation $y = \\dfrac{1}{2}x + 1$ ($x \\ge 0$) et la courbe strictement croissante présentant une branche parabolique de direction $(Ox)$ en $+\\infty$.",
-          "correction": "\\method Exploiter la demi-tangente en $(0, 1)$, la monotonie et la branche infinie.\n\\step{Au point $A(0, 1)$, $(C)$ admet une demi-tangente à droite $(T)$ de coefficient directeur $f'_d(0) = \\dfrac{1}{2}$, d'équation $y = \\dfrac{1}{2}x + 1$ ($x \\ge 0$).}\n\\step{$(C)$ démarre en $(0, 1)$, reste strictement croissante (et sous $(T)$ car $f'(x) \\le \\frac{1}{2}$), et s'éloigne en $+\\infty$ avec une branche parabolique de direction $(Ox)$.}\n\\conclusion On obtient la courbe $(C)$ et sa demi-tangente au point $(0, 1)$."
+          "hint": "Tracez la demi-tangente au point $(0, 1)$ d'équation $y = \\dfrac{1}{2}x + 1$ ($x \\ge 0$) et la courbe strictement croissante présentant une branche parabolique de direction $(Ox)$ en $+\\infty$."
         },
         {
           "id": "part3",
@@ -425,24 +391,21 @@
               "content": "Montrer que $(\\forall x > 0) ; \\; 0 < f'(x) \\le \\dfrac{1}{2}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Combinez I.1.c) et II.2.a) : $\\dfrac{1}{2(1 + x)} \\le f'(x) \\le \\dfrac{1}{2}$.",
-              "correction": "\\method Appliquer directement I.1.c) à l'expression de $f'(x)$ obtenue en II.2.a).\n\\step{D'après I.1.c) et II.2.a), pour tout $x > 0$, $0 < \\dfrac{1}{2(1 + x)} \\le f'(x) \\le \\dfrac{1}{2}$.}\n\\conclusion Pour tout $x > 0$, $0 < f'(x) \\le \\dfrac{1}{2}$."
+              "hint": "Combinez I.1.c) et II.2.a) : $\\dfrac{1}{2(1 + x)} \\le f'(x) \\le \\dfrac{1}{2}$."
             },
             {
               "id": "qc1b",
               "content": "En déduire que $g$ est strictement décroissante sur $]0, +\\infty[$ et que $g(]0, +\\infty[) = ]-\\infty, 1[$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez $g'(x) = f'(x) - 1 \\le -\\dfrac{1}{2} < 0$, puis calculez $\\lim_{x \\to 0^+} g(x) = 1$ et $\\lim_{x \\to +\\infty} g(x) = \\lim_{x \\to +\\infty} x\\left(\\dfrac{f(x)}{x} - 1\\right) = -\\infty$.",
-              "correction": "\\method Étudier le signe de $g'(x)$ et les limites de $g$ en $0^+$ et $+\\infty$.\n\\step{$g$ est dérivable sur $]0, +\\infty[$ et d'après 1.a), $g'(x) = f'(x) - 1 \\le \\dfrac{1}{2} - 1 = -\\dfrac{1}{2} < 0$ : $g$ est continue et strictement décroissante sur $]0, +\\infty[$.}\n\\step{On a $\\lim_{x \\to 0^+} g(x) = 1 - 0 = 1$, et $\\lim_{x \\to +\\infty} g(x) = \\lim_{x \\to +\\infty} x\\left(\\dfrac{f(x)}{x} - 1\\right) = -\\infty$ car $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = 0$.}\n\\conclusion $g$ est strictement décroissante sur $]0, +\\infty[$ et $g(]0, +\\infty[) = ]-\\infty, 1[$."
+              "hint": "Dérivez $g'(x) = f'(x) - 1 \\le -\\dfrac{1}{2} < 0$, puis calculez $\\lim_{x \\to 0^+} g(x) = 1$ et $\\lim_{x \\to +\\infty} g(x) = \\lim_{x \\to +\\infty} x\\left(\\dfrac{f(x)}{x} - 1\\right) = -\\infty$."
             },
             {
               "id": "qc1c",
               "content": "Montrer que l'équation $f(x) = x$ admet une solution unique $\\alpha \\in ]0, +\\infty[$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "$g$ est une bijection de $]0, +\\infty[$ sur $]-\\infty, 1[$ et $0 \\in ]-\\infty, 1[$.",
-              "correction": "\\method Utiliser la bijectivité de $g$ de $]0, +\\infty[$ sur $]-\\infty, 1[$.\n\\step{D'après 1.b), $g$ réalise une bijection de $]0, +\\infty[$ sur $]-\\infty, 1[$, et $0 \\in ]-\\infty, 1[$.}\n\\step{Il existe donc un unique $\\alpha \\in ]0, +\\infty[$ tel que $g(\\alpha) = 0$, soit $f(\\alpha) = \\alpha$.}\n\\conclusion L'équation $f(x) = x$ admet une solution unique $\\alpha \\in ]0, +\\infty[$."
+              "hint": "$g$ est une bijection de $]0, +\\infty[$ sur $]-\\infty, 1[$ et $0 \\in ]-\\infty, 1[$."
             }
           ]
         },
@@ -455,32 +418,28 @@
               "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; u_n > 0$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Récurrence immédiate à l'aide de $f([0, +\\infty[) = [1, +\\infty[ \\subset ]0, +\\infty[$.",
-              "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$.\n\\step{Initialisation : $u_0 = a > 0$.}\n\\step{Hérédité : si $u_n > 0$, alors d'après II.2.c), $u_{n+1} = f(u_n) \\ge 1 > 0$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n > 0$."
+              "hint": "Récurrence immédiate à l'aide de $f([0, +\\infty[) = [1, +\\infty[ \\subset ]0, +\\infty[$."
             },
             {
               "id": "qc2b",
               "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; |u_{n+1} - \\alpha| \\le \\dfrac{1}{2} |u_n - \\alpha|$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez l'inégalité des accroissements finis à $f$ entre $u_n$ et $\\alpha$ sur $]0, +\\infty[$ en utilisant $|f'(x)| \\le \\dfrac{1}{2}$ (1.a) et $f(\\alpha) = \\alpha$.",
-              "correction": "\\method Appliquer l'inégalité des accroissements finis à $f$ sur $]0, +\\infty[$.\n\\step{D'après 1.a), $f$ est dérivable sur $]0, +\\infty[$ et $|f'(x)| \\le \\dfrac{1}{2}$ pour tout $x > 0$.}\n\\step{Comme $u_n > 0$ et $\\alpha > 0$, l'inégalité des accroissements finis entre $u_n$ et $\\alpha$ donne $|f(u_n) - f(\\alpha)| \\le \\dfrac{1}{2}|u_n - \\alpha|$, soit $|u_{n+1} - \\alpha| \\le \\dfrac{1}{2}|u_n - \\alpha|$ (car $f(\\alpha) = \\alpha$).}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $|u_{n+1} - \\alpha| \\le \\dfrac{1}{2}|u_n - \\alpha|$."
+              "hint": "Appliquez l'inégalité des accroissements finis à $f$ entre $u_n$ et $\\alpha$ sur $]0, +\\infty[$ en utilisant $|f'(x)| \\le \\dfrac{1}{2}$ (1.a) et $f(\\alpha) = \\alpha$."
             },
             {
               "id": "qc2c",
               "content": "Montrer par récurrence que $(\\forall n \\in \\mathbb{N}) ; \\; |u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^n |a - \\alpha|$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Initialisez à $n = 0$ ($|u_0 - \\alpha| = 1\\cdot|a - \\alpha|$) et multipliez l'hypothèse de récurrence par $\\dfrac{1}{2}$ dans 2.b).",
-              "correction": "\\method Raisonner par récurrence à partir de 2.b).\n\\step{Initialisation ($n = 0$) : $|u_0 - \\alpha| = |a - \\alpha| = \\left(\\dfrac{1}{2}\\right)^0 |a - \\alpha|$.}\n\\step{Hérédité : si $|u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^n |a - \\alpha|$, alors d'après 2.b), $|u_{n+1} - \\alpha| \\le \\dfrac{1}{2}|u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^{n+1} |a - \\alpha|$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $|u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^n |a - \\alpha|$."
+              "hint": "Initialisez à $n = 0$ ($|u_0 - \\alpha| = 1\\cdot|a - \\alpha|$) et multipliez l'hypothèse de récurrence par $\\dfrac{1}{2}$ dans 2.b)."
             },
             {
               "id": "qc2d",
               "content": "En déduire que $(u_n)$ converge vers $\\alpha$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n = 0$ et le théorème des gendarmes.",
-              "correction": "\\method Appliquer le théorème des gendarmes à 2.c).\n\\step{Comme $-1 < \\dfrac{1}{2} < 1$, $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n |a - \\alpha| = 0$.}\n\\step{D'après 2.c), $0 \\le |u_n - \\alpha| \\le \\left(\\dfrac{1}{2}\\right)^n |a - \\alpha|$, donc $\\lim_{n \\to +\\infty} |u_n - \\alpha| = 0$.}\n\\conclusion La suite $(u_n)$ converge vers $\\alpha$."
+              "hint": "Utilisez $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^n = 0$ et le théorème des gendarmes."
             }
           ]
         }
@@ -503,8 +462,7 @@
           "content": "Montrer que $F$ est continue et strictement croissante sur $\\mathbb{R}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "$t \\mapsto e^{t^2}$ est continue sur $\\mathbb{R}$, donc $F$ est dérivable sur $\\mathbb{R}$ (donc continue) de dérivée $F'(x) = e^{x^2} > 0$.",
-          "correction": "\\method Appliquer le théorème fondamental de l'intégration.\n\\step{La fonction $t \\mapsto e^{t^2}$ est continue sur $\\mathbb{R}$, donc $F(x) = \\displaystyle\\int_0^x e^{t^2}\\,dt$ est dérivable sur $\\mathbb{R}$ (et par suite continue sur $\\mathbb{R}$), avec $F'(x) = e^{x^2}$.}\n\\step{Comme $(\\forall x \\in \\mathbb{R}) ; \\; F'(x) = e^{x^2} > 0$, $F$ est strictement croissante sur $\\mathbb{R}$.}\n\\conclusion $F$ est continue et strictement croissante sur $\\mathbb{R}$."
+          "hint": "$t \\mapsto e^{t^2}$ est continue sur $\\mathbb{R}$, donc $F$ est dérivable sur $\\mathbb{R}$ (donc continue) de dérivée $F'(x) = e^{x^2} > 0$."
         },
         {
           "id": "q2",
@@ -515,32 +473,28 @@
               "content": "Montrer que $(\\forall x > 0) ; \\; F(x) \\ge x$, puis en déduire $\\lim_{x \\to +\\infty} F(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez $t^2 \\ge 0 \\implies e^{t^2} \\ge 1$ sur $[0, x]$ et intégrez de $0$ à $x$.",
-              "correction": "\\method Minorer l'intégrande $e^{t^2}$ sur $[0, x]$ puis intégrer.\n\\step{Pour tout $t \\in [0, x]$ ($x > 0$), $t^2 \\ge 0$ donc $e^{t^2} \\ge 1$.}\n\\step{Par croissance de l'intégrale, $F(x) = \\displaystyle\\int_0^x e^{t^2}\\,dt \\ge \\displaystyle\\int_0^x 1\\,dt = x$.}\n\\step{Comme $\\lim_{x \\to +\\infty} x = +\\infty$, par comparaison $\\lim_{x \\to +\\infty} F(x) = +\\infty$.}\n\\conclusion Pour tout $x > 0$, $F(x) \\ge x$, et $\\lim_{x \\to +\\infty} F(x) = +\\infty$."
+              "hint": "Utilisez $t^2 \\ge 0 \\implies e^{t^2} \\ge 1$ sur $[0, x]$ et intégrez de $0$ à $x$."
             },
             {
               "id": "2b",
               "content": "Montrer que $F$ est impaire, puis en déduire $\\lim_{x \\to -\\infty} F(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Effectuez le changement de variable $u = -t$ dans $F(-x) = \\displaystyle\\int_0^{-x} e^{t^2}\\,dt$ (ou montrez que $x \\mapsto F(-x) + F(x)$ a une dérivée nulle et vaut $0$ en $0$).",
-              "correction": "\\method Utiliser le changement de variable $u = -t$ et la parité de $t \\mapsto e^{t^2}$.\n\\step{Pour tout $x \\in \\mathbb{R}$, en posant $u = -t$ ($du = -dt$) : $F(-x) = \\displaystyle\\int_0^{-x} e^{t^2}\\,dt = \\displaystyle\\int_0^x e^{(-u)^2}(-du) = -\\displaystyle\\int_0^x e^{u^2}\\,du = -F(x)$. Donc $F$ est impaire.}\n\\step{Par imparité, $\\lim_{x \\to -\\infty} F(x) = \\lim_{X \\to +\\infty} F(-X) = \\lim_{X \\to +\\infty} (-F(X)) = -\\infty$.}\n\\conclusion $F$ est impaire et $\\lim_{x \\to -\\infty} F(x) = -\\infty$."
+              "hint": "Effectuez le changement de variable $u = -t$ dans $F(-x) = \\displaystyle\\int_0^{-x} e^{t^2}\\,dt$ (ou montrez que $x \\mapsto F(-x) + F(x)$ a une dérivée nulle et vaut $0$ en $0$)."
             },
             {
               "id": "2c",
               "content": "Montrer que $F$ est une bijection de $\\mathbb{R}$ dans $\\mathbb{R}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez 1 ($F$ continue et strictement croissante) et les limites en $\\pm\\infty$ (2.a et 2.b).",
-              "correction": "\\method Appliquer le théorème de la bijection sur $\\mathbb{R}$.\n\\step{$F$ est continue et strictement croissante sur $\\mathbb{R}$, donc elle réalise une bijection de $\\mathbb{R}$ sur $F(\\mathbb{R}) = \\left]\\lim_{-\\infty} F,\\; \\lim_{+\\infty} F\\right[ = ]-\\infty, +\\infty[ = \\mathbb{R}$.}\n\\conclusion $F$ est une bijection de $\\mathbb{R}$ dans $\\mathbb{R}$."
+              "hint": "Utilisez 1 ($F$ continue et strictement croissante) et les limites en $\\pm\\infty$ (2.a et 2.b)."
             },
             {
               "id": "2d",
               "content": "Montrer que la bijection réciproque $G$ de $F$ est dérivable en $0$, puis calculer $G'(0)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $F(0) = 0$ (donc $G(0) = 0$) et $F'(0) = e^0 = 1 \\neq 0$, puis appliquez le théorème de dérivation de la fonction réciproque.",
-              "correction": "\\method Appliquer le théorème de dérivabilité de la bijection réciproque en $0$.\n\\step{On a $F(0) = \\displaystyle\\int_0^0 e^{t^2}\\,dt = 0$, donc $G(0) = 0$.}\n\\step{La fonction $F$ est dérivable en $0$ et $F'(0) = e^{0^2} = 1 \\neq 0$.}\n\\step{Par conséquent, $G = F^{-1}$ est dérivable en $0 = F(0)$ et $G'(0) = \\dfrac{1}{F'(G(0))} = \\dfrac{1}{F'(0)} = 1$.}\n\\conclusion $G$ est dérivable en $0$ et $G'(0) = 1$."
+              "hint": "Calculez $F(0) = 0$ (donc $G(0) = 0$) et $F'(0) = e^0 = 1 \\neq 0$, puis appliquez le théorème de dérivation de la fonction réciproque."
             }
           ]
         }

@@ -27,16 +27,14 @@
               "content": "Montrer que $(E, +, \\cdot)$ est un sous-espace vectoriel de l'espace vectoriel réel $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Écrivez $M(a, b) = aI + bJ$ pour montrer que $E = \\operatorname{Vect}(I, J)$, ou vérifiez $M(0,0) \\in E$ et la stabilité par combinaison linéaire $\\lambda M(a,b) + M(a',b')$.",
-              "correction": "\\method Utiliser la caractérisation des sous-espaces vectoriels (non vide et stabilité par combinaison linéaire).\n\\step{$O = M(0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $\\lambda \\in \\mathbb{R}$ et $(a, b), (a', b') \\in \\mathbb{R}^2$, on a $\\lambda M(a, b) + M(a', b') = M(\\lambda a + a', \\lambda b + b') \\in E$.}\n\\conclusion $(E, +, \\cdot)$ est un sous-espace vectoriel réel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$."
+              "hint": "Écrivez $M(a, b) = aI + bJ$ pour montrer que $E = \\operatorname{Vect}(I, J)$, ou vérifiez $M(0,0) \\in E$ et la stabilité par combinaison linéaire $\\lambda M(a,b) + M(a',b')$."
             },
             {
               "id": "1b",
               "content": "Montrer que la famille $(I, J)$ est une base de l'espace vectoriel $(E, +, \\cdot)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Vérifiez d'une part que tout $M(a, b) = aI + bJ$ (famille génératrice) et d'autre part que $aI + bJ = O \\implies a = b = 0$ (famille libre).",
-              "correction": "\\method Montrer que $(I, J)$ est génératrice de $E$ et libre dans $E$.\n\\step{Tout élément $M(a, b) \\in E$ s'écrit $aI + bJ$, donc $(I, J)$ engendre $E$.}\n\\step{Si $aI + bJ = O$, alors $\\begin{pmatrix} a & \\sqrt{3}b \\\\ -\\frac{1}{\\sqrt{3}}b & a \\end{pmatrix} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$, d'où $a = 0$ et $b = 0$ : la famille est libre.}\n\\conclusion $(I, J)$ est une base de $(E, +, \\cdot)$."
+              "hint": "Vérifiez d'une part que tout $M(a, b) = aI + bJ$ (famille génératrice) et d'autre part que $aI + bJ = O \\implies a = b = 0$ (famille libre)."
             }
           ]
         },
@@ -49,16 +47,14 @@
               "content": "Montrer que $E$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Calculez $M(a, b) \\times M(a', b')$ et exprimez le produit sous la forme $M(aa' - bb', ab' + ba')$.",
-              "correction": "\\method Effectuer le produit matriciel de deux éléments quelconques de $E$.\n\\step{$M(a, b) \\times M(a', b') = \\begin{pmatrix} aa' - bb' & \\sqrt{3}(ab' + ba') \\\\ -\\frac{1}{\\sqrt{3}}(ab' + ba') & aa' - bb' \\end{pmatrix} = M(aa' - bb',\\; ab' + ba') \\in E$.}\n\\conclusion $E$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$."
+              "hint": "Calculez $M(a, b) \\times M(a', b')$ et exprimez le produit sous la forme $M(aa' - bb', ab' + ba')$."
             },
             {
               "id": "2b",
               "content": "Montrer que $f$ est un isomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E^*, \\times)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Montrez d'abord que $f$ est bien définie à valeurs dans $E^*$, bijective (unicité de la partie réelle et imaginaire / des coefficients), puis que $f(zz') = f(z) \\times f(z')$.",
-              "correction": "\\method Vérifier la bijectivité de $f : \\mathbb{C}^* \\to E^*$ et la propriété de morphisme multiplicatif.\n\\step{$a + ib \\neq 0 \\iff (a, b) \\neq (0, 0) \\iff M(a, b) \\neq O$, et tout $M(a, b) \\in E^*$ admet un unique antécédent $a + ib \\in \\mathbb{C}^*$ : $f$ est bijective.}\n\\step{Soient $z = a + ib$ et $z' = a' + ib'$ dans $\\mathbb{C}^*$. On a $zz' = (aa' - bb') + i(ab' + ba')$, donc $f(zz') = M(aa' - bb',\\; ab' + ba') = M(a, b) \\times M(a', b') = f(z) \\times f(z')$.}\n\\conclusion $f$ est un isomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(E^*, \\times)$."
+              "hint": "Montrez d'abord que $f$ est bien définie à valeurs dans $E^*$, bijective (unicité de la partie réelle et imaginaire / des coefficients), puis que $f(zz') = f(z) \\times f(z')$."
             }
           ]
         },
@@ -67,16 +63,14 @@
           "content": "Montrer que $(E, +, \\times)$ est un corps commutatif.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Regroupez trois faits : $(E, +)$ est un groupe commutatif (car sous-espace vectoriel), $(E^*, \\times)$ est un groupe commutatif (par l'isomorphisme $f$), et $\\times$ est distributive par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$ donc dans $E$.",
-          "correction": "\\method Vérifier les trois axiomes d'un corps commutatif sur $(E, +, \\times)$.\n\\step{$(E, +, \\cdot)$ étant un espace vectoriel réel, $(E, +)$ est un groupe commutatif d'élément neutre $O = M(0, 0)$.}\n\\step{$f$ étant un isomorphisme de $(\\mathbb{C}^*, \\times)$ sur $(E^*, \\times)$ et $(\\mathbb{C}^*, \\times)$ étant un groupe commutatif, $(E^*, \\times)$ est un groupe commutatif d'unité $f(1) = I$.}\n\\step{La multiplication $\\times$ est distributive par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$, donc dans la partie stable $E$.}\n\\conclusion $(E, +, \\times)$ est un corps commutatif."
+          "hint": "Regroupez trois faits : $(E, +)$ est un groupe commutatif (car sous-espace vectoriel), $(E^*, \\times)$ est un groupe commutatif (par l'isomorphisme $f$), et $\\times$ est distributive par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$ donc dans $E$."
         },
         {
           "id": "q4",
           "content": "Résoudre dans $E$ l'équation : $J \\times X^3 = I$ (où $X^3 = X \\times X \\times X$).",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Posez $X = f(z)$ avec $z \\in \\mathbb{C}^*$ (car $X = O$ n'est pas solution) et remarquez que $J = f(i)$ ; l'équation devient $i z^3 = 1$, soit $z^3 = -i = e^{-i\\frac{\\pi}{2}}$.",
-          "correction": "\\method Transférer l'équation dans $\\mathbb{C}^*$ grâce à l'isomorphisme $f$, sachant que $O$ n'est pas solution et que $J = M(0, 1) = f(i)$.\n\\step{Pour $X = f(z)$ avec $z \\in \\mathbb{C}^*$, l'équation $J \\times X^3 = I$ équivaut à $f(i z^3) = f(1)$, soit $iz^3 = 1 \\iff z^3 = -i = e^{-i\\frac{\\pi}{2}}$.}\n\\step{Les solutions dans $\\mathbb{C}^*$ sont $z_k = e^{i\\left(-\\frac{\\pi}{6} + \\frac{2k\\pi}{3}\\right)}$ pour $k \\in \\{0, 1, 2\\}$, c'est-à-dire $z_0 = \\frac{\\sqrt{3}}{2} - \\frac{1}{2}i$, $z_1 = i$, $z_2 = -\\frac{\\sqrt{3}}{2} - \\frac{1}{2}i$.}\n\\step{En appliquant $f$, on obtient $X_0 = M\\left(\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right)$, $X_1 = J = M(0, 1)$, $X_2 = M\\left(-\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right)$.}\n\\conclusion $S = \\left\\{ M\\left(\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right),\\; J,\\; M\\left(-\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right) \\right\\}$."
+          "hint": "Posez $X = f(z)$ avec $z \\in \\mathbb{C}^*$ (car $X = O$ n'est pas solution) et remarquez que $J = f(i)$ ; l'équation devient $i z^3 = 1$, soit $z^3 = -i = e^{-i\\frac{\\pi}{2}}$."
         }
       ]
     },
@@ -104,16 +98,14 @@
               "content": "Vérifier que le discriminant de l'équation $(G)$ est : $\\Delta = (a - \\overline{a} - i)^2$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Développez séparément $\\Delta = (a + \\overline{a} - i)^2 - 4i(-\\overline{a} - ia\\overline{a})$ et $(a - \\overline{a} - i)^2$, puis comparez les termes.",
-              "correction": "\\method Calculer $\\Delta = b^2 - 4Ac$ et regrouper en utilisant $(a+\\overline{a})^2 - 4a\\overline{a} = (a - \\overline{a})^2$.\n\\step{$\\Delta = (a + \\overline{a} - i)^2 - 4i(-\\overline{a} - ia\\overline{a}) = (a + \\overline{a})^2 - 2i(a + \\overline{a}) - 1 + 4i\\overline{a} - 4a\\overline{a}$.}\n\\step{$\\Delta = (a - \\overline{a})^2 - 2i(a - \\overline{a}) - 1 = (a - \\overline{a} - i)^2$.}\n\\conclusion $\\Delta = (a - \\overline{a} - i)^2$."
+              "hint": "Développez séparément $\\Delta = (a + \\overline{a} - i)^2 - 4i(-\\overline{a} - ia\\overline{a})$ et $(a - \\overline{a} - i)^2$, puis comparez les termes."
             },
             {
               "id": "1b",
               "content": "Résoudre dans l'ensemble $\\mathbb{C}$ l'équation $(G)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez $\\delta = a - \\overline{a} - i$ comme racine carrée de $\\Delta$ dans les formules $z = \\dfrac{-(a + \\overline{a} - i) \\pm \\delta}{2i}$, puis simplifiez par $-i$.",
-              "correction": "\\method Appliquer les formules des racines du second degré avec $\\delta = a - \\overline{a} - i$.\n\\step{$z_1 = \\dfrac{-(a + \\overline{a} - i) + (a - \\overline{a} - i)}{2i} = \\dfrac{-2\\overline{a}}{2i} = i\\overline{a}$.}\n\\step{$z_2 = \\dfrac{-(a + \\overline{a} - i) - (a - \\overline{a} - i)}{2i} = \\dfrac{-2a + 2i}{2i} = 1 + ia$.}\n\\conclusion $S = \\{i\\overline{a},\\; 1 + ia\\}$."
+              "hint": "Utilisez $\\delta = a - \\overline{a} - i$ comme racine carrée de $\\Delta$ dans les formules $z = \\dfrac{-(a + \\overline{a} - i) \\pm \\delta}{2i}$, puis simplifiez par $-i$."
             }
           ]
         },
@@ -122,8 +114,7 @@
           "content": "Montrer que $a$ est une solution de l'équation $(G)$ si, et seulement si, $\\operatorname{Re}(a) = \\operatorname{Im}(a)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Posez $a = x + iy$ ($x, y \\in \\mathbb{R}$) et testez les deux égalités $a = i\\overline{a}$ et $a = 1 + ia$.",
-          "correction": "\\method Écrire $a = x + iy$ avec $x, y \\in \\mathbb{R}$ et résoudre $a = z_1$ ou $a = z_2$.\n\\step{$a = i\\overline{a} \\iff x + iy = i(x - iy) = y + ix \\iff x = y \\iff \\operatorname{Re}(a) = \\operatorname{Im}(a)$.}\n\\step{$a = 1 + ia \\iff a(1 - i) = 1 \\iff a = \\dfrac{1}{1 - i} = \\dfrac{1 + i}{2}$, pour lequel $\\operatorname{Re}(a) = \\operatorname{Im}(a) = \\dfrac{1}{2}$ (cas particulier de $x = y$).}\n\\conclusion $a$ est solution de $(G)$ si, et seulement si, $\\operatorname{Re}(a) = \\operatorname{Im}(a)$."
+          "hint": "Posez $a = x + iy$ ($x, y \\in \\mathbb{R}$) et testez les deux égalités $a = i\\overline{a}$ et $a = 1 + ia$."
         },
         {
           "id": "p2",
@@ -140,16 +131,14 @@
               "content": "Vérifier que $\\overline{Z} = \\dfrac{(i - 1)\\overline{a} - i}{i\\overline{a} - a}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Prenez le conjugué du numérateur et du dénominateur ($\\overline{i} = -i$), puis multipliez en haut et en bas par $i$ pour retrouver $i\\overline{a} - a$ au dénominateur.",
-              "correction": "\\method Conjuguer $Z$ terme à terme puis multiplier numérateur et dénominateur par $i$.\n\\step{$\\overline{Z} = \\dfrac{1 - i\\overline{a} - \\overline{a}}{-i a - \\overline{a}} = \\dfrac{i(1 - (1 + i)\\overline{a})}{i(-ia - \\overline{a})} = \\dfrac{i + (-i + 1)\\overline{a}}{a - i\\overline{a}} = \\dfrac{(i - 1)\\overline{a} - i}{i\\overline{a} - a}$.}\n\\conclusion On a bien $\\overline{Z} = \\dfrac{(i - 1)\\overline{a} - i}{i\\overline{a} - a}$."
+              "hint": "Prenez le conjugué du numérateur et du dénominateur ($\\overline{i} = -i$), puis multipliez en haut et en bas par $i$ pour retrouver $i\\overline{a} - a$ au dénominateur."
             },
             {
               "id": "1b",
               "content": "Montrer que les points $A$, $B$ et $C$ sont alignés si, et seulement si, $\\operatorname{Im}(a) = \\dfrac{1}{2}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$A, B, C$ sont alignés ssi $Z = \\dfrac{z_C - z_A}{z_B - z_A} \\in \\mathbb{R} \\iff Z = \\overline{Z}$ (avec $A \\neq B$ car $\\operatorname{Re}(a) \\neq \\operatorname{Im}(a)$).",
-              "correction": "\\method Utiliser le critère d'alignement $Z \\in \\mathbb{R} \\iff \\overline{Z} = Z$.\n\\step{Comme $\\operatorname{Re}(a) \\neq \\operatorname{Im}(a)$, on a $i\\overline{a} \\neq a$, donc $A \\neq B$ et $Z$ est bien défini.}\n\\step{$\\overline{Z} = Z \\iff (i - 1)\\overline{a} - i = 1 + (i - 1)a \\iff (i - 1)(\\overline{a} - a) = 1 + i$.}\n\\step{Or $\\overline{a} - a = -2i\\operatorname{Im}(a)$, d'où $(-2i(i - 1))\\operatorname{Im}(a) = 1 + i \\iff 2(1 + i)\\operatorname{Im}(a) = 1 + i \\iff \\operatorname{Im}(a) = \\dfrac{1}{2}$.}\n\\conclusion $A$, $B$ et $C$ sont alignés si, et seulement si, $\\operatorname{Im}(a) = \\dfrac{1}{2}$."
+              "hint": "$A, B, C$ sont alignés ssi $Z = \\dfrac{z_C - z_A}{z_B - z_A} \\in \\mathbb{R} \\iff Z = \\overline{Z}$ (avec $A \\neq B$ car $\\operatorname{Re}(a) \\neq \\operatorname{Im}(a)$)."
             }
           ]
         },
@@ -162,16 +151,14 @@
               "content": "Déterminer $b'$ et $c'$, les affixes respectives de $B'$ et $C'$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez $z' - a = e^{-i\\frac{\\pi}{2}}(z - a) = -i(z - a)$ à $B$ et $z' - a = i(z - a)$ à $C$.",
-              "correction": "\\method Traduire les deux rotations de centre $A$ par leurs écritures complexes.\n\\step{$b' - a = -i(i\\overline{a} - a) \\implies b' = a + \\overline{a} + ia$.}\n\\step{$c' - a = i(1 + ia - a) \\implies c' = a + i - a - ia = i - ia$.}\n\\conclusion $b' = a + \\overline{a} + ia$ et $c' = i(1 - a)$."
+              "hint": "Appliquez $z' - a = e^{-i\\frac{\\pi}{2}}(z - a) = -i(z - a)$ à $B$ et $z' - a = i(z - a)$ à $C$."
             },
             {
               "id": "2b",
               "content": "Montrer que les droites $(AE)$ et $(B'C')$ sont perpendiculaires et que $B'C' = 2AE$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Exprimez l'affixe $e = \\dfrac{b + c}{2}$ de $E$, puis calculez le quotient $\\dfrac{c' - b'}{e - a}$ : vous trouverez exactement $-2i$ !",
-              "correction": "\\method Calculer l'affixe $e$ du milieu $E$ puis former le quotient $\\dfrac{c' - b'}{e - a}$.\n\\step{$e = \\dfrac{i\\overline{a} + 1 + ia}{2}$, donc $2(e - a) = i\\overline{a} + 1 + ia - 2a$.}\n\\step{D'autre part, $c' - b' = (i - ia) - (a + \\overline{a} + ia) = i - \\overline{a} - a - 2ia$.}\n\\step{En multipliant $2(e - a)$ par $-i$ : $-i(i\\overline{a} + 1 + ia - 2a) = \\overline{a} - i + a + 2ia = -(c' - b')$, donc $\\dfrac{c' - b'}{2(e - a)} = i$, soit $\\dfrac{c' - b'}{e - a} = 2i$.}\n\\conclusion $\\left(\\overrightarrow{AE}, \\overrightarrow{B'C'}\\right) \\equiv \\frac{\\pi}{2} \\pmod{2\\pi}$ donc $(AE) \\perp (B'C')$, et $\\dfrac{B'C'}{AE} = |2i| = 2$, soit $B'C' = 2AE$."
+              "hint": "Exprimez l'affixe $e = \\dfrac{b + c}{2}$ de $E$, puis calculez le quotient $\\dfrac{c' - b'}{e - a}$ : vous trouverez exactement $-2i$ !"
             }
           ]
         }
@@ -197,16 +184,14 @@
           "content": "Vérifier que le couple $(11, 4)$ est une solution particulière de l'équation $(E)$.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "Remplacez directement $u$ par $11$ et $v$ par $4$ dans $35u - 96v$.",
-          "correction": "\\method Effectuer la vérification numérique.\n\\step{$35 \\times 11 - 96 \\times 4 = 385 - 384 = 1$.}\n\\conclusion $(11, 4)$ est une solution particulière de $(E)$."
+          "hint": "Remplacez directement $u$ par $11$ et $v$ par $4$ dans $35u - 96v$."
         },
         {
           "id": "qa2",
           "content": "Déduire l'ensemble des solutions de l'équation $(E)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Soustrayez $35 \\times 11 - 96 \\times 4 = 1$ de $(E)$ puis appliquez le théorème de Gauss avec $\\operatorname{pgcd}(35, 96) = 1$.",
-          "correction": "\\method Utiliser la solution particulière et le théorème de Gauss.\n\\step{$35u - 96v = 35(11) - 96(4) \\iff 35(u - 11) = 96(v - 4)$.}\n\\step{Comme $35 \\land 96 = 1$, d'après le théorème de Gauss, $96$ divise $u - 11$, soit $u = 11 + 96k$ ($k \\in \\mathbb{Z}$), puis $v = 4 + 35k$.}\n\\step{Réciproquement, $35(11 + 96k) - 96(4 + 35k) = 1$.}\n\\conclusion $S = \\{(11 + 96k,\\; 4 + 35k) \\mid k \\in \\mathbb{Z}\\}$."
+          "hint": "Soustrayez $35 \\times 11 - 96 \\times 4 = 1$ de $(E)$ puis appliquez le théorème de Gauss avec $\\operatorname{pgcd}(35, 96) = 1$."
         },
         {
           "id": "p2",
@@ -223,24 +208,21 @@
               "content": "Montrer que $97$ est premier et que $x$ et $97$ sont premiers entre eux.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Testez la divisibilité de $97$ par les nombres premiers $\\le \\sqrt{97} < 10$ ($2, 3, 5, 7$). Pour $x \\land 97 = 1$, raisonnez par l'absurde : si $97 \\mid x$, que devient $x^{35} \\pmod{97}$ ?",
-              "correction": "\\method Vérifier la primalité par crible jusqu'à $\\sqrt{97}$ puis raisonner par l'absurde.\n\\step{Les entiers premiers $\\le 9$ sont $2, 3, 5, 7$ et aucun ne divise $97$, donc $97$ est premier.}\n\\step{Si $97$ divisait $x$, on aurait $x^{35} \\equiv 0 \\pmod{97}$, ce qui contredit $x^{35} \\equiv 2 \\pmod{97}$. $97$ étant premier, $\\operatorname{pgcd}(x, 97) = 1$.}\n\\conclusion $97$ est premier et $x \\land 97 = 1$."
+              "hint": "Testez la divisibilité de $97$ par les nombres premiers $\\le \\sqrt{97} < 10$ ($2, 3, 5, 7$). Pour $x \\land 97 = 1$, raisonnez par l'absurde : si $97 \\mid x$, que devient $x^{35} \\pmod{97}$ ?"
             },
             {
               "id": "1b",
               "content": "Montrer que : $x^{96} \\equiv 1 \\pmod{97}$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Appliquez directement le petit théorème de Fermat avec le nombre premier $p = 97$.",
-              "correction": "\\method Appliquer le petit théorème de Fermat.\n\\step{$97$ étant premier et $x \\land 97 = 1$, on a $x^{97 - 1} \\equiv 1 \\pmod{97}$.}\n\\conclusion $x^{96} \\equiv 1 \\pmod{97}$."
+              "hint": "Appliquez directement le petit théorème de Fermat avec le nombre premier $p = 97$."
             },
             {
               "id": "1c",
               "content": "Montrer que : $x \\equiv 2^{11} \\pmod{97}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Servez-vous de l'identité de la Partie I : $35 \\times 11 = 1 + 96 \\times 4$, donc $x^{35 \\times 11} = x \\cdot (x^{96})^4$.",
-              "correction": "\\method Combiner $x^{35} \\equiv 2 \\pmod{97}$, $x^{96} \\equiv 1 \\pmod{97}$ et $35 \\times 11 - 96 \\times 4 = 1$.\n\\step{En élevant $x^{35} \\equiv 2 \\pmod{97}$ à la puissance $11$, on obtient $x^{35 \\times 11} \\equiv 2^{11} \\pmod{97}$.}\n\\step{Or $x^{35 \\times 11} = x^{1 + 96 \\times 4} = x \\cdot (x^{96})^4 \\equiv x \\cdot 1^4 = x \\pmod{97}$.}\n\\conclusion $x \\equiv 2^{11} \\pmod{97}$."
+              "hint": "Servez-vous de l'identité de la Partie I : $35 \\times 11 = 1 + 96 \\times 4$, donc $x^{35 \\times 11} = x \\cdot (x^{96})^4$."
             }
           ]
         },
@@ -249,16 +231,14 @@
           "content": "Montrer que si l'entier naturel $x$ vérifie $x \\equiv 2^{11} \\pmod{97}$, alors $x$ est solution de l'équation $(F)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Élevez la congruence $x \\equiv 2^{11} \\pmod{97}$ à la puissance $35$ et utilisez $2^{96} \\equiv 1 \\pmod{97}$ (Fermat car $97$ ne divise pas $2$) avec $11 \\times 35 = 1 + 4 \\times 96$.",
-          "correction": "\\method Élever à la puissance $35$ et réduire l'exposant grâce à $2^{96} \\equiv 1 \\pmod{97}$.\n\\step{Si $x \\equiv 2^{11} \\pmod{97}$, alors $x^{35} \\equiv (2^{11})^{35} = 2^{385} = 2^{1 + 4 \\times 96} = 2 \\cdot (2^{96})^4 \\pmod{97}$.}\n\\step{Comme $97$ est premier et ne divise pas $2$, le petit théorème de Fermat donne $2^{96} \\equiv 1 \\pmod{97}$, d'où $x^{35} \\equiv 2 \\pmod{97}$.}\n\\conclusion $x$ est solution de $(F)$."
+          "hint": "Élevez la congruence $x \\equiv 2^{11} \\pmod{97}$ à la puissance $35$ et utilisez $2^{96} \\equiv 1 \\pmod{97}$ (Fermat car $97$ ne divise pas $2$) avec $11 \\times 35 = 1 + 4 \\times 96$."
         },
         {
           "id": "qb3",
           "content": "Montrer que l'ensemble des solutions de l'équation $(F)$ est l'ensemble des entiers naturels qui s'écrivent sous la forme $11 + 97k$ avec $k \\in \\mathbb{N}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Calculez le reste de $2^{11} = 2048$ modulo $97$ (par division euclidienne ou via $2^7 = 128 \\equiv 31 \\pmod{97}$).",
-          "correction": "\\method Calculer $2^{11} \\pmod{97}$ puis traduire l'équivalence établie aux questions 1 et 2.\n\\step{$2^{11} = 2048 = 97 \\times 21 + 11$, donc $2^{11} \\equiv 11 \\pmod{97}$.}\n\\step{Ainsi $x$ ($x \\in \\mathbb{N}$) est solution de $(F) \\iff x \\equiv 11 \\pmod{97} \\iff \\exists k \\in \\mathbb{N},\\; x = 11 + 97k$ (car $x \\ge 0$).}\n\\conclusion $S = \\{11 + 97k \\mid k \\in \\mathbb{N}\\}$."
+          "hint": "Calculez le reste de $2^{11} = 2048$ modulo $97$ (par division euclidienne ou via $2^7 = 128 \\equiv 31 \\pmod{97}$)."
         }
       ]
     },
@@ -266,7 +246,10 @@
       "id": "natsm2008n-ex4",
       "number": 4,
       "theme": "analyse",
-      "subThemes": ["suites-numeriques", "calcul-integral"],
+      "subThemes": [
+        "suites-numeriques",
+        "calcul-integral"
+      ],
       "difficulty": "difficile",
       "points": 10,
       "topic": "Problème d'analyse — Fonction exponentielle, fonction définie par intégrale, TAF et suite récurrente",
@@ -287,32 +270,28 @@
               "content": "Calculer $\\lim_{x \\to +\\infty} (f(x) - 2x)$ puis interpréter le résultat obtenu géométriquement.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$f(x) - 2x = -e^{-x^2}$ tend vers $0$ en $+\\infty$, ce qui traduit l'existence d'une asymptote oblique.",
-              "correction": "\\method Simplifier $f(x) - 2x$ puis passer à la limite.\n\\step{$\\lim_{x \\to +\\infty} (f(x) - 2x) = \\lim_{x \\to +\\infty} (-e^{-x^2}) = 0$.}\n\\conclusion La droite $(\\Delta)$ d'équation $y = 2x$ est asymptote oblique à $(\\mathcal{C}_f)$ au voisinage de $+\\infty$."
+              "hint": "$f(x) - 2x = -e^{-x^2}$ tend vers $0$ en $+\\infty$, ce qui traduit l'existence d'une asymptote oblique."
             },
             {
               "id": "1b",
               "content": "Calculer $f'(x)$ pour tout $x \\in \\mathbb{R}_+$ puis dresser le tableau de variations de $f$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez $-e^{-x^2}$ en $-(-2x)e^{-x^2} = 2xe^{-x^2}$, observez que $f'(x) \\ge 2 > 0$ sur $\\mathbb{R}_+$ et calculez $f(0) = -1$.",
-              "correction": "\\method Dériver $f$ sur $\\mathbb{R}_+$ et étudier le signe de $f'(x)$.\n\\step{Pour tout $x \\ge 0$, $f'(x) = 2 + 2xe^{-x^2} > 0$, donc $f$ est strictement croissante sur $\\mathbb{R}_+$.}\n\\step{De plus, $f(0) = -1$ et $\\lim_{x \\to +\\infty} f(x) = +\\infty$.}\n$$\\begin{array}{c|ccc} x & 0 & & +\\infty \\\\ \\hline f'(x) & & + & \\\\ \\hline f(x) & -1 & \\nearrow & +\\infty \\end{array}$$\n\\conclusion $f$ est strictement croissante de $-1$ à $+\\infty$ sur $\\mathbb{R}_+$."
+              "hint": "Dérivez $-e^{-x^2}$ en $-(-2x)e^{-x^2} = 2xe^{-x^2}$, observez que $f'(x) \\ge 2 > 0$ sur $\\mathbb{R}_+$ et calculez $f(0) = -1$."
             },
             {
               "id": "1c",
               "content": "Montrer que l'équation $f(x) = 0$ admet une solution unique $\\alpha$ dans $\\mathbb{R}_+$ et que $0 < \\alpha < 1$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez le théorème de la bijection (TVI strictement monotone) sur $\\mathbb{R}_+$, puis comparez $f(0) = -1 < 0$ et $f(1) = 2 - e^{-1} > 0$.",
-              "correction": "\\method Utiliser le TVI sur $[0, +\\infty[$ et encadrer avec $f(0)$ et $f(1)$.\n\\step{$f$ est continue et strictement croissante sur $\\mathbb{R}_+$, et $f(\\mathbb{R}_+) = [-1, +\\infty[$ qui contient $0$. Donc $f(x) = 0$ admet une unique solution $\\alpha \\in \\mathbb{R}_+$.}\n\\step{Comme $f(0) = -1 < 0$ et $f(1) = 2 - e^{-1} > 0$ (car $e^{-1} < 1$), on a $f(0)f(1) < 0$, soit $0 < \\alpha < 1$.}\n\\conclusion Il existe un unique $\\alpha \\in ]0, 1[$ tel que $f(\\alpha) = 0$."
+              "hint": "Appliquez le théorème de la bijection (TVI strictement monotone) sur $\\mathbb{R}_+$, puis comparez $f(0) = -1 < 0$ et $f(1) = 2 - e^{-1} > 0$."
             },
             {
               "id": "1d",
               "content": "Étudier le signe de $f(x)$ dans l'intervalle $[0, 1]$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez la stricte croissance de $f$ sur $[0, 1]$ et l'égalité $f(\\alpha) = 0$.",
-              "correction": "\\method Utiliser la croissance de $f$ par rapport à $\\alpha$.\n\\step{Pour $x \\in [0, \\alpha]$, $f(x) \\le f(\\alpha) = 0$ (négative sur $[0, \\alpha[$).}\n\\step{Pour $x \\in [\\alpha, 1]$, $f(x) \\ge f(\\alpha) = 0$ (positive sur $]\\alpha, 1]$).}\n\\conclusion $f(x) \\le 0$ sur $[0, \\alpha]$ et $f(x) \\ge 0$ sur $[\\alpha, 1]$."
+              "hint": "Utilisez la stricte croissance de $f$ sur $[0, 1]$ et l'égalité $f(\\alpha) = 0$."
             }
           ]
         },
@@ -321,8 +300,7 @@
           "content": "Tracer la courbe $(\\mathcal{C}_f)$ (on prendra $\\alpha \\approx 0{,}4$).",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Placez le point de départ $(0, -1)$ avec tangente de pente $f'(0) = 2$, la racine $(\\alpha, 0)$ vers $0{,}4$, et notez que $(\\mathcal{C}_f)$ reste strictement sous son asymptote $y = 2x$.",
-          "correction": "\\method Rassembler les éléments géométriques clés pour le tracé.\n\\step{Départ au point $(0, -1)$ avec demi-tangente de coefficient directeur $f'(0) = 2$ (parallèle à l'asymptote $y = 2x$).}\n\\step{La courbe coupe l'axe $(Ox)$ en $(\\alpha, 0) \\approx (0{,}4\\,;\\, 0)$ et reste en dessous de son asymptote oblique $y = 2x$ car $f(x) - 2x = -e^{-x^2} < 0$.}\n\\conclusion La courbe $(\\mathcal{C}_f)$ est croissante de $(0, -1)$ vers l'asymptote $y = 2x$ par en dessous."
+          "hint": "Placez le point de départ $(0, -1)$ avec tangente de pente $f'(0) = 2$, la racine $(\\alpha, 0)$ vers $0{,}4$, et notez que $(\\mathcal{C}_f)$ reste strictement sous son asymptote $y = 2x$."
         },
         {
           "id": "p2",
@@ -339,16 +317,14 @@
               "content": "Montrer que $(\\forall x \\in \\mathbb{R}_+^*)(\\exists c \\in ]0, x[) ; \\quad \\dfrac{1}{x} \\displaystyle\\int_0^x e^{-t^2} \\, dt = e^{-c^2}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez le théorème des accroissements finis à la primitive $H(t) = \\int_0^t e^{-s^2}\\,ds$ sur $[0, x]$ (ou le théorème de la moyenne).",
-              "correction": "\\method Appliquer le théorème des accroissements finis à $H(t) = \\int_0^t e^{-s^2}\\,ds$.\n\\step{La fonction $t \\mapsto e^{-t^2}$ est continue sur $\\mathbb{R}_+$, donc sa primitive $H(t) = \\int_0^t e^{-s^2}\\,ds$ est continue sur $[0, x]$ et dérivable sur $]0, x[$ avec $H'(t) = e^{-t^2}$.}\n\\step{D'après le TAF sur $[0, x]$, il existe $c \\in ]0, x[$ tel que $H(x) - H(0) = x H'(c)$, soit $\\dfrac{1}{x}\\int_0^x e^{-t^2}\\,dt = e^{-c^2}$.}\n\\conclusion Pour tout $x > 0$, il existe $c \\in ]0, x[$ tel que $\\dfrac{1}{x}\\int_0^x e^{-t^2}\\,dt = e^{-c^2}$."
+              "hint": "Appliquez le théorème des accroissements finis à la primitive $H(t) = \\int_0^t e^{-s^2}\\,ds$ sur $[0, x]$ (ou le théorème de la moyenne)."
             },
             {
               "id": "1b",
               "content": "En déduire que : $\\displaystyle\\int_0^1 e^{-t^2} \\, dt < 1$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Prenez $x = 1$ dans l'égalité précédente : $\\int_0^1 e^{-t^2}\\,dt = e^{-c^2}$ avec $c \\in ]0, 1[$, donc $-c^2 < 0$.",
-              "correction": "\\method Spécialiser la question 1a pour $x = 1$.\n\\step{Il existe $c \\in ]0, 1[$ tel que $\\int_0^1 e^{-t^2}\\,dt = e^{-c^2}$.}\n\\step{Comme $c > 0$, on a $-c^2 < 0$, donc $e^{-c^2} < e^0 = 1$.}\n\\conclusion $\\displaystyle\\int_0^1 e^{-t^2}\\,dt < 1$."
+              "hint": "Prenez $x = 1$ dans l'égalité précédente : $\\int_0^1 e^{-t^2}\\,dt = e^{-c^2}$ avec $c \\in ]0, 1[$, donc $-c^2 < 0$."
             }
           ]
         },
@@ -361,24 +337,21 @@
               "content": "Montrer que : $g(\\alpha) = \\displaystyle\\int_0^\\alpha f(t) \\, dt$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Écrivez $\\alpha^2 = \\int_0^\\alpha 2t\\,dt$ par linéarité de l'intégrale.",
-              "correction": "\\method Exprimer $\\alpha^2$ sous forme d'intégrale sur $[0, \\alpha]$.\n\\step{$g(\\alpha) = \\alpha^2 - \\int_0^\\alpha e^{-t^2}\\,dt = \\int_0^\\alpha 2t\\,dt - \\int_0^\\alpha e^{-t^2}\\,dt = \\int_0^\\alpha (2t - e^{-t^2})\\,dt = \\int_0^\\alpha f(t)\\,dt$.}\n\\conclusion $g(\\alpha) = \\displaystyle\\int_0^\\alpha f(t)\\,dt$."
+              "hint": "Écrivez $\\alpha^2 = \\int_0^\\alpha 2t\\,dt$ par linéarité de l'intégrale."
             },
             {
               "id": "2b",
               "content": "Montrer que la fonction $g$ est dérivable sur $\\mathbb{R}_+$ et que : $(\\forall x \\in \\mathbb{R}_+) ; \\; g'(x) = f(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$x \\mapsto x^2$ et $x \\mapsto \\int_0^x e^{-t^2}\\,dt$ (primitive d'une fonction continue s'annulant en $0$) sont dérivables sur $\\mathbb{R}_+$.",
-              "correction": "\\method Utiliser la dérivabilité de la primitive d'une fonction continue.\n\\step{$t \\mapsto e^{-t^2}$ étant continue sur $\\mathbb{R}_+$, $x \\mapsto \\int_0^x e^{-t^2}\\,dt$ est dérivable sur $\\mathbb{R}_+$ de dérivée $e^{-x^2}$.}\n\\step{Par différence avec $x \\mapsto x^2$, $g$ est dérivable sur $\\mathbb{R}_+$ et $g'(x) = 2x - e^{-x^2} = f(x)$.}\n\\conclusion $g$ est dérivable sur $\\mathbb{R}_+$ et $g'(x) = f(x)$."
+              "hint": "$x \\mapsto x^2$ et $x \\mapsto \\int_0^x e^{-t^2}\\,dt$ (primitive d'une fonction continue s'annulant en $0$) sont dérivables sur $\\mathbb{R}_+$."
             },
             {
               "id": "2c",
               "content": "Montrer que l'équation $g(x) = 0$ admet une solution unique $\\beta$ dans l'intervalle $]\\alpha, 1[$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Sur $[\\alpha, 1]$, $g' = f > 0$ sur $]\\alpha, 1]$ donc $g$ est strictement croissante ; montrez que $g(\\alpha) < 0$ (grâce à I.1d et II.2a) et $g(1) > 0$ (grâce à II.1b).",
-              "correction": "\\method Appliquer le TVI sur $[\\alpha, 1]$ en utilisant le signe de $f$.\n\\step{Sur $[\\alpha, 1]$, $g'(x) = f(x) > 0$ pour $x > \\alpha$, donc $g$ est continue et strictement croissante sur $[\\alpha, 1]$.}\n\\step{D'après I.1d, $f(t) < 0$ sur $[0, \\alpha[$, donc $g(\\alpha) = \\int_0^\\alpha f(t)\\,dt < 0$.}\n\\step{D'après II.1b, $g(1) = 1 - \\int_0^1 e^{-t^2}\\,dt > 0$.}\n\\conclusion D'après le TVI, $g(x) = 0$ admet une unique solution $\\beta \\in ]\\alpha, 1[$."
+              "hint": "Sur $[\\alpha, 1]$, $g' = f > 0$ sur $]\\alpha, 1]$ donc $g$ est strictement croissante ; montrez que $g(\\alpha) < 0$ (grâce à I.1d et II.2a) et $g(1) > 0$ (grâce à II.1b)."
             }
           ]
         },
@@ -391,32 +364,28 @@
               "content": "Montrer que la fonction $\\varphi$ est continue à droite en $0$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez II.1a : pour $x > 0$, $\\varphi(x) = e^{-c_x^2}$ avec $0 < c_x < x$, et faites tendre $x \\to 0^+$ par encadrement.",
-              "correction": "\\method Utiliser la formule de la moyenne de II.1a et le théorème des gendarmes.\n\\step{Pour tout $x > 0$, il existe $c_x \\in ]0, x[$ tel que $\\varphi(x) = e^{-c_x^2}$, d'où $e^{-x^2} \\le \\varphi(x) \\le 1$.}\n\\step{Comme $\\lim_{x \\to 0^+} e^{-x^2} = 1$, par encadrement $\\lim_{x \\to 0^+} \\varphi(x) = 1 = \\varphi(0)$.}\n\\conclusion $\\varphi$ est continue à droite en $0$."
+              "hint": "Utilisez II.1a : pour $x > 0$, $\\varphi(x) = e^{-c_x^2}$ avec $0 < c_x < x$, et faites tendre $x \\to 0^+$ par encadrement."
             },
             {
               "id": "3b",
               "content": "En utilisant une intégration par parties, montrer que :\n$$(\\forall x \\in \\mathbb{R}_+^*) ; \\quad \\varphi(x) = e^{-x^2} + \\frac{2}{x} \\int_0^x t^2 e^{-t^2} \\, dt$$",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Intégrez $\\int_0^x e^{-t^2}\\,dt$ par parties en posant $u(t) = e^{-t^2}$ et $v'(t) = 1$ (donc $v(t) = t$).",
-              "correction": "\\method Appliquer une intégration par parties à $\\int_0^x 1 \\cdot e^{-t^2}\\,dt$.\n\\step{Posons $u(t) = e^{-t^2}$ ($u'(t) = -2te^{-t^2}$) et $v'(t) = 1$ ($v(t) = t$). Alors $\\int_0^x e^{-t^2}\\,dt = \\left[t e^{-t^2}\\right]_0^x + 2\\int_0^x t^2 e^{-t^2}\\,dt = xe^{-x^2} + 2\\int_0^x t^2 e^{-t^2}\\,dt$.}\n\\step{En divisant par $x > 0$, on obtient $\\varphi(x) = e^{-x^2} + \\dfrac{2}{x}\\int_0^x t^2 e^{-t^2}\\,dt$.}\n\\conclusion L'identité est vérifiée pour tout $x > 0$."
+              "hint": "Intégrez $\\int_0^x e^{-t^2}\\,dt$ par parties en posant $u(t) = e^{-t^2}$ et $v'(t) = 1$ (donc $v(t) = t$)."
             },
             {
               "id": "3c",
               "content": "Montrer que la fonction $\\varphi$ est dérivable sur $\\mathbb{R}_+^*$ et que :\n$$(\\forall x \\in \\mathbb{R}_+^*) ; \\quad \\varphi'(x) = -\\frac{2}{x^2} \\int_0^x t^2 e^{-t^2} \\, dt$$",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Dérivez $\\varphi(x) = \\dfrac{1}{x} H(x)$ (ou la forme obtenue en 3b) comme produit de fonctions dérivables sur $]0, +\\infty[$, puis regroupez $x e^{-x^2} - \\int_0^x e^{-t^2}\\,dt$ avec 3b.",
-              "correction": "\\method Dériver l'expression de $\\varphi(x)$ de la question 3b sur $]0, +\\infty[$.\n\\step{Par produit et somme de fonctions dérivables sur $]0, +\\infty[$, $\\varphi$ est dérivable sur $\\mathbb{R}_+^*$ et $\\varphi'(x) = -2xe^{-x^2} - \\dfrac{2}{x^2}\\int_0^x t^2 e^{-t^2}\\,dt + \\dfrac{2}{x} x^2 e^{-x^2}$.}\n\\step{Les termes $-2xe^{-x^2}$ et $+2xe^{-x^2}$ s'annulent, il reste $\\varphi'(x) = -\\dfrac{2}{x^2}\\int_0^x t^2 e^{-t^2}\\,dt$.}\n\\conclusion Pour tout $x > 0$, $\\varphi'(x) = -\\dfrac{2}{x^2}\\displaystyle\\int_0^x t^2 e^{-t^2}\\,dt$."
+              "hint": "Dérivez $\\varphi(x) = \\dfrac{1}{x} H(x)$ (ou la forme obtenue en 3b) comme produit de fonctions dérivables sur $]0, +\\infty[$, puis regroupez $x e^{-x^2} - \\int_0^x e^{-t^2}\\,dt$ avec 3b."
             },
             {
               "id": "3d",
               "content": "Montrer que : $\\varphi([0, 1]) \\subset [0, 1]$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Notez que $\\varphi$ est décroissante sur $[0, 1]$ (car $\\varphi' < 0$) et strictement positive ($e^{-t^2} > 0$), donc $0 < \\varphi(1) \\le \\varphi(x) \\le \\varphi(0) = 1$.",
-              "correction": "\\method Utiliser la continuité et la monotonie de $\\varphi$ sur $[0, 1]$.\n\\step{Sur $]0, 1]$, $\\varphi'(x) < 0$, et $\\varphi$ est continue sur $[0, 1]$, donc $\\varphi$ est décroissante sur $[0, 1]$.}\n\\step{Pour tout $x \\in [0, 1]$, $0 < \\varphi(1) \\le \\varphi(x) \\le \\varphi(0) = 1$ (où $\\varphi(1) = \\int_0^1 e^{-t^2}\\,dt > 0$).}\n\\conclusion $\\varphi([0, 1]) \\subset [0, 1]$."
+              "hint": "Notez que $\\varphi$ est décroissante sur $[0, 1]$ (car $\\varphi' < 0$) et strictement positive ($e^{-t^2} > 0$), donc $0 < \\varphi(1) \\le \\varphi(x) \\le \\varphi(0) = 1$."
             }
           ]
         },
@@ -429,24 +398,21 @@
               "content": "Montrer que pour tout $x \\in \\mathbb{R}_+$, on a : $\\displaystyle\\int_0^x t^2 e^{-t^2} \\, dt \\le \\dfrac{x^3}{3}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Majorez l'intégrande à l'aide de $e^{-t^2} \\le 1$ pour $t \\ge 0$, puis intégrez $t^2$ sur $[0, x]$.",
-              "correction": "\\method Majorer $t^2 e^{-t^2}$ sur $[0, x]$ puis intégrer.\n\\step{Pour tout $t \\ge 0$, $-t^2 \\le 0 \\implies e^{-t^2} \\le 1 \\implies t^2 e^{-t^2} \\le t^2$.}\n\\step{Par positivité de l'intégrale, $\\int_0^x t^2 e^{-t^2}\\,dt \\le \\int_0^x t^2\\,dt = \\left[\\dfrac{t^3}{3}\\right]_0^x = \\dfrac{x^3}{3}$.}\n\\conclusion Pour tout $x \\in \\mathbb{R}_+$, $\\displaystyle\\int_0^x t^2 e^{-t^2}\\,dt \\le \\dfrac{x^3}{3}$."
+              "hint": "Majorez l'intégrande à l'aide de $e^{-t^2} \\le 1$ pour $t \\ge 0$, puis intégrez $t^2$ sur $[0, x]$."
             },
             {
               "id": "4b",
               "content": "Montrer que : $(\\forall x \\in ]0, 1[) ; \\; |\\varphi'(x)| \\le \\dfrac{2}{3}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Remplacez $\\int_0^x t^2 e^{-t^2}\\,dt \\le \\dfrac{x^3}{3}$ dans l'expression de $|\\varphi'(x)| = \\dfrac{2}{x^2}\\int_0^x t^2 e^{-t^2}\\,dt$ et majorez $x$ par $1$.",
-              "correction": "\\method Combiner II.3c et II.4a sur $]0, 1[$.\n\\step{Pour $x \\in ]0, 1[$, $|\\varphi'(x)| = \\dfrac{2}{x^2}\\int_0^x t^2 e^{-t^2}\\,dt \\le \\dfrac{2}{x^2} \\cdot \\dfrac{x^3}{3} = \\dfrac{2}{3}x < \\dfrac{2}{3}$.}\n\\conclusion Pour tout $x \\in ]0, 1[$, $|\\varphi'(x)| \\le \\dfrac{2}{3}$."
+              "hint": "Remplacez $\\int_0^x t^2 e^{-t^2}\\,dt \\le \\dfrac{x^3}{3}$ dans l'expression de $|\\varphi'(x)| = \\dfrac{2}{x^2}\\int_0^x t^2 e^{-t^2}\\,dt$ et majorez $x$ par $1$."
             },
             {
               "id": "4c",
               "content": "Montrer que : $(\\forall x \\in \\mathbb{R}_+^*) ; \\; \\varphi(x) = x \\iff g(x) = 0$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Multipliez l'égalité $\\varphi(x) = x$ par $x > 0$ pour faire apparaître $x^2 - \\int_0^x e^{-t^2}\\,dt$.",
-              "correction": "\\method Chasser le dénominateur $x > 0$.\n\\step{Pour $x > 0$, $\\varphi(x) = x \\iff \\dfrac{1}{x}\\int_0^x e^{-t^2}\\,dt = x \\iff x^2 - \\int_0^x e^{-t^2}\\,dt = 0 \\iff g(x) = 0$.}\n\\conclusion Pour tout $x > 0$, $\\varphi(x) = x \\iff g(x) = 0$."
+              "hint": "Multipliez l'égalité $\\varphi(x) = x$ par $x > 0$ pour faire apparaître $x^2 - \\int_0^x e^{-t^2}\\,dt$."
             }
           ]
         },
@@ -459,24 +425,21 @@
               "content": "Montrer que : $(\\forall n \\in \\mathbb{N}) ; \\; 0 \\le u_n \\le 1$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Procédez par récurrence en exploitant la stabilité $\\varphi([0, 1]) \\subset [0, 1]$ démontrée en II.3d.",
-              "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$.\n\\step{Initialisation : $u_0 = \\dfrac{2}{3} \\in [0, 1]$.}\n\\step{Hérédité : si $u_n \\in [0, 1]$, alors $u_{n+1} = \\varphi(u_n) \\in \\varphi([0, 1]) \\subset [0, 1]$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $0 \\le u_n \\le 1$."
+              "hint": "Procédez par récurrence en exploitant la stabilité $\\varphi([0, 1]) \\subset [0, 1]$ démontrée en II.3d."
             },
             {
               "id": "5b",
               "content": "Montrer que : $(\\forall n \\in \\mathbb{N}) ; \\; |u_n - \\beta| \\le \\left(\\dfrac{2}{3}\\right)^n$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez l'inégalité des accroissements finis à $\\varphi$ entre $u_n$ et $\\beta$ ($\\varphi(\\beta) = \\beta$), avec $|\\varphi'| \\le \\dfrac{2}{3}$ sur $[0, 1]$, puis concluez par récurrence (avec $|u_0 - \\beta| \\le 1$).",
-              "correction": "\\method Utiliser l'IAF sur $[0, 1]$ (où $|\\varphi'(x)| \\le \\frac{2}{3}$ sur $]0, 1[$) puis une récurrence.\n\\step{Comme $g(\\beta) = 0$ et $\\beta \\in ]\\alpha, 1[ \\subset ]0, 1[$, on a $\\varphi(\\beta) = \\beta$. D'après l'IAF, $|u_{n+1} - \\beta| = |\\varphi(u_n) - \\varphi(\\beta)| \\le \\dfrac{2}{3}|u_n - \\beta|$.}\n\\step{Par récurrence, comme $u_0, \\beta \\in [0, 1] \\implies |u_0 - \\beta| \\le 1$, il vient $|u_n - \\beta| \\le \\left(\\dfrac{2}{3}\\right)^n |u_0 - \\beta| \\le \\left(\\dfrac{2}{3}\\right)^n$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $|u_n - \\beta| \\le \\left(\\dfrac{2}{3}\\right)^n$."
+              "hint": "Appliquez l'inégalité des accroissements finis à $\\varphi$ entre $u_n$ et $\\beta$ ($\\varphi(\\beta) = \\beta$), avec $|\\varphi'| \\le \\dfrac{2}{3}$ sur $[0, 1]$, puis concluez par récurrence (avec $|u_0 - \\beta| \\le 1$)."
             },
             {
               "id": "5c",
               "content": "En déduire que la suite $(u_n)_{n \\in \\mathbb{N}}$ est convergente et déterminer sa limite.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Comme $0 < \\dfrac{2}{3} < 1$, $\\lim_{n \\to +\\infty} \\left(\\dfrac{2}{3}\\right)^n = 0$ ; appliquez le théorème d'encadrement.",
-              "correction": "\\method Passer à la limite dans l'inégalité de 5b.\n\\step{Comme $-1 < \\dfrac{2}{3} < 1$, on a $\\lim_{n \\to +\\infty} \\left(\\dfrac{2}{3}\\right)^n = 0$.}\n\\step{D'après $0 \\le |u_n - \\beta| \\le \\left(\\dfrac{2}{3}\\right)^n$, le théorème des gendarmes donne $\\lim_{n \\to +\\infty} |u_n - \\beta| = 0$.}\n\\conclusion La suite $(u_n)$ converge vers $\\beta$."
+              "hint": "Comme $0 < \\dfrac{2}{3} < 1$, $\\lim_{n \\to +\\infty} \\left(\\dfrac{2}{3}\\right)^n = 0$ ; appliquez le théorème d'encadrement."
             }
           ]
         }

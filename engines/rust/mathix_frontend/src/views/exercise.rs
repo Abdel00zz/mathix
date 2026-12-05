@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, fmt_time, icon, render_difficulty_stars, url_encode};
 use crate::math_html::{
-    render_inline_title, render_math, render_structured_solution, wrap_with_media,
+    render_inline_title, render_math, wrap_with_media,
 };
 use crate::store::Store;
 
@@ -16,13 +16,11 @@ pub struct ExerciseState {
     pub elapsed_sec: u64,
     pub timer_paused: bool,
     pub open_hints: BTreeSet<String>,
-    pub open_sols: BTreeSet<String>,
     pub active_exam_idx: usize,
     pub pending_eval_idx: usize,
     pub switcher_open: bool,
     pub grid_paper: bool,
     pub zoom: i32,
-    pub all_sols: bool,
     pub all_hints: bool,
 }
 
@@ -32,13 +30,11 @@ impl Default for ExerciseState {
             elapsed_sec: 0,
             timer_paused: false,
             open_hints: BTreeSet::new(),
-            open_sols: BTreeSet::new(),
             active_exam_idx: 0,
             pending_eval_idx: 0,
             switcher_open: false,
             grid_paper: true,
             zoom: 100,
-            all_sols: false,
             all_hints: false,
         }
     }
@@ -136,10 +132,8 @@ fn render_subquestion_row(
     st: &ExerciseState,
     prefix_num: Option<usize>,
     is_solo: bool,
-    with_corrections: bool,
 ) -> String {
     let hint_id = format!("{q_id}-hint");
-    let sol_id = format!("{q_id}-sol");
 
     let content = sq
         .get("content")
@@ -169,12 +163,6 @@ fn render_subquestion_row(
         .or_else(|| sq.get("indication"))
         .and_then(Value::as_str)
         .filter(|s| !s.trim().is_empty());
-    // Corrigés : examens uniquement (les séries d'exercices n'en proposent pas).
-    let corr = sq
-        .get("correction")
-        .or_else(|| sq.get("solution"))
-        .and_then(Value::as_str)
-        .filter(|s| with_corrections && !s.trim().is_empty());
 
     let media = &sq["media"];
     let q_body = wrap_with_media(
@@ -191,15 +179,9 @@ fn render_subquestion_row(
         .unwrap_or_default();
 
     let hint_open = st.all_hints ^ st.open_hints.contains(&hint_id);
-    let sol_open = done || (st.all_sols ^ st.open_sols.contains(&sol_id));
+    let _ = done;
 
     let mut acts = String::new();
-    if corr.is_some() {
-        let act_sol = data_action(Action::ExoToggleSol);
-        acts.push_str(&format!(
-            r##"<button type="button" class="exo-sol-btn" {act_sol} data-target="{sol_id}" aria-expanded="{sol_open}" aria-controls="{sol_id}">Corrigé</button>"##
-        ));
-    }
     acts.push_str(&pts_badge);
     if hint.is_some() {
         let act_hint = data_action(Action::ExoToggleHint);
@@ -230,19 +212,6 @@ fn render_subquestion_row(
         None => String::new(),
     };
 
-    let sol_html = match corr {
-        Some(c) => format!(
-            r##"<div class="exo-sol-panel" id="{sol_id}"{}><div class="sol-slot app-steps-list">{}</div></div>"##,
-            if sol_open { "" } else { " hidden" },
-            if sol_open {
-                render_structured_solution(c)
-            } else {
-                String::new()
-            }
-        ),
-        None => String::new(),
-    };
-
     let num_slot = match prefix_num {
         Some(n) => format!(r##"<span class="exo-q-num" aria-hidden="true">{n}.</span>"##),
         None => String::new(),
@@ -262,7 +231,6 @@ fn render_subquestion_row(
           <div class="exo-qt">{q_body}</div>
           {acts_html}
           {hint_html}
-          {sol_html}
         </li>"##
     )
 }
@@ -289,7 +257,6 @@ fn render_exercise_parts(
     base_dir: &str,
     root_prefix: &str,
     st: &ExerciseState,
-    with_corrections: bool,
 ) -> String {
     let mut parts_html = String::new();
     let partie_total = questions
@@ -331,7 +298,7 @@ fn render_exercise_parts(
                     None => String::new(),
                 };
                 parts_html.push_str(&format!(
-                    r##"<li class="exo-part-node"><div class="exo-part-divider"><span class="exo-part-pill">{pill_label}</span></div>{lead_html}</li>"##
+                    r##"<li class="exo-part-node" id="{uid_prefix}-part{part_idx}"><div class="exo-part-divider"><span class="exo-part-pill">{pill_label}</span></div>{lead_html}</li>"##
                 ));
             }
             if part_idx > 1 && should_reset_qnum_for_part(questions, idx) {
@@ -387,11 +354,6 @@ fn render_exercise_parts(
                 .or_else(|| p.get("indication"))
                 .and_then(Value::as_str)
                 .filter(|s| !s.trim().is_empty());
-            let parent_corr = p
-                .get("correction")
-                .or_else(|| p.get("solution"))
-                .and_then(Value::as_str)
-                .filter(|s| with_corrections && !s.trim().is_empty());
             let parent_media = &p["media"];
 
             let mut sub_html = String::new();
@@ -406,11 +368,10 @@ fn render_exercise_parts(
                     st,
                     None,
                     false,
-                    with_corrections,
                 ));
             }
 
-            if heading.is_some() || !parent_media.is_null() || parent_hint.is_some() || parent_corr.is_some() {
+            if heading.is_some() || !parent_media.is_null() || parent_hint.is_some() {
                 let head_text = heading.map(render_math).unwrap_or_default();
                 let head_body = wrap_with_media(
                     parent_media,
@@ -422,16 +383,8 @@ fn render_exercise_parts(
                 );
                 let head_uid = format!("{uid_prefix}-p{idx}-head");
                 let h_id = format!("{head_uid}-hint");
-                let s_id = format!("{head_uid}-sol");
                 let h_open = st.all_hints ^ st.open_hints.contains(&h_id);
-                let s_open = done || (st.all_sols ^ st.open_sols.contains(&s_id));
                 let mut h_acts = String::new();
-                if parent_corr.is_some() {
-                    let act_sol = data_action(Action::ExoToggleSol);
-                    h_acts.push_str(&format!(
-                        r##"<button type="button" class="exo-sol-btn" {act_sol} data-target="{s_id}" aria-expanded="{s_open}" aria-controls="{s_id}">Corrigé</button>"##
-                    ));
-                }
                 if parent_hint.is_some() {
                     let act_hint = data_action(Action::ExoToggleHint);
                     let h_lbl = if h_open { "Masquer l’indice" } else { "Afficher l’indice" };
@@ -452,14 +405,6 @@ fn render_exercise_parts(
                     ),
                     None => String::new(),
                 };
-                let h_sol_html = match parent_corr {
-                    Some(c) => format!(
-                        r##"<div class="exo-sol-panel" id="{s_id}"{}><div class="sol-slot app-steps-list">{}</div></div>"##,
-                        if s_open { "" } else { " hidden" },
-                        if s_open { render_structured_solution(c) } else { String::new() }
-                    ),
-                    None => String::new(),
-                };
                 parts_html.push_str(&format!(
                     r##"<li class="exo-part is-q" data-qnum="{q_num}">
                       <div class="exo-q-head">
@@ -467,7 +412,6 @@ fn render_exercise_parts(
                         <div class="exo-pre">{head_body}</div>
                         {h_acts_html}
                         {h_hint_html}
-                        {h_sol_html}
                       </div>
                       <ol class="exo-qs">{sub_html}</ol>
                     </li>"##
@@ -491,7 +435,6 @@ fn render_exercise_parts(
                 st,
                 Some(q_num),
                 true,
-                with_corrections,
             );
             parts_html.push_str(&format!(
                 r##"<li class="exo-part is-q is-direct" data-qnum="{q_num}">
@@ -502,6 +445,92 @@ fn render_exercise_parts(
     }
 
     parts_html
+}
+
+/// Contexte du mode thème : les exercices d'un thème, enchaînés à travers les sujets.
+#[derive(Debug, Clone, Default)]
+pub struct ExamThemeNav {
+    pub theme_id: String,
+    pub theme_name: String,
+    pub items: Vec<crate::views::dashboard::ThemeExercise>,
+}
+
+/// Indices révélateurs d'un thème dans un texte d'énoncé (LaTeX brut).
+fn theme_signal(theme_id: &str, text: &str) -> usize {
+    let pats: &[&str] = match theme_id {
+        "suites-numeriques" => &["_n)", "_{n+1}", "_{n + 1}", "_n =", "suite", "(u_n", "(v_n", "(s_n", "(i_n", "n \\\\to +\\\\infty"],
+        "calcul-integral" => &["\\int", "intégrale", "primitive", "aire"],
+        "nombres-complexes" => &["\\mathbb{C}", "complexe", "affixe"],
+        "arithmetique" => &["\\equiv", "premier", "divis", "congru"],
+        "probabilites" => &["probabilit", "urne", "tirage", "aléatoire"],
+        "analyse" => &["f(x)", "fonction", "\\lim", "dérivable"],
+        _ => &[],
+    };
+    let low = text.to_lowercase();
+    pats.iter().map(|p| low.matches(&p.to_lowercase()).count()).sum()
+}
+
+/// Partie (1, 2, …) d'un problème qui porte le thème, quand le thème n'y est qu'une partie.
+pub fn theme_focus_part(ex: &Value, theme_id: &str) -> Option<usize> {
+    if ex.get("theme").and_then(Value::as_str) == Some(theme_id) {
+        return None;
+    }
+    let qs = ex.get("questions").and_then(Value::as_array)?;
+    let mut scores: Vec<usize> = Vec::new();
+    for q in qs {
+        if matches!(q.get("type").and_then(Value::as_str), Some("header" | "partie")) {
+            scores.push(0);
+        }
+        if let Some(last) = scores.last_mut() {
+            *last += theme_signal(theme_id, &q.to_string());
+        }
+    }
+    if scores.len() < 2 {
+        return None;
+    }
+    // La partie la plus chargée en indices ; à égalité, la première.
+    let best = scores.iter().copied().max().filter(|&m| m > 0)?;
+    scores.iter().position(|&v| v == best).map(|i| i + 1)
+}
+
+fn path_eq(a: &str, b: &str) -> bool {
+    let norm = |p: &str| {
+        let p = p.trim().trim_start_matches('/');
+        p.strip_prefix("public/").unwrap_or(p).to_string()
+    };
+    norm(a) == norm(b)
+}
+
+fn capitalize_first(s: &str) -> String {
+    let mut c = s.chars();
+    match c.next() {
+        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+        None => String::new(),
+    }
+}
+
+fn humanize_theme(id: &str) -> String {
+    let known = match id {
+        "analyse" => "Analyse",
+        "suites-numeriques" => "Suites numériques",
+        "calcul-integral" => "Calcul intégral",
+        "algebre" => "Algèbre",
+        "arithmetique" => "Arithmétique",
+        "nombres-complexes" => "Nombres complexes",
+        "probabilites" => "Probabilités",
+        "geometrie-espace" => "Géométrie dans l’espace",
+        "equations-differentielles" => "Équations différentielles",
+        _ => "",
+    };
+    if !known.is_empty() {
+        return known.to_string();
+    }
+    let t = id.replace('-', " ");
+    let mut c = t.chars();
+    match c.next() {
+        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+        None => String::new(),
+    }
 }
 
 fn exercise_card_subtitle(ex: &Value) -> Option<String> {
@@ -580,7 +609,6 @@ fn render_exo_options_menu(
     store: &Store,
     _is_dark: bool,
     show_content_actions: bool,
-    show_corrections: bool,
 ) -> String {
     let is_ar = store.is_ar();
     let disp_lbl = if is_ar { "العرض" } else { "Affichage" };
@@ -588,13 +616,6 @@ fn render_exo_options_menu(
     let paper_hint = if is_ar { "شبكة دفتر التمارين" } else { "Quadrillage cahier" };
     let zoom_lbl = if is_ar { "حجم النص" } else { "Taille du texte" };
 
-    let sols_lbl = if st.all_sols {
-        if is_ar { "إخفاء جميع الحلول" } else { "Masquer les corrigés" }
-    } else if is_ar {
-        "إظهار جميع الحلول"
-    } else {
-        "Afficher les corrigés"
-    };
     let hints_lbl = if st.all_hints {
         if is_ar { "إخفاء جميع التلميحات" } else { "Masquer les indices" }
     } else if is_ar {
@@ -605,7 +626,6 @@ fn render_exo_options_menu(
     let print_lbl = if is_ar { "طباعة / PDF" } else { "Imprimer / PDF" };
 
     let ico_grid = icon("grid", 15, "");
-    let ico_eye = icon("eye", 15, "");
     let ico_sp = icon("sparkles", 15, "");
     let ico_pr = icon("print", 15, "");
 
@@ -632,12 +652,6 @@ fn render_exo_options_menu(
             }
             @if show_content_actions {
                 hr class="les-menu__sep";
-                @if show_corrections {
-                    button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoToggleAllSols.as_str()) {
-                        (PreEscaped(ico_eye))
-                        span { (sols_lbl) }
-                    }
-                }
                 button type="button" class="les-menu__item ar-auto" data-action=(Action::ExoToggleAllHints.as_str()) {
                     (PreEscaped(ico_sp))
                     span { (hints_lbl) }
@@ -689,7 +703,7 @@ pub fn render_exercise_list(
     let ico_more = icon("more-vertical", 17, "");
     let ico_calc = icon("calculator", 26, "");
     let title_html = render_inline_title(chapter_title);
-    let menu_html = render_exo_options_menu(&ExerciseState::default(), store, is_dark, false, false);
+    let menu_html = render_exo_options_menu(&ExerciseState::default(), store, is_dark, false);
 
     html! {
         main class="page-main page-main--exo" id="exo" data-paper="seyes" {
@@ -889,7 +903,7 @@ pub fn render_exercise_detail(
     };
 
     let qs = exercise["questions"].as_array().cloned().unwrap_or_default();
-    let parts_html = render_exercise_parts(&qs, done, "ex0", &base_dir, root_prefix, st, false);
+    let parts_html = render_exercise_parts(&qs, done, "ex0", &base_dir, root_prefix, st);
 
     let foot_status = if let Some(code) = ev_code {
         let lbl = if is_ar {
@@ -941,7 +955,7 @@ pub fn render_exercise_detail(
         format!("Progression de la série : {done_count}/{total} ({pct}%)")
     };
     let rp_html = render_exo_progress_bar(pct, &prog_lbl);
-    let menu_html = render_exo_options_menu(st, store, is_dark, true, false);
+    let menu_html = render_exo_options_menu(st, store, is_dark, true);
     let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
 
     format!(
@@ -1029,6 +1043,7 @@ pub fn render_exam_detail(
     store: &Store,
     is_dark: bool,
     root_prefix: &str,
+    theme: Option<&ExamThemeNav>,
 ) -> String {
     let is_ar = store.is_ar();
     let exercises = exam["exercises"].as_array().cloned().unwrap_or_default();
@@ -1054,7 +1069,25 @@ pub fn render_exam_detail(
     let base_dir = dir_of_path(path);
 
     let total = exercises.len();
-    let cur_idx = st.active_exam_idx.min(total - 1);
+    let mut cur_idx = st.active_exam_idx.min(total - 1);
+    // Mode thème : seul l'exercice du thème est affiché (jamais un exercice hors thème).
+    let theme = theme.filter(|t| {
+        !t.theme_id.is_empty()
+            && exercises
+                .iter()
+                .any(|e| crate::views::dashboard::exercise_matches_theme(e, &t.theme_id))
+    });
+    if let Some(t) = theme {
+        if !crate::views::dashboard::exercise_matches_theme(&exercises[cur_idx], &t.theme_id) {
+            cur_idx = exercises
+                .iter()
+                .position(|e| crate::views::dashboard::exercise_matches_theme(e, &t.theme_id))
+                .unwrap_or(cur_idx);
+        }
+    }
+    let cur_id = exercises[cur_idx]["id"].as_str().unwrap_or("");
+    // Rang de l'exercice courant dans la liste du thème (tous sujets confondus).
+    let theme_pos = theme.and_then(|t| t.items.iter().position(|it| path_eq(&it.path, path) && it.ex_id == cur_id));
     let mut done_count = 0usize;
     let mut pop_items = String::new();
 
@@ -1067,14 +1100,10 @@ pub fn render_exam_detail(
         }
         let is_cur = k == cur_idx;
         let num = item["number"].as_u64().unwrap_or((k + 1) as u64);
-        let pts_tag = item["points"]
-            .as_f64()
-            .filter(|&p| p > 0.0)
-            .map(|p| format!(r##"<span class="exo-pop-q">{p}pt</span>"##))
-            .unwrap_or_default();
-        let (sub_lbl, sub_muted) = match exercise_card_subtitle(item) {
-            Some(topic) => (topic, false),
-            None => (format!("Ex. {num:02}"), true),
+        let pts_tag = "";
+        let (sub_lbl, sub_muted) = match item["theme"].as_str().filter(|s| !s.is_empty()) {
+            Some(tid) => (esc(&humanize_theme(tid)), false),
+            None => (format!("Exercice {num:02}"), true),
         };
         let sub_cls = if sub_muted { "exo-pop-sub is-muted" } else { "exo-pop-sub" };
         let st_html = if let Some(code) = item_ev {
@@ -1104,6 +1133,9 @@ pub fn render_exam_detail(
 
     let mut sheets_html = String::new();
     for (i, ex) in exercises.iter().enumerate() {
+        if theme.is_some() && i != cur_idx {
+            continue;
+        }
         let eid = ex["id"].as_str().unwrap_or("");
         let saved = store.get_exercise(class_id, &exam_chapter, eid);
         let ev_code = saved.and_then(|s| s["evaluated"].as_str());
@@ -1125,7 +1157,20 @@ pub fn render_exam_detail(
         };
 
         let qs = ex["questions"].as_array().cloned().unwrap_or_default();
-        let parts_html = render_exercise_parts(&qs, done, &format!("exam-{i}"), &base_dir, root_prefix, st, true);
+        let mut parts_html = render_exercise_parts(&qs, done, &format!("exam-{i}"), &base_dir, root_prefix, st);
+        // Problème dont le thème n'est qu'une partie : la partie concernée est signalée.
+        if let Some(t) = theme {
+            if let Some(n) = theme_focus_part(ex, &t.theme_id) {
+                let anchor = format!(r##"<li class="exo-part-node" id="exam-{i}-part{n}"><div class="exo-part-divider"><span class="exo-part-pill">"##);
+                if let Some(at) = parts_html.find(&anchor) {
+                    let tagged = format!(r##"<li class="exo-part-node is-theme-focus" id="exam-{i}-part{n}"><div class="exo-part-divider"><span class="exo-part-pill">"##);
+                    parts_html.replace_range(at..at + anchor.len(), &tagged);
+                    if let Some(end) = parts_html[at..].find("</span>").map(|e| at + e + "</span>".len()) {
+                        parts_html.insert_str(end, &format!(r##"<span class="exo-part-theme">{}</span>"##, esc(&t.theme_name)));
+                    }
+                }
+            }
+        }
 
         let foot_status = if let Some(code) = ev_code {
             format!("Validé ({}).", eval_label(code).0)
@@ -1133,7 +1178,15 @@ pub fn render_exam_detail(
             "Validez pour enregistrer votre progression.".into()
         };
 
-        let next_btn = if i + 1 < exercises.len() {
+        let next_btn = if let Some(t) = theme {
+            match theme_pos.and_then(|p| t.items.get(p + 1)) {
+                Some(nx) => format!(
+                    r##"<a class="exo-pass" href="{}">Exercice suivant</a>"##,
+                    crate::views::dashboard::exam_theme_href(class_id, &nx.path, &t.theme_id, &nx.ex_id)
+                ),
+                None => String::new(),
+            }
+        } else if i + 1 < exercises.len() {
             format!(
                 r##"<button type="button" class="exo-pass" {} data-ex-i="{}">Exercice suivant</button>"##,
                 data_action(Action::ExamJump),
@@ -1143,7 +1196,7 @@ pub fn render_exam_detail(
             String::new()
         };
 
-        let print_btn = if i == 0 {
+        let print_btn = if i == 0 || theme.is_some() {
             render_exo_print_button(is_ar)
         } else {
             String::new()
@@ -1176,7 +1229,7 @@ pub fn render_exam_detail(
             </section>"##,
             act_eval = data_action(Action::ExoOpenEval),
             done_cls = if done { " done" } else { "" },
-            ti = if i == 0 { r##" tabindex="-1""## } else { "" },
+            ti = if i == 0 || theme.is_some() { r##" tabindex="-1""## } else { "" },
             val_lbl = validate_label(ev_code, is_ar),
         ));
     }
@@ -1202,9 +1255,110 @@ pub fn render_exam_detail(
     } else {
         format!("Progression de l’épreuve : {done_count}/{total} ({pct}%)")
     };
-    let rp_html = render_exo_progress_bar(pct, &prog_lbl);
-    let menu_html = render_exo_options_menu(st, store, is_dark, true, true);
+    let menu_html = render_exo_options_menu(st, store, is_dark, true);
     let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
+
+    let ico_prev = icon("chevron-left", 15, "");
+    let ico_next = icon("chevron-right", 15, "");
+    let sw_open = st.switcher_open;
+    let (top_title, chrono_html, nav_html, pop_title, pop_stat, pop_list, rp_html) = if let Some(t) = theme {
+        // Mode thème : pas de chrono (entraînement), navigation dans la liste du thème.
+        let year = exam["year"].as_u64().map(|y| y.to_string()).unwrap_or_default();
+        let sess = crate::views::dashboard::exam_session_label(exam);
+        let top = [t.theme_name.clone(), year, sess].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+        let n_items = t.items.len().max(1);
+        let pos = theme_pos.unwrap_or(0);
+        let link = |it: &crate::views::dashboard::ThemeExercise| {
+            crate::views::dashboard::exam_theme_href(class_id, &it.path, &t.theme_id, &it.ex_id)
+        };
+        let arrow = |target: Option<&crate::views::dashboard::ThemeExercise>, ico: &str, lbl: &str| match target {
+            Some(it) => format!(r##"<a class="ib exo-top-arrow" href="{}" aria-label="{lbl}">{ico}</a>"##, link(it)),
+            None => format!(r##"<button type="button" class="ib exo-top-arrow" aria-label="{lbl}" disabled>{ico}</button>"##),
+        };
+        let prev_it = theme_pos.and_then(|p| p.checked_sub(1)).and_then(|p| t.items.get(p));
+        let next_it = theme_pos.and_then(|p| t.items.get(p + 1));
+        let nav = format!(
+            r##"<nav class="exo-top-nav" aria-label="Exercices du thème">
+                {prev}
+                <button type="button" class="exo-top-pos" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="Exercices du thème">
+                  <span class="exo-top-idx">{cur}</span><span class="exo-top-tot">/{tot}</span>
+                </button>
+                {next}
+              </nav>"##,
+            prev = arrow(prev_it, &ico_prev, "Exercice précédent du thème"),
+            next = arrow(next_it, &ico_next, "Exercice suivant du thème"),
+            cur = if theme_pos.is_some() { pos + 1 } else { 1 },
+            tot = if theme_pos.is_some() { n_items } else { 1 },
+        );
+        let mut done_theme = 0usize;
+        let mut items_html = String::new();
+        for (k, it) in t.items.iter().enumerate() {
+            let is_cur = Some(k) == theme_pos;
+            let ev = store
+                .get_exercise(class_id, &format!("exam-{}", it.exam_id), &it.ex_id)
+                .and_then(|s| s["evaluated"].as_str());
+            if ev.is_some() {
+                done_theme += 1;
+            }
+            let st_html = if let Some(code) = ev {
+                let (lbl, cls) = eval_label(code);
+                format!(r##"<span class="exo-pop-st is-{cls}" title="Validé · {lbl}" aria-label="Validé ({lbl})">✓</span>"##)
+            } else if is_cur {
+                r##"<span class="exo-pop-st is-cur" title="En cours" aria-label="En cours"><i></i></span>"##.into()
+            } else {
+                r##"<span class="exo-pop-st is-idle" aria-hidden="true"></span>"##.into()
+            };
+            let short_sess = it.session.trim_start_matches("Session ").to_string();
+            items_html.push_str(&format!(
+                r##"<a class="exo-pop-item{cur_cls}{done_cls}" role="listitem" href="{href}"{aria}>
+                  <span class="exo-pop-num">{num:02}</span>
+                  <span class="exo-pop-main"><span class="exo-pop-sub">{yr} · {ss} · Ex. {exn}</span></span>
+                  {st_html}
+                </a>"##,
+                href = link(it),
+                cur_cls = if is_cur { " is-active" } else { "" },
+                done_cls = if ev.is_some() { " is-done" } else { "" },
+                aria = if is_cur { r##" aria-current="true""## } else { "" },
+                num = k + 1,
+                yr = esc(&it.year),
+                ss = esc(&capitalize_first(&short_sess)),
+                exn = it.number,
+            ));
+        }
+        let tpct = if t.items.is_empty() { 0 } else { (done_theme as f64 / t.items.len() as f64 * 100.0).round() as u64 };
+        let prog = format!("Progression du thème : {done_theme}/{} ({tpct}%)", t.items.len());
+        (
+            top,
+            String::new(),
+            nav,
+            esc(&t.theme_name),
+            format!("{done_theme}/{}", t.items.len()),
+            if items_html.is_empty() { pop_items.clone() } else { items_html },
+            render_exo_progress_bar(tpct, &prog),
+        )
+    } else {
+        let nav = format!(
+            r##"<nav class="exo-top-nav" aria-label="Exercices de l’épreuve">
+                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{prev_i}" aria-label="Exercice précédent"{prev_dis}>{ico_prev}</button>
+                <button type="button" class="exo-top-pos" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
+                  <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
+                </button>
+                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{next_i}" aria-label="Exercice suivant"{next_dis}>{ico_next}</button>
+              </nav>"##,
+            prev_i = cur_idx.saturating_sub(1),
+            next_i = (cur_idx + 1).min(total - 1),
+            cur_num = cur_idx + 1,
+        );
+        (
+            clean_title.clone(),
+            format!(r##"<span class="exo-top-chrono" aria-live="off">{dur_h}<span id="tm">{}</span></span>"##, fmt_time(st.elapsed_sec)),
+            nav,
+            esc(&clean_title),
+            format!("{done_count}/{total}"),
+            pop_items.clone(),
+            render_exo_progress_bar(pct, &prog_lbl),
+        )
+    };
 
     format!(
         r##"{rp_html}
@@ -1213,28 +1367,22 @@ pub fn render_exam_detail(
           {backdrop}
           <header class="top no-print">
             <a class="ib" href="#/eleve/{cid}?tab={back_tab}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
-            <span class="top-meta">{t_esc}</span>
+            <span class="top-meta">{top_esc}</span>
             <span class="cnt">
-              <span class="exo-top-chrono" aria-live="off">{dur_h}<span id="tm">{tm}</span></span>
-              <nav class="exo-top-nav" aria-label="Exercices de l’épreuve">
-                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{prev_i}" aria-label="Exercice précédent"{prev_dis}>{ico_prev}</button>
-                <button type="button" class="exo-top-pos" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
-                  <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
-                </button>
-                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{next_i}" aria-label="Exercice suivant"{next_dis}>{ico_next}</button>
-              </nav>
+              {chrono_html}
+              {nav_html}
               <button type="button" class="ib{sw_active_cls}" id="exo-list-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" aria-label="{list_tip}" title="{list_tip}">{ico_list}</button>
               <button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
             </span>
 
             <div class="exo-switcher-pop{pop_open_cls}" id="exo-switcher-pop" role="region" aria-label="{list_tip}"{pop_hidden}>
               <div class="exo-pop-head">
-                <strong class="exo-pop-title">{t_esc}</strong>
-                <span class="exo-pop-stat">{done_count}/{total}</span>
+                <strong class="exo-pop-title">{pop_title}</strong>
+                <span class="exo-pop-stat">{pop_stat}</span>
                 <button type="button" class="ib exo-pop-close" {act_sw_close} aria-label="{close_tip}" title="{close_tip}">{ico_x}</button>
               </div>
               <div class="exo-pop-bar" aria-hidden="true"><i style="width:{pct}%"></i></div>
-              <div class="exo-pop-list" role="list">{pop_items}</div>
+              <div class="exo-pop-list" role="list">{pop_list}</div>
             </div>
           </header>
           {menu_html}
@@ -1245,19 +1393,13 @@ pub fn render_exam_detail(
         t_esc = esc(&clean_title),
         cid = esc_attr(class_id),
         ico_back = icon("chevron-left", 18, ""),
-        ico_prev = icon("chevron-left", 15, ""),
-        ico_next = icon("chevron-right", 15, ""),
+        top_esc = esc(&top_title),
         ico_list = icon("list", 17, ""),
         ico_more = icon("more-vertical", 17, ""),
         ico_x = icon("xmark", 15, ""),
-        prev_i = cur_idx.saturating_sub(1),
-        next_i = (cur_idx + 1).min(total - 1),
-        cur_num = cur_idx + 1,
-        sw_open = st.switcher_open,
         sw_active_cls = if st.switcher_open { " is-active" } else { "" },
         pop_open_cls = if st.switcher_open { " is-open" } else { "" },
         pop_hidden = if st.switcher_open { "" } else { " hidden" },
-        tm = fmt_time(st.elapsed_sec),
     )
 }
 
@@ -1388,7 +1530,7 @@ mod tests {
     }
 
     #[test]
-    fn renders_exam_bareme_and_correction_toggle() {
+    fn renders_exam_bareme_without_corrections() {
         let exam = json!({
             "id": "nat-2008-n",
             "title": "Examen National 2008 — Session Normale",
@@ -1426,6 +1568,7 @@ mod tests {
             &Store::new(),
             false,
             "",
+            None,
         );
         assert!(html.contains("3 pts"), "expected exercise total points");
         assert!(html.contains(r#"<span class="exo-q-pts" title="Barème">1.25 pts</span>"#), "expected bareme 1.25 pts: {html}");
@@ -1436,10 +1579,83 @@ mod tests {
             "barème must sit right before the hint button: {html}"
         );
         assert!(!html.contains(r#"Distance.<span class="exo-q-pts""#));
-        assert!(html.contains("Corrigé"), "expected Corrigé button when correction exists");
+        assert!(!html.contains("Corrigé"), "exams never show corrections, even if the JSON still had one");
         assert!(!html.contains("exo-done-chip"), "top Valide badge should not be rendered");
         assert!(html.contains(r#"class="exo-sheet-print no-print""#));
         assert!(!html.contains("exo-sheet-print__lbl"), "print button must be icon-only without text label");
+    }
+
+    fn theme_exam_fixture() -> (Value, Vec<crate::views::dashboard::ThemeExercise>) {
+        let exam = json!({
+            "id": "nat-2020-n",
+            "title": "Examen National 2020 — Session Normale",
+            "year": 2020,
+            "session": "normale",
+            "exercises": [
+                { "id": "e1", "number": 1, "theme": "nombres-complexes", "points": 3, "topic": "Complexes",
+                  "questions": [{ "id": "q", "content": "Calculer $z^2$." }] },
+                { "id": "e2", "number": 2, "theme": "analyse", "subThemes": ["suites-numeriques"], "points": 10, "topic": "Problème",
+                  "questions": [
+                    { "id": "p1", "type": "partie", "title": "Partie I" },
+                    { "id": "q1", "content": "Étudier la fonction $f(x) = x e^x$." },
+                    { "id": "p2", "type": "partie", "title": "Partie II" },
+                    { "id": "q2", "content": "Montrer que la suite $(u_n)$ est croissante." },
+                    { "id": "q3", "content": "En déduire que $(u_n)$ converge." }
+                  ] }
+            ]
+        });
+        let item = |path: &str, ex: &str, n: u64| crate::views::dashboard::ThemeExercise {
+            path: path.into(),
+            exam_id: "x".into(),
+            year: "2020".into(),
+            session: "Session normale".into(),
+            ex_id: ex.into(),
+            number: n,
+            primary: false,
+        };
+        let items = vec![
+            item("data/c/examen/nat_2021_normale.json", "a3", 3),
+            item("data/c/examen/nat_2020_normale.json", "e2", 2),
+            item("data/c/examen/nat_2019_normale.json", "b4", 4),
+        ];
+        (exam, items)
+    }
+
+    #[test]
+    fn theme_focus_part_points_to_the_suites_part_of_a_problem() {
+        let (exam, _) = theme_exam_fixture();
+        assert_eq!(theme_focus_part(&exam["exercises"][1], "suites-numeriques"), Some(2));
+        // Thème principal : pas de partie ciblée.
+        assert_eq!(theme_focus_part(&exam["exercises"][1], "analyse"), None);
+    }
+
+    #[test]
+    fn exam_theme_mode_shows_only_the_theme_exercise_and_chains_the_theme_list() {
+        let (exam, items) = theme_exam_fixture();
+        let nav = ExamThemeNav { theme_id: "suites-numeriques".into(), theme_name: "Suites Numériques".into(), items };
+        let st = ExerciseState { active_exam_idx: 0, ..ExerciseState::default() };
+        let html = render_exam_detail("c", "data/c/examen/nat_2020_normale.json", &exam, &st, &Store::new(), false, "", Some(&nav));
+        assert!(!html.contains("Calculer $z^2$") && !html.contains("Calculer"), "off-theme exercise must not render");
+        assert!(html.contains(r#"id="exo-sheet-1""#), "theme exercise keeps its exam index");
+        assert!(!html.contains(r#"id="exo-sheet-0""#));
+        assert!(!html.contains(r#"id="tm""#), "no exam chrono in theme practice");
+        assert!(html.contains(r#"<span class="exo-top-idx">2</span><span class="exo-top-tot">/3</span>"#), "position in the theme list: {html}");
+        assert!(html.contains("examen/data/c/examen/nat_2021_normale.json?theme=suites-numeriques&ex=a3"), "previous theme exercise link");
+        assert!(html.contains(r##"<a class="exo-pass" href="#/eleve/c/examen/data/c/examen/nat_2019_normale.json?theme=suites-numeriques&ex=b4">Exercice suivant</a>"##));
+        assert!(html.contains("exo-part-node is-theme-focus"), "the suites part is flagged");
+        assert!(html.contains(r#"<span class="exo-part-theme">Suites Numériques</span>"#));
+        assert!(html.contains("Suites Numériques · 2020 · Session normale"));
+    }
+
+    #[test]
+    fn exam_switcher_list_shows_no_title_nor_points() {
+        let (exam, _) = theme_exam_fixture();
+        let html = render_exam_detail("c", "data/c/examen/nat_2020_normale.json", &exam, &ExerciseState::default(), &Store::new(), false, "", None);
+        let pop = &html[html.find(r#"class="exo-pop-list""#).unwrap()..];
+        let pop = &pop[..pop.find("</div>").unwrap()];
+        assert!(pop.contains("Nombres complexes") && pop.contains("Analyse"), "theme labels: {pop}");
+        assert_eq!(humanize_theme("arithmetique"), "Arithmétique");
+        assert!(!pop.contains("pt") && !pop.contains("Problème"), "no points nor title: {pop}");
     }
 
     #[test]

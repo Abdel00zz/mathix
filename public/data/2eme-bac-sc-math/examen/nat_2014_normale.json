@@ -23,40 +23,35 @@
           "content": "Vérifier que $a_1$ et $a_2$ sont premiers.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Écrivez $a_1 = 31$ et $a_2 = 331$, et testez la divisibilité de $331$ par les nombres premiers $\\le \\lfloor\\sqrt{331}\\rfloor = 18$.",
-          "correction": "\\method Tester les diviseurs premiers inférieurs ou égaux à la racine carrée.\n\\step{$a_1 = 31$ n'est divisible par aucun premier parmi $2, 3, 5$ ($5^2 < 31 < 6^2$) : $31$ est premier.}\n\\step{$a_2 = 331$ ($18^2 = 324 < 331 < 19^2$) n'est divisible par aucun premier $\\le 17$ ($2, 3, 5, 7, 11, 13, 17$) : $331$ est premier.}\n\\conclusion $a_1$ et $a_2$ sont des nombres premiers."
+          "hint": "Écrivez $a_1 = 31$ et $a_2 = 331$, et testez la divisibilité de $331$ par les nombres premiers $\\le \\lfloor\\sqrt{331}\\rfloor = 18$."
         },
         {
           "id": "q2",
           "content": "Montrer que pour tout $n \\in \\mathbb{N}^*$, $3a_n + 7 = 10^{n+1}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Écrivez $a_n = 1 + 3\\sum_{k=1}^n 10^k = 1 + \\dfrac{10^{n+1} - 10}{3}$ (ou notez que $3a_n = 999\\dots 93 = 10^{n+1} - 7$).",
-          "correction": "\\method Utiliser l'écriture décimale de $a_n$ et la somme d'une suite géométrique.\n\\step{$a_n = 1 + \\sum_{k=1}^n 3\\cdot 10^k = 1 + 30\\cdot\\dfrac{10^n - 1}{10 - 1} = 1 + \\dfrac{10^{n+1} - 10}{3}$.}\n\\step{En multipliant par $3$ : $3a_n = 3 + 10^{n+1} - 10 = 10^{n+1} - 7$, soit $3a_n + 7 = 10^{n+1}$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}^*$, $3a_n + 7 = 10^{n+1}$."
+          "hint": "Écrivez $a_n = 1 + 3\\sum_{k=1}^n 10^k = 1 + \\dfrac{10^{n+1} - 10}{3}$ (ou notez que $3a_n = 999\\dots 93 = 10^{n+1} - 7$)."
         },
         {
           "id": "q3",
           "content": "Montrer que pour tout $k \\in \\mathbb{N}$, $10^{30k + 2} \\equiv 7 \\pmod{31}$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Appliquez le petit théorème de Fermat à $a = 10$ et $p = 31$ ($10^{30} \\equiv 1 \\pmod{31}$), puis multipliez par $10^2 = 100 \\equiv 7 \\pmod{31}$.",
-          "correction": "\\method Appliquer le petit théorème de Fermat modulo $31$.\n\\step{$31$ étant premier et $31 \\nmid 10$, Fermat donne $10^{30} \\equiv 1 \\pmod{31}$.}\n\\step{Ainsi, pour tout $k \\in \\mathbb{N}$, $10^{30k+2} = 100 \\cdot (10^{30})^k \\equiv 100 \\cdot 1^k = 100 \\equiv 7 \\pmod{31}$ (car $100 = 3 \\times 31 + 7$).}\n\\conclusion Pour tout $k \\in \\mathbb{N}$, $10^{30k + 2} \\equiv 7 \\pmod{31}$."
+          "hint": "Appliquez le petit théorème de Fermat à $a = 10$ et $p = 31$ ($10^{30} \\equiv 1 \\pmod{31}$), puis multipliez par $10^2 = 100 \\equiv 7 \\pmod{31}$."
         },
         {
           "id": "q4",
           "content": "Montrer que pour tout $k \\in \\mathbb{N}$, $3a_{30k + 1} \\equiv 0 \\pmod{31}$, puis en déduire que $31$ divise $a_{30k + 1}$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Remplacez $n = 30k + 1$ dans la question 2 et utilisez 3, puis appliquez le théorème de Gauss avec $3 \\land 31 = 1$.",
-          "correction": "\\method Combiner les questions 2 et 3, puis appliquer le théorème de Gauss.\n\\step{Pour $n = 30k + 1$, la question 2 donne $3a_{30k+1} = 10^{30k+2} - 7 \\equiv 7 - 7 = 0 \\pmod{31}$ d'après 3.}\n\\step{Ainsi $31 \\mid 3a_{30k+1}$, et comme $31 \\land 3 = 1$, le théorème de Gauss implique $31 \\mid a_{30k+1}$.}\n\\conclusion Pour tout $k \\in \\mathbb{N}$, $3a_{30k + 1} \\equiv 0 \\pmod{31}$ et $31$ divise $a_{30k + 1}$."
+          "hint": "Remplacez $n = 30k + 1$ dans la question 2 et utilisez 3, puis appliquez le théorème de Gauss avec $3 \\land 31 = 1$."
         },
         {
           "id": "q5",
           "content": "Montrer que si $n \\equiv 1 \\pmod{30}$, alors l'équation $a_n x + 31y = 1$ n'admet pas de solution dans $\\mathbb{Z}^2$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "$n \\in \\mathbb{N}^*$ et $n \\equiv 1 \\pmod{30}$ s'écrit $n = 30k + 1$ ($k \\in \\mathbb{N}$) ; d'après 4, $\\operatorname{pgcd}(a_n, 31) = 31$, qui ne divise pas $1$.",
-          "correction": "\\method Utiliser la divisibilité par $31$ établie en 4 et le théorème de Bézout.\n\\step{Si $n \\in \\mathbb{N}^*$ vérifie $n \\equiv 1 \\pmod{30}$, il existe $k \\in \\mathbb{N}$ tel que $n = 30k + 1$. D'après 4, $31 \\mid a_n$, donc pour tout $(x, y) \\in \\mathbb{Z}^2$, $31 \\mid (a_n x + 31y)$.}\n\\step{Comme $31 \\nmid 1$, l'égalité $a_n x + 31y = 1$ est impossible dans $\\mathbb{Z}^2$.}\n\\conclusion L'équation $a_n x + 31y = 1$ n'admet aucune solution dans $\\mathbb{Z}^2$."
+          "hint": "$n \\in \\mathbb{N}^*$ et $n \\equiv 1 \\pmod{30}$ s'écrit $n = 30k + 1$ ($k \\in \\mathbb{N}$) ; d'après 4, $\\operatorname{pgcd}(a_n, 31) = 31$, qui ne divise pas $1$."
         }
       ]
     },
@@ -74,16 +69,14 @@
           "content": "Montrer que $E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Vérifiez que $O = M(0, 0) \\in E$ et que $M(a, b) - M(a', b') = M(a - a', b - b') \\in E$.",
-          "correction": "\\method Appliquer la caractérisation des sous-groupes de $(\\mathcal{M}_2(\\mathbb{R}), +)$.\n\\step{$O = M(0, 0) \\in E$, donc $E \\neq \\emptyset$.}\n\\step{Pour tous $(a, b), (a', b') \\in \\mathbb{R}^2$, $M(a, b) - M(a', b') = M(a - a',\\; b - b') \\in E$.}\n\\conclusion $E$ est un sous-groupe de $(\\mathcal{M}_2(\\mathbb{R}), +)$."
+          "hint": "Vérifiez que $O = M(0, 0) \\in E$ et que $M(a, b) - M(a', b') = M(a - a', b - b') \\in E$."
         },
         {
           "id": "q2",
           "content": "Calculer $J^2$ où $J = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$, puis en déduire que $E$ n'est pas stable dans $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Remarquez que $J = M(1, 0) \\in E$, calculez $J^2 = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$, puis vérifiez par identification qu'aucun couple $(a, b)$ ne donne $M(a, b) = J^2$.",
-          "correction": "\\method Exhiber un élément $J \\in E$ tel que $J^2 \\notin E$.\n\\step{On a $J = M(1, 0) \\in E$ et $J^2 = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$.}\n\\step{Si $J^2 = M(a, b) \\in E$, on aurait $a = 1$ et $b = 0$, d'où $a - b = 1 \\neq 2$, absurde. Donc $J^2 \\notin E$.}\n\\conclusion $J^2 = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$ et $E$ n'est pas stable dans $(\\mathcal{M}_2(\\mathbb{R}), \\times)$."
+          "hint": "Remarquez que $J = M(1, 0) \\in E$, calculez $J^2 = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$, puis vérifiez par identification qu'aucun couple $(a, b)$ ne donne $M(a, b) = J^2$."
         },
         {
           "id": "q3",
@@ -94,24 +87,21 @@
               "content": "Montrer que $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(\\mathcal{M}_2(\\mathbb{R}), *)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez d'abord $M(a, b) \\times N = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix}$, puis multipliez à droite par $M(a', b')$ pour retrouver $M(aa' - bb', ab' + ba')$.",
-              "correction": "\\method Calculer $M(a, b) * M(a', b')$ en passant d'abord par $M(a, b) \\times N$.\n\\step{$M(a, b) \\times N = \\begin{pmatrix} a & a - b \\\\ b & a + b \\end{pmatrix}\\begin{pmatrix} 1 & -1 \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix}$.}\n\\step{D'où $M(a, b) * M(a', b') = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix}\\begin{pmatrix} a' & a' - b' \\\\ b' & a' + b' \\end{pmatrix} = \\begin{pmatrix} aa' - bb' & (aa' - bb') - (ab' + ba') \\\\ ab' + ba' & (aa' - bb') + (ab' + ba') \\end{pmatrix} = M(aa' - bb',\\; ab' + ba')$.}\n\\step{Ainsi $\\varphi((a + ib)(a' + ib')) = \\varphi(a + ib) * \\varphi(a' + ib')$.}\n\\conclusion $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(\\mathcal{M}_2(\\mathbb{R}), *)$."
+              "hint": "Calculez d'abord $M(a, b) \\times N = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix}$, puis multipliez à droite par $M(a', b')$ pour retrouver $M(aa' - bb', ab' + ba')$."
             },
             {
               "id": "3b",
               "content": "On pose $E^* = E \\setminus \\{O\\}$. Montrer que $\\varphi(\\mathbb{C}^*) = E^*$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Vérifiez que pour $(a, b) \\in \\mathbb{R}^2$, $a + ib \\neq 0 \\iff (a, b) \\neq (0, 0) \\iff M(a, b) \\neq O$.",
-              "correction": "\\method Établir la double inclusion $\\varphi(\\mathbb{C}^*) = E^*$ via l'équivalence $z \\neq 0 \\iff M(a, b) \\neq O$.\n\\step{Pour $z = a + ib \\in \\mathbb{C}$, $z \\neq 0 \\iff (a, b) \\neq (0, 0) \\iff M(a, b) \\neq O$. Ainsi tout $M(a, b) \\in E^*$ s'écrit $\\varphi(a + ib)$ avec $a + ib \\in \\mathbb{C}^*$, et réciproquement.}\n\\conclusion $\\varphi(\\mathbb{C}^*) = E^*$."
+              "hint": "Vérifiez que pour $(a, b) \\in \\mathbb{R}^2$, $a + ib \\neq 0 \\iff (a, b) \\neq (0, 0) \\iff M(a, b) \\neq O$."
             },
             {
               "id": "3c",
               "content": "Montrer que $(E^*, *)$ est un groupe commutatif.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez le fait que $E^* = \\varphi(\\mathbb{C}^*)$ est l'image du groupe commutatif $(\\mathbb{C}^*, \\times)$ par l'homomorphisme $\\varphi$ (l'associativité de $*$ provient aussi du produit matriciel avec $N$, et la commutativité de celle de $\\times$ dans $\\mathbb{C}^*$).",
-              "correction": "\\method Utiliser le transfert de structure par le morphisme surjectif $\\varphi : (\\mathbb{C}^*, \\times) \\to (E^*, *)$.\n\\step{L'image d'un groupe commutatif par un homomorphisme dans un magma associatif (ou restreint à son image $E^*$) est un groupe commutatif ; ici $(\\mathbb{C}^*, \\times)$ est un groupe commutatif et $\\varphi : \\mathbb{C}^* \\to E^*$ est un isomorphisme pour $*$.}\n\\conclusion $(E^*, *)$ est un groupe commutatif (d'élément neutre $\\varphi(1) = J$)."
+              "hint": "Utilisez le fait que $E^* = \\varphi(\\mathbb{C}^*)$ est l'image du groupe commutatif $(\\mathbb{C}^*, \\times)$ par l'homomorphisme $\\varphi$ (l'associativité de $*$ provient aussi du produit matriciel avec $N$, et la commutativité de celle de $\\times$ dans $\\mathbb{C}^*$)."
             }
           ]
         },
@@ -120,16 +110,14 @@
           "content": "Montrer que $(\\forall (A, B, C) \\in E^3) ; \\; A * (B + C) = A * B + A * C$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Utilisez la distributivité de la multiplication matricielle $\\times$ par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$ sur $A \\times N \\times (B + C)$.",
-          "correction": "\\method Utiliser la distributivité du produit matriciel usuel par rapport à $+$.\n\\step{Pour tous $A, B, C \\in E$, $A * (B + C) = (A \\times N) \\times (B + C) = (A \\times N) \\times B + (A \\times N) \\times C = A * B + A * C$.}\n\\conclusion $*$ est distributive à gauche (et à droite par commutativité sur $E$ avec $O * A = A * O = O$) par rapport à $+$ dans $E$."
+          "hint": "Utilisez la distributivité de la multiplication matricielle $\\times$ par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$ sur $A \\times N \\times (B + C)$."
         },
         {
           "id": "q5",
           "content": "En déduire que $(E, +, *)$ est un corps commutatif.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Regroupez : $(E, +)$ est un groupe commutatif (1), $(E^*, *)$ est un groupe commutatif (3c) et $*$ est interne et distributive par rapport à $+$ dans $E$ (4).",
-          "correction": "\\method Rassembler les propriétés des questions 1, 3c et 4.\n\\step{$(E, +)$ est un groupe commutatif (1), $*$ est interne dans $E$ (stable sur $E^*$ et $A * O = O * A = O$), $(E^*, *)$ est un groupe commutatif (3c) et $*$ est distributive par rapport à $+$ dans $E$ (4 et $(B + C) * A = (B + C)NA = BNA + CNA = B * A + C * A$).}\n\\conclusion $(E, +, *)$ est un corps commutatif."
+          "hint": "Regroupez : $(E, +)$ est un groupe commutatif (1), $(E^*, *)$ est un groupe commutatif (3c) et $*$ est interne et distributive par rapport à $+$ dans $E$ (4)."
         }
       ]
     },
@@ -151,16 +139,14 @@
               "content": "Vérifier que le discriminant de $(E)$ est $\\Delta = (\\sqrt{2}\\,i e^{i\\theta})^2$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Calculez $\\Delta = 2e^{2i\\theta} - 4e^{2i\\theta} = -2e^{2i\\theta}$ et comparez à $(\\sqrt{2}\\,i e^{i\\theta})^2$.",
-              "correction": "\\method Calculer $\\Delta = b^2 - 4ac$ directement.\n\\step{$\\Delta = (-\\sqrt{2}e^{i\\theta})^2 - 4e^{2i\\theta} = 2e^{2i\\theta} - 4e^{2i\\theta} = -2e^{2i\\theta} = (\\sqrt{2}\\,i e^{i\\theta})^2$.}\n\\conclusion $\\Delta = (\\sqrt{2}\\,i e^{i\\theta})^2$."
+              "hint": "Calculez $\\Delta = 2e^{2i\\theta} - 4e^{2i\\theta} = -2e^{2i\\theta}$ et comparez à $(\\sqrt{2}\\,i e^{i\\theta})^2$."
             },
             {
               "id": "1b",
               "content": "Écrire sous forme trigonométrique les deux racines $z_1$ et $z_2$ de $(E)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Utilisez $\\delta = \\sqrt{2}\\,i e^{i\\theta}$ pour trouver $z_1 = e^{i\\theta}\\left(\\dfrac{\\sqrt{2}}{2} + i\\dfrac{\\sqrt{2}}{2}\\right)$ et $z_2 = e^{i\\theta}\\left(\\dfrac{\\sqrt{2}}{2} - i\\dfrac{\\sqrt{2}}{2}\\right)$, puis regroupez les arguments.",
-              "correction": "\\method Résoudre $(E)$ avec $\\delta = \\sqrt{2}\\,i e^{i\\theta}$ puis mettre sous forme exponentielle/trigonométrique.\n\\step{$z_1 = \\dfrac{\\sqrt{2}e^{i\\theta} + \\sqrt{2}ie^{i\\theta}}{2} = e^{i\\theta}\\left(\\dfrac{\\sqrt{2}}{2} + i\\dfrac{\\sqrt{2}}{2}\\right) = e^{i\\left(\\theta + \\frac{\\pi}{4}\\right)}$ et $z_2 = e^{i\\theta}\\left(\\dfrac{\\sqrt{2}}{2} - i\\dfrac{\\sqrt{2}}{2}\\right) = e^{i\\left(\\theta - \\frac{\\pi}{4}\\right)}$.}\n\\conclusion $z_1 = \\cos\\left(\\theta + \\dfrac{\\pi}{4}\\right) + i\\sin\\left(\\theta + \\dfrac{\\pi}{4}\\right)$ et $z_2 = \\cos\\left(\\theta - \\dfrac{\\pi}{4}\\right) + i\\sin\\left(\\theta - \\dfrac{\\pi}{4}\\right)$."
+              "hint": "Utilisez $\\delta = \\sqrt{2}\\,i e^{i\\theta}$ pour trouver $z_1 = e^{i\\theta}\\left(\\dfrac{\\sqrt{2}}{2} + i\\dfrac{\\sqrt{2}}{2}\\right)$ et $z_2 = e^{i\\theta}\\left(\\dfrac{\\sqrt{2}}{2} - i\\dfrac{\\sqrt{2}}{2}\\right)$, puis regroupez les arguments."
             }
           ]
         },
@@ -173,24 +159,21 @@
               "content": "Montrer que $(OA) \\perp (T_1 T_2)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $z_{T_1} - z_{T_2} = e^{i\\theta}\\left(e^{i\\frac{\\pi}{4}} - e^{-i\\frac{\\pi}{4}}\\right) = i\\sqrt{2}e^{i\\theta} = i z_A$ !",
-              "correction": "\\method Calculer le rapport $\\dfrac{z_{T_1} - z_{T_2}}{z_A}$.\n\\step{$z_{T_1} - z_{T_2} = e^{i\\theta}\\left(e^{i\\frac{\\pi}{4}} - e^{-i\\frac{\\pi}{4}}\\right) = e^{i\\theta}\\left(2i\\sin\\dfrac{\\pi}{4}\\right) = i\\sqrt{2}e^{i\\theta} = iz_A$.}\n\\step{Donc $\\dfrac{z_{T_1} - z_{T_2}}{z_A - 0} = i \\in i\\mathbb{R}^*$, d'où $(OA) \\perp (T_1 T_2)$.}\n\\conclusion Les droites $(OA)$ et $(T_1 T_2)$ sont perpendiculaires."
+              "hint": "Calculez $z_{T_1} - z_{T_2} = e^{i\\theta}\\left(e^{i\\frac{\\pi}{4}} - e^{-i\\frac{\\pi}{4}}\\right) = i\\sqrt{2}e^{i\\theta} = i z_A$ !"
             },
             {
               "id": "2b",
               "content": "Soit $K$ le milieu de $[T_1 T_2]$. Montrer que $O$, $K$ et $A$ sont alignés.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Calculez $z_K = \\dfrac{z_{T_1} + z_{T_2}}{2} = e^{i\\theta}\\cos\\left(\\dfrac{\\pi}{4}\\right)$ et comparez à $z_A = \\sqrt{2}e^{i\\theta}$.",
-              "correction": "\\method Exprimer $z_K$ en fonction de $z_A$.\n\\step{$z_K = \\dfrac{z_{T_1} + z_{T_2}}{2} = e^{i\\theta}\\cos\\dfrac{\\pi}{4} = \\dfrac{\\sqrt{2}}{2}e^{i\\theta} = \\dfrac{1}{2}z_A$, donc $\\overrightarrow{OK} = \\dfrac{1}{2}\\overrightarrow{OA}$.}\n\\conclusion Les points $O$, $K$ et $A$ sont alignés ($K$ est le milieu de $[OA]$)."
+              "hint": "Calculez $z_K = \\dfrac{z_{T_1} + z_{T_2}}{2} = e^{i\\theta}\\cos\\left(\\dfrac{\\pi}{4}\\right)$ et comparez à $z_A = \\sqrt{2}e^{i\\theta}$."
             },
             {
               "id": "2c",
               "content": "En déduire que $(OA)$ est la médiatrice de $[T_1 T_2]$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Combinez 2a (perpendicularité) et 2b ($K \\in (OA)$ où $K$ est le milieu de $[T_1 T_2]$).",
-              "correction": "\\method Réunir les propriétés des questions 2a et 2b.\n\\step{D'après 2b, la droite $(OA)$ passe par le milieu $K$ de $[T_1 T_2]$, et d'après 2a, elle est perpendiculaire à $(T_1 T_2)$.}\n\\conclusion $(OA)$ est la médiatrice du segment $[T_1 T_2]$."
+              "hint": "Combinez 2a (perpendicularité) et 2b ($K \\in (OA)$ où $K$ est le milieu de $[T_1 T_2]$)."
             }
           ]
         },
@@ -203,24 +186,21 @@
               "content": "Donner l'expression complexe de $r$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Écrivez $z' - z_{T_1} = i(z - z_{T_1})$ et simplifiez $(1 - i)e^{i(\\theta + \\frac{\\pi}{4})} = \\sqrt{2}e^{i\\theta}$.",
-              "correction": "\\method Écrire la formule complexe de $r\\left(T_1, \\frac{\\pi}{2}\\right)$.\n\\step{$z' = iz + (1 - i)e^{i\\left(\\theta + \\frac{\\pi}{4}\\right)} = iz + \\sqrt{2}e^{-i\\frac{\\pi}{4}}e^{i\\left(\\theta + \\frac{\\pi}{4}\\right)} = iz + \\sqrt{2}e^{i\\theta}$.}\n\\conclusion L'expression complexe de $r$ est $z' = iz + \\sqrt{2}e^{i\\theta}$."
+              "hint": "Écrivez $z' - z_{T_1} = i(z - z_{T_1})$ et simplifiez $(1 - i)e^{i(\\theta + \\frac{\\pi}{4})} = \\sqrt{2}e^{i\\theta}$."
             },
             {
               "id": "3b",
               "content": "Vérifier que l'affixe de $B = r(I)$ est $b = \\sqrt{2}e^{i\\theta} + i$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Remplacez $z = z_I = 1$ dans l'expression complexe obtenue en 3a.",
-              "correction": "\\method Évaluer l'expression complexe de $r$ en $z_I = 1$.\n\\step{$b = i(1) + \\sqrt{2}e^{i\\theta} = \\sqrt{2}e^{i\\theta} + i$.}\n\\conclusion L'affixe de $B$ est $b = \\sqrt{2}e^{i\\theta} + i$."
+              "hint": "Remplacez $z = z_I = 1$ dans l'expression complexe obtenue en 3a."
             },
             {
               "id": "3c",
               "content": "Montrer que $(AB) \\perp (IJ)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Calculez $\\dfrac{b - z_A}{z_J - z_I} = \\dfrac{i}{-2} = -\\dfrac{i}{2}$.",
-              "correction": "\\method Calculer le rapport $\\dfrac{b - z_A}{z_J - z_I}$.\n\\step{$\\dfrac{b - z_A}{z_J - z_I} = \\dfrac{i}{-1 - 1} = -\\dfrac{i}{2} \\in i\\mathbb{R}^*$.}\n\\conclusion Les droites $(AB)$ et $(IJ)$ sont perpendiculaires."
+              "hint": "Calculez $\\dfrac{b - z_A}{z_J - z_I} = \\dfrac{i}{-2} = -\\dfrac{i}{2}$."
             }
           ]
         },
@@ -229,16 +209,14 @@
           "content": "Déterminer l'affixe du point $C$, image de $A$ par la translation de vecteur $-\\vec{v}$.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "L'affixe du vecteur $-\\vec{v}$ est $-i$, donc $z_C = z_A - i$.",
-          "correction": "\\method Ajouter l'affixe $-i$ du vecteur $-\\vec{v}$ à $z_A$.\n\\step{$z_C = z_A - i = \\sqrt{2}e^{i\\theta} - i$.}\n\\conclusion L'affixe de $C$ est $c = \\sqrt{2}e^{i\\theta} - i$."
+          "hint": "L'affixe du vecteur $-\\vec{v}$ est $-i$, donc $z_C = z_A - i$."
         },
         {
           "id": "q5",
           "content": "Montrer que $A$ est le milieu du segment $[BC]$.",
           "bareme": 0.25,
           "points": 0.25,
-          "hint": "Calculez $\\dfrac{b + c}{2}$ à partir de 3b et 4.",
-          "correction": "\\method Calculer l'affixe du milieu de $[BC]$.\n\\step{$\\dfrac{b + c}{2} = \\dfrac{(\\sqrt{2}e^{i\\theta} + i) + (\\sqrt{2}e^{i\\theta} - i)}{2} = \\sqrt{2}e^{i\\theta} = z_A$.}\n\\conclusion $A$ est le milieu du segment $[BC]$."
+          "hint": "Calculez $\\dfrac{b + c}{2}$ à partir de 3b et 4."
         }
       ]
     },
@@ -270,16 +248,14 @@
               "content": "Montrer que $f$ est continue sur $[0, +\\infty[$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Justifiez la continuité sur $]0, +\\infty[$ par opérations, puis calculez $\\lim_{x \\to 0^+} f(x)$ à l'aide de $\\lim_{x \\to 0^+} x\\ln x = 0$.",
-              "correction": "\\method Étudier la continuité sur $]0, +\\infty[$ puis à droite en $0$.\n\\step{Sur $]0, +\\infty[$, $x \\mapsto -x\\ln x$ et $x \\mapsto 1 + x^2 > 0$ sont continues, donc $f$ est continue sur $]0, +\\infty[$.}\n\\step{$\\lim_{x\\to 0^+} f(x) = \\lim_{x\\to 0^+} \\dfrac{-x\\ln x}{1 + x^2} = \\dfrac{0}{1} = 0 = f(0)$ : $f$ est continue à droite en $0$.}\n\\conclusion $f$ est continue sur $[0, +\\infty[$."
+              "hint": "Justifiez la continuité sur $]0, +\\infty[$ par opérations, puis calculez $\\lim_{x \\to 0^+} f(x)$ à l'aide de $\\lim_{x \\to 0^+} x\\ln x = 0$."
             },
             {
               "id": "1b",
               "content": "Étudier le signe de $f(x)$ sur $[0, +\\infty[$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Sur $]0, +\\infty[$, $x > 0$ et $1 + x^2 > 0$, donc $f(x)$ a le signe opposé à celui de $\\ln x$.",
-              "correction": "\\method Utiliser le signe de $-\\ln x$ sur $]0, +\\infty[$.\n\\step{Pour $x > 0$, $\\dfrac{x}{1 + x^2} > 0$, donc $f(x)$ a le signe de $-\\ln x$ : $f(x) > 0$ sur $]0, 1[$, $f(0) = f(1) = 0$ et $f(x) < 0$ sur $]1, +\\infty[$.}\n\\conclusion $f \\ge 0$ sur $[0, 1]$ et $f \\le 0$ sur $[1, +\\infty[$."
+              "hint": "Sur $]0, +\\infty[$, $x > 0$ et $1 + x^2 > 0$, donc $f(x)$ a le signe opposé à celui de $\\ln x$."
             }
           ]
         },
@@ -292,32 +268,28 @@
               "content": "Montrer que $(\\forall x > 0) ; \\; f\\left(\\dfrac{1}{x}\\right) = -f(x)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Remplacez $x$ par $\\dfrac{1}{x}$ dans $f(x)$, utilisez $\\ln\\left(\\frac{1}{x}\\right) = -\\ln x$ et multipliez haut et bas par $x^2$.",
-              "correction": "\\method Calculer $f\\left(\\frac{1}{x}\\right)$ et réduire la fraction.\n\\step{$f\\left(\\dfrac{1}{x}\\right) = \\dfrac{-\\frac{1}{x}\\ln\\left(\\frac{1}{x}\\right)}{1 + \\frac{1}{x^2}} = \\dfrac{\\frac{1}{x}\\ln x}{\\frac{x^2 + 1}{x^2}} = \\dfrac{x\\ln x}{1 + x^2} = -f(x)$.}\n\\conclusion Pour tout $x > 0$, $f\\left(\\dfrac{1}{x}\\right) = -f(x)$."
+              "hint": "Remplacez $x$ par $\\dfrac{1}{x}$ dans $f(x)$, utilisez $\\ln\\left(\\frac{1}{x}\\right) = -\\ln x$ et multipliez haut et bas par $x^2$."
             },
             {
               "id": "2b",
               "content": "Montrer que $f$ est dérivable sur $]0, +\\infty[$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez les opérations sur les fonctions dérivables sur $]0, +\\infty[$ (avec $1 + x^2 \\neq 0$).",
-              "correction": "\\method Utiliser les théorèmes de dérivabilité par produit et quotient.\n\\step{Les fonctions $x \\mapsto -x\\ln x$ et $x \\mapsto 1 + x^2 > 0$ sont dérivables sur $]0, +\\infty[$, donc leur quotient $f$ est dérivable sur $]0, +\\infty[$.}\n\\conclusion $f$ est dérivable sur $]0, +\\infty[$."
+              "hint": "Utilisez les opérations sur les fonctions dérivables sur $]0, +\\infty[$ (avec $1 + x^2 \\neq 0$)."
             },
             {
               "id": "2c",
               "content": "Montrer que $(\\exists \\alpha \\in ]0, 1[) ; \\; f'(\\alpha) = 0$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Appliquez le théorème de Rolle à $f$ sur $[0, 1]$ en utilisant $f(0) = f(1) = 0$.",
-              "correction": "\\method Appliquer le théorème de Rolle à $f$ sur $[0, 1]$.\n\\step{$f$ est continue sur $[0, 1]$ (1a), dérivable sur $]0, 1[$ (2b), et $f(0) = 0 = f(1)$.}\n\\step{D'après le théorème de Rolle, il existe $\\alpha \\in ]0, 1[$ tel que $f'(\\alpha) = 0$.}\n\\conclusion Il existe $\\alpha \\in ]0, 1[$ tel que $f'(\\alpha) = 0$."
+              "hint": "Appliquez le théorème de Rolle à $f$ sur $[0, 1]$ en utilisant $f(0) = f(1) = 0$."
             },
             {
               "id": "2d",
               "content": "En déduire que $f'\\left(\\dfrac{1}{\\alpha}\\right) = 0$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Dérivez l'identité $f\\left(\\dfrac{1}{x}\\right) = -f(x)$ sur $]0, +\\infty[$ et évaluez en $x = \\alpha$.",
-              "correction": "\\method Dériver l'égalité de 2a sur $]0, +\\infty[$.\n\\step{Pour tout $x > 0$, la dérivation de $f\\left(\\frac{1}{x}\\right) = -f(x)$ donne $-\\dfrac{1}{x^2}f'\\left(\\dfrac{1}{x}\\right) = -f'(x)$, soit $f'\\left(\\dfrac{1}{x}\\right) = x^2 f'(x)$.}\n\\step{En $x = \\alpha$, on obtient $f'\\left(\\dfrac{1}{\\alpha}\\right) = \\alpha^2 f'(\\alpha) = 0$.}\n\\conclusion $f'\\left(\\dfrac{1}{\\alpha}\\right) = 0$."
+              "hint": "Dérivez l'identité $f\\left(\\dfrac{1}{x}\\right) = -f(x)$ sur $]0, +\\infty[$ et évaluez en $x = \\alpha$."
             }
           ]
         },
@@ -336,24 +308,21 @@
               "content": "Vérifier que $(\\forall t \\ge 1) ; \\; \\dfrac{1}{2} \\le \\dfrac{t^2}{1 + t^2} \\le 1$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Écrivez $\\dfrac{t^2}{1 + t^2} = 1 - \\dfrac{1}{1 + t^2}$ et utilisez $1 + t^2 \\ge 2$ pour $t \\ge 1$.",
-              "correction": "\\method Encadrer $1 - \\dfrac{1}{1 + t^2}$ pour $t \\ge 1$.\n\\step{Pour $t \\ge 1$, $t^2 \\ge 1 \\implies 1 + t^2 \\ge 2 \\implies 0 < \\dfrac{1}{1 + t^2} \\le \\dfrac{1}{2}$.}\n\\step{Donc $\\dfrac{1}{2} \\le 1 - \\dfrac{1}{1 + t^2} = \\dfrac{t^2}{1 + t^2} < 1$.}\n\\conclusion Pour tout $t \\ge 1$, $\\dfrac{1}{2} \\le \\dfrac{t^2}{1 + t^2} \\le 1$."
+              "hint": "Écrivez $\\dfrac{t^2}{1 + t^2} = 1 - \\dfrac{1}{1 + t^2}$ et utilisez $1 + t^2 \\ge 2$ pour $t \\ge 1$."
             },
             {
               "id": "1b",
               "content": "Montrer que $(\\forall x \\ge 1) ; \\; F(1) - \\dfrac{1}{2}(\\ln x)^2 \\le F(x) \\le F(1) - \\dfrac{1}{4}(\\ln x)^2$.",
               "bareme": 1,
               "points": 1,
-              "hint": "Écrivez $F(x) = F(1) - \\displaystyle\\int_1^x \\dfrac{t^2}{1 + t^2}\\cdot\\dfrac{\\ln t}{t}\\,dt$, multipliez 1a par $\\dfrac{\\ln t}{t} \\ge 0$ et intégrez sur $[1, x]$.",
-              "correction": "\\method Utiliser Chasles en $1$ puis intégrer l'encadrement 1a multiplié par $\\dfrac{\\ln t}{t} \\ge 0$.\n\\step{Pour $x \\ge 1$, $F(x) - F(1) = \\int_1^x \\dfrac{-t\\ln t}{1 + t^2}\\,dt = -\\int_1^x \\dfrac{t^2}{1 + t^2}\\cdot\\dfrac{\\ln t}{t}\\,dt$.}\n\\step{Comme $\\frac{\\ln t}{t} \\ge 0$ sur $[1, x]$, d'après 1a : $\\dfrac{1}{2}\\int_1^x \\dfrac{\\ln t}{t}\\,dt \\le \\int_1^x \\dfrac{t^2}{1 + t^2}\\cdot\\dfrac{\\ln t}{t}\\,dt \\le \\int_1^x \\dfrac{\\ln t}{t}\\,dt$.}\n\\step{Or $\\int_1^x \\dfrac{\\ln t}{t}\\,dt = \\left[\\dfrac{(\\ln t)^2}{2}\\right]_1^x = \\dfrac{1}{2}(\\ln x)^2$, d'où $F(1) - \\dfrac{1}{2}(\\ln x)^2 \\le F(x) \\le F(1) - \\dfrac{1}{4}(\\ln x)^2$.}\n\\conclusion L'encadrement de $F(x)$ est démontré pour tout $x \\ge 1$."
+              "hint": "Écrivez $F(x) = F(1) - \\displaystyle\\int_1^x \\dfrac{t^2}{1 + t^2}\\cdot\\dfrac{\\ln t}{t}\\,dt$, multipliez 1a par $\\dfrac{\\ln t}{t} \\ge 0$ et intégrez sur $[1, x]$."
             },
             {
               "id": "1c",
               "content": "Calculer $\\lim_{x \\to +\\infty} F(x)$ et $\\lim_{x \\to +\\infty} \\dfrac{F(x)}{x}$, puis interpréter géométriquement.",
               "bareme": 1,
               "points": 1,
-              "hint": "Utilisez l'encadrement 1b avec $\\lim_{x\\to+\\infty} (\\ln x)^2 = +\\infty$ et $\\lim_{x\\to+\\infty} \\dfrac{(\\ln x)^2}{x} = 0$ (croissances comparées).",
-              "correction": "\\method Passer à la limite dans 1b puis diviser par $x > 1$.\n\\step{$F(x) \\le F(1) - \\dfrac{1}{4}(\\ln x)^2 \\xrightarrow[x\\to+\\infty]{} -\\infty$, donc $\\lim_{x\\to+\\infty} F(x) = -\\infty$.}\n\\step{En divisant 1b par $x \\ge 1$ : $\\dfrac{F(1)}{x} - \\dfrac{(\\ln x)^2}{2x} \\le \\dfrac{F(x)}{x} \\le \\dfrac{F(1)}{x} - \\dfrac{(\\ln x)^2}{4x}$. Par croissances comparées, $\\lim_{x\\to+\\infty} \\dfrac{(\\ln x)^2}{x} = 0$, donc $\\lim_{x\\to+\\infty} \\dfrac{F(x)}{x} = 0$.}\n\\conclusion $\\lim_{x\\to+\\infty} F(x) = -\\infty$, $\\lim_{x\\to+\\infty} \\dfrac{F(x)}{x} = 0$ : la courbe de $F$ admet une branche parabolique de direction l'axe des abscisses en $+\\infty$."
+              "hint": "Utilisez l'encadrement 1b avec $\\lim_{x\\to+\\infty} (\\ln x)^2 = +\\infty$ et $\\lim_{x\\to+\\infty} \\dfrac{(\\ln x)^2}{x} = 0$ (croissances comparées)."
             }
           ]
         },
@@ -366,16 +335,14 @@
               "content": "Montrer que $F$ est dérivable sur $[0, +\\infty[$ puis calculer $F'(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "$f$ est continue sur $[0, +\\infty[$ et $F(x) = \\displaystyle\\int_0^x f(t)\\,dt$ est la primitive de $f$ qui s'annule en $0$.",
-              "correction": "\\method Utiliser le théorème fondamental de l'analyse.\n\\step{La fonction $f$ étant continue sur $[0, +\\infty[$ (I.1a), $F(x) = \\int_0^x f(t)\\,dt$ est l'unique primitive de $f$ sur $[0, +\\infty[$ s'annulant en $0$. Elle est donc dérivable sur $[0, +\\infty[$ et $F'(x) = f(x)$.}\n\\conclusion $F$ est dérivable sur $[0, +\\infty[$ et $(\\forall x \\ge 0),\\; F'(x) = f(x)$."
+              "hint": "$f$ est continue sur $[0, +\\infty[$ et $F(x) = \\displaystyle\\int_0^x f(t)\\,dt$ est la primitive de $f$ qui s'annule en $0$."
             },
             {
               "id": "2b",
               "content": "Étudier les variations de $F$ sur $[0, +\\infty[$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez $F'(x) = f(x)$ et le signe de $f$ étudié en I.1b.",
-              "correction": "\\method Exploiter le signe de $F'(x) = f(x)$ établi en I.1b.\n\\step{Sur $[0, 1]$, $F'(x) = f(x) \\ge 0$ (strictement sur $]0, 1[$) ; sur $[1, +\\infty[$, $F'(x) = f(x) \\le 0$ (strictement sur $]1, +\\infty[$).}\n\\conclusion $F$ est strictement croissante sur $[0, 1]$ et strictement décroissante sur $[1, +\\infty[$ (maximum $F(1)$)."
+              "hint": "Utilisez $F'(x) = f(x)$ et le signe de $f$ étudié en I.1b."
             }
           ]
         },
@@ -394,24 +361,21 @@
               "content": "Montrer que $(\\forall t > 0) ; \\; -t\\ln t \\le \\dfrac{1}{e}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Étudiez les variations de $k(t) = -t\\ln t$ sur $]0, +\\infty[$ (maximum atteint en $t = e^{-1}$).",
-              "correction": "\\method Dériver $k(t) = -t\\ln t$ sur $]0, +\\infty[$ pour trouver son maximum.\n\\step{$k'(t) = -(\\ln t + 1)$ s'annule en $t = e^{-1}$, est positive sur $]0, e^{-1}[$ et négative sur $]e^{-1}, +\\infty[$.}\n\\step{$k$ admet donc un maximum absolu sur $]0, +\\infty[$ en $t = e^{-1}$, égal à $k(e^{-1}) = -e^{-1}(-1) = \\dfrac{1}{e}$.}\n\\conclusion Pour tout $t > 0$, $-t\\ln t \\le \\dfrac{1}{e}$."
+              "hint": "Étudiez les variations de $k(t) = -t\\ln t$ sur $]0, +\\infty[$ (maximum atteint en $t = e^{-1}$)."
             },
             {
               "id": "1b",
               "content": "Montrer que $(\\forall t \\ge 0) ; \\; f(t) \\le \\dfrac{1}{e}$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Pour $t > 0$, utilisez $1 + t^2 > 1$ et 1a (vérifiez séparément $t = 0$).",
-              "correction": "\\method Majorer le numérateur par $\\dfrac{1}{e}$ et minorer le dénominateur $1 + t^2 > 1$.\n\\step{Pour $t = 0$, $f(0) = 0 \\le \\frac{1}{e}$. Pour $t > 0$, $1 + t^2 > 1$ et $-t\\ln t \\le \\frac{1}{e}$, d'où $f(t) = \\dfrac{-t\\ln t}{1 + t^2} \\le \\dfrac{1}{e(1 + t^2)} \\le \\dfrac{1}{e}$.}\n\\conclusion Pour tout $t \\ge 0$, $f(t) \\le \\dfrac{1}{e}$."
+              "hint": "Pour $t > 0$, utilisez $1 + t^2 > 1$ et 1a (vérifiez séparément $t = 0$)."
             },
             {
               "id": "1c",
               "content": "En déduire que $(\\forall x > 0) ; \\; F(x) < x$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Intégrez l'inégalité 1b de $0$ à $x > 0$ et utilisez $\\dfrac{1}{e} < 1$.",
-              "correction": "\\method Intégrer $f(t) \\le \\dfrac{1}{e}$ sur $[0, x]$ pour $x > 0$.\n\\step{Pour $x > 0$, $F(x) = \\int_0^x f(t)\\,dt \\le \\int_0^x \\dfrac{1}{e}\\,dt = \\dfrac{x}{e} < x$ (car $e > 1$).}\n\\conclusion Pour tout $x > 0$, $F(x) < x$."
+              "hint": "Intégrez l'inégalité 1b de $0$ à $x > 0$ et utilisez $\\dfrac{1}{e} < 1$."
             }
           ]
         },
@@ -424,24 +388,21 @@
               "content": "Montrer que $(\\forall n \\in \\mathbb{N}) ; \\; u_n \\in ]0, 1[$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Raisonnez par récurrence en utilisant la stricte croissance de $F$ sur $[0, 1]$ (II.2b), $F(0) = 0$ et $F(1) < 1$ (1c).",
-              "correction": "\\method Raisonner par récurrence grâce aux variations de $F$ sur $[0, 1]$ et à $F(1) < 1$.\n\\step{Initialisation : $u_0 \\in ]0, 1[$ par hypothèse.}\n\\step{Hérédité : si $0 < u_n < 1$, comme $F$ est strictement croissante sur $[0, 1]$, $0 = F(0) < F(u_n) < F(1) < 1$ (d'après 1c), soit $u_{n+1} \\in ]0, 1[$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n \\in ]0, 1[$."
+              "hint": "Raisonnez par récurrence en utilisant la stricte croissance de $F$ sur $[0, 1]$ (II.2b), $F(0) = 0$ et $F(1) < 1$ (1c)."
             },
             {
               "id": "2b",
               "content": "Montrer que $(u_n)$ est strictement décroissante et convergente.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Comparez $u_{n+1} = F(u_n)$ et $u_n$ grâce à 1c ($F(x) < x$ pour tout $x > 0$), puis minorez par $0$.",
-              "correction": "\\method Comparer $F(u_n)$ et $u_n$ via 1c, puis appliquer le théorème de convergence monotone.\n\\step{Comme $u_n > 0$, 1c donne $u_{n+1} = F(u_n) < u_n$ : $(u_n)$ est strictement décroissante.}\n\\step{Minorer par $0$ assure la convergence de $(u_n)$.}\n\\conclusion $(u_n)$ est strictement décroissante et convergente."
+              "hint": "Comparez $u_{n+1} = F(u_n)$ et $u_n$ grâce à 1c ($F(x) < x$ pour tout $x > 0$), puis minorez par $0$."
             },
             {
               "id": "2c",
               "content": "Déterminer $\\lim_{n \\to +\\infty} u_n$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Sa limite $\\ell \\in [0, 1[$ vérifie $F(\\ell) = \\ell$ par continuité de $F$ ; utilisez 1c ($F(x) < x$ pour $x > 0$) pour éliminer $\\ell > 0$.",
-              "correction": "\\method Passer à la limite dans $u_{n+1} = F(u_n)$ et utiliser 1c.\n\\step{Soit $\\ell = \\lim u_n \\in [0, u_0] \\subset [0, 1[$. Par continuité de $F$ sur $[0, 1]$, $\\ell = F(\\ell)$.}\n\\step{Or d'après 1c, pour tout $x > 0$, $F(x) < x$, donc $\\ell$ ne peut être strictement positif.}\n\\conclusion $\\lim_{n \\to +\\infty} u_n = 0$."
+              "hint": "Sa limite $\\ell \\in [0, 1[$ vérifie $F(\\ell) = \\ell$ par continuité de $F$ ; utilisez 1c ($F(x) < x$ pour $x > 0$) pour éliminer $\\ell > 0$."
             }
           ]
         }
@@ -465,8 +426,7 @@
           "content": "Montrer que $g$ est continue sur $[0, +\\infty[$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Vérifiez la continuité sur $]0, +\\infty[$ par opérations, et posez $u = \\dfrac{1}{x} \\to +\\infty$ pour $\\lim_{x \\to 0^+} g(x) = \\lim_{u \\to +\\infty} u^2 e^{-u}$.",
-          "correction": "\\method Étudier la continuité sur $]0, +\\infty[$ puis en $0^+$.\n\\step{Sur $]0, +\\infty[$, $g$ est continue par composition et produit de fonctions continues.}\n\\step{En $0^+$ : en posant $u = \\frac{1}{x} \\to +\\infty$, $\\lim_{x\\to 0^+} g(x) = \\lim_{u\\to +\\infty} u^2 e^{-u} = 0 = g(0)$.}\n\\conclusion $g$ est continue sur $[0, +\\infty[$."
+          "hint": "Vérifiez la continuité sur $]0, +\\infty[$ par opérations, et posez $u = \\dfrac{1}{x} \\to +\\infty$ pour $\\lim_{x \\to 0^+} g(x) = \\lim_{u \\to +\\infty} u^2 e^{-u}$."
         },
         {
           "id": "q2",
@@ -477,24 +437,21 @@
               "content": "Montrer que $L$ est continue sur $[0, +\\infty[$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Comme $g$ est continue sur $[0, +\\infty[$, $L$ en est une primitive, donc dérivable et par suite continue sur $[0, +\\infty[$.",
-              "correction": "\\method Utiliser le lien entre continuité de $g$ et dérivabilité de sa primitive intégrale $L$.\n\\step{$g$ étant continue sur $[0, +\\infty[$, $L(x) = \\int_0^x g(t)\\,dt$ est dérivable (donc continue) sur $[0, +\\infty[$.}\n\\conclusion $L$ est continue sur $[0, +\\infty[$."
+              "hint": "Comme $g$ est continue sur $[0, +\\infty[$, $L$ en est une primitive, donc dérivable et par suite continue sur $[0, +\\infty[$."
             },
             {
               "id": "2b",
               "content": "Calculer $L(x)$ pour $x > 0$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Écrivez $L(x) = \\lim_{\\varepsilon \\to 0^+} \\displaystyle\\int_\\varepsilon^x \\dfrac{1}{t^2} e^{-1/t}\\,dt$ (par continuité de $L$ ou de $t \\mapsto \\int_t^x g(u)du$ en $0$) et reconnaissez la dérivée de $e^{-1/t}$.",
-              "correction": "\\method Calculer $\\int_\\varepsilon^x g(t)\\,dt$ pour $0 < \\varepsilon < x$ puis passer à la limite $\\varepsilon \\to 0^+$.\n\\step{Comme $\\left(e^{-1/t}\\right)' = \\dfrac{1}{t^2}e^{-1/t}$, pour tout $\\varepsilon \\in ]0, x[$ : $\\int_\\varepsilon^x g(t)\\,dt = \\left[e^{-1/t}\\right]_\\varepsilon^x = e^{-1/x} - e^{-1/\\varepsilon}$.}\n\\step{Par continuité de $L$ (ou de $\\varepsilon \\mapsto \\int_0^\\varepsilon g(t)\\,dt$ en $0^+$), $L(x) = \\lim_{\\varepsilon \\to 0^+} (e^{-1/x} - e^{-1/\\varepsilon}) = e^{-1/x}$.}\n\\conclusion Pour tout $x > 0$, $L(x) = e^{-1/x}$."
+              "hint": "Écrivez $L(x) = \\lim_{\\varepsilon \\to 0^+} \\displaystyle\\int_\\varepsilon^x \\dfrac{1}{t^2} e^{-1/t}\\,dt$ (par continuité de $L$ ou de $t \\mapsto \\int_t^x g(u)du$ en $0$) et reconnaissez la dérivée de $e^{-1/t}$."
             },
             {
               "id": "2c",
               "content": "Calculer $\\lim_{x \\to 0^+} L(x)$ et en déduire la valeur de $L(0)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $\\lim_{x \\to 0^+} e^{-1/x}$ et utilisez la continuité de $L$ en $0$ (2a).",
-              "correction": "\\method Calculer $\\lim_{x\\to 0^+} e^{-1/x}$ et utiliser la continuité de $L$ en $0$.\n\\step{$\\lim_{x\\to 0^+} L(x) = \\lim_{x\\to 0^+} e^{-1/x} = 0$ (car $-\\frac{1}{x} \\to -\\infty$).}\n\\step{D'après 2a, $L$ est continue à droite en $0$, donc $L(0) = \\lim_{x\\to 0^+} L(x) = 0$.}\n\\conclusion $\\lim_{x \\to 0^+} L(x) = 0$ et $L(0) = 0$."
+              "hint": "Calculez $\\lim_{x \\to 0^+} e^{-1/x}$ et utilisez la continuité de $L$ en $0$ (2a)."
             }
           ]
         },
@@ -503,8 +460,7 @@
           "content": "Pour $n \\ge 1$, on pose $S_n = \\dfrac{1}{n} \\sum_{p=0}^{n-1} g\\left(\\dfrac{p}{n}\\right)$. Montrer que $(S_n)$ converge et déterminer sa limite.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Reconnaissez une somme de Riemann de la fonction continue $g$ sur $[0, 1]$, qui converge vers $\\displaystyle\\int_0^1 g(t)\\,dt = L(1)$.",
-          "correction": "\\method Identifier $(S_n)$ comme une suite de sommes de Riemann de $g$ sur $[0, 1]$.\n\\step{La fonction $g$ étant continue sur le segment $[0, 1]$, la somme de Riemann $S_n = \\dfrac{1 - 0}{n}\\sum_{p=0}^{n-1} g\\left(0 + p\\dfrac{1 - 0}{n}\\right)$ converge vers $\\int_0^1 g(t)\\,dt$.}\n\\step{D'après 2b, $\\int_0^1 g(t)\\,dt = L(1) = e^{-1}$.}\n\\conclusion $(S_n)$ converge et $\\lim_{n \\to +\\infty} S_n = e^{-1}$."
+          "hint": "Reconnaissez une somme de Riemann de la fonction continue $g$ sur $[0, 1]$, qui converge vers $\\displaystyle\\int_0^1 g(t)\\,dt = L(1)$."
         }
       ]
     }

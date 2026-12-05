@@ -51,7 +51,7 @@ test('SM index.json lists all 34 available 2008-2025 sessions sorted newest firs
   }
 });
 
-test('all 34 SM exam JSONs sum to 20 points, match baremes, have targeted hints and structured corrections', () => {
+test('all 34 SM exam JSONs sum to 20 points, match baremes, have targeted hints and no corrections', () => {
   const validThemes = new Set(INDEX.themes.map((t) => t.id));
 
   for (const entry of INDEX.examens) {
@@ -95,11 +95,8 @@ test('all 34 SM exam JSONs sum to 20 points, match baremes, have targeted hints 
           assert.equal(typeof item.hint, 'string', `missing hint on ${entry.id}/${ex.id}/${item.id}`);
           assert.ok(item.hint.trim().length >= 20, `hint too short on ${entry.id}/${ex.id}/${item.id}`);
 
-          assert.equal(typeof item.correction, 'string', `missing correction on ${entry.id}/${ex.id}/${item.id}`);
-          assert.ok(item.correction.includes('\\method'), `missing \\method in ${entry.id}/${ex.id}/${item.id}`);
-          assert.ok(item.correction.includes('\\step'), `missing \\step in ${entry.id}/${ex.id}/${item.id}`);
-          assert.ok(item.correction.includes('\\conclusion'), `missing \\conclusion in ${entry.id}/${ex.id}/${item.id}`);
-          assert.ok(!/\|---\|/.test(item.correction), `markdown table found in ${entry.id}/${ex.id}/${item.id}`);
+          // Les sujets ne proposent plus de corrigé : l'élève travaille avec l'indice.
+          assert.ok(!('correction' in item) && !('solution' in item), `correction left on ${entry.id}/${ex.id}/${item.id}`);
         }
       }
 

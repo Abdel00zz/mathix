@@ -848,10 +848,13 @@ fn examens_unboxed_clean_rows_and_filters() {
 
     let th_filt = app.handle("event", &json!({ "action": "exam-theme", "data": { "theme": "arithmetique" }, "now": 1500 }));
     let th_html = th_filt["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
+    // Une ligne par exercice du thème : ni titre ni barème, lien direct vers l'exercice.
     assert!(th_html.contains("Session normale"));
-    assert!(th_html.contains("Arithmétique dans Z"));
+    assert!(th_html.contains("Exercice 1"));
+    assert!(!th_html.contains("Arithmétique dans Z"), "exercise title must not be listed");
+    assert!(!th_html.contains("Exercice 2"), "off-theme exercise must not be listed");
     assert!(!th_html.contains("Session rattrapage"));
-    assert!(th_html.contains("?theme=arithmetique"));
+    assert!(th_html.contains("?theme=arithmetique&amp;ex=ex1") || th_html.contains("?theme=arithmetique&ex=ex1"));
 
     // Switch to Simulations filter (even after picking rattrapage session in Tous)
     let _ = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "" }, "now": 1800 }));
@@ -1644,7 +1647,7 @@ fn print_studio_opens_updates_options_and_emits_print_document() {
     let print_eff = confirm_effs.iter().find(|e| e["type"] == "print-document").unwrap();
     let doc_html = print_eff["html"].as_str().unwrap();
     assert!(doc_html.contains("print-surface"));
-    assert!(doc_html.contains("print-correction"));
+    assert!(!doc_html.contains("print-correction"), "no correction mode anymore");
 }
 
 #[test]

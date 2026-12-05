@@ -23,16 +23,14 @@
           "content": "Montrer que pour tout $n$ de $\\mathbb{N}$ : $u_n > -1$.",
           "bareme": 0.5,
           "hint": "Procédez par récurrence. Initialisation : $u_0 = 0 > -1$. Hérédité : supposez $u_n > -1$ et montrez $u_{n+1} + 1 = \\frac{3(u_n+1)}{2u_n+5} > 0$ en justifiant que numérateur et dénominateur sont positifs.",
-          "points": 0.5,
-          "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$ en exprimant $u_{n+1} + 1$.\n\\step{Initialisation : pour $n = 0$, $u_0 = 0 > -1$.}\n\\step{Hérédité : supposons $u_n > -1$. Alors $2u_n + 5 > 3 > 0$ et $u_{n+1} + 1 = \\dfrac{u_n - 2 + 2u_n + 5}{2u_n + 5} = \\dfrac{3(u_n + 1)}{2u_n + 5} > 0$, donc $u_{n+1} > -1$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n > -1$."
+          "points": 0.5
         },
         {
           "id": "q2",
           "content": "Montrer que la suite $(u_n)$ est décroissante, puis déduire que $(u_n)$ est convergente.",
           "bareme": 0.5,
           "hint": "Calculez $u_{n+1} - u_n = \\frac{-2(u_n+1)^2}{2u_n+5}$. Utilisez $u_n > -1$ (donc $(u_n+1)^2 > 0$) et $2u_n + 5 > 3 > 0$ pour conclure $u_{n+1} - u_n < 0$. La suite est décroissante et minorée par $-1$, donc convergente.",
-          "points": 0.5,
-          "correction": "\\method Étudier le signe de $u_{n+1} - u_n$, puis appliquer le théorème de convergence monotone.\n\\step{$u_{n+1} - u_n = \\dfrac{u_n - 2}{2u_n + 5} - u_n = \\dfrac{-2u_n^2 - 4u_n - 2}{2u_n + 5} = \\dfrac{-2(u_n + 1)^2}{2u_n + 5}$.}\n\\step{Comme $u_n > -1$, $(u_n + 1)^2 > 0$ et $2u_n + 5 > 3 > 0$, donc $u_{n+1} - u_n < 0$. Ainsi $(u_n)$ est décroissante.}\n\\conclusion $(u_n)$ est décroissante et minorée par $-1$, donc elle est convergente."
+          "points": 0.5
         },
         {
           "id": "q3",
@@ -43,16 +41,14 @@
               "content": "Montrer que $(v_n)$ est une suite arithmétique de raison 2, puis déterminer son premier terme.",
               "bareme": 0.5,
               "hint": "Calculez $v_{n+1} - v_n$ en remplaçant $u_{n+1}$ par son expression. Simplifiez pour obtenir $v_{n+1} - v_n = 2$. Puis calculez $v_0 = \\frac{3}{1+u_0}$.",
-              "points": 0.5,
-              "correction": "\\method Calculer $v_{n+1} - v_n$ et montrer qu'il est constant égal à $2$.\n\\step{D'après 1), $1 + u_{n+1} = \\dfrac{3(1 + u_n)}{2u_n + 5}$, donc $v_{n+1} = \\dfrac{3}{1 + u_{n+1}} = \\dfrac{2u_n + 5}{1 + u_n}$.}\n\\step{$v_{n+1} - v_n = \\dfrac{2u_n + 5 - 3}{1 + u_n} = \\dfrac{2(u_n + 1)}{1 + u_n} = 2$, et $v_0 = \\dfrac{3}{1 + u_0} = 3$.}\n\\conclusion $(v_n)$ est arithmétique de raison $r = 2$ et de premier terme $v_0 = 3$."
+              "points": 0.5
             },
             {
               "id": "3b",
               "content": "Exprimer $u_n$ en fonction de $n$, pour tout $n$ de $\\mathbb{N}$, et déduire la limite de $(u_n)$.",
               "bareme": 0.5,
               "hint": "$(v_n)$ est arithmétique de raison 2 et $v_0 = 3$, donc $v_n = 2n + 3$. De $v_n = \\frac{3}{1+u_n}$, tirez $u_n = \\frac{3}{v_n} - 1 = \\frac{3 - 2n - 3}{2n+3} = \\frac{-2n}{2n+3}$. Puis calculez $\\lim_{n\\to+\\infty} u_n$.",
-              "points": 0.5,
-              "correction": "\\method Exprimer $v_n$ en fonction de $n$, en déduire $u_n$ puis passer à la limite.\n\\step{Pour tout $n \\in \\mathbb{N}$, $v_n = v_0 + nr = 3 + 2n$.}\n\\step{De $v_n = \\dfrac{3}{1 + u_n}$, on tire $u_n = \\dfrac{3}{v_n} - 1 = \\dfrac{3}{2n + 3} - 1 = \\dfrac{-2n}{2n + 3}$.}\n\\step{Quand $n \\to +\\infty$, $\\dfrac{3}{2n + 3} \\to 0$, donc $\\lim_{n \\to +\\infty} u_n = -1$.}\n\\conclusion $u_n = \\dfrac{-2n}{2n + 3}$ et $\\lim_{n \\to +\\infty} u_n = -1$."
+              "points": 0.5
             }
           ]
         },
@@ -65,16 +61,14 @@
               "content": "Montrer que $(w_n)$ est une suite géométrique et déterminer sa raison et son premier terme.",
               "bareme": 0.5,
               "hint": "Calculez $\\frac{w_{n+1}}{w_n} = e^{(3-v_{n+1})-(3-v_n)} = e^{-(v_{n+1}-v_n)} = e^{-2}$. Puis calculez $w_0 = e^{3-v_0} = e^{3-3} = 1$.",
-              "points": 0.5,
-              "correction": "\\method Calculer le quotient $\\dfrac{w_{n+1}}{w_n}$ à l'aide de $v_{n+1} - v_n = 2$.\n\\step{Pour tout $n \\in \\mathbb{N}$, $\\dfrac{w_{n+1}}{w_n} = \\dfrac{e^{3 - v_{n+1}}}{e^{3 - v_n}} = e^{-(v_{n+1} - v_n)} = e^{-2}$.}\n\\step{De plus, $w_0 = e^{3 - v_0} = e^{3 - 3} = 1$.}\n\\conclusion $(w_n)$ est une suite géométrique de raison $q = e^{-2}$ et de premier terme $w_0 = 1$."
+              "points": 0.5
             },
             {
               "id": "4b",
               "content": "Calculer la limite de la somme $S_n$.",
               "bareme": 0.5,
               "hint": "$(w_n)$ est géométrique de raison $q = e^{-2}$ et $w_0 = 1$. La somme est $S_n = \\frac{1 - e^{-2(n+1)}}{1 - e^{-2}}$. Comme $|q| = e^{-2} < 1$, $e^{-2(n+1)} \\to 0$, donc $\\lim S_n = \\frac{1}{1 - e^{-2}}$.",
-              "points": 0.5,
-              "correction": "\\method Exprimer $S_n$ à l'aide de la somme des termes d'une suite géométrique puis passer à la limite.\n\\step{$S_n = w_0 \\dfrac{1 - q^{n+1}}{1 - q} = \\dfrac{1 - (e^{-2})^{n+1}}{1 - e^{-2}}$.}\n\\step{Comme $0 < e^{-2} < 1$, $\\lim_{n \\to +\\infty} (e^{-2})^{n+1} = 0$.}\n\\conclusion $\\lim_{n \\to +\\infty} S_n = \\dfrac{1}{1 - e^{-2}}$."
+              "points": 0.5
             }
           ]
         }
@@ -98,24 +92,21 @@
               "content": "Montrer que $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = 13\\overrightarrow{u}$ et en déduire que les points $A$, $B$ et $C$ ne sont pas alignés.",
               "bareme": 0.5,
               "hint": "Calculez les coordonnées de $\\overrightarrow{AB}$, $\\overrightarrow{AC}$ et $\\overrightarrow{u} = \\overrightarrow{\\Omega A}$, puis effectuez le produit vectoriel. $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} \\neq \\overrightarrow{0}$ implique que $A$, $B$, $C$ ne sont pas alignés.",
-              "points": 0.5,
-              "correction": "\\method Calculer les coordonnées de $\\overrightarrow{AB}$, $\\overrightarrow{AC}$ et $\\overrightarrow{u} = \\overrightarrow{\\Omega A}$, puis effectuer le produit vectoriel.\n\\step{On a $\\overrightarrow{AB}(-4, -1, 3)$, $\\overrightarrow{AC}(2, -6, 5)$ et $\\overrightarrow{u} = \\overrightarrow{\\Omega A}(1, 2, 2)$.}\n\\step{$\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = \\begin{vmatrix} -1 & 3 \\\\ -6 & 5 \\end{vmatrix}\\overrightarrow{i} - \\begin{vmatrix} -4 & 3 \\\\ 2 & 5 \\end{vmatrix}\\overrightarrow{j} + \\begin{vmatrix} -4 & -1 \\\\ 2 & -6 \\end{vmatrix}\\overrightarrow{k} = (13, 26, 26) = 13(1, 2, 2) = 13\\overrightarrow{u}$.}\n\\conclusion $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = 13\\overrightarrow{u} \\neq \\overrightarrow{0}$, donc les points $A$, $B$ et $C$ ne sont pas alignés."
+              "points": 0.5
             },
             {
               "id": "1b",
               "content": "Vérifier que $x + 2y + 2z - 8 = 0$ est une équation cartésienne du plan $(ABC)$.",
               "bareme": 0.25,
               "hint": "$\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = 13\\overrightarrow{u}$ donc $\\overrightarrow{u}(1;2;2)$ est normal au plan $(ABC)$. L'équation est $x + 2y + 2z + d = 0$ ; substituez $A(2,1,2)$ pour trouver $d$.",
-              "points": 0.25,
-              "correction": "\\method Utiliser le vecteur normal $\\overrightarrow{u}(1, 2, 2)$ et l'appartenance du point $A(2, 1, 2)$.\n\\step{Puisque $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = 13\\overrightarrow{u}$, $\\overrightarrow{u}(1, 2, 2)$ est un vecteur normal à $(ABC)$, qui a donc une équation de la forme $x + 2y + 2z + d = 0$.}\n\\step{$A(2, 1, 2) \\in (ABC) \\implies 2 + 2(1) + 2(2) + d = 0 \\implies d = -8$.}\n\\conclusion Une équation cartésienne du plan $(ABC)$ est bien $x + 2y + 2z - 8 = 0$."
+              "points": 0.25
             },
             {
               "id": "1c",
               "content": "Montrer que le plan $(ABC)$ est tangent à la sphère $(S)$ au point $A$.",
               "bareme": 0.5,
               "hint": "$\\overrightarrow{u} = \\overrightarrow{\\Omega A}$ est normal au plan $(ABC)$, donc $\\Omega A \\perp (ABC)$ et $A$ est le projeté de $\\Omega$ sur $(ABC)$. Calculez $d(\\Omega, (ABC)) = \\Omega A = \\sqrt{1^2+2^2+2^2} = 3 = R$. Vérifiez aussi $A \\in (S)$.",
-              "points": 0.5,
-              "correction": "\\method Calculer $d(\\Omega, (ABC))$ et vérifier que $A$ est le projeté orthogonal de $\\Omega$ sur $(ABC)$.\n\\step{$d(\\Omega, (ABC)) = \\dfrac{|1 + 2(-1) + 2(0) - 8|}{\\sqrt{1^2 + 2^2 + 2^2}} = \\dfrac{|-9|}{3} = 3 = R$, donc $(ABC)$ est tangent à $(S)$.}\n\\step{De plus, $\\overrightarrow{\\Omega A} = \\overrightarrow{u}$ est normal à $(ABC)$ et $A \\in (ABC)$ avec $\\Omega A = 3 = R$, donc $A$ est le point de contact.}\n\\conclusion Le plan $(ABC)$ est tangent à la sphère $(S)$ au point $A$."
+              "points": 0.5
             }
           ]
         },
@@ -128,16 +119,14 @@
               "content": "Montrer que la droite $(\\Delta)$ coupe le plan $(P)$ au point $H\\left(\\dfrac{1}{2}, -1, \\dfrac{3}{2}\\right)$.",
               "bareme": 0.5,
               "hint": "Le vecteur directeur de $(\\Delta)$ est le vecteur normal à $(P)$ : $\\overrightarrow{n}(3;4;1)$. Écrivez la représentation paramétrique de $(\\Delta)$ passant par $A(2,1,2)$, puis substituez dans $3x+4y+z+1=0$ pour trouver $t$.",
-              "points": 0.5,
-              "correction": "\\method Écrire la représentation paramétrique de $(\\Delta)$ puis chercher son intersection avec $(P)$.\n\\step{La droite $(\\Delta)$ passe par $A(2, 1, 2)$ et est dirigée par le vecteur normal $\\overrightarrow{n}(3, 4, 1)$ à $(P)$, d'où $\\begin{cases} x = 2 + 3t \\\\ y = 1 + 4t \\\\ z = 2 + t \\end{cases}$ ($t \\in \\mathbb{R}$).}\n\\step{En injectant dans $(P) : 3(2 + 3t) + 4(1 + 4t) + (2 + t) + 1 = 0 \\iff 26t + 13 = 0 \\iff t = -\\dfrac{1}{2}$.}\n\\step{Pour $t = -\\dfrac{1}{2}$, on obtient $x = \\dfrac{1}{2}$, $y = -1$ et $z = \\dfrac{3}{2}$.}\n\\conclusion La droite $(\\Delta)$ coupe $(P)$ au point $H\\left(\\dfrac{1}{2}, -1, \\dfrac{3}{2}\\right)$."
+              "points": 0.5
             },
             {
               "id": "2b",
               "content": "Déterminer les coordonnées du point $D$ tel que le point $H$ soit milieu du segment $[AD]$.",
               "bareme": 0.5,
               "hint": "Si $H$ est le milieu de $[AD]$, alors $\\overrightarrow{AD} = 2\\overrightarrow{AH}$. Calculez $\\overrightarrow{AH}$ puis $D = A + 2\\overrightarrow{AH}$.",
-              "points": 0.5,
-              "correction": "\\method Utiliser les formules des coordonnées du milieu d'un segment.\n\\step{$H$ est le milieu de $[AD]$ équivaut à $x_D = 2x_H - x_A$, $y_D = 2y_H - y_A$ et $z_D = 2z_H - z_A$.}\n\\step{On trouve $x_D = 2\\left(\\dfrac{1}{2}\\right) - 2 = -1$, $y_D = 2(-1) - 1 = -3$ et $z_D = 2\\left(\\dfrac{3}{2}\\right) - 2 = 1$.}\n\\conclusion Le point $D$ a pour coordonnées $D(-1, -3, 1)$."
+              "points": 0.5
             }
           ]
         },
@@ -150,16 +139,14 @@
               "content": "Montrer que le plan $(Q)$ est tangent à la sphère $(S)$ en $D$.",
               "bareme": 0.25,
               "hint": "$\\overrightarrow{\\Omega D}$ est normal à $(Q)$ et $D \\in (Q)$, donc $D$ est le projeté de $\\Omega$ sur $(Q)$. Calculez $d(\\Omega, (Q)) = \\Omega D$ et vérifiez $\\Omega D = R = 3$.",
-              "points": 0.25,
-              "correction": "\\method Calculer $\\Omega D$ et constater que $D$ est le projeté orthogonal de $\\Omega$ sur $(Q)$.\n\\step{On a $\\overrightarrow{\\Omega D}(-1-1, -3-(-1), 1-0) = (-2, -2, 1)$.}\n\\step{Puisque $\\overrightarrow{\\Omega D}$ est normal à $(Q)$ et $D \\in (Q)$, $d(\\Omega, (Q)) = \\Omega D = \\sqrt{(-2)^2 + (-2)^2 + 1^2} = \\sqrt{9} = 3 = R$.}\n\\conclusion Le plan $(Q)$ est tangent à la sphère $(S)$ en $D$."
+              "points": 0.25
             },
             {
               "id": "3b",
               "content": "Montrer que les plans $(Q)$ et $(ABC)$ se coupent suivant la droite $(BC)$.",
               "bareme": 0.5,
               "hint": "Déterminez l'équation de $(Q)$ puis vérifiez que $B$ et $C$ appartiennent à $(Q)$ et à $(ABC)$. Vérifiez que $A \\notin (Q)$ pour confirmer que les plans sont distincts, donc leur intersection est la droite $(BC)$.",
-              "points": 0.5,
-              "correction": "\\method Déterminer une équation de $(Q)$, vérifier que les deux plans sont non parallèles (donc sécants) et que $B, C \\in (Q) \\cap (ABC)$.\n\\step{Le vecteur $-\\overrightarrow{\\Omega D}(2, 2, -1)$ est normal à $(Q)$ qui passe par $D(-1, -3, 1)$, donc $(Q) : 2(x + 1) + 2(y + 3) - (z - 1) = 0$, soit $2x + 2y - z + 9 = 0$.}\n\\step{Les vecteurs normaux $\\overrightarrow{u}(1, 2, 2)$ et $(2, 2, -1)$ ne sont pas colinéaires (et même orthogonaux : $2 + 4 - 2 \\neq 0$, ou $2\\cdot 1 - 2\\cdot 2 \\neq 0$), donc $(Q)$ et $(ABC)$ sont sécants suivant une droite.}\n\\step{Pour $B(-2, 0, 5)$ : $2(-2) + 2(0) - 5 + 9 = 0$ ; pour $C(4, -5, 7)$ : $2(4) + 2(-5) - 7 + 9 = 0$. Ainsi $B, C \\in (Q) \\cap (ABC)$.}\n\\conclusion Les plans $(Q)$ et $(ABC)$ se coupent bien suivant la droite $(BC)$."
+              "points": 0.5
             }
           ]
         }
@@ -183,16 +170,14 @@
               "content": "Montrer que $a = \\sqrt{3}\\left(\\cos\\dfrac{\\pi}{3} + i\\sin\\dfrac{\\pi}{3}\\right)$.",
               "bareme": 0.25,
               "hint": "Calculez $|a| = \\sqrt{\\frac{3}{4} + \\frac{9}{4}} = \\sqrt{3}$. Puis identifiez $\\cos\\theta = \\frac{1}{2}$ et $\\sin\\theta = \\frac{\\sqrt{3}}{2}$ en divisant par $|a|$.",
-              "points": 0.25,
-              "correction": "\\method Calculer le module $|a|$ puis mettre $|a|$ en facteur.\n\\step{$|a| = \\sqrt{\\left(\\dfrac{\\sqrt{3}}{2}\\right)^2 + \\left(\\dfrac{3}{2}\\right)^2} = \\sqrt{\\dfrac{3 + 9}{4}} = \\sqrt{3}$.}\n\\step{$a = \\sqrt{3}\\left(\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2}\\right) = \\sqrt{3}\\left(\\cos\\dfrac{\\pi}{3} + i\\sin\\dfrac{\\pi}{3}\\right)$.}\n\\conclusion $a = \\sqrt{3}\\left(\\cos\\dfrac{\\pi}{3} + i\\sin\\dfrac{\\pi}{3}\\right)$."
+              "points": 0.25
             },
             {
               "id": "1b",
               "content": "Déduire que $a^{2022}$ est un nombre réel.",
               "bareme": 0.25,
               "hint": "$a^{2022} = (\\sqrt{3})^{2022}\\left(\\cos\\frac{2022\\pi}{3} + i\\sin\\frac{2022\\pi}{3}\\right)$. Calculez $\\frac{2022}{3} = 674$, donc $a^{2022} = 3^{1011}(\\cos 674\\pi + i\\sin 674\\pi)$. Comme $\\sin 674\\pi = 0$, c'est un réel.",
-              "points": 0.25,
-              "correction": "\\method Appliquer la formule de Moivre à $a = \\sqrt{3}e^{i\\frac{\\pi}{3}}$.\n\\step{$a^{2022} = (\\sqrt{3})^{2022}e^{i\\frac{2022\\pi}{3}} = 3^{1011}e^{i674\\pi} = 3^{1011}(\\cos(674\\pi) + i\\sin(674\\pi))$.}\n\\step{Or $\\cos(674\\pi) = 1$ et $\\sin(674\\pi) = 0$, donc $a^{2022} = 3^{1011} \\in \\mathbb{R}$.}\n\\conclusion $a^{2022} = 3^{1011}$ est bien un nombre réel."
+              "points": 0.25
             }
           ]
         },
@@ -201,8 +186,7 @@
           "content": "Dans le plan complexe rapporté à un repère orthonormé direct $(O, \\overrightarrow{u}, \\overrightarrow{v})$, on considère les points $A$ et $B$ d'affixes respectives $a$ et $\\bar{a}$. Déterminer une mesure de l'angle de la rotation $R$ de centre $O$ et qui transforme $B$ en $A$.",
           "bareme": 0.5,
           "hint": "$R(B) = A$ s'écrit $a - 0 = e^{i\\theta}(\\bar{a} - 0)$, donc $e^{i\\theta} = \\frac{a}{\\bar{a}}$. Calculez $\\frac{a}{\\bar{a}}$ en utilisant la forme trigonométrique de $a$ et $\\bar{a} = \\sqrt{3}e^{-i\\pi/3}$.",
-          "points": 0.5,
-          "correction": "\\method Traduire $R(B) = A$ par la relation complexe $a = e^{i\\theta}\\bar{a}$.\n\\step{On a $e^{i\\theta} = \\dfrac{a}{\\bar{a}} = \\dfrac{\\sqrt{3}e^{i\\frac{\\pi}{3}}}{\\sqrt{3}e^{-i\\frac{\\pi}{3}}} = e^{i\\frac{2\\pi}{3}}$.}\n\\step{Donc $\\theta \\equiv \\dfrac{2\\pi}{3} \\;[2\\pi]$.}\n\\conclusion Une mesure de l'angle de la rotation $R$ est $\\dfrac{2\\pi}{3}$."
+          "points": 0.5
         },
         {
           "id": "q3",
@@ -213,32 +197,28 @@
               "content": "Justifier que $\\alpha > \\dfrac{3}{4}$ et que $\\alpha = z\\bar{z}$.",
               "bareme": 0.5,
               "hint": "Les racines sont non réelles donc $\\Delta = 3 - 4\\alpha < 0$, d'où $\\alpha > \\frac{3}{4}$. Par les relations de Viète : $z \\cdot \\bar{z} = \\frac{\\alpha}{1} = \\alpha$.",
-              "points": 0.5,
-              "correction": "\\method Utiliser le signe du discriminant $\\Delta$ et le produit des racines.\n\\step{L'équation $z^2 - \\sqrt{3}z + \\alpha = 0$ admet deux racines complexes non réelles, donc son discriminant est strictement négatif : $\\Delta = (\\sqrt{3})^2 - 4\\alpha = 3 - 4\\alpha < 0$, soit $\\alpha > \\dfrac{3}{4}$.}\n\\step{Par factorisation $(Z - z)(Z - \\bar{z}) = Z^2 - (z + \\bar{z})Z + z\\bar{z} = Z^2 - \\sqrt{3}Z + \\alpha$, le produit des racines vaut $z\\bar{z} = \\alpha$.}\n\\conclusion $\\alpha > \\dfrac{3}{4}$ et $\\alpha = z\\bar{z}$."
+              "points": 0.5
             },
             {
               "id": "3b",
               "content": "Montrer que $|z| = |z - \\sqrt{3}|$.",
               "bareme": 0.5,
               "hint": "Par Viète : $z + \\bar{z} = \\sqrt{3}$ donc $\\bar{z} = \\sqrt{3} - z$. Ainsi $|\\bar{z}| = |\\sqrt{3} - z| = |z - \\sqrt{3}|$. Or $|z| = |\\bar{z}|$, donc $|z| = |z - \\sqrt{3}|$.",
-              "points": 0.5,
-              "correction": "\\method Utiliser la somme des racines $z + \\bar{z} = \\sqrt{3}$ et la propriété $|\\bar{z}| = |z|$.\n\\step{La somme des racines de $(E_\\alpha)$ donne $z + \\bar{z} = \\sqrt{3}$, d'où $\\bar{z} = \\sqrt{3} - z$.}\n\\step{En passant au module : $|z| = |\\bar{z}| = |\\sqrt{3} - z| = |z - \\sqrt{3}|$.}\n\\conclusion On a bien $|z| = |z - \\sqrt{3}|$."
+              "points": 0.5
             },
             {
               "id": "3c",
               "content": "En déduire que les points $M$ et $N$ appartiennent à la médiatrice $(\\Delta)$ du segment $[OP]$.",
               "bareme": 0.5,
               "hint": "$|z| = |z - \\sqrt{3}|$ signifie $MO = MP$ : $M$ est équidistant de $O$ et $P(\\sqrt{3})$, donc $M \\in$ médiatrice de $[OP]$. Même raisonnement pour $N(\\bar{z})$ avec $|\\bar{z}| = |\\bar{z} - \\sqrt{3}|$.",
-              "points": 0.5,
-              "correction": "\\method Traduire les égalités de modules en égalités de distances.\n\\step{$|z| = |z - \\sqrt{3}| \\iff OM = PM$, donc $M$ appartient à la médiatrice $(\\Delta)$ du segment $[OP]$.}\n\\step{De même, $|\\bar{z}| = |z|$ et $|\\bar{z} - \\sqrt{3}| = |\\overline{z - \\sqrt{3}}| = |z - \\sqrt{3}|$, d'où $ON = PN$, donc $N \\in (\\Delta)$.}\n\\conclusion Les points $M$ et $N$ appartiennent à la médiatrice $(\\Delta)$ de $[OP]$."
+              "points": 0.5
             },
             {
               "id": "3d",
               "content": "Déterminer la valeur de $\\alpha$ pour laquelle $|z - \\sqrt{3}| = \\sqrt{3}$ et déduire dans ce cas les points d'intersection de la droite $(\\Delta)$ et le cercle de centre $P$ et de rayon $\\sqrt{3}$.",
               "bareme": 0.5,
               "hint": "De $|z| = |z-\\sqrt{3}| = \\sqrt{3}$, on a $|z|^2 = z\\bar{z} = \\alpha = 3$. Vérifiez $\\alpha = 3 > \\frac{3}{4}$. Les points d'intersection sont $M$ et $N$ qui appartiennent à la fois à $(\\Delta)$ et au cercle de centre $P$ et rayon $\\sqrt{3}$.",
-              "points": 0.5,
-              "correction": "\\method Utiliser $\\alpha = |z|^2$ et la caractérisation géométrique du cercle $\\mathcal{C}(P, \\sqrt{3})$.\n\\step{Si $|z - \\sqrt{3}| = \\sqrt{3}$, alors d'après 3b), $|z| = \\sqrt{3}$, d'où $\\alpha = z\\bar{z} = |z|^2 = 3$ (on a bien $3 > \\dfrac{3}{4}$).}\n\\step{Dans ce cas, $PM = |z - \\sqrt{3}| = \\sqrt{3}$ et $PN = |\\bar{z} - \\sqrt{3}| = \\sqrt{3}$, et comme $M, N \\in (\\Delta)$ avec $M \\neq N$ (racines non réelles), $M$ et $N$ sont les deux points d'intersection de $(\\Delta)$ et du cercle $\\mathcal{C}(P, \\sqrt{3})$. En résolvant $z^2 - \\sqrt{3}z + 3 = 0$, leurs affixes sont $\\dfrac{\\sqrt{3}}{2} \\pm i\\dfrac{3}{2}$ (soit $A$ et $B$).}\n\\conclusion $\\alpha = 3$ et les points d'intersection sont $M\\left(\\dfrac{\\sqrt{3}}{2} + i\\dfrac{3}{2}\\right)$ et $N\\left(\\dfrac{\\sqrt{3}}{2} - i\\dfrac{3}{2}\\right)$ (c'est-à-dire $A$ et $B$)."
+              "points": 0.5
             }
           ]
         }
@@ -262,24 +242,21 @@
               "content": "Calculer la probabilité de l'événement $A$ : « tirer au moins une boule noire ».",
               "bareme": 0.5,
               "hint": "$\\text{Card}(\\Omega) = C_6^2 = 15$. Utilisez l'événement contraire $\\bar{A}$ = « aucune noire » = 2 blanches : $\\text{Card}(\\bar{A}) = C_4^2 = 6$. Donc $p(A) = 1 - \\frac{6}{15}$.",
-              "points": 0.5,
-              "correction": "\\method Utiliser le dénombrement des combinaisons $C_6^2$ et passer à l'événement contraire $\\bar{A}$.\n\\step{Le nombre de cas possibles est $\\text{card}(\\Omega) = C_6^2 = 15$.}\n\\step{L'événement contraire $\\bar{A}$ est « ne tirer aucune boule noire », soit tirer $2$ blanches : $\\text{card}(\\bar{A}) = C_4^2 = 6$.}\n\\step{Donc $p(A) = 1 - p(\\bar{A}) = 1 - \\dfrac{6}{15} = \\dfrac{9}{15} = \\dfrac{3}{5}$.}\n\\conclusion $p(A) = \\dfrac{3}{5}$."
+              "points": 0.5
             },
             {
               "id": "1b",
               "content": "Soit l'événement $B$ : « Obtenir deux boules de même couleur ». Montrer que $p(B) = \\dfrac{7}{15}$.",
               "bareme": 0.5,
               "hint": "$B$ = 2 blanches ou 2 noires : $\\text{Card}(B) = C_4^2 + C_2^2 = 6 + 1 = 7$. Donc $p(B) = \\frac{7}{15}$.",
-              "points": 0.5,
-              "correction": "\\method Dénombrer les tirages de $2$ blanches ou de $2$ noires.\n\\step{$\\text{card}(B) = C_4^2 + C_2^2 = 6 + 1 = 7$.}\n\\step{Ainsi, $p(B) = \\dfrac{7}{15}$.}\n\\conclusion On a bien $p(B) = \\dfrac{7}{15}$."
+              "points": 0.5
             },
             {
               "id": "1c",
               "content": "On répète cette expérience cinq fois en remettant dans l'urne les boules tirées après chaque tirage. Quelle est la probabilité pour que l'événement $B$ soit réalisé exactement trois fois ?",
               "bareme": 0.5,
               "hint": "C'est une loi binomiale $\\mathcal{B}(5, p(B))$ avec $p(B) = \\frac{7}{15}$. La probabilité cherchée est $C_5^3 \\left(\\frac{7}{15}\\right)^3 \\left(\\frac{8}{15}\\right)^2$.",
-              "points": 0.5,
-              "correction": "\\method Appliquer la loi binomiale $\\mathcal{B}(n = 5, p = \\dfrac{7}{15})$.\n\\step{Soit $Y$ le nombre de réalisations de $B$ au cours des $5$ épreuves indépendantes ; $Y \\sim \\mathcal{B}\\left(5, \\dfrac{7}{15}\\right)$.}\n\\step{$p(Y = 3) = C_5^3 \\left(\\dfrac{7}{15}\\right)^3 \\left(1 - \\dfrac{7}{15}\\right)^2 = 10 \\times \\dfrac{343}{3375} \\times \\dfrac{64}{225} = \\dfrac{43904}{151875}$.}\n\\conclusion La probabilité cherchée est $C_5^3\\left(\\dfrac{7}{15}\\right)^3\\left(\\dfrac{8}{15}\\right)^2 = \\dfrac{43904}{151875}$."
+              "points": 0.5
             }
           ]
         },
@@ -292,32 +269,28 @@
               "content": "Justifier que les valeurs prises par $X$ sont : 1 ; 2 et 3.",
               "bareme": 0.25,
               "hint": "$X = 1$ : 1re boule blanche. $X = 2$ : 1re noire, 2e blanche. $X = 3$ : les 2 premières noires (il y en a seulement 2), la 3e est forcément blanche. Impossible d'avoir $X > 3$.",
-              "points": 0.25,
-              "correction": "\\method Analyser le rang d'apparition de la première boule blanche sachant qu'il n'y a que $2$ boules noires.\n\\step{Si la 1re boule tirée est blanche, on s'arrête : $X = 1$. Si la 1re est noire et la 2e blanche : $X = 2$.}\n\\step{Si les deux premières boules sont noires, il ne reste que des blanches dans l'urne, donc la 3e est nécessairement blanche : $X = 3$.}\n\\conclusion L'ensemble des valeurs prises par $X$ est $\\{1, 2, 3\\}$."
+              "points": 0.25
             },
             {
               "id": "2b",
               "content": "Montrer que $p(X = 2) = \\dfrac{4}{15}$.",
               "bareme": 0.25,
               "hint": "Pour $X = 2$ : 1re boule noire ($\\frac{2}{6}$) puis 2e boule blanche ($\\frac{4}{5}$). Donc $p(X=2) = \\frac{2}{6} \\times \\frac{4}{5} = \\frac{8}{30} = \\frac{4}{15}$.",
-              "points": 0.25,
-              "correction": "\\method Utiliser les probabilités conditionnelles pour un tirage successif sans remise.\n\\step{$(X = 2)$ signifie « tirer une noire au 1er tirage puis une blanche au 2e tirage ».}\n\\step{$p(X = 2) = \\dfrac{2}{6} \\times \\dfrac{4}{5} = \\dfrac{8}{30} = \\dfrac{4}{15}$.}\n\\conclusion On a bien $p(X = 2) = \\dfrac{4}{15}$."
+              "points": 0.25
             },
             {
               "id": "2c",
               "content": "Déterminer la loi de probabilité de la variable aléatoire $X$.",
               "bareme": 0.5,
               "hint": "Calculez $p(X=1) = \\frac{4}{6} = \\frac{2}{3}$, $p(X=2) = \\frac{4}{15}$ (déjà trouvé), et $p(X=3) = 1 - p(X=1) - p(X=2)$. Vérifiez que la somme vaut 1.",
-              "points": 0.5,
-              "correction": "\\method Calculer $p(X = 1)$ et $p(X = 3)$ puis dresser le tableau de la loi de $X$.\n\\step{$p(X = 1) = \\dfrac{4}{6} = \\dfrac{2}{3}$ et $p(X = 3) = \\dfrac{2}{6} \\times \\dfrac{1}{5} \\times \\dfrac{4}{4} = \\dfrac{2}{30} = \\dfrac{1}{15}$ (on vérifie $\\dfrac{2}{3} + \\dfrac{4}{15} + \\dfrac{1}{15} = 1$).}\n\\step{Tableau de la loi de probabilité de $X$ :\n$$\\begin{array}{|c|c|c|c|}\\hline x_i & 1 & 2 & 3 \\\\ \\hline p(X = x_i) & \\dfrac{2}{3} & \\dfrac{4}{15} & \\dfrac{1}{15} \\\\ \\hline \\end{array}$$}\n\\conclusion La loi de probabilité de $X$ est donnée par le tableau ci-dessus."
+              "points": 0.5
             },
             {
               "id": "2d",
               "content": "Quelle est la probabilité d'obtenir au moins une boule noire ?",
               "bareme": 0.5,
               "hint": "On obtient au moins une noire si et seulement si $X \\geq 2$. Donc $p(X \\geq 2) = p(X=2) + p(X=3)$.",
-              "points": 0.5,
-              "correction": "\\method Traduire l'événement « obtenir au moins une boule noire » à l'aide de $X$.\n\\step{On obtient au moins une boule noire si et seulement si la première boule tirée est noire, c'est-à-dire $(X \\ge 2)$.}\n\\step{$p(X \\ge 2) = p(X = 2) + p(X = 3) = \\dfrac{4}{15} + \\dfrac{1}{15} = \\dfrac{5}{15} = \\dfrac{1}{3}$ (ou $1 - p(X = 1) = 1 - \\dfrac{2}{3} = \\dfrac{1}{3}$).}\n\\conclusion La probabilité d'obtenir au moins une boule noire est $\\dfrac{1}{3}$."
+              "points": 0.5
             }
           ]
         }
@@ -337,8 +310,7 @@
           "content": "Montrer que la fonction $f$ est continue au point 2.",
           "bareme": 0.5,
           "hint": "Calculez $f(2) = (2-1)^2 e^0 = 1$. Puis calculez $\\lim_{x\\to 2^-} f(x)$ et $\\lim_{x\\to 2^+} f(x)$ (pour $x \\to 2^+$, posez $t = x-2 \\to 0^+$ et utilisez $\\lim_{t\\to 0^+} t\\ln t = 0$). Concluez par égalité des trois valeurs.",
-          "points": 0.5,
-          "correction": "\\method Comparer $f(2)$ aux limites à gauche et à droite de $f$ en $2$.\n\\step{On a $f(2) = (2 - 1)^2 e^0 = 1$ et $\\lim_{x \\to 2^-} f(x) = \\lim_{x \\to 2^-} (x - 1)^2 e^{x(2-x)} = 1 = f(2)$.}\n\\step{À droite, $\\lim_{x \\to 2^+} f(x) = \\lim_{x \\to 2^+} \\big[1 + (x - 2)^2 \\ln(x - 2)\\big] = 1$ car en posant $t = x - 2 \\to 0^+$, $\\lim_{t \\to 0^+} t^2 \\ln t = 0$.}\n\\conclusion $\\lim_{x \\to 2^-} f(x) = \\lim_{x \\to 2^+} f(x) = f(2) = 1$, donc $f$ est continue au point $2$."
+          "points": 0.5
         },
         {
           "id": "q2",
@@ -349,24 +321,21 @@
               "content": "Vérifier que pour tout $x < 2$ et $x \\neq 0$, $\\dfrac{f(x) - f(2)}{x - 2} = xe^{x(2-x)} - x \\cdot \\dfrac{e^{x(2-x)} - 1}{x(2-x)}$.",
               "bareme": 0.25,
               "hint": "Substituez $f(x) = (x-1)^2 e^{x(2-x)}$ et $f(2) = 1$. Développez $(x-1)^2 = x^2 - 2x + 1$ et factorisez le numérateur $f(x) - f(2)$ pour faire apparaître $(x-2)$.",
-              "points": 0.25,
-              "correction": "\\method Développer $(x-1)^2 e^{x(2-x)} - 1$ en faisant apparaître $(x - 2)$.\n\\step{Pour tout $x < 2$ et $x \\neq 0$, $f(x) - f(2) = (x^2 - 2x + 1)e^{x(2-x)} - 1 = x(x - 2)e^{x(2-x)} + (e^{x(2-x)} - 1)$.}\n\\step{En divisant par $x - 2$ : $\\dfrac{f(x) - f(2)}{x - 2} = xe^{x(2-x)} + \\dfrac{e^{x(2-x)} - 1}{x - 2} = xe^{x(2-x)} - x \\cdot \\dfrac{e^{x(2-x)} - 1}{x(2 - x)}$.}\n\\conclusion L'égalité est vérifiée pour tout $x < 2$ non nul."
+              "points": 0.25
             },
             {
               "id": "2b",
               "content": "Montrer que $f$ est dérivable à gauche en 2.",
               "bareme": 0.5,
               "hint": "Calculez $\\lim_{x\\to 2^-} \\frac{f(x)-f(2)}{x-2}$ en utilisant l'expression de 2a). Quand $x \\to 2^-$ : $xe^{x(2-x)} \\to 2$ et $\\frac{e^{x(2-x)}-1}{x(2-x)} \\to 1$ (limite classique). Donc $f'_g(2) = 2 - 2 \\cdot 1 = 0$.",
-              "points": 0.5,
-              "correction": "\\method Calculer la limite à gauche en $2$ du taux d'accroissement trouvé en 2a).\n\\step{Quand $x \\to 2^-$, $t = x(2 - x) \\to 0$ et $\\lim_{t \\to 0} \\dfrac{e^t - 1}{t} = 1$, tandis que $xe^{x(2-x)} \\to 2e^0 = 2$.}\n\\step{Donc $\\lim_{x \\to 2^-} \\dfrac{f(x) - f(2)}{x - 2} = 2 - 2 \\times 1 = 0$.}\n\\conclusion $f$ est dérivable à gauche en $2$ et $f'_g(2) = 0$."
+              "points": 0.5
             },
             {
               "id": "2c",
               "content": "Montrer que $f$ est dérivable en 2 et que $f'(2) = 0$, puis interpréter géométriquement le résultat.",
               "bareme": 0.75,
               "hint": "Calculez aussi $f'_d(2) = \\lim_{x\\to 2^+} \\frac{f(x)-f(2)}{x-2} = \\lim_{x\\to 2^+} (x-2)\\ln(x-2)$. Posez $t = x-2 \\to 0^+$ : $t\\ln t \\to 0$. Si $f'_g(2) = f'_d(2) = 0$, la courbe admet une tangente horizontale en $(2, 1)$.",
-              "points": 0.75,
-              "correction": "\\method Calculer $f'_d(2)$ puis la comparer à $f'_g(2) = 0$.\n\\step{Pour $x > 2$, $\\dfrac{f(x) - f(2)}{x - 2} = (x - 2)\\ln(x - 2)$. En posant $t = x - 2 \\to 0^+$, $\\lim_{x \\to 2^+} \\dfrac{f(x) - f(2)}{x - 2} = \\lim_{t \\to 0^+} t\\ln t = 0$.}\n\\step{Ainsi $f$ est dérivable à droite en $2$ avec $f'_d(2) = 0 = f'_g(2)$.}\n\\conclusion $f$ est dérivable en $2$ avec $f'(2) = 0$ ; géométriquement, $(C)$ admet une tangente horizontale au point $(2, 1)$."
+              "points": 0.75
             }
           ]
         },
@@ -379,24 +348,21 @@
               "content": "Vérifier que pour tout $x \\leq 2$, $f(x) = x(x-2)e^{x(2-x)} + e^{x(2-x)}$.",
               "bareme": 0.25,
               "hint": "Développez $(x-1)^2 = (x^2-2x+1)$ et factorisez : $(x^2-2x)e^{x(2-x)} + e^{x(2-x)} = x(x-2)e^{x(2-x)} + e^{x(2-x)}$.",
-              "points": 0.25,
-              "correction": "\\method Développer $(x - 1)^2$ puis séparer les termes.\n\\step{Pour tout $x \\le 2$, $(x - 1)^2 = x^2 - 2x + 1 = x(x - 2) + 1$.}\n\\step{En multipliant par $e^{x(2-x)}$, on obtient $f(x) = x(x - 2)e^{x(2-x)} + e^{x(2-x)}$.}\n\\conclusion L'égalité est vérifiée pour tout $x \\le 2$."
+              "points": 0.25
             },
             {
               "id": "3b",
               "content": "Calculer $\\displaystyle\\lim_{x \\to -\\infty} f(x)$ et interpréter géométriquement le résultat.",
               "bareme": 0.5,
               "hint": "Pour $x \\to -\\infty$ : posez $t = x(2-x) = -(x^2-2x) \\to -\\infty$. Donc $e^{x(2-x)} \\to 0$. Puis $x(x-2)e^{x(2-x)} \\to 0$ (croissances comparées). Donc $f(x) \\to 0$ : asymptote horizontale $y = 0$.",
-              "points": 0.5,
-              "correction": "\\method Poser $t = x(2 - x)$ dans l'expression de 3a) et utiliser la croissance comparée en $-\\infty$.\n\\step{Quand $x \\to -\\infty$, $t = x(2 - x) \\to -\\infty$, donc $\\lim_{t \\to -\\infty} t e^t = 0$ et $\\lim_{t \\to -\\infty} e^t = 0$.}\n\\step{Or $f(x) = -t e^t + e^t$, donc $\\lim_{x \\to -\\infty} f(x) = 0$.}\n\\conclusion $\\lim_{x \\to -\\infty} f(x) = 0$ : la droite d'équation $y = 0$ (axe des abscisses) est asymptote horizontale à $(C)$ au voisinage de $-\\infty$."
+              "points": 0.5
             },
             {
               "id": "3c",
               "content": "Calculer $\\displaystyle\\lim_{x \\to +\\infty} f(x)$ et $\\displaystyle\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$, puis interpréter géométriquement le résultat.",
               "bareme": 0.75,
               "hint": "Pour $x > 2$ : $\\lim_{x\\to+\\infty} (x-2)^2 \\ln(x-2) = +\\infty$ donc $\\lim f(x) = +\\infty$. Pour $\\frac{f(x)}{x}$ : $\\frac{1+(x-2)^2\\ln(x-2)}{x} \\to +\\infty$. Interprétation : $(C)$ admet une branche parabolique de direction $(Oy)$.",
-              "points": 0.75,
-              "correction": "\\method Utiliser l'expression de $f$ sur $]2, +\\infty[$ et calculer $\\lim_{x \\to +\\infty} f(x)$ puis $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$.\n\\step{Pour $x > 2$, $f(x) = 1 + (x - 2)^2\\ln(x - 2) \\xrightarrow{x \\to +\\infty} +\\infty$.}\n\\step{$\\dfrac{f(x)}{x} = \\dfrac{1}{x} + \\dfrac{(x - 2)^2}{x}\\ln(x - 2)$. Comme $\\dfrac{(x - 2)^2}{x} \\to +\\infty$ et $\\ln(x - 2) \\to +\\infty$, on obtient $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = +\\infty$.}\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = +\\infty$ et $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = +\\infty$, donc $(C)$ admet une branche parabolique de direction l'axe des ordonnées $(Oy)$ au voisinage de $+\\infty$."
+              "points": 0.75
             }
           ]
         },
@@ -409,32 +375,28 @@
               "content": "Montrer que pour tout $x < 2$, $f'(x) = 2x(x-1)(2-x)e^{x(2-x)}$.",
               "bareme": 0.5,
               "hint": "Dérivez $f(x) = (x-1)^2 e^{x(2-x)}$ : $f'(x) = 2(x-1)e^{x(2-x)} + (x-1)^2 \\cdot (2-2x)e^{x(2-x)}$. Factorisez par $2(x-1)e^{x(2-x)}$ pour obtenir $2x(x-1)(2-x)e^{x(2-x)}$.",
-              "points": 0.5,
-              "correction": "\\method Dériver le produit $(x - 1)^2 e^{x(2-x)}$ sur $]-\\infty, 2[$ et factoriser.\n\\step{Pour $x < 2$, $f'(x) = 2(x - 1)e^{x(2-x)} + (x - 1)^2 (2 - 2x)e^{x(2-x)}$.}\n\\step{En factorisant par $2(x - 1)e^{x(2-x)}$ : $f'(x) = 2(x - 1)e^{x(2-x)}\\big[1 - (x - 1)^2\\big] = 2(x - 1)e^{x(2-x)} \\cdot x(2 - x)$.}\n\\conclusion Pour tout $x < 2$, $f'(x) = 2x(x - 1)(2 - x)e^{x(2-x)}$."
+              "points": 0.5
             },
             {
               "id": "4b",
               "content": "Montrer que pour tout $x > 2$, $f'(x) = (x-2)(1 + 2\\ln(x-2))$.",
               "bareme": 0.5,
               "hint": "Dérivez $f(x) = 1 + (x-2)^2\\ln(x-2)$ : $f'(x) = 2(x-2)\\ln(x-2) + (x-2)^2 \\cdot \\frac{1}{x-2} = (x-2)[2\\ln(x-2) + 1]$.",
-              "points": 0.5,
-              "correction": "\\method Dériver le produit $(x - 2)^2 \\ln(x - 2)$ sur $]2, +\\infty[$.\n\\step{Pour $x > 2$, $f'(x) = 2(x - 2)\\ln(x - 2) + (x - 2)^2 \\cdot \\dfrac{1}{x - 2}$.}\n\\step{En factorisant par $(x - 2)$, on obtient $f'(x) = (x - 2)(1 + 2\\ln(x - 2))$.}\n\\conclusion Pour tout $x > 2$, $f'(x) = (x - 2)(1 + 2\\ln(x - 2))$."
+              "points": 0.5
             },
             {
               "id": "4c",
               "content": "Résoudre dans l'intervalle $]2, +\\infty[$ l'inéquation $1 + 2\\ln(x-2) \\leq 0$.",
               "bareme": 0.5,
               "hint": "$1 + 2\\ln(x-2) \\leq 0 \\Leftrightarrow \\ln(x-2) \\leq -\\frac{1}{2} \\Leftrightarrow x - 2 \\leq e^{-1/2} = \\frac{1}{\\sqrt{e}}$. Comme $x > 2$, la solution est $x \\in \\left]2, 2 + \\frac{1}{\\sqrt{e}}\\right]$.",
-              "points": 0.5,
-              "correction": "\\method Isoler $\\ln(x - 2)$ puis passer à l'exponentielle sur $]2, +\\infty[$.\n\\step{Pour $x > 2$, $1 + 2\\ln(x - 2) \\le 0 \\iff \\ln(x - 2) \\le -\\dfrac{1}{2} \\iff 0 < x - 2 \\le e^{-1/2} = \\dfrac{1}{\\sqrt{e}}$.}\n\\step{D'où $2 < x \\le 2 + \\dfrac{1}{\\sqrt{e}}$.}\n\\conclusion L'ensemble des solutions sur $]2, +\\infty[$ est $S = \\left]2,\\, 2 + \\dfrac{1}{\\sqrt{e}}\\right]$."
+              "points": 0.5
             },
             {
               "id": "4d",
               "content": "Étudier le signe de $f'(x)$ sur $\\mathbb{R}$ puis dresser le tableau de variations de $f$ sur $\\mathbb{R}$.",
               "bareme": 0.75,
               "hint": "Pour $x < 2$ : signe de $f'$ = signe de $x(x-1)(2-x)$ ; annulation en $0$, $1$, $2$. Pour $x > 2$ : signe de $(x-2)(1+2\\ln(x-2))$ ; annulation en $2 + \\frac{1}{\\sqrt{e}}$. Utilisez $f'(2) = 0$ comme lien.",
-              "points": 0.75,
-              "correction": "\\method Étudier le signe de $f'(x)$ séparément sur $]-\\infty, 2[$ et $]2, +\\infty[$, avec $f'(2) = 0$.\n\\step{Sur $]-\\infty, 2[$, $2 - x > 0$ et $e^{x(2-x)} > 0$, donc $f'(x)$ a le signe de $x(x - 1)$ : positif sur $]-\\infty, 0[ \\cup ]1, 2[$ et négatif sur $]0, 1[$.}\n\\step{Sur $]2, +\\infty[$, $x - 2 > 0$, donc d'après 4c), $f'(x) \\le 0$ sur $\\left]2,\\, 2 + \\dfrac{1}{\\sqrt{e}}\\right]$ et $f'(x) \\ge 0$ sur $\\left[2 + \\dfrac{1}{\\sqrt{e}},\\, +\\infty\\right[$. De plus $f(0) = 1$, $f(1) = 0$, $f(2) = 1$ et $f\\left(2 + \\dfrac{1}{\\sqrt{e}}\\right) = 1 - \\dfrac{1}{2e}$.}\n\\step{Tableau de variations de $f$ sur $\\mathbb{R}$ :\n$$\\begin{array}{|c|ccccccccccc|}\\hline x & -\\infty & & 0 & & 1 & & 2 & & 2+\\frac{1}{\\sqrt{e}} & & +\\infty \\\\ \\hline f'(x) & & + & 0 & - & 0 & + & 0 & - & 0 & + & \\\\ \\hline f(x) & 0 & \\nearrow & 1 & \\searrow & 0 & \\nearrow & 1 & \\searrow & 1-\\frac{1}{2e} & \\nearrow & +\\infty \\\\ \\hline \\end{array}$$}\n\\conclusion Le signe de $f'$ et les variations de $f$ sont donnés dans le tableau ci-dessus."
+              "points": 0.75
             }
           ]
         },
@@ -443,8 +405,7 @@
           "content": "Construire la courbe $(C)$ dans le repère $(O; \\overrightarrow{i}, \\overrightarrow{j})$ (On donne : $f(3) = 1$ ; $2 + \\dfrac{1}{\\sqrt{e}} \\approx 2{,}6$ et $f\\left(2 + \\dfrac{1}{\\sqrt{e}}\\right) \\approx 0{,}8$).",
           "bareme": 1,
           "hint": "Utilisez : asymptote $y = 0$ en $-\\infty$, maximum local en $x = 0$ ($f(0) = 1$), minimum en $x = 1$ ($f(1) = 0$), tangente horizontale en $x = 2$ ($f(2) = 1$), minimum en $2+\\frac{1}{\\sqrt{e}}$ ($f \\approx 0{,}8$), et branche parabolique en $+\\infty$.",
-          "points": 1,
-          "correction": "\\method Tracer les asymptotes, les points à tangente horizontale et relier selon le tableau de variations.\n\\step{Asymptote horizontale $y = 0$ en $-\\infty$, maximum local en $(0, 1)$, minimum en $(1, 0)$ (tangente horizontale), tangente horizontale en $(2, 1)$.}\n\\step{Minimum local en $\\left(2 + \\dfrac{1}{\\sqrt{e}},\\, 1 - \\dfrac{1}{2e}\\right) \\approx (2{,}6;\\, 0{,}8)$, passage par $(3, 1)$, puis branche parabolique de direction $(Oy)$ en $+\\infty$.}\n\\conclusion La courbe $(C)$ suit exactement ces variations et éléments caractéristiques."
+          "points": 1
         },
         {
           "id": "q6",
@@ -455,24 +416,21 @@
               "content": "En utilisant une intégration par parties, montrer que : $\\displaystyle\\int_\\lambda^3 (x-2)^2 \\ln(x-2)\\,dx = -\\dfrac{1}{9} + \\dfrac{1}{3}(\\lambda-2)^3\\left(\\dfrac{1}{3} - \\ln(\\lambda-2)\\right)$.",
               "bareme": 0.5,
               "hint": "Posez $u = \\ln(x-2)$, $v' = (x-2)^2$, donc $u' = \\frac{1}{x-2}$ et $v = \\frac{(x-2)^3}{3}$. Appliquez IPP puis calculez l'intégrale restante $\\int \\frac{(x-2)^2}{3}dx$.",
-              "points": 0.5,
-              "correction": "\\method Effectuer une intégration par parties en posant $u(x) = \\ln(x - 2)$ et $v'(x) = (x - 2)^2$.\n\\step{On a $u'(x) = \\dfrac{1}{x - 2}$ et $v(x) = \\dfrac{(x - 2)^3}{3}$.}\n\\step{$\\int_\\lambda^3 (x - 2)^2\\ln(x - 2)\\,dx = \\left[\\dfrac{(x - 2)^3}{3}\\ln(x - 2)\\right]_\\lambda^3 - \\dfrac{1}{3}\\int_\\lambda^3 (x - 2)^2\\,dx$.}\n\\step{$= 0 - \\dfrac{(\\lambda - 2)^3}{3}\\ln(\\lambda - 2) - \\left[\\dfrac{(x - 2)^3}{9}\\right]_\\lambda^3 = -\\dfrac{1}{9} + \\dfrac{(\\lambda - 2)^3}{9} - \\dfrac{(\\lambda - 2)^3}{3}\\ln(\\lambda - 2)$.}\n\\conclusion $\\int_\\lambda^3 (x - 2)^2\\ln(x - 2)\\,dx = -\\dfrac{1}{9} + \\dfrac{1}{3}(\\lambda - 2)^3\\left(\\dfrac{1}{3} - \\ln(\\lambda - 2)\\right)$."
+              "points": 0.5
             },
             {
               "id": "6b",
               "content": "Déduire en fonction de $\\lambda$ l'aire $A(\\lambda)$ de la partie du plan limitée par la courbe $(C)$ et les droites d'équations : $y = 1$, $x = \\lambda$ et $x = 3$.",
               "bareme": 0.5,
               "hint": "Sur $]2, 3[$, $(C)$ est en dessous de $y = 1$ donc $A(\\lambda) = \\int_\\lambda^3 (1 - f(x))\\,dx = \\int_\\lambda^3 [-(x-2)^2\\ln(x-2)]\\,dx$. Utilisez le résultat de 6a).",
-              "points": 0.5,
-              "correction": "\\method Déterminer le signe de $1 - f(x)$ sur $[\\lambda, 3] \\subset ]2, 3[$ puis utiliser 6a).\n\\step{Sur $[\\lambda, 3] \\subset ]2, 3[$, $\\ln(x - 2) < 0$, donc $1 - f(x) = -(x - 2)^2\\ln(x - 2) > 0$.}\n\\step{L'unité d'aire valant $1\\text{ cm}^2$, $A(\\lambda) = \\int_\\lambda^3 (1 - f(x))\\,dx = -\\int_\\lambda^3 (x - 2)^2\\ln(x - 2)\\,dx$.}\n\\conclusion $A(\\lambda) = \\left[\\dfrac{1}{9} - \\dfrac{1}{3}(\\lambda - 2)^3\\left(\\dfrac{1}{3} - \\ln(\\lambda - 2)\\right)\\right]\\text{ cm}^2$."
+              "points": 0.5
             },
             {
               "id": "6c",
               "content": "Calculer $\\displaystyle\\lim_{\\lambda \\to 2^+} A(\\lambda)$.",
               "bareme": 0.25,
               "hint": "Dans $A(\\lambda)$, faites tendre $\\lambda \\to 2^+$. On a $(\\lambda-2)^3 \\to 0$ et $(\\lambda-2)^3 \\ln(\\lambda-2) \\to 0$ (car $t^3 \\ln t \\to 0$ quand $t \\to 0^+$). Donc $\\lim A(\\lambda) = \\frac{1}{9}$.",
-              "points": 0.25,
-              "correction": "\\method Poser $t = \\lambda - 2 \\to 0^+$ dans l'expression de $A(\\lambda)$.\n\\step{On écrit $A(\\lambda) = \\dfrac{1}{9} - \\dfrac{1}{9}t^3 + \\dfrac{1}{3}t^3\\ln t$ avec $t = \\lambda - 2 \\to 0^+$.}\n\\step{Comme $\\lim_{t \\to 0^+} t^3 = 0$ et $\\lim_{t \\to 0^+} t^3 \\ln t = 0$, on obtient $\\lim_{\\lambda \\to 2^+} A(\\lambda) = \\dfrac{1}{9}$.}\n\\conclusion $\\lim_{\\lambda \\to 2^+} A(\\lambda) = \\dfrac{1}{9}\\text{ cm}^2$."
+              "points": 0.25
             }
           ]
         }

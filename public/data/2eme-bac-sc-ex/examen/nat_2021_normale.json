@@ -27,7 +27,6 @@
               "content": "Résoudre dans $\\mathbb{R}$ l'équation : $e^{2x} - 4e^x + 3 = 0$",
               "bareme": 0.5,
               "hint": "Posez le changement de variable $t = e^x$ pour vous ramener à la résolution d'une équation du second degré en $t$.",
-              "correction": "\\method Poser $t = e^x$ ($t > 0$) pour se ramener à une équation du second degré.\\n\\step{Équation en $t$} $t^2 - 4t + 3 = 0$, de discriminant $\\Delta = (-4)^2 - 4(1)(3) = 4 > 0$.\\n\\step{Racines} $t_1 = \\dfrac{4 - 2}{2} = 1$ et $t_2 = \\dfrac{4 + 2}{2} = 3$ (toutes deux strictement positives).\\n\\step{Retour à $x$} $e^x = 1 \\iff x = 0$ et $e^x = 3 \\iff x = \\ln 3$.\\n\\conclusion L'ensemble des solutions dans $\\mathbb{R}$ est $\\mathcal{S} = \\{0, \\ln 3\\}$.",
               "points": 0.5
             },
             {
@@ -35,7 +34,6 @@
               "content": "Résoudre dans $\\mathbb{R}$ l'inéquation : $e^{2x} - 4e^x + 3 \\leq 0$",
               "bareme": 0.5,
               "hint": "Utilisez les racines trouvées à la question précédente pour déterminer le signe du trinôme en $t = e^x$, puis encadrez $e^x$ avant de passer au logarithme.",
-              "correction": "\\method Factoriser le trinôme en $t = e^x$ à l'aide des racines de la question 1a.\\n\\step{Signe du trinôme} $t^2 - 4t + 3 = (t - 1)(t - 3) \\leq 0 \\iff 1 \\leq t \\leq 3$.\\n\\step{Passage au logarithme} $1 \\leq e^x \\leq 3 \\iff \\ln 1 \\leq x \\leq \\ln 3 \\iff 0 \\leq x \\leq \\ln 3$.\\n\\conclusion L'ensemble des solutions est $\\mathcal{S} = [0, \\ln 3]$.",
               "points": 0.5
             },
             {
@@ -43,7 +41,6 @@
               "content": "Calculer $\\lim_{x \\to 0} \\dfrac{e^{2x} - 4e^x + 3}{e^{2x} - 1}$",
               "bareme": 0.5,
               "hint": "La substitution directe donne une forme indéterminée. Factorisez le numérateur (grâce aux racines calculées) et le dénominateur (identité remarquable) pour lever l'indétermination.",
-              "correction": "\\method Lever la forme indéterminée $\\dfrac{0}{0}$ en factorisant par $(e^x - 1)$.\\n\\step{Factorisation} Pour $x \\neq 0$, $\\dfrac{e^{2x} - 4e^x + 3}{e^{2x} - 1} = \\dfrac{(e^x - 1)(e^x - 3)}{(e^x - 1)(e^x + 1)} = \\dfrac{e^x - 3}{e^x + 1}$.\\n\\step{Calcul de limite} Par continuité en $0$, $\\lim_{x \\to 0} \\dfrac{e^x - 3}{e^x + 1} = \\dfrac{1 - 3}{1 + 1} = -1$.\\n\\conclusion $\\lim_{x \\to 0} \\dfrac{e^{2x} - 4e^x + 3}{e^{2x} - 1} = -1$.",
               "points": 0.5
             }
           ]
@@ -53,7 +50,6 @@
           "content": "Montrer que l'équation $e^{2x} + e^x + 4x = 0$ admet une solution dans l'intervalle $[-1, 0]$",
           "bareme": 0.5,
           "hint": "Considérez la fonction $f(x) = e^{2x} + e^x + 4x$. Justifiez sa continuité et calculez $f(-1)$ et $f(0)$ pour vérifier les hypothèses du théorème des valeurs intermédiaires.",
-          "correction": "\\method Appliquer le théorème des valeurs intermédiaires à $\\varphi(x) = e^{2x} + e^x + 4x$ sur $[-1, 0]$.\\n\\step{Continuité} $\\varphi$ est continue sur $\\mathbb{R}$, donc sur $[-1, 0]$, comme somme de fonctions continues.\\n\\step{Images aux bornes} $\\varphi(0) = e^0 + e^0 + 0 = 2 > 0$ et $\\varphi(-1) = e^{-2} + e^{-1} - 4 < 0$ (car $e^{-2} < 1$ et $e^{-1} < 1$).\\n\\step{TVI} Comme $\\varphi(-1) \\cdot \\varphi(0) < 0$, il existe au moins un réel $c \\in ]-1, 0[$ tel que $\\varphi(c) = 0$.\\n\\conclusion L'équation $e^{2x} + e^x + 4x = 0$ admet au moins une solution dans $[-1, 0]$.",
           "points": 0.5
         }
       ]
@@ -72,7 +68,6 @@
           "content": "Calculer $u_1$",
           "bareme": 0.25,
           "hint": "Remplacez simplement $n$ par $0$ dans la relation de récurrence et utilisez la valeur de $u_0$ donnée.",
-          "correction": "\\method Substituer $n = 0$ dans la relation de récurrence.\\n\\step{Calcul} $u_1 = \\dfrac{u_0}{3 - 2u_0} = \\dfrac{\\frac{1}{2}}{3 - 2 \\times \\frac{1}{2}} = \\dfrac{\\frac{1}{2}}{2} = \\dfrac{1}{4}$.\\n\\conclusion $u_1 = \\dfrac{1}{4}$.",
           "points": 0.25
         },
         {
@@ -80,7 +75,6 @@
           "content": "Montrer par récurrence que pour tout $n$ de $\\mathbb{N}$ : $0 < u_n \\leq \\dfrac{1}{2}$",
           "bareme": 0.5,
           "hint": "Pour l'hérédité, montrez séparément que $u_{n+1} > 0$ et étudiez le signe de la différence $u_{n+1} - \\dfrac{1}{2}$ en utilisant l'hypothèse de récurrence.",
-          "correction": "\\method Raisonner par récurrence sur $n \\in \\mathbb{N}$.\\n\\step{Initialisation} Pour $n = 0$, $u_0 = \\dfrac{1}{2}$ vérifie bien $0 < u_0 \\leq \\dfrac{1}{2}$.\\n\\step{Hérédité} Soit $n \\in \\mathbb{N}$ tel que $0 < u_n \\leq \\dfrac{1}{2}$. Alors $2 \\leq 3 - 2u_n < 3$, donc $u_{n+1} = \\dfrac{u_n}{3 - 2u_n} > 0$. De plus, $u_{n+1} - \\dfrac{1}{2} = \\dfrac{2u_n - (3 - 2u_n)}{2(3 - 2u_n)} = \\dfrac{4u_n - 3}{2(3 - 2u_n)}$. Comme $u_n \\leq \\dfrac{1}{2}$, on a $4u_n - 3 \\leq -1 < 0$, d'où $u_{n+1} - \\dfrac{1}{2} < 0$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $0 < u_n \\leq \\dfrac{1}{2}$.",
           "points": 0.5
         },
         {
@@ -92,7 +86,6 @@
               "content": "Montrer que pour tout $n$ de $\\mathbb{N}$ : $\\dfrac{u_{n+1}}{u_n} \\leq \\dfrac{1}{2}$",
               "bareme": 0.5,
               "hint": "Remplacez $u_{n+1}$ par son expression et simplifiez la fraction par $u_n$ (justifié car $u_n > 0$). Majorez ensuite l'expression obtenue à l'aide de l'encadrement trouvé en question 2.",
-              "correction": "\\method Exprimer le quotient $\\dfrac{u_{n+1}}{u_n}$ et encadrer le dénominateur.\\n\\step{Expression} Puisque $u_n > 0$, $\\dfrac{u_{n+1}}{u_n} = \\dfrac{1}{3 - 2u_n}$.\\n\\step{Majoration} Comme $u_n \\leq \\dfrac{1}{2}$, on a $-2u_n \\geq -1$, soit $3 - 2u_n \\geq 2 > 0$. Par passage à l'inverse, $\\dfrac{1}{3 - 2u_n} \\leq \\dfrac{1}{2}$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $\\dfrac{u_{n+1}}{u_n} \\leq \\dfrac{1}{2}$.",
               "points": 0.5
             },
             {
@@ -100,7 +93,6 @@
               "content": "En déduire la monotonie de la suite $(u_n)$",
               "bareme": 0.5,
               "hint": "Puisque $u_n > 0$, l'inégalité $\\dfrac{u_{n+1}}{u_n} \\leq \\dfrac{1}{2} < 1$ vous permet de conclure directement sur le sens de variation de la suite.",
-              "correction": "\\method Comparer $u_{n+1}$ et $u_n$ à partir de $\\dfrac{u_{n+1}}{u_n} \\leq \\dfrac{1}{2}$.\\n\\step{Calcul} Pour tout $n \\in \\mathbb{N}$, $u_n > 0$ et $\\dfrac{u_{n+1}}{u_n} \\leq \\dfrac{1}{2} < 1$, donc $u_{n+1} \\leq \\dfrac{1}{2}u_n < u_n$.\\n\\conclusion La suite $(u_n)$ est strictement décroissante.",
               "points": 0.5
             }
           ]
@@ -114,7 +106,6 @@
               "content": "Montrer que pour tout $n$ de $\\mathbb{N} : 0 < u_n \\leq \\left(\\dfrac{1}{2}\\right)^{n+1}$ ; puis calculer la limite de la suite $(u_n)$",
               "bareme": 0.75,
               "hint": "Procédez par récurrence ou en multipliant membre à membre les inégalités obtenues en 3a de $0$ à $n-1$. Utilisez ensuite le théorème des gendarmes pour déterminer la limite.",
-              "correction": "\\method Démontrer l'encadrement par récurrence puis appliquer le théorème des gendarmes.\\n\\step{Récurrence} Pour $n = 0$, $0 < u_0 = \\dfrac{1}{2} \\leq \\left(\\dfrac{1}{2}\\right)^1$. Si $0 < u_n \\leq \\left(\\dfrac{1}{2}\\right)^{n+1}$, alors d'après 3a, $0 < u_{n+1} \\leq \\dfrac{1}{2}u_n \\leq \\left(\\dfrac{1}{2}\\right)^{n+2}$.\\n\\step{Limite} Comme $\\left|\\dfrac{1}{2}\\right| < 1$, $\\lim_{n \\to +\\infty} \\left(\\dfrac{1}{2}\\right)^{n+1} = 0$. D'après le théorème des gendarmes, $\\lim_{n \\to +\\infty} u_n = 0$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $0 < u_n \\leq \\left(\\dfrac{1}{2}\\right)^{n+1}$ et $\\lim_{n \\to +\\infty} u_n = 0$.",
               "points": 0.75
             },
             {
@@ -122,7 +113,6 @@
               "content": "On pose $v_n = \\ln(3 - 2u_n)$ pour tout $n$ de $\\mathbb{N}$, calculer $\\lim_{n \\to +\\infty} v_n$",
               "bareme": 0.5,
               "hint": "Substituez la limite de la suite $(u_n)$ dans l'expression de $v_n$, en invoquant la continuité de la fonction logarithme népérien au point obtenu.",
-              "correction": "\\method Utiliser la limite de $(u_n)$ et la continuité de $\\ln$ en $3$.\\n\\step{Calcul} $\\lim_{n \\to +\\infty} (3 - 2u_n) = 3 - 0 = 3 > 0$. La fonction $\\ln$ étant continue en $3$, $\\lim_{n \\to +\\infty} v_n = \\ln 3$.\\n\\conclusion $\\lim_{n \\to +\\infty} v_n = \\ln 3$.",
               "points": 0.5
             }
           ]
@@ -136,7 +126,6 @@
               "content": "Vérifier que pour tout $n$ de $\\mathbb{N}$ : $\\dfrac{1}{u_{n+1}} - 1 = 3\\left(\\dfrac{1}{u_n} - 1\\right)$",
               "bareme": 0.5,
               "hint": "Partez de l'expression de $\\dfrac{1}{u_{n+1}}$, remplacez par la définition inverse de la relation de récurrence, soustrayez 1, puis factorisez par 3.",
-              "correction": "\\method Calculer $\\dfrac{1}{u_{n+1}} - 1$ en inversant la relation de récurrence.\\n\\step{Calcul} Pour tout $n \\in \\mathbb{N}$, $\\dfrac{1}{u_{n+1}} - 1 = \\dfrac{3 - 2u_n}{u_n} - 1 = \\dfrac{3}{u_n} - 2 - 1 = \\dfrac{3}{u_n} - 3 = 3\\left(\\dfrac{1}{u_n} - 1\\right)$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $\\dfrac{1}{u_{n+1}} - 1 = 3\\left(\\dfrac{1}{u_n} - 1\\right)$.",
               "points": 0.5
             },
             {
@@ -144,7 +133,6 @@
               "content": "En déduire $u_n$ en fonction de $n$ pour tout $n$ de $\\mathbb{N}$.",
               "bareme": 0.5,
               "hint": "La question précédente prouve que la suite définie par $w_n = \\dfrac{1}{u_n} - 1$ est géométrique. Exprimez $w_n$ en fonction de $n$, puis déduisez-en $u_n$.",
-              "correction": "\\method Poser $w_n = \\dfrac{1}{u_n} - 1$.\\n\\step{Nature de $(w_n)$} D'après 5a, $w_{n+1} = 3w_n$, donc $(w_n)$ est une suite géométrique de raison $q = 3$ et de premier terme $w_0 = \\dfrac{1}{u_0} - 1 = 2 - 1 = 1$.\\n\\step{Expression explicite} Ainsi $w_n = 3^n$, d'où $\\dfrac{1}{u_n} = 3^n + 1$.\\n\\conclusion Pour tout $n \\in \\mathbb{N}$, $u_n = \\dfrac{1}{3^n + 1}$.",
               "points": 0.5
             }
           ]
@@ -165,7 +153,6 @@
           "content": "Résoudre dans l'ensemble $\\mathbb{C}$ des nombres complexes, l'équation : $z^2 - \\sqrt{3}z + 1 = 0$",
           "bareme": 0.75,
           "hint": "Calculez le discriminant $\\Delta$. S'il est négatif, l'équation admettra deux solutions complexes conjuguées.",
-          "correction": "\\method Calculer le discriminant de l'équation du second degré dans $\\mathbb{C}$.\\n\\step{Discriminant} $\\Delta = (-\\sqrt{3})^2 - 4(1)(1) = 3 - 4 = -1 = i^2 < 0$.\\n\\step{Racines} $z_1 = \\dfrac{\\sqrt{3} - i}{2}$ et $z_2 = \\overline{z_1} = \\dfrac{\\sqrt{3} + i}{2}$.\\n\\conclusion $\\mathcal{S} = \\left\\{\\dfrac{\\sqrt{3} - i}{2} \\; ; \\; \\dfrac{\\sqrt{3} + i}{2}\\right\\}$.",
           "points": 0.75
         },
         {
@@ -177,7 +164,6 @@
               "content": "Écrire $a$ sous forme algébrique.",
               "bareme": 0.25,
               "hint": "Développez l'exponentielle complexe en utilisant les valeurs usuelles de $\\cos(\\frac{\\pi}{6})$ et $\\sin(\\frac{\\pi}{6})$.",
-              "correction": "\\method Utiliser la formule d'Euler $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$.\\n\\step{Calcul} $a = \\cos\\left(\\dfrac{\\pi}{6}\\right) + i\\sin\\left(\\dfrac{\\pi}{6}\\right) = \\dfrac{\\sqrt{3}}{2} + \\dfrac{1}{2}i$.\\n\\conclusion $a = \\dfrac{\\sqrt{3}}{2} + \\dfrac{1}{2}i$.",
               "points": 0.25
             },
             {
@@ -185,7 +171,6 @@
               "content": "Vérifier que $\\bar{a}b = \\sqrt{3}$",
               "bareme": 0.5,
               "hint": "Déterminez le conjugué de l'affixe $a$ trouvée précédemment, multipliez-le par $b$ et développez le produit.",
-              "correction": "\\method Développer le produit $\\bar{a}b$ sous forme algébrique.\\n\\step{Calcul} $\\bar{a}b = \\left(\\dfrac{\\sqrt{3}}{2} - \\dfrac{1}{2}i\\right)\\left(\\dfrac{3}{2} + \\dfrac{\\sqrt{3}}{2}i\\right) = \\dfrac{3\\sqrt{3}}{4} + i\\dfrac{3}{4} - i\\dfrac{3}{4} + \\dfrac{\\sqrt{3}}{4} = \\dfrac{4\\sqrt{3}}{4} = \\sqrt{3}$.\\n\\conclusion $\\bar{a}b = \\sqrt{3}$.",
               "points": 0.5
             }
           ]
@@ -195,7 +180,6 @@
           "content": "Dans le plan complexe rapporté à un repère orthonormé direct $(O, \\overrightarrow{u}, \\overrightarrow{v})$, on considère les points $A, B$ et $C$ d'affixes respectives $a, b$ et $\\bar{a}$.\\nMontrer que le point $B$ est l'image du point $A$ par une homothétie $h$ de centre $O$ dont on déterminera le rapport.",
           "bareme": 0.5,
           "hint": "L'expression complexe d'une homothétie de centre $O$ est $z' = kz$. Utilisez le résultat de la question 2b et la propriété $a\\bar{a} = |a|^2 = 1$ pour exprimer $b$ en fonction de $a$.",
-          "correction": "\\method Exprimer $b$ en fonction de $a$ en multipliant $\\bar{a}b = \\sqrt{3}$ par $a$.\\n\\step{Calcul} Comme $|a| = |e^{i\\frac{\\pi}{6}}| = 1$, on a $a\\bar{a} = |a|^2 = 1$. En multipliant $\\bar{a}b = \\sqrt{3}$ par $a$, on obtient $b = \\sqrt{3}\\,a$.\\n\\step{Interprétation} On a $b - 0 = \\sqrt{3}(a - 0)$.\\n\\conclusion $B$ est l'image de $A$ par l'homothétie $h$ de centre $O$ et de rapport $\\sqrt{3}$.",
           "points": 0.5
         },
         {
@@ -207,7 +191,6 @@
               "content": "Écrire $z'$ en fonction de $z$ et $a$",
               "bareme": 0.25,
               "hint": "Appliquez la formule générale de la rotation : $z' - z_A = e^{i\\theta}(z - z_A)$. N'oubliez pas que $e^{i\\frac{\\pi}{2}} = i$.",
-              "correction": "\\method Appliquer l'écriture complexe d'une rotation de centre $A(a)$ et d'angle $\\dfrac{\\pi}{2}$.\\n\\step{Écriture complexe} $z' - a = e^{i\\frac{\\pi}{2}}(z - a) = i(z - a) \\implies z' = iz + a(1 - i)$.\\n\\conclusion $z' = iz + a(1 - i)$ (ou $z' = iz - ia + a$).",
               "points": 0.25
             },
             {
@@ -215,7 +198,6 @@
               "content": "Soit $d$ l'affixe du point $D$ image de $C$ par la rotation $R$, montrer que $d = a + 1$.",
               "bareme": 0.5,
               "hint": "Substituez $z$ par $c = \\bar{a}$ dans l'expression de la rotation trouvée en 4a. Remplacez $\\bar{a}$ par sa forme algébrique pour mener à bien le calcul.",
-              "correction": "\\method Remplacer $z$ par $\\bar{a}$ dans $z' = i(z - a) + a$.\\n\\step{Calcul} $d = i(\\bar{a} - a) + a$. Or $\\bar{a} - a = -2i\\operatorname{Im}(a) = -2i \\cdot \\dfrac{1}{2} = -i$.\\n\\step{Simplification} $d = i(-i) + a = 1 + a = a + 1$.\\n\\conclusion $d = a + 1$.",
               "points": 0.5
             },
             {
@@ -223,7 +205,6 @@
               "content": "Soit $I$ le point d'affixe le nombre $1$, montrer que $ADIO$ est un losange.",
               "bareme": 0.75,
               "hint": "Prouvez d'abord que $ADIO$ est un parallélogramme en vérifiant que les vecteurs $\\overrightarrow{AD}$ et $\\overrightarrow{OI}$ ont la même affixe. Concluez en montrant que deux côtés consécutifs (comme $OA$ et $OI$) ont la même longueur.",
-              "correction": "\\method Montrer que $ADIO$ est un parallélogramme ayant deux côtés consécutifs de même longueur.\\n\\step{Parallélogramme} $z_{\\overrightarrow{AD}} = d - a = 1 = 1 - 0 = z_{\\overrightarrow{OI}}$, donc $\\overrightarrow{AD} = \\overrightarrow{OI}$ et $ADIO$ est un parallélogramme.\\n\\step{Longueurs des côtés} $OA = |a| = 1$ et $OI = |1| = 1$, donc $OA = OI$.\\n\\conclusion $ADIO$ est un losange.",
               "points": 0.75
             }
           ]
@@ -237,7 +218,6 @@
               "content": "Vérifier que $d - b = \\dfrac{\\sqrt{3} - 1}{2}(1 - i)$ ; en déduire un argument du nombre $d - b$",
               "bareme": 0.5,
               "hint": "Soustrayez les formes algébriques de $b$ à $d$. Pour l'argument, remarquez que le coefficient $\\dfrac{\\sqrt{3} - 1}{2}$ est un réel strictement positif ; il n'affecte donc pas l'argument de $(1-i)$.",
-              "correction": "\\method Calculer $d - b$ sous forme algébrique puis factoriser.\\n\\step{Calcul algébrique} $d = a + 1 = \\dfrac{\\sqrt{3} + 2}{2} + \\dfrac{1}{2}i$, donc $d - b = \\left(\\dfrac{\\sqrt{3} + 2}{2} - \\dfrac{3}{2}\\right) + i\\left(\\dfrac{1}{2} - \\dfrac{\\sqrt{3}}{2}\\right) = \\dfrac{\\sqrt{3} - 1}{2} - i\\dfrac{\\sqrt{3} - 1}{2} = \\dfrac{\\sqrt{3} - 1}{2}(1 - i)$.\\n\\step{Argument} Comme $\\dfrac{\\sqrt{3} - 1}{2} > 0$, $\\arg(d - b) \\equiv \\arg(1 - i) \\equiv -\\dfrac{\\pi}{4}\\;[2\\pi]$.\\n\\conclusion $d - b = \\dfrac{\\sqrt{3} - 1}{2}(1 - i)$ et $\\arg(d - b) \\equiv -\\dfrac{\\pi}{4}\\;[2\\pi]$.",
               "points": 0.5
             },
             {
@@ -245,7 +225,6 @@
               "content": "Ecrire le nombre $1 - b$ sous forme trigonométrique.",
               "bareme": 0.5,
               "hint": "Déterminez la forme algébrique de $1-b$. Calculez son module, puis factorisez par ce module pour identifier l'angle associé.",
-              "correction": "\\method Calculer $1 - b$ sous forme algébrique puis identifier son module et un argument.\\n\\step{Forme algébrique} $1 - b = 1 - \\left(\\dfrac{3}{2} + i\\dfrac{\\sqrt{3}}{2}\\right) = -\\dfrac{1}{2} - i\\dfrac{\\sqrt{3}}{2}$.\\n\\step{Forme trigonométrique} $|1 - b| = \\sqrt{\\dfrac{1}{4} + \\dfrac{3}{4}} = 1$, et $\\cos\\theta = -\\dfrac{1}{2}$, $\\sin\\theta = -\\dfrac{\\sqrt{3}}{2}$, donc $\\theta \\equiv -\\dfrac{2\\pi}{3} \\equiv \\dfrac{4\\pi}{3}\\;[2\\pi]$.\\n\\conclusion $1 - b = \\cos\\left(\\dfrac{4\\pi}{3}\\right) + i\\sin\\left(\\dfrac{4\\pi}{3}\\right)$ (ou $e^{-i\\frac{2\\pi}{3}}$).",
               "points": 0.5
             },
             {
@@ -253,7 +232,6 @@
               "content": "Déduire une mesure de l'angle $(\\overrightarrow{BI}, \\overrightarrow{BD})$",
               "bareme": 0.5,
               "hint": "L'angle géométrique $(\\overrightarrow{BI}, \\overrightarrow{BD})$ correspond à l'argument du quotient $\\dfrac{d-b}{z_I-b}$. Utilisez la formule $\\arg\\left(\\frac{Z}{Z'}\\right) = \\arg(Z) - \\arg(Z')$ avec les résultats des questions 5a et 5b.",
-              "correction": "\\method Utiliser la relation $(\\overrightarrow{BI}, \\overrightarrow{BD}) \\equiv \\arg\\left(\\dfrac{d - b}{1 - b}\\right)\\;[2\\pi]$.\\n\\step{Calcul} $(\\overrightarrow{BI}, \\overrightarrow{BD}) \\equiv \\arg(d - b) - \\arg(1 - b) \\equiv -\\dfrac{\\pi}{4} - \\left(-\\dfrac{2\\pi}{3}\\right) \\equiv \\dfrac{-3\\pi + 8\\pi}{12} \\equiv \\dfrac{5\\pi}{12}\\;[2\\pi]$.\\n\\conclusion Une mesure de l'angle $(\\overrightarrow{BI}, \\overrightarrow{BD})$ est $\\dfrac{5\\pi}{12}$.",
               "points": 0.5
             }
           ]
@@ -274,7 +252,6 @@
           "content": "Montrer que $f$ est continue à droite au point 0.",
           "bareme": 0.5,
           "hint": "Déterminez la limite de $f(x)$ quand $x$ tend vers $0^+$ en utilisant la limite de référence $\\lim_{x \\to 0^+} x\\ln x = 0$ et vérifiez qu'elle coïncide avec $f(0)$.",
-          "correction": "\\method Calculer $\\lim_{x \\to 0^+} f(x)$ et comparer avec $f(0)$.\\n\\step{Calcul} $\\lim_{x \\to 0^+} (2x\\ln x - 2x) = 0$ car $\\lim_{x \\to 0^+} x\\ln x = 0$. Or $f(0) = 0$.\\n\\conclusion $\\lim_{x \\to 0^+} f(x) = f(0)$, donc $f$ est continue à droite en $0$.",
           "points": 0.5
         },
         {
@@ -286,7 +263,6 @@
               "content": "Calculer $\\lim_{x \\to +\\infty} f(x)$",
               "bareme": 0.5,
               "hint": "Factorisez l'expression de $f(x)$ par $2x$ pour lever l'indétermination de la forme $+\\infty - \\infty$.",
-              "correction": "\\method Factoriser par $2x$.\\n\\step{Calcul} Pour $x > 0$, $f(x) = 2x(\\ln x - 1)$. Comme $\\lim_{x \\to +\\infty} 2x = +\\infty$ et $\\lim_{x \\to +\\infty} (\\ln x - 1) = +\\infty$, on obtient $+\\infty$.\\n\\conclusion $\\lim_{x \\to +\\infty} f(x) = +\\infty$.",
               "points": 0.5
             },
             {
@@ -294,7 +270,6 @@
               "content": "Calculer $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$ puis interpréter géométriquement le résultat.",
               "bareme": 0.5,
               "hint": "Formez le quotient et simplifiez par $x$. La limite infinie obtenue met en évidence une branche parabolique dont vous préciserez la direction.",
-              "correction": "\\method Calculer $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x}$.\\n\\step{Calcul} $\\lim_{x \\to +\\infty} \\dfrac{f(x)}{x} = \\lim_{x \\to +\\infty} 2(\\ln x - 1) = +\\infty$.\\n\\conclusion $(C_f)$ admet une branche parabolique de direction l'axe des ordonnées $(Oy)$ au voisinage de $+\\infty$.",
               "points": 0.5
             }
           ]
@@ -308,7 +283,6 @@
               "content": "Calculer $\\lim_{x \\to 0^+} \\dfrac{f(x)}{x}$ et interpréter géométriquement le résultat.",
               "bareme": 0.5,
               "hint": "Le taux d'accroissement de $f$ en $0$ tend vers $-\\infty$. Déduisez-en la nature de la demi-tangente à l'origine de la courbe.",
-              "correction": "\\method Calculer le taux d'accroissement $\\lim_{x \\to 0^+} \\dfrac{f(x) - f(0)}{x - 0}$.\\n\\step{Calcul} $\\lim_{x \\to 0^+} \\dfrac{f(x)}{x} = \\lim_{x \\to 0^+} 2(\\ln x - 1) = -\\infty$.\\n\\conclusion $f$ n'est pas dérivable à droite en $0$, et $(C_f)$ admet à l'origine $O$ une demi-tangente verticale dirigée vers le bas.",
               "points": 0.5
             },
             {
@@ -316,7 +290,6 @@
               "content": "Calculer $f'(x)$ pour tout $x$ de $]0, +\\infty[$",
               "bareme": 0.5,
               "hint": "Appliquez la formule de dérivation du produit pour le terme $2x\\ln x$, et n'oubliez pas la dérivée de $-2x$.",
-              "correction": "\\method Dériver $f$ sur $]0, +\\infty[$ comme somme et produit de fonctions dérivables.\\n\\step{Calcul} Pour tout $x > 0$, $f'(x) = 2\\ln x + 2x \\cdot \\dfrac{1}{x} - 2 = 2\\ln x + 2 - 2 = 2\\ln x$.\\n\\conclusion Pour tout $x \\in ]0, +\\infty[$, $f'(x) = 2\\ln x$.",
               "points": 0.5
             },
             {
@@ -324,7 +297,6 @@
               "content": "Dresser le tableau de variations de la fonction $f$ sur $[0, +\\infty[$",
               "bareme": 0.5,
               "hint": "L'expression de $f'(x)$ est proportionnelle à $\\ln x$. Déduisez-en son signe sur $]0, 1]$ et sur $[1, +\\infty[$, puis reportez les limites et la valeur minimale $f(1)$.",
-              "correction": "\\method Étudier le signe de $f'(x) = 2\\ln x$ sur $]0, +\\infty[$.\\n\\step{Signe de $f'$} $f'(x) = 0 \\iff x = 1$. On a $f'(x) < 0$ sur $]0, 1[$ et $f'(x) > 0$ sur $]1, +\\infty[$.\\n\\step{Tableau de variations} Avec $f(0) = 0$ et $f(1) = -2$ :\\n$$\\begin{array}{|c|lcccr|}\\hline x & 0 & & 1 & & +\\infty \\\\ \\hline f'(x) & \\Vert & - & 0 & + & \\\\ \\hline f(x) & 0 & \\searrow & -2 & \\nearrow & +\\infty \\\\ \\hline \\end{array}$$\\n\\conclusion $f$ est décroissante sur $[0, 1]$ et croissante sur $[1, +\\infty[$.",
               "points": 0.5
             }
           ]
@@ -338,7 +310,6 @@
               "content": "Résoudre dans l'intervalle $]0, +\\infty[$ les équations $f(x) = 0$ et $f(x) = x$.",
               "bareme": 1,
               "hint": "Mettez $x$ en facteur dans les deux équations. Puisque $x > 0$, l'annulation ne peut provenir que du facteur impliquant le logarithme. Isolez ensuite $\\ln x$ et passez à l'exponentielle.",
-              "correction": "\\method Factoriser par $x > 0$ dans chaque équation.\\n\\step{Équation $f(x) = 0$} $2x(\\ln x - 1) = 0 \\iff \\ln x = 1 \\iff x = e$.\\n\\step{Équation $f(x) = x$} $2x\\ln x - 2x = x \\iff x(2\\ln x - 3) = 0 \\iff \\ln x = \\dfrac{3}{2} \\iff x = e^{\\frac{3}{2}}$.\\n\\conclusion $\\mathcal{S}_{f(x)=0} = \\{e\\}$ et $\\mathcal{S}_{f(x)=x} = \\left\\{e^{\\frac{3}{2}}\\right\\}$.",
               "points": 1
             },
             {
@@ -346,7 +317,6 @@
               "content": "Construire la courbe $(C_f)$ dans le repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$ (on prend : $e^{\\frac{3}{2}} \\simeq 4,5$)",
               "bareme": 1,
               "hint": "Indiquez la demi-tangente verticale en $0$, marquez le point minimum $(1, -2)$, placez les points d'intersection avec l'axe $(Ox)$ et la droite $y=x$, puis tracez la branche parabolique de direction $(Oy)$.",
-              "correction": "\\method Rassembler les éléments caractéristiques pour tracer $(C_f)$.\\n\\step{Éléments graphiques} Demi-tangente verticale dirigée vers le bas en $O(0,0)$, tangente horizontale au minimum $(1, -2)$, intersection avec $(Ox)$ en $(e, 0) \\approx (2,7\\,; 0)$, intersection avec $y=x$ en $(e^{3/2}, e^{3/2}) \\approx (4,5\\,; 4,5)$, et branche parabolique de direction $(Oy)$ en $+\\infty$.\\n\\conclusion Le tracé de $(C_f)$ décroît de $(0,0)$ à $(1,-2)$ puis croît vers $+\\infty$ en coupant $(Ox)$ en $e$.",
               "points": 1
             }
           ]
@@ -360,7 +330,6 @@
               "content": "En utilisant une intégration par parties, montrer que $\\displaystyle\\int_1^e x\\ln x \\,dx = \\dfrac{1 + e^2}{4}$",
               "bareme": 0.5,
               "hint": "Posez $u(x) = \\ln x$ et $v'(x) = x$. L'intégrale résiduelle $\\int u'v$ sera un polynôme simple à évaluer.",
-              "correction": "\\method Poser $u(x) = \\ln x$ et $v'(x) = x$, d'où $u'(x) = \\dfrac{1}{x}$ et $v(x) = \\dfrac{x^2}{2}$.\\n\\step{IPP} $\\displaystyle\\int_1^e x\\ln x\\,dx = \\left[\\dfrac{x^2}{2}\\ln x\\right]_1^e - \\int_1^e \\dfrac{x}{2}\\,dx = \\dfrac{e^2}{2} - \\left[\\dfrac{x^2}{4}\\right]_1^e = \\dfrac{e^2}{2} - \\dfrac{e^2 - 1}{4} = \\dfrac{1 + e^2}{4}$.\\n\\conclusion $\\displaystyle\\int_1^e x\\ln x\\,dx = \\dfrac{1 + e^2}{4}$.",
               "points": 0.5
             },
             {
@@ -368,7 +337,6 @@
               "content": "En déduire : $\\displaystyle\\int_1^e f(x)\\,dx$",
               "bareme": 0.5,
               "hint": "Séparez l'intégrale en deux parties par linéarité : $2 \\int_1^e x\\ln x \\,dx - \\int_1^e 2x \\,dx$. Substituez le résultat trouvé à la question précédente.",
-              "correction": "\\method Utiliser la linéarité de l'intégrale et le résultat de 5a.\\n\\step{Calcul} $\\displaystyle\\int_1^e f(x)\\,dx = 2\\int_1^e x\\ln x\\,dx - \\int_1^e 2x\\,dx = 2\\left(\\dfrac{1 + e^2}{4}\\right) - \\left[x^2\\right]_1^e = \\dfrac{1 + e^2}{2} - (e^2 - 1) = \\dfrac{3 - e^2}{2}$.\\n\\conclusion $\\displaystyle\\int_1^e f(x)\\,dx = \\dfrac{3 - e^2}{2}$.",
               "points": 0.5
             }
           ]
@@ -382,7 +350,6 @@
               "content": "Déterminer le minimum de $f$ sur $]0, +\\infty[$",
               "bareme": 0.25,
               "hint": "Identifiez l'abscisse où la dérivée s'annule en changeant de signe dans le tableau de variations, puis donnez l'ordonnée correspondante.",
-              "correction": "\\method Lire le tableau de variations de $f$ sur $]0, +\\infty[$.\\n\\step{Analyse} $f$ est décroissante sur $]0, 1]$ et croissante sur $[1, +\\infty[$.\\n\\conclusion Le minimum absolu de $f$ sur $]0, +\\infty[$ est $f(1) = -2$ (atteint en $x = 1$).",
               "points": 0.25
             },
             {
@@ -390,7 +357,6 @@
               "content": "En déduire que pour tout $x$ de $]0, +\\infty[$, $\\ln x \\geq \\dfrac{x-1}{x}$",
               "bareme": 0.5,
               "hint": "L'existence d'un minimum permet d'écrire $f(x) \\geq -2$ pour tout $x > 0$. Remplacez $f(x)$ par son expression, divisez l'inégalité par $2x$ (strictement positif), et isolez $\\ln x$.",
-              "correction": "\\method Traduire le minimum $f(x) \\geq -2$ pour tout $x > 0$.\\n\\step{Transformation} $2x\\ln x - 2x \\geq -2 \\iff 2x(\\ln x - 1) \\geq -2$. En divisant par $2x > 0$ : $\\ln x - 1 \\geq -\\dfrac{1}{x} \\iff \\ln x \\geq 1 - \\dfrac{1}{x} = \\dfrac{x - 1}{x}$.\\n\\conclusion Pour tout $x \\in ]0, +\\infty[$, $\\ln x \\geq \\dfrac{x - 1}{x}$.",
               "points": 0.5
             }
           ]
@@ -404,7 +370,6 @@
               "content": "Montrer que la fonction $g$ admet une fonction réciproque $g^{-1}$ définie sur un intervalle $J$ qu'on déterminera.",
               "bareme": 0.5,
               "hint": "Argumentez que la fonction $g$ est continue et strictement croissante sur l'intervalle restreint $[1, +\\infty[$. Déterminez $J = g([1, +\\infty[)$.",
-              "correction": "\\method Appliquer le théorème de la bijection sur $[1, +\\infty[$.\\n\\step{Hypothèses} $g$ est continue et strictement croissante sur $[1, +\\infty[$.\\n\\step{Intervalle image} $J = g([1, +\\infty[) = \\left[f(1), \\lim_{x \\to +\\infty} f(x)\\right[ = [-2, +\\infty[$.\\n\\conclusion $g$ admet une fonction réciproque $g^{-1}$ définie sur $J = [-2, +\\infty[$.",
               "points": 0.5
             },
             {
@@ -412,7 +377,6 @@
               "content": "Construire dans le même repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$ la courbe représentative de la fonction $g^{-1}$",
               "bareme": 0.5,
               "hint": "Appliquez une symétrie axiale par rapport à la première bissectrice (la droite $y = x$) uniquement sur la portion de la courbe $(C_f)$ qui correspond aux abscisses $x \\geq 1$.",
-              "correction": "\\method Utiliser la symétrie par rapport à la première bissectrice $(D) : y = x$.\\n\\step{Tracé} La courbe $(C_{g^{-1}})$ est le symétrique de la partie de $(C_f)$ correspondant à $x \\in [1, +\\infty[$ par rapport à la droite d'équation $y = x$ (elle part du point $(-2, 1)$ avec une tangente verticale et passe par $(0, e)$ et $(e^{3/2}, e^{3/2})$).\\n\\conclusion $(C_{g^{-1}})$ se déduit de $(C_g)$ par symétrie orthogonale d'axe $y = x$.",
               "points": 0.5
             }
           ]
@@ -426,7 +390,6 @@
               "content": "Étudier la continuité de $h$ au point $0$",
               "bareme": 0.5,
               "hint": "Calculez $\\lim_{x \\to 0^-} h(x)$ et $\\lim_{x \\to 0^+} h(x)$ (cette dernière équivaut à la limite de $f$ trouvée en Q1). Vérifiez qu'elles sont toutes deux égales à $h(0)$.",
-              "correction": "\\method Comparer les limites à gauche et à droite en $0$ à $h(0) = 0$.\\n\\step{Limites} $\\lim_{x \\to 0^-} h(x) = \\lim_{x \\to 0^-} (x^3 + 3x) = 0 = h(0)$, et d'après Q1, $\\lim_{x \\to 0^+} h(x) = \\lim_{x \\to 0^+} f(x) = 0 = h(0)$.\\n\\conclusion $h$ est continue au point $0$.",
               "points": 0.5
             },
             {
@@ -434,7 +397,6 @@
               "content": "Étudier la dérivabilité de la fonction $h$ à gauche au point $0$ puis interpréter géométriquement le résultat.",
               "bareme": 0.5,
               "hint": "Calculez le taux d'accroissement $\\lim_{x \\to 0^-} \\dfrac{h(x) - h(0)}{x}$. Le résultat, qui sera fini, représente le coefficient directeur de la demi-tangente à gauche en $0$.",
-              "correction": "\\method Calculer $\\lim_{x \\to 0^-} \\dfrac{h(x) - h(0)}{x - 0}$.\\n\\step{Calcul} $\\lim_{x \\to 0^-} \\dfrac{x^3 + 3x}{x} = \\lim_{x \\to 0^-} (x^2 + 3) = 3 \\in \\mathbb{R}$.\\n\\conclusion $h$ est dérivable à gauche en $0$ avec $h'_g(0) = 3$, et $(C_h)$ admet à gauche en $O(0,0)$ une demi-tangente d'équation $y = 3x$.",
               "points": 0.5
             },
             {
@@ -442,7 +404,6 @@
               "content": "La fonction $h$ est-elle dérivable au point $0$ ? justifier.",
               "bareme": 0.25,
               "hint": "Rappelez-vous le résultat de la limite du taux d'accroissement à droite en $0$ calculé à la question 3a pour la fonction $f$. Concluez en comparant avec le résultat de la question précédente.",
-              "correction": "\\method Vérifier la dérivabilité à droite en $0$ d'après 3a.\\n\\step{Comparaison} Pour $x > 0$, $\\lim_{x \\to 0^+} \\dfrac{h(x) - h(0)}{x} = \\lim_{x \\to 0^+} \\dfrac{f(x)}{x} = -\\infty$, donc $h$ n'est pas dérivable à droite en $0$.\\n\\conclusion La fonction $h$ n'est pas dérivable au point $0$.",
               "points": 0.25
             }
           ]

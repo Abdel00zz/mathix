@@ -521,7 +521,7 @@ fn render_learn_tab(
                             "si u",
                             "",
                             if is_ar { "فتح" } else { "Ouvrir" },
-                            if is_ar { "سلسلة مصححة · مجاني" } else { "Série corrigée · Offert" }.into(),
+                            if is_ar { "سلسلة تمارين · مجاني" } else { "Série d’exercices · Offert" }.into(),
                         )
                     };
                     steps_html.push_str(&format!(
@@ -541,7 +541,7 @@ fn render_learn_tab(
                 let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
                     ("d", "si u d", "d", if is_ar { "متابعة" } else { "Continuer" }, if is_ar { format!("{ex_done} منجز") } else { format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" }) })
                 } else {
-                    ("", "si u", "", if is_ar { "فتح" } else { "Ouvrir" }, if is_ar { "سلسلة مصححة" } else { "Série corrigée" }.into())
+                    ("", "si u", "", if is_ar { "فتح" } else { "Ouvrir" }, if is_ar { "سلسلة تمارين" } else { "Série d’exercices" }.into())
                 };
                 steps_html.push_str(&format!(
                     r##"<li class="stp" data-state="{st_attr}">
@@ -1130,6 +1130,153 @@ pub fn exercise_matches_theme(ex: &Value, theme_id: &str) -> bool {
         .unwrap_or(false)
 }
 
+/// Un exercice d'examen rattaché à un thème : une ligne de la vue « Thèmes ».
+#[derive(Debug, Clone, PartialEq)]
+pub struct ThemeExercise {
+    pub path: String,
+    /// Identifiant du sujet (clé de progression « exam-{id} »).
+    pub exam_id: String,
+    pub year: String,
+    pub session: String,
+    pub ex_id: String,
+    pub number: u64,
+    /// Vrai quand le thème est le thème principal de l'exercice (sinon : partie d'un problème).
+    pub primary: bool,
+}
+
+/// Exercices d'examens du thème, dans l'ordre pédagogique : d'abord ceux dont c'est le thème
+/// principal, puis ceux où il n'est qu'une partie d'un problème ; chaque groupe du plus récent
+/// au plus ancien. Le second élément compte les sujets pas encore chargés.
+pub fn theme_exercises(
+    exams_doc: Option<&Value>,
+    exam_docs: &BTreeMap<String, Value>,
+    theme_id: &str,
+) -> (Vec<ThemeExercise>, usize) {
+    let mut primary = Vec::new();
+    let mut partial = Vec::new();
+    let mut missing = 0usize;
+    if theme_id.is_empty() {
+        return (primary, missing);
+    }
+    for ex in sorted_exams_list(exams_doc) {
+        let Some(path) = ex.get("path").and_then(Value::as_str).filter(|p| !p.is_empty()) else {
+            continue;
+        };
+        let Some(doc) = exam_docs.get(canonical_doc_key(path)) else {
+            missing += 1;
+            continue;
+        };
+        let year = ex.get("year").and_then(Value::as_u64).map(|y| y.to_string()).unwrap_or_default();
+        let session = exam_session_label(&ex);
+        if let Some(exs) = doc.get("exercises").and_then(Value::as_array) {
+            for (k, e) in exs.iter().enumerate() {
+                if !exercise_matches_theme(e, theme_id) {
+                    continue;
+                }
+                let item = ThemeExercise {
+                    path: path.to_string(),
+                    exam_id: doc.get("id").and_then(Value::as_str).unwrap_or("exam").to_string(),
+                    year: year.clone(),
+                    session: session.clone(),
+                    ex_id: e.get("id").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("ex{}", k + 1)),
+                    number: e.get("number").and_then(Value::as_u64).unwrap_or((k + 1) as u64),
+                    primary: e.get("theme").and_then(Value::as_str) == Some(theme_id),
+                };
+                if item.primary { primary.push(item) } else { partial.push(item) }
+            }
+        }
+    }
+    primary.extend(partial);
+    (primary, missing)
+}
+
+/// Libellé court de la session : « Session normale », « Session rattrapage ».
+pub fn exam_session_label(ex: &Value) -> String {
+    let session = ex.get("session").and_then(Value::as_str).unwrap_or("");
+    if session.is_empty() {
+        return ex.get("title").and_then(Value::as_str).unwrap_or("National").to_string();
+    }
+    let lower = session.to_lowercase();
+    if lower.starts_with("session") { capitalize_word(&lower) } else { format!("Session {lower}") }
+}
+
+/// Lien vers un exercice d'examen ouvert en mode thème.
+pub fn exam_theme_href(class_id: &str, path: &str, theme_id: &str, ex_id: &str) -> String {
+    format!(
+        "#/eleve/{}/examen/{}?theme={}&ex={}",
+        esc_attr(class_id),
+        esc_attr(path),
+        url_encode(theme_id),
+        url_encode(ex_id)
+    )
+}
+
+/// Nom affiché d'un thème d'examen (« Suites Numériques »), à défaut l'identifiant mis en forme.
+pub fn exam_theme_name(exams_doc: Option<&Value>, theme_id: &str) -> String {
+    exams_doc
+        .and_then(|d| d.get("themes"))
+        .and_then(Value::as_array)
+        .and_then(|arr| arr.iter().find(|t| t.get("id").and_then(Value::as_str) == Some(theme_id)))
+        .and_then(|t| t.get("name").and_then(Value::as_str))
+        .map(str::to_string)
+        .unwrap_or_else(|| capitalize_word(&theme_id.replace('-', " ")))
+}
+
+fn render_theme_exercise_rows(
+    class_id: &str,
+    exams_doc: Option<&Value>,
+    exam_docs: &BTreeMap<String, Value>,
+    theme_id: &str,
+) -> String {
+    let (items, missing) = theme_exercises(exams_doc, exam_docs, theme_id);
+    if items.is_empty() {
+        return if missing > 0 {
+            r##"<div class="empty"><div>Chargement des exercices…</div></div>"##.into()
+        } else {
+            r##"<div class="empty"><div>Aucun exercice d’examen pour ce thème.</div></div>"##.into()
+        };
+    }
+    let both_groups = items.iter().any(|i| i.primary) && items.iter().any(|i| !i.primary);
+    let mut out = String::new();
+    let mut rows = String::new();
+    let mut cur_group: Option<bool> = None;
+    for it in &items {
+        if both_groups && cur_group != Some(it.primary) {
+            if !rows.is_empty() {
+                out.push_str(&format!(r##"<ul class="clean-lst">{rows}</ul>"##));
+                rows.clear();
+            }
+            let hd = if it.primary { "Exercices du thème" } else { "Dans un problème" };
+            out.push_str(&format!(r##"<div class="cc-sec-hd">{hd}</div>"##));
+            cur_group = Some(it.primary);
+        }
+        let yr_html = if it.year.is_empty() {
+            String::new()
+        } else {
+            format!(r##"<span class="idx-yr">{}</span>"##, esc(&it.year))
+        };
+        rows.push_str(&format!(
+            r##"<li>
+              <a class="clean-it idx-row" href="{href}">
+                {yr_html}
+                <span class="clean-it__t">{sess}</span>
+                <span class="idx-meta">Exercice {num}</span>
+                <span class="clean-it__ch">{chev}</span>
+              </a>
+            </li>"##,
+            href = exam_theme_href(class_id, &it.path, theme_id, &it.ex_id),
+            sess = esc(&it.session),
+            num = it.number,
+            chev = icon("chevron-right", 14, ""),
+        ));
+    }
+    out.push_str(&format!(r##"<ul class="clean-lst">{rows}</ul>"##));
+    if missing > 0 {
+        out.push_str(r##"<p class="body-muted" style="font-size:12px">Chargement des autres sujets…</p>"##);
+    }
+    out
+}
+
 fn collect_loaded_exams<'a>(
     exams_doc: Option<&'a Value>,
     exam_docs: &'a BTreeMap<String, Value>,
@@ -1265,29 +1412,15 @@ pub fn render_exams_subbar(
             let (total_exams, loaded_exams) = collect_loaded_exams(exams_doc, exam_docs);
             let all_loaded = total_exams > 0 && loaded_exams.len() == total_exams;
             let act_ethm = data_action(Action::ExamTheme);
-            let mut chips = if all_loaded {
-                format!(
-                    r##"<button type="button" class="flt-chip" {act_ethm} data-theme="" aria-pressed="{sel}">Tous <em class="flt-cnt">{total_exams}</em></button>"##,
-                    sel = st.exam_theme.is_empty(),
-                )
-            } else {
-                format!(
-                    r##"<button type="button" class="flt-chip" {act_ethm} data-theme="" aria-pressed="{sel}">Tous</button>"##,
-                    sel = st.exam_theme.is_empty(),
-                )
-            };
+            let mut chips = format!(
+                r##"<button type="button" class="flt-chip" {act_ethm} data-theme="" aria-pressed="{sel}">Tous</button>"##,
+                sel = st.exam_theme.is_empty(),
+            );
             for (tid, tname) in &themes {
+                // Compteur en exercices (ce que la liste affiche), une fois tous les sujets chargés.
                 let cnt_html = if all_loaded {
-                    let cnt = loaded_exams
-                        .iter()
-                        .filter(|doc| {
-                            doc.get("exercises")
-                                .and_then(Value::as_array)
-                                .map(|exs| exs.iter().any(|e| exercise_matches_theme(e, tid)))
-                                .unwrap_or(false)
-                        })
-                        .count();
-                    format!(r##" <em class="flt-cnt">{cnt}</em>"##)
+                    let cnt = theme_exercises(exams_doc, exam_docs, tid).0.len();
+                    format!(r##" <em class="flt-cnt" title="{cnt} exercice{pl}">{cnt}</em>"##, pl = if cnt > 1 { "s" } else { "" })
                 } else {
                     String::new()
                 };
@@ -1381,56 +1514,7 @@ fn render_exam_row(
         return None;
     }
 
-    let mut theme_match_lbl = String::new();
-    let active_theme = if st.exam_filter == "themes" { st.exam_theme.as_str() } else { "" };
-    if !active_theme.is_empty() {
-        if let Some(d) = doc {
-            let matching: Vec<&Value> = d
-                .get("exercises")
-                .and_then(Value::as_array)
-                .map(|exs| {
-                    exs.iter()
-                        .filter(|e| exercise_matches_theme(e, active_theme))
-                        .collect()
-                })
-                .unwrap_or_default();
-            if matching.is_empty() {
-                return None;
-            }
-            if matching.len() == 1 {
-                let e = matching[0];
-                let num = e.get("number").and_then(Value::as_u64).unwrap_or(1);
-                let topic = e.get("topic").and_then(Value::as_str).unwrap_or("").trim();
-                let pts = e
-                    .get("points")
-                    .and_then(Value::as_f64)
-                    .filter(|&p| p > 0.0)
-                    .map(|p| format!("{p} pts"))
-                    .unwrap_or_default();
-                let mut parts = vec![format!("Ex. {num}")];
-                if !pts.is_empty() {
-                    parts.push(pts);
-                }
-                if !topic.is_empty() {
-                    parts.push(topic.to_string());
-                }
-                theme_match_lbl = parts.join(" · ");
-            } else {
-                theme_match_lbl = format!("{} ex.", matching.len());
-            }
-        }
-    }
-
-    let sess_lbl = if !session.is_empty() {
-        let lower = session.to_lowercase();
-        if lower.starts_with("session") {
-            capitalize_word(&lower)
-        } else {
-            format!("Session {lower}")
-        }
-    } else {
-        ex.get("title").and_then(Value::as_str).unwrap_or("National").to_string()
-    };
+    let sess_lbl = exam_session_label(ex);
 
     let head_title = if sim_mode {
         format!("Simulation · {}", esc(&sess_lbl))
@@ -1446,9 +1530,7 @@ fn render_exam_row(
     } else {
         String::new()
     };
-    let ex_lbl = if !theme_match_lbl.is_empty() {
-        theme_match_lbl
-    } else if ex_count > 0 {
+    let ex_lbl = if ex_count > 0 {
         format!("{ex_count} ex.")
     } else {
         String::new()
@@ -1470,16 +1552,7 @@ fn render_exam_row(
         String::new()
     };
 
-    let href = if active_theme.is_empty() {
-        format!("#/eleve/{}/examen/{}", esc_attr(class_id), esc_attr(path))
-    } else {
-        format!(
-            "#/eleve/{}/examen/{}?theme={}",
-            esc_attr(class_id),
-            esc_attr(path),
-            url_encode(active_theme)
-        )
-    };
+    let href = format!("#/eleve/{}/examen/{}", esc_attr(class_id), esc_attr(path));
 
     Some(format!(
         r##"<li>
@@ -1503,6 +1576,10 @@ pub fn render_exams_results(
     let list = sorted_exams_list(exams_doc);
     if list.is_empty() {
         return format!(r##"<div class="empty">{}<div>Aucun examen publié.</div></div>"##, icon("file", 22, ""));
+    }
+
+    if st.exam_filter == "themes" && !st.exam_theme.is_empty() {
+        return render_theme_exercise_rows(class_id, exams_doc, exam_docs, &st.exam_theme);
     }
 
     if st.exam_filter == "year" && st.exam_year.is_empty() {
@@ -2470,9 +2547,10 @@ mod tests {
         };
         let sub = render_exams_subbar(Some(&index), &docs, &st);
         assert!(sub.contains(r#"data-theme="suites-numeriques""#));
-        assert!(sub.contains(r#"<em class="flt-cnt">1</em>"#));
+        assert!(sub.contains(r#"<em class="flt-cnt" title="1 exercice">1</em>"#));
         let res = render_exams_results("2eme-bac-sc-ex", Some(&index), &docs, &st);
-        assert!(res.contains("Ex. 4 · 11 pts · Fonction et suite"));
-        assert!(res.contains("?theme=suites-numeriques"));
+        assert!(res.contains("Exercice 4"));
+        assert!(!res.contains("11 pts") && !res.contains("Fonction et suite"), "no title nor barème in the list: {res}");
+        assert!(res.contains("?theme=suites-numeriques&ex=ex4"));
     }
 }

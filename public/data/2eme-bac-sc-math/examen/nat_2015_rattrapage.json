@@ -32,16 +32,14 @@
               "content": "Montrer que $*$ est commutative dans $\\mathbb{R}$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez la commutativité de $+$ et de $\\times$ dans $\\mathbb{R}$ pour comparer $x * y$ et $y * x$.",
-              "correction": "\\method Vérifier la symétrie de l'expression $x * y$ en $x$ et $y$.\n\\step{Pour tous $(x, y) \\in \\mathbb{R}^2$, $y * x = y + x - e^{yx} + 1 = x + y - e^{xy} + 1 = x * y$.}\n\\conclusion La loi $*$ est commutative dans $\\mathbb{R}$."
+              "hint": "Utilisez la commutativité de $+$ et de $\\times$ dans $\\mathbb{R}$ pour comparer $x * y$ et $y * x$."
             },
             {
               "id": "qa1b",
               "content": "Montrer que $*$ admet un élément neutre qu'on déterminera.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Testez $e = 0$ dans $x * e = x$ (et vérifiez à gauche par commutativité).",
-              "correction": "\\method Chercher $e \\in \\mathbb{R}$ tel que $x * e = x$ pour tout $x \\in \\mathbb{R}$.\n\\step{Si $e$ est neutre, alors $0 * e = 0 \\implies e - e^0 + 1 = 0 \\implies e = 0$.}\n\\step{Réciproquement, pour tout $x \\in \\mathbb{R}$, $x * 0 = x + 0 - e^0 + 1 = x$, et par commutativité $0 * x = x$.}\n\\conclusion La loi $*$ admet $e = 0$ pour élément neutre dans $\\mathbb{R}$."
+              "hint": "Testez $e = 0$ dans $x * e = x$ (et vérifiez à gauche par commutativité)."
             }
           ]
         },
@@ -50,8 +48,7 @@
           "content": "Sachant que $(E) : 3 + x - e^{2x} = 0$ admet deux solutions distinctes $a$ et $b$ dans $\\mathbb{R}$, montrer que $*$ n'est pas associative.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Remarquez que $x * 2 = x + 2 - e^{2x} + 1 = 3 + x - e^{2x}$, donc $a * 2 = 0$ et $2 * b = 0$ ; comparez alors $(a * 2) * b$ et $a * (2 * b)$.",
-          "correction": "\\method Exhiber un contre-exemple à l'associativité à l'aide des solutions $a$ et $b$ de $(E)$.\n\\step{Pour toute solution $x$ de $(E)$, $x * 2 = 2 * x = 3 + x - e^{2x} = 0$. En particulier, $a * 2 = 0$ et $2 * b = 0$.}\n\\step{On calcule $(a * 2) * b = 0 * b = b$, tandis que $a * (2 * b) = a * 0 = a$.}\n\\step{Comme $a \\neq b$, on a $(a * 2) * b \\neq a * (2 * b)$.}\n\\conclusion La loi $*$ n'est pas associative sur $\\mathbb{R}$."
+          "hint": "Remarquez que $x * 2 = x + 2 - e^{2x} + 1 = 3 + x - e^{2x}$, donc $a * 2 = 0$ et $2 * b = 0$ ; comparez alors $(a * 2) * b$ et $a * (2 * b)$."
         },
         {
           "id": "part2",
@@ -64,16 +61,14 @@
           "content": "Montrer que $F$ est un sous-espace vectoriel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Écrivez $M(x, y) = x I + y J$ où $I = M(1, 0)$ et $J = M(0, 1)$, ou vérifiez la stabilité par combinaison linéaire.",
-          "correction": "\\method Utiliser la caractérisation des sous-espaces vectoriels (ou l'espace engendré $\\operatorname{Vect}(I, J)$).\n\\step{$M(0, 0) = 0_{\\mathcal{M}_2(\\mathbb{R})} \\in F$, donc $F \\neq \\emptyset$.}\n\\step{Pour tous $\\alpha, \\beta \\in \\mathbb{R}$ et $(x, y), (x', y') \\in \\mathbb{R}^2$, $\\alpha M(x, y) + \\beta M(x', y') = M(\\alpha x + \\beta x',\\; \\alpha y + \\beta y') \\in F$.}\n\\conclusion $F$ est un sous-espace vectoriel de $(\\mathcal{M}_2(\\mathbb{R}), +, \\cdot)$."
+          "hint": "Écrivez $M(x, y) = x I + y J$ où $I = M(1, 0)$ et $J = M(0, 1)$, ou vérifiez la stabilité par combinaison linéaire."
         },
         {
           "id": "qb2",
           "content": "Montrer que $F$ est une partie stable de $(\\mathcal{M}_2(\\mathbb{R}), \\times)$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Calculez $M(x, y) \\times M(x', y')$ et vérifiez qu'on obtient $M(xx' - yy',\\; xy' + yx')$.",
-          "correction": "\\method Calculer le produit de deux matrices quelconques de $F$.\n\\step{Pour tous $(x, y), (x', y') \\in \\mathbb{R}^2$, $M(x, y) \\times M(x', y') = \\begin{pmatrix} x & -2y \\\\ \\frac{y}{2} & x \\end{pmatrix}\\begin{pmatrix} x' & -2y' \\\\ \\frac{y'}{2} & x' \\end{pmatrix} = \\begin{pmatrix} xx' - yy' & -2(xy' + yx') \\\\ \\frac{xy' + yx'}{2} & xx' - yy' \\end{pmatrix} = M(xx' - yy',\\; xy' + yx') \\in F$.}\n\\conclusion $F$ est stable pour la multiplication matricielle $\\times$."
+          "hint": "Calculez $M(x, y) \\times M(x', y')$ et vérifiez qu'on obtient $M(xx' - yy',\\; xy' + yx')$."
         },
         {
           "id": "qb3",
@@ -84,24 +79,21 @@
               "content": "Montrer que $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(F, \\times)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Vérifiez que pour $z = x + iy$ et $z' = x' + iy'$ dans $\\mathbb{C}^*$, $\\varphi(zz') = M(xx' - yy', xy' + yx')$ coïncide avec $M(x, y) \\times M(x', y')$.",
-              "correction": "\\method Comparer $\\varphi(zz')$ et $\\varphi(z) \\times \\varphi(z')$.\n\\step{Soient $z = x + iy \\in \\mathbb{C}^*$ et $z' = x' + iy' \\in \\mathbb{C}^*$. On a $zz' = (xx' - yy') + i(xy' + yx') \\in \\mathbb{C}^*$.}\n\\step{D'après la question 2, $\\varphi(z) \\times \\varphi(z') = M(x, y) \\times M(x', y') = M(xx' - yy',\\; xy' + yx') = \\varphi(zz')$.}\n\\conclusion $\\varphi$ est un homomorphisme de $(\\mathbb{C}^*, \\times)$ vers $(F, \\times)$."
+              "hint": "Vérifiez que pour $z = x + iy$ et $z' = x' + iy'$ dans $\\mathbb{C}^*$, $\\varphi(zz') = M(xx' - yy', xy' + yx')$ coïncide avec $M(x, y) \\times M(x', y')$."
             },
             {
               "id": "qb3b",
               "content": "On pose $F^* = F \\setminus \\{M(0, 0)\\}$. Montrer que $\\varphi(\\mathbb{C}^*) = F^*$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Remarquez que $M(x, y) = M(0, 0) \\iff (x, y) = (0, 0) \\iff x + iy = 0$.",
-              "correction": "\\method Montrer la double inclusion entre $\\varphi(\\mathbb{C}^*)$ et $F^*$.\n\\step{Pour $(x, y) \\in \\mathbb{R}^2$, $M(x, y) = M(0, 0) \\iff x = 0 \\text{ et } y = 0 \\iff x + iy = 0$.}\n\\step{Ainsi, $z \\in \\mathbb{C}^* \\iff \\varphi(z) \\in F^*$, et tout $M(x, y) \\in F^*$ est l'image de $z = x + iy \\in \\mathbb{C}^*$.}\n\\conclusion $\\varphi(\\mathbb{C}^*) = F^*$."
+              "hint": "Remarquez que $M(x, y) = M(0, 0) \\iff (x, y) = (0, 0) \\iff x + iy = 0$."
             },
             {
               "id": "qb3c",
               "content": "En déduire que $(F^*, \\times)$ est un groupe commutatif.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Transférez la structure de groupe commutatif de $(\\mathbb{C}^*, \\times)$ par l'homomorphisme surjectif $\\varphi : \\mathbb{C}^* \\to F^*$.",
-              "correction": "\\method Transférer la structure par morphisme surjectif.\n\\step{L'application $\\varphi$ induit un homomorphisme surjectif de $(\\mathbb{C}^*, \\times)$ sur $(F^*, \\times)$, et $(\\mathbb{C}^*, \\times)$ est un groupe commutatif.}\n\\conclusion $(F^*, \\times)$ est un groupe commutatif."
+              "hint": "Transférez la structure de groupe commutatif de $(\\mathbb{C}^*, \\times)$ par l'homomorphisme surjectif $\\varphi : \\mathbb{C}^* \\to F^*$."
             }
           ]
         },
@@ -110,8 +102,7 @@
           "content": "Montrer que $(F, +, \\times)$ est un corps commutatif.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Vérifiez que $(F, +)$ est un groupe commutatif (car sous-espace vectoriel), $(F^*, \\times)$ est un groupe commutatif, et que $\\times$ est distributive par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$ donc dans $F$.",
-          "correction": "\\method Rassembler les propriétés des deux lois $+$ et $\\times$ sur $F$.\n\\step{D'après 1, $F$ est un sous-espace vectoriel de $\\mathcal{M}_2(\\mathbb{R})$, donc $(F, +)$ est un groupe commutatif d'élément neutre $M(0, 0)$.}\n\\step{D'après 2 et 3.c), $F$ est stable pour $\\times$ et $(F^*, \\times)$ est un groupe commutatif (d'élément neutre $I = M(1, 0) \\neq M(0, 0)$).}\n\\step{Enfin, la multiplication matricielle $\\times$ est distributive par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$, donc aussi dans la partie stable $F$.}\n\\conclusion $(F, +, \\times)$ est un corps commutatif."
+          "hint": "Vérifiez que $(F, +)$ est un groupe commutatif (car sous-espace vectoriel), $(F^*, \\times)$ est un groupe commutatif, et que $\\times$ est distributive par rapport à $+$ dans $\\mathcal{M}_2(\\mathbb{R})$ donc dans $F$."
         }
       ]
     },
@@ -137,8 +128,7 @@
           "content": "Montrer que si $a$ et $13$ sont premiers entre eux, alors $a^{2016} \\equiv 1 \\pmod{13}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Appliquez le petit théorème de Fermat avec $p = 13$ ($a^{12} \\equiv 1 \\pmod{13}$) et remarquez que $2016 = 12 \\times 168$.",
-          "correction": "\\method Appliquer le petit théorème de Fermat modulo $13$.\n\\step{$13$ étant premier et $a \\land 13 = 1$, le petit théorème de Fermat assure que $a^{12} \\equiv 1 \\pmod{13}$.}\n\\step{Or $2016 = 12 \\times 168$, d'où $a^{2016} = (a^{12})^{168} \\equiv 1^{168} = 1 \\pmod{13}$.}\n\\conclusion Si $a \\land 13 = 1$, alors $a^{2016} \\equiv 1 \\pmod{13}$."
+          "hint": "Appliquez le petit théorème de Fermat avec $p = 13$ ($a^{12} \\equiv 1 \\pmod{13}$) et remarquez que $2016 = 12 \\times 168$."
         },
         {
           "id": "qa2",
@@ -149,16 +139,14 @@
               "content": "Montrer que $x$ et $13$ sont premiers entre eux.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Raisonnez par l'absurde : si $13$ divisait $x$, on aurait $x^{2015} \\equiv 0 \\pmod{13}$, contredisant $2 \\not\\equiv 0 \\pmod{13}$.",
-              "correction": "\\method Raisonner par l'absurde en utilisant la primalité de $13$.\n\\step{Si $13$ divisait $x$, alors $x \\equiv 0 \\pmod{13}$ impliquerait $x^{2015} \\equiv 0 \\pmod{13}$, donc $2 \\equiv 0 \\pmod{13}$, ce qui est absurde.}\n\\step{Donc $13$ ne divise pas $x$, et comme $13$ est premier, $x \\land 13 = 1$.}\n\\conclusion $x$ et $13$ sont premiers entre eux."
+              "hint": "Raisonnez par l'absurde : si $13$ divisait $x$, on aurait $x^{2015} \\equiv 0 \\pmod{13}$, contredisant $2 \\not\\equiv 0 \\pmod{13}$."
             },
             {
               "id": "qa2b",
               "content": "Montrer que $x \\equiv 7 \\pmod{13}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Multipliez $(E)$ par $x$ pour faire apparaître $x^{2016} \\equiv 1 \\pmod{13}$, puis résolvez $2x \\equiv 1 \\pmod{13}$ en multipliant par $7$.",
-              "correction": "\\method Utiliser la question 1 en multipliant la congruence $(E)$ par $x$.\n\\step{D'après 1 et 2.a), $x^{2016} \\equiv 1 \\pmod{13}$. Or $x^{2015} \\equiv 2 \\pmod{13}$, donc en multipliant par $x$ : $1 \\equiv x^{2016} \\equiv 2x \\pmod{13}$.}\n\\step{En multipliant par $7$ ($7 \\times 2 = 14 \\equiv 1 \\pmod{13}$), on obtient $7 \\equiv 14x \\equiv x \\pmod{13}$.}\n\\conclusion Toute solution $x$ de $(E)$ vérifie $x \\equiv 7 \\pmod{13}$."
+              "hint": "Multipliez $(E)$ par $x$ pour faire apparaître $x^{2016} \\equiv 1 \\pmod{13}$, puis résolvez $2x \\equiv 1 \\pmod{13}$ en multipliant par $7$."
             }
           ]
         },
@@ -167,8 +155,7 @@
           "content": "Montrer que l'ensemble des solutions de $(E)$ est $S = \\{7 + 13k \\mid k \\in \\mathbb{Z}\\}$.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Il reste à vérifier la réciproque : si $x \\equiv 7 \\pmod{13}$, alors $7x^{2015} \\equiv x^{2016} \\equiv 1 \\equiv 7 \\times 2 \\pmod{13}$, puis simplifier par $7$ puisque $7 \\land 13 = 1$.",
-          "correction": "\\method Vérifier la réciproque par congruence.\n\\step{D'après 2.b), toute solution $x$ vérifie $x \\equiv 7 \\pmod{13}$, soit $x \\in \\{7 + 13k \\mid k \\in \\mathbb{Z}\\}$.}\n\\step{Réciproquement, si $x \\equiv 7 \\pmod{13}$, alors $x \\land 13 = 1$ donc $x^{2016} \\equiv 1 \\pmod{13}$. Ainsi $7x^{2015} \\equiv x \\cdot x^{2015} = x^{2016} \\equiv 1 \\equiv 14 = 7 \\times 2 \\pmod{13}$.}\n\\step{Comme $7 \\land 13 = 1$, le théorème de Gauss donne $x^{2015} \\equiv 2 \\pmod{13}$.}\n\\conclusion L'ensemble des solutions de $(E)$ est $S = \\{7 + 13k \\mid k \\in \\mathbb{Z}\\}$."
+          "hint": "Il reste à vérifier la réciproque : si $x \\equiv 7 \\pmod{13}$, alors $7x^{2015} \\equiv x^{2016} \\equiv 1 \\equiv 7 \\times 2 \\pmod{13}$, puis simplifier par $7$ puisque $7 \\land 13 = 1$."
         },
         {
           "id": "part2",
@@ -181,16 +168,14 @@
           "content": "On tire au hasard une boule de l'urne. Quelle est la probabilité de tirer une boule portant un nombre solution de $(E)$ ?",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Dénombrez les éléments de $S \\cap \\{1, 2, \\dots, 50\\} = \\{7, 20, 33, 46\\}$.",
-          "correction": "\\method Dénombrer les cas favorables parmi les $50$ boules équiprobables.\n\\step{Les entiers de $\\{1, \\dots, 50\\}$ de la forme $7 + 13k$ ($k \\in \\mathbb{Z}$) sont obtenus pour $k \\in \\{0, 1, 2, 3\\}$ : il s'agit de $7, 20, 33$ et $46$, soit $4$ boules.}\n\\step{Par équiprobabilité des tirages, $p = \\dfrac{4}{50} = \\dfrac{2}{25}$.}\n\\conclusion La probabilité cherchée est $p = \\dfrac{2}{25}$."
+          "hint": "Dénombrez les éléments de $S \\cap \\{1, 2, \\dots, 50\\} = \\{7, 20, 33, 46\\}$."
         },
         {
           "id": "qb2",
           "content": "On tire une boule avec remise, et on répète cette expérience $3$ fois de suite. Quelle est la probabilité d'obtenir exactement $2$ fois une boule portant une solution de $(E)$ ?",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Le nombre $X$ de succès suit une loi binomiale $\\mathcal{B}(3, \\frac{2}{25})$ ; calculez $P(X = 2) = \\binom{3}{2} p^2 (1 - p)$.",
-          "correction": "\\method Appliquer la loi binomiale associée à la répétition de $3$ épreuves indépendantes.\n\\step{Le tirage étant avec remise, la variable aléatoire $X$ comptant le nombre de boules portant une solution de $(E)$ suit la loi binomiale $\\mathcal{B}\\left(3,\\; \\dfrac{2}{25}\\right)$.}\n\\step{$P(X = 2) = C_3^2 \\left(\\dfrac{2}{25}\\right)^2 \\left(1 - \\dfrac{2}{25}\\right)^1 = 3 \\times \\dfrac{4}{625} \\times \\dfrac{23}{25} = \\dfrac{276}{15625}$.}\n\\conclusion La probabilité d'obtenir exactement $2$ solutions de $(E)$ est $\\dfrac{276}{15625}$."
+          "hint": "Le nombre $X$ de succès suit une loi binomiale $\\mathcal{B}(3, \\frac{2}{25})$ ; calculez $P(X = 2) = \\binom{3}{2} p^2 (1 - p)$."
         }
       ]
     },
@@ -212,24 +197,21 @@
               "content": "Vérifier que $\\Delta = (1 - 3i)^2$ est le discriminant de $(E)$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Calculez $\\Delta = (1 + i)^2 - 4(2 + 2i) = -8 - 6i$ et comparez à $(1 - 3i)^2$.",
-              "correction": "\\method Calculer $\\Delta$ et développer $(1 - 3i)^2$.\n\\step{$\\Delta = (1 + i)^2 - 4(2 + 2i) = 2i - 8 - 8i = -8 - 6i$.}\n\\step{Or $(1 - 3i)^2 = 1 - 6i - 9 = -8 - 6i$.}\n\\conclusion Le discriminant de $(E)$ est bien $\\Delta = (1 - 3i)^2$."
+              "hint": "Calculez $\\Delta = (1 + i)^2 - 4(2 + 2i) = -8 - 6i$ et comparez à $(1 - 3i)^2$."
             },
             {
               "id": "1b",
               "content": "Déterminer $z_1$ et $z_2$ les solutions de $(E)$ (on prendra $z_1$ imaginaire pur).",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $\\dfrac{(1 + i) \\pm (1 - 3i)}{2}$ et choisissez la racine dont la partie réelle est nulle pour $z_1$.",
-              "correction": "\\method Calculer les deux solutions de $(E)$.\n\\step{Les racines sont $\\dfrac{(1 + i) + (1 - 3i)}{2} = 1 - i$ et $\\dfrac{(1 + i) - (1 - 3i)}{2} = 2i$.}\n\\step{Comme $z_1$ est imaginaire pur, on prend $z_1 = 2i$ et $z_2 = 1 - i$.}\n\\conclusion $z_1 = 2i$ et $z_2 = 1 - i$."
+              "hint": "Calculez $\\dfrac{(1 + i) \\pm (1 - 3i)}{2}$ et choisissez la racine dont la partie réelle est nulle pour $z_1$."
             },
             {
               "id": "1c",
               "content": "Montrer que $\\dfrac{z_1}{z_2} = \\sqrt{2} e^{i\\frac{3\\pi}{4}}$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Multipliez numérateur et dénominateur de $\\dfrac{2i}{1 - i}$ par $1 + i$ pour obtenir $-1 + i$.",
-              "correction": "\\method Écrire $\\dfrac{z_1}{z_2}$ sous forme algébrique puis exponentielle.\n\\step{$\\dfrac{z_1}{z_2} = \\dfrac{2i}{1 - i} = \\dfrac{2i(1 + i)}{1 + 1} = -1 + i$.}\n\\step{Or $|-1 + i| = \\sqrt{2}$ et $-1 + i = \\sqrt{2}\\left(-\\dfrac{\\sqrt{2}}{2} + i\\dfrac{\\sqrt{2}}{2}\\right) = \\sqrt{2}e^{i\\frac{3\\pi}{4}}$.}\n\\conclusion $\\dfrac{z_1}{z_2} = \\sqrt{2}e^{i\\frac{3\\pi}{4}}$."
+              "hint": "Multipliez numérateur et dénominateur de $\\dfrac{2i}{1 - i}$ par $1 + i$ pour obtenir $-1 + i$."
             }
           ]
         },
@@ -242,24 +224,21 @@
               "content": "Déterminer l'affixe $e$ du milieu $E$ de $[AB]$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Utilisez la formule du milieu $e = \\dfrac{z_1 + z_2}{2}$.",
-              "correction": "\\method Appliquer la formule d'affixe du milieu.\n\\step{$e = \\dfrac{z_1 + z_2}{2} = \\dfrac{2i + 1 - i}{2} = \\dfrac{1 + i}{2}$.}\n\\conclusion L'affixe de $E$ est $e = \\dfrac{1}{2} + \\dfrac{1}{2}i$."
+              "hint": "Utilisez la formule du milieu $e = \\dfrac{z_1 + z_2}{2}$."
             },
             {
               "id": "2b",
               "content": "Soit $R$ la rotation de centre $A$ et d'angle $-\\dfrac{\\pi}{2}$, et $C(c) = R(E)$. Montrer que $c = -\\dfrac{3}{2} + \\dfrac{3}{2}i$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Écrivez $c - z_1 = e^{-i\\frac{\\pi}{2}}(e - z_1) = -i(e - z_1)$ avec $z_1 = 2i$ et $e = \\dfrac{1 + i}{2}$.",
-              "correction": "\\method Utiliser l'écriture complexe de la rotation $R$.\n\\step{$c - z_1 = e^{-i\\frac{\\pi}{2}}(e - z_1) = -i\\left(\\dfrac{1 + i}{2} - 2i\\right) = -i\\left(\\dfrac{1 - 3i}{2}\\right) = -\\dfrac{3}{2} - \\dfrac{1}{2}i$.}\n\\step{Donc $c = z_1 - \\dfrac{3}{2} - \\dfrac{1}{2}i = 2i - \\dfrac{3}{2} - \\dfrac{1}{2}i = -\\dfrac{3}{2} + \\dfrac{3}{2}i$.}\n\\conclusion On obtient bien $c = -\\dfrac{3}{2} + \\dfrac{3}{2}i$."
+              "hint": "Écrivez $c - z_1 = e^{-i\\frac{\\pi}{2}}(e - z_1) = -i(e - z_1)$ avec $z_1 = 2i$ et $e = \\dfrac{1 + i}{2}$."
             },
             {
               "id": "2c",
               "content": "Soit $D\\left(d = 1 + \\dfrac{3}{2}i\\right)$. Montrer que $\\left(\\dfrac{z_2 - d}{c - d}\\right) \\times \\left(\\dfrac{c - z_1}{z_2 - z_1}\\right)$ est réel, puis donner une interprétation géométrique.",
               "bareme": 1,
               "points": 1,
-              "hint": "Calculez séparément $\\dfrac{z_2 - d}{c - d} = i$ et $\\dfrac{c - z_1}{z_2 - z_1} = -\\dfrac{i}{2}$, puis interprétez la réalité du birapport en termes de cocyclicité (et remarquez même l'orthogonalité).",
-              "correction": "\\method Simplifier chacun des deux facteurs du birapport.\n\\step{On a $z_2 - d = (1 - i) - \\left(1 + \\dfrac{3}{2}i\\right) = -\\dfrac{5}{2}i$ et $c - d = \\left(-\\dfrac{3}{2} + \\dfrac{3}{2}i\\right) - \\left(1 + \\dfrac{3}{2}i\\right) = -\\dfrac{5}{2}$, d'où $\\dfrac{z_2 - d}{c - d} = i$.}\n\\step{De plus $c - z_1 = \\dfrac{-3 - i}{2}$ et $z_2 - z_1 = 1 - 3i$, donc $\\dfrac{c - z_1}{z_2 - z_1} = \\dfrac{-i(1 - 3i)}{2(1 - 3i)} = -\\dfrac{i}{2}$.}\n\\step{Le produit vaut $i \\times \\left(-\\dfrac{i}{2}\\right) = \\dfrac{1}{2} \\in \\mathbb{R}^*$.}\n\\conclusion Le produit vaut $\\dfrac{1}{2} \\in \\mathbb{R}^*$ : les quatre points $A, B, C, D$ sont cocycliques (et comme chaque quotient est imaginaire pur, $(DC) \\perp (DB)$ et $(AC) \\perp (AB)$ : $A, B, C, D$ appartiennent au cercle de diamètre $[BC]$)."
+              "hint": "Calculez séparément $\\dfrac{z_2 - d}{c - d} = i$ et $\\dfrac{c - z_1}{z_2 - z_1} = -\\dfrac{i}{2}$, puis interprétez la réalité du birapport en termes de cocyclicité (et remarquez même l'orthogonalité)."
             }
           ]
         }
@@ -287,24 +266,21 @@
               "content": "Calculer $\\lim_{x \\to +\\infty} f_n(x)$ et $\\lim_{x \\to -\\infty} f_n(x)$ puis interpréter graphiquement.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "En $+\\infty$, $e^{-\\frac{3}{2}(x - n)} \\to 0$ ; en $-\\infty$, $e^{-\\frac{3}{2}(x - n)} \\to +\\infty$. Déduisez deux asymptotes horizontales.",
-              "correction": "\\method Calculer les limites en $+\\infty$ et $-\\infty$ par composition.\n\\step{Quand $x \\to +\\infty$, $-\\dfrac{3}{2}(x - n) \\to -\\infty$ donc $e^{-\\frac{3}{2}(x - n)} \\to 0$, d'où $\\lim_{x \\to +\\infty} f_n(x) = 1$.}\n\\step{Quand $x \\to -\\infty$, $-\\dfrac{3}{2}(x - n) \\to +\\infty$ donc $e^{-\\frac{3}{2}(x - n)} \\to +\\infty$, d'où $\\lim_{x \\to -\\infty} f_n(x) = 0$.}\n\\conclusion La courbe $(C_n)$ admet deux asymptotes horizontales : $y = 1$ au voisinage de $+\\infty$ et $y = 0$ (l'axe $(Ox)$) au voisinage de $-\\infty$."
+              "hint": "En $+\\infty$, $e^{-\\frac{3}{2}(x - n)} \\to 0$ ; en $-\\infty$, $e^{-\\frac{3}{2}(x - n)} \\to +\\infty$. Déduisez deux asymptotes horizontales."
             },
             {
               "id": "1b",
               "content": "Montrer que $f_n$ est dérivable sur $\\mathbb{R}$ et calculer $f_n'(x)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Le dénominateur $1 + e^{-\\frac{3}{2}(x - n)}$ est strictement positif sur $\\mathbb{R}$ ; dérivez $\\dfrac{1}{u}$ via $-\\dfrac{u'}{u^2}$.",
-              "correction": "\\method Dériver l'inverse d'une fonction dérivable ne s'annulant pas.\n\\step{Pour tout $x \\in \\mathbb{R}$, $1 + e^{-\\frac{3}{2}(x - n)} > 1 > 0$, donc $f_n$ est dérivable sur $\\mathbb{R}$ comme quotient de fonctions dérivables à dénominateur non nul.}\n\\step{$f_n'(x) = \\dfrac{\\frac{3}{2}e^{-\\frac{3}{2}(x - n)}}{\\left(1 + e^{-\\frac{3}{2}(x - n)}\\right)^2}$.}\n\\conclusion $f_n$ est dérivable sur $\\mathbb{R}$ et $f_n'(x) = \\dfrac{3 e^{-\\frac{3}{2}(x - n)}}{2\\left(1 + e^{-\\frac{3}{2}(x - n)}\\right)^2}$."
+              "hint": "Le dénominateur $1 + e^{-\\frac{3}{2}(x - n)}$ est strictement positif sur $\\mathbb{R}$ ; dérivez $\\dfrac{1}{u}$ via $-\\dfrac{u'}{u^2}$."
             },
             {
               "id": "1c",
               "content": "Montrer que $f_n$ est strictement croissante sur $\\mathbb{R}$.",
               "bareme": 0.25,
               "points": 0.25,
-              "hint": "Numérateur et dénominateur de $f_n'(x)$ sont strictement positifs sur $\\mathbb{R}$.",
-              "correction": "\\method Étudier le signe de $f_n'(x)$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $e^{-\\frac{3}{2}(x - n)} > 0$ et $\\left(1 + e^{-\\frac{3}{2}(x - n)}\\right)^2 > 0$, donc $f_n'(x) > 0$.}\n\\conclusion $f_n$ est strictement croissante sur $\\mathbb{R}$."
+              "hint": "Numérateur et dénominateur de $f_n'(x)$ sont strictement positifs sur $\\mathbb{R}$."
             }
           ]
         },
@@ -317,24 +293,21 @@
               "content": "Montrer que $I_n\\left(n, \\dfrac{1}{2}\\right)$ est un centre de symétrie de $(C_n)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Vérifiez que pour tout $x \\in \\mathbb{R}$, $f_n(2n - x) + f_n(x) = 1$ (en mettant au même dénominateur après changement de $e^u$ en $1/e^{-u}$).",
-              "correction": "\\method Vérifier la relation $f_n(2n - x) + f_n(x) = 2 \\times \\dfrac{1}{2} = 1$.\n\\step{Pour tout $x \\in \\mathbb{R}$, $2n - x \\in \\mathbb{R}$ et $f_n(2n - x) = \\dfrac{1}{1 + e^{-\\frac{3}{2}(n - x)}} = \\dfrac{1}{1 + e^{\\frac{3}{2}(x - n)}} = \\dfrac{e^{-\\frac{3}{2}(x - n)}}{e^{-\\frac{3}{2}(x - n)} + 1}$.}\n\\step{D'où $f_n(2n - x) + f_n(x) = \\dfrac{e^{-\\frac{3}{2}(x - n)} + 1}{1 + e^{-\\frac{3}{2}(x - n)}} = 1 = 2\\cdot\\dfrac{1}{2}$.}\n\\conclusion $I_n\\left(n,\\; \\dfrac{1}{2}\\right)$ est un centre de symétrie de $(C_n)$."
+              "hint": "Vérifiez que pour tout $x \\in \\mathbb{R}$, $f_n(2n - x) + f_n(x) = 1$ (en mettant au même dénominateur après changement de $e^u$ en $1/e^{-u}$)."
             },
             {
               "id": "2b",
               "content": "Construire $(C_1)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Utilisez les asymptotes $y = 0$ en $-\\infty$ et $y = 1$ en $+\\infty$, le centre de symétrie $I_1(1, \\frac{1}{2})$ (point d'inflexion) où la tangente a pour pente $f_1'(1) = \\frac{3}{8}$, et $f_1(0) = \\frac{1}{1 + e^{3/2}} \\approx 0{,}18$.",
-              "correction": "\\method Tracer $(C_1)$ à l'aide de ses asymptotes et de son centre de symétrie.\n\\step{On trace les asymptotes horizontales $y = 0$ (en $-\\infty$) et $y = 1$ (en $+\\infty$), le centre de symétrie $I_1\\left(1, \\dfrac{1}{2}\\right)$ où la tangente a pour coefficient directeur $f_1'(1) = \\dfrac{3}{8}$, ainsi que l'ordonnée à l'origine $f_1(0) = \\dfrac{1}{1 + e^{3/2}} \\approx 0{,}18$.}\n\\step{La courbe $(C_1)$ est strictement croissante de $0$ à $1$, convexe sur $]-\\infty, 1]$ et concave sur $[1, +\\infty[$.}\n\\conclusion On obtient la courbe sigmoïde $(C_1)$ centrée en $I_1\\left(1, \\dfrac{1}{2}\\right)$."
+              "hint": "Utilisez les asymptotes $y = 0$ en $-\\infty$ et $y = 1$ en $+\\infty$, le centre de symétrie $I_1(1, \\frac{1}{2})$ (point d'inflexion) où la tangente a pour pente $f_1'(1) = \\frac{3}{8}$, et $f_1(0) = \\frac{1}{1 + e^{3/2}} \\approx 0{,}18$."
             },
             {
               "id": "2c",
               "content": "Calculer l'aire limitée par $(C_1)$ et les droites $x = 0$, $x = 1$ et $y = 0$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Écrivez $f_1(x) = \\dfrac{e^{\\frac{3}{2}(x - 1)}}{1 + e^{\\frac{3}{2}(x - 1)}} = \\dfrac{2}{3}\\cdot\\dfrac{u'(x)}{u(x)}$ avec $u(x) = 1 + e^{\\frac{3}{2}(x - 1)}$ et notez que $f_1(x) > 0$.",
-              "correction": "\\method Intégrer $f_1$ sur $[0, 1]$ en faisant apparaître une forme $\\dfrac{u'}{u}$.\n\\step{Sur $[0, 1]$, $f_1(x) > 0$, donc l'aire géométrique en unités d'aire est $\\mathcal{A} = \\displaystyle\\int_0^1 f_1(x)\\,dx$.}\n\\step{Or $f_1(x) = \\dfrac{1}{1 + e^{-\\frac{3}{2}(x - 1)}} = \\dfrac{e^{\\frac{3}{2}(x - 1)}}{1 + e^{\\frac{3}{2}(x - 1)}} = \\dfrac{2}{3}\\cdot\\dfrac{\\left(1 + e^{\\frac{3}{2}(x - 1)}\\right)'}{1 + e^{\\frac{3}{2}(x - 1)}}$.}\n\\step{Ainsi $\\mathcal{A} = \\left[\\dfrac{2}{3}\\ln\\left(1 + e^{\\frac{3}{2}(x - 1)}\\right)\\right]_0^1 = \\dfrac{2}{3}\\ln 2 - \\dfrac{2}{3}\\ln\\left(1 + e^{-\\frac{3}{2}}\\right) = \\dfrac{2}{3}\\ln\\left(\\dfrac{2}{1 + e^{-3/2}}\\right)$ u.a.}\n\\conclusion L'aire demandée vaut $\\dfrac{2}{3}\\ln\\left(\\dfrac{2}{1 + e^{-3/2}}\\right)$ unités d'aire."
+              "hint": "Écrivez $f_1(x) = \\dfrac{e^{\\frac{3}{2}(x - 1)}}{1 + e^{\\frac{3}{2}(x - 1)}} = \\dfrac{2}{3}\\cdot\\dfrac{u'(x)}{u(x)}$ avec $u(x) = 1 + e^{\\frac{3}{2}(x - 1)}$ et notez que $f_1(x) > 0$."
             }
           ]
         },
@@ -347,32 +320,28 @@
               "content": "Montrer que pour tout $n \\in \\mathbb{N}^*$, $f_n(x) = x$ admet une unique solution $u_n \\in ]0, n[$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Étudiez la fonction $g_n(x) = f_n(x) - x$ sur $\\mathbb{R}$ ou utilisez le TVI en vérifiant $g_n(0) = f_n(0) > 0$ et $g_n(n) = \\dfrac{1}{2} - n < 0$, plus la monotonie de $g_n$ ? Attention : $f_n'(x) \\le \\dfrac{3}{8} < 1$, donc $g_n'(x) = f_n'(x) - 1 < 0$ partout !",
-              "correction": "\\method Appliquer le théorème des valeurs intermédiaires à $g_n(x) = f_n(x) - x$ en montrant sa stricte décroissance.\n\\step{Pour tout $x \\in \\mathbb{R}$, $4e^{-\\frac{3}{2}(x - n)} \\le \\left(1 + e^{-\\frac{3}{2}(x - n)}\\right)^2$, donc $f_n'(x) \\le \\dfrac{3}{8} < 1$. Ainsi $g_n'(x) = f_n'(x) - 1 < 0$ : $g_n$ est continue et strictement décroissante sur $[0, n]$.}\n\\step{De plus $g_n(0) = f_n(0) > 0$ et $g_n(n) = \\dfrac{1}{2} - n < 0$ (car $n \\ge 1$). Par le théorème de la bijection, il existe un unique $u_n \\in ]0, n[$ tel que $g_n(u_n) = 0$, soit $f_n(u_n) = u_n$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}^*$, l'équation $f_n(x) = x$ admet une unique solution $u_n \\in ]0, n[$."
+              "hint": "Étudiez la fonction $g_n(x) = f_n(x) - x$ sur $\\mathbb{R}$ ou utilisez le TVI en vérifiant $g_n(0) = f_n(0) > 0$ et $g_n(n) = \\dfrac{1}{2} - n < 0$, plus la monotonie de $g_n$ ? Attention : $f_n'(x) \\le \\dfrac{3}{8} < 1$, donc $g_n'(x) = f_n'(x) - 1 < 0$ partout !"
             },
             {
               "id": "3b",
               "content": "Montrer que $(\\forall n \\in \\mathbb{N}^*)(\\forall x \\in \\mathbb{R}) ; \\; f_{n+1}(x) < f_n(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Comparez $-(x - (n + 1))$ et $-(x - n)$, puis passez à l'exponentielle et à l'inverse.",
-              "correction": "\\method Comparer les exposants puis passer à l'inverse.\n\\step{Pour tout $x \\in \\mathbb{R}$ et $n \\in \\mathbb{N}^*$, $-\\dfrac{3}{2}(x - n) < -\\dfrac{3}{2}(x - n - 1)$, donc $e^{-\\frac{3}{2}(x - n)} < e^{-\\frac{3}{2}(x - (n + 1))}$.}\n\\step{En ajoutant $1$ puis en inversant (fonctions strictement positives), on obtient $\\dfrac{1}{1 + e^{-\\frac{3}{2}(x - (n + 1))}} < \\dfrac{1}{1 + e^{-\\frac{3}{2}(x - n)}}$.}\n\\conclusion Pour tout $n \\in \\mathbb{N}^*$ et $x \\in \\mathbb{R}$, $f_{n+1}(x) < f_n(x)$."
+              "hint": "Comparez $-(x - (n + 1))$ et $-(x - n)$, puis passez à l'exponentielle et à l'inverse."
             },
             {
               "id": "3c",
               "content": "Montrer que $(u_n)_{n \\ge 1}$ est strictement décroissante, puis convergente.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Évaluez $g_{n+1}(u_n) = f_{n+1}(u_n) - u_n < f_n(u_n) - u_n = 0 = g_{n+1}(u_{n+1})$ et utilisez la stricte décroissance de $g_{n+1}$ ; de plus $u_n > 0$.",
-              "correction": "\\method Comparer $u_{n+1}$ et $u_n$ grâce à $g_{n+1}$ et 3.b).\n\\step{Avec $g_{n+1}(x) = f_{n+1}(x) - x$ strictement décroissante sur $\\mathbb{R}$, on a $g_{n+1}(u_n) = f_{n+1}(u_n) - u_n < f_n(u_n) - u_n = 0 = g_{n+1}(u_{n+1})$.}\n\\step{Donc $u_{n+1} < u_n$ : la suite $(u_n)_{n \\ge 1}$ est strictement décroissante.}\n\\step{Comme elle est minorée par $0$ ($u_n > 0$), elle est convergente.}\n\\conclusion $(u_n)_{n \\ge 1}$ est strictement décroissante et convergente."
+              "hint": "Évaluez $g_{n+1}(u_n) = f_{n+1}(u_n) - u_n < f_n(u_n) - u_n = 0 = g_{n+1}(u_{n+1})$ et utilisez la stricte décroissance de $g_{n+1}$ ; de plus $u_n > 0$."
             },
             {
               "id": "3d",
               "content": "Calculer $\\lim_{n \\to +\\infty} u_n$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Notez que $u_n = f_n(u_n) < 1$ donc $0 < u_n = \\dfrac{1}{1 + e^{\\frac{3}{2}(n - u_n)}} \\le \\dfrac{1}{1 + e^{\\frac{3}{2}(n - 1)}}$, et appliquez le théorème des gendarmes.",
-              "correction": "\\method Encadrer $u_n$ à l'aide de $0 < u_n < 1$ et passer à la limite.\n\\step{Pour tout $n \\ge 1$, $u_n = f_n(u_n) < 1$, donc $n - u_n > n - 1$, d'où $e^{\\frac{3}{2}(n - u_n)} > e^{\\frac{3}{2}(n - 1)}$.}\n\\step{Ainsi $0 < u_n = \\dfrac{1}{1 + e^{\\frac{3}{2}(n - u_n)}} < \\dfrac{1}{1 + e^{\\frac{3}{2}(n - 1)}}$.}\n\\step{Comme $\\lim_{n \\to +\\infty} \\dfrac{1}{1 + e^{\\frac{3}{2}(n - 1)}} = 0$, le théorème des gendarmes donne $\\lim_{n \\to +\\infty} u_n = 0$.}\n\\conclusion $\\lim_{n \\to +\\infty} u_n = 0$."
+              "hint": "Notez que $u_n = f_n(u_n) < 1$ donc $0 < u_n = \\dfrac{1}{1 + e^{\\frac{3}{2}(n - u_n)}} \\le \\dfrac{1}{1 + e^{\\frac{3}{2}(n - 1)}}$, et appliquez le théorème des gendarmes."
             }
           ]
         }
@@ -395,16 +364,14 @@
           "content": "Montrer que $g$ est paire.",
           "bareme": 0.5,
           "points": 0.5,
-          "hint": "Effectuez le changement de variable $u = -t$ dans $g(-x) = \\displaystyle\\int_{-x}^{-3x} \\dfrac{\\cos t}{t}\\,dt$, puis permutez les bornes.",
-          "correction": "\\method Effectuer le changement de variable $u = -t$ dans l'intégrale.\n\\step{Le domaine $\\mathbb{R}^*$ est symétrique par rapport à $0$. Pour tout $x \\in \\mathbb{R}^*$, posons $u = -t$ ($du = -dt$).}\n\\step{$g(-x) = \\displaystyle\\int_x^{3x} \\dfrac{\\cos(-u)}{-u}(-du) = \\displaystyle\\int_x^{3x} \\dfrac{\\cos u}{u}\\,du = g(x)$.}\n\\conclusion $g$ est une fonction paire sur $\\mathbb{R}^*$."
+          "hint": "Effectuez le changement de variable $u = -t$ dans $g(-x) = \\displaystyle\\int_{-x}^{-3x} \\dfrac{\\cos t}{t}\\,dt$, puis permutez les bornes."
         },
         {
           "id": "q2",
           "content": "Montrer que $g$ est dérivable sur $]0, +\\infty[$ et calculer $g'(x)$ pour $x > 0$.",
           "bareme": 0.75,
           "points": 0.75,
-          "hint": "Écrivez $g(x) = H(3x) - H(x)$ où $H$ est une primitive de $t \\mapsto \\dfrac{\\cos t}{t}$ sur $]0, +\\infty[$, puis dérivez.",
-          "correction": "\\method Exprimer $g(x)$ à l'aide d'une primitive sur $]0, +\\infty[$.\n\\step{La fonction $t \\mapsto \\dfrac{\\cos t}{t}$ est continue sur $]0, +\\infty[$, elle y admet donc une primitive $H$ dérivable avec $H'(t) = \\dfrac{\\cos t}{t}$.}\n\\step{Pour $x > 0$, $g(x) = H(3x) - H(x)$ est dérivable sur $]0, +\\infty[$ par composition, et $g'(x) = 3H'(3x) - H'(x) = 3\\cdot\\dfrac{\\cos(3x)}{3x} - \\dfrac{\\cos x}{x} = \\dfrac{\\cos(3x) - \\cos x}{x}$.}\n\\conclusion $g$ est dérivable sur $]0, +\\infty[$ et $g'(x) = \\dfrac{\\cos(3x) - \\cos x}{x}$."
+          "hint": "Écrivez $g(x) = H(3x) - H(x)$ où $H$ est une primitive de $t \\mapsto \\dfrac{\\cos t}{t}$ sur $]0, +\\infty[$, puis dérivez."
         },
         {
           "id": "q3",
@@ -415,16 +382,14 @@
               "content": "Par intégration par parties, montrer que pour tout $x > 0$ :\n$$\\int_x^{3x} \\frac{\\cos t}{t}\\,dt = \\frac{\\sin(3x) - 3\\sin x}{3x} + \\int_x^{3x} \\frac{\\sin t}{t^2}\\,dt$$",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Posez $u(t) = \\dfrac{1}{t}$ ($u'(t) = -\\dfrac{1}{t^2}$) et $v'(t) = \\cos t$ ($v(t) = \\sin t$).",
-              "correction": "\\method Appliquer une intégration par parties sur $[x, 3x]$.\n\\step{On pose $u(t) = \\dfrac{1}{t}$ ($u'(t) = -\\dfrac{1}{t^2}$) et $v'(t) = \\cos t$ ($v(t) = \\sin t$), de classe $\\mathcal{C}^1$ sur $[x, 3x]$.}\n\\step{$\\displaystyle\\int_x^{3x} \\dfrac{\\cos t}{t}\\,dt = \\left[\\dfrac{\\sin t}{t}\\right]_x^{3x} + \\displaystyle\\int_x^{3x} \\dfrac{\\sin t}{t^2}\\,dt = \\dfrac{\\sin(3x)}{3x} - \\dfrac{\\sin x}{x} + \\displaystyle\\int_x^{3x} \\dfrac{\\sin t}{t^2}\\,dt = \\dfrac{\\sin(3x) - 3\\sin x}{3x} + \\displaystyle\\int_x^{3x} \\dfrac{\\sin t}{t^2}\\,dt$.}\n\\conclusion L'égalité est vérifiée pour tout $x > 0$."
+              "hint": "Posez $u(t) = \\dfrac{1}{t}$ ($u'(t) = -\\dfrac{1}{t^2}$) et $v'(t) = \\cos t$ ($v(t) = \\sin t$)."
             },
             {
               "id": "3b",
               "content": "Montrer que $(\\forall x > 0) ; \\; |g(x)| \\le \\dfrac{2}{x}$ puis déduire $\\lim_{x \\to +\\infty} g(x)$.",
               "bareme": 0.75,
               "points": 0.75,
-              "hint": "Majorez $|\\sin(3x) - 3\\sin x| \\le 4$ et $\\left|\\int_x^{3x} \\frac{\\sin t}{t^2}\\,dt\\right| \\le \\int_x^{3x} \\frac{dt}{t^2} = \\frac{2}{3x}$ par inégalité triangulaire.",
-              "correction": "\\method Utiliser l'inégalité triangulaire dans l'expression de 3.a).\n\\step{Pour tout $x > 0$, $|\\sin(3x) - 3\\sin x| \\le |\\sin(3x)| + 3|\\sin x| \\le 1 + 3 = 4$, donc $\\left|\\dfrac{\\sin(3x) - 3\\sin x}{3x}\\right| \\le \\dfrac{4}{3x}$.}\n\\step{De plus, $\\left|\\displaystyle\\int_x^{3x} \\dfrac{\\sin t}{t^2}\\,dt\\right| \\le \\displaystyle\\int_x^{3x} \\dfrac{|\\sin t|}{t^2}\\,dt \\le \\displaystyle\\int_x^{3x} \\dfrac{dt}{t^2} = \\left[-\\dfrac{1}{t}\\right]_x^{3x} = \\dfrac{1}{x} - \\dfrac{1}{3x} = \\dfrac{2}{3x}$.}\n\\step{Par somme, $|g(x)| \\le \\dfrac{4}{3x} + \\dfrac{2}{3x} = \\dfrac{2}{x}$, et comme $\\lim_{x \\to +\\infty} \\dfrac{2}{x} = 0$, on obtient $\\lim_{x \\to +\\infty} g(x) = 0$.}\n\\conclusion $|g(x)| \\le \\dfrac{2}{x}$ pour tout $x > 0$ et $\\lim_{x \\to +\\infty} g(x) = 0$."
+              "hint": "Majorez $|\\sin(3x) - 3\\sin x| \\le 4$ et $\\left|\\int_x^{3x} \\frac{\\sin t}{t^2}\\,dt\\right| \\le \\int_x^{3x} \\frac{dt}{t^2} = \\frac{2}{3x}$ par inégalité triangulaire."
             }
           ]
         },
@@ -437,24 +402,21 @@
               "content": "Montrer que $(\\forall x > 0) ; \\; 0 \\le \\displaystyle\\int_x^{3x} \\dfrac{1 - \\cos t}{t}\\,dt \\le 2x$ (remarquer que $1 - \\cos t \\le t$ pour $t > 0$).",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Encadrez $0 \\le \\dfrac{1 - \\cos t}{t} \\le 1$ sur $[x, 3x]$ puis intégrez de $x$ à $3x$.",
-              "correction": "\\method Encadrer l'intégrande puis intégrer sur $[x, 3x]$.\n\\step{Pour $t > 0$, $0 \\le 1 - \\cos t \\le t$, donc $0 \\le \\dfrac{1 - \\cos t}{t} \\le 1$.}\n\\step{En intégrant sur $[x, 3x]$ ($x < 3x$), on obtient $0 \\le \\displaystyle\\int_x^{3x} \\dfrac{1 - \\cos t}{t}\\,dt \\le \\displaystyle\\int_x^{3x} 1\\,dt = 3x - x = 2x$.}\n\\conclusion Pour tout $x > 0$, $0 \\le \\displaystyle\\int_x^{3x} \\dfrac{1 - \\cos t}{t}\\,dt \\le 2x$."
+              "hint": "Encadrez $0 \\le \\dfrac{1 - \\cos t}{t} \\le 1$ sur $[x, 3x]$ puis intégrez de $x$ à $3x$."
             },
             {
               "id": "4b",
               "content": "Vérifier que $(\\forall x > 0) ; \\; g(x) - \\ln 3 = \\displaystyle\\int_x^{3x} \\dfrac{\\cos t - 1}{t}\\,dt$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Calculez $\\displaystyle\\int_x^{3x} \\dfrac{dt}{t} = [\\ln t]_x^{3x} = \\ln 3$ et utilisez la linéarité de l'intégrale.",
-              "correction": "\\method Écrire $\\ln 3$ comme une intégrale sur $[x, 3x]$.\n\\step{Pour tout $x > 0$, $\\displaystyle\\int_x^{3x} \\dfrac{1}{t}\\,dt = [\\ln t]_x^{3x} = \\ln(3x) - \\ln x = \\ln 3$.}\n\\step{Par linéarité, $g(x) - \\ln 3 = \\displaystyle\\int_x^{3x} \\dfrac{\\cos t}{t}\\,dt - \\displaystyle\\int_x^{3x} \\dfrac{1}{t}\\,dt = \\displaystyle\\int_x^{3x} \\dfrac{\\cos t - 1}{t}\\,dt$.}\n\\conclusion L'identité est vérifiée pour tout $x > 0$."
+              "hint": "Calculez $\\displaystyle\\int_x^{3x} \\dfrac{dt}{t} = [\\ln t]_x^{3x} = \\ln 3$ et utilisez la linéarité de l'intégrale."
             },
             {
               "id": "4c",
               "content": "En déduire $\\lim_{x \\to 0^+} g(x)$.",
               "bareme": 0.5,
               "points": 0.5,
-              "hint": "Combinez 4.a) et 4.b) pour obtenir $-2x \\le g(x) - \\ln 3 \\le 0$, puis appliquez le théorème des gendarmes.",
-              "correction": "\\method Passer à la limite à l'aide de 4.a) et 4.b).\n\\step{D'après 4.a) et 4.b), pour tout $x > 0$, $-2x \\le g(x) - \\ln 3 \\le 0$, soit $|g(x) - \\ln 3| \\le 2x$.}\n\\step{Comme $\\lim_{x \\to 0^+} 2x = 0$, on obtient $\\lim_{x \\to 0^+} g(x) = \\ln 3$.}\n\\conclusion $\\lim_{x \\to 0^+} g(x) = \\ln 3$."
+              "hint": "Combinez 4.a) et 4.b) pour obtenir $-2x \\le g(x) - \\ln 3 \\le 0$, puis appliquez le théorème des gendarmes."
             }
           ]
         }

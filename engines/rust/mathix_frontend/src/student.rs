@@ -422,21 +422,28 @@ impl App {
         }));
     }
 
-    pub(crate) fn apply_exam_theme_focus(&mut self, effs: &mut Vec<Value>, path: &str, theme: Option<&str>) {
+    pub(crate) fn apply_exam_theme_focus(&mut self, effs: &mut Vec<Value>, path: &str, theme: Option<&str>, ex: Option<&str>) {
         let Some(tid) = theme.filter(|s| !s.is_empty()) else { return };
         let Some(doc) = self.get_doc(path) else { return };
         if let Some(exs) = doc.get("exercises").and_then(Value::as_array) {
-            // Priorité à l'exercice dont c'est le thème principal ; à défaut, un sous-thème.
+            // L'exercice demandé ; sinon celui dont c'est le thème principal ; sinon un sous-thème.
+            let asked = ex.and_then(|eid| {
+                exs.iter().position(|e| {
+                    e.get("id").and_then(Value::as_str) == Some(eid)
+                        && crate::views::dashboard::exercise_matches_theme(e, tid)
+                })
+            });
             let primary = exs
                 .iter()
                 .position(|e| e.get("theme").and_then(Value::as_str) == Some(tid));
-            if let Some(idx) = primary.or_else(|| {
+            if let Some(idx) = asked.or(primary).or_else(|| {
                 exs.iter()
                     .position(|e| crate::views::dashboard::exercise_matches_theme(e, tid))
             }) {
                 self.exo_state.active_exam_idx = idx;
-                if idx > 0 {
-                    effs.push(json!({ "type": "scroll-to", "selector": format!("#exo-sheet-{idx}") }));
+                // Une seule feuille en mode thème : on descend directement à la partie du thème, s'il y en a une.
+                if let Some(n) = crate::views::exercise::theme_focus_part(&exs[idx], tid) {
+                    effs.push(json!({ "type": "scroll-to", "selector": format!("#exam-{idx}-part{n}") }));
                 }
             }
         }
@@ -2250,22 +2257,6 @@ impl App {
                 effs.push(json!({ "type": "set-attr", "selector": "#exo", "attr": "data-paper", "value": paper }));
                 effs.push(json!({ "type": "set-attr", "selector": action_selector(Action::ExoPaper), "attr": "aria-checked", "value": if self.exo_state.grid_paper { "true" } else { "false" } }));
             }
-            Action::ExoToggleAllSols => {
-                self.exo_state.all_sols = !self.exo_state.all_sols;
-                self.exo_state.open_sols.clear();
-                effs.push(json!({ "type": "popover-hide", "selector": "#exo-menu" }));
-                effs.push(json!({ "type": "sound", "name": "tap" }));
-                if self.exo_state.all_sols {
-                    if let Route::ExerciseDetail { ref class_id, ref chapter_id, ref ex_path } = self.current_route.clone() {
-                        let ex_id = self.get_doc(ex_path).and_then(|d| d["id"].as_str().map(|s| s.to_string())).unwrap_or_else(|| ex_path.clone());
-                        let mut p = Map::new();
-                        p.insert("correctionsViewed".into(), json!(true));
-                        let mut se = self.store.set_exercise(class_id, chapter_id, &ex_id, p, self.now_ms);
-                        effs.append(&mut se);
-                    }
-                }
-                self.render_current_route(&mut effs, "none");
-            }
             Action::ExoToggleAllHints => {
                 self.exo_state.all_hints = !self.exo_state.all_hints;
                 self.exo_state.open_hints.clear();
@@ -2279,22 +2270,6 @@ impl App {
                     self.exo_state.open_hints.remove(&target);
                 } else {
                     self.exo_state.open_hints.insert(target);
-                }
-                self.render_current_route(&mut effs, "none");
-            }
-            Action::ExoToggleSol => {
-                let target = data["target"].as_str().unwrap_or("").to_string();
-                if self.exo_state.open_sols.contains(&target) {
-                    self.exo_state.open_sols.remove(&target);
-                } else {
-                    self.exo_state.open_sols.insert(target);
-                    if let Route::ExerciseDetail { ref class_id, ref chapter_id, ref ex_path } = self.current_route.clone() {
-                        let ex_id = self.get_doc(ex_path).and_then(|d| d["id"].as_str().map(|s| s.to_string())).unwrap_or_else(|| ex_path.clone());
-                        let mut p = Map::new();
-                        p.insert("correctionsViewed".into(), json!(true));
-                        let mut se = self.store.set_exercise(class_id, chapter_id, &ex_id, p, self.now_ms);
-                        effs.append(&mut se);
-                    }
                 }
                 self.render_current_route(&mut effs, "none");
             }
