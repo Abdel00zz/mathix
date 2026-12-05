@@ -23,6 +23,7 @@ pub struct PrintStudioState {
     pub show_header: bool,
     pub show_student_line: bool,
     pub page_break_per_ex: bool,
+    pub show_points: bool,
 }
 
 impl Default for PrintStudioState {
@@ -40,6 +41,7 @@ impl Default for PrintStudioState {
             show_header: true,
             show_student_line: true,
             page_break_per_ex: false,
+            show_points: true,
         }
     }
 }
@@ -69,6 +71,9 @@ impl PrintStudioState {
             }
             "pageBreak" => {
                 self.page_break_per_ex = checked.unwrap_or(!self.page_break_per_ex);
+            }
+            "showPoints" => {
+                self.show_points = checked.unwrap_or(!self.show_points);
             }
             _ => {}
         }
@@ -125,6 +130,26 @@ pub struct PrintContext {
     pub missing_count: usize,
     pub entries: Vec<PrintExerciseEntry>,
     pub root_prefix: String,
+    /// Mentions officielles de l'épreuve (durée, coefficient…), affichées sous la classe.
+    pub details: Vec<String>,
+}
+
+/// Points au format français : « 1 pt », « 2,5 pts ».
+pub fn fmt_points(f: f64) -> String {
+    let n = if f.fract() == 0.0 { format!("{}", f as i64) } else { format!("{f}").replace('.', ",") };
+    format!("{n} pt{}", if f >= 2.0 { "s" } else { "" })
+}
+
+fn css_string(s: &str) -> String {
+    s.chars()
+        .filter(|c| !c.is_control())
+        .map(|c| match c {
+            '"' => "\\\"".to_string(),
+            '\\' => "\\\\".to_string(),
+            '<' => "\\3c ".to_string(),
+            c => c.to_string(),
+        })
+        .collect()
 }
 
 fn roman_part(n: usize) -> String {
@@ -145,6 +170,7 @@ fn render_print_subquestion(
     root_prefix: &str,
     st: &PrintStudioState,
     is_main_cell: bool,
+    lead_num: Option<usize>,
 ) -> String {
     let content = sq
         .get("content")
@@ -161,19 +187,11 @@ fn render_print_subquestion(
         base_dir,
         root_prefix,
     );
-    let pts_html = sq
+    let pts_cell = sq
         .get("points")
-        .and_then(|v| {
-            v.as_f64()
-                .filter(|&f| f > 0.0)
-                .map(|f| {
-                    if f.fract() == 0.0 {
-                        format!(" ({} pt{})", f as i64, if f > 1.0 { "s" } else { "" })
-                    } else {
-                        format!(" ({f} pts)")
-                    }
-                })
-        })
+        .and_then(Value::as_f64)
+        .filter(|&f| f > 0.0 && st.show_points)
+        .map(|f| format!(r##"<td class="print-pts-cell">{}</td>"##, fmt_points(f)))
         .unwrap_or_default();
 
     let hint = sq
@@ -186,7 +204,7 @@ fn render_print_subquestion(
         "hints" => hint
             .map(|h| {
                 format!(
-                    r##"<div class="print-correction print-hint-box"><strong>Indice :</strong> {}</div>"##,
+                    r##"<div class="print-hint"><span class="print-hint__lbl">Indice</span>{}</div>"##,
                     render_math(h)
                 )
             })
@@ -214,12 +232,19 @@ fn render_print_subquestion(
         "print-subquestion-label-cell"
     };
 
+    // Question sans énoncé propre : son numéro ouvre la première sous-question (« 1. a. … »).
+    let (cell_w_cls, label_html) = match lead_num {
+        Some(n) => (
+            "print-lead-label-cell",
+            format!(r##"<span class="print-question-number">{n}.</span><span class="{num_cls}">{}</span>"##, esc(label_txt)),
+        ),
+        None => (cell_w_cls, format!(r##"<span class="{num_cls}">{}</span>"##, esc(label_txt))),
+    };
     format!(
         r##"<table class="print-question-table"><tbody><tr>
-          <td class="{cell_w_cls}"><span class="{num_cls}">{lbl}</span></td>
-          <td class="{cell_cls}"><div class="print-content">{body_html}{pts_html}</div></td>
+          <td class="{cell_w_cls}">{label_html}</td>
+          <td class="{cell_cls}"><div class="print-content">{body_html}</div></td>{pts_cell}
         </tr></tbody></table>{extra_html}"##,
-        lbl = esc(label_txt),
     )
 }
 
@@ -245,15 +270,14 @@ fn render_print_exercise_block(
     let base_dir = dir_of_path(&entry.path);
     let pts_tag = ex["points"]
         .as_f64()
-        .filter(|&p| p > 0.0)
-        .map(|p| {
-            let txt = if p.fract() == 0.0 {
-                format!("{} pts", p as i64)
-            } else {
-                format!("{p} pts")
-            };
-            format!(r##"<span class="print-exercise-pts">{}</span>"##, esc(&txt))
-        })
+        .filter(|&p| p > 0.0 && st.show_points)
+        .map(|p| format!(r##"<span class="print-exercise-pts">{}</span>"##, esc(&fmt_points(p))))
+        .unwrap_or_default();
+    // Le thème de l'exercice, discret, à droite du bandeau (utile pour les simulations et le mode thème).
+    let theme_tag = ex["theme"]
+        .as_str()
+        .filter(|t| !t.is_empty())
+        .map(|t| format!(r##"<span class="print-exercise-theme">{}</span>"##, esc(&crate::views::exercise::humanize_theme(t))))
         .unwrap_or_default();
 
     let ctx_raw = ex["context"].as_str().unwrap_or("");
@@ -378,7 +402,8 @@ fn render_print_exercise_block(
                 .and_then(Value::as_str)
                 .map(str::trim)
                 .filter(|s| !s.is_empty());
-            let head_html = if heading.is_some() || !p["media"].is_null() {
+            let has_head = heading.is_some() || !p["media"].is_null();
+            let head_html = if has_head {
                 let txt = heading.map(render_math).unwrap_or_default();
                 let body = wrap_with_media(&p["media"], &txt, "default", "exercise", &base_dir, root_prefix);
                 format!(
@@ -388,17 +413,13 @@ fn render_print_exercise_block(
                     </tr></tbody></table>"##
                 )
             } else {
-                format!(
-                    r##"<table class="print-question-table"><tbody><tr>
-                      <td class="print-question-number-cell"><span class="print-question-number">{q_num}.</span></td>
-                      <td class="print-content-cell"></td>
-                    </tr></tbody></table>"##
-                )
+                String::new()
             };
 
             let mut sub_html = String::new();
             for (qi, sq) in sub_qs.iter().enumerate() {
                 let ltr = ((b'a' + (qi % 26) as u8) as char).to_string();
+                let lead = (!has_head && qi == 0).then_some(q_num);
                 let item = render_print_subquestion(
                     sq,
                     &format!("{ltr}."),
@@ -406,8 +427,10 @@ fn render_print_exercise_block(
                     root_prefix,
                     st,
                     false,
+                    lead,
                 );
-                sub_html.push_str(&format!(r##"<div class="print-subquestion-item">{item}</div>"##));
+                let cls = if lead.is_some() { "print-subquestion-item is-lead" } else { "print-subquestion-item" };
+                sub_html.push_str(&format!(r##"<div class="{cls}">{item}</div>"##));
             }
             q_list_html.push_str(&format!(
                 r##"<div class="print-question-block">{head_html}<div class="print-subquestions">{sub_html}</div></div>"##
@@ -420,6 +443,7 @@ fn render_print_exercise_block(
                 root_prefix,
                 st,
                 true,
+                None,
             );
             q_list_html.push_str(&format!(r##"<div class="print-question-block">{row}</div>"##));
         }
@@ -430,6 +454,7 @@ fn render_print_exercise_block(
           <div class="print-exercise-banner">
             <span class="print-exercise-badge"><span class="print-badge-lbl">EXERCICE</span><span class="print-badge-num">{badge_num}</span></span>
             {pts_tag}
+            {theme_tag}
           </div>
           {stmt_html}
           <div class="print-question-list">{q_list_html}</div>
@@ -461,35 +486,47 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
         } else {
             ""
         };
+        // Durée, coefficient… et total du barème quand il est imprimé.
+        let mut details: Vec<String> = ctx.details.clone();
+        let total: f64 = ctx
+            .entries
+            .iter()
+            .filter_map(|e| e.doc.as_ref().and_then(|d| d["points"].as_f64()))
+            .sum();
+        if st.show_points && total > 0.0 {
+            details.push(format!("Barème : {}", fmt_points(total)));
+        }
+        if details.is_empty() && !ctx.year_label.is_empty() {
+            details.push(ctx.year_label.clone());
+        }
+        let details_html = details.iter().map(|d| esc(d)).collect::<Vec<_>>().join(r#"<span class="print-dot">·</span>"#);
         format!(
             r##"<header class="print-sheet-header">
               <div class="print-sheet-topline">
                 <div>
-                  <p class="print-brand">MATHIX</p>
+                  <p class="print-brand">Math en pratique</p>
                   <p class="print-brand-caption">{kicker}</p>
                 </div>
                 <div class="print-meta-block">
                   <p class="print-class-label">{cls_lbl}</p>
-                  <p class="print-year-label">{yr_lbl}</p>
+                  <p class="print-year-label">{details_html}</p>
                 </div>
               </div>
               <div class="print-title-wrap">
-                <div class="print-title-card" data-frame="double">
-                  <h1 class="print-title">
-                    <span class="print-title-kicker">{mode_kicker}</span>
-                    {doc_title}
-                  </h1>
-                </div>
+                <h1 class="print-title">
+                  <span class="print-title-kicker">{mode_kicker}</span>
+                  <span class="print-title-main">{doc_title}</span>
+                </h1>
               </div>
               {student_row}
             </header>"##,
             kicker = esc(&ctx.header_kicker),
             cls_lbl = esc(&ctx.class_label),
-            yr_lbl = esc(&ctx.year_label),
             mode_kicker = match st.mode.as_str() {
-                "hints" => "ÉNONCÉ &amp; INDICES",
-                "worksheet" => "FEUILLE D’EXERCICES",
-                _ => "SÉRIE D’EXERCICES",
+                "hints" => "Énoncé &amp; indices",
+                "worksheet" => "Feuille de rédaction",
+                _ if ctx.header_kicker.starts_with("Épreuve") => "Sujet",
+                _ => "Série d’exercices",
             },
             doc_title = render_inline_title(&ctx.doc_title),
         )
@@ -516,17 +553,18 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
     };
 
     format!(
-        r##"<div class="print-surface" data-font="{font_a}" data-columns="{cols}" style="--print-font-family:{ff};--print-font-size:{fs}pt;--print-line-height:{lh};--print-columns:{cols};--print-column-gap:8mm;--print-column-rule:{cr};--print-ink:#111827;--print-paper:#ffffff;--print-accent:#1e293b;--print-muted:#475569;--print-rule:#cbd5e1;--print-answer-height:22mm">
+        r##"<div class="print-surface" lang="fr" data-font="{font_a}" data-columns="{cols}" data-pts="{pts_a}" style="--print-font-family:{ff};--print-font-size:{fs}pt;--print-line-height:{lh};--print-columns:{cols};--print-column-gap:8mm;--print-column-rule:{cr};--print-ink:#111827;--print-paper:#ffffff;--print-accent:#1e293b;--print-muted:#475569;--print-rule:#cbd5e1;--print-answer-height:22mm">
           <div class="print-document">
             {header_html}
             <div class="print-exercises">{ex_blocks}</div>
           </div>
           <footer class="print-sheet-footer">
-            <p>Mathix · {cls_lbl} · {mode_label}</p>
-            <p>Format A4 · {count} exercice{pl}</p>
+            <p>Math en pratique · {cls_lbl} · {mode_label}</p>
+            <p>Page 1 · {count} exercice{pl}</p>
           </footer>
         </div>"##,
         font_a = esc_attr(&st.font),
+        pts_a = if st.show_points { "on" } else { "off" },
         cols = st.columns,
         ff = esc_attr(font_family),
         fs = esc_attr(&st.font_size_pt),
@@ -534,6 +572,23 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
         cr = col_rule,
         cls_lbl = esc(&ctx.class_label),
         pl = if count > 1 { "s" } else { "" },
+    )
+}
+
+/// Marges de la page imprimée, partagées avec l'aperçu (en mm : haut, côtés, bas).
+pub const PAGE_MARGIN_MM: (f64, f64, f64) = (14.0, 15.0, 17.0);
+
+/// Document envoyé à l'impression : la surface A4 et ses règles `@page`
+/// (pied de page courant et numérotation « n / N » gérés par le moteur du navigateur).
+pub fn render_print_job(ctx: &PrintContext, st: &PrintStudioState) -> String {
+    let (top, side, bottom) = PAGE_MARGIN_MM;
+    let left = css_string(&format!("Math en pratique · {} — {}", ctx.class_label, math_engine::analyze::plain_title(&ctx.doc_title)));
+    format!(
+        r##"<style>@page {{ size: A4 portrait; margin: {top}mm {side}mm {bottom}mm;
+  @bottom-left {{ content: "{left}"; font: 500 7.4pt/1.2 "Instrument Sans", system-ui, sans-serif; color: #64748b; vertical-align: top; padding-top: 4mm; }}
+  @bottom-right {{ content: counter(page) " / " counter(pages); font: 600 7.6pt/1.2 "Instrument Sans", system-ui, sans-serif; color: #475569; font-variant-numeric: tabular-nums; vertical-align: top; padding-top: 4mm; }}
+}}</style>{surface}"##,
+        surface = render_print_surface(ctx, st),
     )
 }
 
@@ -549,18 +604,25 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
     let count = ctx.entries.len();
     let mode_lbl = match st.mode.as_str() {
         "hints" => "Avec indices",
-        "worksheet" => "Feuille élève",
+        "worksheet" => "Feuille de rédaction",
         _ => "Énoncé seul",
+    };
+    let act_opt = data_action(Action::PrintOpt);
+    let toggle = |opt: &str, label: &str, hint: &str, on: bool| -> String {
+        format!(
+            r##"<label class="st-pr-toggle">
+              <span class="st-pr-toggle__txt"><span>{label}</span><small>{hint}</small></span>
+              <input type="checkbox" role="switch" {act_opt} data-opt="{opt}"{chk} />
+            </label>"##,
+            chk = if on { " checked" } else { "" },
+        )
     };
 
     let scope_sec = if ctx.can_scope_all {
         format!(
             r##"<div class="st-pr-fld">
               <label>Portée</label>
-              <div class="st-seg">
-                {b_cur}
-                {b_all}
-              </div>
+              <div class="st-seg">{b_cur}{b_all}</div>
             </div>"##,
             b_cur = seg_btn("scope", "current", "Cet exercice", st.scope == "current"),
             b_all = seg_btn("scope", "all", &esc(&ctx.scope_all_label), st.scope == "all"),
@@ -573,11 +635,7 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
         format!(
             r##"<div class="st-pr-fld">
               <label>Cadre de rédaction</label>
-              <div class="st-seg">
-                {g}
-                {l}
-                {s}
-              </div>
+              <div class="st-seg">{g}{l}{s}</div>
             </div>"##,
             g = seg_btn("answerStyle", "grid", "Quadrillé", st.answer_style == "grid"),
             l = seg_btn("answerStyle", "slate", "Ligné", st.answer_style == "slate"),
@@ -588,35 +646,23 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
     };
 
     let pb_toggle = if count > 1 {
-        let act_opt = data_action(Action::PrintOpt);
-        format!(
-            r##"<label class="st-pr-toggle">
-              <span>1 exercice par page</span>
-              <input type="checkbox" {act_opt} data-opt="pageBreak"{chk} />
-            </label>"##,
-            chk = if st.page_break_per_ex { " checked" } else { "" },
-        )
+        toggle("pageBreak", "Un exercice par page", "Saut de page après chaque exercice", st.page_break_per_ex)
     } else {
         String::new()
     };
 
     let pv_caption = if ctx.missing_count > 0 && st.scope == "all" {
-        format!(
-            "Aperçu A4 · Chargement de {} exercice(s) restant(s)…",
-            ctx.missing_count
-        )
+        format!("Chargement de {} exercice(s)…", ctx.missing_count)
     } else {
-        format!(
-            "Aperçu A4 en direct · {} col. · {} pt",
-            st.columns, st.font_size_pt
-        )
+        "Mise en page…".to_string()
     };
+    let (mt, ms, mb) = PAGE_MARGIN_MM;
 
     format!(
         r##"<div class="st-print-modal__shell">
           <header class="st-print-modal__head">
-            <div>
-              <h2 class="st-print-modal__title">Atelier d’impression A4</h2>
+            <div class="st-print-modal__head-txt">
+              <h2 class="st-print-modal__title">Imprimer</h2>
               <p class="st-print-modal__sub">{sub_e}</p>
             </div>
             <div class="st-print-modal__head-acts">
@@ -628,118 +674,97 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
           <div class="st-print-modal__grid{mob_cls}">
             <div class="st-print-modal__preview">
               <div class="st-pv-viewport">
-                <div class="st-pv-holder" style="max-width:210mm">
-                  <div class="st-pv-page print-preview" style="padding:12mm 13mm 16mm;border-radius:4px">
+                <div class="st-pv-holder">
+                  <div class="st-pv-page print-preview" data-mt="{mt}" data-mb="{mb}" style="padding:{mt}mm {ms}mm {mb}mm">
                     {preview_surface}
                   </div>
                 </div>
               </div>
-              <p class="st-pv-caption">{pv_caption}</p>
+              <p class="st-pv-caption" aria-live="polite"><span data-pv-pages>{pv_caption}</span><span class="st-pv-caption__sep">·</span><span>A4 portrait · {cols} col. · {fs} pt</span></p>
             </div>
 
             <aside class="st-print-modal__aside" aria-label="Paramètres d’impression">
-              <div class="st-pr-presets">
-                <div class="st-pr-presets__hd"><span>Modèles rapides</span></div>
-                <div class="st-pr-presets__list">
-                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="exam" aria-pressed="{p_exam}">Sujet A4</button></span>
-                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="seyes" aria-pressed="{p_seyes}">Cahier Seyès</button></span>
-                  <span class="st-pr-chip"><button type="button" {act_preset} data-preset="compact" aria-pressed="{p_comp}">2 col.</button></span>
-                </div>
+              <div class="st-pr-presets" role="group" aria-label="Modèles">
+                <button type="button" class="st-pr-preset" {act_preset} data-preset="exam" aria-pressed="{p_exam}"><b>Sujet</b><small>Énoncé, 1 colonne</small></button>
+                <button type="button" class="st-pr-preset" {act_preset} data-preset="seyes" aria-pressed="{p_seyes}"><b>Cahier</b><small>Cadres Seyès</small></button>
+                <button type="button" class="st-pr-preset" {act_preset} data-preset="compact" aria-pressed="{p_comp}"><b>Compact</b><small>2 colonnes</small></button>
               </div>
-              <details class="st-pr-sec" open>
-                <summary>Contenu &amp; Pédagogie <span class="chev">{ico_chev}</span></summary>
+
+              <section class="st-pr-sec">
+                <h3 class="st-pr-sec__hd">Contenu</h3>
                 <div class="st-pr-sec__body">
                   {scope_sec}
                   <div class="st-pr-fld">
-                    <label>Mode d’impression</label>
-                    <div class="st-seg">
-                      {m_stmt}
-                      {m_hint}
-                      {m_work}
-                    </div>
+                    <label>Version</label>
+                    <div class="st-seg">{m_stmt}{m_hint}{m_work}</div>
                   </div>
                   {answer_sec}
+                  {t_pts}
                 </div>
-              </details>
+              </section>
 
-              <details class="st-pr-sec" open>
-                <summary>Mise en page A4 <span class="chev">{ico_chev}</span></summary>
+              <section class="st-pr-sec">
+                <h3 class="st-pr-sec__hd">Mise en page</h3>
                 <div class="st-pr-sec__body">
                   <div class="st-pr-fld">
                     <label>Colonnes</label>
-                    <div class="st-seg">
-                      {c1}
-                      {c2}
-                    </div>
+                    <div class="st-seg">{c1}{c2}</div>
                   </div>
                   <div class="st-pr-fld">
-                    <label>Typographie</label>
-                    <div class="st-seg">
-                      {f_ser}
-                      {f_san}
-                    </div>
+                    <label>Police</label>
+                    <div class="st-seg">{f_ser}{f_san}</div>
                   </div>
                   <div class="st-pr-fld">
-                    <label>Corps <em>{fs} pt</em></label>
-                    <div class="st-seg">
-                      {fs_s}
-                      {fs_m}
-                      {fs_l}
-                    </div>
+                    <label>Taille du texte</label>
+                    <div class="st-seg">{fs_s}{fs_m}{fs_l}</div>
                   </div>
                 </div>
-              </details>
+              </section>
 
-              <details class="st-pr-sec" open>
-                <summary>En-tête &amp; Feuille <span class="chev">{ico_chev}</span></summary>
+              <section class="st-pr-sec">
+                <h3 class="st-pr-sec__hd">Feuille</h3>
                 <div class="st-pr-sec__body">
-                  <label class="st-pr-toggle">
-                    <span>Cartouche &amp; titre Mathix</span>
-                    <input type="checkbox" {act_opt} data-opt="showHeader"{chk_hd} />
-                  </label>
-                  <label class="st-pr-toggle">
-                    <span>Ligne Nom / Prénom / Date</span>
-                    <input type="checkbox" {act_opt} data-opt="showStudentLine"{chk_st} />
-                  </label>
+                  {t_hd}
+                  {t_st}
                   {pb_toggle}
                 </div>
-              </details>
+              </section>
             </aside>
           </div>
 
           <footer class="st-print-modal__foot">
-            <span class="body-muted" style="font-size:12px">A4 · {count} exercice{pl} · {mode_lbl}</span>
+            <span class="st-print-modal__sum">{count} exercice{pl} · {mode_lbl}</span>
             <div class="st-print-modal__foot-right">
               <button type="button" class="btn" {act_close}>Annuler</button>
-              <button type="button" class="btn primary" {act_confirm}>{ico_print} Imprimer / PDF</button>
+              <button type="button" class="btn primary" {act_confirm}>{ico_print} Imprimer ou PDF</button>
             </div>
           </footer>
         </div>"##,
         act_pv = data_action(Action::PrintTogglePv),
         act_close = data_action(Action::PrintClose),
         act_preset = data_action(Action::PrintPreset),
-        act_opt = data_action(Action::PrintOpt),
         act_confirm = data_action(Action::PrintConfirm),
-        sub_e = esc(&ctx.doc_title),
-        pv_btn_lbl = if st.mobile_preview { "Réglages" } else { "Aperçu A4" },
+        sub_e = esc(&math_engine::analyze::plain_title(&ctx.doc_title)),
+        pv_btn_lbl = if st.mobile_preview { "Réglages" } else { "Aperçu" },
         mob_cls = if st.mobile_preview { " is-mob-pv" } else { "" },
-        ico_chev = icon("chevron-down", 14, ""),
+        cols = st.columns,
         p_exam = st.mode == "statement" && st.columns == 1 && st.show_student_line,
         p_seyes = st.mode == "worksheet" && st.answer_style == "seyes",
         p_comp = st.mode == "statement" && st.columns == 2,
         m_stmt = seg_btn("mode", "statement", "Énoncé", st.mode == "statement"),
         m_hint = seg_btn("mode", "hints", "Indices", st.mode == "hints"),
         m_work = seg_btn("mode", "worksheet", "Rédaction", st.mode == "worksheet"),
-        c1 = seg_btn("columns", "1", "1 colonne", st.columns == 1),
-        c2 = seg_btn("columns", "2", "2 colonnes", st.columns == 2),
+        t_pts = toggle("showPoints", "Barème", "Points de chaque question", st.show_points),
+        c1 = seg_btn("columns", "1", "Une", st.columns == 1),
+        c2 = seg_btn("columns", "2", "Deux", st.columns == 2),
         f_ser = seg_btn("font", "serif", "Académique", st.font == "serif"),
         f_san = seg_btn("font", "sans", "Moderne", st.font == "sans"),
-        fs = esc(&st.font_size_pt),
-        fs_s = seg_btn("fontSize", "9.5", "Compact", st.font_size_pt == "9.5"),
+        fs = esc(&st.font_size_pt.replace('.', ",")),
+        fs_s = seg_btn("fontSize", "9.5", "Compacte", st.font_size_pt == "9.5"),
         fs_m = seg_btn("fontSize", "10.2", "Standard", st.font_size_pt == "10.2"),
         fs_l = seg_btn("fontSize", "11.2", "Confort", st.font_size_pt == "11.2"),
-        chk_hd = if st.show_header { " checked" } else { "" },
-        chk_st = if st.show_student_line { " checked" } else { "" },
+        t_hd = toggle("showHeader", "En-tête", "Titre, classe et mentions de l’épreuve", st.show_header),
+        t_st = toggle("showStudentLine", "Nom et date", "Ligne à remplir par l’élève", st.show_student_line),
         pl = if count > 1 { "s" } else { "" },
         ico_x = icon("xmark", 18, ""),
         ico_print = icon("print", 16, ""),
@@ -761,6 +786,7 @@ mod tests {
             can_scope_all: true,
             missing_count: 0,
             root_prefix: "".into(),
+            details: vec!["Durée : 3 h".into()],
             entries: vec![
                 PrintExerciseEntry {
                     num: 3,
@@ -769,6 +795,8 @@ mod tests {
                     doc: Some(json!({
                         "id": "ex3",
                         "number": 3,
+                        "points": 4,
+                        "theme": "analyse",
                         "context": "Soit $f(x) = x^2$.",
                         "questions": [
                             {
@@ -779,6 +807,7 @@ mod tests {
                                         "id": "sq1",
                                         "content": "Calculer $\\lim_{x\\to +\\infty} f(x)$.",
                                         "hint": "Comparer à $x$.",
+                                        "points": 1.5,
                                         "correction": "On a $\\lim f(x) = +\\infty$."
                                     }
                                 ]
@@ -823,9 +852,40 @@ mod tests {
         let ctx = sample_context();
         let st = PrintStudioState::default();
         let modal = render_print_modal_html(&ctx, &st);
-        assert!(modal.contains("Atelier d’impression A4"));
+        assert!(modal.contains(r#"<h2 class="st-print-modal__title">Imprimer</h2>"#));
+        assert!(modal.contains(r#"data-opt="showPoints""#));
+        assert!(modal.contains("data-pv-pages"));
         assert!(modal.contains(&data_action(Action::PrintConfirm)));
         assert!(modal.contains(&data_action(Action::PrintPreset)));
         assert!(modal.contains("Toute la série (2)"));
+    }
+
+    #[test]
+    fn points_toggle_and_print_job_page_rules() {
+        let ctx = sample_context();
+        let mut st = PrintStudioState::default();
+        let html = render_print_surface(&ctx, &st);
+        assert!(html.contains(r#"<td class="print-pts-cell">1,5 pt</td>"#), "{html}");
+        assert!(html.contains(r#"<span class="print-exercise-pts">4 pts</span>"#));
+        assert!(html.contains("Durée : 3 h"));
+        assert!(html.contains("Barème : 4 pts"));
+        assert!(html.contains("Math en pratique"));
+        assert!(!html.contains("MATHIX"));
+
+        st.apply_option("showPoints", "", Some(false));
+        let html = render_print_surface(&ctx, &st);
+        assert!(!html.contains("print-pts-cell"));
+        assert!(!html.contains("print-exercise-pts"));
+        assert!(!html.contains("Barème"));
+
+        st.apply_option("mode", "hints", None);
+        let html = render_print_surface(&ctx, &st);
+        assert!(html.contains(r#"<span class="print-hint__lbl">Indice</span>"#));
+
+        let job = render_print_job(&ctx, &st);
+        assert!(job.starts_with("<style>@page"));
+        assert!(job.contains(r#"counter(page) " / " counter(pages)"#));
+        assert!(job.contains("Math en pratique · 2e Bac Sc. Math — Limites et continuité"));
+        assert_eq!(css_string(r#"a"b\c"#), r#"a\"b\\c"#);
     }
 }

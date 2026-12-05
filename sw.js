@@ -19,7 +19,7 @@
  * Messages (SW → page) : SW_ACTIVATED, PACK_PROGRESS, PACK_DONE, PACK_STATUS, OUTBOX_FLUSHED.
  */
 // Remplacé automatiquement par scripts/build.mjs (empreinte des fichiers de la coque).
-const SW_VERSION = '5e9c38b5cc';
+const SW_VERSION = '795de4daae';
 
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const DATA_CACHE = 'mx-data-v1';
@@ -445,7 +445,7 @@ self.addEventListener('message', (event) => {
   if (d.type === 'SHOW_NOTIFICATION') {
     const p = d.payload || {};
     event.waitUntil(
-      self.registration.showNotification(String(p.title || 'Mathix').slice(0, 120), {
+      self.registration.showNotification(String(p.title || 'Math en pratique').slice(0, 120), {
         body: String(p.body || '').slice(0, 240),
         icon: './public/icon-192.png',
         badge: './public/icon-192.png',
@@ -461,13 +461,13 @@ self.addEventListener('message', (event) => {
 /* ── Notifications push ────────────────────────────────────────────────── */
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'Mathix', body: 'Nouvelle mise à jour disponible.', url: './', tag: 'mathix-push' };
+  let payload = { title: 'Math en pratique', body: 'Nouvelle mise à jour disponible.', url: './', tag: 'mathix-push' };
   if (event.data) {
     try {
       const parsed = event.data.json();
       if (parsed && typeof parsed === 'object') {
         payload = {
-          title: String(parsed.title || 'Mathix').slice(0, 120),
+          title: String(parsed.title || 'Math en pratique').slice(0, 120),
           body: String(parsed.body || parsed.message || '').slice(0, 240),
           url: String(parsed.url || parsed.hash || './'),
           tag: String(parsed.tag || parsed.id || 'mathix-push'),

@@ -1203,12 +1203,6 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   border-top: 1px solid light-dark(rgba(15, 23, 42, 0.055), rgba(255, 255, 255, 0.06));
 }
 
-#exo .exo-part.is-q:has([aria-expanded="true"]) {
-  box-shadow: inset 2.5px 0 0 light-dark(#64748b, #94a3b8);
-  padding-left: 0.75rem;
-  margin-left: -0.75rem;
-}
-
 #exo .exo-part.is-q.is-headless {
   display: grid;
   grid-template-columns: 1.8rem minmax(0, 1fr);
@@ -1236,12 +1230,12 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   margin-bottom: 0.15rem;
 }
 
-/* Chapeau de question */
+/* Chapeau de question : un énoncé comme les autres (même voix que les sous-questions). */
 #exo .exo-pre {
   margin: 0;
-  font: 600 1.01rem/1.64 var(--f-text);
-  letter-spacing: -0.01em;
-  color: light-dark(#0f172a, var(--sy-ink));
+  font: 400 1.01rem/1.72 var(--f-serif);
+  letter-spacing: -0.005em;
+  color: light-dark(#1e293b, var(--sy-ink));
   min-width: 0;
 }
 
@@ -1341,9 +1335,9 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   display: inline-flex;
   align-items: center;
   height: 20px;
-  padding: 0 0.4rem;
-  border: 1px solid light-dark(#e2e8f0, var(--sy-line));
-  border-radius: 999px;
+  padding: 0 0.15rem;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   color: light-dark(#64748b, var(--sy-ink-2));
   font: 500 0.66rem/1 var(--mono);
@@ -1388,35 +1382,43 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
 }
 
 #exo .exo-idx:hover {
-  background: light-dark(#fef3c7, var(--sy-gold-bg));
-  border-color: light-dark(#fcd34d, var(--sy-gold-border));
-  color: light-dark(#b45309, var(--sy-gold));
-  transform: translateY(-1px);
+  color: var(--sy-blue);
+  border-color: color-mix(in srgb, var(--sy-blue) 40%, var(--sy-line));
 }
 
 #exo .exo-idx[aria-expanded="true"] {
-  background: light-dark(#f59e0b, var(--sy-gold));
-  border-color: light-dark(#f59e0b, var(--sy-gold));
-  color: light-dark(#ffffff, var(--on-accent));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sy-gold) 20%, transparent);
+  background: var(--sy-blue-bg);
+  border-color: color-mix(in srgb, var(--sy-blue) 50%, transparent);
+  color: var(--sy-blue);
 }
 
-/* Panneau d'indice déployé : encadré gravé ambre doux */
+/* Indice : une note en marge, calme — fond papier à peine teinté, filet fin, même voix serif. */
 #exo .exo-hint {
-  grid-column: 1 / -1;
-  margin: 0.45rem 0 0.15rem 1.55rem;
-  padding: 0.82rem 1.05rem;
-  background: color-mix(in srgb, var(--sy-gold-bg) 56%, var(--sy-sheet));
-  border: 1px solid var(--sy-gold-border);
-  border-radius: 10px;
-  color: light-dark(#451a03, var(--sy-ink));
-  font: 400 0.96rem/1.64 var(--f-text);
+  grid-column: 2 / -1;
+  margin: 0.35rem 0 0.2rem;
+  padding: 0.6rem 0.85rem 0.65rem;
+  background: color-mix(in srgb, var(--sy-blue) 3.5%, var(--sy-sheet));
+  border: 1px solid color-mix(in srgb, var(--sy-blue) 12%, var(--sy-line));
+  border-radius: 8px;
+  color: var(--sy-ink-2);
+  font: 400 0.95rem/1.66 var(--f-serif);
   animation: exoReveal 190ms var(--ease-spring);
+}
+
+#exo .exo-hint::before {
+  content: "Indice";
+  display: block;
+  margin-bottom: 0.25rem;
+  font: 600 0.62rem/1.2 var(--f-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sy-blue);
 }
 
 #exo .exo-q-head .exo-hint,
 #exo .exo-qs.solo .exo-hint {
-  margin-left: 1.8rem;
+  grid-column: 2 / -1;
+  margin-left: 0;
 }
 
 #exo .exo-hint:empty {
@@ -3457,14 +3459,6 @@ body[data-v="quiz"] {
     font-weight: 600;
   }
 
-  /* Ligne de question : léger retour au survol, sans bruit. */
-  #exo .exo-q {
-    border-radius: 8px;
-    transition: background-color 160ms ease;
-  }
-  #exo .exo-q:hover {
-    background: color-mix(in srgb, var(--sy-recessed) 45%, transparent);
-  }
 
   /* Actions : barème (20 px) · indice « ? » (26 px). */
   #exo .exo-q-actions {
@@ -3512,4 +3506,16 @@ body[data-v="quiz"] {
     letter-spacing: 0;
     text-transform: none;
   }
+}
+
+/* Taille du texte : échelle de toute la feuille (texte, formules, espacements). */
+#exo .exo-sheets {
+  zoom: var(--exo-zoom, 1);
+}
+/* Barème masqué depuis le menu. */
+#exo[data-pts="off"] :is(.exo-q-pts, .exo-pts-tag) {
+  display: none;
+}
+@media print {
+  #exo .exo-sheets { zoom: 1; }
 }

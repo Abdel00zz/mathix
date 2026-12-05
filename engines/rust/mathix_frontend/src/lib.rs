@@ -267,6 +267,32 @@ impl App {
         self.data_cache.get(&key).cloned()
     }
 
+    /// Préférences de lecture mémorisées (taille du texte, barème).
+    pub(crate) fn load_exo_prefs(&mut self) {
+        self.exo_state.zoom = self.store.profile["exoZoom"].as_i64().map(|z| z as i32).unwrap_or(100).clamp(80, 140);
+        self.exo_state.show_pts = self.store.profile["exoPts"].as_bool().unwrap_or(true);
+    }
+
+    /// Compose (une fois tous les sujets chargés) le document d'une simulation d'épreuve
+    /// et le range dans le cache sous son chemin virtuel.
+    pub(crate) fn ensure_simulation_doc(&mut self, class_id: &str, path: &str) {
+        let key = Self::canonical_path(path);
+        let Some(sim_id) = crate::views::simulation::simulation_id_from_path(&key).map(str::to_string) else {
+            return;
+        };
+        if self.data_cache.contains_key(&key) {
+            return;
+        }
+        let index = self.get_doc(&format!("data/{class_id}/examen/index.json"));
+        let Some(sims) = crate::views::simulation::build_simulations(index.as_ref(), &self.data_cache) else {
+            return;
+        };
+        if let Some(sim) = sims.iter().find(|s| s.id == sim_id) {
+            let doc = crate::views::simulation::simulation_doc(sim, index.as_ref(), &self.data_cache);
+            self.data_cache.insert(key, doc);
+        }
+    }
+
     pub(crate) fn queue_fetch(&mut self, effs: &mut Vec<Value>, path: &str, optional: bool) {
         let key = Self::canonical_path(path);
         if key.is_empty() || self.get_doc(&key).is_some() || self.in_flight.contains(&key) || self.failed_paths.contains(&key) {
@@ -592,6 +618,7 @@ impl App {
             Route::ExerciseList { class_id, chapter_id } => {
                 effs.push(json!({ "type": "timer", "active": false }));
                 self.exo_state.elapsed_sec = 0;
+                self.load_exo_prefs();
                 self.exo_state.open_hints.clear();
                 self.exo_state.all_hints = false;
                 self.exo_state.switcher_open = false;
@@ -604,6 +631,7 @@ impl App {
             }
             Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
                 self.exo_state.elapsed_sec = 0;
+                self.load_exo_prefs();
                 self.exo_state.open_hints.clear();
                 self.exo_state.all_hints = false;
                 self.exo_state.switcher_open = false;
@@ -620,17 +648,24 @@ impl App {
             }
             Route::ExamDetail { class_id, path, theme, ex } => {
                 self.exo_state.elapsed_sec = 0;
+                self.load_exo_prefs();
                 self.exo_state.active_exam_idx = 0;
                 self.exo_state.open_hints.clear();
                 self.exo_state.all_hints = false;
                 self.exo_state.switcher_open = false;
+                let is_sim = crate::views::simulation::simulation_id_from_path(path).is_some();
                 self.failed_paths.remove(&Self::canonical_path(path));
-                self.queue_fetch(effs, path, false);
-                if theme.is_some() {
+                if !is_sim {
+                    self.queue_fetch(effs, path, false);
+                }
+                if theme.is_some() || is_sim {
                     // Mode thème : l'index et les autres sujets servent à enchaîner les exercices du thème.
                     let idx_path = format!("data/{class_id}/examen/index.json");
                     self.queue_fetch(effs, &idx_path, true);
                     self.queue_exam_docs(effs, class_id);
+                }
+                if is_sim {
+                    self.ensure_simulation_doc(class_id, path);
                 }
                 self.apply_exam_theme_focus(effs, path, theme.as_deref(), ex.as_deref());
                 effs.push(json!({ "type": "timer", "active": true }));
@@ -887,6 +922,9 @@ impl App {
             Route::ExamDetail { class_id, path, theme, .. } => {
                 let canon = Self::canonical_path(path);
                 let Some(exam_doc) = self.get_doc(&canon) else {
+                    if crate::views::simulation::simulation_id_from_path(&canon).is_some() {
+                        return loading_skeleton("Composition de l’épreuve…");
+                    }
                     if self.failed_paths.contains(&canon) || !self.in_flight.contains(&canon) {
                         return load_error_card(
                             "Impossible de charger ce sujet",

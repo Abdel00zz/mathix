@@ -220,14 +220,14 @@ pub fn render_login_screen(
     };
     let lead = if is_register {
         if is_ar {
-            "أنشئ حسابك على Mathix لفتح جميع الدروس والاختبارات والتمارين والامتحانات."
+            "أنشئ حسابك على Math en pratique لفتح جميع الدروس والاختبارات والتمارين والامتحانات."
         } else {
-            "Créez votre compte Mathix pour débloquer tous les chapitres, quiz, exercices et examens."
+            "Créez votre compte pour débloquer tous les chapitres, quiz, exercices et examens."
         }
     } else if is_ar {
-        "سجّل دخولك إلى Mathix للوصول إلى جميع الدروس والاختبارات والتمارين والنتائج."
+        "سجّل دخولك إلى Math en pratique للوصول إلى جميع الدروس والاختبارات والتمارين والنتائج."
     } else {
-        "Connectez-vous à Mathix pour retrouver tous vos cours, quiz, exercices et scores."
+        "Connectez-vous à Math en pratique pour retrouver tous vos cours, quiz, exercices et scores."
     };
     let (tab_login_lbl, tab_reg_lbl) = if is_ar {
         ("تسجيل الدخول", "إنشاء حساب")
@@ -264,7 +264,7 @@ pub fn render_login_screen(
                         img
                             class="login-logo-img"
                             src="/public/assets/aistudio/image_064897e0.png"
-                            alt="Mathix — Mathématiques · Lycée & Collège"
+                            alt="Math en pratique — Mathématiques · Lycée & Collège"
                             width="2000"
                             height="676"
                             decoding="async";

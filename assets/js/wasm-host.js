@@ -157,7 +157,7 @@ function syncStudentDialogsLang(isAr) {
           notifSub: 'تنبيهات وإعلانات على الهاتف',
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
-          pwaTitle: 'تطبيق Mathix',
+          pwaTitle: 'تطبيق Math en pratique',
           backup: 'حفظ',
           restore: 'استعادة',
           sync: 'مزامنة',
@@ -190,7 +190,7 @@ function syncStudentDialogsLang(isAr) {
           notifSub: 'Alertes et annonces sur téléphone',
           freeMode: 'Accès libre',
           freeModeSub: 'Tout débloquer sans prérequis',
-          pwaTitle: 'Application Mathix',
+          pwaTitle: 'Application Math en pratique',
           backup: 'Sauvegarder',
           restore: 'Restaurer',
           sync: 'Synchroniser',
@@ -675,7 +675,7 @@ async function runStudentPhoneAuth({ action, phone, firstName, lastName, passwor
     send({
       op: 'student-phone-auth-result',
       ok: false,
-      error: 'Connexion par téléphone disponible uniquement sur le serveur Mathix.',
+      error: 'Connexion par téléphone disponible uniquement sur le serveur de l’application.',
     });
     return;
   }
@@ -1589,6 +1589,59 @@ function hydrateBlanks(root) {
   }
 }
 
+/* Aperçu d'impression fidèle : la page garde sa vraie largeur A4 (mise en page
+   identique à l'impression), elle est réduite à l'écran par une transformation,
+   et les sauts de page estimés sont tracés avec le nombre de pages. */
+const MM_PER_PAGE_H = 297;
+function layoutPrintPreview(dlg) {
+  const vp = dlg.querySelector('.st-pv-viewport');
+  const holder = dlg.querySelector('.st-pv-holder');
+  const page = holder?.querySelector('.st-pv-page');
+  const surface = page?.querySelector('.print-surface');
+  if (!vp || !holder || !page || !surface) return;
+  dlg._pvObs?.disconnect();
+  const mt = parseFloat(page.dataset.mt) || 14;
+  const mb = parseFloat(page.dataset.mb) || 17;
+  let frame = 0;
+  const run = () => {
+    frame = 0;
+    const pageW = page.offsetWidth;
+    if (!pageW) return;
+    const pxPerMm = pageW / 210;
+    const usable = (MM_PER_PAGE_H - mt - mb) * pxPerMm;
+    const doc = surface.querySelector('.print-document') || surface;
+    const contentH = doc.offsetHeight;
+    const pages = Math.max(1, Math.ceil((contentH - 2) / usable));
+    page.style.minHeight = `${pages * MM_PER_PAGE_H}mm`;
+    page.querySelectorAll('.st-pv-break').forEach((n) => n.remove());
+    for (let k = 1; k < pages; k += 1) {
+      const mark = document.createElement('div');
+      mark.className = 'st-pv-break';
+      mark.style.top = `${mt * pxPerMm + k * usable}px`;
+      mark.setAttribute('aria-hidden', 'true');
+      mark.dataset.page = String(k + 1);
+      page.appendChild(mark);
+    }
+    const avail = vp.clientWidth - 2 * (parseFloat(getComputedStyle(vp).paddingLeft) || 0);
+    const scale = Math.min(1, avail / pageW);
+    holder.style.transform = scale < 1 ? `scale(${scale})` : '';
+    holder.style.marginBottom = scale < 1 ? `${-(holder.offsetHeight * (1 - scale))}px` : '';
+    holder.style.marginInlineEnd = scale < 1 ? `${-(pageW * (1 - scale))}px` : '';
+    holder.classList.toggle('is-scaled', scale < 1);
+    const label = dlg.querySelector('[data-pv-pages]');
+    if (label) label.textContent = pages > 1 ? `≈ ${pages} pages` : '1 page';
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(run); };
+  if (typeof ResizeObserver === 'function') {
+    const obs = new ResizeObserver(schedule);
+    obs.observe(vp);
+    obs.observe(surface);
+    dlg._pvObs = obs;
+  }
+  schedule();
+  document.fonts?.ready?.then(schedule);
+}
+
 function fitDisplayMath(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
   const nodes = root.querySelectorAll('.math-display-node');
@@ -2465,6 +2518,7 @@ function runEffects(effects) {
             });
           } else if (dlg.id === 'print-dlg') {
             dlg.addEventListener('close', () => {
+              dlg._pvObs?.disconnect();
               send({ op: 'event', action: 'print-closed', data: {} });
             });
           }
@@ -2490,6 +2544,7 @@ function runEffects(effects) {
         else if (!e.open && dlg.open) dlg.close();
         if (e.open) {
           fitDisplayMath(dlg);
+          if (dlg.id === 'print-dlg') layoutPrintPreview(dlg);
           if (e.preserveScroll) {
             const pv = dlg.querySelector('.st-pv-viewport');
             const aside = dlg.querySelector('.st-print-modal__aside');
@@ -2647,10 +2702,12 @@ function runEffects(effects) {
         };
         window.addEventListener('afterprint', cleanup, { once: true });
         setTimeout(cleanup, 120000);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            window.print();
-          });
+        // On n'imprime qu'une fois polices et figures prêtes : pas de texte de repli ni d'image vide.
+        const ready = [document.fonts?.ready, ...Array.from(job.querySelectorAll('img')).map((img) => img.decode?.())]
+          .filter(Boolean)
+          .map((p) => Promise.resolve(p).catch(() => {}));
+        Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 2500))]).then(() => {
+          requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
         });
         break;
       }
@@ -2703,7 +2760,7 @@ function markSeenNotifId(id) {
 
 async function dispatchNativeNotification({ id, title, body, url } = {}) {
   if (!isNativeNotifEnabled()) return false;
-  const cleanTitle = String(title || 'Mathix').slice(0, 120);
+  const cleanTitle = String(title || 'Math en pratique').slice(0, 120);
   const cleanBody = String(body || '').slice(0, 240);
   const cleanUrl = String(url || './');
   const tag = String(id || 'mathix-alert');
@@ -2739,7 +2796,7 @@ function handleNativeNotifyEffect(e) {
   const id = String(e.id || '').trim();
   if (id && hasSeenNotifId(id)) return;
   if (id) markSeenNotifId(id);
-  const title = String(e.title || 'Mathix').trim();
+  const title = String(e.title || 'Math en pratique').trim();
   const body = String(e.body || '').trim();
   const combined = body ? `${title} · ${body}` : title;
   if (combined) showToast(combined, 'info');
@@ -2753,8 +2810,8 @@ async function toggleNativeNotifications(swBtn) {
   if (typeof Notification === 'undefined') {
     showToast(
       isAr
-        ? 'على iPhone/iPad، ثبّت Mathix على الشاشة الرئيسية لتفعيل إشعارات الهاتف.'
-        : 'Sur iPhone/iPad, installez Mathix sur l’écran d’accueil pour activer les notifications.',
+        ? 'على iPhone/iPad، ثبّت Math en pratique على الشاشة الرئيسية لتفعيل إشعارات الهاتف.'
+        : 'Sur iPhone/iPad, installez Math en pratique sur l’écran d’accueil pour activer les notifications.',
       'info'
     );
     return;
@@ -2786,7 +2843,7 @@ async function toggleNativeNotifications(swBtn) {
     showToast(isAr ? 'تم تفعيل الإشعارات' : 'Notifications activées', 'ok');
     dispatchNativeNotification({
       id: `welcome-${Date.now()}`,
-      title: 'Mathix',
+      title: 'Math en pratique',
       body: isAr
         ? 'ستتلقى تنبيهات الدروس الجديدة وإعلانات الأستاذ مباشرة على هاتفك.'
         : 'Vous recevrez les nouveaux cours et annonces directement sur votre appareil.',
@@ -3365,7 +3422,7 @@ async function boot() {
     window.addEventListener('appinstalled', () => {
       setInstallPrompt(null);
       const isAr = document.documentElement.lang === 'ar';
-      showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
+      showToast(isAr ? 'تم تثبيت تطبيق Math en pratique' : 'Math en pratique installé sur votre appareil', 'ok');
     });
   }
 

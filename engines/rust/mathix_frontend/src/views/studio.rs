@@ -682,7 +682,7 @@ pub fn render_studio(
                 <div class="st-welcome__head">
                   <div class="st-welcome__ico">{ico_ed_lg}</div>
                   <div>
-                    <h2 class="st-welcome__title">Studio éditorial Mathix</h2>
+                    <h2 class="st-welcome__title">Studio éditorial Math en pratique</h2>
                     <p class="st-welcome__sub">{cls_e} · {ch_count} chapitre(s). Ouvrez un fichier à gauche ou lancez une action rapide ci-dessous.</p>
                   </div>
                 </div>

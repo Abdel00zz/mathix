@@ -20,6 +20,8 @@ pub struct ExerciseState {
     pub pending_eval_idx: usize,
     pub switcher_open: bool,
     pub grid_paper: bool,
+    /// Barème affiché (préférence mémorisée dans le profil).
+    pub show_pts: bool,
     pub zoom: i32,
     pub all_hints: bool,
 }
@@ -34,6 +36,7 @@ impl Default for ExerciseState {
             pending_eval_idx: 0,
             switcher_open: false,
             grid_paper: true,
+            show_pts: true,
             zoom: 100,
             all_hints: false,
         }
@@ -509,7 +512,7 @@ fn capitalize_first(s: &str) -> String {
     }
 }
 
-fn humanize_theme(id: &str) -> String {
+pub(crate) fn humanize_theme(id: &str) -> String {
     let known = match id {
         "analyse" => "Analyse",
         "suites-numeriques" => "Suites numériques",
@@ -615,6 +618,8 @@ fn render_exo_options_menu(
     let paper_lbl = if is_ar { "ورق مربعات" } else { "Papier quadrillé" };
     let paper_hint = if is_ar { "شبكة دفتر التمارين" } else { "Quadrillage cahier" };
     let zoom_lbl = if is_ar { "حجم النص" } else { "Taille du texte" };
+    let pts_lbl = if is_ar { "سلم التنقيط" } else { "Barème" };
+    let pts_hint = if is_ar { "إظهار النقاط بجانب كل سؤال" } else { "Points à côté de chaque question" };
 
     let hints_lbl = if st.all_hints {
         if is_ar { "إخفاء جميع التلميحات" } else { "Masquer les indices" }
@@ -641,6 +646,16 @@ fn render_exo_options_menu(
                     }
                 }
                 button type="button" class="les-switch" role="switch" data-action=(Action::ExoPaper.as_str()) aria-checked=(st.grid_paper) aria-label=(paper_lbl) {}
+            }
+            div class="les-menu__row" {
+                span class="les-menu__row-meta" {
+                    (PreEscaped(icon("target", 15, "")))
+                    span class="les-menu__row-txt" {
+                        span class="les-menu__lbl ar-auto" { (pts_lbl) }
+                        span class="les-menu__hint ar-auto" { (pts_hint) }
+                    }
+                }
+                button type="button" class="les-switch" role="switch" data-action=(Action::ExoPoints.as_str()) aria-checked=(st.show_pts) aria-label=(pts_lbl) {}
             }
             div class="les-menu__zoom" {
                 span class="les-menu__lbl ar-auto" { (zoom_lbl) }
@@ -960,7 +975,7 @@ pub fn render_exercise_detail(
 
     format!(
         r##"{rp_html}
-        <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" style="font-size:{zoom}%">
+        <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" data-pts="{pts_attr}" style="--exo-zoom:{zoom_f}">
           {backdrop}
           <header class="top no-print">
             <a class="ib" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
@@ -1016,7 +1031,8 @@ pub fn render_exercise_detail(
             </section>
           </div>
         </main>"##,
-        zoom = st.zoom,
+        zoom_f = format!("{:.2}", st.zoom as f64 / 100.0),
+        pts_attr = if st.show_pts { "on" } else { "off" },
         act_sw_tog = data_action(Action::ExoSwitcherToggle),
         act_sw_close = data_action(Action::ExoSwitcherClose),
         act_eval = data_action(Action::ExoOpenEval),
@@ -1178,14 +1194,9 @@ pub fn render_exam_detail(
             "Validez pour enregistrer votre progression.".into()
         };
 
-        let next_btn = if let Some(t) = theme {
-            match theme_pos.and_then(|p| t.items.get(p + 1)) {
-                Some(nx) => format!(
-                    r##"<a class="exo-pass" href="{}">Exercice suivant</a>"##,
-                    crate::views::dashboard::exam_theme_href(class_id, &nx.path, &t.theme_id, &nx.ex_id)
-                ),
-                None => String::new(),
-            }
+        // Mode thème : on enchaîne par les flèches et la liste du thème, pas par le pied de page.
+        let next_btn = if theme.is_some() {
+            String::new()
         } else if i + 1 < exercises.len() {
             format!(
                 r##"<button type="button" class="exo-pass" {} data-ex-i="{}">Exercice suivant</button>"##,
@@ -1362,7 +1373,7 @@ pub fn render_exam_detail(
 
     format!(
         r##"{rp_html}
-        <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" style="font-size:{zoom}%">
+        <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" data-pts="{pts_attr}" style="--exo-zoom:{zoom_f}">
           <h1 class="sr-only" data-plain-title="{t_attr}">{t_esc}</h1>
           {backdrop}
           <header class="top no-print">
@@ -1388,7 +1399,8 @@ pub fn render_exam_detail(
           {menu_html}
           <div class="exo-sheets" id="exam-sheets">{sheets_html}</div>
         </main>"##,
-        zoom = st.zoom,
+        zoom_f = format!("{:.2}", st.zoom as f64 / 100.0),
+        pts_attr = if st.show_pts { "on" } else { "off" },
         t_attr = esc_attr(&clean_title),
         t_esc = esc(&clean_title),
         cid = esc_attr(class_id),
@@ -1641,7 +1653,8 @@ mod tests {
         assert!(!html.contains(r#"id="tm""#), "no exam chrono in theme practice");
         assert!(html.contains(r#"<span class="exo-top-idx">2</span><span class="exo-top-tot">/3</span>"#), "position in the theme list: {html}");
         assert!(html.contains("examen/data/c/examen/nat_2021_normale.json?theme=suites-numeriques&ex=a3"), "previous theme exercise link");
-        assert!(html.contains(r##"<a class="exo-pass" href="#/eleve/c/examen/data/c/examen/nat_2019_normale.json?theme=suites-numeriques&ex=b4">Exercice suivant</a>"##));
+        assert!(html.contains("examen/data/c/examen/nat_2019_normale.json?theme=suites-numeriques&ex=b4"), "next theme exercise link (top arrow)");
+        assert!(!html.contains(">Exercice suivant<"), "no footer next button in theme mode");
         assert!(html.contains("exo-part-node is-theme-focus"), "the suites part is flagged");
         assert!(html.contains(r#"<span class="exo-part-theme">Suites Numériques</span>"#));
         assert!(html.contains("Suites Numériques · 2020 · Session normale"));

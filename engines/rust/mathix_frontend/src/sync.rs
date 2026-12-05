@@ -170,8 +170,12 @@ impl App {
                 if id == Self::canonical_path(path) {
                     self.apply_exam_theme_focus(&mut effs, path, theme.as_deref(), ex.as_deref());
                 }
-                if theme.is_some() && id == format!("data/{class_id}/examen/index.json") {
+                let is_sim = crate::views::simulation::simulation_id_from_path(path).is_some();
+                if (theme.is_some() || is_sim) && id == format!("data/{class_id}/examen/index.json") {
                     self.queue_exam_docs(&mut effs, class_id);
+                }
+                if is_sim && id.starts_with(&format!("data/{class_id}/examen/")) {
+                    self.ensure_simulation_doc(class_id, path);
                 }
             }
 
@@ -332,7 +336,7 @@ impl App {
                     if tab == "examens" && matches!(self.dash_state.exam_filter.as_str(), "themes" | "simulations") {
                         let exams = self.get_doc(&exam_index);
                         let subbar_html = render_exams_subbar(exams.as_ref(), &self.data_cache, &self.dash_state);
-                        let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state);
+                        let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                         effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": subbar_html }));
                         effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
                         effs.push(json!({ "type": "sync-pill" }));
@@ -364,7 +368,7 @@ impl App {
         }
         if let Some(ann) = self.store.active_announcement_for_student() {
             let id = ann["id"].as_str().unwrap_or("");
-            let title = ann["title"].as_str().unwrap_or("Mathix");
+            let title = ann["title"].as_str().unwrap_or("Math en pratique");
             let body = ann["body"].as_str().unwrap_or("");
             let url = ann["url"].as_str().unwrap_or("");
             if !id.is_empty() && (!title.is_empty() || !body.is_empty()) {

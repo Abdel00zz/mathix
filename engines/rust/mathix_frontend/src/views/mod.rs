@@ -5,6 +5,7 @@ pub mod dashboard;
 pub mod revision;
 pub mod exercise;
 pub mod print;
+pub mod simulation;
 pub mod quiz;
 pub mod modals;
 

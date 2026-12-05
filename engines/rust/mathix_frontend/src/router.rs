@@ -186,43 +186,43 @@ impl Route {
             return match self {
                 Route::Login { mode } => {
                     if mode == "register" {
-                        "Mathix — إنشاء حساب".into()
+                        "Math en pratique — إنشاء حساب".into()
                     } else {
-                        "Mathix — تسجيل الدخول".into()
+                        "Math en pratique — تسجيل الدخول".into()
                     }
                 }
-                Route::RolePicker => "Mathix — اختيار المستوى".into(),
-                Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
+                Route::RolePicker => "Math en pratique — اختيار المستوى".into(),
+                Route::Dashboard { class_id, .. } => format!("Math en pratique — {}", format_class_name(class_id)),
                 Route::Cadre { class_id } => format!("الإطار المرجعي — {}", format_class_name(class_id)),
-                Route::Revision { .. } => "Mathix — ملخص الدرس".into(),
-                Route::Quiz { .. } => "Mathix — اختبار تفاعلي".into(),
-                Route::Concours { school_id, .. } => format!("Mathix — مباراة {}", school_id.to_uppercase()),
-                Route::ExerciseList { .. } => "Mathix — سلسلة التمارين".into(),
-                Route::ExerciseDetail { .. } => "Mathix — تمرين".into(),
-                Route::ExamDetail { .. } => "Mathix — امتحان".into(),
+                Route::Revision { .. } => "Math en pratique — ملخص الدرس".into(),
+                Route::Quiz { .. } => "Math en pratique — اختبار تفاعلي".into(),
+                Route::Concours { school_id, .. } => format!("Math en pratique — مباراة {}", school_id.to_uppercase()),
+                Route::ExerciseList { .. } => "Math en pratique — سلسلة التمارين".into(),
+                Route::ExerciseDetail { .. } => "Math en pratique — تمرين".into(),
+                Route::ExamDetail { .. } => "Math en pratique — امتحان".into(),
                 #[cfg(feature = "admin")]
-                Route::Admin { .. } => "Mathix — Administration".into(),
+                Route::Admin { .. } => "Math en pratique — Administration".into(),
             };
         }
         match self {
             Route::Login { mode } => {
                 if mode == "register" {
-                    "Mathix — Créer un compte".into()
+                    "Math en pratique — Créer un compte".into()
                 } else {
-                    "Mathix — Connexion".into()
+                    "Math en pratique — Connexion".into()
                 }
             }
-            Route::RolePicker => "Mathix — Choisir une classe".into(),
-            Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
+            Route::RolePicker => "Math en pratique — Choisir une classe".into(),
+            Route::Dashboard { class_id, .. } => format!("Math en pratique — {}", format_class_name(class_id)),
             Route::Cadre { class_id } => format!("Cadre référentiel — {}", format_class_name(class_id)),
-            Route::Revision { .. } => "Mathix — Fiche de cours".into(),
-            Route::Quiz { .. } => "Mathix — Quiz interactif".into(),
-            Route::Concours { school_id, .. } => format!("Mathix — Concours {}", school_id.to_uppercase()),
-            Route::ExerciseList { .. } => "Mathix — Série d’exercices".into(),
-            Route::ExerciseDetail { .. } => "Mathix — Exercice".into(),
-            Route::ExamDetail { .. } => "Mathix — Examen".into(),
+            Route::Revision { .. } => "Math en pratique — Fiche de cours".into(),
+            Route::Quiz { .. } => "Math en pratique — Quiz interactif".into(),
+            Route::Concours { school_id, .. } => format!("Math en pratique — Concours {}", school_id.to_uppercase()),
+            Route::ExerciseList { .. } => "Math en pratique — Série d’exercices".into(),
+            Route::ExerciseDetail { .. } => "Math en pratique — Exercice".into(),
+            Route::ExamDetail { .. } => "Math en pratique — Examen".into(),
             #[cfg(feature = "admin")]
-            Route::Admin { .. } => "Mathix — Administration".into(),
+            Route::Admin { .. } => "Math en pratique — Administration".into(),
         }
     }
 

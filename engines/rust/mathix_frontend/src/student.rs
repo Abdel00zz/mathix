@@ -17,7 +17,7 @@ use crate::views::modals::{
     render_orientation_chapter_items, render_orientation_modal_body,
     render_orientation_tab_content,
 };
-use crate::views::print::{render_print_modal_html, render_print_surface, PrintContext, PrintExerciseEntry};
+use crate::views::print::{render_print_job, render_print_modal_html, PrintContext, PrintExerciseEntry};
 use crate::views::revision::{open_focus_for_block, render_focus_dialog};
 use crate::views::role::render_role_results;
 use crate::App;
@@ -317,12 +317,13 @@ impl App {
                     header_kicker: "Série d’exercices · Mathématiques".into(),
                     doc_title: ch_title,
                     class_label: self.class_label_for(class_id),
-                    year_label: "Édition A4".into(),
+                    year_label: String::new(),
                     scope_all_label: format!("Toute la série ({})", all_ex.len()),
                     can_scope_all,
                     missing_count,
                     entries,
                     root_prefix: self.root_prefix.clone(),
+                    details: Vec::new(),
                 })
             }
             Route::ExamDetail { class_id, path, .. } => {
@@ -361,16 +362,29 @@ impl App {
                         doc: Some(ex.clone()),
                     });
                 }
+                let mut details = Vec::new();
+                if let Some(min) = exam["duration"].as_u64().filter(|m| *m > 0) {
+                    let (h, m) = (min / 60, min % 60);
+                    details.push(match (h, m) {
+                        (0, m) => format!("Durée : {m} min"),
+                        (h, 0) => format!("Durée : {h} h"),
+                        (h, m) => format!("Durée : {h} h {m:02}"),
+                    });
+                }
+                if let Some(c) = exam["coefficient"].as_u64().filter(|c| *c > 0) {
+                    details.push(format!("Coefficient {c}"));
+                }
                 Some(PrintContext {
-                    header_kicker: "Épreuve d’examen · Mathématiques".into(),
+                    header_kicker: "Épreuve de mathématiques".into(),
                     doc_title,
                     class_label: self.class_label_for(class_id),
-                    year_label: "Édition A4".into(),
+                    year_label: String::new(),
                     scope_all_label: format!("Toute l’épreuve ({})", all_ex.len()),
                     can_scope_all,
                     missing_count: 0,
                     entries,
                     root_prefix: self.root_prefix.clone(),
+                    details,
                 })
             }
             #[cfg(feature = "admin")]
@@ -391,10 +405,11 @@ impl App {
                     header_kicker: "Atelier éditorial · Mathématiques".into(),
                     doc_title: doc_title.clone(),
                     class_label: self.class_label_for(&self.studio_state.class_id),
-                    year_label: "Édition A4".into(),
+                    year_label: String::new(),
                     scope_all_label: "Exercice complet".into(),
                     can_scope_all: false,
                     missing_count: 0,
+                    details: Vec::new(),
                     entries: vec![PrintExerciseEntry {
                         num,
                         title: Some(doc_title),
@@ -992,7 +1007,7 @@ impl App {
                         "type": "modal",
                         "open": true,
                         "title": if is_ar { "المساعدة والاختصارات" } else { "Aide et raccourcis" },
-                        "subtitle": if is_ar { "دليل الاستخدام السريع لـ Mathix" } else { "Guide de prise en main Mathix" },
+                        "subtitle": if is_ar { "دليل الاستخدام السريع لـ Math en pratique" } else { "Guide de prise en main Math en pratique" },
                         "body": render_help_modal_body(is_ar),
                         "footer": ""
                     }));
@@ -1072,9 +1087,9 @@ impl App {
                         }
                         _ => {
                             if is_ar {
-                                "سجّل دخولك بحساب Mathix لفتح هذا العنصر.".into()
+                                "سجّل دخولك بحساب لفتح هذا العنصر.".into()
                             } else {
-                                "Connectez-vous avec votre compte Mathix pour débloquer cet élément.".into()
+                                "Connectez-vous avec votre compte pour débloquer cet élément.".into()
                             }
                         }
                     };
@@ -1625,70 +1640,20 @@ impl App {
                     }
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
                     let sub_html = render_exams_subbar(exams.as_ref(), &self.data_cache, &self.dash_state);
-                    let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state);
+                    let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": sub_html }));
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
                     effs.push(json!({ "type": "sync-pill" }));
                     self.push_shell_sync(&mut effs);
                 }
             }
-            Action::ExamYear => {
-                let yr = data["year"].as_str().unwrap_or("").to_string();
-                let next_yr = if !yr.is_empty() && self.dash_state.exam_year == yr {
-                    String::new()
-                } else {
-                    yr
-                };
-                self.dash_state.exam_year = next_yr.clone();
-                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let mut years = vec![String::new()];
-                    if let Some(arr) = exams
-                        .as_ref()
-                        .and_then(|d| d.get("examens").or_else(|| d.get("exams")))
-                        .and_then(Value::as_array)
-                    {
-                        for ex in arr {
-                            if let Some(y) = ex.get("year").and_then(Value::as_u64) {
-                                let ys = y.to_string();
-                                if !years.contains(&ys) {
-                                    years.push(ys);
-                                }
-                            }
-                        }
-                    }
-                    for y in years {
-                        effs.push(json!({
-                            "type": "set-attr",
-                            "selector": format!(r#"{}[data-year="{y}"]"#, action_selector(Action::ExamYear)),
-                            "attr": "aria-pressed",
-                            "value": if y == next_yr { "true" } else { "false" }
-                        }));
-                    }
-                    let html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state);
-                    effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
-                }
-            }
-            Action::ExamSession => {
-                let sess = data["session"].as_str().unwrap_or("").to_string();
-                self.dash_state.exam_session = sess;
-                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let sub_html = render_exams_subbar(exams.as_ref(), &self.data_cache, &self.dash_state);
-                    let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state);
-                    effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": sub_html }));
-                    effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
-                    effs.push(json!({ "type": "sync-pill" }));
-                }
-            }
             Action::ExamTheme => {
                 let theme = data["theme"].as_str().unwrap_or("").to_string();
-                let next_theme = if !theme.is_empty() && self.dash_state.exam_theme == theme {
-                    String::new()
-                } else {
-                    theme
-                };
+                // Un thème est toujours actif : un second clic ne le désélectionne pas.
+                if theme.is_empty() {
+                    return json!({ "ok": true, "effects": effs });
+                }
+                let next_theme = theme;
                 self.dash_state.exam_theme = next_theme.clone();
                 if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
@@ -1704,7 +1669,7 @@ impl App {
                             "value": if tid == next_theme { "true" } else { "false" }
                         }));
                     }
-                    let html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state);
+                    let html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": html }));
                     effs.push(json!({ "type": "sync-pill" }));
                 }
@@ -1984,7 +1949,7 @@ impl App {
             Action::PrintOpt => {
                 let opt = data["opt"].as_str().unwrap_or("");
                 let val = data["val"].as_str().unwrap_or("");
-                let chk = if matches!(opt, "showHeader" | "showStudentLine" | "pageBreak") {
+                let chk = if matches!(opt, "showHeader" | "showStudentLine" | "pageBreak" | "showPoints") {
                     Some(checked)
                 } else {
                     None
@@ -2021,7 +1986,7 @@ impl App {
             }
             Action::PrintConfirm => {
                 if let Some(ctx) = self.build_print_context() {
-                    let html = render_print_surface(&ctx, &self.print_state);
+                    let html = render_print_job(&ctx, &self.print_state);
                     self.print_state.open = false;
                     effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
                     effs.push(json!({ "type": "print-document", "html": html }));
@@ -2247,9 +2212,21 @@ impl App {
                 let delta = data["delta"].as_str().and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
                 self.exo_state.zoom = (self.exo_state.zoom + delta).clamp(80, 140);
                 let z = format!("{}%", self.exo_state.zoom);
-                effs.push(json!({ "type": "set-style", "selector": "#exo", "prop": "fontSize", "value": z }));
+                // Échelle de toute la feuille (texte, formules, marges) : les tailles en rem suivent.
+                let f = format!("{:.2}", self.exo_state.zoom as f64 / 100.0);
+                effs.push(json!({ "type": "set-style", "selector": "#exo", "prop": "--exo-zoom", "value": f }));
                 effs.push(json!({ "type": "patch", "selector": "#exo-zoom-val", "html": z }));
+                effs.push(json!({ "type": "set-attr", "selector": "#exo-zoom-out", "attr": "disabled", "value": if self.exo_state.zoom <= 80 { json!("") } else { Value::Null } }));
+                effs.push(json!({ "type": "set-attr", "selector": "#exo-zoom-in", "attr": "disabled", "value": if self.exo_state.zoom >= 140 { json!("") } else { Value::Null } }));
+                effs.push(self.store.set_profile_field("exoZoom", json!(self.exo_state.zoom)));
                 effs.push(json!({ "type": "fit-math", "selector": "#exo" }));
+            }
+            Action::ExoPoints => {
+                self.exo_state.show_pts = !self.exo_state.show_pts;
+                let on = self.exo_state.show_pts;
+                effs.push(json!({ "type": "set-attr", "selector": "#exo", "attr": "data-pts", "value": if on { "on" } else { "off" } }));
+                effs.push(json!({ "type": "set-attr", "selector": action_selector(Action::ExoPoints), "attr": "aria-checked", "value": if on { "true" } else { "false" } }));
+                effs.push(self.store.set_profile_field("exoPts", json!(on)));
             }
             Action::ExoPaper => {
                 self.exo_state.grid_paper = !self.exo_state.grid_paper;

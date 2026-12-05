@@ -150,8 +150,8 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         "Mathix logo image must appear inside login-hero strictly above login-card"
     );
     assert!(
-        html.contains("Connectez-vous à Mathix pour retrouver tous vos cours, quiz, exercices et scores."),
-        "login lead must mention Mathix: {html}"
+        html.contains("Connectez-vous à Math en pratique pour retrouver tous vos cours, quiz, exercices et scores."),
+        "login lead must name the app: {html}"
     );
 
     let reg_res = app.handle("event", &json!({ "action": "login-mode", "data": { "mode": "register" }, "now": 1100 }));
@@ -165,8 +165,8 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .unwrap();
     assert!(reg_html.contains(r#"class="login-card" data-mode="register""#), "login-card data-mode=register missing: {reg_html}");
     assert!(
-        reg_html.contains("Créez votre compte Mathix pour débloquer tous les chapitres, quiz, exercices et examens."),
-        "register lead must mention Mathix: {reg_html}"
+        reg_html.contains("Créez votre compte pour débloquer tous les chapitres, quiz, exercices et examens."),
+        "register lead must stay concise: {reg_html}"
     );
     assert!(reg_html.contains(r#"class="mx-lang-capsule""#), "Futuristic FR/AR lang capsule missing on login: {reg_html}");
     assert!(reg_html.contains(&format!(r#"{} data-lang="ar""#, data_action(Action::SetLang))), "Arabic capsule pill missing: {reg_html}");
@@ -180,7 +180,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .unwrap()["html"]
         .as_str()
         .unwrap();
-    assert!(ar_html.contains("أنشئ حسابك على Mathix"), "Arabic register lead missing after set-lang: {ar_html}");
+    assert!(ar_html.contains("أنشئ حسابك على Math en pratique"), "Arabic register lead missing after set-lang: {ar_html}");
     assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| {
         e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "mineral"
     }));
@@ -828,14 +828,16 @@ fn examens_unboxed_clean_rows_and_filters() {
     }));
     let html = res["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
     assert!(html.contains(r#"class="flt-dock""#));
-    assert!(html.contains(&format!(r#"{} data-filter="year""#, data_action(Action::ExamFilter))));
+    // Trois vues : Sujets (annales par année), Thèmes, Simulations.
+    assert!(!html.contains(r#"data-filter="year""#), "the Années view duplicated Sujets");
     assert!(html.contains(&format!(r#"{} data-filter="themes""#, data_action(Action::ExamFilter))));
     assert!(html.contains(&format!(r#"{} data-filter="simulations""#, data_action(Action::ExamFilter))));
-    assert!(html.contains(r#"class="idx-yr">2024</span>"#));
-    assert!(html.contains("Session rattrapage"));
-    assert!(html.contains("5 ex."));
-    assert!(html.contains("Session normale"));
-    assert!(html.contains("4 ex."));
+    // Une ligne par année, une case par session (normale puis rattrapage), sans « Session » répété.
+    assert_eq!(html.matches(r#"class="idx-yr">2024</span>"#).count(), 1);
+    let n = html.find(">Normale<").expect("normale cell");
+    let r = html.find(">Rattrapage<").expect("rattrapage cell");
+    assert!(n < r, "normale before rattrapage");
+    assert!(html.contains("5 ex.") && html.contains("4 ex."));
     assert!(!html.contains(r#"class="it""#), "Examens must not render boxed .it cards");
     assert!(!html.contains(r#"class="tg "#), "Examens must not render .tg badge boxes");
     assert!(!html.contains(r#"type="search""#), "Examens must have zero search inputs");
@@ -849,20 +851,17 @@ fn examens_unboxed_clean_rows_and_filters() {
     let th_filt = app.handle("event", &json!({ "action": "exam-theme", "data": { "theme": "arithmetique" }, "now": 1500 }));
     let th_html = th_filt["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
     // Une ligne par exercice du thème : ni titre ni barème, lien direct vers l'exercice.
-    assert!(th_html.contains("Session normale"));
+    assert!(th_html.contains("Normale<span class=\"idx-sub\"> · Exercice 1"));
     assert!(th_html.contains("Exercice 1"));
     assert!(!th_html.contains("Arithmétique dans Z"), "exercise title must not be listed");
     assert!(!th_html.contains("Exercice 2"), "off-theme exercise must not be listed");
-    assert!(!th_html.contains("Session rattrapage"));
+    assert!(!th_html.contains("Rattrapage"));
     assert!(th_html.contains("?theme=arithmetique&amp;ex=ex1") || th_html.contains("?theme=arithmetique&ex=ex1"));
 
-    // Switch to Simulations filter (even after picking rattrapage session in Tous)
-    let _ = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "" }, "now": 1800 }));
-    let _ = app.handle("event", &json!({ "action": "exam-session", "data": { "session": "rattrapage" }, "now": 1900 }));
+    // Simulations : composées d'exercices de bac (ici trop peu de sujets → message clair).
     let sim_filt = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "simulations" }, "now": 2000 }));
     let sim_html = sim_filt["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
-    assert!(sim_html.contains("Simulation · Session normale"));
-    assert!(!sim_html.contains("Session rattrapage"));
+    assert!(sim_html.contains("simulation"), "{sim_html}");
 }
 
 #[test]
@@ -1623,7 +1622,7 @@ fn print_studio_opens_updates_options_and_emits_print_document() {
     let dlg_eff = open_effs.iter().find(|e| e["type"] == "dialog" && e["selector"] == "#print-dlg").unwrap();
     assert_eq!(dlg_eff["open"], true);
     let dlg_html = dlg_eff["html"].as_str().unwrap();
-    assert!(dlg_html.contains("Atelier d’impression A4"));
+    assert!(dlg_html.contains(r#"<h2 class="st-print-modal__title">Imprimer</h2>"#));
     assert!(dlg_html.contains(r#"<span class="print-question-number">1.</span>"#));
 
     // Switch scope to "all" -> prefetches ex2 and refreshes dialog
@@ -1647,6 +1646,7 @@ fn print_studio_opens_updates_options_and_emits_print_document() {
     let print_eff = confirm_effs.iter().find(|e| e["type"] == "print-document").unwrap();
     let doc_html = print_eff["html"].as_str().unwrap();
     assert!(doc_html.contains("print-surface"));
+    assert!(doc_html.starts_with("<style>@page"), "le pied de page numéroté est confié à @page");
     assert!(!doc_html.contains("print-correction"), "no correction mode anymore");
 }
 
