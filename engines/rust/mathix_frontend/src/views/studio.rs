@@ -482,6 +482,7 @@ pub fn render_studio(
         let file_btn = |lbl: &str, path: &str, ico: &str| -> String {
             let is_active = st.current_path.as_deref() == Some(path);
             let is_ov = store.get_override(path).is_some();
+            let ov_drift = is_ov && store.override_base_drift(path) == Some(true);
             format!(
                 r##"<button type="button" class="st-cat-item{act}" {act_open} data-path="{pa}">
                   {ic}
@@ -492,7 +493,13 @@ pub fn render_studio(
                 pa = esc_attr(path),
                 ic = icon(ico, 12, ""),
                 le = esc(lbl),
-                ov = if is_ov { r##"<span class="st-ov-dot" title="Publié"></span>"## } else { "" },
+                ov = if ov_drift {
+                    r##"<span class="st-ov-dot is-drift" title="Publié · le fichier source a changé depuis la publication"></span>"##
+                } else if is_ov {
+                    r##"<span class="st-ov-dot" title="Publié"></span>"##
+                } else {
+                    ""
+                },
             )
         };
 
@@ -736,6 +743,14 @@ pub fn render_studio(
         .map(|h| format!(r##"<a class="ib" title="Ouvrir côté élève" href="{h}">{}</a>"##, icon("external", 15, "")))
         .unwrap_or_default();
 
+    // Conflit dossier ↔ Studio : le fichier source a été modifié (dans le dossier, puis déployé)
+    // après la publication active. La publication reste servie aux élèves tant qu'elle existe.
+    let drift_html = match st.current_path.as_deref().map(|p| (p, store.override_source_state(p))) {
+        Some((_, Some(crate::store::OverrideSource::Drifted))) => r##"<div class="st-drift" role="alert"><strong>Conflit avec le fichier source.</strong> Ce fichier a été modifié dans le dossier depuis la publication active, et les élèves voient toujours la publication. Comparez avec la version déployée, puis republiez ou retirez la publication (onglet Contenu).</div>"##.to_string(),
+        Some((_, Some(crate::store::OverrideSource::Merged))) => r##"<div class="st-drift is-merged" role="status">Le fichier source déployé contient déjà cette publication : elle peut être retirée sans changement visible.</div>"##.to_string(),
+        _ => String::new(),
+    };
+
     let dis = if has_doc { "" } else { " disabled" };
     let print_dis = if has_doc && st.kind == "exercise" { "" } else { " disabled" };
     let hist_count = st
@@ -787,6 +802,7 @@ pub fn render_studio(
                 <button class="btn primary sm" type="button" {act_pb} title="Publier (Ctrl+S)"{pub_dis}>{ico_sv} Publier</button>
               </div>
             </header>
+            {drift_html}
             {diag_html}
             {workspace_html}
           </section>

@@ -555,31 +555,6 @@ pub(crate) fn humanize_theme(id: &str) -> String {
     }
 }
 
-fn exercise_card_subtitle(ex: &Value) -> Option<String> {
-    for key in ["title", "topic", "theme", "subtitle"] {
-        if let Some(raw) = ex[key].as_str() {
-            let trimmed = raw.trim();
-            if !trimmed.is_empty() && !trimmed.to_lowercase().starts_with("exercice ") {
-                return Some(render_inline_title(trimmed));
-            }
-        }
-    }
-    let id = ex["id"].as_str().unwrap_or("").to_lowercase();
-    for year in 2010..=2030u32 {
-        let y = year.to_string();
-        if id.contains(&y) {
-            if id.contains("rattrapage") || id.contains("ratt") {
-                return Some(format!("Bac {y} · Rattrapage"));
-            }
-            if id.contains("normale") || id.contains("norm") {
-                return Some(format!("Bac {y} · Normale"));
-            }
-            return Some(format!("Bac {y}"));
-        }
-    }
-    None
-}
-
 fn render_exo_progress_bar(pct: u64, label: &str) -> String {
     let stage = if pct >= 100 {
         "maitrise"
@@ -612,6 +587,69 @@ fn nav_progress_attr(cur: usize, total: usize) -> String {
     let total = total.max(1);
     let pct = (cur.clamp(1, total) * 100 + total / 2) / total;
     format!(r#"style="--nav-p:{pct}%""#)
+}
+
+/// Navigateur de série minimaliste placé sous la feuille d'exercice : une pastille par
+/// exercice (lien direct) suivie du compteur n/N. Ni cadre, ni flèche, ni libellé, ni liste. « Intelligent » : une fois l'exercice validé (ou en fin de série), la
+/// pastille du prochain exercice non validé est signalée par un anneau (`is-next`).
+fn render_series_bottom_nav(
+    class_id: &str,
+    chapter_id: &str,
+    all_ex: &[Value],
+    cur_idx: usize,
+    done_flags: &[bool],
+    nums: &[u64],
+    is_ar: bool,
+) -> String {
+    let n = all_ex.len();
+    if n == 0 {
+        return String::new();
+    }
+    let is_done = |k: usize| done_flags.get(k).copied().unwrap_or(false);
+    let ex_word = if is_ar { "تمرين" } else { "Exercice" };
+
+    // Prochain exercice non validé, en partant du suivant et en revenant au début si besoin.
+    let next_todo = (1..n).map(|d| (cur_idx + d) % n).find(|&k| !is_done(k));
+    let hint = if is_done(cur_idx) || cur_idx + 1 >= n { next_todo } else { None };
+
+    let mut dots = String::new();
+    if n > 1 && n <= 24 {
+        for (k, item) in all_ex.iter().enumerate() {
+            let is_cur = k == cur_idx;
+            let mut cls = String::from("exo-bnav__dot");
+            if is_cur {
+                cls.push_str(" is-cur");
+            }
+            if is_done(k) {
+                cls.push_str(" is-done");
+            }
+            if hint == Some(k) {
+                cls.push_str(" is-next");
+            }
+            let state = match (is_done(k), is_cur, hint == Some(k)) {
+                (true, _, _) => if is_ar { " · منجز" } else { " · validé" },
+                (false, true, _) => if is_ar { " · الحالي" } else { " · en cours" },
+                (false, false, true) => if is_ar { " · التالي للإنجاز" } else { " · à faire ensuite" },
+                _ => "",
+            };
+            dots.push_str(&format!(
+                r##"<a class="{cls}" href="#/eleve/{cid}/exercices/{chid}?ex={p}" aria-label="{ex_word} {num:02}{state}"{cur}></a>"##,
+                cid = esc_attr(class_id),
+                chid = esc_attr(chapter_id),
+                p = url_encode(item["path"].as_str().unwrap_or("")),
+                num = nums.get(k).copied().unwrap_or((k + 1) as u64),
+                cur = if is_cur { r#" aria-current="page""# } else { "" },
+            ));
+        }
+        dots = format!(r##"<span class="exo-bnav__dots">{dots}</span>"##);
+    }
+
+    let pos_cls = if is_done(cur_idx) { "exo-bnav__pos is-done" } else { "exo-bnav__pos" };
+    let nav_lbl = if is_ar { "التنقل في السلسلة" } else { "Navigation dans la série" };
+    format!(
+        r##"<nav class="exo-bnav no-print" aria-label="{nav_lbl}">{dots}<span class="{pos_cls}"><span class="exo-bnav__idx">{cur}</span><span class="exo-bnav__tot">/{n}</span></span></nav>"##,
+        cur = cur_idx + 1,
+    )
 }
 
 fn render_exo_options_menu(
@@ -779,9 +817,10 @@ pub fn render_exercise_detail(
     let saved_dur = saved.and_then(|s| s["durationSec"].as_u64()).unwrap_or(0);
 
     let mut done_count = 0usize;
-    let mut pop_items = String::new();
+    // État de chaque exercice de la série, pour le navigateur bas (pastilles, « à faire ensuite »).
+    let mut done_flags: Vec<bool> = Vec::with_capacity(all_ex.len());
+    let mut item_nums: Vec<u64> = Vec::with_capacity(all_ex.len());
     for (k, item) in all_ex.iter().enumerate() {
-        let p = item["path"].as_str().unwrap_or("");
         let iid = item["id"].as_str().unwrap_or("");
         let item_saved = store.get_exercise(class_id, chapter_id, iid);
         let item_ev = item_saved.and_then(|s| s["evaluated"].as_str());
@@ -792,48 +831,8 @@ pub fn render_exercise_detail(
         let is_cur = k == cur_idx;
         let rich_item = if is_cur { exercise } else { item };
         let item_num = rich_item["number"].as_u64().or_else(|| item["number"].as_u64()).unwrap_or((k + 1) as u64);
-        let outline = json_engine::exercise::op_exercise_outline(rich_item, &json!({ "path": p }));
-        let q_count = outline["questionCount"].as_u64().unwrap_or(0);
-        let sub_opt = exercise_card_subtitle(rich_item).or_else(|| exercise_card_subtitle(item));
-        let (sub_lbl, sub_muted, q_tag) = match sub_opt {
-            Some(topic) => {
-                let qt = if q_count > 0 {
-                    format!(r##"<span class="exo-pop-q">{q_count}q</span>"##)
-                } else {
-                    String::new()
-                };
-                (topic, false, qt)
-            }
-            None if q_count > 0 => (
-                format!("{q_count} question{}", if q_count > 1 { "s" } else { "" }),
-                true,
-                String::new(),
-            ),
-            None => (format!("Ex. {item_num:02}"), true, String::new()),
-        };
-        let sub_cls = if sub_muted { "exo-pop-sub is-muted" } else { "exo-pop-sub" };
-        let st_html = if let Some(code) = item_ev {
-            let (lbl, cls) = eval_label(code);
-            format!(r##"<span class="exo-pop-st is-{cls}" title="Validé · {lbl}" aria-label="Validé ({lbl})">✓</span>"##)
-        } else if is_cur {
-            r##"<span class="exo-pop-st is-cur" title="En cours" aria-label="En cours"><i></i></span>"##.into()
-        } else {
-            r##"<span class="exo-pop-st is-idle" aria-hidden="true"></span>"##.into()
-        };
-
-        pop_items.push_str(&format!(
-            r##"<a class="exo-pop-item{cur_cls}{done_cls}" role="listitem" href="#/eleve/{cid}/exercices/{chid}?ex={p_enc}"{aria}>
-              <span class="exo-pop-num">{item_num:02}</span>
-              <span class="exo-pop-main"><span class="{sub_cls}">{sub_lbl}</span>{q_tag}</span>
-              {st_html}
-            </a>"##,
-            cur_cls = if is_cur { " is-active" } else { "" },
-            done_cls = if item_done { " is-done" } else { "" },
-            cid = esc_attr(class_id),
-            chid = esc_attr(chapter_id),
-            p_enc = url_encode(p),
-            aria = if is_cur { r##" aria-current="page""## } else { "" },
-        ));
+        done_flags.push(if is_cur { done } else { item_done });
+        item_nums.push(item_num);
     }
 
     let ratio = if total > 0 {
@@ -847,58 +846,8 @@ pub fn render_exercise_detail(
         .map(render_inline_title)
         .unwrap_or_else(|| render_inline_title(chapter_id));
 
-    let prev_cap = if cur_idx > 0 {
-        if let Some(prev) = all_ex.get(cur_idx - 1) {
-            format!(
-                r##"<a class="ib exo-top-arrow" href="#/eleve/{}/exercices/{}?ex={}" aria-label="Exercice précédent" title="Exercice précédent (←)">{}</a>"##,
-                esc_attr(class_id),
-                esc_attr(chapter_id),
-                url_encode(prev["path"].as_str().unwrap_or("")),
-                icon("chevron-left", 15, "")
-            )
-        } else {
-            format!(
-                r##"<button type="button" class="ib exo-top-arrow" disabled aria-label="Exercice précédent">{}</button>"##,
-                icon("chevron-left", 15, "")
-            )
-        }
-    } else {
-        format!(
-            r##"<button type="button" class="ib exo-top-arrow" disabled aria-label="Exercice précédent">{}</button>"##,
-            icon("chevron-left", 15, "")
-        )
-    };
-
-    let next_ex = all_ex.get(cur_idx + 1);
-    let next_cap = match next_ex {
-        Some(next) => format!(
-            r##"<a class="ib exo-top-arrow" href="#/eleve/{}/exercices/{}?ex={}" aria-label="Exercice suivant" title="Exercice suivant (→)">{}</a>"##,
-            esc_attr(class_id),
-            esc_attr(chapter_id),
-            url_encode(next["path"].as_str().unwrap_or("")),
-            icon("chevron-right", 15, "")
-        ),
-        None => format!(
-            r##"<button type="button" class="ib exo-top-arrow" disabled aria-label="Exercice suivant">{}</button>"##,
-            icon("chevron-right", 15, "")
-        ),
-    };
-
     let is_ar = store.is_ar();
-    let pass_btn = match next_ex {
-        Some(next) => format!(
-            r##"<a class="exo-pass ar-auto" href="#/eleve/{}/exercices/{}?ex={}">{}</a>"##,
-            esc_attr(class_id),
-            esc_attr(chapter_id),
-            url_encode(next["path"].as_str().unwrap_or("")),
-            if is_ar { "التالي" } else { "Passer" }
-        ),
-        None => format!(
-            r##"<a class="exo-pass ar-auto" href="#/eleve/{}">{}</a>"##,
-            esc_attr(class_id),
-            if is_ar { "إنهاء" } else { "TERMINER" }
-        ),
-    };
+    let bnav_html = render_series_bottom_nav(class_id, chapter_id, &all_ex, cur_idx, &done_flags, &item_nums, is_ar);
 
     let outline = json_engine::exercise::op_exercise_outline(exercise, &json!({ "path": ex_path }));
     let diff_html = render_difficulty_stars(
@@ -959,16 +908,8 @@ pub fn render_exercise_detail(
         _ => String::new(),
     };
 
-    let backdrop = if st.switcher_open {
-        format!(r##"<div class="exo-pop-backdrop no-print" {} aria-hidden="true"></div>"##, data_action(Action::ExoSwitcherClose))
-    } else {
-        String::new()
-    };
-
     let back_aria = if is_ar { "العودة إلى البرنامج" } else { "Retour au programme" };
-    let list_tip = if is_ar { "قائمة التمارين" } else { "Liste des exercices" };
     let opts_tip = if is_ar { "خيارات العرض" } else { "Options d’affichage" };
-    let close_tip = if is_ar { "إغلاق" } else { "Fermer" };
     let badge_exo = if is_ar { "تمرين" } else { "Exercice" };
     // `.ar-auto` annule capitales et espacement : à réserver à l'arabe.
     let badge_cls = if is_ar { "exo-badge-label ar-auto" } else { "exo-badge-label" };
@@ -978,40 +919,20 @@ pub fn render_exercise_detail(
         format!("Progression de la série : {done_count}/{total} ({pct}%)")
     };
     let rp_html = render_exo_progress_bar(pct, &prog_lbl);
-    let nav_p = nav_progress_attr(cur_num, total);
     let menu_html = render_exo_options_menu(st, store, is_dark, true);
     let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
 
     format!(
         r##"{rp_html}
         <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" data-pts="{pts_attr}" style="--exo-zoom:{zoom_f}">
-          {backdrop}
           <header class="top no-print">
             <div class="exo-top-l">
               <a class="ib" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
               <span class="top-meta">{series_title}</span>
             </div>
-            <nav class="exo-top-nav" aria-label="Navigation dans la série" {nav_p}>
-              {prev_cap}
-              <button type="button" class="exo-top-pos{done_cls}" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
-                <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
-              </button>
-              {next_cap}
-            </nav>
             <span class="cnt">
-              <button type="button" class="ib{sw_active_cls}" id="exo-list-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" aria-label="{list_tip}" title="{list_tip}">{ico_list}</button>
               <button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
             </span>
-
-            <div class="exo-switcher-pop{pop_open_cls}" id="exo-switcher-pop" role="region" aria-label="{list_tip}"{pop_hidden}>
-              <div class="exo-pop-head">
-                <strong class="exo-pop-title">{series_title}</strong>
-                <span class="exo-pop-stat">{done_count}/{total}</span>
-                <button type="button" class="ib exo-pop-close" {act_sw_close} aria-label="{close_tip}" title="{close_tip}">{ico_x}</button>
-              </div>
-              <div class="exo-pop-bar" aria-hidden="true"><i style="width:{pct}%"></i></div>
-              <div class="exo-pop-list" role="list">{pop_items}</div>
-            </div>
           </header>
           {menu_html}
 
@@ -1035,27 +956,18 @@ pub fn render_exercise_detail(
                 <span class="exo-foot-status ar-auto">{foot_status}</span>
                 <div class="exo-foot-acts">
                   <button type="button" class="exo-val" id="ex-validate" {act_eval} data-eval-idx="0" aria-pressed="{done}">{val_lbl}</button>
-                  {pass_btn}
                 </div>
               </footer>
             </section>
+            {bnav_html}
           </div>
         </main>"##,
         zoom_f = format!("{:.2}", st.zoom as f64 / 100.0),
         pts_attr = if st.show_pts { "on" } else { "off" },
-        act_sw_tog = data_action(Action::ExoSwitcherToggle),
-        act_sw_close = data_action(Action::ExoSwitcherClose),
         act_eval = data_action(Action::ExoOpenEval),
         cid = esc_attr(class_id),
         ico_back = icon("chevron-left", 18, ""),
-        ico_list = icon("list", 17, ""),
         ico_more = icon("more-vertical", 17, ""),
-        ico_x = icon("xmark", 15, ""),
-        sw_open = st.switcher_open,
-        sw_active_cls = if st.switcher_open { " is-active" } else { "" },
-        done_cls = if done { " is-done" } else { "" },
-        pop_open_cls = if st.switcher_open { " is-open" } else { "" },
-        pop_hidden = if st.switcher_open { "" } else { " hidden" },
         sheet_done = if done { " done" } else { "" },
         val_lbl = validate_label(ev_code, is_ar),
     )
@@ -1490,17 +1402,19 @@ mod tests {
         assert!(html.contains(r#"class="exo-idx""#));
         assert!(html.contains("Valider l’exercice"));
         assert!(html.contains(r#"<header class="top no-print">"#), "expected unified .top navbar");
-        // Trois zones : [retour + titre] [‹ n/N ›] [actions] : la navigation n'est plus dans .cnt.
-        let (l, nav, cnt) = (
-            html.find(r#"class="exo-top-l""#).expect("left zone"),
-            html.find(r#"class="exo-top-nav""#).expect("centred nav"),
-            html.find(r#"<span class="cnt">"#).expect("actions"),
+        // La navigation de série n'est plus dans la barre du haut : elle suit la feuille.
+        assert!(!html.contains(r#"class="exo-top-nav""#), "series nav moved below the sheet");
+        let (val, bnav) = (
+            html.find(r#"id="ex-validate""#).expect("validate button"),
+            html.find(r#"<nav class="exo-bnav no-print""#).expect("bottom navigator"),
         );
-        assert!(l < nav && nav < cnt, "nav must sit between the title and the actions");
-        assert!(html.contains(r#"style="--nav-p:"#), "nav carries its position gauge");
+        assert!(val < bnav, "bottom navigator must follow the exercise sheet");
         assert!(html.contains(r##"<a class="ib" href="#/eleve/2eme-bac-sc-math""##), "expected unified .ib back button");
-        assert!(html.contains(r#"<span class="exo-top-idx">3</span>"#));
-        assert!(html.contains(r#"id="exo-list-btn""#), "expected exercise list button");
+        assert!(html.contains(r#"<span class="exo-bnav__idx">3</span><span class="exo-bnav__tot">/3</span>"#));
+        // Dernier exercice, rien de validé : la pastille du premier non validé est signalée.
+        assert!(html.contains(r##"<a class="exo-bnav__dot is-next" href="#/eleve/2eme-bac-sc-math/exercices/limites?ex=data%2Fc%2Fch%2Fex1.json""##), "{html}");
+        assert!(html.contains(r#"<a class="exo-bnav__dot is-cur""#));
+        assert!(!html.contains(r#"id="exo-list-btn""#) && !html.contains("exo-switcher-pop"), "no list box in a series");
         assert!(html.contains(r#"id="exo-menu-btn""#), "expected options menu button");
         assert!(html.contains(r#"id="exo-menu""#), "expected unified options popover");
         assert!(!html.contains("Programme"), "back button should only keep chevron arrow");
@@ -1564,8 +1478,34 @@ mod tests {
             "",
         );
         assert!(!html.contains("exo-pop-item is-locked"));
-        assert!(html.contains(">Passer<"));
-        assert!(html.contains("p2.json"));
+        // L'exercice 1 est validé : la pastille du prochain non validé est signalée.
+        assert!(html.contains(r##"<a class="exo-bnav__dot is-next" href="#/eleve/c/exercices/ch?ex=p2.json" aria-label="Exercice 02 · à faire ensuite">"##), "{html}");
+    }
+
+    #[test]
+    fn series_bottom_nav_is_minimal_and_hints_next_unfinished() {
+        let ex = |p: &str| json!({ "path": p });
+        let all = vec![ex("p1.json"), ex("p2.json"), ex("p3.json")];
+        let nums = [1u64, 2, 3];
+
+        // Exercice 1 validé, 2 déjà validé, 3 à faire : la pastille 3 est signalée.
+        let html = render_series_bottom_nav("c", "ch", &all, 0, &[true, true, false], &nums, false);
+        assert!(html.contains(r##"<a class="exo-bnav__dot is-cur is-done" href="#/eleve/c/exercices/ch?ex=p1.json" aria-label="Exercice 01 · validé" aria-current="page">"##), "{html}");
+        assert!(html.contains(r##"<a class="exo-bnav__dot is-next" href="#/eleve/c/exercices/ch?ex=p3.json""##), "{html}");
+        assert!(html.contains(r#"<span class="exo-bnav__idx">1</span><span class="exo-bnav__tot">/3</span>"#));
+        // Minimaliste : ni libellé « Suivant », ni flèche.
+        assert!(!html.contains("Suivant") && !html.contains("<svg"));
+
+        // Non validé, avec un suivant : aucune suggestion.
+        let html = render_series_bottom_nav("c", "ch", &all, 1, &[false, false, false], &nums, false);
+        assert!(!html.contains("is-next"), "{html}");
+
+        // Tout validé : aucune suggestion ; libellés arabes.
+        let html = render_series_bottom_nav("c", "ch", &all, 2, &[true, true, true], &nums, true);
+        assert!(!html.contains("is-next") && html.contains("منجز"));
+
+        // Série vide : rien.
+        assert!(render_series_bottom_nav("c", "ch", &[], 0, &[], &[], false).is_empty());
     }
 
     #[test]

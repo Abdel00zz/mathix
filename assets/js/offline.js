@@ -263,6 +263,7 @@ export function handlePwaButton() {
 export function initOfflineKit({ showToast }) {
   toast = showToast;
   window.addEventListener('offline', () => toast(t().offline, 'warn'));
+  window.addEventListener('online', () => postToSW({ type: 'PACK_CHECK' }));
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
     startPack();

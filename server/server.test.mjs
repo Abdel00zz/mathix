@@ -74,13 +74,13 @@ test('HTTP server serves student app, admin console, KaTeX, WASM, and API endpoi
 
     const fav = await fetch(`${base}/favicon.ico`);
     assert.equal(fav.status, 200);
-    assert.equal(fav.headers.get('content-type'), 'image/png');
+    assert.equal(fav.headers.get('content-type'), 'image/x-icon');
 
     const manifestRes = await fetch(`${base}/manifest.webmanifest`);
     assert.equal(manifestRes.status, 200);
     const manifest = await manifestRes.json();
     assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
-    assert.ok(manifest.icons.some((i) => i.src.startsWith('/icone.png') && i.sizes === '512x512'));
+    assert.ok(manifest.icons.some((i) => i.src.startsWith('/public/icon-512.png') && i.sizes === '512x512'));
     for (const ic of manifest.icons) {
       const r = await fetch(`${base}${ic.src}`);
       assert.equal(r.status, 200, `Manifest icon ${ic.src} must return 200`);
@@ -90,6 +90,17 @@ test('HTTP server serves student app, admin console, KaTeX, WASM, and API endpoi
     const swRes = await fetch(`${base}/sw.js`);
     assert.equal(swRes.status, 200);
     assert.match(swRes.headers.get('content-type') || '', /javascript/);
+    assert.match(await swRes.text(), /const SW_VERSION = '[^']*';/, 'scripts/build.mjs versionne le SW via SW_VERSION');
+
+    // Contenu éditorial : revalidé à chaque lecture, 304 tant que le fichier n'a pas changé.
+    const data = await fetch(`${base}/public/data/manifest.json`);
+    assert.equal(data.status, 200);
+    assert.equal(data.headers.get('cache-control'), 'no-cache');
+    const etag = data.headers.get('etag');
+    assert.ok(etag);
+    await data.arrayBuffer();
+    const again = await fetch(`${base}/public/data/manifest.json`, { headers: { 'If-None-Match': etag } });
+    assert.equal(again.status, 304);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

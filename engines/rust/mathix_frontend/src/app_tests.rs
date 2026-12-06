@@ -1522,6 +1522,104 @@ fn admin_full_audit_fetches_missing_classes_and_audits_overrides() {
     assert_eq!(done["effects"].as_array().unwrap().iter().find(|e| e["type"] == "toast").is_some(), true);
 }
 
+#[cfg(feature = "admin")]
+#[test]
+fn admin_detects_source_drift_of_published_file_after_reload() {
+    // Publication Studio persistée avant le rechargement, avec l'empreinte d'une ancienne version du fichier.
+    let published = json!({
+        "data/tc-sc/ordre/quiz/ordre_quiz.json": {
+            "json": r#"{"title":"Quiz publié","questions":[]}"#,
+            "title": "Quiz publié",
+            "publishedAt": 500,
+            "validated": true,
+            "baseHash": "ancienne-empreinte"
+        }
+    });
+    let mut app = guest_app();
+    app.handle("init", &json!({
+        "isAdmin": true,
+        "rootPrefix": "../",
+        "hash": "#/contenu",
+        "prefersDark": false,
+        "storage": { "mathplus:overrides": published.to_string() },
+        "session": {},
+        "now": 1000
+    }));
+    let auth = app.handle("auth-result", &json!({
+        "ok": true,
+        "mode": "claimed",
+        "expiresAt": 14_401_000,
+        "now": 1100
+    }));
+    // Le fichier déployé est chargé même si la publication le masque côté affichage.
+    assert!(auth["effects"].as_array().unwrap().iter().any(|e| e["type"] == "fetch"
+        && e["id"] == "data/tc-sc/ordre/quiz/ordre_quiz.json"
+        && e["url"] == "../public/data/tc-sc/ordre/quiz/ordre_quiz.json"));
+    assert_eq!(app.store.override_base_drift("data/tc-sc/ordre/quiz/ordre_quiz.json"), None);
+
+    // Le fichier source a été modifié à la main puis redéployé : la dérive est signalée.
+    app.handle("fetch-result", &json!({
+        "id": "data/tc-sc/ordre/quiz/ordre_quiz.json",
+        "ok": true,
+        "data": { "title": "Quiz modifié dans le dossier", "questions": [] },
+        "now": 1200
+    }));
+    assert_eq!(app.store.override_base_drift("data/tc-sc/ordre/quiz/ordre_quiz.json"), Some(true));
+    // La publication reste le document servi.
+    assert_eq!(app.get_doc("data/tc-sc/ordre/quiz/ordre_quiz.json").unwrap()["title"], "Quiz publié");
+    assert!(app.render_route_html().contains("le fichier source déployé a changé"));
+
+    // Pas de second chargement une fois la version déployée connue.
+    let tab = app.handle("event", &json!({ "action": "admin-tab", "data": { "tab": "contenu" }, "now": 1300 }));
+    assert!(!tab["effects"].as_array().unwrap().iter().any(|e| e["type"] == "fetch"
+        && e["id"] == "data/tc-sc/ordre/quiz/ordre_quiz.json"));
+}
+
+#[test]
+fn studio_publication_survives_a_new_deploy_of_the_json_files() {
+    // Publication Studio d'un sujet d'examen et d'un exercice, reçue par la synchronisation.
+    let published = json!({
+        "data/tc-sc/examen/nat_2024.json": {
+            "json": r#"{"id":"nat_2024","title":"Sujet corrigé dans le Studio"}"#,
+            "title": "Correction",
+            "publishedAt": 500,
+            "validated": true
+        },
+        "data/tc-sc/ordre/exercises/ex_01.json": {
+            "json": r#"{"id":"ex_01","title":"Exercice ajouté dans le Studio"}"#,
+            "title": "Ajout",
+            "publishedAt": 600,
+            "validated": true
+        }
+    });
+    let mut app = guest_app();
+    app.handle("init", &json!({
+        "isAdmin": false,
+        "rootPrefix": "",
+        "hash": "#/eleve",
+        "prefersDark": false,
+        "storage": { "mathplus:overrides": published.to_string() },
+        "session": {},
+        "now": 1000
+    }));
+    // Nouveau commit / déploiement : les fichiers de l'app arrivent avec un autre contenu.
+    for (id, title) in [
+        ("data/tc-sc/examen/nat_2024.json", "Sujet du nouveau commit"),
+        ("data/tc-sc/ordre/exercises/ex_01.json", "Exercice du nouveau commit"),
+    ] {
+        app.data_cache.insert(id.into(), json!({ "id": "x", "title": title }));
+    }
+    // Lecture directe (révision, quiz, exercice) : la publication prime.
+    assert_eq!(app.get_doc("data/tc-sc/ordre/exercises/ex_01.json").unwrap()["title"], "Exercice ajouté dans le Studio");
+    // Vues d'examens (listes, thèmes, simulations) : la publication prime aussi.
+    let docs = app.effective_docs();
+    assert_eq!(docs["data/tc-sc/examen/nat_2024.json"]["title"], "Sujet corrigé dans le Studio");
+    assert_eq!(docs["data/tc-sc/ordre/exercises/ex_01.json"]["title"], "Exercice ajouté dans le Studio");
+    drop(docs);
+    // Le fichier déployé reste en mémoire (pour la détection de conflit), sans être servi.
+    assert_eq!(app.data_cache["data/tc-sc/examen/nat_2024.json"]["title"], "Sujet du nouveau commit");
+}
+
 #[test]
 fn direct_exercise_entry_skips_list_and_supports_switcher_keyboard() {
     let mut app = guest_app();
@@ -1562,9 +1660,9 @@ fn direct_exercise_entry_skips_list_and_supports_switcher_keyboard() {
         "data": { "id": "ex1", "context": "Test", "questions": [] },
         "now": 1200
     }));
-    let sw = app.handle("event", &json!({ "action": "exo-switcher-toggle", "data": {}, "now": 1250 }));
-    let sw_html = sw["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
-    assert!(sw_html.contains("exo-switcher-pop is-open"));
+    // La série n'a plus de boîte « liste » : l'état reste géré (vues examen) sans rien afficher.
+    let _ = app.handle("event", &json!({ "action": "exo-switcher-toggle", "data": {}, "now": 1250 }));
+    assert!(app.exo_state.switcher_open);
 
     // ArrowRight moves directly to ex2 and closes switcher
     let nav = app.handle("event", &json!({ "action": "keydown", "data": { "key": "ArrowRight", "ctrl": false, "shift": false }, "now": 1300 }));

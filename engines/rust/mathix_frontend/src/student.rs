@@ -1488,7 +1488,7 @@ impl App {
                             class_doc: &class_doc,
                             problems: problems.as_ref(),
                             exams: exams.as_ref(),
-                            exam_docs: &self.data_cache,
+                            exam_docs: &self.effective_docs(),
                             olympiads: olympiads.as_ref(),
                             concours: concours.as_ref(),
                             concours_schools: concours_schools.as_ref(),
@@ -1640,7 +1640,7 @@ impl App {
                         }));
                     }
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
+                    let res_html = render_exams_results(class_id, exams.as_ref(), &self.effective_docs(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
                     effs.push(json!({ "type": "sync-pill" }));
                     self.push_shell_sync(&mut effs);
@@ -1651,7 +1651,7 @@ impl App {
                 let key = data["key"].as_str().unwrap_or("").to_string();
                 if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let first = exam_acc_first_key(exams.as_ref(), &self.data_cache, &self.dash_state.exam_filter);
+                    let first = exam_acc_first_key(exams.as_ref(), &self.effective_docs(), &self.dash_state.exam_filter);
                     let cur = exam_acc_open(&self.dash_state, &first);
                     let next = if key == cur { String::new() } else { key };
                     self.dash_state.exam_open = if next.is_empty() { "-".into() } else { next.clone() };
@@ -1767,7 +1767,7 @@ impl App {
                             class_doc: &class_doc,
                             problems: None,
                             exams: None,
-                            exam_docs: &self.data_cache,
+                            exam_docs: &self.effective_docs(),
                             olympiads: None,
                             concours: concours.as_ref(),
                             concours_schools: concours_schools.as_ref(),
@@ -1821,7 +1821,7 @@ impl App {
                             class_doc: &class_doc,
                             problems: None,
                             exams: None,
-                            exam_docs: &self.data_cache,
+                            exam_docs: &self.effective_docs(),
                             olympiads: None,
                             concours: concours.as_ref(),
                             concours_schools: concours_schools.as_ref(),

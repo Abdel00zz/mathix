@@ -267,6 +267,27 @@ impl App {
         self.data_cache.get(&key).cloned()
     }
 
+    /// Documents chargés avec les publications Studio appliquées. Une publication prime
+    /// toujours sur le fichier déployé : un nouveau commit des JSON ne la remplace pas.
+    /// Emprunte `data_cache` tel quel quand aucune publication ne le concerne.
+    pub(crate) fn effective_docs(&self) -> std::borrow::Cow<'_, BTreeMap<String, Value>> {
+        let live = self.store.live_overrides();
+        let Some(ovs) = live.as_object().filter(|m| !m.is_empty()) else {
+            return std::borrow::Cow::Borrowed(&self.data_cache);
+        };
+        let mut docs = self.data_cache.clone();
+        for (k, ov) in ovs {
+            let key = Self::canonical_path(k);
+            if !key.starts_with("data/") {
+                continue;
+            }
+            if let Some(parsed) = ov["json"].as_str().and_then(|raw| serde_json::from_str::<Value>(raw).ok()) {
+                docs.insert(key, parsed);
+            }
+        }
+        std::borrow::Cow::Owned(docs)
+    }
+
     /// Préférences de lecture mémorisées (taille du texte, barème).
     pub(crate) fn load_exo_prefs(&mut self) {
         self.exo_state.zoom = self.store.profile["exoZoom"].as_i64().map(|z| z as i32).unwrap_or(100).clamp(80, 140);
@@ -286,13 +307,17 @@ impl App {
             return;
         }
         let index = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-        let Some(sims) = crate::views::simulation::build_simulations(index.as_ref(), &self.data_cache) else {
-            return;
+        let doc = {
+            let docs = self.effective_docs();
+            let Some(sims) = crate::views::simulation::build_simulations(index.as_ref(), &docs) else {
+                return;
+            };
+            let Some(sim) = sims.iter().find(|s| s.id == sim_id) else {
+                return;
+            };
+            crate::views::simulation::simulation_doc(sim, index.as_ref(), &docs)
         };
-        if let Some(sim) = sims.iter().find(|s| s.id == sim_id) {
-            let doc = crate::views::simulation::simulation_doc(sim, index.as_ref(), &self.data_cache);
-            self.data_cache.insert(key, doc);
-        }
+        self.data_cache.insert(key, doc);
     }
 
     pub(crate) fn queue_fetch(&mut self, effs: &mut Vec<Value>, path: &str, optional: bool) {
@@ -307,6 +332,39 @@ impl App {
             "url": self.resolve_url(&key),
             "optional": optional
         }));
+    }
+
+    /// Admin : charge la version déployée de chaque fichier publié depuis le Studio.
+    /// `queue_fetch` saute les chemins couverts par une publication (le document servi est la
+    /// publication) ; sans ce chargement, l'empreinte du fichier source n'est jamais connue
+    /// après un rechargement et la dérive « fichier modifié depuis la publication » reste muette.
+    #[cfg(feature = "admin")]
+    pub(crate) fn queue_override_base_fetches(&mut self, effs: &mut Vec<Value>) {
+        if !self.is_admin || !self.store.admin_authed {
+            return;
+        }
+        let paths: Vec<String> = self
+            .store
+            .live_overrides()
+            .as_object()
+            .map(|m| m.keys().map(|k| Self::canonical_path(k)).collect())
+            .unwrap_or_default();
+        for key in paths {
+            if key.is_empty()
+                || self.data_cache.contains_key(&key)
+                || self.in_flight.contains(&key)
+                || self.failed_paths.contains(&key)
+            {
+                continue;
+            }
+            self.in_flight.insert(key.clone());
+            effs.push(json!({
+                "type": "fetch",
+                "id": key,
+                "url": self.resolve_url(&key),
+                "optional": true
+            }));
+        }
     }
 
     pub(crate) fn has_problemes(class_id: &str) -> bool {
@@ -680,6 +738,7 @@ impl App {
                 effs.push(json!({ "type": "timer", "active": false }));
                 self.admin_state.tab = tab.clone();
                 self.admin_state.drawer_open = false;
+                self.queue_override_base_fetches(effs);
                 if tab == "stats" {
                     self.request_admin_pilot_sensors(effs);
                 }
@@ -842,7 +901,7 @@ impl App {
                     class_doc: &class_doc,
                     problems: problems.as_ref(),
                     exams: exams.as_ref(),
-                    exam_docs: &self.data_cache,
+                    exam_docs: &self.effective_docs(),
                     olympiads: olympiads.as_ref(),
                     concours: concours.as_ref(),
                     concours_schools: concours_schools.as_ref(),
@@ -975,7 +1034,7 @@ impl App {
                     crate::views::exercise::ExamThemeNav {
                         theme_id: tid.to_string(),
                         theme_name: crate::views::dashboard::exam_theme_name(idx_doc.as_ref(), tid),
-                        items: crate::views::dashboard::theme_exercises(idx_doc.as_ref(), &self.data_cache, tid).0,
+                        items: crate::views::dashboard::theme_exercises(idx_doc.as_ref(), &self.effective_docs(), tid).0,
                     }
                 });
                 render_exam_detail(

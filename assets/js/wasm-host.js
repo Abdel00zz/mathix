@@ -111,23 +111,22 @@ function renderSettingsGoogleBox(lang) {
       ? `${isAr ? 'الهاتف' : 'Téléphone'} · ${active.phone || (isAr ? 'متزامن' : 'Synchronisé')}`
       : active.email && active.displayName
         ? active.email
-        : isAr ? 'متزامن عبر Cloud Firestore' : 'Cloud Firestore synchronisé';
+        : isAr ? 'متزامن عبر الإنترنت' : 'Synchronisé en ligne';
     const outLbl = isAr ? 'خروج' : 'Déconnexion';
     gBox.innerHTML =
-      '<div class="set-google-info">' +
-      '<span class="google-user-dot" aria-hidden="true"></span>' +
-      '<div class="set-google-meta"><strong class="ar-auto"></strong><small class="ar-auto"></small></div>' +
-      '</div>' +
+      '<span class="set-avatar" aria-hidden="true"></span>' +
+      '<div class="set-row__text"><span class="set-row__title ar-auto"></span><span class="set-row__sub ar-auto"></span></div>' +
       `<button type="button" class="btn sm ar-auto" data-action="student-logout">${outLbl}</button>`;
-    gBox.querySelector('strong').textContent = label;
-    gBox.querySelector('small').textContent = sub;
+    gBox.querySelector('.set-avatar').textContent = (Array.from(String(label).trim())[0] || '•').toUpperCase();
+    gBox.querySelector('.set-row__title').textContent = label;
+    gBox.querySelector('.set-row__sub').textContent = sub;
   } else {
     const titleTxt = isAr ? 'حساب التلميذ' : 'Compte élève';
-    const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك الدراسي' : 'Téléphone ou Google pour sauvegarder votre progression';
+    const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك' : 'Téléphone ou Google, pour garder votre progression';
     const btnTxt = isAr ? 'تسجيل الدخول' : 'Se connecter';
     gBox.innerHTML =
-      `<div class="set-google-meta"><strong class="ar-auto">${titleTxt}</strong><small class="ar-auto">${subTxt}</small></div>` +
-      `<button type="button" class="google-auth-btn google-auth-btn--sm ar-auto" data-action="go-login">${btnTxt}</button>`;
+      `<div class="set-row__text"><span class="set-row__title ar-auto">${titleTxt}</span><span class="set-row__sub ar-auto">${subTxt}</span></div>` +
+      `<button type="button" class="btn sm ar-auto" data-action="go-login">${btnTxt}</button>`;
   }
 }
 
@@ -138,30 +137,36 @@ function syncStudentDialogsLang(isAr) {
     const dict = isAr
       ? {
           title: 'الإعدادات',
-          lang: 'اللغة',
+          identity: 'الملف الشخصي',
+          firstName: 'الاسم الشخصي',
+          lastName: 'الاسم العائلي',
+          school: 'المؤسسة',
           class: 'المستوى الدراسي',
-          allClasses: 'جميع المستويات',
-          theme: 'المظهر',
+          appearance: 'المظهر',
+          lang: 'اللغة',
+          theme: 'الوضع',
           thAuto: 'تلقائي',
           thLight: 'فاتح',
           thDark: 'داكن',
           palette: 'الألوان',
-          identity: 'البيانات الشخصية',
           preferences: 'التفضيلات',
-          data: 'الحساب والبيانات',
-          firstName: 'الاسم الشخصي',
-          lastName: 'الاسم العائلي',
-          school: 'المؤسسة',
           sounds: 'الأصوات',
-          soundsSub: 'تنبيهات صوتية',
+          soundsSub: 'مؤثرات صوتية أثناء التمارين',
           notif: 'الإشعارات',
           notifSub: 'تنبيهات وإعلانات على الهاتف',
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
+          data: 'الحساب والبيانات',
           pwaTitle: 'تطبيق Math en pratique',
-          backup: 'حفظ',
-          restore: 'استعادة',
+          backupTitle: 'نسخة احتياطية',
+          backupSub: 'ملف التقدم على هذا الجهاز',
+          backup: 'تصدير',
+          restore: 'استيراد',
+          syncTitle: 'المزامنة',
+          syncSub: 'إرسال واسترجاع التقدم عبر الإنترنت',
           sync: 'مزامنة',
+          resetTitle: 'إعادة ضبط التقدم',
+          resetSub: 'لا يمكن التراجع · نقرتان للتأكيد',
           reset: 'إعادة ضبط',
           cancel: 'إلغاء',
           save: 'حفظ',
@@ -171,30 +176,36 @@ function syncStudentDialogsLang(isAr) {
         }
       : {
           title: 'Paramètres',
-          lang: 'Langue',
+          identity: 'Profil',
+          firstName: 'Prénom',
+          lastName: 'Nom',
+          school: 'Établissement',
           class: 'Classe',
-          allClasses: 'Toutes',
+          appearance: 'Apparence',
+          lang: 'Langue',
           theme: 'Thème',
           thAuto: 'Auto',
           thLight: 'Clair',
           thDark: 'Sombre',
-          palette: 'Palette',
-          identity: 'Identité',
+          palette: 'Couleurs',
           preferences: 'Préférences',
-          data: 'Compte et données',
-          firstName: 'Prénom',
-          lastName: 'Nom',
-          school: 'Établissement',
           sounds: 'Sons',
-          soundsSub: 'Retours audio',
+          soundsSub: 'Retours audio pendant les exercices',
           notif: 'Notifications',
-          notifSub: 'Alertes et annonces sur téléphone',
+          notifSub: 'Alertes et annonces sur le téléphone',
           freeMode: 'Accès libre',
-          freeModeSub: 'Tout débloquer sans prérequis',
+          freeModeSub: 'Tout débloquer, sans prérequis',
+          data: 'Compte et données',
           pwaTitle: 'Application Math en pratique',
-          backup: 'Sauvegarder',
-          restore: 'Restaurer',
+          backupTitle: 'Sauvegarde',
+          backupSub: 'Fichier de progression sur cet appareil',
+          backup: 'Exporter',
+          restore: 'Importer',
+          syncTitle: 'Synchronisation',
+          syncSub: 'Envoyer et récupérer la progression en ligne',
           sync: 'Synchroniser',
+          resetTitle: 'Réinitialiser la progression',
+          resetSub: 'Action irréversible · deux clics pour confirmer',
           reset: 'Réinitialiser',
           cancel: 'Annuler',
           save: 'Enregistrer',
@@ -1762,6 +1773,73 @@ function ensurePillObserver() {
   return pillRO;
 }
 
+/**
+ * Navigateur de série minimaliste sous la feuille d'exercice : une pastille par exercice
+ * (lien direct), le compteur n/N, et un anneau sur le prochain exercice non validé une fois
+ * l'exercice courant validé (ou en fin de série). Pas de boîte « liste ».
+ * Pont temporaire : tant que le moteur compilé place encore la navigation ‹ n/N › dans la
+ * barre du haut, on la remplace par ce navigateur (même balisage que
+ * `render_series_bottom_nav` côté Rust). Sans effet dès que le moteur ne produit plus cette
+ * navigation du haut : à supprimer après `npm run build:rust`.
+ */
+function ensureSeriesBottomNav() {
+  const exo = document.getElementById('exo');
+  const topNav = exo?.querySelector('.top .exo-top-nav[aria-label="Navigation dans la série"]');
+  if (!topNav) return;
+  const sheet = exo.querySelector('.exo-sheet');
+  const items = [...exo.querySelectorAll('#exo-switcher-pop .exo-pop-item')];
+  if (!sheet || items.length === 0) return;
+  exo.querySelector('.exo-bnav')?.remove();
+  const isAr = document.documentElement.lang === 'ar';
+  const n = items.length;
+  const cur = Math.max(0, items.findIndex((a) => a.classList.contains('is-active')));
+  const done = items.map((a) => a.classList.contains('is-done'));
+  let hint = -1;
+  if (done[cur] || cur + 1 >= n) {
+    for (let d = 1; d < n; d++) {
+      const k = (cur + d) % n;
+      if (!done[k]) {
+        hint = k;
+        break;
+      }
+    }
+  }
+  const word = isAr ? 'تمرين' : 'Exercice';
+  const nav = document.createElement('nav');
+  nav.className = 'exo-bnav no-print';
+  nav.setAttribute('aria-label', isAr ? 'التنقل في السلسلة' : 'Navigation dans la série');
+  if (n > 1 && n <= 24) {
+    const dots = document.createElement('span');
+    dots.className = 'exo-bnav__dots';
+    items.forEach((it, k) => {
+      const a = document.createElement('a');
+      a.className =
+        'exo-bnav__dot' + (k === cur ? ' is-cur' : '') + (done[k] ? ' is-done' : '') + (k === hint ? ' is-next' : '');
+      a.href = it.getAttribute('href') || '#';
+      const num = it.querySelector('.exo-pop-num')?.textContent.trim() || String(k + 1).padStart(2, '0');
+      const state = done[k]
+        ? isAr ? ' · منجز' : ' · validé'
+        : k === cur
+          ? isAr ? ' · الحالي' : ' · en cours'
+          : k === hint
+            ? isAr ? ' · التالي للإنجاز' : ' · à faire ensuite'
+            : '';
+      a.setAttribute('aria-label', `${word} ${num}${state}`);
+      if (k === cur) a.setAttribute('aria-current', 'page');
+      dots.appendChild(a);
+    });
+    nav.appendChild(dots);
+  }
+  const pos = document.createElement('span');
+  pos.className = 'exo-bnav__pos' + (done[cur] ? ' is-done' : '');
+  pos.innerHTML = `<span class="exo-bnav__idx">${cur + 1}</span><span class="exo-bnav__tot">/${n}</span>`;
+  nav.appendChild(pos);
+  // Pas de boîte « liste » dans une série : les pastilles suffisent.
+  for (const el of exo.querySelectorAll('#exo-switcher-pop, #exo-list-btn, .exo-pop-backdrop')) el.remove();
+  topNav.remove();
+  sheet.after(nav);
+}
+
 function syncPill() {
   const ro = ensurePillObserver();
   const nav = document.getElementById('nav-tabs');
@@ -2063,6 +2141,7 @@ function runEffects(effects) {
           target.hidden = false;
           target.innerHTML = e.html || '';
           hydrateMath(target);
+          ensureSeriesBottomNav();
           syncPill();
           syncLessonScrollUI();
           markBrokenLoginLogo(target);
@@ -2118,6 +2197,7 @@ function runEffects(effects) {
         if (el) {
           el.innerHTML = e.html || '';
           hydrateMath(el);
+          ensureSeriesBottomNav();
           syncPill();
           if (
             e.animate &&

@@ -336,7 +336,7 @@ impl App {
                     should_render = false;
                     if tab == "examens" && matches!(self.dash_state.exam_filter.as_str(), "themes" | "simulations") {
                         let exams = self.get_doc(&exam_index);
-                        let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
+                        let results_html = render_exams_results(class_id, exams.as_ref(), &self.effective_docs(), &self.dash_state, &self.store);
                         effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
                         effs.push(json!({ "type": "sync-pill" }));
                     } else if tab == "examens" {
@@ -349,7 +349,7 @@ impl App {
                             .unwrap_or(false);
                         if worked {
                             let exams = self.get_doc(&exam_index);
-                                let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
+                                let results_html = render_exams_results(class_id, exams.as_ref(), &self.effective_docs(), &self.dash_state, &self.store);
                                 effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
                         }
                     }
@@ -439,6 +439,10 @@ impl App {
                 return json!({ "ok": true, "effects": effs });
             }
         }
+        #[cfg(feature = "admin")]
+        if overrides_changed && self.is_admin {
+            self.queue_override_base_fetches(&mut effs);
+        }
         if overrides_changed && !self.is_admin {
             self.reload_active_route_for_overrides();
             if !matches!(self.current_route, Route::Login { .. }) {
@@ -478,6 +482,9 @@ impl App {
             self.admin_state.last_sync_at = Some(self.now_ms);
             if changed && self.admin_state.tab == "stats" {
                 self.request_admin_pilot_sensors(&mut effs);
+            }
+            if overrides_changed {
+                self.queue_override_base_fetches(&mut effs);
             }
         }
 

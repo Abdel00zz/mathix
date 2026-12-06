@@ -122,7 +122,7 @@ export function resolveStaticPath(urlPathname, rootDir = ROOT_DIR) {
   } else if (relPath === 'admin' || relPath === 'admin/') {
     relPath = 'admin/index.html';
   } else if (relPath === 'favicon.ico') {
-    relPath = 'icone.png';
+    relPath = 'public/favicon.ico';
   }
 
   const direct = path.resolve(rootDir, relPath);
@@ -260,8 +260,24 @@ export function createMathixServer({ rootDir = ROOT_DIR } = {}) {
         res.setHeader('Cache-Control', 'public, max-age=3600');
       } else if (pathname.endsWith('.html') || pathname === '/' || pathname === '/admin/') {
         res.setHeader('Cache-Control', 'no-cache');
+      } else if (pathname.startsWith('/public/data/')) {
+        // Contenu éditorial (révisions, exercices, quiz) : revalidé à chaque lecture,
+        // pour qu'une modification faite dans le dossier soit visible au prochain chargement.
+        res.setHeader('Cache-Control', 'no-cache');
       } else {
         res.setHeader('Cache-Control', 'public, max-age=60');
+      }
+
+      // Revalidation peu coûteuse : l'empreinte change dès que le fichier est modifié sur disque.
+      const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
+      res.setHeader('ETag', etag);
+      res.setHeader('Last-Modified', stat.mtime.toUTCString());
+      if (req.headers['if-none-match'] === etag) {
+        res.statusCode = 304;
+        res.removeHeader('Content-Length');
+        res.removeHeader('Content-Type');
+        res.end();
+        return;
       }
 
       if (req.method === 'HEAD') {
