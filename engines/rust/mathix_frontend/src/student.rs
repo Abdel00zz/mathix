@@ -1840,7 +1840,7 @@ impl App {
                             concours_manifests,
                             cadre: None,
                         };
-                        let res_html = render_concours_results(&dd, &self.dash_state);
+                        let res_html = render_concours_results(&dd, &self.dash_state, &self.store);
                         effs.push(json!({ "type": "patch", "selector": "#conc-results", "html": res_html }));
                         effs.push(json!({ "type": "sync-pill" }));
                     }

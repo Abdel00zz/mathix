@@ -1786,13 +1786,6 @@ function syncPill() {
       ro.observe(ef);
     }
   }
-  for (const cf of document.querySelectorAll('.cc-filters')) {
-    positionMorphPill(cf, '.cc-morph-pill', '.cc-fbtn[aria-pressed="true"]');
-    if (ro && !cf.dataset.roBound) {
-      cf.dataset.roBound = '1';
-      ro.observe(cf);
-    }
-  }
 }
 document.fonts?.ready?.then(() => requestAnimationFrame(syncPill));
 

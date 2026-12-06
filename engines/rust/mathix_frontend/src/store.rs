@@ -1277,6 +1277,16 @@ impl Store {
         effs
     }
 
+    /// Vrai si l'élève a déjà ouvert au moins un exercice de ce chapitre (ou sujet « exam-… »).
+    pub fn has_exercise_activity(&self, class_id: &str, chapter_id: &str) -> bool {
+        self.exercises
+            .get(Self::chap_key(class_id, chapter_id))
+            .and_then(|r| r.get("exercises"))
+            .and_then(Value::as_object)
+            .map(|m| !m.is_empty())
+            .unwrap_or(false)
+    }
+
     pub fn get_exercise(&self, class_id: &str, chapter_id: &str, ex_id: &str) -> Option<&Value> {
         let k = Self::chap_key(class_id, chapter_id);
         self.exercises.get(&k)?.get("exercises")?.get(ex_id)
@@ -1394,6 +1404,16 @@ impl Store {
             false
         };
         (now_on, storage_effect(KEY_CORE, &self.core))
+    }
+
+    /// Bilan d'un mode de concours (« simulation » ou « training ») : (tentatives, meilleur %).
+    pub fn concours_record(&self, school_id: &str, mode: &str) -> Option<(u64, u64)> {
+        let rec = self.core.get("concours")?.get(school_id)?.get(mode)?;
+        let attempts = rec.get("attempts").and_then(Value::as_u64).unwrap_or(0);
+        if attempts == 0 {
+            return None;
+        }
+        Some((attempts, rec.get("bestPct").and_then(Value::as_u64).unwrap_or(0)))
     }
 
     pub fn record_concours_attempt(&mut self, school_id: &str, mode: &str, score: usize, total: usize, now: u64) -> Vec<Value> {
