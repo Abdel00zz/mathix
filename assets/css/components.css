@@ -2583,166 +2583,103 @@ dialog.modal:not([open]) { display: none; }
   gap: 8px;
 }
 
-/* ── Colophon d'auteur (Modale Aide — Ex-Libris éditorial bilingue) ─────── */
+/* ── Colophon d'auteur (Modale Aide) — une ligne discrète, sans ornement ── */
 .help-colophon {
-  position: relative;
-  margin-top: 18px;
-  padding: 15px 18px 14px;
-  border-radius: 12px;
-  text-align: center;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--surface-recessed) 58%, transparent) 0%,
-    color-mix(in srgb, var(--gold-soft) 28%, var(--surface-recessed) 42%) 100%
-  );
-  border: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
-}
-.help-colophon::before,
-.help-colophon::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  pointer-events: none;
-  opacity: 0.44;
-  border-color: color-mix(in srgb, var(--gold) 62%, var(--line));
-  border-style: solid;
-  border-width: 0;
-}
-.help-colophon::before {
-  top: 7px;
-  inset-inline-start: 7px;
-  border-top-width: 1px;
-  border-inline-start-width: 1px;
-  border-start-start-radius: 3px;
-}
-.help-colophon::after {
-  bottom: 7px;
-  inset-inline-end: 7px;
-  border-bottom-width: 1px;
-  border-inline-end-width: 1px;
-  border-end-end-radius: 3px;
-}
-.help-colophon__ornament {
+  container-type: inline-size;
   display: flex;
-  direction: ltr;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 9px;
-}
-.help-colophon__rule {
-  flex: 1;
-  max-width: 68px;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--gold) 50%, var(--line))
-  );
-}
-.help-colophon__rule--end {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--gold) 50%, var(--line)),
-    transparent
-  );
-}
-.help-colophon__diamond {
-  width: 3.5px;
-  height: 3.5px;
-  flex: 0 0 auto;
-  transform: rotate(45deg);
-  background: color-mix(in srgb, var(--gold) 70%, var(--accent) 30%);
-  opacity: 0.65;
-}
-.help-colophon__mark {
-  font: italic 600 15.5px/1 "Cormorant Garamond", "Fraunces", Georgia, serif;
-  color: var(--gold);
-  padding: 0 2px;
-  transition:
-    transform var(--dur-med) var(--ease-notion),
-    color var(--dur-med) var(--ease-notion);
-}
-.help-colophon__kicker {
-  margin: 0 0 6px;
-  font-family: var(--sans);
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.055em;
+  gap: 0 8px;
+  margin: 20px 0 2px;
+  padding: 12px 4px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  font: 400 12px/1.5 var(--sans);
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
 }
-.help-colophon.is-ar .help-colophon__kicker {
-  font-family: var(--arabic);
-  font-size: 12px;
-  letter-spacing: 0;
+.help-colophon__ornament { display: none; }
+.help-colophon__kicker {
+  margin: 0;
+  font: inherit;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--muted) 82%, transparent);
 }
 .help-colophon__names {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
 }
+.help-colophon__kicker::after,
+.help-colophon__sep::before {
+  content: "·";
+  margin-inline-start: 8px;
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.help-colophon__sep::before { margin: 0; }
 .help-colophon__primary {
-  font-family: "Cormorant Garamond", "Fraunces", Georgia, serif;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: 0.005em;
+  font-weight: 550;
   color: var(--ink);
-}
-.help-colophon.is-ar .help-colophon__primary {
-  font-family: var(--arabic);
-  font-size: 18.5px;
-  font-weight: 600;
-  line-height: 1.42;
-  letter-spacing: 0;
-}
-.help-colophon__sep {
-  display: block;
-  width: 30px;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--gold) 62%, var(--line)),
-    transparent
-  );
-  transition: transform var(--dur-med) var(--ease-notion);
+  transition: color var(--dur-fast, 0.15s) ease;
 }
 .help-colophon__secondary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.help-colophon__primary:lang(ar),
+.help-colophon__secondary:lang(ar),
+.help-colophon.is-ar .help-colophon__kicker {
   font-family: var(--arabic);
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: 1.45;
+  font-size: 12.5px;
   letter-spacing: 0;
-  color: color-mix(in srgb, var(--ink) 78%, var(--gold) 22%);
 }
-.help-colophon.is-ar .help-colophon__secondary {
-  font-family: "Cormorant Garamond", "Fraunces", Georgia, serif;
-  font-style: italic;
-  font-size: 16.5px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-}
-.help-colophon:hover .help-colophon__sep {
-  transform: scaleX(1.32);
-}
-.help-colophon:hover .help-colophon__mark {
-  transform: scale(1.08);
-  color: var(--accent);
+.help-colophon:hover .help-colophon__primary { color: var(--accent); }
+/* Ligne trop étroite : on garde le nom dans la langue active seulement. */
+@container (max-width: 340px) {
+  .help-colophon__sep,
+  .help-colophon__secondary { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .help-colophon__sep,
-  .help-colophon__mark {
-    transition: none;
-  }
-  .help-colophon:hover .help-colophon__sep,
-  .help-colophon:hover .help-colophon__mark {
-    transform: none;
-  }
+  .help-colophon__primary { transition: none; }
+}
+
+/* Bouton de fermeture des modales génériques (Aide…) : compact, zone tactile conservée. */
+.modal .modal__header .close-x,
+.modal .modal__header .ib[data-action="modal-close"] {
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--muted);
+  box-shadow: none;
+}
+.modal .modal__header .close-x::after,
+.modal .modal__header .ib[data-action="modal-close"]::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.modal .modal__header .close-x svg,
+.modal .modal__header .ib[data-action="modal-close"] svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.1;
+}
+.modal .modal__header .close-x:hover:not(:disabled),
+.modal .modal__header .ib[data-action="modal-close"]:hover:not(:disabled) {
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  box-shadow: none;
+}
+.modal .modal__header .close-x:focus-visible,
+.modal .modal__header .ib[data-action="modal-close"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ── Modales Admin (Style Notion / GitHub / Ant Design) ────────────────── */
@@ -3085,15 +3022,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
     gap: 7px;
   }
   .help-colophon {
-    margin-top: 14px;
-    padding: 13px 14px 12px;
-    border-radius: 10px;
-  }
-  .help-colophon__primary {
-    font-size: 20px;
-  }
-  .help-colophon.is-ar .help-colophon__primary {
-    font-size: 17.5px;
+    margin-top: 16px;
   }
 
   /* Auto-évaluation (#dlg) */
