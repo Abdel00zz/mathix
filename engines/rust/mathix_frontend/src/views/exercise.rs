@@ -586,6 +586,13 @@ fn render_exo_progress_bar(pct: u64, label: &str) -> String {
     .into_string()
 }
 
+/// Position dans la série pour la jauge du sélecteur ‹ n/N › (`--nav-p`, en %).
+fn nav_progress_attr(cur: usize, total: usize) -> String {
+    let total = total.max(1);
+    let pct = (cur.clamp(1, total) * 100 + total / 2) / total;
+    format!(r#"style="--nav-p:{pct}%""#)
+}
+
 fn render_exo_options_menu(
     st: &ExerciseState,
     store: &Store,
@@ -950,6 +957,7 @@ pub fn render_exercise_detail(
         format!("Progression de la série : {done_count}/{total} ({pct}%)")
     };
     let rp_html = render_exo_progress_bar(pct, &prog_lbl);
+    let nav_p = nav_progress_attr(cur_num, total);
     let menu_html = render_exo_options_menu(st, store, is_dark, true);
     let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
 
@@ -962,7 +970,7 @@ pub fn render_exercise_detail(
               <a class="ib" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
               <span class="top-meta">{series_title}</span>
             </div>
-            <nav class="exo-top-nav" aria-label="Navigation dans la série">
+            <nav class="exo-top-nav" aria-label="Navigation dans la série" {nav_p}>
               {prev_cap}
               <button type="button" class="exo-top-pos{done_cls}" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
                 <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
@@ -1264,7 +1272,7 @@ pub fn render_exam_detail(
         let prev_it = theme_pos.and_then(|p| p.checked_sub(1)).and_then(|p| t.items.get(p));
         let next_it = theme_pos.and_then(|p| t.items.get(p + 1));
         let nav = format!(
-            r##"<nav class="exo-top-nav" aria-label="Exercices du thème">
+            r##"<nav class="exo-top-nav" aria-label="Exercices du thème" {nav_p}>
                 {prev}
                 <button type="button" class="exo-top-pos" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="Exercices du thème">
                   <span class="exo-top-idx">{cur}</span><span class="exo-top-tot">/{tot}</span>
@@ -1275,6 +1283,7 @@ pub fn render_exam_detail(
             next = arrow(next_it, &ico_next, "Exercice suivant du thème"),
             cur = if theme_pos.is_some() { pos + 1 } else { 1 },
             tot = if theme_pos.is_some() { n_items } else { 1 },
+            nav_p = nav_progress_attr(if theme_pos.is_some() { pos + 1 } else { 1 }, if theme_pos.is_some() { n_items } else { 1 }),
         );
         let mut done_theme = 0usize;
         let mut items_html = String::new();
@@ -1324,7 +1333,7 @@ pub fn render_exam_detail(
         )
     } else {
         let nav = format!(
-            r##"<nav class="exo-top-nav" aria-label="Exercices de l’épreuve">
+            r##"<nav class="exo-top-nav" aria-label="Exercices de l’épreuve" {nav_p}>
                 <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{prev_i}" aria-label="Exercice précédent"{prev_dis}>{ico_prev}</button>
                 <button type="button" class="exo-top-pos" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
                   <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
@@ -1334,6 +1343,7 @@ pub fn render_exam_detail(
             prev_i = cur_idx.saturating_sub(1),
             next_i = (cur_idx + 1).min(total - 1),
             cur_num = cur_idx + 1,
+            nav_p = nav_progress_attr(cur_idx + 1, total),
         );
         (
             clean_title.clone(),
@@ -1390,6 +1400,17 @@ pub fn render_exam_detail(
         pop_open_cls = if st.switcher_open { " is-open" } else { "" },
         pop_hidden = if st.switcher_open { "" } else { " hidden" },
     )
+}
+
+#[cfg(test)]
+mod nav_tests {
+    #[test]
+    fn nav_progress_is_rounded_and_bounded() {
+        assert_eq!(super::nav_progress_attr(1, 12), r#"style="--nav-p:8%""#);
+        assert_eq!(super::nav_progress_attr(12, 12), r#"style="--nav-p:100%""#);
+        assert_eq!(super::nav_progress_attr(0, 0), r#"style="--nav-p:100%""#);
+        assert_eq!(super::nav_progress_attr(3, 4), r#"style="--nav-p:75%""#);
+    }
 }
 
 #[cfg(test)]
@@ -1455,6 +1476,7 @@ mod tests {
             html.find(r#"<span class="cnt">"#).expect("actions"),
         );
         assert!(l < nav && nav < cnt, "nav must sit between the title and the actions");
+        assert!(html.contains(r#"style="--nav-p:"#), "nav carries its position gauge");
         assert!(html.contains(r##"<a class="ib" href="#/eleve/2eme-bac-sc-math""##), "expected unified .ib back button");
         assert!(html.contains(r#"<span class="exo-top-idx">3</span>"#));
         assert!(html.contains(r#"id="exo-list-btn""#), "expected exercise list button");
