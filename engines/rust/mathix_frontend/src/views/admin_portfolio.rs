@@ -758,6 +758,16 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
     let ex_easy = sel_ch["exercisesEasy"].as_u64().unwrap_or(0);
     let ex_med = sel_ch["exercisesMedium"].as_u64().unwrap_or(0);
     let ex_hard = sel_ch["exercisesHard"].as_u64().unwrap_or(0);
+    let ex_auto = sel_ch["exercisesAutonomous"].as_u64().unwrap_or(0);
+    // Autonomie : part des exercices évalués réussis sans aucun indice.
+    let auto_badge = if ex_done > 0 {
+        format!(
+            r##" <span class="badge badge--ok" title="Exercices évalués sans consulter d’indice">Autonomie {}/{}</span>"##,
+            ex_auto, ex_done
+        )
+    } else {
+        String::new()
+    };
     let ex_list = sel_ch["exercises"].as_array().cloned().unwrap_or_default();
     let ex_html: String = if ex_list.is_empty() {
         r##"<div class="body-muted" style="font-size:12.5px">Aucun exercice évalué dans ce chapitre.</div>"##.into()
@@ -770,6 +780,17 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
                 let ev = ex["evaluated"].as_str().unwrap_or("");
                 let lbl = ex["label"].as_str().unwrap_or("Non traité");
                 let d_lbl = ex["durationLabel"].as_str().unwrap_or("—");
+                let h_lbl = ex["hintsLabel"].as_str().unwrap_or("");
+                let h_cls = if ex["hintsUsed"].as_u64() == Some(0) && ex["hintsAll"].as_bool() != Some(true) {
+                    "adm-pf-hints is-auto"
+                } else {
+                    "adm-pf-hints"
+                };
+                let hints_html = if h_lbl.is_empty() {
+                    String::new()
+                } else {
+                    format!(r##"<span class="{h_cls}">{}</span>"##, esc(h_lbl))
+                };
                 let b_cls = match ev {
                     "easy" | "facile" | "mastered" => "badge--ok",
                     "medium" | "moyen" | "correct" => "badge--accent",
@@ -780,6 +801,7 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
                     r##"<div class="adm-pf-ex-row">
                       <span class="adm-pf-ex-row__id">Ex. {n} <small class="t-mono body-muted">{eid_e}</small></span>
                       <span class="body-muted" style="font-size:12px">{d_e}</span>
+                      {hints_html}
                       <span class="badge {b_cls}">{lbl_e}</span>
                     </div>"##,
                     n = idx + 1,
@@ -850,7 +872,7 @@ fn render_pf_cours_tab(pf: &Value, selected_key: Option<&str>) -> String {
             <section class="adm-pf-card">
               <header class="adm-pf-card__head">
                 <strong>{ico_ex} 3. Exercices d’application</strong>
-                <span class="badge">{ex_done}/{ex_total} évalué(s) · {ex_easy} facile · {ex_med} correct · {ex_hard} difficile</span>
+                <span class="badge">{ex_done}/{ex_total} évalué(s) · {ex_easy} facile · {ex_med} correct · {ex_hard} difficile</span>{auto_badge}
               </header>
               <div class="adm-pf-card__body">{ex_html}</div>
             </section>

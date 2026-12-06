@@ -227,6 +227,7 @@ impl App {
                         self.exo_state.elapsed_sec = 0;
                         self.exo_state.open_hints.clear();
                         self.exo_state.all_hints = false;
+                        self.exo_state.reset_hint_tracking();
                         self.exo_state.switcher_open = false;
                         self.failed_paths.remove(&Self::canonical_path(&ex_path));
                         self.queue_fetch(&mut effs, &ex_path, false);

@@ -2300,3 +2300,42 @@ fn frontend_ui_never_exposes_rust_or_webassembly_mentions() {
         assert!(!combined.contains("webassembly"), "tab {tab} exposed 'webassembly' in rendered HTML");
     }
 }
+
+#[test]
+fn eval_save_reports_hint_usage_for_admin_portfolio() {
+    let mut app = guest_app();
+    app.handle("init", &json!({
+        "isAdmin": false,
+        "rootPrefix": "",
+        "hash": "#/eleve/2eme-bac-sc-math/exercices/limites?ex=data/2eme-bac-sc-math/limites/exercises/ex1.json",
+        "prefersDark": false,
+        "storage": {},
+        "session": {},
+        "now": 1000
+    }));
+    let _ = app.handle("fetch-result", &json!({
+        "id": "data/2eme-bac-sc-math/limites/exercises/ex1.json",
+        "ok": true,
+        "data": { "id": "ex1", "number": 1, "questions": [
+            { "id": "q1", "content": "Calculer $f(2)$.", "hint": "Remplacer." },
+            { "id": "q2", "content": "Calculer $f(3)$.", "hint": "Idem." }
+        ]},
+        "now": 1100
+    }));
+    // Ouvre puis referme le même indice : il compte une fois ; un indice d'une
+    // autre épreuve (préfixe différent) ne compte pas.
+    for target in ["ex0-p0-q0-hint", "ex0-p0-q0-hint", "exam-3-p0-q0-hint"] {
+        app.handle("event", &json!({ "action": "exo-toggle-hint", "data": { "target": target }, "now": 1200 }));
+    }
+    app.handle("event", &json!({ "action": "eval-save", "data": { "lv": "medium" }, "now": 1300 }));
+    let rec = &app.store.exercises["2eme-bac-sc-math::limites"]["exercises"]["ex1"];
+    assert_eq!(rec["evaluated"], "medium");
+    assert_eq!(rec["hintsUsed"], 1, "{rec}");
+    assert_eq!(rec["hintsAll"], false);
+
+    // Nouvelle feuille : le compteur repart de zéro.
+    app.handle("event", &json!({ "action": "exo-toggle-all-hints", "data": {}, "now": 1400 }));
+    assert!(app.exo_state.hints_all_used);
+    app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-math/exercices/limites?ex=data/2eme-bac-sc-math/limites/exercises/ex2.json", "now": 1500 }));
+    assert!(app.exo_state.hints_seen.is_empty() && !app.exo_state.hints_all_used);
+}

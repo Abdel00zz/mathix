@@ -4010,3 +4010,91 @@ body[data-v="quiz"] {
   /* Le compteur ouvre déjà la liste : on libère la place du doublon. */
   #exo .top #exo-list-btn { display: none; }
 }
+
+/* ── Pied de feuille v16 : actions resserrées, ton académique ────────────────
+   Valider = bouton plein à l'encre de la feuille (pas d'aplat de couleur vive),
+   32 px de haut comme les cartouches ; Suivant = lien typographique avec flèche.
+   Une fois validé : trait vert, sans aplat. */
+@media screen {
+  #exo#exo .exo-foot {
+    gap: 0.6rem 1rem;
+    margin-top: 1.5em;
+    padding-top: 0.85rem;
+    border-top: 0.5px solid var(--tx-rule, var(--sy-line));
+  }
+  #exo#exo .exo-foot-status {
+    font: italic 400 0.86rem/1.4 var(--f-serif);
+    color: var(--tx-ink-2, var(--sy-ink-2));
+  }
+  #exo#exo .exo-foot-acts { gap: 0.35rem; }
+
+  #exo#exo .exo-val,
+  #exo#exo .exo-pass {
+    flex: none;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 32px;
+    min-height: 32px;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  #exo#exo .exo-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.95rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: light-dark(#243047, #e7eaf2);
+    color: light-dark(#fbfaf6, #161b2c);
+    font: 600 0.82rem/1 var(--f-text);
+    box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.6));
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  #exo#exo .exo-val:hover { background: light-dark(#33415f, #ffffff); box-shadow: none; }
+  #exo#exo .exo-val:active { transform: translateY(0.5px); }
+  #exo#exo .exo-val[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--sy-green) 55%, transparent);
+    background: color-mix(in srgb, var(--sy-green) 7%, transparent);
+    color: var(--sy-green);
+    box-shadow: none;
+  }
+  #exo#exo .exo-val .mx-ico { width: 14px; height: 14px; }
+
+  #exo#exo .exo-pass {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.6rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--tx-ink-2, var(--sy-ink-2));
+    font: 500 0.82rem/1 var(--f-text);
+    text-decoration: none;
+    box-shadow: none;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  #exo#exo .exo-pass::after {
+    content: "→";
+    font-family: var(--f-serif);
+    transition: transform 180ms var(--ease-spring, ease);
+  }
+  :root[dir="rtl"] #exo#exo .exo-pass::after { content: "←"; }
+  #exo#exo .exo-pass:hover {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--accent);
+  }
+  #exo#exo .exo-pass:hover::after { transform: translateX(2px); }
+  :root[dir="rtl"] #exo#exo .exo-pass:hover::after { transform: translateX(-2px); }
+
+  @media (max-width: 639px) {
+    #exo#exo .exo-foot { flex-direction: row; align-items: center; }
+    #exo#exo .exo-foot-status { flex: 1 1 100%; font-size: 0.82rem; }
+    #exo#exo .exo-foot-acts { width: auto; margin-inline-start: auto; justify-content: flex-end; }
+    /* Cible tactile de 40 px, sans élargir le bouton à toute la ligne. */
+    #exo#exo .exo-val,
+    #exo#exo .exo-pass { height: 40px; min-height: 40px; font-size: 0.84rem; letter-spacing: 0.01em; }
+  }
+}

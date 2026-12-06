@@ -23,6 +23,14 @@ use crate::views::role::render_role_results;
 use crate::App;
 
 impl App {
+    /// Joint l'usage des indices à l'auto-évaluation : `hintsUsed` (indices
+    /// distincts ouverts pendant la séance) et `hintsAll` si l'élève a tout affiché.
+    /// Le portfolio admin en déduit l'autonomie par exercice et par chapitre.
+    fn insert_hint_usage(&self, patch: &mut Map<String, Value>, prefix: &str) {
+        patch.insert("hintsUsed".into(), json!(self.exo_state.hints_used_for(prefix)));
+        patch.insert("hintsAll".into(), json!(self.exo_state.hints_all_used));
+    }
+
     pub(crate) fn toggle_student_sidebar(&mut self, effs: &mut Vec<Value>) {
         if !self.is_admin && self.current_route.has_sidebar() {
             let next = !self.is_sb_collapsed();
@@ -2237,6 +2245,9 @@ impl App {
             }
             Action::ExoToggleAllHints => {
                 self.exo_state.all_hints = !self.exo_state.all_hints;
+                if self.exo_state.all_hints {
+                    self.exo_state.hints_all_used = true;
+                }
                 self.exo_state.open_hints.clear();
                 effs.push(json!({ "type": "popover-hide", "selector": "#exo-menu" }));
                 effs.push(json!({ "type": "sound", "name": "tap" }));
@@ -2247,6 +2258,7 @@ impl App {
                 if self.exo_state.open_hints.contains(&target) {
                     self.exo_state.open_hints.remove(&target);
                 } else {
+                    self.exo_state.hints_seen.insert(target.clone());
                     self.exo_state.open_hints.insert(target);
                 }
                 self.render_current_route(&mut effs, "none");
@@ -2276,6 +2288,7 @@ impl App {
                         let mut p = Map::new();
                         p.insert("evaluated".into(), json!(level));
                         p.insert("durationSec".into(), json!(self.exo_state.elapsed_sec));
+                        self.insert_hint_usage(&mut p, "ex0-p");
                         let mut se = self.store.set_exercise(&class_id, &chapter_id, &ex_id, p, self.now_ms);
                         effs.append(&mut se);
                     }
@@ -2288,6 +2301,8 @@ impl App {
                                 let mut p = Map::new();
                                 p.insert("evaluated".into(), json!(level));
                                 p.insert("durationSec".into(), json!(self.exo_state.elapsed_sec));
+                                let prefix = format!("exam-{}-p", self.exo_state.pending_eval_idx);
+                                self.insert_hint_usage(&mut p, &prefix);
                                 let mut se = self.store.set_exercise(&class_id, &exam_ch, eid, p, self.now_ms);
                                 effs.append(&mut se);
                             }

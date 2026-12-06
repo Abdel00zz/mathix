@@ -153,6 +153,37 @@ pub fn format_duration_sec(sec: u64) -> String {
     }
 }
 
+/// Libellé admin de l'usage des indices pour un exercice.
+fn hints_label_fr(used: Option<u64>, all: bool) -> &'static str {
+    match (used, all) {
+        (_, true) => "Tous les indices affichés",
+        (Some(0), false) => "Sans indice",
+        (Some(1), false) => "1 indice",
+        (Some(_), false) => "Plusieurs indices",
+        (None, false) => "",
+    }
+}
+
+/// « exam-nat_2023_normale » → « Examen national 2023 — normale ».
+fn exam_title_fr(ch_id: &str) -> String {
+    let raw = ch_id.trim_start_matches("exam-");
+    let mut words: Vec<String> = Vec::new();
+    for w in raw.split(['_', '-']).filter(|w| !w.is_empty()) {
+        words.push(match w {
+            "nat" | "national" => "national".into(),
+            "reg" | "regional" => "régional".into(),
+            "normale" | "rattrapage" => format!("— {w}"),
+            "sim" => "simulation".into(),
+            _ => w.to_string(),
+        });
+    }
+    if words.is_empty() {
+        "Examen".into()
+    } else {
+        format!("Examen {}", words.join(" "))
+    }
+}
+
 /// Libellé humain d'une évaluation d'exercice.
 fn eval_label_fr(code: &str) -> &'static str {
     match code {
@@ -368,13 +399,15 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         let key = format!("{cid}::{ch_id}");
         let is_primary_class = class_id.is_empty() || cid == &class_id;
 
+        // Les épreuves sont stockées sous « exam-<id> » : libellé lisible pour l'admin.
+        let is_exam = ch_meta_opt.is_none() && ch_id.starts_with("exam-");
         let ch_title = ch_meta_opt
             .as_ref()
             .and_then(|m| m.get("title"))
             .and_then(Value::as_str)
             .filter(|s| !s.trim().is_empty())
-            .unwrap_or(ch_id)
-            .to_string();
+            .map(str::to_string)
+            .unwrap_or_else(|| if is_exam { exam_title_fr(ch_id) } else { ch_id.to_string() });
 
         // Revision
         let r_rec = rev_map.get(&key);
@@ -549,6 +582,8 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         let mut ex_medium = 0usize;
         let mut ex_hard = 0usize;
         let mut ex_done = 0usize;
+        let mut ex_autonomous = 0usize;
+        let mut ex_hints_total = 0u64;
         let mut ex_items: Vec<Value> = Vec::new();
 
         for (ex_id, ex_v) in &ex_obj {
@@ -567,8 +602,15 @@ pub fn op_student_portfolio(req: &Value) -> Value {
                 .get("lastActiveAt")
                 .and_then(Value::as_u64)
                 .unwrap_or(0);
+            // Indices : absents des anciens enregistrements → inconnu (null), pas « zéro ».
+            let hints_used = ex_v.get("hintsUsed").and_then(Value::as_u64);
+            let hints_all = ex_v.get("hintsAll").and_then(Value::as_bool).unwrap_or(false);
             if !eval_code.is_empty() {
                 ex_done += 1;
+                ex_hints_total += hints_used.unwrap_or(0);
+                if hints_used == Some(0) && !hints_all {
+                    ex_autonomous += 1;
+                }
                 match eval_code {
                     "easy" | "facile" | "mastered" => ex_easy += 1,
                     "medium" | "moyen" | "correct" | "partial" => ex_medium += 1,
@@ -590,6 +632,9 @@ pub fn op_student_portfolio(req: &Value) -> Value {
                 "durationSec": dur,
                 "durationLabel": format_duration_sec(dur),
                 "lastActiveAt": at,
+                "hintsUsed": hints_used,
+                "hintsAll": hints_all,
+                "hintsLabel": hints_label_fr(hints_used, hints_all),
             }));
         }
         ex_items.sort_by(|a, b| {
@@ -779,6 +824,9 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             "exercisesEasy": ex_easy,
             "exercisesMedium": ex_medium,
             "exercisesHard": ex_hard,
+            "exercisesAutonomous": ex_autonomous,
+            "exercisesHintsUsed": ex_hints_total,
+            "isExam": is_exam,
             "exercises": ex_items,
             "stickyQuiz": sticky_quiz || unlocked_by_admin,
             "stickyExercises": sticky_ex || unlocked_by_admin,
@@ -1800,6 +1848,45 @@ mod tests {
         assert_eq!(out["concours"]["schoolsCount"], 1);
         assert!(out["reportText"].as_str().unwrap().contains("Yasmine Idrissi"));
         assert!(out["reportText"].as_str().unwrap().contains("#1 / 2"));
+    }
+
+    #[test]
+    fn portfolio_reports_hint_autonomy_and_readable_exam_titles() {
+        let now = 1_750_000_000_000u64;
+        let req = json!({
+            "nowMs": now,
+            "student": { "id": "st-h", "name": "Test", "classId": "2eme-bac-sc-ex" },
+            "record": {
+                "uid": "st-h",
+                "progress-exercises": {
+                    "2eme-bac-sc-ex::logarithmes": { "exercises": {
+                        "a": { "evaluated": "easy", "durationSec": 300, "hintsUsed": 0, "hintsAll": false },
+                        "b": { "evaluated": "medium", "durationSec": 300, "hintsUsed": 2, "hintsAll": false },
+                        "c": { "evaluated": "hard", "durationSec": 300, "hintsUsed": 0, "hintsAll": true },
+                        "d": { "evaluated": "easy", "durationSec": 300 }
+                    }},
+                    "2eme-bac-sc-ex::exam-nat_2023_normale": { "exercises": {
+                        "ex1": { "evaluated": "medium", "durationSec": 900, "hintsUsed": 1, "hintsAll": false }
+                    }}
+                }
+            },
+            "classDoc": { "id": "2eme-bac-sc-ex", "chapters": [{ "id": "logarithmes", "title": "Logarithmes" }] }
+        });
+        let out = op_student_portfolio(&req);
+        let chs = out["chapters"].as_array().expect("chapters");
+        let log = chs.iter().find(|c| c["chapterId"] == "logarithmes").expect("log chapter");
+        assert_eq!(log["exercisesAutonomous"], 1, "only « a » is autonomous: {log}");
+        assert_eq!(log["exercisesHintsUsed"], 2);
+        assert_eq!(log["isExam"], false);
+        let items = log["exercises"].as_array().unwrap();
+        let label = |id: &str| items.iter().find(|e| e["id"] == id).unwrap()["hintsLabel"].clone();
+        assert_eq!(label("a"), "Sans indice");
+        assert_eq!(label("b"), "Plusieurs indices");
+        assert_eq!(label("c"), "Tous les indices affichés");
+        assert_eq!(label("d"), "", "older records stay unknown, not « sans indice »");
+        let exam = chs.iter().find(|c| c["chapterId"] == "exam-nat_2023_normale").expect("exam chapter");
+        assert_eq!(exam["isExam"], true);
+        assert_eq!(exam["title"], "Examen national 2023 — normale");
     }
 
     #[test]

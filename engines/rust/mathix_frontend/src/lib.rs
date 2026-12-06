@@ -623,6 +623,7 @@ impl App {
                 self.load_exo_prefs();
                 self.exo_state.open_hints.clear();
                 self.exo_state.all_hints = false;
+                self.exo_state.reset_hint_tracking();
                 self.exo_state.switcher_open = false;
                 let mp = self.class_manifest_path(class_id);
                 let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
@@ -636,6 +637,7 @@ impl App {
                 self.load_exo_prefs();
                 self.exo_state.open_hints.clear();
                 self.exo_state.all_hints = false;
+                self.exo_state.reset_hint_tracking();
                 self.exo_state.switcher_open = false;
                 if !self.is_admin && !self.store.is_authenticated() {
                     let mp = self.class_manifest_path(class_id);
@@ -654,6 +656,7 @@ impl App {
                 self.exo_state.active_exam_idx = 0;
                 self.exo_state.open_hints.clear();
                 self.exo_state.all_hints = false;
+                self.exo_state.reset_hint_tracking();
                 self.exo_state.switcher_open = false;
                 let is_sim = crate::views::simulation::simulation_id_from_path(path).is_some();
                 self.failed_paths.remove(&Self::canonical_path(path));

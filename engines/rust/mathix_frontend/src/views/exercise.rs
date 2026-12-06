@@ -24,6 +24,25 @@ pub struct ExerciseState {
     pub show_pts: bool,
     pub zoom: i32,
     pub all_hints: bool,
+    /// Indices réellement ouverts depuis l'ouverture de la feuille (même refermés) :
+    /// remontés avec l'auto-évaluation pour le suivi admin (autonomie).
+    pub hints_seen: BTreeSet<String>,
+    /// « Afficher tous les indices » a été activé pendant la séance.
+    pub hints_all_used: bool,
+}
+
+impl ExerciseState {
+    /// Nombre d'indices consultés pour l'exercice dont les identifiants
+    /// commencent par `prefix` (« ex0-p », « exam-2-p »…).
+    pub fn hints_used_for(&self, prefix: &str) -> usize {
+        self.hints_seen.iter().filter(|h| h.starts_with(prefix)).count()
+    }
+
+    /// Remise à zéro à chaque nouvelle feuille.
+    pub fn reset_hint_tracking(&mut self) {
+        self.hints_seen.clear();
+        self.hints_all_used = false;
+    }
 }
 
 impl Default for ExerciseState {
@@ -39,6 +58,8 @@ impl Default for ExerciseState {
             show_pts: true,
             zoom: 100,
             all_hints: false,
+            hints_seen: BTreeSet::new(),
+            hints_all_used: false,
         }
     }
 }
