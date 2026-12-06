@@ -1205,6 +1205,27 @@ pub fn short_session(label: &str) -> String {
     }
 }
 
+/// Code couleur d'une session : « n » normale (bleu), « r » rattrapage (rouge).
+fn session_kind(label: &str) -> &'static str {
+    let l = label.to_lowercase();
+    if l.contains("rattrap") {
+        "r"
+    } else if l.contains("normal") {
+        "n"
+    } else {
+        ""
+    }
+}
+
+/// Étiquette de session colorée (pastille).
+fn session_tag(label: &str) -> String {
+    format!(
+        r##"<span class="sess" data-sess="{k}">{t}</span>"##,
+        k = session_kind(label),
+        t = esc(&short_session(label)),
+    )
+}
+
 /// Lien vers un exercice d'examen ouvert en mode thème.
 pub fn exam_theme_href(class_id: &str, path: &str, theme_id: &str, ex_id: &str) -> String {
     format!(
@@ -1258,13 +1279,14 @@ pub fn exam_acc_first_key(exams_doc: Option<&Value>, exam_docs: &BTreeMap<String
 }
 
 /// Micro-piste : un segment par élément (session, thème…), rempli selon (validés, total).
-fn acc_track(parts: &[(usize, usize)]) -> String {
+fn acc_track(parts: &[(usize, usize, &str)]) -> String {
     let segs: String = parts
         .iter()
-        .map(|(d, t)| {
+        .map(|(d, t, k)| {
             let p = if *t > 0 { (*d * 100 / *t).min(100) } else { 0 };
             let cls = if p >= 100 { r##" class="is-full""## } else { "" };
-            format!(r##"<i{cls} style="--p:{p}%"></i>"##)
+            let sess = if k.is_empty() { String::new() } else { format!(r##" data-sess="{k}""##) };
+            format!(r##"<i{cls}{sess} style="--fill:{p}%"></i>"##)
         })
         .collect();
     format!(r##"<span class="acc-track" aria-hidden="true">{segs}</span>"##)
@@ -1335,7 +1357,7 @@ fn render_simulations_list(
                     }
                 }
             }
-            track.push((done, n));
+            track.push((done, n, ""));
             let pts = if sim.points.fract() == 0.0 {
                 format!("{}", sim.points as i64)
             } else {
@@ -1398,7 +1420,7 @@ fn render_annales_grid(
         for (i, ex) in exams.iter().enumerate() {
             let path = ex.get("path").and_then(Value::as_str).unwrap_or("");
             let (done, total, touched) = exam_done_total(class_id, ex, exam_docs, store);
-            track.push((done, total));
+            track.push((done, total, session_kind(&exam_session_label(ex))));
             y_done += done;
             y_total += total;
             y_touched |= touched;
@@ -1407,7 +1429,7 @@ fn render_annales_grid(
                 &format!("#/eleve/{}/examen/{}", esc_attr(class_id), esc_attr(path)),
                 &format!(
                     r##"<span class="clean-it__t">{t}</span>{m}"##,
-                    t = esc(&short_session(&exam_session_label(ex))),
+                    t = session_tag(&exam_session_label(ex)),
                     m = status_meta(done, total, touched, if total > 0 { format!("{total} ex.") } else { String::new() }),
                 ),
             ));
@@ -1471,9 +1493,9 @@ fn render_theme_accordion(
                 i,
                 &exam_theme_href(class_id, &it.path, tid, &it.ex_id),
                 &format!(
-                    r##"<span class="idx-yr">{yr}</span><span class="clean-it__t">{sess}<span class="idx-sub"> · Exercice {num}</span></span>{st}"##,
+                    r##"<span class="idx-yr">{yr}</span><span class="clean-it__t">{sess}<span class="idx-sub">Exercice {num}</span></span>{st}"##,
                     yr = esc(&it.year),
-                    sess = esc(&short_session(&it.session)),
+                    sess = session_tag(&it.session),
                     num = it.number,
                     st = if done { r##"<span class="idx-meta is-done">Validé</span>"## } else { "" },
                 ),
@@ -1482,7 +1504,7 @@ fn render_theme_accordion(
         let head = format!(
             r##"<span class="acc-t">{te}</span>{tr}<span class="acc-n">{cnt}</span>"##,
             te = esc(tname),
-            tr = acc_track(&[(done_n, list.len())]),
+            tr = acc_track(&[(done_n, list.len(), "")]),
             cnt = list.len(),
         );
         items.push_str(&acc_item(&format!("t-{tid}"), &open, &head, &rows));
@@ -2596,7 +2618,8 @@ mod tests {
         let y24 = &res[res.find(r#"data-acc="y-2024""#).unwrap()..];
         let y24 = &y24[..y24.find(r#"data-acc="y-2021""#).unwrap()];
         assert!(y24.find(">Normale<").unwrap() < y24.find(">Rattrapage<").unwrap());
-        assert_eq!(y24.matches("<i style=").count(), 2, "one track segment per session");
+        assert!(y24.contains(r#"<i data-sess="n" style="#) && y24.contains(r#"<i data-sess="r" style="#), "one track segment per session: {y24}");
+        assert!(y24.contains(r#"<span class="sess" data-sess="r">Rattrapage</span>"#));
 
         // Fermée explicitement : aucune entrée ouverte ; une clé précise ouvre celle-là.
         let st = DashboardState { exam_open: "-".into(), ..DashboardState::default() };
