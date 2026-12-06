@@ -271,6 +271,8 @@ impl App {
     pub(crate) fn load_exo_prefs(&mut self) {
         self.exo_state.zoom = self.store.profile["exoZoom"].as_i64().map(|z| z as i32).unwrap_or(100).clamp(80, 140);
         self.exo_state.show_pts = self.store.profile["exoPts"].as_bool().unwrap_or(true);
+        // Papier uni par défaut (lecture reposante, comme une page composée) ; quadrillage sur demande.
+        self.exo_state.grid_paper = self.store.profile["exoPaper"].as_bool().unwrap_or(false);
     }
 
     /// Compose (une fois tous les sujets chargés) le document d'une simulation d'épreuve

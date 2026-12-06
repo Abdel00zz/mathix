@@ -265,13 +265,13 @@ pub fn render_difficulty_stars(difficulty: Option<&str>, stars_opt: Option<u64>,
             return String::new();
         }
     };
+    // Étoiles vectorielles : nettes à toute échelle, pleines ou au trait.
     let mut dots = String::new();
     for i in 1..=3 {
-        dots.push_str(if i <= stars {
-            r#"<i class="on" aria-hidden="true">★</i>"#
-        } else {
-            r#"<i aria-hidden="true">☆</i>"#
-        });
+        dots.push_str(&format!(
+            r#"<svg class="exo-star{}" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.35l1.98 4.1 4.52.62-3.29 3.13.8 4.47L8 11.55l-4.01 2.12.8-4.47L1.5 6.07l4.52-.62z"/></svg>"#,
+            if i <= stars { " is-on" } else { "" }
+        ));
     }
     format!(
         r#"<span class="exo-stars" title="Difficulté : {}" aria-label="Difficulté : {}">{}</span>"#,

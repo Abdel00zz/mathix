@@ -35,7 +35,7 @@ impl Default for ExerciseState {
             active_exam_idx: 0,
             pending_eval_idx: 0,
             switcher_open: false,
-            grid_paper: true,
+            grid_paper: false,
             show_pts: true,
             zoom: 100,
             all_hints: false,
@@ -150,13 +150,7 @@ fn render_subquestion_row(
         v.as_f64()
             .filter(|&f| f > 0.0)
             .map(|f| {
-                if f.fract() == 0.0 {
-                    format!("{} pt{}", f as i64, if f > 1.0 { "s" } else { "" })
-                } else if f <= 1.0 {
-                    format!("{f} pt")
-                } else {
-                    format!("{f} pts")
-                }
+                crate::views::print::fmt_points(f)
             })
             .or_else(|| v.as_str().map(|s| s.to_string()).filter(|s| !s.trim().is_empty()))
     });
@@ -168,7 +162,7 @@ fn render_subquestion_row(
         .filter(|s| !s.trim().is_empty());
 
     let media = &sq["media"];
-    let q_body = wrap_with_media(
+    let mut q_body = wrap_with_media(
         media,
         &render_math(content),
         "default",
@@ -176,6 +170,10 @@ fn render_subquestion_row(
         base_dir,
         root_prefix,
     );
+    // Sur petit écran, le barème suit le texte (la marge ne garde que l'indice).
+    if let Some(p) = pts.as_deref() {
+        q_body.push_str(&format!(r##"<span class="exo-q-pts exo-q-pts--inline" aria-hidden="true">{}</span>"##, esc(p)));
+    }
     // Barème : petite étiquette placée dans la zone d'actions, juste avant le bouton « ? ».
     let pts_badge = pts
         .map(|p| format!(r##"<span class="exo-q-pts" title="Barème">{}</span>"##, esc(&p)))
@@ -588,25 +586,6 @@ fn render_exo_progress_bar(pct: u64, label: &str) -> String {
     .into_string()
 }
 
-fn render_exo_print_button(is_ar: bool) -> String {
-    let tip = if is_ar {
-        "طباعة / تصدير PDF"
-    } else {
-        "Imprimer / Exporter en PDF"
-    };
-    let ico = icon("print", 17, "");
-    html! {
-        button type="button"
-            class="exo-sheet-print no-print"
-            data-action=(Action::ExoPrint.as_str())
-            title=(tip)
-            aria-label=(tip) {
-            span class="exo-sheet-print__ico" aria-hidden="true" { (PreEscaped(ico)) }
-        }
-    }
-    .into_string()
-}
-
 fn render_exo_options_menu(
     st: &ExerciseState,
     store: &Store,
@@ -963,7 +942,8 @@ pub fn render_exercise_detail(
     let opts_tip = if is_ar { "خيارات العرض" } else { "Options d’affichage" };
     let close_tip = if is_ar { "إغلاق" } else { "Fermer" };
     let badge_exo = if is_ar { "تمرين" } else { "Exercice" };
-    let print_btn = render_exo_print_button(is_ar);
+    // `.ar-auto` annule capitales et espacement : à réserver à l'arabe.
+    let badge_cls = if is_ar { "exo-badge-label ar-auto" } else { "exo-badge-label" };
     let prog_lbl = if is_ar {
         format!("تقدم السلسلة : {done_count}/{total}")
     } else {
@@ -1009,15 +989,14 @@ pub fn render_exercise_detail(
               <header class="exo-sheet-head">
                 <div class="exo-sheet-head__l">
                   <h1 class="exo-title-badge" tabindex="-1">
-                    <span class="exo-badge-label ar-auto">{badge_exo}</span>
+                    <span class="{badge_cls}">{badge_exo}</span>
                     <span class="exo-badge-num">{ex_num:02}</span>
                   </h1>
                   <div class="exo-sheet-meta">
                     {pts_html}
-                    {diff_html}
                   </div>
                 </div>
-                {print_btn}
+                <div class="exo-sheet-head__r">{diff_html}</div>
               </header>
               {ctx_html}
               <ol class="exo-parts" id="ex-questions">{parts_html}</ol>
@@ -1207,11 +1186,6 @@ pub fn render_exam_detail(
             String::new()
         };
 
-        let print_btn = if i == 0 || theme.is_some() {
-            render_exo_print_button(is_ar)
-        } else {
-            String::new()
-        };
 
         sheets_html.push_str(&format!(
             r##"<section class="exo-sheet{done_cls}" id="exo-sheet-{i}" data-i="{i}">
@@ -1223,10 +1197,9 @@ pub fn render_exam_detail(
                   </h2>
                   <div class="exo-sheet-meta">
                     {pts_html}
-                    {diff_html}
                   </div>
                 </div>
-                {print_btn}
+                <div class="exo-sheet-head__r">{diff_html}</div>
               </header>
               {ctx_html}
               <ol class="exo-parts">{parts_html}</ol>
@@ -1583,18 +1556,18 @@ mod tests {
             None,
         );
         assert!(html.contains("3 pts"), "expected exercise total points");
-        assert!(html.contains(r#"<span class="exo-q-pts" title="Barème">1.25 pts</span>"#), "expected bareme 1.25 pts: {html}");
-        assert!(html.contains(r#"<span class="exo-q-pts" title="Barème">0.5 pt</span>"#), "expected bareme 0.5 pt: {html}");
+        assert!(html.contains(r#"<span class="exo-q-pts" title="Barème">1,25 pt</span>"#), "expected bareme 1,25 pt: {html}");
+        assert!(html.contains(r#"<span class="exo-q-pts" title="Barème">0,5 pt</span>"#), "expected bareme 0,5 pt: {html}");
         // Le barème est dans la zone d'actions, juste avant le bouton « ? » (et non dans l'énoncé).
         assert!(
-            html.contains(r#"<span class="exo-q-pts" title="Barème">0.5 pt</span><button type="button" class="exo-idx""#),
+            html.contains(r#"<span class="exo-q-pts" title="Barème">0,5 pt</span><button type="button" class="exo-idx""#),
             "barème must sit right before the hint button: {html}"
         );
         assert!(!html.contains(r#"Distance.<span class="exo-q-pts""#));
         assert!(!html.contains("Corrigé"), "exams never show corrections, even if the JSON still had one");
         assert!(!html.contains("exo-done-chip"), "top Valide badge should not be rendered");
-        assert!(html.contains(r#"class="exo-sheet-print no-print""#));
-        assert!(!html.contains("exo-sheet-print__lbl"), "print button must be icon-only without text label");
+        assert!(!html.contains("exo-sheet-print"), "print lives in the options menu only");
+        assert!(html.contains(r#"class="exo-sheet-head__r">"#), "right-hand header slot holds the difficulty");
     }
 
     fn theme_exam_fixture() -> (Value, Vec<crate::views::dashboard::ThemeExercise>) {
@@ -1714,12 +1687,13 @@ mod tests {
             false,
             "",
         );
-        assert!(html.contains(r#"class="exo-sheet-print no-print""#));
-        assert!(html.contains(&data_action(Action::ExoPrint)));
-        assert!(html.contains(r#"class="mx-ico""#));
-        assert!(html.contains(r#"class="ico-duo""#));
-        assert!(html.contains(r#"aria-label="Imprimer / Exporter en PDF""#));
-        assert!(!html.contains("exo-sheet-print__lbl"), "print button must stay icon-only");
+        assert!(!html.contains("exo-sheet-print"), "no duplicate print button on the sheet");
+        assert!(html.contains(&data_action(Action::ExoPrint)), "print stays reachable from the menu");
+        assert!(html.contains(r#"class="exo-sheet-head__r">"#), "difficulty slot sits on the right");
+        let stars = crate::html::render_difficulty_stars(Some("moyen"), None, None);
+        assert_eq!(stars.matches(r#"<svg class="exo-star is-on""#).count(), 2, "two filled vector stars: {stars}");
+        assert_eq!(stars.matches(r#"<svg class="exo-star""#).count(), 1, "one outlined star");
+        assert!(stars.contains(r#"title="Difficulté : Moyen""#));
         assert!(!html.contains("data-theme-toggle"), "dark mode button must not be shown on Exercise page");
         assert!(!html.contains("les-theme-seg"), "theme selector must not be shown in Exercise options menu");
         assert!(!html.contains("exo-done-chip"), "top Valide badge must remain absent");

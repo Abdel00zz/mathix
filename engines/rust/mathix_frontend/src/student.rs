@@ -2233,6 +2233,7 @@ impl App {
                 let paper = if self.exo_state.grid_paper { "seyes" } else { "plain" };
                 effs.push(json!({ "type": "set-attr", "selector": "#exo", "attr": "data-paper", "value": paper }));
                 effs.push(json!({ "type": "set-attr", "selector": action_selector(Action::ExoPaper), "attr": "aria-checked", "value": if self.exo_state.grid_paper { "true" } else { "false" } }));
+                effs.push(self.store.set_profile_field("exoPaper", json!(self.exo_state.grid_paper)));
             }
             Action::ExoToggleAllHints => {
                 self.exo_state.all_hints = !self.exo_state.all_hints;

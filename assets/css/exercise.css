@@ -583,22 +583,33 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
 }
 
 /* Étoiles de difficulté (render_difficulty_stars) */
+/* Étoiles vectorielles : contour arrondi, pleines (or) ou au trait (ardoise).
+   Taille fixée hors média pour que l'impression ne les agrandisse jamais. */
 #exo .exo-stars {
   display: inline-flex;
   align-items: center;
-  gap: 1.5px;
-  font-style: normal;
+  gap: 0.14rem;
   line-height: 1;
 }
 
-#exo .exo-stars i {
-  font-style: normal;
-  font-size: 0.78rem;
-  color: light-dark(#cbd5e1, color-mix(in srgb, var(--sy-ink-2) 38%, transparent));
+#exo .exo-star {
+  display: block;
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: light-dark(#b8c2cf, color-mix(in srgb, var(--sy-ink-2) 55%, transparent));
+  stroke-width: 1.15;
+  stroke-linejoin: round;
 }
 
-#exo .exo-stars i.on {
-  color: #f59e0b;
+/* Or chaud et lumineux (l'or de palette, trop sombre pour un pictogramme plein,
+   reste celui du contour). */
+#exo .exo-star.is-on {
+  fill: light-dark(#f4b324, #f6c143);
+  stroke: light-dark(#d18f07, #e0a51f);
+  stroke-width: 0.8;
 }
 
 #exo .exo-bar-right {
@@ -843,60 +854,6 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem 0.9rem;
-}
-
-#exo .exo-sheet-print {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-inline-start: auto;
-  border: 1px solid light-dark(#cbd5e1, var(--sy-line));
-  border-radius: 9px;
-  background: light-dark(#ffffff, var(--sy-card));
-  color: light-dark(#475569, var(--sy-ink-2));
-  box-shadow:
-    0 1px 2px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.35)),
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.05));
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    transform 140ms var(--ease-spring);
-}
-
-#exo .exo-sheet-print__ico {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-
-#exo .exo-sheet-print:hover {
-  background: light-dark(#f8fafc, var(--sy-recessed));
-  border-color: light-dark(#93c5fd, var(--accent-border));
-  color: light-dark(#2563eb, var(--accent));
-  box-shadow: 0 3px 10px -4px light-dark(rgba(37, 99, 235, 0.24), rgba(0, 0, 0, 0.45));
-  transform: translateY(-1px);
-}
-
-#exo .exo-sheet-print:hover .mx-ico .ico-duo {
-  opacity: var(--ico-duo-op-hi, 0.28);
-}
-
-#exo .exo-sheet-print:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.35));
-}
-
-#exo .exo-sheet-print:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* Badge serré haute définition en gris ardoise moderne « EXERCICE | 03 » */
@@ -3237,7 +3194,6 @@ body[data-v="quiz"] {
   #exo-menu,
   #exo .exo-pop-backdrop,
   #exo .exo-switcher-pop,
-  #exo .exo-sheet-print,
   #quiz .quiz-bar,
   #exo .exo-foot,
   #quiz .quiz-foot,
@@ -3444,14 +3400,6 @@ body[data-v="quiz"] {
     scroll-margin-top: 72px;
   }
 
-  /* Difficulté : étoiles fines, or accessible. */
-  #exo .exo-stars i {
-    font-size: 0.7rem;
-    color: var(--exo-badge-bd);
-  }
-  #exo .exo-stars i.on {
-    color: var(--sy-gold);
-  }
 
   /* Sous-questions a., b., c. : accent de la palette (plus de bleu codé en dur). */
   #exo .exo-q::before {
@@ -3518,4 +3466,412 @@ body[data-v="quiz"] {
 }
 @media print {
   #exo .exo-sheets { zoom: 1; }
+}
+
+/* ============================================================================
+   COMPOSITION « LaTeX » DE LA FEUILLE (écran) — v10
+   Principes repris de TeX et de la typographie du livre :
+   · un seul corps et un seul interlignage pour toute la voix du sujet ;
+   · une justesse de mesure (~70 à 80 signes par ligne) ;
+   · des listes « enumerate » : étiquettes alignées à droite dans une boîte
+     fixe, séparation constante (labelsep), retrait identique à tous niveaux ;
+   · des espacements verticaux tirés d'une même échelle (itemsep, parsep,
+     sectionsep, display skip), sans filet entre les questions ;
+   · une marge droite (barème, indice) façon \marginpar, hors du bloc de texte,
+     pour que tous les textes finissent sur la même verticale ;
+   · formules à la même hauteur d'x que le texte (Newsreader 0,475 / KaTeX 0,45) ;
+   · justification, césure française, lignes équilibrées (text-wrap: pretty).
+   Préfixe #exo#exo : prime sur les couches antérieures, écran seulement.
+   ============================================================================ */
+@media screen {
+  #exo#exo {
+    --exo-max: 50rem;
+  }
+  #exo#exo .exo-sheet {
+    --tx-fs: 1.0625rem;
+    --tx-lh: 1.62;
+    --tx-ink: light-dark(#1a2130, var(--sy-ink));
+    --tx-ink-2: light-dark(#5a6475, var(--sy-ink-2));
+    --tx-rule: light-dark(rgba(15, 23, 42, 0.12), rgba(255, 255, 255, 0.12));
+    --lbl: 2em;          /* boîte d'étiquette « 10. » */
+    --sep: 0.5em;        /* labelsep */
+    --sub: 1.3em;        /* boîte d'étiquette « a. » */
+    --marge-w: 4.6rem;   /* colonne marginale : barème + indice */
+    --marge-gap: 0.9rem;
+    --isep: 0.8em;       /* entre deux questions */
+    --ssep: 0.32em;      /* entre deux sous-questions */
+    --psep: 1.75em;      /* avant une partie */
+    --dskip: 0.62em;     /* au-dessus / au-dessous d'une formule centrée */
+    --math-scale: 1.1;   /* 0,96 × 1,1 ≈ 1,056 em : hauteur d'x des maths = celle du texte */
+    max-width: min(100%, var(--exo-max));
+    padding: clamp(1.6rem, 5.2cqi, 2.9rem) clamp(1.15rem, 5.6cqi, 3.1rem) clamp(1.4rem, 4cqi, 2.3rem);
+    font-size: var(--tx-fs);
+    color: var(--tx-ink);
+  }
+  #exo#exo[data-pts="off"] .exo-sheet,
+  #exo#exo .exo-sheet:not(:has(.exo-q-pts)) {
+    --marge-w: 1.75rem;
+  }
+  #exo#exo[data-paper="plain"] .exo-sheet {
+    --sy-sheet: light-dark(#fffefb, var(--surface));
+  }
+
+  /* — Voix unique du sujet — */
+  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt) {
+    font: 400 1em/var(--tx-lh) var(--f-serif);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0;
+    color: var(--tx-ink);
+    /* Fer à gauche équilibré : la justification gloutonne du navigateur (≠ Knuth-Plass)
+       ouvre des lézardes autour des formules insécables. */
+    text-align: start;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 8 4 4;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt, .exo-hint) .math-renderer {
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
+  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt) .math-renderer p {
+    margin: 0 0 0.5em;
+  }
+  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt) .math-renderer p:last-child {
+    margin-bottom: 0;
+  }
+  #exo#exo .exo-sheet .math-renderer .math-display-node .katex-display {
+    margin: var(--dskip) auto;
+    padding: 0.1em 0;
+  }
+  #exo#exo .exo-sheet .math-display-shell:first-child .katex-display { margin-top: 0.3em; }
+  #exo#exo .exo-sheet .math-display-shell:last-child .katex-display { margin-bottom: 0.15em; }
+
+  /* Les blocs de texte pleine largeur s'arrêtent sur la même verticale que les questions. */
+  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node) {
+    margin-inline-end: calc(var(--marge-w) + var(--marge-gap));
+  }
+
+  /* — En-tête et chapeau — */
+  #exo#exo .exo-sheet-head { margin: 0 0 1.35em; }
+  #exo#exo .exo-sheet .exo-stmt {
+    margin-top: 0;
+    margin-bottom: 1.1em;
+    padding: 0;
+  }
+
+  /* — Parties : intertitre façon \subsection*, sans cartouche — */
+  #exo#exo .exo-parts { margin: 0; }
+  #exo#exo .exo-part-node {
+    margin: var(--psep) 0 0;
+    padding: 0;
+  }
+  #exo#exo .exo-part-node:first-child { margin-top: 0.2em; }
+  #exo#exo .exo-part-divider {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7em;
+    margin: 0 calc(var(--marge-w) + var(--marge-gap)) 0.5em 0;
+  }
+  #exo#exo .exo-part-divider::after {
+    content: "";
+    flex: 1;
+    align-self: center;
+    height: 0;
+    border-top: 0.5px solid var(--tx-rule);
+    background: none;
+  }
+  #exo#exo .exo-part-pill {
+    display: inline;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--tx-ink);
+    font: 600 1.02em/1.3 var(--f-serif);
+    letter-spacing: 0.01em;
+    text-transform: none;
+  }
+  #exo#exo .exo-part-node.is-theme-focus .exo-part-pill { color: var(--sy-blue); }
+  #exo#exo .exo-part-theme { font-size: 0.74rem; }
+  #exo#exo .exo-part-lead {
+    padding: 0;
+    margin-top: 0;
+  }
+  #exo#exo .exo-text-node {
+    margin-top: 0.55em;
+    margin-bottom: 0.55em;
+    padding: 0;
+  }
+
+  /* — Listes « enumerate » — */
+  #exo#exo .exo-part.is-q {
+    margin: var(--isep) 0 0;
+    padding: 0;
+    border: 0;
+  }
+  #exo#exo .exo-part-node + .exo-part.is-q { margin-top: 0.7em; }
+  #exo#exo :is(.exo-parts, .exo-part-node) > .exo-part.is-q:first-child { margin-top: 0; }
+
+  /* Colonnes partagées : [étiquette][texte][marge]. */
+  #exo#exo .exo-sheet :is(.exo-q-head, .exo-qs.solo > .exo-q.is-direct) {
+    display: grid;
+    grid-template-columns: var(--lbl) minmax(0, 1fr) var(--marge-w);
+    column-gap: var(--sep);
+    row-gap: 0;
+    align-items: baseline;
+    margin: 0;
+    padding: 0;
+  }
+  #exo#exo .exo-sheet :is(.exo-q-head, .exo-qs.solo > .exo-q.is-direct) > :is(.exo-pre, .exo-qt) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #exo#exo .exo-sheet :is(.exo-q-head, .exo-q) > .exo-q-actions {
+    grid-column: -2;
+    grid-row: 1;
+    margin-inline-start: var(--marge-gap);
+  }
+
+  /* Étiquettes : même famille que le texte, alignées à droite (comme \item). */
+  #exo#exo .exo-sheet .exo-q-num {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    padding: 0;
+    font: 600 1em/var(--tx-lh) var(--f-serif);
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--tx-ink);
+  }
+
+  /* Sous-questions d'une question titrée : [ ][a.][texte][marge]. */
+  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q {
+    display: grid;
+    /* « a. » commence sous le texte de la question parente (enumerate imbriqué). */
+    grid-template-columns: calc(var(--lbl) + var(--sep)) var(--sub) minmax(0, 1fr) var(--marge-w);
+    column-gap: 0;
+    align-items: baseline;
+    margin: var(--ssep) 0 0;
+    padding: 0;
+  }
+  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q::before { grid-column: 2; }
+  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q > .exo-qt { grid-column: 3; grid-row: 1; margin-inline-start: var(--sep); }
+
+  /* Question sans intitulé : « 1. » ouvre la première sous-question. */
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless {
+    display: grid;
+    grid-template-columns: var(--lbl) minmax(0, 1fr);
+    column-gap: 0;
+    align-items: baseline;
+  }
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-q-num { padding: 0; line-height: var(--tx-lh); }
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs { grid-column: 2; grid-row: 1; }
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q {
+    display: grid;
+    grid-template-columns: calc(var(--sub) + var(--sep)) minmax(0, 1fr) var(--marge-w);
+    column-gap: 0;
+    align-items: baseline;
+    margin: var(--ssep) 0 0;
+    padding: 0;
+  }
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q:first-child { margin-top: 0; }
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q::before { grid-column: 1; padding-inline-start: var(--sep); }
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q > .exo-qt { grid-column: 2; grid-row: 1; margin-inline-start: var(--sep); }
+
+  #exo#exo .exo-sheet .exo-q::before {
+    grid-row: 1;
+    padding: 0;
+    font: 500 1em/var(--tx-lh) var(--f-serif);
+    font-style: normal;
+    color: var(--tx-ink-2);
+    text-align: start;
+  }
+  #exo#exo .exo-sheet .exo-q-head + .exo-qs { margin-top: 0; }
+
+  /* — Marge : barème et indice, discrets — */
+  #exo#exo .exo-sheet .exo-q-actions {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    justify-self: end;
+    gap: 0.45rem;
+    padding: 0;
+    white-space: nowrap;
+  }
+  #exo#exo .exo-sheet .exo-q-pts {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: italic 400 0.82em/1 var(--f-serif);
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0;
+    color: var(--tx-ink-2);
+  }
+  #exo#exo .exo-sheet .exo-idx {
+    width: 1.3rem;
+    height: 1.3rem;
+    min-width: 0;
+    min-height: 0;
+    align-self: center;
+    border: 1px solid var(--tx-rule);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tx-ink-2);
+    font: 600 0.68rem/1 var(--f-text);
+    opacity: 0.72;
+    transition: opacity 140ms ease, color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+  }
+  #exo#exo .exo-sheet .exo-idx::after { inset: -0.7rem; }
+  #exo#exo .exo-sheet :is(.exo-q, .exo-q-head):hover .exo-idx,
+  #exo#exo .exo-sheet .exo-idx:focus-visible { opacity: 1; }
+  #exo#exo .exo-sheet .exo-idx:hover {
+    color: var(--sy-blue);
+    border-color: color-mix(in srgb, var(--sy-blue) 45%, var(--tx-rule));
+  }
+  #exo#exo .exo-sheet .exo-idx[aria-expanded="true"] {
+    opacity: 1;
+    color: var(--sy-blue);
+    border-color: color-mix(in srgb, var(--sy-blue) 50%, transparent);
+    background: color-mix(in srgb, var(--sy-blue) 8%, transparent);
+  }
+
+  /* — Indice : dans la colonne de texte, sous la question — */
+  #exo#exo .exo-sheet .exo-hint {
+    grid-row: 2;
+    margin: 0.4em 0 0.15em;
+    padding: 0.55em 0.8em 0.6em;
+    border: 1px solid color-mix(in srgb, var(--sy-blue) 14%, var(--tx-rule));
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--sy-blue) 3%, transparent);
+    font: 400 0.94em/1.58 var(--f-serif);
+    color: light-dark(#3b4556, var(--sy-ink-2));
+    text-align: start;
+    hyphens: auto;
+  }
+  #exo#exo .exo-sheet :is(.exo-q-head, .exo-qs.solo > .exo-q.is-direct) > .exo-hint { grid-column: 2; }
+  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q > .exo-hint { grid-column: 3; margin-inline-start: var(--sep); }
+  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q > .exo-hint { grid-column: 2; margin-inline-start: var(--sep); }
+  #exo#exo .exo-sheet .exo-hint::before {
+    margin-bottom: 0.2em;
+    font: 600 0.6rem/1.2 var(--f-text);
+    letter-spacing: 0.1em;
+    color: color-mix(in srgb, var(--sy-blue) 80%, var(--tx-ink-2));
+  }
+
+  /* — Formules en ligne : légère respiration autour des fractions — */
+  #exo#exo .exo-sheet .math-inline-rendered .katex .mfrac { vertical-align: -0.02em; }
+
+  /* — Tablette — */
+  @container exo-sheet (max-width: 720px) {
+    #exo#exo:not([data-pts="off"]) .exo-sheet:has(.exo-q-pts) > * {
+      --marge-w: 4rem;
+      --marge-gap: 0.7rem;
+    }
+  }
+
+  /* — Mobile : corps 16 px, fer à gauche (pas de lézardes), marge réduite à l'indice — */
+  @container exo-sheet (max-width: 540px) {
+    #exo#exo .exo-sheet > * {
+      --tx-lh: 1.58;
+      --lbl: 1.5em;
+      --sep: 0.38em;
+      --sub: 1.2em;
+      --marge-w: 1.4rem;
+      --marge-gap: 0.35rem;
+      --isep: 0.72em;
+      --psep: 1.5em;
+    }
+    #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node) { margin-inline-end: 0; }
+    #exo#exo .exo-part-divider { margin-inline-end: 0; }
+    /* Le barème passe sous l'indice, en petit, pour libérer la ligne. */
+    #exo#exo .exo-sheet .exo-q-actions {
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: 0.15rem;
+    }
+    #exo#exo .exo-sheet .exo-q-pts { font-size: 0.7em; }
+    #exo#exo .exo-sheet .exo-idx { width: 1.4rem; height: 1.4rem; opacity: 0.85; }
+    #exo#exo .exo-sheet .exo-hint { margin-inline-end: calc(-1 * (var(--marge-w))); }
+  }
+}
+@media screen and (max-width: 540px) {
+  #exo#exo .exo-sheet {
+    font-size: 1rem;
+    padding-inline: 1rem;
+  }
+  #exo#exo .exo-sheets { padding-inline: 0.45rem; }
+}
+
+/* Barème : dans la marge sur grand écran, à la suite du texte sur petit écran. */
+#exo .exo-q-pts--inline { display: none; }
+@media screen {
+  @container exo-sheet (max-width: 540px) {
+    #exo#exo .exo-sheet .exo-q-actions > .exo-q-pts { display: none; }
+    #exo#exo .exo-sheet .exo-q-pts--inline {
+      display: inline;
+      margin-inline-start: 0.45em;
+      font: italic 400 0.8em/1 var(--f-serif);
+      color: var(--tx-ink-2);
+      white-space: nowrap;
+    }
+    #exo#exo .exo-sheet .exo-qt > .math-renderer:has(+ .exo-q-pts--inline) { display: inline; }
+    #exo#exo .exo-sheet .exo-q-pts--inline::before { content: "("; }
+    #exo#exo .exo-sheet .exo-q-pts--inline::after { content: ")"; }
+  }
+}
+#exo[data-pts="off"] .exo-q-pts--inline { display: none !important; }
+
+/* ── En-tête de feuille v11 : hiérarchie proportionnelle ─────────────────────
+   Exercice (badge, 28 px) > Partie (petites capitales) > texte.
+   Difficulté alignée à droite, sans bouton d'impression (il est dans le menu). */
+@media screen {
+  #exo { --exo-badge-h: 28px; }
+  #exo#exo .exo-sheet-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #exo#exo .exo-sheet-head__l { min-width: 0; }
+  #exo#exo .exo-sheet-head__r {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    margin-inline-start: auto;
+  }
+  #exo#exo .exo-sheet-head__r:empty { display: none; }
+  #exo#exo .exo-title-badge { border-radius: 7px; }
+  #exo#exo .exo-sheet-head .exo-badge-label {
+    padding: 0 0.72rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.13em;
+  }
+  #exo#exo .exo-sheet-head .exo-badge-num {
+    min-width: 2.3rem;
+    padding: 0 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  #exo#exo .exo-sheet-head .exo-pts-tag { font-size: 0.7rem; }
+
+  /* « Partie I » : intertitre discret en petites capitales espacées. */
+  #exo#exo .exo-part-pill {
+    color: var(--tx-ink-2, var(--sy-ink-2));
+    font: 600 0.74em/1.3 var(--f-serif);
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  #exo#exo .exo-part-node.is-theme-focus .exo-part-pill { color: var(--sy-blue); }
+
+  @container exo-sheet (max-width: 540px) {
+    #exo#exo .exo-sheet > .exo-sheet-head .exo-badge-label { font-size: 0.68rem; padding: 0 0.6rem; }
+    #exo#exo .exo-sheet > .exo-sheet-head .exo-badge-num { font-size: 0.84rem; min-width: 2.05rem; }
+    #exo#exo .exo-sheet > .exo-sheet-head .exo-star { inline-size: 0.88rem; block-size: 0.88rem; }
+  }
 }

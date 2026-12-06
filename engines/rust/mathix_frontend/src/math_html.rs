@@ -71,6 +71,80 @@ fn label_badge(text: &str, ink: &str) -> String {
     )
 }
 
+/// Largeur visuelle approximative d'une formule, en « atomes » (symboles imprimés) :
+/// les commandes de mise en forme, accolades, indices et espaces ne comptent pas.
+pub fn tex_visual_len(tex: &str) -> usize {
+    const SILENT: &[&str] = &[
+        "left", "right", "big", "Big", "bigl", "bigr", "Bigl", "Bigr", "mathrm", "mathbf", "mathit", "mathbb",
+        "mathcal", "text", "textrm", "operatorname", "displaystyle", "textstyle", "limits", "nolimits", "vec",
+        "overrightarrow", "overline", "hat", "bar", "tilde", "dot", "boldsymbol", "color", "mathsf",
+    ];
+    let mut n = 0usize;
+    let mut chars = tex.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => {
+                let mut name = String::new();
+                while let Some(&d) = chars.peek() {
+                    if d.is_ascii_alphabetic() {
+                        name.push(d);
+                        chars.next();
+                    } else {
+                        break;
+                    }
+                }
+                if name.is_empty() {
+                    // \, \; \! \{ … : un symbole ou une espace fine.
+                    if let Some(d) = chars.next() {
+                        if matches!(d, '{' | '}' | '|' | '%' | '#' | '&' | '_') {
+                            n += 1;
+                        }
+                    }
+                } else if !SILENT.contains(&name.as_str()) {
+                    n += if matches!(name.as_str(), "ln" | "log" | "lim" | "exp" | "sin" | "cos" | "tan") { 2 } else { 1 };
+                }
+            }
+            '{' | '}' | '^' | '_' | ' ' | '~' => {}
+            _ => n += 1,
+        }
+    }
+    n
+}
+
+/// Une formule en ligne courte ne se coupe jamais (comme une boîte TeX) ; une longue
+/// garde ses points de coupure après les relations et opérateurs.
+const NOWRAP_MAX_ATOMS: usize = 20;
+
+fn inline_math_is_short(tex: &str) -> bool {
+    !tex.contains("\\\\") && !tex.contains("\\begin") && tex_visual_len(tex) <= NOWRAP_MAX_ATOMS
+}
+
+/// Typographie française (babel-french) : espace fine insécable avant « : ; ! ? »
+/// et à l'intérieur des guillemets, pour qu'aucun signe ne parte seul à la ligne.
+pub fn french_spacing(escaped: &str) -> String {
+    if !escaped.contains([':', ';', '!', '?', '\u{ab}', '\u{bb}']) {
+        return escaped.to_string();
+    }
+    let mut out = String::with_capacity(escaped.len() + 8);
+    let chars: Vec<char> = escaped.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        let next = chars.get(i + 1).copied();
+        if (c == ' ' || c == '\u{a0}') && matches!(next, Some(':' | ';' | '!' | '?' | '\u{bb}')) {
+            out.push('\u{202f}');
+        } else if c == '\u{ab}' && matches!(next, Some(' ' | '\u{a0}')) {
+            out.push(c);
+            out.push('\u{202f}');
+            i += 1;
+        } else {
+            out.push(c);
+        }
+        i += 1;
+    }
+    out
+}
+
 fn process_text_macros(escaped: &str) -> String {
     if !escaped.contains('\\') {
         return escaped.to_string();
@@ -780,7 +854,7 @@ pub fn render_math_opts(content: &str, inline: bool, list_start: usize, list_dep
                 }
             } else {
                 prev_was_par = false;
-                let escaped = esc(tok);
+                let escaped = french_spacing(&esc(tok));
                 out.push_str(&process_text_macros(&escaped));
             }
         }
@@ -811,7 +885,11 @@ pub fn render_math_opts(content: &str, inline: bool, list_start: usize, list_dep
                     out.push_str(&tex_slot(&format!(r"\displaystyle {inner_b}"), false));
                     out.push_str("</span>");
                 } else {
-                    out.push_str(r#"<span class="math-inline-node math-inline-rendered">"#);
+                    out.push_str(if inline_math_is_short(raw_inline) {
+                        r#"<span class="math-inline-node math-inline-rendered math-nowrap">"#
+                    } else {
+                        r#"<span class="math-inline-node math-inline-rendered">"#
+                    });
                     out.push_str(&tex_slot(raw_inline, false));
                     out.push_str("</span>");
                 }
@@ -1537,4 +1615,18 @@ pub fn katex_macros_json() -> Value {
         map.insert((*k).to_string(), json!(*v));
     }
     Value::Object(map)
+}
+
+#[cfg(test)]
+mod typo_tests {
+    #[test]
+    fn short_inline_math_is_unbreakable_and_french_spacing() {
+        assert!(super::tex_visual_len(r"(\forall x \in ]0;+\infty[)") <= super::NOWRAP_MAX_ATOMS);
+        assert!(super::tex_visual_len(r"(\forall x \in ]0;+\infty[)\ f(x) - x = -\frac{x g(x)}{x - \ln x}") > super::NOWRAP_MAX_ATOMS);
+        let html = super::render_math(r"Soit $g$ définie sur $]0;+\infty[$ par :");
+        assert!(html.contains("math-nowrap"), "{html}");
+        assert!(html.contains("par\u{202f}:"), "{html}");
+        assert_eq!(super::french_spacing("« oui » ; non ?"), "«\u{202f}oui\u{202f}»\u{202f}; non\u{202f}?");
+        assert_eq!(super::french_spacing("a&amp;b"), "a&amp;b");
+    }
 }
