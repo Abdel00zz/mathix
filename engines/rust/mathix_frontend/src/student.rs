@@ -8,8 +8,8 @@ use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::Route;
 use crate::store::{storage_str_effect, Store, KEY_MUTED, KEY_SB_COLLAPSED};
 use crate::views::dashboard::{
-    active_concours_school_id, exam_themes_list, render_concours_body, render_concours_results,
-    render_dashboard_panel, render_exams_results, render_exams_subbar, render_olympiads_view,
+    active_concours_school_id, exam_acc_first_key, exam_acc_open, render_concours_body, render_concours_results,
+    render_dashboard_panel, render_exams_results, render_olympiads_view,
     render_problems_view, DashboardData,
 };
 use crate::views::modals::{
@@ -1510,6 +1510,7 @@ impl App {
                             "attr": "data-tab",
                             "value": active_tab
                         }));
+                        effs.push(json!({ "type": "set-attr", "selector": "body", "attr": "data-section", "value": active_tab }));
                         effs.push(json!({
                             "type": "patch",
                             "selector": "#dash-panel",
@@ -1628,12 +1629,9 @@ impl App {
             Action::ExamFilter => {
                 let filter = data["filter"].as_str().unwrap_or("").to_string();
                 self.dash_state.exam_filter = filter.clone();
-                // Session et statut restent actifs d'une vue à l'autre.
-                if filter != "themes" {
-                    self.dash_state.exam_theme.clear();
-                }
+                self.dash_state.exam_open.clear();
                 if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    for f in ["", "year", "themes", "simulations"] {
+                    for f in ["", "themes", "simulations"] {
                         effs.push(json!({
                             "type": "set-attr",
                             "selector": format!(r#"{}[data-filter="{f}"]"#, action_selector(Action::ExamFilter)),
@@ -1642,63 +1640,34 @@ impl App {
                         }));
                     }
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let sub_html = render_exams_subbar(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                     let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                    effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": sub_html }));
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
                     effs.push(json!({ "type": "sync-pill" }));
                     self.push_shell_sync(&mut effs);
                 }
             }
-            Action::ExamTheme => {
-                let theme = data["theme"].as_str().unwrap_or("").to_string();
-                // Un thème est toujours actif : un second clic ne le désélectionne pas.
-                if theme.is_empty() {
-                    return json!({ "ok": true, "effects": effs });
-                }
-                let next_theme = theme;
-                self.dash_state.exam_theme = next_theme.clone();
+            Action::ExamOpen => {
+                // Accordéon : une seule entrée ouverte ; re-cliquer l'entrée ouverte la referme.
+                let key = data["key"].as_str().unwrap_or("").to_string();
                 if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let mut tids = vec![String::new()];
-                    for (tid, _) in exam_themes_list(exams.as_ref(), &self.data_cache) {
-                        tids.push(tid);
-                    }
-                    for tid in tids {
+                    let first = exam_acc_first_key(exams.as_ref(), &self.data_cache, &self.dash_state.exam_filter);
+                    let cur = exam_acc_open(&self.dash_state, &first);
+                    let next = if key == cur { String::new() } else { key };
+                    self.dash_state.exam_open = if next.is_empty() { "-".into() } else { next.clone() };
+                    for (k, on) in [(cur, false), (next, true)] {
+                        if k.is_empty() {
+                            continue;
+                        }
+                        let sel = format!(r#"#exam-results .acc[data-acc="{k}"]"#);
+                        effs.push(json!({ "type": "set-class", "selector": sel, "class": "open", "on": on }));
                         effs.push(json!({
                             "type": "set-attr",
-                            "selector": format!(r#"{}[data-theme="{tid}"]"#, action_selector(Action::ExamTheme)),
-                            "attr": "aria-pressed",
-                            "value": if tid == next_theme { "true" } else { "false" }
+                            "selector": format!("{sel} > .acc-hd"),
+                            "attr": "aria-expanded",
+                            "value": if on { "true" } else { "false" }
                         }));
                     }
-                    let html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                    effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
-                }
-            }
-            Action::ExamSession | Action::ExamLevel | Action::ExamStatus | Action::ExamReset => {
-                let ds = &mut self.dash_state;
-                let toggle = |slot: &mut String, v: &str| {
-                    if slot == v { slot.clear() } else { *slot = v.to_string() }
-                };
-                match action {
-                    Action::ExamSession => toggle(&mut ds.exam_session, data["session"].as_str().unwrap_or("")),
-                    Action::ExamLevel => toggle(&mut ds.exam_level, data["level"].as_str().unwrap_or("")),
-                    Action::ExamStatus => toggle(&mut ds.exam_status, data["status"].as_str().unwrap_or("")),
-                    _ => {
-                        ds.exam_session.clear();
-                        ds.exam_level.clear();
-                        ds.exam_status.clear();
-                    }
-                }
-                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let sub_html = render_exams_subbar(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                    let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                    effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": sub_html }));
-                    effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                 }
             }
             Action::OlyScope => {

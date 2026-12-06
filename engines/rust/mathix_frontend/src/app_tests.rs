@@ -842,21 +842,30 @@ fn examens_unboxed_clean_rows_and_filters() {
     assert!(!html.contains(r#"class="tg "#), "Examens must not render .tg badge boxes");
     assert!(!html.contains(r#"type="search""#), "Examens must have zero search inputs");
 
-    // Switch to Thèmes filter -> exposes themes sub-bar & filters exercises
-    let th_tab = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "themes" }, "now": 1400 }));
-    let sub_html = th_tab["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-subbar").unwrap()["html"].as_str().unwrap();
-    assert!(sub_html.contains(&format!(r#"{} data-theme="arithmetique""#, data_action(Action::ExamTheme))));
-    assert!(!sub_html.contains(r#"data-theme="algebre""#), "0-count theme must be omitted once exams load");
+    // Accordéon : la plus récente année est ouverte, ses sessions au dépli ; plus aucun filtre.
+    assert!(html.contains(r#"<li class="acc open" data-acc="y-2024">"#), "{html}");
+    assert!(!html.contains("exam-subbar") && !html.contains("flt-chip"), "no filter chips on Examens");
+    let close = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "y-2024" }, "now": 1300 }));
+    let effs = close["effects"].as_array().unwrap();
+    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#exam-results .acc[data-acc="y-2024"]"# && e["on"] == false), "{effs:?}");
+    assert!(!effs.iter().any(|e| e["type"] == "patch"), "toggling an entry must not re-render");
+    let reopen = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "y-2024" }, "now": 1350 }));
+    assert!(reopen["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == true));
 
-    let th_filt = app.handle("event", &json!({ "action": "exam-theme", "data": { "theme": "arithmetique" }, "now": 1500 }));
-    let th_html = th_filt["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
+    // Thèmes : un thème par entrée, ses exercices au dépli.
+    let th_tab = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "themes" }, "now": 1400 }));
+    let th_html = th_tab["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
+    assert!(th_html.contains(r#"data-acc="t-arithmetique""#));
+    assert!(!th_html.contains(r#"data-acc="t-algebre""#), "0-count theme must be omitted once exams load");
+    let start = th_html.find(r#"data-acc="t-arithmetique""#).unwrap();
+    let arith = &th_html[start..];
+    let arith = &arith[..arith.find(r#"<li class="acc"#).unwrap_or(arith.len())];
     // Une ligne par exercice du thème : ni titre ni barème, lien direct vers l'exercice.
-    assert!(th_html.contains("Normale<span class=\"idx-sub\"> · Exercice 1"));
-    assert!(th_html.contains("Exercice 1"));
-    assert!(!th_html.contains("Arithmétique dans Z"), "exercise title must not be listed");
-    assert!(!th_html.contains("Exercice 2"), "off-theme exercise must not be listed");
-    assert!(!th_html.contains("Rattrapage"));
-    assert!(th_html.contains("?theme=arithmetique&amp;ex=ex1") || th_html.contains("?theme=arithmetique&ex=ex1"));
+    assert!(arith.contains("Normale<span class=\"idx-sub\"> · Exercice 1"), "{arith}");
+    assert!(!arith.contains("Arithmétique dans Z"), "exercise title must not be listed");
+    assert!(!arith.contains("Exercice 2"), "off-theme exercise must not be listed");
+    assert!(!arith.contains("Rattrapage"));
+    assert!(arith.contains("?theme=arithmetique&amp;ex=ex1") || arith.contains("?theme=arithmetique&ex=ex1"));
 
     // Simulations : composées d'exercices de bac (ici trop peu de sujets → message clair).
     let sim_filt = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "simulations" }, "now": 2000 }));

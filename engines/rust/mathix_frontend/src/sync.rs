@@ -6,7 +6,7 @@ use crate::html::icon;
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::Route;
 use crate::store::KEY_GUEST_QUOTA;
-use crate::views::dashboard::{render_exams_results, render_exams_subbar};
+use crate::views::dashboard::render_exams_results;
 use crate::views::exercise::pick_smart_exercise_path;
 #[cfg(feature = "admin")]
 use crate::views::admin::audit_classes_local;
@@ -336,14 +336,12 @@ impl App {
                     should_render = false;
                     if tab == "examens" && matches!(self.dash_state.exam_filter.as_str(), "themes" | "simulations") {
                         let exams = self.get_doc(&exam_index);
-                        let subbar_html = render_exams_subbar(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                         let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                        effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": subbar_html }));
                         effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
                         effs.push(json!({ "type": "sync-pill" }));
                     } else if tab == "examens" {
                         // Vue Sujets : la progression d'un sujet déjà travaillé n'est connue
-                        // qu'une fois ce sujet chargé ; on rafraîchit alors filtres et liste.
+                        // qu'une fois ce sujet chargé ; on rafraîchit alors la liste.
                         let worked = self
                             .get_doc(&id)
                             .and_then(|d| d.get("id").and_then(Value::as_str).map(str::to_string))
@@ -351,10 +349,8 @@ impl App {
                             .unwrap_or(false);
                         if worked {
                             let exams = self.get_doc(&exam_index);
-                            let subbar_html = render_exams_subbar(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                            let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                            effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": subbar_html }));
-                            effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
+                                let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
+                                effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
                         }
                     }
                 } else if (id == exam_index && tab != "examens")

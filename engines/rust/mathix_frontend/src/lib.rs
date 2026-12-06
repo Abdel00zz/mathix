@@ -710,6 +710,36 @@ impl App {
         self.render_current_route_with_dir(effs, transition, "");
     }
 
+    /// Section de l'espace élève à laquelle appartient la route : chaque section a sa couleur
+    /// (Apprendre garde l'accent de la palette ; Examens, Problèmes, Olympiades et Concours
+    /// ont la leur), portée par `body[data-section]` et héritée par toute l'interface.
+    pub(crate) fn route_section(&self) -> &'static str {
+        match &self.current_route {
+            Route::Dashboard { class_id, .. } => self.dashboard_section(class_id),
+            Route::Cadre { .. } => "examens",
+            Route::Concours { .. } => "concours",
+            Route::Revision { chapter_id, .. } if chapter_id == "problemes" => "problemes",
+            Route::ExamDetail { path, .. } => {
+                if path.contains("/olympiad/") { "olympiades" } else { "examens" }
+            }
+            _ => "cours",
+        }
+    }
+
+    /// Onglet réellement affiché sur le tableau de bord (verrouillé → Apprendre).
+    pub(crate) fn dashboard_section(&self, class_id: &str) -> &'static str {
+        if !self.store.is_authenticated() {
+            return "cours";
+        }
+        match self.dash_state.active_tab.as_str() {
+            "examens" if Self::has_examens(class_id) => "examens",
+            "problemes" if Self::has_problemes(class_id) => "problemes",
+            "olympiades" if Self::has_olympiads(class_id) => "olympiades",
+            "concours" if Self::has_concours(class_id) => "concours",
+            _ => "cours",
+        }
+    }
+
     pub(crate) fn render_current_route_with_dir(&self, effs: &mut Vec<Value>, nav_kind: &str, nav_dir: &str) {
         if let Route::Revision { ref class_id, ref chapter_id, ref path } = self.current_route {
             self.push_revision_blanks_sync(effs, class_id, chapter_id, path);
@@ -723,6 +753,7 @@ impl App {
             "navKind": nav_kind,
             "navDir": nav_dir
         }));
+        effs.push(json!({ "type": "set-attr", "selector": "body", "attr": "data-section", "value": self.route_section() }));
         if matches!(
             self.current_route,
             Route::RolePicker | Route::Dashboard { .. } | Route::Cadre { .. }

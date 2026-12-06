@@ -391,20 +391,6 @@
 .flt-rail__meta {
   margin-inline-start: auto;
 }
-#exam-subbar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-#exam-subbar:empty { display: none; }
-/* Séparateur discret entre deux familles de filtres d'un même ruban. */
-.flt-sep {
-  flex: none;
-  width: 1px;
-  height: 14px;
-  margin: 0 4px;
-  background: color-mix(in srgb, var(--line) 90%, transparent);
-}
 @media (max-width: 640px) {
   .flt-rail {
     flex-wrap: nowrap;
@@ -935,53 +921,159 @@
   color: var(--muted);
 }
 
-/* Annales : une ligne par année, une case par session. */
-.ann-lst > .ann-row {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  align-items: center;
-  column-gap: 8px;
-  padding: 3px 0 3px 8px;
+/* ── Accordéon des examens : années, thèmes, niveaux ───────────────────────
+   Une entrée ouverte à la fois ; le corps se déplie en hauteur réelle
+   (grid-template-rows 0fr → 1fr), les lignes arrivent en cascade. */
+.acc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.ann-lst > .ann-row + .ann-row {
-  border-top: 1px solid color-mix(in srgb, var(--line) 48%, transparent);
-}
-.ann-cells {
+.acc { position: relative; }
+.acc + .acc { border-top: 1px solid color-mix(in srgb, var(--line) 48%, transparent); }
+.acc-hd {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 4px;
-}
-.ann-cell {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 148px;
-  padding: 8px 12px 8px 10px;
-  border-radius: 8px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
   color: var(--ink);
-  text-decoration: none;
-  transition: background-color 160ms ease, color 150ms ease;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 160ms ease;
 }
-.ann-cell:hover {
-  background: color-mix(in srgb, var(--surface) 88%, var(--accent) 4%);
-  color: var(--accent);
+.acc-hd::before {
+  content: "";
+  position: absolute;
+  inset: 12px auto 12px -2px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 320ms var(--ease-spring);
 }
-.ann-cell:focus-visible {
+.acc-hd:hover { background: color-mix(in srgb, var(--surface) 88%, var(--accent) 4%); }
+.acc-hd:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 1px;
 }
-.ann-cell__t {
-  font: 500 13.6px/1.3 var(--sans);
-  letter-spacing: -0.01em;
+.acc.open > .acc-hd {
+  background: linear-gradient(90deg, var(--accent-soft), transparent 72%);
 }
-.ann-cell__m {
+.acc.open > .acc-hd::before { transform: scaleY(1); }
+.acc-hd > .idx-yr { font-size: 13px; min-width: 44px; }
+.acc-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 13.8px/1.36 var(--sans);
+  letter-spacing: -0.012em;
+  transition: color 160ms ease;
+}
+.acc.open > .acc-hd .acc-t,
+.acc-hd:hover .acc-t { color: var(--accent); }
+.acc-n,
+.acc-hd > .idx-meta {
+  min-width: 34px;
   font: 400 11.4px/1 var(--sans);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
-  white-space: nowrap;
+  text-align: end;
 }
-.ann-cell__m.is-done { color: var(--ok); font-weight: 500; }
-.ann-cell__m.is-started { color: var(--accent); font-weight: 500; }
+.acc-hd > .idx-meta.is-done { color: var(--ok); font-weight: 500; }
+.acc-hd > .idx-meta.is-started { color: var(--accent); font-weight: 500; }
+
+/* Piste : un segment par session (ou par thème), rempli à la progression. */
+.acc-track {
+  display: inline-flex;
+  gap: 3px;
+  margin-inline-start: auto;
+}
+.acc-track > i {
+  position: relative;
+  width: 22px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+}
+.acc-track > i:only-child { width: 44px; }
+.acc-track > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--p, 0%);
+  border-radius: inherit;
+  background: var(--accent);
+}
+.acc-track > i.is-full::after { background: var(--ok); }
+.acc.open .acc-track > i { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.acc-chev {
+  flex: none;
+  display: inline-flex;
+  color: var(--muted);
+  opacity: 0.7;
+  transition: transform 320ms var(--ease-spring), color 160ms ease, opacity 160ms ease;
+}
+.acc-hd:hover .acc-chev { color: var(--accent); opacity: 1; }
+.acc.open > .acc-hd .acc-chev { transform: rotate(90deg); color: var(--accent); opacity: 1; }
+
+.acc-bd {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 340ms var(--ease-spring);
+}
+.acc.open > .acc-bd { grid-template-rows: 1fr; }
+.acc-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.acc-rows {
+  list-style: none;
+  margin: 2px 0 8px 29px;
+  padding: 0 0 0 10px;
+  border-inline-start: 1px solid var(--accent-border);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.acc.open .acc-rows { opacity: 1; transition-delay: 60ms; }
+.acc.open .acc-rows > li {
+  animation: accRowIn 300ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 34ms + 70ms);
+}
+.acc-rows .clean-it.idx-row { min-height: 36px; padding-block: 7px; }
+.acc-sub {
+  margin: 8px 0 2px 8px;
+  font: 500 11px/1.4 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+@keyframes accRowIn {
+  from { opacity: 0; transform: translate3d(-6px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+#exam-results > .acc-list { animation: cleanFadeSlide 190ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (max-width: 640px) {
+  .acc-rows { margin-inline-start: 14px; }
+  .acc-track > i { width: 16px; }
+  .acc-track > i:only-child { width: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-bd,
+  .acc-hd::before,
+  .acc-chev,
+  .acc-rows { transition: none; }
+  .acc.open .acc-rows > li,
+  #exam-results > .acc-list { animation: none; }
+}
 
 /* ── Blocs sémantiques génériques (hors fiche #les, ex. environnements LaTeX) ─ */
 :where([data-k]) { --k: var(--accent); }
