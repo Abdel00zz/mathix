@@ -1,347 +1,300 @@
-#!/usr/bin/env node
-/**
- * server/server.mjs — Serveur local hybride Mathix (Node HTTP + Cloud Firestore + Upstash Redis + moteurs WASM).
- *
- * Serveur unique Node.js : charge automatiquement `.env`, expose les mêmes routes `/api/*`
- * que Vercel (`auth`, `sync`, `events`, `media`, `store/*`, `health`, `rust/audit`) connectées
- * en direct à Google Cloud Firestore (`mathix-5a799`) et Upstash Redis, et sert les fichiers
- * statiques avec liste blanche stricte et en-tête `Cross-Origin-Opener-Policy: same-origin-allow-popups`
- * (requis par Google Sign-In côté élève).
- */
-
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import url from 'node:url';
+import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const VROOT = path.resolve(__dirname, '..');
-process.env.MATHIX_ROOT = VROOT;
+import authHandler from '../api/auth.js';
+import eventsHandler from '../api/events.js';
+import healthHandler from '../api/health.js';
+import mediaHandler from '../api/media.js';
+import syncHandler from '../api/sync.js';
 
-/** Charge `.env` dans `process.env` sans écraser les variables déjà définies dans le shell. */
-function loadDotEnv(envFile) {
-  if (!fs.existsSync(envFile)) return;
-  const lines = fs.readFileSync(envFile, 'utf8').split(/\r?\n/);
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
-    const eqIdx = line.indexOf('=');
-    if (eqIdx <= 0) continue;
-    const key = line.slice(0, eqIdx).trim();
-    let val = line.slice(eqIdx + 1).trim();
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
-      val = val.slice(1, -1);
-    }
-    if (key && process.env[key] === undefined) {
-      process.env[key] = val;
-    }
-  }
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+export const ROOT_DIR = path.resolve(__dirname, '..');
+
+process.env.MATHIX_LOCAL_NODE = '1';
+if (!process.env.MATHIX_ROOT) {
+  process.env.MATHIX_ROOT = ROOT_DIR;
 }
 
-loadDotEnv(path.join(VROOT, '.env'));
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+};
 
-const [
-  { default: authHandler },
-  { default: syncHandler },
-  { default: eventsHandler },
-  { default: healthHandler },
-  { default: mediaHandler },
-  { verifyAdminRequest },
-  { getPersistenceMode },
-] = await Promise.all([
-  import('../api/auth.js'),
-  import('../api/sync.js'),
-  import('../api/events.js'),
-  import('../api/health.js'),
-  import('../api/media.js'),
-  import('../api/_auth.js'),
-  import('../api/_store.js'),
+const API_ROUTES = new Map([
+  ['/api/health', healthHandler],
+  ['/api/auth', authHandler],
+  ['/api/sync', syncHandler],
+  ['/api/events', eventsHandler],
+  ['/api/media', mediaHandler],
 ]);
 
-  let jsonWasmCall = null;
-  async function getJsonWasm() {
-    if (jsonWasmCall) return jsonWasmCall;
-    const wasmPath = path.join(VROOT, 'engines', 'json_engine.wasm');
-    if (!fs.existsSync(wasmPath)) return null;
-    const enc = new TextEncoder();
-    const dec = new TextDecoder();
-    const { instance } = await WebAssembly.instantiate(fs.readFileSync(wasmPath), {});
-    const e = instance.exports;
-    jsonWasmCall = (payload) => {
-      const bytes = enc.encode(JSON.stringify(payload));
-      const ptr = e.alloc(bytes.length);
-      new Uint8Array(e.memory.buffer, ptr, bytes.length).set(bytes);
-      e.process(ptr, bytes.length);
-      e.dealloc(ptr, bytes.length);
-      const out = dec.decode(new Uint8Array(e.memory.buffer, e.out_ptr(), e.out_len()));
-      e.out_free();
-      return JSON.parse(out);
-    };
-    return jsonWasmCall;
+const BLOCKED_TOP_DIRS = new Set([
+  '.git',
+  '.data',
+  '.playwright-cli',
+  'api',
+  'server',
+  'scripts',
+  'node_modules',
+  'doc',
+]);
+
+export function getMimeType(filePath) {
+  const ext = path.extname(String(filePath || '')).toLowerCase();
+  return MIME_TYPES[ext] || 'application/octet-stream';
+}
+
+function isWithinDir(baseDir, targetPath) {
+  const rel = path.relative(baseDir, targetPath);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+export function resolveStaticPath(urlPathname, rootDir = ROOT_DIR) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPathname || '/');
+  } catch {
+    return null;
   }
 
-  const MIME_TYPES = {
-    '.html': 'text/html; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.js': 'text/javascript; charset=utf-8',
-    '.mjs': 'text/javascript; charset=utf-8',
-    '.json': 'application/json; charset=utf-8',
-    '.webmanifest': 'application/manifest+json; charset=utf-8',
-    '.wasm': 'application/wasm',
-    '.svg': 'image/svg+xml',
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.webp': 'image/webp',
-    '.gif': 'image/gif',
-    '.ico': 'image/x-icon',
-    '.woff2': 'font/woff2',
-    '.woff': 'font/woff',
-    '.ttf': 'font/ttf',
-    '.txt': 'text/plain; charset=utf-8',
-    '.xml': 'application/xml; charset=utf-8',
+  if (decoded.includes('\0')) return null;
+
+  const clean = decoded.replace(/\\/g, '/');
+  const trimmed = clean.replace(/^\/+/, '');
+
+  // Serve /vendor/katex/* from installed katex package (fallback to local vendor/katex)
+  if (trimmed.startsWith('vendor/katex/')) {
+    const sub = trimmed.slice('vendor/katex/'.length);
+    const katexDist = path.join(rootDir, 'node_modules', 'katex', 'dist');
+    const candidatePkg = path.resolve(katexDist, sub);
+    if (isWithinDir(katexDist, candidatePkg) && fs.existsSync(candidatePkg) && fs.statSync(candidatePkg).isFile()) {
+      return candidatePkg;
+    }
+    const localVendor = path.join(rootDir, 'vendor', 'katex');
+    const candidateLocal = path.resolve(localVendor, sub);
+    if (isWithinDir(localVendor, candidateLocal) && fs.existsSync(candidateLocal) && fs.statSync(candidateLocal).isFile()) {
+      return candidateLocal;
+    }
+    return null;
+  }
+
+  // Block hidden dotfiles, Rust sources, and server/API internals
+  const segments = trimmed.split('/').filter(Boolean);
+  if (segments.some((seg) => seg === '..' || seg === '.' || seg.startsWith('.'))) {
+    return null;
+  }
+  if (segments.length > 0 && BLOCKED_TOP_DIRS.has(segments[0])) {
+    return null;
+  }
+  if (segments[0] === 'engines' && segments[1] === 'rust') {
+    return null;
+  }
+  if (segments.length === 1 && (segments[0] === 'package.json' || segments[0] === 'package-lock.json' || segments[0] === 'firestore.rules' || segments[0] === 'firebase.json')) {
+    return null;
+  }
+
+  let relPath = trimmed;
+  if (relPath === '' || relPath === '/') {
+    relPath = 'index.html';
+  } else if (relPath === 'admin' || relPath === 'admin/') {
+    relPath = 'admin/index.html';
+  } else if (relPath === 'favicon.ico') {
+    relPath = 'icone.png';
+  }
+
+  const direct = path.resolve(rootDir, relPath);
+  if (!isWithinDir(rootDir, direct)) return null;
+
+  if (fs.existsSync(direct)) {
+    const st = fs.statSync(direct);
+    if (st.isFile()) return direct;
+    if (st.isDirectory()) {
+      const idx = path.join(direct, 'index.html');
+      if (fs.existsSync(idx) && fs.statSync(idx).isFile()) return idx;
+    }
+  }
+
+  // Fallback /data/... -> /public/data/...
+  if (relPath.startsWith('data/')) {
+    const publicData = path.resolve(rootDir, 'public', relPath);
+    if (isWithinDir(path.join(rootDir, 'public'), publicData) && fs.existsSync(publicData) && fs.statSync(publicData).isFile()) {
+      return publicData;
+    }
+  }
+
+  return null;
+}
+
+export function decorateResponse(res) {
+  res.status = function status(code) {
+    res.statusCode = code;
+    return res;
   };
-
-  function isAllowedStaticPath(pathname) {
-    if (!pathname || pathname.includes('/.') || pathname.startsWith('/.') || pathname.includes('..')) {
-      return false;
+  res.json = function json(payload) {
+    if (!res.headersSent) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
     }
-    if (
-      pathname === '/' ||
-      pathname === '/index.html' ||
-      pathname === '/404.html' ||
-      pathname === '/sw.js' ||
-      pathname === '/manifest.webmanifest' ||
-      pathname === '/robots.txt' ||
-      pathname === '/sitemap.xml' ||
-      pathname === '/logo.png' ||
-      pathname === '/icon-192.png' ||
-      pathname === '/admin/index.html'
-    ) {
-      return true;
-    }
-    if (pathname.startsWith('/engines/') && pathname.endsWith('.wasm')) {
-      return true;
-    }
-    return (
-      pathname.startsWith('/assets/') ||
-      pathname.startsWith('/vendor/') ||
-      pathname.startsWith('/public/') ||
-      pathname.startsWith('/data/') ||
-      pathname.startsWith('/images/') ||
-      pathname.startsWith('/fiches/')
-    );
-  }
-
-  function safeResolve(baseDir, reqPath) {
-    let decoded;
-    try {
-      decoded = decodeURIComponent(reqPath);
-    } catch {
-      return null;
-    }
-    const clean = decoded.replace(/^\/+/, '');
-    const resolved = path.resolve(baseDir, clean);
-    const rel = path.relative(baseDir, resolved);
-    if (rel.startsWith('..') || path.isAbsolute(rel)) return null;
-    return resolved;
-  }
-
-  function augmentVercelCompat(req, res, parsedUrl) {
-    req.query = Object.fromEntries(parsedUrl.searchParams.entries());
-    res.status = (code) => {
-      res.statusCode = code;
-      return res;
-    };
-    res.json = (obj) => {
-      if (!res.headersSent) {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      }
-      res.end(JSON.stringify(obj));
-      return res;
-    };
-    res.send = (body) => {
+    res.end(JSON.stringify(payload));
+    return res;
+  };
+  res.send = function send(body) {
+    if (Buffer.isBuffer(body)) {
       res.end(body);
       return res;
-    };
+    }
+    if (typeof body === 'object' && body !== null) {
+      return res.json(body);
+    }
+    res.end(body === undefined ? '' : String(body));
+    return res;
+  };
+  return res;
+}
+
+function buildQueryObject(searchParams) {
+  const query = {};
+  for (const [k, v] of searchParams.entries()) {
+    if (Object.prototype.hasOwnProperty.call(query, k)) {
+      if (Array.isArray(query[k])) query[k].push(v);
+      else query[k] = [query[k], v];
+    } else {
+      query[k] = v;
+    }
   }
+  return query;
+}
 
-  const PUBLIC_DIR = path.join(VROOT, 'public');
-
-  const server = http.createServer(async (req, res) => {
+export function createMathixServer({ rootDir = ROOT_DIR } = {}) {
+  return http.createServer(async (req, res) => {
     try {
-      let parsedUrl;
-      try {
-        parsedUrl = new URL(req.url || '/', 'http://localhost');
-      } catch {
-        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ error: 'URL invalide' }));
-        return;
-      }
+      const host = req.headers.host || 'localhost:3000';
+      const parsedUrl = new URL(req.url || '/', `http://${host}`);
       const pathname = parsedUrl.pathname;
 
+      // Redirect /admin -> /admin/ so relative paths resolve properly
+      if (pathname === '/admin') {
+        res.statusCode = 301;
+        res.setHeader('Location', `/admin/${parsedUrl.search}`);
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.end();
+        return;
+      }
+
+      // API routes
+      const apiHandler = API_ROUTES.get(pathname);
+      if (apiHandler) {
+        req.query = buildQueryObject(parsedUrl.searchParams);
+        decorateResponse(res);
+        await apiHandler(req, res);
+        return;
+      }
+
+      if (pathname.startsWith('/api/')) {
+        decorateResponse(res);
+        res.status(404).json({ ok: false, error: 'Endpoint API introuvable' });
+        return;
+      }
+
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.statusCode = 405;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.end('Method Not Allowed');
+        return;
+      }
+
+      const filePath = resolveStaticPath(pathname, rootDir);
+      if (!filePath) {
+        const accept = String(req.headers.accept || '');
+        const notFoundHtml = path.join(rootDir, '404.html');
+        if (accept.includes('text/html') && fs.existsSync(notFoundHtml)) {
+          res.statusCode = 404;
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          if (req.method === 'HEAD') res.end();
+          else fs.createReadStream(notFoundHtml).pipe(res);
+          return;
+        }
+        res.statusCode = 404;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.end('Not Found');
+        return;
+      }
+
+      const mime = getMimeType(filePath);
+      const stat = fs.statSync(filePath);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', mime);
+      res.setHeader('Content-Length', stat.size);
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
 
-    if (pathname.startsWith('/api/')) {
-      augmentVercelCompat(req, res, parsedUrl);
-      try {
-        if (pathname === '/api/health') return await healthHandler(req, res);
-        if (pathname === '/api/auth') return await authHandler(req, res);
-        if (pathname === '/api/sync') return await syncHandler(req, res);
-        if (pathname === '/api/events') return await eventsHandler(req, res);
-        if (pathname === '/api/media') return await mediaHandler(req, res);
-
-        if (pathname === '/api/rust/audit' && req.method === 'POST') {
-          if (!(await verifyAdminRequest(req))) {
-            return res.status(401).json({ ok: false, error: 'Authentification administrateur requise' });
-          }
-          const chunks = [];
-          for await (const c of req) chunks.push(c);
-          const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
-          const call = await getJsonWasm();
-          if (!call) return res.status(500).json({ ok: false, error: 'json_engine.wasm introuvable' });
-          const out = call({
-            op: 'studio-audit',
-            name: body?.name || 'document.json',
-            doc: body?.doc ?? body?.json ?? null,
-          });
-          return res.status(200).json(out);
-        }
-
-        return res.status(404).json({ ok: false, error: `Route API inconnue : ${pathname}` });
-      } catch (err) {
-        if (!res.headersSent) {
-          res.status(500).json({ ok: false, error: 'Erreur interne du serveur' });
-        }
-        return;
+      if (pathname.startsWith('/admin/')) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       }
-    }
 
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ error: 'Méthode non autorisée' }));
-      return;
-    }
-
-    const lookupPath =
-      pathname === '/'
-        ? '/index.html'
-        : pathname === '/favicon.ico'
-          ? '/public/logo.png'
-          : pathname === '/admin' || pathname === '/admin/'
-            ? '/admin/index.html'
-            : pathname === '/fiches' || pathname === '/fiches/'
-              ? '/fiches/index.html'
-              : pathname;
-
-    if (!isAllowedStaticPath(lookupPath)) {
-      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ error: 'Accès interdit' }));
-      return;
-    }
-
-    let filePath = safeResolve(VROOT, lookupPath);
-    if (!filePath || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-      const pubCandidate = safeResolve(PUBLIC_DIR, lookupPath);
-      if (pubCandidate && fs.existsSync(pubCandidate) && fs.statSync(pubCandidate).isFile()) {
-        filePath = pubCandidate;
+      if (pathname === '/sw.js') {
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Service-Worker-Allowed', '/');
+      } else if (pathname.endsWith('.wasm') || pathname.startsWith('/vendor/katex/')) {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      } else if (pathname.endsWith('.html') || pathname === '/' || pathname === '/admin/') {
+        res.setHeader('Cache-Control', 'no-cache');
       } else {
-        filePath = null;
+        res.setHeader('Cache-Control', 'public, max-age=60');
       }
-    }
 
-    if (!filePath) {
-      const accept = String(req.headers.accept || '');
-      const nfPath = path.join(VROOT, '404.html');
-      if (accept.includes('text/html') && fs.existsSync(nfPath)) {
-        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-        res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(nfPath));
-        return;
-      }
-      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ error: `Fichier introuvable : ${pathname}` }));
-      return;
-    }
-
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    const cache = ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'no-cache';
-    const headers = { 'Content-Type': contentType, 'Cache-Control': cache };
-    if (pathname.startsWith('/admin')) {
-      headers['X-Robots-Tag'] = 'noindex, nofollow';
-    }
-      res.writeHead(200, headers);
       if (req.method === 'HEAD') {
         res.end();
-      } else {
-        const stream = fs.createReadStream(filePath);
-        stream.on('error', () => {
-          if (!res.headersSent) {
-            res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-          }
-          if (!res.writableEnded) res.end();
-        });
-        stream.pipe(res);
+        return;
       }
+
+      const stream = fs.createReadStream(filePath);
+      stream.on('error', () => {
+        if (!res.headersSent) {
+          res.statusCode = 500;
+          res.end('Internal Server Error');
+        } else {
+          res.destroy();
+        }
+      });
+      stream.pipe(res);
     } catch (err) {
-      console.error('[server] erreur requête :', err?.message || err);
       if (!res.headersSent) {
-        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-      }
-      if (!res.writableEnded) {
-        res.end(JSON.stringify({ ok: false, error: 'Erreur interne du serveur' }));
+        res.statusCode = 500;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ ok: false, error: 'Internal Server Error' }));
       }
     }
   });
+}
 
-  function resolvePort() {
-    const parsePort = (raw) => {
-      const n = Number(String(raw ?? '').trim());
-      return Number.isInteger(n) && n > 0 && n < 65536 ? n : null;
-    };
-    const mathixPort = parsePort(process.env.MATHIX_PORT);
-    if (mathixPort) return mathixPort;
-
-    const envPort = parsePort(process.env.PORT);
-    const nginxPort = parsePort(process.env.NGINX_PORT);
-    const hasNginxProxy = nginxPort !== null || fs.existsSync('/etc/nginx');
-    if (envPort && !(hasNginxProxy && (envPort === nginxPort || envPort === 8080))) {
-      return envPort;
-    }
-    return parsePort(process.env.DEFAULT_APP_PORT) || 3000;
-  }
-
-  const port = resolvePort();
-  const explicitHost = (process.env.MATHIX_HOST || process.env.HOST || '').trim();
-
-  server.on('error', (err) => {
-    console.error(`[server] échec d’écoute sur le port ${port} : ${err?.message || err}`);
-    process.exit(1);
+const isMain = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === __filename;
+if (isMain) {
+  const PORT = Number(process.env.PORT) || 3000;
+  const HOST = process.env.HOST || '0.0.0.0';
+  const server = createMathixServer();
+  server.listen(PORT, HOST, () => {
+    console.log(`Mathix server listening on http://${HOST}:${PORT}`);
   });
-
-  const onListening = () => {
-    const displayHost = !explicitHost || explicitHost === '0.0.0.0' || explicitHost === '::' ? 'localhost' : explicitHost;
-    console.log(`Mathix Hybrid Server (Firestore + Redis + Rust/WASM) → http://${displayHost}:${port}`);
-    console.log(`Persistance active : ${getPersistenceMode()} (projet Firebase : ${process.env.FIREBASE_PROJECT_ID || 'mathix-5a799'})`);
-  };
-
-  if (explicitHost) {
-    server.listen(port, explicitHost, onListening);
-  } else {
-    // Dual-stack bind (accepts both 127.0.0.1 / 0.0.0.0 and ::1 localhost probes)
-    server.listen(port, onListening);
-  }
-
-  const shutdown = () => {
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 1500).unref();
-  };
-  process.on('SIGTERM', shutdown);
-  process.on('SIGINT', shutdown);
-  process.on('unhandledRejection', (err) => {
-    console.error('[server] unhandledRejection :', err?.message || err);
-  });
+}

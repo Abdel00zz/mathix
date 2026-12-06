@@ -261,6 +261,8 @@ pub fn render_help_modal_body(is_ar: bool) -> String {
         ]
     };
     let chev = icon("chevron-down", 15, "chev");
+    let colophon_label = if is_ar { "فكرة وإبداع" } else { "Idée et création" };
+    let colophon_cls = if is_ar { "help-colophon is-ar" } else { "help-colophon" };
     html! {
         @for (i, (t, d, b)) in faq.iter().enumerate() {
             details class="cr" name="help-faq" open[i == 0] {
@@ -276,6 +278,27 @@ pub fn render_help_modal_body(is_ar: bool) -> String {
                     p class="ar-auto" style="margin:0; font-size:13.5px; line-height:1.58; color:var(--muted)" {
                         (PreEscaped(b))
                     }
+                }
+            }
+        }
+        section class=(colophon_cls) aria-label=(colophon_label) {
+            div class="help-colophon__ornament" aria-hidden="true" {
+                span class="help-colophon__rule" {}
+                span class="help-colophon__diamond" {}
+                span class="help-colophon__mark" { "α" }
+                span class="help-colophon__diamond" {}
+                span class="help-colophon__rule help-colophon__rule--end" {}
+            }
+            p class="help-colophon__kicker ar-auto" { (colophon_label) }
+            div class="help-colophon__names" {
+                @if is_ar {
+                    span class="help-colophon__primary ar-auto" lang="ar" dir="rtl" { "بدوح عبدالمالك" }
+                    span class="help-colophon__sep" aria-hidden="true" {}
+                    span class="help-colophon__secondary" lang="fr" dir="ltr" { "Boudouh Abdelmalek" }
+                } @else {
+                    span class="help-colophon__primary" lang="fr" dir="ltr" { "Boudouh Abdelmalek" }
+                    span class="help-colophon__sep" aria-hidden="true" {}
+                    span class="help-colophon__secondary ar-auto" lang="ar" dir="rtl" { "بدوح عبدالمالك" }
                 }
             }
         }

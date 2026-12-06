@@ -20,6 +20,7 @@ import {
   safeLocalSet,
   setInstallPrompt,
 } from './offline.js';
+import { enhanceHelpModalBody } from './help-colophon.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -2464,7 +2465,7 @@ function runEffects(effects) {
         const s = dlg.querySelector('#mp-modal-s');
         s.textContent = e.subtitle || '';
         s.hidden = !e.subtitle;
-        b.innerHTML = e.body || '';
+        b.innerHTML = enhanceHelpModalBody(e, document.documentElement.lang || 'fr');
         hydrateMath(b);
         const f = dlg.querySelector('#mp-modal-f');
         f.innerHTML = e.footer || '';

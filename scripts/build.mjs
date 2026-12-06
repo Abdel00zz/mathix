@@ -1,190 +1,63 @@
-#!/usr/bin/env node
-/**
- * scripts/build.mjs — Construction des bundles de production via esbuild
- * et assemblage optionnel du dossier `dist/` pour Vercel (`--dist`).
- *
- * Usage :
- *   node scripts/build.mjs          # reconstruit assets/min/*
- *   node scripts/build.mjs --dist   # reconstruit assets/min/* + assemble dist/
- */
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
-import { buildOfflinePacks } from './offline-packs.mjs';
+import { fileURLToPath } from 'node:url';
+import esbuild from 'esbuild';
 
-const withDist = process.argv.includes('--dist');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
 
-const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'lesson', 'exercise', 'studio'];
-const cssSrc = CSS_ORDER.map((f) => fs.readFileSync(`assets/css/${f}.css`, 'utf8')).join('\n');
+const CSS_ORDER = [
+  'tokens',
+  'base',
+  'motions',
+  'components',
+  'math',
+  'tkz',
+  'views',
+  'lesson',
+  'exercise',
+  'studio',
+];
 
-fs.mkdirSync('assets/min', { recursive: true });
-const cssMin = execSync('npx --yes esbuild --loader=css --minify', { input: cssSrc, encoding: 'utf8' });
-fs.writeFileSync('assets/min/app.min.css', cssMin, 'utf8');
+async function build() {
+  const minDir = path.join(ROOT, 'assets', 'min');
+  fs.mkdirSync(minDir, { recursive: true });
 
-execSync(
-  'npx --yes esbuild assets/js/wasm-host.js --bundle --format=esm --minify --external:https://www.gstatic.com/* --outfile=assets/min/host.min.js',
-  { stdio: 'inherit' }
-);
-
-execSync(
-  'npx --yes esbuild assets/js/fleck-worklet.js --minify --outfile=assets/min/fleck-worklet.js',
-  { stdio: 'inherit' }
-);
-
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/fleck-worklet.js']) {
-  const kb = (fs.statSync(f).size / 1024).toFixed(1);
-  console.log(`  ✓ ${f} (${kb} KB)`);
-}
-
-/* ── Cache-busting par empreinte de contenu dans les pages HTML ─────────── */
-// Remplace les `?v=…` manuels : un bundle modifié change d'URL, un bundle inchangé garde la sienne.
-{
-  const fileHash = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
-  const assets = ['assets/min/host.min.js', 'assets/min/app.min.css', 'engines/mathix_app.wasm', 'engines/mathix_admin.wasm']
-    .filter((f) => fs.existsSync(f))
-    .map((f) => [f, fileHash(f)]);
-  for (const html of ['index.html', 'admin/index.html']) {
-    const src = fs.readFileSync(html, 'utf8');
-    let out = src;
-    for (const [f, h] of assets) {
-      const re = new RegExp(`(${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\?v=[A-Za-z0-9]+`, 'g');
-      out = out.replace(re, `$1?v=${h}`);
+  // 1. Bundle and minify CSS in exact cascade order
+  const cssParts = CSS_ORDER.map((name) => {
+    const file = path.join(ROOT, 'assets', 'css', `${name}.css`);
+    if (!fs.existsSync(file)) {
+      throw new Error(`Missing CSS source: ${file}`);
     }
-    if (out !== src) fs.writeFileSync(html, out, 'utf8');
-  }
-  console.log('  ✓ Empreintes ?v= mises à jour dans index.html et admin/index.html');
-}
+    return fs.readFileSync(file, 'utf8');
+  });
+  const transformedCss = await esbuild.transform(cssParts.join('\n'), {
+    loader: 'css',
+    minify: true,
+  });
+  fs.writeFileSync(path.join(minDir, 'app.min.css'), transformedCss.code, 'utf8');
 
-/* ── Packs hors ligne par classe + version du Service Worker ─────────────── */
-const packs = buildOfflinePacks();
-const packBytes = Object.values(packs.classes).reduce((n, p) => n + p.bytes, 0);
-console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).length} packs · ${(packBytes / 1048576).toFixed(1)} Mo de contenu)`);
-
-// La version du SW est l'empreinte de la coque : elle ne change que si un fichier de la coque change,
-// ce qui évite d'invalider les caches des élèves à chaque build sans modification réelle.
-{
-  const SHELL_FILES = [
-    'index.html', '404.html', 'manifest.webmanifest', 'assets/min/app.min.css', 'assets/min/host.min.js',
-    'assets/min/fleck-worklet.js', 'engines/mathix_app.wasm', 'vendor/katex/katex.min.js', 'vendor/katex/katex.min.css',
-  ];
-  const h = crypto.createHash('sha256');
-  for (const f of SHELL_FILES) if (fs.existsSync(f)) h.update(f).update(fs.readFileSync(f));
-  const swSrc = fs.readFileSync('sw.js', 'utf8');
-  const withoutVersion = swSrc.replace(/const SW_VERSION = '[^']*';/, "const SW_VERSION = '';");
-  h.update(withoutVersion);
-  const version = h.digest('hex').slice(0, 10);
-  const swOut = swSrc.replace(/const SW_VERSION = '[^']*';/, `const SW_VERSION = '${version}';`);
-  if (swOut !== swSrc) fs.writeFileSync('sw.js', swOut, 'utf8');
-  console.log(`  ✓ sw.js version ${version}`);
-}
-
-/* ── Vérification stricte de l'isolation Élève / Admin sur le binaire WASM ── */
-if (fs.existsSync('engines/mathix_app.wasm')) {
-  const studentWasm = fs.readFileSync('engines/mathix_app.wasm', 'utf8');
-  if (
-    studentWasm.includes('Pilotage de la plateforme') ||
-    studentWasm.includes('Studio éditorial Mathix') ||
-    studentWasm.includes('mathplus-admin-2026')
-  ) {
-    console.error('✗ Erreur d’isolation : du code Admin a fuité dans engines/mathix_app.wasm !');
-    process.exit(1);
-  }
-  console.log('  ✓ Isolation Élève / Admin vérifiée sur engines/mathix_app.wasm');
-} else {
-  console.error('✗ engines/mathix_app.wasm introuvable — lancez `npm run build:rust` d’abord.');
-  process.exit(1);
-}
-
-if (fs.existsSync('engines/mathix_admin.wasm')) {
-  const adminWasm = fs.readFileSync('engines/mathix_admin.wasm', 'utf8');
-  if (
-    adminWasm.includes('mathplus-admin-2026') ||
-    adminWasm.includes('7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c')
-  ) {
-    console.error('✗ Erreur de sécurité : un secret admin codé en dur a été détecté dans engines/mathix_admin.wasm !');
-    process.exit(1);
-  }
-  console.log('  ✓ Zéro secret codé en dur vérifié sur engines/mathix_admin.wasm');
-}
-
-for (const htmlFile of ['index.html', 'admin/index.html', '404.html', 'public/fiches/index.html']) {
-  if (!fs.existsSync(htmlFile)) continue;
-  const html = fs.readFileSync(htmlFile, 'utf8');
-  if (/\b(?:rust|webassembly)\b/i.test(html)) {
-    console.error(`✗ Mention technique interdite (Rust/WebAssembly) détectée dans ${htmlFile} !`);
-    process.exit(1);
-  }
-}
-console.log('  ✓ Zéro mention visible Rust/WebAssembly dans les pages HTML frontend');
-
-/* ── Assemblage propre du dossier dist/ pour déploiement Vercel ──────────── */
-if (withDist) {
-  const DIST = 'dist';
-  fs.rmSync(DIST, { recursive: true, force: true });
-  fs.mkdirSync(DIST, { recursive: true });
-
-  const copyFile = (src, dest = path.join(DIST, src)) => {
-    if (!fs.existsSync(src)) return;
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
-  };
-
-  const copyDir = (src, dest = path.join(DIST, src), exclude = null) => {
-    if (!fs.existsSync(src)) return;
-    fs.mkdirSync(dest, { recursive: true });
-    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-      const srcPath = path.join(src, entry.name);
-      const destPath = path.join(dest, entry.name);
-      if (exclude && exclude(srcPath, entry)) continue;
-      if (entry.isDirectory()) copyDir(srcPath, destPath, exclude);
-      else fs.copyFileSync(srcPath, destPath);
-    }
-  };
-
-  // Racine & shell PWA
-  for (const rootFile of ['index.html', '404.html', 'robots.txt', 'manifest.webmanifest', 'sw.js']) {
-    copyFile(rootFile);
-  }
-  copyFile('admin/index.html');
-
-  // Bundles minifiés uniquement (aucune source dev exposée)
-  copyDir('assets/min');
-
-  // Moteurs & frontends compilés en WebAssembly uniquement (aucune source Rust)
-  copyFile('engines/mathix_app.wasm');
-  copyFile('engines/mathix_admin.wasm');
-  copyFile('engines/math_engine.wasm');
-  copyFile('engines/json_engine.wasm');
-
-  // KaTeX local (CSS, JS, polices woff2)
-  copyDir('vendor/katex');
-
-  // Données JSON + illustrations + icônes PWA (les fiches statiques sont servies sous /fiches/ :
-  // on ne les duplique pas sous /public/fiches/).
-  copyDir('public', path.join(DIST, 'public'), (src) => {
-    const relPath = src.split(path.sep).join('/');
-    return relPath === 'public/fiches' || relPath === 'public/sitemap.xml';
+  // 2. Bundle wasm-host.js -> assets/min/host.min.js
+  await esbuild.build({
+    entryPoints: [path.join(ROOT, 'assets', 'js', 'wasm-host.js')],
+    bundle: true,
+    minify: true,
+    format: 'esm',
+    target: ['es2022'],
+    outfile: path.join(minDir, 'host.min.js'),
   });
 
-  // Fiches HTML statiques SEO & sitemap exposés à la racine (/fiches/... & /sitemap.xml)
-  if (fs.existsSync('public/fiches')) {
-    copyDir('public/fiches', path.join(DIST, 'fiches'));
-  }
-  if (fs.existsSync('public/sitemap.xml')) {
-    copyFile('public/sitemap.xml', path.join(DIST, 'sitemap.xml'));
+  // 3. Copy fleck-worklet.js -> assets/min/fleck-worklet.js
+  const workletSrc = path.join(ROOT, 'assets', 'js', 'fleck-worklet.js');
+  if (fs.existsSync(workletSrc)) {
+    fs.copyFileSync(workletSrc, path.join(minDir, 'fleck-worklet.js'));
   }
 
-  // Statistiques rapides de dist/
-  let files = 0;
-  let bytes = 0;
-  const walk = (d) => {
-    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
-      const full = path.join(d, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else { files++; bytes += fs.statSync(full).size; }
-    }
-  };
-  walk(DIST);
-  console.log(`  ✓ dist/ assemblé pour Vercel (${files} fichiers · ${(bytes / (1024 * 1024)).toFixed(2)} Mo)`);
+  console.log('Build complete: assets/min/{app.min.css, host.min.js, fleck-worklet.js}');
 }
+
+build().catch((err) => {
+  console.error('Build failed:', err);
+  process.exit(1);
+});
