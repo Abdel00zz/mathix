@@ -958,16 +958,18 @@ pub fn render_exercise_detail(
         <main class="page-main page-main--exo" id="exo" data-paper="{paper_attr}" data-pts="{pts_attr}" style="--exo-zoom:{zoom_f}">
           {backdrop}
           <header class="top no-print">
-            <a class="ib" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
-            <span class="top-meta">{series_title}</span>
+            <div class="exo-top-l">
+              <a class="ib" href="#/eleve/{cid}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
+              <span class="top-meta">{series_title}</span>
+            </div>
+            <nav class="exo-top-nav" aria-label="Navigation dans la série">
+              {prev_cap}
+              <button type="button" class="exo-top-pos{done_cls}" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
+                <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
+              </button>
+              {next_cap}
+            </nav>
             <span class="cnt">
-              <nav class="exo-top-nav" aria-label="Navigation dans la série">
-                {prev_cap}
-                <button type="button" class="exo-top-pos{done_cls}" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
-                  <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
-                </button>
-                {next_cap}
-              </nav>
               <button type="button" class="ib{sw_active_cls}" id="exo-list-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" aria-label="{list_tip}" title="{list_tip}">{ico_list}</button>
               <button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
             </span>
@@ -1350,11 +1352,13 @@ pub fn render_exam_detail(
           <h1 class="sr-only" data-plain-title="{t_attr}">{t_esc}</h1>
           {backdrop}
           <header class="top no-print">
-            <a class="ib" href="#/eleve/{cid}?tab={back_tab}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
-            <span class="top-meta">{top_esc}</span>
+            <div class="exo-top-l">
+              <a class="ib" href="#/eleve/{cid}?tab={back_tab}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
+              <span class="top-meta">{top_esc}</span>
+            </div>
+            {nav_html}
             <span class="cnt">
               {chrono_html}
-              {nav_html}
               <button type="button" class="ib{sw_active_cls}" id="exo-list-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" aria-label="{list_tip}" title="{list_tip}">{ico_list}</button>
               <button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
             </span>
@@ -1444,6 +1448,13 @@ mod tests {
         assert!(html.contains(r#"class="exo-idx""#));
         assert!(html.contains("Valider l’exercice"));
         assert!(html.contains(r#"<header class="top no-print">"#), "expected unified .top navbar");
+        // Trois zones : [retour + titre] [‹ n/N ›] [actions] : la navigation n'est plus dans .cnt.
+        let (l, nav, cnt) = (
+            html.find(r#"class="exo-top-l""#).expect("left zone"),
+            html.find(r#"class="exo-top-nav""#).expect("centred nav"),
+            html.find(r#"<span class="cnt">"#).expect("actions"),
+        );
+        assert!(l < nav && nav < cnt, "nav must sit between the title and the actions");
         assert!(html.contains(r##"<a class="ib" href="#/eleve/2eme-bac-sc-math""##), "expected unified .ib back button");
         assert!(html.contains(r#"<span class="exo-top-idx">3</span>"#));
         assert!(html.contains(r#"id="exo-list-btn""#), "expected exercise list button");

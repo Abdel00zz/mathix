@@ -40,7 +40,7 @@ fn lint_latex_field(text: &str, path: &str, issues: &mut Vec<Value>) -> (u32, u3
     formulas += (text.matches("$$").count() / 2) as u32;
 
     // Parité des $$ et $
-    if text.matches("$$").count() % 2 != 0 {
+    if !text.matches("$$").count().is_multiple_of(2) {
         issues.push(json!({ "severity": "error", "path": path, "message": "Délimiteur display $$ non fermé" }));
     }
     let stripped = text.replace("$$", "");
@@ -57,7 +57,7 @@ fn lint_latex_field(text: &str, path: &str, issues: &mut Vec<Value>) -> (u32, u3
         }
         i += 1;
     }
-    if singles % 2 != 0 {
+    if !singles.is_multiple_of(2) {
         issues.push(json!({ "severity": "error", "path": path, "message": "Nombre impair de délimiteurs $ inline" }));
     } else {
         formulas += (singles / 2) as u32;
@@ -497,8 +497,8 @@ pub fn op_studio_parse_import(parsed: &Value) -> Value {
         }
 
         let mut audit_doc = item.clone();
-        if detected == "exercise" {
-            if let Some(m) = audit_doc.as_object_mut() {
+        if detected == "exercise"
+            && let Some(m) = audit_doc.as_object_mut() {
                 if m.get("id").and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(true) {
                     m.insert("id".into(), Value::String("auto-import".into()));
                 }
@@ -506,7 +506,6 @@ pub fn op_studio_parse_import(parsed: &Value) -> Value {
                     m.insert("difficulty".into(), Value::String("moyen".into()));
                 }
             }
-        }
         let audit = op_studio_audit(&audit_doc, &item_source);
         let schema_errs = audit.get("schemaErrors").and_then(Value::as_array).cloned().unwrap_or_default();
         let err_msg = if !schema_errs.is_empty() {

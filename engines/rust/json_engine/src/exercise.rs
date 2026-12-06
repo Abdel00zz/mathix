@@ -71,7 +71,7 @@ pub fn is_technical_or_generic_title(raw: &str, id_hint: &str, path_hint: &str) 
         return true;
     }
 
-    let has_non_ascii = trimmed.chars().any(|c| !c.is_ascii());
+    let has_non_ascii = !trimmed.is_ascii();
     if has_non_ascii {
         return false;
     }
@@ -134,8 +134,8 @@ pub fn parse_difficulty(val: Option<&Value>) -> (u32, &'static str) {
     let Some(v) = val else {
         return (0, "");
     };
-    if let Some(n) = v.as_f64() {
-        if n.is_finite() && n > 0.0 {
+    if let Some(n) = v.as_f64()
+        && n.is_finite() && n > 0.0 {
             let stars = (n.round() as i64).clamp(1, 5) as u32;
             let label = match stars {
                 1 => "Facile",
@@ -146,14 +146,13 @@ pub fn parse_difficulty(val: Option<&Value>) -> (u32, &'static str) {
             };
             return (stars, label);
         }
-    }
     if let Some(s) = v.as_str() {
         let trimmed = s.trim();
         if trimmed.is_empty() {
             return (0, "");
         }
-        if let Ok(n) = trimmed.parse::<f64>() {
-            if n.is_finite() && n > 0.0 {
+        if let Ok(n) = trimmed.parse::<f64>()
+            && n.is_finite() && n > 0.0 {
                 let stars = (n.round() as i64).clamp(1, 5) as u32;
                 let label = match stars {
                     1 => "Facile",
@@ -164,7 +163,6 @@ pub fn parse_difficulty(val: Option<&Value>) -> (u32, &'static str) {
                 };
                 return (stars, label);
             }
-        }
         let norm = norm_text(trimmed);
         return match norm.as_str() {
             "facile" | "easy" | "simple" | "debutant" | "base" => (1, "Facile"),
@@ -573,13 +571,11 @@ fn merge_exercises(local: &Map<String, Value>, remote: &Map<String, Value>) -> V
                     ex_merged.insert(k.clone(), v.clone());
                 }
                 // Préserve une évaluation si la version plus récente n'a fait qu'ouvrir le corrigé
-                if ex_merged.get("evaluated").map(Value::is_null).unwrap_or(true) {
-                    if let Some(ev) = older.get("evaluated") {
-                        if !ev.is_null() {
+                if ex_merged.get("evaluated").map(Value::is_null).unwrap_or(true)
+                    && let Some(ev) = older.get("evaluated")
+                        && !ev.is_null() {
                             ex_merged.insert("evaluated".to_string(), ev.clone());
                         }
-                    }
-                }
                 let corr_viewed = val_bool(l_ex_obj.get("correctionsViewed"))
                     || val_bool(r_ex_obj.get("correctionsViewed"));
                 ex_merged.insert("correctionsViewed".to_string(), json!(corr_viewed));

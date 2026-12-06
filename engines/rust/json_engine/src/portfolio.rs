@@ -11,7 +11,7 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::exercise::op_chapter_mastery;
-use crate::helpers::norm_text;
+use crate::helpers::{div_round, norm_text};
 
 const DAY_MS: u64 = 86_400_000;
 
@@ -52,14 +52,13 @@ fn quiz_history_stats(history: &[Value]) -> (Option<u64>, Option<u64>, u64, u64)
         let pct = item.get("pct").and_then(Value::as_u64).unwrap_or(0).min(100);
         best = best.max(pct);
         last = pct;
-        if let Some(d) = item.get("durationSec").and_then(Value::as_u64) {
-            if d > 0 {
+        if let Some(d) = item.get("durationSec").and_then(Value::as_u64)
+            && d > 0 {
                 total_dur += d;
                 dur_count += 1;
             }
-        }
     }
-    let avg_dur = if dur_count > 0 { total_dur / dur_count } else { 0 };
+    let avg_dur = total_dur.checked_div(dur_count).unwrap_or(0);
     (Some(best), Some(last), total_dur, avg_dur)
 }
 
@@ -85,8 +84,8 @@ pub fn chapter_completion_pct(
         parts += 1;
     }
     if has_ex {
-        let ex_pct = if ex_total > 0 {
-            ((ex_done.min(ex_total) * 100) / ex_total) as u64
+        let ex_pct = if let Some(p) = (ex_done.min(ex_total) * 100).checked_div(ex_total) {
+            p as u64
         } else if ex_done > 0 {
             100
         } else {
@@ -98,7 +97,7 @@ pub fn chapter_completion_pct(
     if parts == 0 {
         0
     } else {
-        (sum + parts / 2) / parts
+        div_round(sum, parts).unwrap_or(0)
     }
 }
 
@@ -838,21 +837,9 @@ pub fn op_student_portfolio(req: &Value) -> Value {
     });
 
     // 4. KPIs globaux
-    let global_completion_pct = if global_completion_count > 0 {
-        (global_completion_sum + global_completion_count / 2) / global_completion_count
-    } else {
-        0
-    };
-    let avg_rev_pct = if rev_count_started > 0 {
-        (rev_sum_started + rev_count_started / 2) / rev_count_started
-    } else {
-        0
-    };
-    let avg_quiz_pct = if quiz_best_count > 0 {
-        Some((quiz_best_sum + quiz_best_count / 2) / quiz_best_count)
-    } else {
-        None
-    };
+    let global_completion_pct = div_round(global_completion_sum, global_completion_count).unwrap_or(0);
+    let avg_rev_pct = div_round(rev_sum_started, rev_count_started).unwrap_or(0);
+    let avg_quiz_pct = div_round(quiz_best_sum, quiz_best_count);
     let inactive_days = if last_active_at > 0 && now_ms > last_active_at {
         (now_ms - last_active_at) / DAY_MS
     } else {
@@ -1121,8 +1108,8 @@ pub fn op_student_portfolio(req: &Value) -> Value {
 /// Calcule un score composite 0..100 depuis un `studentSummary` compact (pour la comparaison de cohorte
 /// et le tri dans la table des utilisateurs sans charger tous les documents Firestore).
 pub fn summary_composite_pct(summary: &Value, class_chapters_hint: u64) -> u64 {
-    if let Some(chs) = summary.get("chapters").and_then(Value::as_array) {
-        if !chs.is_empty() {
+    if let Some(chs) = summary.get("chapters").and_then(Value::as_array)
+        && !chs.is_empty() {
             let mut sum: u64 = 0;
             for ch in chs {
                 let rev = ch.get("revPct").and_then(Value::as_u64).unwrap_or(0).min(100);
@@ -1135,10 +1122,9 @@ pub fn summary_composite_pct(summary: &Value, class_chapters_hint: u64) -> u64 {
                 let ex_d = ch.get("exercisesDone").and_then(Value::as_u64).unwrap_or(0) as usize;
                 sum += chapter_completion_pct(rev, true, qz, true, ex_d, ex_d.max(4), true);
             }
-            let denom = (chs.len() as u64).max(class_chapters_hint.min(10).max(1));
+            let denom = (chs.len() as u64).max(class_chapters_hint.clamp(1, 10));
             return ((sum + denom / 2) / denom).min(100);
         }
-    }
     let ch_n = summary.get("chaptersCount").and_then(Value::as_u64).unwrap_or(0);
     let qz_n = summary.get("quizAttempts").and_then(Value::as_u64).unwrap_or(0);
     let ex_n = summary.get("exercisesDone").and_then(Value::as_u64).unwrap_or(0);
@@ -1318,12 +1304,11 @@ pub fn op_class_pilotage_sensors(req: &Value) -> Value {
         };
 
         rev_sum += rev_pct;
-        if has_quiz {
-            if let Some(q_score) = quiz_best.or_else(|| (quiz_ans > 0).then_some(quiz_ans)) {
+        if has_quiz
+            && let Some(q_score) = quiz_best.or_else(|| (quiz_ans > 0).then_some(quiz_ans)) {
                 quiz_sum += q_score;
                 quiz_cnt += 1;
             }
-        }
 
         rows.push(json!({
             "studentId": sid,
@@ -1362,21 +1347,10 @@ pub fn op_class_pilotage_sensors(req: &Value) -> Value {
     });
 
     let total = rows.len();
-    let avg_rev = if total > 0 {
-        (rev_sum + (total as u64) / 2) / (total as u64)
-    } else {
-        0
-    };
-    let avg_quiz = if quiz_cnt > 0 {
-        Some((quiz_sum + quiz_cnt / 2) / quiz_cnt)
-    } else {
-        None
-    };
-    let validated_pct = if total > 0 {
-        ((validated_count * 100) + total / 2) / total
-    } else {
-        0
-    };
+    let total_u = total as u64;
+    let avg_rev = div_round(rev_sum, total_u).unwrap_or(0);
+    let avg_quiz = div_round(quiz_sum, quiz_cnt);
+    let validated_pct = div_round(validated_count as u64 * 100, total_u).unwrap_or(0);
 
     json!({
         "ok": true,

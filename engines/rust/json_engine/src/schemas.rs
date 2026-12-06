@@ -43,14 +43,13 @@ fn validate_media_field(media: &Value, path: &str, errors: &mut Vec<Value>, warn
         if item.get("src").and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(true) {
             push_err(errors, &format!("{p}.src"), "champ src d'image manquant".into());
         }
-        if let Some(pos) = item.get("position").and_then(Value::as_str) {
-            if !MEDIA_POSITIONS.contains(&pos) {
+        if let Some(pos) = item.get("position").and_then(Value::as_str)
+            && !MEDIA_POSITIONS.contains(&pos) {
                 warnings.push(json!({
                     "path": format!("{p}.position"),
                     "message": format!("position média « {pos} » non standard")
                 }));
             }
-        }
     }
 }
 

@@ -29,11 +29,10 @@ fn query_param<'a>(qs: &'a str, name: &str) -> Option<&'a str> {
         return None;
     }
     for pair in qs.split('&') {
-        if let Some((k, v)) = pair.split_once('=') {
-            if k == name && !v.is_empty() {
+        if let Some((k, v)) = pair.split_once('=')
+            && k == name && !v.is_empty() {
                 return Some(v);
             }
-        }
     }
     None
 }
@@ -89,11 +88,10 @@ pub fn resolve_parent_route(raw: &str) -> Option<String> {
                 return Some(format!("/eleve/{class_id}?tab=examens"));
             }
             ["eleve", class_id] => {
-                if let Some(tab) = query_param(qs, "tab") {
-                    if tab != "chapitres" {
+                if let Some(tab) = query_param(qs, "tab")
+                    && tab != "chapitres" {
                         return Some(format!("/eleve/{class_id}"));
                     }
-                }
                 return Some("/eleve".to_string());
             }
             _ => {}
@@ -158,11 +156,10 @@ pub fn build_student_href_for_path(data_path: &str, prefix: &str) -> String {
             return format!("{prefix}#/eleve/2eme-bac-sc-math?tab=concours");
         }
         // data/classes/:classId.json
-        if segs.len() == 3 && segs[1] == "classes" {
-            if let Some(cls) = segs[2].strip_suffix(".json") {
+        if segs.len() == 3 && segs[1] == "classes"
+            && let Some(cls) = segs[2].strip_suffix(".json") {
                 return format!("{prefix}#/eleve/{cls}");
             }
-        }
         if segs.len() >= 4 {
             let cls = segs[1];
             let sub = segs[2];

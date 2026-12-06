@@ -226,11 +226,10 @@ pub fn op_retention_plan(req: &Value) -> Value {
 
     let mut rows: Vec<(f64, Value)> = Vec::new();
     for key in keys {
-        if let Some(cid) = class_filter {
-            if !key.starts_with(&format!("{cid}::")) {
+        if let Some(cid) = class_filter
+            && !key.starts_with(&format!("{cid}::")) {
                 continue;
             }
-        }
         let reviews = reviews_for_chapter(rev.get(key), quiz.get(key), ex.get(key));
         let est = estimate(&reviews, now);
         if est.reviews == 0 {

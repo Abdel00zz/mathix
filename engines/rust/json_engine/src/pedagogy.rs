@@ -119,11 +119,10 @@ impl RevisionSignals {
         let mut blank_quality = BTreeMap::new();
         if let Some(bq) = obj.get("blankQuality").and_then(Value::as_object) {
             for (bid, qv) in bq {
-                if let Some(q) = qv.as_f64() {
-                    if q.is_finite() && q > 0.0 {
+                if let Some(q) = qv.as_f64()
+                    && q.is_finite() && q > 0.0 {
                         blank_quality.insert(bid.clone(), q.clamp(0.45, 1.0));
                     }
-                }
             }
         }
         let manual_done = obj
@@ -325,8 +324,7 @@ pub fn count_blanks_in_text(text: &str) -> usize {
             let rest = &text[i..];
             let mut matched_len = 0usize;
             for cmd in BLANK_CMDS {
-                if rest.starts_with(cmd) {
-                    let after = &rest[cmd.len()..];
+                if let Some(after) = rest.strip_prefix(cmd) {
                     let trimmed = after.trim_start();
                     if trimmed.starts_with('{') {
                         matched_len = cmd.len();
@@ -636,9 +634,7 @@ pub fn evaluate_revision_progress(
         signals.scroll_pct >= 95 && s_engage >= 0.65 && raw_score >= 94.0
     };
 
-    let computed_pct = if signals.manual_done {
-        100
-    } else if organic_complete {
+    let computed_pct = if signals.manual_done || organic_complete {
         100
     } else {
         // Plancher minimal de 3 % dès l'ouverture (évite l'ancien 15 % gratuit)
@@ -742,11 +738,10 @@ pub fn merge_signals_value(local: Option<&Value>, remote: Option<&Value>) -> Val
         (Some(x), None) => Some(x),
         (None, Some(y)) => Some(y),
         (None, None) => None,
-    } {
-        if let Some(m) = val.as_object_mut() {
+    }
+        && let Some(m) = val.as_object_mut() {
             m.insert("blanksTotal".into(), json!(bt));
         }
-    }
     val
 }
 

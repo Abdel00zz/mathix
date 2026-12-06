@@ -20,10 +20,10 @@ pub fn strip_problem_prefix(text: &str) -> String {
 
     if norm.starts_with("probleme") {
         // Avance après "probleme" ou "problemes" en indices UTF-8 exacts
-        let mut char_pos = 8usize;
-        if norm[8..].starts_with('s') {
-            char_pos = 9;
-        }
+        let char_pos = match norm.strip_prefix("probleme") {
+            Some(after) if after.starts_with('s') => 9,
+            _ => 8,
+        };
         if let Some(&(byte_idx, _)) = lower_chars.get(char_pos) {
             let mut tail = &s[byte_idx..];
             tail = tail.trim_start();
@@ -32,13 +32,8 @@ pub fn strip_problem_prefix(text: &str) -> String {
             let mut after_num = tail;
             let t_norm = norm_text(tail);
             if t_norm.starts_with("n°") || t_norm.starts_with("no") || t_norm.starts_with("n ") {
-                let skip_chars = if tail.starts_with("n°") || tail.starts_with("N°") {
-                    2
-                } else if t_norm.starts_with("no") {
-                    2
-                } else {
-                    1
-                };
+                // « n° » et « no » : deux caractères ; « n » seul : un.
+                let skip_chars = if t_norm.starts_with("n ") { 1 } else { 2 };
                 if let Some((b_off, _)) = tail.char_indices().nth(skip_chars) {
                     let after_n = tail[b_off..].trim_start();
                     let digits_end = after_n
@@ -74,11 +69,10 @@ pub fn strip_problem_prefix(text: &str) -> String {
             }
 
             // Séparateur obligatoire : — | – | - | :
-            if let Some(first_ch) = after_num.chars().next() {
-                if matches!(first_ch, '—' | '–' | '-' | ':') {
+            if let Some(first_ch) = after_num.chars().next()
+                && matches!(first_ch, '—' | '–' | '-' | ':') {
                     rest = after_num[first_ch.len_utf8()..].trim_start();
                 }
-            }
         }
     }
 
@@ -234,13 +228,11 @@ fn parse_attr_num(src_lower: &str, name: &str) -> Option<f64> {
                         .bytes()
                         .take_while(|b| b.is_ascii_digit() || *b == b'.')
                         .count();
-                    if num_end > 0 {
-                        if let Ok(v) = val_start[..num_end].parse::<f64>() {
-                            if v.is_finite() && v > 0.0 {
+                    if num_end > 0
+                        && let Ok(v) = val_start[..num_end].parse::<f64>()
+                            && v.is_finite() && v > 0.0 {
                                 return Some(v);
                             }
-                        }
-                    }
                 }
             }
         }
@@ -258,8 +250,8 @@ pub fn svg_intrinsic_size(source: &str) -> (f64, f64) {
         let after = lower[pos + 7..].trim_start();
         if let Some(after_eq) = after.strip_prefix('=') {
             let after_eq = after_eq.trim_start();
-            if let Some(&q) = after_eq.as_bytes().first() {
-                if q == b'"' || q == b'\'' {
+            if let Some(&q) = after_eq.as_bytes().first()
+                && (q == b'"' || q == b'\'') {
                     let inner = &after_eq[1..];
                     if let Some(end) = inner.find(q as char) {
                         let nums: Vec<f64> = inner[..end]
@@ -272,7 +264,6 @@ pub fn svg_intrinsic_size(source: &str) -> (f64, f64) {
                         }
                     }
                 }
-            }
         }
     }
     (1024.0, 768.0)

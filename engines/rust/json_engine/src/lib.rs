@@ -36,11 +36,12 @@ pub extern "C" fn process(ptr: *const u8, len: u32) {
 
 /// Point d'entrée JSON unique (`{"op": ..., "json": ...}`).
 pub fn dispatch(input: &str) -> String {
-    let parsed: Value = match serde_json::from_str(input) {
+    let mut parsed: Value = match serde_json::from_str(input) {
         Ok(v) => v,
         Err(e) => return json!({ "ok": false, "error": format!("entrée JSON invalide : {e}") }).to_string(),
     };
-    let op = parsed.get("op").and_then(Value::as_str).unwrap_or("");
+    let op_owned = parsed.get("op").and_then(Value::as_str).unwrap_or("").to_owned();
+    let op = op_owned.as_str();
     match op {
         "info" => return json!({ "ok": true, "engine": "json", "version": VERSION }).to_string(),
         "studio-slugify" => return studio::op_studio_slugify(&parsed).to_string(),
@@ -67,12 +68,14 @@ pub fn dispatch(input: &str) -> String {
         _ => {}
     }
 
-    let doc: Value = match parsed.get("json") {
-        Some(Value::String(s)) => match serde_json::from_str(s) {
+    // Le document est sorti de la requête (aucune copie profonde) : seules les
+    // opérations ci-dessous le lisent, et aucune ne relit `parsed["json"]`.
+    let doc: Value = match parsed.get_mut("json").map(Value::take) {
+        Some(Value::String(s)) => match serde_json::from_str(&s) {
             Ok(v) => v,
             Err(e) => return json!({ "ok": false, "error": format!("JSON du contenu invalide : {e}") }).to_string(),
         },
-        Some(v @ Value::Object(_)) => v.clone(),
+        Some(v @ Value::Object(_)) => v,
         _ => return json!({ "ok": false, "error": "champ « json » manquant" }).to_string(),
     };
     let name = parsed.get("name").and_then(Value::as_str).unwrap_or("(sans nom)");
@@ -99,6 +102,49 @@ pub fn dispatch(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fold_and_norm_keep_one_char_per_char() {
+        assert_eq!(helpers::norm_text("Équation DÉRIVÉE çà"), "equation derivee ca");
+        assert_eq!(helpers::norm_text("Cœur"), "cour");
+        assert_eq!(helpers::norm_text("plain ASCII"), "plain ascii");
+        let s = "Ïlôt Ñandú œuvre";
+        assert_eq!(helpers::norm_text(s).chars().count(), s.chars().count());
+    }
+
+    #[test]
+    fn count_inline_ignores_escaped_dollars_and_display() {
+        assert_eq!(helpers::count_inline(r"prix 5\$ et $x$ puis $$y$$ et $z$"), 2);
+        assert_eq!(helpers::count_inline("$a$ $b$"), 2);
+    }
+
+    #[test]
+    fn div_round_is_safe() {
+        assert_eq!(helpers::div_round(7, 2), Some(4));
+        assert_eq!(helpers::div_round(5, 0), None);
+        assert_eq!(helpers::div_round(u64::MAX, 4), None);
+    }
+
+    #[test]
+    fn strip_problem_prefix_variants() {
+        for (inp, out) in [
+            ("Problème n° 12 — Étude de f", "Étude de f"),
+            ("Problèmes 1.2 : Suites", "Suites"),
+            ("Problème no 3 - Limites", "Limites"),
+            ("Problème nombre complexe", "Problème nombre complexe"),
+            ("Étude simple", "Étude simple"),
+        ] {
+            assert_eq!(domain::strip_problem_prefix(inp), out, "{inp}");
+        }
+    }
+
+    #[test]
+    fn dispatch_accepts_object_and_string_documents() {
+        let a = dispatch(r#"{"op":"studio-detect","json":{"exercises":[]}}"#);
+        let b = dispatch(r#"{"op":"studio-detect","json":"{\"exercises\":[]}"}"#);
+        assert_eq!(a, b);
+        assert!(dispatch(r#"{"op":"studio-detect"}"#).contains("manquant"));
+    }
 
     #[test]
     fn excerpt_is_utf8_safe_on_french_accents() {

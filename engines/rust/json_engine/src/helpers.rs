@@ -40,11 +40,10 @@ pub fn require_array<'a>(
 }
 
 pub fn optional_str(doc: &Value, path: &str, errors: &mut Vec<Value>) {
-    if let Some(v) = doc.get(path) {
-        if !v.is_string() && !v.is_null() {
+    if let Some(v) = doc.get(path)
+        && !v.is_string() && !v.is_null() {
             push_err(errors, path, format!("« {path} » doit être une chaîne"));
         }
-    }
 }
 
 pub fn check_path_shape(path: &str, kind: &str, errors: &mut Vec<Value>) {
@@ -59,13 +58,18 @@ pub fn check_path_shape(path: &str, kind: &str, errors: &mut Vec<Value>) {
     }
 }
 
-/// Compte les paires `$…$` inline en ignorant les blocs `$$…$$`.
+/// Compte les paires `$…$` inline en ignorant les blocs `$$…$$`
+/// et les dollars échappés `\$` (comme le linter LaTeX du Studio).
 pub fn count_inline(content: &str) -> u32 {
     let mut count = 0u32;
     let mut in_display = false;
     let bytes = content.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
+        if bytes[i] == b'\\' {
+            i += 2;
+            continue;
+        }
         if bytes[i] == b'$' {
             if i + 1 < bytes.len() && bytes[i + 1] == b'$' {
                 in_display = !in_display;
@@ -81,26 +85,41 @@ pub fn count_inline(content: &str) -> u32 {
     count / 2
 }
 
-/// Normalise les accents français et la casse pour la recherche plein texte.
-pub fn norm_text(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for c in s.to_lowercase().chars() {
-        let mapped = match c {
-            'à' | 'â' | 'ä' => 'a',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'î' | 'ï' => 'i',
-            'ô' | 'ö' => 'o',
-            'ù' | 'û' | 'ü' => 'u',
-            'ç' => 'c',
-            'ñ' => 'n',
-            'œ' => 'o',
-            'æ' => 'a',
-            'ÿ' => 'y',
-            _ => c,
-        };
-        out.push(mapped);
+/// Division entière arrondie au plus proche ; `None` si le dénominateur est nul
+/// (ou en cas de dépassement), à la place des `if d > 0 { (n + d/2) / d }` épars.
+#[inline]
+pub fn div_round(num: u64, den: u64) -> Option<u64> {
+    num.checked_add(den / 2)?.checked_div(den)
+}
+
+/// Repli d'un caractère : minuscule sans diacritique, **un caractère pour un**
+/// (les positions restent alignées sur le texte d'origine, cf. [`excerpt`]).
+#[inline]
+pub fn fold_char(c: char) -> char {
+    if c.is_ascii() {
+        return c.to_ascii_lowercase();
     }
-    out
+    let c = c.to_lowercase().next().unwrap_or(c);
+    match c {
+        'à' | 'â' | 'ä' | 'á' | 'ã' | 'æ' => 'a',
+        'é' | 'è' | 'ê' | 'ë' => 'e',
+        'î' | 'ï' | 'í' | 'ì' => 'i',
+        'ô' | 'ö' | 'ó' | 'ò' | 'õ' | 'œ' => 'o',
+        'ù' | 'û' | 'ü' | 'ú' => 'u',
+        'ç' => 'c',
+        'ñ' => 'n',
+        'ÿ' => 'y',
+        _ => c,
+    }
+}
+
+/// Normalise les accents français et la casse pour la recherche plein texte.
+/// Un seul passage, sans chaîne intermédiaire en minuscules.
+pub fn norm_text(s: &str) -> String {
+    if s.is_ascii() {
+        return s.to_ascii_lowercase();
+    }
+    s.chars().map(fold_char).collect()
 }
 
 /// Extrait un aperçu autour de `query` en respectant strictement les frontières UTF-8.
@@ -109,11 +128,9 @@ pub fn excerpt(content: &str, query: &str, radius_chars: usize) -> String {
     if chars.is_empty() {
         return String::new();
     }
-    let norm_chars: Vec<char> = chars
-        .iter()
-        .map(|&c| norm_text(&c.to_string()).chars().next().unwrap_or(c))
-        .collect();
-    let q_chars: Vec<char> = norm_text(query).chars().collect();
+    // Repli caractère par caractère : aucune allocation par caractère.
+    let norm_chars: Vec<char> = chars.iter().map(|&c| fold_char(c)).collect();
+    let q_chars: Vec<char> = query.chars().map(fold_char).collect();
 
     let match_pos = if q_chars.is_empty() || q_chars.len() > norm_chars.len() {
         None
