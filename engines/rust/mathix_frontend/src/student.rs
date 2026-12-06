@@ -1628,14 +1628,9 @@ impl App {
             Action::ExamFilter => {
                 let filter = data["filter"].as_str().unwrap_or("").to_string();
                 self.dash_state.exam_filter = filter.clone();
-                if filter != "year" {
-                    self.dash_state.exam_year.clear();
-                }
+                // Session, période et statut restent actifs d'une vue à l'autre.
                 if filter != "themes" {
                     self.dash_state.exam_theme.clear();
-                }
-                if filter == "simulations" {
-                    self.dash_state.exam_session.clear();
                 }
                 if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
                     for f in ["", "year", "themes", "simulations"] {
@@ -1647,7 +1642,7 @@ impl App {
                         }));
                     }
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let sub_html = render_exams_subbar(exams.as_ref(), &self.data_cache, &self.dash_state);
+                    let sub_html = render_exams_subbar(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                     let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": sub_html }));
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
@@ -1679,6 +1674,32 @@ impl App {
                     }
                     let html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": html }));
+                    effs.push(json!({ "type": "sync-pill" }));
+                }
+            }
+            Action::ExamSession | Action::ExamPeriod | Action::ExamLevel | Action::ExamStatus | Action::ExamReset => {
+                let ds = &mut self.dash_state;
+                let toggle = |slot: &mut String, v: &str| {
+                    if slot == v { slot.clear() } else { *slot = v.to_string() }
+                };
+                match action {
+                    Action::ExamSession => toggle(&mut ds.exam_session, data["session"].as_str().unwrap_or("")),
+                    Action::ExamPeriod => toggle(&mut ds.exam_year, data["period"].as_str().unwrap_or("")),
+                    Action::ExamLevel => toggle(&mut ds.exam_level, data["level"].as_str().unwrap_or("")),
+                    Action::ExamStatus => toggle(&mut ds.exam_status, data["status"].as_str().unwrap_or("")),
+                    _ => {
+                        ds.exam_session.clear();
+                        ds.exam_year.clear();
+                        ds.exam_level.clear();
+                        ds.exam_status.clear();
+                    }
+                }
+                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
+                    let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
+                    let sub_html = render_exams_subbar(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
+                    let res_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
+                    effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": sub_html }));
+                    effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
                     effs.push(json!({ "type": "sync-pill" }));
                 }
             }

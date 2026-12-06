@@ -832,18 +832,12 @@ fn examens_unboxed_clean_rows_and_filters() {
     assert!(!html.contains(r#"data-filter="year""#), "the Années view duplicated Sujets");
     assert!(html.contains(&format!(r#"{} data-filter="themes""#, data_action(Action::ExamFilter))));
     assert!(html.contains(&format!(r#"{} data-filter="simulations""#, data_action(Action::ExamFilter))));
-    // Une carte par année, une case par session (normale puis rattrapage), sans « Session » répété.
-    assert!(html.contains(r#"class="ann-grid""#));
+    // Une ligne par année, une case par session (normale puis rattrapage), sans « Session » répété.
     assert_eq!(html.matches(r#"class="idx-yr">2024</span>"#).count(), 1);
     let n = html.find(">Normale<").expect("normale cell");
     let r = html.find(">Rattrapage<").expect("rattrapage cell");
     assert!(n < r, "normale before rattrapage");
-    // Sujet chargé : on compte ses exercices réels, une pastille par exercice.
-    assert!(html.contains("2 ex.") && html.contains("1 ex."), "{html}");
-    assert!(html.contains(r#"class="dx-dots""#));
-    // Bandeau de synthèse : rien d'entamé → proposer le sujet le plus récent, session normale.
-    assert!(html.contains(r#"class="dx-pulse""#));
-    assert!(html.contains("Commencer") && html.contains("2024 · Normale"));
+    assert!(html.contains("5 ex.") && html.contains("4 ex."));
     assert!(!html.contains(r#"class="it""#), "Examens must not render boxed .it cards");
     assert!(!html.contains(r#"class="tg "#), "Examens must not render .tg badge boxes");
     assert!(!html.contains(r#"type="search""#), "Examens must have zero search inputs");
@@ -857,8 +851,7 @@ fn examens_unboxed_clean_rows_and_filters() {
     let th_filt = app.handle("event", &json!({ "action": "exam-theme", "data": { "theme": "arithmetique" }, "now": 1500 }));
     let th_html = th_filt["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
     // Une ligne par exercice du thème : ni titre ni barème, lien direct vers l'exercice.
-    assert!(th_html.contains(r#"class="ex-tile""#));
-    assert!(th_html.contains(r#"<span class="ex-tile__s">Normale</span>"#));
+    assert!(th_html.contains("Normale<span class=\"idx-sub\"> · Exercice 1"));
     assert!(th_html.contains("Exercice 1"));
     assert!(!th_html.contains("Arithmétique dans Z"), "exercise title must not be listed");
     assert!(!th_html.contains("Exercice 2"), "off-theme exercise must not be listed");
@@ -975,13 +968,11 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     assert!(html.contains(&format!(r#"class="cc-school-tab" {} data-school="ensa" aria-selected="true">ENSA</button>"#, data_action(Action::ConcSchool))));
     assert!(html.contains(&format!(r#"class="cc-school-tab" {} data-school="ensam" aria-selected="false">ENSAM</button>"#, data_action(Action::ConcSchool))));
     assert!(html.contains(&format!(r#"class="cc-school-tab" {} data-school="medecine" aria-selected="false">Médecine</button>"#, data_action(Action::ConcSchool))));
-    // Plus de filtre de mode : simulation, thèmes et annales sont visibles d'un coup d'œil.
-    assert!(!html.contains(&format!(r#"{} data-kind="#, data_action(Action::ConcKind))));
-    assert!(html.contains(r#"class="cc-hero""#) && html.contains("Simulation complète"));
+    assert!(html.contains(&format!(r#"{} data-kind="simulation""#, data_action(Action::ConcKind))));
+    assert!(html.contains("Simulation complète"));
     assert!(html.contains("30 q."));
-    assert!(html.contains("22 min 30 s"), "30 q. × 45 s");
-    assert!(html.contains("Pas encore tentée"));
-    assert!(html.contains(r#"aria-label="Session 2025, 20 questions""#));
+    assert!(html.contains(r#"<span class="idx-yr">2025</span>"#));
+    assert!(!html.contains(">Session 2025<"), "no repeated « Session » label");
     assert!(html.contains("29 q."), "Probabilités must keep its min(29, 30) count");
     assert!(html.contains("Algèbre &amp; Géométrie"));
     assert!(!html.contains(r#"class="it""#), "Concours must not render boxed .it cards");
@@ -992,15 +983,14 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     let med_html = med_patch["html"].as_str().unwrap();
     assert!(med_html.contains("Simulation complète"));
     assert!(med_html.contains("20 q."));
-    assert!(med_html.contains(r#"<span class="cc-year__y">2016</span>"#));
-    assert!(med_html.contains(r#"<span class="cc-year__p">Rabat</span>"#));
+    assert!(med_html.contains(r#"<span class="idx-yr">2016</span>"#) && med_html.contains(">Rabat<"));
     assert!(!med_html.contains("Session 2015"), "0-question annales must be filtered out");
     assert!(med_html.contains("Nombres complexes"));
 
     // Filter by kind "annales"
     let ann = app.handle("event", &json!({ "action": "conc-kind", "data": { "kind": "annales" }, "now": 2500 }));
     let ann_html = ann["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#conc-results").unwrap()["html"].as_str().unwrap();
-    assert!(ann_html.contains("Session 2016 · Rabat"));
+    assert!(ann_html.contains(">Rabat<"));
     assert!(!ann_html.contains("Simulation complète"));
     assert!(!ann_html.contains("Nombres complexes"));
 
@@ -1008,7 +998,7 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     let sim = app.handle("event", &json!({ "action": "conc-kind", "data": { "kind": "simulation" }, "now": 3000 }));
     let sim_html = sim["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#conc-results").unwrap()["html"].as_str().unwrap();
     assert!(sim_html.contains("Simulation complète"));
-    assert!(!sim_html.contains("Session 2016 · Rabat"));
+    assert!(!sim_html.contains(">Rabat<"));
 
     // Route::Concours parses explicit path & thematic bank routes
     let route = parse_route("#/eleve/2eme-bac-sc-math/concours/medecine?mode=simulation&path=data%2Fconcours%2Fmedecine%2Fmed_rabat_2016.json", false, None, false);

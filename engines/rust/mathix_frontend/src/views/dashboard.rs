@@ -21,6 +21,8 @@ pub struct DashboardState {
     pub exam_year: String,
     pub exam_session: String, // "" | "normale" | "rattrapage"
     pub exam_theme: String,
+    pub exam_level: String,  // "" | "1" | "2" | "3" (simulations)
+    pub exam_status: String, // "" | "todo" | "started" | "done"
     // Olympiades smart facets (no search bar)
     pub oly_scope: String, // "" | "national" | "international" | ...
     pub oly_year: String,  // "" | "2025" | ...
@@ -764,152 +766,7 @@ fn render_learn_tab(
     )
 }
 
-/* ═══════════════════════════ BRIQUES COMMUNES (SYNTHÈSE · PROCHAINE ÉTAPE) ═══════════════════════════ */
-
-/// L'action suivante proposée à l'élève dans le bandeau de synthèse.
-struct NextStep {
-    kicker: &'static str,
-    title: String,
-    href: String,
-}
-
-/// Bandeau de synthèse d'un onglet : anneau de progression, chiffre clé, détail et,
-/// à droite, la prochaine étape (reprendre ou commencer). Un seul coup d'œil suffit
-/// pour savoir où l'on en est et quoi faire maintenant.
-fn pulse_strip(pct: u64, value: &str, label: &str, detail: &str, next: Option<NextStep>) -> String {
-    let pct = pct.min(100);
-    let next_html = next
-        .map(|n| {
-            format!(
-                r##"<a class="dx-next" href="{href}">
-                  <span class="dx-next__txt"><span class="dx-next__k">{k}</span><span class="dx-next__t">{t}</span></span>
-                  <span class="dx-next__go" aria-hidden="true">{chev}</span>
-                </a>"##,
-                href = n.href,
-                k = n.kicker,
-                t = n.title,
-                chev = icon("chevron-right", 15, ""),
-            )
-        })
-        .unwrap_or_default();
-    format!(
-        r##"<div class="dx-pulse">
-          <span class="dx-ring" style="--p:{pct}" role="img" aria-label="{pct} % accompli"><b>{pct}<small>%</small></b></span>
-          <div class="dx-pulse__txt">
-            <span class="dx-pulse__v">{value}<span class="dx-pulse__l"> {label}</span></span>
-            <span class="dx-pulse__d">{detail}</span>
-          </div>
-          {next_html}
-        </div>"##
-    )
-}
-
-/// Pastilles de progression : une par exercice (pleine = validé, demi = entamé).
-fn progress_dots(marks: &[Mark]) -> String {
-    if marks.is_empty() {
-        return String::new();
-    }
-    let dots: String = marks
-        .iter()
-        .map(|m| match m {
-            Mark::Done => r##"<i class="on"></i>"##,
-            Mark::Started => r##"<i class="mid"></i>"##,
-            Mark::Todo => "<i></i>",
-        })
-        .collect();
-    format!(r##"<span class="dx-dots" aria-hidden="true">{dots}</span>"##)
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum Mark {
-    Todo,
-    Started,
-    Done,
-}
-
-/// État d'un exercice d'examen dans la progression de l'élève, avec son dernier accès.
-fn exam_exercise_mark(class_id: &str, exam_id: &str, ex_id: &str, store: &Store) -> (Mark, u64) {
-    match store.get_exercise(class_id, &format!("exam-{exam_id}"), ex_id) {
-        Some(rec) => {
-            let last = rec.get("lastActiveAt").and_then(Value::as_u64).unwrap_or(0);
-            if rec.get("evaluated").and_then(Value::as_str).is_some() {
-                (Mark::Done, last)
-            } else {
-                (Mark::Started, last)
-            }
-        }
-        None => (Mark::Todo, 0),
-    }
-}
-
-/// Progression d'un sujet d'examen : une marque par exercice et le dernier accès.
-/// Sujet pas encore chargé : autant de marques vides que d'exercices annoncés.
-struct ExamProgress {
-    marks: Vec<Mark>,
-    last: u64,
-}
-
-impl ExamProgress {
-    fn done(&self) -> usize {
-        self.marks.iter().filter(|m| **m == Mark::Done).count()
-    }
-    fn touched(&self) -> bool {
-        self.marks.iter().any(|m| *m != Mark::Todo)
-    }
-    fn total(&self) -> usize {
-        self.marks.len()
-    }
-}
-
-fn exam_progress(class_id: &str, ex: &Value, exam_docs: &BTreeMap<String, Value>, store: &Store) -> ExamProgress {
-    let path = ex.get("path").and_then(Value::as_str).unwrap_or("");
-    let announced = ex.get("exerciseCount").and_then(Value::as_u64).unwrap_or(0) as usize;
-    let Some(doc) = exam_docs.get(canonical_doc_key(path)) else {
-        return ExamProgress { marks: vec![Mark::Todo; announced], last: 0 };
-    };
-    let eid = doc.get("id").and_then(Value::as_str).unwrap_or("exam");
-    let mut marks = Vec::new();
-    let mut last = 0u64;
-    if let Some(exs) = doc.get("exercises").and_then(Value::as_array) {
-        for (k, e) in exs.iter().enumerate() {
-            let id = e.get("id").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("ex{}", k + 1));
-            let (m, t) = exam_exercise_mark(class_id, eid, &id, store);
-            marks.push(m);
-            last = last.max(t);
-        }
-    }
-    if marks.is_empty() {
-        marks = vec![Mark::Todo; announced];
-    }
-    ExamProgress { marks, last }
-}
-
-fn plural(n: usize, one: &str, many: &str) -> String {
-    format!("{n} {}", if n > 1 { many } else { one })
-}
-
 /* ═══════════════════════════ PROBLÈMES (SMART FACET DOCK) ═══════════════════════════ */
-
-fn clean_problem_subtitle(raw: &str) -> String {
-    let s = raw.trim();
-    if s.is_empty() {
-        return String::new();
-    }
-    let lower = s.to_lowercase();
-    if lower.starts_with("problème") || lower.starts_with("probleme") {
-        if let Some(pos) = s.find("—").or_else(|| s.find("–")).or_else(|| s.find(" - ")) {
-            let sep_len = if s[pos..].starts_with("—") {
-                "—".len()
-            } else if s[pos..].starts_with("–") {
-                "–".len()
-            } else {
-                3
-            };
-            return s[pos + sep_len..].trim().to_string();
-        }
-    }
-    s.to_string()
-}
 
 fn norm_difficulty(raw: &str) -> &'static str {
     let l = raw.trim().to_lowercase();
@@ -1046,11 +903,22 @@ pub fn render_problems_view(
             }
         }
         if any_started {
-            lens_btns.push_str(&format!(
-                r##"<button type="button" class="ef-btn" {act_pst} data-status="unread" aria-pressed="{sel}">Non lus</button>"##,
-                act_pst = data_action(Action::ProbStatus),
-                sel = st.prob_status == "unread",
-            ));
+            let act_pst = data_action(Action::ProbStatus);
+            for (code, lbl) in [("unread", "Non lus"), ("started", "Commencés")] {
+                let cnt = list
+                    .iter()
+                    .filter(|p| {
+                        let ok_t = st.prob_theme.is_empty()
+                            || p.get("theme").and_then(Value::as_str).unwrap_or("") == st.prob_theme;
+                        let pct = store.revision_pct(class_id, "problemes", Some(p.get("path").and_then(Value::as_str).unwrap_or("")));
+                        ok_t && ((code == "unread") == (pct == 0))
+                    })
+                    .count();
+                lens_btns.push_str(&format!(
+                    r##"<button type="button" class="ef-btn" {act_pst} data-status="{code}" aria-pressed="{sel}">{lbl} <em class="flt-cnt">{cnt}</em></button>"##,
+                    sel = st.prob_status == code,
+                ));
+            }
         }
     }
 
@@ -1128,79 +996,7 @@ pub fn render_problems_view(
     } else {
         format!(r##"<div class="flt-dock">{top_row}{rail}</div>"##)
     };
-    let pulse = problems_pulse(class_id, &list, store);
-    format!(r##"{pulse}{dock}<div id="prob-results">{results_html}</div>"##)
-}
-
-fn problem_clean_title(p: &Value) -> String {
-    let raw_title = p.get("title").and_then(Value::as_str).unwrap_or("");
-    let stripped = json_engine::domain::op_problem_strip_prefix(&json!({ "title": raw_title }));
-    stripped.get("title").and_then(Value::as_str).unwrap_or(raw_title).to_string()
-}
-
-/// Synthèse des problèmes : combien explorés, combien terminés, et lequel ouvrir maintenant
-/// (le problème en cours le plus avancé, sinon un problème facile encore jamais ouvert).
-fn problems_pulse(class_id: &str, list: &[Value], store: &Store) -> String {
-    let total = list.len();
-    if total == 0 {
-        return String::new();
-    }
-    let pct_of = |p: &Value| store.revision_pct(class_id, "problemes", Some(p.get("path").and_then(Value::as_str).unwrap_or("")));
-    let mut started = 0usize;
-    let mut finished = 0usize;
-    let mut sum = 0u64;
-    let mut best_open: Option<(&Value, u64)> = None;
-    for p in list {
-        let pct = pct_of(p).min(100);
-        sum += pct;
-        if pct > 0 {
-            started += 1;
-        }
-        if pct >= 100 {
-            finished += 1;
-        } else if pct > 0 && best_open.map(|(_, b)| pct > b).unwrap_or(true) {
-            best_open = Some((p, pct));
-        }
-    }
-    let href_of = |p: &Value| {
-        format!(
-            "#/eleve/{}/revision/problemes/{}",
-            esc_attr(class_id),
-            esc_attr(p.get("path").and_then(Value::as_str).unwrap_or(""))
-        )
-    };
-    let next = if let Some((p, pct)) = best_open {
-        Some(NextStep {
-            kicker: "Reprendre",
-            title: format!("{} <em>· {pct}&nbsp;%</em>", render_inline_title(&problem_clean_title(p))),
-            href: href_of(p),
-        })
-    } else {
-        let unread = |want: &str| {
-            list.iter().find(|p| {
-                pct_of(p) == 0
-                    && (want.is_empty() || norm_difficulty(p.get("difficulty").and_then(Value::as_str).unwrap_or("")) == want)
-            })
-        };
-        unread("facile").or_else(|| unread("moyen")).or_else(|| unread("")).map(|p| NextStep {
-            kicker: if started == 0 { "Pour commencer" } else { "À découvrir" },
-            title: render_inline_title(&problem_clean_title(p)),
-            href: href_of(p),
-        })
-    };
-    let detail = if started == 0 {
-        "Des situations concrètes, du plus abordable au plus exigeant.".to_string()
-    } else {
-        let in_progress = started - finished;
-        format!("{} · {}", plural(finished, "terminé", "terminés"), plural(in_progress, "en cours", "en cours"))
-    };
-    pulse_strip(
-        sum / total as u64,
-        &format!("{started}<small>/{total}</small>"),
-        "problèmes explorés",
-        &detail,
-        next,
-    )
+    format!(r##"{dock}<div id="prob-results">{results_html}</div>"##)
 }
 
 fn render_problems_tab(class_id: &str, problems_doc: Option<&Value>, st: &DashboardState, store: &Store) -> String {
@@ -1219,14 +1015,11 @@ fn render_problems_results_counted(
         .cloned()
         .unwrap_or_default();
     let mut theme_labels: BTreeMap<String, String> = BTreeMap::new();
-    // Une teinte stable par thème : l'œil regroupe les cartes sans lire l'étiquette.
-    let mut theme_hues: BTreeMap<String, u32> = BTreeMap::new();
     if let Some(arr) = problems_doc.and_then(|d| d.get("themes")).and_then(Value::as_array) {
-        for (i, t) in arr.iter().enumerate() {
+        for t in arr {
             if let Some(id) = t.get("id").and_then(Value::as_str) {
                 let name = t.get("name").and_then(Value::as_str).unwrap_or(id);
                 theme_labels.insert(id.to_string(), name.to_string());
-                theme_hues.insert(id.to_string(), (252 + i as u32 * 47) % 360);
             }
         }
     }
@@ -1234,11 +1027,11 @@ fn render_problems_results_counted(
     let mut rows = String::new();
     let mut shown = 0usize;
     for p in &list {
-        let clean_title = problem_clean_title(p);
+        let raw_title = p.get("title").and_then(Value::as_str).unwrap_or("");
+        let stripped = json_engine::domain::op_problem_strip_prefix(&json!({ "title": raw_title }));
+        let clean_title = stripped.get("title").and_then(Value::as_str).unwrap_or(raw_title);
         let theme_id = p.get("theme").and_then(Value::as_str).unwrap_or("");
         let theme_name = theme_labels.get(theme_id).map(|s| s.as_str()).unwrap_or(theme_id);
-        let raw_sub = p.get("subtitle").and_then(Value::as_str).unwrap_or("");
-        let clean_sub = clean_problem_subtitle(raw_sub);
         let diff_code = norm_difficulty(p.get("difficulty").and_then(Value::as_str).unwrap_or(""));
         let path = p.get("path").and_then(Value::as_str).unwrap_or("");
         let pct = store.revision_pct(class_id, "problemes", Some(path));
@@ -1257,56 +1050,35 @@ fn render_problems_results_counted(
         }
         shown += 1;
 
-        let sub_html = if !clean_sub.is_empty() && clean_sub.to_lowercase() != theme_name.to_lowercase() {
-            format!(r##"<span class="pb-card__s">{}</span>"##, render_inline_title(&clean_sub))
+        let mut meta_parts: Vec<String> = Vec::new();
+        if !theme_name.is_empty() {
+            meta_parts.push(esc(theme_name));
+        }
+        if !diff_code.is_empty() {
+            meta_parts.push(diff_display(diff_code).to_string());
+        }
+        if pct > 0 {
+            meta_parts.push(format!("{pct}&nbsp;%"));
+        }
+        let sub_html = if !meta_parts.is_empty() {
+            format!(r##"<span class="clean-it__s">{}</span>"##, meta_parts.join(" · "))
         } else {
             String::new()
-        };
-        let level = match diff_code {
-            "facile" => 1,
-            "moyen" => 2,
-            "difficile" => 3,
-            _ => 0,
-        };
-        let diff_html = if level > 0 {
-            let bars: String = (1..=3).map(|i| if i <= level { r##"<i class="on"></i>"## } else { "<i></i>" }).collect();
-            format!(
-                r##"<span class="pb-diff" data-lv="{level}"><span class="pb-diff__bars" aria-hidden="true">{bars}</span>{lbl}</span>"##,
-                lbl = diff_display(diff_code),
-            )
-        } else {
-            String::new()
-        };
-        let (state_cls, prog_html) = if pct >= 100 {
-            (" is-done", format!(r##"<span class="pb-prog is-done">{} Terminé</span>"##, icon("check", 12, "")))
-        } else if pct > 0 {
-            (
-                " is-started",
-                format!(
-                    r##"<span class="pb-prog"><span class="pb-prog__bar"><i style="width:{pct}%"></i></span>{pct}&nbsp;%</span>"##
-                ),
-            )
-        } else {
-            ("", String::new())
-        };
-        let hue = theme_hues.get(theme_id).copied().unwrap_or(252);
-        let kicker = if theme_name.is_empty() {
-            String::new()
-        } else {
-            format!(r##"<span class="pb-card__k">{}</span>"##, esc(theme_name))
         };
         rows.push_str(&format!(
             r##"<li>
-              <a class="pb-card{state_cls}" style="--h:{hue}" href="#/eleve/{cid}/revision/problemes/{path_attr}">
-                {kicker}
-                <span class="pb-card__t">{title_html}</span>
-                {sub_html}
-                <span class="pb-card__f">{diff_html}{prog_html}</span>
+              <a class="clean-it" href="#/eleve/{cid}/revision/problemes/{path_attr}">
+                <div class="clean-it__main">
+                  <span class="clean-it__t">{title_html}</span>
+                  {sub_html}
+                </div>
+                <span class="clean-it__ch">{chev}</span>
               </a>
             </li>"##,
             cid = esc_attr(class_id),
             path_attr = esc_attr(path),
-            title_html = render_inline_title(&clean_title),
+            title_html = render_inline_title(clean_title),
+            chev = icon("chevron-right", 14, ""),
         ));
     }
 
@@ -1316,7 +1088,7 @@ fn render_problems_results_counted(
             act = data_action(Action::ProbReset),
         )
     } else {
-        format!(r##"<ul class="pb-grid">{rows}</ul>"##)
+        format!(r##"<ul class="clean-lst">{rows}</ul>"##)
     };
     (html, shown)
 }
@@ -1464,6 +1236,7 @@ fn render_simulations_list(
     class_id: &str,
     exams_doc: Option<&Value>,
     exam_docs: &BTreeMap<String, Value>,
+    st: &DashboardState,
     store: &Store,
 ) -> String {
     let Some(sims) = crate::views::simulation::build_simulations(exams_doc, exam_docs) else {
@@ -1472,69 +1245,55 @@ fn render_simulations_list(
     if sims.is_empty() {
         return r##"<div class="empty"><div>Pas assez de sujets pour composer une simulation.</div></div>"##.into();
     }
-    let mut cols = String::new();
+    // Les étoiles portent le niveau : ni titre de section ni texte d'introduction.
+    let mut rows = String::new();
     for level in 1u8..=3 {
-        let mut rows = String::new();
+        if !st.exam_level.is_empty() && st.exam_level != level.to_string() {
+            continue;
+        }
         for sim in sims.iter().filter(|s| s.level == level) {
-            let marks: Vec<Mark> = sim
+            let n = sim.exercises.len();
+            let done = sim
                 .exercises
                 .iter()
-                .map(|e| exam_exercise_mark(class_id, &sim.id, e.get("id").and_then(Value::as_str).unwrap_or(""), store).0)
-                .collect();
-            let n = marks.len();
-            let done = marks.iter().filter(|m| **m == Mark::Done).count();
-            let (state_cls, status) = if n > 0 && done >= n {
-                (" is-done", format!(r##"<span class="sim-row__st is-done">{} Terminé</span>"##, icon("check", 12, "")))
-            } else if marks.iter().any(|m| *m != Mark::Todo) {
-                (" is-started", format!(r##"<span class="sim-row__st is-started">{done}/{n}</span>"##))
+                .filter(|e| {
+                    let id = e.get("id").and_then(Value::as_str).unwrap_or("");
+                    store
+                        .get_exercise(class_id, &format!("exam-{}", sim.id), id)
+                        .and_then(|s| s["evaluated"].as_str())
+                        .is_some()
+                })
+                .count();
+            let status = if done >= n {
+                r##"<span class="idx-meta is-done">Terminé</span>"##.to_string()
+            } else if done > 0 {
+                format!(r##"<span class="idx-meta is-started">{done}/{n}</span>"##)
             } else {
-                ("", String::new())
+                String::new()
             };
-            let pts = if sim.points.fract() == 0.0 {
-                format!("{}", sim.points as i64)
-            } else {
-                format!("{:.2}", sim.points).trim_end_matches('0').to_string()
-            };
+            let stars: String = (1..=3u8).map(|i| if i <= sim.stars { '★' } else { '☆' }).collect();
+            let pts = if sim.points.fract() == 0.0 { format!("{}", sim.points as i64) } else { format!("{:.2}", sim.points).trim_end_matches('0').to_string() };
             rows.push_str(&format!(
                 r##"<li>
-                  <a class="sim-row{state_cls}" href="#/eleve/{cid}/examen/{p}" title="Difficulté {st}/3">
-                    <span class="sim-row__t">Épreuve {num}</span>
-                    <span class="sim-row__m">{n} ex. · {pts} pts</span>
-                    {dots}
+                  <a class="clean-it idx-row" href="#/eleve/{cid}/examen/{p}">
+                    <span class="idx-stars" title="Difficulté {st}/3" aria-label="Difficulté {st} sur 3">{stars}</span>
+                    <span class="clean-it__t">Épreuve {num}<span class="idx-sub"> · {n} ex. · {pts} pts</span></span>
                     {status}
+                    <span class="clean-it__ch">{chev}</span>
                   </a>
                 </li>"##,
                 cid = esc_attr(class_id),
                 p = esc_attr(&crate::views::simulation::simulation_path(class_id, &sim.id)),
                 st = sim.stars,
                 num = sim.number,
-                dots = progress_dots(&marks),
+                chev = icon("chevron-right", 14, ""),
             ));
         }
-        if rows.is_empty() {
-            continue;
-        }
-        let (hd, desc) = match level {
-            1 => ("Abordable", "Pour s’échauffer et prendre ses repères."),
-            2 => ("Standard", "Le niveau d’un sujet de bac ordinaire."),
-            _ => ("Exigeant", "Pour viser la mention et les grandes écoles."),
-        };
-        let stars: String = (1..=3u8).map(|i| if i <= level { '★' } else { '☆' }).collect();
-        cols.push_str(&format!(
-            r##"<section class="sim-col" data-lv="{level}">
-              <header class="sim-col__hd">
-                <span class="sim-col__stars" aria-label="Niveau {level} sur 3">{stars}</span>
-                <h3 class="sim-col__t">{hd}</h3>
-                <p class="sim-col__d">{desc}</p>
-              </header>
-              <ul class="sim-col__lst">{rows}</ul>
-            </section>"##
-        ));
     }
-    format!(
-        r##"<p class="flt-note">Épreuves complètes composées d’exercices de bac — un par thème principal — et chronométrées comme le jour J.</p>
-        <div class="sim-cols">{cols}</div>"##
-    )
+    if rows.is_empty() {
+        return r##"<div class="empty"><div>Aucune épreuve pour ce niveau.</div></div>"##.into();
+    }
+    format!(r##"<ul class="clean-lst">{rows}</ul>"##)
 }
 
 /// Annales regroupées par année : une ligne par année, une case par session, avec la
@@ -1553,127 +1312,40 @@ fn render_annales_grid(
             None => years.push((y, vec![ex])),
         }
     }
-    let mut cards = String::new();
+    let mut rows = String::new();
     for (y, mut exams) in years {
         // Ordre de l'année scolaire : normale avant rattrapage.
         exams.reverse();
         let mut cells = String::new();
-        let mut year_done = true;
         for ex in exams {
             let path = ex.get("path").and_then(Value::as_str).unwrap_or("");
-            let prog = exam_progress(class_id, ex, exam_docs, store);
-            let (total, done) = (prog.total(), prog.done());
-            let (meta, state_cls) = if total > 0 && done >= total {
+            let (done, total, touched) = exam_done_total(class_id, ex, exam_docs, store);
+            let (meta, meta_cls) = if total > 0 && done >= total {
                 ("Terminé".to_string(), " is-done")
-            } else if prog.touched() {
+            } else if touched {
                 (format!("{done}/{total}"), " is-started")
             } else if total > 0 {
                 (format!("{total} ex."), "")
             } else {
                 (String::new(), "")
             };
-            if state_cls != " is-done" {
-                year_done = false;
-            }
             cells.push_str(&format!(
-                r##"<a class="ann-cell{state_cls}" href="#/eleve/{cid}/examen/{p}">
+                r##"<a class="ann-cell" href="#/eleve/{cid}/examen/{p}">
                   <span class="ann-cell__t">{t}</span>
-                  <span class="ann-cell__m">{m}</span>
-                  {dots}
+                  <span class="ann-cell__m{meta_cls}">{m}</span>
                 </a>"##,
                 cid = esc_attr(class_id),
                 p = esc_attr(path),
                 t = esc(&short_session(&exam_session_label(ex))),
                 m = esc(&meta),
-                dots = progress_dots(&prog.marks),
             ));
         }
         let yr = if y > 0 { y.to_string() } else { String::new() };
-        let done_badge = if year_done { icon("circle-check", 14, "ann-card__ok") } else { String::new() };
-        cards.push_str(&format!(
-            r##"<li class="ann-card{dcls}"><span class="ann-card__hd"><span class="idx-yr">{yr}</span>{done_badge}</span><div class="ann-cells">{cells}</div></li>"##,
-            dcls = if year_done { " is-done" } else { "" },
+        rows.push_str(&format!(
+            r##"<li class="ann-row"><span class="idx-yr">{yr}</span><div class="ann-cells">{cells}</div></li>"##
         ));
     }
-    format!(r##"<ul class="ann-grid">{cards}</ul>"##)
-}
-
-pub fn render_exams_pulse(
-    class_id: &str,
-    exams_doc: Option<&Value>,
-    exam_docs: &BTreeMap<String, Value>,
-    store: &Store,
-) -> String {
-    exams_pulse(class_id, &sorted_exams_list(exams_doc), exam_docs, store)
-}
-
-/// Synthèse des examens : sujets entamés, exercices validés et sujet à ouvrir maintenant
-/// (le dernier sujet travaillé s'il n'est pas fini, sinon le plus récent jamais ouvert).
-fn exams_pulse(class_id: &str, list: &[Value], exam_docs: &BTreeMap<String, Value>, store: &Store) -> String {
-    if list.is_empty() {
-        return String::new();
-    }
-    let mut ex_total = 0usize;
-    let mut ex_done = 0usize;
-    let mut started = 0usize;
-    let mut finished = 0usize;
-    let mut resume: Option<(&Value, u64, usize, usize)> = None;
-    let mut fresh: Option<&Value> = None;
-    for ex in list {
-        let prog = exam_progress(class_id, ex, exam_docs, store);
-        let (total, done) = (prog.total(), prog.done());
-        ex_total += total;
-        ex_done += done;
-        if prog.touched() {
-            started += 1;
-        }
-        let complete = total > 0 && done >= total;
-        if complete {
-            finished += 1;
-        } else if prog.touched() {
-            if resume.map(|(_, l, _, _)| prog.last > l).unwrap_or(true) {
-                resume = Some((ex, prog.last, done, total));
-            }
-        } else {
-            // Sujet jamais ouvert : le plus récent, session normale d'abord (ordre du calendrier).
-            let year = |e: &Value| e.get("year").and_then(Value::as_u64).unwrap_or(0);
-            let normale = |e: &Value| e.get("session").and_then(Value::as_str).unwrap_or("").to_lowercase().contains("normale");
-            let better = match fresh {
-                None => true,
-                Some(f) => year(ex) > year(f) || (year(ex) == year(f) && normale(ex) && !normale(f)),
-            };
-            if better {
-                fresh = Some(ex);
-            }
-        }
-    }
-    let label_of = |ex: &Value| {
-        let y = ex.get("year").and_then(Value::as_u64).map(|y| y.to_string()).unwrap_or_default();
-        format!("{y} · {}", esc(&short_session(&exam_session_label(ex)))).trim_start_matches(" · ").to_string()
-    };
-    let href_of = |ex: &Value| {
-        format!("#/eleve/{}/examen/{}", esc_attr(class_id), esc_attr(ex.get("path").and_then(Value::as_str).unwrap_or("")))
-    };
-    let next = if let Some((ex, _, done, total)) = resume {
-        Some(NextStep { kicker: "Reprendre", title: format!("{} <em>· {done}/{total}</em>", label_of(ex)), href: href_of(ex) })
-    } else {
-        fresh.map(|ex| NextStep {
-            kicker: if started == 0 { "Commencer" } else { "Sujet suivant" },
-            title: label_of(ex),
-            href: href_of(ex),
-        })
-    };
-    let pct = if ex_total > 0 { (ex_done * 100 / ex_total) as u64 } else { 0 };
-    let detail = if started == 0 {
-        format!("{} d’annales officielles, classées de la plus récente à la plus ancienne.", plural(list.len(), "session", "sessions"))
-    } else {
-        format!(
-            "{} sur {ex_total} · {}",
-            plural(ex_done, "exercice validé", "exercices validés"),
-            plural(finished, "sujet terminé", "sujets terminés")
-        )
-    };
-    pulse_strip(pct, &format!("{started}<small>/{}</small>", list.len()), "sujets entamés", &detail, next)
+    format!(r##"<ul class="clean-lst ann-lst">{rows}</ul>"##)
 }
 
 fn render_theme_exercise_rows(
@@ -1681,80 +1353,62 @@ fn render_theme_exercise_rows(
     exams_doc: Option<&Value>,
     exam_docs: &BTreeMap<String, Value>,
     theme_id: &str,
+    session: &str,
     store: &Store,
 ) -> String {
-    let (items, missing) = theme_exercises(exams_doc, exam_docs, theme_id);
+    let (mut items, missing) = theme_exercises(exams_doc, exam_docs, theme_id);
+    items.retain(|i| session_matches(&i.session, session));
     if items.is_empty() {
         return if missing > 0 {
             r##"<div class="empty"><div>Chargement des exercices…</div></div>"##.into()
         } else {
-            r##"<div class="empty"><div>Aucun exercice d’examen pour ce thème.</div></div>"##.into()
+            r##"<div class="empty"><div>Aucun exercice pour cette sélection.</div></div>"##.into()
         };
     }
-    let marks: Vec<Mark> = items
-        .iter()
-        .map(|it| exam_exercise_mark(class_id, &it.exam_id, &it.ex_id, store).0)
-        .collect();
-    let n_done = marks.iter().filter(|m| **m == Mark::Done).count();
-    let n_primary = items.iter().filter(|i| i.primary).count();
-    let n_partial = items.len() - n_primary;
-    let pct = n_done * 100 / items.len();
-
-    let tile = |it: &ThemeExercise, m: Mark| -> String {
-        let (cls, st) = match m {
-            Mark::Done => (" is-done", icon("check", 12, "ex-tile__st")),
-            Mark::Started => (" is-started", r##"<span class="ex-tile__st ex-tile__dot" aria-hidden="true"></span>"##.to_string()),
-            Mark::Todo => ("", String::new()),
+    let both_groups = items.iter().any(|i| i.primary) && items.iter().any(|i| !i.primary);
+    let mut out = String::new();
+    let mut rows = String::new();
+    let mut cur_group: Option<bool> = None;
+    for it in &items {
+        if both_groups && cur_group != Some(it.primary) {
+            if !rows.is_empty() {
+                out.push_str(&format!(r##"<ul class="clean-lst">{rows}</ul>"##));
+                rows.clear();
+            }
+            // Seul le second groupe est titré : le premier va de soi.
+            if !it.primary {
+                out.push_str(r##"<div class="cc-sec-hd">Dans un problème</div>"##);
+            }
+            cur_group = Some(it.primary);
+        }
+        let yr_html = if it.year.is_empty() {
+            String::new()
+        } else {
+            format!(r##"<span class="idx-yr">{}</span>"##, esc(&it.year))
         };
-        let sess = short_session(&it.session);
-        format!(
-            r##"<li><a class="ex-tile{cls}" href="{href}" aria-label="{yr} {sess_a}, exercice {num}">
-              <span class="ex-tile__hd"><span class="ex-tile__y">{yr}</span>{st}</span>
-              <span class="ex-tile__s">{sess_e}</span>
-              <span class="ex-tile__n">Exercice {num}</span>
-            </a></li>"##,
+        let done = store
+            .get_exercise(class_id, &format!("exam-{}", it.exam_id), &it.ex_id)
+            .and_then(|s| s["evaluated"].as_str())
+            .is_some();
+        let status = if done { r##"<span class="idx-meta is-done">Validé</span>"## } else { "" };
+        rows.push_str(&format!(
+            r##"<li>
+              <a class="clean-it idx-row" href="{href}">
+                {yr_html}
+                <span class="clean-it__t">{sess}<span class="idx-sub"> · Exercice {num}</span></span>
+                {status}
+                <span class="clean-it__ch">{chev}</span>
+              </a>
+            </li>"##,
             href = exam_theme_href(class_id, &it.path, theme_id, &it.ex_id),
-            yr = esc(&it.year),
-            sess_a = esc_attr(&sess),
-            sess_e = esc(&sess),
+            sess = esc(&short_session(&it.session)),
             num = it.number,
-        )
-    };
-
-    let mut out = format!(
-        r##"<div class="th-sum">
-          <span class="th-sum__t">{n} <small>{lbl}</small></span>
-          <span class="th-sum__bar" role="img" aria-label="{pct} % validés"><i style="width:{pct}%"></i></span>
-          <span class="th-sum__m">{done_lbl}</span>
-        </div>"##,
-        n = items.len(),
-        lbl = if items.len() > 1 { "exercices de bac" } else { "exercice de bac" },
-        done_lbl = if n_done > 0 { plural(n_done, "validé", "validés") } else { "Aucun validé".into() },
-    );
-    let mut push_group = |title: Option<String>, primary: bool| {
-        let tiles: String = items
-            .iter()
-            .zip(&marks)
-            .filter(|(it, _)| it.primary == primary)
-            .map(|(it, m)| tile(it, *m))
-            .collect();
-        if tiles.is_empty() {
-            return;
-        }
-        if let Some(t) = title {
-            out.push_str(&t);
-        }
-        out.push_str(&format!(r##"<ul class="ex-grid">{tiles}</ul>"##));
-    };
-    // Les deux groupes ne sont titrés que lorsqu'ils coexistent.
-    if n_partial > 0 && n_primary > 0 {
-        push_group(Some(format!(r##"<div class="cc-sec-hd">Exercice entier <em>{n_primary}</em></div>"##)), true);
-        push_group(Some(format!(r##"<div class="cc-sec-hd">Partie d’un problème <em>{n_partial}</em></div>"##)), false);
-    } else {
-        push_group(None, n_primary > 0);
+            chev = icon("chevron-right", 14, ""),
+        ));
     }
+    out.push_str(&format!(r##"<ul class="clean-lst">{rows}</ul>"##));
     if missing > 0 {
-        out.push_str(r##"<p class="flt-note">Chargement des autres sujets…</p>"##);
+        out.push_str(r##"<p class="body-muted" style="font-size:12px">Chargement des autres sujets…</p>"##);
     }
     out
 }
@@ -1842,10 +1496,108 @@ pub fn exam_themes_list(
     out
 }
 
+/// Progression d'un sujet : (exercices validés, total, au moins un exercice ouvert).
+fn exam_done_total(class_id: &str, ex: &Value, exam_docs: &BTreeMap<String, Value>, store: &Store) -> (usize, usize, bool) {
+    let path = ex.get("path").and_then(Value::as_str).unwrap_or("");
+    let announced = ex.get("exerciseCount").and_then(Value::as_u64).unwrap_or(0) as usize;
+    let Some(doc) = exam_docs.get(canonical_doc_key(path)) else {
+        return (0, announced, false);
+    };
+    let eid = doc.get("id").and_then(Value::as_str).unwrap_or("exam");
+    let chapter = format!("exam-{eid}");
+    let mut done = 0usize;
+    let mut touched = false;
+    if let Some(exs) = doc.get("exercises").and_then(Value::as_array) {
+        for e in exs {
+            if let Some(rec) = store.get_exercise(class_id, &chapter, e.get("id").and_then(Value::as_str).unwrap_or("")) {
+                touched = true;
+                if rec.get("evaluated").and_then(Value::as_str).is_some() {
+                    done += 1;
+                }
+            }
+        }
+    }
+    (done, announced, touched)
+}
+
+fn exam_year(ex: &Value) -> u64 {
+    ex.get("year").and_then(Value::as_u64).unwrap_or(0)
+}
+
+/// Période de cinq ans d'un sujet, comptée depuis l'année la plus récente :
+/// avec 2025 pour dernière année, 2021–2025, 2016–2020… La clé est l'année de début.
+fn exam_period(y: u64, max_y: u64) -> u64 {
+    if y == 0 || y > max_y {
+        return 0;
+    }
+    max_y.saturating_sub(4 + 5 * ((max_y - y) / 5))
+}
+
+fn exams_max_year(list: &[Value]) -> u64 {
+    list.iter().map(exam_year).max().unwrap_or(0)
+}
+
+fn session_matches(label: &str, code: &str) -> bool {
+    code.is_empty() || label.to_lowercase().contains(code)
+}
+
+fn exam_status_of(class_id: &str, ex: &Value, exam_docs: &BTreeMap<String, Value>, store: &Store) -> &'static str {
+    let (done, total, touched) = exam_done_total(class_id, ex, exam_docs, store);
+    if total > 0 && done >= total {
+        "done"
+    } else if touched {
+        "started"
+    } else {
+        "todo"
+    }
+}
+
+/// Filtres de la vue Sujets ; `skip` ignore une facette pour calculer ses propres compteurs.
+fn exam_passes(
+    class_id: &str,
+    ex: &Value,
+    exam_docs: &BTreeMap<String, Value>,
+    st: &DashboardState,
+    store: &Store,
+    skip: &str,
+    max_y: u64,
+) -> bool {
+    if skip != "session" && !session_matches(ex.get("session").and_then(Value::as_str).unwrap_or(""), &st.exam_session) {
+        return false;
+    }
+    if skip != "period" && !st.exam_year.is_empty() && exam_period(exam_year(ex), max_y).to_string() != st.exam_year {
+        return false;
+    }
+    if skip != "status" && !st.exam_status.is_empty() && exam_status_of(class_id, ex, exam_docs, store) != st.exam_status {
+        return false;
+    }
+    true
+}
+
+fn filter_chip(act: &str, attr: &str, value: &str, label: &str, cnt: usize, active: bool) -> String {
+    format!(
+        r##"<button type="button" class="flt-chip{dim}" {act} data-{attr}="{va}" aria-pressed="{active}">{label} <em class="flt-cnt">{cnt}</em></button>"##,
+        dim = if cnt == 0 && !active { " is-dim" } else { "" },
+        va = esc_attr(value),
+    )
+}
+
+fn session_chips(st: &DashboardState, count: impl Fn(&str) -> usize) -> String {
+    let act = data_action(Action::ExamSession);
+    [("normale", "Normale"), ("rattrapage", "Rattrapage")]
+        .iter()
+        .map(|(code, lbl)| filter_chip(&act, "session", code, lbl, count(code), st.exam_session == *code))
+        .collect()
+}
+
+const SEP: &str = r##"<span class="flt-sep" aria-hidden="true"></span>"##;
+
 pub fn render_exams_subbar(
+    class_id: &str,
     exams_doc: Option<&Value>,
     exam_docs: &BTreeMap<String, Value>,
     st: &DashboardState,
+    store: &Store,
 ) -> String {
     match st.exam_filter.as_str() {
         "themes" => {
@@ -1861,25 +1613,123 @@ pub fn render_exams_subbar(
             } else {
                 st.exam_theme.clone()
             };
+            let active_items = theme_exercises(exams_doc, exam_docs, &active).0;
+            let sess = session_chips(st, |code| active_items.iter().filter(|i| session_matches(&i.session, code)).count());
             let mut chips = String::new();
             for (tid, tname) in &themes {
                 // Compteur en exercices (ce que la liste affiche), une fois tous les sujets chargés.
+                let mut dim = "";
                 let cnt_html = if all_loaded {
-                    let cnt = theme_exercises(exams_doc, exam_docs, tid).0.len();
+                    let cnt = theme_exercises(exams_doc, exam_docs, tid)
+                        .0
+                        .iter()
+                        .filter(|i| session_matches(&i.session, &st.exam_session))
+                        .count();
+                    if cnt == 0 && active != *tid {
+                        dim = " is-dim";
+                    }
                     format!(r##" <em class="flt-cnt" title="{cnt} exercice{pl}">{cnt}</em>"##, pl = if cnt > 1 { "s" } else { "" })
                 } else {
                     String::new()
                 };
                 chips.push_str(&format!(
-                    r##"<button type="button" class="flt-chip" {act_ethm} data-theme="{ta}" aria-pressed="{sel}">{te}{cnt_html}</button>"##,
+                    r##"<button type="button" class="flt-chip{dim}" {act_ethm} data-theme="{ta}" aria-pressed="{sel}">{te}{cnt_html}</button>"##,
                     ta = esc_attr(tid),
                     sel = active == *tid,
                     te = esc(tname),
                 ));
             }
-            format!(r##"<div class="flt-rail" role="group" aria-label="Thème">{chips}</div>"##)
+            format!(
+                r##"<div class="flt-rail" role="group" aria-label="Thème">{chips}</div>
+                <div class="flt-rail" role="group" aria-label="Session">{sess}</div>"##
+            )
         }
-        _ => String::new(),
+        "simulations" => {
+            let Some(sims) = crate::views::simulation::build_simulations(exams_doc, exam_docs) else {
+                return String::new();
+            };
+            let act = data_action(Action::ExamLevel);
+            let chips: String = [("1", "★ Abordable"), ("2", "★★ Standard"), ("3", "★★★ Exigeant")]
+                .iter()
+                .map(|(lv, lbl)| {
+                    let cnt = sims.iter().filter(|s| s.level.to_string() == *lv).count();
+                    filter_chip(&act, "level", lv, lbl, cnt, st.exam_level == *lv)
+                })
+                .collect();
+            format!(r##"<div class="flt-rail" role="group" aria-label="Niveau">{chips}</div>"##)
+        }
+        _ => {
+            let list = sorted_exams_list(exams_doc);
+            if list.is_empty() {
+                return String::new();
+            }
+            let max_y = exams_max_year(&list);
+            let count = |skip: &str, f: &dyn Fn(&Value) -> bool| {
+                list.iter().filter(|ex| exam_passes(class_id, ex, exam_docs, st, store, skip, max_y) && f(ex)).count()
+            };
+            let sess = session_chips(st, |code| {
+                count("session", &|ex| session_matches(ex.get("session").and_then(Value::as_str).unwrap_or(""), code))
+            });
+
+            // Périodes de cinq ans, bornées aux années réellement publiées.
+            let mut periods: Vec<u64> = list.iter().map(|ex| exam_period(exam_year(ex), max_y)).filter(|p| *p > 0).collect();
+            periods.dedup();
+            let act_per = data_action(Action::ExamPeriod);
+            let per: String = if periods.len() > 1 {
+                periods
+                    .iter()
+                    .map(|p| {
+                        // Bornes réelles : les années publiées de la période.
+                        let years = list.iter().map(exam_year).filter(|y| exam_period(*y, max_y) == *p);
+                        let (a, b) = years.fold((u64::MAX, 0), |(a, b), y| (a.min(y), b.max(y)));
+                        let lbl = if a == b { a.to_string() } else { format!("{a}–{b}") };
+                        let key = p.to_string();
+                        let cnt = count("period", &|ex| exam_period(exam_year(ex), max_y) == *p);
+                        filter_chip(&act_per, "period", &key, &lbl, cnt, st.exam_year == key)
+                    })
+                    .collect()
+            } else {
+                String::new()
+            };
+
+            // Statut : seulement quand l'élève a déjà travaillé un sujet.
+            let any_touched = list.iter().any(|ex| exam_done_total(class_id, ex, exam_docs, store).2);
+            let status = if any_touched || !st.exam_status.is_empty() {
+                let act = data_action(Action::ExamStatus);
+                let chips: String = [("todo", "À faire"), ("started", "En cours"), ("done", "Terminés")]
+                    .iter()
+                    .map(|(code, lbl)| {
+                        let cnt = count("status", &|ex| exam_status_of(class_id, ex, exam_docs, store) == *code);
+                        filter_chip(&act, "status", code, lbl, cnt, st.exam_status == *code)
+                    })
+                    .collect();
+                chips
+            } else {
+                String::new()
+            };
+
+            let has_active = !st.exam_session.is_empty() || !st.exam_year.is_empty() || !st.exam_status.is_empty();
+            let reset = if has_active {
+                let shown = count("", &|_| true);
+                format!(
+                    r##"<span class="flt-rail__meta"><button type="button" class="flt-reset" {act} title="Tout afficher">{shown}/{total} · ×</button></span>"##,
+                    act = data_action(Action::ExamReset),
+                    total = list.len(),
+                )
+            } else {
+                String::new()
+            };
+            let per_html = if per.is_empty() { String::new() } else { format!("{SEP}{per}") };
+            // Session et période sur une ligne ; le statut (et l'effacement) sur la suivante.
+            if status.is_empty() {
+                format!(r##"<div class="flt-rail" role="group" aria-label="Session et période">{sess}{per_html}{reset}</div>"##)
+            } else {
+                format!(
+                    r##"<div class="flt-rail" role="group" aria-label="Session et période">{sess}{per_html}</div>
+                    <div class="flt-rail" role="group" aria-label="Statut">{status}{reset}</div>"##
+                )
+            }
+        }
     }
 }
 
@@ -1925,13 +1775,24 @@ pub fn render_exams_results(
         } else {
             st.exam_theme.clone()
         };
-        return render_theme_exercise_rows(class_id, exams_doc, exam_docs, &theme, store);
+        return render_theme_exercise_rows(class_id, exams_doc, exam_docs, &theme, &st.exam_session, store);
     }
     if st.exam_filter == "simulations" {
-        return render_simulations_list(class_id, exams_doc, exam_docs, store);
+        return render_simulations_list(class_id, exams_doc, exam_docs, st, store);
     }
-    // Vue « Sujets » : les annales par année.
-    render_annales_grid(class_id, &list, exam_docs, store)
+    // Vue « Sujets » : les annales par année, filtrées par session, période et statut.
+    let max_y = exams_max_year(&list);
+    let shown: Vec<Value> = list
+        .into_iter()
+        .filter(|ex| exam_passes(class_id, ex, exam_docs, st, store, "", max_y))
+        .collect();
+    if shown.is_empty() {
+        return format!(
+            r##"<div class="empty"><div>Aucun sujet pour cette sélection.</div><button type="button" class="flt-reset" {act}>Tout afficher</button></div>"##,
+            act = data_action(Action::ExamReset),
+        );
+    }
+    render_annales_grid(class_id, &shown, exam_docs, store)
 }
 
 fn render_exams_tab(
@@ -1961,12 +1822,11 @@ fn render_exams_tab(
         String::new()
     };
 
-    let subbar_html = render_exams_subbar(exams_doc, exam_docs, st);
+    let subbar_html = render_exams_subbar(class_id, exams_doc, exam_docs, st, store);
     let results_html = render_exams_results(class_id, exams_doc, exam_docs, st, store);
-    let pulse = render_exams_pulse(class_id, exams_doc, exam_docs, store);
 
     format!(
-        r##"<div id="exam-pulse">{pulse}</div><div class="flt-dock">
+        r##"<div class="flt-dock">
             <div class="flt-row">
               <div class="exam-filters" role="group" aria-label="Vue">
                 <span class="ef-morph-pill" aria-hidden="true"></span>
@@ -2255,7 +2115,6 @@ fn render_olympiads_tab(class_id: &str, oly_doc: Option<&Value>, st: &DashboardS
 struct ConcoursSchoolMeta {
     id: String,
     tab_label: String,
-    full_name: String,
     questions_per_exam: u64,
     time_per_question: u64,
     annales: Vec<ConcoursItem>,
@@ -2321,11 +2180,6 @@ fn collect_concours_schools(data: &DashboardData) -> Vec<ConcoursSchoolMeta> {
             .and_then(|m| m.get("timePerQuestion").and_then(Value::as_u64))
             .or_else(|| s.get("timePerQuestion").and_then(Value::as_u64))
             .unwrap_or(0);
-        let full_name = manifest
-            .and_then(|m| m.get("fullName").and_then(Value::as_str))
-            .or_else(|| s.get("fullName").and_then(Value::as_str))
-            .unwrap_or("")
-            .to_string();
 
         let mut theme_names: BTreeMap<String, String> = BTreeMap::new();
         let mut theme_order: Vec<String> = Vec::new();
@@ -2436,7 +2290,6 @@ fn collect_concours_schools(data: &DashboardData) -> Vec<ConcoursSchoolMeta> {
         out.push(ConcoursSchoolMeta {
             id: sid,
             tab_label,
-            full_name,
             questions_per_exam,
             time_per_question,
             annales,
@@ -2455,18 +2308,6 @@ pub fn active_concours_school_id<'a>(data: &DashboardData, st: &DashboardState) 
     }
 }
 
-/// Durée lisible d'une épreuve chronométrée (« 22 min 30 s », « 1 h 05 »).
-fn format_duration(secs: u64) -> String {
-    let (h, m, s) = (secs / 3600, (secs % 3600) / 60, secs % 60);
-    if h > 0 {
-        format!("{h} h {m:02}")
-    } else if s > 0 {
-        format!("{m} min {s} s")
-    } else {
-        format!("{m} min")
-    }
-}
-
 pub fn render_concours_results(data: &DashboardData, st: &DashboardState, store: &Store) -> String {
     let class_id = data.class_id;
     let schools = collect_concours_schools(data);
@@ -2478,54 +2319,80 @@ pub fn render_concours_results(data: &DashboardData, st: &DashboardState, store:
     let show_sim = st.conc_kind.is_empty() || st.conc_kind == "simulation";
     let show_annales = st.conc_kind.is_empty() || st.conc_kind == "annales";
     let show_themes = st.conc_kind.is_empty() || st.conc_kind == "themes";
-    let chev = icon("chevron-right", 15, "");
-    let mut out = String::new();
 
-    // 1. La simulation complète, mise en avant : c'est l'épreuve du jour J.
+    let mut rows = String::new();
+    let mut shown = 0usize;
+
     if show_sim {
+        shown += 1;
+        let qpe = school.questions_per_exam;
+        let mut meta = format!("{qpe} q.");
+        if school.time_per_question > 0 {
+            let secs = qpe * school.time_per_question;
+            meta.push_str(&if secs % 60 == 0 { format!(" · {} min", secs / 60) } else { format!(" · {} min {} s", secs / 60, secs % 60) });
+        }
+        let best_cls = match store.concours_record(&school.id, "simulation") {
+            Some((_, best)) => {
+                meta = format!("{best}&nbsp;% · {meta}");
+                " is-started"
+            }
+            None => "",
+        };
         let sim_href = format!(
             "#/eleve/{}/concours/{}?mode=simulation",
             esc_attr(class_id),
             url_encode(&school.id),
         );
-        let qpe = school.questions_per_exam;
-        let dur = if school.time_per_question > 0 {
-            format!(" · {}", format_duration(qpe * school.time_per_question))
-        } else {
-            String::new()
-        };
-        let (stat, stat_cls) = match store.concours_record(&school.id, "simulation") {
-            Some((att, best)) => (
-                format!("Meilleur score <b>{best}&nbsp;%</b> · {}", plural(att as usize, "tentative", "tentatives")),
-                " has-score",
-            ),
-            None => ("Pas encore tentée".to_string(), ""),
-        };
-        let kicker = if school.full_name.is_empty() {
-            esc(&school.tab_label)
-        } else {
-            format!("{} <span>· {}</span>", esc(&school.tab_label), esc(&school.full_name))
-        };
-        out.push_str(&format!(
-            r##"<a class="cc-hero{stat_cls}" href="{sim_href}">
-              <span class="cc-hero__k">{kicker}</span>
-              <span class="cc-hero__t">Simulation complète</span>
-              <span class="cc-hero__m">{qpe} q.{dur} · questions tirées de toute la banque, chronométrées comme le jour J</span>
-              <span class="cc-hero__f">
-                <span class="cc-hero__stat">{stat}</span>
-                <span class="cc-hero__go">Lancer {chev}</span>
-              </span>
-            </a>"##,
+        rows.push_str(&format!(
+            r##"<li>
+              <a class="clean-it idx-row" href="{sim_href}">
+                <span class="clean-it__t">Simulation complète</span>
+                <span class="idx-meta{best_cls}" title="{tip}">{meta}</span>
+                <span class="clean-it__ch">{chev}</span>
+              </a>
+            </li>"##,
+            tip = if best_cls.is_empty() { "Questions · durée" } else { "Meilleur score · questions · durée" },
+            chev = icon("chevron-right", 14, ""),
         ));
     }
 
-    // 2. L'entraînement ciblé par thème.
+    if show_annales {
+        for a in &school.annales {
+            shown += 1;
+            let href = format!(
+                "#/eleve/{}/concours/{}?mode=simulation&path={}",
+                esc_attr(class_id),
+                url_encode(&school.id),
+                url_encode(&a.path),
+            );
+            // L'année comme dans Examens ; le lieu seulement s'il existe (« 2016 · Rabat »).
+            let label = a.label.trim();
+            let label = label.strip_prefix("Session ").or_else(|| label.strip_prefix("session ")).unwrap_or(label);
+            let (yr, place) = label.split_once(" · ").map(|(y, p)| (y.trim(), p.trim())).unwrap_or((label, ""));
+            rows.push_str(&format!(
+                r##"<li>
+                  <a class="clean-it idx-row" href="{href}" aria-label="Session {la}">
+                    <span class="idx-yr">{ye}</span>
+                    <span class="clean-it__t">{pe}</span>
+                    <span class="idx-meta">{cnt} q.</span>
+                    <span class="clean-it__ch">{chev}</span>
+                  </a>
+                </li>"##,
+                la = esc_attr(label),
+                ye = esc(yr),
+                pe = esc(place),
+                cnt = a.count,
+                chev = icon("chevron-right", 14, ""),
+            ));
+        }
+    }
+
     if show_themes {
-        let mut tiles = String::new();
         for t in &school.themes {
             if !st.conc_theme.is_empty() && t.id != st.conc_theme {
                 continue;
             }
+            shown += 1;
             let raw_count = if t.total_count > 0 { t.total_count } else { t.quiz_count };
             let count = if school.questions_per_exam > 0 && raw_count > 0 {
                 raw_count.min(school.questions_per_exam)
@@ -2547,78 +2414,29 @@ pub fn render_concours_results(data: &DashboardData, st: &DashboardState, store:
                     url_encode(t.quiz_path.as_deref().unwrap_or("")),
                 )
             };
-            let meta = if count > 0 { format!("{count} q.") } else { String::new() };
-            let bank = if t.total_count > count {
-                format!(r##"<span class="cc-tile__s"> · banque de {}</span>"##, t.total_count)
+            let meta_html = if count > 0 {
+                format!(r##"<span class="idx-meta">{count} q.</span>"##)
             } else {
                 String::new()
             };
-            tiles.push_str(&format!(
-                r##"<li><a class="cc-tile" href="{href}">
-                  <span class="cc-tile__t">{title}</span>
-                  <span class="cc-tile__m">{meta}{bank}</span>
-                  <span class="cc-tile__go" aria-hidden="true">{chev}</span>
-                </a></li>"##,
+            rows.push_str(&format!(
+                r##"<li>
+                  <a class="clean-it idx-row" href="{href}">
+                    <span class="clean-it__t">{title}</span>
+                    {meta_html}
+                    <span class="clean-it__ch">{chev}</span>
+                  </a>
+                </li>"##,
                 title = esc(&t.name),
-            ));
-        }
-        if !tiles.is_empty() {
-            let rec = store
-                .concours_record(&school.id, "training")
-                .map(|(_, best)| format!(r##"<em>meilleur {best}&nbsp;%</em>"##))
-                .unwrap_or_default();
-            out.push_str(&format!(
-                r##"<div class="cc-sec-hd">Entraînement par thème {rec}</div><ul class="cc-tiles">{tiles}</ul>"##
+                chev = icon("chevron-right", 14, ""),
             ));
         }
     }
 
-    // 3. Les annales, année par année.
-    if show_annales && !school.annales.is_empty() {
-        let mut tiles = String::new();
-        for a in &school.annales {
-            let href = format!(
-                "#/eleve/{}/concours/{}?mode=simulation&path={}",
-                esc_attr(class_id),
-                url_encode(&school.id),
-                url_encode(&a.path),
-            );
-            let label = a.label.trim();
-            let label = label
-                .strip_prefix("Session ")
-                .or_else(|| label.strip_prefix("session "))
-                .unwrap_or(label);
-            // « 2017-2018 · Oujda » : l'année en chiffres, le lieu ou l'épreuve en précision.
-            let (yr, place) = match label.split_once(" · ") {
-                Some((y, p)) => (y.trim(), p.trim()),
-                None => (label, ""),
-            };
-            let place_html = if place.is_empty() {
-                String::new()
-            } else {
-                format!(r##"<span class="cc-year__p">{}</span>"##, esc(place))
-            };
-            tiles.push_str(&format!(
-                r##"<li><a class="cc-year" href="{href}" aria-label="Session {la}, {cnt} questions">
-                  <span class="cc-year__y">{ye}</span>
-                  {place_html}
-                  <span class="cc-year__m">{cnt} q.</span>
-                </a></li>"##,
-                la = esc_attr(label),
-                ye = esc(yr),
-                cnt = a.count,
-            ));
-        }
-        out.push_str(&format!(
-            r##"<div class="cc-sec-hd">Annales <em>{}</em></div><ul class="cc-years">{tiles}</ul>"##,
-            school.annales.len()
-        ));
-    }
-
-    if out.is_empty() {
+    if shown == 0 {
         r##"<div class="empty"><div>Aucun sujet disponible.</div></div>"##.into()
     } else {
-        out
+        format!(r##"<ul class="clean-lst">{rows}</ul>"##)
     }
 }
 
@@ -2649,22 +2467,31 @@ fn render_concours_tab(data: &DashboardData, st: &DashboardState, store: &Store)
 
     let body_html = render_concours_body(data, st, store);
 
-    // Les sections (simulation · thèmes · annales) sont toutes visibles d'un coup d'œil :
-    // un seul choix reste à faire, celui de l'école.
     format!(
-        r##"<div class="flt-dock cc-dock">
+        r##"<div class="flt-dock">
             <div class="flt-row">
               <div class="cc-school-tabs" id="cc-school-tabs" role="tablist" aria-label="École">
                 <span class="cc-school-pill" aria-hidden="true"></span>
                 {school_btns}
               </div>
+              <div class="cc-filters" role="group" aria-label="Mode">
+                <span class="cc-morph-pill" aria-hidden="true"></span>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="" aria-pressed="{k_all}">Tous</button>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="annales" aria-pressed="{k_ann}">Annales</button>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="themes" aria-pressed="{k_thm}">Thèmes</button>
+                <button type="button" class="cc-fbtn" {act_ck} data-kind="simulation" aria-pressed="{k_sim}">Simulation</button>
+              </div>
             </div>
           </div>
           <div id="conc-body" class="cc-body" data-school="{active_sid}">{body_html}</div>"##,
+        act_ck = data_action(Action::ConcKind),
+        k_all = st.conc_kind.is_empty(),
+        k_ann = st.conc_kind == "annales",
+        k_thm = st.conc_kind == "themes",
+        k_sim = st.conc_kind == "simulation",
         active_sid = esc_attr(&active_sid),
     )
 }
-
 
 /* ═══════════════════════════ CADRE RÉFÉRENTIEL (MASTERY LENS) ═══════════════════════════ */
 
@@ -2912,7 +2739,7 @@ mod tests {
             exam_theme: "suites-numeriques".into(),
             ..DashboardState::default()
         };
-        let sub = render_exams_subbar(Some(&index), &docs, &st);
+        let sub = render_exams_subbar("2eme-bac-sc-ex", Some(&index), &docs, &st, &Store::new());
         assert!(sub.contains(r#"data-theme="suites-numeriques""#));
         assert!(sub.contains(r#"<em class="flt-cnt" title="1 exercice">1</em>"#));
         let res = render_exams_results("2eme-bac-sc-ex", Some(&index), &docs, &st, &Store::new());
@@ -2922,28 +2749,35 @@ mod tests {
     }
 
     #[test]
-    fn exams_pulse_resumes_last_worked_unfinished_exam() {
-        let index = json!({
-            "examens": [
-                { "id": "a", "year": 2025, "session": "normale", "exerciseCount": 2, "path": "data/c/examen/a.json" },
-                { "id": "b", "year": 2024, "session": "normale", "exerciseCount": 2, "path": "data/c/examen/b.json" }
-            ]
-        });
-        let mut docs = BTreeMap::new();
-        docs.insert("data/c/examen/a.json".into(), json!({ "id": "a", "exercises": [{ "id": "e1" }, { "id": "e2" }] }));
-        docs.insert("data/c/examen/b.json".into(), json!({ "id": "b", "exercises": [{ "id": "e1" }, { "id": "e2" }] }));
-        let mut store = Store::new();
-        let mut done = serde_json::Map::new();
-        done.insert("evaluated".into(), json!("easy"));
-        let _ = store.set_exercise("c", "exam-b", "e1", done, 10);
+    fn exam_filters_session_period_and_level() {
+        let mut exams = Vec::new();
+        for y in [2025u64, 2024, 2021, 2020, 2016, 2008] {
+            for sess in ["normale", "rattrapage"] {
+                exams.push(json!({ "id": format!("e{y}{sess}"), "year": y, "session": sess, "exerciseCount": 4, "path": format!("data/c/examen/{y}_{sess}.json") }));
+            }
+        }
+        let index = json!({ "examens": exams });
+        let docs = BTreeMap::new();
+        let store = Store::new();
 
+        // Périodes de cinq ans comptées depuis la dernière année publiée.
+        assert_eq!(exam_period(2025, 2025), 2021);
+        assert_eq!(exam_period(2021, 2025), 2021);
+        assert_eq!(exam_period(2020, 2025), 2016);
+        assert_eq!(exam_period(2008, 2025), 2006);
         let st = DashboardState::default();
-        let html = render_exams_tab("c", Some(&index), &docs, false, None, &st, &store);
-        assert!(html.contains("Reprendre"), "{html}");
-        assert!(html.contains("2024 · Normale <em>· 1/2</em>"));
-        assert!(html.contains("1 exercice validé sur 4"));
-        assert!(html.contains(r#"<i class="on"></i><i></i>"#), "one dot per exercise");
-        let sim = render_exams_results("c", Some(&index), &docs, &DashboardState { exam_filter: "simulations".into(), ..st }, &store);
-        assert!(!sim.is_empty());
+        let sub = render_exams_subbar("c", Some(&index), &docs, &st, &store);
+        assert!(sub.contains(r#"data-session="normale" aria-pressed="false">Normale <em class="flt-cnt">6</em>"#), "{sub}");
+        assert!(sub.contains(">2021–2025 <em"));
+        assert!(sub.contains(">2008 <em"), "a period reduced to one published year shows that year: {sub}");
+        assert!(!sub.contains("data-status="), "no status filter before any progress");
+
+        // Session normale + période 2021–2025 : deux années, une case chacune.
+        let st = DashboardState { exam_session: "normale".into(), exam_year: "2021".into(), ..DashboardState::default() };
+        let res = render_exams_results("c", Some(&index), &docs, &st, &store);
+        assert_eq!(res.matches(r#"class="ann-row""#).count(), 3, "{res}");
+        assert!(!res.contains("Rattrapage"));
+        let sub = render_exams_subbar("c", Some(&index), &docs, &st, &store);
+        assert!(sub.contains("3/12 · ×"), "{sub}");
     }
 }
