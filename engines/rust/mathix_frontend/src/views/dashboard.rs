@@ -2255,7 +2255,7 @@ pub fn active_concours_school_id<'a>(data: &DashboardData, st: &DashboardState) 
     }
 }
 
-pub fn render_concours_results(data: &DashboardData, st: &DashboardState, store: &Store) -> String {
+pub fn render_concours_results(data: &DashboardData, st: &DashboardState, _store: &Store) -> String {
     let class_id = data.class_id;
     let schools = collect_concours_schools(data);
     let active_sid = active_concours_school_id(data, st);
@@ -2278,13 +2278,7 @@ pub fn render_concours_results(data: &DashboardData, st: &DashboardState, store:
             let secs = qpe * school.time_per_question;
             meta.push_str(&if secs % 60 == 0 { format!(" · {} min", secs / 60) } else { format!(" · {} min {} s", secs / 60, secs % 60) });
         }
-        let best_cls = match store.concours_record(&school.id, "simulation") {
-            Some((_, best)) => {
-                meta = format!("{best}&nbsp;% · {meta}");
-                " is-started"
-            }
-            None => "",
-        };
+
         let sim_href = format!(
             "#/eleve/{}/concours/{}?mode=simulation",
             esc_attr(class_id),
@@ -2294,11 +2288,10 @@ pub fn render_concours_results(data: &DashboardData, st: &DashboardState, store:
             r##"<li>
               <a class="clean-it idx-row" href="{sim_href}">
                 <span class="clean-it__t">Simulation complète</span>
-                <span class="idx-meta{best_cls}" title="{tip}">{meta}</span>
+                <span class="idx-meta">{meta}</span>
                 <span class="clean-it__ch">{chev}</span>
               </a>
             </li>"##,
-            tip = if best_cls.is_empty() { "Questions · durée" } else { "Meilleur score · questions · durée" },
             chev = icon("chevron-right", 14, ""),
         ));
     }

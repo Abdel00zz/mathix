@@ -1406,16 +1406,6 @@ impl Store {
         (now_on, storage_effect(KEY_CORE, &self.core))
     }
 
-    /// Bilan d'un mode de concours (« simulation » ou « training ») : (tentatives, meilleur %).
-    pub fn concours_record(&self, school_id: &str, mode: &str) -> Option<(u64, u64)> {
-        let rec = self.core.get("concours")?.get(school_id)?.get(mode)?;
-        let attempts = rec.get("attempts").and_then(Value::as_u64).unwrap_or(0);
-        if attempts == 0 {
-            return None;
-        }
-        Some((attempts, rec.get("bestPct").and_then(Value::as_u64).unwrap_or(0)))
-    }
-
     pub fn record_concours_attempt(&mut self, school_id: &str, mode: &str, score: usize, total: usize, now: u64) -> Vec<Value> {
         let pct = if total > 0 { ((score * 100) / total) as u64 } else { 0 };
         let conc = ensure_obj(&mut self.core, "concours");
