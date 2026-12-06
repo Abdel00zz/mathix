@@ -1520,23 +1520,6 @@ fn exam_done_total(class_id: &str, ex: &Value, exam_docs: &BTreeMap<String, Valu
     (done, announced, touched)
 }
 
-fn exam_year(ex: &Value) -> u64 {
-    ex.get("year").and_then(Value::as_u64).unwrap_or(0)
-}
-
-/// Période de cinq ans d'un sujet, comptée depuis l'année la plus récente :
-/// avec 2025 pour dernière année, 2021–2025, 2016–2020… La clé est l'année de début.
-fn exam_period(y: u64, max_y: u64) -> u64 {
-    if y == 0 || y > max_y {
-        return 0;
-    }
-    max_y.saturating_sub(4 + 5 * ((max_y - y) / 5))
-}
-
-fn exams_max_year(list: &[Value]) -> u64 {
-    list.iter().map(exam_year).max().unwrap_or(0)
-}
-
 fn session_matches(label: &str, code: &str) -> bool {
     code.is_empty() || label.to_lowercase().contains(code)
 }
@@ -1560,12 +1543,8 @@ fn exam_passes(
     st: &DashboardState,
     store: &Store,
     skip: &str,
-    max_y: u64,
 ) -> bool {
     if skip != "session" && !session_matches(ex.get("session").and_then(Value::as_str).unwrap_or(""), &st.exam_session) {
-        return false;
-    }
-    if skip != "period" && !st.exam_year.is_empty() && exam_period(exam_year(ex), max_y).to_string() != st.exam_year {
         return false;
     }
     if skip != "status" && !st.exam_status.is_empty() && exam_status_of(class_id, ex, exam_docs, store) != st.exam_status {
@@ -1663,34 +1642,12 @@ pub fn render_exams_subbar(
             if list.is_empty() {
                 return String::new();
             }
-            let max_y = exams_max_year(&list);
             let count = |skip: &str, f: &dyn Fn(&Value) -> bool| {
-                list.iter().filter(|ex| exam_passes(class_id, ex, exam_docs, st, store, skip, max_y) && f(ex)).count()
+                list.iter().filter(|ex| exam_passes(class_id, ex, exam_docs, st, store, skip) && f(ex)).count()
             };
             let sess = session_chips(st, |code| {
                 count("session", &|ex| session_matches(ex.get("session").and_then(Value::as_str).unwrap_or(""), code))
             });
-
-            // Périodes de cinq ans, bornées aux années réellement publiées.
-            let mut periods: Vec<u64> = list.iter().map(|ex| exam_period(exam_year(ex), max_y)).filter(|p| *p > 0).collect();
-            periods.dedup();
-            let act_per = data_action(Action::ExamPeriod);
-            let per: String = if periods.len() > 1 {
-                periods
-                    .iter()
-                    .map(|p| {
-                        // Bornes réelles : les années publiées de la période.
-                        let years = list.iter().map(exam_year).filter(|y| exam_period(*y, max_y) == *p);
-                        let (a, b) = years.fold((u64::MAX, 0), |(a, b), y| (a.min(y), b.max(y)));
-                        let lbl = if a == b { a.to_string() } else { format!("{a}–{b}") };
-                        let key = p.to_string();
-                        let cnt = count("period", &|ex| exam_period(exam_year(ex), max_y) == *p);
-                        filter_chip(&act_per, "period", &key, &lbl, cnt, st.exam_year == key)
-                    })
-                    .collect()
-            } else {
-                String::new()
-            };
 
             // Statut : seulement quand l'élève a déjà travaillé un sujet.
             let any_touched = list.iter().any(|ex| exam_done_total(class_id, ex, exam_docs, store).2);
@@ -1703,12 +1660,12 @@ pub fn render_exams_subbar(
                         filter_chip(&act, "status", code, lbl, cnt, st.exam_status == *code)
                     })
                     .collect();
-                chips
+                format!("{SEP}{chips}")
             } else {
                 String::new()
             };
 
-            let has_active = !st.exam_session.is_empty() || !st.exam_year.is_empty() || !st.exam_status.is_empty();
+            let has_active = !st.exam_session.is_empty() || !st.exam_status.is_empty();
             let reset = if has_active {
                 let shown = count("", &|_| true);
                 format!(
@@ -1719,16 +1676,7 @@ pub fn render_exams_subbar(
             } else {
                 String::new()
             };
-            let per_html = if per.is_empty() { String::new() } else { format!("{SEP}{per}") };
-            // Session et période sur une ligne ; le statut (et l'effacement) sur la suivante.
-            if status.is_empty() {
-                format!(r##"<div class="flt-rail" role="group" aria-label="Session et période">{sess}{per_html}{reset}</div>"##)
-            } else {
-                format!(
-                    r##"<div class="flt-rail" role="group" aria-label="Session et période">{sess}{per_html}</div>
-                    <div class="flt-rail" role="group" aria-label="Statut">{status}{reset}</div>"##
-                )
-            }
+            format!(r##"<div class="flt-rail" role="group" aria-label="Filtres">{sess}{status}{reset}</div>"##)
         }
     }
 }
@@ -1781,10 +1729,9 @@ pub fn render_exams_results(
         return render_simulations_list(class_id, exams_doc, exam_docs, st, store);
     }
     // Vue « Sujets » : les annales par année, filtrées par session, période et statut.
-    let max_y = exams_max_year(&list);
     let shown: Vec<Value> = list
         .into_iter()
-        .filter(|ex| exam_passes(class_id, ex, exam_docs, st, store, "", max_y))
+        .filter(|ex| exam_passes(class_id, ex, exam_docs, st, store, ""))
         .collect();
     if shown.is_empty() {
         return format!(
@@ -2749,7 +2696,7 @@ mod tests {
     }
 
     #[test]
-    fn exam_filters_session_period_and_level() {
+    fn exam_filters_session_and_status() {
         let mut exams = Vec::new();
         for y in [2025u64, 2024, 2021, 2020, 2016, 2008] {
             for sess in ["normale", "rattrapage"] {
@@ -2760,24 +2707,18 @@ mod tests {
         let docs = BTreeMap::new();
         let store = Store::new();
 
-        // Périodes de cinq ans comptées depuis la dernière année publiée.
-        assert_eq!(exam_period(2025, 2025), 2021);
-        assert_eq!(exam_period(2021, 2025), 2021);
-        assert_eq!(exam_period(2020, 2025), 2016);
-        assert_eq!(exam_period(2008, 2025), 2006);
         let st = DashboardState::default();
         let sub = render_exams_subbar("c", Some(&index), &docs, &st, &store);
         assert!(sub.contains(r#"data-session="normale" aria-pressed="false">Normale <em class="flt-cnt">6</em>"#), "{sub}");
-        assert!(sub.contains(">2021–2025 <em"));
-        assert!(sub.contains(">2008 <em"), "a period reduced to one published year shows that year: {sub}");
+        assert!(!sub.contains("data-period="), "no year-range filters");
         assert!(!sub.contains("data-status="), "no status filter before any progress");
 
-        // Session normale + période 2021–2025 : deux années, une case chacune.
-        let st = DashboardState { exam_session: "normale".into(), exam_year: "2021".into(), ..DashboardState::default() };
+        // Session normale : une case par année, aucune session de rattrapage.
+        let st = DashboardState { exam_session: "normale".into(), ..DashboardState::default() };
         let res = render_exams_results("c", Some(&index), &docs, &st, &store);
-        assert_eq!(res.matches(r#"class="ann-row""#).count(), 3, "{res}");
+        assert_eq!(res.matches(r#"class="ann-row""#).count(), 6, "{res}");
         assert!(!res.contains("Rattrapage"));
         let sub = render_exams_subbar("c", Some(&index), &docs, &st, &store);
-        assert!(sub.contains("3/12 · ×"), "{sub}");
+        assert!(sub.contains("6/12 · ×"), "{sub}");
     }
 }

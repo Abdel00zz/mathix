@@ -1628,7 +1628,7 @@ impl App {
             Action::ExamFilter => {
                 let filter = data["filter"].as_str().unwrap_or("").to_string();
                 self.dash_state.exam_filter = filter.clone();
-                // Session, période et statut restent actifs d'une vue à l'autre.
+                // Session et statut restent actifs d'une vue à l'autre.
                 if filter != "themes" {
                     self.dash_state.exam_theme.clear();
                 }
@@ -1677,19 +1677,17 @@ impl App {
                     effs.push(json!({ "type": "sync-pill" }));
                 }
             }
-            Action::ExamSession | Action::ExamPeriod | Action::ExamLevel | Action::ExamStatus | Action::ExamReset => {
+            Action::ExamSession | Action::ExamLevel | Action::ExamStatus | Action::ExamReset => {
                 let ds = &mut self.dash_state;
                 let toggle = |slot: &mut String, v: &str| {
                     if slot == v { slot.clear() } else { *slot = v.to_string() }
                 };
                 match action {
                     Action::ExamSession => toggle(&mut ds.exam_session, data["session"].as_str().unwrap_or("")),
-                    Action::ExamPeriod => toggle(&mut ds.exam_year, data["period"].as_str().unwrap_or("")),
                     Action::ExamLevel => toggle(&mut ds.exam_level, data["level"].as_str().unwrap_or("")),
                     Action::ExamStatus => toggle(&mut ds.exam_status, data["status"].as_str().unwrap_or("")),
                     _ => {
                         ds.exam_session.clear();
-                        ds.exam_year.clear();
                         ds.exam_level.clear();
                         ds.exam_status.clear();
                     }
