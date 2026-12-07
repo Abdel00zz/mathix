@@ -2257,3 +2257,56 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
     max-width: 156px !important;
   }
 }
+
+/* ── Paragraphe libre v24 : lavis pointillé, sans cadre ──────────────────────
+   Le paragraphe garde sa colonne de texte : le lavis déborde de 1,1 rem de
+   chaque côté (marges négatives), puis s'efface en fondu sur ses quatre bords,
+   si bien qu'aucun contour n'apparaît.
+   · Fond : la feuille teintée de 9 % de ciel (5 % en sombre), à 92 % d'opacité :
+     le quadrillage s'estompe sous le texte sans disparaître sur les bords.
+   · Trame : points de 1,6 px au demi-pas du quadrillage (--u / 2), à l'encre de
+     la grille renforcée (12 %) : même rythme que les carreaux, en plus fin.
+   Écran seulement ; l'impression garde le paragraphe nu. */
+@media screen {
+  #les .blk[data-t="text"] {
+    --para-pad-x: 1.1rem;
+    --para-pad-y: 0.85rem;
+    isolation: isolate;
+    width: auto;
+    margin-inline: calc(-1 * var(--para-pad-x));
+    padding: var(--para-pad-y) var(--para-pad-x);
+  }
+  #les .blk[data-t="text"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: light-dark(
+      color-mix(in srgb, color-mix(in srgb, var(--sy-sheet) 91%, var(--pl-sky, #98defc) 9%) 92%, transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--sy-sheet) 95%, var(--pl-sky, #98defc) 5%) 92%, transparent)
+    );
+    background-image: radial-gradient(
+      circle,
+      light-dark(rgba(46, 56, 86, 0.12), rgba(220, 230, 255, 0.11)) 0.8px,
+      transparent 1.1px
+    );
+    background-size: calc(var(--u) / 2) calc(var(--u) / 2);
+    background-position: center;
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-x) * 0.45), #000 var(--para-pad-x), #000 calc(100% - var(--para-pad-x)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-x) * 0.45), transparent),
+      linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-y) * 0.45), #000 var(--para-pad-y), #000 calc(100% - var(--para-pad-y)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-y) * 0.45), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-x) * 0.45), #000 var(--para-pad-x), #000 calc(100% - var(--para-pad-x)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-x) * 0.45), transparent),
+      linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-y) * 0.45), #000 var(--para-pad-y), #000 calc(100% - var(--para-pad-y)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-y) * 0.45), transparent);
+    mask-composite: intersect;
+  }
+  /* Deux paragraphes qui se suivent : l'espace entre les lavis suffit, plus de filet. */
+  #les .blk[data-t="text"] + .blk[data-t="text"] { padding-top: var(--para-pad-y); }
+  #les .blk[data-t="text"] + .blk[data-t="text"]::before { content: none; display: none; }
+
+  @container les-sheet (max-width: 540px) {
+    #les .blk[data-t="text"] { --para-pad-x: 0.8rem; --para-pad-y: 0.7rem; }
+  }
+}
