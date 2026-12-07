@@ -1,5 +1,6 @@
 //! Exercise Detail & Exam/Olympiad Detail views (Cahier Seyès & Floating Switcher).
 
+use std::cell::Cell;
 use std::collections::BTreeSet;
 use maud::{html, PreEscaped};
 use serde_json::{json, Value};
@@ -29,6 +30,9 @@ pub struct ExerciseState {
     pub hints_seen: BTreeSet<String>,
     /// « Afficher tous les indices » a été activé pendant la séance.
     pub hints_all_used: bool,
+    /// Dernière position rendue du sélecteur ‹ n/N › : (empreinte de la série, %).
+    /// Sert de point de départ à la jauge pour une transition continue.
+    pub nav_last: Cell<Option<(u64, u32)>>,
 }
 
 impl ExerciseState {
@@ -60,6 +64,7 @@ impl Default for ExerciseState {
             all_hints: false,
             hints_seen: BTreeSet::new(),
             hints_all_used: false,
+            nav_last: Cell::new(None),
         }
     }
 }
@@ -607,11 +612,35 @@ fn render_exo_progress_bar(pct: u64, label: &str) -> String {
     .into_string()
 }
 
-/// Position dans la série pour la jauge du sélecteur ‹ n/N › (`--nav-p`, en %).
-fn nav_progress_attr(cur: usize, total: usize) -> String {
+/// Position (en %) dans la série pour la jauge du sélecteur ‹ n/N ›.
+fn nav_pct(cur: usize, total: usize) -> u32 {
     let total = total.max(1);
-    let pct = (cur.clamp(1, total) * 100 + total / 2) / total;
-    format!(r#"style="--nav-p:{pct}%""#)
+    ((cur.clamp(1, total) * 100 + total / 2) / total) as u32
+}
+
+/// Empreinte FNV-1a d'une série (chapitre, épreuve ou thème).
+fn nav_key(s: &str) -> u64 {
+    s.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
+}
+
+/// Attributs du sélecteur : position cible (`--nav-p`), position d'origine
+/// (`--nav-from`, la dernière rendue dans la même série) et sens (`data-dir`),
+/// pour une jauge et un numéro qui glissent depuis l'exercice précédent au lieu
+/// de réapparaître. Hors série ou à la première ouverture : aucun mouvement.
+fn nav_progress_attr(st: &ExerciseState, series: &str, cur: usize, total: usize) -> String {
+    let key = nav_key(series);
+    let to = nav_pct(cur, total);
+    let from = match st.nav_last.get() {
+        Some((k, p)) if k == key => p,
+        _ => to,
+    };
+    st.nav_last.set(Some((key, to)));
+    let dir = match from.cmp(&to) {
+        std::cmp::Ordering::Less => "next",
+        std::cmp::Ordering::Greater => "prev",
+        std::cmp::Ordering::Equal => "none",
+    };
+    format!(r#"style="--nav-p:{to}%;--nav-from:{from}%" data-dir="{dir}""#)
 }
 
 fn render_exo_options_menu(
@@ -978,7 +1007,7 @@ pub fn render_exercise_detail(
         format!("Progression de la série : {done_count}/{total} ({pct}%)")
     };
     let rp_html = render_exo_progress_bar(pct, &prog_lbl);
-    let nav_p = nav_progress_attr(cur_num, total);
+    let nav_p = nav_progress_attr(st, &format!("{class_id}/{chapter_id}"), cur_num, total);
     let menu_html = render_exo_options_menu(st, store, is_dark, true);
     let paper_attr = if st.grid_paper { "seyes" } else { "plain" };
 
@@ -1304,7 +1333,12 @@ pub fn render_exam_detail(
             next = arrow(next_it, &ico_next, "Exercice suivant du thème"),
             cur = if theme_pos.is_some() { pos + 1 } else { 1 },
             tot = if theme_pos.is_some() { n_items } else { 1 },
-            nav_p = nav_progress_attr(if theme_pos.is_some() { pos + 1 } else { 1 }, if theme_pos.is_some() { n_items } else { 1 }),
+            nav_p = nav_progress_attr(
+                st,
+                &format!("theme/{}", t.theme_id),
+                if theme_pos.is_some() { pos + 1 } else { 1 },
+                if theme_pos.is_some() { n_items } else { 1 },
+            ),
         );
         let mut done_theme = 0usize;
         let mut items_html = String::new();
@@ -1364,7 +1398,7 @@ pub fn render_exam_detail(
             prev_i = cur_idx.saturating_sub(1),
             next_i = (cur_idx + 1).min(total - 1),
             cur_num = cur_idx + 1,
-            nav_p = nav_progress_attr(cur_idx + 1, total),
+            nav_p = nav_progress_attr(st, path, cur_idx + 1, total),
         );
         (
             clean_title.clone(),
@@ -1427,10 +1461,23 @@ pub fn render_exam_detail(
 mod nav_tests {
     #[test]
     fn nav_progress_is_rounded_and_bounded() {
-        assert_eq!(super::nav_progress_attr(1, 12), r#"style="--nav-p:8%""#);
-        assert_eq!(super::nav_progress_attr(12, 12), r#"style="--nav-p:100%""#);
-        assert_eq!(super::nav_progress_attr(0, 0), r#"style="--nav-p:100%""#);
-        assert_eq!(super::nav_progress_attr(3, 4), r#"style="--nav-p:75%""#);
+        assert_eq!(super::nav_pct(1, 12), 8);
+        assert_eq!(super::nav_pct(12, 12), 100);
+        assert_eq!(super::nav_pct(0, 0), 100);
+        assert_eq!(super::nav_pct(3, 4), 75);
+    }
+
+    #[test]
+    fn nav_glides_from_the_previous_exercise_of_the_same_series_only() {
+        let st = super::ExerciseState::default();
+        // Première ouverture : pas de mouvement.
+        assert_eq!(super::nav_progress_attr(&st, "c/log", 2, 4), r#"style="--nav-p:50%;--nav-from:50%" data-dir="none""#);
+        // Suivant : la jauge part de 50 %.
+        assert_eq!(super::nav_progress_attr(&st, "c/log", 3, 4), r#"style="--nav-p:75%;--nav-from:50%" data-dir="next""#);
+        // Précédent.
+        assert_eq!(super::nav_progress_attr(&st, "c/log", 1, 4), r#"style="--nav-p:25%;--nav-from:75%" data-dir="prev""#);
+        // Autre série : on repart à l'arrêt.
+        assert_eq!(super::nav_progress_attr(&st, "c/exp", 4, 4), r#"style="--nav-p:100%;--nav-from:100%" data-dir="none""#);
     }
 }
 
