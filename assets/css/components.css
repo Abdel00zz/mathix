@@ -4127,21 +4127,67 @@ input[type="reset"],
    Texte sur aplat pastel : encre marine (--pl-on) ; texte coloré : --pl-*-ink.
    Boutons d'étape sans flèche, coins droits ; la couleur seule dit l'état. */
 .tabs > .morph-pill {
-  background: var(--pl-cyan);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 2px 10px -3px color-mix(in srgb, var(--pl-cyan) 60%, transparent);
+  background: var(--tab-c);
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--tab-c) 85%, transparent);
 }
 .tabs :is(a, button)[aria-current],
 .tabs :is(a, button)[aria-selected="true"] {
-  background: var(--pl-cyan);
-  color: var(--pl-on);
+  background: var(--tab-c);
+  color: var(--tab-on);
+  box-shadow: none;
 }
 .tabs.has-morph-pill :is(a, button)[aria-current],
 .tabs.has-morph-pill :is(a, button)[aria-selected="true"] {
   background: transparent;
-  color: var(--pl-on);
+  color: var(--tab-on);
   font-weight: 600;
+}
+
+/* ── v25 : une couleur d'identité par onglet ────────────────────────────────
+   Apprendre = azur · Examens = indigo · Problèmes = émeraude ·
+   Olympiades = orchidée · Concours = ambre. Aplats francs, sans dégradé ;
+   la pastille glissante prend la teinte de l'onglet ouvert, chaque onglet
+   porte un point de sa couleur, et le panneau reprend la teinte ouverte
+   (--tab-c) pour ses filtres et ses repères. */
+.tabs, #dash { --tab-c: var(--tab-cours); }
+.tabs [data-tab="cours"] { --tab-own: var(--tab-cours); }
+.tabs [data-tab="examens"] { --tab-own: var(--tab-examens); }
+.tabs [data-tab="problemes"] { --tab-own: var(--tab-problemes); }
+.tabs [data-tab="olympiades"] { --tab-own: var(--tab-olympiades); }
+.tabs [data-tab="concours"] { --tab-own: var(--tab-concours); }
+.tabs:has([data-tab="examens"][aria-selected="true"]),
+#dash:has(#dash-panel[data-tab="examens"]) { --tab-c: var(--tab-examens); }
+.tabs:has([data-tab="problemes"][aria-selected="true"]),
+#dash:has(#dash-panel[data-tab="problemes"]) { --tab-c: var(--tab-problemes); }
+.tabs:has([data-tab="olympiades"][aria-selected="true"]),
+#dash:has(#dash-panel[data-tab="olympiades"]) { --tab-c: var(--tab-olympiades); }
+.tabs:has([data-tab="concours"][aria-selected="true"]),
+#dash:has(#dash-panel[data-tab="concours"]) { --tab-c: var(--tab-concours); }
+
+/* Point d'identité : discret au repos, il s'efface dans la pastille ouverte. */
+.tabs [data-tab]::after {
+  content: "";
+  order: -1;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tab-own);
+  opacity: 0.9;
+  transition: background-color 200ms ease, opacity 200ms ease, transform 200ms ease;
+}
+.tabs [data-tab][aria-selected="true"]::after {
+  background: var(--tab-on);
+  opacity: 0.85;
+}
+.tabs :is(a, button)[data-tab]:not([aria-current]):not([aria-selected="true"]):hover { color: var(--tab-own); }
+.tabs :is(a, button)[data-tab]:not([aria-current]):not([aria-selected="true"]):hover::before {
+  background: light-dark(color-mix(in srgb, var(--tab-own) 9%, transparent), color-mix(in srgb, var(--tab-own) 14%, transparent));
+}
+.tabs [data-tab]:not([aria-selected="true"]):hover::after { transform: scale(1.25); }
+.tabs [data-tab]:focus-visible { outline-color: var(--tab-own); }
+@media (prefers-reduced-motion: reduce) {
+  .tabs [data-tab]::after { transition: none; }
 }
 
 /* Chapitres : pastille numérotée et titre. */

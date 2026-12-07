@@ -1,7 +1,10 @@
 /* ============================================================================
-   tkz.css — tableaux artistiques de signes & variations (clair / sombre)
-   Esthétique d'atelier mathématique : cadre arrondi doux, bandeau x teinté,
-   repères discrets, doubles barres carmin et flèches vectorielles indigo.
+   tkz.css — tableaux de signes & de variations, fidèles à tkz-tab (LaTeX)
+   Même grammaire que les tableaux \begin{array} (math.css) : filets fins à
+   l'encre, cadre droit sans ombre, papier de la feuille ; colonne des
+   libellés séparée par un filet vertical ; zéros posés sur un trait pointillé
+   (« z » de tkz-tab), valeurs interdites en double barre (« d »), flèches
+   fines à pointe LaTeX. Rien de teinté : l'encre seule porte la lecture.
    ============================================================================ */
 
 .math-display-shell--tkz {
@@ -14,35 +17,38 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 6px 4px 10px;
+  padding: 4px 2px 8px;
+  font-size: 1.04em;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 
+/* Fondu au bord tant qu'il reste du tableau à faire défiler (cf. wasm-host.js). */
+.tkz-tab-scroll.is-more-end { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.tkz-tab-scroll.is-more-start { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); }
+.tkz-tab-scroll.is-more-start.is-more-end { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+:root[dir="rtl"] .tkz-tab-scroll.is-more-end:not(.is-more-start) { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); }
+:root[dir="rtl"] .tkz-tab-scroll.is-more-start:not(.is-more-end) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+
 table.tkz-tab {
   --tkz-ink: var(--ink);
-  --tkz-rule: color-mix(in srgb, var(--accent) 26%, var(--line));
-  --tkz-rule-strong: color-mix(in srgb, var(--accent) 40%, var(--line));
-  --tkz-guide: color-mix(in srgb, var(--accent) 32%, var(--muted));
-  --tkz-paper: var(--surface);
-  --tkz-head: color-mix(in srgb, var(--accent) 5.5%, var(--surface));
-  --tkz-rail: color-mix(in srgb, var(--ink) 2.6%, var(--surface));
-  --tkz-pad-y: 0.56em;
+  --tkz-rule: color-mix(in srgb, var(--ink) 85%, transparent);
+  --tkz-rw: 1px;
+  --tkz-guide: color-mix(in srgb, var(--ink) 62%, transparent);
+  --tkz-paper: var(--sy-sheet, var(--surface));
+  --tkz-pad-y: 0.5em;
 
   border-collapse: separate;
   border-spacing: 0;
   margin-inline: auto;
-  border: 1px solid var(--tkz-rule);
-  border-top-color: color-mix(in srgb, var(--tkz-rule) 75%, var(--box-bevel-top, #ffffff));
-  border-bottom-color: color-mix(in srgb, var(--tkz-rule-strong) 82%, var(--box-bevel-bottom, #0f172a));
-  border-radius: 12px;
-  overflow: hidden;
+  border: var(--tkz-rw) solid var(--tkz-rule);
+  border-radius: 0;
   background: var(--tkz-paper);
   color: var(--tkz-ink);
-  font-size: 1.06em;
-  line-height: 1.28;
+  font-size: 1em;
+  line-height: 1.25;
   white-space: nowrap;
-  box-shadow: var(--sculpt-frame-shadow, 0 1px 2px rgba(24, 24, 31, 0.03), 0 10px 28px -18px rgba(29, 53, 115, 0.17));
+  box-shadow: none;
 }
 
 table.tkz-tab th,
@@ -54,54 +60,39 @@ table.tkz-tab td {
   background: transparent;
 }
 
-table.tkz-tab .tkz-row--x > th,
-table.tkz-tab .tkz-row--x > td {
-  background: var(--tkz-head);
-}
-
-table.tkz-tab .tkz-row--x + .tkz-row > th,
-table.tkz-tab .tkz-row--x + .tkz-row > td {
-  border-top: 1.5px solid var(--tkz-rule-strong);
-}
-
-table.tkz-tab .tkz-row:not(.tkz-row--x) + .tkz-row > th,
-table.tkz-tab .tkz-row:not(.tkz-row--x) + .tkz-row > td {
-  border-top: 1px solid var(--tkz-rule);
+/* Un filet entre chaque ligne, comme tkz-tab (épaisseur unique). */
+table.tkz-tab .tkz-row + .tkz-row > th,
+table.tkz-tab .tkz-row + .tkz-row > td {
+  border-top: var(--tkz-rw) solid var(--tkz-rule);
 }
 
 table.tkz-tab .tkz-label {
-  background: var(--tkz-rail);
-  border-right: 1.25px solid var(--tkz-rule-strong);
-  padding: var(--tkz-pad-y) 1.05em;
-  font-weight: 500;
-  color: var(--accent);
-  min-width: 3em;
-}
-:root[data-theme="dark"] table.tkz-tab .tkz-label {
-  color: color-mix(in srgb, var(--accent) 68%, #fff);
-}
-table.tkz-tab .tkz-row--x > .tkz-label {
-  background: color-mix(in srgb, var(--accent) 8.5%, var(--surface));
+  border-right: var(--tkz-rw) solid var(--tkz-rule);
+  padding: var(--tkz-pad-y) 0.95em;
+  font-weight: 400;
+  color: var(--tkz-ink);
+  min-width: 2.6em;
 }
 
 table.tkz-tab .tkz-b {
   position: relative;
-  padding: var(--tkz-pad-y) 0.42em;
+  padding: var(--tkz-pad-y) 0.4em;
   min-width: 1.35em;
 }
 
-table.tkz-tab .tkz-b--first { padding-left: 0.85em; }
-table.tkz-tab .tkz-b--last { padding-right: 0.85em; }
+table.tkz-tab .tkz-b--first { padding-left: 0.8em; }
+table.tkz-tab .tkz-b--last { padding-right: 0.8em; }
 
 table.tkz-tab .tkz-i {
-  padding: var(--tkz-pad-y) 0.65em;
-  min-width: 3.1em;
+  padding: var(--tkz-pad-y) 0.7em;
+  min-width: 3em;
 }
 
-.tkz-tab .katex { font-size: 1.08em; }
-.tkz-tab .tkz-row--x .tkz-b { padding-block: 0.58em; font-weight: 500; }
-.tkz-tab .tkz-row--sign .tkz-i--sign .katex { font-size: 1.18em; font-weight: 600; }
+.tkz-tab .katex { font-size: 1.04em; }
+.tkz-tab .tkz-row--x .tkz-b { padding-block: 0.46em; }
+.tkz-tab .tkz-row--sign .tkz-i--sign .katex { font-size: 1.1em; }
 
+/* « z » et « t » : trait pointillé vertical sur toute la hauteur de la ligne. */
 .tkz-tab .tkz-mark--zero::before,
 .tkz-tab .tkz-mark--bar::before {
   content: "";
@@ -109,27 +100,23 @@ table.tkz-tab .tkz-i {
   top: 0;
   bottom: 0;
   left: 50%;
-  border-left: 1px dashed var(--tkz-guide);
+  border-left: var(--tkz-rw) dotted var(--tkz-guide);
   transform: translateX(-0.5px);
   pointer-events: none;
 }
 
+/* Le zéro est posé sur le pointillé, sur un fond de papier, sans cercle. */
 .tkz-tab .tkz-zero {
   position: relative;
   z-index: 1;
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.35em;
-  height: 1.35em;
-  padding: 0 0.16em;
-  border-radius: 50%;
+  display: inline-block;
+  padding: 0.1em 0.14em;
   background: var(--tkz-paper);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
   line-height: 1;
-  font-weight: 600;
 }
 
-.tkz-tab .tkz-mark--dbar { min-width: 1.1em; }
+/* « d » : valeur interdite, double barre verticale à l'encre. */
+.tkz-tab .tkz-mark--dbar { min-width: 1em; }
 
 .tkz-tab .tkz-mark--dbar::before,
 .tkz-tab .tkz-mark--dbar::after {
@@ -137,15 +124,15 @@ table.tkz-tab .tkz-i {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 1.35px solid color-mix(in srgb, var(--r) 68%, var(--tkz-ink));
+  border-left: var(--tkz-rw) solid var(--tkz-rule);
   pointer-events: none;
 }
 
-.tkz-tab .tkz-mark--dbar::before { left: calc(50% - 2.2px); }
-.tkz-tab .tkz-mark--dbar::after { left: calc(50% + 1.8px); }
+.tkz-tab .tkz-mark--dbar::before { left: calc(50% - 2px); }
+.tkz-tab .tkz-mark--dbar::after { left: calc(50% + 1px); }
 
-.tkz-tab .tkz-row--var { --tkz-h: 5.1em; }
-.tkz-tab .tkz-row--var.tkz-row--lv3 { --tkz-h: 7em; }
+.tkz-tab .tkz-row--var { --tkz-h: 4.9em; }
+.tkz-tab .tkz-row--var.tkz-row--lv3 { --tkz-h: 6.8em; }
 
 .tkz-tab .tkz-row--var .tkz-b,
 .tkz-tab .tkz-row--var .tkz-i { padding: 0; }
@@ -164,22 +151,22 @@ table.tkz-tab .tkz-i {
 
 .tkz-tab .tkz-var-i {
   position: relative;
-  min-width: 4.3em;
+  min-width: 4.2em;
 }
 
 .tkz-tab .tkz-stack {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 0.44em 0.42em;
+  padding: 0.4em 0.4em;
   box-sizing: border-box;
 }
 
-.tkz-tab .tkz-b--first .tkz-stack--center { padding-left: 0.85em; }
-.tkz-tab .tkz-b--last .tkz-stack--center { padding-right: 0.85em; }
+.tkz-tab .tkz-b--first .tkz-stack--center { padding-left: 0.8em; }
+.tkz-tab .tkz-b--last .tkz-stack--center { padding-right: 0.8em; }
 
 .tkz-tab .tkz-slot {
-  height: 1.65em;
+  height: 1.6em;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -188,37 +175,14 @@ table.tkz-tab .tkz-i {
 .tkz-tab .tkz-stack--right .tkz-slot { justify-content: flex-end; }
 .tkz-tab .tkz-stack--left .tkz-slot { justify-content: flex-start; }
 
-table.tkz-tab .tkz-row--var .tkz-b:not(.tkz-b--first):not(.tkz-b--last):not(:has(.tkz-var-b--forbidden))::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-left: 1px dashed var(--tkz-guide);
-  transform: translateX(-0.5px);
-  pointer-events: none;
-}
-
-table.tkz-tab .tkz-slot:not(:empty) {
-  position: relative;
-  z-index: 1;
-  background: var(--tkz-paper);
-  padding-inline: 0.22em;
-  border-radius: 6px;
-}
-
+/* Ligne de variations : pas de repère vertical (tkzTabVar n'en trace pas),
+   seule la double barre traverse pour une valeur interdite. */
 .tkz-tab .tkz-dbar {
   flex: none;
-  width: 4.5px;
-  border-left: 1.35px solid color-mix(in srgb, var(--r) 68%, var(--tkz-ink));
-  border-right: 1.35px solid color-mix(in srgb, var(--r) 68%, var(--tkz-ink));
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--r) 14%, transparent),
-    color-mix(in srgb, var(--r) 14%, transparent) 3px,
-    transparent 3px,
-    transparent 6px
-  );
+  width: 3px;
+  border-left: var(--tkz-rw) solid var(--tkz-rule);
+  border-right: var(--tkz-rw) solid var(--tkz-rule);
+  background: none;
 }
 
 .tkz-tab .tkz-arrow {
@@ -231,43 +195,39 @@ table.tkz-tab .tkz-slot:not(:empty) {
 }
 
 .tkz-tab .tkz-arrow-line {
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-linecap: round;
+  stroke: var(--tkz-ink);
+  stroke-width: 1;
+  stroke-linecap: butt;
   vector-effect: non-scaling-stroke;
 }
 
 .tkz-tab .tkz-arrow-tip {
-  fill: var(--accent);
+  fill: var(--tkz-ink);
   stroke: none;
 }
 
 .tkz-tab .math-blank { min-width: 1.85em; }
 
 @media (max-width: 640px) {
-  .tkz-tab { font-size: 0.94em; border-radius: 12px; }
-  .tkz-tab .tkz-i { min-width: 2.2em; padding-inline: 0.4em; }
+  .tkz-tab-scroll { font-size: 0.96em; }
+  .tkz-tab .tkz-i { min-width: 2.2em; padding-inline: 0.42em; }
   .tkz-tab .tkz-var-i { min-width: 3.1em; }
   .tkz-tab .tkz-label { padding-inline: 0.6em; }
 }
 
 @media (max-width: 480px) {
-  table.tkz-tab { font-size: 0.88em; }
-  .tkz-tab .tkz-label { padding-inline: 0.52em; min-width: 2.3em; }
-  .tkz-tab .tkz-i { min-width: 1.95em; padding-inline: 0.34em; }
-  .tkz-tab .tkz-var-i { min-width: 2.75em; }
+  .tkz-tab-scroll { font-size: 0.92em; }
+  .tkz-tab .tkz-label { padding-inline: 0.5em; min-width: 2.2em; }
+  .tkz-tab .tkz-i { min-width: 1.9em; padding-inline: 0.34em; }
+  .tkz-tab .tkz-var-i { min-width: 2.7em; }
 }
 
 @media print {
   .tkz-tab {
-    --tkz-guide: #555;
+    --tkz-guide: #444;
     --tkz-ink: #000;
     --tkz-rule: #000;
-    --tkz-rule-strong: #000;
     --tkz-paper: #fff;
-    --tkz-head: #f4f4f4;
-    --tkz-rail: #f8f8f8;
-    box-shadow: none;
   }
-  .tkz-tab-scroll { overflow: visible; }
+  .tkz-tab-scroll { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 }

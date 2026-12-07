@@ -1675,14 +1675,18 @@ function fitDisplayMath(root) {
   // Tableaux \begin{array} : comme un \resizebox, un tableau plus large que sa
   // colonne est réduit proportionnellement (corps, marges et formules sont en em),
   // jamais sous 80 % ; au-delà, il défile horizontalement. Les filets restent à 1 px.
-  for (const scroll of root.querySelectorAll('.art-table-scroll')) {
-    const frame = scroll.querySelector('.art-table-frame');
+  // Les tableaux de variations et de signes (tkz-tab) suivent la même règle,
+  // avec un plancher un peu plus bas (70 %) : ils sont plus larges par nature.
+  for (const scroll of root.querySelectorAll('.art-table-scroll, .tkz-tab-scroll')) {
+    const frame = scroll.querySelector('.art-table-frame, table.tkz-tab');
     if (!frame) continue;
     frame.style.removeProperty('font-size');
-    const avail = scroll.clientWidth - 4;
+    const cs = getComputedStyle(scroll);
+    const avail = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
     const needed = frame.scrollWidth;
     if (avail > 60 && needed > avail) {
-      frame.style.fontSize = `${Math.max(0.8, avail / needed).toFixed(3)}em`;
+      const floor = frame.classList.contains('tkz-tab') ? 0.7 : 0.8;
+      frame.style.fontSize = `${Math.max(floor, avail / needed).toFixed(3)}em`;
     }
     syncArtTableEdge(scroll);
   }
@@ -1697,7 +1701,7 @@ function syncArtTableEdge(scroll) {
 }
 document.addEventListener('scroll', (ev) => {
   const t = ev.target;
-  if (t instanceof Element && t.classList.contains('art-table-scroll')) syncArtTableEdge(t);
+  if (t instanceof Element && (t.classList.contains('art-table-scroll') || t.classList.contains('tkz-tab-scroll'))) syncArtTableEdge(t);
 }, { capture: true, passive: true });
 
 function playSound(name) {

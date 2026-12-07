@@ -4847,29 +4847,34 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   gap: 8px;
 }
 
-/* ── Palette pastel v22 : onglets secondaires du tableau de bord ─────────────
-   Même grammaire que l'onglet principal : sélection en aplat pastel, texte à
-   l'encre marine ; le cyan reste réservé à la navigation principale et aux
-   actions, les filtres prennent le ciel (plus doux, un cran en dessous). */
-#dash .hero-kicker { color: var(--pl-cyan-ink); }
+/* ── Palette v25 : onglets secondaires du tableau de bord ───────────────────
+   Les filtres d'un panneau reprennent la couleur d'identité de l'onglet ouvert
+   (--tab-c, cf. components.css) : lavis léger et encre de la teinte pour les
+   filtres, aplat franc pour le choix d'école des concours. */
+#dash .hero-kicker { color: var(--tab-c); transition: color 240ms ease; }
 
+#dash {
+  --tab-tint: light-dark(color-mix(in srgb, var(--tab-c) 12%, #ffffff), color-mix(in srgb, var(--tab-c) 18%, transparent));
+  --tab-ink: light-dark(color-mix(in srgb, var(--tab-c) 88%, #000000), var(--tab-c));
+}
 .exam-filters > .ef-morph-pill {
-  background: var(--pl-sky);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: var(--tab-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab-c) 28%, transparent);
 }
-.ef-btn[aria-pressed="true"] { background: var(--pl-sky); color: var(--pl-on); }
-.exam-filters.has-morph-pill .ef-btn[aria-pressed="true"] { background: transparent; }
+.ef-btn[aria-pressed="true"] { background: var(--tab-tint); color: var(--tab-ink); }
+.exam-filters.has-morph-pill .ef-btn[aria-pressed="true"] { background: transparent; color: var(--tab-ink); }
 
-.cc-school-tabs > .cc-school-pill { background: var(--pl-cyan); }
-.cc-school-tab[aria-selected="true"] { background: var(--pl-cyan); color: var(--pl-on); }
-.cc-school-tabs.has-morph-pill .cc-school-tab[aria-selected="true"] { background: transparent; color: var(--pl-on); }
+.cc-school-tabs > .cc-school-pill { background: var(--tab-c); box-shadow: none; }
+.cc-school-tab[aria-selected="true"] { background: var(--tab-c); color: var(--tab-on); }
+.cc-school-tabs.has-morph-pill .cc-school-tab[aria-selected="true"] { background: transparent; color: var(--tab-on); }
 
-.cc-filters > .cc-morph-pill { background: light-dark(color-mix(in srgb, var(--pl-sky) 55%, #ffffff), color-mix(in srgb, var(--pl-sky) 18%, transparent)); }
-.cc-fbtn[aria-pressed="true"] {
-  background: light-dark(color-mix(in srgb, var(--pl-sky) 55%, #ffffff), color-mix(in srgb, var(--pl-sky) 18%, transparent));
-  color: light-dark(var(--pl-on), var(--pl-sky));
-}
-.cc-filters.has-morph-pill .cc-fbtn[aria-pressed="true"] { background: transparent; }
+.cc-filters > .cc-morph-pill { background: var(--tab-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab-c) 28%, transparent); }
+.cc-fbtn[aria-pressed="true"] { background: var(--tab-tint); color: var(--tab-ink); }
+.cc-filters.has-morph-pill .cc-fbtn[aria-pressed="true"] { background: transparent; color: var(--tab-ink); }
+
+/* Listes (problèmes, annales, concours) : survol lavé de la teinte ouverte. */
+#dash .clean-it:hover { background: light-dark(color-mix(in srgb, var(--tab-c) 6%, transparent), color-mix(in srgb, var(--tab-c) 10%, transparent)); }
+#dash .clean-it:hover :is(.clean-it__t, .clean-it__ch) { color: var(--tab-ink); }
 
 /* Annales et concours : années, titres ouverts et pastilles de session dans
    la même palette. Normale = ciel, Rattrapage = citron (aplats, encre marine) ;
@@ -4880,7 +4885,7 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
 #dash .acc.open > .acc-hd .acc-t,
 #dash .acc-hd:hover .acc-t,
 #dash .acc.open > .acc-hd .acc-chev,
-#dash .acc-hd > .idx-meta.is-started { color: var(--pl-cyan-ink); }
+#dash .acc-hd > .idx-meta.is-started { color: var(--tab-ink); }
 #dash .acc-hd > .idx-meta.is-done { color: var(--pl-mint-ink); }
 #dash { --sess-n: var(--pl-sky-ink); --sess-r: var(--pl-lemon-ink); }
 #dash .sess[data-sess="n"] {
