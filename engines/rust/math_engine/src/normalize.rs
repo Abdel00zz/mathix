@@ -21,6 +21,31 @@ fn looks_like_size(content: &str) -> bool {
     !n.is_empty() && n.chars().all(|c| c.is_ascii_digit() || c == '.')
 }
 
+/// Répare la coquille `\\hline` (saut de ligne + mot « hline ») en `\hline`.
+/// Une suite de barres obliques collée à `hline` doit être impaire : `\hline` (1) ou
+/// `\\\hline` (saut de ligne + filet, 3). Une suite paire (`\\ \\hline`, `\\\\hline`)
+/// est toujours une faute de frappe : on retire une barre, ce que l'auteur voulait.
+pub fn repair_hline_runs(tex: &str) -> String {
+    if !tex.contains("\\\\hline") {
+        return tex.to_string();
+    }
+    let mut out = String::with_capacity(tex.len());
+    let mut rest = tex;
+    while let Some(pos) = rest.find("hline") {
+        let (before, after) = rest.split_at(pos);
+        let run = before.len() - before.trim_end_matches('\\').len();
+        if run >= 2 && run % 2 == 0 {
+            out.push_str(&before[..before.len() - 1]);
+        } else {
+            out.push_str(before);
+        }
+        out.push_str("hline");
+        rest = &after["hline".len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// Répare `\\ [intervalle]` (qui serait interprété par TeX comme un espacement vertical)
 /// en insérant un groupe vide `{}` avant `[`.
 pub fn repair_line_break_brackets(tex: &str) -> (String, usize) {

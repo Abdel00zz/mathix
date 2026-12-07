@@ -1672,7 +1672,33 @@ function fitDisplayMath(root) {
       node.classList.add('math-display-fitted');
     }
   }
+  // Tableaux \begin{array} : comme un \resizebox, un tableau plus large que sa
+  // colonne est réduit proportionnellement (corps, marges et formules sont en em),
+  // jamais sous 80 % ; au-delà, il défile horizontalement. Les filets restent à 1 px.
+  for (const scroll of root.querySelectorAll('.art-table-scroll')) {
+    const frame = scroll.querySelector('.art-table-frame');
+    if (!frame) continue;
+    frame.style.removeProperty('font-size');
+    const avail = scroll.clientWidth - 4;
+    const needed = frame.scrollWidth;
+    if (avail > 60 && needed > avail) {
+      frame.style.fontSize = `${Math.max(0.8, avail / needed).toFixed(3)}em`;
+    }
+    syncArtTableEdge(scroll);
+  }
 }
+
+// Fondu au bord du tableau qui défile encore : il indique la suite, puis s'efface.
+function syncArtTableEdge(scroll) {
+  const rest = scroll.scrollWidth - scroll.clientWidth;
+  const left = Math.abs(scroll.scrollLeft);
+  scroll.classList.toggle('is-more-end', rest > 2 && left < rest - 2);
+  scroll.classList.toggle('is-more-start', rest > 2 && left > 2);
+}
+document.addEventListener('scroll', (ev) => {
+  const t = ev.target;
+  if (t instanceof Element && t.classList.contains('art-table-scroll')) syncArtTableEdge(t);
+}, { capture: true, passive: true });
 
 function playSound(name) {
   if (muted) return;

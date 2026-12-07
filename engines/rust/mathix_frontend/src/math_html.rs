@@ -9,6 +9,7 @@ use crate::html::{esc, esc_attr, icon};
 static TKZ_SEQ: AtomicU64 = AtomicU64::new(1);
 
 fn prepare_tex(tex: &str) -> String {
+    let tex = &math_engine::normalize::repair_hline_runs(tex);
     let unwrapped = math_engine::structure::unwrap_boxed_blanks(tex);
     let (repaired, _) = math_engine::normalize::repair_line_break_brackets(&unwrapped);
     math_engine::preprocess::sanitize_math_bold(&repaired)
@@ -472,50 +473,76 @@ pub fn try_render_art_table(tex: &str) -> Option<String> {
         .and_then(Value::as_array)
         .map(|a| a.iter().map(|v| v.as_str().unwrap_or("c")).collect())
         .unwrap_or_default();
+    let rule_list = |key: &str| -> Vec<u64> {
+        parsed
+            .get(key)
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(|v| v.as_u64().unwrap_or(0).min(2)).collect())
+            .unwrap_or_default()
+    };
+    let vrules = rule_list("vrules");
+    let hrules = rule_list("hrules");
     let has_header = parsed.get("hasHeader").and_then(Value::as_bool).unwrap_or(false);
     let rows = parsed.get("rows")?.as_array()?;
+    let ncols = aligns.len().max(rows.iter().filter_map(Value::as_array).map(Vec::len).max().unwrap_or(0));
+    let nrows = rows.len();
 
-    let mut out = String::from(r#"<div class="art-table-scroll"><div class="art-table-frame"><table class="art-table">"#);
-    let render_cell = |tag: &str, cell: &str, col_idx: usize| -> String {
-        let al = aligns.get(col_idx).copied().unwrap_or("c");
-        let inner = if cell.is_empty() {
-            String::new()
-        } else {
-            let needs_disp = tag == "td"
-                && (cell.contains(r"\dfrac")
-                    || cell.contains(r"\frac")
-                    || cell.contains(r"\int")
-                    || cell.contains(r"\sum")
-                    || cell.contains(r"\lim")
-                    || cell.contains(r"\prod"));
-            if needs_disp {
-                tex_slot(&format!(r"\displaystyle {cell}"), false)
-            } else {
-                tex_slot(cell, false)
+    // Composition fidèle à LaTeX : un filet exactement où la source en pose un
+    // (`|` du préambule, `\hline`, doublés compris), cellules en style texte
+    // (aucun \displaystyle imposé), interligne réglé par \arraystretch.
+    let style = parsed
+        .get("stretch")
+        .and_then(Value::as_f64)
+        .map(|v| format!(r#" style="--art-stretch:{v:.2}""#))
+        .unwrap_or_default();
+    let mut out = format!(r#"<div class="art-table-scroll"><div class="art-table-frame"{style}><table class="art-table">"#);
+    let row_html = |r: usize, tag: &str, cells: &[Value]| -> String {
+        let mut cls: Vec<String> = Vec::new();
+        if let Some(&h) = hrules.get(r) {
+            if h > 0 {
+                cls.push(format!("ht{h}"));
             }
-        };
-        format!(r#"<{tag} class="align-{al}">{inner}</{tag}>"#)
+        }
+        if r + 1 == nrows {
+            if let Some(&h) = hrules.get(nrows) {
+                if h > 0 {
+                    cls.push(format!("hb{h}"));
+                }
+            }
+        }
+        let mut html = if cls.is_empty() { "<tr>".to_string() } else { format!(r#"<tr class="{}">"#, cls.join(" ")) };
+        for ci in 0..ncols {
+            let cell = cells.get(ci).and_then(Value::as_str).unwrap_or("").trim();
+            let mut c_cls = vec![format!("align-{}", aligns.get(ci).copied().unwrap_or("c"))];
+            if ci == 0 {
+                if let Some(&v) = vrules.first() {
+                    if v > 0 {
+                        c_cls.push(format!("vl{v}"));
+                    }
+                }
+            }
+            if let Some(&v) = vrules.get(ci + 1) {
+                if v > 0 {
+                    c_cls.push(format!("vr{v}"));
+                }
+            }
+            let scope = if tag == "th" { r#" scope="col""# } else { "" };
+            let inner = if cell.is_empty() { String::new() } else { tex_slot(cell, false) };
+            html.push_str(&format!(r#"<{tag} class="{}"{scope}>{inner}</{tag}>"#, c_cls.join(" ")));
+        }
+        html.push_str("</tr>");
+        html
     };
 
+    let empty: Vec<Value> = Vec::new();
     if has_header && !rows.is_empty() {
-        out.push_str("<thead><tr>");
-        if let Some(cells) = rows[0].as_array() {
-            for (ci, c) in cells.iter().enumerate() {
-                out.push_str(&render_cell("th", c.as_str().unwrap_or(""), ci));
-            }
-        }
-        out.push_str("</tr></thead>");
+        out.push_str("<thead>");
+        out.push_str(&row_html(0, "th", rows[0].as_array().unwrap_or(&empty)));
+        out.push_str("</thead>");
     }
-
     out.push_str("<tbody>");
-    for row in rows.iter().skip(if has_header { 1 } else { 0 }) {
-        out.push_str("<tr>");
-        if let Some(cells) = row.as_array() {
-            for (ci, c) in cells.iter().enumerate() {
-                out.push_str(&render_cell("td", c.as_str().unwrap_or(""), ci));
-            }
-        }
-        out.push_str("</tr>");
+    for (r, row) in rows.iter().enumerate().skip(if has_header { 1 } else { 0 }) {
+        out.push_str(&row_html(r, "td", row.as_array().unwrap_or(&empty)));
     }
     out.push_str("</tbody></table></div></div>");
     Some(out)
@@ -1484,6 +1511,22 @@ pub fn render_content_with_item_figures(
 #[cfg(test)]
 mod media_tests {
     use super::*;
+
+    #[test]
+    fn art_table_draws_rules_where_latex_does() {
+        let tex = r"\def\arraystretch{1.5}\begin{array}{|c|ccc|}\hline x & 0 & 1 & 2 \\ \hline f(x) & 1 & \frac12 \\ \hline\end{array}";
+        let html = try_render_art_table(tex).expect("table");
+        assert!(html.contains(r#"style="--art-stretch:1.50""#), "{html}");
+        // `x` en tête de première colonne : ligne d'en-tête, filet au-dessus.
+        assert!(html.contains(r#"<thead><tr class="ht1"><th class="align-c vl1 vr1" scope="col">"#), "{html}");
+        // Pas de filet entre les colonnes de valeurs ; filet au bord droit.
+        assert!(html.contains(r#"<th class="align-c" scope="col">"#) && html.contains(r#"<th class="align-c vr1" scope="col">"#), "{html}");
+        // Dernière ligne : filet au-dessus et en dessous ; ligne courte complétée.
+        assert!(html.contains(r#"<tr class="ht1 hb1"><td class="align-c vl1 vr1">"#), "{html}");
+        assert!(html.contains(r#"<td class="align-c vr1"></td></tr>"#), "missing cell padded: {html}");
+        // Style texte, comme LaTeX : aucune bascule forcée en \displaystyle.
+        assert!(!html.contains("displaystyle"), "{html}");
+    }
 
     #[test]
     fn normalizes_array_and_images_wrapper_with_defaults() {
