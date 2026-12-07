@@ -14,6 +14,7 @@ pub mod models;
 pub mod orientation;
 pub mod router;
 pub mod store;
+mod nudge_host;
 mod student;
 #[cfg(feature = "admin")]
 mod studio_ops;
@@ -200,6 +201,7 @@ impl App {
             #[cfg(feature = "admin")]
             "admin-user-mutate-result" => self.op_admin_user_mutate_result(req),
             "file-import" => self.op_file_import(req),
+            "nudge-plan" => self.op_nudge_plan(req),
             "media-change" => {
                 self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(self.prefers_dark);
                 let mut effs = Vec::new();

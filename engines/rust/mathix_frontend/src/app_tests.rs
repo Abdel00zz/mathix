@@ -2447,3 +2447,49 @@ fn eval_save_reports_hint_usage_for_admin_portfolio() {
     app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-math/exercices/limites?ex=data/2eme-bac-sc-math/limites/exercises/ex2.json", "now": 1500 }));
     assert!(app.exo_state.hints_seen.is_empty() && !app.exo_state.hints_all_used);
 }
+
+#[test]
+fn nudge_plan_turns_progress_into_dated_study_reminders() {
+    let day: u64 = 86_400_000;
+    let now: u64 = 1_780_000_000_000;
+    let mut app = guest_app();
+    let _ = app.handle("init", &json!({
+        "isAdmin": false,
+        "rootPrefix": "",
+        "hash": "#/eleve/2eme-bac-sc-math",
+        "prefersDark": false,
+        "viewportWidth": 390,
+        "storage": {
+            "mathplus:profile": r#"{"classId":"2eme-bac-sc-math","loginSkipped":true,"lang":"fr"}"#
+        },
+        "session": {},
+        "now": now
+    }));
+    // Programme pas encore chargé : aucun plan (la page garde le précédent).
+    let none = app.handle("nudge-plan", &json!({ "now": now, "month": 11, "day": 3 }));
+    assert!(none["plan"].is_null());
+
+    let _ = app.handle("fetch-result", &json!({
+        "id": "data/classes/2eme-bac-sc-math.json",
+        "ok": true,
+        "data": { "chapters": [
+            { "id": "limites", "title": "Limites et continuité",
+              "revisions": [{ "path": "data/2eme-bac-sc-math/limites/rev.json" }],
+              "quizzes": [{ "path": "data/2eme-bac-sc-math/limites/quiz.json" }] },
+            { "id": "derivation", "title": "Dérivation",
+              "revisions": [{ "path": "data/2eme-bac-sc-math/derivation/rev.json" }] }
+        ] },
+        "now": now
+    }));
+    let _ = app.store.set_revision_pct("2eme-bac-sc-math", "limites", "data/2eme-bac-sc-math/limites/rev.json", 45, now - day);
+    let res = app.handle("nudge-plan", &json!({ "now": now, "month": 5, "day": 2 }));
+    let plan = &res["plan"];
+    assert_eq!(plan["lastStudyAt"].as_u64().unwrap(), now - day);
+    let cands = plan["candidates"].as_array().unwrap();
+    let sheet = cands.iter().find(|c| c["kind"] == "sheet").expect("fiche en cours");
+    assert!(sheet["body"].as_str().unwrap().contains("45 %"));
+    assert_eq!(sheet["url"], "#/eleve/2eme-bac-sc-math/revision/limites/data/2eme-bac-sc-math/limites/rev.json");
+    assert!(cands.iter().any(|c| c["kind"] == "next" && c["title"].as_str().unwrap().contains("Dérivation")));
+    assert!(cands.iter().any(|c| c["kind"] == "exam"), "saison du bac : annales proposées");
+    assert!(cands.iter().any(|c| c["kind"] == "comeback"));
+}

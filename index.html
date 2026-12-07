@@ -61,11 +61,11 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=2955471816" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=a60eddd5b1" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=1f293782fa" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=af29aaa93e" as="style" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=a60eddd5b1" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=af29aaa93e" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -269,6 +269,17 @@
               </div>
               <button class="switch" type="button" id="sw-notif" role="switch" aria-checked="false" aria-labelledby="set-lbl-notif" aria-describedby="set-sub-notif"></button>
             </div>
+            <div class="set-row set-row--notif-when" id="set-row-notif-when">
+              <div class="set-row__text">
+                <span class="set-row__title ar-auto" id="set-lbl-notif-when" data-set-i18n="notifWhen">Moment des rappels</span>
+                <span class="set-row__sub ar-auto" id="set-sub-notif-when" data-set-i18n="notifWhenSub">Un rappel par jour au plus, seulement s’il t’aide</span>
+              </div>
+              <span class="set-select set-select--compact"><select id="set-notif-when" aria-labelledby="set-lbl-notif-when" aria-describedby="set-sub-notif-when">
+                <option value="apres" data-set-i18n="nwApres">Après les cours · 16 h – 20 h 30</option>
+                <option value="soir" data-set-i18n="nwSoir">En soirée · 19 h – 22 h</option>
+                <option value="matin" data-set-i18n="nwMatin">Le matin · 6 h 30 – 9 h</option>
+              </select></span>
+            </div>
             <div class="set-row">
               <div class="set-row__text">
                 <span class="set-row__title ar-auto" id="set-lbl-free" data-set-i18n="freeMode">Accès libre</span>
@@ -417,8 +428,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=2955471816';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=dd2612c633';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=1f293782fa';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=2ca74cf9d8';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');

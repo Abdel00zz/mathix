@@ -11,6 +11,7 @@ pub mod domain;
 pub mod exercise;
 pub mod helpers;
 pub mod index_stats;
+pub mod nudge;
 pub mod pedagogy;
 pub mod portfolio;
 pub mod retention;

@@ -153,7 +153,12 @@ function syncStudentDialogsLang(isAr) {
           sounds: 'الأصوات',
           soundsSub: 'مؤثرات صوتية أثناء التمارين',
           notif: 'الإشعارات',
-          notifSub: 'تنبيهات وإعلانات على الهاتف',
+          notifSub: 'تذكيرات مراجعة ذكية وإعلانات الأستاذ',
+          notifWhen: 'وقت التذكيرات',
+          notifWhenSub: 'تذكير واحد في اليوم على الأكثر، فقط عندما يفيدك',
+          nwApres: 'بعد الدراسة · 16:00 – 20:30',
+          nwSoir: 'في المساء · 19:00 – 22:00',
+          nwMatin: 'في الصباح · 6:30 – 9:00',
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
           data: 'الحساب والبيانات',
@@ -192,7 +197,12 @@ function syncStudentDialogsLang(isAr) {
           sounds: 'Sons',
           soundsSub: 'Retours audio pendant les exercices',
           notif: 'Notifications',
-          notifSub: 'Alertes et annonces sur le téléphone',
+          notifSub: 'Rappels d’étude intelligents et annonces du professeur',
+          notifWhen: 'Moment des rappels',
+          notifWhenSub: 'Un rappel par jour au plus, seulement s’il t’aide',
+          nwApres: 'Après les cours · 16 h – 20 h 30',
+          nwSoir: 'En soirée · 19 h – 22 h',
+          nwMatin: 'Le matin · 6 h 30 – 9 h',
           freeMode: 'Accès libre',
           freeModeSub: 'Tout débloquer, sans prérequis',
           data: 'Compte et données',
@@ -2663,6 +2673,10 @@ function runEffects(effects) {
           const on = isNativeNotifEnabled();
           swN.setAttribute('aria-checked', String(on));
           swN.classList.toggle('is-on', on);
+          const nwRow = document.getElementById('set-row-notif-when');
+          if (nwRow) nwRow.hidden = !on;
+          const nwSel = document.getElementById('set-notif-when');
+          if (nwSel) nwSel.value = nudgeWindow();
         }
         const swF = document.getElementById('sw-free');
         if (swF) {
@@ -2813,7 +2827,8 @@ async function dispatchNativeNotification({ id, title, body, url } = {}) {
         await reg.showNotification(cleanTitle, {
           body: cleanBody,
           icon: `${ROOT_PREFIX}public/icon-192.png`,
-          badge: `${ROOT_PREFIX}public/icon-192.png`,
+          // Android : petite icône de la barre d'état, silhouette blanche sur fond transparent.
+          badge: `${ROOT_PREFIX}public/notif-badge-96.png`,
           vibrate: [120, 40, 120],
           tag,
           renotify: true,
@@ -2847,6 +2862,23 @@ function handleNativeNotifyEffect(e) {
   }
 }
 
+function setNotifWhenRow(on) {
+  const row = document.getElementById('set-row-notif-when');
+  if (row) row.hidden = !on;
+  const sel = document.getElementById('set-notif-when');
+  if (sel) sel.value = nudgeWindow();
+}
+
+document.addEventListener('change', (ev) => {
+  const sel = ev.target;
+  if (!(sel instanceof HTMLSelectElement) || sel.id !== 'set-notif-when') return;
+  if (!NUDGE_WINDOWS.includes(sel.value)) return;
+  try { localStorage.setItem(STORAGE_NOTIF_WINDOW, sel.value); } catch {}
+  syncNudgePlan();
+  const isAr = document.documentElement.lang === 'ar';
+  showToast(isAr ? 'تم حفظ وقت التذكيرات' : 'Moment des rappels enregistré', 'ok');
+});
+
 async function toggleNativeNotifications(swBtn) {
   const isAr = document.documentElement.lang === 'ar';
   if (typeof Notification === 'undefined') {
@@ -2865,7 +2897,10 @@ async function toggleNativeNotifications(swBtn) {
       swBtn.setAttribute('aria-checked', 'false');
       swBtn.classList.remove('is-on');
     }
+    setNotifWhenRow(false);
     showToast(isAr ? 'تم إيقاف الإشعارات' : 'Notifications désactivées', 'ok');
+    syncNudgePlan();
+    syncNudgeSchedule();
     return;
   }
   let perm = Notification.permission;
@@ -2882,15 +2917,18 @@ async function toggleNativeNotifications(swBtn) {
       swBtn.setAttribute('aria-checked', 'true');
       swBtn.classList.add('is-on');
     }
+    setNotifWhenRow(true);
     showToast(isAr ? 'تم تفعيل الإشعارات' : 'Notifications activées', 'ok');
     dispatchNativeNotification({
       id: `welcome-${Date.now()}`,
-      title: 'Math en pratique',
+      title: isAr ? 'التذكيرات مفعّلة' : 'Rappels activés',
       body: isAr
-        ? 'ستتلقى تنبيهات الدروس الجديدة وإعلانات الأستاذ مباشرة على هاتفك.'
-        : 'Vous recevrez les nouveaux cours et annonces directement sur votre appareil.',
+        ? 'تذكير واحد في اليوم على الأكثر، في الوقت الذي اخترته، وفقط عندما يفيدك: ملخص لإنهائه، اختبار لإعادته، درس لمراجعته قبل أن يُنسى. وإعلانات الأستاذ أيضًا.'
+        : 'Au plus un rappel par jour, au moment que tu choisis, et seulement s’il t’aide : une fiche à finir, un quiz à refaire, un chapitre à réviser avant qu’il ne s’efface. Et les annonces du professeur.',
       url: location.hash || './',
     });
+    syncNudgePlan();
+    syncNudgeSchedule();
   } else {
     if (swBtn) {
       swBtn.setAttribute('aria-checked', 'false');
@@ -2902,6 +2940,97 @@ async function toggleNativeNotifications(swBtn) {
         : 'Notifications bloquées dans les réglages du navigateur.',
       'warn'
     );
+  }
+}
+
+/* ── Rappels d'étude : plan écrit pour le Service Worker ───────────────────
+   Le moteur (`nudge-plan`) transforme la progression en rappels datés et priorisés ;
+   la page les dépose dans le cache `mx-nudge-v1`, que lit sw.js quand Android le réveille
+   (synchronisation périodique de l'appli installée) ou quand la page, restée en arrière-plan,
+   lui demande de vérifier. Le Service Worker choisit alors au plus un rappel. */
+const STORAGE_NOTIF_WINDOW = 'mathplus:notif-window';
+const NUDGE_WINDOWS = ['apres', 'soir', 'matin'];
+const NUDGE_CACHE = 'mx-nudge-v1';
+
+function nudgeWindow() {
+  try {
+    const v = localStorage.getItem(STORAGE_NOTIF_WINDOW);
+    return NUDGE_WINDOWS.includes(v) ? v : 'apres';
+  } catch {
+    return 'apres';
+  }
+}
+
+let nudgeSyncing = null;
+function syncNudgePlan() {
+  if (IS_ADMIN || !('caches' in window) || !('serviceWorker' in navigator)) return Promise.resolve();
+  if (nudgeSyncing) return nudgeSyncing;
+  nudgeSyncing = (async () => {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return;
+    const key = new URL('__mx/nudge-plan.json', reg.scope).href;
+    const cache = await caches.open(NUDGE_CACHE);
+    let prev = null;
+    try {
+      prev = await (await cache.match(key))?.json();
+    } catch {}
+    const enabled = isNativeNotifEnabled();
+    const now = Date.now();
+    const d = new Date(now);
+    let plan = null;
+    if (enabled) {
+      const res = callWasm({ op: 'nudge-plan', now, month: d.getMonth() + 1, day: d.getDate() });
+      plan = res && res.plan && Array.isArray(res.plan.candidates) ? res.plan : null;
+    }
+    const rec = {
+      enabled,
+      window: nudgeWindow(),
+      lang: document.documentElement.lang === 'ar' ? 'ar' : 'fr',
+      visitAt: now,
+      generatedAt: plan ? now : prev?.generatedAt || now,
+      lastStudyAt: plan ? plan.lastStudyAt || 0 : prev?.lastStudyAt || 0,
+      candidates: plan ? plan.candidates : Array.isArray(prev?.candidates) ? prev.candidates : [],
+    };
+    await cache.put(key, new Response(JSON.stringify(rec), { headers: { 'Content-Type': 'application/json' } }));
+  })()
+    .catch(() => {})
+    .finally(() => {
+      nudgeSyncing = null;
+    });
+  return nudgeSyncing;
+}
+
+async function syncNudgeSchedule() {
+  if (IS_ADMIN || !('serviceWorker' in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (!reg.periodicSync) return;
+    if (!isNativeNotifEnabled()) {
+      await reg.periodicSync.unregister('mx-nudge');
+      return;
+    }
+    const perm = await navigator.permissions?.query({ name: 'periodic-background-sync' });
+    // Accordée par Android à l'application installée sur l'écran d'accueil.
+    if (!perm || perm.state === 'granted') {
+      await reg.periodicSync.register('mx-nudge', { minInterval: 3 * 3600 * 1000 });
+    }
+  } catch {}
+}
+
+let nudgeBgTimer = 0;
+function onNudgeVisibility() {
+  if (IS_ADMIN) return;
+  if (document.hidden) {
+    syncNudgePlan();
+    if (!nudgeBgTimer && isNativeNotifEnabled()) {
+      // Page restée ouverte en arrière-plan : on demande au SW de vérifier régulièrement.
+      nudgeBgTimer = setInterval(() => {
+        navigator.serviceWorker?.controller?.postMessage({ type: 'NUDGE_CHECK' });
+      }, 15 * 60 * 1000);
+    }
+  } else if (nudgeBgTimer) {
+    clearInterval(nudgeBgTimer);
+    nudgeBgTimer = 0;
   }
 }
 
@@ -3391,6 +3520,7 @@ function bindEvents() {
   });
 
   document.addEventListener('visibilitychange', () => {
+    onNudgeVisibility();
     if (document.hidden) {
       flushCloudPush({ keepalive: true });
     } else {
@@ -3401,6 +3531,7 @@ function bindEvents() {
 
   window.addEventListener('pagehide', () => {
     flushCloudPush({ keepalive: true });
+    syncNudgePlan();
   });
 
   window.addEventListener('online', () => {
@@ -3517,6 +3648,11 @@ async function boot() {
       .register(`${ROOT_PREFIX}sw.js`, { scope: `${ROOT_PREFIX || './'}`, updateViaCache: 'none' })
       .then((reg) => reg.update().catch(() => {}))
       .catch(() => {});
+    // Une fois le programme chargé : plan de rappels à jour et réveil périodique (Android).
+    setTimeout(() => {
+      syncNudgePlan();
+      syncNudgeSchedule();
+    }, 8000);
   }
 }
 

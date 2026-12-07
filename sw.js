@@ -8,7 +8,7 @@
 //     (`CACHE_PACK`), puis re-téléchargés automatiquement dès que la `version` d'un pack
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
 
-const SW_VERSION = '5989b22857';
+const SW_VERSION = 'd4983ef9ae';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
 const PACK_INDEX = 'public/data/offline-packs.json';
@@ -26,6 +26,7 @@ const SHELL_ASSETS = [
   'public/icon-512.png?v=20261207',
   'public/apple-touch-icon.png?v=20261207',
   'public/icon-maskable-512.png?v=20261207',
+  'public/notif-badge-96.png',
 ];
 
 const SHELL_EXT = /\.(?:html|js|mjs|css|wasm|woff2?|ttf|png|svg|ico|webp|jpe?g|webmanifest)$/i;
@@ -116,11 +117,173 @@ self.addEventListener('message', (event) => {
     event.waitUntil(refreshPacks(true).catch(() => {}));
   } else if (msg.type === 'CACHE_PACK' && msg.classId) {
     event.waitUntil(cachePack(String(msg.classId)).catch(() => {}));
+  } else if (msg.type === 'NUDGE_CHECK') {
+    event.waitUntil(maybeNudge().catch(() => {}));
   }
 });
 
 self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'mx-packs') event.waitUntil(refreshPacks(true).catch(() => {}));
+  if (event.tag === 'mx-packs') event.waitUntil(Promise.all([refreshPacks(true).catch(() => {}), maybeNudge().catch(() => {})]));
+  else if (event.tag === 'mx-nudge') event.waitUntil(maybeNudge().catch(() => {}));
+});
+
+/* ── Rappels d'étude (notifications natives) ──────────────────────────────
+   La page écrit un plan (assets/js/wasm-host.js → moteur `nudge`) : rappels candidats
+   datés et priorisés. Quand Android réveille le Service Worker (synchronisation
+   périodique de l'application installée, ou vérification envoyée par la page restée en
+   arrière-plan), on montre AU PLUS UN rappel, et seulement s'il est utile maintenant :
+   · dans le créneau choisi par l'élève (après les cours, en soirée ou le matin) ;
+   · pas si l'élève a déjà ouvert l'appli dans les 12 dernières heures ;
+   · un rappel par jour au plus, puis de plus en plus espacés s'ils restent sans suite
+     (20 h → 40 h → 80 h…, au plus une semaine, pause après 5 rappels ignorés) ;
+   · un même rappel ne revient pas avant son délai de répit (cooldownH). */
+
+const NUDGE_CACHE = 'mx-nudge-v1';
+const NUDGE_PLAN = '__mx/nudge-plan.json';
+const NUDGE_STATE = '__mx/nudge-state.json';
+const HOUR = 3600 * 1000;
+const NUDGE_WINDOWS = {
+  apres: [16 * 60, 20 * 60 + 30],
+  soir: [19 * 60, 22 * 60],
+  matin: [6 * 60 + 30, 9 * 60],
+};
+const NUDGE_BASE_GAP_H = 20;
+const NUDGE_MAX_GAP_H = 7 * 24;
+const NUDGE_MAX_IGNORED = 5;
+const NUDGE_PLAN_TTL = 30 * 24 * HOUR;
+
+/** Choix pur (testé dans tests/sw_nudge.test.mjs) : le rappel à montrer maintenant, ou null. */
+function pickNudge(plan, state, now, minutes) {
+  if (!plan || !plan.enabled || !Array.isArray(plan.candidates) || !plan.candidates.length) return null;
+  if (now - (plan.generatedAt || 0) > NUDGE_PLAN_TTL) return null;
+  const win = NUDGE_WINDOWS[plan.window] || NUDGE_WINDOWS.apres;
+  if (minutes < win[0] || minutes > win[1]) return null;
+  const st = state || {};
+  if ((st.snoozeUntil || 0) > now) return null;
+  const engagedAt = Math.max(plan.visitAt || 0, plan.lastStudyAt || 0, st.clickedAt || 0);
+  if (now - engagedAt < 12 * HOUR) return null;
+  const lastShown = st.lastShownAt || 0;
+  const ignored = engagedAt > lastShown ? 0 : st.ignored || 0;
+  if (ignored >= NUDGE_MAX_IGNORED) return null;
+  const gapH = Math.min(NUDGE_BASE_GAP_H * 2 ** ignored, NUDGE_MAX_GAP_H);
+  if (lastShown && now - lastShown < gapH * HOUR) return null;
+  const shown = st.shown || {};
+  const ripe = plan.candidates.filter(
+    (c) => c && c.id && c.title && (c.notBefore || 0) <= now && now - (shown[c.id] || 0) >= (c.cooldownH || 48) * HOUR
+  );
+  if (!ripe.length) return null;
+  // Varier : on évite de répéter le dernier rappel montré si un autre est mûr.
+  const fresh = ripe.filter((c) => c.id !== st.lastId);
+  const pool = fresh.length ? fresh : ripe;
+  pool.sort((a, b) => (b.priority || 0) - (a.priority || 0) || (a.notBefore || 0) - (b.notBefore || 0));
+  return { cand: pool[0], ignored };
+}
+
+async function readJson(cacheName, key) {
+  try {
+    const res = await (await caches.open(cacheName)).match(scoped(key));
+    const v = res ? await res.json() : null;
+    return v && typeof v === 'object' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeJson(cacheName, key, value) {
+  const cache = await caches.open(cacheName);
+  await cache.put(scoped(key), new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } }));
+}
+
+let nudgeBusy = null;
+function maybeNudge() {
+  if (nudgeBusy) return nudgeBusy;
+  nudgeBusy = (async () => {
+    if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') return;
+    const plan = await readJson(NUDGE_CACHE, NUDGE_PLAN);
+    const state = (await readJson(NUDGE_CACHE, NUDGE_STATE)) || {};
+    const now = Date.now();
+    const d = new Date(now);
+    const pick = pickNudge(plan, state, now, d.getHours() * 60 + d.getMinutes());
+    if (!pick) return;
+    const { cand, ignored } = pick;
+    const ar = plan.lang === 'ar';
+    await self.registration.showNotification(String(cand.title).slice(0, 120), {
+      body: String(cand.body || '').slice(0, 240),
+      icon: scoped('public/icon-192.png'),
+      badge: scoped('public/notif-badge-96.png'),
+      tag: 'mx-nudge',
+      renotify: false,
+      vibrate: [60, 40, 60],
+      lang: ar ? 'ar' : 'fr',
+      dir: ar ? 'rtl' : 'ltr',
+      timestamp: now,
+      data: { url: cand.url || './', nudgeId: cand.id, kind: cand.kind },
+      actions: [
+        { action: 'open', title: ar ? 'ابدأ الآن' : 'J’y vais' },
+        { action: 'later', title: ar ? 'لاحقًا' : 'Plus tard' },
+      ],
+    });
+    const shown = { ...(state.shown || {}), [cand.id]: now };
+    for (const k of Object.keys(shown)) if (now - shown[k] > 30 * 24 * HOUR) delete shown[k];
+    await writeJson(NUDGE_CACHE, NUDGE_STATE, {
+      ...state,
+      shown,
+      lastId: cand.id,
+      lastShownAt: now,
+      ignored: ignored + 1,
+    });
+  })().finally(() => {
+    nudgeBusy = null;
+  });
+  return nudgeBusy;
+}
+
+async function openAppAt(url) {
+  const target = new URL(url || './', self.registration.scope);
+  const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const sameApp = wins.find((w) => new URL(w.url).origin === target.origin);
+  if (sameApp) {
+    if (target.hash) sameApp.postMessage({ type: 'OPEN_HASH', hash: target.hash });
+    return sameApp.focus();
+  }
+  return self.clients.openWindow(target.href);
+}
+
+self.addEventListener('notificationclick', (event) => {
+  const n = event.notification;
+  const data = n.data || {};
+  n.close();
+  event.waitUntil(
+    (async () => {
+      const state = (await readJson(NUDGE_CACHE, NUDGE_STATE)) || {};
+      if (event.action === 'later') {
+        // « Plus tard » : on se tait jusqu'au lendemain, sans compter le rappel comme ignoré.
+        await writeJson(NUDGE_CACHE, NUDGE_STATE, { ...state, snoozeUntil: Date.now() + 18 * HOUR, ignored: Math.max(0, (state.ignored || 1) - 1) });
+        return;
+      }
+      if (data.nudgeId) await writeJson(NUDGE_CACHE, NUDGE_STATE, { ...state, clickedAt: Date.now(), ignored: 0 });
+      await openAppAt(data.url);
+    })().catch(() => {})
+  );
+});
+
+// Web Push : prêt pour un envoi serveur (annonces du professeur) ; sans abonnement, inactif.
+self.addEventListener('push', (event) => {
+  let msg = {};
+  try {
+    msg = event.data ? event.data.json() : {};
+  } catch {
+    msg = { title: 'Math en pratique', body: event.data ? event.data.text() : '' };
+  }
+  event.waitUntil(
+    self.registration.showNotification(String(msg.title || 'Math en pratique').slice(0, 120), {
+      body: String(msg.body || '').slice(0, 240),
+      icon: scoped('public/icon-192.png'),
+      badge: scoped('public/notif-badge-96.png'),
+      tag: String(msg.id || 'mx-push'),
+      data: { url: msg.url || './' },
+    })
+  );
 });
 
 /* ── Packs hors ligne ─────────────────────────────────────────────────── */

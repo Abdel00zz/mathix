@@ -2141,6 +2141,13 @@ button.it:active {
 
 /* Lignes « libellé · contrôle » */
 #set .set-list { display: grid; }
+/* Moment des rappels : sélecteur compact, aligné sur la ligne ; pleine largeur sur téléphone. */
+#set .set-select--compact { flex: 0 1 232px; max-width: 58%; }
+#set .set-select--compact select { height: 36px; font-size: 13px; }
+@media (max-width: 480px) {
+  #set .set-row--notif-when { flex-wrap: wrap; gap: 8px 16px; }
+  #set .set-row--notif-when .set-select--compact { flex: 1 1 100%; max-width: none; }
+}
 #set .set-row {
   display: flex;
   align-items: center;
