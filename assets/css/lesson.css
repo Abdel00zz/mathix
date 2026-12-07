@@ -1927,53 +1927,12 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 .cadre-skill.is-done .cadre-skill__box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); transform: scale(1.06); }
 .cadre-done-banner { margin-top: 24px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--ok) 32%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--ok) 9%, var(--surface)); color: var(--ok); text-align: center; animation: socUnfold 280ms var(--ease-spring); }
 
-/* ── Sélecteur visuel de palettes dans Paramètres (#set) ────────────────── */
-.pal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0 0 12px; }
-.pal-opt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--ink);
-  font: 500 12px var(--sans);
-  cursor: pointer;
-  transition:
-    border-color 180ms ease,
-    background-color 220ms ease,
-    box-shadow 200ms ease,
-    transform 180ms var(--ease-spring);
-}
-.pal-opt:hover {
-  border-color: var(--ink);
-  transform: translateY(-2.5px);
-  box-shadow: 0 6px 14px -8px light-dark(oklch(28% 0.04 260 / 0.24), rgba(0, 0, 0, 0.55));
-}
-.pal-opt[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: color-mix(in oklch, var(--accent) 10%, var(--surface));
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--accent) 32%, transparent);
-  font-weight: 600;
-}
-.pal-swatches { display: inline-flex; gap: 3px; flex: none; }
-.pal-swatches i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1px solid oklch(40% 0.06 260 / 0.28);
-  transition: transform 180ms var(--ease-spring);
-}
-.pal-opt:hover .pal-swatches i { transform: scale(1.08); }
-
 /* ── Amélioration progressive superellipse (navigateurs modernes) ────────── */
 @supports (corner-shape: superellipse(1.35)) {
   #les .ls-zone,
   #les .revision-purpose-block,
   #les .app-correction-panel,
   :is(#les-menu, #toc),
-  .pal-opt,
   .btn,
   dialog {
     corner-shape: superellipse(var(--ui-curve, 1.35));
@@ -2270,17 +2229,6 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
     font-size: 12.8px;
   }
 
-  /* Palettes dans Paramètres (#set) */
-  .pal-grid {
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .pal-opt {
-    min-height: 38px;
-    padding: 6.5px 8px;
-    gap: 6px;
-    font-size: 11.8px;
-  }
 }
 
 @media (max-width: 520px) {

@@ -10,7 +10,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import esbuild from 'esbuild';
 import { buildOfflinePacks } from './offline-packs.mjs';
 
 const withDist = process.argv.includes('--dist');
@@ -18,19 +18,25 @@ const withDist = process.argv.includes('--dist');
 const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'lesson', 'exercise', 'studio'];
 const cssSrc = CSS_ORDER.map((f) => fs.readFileSync(`assets/css/${f}.css`, 'utf8')).join('\n');
 
+// API esbuild (devDependency) plutôt que `npx` : aucun appel à npm pendant le build.
 fs.mkdirSync('assets/min', { recursive: true });
-const cssMin = execSync('npx --yes esbuild --loader=css --minify', { input: cssSrc, encoding: 'utf8' });
-fs.writeFileSync('assets/min/app.min.css', cssMin, 'utf8');
+const cssMin = await esbuild.transform(cssSrc, { loader: 'css', minify: true });
+fs.writeFileSync('assets/min/app.min.css', cssMin.code, 'utf8');
 
-execSync(
-  'npx --yes esbuild assets/js/wasm-host.js --bundle --format=esm --minify --external:https://www.gstatic.com/* --outfile=assets/min/host.min.js',
-  { stdio: 'inherit' }
-);
+await esbuild.build({
+  entryPoints: ['assets/js/wasm-host.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  external: ['https://www.gstatic.com/*'],
+  outfile: 'assets/min/host.min.js',
+});
 
-execSync(
-  'npx --yes esbuild assets/js/fleck-worklet.js --minify --outfile=assets/min/fleck-worklet.js',
-  { stdio: 'inherit' }
-);
+await esbuild.build({
+  entryPoints: ['assets/js/fleck-worklet.js'],
+  minify: true,
+  outfile: 'assets/min/fleck-worklet.js',
+});
 
 for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);

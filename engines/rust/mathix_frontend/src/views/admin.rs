@@ -754,7 +754,9 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
                         .unwrap_or_default();
                     let t = v["title"].as_str().unwrap_or("");
                     // Dérive : le fichier déployé a changé depuis la publication (texte de la ligne existante).
-                    let drifted = store.override_base_drift(p) == Some(true);
+                    let source = store.override_source_state(p);
+                    let drifted = source == Some(crate::store::OverrideSource::Drifted);
+                    let merged = source == Some(crate::store::OverrideSource::Merged);
                     format!(
                         r##"<div class="pub-row">
                           {ico_f}
@@ -773,6 +775,11 @@ pub fn render_admin_content(store: &Store, _st: &AdminState) -> String {
                         t_e = if drifted {
                             format!(
                                 "{} · Attention : le fichier source déployé a changé depuis cette publication (vérifier puis republier, ou retirer)",
+                                esc(if t.is_empty() { "Publication active" } else { t })
+                            )
+                        } else if merged {
+                            format!(
+                                "{} · Identique au fichier source déployé : la publication peut être retirée sans changement visible",
                                 esc(if t.is_empty() { "Publication active" } else { t })
                             )
                         } else {

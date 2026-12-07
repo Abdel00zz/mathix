@@ -26,11 +26,13 @@
   <meta name="twitter:description" content="Cours interactifs, quiz, exercices, examens nationaux et cadre référentiel de mathématiques." />
   <meta name="twitter:image" content="https://mathix-eight.vercel.app/public/logo.png" />
 
-  <link rel="icon" type="image/png" sizes="512x512" href="public/logo.png?v=20261203ac" />
-  <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192.png?v=20261203ac" />
-  <link rel="shortcut icon" type="image/png" href="public/logo.png?v=20261203ac" />
-  <link rel="apple-touch-icon" sizes="180x180" href="public/logo.png?v=20261203ac" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="public/favicon.ico?v=20261207" sizes="16x16 32x32 48x48" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="16x16" href="public/favicon-16.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="32x32" href="public/favicon-32.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192.png?v=20261207" />
+  <link rel="icon" type="image/png" sizes="512x512" href="public/icon-512.png?v=20261207" />
+  <link rel="apple-touch-icon" sizes="180x180" href="public/apple-touch-icon.png?v=20261207" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261207" />
 
   <title>Math en pratique — Cours, quiz, exercices et examens</title>
 
@@ -59,11 +61,11 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=b9db7bf757" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=ea1a9f30b4" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=8e566c1839" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=17d8e2229f" as="style" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=ea1a9f30b4" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=17d8e2229f" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -190,121 +192,137 @@
   </noscript>
 
   <!-- Paramètres élève -->
-  <dialog id="set">
+  <dialog id="set" aria-labelledby="set-title">
     <form method="dialog" id="sf">
-      <div class="dlg-head">
-        <h2 data-set-i18n="title" class="ar-auto">Paramètres</h2>
-        <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres" title="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
+      <div class="dlg-head set-head">
+        <h2 id="set-title" data-set-i18n="title" class="ar-auto">Paramètres</h2>
+        <button class="close-x set-close" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres" title="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
       </div>
       <div class="set-scroll">
-        <section class="set-section" aria-labelledby="set-section-lang">
-      <div class="set-sec-head">
-        <h3 class="set-sec-lbl ar-auto" id="set-section-lang" data-set-i18n="lang">Langue</h3>
-      </div>
-      <div class="mx-lang-deck" id="set-lang-chips" role="radiogroup" aria-label="Langue" data-lang="fr" dir="ltr">
-        <button type="button" class="mx-lang-card is-active" role="radio" aria-checked="true" data-action="set-lang" data-lang="fr" lang="fr">
-          <span class="mx-lang-card__title">Français</span>
-        </button>
-        <button type="button" class="mx-lang-card ar-auto" role="radio" aria-checked="false" data-action="set-lang" data-lang="ar" lang="ar">
-          <span class="mx-lang-card__title">عربية</span>
-        </button>
-        <input type="hidden" name="lang" id="set-lang-val" value="fr" />
-      </div>
+        <section class="set-section" aria-labelledby="set-section-identity">
+          <h3 class="set-sec-lbl ar-auto" id="set-section-identity" data-set-i18n="identity">Profil</h3>
+          <div class="set-profile-grid">
+            <label class="set-fld"><span class="set-fld__lbl ar-auto" data-set-i18n="firstName">Prénom</span><input name="fn" autocomplete="given-name" placeholder="Prénom" /></label>
+            <label class="set-fld"><span class="set-fld__lbl ar-auto" data-set-i18n="lastName">Nom</span><input name="ln" autocomplete="family-name" placeholder="Nom" /></label>
+            <label class="set-fld set-fld--wide"><span class="set-fld__lbl ar-auto" data-set-i18n="school">Établissement</span><input name="sc" autocomplete="organization" placeholder="Établissement" /></label>
+            <label class="set-fld set-fld--wide"><span class="set-fld__lbl ar-auto" data-set-i18n="class">Classe</span><span class="set-select"><select name="cls" id="set-class-select" data-action="set-class" aria-label="Choisir une classe"></select></span></label>
+          </div>
         </section>
-        <section class="set-section" aria-labelledby="set-section-class">
-      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-class" data-set-i18n="class">Classe</h3></div>
-      <div class="set-class-row">
-        <select name="cls" id="set-class-select" data-action="set-class" aria-label="Choisir une classe"></select>
-        <button class="btn sm ar-auto" type="button" id="btn-choose-class" data-action="settings-pick-class" data-set-i18n="allClasses">Toutes</button>
-      </div>
+
+        <section class="set-section" aria-labelledby="set-section-appearance">
+          <h3 class="set-sec-lbl ar-auto" id="set-section-appearance" data-set-i18n="appearance">Apparence</h3>
+          <div class="set-list">
+            <div class="set-row">
+              <div class="set-row__text"><span class="set-row__title ar-auto" id="set-lbl-lang" data-set-i18n="lang">Langue</span></div>
+              <div class="mx-lang-deck set-seg" id="set-lang-chips" role="radiogroup" aria-label="Langue" data-lang="fr" dir="ltr">
+                <button type="button" class="mx-lang-card set-seg__opt is-active" role="radio" aria-checked="true" data-action="set-lang" data-lang="fr" lang="fr">Français</button>
+                <button type="button" class="mx-lang-card set-seg__opt ar-auto" role="radio" aria-checked="false" data-action="set-lang" data-lang="ar" lang="ar">العربية</button>
+                <input type="hidden" name="lang" id="set-lang-val" value="fr" />
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-row__text"><span class="set-row__title ar-auto" id="set-lbl-theme" data-set-i18n="theme">Thème</span></div>
+              <div class="set-seg set-theme-options" role="radiogroup" aria-labelledby="set-lbl-theme">
+                <label class="set-seg__opt"><input type="radio" name="th" value="auto" data-action="set-theme" /><span data-set-i18n="thAuto" class="ar-auto">Auto</span></label>
+                <label class="set-seg__opt"><input type="radio" name="th" value="light" data-action="set-theme" /><span data-set-i18n="thLight" class="ar-auto">Clair</span></label>
+                <label class="set-seg__opt"><input type="radio" name="th" value="dark" data-action="set-theme" /><span data-set-i18n="thDark" class="ar-auto">Sombre</span></label>
+              </div>
+            </div>
+            <div class="set-row set-row--stack">
+              <div class="set-row__text"><span class="set-row__title ar-auto" id="set-lbl-palette" data-set-i18n="palette">Couleurs</span></div>
+              <div class="pal-grid" id="pal-grid" role="group" aria-label="Couleurs">
+                <button class="pal-opt" type="button" data-pal="quizlet" aria-pressed="true">
+                  <span class="pal-swatches" aria-hidden="true"><i style="background:#F6F7FB"></i><i style="background:#4255FF"></i><i style="background:#FFCD1F"></i></span>
+                  <span class="pal-name">Cobalt</span>
+                </button>
+                <button class="pal-opt" type="button" data-pal="atelier" aria-pressed="false">
+                  <span class="pal-swatches" aria-hidden="true"><i style="background:#D5DFD5"></i><i style="background:#F8F4EA"></i><i style="background:#B64524"></i></span>
+                  <span class="pal-name">Atelier</span>
+                </button>
+                <button class="pal-opt" type="button" data-pal="mineral" aria-pressed="false">
+                  <span class="pal-swatches" aria-hidden="true"><i style="background:#EEF4F7"></i><i style="background:#0F5257"></i><i style="background:#A45B0E"></i></span>
+                  <span class="pal-name">Minéral</span>
+                </button>
+                <button class="pal-opt" type="button" data-pal="manuscrit" aria-pressed="false">
+                  <span class="pal-swatches" aria-hidden="true"><i style="background:#EFE8DC"></i><i style="background:#6E203C"></i><i style="background:#9A5D10"></i></span>
+                  <span class="pal-name">Manuscrit</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </section>
-        <section class="set-section" aria-labelledby="set-section-theme">
-      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-theme" data-set-i18n="theme">Thème</h3></div>
-      <div class="chips set-theme-options">
-        <label><input type="radio" name="th" value="auto" data-action="set-theme" /><span data-set-i18n="thAuto" class="ar-auto">Auto</span></label>
-        <label><input type="radio" name="th" value="light" data-action="set-theme" /><span data-set-i18n="thLight" class="ar-auto">Clair</span></label>
-        <label><input type="radio" name="th" value="dark" data-action="set-theme" /><span data-set-i18n="thDark" class="ar-auto">Sombre</span></label>
-      </div>
-        </section>
-        <section class="set-section" aria-labelledby="set-section-palette">
-      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-palette" data-set-i18n="palette">Palette</h3></div>
-      <div class="pal-grid" id="pal-grid" role="group" aria-label="Palette">
-        <button class="pal-opt" type="button" data-pal="quizlet" aria-pressed="true">
-          <span class="pal-swatches"><i style="background:#F6F7FB"></i><i style="background:#4255FF"></i><i style="background:#FFCD1F"></i></span>
-          <span>Cobalt</span>
-        </button>
-        <button class="pal-opt" type="button" data-pal="atelier" aria-pressed="false">
-          <span class="pal-swatches"><i style="background:#D5DFD5"></i><i style="background:#F8F4EA"></i><i style="background:#B64524"></i></span>
-          <span>Atelier</span>
-        </button>
-        <button class="pal-opt" type="button" data-pal="mineral" aria-pressed="false">
-          <span class="pal-swatches"><i style="background:#EEF4F7"></i><i style="background:#0F5257"></i><i style="background:#A45B0E"></i></span>
-          <span>Minéral</span>
-        </button>
-        <button class="pal-opt" type="button" data-pal="manuscrit" aria-pressed="false">
-          <span class="pal-swatches"><i style="background:#EFE8DC"></i><i style="background:#6E203C"></i><i style="background:#9A5D10"></i></span>
-          <span>Manuscrit</span>
-        </button>
-      </div>
-        </section>
-        <section class="set-section set-section--identity" aria-labelledby="set-section-identity">
-      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-identity" data-set-i18n="identity">Identité</h3></div>
-      <div class="set-profile-grid">
-      <label class="fld"><span data-set-i18n="firstName" class="ar-auto">Prénom</span><input name="fn" autocomplete="given-name" placeholder="Prénom" /></label>
-      <label class="fld"><span data-set-i18n="lastName" class="ar-auto">Nom</span><input name="ln" autocomplete="family-name" placeholder="Nom" /></label>
-      <label class="fld set-school-field"><span data-set-i18n="school" class="ar-auto">Établissement</span><input name="sc" placeholder="Établissement" /></label>
-      </div>
-        </section>
+
         <section class="set-section" aria-labelledby="set-section-preferences">
-      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-preferences" data-set-i18n="preferences">Préférences</h3></div>
-      <div class="set-toggle-list">
-      <div class="set-toggle-row">
-        <div>
-          <div class="set-toggle-title ar-auto" data-set-i18n="sounds">Sons</div>
-          <div class="set-toggle-sub ar-auto" data-set-i18n="soundsSub">Retours audio</div>
-        </div>
-        <button class="switch" type="button" id="sw-sound" role="switch" aria-checked="true"></button>
-      </div>
-      <div class="set-toggle-row">
-        <div>
-          <div class="set-toggle-title ar-auto" data-set-i18n="notif">Notifications</div>
-          <div class="set-toggle-sub ar-auto" data-set-i18n="notifSub">Alertes et annonces sur téléphone</div>
-        </div>
-        <button class="switch" type="button" id="sw-notif" role="switch" aria-checked="false"></button>
-      </div>
-      <div class="set-toggle-row set-toggle-row--last">
-        <div>
-          <div class="set-toggle-title ar-auto" data-set-i18n="freeMode">Accès libre</div>
-          <div class="set-toggle-sub ar-auto" data-set-i18n="freeModeSub">Tout débloquer sans prérequis</div>
-        </div>
-        <button class="switch" type="button" id="sw-free" role="switch" aria-checked="false"></button>
-      </div>
-      </div>
+          <h3 class="set-sec-lbl ar-auto" id="set-section-preferences" data-set-i18n="preferences">Préférences</h3>
+          <div class="set-list">
+            <div class="set-row">
+              <div class="set-row__text">
+                <span class="set-row__title ar-auto" id="set-lbl-sound" data-set-i18n="sounds">Sons</span>
+                <span class="set-row__sub ar-auto" id="set-sub-sound" data-set-i18n="soundsSub">Retours audio pendant les exercices</span>
+              </div>
+              <button class="switch" type="button" id="sw-sound" role="switch" aria-checked="true" aria-labelledby="set-lbl-sound" aria-describedby="set-sub-sound"></button>
+            </div>
+            <div class="set-row">
+              <div class="set-row__text">
+                <span class="set-row__title ar-auto" id="set-lbl-notif" data-set-i18n="notif">Notifications</span>
+                <span class="set-row__sub ar-auto" id="set-sub-notif" data-set-i18n="notifSub">Alertes et annonces sur le téléphone</span>
+              </div>
+              <button class="switch" type="button" id="sw-notif" role="switch" aria-checked="false" aria-labelledby="set-lbl-notif" aria-describedby="set-sub-notif"></button>
+            </div>
+            <div class="set-row">
+              <div class="set-row__text">
+                <span class="set-row__title ar-auto" id="set-lbl-free" data-set-i18n="freeMode">Accès libre</span>
+                <span class="set-row__sub ar-auto" id="set-sub-free" data-set-i18n="freeModeSub">Tout débloquer, sans prérequis</span>
+              </div>
+              <button class="switch" type="button" id="sw-free" role="switch" aria-checked="false" aria-labelledby="set-lbl-free" aria-describedby="set-sub-free"></button>
+            </div>
+          </div>
         </section>
-        <section class="set-section set-section--account" aria-labelledby="set-section-data">
-      <div class="set-sec-head"><h3 class="set-sec-lbl ar-auto" id="set-section-data" data-set-i18n="data">Compte et données</h3></div>
-      <div class="set-pwa-box" id="set-pwa-box" hidden>
-        <div class="set-google-meta">
-          <strong class="ar-auto" data-set-i18n="pwaTitle">Application Mathix</strong>
-          <small class="ar-auto" id="set-pwa-sub" aria-live="polite">Accès rapide et hors ligne</small>
-        </div>
-        <button class="btn sm primary ar-auto" type="button" id="btn-pwa-install">Installer</button>
-      </div>
-      <div class="set-tools-row">
-        <button class="btn sm ar-auto" type="button" id="btn-exp-prog" data-set-i18n="backup">Sauvegarder</button>
-        <button class="btn sm ar-auto" type="button" id="btn-imp-prog" data-set-i18n="restore">Restaurer</button>
-        <button class="btn sm ar-auto" type="button" id="btn-cloud-sync" title="Synchroniser" data-set-i18n="sync">Synchroniser</button>
-        <input type="file" id="inp-imp-prog" accept="application/json,.json" hidden />
-      </div>
-      <div id="set-google-box" class="set-google-box"></div>
+
+        <section class="set-section" aria-labelledby="set-section-data">
+          <h3 class="set-sec-lbl ar-auto" id="set-section-data" data-set-i18n="data">Compte et données</h3>
+          <div class="set-list">
+            <div id="set-google-box" class="set-row set-google-box"></div>
+            <div class="set-row set-pwa-box" id="set-pwa-box" hidden>
+              <div class="set-row__text set-google-meta">
+                <strong class="set-row__title ar-auto" data-set-i18n="pwaTitle">Application Math en pratique</strong>
+                <small class="set-row__sub ar-auto" id="set-pwa-sub" aria-live="polite">Accès rapide et hors ligne</small>
+              </div>
+              <button class="btn sm ar-auto" type="button" id="btn-pwa-install">Installer</button>
+            </div>
+            <div class="set-row">
+              <div class="set-row__text">
+                <span class="set-row__title ar-auto" data-set-i18n="backupTitle">Sauvegarde</span>
+                <span class="set-row__sub ar-auto" data-set-i18n="backupSub">Fichier de progression sur cet appareil</span>
+              </div>
+              <div class="set-row__actions">
+                <button class="btn sm ar-auto" type="button" id="btn-exp-prog" data-set-i18n="backup">Exporter</button>
+                <button class="btn sm ar-auto" type="button" id="btn-imp-prog" data-set-i18n="restore">Importer</button>
+                <input type="file" id="inp-imp-prog" accept="application/json,.json" hidden />
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-row__text">
+                <span class="set-row__title ar-auto" data-set-i18n="syncTitle">Synchronisation</span>
+                <span class="set-row__sub ar-auto" data-set-i18n="syncSub">Envoyer et récupérer la progression en ligne</span>
+              </div>
+              <button class="btn sm ar-auto" type="button" id="btn-cloud-sync" title="Synchroniser" data-set-i18n="sync">Synchroniser</button>
+            </div>
+            <div class="set-row set-row--danger">
+              <div class="set-row__text">
+                <span class="set-row__title ar-auto" data-set-i18n="resetTitle">Réinitialiser la progression</span>
+                <span class="set-row__sub ar-auto" data-set-i18n="resetSub">Action irréversible · deux clics pour confirmer</span>
+              </div>
+              <button class="btn sm danger ar-auto" type="button" id="rst" data-set-i18n="reset">Réinitialiser</button>
+            </div>
+          </div>
         </section>
       </div>
       <div class="set-footer">
-      <div class="row set-actions">
-        <button class="btn danger ar-auto" type="button" id="rst" data-set-i18n="reset">Réinitialiser</button>
-        <button class="btn ar-auto" value="no" data-set-i18n="cancel">Annuler</button>
-        <button class="btn primary ar-auto" value="ok" data-set-i18n="save">Enregistrer</button>
-      </div>
+        <div class="set-actions">
+          <button class="btn ar-auto" value="no" data-set-i18n="cancel">Annuler</button>
+          <button class="btn primary ar-auto" value="ok" data-set-i18n="save">Enregistrer</button>
+        </div>
       </div>
     </form>
   </dialog>
@@ -399,8 +417,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=b9db7bf757';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=31117b25e1';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=8e566c1839';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=3971992e32';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');

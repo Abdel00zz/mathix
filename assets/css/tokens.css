@@ -500,3 +500,53 @@ html[lang="ar"] .ar-auto,
 html[dir="rtl"] .ar-auto,
 .ar-auto[lang="ar"],
 .ar-auto[dir="rtl"] { font-family: var(--arabic); }
+
+/* ── Couleurs de section (body[data-section]) ────────────────────────────────
+   Une collection de quatre encres sœurs, même clarté et même saturation
+   perceptuelles (oklch), seules leurs teintes s'écartent pour que chaque
+   section se reconnaisse d'un coup d'œil sans rompre l'harmonie :
+     Apprendre   → accent de la palette choisie (Cobalt par défaut)
+     Examens     → Lagon      (bleu d'eau profonde, rigueur du jour J)
+     Problèmes   → Terre cuite (chaleur du concret, du monde réel)
+     Olympiades  → Améthyste  (éclat, défi)
+     Concours    → Jade       (cap, ambition)
+   Toute l'interface associée (onglets, filtres, années, pages de sujet,
+   quiz) hérite de --accent ; les teintes dérivées sont recalculées ici. */
+body:is([data-section="examens"], [data-section="problemes"], [data-section="olympiades"], [data-section="concours"]) {
+  --accent-soft: color-mix(in oklch, var(--accent) 12%, var(--surface));
+  --accent-border: color-mix(in oklch, var(--accent) 36%, var(--line));
+  --ring: color-mix(in oklch, var(--accent) 26%, transparent);
+  --on-accent: light-dark(#ffffff, oklch(17% 0.025 260));
+}
+body[data-section="examens"] {
+  --accent: light-dark(oklch(49% 0.12 236), oklch(77% 0.11 228));
+}
+body[data-section="problemes"] {
+  --accent: light-dark(oklch(53% 0.15 40), oklch(76% 0.12 45));
+}
+body[data-section="olympiades"] {
+  --accent: light-dark(oklch(49% 0.17 302), oklch(77% 0.12 302));
+}
+body[data-section="concours"] {
+  --accent: light-dark(oklch(48% 0.105 166), oklch(77% 0.11 166));
+}
+
+/* Accords par palette : une section ne reprend jamais la teinte d'Apprendre. */
+:root[data-palette="mineral"] body[data-section="examens"] {
+  /* Minéral est sarcelle : Examens passe au cobalt. */
+  --accent: light-dark(oklch(48% 0.16 268), oklch(76% 0.12 268));
+}
+:root[data-palette="atelier"] body[data-section="problemes"] {
+  /* Atelier est terre cuite : Problèmes passe à l'ocre brûlé. */
+  --accent: light-dark(oklch(50% 0.11 70), oklch(78% 0.11 78));
+}
+:root[data-palette="atelier"] body[data-section="concours"] {
+  /* Le jade frôle la sauge d'Atelier : Concours passe au bleu ardoise. */
+  --accent: light-dark(oklch(47% 0.09 250), oklch(77% 0.08 250));
+}
+
+/* Sessions d'examen : normale en bleu, rattrapage en rouge (indépendant de l'onglet). */
+:root {
+  --sess-n: light-dark(oklch(52% 0.16 256), oklch(76% 0.12 250));
+  --sess-r: light-dark(oklch(54% 0.18 24), oklch(74% 0.14 22));
+}

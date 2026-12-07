@@ -842,21 +842,30 @@ fn examens_unboxed_clean_rows_and_filters() {
     assert!(!html.contains(r#"class="tg "#), "Examens must not render .tg badge boxes");
     assert!(!html.contains(r#"type="search""#), "Examens must have zero search inputs");
 
-    // Switch to Thèmes filter -> exposes themes sub-bar & filters exercises
-    let th_tab = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "themes" }, "now": 1400 }));
-    let sub_html = th_tab["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-subbar").unwrap()["html"].as_str().unwrap();
-    assert!(sub_html.contains(&format!(r#"{} data-theme="arithmetique""#, data_action(Action::ExamTheme))));
-    assert!(!sub_html.contains(r#"data-theme="algebre""#), "0-count theme must be omitted once exams load");
+    // Accordéon : la plus récente année est ouverte, ses sessions au dépli ; plus aucun filtre.
+    assert!(html.contains(r#"<li class="acc open" data-acc="y-2024">"#), "{html}");
+    assert!(!html.contains("exam-subbar") && !html.contains("flt-chip"), "no filter chips on Examens");
+    let close = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "y-2024" }, "now": 1300 }));
+    let effs = close["effects"].as_array().unwrap();
+    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#exam-results .acc[data-acc="y-2024"]"# && e["on"] == false), "{effs:?}");
+    assert!(!effs.iter().any(|e| e["type"] == "patch"), "toggling an entry must not re-render");
+    let reopen = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "y-2024" }, "now": 1350 }));
+    assert!(reopen["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == true));
 
-    let th_filt = app.handle("event", &json!({ "action": "exam-theme", "data": { "theme": "arithmetique" }, "now": 1500 }));
-    let th_html = th_filt["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
+    // Thèmes : un thème par entrée, ses exercices au dépli.
+    let th_tab = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "themes" }, "now": 1400 }));
+    let th_html = th_tab["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#exam-results").unwrap()["html"].as_str().unwrap();
+    assert!(th_html.contains(r#"data-acc="t-arithmetique""#));
+    assert!(!th_html.contains(r#"data-acc="t-algebre""#), "0-count theme must be omitted once exams load");
+    let start = th_html.find(r#"data-acc="t-arithmetique""#).unwrap();
+    let arith = &th_html[start..];
+    let arith = &arith[..arith.find(r#"<li class="acc"#).unwrap_or(arith.len())];
     // Une ligne par exercice du thème : ni titre ni barème, lien direct vers l'exercice.
-    assert!(th_html.contains("Normale<span class=\"idx-sub\"> · Exercice 1"));
-    assert!(th_html.contains("Exercice 1"));
-    assert!(!th_html.contains("Arithmétique dans Z"), "exercise title must not be listed");
-    assert!(!th_html.contains("Exercice 2"), "off-theme exercise must not be listed");
-    assert!(!th_html.contains("Rattrapage"));
-    assert!(th_html.contains("?theme=arithmetique&amp;ex=ex1") || th_html.contains("?theme=arithmetique&ex=ex1"));
+    assert!(arith.contains(r#"<span class="sess" data-sess="n">Normale</span><span class="idx-sub">Exercice 1</span>"#), "{arith}");
+    assert!(!arith.contains("Arithmétique dans Z"), "exercise title must not be listed");
+    assert!(!arith.contains("Exercice 2"), "off-theme exercise must not be listed");
+    assert!(!arith.contains("Rattrapage"));
+    assert!(arith.contains("?theme=arithmetique&amp;ex=ex1") || arith.contains("?theme=arithmetique&ex=ex1"));
 
     // Simulations : composées d'exercices de bac (ici trop peu de sujets → message clair).
     let sim_filt = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "simulations" }, "now": 2000 }));
@@ -971,7 +980,8 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     assert!(html.contains(&format!(r#"{} data-kind="simulation""#, data_action(Action::ConcKind))));
     assert!(html.contains("Simulation complète"));
     assert!(html.contains("30 q."));
-    assert!(html.contains("Session 2025"));
+    assert!(html.contains(r#"<span class="idx-yr">2025</span>"#));
+    assert!(!html.contains(">Session 2025<"), "no repeated « Session » label");
     assert!(html.contains("29 q."), "Probabilités must keep its min(29, 30) count");
     assert!(html.contains("Algèbre &amp; Géométrie"));
     assert!(!html.contains(r#"class="it""#), "Concours must not render boxed .it cards");
@@ -982,14 +992,14 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     let med_html = med_patch["html"].as_str().unwrap();
     assert!(med_html.contains("Simulation complète"));
     assert!(med_html.contains("20 q."));
-    assert!(med_html.contains("Session 2016 · Rabat"));
+    assert!(med_html.contains(r#"<span class="idx-yr">2016</span>"#) && med_html.contains(">Rabat<"));
     assert!(!med_html.contains("Session 2015"), "0-question annales must be filtered out");
     assert!(med_html.contains("Nombres complexes"));
 
     // Filter by kind "annales"
     let ann = app.handle("event", &json!({ "action": "conc-kind", "data": { "kind": "annales" }, "now": 2500 }));
     let ann_html = ann["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#conc-results").unwrap()["html"].as_str().unwrap();
-    assert!(ann_html.contains("Session 2016 · Rabat"));
+    assert!(ann_html.contains(">Rabat<"));
     assert!(!ann_html.contains("Simulation complète"));
     assert!(!ann_html.contains("Nombres complexes"));
 
@@ -997,7 +1007,7 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     let sim = app.handle("event", &json!({ "action": "conc-kind", "data": { "kind": "simulation" }, "now": 3000 }));
     let sim_html = sim["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#conc-results").unwrap()["html"].as_str().unwrap();
     assert!(sim_html.contains("Simulation complète"));
-    assert!(!sim_html.contains("Session 2016 · Rabat"));
+    assert!(!sim_html.contains(">Rabat<"));
 
     // Route::Concours parses explicit path & thematic bank routes
     let route = parse_route("#/eleve/2eme-bac-sc-math/concours/medecine?mode=simulation&path=data%2Fconcours%2Fmedecine%2Fmed_rabat_2016.json", false, None, false);
@@ -1512,6 +1522,104 @@ fn admin_full_audit_fetches_missing_classes_and_audits_overrides() {
     assert_eq!(done["effects"].as_array().unwrap().iter().find(|e| e["type"] == "toast").is_some(), true);
 }
 
+#[cfg(feature = "admin")]
+#[test]
+fn admin_detects_source_drift_of_published_file_after_reload() {
+    // Publication Studio persistée avant le rechargement, avec l'empreinte d'une ancienne version du fichier.
+    let published = json!({
+        "data/tc-sc/ordre/quiz/ordre_quiz.json": {
+            "json": r#"{"title":"Quiz publié","questions":[]}"#,
+            "title": "Quiz publié",
+            "publishedAt": 500,
+            "validated": true,
+            "baseHash": "ancienne-empreinte"
+        }
+    });
+    let mut app = guest_app();
+    app.handle("init", &json!({
+        "isAdmin": true,
+        "rootPrefix": "../",
+        "hash": "#/contenu",
+        "prefersDark": false,
+        "storage": { "mathplus:overrides": published.to_string() },
+        "session": {},
+        "now": 1000
+    }));
+    let auth = app.handle("auth-result", &json!({
+        "ok": true,
+        "mode": "claimed",
+        "expiresAt": 14_401_000,
+        "now": 1100
+    }));
+    // Le fichier déployé est chargé même si la publication le masque côté affichage.
+    assert!(auth["effects"].as_array().unwrap().iter().any(|e| e["type"] == "fetch"
+        && e["id"] == "data/tc-sc/ordre/quiz/ordre_quiz.json"
+        && e["url"] == "../public/data/tc-sc/ordre/quiz/ordre_quiz.json"));
+    assert_eq!(app.store.override_base_drift("data/tc-sc/ordre/quiz/ordre_quiz.json"), None);
+
+    // Le fichier source a été modifié à la main puis redéployé : la dérive est signalée.
+    app.handle("fetch-result", &json!({
+        "id": "data/tc-sc/ordre/quiz/ordre_quiz.json",
+        "ok": true,
+        "data": { "title": "Quiz modifié dans le dossier", "questions": [] },
+        "now": 1200
+    }));
+    assert_eq!(app.store.override_base_drift("data/tc-sc/ordre/quiz/ordre_quiz.json"), Some(true));
+    // La publication reste le document servi.
+    assert_eq!(app.get_doc("data/tc-sc/ordre/quiz/ordre_quiz.json").unwrap()["title"], "Quiz publié");
+    assert!(app.render_route_html().contains("le fichier source déployé a changé"));
+
+    // Pas de second chargement une fois la version déployée connue.
+    let tab = app.handle("event", &json!({ "action": "admin-tab", "data": { "tab": "contenu" }, "now": 1300 }));
+    assert!(!tab["effects"].as_array().unwrap().iter().any(|e| e["type"] == "fetch"
+        && e["id"] == "data/tc-sc/ordre/quiz/ordre_quiz.json"));
+}
+
+#[test]
+fn studio_publication_survives_a_new_deploy_of_the_json_files() {
+    // Publication Studio d'un sujet d'examen et d'un exercice, reçue par la synchronisation.
+    let published = json!({
+        "data/tc-sc/examen/nat_2024.json": {
+            "json": r#"{"id":"nat_2024","title":"Sujet corrigé dans le Studio"}"#,
+            "title": "Correction",
+            "publishedAt": 500,
+            "validated": true
+        },
+        "data/tc-sc/ordre/exercises/ex_01.json": {
+            "json": r#"{"id":"ex_01","title":"Exercice ajouté dans le Studio"}"#,
+            "title": "Ajout",
+            "publishedAt": 600,
+            "validated": true
+        }
+    });
+    let mut app = guest_app();
+    app.handle("init", &json!({
+        "isAdmin": false,
+        "rootPrefix": "",
+        "hash": "#/eleve",
+        "prefersDark": false,
+        "storage": { "mathplus:overrides": published.to_string() },
+        "session": {},
+        "now": 1000
+    }));
+    // Nouveau commit / déploiement : les fichiers de l'app arrivent avec un autre contenu.
+    for (id, title) in [
+        ("data/tc-sc/examen/nat_2024.json", "Sujet du nouveau commit"),
+        ("data/tc-sc/ordre/exercises/ex_01.json", "Exercice du nouveau commit"),
+    ] {
+        app.data_cache.insert(id.into(), json!({ "id": "x", "title": title }));
+    }
+    // Lecture directe (révision, quiz, exercice) : la publication prime.
+    assert_eq!(app.get_doc("data/tc-sc/ordre/exercises/ex_01.json").unwrap()["title"], "Exercice ajouté dans le Studio");
+    // Vues d'examens (listes, thèmes, simulations) : la publication prime aussi.
+    let docs = app.effective_docs();
+    assert_eq!(docs["data/tc-sc/examen/nat_2024.json"]["title"], "Sujet corrigé dans le Studio");
+    assert_eq!(docs["data/tc-sc/ordre/exercises/ex_01.json"]["title"], "Exercice ajouté dans le Studio");
+    drop(docs);
+    // Le fichier déployé reste en mémoire (pour la détection de conflit), sans être servi.
+    assert_eq!(app.data_cache["data/tc-sc/examen/nat_2024.json"]["title"], "Sujet du nouveau commit");
+}
+
 #[test]
 fn direct_exercise_entry_skips_list_and_supports_switcher_keyboard() {
     let mut app = guest_app();
@@ -1552,9 +1660,9 @@ fn direct_exercise_entry_skips_list_and_supports_switcher_keyboard() {
         "data": { "id": "ex1", "context": "Test", "questions": [] },
         "now": 1200
     }));
-    let sw = app.handle("event", &json!({ "action": "exo-switcher-toggle", "data": {}, "now": 1250 }));
-    let sw_html = sw["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
-    assert!(sw_html.contains("exo-switcher-pop is-open"));
+    // La série n'a plus de boîte « liste » : l'état reste géré (vues examen) sans rien afficher.
+    let _ = app.handle("event", &json!({ "action": "exo-switcher-toggle", "data": {}, "now": 1250 }));
+    assert!(app.exo_state.switcher_open);
 
     // ArrowRight moves directly to ex2 and closes switcher
     let nav = app.handle("event", &json!({ "action": "keydown", "data": { "key": "ArrowRight", "ctrl": false, "shift": false }, "now": 1300 }));

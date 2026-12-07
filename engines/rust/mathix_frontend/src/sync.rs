@@ -6,7 +6,7 @@ use crate::html::icon;
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::Route;
 use crate::store::KEY_GUEST_QUOTA;
-use crate::views::dashboard::{render_exams_results, render_exams_subbar};
+use crate::views::dashboard::render_exams_results;
 use crate::views::exercise::pick_smart_exercise_path;
 #[cfg(feature = "admin")]
 use crate::views::admin::audit_classes_local;
@@ -336,11 +336,22 @@ impl App {
                     should_render = false;
                     if tab == "examens" && matches!(self.dash_state.exam_filter.as_str(), "themes" | "simulations") {
                         let exams = self.get_doc(&exam_index);
-                        let subbar_html = render_exams_subbar(exams.as_ref(), &self.data_cache, &self.dash_state);
-                        let results_html = render_exams_results(class_id, exams.as_ref(), &self.data_cache, &self.dash_state, &self.store);
-                        effs.push(json!({ "type": "patch", "selector": "#exam-subbar", "html": subbar_html }));
+                        let results_html = render_exams_results(class_id, exams.as_ref(), &self.effective_docs(), &self.dash_state, &self.store);
                         effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
                         effs.push(json!({ "type": "sync-pill" }));
+                    } else if tab == "examens" {
+                        // Vue Sujets : la progression d'un sujet déjà travaillé n'est connue
+                        // qu'une fois ce sujet chargé ; on rafraîchit alors la liste.
+                        let worked = self
+                            .get_doc(&id)
+                            .and_then(|d| d.get("id").and_then(Value::as_str).map(str::to_string))
+                            .map(|eid| self.store.has_exercise_activity(class_id, &format!("exam-{eid}")))
+                            .unwrap_or(false);
+                        if worked {
+                            let exams = self.get_doc(&exam_index);
+                                let results_html = render_exams_results(class_id, exams.as_ref(), &self.effective_docs(), &self.dash_state, &self.store);
+                                effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
+                        }
                     }
                 } else if (id == exam_index && tab != "examens")
                     || (id == prob_index && tab != "problemes")
@@ -428,6 +439,10 @@ impl App {
                 return json!({ "ok": true, "effects": effs });
             }
         }
+        #[cfg(feature = "admin")]
+        if overrides_changed && self.is_admin {
+            self.queue_override_base_fetches(&mut effs);
+        }
         if overrides_changed && !self.is_admin {
             self.reload_active_route_for_overrides();
             if !matches!(self.current_route, Route::Login { .. }) {
@@ -467,6 +482,9 @@ impl App {
             self.admin_state.last_sync_at = Some(self.now_ms);
             if changed && self.admin_state.tab == "stats" {
                 self.request_admin_pilot_sensors(&mut effs);
+            }
+            if overrides_changed {
+                self.queue_override_base_fetches(&mut effs);
             }
         }
 

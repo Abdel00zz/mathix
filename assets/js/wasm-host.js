@@ -20,6 +20,7 @@ import {
   safeLocalSet,
   setInstallPrompt,
 } from './offline.js';
+import { enhanceHelpModalBody } from './help-colophon.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -110,23 +111,22 @@ function renderSettingsGoogleBox(lang) {
       ? `${isAr ? 'الهاتف' : 'Téléphone'} · ${active.phone || (isAr ? 'متزامن' : 'Synchronisé')}`
       : active.email && active.displayName
         ? active.email
-        : isAr ? 'متزامن عبر Cloud Firestore' : 'Cloud Firestore synchronisé';
+        : isAr ? 'متزامن عبر الإنترنت' : 'Synchronisé en ligne';
     const outLbl = isAr ? 'خروج' : 'Déconnexion';
     gBox.innerHTML =
-      '<div class="set-google-info">' +
-      '<span class="google-user-dot" aria-hidden="true"></span>' +
-      '<div class="set-google-meta"><strong class="ar-auto"></strong><small class="ar-auto"></small></div>' +
-      '</div>' +
+      '<span class="set-avatar" aria-hidden="true"></span>' +
+      '<div class="set-row__text"><span class="set-row__title ar-auto"></span><span class="set-row__sub ar-auto"></span></div>' +
       `<button type="button" class="btn sm ar-auto" data-action="student-logout">${outLbl}</button>`;
-    gBox.querySelector('strong').textContent = label;
-    gBox.querySelector('small').textContent = sub;
+    gBox.querySelector('.set-avatar').textContent = (Array.from(String(label).trim())[0] || '•').toUpperCase();
+    gBox.querySelector('.set-row__title').textContent = label;
+    gBox.querySelector('.set-row__sub').textContent = sub;
   } else {
     const titleTxt = isAr ? 'حساب التلميذ' : 'Compte élève';
-    const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك الدراسي' : 'Téléphone ou Google pour sauvegarder votre progression';
+    const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك' : 'Téléphone ou Google, pour garder votre progression';
     const btnTxt = isAr ? 'تسجيل الدخول' : 'Se connecter';
     gBox.innerHTML =
-      `<div class="set-google-meta"><strong class="ar-auto">${titleTxt}</strong><small class="ar-auto">${subTxt}</small></div>` +
-      `<button type="button" class="google-auth-btn google-auth-btn--sm ar-auto" data-action="go-login">${btnTxt}</button>`;
+      `<div class="set-row__text"><span class="set-row__title ar-auto">${titleTxt}</span><span class="set-row__sub ar-auto">${subTxt}</span></div>` +
+      `<button type="button" class="btn sm ar-auto" data-action="go-login">${btnTxt}</button>`;
   }
 }
 
@@ -137,30 +137,36 @@ function syncStudentDialogsLang(isAr) {
     const dict = isAr
       ? {
           title: 'الإعدادات',
-          lang: 'اللغة',
+          identity: 'الملف الشخصي',
+          firstName: 'الاسم الشخصي',
+          lastName: 'الاسم العائلي',
+          school: 'المؤسسة',
           class: 'المستوى الدراسي',
-          allClasses: 'جميع المستويات',
-          theme: 'المظهر',
+          appearance: 'المظهر',
+          lang: 'اللغة',
+          theme: 'الوضع',
           thAuto: 'تلقائي',
           thLight: 'فاتح',
           thDark: 'داكن',
           palette: 'الألوان',
-          identity: 'البيانات الشخصية',
           preferences: 'التفضيلات',
-          data: 'الحساب والبيانات',
-          firstName: 'الاسم الشخصي',
-          lastName: 'الاسم العائلي',
-          school: 'المؤسسة',
           sounds: 'الأصوات',
-          soundsSub: 'تنبيهات صوتية',
+          soundsSub: 'مؤثرات صوتية أثناء التمارين',
           notif: 'الإشعارات',
           notifSub: 'تنبيهات وإعلانات على الهاتف',
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
+          data: 'الحساب والبيانات',
           pwaTitle: 'تطبيق Math en pratique',
-          backup: 'حفظ',
-          restore: 'استعادة',
+          backupTitle: 'نسخة احتياطية',
+          backupSub: 'ملف التقدم على هذا الجهاز',
+          backup: 'تصدير',
+          restore: 'استيراد',
+          syncTitle: 'المزامنة',
+          syncSub: 'إرسال واسترجاع التقدم عبر الإنترنت',
           sync: 'مزامنة',
+          resetTitle: 'إعادة ضبط التقدم',
+          resetSub: 'لا يمكن التراجع · نقرتان للتأكيد',
           reset: 'إعادة ضبط',
           cancel: 'إلغاء',
           save: 'حفظ',
@@ -170,30 +176,36 @@ function syncStudentDialogsLang(isAr) {
         }
       : {
           title: 'Paramètres',
-          lang: 'Langue',
+          identity: 'Profil',
+          firstName: 'Prénom',
+          lastName: 'Nom',
+          school: 'Établissement',
           class: 'Classe',
-          allClasses: 'Toutes',
+          appearance: 'Apparence',
+          lang: 'Langue',
           theme: 'Thème',
           thAuto: 'Auto',
           thLight: 'Clair',
           thDark: 'Sombre',
-          palette: 'Palette',
-          identity: 'Identité',
+          palette: 'Couleurs',
           preferences: 'Préférences',
-          data: 'Compte et données',
-          firstName: 'Prénom',
-          lastName: 'Nom',
-          school: 'Établissement',
           sounds: 'Sons',
-          soundsSub: 'Retours audio',
+          soundsSub: 'Retours audio pendant les exercices',
           notif: 'Notifications',
-          notifSub: 'Alertes et annonces sur téléphone',
+          notifSub: 'Alertes et annonces sur le téléphone',
           freeMode: 'Accès libre',
-          freeModeSub: 'Tout débloquer sans prérequis',
+          freeModeSub: 'Tout débloquer, sans prérequis',
+          data: 'Compte et données',
           pwaTitle: 'Application Math en pratique',
-          backup: 'Sauvegarder',
-          restore: 'Restaurer',
+          backupTitle: 'Sauvegarde',
+          backupSub: 'Fichier de progression sur cet appareil',
+          backup: 'Exporter',
+          restore: 'Importer',
+          syncTitle: 'Synchronisation',
+          syncSub: 'Envoyer et récupérer la progression en ligne',
           sync: 'Synchroniser',
+          resetTitle: 'Réinitialiser la progression',
+          resetSub: 'Action irréversible · deux clics pour confirmer',
           reset: 'Réinitialiser',
           cancel: 'Annuler',
           save: 'Enregistrer',
@@ -2464,7 +2476,7 @@ function runEffects(effects) {
         const s = dlg.querySelector('#mp-modal-s');
         s.textContent = e.subtitle || '';
         s.hidden = !e.subtitle;
-        b.innerHTML = e.body || '';
+        b.innerHTML = enhanceHelpModalBody(e, document.documentElement.lang || 'fr');
         hydrateMath(b);
         const f = dlg.querySelector('#mp-modal-f');
         f.innerHTML = e.footer || '';

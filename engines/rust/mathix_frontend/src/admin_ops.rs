@@ -185,6 +185,7 @@ impl App {
                 effs.push(self.store.push_activity("admin-login", "Connexion console administration", "admin", self.now_ms));
                 effs.push(json!({ "type": "cloud-sync-pull", "force": true }));
                 effs.push(json!({ "type": "health-fetch" }));
+                self.queue_override_base_fetches(&mut effs);
                 if self.admin_state.tab == "stats" {
                     self.request_admin_pilot_sensors(&mut effs);
                 }
@@ -360,6 +361,7 @@ impl App {
                 self.admin_state.tab = tab.clone();
                 self.admin_state.drawer_open = false;
                 self.current_route = Route::Admin { tab: tab.clone(), query: BTreeMap::new() };
+                self.queue_override_base_fetches(effs);
                 let h = format!("#/{tab}");
                 self.current_hash = h.clone();
                 effs.push(json!({ "type": "set-hash", "hash": h, "silent": true }));

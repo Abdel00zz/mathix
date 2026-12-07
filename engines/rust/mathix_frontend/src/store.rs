@@ -29,6 +29,17 @@ pub struct GuestClassQuota {
     pub total_claimed_classes: usize,
 }
 
+/// Relation entre une publication Studio et la version déployée de son fichier source.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OverrideSource {
+    /// Le fichier déployé est celui sur lequel la publication a été faite.
+    InSync,
+    /// Le fichier déployé a été modifié (dans le dossier) depuis la publication : conflit à arbitrer.
+    Drifted,
+    /// Le fichier déployé contient déjà le contenu publié.
+    Merged,
+}
+
 pub struct Store {
     pub profile: Value,
     pub revision: Value,
@@ -1277,6 +1288,16 @@ impl Store {
         effs
     }
 
+    /// Vrai si l'élève a déjà ouvert au moins un exercice de ce chapitre (ou sujet « exam-… »).
+    pub fn has_exercise_activity(&self, class_id: &str, chapter_id: &str) -> bool {
+        self.exercises
+            .get(Self::chap_key(class_id, chapter_id))
+            .and_then(|r| r.get("exercises"))
+            .and_then(Value::as_object)
+            .map(|m| !m.is_empty())
+            .unwrap_or(false)
+    }
+
     pub fn get_exercise(&self, class_id: &str, chapter_id: &str, ex_id: &str) -> Option<&Value> {
         let k = Self::chap_key(class_id, chapter_id);
         self.exercises.get(&k)?.get("exercises")?.get(ex_id)
@@ -1455,12 +1476,31 @@ impl Store {
 
     /// Indique si la version déployée du fichier source a changé depuis la publication
     /// (`Some(true)`), est identique (`Some(false)`) ou n'est pas encore connue (`None`).
+    /// Un fichier source devenu identique au contenu publié n'est pas une dérive.
     pub fn override_base_drift(&self, path: &str) -> Option<bool> {
+        self.override_source_state(path).map(|s| s == OverrideSource::Drifted)
+    }
+
+    /// Relation entre une publication Studio et le fichier source déployé (`None` : inconnu).
+    /// Les empreintes portent sur le JSON analysé (clés triées) : reformater un fichier
+    /// ou changer l'ordre de ses clés ne crée pas de faux conflit.
+    pub fn override_source_state(&self, path: &str) -> Option<OverrideSource> {
         let clean = Self::canonical_override_key(path);
         let ov = self.get_override(&clean)?;
-        let published_base = ov.get("baseHash").and_then(Value::as_str)?;
         let current = self.base_hashes.get(&clean)?;
-        Some(current != published_base)
+        // Le fichier déployé contient déjà exactement le contenu publié (publication recopiée
+        // dans le dossier) : aucun conflit, la publication peut être retirée sans effet visible.
+        if let Some(published) = ov
+            .get("json")
+            .and_then(Value::as_str)
+            .and_then(|raw| serde_json::from_str::<Value>(raw).ok())
+        {
+            if doc_fingerprint(&published) == *current {
+                return Some(OverrideSource::Merged);
+            }
+        }
+        let published_base = ov.get("baseHash").and_then(Value::as_str)?;
+        Some(if current == published_base { OverrideSource::InSync } else { OverrideSource::Drifted })
     }
 
     pub fn publish_override(&mut self, path: &str, json_str: &str, title: &str, now: u64) -> Vec<Value> {
@@ -1848,6 +1888,23 @@ mod override_merge_tests {
         assert_eq!(st.override_base_drift("data/a.json"), Some(false));
         st.base_hashes.insert("data/a.json".into(), doc_fingerprint(&json!({ "title": "v2" })));
         assert_eq!(st.override_base_drift("data/a.json"), Some(true));
+    }
+
+    #[test]
+    fn source_equal_to_publication_is_merged_not_drift() {
+        let mut st = Store::new();
+        st.base_hashes.insert("data/a.json".into(), doc_fingerprint(&json!({ "title": "v1" })));
+        st.publish_override("data/a.json", "{\"title\":\"edit\",\"n\":1}", "x", 10);
+        // La publication est recopiée dans le dossier (autre ordre de clés, autre mise en forme).
+        st.base_hashes.insert("data/a.json".into(), doc_fingerprint(&json!({ "n": 1, "title": "edit" })));
+        assert_eq!(st.override_source_state("data/a.json"), Some(OverrideSource::Merged));
+        assert_eq!(st.override_base_drift("data/a.json"), Some(false));
+        // Puis le fichier est modifié autrement : conflit.
+        st.base_hashes.insert("data/a.json".into(), doc_fingerprint(&json!({ "title": "autre" })));
+        assert_eq!(st.override_source_state("data/a.json"), Some(OverrideSource::Drifted));
+        // Base inconnue (pas encore chargée) : pas de verdict.
+        st.base_hashes.clear();
+        assert_eq!(st.override_source_state("data/a.json"), None);
     }
 
     #[test]
