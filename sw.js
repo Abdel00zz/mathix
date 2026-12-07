@@ -19,7 +19,7 @@
  * Messages (SW → page) : SW_ACTIVATED, PACK_PROGRESS, PACK_DONE, PACK_STATUS, OUTBOX_FLUSHED.
  */
 // Remplacé automatiquement par scripts/build.mjs (empreinte des fichiers de la coque).
-const SW_VERSION = 'd7b54ca7e2';
+const SW_VERSION = '1cddcf4ed7';
 
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const DATA_CACHE = 'mx-data-v1';
