@@ -1009,13 +1009,13 @@ pub fn render_exercise_detail(
               </header>
               {ctx_html}
               <ol class="exo-parts" id="ex-questions">{parts_html}</ol>
-              <footer class="exo-foot no-print">
-                <span class="exo-foot-status ar-auto">{foot_status}</span>
-                <div class="exo-foot-acts">
-                  <button type="button" class="exo-val" id="ex-validate" {act_eval} data-eval-idx="0" aria-pressed="{done}">{val_lbl}</button>
-                </div>
-              </footer>
             </section>
+            <footer class="exo-foot no-print">
+              <span class="exo-foot-status ar-auto">{foot_status}</span>
+              <div class="exo-foot-acts">
+                <button type="button" class="exo-val" id="ex-validate" {act_eval} data-eval-idx="0" aria-pressed="{done}">{val_lbl}</button>
+              </div>
+            </footer>
           </div>
         </main>"##,
         zoom_f = format!("{:.2}", st.zoom as f64 / 100.0),
@@ -1202,14 +1202,14 @@ pub fn render_exam_detail(
               </header>
               {ctx_html}
               <ol class="exo-parts">{parts_html}</ol>
-              <footer class="exo-foot no-print">
-                <span class="exo-foot-status">{foot_status}</span>
-                <div class="exo-foot-acts">
-                  <button type="button" class="exo-val" {act_eval} data-eval-idx="{i}" aria-pressed="{done}">{val_lbl}</button>
-                  {next_btn}
-                </div>
-              </footer>
-            </section>"##,
+            </section>
+            <footer class="exo-foot no-print">
+              <span class="exo-foot-status">{foot_status}</span>
+              <div class="exo-foot-acts">
+                <button type="button" class="exo-val" {act_eval} data-eval-idx="{i}" aria-pressed="{done}">{val_lbl}</button>
+                {next_btn}
+              </div>
+            </footer>"##,
             act_eval = data_action(Action::ExoOpenEval),
             done_cls = if done { " done" } else { "" },
             ti = if i == 0 || theme.is_some() { r##" tabindex="-1""## } else { "" },
@@ -1647,6 +1647,9 @@ mod tests {
         assert!(!html.contains("exo-done-chip"), "top Valide badge should not be rendered");
         assert!(!html.contains("exo-sheet-print"), "print lives in the options menu only");
         assert!(html.contains(r#"class="exo-sheet-head__r">"#), "right-hand header slot holds the difficulty");
+        let first_end = html.find("</section>").expect("sheet end");
+        let first_foot = html.find(r#"<footer class="exo-foot"#).expect("foot");
+        assert!(first_end < first_foot, "validation sits below the sheet frame, not inside it");
     }
 
     fn theme_exam_fixture() -> (Value, Vec<crate::views::dashboard::ThemeExercise>) {
@@ -1769,6 +1772,10 @@ mod tests {
         assert!(!html.contains("exo-sheet-print"), "no duplicate print button on the sheet");
         assert!(html.contains(&data_action(Action::ExoPrint)), "print stays reachable from the menu");
         assert!(html.contains(r#"class="exo-sheet-head__r">"#), "difficulty slot sits on the right");
+        assert!(
+            html.find("</section>").unwrap() < html.find(r#"id="ex-validate""#).unwrap(),
+            "the Valider button lives under the sheet frame"
+        );
         let stars = crate::html::render_difficulty_stars(Some("moyen"), None, None);
         assert_eq!(stars.matches(r#"<svg class="exo-star is-on""#).count(), 2, "two filled vector stars: {stars}");
         assert_eq!(stars.matches(r#"<svg class="exo-star""#).count(), 1, "one outlined star");
