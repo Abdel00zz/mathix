@@ -2272,7 +2272,11 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
     --para-pad-x: 1.1rem;
     --para-pad-y: 0.85rem;
     isolation: isolate;
-    width: auto;
+    /* Le lavis déborde à parts égales des deux côtés : la largeur suit les marges
+       négatives (sinon le bloc garde 100 % et se décale vers la gauche). */
+    box-sizing: border-box;
+    width: calc(100% + 2 * var(--para-pad-x));
+    max-width: calc(100% + 2 * var(--para-pad-x));
     margin-inline: calc(-1 * var(--para-pad-x));
     padding: var(--para-pad-y) var(--para-pad-x);
   }

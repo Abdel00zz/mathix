@@ -1190,13 +1190,13 @@ fn render_figure_html(item: &Value, surface: &str, base_dir: &str, root_prefix: 
     let border_opt = item["style"]["border"].as_bool().or_else(|| item["border"].as_bool());
     let round_opt = item["style"]["rounded"].as_bool().or_else(|| item["rounded"].as_bool());
     let shadow_cls = media_shadow_class(item);
-    let is_svg = src_raw
-        .trim()
-        .split(['?', '#'])
-        .next()
-        .unwrap_or("")
-        .to_ascii_lowercase()
-        .ends_with(".svg");
+    let src_path = src_raw.trim().split(['?', '#']).next().unwrap_or("").to_ascii_lowercase();
+    let is_svg = src_path.ends_with(".svg") || src_path.starts_with("data:image/svg");
+    // Photo (portrait, document) : jamais fondue dans le papier ni inversée en sombre.
+    let is_photo = item.get("kind").and_then(Value::as_str) == Some("photo")
+        || [".jpg", ".jpeg", ".webp", ".avif", ".heic"].iter().any(|ext| src_path.ends_with(ext))
+        || src_path.starts_with("data:image/jpeg")
+        || src_path.starts_with("data:image/webp");
 
     let mut frame_cls = String::from("media-fig__frame");
     match border_opt {
@@ -1214,6 +1214,9 @@ fn render_figure_html(item: &Value, surface: &str, base_dir: &str, root_prefix: 
     }
     if is_svg {
         frame_cls.push_str(" is-svg");
+    }
+    if is_photo {
+        frame_cls.push_str(" is-photo");
     }
     if zoomable {
         frame_cls.push_str(" is-zoomable");
