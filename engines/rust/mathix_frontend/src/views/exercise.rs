@@ -693,6 +693,24 @@ fn render_series_bottom_nav(
         dots = format!(r##"<span class="exo-bnav__dots">{dots}</span>"##);
     }
 
+    // Flèches précédent / suivant : cibles tactiles (mobile, tablette) ; masquées au
+    // pointeur fin, où les pastilles suffisent. Aussi cible du balayage horizontal.
+    let step = |k: Option<usize>, dir: &str, lbl: &str| -> String {
+        match k.and_then(|k| all_ex.get(k).map(|it| (k, it))) {
+            Some((k, item)) => format!(
+                r##"<a class="exo-bnav__step exo-bnav__step--{dir}" href="#/eleve/{cid}/exercices/{chid}?ex={p}" aria-label="{lbl} · {ex_word} {num:02}" data-swipe="{dir}"></a>"##,
+                cid = esc_attr(class_id),
+                chid = esc_attr(chapter_id),
+                p = url_encode(item["path"].as_str().unwrap_or("")),
+                num = nums.get(k).copied().unwrap_or((k + 1) as u64),
+            ),
+            None => format!(r##"<span class="exo-bnav__step exo-bnav__step--{dir}" aria-hidden="true"></span>"##),
+        }
+    };
+    let (lbl_prev, lbl_next) = if is_ar { ("السابق", "التالي") } else { ("Précédent", "Suivant") };
+    let prev_html = if n > 1 { step(cur_idx.checked_sub(1), "prev", lbl_prev) } else { String::new() };
+    let next_html = if n > 1 { step(Some(cur_idx + 1).filter(|&k| k < n), "next", lbl_next) } else { String::new() };
+
     let pos_cls = if is_done(cur_idx) { "exo-bnav__pos is-done" } else { "exo-bnav__pos" };
     let nav_lbl = if is_ar { "التنقل في السلسلة" } else { "Navigation dans la série" };
     // Sens du relais : la pastille courante grandit pendant que la précédente se résorbe.
@@ -702,7 +720,7 @@ fn render_series_bottom_nav(
         None => "none",
     };
     format!(
-        r##"<nav class="exo-bnav exo-bnav--top no-print" aria-label="{nav_lbl}" data-dir="{dir}">{dots}<span class="{pos_cls}"><span class="exo-bnav__idx">{cur}</span><span class="exo-bnav__tot">/{n}</span></span></nav>"##,
+        r##"<nav class="exo-bnav exo-bnav--top no-print" aria-label="{nav_lbl}" data-dir="{dir}">{prev_html}{dots}<span class="{pos_cls}"><span class="exo-bnav__idx">{cur}</span><span class="exo-bnav__tot">/{n}</span></span>{next_html}</nav>"##,
         cur = cur_idx + 1,
     )
 }
@@ -1569,8 +1587,12 @@ mod tests {
         assert!(html.contains(r##"<a class="exo-bnav__dot is-cur is-done" href="#/eleve/c/exercices/ch?ex=p1.json" aria-label="Exercice 01 · validé" aria-current="page">"##), "{html}");
         assert!(html.contains(r##"<a class="exo-bnav__dot is-next" href="#/eleve/c/exercices/ch?ex=p3.json""##), "{html}");
         assert!(html.contains(r#"<span class="exo-bnav__idx">1</span><span class="exo-bnav__tot">/3</span>"#));
-        // Minimaliste : ni libellé « Suivant », ni flèche.
-        assert!(!html.contains("Suivant") && !html.contains("<svg"));
+        // Minimaliste : aucune icône vectorielle ; flèches tactiles en glyphes CSS.
+        assert!(!html.contains("<svg"));
+        assert!(html.contains(r#"<span class="exo-bnav__step exo-bnav__step--prev" aria-hidden="true"></span>"#), "first exercise: inert prev step: {html}");
+        assert!(html.contains(r##"<a class="exo-bnav__step exo-bnav__step--next" href="#/eleve/c/exercices/ch?ex=p2.json" aria-label="Suivant · Exercice 02" data-swipe="next"></a>"##), "{html}");
+        let (dots_at, next_at) = (html.find("exo-bnav__dots").unwrap(), html.find("exo-bnav__step--next").unwrap());
+        assert!(html.find("exo-bnav__step--prev").unwrap() < dots_at && dots_at < next_at, "‹ pastilles n/N ›");
 
         // Non validé, avec un suivant : aucune suggestion.
         let html = render_series_bottom_nav("c", "ch", &all, 1, &[false, false, false], &nums, false, None);
@@ -1579,6 +1601,7 @@ mod tests {
         // Tout validé : aucune suggestion ; libellés arabes.
         let html = render_series_bottom_nav("c", "ch", &all, 2, &[true, true, true], &nums, true, None);
         assert!(!html.contains("is-next") && html.contains("منجز"));
+        assert!(html.contains(r#"data-swipe="prev""#) && !html.contains(r#"data-swipe="next""#), "last exercise: only a way back");
 
         // Série vide : rien.
         assert!(render_series_bottom_nav("c", "ch", &[], 0, &[], &[], false, None).is_empty());

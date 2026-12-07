@@ -3106,6 +3106,43 @@ function bindEvents() {
     }
   }, { passive: false });
 
+  // Feuille d'exercice (série) : un balayage horizontal franc suit les flèches
+  // ‹ › de la barre du haut. Ignoré dans une zone qui défile horizontalement
+  // (formule large, tableau), sur un contrôle, ou pendant une sélection de texte.
+  let exoSwipe = null;
+  document.addEventListener('touchstart', (ev) => {
+    exoSwipe = null;
+    if (ev.touches.length !== 1) return;
+    const t = ev.target;
+    if (!(t instanceof Element) || !t.closest('#exo .exo-sheets')) return;
+    if (!document.querySelector('#exo .exo-bnav--top [data-swipe]')) return;
+    if (t.closest('input, textarea, select, button, a, [contenteditable="true"], dialog, [popover]')) return;
+    for (let el = t; el && el.id !== 'exo'; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 2) {
+        const ox = getComputedStyle(el).overflowX;
+        if (ox === 'auto' || ox === 'scroll') return;
+      }
+    }
+    const p = ev.touches[0];
+    exoSwipe = { x: p.clientX, y: p.clientY, at: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { exoSwipe = null; }, { passive: true });
+  document.addEventListener('touchend', (ev) => {
+    const s = exoSwipe;
+    exoSwipe = null;
+    if (!s || ev.changedTouches.length !== 1) return;
+    const p = ev.changedTouches[0];
+    const dx = p.clientX - s.x;
+    const dy = p.clientY - s.y;
+    if (Date.now() - s.at > 700 || Math.abs(dx) < 72 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+    const sel = window.getSelection ? String(window.getSelection() || '') : '';
+    if (sel.trim()) return;
+    const rtl = document.documentElement.dir === 'rtl';
+    const goNext = rtl ? dx > 0 : dx < 0;
+    const link = document.querySelector(`#exo .exo-bnav--top a[data-swipe="${goNext ? 'next' : 'prev'}"]`);
+    if (link instanceof HTMLElement) link.click();
+  }, { passive: true });
+
   document.addEventListener('focusin', (ev) => {
     const el = ev.target;
     if (el instanceof HTMLTextAreaElement && el.closest('#studio-shell')) {
