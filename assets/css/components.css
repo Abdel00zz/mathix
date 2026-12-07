@@ -4117,3 +4117,136 @@ input[type="reset"],
   .si { width: 30px; height: 30px; border-radius: 4px; }
   .si svg { width: 15px !important; height: 15px !important; }
 }
+
+/* ── Palette pastel v22 : tableau de bord ────────────────────────────────────
+   Chaque teinte a un rôle, partout le même :
+   · cyan  : action principale et navigation (onglet actif, chapitre ouvert,
+             « Continuer ») ;
+   · ciel  : fiche de cours ;  · citron : quiz ;  · menthe : exercices et réussite ;
+   · lilas : lavis de survol des lignes.
+   Texte sur aplat pastel : encre marine (--pl-on) ; texte coloré : --pl-*-ink.
+   Boutons d'étape sans flèche, coins droits ; la couleur seule dit l'état. */
+.tabs > .morph-pill {
+  background: var(--pl-cyan);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 10px -3px color-mix(in srgb, var(--pl-cyan) 60%, transparent);
+}
+.tabs :is(a, button)[aria-current],
+.tabs :is(a, button)[aria-selected="true"] {
+  background: var(--pl-cyan);
+  color: var(--pl-on);
+}
+.tabs.has-morph-pill :is(a, button)[aria-current],
+.tabs.has-morph-pill :is(a, button)[aria-selected="true"] {
+  background: transparent;
+  color: var(--pl-on);
+  font-weight: 600;
+}
+
+/* Chapitres : pastille numérotée et titre. */
+.ch[data-prog="active"] .node {
+  background: color-mix(in srgb, var(--pl-sky) 38%, var(--surface));
+  border-color: var(--pl-cyan);
+  color: var(--pl-cyan-ink);
+}
+.ch:hover .node { border-color: var(--pl-cyan); color: var(--pl-cyan-ink); }
+.ch.open .node {
+  background: var(--pl-cyan);
+  border-color: var(--pl-cyan);
+  color: var(--pl-on);
+}
+.ch[data-prog="done"] .node {
+  background: color-mix(in srgb, var(--pl-mint) 40%, var(--surface));
+  border-color: var(--pl-mint);
+  color: var(--pl-mint-ink);
+}
+.ch.open[data-prog="done"] .node {
+  background: var(--pl-mint);
+  border-color: var(--pl-mint);
+  color: var(--pl-on);
+}
+.ch.open .ttl,
+.head:not(:disabled):hover .ttl { color: var(--pl-cyan-ink); }
+.head:not(:disabled):hover { background: var(--pl-wash); }
+.head:not(:disabled):hover .chev,
+.open .chev { color: var(--pl-cyan-ink); }
+.ch[data-prog="active"] .rside > span { color: var(--pl-cyan-ink); }
+.ch[data-prog="done"] .rside > span { color: var(--pl-mint-ink); }
+
+/* Lignes d'étape : lavis lilas au survol, statut dans l'encre de la teinte. */
+.stp:not(.l):hover { background: var(--pl-wash); }
+.stp[data-state="p"] small { color: var(--pl-cyan-ink); }
+.stp[data-state="d"] small { color: var(--pl-mint-ink); }
+
+/* Pictogrammes : une teinte par nature d'étape. */
+.stp { --k: var(--pl-sky); --k-ink: var(--pl-sky-ink); }
+.stp[data-kind="quiz"] { --k: var(--pl-lemon); --k-ink: var(--pl-lemon-ink); }
+.stp[data-kind="exercices"] { --k: var(--pl-mint); --k-ink: var(--pl-mint-ink); }
+.si.u,
+.si.u.p,
+.si.u.d {
+  background: light-dark(color-mix(in srgb, var(--k) 34%, #ffffff), color-mix(in srgb, var(--k) 14%, transparent));
+  border-color: light-dark(color-mix(in srgb, var(--k) 85%, var(--pl-on) 15%), color-mix(in srgb, var(--k) 38%, transparent));
+  color: var(--k-ink);
+}
+.stp:not(.l):hover .si.u,
+.stp:not(.l):hover .si.u.d {
+  background: var(--k);
+  border-color: var(--k);
+  color: var(--pl-on);
+  box-shadow: none;
+}
+
+/* Boutons d'étape : sans flèche. */
+.stp-btn::after { content: none; display: none; }
+.stp-btn {
+  min-width: 84px;
+  padding: 0 12px;
+  border-color: color-mix(in srgb, var(--pl-cyan) 70%, var(--pl-on) 10%);
+  background: transparent;
+  color: var(--pl-cyan-ink);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.stp:not(.l):hover .stp-btn,
+.stp-btn:hover {
+  border-color: var(--pl-sky);
+  background: var(--pl-sky);
+  color: var(--pl-on);
+}
+/* « Continuer » : l'action principale, plein cyan. */
+.stp-btn[data-cta="p"] {
+  border-color: var(--pl-cyan);
+  background: var(--pl-cyan);
+  color: var(--pl-on);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.stp:not(.l):hover .stp-btn[data-cta="p"],
+.stp-btn[data-cta="p"]:hover {
+  border-color: var(--pl-cyan);
+  background: color-mix(in srgb, var(--pl-cyan) 82%, #ffffff);
+  color: var(--pl-on);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px -6px color-mix(in srgb, var(--pl-cyan) 80%, transparent);
+}
+/* « Relire / Refaire » : terminé, au trait menthe. */
+.stp-btn[data-cta="d"] {
+  border-color: light-dark(color-mix(in srgb, var(--pl-mint) 80%, var(--pl-on) 20%), color-mix(in srgb, var(--pl-mint) 55%, transparent));
+  background: transparent;
+  color: var(--pl-mint-ink);
+}
+.stp:not(.l):hover .stp-btn[data-cta="d"],
+.stp-btn[data-cta="d"]:hover {
+  border-color: var(--pl-mint);
+  background: var(--pl-mint);
+  color: var(--pl-on);
+}
+.stp-btn:focus-visible { outline-color: var(--pl-cyan); }
+
+@media (max-width: 720px), (pointer: coarse) {
+  .stp-btn { min-width: 90px; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stp-btn { transition: none; }
+}

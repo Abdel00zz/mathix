@@ -254,7 +254,7 @@ fn render_learn_tab(
     let lbl_exo = if is_ar { "تمارين" } else { "Exercices" };
     let account_lock_row = |label: &str, detail: &str, reason: &str| -> String {
         format!(
-            r##"<li class="stp l stp--account" data-locked="true" title="{lock_title_attr}">
+            r##"<li data-kind="{reason}" class="stp l stp--account" data-locked="true" title="{lock_title_attr}">
               <span class="si l" aria-hidden="true">{lock}</span>
               <span class="tx"><b class="ar-auto">{label}</b><small class="ar-auto">{detail}</small></span>
               <button type="button" class="stp-btn stp-btn--acct ar-auto" {act} data-reason="{reason}">{acct_cta}</button>
@@ -382,7 +382,7 @@ fn render_learn_tab(
                     ("", "si u", "", if is_ar { "قراءة" } else { "Lire" }, if is_ar { "تذكير نشط" } else { "Rappel actif" }.into())
                 };
                 steps_html.push_str(&format!(
-                    r##"<li class="stp" data-state="{st_attr}">
+                    r##"<li data-kind="revision" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
                       <span class="tx"><b class="ar-auto">{lbl_rev}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/revision/{chid}/{rpath}">{cta_lbl}</a>
@@ -408,7 +408,7 @@ fn render_learn_tab(
                         ("", "si u", "", if is_ar { "قراءة" } else { "Lire" })
                     };
                     steps_html.push_str(&format!(
-                        r##"<li class="stp" data-state="{ea}">
+                        r##"<li data-kind="revision" class="stp" data-state="{ea}">
                           <span class="{esi}" aria-hidden="true">{ico}</span>
                           <span class="tx"><b>Fiche {} · {}</b><small>{}</small></span>
                           <a class="stp-btn ar-auto" data-cta="{ec}" href="#/eleve/{cid}/revision/{chid}/{ep}">{elbl}</a>
@@ -444,7 +444,7 @@ fn render_learn_tab(
                         ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "مؤقت · مجاني" } else { "Chronométré · Offert" }.into())
                     };
                     steps_html.push_str(&format!(
-                        r##"<li class="stp" data-state="{st_attr}">
+                        r##"<li data-kind="quiz" class="stp" data-state="{st_attr}">
                           <span class="{si_cls}" aria-hidden="true">{ico}</span>
                           <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
                           <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
@@ -469,7 +469,7 @@ fn render_learn_tab(
                     ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "اختبار مؤقت" } else { "Chronométré" }.into())
                 };
                 steps_html.push_str(&format!(
-                    r##"<li class="stp" data-state="{st_attr}">
+                    r##"<li data-kind="quiz" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
                       <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
@@ -487,7 +487,7 @@ fn render_learn_tab(
                     format!("Dès {QUIZ_UNLOCK_THRESHOLD}&nbsp;% du cours")
                 };
                 steps_html.push_str(&format!(
-                    r##"<li class="stp l" aria-disabled="true" title="Lisez {QUIZ_UNLOCK_THRESHOLD}&nbsp;% du cours pour débloquer">
+                    r##"<li data-kind="quiz" class="stp l" aria-disabled="true" title="Lisez {QUIZ_UNLOCK_THRESHOLD}&nbsp;% du cours pour débloquer">
                       <span class="si l" aria-hidden="true">{lock}</span>
                       <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{lock_sub}</small></span>
                       <span class="stp-lock-tag ar-auto">{lock_tag}</span>
@@ -505,7 +505,7 @@ fn render_learn_tab(
                         (
                             "d",
                             "si u d",
-                            "d",
+                            "p",
                             if is_ar { "متابعة" } else { "Continuer" },
                             if is_ar {
                                 format!("{ex_done} منجز")
@@ -523,7 +523,7 @@ fn render_learn_tab(
                         )
                     };
                     steps_html.push_str(&format!(
-                        r##"<li class="stp" data-state="{st_attr}">
+                        r##"<li data-kind="exercices" class="stp" data-state="{st_attr}">
                           <span class="{si_cls}" aria-hidden="true">{ico}</span>
                           <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
                           <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
@@ -537,12 +537,12 @@ fn render_learn_tab(
                 }
             } else if ex_open {
                 let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
-                    ("d", "si u d", "d", if is_ar { "متابعة" } else { "Continuer" }, if is_ar { format!("{ex_done} منجز") } else { format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" }) })
+                    ("d", "si u d", "p", if is_ar { "متابعة" } else { "Continuer" }, if is_ar { format!("{ex_done} منجز") } else { format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" }) })
                 } else {
                     ("", "si u", "", if is_ar { "فتح" } else { "Ouvrir" }, if is_ar { "سلسلة تمارين" } else { "Série d’exercices" }.into())
                 };
                 steps_html.push_str(&format!(
-                    r##"<li class="stp" data-state="{st_attr}">
+                    r##"<li data-kind="exercices" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
                       <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
@@ -559,7 +559,7 @@ fn render_learn_tab(
                     format!("Dès {EXERCISE_UNLOCK_THRESHOLD}&nbsp;% du quiz")
                 };
                 steps_html.push_str(&format!(
-                    r##"<li class="stp l" aria-disabled="true" title="Complétez {EXERCISE_UNLOCK_THRESHOLD}&nbsp;% du quiz pour débloquer">
+                    r##"<li data-kind="exercices" class="stp l" aria-disabled="true" title="Complétez {EXERCISE_UNLOCK_THRESHOLD}&nbsp;% du quiz pour débloquer">
                       <span class="si l" aria-hidden="true">{lock}</span>
                       <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{lock_sub}</small></span>
                       <span class="stp-lock-tag ar-auto">{lock_tag}</span>

@@ -141,6 +141,27 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* ── Palette pastel de la plateforme ─────────────────────────────────────────
+   Cinq aplats, communs à toutes les ambiances :
+   lilas (fond de survol) · ciel (fiche de cours) · menthe (exercices, réussite)
+   · cyan (action principale, navigation) · citron (quiz).
+   Ces teintes sont des FONDS : le texte posé dessus est l'encre marine --pl-on
+   (≥ 7:1 sur les cinq). Quand la couleur porte le texte lui-même, on prend
+   l'encre --pl-*-ink (≥ 4,7:1 sur blanc et sur lilas ; pastel pur en sombre). */
+:root {
+  --pl-lilac: rgb(254 237 254);
+  --pl-sky: rgb(152 222 252);
+  --pl-mint: rgb(134 233 209);
+  --pl-cyan: rgb(0 194 255);
+  --pl-lemon: rgb(250 240 137);
+  --pl-on: #062a3d;
+  --pl-cyan-ink: light-dark(#00739c, #4fd6ff);
+  --pl-sky-ink: light-dark(#1a6a92, #98defc);
+  --pl-mint-ink: light-dark(#0b7259, #86e9d1);
+  --pl-lemon-ink: light-dark(#7a6400, #faf089);
+  --pl-wash: light-dark(var(--pl-lilac), color-mix(in srgb, var(--pl-lilac) 7%, transparent));
+}
+
 /* Grands écrans QHD / 2K / Ultrawide (>= 1920px) : confort proportionnel sans lignes trop longues */
 @media (min-width: 1920px) {
   :root {

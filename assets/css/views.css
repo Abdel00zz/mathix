@@ -4846,3 +4846,51 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   flex-direction: column;
   gap: 8px;
 }
+
+/* ── Palette pastel v22 : onglets secondaires du tableau de bord ─────────────
+   Même grammaire que l'onglet principal : sélection en aplat pastel, texte à
+   l'encre marine ; le cyan reste réservé à la navigation principale et aux
+   actions, les filtres prennent le ciel (plus doux, un cran en dessous). */
+#dash .hero-kicker { color: var(--pl-cyan-ink); }
+
+.exam-filters > .ef-morph-pill {
+  background: var(--pl-sky);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.ef-btn[aria-pressed="true"] { background: var(--pl-sky); color: var(--pl-on); }
+.exam-filters.has-morph-pill .ef-btn[aria-pressed="true"] { background: transparent; }
+
+.cc-school-tabs > .cc-school-pill { background: var(--pl-cyan); }
+.cc-school-tab[aria-selected="true"] { background: var(--pl-cyan); color: var(--pl-on); }
+.cc-school-tabs.has-morph-pill .cc-school-tab[aria-selected="true"] { background: transparent; color: var(--pl-on); }
+
+.cc-filters > .cc-morph-pill { background: light-dark(color-mix(in srgb, var(--pl-sky) 55%, #ffffff), color-mix(in srgb, var(--pl-sky) 18%, transparent)); }
+.cc-fbtn[aria-pressed="true"] {
+  background: light-dark(color-mix(in srgb, var(--pl-sky) 55%, #ffffff), color-mix(in srgb, var(--pl-sky) 18%, transparent));
+  color: light-dark(var(--pl-on), var(--pl-sky));
+}
+.cc-filters.has-morph-pill .cc-fbtn[aria-pressed="true"] { background: transparent; }
+
+/* Annales et concours : années, titres ouverts et pastilles de session dans
+   la même palette. Normale = ciel, Rattrapage = citron (aplats, encre marine) ;
+   pistes de progression à l'encre des mêmes teintes pour rester visibles. */
+#dash .idx-yr,
+#dash .acc.open > .acc-hd > .idx-yr,
+#dash .acc-hd:hover > .idx-yr,
+#dash .acc.open > .acc-hd .acc-t,
+#dash .acc-hd:hover .acc-t,
+#dash .acc.open > .acc-hd .acc-chev,
+#dash .acc-hd > .idx-meta.is-started { color: var(--pl-cyan-ink); }
+#dash .acc-hd > .idx-meta.is-done { color: var(--pl-mint-ink); }
+#dash { --sess-n: var(--pl-sky-ink); --sess-r: var(--pl-lemon-ink); }
+#dash .sess[data-sess="n"] {
+  background: light-dark(color-mix(in srgb, var(--pl-sky) 45%, #ffffff), color-mix(in srgb, var(--pl-sky) 16%, transparent));
+  color: light-dark(var(--pl-on), var(--pl-sky));
+}
+#dash .sess[data-sess="r"] {
+  background: light-dark(color-mix(in srgb, var(--pl-lemon) 60%, #ffffff), color-mix(in srgb, var(--pl-lemon) 14%, transparent));
+  color: light-dark(var(--pl-on), var(--pl-lemon));
+}
+#dash .clean-it:hover .sess[data-sess="n"] { background: light-dark(var(--pl-sky), color-mix(in srgb, var(--pl-sky) 26%, transparent)); }
+#dash .clean-it:hover .sess[data-sess="r"] { background: light-dark(var(--pl-lemon), color-mix(in srgb, var(--pl-lemon) 24%, transparent)); }
+#dash .acc-track > i.is-full::after { background: var(--pl-mint-ink); }
