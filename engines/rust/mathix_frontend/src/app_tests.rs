@@ -2239,7 +2239,7 @@ fn admin_studio_editing_portfolio_pilotage_and_notifications_work_end_to_end() {
     assert!(pf_modal["body"].as_str().unwrap().contains("Suites numériques"));
 
     let pf_diag = app.handle("event", &json!({ "action": "admin-pf-tab", "data": { "tab": "diagnostic" }, "now": 1360 }));
-    assert!(pf_diag["effects"].as_array().unwrap().iter().find(|e| e["type"] == "modal").unwrap()["body"].as_str().unwrap().contains("Comparaison avec la classe"));
+    assert!(pf_diag["effects"].as_array().unwrap().iter().find(|e| e["type"] == "modal").unwrap()["body"].as_str().unwrap().contains("Par rapport à la classe"));
 
     let pf_copy = app.handle("event", &json!({ "action": "admin-pf-copy-report", "data": {}, "now": 1370 }));
     assert!(pf_copy["effects"].as_array().unwrap().iter().any(|e| e["type"] == "copy-text" && e["text"].as_str().unwrap().contains("Adam El Mansouri")));

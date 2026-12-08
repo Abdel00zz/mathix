@@ -219,6 +219,56 @@ fn avg_and_max(vals: &[u64]) -> (u64, u64) {
 /// - Diagnostic pédagogique automatique (points forts, chapitres à consolider, recommandation prioritaire)
 /// - Concours & Cadre Référentiel
 /// - Relevé texte prêt à copier dans le presse-papiers
+/// Prochaine étape pédagogique, cohérente avec les rappels envoyés à l'élève :
+/// d'abord ce qui s'oublie, puis le chapitre en cours (fiche → quiz → exercices),
+/// enfin le premier chapitre non commencé.
+fn next_step_for(chapters: &[Value], review_queue: &[Value]) -> Value {
+    let find = |id: &str| chapters.iter().find(|c| c["chapterId"].as_str() == Some(id));
+    if let Some(r) = review_queue.first() {
+        let id = r["chapterId"].as_str().unwrap_or("");
+        let pct = r["retentionPct"].as_u64().unwrap_or(0);
+        return json!({
+            "kind": "review",
+            "key": find(id).and_then(|c| c["key"].as_str()).unwrap_or(""),
+            "title": r["title"],
+            "action": format!("Réviser : rétention estimée à {pct} %"),
+        });
+    }
+    let programme = || {
+        chapters
+            .iter()
+            .filter(|c| c["isExam"].as_bool() != Some(true) && c["isPrimaryClass"].as_bool() != Some(false))
+    };
+    for c in programme().filter(|c| c["state"].as_str() == Some("active")) {
+        let rev = c["revisionPct"].as_u64().unwrap_or(0);
+        let best = c["quizBestPct"].as_u64();
+        let done = c["exercisesDone"].as_u64().unwrap_or(0);
+        let total = c["exercisesTotal"].as_u64().unwrap_or(0);
+        let known = c["exercisesTotalKnown"].as_bool().unwrap_or(false);
+        let action = if c["hasRevision"].as_bool() == Some(true) && rev < 80 {
+            format!("Terminer la fiche ({rev} % lue)")
+        } else if c["hasQuiz"].as_bool() == Some(true) && best.is_none() {
+            "Passer le quiz du chapitre".to_string()
+        } else if let Some(b) = best.filter(|b| *b < 60) {
+            format!("Refaire le quiz (meilleur score {b} %)")
+        } else if done == 0 {
+            "Commencer les exercices d’application".to_string()
+        } else if known && done < total {
+            format!("Poursuivre les exercices ({done}/{total})")
+        } else {
+            continue;
+        };
+        return json!({ "kind": "continue", "key": c["key"], "title": c["title"], "action": action });
+    }
+    if let Some(c) = programme().find(|c| c["state"].as_str() == Some("todo")) {
+        return json!({ "kind": "start", "key": c["key"], "title": c["title"], "action": "Commencer le chapitre" });
+    }
+    if programme().next().is_some() {
+        return json!({ "kind": "done", "key": "", "title": "", "action": "Programme validé : s’entraîner sur les examens" });
+    }
+    Value::Null
+}
+
 pub fn op_student_portfolio(req: &Value) -> Value {
     let student = req.get("student").cloned().unwrap_or_else(|| json!({}));
     let record = req.get("record").cloned().unwrap_or_else(|| json!({}));
@@ -390,7 +440,17 @@ pub fn op_student_portfolio(req: &Value) -> Value {
     let mut total_ex_done: usize = 0;
     let mut total_blanks_revealed: usize = 0;
     let mut total_study_sec: u64 = 0;
-    let mut last_active_at: u64 = record.get("updatedAt").and_then(Value::as_u64).unwrap_or(0);
+    // Dernière étude réelle (fiche, quiz, exercice) ≠ dernière synchronisation du compte.
+    let mut last_active_at: u64 = 0;
+    let last_seen_at: u64 = record.get("updatedAt").and_then(Value::as_u64).unwrap_or(0);
+    let created_at: u64 = student
+        .get("createdAt")
+        .or_else(|| record.get("createdAt"))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let mut study_days: BTreeSet<u64> = BTreeSet::new();
+    let mut timeline: Vec<(u64, Value)> = Vec::new();
+    let mut exams_count: usize = 0;
 
     let mut strengths: Vec<Value> = Vec::new();
     let mut weak_points: Vec<Value> = Vec::new();
@@ -696,7 +756,19 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             .and_then(Value::as_str)
             .unwrap_or("");
 
-        let ch_last_at = rev_last_at.max(q_last_at).max(ex_last_at);
+        // Les traces fines (essai de quiz, exercice évalué) datent aussi le chapitre,
+        // même quand l'enregistrement parent n'a pas de « lastActiveAt ».
+        let hist_last_at = q_history
+            .iter()
+            .filter_map(|h| h.get("at").and_then(Value::as_u64))
+            .max()
+            .unwrap_or(0);
+        let item_last_at = ex_items
+            .iter()
+            .filter_map(|e| e["lastActiveAt"].as_u64())
+            .max()
+            .unwrap_or(0);
+        let ch_last_at = rev_last_at.max(q_last_at).max(ex_last_at).max(hist_last_at).max(item_last_at);
         last_active_at = last_active_at.max(ch_last_at);
 
         let worked = max_rev_pct > 0
@@ -713,16 +785,58 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             "todo"
         };
 
-        if is_primary_class {
+        // Les épreuves d'examen ont leur propre onglet : elles ne gonflent pas le programme.
+        let in_programme = is_primary_class && !is_exam;
+        if is_exam {
+            exams_count += 1;
+        }
+        if in_programme {
             global_completion_sum += completion;
             global_completion_count += 1;
         }
-        if worked {
+        // Jours d'étude et chronologie : horodatages réels des traces.
+        for h in &q_history {
+            let at = h.get("at").and_then(Value::as_u64).unwrap_or(0);
+            if at > 0 {
+                study_days.insert(at / DAY_MS);
+                let pct = h.get("pct").and_then(Value::as_u64).unwrap_or(0).min(100);
+                timeline.push((at, json!({
+                    "at": at, "kind": "quiz", "key": key.as_str(), "title": ch_title.as_str(),
+                    "isExam": is_exam, "pct": pct, "ok": pct >= 60,
+                    "label": format!("Quiz · {pct} %"),
+                })));
+            }
+        }
+        for it in &ex_items {
+            let at = it["lastActiveAt"].as_u64().unwrap_or(0);
+            let ev = it["evaluated"].as_str().unwrap_or("");
+            if at > 0 {
+                study_days.insert(at / DAY_MS);
+                if !ev.is_empty() {
+                    timeline.push((at, json!({
+                        "at": at, "kind": "exercise", "key": key.as_str(), "title": ch_title.as_str(),
+                        "isExam": is_exam, "evaluated": ev,
+                        "label": format!("Exercice · {}", it["label"].as_str().unwrap_or("")),
+                    })));
+                }
+            }
+        }
+        if rev_last_at > 0 {
+            study_days.insert(rev_last_at / DAY_MS);
+            if max_rev_pct > 0 {
+                timeline.push((rev_last_at, json!({
+                    "at": rev_last_at, "kind": "sheet", "key": key.as_str(), "title": ch_title.as_str(),
+                    "isExam": is_exam, "pct": max_rev_pct,
+                    "label": format!("Fiche · {max_rev_pct} %"),
+                })));
+            }
+        }
+        if worked && !is_exam {
             chapters_started += 1;
             rev_sum_started += max_rev_pct;
             rev_count_started += 1;
         }
-        if state == "done" {
+        if state == "done" && !is_exam {
             chapters_validated += 1;
         }
         if let Some(b) = q_best {
@@ -731,7 +845,9 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         }
 
         // Diagnostic pédagogique par chapitre
-        if state == "done" || mastery_score >= 75 || q_best.unwrap_or(0) >= 80 {
+        if is_exam {
+            // Les épreuves sont suivies dans l'onglet Examens.
+        } else if state == "done" || mastery_score >= 75 || q_best.unwrap_or(0) >= 80 {
             strengths.push(json!({
                 "chapterId": ch_id.as_str(),
                 "title": ch_title.as_str(),
@@ -783,7 +899,11 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             &crate::retention::reviews_for_chapter(r_rec, q_rec, e_rec),
             now_ms,
         );
-        if matches!(retention.status, "a-revoir" | "fragile") {
+        // « À revoir » suppose un apprentissage réel (fiche lue, quiz ou exercice) :
+        // une fiche à moitié lue se termine, elle ne se révise pas (même règle que les rappels).
+        let learned = max_rev_pct >= 80 || q_best.is_some() || ex_done > 0;
+        let needs_review = !is_exam && learned && matches!(retention.status, "a-revoir" | "fragile");
+        if needs_review {
             review_queue.push((retention.retention_pct, json!({
                 "chapterId": ch_id.as_str(),
                 "title": ch_title.as_str(),
@@ -793,7 +913,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             })));
         }
 
-        chapters_out.push(json!({
+        let mut ch_v = json!({
             "retention": retention.to_value(now_ms),
             "key": key,
             "classId": cid.as_str(),
@@ -833,7 +953,12 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             "unlockedByAdmin": unlocked_by_admin,
             "lastActiveAt": ch_last_at,
             "lastActiveLabel": format_relative_fr(ch_last_at, now_ms),
-        }));
+        });
+        ch_v["exercisesTotalKnown"] = json!(manifest_ex_count > 0);
+        ch_v["hasQuiz"] = json!(has_quiz);
+        ch_v["hasRevision"] = json!(has_rev);
+        ch_v["needsReview"] = json!(needs_review);
+        chapters_out.push(ch_v);
     }
 
     // 3. Cadre Référentiel & Concours
@@ -1090,6 +1215,19 @@ pub fn op_student_portfolio(req: &Value) -> Value {
 
     review_queue.sort_by_key(|(pct, _)| *pct);
     let review_queue_out: Vec<Value> = review_queue.into_iter().map(|(_, v)| v).collect();
+    let next_step = next_step_for(&chapters_out, &review_queue_out);
+
+    timeline.sort_by(|a, b| b.0.cmp(&a.0));
+    let timeline_out: Vec<Value> = timeline
+        .into_iter()
+        .take(8)
+        .map(|(at, mut v)| {
+            v["when"] = Value::String(format_relative_fr(at, now_ms));
+            v
+        })
+        .collect();
+    let day_now = now_ms / DAY_MS;
+    let active_days_in = |span: u64| study_days.iter().filter(|d| day_now.saturating_sub(**d) < span).count();
 
     json!({
         "ok": true,
@@ -1121,8 +1259,18 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             "estimatedStudyLabel": format_duration_sec(total_study_sec),
             "lastActiveAt": last_active_at,
             "lastActiveLabel": format_relative_fr(last_active_at, now_ms),
+            "lastSeenAt": last_seen_at,
+            "lastSeenLabel": format_relative_fr(last_seen_at, now_ms),
+            "createdAt": created_at,
+            "createdLabel": format_relative_fr(created_at, now_ms),
+            "activeDays": study_days.len(),
+            "activeDays7": active_days_in(7),
+            "activeDays30": active_days_in(30),
+            "examsCount": exams_count,
             "inactiveDays": inactive_days,
         },
+        "nextStep": next_step,
+        "timeline": timeline_out,
         "chapters": chapters_out,
         "reviewQueue": review_queue_out,
         "comparison": {
@@ -1887,6 +2035,61 @@ mod tests {
         let exam = chs.iter().find(|c| c["chapterId"] == "exam-nat_2023_normale").expect("exam chapter");
         assert_eq!(exam["isExam"], true);
         assert_eq!(exam["title"], "Examen national 2023 — normale");
+    }
+
+    #[test]
+    fn portfolio_separates_study_from_sync_and_exams_from_programme() {
+        let day = 86_400_000u64;
+        let now = 1_750_000_000_000u64;
+        // Compte synchronisé il y a 1 h mais jamais étudié : pas d'« activité » fictive.
+        let fresh = op_student_portfolio(&json!({
+            "nowMs": now,
+            "student": { "id": "n", "classId": "c", "createdAt": now - 3 * day },
+            "record": { "uid": "n", "updatedAt": now - 3_600_000 },
+            "classDoc": { "chapters": [{ "id": "a", "title": "A" }, { "id": "b", "title": "B" }] }
+        }));
+        assert_eq!(fresh["overview"]["lastActiveAt"], 0);
+        assert_eq!(fresh["overview"]["lastActiveLabel"], "Jamais");
+        assert_eq!(fresh["overview"]["lastSeenLabel"], "Il y a 1 h");
+        assert_eq!(fresh["overview"]["createdLabel"], "Il y a 3 j");
+        assert_eq!(fresh["overview"]["activeDays"], 0);
+        assert_eq!(fresh["nextStep"]["kind"], "start");
+        assert_eq!(fresh["nextStep"]["title"], "A");
+
+        let out = op_student_portfolio(&json!({
+            "nowMs": now,
+            "student": { "id": "s", "classId": "c" },
+            "record": {
+                "uid": "s",
+                "updatedAt": now,
+                "progress-revision": { "c::a": { "sheets": { "a.json": 100 }, "lastActiveAt": now - 2 * day } },
+                "progress-quiz": { "c::a": { "history": [
+                    { "at": now - 2 * day, "pct": 40, "score": 4, "total": 10 },
+                    { "at": now - day, "pct": 50, "score": 5, "total": 10 }
+                ], "lastActiveAt": now - day } },
+                "progress-exercises": { "c::exam-nat_2023_normale": { "exercises": {
+                    "ex1": { "evaluated": "medium", "lastActiveAt": now - 40 * day }
+                }}}
+            },
+            "classDoc": { "chapters": [
+                { "id": "a", "title": "A", "revisions": [{ "path": "a.json", "title": "Cours" }] },
+                { "id": "b", "title": "B" }
+            ] }
+        }));
+        let ov = &out["overview"];
+        assert_eq!(ov["chaptersTotal"], 2, "exam sessions stay out of the programme: {ov}");
+        assert_eq!(ov["chaptersStarted"], 1);
+        assert_eq!(ov["examsCount"], 1);
+        assert_eq!(ov["activeDays"], 3);
+        assert_eq!(ov["activeDays30"], 2);
+        assert_eq!(ov["lastActiveLabel"], "Hier");
+        // Deux échecs récents : le chapitre est fragile, la révision passe avant tout.
+        assert_eq!(out["nextStep"]["kind"], "review");
+        assert_eq!(out["nextStep"]["key"], "c::a");
+        let tl = out["timeline"].as_array().unwrap();
+        assert_eq!(tl[0]["kind"], "quiz");
+        assert_eq!(tl[0]["pct"], 50);
+        assert_eq!(tl.last().unwrap()["isExam"], true);
     }
 
     #[test]

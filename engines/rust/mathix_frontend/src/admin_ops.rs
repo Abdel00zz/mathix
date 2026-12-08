@@ -726,6 +726,7 @@ impl App {
             }
             Action::AdminPfCh => {
                 self.admin_state.portfolio_chapter_key = data["key"].as_str().map(str::to_string);
+                self.admin_state.portfolio_tab = "cours".to_string();
                 self.push_admin_portfolio_modal(effs);
             }
             Action::AdminPfCopyReport => {
