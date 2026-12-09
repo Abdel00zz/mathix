@@ -4303,3 +4303,129 @@ input[type="reset"],
 @media (prefers-reduced-motion: reduce) {
   .stp-btn { transition: none; }
 }
+
+/* ── v29 : tableau de bord réaccordé aux palettes ───────────────────────────
+   Les teintes viennent de la palette active (tokens.css) : l'action
+   principale suit --pl-cyan (indigo Cobalt, vert Graphite, bleu Océan,
+   violet Aurore) avec son encre propre --pl-cyan-on. En sombre, surfaces
+   de verre fumé, liserés lumineux et boutons « à relief » (bord inférieur
+   plus sombre, enfoncement au clic), à la Brilliant ; rien n'est ajouté,
+   les mêmes éléments changent de matière. */
+.tabs {
+  background: light-dark(color-mix(in oklch, var(--bg) 30%, var(--surface)), color-mix(in srgb, var(--surface) 78%, transparent));
+  border-color: light-dark(color-mix(in srgb, var(--line) 92%, var(--ink) 8%), color-mix(in srgb, var(--line) 70%, var(--tab-c) 30%));
+  box-shadow:
+    var(--engrave-shadow),
+    0 10px 30px -18px light-dark(rgba(15, 23, 42, 0.2), color-mix(in srgb, var(--tab-c) 55%, transparent));
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.tabs > .morph-pill {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 0 1px color-mix(in srgb, var(--tab-c) 60%, transparent),
+    0 6px 18px -6px color-mix(in srgb, var(--tab-c) 70%, transparent);
+}
+
+/* Pastilles numérotées : anneau lumineux sur le chapitre ouvert. */
+.ch.open .node {
+  background: var(--pl-cyan);
+  border-color: var(--pl-cyan);
+  color: var(--pl-cyan-on);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pl-cyan) 18%, transparent), 0 0 18px -2px color-mix(in srgb, var(--pl-cyan) calc(10% + 45% * var(--dark)), transparent);
+}
+.ch[data-prog="active"] .node {
+  background: color-mix(in srgb, var(--pl-cyan) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--pl-cyan) 70%, var(--line));
+  color: var(--pl-cyan-ink);
+}
+.ch:hover .node { border-color: var(--pl-cyan); color: var(--pl-cyan-ink); }
+.ch.open .ttl,
+.head:not(:disabled):hover .ttl { color: var(--pl-cyan-ink); }
+.ch[data-prog="active"] .rside > span { color: var(--pl-cyan-ink); }
+
+/* Chapitre ouvert : ses étapes posées sur une plaque de verre. */
+.ch.open .steps {
+  margin: 2px 0 12px;
+  padding: 6px;
+  gap: 4px;
+  border: 1px solid light-dark(color-mix(in srgb, var(--line) 85%, transparent), color-mix(in srgb, var(--line) 75%, var(--pl-cyan) 25%));
+  border-radius: 14px;
+  background: light-dark(color-mix(in srgb, var(--surface) 82%, transparent), color-mix(in srgb, var(--surface) 72%, transparent));
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.05)),
+    0 14px 34px -22px light-dark(rgba(15, 23, 42, 0.28), color-mix(in srgb, var(--pl-cyan) 45%, transparent));
+}
+.stp,
+.stp.l { border-radius: 10px; }
+.stp:not(.l):hover { background: var(--pl-wash); }
+
+/* Pictogrammes d'étape : pastilles arrondies, teinte de leur rôle. */
+.si { border-radius: 9px; }
+.si.u,
+.si.u.p,
+.si.u.d {
+  background: light-dark(color-mix(in srgb, var(--k) 30%, #ffffff), color-mix(in srgb, var(--k) 16%, transparent));
+  border-color: light-dark(color-mix(in srgb, var(--k) 70%, var(--pl-on) 12%), color-mix(in srgb, var(--k) 42%, transparent));
+  color: var(--k-ink);
+}
+
+/* Boutons d'étape : coins arrondis, relief, couleur de la palette. */
+.stp-btn {
+  height: 30px;
+  min-height: 30px;
+  border-radius: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--pl-cyan) 65%, transparent);
+  background: transparent;
+  color: var(--pl-cyan-ink);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--pl-cyan) 35%, transparent);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+.stp:not(.l):hover .stp-btn,
+.stp-btn:hover {
+  border-color: var(--pl-cyan);
+  background: color-mix(in srgb, var(--pl-cyan) 14%, transparent);
+  color: var(--pl-cyan-ink);
+}
+.stp-btn:active { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+/* « Continuer » : plein, à relief. */
+.stp-btn[data-cta="p"] {
+  border-color: var(--pl-cyan);
+  background: var(--pl-cyan);
+  color: var(--pl-cyan-on);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 0 color-mix(in srgb, var(--pl-cyan) 55%, #000000);
+}
+.stp:not(.l):hover .stp-btn[data-cta="p"],
+.stp-btn[data-cta="p"]:hover {
+  border-color: var(--pl-cyan);
+  background: color-mix(in srgb, var(--pl-cyan) 88%, #ffffff);
+  color: var(--pl-cyan-on);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 0 color-mix(in srgb, var(--pl-cyan) 55%, #000000), 0 8px 22px -8px var(--pl-cyan);
+}
+.stp-btn[data-cta="p"]:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+/* « Relire / Refaire » : terminé, au trait de réussite. */
+.stp-btn[data-cta="d"] {
+  border-color: color-mix(in srgb, var(--pl-mint-ink) 55%, transparent);
+  color: var(--pl-mint-ink);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--pl-mint-ink) 25%, transparent);
+}
+.stp:not(.l):hover .stp-btn[data-cta="d"],
+.stp-btn[data-cta="d"]:hover {
+  border-color: var(--pl-mint-ink);
+  background: color-mix(in srgb, var(--pl-mint) 16%, transparent);
+  color: var(--pl-mint-ink);
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .stp-btn { height: 34px; min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stp-btn, .stp-btn:active { transition: none; transform: none; }
+}
+
+/* Barre latérale : matière de la palette (verre teinté), plus d'ardoise fixe. */
+.sb {
+  border-color: light-dark(color-mix(in srgb, var(--line) 85%, transparent), color-mix(in srgb, var(--line) 80%, var(--accent) 20%));
+  background: light-dark(color-mix(in srgb, var(--surface) 96%, transparent), color-mix(in srgb, var(--surface-recessed) 88%, transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
