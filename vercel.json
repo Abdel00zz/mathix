@@ -92,7 +92,16 @@
       ]
     },
     {
-      "source": "/public/(logo|favicon-16|favicon-32|apple-touch-icon|icon-192|icon-256|icon-384|icon-512|icon-1024|icon-maskable-192|icon-maskable-512)\\.png",
+      "source": "/public/(logo|favicon-16|favicon-32|apple-touch-icon|icon-192|icon-256|icon-384|icon-512|icon-1024|icon-maskable-192|icon-maskable-384|icon-maskable-512|icon-maskable-1024)\\.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/public/splash/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
