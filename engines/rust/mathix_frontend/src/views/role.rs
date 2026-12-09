@@ -5,7 +5,7 @@ use maud::{html, PreEscaped};
 use serde_json::Value;
 
 use crate::actions::Action;
-use crate::html::{brand_wordmark_html, icon, lang_selector_capsule, theme_toggle_button};
+use crate::html::{brand_logo_html, icon, lang_selector_capsule, theme_toggle_button};
 use crate::models::ClassEntry;
 use crate::store::Store;
 
@@ -260,9 +260,9 @@ pub fn render_login_screen(
             }
             header class="login-hero" {
                 div class="login-brand" {
-                    // Mot-symbole texte (Fraunces + α) : net à toute taille, sans image à charger.
-                    h1 class="login-wordmark" id="login-title" tabindex="-1" aria-label="Math en pratique" {
-                        (PreEscaped(brand_wordmark_html("")))
+                    // Logo de l'app (icône officielle), nette à toute densité d'écran.
+                    h1 class="login-wordmark login-logo" id="login-title" tabindex="-1" {
+                        (PreEscaped(brand_logo_html(96, "mx-logo--hero")))
                     }
                 }
                 @if is_ar {

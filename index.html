@@ -83,11 +83,12 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=42732c8c02" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=2887c5ce0e" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=3f5a33043a" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=fa45ce6a87" as="style" />
+  <link rel="preload" as="image" href="public/icon-192.png?v=20261209" imagesrcset="public/icon-192.png?v=20261209 192w, public/icon-384.png?v=20261209 384w, public/icon-512.png?v=20261209 512w" imagesizes="88px" fetchpriority="high" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=2887c5ce0e" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=fa45ce6a87" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -107,24 +108,24 @@
       width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 0;
       background: transparent; box-shadow: none;
     }
-    #splash-title {
-      position: relative; display: inline-flex; align-items: baseline; justify-content: center;
-      padding: 0; border: 0; background: none; box-shadow: none;
-      color: var(--ink, #2e3856);
-      font: 700 34px/1 "Fraunces", "Young Serif", Georgia, serif; letter-spacing: -0.032em;
+    /* Logo de l'app + barre de chargement de même largeur, centrée sous lui. */
+    #splash-logo {
+      display: block; width: 88px; height: 88px;
+      filter: drop-shadow(0 12px 24px rgba(11, 18, 38, 0.18));
+      animation: mp-splash-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
-    :root[data-theme="dark"] #splash-title { color: #f6f7fb; }
-    #splash-title .mx-wordmark { display: inline-flex; align-items: baseline; direction: ltr; unicode-bidi: isolate; }
-    #splash-title .mx-alpha { display: inline-flex; align-items: baseline; color: #d62828; margin-inline: -0.015em 0.01em; }
-    :root[data-theme="dark"] #splash-title .mx-alpha { color: #ff5260; }
-    #splash-title .mx-alpha .katex { font-size: 1.22em; line-height: 1; font-weight: 400; color: inherit; -webkit-text-stroke: 0.022em currentColor; paint-order: stroke fill; }
-    #splash-title .katex-mathml { display: none; }
-    #splash-title .katex-html { display: inline; font-family: KaTeX_Math, "Times New Roman", Georgia, serif; font-style: italic; }
-    #splash-track { position: relative; width: min(210px, 64vw); height: 2px; margin-top: 22px; overflow: hidden; border-radius: 0; background: rgba(46, 56, 86, 0.16); }
+    :root[data-theme="dark"] #splash-logo { filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5)); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #splash-logo { filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5)); }
+      :root:not([data-theme="light"]) #splash-track { background: rgba(255, 255, 255, 0.14); }
+    }
+    #splash-track { position: relative; width: 88px; height: 3px; margin-top: 20px; overflow: hidden; border-radius: 99px; background: rgba(46, 56, 86, 0.14); }
     :root[data-theme="dark"] #splash-track { background: rgba(255, 255, 255, 0.14); }
-    #splash-track::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 44%; border-radius: 0; background: var(--accent, #4255ff); animation: mp-splash-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    #splash-track::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 40%; border-radius: inherit; background: var(--accent, #4255ff); animation: mp-splash-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
     #splash-eyebrow { margin-top: 16px; font: 500 10.5px "DM Mono", ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted, #586380); }
     @keyframes mp-splash-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+    @keyframes mp-splash-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #splash-logo { animation: none; } #splash-track::after { animation-duration: 2.4s; } }
   </style>
 </head>
 
@@ -158,21 +159,18 @@
 
   <div id="splash-screen" role="status" aria-live="polite" aria-label="Chargement">
     <div id="splash-card">
-      <div id="splash-title">
-        <span class="mx-wordmark" aria-label="Mathix"><span class="mx-wm-pre" aria-hidden="true">M</span><span class="mx-alpha" aria-hidden="true"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span><span class="mx-wm-post" aria-hidden="true">thix</span></span>
-      </div>
+      <img id="splash-logo" fetchpriority="high" class="mx-logo" src="public/icon-192.png?v=20261209" srcset="public/icon-192.png?v=20261209 192w, public/icon-384.png?v=20261209 384w, public/icon-512.png?v=20261209 512w" sizes="88px" width="88" height="88" alt="Math en pratique" decoding="async" draggable="false" />
       <div id="splash-track" aria-hidden="true"></div>
-      <span id="splash-eyebrow">Préparation de votre espace Mathix</span>
+      <span id="splash-eyebrow">Préparation de votre espace</span>
     </div>
   </div>
 
   <!-- Barre latérale élève minimaliste & pliable -->
   <nav class="sb no-print" id="sidebar" aria-label="Navigation" hidden>
     <div class="sb-head">
-      <a class="sb-brand" href="#/eleve" id="sb-home" data-tip="Changer de classe" aria-label="Mathix — Choisir une classe">
+      <a class="sb-brand" href="#/eleve" id="sb-home" data-tip="Changer de classe" aria-label="Math en pratique — Choisir une classe">
         <span class="mx-art-badge mx-art-badge--sb">
-          <strong class="sb-brand-name"><span class="mx-wordmark" aria-label="Mathix"><span class="mx-wm-pre" aria-hidden="true">M</span><span class="mx-alpha" aria-hidden="true"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span><span class="mx-wm-post" aria-hidden="true">thix</span></span></strong>
-          <span class="sb-brand-monogram" aria-hidden="true">M</span>
+          <img class="mx-logo mx-logo--sb mx-logo--sb-solo" src="public/icon-192.png?v=20261209" srcset="public/icon-192.png?v=20261209 192w, public/icon-384.png?v=20261209 384w, public/icon-512.png?v=20261209 512w" sizes="34px" width="34" height="34" alt="" decoding="async" draggable="false" />
         </span>
       </a>
       <button class="sb-toggle" id="sb-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Déplier la barre latérale" title="Déplier (Ctrl+B)" data-tip="Déplier (Ctrl+B)">
@@ -450,8 +448,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=42732c8c02';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=6b1bd3781e';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=3f5a33043a';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=6a0bae993a';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');

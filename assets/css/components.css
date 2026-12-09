@@ -60,11 +60,11 @@ body[data-has-sb="0"] .sb {
   color: var(--ink);
 }
 
-/* ── Wordmark Mathix sans cadre : Fraunces + α mathématique KaTeX rouge ── */
+/* ── Marque : l'icône de l'app (sans cadre) ── */
 .mx-art-badge {
   position: relative;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
@@ -74,74 +74,53 @@ body[data-has-sb="0"] .sb {
   color: var(--ink);
 }
 
-.mx-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  direction: ltr;
-  unicode-bidi: isolate;
-  white-space: nowrap;
-  line-height: 1;
+.mx-logo {
+  display: block;
+  flex: none;
+  height: auto;
+  aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-drag: none;
 }
-
-.mx-alpha {
-  display: inline-flex;
-  align-items: baseline;
-  position: relative;
-  color: light-dark(#d62828, #ff5260);
-  margin-inline: -0.015em 0.01em;
+/* Logo d'accueil (connexion élève/admin) : ombre douce, entrée légère. */
+.mx-logo--hero {
+  width: clamp(80px, 9vw, 96px);
+  filter: drop-shadow(0 10px 22px light-dark(rgb(11 18 38 / .16), rgb(0 0 0 / .45)));
 }
-
-.mx-alpha .katex .katex-mathml {
-  display: none !important;
+@media (prefers-reduced-motion: no-preference) {
+  .mx-logo--hero { animation: mx-logo-in .6s cubic-bezier(.34, 1.56, .64, 1) both; }
 }
-.mx-alpha .katex {
-  font-size: 1.22em;
-  line-height: 1;
-  font-weight: 400;
-  color: inherit;
-  text-indent: 0;
-  -webkit-text-stroke: 0.022em currentColor;
-  paint-order: stroke fill;
+@keyframes mx-logo-in {
+  from { opacity: 0; transform: translateY(6px) scale(.92); }
+  to { opacity: 1; transform: none; }
 }
-
-.mx-alpha .katex .katex-html,
-.mx-alpha .katex .base,
-.mx-alpha .katex .mord,
-.mx-alpha .katex .mathnormal {
-  color: inherit;
+.mx-logo--sb {
+  width: 32px;
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  filter: drop-shadow(0 2px 5px light-dark(rgb(11 18 38 / .14), rgb(0 0 0 / .4)));
 }
-
-.mx-wm-suffix {
-  font-weight: 600;
-  font-size: 0.78em;
-  letter-spacing: -0.015em;
-  color: var(--muted);
-  margin-inline-start: 0.14em;
-}
+.mx-logo--sb-solo { width: 34px; }
+.sb-brand:hover .mx-logo--sb { transform: translateY(-1px) scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .mx-logo--sb { transition: none; } }
 
 /* Variante compacte pour la barre latérale (sans cadre) */
 .mx-art-badge--sb {
   min-width: 0;
-  padding: 2px 2px;
+  gap: 10px;
+  padding: 2px;
 }
 
 .sb-brand-name {
   position: relative;
   z-index: 2;
-  font: 700 19px/1 "Fraunces", var(--display, var(--serif));
-  letter-spacing: -0.03em;
+  font: 650 15.5px/1.1 "Fraunces", var(--display, var(--serif));
+  letter-spacing: -0.015em;
   color: var(--ink);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.sb-brand-monogram {
-  position: relative;
-  z-index: 2;
-  display: none;
-  font: 700 18px/1 "Fraunces", var(--display, var(--serif));
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
 
 .sb-toggle {
   position: relative;
@@ -342,16 +321,12 @@ body[data-has-sb="0"] .sb {
 .adm-shell.is-col .mx-art-badge--sb {
   min-width: 0;
   width: 36px;
-  height: 34px;
+  height: 36px;
   padding: 0;
 }
 :root[data-sb="collapsed"] .sb .sb-brand-name,
 .adm-shell.is-col .sb-brand-name {
   display: none;
-}
-:root[data-sb="collapsed"] .sb .sb-brand-monogram,
-.adm-shell.is-col .sb-brand-monogram {
-  display: inline;
 }
 :root[data-sb="collapsed"] .sb-toggle {
   display: grid;
@@ -3375,37 +3350,8 @@ body[data-v="login"] .sheet {
   position: relative;
   z-index: 2;
   margin: 0;
-  font: 700 clamp(68px, 6.2vw, 90px)/1 "Fraunces", "Young Serif", "Times New Roman", Georgia, serif;
-  letter-spacing: -0.028em;
-  color: light-dark(#0B1226, #F3EEF9);
-  outline: none;
-}
-.login-wordmark--img {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   line-height: 0;
-}
-.login-logo-img {
-  display: block;
-  width: min(302px, 70vw);
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-/* Repli du logo de connexion : le mot-symbole texte n'apparaît que si l'image échoue. */
-.login-wordmark--img .mx-wordmark { display: none; line-height: 1; }
-.login-wordmark--img.is-img-broken .login-logo-img { display: none; }
-.login-wordmark--img.is-img-broken .mx-wordmark { display: inline-flex; }
-:root[data-theme="dark"] .login-logo-img {
-  filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.04);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .login-logo-img {
-    filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.04);
-  }
+  outline: none;
 }
 .login-eyebrow {
   position: relative;
@@ -3734,34 +3680,13 @@ body[data-v="login"] .sheet {
 .login-card[data-mode="register"] {
   color: #0b0e17;
 }
-.login-card[data-mode="register"] .login-wordmark {
-  color: #0b0e17;
-  text-shadow: 0 1px 14px rgba(226, 249, 254, 0.82);
-}
-:root[data-theme="dark"] .login-card[data-mode="register"] .login-wordmark {
-  color: #0b0e17;
-  text-shadow: 0 1px 14px rgba(255, 224, 118, 0.92);
-}
 :root[data-theme="dark"] .login-card[data-mode="register"] :is(.login-eyebrow, .login-lead, .login-fld > span, .login-hint, .login-sep, .login-note) {
   text-shadow: 0 0 8px rgba(254, 205, 72, 0.94), 0 0 2px rgba(254, 205, 72, 0.96);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .login-card[data-mode="register"] .login-wordmark {
-    color: #0b0e17;
-    text-shadow: 0 1px 14px rgba(255, 224, 118, 0.92);
-  }
   :root:not([data-theme="light"]) .login-card[data-mode="register"] :is(.login-eyebrow, .login-lead, .login-fld > span, .login-hint, .login-sep, .login-note) {
     text-shadow: 0 0 8px rgba(254, 205, 72, 0.94), 0 0 2px rgba(254, 205, 72, 0.96);
   }
-}
-.login-card[data-mode="register"] .mx-alpha {
-  color: #c81e1e;
-}
-.login-card[data-mode="register"] .mx-alpha .katex {
-  text-shadow: none;
-}
-.login-card[data-mode="register"] .mx-art-badge:hover .mx-alpha {
-  color: #991b1b;
 }
 .login-card[data-mode="register"] .login-eyebrow {
   color: #111622;
@@ -3904,12 +3829,6 @@ body[data-v="login"] .sheet {
   .mx-art-badge--hero {
     min-width: 0;
     padding: 2px 6px 4px;
-  }
-  .login-wordmark {
-    font-size: clamp(50px, 14.5vw, 62px);
-  }
-  .login-logo-img {
-    width: min(241px, 67vw);
   }
   .login-eyebrow {
     margin-top: 8px;

@@ -130,7 +130,9 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     assert!(!html.contains("login-mark"), "login-mark logo box must be removed: {html}");
     assert!(!html.contains("mx-art-frame"), "frameless Mathix wordmark must not render an ink box frame: {html}");
     assert!(html.contains("login-hero"), "login-hero container above login-card missing: {html}");
-    assert!(html.contains("login-wordmark"), "single Mathix wordmark missing: {html}");
+    assert!(html.contains("login-wordmark"), "login logo container missing: {html}");
+    assert!(html.contains(r#"class="mx-logo mx-logo--hero""#) && html.contains("/public/icon-192.png"), "login must show the app icon logo: {html}");
+    assert!(!html.contains("mx-wordmark") && !html.contains("mx-alpha"), "Mαthix text wordmark must be gone: {html}");
     assert!(!html.contains("/public/assets/aistudio/"), "login must not reference an untracked image asset: {html}");
     assert!(!html.contains("mx-wordmark--kinetic") && !html.contains("mx-i-probe"), "kinetic wordmark must be removed: {html}");
     assert!(!html.contains("mx-alpha-glyph") && !html.contains("mx-alpha-body"), "SVG alpha glyph must be removed: {html}");
@@ -142,7 +144,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     let card_pos = html.find(r#"class="login-card""#).expect("login-card missing");
     assert!(
         hero_pos < wordmark_pos && wordmark_pos < card_pos,
-        "Mathix wordmark must appear inside login-hero strictly above login-card"
+        "app logo must appear inside login-hero strictly above login-card"
     );
     assert!(
         html.contains("Connectez-vous à Math en pratique pour retrouver tous vos cours, quiz, exercices et scores."),
@@ -1303,7 +1305,8 @@ fn admin_login_and_studio_preview() {
     assert!(app.store.admin_authed);
     let effs = verified["effects"].as_array().unwrap();
     let mount = effs.iter().find(|e| e["type"] == "mount").unwrap();
-    assert!(mount["html"].as_str().unwrap().contains("Mathix Admin"));
+    let admin_html = mount["html"].as_str().unwrap();
+    assert!(admin_html.contains("mx-logo--sb") && admin_html.contains(r#"<strong class="sb-brand-name">Admin</strong>"#));
     assert!(effs.iter().any(|e| e["type"] == "cloud-sync-pull"));
 }
 

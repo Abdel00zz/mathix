@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use serde_json::{json, Value};
 
 use crate::actions::{data_action, Action};
-use crate::html::{brand_art_badge, brand_wordmark_html, esc, esc_attr, format_class_name, icon, search_matches, theme_toggle_button, url_encode};
+use crate::html::{brand_art_badge, brand_logo_html, esc, esc_attr, format_class_name, icon, search_matches, theme_toggle_button, url_encode};
 use crate::router::build_student_href_for_path;
 use crate::store::Store;
 
@@ -147,9 +147,8 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
         )
     };
 
-    let adm_login_wordmark = brand_wordmark_html("");
     let adm_login_badge = brand_art_badge(
-        &format!(r##"<div class="adm-login-wordmark">{adm_login_wordmark}</div>"##),
+        &format!(r##"<div class="adm-login-wordmark">{}</div>"##, brand_logo_html(88, "mx-logo--hero")),
         "mx-art-badge--hero",
     );
 
@@ -260,9 +259,8 @@ pub fn render_admin_shell(
         _ => String::new(),
     };
 
-    let adm_sb_wordmark = brand_wordmark_html(" Admin");
     let adm_sb_badge = brand_art_badge(
-        &format!(r##"<strong class="sb-brand-name">{adm_sb_wordmark}</strong><span class="sb-brand-monogram" aria-hidden="true">M</span>"##),
+        &format!(r##"{}<strong class="sb-brand-name">Admin</strong>"##, brand_logo_html(32, "mx-logo--sb")),
         "mx-art-badge--sb",
     );
 

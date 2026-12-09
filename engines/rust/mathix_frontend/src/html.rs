@@ -183,21 +183,16 @@ pub fn icon(name: &str, size: u32, cls: &str) -> String {
     )
 }
 
-/// Wordmark typographique Mathix avec le « a » remplacé par le symbole mathématique KaTeX α en rouge.
-pub fn brand_wordmark_html(suffix: &str) -> String {
-    let aria_label = if suffix.is_empty() {
-        "Mathix".to_string()
-    } else {
-        format!("Mathix{suffix}")
-    };
-    let suffix_html = if suffix.is_empty() {
-        String::new()
-    } else {
-        format!(r##"<span class="mx-wm-suffix" aria-hidden="true">{}</span>"##, esc(suffix))
-    };
+/// Version des icônes (cache-bust partagé avec le manifeste et index.html).
+pub const ICON_V: &str = "20261209";
+
+/// Logo de l'app : l'icône officielle (public/icon-*.png), servie à la bonne
+/// résolution selon la densité de l'écran (srcset), affichée à `px` pixels CSS.
+pub fn brand_logo_html(px: u32, cls: &str) -> String {
+    let extra = if cls.is_empty() { String::new() } else { format!(" {}", esc_attr(cls)) };
+    let v = ICON_V;
     format!(
-        r##"<span class="mx-wordmark" aria-label="{aria_attr}"><span class="mx-wm-pre" aria-hidden="true">M</span><span class="mx-alpha" aria-hidden="true"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span><span class="mx-wm-post" aria-hidden="true">thix</span>{suffix_html}</span>"##,
-        aria_attr = esc_attr(&aria_label),
+        r#"<img class="mx-logo{extra}" src="/public/icon-192.png?v={v}" srcset="/public/icon-192.png?v={v} 192w, /public/icon-384.png?v={v} 384w, /public/icon-512.png?v={v} 512w" sizes="{px}px" width="{px}" height="{px}" alt="Math en pratique" decoding="async" draggable="false">"#
     )
 }
 
