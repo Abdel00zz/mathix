@@ -206,9 +206,18 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg {
   color: var(--sy-blue);
 }
 
-#exo .top > .ib:hover,
-#quiz .top > .ib:hover {
-  transform: rotate(-5deg);
+/* Retour : la pastille reste dans la barre ; seule la flèche glisse (souris uniquement). */
+#exo .top .ib,
+#quiz .top .ib { transform: none; }
+#exo .top :is(a.ib, .exo-top-l > .ib) svg,
+#quiz .top > a.ib svg { transition: transform 160ms var(--ease-spring); }
+@media (hover: hover) {
+  #exo .top :is(a.ib, .exo-top-l > .ib):hover svg,
+  #quiz .top > a.ib:hover svg { transform: translateX(-2px); }
+}
+@media (hover: none) {
+  #exo .top .ib:hover:not(:disabled):not(.is-active),
+  #quiz .top .ib:hover:not(:disabled):not(.is-active) { background: none; color: var(--muted); }
 }
 
 /* Numéro & minuteur dans la barre supérieure du Quiz */
@@ -2296,7 +2305,7 @@ body:is([data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) #dlg .eval-prompt 
     min-height: 48px;
     max-width: 100%;
     margin: 0 0 6px;
-    padding: 0 8px 0 6px;
+    padding: 0 8px;
     border-radius: 0;
     gap: 6px;
   }
@@ -3049,7 +3058,7 @@ body[data-v="quiz"] {
 
   #quiz .top {
     gap: 8px;
-    padding: 0 6px 0 4px;
+    padding: 0 8px;
     margin-bottom: 10px;
   }
 
@@ -3925,7 +3934,7 @@ body[data-v="quiz"] {
   gap: 8px;
   min-width: 0;
 }
-#exo .exo-top-l > .ib:hover { transform: rotate(-5deg); }
+
 #exo .top > .exo-top-nav { grid-column: 2; }
 #exo .top > .cnt { grid-column: 3; justify-self: end; min-width: 0; }
 

@@ -205,7 +205,10 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 #les .top .ib { width: 34px; height: 34px; flex: none; box-shadow: none; transition: transform 160ms var(--ease-spring), background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
-#les .top .ib:hover { background: var(--sy-blue-bg); color: var(--sy-blue); transform: rotate(-5deg); }
+#les .top .ib:hover { background: var(--sy-blue-bg); color: var(--sy-blue); }
+#les .top > a.ib svg { transition: transform 160ms var(--ease-spring); }
+@media (hover: hover) { #les .top > a.ib:hover svg { transform: translateX(-2px); } }
+@media (hover: none) { #les .top .ib:hover:not([aria-expanded="true"]) { background: none; color: var(--muted); } }
 
 /* ── Popovers unifiés : Sommaire (#toc) & Options (#les-menu, #exo-menu) ─ */
 :is(#les-menu, #toc, #exo-menu) {
