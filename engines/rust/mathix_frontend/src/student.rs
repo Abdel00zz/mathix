@@ -1383,7 +1383,6 @@ impl App {
                 }
                 let html = render_role_results(&self.classes, &self.role_filter, &self.store);
                 effs.push(json!({ "type": "patch", "selector": "#role-results", "html": html, "animate": true }));
-                effs.push(json!({ "type": "sync-pill" }));
             }
             Action::PickClass => {
                 if let Some(cid) = data["class"].as_str() {
@@ -1518,7 +1517,6 @@ impl App {
                             "animate": true,
                             "dir": dir
                         }));
-                        effs.push(json!({ "type": "sync-pill" }));
                     } else {
                         self.render_current_route(&mut effs, "none");
                     }
@@ -1582,7 +1580,6 @@ impl App {
                     let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
                     let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                     self.push_shell_sync(&mut effs);
                 }
             }
@@ -1597,7 +1594,6 @@ impl App {
                     let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
                     let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                 }
             }
             Action::ProbStatus => {
@@ -1611,7 +1607,6 @@ impl App {
                     let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
                     let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                 }
             }
             Action::ProbReset => {
@@ -1622,7 +1617,6 @@ impl App {
                     let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
                     let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                     self.push_shell_sync(&mut effs);
                 }
             }
@@ -1642,7 +1636,6 @@ impl App {
                     let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
                     let res_html = render_exams_results(class_id, exams.as_ref(), &self.effective_docs(), &self.dash_state, &self.store);
                     effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": res_html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                     self.push_shell_sync(&mut effs);
                 }
             }
@@ -1707,7 +1700,6 @@ impl App {
                     }
                     let html = render_olympiads_view(class_id, oly.as_ref(), &self.dash_state);
                     effs.push(json!({ "type": "patch", "selector": "#oly-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                 }
             }
             Action::OlyYear => {
@@ -1721,7 +1713,6 @@ impl App {
                     let oly = self.get_doc(&format!("data/{class_id}/olympiad/manifest.json"));
                     let html = render_olympiads_view(class_id, oly.as_ref(), &self.dash_state);
                     effs.push(json!({ "type": "patch", "selector": "#oly-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                 }
             }
             Action::OlySort => {
@@ -1730,7 +1721,6 @@ impl App {
                     let oly = self.get_doc(&format!("data/{class_id}/olympiad/manifest.json"));
                     let html = render_olympiads_view(class_id, oly.as_ref(), &self.dash_state);
                     effs.push(json!({ "type": "patch", "selector": "#oly-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                 }
             }
             Action::OlyReset => {
@@ -1740,7 +1730,6 @@ impl App {
                     let oly = self.get_doc(&format!("data/{class_id}/olympiad/manifest.json"));
                     let html = render_olympiads_view(class_id, oly.as_ref(), &self.dash_state);
                     effs.push(json!({ "type": "patch", "selector": "#oly-view", "html": html }));
-                    effs.push(json!({ "type": "sync-pill" }));
                 }
             }
             Action::ConcSchool => {
@@ -1786,7 +1775,6 @@ impl App {
                         let body_html = render_concours_body(&dd, &self.dash_state, &self.store);
                         effs.push(json!({ "type": "set-attr", "selector": "#conc-body", "attr": "data-school", "value": active_sid }));
                         effs.push(json!({ "type": "patch", "selector": "#conc-body", "html": body_html }));
-                        effs.push(json!({ "type": "sync-pill" }));
                         effs.push(json!({ "type": "sound", "name": "tap" }));
                     }
                 }
@@ -1830,7 +1818,6 @@ impl App {
                         };
                         let res_html = render_concours_results(&dd, &self.dash_state, &self.store);
                         effs.push(json!({ "type": "patch", "selector": "#conc-results", "html": res_html }));
-                        effs.push(json!({ "type": "sync-pill" }));
                     }
                 }
             }

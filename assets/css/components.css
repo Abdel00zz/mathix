@@ -584,10 +584,12 @@ body[data-has-sb="0"] .sb {
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 2px 8px -2px color-mix(in srgb, var(--accent) 42%, transparent);
 }
-.tabs.has-morph-pill :is(a, button)[aria-current],
-.tabs.has-morph-pill :is(a, button)[aria-selected="true"] {
+@supports (anchor-scope: --a) {
+.tabs.tabs :is(a, button)[aria-current],
+.tabs.tabs :is(a, button)[aria-selected="true"] {
   background: transparent;
   box-shadow: none;
+}
 }
 .tabs button[data-locked="true"] {
   color: color-mix(in srgb, var(--muted) 78%, transparent);
@@ -2764,6 +2766,18 @@ body[data-v="admin"] .close-x:hover:not(:disabled) svg {
   width: min(92vw, 440px);
   pointer-events: none;
 }
+/* Popover natif (top layer) : la pile passe au-dessus d'une modale ouverte. */
+.toast-stack[popover] {
+  inset: auto;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: inherit;
+}
 
 @media (max-width: 720px) {
   body:not([data-has-sb="0"]) .toast-stack {
@@ -4143,18 +4157,20 @@ input[type="reset"],
   color: var(--tab-on);
   box-shadow: none;
 }
-.tabs.has-morph-pill :is(a, button)[aria-current],
-.tabs.has-morph-pill :is(a, button)[aria-selected="true"] {
+@supports (anchor-scope: --a) {
+.tabs.tabs :is(a, button)[aria-current],
+.tabs.tabs :is(a, button)[aria-selected="true"] {
   background: transparent;
   color: var(--tab-on);
   font-weight: 600;
+}
 }
 
 /* ── v25 : une couleur d'identité par onglet ────────────────────────────────
    Apprendre = azur · Examens = indigo · Problèmes = émeraude ·
    Olympiades = orchidée · Concours = ambre. Aplats francs, sans dégradé ;
-   la pastille glissante prend la teinte de l'onglet ouvert, chaque onglet
-   porte un point de sa couleur, et le panneau reprend la teinte ouverte
+   la pastille glissante prend la teinte de l'onglet ouvert (aucun point
+   devant les libellés), et le panneau reprend la teinte ouverte
    (--tab-c) pour ses filtres et ses repères. */
 .tabs, #dash { --tab-c: var(--tab-cours); }
 .tabs [data-tab="cours"] { --tab-own: var(--tab-cours); }
@@ -4171,31 +4187,11 @@ input[type="reset"],
 .tabs:has([data-tab="concours"][aria-selected="true"]),
 #dash:has(#dash-panel[data-tab="concours"]) { --tab-c: var(--tab-concours); }
 
-/* Point d'identité : discret au repos, il s'efface dans la pastille ouverte. */
-.tabs [data-tab]::after {
-  content: "";
-  order: -1;
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--tab-own);
-  opacity: 0.9;
-  transition: background-color 200ms ease, opacity 200ms ease, transform 200ms ease;
-}
-.tabs [data-tab][aria-selected="true"]::after {
-  background: var(--tab-on);
-  opacity: 0.85;
-}
 .tabs :is(a, button)[data-tab]:not([aria-current]):not([aria-selected="true"]):hover { color: var(--tab-own); }
 .tabs :is(a, button)[data-tab]:not([aria-current]):not([aria-selected="true"]):hover::before {
   background: light-dark(color-mix(in srgb, var(--tab-own) 9%, transparent), color-mix(in srgb, var(--tab-own) 14%, transparent));
 }
-.tabs [data-tab]:not([aria-selected="true"]):hover::after { transform: scale(1.25); }
 .tabs [data-tab]:focus-visible { outline-color: var(--tab-own); }
-@media (prefers-reduced-motion: reduce) {
-  .tabs [data-tab]::after { transition: none; }
-}
 
 /* Chapitres : pastille numérotée et titre. */
 .ch[data-prog="active"] .node {

@@ -573,8 +573,10 @@
   color: inherit;
   opacity: 0.88;
 }
-.exam-filters.has-morph-pill .ef-btn[aria-pressed="true"] {
+@supports (anchor-scope: --a) {
+.exam-filters.exam-filters .ef-btn[aria-pressed="true"] {
   background: transparent;
+}
 }
 @media (max-width: 720px) {
   .prob-bar .exam-filters {
@@ -664,8 +666,10 @@
   background: var(--accent);
   color: var(--on-accent);
 }
-.cc-school-tabs.has-morph-pill .cc-school-tab[aria-selected="true"] {
+@supports (anchor-scope: --a) {
+.cc-school-tabs.cc-school-tabs .cc-school-tab[aria-selected="true"] {
   background: transparent;
+}
 }
 
 .cc-head {
@@ -790,9 +794,11 @@
   color: var(--accent);
   font-weight: 600;
 }
-.cc-filters.has-morph-pill .cc-fbtn[aria-pressed="true"] {
+@supports (anchor-scope: --a) {
+.cc-filters.cc-filters .cc-fbtn[aria-pressed="true"] {
   background: transparent;
   border-color: transparent;
+}
 }
 
 .clean-lst {
@@ -4688,15 +4694,21 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab-c) 28%, transparent);
 }
 .ef-btn[aria-pressed="true"] { background: var(--tab-tint); color: var(--tab-ink); }
-.exam-filters.has-morph-pill .ef-btn[aria-pressed="true"] { background: transparent; color: var(--tab-ink); }
+@supports (anchor-scope: --a) {
+.exam-filters.exam-filters .ef-btn[aria-pressed="true"] { background: transparent; color: var(--tab-ink); }
+}
 
 .cc-school-tabs > .cc-school-pill { background: var(--tab-c); box-shadow: none; }
 .cc-school-tab[aria-selected="true"] { background: var(--tab-c); color: var(--tab-on); }
-.cc-school-tabs.has-morph-pill .cc-school-tab[aria-selected="true"] { background: transparent; color: var(--tab-on); }
+@supports (anchor-scope: --a) {
+.cc-school-tabs.cc-school-tabs .cc-school-tab[aria-selected="true"] { background: transparent; color: var(--tab-on); }
+}
 
 .cc-filters > .cc-morph-pill { background: var(--tab-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab-c) 28%, transparent); }
 .cc-fbtn[aria-pressed="true"] { background: var(--tab-tint); color: var(--tab-ink); }
-.cc-filters.has-morph-pill .cc-fbtn[aria-pressed="true"] { background: transparent; color: var(--tab-ink); }
+@supports (anchor-scope: --a) {
+.cc-filters.cc-filters .cc-fbtn[aria-pressed="true"] { background: transparent; color: var(--tab-ink); }
+}
 
 /* Listes (problèmes, annales, concours) : survol lavé de la teinte ouverte. */
 #dash .clean-it:hover { background: light-dark(color-mix(in srgb, var(--tab-c) 6%, transparent), color-mix(in srgb, var(--tab-c) 10%, transparent)); }
@@ -5075,4 +5087,34 @@ body[data-v="admin"] .modal--portfolio .modal__footer { padding: 10px 22px; back
   .adm-pf-tl__t { grid-column: 2; }
   .adm-pf-exl li { grid-template-columns: minmax(0, 1fr) auto; }
   .adm-pf-loading__split { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Pastille glissante native (CSS Anchor Positioning) ─────────────────────
+   L'élément actif devient l'ancre ; la pastille se cale sur lui et glisse
+   d'un onglet à l'autre sans aucune mesure JS. Sans prise en charge, l'onglet
+   actif garde son propre aplat (règles de base) et la pastille reste masquée. */
+@supports (anchor-scope: --a) {
+  :is(.tabs, .exam-filters, .cc-school-tabs, .cc-filters) { anchor-scope: --mx-on; }
+  .tabs > :is(a, button):is([aria-selected="true"], [aria-current]),
+  .exam-filters > .ef-btn[aria-pressed="true"],
+  .cc-school-tabs > .cc-school-tab[aria-selected="true"],
+  .cc-filters > .cc-fbtn[aria-pressed="true"] { anchor-name: --mx-on; }
+  :is(.tabs > .morph-pill, .exam-filters > .ef-morph-pill, .cc-school-tabs > .cc-school-pill, .cc-filters > .cc-morph-pill) {
+    position-anchor: --mx-on;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    transform: none;
+    opacity: 1;
+    transition:
+      top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      left 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 320ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.tabs > .morph-pill, .exam-filters > .ef-morph-pill, .cc-school-tabs > .cc-school-pill, .cc-filters > .cc-morph-pill) { transition: none; }
+  }
 }

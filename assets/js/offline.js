@@ -1,63 +1,32 @@
 // offline.js — Kit hors ligne de l'espace élève :
 //   1. File d'envoi persistante (IndexedDB) : les écritures de synchronisation survivent à la
-//      fermeture de l'onglet et à une coupure réseau ; rejouées au retour en ligne (Background Sync).
+//      fermeture de l’onglet et à une coupure réseau ; rejouées au retour en ligne.
 //   2. Contenu hors ligne par classe, piloté depuis la boîte existante « Application Mathix »
 //      des Paramètres (installer → la classe est aussi téléchargée ; sans invite d'installation,
 //      le même bouton télécharge la classe). Aucun nouvel élément d'interface.
 //   3. Stockage persistant (`navigator.storage.persist`) et écriture localStorage tolérante au quota.
 
+import { createStore, get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
+
 const DB_NAME = 'mathix-offline';
 const STORE = 'outbox';
 
-/* ── IndexedDB minimal (sans dépendance) ─────────────────────────────── */
+/* ── IndexedDB via idb-keyval (même base, même magasin qu'avant) ──────── */
 
-let dbPromise = null;
-function openDb() {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('indexedDB indisponible'));
-      return;
-    }
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  }).catch((err) => {
-    dbPromise = null;
-    throw err;
-  });
-  return dbPromise;
-}
-
-function tx(mode, fn) {
-  return openDb().then((db) => new Promise((resolve, reject) => {
-    const t = db.transaction(STORE, mode);
-    let out;
-    Promise.resolve(fn(t.objectStore(STORE), (v) => { out = v; })).catch(reject);
-    t.oncomplete = () => resolve(out);
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error);
-  }));
-}
+const idb = typeof indexedDB === 'undefined' ? null : createStore(DB_NAME, STORE);
 
 const LS_FALLBACK = 'mathplus:outbox';
 
 /**
  * Enregistre l'état complet de la file d'envoi (namespaces + événements en attente).
- * `anonymous` indique que l'envoi ne nécessite pas de jeton : le SW peut alors le rejouer seul.
+ * `anonymous` indique que l’envoi ne nécessite pas de jeton.
  */
 export async function outboxSave(scope, { namespaces, events, body, anonymous }) {
   const empty = !Object.keys(namespaces || {}).length && !(events || []).length;
   const entry = empty ? null : { seq: Date.now() + Math.random(), namespaces, events, body, anonymous: Boolean(anonymous) };
   try {
-    await tx('readwrite', (store) => {
-      if (entry) store.put(entry, scope);
-      else store.delete(scope);
-    });
-    if (entry && anonymous) registerBackgroundSync('mx-outbox');
+    if (!idb) throw new Error('indexedDB indisponible');
+    await (entry ? idbSet(scope, entry, idb) : idbDel(scope, idb));
   } catch {
     // IndexedDB indisponible (navigation privée Firefox ancienne…) : repli localStorage.
     safeLocalSet(`${LS_FALLBACK}:${scope}`, entry ? JSON.stringify(entry) : null);
@@ -66,10 +35,7 @@ export async function outboxSave(scope, { namespaces, events, body, anonymous })
 
 export async function outboxLoad(scope) {
   try {
-    const v = await tx('readonly', (store, done) => {
-      const r = store.get(scope);
-      r.onsuccess = () => done(r.result || null);
-    });
+    const v = idb ? await idbGet(scope, idb) : null;
     if (v) return v;
   } catch {}
   try {
@@ -78,13 +44,6 @@ export async function outboxLoad(scope) {
   } catch {
     return null;
   }
-}
-
-function registerBackgroundSync(tag) {
-  if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.ready
-    .then((reg) => reg.sync?.register(tag))
-    .catch(() => {});
 }
 
 /* ── localStorage tolérant au quota ──────────────────────────────────── */

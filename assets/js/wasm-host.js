@@ -1760,93 +1760,24 @@ function showToast(message, tone = 'ok') {
     host.id = 'mp-toasts';
     host.className = 'toast-stack';
     host.setAttribute('aria-live', 'polite');
+    host.popover = 'manual';
     document.body.appendChild(host);
   }
   const el = document.createElement('div');
   el.className = `toast is-${tone}`;
   el.textContent = message;
   host.appendChild(el);
+  // Réaffiché à chaque toast : reste au-dessus du dernier <dialog> ouvert.
+  if (host.hidePopover && host.matches(':popover-open')) host.hidePopover();
+  host.showPopover?.();
   setTimeout(() => {
     el.classList.add('is-out');
-    setTimeout(() => el.remove(), 260);
+    setTimeout(() => {
+      el.remove();
+      if (!host.childElementCount && host.matches(':popover-open')) host.hidePopover();
+    }, 260);
   }, 2800);
 }
-
-function positionMorphPill(container, pillSel, activeSel) {
-  if (!container) return;
-  const pill = container.querySelector(pillSel);
-  const active = container.querySelector(activeSel);
-  if (!pill || !active) return;
-  const firstMount = !container.classList.contains('has-morph-pill');
-  container.classList.add('has-morph-pill');
-  let x, y, w, h;
-  if (active.offsetParent === container) {
-    x = active.offsetLeft;
-    y = active.offsetTop;
-    w = active.offsetWidth;
-    h = active.offsetHeight;
-  } else {
-    const cr = container.getBoundingClientRect();
-    const ar = active.getBoundingClientRect();
-    x = ar.left - cr.left - container.clientLeft + container.scrollLeft;
-    y = ar.top - cr.top - container.clientTop + container.scrollTop;
-    w = ar.width;
-    h = ar.height;
-  }
-  if (firstMount) {
-    pill.style.transition = 'none';
-  }
-  pill.style.width = `${w}px`;
-  pill.style.height = `${h}px`;
-  pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  pill.style.opacity = '1';
-  if (firstMount) {
-    void pill.offsetWidth;
-    pill.style.transition = '';
-  }
-}
-
-let pillRO = null;
-function ensurePillObserver() {
-  if (pillRO || typeof ResizeObserver !== 'function') return pillRO;
-  pillRO = new ResizeObserver(() => requestAnimationFrame(syncPill));
-  return pillRO;
-}
-
-function syncPill() {
-  const ro = ensurePillObserver();
-  const nav = document.getElementById('nav-tabs');
-  if (nav) {
-    positionMorphPill(nav, '.morph-pill', '[aria-selected="true"], [aria-current], .nt.on');
-    if (ro && !nav.dataset.roBound) {
-      nav.dataset.roBound = '1';
-      ro.observe(nav);
-    }
-  }
-  const ccTabs = document.getElementById('cc-school-tabs');
-  if (ccTabs) {
-    positionMorphPill(ccTabs, '.cc-school-pill', '.cc-school-tab[aria-selected="true"]');
-    if (ro && !ccTabs.dataset.roBound) {
-      ccTabs.dataset.roBound = '1';
-      ro.observe(ccTabs);
-    }
-  }
-  for (const ef of document.querySelectorAll('.exam-filters')) {
-    positionMorphPill(ef, '.ef-morph-pill', '.ef-btn[aria-pressed="true"]');
-    if (ro && !ef.dataset.roBound) {
-      ef.dataset.roBound = '1';
-      ro.observe(ef);
-    }
-  }
-  for (const cf of document.querySelectorAll('.cc-filters')) {
-    positionMorphPill(cf, '.cc-morph-pill', '.cc-fbtn[aria-pressed="true"]');
-    if (ro && !cf.dataset.roBound) {
-      cf.dataset.roBound = '1';
-      ro.observe(cf);
-    }
-  }
-}
-document.fonts?.ready?.then(() => requestAnimationFrame(syncPill));
 
 function syncLessonScrollUI() {
   const y = window.scrollY || 0;
@@ -2024,7 +1955,6 @@ function runEffects(effects) {
         }
         if (wasCollapsed !== nextCollapsed) {
           const reflowMain = () => {
-            syncPill();
             const app = document.getElementById('app');
             if (app) fitDisplayMath(app);
           };
@@ -2114,7 +2044,6 @@ function runEffects(effects) {
           target.hidden = false;
           target.innerHTML = e.html || '';
           hydrateMath(target);
-          syncPill();
           syncLessonScrollUI();
           markBrokenLoginLogo(target);
         };
@@ -2142,7 +2071,6 @@ function runEffects(effects) {
                 activeVT = null;
                 clearNav();
               }
-              syncPill();
             });
         } else {
           if (activeVT) {
@@ -2169,7 +2097,6 @@ function runEffects(effects) {
         if (el) {
           el.innerHTML = e.html || '';
           hydrateMath(el);
-          syncPill();
           if (
             e.animate &&
             typeof el.animate === 'function' &&
@@ -2483,10 +2410,6 @@ function runEffects(effects) {
           clearInterval(timerId);
           timerId = null;
         }
-        break;
-      }
-      case 'sync-pill': {
-        requestAnimationFrame(syncPill);
         break;
       }
       case 'toast': {
@@ -3494,7 +3417,6 @@ function bindEvents() {
   let lastResizeW = window.innerWidth;
   window.addEventListener('resize', () => {
     requestAnimationFrame(() => {
-      syncPill();
       const app = document.getElementById('app');
       if (app) fitDisplayMath(app);
       const w = window.innerWidth;

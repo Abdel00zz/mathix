@@ -337,7 +337,6 @@ impl App {
                         let exams = self.get_doc(&exam_index);
                         let results_html = render_exams_results(class_id, exams.as_ref(), &self.effective_docs(), &self.dash_state, &self.store);
                         effs.push(json!({ "type": "patch", "selector": "#exam-results", "html": results_html }));
-                        effs.push(json!({ "type": "sync-pill" }));
                     } else if tab == "examens" {
                         // Vue Sujets : la progression d'un sujet déjà travaillé n'est connue
                         // qu'une fois ce sujet chargé ; on rafraîchit alors la liste.

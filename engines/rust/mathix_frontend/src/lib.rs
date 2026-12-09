@@ -813,12 +813,6 @@ impl App {
             "navDir": nav_dir
         }));
         effs.push(json!({ "type": "set-attr", "selector": "body", "attr": "data-section", "value": self.route_section() }));
-        if matches!(
-            self.current_route,
-            Route::RolePicker | Route::Dashboard { .. } | Route::Cadre { .. }
-        ) {
-            effs.push(json!({ "type": "sync-pill" }));
-        }
     }
 
     pub(crate) fn render_route_html(&self) -> String {
