@@ -4366,91 +4366,55 @@ input[type="reset"],
   backdrop-filter: blur(14px) saturate(1.3);
 }
 
-/* ── v30 : boutons d'étape vivants, le clic se fait sur le bouton seul ──────
-   La ligne n'imite plus un lien (curseur et survol neutres) : seul le bouton
-   réagit. Sa couleur dit la situation, sa jauge dit l'avancement :
-     à faire (Lire · Démarrer · Ouvrir) → trait cyan ;
-     en cours (Continuer · Améliorer)  → plein cyan, jauge claire = reste à faire ;
-     à réactiver (Réviser)              → ambre citron, rappel espacé dû ;
-     terminé (Relire · Refaire)         → trait menthe, jauge menthe discrète.
-   Au survol : léger soulèvement et flèche qui avance. */
-.stp-btn {
-  --pct: 0%;
-  gap: 0.35rem;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease, transform 140ms ease;
-}
-.stp-btn::after {
-  content: "→";
-  display: inline-block;
-  font: 500 0.82em/1 var(--sans);
-  opacity: 0;
-  transform: translateX(-4px);
-  margin-inline-end: -0.55em;
-  transition: transform 180ms ease, opacity 160ms ease, margin 180ms ease;
-}
-:root[dir="rtl"] .stp-btn::after { content: "←"; transform: translateX(4px); }
-.stp-btn:is(:hover, :focus-visible)::after { opacity: 1; transform: none; margin-inline-end: 0; }
-.stp-btn:hover { transform: translateY(-1px); }
-.stp-btn:active { transform: translateY(1px); }
-/* En cours : la part déjà faite est pleine, le reste plus clair. */
-.stp-btn[data-cta="p"] {
-  background:
-    linear-gradient(90deg, var(--pl-cyan) var(--pct), color-mix(in srgb, var(--pl-cyan) 62%, light-dark(#ffffff, #0b1020)) var(--pct));
-}
-.stp-btn[data-cta="p"]:hover {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--pl-cyan) 90%, #ffffff) var(--pct), color-mix(in srgb, var(--pl-cyan) 72%, light-dark(#ffffff, #0b1020)) var(--pct));
-}
-/* À réactiver : révision espacée due. */
-.stp-btn[data-cta="r"] {
+/* ── Boutons d'étape : sobres. Seul le bouton est cliquable (la ligne reste
+   neutre), sa couleur dit l'état, sans jauge ni animation :
+     à faire (Lire · Démarrer · Ouvrir) → trait de la palette ;
+     en cours (Continuer · Améliorer)  → plein ;
+     à réactiver (Réviser)              → citron ;
+     terminé (Relire · Refaire)         → trait de réussite. */
+.stp-btn { min-width: 6rem; justify-content: center; }
+.stp-btn[data-cta="r"],
+.stp-btn[data-cta="r"]:hover {
   border-color: var(--pl-lemon);
   background: var(--pl-lemon);
   color: var(--pl-on);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 0 color-mix(in srgb, var(--pl-lemon) 55%, #000000);
 }
-.stp-btn[data-cta="r"]:hover { color: var(--pl-on); }
-.stp-btn[data-cta="r"]:hover {
-  background: color-mix(in srgb, var(--pl-lemon) 85%, #ffffff);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 0 color-mix(in srgb, var(--pl-lemon) 55%, #000000), 0 8px 20px -8px var(--pl-lemon);
-}
-.stp-btn[data-cta="r"] { animation: stpDue 2.4s ease-in-out infinite; }
-@keyframes stpDue {
-  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 0 color-mix(in srgb, var(--pl-lemon) 55%, #000000), 0 0 0 4px color-mix(in srgb, var(--pl-lemon) 30%, transparent); }
-}
-/* Terminé : jauge menthe en filet sous le libellé. */
-.stp-btn[data-cta="d"] {
-  background:
-    linear-gradient(color-mix(in srgb, var(--pl-mint) 60%, transparent), color-mix(in srgb, var(--pl-mint) 60%, transparent)) left bottom / var(--pct) 2px no-repeat;
-}
-.stp-btn[data-cta="d"]:hover {
-  background-color: color-mix(in srgb, var(--pl-mint) 16%, transparent);
-}
-:root[dir="rtl"] .stp-btn[data-cta="d"] { background-position: right bottom; }
-@media (prefers-reduced-motion: reduce) {
-  .stp-btn, .stp-btn::after { transition: none; }
-  .stp-btn[data-cta="r"] { animation: none; }
-}
-
-/* ── v31 : jauge des boutons « en cours » lisible ────────────────────────────
-   Le bouton reste plein (libellé contrasté sur toute sa largeur) ; l'avancement
-   passe dans un filet en bas, dans la couleur du texte. « Terminé » prend la
-   couleur de réussite de la palette (verte partout), largeurs alignées. */
-.stp-btn { min-width: 6rem; justify-content: center; }
-.stp-btn[data-cta="p"],
-.stp-btn[data-cta="p"]:hover {
-  background:
-    linear-gradient(color-mix(in srgb, currentColor 80%, transparent), color-mix(in srgb, currentColor 80%, transparent)) left bottom / var(--pct) 3px no-repeat,
-    linear-gradient(color-mix(in srgb, currentColor 22%, transparent), color-mix(in srgb, currentColor 22%, transparent)) left bottom / 100% 3px no-repeat,
-    var(--pl-cyan);
-}
-.stp-btn[data-cta="p"]:hover { background-color: color-mix(in srgb, var(--pl-cyan) 88%, #ffffff); }
-:root[dir="rtl"] .stp-btn[data-cta="p"] { background-position: right bottom, right bottom, 0 0; }
-.stp-btn[data-cta="d"] {
-  background:
-    linear-gradient(color-mix(in srgb, var(--ok) 70%, transparent), color-mix(in srgb, var(--ok) 70%, transparent)) left bottom / var(--pct) 2px no-repeat;
-}
-.stp-btn[data-cta="d"]:hover { background-color: color-mix(in srgb, var(--ok) 12%, transparent); }
+.stp-btn[data-cta="r"]:hover { background-color: color-mix(in srgb, var(--pl-lemon) 88%, #ffffff); }
 .stp-btn[data-cta="d"] {
   border-color: color-mix(in srgb, var(--ok) 55%, transparent);
   color: light-dark(color-mix(in oklab, var(--ok), #000 8%), var(--ok));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ok) 25%, transparent);
+}
+.stp-btn[data-cta="d"]:hover {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  color: light-dark(color-mix(in oklab, var(--ok), #000 8%), var(--ok));
+}
+
+/* Mouvement : discret mais vivant. Ressort au survol, pression nette au clic,
+   reflet lumineux qui balaie les boutons pleins. Aucun contenu ajouté. */
+.stp-btn {
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 260ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    background-position 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stp-btn:hover { transform: translateY(-1.5px); }
+.stp-btn:active { transform: translateY(0) scale(0.97); transition-duration: 90ms; }
+.stp-btn.stp-btn:is([data-cta="p"], [data-cta="r"]),
+.stp-btn.stp-btn:is([data-cta="p"], [data-cta="r"]):hover {
+  background-image: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.32) 50%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  background-repeat: no-repeat;
+}
+.stp-btn.stp-btn:is([data-cta="p"], [data-cta="r"]):hover { background-position: -30% 0; }
+.stp-btn:focus-visible { outline: 2px solid var(--pl-cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .stp-btn, .stp-btn:hover, .stp-btn:active { transition: none; transform: none; }
+  .stp-btn.stp-btn:is([data-cta="p"], [data-cta="r"]) { background-image: none; }
 }
