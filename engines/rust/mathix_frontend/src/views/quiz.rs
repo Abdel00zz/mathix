@@ -794,6 +794,13 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         } else {
             "Correction. Explication :".to_string()
         };
+        // Temps écoulé : on le dit d'abord, pour que l'élève comprenne pourquoi la question est close.
+        let head = if st.time_left == 0 {
+            let out = if is_ar { "انتهى الوقت." } else { "Temps écoulé." };
+            format!(r##"<span class="quiz-timeout">{out}</span> {head}"##)
+        } else {
+            head
+        };
         let pista_lbl = if is_ar { "ملاحظة :" } else { "Piste :" };
         let diag_html = match st.last_feedback_hint.as_deref() {
             Some(h) if !h.is_empty() => format!(
@@ -875,7 +882,10 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
     };
     let pct = ((ratio * 100.0).round() as u32).min(100);
     let warn_time = st.time_left <= 20 && st.time_left > 10 && !st.submitted;
-    let timer_cls = if urgent_time {
+    let timed_out = st.submitted && st.time_left == 0;
+    let timer_cls = if timed_out {
+        " is-out"
+    } else if urgent_time {
         " is-urgent"
     } else if warn_time {
         " is-warn"
@@ -935,7 +945,7 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         </main>"##,
         cur = idx + 1,
         act_prev = data_action(Action::QuizPrev),
-        ico_back = icon("chevron-left", 18, ""),
+        ico_back = icon("arrow-left", 17, "ico-back"),
         tm = fmt_time(st.time_left),
         t_ratio = (st.time_left as f64 / (if st.time_limit > 0 { st.time_limit } else { QUESTION_TIME_LIMIT }) as f64).min(1.0),
         title_ar_cls = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") { " ar-auto" } else { "" },
@@ -1231,5 +1241,20 @@ mod quiz_media_tests {
         assert!(html.contains(r#"class="mx-ico""#));
         assert!(!html.contains(r#"class="quiz-prompt-meta""#));
         assert!(!html.contains("data-theme-toggle"), "dark mode button must not be displayed on Quiz page");
+    }
+
+    #[test]
+    fn timeout_keeps_red_timer_and_says_why() {
+        let doc = json!({
+            "title": "T",
+            "questions": [ { "type": "mcq", "prompt": "Q1 ?", "options": ["A", "B"], "correctIndex": 0 } ]
+        });
+        let mut st = QuizState::default();
+        st.init_from_doc("c", "t", &doc, false, "", "");
+        st.time_left = 0;
+        st.evaluate_current();
+        let html = render_quiz_view(&st, false, false, "");
+        assert!(html.contains(r#"class="quiz-top-timer is-out" id="quiz-timer""#));
+        assert!(html.contains(r#"<span class="quiz-timeout">Temps écoulé.</span>"#));
     }
 }

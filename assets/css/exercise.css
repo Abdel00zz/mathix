@@ -4548,3 +4548,53 @@ total en petites capitales {
     #quiz#quiz .quiz-top-timer.is-urgent { animation: none; }
   }
 }
+
+/* ── v31 : retours de la revue visuelle (contrastes, tailles, états) ─────────
+   - Correction du quiz : lettres et étiquettes en couleur d'état pleine, encre
+     claire en mode clair, encre sombre en mode sombre (≥ 4,5:1 partout).
+   - Hauteurs en px : la taille de base est fluide, les rem dérivaient.
+   - « Valider l'exercice / l'épreuve » aussi compact que « Valider » du quiz.
+   - Temps écoulé : la pastille reste rouge, immobile.
+   - Mode thème (sans navigation) : le titre prend toute la place libre. */
+@media screen {
+  #quiz#quiz .opt.ok b,
+  #quiz#quiz .opt.ok em {
+    border-color: transparent;
+    background: light-dark(color-mix(in oklab, var(--sy-green), #000 20%), var(--sy-green));
+    color: light-dark(#ffffff, #05140c);
+  }
+  #quiz#quiz .opt.bad b,
+  #quiz#quiz .opt.bad em {
+    border-color: transparent;
+    background: light-dark(color-mix(in oklab, var(--sy-red), #000 14%), color-mix(in oklab, var(--sy-red) 88%, #ffffff));
+    color: light-dark(#ffffff, #1c0707);
+  }
+  #quiz#quiz .opt.bad:not(.bad-choice) b {
+    background: light-dark(color-mix(in oklab, var(--sy-red) 16%, #ffffff), color-mix(in oklab, var(--sy-red) 24%, transparent));
+    color: light-dark(color-mix(in oklab, var(--sy-red), #000 25%), color-mix(in oklab, var(--sy-red) 70%, #ffffff));
+  }
+
+  #quiz#quiz :is(.quiz-val, .quiz-skip, .quiz-prev) { height: 34px; }
+  #exo#exo .exo-sheets > .exo-foot .exo-val { height: 34px; min-height: 34px; padding: 0 1rem; gap: 0.35rem; font-size: 0.82rem; }
+
+  #quiz#quiz .quiz-top-timer.is-out { --tc: light-dark(#dc2626, #f87171); --t: 0; animation: none; }
+  #quiz .quiz-timeout { color: light-dark(#b91c1c, #fca5a5); font-weight: 700; }
+
+  #exo#exo .top:not(:has(.exo-bnav)) { grid-template-columns: minmax(0, 1fr) auto; }
+  #exo#exo .top:not(:has(.exo-bnav)) > .cnt { grid-column: 2; }
+  #exo#exo .exo-top-l { flex: 1 1 auto; min-width: 0; }
+
+  /* Anneau du chrono d'épreuve : piste plus présente, arc jamais invisible. */
+  #exo#exo .exo-top-chrono__ring {
+    background: conic-gradient(var(--tc) max(calc(min(var(--el) / var(--dur), 1) * 360deg), 10deg), color-mix(in srgb, var(--tc) 36%, transparent) 0);
+  }
+
+  #exo#exo .exo-foot-status { font-size: max(0.75rem, 12px); }
+
+  @media (max-width: 639px), (pointer: coarse) {
+    #quiz#quiz :is(.quiz-val, .quiz-skip, .quiz-prev) { height: 38px; }
+    #exo#exo .exo-sheets > .exo-foot .exo-val { height: 38px; min-height: 38px; padding: 0 0.95rem; }
+    #quiz#quiz .opt.bad:not(.bad-choice)::after { inset-inline-end: 8px; }
+  }
+}
+:root[dir="rtl"] .ico-back { scale: -1 1; }

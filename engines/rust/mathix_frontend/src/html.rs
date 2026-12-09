@@ -105,6 +105,7 @@ pub fn icon_path(name: &str) -> &'static str {
         "chevron-left" => r#"<path d="M14.5 6.5L9 12l5.5 5.5"/>"#,
         "chevron-right" => r#"<path d="M9.5 6.5L15 12l-5.5 5.5"/>"#,
         "arrow-up" => r#"<path d="M12 19V5M6 11l6-6 6 6"/>"#,
+        "arrow-left" => r#"<path d="M19 12H5M11 6l-6 6 6 6"/>"#,
         "expand" => r#"<path d="M15 4h5v5M9 20H4v-5M20 4l-6.5 6.5M4 20l6.5-6.5"/>"#,
         "check" => r#"<path d="M4.5 12.75l4.75 4.75L19.5 7.25"/>"#,
         "plus" => r#"<path d="M12 5v14M5 12h14"/>"#,

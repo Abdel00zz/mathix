@@ -871,7 +871,7 @@ pub fn render_exercise_list(
     } else {
         "Aucun exercice publié pour ce chapitre."
     };
-    let ico_back = icon("chevron-left", 18, "");
+    let ico_back = icon("arrow-left", 17, "ico-back");
     let ico_more = icon("more-vertical", 17, "");
     let ico_calc = icon("calculator", 26, "");
     let title_html = render_inline_title(chapter_title);
@@ -1005,7 +1005,7 @@ fn render_exo_top(back_href: &str, back_aria: &str, meta_html: &str, nav_html: &
               <button type="button" class="ib" id="exo-menu-btn" popovertarget="exo-menu" aria-label="{opts_tip}" title="{opts_tip}">{ico_more}</button>
             </span>
           </header>"##,
-        ico_back = icon("chevron-left", 18, ""),
+        ico_back = icon("arrow-left", 17, "ico-back"),
         ico_more = icon("more-vertical", 17, ""),
     )
 }

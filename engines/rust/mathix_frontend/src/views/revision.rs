@@ -879,7 +879,7 @@ pub fn render_revision_view(
         zoom_f = format!("{:.2}", st.zoom as f64 / 100.0),
         zoom_out_dis = if st.zoom <= 80 { " disabled" } else { "" },
         zoom_in_dis = if st.zoom >= 140 { " disabled" } else { "" },
-        ico_back = icon("chevron-left", 18, ""),
+        ico_back = icon("arrow-left", 17, "ico-back"),
         title_inline = render_inline_title(&display_title),
         toc_btn = if !toc_items.is_empty() {
             format!(r##"<button type="button" class="ib" id="les-toc-btn" popovertarget="toc" aria-label="Sommaire" title="Sommaire">{}</button>"##, icon("list", 17, ""))

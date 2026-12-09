@@ -4430,3 +4430,27 @@ input[type="reset"],
   .stp-btn, .stp-btn::after { transition: none; }
   .stp-btn[data-cta="r"] { animation: none; }
 }
+
+/* ── v31 : jauge des boutons « en cours » lisible ────────────────────────────
+   Le bouton reste plein (libellé contrasté sur toute sa largeur) ; l'avancement
+   passe dans un filet en bas, dans la couleur du texte. « Terminé » prend la
+   couleur de réussite de la palette (verte partout), largeurs alignées. */
+.stp-btn { min-width: 6rem; justify-content: center; }
+.stp-btn[data-cta="p"],
+.stp-btn[data-cta="p"]:hover {
+  background:
+    linear-gradient(color-mix(in srgb, currentColor 80%, transparent), color-mix(in srgb, currentColor 80%, transparent)) left bottom / var(--pct) 3px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 22%, transparent), color-mix(in srgb, currentColor 22%, transparent)) left bottom / 100% 3px no-repeat,
+    var(--pl-cyan);
+}
+.stp-btn[data-cta="p"]:hover { background-color: color-mix(in srgb, var(--pl-cyan) 88%, #ffffff); }
+:root[dir="rtl"] .stp-btn[data-cta="p"] { background-position: right bottom, right bottom, 0 0; }
+.stp-btn[data-cta="d"] {
+  background:
+    linear-gradient(color-mix(in srgb, var(--ok) 70%, transparent), color-mix(in srgb, var(--ok) 70%, transparent)) left bottom / var(--pct) 2px no-repeat;
+}
+.stp-btn[data-cta="d"]:hover { background-color: color-mix(in srgb, var(--ok) 12%, transparent); }
+.stp-btn[data-cta="d"] {
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  color: light-dark(color-mix(in oklab, var(--ok), #000 8%), var(--ok));
+}
