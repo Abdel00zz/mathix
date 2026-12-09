@@ -1884,8 +1884,14 @@ impl App {
                 let delta = data["delta"].as_str().and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
                 self.rev_state.zoom = (self.rev_state.zoom + delta).clamp(80, 140);
                 let z = format!("{}%", self.rev_state.zoom);
-                effs.push(json!({ "type": "set-style", "selector": "#les", "prop": "fontSize", "value": z }));
+                // Même mécanisme que les exercices : échelle du contenu (texte, formules,
+                // espacements), appliquée tout de suite, sans re-rendu, et mémorisée.
+                let f = format!("{:.2}", self.rev_state.zoom as f64 / 100.0);
+                effs.push(json!({ "type": "set-style", "selector": "#les", "prop": "--les-zoom", "value": f }));
                 effs.push(json!({ "type": "patch", "selector": "#les-zoom-val", "html": z }));
+                effs.push(json!({ "type": "set-attr", "selector": "#btn-zoom-out", "attr": "disabled", "value": if self.rev_state.zoom <= 80 { json!("") } else { Value::Null } }));
+                effs.push(json!({ "type": "set-attr", "selector": "#btn-zoom-in", "attr": "disabled", "value": if self.rev_state.zoom >= 140 { json!("") } else { Value::Null } }));
+                effs.push(self.store.set_profile_field("revZoom", json!(self.rev_state.zoom)));
                 effs.push(json!({ "type": "fit-math", "selector": "#les" }));
             }
             Action::RevSeyes => {
@@ -2193,17 +2199,6 @@ impl App {
             }
 
             // === Exercises & Exams ===
-            Action::ExoSwitcherToggle => {
-                self.exo_state.switcher_open = !self.exo_state.switcher_open;
-                effs.push(json!({ "type": "sound", "name": "tap" }));
-                self.render_current_route(&mut effs, "none");
-            }
-            Action::ExoSwitcherClose => {
-                if self.exo_state.switcher_open {
-                    self.exo_state.switcher_open = false;
-                    self.render_current_route(&mut effs, "none");
-                }
-            }
             Action::ExoZoom => {
                 let delta = data["delta"].as_str().and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
                 self.exo_state.zoom = (self.exo_state.zoom + delta).clamp(80, 140);
@@ -2252,7 +2247,11 @@ impl App {
                 self.render_current_route(&mut effs, "none");
             }
             Action::ExoOpenEval => {
-                self.exo_state.pending_eval_idx = data["evalIdx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                // « all » : pied d'une épreuve complète, l'auto-évaluation vaut pour tous ses exercices.
+                self.exo_state.pending_eval_idx = match data["evalIdx"].as_str() {
+                    Some("all") => usize::MAX,
+                    v => v.and_then(|s| s.parse::<usize>().ok()).unwrap_or(0),
+                };
                 let sec = self.exo_state.elapsed_sec;
                 let dur = crate::html::fmt_time(sec);
                 let is_ar = self.store.is_ar();
@@ -2284,13 +2283,14 @@ impl App {
                         if let Some(exam) = self.get_doc(&path) {
                             let exam_id = exam["id"].as_str().unwrap_or("exam");
                             let exam_ch = format!("exam-{exam_id}");
-                            if let Some(ex) = exam["exercises"].as_array().and_then(|a| a.get(self.exo_state.pending_eval_idx)) {
+                            let exs = exam["exercises"].as_array().cloned().unwrap_or_default();
+                            let pick = self.exo_state.pending_eval_idx;
+                            for (i, ex) in exs.iter().enumerate().filter(|(i, _)| pick == usize::MAX || *i == pick) {
                                 let eid = ex["id"].as_str().unwrap_or("ex");
                                 let mut p = Map::new();
                                 p.insert("evaluated".into(), json!(level));
                                 p.insert("durationSec".into(), json!(self.exo_state.elapsed_sec));
-                                let prefix = format!("exam-{}-p", self.exo_state.pending_eval_idx);
-                                self.insert_hint_usage(&mut p, &prefix);
+                                self.insert_hint_usage(&mut p, &format!("exam-{i}-p"));
                                 let mut se = self.store.set_exercise(&class_id, &exam_ch, eid, p, self.now_ms);
                                 effs.append(&mut se);
                             }
@@ -2302,14 +2302,6 @@ impl App {
                 effs.push(json!({ "type": "toast", "message": "Auto-évaluation enregistrée", "tone": "ok" }));
                 self.render_current_route(&mut effs, "none");
             }
-            Action::ExamTab | Action::ExamJump => {
-                let idx = data["exI"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
-                self.exo_state.active_exam_idx = idx;
-                self.exo_state.switcher_open = false;
-                self.render_current_route(&mut effs, "none");
-                effs.push(json!({ "type": "scroll-to", "selector": format!("#exo-sheet-{idx}") }));
-            }
-
             // === Quiz & Concours ===
             Action::QuizPick => {
                 if !self.quiz_state.submitted {
@@ -2502,39 +2494,6 @@ impl App {
                     }
                 } else if shift && (key == "D" || key == "d") {
                     self.toggle_theme(&mut effs);
-                } else if matches!(self.current_route, Route::ExerciseDetail { .. } | Route::ExamDetail { .. }) {
-                    if key == "Escape" && self.exo_state.switcher_open {
-                        self.exo_state.switcher_open = false;
-                        self.render_current_route(&mut effs, "none");
-                    } else if !ctrl && !shift && (key == "ArrowLeft" || key == "ArrowRight") {
-                        if let Route::ExerciseDetail { ref class_id, ref chapter_id, ref ex_path } = self.current_route.clone() {
-                            if let Some(man) = self.get_doc(&format!("data/{class_id}/{chapter_id}/manifest.json")) {
-                                if let Some(arr) = man["exercises"].as_array() {
-                                    if let Some(cur_idx) = arr.iter().position(|e| e["path"].as_str() == Some(ex_path.as_str())) {
-                                        let target_idx = if key == "ArrowLeft" {
-                                            cur_idx.checked_sub(1)
-                                        } else if cur_idx + 1 < arr.len() {
-                                            Some(cur_idx + 1)
-                                        } else {
-                                            None
-                                        };
-                                        if let Some(ti) = target_idx {
-                                            if let Some(np) = arr[ti]["path"].as_str().filter(|s| !s.is_empty()) {
-                                                let next_route = Route::ExerciseDetail {
-                                                    class_id: class_id.clone(),
-                                                    chapter_id: chapter_id.clone(),
-                                                    ex_path: np.to_string(),
-                                                };
-                                                let next_hash = next_route.canonical_hash();
-                                                self.navigate_to(&next_hash, &mut effs, true);
-                                                effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                 } else if matches!(self.current_route, Route::Quiz { .. } | Route::Concours { .. }) && !self.quiz_state.finished {
                     let pick = match key {
                         "a" | "A" | "1" => Some(0),

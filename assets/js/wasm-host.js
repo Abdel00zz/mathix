@@ -3442,6 +3442,13 @@ function bindEvents() {
       return;
     }
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    // Exercice ou examen (thème) : ← / → suivent les mêmes liens ‹ › que le balayage.
+    if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey
+      && !document.querySelector('dialog[open]') && !(active instanceof Element && active.closest('[contenteditable="true"]'))) {
+      const goNext = (ev.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl');
+      const link = document.querySelector(`#exo .exo-bnav--top a[data-swipe="${goNext ? 'next' : 'prev'}"]`);
+      if (link instanceof HTMLElement) { ev.preventDefault(); link.click(); return; }
+    }
     const focusOpen = !!document.getElementById('focus-dlg')?.hasAttribute('open');
     if ((tag === 'BUTTON' || active?.getAttribute?.('role') === 'button') && (ev.key === ' ' || ev.key === 'Enter')) {
       return;

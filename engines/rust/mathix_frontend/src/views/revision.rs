@@ -805,7 +805,7 @@ pub fn render_revision_view(
 
     format!(
         r##"<div class="rp no-print" data-brain="1" data-stage="{stage_attr}" style="--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{rev_pct}" aria-label="{pct_tip}"><i id="les-prog"></i></div>
-        <main class="{page_cls}" id="les" data-paper="{paper_attr}" data-stage="{stage_attr}" data-sheet-hash="{sheet_hash_attr}"{lex_ready_attr} style="font-size:{zoom}%;--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}">
+        <main class="{page_cls}" id="les" data-paper="{paper_attr}" data-stage="{stage_attr}" data-sheet-hash="{sheet_hash_attr}"{lex_ready_attr} style="--les-zoom:{zoom_f};--rev-pct:{rev_pct};--rev-blanks:{blanks_pct}">
           <header class="top no-print">
             <a class="ib" href="{back_href}" aria-label="{back_prog_lbl}" title="{back_tip}">{ico_back}</a>
             <span class="top-meta">{title_inline}</span>
@@ -842,9 +842,9 @@ pub fn render_revision_view(
             <div class="les-menu__zoom">
               <span class="les-menu__lbl ar-auto">{zoom_lbl}</span>
               <div class="les-menu__stepper">
-                <button type="button" id="btn-zoom-out" {act_zoom} data-delta="-10" aria-label="A-">A-</button>
+                <button type="button" id="btn-zoom-out" {act_zoom} data-delta="-10" aria-label="A-"{zoom_out_dis}>A-</button>
                 <span id="les-zoom-val">{zoom}%</span>
-                <button type="button" id="btn-zoom-in" {act_zoom} data-delta="10" aria-label="A+">A+</button>
+                <button type="button" id="btn-zoom-in" {act_zoom} data-delta="10" aria-label="A+"{zoom_in_dis}>A+</button>
               </div>
             </div>
             <hr class="les-menu__sep" />
@@ -876,6 +876,9 @@ pub fn render_revision_view(
         act_print = data_action(Action::RevPrint),
         act_done = data_action(Action::RevMarkDone),
         zoom = st.zoom,
+        zoom_f = format!("{:.2}", st.zoom as f64 / 100.0),
+        zoom_out_dis = if st.zoom <= 80 { " disabled" } else { "" },
+        zoom_in_dis = if st.zoom >= 140 { " disabled" } else { "" },
         ico_back = icon("chevron-left", 18, ""),
         title_inline = render_inline_title(&display_title),
         toc_btn = if !toc_items.is_empty() {

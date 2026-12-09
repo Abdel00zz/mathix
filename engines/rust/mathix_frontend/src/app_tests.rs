@@ -1621,7 +1621,7 @@ fn studio_publication_survives_a_new_deploy_of_the_json_files() {
 }
 
 #[test]
-fn direct_exercise_entry_skips_list_and_supports_switcher_keyboard() {
+fn direct_exercise_entry_skips_list_and_links_next_exercise() {
     let mut app = guest_app();
     app.handle("init", &json!({
         "isAdmin": false,
@@ -1653,25 +1653,18 @@ fn direct_exercise_entry_skips_list_and_supports_switcher_keyboard() {
         Route::ExerciseDetail { ref ex_path, .. } if ex_path == "data/2eme-bac-sc-math/limites/exercises/ex1.json"
     ));
 
-    // Load ex1 and toggle quick-switcher
-    let _ = app.handle("fetch-result", &json!({
+    // Load ex1: the bar carries the ‹ › links that swipe and ← / → follow (host side).
+    let r = app.handle("fetch-result", &json!({
         "id": "data/2eme-bac-sc-math/limites/exercises/ex1.json",
         "ok": true,
         "data": { "id": "ex1", "context": "Test", "questions": [] },
         "now": 1200
     }));
-    // La série n'a plus de boîte « liste » : l'état reste géré (vues examen) sans rien afficher.
-    let _ = app.handle("event", &json!({ "action": "exo-switcher-toggle", "data": {}, "now": 1250 }));
-    assert!(app.exo_state.switcher_open);
-
-    // ArrowRight moves directly to ex2 and closes switcher
-    let nav = app.handle("event", &json!({ "action": "keydown", "data": { "key": "ArrowRight", "ctrl": false, "shift": false }, "now": 1300 }));
-    assert!(matches!(
-        app.current_route,
-        Route::ExerciseDetail { ref ex_path, .. } if ex_path == "data/2eme-bac-sc-math/limites/exercises/ex2.json"
-    ));
-    assert!(!app.exo_state.switcher_open);
-    assert!(nav["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash"));
+    let html = r["effects"].as_array().unwrap().iter().filter_map(|e| e["html"].as_str()).collect::<String>();
+    assert!(
+        html.contains(r##"href="#/eleve/2eme-bac-sc-math/exercices/limites?ex=data%2F2eme-bac-sc-math%2Flimites%2Fexercises%2Fex2.json" aria-label="Suivant · Exercice 02" data-swipe="next""##),
+        "next link for keyboard and swipe: {html}"
+    );
 }
 
 #[test]

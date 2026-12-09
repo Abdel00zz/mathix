@@ -2317,3 +2317,10 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
     #les .blk[data-t="text"] { --para-pad-x: 0.8rem; --para-pad-y: 0.7rem; }
   }
 }
+
+/* Taille du texte (A− / A+) : même mécanisme que la feuille d'exercice, une
+   échelle de tout le contenu (texte, formules, tableaux, espacements) ;
+   la barre du haut et les menus restent à leur taille. */
+#les > :not(.top):not([popover]) {
+  zoom: var(--les-zoom, 1);
+}
