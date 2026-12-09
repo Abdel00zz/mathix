@@ -216,11 +216,11 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
             </div>
             <h1 id="hi" class="ar-auto" data-greet="1" tabindex="-1">{greeting}</h1>
           </header>
-          <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Sections">
+          <div class="tabs" id="nav-tabs" role="tablist" aria-label="Sections">
             <span class="morph-pill" aria-hidden="true"></span>
             {tabs_html}
-          </nav>
-          <section id="dash-panel" data-tab="{active_tab}">{panel_html}</section>
+          </div>
+          <section id="dash-panel" data-tab="{active_tab}" role="tabpanel">{panel_html}</section>
         </main>"##,
         cls_esc = esc(&cls_title),
     )

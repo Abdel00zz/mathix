@@ -1778,8 +1778,9 @@ function showToast(message, tone = 'ok') {
     host = document.createElement('div');
     host.id = 'mp-toasts';
     host.className = 'toast-stack';
+    host.setAttribute('role', 'status');
     host.setAttribute('aria-live', 'polite');
-    host.popover = 'manual';
+    host.setAttribute('popover', 'manual');
     document.body.appendChild(host);
   }
   const el = document.createElement('div');
@@ -3013,6 +3014,12 @@ function bindEvents() {
     // Scroll-to-top FAB in lesson view
     if (t.closest('#les-top-fab')) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Le bouton disparaît en haut de page : le focus passe au titre de la leçon.
+      const head = document.querySelector('#les h1, #les .lh');
+      if (head) {
+        if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
+        head.focus({ preventScroll: true });
+      }
       return;
     }
 
@@ -3119,6 +3126,27 @@ function bindEvents() {
         ev.preventDefault();
         toggleLexiconTranslation(lexiconTerm);
         return;
+      }
+    }
+    // Onglets (role="tablist") : flèches, Début et Fin déplacent le focus,
+    // Entrée ou Espace activent l'onglet (activation manuelle, sens RTL respecté).
+    if (t instanceof Element && t.getAttribute('role') === 'tab' && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+      const list = t.closest('[role="tablist"]');
+      if (list && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) {
+        const tabs = [...list.querySelectorAll('[role="tab"]')].filter((x) => !x.disabled && x.getClientRects().length);
+        const i = tabs.indexOf(t);
+        if (i >= 0 && tabs.length > 1) {
+          const rtl = getComputedStyle(list).direction === 'rtl';
+          const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+          let j = i;
+          if (ev.key === 'Home') j = 0;
+          else if (ev.key === 'End') j = tabs.length - 1;
+          else j = (i + (ev.key === fwd ? 1 : -1) + tabs.length) % tabs.length;
+          ev.preventDefault();
+          tabs[j].focus();
+          tabs[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          return;
+        }
       }
     }
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
@@ -3356,6 +3384,7 @@ function bindEvents() {
   });
 
   window.addEventListener('keydown', (ev) => {
+    if (ev.defaultPrevented) return;
     const active = document.activeElement;
     if (active instanceof Element && active.classList.contains('math-blank') && (ev.key === 'Enter' || ev.key === ' ')) {
       ev.preventDefault();

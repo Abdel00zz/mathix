@@ -515,7 +515,7 @@ pub fn render_student_portfolio_modal(
         )
     };
     let tabs_html = format!(
-        r##"<nav class="adm-pf-tabs" role="tablist" aria-label="Sections du portfolio">{}{}{}</nav>"##,
+        r##"<div class="adm-pf-tabs" role="tablist" aria-label="Sections du portfolio">{}{}{}</div>"##,
         tab("cours", "Programme", None),
         tab("diagnostic", "Bilan", None),
         tab("concours", "Examens", Some(n_exams)),

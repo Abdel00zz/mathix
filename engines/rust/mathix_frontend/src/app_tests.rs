@@ -131,11 +131,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     assert!(!html.contains("mx-art-frame"), "frameless Mathix wordmark must not render an ink box frame: {html}");
     assert!(html.contains("login-hero"), "login-hero container above login-card missing: {html}");
     assert!(html.contains("login-wordmark"), "single Mathix wordmark missing: {html}");
-    assert!(html.contains("login-logo-img"), "login-logo-img missing: {html}");
-    assert!(
-        html.contains(r#"src="/public/assets/aistudio/image_064897e0.png""#),
-        "login hero logo image asset missing: {html}"
-    );
+    assert!(!html.contains("/public/assets/aistudio/"), "login must not reference an untracked image asset: {html}");
     assert!(!html.contains("mx-wordmark--kinetic") && !html.contains("mx-i-probe"), "kinetic wordmark must be removed: {html}");
     assert!(!html.contains("mx-alpha-glyph") && !html.contains("mx-alpha-body"), "SVG alpha glyph must be removed: {html}");
     assert!(!html.contains("mx-kinetic-canvas") && !html.contains("mx-kinetic-dot"), "kinetic canvas and dot must be removed: {html}");
@@ -143,11 +139,10 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     assert!(html.contains(r#"class="login-card" data-mode="login""#), "login-card data-mode=login missing: {html}");
     let hero_pos = html.find(r#"class="login-hero""#).expect("login-hero missing");
     let wordmark_pos = html.find(r#"class="login-wordmark"#).expect("login-wordmark missing");
-    let logo_pos = html.find(r#"class="login-logo-img""#).expect("login-logo-img missing");
     let card_pos = html.find(r#"class="login-card""#).expect("login-card missing");
     assert!(
-        hero_pos < wordmark_pos && wordmark_pos < logo_pos && logo_pos < card_pos,
-        "Mathix logo image must appear inside login-hero strictly above login-card"
+        hero_pos < wordmark_pos && wordmark_pos < card_pos,
+        "Mathix wordmark must appear inside login-hero strictly above login-card"
     );
     assert!(
         html.contains("Connectez-vous à Math en pratique pour retrouver tous vos cours, quiz, exercices et scores."),

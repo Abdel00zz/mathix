@@ -327,8 +327,9 @@ dialog {
   transition:
     opacity 190ms var(--ease-notion),
     transform 220ms var(--ease-notion),
-    overlay 220ms allow-discrete,
-    display 220ms allow-discrete;
+    overlay 220ms,
+    display 220ms;
+  transition-behavior: allow-discrete;
 }
 dialog[open] {
   opacity: 1;
@@ -345,7 +346,8 @@ dialog::backdrop {
   -webkit-backdrop-filter: blur(8px) saturate(1.1);
   backdrop-filter: blur(8px) saturate(1.1);
   opacity: 0;
-  transition: opacity 180ms ease, overlay 180ms allow-discrete, display 180ms allow-discrete;
+  transition: opacity 180ms ease, overlay 180ms, display 180ms;
+  transition-behavior: allow-discrete;
 }
 dialog[open]::backdrop {
   opacity: 1;
@@ -613,4 +615,23 @@ dialog p {
     border-bottom: 0 !important;
     text-decoration: none !important;
   }
+}
+
+/* ── Contraste élevé (Windows « Forced Colors ») ─────────────────────────────
+   Les états reposant sur fond ou ombre disparaissent dans ce mode : on les
+   redonne en bordures et contours système. Les aperçus de palette gardent
+   leurs vraies couleurs. */
+@media (forced-colors: active) {
+  :where(a, button, [role="tab"], input, select, textarea, summary):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  [role="tab"][aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .tabs > .morph-pill { display: none; }
+  :where(.stp-btn, .quiz-val, .quiz-skip, .quiz-prev, .exo-val, .ib) { border: 1px solid ButtonText; }
+  .quiz-top-timer__ring, .exo-top-chrono__ring { forced-color-adjust: none; }
+  .pal-swatches i { forced-color-adjust: none; }
 }

@@ -260,15 +260,8 @@ pub fn render_login_screen(
             }
             header class="login-hero" {
                 div class="login-brand" {
-                    h1 class="login-wordmark login-wordmark--img" id="login-title" tabindex="-1" {
-                        img
-                            class="login-logo-img"
-                            src="/public/assets/aistudio/image_064897e0.png"
-                            alt="Math en pratique — Mathématiques · Lycée & Collège"
-                            width="2000"
-                            height="676"
-                            decoding="async";
-                        // Repli : mot-symbole texte (Fraunces + α) si l'image ne se charge pas.
+                    // Mot-symbole texte (Fraunces + α) : net à toute taille, sans image à charger.
+                    h1 class="login-wordmark" id="login-title" tabindex="-1" aria-label="Math en pratique" {
                         (PreEscaped(brand_wordmark_html("")))
                     }
                 }

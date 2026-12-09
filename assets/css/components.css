@@ -16,10 +16,7 @@
   border: 1px solid light-dark(rgba(226, 232, 240, 0.92), rgba(148, 163, 184, 0.16));
   border-radius: 20px;
   background: light-dark(rgba(255, 255, 255, 0.97), rgba(15, 21, 38, 0.96));
-  box-shadow: light-dark(
-    0 12px 32px rgba(15, 23, 42, 0.08),
-    0 18px 42px rgba(0, 0, 0, 0.48)
-  );
+  box-shadow: 0 12px 32px light-dark(rgba(15, 23, 42, 0.08), transparent), 0 18px 42px light-dark(transparent, rgba(0, 0, 0, 0.48));
   overflow: visible;
   transition:
     width 300ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -500,7 +497,7 @@ body[data-has-sb="0"] .sb {
   overflow-x: auto;
   border: 1px solid color-mix(in srgb, var(--line) 92%, var(--ink) 8%);
   border-radius: 999px;
-  background: light-dark(color-mix(in oklch, var(--bg) 32%, var(--paper)), var(--surface));
+  background: light-dark(color-mix(in oklab, var(--bg) 32%, var(--paper)), var(--surface));
   box-shadow: var(--engrave-shadow);
   scrollbar-width: none;
 }
@@ -2658,10 +2655,7 @@ body[data-v="admin"] .modal {
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: light-dark(
-    0 20px 50px -12px rgba(15, 23, 42, 0.22),
-    0 24px 60px -12px rgba(0, 0, 0, 0.65)
-  );
+  box-shadow: 0 20px 50px -12px light-dark(rgba(15, 23, 42, 0.22), transparent), 0 24px 60px -12px light-dark(transparent, rgba(0, 0, 0, 0.65));
 }
 body[data-v="admin"] .modal--wide {
   width: min(920px, 94vw);
@@ -3247,7 +3241,7 @@ body[data-v="login"] .sheet {
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid color-mix(in oklch, var(--line) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line) 88%, transparent);
   background: light-dark(rgba(255, 255, 255, 0.94), rgba(18, 22, 36, 0.92));
   box-shadow: 0 6px 18px -10px light-dark(rgba(15, 23, 42, 0.24), rgba(0, 0, 0, 0.65));
 }
@@ -3281,7 +3275,7 @@ body[data-v="login"] .sheet {
   align-items: center;
   text-align: center;
   padding: 26px 28px 24px;
-  border: 1px solid light-dark(color-mix(in oklch, var(--line) 82%, var(--accent) 18%), rgba(232, 173, 60, 0.22));
+  border: 1px solid light-dark(color-mix(in oklab, var(--line) 82%, var(--accent) 18%), rgba(232, 173, 60, 0.22));
   border-radius: 20px;
   /* Fond peint Houdini paint(fleck) étendu à toute la zone de connexion */
   --fleck-seed: 123456;
@@ -3431,7 +3425,7 @@ body[data-v="login"] .sheet {
   margin: 0;
   max-width: 34ch;
   font: 500 13.4px/1.5 var(--sans);
-  color: light-dark(#111622, color-mix(in oklch, var(--ink) 80%, transparent));
+  color: light-dark(#111622, color-mix(in oklab, var(--ink) 80%, transparent));
   text-wrap: balance;
 }
 .login-tabs {
@@ -3530,7 +3524,7 @@ body[data-v="login"] .sheet {
   height: 46px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(180deg, color-mix(in oklch, var(--accent) 92%, #fff 8%) 0%, var(--accent) 100%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 92%, #fff 8%) 0%, var(--accent) 100%);
   color: var(--on-accent);
   font: 600 14.5px/1 var(--sans);
   cursor: pointer;
@@ -3635,7 +3629,7 @@ body[data-v="login"] .sheet {
   font: 600 10.5px/1 "DM Mono", ui-monospace, monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: light-dark(rgba(11, 14, 23, 0.72), color-mix(in oklch, var(--ink) 68%, transparent));
+  color: light-dark(rgba(11, 14, 23, 0.72), color-mix(in oklab, var(--ink) 68%, transparent));
 }
 .login-sep::before,
 .login-sep::after {
@@ -4252,7 +4246,7 @@ input[type="reset"],
    plus sombre, enfoncement au clic), à la Brilliant ; rien n'est ajouté,
    les mêmes éléments changent de matière. */
 .tabs {
-  background: light-dark(color-mix(in oklch, var(--bg) 30%, var(--surface)), color-mix(in srgb, var(--surface) 78%, transparent));
+  background: light-dark(color-mix(in oklab, var(--bg) 30%, var(--surface)), color-mix(in srgb, var(--surface) 78%, transparent));
   border-color: light-dark(color-mix(in srgb, var(--line) 92%, var(--ink) 8%), color-mix(in srgb, var(--line) 70%, var(--tab-c) 30%));
   box-shadow:
     var(--engrave-shadow),

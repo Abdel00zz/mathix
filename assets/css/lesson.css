@@ -12,7 +12,8 @@
 @supports (interpolate-size: allow-keywords) {
   #les details { interpolate-size: allow-keywords; }
   #les details::details-content {
-    transition: opacity 220ms var(--ease-spring), content-visibility 220ms allow-discrete;
+    transition: opacity 220ms var(--ease-spring), content-visibility 220ms;
+    transition-behavior: allow-discrete;
     opacity: 0;
   }
   #les details[open]::details-content { opacity: 1; }
@@ -177,7 +178,7 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   transition: color 260ms ease;
 }
 #les:is([data-stage="exploration"], [data-stage="pratique"]) #les-pct {
-  color: color-mix(in oklch, var(--ink) 78%, var(--accent));
+  color: color-mix(in oklab, var(--ink) 78%, var(--accent));
 }
 #les[data-stage="consolide"] #les-pct {
   color: var(--accent);
@@ -233,8 +234,9 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   transition:
     opacity 170ms var(--ease-notion),
     transform 190ms var(--ease-notion),
-    overlay 190ms allow-discrete,
-    display 190ms allow-discrete;
+    overlay 190ms,
+    display 190ms;
+  transition-behavior: allow-discrete;
 }
 #les-menu,
 #exo-menu { width: min(296px, calc(100vw - 28px)); padding: 10px; }
@@ -585,10 +587,7 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   border-top-color: light-dark(#27272a, rgba(255, 255, 255, 0.38));
   background: light-dark(#09090b, #050508);
   color: #f4f4f6;
-  box-shadow: light-dark(
-    0 10px 26px -18px rgba(0, 0, 0, 0.48),
-    0 14px 32px -14px rgba(0, 0, 0, 0.92)
-  );
+  box-shadow: 0 10px 26px -18px light-dark(rgba(0, 0, 0, 0.48), transparent), 0 14px 32px -14px light-dark(transparent, rgba(0, 0, 0, 0.92));
   transition:
     transform 180ms var(--ease-notion),
     border-color 180ms ease,
@@ -598,10 +597,7 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   transform: translateY(-1px);
   border-color: light-dark(#3f3f46, rgba(255, 255, 255, 0.44));
   border-top-color: light-dark(#52525b, rgba(255, 255, 255, 0.58));
-  box-shadow: light-dark(
-    0 14px 30px -18px rgba(0, 0, 0, 0.56),
-    0 18px 36px -14px rgba(0, 0, 0, 0.96)
-  );
+  box-shadow: 0 14px 30px -18px light-dark(rgba(0, 0, 0, 0.56), transparent), 0 18px 36px -14px light-dark(transparent, rgba(0, 0, 0, 0.96));
 }
 #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) > .bx {
   position: relative;
@@ -655,8 +651,8 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   font: 400 1.005rem/1.82 var(--font-inter);
   letter-spacing: -0.004em;
   color: light-dark(
-    color-mix(in oklch, var(--ink) 95%, #0f172a 5%),
-    color-mix(in oklch, var(--ink) 92%, #ffffff 8%)
+    color-mix(in oklab, var(--ink) 95%, #0f172a 5%),
+    color-mix(in oklab, var(--ink) 92%, #ffffff 8%)
   );
   text-rendering: optimizeLegibility;
   font-kerning: normal;
@@ -673,8 +669,8 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: light-dark(
-    color-mix(in oklch, var(--accent) 28%, transparent),
-    color-mix(in oklch, var(--accent) 42%, transparent)
+    color-mix(in oklab, var(--accent) 28%, transparent),
+    color-mix(in oklab, var(--accent) 42%, transparent)
   );
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
@@ -703,8 +699,8 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   height: 1px;
   background: linear-gradient(
     90deg,
-    color-mix(in oklch, var(--accent) 32%, transparent) 0%,
-    color-mix(in oklch, var(--sy-gold) 28%, transparent) 55%,
+    color-mix(in oklab, var(--accent) 32%, transparent) 0%,
+    color-mix(in oklab, var(--sy-gold) 28%, transparent) 55%,
     transparent 100%
   );
   pointer-events: none;
@@ -784,7 +780,7 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
 }
 #les details.blk:is(.is-socratic, .is-reveal) > summary:hover .blk-q {
-  background: color-mix(in oklch, var(--accent) 8%, transparent);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
   transform: translateY(-1px);
 }
 #les .soc-lead { font: 500 1em var(--qst-font, var(--display)); color: var(--ink); margin-inline-end: 0; }
@@ -821,20 +817,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 #les details.blk > .bx {
   /* Défaut : Pêche-Abricot éditorial fondu dans le papier ivoire / pin élevé (Méthode) */
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(255, 206, 154) 30%, var(--paper)),
-    color-mix(in oklch, rgb(245, 184, 120) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(255, 206, 154) 30%, var(--paper)),
+    color-mix(in oklab, rgb(245, 184, 120) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(255, 206, 154) 15%, var(--paper)),
-    color-mix(in oklch, rgb(245, 184, 120) 8%, var(--surface))
+    color-mix(in oklab, rgb(255, 206, 154) 15%, var(--paper)),
+    color-mix(in oklab, rgb(245, 184, 120) 8%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(224, 150, 84) 55%, var(--border)),
-    color-mix(in oklch, rgb(245, 192, 134) 34%, var(--border))
+    color-mix(in oklab, rgb(224, 150, 84) 55%, var(--border)),
+    color-mix(in oklab, rgb(245, 192, 134) 34%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(255, 206, 154) 76%, var(--paper)),
-    color-mix(in oklch, rgb(245, 184, 120) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(255, 206, 154) 76%, var(--paper)),
+    color-mix(in oklab, rgb(245, 184, 120) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#7c3a0f, #ffd9ad);
   --bx-dot: light-dark(rgba(146, 72, 18, 0.055), rgba(255, 214, 170, 0.06));
@@ -891,20 +887,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Définition / Vocabulaire / Notation / Convention : Menthe-Aqua papier */
 #les details.blk:is([data-t="definition"], [data-t="vocabulaire"], [data-t="notation"], [data-t="convention"]) > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(120, 218, 192) 26%, var(--paper)),
-    color-mix(in oklch, rgb(104, 210, 184) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(120, 218, 192) 26%, var(--paper)),
+    color-mix(in oklab, rgb(104, 210, 184) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(120, 218, 192) 13%, var(--paper)),
-    color-mix(in oklch, rgb(104, 210, 184) 7%, var(--surface))
+    color-mix(in oklab, rgb(120, 218, 192) 13%, var(--paper)),
+    color-mix(in oklab, rgb(104, 210, 184) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(64, 168, 144) 52%, var(--border)),
-    color-mix(in oklch, rgb(118, 224, 198) 36%, var(--border))
+    color-mix(in oklab, rgb(64, 168, 144) 52%, var(--border)),
+    color-mix(in oklab, rgb(118, 224, 198) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(122, 222, 198) 68%, var(--paper)),
-    color-mix(in oklch, rgb(104, 210, 184) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(122, 222, 198) 68%, var(--paper)),
+    color-mix(in oklab, rgb(104, 210, 184) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#0a5242, #9bf0da);
   --bx-dot: light-dark(rgba(10, 82, 66, 0.05), rgba(134, 233, 209, 0.065));
@@ -913,20 +909,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Théorème : Corail-Rose papier */
 #les details.blk[data-t="theorem"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(246, 166, 164) 27%, var(--paper)),
-    color-mix(in oklch, rgb(242, 144, 142) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(246, 166, 164) 27%, var(--paper)),
+    color-mix(in oklab, rgb(242, 144, 142) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(246, 166, 164) 13%, var(--paper)),
-    color-mix(in oklch, rgb(242, 144, 142) 7%, var(--surface))
+    color-mix(in oklab, rgb(246, 166, 164) 13%, var(--paper)),
+    color-mix(in oklab, rgb(242, 144, 142) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(206, 98, 96) 52%, var(--border)),
-    color-mix(in oklch, rgb(246, 168, 168) 36%, var(--border))
+    color-mix(in oklab, rgb(206, 98, 96) 52%, var(--border)),
+    color-mix(in oklab, rgb(246, 168, 168) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(248, 174, 172) 72%, var(--paper)),
-    color-mix(in oklch, rgb(242, 144, 142) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(248, 174, 172) 72%, var(--paper)),
+    color-mix(in oklab, rgb(242, 144, 142) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#7f1d1d, #ffc2c2);
   --bx-dot: light-dark(rgba(140, 30, 30, 0.05), rgba(255, 182, 182, 0.06));
@@ -935,20 +931,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Propriété : Bleu Ciel Glacier papier */
 #les details.blk[data-t="property"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(136, 208, 246) 26%, var(--paper)),
-    color-mix(in oklch, rgb(124, 198, 240) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(136, 208, 246) 26%, var(--paper)),
+    color-mix(in oklab, rgb(124, 198, 240) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(136, 208, 246) 13%, var(--paper)),
-    color-mix(in oklch, rgb(124, 198, 240) 7%, var(--surface))
+    color-mix(in oklab, rgb(136, 208, 246) 13%, var(--paper)),
+    color-mix(in oklab, rgb(124, 198, 240) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(62, 146, 196) 52%, var(--border)),
-    color-mix(in oklch, rgb(144, 214, 250) 36%, var(--border))
+    color-mix(in oklab, rgb(62, 146, 196) 52%, var(--border)),
+    color-mix(in oklab, rgb(144, 214, 250) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(146, 214, 248) 70%, var(--paper)),
-    color-mix(in oklch, rgb(124, 198, 240) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(146, 214, 248) 70%, var(--paper)),
+    color-mix(in oklab, rgb(124, 198, 240) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#0c4a6e, #a8e0fc);
   --bx-dot: light-dark(rgba(12, 74, 110, 0.05), rgba(152, 222, 252, 0.065));
@@ -957,20 +953,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Conséquence : Turquoise Lagon papier */
 #les details.blk[data-t="consequence"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(136, 226, 222) 26%, var(--paper)),
-    color-mix(in oklch, rgb(118, 218, 214) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(136, 226, 222) 26%, var(--paper)),
+    color-mix(in oklab, rgb(118, 218, 214) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(136, 226, 222) 13%, var(--paper)),
-    color-mix(in oklch, rgb(118, 218, 214) 7%, var(--surface))
+    color-mix(in oklab, rgb(136, 226, 222) 13%, var(--paper)),
+    color-mix(in oklab, rgb(118, 218, 214) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(42, 162, 156) 52%, var(--border)),
-    color-mix(in oklch, rgb(144, 232, 228) 36%, var(--border))
+    color-mix(in oklab, rgb(42, 162, 156) 52%, var(--border)),
+    color-mix(in oklab, rgb(144, 232, 228) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(144, 232, 228) 68%, var(--paper)),
-    color-mix(in oklch, rgb(118, 218, 214) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(144, 232, 228) 68%, var(--paper)),
+    color-mix(in oklab, rgb(118, 218, 214) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#115e59, #9ef0ec);
   --bx-dot: light-dark(rgba(17, 94, 89, 0.05), rgba(153, 240, 236, 0.065));
@@ -979,20 +975,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Proposition : Orchidée-Lilas Perle papier */
 #les details.blk[data-t="proposition"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(236, 192, 242) 28%, var(--paper)),
-    color-mix(in oklch, rgb(224, 168, 234) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(236, 192, 242) 28%, var(--paper)),
+    color-mix(in oklab, rgb(224, 168, 234) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(236, 192, 242) 14%, var(--paper)),
-    color-mix(in oklch, rgb(224, 168, 234) 7%, var(--surface))
+    color-mix(in oklab, rgb(236, 192, 242) 14%, var(--paper)),
+    color-mix(in oklab, rgb(224, 168, 234) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(186, 114, 198) 50%, var(--border)),
-    color-mix(in oklch, rgb(238, 194, 246) 36%, var(--border))
+    color-mix(in oklab, rgb(186, 114, 198) 50%, var(--border)),
+    color-mix(in oklab, rgb(238, 194, 246) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(242, 202, 246) 76%, var(--paper)),
-    color-mix(in oklch, rgb(224, 168, 234) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(242, 202, 246) 76%, var(--paper)),
+    color-mix(in oklab, rgb(224, 168, 234) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#701a75, #f5d0fa);
   --bx-dot: light-dark(rgba(124, 29, 133, 0.05), rgba(246, 208, 250, 0.06));
@@ -1001,20 +997,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Corollaire : Pervenche-Indigo papier */
 #les details.blk[data-t="corollary"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(188, 180, 248) 26%, var(--paper)),
-    color-mix(in oklch, rgb(176, 168, 244) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(188, 180, 248) 26%, var(--paper)),
+    color-mix(in oklab, rgb(176, 168, 244) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(188, 180, 248) 13%, var(--paper)),
-    color-mix(in oklch, rgb(176, 168, 244) 7%, var(--surface))
+    color-mix(in oklab, rgb(188, 180, 248) 13%, var(--paper)),
+    color-mix(in oklab, rgb(176, 168, 244) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(110, 100, 206) 50%, var(--border)),
-    color-mix(in oklch, rgb(196, 188, 252) 36%, var(--border))
+    color-mix(in oklab, rgb(110, 100, 206) 50%, var(--border)),
+    color-mix(in oklab, rgb(196, 188, 252) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(198, 190, 252) 72%, var(--paper)),
-    color-mix(in oklch, rgb(176, 168, 244) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(198, 190, 252) 72%, var(--paper)),
+    color-mix(in oklab, rgb(176, 168, 244) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#312e81, #cfc8ff);
   --bx-dot: light-dark(rgba(55, 48, 163, 0.05), rgba(206, 198, 255, 0.065));
@@ -1023,20 +1019,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Lemme : Sable Champagne papier */
 #les details.blk[data-t="lemma"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(238, 214, 148) 28%, var(--paper)),
-    color-mix(in oklch, rgb(228, 198, 120) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(238, 214, 148) 28%, var(--paper)),
+    color-mix(in oklab, rgb(228, 198, 120) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(238, 214, 148) 14%, var(--paper)),
-    color-mix(in oklch, rgb(228, 198, 120) 7%, var(--surface))
+    color-mix(in oklab, rgb(238, 214, 148) 14%, var(--paper)),
+    color-mix(in oklab, rgb(228, 198, 120) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(186, 146, 56) 52%, var(--border)),
-    color-mix(in oklch, rgb(238, 214, 148) 36%, var(--border))
+    color-mix(in oklab, rgb(186, 146, 56) 52%, var(--border)),
+    color-mix(in oklab, rgb(238, 214, 148) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(242, 222, 162) 74%, var(--paper)),
-    color-mix(in oklch, rgb(228, 198, 120) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(242, 222, 162) 74%, var(--paper)),
+    color-mix(in oklab, rgb(228, 198, 120) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#6c3e12, #f5e2a8);
   --bx-dot: light-dark(rgba(124, 72, 18, 0.05), rgba(245, 226, 168, 0.06));
@@ -1045,20 +1041,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Technique : Pistache Tilleul papier */
 #les details.blk[data-t="technique"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(194, 230, 154) 26%, var(--paper)),
-    color-mix(in oklch, rgb(176, 218, 132) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(194, 230, 154) 26%, var(--paper)),
+    color-mix(in oklab, rgb(176, 218, 132) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(194, 230, 154) 13%, var(--paper)),
-    color-mix(in oklch, rgb(176, 218, 132) 7%, var(--surface))
+    color-mix(in oklab, rgb(194, 230, 154) 13%, var(--paper)),
+    color-mix(in oklab, rgb(176, 218, 132) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(104, 154, 46) 50%, var(--border)),
-    color-mix(in oklch, rgb(198, 232, 160) 36%, var(--border))
+    color-mix(in oklab, rgb(104, 154, 46) 50%, var(--border)),
+    color-mix(in oklab, rgb(198, 232, 160) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(204, 236, 168) 72%, var(--paper)),
-    color-mix(in oklch, rgb(176, 218, 132) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(204, 236, 168) 72%, var(--paper)),
+    color-mix(in oklab, rgb(176, 218, 132) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#365314, #d2f0ad);
   --bx-dot: light-dark(rgba(63, 98, 18, 0.05), rgba(210, 240, 173, 0.06));
@@ -1067,20 +1063,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Stratégie : Bois de Rose / Pétale papier */
 #les details.blk[data-t="strategy"] > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(242, 190, 212) 28%, var(--paper)),
-    color-mix(in oklch, rgb(236, 166, 196) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(242, 190, 212) 28%, var(--paper)),
+    color-mix(in oklab, rgb(236, 166, 196) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(242, 190, 212) 14%, var(--paper)),
-    color-mix(in oklch, rgb(236, 166, 196) 7%, var(--surface))
+    color-mix(in oklab, rgb(242, 190, 212) 14%, var(--paper)),
+    color-mix(in oklab, rgb(236, 166, 196) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(198, 76, 128) 48%, var(--border)),
-    color-mix(in oklch, rgb(244, 194, 216) 36%, var(--border))
+    color-mix(in oklab, rgb(198, 76, 128) 48%, var(--border)),
+    color-mix(in oklab, rgb(244, 194, 216) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(246, 200, 220) 74%, var(--paper)),
-    color-mix(in oklch, rgb(236, 166, 196) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(246, 200, 220) 74%, var(--paper)),
+    color-mix(in oklab, rgb(236, 166, 196) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#831843, #f8cde0);
   --bx-dot: light-dark(rgba(157, 23, 77, 0.05), rgba(248, 205, 224, 0.06));
@@ -1089,20 +1085,20 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* Rappel / Astuce : Miel Ambré papier */
 #les details.blk:is([data-t="rappel"], [data-t="recall"], [data-t="tip"]) > .bx {
   --bx-bg: light-dark(
-    color-mix(in oklch, rgb(248, 212, 134) 28%, var(--paper)),
-    color-mix(in oklch, rgb(240, 194, 102) 15%, var(--surface-elevated))
+    color-mix(in oklab, rgb(248, 212, 134) 28%, var(--paper)),
+    color-mix(in oklab, rgb(240, 194, 102) 15%, var(--surface-elevated))
   );
   --bx-bg2: light-dark(
-    color-mix(in oklch, rgb(248, 212, 134) 14%, var(--paper)),
-    color-mix(in oklch, rgb(240, 194, 102) 7%, var(--surface))
+    color-mix(in oklab, rgb(248, 212, 134) 14%, var(--paper)),
+    color-mix(in oklab, rgb(240, 194, 102) 7%, var(--surface))
   );
   --bx-border: light-dark(
-    color-mix(in oklch, rgb(206, 134, 28) 52%, var(--border)),
-    color-mix(in oklch, rgb(248, 214, 138) 36%, var(--border))
+    color-mix(in oklab, rgb(206, 134, 28) 52%, var(--border)),
+    color-mix(in oklab, rgb(248, 214, 138) 36%, var(--border))
   );
   --bx-badge-bg: light-dark(
-    color-mix(in oklch, rgb(250, 218, 146) 74%, var(--paper)),
-    color-mix(in oklch, rgb(240, 194, 102) 24%, var(--surface-elevated))
+    color-mix(in oklab, rgb(250, 218, 146) 74%, var(--paper)),
+    color-mix(in oklab, rgb(240, 194, 102) 24%, var(--surface-elevated))
   );
   --bx-badge-ink: light-dark(#8a3c0e, #fce09e);
   --bx-dot: light-dark(rgba(158, 72, 14, 0.05), rgba(252, 224, 158, 0.06));
@@ -1342,7 +1338,7 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   padding: 0.34rem 0.9rem;
   border: 1px solid color-mix(in srgb, var(--ink) 32%, var(--border));
   border-radius: 8px;
-  background: light-dark(var(--ink), color-mix(in oklch, var(--ink) 16%, var(--surface-elevated)));
+  background: light-dark(var(--ink), color-mix(in oklab, var(--ink) 16%, var(--surface-elevated)));
   color: light-dark(var(--paper), var(--ink));
   font: 700 0.68rem/1.2 var(--sans);
   letter-spacing: 0.12em;
@@ -2323,4 +2319,21 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
    la barre du haut et les menus restent à leur taille. */
 #les > :not(.top):not([popover]) {
   zoom: var(--les-zoom, 1);
+}
+
+/* ── Correctifs d'accessibilité et de rendu (audit Modern Web) ───────────── */
+/* La 1re zone est au-dessus de la ligne de flottaison : rendue tout de suite. */
+#les .ls-zone:not(.ls-zone ~ .ls-zone) { content-visibility: visible; }
+/* Menus : état fermé explicite, pour que la sortie s'anime aussi. */
+:is(#les-menu, #toc, #exo-menu) { opacity: 0; transform: translateY(-6px) scale(0.975); }
+/* Bouton « haut de page » : invisible = hors du parcours clavier ; côté logique (RTL). */
+#les .les-top-fab {
+  right: auto;
+  inset-inline-end: max(18px, env(safe-area-inset-right, 0px));
+  visibility: hidden;
+  transition: opacity 200ms ease, transform 220ms var(--ease-spring), background-color 160ms ease, color 160ms ease, border-color 160ms ease, visibility 0s linear 220ms;
+}
+#les .les-top-fab.is-visible { visibility: visible; transition-delay: 0s; }
+@media (max-width: 720px) {
+  #les .les-top-fab { inset-inline-end: auto; }
 }
