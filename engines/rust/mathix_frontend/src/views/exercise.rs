@@ -978,7 +978,7 @@ pub fn render_exercise_detail(
     };
 
     let pts_html = match exercise["points"].as_f64() {
-        Some(p) if p > 0.0 => format!(r##"<span class="exo-pts-tag">{} pts</span>"##, p),
+        Some(p) if p > 0.0 => format!(r##"<span class="exo-pts-tag">{} pts</span>"##, p.to_string().replace('.', ",")),
         _ => String::new(),
     };
 
@@ -1045,6 +1045,21 @@ pub fn render_exercise_detail(
         sheet_done = if done { " done" } else { "" },
         val_lbl = validate_label(ev_code, is_ar),
     )
+}
+
+/// Titre du sujet en tête de document : « Examen National 2025 — Session Normale ».
+fn exam_doc_title(exam: &Value, clean_title: &str, is_ar: bool) -> String {
+    let year = exam["year"].as_u64();
+    let session = exam["session"].as_str().map(str::trim).filter(|s| !s.is_empty());
+    let national = exam["type"].as_str().map_or(true, |t| t == "national");
+    match (year, session) {
+        (Some(y), Some(sess)) if national && !is_ar => {
+            let sess = sess.strip_prefix("session ").or_else(|| sess.strip_prefix("Session ")).unwrap_or(sess);
+            let sess = sess.split_whitespace().map(capitalize_first).collect::<Vec<_>>().join(" ");
+            format!("Examen National {y} — Session {sess}")
+        }
+        _ => clean_title.to_string(),
+    }
 }
 
 pub fn render_exam_detail(
@@ -1144,6 +1159,7 @@ pub fn render_exam_detail(
     let pct = (ratio * 100.0).round() as u64;
 
     let mut sheets_html = String::new();
+    let mut eval_chips = String::new();
     for (i, ex) in exercises.iter().enumerate() {
         if theme.is_some() && i != cur_idx {
             continue;
@@ -1154,7 +1170,7 @@ pub fn render_exam_detail(
         let done = ev_code.is_some();
         let ex_num = ex["number"].as_u64().unwrap_or((i + 1) as u64);
         let diff_html = render_difficulty_stars(ex["difficulty"].as_str(), None, None);
-        let pts_html = ex["points"].as_f64().filter(|&p| p > 0.0).map(|p| format!(r##"<span class="exo-pts-tag">{p} pts</span>"##)).unwrap_or_default();
+        let pts_html = ex["points"].as_f64().filter(|&p| p > 0.0).map(|p| format!(r##"<span class="exo-pts-tag">{} pts</span>"##, p.to_string().replace('.', ","))).unwrap_or_default();
 
         let ctx_raw = ex["context"].as_str().unwrap_or("");
         let ctx_media = &ex["media"];
@@ -1190,21 +1206,7 @@ pub fn render_exam_detail(
             "Validez pour enregistrer votre progression.".into()
         };
 
-        // Mode thème : on enchaîne par les flèches et la liste du thème, pas par le pied de page.
-        let next_btn = if theme.is_some() {
-            String::new()
-        } else if i + 1 < exercises.len() {
-            format!(
-                r##"<button type="button" class="exo-pass" {} data-ex-i="{}">Exercice suivant</button>"##,
-                data_action(Action::ExamJump),
-                i + 1
-            )
-        } else {
-            String::new()
-        };
-
-
-        sheets_html.push_str(&format!(
+        let sheet_html = format!(
             r##"<section class="exo-sheet{done_cls}" id="exo-sheet-{i}" data-i="{i}">
               <header class="exo-sheet-head">
                 <div class="exo-sheet-head__l">
@@ -1220,31 +1222,77 @@ pub fn render_exam_detail(
               </header>
               {ctx_html}
               <ol class="exo-parts">{parts_html}</ol>
-            </section>
+            </section>"##,
+            done_cls = if done { " done" } else { "" },
+            ti = if theme.is_some() { r##" tabindex="-1""## } else { "" },
+        );
+
+        // Épreuve complète : un seul document continu ; l'auto-évaluation est
+        // regroupée en fin de sujet (voir plus bas), sans pied entre les exercices.
+        if theme.is_none() {
+            sheets_html.push_str(&sheet_html);
+            let (st_lbl, st_cls) = match ev_code {
+                Some(code) => {
+                    let (l, c) = eval_label(code);
+                    (format!("✓ {l}"), format!(" is-done is-{c}"))
+                }
+                None => (if is_ar { "للتقييم".to_string() } else { "À évaluer".to_string() }, String::new()),
+            };
+            eval_chips.push_str(&format!(
+                r##"<button type="button" class="exam-eval-chip{st_cls}" {act} data-eval-idx="{i}" aria-pressed="{done}">
+                  <span class="exam-eval-chip__n">{lbl} {ex_num}</span><span class="exam-eval-chip__s">{st_lbl}</span>
+                </button>"##,
+                act = data_action(Action::ExoOpenEval),
+                lbl = if is_ar { "تمرين" } else { "Exercice" },
+            ));
+            continue;
+        }
+
+        sheets_html.push_str(&sheet_html);
+        sheets_html.push_str(&format!(
+            r##"
             <footer class="exo-foot no-print">
               <span class="exo-foot-status">{foot_status}</span>
               <div class="exo-foot-acts">
                 <button type="button" class="exo-val" {act_eval} data-eval-idx="{i}" aria-pressed="{done}">{val_lbl}</button>
-                {next_btn}
               </div>
             </footer>"##,
             act_eval = data_action(Action::ExoOpenEval),
-            done_cls = if done { " done" } else { "" },
-            ti = if i == 0 || theme.is_some() { r##" tabindex="-1""## } else { "" },
             val_lbl = validate_label(ev_code, is_ar),
         ));
     }
+    if theme.is_none() {
+        let doc_title = exam_doc_title(exam, &clean_title, is_ar);
+        let (foot_t, foot_s) = if is_ar {
+            ("التقييم الذاتي", format!("{done_count}/{total} تمارين مقيّمة"))
+        } else {
+            ("Auto-évaluation", {
+                let pl = if total > 1 { "s" } else { "" };
+                format!("{done_count}/{total} exercice{pl} évalué{pl}")
+            })
+        };
+        sheets_html = format!(
+            r##"<article class="exam-paper" aria-labelledby="exam-doc-title">
+              <header class="exam-doc-head">
+                <h2 class="exam-doc-title" id="exam-doc-title" tabindex="-1">{title}</h2>
+              </header>
+              {sheets_html}
+            </article>
+            <footer class="exam-eval no-print" aria-label="{foot_t}">
+              <div class="exam-eval__hd"><strong>{foot_t}</strong><span>{foot_s}</span></div>
+              <div class="exam-eval__chips">{eval_chips}</div>
+            </footer>"##,
+            title = esc(&doc_title),
+        );
+    }
 
     let back_tab = if is_olympiad { "olympiades" } else { "examens" };
-    let prev_dis = if cur_idx == 0 { " disabled" } else { "" };
-    let next_dis = if cur_idx + 1 >= total { " disabled" } else { "" };
     let backdrop = if st.switcher_open {
         format!(r##"<div class="exo-pop-backdrop no-print" {} aria-hidden="true"></div>"##, data_action(Action::ExoSwitcherClose))
     } else {
         String::new()
     };
 
-    let act_exam_jump = data_action(Action::ExamJump);
     let act_sw_tog = data_action(Action::ExoSwitcherToggle);
     let act_sw_close = data_action(Action::ExoSwitcherClose);
     let back_aria = if is_ar { "العودة إلى الامتحانات" } else { "Retour aux examens" };
@@ -1344,23 +1392,12 @@ pub fn render_exam_detail(
             render_exo_progress_bar(tpct, &prog),
         )
     } else {
-        let nav = format!(
-            r##"<nav class="exo-top-nav" aria-label="Exercices de l’épreuve" {nav_p}>
-                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{prev_i}" aria-label="Exercice précédent"{prev_dis}>{ico_prev}</button>
-                <button type="button" class="exo-top-pos" id="exo-switcher-btn" {act_sw_tog} aria-expanded="{sw_open}" aria-controls="exo-switcher-pop" title="{list_tip}">
-                  <span class="exo-top-idx">{cur_num}</span><span class="exo-top-tot">/{total}</span>
-                </button>
-                <button type="button" class="ib exo-top-arrow" {act_exam_jump} data-ex-i="{next_i}" aria-label="Exercice suivant"{next_dis}>{ico_next}</button>
-              </nav>"##,
-            prev_i = cur_idx.saturating_sub(1),
-            next_i = (cur_idx + 1).min(total - 1),
-            cur_num = cur_idx + 1,
-            nav_p = nav_progress_attr(st, path, cur_idx + 1, total),
-        );
+        // Épreuve complète : document continu, ni titre ni navigation dans la barre
+        // (le titre est en tête de la feuille, la liste sert de sommaire).
         (
-            clean_title.clone(),
+            String::new(),
             format!(r##"<span class="exo-top-chrono" aria-live="off">{dur_h}<span id="tm">{}</span></span>"##, fmt_time(st.elapsed_sec)),
-            nav,
+            String::new(),
             esc(&clean_title),
             format!("{done_count}/{total}"),
             pop_items.clone(),
@@ -1376,7 +1413,7 @@ pub fn render_exam_detail(
           <header class="top no-print">
             <div class="exo-top-l">
               <a class="ib" href="#/eleve/{cid}?tab={back_tab}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
-              <span class="top-meta">{top_esc}</span>
+              {top_meta}
             </div>
             {nav_html}
             <span class="cnt">
@@ -1404,7 +1441,7 @@ pub fn render_exam_detail(
         t_esc = esc(&clean_title),
         cid = esc_attr(class_id),
         ico_back = icon("chevron-left", 18, ""),
-        top_esc = esc(&top_title),
+        top_meta = if top_title.is_empty() { String::new() } else { format!(r##"<span class="top-meta">{}</span>"##, esc(&top_title)) },
         ico_list = icon("list", 17, ""),
         ico_more = icon("more-vertical", 17, ""),
         ico_x = icon("xmark", 15, ""),
@@ -1670,9 +1707,32 @@ mod tests {
         assert!(!html.contains("exo-done-chip"), "top Valide badge should not be rendered");
         assert!(!html.contains("exo-sheet-print"), "print lives in the options menu only");
         assert!(html.contains(r#"class="exo-sheet-head__r">"#), "right-hand header slot holds the difficulty");
-        let first_end = html.find("</section>").expect("sheet end");
-        let first_foot = html.find(r#"<footer class="exo-foot"#).expect("foot");
-        assert!(first_end < first_foot, "validation sits below the sheet frame, not inside it");
+        // Épreuve complète : un seul document, titre en tête, ni navigation ni pied entre exercices.
+        assert!(html.contains(r#"<article class="exam-paper""#), "the whole exam is one document");
+        assert!(!html.contains("exo-top-nav"), "no exercise-to-exercise navigation in the bar");
+        assert!(!html.contains(r#"<footer class="exo-foot"#), "no validation footer between exercises");
+        assert!(!html.contains(r#"class="top-meta""#), "the title is not in the bar");
+        let paper_end = html.find("</article>").expect("paper end");
+        let eval = html.find(r#"<footer class="exam-eval"#).expect("grouped self-evaluation");
+        assert!(paper_end < eval, "self-evaluation sits after the document");
+    }
+
+    #[test]
+    fn exam_document_title_names_year_and_session() {
+        let mk = |session: &str| json!({ "type": "national", "year": 2025, "session": session, "title": "x" });
+        assert_eq!(super::exam_doc_title(&mk("normale"), "x", false), "Examen National 2025 — Session Normale");
+        assert_eq!(super::exam_doc_title(&mk("rattrapage"), "x", false), "Examen National 2025 — Session Rattrapage");
+        assert_eq!(super::exam_doc_title(&mk("normale 1"), "x", false), "Examen National 2025 — Session Normale 1");
+        let olymp = json!({ "type": "olympiade", "year": 2024, "session": "finale" });
+        assert_eq!(super::exam_doc_title(&olymp, "Olympiades 2024", false), "Olympiades 2024");
+        let exam = json!({
+            "id": "nat-2025-r", "type": "national", "year": 2025, "session": "rattrapage",
+            "title": "Examen National 2025 — Session Rattrapage",
+            "exercises": [{ "id": "e1", "number": 1, "points": 3.5, "questions": [{ "id": "q", "content": "Calculer.", "points": 0.5 }] }]
+        });
+        let html = super::render_exam_detail("2bac", "data/2bac/examen/x.json", &exam, &ExerciseState::default(), &Store::new(), false, "", None);
+        assert!(html.contains(r#"id="exam-doc-title" tabindex="-1">Examen National 2025 — Session Rattrapage</h2>"#), "{html}");
+        assert!(html.contains("3,5 pts"), "French decimal comma in the exercise total");
     }
 
     fn theme_exam_fixture() -> (Value, Vec<crate::views::dashboard::ThemeExercise>) {

@@ -4675,3 +4675,190 @@ body[data-v="quiz"] {
 }
 #exo .exo-bnav__dot:focus-visible { outline-color: var(--pl-cyan); }
 #exo .exo-bnav__pos.is-done .exo-bnav__idx { color: var(--pl-mint-ink); }
+
+/* ── v27 : épreuve complète = un seul document ──────────────────────────────
+   Les exercices du sujet sont des sections d'une même feuille (.exam-paper) :
+   le papier, le bord et l'ombre passent au conteneur, les sections sont
+   séparées par un filet. Le titre du sujet (« Examen National 2025 — Session
+   Normale ») est en tête de feuille, centré, en rouge, comme un devoir ;
+   la barre ne porte plus ni titre ni navigation entre exercices.
+   L'auto-évaluation est regroupée en fin de sujet. */
+@media screen {
+  #exo#exo .exam-paper {
+    --sy-sheet: light-dark(#ffffff, var(--surface));
+    --sy-grid: light-dark(rgba(15, 23, 42, 0.042), rgba(255, 255, 255, 0.052));
+    --u: 24px;
+    --exam-red: light-dark(#b42318, #ff8f85);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: min(100%, var(--exo-max, 920px));
+    margin: 0.75rem auto 0;
+    background-color: var(--sy-sheet);
+    background-image:
+      linear-gradient(90deg, var(--sy-grid) 1px, transparent 1px),
+      linear-gradient(var(--sy-grid) 1px, transparent 1px);
+    background-size: var(--u) var(--u);
+    border: 1px solid light-dark(#e5e7eb, var(--sy-line));
+    border-radius: 6px;
+    box-shadow:
+      0 2px 10px light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.35)),
+      0 16px 36px -20px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.55));
+  }
+  #exo#exo[data-paper="plain"] .exam-paper {
+    --sy-sheet: light-dark(#fffefb, var(--surface));
+    background-image: none;
+  }
+  #exo#exo .exam-paper > .exo-sheet {
+    max-width: none;
+    margin: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* Filet entre deux exercices, en retrait des bords de la feuille. */
+  #exo#exo .exam-paper > .exo-sheet + .exo-sheet::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: clamp(1.15rem, 6%, 3.1rem);
+    border-top: 1px solid var(--tx-rule);
+    pointer-events: none;
+  }
+
+  /* — Titre du sujet — */
+  #exo#exo .exam-doc-head {
+    padding: clamp(1.7rem, 4.2vw, 2.7rem) clamp(1rem, 5vw, 3rem) 0;
+    text-align: center;
+  }
+  #exo#exo .exam-doc-title {
+    margin: 0;
+    color: var(--exam-red);
+    font: 600 clamp(1.16rem, 1rem + 0.85vw, 1.5rem)/1.28 var(--f-serif);
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+  }
+  #exo#exo .exam-doc-title::after {
+    content: "";
+    display: block;
+    width: 4.25rem;
+    height: 3px;
+    margin: 0.75rem auto 0;
+    border-block: 1px solid color-mix(in srgb, var(--exam-red) 55%, transparent);
+  }
+  #exo#exo .exam-doc-title:focus { outline: none; }
+  #exo#exo .exam-paper > .exam-doc-head + .exo-sheet { padding-top: clamp(1.2rem, 3vw, 1.8rem); }
+
+  /* — Auto-évaluation regroupée en fin de sujet — */
+  #exo#exo .exam-eval {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    width: 100%;
+    max-width: min(100%, var(--exo-max, 920px));
+    margin: 1rem auto 3rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--sy-line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  #exo#exo .exam-eval__hd {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-inline-end: auto;
+  }
+  #exo#exo .exam-eval__hd strong { font: 600 0.9rem/1.2 var(--f-text); color: var(--sy-ink); }
+  #exo#exo .exam-eval__hd span { font: 500 0.72rem/1.2 var(--mono); color: var(--sy-ink-2); }
+  #exo#exo .exam-eval__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  #exo#exo .exam-eval-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    min-width: 7.2rem;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--sy-line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sy-ink);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  #exo#exo .exam-eval-chip__n { font: 600 0.8rem/1.1 var(--f-text); }
+  #exo#exo .exam-eval-chip__s { font: 500 0.7rem/1.15 var(--f-text); color: var(--sy-ink-2); }
+  #exo#exo .exam-eval-chip:hover {
+    border-color: color-mix(in srgb, var(--sy-blue) 45%, var(--sy-line));
+    background: color-mix(in srgb, var(--sy-blue) 4%, transparent);
+  }
+  #exo#exo .exam-eval-chip:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--sy-blue) 60%, transparent);
+    outline-offset: 2px;
+  }
+  #exo#exo .exam-eval-chip.is-done {
+    border-color: color-mix(in srgb, var(--sy-green) 38%, var(--sy-line));
+    background: color-mix(in srgb, var(--sy-green) 6%, transparent);
+  }
+  #exo#exo .exam-eval-chip.is-done .exam-eval-chip__s { color: var(--sy-green); }
+
+  @media (max-width: 639px) {
+    #exo#exo .exam-paper { margin-top: 0.5rem; border-radius: 4px; }
+    #exo#exo .exam-eval { flex-direction: column; align-items: stretch; margin-bottom: 2rem; }
+    #exo#exo .exam-eval__chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #exo#exo .exam-eval-chip { min-width: 0; }
+  }
+}
+
+/* ── v27 : barème en chasse fixe (DM Mono), petit, droit, d'une seule voix ──
+   En-tête d'exercice « 3 pts » et barème des questions « 0,25 pt » partagent
+   la même fonte, la même encre secondaire et des chiffres tabulaires. */
+@media screen {
+  #exo#exo .exo-sheet > .exo-sheet-head .exo-pts-tag {
+    height: auto;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--tx-rule, var(--sy-line));
+    border-radius: 4px;
+    background: none;
+    color: var(--tx-ink-2, var(--sy-ink-2));
+    font: 500 0.72rem/1 var(--mono);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  #exo#exo .exo-sheet .exo-q-pts {
+    align-self: center;
+    font: 500 0.66rem/1 var(--mono);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    color: var(--tx-ink-2);
+    opacity: 0.9;
+  }
+  @container exo-sheet (max-width: 540px) {
+    #exo#exo .exo-sheet .exo-q-pts { font-size: 0.62rem; }
+    #exo#exo .exo-sheet .exo-q-pts--inline {
+      margin-inline-start: 0.4em;
+      font: 500 0.62rem/1 var(--mono);
+      font-style: normal;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      vertical-align: 0.08em;
+      color: var(--tx-ink-2);
+    }
+  }
+  @media (max-width: 639px) {
+    #exo#exo .exo-sheet > .exo-sheet-head .exo-pts-tag { font-size: 0.68rem; }
+  }
+}
+
+@media print {
+  #exo .exam-paper { border: 0; box-shadow: none; background: none; }
+  #exo .exam-doc-title { color: #b42318; text-align: center; }
+}
