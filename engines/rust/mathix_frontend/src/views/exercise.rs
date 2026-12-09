@@ -1047,18 +1047,20 @@ pub fn render_exercise_detail(
     )
 }
 
-/// Titre du sujet en tête de document : « Examen National 2025 — Session Normale ».
-fn exam_doc_title(exam: &Value, clean_title: &str, is_ar: bool) -> String {
+/// Titre du sujet en tête de document : « Examen National 2025 » puis, en
+/// sous-titre, la session (« Normale », « Rattrapage »…) et sa nature.
+fn exam_doc_title(exam: &Value, clean_title: &str, is_ar: bool) -> (String, Option<(String, &'static str)>) {
     let year = exam["year"].as_u64();
     let session = exam["session"].as_str().map(str::trim).filter(|s| !s.is_empty());
     let national = exam["type"].as_str().map_or(true, |t| t == "national");
     match (year, session) {
         (Some(y), Some(sess)) if national && !is_ar => {
             let sess = sess.strip_prefix("session ").or_else(|| sess.strip_prefix("Session ")).unwrap_or(sess);
+            let kind = if sess.to_lowercase().starts_with("rattrapage") { "rattrapage" } else { "normale" };
             let sess = sess.split_whitespace().map(capitalize_first).collect::<Vec<_>>().join(" ");
-            format!("Examen National {y} — Session {sess}")
+            (format!("Examen National {y}"), Some((sess, kind)))
         }
-        _ => clean_title.to_string(),
+        _ => (clean_title.to_string(), None),
     }
 }
 
@@ -1262,7 +1264,12 @@ pub fn render_exam_detail(
         ));
     }
     if theme.is_none() {
-        let doc_title = exam_doc_title(exam, &clean_title, is_ar);
+        let (doc_title, doc_sess) = exam_doc_title(exam, &clean_title, is_ar);
+        let sess_html = doc_sess
+            .map(|(word, kind)| {
+                format!(r##"<p class="exam-doc-sess" data-sess="{kind}">Session <span class="exam-doc-sess__w">{}</span></p>"##, esc(&word))
+            })
+            .unwrap_or_default();
         let (foot_t, foot_s) = if is_ar {
             ("التقييم الذاتي", format!("{done_count}/{total} تمارين مقيّمة"))
         } else {
@@ -1275,6 +1282,7 @@ pub fn render_exam_detail(
             r##"<article class="exam-paper" aria-labelledby="exam-doc-title">
               <header class="exam-doc-head">
                 <h2 class="exam-doc-title" id="exam-doc-title" tabindex="-1">{title}</h2>
+                {sess_html}
               </header>
               {sheets_html}
             </article>
@@ -1720,18 +1728,22 @@ mod tests {
     #[test]
     fn exam_document_title_names_year_and_session() {
         let mk = |session: &str| json!({ "type": "national", "year": 2025, "session": session, "title": "x" });
-        assert_eq!(super::exam_doc_title(&mk("normale"), "x", false), "Examen National 2025 — Session Normale");
-        assert_eq!(super::exam_doc_title(&mk("rattrapage"), "x", false), "Examen National 2025 — Session Rattrapage");
-        assert_eq!(super::exam_doc_title(&mk("normale 1"), "x", false), "Examen National 2025 — Session Normale 1");
+        let t = |s: &str| super::exam_doc_title(&mk(s), "x", false);
+        assert_eq!(t("normale"), ("Examen National 2025".into(), Some(("Normale".into(), "normale"))));
+        assert_eq!(t("rattrapage"), ("Examen National 2025".into(), Some(("Rattrapage".into(), "rattrapage"))));
+        assert_eq!(t("normale 1"), ("Examen National 2025".into(), Some(("Normale 1".into(), "normale"))));
         let olymp = json!({ "type": "olympiade", "year": 2024, "session": "finale" });
-        assert_eq!(super::exam_doc_title(&olymp, "Olympiades 2024", false), "Olympiades 2024");
+        assert_eq!(super::exam_doc_title(&olymp, "Olympiades 2024", false), ("Olympiades 2024".into(), None));
         let exam = json!({
             "id": "nat-2025-r", "type": "national", "year": 2025, "session": "rattrapage",
             "title": "Examen National 2025 — Session Rattrapage",
             "exercises": [{ "id": "e1", "number": 1, "points": 3.5, "questions": [{ "id": "q", "content": "Calculer.", "points": 0.5 }] }]
         });
         let html = super::render_exam_detail("2bac", "data/2bac/examen/x.json", &exam, &ExerciseState::default(), &Store::new(), false, "", None);
-        assert!(html.contains(r#"id="exam-doc-title" tabindex="-1">Examen National 2025 — Session Rattrapage</h2>"#), "{html}");
+        assert!(html.contains(r#"id="exam-doc-title" tabindex="-1">Examen National 2025</h2>"#), "{html}");
+        assert!(html.contains(r#"<p class="exam-doc-sess" data-sess="rattrapage">Session <span class="exam-doc-sess__w">Rattrapage</span></p>"#), "{html}");
+        let paper = &html[html.find(r#"<article class="exam-paper""#).expect("paper")..];
+        assert!(!paper.contains("Examen National 2025 —"), "no dash between title and session on the sheet");
         assert!(html.contains("3,5 pts"), "French decimal comma in the exercise total");
     }
 
