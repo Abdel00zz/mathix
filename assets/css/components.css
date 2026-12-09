@@ -1147,7 +1147,7 @@ body[data-has-sb="0"] .sb {
   padding: 6px 9px;
   margin-inline: 0;
   border-radius: 9px;
-  cursor: pointer;
+  cursor: default;
   transition:
     background-color 150ms ease,
     border-color 160ms ease,
@@ -1166,9 +1166,7 @@ body[data-has-sb="0"] .sb {
     animation: none;
   }
 }
-.stp:not(.l):hover {
-  background: var(--notion-wash);
-}
+
 .stp .tx { flex: 1; min-width: 0; }
 .stp b {
   display: block;
@@ -1246,7 +1244,6 @@ body[data-has-sb="0"] .sb {
   color: var(--muted);
   box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.1));
 }
-.stp:not(.l):hover .stp-btn,
 .stp-btn:hover {
   border-color: color-mix(in srgb, var(--accent) 70%, transparent);
   background:
@@ -1257,7 +1254,6 @@ body[data-has-sb="0"] .sb {
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 4px 12px -6px color-mix(in srgb, var(--accent) 60%, transparent);
 }
-.stp:not(.l):hover .stp-btn[data-cta="d"],
 .stp-btn[data-cta="d"]:hover {
   border-color: color-mix(in srgb, var(--ink) 30%, transparent);
   background:
@@ -1297,24 +1293,7 @@ body[data-has-sb="0"] .sb {
 .stp.l small {
   color: var(--muted);
 }
-.stp.l:hover {
-  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      transparent 0 7px,
-      color-mix(in srgb, var(--accent) 3.4%, transparent) 7px 8px
-    ),
-    color-mix(in srgb, var(--accent) 3%, transparent);
-  transform: translateX(2px);
-}
-.stp.l:hover b { color: var(--ink); }
-.stp.l:hover small { color: var(--accent); }
-.stp.l:hover .si.l {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-  color: var(--accent);
-  transform: rotate(-8deg) scale(1.06);
-}
+
 .stp-lock-tag {
   flex: none;
   height: 22px;
@@ -1330,17 +1309,12 @@ body[data-has-sb="0"] .sb {
   box-shadow: none;
   transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
 }
-.stp.l:hover .stp-lock-tag {
-  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
-  color: var(--accent);
-  background: var(--paper);
-}
+
 .stp-btn--acct {
   border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
   background: var(--paper);
   color: var(--accent);
 }
-.stp.l.stp--account:hover .stp-btn--acct,
 .stp-btn--acct:hover {
   background: var(--accent);
   border-color: var(--accent);
@@ -1425,19 +1399,7 @@ body[data-has-sb="0"] .sb {
   border-color: color-mix(in srgb, var(--ok) 36%, var(--line));
   color: var(--ok);
 }
-.stp:not(.l):hover .si.u {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-  transform: scale(1.05);
-  box-shadow: 0 5px 14px -5px color-mix(in srgb, var(--accent) 46%, transparent);
-}
-.stp:not(.l):hover .si.u.d {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: var(--on-accent);
-  box-shadow: 0 5px 14px -5px color-mix(in srgb, var(--ok) 46%, transparent);
-}
+
 .si.l {
   border: 1px dashed color-mix(in srgb, var(--muted) 42%, var(--line));
   background: var(--surface-recessed);
@@ -2920,9 +2882,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
     padding: 7px 8px;
     border-radius: 9px;
   }
-  .stp.l:hover {
-    transform: none;
-  }
+
   .si {
     width: 30px;
     height: 30px;
@@ -4046,7 +4006,6 @@ input[type="reset"],
   border-radius: 4px;
 }
 .si svg { width: 16px !important; height: 16px !important; }
-.stp:not(.l):hover .si.u { transform: none; box-shadow: none; }
 
 .stp-btn {
   position: relative;
@@ -4087,28 +4046,23 @@ input[type="reset"],
   background: transparent;
   color: var(--muted);
 }
-.stp:not(.l):hover .stp-btn,
 .stp-btn:hover {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
   transform: none;
 }
-.stp:not(.l):hover .stp-btn[data-cta="p"],
 .stp-btn[data-cta="p"]:hover {
   border-color: light-dark(#33415f, #ffffff);
   background: light-dark(#33415f, #ffffff);
   color: light-dark(#fbfaf6, #161b2c);
 }
-.stp:not(.l):hover .stp-btn[data-cta="d"],
 .stp-btn[data-cta="d"]:hover {
   border-color: color-mix(in srgb, var(--ink) 45%, var(--line));
   background: transparent;
   color: var(--ink);
 }
-.stp:not(.l):hover .stp-btn::after,
 .stp-btn:hover::after { transform: translateX(2px); opacity: 1; }
-:root[dir="rtl"] .stp:not(.l):hover .stp-btn::after,
 :root[dir="rtl"] .stp-btn:hover::after { transform: translateX(-2px); }
 .stp-btn:active { transform: translateY(0.5px); }
 .stp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -4224,7 +4178,7 @@ input[type="reset"],
 .ch[data-prog="done"] .rside > span { color: var(--pl-mint-ink); }
 
 /* Lignes d'étape : lavis lilas au survol, statut dans l'encre de la teinte. */
-.stp:not(.l):hover { background: var(--pl-wash); }
+
 .stp[data-state="p"] small { color: var(--pl-cyan-ink); }
 .stp[data-state="d"] small { color: var(--pl-mint-ink); }
 
@@ -4239,13 +4193,6 @@ input[type="reset"],
   border-color: light-dark(color-mix(in srgb, var(--k) 85%, var(--pl-on) 15%), color-mix(in srgb, var(--k) 38%, transparent));
   color: var(--k-ink);
 }
-.stp:not(.l):hover .si.u,
-.stp:not(.l):hover .si.u.d {
-  background: var(--k);
-  border-color: var(--k);
-  color: var(--pl-on);
-  box-shadow: none;
-}
 
 /* Boutons d'étape : sans flèche. */
 .stp-btn::after { content: none; display: none; }
@@ -4257,7 +4204,6 @@ input[type="reset"],
   color: var(--pl-cyan-ink);
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
-.stp:not(.l):hover .stp-btn,
 .stp-btn:hover {
   border-color: var(--pl-sky);
   background: var(--pl-sky);
@@ -4270,7 +4216,6 @@ input[type="reset"],
   color: var(--pl-on);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-.stp:not(.l):hover .stp-btn[data-cta="p"],
 .stp-btn[data-cta="p"]:hover {
   border-color: var(--pl-cyan);
   background: color-mix(in srgb, var(--pl-cyan) 82%, #ffffff);
@@ -4285,7 +4230,6 @@ input[type="reset"],
   background: transparent;
   color: var(--pl-mint-ink);
 }
-.stp:not(.l):hover .stp-btn[data-cta="d"],
 .stp-btn[data-cta="d"]:hover {
   border-color: var(--pl-mint);
   background: var(--pl-mint);
@@ -4354,7 +4298,6 @@ input[type="reset"],
 }
 .stp,
 .stp.l { border-radius: 10px; }
-.stp:not(.l):hover { background: var(--pl-wash); }
 
 /* Pictogrammes d'étape : pastilles arrondies, teinte de leur rôle. */
 .si { border-radius: 9px; }
@@ -4377,7 +4320,6 @@ input[type="reset"],
   box-shadow: 0 2px 0 color-mix(in srgb, var(--pl-cyan) 35%, transparent);
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
 }
-.stp:not(.l):hover .stp-btn,
 .stp-btn:hover {
   border-color: var(--pl-cyan);
   background: color-mix(in srgb, var(--pl-cyan) 14%, transparent);
@@ -4391,7 +4333,6 @@ input[type="reset"],
   color: var(--pl-cyan-on);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 0 color-mix(in srgb, var(--pl-cyan) 55%, #000000);
 }
-.stp:not(.l):hover .stp-btn[data-cta="p"],
 .stp-btn[data-cta="p"]:hover {
   border-color: var(--pl-cyan);
   background: color-mix(in srgb, var(--pl-cyan) 88%, #ffffff);
@@ -4405,7 +4346,6 @@ input[type="reset"],
   color: var(--pl-mint-ink);
   box-shadow: 0 2px 0 color-mix(in srgb, var(--pl-mint-ink) 25%, transparent);
 }
-.stp:not(.l):hover .stp-btn[data-cta="d"],
 .stp-btn[data-cta="d"]:hover {
   border-color: var(--pl-mint-ink);
   background: color-mix(in srgb, var(--pl-mint) 16%, transparent);
@@ -4424,4 +4364,69 @@ input[type="reset"],
   background: light-dark(color-mix(in srgb, var(--surface) 96%, transparent), color-mix(in srgb, var(--surface-recessed) 88%, transparent));
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
+}
+
+/* ── v30 : boutons d'étape vivants, le clic se fait sur le bouton seul ──────
+   La ligne n'imite plus un lien (curseur et survol neutres) : seul le bouton
+   réagit. Sa couleur dit la situation, sa jauge dit l'avancement :
+     à faire (Lire · Démarrer · Ouvrir) → trait cyan ;
+     en cours (Continuer · Améliorer)  → plein cyan, jauge claire = reste à faire ;
+     à réactiver (Réviser)              → ambre citron, rappel espacé dû ;
+     terminé (Relire · Refaire)         → trait menthe, jauge menthe discrète.
+   Au survol : léger soulèvement et flèche qui avance. */
+.stp-btn {
+  --pct: 0%;
+  gap: 0.35rem;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease, transform 140ms ease;
+}
+.stp-btn::after {
+  content: "→";
+  display: inline-block;
+  font: 500 0.82em/1 var(--sans);
+  opacity: 0;
+  transform: translateX(-4px);
+  margin-inline-end: -0.55em;
+  transition: transform 180ms ease, opacity 160ms ease, margin 180ms ease;
+}
+:root[dir="rtl"] .stp-btn::after { content: "←"; transform: translateX(4px); }
+.stp-btn:is(:hover, :focus-visible)::after { opacity: 1; transform: none; margin-inline-end: 0; }
+.stp-btn:hover { transform: translateY(-1px); }
+.stp-btn:active { transform: translateY(1px); }
+/* En cours : la part déjà faite est pleine, le reste plus clair. */
+.stp-btn[data-cta="p"] {
+  background:
+    linear-gradient(90deg, var(--pl-cyan) var(--pct), color-mix(in srgb, var(--pl-cyan) 62%, light-dark(#ffffff, #0b1020)) var(--pct));
+}
+.stp-btn[data-cta="p"]:hover {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--pl-cyan) 90%, #ffffff) var(--pct), color-mix(in srgb, var(--pl-cyan) 72%, light-dark(#ffffff, #0b1020)) var(--pct));
+}
+/* À réactiver : révision espacée due. */
+.stp-btn[data-cta="r"] {
+  border-color: var(--pl-lemon);
+  background: var(--pl-lemon);
+  color: var(--pl-on);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 0 color-mix(in srgb, var(--pl-lemon) 55%, #000000);
+}
+.stp-btn[data-cta="r"]:hover { color: var(--pl-on); }
+.stp-btn[data-cta="r"]:hover {
+  background: color-mix(in srgb, var(--pl-lemon) 85%, #ffffff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 0 color-mix(in srgb, var(--pl-lemon) 55%, #000000), 0 8px 20px -8px var(--pl-lemon);
+}
+.stp-btn[data-cta="r"] { animation: stpDue 2.4s ease-in-out infinite; }
+@keyframes stpDue {
+  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 0 color-mix(in srgb, var(--pl-lemon) 55%, #000000), 0 0 0 4px color-mix(in srgb, var(--pl-lemon) 30%, transparent); }
+}
+/* Terminé : jauge menthe en filet sous le libellé. */
+.stp-btn[data-cta="d"] {
+  background:
+    linear-gradient(color-mix(in srgb, var(--pl-mint) 60%, transparent), color-mix(in srgb, var(--pl-mint) 60%, transparent)) left bottom / var(--pct) 2px no-repeat;
+}
+.stp-btn[data-cta="d"]:hover {
+  background-color: color-mix(in srgb, var(--pl-mint) 16%, transparent);
+}
+:root[dir="rtl"] .stp-btn[data-cta="d"] { background-position: right bottom; }
+@media (prefers-reduced-motion: reduce) {
+  .stp-btn, .stp-btn::after { transition: none; }
+  .stp-btn[data-cta="r"] { animation: none; }
 }

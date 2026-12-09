@@ -537,6 +537,20 @@ function fromFirestoreStudentDoc(doc) {
   };
 }
 
+/** Plafond des cartes imposé par `firestore.rules` : on garde les entrées les plus récentes. */
+function capMap(obj, max) {
+  if (!isPlainObject(obj)) return {};
+  const entries = Object.entries(obj);
+  if (entries.length <= max) return obj;
+  const recency = (v, depth = 0) => {
+    if (!isPlainObject(v)) return 0;
+    let best = Number(v.lastActiveAt) || Number(v.updatedAt) || 0;
+    if (depth < 2) for (const c of Object.values(v)) if (isPlainObject(c)) best = Math.max(best, recency(c, depth + 1));
+    return best;
+  };
+  return Object.fromEntries(entries.sort((a, b) => recency(b[1]) - recency(a[1])).slice(0, max));
+}
+
 function toFirestoreStudentDoc(uid, rec, summary) {
   return {
     uid,
@@ -548,12 +562,12 @@ function toFirestoreStudentDoc(uid, rec, summary) {
     stRev: Number(rec.stRev) || 1,
     resetAt: Number(rec.resetAt) || 0,
     updatedAt: Number(rec.updatedAt) || Date.now(),
-    profile: isPlainObject(rec.profile) ? rec.profile : {},
-    progressRevision: isPlainObject(rec['progress-revision']) ? rec['progress-revision'] : {},
-    progressQuiz: isPlainObject(rec['progress-quiz']) ? rec['progress-quiz'] : {},
-    progressExercises: isPlainObject(rec['progress-exercises']) ? rec['progress-exercises'] : {},
-    progressCore: isPlainObject(rec['progress-core']) ? rec['progress-core'] : {},
-    summary: isPlainObject(summary) ? summary : {},
+    profile: capMap(rec.profile, 20),
+    progressRevision: capMap(rec['progress-revision'], 120),
+    progressQuiz: capMap(rec['progress-quiz'], 120),
+    progressExercises: capMap(rec['progress-exercises'], 120),
+    progressCore: capMap(rec['progress-core'], 20),
+    summary: capMap(summary, 25),
   };
 }
 
@@ -692,11 +706,19 @@ export async function mergeStudentSync(studentId, namespaces = {}, events = [], 
   // 1. Écriture directe dans Cloud Firestore pour les élèves authentifiés (Google ou Téléphone via Admin SDK)
   if (fbUser?.uid && isFirestoreConfigured()) {
     const fsPayload = toFirestoreStudentDoc(fbUser.uid, next, summary);
+    if (!isServiceAccountConfigured()) {
+      // Écriture avec le jeton de l'élève : `firestore.rules` (isValidStudent) s'applique
+      // et refuse tout champ hors liste — `phone` / `authProvider` faisaient échouer
+      // chaque synchronisation des comptes Google (PERMISSION_DENIED → 500 en boucle).
+      delete fsPayload.phone;
+      delete fsPayload.authProvider;
+    }
     await fsSetDoc(`students/${fbUser.uid}`, fsPayload, { userToken: fbUser.rawToken });
     mem.fsSummariesCache.fetchedAt = 0;
   } else if (phoneUser?.uid && isServiceAccountConfigured()) {
+    // Pas de `.catch` muet : un échec remonte au client, qui garde l'envoi en file.
     const fsPayload = toFirestoreStudentDoc(phoneUser.uid, next, summary);
-    await fsSetDoc(`students/${phoneUser.uid}`, fsPayload).catch(() => {});
+    await fsSetDoc(`students/${phoneUser.uid}`, fsPayload);
     mem.fsSummariesCache.fetchedAt = 0;
   }
 
@@ -1177,7 +1199,7 @@ export async function getAdminStudentDetail(studentId) {
       photoURL: rec.photoURL || '',
       stRev: Number(rec.stRev) || 0,
       updatedAt: Number(rec.updatedAt) || 0,
-      profile: isPlainObject(rec.profile) ? rec.profile : {},
+      profile: capMap(rec.profile, 20),
       'progress-revision': isPlainObject(rec['progress-revision']) ? rec['progress-revision'] : {},
       'progress-quiz': isPlainObject(rec['progress-quiz']) ? rec['progress-quiz'] : {},
       'progress-exercises': isPlainObject(rec['progress-exercises']) ? rec['progress-exercises'] : {},

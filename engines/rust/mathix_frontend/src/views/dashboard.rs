@@ -300,6 +300,8 @@ fn render_learn_tab(
         } else {
             0
         };
+        // Jauge du bouton « Exercices » : part de la série validée.
+        let ex_pct = if ex_total_est > 0 { ((ex_done as u64 * 100) / ex_total_est).min(100) } else { 0 };
         let (blanks_worked, blanks_total) = store.chapter_blank_stats(class_id, ch_id);
         let mastery_res = json_engine::exercise::op_chapter_mastery(&json!({
             "lang": store.lang(),
@@ -385,7 +387,7 @@ fn render_learn_tab(
                     r##"<li data-kind="revision" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
                       <span class="tx"><b class="ar-auto">{lbl_rev}</b><small class="ar-auto">{sub_txt}</small></span>
-                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/revision/{chid}/{rpath}">{cta_lbl}</a>
+                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" style="--pct:{rev_pct}%" href="#/eleve/{cid}/revision/{chid}/{rpath}">{cta_lbl}</a>
                     </li>"##,
                     ico = icon("lock-open", 17, ""),
                     cid = esc_attr(class_id),
@@ -411,7 +413,7 @@ fn render_learn_tab(
                         r##"<li data-kind="revision" class="stp" data-state="{ea}">
                           <span class="{esi}" aria-hidden="true">{ico}</span>
                           <span class="tx"><b>Fiche {} · {}</b><small>{}</small></span>
-                          <a class="stp-btn ar-auto" data-cta="{ec}" href="#/eleve/{cid}/revision/{chid}/{ep}">{elbl}</a>
+                          <a class="stp-btn ar-auto" data-cta="{ec}" style="--pct:{epct}%" href="#/eleve/{cid}/revision/{chid}/{ep}">{elbl}</a>
                         </li>"##,
                         k + 1,
                         render_inline_title(et),
@@ -435,7 +437,7 @@ fn render_learn_tab(
                 if store.is_guest_allowed_quiz(class_id, class_doc, ch_id, q_path) {
                     let qb = quiz_best.unwrap_or(0);
                     let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 && review_due.is_some() {
-                        ("p", "si u p", "p", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
+                        ("p", "si u p", "r", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
                     } else if qb >= 60 {
                         ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
                     } else if quiz_best.is_some() {
@@ -447,7 +449,7 @@ fn render_learn_tab(
                         r##"<li data-kind="quiz" class="stp" data-state="{st_attr}">
                           <span class="{si_cls}" aria-hidden="true">{ico}</span>
                           <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
-                          <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
+                          <a class="stp-btn ar-auto" data-cta="{cta_attr}" style="--pct:{qb}%" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
                         </li>"##,
                         ico = icon("lock-open", 17, ""),
                         cid = esc_attr(class_id),
@@ -460,7 +462,7 @@ fn render_learn_tab(
             } else if quiz_open {
                 let qb = quiz_best.unwrap_or(0);
                 let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 && review_due.is_some() {
-                    ("p", "si u p", "p", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
+                    ("p", "si u p", "r", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
                 } else if qb >= 60 {
                     ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
                 } else if quiz_best.is_some() {
@@ -472,7 +474,7 @@ fn render_learn_tab(
                     r##"<li data-kind="quiz" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
                       <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
-                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
+                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" style="--pct:{qb}%" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
                     </li>"##,
                     ico = icon("lock-open", 17, ""),
                     cid = esc_attr(class_id),
@@ -526,7 +528,7 @@ fn render_learn_tab(
                         r##"<li data-kind="exercices" class="stp" data-state="{st_attr}">
                           <span class="{si_cls}" aria-hidden="true">{ico}</span>
                           <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
-                          <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
+                          <a class="stp-btn ar-auto" data-cta="{cta_attr}" style="--pct:{ex_pct}%" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
                         </li>"##,
                         ico = icon("lock-open", 17, ""),
                         cid = esc_attr(class_id),
@@ -545,7 +547,7 @@ fn render_learn_tab(
                     r##"<li data-kind="exercices" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
                       <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
-                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
+                      <a class="stp-btn ar-auto" data-cta="{cta_attr}" style="--pct:{ex_pct}%" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
                     </li>"##,
                     ico = icon("lock-open", 17, ""),
                     cid = esc_attr(class_id),

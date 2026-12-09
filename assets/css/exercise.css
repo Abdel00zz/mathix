@@ -4419,3 +4419,132 @@ total en petites capitales {
     #exo#exo .exam-paper > .exo-sheet + .exo-sheet::before { inset-inline: 1rem; }
   }
 }
+
+/* ── v30 : boutons d'action compacts, minuteurs lisibles et vivants ───────────
+   Quiz : « Valider / Suivant / Passer / Précédent » ramenés à une hauteur de
+   34 px (38 px au doigt), padding serré, une seule voix typographique.
+   Minuteur : une pastille teintée avec un anneau qui se vide en continu
+   (--t de 1 à 0, interpolé seconde par seconde), chiffres en chasse fixe plus
+   grands ; la teinte passe de l'accent à l'ambre (≤ 20 s) puis au rouge
+   (≤ 10 s) avec un battement discret. Chrono d'épreuve : même pastille,
+   l'anneau mesure la part de la durée officielle déjà consommée. */
+@property --t { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --el { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+@media screen {
+  #quiz#quiz .quiz-foot { gap: 0.5rem; }
+  #quiz#quiz .quiz-foot__end { gap: 0.35rem; }
+  #quiz#quiz :is(.quiz-val, .quiz-skip, .quiz-prev) {
+    min-height: 0;
+    height: 2.125rem;
+    padding: 0 0.9rem;
+    border-radius: 0.6rem;
+    font: 600 0.82rem/1 var(--f-text, var(--sans));
+    letter-spacing: 0;
+    gap: 0.3rem;
+  }
+  #quiz#quiz .quiz-val {
+    min-width: 6.25rem;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 4px 12px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+    transition: transform 120ms ease, box-shadow 160ms ease, background-color 160ms ease, opacity 160ms ease;
+  }
+  #quiz#quiz .quiz-val:hover:not(:disabled) { transform: translateY(-1px); }
+  #quiz#quiz .quiz-val:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+  #quiz#quiz :is(.quiz-skip, .quiz-prev) { padding: 0 0.6rem; }
+  #quiz#quiz :is(.quiz-val, .quiz-prev) svg { width: 14px; height: 14px; }
+
+  #exo#exo .exo-foot { gap: 0.6rem; padding-top: 0.75rem; }
+  #exo#exo .exo-val {
+    min-height: 0;
+    height: 2rem;
+    padding: 0 0.85rem;
+    border-radius: 0.55rem;
+    font: 600 0.8rem/1 var(--f-text, var(--sans));
+    gap: 0.3rem;
+  }
+
+  /* — Minuteur du quiz — */
+  #quiz#quiz .quiz-top-timer {
+    --tc: var(--accent);
+    position: relative;
+    gap: 0.4rem;
+    min-width: 0;
+    height: 1.9rem;
+    padding: 0 0.62rem 0 0.36rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tc) 11%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 26%, transparent);
+    color: color-mix(in srgb, var(--tc) 72%, var(--sy-ink, var(--ink)));
+    font: 700 0.95rem/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    animation: none;
+    transition: --t 1s linear, background-color 300ms ease, color 300ms ease, box-shadow 300ms ease;
+  }
+  #quiz#quiz .quiz-top-timer .mx-ico { display: none; }
+  #quiz#quiz .quiz-top-timer__ring {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--tc) calc(var(--t) * 360deg), color-mix(in srgb, var(--tc) 20%, transparent) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  }
+  #quiz#quiz .quiz-top-timer.is-warn { --tc: light-dark(#d97706, #fbbf24); }
+  #quiz#quiz .quiz-top-timer.is-urgent {
+    --tc: light-dark(#dc2626, #f87171);
+    animation: mxTimerBeat 1s ease-in-out infinite;
+  }
+  @keyframes mxTimerBeat {
+    0%, 100% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 30%, transparent), 0 0 0 0 color-mix(in srgb, var(--tc) 0%, transparent); }
+    45% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent), 0 0 0 4px color-mix(in srgb, var(--tc) 16%, transparent); }
+  }
+  #quiz#quiz .quiz-top-sep { display: none; }
+  #quiz#quiz .quiz-top-pos { margin-inline-end: 0.35rem; }
+
+  /* — Chrono de l'épreuve — */
+  #exo#exo .exo-top-chrono {
+    --tc: var(--accent);
+    gap: 0.38rem;
+    height: 1.8rem;
+    padding: 0 0.6rem 0 0.42rem;
+    margin-inline-end: 0.3rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tc) 9%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 22%, transparent);
+    color: var(--sy-ink, var(--ink));
+    font: 700 0.88rem/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    transition: --el 1s linear;
+  }
+  #exo#exo .exo-top-chrono:not(:has(.exo-top-chrono__ring))::before { opacity: 0.7; }
+  #exo#exo .exo-top-chrono:has(.exo-top-chrono__ring)::before { content: none; }
+  #exo#exo .exo-top-chrono__ring {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--tc) calc(min(var(--el) / var(--dur), 1) * 360deg), color-mix(in srgb, var(--tc) 20%, transparent) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.2px), #000 calc(100% - 2.8px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3.2px), #000 calc(100% - 2.8px));
+  }
+  #exo#exo .exo-chrono__dur {
+    display: inline;
+    margin-inline-start: 0.1rem;
+    font: 500 0.74rem/1 var(--mono);
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  @media (max-width: 639px), (pointer: coarse) {
+    #quiz#quiz :is(.quiz-val, .quiz-skip, .quiz-prev) { height: 2.375rem; }
+    #quiz#quiz .quiz-val { min-width: 6.75rem; }
+    #exo#exo .exo-val { height: 2.25rem; }
+    #quiz#quiz .quiz-top-timer { font-size: 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #quiz#quiz .quiz-top-timer, #exo#exo .exo-top-chrono { transition: none; }
+    #quiz#quiz .quiz-top-timer.is-urgent { animation: none; }
+  }
+}

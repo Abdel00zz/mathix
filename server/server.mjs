@@ -112,7 +112,7 @@ export function resolveStaticPath(urlPathname, rootDir = ROOT_DIR) {
   if (segments[0] === 'engines' && segments[1] === 'rust') {
     return null;
   }
-  if (segments.length === 1 && (segments[0] === 'package.json' || segments[0] === 'package-lock.json' || segments[0] === 'firestore.rules' || segments[0] === 'firebase.json')) {
+  if (segments.length === 1 && (segments[0] === 'package.json' || segments[0] === 'package-lock.json' || segments[0] === 'firestore.rules' || segments[0] === 'firestore.indexes.json' || segments[0] === 'firebase.json')) {
     return null;
   }
 

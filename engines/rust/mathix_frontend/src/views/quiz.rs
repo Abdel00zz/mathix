@@ -906,8 +906,8 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                 <span class="quiz-top-idx">{cur:02}</span><span class="quiz-top-tot">/{total}</span>
               </span>
               <span class="quiz-top-sep" aria-hidden="true"></span>
-              <span class="quiz-top-timer{timer_cls}" id="quiz-timer" aria-label="{timer_aria}" title="{timer_aria}">
-                {ico_clock}<bdi id="quiz-timer-val" dir="ltr">{tm}</bdi>
+              <span class="quiz-top-timer{timer_cls}" id="quiz-timer" style="--t:{t_ratio:.3}" role="timer" aria-label="{timer_aria}" title="{timer_aria}">
+                <i class="quiz-top-timer__ring" aria-hidden="true"></i><bdi id="quiz-timer-val" dir="ltr">{tm}</bdi>
               </span>
             </span>
           </header>
@@ -936,8 +936,8 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         cur = idx + 1,
         act_prev = data_action(Action::QuizPrev),
         ico_back = icon("chevron-left", 18, ""),
-        ico_clock = icon("clock", 15, ""),
         tm = fmt_time(st.time_left),
+        t_ratio = (st.time_left as f64 / (if st.time_limit > 0 { st.time_limit } else { QUESTION_TIME_LIMIT }) as f64).min(1.0),
         title_ar_cls = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") { " ar-auto" } else { "" },
         title_html = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") {
             "اختبار تفاعلي".to_string()

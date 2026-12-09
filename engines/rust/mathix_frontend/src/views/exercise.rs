@@ -517,14 +517,6 @@ pub fn theme_focus_part(ex: &Value, theme_id: &str) -> Option<usize> {
     scores.iter().position(|&v| v == best).map(|i| i + 1)
 }
 
-fn path_eq(a: &str, b: &str) -> bool {
-    let norm = |p: &str| {
-        let p = p.trim().trim_start_matches('/');
-        p.strip_prefix("public/").unwrap_or(p).to_string()
-    };
-    norm(a) == norm(b)
-}
-
 fn capitalize_first(s: &str) -> String {
     let mut c = s.chars();
     match c.next() {
@@ -1127,22 +1119,13 @@ pub fn render_exam_detail(
     let back_aria = if is_ar { "العودة إلى الامتحانات" } else { "Retour aux examens" };
 
     if let Some(t) = theme {
-        // Même navigation qu'une série d'exercices : pastilles ‹ n/N › du thème.
-        let pos = t.items.iter().position(|it| path_eq(&it.path, path) && it.ex_id == exercises[cur_idx]["id"].as_str().unwrap_or(""));
-        let hrefs: Vec<String> = t
-            .items
-            .iter()
-            .map(|it| crate::views::dashboard::exam_theme_href(class_id, &it.path, &t.theme_id, &it.ex_id))
-            .collect();
+        // Thème : on y entre depuis la liste de l'onglet et on y revient ; pas de
+        // navigation d'un exercice à l'autre, seulement la progression du thème.
         let done_flags: Vec<bool> = t
             .items
             .iter()
             .map(|it| store.get_exercise(class_id, &format!("exam-{}", it.exam_id), &it.ex_id).and_then(|s| s["evaluated"].as_str()).is_some())
             .collect();
-        let nums: Vec<u64> = (1..=t.items.len() as u64).collect();
-        let cur = pos.unwrap_or(0);
-        let prev = series_nav_prev(st, &format!("theme/{}", t.theme_id), cur);
-        let nav_html = if pos.is_some() { render_series_bottom_nav(&hrefs, cur, &done_flags, &nums, is_ar, prev) } else { String::new() };
         let year = exam["year"].as_u64().map(|y| y.to_string()).unwrap_or_default();
         let sess = crate::views::dashboard::exam_session_label(exam);
         let meta = [t.theme_name.clone(), year, sess].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
@@ -1151,7 +1134,7 @@ pub fn render_exam_detail(
         let ev = evals[cur_idx];
         let dur = saved(&exercises[cur_idx]).and_then(|s| s["durationSec"].as_u64()).unwrap_or(0);
         let body = format!("{}{}", sheet(cur_idx, &exercises[cur_idx]), render_foot(&foot_status(ev, dur, is_ar), &cur_idx.to_string(), ev, is_ar));
-        let top = render_exo_top(&back_href, back_aria, &format!(r##"<span class="top-meta">{}</span>"##, esc(&meta)), &nav_html, "", is_ar);
+        let top = render_exo_top(&back_href, back_aria, &format!(r##"<span class="top-meta">{}</span>"##, esc(&meta)), "", "", is_ar);
         let rp = render_exo_progress_bar(tpct, &format!("Progression du thème : {theme_done}/{} ({tpct}%)", t.items.len()));
         return render_exo_page(&rp, &top, st, store, is_dark, &sr_title(&clean_title), &body);
     }
@@ -1181,12 +1164,18 @@ pub fn render_exam_detail(
         title = esc(&doc_title),
         foot = render_foot(&status, "all", all_ev, is_ar),
     );
-    let dur_h = exam["duration"]
-        .as_u64()
-        .filter(|&d| d > 0)
-        .map(|d| format!(r##"<span class="exo-chrono__dur">{} h</span> "##, (d + 30) / 60))
+    // Chrono de l'épreuve : temps écoulé + anneau de la durée officielle consommée.
+    let dur_min = exam["duration"].as_u64().filter(|&d| d > 0);
+    let dur_h = dur_min
+        .map(|d| format!(r##"<span class="exo-chrono__dur">/ {} h</span>"##, (d + 30) / 60))
         .unwrap_or_default();
-    let chrono = format!(r##"<span class="exo-top-chrono" aria-live="off">{dur_h}<span id="tm">{}</span></span>"##, fmt_time(st.elapsed_sec));
+    let ring = dur_min.map(|_| r##"<i class="exo-top-chrono__ring" aria-hidden="true"></i>"##).unwrap_or_default();
+    let chrono = format!(
+        r##"<span class="exo-top-chrono" role="timer" aria-live="off" style="--dur:{};--el:{}">{ring}<span id="tm">{}</span>{dur_h}</span>"##,
+        dur_min.unwrap_or(0) * 60,
+        st.elapsed_sec,
+        fmt_time(st.elapsed_sec)
+    );
     let top = render_exo_top(&back_href, back_aria, "", "", &chrono, is_ar);
     let pct = (done_count as f64 / total as f64 * 100.0).round() as u64;
     let prog_lbl = if is_ar { format!("تقدم الامتحان : {done_count}/{total}") } else { format!("Progression de l’épreuve : {done_count}/{total} ({pct}%)") };
@@ -1519,10 +1508,9 @@ mod tests {
         assert!(html.contains(r#"id="exo-sheet-1""#), "theme exercise keeps its exam index");
         assert!(!html.contains(r#"id="exo-sheet-0""#));
         assert!(!html.contains(r#"id="tm""#), "no exam chrono in theme practice");
-        // Même navigateur de série que les exercices d'un chapitre.
-        assert!(html.contains(r#"<span class="exo-bnav__idx">2</span><span class="exo-bnav__tot">/3</span>"#), "position in the theme list: {html}");
-        assert!(html.contains("examen/data/c/examen/nat_2021_normale.json?theme=suites-numeriques&amp;ex=a3"), "previous theme exercise link");
-        assert!(html.contains("examen/data/c/examen/nat_2019_normale.json?theme=suites-numeriques&amp;ex=b4"), "next theme exercise link (top arrow)");
+        // Thème : retour à la liste, pas de navigation entre exercices.
+        assert!(!html.contains("exo-bnav"), "no exercise-to-exercise navigation in theme mode: {html}");
+        assert!(html.contains(r##"href="#/eleve/c?tab=examens""##), "back goes to the themes list");
         assert!(!html.contains(">Exercice suivant<"), "no footer next button in theme mode");
         assert!(html.contains("exo-part-node is-theme-focus"), "the suites part is flagged");
         assert!(html.contains(r#"<span class="exo-part-theme">Suites Numériques</span>"#));

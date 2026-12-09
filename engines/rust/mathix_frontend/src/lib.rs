@@ -1141,6 +1141,8 @@ impl App {
                     } else {
                         let tm = crate::html::fmt_time(self.quiz_state.time_left);
                         effs.push(json!({ "type": "patch", "selector": "#quiz-timer-val", "html": tm }));
+                        let lim = if self.quiz_state.time_limit > 0 { self.quiz_state.time_limit } else { crate::views::quiz::QUESTION_TIME_LIMIT } as f64;
+                        effs.push(json!({ "type": "set-style", "selector": "#quiz-timer", "prop": "--t", "value": format!("{:.3}", self.quiz_state.time_left as f64 / lim) }));
                         effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-warn", "on": self.quiz_state.time_left <= 20 && self.quiz_state.time_left > 10 }));
                         effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-urgent", "on": self.quiz_state.time_left <= 10 }));
                     }
@@ -1156,6 +1158,7 @@ impl App {
                     self.exo_state.elapsed_sec += 1;
                     let tm = crate::html::fmt_time(self.exo_state.elapsed_sec);
                     effs.push(json!({ "type": "patch", "selector": "#tm", "html": tm }));
+                    effs.push(json!({ "type": "set-style", "selector": "#exo .exo-top-chrono", "prop": "--el", "value": self.exo_state.elapsed_sec }));
                 }
             }
             _ => {}

@@ -120,6 +120,8 @@ service cloud.firestore {
              hasOnlyAllowedFields([
                'uid',
                'email',
+               'phone',
+               'authProvider',
                'displayName',
                'photoURL',
                'stRev',
@@ -137,6 +139,8 @@ service cloud.firestore {
              data.uid.size() > 0 &&
              data.uid.size() <= 128 &&
              isValidOptionalString(data, 'email', 160) &&
+             isValidOptionalString(data, 'phone', 40) &&
+             isValidOptionalString(data, 'authProvider', 20) &&
              isValidOptionalString(data, 'displayName', 120) &&
              isValidOptionalString(data, 'photoURL', 512) &&
              isValidOptionalNonNegativeInt(data, 'stRev') &&

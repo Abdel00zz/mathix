@@ -69,6 +69,8 @@ let pushTimerId = null;
 let pullInFlight = false;
 let pushInFlight = false;
 let pushRetryNeeded = false;
+// Envoi refusé (401/403) : la file attend la reconnexion de l'élève pour repartir.
+let authBlockedPush = false;
 const pendingNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
@@ -433,6 +435,13 @@ async function restoreOutbox() {
   if (pendingNamespaces.size || pendingEvents.length) scheduleCloudPush(1200);
 }
 
+/** Après une (re)connexion élève réussie : renvoie ce qui attendait une session valide. */
+function resumeBlockedPush() {
+  if (!authBlockedPush) return;
+  authBlockedPush = false;
+  if (pendingNamespaces.size || pendingEvents.length) scheduleCloudPush(600);
+}
+
 function scheduleCloudPush(delayMs = 2800) {
   persistOutbox();
   if (pushTimerId) clearTimeout(pushTimerId);
@@ -475,7 +484,15 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     });
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
-        // État complet conservé dans localStorage : renvoyé après reconnexion, inutile de le rejouer.
+        // Session expirée : les écritures restent en file (et dans l'outbox persistante)
+        // et repartent dès la reconnexion de l'élève.
+        for (const [k, v] of Object.entries(namespaces)) {
+          if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
+        }
+        for (const ev of events) {
+          if (pendingEvents.length < 20) pendingEvents.push(ev);
+        }
+        authBlockedPush = true;
         persistOutbox();
         if (IS_ADMIN) {
           adminToken = null;
@@ -734,6 +751,7 @@ async function runStudentPhoneAuth({ action, phone, firstName, lastName, passwor
       ok: true,
       user: data.user,
     });
+    resumeBlockedPush();
   } catch {
     send({
       op: 'student-phone-auth-result',
@@ -760,6 +778,7 @@ async function runStudentSessionRestore() {
         silent: true,
         user: data.user,
       });
+      resumeBlockedPush();
     }
   } catch {}
 }

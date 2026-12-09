@@ -927,20 +927,43 @@ impl Store {
                     changed = true;
                 }
             }
+            // Fusion par élève : la progression du poste n'est jamais perdue. Si le serveur
+            // est en retard (progression faite en invité, hors ligne ou session expirée),
+            // la fusion est ré-émise comme écriture normale pour repartir vers le cloud.
             let mut merge_ns = |ns_name: &str, current: &mut Value, storage_key: &str| {
-                if let Some(remote) = st.get(ns_name).filter(|v| v.is_object()) {
-                    let res = json_engine::exercise::op_merge_progress(&json!({
-                        "namespace": ns_name,
-                        "local": &*current,
-                        "remote": remote,
-                    }));
-                    if let Some(merged) = res.get("merged").filter(|v| v.is_object()) {
-                        if *current != *merged {
-                            *current = merged.clone();
-                            effs.push(storage_effect_cloud(storage_key, current));
-                            changed = true;
+                let local_has = current.as_object().is_some_and(|m| !m.is_empty());
+                match st.get(ns_name).filter(|v| v.is_object()) {
+                    Some(remote) => {
+                        let res = json_engine::exercise::op_merge_progress(&json!({
+                            "namespace": ns_name,
+                            "local": &*current,
+                            "remote": remote,
+                        }));
+                        if let Some(merged) = res.get("merged").filter(|v| v.is_object()) {
+                            let local_changed = *current != *merged;
+                            if local_changed {
+                                *current = merged.clone();
+                                changed = true;
+                            }
+                            // Comparaison sur formes normalisées (la fusion complète les champs
+                            // par défaut des clés présentes des deux côtés) : un état identique
+                            // ne doit pas repartir en boucle vers le cloud.
+                            let norm = |v: &Value| {
+                                json_engine::exercise::op_merge_progress(&json!({ "namespace": ns_name, "local": v, "remote": v }))
+                                    .get("merged")
+                                    .cloned()
+                                    .unwrap_or(Value::Null)
+                            };
+                            let behind = norm(merged) != norm(remote);
+                            if behind {
+                                effs.push(storage_effect(storage_key, current));
+                            } else if local_changed {
+                                effs.push(storage_effect_cloud(storage_key, current));
+                            }
                         }
                     }
+                    None if local_has => effs.push(storage_effect(storage_key, current)),
+                    None => {}
                 }
             };
             merge_ns("progress-revision", &mut self.revision, KEY_REVISION);
@@ -1915,5 +1938,48 @@ mod override_merge_tests {
         st.clear_overrides(10);
         assert_eq!(st.live_override_count(), 0);
         assert_eq!(st.overrides.as_object().unwrap().len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod cloud_pull_tests {
+    use super::*;
+
+    fn quiz_keys(effs: &[Value]) -> Vec<(bool, String)> {
+        effs.iter()
+            .filter(|e| e["key"] == KEY_QUIZ)
+            .map(|e| (e.get("fromCloud").and_then(Value::as_bool).unwrap_or(false), e["value"].as_str().unwrap_or("").to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn local_progress_missing_in_cloud_is_pushed_back() {
+        // Quiz fait en invité puis connexion : le compte cloud n'a rien → on renvoie.
+        let mut st = Store::new();
+        st.quiz = json!({ "c::ch": { "answeredPct": 100, "lastActiveAt": 5 } });
+        let (_, effs) = st.apply_cloud_student(&json!({ "student": { "profile": {} } }));
+        let q = quiz_keys(&effs);
+        assert_eq!(q.len(), 1, "{effs:?}");
+        assert!(!q[0].0, "must be a normal write (queued for the cloud), not a cloud echo");
+    }
+
+    #[test]
+    fn cloud_behind_device_gets_the_merge_and_equal_state_stays_quiet() {
+        let mut st = Store::new();
+        st.quiz = json!({ "c::a": { "answeredPct": 100, "lastActiveAt": 5 } });
+        let remote = json!({ "student": { "progress-quiz": { "c::b": { "answeredPct": 40, "lastActiveAt": 7 } } } });
+        let (changed, effs) = st.apply_cloud_student(&remote);
+        assert!(changed);
+        let q = quiz_keys(&effs);
+        assert_eq!(q.len(), 1);
+        assert!(!q[0].0, "merged state differs from the cloud: push it");
+        assert!(st.quiz.get("c::a").is_some() && st.quiz.get("c::b").is_some());
+
+        // Le cloud a déjà tout : rien ne repart vers le serveur (pas de boucle).
+        let same = json!({ "student": { "progress-quiz": st.quiz.clone() } });
+        let (_, effs2) = st.apply_cloud_student(&same);
+        assert!(quiz_keys(&effs2).iter().all(|(cloud, _)| *cloud), "{effs2:?}");
+        let (_, effs3) = st.apply_cloud_student(&json!({ "student": { "progress-quiz": st.quiz.clone() } }));
+        assert!(quiz_keys(&effs3).is_empty(), "stable after one round: {effs3:?}");
     }
 }

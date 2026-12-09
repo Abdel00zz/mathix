@@ -84,7 +84,21 @@ function sanitizeMapForFirestore(raw, maxTopKeys = 120) {
   if (entries.length <= maxTopKeys) {
     return Object.fromEntries(entries);
   }
-  return Object.fromEntries(entries.slice(0, maxTopKeys));
+  // Au-delà du plafond des règles : on garde les entrées les plus récemment actives
+  // (et non les premières par ordre alphabétique, qui écarteraient un chapitre neuf).
+  return Object.fromEntries(entries.sort((a, b) => recencyOf(b[1]) - recencyOf(a[1])).slice(0, maxTopKeys));
+}
+
+/** Dernière activité connue d'une entrée de progression (lastActiveAt, au besoin imbriqué). */
+function recencyOf(v, depth = 0) {
+  if (!isPlainObj(v)) return 0;
+  let best = Number(v.lastActiveAt) || Number(v.updatedAt) || 0;
+  if (depth < 2) {
+    for (const child of Object.values(v)) {
+      if (isPlainObj(child)) best = Math.max(best, recencyOf(child, depth + 1));
+    }
+  }
+  return best;
 }
 
 /** Fusion CRDT monotone côté client (identique à `api/_crdt.js`). */
@@ -443,29 +457,55 @@ export async function writeStudentFirestoreDirect({ stRevHint = 0, force = false
       return { skipped: true };
     }
 
-    const nextStRev = Math.max(1, Math.trunc(Number(stRevHint) || 0) + 1);
-    const summary = buildClientSummary(uid, currentUser, cleanState, now);
-
-    // Conforme à 100 % aux règles strictes `firestore.rules` (isValidStudent)
-    const docPayload = {
-      uid,
-      email: clampStr(publicEmail(currentUser), 160),
-      displayName: clampStr(currentUser.displayName || '', 120),
-      photoURL: clampStr(currentUser.photoURL || '', 512),
-      stRev: nextStRev,
-      updatedAt: now,
-      resetAt: Math.max(0, Math.trunc(Number(local.resetAt) || 0)),
-      profile: cleanState.profile,
-      progressRevision: cleanState.progressRevision,
-      progressQuiz: cleanState.progressQuiz,
-      progressExercises: cleanState.progressExercises,
-      progressCore: cleanState.progressCore,
-      summary,
-    };
-
-    await fsMod.setDoc(fsMod.doc(db, 'students', uid), docPayload);
+    const ref = fsMod.doc(db, 'students', uid);
+    // Transaction lecture → fusion → écriture : un autre appareil resté ouvert ne
+    // peut plus écraser une progression plus récente (setDoc seul remplaçait tout).
+    const docPayload = await fsMod.runTransaction(db, async (txn) => {
+      const snap = reset ? null : await txn.get(ref);
+      const remote = snap?.exists() ? snap.data() || null : null;
+      const remoteResetAt = Number(remote?.resetAt) || 0;
+      let state = cleanState;
+      if (remote && remoteResetAt > (Number(local.resetAt) || 0)) {
+        // Remise à zéro plus récente ailleurs : on repart de l'état distant.
+        state = {
+          profile: sanitizeMapForFirestore({ ...cleanState.profile, ...(isPlainObj(remote.profile) ? remote.profile : {}) }, 20),
+          progressRevision: sanitizeMapForFirestore(remote.progressRevision, 120),
+          progressQuiz: sanitizeMapForFirestore(remote.progressQuiz, 120),
+          progressExercises: sanitizeMapForFirestore(remote.progressExercises, 120),
+          progressCore: sanitizeMapForFirestore(remote.progressCore, 20),
+        };
+      } else if (remote) {
+        const merged = mergeStudentNamespaces(local, remote);
+        state = {
+          profile: sanitizeMapForFirestore(merged.profile, 20),
+          progressRevision: sanitizeMapForFirestore(merged.progressRevision, 120),
+          progressQuiz: sanitizeMapForFirestore(merged.progressQuiz, 120),
+          progressExercises: sanitizeMapForFirestore(merged.progressExercises, 120),
+          progressCore: sanitizeMapForFirestore(merged.progressCore, 20),
+        };
+      }
+      const nextStRev = Math.max(1, Math.trunc(Math.max(Number(remote?.stRev) || 0, Number(stRevHint) || 0)) + 1);
+      // Conforme à 100 % aux règles strictes `firestore.rules` (isValidStudent)
+      const payload = {
+        uid,
+        email: clampStr(publicEmail(currentUser), 160),
+        displayName: clampStr(currentUser.displayName || '', 120),
+        photoURL: clampStr(currentUser.photoURL || '', 512),
+        stRev: nextStRev,
+        updatedAt: now,
+        resetAt: Math.max(0, Math.trunc(Number(local.resetAt) || 0), remoteResetAt),
+        profile: state.profile,
+        progressRevision: state.progressRevision,
+        progressQuiz: state.progressQuiz,
+        progressExercises: state.progressExercises,
+        progressCore: state.progressCore,
+        summary: buildClientSummary(uid, currentUser, state, now),
+      };
+      txn.set(ref, payload);
+      return payload;
+    });
     lastWrittenHash = stateHash;
-    return { ok: true, stRev: nextStRev, doc: docPayload };
+    return { ok: true, stRev: docPayload.stRev, doc: docPayload };
   } catch (err) {
     console.warn('[Mathix Firestore] Écriture directe élève différée :', err?.message || err);
     return null;
@@ -502,7 +542,10 @@ async function syncStudentOnSignIn(user, { onStudentMerged, onToast } = {}) {
     const snap = await fsMod.getDoc(fsMod.doc(db, 'students', uid));
     if (snap.exists()) remoteDoc = snap.data() || null;
   } catch (err) {
+    // Lecture impossible ≠ compte vierge : ne rien écrire, sinon l'état local
+    // (peut-être vide sur ce poste) remplacerait la progression du cloud.
     console.warn('[Mathix Firestore] Lecture initiale élève :', err?.message || err);
+    return;
   }
 
   const pubDoc = await readPublicPlatformDirect({ force: false });
