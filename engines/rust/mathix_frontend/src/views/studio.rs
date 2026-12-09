@@ -568,7 +568,6 @@ pub fn render_studio(
     let has_err = st.parse_error.is_some() || total_errs > 0;
 
     let status_cls = if has_err { "is-err" } else if st.dirty { "is-dirty" } else { "is-sync" };
-    let status_txt = if has_err { "Erreur" } else if st.dirty { "Brouillon" } else { "Synchronisé" };
 
     let diag_html = if let Some(ref aud) = audit {
         let m = &aud["metrics"];
@@ -677,7 +676,7 @@ pub fn render_studio(
         }
         if st.mode == "render" || st.mode == "split" {
             panes.push_str(&format!(
-                r##"<div class="st-pane st-pane--preview" id="st-live-preview">{}</div>"##,
+                r##"<div class="st-pane st-pane--preview"><div class="st-pane__hd"><span>Aperçu élève</span><small>mis à jour en direct</small></div><div class="st-preview" id="st-live-preview">{}</div></div>"##,
                 render_live_preview_ext(doc, &st.kind, &base_dir, root_prefix)
             ));
         }
@@ -728,20 +727,49 @@ pub fn render_studio(
         )
     };
 
-    let path_label = match &st.current_path {
+    // Fil d'Ariane façon Overleaf : chapitre › fichier (chemin complet en infobulle).
+    let (crumb_ch, crumb_file) = match st.current_path.as_deref() {
         Some(p) => {
-            let fname = p.rsplit('/').next().unwrap_or(p);
-            format!(r##"<strong>{}</strong><small class="st-path__full">{}</small>"##, esc(fname), esc(p))
+            let mut ch_lbl = String::new();
+            let mut file_lbl = p.rsplit('/').next().unwrap_or(p).to_string();
+            for ch in &chapters {
+                let ch_id = ch["id"].as_str().unwrap_or("");
+                if ch_id.is_empty() || !p.contains(&format!("/{ch_id}/")) {
+                    continue;
+                }
+                ch_lbl = math_engine::analyze::plain_title(ch["title"].as_str().unwrap_or(ch_id));
+                let find = |arr: Option<&Vec<Value>>, lbl: &str| {
+                    arr.and_then(|a| a.iter().position(|r| r["path"].as_str() == Some(p)))
+                        .map(|k| format!("{lbl} {}", k + 1))
+                };
+                let exs = st.chapter_exercises.get(ch_id).cloned().unwrap_or_default();
+                if let Some(l) = find(ch["revisions"].as_array(), "Révision")
+                    .or_else(|| find(ch["quizzes"].as_array(), "Quiz"))
+                    .or_else(|| find(Some(&exs), "Exercice"))
+                {
+                    file_lbl = l;
+                }
+                break;
+            }
+            (ch_lbl, file_lbl)
         }
-        None => r##"<span class="st-path__empty">Sélectionnez une ressource dans le catalogue</span>"##.into(),
+        None => (String::new(), String::new()),
+    };
+    let path_label = match &st.current_path {
+        Some(p) => format!(
+            r##"<span class="st-crumb" title="{pa}">{ch}<strong>{f}</strong></span>"##,
+            pa = esc_attr(p),
+            ch = if crumb_ch.is_empty() {
+                String::new()
+            } else {
+                format!(r##"<span class="st-crumb__ch">{}</span><span class="st-crumb__sep" aria-hidden="true">/</span>"##, esc(&crumb_ch))
+            },
+            f = esc(&crumb_file),
+        ),
+        None => r##"<span class="st-crumb st-crumb--empty">Aucun fichier ouvert</span>"##.into(),
     };
 
-    let st_btn = st
-        .current_path
-        .as_deref()
-        .and_then(|p| build_student_href_for_path(p, "../"))
-        .map(|h| format!(r##"<a class="ib" title="Ouvrir côté élève" href="{h}">{}</a>"##, icon("external", 15, "")))
-        .unwrap_or_default();
+    let student_href = st.current_path.as_deref().and_then(|p| build_student_href_for_path(p, "../"));
 
     // Conflit dossier ↔ Studio : le fichier source a été modifié (dans le dossier, puis déployé)
     // après la publication active. La publication reste servie aux élèves tant qu'elle existe.
@@ -760,8 +788,73 @@ pub fn render_studio(
         .map(|a| a.len())
         .unwrap_or(0);
 
+    // Plan du document (sections de la fiche) : navigation permanente dans le catalogue.
+    let outline_html = match (st.kind.as_str(), st.draft_doc.as_ref()) {
+        ("revision", Some(doc)) => {
+            let secs = doc["sections"].as_array().cloned().unwrap_or_default();
+            let items: String = secs
+                .iter()
+                .enumerate()
+                .map(|(si, s)| {
+                    let raw = s["title"].as_str().unwrap_or("");
+                    let t = math_engine::analyze::plain_title(raw);
+                    let n = s["blocks"].as_array().map(|a| a.len()).unwrap_or(0);
+                    format!(
+                        r##"<button type="button" class="st-outline__item" {act} data-si="{si}" title="{ta}"><span class="st-outline__ltr">{ltr}</span><span class="st-outline__t">{te}</span><span class="st-outline__n">{n}</span></button>"##,
+                        act = data_action(Action::StudioJumpSec),
+                        ltr = (b'A' + (si % 26) as u8) as char,
+                        ta = esc_attr(&t),
+                        te = if raw.trim().is_empty() {
+                            "<em>Sans titre</em>".to_string()
+                        } else {
+                            crate::math_html::render_inline_title(raw)
+                        },
+                    )
+                })
+                .collect();
+            format!(
+                r##"<div class="st-outline" aria-label="Plan du document"><p class="st-outline__hd">Plan du document <span>{}</span></p><div class="st-outline__list">{items}</div></div>"##,
+                secs.len()
+            )
+        }
+        _ => String::new(),
+    };
+
+    let (status_long, status_title) = if has_err {
+        ("Erreur", "Corrigez les erreurs signalées en bas avant de publier")
+    } else if st.dirty {
+        ("Non publié", "Modifications locales non publiées")
+    } else {
+        ("À jour", "Aucune modification en attente")
+    };
+    let menu_item = |act: Action, ico: &str, label: &str, hint: &str, disabled: &str, extra_cls: &str| {
+        format!(
+            r##"<button type="button" class="st-menu__item{extra_cls}" {a}{disabled}>{i}<span>{label}</span><kbd>{hint}</kbd></button>"##,
+            a = data_action(act),
+            i = icon(ico, 14, ""),
+        )
+    };
+    let more_menu = format!(
+        r##"<details class="st-more">
+          <summary class="ib" title="Plus d’actions" aria-label="Plus d’actions">{ico_more}</summary>
+          <div class="st-menu" role="menu">
+            {m_med}{m_pr}
+            <hr />
+            {m_fm}{m_dl}
+            <hr />
+            {m_rv}
+          </div>
+        </details>"##,
+        ico_more = icon("more-vertical", 16, ""),
+        m_med = menu_item(Action::StudioMediaModal, "image", "Médiathèque", "", "", ""),
+        m_pr = menu_item(Action::StudioPrint, "print", "Atelier d’impression A4", "", print_dis, ""),
+        m_fm = menu_item(Action::StudioFormat, "sparkles", "Formater et normaliser", "", dis, ""),
+        m_dl = menu_item(Action::StudioDownload, "download", "Télécharger le .json", "", dis, ""),
+        m_rv = menu_item(Action::StudioRevert, "refresh", "Abandonner les modifications", "", if has_doc && st.dirty { "" } else { " disabled" }, " is-danger"),
+    );
+
     format!(
-        r##"<div class="studio-shell{col_cls}" id="studio-shell">
+        r##"<div class="studio-shell{col_cls}{doc_cls}" id="studio-shell">
           <aside class="st-rail" aria-label="Catalogue des contenus">
             <div class="st-rail__top">
               <div class="st-rail__brand-row">
@@ -769,42 +862,41 @@ pub fn render_studio(
                   <p class="st-rail__kicker">Chapitres</p>
                   <span class="st-rail__count">{ch_count}</span>
                 </span>
-                <button type="button" class="btn sm st-rail__add" {act_nc} title="Créer un nouveau chapitre">{ico_plus} Chapitre</button>
+                <button type="button" class="st-rail__add" {act_nc} title="Créer un nouveau chapitre">{ico_plus} Nouveau</button>
               </div>
               <select id="st-class-sel" {act_cls} aria-label="Choisir une classe">{class_opts}</select>
               <div class="st-rail__search">
                 {ico_search}
-                <input id="st-cat-filter" type="search" {act_flt} value="{f_val}" placeholder="Filtrer chapitres ou fichiers…" aria-label="Filtrer le catalogue" />
+                <input id="st-cat-filter" type="search" {act_flt} value="{f_val}" placeholder="Filtrer…" aria-label="Filtrer le catalogue" />
               </div>
             </div>
             <div class="st-rail__list">{cat_html}</div>
+            {outline_html}
           </aside>
 
           <section class="st-main">
             <header class="st-bar">
-              <button class="ib" type="button" {act_tr} title="Afficher / masquer le catalogue">{ico_list}</button>
-              <span class="st-status-pill {status_cls}" role="status"><i class="st-status-dot"></i><span>{status_txt}</span></span>
-              <span class="st-path">{path_label}</span>
-              <div class="st-modes" role="tablist" aria-label="Mode du Studio">
-                <button type="button" {act_md} data-m="fields" aria-selected="{m_f}">Champs</button>
-                <button type="button" {act_md} data-m="split" aria-selected="{m_s}">Split</button>
-                <button type="button" {act_md} data-m="json" aria-selected="{m_j}">JSON</button>
-                <button type="button" {act_md} data-m="render" aria-selected="{m_r}">Rendu</button>
+              <div class="st-bar__left">
+                <button class="ib" type="button" {act_tr} title="Afficher / masquer le catalogue (Ctrl+B)" aria-label="Afficher / masquer le catalogue">{ico_rail}</button>
+                {path_label}
+                <span class="st-status-pill {status_cls}" role="status" title="{status_title}"><i class="st-status-dot"></i><span>{status_long}</span></span>
+              </div>
+              <div class="st-modes" role="tablist" aria-label="Disposition">
+                <button type="button" {act_md} data-m="fields" aria-selected="{m_f}" title="Éditeur seul">Éditeur</button>
+                <button type="button" {act_md} data-m="split" aria-selected="{m_s}" title="Éditeur et aperçu côte à côte">Côte à côte</button>
+                <button type="button" {act_md} data-m="render" aria-selected="{m_r}" title="Aperçu seul">Aperçu</button>
+                <button type="button" {act_md} data-m="json" aria-selected="{m_j}" title="Source JSON">JSON</button>
               </div>
               <div class="st-actions">
                 {st_btn}
-                <button class="ib" type="button" {act_hs} title="Historique des versions ({hist_count})"{dis}>{ico_hist}</button>
-                <button class="ib" type="button" {act_pr} title="Atelier d’impression A4" aria-label="Atelier d’impression A4"{print_dis}>{ico_pr}</button>
-                <button class="ib" type="button" {act_mm} title="Médiathèque cloud (/api/media)">{ico_med}</button>
-                <button class="ib" type="button" {act_fm} title="Formater & normaliser"{dis}>{ico_sp}</button>
-                <button class="ib" type="button" {act_dl} title="Télécharger .json"{dis}>{ico_dl}</button>
-                <button class="ib" type="button" {act_rv} title="Annuler les modifications"{dis}>{ico_rev}</button>
-                <button class="btn primary sm" type="button" {act_pb} title="Publier (Ctrl+S)"{pub_dis}>{ico_sv} Publier</button>
+                <button class="ib" type="button" {act_hs} title="Historique des versions ({hist_count})" aria-label="Historique des versions"{dis}>{ico_hist}</button>
+                {more_menu}
+                <button class="btn primary sm st-publish{pub_dirty}" type="button" {act_pb} title="Publier pour les élèves (Ctrl+S)"{pub_dis}>Publier</button>
               </div>
             </header>
             {drift_html}
-            {diag_html}
             {workspace_html}
+            {diag_html}
           </section>
         </div>"##,
         act_nc = data_action(Action::StudioNewChapterModal),
@@ -813,28 +905,22 @@ pub fn render_studio(
         act_tr = data_action(Action::StudioToggleRail),
         act_md = data_action(Action::StudioMode),
         act_hs = data_action(Action::StudioHistoryModal),
-        act_pr = data_action(Action::StudioPrint),
-        act_mm = data_action(Action::StudioMediaModal),
-        act_fm = data_action(Action::StudioFormat),
-        act_dl = data_action(Action::StudioDownload),
-        act_rv = data_action(Action::StudioRevert),
         act_pb = data_action(Action::StudioPublish),
         col_cls = if st.rail_collapsed { " is-rail-collapsed" } else { "" },
+        doc_cls = if has_doc { " has-doc" } else { "" },
         f_val = esc_attr(&st.filter_text),
         ico_plus = icon("plus", 12, ""),
         ico_search = icon("search", 13, ""),
-        ico_list = icon("list", 16, ""),
+        ico_rail = icon(if st.rail_collapsed { "panel-left-open" } else { "panel-left-close" }, 16, ""),
         ico_hist = icon("clock", 15, ""),
-        ico_pr = icon("print", 15, ""),
-        ico_med = icon("image", 15, ""),
+        st_btn = student_href
+            .map(|h| format!(r##"<a class="ib" title="Ouvrir côté élève" aria-label="Ouvrir côté élève" href="{h}">{}</a>"##, icon("eye", 15, "")))
+            .unwrap_or_default(),
         m_f = st.mode == "fields",
         m_s = st.mode == "split",
         m_j = st.mode == "json",
         m_r = st.mode == "render",
-        ico_sp = icon("sparkles", 15, ""),
-        ico_dl = icon("download", 15, ""),
-        ico_rev = icon("refresh", 15, ""),
-        ico_sv = icon("save", 14, ""),
+        pub_dirty = if st.dirty && !has_err { " is-dirty" } else { "" },
         pub_dis = if !has_doc || st.parse_error.is_some() { " disabled" } else { "" },
     )
 }
@@ -957,22 +1043,9 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
             .map(|s| s["blocks"].as_array().map(|a| a.len()).unwrap_or(0))
             .sum();
 
-        let sec_pills: String = sections
-            .iter()
-            .enumerate()
-            .map(|(si, s)| {
-                let ltr = (b'A' + (si % 26) as u8) as char;
-                let st_t = s["title"].as_str().unwrap_or("");
-                let act_js = data_action(Action::StudioJumpSec);
-                format!(
-                    r##"<button type="button" class="st-sec-pill" {act_js} data-si="{si}" title="{ta}">{ltr}</button>"##,
-                    ta = esc_attr(st_t),
-                )
-            })
-            .collect();
         let cmdbar = render_command_bar(
             st,
-            &sec_pills,
+            "",
             &format!("{} sect. · {} blocs", sections.len(), total_blocks),
         );
 
