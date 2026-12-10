@@ -21,7 +21,6 @@ body[data-v="learn"] {
   --d-ink: var(--ink);
   --d-ink-2: var(--muted);
   --d-ink-3: color-mix(in oklab, var(--muted) 62%, var(--bg));
-  --d-hair: color-mix(in srgb, var(--ink) calc(7% + 0% * var(--dark)), transparent);
   --d-folio: light-dark(color-mix(in srgb, var(--surface) 58%, transparent), color-mix(in srgb, var(--surface) 56%, transparent));
   --d-folio-hover: light-dark(color-mix(in srgb, var(--surface) 44%, transparent), color-mix(in srgb, var(--surface) 38%, transparent));
   --d-folio-line: light-dark(rgba(28, 37, 54, 0.065), rgba(255, 255, 255, 0.075));
@@ -494,17 +493,9 @@ body[data-v="learn"] .paint::after {
 
 #dash .steps {
   margin: 0;
-  padding: 0 0 14px;
+  padding: 2px 0 12px;
   list-style: none;
 }
-#dash .steps::before {
-  content: "";
-  display: block;
-  height: 1px;
-  margin-bottom: 6px;
-  background: linear-gradient(90deg, transparent, var(--d-hair) 12%, var(--d-hair) 88%, transparent);
-}
-
 /* ── Étapes : pictogramme minéral, titre serif, une seule action pleine ──── */
 #dash .stp {
   --tone: var(--d-tone-indigo);
@@ -512,7 +503,7 @@ body[data-v="learn"] .paint::after {
   display: flex;
   align-items: center;
   gap: 15px;
-  padding: 16px 4px;
+  padding: 11px 4px;
   opacity: 0;
   translate: 0 8px;
   transition: opacity 0.48s var(--d-ease), translate 0.52s var(--d-ease);
@@ -524,15 +515,6 @@ body[data-v="learn"] .paint::after {
 #dash .ch.open .stp:nth-child(2) { transition-delay: 0.12s; }
 #dash .ch.open .stp:nth-child(3) { transition-delay: 0.18s; }
 #dash .ch.open .stp:nth-child(n + 4) { transition-delay: 0.24s; }
-#dash .stp + .stp::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--d-hair) 10%, var(--d-hair) 90%, transparent);
-}
-
 #dash .si {
   flex: none;
   display: inline-grid;
@@ -666,7 +648,7 @@ body[data-v="learn"] .paint::after {
   #dash .ch.open .head { padding-block: 14px 12px; }
   #dash .ttl { font-size: 14px; white-space: normal; text-wrap: pretty; }
   #dash .panel-in { padding-inline: 16px; }
-  #dash .stp { gap: 12px; padding-block: 14px; }
+  #dash .stp { gap: 12px; padding-block: 9px; }
   #dash .stp-btn { min-width: 92px; padding-inline: 14px; }
 }
 @media (max-width: 420px) {
