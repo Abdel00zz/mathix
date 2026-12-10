@@ -508,6 +508,15 @@ body[data-v="learn"] .paint::after {
   translate: 0 8px;
   transition: opacity 0.48s var(--d-ease), translate 0.52s var(--d-ease);
 }
+/* Respiration entre types d'étape (fiche → quiz → exercices) : un écart fluide
+   qui grandit avec la hauteur et la largeur de l'écran, borné des deux côtés.
+   Les fiches complémentaires d'un même chapitre restent groupées. */
+#dash .steps { --d-kind-gap: clamp(4px, 0.9vh + 0.3vw, 14px); }
+#dash .stp + .stp { margin-top: var(--d-kind-gap); }
+#dash .stp[data-kind="revision"] + .stp[data-kind="revision"] { margin-top: 0; }
+@media (max-height: 640px) {
+  #dash .steps { --d-kind-gap: 2px; }
+}
 #dash .stp[data-kind="quiz"] { --tone: var(--d-tone-amber); }
 #dash .stp[data-kind="exercices"] { --tone: var(--d-tone-sage); }
 #dash .ch.open .stp { opacity: 1; translate: 0 0; }
