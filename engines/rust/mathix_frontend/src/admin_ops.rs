@@ -873,7 +873,7 @@ impl App {
                 if title.is_empty() && body.is_empty() {
                     effs.push(json!({ "type": "toast", "message": "Saisissez un titre ou un message à diffuser.", "tone": "warn" }));
                 } else {
-                    let final_title = if title.is_empty() { "Math en pratique" } else { title };
+                    let final_title = if title.is_empty() { "Mathix" } else { title };
                     let target_url = if target_cls.is_empty() {
                         String::new()
                     } else {

@@ -1,6 +1,6 @@
 # Configurer Vercel et Firebase (manuellement)
 
-Ce guide explique comment mettre en production **Math en pratique (Mathix)** avec :
+Ce guide explique comment mettre en production **Mathix** avec :
 
 - **Firebase**, projet `mathix-5a799` : connexion Google et base Firestore ;
 - **Vercel** : hébergement du site et des fonctions `/api/*`.

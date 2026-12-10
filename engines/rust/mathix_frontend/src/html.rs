@@ -191,13 +191,13 @@ pub fn brand_logo_html(px: u32, cls: &str) -> String {
     let extra = if cls.is_empty() { String::new() } else { format!(" {}", esc_attr(cls)) };
     let v = ICON_V;
     format!(
-        r#"<img class="mx-logo{extra}" src="/public/icon-192.png?v={v}" srcset="/public/icon-192.png?v={v} 192w, /public/icon-384.png?v={v} 384w, /public/icon-512.png?v={v} 512w" sizes="{px}px" width="{px}" height="{px}" alt="Math en pratique" decoding="async" draggable="false">"#
+        r#"<img class="mx-logo{extra}" src="/public/icon-192.png?v={v}" srcset="/public/icon-192.png?v={v} 192w, /public/icon-384.png?v={v} 384w, /public/icon-512.png?v={v} 512w" sizes="{px}px" width="{px}" height="{px}" alt="Mathix" decoding="async" draggable="false">"#
     )
 }
 
 /// Logo gravé « Mathix » : trois calques teintés par masque (lettres, α rouge, point),
 /// commun à la page de connexion et aux écrans de chargement.
-pub const BRAND_GLYPH: &str = r#"<span class="mx-glyph" role="img" aria-label="Math en pratique"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>"#;
+pub const BRAND_GLYPH: &str = r#"<span class="mx-glyph" role="img" aria-label="Mathix"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>"#;
 
 /// Scène animée d'un écran de chargement (moteur : assets/js/stage.js).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

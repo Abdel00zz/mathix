@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Math en pratique" />
-  <meta name="application-name" content="Math en pratique" />
+  <meta name="apple-mobile-web-app-title" content="Mathix" />
+  <meta name="application-name" content="Mathix" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light dark" />
@@ -17,12 +17,12 @@
   <meta name="description" content="Mathix — Plateforme éditoriale de mathématiques : cours interactifs, quiz, exercices corrigés, examens nationaux, cadre référentiel et prépa concours." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fr_FR" />
-  <meta property="og:site_name" content="Math en pratique" />
-  <meta property="og:title" content="Math en pratique — Cours, quiz, exercices et examens" />
+  <meta property="og:site_name" content="Mathix" />
+  <meta property="og:title" content="Mathix — Cours, quiz, exercices et examens" />
   <meta property="og:description" content="Plateforme éditoriale de mathématiques : fiches à rappel actif, tableaux de variations, quiz interactifs, examens nationaux et concours." />
   <meta property="og:image" content="https://mathix-eight.vercel.app/public/logo.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Math en pratique — Cours, quiz, exercices et examens" />
+  <meta name="twitter:title" content="Mathix — Cours, quiz, exercices et examens" />
   <meta name="twitter:description" content="Cours interactifs, quiz, exercices, examens nationaux et cadre référentiel de mathématiques." />
   <meta name="twitter:image" content="https://mathix-eight.vercel.app/public/logo.png" />
 
@@ -56,13 +56,14 @@
   <link rel="apple-touch-startup-image" href="public/splash/apple-splash-1488x2266.png?v=20261210" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
   <link rel="manifest" href="manifest.webmanifest?v=20261210" />
 
-  <title>Math en pratique — Cours, quiz, exercices et examens</title>
+  <title>Mathix — Cours, quiz, exercices et examens</title>
 
   <script>
     // Invite d'installation : Chrome peut l'émettre avant la fin du chargement du moteur ;
-    // elle est gardée ici puis reprise par l'application (assets/js/offline.js).
+    // elle est gardée ici puis reprise par l'application (assets/js/offline.js). Pas de
+    // preventDefault() : l'installation native du navigateur (bannière, icône de la barre
+    // d'adresse, menu « Installer ») reste disponible en plus du bouton des Paramètres.
     window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
       window.__mxInstall = e;
     });
     window.addEventListener('appinstalled', function () {
@@ -92,7 +93,7 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=4539590fe4" as="fetch" crossorigin />
+  <link rel="preload" href="engines/mathix_app.wasm?v=00d28876a1" as="fetch" crossorigin />
   <link rel="preload" href="assets/min/app.min.css?v=bd1a24e282" as="style" />
   <link rel="preload" as="image" href="public/brand/mark-ink.png" fetchpriority="high" />
   <link rel="preload" as="image" href="public/brand/mark-alpha.png" />
@@ -140,7 +141,7 @@
     <canvas class="mx-cv" aria-hidden="true"></canvas>
     <div class="mx-veil" aria-hidden="true"></div>
     <div class="mx-loader-brand">
-      <span class="mx-glyph" role="img" aria-label="Math en pratique"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>
+      <span class="mx-glyph" role="img" aria-label="Mathix"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>
       <p class="mx-loader-label">Préparation de votre espace</p>
     </div>
   </div>
@@ -148,7 +149,7 @@
   <!-- Barre latérale élève minimaliste & pliable -->
   <nav class="sb no-print" id="sidebar" aria-label="Navigation" hidden>
     <div class="sb-head">
-      <a class="sb-brand" href="#/eleve" id="sb-home" data-tip="Changer de classe" aria-label="Math en pratique — Choisir une classe">
+      <a class="sb-brand" href="#/eleve" id="sb-home" data-tip="Changer de classe" aria-label="Mathix — Choisir une classe">
         <span class="mx-art-badge mx-art-badge--sb">
           <img class="mx-logo mx-logo--sb mx-logo--sb-solo" src="public/icon-192.png?v=20261210" srcset="public/icon-192.png?v=20261210 192w, public/icon-384.png?v=20261210 384w, public/icon-512.png?v=20261210 512w" sizes="34px" width="34" height="34" alt="" decoding="async" draggable="false" />
         </span>
@@ -296,7 +297,7 @@
             <div id="set-google-box" class="set-row set-google-box"></div>
             <div class="set-row set-pwa-box" id="set-pwa-box" hidden>
               <div class="set-row__text set-google-meta">
-                <strong class="set-row__title ar-auto" data-set-i18n="pwaTitle">Application Math en pratique</strong>
+                <strong class="set-row__title ar-auto" data-set-i18n="pwaTitle">Application Mathix</strong>
                 <small class="set-row__sub ar-auto" id="set-pwa-sub" aria-live="polite">Accès rapide et hors ligne</small>
               </div>
               <button class="btn sm ar-auto" type="button" id="btn-pwa-install">Installer</button>
@@ -423,8 +424,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=4539590fe4';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=5af28c72c7';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=00d28876a1';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=4cba066b4a';
       document.body.appendChild(scriptTag);
       // Service Worker enregistré dès la page chargée, indépendamment du moteur : l'application
       // reste installable et la coque est mise en cache même si le démarrage échoue.

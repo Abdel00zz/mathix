@@ -311,7 +311,7 @@ pub fn render_admin_shell(
               <div class="adm-topbar__left">
                 <button type="button" class="ib adm-mobile-btn" {act_tdrw} aria-label="Menu">{ico_menu}</button>
                 <div class="adm-crumb">
-                  <span class="adm-crumb__root">Math en pratique</span>
+                  <span class="adm-crumb__root">Mathix</span>
                   <span class="adm-crumb__sep">/</span>
                   <h1 class="adm-crumb__cur">{page_title}</h1>
                 </div>

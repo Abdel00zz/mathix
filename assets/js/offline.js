@@ -100,7 +100,7 @@ const T = {
     done: 'Classe disponible hors ligne',
     partial: (n) => `Préparation hors ligne incomplète (${n} fichier(s)) : réessayez en ligne`,
     offline: 'Hors ligne : vos progrès sont enregistrés sur cet appareil',
-    update: 'Nouvelle version de Math en pratique installée : elle s’appliquera à la prochaine ouverture.',
+    update: 'Nouvelle version de Mathix installée : elle s’appliquera à la prochaine ouverture.',
     iosHint: 'iPhone : Partager → « Sur l’écran d’accueil »',
   },
   ar: {
@@ -113,7 +113,7 @@ const T = {
     done: 'المستوى متاح دون إنترنت',
     partial: (n) => `تحضير غير مكتمل (${n} ملف): أعد المحاولة عند الاتصال`,
     offline: 'دون اتصال: يتم حفظ تقدمك على هذا الجهاز',
-    update: 'تم تثبيت نسخة جديدة من Math en pratique: ستُطبَّق عند الفتح القادم.',
+    update: 'تم تثبيت نسخة جديدة من Mathix: ستُطبَّق عند الفتح القادم.',
     iosHint: 'iPhone: مشاركة ← «إضافة إلى الشاشة الرئيسية»',
   },
 };

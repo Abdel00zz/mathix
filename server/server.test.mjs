@@ -33,7 +33,7 @@ test('HTTP server serves student app, admin console, KaTeX, WASM, and API endpoi
     assert.equal(home.status, 200);
     assert.match(home.headers.get('content-type') || '', /text\/html/);
     const homeHtml = await home.text();
-    assert.match(homeHtml, /Math en pratique/);
+    assert.match(homeHtml, /Mathix/);
 
     const adminRedirect = await fetch(`${base}/admin`, { redirect: 'manual' });
     assert.equal(adminRedirect.status, 301);

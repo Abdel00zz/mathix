@@ -131,7 +131,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     assert!(!html.contains("mx-art-frame"), "frameless Mathix wordmark must not render an ink box frame: {html}");
     assert!(html.contains("login-hero"), "login-hero container above login-card missing: {html}");
     assert!(html.contains("login-wordmark"), "login brand container missing: {html}");
-    assert!(html.contains(r#"class="mx-glyph" role="img" aria-label="Math en pratique""#), "login must show the engraved brand mark: {html}");
+    assert!(html.contains(r#"class="mx-glyph" role="img" aria-label="Mathix""#), "login must show the engraved brand mark: {html}");
     assert!(html.contains(r#"id="login-stage""#) && html.contains("mx-cv--ridges") && html.contains("mx-cv--rings"), "login brand stage canvases missing: {html}");
     assert!(html.contains(r#"<h2 class="login-title ar-auto">Bon retour</h2>"#), "login title missing: {html}");
     assert!(!html.contains("mx-wordmark") && !html.contains("mx-alpha"), "Mαthix text wordmark must be gone: {html}");
@@ -149,7 +149,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         "app logo must appear inside login-hero strictly above login-card"
     );
     assert!(
-        html.contains("Connectez-vous à Math en pratique pour retrouver tous vos cours, quiz, exercices et scores."),
+        html.contains("Connectez-vous à Mathix pour retrouver tous vos cours, quiz, exercices et scores."),
         "login lead must name the app: {html}"
     );
 

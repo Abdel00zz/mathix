@@ -225,9 +225,9 @@ pub fn render_login_screen(
             "Débloquez tous les chapitres et sauvegardez vos scores, où que vous soyez."
         }
     } else if is_ar {
-        "سجّل دخولك إلى Math en pratique للوصول إلى جميع الدروس والاختبارات والتمارين والنتائج."
+        "سجّل دخولك إلى Mathix للوصول إلى جميع الدروس والاختبارات والتمارين والنتائج."
     } else {
-        "Connectez-vous à Math en pratique pour retrouver tous vos cours, quiz, exercices et scores."
+        "Connectez-vous à Mathix pour retrouver tous vos cours, quiz, exercices et scores."
     };
     let (tab_login_lbl, tab_reg_lbl) = if is_ar {
         ("تسجيل الدخول", "إنشاء حساب")

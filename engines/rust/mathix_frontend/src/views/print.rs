@@ -504,7 +504,7 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
             r##"<header class="print-sheet-header">
               <div class="print-sheet-topline">
                 <div>
-                  <p class="print-brand">Math en pratique</p>
+                  <p class="print-brand">Mathix</p>
                   <p class="print-brand-caption">{kicker}</p>
                 </div>
                 <div class="print-meta-block">
@@ -559,7 +559,7 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
             <div class="print-exercises">{ex_blocks}</div>
           </div>
           <footer class="print-sheet-footer">
-            <p>Math en pratique · {cls_lbl} · {mode_label}</p>
+            <p>Mathix · {cls_lbl} · {mode_label}</p>
             <p>Page 1 · {count} exercice{pl}</p>
           </footer>
         </div>"##,
@@ -582,7 +582,7 @@ pub const PAGE_MARGIN_MM: (f64, f64, f64) = (14.0, 15.0, 17.0);
 /// (pied de page courant et numérotation « n / N » gérés par le moteur du navigateur).
 pub fn render_print_job(ctx: &PrintContext, st: &PrintStudioState) -> String {
     let (top, side, bottom) = PAGE_MARGIN_MM;
-    let left = css_string(&format!("Math en pratique · {} — {}", ctx.class_label, math_engine::analyze::plain_title(&ctx.doc_title)));
+    let left = css_string(&format!("Mathix · {} — {}", ctx.class_label, math_engine::analyze::plain_title(&ctx.doc_title)));
     format!(
         r##"<style>@page {{ size: A4 portrait; margin: {top}mm {side}mm {bottom}mm;
   @bottom-left {{ content: "{left}"; font: 500 7.4pt/1.2 "Instrument Sans", system-ui, sans-serif; color: #64748b; vertical-align: top; padding-top: 4mm; }}
@@ -869,7 +869,7 @@ mod tests {
         assert!(html.contains(r#"<span class="print-exercise-pts">4 pts</span>"#));
         assert!(html.contains("Durée : 3 h"));
         assert!(html.contains("Barème : 4 pts"));
-        assert!(html.contains("Math en pratique"));
+        assert!(html.contains("Mathix"));
         assert!(!html.contains("MATHIX"));
 
         st.apply_option("showPoints", "", Some(false));
@@ -885,7 +885,7 @@ mod tests {
         let job = render_print_job(&ctx, &st);
         assert!(job.starts_with("<style>@page"));
         assert!(job.contains(r#"counter(page) " / " counter(pages)"#));
-        assert!(job.contains("Math en pratique · 2e Bac Sc. Math — Limites et continuité"));
+        assert!(job.contains("Mathix · 2e Bac Sc. Math — Limites et continuité"));
         assert_eq!(css_string(r#"a"b\c"#), r#"a\"b\\c"#);
     }
 }

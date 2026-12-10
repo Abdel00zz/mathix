@@ -171,7 +171,7 @@ function syncStudentDialogsLang(isAr) {
           freeMode: 'وصول حر',
           freeModeSub: 'فتح كل الدروس دون شروط',
           data: 'الحساب والبيانات',
-          pwaTitle: 'تطبيق Math en pratique',
+          pwaTitle: 'تطبيق Mathix',
           backupTitle: 'نسخة احتياطية',
           backupSub: 'ملف التقدم على هذا الجهاز',
           backup: 'تصدير',
@@ -215,7 +215,7 @@ function syncStudentDialogsLang(isAr) {
           freeMode: 'Accès libre',
           freeModeSub: 'Tout débloquer, sans prérequis',
           data: 'Compte et données',
-          pwaTitle: 'Application Math en pratique',
+          pwaTitle: 'Application Mathix',
           backupTitle: 'Sauvegarde',
           backupSub: 'Fichier de progression sur cet appareil',
           backup: 'Exporter',
@@ -2997,7 +2997,7 @@ function markSeenNotifId(id) {
 
 async function dispatchNativeNotification({ id, title, body, url } = {}) {
   if (!isNativeNotifEnabled()) return false;
-  const cleanTitle = String(title || 'Math en pratique').slice(0, 120);
+  const cleanTitle = String(title || 'Mathix').slice(0, 120);
   const cleanBody = String(body || '').slice(0, 240);
   const cleanUrl = String(url || './');
   const tag = String(id || 'mathix-alert');
@@ -3034,7 +3034,7 @@ function handleNativeNotifyEffect(e) {
   const id = String(e.id || '').trim();
   if (id && hasSeenNotifId(id)) return;
   if (id) markSeenNotifId(id);
-  const title = String(e.title || 'Math en pratique').trim();
+  const title = String(e.title || 'Mathix').trim();
   const body = String(e.body || '').trim();
   const combined = body ? `${title} · ${body}` : title;
   if (combined) showToast(combined, 'info');
@@ -3065,8 +3065,8 @@ async function toggleNativeNotifications(swBtn) {
   if (typeof Notification === 'undefined') {
     showToast(
       isAr
-        ? 'على iPhone/iPad، ثبّت Math en pratique على الشاشة الرئيسية لتفعيل إشعارات الهاتف.'
-        : 'Sur iPhone/iPad, installez Math en pratique sur l’écran d’accueil pour activer les notifications.',
+        ? 'على iPhone/iPad، ثبّت Mathix على الشاشة الرئيسية لتفعيل إشعارات الهاتف.'
+        : 'Sur iPhone/iPad, installez Mathix sur l’écran d’accueil pour activer les notifications.',
       'info'
     );
     return;
@@ -3981,14 +3981,12 @@ async function boot() {
   if (!IS_ADMIN && location.protocol !== 'file:') {
     // Invite déjà émise pendant le chargement (gardée par index.html).
     if (window.__mxInstall) setInstallPrompt(window.__mxInstall);
-    window.addEventListener('beforeinstallprompt', (ev) => {
-      ev.preventDefault();
-      setInstallPrompt(ev);
-    });
+    // Sans preventDefault() : l'invite native du navigateur reste visible.
+    window.addEventListener('beforeinstallprompt', (ev) => setInstallPrompt(ev));
     window.addEventListener('appinstalled', () => {
       setInstallPrompt(null);
       const isAr = document.documentElement.lang === 'ar';
-      showToast(isAr ? 'تم تثبيت تطبيق Math en pratique' : 'Math en pratique installé sur votre appareil', 'ok');
+      showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
     });
   }
 

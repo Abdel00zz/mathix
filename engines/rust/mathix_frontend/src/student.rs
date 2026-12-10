@@ -1020,7 +1020,7 @@ impl App {
                         "type": "modal",
                         "open": true,
                         "title": if is_ar { "المساعدة والاختصارات" } else { "Aide et raccourcis" },
-                        "subtitle": if is_ar { "دليل الاستخدام السريع لـ Math en pratique" } else { "Guide de prise en main Math en pratique" },
+                        "subtitle": if is_ar { "دليل الاستخدام السريع لـ Mathix" } else { "Guide de prise en main Mathix" },
                         "body": render_help_modal_body(is_ar),
                         "footer": ""
                     }));

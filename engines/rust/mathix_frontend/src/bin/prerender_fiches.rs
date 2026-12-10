@@ -275,10 +275,10 @@ fn build_hydrate_js() -> String {
 fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutput) -> String {
     let canonical = format!("{SITE_ORIGIN}{}", fiche.rel_url);
     let og_image = format!("{SITE_ORIGIN}/public/logo.png");
-    let page_title = format!("{} — {} | Math en pratique", fiche.plain_title, fiche.class_title);
+    let page_title = format!("{} — {} | Mathix", fiche.plain_title, fiche.class_title);
     let meta_desc = if fiche.excerpt.is_empty() {
         format!(
-            "Fiche de mathématiques ({}) : {} — Math en pratique. Cours structuré, formules LaTeX et exercices d’application.",
+            "Fiche de mathématiques ({}) : {} — Mathix. Cours structuré, formules LaTeX et exercices d’application.",
             fiche.class_title, fiche.plain_title
         )
     } else {
@@ -297,7 +297,7 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
         "url": canonical,
         "isPartOf": {
             "@type": "WebSite",
-            "name": "Math en pratique",
+            "name": "Mathix",
             "url": format!("{SITE_ORIGIN}/")
         }
     });
@@ -326,7 +326,7 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
                 link rel="canonical" href=(canonical);
                 meta property="og:type" content="article";
                 meta property="og:locale" content="fr_FR";
-                meta property="og:site_name" content="Math en pratique";
+                meta property="og:site_name" content="Mathix";
                 meta property="og:title" content=(page_title);
                 meta property="og:description" content=(meta_desc);
                 meta property="og:url" content=(canonical);
@@ -356,7 +356,7 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
                 {
                     header class="static-top no-print" {
                         nav class="static-crumb" aria-label="Fil d’Ariane" {
-                            a href="/" { "Math en pratique" }
+                            a href="/" { "Mathix" }
                             span class="static-crumb__sep" aria-hidden="true" { "/" }
                             a href="/fiches/index.html" { "Fiches" }
                             span class="static-crumb__sep" aria-hidden="true" { "/" }
@@ -419,7 +419,7 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
                             button type="button" class="btn" id="sf-print" { "Imprimer / PDF" }
                         }
                         p class="les-footer__meta" {
-                            (&fiche.class_title) " · ~" (rendered.minutes) " min de lecture · Math en pratique"
+                            (&fiche.class_title) " · ~" (rendered.minutes) " min de lecture · Mathix"
                         }
                     }
                 }
@@ -436,7 +436,7 @@ fn render_index_page(fiches: &[GeneratedFiche], class_order: &[(String, String)]
     let canonical = format!("{SITE_ORIGIN}/fiches/index.html");
     let og_image = format!("{SITE_ORIGIN}/public/logo.png");
     let desc = format!(
-        "Catalogue complet des {total} fiches de cours de mathématiques de Math en pratique (Tronc Commun, 1re Bac, 2e Bac Sciences Expérimentales et Sciences Mathématiques)."
+        "Catalogue complet des {total} fiches de cours de mathématiques de Mathix (Tronc Commun, 1re Bac, 2e Bac Sciences Expérimentales et Sciences Mathématiques)."
     );
     let ico_theme = icon("moon", 14, "");
 
@@ -448,13 +448,13 @@ fn render_index_page(fiches: &[GeneratedFiche], class_order: &[(String, String)]
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
                 meta name="referrer" content="strict-origin-when-cross-origin";
                 meta name="color-scheme" content="light dark";
-                title { "Fiches de cours de mathématiques — Catalogue complet | Math en pratique" }
+                title { "Fiches de cours de mathématiques — Catalogue complet | Mathix" }
                 meta name="description" content=(desc);
                 link rel="canonical" href=(canonical);
                 meta property="og:type" content="website";
                 meta property="og:locale" content="fr_FR";
-                meta property="og:site_name" content="Math en pratique";
-                meta property="og:title" content="Fiches de cours de mathématiques | Math en pratique";
+                meta property="og:site_name" content="Mathix";
+                meta property="og:title" content="Fiches de cours de mathématiques | Mathix";
                 meta property="og:description" content=(desc);
                 meta property="og:url" content=(canonical);
                 meta property="og:image" content=(og_image);
@@ -474,7 +474,7 @@ fn render_index_page(fiches: &[GeneratedFiche], class_order: &[(String, String)]
                 main class="static-index-wrap" id="fiches-catalog" {
                     header class="static-top no-print" {
                         nav class="static-crumb" aria-label="Fil d’Ariane" {
-                            a href="/" { "Math en pratique" }
+                            a href="/" { "Mathix" }
                             span class="static-crumb__sep" aria-hidden="true" { "/" }
                             span { "Fiches de cours" }
                         }
@@ -483,7 +483,7 @@ fn render_index_page(fiches: &[GeneratedFiche], class_order: &[(String, String)]
                                 (PreEscaped(&ico_theme))
                             }
                             a class="btn sm primary static-cta" href="/" {
-                                "Ouvrir l’application Math en pratique"
+                                "Ouvrir l’application Mathix"
                             }
                         }
                     }

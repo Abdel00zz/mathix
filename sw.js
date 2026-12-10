@@ -15,7 +15,7 @@
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
 //   • Polices Google : copie locale renouvelée en arrière-plan.
 
-const SW_VERSION = '7dd9a20192';
+const SW_VERSION = '63bcda29ad';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
 const RECENT_CACHE = 'mx-recent-v1';
@@ -51,8 +51,8 @@ const SHELL_ASSETS = [
 const BUILD_ASSETS = /* @build-assets */ [
   "assets/min/app.min.css?v=bd1a24e282",
   "assets/min/fleck-worklet.js?v=c97d7e2f3c",
-  "assets/min/host.min.js?v=5af28c72c7",
-  "engines/mathix_app.wasm?v=4539590fe4",
+  "assets/min/host.min.js?v=4cba066b4a",
+  "engines/mathix_app.wasm?v=00d28876a1",
   "vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
   "vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
   "vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
@@ -442,10 +442,10 @@ self.addEventListener('push', (event) => {
   try {
     msg = event.data ? event.data.json() : {};
   } catch {
-    msg = { title: 'Math en pratique', body: event.data ? event.data.text() : '' };
+    msg = { title: 'Mathix', body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(String(msg.title || 'Math en pratique').slice(0, 120), {
+    self.registration.showNotification(String(msg.title || 'Mathix').slice(0, 120), {
       body: String(msg.body || '').slice(0, 240),
       icon: scoped('public/icon-192.png'),
       badge: scoped('public/notif-badge-96.png'),

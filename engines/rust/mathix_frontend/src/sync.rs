@@ -369,7 +369,7 @@ impl App {
         }
         if let Some(ann) = self.store.active_announcement_for_student() {
             let id = ann["id"].as_str().unwrap_or("");
-            let title = ann["title"].as_str().unwrap_or("Math en pratique");
+            let title = ann["title"].as_str().unwrap_or("Mathix");
             let body = ann["body"].as_str().unwrap_or("");
             let url = ann["url"].as_str().unwrap_or("");
             if !id.is_empty() && (!title.is_empty() || !body.is_empty()) {
