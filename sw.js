@@ -15,7 +15,7 @@
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
 //   • Polices Google : copie locale renouvelée en arrière-plan.
 
-const SW_VERSION = '00dc3308bb';
+const SW_VERSION = '7dd9a20192';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
 const RECENT_CACHE = 'mx-recent-v1';
@@ -32,14 +32,14 @@ const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
 const SHELL_ASSETS = [
   '',
   'index.html',
-  'manifest.webmanifest?v=20261209',
-  'public/favicon.ico?v=20261209',
-  'public/favicon-32.png?v=20261209',
-  'public/icon-192.png?v=20261209',
-  'public/icon-384.png?v=20261209',
-  'public/icon-512.png?v=20261209',
-  'public/apple-touch-icon.png?v=20261209',
-  'public/icon-maskable-512.png?v=20261209',
+  'manifest.webmanifest?v=20261210',
+  'public/favicon.ico?v=20261210',
+  'public/favicon-32.png?v=20261210',
+  'public/icon-192.png?v=20261210',
+  'public/icon-384.png?v=20261210',
+  'public/icon-512.png?v=20261210',
+  'public/apple-touch-icon.png?v=20261210',
+  'public/icon-maskable-512.png?v=20261210',
   'public/brand/mark-ink.png',
   'public/brand/mark-alpha.png',
   'public/brand/mark-dot.png',

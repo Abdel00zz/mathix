@@ -15,8 +15,8 @@ Sorties (public/) :
 Finition :
   - réductions Lanczos à partir de la source pleine résolution (jamais en cascade) ;
   - légère accentuation (unsharp mask) adaptée à la taille, pour les petits formats ;
-  - icône maskable : le fond, la grille et les courbes de la source sont prolongés
-    jusqu'aux bords (réplication des bords), sans fondu ni cadre visible une fois rognée ;
+  - icône maskable : lettres ramenées dans le cercle de sécurité, fond prolongé par
+    réflexion jusqu'aux bords (dégradé et lignes continus, sans cadre une fois rognée) ;
   - coins arrondis anticrénelés par suréchantillonnage ×4.
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ import struct
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "icone.png")
@@ -80,69 +80,33 @@ def rounded(src: Image.Image, size: int) -> Image.Image:
     return im
 
 
-def maskable(src: Image.Image, size: int) -> Image.Image:
-    """Logo réduit pour tenir dans le cercle de sécurité (rayon 40 %), bords prolongés."""
+def glyph_extent(src: Image.Image) -> float:
+    """Rayon (fraction du côté) du pixel de lettre le plus éloigné du centre.
+    Lettres : blanc nacré (« M ») et rouge (« a ») sur le fond sombre."""
     a = np.asarray(src.convert("RGB")).astype(np.int32)
     s = src.width
-    ys, xs = np.nonzero(a.sum(2) < 300)  # le mot-symbole (encre sombre)
-    red = (a[..., 0] > 150) & (a[..., 1] < 90)
-    ry, rx = np.nonzero(red[: int(s * 0.56)])  # le « a » et le point du i
-    xs, ys = np.concatenate([xs, rx]), np.concatenate([ys, ry])
-    # distance max au centre des 4 coins de la boîte du texte (en fraction de la source)
-    corners = [(x, y) for x in (xs.min(), xs.max()) for y in (ys.min(), ys.max())]
-    dmax = max(np.hypot(x / s - 0.5, y / s - 0.5) for x, y in corners)
-    k = min(0.82, 0.385 / dmax)  # marge de 1,5 % sous le rayon de 40 %
+    white = a.min(axis=2) > 200
+    red = (a[..., 0] > 170) & (a[..., 1] < 90) & (a[..., 2] < 90)
+    ys, xs = np.nonzero(white | red)
+    return float(np.hypot((xs + 0.5) / s - 0.5, (ys + 0.5) / s - 0.5).max())
+
+
+def maskable(src: Image.Image, size: int) -> Image.Image:
+    """Plein cadre : l'image est réduite pour que les lettres tiennent dans le cercle
+    de sécurité (rayon 40 %), puis le fond est prolongé par réflexion jusqu'aux
+    bords : dégradé et lignes topographiques continuent sans cassure ni cadre."""
+    k = min(0.9, 0.385 / glyph_extent(src))  # marge de 1,5 % sous le rayon de 40 %
     inner = int(round(size * k))
     pad_lo = (size - inner) // 2
     pad_hi = size - inner - pad_lo
-    logo = np.asarray(src.convert("RGB").resize((inner, inner), Image.LANCZOS, reducing_gap=3.0)).astype(np.float32)
-    # Côtés : on prolonge chaque bord en suivant la tangente de la courbe rouge,
-    # pour que les courbes continuent sans cassure jusqu'au bord de l'icône.
-    left = _extend_side(logo, pad_lo, side=-1)
-    right = _extend_side(logo, pad_hi, side=+1)
-    band = np.concatenate([left, logo, right], axis=1)
-    # Haut et bas : rangée de bord lissée horizontalement (les traits fins ne sont pas prolongés).
-    def smooth_row(row: np.ndarray) -> np.ndarray:
-        r = max(3, size // 6)
-        padded = np.pad(row, ((r, r), (0, 0)), mode="edge")
-        return np.stack([np.median(np.lib.stride_tricks.sliding_window_view(padded[:, ch], 2 * r + 1), axis=1)
-                         for ch in range(3)], axis=1)
-    top_row, bottom_row = smooth_row(band[0]), smooth_row(band[-1])
-    fade = max(2, size // 20)  # fondu des derniers pixels vers la rangée lissée (pas de trait coupé net)
-    t = np.linspace(0, 1, fade, dtype=np.float32)[:, None, None]
-    band = band.copy()
-    band[-fade:] = band[-fade:] * (1 - t) + bottom_row[None] * t
-    band[:fade] = band[:fade] * t[::-1] + top_row[None] * (1 - t[::-1])
-    top = np.repeat(top_row[None], pad_lo, axis=0)
-    bottom = np.repeat(bottom_row[None], pad_hi, axis=0)
-    full = np.concatenate([top, band, bottom], axis=0)
-    out = np.clip(full + 0.5, 0, 255).astype(np.uint8)
-    return sharpen(Image.fromarray(out, "RGB").convert("RGBA"), size)
-
-
-def _red_line_y(img: np.ndarray, col: int) -> float:
-    c = img[:, col, :]
-    redness = c[:, 0] - (c[:, 1] + c[:, 2]) / 2
-    w = np.clip(redness - 60, 0, None) ** 2
-    return float((w * np.arange(len(w))).sum() / w.sum())
-
-
-def _extend_side(img: np.ndarray, width: int, side: int) -> np.ndarray:
-    """Colonnes ajoutées à gauche (side=-1) ou à droite (+1), cisaillées selon la pente du bord."""
-    if width <= 0:
-        return img[:, :0, :]
-    n = img.shape[1]
-    probe = max(3, n // 160)
-    e, f = (0, probe) if side < 0 else (n - 1, n - 1 - probe)
-    slope = (_red_line_y(img, e) - _red_line_y(img, f)) / probe  # Δy par colonne en s'éloignant
-    edge = img[:, e, :]
-    ys = np.arange(img.shape[0], dtype=np.float32)
-    cols = []
-    for d in range(1, width + 1):
-        src_y = np.clip(ys - slope * d, 0, img.shape[0] - 1)
-        cols.append(np.stack([np.interp(src_y, ys, edge[:, ch]) for ch in range(3)], axis=1))
-    cols = np.stack(cols, axis=1)  # (h, width, 3), du plus proche au plus lointain
-    return cols[:, ::-1, :] if side < 0 else cols
+    logo = np.asarray(src.convert("RGB").resize((inner, inner), Image.LANCZOS, reducing_gap=3.0))
+    full = Image.fromarray(np.pad(logo, ((pad_lo, pad_hi), (pad_lo, pad_hi), (0, 0)), mode="symmetric"), "RGB")
+    # Le reflet est adouci (flou progressif) pour que l'effet miroir ne se lise pas.
+    soft = full.filter(ImageFilter.GaussianBlur(size * 0.012))
+    keep = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(keep).rectangle((pad_lo, pad_lo, pad_lo + inner - 1, pad_lo + inner - 1), fill=255)
+    keep = keep.filter(ImageFilter.GaussianBlur(max(1.0, pad_lo * 0.6)))
+    return sharpen(Image.composite(full, soft, keep).convert("RGBA"), size)
 
 
 def png_bytes(im: Image.Image) -> bytes:
