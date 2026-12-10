@@ -1481,6 +1481,7 @@ mod tests {
             ex_id: ex.into(),
             number: n,
             primary: false,
+            difficulty: "",
         };
         let items = vec![
             item("data/c/examen/nat_2021_normale.json", "a3", 3),

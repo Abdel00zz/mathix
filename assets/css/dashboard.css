@@ -822,6 +822,22 @@ body[data-v="learn"] .paint::after {
 #dash .acc-rows .idx-yr { font-size: 12.5px; }
 #dash .acc-sub { margin-inline-start: 14px; }
 
+/* Exercice d'un thème : année à gauche, session au centre, difficulté à droite. */
+#dash .thm-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 96px 14px;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 46px;
+  padding: 9px 12px;
+}
+#dash .thm-sess { justify-self: center; }
+#dash .thm-sess .sess { min-width: 104px; }
+#dash .thm-end { justify-self: end; display: inline-flex; align-items: center; gap: 8px; }
+#dash .thm-end .idx-stars { min-width: 0; }
+#dash .thm-ok { display: inline-flex; color: var(--d-tone-sage); }
+#dash .thm-row.is-done .sess { opacity: 0.75; }
+
 /* Simulations : chaque niveau est une carte avec sa phrase d'intention. */
 #dash .acc-list--cards { gap: 12px; }
 #dash .acc-list--cards > .acc {
@@ -908,6 +924,8 @@ body[data-v="learn"] .paint::after {
   #dash .acc-list--cards .acc-tt { flex-basis: 100%; }
   #dash .clean-it { padding-inline: 10px; }
   #dash .prob-it { align-items: flex-start; }
+  #dash .thm-row { grid-template-columns: 44px minmax(0, 1fr) 72px 14px; column-gap: 8px; padding-inline: 8px; }
+  #dash .thm-sess .sess { min-width: 96px; }
 }
 @media (max-width: 420px) {
   #dash .tabs > button { padding-inline: 9px; font-size: 12.5px; }

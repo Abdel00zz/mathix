@@ -1083,6 +1083,8 @@ pub struct ThemeExercise {
     pub number: u64,
     /// Vrai quand le thème est le thème principal de l'exercice (sinon : partie d'un problème).
     pub primary: bool,
+    /// Difficulté normalisée (« facile », « moyen », « difficile »), vide si absente.
+    pub difficulty: &'static str,
 }
 
 /// Exercices d'examens du thème, dans l'ordre pédagogique : d'abord ceux dont c'est le thème
@@ -1122,6 +1124,7 @@ pub fn theme_exercises(
                     ex_id: e.get("id").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("ex{}", k + 1)),
                     number: e.get("number").and_then(Value::as_u64).unwrap_or((k + 1) as u64),
                     primary: e.get("theme").and_then(Value::as_str) == Some(theme_id),
+                    difficulty: norm_difficulty(e.get("difficulty").and_then(Value::as_str).unwrap_or("")),
                 };
                 if item.primary { primary.push(item) } else { partial.push(item) }
             }
@@ -1436,16 +1439,24 @@ fn render_theme_accordion(
             if done {
                 done_n += 1;
             }
-            rows.push_str(&acc_row(
-                i,
-                &exam_theme_href(class_id, &it.path, tid, &it.ex_id),
-                &format!(
-                    r##"<span class="idx-yr">{yr}</span><span class="clean-it__t">{sess}<span class="idx-sub">Exercice {num}</span></span>{st}"##,
-                    yr = esc(&it.year),
-                    sess = session_tag(&it.session),
-                    num = it.number,
-                    st = if done { r##"<span class="idx-meta is-done">Validé</span>"## } else { "" },
-                ),
+            // Année à gauche, session au centre, difficulté en étoiles à droite.
+            let level = match it.difficulty { "facile" => 1, "moyen" => 2, "difficile" => 3, _ => 0 };
+            let stars: String = if level > 0 { (1..=3).map(|k| if k <= level { '★' } else { '☆' }).collect() } else { String::new() };
+            let diff = diff_display(it.difficulty);
+            let label = [esc(&it.year), esc(&it.session), format!("Exercice {}", it.number), diff.to_string()]
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join(" · ");
+            rows.push_str(&format!(
+                r##"<li style="--i:{i}"><a class="clean-it thm-row{dn}" href="{href}" aria-label="{label}{vd}"><span class="idx-yr">{yr}</span><span class="thm-sess">{sess}</span><span class="thm-end">{ok}<span class="idx-stars" title="{diff}">{stars}</span></span><span class="clean-it__ch">{chev}</span></a></li>"##,
+                dn = if done { " is-done" } else { "" },
+                href = exam_theme_href(class_id, &it.path, tid, &it.ex_id),
+                vd = if done { " · Validé" } else { "" },
+                yr = esc(&it.year),
+                sess = session_tag(&it.session),
+                ok = if done { format!(r##"<span class="thm-ok" aria-hidden="true">{}</span>"##, icon("check", 13, "")) } else { String::new() },
+                chev = icon("chevron-right", 14, ""),
             ));
         }
         let head = format!(

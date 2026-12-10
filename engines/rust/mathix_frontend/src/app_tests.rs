@@ -853,7 +853,7 @@ fn examens_unboxed_clean_rows_and_filters() {
         "ok": true,
         "data": {
             "exercises": [
-                { "id": "ex1", "number": 1, "theme": "arithmetique", "topic": "Arithmétique dans Z" },
+                { "id": "ex1", "number": 1, "theme": "arithmetique", "difficulty": "moyen", "topic": "Arithmétique dans Z" },
                 { "id": "ex2", "number": 2, "theme": "analyse", "topic": "Étude de fonctions" }
             ]
         }
@@ -908,7 +908,10 @@ fn examens_unboxed_clean_rows_and_filters() {
     let arith = &th_html[start..];
     let arith = &arith[..arith.find(r#"<li class="acc"#).unwrap_or(arith.len())];
     // Une ligne par exercice du thème : ni titre ni barème, lien direct vers l'exercice.
-    assert!(arith.contains(r#"<span class="sess" data-sess="n">Normale</span><span class="idx-sub">Exercice 1</span>"#), "{arith}");
+    // Année, session au centre, difficulté en étoiles à droite ; le numéro reste lu par le lecteur d'écran.
+    assert!(arith.contains(r#"<span class="thm-sess"><span class="sess" data-sess="n">Normale</span></span>"#), "{arith}");
+    assert!(arith.contains(r#"<span class="idx-stars" title="Moyen">★★☆</span>"#), "{arith}");
+    assert!(arith.contains("· Exercice 1 · Moyen") && !arith.contains(r#"class="idx-sub">Exercice"#), "{arith}");
     assert!(!arith.contains("Arithmétique dans Z"), "exercise title must not be listed");
     assert!(!arith.contains("Exercice 2"), "off-theme exercise must not be listed");
     assert!(!arith.contains("Rattrapage"));
