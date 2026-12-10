@@ -5,7 +5,7 @@ use maud::{html, PreEscaped};
 use serde_json::Value;
 
 use crate::actions::Action;
-use crate::html::{icon, lang_selector_capsule, theme_toggle_button};
+use crate::html::{icon, lang_selector_capsule, theme_toggle_button, BRAND_GLYPH};
 use crate::models::ClassEntry;
 use crate::store::Store;
 
@@ -271,19 +271,15 @@ pub fn render_login_screen(
                 (PreEscaped(&lang_btn))
                 (PreEscaped(&theme_btn))
             }
-            // Scène de marque : le logo gravé sur des courbes de Gauss (connexion) ou une
+            // Scène de marque : le logo gravé sur des lignes de crête (connexion) ou une
             // rosace de cercles (inscription), animées par l'hôte sur deux canevas.
             aside class="login-hero" id="login-stage" {
-                canvas class="login-cv login-cv--ridges" aria-hidden="true" {}
-                canvas class="login-cv login-cv--rings" aria-hidden="true" {}
-                div class="login-veil" aria-hidden="true" {}
+                canvas class="mx-cv mx-cv--ridges" aria-hidden="true" {}
+                canvas class="mx-cv mx-cv--rings" aria-hidden="true" {}
+                div class="mx-veil" aria-hidden="true" {}
                 header class="login-brand" {
                     h1 class="login-wordmark" id="login-title" tabindex="-1" {
-                        span class="login-glyph" role="img" aria-label="Math en pratique" {
-                            i class="login-glyph-ink" {}
-                            i class="login-glyph-alpha" {}
-                            i class="login-glyph-dot" {}
-                        }
+                        (PreEscaped(BRAND_GLYPH))
                     }
                     p class={ "login-eyebrow" @if is_ar { " ar-auto" } } dir=[dir_opt] { (eyebrow) }
                 }

@@ -39,9 +39,9 @@
     })();
   </script>
 
-  <link rel="preload" href="/engines/mathix_admin.wasm?v=84d6cc69b5" as="fetch" crossorigin />
+  <link rel="preload" href="/engines/mathix_admin.wasm?v=4ff855c3e5" as="fetch" crossorigin />
   <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="/assets/min/app.min.css?v=b17f496f67" id="link-app-css" />
+  <link rel="stylesheet" href="/assets/min/app.min.css?v=e0d5a0b9e1" id="link-app-css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" crossorigin="anonymous"
@@ -90,14 +90,14 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var s = document.createElement('script');
       s.type = 'module';
-      s.dataset.wasm = '/engines/mathix_admin.wasm?v=84d6cc69b5';
+      s.dataset.wasm = '/engines/mathix_admin.wasm?v=4ff855c3e5';
       s.dataset.admin = '1';
-      s.src = dev ? '/assets/js/wasm-host.js' : '/assets/min/host.min.js?v=e69287cd95';
+      s.src = dev ? '/assets/js/wasm-host.js' : '/assets/min/host.min.js?v=fb69df9398';
       document.body.appendChild(s);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');
         if (cssLink) cssLink.remove();
-        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'dashboard', 'lesson', 'exercise', 'studio'].forEach(function (n) {
+        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'exercise', 'studio'].forEach(function (n) {
           var l = document.createElement('link');
           l.rel = 'stylesheet';
           l.href = '/assets/css/' + n + '.css';

@@ -2410,11 +2410,11 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
 body[data-v="login"] .sheet { display: none; }
 
 .login-screen {
-  --lg-stage: light-dark(#eef1f8, #080b13);
+  --lg-stage: var(--st-bg);
   --lg-sheet: light-dark(#ffffff, #111726);
-  --lg-ink: light-dark(#151c2b, #eef1f8);
-  --lg-mut: light-dark(#5d6680, #9aa4bb);
-  --lg-red: light-dark(#d32f2f, #ef4a4a);
+  --lg-ink: var(--st-ink);
+  --lg-mut: var(--st-mut);
+  --lg-red: var(--st-red);
   --lg-line: light-dark(rgb(21 28 43 / .12), rgb(255 255 255 / .14));
   --lg-field: light-dark(#f3f5fa, rgb(255 255 255 / .06));
   --lg-focus: light-dark(rgb(211 47 47 / .22), rgb(239 74 74 / .32));
@@ -2452,25 +2452,6 @@ body[data-v="login"] .sheet { display: none; }
   background: var(--lg-stage);
   color: var(--lg-ink);
 }
-.login-cv {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  pointer-events: none;
-}
-.login-cv--rings { opacity: 0; }
-/* Voile : dégage le logo des courbes et fond la scène dans son haut. */
-.login-veil {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(58% 46% at 50% 48%, var(--lg-stage) 0%, transparent 72%),
-    linear-gradient(var(--lg-stage), transparent 22%);
-}
-
 .login-brand {
   position: relative;
   z-index: 1;
@@ -2483,29 +2464,6 @@ body[data-v="login"] .sheet { display: none; }
   line-height: 0;
   outline: none;
 }
-/* Logo gravé : trois calques (lettres, α, point) teintés par masque, détourés
-   par un halo couleur de scène et un fin liseré « presse typographique ». */
-.login-glyph {
-  position: relative;
-  display: block;
-  width: min(380px, 76cqw);
-  aspect-ratio: 861 / 213;
-  margin: 0 auto;
-  filter:
-    drop-shadow(0 1px 0 light-dark(rgb(255 255 255 / .85), rgb(0 0 0 / .55)))
-    drop-shadow(0 0 10px var(--lg-stage))
-    drop-shadow(0 0 4px var(--lg-stage));
-}
-.login-glyph i {
-  position: absolute;
-  inset: 0;
-  display: block;
-  -webkit-mask: var(--mk) center / 100% 100% no-repeat;
-  mask: var(--mk) center / 100% 100% no-repeat;
-}
-.login-glyph-ink { --mk: url("../../public/brand/mark-ink.png"); background: var(--lg-ink); }
-.login-glyph-alpha { --mk: url("../../public/brand/mark-alpha.png"); background: var(--lg-red); transform-origin: 38.3% 68.1%; }
-.login-glyph-dot { --mk: url("../../public/brand/mark-dot.png"); background: var(--lg-red); }
 .login-eyebrow {
   margin: 16px 0 0;
   font: 500 clamp(9px, 2.9cqw, 11.5px)/1 "Cormorant Garamond", Georgia, serif;
@@ -2748,7 +2706,7 @@ body[data-v="login"] .sheet { display: none; }
     width: 1px;
     background: var(--lg-line);
   }
-  .login-glyph { width: min(420px, 74cqw); }
+  .login-hero .mx-glyph { width: min(420px, 74cqw); }
   .login-panel {
     flex: 1;
     min-height: 100svh;
@@ -2775,17 +2733,13 @@ body[data-v="login"] .sheet { display: none; }
 /* Mouvement : entrée du logo et du formulaire (première ouverture seulement),
    révélation des champs nom/prénom au passage en inscription. */
 @media (prefers-reduced-motion: no-preference) {
-  .login-screen.is-intro .login-glyph-ink { animation: lg-wipe 1.2s calc(.1s - var(--lg-el, 0ms)) cubic-bezier(.65, 0, .2, 1) both; }
-  .login-screen.is-intro .login-glyph-alpha { animation: lg-pop .8s calc(.5s - var(--lg-el, 0ms)) cubic-bezier(.2, .8, .2, 1) both; }
-  .login-screen.is-intro .login-glyph-dot { animation: lg-drop .9s calc(1.15s - var(--lg-el, 0ms)) cubic-bezier(.3, 0, .3, 1) both; }
-  .login-screen.is-intro .login-eyebrow { animation: lg-tag 1.1s calc(1.25s - var(--lg-el, 0ms)) ease-out both; }
+  .login-screen.is-intro .mx-glyph-ink { animation: mx-wipe 1.2s calc(.1s - var(--lg-el, 0ms)) cubic-bezier(.65, 0, .2, 1) both; }
+  .login-screen.is-intro .mx-glyph-alpha { animation: mx-pop .8s calc(.5s - var(--lg-el, 0ms)) cubic-bezier(.2, .8, .2, 1) both; }
+  .login-screen.is-intro .mx-glyph-dot { animation: mx-drop .9s calc(1.15s - var(--lg-el, 0ms)) cubic-bezier(.3, 0, .3, 1) both; }
+  .login-screen.is-intro .login-eyebrow { animation: mx-tag 1.1s calc(1.25s - var(--lg-el, 0ms)) ease-out both; }
   .login-screen.is-intro .login-card { animation: lg-rise .7s calc(.25s - var(--lg-el, 0ms)) cubic-bezier(.2, .8, .2, 1) both; }
   .login-screen:not(.is-intro) .login-name-row { animation: lg-reveal .45s cubic-bezier(.22, 1, .36, 1) both; }
 }
-@keyframes lg-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes lg-pop { from { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.1); } to { opacity: 1; transform: none; } }
-@keyframes lg-drop { 0% { opacity: 0; transform: translateY(-90%); } 55% { opacity: 1; transform: translateY(6%); } 75% { transform: translateY(-4%); } 100% { opacity: 1; transform: none; } }
-@keyframes lg-tag { from { opacity: 0; letter-spacing: .7em; } to { opacity: 1; } }
 @keyframes lg-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes lg-reveal { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 

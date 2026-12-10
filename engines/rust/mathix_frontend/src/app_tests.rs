@@ -131,8 +131,8 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     assert!(!html.contains("mx-art-frame"), "frameless Mathix wordmark must not render an ink box frame: {html}");
     assert!(html.contains("login-hero"), "login-hero container above login-card missing: {html}");
     assert!(html.contains("login-wordmark"), "login brand container missing: {html}");
-    assert!(html.contains(r#"class="login-glyph" role="img" aria-label="Math en pratique""#), "login must show the engraved brand mark: {html}");
-    assert!(html.contains(r#"id="login-stage""#) && html.contains("login-cv--ridges") && html.contains("login-cv--rings"), "login brand stage canvases missing: {html}");
+    assert!(html.contains(r#"class="mx-glyph" role="img" aria-label="Math en pratique""#), "login must show the engraved brand mark: {html}");
+    assert!(html.contains(r#"id="login-stage""#) && html.contains("mx-cv--ridges") && html.contains("mx-cv--rings"), "login brand stage canvases missing: {html}");
     assert!(html.contains(r#"<h2 class="login-title ar-auto">Bon retour</h2>"#), "login title missing: {html}");
     assert!(!html.contains("mx-wordmark") && !html.contains("mx-alpha"), "Mαthix text wordmark must be gone: {html}");
     assert!(!html.contains("/public/assets/aistudio/"), "login must not reference an untracked image asset: {html}");

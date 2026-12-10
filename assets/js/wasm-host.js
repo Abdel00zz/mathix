@@ -21,6 +21,7 @@ import {
   setInstallPrompt,
 } from './offline.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
+import { mountLoaders, releaseLoader, runScene } from './stage.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -1220,15 +1221,14 @@ function markUserActivity() {
 }
 
 // ── Scène de la page de connexion ──
-// Connexion : courbes de Gauss en lignes de crête (l'une rouge, comme sur l'icône) ;
-// inscription : rosace de cercles concentriques. Fondu enchaîné entre les deux quand on
-// change d'onglet. Une seule boucle, arrêtée dès que la page quitte le DOM.
+// Connexion : lignes de crête (scène « ridges ») ; inscription : rosace (« rings »).
+// Fondu enchaîné entre les deux quand on change d'onglet (moteur : stage.js).
 const loginStage = { m: -1, mode: null, introAt: null, stop: null };
 function mountLoginStage(root = document) {
   const page = root.querySelector?.('#login-page') || (root.id === 'login-page' ? root : null);
   if (!page) return;
   const stage = page.querySelector('#login-stage');
-  const [cr, cs] = page.querySelectorAll('.login-cv');
+  const [cr, cs] = page.querySelectorAll('.mx-cv');
   if (!stage || !cr || !cs) return;
   const mode = page.dataset.mode === 'register' ? 'register' : 'login';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1262,136 +1262,18 @@ function mountLoginStage(root = document) {
     }
   }
 
-  const a = cr.getContext('2d');
-  const b = cs.getContext('2d');
-  if (!a || !b) return;
-  let W = 0, H = 0, D = 1;
-  const col = {};
-  // Couleurs résolues (light-dark()) lues sur les éléments eux-mêmes : fond et encre de la
-  // scène, rouge du α du logo — courbes et logo restent toujours accordés au thème.
-  const alpha = page.querySelector('.login-glyph-alpha');
-  const colors = () => {
-    const st = getComputedStyle(stage);
-    col.bg = st.backgroundColor || '#eef1f8';
-    col.ink = st.color || '#151c2b';
-    col.red = (alpha && getComputedStyle(alpha).backgroundColor) || '#d32f2f';
-  };
-  const size = () => {
-    D = Math.min(2, devicePixelRatio || 1);
-    W = stage.clientWidth;
-    H = stage.clientHeight;
-    for (const c of [cr, cs]) {
-      c.width = Math.max(1, Math.round(W * D));
-      c.height = Math.max(1, Math.round(H * D));
-    }
-    a.setTransform(D, 0, 0, D, 0, 0);
-    b.setTransform(D, 0, 0, D, 0, 0);
-    colors();
-  };
-  const narrow = () => W < 700;
-  const ridges = (t) => {
-    a.clearRect(0, 0, W, H);
-    const N = narrow() ? 13 : 17;
-    const RED = N - 5;
-    for (let r = 0; r < N; r++) {
-      const u = r / (N - 1);
-      const yb = H * (0.3 + 0.7 * u);
-      const amp = H * (0.1 + 0.17 * u);
-      const mu = W * 0.5 + Math.sin(t * 0.35 + r * 0.45) * W * 0.09;
-      const sg = W * (0.12 + 0.04 * Math.sin(t * 0.22 + r * 0.7));
-      const red = r === RED;
-      a.beginPath();
-      const step = narrow() ? 8 : 6;
-      for (let x = -10; x <= W + 10; x += step) {
-        const y = yb - amp * Math.exp(-((x - mu) ** 2) / (2 * sg * sg)) * (1 + 0.12 * Math.sin(x * 0.045 + t * 0.9 + r)) + Math.sin(x * 0.013 + r * 2 + t * 0.4) * 3;
-        x === -10 ? a.moveTo(x, y) : a.lineTo(x, y);
-      }
-      a.lineTo(W + 10, H + 10);
-      a.lineTo(-10, H + 10);
-      a.fillStyle = col.bg;
-      a.fill();
-      a.globalAlpha = red ? 1 : 0.16 + 0.46 * u;
-      a.strokeStyle = red ? col.red : col.ink;
-      a.lineWidth = red ? 2.2 : 1;
-      a.shadowColor = red ? col.red : 'transparent';
-      a.shadowBlur = red ? 12 : 0;
-      a.stroke();
-      a.shadowBlur = 0;
-      a.globalAlpha = 1;
-    }
-  };
-  const rings = (t) => {
-    b.clearRect(0, 0, W, H);
-    const cx = W / 2, cy = H * 0.48;
-    const maxR = Math.hypot(W, H) * 0.6;
-    const gap = Math.max(24, Math.min(W, H) / 10);
-    const n = Math.ceil(maxR / gap) + 1;
-    const ph = (t * 0.02) % 1;
-    b.strokeStyle = col.ink;
-    for (let k = 0; k < n; k++) {
-      const r = (k + ph) * gap;
-      const fade = Math.min(1, r / (gap * 3)) * (1 - r / maxR);
-      if (fade <= 0) continue;
-      const major = k % 6 === 0;
-      b.globalAlpha = Math.min(1, fade * (major ? 0.7 : 0.36));
-      b.lineWidth = major ? 1.5 : 0.9;
-      b.beginPath();
-      for (let q = 0; q <= 128; q++) {
-        const th = (q / 128) * Math.PI * 2;
-        const rr = r * (1 + 0.014 * Math.sin(6 * th + t * 0.3 + k * 0.4) + 0.009 * Math.sin(3 * th - t * 0.22));
-        const px = cx + Math.cos(th) * rr, py = cy + Math.sin(th) * rr;
-        q ? b.lineTo(px, py) : b.moveTo(px, py);
-      }
-      b.stroke();
-    }
-    b.globalAlpha = 1;
-  };
   const target = mode === 'register' ? 1 : 0;
   if (loginStage.m < 0) loginStage.m = target;
-  const frame = (t) => {
+  loginStage.stop?.();
+  const stop = runScene(stage, [cr, cs], ['ridges', 'rings'], (t, [ridges, rings]) => {
     loginStage.m = reduce ? target : loginStage.m + (target - loginStage.m) * 0.05;
     const m = loginStage.m;
     cr.style.opacity = (1 - m).toFixed(3);
     cs.style.opacity = m.toFixed(3);
     if (m < 0.995) ridges(t);
     if (m > 0.005) rings(t);
-  };
-  loginStage.stop?.();
-  size();
-  let raf = 0;
-  const ro = new ResizeObserver(() => {
-    if (stage.clientWidth !== W || Math.abs(stage.clientHeight - H) > 2) {
-      size();
-      if (reduce) frame(3);
-    }
-  });
-  ro.observe(stage);
-  const mq = matchMedia('(prefers-color-scheme: dark)');
-  const onScheme = () => requestAnimationFrame(() => { colors(); if (reduce) frame(3); });
-  mq.addEventListener('change', onScheme);
-  const themeObs = new MutationObserver(onScheme);
-  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  const stop = () => {
-    cancelAnimationFrame(raf);
-    clearInterval(poll);
-    if (loginStage.stop === stop) loginStage.stop = null;
-    ro.disconnect();
-    themeObs.disconnect();
-    mq.removeEventListener('change', onScheme);
-  };
+  }, { onStop: () => { if (loginStage.stop === stop) loginStage.stop = null; } });
   loginStage.stop = stop;
-  // Libère boucle et observateurs dès que la page de connexion quitte le DOM.
-  const poll = setInterval(() => { if (!stage.isConnected) stop(); }, 1000);
-  if (reduce) {
-    frame(3);
-    return;
-  }
-  const loop = (ms) => {
-    if (!stage.isConnected) return stop();
-    if (!document.hidden) frame(ms / 1000);
-    raf = requestAnimationFrame(loop);
-  };
-  raf = requestAnimationFrame(loop);
 }
 
 // Étapes de chapitre : quand l'état d'une étape a progressé depuis la dernière visite
@@ -2286,11 +2168,13 @@ function runEffects(effects) {
         const apply = () => {
           if (seq !== mountSeq) return;
           target.hidden = false;
+          releaseLoader(target);
           target.innerHTML = e.html || '';
           hydrateMath(target);
           syncLessonScrollUI();
           markStepProgress(target);
           mountLoginStage(target);
+          mountLoaders(target);
         };
         const navKind = e.navKind || e.transition || 'none';
         const navDir = e.navDir || '';
@@ -2942,7 +2826,10 @@ function runEffects(effects) {
         const sp = document.getElementById('splash-screen');
         if (sp) {
           sp.classList.add('fade-out');
-          setTimeout(() => sp.remove(), 260);
+          setTimeout(() => {
+            sp.remove();
+            mountLoaders(app || document);
+          }, 420);
         }
         break;
       }
@@ -3759,6 +3646,7 @@ async function instantiateWasm(url) {
 }
 
 async function boot() {
+  mountLoaders(document);
   const instance = await instantiateWasm(WASM_URL);
   wasm = instance.exports;
 
@@ -3866,6 +3754,6 @@ async function boot() {
 
 boot().catch((err) => {
   console.error('[Mathix]', err);
-  const eye = document.getElementById('splash-eyebrow');
-  if (eye) eye.textContent = 'Erreur de chargement de l’application';
+  const label = document.querySelector('#splash-screen .mx-loader-label');
+  if (label) label.textContent = 'Erreur de chargement de l’application';
 });

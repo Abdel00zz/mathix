@@ -196,6 +196,45 @@ pub fn brand_logo_html(px: u32, cls: &str) -> String {
     )
 }
 
+/// Logo gravé « Mathix » : trois calques teintés par masque (lettres, α rouge, point),
+/// commun à la page de connexion et aux écrans de chargement.
+pub const BRAND_GLYPH: &str = r#"<span class="mx-glyph" role="img" aria-label="Math en pratique"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>"#;
+
+/// Scène animée d'un écran de chargement (moteur : assets/js/stage.js).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Scene {
+    /// Lignes de crête de courbes de Gauss (celles de la page de connexion).
+    Ridges,
+    /// Harmonographe : courbes de Lissajous amorties.
+    Orbits,
+    /// Champ de vecteurs parcouru par des particules.
+    Flow,
+    /// Nappe ondulante en maillage filaire.
+    Surface,
+}
+
+impl Scene {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Scene::Ridges => "ridges",
+            Scene::Orbits => "orbits",
+            Scene::Flow => "flow",
+            Scene::Surface => "surface",
+        }
+    }
+}
+
+/// Page intermédiaire affichée pendant qu'un document arrive : le logo gravé sur une
+/// scène animée, avec une ligne d'état. Elle n'apparaît qu'après un court délai (CSS)
+/// pour ne pas clignoter quand le document est déjà en cache.
+pub fn loader_page(label: &str, scene: Scene) -> String {
+    format!(
+        r#"<main class="page-main page-main--loading"><div class="mx-loader" data-scene="{}" role="status" aria-live="polite"><canvas class="mx-cv" aria-hidden="true"></canvas><div class="mx-veil" aria-hidden="true"></div><div class="mx-loader-brand">{BRAND_GLYPH}<p class="mx-loader-label">{}</p></div></div></main>"#,
+        scene.as_str(),
+        esc(label)
+    )
+}
+
 /// Conteneur typographique Mathix sans cadre (libre sur le fond peint Houdini paint(fleck)).
 pub fn brand_art_badge(inner_html: &str, extra_cls: &str) -> String {
     let cls_attr = if extra_cls.is_empty() {
@@ -329,5 +368,17 @@ mod tests {
         }
         let extra_cls = icon("compass", 18, "custom-cls");
         assert!(extra_cls.contains(r#"class="mx-ico custom-cls""#));
+    }
+
+    #[test]
+    fn loader_page_carries_scene_glyph_and_escaped_label() {
+        let html = loader_page("Chargement <fiche>…", Scene::Flow);
+        assert!(html.contains(r#"class="mx-loader" data-scene="flow" role="status""#));
+        assert!(html.contains(BRAND_GLYPH));
+        assert!(html.contains("Chargement &lt;fiche&gt;…"));
+        assert_eq!(
+            [Scene::Ridges, Scene::Orbits, Scene::Flow, Scene::Surface].map(Scene::as_str),
+            ["ridges", "orbits", "flow", "surface"]
+        );
     }
 }

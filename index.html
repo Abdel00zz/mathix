@@ -83,50 +83,20 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=50fd21d3a3" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=b17f496f67" as="style" />
-  <link rel="preload" as="image" href="public/icon-192.png?v=20261209" imagesrcset="public/icon-192.png?v=20261209 192w, public/icon-384.png?v=20261209 384w, public/icon-512.png?v=20261209 512w" imagesizes="88px" fetchpriority="high" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=826771731f" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=e0d5a0b9e1" as="style" />
+  <link rel="preload" as="image" href="public/brand/mark-ink.png" fetchpriority="high" />
+  <link rel="preload" as="image" href="public/brand/mark-alpha.png" />
+  <link rel="preload" as="image" href="public/brand/mark-dot.png" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=b17f496f67" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=e0d5a0b9e1" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" crossorigin="anonymous"
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Young+Serif&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Math&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Libre+Baskerville:wght@400;700&family=Plus+Jakarta+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" />
 
-  <style>
-    #splash-screen {
-      position: fixed; inset: 0; z-index: 99999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; background: transparent; color: var(--ink, #2e3856);
-      text-align: center; opacity: 1; transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    #splash-screen.fade-out { opacity: 0; pointer-events: none; }
-    #splash-card {
-      position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
-      width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 0;
-      background: transparent; box-shadow: none;
-    }
-    /* Logo de l'app + barre de chargement de même largeur, centrée sous lui. */
-    #splash-logo {
-      display: block; width: 88px; height: 88px;
-      filter: drop-shadow(0 12px 24px rgba(11, 18, 38, 0.18));
-      animation: mp-splash-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    }
-    :root[data-theme="dark"] #splash-logo { filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5)); }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #splash-logo { filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5)); }
-      :root:not([data-theme="light"]) #splash-track { background: rgba(255, 255, 255, 0.14); }
-    }
-    #splash-track { position: relative; width: 88px; height: 3px; margin-top: 20px; overflow: hidden; border-radius: 99px; background: rgba(46, 56, 86, 0.14); }
-    :root[data-theme="dark"] #splash-track { background: rgba(255, 255, 255, 0.14); }
-    #splash-track::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 40%; border-radius: inherit; background: var(--accent, #4255ff); animation: mp-splash-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-    #splash-eyebrow { margin-top: 16px; font: 500 10.5px "DM Mono", ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted, #586380); }
-    @keyframes mp-splash-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
-    @keyframes mp-splash-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { #splash-logo { animation: none; } #splash-track::after { animation-duration: 2.4s; } }
-  </style>
 </head>
 
 <body data-v="login" data-has-sb="0">
@@ -157,11 +127,12 @@
     </defs>
   </svg>
 
-  <div id="splash-screen" role="status" aria-live="polite" aria-label="Chargement">
-    <div id="splash-card">
-      <img id="splash-logo" fetchpriority="high" class="mx-logo" src="public/icon-192.png?v=20261209" srcset="public/icon-192.png?v=20261209 192w, public/icon-384.png?v=20261209 384w, public/icon-512.png?v=20261209 512w" sizes="88px" width="88" height="88" alt="Math en pratique" decoding="async" draggable="false" />
-      <div id="splash-track" aria-hidden="true"></div>
-      <span id="splash-eyebrow">Préparation de votre espace</span>
+  <div id="splash-screen" class="mx-loader" data-scene="ridges" role="status" aria-live="polite">
+    <canvas class="mx-cv" aria-hidden="true"></canvas>
+    <div class="mx-veil" aria-hidden="true"></div>
+    <div class="mx-loader-brand">
+      <span class="mx-glyph" role="img" aria-label="Math en pratique"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>
+      <p class="mx-loader-label">Préparation de votre espace</p>
     </div>
   </div>
 
@@ -429,32 +400,27 @@
   <script>
     (function () {
       if (window.location.protocol === 'file:') {
-        var eye = document.getElementById('splash-eyebrow');
-        var track = document.getElementById('splash-track');
-        var card = document.getElementById('splash-card');
-        if (eye) eye.textContent = 'Un serveur local est requis';
-        if (track) track.style.display = 'none';
-        if (card) {
-          card.insertAdjacentHTML('beforeend',
-            '<div style="margin-top:18px;max-width:480px;font-size:13.5px;color:var(--muted,#666B78);line-height:1.65">' +
-            'Les navigateurs bloquent les modules ES et <code>fetch</code> en <code>file://</code>.<br>' +
-            'Lancez un serveur dans ce dossier :<br>' +
-            '<code style="display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid var(--line,#DEDFE6);background:var(--surface,#fff);color:var(--ink,#1A1C25)">node server/server.mjs</code> ' +
-            'ou <code style="display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid var(--line,#DEDFE6);background:var(--surface,#fff);color:var(--ink,#1A1C25)">python -m http.server 8080</code>' +
-            '</div>');
+        var label = document.querySelector('#splash-screen .mx-loader-label');
+        var brand = document.querySelector('#splash-screen .mx-loader-brand');
+        if (label) label.textContent = 'Un serveur local est requis';
+        if (brand) {
+          brand.insertAdjacentHTML('beforeend',
+            '<p style="margin:18px auto 0;max-width:440px;font-size:13.5px;line-height:1.65;color:var(--st-mut)">' +
+            'Les navigateurs bloquent les modules ES et <code>fetch</code> en <code>file://</code>. ' +
+            'Lancez <code>node server/server.mjs</code> ou <code>python -m http.server 8080</code> dans ce dossier.</p>');
         }
         return;
       }
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=50fd21d3a3';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=e69287cd95';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=826771731f';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=fb69df9398';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');
         if (cssLink) cssLink.remove();
-        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'dashboard', 'lesson', 'exercise', 'studio'].forEach(function (n) {
+        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'exercise', 'studio'].forEach(function (n) {
           var l = document.createElement('link');
           l.rel = 'stylesheet';
           l.href = 'assets/css/' + n + '.css';
