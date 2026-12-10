@@ -1,11 +1,11 @@
 //! Interactive Quiz & Concours Engine (#/eleve/:classId/quiz/... and #/eleve/:classId/concours/...).
-//! Uses native Mathix exercise.css classes (#quiz, .quiz-bar, .quiz-sheets, .quiz-sheet, .opts, .opt, .why, .end).
+//! Styles : assets/css/quiz.css (classes qz-*).
 
 use serde_json::Value;
 
 use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, fmt_pct, fmt_time, icon};
-use crate::math_html::{render_inline_title, render_math, render_math_inline, wrap_with_media};
+use crate::math_html::{render_math, render_math_inline, wrap_with_media};
 
 pub const QUESTION_TIME_LIMIT: u64 = 45;
 
@@ -678,9 +678,31 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         .or_else(|| q["correction"].as_str())
         .unwrap_or("");
 
-    let ok_tag_txt = if is_ar { "✓ إجابة صحيحة" } else { "✓ Bonne réponse" };
-    let bad_tag_txt = if is_ar { "✗ اختيارك" } else { "✗ Votre choix" };
-    let em_dir = if is_ar { r#" dir="rtl" class="ar-auto""# } else { "" };
+    let ok_tag_txt = if is_ar { "إجابة صحيحة" } else { "Bonne réponse" };
+    let bad_tag_txt = if is_ar { "اختيارك" } else { "Votre choix" };
+    let ok_ico = icon("check", 11, "");
+    let bad_ico = icon("xmark", 11, "");
+    let dis = if st.submitted { " disabled" } else { "" };
+
+    // Une carte de choix : lettre en haut à gauche, contenu, étiquette flottante après validation.
+    let opt_card = |oi: usize, key: &str, body: &str, correct: Option<usize>| -> String {
+        let picked = st.selected_choice == Some(oi);
+        let (state, tag) = if !st.submitted {
+            (if picked { " is-sel" } else { "" }, String::new())
+        } else if Some(oi) == correct {
+            (" is-ok", format!(r#"<em class="qz-opt__tag ar-auto">{ok_ico}<span>{ok_tag_txt}</span></em>"#))
+        } else if picked {
+            (" is-bad", format!(r#"<em class="qz-opt__tag ar-auto">{bad_ico}<span>{bad_tag_txt}</span></em>"#))
+        } else {
+            (" is-dim", String::new())
+        };
+        format!(
+            r##"<button type="button" class="qz-opt{state}" role="radio" aria-checked="{checked}" {act} data-idx="{oi}"{dis}><b class="qz-opt__key">{key}</b><span class="qz-opt__tx">{body}</span>{tag}</button>"##,
+            checked = if picked { "true" } else { "false" },
+            act = data_action(Action::QuizPick),
+        )
+    };
+    let group_lbl = if is_ar { "اختيارات الإجابة" } else { "Choix de réponse" };
 
     let body_html = match qtype {
         "mcq" | "error" => {
@@ -692,41 +714,15 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                 .unwrap_or_default();
             let correct_idx = QuizState::resolve_mcq_correct_idx(q);
             let letters = ["A", "B", "C", "D", "E", "F"];
-            let btns: String = opts
+            let texts: Vec<&str> = opts.iter().map(|o| o.as_str().or_else(|| o["text"].as_str()).unwrap_or("")).collect();
+            // Cartes en grille (2 × 2) pour des réponses courtes ; en liste dès qu'une réponse est longue.
+            let layout = if texts.len() <= 4 && texts.iter().all(|t| t.chars().count() <= 48) { "grid" } else { "list" };
+            let btns: String = texts
                 .iter()
                 .enumerate()
-                .map(|(oi, opt)| {
-                    let txt = opt.as_str().or_else(|| opt["text"].as_str()).unwrap_or("");
-                    let letter = letters.get(oi).copied().unwrap_or("?");
-                    let mut cls = String::from("opt");
-                    let mut tag = String::new();
-                    if !st.submitted {
-                        if st.selected_choice == Some(oi) {
-                            cls.push_str(" sel");
-                        }
-                    } else if Some(oi) == correct_idx {
-                        cls.push_str(" ok");
-                        tag = format!(r#"<em{em_dir}>{ok_tag_txt}</em>"#);
-                    } else {
-                        cls.push_str(" bad");
-                        if st.selected_choice == Some(oi) {
-                            cls.push_str(" bad-choice");
-                            tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
-                        }
-                    }
-                    format!(
-                        r##"<button type="button" class="{cls}" {act_pick} data-idx="{oi}"{dis}>
-                          <b>{letter}</b>
-                          <span class="opt-tx">{}</span>
-                          {tag}
-                        </button>"##,
-                        render_math_inline(txt),
-                        act_pick = data_action(Action::QuizPick),
-                        dis = if st.submitted { " disabled" } else { "" },
-                    )
-                })
+                .map(|(oi, txt)| opt_card(oi, letters.get(oi).copied().unwrap_or("?"), &render_math_inline(txt), correct_idx))
                 .collect();
-            format!(r##"<div class="opts">{btns}</div>"##)
+            format!(r##"<div class="qz-opts qz-opts--{layout}" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##)
         }
         "boolean" => {
             let expected = q["isTrue"]
@@ -735,45 +731,13 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                 .or_else(|| q["answer"].as_bool())
                 .or_else(|| q["correctAnswer"].as_bool())
                 .unwrap_or(true);
-            let exp_idx = if expected { 0 } else { 1 };
-            let labels = if is_ar {
-                [("صحيح", "أ"), ("خطأ", "ب")]
-            } else {
-                [("Vrai", "A"), ("Faux", "B")]
-            };
+            let labels = if is_ar { [("صحيح", "أ"), ("خطأ", "ب")] } else { [("Vrai", "A"), ("Faux", "B")] };
             let btns: String = labels
                 .iter()
                 .enumerate()
-                .map(|(oi, (lbl, k))| {
-                    let mut cls = String::from("opt");
-                    let mut tag = String::new();
-                    if !st.submitted {
-                        if st.selected_choice == Some(oi) {
-                            cls.push_str(" sel");
-                        }
-                    } else if oi == exp_idx {
-                        cls.push_str(" ok");
-                        tag = format!(r#"<em{em_dir}>{ok_tag_txt}</em>"#);
-                    } else {
-                        cls.push_str(" bad");
-                        if st.selected_choice == Some(oi) {
-                            cls.push_str(" bad-choice");
-                            tag = format!(r#"<em{em_dir}>{bad_tag_txt}</em>"#);
-                        }
-                    }
-                    format!(
-                        r##"<button type="button" class="{cls}" {act_pick} data-idx="{oi}"{dis}>
-                          <b class="ar-auto">{k}</b>
-                          <span class="opt-tx ar-auto">{lbl}</span>
-                          {tag}
-                        </button>"##,
-                        act_pick = data_action(Action::QuizPick),
-                        dis = if st.submitted { " disabled" } else { "" },
-                    )
-                })
+                .map(|(oi, (lbl, k))| opt_card(oi, k, lbl, Some(if expected { 0 } else { 1 })))
                 .collect();
-            let dir_cls = if is_ar { " opts--rtl" } else { "" };
-            format!(r##"<div class="opts{dir_cls}">{btns}</div>"##)
+            format!(r##"<div class="qz-opts qz-opts--tf" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##)
         }
         "order" => {
             let items = q["items"]
@@ -793,14 +757,7 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                         .and_then(|v| v.as_str().or_else(|| v["text"].as_str()))
                         .unwrap_or("");
                     format!(
-                        r##"<div class="opt" style="cursor:default">
-                          <b>{}</b>
-                          <span class="opt-tx">{}</span>
-                          <span class="quiz-order-acts">
-                            <button type="button" class="ib" {act_mv} data-pos="{pos}" data-dir="-1"{up_dis} aria-label="{up_aria}">{ico_u}</button>
-                            <button type="button" class="ib" {act_mv} data-pos="{pos}" data-dir="1"{dn_dis} aria-label="{dn_aria}">{ico_d}</button>
-                          </span>
-                        </div>"##,
+                        r##"<div class="qz-opt qz-opt--row"><b class="qz-opt__key">{}</b><span class="qz-opt__tx">{}</span><span class="qz-order"><button type="button" class="qz-order__btn" {act_mv} data-pos="{pos}" data-dir="-1"{up_dis} aria-label="{up_aria}">{ico_u}</button><button type="button" class="qz-order__btn" {act_mv} data-pos="{pos}" data-dir="1"{dn_dis} aria-label="{dn_aria}">{ico_d}</button></span></div>"##,
                         pos + 1,
                         render_math_inline(txt),
                         act_mv = data_action(Action::QuizMove),
@@ -811,18 +768,16 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                     )
                 })
                 .collect();
-            format!(r##"<div class="opts">{rows}</div>"##)
+            format!(r##"<div class="qz-opts qz-opts--list">{rows}</div>"##)
         }
         _ => {
             let inp_lbl = if is_ar { "إجابتك" } else { "Votre réponse" };
             let inp_ph = if is_ar { "أدخل إجابتك…" } else { "Saisissez votre réponse…" };
+            let state = if !st.submitted { "" } else if st.last_correct { " is-ok" } else { " is-bad" };
             format!(
-                r##"<label class="quiz-input-fld ar-auto">{inp_lbl}
-                  <input type="text" id="quiz-input" dir="ltr" {act_inp} value="{val}" placeholder="{inp_ph}" autocomplete="off"{dis} />
-                </label>"##,
+                r##"<label class="qz-field{state}"><span class="qz-field__lbl ar-auto">{inp_lbl}</span><input type="text" id="quiz-input" dir="ltr" {act_inp} value="{val}" placeholder="{inp_ph}" autocomplete="off" spellcheck="false"{dis} /></label>"##,
                 act_inp = data_action(Action::QuizInput),
                 val = esc_attr(&st.input_value),
-                dis = if st.submitted { " disabled" } else { "" },
             )
         }
     };
@@ -841,22 +796,16 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         .filter(|s| !s.is_empty());
 
     let hint_lbl = if is_ar { "تلميح" } else { "Indice" };
-    let hint_box_html = if !st.submitted && st.hint_revealed {
-        if let Some(h) = q_hint {
-            format!(
-                r##"<div class="why quiz-hint-box"><strong class="ar-auto">{hint_lbl}</strong><div class="quiz-why-body">{}</div></div>"##,
-                render_math(h)
-            )
-        } else {
-            String::new()
-        }
-    } else {
-        String::new()
+    let hint_box_html = match q_hint {
+        Some(h) if !st.submitted && st.hint_revealed => format!(
+            r##"<section class="qz-note qz-note--hint"><p class="qz-note__head ar-auto">{hint_lbl}</p><div class="qz-note__body">{}</div></section>"##,
+            render_math(h)
+        ),
+        _ => String::new(),
     };
-
     let hint_btn_html = if !st.submitted && !st.hint_revealed && q_hint.is_some() {
         format!(
-            r##"<button type="button" class="quiz-hint-trigger ar-auto" {}>{ico}<span>{hint_lbl}</span></button>"##,
+            r##"<button type="button" class="qz-hint ar-auto" {}>{ico}<span>{hint_lbl}</span></button>"##,
             data_action(Action::QuizHint),
             ico = icon("question-circle", 13, ""),
         )
@@ -865,7 +814,6 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
     };
 
     let feedback_html = if st.submitted {
-        let cls = if st.last_correct { "why why--ok" } else { "why" };
         let correct_idx = match qtype {
             "mcq" | "error" => QuizState::resolve_mcq_correct_idx(q),
             "boolean" => {
@@ -879,92 +827,85 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
             }
             _ => None,
         };
-        let correct_label = correct_idx.and_then(|correct_idx| {
-            if is_ar {
-                ["أ", "ب", "ج", "د", "هـ", "و"].get(correct_idx).copied()
+        let correct_label = correct_idx.and_then(|i| {
+            if is_ar && qtype == "boolean" {
+                ["أ", "ب"].get(i).copied()
             } else {
-                ["A", "B", "C", "D", "E", "F"].get(correct_idx).copied()
+                ["A", "B", "C", "D", "E", "F"].get(i).copied()
             }
         });
-        let head = if let Some(label) = correct_label {
-            if is_ar {
-                format!("الإجابة الصحيحة هي الخيار {label}. الشرح:")
-            } else {
-                format!("La réponse correcte est le choix {label}. Explication :")
-            }
-        } else if st.last_correct {
-            if is_ar { "إجابة صحيحة. الشرح:".to_string() } else { "Bonne réponse. Explication :".to_string() }
-        } else if is_ar {
-            "تصحيح الإجابة. الشرح:".to_string()
-        } else {
-            "Correction. Explication :".to_string()
+        let head = match (correct_label, st.last_correct, is_ar) {
+            (Some(l), _, true) => format!("الإجابة الصحيحة هي الخيار {l}. الشرح:"),
+            (Some(l), _, false) => format!("La réponse correcte est le choix {l}. Explication :"),
+            (None, true, true) => "إجابة صحيحة. الشرح:".to_string(),
+            (None, true, false) => "Bonne réponse. Explication :".to_string(),
+            (None, false, true) => "تصحيح الإجابة. الشرح:".to_string(),
+            (None, false, false) => "Correction. Explication :".to_string(),
         };
         // Temps écoulé : on le dit d'abord, pour que l'élève comprenne pourquoi la question est close.
         let head = if st.time_left == 0 {
             let out = if is_ar { "انتهى الوقت." } else { "Temps écoulé." };
-            format!(r##"<span class="quiz-timeout">{out}</span> {head}"##)
+            format!(r##"<span class="qz-timeout">{out}</span> {head}"##)
         } else {
             head
         };
         let pista_lbl = if is_ar { "ملاحظة :" } else { "Piste :" };
         let diag_html = match st.last_feedback_hint.as_deref() {
             Some(h) if !h.is_empty() => format!(
-                r##"<div class="quiz-diag-hint ar-auto"><strong>{pista_lbl}</strong> {}</div>"##,
+                r##"<p class="qz-note__diag ar-auto"><strong>{pista_lbl}</strong> {}</p>"##,
                 esc(localize_diag_hint(h, is_ar))
             ),
             _ => String::new(),
         };
-        let exp_html = if !explanation.is_empty() {
-            format!(r##"<div class="quiz-why-body">{}</div>"##, render_math(explanation))
-        } else {
+        let exp_html = if explanation.is_empty() {
             String::new()
+        } else {
+            format!(r##"<div class="qz-note__body">{}</div>"##, render_math(explanation))
         };
-        format!(r##"<div class="{cls}"><strong class="ar-auto">{head}</strong>{diag_html}{exp_html}</div>"##)
-    } else {
-        String::new()
-    };
-
-    // Logical spatial buttons:
-    // FR (LTR): [ ‹ Précédent ]  ------------  Passer  [ Valider ] (or [ Suivant › ])
-    // AR (RTL): [ تأكيد ]  تخطي  ------------  [ السابق › ] (or [ ‹ التالي ])
-    let prev_lbl = if is_ar { "السابق" } else { "Précédent" };
-    let prev_ico = icon(if is_ar { "chevron-right" } else { "chevron-left" }, 14, "");
-    let prev_dis = if idx == 0 { " disabled" } else { "" };
-
-    let skip_btn_html = if !st.submitted {
-        let skip_lbl = if is_ar { "تخطي" } else { "Passer" };
         format!(
-            r##"<button type="button" class="quiz-skip ar-auto" {}>{skip_lbl}</button>"##,
-            data_action(Action::QuizSkip),
+            r##"<section class="qz-note qz-note--{tone}" aria-live="polite"><p class="qz-note__head ar-auto">{head}</p>{diag_html}{exp_html}</section>"##,
+            tone = if st.last_correct { "ok" } else { "ko" },
         )
     } else {
         String::new()
     };
 
-    let cta_btn = if st.submitted {
-        let next_lbl = if idx + 1 >= total {
-            if is_ar { "عرض النتائج" } else { "Voir les résultats" }
-        } else if is_ar {
-            "التالي"
-        } else {
-            "Suivant"
-        };
-        let next_ico = icon(if is_ar { "chevron-left" } else { "chevron-right" }, 14, "");
+    // Pied : [ ‹ Précédent ] ……… Passer [ Valider ] puis [ Suivant › ] (miroir en arabe).
+    let prev_lbl = if is_ar { "السابق" } else { "Précédent" };
+    let prev_ico = icon(if is_ar { "chevron-right" } else { "chevron-left" }, 15, "");
+    let prev_dis = if idx == 0 { " disabled" } else { "" };
+    let skip_btn_html = if st.submitted {
+        String::new()
+    } else {
         format!(
-            r##"<button type="button" class="quiz-val is-next ar-auto" {}><span>{next_lbl}</span>{next_ico}</button>"##,
+            r##"<button type="button" class="qz-btn qz-btn--ghost ar-auto" {}>{}</button>"##,
+            data_action(Action::QuizSkip),
+            if is_ar { "تخطي" } else { "Passer" },
+        )
+    };
+    let cta_btn = if st.submitted {
+        let last = idx + 1 >= total;
+        let next_lbl = match (last, is_ar) {
+            (true, true) => "عرض النتائج",
+            (true, false) => "Voir les résultats",
+            (false, true) => "التالي",
+            (false, false) => "Suivant",
+        };
+        let next_ico = icon(if is_ar { "chevron-left" } else { "chevron-right" }, 15, "");
+        format!(
+            r##"<button type="button" class="qz-btn qz-btn--next ar-auto" {}><span>{next_lbl}</span>{next_ico}</button>"##,
             data_action(Action::QuizNext),
         )
     } else {
-        let val_lbl = if is_ar { "تأكيد" } else { "Valider" };
         format!(
-            r##"<button type="button" class="quiz-val ar-auto" {act_sub}{dis}><span>{val_lbl}</span></button>"##,
+            r##"<button type="button" class="qz-btn qz-btn--go ar-auto" {act_sub}{dis}><span>{val_lbl}</span></button>"##,
             act_sub = data_action(Action::QuizSubmit),
+            val_lbl = if is_ar { "تأكيد" } else { "Valider" },
             dis = if can_submit { "" } else { " disabled" }
         )
     };
 
-    let urgent_time = st.time_left <= 10 && !st.submitted;
-    let prompt_h2 = format!(r##"<h2 class="qt">{}</h2>"##, render_math(prompt));
+    let prompt_h2 = format!(r##"<h2 class="qz-q__txt">{}</h2>"##, render_math(prompt));
     let prompt_wrapped = wrap_with_media(&q["media"], &prompt_h2, "quiz", "default", &st.base_dir, root_prefix);
 
     let back_aria = if st.is_concours {
@@ -975,91 +916,64 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         "Retour au programme"
     };
     let timer_aria = if is_ar { "الوقت المتبقي" } else { "Temps restant" };
-    let qnum_aria = if is_ar {
-        format!("السؤال {} من {}", idx + 1, total)
-    } else {
-        format!("Question {} sur {}", idx + 1, total)
-    };
-    let prog_lbl = if is_ar {
-        format!("تقدم الاختبار : {}/{}", idx + 1, total)
-    } else {
-        format!("Progression du quiz : {}/{}", idx + 1, total)
-    };
+    let qnum_aria = if is_ar { format!("السؤال {} من {}", idx + 1, total) } else { format!("Question {} sur {}", idx + 1, total) };
     let pct = ((ratio * 100.0).round() as u32).min(100);
-    let warn_time = st.time_left <= 20 && st.time_left > 10 && !st.submitted;
-    let timed_out = st.submitted && st.time_left == 0;
-    let timer_cls = if timed_out {
-        " is-out"
-    } else if urgent_time {
-        " is-urgent"
-    } else if warn_time {
+    let timer_cls = timer_state_class(st.time_left, st.submitted);
+    let skipped_tag = if st.is_current_skipped() {
+        format!(r##"<span class="qz-tag ar-auto">{}</span>"##, if is_ar { "تم التخطي" } else { "Passée" })
+    } else {
+        String::new()
+    };
+    let q_meta = if skipped_tag.is_empty() && hint_btn_html.is_empty() {
+        String::new()
+    } else {
+        format!(r##"<div class="qz-q__meta">{skipped_tag}{hint_btn_html}</div>"##)
+    };
+    format!(
+        r##"<div class="rp qz-prog no-print" style="--qp:{ratio:.3}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct}" aria-label="{qnum_aria}"><i id="quiz-prog"></i></div>
+        <main class="page-main page-main--quiz" id="quiz" data-q="{idx}" data-state="{state}">
+          <header class="qz-bar no-print">
+            <a class="qz-back" href="{back_href}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
+            <div class="qz-bar__end">
+              <span class="qz-count" dir="ltr" aria-label="{qnum_aria}" title="{qnum_aria}"><b>{cur:02}</b><i>/</i>{total:02}</span>
+              <span class="qz-timer{timer_cls}" id="quiz-timer" role="timer" aria-label="{timer_aria}" title="{timer_aria}"><i class="qz-timer__dot" aria-hidden="true"></i><bdi id="quiz-timer-val" class="qz-timer__val" dir="ltr">{tm}</bdi></span>
+            </div>
+          </header>
+          <div class="qz-stage">
+            <section class="qz-q">{q_meta}{prompt_wrapped}</section>
+            {body_html}
+            {hint_box_html}
+            {feedback_html}
+          </div>
+          <footer class="qz-foot no-print">
+            <button type="button" class="qz-btn qz-btn--ghost qz-btn--prev ar-auto" {act_prev}{prev_dis}>{prev_ico}<span>{prev_lbl}</span></button>
+            <div class="qz-foot__end">{skip_btn_html}{cta_btn}</div>
+          </footer>
+        </main>"##,
+        cur = idx + 1,
+        state = if st.submitted { "answered" } else { "open" },
+        act_prev = data_action(Action::QuizPrev),
+        ico_back = icon("arrow-left", 17, ""),
+        tm = fmt_clock(st.time_left),
+    )
+}
+
+/// Minuteur du quiz : toujours MM:SS (« 00:30 »), chiffres à chasse fixe.
+pub fn fmt_clock(sec: u64) -> String {
+    format!("{:02}:{:02}", sec / 60, sec % 60)
+}
+
+/// État du minuteur : « is-warn » sous 20 s, « is-low » sous 10 s, « is-out » à zéro.
+pub fn timer_state_class(time_left: u64, submitted: bool) -> &'static str {
+    if submitted {
+        if time_left == 0 { " is-out" } else { "" }
+    } else if time_left <= 10 {
+        " is-low"
+    } else if time_left <= 20 {
         " is-warn"
     } else {
         ""
-    };
-    let skipped_tag = if st.is_current_skipped() {
-        let s_lbl = if is_ar { "تم التخطي" } else { "Passée" };
-        format!(r##"<span class="quiz-state-tag is-skipped ar-auto">{s_lbl}</span>"##)
-    } else {
-        String::new()
-    };
-    let sheet_head_html = if !skipped_tag.is_empty() || !hint_btn_html.is_empty() {
-        format!(
-            r##"<header class="quiz-sheet-head"><div class="quiz-sheet-meta">{skipped_tag}{hint_btn_html}</div></header>"##
-        )
-    } else {
-        String::new()
-    };
-    format!(
-        r##"<div class="rp no-print" style="--p:{pct}%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct}" aria-label="{prog_lbl}"><i id="quiz-prog"></i></div>
-        <main class="page-main page-main--quiz" id="quiz">
-          <header class="top no-print">
-            <a class="ib" href="{back_href}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
-            <span class="top-meta{title_ar_cls}">{title_html}</span>
-            <span class="cnt">
-              <span class="quiz-top-pos" aria-label="{qnum_aria}" title="{qnum_aria}">
-                <span class="quiz-top-idx">{cur:02}</span><span class="quiz-top-tot">/{total}</span>
-              </span>
-              <span class="quiz-top-sep" aria-hidden="true"></span>
-              <span class="quiz-top-timer{timer_cls}" id="quiz-timer" style="--t:{t_ratio:.3}" role="timer" aria-label="{timer_aria}" title="{timer_aria}">
-                <i class="quiz-top-timer__ring" aria-hidden="true"></i><bdi id="quiz-timer-val" dir="ltr">{tm}</bdi>
-              </span>
-            </span>
-          </header>
-
-          <div class="quiz-sheets">
-            <section class="quiz-sheet">
-              <div class="quiz-prompt-wrap">
-                {sheet_head_html}
-                {prompt_wrapped}
-              </div>
-              {body_html}
-              {hint_box_html}
-              {feedback_html}
-              <footer class="quiz-foot no-print">
-                <div class="quiz-foot__start">
-                  <button type="button" class="quiz-prev ar-auto" {act_prev}{prev_dis}>{prev_ico}<span>{prev_lbl}</span></button>
-                </div>
-                <div class="quiz-foot__end">
-                  {skip_btn_html}
-                  {cta_btn}
-                </div>
-              </footer>
-            </section>
-          </div>
-        </main>"##,
-        cur = idx + 1,
-        act_prev = data_action(Action::QuizPrev),
-        ico_back = icon("arrow-left", 17, "ico-back"),
-        tm = fmt_time(st.time_left),
-        t_ratio = (st.time_left as f64 / (if st.time_limit > 0 { st.time_limit } else { QUESTION_TIME_LIMIT }) as f64).min(1.0),
-        title_ar_cls = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") { " ar-auto" } else { "" },
-        title_html = if is_ar && st.title.eq_ignore_ascii_case("Quiz interactif") {
-            "اختبار تفاعلي".to_string()
-        } else {
-            render_inline_title(&st.title)
-        },
-    )
+    }
 }
 
 fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
@@ -1082,13 +996,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         .enumerate()
         .map(|(i, rec)| {
             format!(
-                r##"<div class="quiz-review-item {cls}">
-                  <span class="quiz-review-ico">{ico}</span>
-                  <div class="quiz-review-body">
-                    <div class="quiz-review-prompt"><span class="quiz-review-qnum" dir="ltr">Q{}</span><span class="quiz-review-txt">{}</span></div>
-                    {exp}
-                  </div>
-                </div>"##,
+                r##"<div class="qz-review__item {cls}"><span class="qz-review__ico">{ico}</span><div class="qz-review__body"><p class="qz-review__q"><span class="qz-review__n" dir="ltr">Q{}</span><span>{}</span></p>{exp}</div></div>"##,
                 i + 1,
                 render_math_inline(&rec.prompt),
                 cls = if rec.correct { "is-good" } else { "is-bad" },
@@ -1096,7 +1004,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
                 exp = if rec.explanation.is_empty() {
                     String::new()
                 } else {
-                    format!(r##"<div class="quiz-review-exp">{}</div>"##, render_math(&rec.explanation))
+                    format!(r##"<div class="qz-review__exp">{}</div>"##, render_math(&rec.explanation))
                 }
             )
         })
@@ -1157,27 +1065,28 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
     };
 
     format!(
-        r##"<main class="page-main page-main--quiz" id="quiz">
-          <div class="quiz-sheets">
-            <section class="quiz-sheet">
-              <div class="end">
-                <div class="ring" style="--p:{pct_num}"><b dir="ltr">{pct_str}</b></div>
-                <h2 class="ar-auto">{headline}</h2>
-                <div class="quiz-end-stats">{score_pill}{time_pill}</div>
-                <div class="row">
-                  {retry_wrong_btn}
-                  <button type="button" class="btn ar-auto" {act_retry}>{ico_re} {retry_lbl}</button>
-                  {ex_link}
-                  <a class="btn ar-auto" href="{back_href}">{back_lbl}</a>
-                </div>
-                <div class="quiz-review">{review}</div>
+        r##"<main class="page-main page-main--quiz" id="quiz" data-state="done">
+          <header class="qz-bar no-print">
+            <a class="qz-back" href="{back_href}" aria-label="{back_lbl}" title="{back_lbl}">{ico_back}</a>
+          </header>
+          <div class="qz-stage">
+            <section class="qz-q qz-end">
+              <div class="qz-end__ring" style="--p:{pct_num}"><b dir="ltr">{pct_str}</b></div>
+              <h2 class="qz-end__title ar-auto">{headline}</h2>
+              <div class="qz-end__stats">{score_pill}{time_pill}</div>
+              <div class="qz-end__acts">
+                {retry_wrong_btn}
+                <button type="button" class="btn ar-auto" {act_retry}>{ico_re} {retry_lbl}</button>
+                {ex_link}
               </div>
             </section>
+            <div class="qz-review">{review}</div>
           </div>
         </main>"##,
         act_retry = data_action(Action::QuizRetry),
         pct_str = fmt_pct(pct_f),
         ico_re = icon("refresh", 14, ""),
+        ico_back = icon("arrow-left", 17, ""),
     )
 }
 
@@ -1250,7 +1159,7 @@ mod quiz_media_tests {
         let mut st = QuizState::default();
         st.init_from_doc("2eme-bac-sc-math", "fonctions-logarithmes", &doc, false, "", "");
         let ar_bool = render_quiz_view(&st, false, true, "");
-        assert!(ar_bool.contains("opts--rtl"));
+        assert!(ar_bool.contains("qz-opts--tf"));
         assert!(ar_bool.contains("صحيح"));
         assert!(ar_bool.contains("خطأ"));
 
@@ -1338,14 +1247,42 @@ mod quiz_media_tests {
         st.init_from_doc("2eme-bac-sc-math", "suites-numeriques", &doc, false, "", "");
         st.time_left = 18;
         let html = render_quiz_view(&st, false, false, "");
-        assert!(html.contains(r#"<header class="top no-print">"#));
-        assert!(html.contains(r#"class="quiz-top-pos""#));
-        assert!(html.contains(r#"<span class="quiz-top-idx">01</span><span class="quiz-top-tot">/2</span>"#));
-        assert!(html.contains(r#"class="quiz-top-timer is-warn" id="quiz-timer""#));
-        assert!(html.contains(r#"<bdi id="quiz-timer-val" dir="ltr">0:18</bdi>"#));
-        assert!(html.contains(r#"class="mx-ico""#));
-        assert!(!html.contains(r#"class="quiz-prompt-meta""#));
+        assert!(html.contains(r#"<header class="qz-bar no-print">"#));
+        assert!(html.contains(r#"<span class="qz-count" dir="ltr" aria-label="Question 1 sur 2" title="Question 1 sur 2"><b>01</b><i>/</i>02</span>"#));
+        assert!(html.contains(r#"class="qz-timer is-warn" id="quiz-timer""#));
+        assert!(html.contains(r#"<bdi id="quiz-timer-val" class="qz-timer__val" dir="ltr">00:18</bdi>"#));
+        assert!(html.contains(r#"data-q="0" data-state="open""#));
+        // Deux réponses courtes : cartes en grille, lettre et contenu.
+        assert!(html.contains(r#"class="qz-opts qz-opts--grid" role="radiogroup""#));
+        assert!(html.contains(r#"<b class="qz-opt__key">A</b>"#));
+        st.time_left = 7;
+        assert!(render_quiz_view(&st, false, false, "").contains(r#"class="qz-timer is-low""#));
+        // Après validation : bonne réponse étiquetée, choix faux marqué, autres estompés.
+        st.selected_choice = Some(1);
+        st.evaluate_current();
+        let done = render_quiz_view(&st, false, false, "");
+        assert!(done.contains(r#"class="qz-opt is-ok""#));
+        assert!(done.contains(r#"class="qz-opt is-bad""#));
+        assert!(done.contains("Bonne réponse</span></em>"));
+        assert!(done.contains("Votre choix</span></em>"));
+        assert!(done.contains(r#"class="qz-note qz-note--ko""#));
+        assert!(done.contains("La réponse correcte est le choix A. Explication :"));
+        assert!(done.contains(r#"data-state="answered""#));
         assert!(!html.contains("data-theme-toggle"), "dark mode button must not be displayed on Quiz page");
+    }
+
+    #[test]
+    fn long_answers_switch_to_list_and_clock_is_padded() {
+        let long = "Une réponse rédigée en toutes lettres, bien plus longue qu'une formule";
+        let doc = json!({ "questions": [ { "type": "mcq", "prompt": "Q ?", "options": [long, "B"], "correctIndex": 0 } ] });
+        let mut st = QuizState::default();
+        st.init_from_doc("c", "t", &doc, false, "", "");
+        assert!(render_quiz_view(&st, false, false, "").contains("qz-opts--list"));
+        assert_eq!(fmt_clock(45), "00:45");
+        assert_eq!(fmt_clock(125), "02:05");
+        assert_eq!(timer_state_class(0, true), " is-out");
+        assert_eq!(timer_state_class(15, false), " is-warn");
+        assert_eq!(timer_state_class(30, true), "");
     }
 
     #[test]
@@ -1359,7 +1296,7 @@ mod quiz_media_tests {
         st.time_left = 0;
         st.evaluate_current();
         let html = render_quiz_view(&st, false, false, "");
-        assert!(html.contains(r#"class="quiz-top-timer is-out" id="quiz-timer""#));
-        assert!(html.contains(r#"<span class="quiz-timeout">Temps écoulé.</span>"#));
+        assert!(html.contains(r#"class="qz-timer is-out" id="quiz-timer""#));
+        assert!(html.contains(r#"<span class="qz-timeout">Temps écoulé.</span>"#));
     }
 }

@@ -239,12 +239,7 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.quiz-bar .quiz-ib[data-dark="true"] {
-  color: #fbbf24;
-}
-.quiz-bar .quiz-ib[data-dark="true"]:hover {
-  color: #ffd54f;
-}
+
 @media (prefers-reduced-motion: reduce) {
   .mx-lang-glider {
     transition: none;
@@ -1804,7 +1799,6 @@
   .focus-dlg .focus-pill-btn { width: 32px; height: 32px; padding: 0; }
   .focus-dlg .focus-close-btn { width: 44px; height: 44px; opacity: 0.46; }
   .clean-it,
-  .opt,
   .hint summary,
   .sol summary {
     min-height: 44px;
@@ -2100,106 +2094,6 @@ html[lang="ar"] .lex-ar {
 }
 .lex-def { flex: 1; min-width: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
-/* ═════════════════ QUIZ ═════════════════ */
-.qt, .xt {
-  margin: 0 0 22px;
-  font: 600 clamp(17.5px, 2.8vw, 22px)/1.34 var(--display);
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.012em;
-  color: var(--ink);
-}
-.qt .math-renderer,
-.xt .math-renderer {
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-  color: inherit;
-}
-
-.opts { display: grid; gap: 11px; }
-
-.opt {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  width: 100%;
-  padding: 15px 18px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font: 400 15.5px/1.55 var(--sans);
-  text-align: start;
-  cursor: pointer;
-  box-shadow: 0 1px 6px rgba(26, 26, 26, 0.025);
-  transition: border-color 0.16s, background 0.16s, box-shadow 0.16s, opacity 0.16s;
-}
-.opt:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  background: var(--surface-elevated);
-}
-.opt:disabled { cursor: default; }
-
-.opt b {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  transition: background 0.15s, color 0.15s;
-}
-.opt .opt-tx { flex: 1; min-width: 0; }
-.opt em { font: 500 13px var(--sans); font-style: normal; }
-
-.opt.sel {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--ring);
-}
-.opt.sel b { background: var(--accent); color: var(--on-accent); }
-
-.opt.ok {
-  border-color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
-}
-.opt.ok b { background: var(--ok); color: var(--on-accent); }
-.opt.ok em { color: var(--ok); }
-
-.opt.bad {
-  border-color: var(--err);
-  background: color-mix(in srgb, var(--err) 9%, var(--surface));
-}
-.opt.bad b { background: var(--err); color: var(--on-accent); }
-.opt.bad em { color: var(--err); }
-
-.opt.dim { opacity: 0.58; }
-
-.why {
-  margin-top: 20px;
-  padding: 14px 18px;
-  border-inline-start: 2px solid var(--err);
-  border-radius: 0 12px 12px 0;
-  background: color-mix(in srgb, var(--err) 5%, var(--surface));
-}
-.why.why--ok {
-  border-inline-start-color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 6%, var(--surface));
-}
-.why strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 14px;
-  color: var(--err);
-}
-.why.why--ok strong { color: var(--ok); }
-.why p { margin: 0; }
-
 .act {
   position: sticky;
   bottom: 0;
@@ -2221,30 +2115,6 @@ html[lang="ar"] .lex-ar {
     bottom: env(safe-area-inset-bottom, 0px);
   }
 }
-
-.end { padding: 32px 0; text-align: center; }
-.end h2 { margin: 0 0 6px; font: 600 22px/1.22 var(--display); font-variant-numeric: lining-nums tabular-nums; }
-.end p { margin: 0 0 24px; color: var(--muted); }
-
-.quiz-review {
-  margin: 24px auto;
-  display: grid;
-  gap: 8px;
-  text-align: start;
-}
-.quiz-review-item {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.quiz-review-item svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
-.quiz-review-item.is-good svg { color: var(--ok); }
-.quiz-review-item.is-bad svg { color: var(--err); }
 
 /* ═════════════════ EXERCICES ═════════════════ */
 .st {
@@ -3933,27 +3803,6 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
     min-width: 100%;
     font-size: 14px;
   }
-}
-
-/* Pedagogical chapter guide & inline quiz diagnostics */
-
-.quiz-diag-hint {
-  margin: 10px 0 0;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--warn, #d97706) 32%, var(--line));
-  background: color-mix(in srgb, var(--warn, #d97706) 8%, var(--surface));
-  font: 400 13.5px/1.5 var(--sans);
-  color: var(--ink);
-}
-.quiz-diag-hint strong {
-  color: var(--warn, #b45309);
-  font-weight: 600;
-}
-
-.quiz-hint-box {
-  margin-top: 12px;
-  border-style: dashed;
 }
 
 /* ═════════════════ ADMIN · mesures, rythme et tableaux (Ant / GitHub / Notion) ═════════════════ */

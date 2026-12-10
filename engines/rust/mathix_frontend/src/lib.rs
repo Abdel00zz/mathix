@@ -1123,12 +1123,12 @@ impl App {
                         self.record_quiz_step_progress(&mut effs);
                         self.render_current_route(&mut effs, "none");
                     } else {
-                        let tm = crate::html::fmt_time(self.quiz_state.time_left);
-                        effs.push(json!({ "type": "patch", "selector": "#quiz-timer-val", "html": tm }));
-                        let lim = if self.quiz_state.time_limit > 0 { self.quiz_state.time_limit } else { crate::views::quiz::QUESTION_TIME_LIMIT } as f64;
-                        effs.push(json!({ "type": "set-style", "selector": "#quiz-timer", "prop": "--t", "value": format!("{:.3}", self.quiz_state.time_left as f64 / lim) }));
-                        effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-warn", "on": self.quiz_state.time_left <= 20 && self.quiz_state.time_left > 10 }));
-                        effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-urgent", "on": self.quiz_state.time_left <= 10 }));
+                        // Chaque seconde : un nouvel élément, pour que l'animation du chiffre rejoue.
+                        let tl = self.quiz_state.time_left;
+                        let tm = crate::views::quiz::fmt_clock(tl);
+                        effs.push(json!({ "type": "patch", "selector": "#quiz-timer-val", "html": format!("<span>{tm}</span>") }));
+                        effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-warn", "on": tl <= 20 && tl > 10 }));
+                        effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-low", "on": tl <= 10 }));
                     }
                 }
             }

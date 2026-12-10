@@ -2472,7 +2472,17 @@ impl App {
                         "d" | "D" | "4" => Some(3),
                         _ => None,
                     };
-                    if let Some(i) = pick {
+                    // Une lettre n'a d'effet que si le choix existe (Vrai/Faux : A et B seulement).
+                    let n_choices = self.quiz_state.current_q().map_or(0, |q| match crate::views::quiz::QuizState::question_type(q) {
+                        "boolean" => 2,
+                        "mcq" | "error" => q["options"]
+                            .as_array()
+                            .or_else(|| q["choices"].as_array())
+                            .or_else(|| q["lines"].as_array())
+                            .map_or(0, Vec::len),
+                        _ => 0,
+                    });
+                    if let Some(i) = pick.filter(|&i| i < n_choices) {
                         if !self.quiz_state.submitted {
                             self.quiz_state.selected_choice = Some(i);
                             self.render_current_route(&mut effs, "none");

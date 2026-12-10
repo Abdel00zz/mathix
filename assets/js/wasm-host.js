@@ -1976,11 +1976,80 @@ function showToast(message, tone = 'ok') {
   }, 2800);
 }
 
+// Quiz : une nouvelle question entre en cascade ; la validation révèle le verdict
+// (pulsation, secousse calme, étincelles) une seule fois, jamais aux simples
+// re-rendus (choix d'une option, indice).
+let quizSeen = { q: null, state: '' };
+function syncQuizMotion() {
+  const quiz = document.getElementById('quiz');
+  if (!quiz) { quizSeen = { q: null, state: '' }; return; }
+  const q = quiz.dataset.q ?? 'end';
+  const state = quiz.dataset.state || '';
+  const prev = quizSeen;
+  quizSeen = { q, state };
+  const cls = prev.q !== q ? 'is-entering' : prev.state === 'open' && state === 'answered' ? 'is-revealing' : '';
+  if (!cls) return;
+  quiz.classList.add(cls);
+  setTimeout(() => quiz.classList.remove(cls), 900);
+  if (cls === 'is-revealing' && quiz.querySelector('.qz-note--ok')) {
+    quizSparks(quiz.querySelector('.qz-opt.is-ok, .qz-field.is-ok') || quiz.querySelector('.qz-note'));
+  }
+}
+// Étincelles discrètes autour de la bonne réponse (toile éphémère, sans bibliothèque).
+function quizSparks(from) {
+  if (!from || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const r = from.getBoundingClientRect();
+  const cs = getComputedStyle(from);
+  const tones = [cs.getPropertyValue('--qz-ok').trim() || '#0f5132', '#2e7d5b', '#74b49b', cs.getPropertyValue('--accent').trim() || '#3242d6'];
+  const cv = document.createElement('canvas');
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = innerWidth * dpr;
+  cv.height = innerHeight * dpr;
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const parts = Array.from({ length: 22 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.4;
+    const v = 2 + Math.random() * 3.4;
+    return { x: cx + (Math.random() - 0.5) * r.width * 0.5, y: cy + (Math.random() - 0.5) * r.height * 0.4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.3, s: 1.8 + Math.random() * 2.4, a: 0.9, c: tones[i % tones.length] };
+  });
+  const step = () => {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    let live = 0;
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.vx *= 0.985; p.a -= 0.024;
+      if (p.a <= 0) continue;
+      live++;
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.c;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (live) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
+}
+
+// Cartes de choix du quiz : un reflet doux suit la souris.
+document.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType !== 'mouse' || !(ev.target instanceof Element)) return;
+  const card = ev.target.closest('#quiz .qz-opt:not(:disabled)');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
+  card.style.setProperty('--my', `${ev.clientY - r.top}px`);
+}, { passive: true });
+
 function syncLessonScrollUI() {
   const y = window.scrollY || 0;
   const exoTop = document.querySelector('#exo .top');
   if (exoTop) exoTop.classList.toggle('is-scrolled', y > 24);
-  const quizTop = document.querySelector('#quiz .top');
+  const quizTop = document.querySelector('#quiz .qz-bar');
   if (quizTop) quizTop.classList.toggle('is-scrolled', y > 24);
   const les = document.getElementById('les');
   if (!les) return;
@@ -2254,6 +2323,7 @@ function runEffects(effects) {
           target.innerHTML = e.html || '';
           hydrateMath(target);
           syncLessonScrollUI();
+          syncQuizMotion();
           markStepProgress(target);
           mountLoginStage(target);
           mountLoaders(target);
