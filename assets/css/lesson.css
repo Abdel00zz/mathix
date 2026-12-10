@@ -686,26 +686,6 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 #les .blk[data-t="text"] > .bx > .media-stack > .math-renderer {
   align-self: flex-start;
 }
-/* Discret filet de respiration lorsqu'un paragraphe suit un autre bloc sans cadre */
-#les .blk[data-t="text"] + .blk[data-t="text"] {
-  padding-top: 0.95rem;
-}
-#les .blk[data-t="text"] + .blk[data-t="text"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline-start: 0;
-  width: min(7.5rem, 26%);
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--accent) 32%, transparent) 0%,
-    color-mix(in oklab, var(--sy-gold) 28%, transparent) 55%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
 @container les-sheet (max-width: 540px) {
   #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) {
     padding: 0.65rem 0.88rem;
@@ -2336,4 +2316,44 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 #les .les-top-fab.is-visible { visibility: visible; transition-delay: 0s; }
 @media (max-width: 720px) {
   #les .les-top-fab { inset-inline-end: auto; }
+}
+
+/* ── Rythme vertical de la fiche : espace calme et proportionné ──────────────
+   Un seul moteur décide de l'écart entre deux blocs, selon leur famille :
+     · suite d'une même famille (questions, paragraphes) → écart « suite » ;
+     · changement de famille                             → écart « bascule » ;
+     · autour d'un bloc chargé (exemple, application,
+       problème, encadré ouvert)                          → écart « respiration ».
+   L'unité est fluide : elle suit la largeur de la feuille (cqi, la zone est un
+   conteneur) et la densité globale (--space-y, réduite sur les écrans bas).
+   Les marges propres aux blocs sont neutralisées pour éviter leur fusion
+   imprévisible ; seul ce moteur espace les blocs. */
+#les :is(.ls-zone, .ls-intro-zone) {
+  --les-flow: calc(clamp(1.7rem, 1.15rem + 2.4cqi, 2.75rem) * var(--space-y, 1));
+  --les-gap-run: calc(var(--les-flow) * 0.72);
+  --les-gap-shift: var(--les-flow);
+  --les-gap-major: calc(var(--les-flow) * 1.4);
+}
+#les :is(.section-body, .ls-intro-zone) > .blk.blk { margin-block: 0; }
+#les :is(.section-body, .ls-intro-zone) > .blk.blk + .blk { margin-block-start: var(--les-gap-shift); }
+/* Même famille : les éléments d'une série restent lisiblement groupés. */
+#les :is(.section-body, .ls-intro-zone) > .blk.is-socratic + .blk.is-socratic:not([open]),
+#les :is(.section-body, .ls-intro-zone) > .blk[data-t="text"] + .blk.blk[data-t="text"] {
+  margin-block-start: var(--les-gap-run);
+}
+/* Blocs chargés : de l'air avant et après, pour que l'œil se pose. */
+#les :is(.section-body, .ls-intro-zone) > .blk.blk + .blk:is([data-t="example"], [data-t="application"], [data-t="problem"], .is-socratic[open]),
+#les :is(.section-body, .ls-intro-zone) > .blk:is([data-t="example"], [data-t="application"], [data-t="problem"], .is-socratic[open]) + .blk.blk {
+  margin-block-start: var(--les-gap-major);
+}
+/* Notes « Attention » et « Remarque » : rattachées au bloc qu'elles commentent
+   (sélecteur renforcé pour primer sur la respiration des blocs chargés). */
+#les :is(.section-body, .ls-intro-zone) > .blk.blk.blk + .blk.blk.is-warn-trigger { margin-block-start: var(--les-gap-run); }
+#les .ls-zone.ls-zone { margin-block-end: calc(var(--les-flow) * 1.25); }
+#les .section-body.section-body { padding-block-start: calc(var(--les-flow) * 0.5); }
+@media (prefers-reduced-motion: no-preference) {
+  #les :is(.section-body, .ls-intro-zone) > .blk.blk { transition: margin-block-start 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@media print {
+  #les :is(.ls-zone, .ls-intro-zone) { --les-flow: 1.1rem; }
 }
