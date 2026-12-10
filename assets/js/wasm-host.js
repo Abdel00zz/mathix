@@ -3439,7 +3439,7 @@ function bindEvents() {
     if (ev.touches.length !== 1) return;
     const t = ev.target;
     if (!(t instanceof Element) || !t.closest('#exo .exo-sheets')) return;
-    if (!document.querySelector('#exo .exo-bnav--top [data-swipe]')) return;
+    if (!document.querySelector("#exo .exo-rail [data-swipe]")) return;
     if (t.closest('input, textarea, select, button, a, [contenteditable="true"], dialog, [popover]')) return;
     for (let el = t; el && el.id !== 'exo'; el = el.parentElement) {
       if (el.scrollWidth > el.clientWidth + 2) {
@@ -3463,9 +3463,69 @@ function bindEvents() {
     if (sel.trim()) return;
     const rtl = document.documentElement.dir === 'rtl';
     const goNext = rtl ? dx > 0 : dx < 0;
-    const link = document.querySelector(`#exo .exo-bnav--top a[data-swipe="${goNext ? 'next' : 'prev'}"]`);
+    const link = document.querySelector(`#exo .exo-rail a[data-swipe="${goNext ? 'next' : 'prev'}"]`);
     if (link instanceof HTMLElement) link.click();
   }, { passive: true });
+
+  // Rail de série : la bille se glisse au doigt ou à la souris le long de la rainure ;
+  // relâchée, elle ouvre l'exercice sous elle. Un simple appui reste un lien.
+  let railDrag = null;
+  const railIndexAt = (groove, x, n) => {
+    const r = groove.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(groove).paddingInlineStart) || 0;
+    let t = (x - r.left - pad) / Math.max(1, r.width - 2 * pad);
+    if (getComputedStyle(groove).direction === 'rtl') t = 1 - t;
+    return Math.max(0, Math.min(n - 1, Math.floor(t * n)));
+  };
+  const railEnd = (go) => {
+    const d = railDrag;
+    railDrag = null;
+    if (!d || !d.moved) return;
+    const target = d.nums[d.i];
+    d.nav.removeAttribute('data-drag');
+    d.nums.forEach((a) => a.classList.remove('is-hover'));
+    // Le clic qui suit le relâchement ne doit pas ouvrir le numéro de départ.
+    document.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, { capture: true, once: true });
+    if (go && d.i !== d.start && target instanceof HTMLAnchorElement) {
+      // La bille est déjà arrivée : la page suivante ne rejoue pas son trajet.
+      document.documentElement.classList.add('mx-rail-settled');
+      setTimeout(() => document.documentElement.classList.remove('mx-rail-settled'), 2500);
+      location.hash = target.getAttribute('href') || '';
+    } else {
+      d.nav.style.setProperty('--i', String(d.start));
+      d.ballNum.textContent = d.nums[d.start]?.textContent || '';
+    }
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || !(ev.target instanceof Element)) return;
+    const groove = ev.target.closest('#exo .exo-rail__groove');
+    const nav = groove?.closest('.exo-rail');
+    const ballNum = groove?.querySelector('.exo-rail__ball-num');
+    if (!groove || !nav || !ballNum) return;
+    const nums = [...groove.querySelectorAll('.exo-rail__num')];
+    const start = Math.max(0, nums.findIndex((a) => a.classList.contains('is-cur')));
+    railDrag = { groove, nav, ballNum, nums, start, i: start, x: ev.clientX, id: ev.pointerId, moved: false };
+  });
+  document.addEventListener('pointermove', (ev) => {
+    const d = railDrag;
+    if (!d || ev.pointerId !== d.id) return;
+    if (!d.moved) {
+      if (Math.abs(ev.clientX - d.x) < 6) return;
+      d.moved = true;
+      d.nav.setAttribute('data-drag', '');
+      try { d.groove.setPointerCapture(d.id); } catch {}
+    }
+    const i = railIndexAt(d.groove, ev.clientX, d.nums.length);
+    if (i === d.i) return;
+    d.nums[d.i]?.classList.remove('is-hover');
+    d.i = i;
+    d.nums[i].classList.add('is-hover');
+    d.nav.style.setProperty('--i', String(i));
+    d.ballNum.textContent = d.nums[i].textContent || '';
+    navigator.vibrate?.(4);
+  });
+  document.addEventListener('pointerup', (ev) => { if (railDrag && ev.pointerId === railDrag.id) railEnd(true); });
+  document.addEventListener('pointercancel', (ev) => { if (railDrag && ev.pointerId === railDrag.id) railEnd(false); });
 
   document.addEventListener('focusin', (ev) => {
     const el = ev.target;
@@ -3612,7 +3672,7 @@ function bindEvents() {
     if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey
       && !document.querySelector('dialog[open]') && !(active instanceof Element && active.closest('[contenteditable="true"]'))) {
       const goNext = (ev.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl');
-      const link = document.querySelector(`#exo .exo-bnav--top a[data-swipe="${goNext ? 'next' : 'prev'}"]`);
+      const link = document.querySelector(`#exo .exo-rail a[data-swipe="${goNext ? 'next' : 'prev'}"]`);
       if (link instanceof HTMLElement) { ev.preventDefault(); link.click(); return; }
     }
     const focusOpen = !!document.getElementById('focus-dlg')?.hasAttribute('open');
