@@ -8,7 +8,7 @@ use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::Route;
 use crate::store::{storage_str_effect, Store, KEY_MUTED, KEY_SB_COLLAPSED};
 use crate::views::dashboard::{
-    active_concours_school_id, exam_acc_first_key, exam_acc_open, render_concours_body, render_concours_results,
+    active_concours_school_id, exam_acc_open, render_concours_body, render_concours_results,
     render_dashboard_panel, render_exams_results, render_olympiads_view,
     render_problems_view, DashboardData,
 };
@@ -107,11 +107,10 @@ impl App {
                 if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
                     return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
                 }
-                if let Some(doc) = class_doc.as_ref() {
-                    if !self.store.is_guest_allowed_revision(class_id, doc, chapter_id, path) {
+                if let Some(doc) = class_doc.as_ref()
+                    && !self.store.is_guest_allowed_revision(class_id, doc, chapter_id, path) {
                         return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
-                }
                 None
             }
             Route::Quiz { class_id, chapter_id, path } => {
@@ -120,11 +119,10 @@ impl App {
                 if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
                     return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
                 }
-                if let Some(doc) = class_doc.as_ref() {
-                    if !self.store.is_guest_allowed_quiz(class_id, doc, chapter_id, path) {
+                if let Some(doc) = class_doc.as_ref()
+                    && !self.store.is_guest_allowed_quiz(class_id, doc, chapter_id, path) {
                         return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
-                }
                 None
             }
             Route::ExerciseList { class_id, chapter_id } => {
@@ -133,11 +131,10 @@ impl App {
                 if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
                     return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
                 }
-                if let Some(doc) = class_doc.as_ref() {
-                    if !self.store.is_guest_allowed_exercise_chapter(class_id, doc, chapter_id) {
+                if let Some(doc) = class_doc.as_ref()
+                    && !self.store.is_guest_allowed_exercise_chapter(class_id, doc, chapter_id) {
                         return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
-                }
                 None
             }
             Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
@@ -146,17 +143,15 @@ impl App {
                 if !self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id) {
                     return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
                 }
-                if let Some(doc) = class_doc.as_ref() {
-                    if !self.store.is_guest_allowed_exercise_chapter(class_id, doc, chapter_id) {
+                if let Some(doc) = class_doc.as_ref()
+                    && !self.store.is_guest_allowed_exercise_chapter(class_id, doc, chapter_id) {
                         return Some(self.guest_chapter_limit_msg(class_id, Some(doc)));
                     }
-                }
                 let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
-                if let Some(man) = self.get_doc(&ch_man) {
-                    if !self.store.is_guest_allowed_exercise_path(&man, ex_path) {
+                if let Some(man) = self.get_doc(&ch_man)
+                    && !self.store.is_guest_allowed_exercise_path(&man, ex_path) {
                         return Some(self.guest_chapter_limit_msg(class_id, class_doc.as_ref()));
                     }
-                }
                 None
             }
             _ => None,
@@ -267,7 +262,7 @@ impl App {
                 let all_ex = man
                     .as_ref()
                     .and_then(|m| m["exercises"].as_array())
-                    .cloned()
+                    .map(Vec::as_slice)
                     .unwrap_or_default();
                 let ch_title = man
                     .as_ref()
@@ -336,7 +331,7 @@ impl App {
             }
             Route::ExamDetail { class_id, path, .. } => {
                 let exam = self.get_doc(path)?;
-                let all_ex = exam["exercises"].as_array().cloned().unwrap_or_default();
+                let all_ex = exam["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
                 let doc_title = math_engine::analyze::plain_title(
                     exam["title"].as_str().unwrap_or("Examen national"),
                 );
@@ -507,8 +502,8 @@ impl App {
         let primary = if mode == "simulation" { "annales" } else { "quizzes" };
         let fallback = if mode == "simulation" { "quizzes" } else { "annales" };
         for key in [primary, fallback] {
-            if let Some(arr) = man.get(key).and_then(Value::as_array) {
-                if let Some(p) = arr
+            if let Some(arr) = man.get(key).and_then(Value::as_array)
+                && let Some(p) = arr
                     .iter()
                     .find(|it| {
                         let cnt = it
@@ -523,7 +518,6 @@ impl App {
                 {
                     return Some(Self::canonical_path(p));
                 }
-            }
         }
         None
     }
@@ -542,46 +536,37 @@ impl App {
     }
 
     pub(crate) fn concours_theme_name(&self, school_id: &str, theme_id: &str) -> String {
-        if let Some(sc) = self.get_doc("data/concours/schools.json") {
-            if let Some(schools) = sc["schools"].as_array() {
-                if let Some(s) = schools.iter().find(|s| s["id"].as_str() == Some(school_id)) {
-                    if let Some(themes) = s["themes"].as_array() {
-                        if let Some(t) = themes.iter().find(|t| t["id"].as_str() == Some(theme_id)) {
-                            if let Some(name) = t["name"].as_str().filter(|v| !v.is_empty()) {
+        if let Some(sc) = self.get_doc("data/concours/schools.json")
+            && let Some(schools) = sc["schools"].as_array()
+                && let Some(s) = schools.iter().find(|s| s["id"].as_str() == Some(school_id))
+                    && let Some(themes) = s["themes"].as_array()
+                        && let Some(t) = themes.iter().find(|t| t["id"].as_str() == Some(theme_id))
+                            && let Some(name) = t["name"].as_str().filter(|v| !v.is_empty()) {
                                 return name.to_string();
                             }
-                        }
-                    }
-                }
-            }
-        }
         theme_id.to_string()
     }
 
     pub(crate) fn concours_fallback_title(&self, school_id: &str, mode: &str, man: Option<&Value>, qp: &str) -> String {
         let school_name = man
             .and_then(|m| m["name"].as_str())
-            .unwrap_or_else(|| match school_id {
+            .unwrap_or(match school_id {
                 "ensa" => "ENSA",
                 "ensam" => "ENSAM",
                 "medecine" => "Médecine",
                 _ => school_id,
             });
         if let Some(m) = man {
-            if let Some(arr) = m["quizzes"].as_array() {
-                if let Some(q) = arr.iter().find(|it| it["path"].as_str().map(Self::canonical_path).as_deref() == Some(qp)) {
-                    if let Some(t) = q["title"].as_str().filter(|s| !s.is_empty()) {
+            if let Some(arr) = m["quizzes"].as_array()
+                && let Some(q) = arr.iter().find(|it| it["path"].as_str().map(Self::canonical_path).as_deref() == Some(qp))
+                    && let Some(t) = q["title"].as_str().filter(|s| !s.is_empty()) {
                         return format!("{school_name} — {t}");
                     }
-                }
-            }
-            if let Some(arr) = m["annales"].as_array() {
-                if let Some(a) = arr.iter().find(|it| it["path"].as_str().map(Self::canonical_path).as_deref() == Some(qp)) {
-                    if let Some(y) = a["year"].as_str().filter(|s| !s.is_empty()) {
+            if let Some(arr) = m["annales"].as_array()
+                && let Some(a) = arr.iter().find(|it| it["path"].as_str().map(Self::canonical_path).as_deref() == Some(qp))
+                    && let Some(y) = a["year"].as_str().filter(|s| !s.is_empty()) {
                         return format!("{school_name} {y}");
                     }
-                }
-            }
         }
         let mode_lbl = if mode == "simulation" { "Simulation" } else { "Entraînement" };
         format!("{school_name} — {mode_lbl}")
@@ -655,8 +640,8 @@ impl App {
             if let Some(tid) = theme.filter(|s| !s.is_empty()) {
                 let mut collected = Vec::new();
                 for p in &ann_paths {
-                    if let Some(doc) = self.get_doc(p) {
-                        if let Some(qs) = doc.get("questions").and_then(Value::as_array) {
+                    if let Some(doc) = self.get_doc(p)
+                        && let Some(qs) = doc.get("questions").and_then(Value::as_array) {
                             for q in qs {
                                 if q.get("theme").and_then(Value::as_str) == Some(tid) {
                                     collected.push(q.clone());
@@ -666,7 +651,6 @@ impl App {
                                 }
                             }
                         }
-                    }
                     if collected.len() >= limit {
                         break;
                     }
@@ -678,8 +662,7 @@ impl App {
                         .and_then(|arr| arr.iter().find(|q| q.get("theme").and_then(Value::as_str) == Some(tid)))
                         .and_then(|q| q.get("path").and_then(Value::as_str))
                         .map(Self::canonical_path)
-                    {
-                        if let Some(doc) = self.get_doc(&qp) {
+                        && let Some(doc) = self.get_doc(&qp) {
                             let fallback_title = self.concours_fallback_title(school_id, mode, man.as_ref(), &qp);
                             self.quiz_state.init_from_doc_with_opts(
                                 class_id, "concours", &doc, true, school_id, mode, Some(&fallback_title), time_per_q, false,
@@ -687,7 +670,6 @@ impl App {
                             self.quiz_state.set_source_path(&qp);
                             self.quiz_loaded_key = key;
                         }
-                    }
                     return;
                 }
                 let theme_name = self.concours_theme_name(school_id, tid);
@@ -705,8 +687,8 @@ impl App {
             if mode == "simulation" && !ann_paths.is_empty() {
                 let mut collected = Vec::new();
                 for p in &ann_paths {
-                    if let Some(doc) = self.get_doc(p) {
-                        if let Some(qs) = doc.get("questions").and_then(Value::as_array) {
+                    if let Some(doc) = self.get_doc(p)
+                        && let Some(qs) = doc.get("questions").and_then(Value::as_array) {
                             for q in qs {
                                 collected.push(q.clone());
                                 if collected.len() >= limit {
@@ -714,7 +696,6 @@ impl App {
                                 }
                             }
                         }
-                    }
                     if collected.len() >= limit {
                         break;
                     }
@@ -1017,12 +998,11 @@ impl App {
             }
             Action::SbOrient => {
                 if !self.is_admin {
-                    if let Some(cid) = self.active_student_class_id().map(str::to_string) {
-                        if self.orient_state.class_id != cid {
+                    if let Some(cid) = self.active_student_class_id().map(str::to_string)
+                        && self.orient_state.class_id != cid {
                             self.orient_state.class_id = cid;
                             self.orient_state.detail_modes.clear();
                         }
-                    }
                     self.orient_state.open = true;
                     self.help_open = false;
                     self.push_shell_sync(&mut effs);
@@ -1550,18 +1530,8 @@ impl App {
             }
             Action::DashToggleChapter => {
                 let ch = data["ch"].as_str().unwrap_or("").to_string();
-                let prev_open = match self.dash_state.open_chapter_id.as_deref() {
-                    Some(cur) => cur.to_string(),
-                    None => {
-                        if let Route::Dashboard { ref class_id, .. } = self.current_route {
-                            self.get_doc(&self.class_manifest_path(class_id))
-                                .and_then(|d| self.store.default_open_chapter_id(class_id, &d))
-                                .unwrap_or_default()
-                        } else {
-                            String::new()
-                        }
-                    }
-                };
+                // Rien n'est déplié par défaut : sans choix de l'élève, aucun chapitre ouvert.
+                let prev_open = self.dash_state.open_chapter_id.clone().unwrap_or_default();
                 let next_open = if prev_open == ch { String::new() } else { ch };
                 self.dash_state.open_chapter_id = Some(next_open.clone());
                 if !prev_open.is_empty() && prev_open != next_open {
@@ -1667,10 +1637,8 @@ impl App {
             Action::ExamOpen => {
                 // Accordéon : une seule entrée ouverte ; re-cliquer l'entrée ouverte la referme.
                 let key = data["key"].as_str().unwrap_or("").to_string();
-                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    let exams = self.get_doc(&format!("data/{class_id}/examen/index.json"));
-                    let first = exam_acc_first_key(exams.as_ref(), &self.effective_docs(), &self.dash_state.exam_filter);
-                    let cur = exam_acc_open(&self.dash_state, &first);
+                if let Route::Dashboard { .. } = self.current_route {
+                    let cur = exam_acc_open(&self.dash_state);
                     let next = if key == cur { String::new() } else { key };
                     self.dash_state.exam_open = if next.is_empty() { "-".into() } else { next.clone() };
                     for (k, on) in [(cur, false), (next, true)] {
@@ -1953,11 +1921,10 @@ impl App {
                 };
                 self.print_state.open = true;
                 self.print_state.mobile_preview = false;
-                if self.print_state.scope == "all" {
-                    if let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
+                if self.print_state.scope == "all"
+                    && let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
                         self.queue_chapter_exercises(&mut effs, class_id, chapter_id);
                     }
-                }
                 self.push_print_modal_effects(&mut effs, true);
             }
             Action::PrintOpt => {
@@ -1969,11 +1936,10 @@ impl App {
                     None
                 };
                 self.print_state.apply_option(opt, val, chk);
-                if opt == "scope" && self.print_state.scope == "all" {
-                    if let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
+                if opt == "scope" && self.print_state.scope == "all"
+                    && let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
                         self.queue_chapter_exercises(&mut effs, class_id, chapter_id);
                     }
-                }
                 if self.print_state.open {
                     self.push_print_modal_effects(&mut effs, false);
                 }
@@ -2067,26 +2033,23 @@ impl App {
                 }
             }
             Action::RevSyncDom => {
-                if let Some(raw) = data["blankCounts"].as_str() {
-                    if let Ok(parsed) = serde_json::from_str::<Value>(raw) {
-                        if let Some(obj) = parsed.as_object() {
+                if let Some(raw) = data["blankCounts"].as_str()
+                    && let Ok(parsed) = serde_json::from_str::<Value>(raw)
+                        && let Some(obj) = parsed.as_object() {
                             self.rev_state.dom_blank_counts.clear();
                             for (k, v) in obj {
-                                if let (Ok(bi), Some(cnt)) = (k.parse::<usize>(), v.as_u64()) {
-                                    if cnt > 0 {
+                                if let (Ok(bi), Some(cnt)) = (k.parse::<usize>(), v.as_u64())
+                                    && cnt > 0 {
                                         self.rev_state.dom_blank_counts.insert(bi, cnt as usize);
                                     }
-                                }
                             }
                             let _ = self.recompute_revision_progress(&mut effs, true, false);
                         }
-                    }
-                }
             }
             Action::RevFocus | Action::FocusNavBlock => {
                 let blk_idx = data["blkIdx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
-                if let Some(doc) = self.get_doc(&self.rev_state.path) {
-                    if open_focus_for_block(&doc, blk_idx, &mut self.rev_state, &self.root_prefix) {
+                if let Some(doc) = self.get_doc(&self.rev_state.path)
+                    && open_focus_for_block(&doc, blk_idx, &mut self.rev_state, &self.root_prefix) {
                         self.rev_state.last_activity_at = self.now_ms;
                         let cid = self.rev_state.class_id.clone();
                         let chid = self.rev_state.chapter_id.clone();
@@ -2116,7 +2079,6 @@ impl App {
                         }
                         self.push_focus_dialog_effects(&mut effs);
                     }
-                }
             }
             Action::FocusPrev => {
                 if self.rev_state.focus_step_mode && self.rev_state.focus_idx > 0 {
@@ -2135,14 +2097,13 @@ impl App {
                 }
             }
             Action::FocusGoto => {
-                if let Some(idx) = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()) {
-                    if idx < self.rev_state.focus_steps.len() {
+                if let Some(idx) = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok())
+                    && idx < self.rev_state.focus_steps.len() {
                         self.rev_state.focus_idx = idx;
                         self.rev_state.focus_step_mode = true;
                         self.rev_state.last_activity_at = self.now_ms;
                         self.push_focus_dialog_effects(&mut effs);
                     }
-                }
             }
             Action::FocusToggleMode => {
                 if self.rev_state.focus_steps.len() > 1 {
@@ -2180,11 +2141,10 @@ impl App {
                         let mut sig = self.store.revision_signals(&cid, &chid, &p);
                         sig.record_blank_reveal(bid, dt_ms);
                         // Enregistre aussi le bloc parent comme exploré si le blanc y appartient (`b:<hash>:<blk>:<idx>`)
-                        if let Some(blk_idx) = bid.split(':').nth(2).and_then(|s| s.parse::<usize>().ok()) {
-                            if blk_idx > 0 {
+                        if let Some(blk_idx) = bid.split(':').nth(2).and_then(|s| s.parse::<usize>().ok())
+                            && blk_idx > 0 {
                                 sig.opened_blocks.insert(blk_idx);
                             }
-                        }
                         let dom_opt = if self.rev_state.dom_blank_counts.is_empty() { None } else { Some(&self.rev_state.dom_blank_counts) };
                         if let Some(doc) = self.get_doc(&p) {
                             let topo = json_engine::pedagogy::extract_sheet_topology(&doc, &p, dom_opt);
@@ -2295,7 +2255,7 @@ impl App {
                         if let Some(exam) = self.get_doc(&path) {
                             let exam_id = exam["id"].as_str().unwrap_or("exam");
                             let exam_ch = format!("exam-{exam_id}");
-                            let exs = exam["exercises"].as_array().cloned().unwrap_or_default();
+                            let exs = exam["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
                             let pick = self.exo_state.pending_eval_idx;
                             for (i, ex) in exs.iter().enumerate().filter(|(i, _)| pick == usize::MAX || *i == pick) {
                                 let eid = ex["id"].as_str().unwrap_or("ex");
@@ -2316,13 +2276,12 @@ impl App {
             }
             // === Quiz & Concours ===
             Action::QuizPick => {
-                if !self.quiz_state.submitted {
-                    if let Some(idx) = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()) {
+                if !self.quiz_state.submitted
+                    && let Some(idx) = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()) {
                         self.quiz_state.selected_choice = Some(idx);
                         effs.push(json!({ "type": "sound", "name": "tap" }));
                         self.render_current_route(&mut effs, "none");
                     }
-                }
             }
             Action::QuizInput => {
                 if !self.quiz_state.submitted {
@@ -2467,12 +2426,11 @@ impl App {
                                 self.push_focus_dialog_effects(&mut effs);
                             }
                         }
-                        "End" => {
-                            if !self.rev_state.focus_steps.is_empty() {
+                        "End"
+                            if !self.rev_state.focus_steps.is_empty() => {
                                 self.rev_state.focus_idx = self.rev_state.focus_steps.len() - 1;
                                 self.push_focus_dialog_effects(&mut effs);
                             }
-                        }
                         _ => {}
                     }
                     return json!({ "ok": true, "effects": effs });

@@ -141,11 +141,11 @@ impl App {
         if !req["ok"].as_bool().unwrap_or(false) {
             return json!({ "ok": true, "effects": effs });
         }
-        let items = req["items"].as_array().cloned().unwrap_or_default();
+        let items = req["items"].as_array().map(Vec::as_slice).unwrap_or_default();
         let is_blk = req["target"]["mode"].as_str() == Some("block-editor")
             && self.studio_state.media_target.is_some();
         if is_blk {
-            for it in &items {
+            for it in items {
                 let url = it["url"].as_str().unwrap_or("");
                 if url.is_empty() {
                     continue;
@@ -157,6 +157,7 @@ impl App {
                 m.insert("alt".into(), json!(stem));
                 m.insert("position".into(), json!("bottom"));
                 m.insert("width".into(), json!("68%"));
+                m.insert("autoFit".into(), json!(true));
                 if let Some(w) = it["width"].as_u64().filter(|&n| n > 0) {
                     m.insert("naturalWidth".into(), json!(w));
                 }
@@ -172,7 +173,7 @@ impl App {
 
     pub(crate) fn op_studio_import_files_loaded(&mut self, req: &Value) -> Value {
         let mut effs = Vec::new();
-        let files = req["files"].as_array().cloned().unwrap_or_default();
+        let files = req["files"].as_array().map(Vec::as_slice).unwrap_or_default();
         self.studio_state.import_entries.clear();
         self.studio_state.import_message = None;
         for f in files {
@@ -390,9 +391,8 @@ impl App {
                             }
                         }
                         Action::StudioRevBlkDel => {
-                            if let Some(blocks) = doc.get_mut("sections").and_then(Value::as_array_mut).and_then(|a| a.get_mut(si)).and_then(|s| s.get_mut("blocks")).and_then(Value::as_array_mut) {
-                                if bi < blocks.len() { blocks.remove(bi); }
-                            }
+                            if let Some(blocks) = doc.get_mut("sections").and_then(Value::as_array_mut).and_then(|a| a.get_mut(si)).and_then(|s| s.get_mut("blocks")).and_then(Value::as_array_mut)
+                                && bi < blocks.len() { blocks.remove(bi); }
                         }
                         Action::StudioRevBlkAddItem => {
                             if let Some(blk) = doc.get_mut("sections").and_then(Value::as_array_mut).and_then(|a| a.get_mut(si)).and_then(|s| s.get_mut("blocks")).and_then(Value::as_array_mut).and_then(|b| b.get_mut(bi)).and_then(Value::as_object_mut) {
@@ -422,9 +422,8 @@ impl App {
                             }
                         }
                         Action::StudioRevSecDel => {
-                            if let Some(secs) = doc.get_mut("sections").and_then(Value::as_array_mut) {
-                                if secs.len() > 1 && si < secs.len() { secs.remove(si); }
-                            }
+                            if let Some(secs) = doc.get_mut("sections").and_then(Value::as_array_mut)
+                                && secs.len() > 1 && si < secs.len() { secs.remove(si); }
                         }
                         _ => {}
                     }
@@ -545,9 +544,8 @@ impl App {
                             }
                         }
                         Action::StudioQuizDel => {
-                            if let Some(arr) = doc.get_mut("questions").and_then(Value::as_array_mut) {
-                                if qi < arr.len() { arr.remove(qi); }
-                            }
+                            if let Some(arr) = doc.get_mut("questions").and_then(Value::as_array_mut)
+                                && qi < arr.len() { arr.remove(qi); }
                         }
                         Action::StudioQuizOptAdd => {
                             if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
@@ -560,9 +558,8 @@ impl App {
                             }
                         }
                         Action::StudioQuizOptDel => {
-                            if let Some(opts) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(|q| q.get_mut("options")).and_then(Value::as_array_mut) {
-                                if opts.len() > 2 && oi < opts.len() { opts.remove(oi); }
-                            }
+                            if let Some(opts) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(|q| q.get_mut("options")).and_then(Value::as_array_mut)
+                                && opts.len() > 2 && oi < opts.len() { opts.remove(oi); }
                         }
                         _ => {}
                     }
@@ -656,9 +653,8 @@ impl App {
                             }
                         }
                         Action::StudioExoQDel => {
-                            if let Some(arr) = doc.get_mut("questions").and_then(Value::as_array_mut) {
-                                if qi < arr.len() { arr.remove(qi); }
-                            }
+                            if let Some(arr) = doc.get_mut("questions").and_then(Value::as_array_mut)
+                                && qi < arr.len() { arr.remove(qi); }
                         }
                         Action::StudioExoSqAdd => {
                             if let Some(q) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(Value::as_object_mut) {
@@ -670,9 +666,8 @@ impl App {
                             }
                         }
                         Action::StudioExoSqDel => {
-                            if let Some(sqs) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(|q| q.get_mut("subQuestions")).and_then(Value::as_array_mut) {
-                                if sqi < sqs.len() { sqs.remove(sqi); }
-                            }
+                            if let Some(sqs) = doc.get_mut("questions").and_then(Value::as_array_mut).and_then(|a| a.get_mut(qi)).and_then(|q| q.get_mut("subQuestions")).and_then(Value::as_array_mut)
+                                && sqi < sqs.len() { sqs.remove(sqi); }
                         }
                         _ => {}
                     }
@@ -772,7 +767,8 @@ impl App {
                 self.studio_state.media_draft.push(json!({
                     "src": "",
                     "position": "bottom",
-                    "width": "68%"
+                    "width": "68%",
+                    "autoFit": true
                 }));
                 self.push_studio_media_editor_modal(effs);
             }
@@ -783,11 +779,22 @@ impl App {
                     if field == "targetItem" {
                         let n = value.trim().parse::<u64>().unwrap_or(1).max(1);
                         obj.insert("targetItem".into(), json!(n));
+                    } else if field == "autoFit" {
+                        // Case à cocher : le brouillon fait foi, chaque changement inverse l'état.
+                        let on = obj.get("autoFit").and_then(Value::as_bool) != Some(true);
+                        obj.insert("autoFit".into(), json!(on));
+                    } else if field == "width" || field == "height" {
+                        // « 65 % », « 360 », « 12,5rem » → forme CSS sûre ; saisie invalide écartée.
+                        match crate::math_html::sanitize_css_len(value) {
+                            Some(v) => { obj.insert(field.to_string(), json!(v)); }
+                            None => { obj.remove(field); }
+                        }
                     } else if !field.is_empty() {
                         obj.insert(field.to_string(), json!(value));
                     }
                 }
-                if field == "anchor" {
+                // L'ancre et le mode d'ajustement changent les libellés du formulaire.
+                if field == "anchor" || field == "autoFit" || field == "position" {
                     self.push_studio_media_editor_modal(effs);
                 }
             }
@@ -988,7 +995,7 @@ impl App {
                 let (new_path, template) = if kind == "exercise" {
                     let ex_mp = format!("data/{cid}/{ch_id}/manifest.json");
                     let mut ex_man = self.get_doc(&ex_mp).unwrap_or_else(|| json!({ "id": ch_id, "title": ch_title, "exercises": [] }));
-                    let cur_ex = ex_man["exercises"].as_array().cloned().unwrap_or_default();
+                    let cur_ex = ex_man["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
                     let next_info = json_engine::studio::op_studio_next_number(&json!({
                         "exercises": cur_ex,
                         "classId": cid,
@@ -1079,8 +1086,8 @@ impl App {
                 let idx = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                 let dir = data["dir"].as_str().and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
                 let ex_mp = format!("data/{}/{ch_id}/manifest.json", self.studio_state.class_id);
-                if let Some(mut ex_man) = self.get_doc(&ex_mp) {
-                    if let Some(arr) = ex_man.get_mut("exercises").and_then(Value::as_array_mut) {
+                if let Some(mut ex_man) = self.get_doc(&ex_mp)
+                    && let Some(arr) = ex_man.get_mut("exercises").and_then(Value::as_array_mut) {
                         let target = if dir < 0 { idx.checked_sub(1) } else if idx + 1 < arr.len() { Some(idx + 1) } else { None };
                         if let Some(t) = target {
                             arr.swap(idx, t);
@@ -1095,7 +1102,6 @@ impl App {
                             self.render_current_route(effs, "none");
                         }
                     }
-                }
             }
             Action::StudioResDelete => {
                 let Some(ch_id) = self.studio_state.res_modal_ch_id.clone() else { return };
@@ -1174,7 +1180,7 @@ impl App {
                 let mut ex_man = self.get_doc(&ex_mp).unwrap_or_else(|| json!({ "id": ch_id, "title": ch_id, "exercises": [] }));
 
                 let mut ex_next = json_engine::studio::op_studio_next_number(&json!({
-                    "exercises": ex_man["exercises"].as_array().cloned().unwrap_or_default(),
+                    "exercises": ex_man["exercises"].as_array().map(Vec::as_slice).unwrap_or_default(),
                     "classId": cid,
                     "chapterId": ch_id
                 }))["nextNumber"].as_u64().unwrap_or(1);
@@ -1289,7 +1295,7 @@ impl App {
             Action::StudioHistoryModal => {
                 if let Some(ref p) = self.studio_state.current_path {
                     let canon = Self::canonical_path(p);
-                    let entries = self.store.history.get(&canon).and_then(Value::as_array).cloned().unwrap_or_default();
+                    let entries = self.store.history.get(&canon).and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
                     effs.push(json!({
                         "type": "modal",
                         "open": true,
@@ -1382,13 +1388,12 @@ impl App {
                 }
             }
             Action::StudioRevert => {
-                if let Some(orig) = self.studio_state.original_doc.clone() {
-                    if let Some(p) = self.studio_state.current_path.clone() {
+                if let Some(orig) = self.studio_state.original_doc.clone()
+                    && let Some(p) = self.studio_state.current_path.clone() {
                         self.studio_state.open_doc(&p, orig);
                         effs.push(json!({ "type": "toast", "message": "Modifications annulées", "tone": "ok" }));
                         self.render_current_route(effs, "none");
                     }
-                }
             }
             Action::StudioPublish => {
                 if let Some(ref err) = self.studio_state.parse_error {
@@ -1421,15 +1426,14 @@ impl App {
                     self.render_current_route(effs, "none");
                 }
             }
-            Action::StudioPrint => {
-                if self.studio_state.draft_doc.is_some() && self.studio_state.kind == "exercise" {
+            Action::StudioPrint
+                if self.studio_state.draft_doc.is_some() && self.studio_state.kind == "exercise" => {
                     self.print_state.source_kind = "studio".into();
                     self.print_state.scope = "current".into();
                     self.print_state.open = true;
                     self.print_state.mobile_preview = false;
                     self.push_print_modal_effects(effs, true);
                 }
-            }
             _ => {}
         }
     }

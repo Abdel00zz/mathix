@@ -93,14 +93,13 @@ pub fn build_simulations(index: Option<&Value>, docs: &BTreeMap<String, Value>) 
     for (_, doc) in &loaded {
         let mut seen = BTreeSet::new();
         for ex in doc.get("exercises").and_then(Value::as_array).into_iter().flatten() {
-            if let Some(t) = ex.get("theme").and_then(Value::as_str) {
-                if seen.insert(t.to_string()) {
+            if let Some(t) = ex.get("theme").and_then(Value::as_str)
+                && seen.insert(t.to_string()) {
                     *presence.entry(t.to_string()).or_default() += 1;
                     if !first_seen.iter().any(|x| x == t) {
                         first_seen.push(t.to_string());
                     }
                 }
-            }
         }
     }
     let half = loaded.len().div_ceil(2);
@@ -127,11 +126,10 @@ pub fn build_simulations(index: Option<&Value>, docs: &BTreeMap<String, Value>) 
     let mut pools: BTreeMap<&str, Vec<(&Value, u8, &str)>> = BTreeMap::new();
     for (path, doc) in &loaded {
         for ex in doc.get("exercises").and_then(Value::as_array).into_iter().flatten() {
-            if let Some(t) = ex.get("theme").and_then(Value::as_str) {
-                if main.iter().any(|m| m == t) {
+            if let Some(t) = ex.get("theme").and_then(Value::as_str)
+                && main.iter().any(|m| m == t) {
                     pools.entry(t).or_default().push((ex, difficulty_level(ex), path));
                 }
-            }
         }
     }
 

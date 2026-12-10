@@ -315,6 +315,30 @@ fn content_to_text(v: &Value) -> String {
 
 /// Compte exactement le nombre d'occurrences de `\blank{…}` (et alias `\blanck`, `\balck`, `\reveal`, `\hide`)
 /// dans une chaîne LaTeX/texte sans confondre avec d'autres macros partageant le même préfixe.
+/// Nombre de mots, identique à `split_whitespace().count()` (espaces Unicode
+/// compris), mais sans décoder les caractères ASCII un à un.
+pub fn count_words(text: &str) -> usize {
+    let mut count = 0usize;
+    let mut in_word = false;
+    let mut rest = text;
+    while let Some(&b) = rest.as_bytes().first() {
+        let (is_space, len) = if b < 0x80 {
+            (matches!(b, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r'), 1)
+        } else {
+            let c = rest.chars().next().unwrap_or(' ');
+            (c.is_whitespace(), c.len_utf8())
+        };
+        if is_space {
+            in_word = false;
+        } else if !in_word {
+            in_word = true;
+            count += 1;
+        }
+        rest = &rest[len..];
+    }
+    count
+}
+
 pub fn count_blanks_in_text(text: &str) -> usize {
     let bytes = text.as_bytes();
     let mut count = 0usize;
@@ -355,7 +379,7 @@ pub fn extract_sheet_topology(
     let sections = doc
         .get("sections")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
 
     let mut blanks = Vec::new();
@@ -377,13 +401,13 @@ pub fn extract_sheet_topology(
         let blocks = sec
             .get("blocks")
             .and_then(Value::as_array)
-            .cloned()
+            .map(Vec::as_slice)
             .unwrap_or_default();
         let sec_intro = sec.get("intro").and_then(Value::as_str).unwrap_or("");
         if !blocks.is_empty() || !sec_intro.is_empty() {
             non_empty_sections += 1;
         }
-        total_words += sec_intro.split_whitespace().count();
+        total_words += count_words(sec_intro);
 
         // Blancs éventuels dans sec_intro (index bloc 0)
         let intro_blanks = dom_blank_counts
@@ -403,7 +427,7 @@ pub fn extract_sheet_topology(
             }
         }
 
-        for blk in &blocks {
+        for blk in blocks {
             global_blk_idx += 1;
             let raw_type = blk.get("type").and_then(Value::as_str).unwrap_or("text");
             let ctype = canonical_block_type(raw_type);
@@ -414,7 +438,7 @@ pub fn extract_sheet_topology(
                 .clamp(1, 3) as u8;
             let content = content_to_text(blk.get("content").unwrap_or(&Value::Null));
 
-            total_words += content.split_whitespace().count();
+            total_words += count_words(&content);
             total_formulas += content.matches("$$").count() / 2 + content.matches("\\begin{align").count();
 
             let is_plain_problem = is_problem && matches!(ctype.as_str(), "problem" | "text" | "intro");
@@ -790,6 +814,13 @@ pub fn op_revision_brain(req: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn count_words_matches_split_whitespace() {
+        for t in ["", "  ", "un", " deux  mots ", "a\tb\nc\u{0B}d", "Soit\u{00A0}f définie sur ℝ\u{2009}: x ↦ x²", "é è  ê\r\n"] {
+            assert_eq!(count_words(t), t.split_whitespace().count(), "{t:?}");
+        }
+    }
 
     fn sample_rich_sheet() -> Value {
         json!({

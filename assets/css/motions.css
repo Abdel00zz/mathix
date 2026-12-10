@@ -43,7 +43,9 @@ body:is([data-v="learn"], [data-v="classes"], [data-v="admin"], [data-v="exo"], 
   content: "";
   position: absolute;
   border-radius: 50%;
-  filter: blur(84px);
+  /* Pas de filter: blur — recalculé à chaque image sur 54 vmax, il faisait tomber
+     la fiche de révision à ~11 images/s. Le dégradé à paliers adoucis donne le
+     même halo, sans coût par image (seul le transform est animé). */
   will-change: transform;
   animation: drift 32s ease-in-out infinite alternate;
 }
@@ -55,8 +57,11 @@ body:is([data-v="learn"], [data-v="classes"], [data-v="admin"], [data-v="exo"], 
   inset-inline-end: -14vmax;
   background: radial-gradient(circle,
     var(--bg-glow-1) 0%,
-    var(--bg-glow-2) 44%,
-    transparent 74%);
+    color-mix(in oklab, var(--bg-glow-1) 55%, var(--bg-glow-2)) 22%,
+    var(--bg-glow-2) 42%,
+    color-mix(in oklab, var(--bg-glow-2) 45%, transparent) 58%,
+    color-mix(in oklab, var(--bg-glow-2) 14%, transparent) 70%,
+    transparent 80%);
 }
 
 .paint::after {
@@ -66,17 +71,19 @@ body:is([data-v="learn"], [data-v="classes"], [data-v="admin"], [data-v="exo"], 
   inset-inline-start: -12vmax;
   background: radial-gradient(circle,
     var(--bg-glow-3) 0%,
+    color-mix(in oklab, var(--bg-glow-3) 50%, transparent) 26%,
     color-mix(in oklab, var(--paper) 16%, transparent) 48%,
-    transparent 74%);
+    color-mix(in oklab, var(--paper) 6%, transparent) 64%,
+    transparent 80%);
   animation-delay: -14s;
 }
 
-/* Mobiles : halos figés et flou réduit (le flou animé de grande surface coûte batterie et fluidité). */
+/* Mobiles : halos figés (économie de batterie). */
 @media (max-width: 720px) {
   .paint::before,
   .paint::after {
     animation: none;
-    filter: blur(56px);
+    filter: none;
     will-change: auto;
   }
 }

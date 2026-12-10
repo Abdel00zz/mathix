@@ -80,7 +80,7 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
     let err_html = match st.login_error.as_deref() {
         Some(msg) => {
             let extra = if let Some(sec) = locked {
-                let mins = (sec + 59) / 60;
+                let mins = sec.div_ceil(60);
                 format!(r##"<span class="adm-alert__meta">Verrouillage actif · {mins} min</span>"##)
             } else if let Some(rem) = st.remaining_attempts.filter(|&r| r > 0 && r <= 3) {
                 let plur = if rem > 1 { "tentatives restantes" } else { "tentative restante" };
@@ -369,7 +369,7 @@ pub fn render_admin_dashboard(
         let cid = c["id"].as_str().unwrap_or("");
         let title = c["title"].as_str().unwrap_or(cid);
         let (ch_n, rev_n, qz_n, ex_n, loaded) = if let Some(doc) = class_cache.get(cid) {
-            let chs = doc["chapters"].as_array().cloned().unwrap_or_default();
+            let chs = doc["chapters"].as_array().map(Vec::as_slice).unwrap_or_default();
             let rn: usize = chs.iter().map(|ch| ch["revisions"].as_array().map(|a| a.len()).unwrap_or(0)).sum();
             let qn: usize = chs.iter().map(|ch| ch["quizzes"].as_array().map(|a| a.len()).unwrap_or(0)).sum();
             let en: usize = chs.iter().map(|ch| ch["exercises"].as_array().map(|a| a.len()).unwrap_or(0)).sum();
@@ -495,7 +495,7 @@ pub fn render_admin_dashboard(
 }
 
 pub fn render_admin_users(store: &Store) -> String {
-    let users = store.users.as_array().cloned().unwrap_or_default();
+    let users = store.users.as_array().map(Vec::as_slice).unwrap_or_default();
     let rows: String = users
         .iter()
         .map(|u| {
@@ -569,7 +569,7 @@ pub fn render_admin_pilotage(
         let chs = class_cache
             .get(cid)
             .and_then(|d| d["chapters"].as_array())
-            .cloned()
+            .map(Vec::as_slice)
             .unwrap_or_default();
         let matched = q.is_empty()
             || search_matches(ctitle, q)
@@ -589,7 +589,7 @@ pub fn render_admin_pilotage(
         if is_open {
             let mut ch_rows = String::new();
             let act_tch = data_action(Action::AdminTreeCh);
-            for ch in &chs {
+            for ch in chs {
                 let chid = ch["id"].as_str().unwrap_or("");
                 let cht = ch["title"].as_str().unwrap_or(chid);
                 if !q.is_empty() && !search_matches(cht, q) && !search_matches(ctitle, q) {
@@ -613,9 +613,9 @@ pub fn render_admin_pilotage(
 
     let detail_html = if let Some((ref cid, ref chid)) = st.selected_chapter {
         if let Some(man) = &st.selected_manifest {
-            let revs = man["revisions"].as_array().cloned().unwrap_or_default();
-            let qzs = man["quizzes"].as_array().cloned().unwrap_or_default();
-            let exs = man["exercises"].as_array().cloned().unwrap_or_default();
+            let revs = man["revisions"].as_array().map(Vec::as_slice).unwrap_or_default();
+            let qzs = man["quizzes"].as_array().map(Vec::as_slice).unwrap_or_default();
+            let exs = man["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
             let render_row = |r: &Value, ico: &str| -> String {
                 let p = r["path"].as_str().unwrap_or("");
                 let st_href = build_student_href_for_path(p, "../");
@@ -638,9 +638,9 @@ pub fn render_admin_pilotage(
                 )
             };
             let mut rows = String::new();
-            for r in &revs { rows.push_str(&render_row(r, "file")); }
-            for r in &qzs { rows.push_str(&render_row(r, "square-root")); }
-            for r in &exs { rows.push_str(&render_row(r, "calculator")); }
+            for r in revs { rows.push_str(&render_row(r, "file")); }
+            for r in qzs { rows.push_str(&render_row(r, "square-root")); }
+            for r in exs { rows.push_str(&render_row(r, "calculator")); }
             format!(
                 r##"<div class="sec"><h2>{} / {}</h2><span>{} fichier(s)</span></div><div class="valid-report">{rows}</div>"##,
                 esc(cid),
@@ -919,7 +919,7 @@ pub fn render_admin_stats(store: &Store) -> String {
         .map(|m| m.values().filter_map(|v| v.as_array().map(|a| a.len())).sum::<usize>())
         .unwrap_or(0);
 
-    let cloud_students = store.students_summary.as_array().cloned().unwrap_or_default();
+    let cloud_students = store.students_summary.as_array().map(Vec::as_slice).unwrap_or_default();
     let cloud_section = if !cloud_students.is_empty() {
         let s_rows: String = cloud_students
             .iter()
@@ -1069,7 +1069,7 @@ pub fn render_admin_stats(store: &Store) -> String {
 
 pub fn render_admin_journal(store: &Store, filter: &str) -> String {
     let f = if filter.is_empty() { "all" } else { filter };
-    let events = store.activity.as_array().cloned().unwrap_or_default();
+    let events = store.activity.as_array().map(Vec::as_slice).unwrap_or_default();
     let filtered: Vec<&Value> = events
         .iter()
         .filter(|e| f == "all" || e["actor"].as_str().unwrap_or("local") == f)

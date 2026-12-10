@@ -258,11 +258,10 @@ fn is_bare_math_line(trimmed: &str) -> bool {
     if trimmed.starts_with("\\begin{") || trimmed.starts_with("\\end{") {
         return false;
     }
-    if let Some(cmd) = leading_cmd(trimmed) {
-        if SKIP_LINE_CMDS.contains(&cmd) {
+    if let Some(cmd) = leading_cmd(trimmed)
+        && SKIP_LINE_CMDS.contains(&cmd) {
             return false;
         }
-    }
     if contains_any_cmd(trimmed, WRAP_COMMANDS) {
         return false;
     }
@@ -396,13 +395,11 @@ fn match_glued_layout(cmd: &str) -> Option<(&'static str, usize)> {
         "smallskip", "medskip", "bigskip", "noindent", "centering", "newpar",
     ];
     for &p in PREFIXES {
-        if let Some(rest) = cmd.strip_prefix(p) {
-            if let Some(ch) = rest.chars().next() {
-                if ch.is_uppercase() {
+        if let Some(rest) = cmd.strip_prefix(p)
+            && let Some(ch) = rest.chars().next()
+                && ch.is_uppercase() {
                     return Some((p, p.len()));
                 }
-            }
-        }
     }
     None
 }
@@ -432,8 +429,17 @@ fn prepass_inner(raw: &str, depth: usize) -> String {
     let guard = raw.len() * 2 + 16;
     let mut steps = 0;
 
+    let raw_bytes = raw.as_bytes();
     while i < raw.len() && steps < guard {
         steps += 1;
+        // Voie rapide : rien ne commence avant le prochain `$` ou `\` (ASCII, frontière
+        // de caractère sûre) ; le texte ordinaire est recopié d'un bloc.
+        if raw_bytes[i] != b'$' && raw_bytes[i] != b'\\' {
+            let n = raw_bytes[i..].iter().position(|&b| b == b'$' || b == b'\\').unwrap_or(raw.len() - i);
+            out.push_str(&raw[i..i + n]);
+            i += n;
+            continue;
+        }
         let rest = &raw[i..];
 
         // 1. spans mathématiques
@@ -463,8 +469,8 @@ fn prepass_inner(raw: &str, depth: usize) -> String {
         }
 
         // 2. environnements \begin{env}...\end{env}
-        if let Some(after) = rest.strip_prefix("\\begin{") {
-            if let Some(close) = after.find('}') {
+        if let Some(after) = rest.strip_prefix("\\begin{")
+            && let Some(close) = after.find('}') {
                 let env_name = &after[..close];
                 if !env_name.is_empty()
                     && env_name.bytes().all(|b| b.is_ascii_alphabetic() || b == b'_' || b == b'*')
@@ -480,7 +486,6 @@ fn prepass_inner(raw: &str, depth: usize) -> String {
                     continue;
                 }
             }
-        }
 
         // 3. commandes LaTeX
         if rest.starts_with("\\\\") {
@@ -599,10 +604,9 @@ pub fn parse_art_table(tex: &str) -> Option<Value> {
     }
     let (env, after_begin) = if let Some(r) = s.strip_prefix("\\begin{array}{") {
         ("array", r)
-    } else if let Some(r) = s.strip_prefix("\\begin{tabular}{") {
-        ("tabular", r)
     } else {
-        return None;
+        let r = s.strip_prefix("\\begin{tabular}{")?;
+        ("tabular", r)
     };
     // Fin du spec de colonnes : accolade fermante de même niveau (`p{3cm}`, `@{\quad}`).
     let spec_end = {
@@ -722,11 +726,10 @@ pub fn parse_art_table(tex: &str) -> Option<Value> {
             i += 2;
             let after = &body[i..];
             let ws = after.len() - after.trim_start().len();
-            if after[ws..].starts_with('[') {
-                if let Some(close) = after[ws..].find(']') {
+            if after[ws..].starts_with('[')
+                && let Some(close) = after[ws..].find(']') {
                     i += ws + close + 1;
                 }
-            }
             continue;
         }
         let ch = body[i..].chars().next().unwrap();
@@ -855,11 +858,10 @@ fn find_top_level_lists(content: &str) -> Vec<ListSpan> {
         };
         if let Some(base_len) = open_len {
             let mut end = i + base_len;
-            if content.as_bytes().get(end) == Some(&b'[') {
-                if let Some(rel) = content[end + 1..].find(']') {
+            if content.as_bytes().get(end) == Some(&b'[')
+                && let Some(rel) = content[end + 1..].find(']') {
                     end = end + 1 + rel + 1;
                 }
-            }
             stack.push(ListSpan {
                 open: content[i..end].to_string(),
                 close_start: content.len(),
@@ -892,8 +894,8 @@ fn find_top_level_lists(content: &str) -> Vec<ListSpan> {
         if rest.starts_with("\\item")
             && !rest.as_bytes().get(5).copied().map(|b| b.is_ascii_alphabetic()).unwrap_or(false)
         {
-            if stack.len() == 1 {
-                if let Some(owner) = stack.last_mut() {
+            if stack.len() == 1
+                && let Some(owner) = stack.last_mut() {
                     if let Some(prev) = owner.items.last_mut() {
                         prev.end = i;
                     }
@@ -902,7 +904,6 @@ fn find_top_level_lists(content: &str) -> Vec<ListSpan> {
                         end: content.len(),
                     });
                 }
-            }
             i += 5;
             continue;
         }
@@ -977,11 +978,10 @@ fn drop_empty_lists(s: &str) -> String {
             while cur < s.len() && matches!(s.as_bytes()[cur], b' ' | b'\t' | b'\r') {
                 cur += 1;
             }
-            if s.as_bytes().get(cur) == Some(&b'[') {
-                if let Some(rel) = s[cur + 1..].find(']') {
+            if s.as_bytes().get(cur) == Some(&b'[')
+                && let Some(rel) = s[cur + 1..].find(']') {
                     cur = cur + 1 + rel + 1;
                 }
-            }
             while cur < s.len() && matches!(s.as_bytes()[cur], b' ' | b'\t' | b'\r') {
                 cur += 1;
             }

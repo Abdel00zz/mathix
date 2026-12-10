@@ -892,12 +892,13 @@ fn examens_unboxed_clean_rows_and_filters() {
     assert!(html.contains(r#"<li class="yr-row""#) && !html.contains(r#"data-acc="y-2024""#), "{html}");
     assert!(!html.contains("exam-subbar") && !html.contains("flt-chip"), "no filter chips on Examens");
     app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "simulations" }, "now": 1250 }));
-    let close = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1300 }));
-    let effs = close["effects"].as_array().unwrap();
-    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#exam-results .acc[data-acc="l-1"]"# && e["on"] == false), "{effs:?}");
+    // Tout est replié par défaut : le premier clic déplie, le second replie.
+    let open = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1300 }));
+    let effs = open["effects"].as_array().unwrap();
+    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#exam-results .acc[data-acc="l-1"]"# && e["on"] == true), "{effs:?}");
     assert!(!effs.iter().any(|e| e["type"] == "patch"), "toggling an entry must not re-render");
-    let reopen = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1350 }));
-    assert!(reopen["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == true));
+    let close = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1350 }));
+    assert!(close["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == false));
 
     // Thèmes : un thème par entrée, ses exercices au dépli.
     let th_tab = app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "themes" }, "now": 1400 }));
@@ -1436,6 +1437,12 @@ fn dashboard_places_theme_toggle_next_to_changer() {
     // Titres sans deux-points (typographie française) ; « Bonjour » seul sans prénom.
     assert!(html.contains(">Bonjour") && !html.contains("Bonjour :"));
     assert!(html.contains(">Programme<") && !html.contains("Programme :"));
+    // Tout est replié par défaut : le chapitre ne s'ouvre qu'au clic, et se referme au second.
+    assert!(html.contains(r#"<li class="ch" data-ch-id="limites""#) && !html.contains(r#"class="ch open"#), "{html}");
+    let tog = app.handle("event", &json!({ "action": "dash-toggle-chapter", "data": { "ch": "limites" }, "now": 1120 }));
+    assert!(tog["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == true && e["selector"] == r#".ch[data-ch-id="limites"]"#));
+    let tog = app.handle("event", &json!({ "action": "dash-toggle-chapter", "data": { "ch": "limites" }, "now": 1130 }));
+    assert!(tog["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == false));
 
     // Language & class switching happen through the Paramètres modal in session
     let os = app.handle("event", &json!({ "action": "open-settings", "data": {}, "now": 1150 }));

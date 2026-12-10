@@ -29,9 +29,9 @@ impl App {
             // Programme pas encore chargé : la page garde le plan précédent.
             return json!({ "ok": true, "plan": null });
         };
-        let chapters = class_doc.get("chapters").and_then(Value::as_array).cloned().unwrap_or_default();
+        let chapters = class_doc.get("chapters").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
         let mut rows = Vec::with_capacity(chapters.len());
-        for ch in &chapters {
+        for ch in chapters {
             let id = ch.get("id").and_then(Value::as_str).unwrap_or("");
             if id.is_empty() {
                 continue;

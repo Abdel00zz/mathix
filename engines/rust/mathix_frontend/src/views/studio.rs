@@ -169,21 +169,19 @@ pub fn extract_media_list(media: Option<&Value>) -> Vec<Value> {
         }
         Value::Array(arr) => {
             for item in arr {
-                if let Some(obj) = item.as_object() {
-                    if !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                if let Some(obj) = item.as_object()
+                    && !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
                         out.push(Value::Object(obj.clone()));
                     }
-                }
             }
         }
         Value::Object(map) => {
             if let Some(imgs) = map.get("images").and_then(Value::as_array) {
                 for item in imgs {
-                    if let Some(obj) = item.as_object() {
-                        if !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    if let Some(obj) = item.as_object()
+                        && !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
                             out.push(Value::Object(obj.clone()));
                         }
-                    }
                 }
             } else {
                 let mut first = map.clone();
@@ -193,11 +191,10 @@ pub fn extract_media_list(media: Option<&Value>) -> Vec<Value> {
                 }
                 if let Some(Value::Array(arr)) = extra {
                     for item in arr {
-                        if let Some(obj) = item.as_object() {
-                            if !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                        if let Some(obj) = item.as_object()
+                            && !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
                                 out.push(Value::Object(obj.clone()));
                             }
-                        }
                     }
                 }
             }
@@ -226,11 +223,10 @@ pub fn pack_media_list(items: &[Value]) -> Option<Value> {
             if let Some(anc) = obj.get("anchor").and_then(Value::as_str).filter(|s| !s.is_empty()) {
                 m.insert("anchor".into(), json!(anc));
             }
-            if let Some(ti) = obj.get("targetItem").and_then(Value::as_u64).filter(|&n| n > 0) {
-                if obj.get("anchor").and_then(Value::as_str) == Some("item") {
+            if let Some(ti) = obj.get("targetItem").and_then(Value::as_u64).filter(|&n| n > 0)
+                && obj.get("anchor").and_then(Value::as_str) == Some("item") {
                     m.insert("targetItem".into(), json!(ti));
                 }
-            }
             if let Some(w) = obj.get("width") {
                 match w {
                     Value::String(s) if !s.trim().is_empty() => { m.insert("width".into(), json!(s.trim())); }
@@ -256,6 +252,9 @@ pub fn pack_media_list(items: &[Value]) -> Option<Value> {
             }
             if let Some(nh) = obj.get("naturalHeight").and_then(Value::as_u64).filter(|&n| n > 0) {
                 m.insert("naturalHeight".into(), json!(nh));
+            }
+            if obj.get("autoFit").and_then(Value::as_bool) == Some(true) {
+                m.insert("autoFit".into(), json!(true));
             }
             Some(m)
         })
@@ -458,15 +457,15 @@ pub fn render_studio(
 
     let chapters = class_doc
         .and_then(|d| d["chapters"].as_array())
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let q = st.filter_text.trim();
     let mut cat_html = String::new();
     for (idx, ch) in chapters.iter().enumerate() {
         let ch_id = ch["id"].as_str().unwrap_or("");
         let ch_title = math_engine::analyze::plain_title(ch["title"].as_str().unwrap_or(ch_id));
-        let quizzes = ch["quizzes"].as_array().cloned().unwrap_or_default();
-        let revisions = ch["revisions"].as_array().cloned().unwrap_or_default();
+        let quizzes = ch["quizzes"].as_array().map(Vec::as_slice).unwrap_or_default();
+        let revisions = ch["revisions"].as_array().map(Vec::as_slice).unwrap_or_default();
         let exercises = st.chapter_exercises.get(ch_id).cloned().unwrap_or_default();
 
         let matches = q.is_empty()
@@ -732,7 +731,7 @@ pub fn render_studio(
         Some(p) => {
             let mut ch_lbl = String::new();
             let mut file_lbl = p.rsplit('/').next().unwrap_or(p).to_string();
-            for ch in &chapters {
+            for ch in chapters {
                 let ch_id = ch["id"].as_str().unwrap_or("");
                 if ch_id.is_empty() || !p.contains(&format!("/{ch_id}/")) {
                     continue;
@@ -791,7 +790,7 @@ pub fn render_studio(
     // Plan du document (sections de la fiche) : navigation permanente dans le catalogue.
     let outline_html = match (st.kind.as_str(), st.draft_doc.as_ref()) {
         ("revision", Some(doc)) => {
-            let secs = doc["sections"].as_array().cloned().unwrap_or_default();
+            let secs = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
             let items: String = secs
                 .iter()
                 .enumerate()
@@ -1037,7 +1036,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
         let title = doc["header"]["title"].as_str().unwrap_or("");
         let subtitle = doc["header"]["subtitle"].as_str().unwrap_or("");
         let context = doc["header"]["context"].as_str().unwrap_or("");
-        let sections = doc["sections"].as_array().cloned().unwrap_or_default();
+        let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
         let total_blocks: usize = sections
             .iter()
             .map(|s| s["blocks"].as_array().map(|a| a.len()).unwrap_or(0))
@@ -1052,7 +1051,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
         let mut sec_html = String::new();
         for (si, s) in sections.iter().enumerate() {
             let stitle = s["title"].as_str().unwrap_or("");
-            let blocks = s["blocks"].as_array().cloned().unwrap_or_default();
+            let blocks = s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default();
             let ltr = (b'A' + (si % 26) as u8) as char;
             let mut b_html = String::new();
             let mut matched_in_sec = 0usize;
@@ -1201,7 +1200,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
         )
     } else if kind == "quiz" {
         let title = doc["title"].as_str().unwrap_or("");
-        let qs = doc["questions"].as_array().cloned().unwrap_or_default();
+        let qs = doc["questions"].as_array().map(Vec::as_slice).unwrap_or_default();
         let cmdbar = render_command_bar(st, "", &format!("{} question(s)", qs.len()));
 
         let items: String = qs
@@ -1222,7 +1221,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                 let dn_dis = if qi + 1 >= qs.len() { " disabled" } else { "" };
 
                 let extra_editor = if matches!(qtype, "mcq" | "error") || q["options"].is_array() {
-                    let opts = q["options"].as_array().cloned().unwrap_or_default();
+                    let opts = q["options"].as_array().map(Vec::as_slice).unwrap_or_default();
                     let rows: String = opts
                         .iter()
                         .enumerate()
@@ -1372,7 +1371,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
         let topic = doc["topic"].as_str().unwrap_or("");
         let diff = doc["difficulty"].as_str().unwrap_or("");
         let ctx = doc["context"].as_str().unwrap_or("");
-        let qs = doc["questions"].as_array().cloned().unwrap_or_default();
+        let qs = doc["questions"].as_array().map(Vec::as_slice).unwrap_or_default();
         let cmdbar = render_command_bar(st, "", &format!("{} question(s)", qs.len()));
         let lead_m_cnt = extract_media_list(doc.get("media")).len();
         let lead_m_btn = render_media_btn(lead_m_cnt, r#"data-kind="exo-lead""#, "Images énoncé");
@@ -1535,7 +1534,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
     if kind == "revision" {
         let title = doc["header"]["title"].as_str().unwrap_or("Aperçu fiche");
         let sub = doc["header"]["subtitle"].as_str().unwrap_or("");
-        let sections = doc["sections"].as_array().cloned().unwrap_or_default();
+        let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
         let mut body = format!(
             r##"<h2 class="les-h1" style="font-size:22px;margin-bottom:6px">{}</h2>"##,
             render_inline_title(title)
@@ -1546,7 +1545,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                 render_inline_title(sub)
             ));
         }
-        for s in &sections {
+        for s in sections {
             let st_t = s["title"].as_str().unwrap_or("");
             if !st_t.is_empty() {
                 body.push_str(&format!(
@@ -1554,7 +1553,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                     render_inline_title(st_t)
                 ));
             }
-            for b in s["blocks"].as_array().cloned().unwrap_or_default() {
+            for b in s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default() {
                 let bt = b["type"].as_str().unwrap_or("note");
                 let (bt_lbl, _) = revision_block_meta(bt);
                 let btl = b["title"].as_str().unwrap_or("");
@@ -1589,7 +1588,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
         body
     } else if kind == "quiz" {
         let title = doc["title"].as_str().unwrap_or("Aperçu quiz");
-        let qs = doc["questions"].as_array().cloned().unwrap_or_default();
+        let qs = doc["questions"].as_array().map(Vec::as_slice).unwrap_or_default();
         let items: String = qs
             .iter()
             .enumerate()
@@ -1635,7 +1634,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
     } else if kind == "exercise" {
         let topic = doc["topic"].as_str().unwrap_or("Aperçu exercice");
         let ctx = doc["context"].as_str().unwrap_or("");
-        let qs = doc["questions"].as_array().cloned().unwrap_or_default();
+        let qs = doc["questions"].as_array().map(Vec::as_slice).unwrap_or_default();
         let ctx_rendered = if ctx.is_empty() {
             String::new()
         } else {
@@ -1785,6 +1784,14 @@ pub fn render_block_media_modal(
                 };
                 let alt = img["alt"].as_str().unwrap_or("");
                 let cap = img["caption"].as_str().unwrap_or("");
+                let auto_fit = img["autoFit"].as_bool() == Some(true);
+                let fit_hint = match pos {
+                    "left" | "right" => "La colonne s’équilibre avec la hauteur du texte voisin.",
+                    "float-left" | "float-right" => "L’habillage vise le nombre d’or : le texte longe l’image puis reprend toute la largeur.",
+                    "inline" | "inline-right" => "L’image partage la ligne avec le texte, à hauteur égale.",
+                    _ => "La hauteur suit la longueur du texte : jamais une image géante pour trois lignes.",
+                };
+                let size_lbl = if auto_fit { "maximum" } else { "px ou %" };
                 let ti = img["targetItem"].as_u64().unwrap_or(1);
                 let up_dis = if mi == 0 { " disabled" } else { "" };
                 let dn_dis = if mi + 1 >= st.media_draft.len() { " disabled" } else { "" };
@@ -1847,8 +1854,12 @@ pub fn render_block_media_modal(
                           <label class="fld" style="grid-column:1/-1">URL de l’image<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="src" value="{src_a}" placeholder="/api/media?id=… ou https://…" /></label>
                           {anchor_field}
                           <label class="fld">Position<select class="inp" {act_fld} data-mi="{mi}" data-f="position">{pos_opts}</select></label>
-                          <label class="fld">Largeur (px ou %)<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="width" value="{w_a}" placeholder="65% ou 360" /></label>
-                          <label class="fld">Hauteur (px ou %)<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="height" value="{h_a}" placeholder="auto" /></label>
+                          <label class="st-fit" style="grid-column:1/-1">
+                            <input type="checkbox" {act_fld} data-mi="{mi}" data-f="autoFit"{fit_chk} />
+                            <span class="st-fit__t"><b>Ajustement intelligent au contenu</b><small>{fit_hint}</small></span>
+                          </label>
+                          <label class="fld">Largeur ({size_lbl})<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="width" value="{w_a}" placeholder="65% ou 360" inputmode="decimal" /></label>
+                          <label class="fld">Hauteur ({size_lbl})<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="height" value="{h_a}" placeholder="auto" inputmode="decimal" /></label>
                           <label class="fld">Description (alt)<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="alt" value="{alt_a}" placeholder="Courbe représentative…" /></label>
                           <label class="fld" style="grid-column:1/-1">Légende<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="caption" value="{cap_a}" placeholder="Figure 1 — …" /></label>
                         </div>
@@ -1860,6 +1871,7 @@ pub fn render_block_media_modal(
                     h_a = esc_attr(&height),
                     alt_a = esc_attr(alt),
                     cap_a = esc_attr(cap),
+                    fit_chk = if auto_fit { " checked" } else { "" },
                     ico_u = icon("chevron-up", 13, ""),
                     ico_d = icon("chevron-down", 13, ""),
                     ico_del = icon("trash", 13, ""),
@@ -1917,11 +1929,11 @@ pub fn render_resource_manager_modal(
         .unwrap_or(ch_id);
     let revisions = chapter
         .and_then(|c| c["revisions"].as_array())
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let quizzes = chapter
         .and_then(|c| c["quizzes"].as_array())
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
 
     let tab = st.res_modal_tab.as_str();

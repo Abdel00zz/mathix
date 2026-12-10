@@ -21,7 +21,8 @@ import {
   setInstallPrompt,
 } from './offline.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
-import { afterLoaderHold, mountLoaders, releaseLoader, runScene } from './stage.js';
+import { afterLoaderHold, flushHeldLoaders, mountLoaders, releaseLoader, runScene } from './stage.js';
+import { fitMedia } from './media-fit.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -1628,10 +1629,19 @@ function toggleLexiconTranslation(term) {
   setLexiconTranslation(term, term.getAttribute('aria-pressed') !== 'true');
 }
 
+// Exécute `fn` une fois la transition de page en cours terminée : un rendu lourd
+// pendant son démarrage figerait l'image au moment du clic.
+function afterNavSettled(fn) {
+  const vt = activeVT;
+  if (!vt?.finished) return fn();
+  vt.finished.then(fn, fn);
+}
+
 function hydrateMath(root) {
   if (!root) return;
   enhanceLessonUI(root);
   highlightLessonLexicon(root);
+  fitMedia(root);
   if (typeof window.katex === 'undefined') return;
   const slots = root.querySelectorAll('.math-tex[data-tex]');
   for (const el of slots) {
@@ -1791,48 +1801,104 @@ function layoutPrintPreview(dlg) {
 
 function fitDisplayMath(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
-  const nodes = root.querySelectorAll('.math-display-node');
-  for (const node of nodes) {
+  // Trois passes groupées (réinitialiser → mesurer → écrire) : alterner écriture et
+  // lecture par formule forçait une mise en page complète à chaque nœud
+  // (≈ 400 ms sur une fiche longue). Ici, une seule mise en page est calculée.
+  // Zones hors écran (content-visibility: auto) : les mesurer forcerait la mise en
+  // page de toute la fiche. Une vérification par zone (pas par formule) ; les zones
+  // sautées sont ajustées quand elles deviennent visibles.
+  const deferred = new Set();
+  if (typeof Element.prototype.checkVisibility === 'function') {
+    const zones = root.matches?.('.ls-zone') ? [root] : root.querySelectorAll('.ls-zone');
+    for (const zone of zones) {
+      if (zone.checkVisibility() && !zone.firstElementChild?.checkVisibility({ contentVisibilityAuto: true })) {
+        deferred.add(zone);
+      }
+    }
+  }
+  const skipped = (el) => {
+    if (!deferred.size) return false;
+    const zone = el.closest('.ls-zone');
+    return !!zone && deferred.has(zone);
+  };
+  const maths = [];
+  for (const node of root.querySelectorAll('.math-display-node')) {
+    if (skipped(node)) continue;
     const blk = node.querySelector('.katex-display');
     const katexEl = blk?.querySelector('.katex');
     if (!blk || !katexEl) continue;
-    node.classList.remove('math-display-fitted');
-    node.style.removeProperty('--fit-ratio');
-    const parentW = node.parentElement?.clientWidth || blk.clientWidth;
-    const avail = Math.min(blk.clientWidth, parentW) - 6;
-    const needed = katexEl.scrollWidth;
-    if (avail > 60 && needed > avail) {
-      const ratio = Math.max(0.58, avail / needed);
-      node.style.setProperty('--fit-ratio', ratio.toFixed(3));
-      node.classList.add('math-display-fitted');
+    if (node.classList.contains('math-display-fitted')) {
+      node.classList.remove('math-display-fitted');
+      node.style.removeProperty('--fit-ratio');
     }
+    maths.push({ node, blk, katexEl, ratio: 0 });
   }
   // Tableaux \begin{array} : comme un \resizebox, un tableau plus large que sa
   // colonne est réduit proportionnellement (corps, marges et formules sont en em),
   // jamais sous 80 % ; au-delà, il défile horizontalement. Les filets restent à 1 px.
   // Les tableaux de variations et de signes (tkz-tab) suivent la même règle,
   // avec un plancher un peu plus bas (70 %) : ils sont plus larges par nature.
+  const tables = [];
   for (const scroll of root.querySelectorAll('.art-table-scroll, .tkz-tab-scroll')) {
+    if (skipped(scroll)) continue;
     const frame = scroll.querySelector('.art-table-frame, table.tkz-tab');
     if (!frame) continue;
-    frame.style.removeProperty('font-size');
-    const cs = getComputedStyle(scroll);
-    const avail = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
-    const needed = frame.scrollWidth;
-    if (avail > 60 && needed > avail) {
-      const floor = frame.classList.contains('tkz-tab') ? 0.7 : 0.8;
-      frame.style.fontSize = `${Math.max(floor, avail / needed).toFixed(3)}em`;
-    }
-    syncArtTableEdge(scroll);
+    if (frame.style.fontSize) frame.style.removeProperty('font-size');
+    tables.push({ scroll, frame, size: '', edge: null });
   }
+  // Mesures (lecture seule).
+  for (const m of maths) {
+    const parentW = m.node.parentElement?.clientWidth || m.blk.clientWidth;
+    const avail = Math.min(m.blk.clientWidth, parentW) - 6;
+    const needed = m.katexEl.scrollWidth;
+    if (avail > 60 && needed > avail) m.ratio = Math.max(0.58, avail / needed);
+  }
+  for (const t of tables) {
+    const cs = getComputedStyle(t.scroll);
+    const avail = t.scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+    const needed = t.frame.scrollWidth;
+    let scale = 1;
+    if (avail > 60 && needed > avail) {
+      const floor = t.frame.classList.contains('tkz-tab') ? 0.7 : 0.8;
+      scale = Math.max(floor, avail / needed);
+      t.size = `${scale.toFixed(3)}em`;
+    }
+    // Débord restant déduit des mesures (pas de relecture après l'écriture).
+    const rest = needed * scale - avail;
+    const left = Math.abs(t.scroll.scrollLeft);
+    t.edge = { end: rest > 6 && left < rest - 2, start: rest > 6 && left > 2 };
+  }
+  // Écritures.
+  for (const m of maths) {
+    if (!m.ratio) continue;
+    m.node.style.setProperty('--fit-ratio', m.ratio.toFixed(3));
+    m.node.classList.add('math-display-fitted');
+  }
+  for (const t of tables) if (t.size) t.frame.style.fontSize = t.size;
+  for (const t of tables) applyEdge(t.scroll, t.edge);
+  for (const zone of deferred) zone.dataset.fitPending = '1';
+}
+
+document.addEventListener('contentvisibilityautostatechange', (ev) => {
+  const zone = ev.target;
+  if (ev.skipped || !(zone instanceof Element) || zone.dataset.fitPending !== '1') return;
+  delete zone.dataset.fitPending;
+  fitDisplayMath(zone);
+}, true);
+
+function edgeState(scroll) {
+  const rest = scroll.scrollWidth - scroll.clientWidth;
+  const left = Math.abs(scroll.scrollLeft);
+  return { end: rest > 2 && left < rest - 2, start: rest > 2 && left > 2 };
+}
+function applyEdge(scroll, st) {
+  scroll.classList.toggle('is-more-end', st.end);
+  scroll.classList.toggle('is-more-start', st.start);
 }
 
 // Fondu au bord du tableau qui défile encore : il indique la suite, puis s'efface.
 function syncArtTableEdge(scroll) {
-  const rest = scroll.scrollWidth - scroll.clientWidth;
-  const left = Math.abs(scroll.scrollLeft);
-  scroll.classList.toggle('is-more-end', rest > 2 && left < rest - 2);
-  scroll.classList.toggle('is-more-start', rest > 2 && left > 2);
+  applyEdge(scroll, edgeState(scroll));
 }
 document.addEventListener('scroll', (ev) => {
   const t = ev.target;
@@ -2165,10 +2231,15 @@ function runEffects(effects) {
         const target = document.querySelector(e.selector || '#app');
         if (!target) break;
         const seq = ++mountSeq;
+        const navKind = e.navKind || e.transition || 'none';
+        const navDir = e.navDir || '';
+        // Une navigation de l'élève ouvre les voiles encore retenus ; la page qui
+        // remplace un écran d'attente (navKind « none ») le laisse finir sa durée.
+        if (navKind !== 'none') flushHeldLoaders();
         const apply = () => {
           if (seq !== mountSeq) return;
           target.hidden = false;
-          releaseLoader(target);
+          releaseLoader(target, { hold: navKind === 'none' });
           target.innerHTML = e.html || '';
           hydrateMath(target);
           syncLessonScrollUI();
@@ -2176,8 +2247,6 @@ function runEffects(effects) {
           mountLoginStage(target);
           mountLoaders(target);
         };
-        const navKind = e.navKind || e.transition || 'none';
-        const navDir = e.navDir || '';
         const clearNav = () => {
           delete document.documentElement.dataset.navKind;
           delete document.documentElement.dataset.navDir;
@@ -2201,6 +2270,11 @@ function runEffects(effects) {
                 clearNav();
               }
             });
+        } else if (activeVT && navKind === 'none') {
+          // Le contenu arrive pendant la transition qui affiche l'écran d'attente :
+          // l'interrompre ferait sauter l'image. Le nouvel état est monté une fois la
+          // capture faite ; la transition se poursuit sur l'état réel.
+          activeVT.updateCallbackDone?.then(apply, apply) ?? apply();
         } else {
           if (activeVT) {
             try { activeVT.skipTransition(); } catch {}
@@ -2501,7 +2575,7 @@ function runEffects(effects) {
       case 'fetch': {
         if (jsonCache.has(e.url)) {
           const cached = jsonCache.get(e.url);
-          queueMicrotask(() => afterLoaderHold(() => send({ op: 'fetch-result', id: e.id, ok: cached !== null, data: cached })));
+          queueMicrotask(() => afterNavSettled(() => send({ op: 'fetch-result', id: e.id, ok: cached !== null, data: cached })));
           break;
         }
         let promise = inFlightFetches.get(e.url);
@@ -2530,9 +2604,10 @@ function runEffects(effects) {
           })().finally(() => inFlightFetches.delete(e.url));
           inFlightFetches.set(e.url, promise);
         }
-        // Le document peut être prêt avant la fin de l'écran d'attente : sa livraison au
-        // moteur (donc le rendu de la page) attend la durée minimale de l'écran.
-        promise.then((res) => afterLoaderHold(() => send({ op: 'fetch-result', id: e.id, ok: res.ok, data: res.data })));
+        // Livré dès réception (après la transition en cours, pour qu'elle reste fluide) :
+        // la page est rendue sous l'écran d'attente, qui reste affiché jusqu'à sa durée
+        // minimale (releaseLoader … hold) puis s'efface en fondu.
+        promise.then((res) => afterNavSettled(() => send({ op: 'fetch-result', id: e.id, ok: res.ok, data: res.data })));
         break;
       }
       case 'timer': {

@@ -296,7 +296,7 @@ fn render_print_exercise_block(
         String::new()
     };
 
-    let qs = ex["questions"].as_array().cloned().unwrap_or_default();
+    let qs = ex["questions"].as_array().map(Vec::as_slice).unwrap_or_default();
     let partie_total = qs
         .iter()
         .filter(|q| matches!(q.get("type").and_then(Value::as_str), Some("header" | "partie")))

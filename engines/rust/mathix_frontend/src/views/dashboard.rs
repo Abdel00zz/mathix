@@ -18,7 +18,7 @@ pub struct DashboardState {
     pub prob_status: String, // "" | "unread" | "started"
     // Examens smart facets
     pub exam_filter: String, // "" | "themes" | "simulations"
-    pub exam_open: String,   // entrée d'accordéon ouverte : "" = la première, "-" = aucune
+    pub exam_open: String,   // entrée d'accordéon ouverte : "" ou "-" = aucune (tout replié)
     // Olympiades smart facets (no search bar)
     pub oly_scope: String, // "" | "national" | "international" | ...
     pub oly_year: String,  // "" | "2025" | ...
@@ -50,11 +50,10 @@ pub struct DashboardData<'a> {
 fn has_any_array(v: Option<&Value>, keys: &[&str]) -> bool {
     let Some(doc) = v else { return false };
     for k in keys {
-        if let Some(arr) = doc.get(*k).and_then(Value::as_array) {
-            if !arr.is_empty() {
+        if let Some(arr) = doc.get(*k).and_then(Value::as_array)
+            && !arr.is_empty() {
                 return true;
             }
-        }
     }
     false
 }
@@ -235,7 +234,7 @@ fn render_learn_tab(
     let chapters = class_doc
         .get("chapters")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
 
     let is_ar = store.is_ar();
@@ -283,8 +282,8 @@ fn render_learn_tab(
     for (idx, ch) in chapters.iter().enumerate() {
         let ch_id = ch.get("id").and_then(Value::as_str).unwrap_or("");
         let title = ch.get("title").and_then(Value::as_str).unwrap_or(ch_id);
-        let revisions = ch.get("revisions").and_then(Value::as_array).cloned().unwrap_or_default();
-        let quizzes = ch.get("quizzes").and_then(Value::as_array).cloned().unwrap_or_default();
+        let revisions = ch.get("revisions").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+        let quizzes = ch.get("quizzes").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
         let has_exercises = ch.get("hasExercises").and_then(Value::as_bool).unwrap_or(true);
 
         let rev_pct = store.revision_pct(class_id, ch_id, None);
@@ -325,18 +324,8 @@ fn render_learn_tab(
         let is_guest_claimed = !is_auth && quota.claimed_ch_id.as_deref() == Some(ch_id);
         let is_chapter_allowed = is_auth || !has_claimed || is_guest_claimed;
 
-        let is_open = match open_id_valid {
-            Some("") => false,
-            Some(open_id) => open_id == ch_id,
-            None => {
-                if !is_auth {
-                    quota.default_open_ch_id.as_deref() == Some(ch_id)
-                        || (quota.default_open_ch_id.is_none() && idx == 0)
-                } else {
-                    idx == 0
-                }
-            }
-        };
+        // Tout est replié par défaut : seule l'entrée que l'élève a ouverte se déplie.
+        let is_open = matches!(open_id_valid, Some(open_id) if !open_id.is_empty() && open_id == ch_id);
 
         let mut steps_html = String::new();
 
@@ -734,7 +723,7 @@ pub fn render_problems_view(
     let list = problems_doc
         .and_then(|d| d.get("problemes").or_else(|| d.get("problems")))
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     if list.is_empty() {
         return format!(r##"<div class="empty">{}<div>Aucun problème publié.</div></div>"##, icon("compass", 22, ""));
@@ -767,7 +756,7 @@ pub fn render_problems_view(
     // Analyze available difficulties & progress across list
     let mut present_diffs: BTreeSet<&'static str> = BTreeSet::new();
     let mut any_started = false;
-    for p in &list {
+    for p in list {
         let d = norm_difficulty(p.get("difficulty").and_then(Value::as_str).unwrap_or(""));
         if !d.is_empty() {
             present_diffs.insert(d);
@@ -801,7 +790,7 @@ pub fn render_problems_view(
 
     let mut theme_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut lens_total = 0usize;
-    for p in &list {
+    for p in list {
         if matches_lens(p) {
             lens_total += 1;
             let tid = p.get("theme").and_then(Value::as_str).unwrap_or("");
@@ -947,7 +936,7 @@ fn render_problems_results_counted(
     let list = problems_doc
         .and_then(|d| d.get("problemes").or_else(|| d.get("problems")))
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let mut theme_labels: BTreeMap<String, String> = BTreeMap::new();
     if let Some(arr) = problems_doc.and_then(|d| d.get("themes")).and_then(Value::as_array) {
@@ -961,7 +950,7 @@ fn render_problems_results_counted(
 
     let mut rows = String::new();
     let mut shown = 0usize;
-    for p in &list {
+    for p in list {
         let raw_title = p.get("title").and_then(Value::as_str).unwrap_or("");
         let stripped = json_engine::domain::op_problem_strip_prefix(&json!({ "title": raw_title }));
         let clean_title = stripped.get("title").and_then(Value::as_str).unwrap_or(raw_title);
@@ -1203,25 +1192,12 @@ pub fn exam_theme_name(exams_doc: Option<&Value>, theme_id: &str) -> String {
    à la fois. L'ouverture est mémorisée côté état et basculée par classes
    (set-class), sans re-rendu : la transition CSS joue dans les deux sens. */
 
-/// Clé d'accordéon ouverte : la première entrée par défaut, aucune après fermeture explicite.
-pub fn exam_acc_open(st: &DashboardState, first_key: &str) -> String {
+/// Clé d'accordéon ouverte : aucune par défaut (tout est replié), sinon celle que
+/// l'élève a dépliée ; « - » = refermée explicitement.
+pub fn exam_acc_open(st: &DashboardState) -> String {
     match st.exam_open.as_str() {
-        "" => first_key.to_string(),
-        "-" => String::new(),
+        "" | "-" => String::new(),
         k => k.to_string(),
-    }
-}
-
-/// Première entrée de la vue courante (ouverte par défaut).
-pub fn exam_acc_first_key(exams_doc: Option<&Value>, exam_docs: &BTreeMap<String, Value>, view: &str) -> String {
-    match view {
-        "themes" => exam_themes_list(exams_doc, exam_docs)
-            .first()
-            .map(|(t, _)| format!("t-{t}"))
-            .unwrap_or_default(),
-        "simulations" => "l-1".into(),
-        // Sujets : des lignes directes, rien à déplier.
-        _ => String::new(),
     }
 }
 
@@ -1286,7 +1262,7 @@ fn render_simulations_list(
     if sims.is_empty() {
         return r##"<div class="empty"><div>Pas assez de sujets pour composer une simulation.</div></div>"##.into();
     }
-    let open = exam_acc_open(st, "l-1");
+    let open = exam_acc_open(st);
     let mut items = String::new();
     for level in 1u8..=3 {
         let mut rows = String::new();
@@ -1407,8 +1383,7 @@ fn render_theme_accordion(
     if themes.is_empty() {
         return r##"<div class="empty"><div>Chargement des thèmes…</div></div>"##.into();
     }
-    let first = themes.first().map(|(t, _)| format!("t-{t}")).unwrap_or_default();
-    let open = exam_acc_open(st, &first);
+    let open = exam_acc_open(st);
     let mut items = String::new();
     let mut any_missing = false;
     for (tid, tname) in &themes {
@@ -1748,11 +1723,10 @@ pub fn render_olympiads_view(class_id: &str, oly_doc: Option<&Value>, st: &Dashb
         if !yr.is_empty() && !all_years.contains(&yr) {
             all_years.push(yr.clone());
         }
-        if st.oly_scope.is_empty() || sc == st.oly_scope {
-            if !yr.is_empty() {
+        if (st.oly_scope.is_empty() || sc == st.oly_scope)
+            && !yr.is_empty() {
                 matching_years.insert(yr);
             }
-        }
     }
 
     // Put "national" before "international" for predictable order

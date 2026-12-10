@@ -338,16 +338,50 @@ export function mountLoaders(root = document, { since } = {}) {
 }
 
 // Quand la page attendue remplace un écran de chargement, celui-ci ne disparaît pas
-// d'un coup : il est sorti du flux (position fixe, inchangée) et s'efface en fondu.
-export function releaseLoader(target) {
+// d'un coup : il est sorti du flux (position fixe, inchangée) et la page est montée
+// dessous. Avec `hold`, le voile reste jusqu'à la durée minimale (LOADER_MIN_MS) : le
+// travail lourd (rendu, formules, mesures) se fait sous l'animation, et la fin n'est
+// plus qu'un fondu sur le compositeur, sans à-coup.
+const held = new Set();
+
+function liftToBody(el) {
+  // moveBefore conserve les animations en cours (pas de rejeu du logo) ; sinon
+  // les animations d'entrée sont figées à leur état final.
+  if (typeof document.body.moveBefore === 'function') {
+    try {
+      document.body.moveBefore(el, null);
+      return;
+    } catch {}
+  }
+  el.dataset.snap = '1';
+  document.body.append(el);
+}
+
+export function releaseLoader(target, { hold = false } = {}) {
   const el = target?.querySelector?.(':scope > .mx-loader, :scope > * > .mx-loader');
   if (!el || reducedMotion()) return;
   el.dataset.leaving = '1';
   el.removeAttribute('role');
   el.setAttribute('aria-hidden', 'true');
-  document.body.append(el);
-  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
-    .finished.then(() => el.remove(), () => el.remove());
+  liftToBody(el);
+  const left = hold ? Math.max(0, LOADER_MIN_MS - (performance.now() - Number(el.dataset.since || 0))) : 0;
+  const entry = { timer: 0, go: null };
+  entry.go = () => {
+    if (!held.delete(entry)) return;
+    clearTimeout(entry.timer);
+    // Deux frames : la page montée dessous est peinte avant que le voile ne s'ouvre.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
+        .finished.then(() => el.remove(), () => el.remove());
+    }));
+  };
+  held.add(entry);
+  entry.timer = setTimeout(entry.go, left);
+}
+
+// Une vraie navigation ouvre tout de suite les voiles encore retenus.
+export function flushHeldLoaders() {
+  for (const entry of [...held]) entry.go();
 }
 
 // Temps qu'un écran d'attente visible doit encore rester affiché (0 s'il n'y en a pas).

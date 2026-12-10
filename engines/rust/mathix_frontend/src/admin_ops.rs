@@ -255,13 +255,12 @@ impl App {
         let mut effs = Vec::new();
         if req["ok"].as_bool().unwrap_or(false) {
             let rec = req.get("record").filter(|v| v.is_object()).cloned();
-            if let Some(ref r) = rec {
-                if let Some(rcid) = r["profile"]["classId"].as_str().filter(|s| !s.is_empty()) {
+            if let Some(ref r) = rec
+                && let Some(rcid) = r["profile"]["classId"].as_str().filter(|s| !s.is_empty()) {
                     self.admin_state.portfolio_class_id = Some(rcid.to_string());
                     let mp = self.class_manifest_path(rcid);
                     self.queue_fetch(&mut effs, &mp, false);
                 }
-            }
             self.admin_state.portfolio_record = rec;
             self.admin_state.portfolio_error = None;
         } else {
@@ -570,11 +569,10 @@ impl App {
                 let status = data["status"].as_str().unwrap_or("approved");
                 if let Some(arr) = self.store.users.as_array_mut() {
                     for u in arr.iter_mut() {
-                        if u["id"].as_str() == Some(id) {
-                            if let Some(m) = u.as_object_mut() {
+                        if u["id"].as_str() == Some(id)
+                            && let Some(m) = u.as_object_mut() {
                                 m.insert("status".into(), json!(status));
                             }
-                        }
                     }
                 }
                 effs.push(storage_effect(crate::store::KEY_USERS, &self.store.users));
@@ -599,7 +597,7 @@ impl App {
                     "sortDir": "asc",
                     "nowMs": self.now_ms,
                 }));
-                let rows = unified["rows"].as_array().cloned().unwrap_or_default();
+                let rows = unified["rows"].as_array().map(Vec::as_slice).unwrap_or_default();
                 let profs: Vec<Value> = rows
                     .iter()
                     .filter(|u| u["role"].as_str() == Some("prof"))

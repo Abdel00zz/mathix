@@ -28,8 +28,11 @@ const VERSION: &str = "json_engine 1.10.0 (rust/wasm32 modular + studio + exerci
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
 #[unsafe(no_mangle)]
-pub extern "C" fn process(ptr: *const u8, len: u32) {
-    let input = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
+/// # Safety
+/// `ptr`/`len` décrivent le tampon d'entrée écrit par l'hôte après `alloc(len)`.
+pub unsafe extern "C" fn process(ptr: *const u8, len: u32) {
+    // SAFETY: contrat de l'ABI hôte (voir wasm_abi::input_bytes).
+    let input = unsafe { wasm_abi::input_bytes(ptr, len) };
     let text = String::from_utf8_lossy(input);
     let out = dispatch(&text);
     wasm_abi::write_output(out.into_bytes());

@@ -25,7 +25,6 @@ pub const EXERCISE_UNLOCK_THRESHOLD: u64 = 15;
 pub struct GuestClassQuota {
     pub claimed_ch_id: Option<String>,
     pub claimed_ch_title: Option<String>,
-    pub default_open_ch_id: Option<String>,
     pub total_claimed_classes: usize,
 }
 
@@ -110,86 +109,60 @@ impl Store {
 
     pub fn load_from_storage(&mut self, storage: &Value, _session: &Value) -> bool {
         let mut migrated = false;
-        if let Some(s) = storage.get(KEY_PROFILE).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() {
+        if let Some(s) = storage.get(KEY_PROFILE).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() {
                     migrated = v.get("paletteVer").and_then(Value::as_u64) != Some(2);
                     self.profile = merge_profile_defaults(v);
                 }
-            }
-        }
-        if let Some(s) = storage.get(KEY_REVISION).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() { self.revision = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_QUIZ).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() { self.quiz = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_EXERCISES).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() { self.exercises = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_CORE).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() { self.core = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_OVERRIDES).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() { self.overrides = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_CONFIG).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() { self.config = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_USERS).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_array() { self.users = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_ACTIVITY).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_array() { self.activity = v; }
-            }
-        }
-        if let Some(s) = storage.get(KEY_HISTORY).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() { self.history = v; }
-            }
-        }
+        if let Some(s) = storage.get(KEY_REVISION).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() { self.revision = v; }
+        if let Some(s) = storage.get(KEY_QUIZ).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() { self.quiz = v; }
+        if let Some(s) = storage.get(KEY_EXERCISES).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() { self.exercises = v; }
+        if let Some(s) = storage.get(KEY_CORE).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() { self.core = v; }
+        if let Some(s) = storage.get(KEY_OVERRIDES).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() { self.overrides = v; }
+        if let Some(s) = storage.get(KEY_CONFIG).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() { self.config = v; }
+        if let Some(s) = storage.get(KEY_USERS).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_array() { self.users = v; }
+        if let Some(s) = storage.get(KEY_ACTIVITY).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_array() { self.activity = v; }
+        if let Some(s) = storage.get(KEY_HISTORY).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() { self.history = v; }
         if let Some(s) = storage.get(KEY_MUTED).and_then(Value::as_str) {
             self.muted = s == "1" || s == "true";
         }
         if let Some(s) = storage.get(KEY_SB_COLLAPSED).and_then(Value::as_str) {
             self.sb_collapsed = Some(s == "1" || s == "true");
         }
-        if let Some(s) = storage.get(KEY_GOOGLE_USER).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
+        if let Some(s) = storage.get(KEY_GOOGLE_USER).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
                     self.google_user = Some(v);
                 }
-            }
-        }
-        if let Some(s) = storage.get(KEY_STUDENT_USER).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
+        if let Some(s) = storage.get(KEY_STUDENT_USER).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
                     self.student_user = Some(v);
                 }
-            }
-        }
-        if let Some(s) = storage.get(KEY_GUEST_QUOTA).and_then(Value::as_str) {
-            if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() {
+        if let Some(s) = storage.get(KEY_GUEST_QUOTA).and_then(Value::as_str)
+            && let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() {
                     self.guest_quota = normalize_guest_quota(v);
                 }
-            }
-        }
         migrated
     }
 
@@ -208,21 +181,20 @@ impl Store {
         }
         let Some(s) = raw_val else { return };
         match key {
-            KEY_PROFILE => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.profile = merge_profile_defaults(v); } },
-            KEY_REVISION => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.revision = v; } },
-            KEY_QUIZ => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.quiz = v; } },
-            KEY_EXERCISES => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.exercises = v; } },
-            KEY_CORE => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.core = v; } },
-            KEY_OVERRIDES => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.overrides = merge_overrides(&self.overrides, &v); } },
-            KEY_CONFIG => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.config = v; } },
-            KEY_USERS => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_array() { self.users = v; } },
-            KEY_ACTIVITY => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_array() { self.activity = v; } },
-            KEY_HISTORY => if let Ok(v) = serde_json::from_str::<Value>(s) { if v.is_object() { self.history = v; } },
-            KEY_GUEST_QUOTA => if let Ok(v) = serde_json::from_str::<Value>(s) {
-                if v.is_object() {
+            KEY_PROFILE => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.profile = merge_profile_defaults(v); },
+            KEY_REVISION => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.revision = v; },
+            KEY_QUIZ => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.quiz = v; },
+            KEY_EXERCISES => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.exercises = v; },
+            KEY_CORE => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.core = v; },
+            KEY_OVERRIDES => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.overrides = merge_overrides(&self.overrides, &v); },
+            KEY_CONFIG => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.config = v; },
+            KEY_USERS => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_array() { self.users = v; },
+            KEY_ACTIVITY => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_array() { self.activity = v; },
+            KEY_HISTORY => if let Ok(v) = serde_json::from_str::<Value>(s) && v.is_object() { self.history = v; },
+            KEY_GUEST_QUOTA => if let Ok(v) = serde_json::from_str::<Value>(s)
+                && v.is_object() {
                     merge_guest_quota(&mut self.guest_quota, &normalize_guest_quota(v));
-                }
-            },
+                },
             _ => {}
         }
     }
@@ -430,22 +402,6 @@ impl Store {
             .find(|ch| ch.get("id").and_then(Value::as_str) == Some(chapter_id))
     }
 
-    fn first_core_chapter_id(class_doc: &Value) -> Option<String> {
-        let chapters = class_doc.get("chapters").and_then(Value::as_array)?;
-        let is_pinned = |ch: &Value| {
-            ch.get("pinned").and_then(Value::as_bool).unwrap_or(false)
-                || ch.get("id").and_then(Value::as_str) == Some("mise-a-niveau")
-        };
-        chapters
-            .iter()
-            .find(|ch| !is_pinned(ch))
-            .or_else(|| chapters.first())
-            .and_then(|c| c.get("id"))
-            .and_then(Value::as_str)
-            .filter(|s| !s.is_empty())
-            .map(|s| s.to_string())
-    }
-
     fn infer_guest_chapter_from_progress(
         &self,
         class_id: &str,
@@ -457,11 +413,10 @@ impl Store {
             if ch_id.is_empty() {
                 return;
             }
-            if let Some(doc) = class_doc {
-                if Self::find_chapter(doc, ch_id).is_none() {
+            if let Some(doc) = class_doc
+                && Self::find_chapter(doc, ch_id).is_none() {
                     return;
                 }
-            }
             let rank = if ts == 0 { u64::MAX } else { ts };
             match &best {
                 None => best = Some((rank, ch_id.to_string())),
@@ -504,9 +459,9 @@ impl Store {
         }
         if let Some(map) = self.exercises.as_object() {
             for (k, v) in map {
-                if let Some(ch_id) = k.strip_prefix(&prefix) {
-                    if let Some(exs) = v.as_object() {
-                        if !exs.is_empty() {
+                if let Some(ch_id) = k.strip_prefix(&prefix)
+                    && let Some(exs) = v.as_object()
+                        && !exs.is_empty() {
                             let ts = exs
                                 .values()
                                 .filter_map(|e| e.get("lastAt").and_then(Value::as_u64))
@@ -515,8 +470,6 @@ impl Store {
                                 .unwrap_or(0);
                             consider(ch_id, ts);
                         }
-                    }
-                }
             }
         }
         best.map(|(_, id)| id)
@@ -568,7 +521,7 @@ impl Store {
             .unwrap_or(0)
     }
 
-    /// Synthèse du quota invité pour une classe donnée (chapitre actif, titre, chapitre ouvert par défaut).
+    /// Synthèse du quota invité pour une classe donnée (chapitre actif, titre).
     pub fn guest_class_quota(&self, class_id: &str, class_doc: &Value) -> GuestClassQuota {
         let claimed_ch_id = self.guest_claimed_chapter(class_id, Some(class_doc));
         let claimed_ch_title = claimed_ch_id.as_deref().and_then(|cid| {
@@ -577,31 +530,10 @@ impl Store {
                 .and_then(Value::as_str)
                 .map(|s| s.to_string())
         });
-        let default_open_ch_id = claimed_ch_id
-            .clone()
-            .or_else(|| Self::first_core_chapter_id(class_doc));
         GuestClassQuota {
             claimed_ch_id,
             claimed_ch_title,
-            default_open_ch_id,
             total_claimed_classes: self.guest_total_claimed_classes(),
-        }
-    }
-
-    /// Chapitre ouvert par défaut dans l'accordéon du tableau de bord.
-    pub fn default_open_chapter_id(&self, class_id: &str, class_doc: &Value) -> Option<String> {
-        if !self.is_authenticated() {
-            self.guest_claimed_chapter(class_id, Some(class_doc))
-                .or_else(|| Self::first_core_chapter_id(class_doc))
-        } else {
-            class_doc
-                .get("chapters")
-                .and_then(Value::as_array)
-                .and_then(|a| a.first())
-                .and_then(|c| c.get("id"))
-                .and_then(Value::as_str)
-                .filter(|s| !s.is_empty())
-                .map(|s| s.to_string())
         }
     }
 
@@ -617,11 +549,10 @@ impl Store {
         if self.is_authenticated() || class_id.trim().is_empty() || chapter_id.trim().is_empty() {
             return (None, false);
         }
-        if let Some(doc) = class_doc {
-            if Self::find_chapter(doc, chapter_id).is_none() {
+        if let Some(doc) = class_doc
+            && Self::find_chapter(doc, chapter_id).is_none() {
                 return (None, false);
             }
-        }
         let stored_valid = self
             .guest_quota
             .get("chapters")
@@ -672,11 +603,10 @@ impl Store {
         if class_id.trim().is_empty() || chapter_id.trim().is_empty() {
             return false;
         }
-        if let Some(doc) = class_doc {
-            if Self::find_chapter(doc, chapter_id).is_none() {
+        if let Some(doc) = class_doc
+            && Self::find_chapter(doc, chapter_id).is_none() {
                 return false;
             }
-        }
         match self.guest_claimed_chapter(class_id, class_doc) {
             None => true,
             Some(claimed) => claimed == chapter_id,
@@ -799,8 +729,8 @@ impl Store {
         if let Some(ref u) = valid_user {
             let cur_fn = self.first_name().trim().to_string();
             let cur_ln = self.profile.get("lastName").and_then(Value::as_str).unwrap_or("").trim().to_string();
-            if cur_fn.is_empty() && cur_ln.is_empty() {
-                if let Some(dn) = u.get("displayName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+            if cur_fn.is_empty() && cur_ln.is_empty()
+                && let Some(dn) = u.get("displayName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
                     let mut parts = dn.split_whitespace();
                     let first = parts.next().unwrap_or("");
                     let rest: String = parts.collect::<Vec<_>>().join(" ");
@@ -812,7 +742,6 @@ impl Store {
                     }
                     effs.push(storage_effect(KEY_PROFILE, &self.profile));
                 }
-            }
         }
         self.google_user = valid_user;
         effs
@@ -831,24 +760,21 @@ impl Store {
             effs.push(storage_str_effect(KEY_STUDENT_USER, Some(&serialized), false));
             let mut prof_changed = false;
             if let Some(m) = self.profile.as_object_mut() {
-                if let Some(fn_s) = u.get("firstName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
-                    if m.get("firstName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                if let Some(fn_s) = u.get("firstName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+                    && m.get("firstName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
                         m.insert("firstName".into(), json!(fn_s));
                         prof_changed = true;
                     }
-                }
-                if let Some(ln_s) = u.get("lastName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
-                    if m.get("lastName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                if let Some(ln_s) = u.get("lastName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+                    && m.get("lastName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
                         m.insert("lastName".into(), json!(ln_s));
                         prof_changed = true;
                     }
-                }
-                if let Some(ph_s) = u.get("phone").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
-                    if m.get("phone").and_then(Value::as_str).unwrap_or("") != ph_s {
+                if let Some(ph_s) = u.get("phone").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+                    && m.get("phone").and_then(Value::as_str).unwrap_or("") != ph_s {
                         m.insert("phone".into(), json!(ph_s));
                         prof_changed = true;
                     }
-                }
                 if m.get("authProvider").and_then(Value::as_str) != Some("phone") {
                     m.insert("authProvider".into(), json!("phone"));
                     prof_changed = true;
@@ -868,13 +794,12 @@ impl Store {
         let mut changed = false;
         let mut effs = Vec::new();
 
-        if let Some(ov) = payload.get("overrides").filter(|v| v.is_object()) {
-            if self.overrides != *ov {
+        if let Some(ov) = payload.get("overrides").filter(|v| v.is_object())
+            && self.overrides != *ov {
                 self.overrides = ov.clone();
                 effs.push(storage_effect_cloud(KEY_OVERRIDES, &self.overrides));
                 changed = true;
             }
-        }
 
         if let Some(cfg) = payload.get("config").filter(|v| v.is_object()) {
             if self.config != *cfg {
@@ -884,8 +809,8 @@ impl Store {
             }
             if let Some(unlocked) = cfg.get("unlockedChapters").and_then(Value::as_object) {
                 for (chap_key, flag) in unlocked {
-                    if flag.as_bool() == Some(true) {
-                        if let Some((cid, chid)) = chap_key.split_once("::") {
+                    if flag.as_bool() == Some(true)
+                        && let Some((cid, chid)) = chap_key.split_once("::") {
                             if self.mark_sticky(cid, chid, "quiz").is_some() {
                                 changed = true;
                             }
@@ -893,7 +818,6 @@ impl Store {
                                 changed = true;
                             }
                         }
-                    }
                 }
                 if changed {
                     effs.push(storage_effect_cloud(KEY_CORE, &self.core));
@@ -907,20 +831,18 @@ impl Store {
                 if let Some(lprof) = self.profile.as_object_mut() {
                     for k in ["firstName", "lastName", "school", "phone"] {
                         let local_empty = lprof.get(k).and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(true);
-                        if local_empty {
-                            if let Some(rv) = rprof.get(k).and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
+                        if local_empty
+                            && let Some(rv) = rprof.get(k).and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
                                 lprof.insert(k.to_string(), json!(rv));
                                 prof_changed = true;
                             }
-                        }
                     }
                     let local_cid_empty = lprof.get("classId").and_then(Value::as_str).map(|s| s.is_empty()).unwrap_or(true);
-                    if local_cid_empty {
-                        if let Some(rcid) = rprof.get("classId").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+                    if local_cid_empty
+                        && let Some(rcid) = rprof.get("classId").and_then(Value::as_str).filter(|s| !s.is_empty()) {
                             lprof.insert("classId".into(), json!(rcid));
                             prof_changed = true;
                         }
-                    }
                 }
                 if prof_changed {
                     effs.push(storage_effect_cloud(KEY_PROFILE, &self.profile));
@@ -994,40 +916,35 @@ impl Store {
                 effs.push(storage_effect_cloud(KEY_OVERRIDES, &self.overrides));
             }
         }
-        if let Some(cfg) = payload.get("config").filter(|v| v.is_object()) {
-            if self.config != *cfg {
+        if let Some(cfg) = payload.get("config").filter(|v| v.is_object())
+            && self.config != *cfg {
                 self.config = cfg.clone();
                 effs.push(storage_effect_cloud(KEY_CONFIG, &self.config));
                 changed = true;
             }
-        }
-        if let Some(users) = payload.get("users").and_then(Value::as_array) {
-            if !users.is_empty() && self.users != Value::Array(users.clone()) {
+        if let Some(users) = payload.get("users").and_then(Value::as_array)
+            && !users.is_empty() && self.users != Value::Array(users.clone()) {
                 self.users = Value::Array(users.clone());
                 effs.push(storage_effect_cloud(KEY_USERS, &self.users));
                 changed = true;
             }
-        }
-        if let Some(hist) = payload.get("history").filter(|v| v.is_object()) {
-            if !hist.as_object().map(|m| m.is_empty()).unwrap_or(true) && self.history != *hist {
+        if let Some(hist) = payload.get("history").filter(|v| v.is_object())
+            && !hist.as_object().map(|m| m.is_empty()).unwrap_or(true) && self.history != *hist {
                 self.history = hist.clone();
                 effs.push(storage_effect_cloud(KEY_HISTORY, &self.history));
                 changed = true;
             }
-        }
-        if let Some(events) = payload.get("events").and_then(Value::as_array) {
-            if !events.is_empty() && self.activity != Value::Array(events.clone()) {
+        if let Some(events) = payload.get("events").and_then(Value::as_array)
+            && !events.is_empty() && self.activity != Value::Array(events.clone()) {
                 self.activity = Value::Array(events.clone());
                 effs.push(storage_effect_cloud(KEY_ACTIVITY, &self.activity));
                 changed = true;
             }
-        }
-        if let Some(summary) = payload.get("studentsSummary").filter(|v| v.is_array()) {
-            if self.students_summary != *summary {
+        if let Some(summary) = payload.get("studentsSummary").filter(|v| v.is_array())
+            && self.students_summary != *summary {
                 self.students_summary = summary.clone();
                 changed = true;
             }
-        }
 
         (changed, effs)
     }
@@ -1075,11 +992,10 @@ impl Store {
             m.insert("lastActiveAt".into(), json!(now));
         }
         let mut effs = vec![storage_effect(KEY_REVISION, &self.revision)];
-        if clamped >= QUIZ_UNLOCK_THRESHOLD {
-            if let Some(e) = self.mark_sticky(class_id, chapter_id, "quiz") {
+        if clamped >= QUIZ_UNLOCK_THRESHOLD
+            && let Some(e) = self.mark_sticky(class_id, chapter_id, "quiz") {
                 effs.push(e);
             }
-        }
         effs
     }
 
@@ -1207,11 +1123,10 @@ impl Store {
         }
 
         let mut effs = vec![storage_effect(KEY_REVISION, &self.revision)];
-        if next_pct >= QUIZ_UNLOCK_THRESHOLD {
-            if let Some(e) = self.mark_sticky(class_id, chapter_id, "quiz") {
+        if next_pct >= QUIZ_UNLOCK_THRESHOLD
+            && let Some(e) = self.mark_sticky(class_id, chapter_id, "quiz") {
                 effs.push(e);
             }
-        }
         effs
     }
 
@@ -1273,11 +1188,10 @@ impl Store {
             }
         }
         let mut effs = vec![storage_effect(KEY_QUIZ, &self.quiz)];
-        if pct >= EXERCISE_UNLOCK_THRESHOLD {
-            if let Some(e) = self.mark_sticky(class_id, chapter_id, "exercises") {
+        if pct >= EXERCISE_UNLOCK_THRESHOLD
+            && let Some(e) = self.mark_sticky(class_id, chapter_id, "exercises") {
                 effs.push(e);
             }
-        }
         effs
     }
 
@@ -1467,8 +1381,8 @@ impl Store {
         let clean = Self::canonical_override_key(path);
         self.overrides
             .get(&clean)
-            .or_else(|| self.overrides.get(&format!("public/{clean}")))
-            .or_else(|| self.overrides.get(&format!("/{clean}")))
+            .or_else(|| self.overrides.get(format!("public/{clean}")))
+            .or_else(|| self.overrides.get(format!("/{clean}")))
             .filter(|v| !is_override_tombstone(v))
     }
 
@@ -1513,11 +1427,9 @@ impl Store {
             .get("json")
             .and_then(Value::as_str)
             .and_then(|raw| serde_json::from_str::<Value>(raw).ok())
-        {
-            if doc_fingerprint(&published) == *current {
+            && doc_fingerprint(&published) == *current {
                 return Some(OverrideSource::Merged);
             }
-        }
         let published_base = ov.get("baseHash").and_then(Value::as_str)?;
         Some(if current == published_base { OverrideSource::InSync } else { OverrideSource::Drifted })
     }
@@ -1783,7 +1695,11 @@ pub fn merge_overrides(local: &Value, remote: &Value) -> Value {
                     } else if is_override_tombstone(rv) != is_override_tombstone(lv) {
                         is_override_tombstone(rv)
                     } else {
-                        rv.to_string() > lv.to_string()
+                        // Départage déterministe (même résultat sur tous les appareils) :
+                        // `Value` n'est pas ordonné, on compare sa forme sérialisée.
+                        #[allow(clippy::cmp_owned)]
+                        let remote_wins = rv.to_string() > lv.to_string();
+                        remote_wins
                     }
                 }
             };

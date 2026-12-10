@@ -75,11 +75,8 @@ fn clean_math_expr(raw: &str) -> String {
         .trim()
         .replace("$$", "")
         .replace('$', "")
-        .replace('\u{2212}', "-")
-        .replace('\u{2013}', "-")
-        .replace('\u{2014}', "-")
-        .replace('\u{00d7}', "*")
-        .replace('\u{00b7}', "*")
+        .replace(['\u{2212}', '\u{2013}', '\u{2014}'], "-")
+        .replace(['\u{00d7}', '\u{00b7}'], "*")
         .replace('\u{221e}', "inf")
         .replace('\u{03c0}', "pi")
         .replace('\u{221a}', "sqrt")
@@ -120,8 +117,8 @@ fn clean_math_expr(raw: &str) -> String {
 
     // Convert \frac{a}{b} -> ((a)/(b))
     while let Some(pos) = s.find("\\frac{") {
-        if let Some((num, after_num)) = take_braced(&s, pos + 5) {
-            if let Some((den, after_den)) = take_braced(&s, after_num) {
+        if let Some((num, after_num)) = take_braced(&s, pos + 5)
+            && let Some((den, after_den)) = take_braced(&s, after_num) {
                 let mut rebuilt = String::with_capacity(s.len() + 8);
                 rebuilt.push_str(&s[..pos]);
                 rebuilt.push_str("((");
@@ -133,7 +130,6 @@ fn clean_math_expr(raw: &str) -> String {
                 s = rebuilt;
                 continue;
             }
-        }
         break;
     }
 

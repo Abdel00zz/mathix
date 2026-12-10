@@ -22,6 +22,8 @@ mod sync;
 pub mod views;
 #[cfg(test)]
 mod app_tests;
+#[cfg(test)]
+mod bench_tests;
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -57,13 +59,11 @@ pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
 
 #[cfg(target_arch = "wasm32")]
 #[unsafe(no_mangle)]
-pub extern "C" fn process(ptr: *const u8, len: u32) {
-    let input = if ptr.is_null() || len == 0 {
-        ""
-    } else {
-        let bytes = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
-        std::str::from_utf8(bytes).unwrap_or("")
-    };
+/// # Safety
+/// `ptr`/`len` décrivent le tampon d'entrée écrit par l'hôte après `alloc(len)`.
+pub unsafe extern "C" fn process(ptr: *const u8, len: u32) {
+    // SAFETY: contrat de l'ABI hôte (voir wasm_abi::input_bytes).
+    let input = std::str::from_utf8(unsafe { wasm_abi::input_bytes(ptr, len) }).unwrap_or("");
     let resp = dispatch_json(input);
     wasm_abi::write_output(resp.into_bytes());
 }
@@ -232,10 +232,7 @@ impl App {
     }
 
     pub(crate) fn is_sb_collapsed(&self) -> bool {
-        match self.store.sb_collapsed {
-            Some(v) => v,
-            None => true,
-        }
+        self.store.sb_collapsed.unwrap_or(true)
     }
 
     pub(crate) fn canonical_path(path: &str) -> String {
@@ -259,13 +256,11 @@ impl App {
 
     pub(crate) fn get_doc(&self, path: &str) -> Option<Value> {
         let key = Self::canonical_path(path);
-        if let Some(ov) = self.store.get_override(&key) {
-            if let Some(raw) = ov["json"].as_str() {
-                if let Ok(parsed) = serde_json::from_str(raw) {
+        if let Some(ov) = self.store.get_override(&key)
+            && let Some(raw) = ov["json"].as_str()
+                && let Ok(parsed) = serde_json::from_str(raw) {
                     return Some(parsed);
                 }
-            }
-        }
         self.data_cache.get(&key).cloned()
     }
 
@@ -394,11 +389,10 @@ impl App {
 
     pub(crate) fn class_manifest_path(&self, class_id: &str) -> String {
         for c in &self.classes {
-            if c["id"].as_str() == Some(class_id) {
-                if let Some(p) = c["path"].as_str().filter(|s| !s.is_empty()) {
+            if c["id"].as_str() == Some(class_id)
+                && let Some(p) = c["path"].as_str().filter(|s| !s.is_empty()) {
                     return Self::canonical_path(p);
                 }
-            }
         }
         format!("data/classes/{class_id}.json")
     }
@@ -488,8 +482,8 @@ impl App {
         let mut auto_resolved_hash = false;
         if let Route::ExerciseList { ref class_id, ref chapter_id } = route {
             let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
-            if let Some(man) = self.get_doc(&ch_man) {
-                if let Some(ex_path) = pick_smart_exercise_path(&man, class_id, chapter_id, &self.store) {
+            if let Some(man) = self.get_doc(&ch_man)
+                && let Some(ex_path) = pick_smart_exercise_path(&man, class_id, chapter_id, &self.store) {
                     route = Route::ExerciseDetail {
                         class_id: class_id.clone(),
                         chapter_id: chapter_id.clone(),
@@ -497,7 +491,6 @@ impl App {
                     };
                     auto_resolved_hash = true;
                 }
-            }
         }
 
         let next_hash = route.canonical_hash();
@@ -507,25 +500,20 @@ impl App {
             ("none".into(), String::new())
         };
 
-        if with_transition {
-            if let (
+        if with_transition
+            && let (
                 Route::ExerciseDetail { class_id: pc, chapter_id: pch, ex_path: pex },
                 Route::ExerciseDetail { class_id: nc, chapter_id: nch, ex_path: nex },
             ) = (&prev_route, &route)
-            {
-                if pc == nc && pch == nch && pex != nex {
-                    if let Some(man) = self.get_doc(&format!("data/{nc}/{nch}/manifest.json")) {
-                        if let Some(arr) = man["exercises"].as_array() {
+                && pc == nc && pch == nch && pex != nex
+                    && let Some(man) = self.get_doc(&format!("data/{nc}/{nch}/manifest.json"))
+                        && let Some(arr) = man["exercises"].as_array() {
                             let pi = arr.iter().position(|e| e["path"].as_str() == Some(pex.as_str()));
                             let ni = arr.iter().position(|e| e["path"].as_str() == Some(nex.as_str()));
                             if let (Some(p), Some(n)) = (pi, ni) {
                                 nav_dir = if n < p { "back".into() } else { "forward".into() };
                             }
                         }
-                    }
-                }
-            }
-        }
 
         self.current_hash = next_hash.clone();
         self.current_route = route.clone();
@@ -645,11 +633,10 @@ impl App {
                 }
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
-                if let Some(doc) = self.get_doc(path) {
-                    if self.quiz_loaded_key != key && self.init_chapter_quiz(class_id, chapter_id, &doc, path) {
+                if let Some(doc) = self.get_doc(path)
+                    && self.quiz_loaded_key != key && self.init_chapter_quiz(class_id, chapter_id, &doc, path) {
                         effs.push(Self::quiz_resume_toast(&self.quiz_state, self.store.lang() == "ar"));
                     }
-                }
                 effs.push(json!({ "type": "timer", "active": true }));
             }
             Route::Concours { class_id, school_id, mode, path, theme } => {
@@ -982,15 +969,14 @@ impl App {
                     for it in arr.iter_mut() {
                         if let Some(p) = it["path"].as_str().map(str::to_string) {
                             let c = Self::canonical_path(&p);
-                            if let Some(cached) = self.get_doc(&c) {
-                                if let Some(obj) = it.as_object_mut() {
+                            if let Some(cached) = self.get_doc(&c)
+                                && let Some(obj) = it.as_object_mut() {
                                     for key in ["title", "topic", "theme", "subtitle", "difficulty", "number", "questions", "points"] {
                                         if !obj.contains_key(key) && !cached[key].is_null() {
                                             obj.insert(key.to_string(), cached[key].clone());
                                         }
                                     }
                                 }
-                            }
                         }
                     }
                 }
@@ -1151,14 +1137,13 @@ impl App {
                     self.exo_state.elapsed_sec += 1;
                 }
             }
-            Route::ExamDetail { .. } => {
-                if !self.exo_state.timer_paused {
+            Route::ExamDetail { .. }
+                if !self.exo_state.timer_paused => {
                     self.exo_state.elapsed_sec += 1;
                     let tm = crate::html::fmt_time(self.exo_state.elapsed_sec);
                     effs.push(json!({ "type": "patch", "selector": "#tm", "html": tm }));
                     effs.push(json!({ "type": "set-style", "selector": "#exo .exo-top-chrono", "prop": "--el", "value": self.exo_state.elapsed_sec }));
                 }
-            }
             _ => {}
         }
         json!({ "ok": true, "effects": effs })
@@ -1178,11 +1163,10 @@ impl App {
             }
             if let Some(arr) = req.get("sections").and_then(Value::as_array) {
                 for v in arr {
-                    if let Some(si) = v.as_u64() {
-                        if sig.visited_sections.insert(si as usize) {
+                    if let Some(si) = v.as_u64()
+                        && sig.visited_sections.insert(si as usize) {
                             changed = true;
                         }
-                    }
                 }
             }
             if changed {

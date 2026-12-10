@@ -276,7 +276,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
     let classmates = req
         .get("classmates")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let unlocked_cfg = req.get("unlockedChapters").and_then(Value::as_object);
     let now_ms = req.get("nowMs").and_then(Value::as_u64).unwrap_or(0);
@@ -485,7 +485,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             .as_ref()
             .and_then(|m| m.get("revisions"))
             .and_then(Value::as_array)
-            .cloned()
+            .map(Vec::as_slice)
             .unwrap_or_default();
 
         let mut sheet_rows: Vec<Value> = Vec::new();
@@ -569,7 +569,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         let q_history = q_rec
             .and_then(|q| q.get("history"))
             .and_then(Value::as_array)
-            .cloned()
+            .map(Vec::as_slice)
             .unwrap_or_default();
         let q_answered_pct = q_rec
             .and_then(|q| q.get("answeredPct"))
@@ -795,7 +795,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             global_completion_count += 1;
         }
         // Jours d'étude et chronologie : horodatages réels des traces.
-        for h in &q_history {
+        for h in q_history {
             let at = h.get("at").and_then(Value::as_u64).unwrap_or(0);
             if at > 0 {
                 study_days.insert(at / DAY_MS);
@@ -1026,7 +1026,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
     let mut cohort_ex: Vec<u64> = Vec::new();
     let mut cohort_cadre: Vec<u64> = Vec::new();
 
-    for mate in &classmates {
+    for mate in classmates {
         let m_cid = mate.get("classId").and_then(Value::as_str).unwrap_or("");
         if !class_id.is_empty() && m_cid != class_id {
             continue;
@@ -1340,12 +1340,12 @@ pub fn op_class_pilotage_sensors(req: &Value) -> Value {
     let prescribed = req
         .get("prescribedExercises")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let records = req
         .get("records")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let now_ms = req.get("nowMs").and_then(Value::as_u64).unwrap_or(0);
 
@@ -1373,7 +1373,7 @@ pub fn op_class_pilotage_sensors(req: &Value) -> Value {
     let mut quiz_sum: u64 = 0;
     let mut quiz_cnt: u64 = 0;
 
-    for rec in &records {
+    for rec in records {
         let sid = rec
             .get("studentId")
             .or_else(|| rec.get("uid"))
@@ -1575,12 +1575,12 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
     let users = req
         .get("users")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let summaries = req
         .get("studentsSummary")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let query = req.get("query").and_then(Value::as_str).unwrap_or("").trim();
     let role_filter = req
@@ -1610,7 +1610,7 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
     let mut sum_by_phone: BTreeMap<String, String> = BTreeMap::new();
     let mut sum_by_email: BTreeMap<String, String> = BTreeMap::new();
 
-    for s in &summaries {
+    for s in summaries {
         let sid = s.get("studentId").and_then(Value::as_str).unwrap_or("").trim();
         if sid.is_empty() {
             continue;
@@ -1634,7 +1634,7 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
     let mut unified: Vec<Value> = Vec::new();
     let mut matched_summary_ids: BTreeSet<String> = BTreeSet::new();
 
-    for u in &users {
+    for u in users {
         let uid = u.get("id").and_then(Value::as_str).unwrap_or("").trim();
         if uid.is_empty() {
             continue;

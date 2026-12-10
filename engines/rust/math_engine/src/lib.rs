@@ -27,8 +27,11 @@ const VERSION: &str = "math_engine 1.5.0 (rust/wasm32 modular + socratic + struc
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
 #[unsafe(no_mangle)]
-pub extern "C" fn process(ptr: *const u8, len: u32) {
-    let input = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
+/// # Safety
+/// `ptr`/`len` décrivent le tampon d'entrée écrit par l'hôte après `alloc(len)`.
+pub unsafe extern "C" fn process(ptr: *const u8, len: u32) {
+    // SAFETY: contrat de l'ABI hôte (voir wasm_abi::input_bytes).
+    let input = unsafe { wasm_abi::input_bytes(ptr, len) };
     let text = String::from_utf8_lossy(input);
     let out = dispatch(&text);
     wasm_abi::write_output(out.into_bytes());
@@ -279,7 +282,7 @@ fn op_parse_art_table(v: &Value) -> Value {
 
 fn op_slice_for_figures(v: &Value) -> Value {
     let content = v.get("content").and_then(Value::as_str).unwrap_or("");
-    let figures = v.get("figures").and_then(Value::as_array).cloned().unwrap_or_default();
+    let figures = v.get("figures").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     preprocess::slice_for_figures(content, &figures)
 }
 

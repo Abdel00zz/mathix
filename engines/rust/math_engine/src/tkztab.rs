@@ -137,18 +137,16 @@ fn trim_edge_spaces(s: &str) -> String {
     loop {
         let before = slice;
         slice = slice.trim_start();
-        if let Some(rest) = slice.strip_prefix("\\qquad") {
-            if !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
+        if let Some(rest) = slice.strip_prefix("\\qquad")
+            && !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
                 slice = rest;
                 continue;
             }
-        }
-        if let Some(rest) = slice.strip_prefix("\\quad") {
-            if !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
+        if let Some(rest) = slice.strip_prefix("\\quad")
+            && !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
                 slice = rest;
                 continue;
             }
-        }
         if slice.len() >= 2 && slice.starts_with('\\') {
             let b = slice.as_bytes()[1];
             if matches!(b, b';' | b',' | b':' | b'!' | b' ') {
@@ -219,27 +217,24 @@ fn clean_cell(raw: &str) -> String {
                 i = end;
                 continue;
             }
-            if cmd == "cline" {
-                if let Some(after) = skip_brace_group(raw, end) {
+            if cmd == "cline"
+                && let Some(after) = skip_brace_group(raw, end) {
                     out.push(' ');
                     i = after;
                     continue;
                 }
-            }
             if cmd == "rule" {
                 let mut cur = end;
-                if bytes.get(cur) == Some(&b'[') {
-                    if let Some(rel) = raw[cur + 1..].find(']') {
+                if bytes.get(cur) == Some(&b'[')
+                    && let Some(rel) = raw[cur + 1..].find(']') {
                         cur = cur + 1 + rel + 1;
                     }
-                }
-                if let Some(a1) = skip_brace_group(raw, cur) {
-                    if let Some(a2) = skip_brace_group(raw, a1) {
+                if let Some(a1) = skip_brace_group(raw, cur)
+                    && let Some(a2) = skip_brace_group(raw, a1) {
                         out.push(' ');
                         i = a2;
                         continue;
                     }
-                }
             }
         }
         let ch = raw[i..].chars().next().unwrap();
@@ -251,11 +246,10 @@ fn clean_cell(raw: &str) -> String {
 
 fn unwrap_blank(s: &str) -> (&str, bool) {
     for prefix in ["\\blank{", "\\blanck{", "\\balck{"] {
-        if let Some(rest) = s.strip_prefix(prefix) {
-            if let Some(inner) = rest.strip_suffix('}') {
+        if let Some(rest) = s.strip_prefix(prefix)
+            && let Some(inner) = rest.strip_suffix('}') {
                 return (inner.trim(), true);
             }
-        }
     }
     (s, false)
 }
@@ -446,21 +440,18 @@ struct RawRow {
 
 fn strip_leading_rule(s: &str) -> Option<&str> {
     let trimmed = s.trim_start();
-    if let Some(rest) = trimmed.strip_prefix("\\hline") {
-        if !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
+    if let Some(rest) = trimmed.strip_prefix("\\hline")
+        && !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
             return Some(rest);
         }
-    }
-    if let Some(rest) = trimmed.strip_prefix("\\hdashline") {
-        if !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
+    if let Some(rest) = trimmed.strip_prefix("\\hdashline")
+        && !rest.as_bytes().first().copied().map(is_ascii_alpha).unwrap_or(false) {
             return Some(rest);
         }
-    }
-    if let Some(rest) = trimmed.strip_prefix("\\cline{") {
-        if let Some(close) = rest.find('}') {
+    if let Some(rest) = trimmed.strip_prefix("\\cline{")
+        && let Some(close) = rest.find('}') {
             return Some(&rest[close + 1..]);
         }
-    }
     None
 }
 
@@ -501,10 +492,9 @@ fn extract_array_body(tex: &str) -> Option<&str> {
             let mut cur = rest.trim_start();
             if let Some(r) = cur.strip_prefix("{\\arraystretch}") {
                 cur = r.trim_start();
-            } else if let Some(r) = cur.strip_prefix("\\arraystretch") {
-                cur = r.trim_start();
             } else {
-                return None;
+                let r = cur.strip_prefix("\\arraystretch")?;
+                cur = r.trim_start();
             }
             let after = skip_brace_group(cur, 0)?;
             s = &cur[after..];
@@ -707,11 +697,10 @@ fn build_var_row(group: &[ProjectedRow], forbidden_cols: &BTreeSet<usize>) -> Va
     // 1. flèches dans les intervalles
     for p in group {
         for (i, s) in p.itv.iter().enumerate() {
-            if arrows[i].is_none() {
-                if let Some(a) = arrow_of(s) {
+            if arrows[i].is_none()
+                && let Some(a) = arrow_of(s) {
                     arrows[i] = Some(a);
                 }
-            }
         }
     }
 
@@ -997,8 +986,8 @@ pub fn parse_tkztab(tex: &str) -> Option<Value> {
     let mut groups: Vec<Vec<&RawRow>> = Vec::new();
     for row in &rows[1..] {
         let mut pushed_to_current = false;
-        if let Some(current) = groups.last_mut() {
-            if !row.hline_before {
+        if let Some(current) = groups.last_mut()
+            && !row.hline_before {
                 let labelled = current.iter().filter(|r| !r.label.is_empty()).count()
                     + usize::from(!row.label.is_empty());
                 let current_is_sign = current.len() == 1
@@ -1013,7 +1002,6 @@ pub fn parse_tkztab(tex: &str) -> Option<Value> {
                     pushed_to_current = true;
                 }
             }
-        }
         if !pushed_to_current {
             groups.push(vec![row]);
         }

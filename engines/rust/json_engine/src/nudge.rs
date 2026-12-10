@@ -280,12 +280,11 @@ pub fn plan(input: &Value) -> Value {
     }
 
     // 4. Reprise après quelques jours d'absence : prioritaire dès qu'elle est mûre.
-    if last_study > 0 {
-        if let Some(c) = current_target.or(recent.first().copied()).or(next) {
+    if last_study > 0
+        && let Some(c) = current_target.or(recent.first().copied()).or(next) {
             let url = if current_target.is_some() { urls.revision(c) } else { urls.home() };
             push("comeback", Some(c), url, last_study + 3 * DAY_MS, 95, 96, 0, 0);
         }
-    }
 
     // 5. Saison d'examen : un sujet d'annale par semaine, au plus.
     if exam_season && last_study > 0 {

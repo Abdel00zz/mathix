@@ -89,7 +89,7 @@ pub fn render_admin_users_hub(
     let c_cloud = counts["cloud"].as_u64().unwrap_or(0);
     let c_filtered = counts["filtered"].as_u64().unwrap_or(0);
 
-    let rows_arr = unified["rows"].as_array().cloned().unwrap_or_default();
+    let rows_arr = unified["rows"].as_array().map(Vec::as_slice).unwrap_or_default();
     let rf = if st.user_role_filter.is_empty() { "all" } else { st.user_role_filter.as_str() };
     let sk = if st.user_sort_key.is_empty() { "lastActive" } else { st.user_sort_key.as_str() };
 
@@ -817,7 +817,7 @@ fn render_pf_chapter_detail(ch: &Value) -> String {
     // 1. Fiche
     let rev_pct = ch["revisionPct"].as_u64().unwrap_or(0);
     let has_rev = ch["hasRevision"].as_bool().unwrap_or(true);
-    let sheets = ch["sheets"].as_array().cloned().unwrap_or_default();
+    let sheets = ch["sheets"].as_array().map(Vec::as_slice).unwrap_or_default();
     let blanks_wk = ch["blanksWorked"].as_u64().unwrap_or(0);
     let blanks_tot = ch["blanksTotal"].as_u64().unwrap_or(0);
     let rev_value = if !has_rev {
@@ -829,7 +829,7 @@ fn render_pf_chapter_detail(ch: &Value) -> String {
     };
     let mut rev_detail: Vec<String> = Vec::new();
     if sheets.len() > 1 {
-        for sh in &sheets {
+        for sh in sheets {
             rev_detail.push(format!(
                 "<span>{} <b>{} %</b></span>",
                 esc(sh["title"].as_str().unwrap_or("Fiche")),
@@ -847,7 +847,7 @@ fn render_pf_chapter_detail(ch: &Value) -> String {
     let q_att = ch["quizAttempts"].as_u64().unwrap_or(0);
     let q_ans = ch["quizAnsweredPct"].as_u64().unwrap_or(0);
     let has_quiz = ch["hasQuiz"].as_bool().unwrap_or(true);
-    let q_hist = ch["quizHistory"].as_array().cloned().unwrap_or_default();
+    let q_hist = ch["quizHistory"].as_array().map(Vec::as_slice).unwrap_or_default();
     let quiz_value = match q_best {
         Some(b) => format!(
             r##"<strong class="{}">{b} %</strong> meilleur score{}"##,
@@ -918,7 +918,7 @@ fn render_pf_chapter_detail(ch: &Value) -> String {
     if ex_done > 0 {
         ex_detail.push(format!("<span>Sans indice <b>{ex_auto}/{ex_done}</b></span>"));
     }
-    let ex_list = ch["exercises"].as_array().cloned().unwrap_or_default();
+    let ex_list = ch["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
     let ex_rows: String = ex_list
         .iter()
         .filter(|e| !e["evaluated"].as_str().unwrap_or("").is_empty())
@@ -990,7 +990,7 @@ fn render_pf_diagnostic_tab(pf: &Value) -> String {
     // À revoir : rétention en baisse d'abord, puis points de blocage.
     let mut todo: Vec<String> = Vec::new();
     let mut seen: Vec<String> = Vec::new();
-    for r in pf["reviewQueue"].as_array().cloned().unwrap_or_default() {
+    for r in pf["reviewQueue"].as_array().map(Vec::as_slice).unwrap_or_default() {
         let t = r["title"].as_str().unwrap_or("").to_string();
         todo.push(format!(
             r##"<li><span>{}</span><em>{} · {} %</em></li>"##,
@@ -1000,7 +1000,7 @@ fn render_pf_diagnostic_tab(pf: &Value) -> String {
         ));
         seen.push(t);
     }
-    for w in diag["weakPoints"].as_array().cloned().unwrap_or_default() {
+    for w in diag["weakPoints"].as_array().map(Vec::as_slice).unwrap_or_default() {
         let t = w["title"].as_str().unwrap_or("").to_string();
         if seen.contains(&t) {
             continue;
@@ -1013,7 +1013,7 @@ fn render_pf_diagnostic_tab(pf: &Value) -> String {
     }
     let strengths: Vec<String> = diag["strengths"]
         .as_array()
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default()
         .iter()
         .map(|s| {
@@ -1078,7 +1078,7 @@ fn render_pf_diagnostic_tab(pf: &Value) -> String {
     } else {
         let rows: String = comp["metrics"]
             .as_array()
-            .cloned()
+            .map(Vec::as_slice)
             .unwrap_or_default()
             .iter()
             .map(|m| {
@@ -1141,7 +1141,7 @@ fn render_pf_concours_tab(pf: &Value, exams: &[&Value]) -> String {
     };
 
     let conc = &pf["concours"];
-    let schools = conc["schools"].as_array().cloned().unwrap_or_default();
+    let schools = conc["schools"].as_array().map(Vec::as_slice).unwrap_or_default();
     let conc_html = if schools.is_empty() {
         r##"<p class="adm-pf-muted">Aucun entraînement aux concours (ENSA, ENSAM, Médecine…).</p>"##.to_string()
     } else {
@@ -1308,7 +1308,7 @@ pub fn render_admin_pilot_panel(
     let chapters = class_cache
         .get(cid)
         .and_then(|d| d["chapters"].as_array())
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
 
     let sel_chid = if !st.pilot_chapter_id.is_empty() {
@@ -1345,7 +1345,7 @@ pub fn render_admin_pilot_panel(
         .unwrap_or(true);
     let prescribed_arr = active_pilot
         .and_then(|p| p["exercises"].as_array())
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let prescribed_ids: Vec<String> = prescribed_arr
         .iter()
@@ -1374,7 +1374,7 @@ pub fn render_admin_pilot_panel(
         store
             .students_summary
             .as_array()
-            .cloned()
+            .map(Vec::as_slice)
             .unwrap_or_default()
             .into_iter()
             .filter(|s| s["classId"].as_str() == Some(cid))
@@ -1431,7 +1431,7 @@ pub fn render_admin_pilot_panel(
         .map(|at| format!("Données reçues {}", json_engine::portfolio::format_relative_fr(at, now_ms)))
         .unwrap_or_else(|| "Aucune actualisation".into());
 
-    let s_rows = sensors["rows"].as_array().cloned().unwrap_or_default();
+    let s_rows = sensors["rows"].as_array().map(Vec::as_slice).unwrap_or_default();
     let sensor_tbody: String = if st.pilot_sensors_loading && sensor_records.is_empty() {
         r##"<tr><td colspan="6"><div class="skeleton" style="height:44px;border-radius:8px"></div></td></tr>"##.into()
     } else if s_rows.is_empty() {

@@ -60,8 +60,8 @@ pub fn repair_line_break_brackets(tex: &str) -> (String, usize) {
             while j < tex.len() && matches!(bytes[j], b' ' | b'\t') {
                 j += 1;
             }
-            if j < tex.len() && bytes[j] == b'[' {
-                if let Some(close) = tex[j..].find(']') {
+            if j < tex.len() && bytes[j] == b'['
+                && let Some(close) = tex[j..].find(']') {
                     let content = &tex[j + 1..j + close];
                     if !looks_like_size(content) {
                         out.push_str(&tex[i..j]);
@@ -73,7 +73,6 @@ pub fn repair_line_break_brackets(tex: &str) -> (String, usize) {
                         continue;
                     }
                 }
-            }
             let end = j.min(tex.len());
             out.push_str(&tex[i..end]);
             i = end;
@@ -151,13 +150,12 @@ fn expand_once(tex: &str) -> (String, bool) {
                     while k < chars.len() && chars[k] == ' ' {
                         k += 1;
                     }
-                    if k < chars.len() && chars[k] == '{' {
-                        if let Some((g, nk)) = read_group(&chars, k) {
+                    if k < chars.len() && chars[k] == '{'
+                        && let Some((g, nk)) = read_group(&chars, k) {
                             args.push(g);
                             k = nk;
                             continue;
                         }
-                    }
                     if k < chars.len() && chars[k] == '\\' {
                         let s2 = k + 1;
                         let mut e2 = s2;

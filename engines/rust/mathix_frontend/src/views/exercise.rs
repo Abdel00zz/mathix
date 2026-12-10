@@ -847,7 +847,7 @@ pub fn render_exercise_list(
     store: &Store,
     is_dark: bool,
 ) -> String {
-    let exercises = manifest["exercises"].as_array().cloned().unwrap_or_default();
+    let exercises = manifest["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
     if !exercises.is_empty() {
         return html! {
             main class="page-main page-main--exo" id="exo" {
@@ -916,7 +916,7 @@ pub fn render_exercise_detail(
     is_dark: bool,
     root_prefix: &str,
 ) -> String {
-    let all_ex = manifest["exercises"].as_array().cloned().unwrap_or_default();
+    let all_ex = manifest["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
     let total = all_ex.len().max(1);
     let cur_idx = all_ex.iter().position(|it| it["path"].as_str() == Some(ex_path)).unwrap_or(0);
     let cur_num = cur_idx + 1;
@@ -974,7 +974,7 @@ pub fn render_exercise_detail(
     );
     let base_dir = dir_of_path(ex_path);
     let ctx_html = render_context(exercise, &base_dir, root_prefix);
-    let qs = exercise["questions"].as_array().cloned().unwrap_or_default();
+    let qs = exercise["questions"].as_array().map(Vec::as_slice).unwrap_or_default();
     let parts_html = render_exercise_parts(&qs, done, "ex0", &base_dir, root_prefix, st);
     let sheet_html = render_sheet(0, exercise, ex_num, done, &diff_html, &parts_html, &ctx_html, "h1", is_ar);
     let foot_html = render_foot(&foot_status(ev_code, saved_dur, is_ar), "0", ev_code, is_ar);
@@ -1032,7 +1032,7 @@ fn render_exo_page(rp_html: &str, top_html: &str, st: &ExerciseState, store: &St
 fn exam_doc_title(exam: &Value, clean_title: &str, is_ar: bool) -> (String, Option<(String, &'static str)>) {
     let year = exam["year"].as_u64();
     let session = exam["session"].as_str().map(str::trim).filter(|s| !s.is_empty());
-    let national = exam["type"].as_str().map_or(true, |t| t == "national");
+    let national = exam["type"].as_str().is_none_or(|t| t == "national");
     match (year, session) {
         (Some(y), Some(sess)) if national && !is_ar => {
             let sess = sess.strip_prefix("session ").or_else(|| sess.strip_prefix("Session ")).unwrap_or(sess);
@@ -1056,7 +1056,7 @@ pub fn render_exam_detail(
     theme: Option<&ExamThemeNav>,
 ) -> String {
     let is_ar = store.is_ar();
-    let exercises = exam["exercises"].as_array().cloned().unwrap_or_default();
+    let exercises = exam["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
     if exercises.is_empty() {
         return format!(
             r##"<main class="page-main"><div class="empty">{}<div>Sujet indisponible.</div><a class="btn sm" href="#/eleve/{}">Retour</a></div></main>"##,
@@ -1082,23 +1082,22 @@ pub fn render_exam_detail(
         !t.theme_id.is_empty() && exercises.iter().any(|e| crate::views::dashboard::exercise_matches_theme(e, &t.theme_id))
     });
     let mut cur_idx = st.active_exam_idx.min(total - 1);
-    if let Some(t) = theme {
-        if !crate::views::dashboard::exercise_matches_theme(&exercises[cur_idx], &t.theme_id) {
+    if let Some(t) = theme
+        && !crate::views::dashboard::exercise_matches_theme(&exercises[cur_idx], &t.theme_id) {
             cur_idx = exercises
                 .iter()
                 .position(|e| crate::views::dashboard::exercise_matches_theme(e, &t.theme_id))
                 .unwrap_or(cur_idx);
         }
-    }
 
     let sheet = |i: usize, ex: &Value| -> String {
         let done = evals[i].is_some();
         let ex_num = ex["number"].as_u64().unwrap_or((i + 1) as u64);
-        let qs = ex["questions"].as_array().cloned().unwrap_or_default();
+        let qs = ex["questions"].as_array().map(Vec::as_slice).unwrap_or_default();
         let mut parts_html = render_exercise_parts(&qs, done, &format!("exam-{i}"), &base_dir, root_prefix, st);
         // Problème dont le thème n'est qu'une partie : la partie concernée est signalée.
-        if let Some(t) = theme {
-            if let Some(n) = theme_focus_part(ex, &t.theme_id) {
+        if let Some(t) = theme
+            && let Some(n) = theme_focus_part(ex, &t.theme_id) {
                 let anchor = format!(r##"<li class="exo-part-node" id="exam-{i}-part{n}"><div class="exo-part-divider"><span class="exo-part-pill">"##);
                 if let Some(at) = parts_html.find(&anchor) {
                     let tagged = format!(r##"<li class="exo-part-node is-theme-focus" id="exam-{i}-part{n}"><div class="exo-part-divider"><span class="exo-part-pill">"##);
@@ -1108,7 +1107,6 @@ pub fn render_exam_detail(
                     }
                 }
             }
-        }
         let diff_html = render_difficulty_stars(ex["difficulty"].as_str(), None, None);
         let ctx_html = render_context(ex, &base_dir, root_prefix);
         render_sheet(i, ex, ex_num, done, &diff_html, &parts_html, &ctx_html, "h2", is_ar)

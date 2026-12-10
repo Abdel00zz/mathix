@@ -6,7 +6,7 @@
 //! preserving HTML tags, KaTeX math blocks, revealable `\blank{}` spans, and UI
 //! controls.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use serde_json::Value;
 
 use crate::html::esc_attr;
@@ -17,13 +17,16 @@ struct LexRule {
     arabic: String,
 }
 
-/// Pre-compiled, longest-match-first bilingual lexicon indexed by first folded byte
-/// for O(1) bucket dispatch during HTML prose highlighting.
+/// Pre-compiled, longest-match-first bilingual lexicon. Rules are indexed by their
+/// first two folded bytes (one hash lookup per word start, then only the few rules
+/// sharing that prefix are compared); one-byte keys live in a separate table.
 #[derive(Debug, Clone)]
 pub struct CompiledLexicon {
     rules: Vec<LexRule>,
-    ascii_buckets: Vec<Vec<usize>>, // 128 buckets indexed by first ASCII byte
-    other_bucket: Vec<usize>,
+    /// Préfixe de deux octets → règles (plus longues d'abord).
+    pair_buckets: HashMap<u16, Vec<usize>>,
+    /// Clés d'un seul octet, indexées par cet octet.
+    single: HashMap<u8, usize>,
 }
 
 impl CompiledLexicon {
@@ -92,22 +95,22 @@ impl CompiledLexicon {
                 .then_with(|| a.folded_key.cmp(&b.folded_key))
         });
 
-        let mut ascii_buckets = vec![Vec::new(); 128];
-        let mut other_bucket = Vec::new();
+        let mut pair_buckets: HashMap<u16, Vec<usize>> = HashMap::new();
+        let mut single: HashMap<u8, usize> = HashMap::new();
         for (idx, rule) in rules.iter().enumerate() {
-            if let Some(&b) = rule.folded_key.as_bytes().first() {
-                if b < 128 {
-                    ascii_buckets[b as usize].push(idx);
-                } else {
-                    other_bucket.push(idx);
+            match *rule.folded_key.as_bytes() {
+                [a, b, ..] => pair_buckets.entry(u16::from_be_bytes([a, b])).or_default().push(idx),
+                [a] => {
+                    single.entry(a).or_insert(idx);
                 }
+                [] => {}
             }
         }
 
         Some(Self {
             rules,
-            ascii_buckets,
-            other_bucket,
+            pair_buckets,
+            single,
         })
     }
 
@@ -186,15 +189,17 @@ impl CompiledLexicon {
             let ch_before = char_before(&norm.folded, i);
             let can_start = ch_before.map(|c| !is_word_char(c)).unwrap_or(true);
             if can_start {
-                let first_byte = f_bytes[i];
-                let bucket: &[usize] = if first_byte < 128 {
-                    &self.ascii_buckets[first_byte as usize]
-                } else {
-                    &self.other_bucket
+                let bucket: &[usize] = match f_bytes.get(i + 1) {
+                    Some(&b) => self
+                        .pair_buckets
+                        .get(&u16::from_be_bytes([f_bytes[i], b]))
+                        .map_or(&[][..], Vec::as_slice),
+                    None => &[],
                 };
+                let single = self.single.get(&f_bytes[i]).copied();
 
                 let mut matched_rule: Option<(usize, usize)> = None;
-                for &rule_idx in bucket {
+                for &rule_idx in bucket.iter().chain(single.as_ref()) {
                     let key = &self.rules[rule_idx].folded_key;
                     let k_bytes = key.as_bytes();
                     let k_len = k_bytes.len();
@@ -298,26 +303,23 @@ fn normalize_html_text_segment(raw: &str) -> NormalizedSegment {
                 starts.push(pos);
                 ends.push(next_pos);
                 prev_space = true;
-            } else if prev_space {
-                if let Some(last_end) = ends.last_mut() {
+            } else if prev_space
+                && let Some(last_end) = ends.last_mut() {
                     *last_end = next_pos;
                 }
-            }
             pos = next_pos;
             continue;
         }
 
         prev_space = false;
-        let mut buf = String::with_capacity(4);
-        fold_char_into(ch, &mut buf);
-        for b in buf.bytes() {
-            // Note: we push UTF-8 bytes of `buf` via `folded.push_str` below;
-            // track byte-aligned start/end per byte of `buf`.
-            let _ = b;
+        // Repli direct dans `folded` (aucune allocation par caractère) ; chaque octet
+        // ajouté renvoie à la plage du caractère source.
+        let before = folded.len();
+        fold_char_into(ch, &mut folded);
+        for _ in before..folded.len() {
             starts.push(pos);
             ends.push(next_pos);
         }
-        folded.push_str(&buf);
         pos = next_pos;
     }
 
@@ -436,13 +438,12 @@ fn decode_basic_entities(raw: &str) -> String {
     let bytes = raw.as_bytes();
     let mut pos = 0usize;
     while pos < bytes.len() {
-        if bytes[pos] == b'&' {
-            if let Some((ch, ent_len)) = decode_entity_at(&raw[pos..]) {
+        if bytes[pos] == b'&'
+            && let Some((ch, ent_len)) = decode_entity_at(&raw[pos..]) {
                 out.push(ch);
                 pos += ent_len;
                 continue;
             }
-        }
         let c = raw[pos..].chars().next().unwrap();
         out.push(c);
         pos += c.len_utf8();
@@ -467,6 +468,15 @@ fn find_tag_end(bytes: &[u8], start: usize) -> usize {
         i += 1;
     }
     bytes.len()
+}
+
+/// Nom de balise en minuscules ; le HTML généré l'est déjà : aucune allocation alors.
+fn lower_tag_name(name: &str) -> std::borrow::Cow<'_, str> {
+    if name.bytes().any(|b| b.is_ascii_uppercase()) {
+        std::borrow::Cow::Owned(name.to_ascii_lowercase())
+    } else {
+        std::borrow::Cow::Borrowed(name)
+    }
 }
 
 fn is_void_tag(name: &str) -> bool {
@@ -545,20 +555,19 @@ fn update_exclude_depth(tag: &str, exclude_depth: &mut usize) {
     }
 
     if let Some(rest) = inner.strip_prefix('/') {
-        let name = rest
-            .split(|c: char| c.is_whitespace() || c == '/')
-            .next()
-            .unwrap_or("")
-            .to_ascii_lowercase();
-        if !is_void_tag(&name) && *exclude_depth > 0 {
-            *exclude_depth -= 1;
+        // Hors zone exclue, une balise fermante ne change rien : pas de travail inutile.
+        if *exclude_depth > 0 {
+            let name = lower_tag_name(rest.split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or(""));
+            if !is_void_tag(&name) {
+                *exclude_depth -= 1;
+            }
         }
         return;
     }
 
     let self_closing = inner.ends_with('/');
     let mut parts = inner.splitn(2, |c: char| c.is_whitespace() || c == '/');
-    let name = parts.next().unwrap_or("").to_ascii_lowercase();
+    let name = lower_tag_name(parts.next().unwrap_or(""));
     let attrs = parts.next().unwrap_or("");
 
     if self_closing || is_void_tag(&name) {

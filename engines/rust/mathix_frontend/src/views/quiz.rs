@@ -598,11 +598,10 @@ impl QuizState {
             return false;
         }
         self.save_current_slot();
-        if let Some(slot) = self.slots.get_mut(self.current_idx) {
-            if !slot.submitted {
+        if let Some(slot) = self.slots.get_mut(self.current_idx)
+            && !slot.submitted {
                 slot.skipped = true;
             }
-        }
         if self.current_idx + 1 >= self.questions.len() {
             self.finalize_history();
             self.finished = true;
@@ -689,7 +688,7 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                 .as_array()
                 .or_else(|| q["choices"].as_array())
                 .or_else(|| q["lines"].as_array())
-                .cloned()
+                .map(Vec::as_slice)
                 .unwrap_or_default();
             let correct_idx = QuizState::resolve_mcq_correct_idx(q);
             let letters = ["A", "B", "C", "D", "E", "F"];
@@ -780,7 +779,7 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
             let items = q["items"]
                 .as_array()
                 .or_else(|| q["steps"].as_array())
-                .cloned()
+                .map(Vec::as_slice)
                 .unwrap_or_default();
             let up_aria = if is_ar { "أعلى" } else { "Monter" };
             let dn_aria = if is_ar { "أسفل" } else { "Descendre" };

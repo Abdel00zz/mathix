@@ -130,8 +130,8 @@ pub fn unwrap_boxed_blanks(tex: &str) -> String {
                 while j < bytes.len() && bytes[j].is_ascii_whitespace() {
                     j += 1;
                 }
-                if bytes.get(j) == Some(&b'{') {
-                    if let Some(close_idx) = find_matching_brace(tex, j) {
+                if bytes.get(j) == Some(&b'{')
+                    && let Some(close_idx) = find_matching_brace(tex, j) {
                         let inner = tex[j + 1..close_idx].trim();
                         if is_single_blank_call(inner) {
                             out.push_str(inner);
@@ -139,7 +139,6 @@ pub fn unwrap_boxed_blanks(tex: &str) -> String {
                             continue;
                         }
                     }
-                }
             }
         }
         let ch = tex[i..].chars().next().unwrap();
@@ -158,13 +157,11 @@ fn is_single_blank_call(s: &str) -> bool {
             while j < bytes.len() && bytes[j].is_ascii_whitespace() {
                 j += 1;
             }
-            if bytes.get(j) == Some(&b'{') {
-                if let Some(close_idx) = find_matching_brace(trimmed, j) {
-                    if close_idx == trimmed.len() - 1 {
+            if bytes.get(j) == Some(&b'{')
+                && let Some(close_idx) = find_matching_brace(trimmed, j)
+                    && close_idx == trimmed.len() - 1 {
                         return true;
                     }
-                }
-            }
         }
     }
     false
@@ -174,12 +171,11 @@ fn is_single_blank_call(s: &str) -> bool {
 pub fn unwrap_outer_boxed(raw_tex: &str) -> Option<(String, String)> {
     let mut s = raw_tex.trim();
     let mut trailing_punct = String::new();
-    if let Some(last) = s.chars().last() {
-        if matches!(last, '.' | ',' | ';' | ':') {
+    if let Some(last) = s.chars().last()
+        && matches!(last, '.' | ',' | ';' | ':') {
             trailing_punct.push(last);
             s = s[..s.len() - last.len_utf8()].trim_end();
         }
-    }
     s = strip_leading_cmds(s, BOX_PREFIXES);
     for &cmd in BOX_COMMANDS {
         if starts_with_cmd(s, cmd) {
@@ -188,14 +184,12 @@ pub fn unwrap_outer_boxed(raw_tex: &str) -> Option<(String, String)> {
             while j < bytes.len() && bytes[j].is_ascii_whitespace() {
                 j += 1;
             }
-            if bytes.get(j) == Some(&b'{') {
-                if let Some(close_idx) = find_matching_brace(s, j) {
-                    if close_idx == s.len() - 1 {
+            if bytes.get(j) == Some(&b'{')
+                && let Some(close_idx) = find_matching_brace(s, j)
+                    && close_idx == s.len() - 1 {
                         let inner = s[j + 1..close_idx].trim();
                         return Some((inner.to_string(), trailing_punct));
                     }
-                }
-            }
         }
     }
     None
@@ -429,12 +423,11 @@ fn split_top_level_items(body: &str) -> Vec<String> {
             i += 5;
             // Option éventuelle [a)] après \item
             let after = body[i..].trim_start();
-            if after.starts_with('[') {
-                if let Some(close_br) = after.find(']') {
+            if after.starts_with('[')
+                && let Some(close_br) = after.find(']') {
                     let ws_skipped = body[i..].len() - after.len();
                     i += ws_skipped + close_br + 1;
                 }
-            }
             continue;
         }
         let ch = rest.chars().next().unwrap();
@@ -590,11 +583,10 @@ pub fn split_solution_steps(raw_latex: &str) -> Vec<String> {
     if cleaned.starts_with("\\begin{enumerate}") && cleaned.ends_with("\\end{enumerate}") {
         let mut inner = &cleaned["\\begin{enumerate}".len()..cleaned.len() - "\\end{enumerate}".len()];
         let trimmed_in = inner.trim_start();
-        if trimmed_in.starts_with('[') {
-            if let Some(close_br) = trimmed_in.find(']') {
+        if trimmed_in.starts_with('[')
+            && let Some(close_br) = trimmed_in.find(']') {
                 inner = &trimmed_in[close_br + 1..];
             }
-        }
         let items = split_top_level_items(inner);
         if items.len() >= 2 {
             return items

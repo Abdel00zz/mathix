@@ -92,8 +92,8 @@ impl App {
             }
             self.data_cache.insert(id.clone(), data.clone());
 
-            if id == "data/manifest.json" {
-                if let Some(arr) = data["classes"].as_array() {
+            if id == "data/manifest.json"
+                && let Some(arr) = data["classes"].as_array() {
                     self.classes = arr.clone();
                     #[cfg(feature = "admin")]
                     if self.is_admin {
@@ -114,8 +114,8 @@ impl App {
                         }
                     }
                     // Validate current Dashboard class against manifest (auto-recover stale localStorage classId)
-                    if !self.is_admin && !self.classes.is_empty() {
-                        if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
+                    if !self.is_admin && !self.classes.is_empty()
+                        && let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
                             let known = self
                                 .classes
                                 .iter()
@@ -135,9 +135,7 @@ impl App {
                                 }
                             }
                         }
-                    }
                 }
-            }
 
             if id.starts_with("data/orientation/") {
                 if id == ORIENTATION_INDEX_PATH && self.orient_state.open {
@@ -159,11 +157,10 @@ impl App {
             self.maybe_claim_guest_route(&cur_route_snap, &mut effs);
 
             // If Examens index arrived while viewing Examens tab, queue individual exam docs for theme filtering
-            if let Route::Dashboard { ref class_id, ref tab } = self.current_route.clone() {
-                if tab == "examens" && id == format!("data/{class_id}/examen/index.json") {
+            if let Route::Dashboard { ref class_id, ref tab } = self.current_route.clone()
+                && tab == "examens" && id == format!("data/{class_id}/examen/index.json") {
                     self.queue_exam_docs(&mut effs, class_id);
                 }
-            }
 
             // If ExamDetail paper arrived with a theme filter, focus matching exercise
             if let Route::ExamDetail { ref class_id, ref path, ref theme, ref ex } = self.current_route.clone() {
@@ -192,31 +189,29 @@ impl App {
             }
 
             // Initialize Revision Brain baseline as soon as revision JSON arrives
-            if let Route::Revision { ref path, .. } = self.current_route.clone() {
-                if id == Self::canonical_path(path) {
+            if let Route::Revision { ref path, .. } = self.current_route.clone()
+                && id == Self::canonical_path(path) {
                     let _ = self.recompute_revision_progress(&mut effs, false, false);
                 }
-            }
 
             // Initialize Quiz when quiz JSON arrives
             if let Route::Quiz { ref class_id, ref chapter_id, ref path } = self.current_route.clone() {
                 let canon = Self::canonical_path(path);
                 let key = format!("quiz::{class_id}::{chapter_id}::{path}");
-                if id == canon && self.quiz_loaded_key != key {
-                    if let Some(doc) = self.get_doc(&canon) {
+                if id == canon && self.quiz_loaded_key != key
+                    && let Some(doc) = self.get_doc(&canon) {
                         if self.init_chapter_quiz(class_id, chapter_id, &doc, &canon) {
                             effs.push(Self::quiz_resume_toast(&self.quiz_state, self.store.lang() == "ar"));
                         }
                         self.quiz_loaded_key = key;
                     }
-                }
             }
 
             // Directly open first smart exercise when entering a chapter's exercise series
             if let Route::ExerciseList { ref class_id, ref chapter_id } = self.current_route.clone() {
                 let man_canon = Self::canonical_path(&format!("data/{class_id}/{chapter_id}/manifest.json"));
-                if id == man_canon {
-                    if let Some(ex_path) = pick_smart_exercise_path(&data, class_id, chapter_id, &self.store) {
+                if id == man_canon
+                    && let Some(ex_path) = pick_smart_exercise_path(&data, class_id, chapter_id, &self.store) {
                         let next_route = Route::ExerciseDetail {
                             class_id: class_id.clone(),
                             chapter_id: chapter_id.clone(),
@@ -235,17 +230,15 @@ impl App {
                         effs.push(json!({ "type": "timer", "active": true }));
                         self.push_shell_sync(&mut effs);
                     }
-                }
             }
 
             // Admin Pilotage & Studio hooks
             #[cfg(feature = "admin")]
             if self.is_admin {
-                if let Some((ref cid, ref chid)) = self.admin_state.selected_chapter {
-                    if id == format!("data/{cid}/{chid}/manifest.json") {
+                if let Some((ref cid, ref chid)) = self.admin_state.selected_chapter
+                    && id == format!("data/{cid}/{chid}/manifest.json") {
                         self.admin_state.selected_manifest = Some(data.clone());
                     }
-                }
                 if self.studio_pending_open.as_deref() == Some(id.as_str()) {
                     if let Some(doc) = self.get_doc(&id) {
                         self.studio_state.open_doc(&id, doc);
@@ -254,13 +247,11 @@ impl App {
                 }
                 // Populate studio chapter_exercises if a chapter manifest just arrived
                 let prefix = format!("data/{}/", self.studio_state.class_id);
-                if let Some(rest) = id.strip_prefix(&prefix) {
-                    if let Some(ch_id) = rest.strip_suffix("/manifest.json") {
-                        if let Some(exs) = data["exercises"].as_array() {
+                if let Some(rest) = id.strip_prefix(&prefix)
+                    && let Some(ch_id) = rest.strip_suffix("/manifest.json")
+                        && let Some(exs) = data["exercises"].as_array() {
                             self.studio_state.chapter_exercises.insert(ch_id.to_string(), exs.clone());
                         }
-                    }
-                }
             }
 
             #[cfg(feature = "admin")]
@@ -275,14 +266,13 @@ impl App {
                 }
             }
             #[cfg(feature = "admin")]
-            if self.is_admin && self.admin_state.portfolio_student_id.is_some() && !self.admin_state.portfolio_loading {
-                if let Some(ref pcid) = self.admin_state.portfolio_class_id {
+            if self.is_admin && self.admin_state.portfolio_student_id.is_some() && !self.admin_state.portfolio_loading
+                && let Some(ref pcid) = self.admin_state.portfolio_class_id {
                     let pf_manifest = Self::canonical_path(&self.class_manifest_path(pcid));
                     if id == pf_manifest {
                         self.push_admin_portfolio_modal(&mut effs);
                     }
                 }
-            }
         } else {
             self.failed_paths.insert(id.clone());
         }

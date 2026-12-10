@@ -96,11 +96,10 @@ pub fn tex_visual_len(tex: &str) -> usize {
                 }
                 if name.is_empty() {
                     // \, \; \! \{ … : un symbole ou une espace fine.
-                    if let Some(d) = chars.next() {
-                        if matches!(d, '{' | '}' | '|' | '%' | '#' | '&' | '_') {
+                    if let Some(d) = chars.next()
+                        && matches!(d, '{' | '}' | '|' | '%' | '#' | '&' | '_') {
                             n += 1;
                         }
-                    }
                 } else if !SILENT.contains(&name.as_str()) {
                     n += if matches!(name.as_str(), "ln" | "log" | "lim" | "exp" | "sin" | "cos" | "tan") { 2 } else { 1 };
                 }
@@ -365,7 +364,7 @@ pub fn try_render_tkztab(tex: &str) -> Option<String> {
         out.push_str(&tex_slot(&to_display_tex(xl), false));
     }
     out.push_str("</th>");
-    let x_vals = model.get("xValues").and_then(Value::as_array).cloned().unwrap_or_default();
+    let x_vals = model.get("xValues").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     let xn = x_vals.len();
     for (i, v) in x_vals.iter().enumerate() {
         let mut cls = String::from("tkz-b");
@@ -386,8 +385,8 @@ pub fn try_render_tkztab(tex: &str) -> Option<String> {
         let label = row.get("label").and_then(Value::as_str).unwrap_or("");
         if rtype == "var" {
             let levels = row.get("levels").and_then(Value::as_u64).unwrap_or(2);
-            let nodes = row.get("nodes").and_then(Value::as_array).cloned().unwrap_or_default();
-            let arrows = row.get("arrows").and_then(Value::as_array).cloned().unwrap_or_default();
+            let nodes = row.get("nodes").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+            let arrows = row.get("arrows").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
             let n = nodes.len();
             out.push_str(&format!(r#"<tr class="tkz-row tkz-row--var tkz-row--lv{levels}"><th class="tkz-label" scope="row">"#));
             if !label.is_empty() {
@@ -425,9 +424,9 @@ pub fn try_render_tkztab(tex: &str) -> Option<String> {
             }
             out.push_str("</tr>");
         } else {
-            let marks = row.get("marks").and_then(Value::as_array).cloned().unwrap_or_default();
-            let intervals = row.get("intervals").and_then(Value::as_array).cloned().unwrap_or_default();
-            let interval_signs = row.get("intervalSigns").and_then(Value::as_array).cloned().unwrap_or_default();
+            let marks = row.get("marks").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+            let intervals = row.get("intervals").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+            let interval_signs = row.get("intervalSigns").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
             let n = marks.len();
             out.push_str(r#"<tr class="tkz-row tkz-row--sign"><th class="tkz-label" scope="row">"#);
             if !label.is_empty() {
@@ -498,34 +497,28 @@ pub fn try_render_art_table(tex: &str) -> Option<String> {
     let mut out = format!(r#"<div class="art-table-scroll"><div class="art-table-frame"{style}><table class="art-table">"#);
     let row_html = |r: usize, tag: &str, cells: &[Value]| -> String {
         let mut cls: Vec<String> = Vec::new();
-        if let Some(&h) = hrules.get(r) {
-            if h > 0 {
+        if let Some(&h) = hrules.get(r)
+            && h > 0 {
                 cls.push(format!("ht{h}"));
             }
-        }
-        if r + 1 == nrows {
-            if let Some(&h) = hrules.get(nrows) {
-                if h > 0 {
+        if r + 1 == nrows
+            && let Some(&h) = hrules.get(nrows)
+                && h > 0 {
                     cls.push(format!("hb{h}"));
                 }
-            }
-        }
         let mut html = if cls.is_empty() { "<tr>".to_string() } else { format!(r#"<tr class="{}">"#, cls.join(" ")) };
         for ci in 0..ncols {
             let cell = cells.get(ci).and_then(Value::as_str).unwrap_or("").trim();
             let mut c_cls = vec![format!("align-{}", aligns.get(ci).copied().unwrap_or("c"))];
-            if ci == 0 {
-                if let Some(&v) = vrules.first() {
-                    if v > 0 {
+            if ci == 0
+                && let Some(&v) = vrules.first()
+                    && v > 0 {
                         c_cls.push(format!("vl{v}"));
                     }
-                }
-            }
-            if let Some(&v) = vrules.get(ci + 1) {
-                if v > 0 {
+            if let Some(&v) = vrules.get(ci + 1)
+                && v > 0 {
                     c_cls.push(format!("vr{v}"));
                 }
-            }
             let scope = if tag == "th" { r#" scope="col""# } else { "" };
             let inner = if cell.is_empty() { String::new() } else { tex_slot(cell, false) };
             html.push_str(&format!(r#"<{tag} class="{}"{scope}>{inner}</{tag}>"#, c_cls.join(" ")));
@@ -595,11 +588,10 @@ pub fn split_top_level_items(body: &str) -> Vec<String> {
                 while j < bytes.len() && bytes[j].is_ascii_whitespace() {
                     j += 1;
                 }
-                if j < bytes.len() && bytes[j] == b'[' {
-                    if let Some(rel) = body[j..].find(']') {
+                if j < bytes.len() && bytes[j] == b'['
+                    && let Some(rel) = body[j..].find(']') {
                         i = j + rel + 1;
                     }
-                }
                 continue;
             }
         }
@@ -615,23 +607,20 @@ pub fn split_top_level_items(body: &str) -> Vec<String> {
 
 fn parse_leading_setcounter(s: &str) -> (Option<usize>, &str) {
     let trimmed = s.trim_start();
-    if let Some(after) = trimmed.strip_prefix(r"\setcounter{enumi}{") {
-        if let Some(close) = after.find('}') {
-            if let Ok(n) = after[..close].trim().parse::<usize>() {
+    if let Some(after) = trimmed.strip_prefix(r"\setcounter{enumi}{")
+        && let Some(close) = after.find('}')
+            && let Ok(n) = after[..close].trim().parse::<usize>() {
                 return (Some(n), &after[close + 1..]);
             }
-        }
-    }
     (None, s)
 }
 
 fn strip_leading_opt_bracket(s: &str) -> &str {
     let trimmed = s.trim_start();
-    if trimmed.starts_with('[') {
-        if let Some(close) = trimmed.find(']') {
+    if trimmed.starts_with('[')
+        && let Some(close) = trimmed.find(']') {
             return &trimmed[close + 1..];
         }
-    }
     s
 }
 
@@ -781,8 +770,8 @@ fn split_wrap_tokens(s: &str) -> Vec<&str> {
     let mut i = 0;
     let mut last = 0;
     while i + 3 < bytes.len() {
-        if bytes[i] == b'%' && bytes[i + 1] == b'%' {
-            if let Some(rel) = s[i + 2..].find("%%") {
+        if bytes[i] == b'%' && bytes[i + 1] == b'%'
+            && let Some(rel) = s[i + 2..].find("%%") {
                 let end = i + 2 + rel + 2;
                 let inner = &s[i + 2..i + 2 + rel];
                 let valid = inner == "PAR"
@@ -801,7 +790,6 @@ fn split_wrap_tokens(s: &str) -> Vec<&str> {
                     continue;
                 }
             }
-        }
         i += 1;
     }
     if last < s.len() {
@@ -1033,11 +1021,10 @@ fn merge_media_defaults(parent: &serde_json::Map<String, Value>, child: &Value) 
     };
     let mut out = child_obj.clone();
     for key in ["position", "align", "anchor", "width", "maxWidth", "height", "maxHeight", "fit", "objectFit", "zoomable", "lazy", "border", "shadow", "rounded"] {
-        if !out.contains_key(key) {
-            if let Some(val) = parent.get(key) {
+        if !out.contains_key(key)
+            && let Some(val) = parent.get(key) {
                 out.insert(key.to_string(), val.clone());
             }
-        }
     }
     for nested_key in ["style", "captionStyle"] {
         if let Some(p_map) = parent.get(nested_key).and_then(Value::as_object) {
@@ -1105,11 +1092,10 @@ pub fn media_from_images(images: &[Value]) -> Value {
         return Value::Null;
     }
     let mut first = clean[0].clone();
-    if clean.len() > 1 {
-        if let Some(m) = first.as_object_mut() {
+    if clean.len() > 1
+        && let Some(m) = first.as_object_mut() {
             m.insert("additionalImages".into(), Value::Array(clean[1..].to_vec()));
         }
-    }
     first
 }
 
@@ -1129,19 +1115,63 @@ pub fn without_anchor(media: &Value, anchor: &str) -> Value {
     media_from_images(&imgs)
 }
 
+/// Longueur CSS saisie dans le Studio, réduite à une forme sûre : un nombre suivi
+/// d'une unité connue (`px` par défaut), ou `auto`. Tout le reste (« 50%;color:red »,
+/// expressions, texte libre) est ignoré plutôt que recopié dans l'attribut `style`.
 fn css_len(val: &Value) -> Option<String> {
     match val {
-        Value::Number(n) => Some(format!("{n}px")),
-        Value::String(s) => {
-            let trimmed = s.trim();
-            if trimmed.is_empty() {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        }
+        Value::Number(n) => n.as_f64().filter(|v| v.is_finite() && *v > 0.0).map(|v| format!("{}px", trim_num(v))),
+        Value::String(s) => sanitize_css_len(s),
         _ => None,
     }
+}
+
+fn trim_num(v: f64) -> String {
+    let s = format!("{v:.2}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+pub fn sanitize_css_len(raw: &str) -> Option<String> {
+    let t: String = raw.trim().to_ascii_lowercase().chars().filter(|c| !c.is_whitespace()).collect();
+    if t.is_empty() {
+        return None;
+    }
+    if t == "auto" {
+        return Some(t);
+    }
+    let split = t.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')).unwrap_or(t.len());
+    let (num, unit) = t.split_at(split);
+    let v: f64 = num.replace(',', ".").parse().ok()?;
+    if !v.is_finite() || v <= 0.0 {
+        return None;
+    }
+    let unit = match unit {
+        "" => "px",
+        "px" | "%" | "rem" | "em" | "vw" | "vh" | "ch" | "cm" | "mm" => unit,
+        _ => return None,
+    };
+    Some(format!("{}{unit}", trim_num(v)))
+}
+
+/// Ajustement intelligent demandé dans le Studio (case « Ajuster au contenu »).
+fn is_auto_fit(item: &Value) -> bool {
+    item.get("autoFit").and_then(Value::as_bool) == Some(true)
+}
+
+/// Marqueurs lus par le moteur d'ajustement de l'hôte (assets/js/media-fit.js) :
+/// la largeur ou la hauteur saisies deviennent des plafonds, non des tailles fixes.
+fn fit_attrs(item: &Value) -> String {
+    if !is_auto_fit(item) {
+        return String::new();
+    }
+    let mut out = String::from(r#" data-fit="auto""#);
+    if let Some(w) = css_len(&item["width"]).filter(|w| w.ends_with("px") || w.ends_with('%')) {
+        out.push_str(&format!(r#" data-fit-max="{}""#, esc_attr(&w)));
+    }
+    if let Some(h) = css_len(&item["height"]).or_else(|| css_len(&item["maxHeight"])).filter(|h| h.ends_with("px")) {
+        out.push_str(&format!(r#" data-fit-max-h="{}""#, esc_attr(&h)));
+    }
+    out
 }
 
 fn media_shadow_class(item: &Value) -> &'static str {
@@ -1185,7 +1215,21 @@ fn is_standalone_content(content_html: &str) -> bool {
 fn render_figure_html(item: &Value, surface: &str, base_dir: &str, root_prefix: &str) -> String {
     let src_raw = item.get("src").and_then(Value::as_str).unwrap_or("");
     let src = resolve_media_src(src_raw, base_dir, root_prefix);
-    let alt = item.get("alt").and_then(Value::as_str).unwrap_or("Illustration");
+    // Texte alternatif : la description saisie, sinon la légende, sinon un mot générique.
+    let alt_owned = item
+        .get("alt")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|a| !a.is_empty())
+        .map(str::to_string)
+        .or_else(|| {
+            item.get("caption")
+                .and_then(Value::as_str)
+                .map(|c| c.replace(['$', '\\', '{', '}'], " ").split_whitespace().collect::<Vec<_>>().join(" "))
+                .filter(|c| !c.is_empty())
+        })
+        .unwrap_or_else(|| "Illustration".to_string());
+    let alt = alt_owned.as_str();
     let zoomable = item.get("zoomable").and_then(Value::as_bool).unwrap_or(true);
     let border_opt = item["style"]["border"].as_bool().or_else(|| item["border"].as_bool());
     let round_opt = item["style"]["rounded"].as_bool().or_else(|| item["rounded"].as_bool());
@@ -1223,18 +1267,20 @@ fn render_figure_html(item: &Value, surface: &str, base_dir: &str, root_prefix: 
     }
 
     let mut frame_style = String::new();
-    if let (Some(nw), Some(nh)) = (item["naturalWidth"].as_u64(), item["naturalHeight"].as_u64()) {
-        if nw > 0 && nh > 0 {
+    if let (Some(nw), Some(nh)) = (item["naturalWidth"].as_u64(), item["naturalHeight"].as_u64())
+        && nw > 0 && nh > 0 {
             frame_style = format!(r#" style="aspect-ratio:{nw} / {nh}""#);
         }
-    }
 
     let mut img_styles: Vec<String> = Vec::new();
-    if let Some(h) = css_len(&item["height"]) {
-        img_styles.push(format!("height:{}", esc_attr(&h)));
-    }
-    if let Some(mh) = css_len(&item["maxHeight"]) {
-        img_styles.push(format!("max-height:{}", esc_attr(&mh)));
+    // En ajustement intelligent, la hauteur est calculée d'après le texte voisin.
+    if !is_auto_fit(item) {
+        if let Some(h) = css_len(&item["height"]) {
+            img_styles.push(format!("height:{}", esc_attr(&h)));
+        }
+        if let Some(mh) = css_len(&item["maxHeight"]) {
+            img_styles.push(format!("max-height:{}", esc_attr(&mh)));
+        }
     }
     if let Some(fit) = item
         .get("fit")
@@ -1404,7 +1450,8 @@ pub fn wrap_with_media(
         for (side, items) in [("left", &f_left), ("right", &f_right)] {
             if !items.is_empty() {
                 let st = width_css(items[0]).map(|w| format!(r#" style="width:{}""#, esc_attr(&w))).unwrap_or_default();
-                out.push_str(&format!(r#"<div class="media-float media-float--{side}{compact_cls}"{st}>"#));
+                let fa = if items.len() == 1 { fit_attrs(items[0]) } else { String::new() };
+                out.push_str(&format!(r#"<div class="media-float media-float--{side}{compact_cls}"{st}{fa}>"#));
                 for it in items { out.push_str(&render_figure_html(it, surface, base_dir, root_prefix)); }
                 out.push_str("</div>");
             }
@@ -1425,6 +1472,7 @@ pub fn wrap_with_media(
     let item = &images[0];
     let pos = item.get("position").and_then(Value::as_str).unwrap_or("top");
     let w_css = width_css(item);
+    let fa = fit_attrs(item);
     let fig = render_figure_html(item, surface, base_dir, root_prefix);
     let align_cls = media_align_class(item);
 
@@ -1438,7 +1486,7 @@ pub fn wrap_with_media(
 
     if pos == "left" || pos == "right" {
         let st = w_css.map(|w| format!(r#" style="--media-w:{}""#, esc_attr(&w))).unwrap_or_default();
-        let fig_box = format!(r#"<div class="media-side__fig">{fig}</div>"#);
+        let fig_box = format!(r#"<div class="media-side__fig"{fa}>{fig}</div>"#);
         let body_box = format!(r#"<div class="media-body">{content_html}</div>"#);
         return if pos == "left" {
             format!(r#"<div class="media-side media-side--left{compact_cls}"{st}>{fig_box}{body_box}</div>"#)
@@ -1449,16 +1497,16 @@ pub fn wrap_with_media(
     if pos == "float-left" || pos == "float-right" {
         let side = if pos == "float-left" { "left" } else { "right" };
         let st = w_css.map(|w| format!(r#" style="width:{}""#, esc_attr(&w))).unwrap_or_default();
-        return format!(r#"<div class="media-flow"><div class="media-float media-float--{side}{compact_cls}"{st}>{fig}</div>{content_html}</div>"#);
+        return format!(r#"<div class="media-flow"><div class="media-float media-float--{side}{compact_cls}"{st}{fa}>{fig}</div>{content_html}</div>"#);
     }
     if pos == "inline" || pos == "inline-right" {
         let st = w_css.map(|w| format!(r#" style="width:{}""#, esc_attr(&w))).unwrap_or_default();
         let rev = if pos == "inline-right" { " is-rev" } else { "" };
-        return format!(r#"<div class="media-inline{rev}"><div class="media-inline__fig"{st}>{fig}</div><div class="media-body">{content_html}</div></div>"#);
+        return format!(r#"<div class="media-inline{rev}"><div class="media-inline__fig"{st}{fa}>{fig}</div><div class="media-body">{content_html}</div></div>"#);
     }
     let st = stack_fig_style(item);
     let fig_wrap = format!(
-        r#"<div class="media-stack__fig{align_cls}{}"{st}>{fig}</div>"#,
+        r#"<div class="media-stack__fig{align_cls}{}"{st}{fa}>{fig}</div>"#,
         if is_compact && pos == "top" { " is-compact" } else { "" }
     );
     if pos == "top" {
@@ -1494,26 +1542,66 @@ pub fn render_content_with_item_figures(
                 let ls = slice.get("listStart").and_then(Value::as_u64).unwrap_or(0) as usize;
                 out.push_str(&format!("<div>{}</div>", render_math_opts(sc, false, ls, 0)));
             }
-            if let Some(figs) = slice.get("figuresAfter").and_then(Value::as_array) {
-                if !figs.is_empty() {
+            if let Some(figs) = slice.get("figuresAfter").and_then(Value::as_array)
+                && !figs.is_empty() {
                     let m = media_from_images(figs);
                     out.push_str(&wrap_with_media(&m, "<span></span>", surface, variant, base_dir, root_prefix));
                 }
-            }
         }
     }
-    if let Some(unplaced) = sliced.get("unplaced").and_then(Value::as_array) {
-        if !unplaced.is_empty() {
+    if let Some(unplaced) = sliced.get("unplaced").and_then(Value::as_array)
+        && !unplaced.is_empty() {
             let m = media_from_images(unplaced);
             out.push_str(&wrap_with_media(&m, "<span></span>", surface, variant, base_dir, root_prefix));
         }
-    }
     out
 }
 
 #[cfg(test)]
 mod media_tests {
     use super::*;
+
+    #[test]
+    fn sanitizes_css_lengths() {
+        assert_eq!(sanitize_css_len("65%").as_deref(), Some("65%"));
+        assert_eq!(sanitize_css_len(" 65 % ").as_deref(), Some("65%"));
+        assert_eq!(sanitize_css_len("360").as_deref(), Some("360px"));
+        assert_eq!(sanitize_css_len("12,5rem").as_deref(), Some("12.5rem"));
+        assert_eq!(sanitize_css_len("auto").as_deref(), Some("auto"));
+        assert_eq!(sanitize_css_len("100px;background:url(x)"), None);
+        assert_eq!(sanitize_css_len("-20px"), None);
+        assert_eq!(sanitize_css_len(""), None);
+        assert_eq!(css_len(&json!(240.0)).as_deref(), Some("240px"));
+        assert_eq!(css_len(&json!(0)), None);
+    }
+
+    #[test]
+    fn auto_fit_marks_wrappers_and_caps_from_studio_sizes() {
+        let item = json!({ "src": "/a.png", "position": "float-right", "width": "40%", "height": 300, "autoFit": true });
+        assert_eq!(fit_attrs(&item), r#" data-fit="auto" data-fit-max="40%" data-fit-max-h="300px""#);
+        let m = json!([item]);
+        let html = wrap_with_media(&m, "<p>Texte assez long pour l'habillage.</p>", "lesson", "", "", "");
+        assert!(html.contains(r#"media-float--right"#) && html.contains(r#"style="width:40%" data-fit="auto""#), "{html}");
+        // Hauteur fixe ignorée : le moteur JS choisit la taille.
+        assert!(!html.contains("max-height:300px"), "{html}");
+
+        for (pos, cls) in [("left", "media-side__fig"), ("right", "media-side__fig"), ("inline", "media-inline__fig"), ("bottom", "media-stack__fig")] {
+            let m = json!([{ "src": "/a.png", "position": pos, "autoFit": true }]);
+            let html = wrap_with_media(&m, "<p>Du texte.</p>", "lesson", "", "", "");
+            assert!(html.contains(&format!(r#"<div class="{cls}"#)) && html.contains(r#"data-fit="auto""#), "{pos}: {html}");
+        }
+        let off = json!([{ "src": "/a.png", "position": "left" }]);
+        assert!(!wrap_with_media(&off, "<p>x</p>", "lesson", "", "", "").contains("data-fit"));
+    }
+
+    #[test]
+    fn alt_falls_back_to_plain_caption_text() {
+        let item = json!({ "src": "/a.png", "caption": "Courbe de $f$ sur \\mathbb{R}" });
+        let html = render_figure_html(&item, "lesson", "", "");
+        assert!(html.contains(r#"alt="Courbe de f sur mathbb R""#), "{html}");
+        let bare = json!({ "src": "/a.png" });
+        assert!(render_figure_html(&bare, "lesson", "", "").contains(r#"alt="Illustration""#));
+    }
 
     #[test]
     fn art_table_draws_rules_where_latex_does() {

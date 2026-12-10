@@ -61,34 +61,30 @@ fn macro_name_at(text: &str, i: usize) -> Option<String> {
 }
 
 fn flush_text_run(text: &str, segments: &mut Vec<Value>, run: &mut Option<usize>, upto: usize) {
-    if let Some(s) = run.take() {
-        if upto > s {
+    if let Some(s) = run.take()
+        && upto > s {
             segments.push(json!({ "type": "text", "raw": &text[s..upto] }));
         }
-    }
 }
 
 fn parse_image(text: &str, i: usize, cmd_len: usize) -> (String, String, String) {
     let mut j = i + cmd_len;
-    if text[j..].starts_with('[') {
-        if let Some(close) = text[j..].find(']') {
+    if text[j..].starts_with('[')
+        && let Some(close) = text[j..].find(']') {
             j += close + 1;
         }
-    }
-    if text[j..].starts_with('{') {
-        if let Some(close) = text[j..].find('}') {
+    if text[j..].starts_with('{')
+        && let Some(close) = text[j..].find('}') {
             let src = text[j + 1..j + close].to_string();
             let mut raw_end = j + close + 1;
             let mut caption = String::new();
-            if text[raw_end..].starts_with('{') {
-                if let Some(c2) = text[raw_end..].find('}') {
+            if text[raw_end..].starts_with('{')
+                && let Some(c2) = text[raw_end..].find('}') {
                     caption = text[raw_end + 1..raw_end + c2].to_string();
                     raw_end += c2 + 1;
                 }
-            }
             return (text[i..raw_end].to_string(), src, caption);
         }
-    }
     (text[i..(i + cmd_len).min(text.len())].to_string(), String::new(), String::new())
 }
 
@@ -102,7 +98,18 @@ pub fn analyze(text: &str) -> (Vec<Value>, Value, Vec<String>) {
     let mut i = 0usize;
     let mut run: Option<usize> = None;
 
+    let bytes = text.as_bytes();
     while i < text.len() {
+        // Voie rapide : un texte ordinaire ne peut rien ouvrir avant le prochain `$` ou
+        // `\` (ASCII, donc frontière de caractère sûre) — on l'avale d'un coup au lieu
+        // de tester neuf préfixes à chaque caractère.
+        if bytes[i] != b'$' && bytes[i] != b'\\' {
+            if run.is_none() {
+                run = Some(i);
+            }
+            i += bytes[i..].iter().position(|&b| b == b'$' || b == b'\\').unwrap_or(bytes.len() - i);
+            continue;
+        }
         let rest = &text[i..];
         if rest.starts_with("$$") {
             flush_text_run(text, &mut segments, &mut run, i);
@@ -242,13 +249,12 @@ fn strip_leading_layout_cmds(mut s: &str) -> &str {
         s = s.trim_start();
         let mut matched = false;
         for cmd in ["\\par", "\\smallskip", "\\medskip", "\\bigskip", "\\noindent"] {
-            if let Some(rest) = s.strip_prefix(cmd) {
-                if rest.is_empty() || !rest.as_bytes()[0].is_ascii_alphabetic() {
+            if let Some(rest) = s.strip_prefix(cmd)
+                && (rest.is_empty() || !rest.as_bytes()[0].is_ascii_alphabetic()) {
                     s = rest;
                     matched = true;
                     break;
                 }
-            }
         }
         if !matched {
             break;

@@ -151,8 +151,8 @@ pub fn op_studio_audit(doc: &Value, name: &str) -> Value {
     let mut totals = (0u32, 0u32, 0u32); // (formulas, blanks, tables)
     scan_latex_fields(doc, "", &mut latex_issues, &mut totals);
 
-    let schema_errors = schema_report.get("errors").and_then(Value::as_array).cloned().unwrap_or_default();
-    let schema_warnings = schema_report.get("warnings").and_then(Value::as_array).cloned().unwrap_or_default();
+    let schema_errors = schema_report.get("errors").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    let schema_warnings = schema_report.get("warnings").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     let valid = schema_errors.is_empty() && latex_issues.is_empty();
 
     json!({
@@ -365,7 +365,7 @@ pub fn op_studio_next_number(parsed: &Value) -> Value {
     let exercises = parsed
         .get("exercises")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
     let class_id = parsed.get("classId").and_then(Value::as_str).unwrap_or("");
     let chapter_id = parsed.get("chapterId").and_then(Value::as_str).unwrap_or("");
@@ -507,7 +507,7 @@ pub fn op_studio_parse_import(parsed: &Value) -> Value {
                 }
             }
         let audit = op_studio_audit(&audit_doc, &item_source);
-        let schema_errs = audit.get("schemaErrors").and_then(Value::as_array).cloned().unwrap_or_default();
+        let schema_errs = audit.get("schemaErrors").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
         let err_msg = if !schema_errs.is_empty() {
             let first_msg = schema_errs[0].get("message").and_then(Value::as_str).unwrap_or("Erreur de schéma");
             Some(Value::String(first_msg.to_string()))

@@ -180,8 +180,8 @@ fn section_letter(idx: usize) -> String {
 }
 
 fn format_hero_title(display_title: &str, is_problem: bool) -> String {
-    if !is_problem {
-        if let Some(rest) = display_title
+    if !is_problem
+        && let Some(rest) = display_title
             .strip_prefix("Fiche ")
             .or_else(|| display_title.strip_prefix("Fiche : "))
             .or_else(|| display_title.strip_prefix("Fiche — "))
@@ -191,7 +191,6 @@ fn format_hero_title(display_title: &str, is_problem: bool) -> String {
                 render_inline_title(rest.trim())
             );
         }
-    }
     render_inline_title(display_title)
 }
 
@@ -263,11 +262,10 @@ fn truncate_excerpt(text: &str, max_chars: usize) -> String {
         return trimmed.to_string();
     }
     let mut out: String = trimmed.chars().take(max_chars.saturating_sub(1)).collect();
-    if let Some(idx) = out.rfind(' ') {
-        if idx > max_chars / 2 {
+    if let Some(idx) = out.rfind(' ')
+        && idx > max_chars / 2 {
             out.truncate(idx);
         }
-    }
     out.push('…');
     out
 }
@@ -296,12 +294,12 @@ fn render_revision_core(
     let plain_title = math_engine::analyze::plain_title(&display_title);
 
     let subtitle = doc["header"]["subtitle"].as_str().unwrap_or("");
-    let sections = doc["sections"].as_array().cloned().unwrap_or_default();
+    let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
     let base_dir = dir_of_path(&st.path);
 
     let corpus: String = sections
         .iter()
-        .flat_map(|s| s["blocks"].as_array().cloned().unwrap_or_default())
+        .flat_map(|s| s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default())
         .map(|b| content_to_string(&b["content"]))
         .collect::<Vec<_>>()
         .join("\n");
@@ -328,7 +326,7 @@ fn render_revision_core(
         let sec_id = format!("sec-{si}");
         let sec_title = sec["title"].as_str().unwrap_or("");
         let sec_intro = sec["intro"].as_str().unwrap_or("");
-        let blocks = sec["blocks"].as_array().cloned().unwrap_or_default();
+        let blocks = sec["blocks"].as_array().map(Vec::as_slice).unwrap_or_default();
 
         let is_intro_only = sec_title.is_empty()
             && !blocks.is_empty()
@@ -358,7 +356,7 @@ fn render_revision_core(
         };
 
         let mut blocks_html = String::new();
-        for blk in &blocks {
+        for blk in blocks {
             global_blk_idx += 1;
             let raw_type = blk["type"].as_str().unwrap_or("text");
             let ctype = canonical_block_type(raw_type);
@@ -1069,8 +1067,8 @@ pub fn open_focus_for_block(
     let mut found = false;
 
     for sec in sections {
-        let blocks = sec["blocks"].as_array().cloned().unwrap_or_default();
-        for blk in &blocks {
+        let blocks = sec["blocks"].as_array().map(Vec::as_slice).unwrap_or_default();
+        for blk in blocks {
             global_blk_idx += 1;
             let raw_type = blk["type"].as_str().unwrap_or("text");
             let ctype = canonical_block_type(raw_type);
@@ -1190,20 +1188,6 @@ pub fn open_focus_for_block(
         st.focus_nav = nav;
     }
     found
-}
-
-pub fn extract_focus_steps(doc: &Value, target_blk_idx: usize) -> Option<(String, Vec<String>)> {
-    let mut tmp = RevisionState::default();
-    if open_focus_for_block(doc, target_blk_idx, &mut tmp, "") {
-        let title = if tmp.focus_title_html.is_empty() {
-            tmp.focus_badge
-        } else {
-            tmp.focus_title_html
-        };
-        Some((title, tmp.focus_steps))
-    } else {
-        None
-    }
 }
 
 fn focus_badge_icon(ctype: &str, kind: &str) -> &'static str {
