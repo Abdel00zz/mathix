@@ -704,7 +704,7 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
     };
     let group_lbl = if is_ar { "اختيارات الإجابة" } else { "Choix de réponse" };
 
-    let body_html = match qtype {
+    let (body_html, kind) = match qtype {
         "mcq" | "error" => {
             let opts = q["options"]
                 .as_array()
@@ -717,12 +717,14 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
             let texts: Vec<&str> = opts.iter().map(|o| o.as_str().or_else(|| o["text"].as_str()).unwrap_or("")).collect();
             // Cartes en grille (2 × 2) pour des réponses courtes ; en liste dès qu'une réponse est longue.
             let layout = if texts.len() <= 4 && texts.iter().all(|t| t.chars().count() <= 48) { "grid" } else { "list" };
+            // Réponses très brèves (ℝ, 3, 1/x) : deux colonnes même sur téléphone.
+            let short = if layout == "grid" && texts.iter().all(|t| t.chars().count() <= 16) { " qz-opts--short" } else { "" };
             let btns: String = texts
                 .iter()
                 .enumerate()
                 .map(|(oi, txt)| opt_card(oi, letters.get(oi).copied().unwrap_or("?"), &render_math_inline(txt), correct_idx))
                 .collect();
-            format!(r##"<div class="qz-opts qz-opts--{layout}" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##)
+            (format!(r##"<div class="qz-opts qz-opts--{layout}{short}" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##), layout)
         }
         "boolean" => {
             let expected = q["isTrue"]
@@ -737,7 +739,7 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                 .enumerate()
                 .map(|(oi, (lbl, k))| opt_card(oi, k, lbl, Some(if expected { 0 } else { 1 })))
                 .collect();
-            format!(r##"<div class="qz-opts qz-opts--tf" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##)
+            (format!(r##"<div class="qz-opts qz-opts--tf" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##), "tf")
         }
         "order" => {
             let items = q["items"]
@@ -768,16 +770,19 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                     )
                 })
                 .collect();
-            format!(r##"<div class="qz-opts qz-opts--list">{rows}</div>"##)
+            (format!(r##"<div class="qz-opts qz-opts--list">{rows}</div>"##), "list")
         }
         _ => {
             let inp_lbl = if is_ar { "إجابتك" } else { "Votre réponse" };
             let inp_ph = if is_ar { "أدخل إجابتك…" } else { "Saisissez votre réponse…" };
             let state = if !st.submitted { "" } else if st.last_correct { " is-ok" } else { " is-bad" };
-            format!(
-                r##"<label class="qz-field{state}"><span class="qz-field__lbl ar-auto">{inp_lbl}</span><input type="text" id="quiz-input" dir="ltr" {act_inp} value="{val}" placeholder="{inp_ph}" autocomplete="off" spellcheck="false"{dis} /></label>"##,
-                act_inp = data_action(Action::QuizInput),
-                val = esc_attr(&st.input_value),
+            (
+                format!(
+                    r##"<label class="qz-field{state}"><span class="qz-field__lbl ar-auto">{inp_lbl}</span><input type="text" id="quiz-input" dir="ltr" {act_inp} value="{val}" placeholder="{inp_ph}" autocomplete="off" spellcheck="false"{dis} /></label>"##,
+                    act_inp = data_action(Action::QuizInput),
+                    val = esc_attr(&st.input_value),
+                ),
+                "input",
             )
         }
     };
@@ -931,7 +936,7 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
     };
     format!(
         r##"<div class="rp qz-prog no-print" style="--qp:{ratio:.3}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct}" aria-label="{qnum_aria}"><i id="quiz-prog"></i></div>
-        <main class="page-main page-main--quiz" id="quiz" data-q="{idx}" data-state="{state}">
+        <main class="page-main page-main--quiz" id="quiz" data-q="{idx}" data-state="{state}" data-kind="{kind}">
           <header class="qz-bar no-print">
             <a class="qz-back" href="{back_href}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
             <div class="qz-bar__end">
@@ -1160,6 +1165,7 @@ mod quiz_media_tests {
         st.init_from_doc("2eme-bac-sc-math", "fonctions-logarithmes", &doc, false, "", "");
         let ar_bool = render_quiz_view(&st, false, true, "");
         assert!(ar_bool.contains("qz-opts--tf"));
+        assert!(ar_bool.contains(r#"data-kind="tf""#));
         assert!(ar_bool.contains("صحيح"));
         assert!(ar_bool.contains("خطأ"));
 
@@ -1251,9 +1257,9 @@ mod quiz_media_tests {
         assert!(html.contains(r#"<span class="qz-count" dir="ltr" aria-label="Question 1 sur 2" title="Question 1 sur 2"><b>01</b><i>/</i>02</span>"#));
         assert!(html.contains(r#"class="qz-timer is-warn" id="quiz-timer""#));
         assert!(html.contains(r#"<bdi id="quiz-timer-val" class="qz-timer__val" dir="ltr">00:18</bdi>"#));
-        assert!(html.contains(r#"data-q="0" data-state="open""#));
+        assert!(html.contains(r#"data-q="0" data-state="open" data-kind="grid""#));
         // Deux réponses courtes : cartes en grille, lettre et contenu.
-        assert!(html.contains(r#"class="qz-opts qz-opts--grid" role="radiogroup""#));
+        assert!(html.contains(r#"class="qz-opts qz-opts--grid qz-opts--short" role="radiogroup""#));
         assert!(html.contains(r#"<b class="qz-opt__key">A</b>"#));
         st.time_left = 7;
         assert!(render_quiz_view(&st, false, false, "").contains(r#"class="qz-timer is-low""#));

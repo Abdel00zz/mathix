@@ -3,9 +3,14 @@
    Porcelaine sur fond calme : carte de question, cartes de choix A–D (grille
    2 × 2 pour les réponses courtes, liste sinon), pastille de minuteur anthracite
    en Source Code Pro, explication sans filet vertical, pied sobre.
+   Espace adaptatif (data-kind posé par le rendu Rust) :
+     · largeur du contenu selon la question (Vrai/Faux étroit, QCM plus large) ;
+     · marge haute et hauteur des cartes proportionnelles à l'écran (dvh) ;
+     · le pied suit le contenu et reste collé en bas quand la page déborde.
    Mouvement (classes posées par wasm-host.js, une seule fois) :
      · #quiz.is-entering  — nouvelle question : entrée en cascade ;
-     · #quiz.is-revealing — validation : pulsation, secousse calme, étiquettes.
+     · #quiz.is-revealing — validation : tracé lumineux autour de la bonne
+       réponse, secousse calme du choix faux, étiquettes.
    ============================================================================ */
 
 /* ── Page ─────────────────────────────────────────────────────────────────── */
@@ -57,6 +62,9 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   --qz-ko-solid: light-dark(#9e2a35, #fb7185);
   --qz-ko-on: light-dark(#fff, #3b0a12);
   --qz-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --qz-page: light-dark(#f6f6f4, var(--bg));
+  --qz-w: 46rem;
+  --qz-gap: clamp(0.75rem, 0.35rem + 1.6dvh, 1.25rem);
   --qz-font: "Plus Jakarta Sans", var(--sans, system-ui), system-ui, sans-serif;
   --qz-mono: "Source Code Pro", var(--mono, ui-monospace), ui-monospace, monospace;
 
@@ -65,14 +73,19 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
-  max-width: 56rem;
+  max-width: 50rem;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(1rem, env(safe-area-inset-top, 0px)) clamp(0.9rem, 3.5vw, 1.5rem) calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding: max(0.75rem, env(safe-area-inset-top, 0px)) clamp(0.9rem, 3.5vw, 1.5rem) 0;
   color: var(--qz-ink);
   font: 400 1rem/1.6 var(--qz-font);
   -webkit-font-smoothing: antialiased;
 }
+
+#quiz[data-kind="tf"] { --qz-w: 38rem; }
+#quiz[data-kind="grid"] { --qz-w: 46rem; }
+#quiz:is([data-kind="list"], [data-kind="input"]) { --qz-w: 44rem; }
+#quiz[data-state="done"] { --qz-w: 46rem; }
 
 /* ── Fil de progression ───────────────────────────────────────────────────── */
 .rp.qz-prog {
@@ -170,10 +183,18 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-stage {
   display: flex;
   flex-direction: column;
-  gap: clamp(1.1rem, 2.5vw, 1.5rem);
-  margin-block: auto;
-  padding-block: clamp(1.5rem, 4vh, 2.25rem);
+  gap: var(--qz-gap);
+  width: min(100%, var(--qz-w));
+  margin: 0 auto;
 }
+/* Placement optique : l'espace libre se partage 1/3 au-dessus (plafonné), 2/3
+   au-dessous ; question, choix et boutons restent groupés. */
+#quiz.page-main--quiz::before,
+#quiz.page-main--quiz::after { content: ""; flex: 1 1 0; }
+#quiz.page-main--quiz::before { order: 1; min-height: 0.9rem; max-height: clamp(0.9rem, 14dvh - 2rem, 8rem); }
+#quiz.page-main--quiz::after { order: 3; flex-grow: 2; }
+#quiz .qz-bar { order: 0; }
+#quiz :is(.qz-stage, .qz-foot) { order: 2; }
 
 /* Carte porcelaine commune (question, explication, saisie). */
 #quiz :is(.qz-q, .qz-note, .qz-field) {
@@ -186,12 +207,12 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 
 #quiz .qz-q {
   position: relative;
-  padding: clamp(1.6rem, 4vw, 2.25rem) clamp(1.4rem, 4.5vw, 2.25rem);
+  padding: clamp(1.15rem, 0.5rem + 2.6dvh, 2rem) clamp(1.2rem, 4vw, 2rem);
   border-radius: 1.625rem;
 }
 #quiz .qz-q__txt {
   margin: 0;
-  font: 500 clamp(1.18rem, 1.02rem + 0.6vw, 1.44rem)/1.6 var(--qz-font);
+  font: 500 clamp(1.1rem, 0.98rem + 0.55vw, 1.4rem)/1.55 var(--qz-font);
   letter-spacing: -0.018em;
   color: var(--qz-ink);
   overflow-wrap: anywhere;
@@ -232,8 +253,8 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-hint:hover { background: var(--qz-faint); color: var(--qz-acc); }
 
 /* ── Cartes de choix ──────────────────────────────────────────────────────── */
-#quiz .qz-opts { display: grid; gap: clamp(0.85rem, 2vw, 1rem); }
-#quiz .qz-opts--tf { grid-template-columns: 1fr 1fr; }
+#quiz .qz-opts { display: grid; gap: clamp(0.6rem, 0.3rem + 1.2dvh, 1rem); }
+#quiz :is(.qz-opts--tf, .qz-opts--short) { grid-template-columns: 1fr 1fr; }
 @media (min-width: 640px) {
   #quiz .qz-opts--grid { grid-template-columns: 1fr 1fr; }
 }
@@ -242,8 +263,8 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 6.25rem;
-  padding: 1.25rem 1.5rem;
+  min-height: clamp(4rem, 2rem + 6dvh, 6rem);
+  padding: clamp(0.9rem, 0.5rem + 1.4dvh, 1.25rem) 1.5rem;
   border: 1px solid var(--qz-hair);
   border-radius: 1.5rem;
   background: var(--qz-card);
@@ -263,11 +284,10 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
     filter 380ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-@media (min-width: 640px) {
-  #quiz .qz-opts--grid .qz-opt { min-height: 8.125rem; }
-  #quiz .qz-opts--tf .qz-opt { min-height: 9rem; }
-}
-#quiz .qz-opts--tf .qz-opt { min-height: 7.75rem; }
+/* Hauteur selon le type et l'écran : les cartes respirent sur grand écran,
+   se resserrent sur téléphone ou en paysage. */
+#quiz .qz-opts--grid .qz-opt { min-height: clamp(4.25rem, 1.5rem + 8dvh, 7.25rem); }
+#quiz .qz-opts--tf .qz-opt { min-height: clamp(4rem, 1.75rem + 6dvh, 6rem); }
 /* Reflet qui suit la souris. */
 #quiz .qz-opt::before {
   content: "";
@@ -371,6 +391,26 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-opt.is-bad .qz-opt__key { border-color: var(--qz-ko-solid); background: var(--qz-ko-solid); color: var(--qz-ko-on); }
 #quiz .qz-opt.is-dim { opacity: 0.42; filter: grayscale(0.4); transform: scale(0.982); }
 
+/* Bonne réponse : un trait de lumière fait une fois le tour de la carte. */
+@property --qz-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+#quiz .qz-opt.is-ok::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--qz-sweep), transparent 0turn, transparent 0.68turn, color-mix(in srgb, var(--qz-ok-solid) 70%, #fff) 0.9turn, var(--qz-ok-solid) 0.97turn, transparent 1turn);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Étiquette flottante après validation. */
 #quiz .qz-opt__tag {
   position: absolute;
@@ -440,11 +480,20 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 
 /* ── Pied : Précédent · Passer · Valider / Suivant ───────────────────────── */
 #quiz .qz-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 0 0.25rem;
+  width: min(100%, var(--qz-w));
+  margin: var(--qz-gap) auto 0;
+  padding: 0.75rem 0 max(0.6rem, env(safe-area-inset-bottom, 0px));
+  transition: background-color 200ms ease;
+}
+#quiz .qz-foot.is-stuck {
+  background: linear-gradient(to top, var(--qz-page) 62%, color-mix(in srgb, var(--qz-page) 0%, transparent));
 }
 #quiz .qz-foot__end { display: flex; align-items: center; gap: 0.6rem; }
 #quiz .qz-btn {
@@ -546,7 +595,15 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 
 /* ── Mouvement ────────────────────────────────────────────────────────────── */
 @keyframes qzEnter { from { opacity: 0; transform: translateY(12px); } }
-@keyframes qzPulse { 0% { transform: scale(0.985); } 45% { transform: scale(1.015); } 100% { transform: none; } }
+@keyframes qzTrace {
+  0% { --qz-sweep: 0deg; opacity: 0; }
+  12%, 78% { opacity: 1; }
+  100% { --qz-sweep: 360deg; opacity: 0; }
+}
+@keyframes qzGlow {
+  0% { box-shadow: inset 0 1px 0 var(--qz-card-hi), 0 0 0 0 color-mix(in srgb, var(--qz-ok-solid) 0%, transparent); }
+  40% { box-shadow: inset 0 1px 0 var(--qz-card-hi), 0 0 0 6px color-mix(in srgb, var(--qz-ok-solid) 10%, transparent), 0 0 28px -6px color-mix(in srgb, var(--qz-ok-solid) 35%, transparent); }
+}
 @keyframes qzShake { 0%, 100% { transform: none; } 22% { transform: translateX(-4px); } 48% { transform: translateX(3.5px); } 74% { transform: translateX(-1.5px); } }
 @keyframes qzPop { from { opacity: 0; transform: translateY(5px) scale(0.9); } }
 @keyframes qzReveal { from { opacity: 0; transform: translateY(14px) scale(0.99); } }
@@ -561,7 +618,8 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz.is-entering .qz-opt:nth-child(2) { animation-delay: 100ms; }
 #quiz.is-entering .qz-opt:nth-child(3) { animation-delay: 150ms; }
 #quiz.is-entering .qz-opt:nth-child(n + 4) { animation-delay: 200ms; }
-#quiz.is-revealing .qz-opt.is-ok { animation: qzPulse 500ms var(--qz-spring); }
+#quiz.is-revealing .qz-opt.is-ok { animation: qzGlow 1.2s ease-out; }
+#quiz.is-revealing .qz-opt.is-ok::after { animation: qzTrace 1.25s cubic-bezier(0.45, 0, 0.2, 1) both; }
 #quiz.is-revealing .qz-opt.is-bad { animation: qzShake 420ms var(--qz-spring); }
 #quiz.is-revealing .qz-opt__tag { animation: qzPop 380ms var(--qz-spring) both; }
 #quiz.is-revealing .qz-note { animation: qzReveal 460ms var(--qz-spring) both; }
@@ -569,6 +627,7 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 @media (prefers-reduced-motion: reduce) {
   #quiz *,
   #quiz *::before,
+  #quiz *::after,
   .rp.qz-prog i { animation: none !important; transition: none !important; }
 }
 
@@ -578,7 +637,6 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   #quiz .qz-timer { padding: 0.4rem 0.75rem; }
   #quiz .qz-q { border-radius: 1.4rem; }
   #quiz .qz-opt { border-radius: 1.25rem; }
-  #quiz .qz-opts--grid .qz-opt { min-height: 5.25rem; }
   #quiz .qz-foot { gap: 0.5rem; }
   #quiz .qz-foot__end { gap: 0.35rem; }
   #quiz :is(.qz-btn--go, .qz-btn--next) { min-width: 6.75rem; padding: 0 1.1rem; }
