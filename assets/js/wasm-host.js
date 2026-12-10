@@ -3481,10 +3481,11 @@ function bindEvents() {
     if (link instanceof HTMLElement) link.click();
   }, { passive: true });
 
-  // Rail de série (sélecteur) : les numéros défilent sous la bille, fixe au centre.
-  // Doigt : glissé vertical (vers le haut = exercices suivants) ou horizontal ;
-  // souris : glissé ou molette. Relâchée, la bande se cale (avec l'élan du geste)
-  // et ouvre l'exercice sous la bille. Un simple appui sur un numéro reste un lien.
+  // Rail de série (sélecteur). Une seule valeur, --rp (position de la bille en
+  // numéros), pilote la bande, la bille et la profondeur de champ (exercise.css).
+  // Doigt : glissé vertical (vers le haut = exercices suivants) ou horizontal (la
+  // bille suit le doigt) ; souris : glissé ou molette. Relâchée, la bille se cale
+  // (avec l'élan du geste), pose une onde et ouvre l'exercice. Un appui reste un lien.
   let railDrag = null;
   let railWheel = null;
   const railOf = (groove) => {
@@ -3495,19 +3496,20 @@ function bindEvents() {
     const cur = Math.max(0, nums.findIndex((a) => a.classList.contains('is-cur')));
     const cell = nums[0].getBoundingClientRect().width || 32;
     const rtl = getComputedStyle(nav).direction === 'rtl';
-    return { nav, nums, ballNum, cur, cell, rtl, pos: cur, live: -1 };
+    return { nav, nums, ballNum, cur, cell, rtl, pos: cur, live: cur, t: 0 };
   };
-  const railPaint = (r, pos) => {
+  const railPaint = (r, pos, t = performance.now()) => {
     const n = r.nums.length;
-    r.pos = Math.max(-0.45, Math.min(n - 0.55, pos));
-    r.nav.style.setProperty('--pos', r.pos.toFixed(3));
+    const prev = r.pos;
+    r.pos = Math.max(-0.25, Math.min(n - 0.75, pos));
+    r.nav.style.setProperty('--rp', r.pos.toFixed(3));
+    // La bille s'étire avec la vitesse (numéros par ms), sans dépasser 16 %.
+    const dt = Math.max(8, t - r.t);
+    r.t = t;
+    r.nav.style.setProperty('--stretch', Math.min(0.16, (Math.abs(r.pos - prev) / dt) * 9).toFixed(3));
     const k = Math.max(0, Math.min(n - 1, Math.round(r.pos)));
     if (k === r.live) return;
-    for (const j of [r.live - 1, r.live, r.live + 1]) r.nums[j]?.classList.remove('is-live', 'is-live-near');
     r.live = k;
-    r.nums[k].classList.add('is-live');
-    r.nums[k - 1]?.classList.add('is-live-near');
-    r.nums[k + 1]?.classList.add('is-live-near');
     r.ballNum.textContent = r.nums[k].textContent || '';
     navigator.vibrate?.(3);
   };
@@ -3518,8 +3520,13 @@ function bindEvents() {
     r.nav.setAttribute('data-settle', '');
     r.nav.setAttribute('data-moved', '');
     railPaint(r, k);
+    r.nav.style.setProperty('--stretch', '0');
+    // Onde de pose et reflet : relancés à chaque calage.
+    r.nav.removeAttribute('data-land');
+    void r.nav.offsetWidth;
+    r.nav.setAttribute('data-land', '');
     if (k === r.cur) {
-      setTimeout(() => r.nav.removeAttribute('data-settle'), 320);
+      setTimeout(() => r.nav.removeAttribute('data-settle'), 360);
       return;
     }
     // La bande est déjà calée : la page suivante ne rejoue pas son trajet.
@@ -3529,7 +3536,7 @@ function bindEvents() {
       document.documentElement.classList.add('mx-rail-settled');
       setTimeout(() => document.documentElement.classList.remove('mx-rail-settled'), 2500);
       location.hash = href;
-    }, 200);
+    }, 220);
   };
   // Numéro du rail ou flèche (clavier, balayage) : navigation rapide dans la série.
   document.addEventListener('click', (ev) => {
@@ -3555,8 +3562,8 @@ function bindEvents() {
       d.r.nav.removeAttribute('data-settle');
       try { d.groove.setPointerCapture(d.id); } catch {}
     }
-    const delta = d.axis === 'x' ? (d.r.rtl ? dx : -dx) : -dy;
-    railPaint(d.r, d.start + delta / d.r.cell);
+    const delta = d.axis === 'x' ? (d.r.rtl ? -dx : dx) : -dy;
+    railPaint(d.r, d.start + delta / d.r.cell, ev.timeStamp);
     d.trail.push([ev.timeStamp, d.r.pos]);
     if (d.trail.length > 6) d.trail.shift();
   });
@@ -3598,7 +3605,7 @@ function bindEvents() {
     const w = railWheel;
     const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1;
     const raw = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX * (w.r.rtl ? -1 : 1);
-    railPaint(w.r, w.r.pos + (raw * unit) / (w.r.cell * 1.6));
+    railPaint(w.r, w.r.pos + (raw * unit) / (w.r.cell * 1.6), ev.timeStamp);
     clearTimeout(w.timer);
     w.timer = setTimeout(() => {
       railWheel = null;

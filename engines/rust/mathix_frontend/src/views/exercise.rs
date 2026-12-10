@@ -599,12 +599,14 @@ fn series_nav_prev(st: &ExerciseState, series: &str, cur_idx: usize) -> Option<u
 /// Navigateur de série commun aux exercices d'un chapitre et aux exercices d'un
 /// thème d'examen : `hrefs` donne le lien de chaque exercice de la série.
 ///
-/// Rend `(rail, compteur)`. Le rail est un sélecteur étroit : une rainure creusée
-/// où les numéros gravés défilent sous une bille de verre noire fixe au centre.
-/// On fait défiler les exercices au doigt (glissé vertical ou horizontal), à la
-/// molette ou en touchant un numéro ; relâchée, la bande se cale et ouvre
-/// l'exercice sous la bille (assets/js/wasm-host.js). Les flèches restent dans
-/// le balisage, masquées : clavier (← →) et balayage de la feuille.
+/// Le rail est un sélecteur : une rainure creusée, à la largeur de la série
+/// (7 numéros au plus sur ordinateur, 5 sur téléphone), où les numéros gravés
+/// défilent ; la bille de verre noire marque l'exercice courant et rejoint les
+/// bords pour le premier et le dernier (jamais de vide). Chaque numéro porte son
+/// rang (`--k`) : la profondeur de champ se calcule en CSS selon sa distance à la
+/// bille. Doigt (glissé vertical ou horizontal), molette ou appui sur un numéro
+/// (assets/js/wasm-host.js). Les flèches restent dans le balisage, masquées :
+/// clavier (← →) et balayage de la feuille.
 fn render_series_nav(
     hrefs: &[String],
     cur_idx: usize,
@@ -612,10 +614,10 @@ fn render_series_nav(
     nums: &[u64],
     is_ar: bool,
     prev_idx: Option<usize>,
-) -> (String, String) {
+) -> String {
     let n = hrefs.len();
     if n == 0 {
-        return (String::new(), String::new());
+        return String::new();
     }
     let is_done = |k: usize| done_flags.get(k).copied().unwrap_or(false);
     let num_of = |k: usize| nums.get(k).copied().unwrap_or((k + 1) as u64);
@@ -650,7 +652,7 @@ fn render_series_nav(
             };
             // Un seul arrêt de tabulation (le courant) : ← → parcourent la série.
             strip.push_str(&format!(
-                r##"<a class="{cls}" href="{href}" aria-label="{ex_word} {num:02}{state}"{cur} draggable="false">{num}</a>"##,
+                r##"<a class="{cls}" href="{href}" style="--k:{k}" aria-label="{ex_word} {num:02}{state}"{cur} draggable="false">{num}</a>"##,
                 href = esc_attr(href),
                 num = num_of(k),
                 cur = if is_cur { r#" aria-current="page""# } else { r#" tabindex="-1""# },
@@ -679,29 +681,22 @@ fn render_series_nav(
         String::new()
     };
 
-    let nav_lbl = if is_ar { "التنقل في السلسلة" } else { "Navigation dans la série" };
+    // Position dans la série, dite au lecteur d'écran (pas de compteur affiché).
+    let nav_lbl = if is_ar {
+        format!("التنقل في السلسلة · {ex_word} {} من {n}", cur_idx + 1)
+    } else {
+        format!("Navigation dans la série · {ex_word} {} sur {n}", cur_idx + 1)
+    };
     // Sens du déplacement : la bille part de l'exercice quitté.
     let dir = match prev_idx {
         Some(p) if p < cur_idx => "next",
         Some(_) => "prev",
         None => "none",
     };
-    let rail = format!(
+    format!(
         r##"<nav class="exo-rail no-print" aria-label="{nav_lbl}" data-dir="{dir}" style="--n:{n};--i:{cur_idx};--from:{from}">{steps}{groove}</nav>"##,
         from = prev_idx.filter(|&p| p < n).unwrap_or(cur_idx),
-    );
-
-    let count = if n > 1 {
-        let of = if is_ar { "من" } else { "sur" };
-        format!(
-            r##"<span class="exo-count{done}" aria-label="{ex_word} {cur} {of} {n}"><b>{cur}</b><span aria-hidden="true">/{n}</span></span>"##,
-            done = if is_done(cur_idx) { " is-done" } else { "" },
-            cur = cur_idx + 1,
-        )
-    } else {
-        String::new()
-    };
-    (rail, count)
+    )
 }
 
 /// Statut du pied de feuille (exercice, épreuve) : « Validé (Correct) en 12:04. ».
@@ -988,7 +983,7 @@ pub fn render_exercise_detail(
         .iter()
         .map(|it| format!("#/eleve/{class_id}/exercices/{chapter_id}?ex={}", url_encode(it["path"].as_str().unwrap_or(""))))
         .collect();
-    let (rail_html, count_html) = render_series_nav(&hrefs, cur_idx, &done_flags, &item_nums, is_ar, prev_idx);
+    let rail_html = render_series_nav(&hrefs, cur_idx, &done_flags, &item_nums, is_ar, prev_idx);
 
     let outline = json_engine::exercise::op_exercise_outline(exercise, &json!({ "path": ex_path }));
     let diff_html = render_difficulty_stars(
@@ -1009,7 +1004,7 @@ pub fn render_exercise_detail(
     } else {
         format!("Progression de la série : {done_count}/{total} ({pct}%)")
     };
-    let top = render_exo_top(&format!("#/eleve/{}", esc_attr(class_id)), back_aria, &format!(r##"<span class="top-meta">{series_title}</span>"##), &rail_html, &count_html, is_ar);
+    let top = render_exo_top(&format!("#/eleve/{}", esc_attr(class_id)), back_aria, &format!(r##"<span class="top-meta">{series_title}</span>"##), &rail_html, "", is_ar);
     render_exo_page(&render_exo_progress_bar(pct, &prog_lbl), &top, st, store, is_dark, "", &format!("{sheet_html}{foot_html}"))
 }
 
@@ -1274,9 +1269,9 @@ mod tests {
         );
         assert!(l < bnav && bnav < cnt && cnt < sheet, "navigator sits in the top bar, between title and actions");
         assert!(html.contains(r##"<a class="ib" href="#/eleve/2eme-bac-sc-math""##), "expected unified .ib back button");
-        // Compteur « 03 / 03 » dans le bloc de droite, après le rail.
-        assert!(html.contains(r#"<b>3</b><span aria-hidden="true">/3</span>"#), "{html}");
-        assert!(html.find("exo-count").unwrap() > bnav, "counter on the right");
+        // Pas de compteur affiché : la position est dite au lecteur d'écran.
+        assert!(!html.contains("exo-count"), "no visible n/N counter");
+        assert!(html.contains("Navigation dans la série · Exercice 3 sur 3"), "{html}");
         // Dernier exercice, rien de validé : le numéro du premier non validé est signalé.
         assert!(html.contains(r##"<a class="exo-rail__num is-next" href="#/eleve/2eme-bac-sc-math/exercices/limites?ex=data%2Fc%2Fch%2Fex1.json""##), "{html}");
         assert!(html.contains(r#"<a class="exo-rail__num is-cur""#));
@@ -1346,7 +1341,7 @@ mod tests {
         );
         assert!(!html.contains("exo-pop-item is-locked"));
         // L'exercice 1 est validé : la pastille du prochain non validé est signalée.
-        assert!(html.contains(r##"<a class="exo-rail__num is-near is-next" href="#/eleve/c/exercices/ch?ex=p2.json" aria-label="Exercice 02 · à faire ensuite""##), "{html}");
+        assert!(html.contains(r##"<a class="exo-rail__num is-near is-next" href="#/eleve/c/exercices/ch?ex=p2.json" style="--k:1" aria-label="Exercice 02 · à faire ensuite""##), "{html}");
     }
 
     #[test]
@@ -1355,37 +1350,36 @@ mod tests {
         let nums = [1u64, 2, 3];
 
         // Exercice 1 validé, 2 déjà validé, 3 à faire : le numéro 3 est signalé.
-        let (rail, count) = render_series_nav(&all, 0, &[true, true, false], &nums, false, None);
-        assert!(rail.contains(r##"<a class="exo-rail__num is-cur is-done" href="#/eleve/c/exercices/ch?ex=p1.json" aria-label="Exercice 01 · validé" aria-current="page" draggable="false">1</a>"##), "{rail}");
+        let rail = render_series_nav(&all, 0, &[true, true, false], &nums, false, None);
+        assert!(rail.contains(r##"<a class="exo-rail__num is-cur is-done" href="#/eleve/c/exercices/ch?ex=p1.json" style="--k:0" aria-label="Exercice 01 · validé" aria-current="page" draggable="false">1</a>"##), "{rail}");
         assert!(rail.contains(r#"exo-rail__view"><div class="exo-rail__strip">"#) && rail.matches(r#"tabindex="-1" draggable"#).count() == 2, "{rail}");
         assert!(rail.contains(r##"<a class="exo-rail__num is-next" href="#/eleve/c/exercices/ch?ex=p3.json""##), "{rail}");
         assert!(rail.contains(r#"style="--n:3;--i:0;--from:0""#), "{rail}");
-        assert!(count.contains("<b>1</b>") && count.contains("/3</span>") && count.contains("is-done"), "{count}");
         assert!(!rail.contains("<svg"));
         // Premier exercice : seule la flèche suivante (clavier, balayage).
         assert!(!rail.contains(r#"data-swipe="prev""#), "{rail}");
         assert!(rail.contains(r##"<a class="exo-rail__step" href="#/eleve/c/exercices/ch?ex=p2.json" aria-label="Suivant · Exercice 02" data-swipe="next" tabindex="-1"></a>"##), "{rail}");
 
         // Non validé, avec un suivant : aucune suggestion ; voisins éclairés.
-        let (rail, _) = render_series_nav(&all, 1, &[false, false, false], &nums, false, None);
+        let rail = render_series_nav(&all, 1, &[false, false, false], &nums, false, None);
         assert!(!rail.contains("is-next"), "{rail}");
         assert_eq!(rail.matches("is-near").count(), 2, "{rail}");
 
         // Tout validé : aucune suggestion ; libellés arabes.
-        let (rail, _) = render_series_nav(&all, 2, &[true, true, true], &nums, true, None);
+        let rail = render_series_nav(&all, 2, &[true, true, true], &nums, true, None);
         assert!(!rail.contains("is-next") && rail.contains("منجز"));
         assert!(rail.contains(r#"data-swipe="prev""#) && !rail.contains(r#"data-swipe="next""#), "last exercise: only a way back");
 
         // Série vide : rien.
-        assert_eq!(render_series_nav(&[], 0, &[], &[], false, None), (String::new(), String::new()));
+        assert!(render_series_nav(&[], 0, &[], &[], false, None).is_empty());
         // Série longue : tous les numéros sont dans la bande (elle défile).
         let long: Vec<String> = (0..36).map(|k| format!("#/x{k}")).collect();
-        let (rail, count) = render_series_nav(&long, 14, &[false; 36], &[], false, Some(2));
+        let rail = render_series_nav(&long, 14, &[false; 36], &[], false, Some(2));
         assert_eq!(rail.matches(r#"class="exo-rail__num"#).count(), 36, "{rail}");
-        assert!(rail.contains("--n:36;--i:14;--from:2") && count.contains("<b>15</b>"), "{rail}");
+        assert!(rail.contains("--n:36;--i:14;--from:2") && rail.contains("Exercice 15 sur 36") && rail.contains(r#"style="--k:35""#), "{rail}");
 
         // La bille part de l'exercice quitté.
-        let (rail, _) = render_series_nav(&all, 2, &[false; 3], &nums, false, Some(0));
+        let rail = render_series_nav(&all, 2, &[false; 3], &nums, false, Some(0));
         assert!(rail.contains(r#"data-dir="next""#) && rail.contains("--i:2;--from:0"), "{rail}");
         let st = ExerciseState::default();
         assert_eq!(series_nav_prev(&st, "c/ch", 0), None, "first opening: still");
