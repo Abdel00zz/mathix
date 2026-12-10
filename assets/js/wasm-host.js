@@ -48,6 +48,11 @@ let timerId = null;
 let ignoreHash = false;
 let audioCtx = null;
 let mountSeq = 0;
+// Passage d'un exercice à l'autre dans une série (rail, ← →, balayage) : l'écran
+// d'attente intermédiaire ne garde pas sa durée minimale, il s'efface dès que
+// l'exercice est prêt.
+let quickNavAt = -1e9;
+const markQuickNav = () => { quickNavAt = performance.now(); };
 let activeVT = null;
 let activeSheetHash = '';
 let revealedBlanksSet = new Set();
@@ -2233,13 +2238,19 @@ function runEffects(effects) {
         const seq = ++mountSeq;
         const navKind = e.navKind || e.transition || 'none';
         const navDir = e.navDir || '';
+        // Série d'exercices : l'écran d'attente intermédiaire n'est pas monté ;
+        // l'exercice affiché reste en place jusqu'à l'arrivée du suivant.
+        if (performance.now() - quickNavAt < 6000 && document.querySelector('#exo .exo-rail')
+          && (e.html || '').includes('class="mx-loader') && !(e.html || '').includes('exo-sheet')) break;
         // Une navigation de l'élève ouvre les voiles encore retenus ; la page qui
         // remplace un écran d'attente (navKind « none ») le laisse finir sa durée.
         if (navKind !== 'none') flushHeldLoaders();
         const apply = () => {
           if (seq !== mountSeq) return;
           target.hidden = false;
-          releaseLoader(target, { hold: navKind === 'none' });
+          const quick = performance.now() - quickNavAt < 6000;
+          if (navKind === 'none') quickNavAt = -1e9;
+          releaseLoader(target, { hold: navKind === 'none' && !quick });
           target.innerHTML = e.html || '';
           hydrateMath(target);
           syncLessonScrollUI();
@@ -2251,7 +2262,10 @@ function runEffects(effects) {
           delete document.documentElement.dataset.navKind;
           delete document.documentElement.dataset.navDir;
         };
-        if (!document.hidden && navKind !== 'none' && typeof document.startViewTransition === 'function') {
+        // Série d'exercices : la bande du rail porte le mouvement ; pas de transition
+        // de page, qui capterait le geste suivant pendant son animation.
+        const quickSeries = performance.now() - quickNavAt < 6000;
+        if (!document.hidden && navKind !== 'none' && !quickSeries && typeof document.startViewTransition === 'function') {
           if (activeVT) {
             try { activeVT.skipTransition(); } catch {}
           }
@@ -3467,65 +3481,130 @@ function bindEvents() {
     if (link instanceof HTMLElement) link.click();
   }, { passive: true });
 
-  // Rail de série : la bille se glisse au doigt ou à la souris le long de la rainure ;
-  // relâchée, elle ouvre l'exercice sous elle. Un simple appui reste un lien.
+  // Rail de série (sélecteur) : les numéros défilent sous la bille, fixe au centre.
+  // Doigt : glissé vertical (vers le haut = exercices suivants) ou horizontal ;
+  // souris : glissé ou molette. Relâchée, la bande se cale (avec l'élan du geste)
+  // et ouvre l'exercice sous la bille. Un simple appui sur un numéro reste un lien.
   let railDrag = null;
-  const railIndexAt = (groove, x, n) => {
-    const r = groove.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(groove).paddingInlineStart) || 0;
-    let t = (x - r.left - pad) / Math.max(1, r.width - 2 * pad);
-    if (getComputedStyle(groove).direction === 'rtl') t = 1 - t;
-    return Math.max(0, Math.min(n - 1, Math.floor(t * n)));
+  let railWheel = null;
+  const railOf = (groove) => {
+    const nav = groove.closest('.exo-rail');
+    const nums = [...groove.querySelectorAll('.exo-rail__num')];
+    const ballNum = groove.querySelector('.exo-rail__ball-num');
+    if (!nav || !nums.length || !ballNum) return null;
+    const cur = Math.max(0, nums.findIndex((a) => a.classList.contains('is-cur')));
+    const cell = nums[0].getBoundingClientRect().width || 32;
+    const rtl = getComputedStyle(nav).direction === 'rtl';
+    return { nav, nums, ballNum, cur, cell, rtl, pos: cur, live: -1 };
   };
-  const railEnd = (go) => {
-    const d = railDrag;
-    railDrag = null;
-    if (!d || !d.moved) return;
-    const target = d.nums[d.i];
-    d.nav.removeAttribute('data-drag');
-    d.nums.forEach((a) => a.classList.remove('is-hover'));
-    // Le clic qui suit le relâchement ne doit pas ouvrir le numéro de départ.
-    document.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, { capture: true, once: true });
-    if (go && d.i !== d.start && target instanceof HTMLAnchorElement) {
-      // La bille est déjà arrivée : la page suivante ne rejoue pas son trajet.
+  const railPaint = (r, pos) => {
+    const n = r.nums.length;
+    r.pos = Math.max(-0.45, Math.min(n - 0.55, pos));
+    r.nav.style.setProperty('--pos', r.pos.toFixed(3));
+    const k = Math.max(0, Math.min(n - 1, Math.round(r.pos)));
+    if (k === r.live) return;
+    for (const j of [r.live - 1, r.live, r.live + 1]) r.nums[j]?.classList.remove('is-live', 'is-live-near');
+    r.live = k;
+    r.nums[k].classList.add('is-live');
+    r.nums[k - 1]?.classList.add('is-live-near');
+    r.nums[k + 1]?.classList.add('is-live-near');
+    r.ballNum.textContent = r.nums[k].textContent || '';
+    navigator.vibrate?.(3);
+  };
+  const railSettle = (r, momentum = 0) => {
+    const n = r.nums.length;
+    const k = Math.max(0, Math.min(n - 1, Math.round(r.pos + momentum)));
+    r.nav.removeAttribute('data-drag');
+    r.nav.setAttribute('data-settle', '');
+    r.nav.setAttribute('data-moved', '');
+    railPaint(r, k);
+    if (k === r.cur) {
+      setTimeout(() => r.nav.removeAttribute('data-settle'), 320);
+      return;
+    }
+    // La bande est déjà calée : la page suivante ne rejoue pas son trajet.
+    const href = r.nums[k].getAttribute('href') || '';
+    markQuickNav();
+    setTimeout(() => {
       document.documentElement.classList.add('mx-rail-settled');
       setTimeout(() => document.documentElement.classList.remove('mx-rail-settled'), 2500);
-      location.hash = target.getAttribute('href') || '';
-    } else {
-      d.nav.style.setProperty('--i', String(d.start));
-      d.ballNum.textContent = d.nums[d.start]?.textContent || '';
-    }
+      location.hash = href;
+    }, 200);
   };
+  // Numéro du rail ou flèche (clavier, balayage) : navigation rapide dans la série.
+  document.addEventListener('click', (ev) => {
+    if (ev.target instanceof Element && ev.target.closest('#exo .exo-rail a[href]')) markQuickNav();
+  }, true);
   document.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0 || !(ev.target instanceof Element)) return;
+    if (!ev.isPrimary || ev.button !== 0 || !(ev.target instanceof Element)) return;
     const groove = ev.target.closest('#exo .exo-rail__groove');
-    const nav = groove?.closest('.exo-rail');
-    const ballNum = groove?.querySelector('.exo-rail__ball-num');
-    if (!groove || !nav || !ballNum) return;
-    const nums = [...groove.querySelectorAll('.exo-rail__num')];
-    const start = Math.max(0, nums.findIndex((a) => a.classList.contains('is-cur')));
-    railDrag = { groove, nav, ballNum, nums, start, i: start, x: ev.clientX, id: ev.pointerId, moved: false };
+    const r = groove && railOf(groove);
+    if (!r) return;
+    railDrag = { r, groove, id: ev.pointerId, x: ev.clientX, y: ev.clientY, axis: '', start: r.cur, trail: [] };
   });
   document.addEventListener('pointermove', (ev) => {
     const d = railDrag;
     if (!d || ev.pointerId !== d.id) return;
-    if (!d.moved) {
-      if (Math.abs(ev.clientX - d.x) < 6) return;
-      d.moved = true;
-      d.nav.setAttribute('data-drag', '');
+    const dx = ev.clientX - d.x;
+    const dy = ev.clientY - d.y;
+    if (!d.axis) {
+      if (Math.hypot(dx, dy) < 6) return;
+      // Axe verrouillé au premier mouvement franc ; le vertical n'existe qu'au doigt.
+      d.axis = ev.pointerType === 'mouse' || Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      d.r.nav.setAttribute('data-drag', '');
+      d.r.nav.removeAttribute('data-settle');
       try { d.groove.setPointerCapture(d.id); } catch {}
     }
-    const i = railIndexAt(d.groove, ev.clientX, d.nums.length);
-    if (i === d.i) return;
-    d.nums[d.i]?.classList.remove('is-hover');
-    d.i = i;
-    d.nums[i].classList.add('is-hover');
-    d.nav.style.setProperty('--i', String(i));
-    d.ballNum.textContent = d.nums[i].textContent || '';
-    navigator.vibrate?.(4);
+    const delta = d.axis === 'x' ? (d.r.rtl ? dx : -dx) : -dy;
+    railPaint(d.r, d.start + delta / d.r.cell);
+    d.trail.push([ev.timeStamp, d.r.pos]);
+    if (d.trail.length > 6) d.trail.shift();
   });
-  document.addEventListener('pointerup', (ev) => { if (railDrag && ev.pointerId === railDrag.id) railEnd(true); });
-  document.addEventListener('pointercancel', (ev) => { if (railDrag && ev.pointerId === railDrag.id) railEnd(false); });
+  const railRelease = (ev, cancel) => {
+    const d = railDrag;
+    if (!d || ev.pointerId !== d.id) return;
+    railDrag = null;
+    if (!d.axis) return;
+    // Le clic qui suit le relâchement ne doit pas ouvrir le numéro de départ.
+    const stopClick = (e) => { e.preventDefault(); e.stopPropagation(); };
+    document.addEventListener('click', stopClick, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', stopClick, { capture: true }), 400);
+    if (cancel) {
+      railPaint(d.r, d.start);
+      railSettle(d.r);
+      return;
+    }
+    // Élan : vitesse des 100 dernières ms (numéros par ms), projetée sur 110 ms,
+    // seulement si le doigt bougeait encore au relâcher ; deux crans au plus.
+    const recent = d.trail.filter(([t]) => ev.timeStamp - t < 100);
+    const [t0, p0] = recent[0] || [0, 0];
+    const [t1, p1] = recent[recent.length - 1] || [0, 0];
+    const v = recent.length > 1 && t1 > t0 && ev.timeStamp - t1 < 50 ? (p1 - p0) / Math.max(16, t1 - t0) : 0;
+    railSettle(d.r, Math.max(-2, Math.min(2, v * 110)));
+  };
+  document.addEventListener('pointerup', (ev) => railRelease(ev, false));
+  document.addEventListener('pointercancel', (ev) => railRelease(ev, true));
+  document.addEventListener('wheel', (ev) => {
+    if (!(ev.target instanceof Element)) return;
+    const groove = ev.target.closest('#exo .exo-rail__groove');
+    if (!groove) return;
+    ev.preventDefault();
+    if (!railWheel || railWheel.groove !== groove) {
+      const r = railOf(groove);
+      if (!r) return;
+      railWheel = { groove, r, timer: 0 };
+      r.nav.setAttribute('data-drag', '');
+    }
+    const w = railWheel;
+    const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1;
+    const raw = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX * (w.r.rtl ? -1 : 1);
+    railPaint(w.r, w.r.pos + (raw * unit) / (w.r.cell * 1.6));
+    clearTimeout(w.timer);
+    w.timer = setTimeout(() => {
+      railWheel = null;
+      railSettle(w.r);
+    }, 170);
+  }, { passive: false });
 
   document.addEventListener('focusin', (ev) => {
     const el = ev.target;

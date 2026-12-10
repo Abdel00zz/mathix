@@ -4329,339 +4329,220 @@ body[data-v="quiz"] {
 }
 :root[dir="rtl"] .ico-back { scale: -1 1; }
 
-/* ── v30 : barre de verre, rail gravé, bille d'obsidienne ────────────────────
-   Trois blocs flottants sur une barre transparente (les vides laissent passer le
-   clic) : retour à gauche, rail au centre, compteur + options à droite.
-   Ordinateur (≥ 640 px) : une ligne, rail centré sur la page. Téléphone : deux
-   lignes, le rail prend toute la largeur pour glisser au doigt.
-   · Capsules de verre dépoli : translucide 88 %, flou 18 px, filet blanc d'un
-     pixel, ombre douce et reflet intérieur haut.
-   · Rail : rainure mate creusée (ombres internes sombres en haut, reflets blancs
-     en bas et en halo) ; numéros en Cormorant Garamond gravés en creux.
-   · Bille : sphère noire (cœur graphite → noir → bord nuit), deux reflets
-     spéculaires, halo portée ; elle glisse depuis l'exercice quitté sur un
-     ressort et s'étire pendant le trajet. Le numéro courant est blanc, dans la
-     bille ; ses deux voisins s'éclairent. */
-@media screen {
-  #exo#exo {
-    --glass-bg: light-dark(rgba(244, 245, 248, 0.88), rgba(30, 33, 42, 0.78));
-    --glass-line: light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.09));
-    --glass-shadow:
-      0 8px 22px -6px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.45)),
-      inset 0 1px 1px light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.06));
-    --hd-ink: light-dark(#1e2433, #e6e8ee);
-    --hd-ink-2: light-dark(#647087, #9aa3b5);
-    --pill-h: 42px;
-    --groove-h: 3.35rem;
-    --ball: 2.4rem;
-    --rail-pad: 0.45rem;
-    --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
-  }
+/* ── v31 : sélecteur de série (rail gravé, bille d'obsidienne) ──────────────
+   Barre, bouton retour, chrono et menu gardent leur style ; le rail est un
+   sélecteur étroit aligné sur eux, au centre de la barre (une seule ligne, aussi
+   sur téléphone) : 7 numéros visibles sur ordinateur, 5 sur téléphone.
+   · Rainure mate creusée (ombres internes sombres en haut, reflets blancs en bas).
+   · Numéros en Cormorant Garamond gravés en creux ; ils défilent sous la bille,
+     fixe au centre, et s'estompent vers les bords.
+   · Bille de verre noire : cœur graphite → noir → bord nuit, deux reflets, halo.
+   · À l'ouverture d'un exercice voisin, la bande glisse depuis l'exercice quitté
+     sur un ressort ; la bille s'écrase légèrement à l'arrivée.
+   · Glissé vertical ou horizontal au doigt, molette, ou appui sur un numéro
+     (wasm-host.js) : relâchée, la bande se cale et ouvre l'exercice. */
+#exo .exo-rail {
+  --cell: 2.15rem;
+  --vis: 7;
+  --ball: 1.85rem;
+  --groove-h: 2.2rem;
+  --dir: 1;
+  --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  grid-column: 2;
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+}
+:root[dir="rtl"] #exo .exo-rail { --dir: -1; }
+#exo .exo-rail__step { display: none; }
 
-  #exo#exo .top,
-  #exo#exo .top.is-scrolled {
-    grid-template-columns: 1fr minmax(0, max-content) 1fr;
-    column-gap: 14px;
-    max-width: min(calc(100% - 1.5rem), 1024px);
-    height: auto;
-    min-height: 0;
-    margin: 0 auto 10px;
-    padding: 10px 0 6px;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    pointer-events: none;
-  }
-  #exo#exo .top > *,
-  #exo#exo .top .exo-top-l > * { pointer-events: auto; }
-  #exo#exo .top .exo-top-l { pointer-events: none; }
+#exo .exo-rail__groove {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--vis) * var(--cell) + 0.5rem);
+  max-width: 100%;
+  height: var(--groove-h);
+  border-radius: 999px;
+  background: light-dark(#efeff1, #17191f);
+  box-shadow:
+    inset 0 2px 4px light-dark(rgba(15, 23, 42, 0.22), rgba(0, 0, 0, 0.7)),
+    inset 0 1px 1px light-dark(rgba(15, 23, 42, 0.16), rgba(0, 0, 0, 0.6)),
+    inset 0 6px 10px -6px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.5)),
+    inset 0 -1.5px 2px light-dark(#ffffff, rgba(255, 255, 255, 0.05)),
+    inset 0 -4px 8px -4px light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.03)),
+    0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.06));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+#exo .exo-rail[data-drag] .exo-rail__groove { cursor: grabbing; }
 
-  /* Capsules de verre : retour, compteur, options. */
-  #exo#exo .top :is(.exo-back, #exo-menu-btn),
-  #exo#exo .top .exo-count {
-    box-sizing: border-box;
-    height: var(--pill-h);
-    border: 1px solid var(--glass-line);
-    border-radius: 999px;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(18px) saturate(1.15);
-    backdrop-filter: blur(18px) saturate(1.15);
-    box-shadow: var(--glass-shadow);
-    color: var(--hd-ink);
-  }
-  #exo#exo .top #exo-menu-btn { width: var(--pill-h); }
-  #exo#exo .top :is(.exo-back, #exo-menu-btn):hover:not(:disabled) {
-    background: light-dark(rgba(255, 255, 255, 0.96), rgba(40, 44, 55, 0.86));
-    color: var(--hd-ink);
-  }
-  #exo#exo .top :is(.exo-back, #exo-menu-btn):focus-visible { outline: 2px solid var(--hd-ink); outline-offset: 2px; }
+/* Fenêtre : la bande est découpée (overflow: clip, jamais défilée par le focus)
+   et s'estompe vers les bords, les numéros « apparaissent » en passant. */
+#exo .exo-rail__view {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+}
+#exo .exo-rail__strip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--cell) / 2);
+  display: flex;
+  transform: translateX(calc(var(--dir) * -1 * var(--pos, var(--i)) * var(--cell)));
+  will-change: transform;
+}
+#exo .exo-rail[data-settle] .exo-rail__strip { transition: transform 300ms var(--spring); }
 
-  /* Retour détaché : la flèche glisse de 3 px et « Retour » se déploie (souris). */
-  #exo#exo .top .exo-back {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    min-width: var(--pill-h);
-    padding: 0 12px;
-    gap: 0;
-    text-decoration: none;
-  }
-  #exo#exo .top .exo-back svg { flex: none; transition: transform 220ms var(--spring); }
-  #exo#exo .top .exo-back__lbl {
-    max-width: 0;
-    overflow: hidden;
-    opacity: 0;
-    white-space: nowrap;
-    font: 600 13px/1 var(--sans);
-    transition: max-width 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, margin 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @media (hover: hover) {
-    #exo#exo .top .exo-back:hover svg { transform: translateX(-3px); }
-    :root[dir="rtl"] #exo#exo .top .exo-back:hover svg { transform: scaleX(-1) translateX(-3px); }
-    #exo#exo .top .exo-back:hover .exo-back__lbl { max-width: 6rem; opacity: 1; margin-inline-start: 6px; }
-  }
+/* Numéros gravés en creux (dégradé d'encre + reflet blanc dessous). */
+#exo .exo-rail__num {
+  position: relative;
+  flex: none;
+  width: var(--cell);
+  display: grid;
+  place-items: center;
+  font: 700 1.08rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-decoration: none;
+  background: linear-gradient(180deg, light-dark(#111827, #c3c9d5), light-dark(#4b5563, #7b8496));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.07)));
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+  transition: transform 260ms var(--spring), opacity 160ms ease;
+}
+#exo .exo-rail__num.is-near { transform: scale(1.1); }
+#exo .exo-rail__num.is-cur { opacity: 0; }
+#exo .exo-rail__num:hover:not(.is-cur) { background-image: linear-gradient(180deg, light-dark(#000, #fff), light-dark(#1f2937, #c3c9d5)); }
+#exo .exo-rail__num:focus-visible { outline: none; }
+#exo .exo-rail:has(.exo-rail__num:focus-visible) .exo-rail__ball { box-shadow: var(--ball-shadow), 0 0 0 2px var(--bg, #fff), 0 0 0 4px light-dark(#18181b, #e6e8ee); }
+/* Validé : point menthe sous le numéro ; prochain à faire : anneau. */
+#exo .exo-rail__num:is(.is-done, .is-next)::after {
+  content: "";
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  width: 3.5px;
+  height: 3.5px;
+  margin-left: -1.75px;
+  border-radius: 50%;
+  background: var(--pl-mint-ink, #0f766e);
+}
+#exo .exo-rail__num.is-next:not(.is-done)::after { background: none; box-shadow: inset 0 0 0 1px var(--muted); width: 4.5px; height: 4.5px; margin-left: -2.25px; }
 
-  /* Compteur « 06 | 12 ». */
-  #exo#exo .top .exo-count {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 15px;
-    font: 600 13.5px/1 var(--sans);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-  }
-  #exo#exo .top .exo-count b { font-weight: 700; color: var(--hd-ink); }
-  #exo#exo .top .exo-count i { width: 1px; height: 14px; background: light-dark(rgba(30, 36, 51, 0.16), rgba(255, 255, 255, 0.16)); }
-  #exo#exo .top .exo-count span { color: var(--hd-ink-2); }
-  #exo#exo .top .exo-count.is-done b { color: var(--pl-mint-ink, #0f766e); }
-  #exo#exo .top .cnt { gap: 8px; }
+/* Pendant le défilement : le numéro sous la bille s'efface, ses voisins s'éclairent. */
+#exo .exo-rail:is([data-drag], [data-settle]) .exo-rail__num { transform: none; opacity: 1; }
+#exo .exo-rail:is([data-drag], [data-settle]) .exo-rail__num.is-live { opacity: 0; }
+#exo .exo-rail:is([data-drag], [data-settle]) .exo-rail__num.is-live-near { transform: scale(1.1); }
 
-  /* Chrono d'épreuve : même capsule, anneau à l'encre d'obsidienne. */
-  #exo#exo .top .exo-top-chrono {
-    --tc: light-dark(#18181b, #e6e8ee);
-    box-sizing: border-box;
-    height: var(--pill-h);
-    margin: 0;
-    padding: 0 15px 0 12px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(18px) saturate(1.15);
-    backdrop-filter: blur(18px) saturate(1.15);
-    box-shadow: var(--glass-shadow);
-    color: var(--hd-ink);
-  }
+/* Bille d'obsidienne, fixe au centre. */
+#exo .exo-rail__ball {
+  --ball-shadow:
+    0 6px 12px -4px rgba(24, 24, 27, 0.38),
+    0 2px 4px rgba(11, 18, 38, 0.3),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    0 0 0 1px light-dark(rgba(11, 18, 38, 0.1), rgba(255, 255, 255, 0.14));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--ball);
+  height: var(--ball);
+  margin: calc(var(--ball) / -2) 0 0 calc(var(--ball) / -2);
+  border-radius: 50%;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 42%),
+    radial-gradient(circle at 66% 30%, #52525b 0%, #18181b 58%, #0b1226 100%);
+  box-shadow: var(--ball-shadow);
+  pointer-events: none;
+  isolation: isolate;
+}
+#exo .exo-rail__ball::before,
+#exo .exo-rail__ball::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: rotate(28deg);
+}
+#exo .exo-rail__ball::before {
+  top: 11%;
+  right: 17%;
+  width: 36%;
+  height: 26%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+  filter: blur(0.8px);
+  mix-blend-mode: screen;
+}
+#exo .exo-rail__ball::after {
+  bottom: 9%;
+  left: 17%;
+  width: 30%;
+  height: 18%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  filter: blur(1.2px);
+  mix-blend-mode: overlay;
+}
+#exo .exo-rail__ball-num {
+  position: relative;
+  z-index: 1;
+  color: #f8fafc;
+  font: 700 1.02rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
 
-  /* Rail : rainure creusée. */
-  #exo#exo .top > .exo-rail {
-    grid-column: 2;
-    justify-self: center;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-  #exo .exo-rail__step { display: none; }
-  #exo .exo-rail__groove {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    box-sizing: border-box;
-    height: var(--groove-h);
-    padding-inline: var(--rail-pad);
-    border-radius: 2rem;
-    background: light-dark(#efeff1, #17191f);
-    box-shadow:
-      inset 0 3px 6px light-dark(rgba(15, 23, 42, 0.22), rgba(0, 0, 0, 0.7)),
-      inset 0 1px 2px light-dark(rgba(15, 23, 42, 0.18), rgba(0, 0, 0, 0.6)),
-      inset 0 8px 14px -8px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.5)),
-      inset 0 -2px 3px light-dark(#ffffff, rgba(255, 255, 255, 0.05)),
-      inset 0 -6px 10px -6px light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.03)),
-      0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.06)),
-      0 0 0 4px light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.02));
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-    cursor: grab;
-  }
-  #exo .exo-rail[data-drag] .exo-rail__groove { cursor: grabbing; }
-  /* Série plus longue que la fenêtre : les numéros s'estompent vers le bord. */
-  #exo .exo-rail__groove.has-more-start .exo-rail__num:nth-of-type(1) { opacity: 0.35; }
-  #exo .exo-rail__groove.has-more-start .exo-rail__num:nth-of-type(2) { opacity: 0.7; }
-  #exo .exo-rail__groove.has-more-end .exo-rail__num:nth-last-of-type(1) { opacity: 0.35; }
-  #exo .exo-rail__groove.has-more-end .exo-rail__num:nth-last-of-type(2) { opacity: 0.7; }
+/* Arrivée : la bande glisse depuis l'exercice quitté ; la bille s'écrase. */
+@keyframes exoStripTravel {
+  from { transform: translateX(calc(var(--dir) * -1 * var(--from) * var(--cell))); }
+}
+@keyframes exoBallLand {
+  0%, 100% { transform: none; }
+  45% { transform: scale(1.12, 0.9); }
+  75% { transform: scale(0.97, 1.03); }
+}
+@keyframes exoNumIn { from { opacity: 0; transform: scale(0.6); } }
+#exo .exo-rail:not([data-dir="none"]) .exo-rail__strip { animation: exoStripTravel 620ms var(--spring) both; }
+#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball { animation: exoBallLand 520ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball-num { animation: exoNumIn 320ms 200ms var(--spring) both; }
+#exo .exo-rail:is([data-drag], [data-settle], [data-moved]) :is(.exo-rail__strip, .exo-rail__ball, .exo-rail__ball-num),
+:root.mx-rail-settled #exo .exo-rail :is(.exo-rail__strip, .exo-rail__ball, .exo-rail__ball-num) { animation: none; }
+#exo .exo-rail[data-drag] .exo-rail__strip { transition: none; }
 
-  /* Numéros gravés en creux (dégradé d'encre + reflet blanc dessous). */
-  #exo .exo-rail__num {
-    position: relative;
-    flex: 1 1 auto;
-    width: 2.9rem;
-    min-width: 0;
-    display: grid;
-    place-items: center;
-    font: 700 1.2rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
-    font-variant-numeric: tabular-nums lining-nums;
-    text-decoration: none;
-    background: linear-gradient(180deg, light-dark(#111827, #c3c9d5), light-dark(#4b5563, #7b8496));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.07))) drop-shadow(0 -0.5px 0 light-dark(rgba(15, 23, 42, 0.18), rgba(0, 0, 0, 0.6)));
-    -webkit-tap-highlight-color: transparent;
-    -webkit-user-drag: none;
-    transition: transform 320ms var(--spring), opacity 200ms ease;
-  }
-  #exo .exo-rail__num.is-near { transform: scale(1.1); }
-  #exo .exo-rail__num.is-cur { opacity: 0; }
-  #exo .exo-rail__num:hover:not(.is-cur) { background-image: linear-gradient(180deg, light-dark(#000, #fff), light-dark(#1f2937, #c3c9d5)); }
-  #exo .exo-rail__num:focus-visible { outline: 2px solid var(--hd-ink); outline-offset: -6px; border-radius: 12px; }
-  /* Validé : point menthe sous le numéro ; à faire ensuite : anneau. */
-  #exo .exo-rail__num:is(.is-done, .is-next)::after {
-    content: "";
-    position: absolute;
-    bottom: 18%;
-    left: 50%;
-    width: 4px;
-    height: 4px;
-    margin-left: -2px;
-    border-radius: 50%;
-    background: var(--pl-mint-ink, #0f766e);
-  }
-  #exo .exo-rail__num.is-next:not(.is-done)::after { background: none; box-shadow: inset 0 0 0 1.2px var(--hd-ink-2); width: 5px; height: 5px; margin-left: -2.5px; }
+@media (prefers-reduced-motion: reduce) {
+  #exo .exo-rail :is(.exo-rail__strip, .exo-rail__ball, .exo-rail__ball-num) { animation: none !important; }
+  #exo .exo-rail[data-settle] .exo-rail__strip,
+  #exo .exo-rail__num { transition: none; }
+}
 
-  /* Bille d'obsidienne. */
-  #exo .exo-rail__ball {
-    --pos: calc(var(--rail-pad) + (100% - 2 * var(--rail-pad)) * (var(--i) + 0.5) / var(--n));
-    position: absolute;
-    top: 50%;
-    inset-inline-start: var(--pos);
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: var(--ball);
-    height: var(--ball);
-    margin-top: calc(var(--ball) / -2);
-    margin-inline-start: calc(var(--ball) / -2);
-    border-radius: 50%;
-    background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 42%),
-      radial-gradient(circle at 66% 30%, #52525b 0%, #18181b 58%, #0b1226 100%);
-    box-shadow:
-      0 10px 18px -6px rgba(24, 24, 27, 0.38),
-      0 3px 6px rgba(11, 18, 38, 0.32),
-      -2px 6px 10px -4px rgba(24, 24, 27, 0.22),
-      inset 0 -3px 6px rgba(0, 0, 0, 0.5),
-      inset 0 1px 1px rgba(255, 255, 255, 0.22),
-      0 0 0 1px light-dark(rgba(11, 18, 38, 0.12), rgba(255, 255, 255, 0.14));
-    pointer-events: none;
-    isolation: isolate;
-  }
-  #exo .exo-rail__ball::before,
-  #exo .exo-rail__ball::after {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    mix-blend-mode: overlay;
-  }
-  #exo .exo-rail__ball::before {
-    top: 11%;
-    right: 17%;
-    width: 36%;
-    height: 26%;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
-    filter: blur(1px);
-    mix-blend-mode: screen;
-    transform: rotate(28deg);
-  }
-  #exo .exo-rail__ball::after {
-    bottom: 9%;
-    left: 17%;
-    width: 30%;
-    height: 18%;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-    filter: blur(1.5px);
-    transform: rotate(28deg);
-  }
-  #exo .exo-rail__ball-num {
-    position: relative;
-    z-index: 1;
-    color: #f8fafc;
-    font: 700 1.2rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
-    font-variant-numeric: tabular-nums lining-nums;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55), 0 0 8px rgba(248, 250, 252, 0.18);
-  }
+/* Compteur n/N à droite, dans la voix de la barre. */
+#exo .top .exo-count {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 0 0.2rem;
+  color: var(--muted);
+  font: 600 12.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+#exo .top .exo-count b { font-weight: 600; color: var(--ink); }
+#exo .top .exo-count span { margin-inline-start: 0.08em; font-weight: 500; }
+#exo .top .exo-count.is-done b { color: var(--pl-mint-ink, var(--ok)); }
 
-  /* Trajet : depuis l'exercice quitté, sur un ressort, en s'étirant. */
-  @keyframes exoBallTravel {
-    from { inset-inline-start: calc(var(--rail-pad) + (100% - 2 * var(--rail-pad)) * (var(--from) + 0.5) / var(--n)); }
-  }
-  @keyframes exoBallStretch {
-    0%, 100% { transform: none; }
-    35% { transform: scale(1.14, 0.9); }
-    70% { transform: scale(0.97, 1.03); }
-  }
-  @keyframes exoNumIn { from { opacity: 0; transform: scale(0.6); } }
-  #exo .exo-rail:not([data-dir="none"]) .exo-rail__ball {
-    animation: exoBallTravel 640ms var(--spring) both, exoBallStretch 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  #exo .exo-rail:not([data-dir="none"]) .exo-rail__ball-num { animation: exoNumIn 360ms 220ms var(--spring) both; }
-  :root.mx-rail-settled #exo .exo-rail .exo-rail__ball,
-  :root.mx-rail-settled #exo .exo-rail .exo-rail__ball-num { animation: none; }
-  /* Glissé au doigt : la bille suit sans ressort. */
-  #exo .exo-rail[data-drag] .exo-rail__ball { animation: none; transition: none; }
-  #exo .exo-rail[data-drag] .exo-rail__num.is-near { transform: none; }
-  #exo .exo-rail[data-drag] .exo-rail__num.is-cur { opacity: 1; }
-  #exo .exo-rail[data-drag] .exo-rail__num.is-hover { opacity: 0; }
-
-  @media (prefers-reduced-motion: reduce) {
-    #exo .exo-rail .exo-rail__ball,
-    #exo .exo-rail .exo-rail__ball-num { animation: none !important; }
-    #exo#exo .top .exo-back svg,
-    #exo .exo-rail__num { transition: none; }
-  }
-
-  /* Menu ⋮ : panneau de verre dépoli, aligné sous la barre. */
-  #exo-menu {
-    top: calc(64px + env(safe-area-inset-top, 0px));
-    inset-inline-end: max(12px, calc((100vw - 1024px) / 2));
-    border: 1px solid light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.09));
-    border-radius: 18px;
-    background: light-dark(rgba(244, 245, 248, 0.9), rgba(28, 31, 40, 0.88));
-    -webkit-backdrop-filter: blur(18px) saturate(1.2);
-    backdrop-filter: blur(18px) saturate(1.2);
-    box-shadow:
-      0 24px 48px -18px light-dark(rgba(15, 23, 42, 0.28), rgba(0, 0, 0, 0.6)),
-      inset 0 1px 1px light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.06));
-  }
-
-  /* Téléphone : deux lignes ; la seconde est le rail, sur toute la largeur. */
-  @media (max-width: 639px) {
-    #exo#exo {
-      --pill-h: 40px;
-      --groove-h: 2.85rem;
-      --ball: 2rem;
-      --rail-pad: 0.3rem;
-    }
-    #exo#exo .top,
-    #exo#exo .top.is-scrolled {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-rows: auto auto;
-      row-gap: 8px;
-      column-gap: 8px;
-      max-width: calc(100% - 1rem);
-      padding: 8px 0 4px;
-      margin: 0 auto 8px;
-    }
-    #exo#exo .top .exo-top-l { grid-column: 1; grid-row: 1; }
-    #exo#exo .top > .cnt { grid-column: 3; grid-row: 1; }
-    #exo#exo .top > .exo-rail { grid-column: 1 / -1; grid-row: 2; }
-    #exo .exo-rail__num,
-    #exo .exo-rail__ball-num { font-size: 1.08rem; }
-    #exo#exo .top .exo-count { padding: 0 13px; font-size: 13px; }
-    #exo-menu { top: calc(56px + env(safe-area-inset-top, 0px)); }
-  }
+/* Téléphone : même ligne, sélecteur de 5 numéros. */
+@media (max-width: 639px) {
+  #exo .exo-rail { --cell: 1.95rem; --vis: 5; --ball: 1.75rem; --groove-h: 2.15rem; }
+  #exo .exo-rail__num { font-size: 1.02rem; }
+}
+@media (max-width: 359px) {
+  #exo .exo-rail { --vis: 4; }
+  #exo .top .exo-count { display: none; }
 }
