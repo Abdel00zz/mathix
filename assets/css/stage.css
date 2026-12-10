@@ -56,8 +56,8 @@
 .mx-glyph-dot { --mk: url("../../public/brand/mark-dot.png"); background: var(--st-red); }
 
 /* ── Écran de chargement ───────────────────────────────────────────────────
-   Plein écran, au-dessus de l'interface. Les pages intermédiaires n'apparaissent
-   qu'après 140 ms : un document déjà en cache ne fait rien clignoter. */
+   Plein écran, au-dessus de l'interface. Une page intermédiaire entre en fondu et
+   reste affichée au moins 3,2 s (LOADER_MIN_MS, assets/js/stage.js). */
 .mx-loader {
   position: fixed;
   inset: 0;
@@ -71,7 +71,7 @@
   --veil-y: 50%;
 }
 .page-main--loading { min-height: 100dvh; }
-.mx-loader:not(#splash-screen) { animation: mx-loader-in 0.5s var(--st-ease) 0.14s both; }
+.mx-loader:not(#splash-screen) { animation: mx-loader-in 0.45s var(--st-ease) both; }
 .mx-loader-brand {
   position: relative;
   z-index: 1;

@@ -8,7 +8,7 @@
 //     (`CACHE_PACK`), puis re-téléchargés automatiquement dès que la `version` d'un pack
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
 
-const SW_VERSION = '8b0d828575';
+const SW_VERSION = '28d11e2287';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
 const PACK_INDEX = 'public/data/offline-packs.json';

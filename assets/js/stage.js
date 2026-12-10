@@ -316,7 +316,13 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
 // ── Écrans de chargement ─────────────────────────────────────────────────────
 // <div class="mx-loader" data-scene="…"> : démarrage (#splash-screen) et pages
 // intermédiaires rendues par le moteur pendant qu'un document arrive.
-export function mountLoaders(root = document) {
+// Un écran d'attente reste au moins LOADER_MIN_MS à l'écran : le logo a le temps
+// de s'écrire (point à 1,9 s, libellé à 2,2 s) et la scène de s'installer, au lieu
+// d'un éclair quand le document est déjà en cache.
+export const LOADER_MIN_MS = 3200;
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function mountLoaders(root = document, { since } = {}) {
   const splash = document.getElementById('splash-screen');
   for (const el of root.querySelectorAll?.('.mx-loader:not([data-live])') || []) {
     // Sous l'écran de démarrage, inutile d'animer une seconde scène invisible.
@@ -324,6 +330,8 @@ export function mountLoaders(root = document) {
     const cv = el.querySelector('.mx-cv');
     if (!cv) continue;
     el.dataset.live = '1';
+    // Le démarrage compte depuis l'ouverture de la page.
+    el.dataset.since = String(el === splash ? 0 : since ?? performance.now());
     const name = SCENES[el.dataset.scene] ? el.dataset.scene : 'ridges';
     runScene(el, [cv], [name], (t, [draw]) => draw(t));
   }
@@ -333,10 +341,32 @@ export function mountLoaders(root = document) {
 // d'un coup : il est sorti du flux (position fixe, inchangée) et s'efface en fondu.
 export function releaseLoader(target) {
   const el = target?.querySelector?.(':scope > .mx-loader, :scope > * > .mx-loader');
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!el || reducedMotion()) return;
+  el.dataset.leaving = '1';
   el.removeAttribute('role');
   el.setAttribute('aria-hidden', 'true');
   document.body.append(el);
   el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
     .finished.then(() => el.remove(), () => el.remove());
+}
+
+// Temps qu'un écran d'attente visible doit encore rester affiché (0 s'il n'y en a pas).
+export function loaderHold() {
+  if (reducedMotion()) return 0;
+  let wait = 0;
+  for (const el of document.querySelectorAll('.mx-loader[data-live]:not([data-leaving])')) {
+    wait = Math.max(wait, LOADER_MIN_MS - (performance.now() - Number(el.dataset.since || 0)));
+  }
+  return wait;
+}
+
+// Exécute `fn` une fois la durée minimale de l'écran d'attente écoulée. Revérifie au
+// réveil : une nouvelle navigation a pu afficher un autre écran entre-temps.
+export function afterLoaderHold(fn) {
+  const go = () => {
+    const wait = loaderHold();
+    if (wait > 0) setTimeout(go, wait);
+    else fn();
+  };
+  go();
 }

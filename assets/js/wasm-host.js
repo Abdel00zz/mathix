@@ -21,7 +21,7 @@ import {
   setInstallPrompt,
 } from './offline.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
-import { mountLoaders, releaseLoader, runScene } from './stage.js';
+import { afterLoaderHold, mountLoaders, releaseLoader, runScene } from './stage.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -2501,7 +2501,7 @@ function runEffects(effects) {
       case 'fetch': {
         if (jsonCache.has(e.url)) {
           const cached = jsonCache.get(e.url);
-          queueMicrotask(() => send({ op: 'fetch-result', id: e.id, ok: cached !== null, data: cached }));
+          queueMicrotask(() => afterLoaderHold(() => send({ op: 'fetch-result', id: e.id, ok: cached !== null, data: cached })));
           break;
         }
         let promise = inFlightFetches.get(e.url);
@@ -2530,7 +2530,9 @@ function runEffects(effects) {
           })().finally(() => inFlightFetches.delete(e.url));
           inFlightFetches.set(e.url, promise);
         }
-        promise.then((res) => send({ op: 'fetch-result', id: e.id, ok: res.ok, data: res.data }));
+        // Le document peut être prêt avant la fin de l'écran d'attente : sa livraison au
+        // moteur (donc le rendu de la page) attend la durée minimale de l'écran.
+        promise.then((res) => afterLoaderHold(() => send({ op: 'fetch-result', id: e.id, ok: res.ok, data: res.data })));
         break;
       }
       case 'timer': {
@@ -2825,11 +2827,14 @@ function runEffects(effects) {
         if (app) app.hidden = false;
         const sp = document.getElementById('splash-screen');
         if (sp) {
-          sp.classList.add('fade-out');
-          setTimeout(() => {
-            sp.remove();
-            mountLoaders(app || document);
-          }, 420);
+          afterLoaderHold(() => {
+            sp.classList.add('fade-out');
+            setTimeout(() => {
+              sp.remove();
+              // L'attente a déjà été vécue sous l'écran de démarrage : pas de second délai.
+              mountLoaders(app || document, { since: 0 });
+            }, 420);
+          });
         }
         break;
       }
