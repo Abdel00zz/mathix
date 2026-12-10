@@ -1,20 +1,33 @@
 // sw.js — Service Worker de Mathix.
-//   • Coque (HTML, JS, CSS, WASM, icônes) : réseau d'abord, copie locale pour le hors ligne.
-//     `SW_VERSION` est remplacée au build (scripts/build.mjs) par l'empreinte de la coque :
-//     un nouveau déploiement de la coque crée un nouveau cache et supprime l'ancien.
-//   • Contenu éditorial (public/data : révisions, exercices, quiz…) : jamais servi depuis le
-//     cache quand le réseau répond, donc une modification déployée est vue au chargement suivant.
+//   • Coque (HTML, JS, CSS, WASM, polices KaTeX, icônes) : précachée dès l'installation, pour
+//     que l'application s'ouvre hors ligne dès la première visite. `SW_VERSION` (empreinte de
+//     la coque) et `BUILD_ASSETS` (URL versionnées lues dans index.html) sont écrits au build
+//     par scripts/build.mjs : un nouveau déploiement crée un nouveau cache, ne retélécharge
+//     que les fichiers dont l'URL a changé et supprime l'ancien cache.
+//   • Fichiers versionnés (`?v=`) et KaTeX : servis depuis le cache (immuables).
+//   • Pages et coque non versionnée : réseau d'abord, copie locale si le réseau échoue ou
+//     traîne (connexion faible) ; préchargement de navigation activé.
+//   • Contenu éditorial (public/data) : réseau d'abord, donc une modification déployée est vue
+//     au chargement suivant ; copie locale si hors ligne. Les derniers contenus consultés
+//     restent lisibles hors ligne, même sans pack installé.
 //   • Packs hors ligne par classe (public/data/offline-packs.json) : téléchargés à la demande
 //     (`CACHE_PACK`), puis re-téléchargés automatiquement dès que la `version` d'un pack
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
+//   • Polices Google : copie locale renouvelée en arrière-plan.
 
-const SW_VERSION = '5edd122829';
+const SW_VERSION = '16c21160e3';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
+const RECENT_CACHE = 'mx-recent-v1';
+const FONT_CACHE = 'mx-fonts-v1';
 const PACK_INDEX = 'public/data/offline-packs.json';
 const PACK_STATE = '__mx/packs-state.json';
 const PACK_CHECK_EVERY_MS = 10 * 60 * 1000;
 const PACK_CONCURRENCY = 6;
+const RECENT_MAX = 120;
+const NAV_TIMEOUT_MS = 3500;
+const DATA_TIMEOUT_MS = 6000;
+const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
 
 const SHELL_ASSETS = [
   '',
@@ -31,33 +44,90 @@ const SHELL_ASSETS = [
   'public/brand/mark-alpha.png',
   'public/brand/mark-dot.png',
   'public/notif-badge-96.png',
+  'public/data/manifest.json',
 ];
+
+// Écrit par scripts/build.mjs (bundles, moteur WASM, KaTeX) — ne pas éditer à la main.
+const BUILD_ASSETS = /* @build-assets */ [
+  "assets/min/app.min.css?v=3627930a71",
+  "assets/min/fleck-worklet.js?v=c97d7e2f3c",
+  "assets/min/host.min.js?v=aea5ac0c24",
+  "engines/mathix_app.wasm?v=62d861a32d",
+  "vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+  "vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+  "vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+  "vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
+  "vendor/katex/katex.min.css",
+  "vendor/katex/katex.min.js"
+] /* @end-build-assets */;
 
 const SHELL_EXT = /\.(?:html|js|mjs|css|wasm|woff2?|ttf|png|svg|ico|webp|jpe?g|webmanifest)$/i;
 
 const scoped = (p) => new URL(p, self.registration.scope).href;
 const scopePath = () => new URL(self.registration.scope).pathname;
+const cacheable = (res) => Boolean(res) && res.ok && res.status === 200 && (res.type === 'basic' || res.type === 'cors');
+// Contenu dont l'URL change à chaque modification : la copie locale ne vieillit jamais.
+const isImmutable = (url) => url.searchParams.has('v') || url.pathname.includes('/vendor/katex/');
 
 /* ── Cycle de vie ─────────────────────────────────────────────────────── */
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_ASSETS.map(scoped)).catch(() => {}))
-      .then(() => self.skipWaiting())
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const urls = [...new Set([...SHELL_ASSETS, ...BUILD_ASSETS])];
+      // Fichier par fichier (addAll est atomique : un seul échec viderait toute la coque).
+      // Une URL versionnée déjà présente dans l'ancien cache est recopiée sans téléchargement.
+      let next = 0;
+      const worker = async () => {
+        while (next < urls.length) {
+          const rel = urls[next++];
+          const url = scoped(rel);
+          try {
+            const old = isImmutable(new URL(url)) ? await caches.match(url) : null;
+            if (old) {
+              await cache.put(url, old);
+              continue;
+            }
+            const res = await fetch(url, { cache: isImmutable(new URL(url)) ? 'default' : 'no-cache' });
+            if (!cacheable(res)) continue;
+            // Les données vont parmi les contenus récents (servis hors ligne par matchData).
+            await (rel.startsWith('public/data/') ? caches.open(RECENT_CACHE) : Promise.resolve(cache)).then((c) => c.put(url, res));
+          } catch {}
+        }
+      };
+      await Promise.all(Array.from({ length: PACK_CONCURRENCY }, worker));
+      await self.skipWaiting();
+    })()
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((k) => k.startsWith('mx-shell-') && k !== SHELL_CACHE).map((k) => caches.delete(k)))
-      )
-      .then(() => self.clients.claim())
-      .then(() => broadcast({ type: 'SW_ACTIVATED', version: SW_VERSION }))
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k.startsWith('mx-shell-') && k !== SHELL_CACHE).map((k) => caches.delete(k)));
+      // La requête de page part pendant le démarrage du SW : la navigation n'attend plus son réveil.
+      await self.registration.navigationPreload?.enable().catch(() => {});
+      await self.clients.claim();
+      await broadcast({ type: 'SW_ACTIVATED', version: SW_VERSION });
+    })()
   );
 });
 
@@ -65,45 +135,140 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
+  if (FONT_HOSTS.has(url.hostname)) {
+    event.respondWith(staleWhileRevalidate(event, request, FONT_CACHE));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   const rel = url.pathname.slice(scopePath().length - 1);
   if (rel.startsWith('/api/') || rel.startsWith('/admin')) return;
 
-  const isData = rel.startsWith('/public/data/');
-  const isShell = !isData && (request.mode === 'navigate' || SHELL_EXT.test(url.pathname));
-
-  event.respondWith(
-    fetch(request)
-      .then((res) => {
-        if (res.ok && res.status === 200 && res.type === 'basic') {
-          if (isShell) {
-            const copy = res.clone();
-            event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.put(request, copy)).catch(() => {}));
-          } else if (isData) {
-            // Fichier d'un pack installé : on garde sa copie hors ligne à jour au fil de la navigation.
-            const copy = res.clone();
-            event.waitUntil(
-              caches
-                .open(PACK_CACHE)
-                .then(async (c) => ((await c.match(request, { ignoreSearch: true })) ? c.put(url.origin + url.pathname, copy) : null))
-                .catch(() => {})
-            );
-          }
-        }
-        return res;
+  if (rel.startsWith('/public/data/')) {
+    event.respondWith(networkFirst(event, request, DATA_TIMEOUT_MS, storeData(event, request, url), () => matchData(request, url)));
+  } else if (request.mode === 'navigate') {
+    event.respondWith(
+      networkFirst(event, request, NAV_TIMEOUT_MS, storeShell(event, request), async () => {
+        const shell = await caches.open(SHELL_CACHE);
+        return (
+          (await shell.match(request, { ignoreSearch: true })) ||
+          (await shell.match(scoped('index.html'))) ||
+          (await shell.match(scoped('')))
+        );
       })
-      .catch(async () => {
-        const hit = (await caches.match(request)) || (isData ? await caches.match(url.origin + url.pathname) : null);
-        if (hit) return hit;
-        if (request.mode === 'navigate') {
-          return (await caches.match(scoped('index.html'))) || (await caches.match(scoped(''))) || Response.error();
-        }
-        return Response.error();
-      })
-  );
+    );
+  } else if (SHELL_EXT.test(url.pathname)) {
+    if (isImmutable(url)) event.respondWith(cacheFirst(event, request));
+    else event.respondWith(networkFirst(event, request, NAV_TIMEOUT_MS, storeShell(event, request), () => caches.match(request)));
+  }
 });
+
+function timeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      }
+    );
+  });
+}
+
+/**
+ * Réseau d'abord. S'il échoue, ou traîne alors qu'une copie locale existe, la copie est servie ;
+ * la réponse réseau, quand elle arrive, met tout de même le cache à jour.
+ */
+async function networkFirst(event, request, ms, store, fallback) {
+  const net = (async () => {
+    const pre = request.mode === 'navigate' ? await event.preloadResponse : null;
+    return store(pre || (await fetch(request)));
+  })();
+  event.waitUntil(net.catch(() => {}));
+  let cached = null;
+  try {
+    return await timeout(net, ms);
+  } catch {
+    cached = await fallback();
+  }
+  if (cached) return cached;
+  // Pas de copie : on attend le réseau jusqu'au bout.
+  return net.catch(() => Response.error());
+}
+
+function storeShell(event, request) {
+  return (res) => {
+    if (cacheable(res)) {
+      const copy = res.clone();
+      event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.put(request, copy)).catch(() => {}));
+    }
+    return res;
+  };
+}
+
+/** Données : la copie d'un pack installé est tenue à jour ; sinon, rangée parmi les récentes. */
+function storeData(event, request, url) {
+  return (res) => {
+    if (cacheable(res)) {
+      const key = url.origin + url.pathname;
+      const copy = res.clone();
+      event.waitUntil(
+        (async () => {
+          const pack = await caches.open(PACK_CACHE);
+          if (await pack.match(key)) return pack.put(key, copy);
+          const recent = await caches.open(RECENT_CACHE);
+          await recent.delete(key); // réinsertion en fin de liste : ordre = dernière consultation
+          await recent.put(key, copy);
+          const keys = await recent.keys();
+          for (let i = 0; i < keys.length - RECENT_MAX; i++) await recent.delete(keys[i]);
+        })().catch(() => {})
+      );
+    }
+    return res;
+  };
+}
+
+async function matchData(request, url) {
+  const key = url.origin + url.pathname;
+  return (
+    (await (await caches.open(PACK_CACHE)).match(key)) ||
+    (await (await caches.open(RECENT_CACHE)).match(key)) ||
+    (await caches.match(request))
+  );
+}
+
+async function cacheFirst(event, request) {
+  const shell = await caches.open(SHELL_CACHE);
+  const hit = await shell.match(request);
+  if (hit) return hit;
+  try {
+    return storeShell(event, request)(await fetch(request));
+  } catch {
+    return (await caches.match(request, { ignoreSearch: true })) || Response.error();
+  }
+}
+
+async function staleWhileRevalidate(event, request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(request);
+  const net = fetch(request).then((res) => {
+    if (cacheable(res)) {
+      const copy = res.clone();
+      event.waitUntil(cache.put(request, copy).catch(() => {}));
+    }
+    return res;
+  });
+  if (hit) {
+    event.waitUntil(net.catch(() => {}));
+    return hit;
+  }
+  return net.catch(() => Response.error());
+}
 
 /* ── Messages de la page (assets/js/offline.js) ───────────────────────── */
 

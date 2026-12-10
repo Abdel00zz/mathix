@@ -47,7 +47,7 @@ for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min
 // Remplace les `?v=…` manuels : un bundle modifié change d'URL, un bundle inchangé garde la sienne.
 {
   const fileHash = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
-  const assets = ['assets/min/host.min.js', 'assets/min/app.min.css', 'engines/mathix_app.wasm', 'engines/mathix_admin.wasm']
+  const assets = ['assets/min/host.min.js', 'assets/min/app.min.css', 'assets/min/fleck-worklet.js', 'engines/mathix_app.wasm', 'engines/mathix_admin.wasm']
     .filter((f) => fs.existsSync(f))
     .map((f) => [f, fileHash(f)]);
   for (const html of ['index.html', 'admin/index.html']) {
@@ -76,13 +76,23 @@ console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).
   ];
   const h = crypto.createHash('sha256');
   for (const f of SHELL_FILES) if (fs.existsSync(f)) h.update(f).update(fs.readFileSync(f));
-  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  // Coque précachée par le SW à l'installation : URL versionnées de index.html + polices KaTeX.
+  const page = fs.readFileSync('index.html', 'utf8');
+  const shell = new Set();
+  for (const m of page.matchAll(/["']((?:assets\/min|engines|vendor\/katex)\/[^"'\s]+)["']/g)) shell.add(m[1]);
+  for (const f of fs.existsSync('vendor/katex/fonts') ? fs.readdirSync('vendor/katex/fonts') : []) {
+    if (f.endsWith('.woff2')) shell.add(`vendor/katex/fonts/${f}`);
+  }
+  const shellList = [...shell].sort();
+  const swSrc = fs
+    .readFileSync('sw.js', 'utf8')
+    .replace(/\/\* @build-assets \*\/[\s\S]*?\/\* @end-build-assets \*\//, () => `/* @build-assets */ ${JSON.stringify(shellList, null, 2)} /* @end-build-assets */`);
   const withoutVersion = swSrc.replace(/const SW_VERSION = '[^']*';/, "const SW_VERSION = '';");
   h.update(withoutVersion);
   const version = h.digest('hex').slice(0, 10);
   const swOut = swSrc.replace(/const SW_VERSION = '[^']*';/, `const SW_VERSION = '${version}';`);
-  if (swOut !== swSrc) fs.writeFileSync('sw.js', swOut, 'utf8');
-  console.log(`  ✓ sw.js version ${version}`);
+  if (swOut !== fs.readFileSync('sw.js', 'utf8')) fs.writeFileSync('sw.js', swOut, 'utf8');
+  console.log(`  ✓ sw.js version ${version} (${shellList.length} fichiers de coque précachés)`);
 }
 
 /* ── Vérification stricte de l'isolation Élève / Admin sur le binaire WASM ── */

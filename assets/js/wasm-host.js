@@ -3801,6 +3801,8 @@ async function boot() {
   }
 
   if (!IS_ADMIN && location.protocol !== 'file:') {
+    // Invite déjà émise pendant le chargement (gardée par index.html).
+    if (window.__mxInstall) setInstallPrompt(window.__mxInstall);
     window.addEventListener('beforeinstallprompt', (ev) => {
       ev.preventDefault();
       setInstallPrompt(ev);

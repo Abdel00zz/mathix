@@ -59,6 +59,15 @@
   <title>Math en pratique — Cours, quiz, exercices et examens</title>
 
   <script>
+    // Invite d'installation : Chrome peut l'émettre avant la fin du chargement du moteur ;
+    // elle est gardée ici puis reprise par l'application (assets/js/offline.js).
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__mxInstall = e;
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__mxInstall = null;
+    });
     (function () {
       try {
         var p = JSON.parse(localStorage.getItem('mathplus:profile') || '{}');
@@ -77,7 +86,7 @@
         document.documentElement.dataset.sb = 'collapsed';
         if (window.CSS && 'paintWorklet' in window.CSS && !window.__mxFleckLoaded) {
           window.__mxFleckLoaded = true;
-          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=20261203ac');
+          window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=c97d7e2f3c');
         }
       } catch (e) {}
     })();
@@ -415,8 +424,15 @@
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
       scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=62d861a32d';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=dd1398138a';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=aea5ac0c24';
       document.body.appendChild(scriptTag);
+      // Service Worker enregistré dès la page chargée, indépendamment du moteur : l'application
+      // reste installable et la coque est mise en cache même si le démarrage échoue.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {});
+        });
+      }
       if (dev) {
         var cssLink = document.getElementById('link-app-css');
         if (cssLink) cssLink.remove();
