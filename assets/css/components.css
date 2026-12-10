@@ -4331,3 +4331,31 @@ input[type="reset"],
   .stp-btn, .stp-btn:hover, .stp-btn:active { transition: none; transform: none; }
   .stp-btn.stp-btn:is([data-cta="p"], [data-cta="r"]) { background-image: none; }
 }
+
+/* ── Étape qui vient de progresser (Démarrer → Reprendre → Refaire…) ──
+   Une seule fois, au retour sur le tableau de bord : le bouton entre en douceur
+   avec son nouveau libellé, l'icône d'état fait un léger rebond. Pas de boucle. */
+@media (prefers-reduced-motion: no-preference) {
+  .stp.is-advanced > .stp-btn {
+    animation: stp-advance .62s cubic-bezier(.34, 1.56, .64, 1) both;
+  }
+  .stp.is-advanced > .si {
+    animation: stp-si-pop .55s cubic-bezier(.34, 1.56, .64, 1) .08s both;
+  }
+  .stp.is-advanced > .tx small {
+    animation: stp-sub-in .45s cubic-bezier(.22, 1, .36, 1) .12s both;
+  }
+}
+@keyframes stp-advance {
+  0% { opacity: 0; transform: translateY(6px) scale(.94); filter: blur(2px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes stp-si-pop {
+  0% { transform: scale(.8); }
+  100% { transform: none; }
+}
+@keyframes stp-sub-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}

@@ -204,8 +204,9 @@ impl App {
                 let key = format!("quiz::{class_id}::{chapter_id}::{path}");
                 if id == canon && self.quiz_loaded_key != key {
                     if let Some(doc) = self.get_doc(&canon) {
-                        self.quiz_state.init_from_doc(class_id, chapter_id, &doc, false, "", "");
-                        self.quiz_state.set_source_path(&canon);
+                        if self.init_chapter_quiz(class_id, chapter_id, &doc, &canon) {
+                            effs.push(Self::quiz_resume_toast(&self.quiz_state, self.store.lang() == "ar"));
+                        }
                         self.quiz_loaded_key = key;
                     }
                 }
@@ -400,8 +401,7 @@ impl App {
             Route::Quiz { class_id, chapter_id, path } => {
                 let canon = Self::canonical_path(&path);
                 if let Some(doc) = self.get_doc(&canon) {
-                    self.quiz_state.init_from_doc(&class_id, &chapter_id, &doc, false, "", "");
-                    self.quiz_state.set_source_path(&canon);
+                    self.init_chapter_quiz(&class_id, &chapter_id, &doc, &canon);
                     self.quiz_loaded_key = format!("quiz::{class_id}::{chapter_id}::{path}");
                 }
             }

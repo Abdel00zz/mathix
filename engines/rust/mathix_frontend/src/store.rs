@@ -1269,7 +1269,22 @@ impl Store {
             .unwrap_or(0)
     }
 
-    pub fn record_quiz_answered(&mut self, class_id: &str, chapter_id: &str, answered: usize, total: usize, now: u64) -> Vec<Value> {
+    /// Tentative de quiz en cours (non terminée) : `(questions traitées, total)`.
+    pub fn quiz_attempt_progress(&self, class_id: &str, chapter_id: &str) -> Option<(u64, u64)> {
+        let a = self.quiz_attempt(class_id, chapter_id)?;
+        let answered = a.get("answered").and_then(Value::as_u64).unwrap_or(0);
+        let total = a.get("n").and_then(Value::as_u64).unwrap_or(0);
+        (answered > 0 && total > 0 && answered < total).then_some((answered, total))
+    }
+
+    pub fn quiz_attempt(&self, class_id: &str, chapter_id: &str) -> Option<&Value> {
+        self.quiz
+            .get(Self::chap_key(class_id, chapter_id))
+            .and_then(|r| r.get("attempt"))
+            .filter(|a| a.is_object())
+    }
+
+    pub fn record_quiz_answered(&mut self, class_id: &str, chapter_id: &str, answered: usize, total: usize, attempt: Option<Value>, now: u64) -> Vec<Value> {
         let pct = if total > 0 { ((answered * 100) / total) as u64 } else { 0 };
         let k = Self::chap_key(class_id, chapter_id);
         let prev = self.quiz_answered_pct(class_id, chapter_id);
@@ -1277,6 +1292,9 @@ impl Store {
         if let Some(m) = rec.as_object_mut() {
             m.insert("answeredPct".into(), json!(pct.max(prev)));
             m.insert("lastActiveAt".into(), json!(now));
+            if let Some(a) = attempt {
+                m.insert("attempt".into(), a);
+            }
         }
         let mut effs = vec![storage_effect(KEY_QUIZ, &self.quiz)];
         if pct >= EXERCISE_UNLOCK_THRESHOLD {
@@ -1302,6 +1320,8 @@ impl Store {
         if let Some(m) = rec.as_object_mut() {
             m.insert("answeredPct".into(), json!(100));
             m.insert("lastActiveAt".into(), json!(now));
+            // La tentative est terminée : plus rien à reprendre.
+            m.remove("attempt");
         }
         let mut effs = vec![storage_effect(KEY_QUIZ, &self.quiz)];
         if let Some(e) = self.mark_sticky(class_id, chapter_id, "exercises") {

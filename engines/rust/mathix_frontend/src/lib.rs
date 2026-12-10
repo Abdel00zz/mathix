@@ -646,10 +646,8 @@ impl App {
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
                 if let Some(doc) = self.get_doc(path) {
-                    if self.quiz_loaded_key != key {
-                        self.quiz_state.init_from_doc(class_id, chapter_id, &doc, false, "", "");
-                        self.quiz_state.set_source_path(path);
-                        self.quiz_loaded_key = key;
+                    if self.quiz_loaded_key != key && self.init_chapter_quiz(class_id, chapter_id, &doc, path) {
+                        effs.push(Self::quiz_resume_toast(&self.quiz_state, self.store.lang() == "ar"));
                     }
                 }
                 effs.push(json!({ "type": "timer", "active": true }));

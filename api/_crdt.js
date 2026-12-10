@@ -139,7 +139,16 @@ function mergeQuiz(local, remote) {
     combined.sort((a, b) => a.at - b.at);
     const history = combined.slice(-20);
     const lastActiveAt = Math.max(Number(lRec.lastActiveAt) || 0, Number(rRec.lastActiveAt) || 0);
-    out[chapKey] = { ...lRec, answeredPct, history, lastActiveAt };
+    // Tentative en cours (reprise) : la plus récente l'emporte ; effacée dès qu'une
+    // tentative terminée (historique) lui est postérieure.
+    const lastHistAt = history.reduce((m, h) => Math.max(m, h.at), 0);
+    const attempt = [lRec.attempt, rRec.attempt]
+      .filter(isPlainObject)
+      .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))[0];
+    const merged = { ...lRec, answeredPct, history, lastActiveAt };
+    if (attempt && (Number(attempt.at) || 0) > lastHistAt) merged.attempt = attempt;
+    else delete merged.attempt;
+    out[chapKey] = merged;
   }
   return out;
 }

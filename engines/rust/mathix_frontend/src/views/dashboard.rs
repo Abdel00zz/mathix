@@ -291,6 +291,9 @@ fn render_learn_tab(
         let quiz_best = store.quiz_best_pct(class_id, ch_id);
         let quiz_ans = store.quiz_answered_pct(class_id, ch_id);
         let ex_done = store.count_exercises_done(class_id, ch_id);
+        let quiz_attempt = store.quiz_attempt_progress(class_id, ch_id);
+        let ex_started = ex_done > 0 || store.has_exercise_activity(class_id, ch_id);
+        let ex_total_known = ch.get("exerciseCount").and_then(Value::as_u64);
         let (quiz_open, ex_open) = store.unlock_state(class_id, ch_id, title);
 
         let ex_total_est = if has_exercises {
@@ -313,6 +316,8 @@ fn render_learn_tab(
             "quizBestPct": quiz_best.unwrap_or(0),
             "quizAnsweredPct": quiz_ans,
             "quizSubmitted": quiz_best.is_some(),
+            "quizAttemptDone": quiz_attempt.map(|a| a.0).unwrap_or(0),
+            "quizAttemptTotal": quiz_attempt.map(|a| a.1).unwrap_or(0),
             "exercises": store.chapter_exercises_map(class_id, ch_id),
         }));
         // Répétition espacée : un chapitre réussi mais dont la rétention estimée est passée sous
@@ -337,7 +342,7 @@ fn render_learn_tab(
                 .and_then(Value::as_str)
                 .unwrap_or("")
         });
-        let has_started = rev_pct > 0 || quiz_best.is_some() || quiz_ans > 0 || ex_done > 0;
+        let has_started = rev_pct > 0 || quiz_best.is_some() || quiz_ans > 0 || quiz_attempt.is_some() || ex_started;
 
         let pct_res = json_engine::domain::op_chapter_pct(&json!({
             "hasRevision": !revisions.is_empty(),
@@ -416,7 +421,13 @@ fn render_learn_tab(
                         </li>"##,
                         k + 1,
                         render_inline_title(et),
-                        if epct > 0 { format!("Lu · {}", fmt_pct(epct as f64)) } else { "Complément".into() },
+                        if epct >= 80 {
+                            format!("{} · {}", if is_ar { "مقروء" } else { "Lu" }, fmt_pct(epct as f64))
+                        } else if epct > 0 {
+                            format!("{} · {}", if is_ar { "قيد القراءة" } else { "En cours" }, fmt_pct(epct as f64))
+                        } else {
+                            "Complément".into()
+                        },
                         ico = icon("lock-open", 17, ""),
                         cid = esc_attr(class_id),
                         chid = esc_attr(ch_id),
@@ -434,16 +445,8 @@ fn render_learn_tab(
             let q_path = first_qz.get("path").and_then(Value::as_str).unwrap_or("");
             if !is_auth {
                 if store.is_guest_allowed_quiz(class_id, class_doc, ch_id, q_path) {
-                    let qb = quiz_best.unwrap_or(0);
-                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 && review_due.is_some() {
-                        ("p", "si u p", "r", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
-                    } else if qb >= 60 {
-                        ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
-                    } else if quiz_best.is_some() {
-                        ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
-                    } else {
-                        ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "مؤقت · مجاني" } else { "Chronométré · Offert" }.into())
-                    };
+                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) =
+                        quiz_step_state(is_ar, quiz_best, quiz_attempt, review_due.is_some(), true);
                     steps_html.push_str(&format!(
                         r##"<li data-kind="quiz" class="stp" data-state="{st_attr}">
                           <span class="{si_cls}" aria-hidden="true">{ico}</span>
@@ -459,16 +462,8 @@ fn render_learn_tab(
                     steps_html.push_str(&account_lock_row(lbl_quiz, acct_req, "quiz"));
                 }
             } else if quiz_open {
-                let qb = quiz_best.unwrap_or(0);
-                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if qb >= 60 && review_due.is_some() {
-                    ("p", "si u p", "r", if is_ar { "مراجعة" } else { "Réviser" }, format!("{} {} · {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64), if is_ar { "للمراجعة" } else { "à réactiver" }))
-                } else if qb >= 60 {
-                    ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
-                } else if quiz_best.is_some() {
-                    ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(qb as f64)))
-                } else {
-                    ("", "si u", "", if is_ar { "بدء" } else { "Démarrer" }, if is_ar { "اختبار مؤقت" } else { "Chronométré" }.into())
-                };
+                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) =
+                    quiz_step_state(is_ar, quiz_best, quiz_attempt, review_due.is_some(), false);
                 steps_html.push_str(&format!(
                     r##"<li data-kind="quiz" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
@@ -502,27 +497,8 @@ fn render_learn_tab(
         if has_exercises {
             if !is_auth {
                 if store.is_guest_allowed_exercise_chapter(class_id, class_doc, ch_id) {
-                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
-                        (
-                            "d",
-                            "si u d",
-                            "p",
-                            if is_ar { "متابعة" } else { "Continuer" },
-                            if is_ar {
-                                format!("{ex_done} منجز")
-                            } else {
-                                format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" })
-                            },
-                        )
-                    } else {
-                        (
-                            "",
-                            "si u",
-                            "",
-                            if is_ar { "فتح" } else { "Ouvrir" },
-                            if is_ar { "سلسلة تمارين · مجاني" } else { "Série d’exercices · Offert" }.into(),
-                        )
-                    };
+                    let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) =
+                        exercise_step_state(is_ar, ex_done, ex_total_known, ex_started, true);
                     steps_html.push_str(&format!(
                         r##"<li data-kind="exercices" class="stp" data-state="{st_attr}">
                           <span class="{si_cls}" aria-hidden="true">{ico}</span>
@@ -537,11 +513,8 @@ fn render_learn_tab(
                     steps_html.push_str(&account_lock_row(lbl_exo, acct_req, "exercices"));
                 }
             } else if ex_open {
-                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) = if ex_done > 0 {
-                    ("d", "si u d", "p", if is_ar { "متابعة" } else { "Continuer" }, if is_ar { format!("{ex_done} منجز") } else { format!("{ex_done} validé{}", if ex_done > 1 { "s" } else { "" }) })
-                } else {
-                    ("", "si u", "", if is_ar { "فتح" } else { "Ouvrir" }, if is_ar { "سلسلة تمارين" } else { "Série d’exercices" }.into())
-                };
+                let (st_attr, si_cls, cta_attr, cta_lbl, sub_txt) =
+                    exercise_step_state(is_ar, ex_done, ex_total_known, ex_started, false);
                 steps_html.push_str(&format!(
                     r##"<li data-kind="exercices" class="stp" data-state="{st_attr}">
                       <span class="{si_cls}" aria-hidden="true">{ico}</span>
@@ -2540,9 +2513,123 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
     )
 }
 
+/// État du bouton « Quiz » d'un chapitre, dérivé de la progression réelle :
+/// `(data-state, classes de l'icône, data-cta, libellé, sous-titre)`.
+/// Une tentative entamée (réponses déjà validées) prime : « Reprendre · 7/20 ».
+fn quiz_step_state(
+    is_ar: bool,
+    best: Option<u64>,
+    attempt: Option<(u64, u64)>,
+    review_due: bool,
+    guest: bool,
+) -> (&'static str, &'static str, &'static str, &'static str, String) {
+    let score = |p: u64| format!("{} {}", if is_ar { "النتيجة" } else { "Score" }, fmt_pct(p as f64));
+    if let Some((done, total)) = attempt {
+        let sub = if is_ar { format!("قيد الإنجاز · {done}/{total}") } else { format!("En cours · {done}/{total}") };
+        return ("p", "si u p", "p", if is_ar { "استئناف" } else { "Reprendre" }, sub);
+    }
+    match best {
+        Some(b) if b >= 60 && review_due => (
+            "p",
+            "si u p",
+            "r",
+            if is_ar { "مراجعة" } else { "Réviser" },
+            format!("{} · {}", score(b), if is_ar { "للمراجعة" } else { "à réactiver" }),
+        ),
+        Some(b) if b >= 60 => ("d", "si u d", "d", if is_ar { "إعادة" } else { "Refaire" }, score(b)),
+        Some(b) => ("p", "si u p", "p", if is_ar { "تحسين" } else { "Améliorer" }, score(b)),
+        None => (
+            "",
+            "si u",
+            "",
+            if is_ar { "بدء" } else { "Démarrer" },
+            match (is_ar, guest) {
+                (true, true) => "مؤقت · مجاني".into(),
+                (true, false) => "اختبار مؤقت".into(),
+                (false, true) => "Chronométré · Offert".into(),
+                (false, false) => "Chronométré".into(),
+            },
+        ),
+    }
+}
+
+/// État du bouton « Exercices » : terminé (« Revoir »), entamé (« Continuer · 3/12 »)
+/// ou encore jamais ouvert (« Ouvrir »).
+fn exercise_step_state(
+    is_ar: bool,
+    done: usize,
+    total: Option<u64>,
+    started: bool,
+    guest: bool,
+) -> (&'static str, &'static str, &'static str, &'static str, String) {
+    let done_u = done as u64;
+    match total {
+        Some(t) if t > 0 && done_u >= t => (
+            "d",
+            "si u d",
+            "d",
+            if is_ar { "مراجعة" } else { "Revoir" },
+            if is_ar { format!("مكتملة · {t}/{t}") } else { format!("Série terminée · {t}/{t}") },
+        ),
+        _ if done > 0 => (
+            "p",
+            "si u p",
+            "p",
+            if is_ar { "متابعة" } else { "Continuer" },
+            match (is_ar, total.filter(|t| *t > 0)) {
+                (true, Some(t)) => format!("{done}/{t} منجز"),
+                (true, None) => format!("{done} منجز"),
+                (false, Some(t)) => format!("{done}/{t} validé{}", if done > 1 { "s" } else { "" }),
+                (false, None) => format!("{done} validé{}", if done > 1 { "s" } else { "" }),
+            },
+        ),
+        _ if started => (
+            "p",
+            "si u p",
+            "p",
+            if is_ar { "متابعة" } else { "Continuer" },
+            if is_ar { "قيد الإنجاز".into() } else { "En cours".into() },
+        ),
+        _ => (
+            "",
+            "si u",
+            "",
+            if is_ar { "فتح" } else { "Ouvrir" },
+            match (is_ar, guest) {
+                (true, true) => "سلسلة تمارين · مجاني".into(),
+                (true, false) => "سلسلة تمارين".into(),
+                (false, true) => "Série d’exercices · Offert".into(),
+                (false, false) => "Série d’exercices".into(),
+            },
+        ),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn step_buttons_follow_real_progress() {
+        // Quiz entamé (7/20) sans tentative terminée : « Reprendre », plus « Démarrer ».
+        let (st, _, cta, lbl, sub) = quiz_step_state(false, None, Some((7, 20)), false, false);
+        assert_eq!((st, cta, lbl), ("p", "p", "Reprendre"));
+        assert_eq!(sub, "En cours · 7/20");
+        // Une tentative en cours prime même après un ancien score.
+        assert_eq!(quiz_step_state(false, Some(80), Some((3, 20)), false, false).3, "Reprendre");
+        assert_eq!(quiz_step_state(false, None, None, false, false).3, "Démarrer");
+        assert_eq!(quiz_step_state(false, Some(80), None, false, false).3, "Refaire");
+        assert_eq!(quiz_step_state(false, Some(40), None, false, false).3, "Améliorer");
+
+        // Exercices : 1 sur 12 n'est pas « terminé ».
+        let (st, _, _, lbl, sub) = exercise_step_state(false, 1, Some(12), true, false);
+        assert_eq!((st, lbl), ("p", "Continuer"));
+        assert_eq!(sub, "1/12 validé");
+        assert_eq!(exercise_step_state(false, 12, Some(12), true, false).0, "d");
+        assert_eq!(exercise_step_state(false, 12, Some(12), true, false).3, "Revoir");
+        assert_eq!(exercise_step_state(false, 0, Some(12), true, false).4, "En cours");
+        assert_eq!(exercise_step_state(false, 0, Some(12), false, false).3, "Ouvrir");
+    }
 
     #[test]
     fn subthemes_match_suites_embedded_in_analyse() {

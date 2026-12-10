@@ -513,20 +513,67 @@ fn store_progressive_unlock_and_backup() {
     assert_eq!(st.unlock_state("1ere-bac-sc-math", "logique", "Logique"), (false, false));
     let _ = st.set_revision_pct("1ere-bac-sc-math", "logique", "rev.json", 15, 1000);
     assert_eq!(st.unlock_state("1ere-bac-sc-math", "logique", "Logique"), (true, false));
-    let _ = st.record_quiz_answered("1ere-bac-sc-math", "logique", 2, 10, 2000);
+    let _ = st.record_quiz_answered("1ere-bac-sc-math", "logique", 2, 10, None, 2000);
     assert_eq!(st.unlock_state("1ere-bac-sc-math", "logique", "Logique"), (true, true));
 
     // Mise à niveau follows standard padlock unlock rules unless freeMode is enabled
     assert_eq!(st.unlock_state("2eme-bac-sc-math", "mise-a-niveau", "Mise à niveau"), (false, false));
     let _ = st.set_revision_pct("2eme-bac-sc-math", "mise-a-niveau", "rev.json", 10, 1500);
     assert_eq!(st.unlock_state("2eme-bac-sc-math", "mise-a-niveau", "Mise à niveau"), (true, false));
-    let _ = st.record_quiz_answered("2eme-bac-sc-math", "mise-a-niveau", 3, 20, 2500);
+    let _ = st.record_quiz_answered("2eme-bac-sc-math", "mise-a-niveau", 3, 20, None, 2500);
     assert_eq!(st.unlock_state("2eme-bac-sc-math", "mise-a-niveau", "Mise à niveau"), (true, true));
 
     let backup = st.export_backup(3000);
     let mut st2 = Store::new();
     assert!(st2.import_backup(&backup).is_ok());
     assert_eq!(st2.revision_pct("1ere-bac-sc-math", "logique", Some("rev.json")), 15);
+}
+
+#[test]
+fn quiz_attempt_is_saved_and_resumed_after_reload() {
+    let doc = json!({
+        "title": "Logique",
+        "questions": [
+            { "type": "mcq", "prompt": "$2+2=$", "options": ["3", "4"], "correctIndex": 1 },
+            { "type": "input", "prompt": "Calculer $3 \\times 5$", "answer": "15" },
+            { "type": "mcq", "prompt": "$1+1=$", "options": ["2", "3"], "correctIndex": 0 }
+        ]
+    });
+    let mut qs = QuizState::default();
+    qs.init_from_doc("c", "ch", &doc, false, "", "");
+    qs.selected_choice = Some(1);
+    assert!(qs.evaluate_current());
+    assert!(!qs.advance());
+    qs.input_value = "14".into();
+    assert!(!qs.evaluate_current());
+    let snap = qs.attempt_snapshot(500).expect("snapshot");
+    assert_eq!(snap["answered"], 2);
+
+    let mut st = Store::new();
+    let _ = st.record_quiz_answered("c", "ch", qs.answered_count(), 3, Some(snap.clone()), 500);
+    assert_eq!(st.quiz_attempt_progress("c", "ch"), Some((2, 3)));
+
+    // « Rechargement » : nouvel état, reprise sur la 3e question, réponses et score conservés.
+    let mut qs2 = QuizState::default();
+    qs2.init_from_doc("c", "ch", &doc, false, "", "");
+    assert!(qs2.restore_attempt(st.quiz_attempt("c", "ch").unwrap()));
+    assert_eq!(qs2.current_idx, 2);
+    assert_eq!(qs2.score, 1);
+    assert_eq!(qs2.answered_count(), 2);
+    assert!(qs2.slots[1].submitted && qs2.slots[1].input_value == "14");
+
+    // Quiz modifié entre-temps : la tentative n'est pas reprise.
+    let mut doc_changed = doc.clone();
+    doc_changed["questions"][0]["prompt"] = json!("$2+3=$");
+    let mut qs3 = QuizState::default();
+    qs3.init_from_doc("c", "ch", &doc_changed, false, "", "");
+    assert!(!qs3.restore_attempt(&snap));
+    assert_eq!(qs3.current_idx, 0);
+
+    // Tentative terminée : plus rien à reprendre.
+    let _ = st.record_quiz_attempt("c", "ch", 2, 3, 40, 900);
+    assert!(st.quiz_attempt("c", "ch").is_none());
+    assert_eq!(st.quiz_attempt_progress("c", "ch"), None);
 }
 
 #[test]

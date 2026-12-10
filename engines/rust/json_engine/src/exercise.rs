@@ -521,6 +521,25 @@ fn merge_quiz(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value 
             || !history.is_empty();
         let last_at = val_u64(l_obj.get("lastActiveAt")).max(val_u64(r_obj.get("lastActiveAt")));
 
+        // Tentative en cours (reprise) : la plus récente l'emporte, et elle disparaît dès
+        // qu'une tentative terminée (historique) lui est postérieure.
+        let last_hist_at = history.iter().map(|h| val_u64(h.get("at"))).max().unwrap_or(0);
+        let attempt = [l_obj.get("attempt"), r_obj.get("attempt")]
+            .into_iter()
+            .flatten()
+            .filter(|a| a.is_object())
+            .max_by_key(|a| val_u64(a.get("at")))
+            .filter(|a| val_u64(a.get("at")) > last_hist_at)
+            .cloned();
+        match attempt {
+            Some(a) => {
+                merged.insert("attempt".to_string(), a);
+            }
+            None => {
+                merged.remove("attempt");
+            }
+        }
+
         merged.insert("history".to_string(), Value::Array(history));
         merged.insert("answeredPct".to_string(), json!(answered_pct));
         merged.insert("isSubmitted".to_string(), json!(is_submitted));
@@ -830,6 +849,12 @@ pub fn op_chapter_mastery(req: &Value) -> Value {
                 if is_ar { "مواصلة قراءة ملخص الدرس".to_string() } else { "Poursuivre la fiche de révision".to_string() },
             )
         }
+    } else if has_quiz && val_u64(req.get("quizAttemptDone")) > 0 && val_u64(req.get("quizAttemptDone")) < val_u64(req.get("quizAttemptTotal")) {
+        let (d, t) = (val_u64(req.get("quizAttemptDone")), val_u64(req.get("quizAttemptTotal")));
+        (
+            "quiz",
+            if is_ar { format!("استئناف الاختبار من حيث توقفت ({d}/{t})") } else { format!("Reprendre le quiz là où tu t’es arrêté ({d}/{t})") },
+        )
     } else if has_quiz && (!quiz_submitted || quiz_best < 70.0) {
         (
             "quiz",
@@ -883,6 +908,20 @@ pub fn op_chapter_mastery(req: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn quiz_merge_keeps_latest_attempt_until_a_finished_one_follows() {
+        let local = json!({ "c::a": { "answeredPct": 30, "attempt": { "at": 100, "answered": 3, "n": 10 } } });
+        let remote = json!({ "c::a": { "answeredPct": 50, "attempt": { "at": 200, "answered": 5, "n": 10 } } });
+        let m = op_merge_progress(&json!({ "namespace": "progress-quiz", "local": local, "remote": remote }));
+        assert_eq!(m["merged"]["c::a"]["attempt"]["answered"], 5);
+        let m2 = op_merge_progress(&json!({ "namespace": "progress-quiz", "local": remote, "remote": local }));
+        assert_eq!(m2["merged"]["c::a"]["attempt"]["answered"], 5);
+        // Une tentative terminée plus récente efface la reprise.
+        let done = json!({ "c::a": { "answeredPct": 100, "history": [{ "at": 300, "score": 8, "total": 10, "pct": 80 }] } });
+        let m3 = op_merge_progress(&json!({ "namespace": "progress-quiz", "local": remote, "remote": done }));
+        assert!(m3["merged"]["c::a"].get("attempt").is_none());
+    }
 
     #[test]
     fn rejects_raw_json_ids_and_preserves_human_topics() {

@@ -1219,6 +1219,35 @@ function markUserActivity() {
   lastUserActivity = Date.now();
 }
 
+// Étapes de chapitre : quand l'état d'une étape a progressé depuis la dernière visite
+// (Démarrer → Reprendre → Refaire…), son bouton joue une seule fois une entrée douce.
+const STEP_SEEN_KEY = 'mx:step-seen';
+const STEP_RANK = { '': 0, p: 1, d: 2 };
+function markStepProgress(root = document) {
+  const steps = root.querySelectorAll('.stp[data-kind] > .stp-btn[href]');
+  if (!steps.length) return;
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(STEP_SEEN_KEY) || '{}') || {}; } catch { seen = {}; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const btn of steps) {
+    const li = btn.parentElement;
+    const key = btn.getAttribute('href');
+    const now = `${li.dataset.state || ''}|${btn.textContent.trim()}|${li.querySelector('small')?.textContent.trim() || ''}`;
+    const prev = seen[key];
+    seen[key] = now;
+    if (reduce || prev === undefined || prev === now) continue;
+    const advanced = (STEP_RANK[li.dataset.state || ''] ?? 0) >= (STEP_RANK[prev.split('|')[0]] ?? 0);
+    if (!advanced) continue;
+    li.classList.add('is-advanced');
+    li.addEventListener('animationend', (ev) => {
+      if (ev.target === btn) li.classList.remove('is-advanced');
+    });
+  }
+  const keys = Object.keys(seen);
+  if (keys.length > 400) for (const k of keys.slice(0, keys.length - 400)) delete seen[k];
+  try { localStorage.setItem(STEP_SEEN_KEY, JSON.stringify(seen)); } catch { /* quota */ }
+}
+
 function startCloudHeartbeat() {
   if (syncPollId || location.protocol === 'file:') return;
   for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
@@ -2056,6 +2085,7 @@ function runEffects(effects) {
           target.innerHTML = e.html || '';
           hydrateMath(target);
           syncLessonScrollUI();
+          markStepProgress(target);
         };
         const navKind = e.navKind || e.transition || 'none';
         const navDir = e.navDir || '';
@@ -2107,6 +2137,7 @@ function runEffects(effects) {
         if (el) {
           el.innerHTML = e.html || '';
           hydrateMath(el);
+          markStepProgress(el);
           if (
             e.animate &&
             typeof el.animate === 'function' &&

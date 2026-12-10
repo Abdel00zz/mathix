@@ -213,6 +213,112 @@ impl QuizState {
         }
     }
 
+    /// Empreinte stable de la liste de questions (type + énoncé) : une tentative sauvegardée
+    /// n'est reprise que si le quiz n'a pas changé entre-temps (publication Studio, etc.).
+    pub fn signature(&self) -> String {
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for q in &self.questions {
+            let prompt = q["prompt"].as_str().or_else(|| q["question"].as_str()).or_else(|| q["statement"].as_str()).unwrap_or("");
+            for b in Self::question_type(q).bytes().chain([0u8]).chain(prompt.bytes()).chain([1u8]) {
+                h ^= b as u64;
+                h = h.wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+        format!("{:x}-{}", h, self.questions.len())
+    }
+
+    /// Nombre de questions déjà traitées (validées) dans la tentative en cours.
+    pub fn answered_count(&self) -> usize {
+        self.slots.iter().filter(|s| s.submitted).count()
+    }
+
+    /// Instantané compact de la tentative en cours (seulement les questions touchées),
+    /// pour la reprendre après un rechargement ou sur un autre appareil.
+    /// `None` hors quiz de chapitre complet (concours, « refaire les erreurs »).
+    pub fn attempt_snapshot(&self, now: u64) -> Option<Value> {
+        if self.is_concours || self.finished || self.questions.is_empty() || self.questions.len() != self.all_questions.len() {
+            return None;
+        }
+        let mut slots = Vec::new();
+        for (i, sl) in self.slots.iter().enumerate() {
+            if !(sl.submitted || sl.skipped) {
+                continue;
+            }
+            slots.push(serde_json::json!({
+                "i": i,
+                "c": sl.selected_choice,
+                "v": sl.input_value,
+                "o": sl.order_items,
+                "s": sl.submitted,
+                "k": sl.skipped && !sl.submitted,
+                "ok": sl.correct,
+                "h": sl.hint_revealed,
+            }));
+        }
+        Some(serde_json::json!({
+            "sig": self.signature(),
+            "n": self.questions.len(),
+            "answered": self.answered_count(),
+            "idx": self.current_idx,
+            "el": self.total_elapsed,
+            "at": now,
+            "slots": slots,
+        }))
+    }
+
+    /// Restaure une tentative sauvegardée ; renvoie vrai si au moins une réponse a été reprise.
+    /// Reprend sur la première question non traitée.
+    pub fn restore_attempt(&mut self, snap: &Value) -> bool {
+        if self.is_concours || snap["sig"].as_str() != Some(self.signature().as_str()) {
+            return false;
+        }
+        let Some(arr) = snap["slots"].as_array() else { return false };
+        self.init_slots();
+        self.history.clear();
+        for it in arr {
+            let Some(i) = it["i"].as_u64().map(|n| n as usize) else { continue };
+            let Some(dst) = self.slots.get_mut(i) else { continue };
+            dst.selected_choice = it["c"].as_u64().map(|n| n as usize);
+            dst.input_value = it["v"].as_str().unwrap_or("").to_string();
+            if let Some(o) = it["o"].as_array() {
+                let order: Vec<usize> = o.iter().filter_map(|v| v.as_u64().map(|n| n as usize)).collect();
+                if order.len() == dst.order_items.len() {
+                    dst.order_items = order;
+                }
+            }
+            dst.submitted = it["s"].as_bool().unwrap_or(false);
+            dst.skipped = it["k"].as_bool().unwrap_or(false);
+            dst.correct = dst.submitted && it["ok"].as_bool().unwrap_or(false);
+            dst.hint_revealed = it["h"].as_bool().unwrap_or(false);
+        }
+        let answered: Vec<(usize, bool)> = self
+            .slots
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.submitted)
+            .map(|(i, s)| (i, s.correct))
+            .collect();
+        if answered.is_empty() {
+            self.init_slots();
+            self.load_current_slot();
+            return false;
+        }
+        for (i, ok) in answered {
+            self.upsert_history_record(i, ok);
+        }
+        self.score = self.slots.iter().filter(|s| s.submitted && s.correct).count();
+        self.total_elapsed = snap["el"].as_u64().unwrap_or(0);
+        self.finished = false;
+        self.current_idx = self
+            .slots
+            .iter()
+            .position(|s| !s.submitted && !s.skipped)
+            .or_else(|| self.slots.iter().position(|s| !s.submitted))
+            .unwrap_or(self.questions.len().saturating_sub(1));
+        self.load_current_slot();
+        true
+    }
+
     pub fn is_current_skipped(&self) -> bool {
         self.slots
             .get(self.current_idx)

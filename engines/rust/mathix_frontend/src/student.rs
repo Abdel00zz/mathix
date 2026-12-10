@@ -870,13 +870,38 @@ impl App {
         }
     }
 
+    /// Prépare le quiz d'un chapitre et reprend la tentative en cours s'il y en a une
+    /// (sauvegardée après chaque réponse, synchronisée entre appareils).
+    pub(crate) fn init_chapter_quiz(&mut self, class_id: &str, chapter_id: &str, doc: &Value, path: &str) -> bool {
+        self.quiz_state.init_from_doc(class_id, chapter_id, doc, false, "", "");
+        self.quiz_state.set_source_path(path);
+        self.quiz_loaded_key = format!("quiz::{class_id}::{chapter_id}::{path}");
+        match self.store.quiz_attempt(class_id, chapter_id).cloned() {
+            Some(snap) => self.quiz_state.restore_attempt(&snap),
+            None => false,
+        }
+    }
+
+    /// Message discret à la reprise : « Reprise · question 8 sur 20 ».
+    pub(crate) fn quiz_resume_toast(qs: &crate::views::quiz::QuizState, is_ar: bool) -> Value {
+        let (cur, n) = (qs.current_idx + 1, qs.questions.len());
+        let msg = if is_ar {
+            format!("استئناف · السؤال {cur} من {n}")
+        } else {
+            format!("Reprise · question {cur} sur {n}")
+        };
+        json!({ "type": "toast", "message": msg, "tone": "ok" })
+    }
+
     pub(crate) fn record_quiz_step_progress(&mut self, effs: &mut Vec<Value>) {
         if !self.quiz_state.is_concours {
+            let attempt = self.quiz_state.attempt_snapshot(self.now_ms);
             let mut qe = self.store.record_quiz_answered(
                 &self.quiz_state.class_id,
                 &self.quiz_state.chapter_id,
-                self.quiz_state.history.len(),
+                self.quiz_state.answered_count(),
                 self.quiz_state.questions.len(),
+                attempt,
                 self.now_ms,
             );
             effs.append(&mut qe);

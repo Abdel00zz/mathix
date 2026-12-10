@@ -181,13 +181,20 @@ function mergeStudentNamespaces(local, remote) {
       const history = Array.from(seen.values())
         .sort((x, y) => (Number(x.at) || 0) - (Number(y.at) || 0))
         .slice(-20);
-      out[chKey] = {
+      const lastHistAt = history.reduce((m, h) => Math.max(m, Number(h.at) || 0), 0);
+      const attempt = [cur.attempt, inc.attempt]
+        .filter(isPlainObj)
+        .sort((x, y) => (Number(y.at) || 0) - (Number(x.at) || 0))[0];
+      const rec = {
         ...cur,
         ...inc,
         answeredPct: Math.min(100, Math.max(Number(cur.answeredPct) || 0, Number(inc.answeredPct) || 0)),
         history,
         lastActiveAt: Math.max(Number(cur.lastActiveAt) || 0, Number(inc.lastActiveAt) || 0),
       };
+      if (attempt && (Number(attempt.at) || 0) > lastHistAt) rec.attempt = attempt;
+      else delete rec.attempt;
+      out[chKey] = rec;
     }
     return out;
   };
