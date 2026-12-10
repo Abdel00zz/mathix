@@ -8,7 +8,7 @@
 //     (`CACHE_PACK`), puis re-téléchargés automatiquement dès que la `version` d'un pack
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
 
-const SW_VERSION = 'c540a86a4f';
+const SW_VERSION = 'ee898584ff';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
 const PACK_INDEX = 'public/data/offline-packs.json';
@@ -27,6 +27,9 @@ const SHELL_ASSETS = [
   'public/icon-512.png?v=20261209',
   'public/apple-touch-icon.png?v=20261209',
   'public/icon-maskable-512.png?v=20261209',
+  'public/brand/mark-ink.png',
+  'public/brand/mark-alpha.png',
+  'public/brand/mark-dot.png',
   'public/notif-badge-96.png',
 ];
 

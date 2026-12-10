@@ -5,7 +5,7 @@ use maud::{html, PreEscaped};
 use serde_json::Value;
 
 use crate::actions::Action;
-use crate::html::{brand_logo_html, icon, lang_selector_capsule, theme_toggle_button};
+use crate::html::{icon, lang_selector_capsule, theme_toggle_button};
 use crate::models::ClassEntry;
 use crate::store::Store;
 
@@ -220,9 +220,9 @@ pub fn render_login_screen(
     };
     let lead = if is_register {
         if is_ar {
-            "أنشئ حسابك على Math en pratique لفتح جميع الدروس والاختبارات والتمارين والامتحانات."
+            "افتح جميع الفصول واحفظ نتائجك أينما كنت."
         } else {
-            "Créez votre compte pour débloquer tous les chapitres, quiz, exercices et examens."
+            "Débloquez tous les chapitres et sauvegardez vos scores, où que vous soyez."
         }
     } else if is_ar {
         "سجّل دخولك إلى Math en pratique للوصول إلى جميع الدروس والاختبارات والتمارين والنتائج."
@@ -251,141 +251,172 @@ pub fn render_login_screen(
         "Accès à toutes les classes · 1 chapitre complet au choix par classe (cours, quiz et exercices)"
     };
     let dir_opt = if is_ar { Some("rtl") } else { None };
+    let title = match (is_ar, is_register) {
+        (true, true) => "أنشئ حسابك",
+        (true, false) => "مرحبًا بعودتك",
+        (false, true) => "Créez votre compte",
+        (false, false) => "Bon retour",
+    };
+    let tabs_aria = if is_ar { "طريقة الدخول" } else { "Mode d’accès" };
+    let (fn_ph, ln_ph) = if is_ar { ("اسمك الشخصي", "اسمك العائلي") } else { ("Votre prénom", "Votre nom") };
+    let (eye_show, eye_hide) = if is_ar {
+        ("إظهار كلمة المرور", "إخفاء كلمة المرور")
+    } else {
+        ("Afficher le mot de passe", "Masquer le mot de passe")
+    };
 
     html! {
-        main class="login-screen" id="login-page" aria-labelledby="login-title" {
+        main class="login-screen" id="login-page" data-mode=(mode_attr) aria-labelledby="login-title" {
             div class="login-top-tools" {
                 (PreEscaped(&lang_btn))
                 (PreEscaped(&theme_btn))
             }
-            header class="login-hero" {
-                div class="login-brand" {
-                    // Logo de l'app (icône officielle), nette à toute densité d'écran.
-                    h1 class="login-wordmark login-logo" id="login-title" tabindex="-1" {
-                        (PreEscaped(brand_logo_html(96, "mx-logo--hero")))
+            // Scène de marque : le logo gravé sur des courbes de Gauss (connexion) ou une
+            // rosace de cercles (inscription), animées par l'hôte sur deux canevas.
+            aside class="login-hero" id="login-stage" {
+                canvas class="login-cv login-cv--ridges" aria-hidden="true" {}
+                canvas class="login-cv login-cv--rings" aria-hidden="true" {}
+                div class="login-veil" aria-hidden="true" {}
+                header class="login-brand" {
+                    h1 class="login-wordmark" id="login-title" tabindex="-1" {
+                        span class="login-glyph" role="img" aria-label="Math en pratique" {
+                            i class="login-glyph-ink" {}
+                            i class="login-glyph-alpha" {}
+                            i class="login-glyph-dot" {}
+                        }
                     }
-                }
-                @if is_ar {
-                    p class="login-eyebrow ar-auto" dir="rtl" { (eyebrow) }
+                    p class={ "login-eyebrow" @if is_ar { " ar-auto" } } dir=[dir_opt] { (eyebrow) }
                 }
             }
-            section class="login-card" data-mode=(mode_attr) {
-                p class="login-lead ar-auto" dir=[dir_opt] { (lead) }
-                div class="login-tabs" role="tablist" aria-label="Mode d’accès" {
-                    button
-                        type="button"
-                        class="login-tab ar-auto"
-                        role="tab"
-                        data-action=(Action::LoginMode)
-                        data-mode="login"
-                        aria-selected=(!is_register)
-                    {
-                        (tab_login_lbl)
-                    }
-                    button
-                        type="button"
-                        class="login-tab ar-auto"
-                        role="tab"
-                        data-action=(Action::LoginMode)
-                        data-mode="register"
-                        aria-selected=(is_register)
-                    {
-                        (tab_reg_lbl)
-                    }
-                }
-                @if let Some(msg) = err_clean {
-                    div class="login-err" role="alert" { (msg) }
-                }
-                form
-                    class="login-form"
-                    data-action=(Action::StudentPhoneSubmit)
-                    data-mode=(mode_attr)
-                    dir=[dir_opt]
-                {
-                    @if is_register {
-                        div class="login-name-row" {
-                            label class="login-fld" {
-                                span class="ar-auto" { (fn_lbl) }
-                                input
-                                    type="text"
-                                    name="firstName"
-                                    required
-                                    minlength="2"
-                                    maxlength="60"
-                                    autocomplete="given-name"
-                                    placeholder=(fn_lbl);
-                            }
-                            label class="login-fld" {
-                                span class="ar-auto" { (ln_lbl) }
-                                input
-                                    type="text"
-                                    name="lastName"
-                                    required
-                                    minlength="2"
-                                    maxlength="60"
-                                    autocomplete="family-name"
-                                    placeholder=(ln_lbl);
-                            }
+            section class="login-panel" {
+                div class="login-card" data-mode=(mode_attr) {
+                    h2 class="login-title ar-auto" dir=[dir_opt] { (title) }
+                    p class="login-lead ar-auto" dir=[dir_opt] { (lead) }
+                    div class="login-tabs" role="tablist" aria-label=(tabs_aria) {
+                        span class="login-pill" aria-hidden="true" {}
+                        button
+                            type="button"
+                            class="login-tab ar-auto"
+                            role="tab"
+                            data-action=(Action::LoginMode)
+                            data-mode="login"
+                            aria-selected=(!is_register)
+                        {
+                            (tab_login_lbl)
+                        }
+                        button
+                            type="button"
+                            class="login-tab ar-auto"
+                            role="tab"
+                            data-action=(Action::LoginMode)
+                            data-mode="register"
+                            aria-selected=(is_register)
+                        {
+                            (tab_reg_lbl)
                         }
                     }
-                    label class="login-fld" {
-                        span class="ar-auto" { (phone_lbl) }
-                        input
-                            type="tel"
-                            name="phone"
-                            inputmode="tel"
-                            autocomplete="tel"
-                            placeholder="06 12 34 56 78"
-                            dir="ltr"
-                            required;
+                    @if let Some(msg) = err_clean {
+                        div class="login-err ar-auto" role="alert" { (msg) }
                     }
-                    label class="login-fld" {
-                        span class="ar-auto" { (pass_lbl) }
-                        div class="adm-pass-wrap" {
+                    form
+                        class="login-form"
+                        data-action=(Action::StudentPhoneSubmit)
+                        data-mode=(mode_attr)
+                        dir=[dir_opt]
+                    {
+                        @if is_register {
+                            div class="login-name-row" {
+                                label class="login-fld" {
+                                    span class="ar-auto" { (fn_lbl) }
+                                    input
+                                        type="text"
+                                        name="firstName"
+                                        required
+                                        minlength="2"
+                                        maxlength="60"
+                                        autocomplete="given-name"
+                                        autocapitalize="words"
+                                        enterkeyhint="next"
+                                        placeholder=(fn_ph);
+                                }
+                                label class="login-fld" {
+                                    span class="ar-auto" { (ln_lbl) }
+                                    input
+                                        type="text"
+                                        name="lastName"
+                                        required
+                                        minlength="2"
+                                        maxlength="60"
+                                        autocomplete="family-name"
+                                        autocapitalize="words"
+                                        enterkeyhint="next"
+                                        placeholder=(ln_ph);
+                                }
+                            }
+                        }
+                        label class="login-fld" {
+                            span class="ar-auto" { (phone_lbl) }
                             input
-                                id="stu-pass"
-                                class="adm-pass-inp"
-                                type="password"
-                                name="password"
-                                required
-                                minlength="6"
-                                maxlength="128"
-                                autocomplete=(pw_ac)
-                                placeholder=(pass_lbl);
-                            button
-                                type="button"
-                                class="adm-pass-eye"
-                                data-toggle-pass="stu-pass"
-                                aria-label="Afficher le mot de passe"
-                                aria-pressed="false"
-                                title="Afficher / Masquer"
-                            {
-                                span class="adm-eye-show" { (PreEscaped(&ico_eye)) }
-                                span class="adm-eye-hide" hidden { (PreEscaped(&ico_eye_off)) }
+                                type="tel"
+                                name="phone"
+                                inputmode="tel"
+                                autocomplete="tel"
+                                enterkeyhint="next"
+                                placeholder="06 12 34 56 78"
+                                dir="ltr"
+                                required;
+                        }
+                        label class="login-fld" {
+                            span class="ar-auto" { (pass_lbl) }
+                            span class="login-pass" {
+                                input
+                                    id="stu-pass"
+                                    type="password"
+                                    name="password"
+                                    required
+                                    minlength="6"
+                                    maxlength="128"
+                                    autocomplete=(pw_ac)
+                                    autocapitalize="off"
+                                    spellcheck="false"
+                                    enterkeyhint="go"
+                                    placeholder="••••••••";
+                                button
+                                    type="button"
+                                    class="login-eye"
+                                    data-toggle-pass="stu-pass"
+                                    data-label-show=(eye_show)
+                                    data-label-hide=(eye_hide)
+                                    aria-label=(eye_show)
+                                    aria-pressed="false"
+                                {
+                                    span class="adm-eye-show" { (PreEscaped(&ico_eye)) }
+                                    span class="adm-eye-hide" hidden { (PreEscaped(&ico_eye_off)) }
+                                }
+                            }
+                            @if let Some(hint_txt) = pw_hint {
+                                span class="login-hint ar-auto" { (hint_txt) }
                             }
                         }
-                        @if let Some(hint_txt) = pw_hint {
-                            span class="login-hint ar-auto" { (hint_txt) }
+                        button type="submit" class="login-submit ar-auto" disabled[loading] aria-busy=[loading.then_some("true")] {
+                            span { (submit_lbl) }
                         }
                     }
-                    button type="submit" class="login-submit ar-auto" disabled[loading] {
-                        (submit_lbl)
+                    div class="login-sep ar-auto" role="separator" {
+                        span { (sep_lbl) }
                     }
-                }
-                div class="login-sep ar-auto" role="separator" {
-                    span { (sep_lbl) }
-                }
-                button type="button" class="login-google ar-auto" data-action=(Action::StudentGoogleLogin) {
-                    (PreEscaped(&big_g))
-                    span { (google_lbl) }
-                }
-                button
-                    type="button"
-                    class="login-guest ar-auto"
-                    data-action=(Action::StudentContinueGuest)
-                    title=(guest_tip)
-                {
-                    (guest_lbl)
+                    button type="button" class="login-google ar-auto" data-action=(Action::StudentGoogleLogin) {
+                        (PreEscaped(&big_g))
+                        span { (google_lbl) }
+                    }
+                    button
+                        type="button"
+                        class="login-guest ar-auto"
+                        data-action=(Action::StudentContinueGuest)
+                        title=(guest_tip)
+                    {
+                        (guest_lbl)
+                    }
                 }
             }
         }

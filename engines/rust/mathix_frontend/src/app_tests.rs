@@ -130,8 +130,10 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     assert!(!html.contains("login-mark"), "login-mark logo box must be removed: {html}");
     assert!(!html.contains("mx-art-frame"), "frameless Mathix wordmark must not render an ink box frame: {html}");
     assert!(html.contains("login-hero"), "login-hero container above login-card missing: {html}");
-    assert!(html.contains("login-wordmark"), "login logo container missing: {html}");
-    assert!(html.contains(r#"class="mx-logo mx-logo--hero""#) && html.contains("/public/icon-192.png"), "login must show the app icon logo: {html}");
+    assert!(html.contains("login-wordmark"), "login brand container missing: {html}");
+    assert!(html.contains(r#"class="login-glyph" role="img" aria-label="Math en pratique""#), "login must show the engraved brand mark: {html}");
+    assert!(html.contains(r#"id="login-stage""#) && html.contains("login-cv--ridges") && html.contains("login-cv--rings"), "login brand stage canvases missing: {html}");
+    assert!(html.contains(r#"<h2 class="login-title ar-auto">Bon retour</h2>"#), "login title missing: {html}");
     assert!(!html.contains("mx-wordmark") && !html.contains("mx-alpha"), "Mαthix text wordmark must be gone: {html}");
     assert!(!html.contains("/public/assets/aistudio/"), "login must not reference an untracked image asset: {html}");
     assert!(!html.contains("mx-wordmark--kinetic") && !html.contains("mx-i-probe"), "kinetic wordmark must be removed: {html}");
@@ -162,7 +164,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .unwrap();
     assert!(reg_html.contains(r#"class="login-card" data-mode="register""#), "login-card data-mode=register missing: {reg_html}");
     assert!(
-        reg_html.contains("Créez votre compte pour débloquer tous les chapitres, quiz, exercices et examens."),
+        reg_html.contains("Débloquez tous les chapitres et sauvegardez vos scores, où que vous soyez."),
         "register lead must stay concise: {reg_html}"
     );
     assert!(reg_html.contains(r#"class="mx-lang-capsule""#), "Futuristic FR/AR lang capsule missing on login: {reg_html}");
@@ -177,7 +179,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .unwrap()["html"]
         .as_str()
         .unwrap();
-    assert!(ar_html.contains("أنشئ حسابك على Math en pratique"), "Arabic register lead missing after set-lang: {ar_html}");
+    assert!(ar_html.contains("افتح جميع الفصول واحفظ نتائجك أينما كنت.") && ar_html.contains("أنشئ حسابك"), "Arabic register title and lead missing after set-lang: {ar_html}");
     assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| {
         e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "mineral"
     }));
