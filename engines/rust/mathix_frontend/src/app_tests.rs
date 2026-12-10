@@ -2006,8 +2006,6 @@ fn revision_brain_tracks_blanks_blocks_scroll_and_resists_gaming() {
     }
     let final_pct = app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path));
     assert_eq!(final_pct, 100, "full active recall + reading should reach 100% organically");
-    let (bw, bt) = app.store.chapter_blank_stats("2eme-bac-sc-ex", "calcul-integral");
-    assert_eq!((bw, bt), (6, 6));
 }
 
 #[test]

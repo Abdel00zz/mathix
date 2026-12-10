@@ -1423,6 +1423,35 @@ function markStepProgress(root = document) {
   try { localStorage.setItem(STEP_SEEN_KEY, JSON.stringify(seen)); } catch { /* quota */ }
 }
 
+// Tableau de bord : la trame de points s'éclaire autour du pointeur (souris seulement).
+// Un seul écouteur passif, une écriture de style par image, rien hors de la vue « learn ».
+function initPointerAura() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const body = document.body;
+  const sheet = document.querySelector('.sheet');
+  if (!body || !sheet) return;
+  let x = 0;
+  let y = 0;
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    sheet.style.setProperty('--mx', `${x}px`);
+    sheet.style.setProperty('--my', `${y}px`);
+  };
+  window.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType !== 'mouse' || body.dataset.v !== 'learn') return;
+    x = ev.clientX;
+    y = ev.clientY;
+    if (!body.classList.contains('is-pointer')) body.classList.add('is-pointer');
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(paint);
+    }
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => body.classList.remove('is-pointer'));
+}
+
 function startCloudHeartbeat() {
   if (syncPollId || location.protocol === 'file:') return;
   for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
@@ -3742,7 +3771,10 @@ async function boot() {
 
   bindEvents();
   restoreOutbox();
-  if (!IS_ADMIN) initOfflineKit({ showToast });
+  if (!IS_ADMIN) {
+    initOfflineKit({ showToast });
+    initPointerAura();
+  }
 
   send({
     op: 'init',

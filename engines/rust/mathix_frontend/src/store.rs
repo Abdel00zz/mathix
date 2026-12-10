@@ -1215,30 +1215,6 @@ impl Store {
         effs
     }
 
-    pub fn chapter_blank_stats(&self, class_id: &str, chapter_id: &str) -> (usize, usize) {
-        let k = Self::chap_key(class_id, chapter_id);
-        let Some(rec) = self.revision.get(&k) else {
-            return (0, 0);
-        };
-        let Some(sigs) = rec.get("signals").and_then(Value::as_object) else {
-            return (0, 0);
-        };
-        let mut worked = 0usize;
-        let mut total = 0usize;
-        for sig in sigs.values() {
-            let t = sig.get("blanksTotal").and_then(Value::as_u64).unwrap_or(0) as usize;
-            let w = sig
-                .get("blankQuality")
-                .and_then(Value::as_object)
-                .map(|m| m.len())
-                .unwrap_or(0)
-                .min(t);
-            worked += w;
-            total += t;
-        }
-        (worked, total)
-    }
-
     pub fn quiz_best_pct(&self, class_id: &str, chapter_id: &str) -> Option<u64> {
         let k = Self::chap_key(class_id, chapter_id);
         let hist = self.quiz.get(&k)?.get("history")?.as_array()?;

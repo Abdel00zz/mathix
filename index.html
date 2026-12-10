@@ -83,17 +83,17 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=551f0d8955" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=dcf681ffe0" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=50fd21d3a3" as="fetch" crossorigin />
+  <link rel="preload" href="assets/min/app.min.css?v=56dc233f87" as="style" />
   <link rel="preload" as="image" href="public/icon-192.png?v=20261209" imagesrcset="public/icon-192.png?v=20261209 192w, public/icon-384.png?v=20261209 384w, public/icon-512.png?v=20261209 512w" imagesizes="88px" fetchpriority="high" />
   <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=dcf681ffe0" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=56dc233f87" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" crossorigin="anonymous"
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Young+Serif&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Math&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Young+Serif&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Math&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Libre+Baskerville:wght@400;700&family=Plus+Jakarta+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" />
 
   <style>
     #splash-screen {
@@ -448,13 +448,13 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=551f0d8955';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=4e522146c2';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=50fd21d3a3';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=e69287cd95';
       document.body.appendChild(scriptTag);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');
         if (cssLink) cssLink.remove();
-        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'lesson', 'exercise', 'studio'].forEach(function (n) {
+        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'dashboard', 'lesson', 'exercise', 'studio'].forEach(function (n) {
           var l = document.createElement('link');
           l.rel = 'stylesheet';
           l.href = 'assets/css/' + n + '.css';

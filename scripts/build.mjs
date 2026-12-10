@@ -15,7 +15,7 @@ import { buildOfflinePacks } from './offline-packs.mjs';
 
 const withDist = process.argv.includes('--dist');
 
-const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'lesson', 'exercise', 'studio'];
+const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'dashboard', 'lesson', 'exercise', 'studio'];
 const cssSrc = CSS_ORDER.map((f) => fs.readFileSync(`assets/css/${f}.css`, 'utf8')).join('\n');
 
 // API esbuild (devDependency) plutôt que `npx` : aucun appel à npm pendant le build.

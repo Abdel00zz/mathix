@@ -303,46 +303,12 @@ fn render_learn_tab(
         } else {
             0
         };
-        // Jauge du bouton « Exercices » : part de la série validée.
-        let (blanks_worked, blanks_total) = store.chapter_blank_stats(class_id, ch_id);
-        let mastery_res = json_engine::exercise::op_chapter_mastery(&json!({
-            "lang": store.lang(),
-            "hasRevision": !revisions.is_empty(),
-            "hasQuiz": !quizzes.is_empty(),
-            "exerciseTotal": ex_total_est,
-            "revPct": rev_pct,
-            "blanksWorked": blanks_worked,
-            "blanksTotal": blanks_total,
-            "quizBestPct": quiz_best.unwrap_or(0),
-            "quizAnsweredPct": quiz_ans,
-            "quizSubmitted": quiz_best.is_some(),
-            "quizAttemptDone": quiz_attempt.map(|a| a.0).unwrap_or(0),
-            "quizAttemptTotal": quiz_attempt.map(|a| a.1).unwrap_or(0),
-            "exercises": store.chapter_exercises_map(class_id, ch_id),
-        }));
         // Répétition espacée : un chapitre réussi mais dont la rétention estimée est passée sous
         // le seuil (ou fragilisé par des échecs récents) est signalé dans les éléments existants
-        // (étape Quiz + ligne de conseil), au lieu d'afficher « terminé » indéfiniment.
+        // (étape Quiz « Réviser »), au lieu d'afficher « terminé » indéfiniment.
         let review_due = store
             .chapter_retention(class_id, ch_id)
             .filter(|r| matches!(r.status, "a-revoir" | "fragile"));
-        // Côté élève : un conseil d'action, sans pourcentage (le chiffre exact reste côté enseignant).
-        let review_rec = review_due.as_ref().map(|r| {
-            let fragile = r.status == "fragile";
-            match (is_ar, fragile) {
-                (true, true) => "مراجعة مقترحة: أخطاء متكررة مؤخرًا، أعد قراءة الملخص ثم أعد الاختبار".to_string(),
-                (true, false) => "مراجعة مقترحة: مرّ وقت على آخر اختبار، أعد قراءة الملخص ثم أعد الاختبار".to_string(),
-                (false, true) => "Révision conseillée : erreurs récentes répétées, relis la fiche puis refais le quiz".to_string(),
-                (false, false) => "Révision conseillée : ton dernier quiz date un peu, relis la fiche puis refais le quiz pour ancrer le chapitre".to_string(),
-            }
-        });
-        let mastery_rec = review_rec.as_deref().unwrap_or_else(|| {
-            mastery_res
-                .get("recommendation")
-                .and_then(Value::as_str)
-                .unwrap_or("")
-        });
-        let has_started = rev_pct > 0 || quiz_best.is_some() || quiz_ans > 0 || quiz_attempt.is_some() || ex_started;
 
         let pct_res = json_engine::domain::op_chapter_pct(&json!({
             "hasRevision": !revisions.is_empty(),
@@ -543,6 +509,8 @@ fn render_learn_tab(
             }
         }
 
+        mark_next_step(&mut steps_html, quiz_attempt.is_some());
+
         let prog_attr = if ch_pct >= 100 {
             r#" data-prog="done""#
         } else if ch_pct > 0 {
@@ -645,12 +613,6 @@ fn render_learn_tab(
             format!("<span>{ch_pct}&nbsp;%</span>")
         };
 
-        let guide_html = if has_started && !mastery_rec.is_empty() {
-            format!(r##"<p class="ch-guide">{}</p>"##, esc(mastery_rec))
-        } else {
-            String::new()
-        };
-
         let pilot_note_html = if is_piloted_ch {
             let p_note = class_pilot
                 .and_then(|p| p.get("note"))
@@ -684,9 +646,12 @@ fn render_learn_tab(
         };
 
         chapter_rows.push_str(&format!(
-            r##"<li class="ch{open_cls}{guest_cls}" data-ch-id="{chid}"{prog_attr}>
-              <span class="node" style="--p:{ch_pct}"><span>{num}</span></span>
+            r##"<li class="ch{open_cls}{guest_cls}" data-ch-id="{chid}"{prog_attr} style="--i:{idx}">
               <button type="button" class="head" {act_ch} data-ch="{chid}" aria-expanded="{is_open}"{head_tip_attr}>
+                <span class="node" style="--ch-p:{ch_pct}" aria-hidden="true">
+                  <svg class="node-ring" viewBox="0 0 38 38"><circle class="node-track" cx="19" cy="19" r="17"/><circle class="node-arc" cx="19" cy="19" r="17" pathLength="100"/></svg>
+                  <span class="node-n">{num}</span>
+                </span>
                 <span class="head-main">
                   <span class="ttl">{title_html}</span>
                   {ch_badge_html}
@@ -696,7 +661,7 @@ fn render_learn_tab(
                   {chev}
                 </span>
               </button>
-              <div class="panel"><div>{pilot_note_html}<ul class="steps">{steps_html}</ul>{guide_html}</div></div>
+              <div class="panel"><div class="panel-in">{pilot_note_html}<ul class="steps">{steps_html}</ul></div></div>
             </li>"##,
             act_ch = data_action(Action::DashToggleChapter),
             open_cls = if is_open { " open" } else { "" },
@@ -2513,6 +2478,36 @@ pub fn render_cadre_view(class_id: &str, cadre: Option<&Value>, st: &DashboardSt
     )
 }
 
+/// Marque l'étape recommandée (`data-next`) : la tentative de quiz en cours si elle
+/// existe, sinon la première étape ouverte qui n'est pas terminée. Elle seule porte
+/// le bouton plein ; les autres restent au trait.
+fn mark_next_step(steps_html: &mut String, prefer_quiz: bool) {
+    const OPEN: &str = r#"class="stp" data-state=""#;
+    let mut pick: Option<usize> = None;
+    let mut from = 0;
+    while let Some(rel) = steps_html[from..].find(OPEN) {
+        let at = from + rel;
+        let state_at = at + OPEN.len();
+        let done = steps_html[state_at..].starts_with('d');
+        let li_start = steps_html[..at].rfind("<li ").unwrap_or(at);
+        let is_quiz = steps_html[li_start..at].contains(r#"data-kind="quiz""#);
+        if prefer_quiz && is_quiz {
+            pick = Some(at);
+            break;
+        }
+        if !done && pick.is_none() {
+            pick = Some(at);
+            if !prefer_quiz {
+                break;
+            }
+        }
+        from = state_at;
+    }
+    if let Some(at) = pick {
+        steps_html.insert_str(at + r#"class="stp""#.len(), r#" data-next="1""#);
+    }
+}
+
 /// État du bouton « Quiz » d'un chapitre, dérivé de la progression réelle :
 /// `(data-state, classes de l'icône, data-cta, libellé, sous-titre)`.
 /// Une tentative entamée (réponses déjà validées) prime : « Reprendre · 7/20 ».
@@ -2608,6 +2603,33 @@ fn exercise_step_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn step(kind: &str, state: &str) -> String {
+        format!(r#"<li data-kind="{kind}" class="stp" data-state="{state}"><a class="stp-btn"></a></li>"#)
+    }
+
+    #[test]
+    fn only_the_recommended_step_is_marked_next() {
+        // Fiche lue, quiz pas encore fait : le quiz est l'étape recommandée.
+        let mut html = [step("revision", "d"), step("quiz", ""), step("exercices", "")].concat();
+        mark_next_step(&mut html, false);
+        assert_eq!(html.matches("data-next").count(), 1);
+        assert!(html.contains(r#"<li data-kind="quiz" class="stp" data-next="1" data-state="">"#));
+
+        // Une tentative de quiz en cours passe devant une fiche entamée.
+        let mut html = [step("revision", "p"), step("quiz", "p"), step("exercices", "")].concat();
+        mark_next_step(&mut html, true);
+        assert!(html.contains(r#"<li data-kind="quiz" class="stp" data-next="1""#));
+        assert_eq!(html.matches("data-next").count(), 1);
+
+        // Tout est terminé, ou tout est verrouillé : aucune action pleine.
+        let mut html = [step("revision", "d"), step("quiz", "d")].concat();
+        mark_next_step(&mut html, false);
+        assert!(!html.contains("data-next"));
+        let mut html = r#"<li data-kind="quiz" class="stp l" aria-disabled="true"></li>"#.to_string();
+        mark_next_step(&mut html, false);
+        assert!(!html.contains("data-next"));
+    }
 
     #[test]
     fn step_buttons_follow_real_progress() {

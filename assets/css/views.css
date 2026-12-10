@@ -112,12 +112,6 @@
   height: 34px;
   border-radius: 9px;
 }
-#dash .hero-actions .hero-theme-btn--sm {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-}
-
 
 .hero-theme-btn .theme-icon {
   display: grid;
@@ -132,37 +126,12 @@
   height: 18px !important;
 }
 
-/* Bouton de thème discret et sans cadre sur le tableau de bord principal. */
-#dash .hero-actions .hero-theme-btn {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: color-mix(in srgb, var(--ink) 74%, var(--muted));
-  box-shadow: none;
-}
 /* Écrans tactiles : cible d'au moins 40 px (le pictogramme garde sa taille). */
 @media (pointer: coarse) {
-  .hero-theme-btn--sm,
-  #dash .hero-actions .hero-theme-btn,
-  #dash .hero-actions .hero-theme-btn--sm {
+  .hero-theme-btn--sm {
     width: 40px;
     height: 40px;
   }
-}
-#dash .hero-actions .hero-theme-btn:hover {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  color: var(--accent);
-  box-shadow: none;
-}
-#dash .hero-actions .hero-theme-btn[data-dark="true"] {
-  color: #f6c94c;
-}
-#dash .hero-actions .hero-theme-btn[data-dark="true"]:hover {
-  background: rgba(255, 213, 79, 0.12);
-  color: #ffd54f;
 }
 
 /* ── Capsule chromatique liquide de langue (Page de connexion #/connexion) ── */
@@ -296,11 +265,6 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
-}
-
-/* Le nom de classe est plus discret en haut du tableau de bord principal. */
-#dash .hero-kicker {
-  font-size: 11px;
 }
 
 /* ── Smart Facet Dock & Chrono-Ribbon (sans barre de recherche) ─────────── */
@@ -2122,7 +2086,6 @@ html[lang="ar"] .lex-ar {
 }
 .lex-def { flex: 1; min-width: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
 
-
 /* ═════════════════ QUIZ ═════════════════ */
 .qt, .xt {
   margin: 0 0 22px;
@@ -2276,7 +2239,6 @@ html[lang="ar"] .lex-ar {
   color: var(--ink);
 }
 
-
 .ex-sub-wrap {
   margin-top: 10px;
   padding-top: 6px;
@@ -2298,7 +2260,6 @@ html[lang="ar"] .lex-ar {
   vertical-align: 1px;
   box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 26%, transparent);
 }
-
 
 /* ═════════════════ CONSOLE ADMIN (connexion renforcée & boîtes sculptées) ═════════════════ */
 .adm-login-stage {
@@ -3622,14 +3583,6 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
     flex-wrap: wrap;
     row-gap: 6px;
   }
-  /* Tableau de bord : kicker et actions sur une seule ligne (le kicker s'abrège si besoin). */
-  #dash .hero-top {
-    flex-wrap: nowrap;
-  }
-  #dash .hero-kicker {
-    flex: 1 1 auto;
-    font-size: 10.5px;
-  }
   #classes-page .hero-kicker {
     flex: 1 1 100%;
     order: 2;
@@ -3969,11 +3922,6 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
 }
 
 /* Pedagogical chapter guide & inline quiz diagnostics */
-.ch-guide {
-  margin: 2px 0 10px;
-  font: 400 12.5px/1.45 var(--sans);
-  color: var(--muted);
-}
 
 .quiz-diag-hint {
   margin: 10px 0 0;
@@ -4427,29 +4375,6 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   font: 600 13px/1.3 var(--sans);
   color: var(--ink);
 }
-.ch-pilot-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  margin-inline-start: 6px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-  color: var(--accent);
-  font: 600 10.5px/1.35 var(--sans);
-  letter-spacing: .02em;
-  vertical-align: middle;
-}
-.ch-pilot-note {
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  border-inline-start: 2px solid var(--accent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
-  color: var(--muted);
-  font: 400 12.5px/1.45 var(--sans);
-}
-.ch-pilot-note strong { color: var(--ink); font-weight: 600; }
 
 /* ═════════════════ ADMIN UNIFIED CONTROLS & EDITORIAL LAYOUT POLISH ═════════════════ */
 .adm-shell .inp,
@@ -4672,9 +4597,8 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
 
 /* ── Palette v25 : onglets secondaires du tableau de bord ───────────────────
    Les filtres d'un panneau reprennent la couleur d'identité de l'onglet ouvert
-   (--tab-c, cf. components.css) : lavis léger et encre de la teinte pour les
+   (--tab-c, cf. dashboard.css) : lavis léger et encre de la teinte pour les
    filtres, aplat franc pour le choix d'école des concours. */
-#dash .hero-kicker { color: var(--tab-c); transition: color 240ms ease; }
 
 #dash {
   --tab-tint: light-dark(color-mix(in srgb, var(--tab-c) 12%, #ffffff), color-mix(in srgb, var(--tab-c) 18%, transparent));
