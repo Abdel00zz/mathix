@@ -878,24 +878,25 @@ fn examens_unboxed_clean_rows_and_filters() {
     assert!(!html.contains(r#"data-filter="year""#), "the Années view duplicated Sujets");
     assert!(html.contains(&format!(r#"{} data-filter="themes""#, data_action(Action::ExamFilter))));
     assert!(html.contains(&format!(r#"{} data-filter="simulations""#, data_action(Action::ExamFilter))));
-    // Une ligne par année, une case par session (normale puis rattrapage), sans « Session » répété.
+    // Une ligne par année, ses sessions en pastilles directes (normale puis rattrapage).
     assert_eq!(html.matches(r#"class="idx-yr">2024</span>"#).count(), 1);
-    let n = html.find(">Normale<").expect("normale cell");
-    let r = html.find(">Rattrapage<").expect("rattrapage cell");
+    let n = html.find(r#"class="sess-pill" data-sess="n""#).expect("normale pill");
+    let r = html.find(r#"class="sess-pill" data-sess="r""#).expect("rattrapage pill");
     assert!(n < r, "normale before rattrapage");
-    assert!(html.contains("5 ex.") && html.contains("4 ex."));
+    assert!(html.contains(">Session normale<") && html.contains(">Normale<"), "long and short labels");
     assert!(!html.contains(r#"class="it""#), "Examens must not render boxed .it cards");
     assert!(!html.contains(r#"class="tg "#), "Examens must not render .tg badge boxes");
     assert!(!html.contains(r#"type="search""#), "Examens must have zero search inputs");
 
-    // Accordéon : la plus récente année est ouverte, ses sessions au dépli ; plus aucun filtre.
-    assert!(html.contains(r#"<li class="acc open" data-acc="y-2024">"#), "{html}");
+    // Sujets sans dépli ; plus aucun filtre. Le dépli reste celui des thèmes et simulations.
+    assert!(html.contains(r#"<li class="yr-row""#) && !html.contains(r#"data-acc="y-2024""#), "{html}");
     assert!(!html.contains("exam-subbar") && !html.contains("flt-chip"), "no filter chips on Examens");
-    let close = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "y-2024" }, "now": 1300 }));
+    app.handle("event", &json!({ "action": "exam-filter", "data": { "filter": "simulations" }, "now": 1250 }));
+    let close = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1300 }));
     let effs = close["effects"].as_array().unwrap();
-    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#exam-results .acc[data-acc="y-2024"]"# && e["on"] == false), "{effs:?}");
+    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#exam-results .acc[data-acc="l-1"]"# && e["on"] == false), "{effs:?}");
     assert!(!effs.iter().any(|e| e["type"] == "patch"), "toggling an entry must not re-render");
-    let reopen = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "y-2024" }, "now": 1350 }));
+    let reopen = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1350 }));
     assert!(reopen["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == true));
 
     // Thèmes : un thème par entrée, ses exercices au dépli.
@@ -1026,7 +1027,8 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     assert!(html.contains(&format!(r#"{} data-kind="simulation""#, data_action(Action::ConcKind))));
     assert!(html.contains("Simulation complète"));
     assert!(html.contains("30 q."));
-    assert!(html.contains(r#"<span class="idx-yr">2025</span>"#));
+    assert!(html.contains(r#"<li class="yr-row yr-row--conc"><span class="yr-lbl">Annales</span>"#));
+    assert!(html.contains(r#"title="20 questions">2025</a>"#), "annales as year chips");
     assert!(!html.contains(">Session 2025<"), "no repeated « Session » label");
     assert!(html.contains("29 q."), "Probabilités must keep its min(29, 30) count");
     assert!(html.contains("Algèbre &amp; Géométrie"));
@@ -1038,14 +1040,14 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     let med_html = med_patch["html"].as_str().unwrap();
     assert!(med_html.contains("Simulation complète"));
     assert!(med_html.contains("20 q."));
-    assert!(med_html.contains(r#"<span class="idx-yr">2016</span>"#) && med_html.contains(">Rabat<"));
+    assert!(med_html.contains(r#"title="11 questions">2016 · Rabat</a>"#), "{med_html}");
     assert!(!med_html.contains("Session 2015"), "0-question annales must be filtered out");
     assert!(med_html.contains("Nombres complexes"));
 
     // Filter by kind "annales"
     let ann = app.handle("event", &json!({ "action": "conc-kind", "data": { "kind": "annales" }, "now": 2500 }));
     let ann_html = ann["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#conc-results").unwrap()["html"].as_str().unwrap();
-    assert!(ann_html.contains(">Rabat<"));
+    assert!(ann_html.contains(">2016 · Rabat<"));
     assert!(!ann_html.contains("Simulation complète"));
     assert!(!ann_html.contains("Nombres complexes"));
 
@@ -1053,7 +1055,7 @@ fn concours_school_tabs_filters_and_is_correct_grading() {
     let sim = app.handle("event", &json!({ "action": "conc-kind", "data": { "kind": "simulation" }, "now": 3000 }));
     let sim_html = sim["effects"].as_array().unwrap().iter().find(|e| e["type"] == "patch" && e["selector"] == "#conc-results").unwrap()["html"].as_str().unwrap();
     assert!(sim_html.contains("Simulation complète"));
-    assert!(!sim_html.contains(">Rabat<"));
+    assert!(!sim_html.contains("Rabat"));
 
     // Route::Concours parses explicit path & thematic bank routes
     let route = parse_route("#/eleve/2eme-bac-sc-math/concours/medecine?mode=simulation&path=data%2Fconcours%2Fmedecine%2Fmed_rabat_2016.json", false, None, false);

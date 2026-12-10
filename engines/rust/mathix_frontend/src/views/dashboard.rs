@@ -985,31 +985,39 @@ fn render_problems_results_counted(
         }
         shown += 1;
 
-        let mut meta_parts: Vec<String> = Vec::new();
-        if !theme_name.is_empty() {
-            meta_parts.push(esc(theme_name));
-        }
-        if !diff_code.is_empty() {
-            meta_parts.push(diff_display(diff_code).to_string());
-        }
-        if pct > 0 {
-            meta_parts.push(format!("{pct}&nbsp;%"));
-        }
-        let sub_html = if !meta_parts.is_empty() {
-            format!(r##"<span class="clean-it__s">{}</span>"##, meta_parts.join(" · "))
+        // Titre, puis le thème en étiquette ; à droite la difficulté en étoiles et
+        // l'avancement de lecture.
+        let tag = if theme_name.is_empty() {
+            String::new()
+        } else {
+            format!(r##"<span class="prob-tags"><span class="prob-tag">{}</span></span>"##, esc(theme_name))
+        };
+        let level = match diff_code { "facile" => 1, "moyen" => 2, "difficile" => 3, _ => 0 };
+        let stars = if level > 0 {
+            let s: String = (1..=3).map(|i| if i <= level { '★' } else { '☆' }).collect();
+            format!(r##"<span class="idx-stars" aria-label="{}">{s}</span>"##, diff_display(diff_code))
+        } else {
+            String::new()
+        };
+        let read = if pct >= 100 {
+            r##"<span class="idx-meta is-done">Lu</span>"##.to_string()
+        } else if pct > 0 {
+            format!(r##"<span class="idx-meta is-started">{pct}&nbsp;%</span>"##)
         } else {
             String::new()
         };
         rows.push_str(&format!(
-            r##"<li>
-              <a class="clean-it" href="#/eleve/{cid}/revision/problemes/{path_attr}">
+            r##"<li style="--i:{i}">
+              <a class="clean-it prob-it" href="#/eleve/{cid}/revision/problemes/{path_attr}">
                 <div class="clean-it__main">
                   <span class="clean-it__t">{title_html}</span>
-                  {sub_html}
+                  {tag}
                 </div>
+                <span class="prob-side">{stars}{read}</span>
                 <span class="clean-it__ch">{chev}</span>
               </a>
             </li>"##,
+            i = shown - 1,
             cid = esc_attr(class_id),
             path_attr = esc_attr(path),
             title_html = render_inline_title(clean_title),
@@ -1209,11 +1217,8 @@ pub fn exam_acc_first_key(exams_doc: Option<&Value>, exam_docs: &BTreeMap<String
             .map(|(t, _)| format!("t-{t}"))
             .unwrap_or_default(),
         "simulations" => "l-1".into(),
-        _ => sorted_exams_list(exams_doc)
-            .first()
-            .and_then(|e| e.get("year").and_then(Value::as_u64))
-            .map(|y| format!("y-{y}"))
-            .unwrap_or_default(),
+        // Sujets : des lignes directes, rien à déplier.
+        _ => String::new(),
     }
 }
 
@@ -1320,23 +1325,27 @@ fn render_simulations_list(
             continue;
         }
         let stars: String = (1..=3u8).map(|i| if i <= level { '★' } else { '☆' }).collect();
-        let name = match level { 1 => "Abordable", 2 => "Standard", _ => "Exigeant" };
+        let (name, desc) = match level {
+            1 => ("Abordable", "Consolider les réflexes essentiels, notion par notion."),
+            2 => ("Standard", "Le rythme et l’exigence de l’examen national."),
+            _ => ("Exigeant", "Approfondir le raisonnement, viser une rédaction irréprochable."),
+        };
         let head = format!(
-            r##"<span class="idx-stars">{stars}</span><span class="acc-t">{name}</span>{tr}<span class="acc-n">{cnt}</span>"##,
+            r##"<span class="acc-tt"><span class="acc-t">{name}</span><span class="acc-desc">{desc}</span></span><span class="idx-stars" aria-label="Niveau {level} sur 3">{stars}</span>{tr}<span class="acc-n">{cnt}</span>"##,
             tr = acc_track(&track),
             cnt = track.len(),
         );
         items.push_str(&acc_item(&format!("l-{level}"), &open, &head, &rows));
     }
-    format!(r##"<ul class="acc-list">{items}</ul>"##)
+    format!(r##"<ul class="acc-list acc-list--cards">{items}</ul>"##)
 }
 
-/// Sujets : une année par entrée, ses sessions (normale puis rattrapage) au dépli.
+/// Sujets : une ligne par année, ses sessions posées directement en pastilles
+/// (spéciale, normale, rattrapage), sans dépli.
 fn render_annales_grid(
     class_id: &str,
     list: &[Value],
     exam_docs: &BTreeMap<String, Value>,
-    st: &DashboardState,
     store: &Store,
 ) -> String {
     let mut years: Vec<(u64, Vec<&Value>)> = Vec::new();
@@ -1347,41 +1356,40 @@ fn render_annales_grid(
             None => years.push((y, vec![ex])),
         }
     }
-    let first = years.first().map(|(y, _)| format!("y-{y}")).unwrap_or_default();
-    let open = exam_acc_open(st, &first);
-    let mut items = String::new();
-    for (y, mut exams) in years {
-        // Ordre de l'année scolaire : normale avant rattrapage.
+    let mut rows = String::new();
+    for (i, (y, mut exams)) in years.into_iter().enumerate() {
+        // Ordre de l'année scolaire : spéciale, normale, puis rattrapage.
         exams.reverse();
-        let mut rows = String::new();
-        let mut track = Vec::new();
-        let (mut y_done, mut y_total, mut y_touched) = (0, 0, false);
-        for (i, ex) in exams.iter().enumerate() {
+        let mut pills = String::new();
+        for ex in exams {
             let path = ex.get("path").and_then(Value::as_str).unwrap_or("");
+            let label = exam_session_label(ex);
             let (done, total, touched) = exam_done_total(class_id, ex, exam_docs, store);
-            track.push((done, total, session_kind(&exam_session_label(ex))));
-            y_done += done;
-            y_total += total;
-            y_touched |= touched;
-            rows.push_str(&acc_row(
-                i,
-                &format!("#/eleve/{}/examen/{}", esc_attr(class_id), esc_attr(path)),
-                &format!(
-                    r##"<span class="clean-it__t">{t}</span>{m}"##,
-                    t = session_tag(&exam_session_label(ex)),
-                    m = status_meta(done, total, touched, if total > 0 { format!("{total} ex.") } else { String::new() }),
-                ),
+            let state = if total > 0 && done >= total {
+                format!(r##"<span class="sp-st is-done" aria-label="Terminé">{}</span>"##, icon("check", 12, ""))
+            } else if touched {
+                format!(r##"<span class="sp-st">{done}/{total}</span>"##)
+            } else {
+                String::new()
+            };
+            let yr = if y > 0 { format!("{y} · ") } else { String::new() };
+            pills.push_str(&format!(
+                r##"<a class="sess-pill" data-sess="{k}" href="#/eleve/{cid}/examen/{pa}" aria-label="{yr}{la}"><span class="sp-t"><span class="sp-l">{te}</span><span class="sp-s">{ts}</span></span>{state}<span class="sp-ch" aria-hidden="true">{chev}</span></a>"##,
+                k = session_kind(&label),
+                cid = esc_attr(class_id),
+                pa = esc_attr(path),
+                la = esc_attr(&label),
+                te = esc(&label),
+                ts = esc(&short_session(&label)),
+                chev = icon("chevron-right", 13, ""),
             ));
         }
         let yr = if y > 0 { y.to_string() } else { String::new() };
-        let meta = status_meta(y_done, y_total, y_touched, String::new());
-        let head = format!(
-            r##"<span class="idx-yr">{yr}</span>{tr}{meta}"##,
-            tr = acc_track(&track),
-        );
-        items.push_str(&acc_item(&format!("y-{y}"), &open, &head, &rows));
+        rows.push_str(&format!(
+            r##"<li class="yr-row" style="--i:{i}"><span class="idx-yr">{yr}</span><div class="yr-sess">{pills}</div></li>"##
+        ));
     }
-    format!(r##"<ul class="acc-list">{items}</ul>"##)
+    format!(r##"<ul class="yr-list">{rows}</ul>"##)
 }
 
 /// Thèmes : un thème par entrée, ses exercices de bac au dépli.
@@ -1597,7 +1605,7 @@ pub fn render_exams_results(
     match st.exam_filter.as_str() {
         "themes" => render_theme_accordion(class_id, exams_doc, exam_docs, st, store),
         "simulations" => render_simulations_list(class_id, exams_doc, exam_docs, st, store),
-        _ => render_annales_grid(class_id, &list, exam_docs, st, store),
+        _ => render_annales_grid(class_id, &list, exam_docs, store),
     }
 }
 
@@ -2145,35 +2153,26 @@ pub fn render_concours_results(data: &DashboardData, st: &DashboardState, _store
         ));
     }
 
-    if show_annales {
+    // Annales : une seule ligne, les sessions en pastilles (« 2025 », « 2016 · Rabat »).
+    if show_annales && !school.annales.is_empty() {
+        let mut chips = String::new();
         for a in &school.annales {
             shown += 1;
-            let href = format!(
-                "#/eleve/{}/concours/{}?mode=simulation&path={}",
-                esc_attr(class_id),
-                url_encode(&school.id),
-                url_encode(&a.path),
-            );
-            // L'année comme dans Examens ; le lieu seulement s'il existe (« 2016 · Rabat »).
             let label = a.label.trim();
-            let label = label.strip_prefix("Session ").or_else(|| label.strip_prefix("session ")).unwrap_or(label);
-            let (yr, place) = label.split_once(" · ").map(|(y, p)| (y.trim(), p.trim())).unwrap_or((label, ""));
-            rows.push_str(&format!(
-                r##"<li>
-                  <a class="clean-it idx-row" href="{href}" aria-label="Session {la}">
-                    <span class="idx-yr">{ye}</span>
-                    <span class="clean-it__t">{pe}</span>
-                    <span class="idx-meta">{cnt} q.</span>
-                    <span class="clean-it__ch">{chev}</span>
-                  </a>
-                </li>"##,
-                la = esc_attr(label),
-                ye = esc(yr),
-                pe = esc(place),
+            let text = label.strip_prefix("Session ").or_else(|| label.strip_prefix("session ")).unwrap_or(label);
+            chips.push_str(&format!(
+                r##"<a class="yr-chip" href="#/eleve/{cid}/concours/{sid}?mode=simulation&path={pa}" aria-label="Session {la} · {cnt} questions" title="{cnt} questions">{te}</a>"##,
+                cid = esc_attr(class_id),
+                sid = url_encode(&school.id),
+                pa = url_encode(&a.path),
+                la = esc_attr(text),
                 cnt = a.count,
-                chev = icon("chevron-right", 14, ""),
+                te = esc(text),
             ));
         }
+        rows.push_str(&format!(
+            r##"<li class="yr-row yr-row--conc"><span class="yr-lbl">Annales</span><div class="yr-sess">{chips}</div></li>"##
+        ));
     }
 
     if show_themes {
@@ -2708,7 +2707,7 @@ mod tests {
     }
 
     #[test]
-    fn exam_years_accordion() {
+    fn exam_years_rows() {
         let mut exams = Vec::new();
         for y in [2025u64, 2024, 2021, 2020, 2016, 2008] {
             for sess in ["normale", "rattrapage"] {
@@ -2719,22 +2718,13 @@ mod tests {
         let docs = BTreeMap::new();
         let store = Store::new();
 
-        // Une entrée par année, la plus récente ouverte ; deux sessions, normale d'abord.
-        let st = DashboardState::default();
-        let res = render_exams_results("c", Some(&index), &docs, &st, &store);
-        assert_eq!(res.matches(r#"<li class="acc"#).count(), 6, "{res}");
-        assert_eq!(res.matches(r#"class="acc open""#).count(), 1);
-        assert!(res.contains(r#"<li class="acc open" data-acc="y-2025">"#));
-        let y24 = &res[res.find(r#"data-acc="y-2024""#).unwrap()..];
-        let y24 = &y24[..y24.find(r#"data-acc="y-2021""#).unwrap()];
-        assert!(y24.find(">Normale<").unwrap() < y24.find(">Rattrapage<").unwrap());
-        assert!(y24.contains(r#"<i data-sess="n" style="#) && y24.contains(r#"<i data-sess="r" style="#), "one track segment per session: {y24}");
-        assert!(y24.contains(r#"<span class="sess" data-sess="r">Rattrapage</span>"#));
-
-        // Fermée explicitement : aucune entrée ouverte ; une clé précise ouvre celle-là.
-        let st = DashboardState { exam_open: "-".into(), ..DashboardState::default() };
-        assert!(!render_exams_results("c", Some(&index), &docs, &st, &store).contains("acc open"));
-        let st = DashboardState { exam_open: "y-2016".into(), ..DashboardState::default() };
-        assert!(render_exams_results("c", Some(&index), &docs, &st, &store).contains(r#"<li class="acc open" data-acc="y-2016">"#));
+        // Une ligne par année, sans dépli ; deux pastilles, normale d'abord.
+        let res = render_exams_results("c", Some(&index), &docs, &DashboardState::default(), &store);
+        assert_eq!(res.matches(r#"<li class="yr-row""#).count(), 6, "{res}");
+        assert!(!res.contains("acc-hd"), "Sujets has no accordion: {res}");
+        let y24 = &res[res.find(r#">2024</span>"#).unwrap()..];
+        let y24 = &y24[..y24.find(r#">2021</span>"#).unwrap()];
+        assert!(y24.find(r#"data-sess="n""#).unwrap() < y24.find(r#"data-sess="r""#).unwrap());
+        assert!(y24.contains(r##"href="#/eleve/c/examen/data/c/examen/2024_rattrapage.json" aria-label="2024 · Session rattrapage""##), "{y24}");
     }
 }
