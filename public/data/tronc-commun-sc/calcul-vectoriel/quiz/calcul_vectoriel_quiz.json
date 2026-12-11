@@ -93,29 +93,27 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Identifier l'erreur de calcul dans la simplification de l'expression $3\\overrightarrow{AB} - 2(\\overrightarrow{AB} + \\overrightarrow{AC})$ :",
-      "context": "Un élève tente de développer puis réduire l'expression vectorielle.",
-      "steps": [
-        { "id": "s1", "text": "Il distribue le -2 sur la parenthèse : $3\\overrightarrow{AB} - 2\\overrightarrow{AB} - 2\\overrightarrow{AC}$.", "isError": false },
-        { "id": "s2", "text": "Il regroupe les termes en $\\overrightarrow{AB}$ : $(3 - 2)\\overrightarrow{AB} - 2\\overrightarrow{AC}$.", "isError": false },
-        { "id": "s3", "text": "Il obtient $\\overrightarrow{AB} - 2\\overrightarrow{AC}$.", "isError": false },
-        { "id": "s4", "text": "Voulant forcer Chasles, il réécrit ce résultat final sous la forme $\\overrightarrow{CB}$.", "isError": true, "correction": "La relation de Chasles $\\overrightarrow{AB} - \\overrightarrow{AC} = \\overrightarrow{CB}$ ne s'applique QUE pour des vecteurs ayant le même coefficient (ici 1). L'expression $\\overrightarrow{AB} - 2\\overrightarrow{AC}$ ne peut pas être simplifiée géométriquement sans ajouter d'autres points." }
+      "prompt": "Un élève tente de développer puis réduire l'expression vectorielle. Il rédige la simplification de l'expression $3\\overrightarrow{AB} - 2(\\overrightarrow{AB} + \\overrightarrow{AC})$ :\\begin{enumerate}\\item Il distribue le -2 sur la parenthèse : $3\\overrightarrow{AB} - 2\\overrightarrow{AB} - 2\\overrightarrow{AC}$. \\item Il regroupe les termes en $\\overrightarrow{AB}$ : $(3 - 2)\\overrightarrow{AB} - 2\\overrightarrow{AC}$. \\item Il obtient $\\overrightarrow{AB} - 2\\overrightarrow{AC}$. \\item Voulant forcer Chasles, il réécrit ce résultat final sous la forme $\\overrightarrow{CB}$.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": false },
+        { "id": "d", "text": "Étape 4", "isCorrect": true }
       ],
-      "explanation": "Les élèves ont souvent le réflexe pavlovien d'appliquer Chasles dès qu'ils voient deux lettres identiques, oubliant que les coefficients scalaires (ici le -2) empêchent la fusion directe."
+      "explanation": "L'erreur est à l'étape 4. Correction : La relation de Chasles $\\overrightarrow{AB} - \\overrightarrow{AC} = \\overrightarrow{CB}$ ne s'applique QUE pour des vecteurs ayant le même coefficient (ici 1). L'expression $\\overrightarrow{AB} - 2\\overrightarrow{AC}$ ne peut pas être simplifiée géométriquement sans ajouter d'autres points. Les élèves ont souvent le réflexe pavlovien d'appliquer Chasles dès qu'ils voient deux lettres identiques, oubliant que les coefficients scalaires (ici le -2) empêchent la fusion directe."
     },
     {
       "id": "q9_maitrise_alignement",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Ordonnez les étapes pour prouver vectoriellement que trois points $A(x_A; y_A)$, $B(x_B; y_B)$ et $C(x_C; y_C)$ sont alignés :",
-      "items": [
-        { "id": "a", "content": "Calculer les coordonnées du vecteur AB : (x_B - x_A ; y_B - y_A)." },
-        { "id": "b", "content": "Calculer les coordonnées d'un autre vecteur issu des mêmes points, comme AC." },
-        { "id": "c", "content": "Vérifier la colinéarité en cherchant un coefficient de proportionnalité k." },
-        { "id": "d", "content": "Conclure que les vecteurs sont colinéaires, et puisqu'ils partagent le point A, les points sont alignés." }
+      "prompt": "Voici, dans le désordre, les étapes pour prouver vectoriellement que trois points $A(x_A; y_A)$, $B(x_B; y_B)$ et $C(x_C; y_C)$ sont alignés :\\begin{enumerate}\\item Vérifier la colinéarité en cherchant un coefficient de proportionnalité k. \\item Calculer les coordonnées du vecteur AB : (x_B - x_A ; y_B - y_A). \\item Calculer les coordonnées d'un autre vecteur issu des mêmes points, comme AC. \\item Conclure que les vecteurs sont colinéaires, et puisqu'ils partagent le point A, les points sont alignés.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "2 → 3 → 4 → 1", "isCorrect": false },
+        { "id": "b", "text": "3 → 2 → 1 → 4", "isCorrect": false },
+        { "id": "c", "text": "2 → 3 → 1 → 4", "isCorrect": true },
+        { "id": "d", "text": "1 → 2 → 3 → 4", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d"],
       "explanation": "On crée d'abord l'arsenal (les composantes des vecteurs reliés entre eux), on effectue le test de colinéarité, puis on déduit l'alignement à partir du point mort."
     },
     {
@@ -145,7 +143,7 @@
         { "id": "c", "text": "$\\overrightarrow{0}$", "isCorrect": true },
         { "id": "d", "text": "Cela dépend de la position du point O", "isCorrect": false }
       ],
-      "explanation": "C'est l'identité fondamentale du milieu vue en cours : $\\overrightarrow{OM} = \\frac{\\overrightarrow{OA} + \\overrightarrow{OB}}{2}$ est toujours vrai indépendamment de l'endroit où O se trouve. La différence des deux vaut donc obligatoirement $\\overrightarrow{0}$."
+      "explanation": "C'est l'identité fondamentale du milieu vue en cours : $\\displaystyle \\overrightarrow{OM} = \\frac{\\overrightarrow{OA} + \\overrightarrow{OB}}{2}$ est toujours vrai indépendamment de l'endroit où O se trouve. La différence des deux vaut donc obligatoirement $\\overrightarrow{0}$."
     }
   ]
 }

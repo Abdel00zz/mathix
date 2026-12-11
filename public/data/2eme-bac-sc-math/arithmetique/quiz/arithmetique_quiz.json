@@ -73,32 +73,30 @@
       "id": "q4",
       "type": "error",
       "category": "Application",
-      "prompt": "Identifier l'erreur dans cette division euclidienne de $-17$ par $5$ :",
-      "context": "On cherche $q$ et $r$ tels que $-17 = 5q + r$.",
-      "steps": [
+      "prompt": "On cherche $q$ et $r$ tels que $-17 = 5q + r$. Un élève rédige cette division euclidienne de $-17$ par $5$ :\\begin{enumerate}\\item On sait que $17 = 5 \\times 3 + 2$. \\item En multipliant par $-1$, on obtient $-17 = 5 \\times (-3) - 2$. \\item Le quotient est donc $q = -3$ et le reste est $r = -2$. \\item La division est terminée.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "On sait que $17 = 5 \\times 3 + 2$.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "En multipliant par $-1$, on obtient $-17 = 5 \\times (-3) - 2$.",
-          "isError": false
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
         },
         {
-          "id": "s3",
-          "text": "Le quotient est donc $q = -3$ et le reste est $r = -2$.",
-          "isError": true,
-          "correction": "Le reste d'une division euclidienne doit toujours être positif ou nul ($0 \\le r < 5$). Il faut écrire $-17 = 5 \\times (-4) + 3$ pour avoir un reste $r = 3$."
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
         },
         {
-          "id": "s4",
-          "text": "La division est terminée.",
-          "isError": false
+          "id": "d",
+          "text": "Étape 4",
+          "isCorrect": false
         }
       ],
-      "explanation": "Pour les nombres négatifs, on doit souvent ajuster le quotient vers l'entier inférieur pour obtenir un reste positif.",
+      "explanation": "L'erreur est à l'étape 3. Correction : Le reste d'une division euclidienne doit toujours être positif ou nul ($0 \\le r < 5$). Il faut écrire $-17 = 5 \\times (-4) + 3$ pour avoir un reste $r = 3$. Pour les nombres négatifs, on doit souvent ajuster le quotient vers l'entier inférieur pour obtenir un reste positif.",
       "difficulty": "facile"
     },
     {
@@ -271,32 +269,30 @@
     },
     {
       "id": "q12",
-      "type": "order",
+      "type": "mcq",
       "category": "Méthode",
-      "prompt": "Ordonner les étapes pour résoudre l'équation diophantienne $ax + by = c$ :",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes pour résoudre l'équation diophantienne $ax + by = c$ :\\begin{enumerate}\\item Trouver une solution particulière $(x_0, y_0)$ à l'aide de l'algorithme d'Euclide étendu \\item Calculer $d = a \\wedge b$ et vérifier que $d \\mid c$ \\item Écrire la solution générale $x = x_0 + kb'$ et $y = y_0 - ka'$ \\item Simplifier l'équation en divisant tout par $d$ pour obtenir $a'x + b'y = c'$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Calculer $d = a \\wedge b$ et vérifier que $d \\mid c$"
+          "text": "2 → 4 → 1 → 3",
+          "isCorrect": true
         },
         {
           "id": "b",
-          "content": "Simplifier l'équation en divisant tout par $d$ pour obtenir $a'x + b'y = c'$"
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Trouver une solution particulière $(x_0, y_0)$ à l'aide de l'algorithme d'Euclide étendu"
+          "text": "2 → 4 → 3 → 1",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "content": "Écrire la solution générale $x = x_0 + kb'$ et $y = y_0 - ka'$"
+          "text": "4 → 2 → 1 → 3",
+          "isCorrect": false
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "On vérifie d'abord la solubilité, on simplifie pour avoir des coefficients premiers entre eux, on trouve une solution particulière, puis on applique la formule générale.",
       "difficulty": "moyen"
@@ -465,32 +461,30 @@
       "id": "q19",
       "type": "error",
       "category": "Méthode",
-      "prompt": "Identifier l'erreur dans l'utilisation du théorème de Fermat pour calculer $5^{14} \\pmod{7}$ :",
-      "context": "On veut trouver le reste de la division de $5^{14}$ par 7.",
-      "steps": [
+      "prompt": "On veut trouver le reste de la division de $5^{14}$ par 7. Un élève rédige un raisonnement utilisant le théorème de Fermat pour calculer $5^{14} \\pmod{7}$ :\\begin{enumerate}\\item 7 est un nombre premier et ne divise pas 5. \\item D'après le petit théorème de Fermat, $5^{7-1} \\equiv 1 \\pmod{7}$, soit $5^6 \\equiv 1 \\pmod{7}$. \\item On décompose l'exposant : $14 = 6 \\times 2 + 2$. \\item Donc $5^{14} = (5^6)^2 \\times 5^2 \\equiv 1^2 \\times 25 \\equiv 25 \\pmod{7}$. Le reste est 25.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "7 est un nombre premier et ne divise pas 5.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "D'après le petit théorème de Fermat, $5^{7-1} \\equiv 1 \\pmod{7}$, soit $5^6 \\equiv 1 \\pmod{7}$.",
-          "isError": false
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
         },
         {
-          "id": "s3",
-          "text": "On décompose l'exposant : $14 = 6 \\times 2 + 2$.",
-          "isError": false
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
         },
         {
-          "id": "s4",
-          "text": "Donc $5^{14} = (5^6)^2 \\times 5^2 \\equiv 1^2 \\times 25 \\equiv 25 \\pmod{7}$. Le reste est 25.",
-          "isError": true,
-          "correction": "Le reste d'une division euclidienne par 7 doit être strictement inférieur à 7. Il faut réduire 25 modulo 7 : $25 = 7 \\times 3 + 4$, donc $25 \\equiv 4 \\pmod{7}$. Le reste est 4."
+          "id": "d",
+          "text": "Étape 4",
+          "isCorrect": true
         }
       ],
-      "explanation": "Un reste modulo $n$ doit toujours être donné dans l'ensemble $\\{0, 1, \\dots, n-1\\}$.",
+      "explanation": "L'erreur est à l'étape 4. Correction : Le reste d'une division euclidienne par 7 doit être strictement inférieur à 7. Il faut réduire 25 modulo 7 : $25 = 7 \\times 3 + 4$, donc $25 \\equiv 4 \\pmod{7}$. Le reste est 4. Un reste modulo $n$ doit toujours être donné dans l'ensemble $\\{0, 1, \\dots, n-1\\}$.",
       "difficulty": "difficile"
     },
     {

@@ -367,6 +367,14 @@ commettant **une erreur précise et prévisible**.
 | `\int_a^b f(x)\,dx` | `\\int_a^b f(x)\\,dx` |
 
 - Formule en ligne : `$…$`. Formule centrée : `$$…$$`.
+- **`\displaystyle` dans les formules en ligne** qui contiennent `\lim`, `\int`,
+  `\sum`, `\prod` ou une fraction : sans lui, indices, bornes et fractions se
+  tassent et deviennent illisibles sur téléphone. Un seul `\displaystyle` en
+  tête de formule suffit : `$\\displaystyle\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$`.
+  Rien à ajouter dans une formule centrée `$$…$$`.
+- **Limites complètes** : toujours la variable et sa valeur,
+  `\lim_{x \to a} f(x)`, jamais `\lim f` ni une limite écrite avec une flèche
+  (« $f(x) \to 0$ » s'écrit « $\displaystyle\lim_{x \to +\infty} f(x) = 0$ »).
 - Raccourcis disponibles (macros de l'application) : `\R`, `\N`, `\Z`, `\Q`,
   `\C`, `\Rstar`, `\Rplus`, `\Nstar`… (liste dans
   `engines/rust/math_engine/src/macros.rs`).
@@ -468,6 +476,8 @@ téléphone et sur ordinateur.
 - [ ] Chaque QCM : 4 options, une seule correcte, distracteurs nommés
 - [ ] Vrai/Faux équilibrés entre vrais et faux
 - [ ] KaTeX échappé (`\\`), chaque `$` refermé
+- [ ] `\displaystyle` dans les formules en ligne avec `\lim`, `\int`, `\sum`, `\prod` ou une fraction
+- [ ] Énoncés clairs : une question explicite, terminée par « ? » ou par une consigne, compréhensible sans les options
 - [ ] Figures sans `caption`, `alt` descriptif, `width` proportionnelle
 - [ ] Chaque explication enseigne, elle ne se contente pas de valider
 - [ ] Aucune invention : tout vient du document source

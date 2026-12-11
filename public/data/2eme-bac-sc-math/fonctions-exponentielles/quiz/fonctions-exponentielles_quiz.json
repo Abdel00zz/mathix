@@ -58,7 +58,7 @@
       ],
       "explanation": "Propriété du quotient : $\\dfrac{e^a}{e^b} = e^{a-b}$, donc $\\dfrac{e^{3x}}{e^x} = e^{2x}$.",
       "difficulty": "facile",
-      "prompt": "Simplifier $\\frac{e^{3x}}{e^{x}}$ :"
+      "prompt": "Simplifier $\\displaystyle \\frac{e^{3x}}{e^{x}}$ :"
     },
     {
       "id": "q3",
@@ -86,7 +86,7 @@
           "id": "d"
         }
       ],
-      "explanation": "Limite fondamentale : $\\lim_{x \\to +\\infty} e^x = +\\infty$.",
+      "explanation": "Limite fondamentale : $\\displaystyle \\lim_{x \\to +\\infty} e^x = +\\infty$.",
       "difficulty": "facile",
       "prompt": "Calculer $\\displaystyle \\lim_{x \\to +\\infty} e^x$ :"
     },
@@ -116,7 +116,7 @@
           "id": "d"
         }
       ],
-      "explanation": "Croissances comparées : $\\lim_{x \\to +\\infty} \\dfrac{e^x}{x^n} = +\\infty$ pour tout $n \\in \\mathbb{N}^*$. L'exponentielle l'emporte sur tout polynôme.",
+      "explanation": "Croissances comparées : $\\displaystyle \\lim_{x \\to +\\infty} \\dfrac{e^x}{x^n} = +\\infty$ pour tout $n \\in \\mathbb{N}^*$. L'exponentielle l'emporte sur tout polynôme.",
       "difficulty": "facile",
       "prompt": "Calculer $\\displaystyle \\lim_{x \\to +\\infty} \\frac{e^x}{x^2}$ :"
     },
@@ -146,41 +146,39 @@
           "id": "d"
         }
       ],
-      "explanation": "Croissances comparées en $-\\infty$ : $\\lim_{x \\to -\\infty} x^n e^x = 0$ pour tout $n$.",
+      "explanation": "Croissances comparées en $-\\infty$ : $\\displaystyle \\lim_{x \\to -\\infty} x^n e^x = 0$ pour tout $n$.",
       "difficulty": "facile",
       "prompt": "Calculer $\\displaystyle \\lim_{x \\to -\\infty} x^2 e^x$ :"
     },
     {
       "id": "q6",
-      "type": "order",
+      "type": "mcq",
       "category": "Méthode",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes pour résoudre $e^{2x}-5e^x+6=0$ :\\begin{enumerate}\\item Conserver $X=2$ et $X=3$, deux valeurs positives. \\item Revenir à $x$ : $x=\\ln2$ ou $x=\\ln3$. \\item Résoudre $X^2-5X+6=0$. \\item Poser $X=e^x$ et noter que $X>0$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Poser $X=e^x$ et noter que $X>0$."
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Résoudre $X^2-5X+6=0$."
+          "text": "3 → 4 → 1 → 2",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Conserver $X=2$ et $X=3$, deux valeurs positives."
+          "text": "4 → 3 → 2 → 1",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "content": "Revenir à $x$ : $x=\\ln2$ ou $x=\\ln3$."
+          "text": "4 → 3 → 1 → 2",
+          "isCorrect": true
         }
       ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
       "explanation": "Une équation polynomiale en $e^x$ se ramène à une équation en $X=e^x$. La condition $X>0$ doit être vérifiée avant de revenir au logarithme.",
-      "difficulty": "facile",
-      "prompt": "Ordonner les étapes pour résoudre $e^{2x}-5e^x+6=0$."
+      "difficulty": "facile"
     },
     {
       "id": "q7",
@@ -248,7 +246,7 @@
       "category": "Application",
       "options": [
         {
-          "text": "$x = \\frac{\\ln 7}{2}$",
+          "text": "$\\displaystyle x = \\frac{\\ln 7}{2}$",
           "isCorrect": true,
           "id": "a"
         },
@@ -263,7 +261,7 @@
           "id": "c"
         },
         {
-          "text": "$x = \\frac{7}{2}$",
+          "text": "$\\displaystyle x = \\frac{7}{2}$",
           "isCorrect": false,
           "id": "d"
         }
@@ -286,7 +284,7 @@
       "type": "boolean",
       "category": "Application",
       "isTrue": true,
-      "explanation": "L'exponentielle est $\toujours strictement positive$ : elle ne s'annule jamais et ne prend jamais de valeurs négatives.",
+      "explanation": "L'exponentielle est toujours strictement positive : elle ne s'annule jamais et ne prend jamais de valeurs négatives.",
       "difficulty": "moyen",
       "prompt": "Pour tout réel $x$, on a $e^x > 0$."
     },
@@ -311,7 +309,7 @@
           "id": "c"
         },
         {
-          "text": "$F(x) = \\frac{e^{3x}}{3}$",
+          "text": "$\\displaystyle F(x) = \\frac{e^{3x}}{3}$",
           "isCorrect": false,
           "id": "d"
         }
@@ -354,28 +352,31 @@
       "id": "q14",
       "type": "error",
       "category": "Méthode",
-      "context": "Un élève dérive la fonction $f(x)=e^{x^2}$.",
-      "steps": [
+      "prompt": "Un élève dérive la fonction $f(x)=e^{x^2}$. Voici sa rédaction :\\begin{enumerate}\\item On reconnaît une fonction composée $e^{u(x)}$ avec $u(x)=x^2$. \\item La dérivée de la fonction extérieure est encore une exponentielle. \\item Donc $f'(x)=2x e^x$.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "On reconnaît une fonction composée $e^{u(x)}$ avec $u(x)=x^2$.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "La dérivée de la fonction extérieure est encore une exponentielle.",
-          "isError": false
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
         },
         {
-          "id": "s3",
-          "text": "Donc $f'(x)=2x e^x$.",
-          "isError": true,
-          "correction": "Il faut conserver l'intérieur dans l'exponentielle : $f'(x)=2x e^{x^2}$."
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n'est incorrecte",
+          "isCorrect": false
         }
       ],
-      "explanation": "La dérivation en chaîne donne $(e^{u})'=u'e^u$. L'oubli fréquent consiste à remplacer à tort $e^{u(x)}$ par $e^x$.",
-      "difficulty": "difficile",
-      "prompt": "Identifier l'étape incorrecte."
+      "explanation": "L'erreur est à l'étape 3. Correction : Il faut conserver l'intérieur dans l'exponentielle : $f'(x)=2x e^{x^2}$. La dérivation en chaîne donne $(e^{u})'=u'e^u$. L'oubli fréquent consiste à remplacer à tort $e^{u(x)}$ par $e^x$.",
+      "difficulty": "difficile"
     },
     {
       "id": "q15",
@@ -463,7 +464,7 @@
           "id": "d"
         }
       ],
-      "explanation": "$xe^{-x} = \\dfrac{x}{e^x}$. Par croissances comparées, $\\lim_{x \\to +\\infty} \\dfrac{x}{e^x} = 0$.",
+      "explanation": "$xe^{-x} = \\dfrac{x}{e^x}$. Par croissances comparées, $\\displaystyle \\lim_{x \\to +\\infty} \\dfrac{x}{e^x} = 0$.",
       "difficulty": "difficile",
       "prompt": "Calculer $\\displaystyle \\lim_{x \\to +\\infty} xe^{-x}$ :"
     },
@@ -473,7 +474,7 @@
       "category": "Synthèse",
       "options": [
         {
-          "text": "$+\\infty$, car en factorisant par $e^x$, on obtient $e^x(1 - \\frac{x^2}{e^x})$ et par croissances comparées $\\frac{x^2}{e^x} \\to 0$.",
+          "text": "$+\\infty$, car en factorisant par $e^x$, on obtient $\\displaystyle e^x(1 - \\frac{x^2}{e^x})$ et par croissances comparées $\\displaystyle \\frac{x^2}{e^x} \\to 0$.",
           "isCorrect": true,
           "id": "a"
         },
@@ -488,14 +489,14 @@
           "id": "c"
         },
         {
-          "text": "$1$, car c'est la limite usuelle de $\\frac{e^x}{x}$.",
+          "text": "$1$, car c'est la limite usuelle de $\\displaystyle \\frac{e^x}{x}$.",
           "isCorrect": false,
           "id": "d"
         }
       ],
-      "explanation": "$+\\infty - \\infty$ est une forme indéterminée. Par croissances comparées, $e^x$ domine $x^2$, donc en factorisant par le terme dominant $e^x$, on trouve $\\lim_{x \\to +\\infty}(e^x - x^2) = +\\infty$.",
+      "explanation": "$+\\infty - \\infty$ est une forme indéterminée. Par croissances comparées, $e^x$ domine $x^2$, donc en factorisant par le terme dominant $e^x$, on trouve $\\displaystyle \\lim_{x \\to +\\infty}(e^x - x^2) = +\\infty$.",
       "difficulty": "difficile",
-      "prompt": "Un élève affirme que $\\lim_{x \\to +\\infty} (e^x - x^2) = 0$ car c'est une forme indéterminée $+\\infty - \\infty$. Quelle est la vraie limite et la bonne justification ?"
+      "prompt": "Un élève affirme que $\\displaystyle \\lim_{x \\to +\\infty} (e^x - x^2) = 0$ car c'est une forme indéterminée $+\\infty - \\infty$. Quelle est la vraie limite et la bonne justification ?"
     },
     {
       "id": "q19",
@@ -579,7 +580,7 @@
           "id": "c"
         },
         {
-          "text": "$f'(x) = \\frac{5^x}{\\ln 5}$",
+          "text": "$\\displaystyle f'(x) = \\frac{5^x}{\\ln 5}$",
           "isCorrect": false,
           "id": "d"
         }

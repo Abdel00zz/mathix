@@ -56,15 +56,14 @@
       "type": "error",
       "difficulty": "moyen",
       "category": "Application",
-      "prompt": "Identifier l'erreur d'un élève tentant de justifier que $I'$ est le milieu de $[A'B']$ sachant que $I$ est le milieu de $[AB]$ :",
-      "context": "Soient $A', B'$ et $I'$ les projetés respectifs de $A, B$ et $I$ sur une droite $(D)$ parallèlement à $(\\Delta)$.",
-      "steps": [
-        { "id": "s1", "text": "L'élève écrit la définition vectorielle du milieu : $\\overrightarrow{AI} = \\overrightarrow{IB}$.", "isError": false },
-        { "id": "s2", "text": "L'élève utilise le théorème de Thalès sous sa forme vectorielle de conservation.", "isError": false },
-        { "id": "s3", "text": "Puisque l'égalité vectorielle stipulait un coefficient $k=1$, la projection donne directement $\\overrightarrow{A'I'} = \\overrightarrow{I'B'}$.", "isError": false },
-        { "id": "s4", "text": "L'élève conclut : la projection conserve les longueurs, d'où $A'I' = I'B'$, faisant de $I'$ un milieu.", "isError": true, "correction": "L'égalité de longueur ne désigne pas un milieu sans alignement, et la vraie erreur est d'affirmer que la 'projection conserve les longueurs'. Le milieu est conservé grâce au THÉORÈME DE THALÈS VECTORIEL (conservation des coefficients), jamais grâce aux longueurs brutes." }
+      "prompt": "Soient $A', B'$ et $I'$ les projetés respectifs de $A, B$ et $I$ sur une droite $(D)$ parallèlement à $(\\Delta)$. Un élève justifie que $I'$ est le milieu de $[A'B']$ sachant que $I$ est le milieu de $[AB]$ :\\begin{enumerate}\\item L'élève écrit la définition vectorielle du milieu : $\\overrightarrow{AI} = \\overrightarrow{IB}$. \\item L'élève utilise le théorème de Thalès sous sa forme vectorielle de conservation. \\item Puisque l'égalité vectorielle stipulait un coefficient $k=1$, la projection donne directement $\\overrightarrow{A'I'} = \\overrightarrow{I'B'}$. \\item L'élève conclut : la projection conserve les longueurs, d'où $A'I' = I'B'$, faisant de $I'$ un milieu.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": false },
+        { "id": "d", "text": "Étape 4", "isCorrect": true }
       ],
-      "explanation": "Affirmer que la projection conserve les longueurs est la faute conceptuelle la plus grave du chapitre."
+      "explanation": "L'erreur est à l'étape 4. Correction : L'égalité de longueur ne désigne pas un milieu sans alignement, et la vraie erreur est d'affirmer que la 'projection conserve les longueurs'. Le milieu est conservé grâce au THÉORÈME DE THALÈS VECTORIEL (conservation des coefficients), jamais grâce aux longueurs brutes. Affirmer que la projection conserve les longueurs est la faute conceptuelle la plus grave du chapitre."
     },
     {
       "id": "q6_maitrise_barycentre",
@@ -92,17 +91,16 @@
     },
     {
       "id": "q8_depassement_ordre",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Reconstituez la démarche d'un élève s'appuyant sur une projection pour prouver qu'une droite passe par le milieu d'un segment :",
-      "items": [
-        { "id": "a", "content": "Identifier une droite de réception (D) et une direction de projection (Δ) connues du contexte." },
-        { "id": "b", "content": "Trouver un segment original [AB] admettant un milieu connu I." },
-        { "id": "c", "content": "Réaliser la projection de A, I, B parallèlement à (Δ) menant à leurs projetés A', I', B'." },
-        { "id": "d", "content": "Affirmer que I' est le milieu de [A'B'] en vertu de la conservation du milieu par la projection affine." }
+      "prompt": "Un élève utilise une projection pour prouver qu'une droite passe par le milieu d'un segment. Voici ses étapes, dans le désordre :\\begin{enumerate}\\item Identifier une droite de réception (D) et une direction de projection (Δ) connues du contexte. \\item Affirmer que I' est le milieu de [A'B'] en vertu de la conservation du milieu par la projection affine. \\item Réaliser la projection de A, I, B parallèlement à (Δ) menant à leurs projetés A', I', B'. \\item Trouver un segment original [AB] admettant un milieu connu I.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "4 → 1 → 3 → 2", "isCorrect": false },
+        { "id": "b", "text": "1 → 4 → 3 → 2", "isCorrect": true },
+        { "id": "c", "text": "1 → 2 → 3 → 4", "isCorrect": false },
+        { "id": "d", "text": "1 → 4 → 2 → 3", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d"],
       "explanation": "Toute démonstration nécessitant d'affirmer un nouveau milieu par projection nécessite un repérage préalable des deux droites clés (D et $\\Delta$), le segment-source et son milieu, puis l'application du théorème."
     }
   ]

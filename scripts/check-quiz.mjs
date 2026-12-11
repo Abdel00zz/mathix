@@ -88,7 +88,8 @@ function checkFile(file) {
     return { errors: [`JSON invalide : ${e.message}`], warnings, notes };
   }
   const qs = Array.isArray(doc.questions) ? doc.questions : null;
-  if (!qs || !qs.length) return { errors: ['« questions » absent ou vide'], warnings, notes };
+  if (!qs) return { errors: ['« questions » absent'], warnings, notes };
+  if (!qs.length) return { errors, warnings: ['quiz vide : masqué aux élèves tant qu\'il n\'a pas de questions'], notes };
 
   const ids = new Set();
   let prevLevel = 0;
@@ -102,6 +103,9 @@ function checkFile(file) {
 
   const tex = (where, text) => {
     if (typeof text !== 'string') return;
+    // Un « \t », « \n », « \f »… non doublé dans le JSON devient un caractère de contrôle (ex. « \to » → tabulation + « o »).
+    const ctrl = text.match(/[\u0000-\u0009\u000b-\u001f](?=[a-zA-Z])/);
+    if (ctrl) errors.push(`${where} : caractère de contrôle (U+${ctrl[0].charCodeAt(0).toString(16).padStart(4, '0')}) — antislash non doublé dans le JSON ?`);
     const list = formulas(text);
     if (!list) {
       errors.push(`${where} : un « $ » n'est pas refermé`);

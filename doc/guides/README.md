@@ -8,6 +8,7 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 | Guide | Contenu concerné | Vérification |
 |---|---|---|
 | [GUIDE_QUIZ.md](GUIDE_QUIZ.md) | Quiz d'un chapitre (`quiz/*.json`) | `node scripts/check-quiz.mjs <quiz.json>` |
+| [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md) | Fiches de révision Express (`revisions/*.json`) : analyse de la source, résultats à trous, « Cela permet de », applications, lexique | trois relectures, aperçu sur téléphone |
 | [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | Blocs `intro` des fiches de révision (`revisions/*.json`) | relecture dans l'application |
 | [GUIDE_FICHE_LEXIQUE.md](GUIDE_FICHE_LEXIQUE.md) | Lexique interactif français–arabe des fiches | relecture dans l'application |
 
@@ -22,6 +23,12 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
   toute autre valeur (`node scripts/normalize-difficulty.mjs --check`).
 - **KaTeX** : formules entre `$…$` (en ligne) ou `$$…$$` (centrées), chaque `\`
   doublé dans le JSON (`\\frac`, `\\lim`).
+- **Introductions en bloc `intro`.** Dans une fiche, l'introduction principale
+  (section sans titre, en tête) et l'introduction de chaque section (premier
+  bloc) sont des blocs `intro`, jamais des paragraphes `text` sans titre.
+- **Formules lisibles sur téléphone** : `\displaystyle` dans toute formule en
+  ligne qui contient `\lim`, `\int`, `\sum`, `\prod` ou une fraction ; jamais
+  dans un titre ni dans une formule centrée `$$…$$`.
 - **Identifiants stables** : un `id` publié ne change plus ; la progression des
   élèves et les points d'étude y sont rattachés.
 

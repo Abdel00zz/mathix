@@ -299,32 +299,30 @@
     },
     {
       "id": "q13",
-      "type": "order",
+      "type": "mcq",
       "category": "Méthode",
-      "prompt": "Ordonner les étapes pour montrer qu'une partie $H$ est un sous-groupe d'un groupe $(G, *)$ :",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes pour montrer qu'une partie $H$ est un sous-groupe d'un groupe $(G, *)$ :\\begin{enumerate}\\item Vérifier que $H$ est non vide (en général en montrant que l'élément neutre $e \\in H$) \\item Prendre deux éléments quelconques $x$ et $y$ dans $H$ \\item Vérifier que $H$ est inclus dans $G$ \\item Montrer que $x * y^{-1} \\in H$ (où $y^{-1}$ est le symétrique de $y$)\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Vérifier que $H$ est inclus dans $G$"
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Vérifier que $H$ est non vide (en général en montrant que l'élément neutre $e \\in H$)"
+          "text": "1 → 3 → 2 → 4",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Prendre deux éléments quelconques $x$ et $y$ dans $H$"
+          "text": "3 → 1 → 4 → 2",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "content": "Montrer que $x * y^{-1} \\in H$ (où $y^{-1}$ est le symétrique de $y$)"
+          "text": "3 → 1 → 2 → 4",
+          "isCorrect": true
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "C'est la caractérisation classique d'un sous-groupe : non vide et stable par la loi $x * y^{-1}$.",
       "difficulty": "moyen"
@@ -333,32 +331,30 @@
       "id": "q14",
       "type": "error",
       "category": "Méthode",
-      "prompt": "Identifier l'erreur dans cette démonstration pour montrer que $f(x) = e^x$ est un morphisme de $(\\mathbb{R}, +)$ dans $(\\mathbb{R}^*, \\times)$ :",
-      "context": "On veut montrer que $f$ préserve la structure.",
-      "steps": [
+      "prompt": "On veut montrer que $f$ préserve la structure. Un élève rédige cette démonstration pour montrer que $f(x) = e^x$ est un morphisme de $(\\mathbb{R}, +)$ dans $(\\mathbb{R}^*, \\times)$ :\\begin{enumerate}\\item Soient $x, y \\in \\mathbb{R}$. \\item On calcule $f(x + y) = e^{x + y}$. \\item D'après les propriétés de l'exponentielle, $e^{x + y} = e^x + e^y$. \\item Donc $f(x + y) = f(x) \\times f(y)$, ce qui prouve que $f$ est un morphisme.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "Soient $x, y \\in \\mathbb{R}$.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "On calcule $f(x + y) = e^{x + y}$.",
-          "isError": false
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
         },
         {
-          "id": "s3",
-          "text": "D'après les propriétés de l'exponentielle, $e^{x + y} = e^x + e^y$.",
-          "isError": true,
-          "correction": "La propriété correcte est $e^{x + y} = e^x \\times e^y$."
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
         },
         {
-          "id": "s4",
-          "text": "Donc $f(x + y) = f(x) \\times f(y)$, ce qui prouve que $f$ est un morphisme.",
-          "isError": false
+          "id": "d",
+          "text": "Étape 4",
+          "isCorrect": false
         }
       ],
-      "explanation": "L'exponentielle transforme une somme en produit, c'est précisément ce qui en fait un morphisme de $(\\mathbb{R}, +)$ vers $(\\mathbb{R}^*, \\times)$.",
+      "explanation": "L'erreur est à l'étape 3. Correction : La propriété correcte est $e^{x + y} = e^x \\times e^y$. L'exponentielle transforme une somme en produit, c'est précisément ce qui en fait un morphisme de $(\\mathbb{R}, +)$ vers $(\\mathbb{R}^*, \\times)$.",
       "difficulty": "difficile"
     },
     {
@@ -400,7 +396,7 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\frac{x}{x - 1}$",
+          "text": "$\\displaystyle \\frac{x}{x - 1}$",
           "isCorrect": true
         },
         {
@@ -410,16 +406,16 @@
         },
         {
           "id": "c",
-          "text": "$\\frac{1}{x}$",
+          "text": "$\\displaystyle \\frac{1}{x}$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "$\\frac{x}{1 - x}$",
+          "text": "$\\displaystyle \\frac{x}{1 - x}$",
           "isCorrect": false
         }
       ],
-      "explanation": "On cherche $x'$ tel que $x * x' = 0$. $x + x' - x x' = 0 \\iff x'(1 - x) = -x \\iff x' = \\frac{-x}{1 - x} = \\frac{x}{x - 1}$.",
+      "explanation": "On cherche $x'$ tel que $x * x' = 0$. $\\displaystyle x + x' - x x' = 0 \\iff x'(1 - x) = -x \\iff x' = \\frac{-x}{1 - x} = \\frac{x}{x - 1}$.",
       "difficulty": "difficile"
     },
     {

@@ -109,21 +109,20 @@
         { "id": "c", "text": "$408\\,240$", "isCorrect": false },
         { "id": "d", "text": "$18$", "isCorrect": false }
       ],
-      "explanation": "Il faut appliquer la formule fondamentale $\\operatorname{PGCD} \\times \\operatorname{PPCM} = a \\times b$. Donc $\\operatorname{PPCM} = \\frac{22680}{18} = 1260$."
+      "explanation": "Il faut appliquer la formule fondamentale $\\operatorname{PGCD} \\times \\operatorname{PPCM} = a \\times b$. Donc $\\displaystyle \\operatorname{PPCM} = \\frac{22680}{18} = 1260$."
     },
     {
       "id": "q10_cons_order",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Ordonnez les étapes de l'algorithme d'Euclide pour calculer le PGCD de a et b (a > b) :",
-      "items": [
-        { "id": "a", "content": "Effectuer la division euclidienne $a = bq_1 + r$ avec $0 \\leq r < b$." },
-        { "id": "b", "content": "Vérifier la valeur du reste $r$." },
-        { "id": "c", "content": "Si $r \\neq 0$, diviser $b$ par $r$, jusqu'à obtenir un reste nul." },
-        { "id": "d", "content": "Déclarer que le PGCD est le dernier reste non nul." }
+      "prompt": "Voici, dans le désordre, les étapes de l'algorithme d'Euclide pour calculer le PGCD de a et b (a > b) :\\begin{enumerate}\\item Effectuer la division euclidienne $a = bq_1 + r$ avec $0 \\leq r < b$. \\item Déclarer que le PGCD est le dernier reste non nul. \\item Si $r \\neq 0$, diviser $b$ par $r$, jusqu'à obtenir un reste nul. \\item Vérifier la valeur du reste $r$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "1 → 4 → 3 → 2", "isCorrect": true },
+        { "id": "b", "text": "1 → 2 → 3 → 4", "isCorrect": false },
+        { "id": "c", "text": "4 → 1 → 3 → 2", "isCorrect": false },
+        { "id": "d", "text": "1 → 4 → 2 → 3", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d"],
       "explanation": "L'algorithme consiste en une cascade de divisions en regardant chaque reste, jusqu'à l'obtention d'un 0. Le terme de l'étape précédente sera le PGCD."
     },
     {
@@ -146,15 +145,14 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Identifier l'étape incorrecte concernant la déduction de la parité de $n^2 + n + 1$ :",
-      "context": "On cherche à prouver que $n^2 + n + 1$ est toujours impair pour tout entier naturel $n$.",
-      "steps": [
-        { "id": "s1", "text": "On factorise l'expression sous la forme $n(n+1) + 1$.", "isError": false },
-        { "id": "s2", "text": "Le terme $n(n+1)$ correspond au produit de deux entiers consécutifs, donc c'est un nombre pair.", "isError": false },
-        { "id": "s3", "text": "Puisque $n(n+1)$ est pair, la somme de deux nombres pairs donne toujours un résultat pair.", "isError": true, "correction": "On additionne 1 (qui est impair) et non pas un nombre pair ! Pair + 1 = Impair." },
-        { "id": "s4", "text": "L'expression $n^2+n+1$ est de la forme $2k + 1$ et ne peut donc jamais être paire.", "isError": false }
+      "prompt": "On cherche à prouver que $n^2 + n + 1$ est toujours impair pour tout entier naturel $n$. Un élève rédige ce raisonnement sur la parité de $n^2 + n + 1$ :\\begin{enumerate}\\item On factorise l'expression sous la forme $n(n+1) + 1$. \\item Le terme $n(n+1)$ correspond au produit de deux entiers consécutifs, donc c'est un nombre pair. \\item Puisque $n(n+1)$ est pair, la somme de deux nombres pairs donne toujours un résultat pair. \\item L'expression $n^2+n+1$ est de la forme $2k + 1$ et ne peut donc jamais être paire.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": true },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "C'est l'erreur courante de perte de focus : l'étudiant trouve la parité de n(n+1) (=pair), puis utilise une règle ('pair+pair=pair') qui n'a pas rapport avec le '1' ajouté dans l'expression réelle."
+      "explanation": "L'erreur est à l'étape 3. Correction : On additionne 1 (qui est impair) et non pas un nombre pair ! Pair + 1 = Impair. C'est l'erreur courante de perte de focus : l'étudiant trouve la parité de n(n+1) (=pair), puis utilise une règle ('pair+pair=pair') qui n'a pas rapport avec le '1' ajouté dans l'expression réelle."
     },
     {
       "id": "q13_maitrise_diviseurs",

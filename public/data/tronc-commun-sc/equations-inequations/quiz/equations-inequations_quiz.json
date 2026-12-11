@@ -94,15 +94,14 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Identifiez une erreur fréquente dans la résolution de l'équation incomplète $x^2 - 16 = 0$ :",
-      "context": "Résolution rapide vue en classe.",
-      "steps": [
-        { "id": "s1", "text": "On déplace la constante : $x^2 = 16$.", "isError": false },
-        { "id": "s2", "text": "On applique la racine carrée aux deux membres : $\\sqrt{x^2} = \\sqrt{16}$.", "isError": false },
-        { "id": "s3", "text": "Puisque $\\sqrt{x^2}=x$, on en déduit directement $x = 4$. L'unique solution est $4$.", "isError": true, "correction": "L'égalité $\\sqrt{x^2}=x$ est fausse si $x$ est négatif (c'est $|x|$ la vraie formule). La véritable déduction logique depuis $x^2=16$ donne $x=4$ OU $x=-4$." },
-        { "id": "s4", "text": "On valide finalement son résultat par remplacement.", "isError": false }
+      "prompt": "Un élève rédige la résolution de l'équation incomplète $x^2 - 16 = 0$ :\\begin{enumerate}\\item On déplace la constante : $x^2 = 16$. \\item On applique la racine carrée aux deux membres : $\\sqrt{x^2} = \\sqrt{16}$. \\item Puisque $\\sqrt{x^2}=x$, on en déduit directement $x = 4$. L'unique solution est $4$. \\item On valide finalement son résultat par remplacement.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": true },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "Oublier la racine négative est un classique indémodable. Isoler un carré implique toujours l'apparition du symbole $\\pm$ et l'ouverture sur deux scénarios (un positif, un négatif)."
+      "explanation": "L'erreur est à l'étape 3. Correction : L'égalité $\\sqrt{x^2}=x$ est fausse si $x$ est négatif (c'est $|x|$ la vraie formule). La véritable déduction logique depuis $x^2=16$ donne $x=4$ OU $x=-4$. Oublier la racine négative est un classique indémodable. Isoler un carré implique toujours l'apparition du symbole $\\pm$ et l'ouverture sur deux scénarios (un positif, un négatif)."
     },
     {
       "id": "q9_maitrise_cramer_cas_limite",
@@ -120,18 +119,16 @@
     },
     {
       "id": "q10_depassement_ordre_cramer",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Ordonnez la démarche intégrale pour utiliser la méthode de Cramer d'un système à équivalences garanties :",
-      "items": [
-        { "id": "a", "content": "Rédiger le système en colonnes standards (variables x et y à gauche = constantes c à droite)." },
-        { "id": "b", "content": "Calculer le déterminant principal (Delta) de la matrice des coefficients ax+by." },
-        { "id": "c", "content": "Calculer Delta_x et Delta_y en substituant itérativement la colonne de chaque inconnue par la colonne des constantes." },
-        { "id": "d", "content": "Effectuer les divisions (x = Delta_x / Delta ; y = Delta_y / Delta) à condition que Delta soit non nul." },
-        { "id": "e", "content": "Valider le couple solution par contrôle direct." }
+      "prompt": "Voici, dans le désordre, les étapes de la résolution d'un système par la méthode de Cramer :\\begin{enumerate}\\item Effectuer les divisions (x = Delta_x / Delta ; y = Delta_y / Delta) à condition que Delta soit non nul. \\item Valider le couple solution par contrôle direct. \\item Calculer le déterminant principal (Delta) de la matrice des coefficients ax+by. \\item Calculer Delta_x et Delta_y en substituant itérativement la colonne de chaque inconnue par la colonne des constantes. \\item Rédiger le système en colonnes standards (variables x et y à gauche = constantes c à droite).\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "5 → 3 → 4 → 1 → 2", "isCorrect": true },
+        { "id": "b", "text": "3 → 5 → 4 → 1 → 2", "isCorrect": false },
+        { "id": "c", "text": "5 → 3 → 4 → 2 → 1", "isCorrect": false },
+        { "id": "d", "text": "1 → 2 → 3 → 4 → 5", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d", "e"],
       "explanation": "Avant même de tracer le moindre déterminant de Cramer, il faut ranger la chambre : si les variables et les constantes ne sont pas ordonnées dans le format matriciel attendu, tout sera faux avec des problèmes de signe inextricables."
     },
     {
@@ -140,12 +137,12 @@
       "difficulty": "difficile",
       "category": "Dépassement",
       "ambiguity_note": "Avoir 0 au déterminant donne toujours le sentiment 'c'est mort, aucune solution'. C'est incomplet.",
-      "prompt": "Si dans un système, les trois déterminants évalués valent simultanément $0$ ($\\Delta = \\Delta_x = \\Delta_y = 0$), alors...",
+      "prompt": "Dans un système de deux équations linéaires à deux inconnues (coefficients non tous nuls), on trouve $\\Delta = \\Delta_x = \\Delta_y = 0$. Que peut-on conclure ?",
       "options": [
-        { "id": "a", "text": "L'ensemble de solutions est dramatiquement vide, l'erreur divise par zéro.", "isCorrect": false },
-        { "id": "b", "text": "Le système présente pour seul couple-solution valide (0; 0).", "isCorrect": false },
-        { "id": "c", "text": "Il existe une infinité de couples-solutions, car les équations masquent la même droite.", "isCorrect": true },
-        { "id": "d", "text": "C'est mathématiquement irréductible et non défini.", "isCorrect": false }
+        { "id": "a", "text": "Le système n'a aucune solution", "isCorrect": false },
+        { "id": "b", "text": "Le seul couple solution est $(0;0)$", "isCorrect": false },
+        { "id": "c", "text": "Le système admet une infinité de couples solutions", "isCorrect": true },
+        { "id": "d", "text": "On ne peut rien conclure sur les solutions", "isCorrect": false }
       ],
       "explanation": "Si les trois déterminants s'annulent, cela démontre que les deux équations sont proportionnelles (multipliées par un même facteur). Géométriquement, ce sont deux droites superposées. N'importe quel point la traversant incarne une solution légale."
     }

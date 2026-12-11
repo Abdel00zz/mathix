@@ -106,7 +106,7 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Il n'y a pas de rôles spécifiques ni d'ordre, donc c'est une combinaison pure de 3 éléments parmi 15 : $\\frac{15 \\times 14 \\times 13}{3 \\times 2 \\times 1}$."
+      "explanation": "Il n'y a pas de rôles spécifiques ni d'ordre, donc c'est une combinaison pure de 3 éléments parmi 15 : $\\displaystyle \\frac{15 \\times 14 \\times 13}{3 \\times 2 \\times 1}$."
     },
     {
       "id": "q6",
@@ -162,7 +162,7 @@
         },
         {
           "id": "d",
-          "text": "$\\frac{n_1 + n_2 + \\dots + n_p}{p}$",
+          "text": "$\\displaystyle \\frac{n_1 + n_2 + \\dots + n_p}{p}$",
           "isCorrect": false
         }
       ],
@@ -173,7 +173,7 @@
       "type": "boolean",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Sous l'hypothèse d'équiprobabilité, la probabilité d'un événement $A$ est $\\frac{\\text{nombre de cas favorables}}{\\text{nombre de cas possibles}}$.",
+      "prompt": "Sous l'hypothèse d'équiprobabilité, la probabilité d'un événement $A$ est $\\displaystyle \\frac{\\text{nombre de cas favorables}}{\\text{nombre de cas possibles}}$.",
       "isTrue": true,
       "explanation": "C'est la définition classique de Laplace."
     },
@@ -188,33 +188,31 @@
     },
     {
       "id": "q10",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Ordonner les étapes pour calculer $P(A)$ avec la partition $\\{B,\\overline B\\}$.",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes pour calculer $P(A)$ avec la partition $\\{B,\\overline B\\}$ :\\begin{enumerate}\\item Repérer que $B$ et $\\overline B$ sont incompatibles et couvrent tout l'univers. \\item Calculer $P(A\\cap B)=P(B)P_B(A)$. \\item Additionner : $P(A)=P(B)P_B(A)+P(\\overline B)P_{\\overline B}(A)$. \\item Calculer $P(A\\cap\\overline B)=P(\\overline B)P_{\\overline B}(A)$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Repérer que $B$ et $\\overline B$ sont incompatibles et couvrent tout l'univers."
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Calculer $P(A\\cap B)=P(B)P_B(A)$."
+          "text": "2 → 1 → 4 → 3",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Calculer $P(A\\cap\\overline B)=P(\\overline B)P_{\\overline B}(A)$."
+          "text": "1 → 4 → 2 → 3",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "content": "Additionner : $P(A)=P(B)P_B(A)+P(\\overline B)P_{\\overline B}(A)$."
+          "text": "1 → 2 → 4 → 3",
+          "isCorrect": true
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "La formule des probabilités totales additionne les probabilités des chemins incompatibles d'un arbre qui conduisent au même événement."
     },
@@ -241,7 +239,7 @@
         },
         {
           "id": "b",
-          "text": "$\\frac{-1+0+2}{3}=\\frac{1}{3}$",
+          "text": "$\\displaystyle \\frac{-1+0+2}{3}=\\frac{1}{3}$",
           "isCorrect": false
         },
         {
@@ -255,7 +253,7 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$E(X)=\\sum x_i p_i$."
+      "explanation": "$\\displaystyle E(X)=\\sum x_i p_i$."
     },
     {
       "id": "q13",
@@ -271,27 +269,30 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Synthèse",
-      "prompt": "Identifier l'erreur dans le calcul des paramètres de $X\\sim\\mathcal{B}(10;0{,}3)$.",
-      "context": "Un élève calcule l'espérance, puis la variance.",
-      "steps": [
+      "prompt": "Un élève calcule l'espérance, puis la variance. Il rédige le calcul des paramètres de $X\\sim\\mathcal{B}(10;0{,}3)$ :\\begin{enumerate}\\item $E(X)=np=10\\times0{,}3=3$. \\item $V(X)=np=3$. \\item L'écart-type est ensuite $\\sigma(X)=\\sqrt{V(X)}$.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "$E(X)=np=10\\times0{,}3=3$.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "$V(X)=np=3$.",
-          "isError": true,
-          "correction": "Pour une loi binomiale, $V(X)=np(1-p)=10\\times0{,}3\\times0{,}7=2{,}1$."
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
         },
         {
-          "id": "s3",
-          "text": "L'écart-type est ensuite $\\sigma(X)=\\sqrt{V(X)}$.",
-          "isError": false
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n'est incorrecte",
+          "isCorrect": false
         }
       ],
-      "explanation": "L'espérance et la variance ne sont pas égales en général. Le facteur $1-p$ mesure la dispersion propre à la loi binomiale."
+      "explanation": "L'erreur est à l'étape 2. Correction : Pour une loi binomiale, $V(X)=np(1-p)=10\\times0{,}3\\times0{,}7=2{,}1$. L'espérance et la variance ne sont pas égales en général. Le facteur $1-p$ mesure la dispersion propre à la loi binomiale."
     },
     {
       "id": "q15",
@@ -312,17 +313,17 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\mathcal{B}(8; \\frac{1}{6})$",
+          "text": "$\\displaystyle \\mathcal{B}(8; \\frac{1}{6})$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$\\mathcal{B}(\\frac{1}{6}; 8)$",
+          "text": "$\\displaystyle \\mathcal{B}(\\frac{1}{6}; 8)$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "$\\mathcal{P}(\\frac{8}{6})$",
+          "text": "$\\displaystyle \\mathcal{P}(\\frac{8}{6})$",
           "isCorrect": false
         },
         {
@@ -351,26 +352,26 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\frac{5}{8} \\times \\frac{3}{7} = \\frac{15}{56}$",
+          "text": "$\\displaystyle \\frac{5}{8} \\times \\frac{3}{7} = \\frac{15}{56}$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$\\frac{5}{8} \\times \\frac{3}{8} = \\frac{15}{64}$",
+          "text": "$\\displaystyle \\frac{5}{8} \\times \\frac{3}{8} = \\frac{15}{64}$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "$\\frac{3}{8} \\times \\frac{5}{7} = \\frac{15}{56}$ (même)",
+          "text": "$\\displaystyle \\frac{3}{8} \\times \\frac{5}{7} = \\frac{15}{56}$ (même)",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "$\\frac{C_5^1 C_3^1}{C_8^2} = \\frac{15}{28}$",
+          "text": "$\\displaystyle \\frac{C_5^1 C_3^1}{C_8^2} = \\frac{15}{28}$",
           "isCorrect": false
         }
       ],
-      "explanation": "Probabilité conditionnelle : $P(B_1 \\cap N_2)=P(B_1)P(N_2|B_1)=\\frac{5}{8}\\cdot\\frac{3}{7}$."
+      "explanation": "Probabilité conditionnelle : $\\displaystyle P(B_1 \\cap N_2)=P(B_1)P(N_2|B_1)=\\frac{5}{8}\\cdot\\frac{3}{7}$."
     },
     {
       "id": "q19",
@@ -391,22 +392,22 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\frac{C_4^2 \\times C_6^1}{C_{10}^3}$",
+          "text": "$\\displaystyle \\frac{C_4^2 \\times C_6^1}{C_{10}^3}$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$\\frac{C_4^2}{C_{10}^3}$",
+          "text": "$\\displaystyle \\frac{C_4^2}{C_{10}^3}$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "$\\frac{4}{10}\\times\\frac{3}{9}\\times\\frac{6}{8}$",
+          "text": "$\\displaystyle \\frac{4}{10}\\times\\frac{3}{9}\\times\\frac{6}{8}$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "$\\left(\\frac{4}{10}\\right)^2 \\times \\frac{6}{10}$",
+          "text": "$\\displaystyle \\left(\\frac{4}{10}\\right)^2 \\times \\frac{6}{10}$",
           "isCorrect": false
         }
       ],
@@ -426,7 +427,7 @@
       "type": "boolean",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "prompt": "Pour toute variable aléatoire $X$, $E\\left(\\frac{X}{a}\\right)=\\frac{E(X)}{a}$ pour $a\\neq 0$.",
+      "prompt": "Pour toute variable aléatoire $X$, $\\displaystyle E\\left(\\frac{X}{a}\\right)=\\frac{E(X)}{a}$ pour $a\\neq 0$.",
       "isTrue": true,
       "explanation": "Linéarité de l'espérance."
     }

@@ -70,15 +70,14 @@
       "type": "error",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Un élève cherche à encadrer $A - B$ sachant que $2 < A < 5$ et $1 < B < 3$. Identifier l'étape erronée :",
-      "context": "Méthode d'encadrement par soustraction",
-      "steps": [
-        { "id": "s1", "text": "L'élève écrit $2 < A < 5$.", "isError": false },
-        { "id": "s2", "text": "L'élève écrit $1 < B < 3$.", "isError": false },
-        { "id": "s3", "text": "L'élève soustrait directement membre à membre : $2-1 < A-B < 5-3$, d'où $1 < A-B < 2$.", "isError": true, "correction": "On n'a JAMAIS le droit de soustraire membre à membre. Il faut d'abord encadrer -B ($-3 < -B < -1$), puis additionner membre à membre avec A." },
-        { "id": "s4", "text": "L'élève déduit l'amplitude de son résultat final.", "isError": false }
+      "prompt": "Un élève cherche à encadrer $A - B$ sachant que $2 < A < 5$ et $1 < B < 3$. Voici sa rédaction :\\begin{enumerate}\\item L'élève écrit $2 < A < 5$. \\item L'élève écrit $1 < B < 3$. \\item L'élève soustrait directement membre à membre : $2-1 < A-B < 5-3$, d'où $1 < A-B < 2$. \\item L'élève déduit l'amplitude de son résultat final.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": true },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "La soustraction d'inégalités membre à membre est mathématiquement interdite. En effet, la plus petite valeur de $A-B$ s'obtient avec le minimum de $A$ moins le maximum de $B$."
+      "explanation": "L'erreur est à l'étape 3. Correction : On n'a JAMAIS le droit de soustraire membre à membre. Il faut d'abord encadrer -B ($-3 < -B < -1$), puis additionner membre à membre avec A. La soustraction d'inégalités membre à membre est mathématiquement interdite. En effet, la plus petite valeur de $A-B$ s'obtient avec le minimum de $A$ moins le maximum de $B$."
     },
     {
       "id": "q7_cons_approx_dec",
@@ -110,17 +109,16 @@
     },
     {
       "id": "q9_maitrise_ineq_degre1",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Ordonnez les étapes pour résoudre de manière sécurisée l'inéquation $-4x + 5 > 13$ :",
-      "items": [
-        { "id": "a", "content": "Soustraire 5 des deux membres : $-4x > 8$." },
-        { "id": "b", "content": "Diviser les deux côtés par $-4$." },
-        { "id": "c", "content": "Inverser le sens de l'inégalité car on a divisé par un nombre négatif : $x < -2$." },
-        { "id": "d", "content": "Exprimer la solution sous forme d'intervalle : $x \\in ]-\\infty ; -2[$." }
+      "prompt": "Voici, dans le désordre, les étapes pour résoudre de manière sécurisée l'inéquation $-4x + 5 > 13$ :\\begin{enumerate}\\item Diviser les deux côtés par $-4$. \\item Soustraire 5 des deux membres : $-4x > 8$. \\item Exprimer la solution sous forme d'intervalle : $x \\in ]-\\infty ; -2[$. \\item Inverser le sens de l'inégalité car on a divisé par un nombre négatif : $x < -2$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "1 → 2 → 3 → 4", "isCorrect": false },
+        { "id": "b", "text": "2 → 1 → 4 → 3", "isCorrect": true },
+        { "id": "c", "text": "2 → 1 → 3 → 4", "isCorrect": false },
+        { "id": "d", "text": "1 → 2 → 4 → 3", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d"],
       "explanation": "L'étape cruciale est de remarquer le changement de signe avant de tirer la conclusion finale sur l'intervalle. L'oubli de l'inversion à l'étape $c$ rendrait le résultat faux."
     },
     {
@@ -138,15 +136,14 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Identifier l'erreur dans ce passage à l'inverse :",
-      "context": "On cherche à déduire une inégalité si on sait que $-2 < x < 5$.",
-      "steps": [
-        { "id": "s1", "text": "On part de $-2 < x < 5$.", "isError": false },
-        { "id": "s2", "text": "L'élève applique la fonction inverse aux trois membres.", "isError": false },
-        { "id": "s3", "text": "Puisque le passage à l'inverse renverse l'inégalité, l'élève écrit : $\\frac{1}{-2} > \\frac{1}{x} > \\frac{1}{5}$.", "isError": true, "correction": "On ne peut passer à l'inverse QUE si les bornes sont de même signe (0 non inclus entre les deux). Ici $x$ passe par 0, où $1/x$ n'est pas défini, et change brusquement de signe !" },
-        { "id": "s4", "text": "L'élève en déduit finalement que $\\frac{1}{5} < \\frac{1}{x} < -\\frac{1}{2}$, une absurdité mathématique.", "isError": false }
+      "prompt": "On cherche à déduire une inégalité si on sait que $-2 < x < 5$. Un élève rédige ce passage à l'inverse :\\begin{enumerate}\\item On part de $-2 < x < 5$. \\item L'élève applique la fonction inverse aux trois membres. \\item Puisque le passage à l'inverse renverse l'inégalité, l'élève écrit : $\\displaystyle \\frac{1}{-2} > \\frac{1}{x} > \\frac{1}{5}$. \\item L'élève en déduit finalement que $\\displaystyle \\frac{1}{5} < \\frac{1}{x} < -\\frac{1}{2}$, une absurdité mathématique.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": true },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "L'inversion renverse les inégalités UNIQUEMENT lorsque l'on reste du même côté de 0. Essayer de le faire sur un intervalle qui chevauche 0 conduit instantanément à des hérésies (un nombre positif plus petit qu'un nombre négatif)."
+      "explanation": "L'erreur est à l'étape 3. Correction : On ne peut passer à l'inverse QUE si les bornes sont de même signe (0 non inclus entre les deux). Ici $x$ passe par 0, où $1/x$ n'est pas défini, et change brusquement de signe ! L'inversion renverse les inégalités UNIQUEMENT lorsque l'on reste du même côté de 0. Essayer de le faire sur un intervalle qui chevauche 0 conduit instantanément à des hérésies (un nombre positif plus petit qu'un nombre négatif)."
     },
     {
       "id": "q12_depassement_reunion",

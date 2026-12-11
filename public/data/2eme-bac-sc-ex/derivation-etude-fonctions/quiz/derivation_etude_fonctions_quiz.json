@@ -78,7 +78,7 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\lim_{x \\to a} \\dfrac{f(x)-f(a)}{x-a}$ existe et est finie",
+          "text": "$\\displaystyle \\lim_{x \\to a} \\dfrac{f(x)-f(a)}{x-a}$ existe et est finie",
           "isCorrect": true
         },
         {
@@ -139,34 +139,170 @@
       "explanation": "La formule correcte est $\\left(\\dfrac{u}{v}\\right)' = \\dfrac{u'v-uv'}{v^2}$, avec $v\\neq0$."
     },
     {
-      "id": "q7",
-      "type": "order",
-      "difficulty": "moyen",
-      "category": "Méthode",
-      "prompt": "Ordonner les étapes pour dresser un tableau de variations.",
-      "items": [
+      "id": "q23",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "prompt": "Si $f'(x) > 0$ sur un intervalle $I$, alors la fonction $f$ est strictement décroissante sur cet intervalle.",
+      "isTrue": false,
+      "explanation": "C'est l'inverse ! Une dérivée strictement positive indique que la pente des tangentes est orientée vers le haut, donc la fonction est strictement croissante."
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "prompt": "Que signifie géométriquement l'équation $f'(a) = 0$ ?",
+      "options": [
         {
           "id": "a",
-          "content": "Calculer $f'(x)$ et déterminer le domaine de dérivabilité"
+          "text": "La tangente à la courbe au point d'abscisse $a$ est verticale",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Résoudre $f'(x)=0$ et étudier le signe de $f'$"
+          "text": "La tangente à la courbe au point d'abscisse $a$ est horizontale",
+          "isCorrect": true
         },
         {
           "id": "c",
-          "content": "Calculer les valeurs remarquables et les limites utiles"
+          "text": "La fonction s'annule en $a$",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "content": "Remplir les lignes $x$, $f'(x)$ puis $f$"
+          "text": "La courbe traverse l'axe des ordonnées en $a$",
+          "isCorrect": false
         }
       ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
+      "explanation": "La dérivée $f'(a)$ représente le coefficient directeur de la tangente. Un coefficient nul correspond à une droite parfaitement horizontale."
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "prompt": "Quand dit-on qu'une droite d'équation $x = a$ est une asymptote verticale à la courbe $\\mathcal{C}_f$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lorsque $\\displaystyle \\lim_{x \\to \\pm \\infty} f(x) = a$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Lorsque $\\displaystyle \\lim_{x \\to a} f(x) = \\pm \\infty$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Lorsque $\\displaystyle \\lim_{x \\to \\infty} \\frac{f(x)}{x} = a$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Lorsque $f(a) = \\pm \\infty$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Une asymptote est verticale quand $x$ se rapproche d'une valeur finie $a$, mais que la valeur de la fonction $f(x)$ « explose » vers l'infini."
+    },
+    {
+      "id": "q26",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "prompt": "Si $f''(x) > 0$ sur un intervalle, alors la courbe est convexe (en forme de $\\cup$).",
+      "isTrue": true,
+      "explanation": "C'est correct ! Une dérivée seconde positive signifie que les pentes augmentent : la courbe tourne « vers le haut » (bol qui retient l'eau)."
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "prompt": "Laquelle de ces définitions correspond à un point d'inflexion ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un point où $f'(x) = 0$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Le sommet exact d'une parabole",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Un point où la courbe coupe l'axe des abscisses",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Un point où la concavité de la courbe change de sens",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Un point d'inflexion marque un changement de courbure : la courbe passe de convexe à concave (ou inversement), traversant ainsi sa propre tangente."
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "prompt": "Que représente la droite d'équation $y = b$ si $\\displaystyle \\lim_{x \\to +\\infty} f(x) = b$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Une asymptote verticale",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Une asymptote oblique",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Une asymptote horizontale",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Une branche parabolique de direction $(Oy)$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Puisque $f(x)$ stagne au niveau $b$ lorsque $x$ devient infiniment grand, la courbe se stabilise et épouse une droite horizontale."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Méthode",
+      "prompt": "Voici, dans le désordre, les étapes pour dresser un tableau de variations :\\begin{enumerate}\\item Résoudre $f'(x)=0$ et étudier le signe de $f'$ \\item Calculer les valeurs remarquables et les limites utiles \\item Remplir les lignes $x$, $f'(x)$ puis $f$ \\item Calculer $f'(x)$ et déterminer le domaine de dérivabilité\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 → 1 → 3 → 2",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "1 → 4 → 2 → 3",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "4 → 1 → 2 → 3",
+          "isCorrect": true
+        }
       ],
       "explanation": "On commence par la dérivée, puis on étudie son signe, ensuite on calcule les valeurs utiles et enfin on remplit le tableau."
     },
@@ -278,12 +414,12 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\lim_{x \\to a} f(x) = \\pm\\infty$",
+          "text": "$\\displaystyle \\lim_{x \\to a} f(x) = \\pm\\infty$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$\\lim_{x \\to a} \\dfrac{f(x)}{x} = 0$",
+          "text": "$\\displaystyle \\lim_{x \\to a} \\dfrac{f(x)}{x} = 0$",
           "isCorrect": false
         },
         {
@@ -293,7 +429,7 @@
         },
         {
           "id": "d",
-          "text": "$\\lim_{x \\to +\\infty} f(x)=a$",
+          "text": "$\\displaystyle \\lim_{x \\to +\\infty} f(x)=a$",
           "isCorrect": false
         }
       ],
@@ -301,406 +437,33 @@
     },
     {
       "id": "q13",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Ordonner les étapes pour déterminer une asymptote oblique $y=ax+b$ au voisinage de l'infini.",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes pour déterminer une asymptote oblique $y=ax+b$ au voisinage de l'infini :\\begin{enumerate}\\item Conclure que la droite $y=ax+b$ est asymptote oblique \\item Vérifier que la limite obtenue est un réel non nul \\item Calculer $\\displaystyle \\lim (f(x)-ax)$ pour trouver $b$ \\item Calculer $\\displaystyle \\lim \\dfrac{f(x)}{x}$ pour trouver $a$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Calculer $\\lim \\dfrac{f(x)}{x}$ pour trouver $a$"
+          "text": "4 → 2 → 1 → 3",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Vérifier que la limite obtenue est un réel non nul"
+          "text": "2 → 4 → 3 → 1",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Calculer $\\lim (f(x)-ax)$ pour trouver $b$"
+          "text": "4 → 2 → 3 → 1",
+          "isCorrect": true
         },
         {
           "id": "d",
-          "content": "Conclure que la droite $y=ax+b$ est asymptote oblique"
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "On commence par le coefficient directeur, on vérifie qu'il n'est pas nul, puis on calcule l'ordonnée à l'origine avant de conclure."
-    },
-    {
-      "id": "q14",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Synthèse",
-      "ambiguity_note": "La confusion classique consiste à croire que la seule égalité $f'(a)=0$ suffit toujours pour conclure à un extremum.",
-      "prompt": "Parmi les affirmations suivantes, laquelle est toujours vraie ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Si $f'(a)=0$, alors $f$ admet forcément un extremum local en $a$",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "Si $f'(a)=0$ et que $f'$ change de signe en $a$, alors $f$ admet un extremum local en $a$",
-          "isCorrect": true
-        },
-        {
-          "id": "c",
-          "text": "Si $f'(a)=0$, alors $a$ est toujours un point d'inflexion",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "Si $f'(a)=0$, alors $f$ est constante au voisinage de $a$",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "La condition décisive est le changement de signe de $f'$. L'égalité $f'(a)=0$ seule ne suffit pas."
-    },
-    {
-      "id": "q15",
-      "type": "error",
-      "difficulty": "difficile",
-      "category": "Application",
-      "prompt": "Identifier l'erreur dans ce raisonnement sur les extremums.",
-      "context": "On sait que $f'(2)=0$. Un élève veut conclure sur la nature du point d'abscisse $2$.",
-      "steps": [
-        {
-          "id": "s1",
-          "text": "Je repère que $f'(2)=0$.",
-          "isError": false
-        },
-        {
-          "id": "s2",
-          "text": "J'en déduis immédiatement que $f$ admet un extremum local en $2$.",
-          "isError": true,
-          "correction": "Il faut encore étudier le signe de $f'$ de part et d'autre de $2$ pour conclure."
-        },
-        {
-          "id": "s3",
-          "text": "Je devrais comparer le signe de $f'$ avant et après $2$.",
-          "isError": false
-        },
-        {
-          "id": "s4",
-          "text": "Le changement de signe permet ensuite de préciser maximum, minimum ou absence d'extremum.",
-          "isError": false
-        }
-      ],
-      "explanation": "L'erreur fréquente consiste à confondre condition nécessaire et condition suffisante. Le changement de signe de $f'$ est indispensable."
-    },
-    {
-      "id": "q16",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Synthèse",
-      "prompt": "Si $f''(x) > 0$ sur un intervalle $I$, que peut-on affirmer ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "$f$ est concave sur $I$",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "$(\\mathcal{C}_f)$ est convexe sur $I$",
-          "isCorrect": true
-        },
-        {
-          "id": "c",
-          "text": "$f$ est décroissante sur $I$",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "$f$ admet un extremum en tout point de $I$",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "Le signe positif de la dérivée seconde signifie que la courbe est tournée vers le haut : elle est donc convexe."
-    },
-    {
-      "id": "q17",
-      "type": "boolean",
-      "difficulty": "difficile",
-      "category": "Synthèse",
-      "prompt": "Si $f''(a)=0$, alors $A(a;f(a))$ est forcément un point d'inflexion.",
-      "isTrue": false,
-      "explanation": "Il faut aussi que $f''$ change de signe en $a$. Sans changement de signe, il n'y a pas de point d'inflexion."
-    },
-    {
-      "id": "q18",
-      "type": "error",
-      "difficulty": "difficile",
-      "category": "Application",
-      "prompt": "Identifier l'erreur dans cette recherche d'asymptote.",
-      "context": "On étudie une fonction telle que $\\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=0$ et $\\lim\\limits_{x\\to+\\infty} f(x)=3$.",
-      "steps": [
-        {
-          "id": "s1",
-          "text": "Je calcule $\\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=0$.",
-          "isError": false
-        },
-        {
-          "id": "s2",
-          "text": "Comme le coefficient directeur vaut 0, je conclus à une asymptote oblique $y=0x+3$.",
-          "isError": true,
-          "correction": "Quand le coefficient directeur vaut 0, on ne parle pas d'asymptote oblique mais d'asymptote horizontale $y=3$."
-        },
-        {
-          "id": "s3",
-          "text": "Je remarque aussi que $\\lim\\limits_{x\\to+\\infty} f(x)=3$.",
-          "isError": false
-        },
-        {
-          "id": "s4",
-          "text": "La bonne conclusion est donc : asymptote horizontale d'équation $y=3$.",
-          "isError": false
-        }
-      ],
-      "explanation": "Le cas $a=0$ correspond à une horizontale et non à une oblique. C'est une confusion très fréquente."
-    },
-    {
-      "id": "q19",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Synthèse",
-      "prompt": "Quelle condition caractérise que le point $I(a;b)$ soit un centre de symétrie de $(\\mathcal{C}_f)$ ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "$f(2a-x)=f(x)$ pour tout $x$ du domaine",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "$f(2a-x)=2b-f(x)$ pour tout $x$ du domaine",
-          "isCorrect": true
-        },
-        {
-          "id": "c",
-          "text": "$f(-x)=f(x)$",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "$f'(a)=0$",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "La relation $f(2a-x)=2b-f(x)$ traduit exactement la symétrie centrale de centre $I(a;b)$."
-    },
-    {
-      "id": "q20",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Dépassement",
-      "prompt": "Si $\\lim\\limits_{x\\to+\\infty} f(x)=+\\infty$ et $\\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=0$, quelle branche infinie obtient-on ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Une asymptote horizontale",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "Une branche parabolique de direction l'axe des abscisses",
-          "isCorrect": true
-        },
-        {
-          "id": "c",
-          "text": "Une asymptote oblique",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "Une asymptote verticale",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "Quand $f(x)$ devient infinie mais reste négligeable devant $x$, on obtient une branche parabolique de direction $(Ox)$."
-    },
-    {
-      "id": "q21",
-      "type": "boolean",
-      "difficulty": "difficile",
-      "category": "Dépassement",
-      "prompt": "Si $\\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=+\\infty$, alors la courbe admet une branche parabolique de direction l'axe des ordonnées.",
-      "isTrue": true,
-      "explanation": "Dans ce cas, $f(x)$ croît beaucoup plus vite que $x$, ce qui correspond à une branche parabolique de direction $(Oy)$."
-    },
-    {
-      "id": "q22",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Dépassement",
-      "prompt": "Dans une étude complète, quelle étape doit être menée avant de tracer la courbe ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Étudier le domaine, les limites, les variations et la convexité",
-          "isCorrect": true
-        },
-        {
-          "id": "b",
-          "text": "Choisir d'abord des points au hasard",
-          "isCorrect": false
-        },
-        {
-          "id": "c",
-          "text": "Tracer d'abord la courbe puis calculer la dérivée",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "Chercher uniquement les points où $f(x)=0$",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "Le tracé vient à la fin : il s'appuie sur le domaine, les limites, les asymptotes, les variations et la convexité déjà établis."
-    },
-    {
-      "id": "q23",
-      "type": "boolean",
-      "difficulty": "facile",
-      "category": "Propriété",
-      "prompt": "Si $f'(x) > 0$ sur un intervalle $I$, alors la fonction $f$ est strictement décroissante sur cet intervalle.",
-      "isTrue": false,
-      "explanation": "C'est l'inverse ! Une dérivée strictement positive indique que la pente des tangentes est orientée vers le haut, donc la fonction est strictement croissante."
-    },
-    {
-      "id": "q24",
-      "type": "mcq",
-      "difficulty": "facile",
-      "category": "Propriété",
-      "prompt": "Que signifie géométriquement l'équation $f'(a) = 0$ ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "La tangente à la courbe au point d'abscisse $a$ est verticale",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "La tangente à la courbe au point d'abscisse $a$ est horizontale",
-          "isCorrect": true
-        },
-        {
-          "id": "c",
-          "text": "La fonction s'annule en $a$",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "La courbe traverse l'axe des ordonnées en $a$",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "La dérivée $f'(a)$ représente le coefficient directeur de la tangente. Un coefficient nul correspond à une droite parfaitement horizontale."
-    },
-    {
-      "id": "q25",
-      "type": "mcq",
-      "difficulty": "facile",
-      "category": "Définition",
-      "prompt": "Quand dit-on qu'une droite d'équation $x = a$ est une asymptote verticale à la courbe $\\mathcal{C}_f$ ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Lorsque $\\lim_{x \\to \\pm \\infty} f(x) = a$",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "Lorsque $\\lim_{x \\to a} f(x) = \\pm \\infty$",
-          "isCorrect": true
-        },
-        {
-          "id": "c",
-          "text": "Lorsque $\\lim_{x \\to \\infty} \\frac{f(x)}{x} = a$",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "Lorsque $f(a) = \\pm \\infty$",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "Une asymptote est verticale quand $x$ se rapproche d'une valeur finie $a$, mais que la valeur de la fonction $f(x)$ « explose » vers l'infini."
-    },
-    {
-      "id": "q26",
-      "type": "boolean",
-      "difficulty": "facile",
-      "category": "Propriété",
-      "prompt": "Si $f''(x) > 0$ sur un intervalle, alors la courbe est convexe (en forme de $\\cup$).",
-      "isTrue": true,
-      "explanation": "C'est correct ! Une dérivée seconde positive signifie que les pentes augmentent : la courbe tourne « vers le haut » (bol qui retient l'eau)."
-    },
-    {
-      "id": "q27",
-      "type": "mcq",
-      "difficulty": "facile",
-      "category": "Définition",
-      "prompt": "Laquelle de ces définitions correspond à un point d'inflexion ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Un point où $f'(x) = 0$",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "Le sommet exact d'une parabole",
-          "isCorrect": false
-        },
-        {
-          "id": "c",
-          "text": "Un point où la courbe coupe l'axe des abscisses",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "Un point où la concavité de la courbe change de sens",
-          "isCorrect": true
-        }
-      ],
-      "explanation": "Un point d'inflexion marque un changement de courbure : la courbe passe de convexe à concave (ou inversement), traversant ainsi sa propre tangente."
-    },
-    {
-      "id": "q28",
-      "type": "mcq",
-      "difficulty": "facile",
-      "category": "Propriété",
-      "prompt": "Que représente la droite d'équation $y = b$ si $\\lim_{x \\to +\\infty} f(x) = b$ ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Une asymptote verticale",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "Une asymptote oblique",
-          "isCorrect": false
-        },
-        {
-          "id": "c",
-          "text": "Une asymptote horizontale",
-          "isCorrect": true
-        },
-        {
-          "id": "d",
-          "text": "Une branche parabolique de direction $(Oy)$",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "Puisque $f(x)$ stagne au niveau $b$ lorsque $x$ devient infiniment grand, la courbe se stabilise et épouse une droite horizontale."
     },
     {
       "id": "q29",
@@ -776,26 +539,26 @@
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Dans l'arbre de décision pour identifier une asymptote oblique $y=ax+b$ en $+\\infty$, quelle limite calcule-t-on juste après avoir vérifié que $\\lim f(x) = \\pm\\infty$ ?",
+      "prompt": "Dans l'arbre de décision pour identifier une asymptote oblique $y=ax+b$ en $+\\infty$, quelle limite calcule-t-on juste après avoir vérifié que $\\displaystyle \\lim f(x) = \\pm\\infty$ ?",
       "options": [
         {
           "id": "a",
-          "text": "$\\lim \\frac{f(x)}{x}$ pour trouver $a$",
+          "text": "$\\displaystyle \\lim \\frac{f(x)}{x}$ pour trouver $a$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$\\lim (f(x) - ax)$ pour trouver $b$",
+          "text": "$\\displaystyle \\lim (f(x) - ax)$ pour trouver $b$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "$\\lim f'(x)$ pour trouver la pente",
+          "text": "$\\displaystyle \\lim f'(x)$ pour trouver la pente",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "$\\lim x f(x)$",
+          "text": "$\\displaystyle \\lim x f(x)$",
           "isCorrect": false
         }
       ],
@@ -825,7 +588,7 @@
         },
         {
           "id": "d",
-          "text": "En calculant $\\lim_{x \\to 0} f(x)$",
+          "text": "En calculant $\\displaystyle \\lim_{x \\to 0} f(x)$",
           "isCorrect": false
         }
       ],
@@ -836,7 +599,7 @@
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Application",
-      "prompt": "On sait que $\\lim_{x \\to +\\infty} \\frac{f(x)}{x} = 0$. Quelle est la nature de la branche infinie ?",
+      "prompt": "On sait que $\\displaystyle \\lim_{x \\to +\\infty} \\frac{f(x)}{x} = 0$. Quelle est la nature de la branche infinie ?",
       "options": [
         {
           "id": "a",
@@ -860,6 +623,235 @@
         }
       ],
       "explanation": "La pente 'tendant vers $0$' indique de loin que la courbe s'aplatit sans pour autant plafonner à une asymptote, elle suit donc la direction de l'axe des abscisses."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "ambiguity_note": "La confusion classique consiste à croire que la seule égalité $f'(a)=0$ suffit toujours pour conclure à un extremum.",
+      "prompt": "Parmi les affirmations suivantes, laquelle est toujours vraie ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Si $f'(a)=0$, alors $f$ admet forcément un extremum local en $a$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Si $f'(a)=0$ et que $f'$ change de signe en $a$, alors $f$ admet un extremum local en $a$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Si $f'(a)=0$, alors $a$ est toujours un point d'inflexion",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Si $f'(a)=0$, alors $f$ est constante au voisinage de $a$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La condition décisive est le changement de signe de $f'$. L'égalité $f'(a)=0$ seule ne suffit pas."
+    },
+    {
+      "id": "q15",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "prompt": "On sait que $f'(2)=0$. Un élève veut conclure sur la nature du point d'abscisse $2$. Il rédige ce raisonnement sur les extrémums :\\begin{enumerate}\\item Je repère que $f'(2)=0$. \\item J'en déduis immédiatement que $f$ admet un extremum local en $2$. \\item Je devrais comparer le signe de $f'$ avant et après $2$. \\item Le changement de signe permet ensuite de préciser maximum, minimum ou absence d'extremum.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Étape 4",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "L'erreur est à l'étape 2. Correction : Il faut encore étudier le signe de $f'$ de part et d'autre de $2$ pour conclure. L'erreur fréquente consiste à confondre condition nécessaire et condition suffisante. Le changement de signe de $f'$ est indispensable."
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "prompt": "Si $f''(x) > 0$ sur un intervalle $I$, que peut-on affirmer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$f$ est concave sur $I$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(\\mathcal{C}_f)$ est convexe sur $I$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$f$ est décroissante sur $I$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$f$ admet un extremum en tout point de $I$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Le signe positif de la dérivée seconde signifie que la courbe est tournée vers le haut : elle est donc convexe."
+    },
+    {
+      "id": "q17",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "prompt": "Si $f''(a)=0$, alors $A(a;f(a))$ est forcément un point d'inflexion.",
+      "isTrue": false,
+      "explanation": "Il faut aussi que $f''$ change de signe en $a$. Sans changement de signe, il n'y a pas de point d'inflexion."
+    },
+    {
+      "id": "q18",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "prompt": "On étudie une fonction telle que $\\displaystyle \\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=0$ et $\\displaystyle \\lim\\limits_{x\\to+\\infty} f(x)=3$. Un élève rédige cette recherche d'asymptote :\\begin{enumerate}\\item Je calcule $\\displaystyle \\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=0$. \\item Comme le coefficient directeur vaut 0, je conclus à une asymptote oblique $y=0x+3$. \\item Je remarque aussi que $\\displaystyle \\lim\\limits_{x\\to+\\infty} f(x)=3$. \\item La bonne conclusion est donc : asymptote horizontale d'équation $y=3$.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Étape 4",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "L'erreur est à l'étape 2. Correction : Quand le coefficient directeur vaut 0, on ne parle pas d'asymptote oblique mais d'asymptote horizontale $y=3$. Le cas $a=0$ correspond à une horizontale et non à une oblique. C'est une confusion très fréquente."
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "prompt": "Quelle condition caractérise que le point $I(a;b)$ soit un centre de symétrie de $(\\mathcal{C}_f)$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$f(2a-x)=f(x)$ pour tout $x$ du domaine",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$f(2a-x)=2b-f(x)$ pour tout $x$ du domaine",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$f(-x)=f(x)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$f'(a)=0$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La relation $f(2a-x)=2b-f(x)$ traduit exactement la symétrie centrale de centre $I(a;b)$."
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "prompt": "Si $\\displaystyle \\lim\\limits_{x\\to+\\infty} f(x)=+\\infty$ et $\\displaystyle \\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=0$, quelle branche infinie obtient-on ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Une asymptote horizontale",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Une branche parabolique de direction l'axe des abscisses",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Une asymptote oblique",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Une asymptote verticale",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Quand $f(x)$ devient infinie mais reste négligeable devant $x$, on obtient une branche parabolique de direction $(Ox)$."
+    },
+    {
+      "id": "q21",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "prompt": "Si $\\displaystyle \\lim\\limits_{x\\to+\\infty} \\dfrac{f(x)}{x}=+\\infty$, alors la courbe admet une branche parabolique de direction l'axe des ordonnées.",
+      "isTrue": true,
+      "explanation": "Dans ce cas, $f(x)$ croît beaucoup plus vite que $x$, ce qui correspond à une branche parabolique de direction $(Oy)$."
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "prompt": "Dans une étude complète, quelle étape doit être menée avant de tracer la courbe ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étudier le domaine, les limites, les variations et la convexité",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "Choisir d'abord des points au hasard",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Tracer d'abord la courbe puis calculer la dérivée",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Chercher uniquement les points où $f(x)=0$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Le tracé vient à la fin : il s'appuie sur le domaine, les limites, les asymptotes, les variations et la convexité déjà établis."
     },
     {
       "id": "q35",
@@ -927,7 +919,7 @@
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Soit $f(x)=\\frac{2x^2+1}{x-1}$. On étudie l'asymptote oblique au voisinage de $+\\infty$. Que valent les limites de l'arbre de décision $a$ et $b$ ?",
+      "prompt": "Soit $\\displaystyle f(x)=\\frac{2x^2+1}{x-1}$. On étudie l'asymptote oblique au voisinage de $+\\infty$. Que valent les limites de l'arbre de décision $a$ et $b$ ?",
       "options": [
         {
           "id": "a",
@@ -950,7 +942,7 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Lim de $\\frac{f(x)}{x} = \\lim \\frac{2x^2}{x^2} = 2 = a$. Lim de $(f(x)-2x) = \\lim (\\frac{2x^2+1-2x^2+2x}{x-1}) \\approx \\frac{2x}{x} = 2 = b$. L'asymptote est $y = 2x+2$."
+      "explanation": "Lim de $\\displaystyle \\frac{f(x)}{x} = \\lim \\frac{2x^2}{x^2} = 2 = a$. Lim de $\\displaystyle (f(x)-2x) = \\lim (\\frac{2x^2+1-2x^2+2x}{x-1}) \\approx \\frac{2x}{x} = 2 = b$. L'asymptote est $y = 2x+2$."
     },
     {
       "id": "q38",

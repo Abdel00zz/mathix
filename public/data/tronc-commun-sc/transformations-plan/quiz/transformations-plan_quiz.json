@@ -85,29 +85,27 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Identifier le calcul erroné de l'élève mesurant le nouveau périmètre d'un cercle après homothétie :",
-      "context": "Un cercle $\\mathcal{C}$ de périmètre $10\\pi$ est transformé par l'homothétie de centre $O$ et de rapport $k = -4$.",
-      "steps": [
-        { "id": "s1", "text": "L'élève rappelle que l'homothétie modifie les longueurs selon le rapport.", "isError": false },
-        { "id": "s2", "text": "Puisque le périmètre est une somme de distances (longueur 1D), il subit cette même multiplication.", "isError": false },
-        { "id": "s3", "text": "L'élève calcule $P' = k \\times P_{initial} = -4 \\times 10\\pi = -40\\pi$.", "isError": true, "correction": "Les distances et les périmètres sont des longueurs positives stricto sensu, elles sont donc multipliées par la VALEUR ABSOLUE du rapport d'homothétie : $|k| = 4$. Le périmètre vaut $40\\pi$." },
-        { "id": "s4", "text": "L'élève s'étonne d'un périmètre négatif, ce qui physiquement n'existe pas.", "isError": false }
+      "prompt": "Un cercle $\\mathcal{C}$ de périmètre $10\\pi$ est transformé par l'homothétie de centre $O$ et de rapport $k = -4$. Un élève calcule le nouveau périmètre :\\begin{enumerate}\\item L'élève rappelle que l'homothétie modifie les longueurs selon le rapport. \\item Puisque le périmètre est une somme de distances (longueur 1D), il subit cette même multiplication. \\item L'élève calcule $P' = k \\times P_{initial} = -4 \\times 10\\pi = -40\\pi$. \\item L'élève s'étonne d'un périmètre négatif, ce qui physiquement n'existe pas.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": true },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "Le signe moins du rapport ne fait qu'inverser la position des points par rapport au centre. Il n'a aucun impact sur l'imposante taille finale de l'objet, qui elle, grandit positivement de 4 fois son échelle initiale."
+      "explanation": "L'erreur est à l'étape 3. Correction : Les distances et les périmètres sont des longueurs positives stricto sensu, elles sont donc multipliées par la VALEUR ABSOLUE du rapport d'homothétie : $|k| = 4$. Le périmètre vaut $40\\pi$. Le signe moins du rapport ne fait qu'inverser la position des points par rapport au centre. Il n'a aucun impact sur l'imposante taille finale de l'objet, qui elle, grandit positivement de 4 fois son échelle initiale."
     },
     {
       "id": "q8_depassement_ordre",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Ordonnez les étapes pour prouver que deux droites $(AB)$ et $(CD)$ sont parallèles à l'aide d'une homothétie :",
-      "items": [
-        { "id": "a", "content": "Identifier une homothétie h (son centre et son rapport) liant les points entre eux." },
-        { "id": "b", "content": "Prouver formellement que h(A) = C et que h(B) = D (la droite (CD) est l'image de (AB))." },
-        { "id": "c", "content": "Invoquer la propriété de conservation des homothéties : l'image d'une droite est une droite qui lui est strictement parallèle (ou confondue)." },
-        { "id": "d", "content": "Conclure que (AB) est donc irrémédiablement parallèle à (CD)." }
+      "prompt": "Voici, dans le désordre, les étapes pour prouver que deux droites $(AB)$ et $(CD)$ sont parallèles à l'aide d'une homothétie :\\begin{enumerate}\\item Identifier une homothétie h (son centre et son rapport) liant les points entre eux. \\item Conclure que (AB) est donc irrémédiablement parallèle à (CD). \\item Prouver formellement que h(A) = C et que h(B) = D (la droite (CD) est l'image de (AB)). \\item Invoquer la propriété de conservation des homothéties : l'image d'une droite est une droite qui lui est strictement parallèle (ou confondue).\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "1 → 2 → 3 → 4", "isCorrect": false },
+        { "id": "b", "text": "1 → 3 → 2 → 4", "isCorrect": false },
+        { "id": "c", "text": "1 → 3 → 4 → 2", "isCorrect": true },
+        { "id": "d", "text": "3 → 1 → 4 → 2", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d"],
       "explanation": "Savoir qu'une transformation génère une ombre géométrique parfaitement parallèle à sa matrice (la droite mère) est une technique de démonstration extrêmement appréciée dans les exercices de Tronc Commun."
     }
   ]

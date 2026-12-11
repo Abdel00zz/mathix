@@ -97,7 +97,7 @@
         },
         {
           "id": "c",
-          "text": "$\\frac12$",
+          "text": "$\\displaystyle \\frac12$",
           "isCorrect": false
         },
         {
@@ -110,33 +110,31 @@
     },
     {
       "id": "q6",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "facile",
       "category": "Méthode",
-      "prompt": "Ordonner le calcul de $\\displaystyle\\int_0^1\\frac{e^x}{e^x+1}\\,dx$ par changement de variable.",
-      "items": [
+      "prompt": "On calcule $\\displaystyle\\int_0^1\\frac{e^x}{e^x+1}\\,dx$ par changement de variable. Voici les étapes du calcul, dans le désordre :\\begin{enumerate}\\item Écrire $du=e^x\\,dx$ et transformer les bornes en $2$ et $e+1$. \\item Conclure $\\displaystyle\\ln\\left(\\frac{e+1}{2}\\right)$. \\item Obtenir $\\displaystyle\\int_2^{e+1}\\frac{du}{u}$. \\item Poser $u=e^x+1$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Poser $u=e^x+1$."
+          "text": "1 → 4 → 3 → 2",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Écrire $du=e^x\\,dx$ et transformer les bornes en $2$ et $e+1$."
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Obtenir $\\displaystyle\\int_2^{e+1}\\frac{du}{u}$."
+          "text": "4 → 1 → 3 → 2",
+          "isCorrect": true
         },
         {
           "id": "d",
-          "content": "Conclure $\\displaystyle\\ln\\left(\\frac{e+1}{2}\\right)$."
+          "text": "4 → 1 → 2 → 3",
+          "isCorrect": false
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "Le changement de variable fait apparaître la forme $du/u$. Lorsque les bornes sont transformées immédiatement, il n'est pas nécessaire de revenir à la variable $x$."
     },
@@ -158,7 +156,7 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\frac12$",
+          "text": "$\\displaystyle \\frac12$",
           "isCorrect": true
         },
         {
@@ -177,7 +175,7 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$\\displaystyle \\int \\frac{\\ln x}{x}dx = \\frac12 (\\ln x)^2$, donc $\\frac12(1^2-0^2)=\\frac12$."
+      "explanation": "$\\displaystyle \\int \\frac{\\ln x}{x}dx = \\frac12 (\\ln x)^2$, donc $\\displaystyle \\frac12(1^2-0^2)=\\frac12$."
     },
     {
       "id": "q9",
@@ -212,7 +210,7 @@
         },
         {
           "id": "d",
-          "text": "$\\frac12$",
+          "text": "$\\displaystyle \\frac12$",
           "isCorrect": false
         }
       ],
@@ -262,27 +260,30 @@
       "type": "error",
       "difficulty": "moyen",
       "category": "Synthèse",
-      "prompt": "Identifier l'erreur dans ce calcul d'aire.",
-      "context": "On cherche l'aire entre la courbe $y=x^2-1$ et l'axe des abscisses sur $[-2,2]$.",
-      "steps": [
+      "prompt": "On cherche l'aire entre la courbe $y=x^2-1$ et l'axe des abscisses sur $[-2,2]$. Un élève rédige ce calcul d'aire :\\begin{enumerate}\\item Les points d'intersection avec l'axe sont d'abscisses $-1$ et $1$. \\item La fonction est négative sur $[-1,1]$ et positive sur $[-2,-1]\\cup[1,2]$. \\item L'aire vaut directement $\\displaystyle\\int_{-2}^{2}(x^2-1)\\,dx$.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "Les points d'intersection avec l'axe sont d'abscisses $-1$ et $1$.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "La fonction est négative sur $[-1,1]$ et positive sur $[-2,-1]\\cup[1,2]$.",
-          "isError": false
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
         },
         {
-          "id": "s3",
-          "text": "L'aire vaut directement $\\displaystyle\\int_{-2}^{2}(x^2-1)\\,dx$.",
-          "isError": true,
-          "correction": "Une aire additionne des quantités positives : il faut intégrer $|x^2-1|$ ou découper aux points $-1$ et $1$ en changeant le signe sur l'intervalle central."
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n'est incorrecte",
+          "isCorrect": false
         }
       ],
-      "explanation": "L'intégrale algébrique compense les zones au-dessus et au-dessous de l'axe. Une aire géométrique exige la valeur absolue de la différence des ordonnées."
+      "explanation": "L'erreur est à l'étape 3. Correction : Une aire additionne des quantités positives : il faut intégrer $|x^2-1|$ ou découper aux points $-1$ et $1$ en changeant le signe sur l'intervalle central. L'intégrale algébrique compense les zones au-dessus et au-dessous de l'axe. Une aire géométrique exige la valeur absolue de la différence des ordonnées."
     },
     {
       "id": "q14",
@@ -323,12 +324,12 @@
       "options": [
         {
           "id": "a",
-          "text": "$\\frac{e^2- e}{2}$",
+          "text": "$\\displaystyle \\frac{e^2- e}{2}$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$\\frac{e^2-1}{2}$",
+          "text": "$\\displaystyle \\frac{e^2-1}{2}$",
           "isCorrect": false
         },
         {
@@ -342,7 +343,7 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$\\displaystyle \\int x e^{x^2+1}dx = \\frac12 e^{x^2+1}$, donc $\\frac12(e^{1+1}-e^{0+1}) = \\frac12(e^2-e)$."
+      "explanation": "$\\displaystyle \\int x e^{x^2+1}dx = \\frac12 e^{x^2+1}$, donc $\\displaystyle \\frac12(e^{1+1}-e^{0+1}) = \\frac12(e^2-e)$."
     },
     {
       "id": "q16",

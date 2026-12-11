@@ -33,9 +33,9 @@
       "type": "boolean",
       "difficulty": "facile",
       "category": "Propriété",
-      "prompt": "Le nombre $\\frac{1}{3}$ est un nombre décimal.",
+      "prompt": "Le nombre $\\displaystyle \\frac{1}{3}$ est un nombre décimal.",
       "isTrue": false,
-      "explanation": "Faux. Un nombre décimal (dans $\\mathbb{D}$) s'écrit sous la forme $\\frac{a}{10^n}$. Si on fait la division usuelle $1 \\div 3$, on obtient $0{,}333\\dots$ avec une infinité de chiffres, ce qui n'est pas décimal. Il appartient à $\\mathbb{Q} \\setminus \\mathbb{D}$."
+      "explanation": "Faux. Un nombre décimal (dans $\\mathbb{D}$) s'écrit sous la forme $\\displaystyle \\frac{a}{10^n}$. Si on fait la division usuelle $1 \\div 3$, on obtient $0{,}333\\dots$ avec une infinité de chiffres, ce qui n'est pas décimal. Il appartient à $\\mathbb{Q} \\setminus \\mathbb{D}$."
     },
     {
       "id": "q4_fond_racine_signe",
@@ -51,15 +51,14 @@
       "type": "error",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Identifiez l'erreur dans cette addition de fractions :",
-      "context": "On cherche à calculer $A = \\dfrac{3}{4} + \\dfrac{5}{6}$.",
-      "steps": [
-        { "id": "s1", "text": "On cherche un dénominateur commun : le PPCM de 4 et 6 est 12.", "isError": false },
-        { "id": "s2", "text": "On récrit chaque fraction avec ce dénominateur : $\\dfrac{3 \\times 3}{12} + \\dfrac{5 \\times 2}{12}$.", "isError": false },
-        { "id": "s3", "text": "On additionne numérateurs et dénominateurs : $\\dfrac{9+10}{12+12} = \\dfrac{19}{24}$.", "isError": true, "correction": "On n'additionne JAMAIS les dénominateurs ! La bonne méthode est d'additionner les numérateurs sur un dénominateur qui reste inchangé : $\\dfrac{19}{12}$." },
-        { "id": "s4", "text": "La fraction finale est rendue irréductible.", "isError": false }
+      "prompt": "On cherche à calculer $A = \\dfrac{3}{4} + \\dfrac{5}{6}$. Un élève rédige cette addition de fractions :\\begin{enumerate}\\item On cherche un dénominateur commun : le PPCM de 4 et 6 est 12. \\item On récrit chaque fraction avec ce dénominateur : $\\dfrac{3 \\times 3}{12} + \\dfrac{5 \\times 2}{12}$. \\item On additionne numérateurs et dénominateurs : $\\dfrac{9+10}{12+12} = \\dfrac{19}{24}$. \\item La fraction finale est rendue irréductible.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": true },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "L'addition horizontale des dénominateurs est l'erreur la plus persistante. Pensez au fait que 3 quarts plus 5 sixièmes restent des parts, on n'ajoute pas les \"types\" de parts entre eux."
+      "explanation": "L'erreur est à l'étape 3. Correction : On n'additionne JAMAIS les dénominateurs ! La bonne méthode est d'additionner les numérateurs sur un dénominateur qui reste inchangé : $\\dfrac{19}{12}$. L'addition horizontale des dénominateurs est l'erreur la plus persistante. Pensez au fait que 3 quarts plus 5 sixièmes restent des parts, on n'ajoute pas les \"types\" de parts entre eux."
     },
     {
       "id": "q6_cons_racine_prod",
@@ -147,29 +146,27 @@
       "difficulty": "difficile",
       "category": "Dépassement",
       "ambiguity_note": "Peu d'élèves lisent attentivement la règle : le dénominateur DOIT être décomposé en 2 et 5 uniquement pour appartenir à D.",
-      "prompt": "Sans faire la division complète, comment se certifier que la fraction irréductible $\\frac{7}{40}$ est un nombre décimal (appartient à $\\mathbb{D}$) ?",
+      "prompt": "Sans faire la division complète, comment se certifier que la fraction irréductible $\\displaystyle \\frac{7}{40}$ est un nombre décimal (appartient à $\\mathbb{D}$) ?",
       "options": [
         { "id": "a", "text": "Parce qu'elle possède une fraction de décimale.", "isCorrect": false },
         { "id": "b", "text": "Parce que 40 est un multiple de 10.", "isCorrect": false },
         { "id": "c", "text": "Parce que la décomposition du dénominateur 40 contient un 3.", "isCorrect": false },
         { "id": "d", "text": "Parce que la décomposition du dénominateur 40 ne contient que des facteurs premiers 2 et 5.", "isCorrect": true }
       ],
-      "explanation": "Une fraction irréductible appartient à $\\mathbb{D}$ ssi son dénominateur n'admet que $2$ ou $5$ en facteurs premiers. Or, $40 = 8 \\times 5 = 2^3 \\times 5$. Il n'y a que des $2$ et des $5$, donc $\\frac{7}{40}$ a un développement décimal fini."
+      "explanation": "Une fraction irréductible appartient à $\\mathbb{D}$ ssi son dénominateur n'admet que $2$ ou $5$ en facteurs premiers. Or, $40 = 8 \\times 5 = 2^3 \\times 5$. Il n'y a que des $2$ et des $5$, donc $\\displaystyle \\frac{7}{40}$ a un développement décimal fini."
     },
     {
       "id": "q13_depassement_ordre",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Ordonnez les étapes de la conversion du nombre $x = 0{,}00723$ en écriture scientifique :",
-      "items": [
-        { "id": "a", "content": "Repérer la position de la virgule." },
-        { "id": "b", "content": "Déplacer la virgule vers la droite pour isoler un premier chiffre non nul (7)." },
-        { "id": "c", "content": "Compter le nombre de déplacements (3 rangs vers la droite)." },
-        { "id": "d", "content": "Mettre l'exposant en négatif ($10^{-3}$) car le nombre de base était inférieur à 1." },
-        { "id": "e", "content": "Écrire la forme finale : $7{,}23 \\times 10^{-3}$." }
+      "prompt": "Voici, dans le désordre, les étapes de la conversion du nombre $x = 0{,}00723$ en écriture scientifique :\\begin{enumerate}\\item Repérer la position de la virgule. \\item Déplacer la virgule vers la droite pour isoler un premier chiffre non nul (7). \\item Écrire la forme finale : $7{,}23 \\times 10^{-3}$. \\item Compter le nombre de déplacements (3 rangs vers la droite). \\item Mettre l'exposant en négatif ($10^{-3}$) car le nombre de base était inférieur à 1.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "1 → 2 → 4 → 5 → 3", "isCorrect": true },
+        { "id": "b", "text": "2 → 1 → 4 → 5 → 3", "isCorrect": false },
+        { "id": "c", "text": "1 → 2 → 3 → 4 → 5", "isCorrect": false },
+        { "id": "d", "text": "1 → 2 → 4 → 3 → 5", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d", "e"],
       "explanation": "Le procédé impose de visualiser la virgule, la décaler au bon endroit, compter les rangs et appliquer la règle du signe de la puissance selon si on zoom sur un nombre petit (droite/négatif) ou macro (gauche/positif)."
     },
     {
@@ -177,7 +174,7 @@
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "prompt": "Si vous avez la fraction $\\frac{1}{3 + \\sqrt{2}}$, quelle valeur multiplie le numérateur et le dénominateur pour le rendre rationnel (entier) ?",
+      "prompt": "Si vous avez la fraction $\\displaystyle \\frac{1}{3 + \\sqrt{2}}$, quelle valeur multiplie le numérateur et le dénominateur pour le rendre rationnel (entier) ?",
       "options": [
         { "id": "a", "text": "$\\sqrt{2}$", "isCorrect": false },
         { "id": "b", "text": "$3 - \\sqrt{2}$", "isCorrect": true },

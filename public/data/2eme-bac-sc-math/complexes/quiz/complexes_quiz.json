@@ -170,33 +170,31 @@
     },
     {
       "id": "q8",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Ordonner les étapes qui permettent de linéariser $\\cos^4\\theta$.",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes qui permettent de linéariser $\\cos^4\\theta$ :\\begin{enumerate}\\item Développer $(e^{i\\theta}+e^{-i\\theta})^4$ avec le binôme. \\item Remplacer $\\cos\\theta$ par $\\dfrac{e^{i\\theta}+e^{-i\\theta}}2$. \\item Regrouper les exponentielles conjuguées $e^{ik\\theta}$ et $e^{-ik\\theta}$. \\item Utiliser $e^{ik\\theta}+e^{-ik\\theta}=2\\cos(k\\theta)$ puis simplifier.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Remplacer $\\cos\\theta$ par $\\dfrac{e^{i\\theta}+e^{-i\\theta}}2$."
+          "text": "2 → 3 → 1 → 4",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Développer $(e^{i\\theta}+e^{-i\\theta})^4$ avec le binôme."
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Regrouper les exponentielles conjuguées $e^{ik\\theta}$ et $e^{-ik\\theta}$."
+          "text": "2 → 1 → 4 → 3",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "content": "Utiliser $e^{ik\\theta}+e^{-ik\\theta}=2\\cos(k\\theta)$ puis simplifier."
+          "text": "2 → 1 → 3 → 4",
+          "isCorrect": true
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "La linéarisation descend les puissances trigonométriques : Euler remplace d'abord le cosinus, le binôme développe la puissance, puis le regroupement des termes conjugués fait réapparaître des cosinus d'angles multiples."
     },
@@ -334,32 +332,30 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Synthèse",
-      "prompt": "Identifier l'étape incorrecte dans la résolution de $z^6=\\overline z$.",
-      "context": "Un élève sépare d'abord le cas $z=0$, puis étudie les solutions non nulles.",
-      "steps": [
+      "prompt": "Un élève sépare d'abord le cas $z=0$, puis étudie les solutions non nulles. Il rédige la résolution de $z^6=\\overline z$ :\\begin{enumerate}\\item $z=0$ est une solution. \\item Si $z\\neq0$, l'égalité des modules donne $|z|^6=|z|$, donc $|z|=1$. \\item Comme $|z|=1$, on peut écrire $\\overline z=\\dfrac1z$. \\item L'équation devient alors $z^6=1$, donc les solutions non nulles sont les racines sixièmes de l'unité.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "$z=0$ est une solution.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "Si $z\\neq0$, l'égalité des modules donne $|z|^6=|z|$, donc $|z|=1$.",
-          "isError": false
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
         },
         {
-          "id": "s3",
-          "text": "Comme $|z|=1$, on peut écrire $\\overline z=\\dfrac1z$.",
-          "isError": false
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
         },
         {
-          "id": "s4",
-          "text": "L'équation devient alors $z^6=1$, donc les solutions non nulles sont les racines sixièmes de l'unité.",
-          "isError": true,
-          "correction": "De $z^6=1/z$, il faut multiplier par $z$ : on obtient $z^7=1$. Les solutions non nulles sont les racines septièmes de l'unité."
+          "id": "d",
+          "text": "Étape 4",
+          "isCorrect": true
         }
       ],
-      "explanation": "L'erreur consiste à perdre un facteur $z$. L'ensemble des solutions est $\\{0\\}\\cup\\{e^{2ik\\pi/7}:k=0,\\ldots,6\\}$."
+      "explanation": "L'erreur est à l'étape 4. Correction : De $z^6=1/z$, il faut multiplier par $z$ : on obtient $z^7=1$. Les solutions non nulles sont les racines septièmes de l'unité. L'erreur consiste à perdre un facteur $z$. L'ensemble des solutions est $\\{0\\}\\cup\\{e^{2ik\\pi/7}:k=0,\\ldots,6\\}$."
     },
     {
       "id": "q15",

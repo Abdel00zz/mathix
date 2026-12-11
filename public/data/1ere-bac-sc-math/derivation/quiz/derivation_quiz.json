@@ -1,12 +1,32 @@
 {
     "questions": [
         {
+            "id": "q2",
+            "type": "boolean",
+            "difficulty": "facile",
+            "difficultyAuto": true,
+            "category": "Définition",
+            "prompt": "Une fonction est-elle dite dérivable en $a$ si la limite de son taux d'accroissement est infinie",
+            "isTrue": false,
+            "explanation": "Un nombre dérivé DOIT être un nombre fini (un réel L). Si la limite donne l'infini ($+\\infty$ ou $-\\infty$), alors la tangente dresse un mur vertical. La courbe existe, la tangente existe (verticale), mais la fonction, elle, perd son statut de 'dérivable'."
+        },
+        {
+            "id": "q11",
+            "type": "boolean",
+            "difficulty": "facile",
+            "difficultyAuto": true,
+            "category": "Dérivabilité",
+            "prompt": "Une fonction peut-elle être dérivable en un point sans être dérivable à gauche et à droite de ce point",
+            "isTrue": false,
+            "explanation": "C'est la définition du point de raccordement parfait. Pour qu'une fonction soit dérivable globalement en un point, il faut que sa dérivée venant de gauche (freinage) soit rigoureusement identique à sa dérivée vers la droite (accélération)."
+        },
+        {
             "id": "q1",
             "type": "mcq",
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Définition",
-            "prompt": "De quelle manière définit-on le nombre dérivé de $f$ en un point $a$",
+            "prompt": "Comment définit-on le nombre dérivé de $f$ en un point $a$ ?",
             "options": [
                 {
                     "id": "a",
@@ -20,7 +40,7 @@
                 },
                 {
                     "id": "c",
-                    "text": "$\\frac{f(x)-f(a)}{x-a}$",
+                    "text": "$\\displaystyle \\frac{f(x)-f(a)}{x-a}$",
                     "isCorrect": false
                 },
                 {
@@ -32,22 +52,12 @@
             "explanation": "Le célèbre 'Taux d'Accroissement'. C'est exactement la formule de la Vitesse Moyenne en physique : $(DistanceFinale - DistanceInitiale) / (TempsFinal - TempsInitial)$. La limite réduit cet intervalle de temps à zéro pour figer une Vitesse Instantanée : le nombre dérivé."
         },
         {
-            "id": "q2",
-            "type": "boolean",
-            "difficulty": "facile",
-            "difficultyAuto": true,
-            "category": "Définition",
-            "prompt": "Une fonction est-elle dite dérivable en $a$ si la limite de son taux d'accroissement est infinie",
-            "isTrue": false,
-            "explanation": "Un nombre dérivé DOIT être un nombre fini (un réel L). Si la limite donne l'infini ($+\\infty$ ou $-\\infty$), alors la tangente dresse un mur vertical. La courbe existe, la tangente existe (verticale), mais la fonction, elle, perd son statut de 'dérivable'."
-        },
-        {
             "id": "q3",
             "type": "mcq",
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Géométrie",
-            "prompt": "Comment interprète-t-on graphiquement le nombre dérivé $f'(a)$",
+            "prompt": "Quelle est l'interprétation graphique du nombre dérivé $f'(a)$ ?",
             "options": [
                 {
                     "id": "a",
@@ -78,7 +88,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Géométrie",
-            "prompt": "Quelle est l'équation correcte de la tangente $(T)$ à $\\mathcal{C}_f$ au point d'abscisse $a$",
+            "prompt": "Quelle est l'équation de la tangente $(T)$ à $\\mathcal{C}_f$ au point d'abscisse $a$ ?",
             "options": [
                 {
                     "id": "a",
@@ -109,7 +119,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "Comment s'exprime la dérivée de la fonction puissance $x^n$ pour $n \\in \\mathbb{N}^*$",
+            "prompt": "Quelle est la dérivée de la fonction $x \\mapsto x^n$, pour $n \\in \\mathbb{N}^*$ ?",
             "options": [
                 {
                     "id": "a",
@@ -140,7 +150,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "Quelle est la valeur de la dérivée de la fonction sinus",
+            "prompt": "Quelle est la dérivée de la fonction sinus ?",
             "options": [
                 {
                     "id": "a",
@@ -171,7 +181,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "De quelle manière dérive-t-on la fonction tangente $\\tan x$",
+            "prompt": "Quelle est la dérivée de la fonction $\\tan$ sur un intervalle où elle est définie ?",
             "options": [
                 {
                     "id": "a",
@@ -180,8 +190,8 @@
                 },
                 {
                     "id": "b",
-                    "text": "$\\frac{1}{\\cos^2 x}$",
-                    "isCorrect": true
+                    "text": "$\\displaystyle -\\frac{1}{\\cos^2 x}$",
+                    "isCorrect": false
                 },
                 {
                     "id": "c",
@@ -194,7 +204,7 @@
                     "isCorrect": false
                 }
             ],
-            "explanation": "La dérivée de la tangente admet deux formules parfaitement équivalentes. L'une $(1 + \\tan^2 x)$ est géniale pour retrouver un lien direct avec la tangente. L'autre $(1 / \\cos^2 x)$ est idéale, car le cosinus au carré garantit que la dérivée est strictement positive."
+            "explanation": "On a $\\tan' x = 1 + \\tan^2 x$, ce qui s'écrit aussi $\\displaystyle \\frac{1}{\\cos^2 x}$ : la dérivée est strictement positive, donc $\\tan$ est strictement croissante sur chaque intervalle de définition."
         },
         {
             "id": "q8",
@@ -202,7 +212,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Opérations",
-            "prompt": "Comment calcule-t-on la dérivée d'un produit de fonctions $(uv)'$",
+            "prompt": "Quelle est la dérivée d'un produit de fonctions $uv$ ?",
             "options": [
                 {
                     "id": "a",
@@ -233,21 +243,21 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Opérations",
-            "prompt": "Quelle est la formule correcte pour la dérivée d'un quotient $(\\frac{u}{v})'$",
+            "prompt": "Quelle est la dérivée d'un quotient $\\displaystyle \\frac{u}{v}$, où $v$ ne s'annule pas ?",
             "options": [
                 {
                     "id": "a",
-                    "text": "$\\frac{u'v - uv'}{v^2}$",
+                    "text": "$\\displaystyle \\frac{u'v - uv'}{v^2}$",
                     "isCorrect": true
                 },
                 {
                     "id": "b",
-                    "text": "$\\frac{u'v + uv'}{v^2}$",
+                    "text": "$\\displaystyle \\frac{u'v + uv'}{v^2}$",
                     "isCorrect": false
                 },
                 {
                     "id": "c",
-                    "text": "$\\frac{uv' - u'v}{v^2}$",
+                    "text": "$\\displaystyle \\frac{uv' - u'v}{v^2}$",
                     "isCorrect": false
                 },
                 {
@@ -264,7 +274,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Approximation",
-            "prompt": "Comment définit-on l'approximation affine de $f$ au voisinage de $a$",
+            "prompt": "Quelle est l'approximation affine de $f$ au voisinage de $a$ ?",
             "options": [
                 {
                     "id": "a",
@@ -290,22 +300,12 @@
             "explanation": "L'approximation affine est la fonction \"Zoom\". Si on zoome infiniment sur une courbe près d'un point, elle devient indiscernable de sa tangente droite. D'où la substitution complexe de $f(a+h)$ par le calcul très simple $f(a) + h \\times f'(a)$."
         },
         {
-            "id": "q11",
-            "type": "boolean",
-            "difficulty": "facile",
-            "difficultyAuto": true,
-            "category": "Dérivabilité",
-            "prompt": "Une fonction peut-elle être dérivable en un point sans être dérivable à gauche et à droite de ce point",
-            "isTrue": false,
-            "explanation": "C'est la définition du point de raccordement parfait. Pour qu'une fonction soit dérivable globalement en un point, il faut que sa dérivée venant de gauche (freinage) soit rigoureusement identique à sa dérivée vers la droite (accélération)."
-        },
-        {
             "id": "q12",
             "type": "mcq",
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Géométrie",
-            "prompt": "Qu'indique la présence d'un point anguleux sur une courbe",
+            "prompt": "Que traduit la présence d'un point anguleux sur une courbe ?",
             "options": [
                 {
                     "id": "a",
@@ -336,7 +336,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Géométrie",
-            "prompt": "Quelle est l'allure d'une demi-tangente si $\\lim_{x \\to a^+} \\frac{f(x)-f(a)}{x-a} = +\\infty$",
+            "prompt": "Si $\\displaystyle \\lim_{x \\to a^+} \\frac{f(x)-f(a)}{x-a} = +\\infty$, quelle est l'allure de la demi-tangente à droite en $a$ ?",
             "options": [
                 {
                     "id": "a",
@@ -367,7 +367,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "Sous quelle forme dérive-t-on une fonction composée $f(ax+b)$",
+            "prompt": "Quelle est la dérivée de la fonction $x \\mapsto f(ax+b)$ ?",
             "options": [
                 {
                     "id": "a",
@@ -398,7 +398,7 @@
             "difficulty": "moyen",
             "difficultyAuto": true,
             "category": "Analyse",
-            "prompt": "Que représente physiquement la dérivée seconde $f''(x)$ pour un mouvement",
+            "prompt": "Pour un mouvement, que représente la dérivée seconde $f''(t)$ de la position ?",
             "options": [
                 {
                     "id": "a",
@@ -424,12 +424,22 @@
             "explanation": "La trinité de la Cinématique. $f(t)$ est le Compteur Kilométrique. La dérivée première $f'(t)$ est le Compteur de Vitesse (km/h). La dérivée seconde $f''(t)$ est l'Accélération (pédale enfoncée ou frein)."
         },
         {
+            "id": "q17",
+            "type": "boolean",
+            "difficulty": "moyen",
+            "difficultyAuto": true,
+            "category": "Analyse",
+            "prompt": "Une fonction peut-elle être strictement croissante si sa dérivée s'annule en des points isolés",
+            "isTrue": true,
+            "explanation": "Un cas très précis : si la courbe 'se repose' un seul milliardième de seconde (pente zéro en un point isolé, comme la fonction Cube en zéro) puis repart à la hausse, elle n'a jamais décliné. Elle reste donc 'strictement' croissante."
+        },
+        {
             "id": "q16",
             "type": "mcq",
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Variations",
-            "prompt": "Quel est le lien entre le signe de $f'(x)$ et la monotonie de la fonction",
+            "prompt": "Quel lien y a-t-il entre le signe de $f'(x)$ et le sens de variation de $f$ ?",
             "options": [
                 {
                     "id": "a",
@@ -455,22 +465,12 @@
             "explanation": "Le tableau de variation est la radiographie de la fonction. Dérivée dans les POSITIFS (+) = courbe qui MONTE (croissance stricte). Dérivée dans les NÉGATIFS (-) = courbe qui POUFFLE vers le bas (décroissance)."
         },
         {
-            "id": "q17",
-            "type": "boolean",
-            "difficulty": "moyen",
-            "difficultyAuto": true,
-            "category": "Analyse",
-            "prompt": "Une fonction peut-elle être strictement croissante si sa dérivée s'annule en des points isolés",
-            "isTrue": true,
-            "explanation": "Un cas très précis : si la courbe 'se repose' un seul milliardième de seconde (pente zéro en un point isolé, comme la fonction Cube en zéro) puis repart à la hausse, elle n'a jamais décliné. Elle reste donc 'strictement' croissante."
-        },
-        {
             "id": "q18",
             "type": "mcq",
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Extrema",
-            "prompt": "Sous quelle condition nécessaire un point $a$ est-il un extremum local pour une fonction dérivable",
+            "prompt": "Si une fonction dérivable sur un intervalle ouvert $I$ admet un extremum local en $a \\in I$, quelle condition est nécessairement vérifiée ?",
             "options": [
                 {
                     "id": "a",
@@ -501,7 +501,7 @@
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Extrema",
-            "prompt": "Comment confirme-t-on qu'un point où $f'(a)=0$ est bien un extremum",
+            "prompt": "Comment s'assure-t-on qu'un point où $f'(a)=0$ est bien un extremum ?",
             "options": [
                 {
                     "id": "a",
@@ -524,7 +524,7 @@
                     "isCorrect": false
                 }
             ],
-            "explanation": "Le filtre anti-doute ! Pour qu'une montagne soit un vrai pic (extremum), la pente (la dérivée) DOIT être positive (on monte) avant le sommet ET négative (on descend) après. Le signal $f'$ doit obligatoirement changer de $+ \to -$ ou inversement."
+            "explanation": "Le filtre anti-doute ! Pour qu'une montagne soit un vrai pic (extremum), la pente (la dérivée) DOIT être positive (on monte) avant le sommet ET négative (on descend) après. Le signal $f'$ doit obligatoirement changer de $+ \\to -$ ou inversement."
         },
         {
             "id": "q20",
@@ -532,11 +532,11 @@
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "Quelle est la dérivée de la fonction racine carrée $\\sqrt{x}$",
+            "prompt": "Quelle est la dérivée de la fonction racine carrée $x \\mapsto \\sqrt{x}$ sur $]0;+\\infty[$ ?",
             "options": [
                 {
                     "id": "a",
-                    "text": "$\\frac{1}{2\\sqrt{x}}$",
+                    "text": "$\\displaystyle \\frac{1}{2\\sqrt{x}}$",
                     "isCorrect": true
                 },
                 {
@@ -546,7 +546,7 @@
                 },
                 {
                     "id": "c",
-                    "text": "$\\frac{1}{\\sqrt{x}}$",
+                    "text": "$\\displaystyle \\frac{1}{\\sqrt{x}}$",
                     "isCorrect": false
                 },
                 {
@@ -563,29 +563,30 @@
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "Dans quel passage de ce calcul de dérivée de $\\frac{1}{x^2}$ se situe l'erreur",
-            "steps": [
+            "prompt": "Un élève rédige ce calcul de dérivée de $\\displaystyle \\frac{1}{x^2}$ :\\begin{enumerate}\\item On utilise la règle $(u^n)' = nu^{n-1}$ \\item On écrit $\\displaystyle \\frac{1}{x^2}$ sous la forme $x^{-2}$ \\item La dérivée est $-2x^{-2-1} = -2x^{-3}$ \\item Le résultat final est $\\displaystyle -\\frac{2}{x^2}$\\end{enumerate}Quelle étape contient l'erreur ?",
+            "options": [
                 {
-                    "id": "1",
-                    "text": "On utilise la règle $(u^n)' = nu^{n-1}$"
+                    "id": "a",
+                    "text": "Étape 1",
+                    "isCorrect": false
                 },
                 {
-                    "id": "2",
-                    "text": "On écrit $\\frac{1}{x^2}$ sous la forme $x^{-2}$"
+                    "id": "b",
+                    "text": "Étape 2",
+                    "isCorrect": false
                 },
                 {
-                    "id": "3",
-                    "text": "La dérivée est $-2x^{-2-1} = -2x^{-3}$",
-                    "isError": false
+                    "id": "c",
+                    "text": "Étape 3",
+                    "isCorrect": false
                 },
                 {
-                    "id": "4",
-                    "text": "Le résultat final est $-\\frac{2}{x^2}$",
-                    "isError": true,
-                    "correction": "L'exposant est -3, donc le résultat est $-2/x^3$."
+                    "id": "d",
+                    "text": "Étape 4",
+                    "isCorrect": true
                 }
             ],
-            "explanation": "Les puissances négatives trompent l'œil. Lorsque $-2$ \"perd 1 unité\", il ne devient pas $-1$, il s'enfonce dans les abîmes vers $-3$. Donc $(x^{-2})' = -2x^{-3}$. Ce qui donne $-\\dfrac{2}{x^3}$ et détruit l'illusion du $x^2$."
+            "explanation": "L'erreur est à l'étape 4. Correction : L'exposant est -3, donc le résultat est $-2/x^3$. Les puissances négatives trompent l'œil. Lorsque $-2$ \"perd 1 unité\", il ne devient pas $-1$, il s'enfonce dans les abîmes vers $-3$. Donc $(x^{-2})' = -2x^{-3}$. Ce qui donne $-\\dfrac{2}{x^3}$ et détruit l'illusion du $x^2$."
         },
         {
             "id": "q22",
@@ -593,7 +594,7 @@
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "ODE",
-            "prompt": "Quelle est la forme générale des solutions de l'équation $y'' + \\omega^2 y = 0$",
+            "prompt": "Quelle est la forme générale des solutions de l'équation $y'' + \\omega^2 y = 0$ ?",
             "options": [
                 {
                     "id": "a",
@@ -620,34 +621,32 @@
         },
         {
             "id": "q23",
-            "type": "order",
+            "type": "mcq",
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Méthode",
-            "prompt": "Ordonnez les étapes pour trouver l'extremum d'une fonction",
-            "items": [
+            "prompt": "Voici, dans le désordre, les étapes pour trouver l'extremum d'une fonction :\\begin{enumerate}\\item Étudier le signe de $f'(x)$ autour de la solution \\item Vérifier le changement de signe et calculer l'image $f(a)$ \\item Résoudre l'équation $f'(x) = 0$ \\item Calculer la fonction dérivée $f'(x)$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+            "options": [
                 {
-                    "id": "1",
-                    "content": "Calculer la fonction dérivée $f'(x)$"
+                    "id": "a",
+                    "text": "1 → 2 → 3 → 4",
+                    "isCorrect": false
                 },
                 {
-                    "id": "2",
-                    "content": "Résoudre l'équation $f'(x) = 0$"
+                    "id": "b",
+                    "text": "4 → 3 → 2 → 1",
+                    "isCorrect": false
                 },
                 {
-                    "id": "3",
-                    "content": "Étudier le signe de $f'(x)$ autour de la solution"
+                    "id": "c",
+                    "text": "3 → 4 → 1 → 2",
+                    "isCorrect": false
                 },
                 {
-                    "id": "4",
-                    "content": "Vérifier le changement de signe et calculer l'image $f(a)$"
+                    "id": "d",
+                    "text": "4 → 3 → 1 → 2",
+                    "isCorrect": true
                 }
-            ],
-            "correctOrder": [
-                "1",
-                "2",
-                "3",
-                "4"
             ],
             "explanation": "C'est la marche à suivre infaillible du scientifique : 1) Armer l'outil (dériver). 2) Chercher la cible (annuler l'outil). 3) Scruter le terrain (étudier le signe autour de la cible). 4) Tirer la conclusion finale (calculer l'extremum)."
         },
@@ -657,16 +656,16 @@
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "De quelle manière dérive-t-on la fonction composée $\\sqrt{u}$",
+            "prompt": "Quelle est la dérivée de la fonction $\\sqrt{u}$, où $u$ est dérivable et strictement positive ?",
             "options": [
                 {
                     "id": "a",
-                    "text": "$\\frac{u'}{2\\sqrt{u}}$",
+                    "text": "$\\displaystyle \\frac{u'}{2\\sqrt{u}}$",
                     "isCorrect": true
                 },
                 {
                     "id": "b",
-                    "text": "$\\frac{1}{2\\sqrt{u}}$",
+                    "text": "$\\displaystyle \\frac{1}{2\\sqrt{u}}$",
                     "isCorrect": false
                 },
                 {
@@ -676,7 +675,7 @@
                 },
                 {
                     "id": "d",
-                    "text": "$\\frac{u'}{\\sqrt{u}}$",
+                    "text": "$\\displaystyle \\frac{u'}{\\sqrt{u}}$",
                     "isCorrect": false
                 }
             ],
@@ -688,7 +687,7 @@
             "difficulty": "difficile",
             "difficultyAuto": true,
             "category": "Calcul",
-            "prompt": "Quel est le résultat de la dérivation de $\\cos(2x+1)$",
+            "prompt": "Quelle est la dérivée de la fonction $x \\mapsto \\cos(2x+1)$ ?",
             "options": [
                 {
                     "id": "a",

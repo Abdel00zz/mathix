@@ -24,7 +24,7 @@
         { "id": "a", "text": "$\\begin{pmatrix}x_A - x_B \\\\ y_A - y_B\\end{pmatrix}$", "isCorrect": false },
         { "id": "b", "text": "$\\begin{pmatrix}x_A + x_B \\\\ y_A + y_B\\end{pmatrix}$", "isCorrect": false },
         { "id": "c", "text": "$\\begin{pmatrix}x_B - x_A \\\\ y_B - y_A\\end{pmatrix}$", "isCorrect": true },
-        { "id": "d", "text": "$\\begin{pmatrix}\\frac{x_A+x_B}{2} \\\\ \\frac{y_A+y_B}{2}\\end{pmatrix}$", "isCorrect": false }
+        { "id": "d", "text": "$\\displaystyle \\begin{pmatrix}\\frac{x_A+x_B}{2} \\\\ \\frac{y_A+y_B}{2}\\end{pmatrix}$", "isCorrect": false }
       ],
       "explanation": "C'est la règle d'or : « arrivée moins départ ». On soustrait les coordonnées du point d'origine $A$ aux coordonnées du point d'arrivée $B$."
     },
@@ -84,29 +84,27 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Identifier le calcul erroné lors de la mesure de la distance $AB$ avec $A(-2, 3)$ et $B(1, -1)$ :",
-      "context": "Un élève applique la formule de la norme pour trouver la distance.",
-      "steps": [
-        { "id": "s1", "text": "L'élève écrit $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.", "isError": false },
-        { "id": "s2", "text": "Il insère les valeurs : $AB = \\sqrt{(1 - (-2))^2 + (-1 - 3)^2}$.", "isError": false },
-        { "id": "s3", "text": "Il simplifie les parenthèses : $AB = \\sqrt{(3)^2 + (-4)^2}$.", "isError": false },
-        { "id": "s4", "text": "Il calcule $AB = \\sqrt{9 - 16} = \\sqrt{-7}$, et bloque car la racine est négative.", "isError": true, "correction": "L'erreur classique du carré d'un négatif : $(-4)^2 = +16$, et non $-16$. La distance vaut toujours la racine positive d'une somme de termes positifs : $\\sqrt{9 + 16} = \\sqrt{25} = 5$." }
+      "prompt": "Un élève applique la formule de la norme pour trouver la distance. Il rédige le calcul de la distance $AB$ avec $A(-2, 3)$ et $B(1, -1)$ :\\begin{enumerate}\\item L'élève écrit $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$. \\item Il insère les valeurs : $AB = \\sqrt{(1 - (-2))^2 + (-1 - 3)^2}$. \\item Il simplifie les parenthèses : $AB = \\sqrt{(3)^2 + (-4)^2}$. \\item Il calcule $AB = \\sqrt{9 - 16} = \\sqrt{-7}$, et bloque car la racine est négative.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": false },
+        { "id": "d", "text": "Étape 4", "isCorrect": true }
       ],
-      "explanation": "La formule de la distance aboutit irrémédiablement à une somme de deux nombres positifs. Obtenir un négatif sous la racine indique systématiquement une erreur de signe lors de la mise au carré."
+      "explanation": "L'erreur est à l'étape 4. Correction : L'erreur classique du carré d'un négatif : $(-4)^2 = +16$, et non $-16$. La distance vaut toujours la racine positive d'une somme de termes positifs : $\\sqrt{9 + 16} = \\sqrt{25} = 5$. La formule de la distance aboutit irrémédiablement à une somme de deux nombres positifs. Obtenir un négatif sous la racine indique systématiquement une erreur de signe lors de la mise au carré."
     },
     {
       "id": "q8_maitrise_cartesiene",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Ordonnez les étapes pour déterminer l'équation cartésienne de la droite (AB) connaissant $A$ et $B$ :",
-      "items": [
-        { "id": "a", "content": "Soit un point générique M(x; y) appartenant à la droite (AB)." },
-        { "id": "b", "content": "Calculer les coordonnées du vecteur AB, qui servira de vecteur directeur." },
-        { "id": "c", "content": "Exprimer les coordonnées du vecteur AM en fonction de x et y." },
-        { "id": "d", "content": "Poser l'équation de colinéarité det(AM, AB) = 0 et la développer algébriquement." }
+      "prompt": "Voici, dans le désordre, les étapes pour déterminer l'équation cartésienne de la droite (AB) connaissant $A$ et $B$ :\\begin{enumerate}\\item Exprimer les coordonnées du vecteur AM en fonction de x et y. \\item Calculer les coordonnées du vecteur AB, qui servira de vecteur directeur. \\item Soit un point générique M(x; y) appartenant à la droite (AB). \\item Poser l'équation de colinéarité det(AM, AB) = 0 et la développer algébriquement.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "1 → 2 → 3 → 4", "isCorrect": false },
+        { "id": "b", "text": "2 → 3 → 4 → 1", "isCorrect": false },
+        { "id": "c", "text": "2 → 3 → 1 → 4", "isCorrect": true },
+        { "id": "d", "text": "3 → 2 → 1 → 4", "isCorrect": false }
       ],
-      "correctOrder": ["b", "a", "c", "d"],
       "explanation": "C'est la méthode reine. On détermine d'abord l'ancrage direct $(\\overrightarrow{AB})$. Ensuite, l'inclusion d'un point arbitraire $M$ sur la droite se transpose en exigence géométrique absolue : $\\overrightarrow{AM}$ doit être colinéaire à $\\overrightarrow{AB}$, forçant le déterminant à zéro."
     },
     {

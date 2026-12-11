@@ -93,30 +93,27 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Identifier le raisonnement fautif concernant le polynôme $P(x) = x^3 - 2x^2 + x - 2$ :",
-      "context": "L'élève souhaite vérifier si $2$ est racine et en déduire une factorisation.",
-      "steps": [
-        { "id": "s1", "text": "L'élève calcule $P(2) = 2^3 - 2(2^2) + 2 - 2 = 8 - 8 + 2 - 2 = 0$. Il conclut que 2 est racine.", "isError": false },
-        { "id": "s2", "text": "Puisque $P(2) = 0$, d'après la loi du reste, le polynôme $P(x)$ est divisible par le binôme $(x + 2)$.", "isError": true, "correction": "La théorie stipule que si $a$ est racine, le polynôme est divisible par $(x - a)$. Ici la racine est 2, donc il est divisible par $(x - 2)$ et non $(x + 2)$." },
-        { "id": "s3", "text": "Sur cette base, on pose la division euclidienne de $P(x)$ par ce binôme.", "isError": false },
-        { "id": "s4", "text": "On obtiendra un polynôme quotient de degré strict 2 car $3 - 1 = 2$.", "isError": false }
+      "prompt": "Un élève souhaite vérifier si $2$ est racine et en déduire une factorisation. Voici sa rédaction pour le polynôme $P(x) = x^3 - 2x^2 + x - 2$ :\\begin{enumerate}\\item L'élève calcule $P(2) = 2^3 - 2(2^2) + 2 - 2 = 8 - 8 + 2 - 2 = 0$. Il conclut que 2 est racine. \\item Puisque $P(2) = 0$, d'après la loi du reste, le polynôme $P(x)$ est divisible par le binôme $(x + 2)$. \\item Sur cette base, on pose la division euclidienne de $P(x)$ par ce binôme. \\item On obtiendra un polynôme quotient de degré strict 2 car $3 - 1 = 2$.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": true },
+        { "id": "c", "text": "Étape 3", "isCorrect": false },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "La confusion de signe $(x-a)$ / $(x+a)$ est le cimetière des points en contrôle. La racine coupe l'axe, donc quand $x=2$, la \"brique\" fautive $(x-2)$ s'annule."
+      "explanation": "L'erreur est à l'étape 2. Correction : La théorie stipule que si $a$ est racine, le polynôme est divisible par $(x - a)$. Ici la racine est 2, donc il est divisible par $(x - 2)$ et non $(x + 2)$. La confusion de signe $(x-a)$ / $(x+a)$ est le cimetière des points en contrôle. La racine coupe l'axe, donc quand $x=2$, la \"brique\" fautive $(x-2)$ s'annule."
     },
     {
       "id": "q9_maitrise_division_ordre",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Reconstituez la méthode algorithmique de la division euclidienne de $P(x)$ par $D(x)$ :",
-      "items": [
-        { "id": "a", "content": "Aligner chaque polynôme de part et d'autre de la barre de division." },
-        { "id": "b", "content": "Diviser le terme de plus haut degré de P par le terme de plus haut degré de D pour trouver le monôme du quotient." },
-        { "id": "c", "content": "Multiplier ce monôme obtenu par le diviseur entier D(x)." },
-        { "id": "d", "content": "Soustraire ce résultat au reste de P(x), puis abaisser les termes suivants." },
-        { "id": "e", "content": "Répéter le cycle jusqu'à avoir un reste dont le degré est strictement inférieur à celui de D(x)." }
+      "prompt": "Voici, dans le désordre, les étapes de la division euclidienne de $P(x)$ par $D(x)$ :\\begin{enumerate}\\item Multiplier ce monôme obtenu par le diviseur entier D(x). \\item Aligner chaque polynôme de part et d'autre de la barre de division. \\item Répéter le cycle jusqu'à avoir un reste dont le degré est strictement inférieur à celui de D(x). \\item Diviser le terme de plus haut degré de P par le terme de plus haut degré de D pour trouver le monôme du quotient. \\item Soustraire ce résultat au reste de P(x), puis abaisser les termes suivants.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "4 → 2 → 1 → 5 → 3", "isCorrect": false },
+        { "id": "b", "text": "2 → 4 → 1 → 5 → 3", "isCorrect": true },
+        { "id": "c", "text": "2 → 4 → 1 → 3 → 5", "isCorrect": false },
+        { "id": "d", "text": "1 → 2 → 3 → 4 → 5", "isCorrect": false }
       ],
-      "correctOrder": ["a", "b", "c", "d", "e"],
       "explanation": "C'est l'algorithme des potences appliqué scrupuleusement aux monômes de la gauche vers la droite."
     },
     {

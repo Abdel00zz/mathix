@@ -209,33 +209,31 @@
     },
     {
       "id": "q10",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Ordonner les étapes pour montrer qu'une partie $F$ est un sous-espace vectoriel.",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes pour montrer qu'une partie $F$ est un sous-espace vectoriel :\\begin{enumerate}\\item Conclure que $F$ est stable par combinaison linéaire, donc que c'est un sous-espace. \\item Vérifier que $0_E\\in F$ ou, au minimum, que $F$ est non vide. \\item Montrer que $\\lambda u+\\mu v$ satisfait encore la condition définissant $F$. \\item Prendre $u,v\\in F$ et $\\lambda,\\mu\\in\\mathbb{R}$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Vérifier que $0_E\\in F$ ou, au minimum, que $F$ est non vide."
+          "text": "2 → 4 → 1 → 3",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Prendre $u,v\\in F$ et $\\lambda,\\mu\\in\\mathbb{R}$."
+          "text": "2 → 4 → 3 → 1",
+          "isCorrect": true
         },
         {
           "id": "c",
-          "content": "Montrer que $\\lambda u+\\mu v$ satisfait encore la condition définissant $F$."
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "content": "Conclure que $F$ est stable par combinaison linéaire, donc que c'est un sous-espace."
+          "text": "4 → 2 → 3 → 1",
+          "isCorrect": false
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "La preuve doit traiter la non-vacuité puis la stabilité. Énoncer seulement que l'ensemble semble stable ne constitue pas une démonstration."
     },
@@ -343,27 +341,30 @@
       "type": "error",
       "difficulty": "difficile",
       "category": "Méthode",
-      "prompt": "Identifier l'erreur dans cette preuve de liberté.",
-      "context": "On veut montrer que $(u,v)$ est libre.",
-      "steps": [
+      "prompt": "On veut montrer que $(u,v)$ est libre. Un élève rédige cette preuve de liberté :\\begin{enumerate}\\item On suppose $\\alpha u+\\beta v=0$. \\item Comme le second membre est nul, on affirme immédiatement $\\alpha=\\beta=0$. \\item On conclut ensuite que la famille est libre.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "On suppose $\\alpha u+\\beta v=0$.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "Comme le second membre est nul, on affirme immédiatement $\\alpha=\\beta=0$.",
-          "isError": true,
-          "correction": "Cette conclusion est précisément ce qu'il faut démontrer. Il faut exploiter les coordonnées ou une propriété des vecteurs pour établir que les coefficients sont nuls."
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
         },
         {
-          "id": "s3",
-          "text": "On conclut ensuite que la famille est libre.",
-          "isError": false
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n'est incorrecte",
+          "isCorrect": false
         }
       ],
-      "explanation": "Une preuve de liberté doit résoudre la relation linéaire. Supposer directement la nullité des coefficients est un raisonnement circulaire."
+      "explanation": "L'erreur est à l'étape 2. Correction : Cette conclusion est précisément ce qu'il faut démontrer. Il faut exploiter les coordonnées ou une propriété des vecteurs pour établir que les coefficients sont nuls. Une preuve de liberté doit résoudre la relation linéaire. Supposer directement la nullité des coefficients est un raisonnement circulaire."
     },
     {
       "id": "q16",

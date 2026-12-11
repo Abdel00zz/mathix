@@ -6,14 +6,64 @@
       "difficulty": "facile",
       "difficultyAuto": true,
       "category": "Définition",
-      "question": "Que vaut $\\displaystyle\\lim_{x \\to +\\infty} x^2$ ?",
+      "prompt": "Que vaut $\\displaystyle\\lim_{x \\to +\\infty} x^2$ ?",
       "options": [
-        { "text": "$0$", "isCorrect": false },
-        { "text": "$1$", "isCorrect": false },
-        { "text": "$+\\infty$", "isCorrect": true },
-        { "text": "N'existe pas", "isCorrect": false }
+        { "id": "a", "text": "$0$", "isCorrect": false },
+        { "id": "b", "text": "$1$", "isCorrect": false },
+        { "id": "c", "text": "$+\\infty$", "isCorrect": true },
+        { "id": "d", "text": "N'existe pas", "isCorrect": false }
       ],
       "explanation": "C'est une limite usuelle : $\\displaystyle\\lim_{x \\to +\\infty} x^n = +\\infty$ pour tout $n \\in \\mathbb{N}^*$."
+    },
+    {
+      "id": "q4_limite_droite_gauche",
+      "type": "boolean",
+      "difficulty": "facile",
+      "difficultyAuto": true,
+      "category": "Définition",
+      "prompt": "Pour qu'une fonction $f$ admette une limite $l$ en $a$, il faut et il suffit qu'elle admette la même limite $l$ à droite et à gauche en $a$.",
+      "isTrue": true,
+      "explanation": "$\\displaystyle\\lim_{x \\to a} f(x) = l$ si et seulement si $\\displaystyle\\lim_{x \\to a^+} f(x) = \\lim_{x \\to a^-} f(x) = l$."
+    },
+    {
+      "id": "q5_reflexion_locale",
+      "type": "boolean",
+      "difficulty": "facile",
+      "difficultyAuto": true,
+      "category": "Définition",
+      "prompt": "La limite d'une fonction en $a$ est une notion locale : elle ne dépend de la fonction qu'au voisinage de $a$.",
+      "isTrue": true,
+      "explanation": "La limite en $a$ ne dépend que du comportement de $f$ au voisinage de $a$, pas de sa valeur en $a$ ni ailleurs."
+    },
+    {
+      "id": "q8_reflexion_unicite",
+      "type": "boolean",
+      "difficulty": "facile",
+      "difficultyAuto": true,
+      "category": "Propriété",
+      "prompt": "Si la limite d'une fonction numérique existe en un point, alors elle est unique.",
+      "isTrue": true,
+      "explanation": "L'unicité de la limite est une propriété fondamentale : si la limite existe, elle est nécessairement unique."
+    },
+    {
+      "id": "q16_reflexion_definie_en_a",
+      "type": "boolean",
+      "difficulty": "facile",
+      "difficultyAuto": true,
+      "category": "Définition",
+      "prompt": "On peut avoir $\\displaystyle\\lim_{x \\to 0} f(x) = 0$ sans que la fonction $f$ soit définie en $0$.",
+      "isTrue": true,
+      "explanation": "La limite en $a$ est une notion locale au voisinage de $a$ : elle n'exige pas que $f$ soit définie en $a$."
+    },
+    {
+      "id": "q22_reflexion_definition_epsilon",
+      "type": "boolean",
+      "difficulty": "facile",
+      "difficultyAuto": true,
+      "category": "Définition",
+      "prompt": "La définition mathématique $\\displaystyle\\lim_{x \\to a} f(x) = l$ signifie : $\\forall \\varepsilon > 0, \\exists \\alpha > 0, \\forall x \\in D_f, |x - a| < \\alpha \\Rightarrow |f(x) - l| < \\varepsilon$.",
+      "isTrue": true,
+      "explanation": "C'est la définition formelle $(\\varepsilon, \\alpha)$ : $f(x)$ peut être rendu aussi proche de $l$ que souhaite en prenant $x$ assez proche de $a$."
     },
     {
       "id": "q2_limite_inverse",
@@ -21,12 +71,12 @@
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Définition",
-      "question": "Que vaut $\\displaystyle\\lim_{x \\to +\\infty} \\frac{1}{x}$ ?",
+      "prompt": "Que vaut $\\displaystyle\\lim_{x \\to +\\infty} \\frac{1}{x}$ ?",
       "options": [
-        { "text": "$+\\infty$", "isCorrect": false },
-        { "text": "$0$", "isCorrect": true },
-        { "text": "$1$", "isCorrect": false },
-        { "text": "$-\\infty$", "isCorrect": false }
+        { "id": "a", "text": "$+\\infty$", "isCorrect": false },
+        { "id": "b", "text": "$0$", "isCorrect": true },
+        { "id": "c", "text": "$1$", "isCorrect": false },
+        { "id": "d", "text": "$-\\infty$", "isCorrect": false }
       ],
       "explanation": "Limite usuelle fondamentale : $\\displaystyle\\lim_{x \\to +\\infty} \\dfrac{1}{x} = 0$."
     },
@@ -36,34 +86,14 @@
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Définition",
-      "question": "Que vaut $\\displaystyle\\lim_{x \\to +\\infty} \\sqrt{x}$ ?",
+      "prompt": "Que vaut $\\displaystyle\\lim_{x \\to +\\infty} \\sqrt{x}$ ?",
       "options": [
-        { "text": "$0$", "isCorrect": false },
-        { "text": "$1$", "isCorrect": false },
-        { "text": "$+\\infty$", "isCorrect": true },
-        { "text": "N'existe pas", "isCorrect": false }
+        { "id": "a", "text": "$0$", "isCorrect": false },
+        { "id": "b", "text": "$1$", "isCorrect": false },
+        { "id": "c", "text": "$+\\infty$", "isCorrect": true },
+        { "id": "d", "text": "N'existe pas", "isCorrect": false }
       ],
-      "explanation": "La fonction racine carree croit indefiniment : $\\displaystyle\\lim_{x \\to +\\infty} \\sqrt{x} = +\\infty$."
-    },
-    {
-      "id": "q4_limite_droite_gauche",
-      "type": "true-false",
-      "difficulty": "facile",
-      "difficultyAuto": true,
-      "category": "Définition",
-      "question": "Pour qu'une fonction $f$ admette une limite $l$ en $a$, il faut et il suffit qu'elle admette la même limite $l$ à droite et à gauche en $a$.",
-      "isTrue": true,
-      "explanation": "$\\displaystyle\\lim_{x \\to a} f(x) = l$ si et seulement si $\\displaystyle\\lim_{x \\to a^+} f(x) = \\lim_{x \\to a^-} f(x) = l$."
-    },
-    {
-      "id": "q5_reflexion_locale",
-      "type": "true-false",
-      "difficulty": "facile",
-      "difficultyAuto": true,
-      "category": "Définition",
-      "question": "La limite d'une fonction en $a$ est une notion locale : elle ne dépend de la fonction qu'au voisinage de $a$.",
-      "isTrue": true,
-      "explanation": "La limite en $a$ ne depend que du comportement de $f$ au voisinage de $a$, pas de sa valeur en $a$ ni ailleurs."
+      "explanation": "La fonction racine carrée croit indéfiniment : $\\displaystyle\\lim_{x \\to +\\infty} \\sqrt{x} = +\\infty$."
     },
     {
       "id": "q6_produit_limites",
@@ -71,12 +101,12 @@
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Propriété",
-      "question": "Si $\\displaystyle\\lim_{x \\to a} f(x) = 2$ et $\\displaystyle\\lim_{x \\to a} g(x) = 4$, que vaut $\\displaystyle\\lim_{x \\to a} (f \\times g)(x)$ ?",
+      "prompt": "Si $\\displaystyle\\lim_{x \\to a} f(x) = 2$ et $\\displaystyle\\lim_{x \\to a} g(x) = 4$, que vaut $\\displaystyle\\lim_{x \\to a} (f \\times g)(x)$ ?",
       "options": [
-        { "text": "$6$", "isCorrect": false },
-        { "text": "$8$", "isCorrect": true },
-        { "text": "$2$", "isCorrect": false },
-        { "text": "Forme indéterminée", "isCorrect": false }
+        { "id": "a", "text": "$6$", "isCorrect": false },
+        { "id": "b", "text": "$8$", "isCorrect": true },
+        { "id": "c", "text": "$2$", "isCorrect": false },
+        { "id": "d", "text": "Forme indéterminée", "isCorrect": false }
       ],
       "explanation": "La limite du produit est le produit des limites (limites finies) : $2 \\times 4 = 8$."
     },
@@ -86,24 +116,14 @@
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Définition",
-      "question": "Si $c \\in \\mathbb{R}$, que vaut $\\displaystyle\\lim_{x \\to a} c$ ?",
+      "prompt": "Si $c \\in \\mathbb{R}$, que vaut $\\displaystyle\\lim_{x \\to a} c$ ?",
       "options": [
-        { "text": "$0$", "isCorrect": false },
-        { "text": "$c$", "isCorrect": true },
-        { "text": "$a$", "isCorrect": false },
-        { "text": "N'existe pas", "isCorrect": false }
+        { "id": "a", "text": "$0$", "isCorrect": false },
+        { "id": "b", "text": "$c$", "isCorrect": true },
+        { "id": "c", "text": "$a$", "isCorrect": false },
+        { "id": "d", "text": "N'existe pas", "isCorrect": false }
       ],
-      "explanation": "La limite d'une fonction constante est la constante elle-meme : $\\displaystyle\\lim_{x \\to a} c = c$."
-    },
-    {
-      "id": "q8_reflexion_unicite",
-      "type": "true-false",
-      "difficulty": "facile",
-      "difficultyAuto": true,
-      "category": "Propriété",
-      "question": "Si la limite d'une fonction numérique existe en un point, alors elle est unique.",
-      "isTrue": true,
-      "explanation": "L'unicite de la limite est une propriete fondamentale : si la limite existe, elle est necessairement unique."
+      "explanation": "La limite d'une fonction constante est la constante elle-même : $\\displaystyle\\lim_{x \\to a} c = c$."
     },
     {
       "id": "q9_limite_polynome",
@@ -111,45 +131,14 @@
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Méthode",
-      "question": "Pour calculer $\\displaystyle\\lim_{x \\to +\\infty} (2x^3 - 5x^2 + 3x - 1)$, quelle est la méthode appropriée ?",
+      "prompt": "Pour calculer $\\displaystyle\\lim_{x \\to +\\infty} (2x^3 - 5x^2 + 3x - 1)$, quelle est la méthode appropriée ?",
       "options": [
-        { "text": "Calculer chaque terme séparément", "isCorrect": false },
-        { "text": "Considérer uniquement le terme de plus haut degré $2x^3$", "isCorrect": true },
-        { "text": "Factoriser par $x$", "isCorrect": false },
-        { "text": "Utiliser la forme conjuguée", "isCorrect": false }
+        { "id": "a", "text": "Calculer chaque terme séparément", "isCorrect": false },
+        { "id": "b", "text": "Considérer uniquement le terme de plus haut degré $2x^3$", "isCorrect": true },
+        { "id": "c", "text": "Factoriser par $x$", "isCorrect": false },
+        { "id": "d", "text": "Utiliser la forme conjuguée", "isCorrect": false }
       ],
-      "explanation": "En $\\pm\\infty$, la limite d'un polynome est celle de son monome de plus haut degre : ici $\\displaystyle\\lim_{x \\to +\\infty} 2x^3 = +\\infty$."
-    },
-    {
-      "id": "q10_limite_rationnelle",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "difficultyAuto": true,
-      "category": "Méthode",
-      "question": "Pour calculer $\\displaystyle\\lim_{x \\to +\\infty} \\frac{3x^2 + 2x + 1}{x^2 - 5}$, quelle est la réponse ?",
-      "options": [
-        { "text": "$0$", "isCorrect": false },
-        { "text": "$3$", "isCorrect": true },
-        { "text": "$+\\infty$", "isCorrect": false },
-        { "text": "$\\frac{1}{-5}$", "isCorrect": false }
-      ],
-      "explanation": "Pour une fonction rationnelle en $\\infty$, on garde les monomes de plus haut degre : $\\dfrac{3x^2}{x^2} = 3$."
-    },
-    {
-      "id": "q11_ordre_etapes_calcul",
-      "type": "ordering",
-      "difficulty": "difficile",
-      "difficultyAuto": true,
-      "category": "Méthode",
-      "question": "Ordonner les étapes pour calculer $\\displaystyle\\lim_{x \\to +\\infty} \\frac{x^2 - 1}{2x^2 + 3}$ :",
-      "items": [
-        { "id": "1", "text": "Identifier qu'il s'agit d'une fonction rationnelle" },
-        { "id": "2", "text": "Repérer les termes de plus haut degré au numérateur et dénominateur" },
-        { "id": "3", "text": "Simplifier en ne gardant que $\\frac{x^2}{2x^2}$" },
-        { "id": "4", "text": "Conclure que la limite vaut $\\frac{1}{2}$" }
-      ],
-      "correctOrder": ["1", "2", "3", "4"],
-      "explanation": "Pour une fraction rationnelle en $\\infty$ : identifier le type, reperer les termes dominants, simplifier, conclure."
+      "explanation": "En $\\pm\\infty$, la limite d'un polynôme est celle de son monôme de plus haut degré : ici $\\displaystyle\\lim_{x \\to +\\infty} 2x^3 = +\\infty$."
     },
     {
       "id": "q12_trigonometrie_limite",
@@ -157,14 +146,14 @@
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Propriété",
-      "question": "Que vaut $\\displaystyle\\lim_{X \\to 0} \\frac{\\sin(X)}{X}$ ?",
+      "prompt": "Que vaut $\\displaystyle\\lim_{X \\to 0} \\frac{\\sin(X)}{X}$ ?",
       "options": [
-        { "text": "$0$", "isCorrect": false },
-        { "text": "$1$", "isCorrect": true },
-        { "text": "$+\\infty$", "isCorrect": false },
-        { "text": "N'existe pas", "isCorrect": false }
+        { "id": "a", "text": "$0$", "isCorrect": false },
+        { "id": "b", "text": "$1$", "isCorrect": true },
+        { "id": "c", "text": "$+\\infty$", "isCorrect": false },
+        { "id": "d", "text": "N'existe pas", "isCorrect": false }
       ],
-      "explanation": "C'est la limite trigonometrique fondamentale : $\\displaystyle\\lim_{X \\to 0} \\dfrac{\\sin(X)}{X} = 1$."
+      "explanation": "C'est la limite trigonométrique fondamentale : $\\displaystyle\\lim_{X \\to 0} \\dfrac{\\sin(X)}{X} = 1$."
     },
     {
       "id": "q13_conjuguee",
@@ -172,24 +161,54 @@
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Méthode",
-      "question": "Pour lever l'indétermination dans $\\displaystyle\\lim_{x \\to +\\infty} (\\sqrt{x+1} - \\sqrt{x})$, quelle technique utilise-t-on ?",
+      "prompt": "Pour lever l'indétermination dans $\\displaystyle\\lim_{x \\to +\\infty} (\\sqrt{x+1} - \\sqrt{x})$, quelle technique utilise-t-on ?",
       "options": [
-        { "text": "Factorisation par $x$", "isCorrect": false },
-        { "text": "Multiplication par l'expression conjuguée", "isCorrect": true },
-        { "text": "Développement limité", "isCorrect": false },
-        { "text": "Division par le terme de plus haut degré", "isCorrect": false }
+        { "id": "a", "text": "Factorisation par $x$", "isCorrect": false },
+        { "id": "b", "text": "Multiplication par l'expression conjuguée", "isCorrect": true },
+        { "id": "c", "text": "Développement limité", "isCorrect": false },
+        { "id": "d", "text": "Division par le terme de plus haut degré", "isCorrect": false }
       ],
-      "explanation": "La forme $(\\infty - \\infty)$ se leve en multipliant par le conjugue $\\dfrac{\\sqrt{x+1} + \\sqrt{x}}{\\sqrt{x+1} + \\sqrt{x}}$, ce qui donne $\\dfrac{1}{\\sqrt{x+1} + \\sqrt{x}} \\to 0$."
+      "explanation": "La forme $(\\infty - \\infty)$ se leve en multipliant par le conjugué $\\dfrac{\\sqrt{x+1} + \\sqrt{x}}{\\sqrt{x+1} + \\sqrt{x}}$, ce qui donne $\\dfrac{1}{\\sqrt{x+1} + \\sqrt{x}} \\to 0$."
     },
     {
       "id": "q14_theoreme_encadrement",
-      "type": "true-false",
+      "type": "boolean",
       "difficulty": "moyen",
       "difficultyAuto": true,
       "category": "Propriété",
-      "question": "Si $g(x) < f(x) < h(x)$ sur un voisinage de $a$ et si $\\displaystyle\\lim_{x \\to a} g(x) = \\lim_{x \\to a} h(x) = l$, alors $\\displaystyle\\lim_{x \\to a} f(x) = l$.",
+      "prompt": "Si $g(x) < f(x) < h(x)$ sur un voisinage de $a$ et si $\\displaystyle\\lim_{x \\to a} g(x) = \\lim_{x \\to a} h(x) = l$, alors $\\displaystyle\\lim_{x \\to a} f(x) = l$.",
       "isTrue": true,
-      "explanation": "C'est le theoreme des gendarmes : si $f$ est encadree par deux fonctions de meme limite $l$, alors $f$ tend aussi vers $l$."
+      "explanation": "C'est le théorème des gendarmes : si $f$ est encadrée par deux fonctions de même limite $l$, alors $f$ tend aussi vers $l$."
+    },
+    {
+      "id": "q10_limite_rationnelle",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "difficultyAuto": true,
+      "category": "Méthode",
+      "prompt": "Pour calculer $\\displaystyle\\lim_{x \\to +\\infty} \\frac{3x^2 + 2x + 1}{x^2 - 5}$, quelle est la réponse ?",
+      "options": [
+        { "id": "a", "text": "$0$", "isCorrect": false },
+        { "id": "b", "text": "$3$", "isCorrect": true },
+        { "id": "c", "text": "$+\\infty$", "isCorrect": false },
+        { "id": "d", "text": "$\\displaystyle \\frac{1}{-5}$", "isCorrect": false }
+      ],
+      "explanation": "Pour une fonction rationnelle en $\\infty$, on garde les monômes de plus haut degré : $\\dfrac{3x^2}{x^2} = 3$."
+    },
+    {
+      "id": "q11_ordre_etapes_calcul",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "difficultyAuto": true,
+      "category": "Méthode",
+      "prompt": "Voici, dans le désordre, les étapes pour calculer $\\displaystyle\\lim_{x \\to +\\infty} \\frac{x^2 - 1}{2x^2 + 3}$ :\\begin{enumerate}\\item Simplifier en ne gardant que $\\displaystyle \\frac{x^2}{2x^2}$ \\item Repérer les termes de plus haut degré au numérateur et dénominateur \\item Conclure que la limite vaut $\\displaystyle \\frac{1}{2}$ \\item Identifier qu'il s'agit d'une fonction rationnelle\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "4 → 2 → 1 → 3", "isCorrect": true },
+        { "id": "b", "text": "4 → 2 → 3 → 1", "isCorrect": false },
+        { "id": "c", "text": "1 → 2 → 3 → 4", "isCorrect": false },
+        { "id": "d", "text": "2 → 4 → 1 → 3", "isCorrect": false }
+      ],
+      "explanation": "Pour une fraction rationnelle en $\\infty$ : identifier le type, repérer les termes dominants, simplifier, conclure."
     },
     {
       "id": "q15_limite_composition",
@@ -197,39 +216,29 @@
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Application",
-      "question": "Si $\\displaystyle\\lim_{x \\to a} f(x) = l$ avec $l \\neq 0$, que vaut $\\displaystyle\\lim_{x \\to a} \\frac{1}{f(x)}$ ?",
+      "prompt": "Si $\\displaystyle\\lim_{x \\to a} f(x) = l$ avec $l \\neq 0$, que vaut $\\displaystyle\\lim_{x \\to a} \\frac{1}{f(x)}$ ?",
       "options": [
-        { "text": "$l$", "isCorrect": false },
-        { "text": "$\\frac{1}{l}$", "isCorrect": true },
-        { "text": "$0$", "isCorrect": false },
-        { "text": "$+\\infty$", "isCorrect": false }
+        { "id": "a", "text": "$l$", "isCorrect": false },
+        { "id": "b", "text": "$\\displaystyle \\frac{1}{l}$", "isCorrect": true },
+        { "id": "c", "text": "$0$", "isCorrect": false },
+        { "id": "d", "text": "$+\\infty$", "isCorrect": false }
       ],
-      "explanation": "Si $f$ tend vers $l \\neq 0$, alors $\\dfrac{1}{f}$ tend vers $\\dfrac{1}{l}$ (operation sur les limites)."
-    },
-    {
-      "id": "q16_reflexion_definie_en_a",
-      "type": "true-false",
-      "difficulty": "facile",
-      "difficultyAuto": true,
-      "category": "Définition",
-      "question": "On peut avoir $\\displaystyle\\lim_{x \\to 0} f(x) = 0$ sans que la fonction $f$ soit définie en $0$.",
-      "isTrue": true,
-      "explanation": "La limite en $a$ est une notion locale au voisinage de $a$ : elle n'exige pas que $f$ soit definie en $a$."
+      "explanation": "Si $f$ tend vers $l \\neq 0$, alors $\\dfrac{1}{f}$ tend vers $\\dfrac{1}{l}$ (opération sur les limites)."
     },
     {
       "id": "q17_analyse_erreur_limite",
-      "type": "error-spotting",
+      "type": "error",
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Méthode",
-      "question": "Identifier l'erreur dans le calcul de $\\displaystyle\\lim_{x \\to +\\infty} \\frac{2x^2 + 3x}{x^2 - 1}$ :",
-      "steps": [
-        { "id": "s1", "text": "On identifie une forme indéterminée $\\frac{\\infty}{\\infty}$" },
-        { "id": "s2", "text": "On simplifie : $\\frac{2x^2 + 3x}{x^2 - 1} = \\frac{2 + \\frac{3}{x}}{1 - \\frac{1}{x^2}}$", "isError": false },
-        { "id": "s3", "text": "Quand $x \\to +\\infty$ : $\\frac{3}{x} \\to 0$ et $\\frac{1}{x^2} \\to +\\infty$", "isError": true, "correction": "Quand $x \\to +\\infty$ : $\\frac{3}{x} \\to 0$ et $\\frac{1}{x^2} \\to 0$ (pas $+\\infty$)" },
-        { "id": "s4", "text": "Donc la limite vaut $\\frac{2 + 0}{1 - 0} = 2$" }
+      "prompt": "Un élève rédige le calcul de $\\displaystyle\\lim_{x \\to +\\infty} \\frac{2x^2 + 3x}{x^2 - 1}$ :\\begin{enumerate}\\item On identifie une forme indéterminée $\\displaystyle \\frac{\\infty}{\\infty}$ \\item On simplifie : $\\displaystyle \\frac{2x^2 + 3x}{x^2 - 1} = \\frac{2 + \\frac{3}{x}}{1 - \\frac{1}{x^2}}$ \\item Quand $x \\to +\\infty$ : $\\displaystyle \\frac{3}{x} \\to 0$ et $\\displaystyle \\frac{1}{x^2} \\to +\\infty$ \\item Donc la limite vaut $\\displaystyle \\frac{2 + 0}{1 - 0} = 2$\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 1", "isCorrect": false },
+        { "id": "b", "text": "Étape 2", "isCorrect": false },
+        { "id": "c", "text": "Étape 3", "isCorrect": true },
+        { "id": "d", "text": "Étape 4", "isCorrect": false }
       ],
-      "explanation": "$\\dfrac{1}{x^2}$ tend vers $0$ en $+\\infty$ (limite usuelle), pas vers $+\\infty$."
+      "explanation": "L'erreur est à l'étape 3. Correction : Quand $x \\to +\\infty$ : $\\displaystyle \\frac{3}{x} \\to 0$ et $\\displaystyle \\frac{1}{x^2} \\to 0$ (pas $+\\infty$). $\\dfrac{1}{x^2}$ tend vers $0$ en $+\\infty$ (limite usuelle), pas vers $+\\infty$."
     },
     {
       "id": "q18_forme_indeterminee_complexe",
@@ -237,12 +246,12 @@
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Application",
-      "question": "Pour calculer $\\displaystyle\\lim_{x \\to 0^+} \\frac{x}{\\sqrt{x}}$, quelle est la bonne approche ?",
+      "prompt": "Pour calculer $\\displaystyle\\lim_{x \\to 0^+} \\frac{x}{\\sqrt{x}}$, quelle est la bonne approche ?",
       "options": [
-        { "text": "C'est une forme indéterminée $\\frac{0}{0}$", "isCorrect": false },
-        { "text": "Simplifier : $\\frac{x}{\\sqrt{x}} = \\sqrt{x}$, donc limite = $0$", "isCorrect": true },
-        { "text": "Utiliser la règle de L'Hospital", "isCorrect": false },
-        { "text": "La limite n'existe pas", "isCorrect": false }
+        { "id": "a", "text": "C'est une forme indéterminée $\\displaystyle \\frac{0}{0}$", "isCorrect": false },
+        { "id": "b", "text": "Simplifier : $\\displaystyle \\frac{x}{\\sqrt{x}} = \\sqrt{x}$, donc limite = $0$", "isCorrect": true },
+        { "id": "c", "text": "Utiliser la règle de L'Hospital", "isCorrect": false },
+        { "id": "d", "text": "La limite n'existe pas", "isCorrect": false }
       ],
       "explanation": "On simplifie : $\\dfrac{x}{\\sqrt{x}} = x^{1/2} = \\sqrt{x}$, donc $\\displaystyle\\lim_{x \\to 0^+} \\sqrt{x} = 0$."
     },
@@ -252,30 +261,29 @@
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Application",
-      "question": "Pour calculer $\\displaystyle\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$, on doit :",
+      "prompt": "Pour calculer $\\displaystyle\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$, on doit :",
       "options": [
-        { "text": "Conclure que la limite n'existe pas car le dénominateur s'annule", "isCorrect": false },
-        { "text": "Factoriser le numérateur : $(x-3)(x+3)$ puis simplifier", "isCorrect": true },
-        { "text": "Multiplier par l'expression conjuguée", "isCorrect": false },
-        { "text": "Diviser par $x$", "isCorrect": false }
+        { "id": "a", "text": "Conclure que la limite n'existe pas car le dénominateur s'annule", "isCorrect": false },
+        { "id": "b", "text": "Factoriser le numérateur : $(x-3)(x+3)$ puis simplifier", "isCorrect": true },
+        { "id": "c", "text": "Multiplier par l'expression conjuguée", "isCorrect": false },
+        { "id": "d", "text": "Diviser par $x$", "isCorrect": false }
       ],
       "explanation": "Forme $\\dfrac{0}{0}$ : on factorise $\\dfrac{(x-3)(x+3)}{x-3} = x+3$, d'ou la limite $3 + 3 = 6$."
     },
     {
       "id": "q20_ordre_operations_forme_indeterminee",
-      "type": "ordering",
+      "type": "mcq",
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Méthode",
-      "question": "Ordonner les étapes pour calculer $\\displaystyle\\lim_{x \\to +\\infty} (\\sqrt{x^2 + x} - x)$ :",
-      "items": [
-        { "id": "1", "text": "Identifier la forme indéterminée $(\\infty - \\infty)$" },
-        { "id": "2", "text": "Multiplier par l'expression conjuguée $\\frac{\\sqrt{x^2 + x} + x}{\\sqrt{x^2 + x} + x}$" },
-        { "id": "3", "text": "Simplifier : obtenir $\\frac{x}{\\sqrt{x^2 + x} + x}$" },
-        { "id": "4", "text": "Factoriser par $x$ et conclure que la limite vaut $\\frac{1}{2}$" }
+      "prompt": "Voici, dans le désordre, les étapes pour calculer $\\displaystyle\\lim_{x \\to +\\infty} (\\sqrt{x^2 + x} - x)$ :\\begin{enumerate}\\item Identifier la forme indéterminée $(\\infty - \\infty)$ \\item Simplifier : obtenir $\\displaystyle \\frac{x}{\\sqrt{x^2 + x} + x}$ \\item Factoriser par $x$ et conclure que la limite vaut $\\displaystyle \\frac{1}{2}$ \\item Multiplier par l'expression conjuguée $\\displaystyle \\frac{\\sqrt{x^2 + x} + x}{\\sqrt{x^2 + x} + x}$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
+        { "id": "a", "text": "1 → 4 → 3 → 2", "isCorrect": false },
+        { "id": "b", "text": "1 → 2 → 3 → 4", "isCorrect": false },
+        { "id": "c", "text": "4 → 1 → 2 → 3", "isCorrect": false },
+        { "id": "d", "text": "1 → 4 → 2 → 3", "isCorrect": true }
       ],
-      "correctOrder": ["1", "2", "3", "4"],
-      "explanation": "Forme $(\\infty - \\infty)$ : multiplier par le conjugue, simplifier, factoriser par $x$ sous la racine pour conclure."
+      "explanation": "Forme $(\\infty - \\infty)$ : multiplier par le conjugué, simplifier, factoriser par $x$ sous la racine pour conclure."
     },
     {
       "id": "q21_limite_trigonometrique_composee",
@@ -283,40 +291,29 @@
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Application",
-      "question": "Que vaut $\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(3x)}{x}$ ?",
+      "prompt": "Que vaut $\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(3x)}{x}$ ?",
       "options": [
-        { "text": "$0$", "isCorrect": false },
-        { "text": "$1$", "isCorrect": false },
-        { "text": "$3$", "isCorrect": true },
-        { "text": "$\\frac{1}{3}$", "isCorrect": false }
+        { "id": "a", "text": "$0$", "isCorrect": false },
+        { "id": "b", "text": "$1$", "isCorrect": false },
+        { "id": "c", "text": "$3$", "isCorrect": true },
+        { "id": "d", "text": "$\\displaystyle \\frac{1}{3}$", "isCorrect": false }
       ],
-      "explanation": "On ecrit $\\dfrac{\\sin(3x)}{x} = 3 \\cdot \\dfrac{\\sin(3x)}{3x}$. En posant $X = 3x \\to 0$ : $3 \\times 1 = 3$."
-    },
-    {
-      "id": "q22_reflexion_definition_epsilon",
-      "type": "true-false",
-      "difficulty": "facile",
-      "difficultyAuto": true,
-      "category": "Définition",
-      "question": "La définition mathématique $\\displaystyle\\lim_{x \\to a} f(x) = l$ signifie : $\\forall \\varepsilon > 0, \\exists \\alpha > 0, \\forall x \\in D_f, |x - a| < \\alpha \\Rightarrow |f(x) - l| < \\varepsilon$.",
-      "isTrue": true,
-      "explanation": "C'est la definition formelle $(\\varepsilon, \\alpha)$ : $f(x)$ peut etre rendu aussi proche de $l$ que souhaite en prenant $x$ assez proche de $a$."
+      "explanation": "On écrit $\\dfrac{\\sin(3x)}{x} = 3 \\cdot \\dfrac{\\sin(3x)}{3x}$. En posant $X = 3x \\to 0$ : $3 \\times 1 = 3$."
     },
     {
       "id": "q23_erreur_limite_rationnelle",
-      "type": "error-spotting",
+      "type": "error",
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Application",
-      "question": "Identifier l'erreur dans le calcul de $\\displaystyle\\lim_{x \\to 1} \\frac{x^2 + 3x - 4}{x - 1}$ :",
-      "steps": [
-        { "id": "s1", "text": "On identifie une forme $\\frac{0}{0}$ car le numérateur et le dénominateur s'annulent en $x = 1$" },
-        { "id": "s2", "text": "On cherche à factoriser le numérateur : $x^2 + 3x - 4 = (x - 1)(x + 4)$" },
-        { "id": "s3", "text": "On simplifie : $\\frac{(x - 1)(x + 4)}{x - 1} = x + 4$", "isError": false },
-        { "id": "s4", "text": "Donc $\\displaystyle\\lim_{x \\to 1} \\frac{x^2 + 3x - 4}{x - 1} = 1 + 4 = 5$", "isError": false }
+      "prompt": "Un élève rédige le calcul de $\\displaystyle\\lim_{x \\to 1} \\frac{x^2 + 3x - 4}{x - 1}$ :\\begin{enumerate}\\item On identifie une forme $\\displaystyle \\frac{0}{0}$ car le numérateur et le dénominateur s'annulent en $x = 1$ \\item On cherche à factoriser le numérateur : $x^2 + 3x - 4 = (x - 1)(x + 4)$ \\item On simplifie : $\\displaystyle \\frac{(x - 1)(x + 4)}{x - 1} = x + 4$ \\item Donc $\\displaystyle\\lim_{x \\to 1} \\frac{x^2 + 3x - 4}{x - 1} = 1 + 4 = 5$\\end{enumerate}Quelle étape contient une erreur ?",
+      "options": [
+        { "id": "a", "text": "Étape 2", "isCorrect": false },
+        { "id": "b", "text": "Étape 3", "isCorrect": false },
+        { "id": "c", "text": "Étape 4", "isCorrect": false },
+        { "id": "d", "text": "Aucune étape n'est incorrecte", "isCorrect": true }
       ],
-      "correctOrder": ["s1", "s2", "s3", "s4"],
-      "explanation": "Toutes les etapes sont correctes : la factorisation $(x-1)(x+4)$ est juste et la limite vaut bien $5$."
+      "explanation": "Toutes les étapes sont correctes : la factorisation $(x-1)(x+4)$ est juste et la limite vaut bien $5$."
     },
     {
       "id": "q24_synthese_methodes",
@@ -324,14 +321,14 @@
       "difficulty": "difficile",
       "difficultyAuto": true,
       "category": "Application",
-      "question": "Pour calculer $\\displaystyle\\lim_{x \\to +\\infty} \\frac{\\sqrt{4x^2 + x} - 2x}{x}$, quelle méthode est la plus efficace ?",
+      "prompt": "Pour calculer $\\displaystyle\\lim_{x \\to +\\infty} \\frac{\\sqrt{4x^2 + x} - 2x}{x}$, quelle méthode est la plus efficace ?",
       "options": [
-        { "text": "Factoriser directement par $x$ au numérateur", "isCorrect": false },
-        { "text": "Multiplier par l'expression conjuguée, puis factoriser par $x$", "isCorrect": true },
-        { "text": "Diviser chaque terme par $x$ sans simplification préalable", "isCorrect": false },
-        { "text": "Utiliser la limite trigonométrique de référence", "isCorrect": false }
+        { "id": "a", "text": "Factoriser directement par $x$ au numérateur", "isCorrect": false },
+        { "id": "b", "text": "Multiplier par l'expression conjuguée, puis factoriser par $x$", "isCorrect": true },
+        { "id": "c", "text": "Diviser chaque terme par $x$ sans simplification préalable", "isCorrect": false },
+        { "id": "d", "text": "Utiliser la limite trigonométrique de référence", "isCorrect": false }
       ],
-      "explanation": "Forme $(\\infty - \\infty)$ au numerateur : on multiplie par le conjugue $\\sqrt{4x^2 + x} + 2x$, puis on factorise par $x$ pour conclure."
+      "explanation": "Forme $(\\infty - \\infty)$ au numérateur : on multiplie par le conjugué $\\sqrt{4x^2 + x} + 2x$, puis on factorise par $x$ pour conclure."
     }
   ]
 }

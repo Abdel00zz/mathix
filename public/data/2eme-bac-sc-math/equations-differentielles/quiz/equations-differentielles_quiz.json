@@ -48,17 +48,17 @@
       "options": [
         {
           "id": "a",
-          "text": "$y = Ce^{2x} - \\frac{3}{2}$",
+          "text": "$\\displaystyle y = Ce^{2x} - \\frac{3}{2}$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$y = Ce^{-2x} - \\frac{3}{2}$",
+          "text": "$\\displaystyle y = Ce^{-2x} - \\frac{3}{2}$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "$y = Ce^{2x} + \\frac{3}{2}$",
+          "text": "$\\displaystyle y = Ce^{2x} + \\frac{3}{2}$",
           "isCorrect": false
         },
         {
@@ -119,33 +119,31 @@
     },
     {
       "id": "q7",
-      "type": "order",
+      "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Ordonner les étapes pour résoudre $y'-2y=e^{2x}$.",
-      "items": [
+      "prompt": "Voici, dans le désordre, les étapes pour résoudre $y'-2y=e^{2x}$ :\\begin{enumerate}\\item Observer que $e^{2x}$ est déjà une solution de l'équation homogène. \\item Chercher une solution particulière sous la forme $y_p=Axe^{2x}$. \\item Résoudre l'équation homogène $y'-2y=0$ : $y_h=Ce^{2x}$. \\item Substituer, obtenir $A=1$, puis écrire $y=(C+x)e^{2x}$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "options": [
         {
           "id": "a",
-          "content": "Résoudre l'équation homogène $y'-2y=0$ : $y_h=Ce^{2x}$."
+          "text": "1 → 3 → 2 → 4",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "content": "Observer que $e^{2x}$ est déjà une solution de l'équation homogène."
+          "text": "1 → 2 → 3 → 4",
+          "isCorrect": false
         },
         {
           "id": "c",
-          "content": "Chercher une solution particulière sous la forme $y_p=Axe^{2x}$."
+          "text": "3 → 1 → 2 → 4",
+          "isCorrect": true
         },
         {
           "id": "d",
-          "content": "Substituer, obtenir $A=1$, puis écrire $y=(C+x)e^{2x}$."
+          "text": "3 → 1 → 4 → 2",
+          "isCorrect": false
         }
-      ],
-      "correctOrder": [
-        "a",
-        "b",
-        "c",
-        "d"
       ],
       "explanation": "Le facteur $x$ est indispensable à cause de la résonance : la forme $Ae^{2x}$ appartient déjà aux solutions homogènes et ne peut produire le second membre."
     },
@@ -233,38 +231,41 @@
       "type": "error",
       "difficulty": "moyen",
       "category": "Synthèse",
-      "prompt": "Identifier l'erreur dans la classification de $y''+(y')^2=0$.",
-      "context": "Un élève cherche l'ordre et la nature de l'équation.",
-      "steps": [
+      "prompt": "Un élève cherche l'ordre et la nature de l'équation. Il rédige la classification de $y''+(y')^2=0$ :\\begin{enumerate}\\item La dérivée d'ordre le plus élevé est $y''$ : l'équation est d'ordre $2$. \\item Comme $y$ n'apparaît pas au carré, l'équation est linéaire. \\item On conclut donc à tort qu'il s'agit d'une équation linéaire du second ordre.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "options": [
         {
-          "id": "s1",
-          "text": "La dérivée d'ordre le plus élevé est $y''$ : l'équation est d'ordre $2$.",
-          "isError": false
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
         },
         {
-          "id": "s2",
-          "text": "Comme $y$ n'apparaît pas au carré, l'équation est linéaire.",
-          "isError": true,
-          "correction": "Le terme $(y')^2$ rend l'équation non linéaire. Une équation linéaire ne contient ni produit ni puissance non première de $y$ ou de ses dérivées."
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
         },
         {
-          "id": "s3",
-          "text": "On conclut donc à tort qu'il s'agit d'une équation linéaire du second ordre.",
-          "isError": false
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n'est incorrecte",
+          "isCorrect": false
         }
       ],
-      "explanation": "L'ordre et la linéarité sont deux questions distinctes : l'équation est bien du second ordre, mais elle n'est pas linéaire."
+      "explanation": "L'erreur est à l'étape 2. Correction : Le terme $(y')^2$ rend l'équation non linéaire. Une équation linéaire ne contient ni produit ni puissance non première de $y$ ou de ses dérivées. L'ordre et la linéarité sont deux questions distinctes : l'équation est bien du second ordre, mais elle n'est pas linéaire."
     },
     {
       "id": "q13",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Dépassement",
-      "prompt": "L'équation différentielle $\\frac{dy}{dt} = ky$ modélise une croissance exponentielle. Si la population double en 50 ans, la constante $k$ vaut :",
+      "prompt": "L'équation différentielle $\\displaystyle \\frac{dy}{dt} = ky$ modélise une croissance exponentielle. Si la population double en 50 ans, la constante $k$ vaut :",
       "options": [
         {
           "id": "a",
-          "text": "$k = \\frac{\\ln 2}{50}$",
+          "text": "$\\displaystyle k = \\frac{\\ln 2}{50}$",
           "isCorrect": true
         },
         {
@@ -279,7 +280,7 @@
         },
         {
           "id": "d",
-          "text": "$k = \\frac{50}{\\ln 2}$",
+          "text": "$\\displaystyle k = \\frac{50}{\\ln 2}$",
           "isCorrect": false
         }
       ],
