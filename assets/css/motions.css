@@ -323,6 +323,58 @@ html[data-nav-dir="forward"]::view-transition-new(page-stage) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ── Changement d'univers (tableau de bord ⇄ fiche, quiz, exercice) ─────────
+   Le nouveau fond se dévoile en cercle depuis le point touché (WAAPI, playNavReveal) ;
+   l'ancien recule légèrement ; le contenu arrive un instant après, la barre latérale
+   glisse au lieu de disparaître d'un coup. */
+html.is-nav-reveal::view-transition-image-pair(root) { isolation: isolate; }
+html.is-nav-reveal::view-transition-old(root),
+html.is-nav-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.is-nav-reveal::view-transition-old(root) { z-index: 1; transform-origin: 50% 30%; }
+html.is-nav-reveal::view-transition-new(root) { z-index: 2; }
+html.is-nav-reveal::view-transition-group(page-stage) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+}
+html.is-nav-reveal::view-transition-old(page-stage) {
+  animation: morphRevealOld 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+html.is-nav-reveal::view-transition-new(page-stage) {
+  animation: morphRevealNew 520ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.is-nav-reveal[data-nav-kind="drill-out"]::view-transition-new(page-stage) {
+  animation-name: morphRevealBack;
+}
+@keyframes morphRevealOld {
+  to { opacity: 0; transform: scale(0.975); filter: blur(3px); }
+}
+@keyframes morphRevealNew {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); filter: blur(5px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes morphRevealBack {
+  from { opacity: 0; transform: scale(1.015); filter: blur(5px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+html[data-sb-vt="out"]::view-transition-old(app-sidebar) {
+  animation: sbSlideOut 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+html[data-sb-vt="in"]::view-transition-new(app-sidebar) {
+  animation: sbSlideIn 460ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes sbSlideOut {
+  to { opacity: 0; transform: translate3d(calc(-28px * var(--vt-dir, 1)), 0, 0) scale(0.97); }
+}
+@keyframes sbSlideIn {
+  from { opacity: 0; transform: translate3d(calc(-28px * var(--vt-dir, 1)), 0, 0) scale(0.97); }
+}
+html[dir="rtl"] { --vt-dir: -1; }
+
 /* ── Transition circulaire View Transition API (WAAPI rayon exact GPU) ───── */
 html.is-theme-vt-snap *,
 html.is-theme-vt-snap *::before,

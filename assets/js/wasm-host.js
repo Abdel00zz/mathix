@@ -54,6 +54,76 @@ let mountSeq = 0;
 let quickNavAt = -1e9;
 const markQuickNav = () => { quickNavAt = performance.now(); };
 let activeVT = null;
+// Dernier point touché (clic, doigt) : origine du dévoilement de la page suivante.
+let navOrigin = null;
+document.addEventListener('pointerdown', (ev) => {
+  if (ev.isPrimary) navOrigin = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+}, { capture: true, passive: true });
+
+/** La navigation montée par `e` passe-t-elle par une View Transition ? */
+function navUsesVT(e) {
+  return (e.navKind || e.transition || 'none') !== 'none'
+    && !document.hidden
+    && performance.now() - quickNavAt >= 6000
+    && typeof document.startViewTransition === 'function';
+}
+
+/**
+ * Navigation animée : la vue (`body[data-v]`), la section (couleur), la barre latérale
+ * et le titre changent DANS la transition et non avant la capture de l'ancien écran,
+ * sans quoi fond et couleurs basculeraient d'un coup avant l'animation.
+ * Les effets concernés sont mis de côté et rejoués par le montage.
+ */
+function deferShellIntoNav(effects) {
+  const mount = effects.find((e) => e.type === 'mount' && navUsesVT(e));
+  if (!mount || window.__mxThemeOrigin) return null;
+  const body = document.body;
+  const deferred = effects.filter(
+    (e) => e.type === 'sync-shell' || (e.type === 'set-attr' && e.selector === 'body'),
+  );
+  if (!deferred.length) return null;
+  let reveal = false;
+  let sb = '';
+  for (const e of deferred) {
+    if (e.type === 'sync-shell') {
+      if (e.view && e.view !== body.dataset.v) reveal = true;
+      if (!IS_ADMIN && typeof e.hasSb === 'boolean') {
+        const next = e.hasSb ? '1' : '0';
+        if ((body.dataset.hasSb || '') !== next) sb = next === '1' ? 'in' : 'out';
+      }
+    } else if (e.attr === 'data-section' && (body.dataset.section || '') !== (e.value || '')) {
+      reveal = true;
+    }
+  }
+  mount.deferred = deferred;
+  mount.reveal = reveal || Boolean(sb);
+  mount.sb = sb;
+  return new Set(deferred);
+}
+
+/** Dévoilement circulaire du nouveau fond depuis le point touché (sinon le haut de page). */
+function playNavReveal(vt, navKind) {
+  const root = document.documentElement;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const o = navOrigin && performance.now() - navOrigin.t < 2500
+    ? navOrigin
+    : { x: w / 2, y: navKind === 'drill-out' ? 0 : h * 0.3 };
+  const r = Math.ceil(Math.hypot(Math.max(o.x, w - o.x), Math.max(o.y, h - o.y)));
+  vt.ready
+    .then(() => {
+      const ease = 'cubic-bezier(0.65, 0, 0.25, 1)';
+      root.animate(
+        { clipPath: [`circle(0px at ${o.x}px ${o.y}px)`, `circle(${r}px at ${o.x}px ${o.y}px)`] },
+        { duration: 640, easing: ease, pseudoElement: '::view-transition-new(root)' },
+      );
+      root.animate(
+        { transform: ['scale(1)', 'scale(0.965)'], filter: ['brightness(1)', 'brightness(0.94)'] },
+        { duration: 640, easing: ease, pseudoElement: '::view-transition-old(root)' },
+      );
+    })
+    .catch(() => {});
+}
 let activeSheetHash = '';
 let revealedBlanksSet = new Set();
 let revealAllBlanks = false;
@@ -2070,7 +2140,9 @@ function ensureLightbox() {
 }
 
 function runEffects(effects) {
+  const heldForNav = deferShellIntoNav(effects);
   for (const e of effects) {
+    if (heldForNav?.has(e)) continue;
     switch (e.type) {
       case 'init-icons': {
         for (const el of document.querySelectorAll('[data-sb-icon]')) {
@@ -2275,7 +2347,14 @@ function runEffects(effects) {
         // Une navigation de l'élève ouvre les voiles encore retenus ; la page qui
         // remplace un écran d'attente (navKind « none ») le laisse finir sa durée.
         if (navKind !== 'none') flushHeldLoaders();
+        let deferred = e.deferred || null;
         const apply = () => {
+          // Vue, couleur de section, barre latérale : appliquées dans le nouvel état capturé.
+          if (deferred) {
+            const d = deferred;
+            deferred = null;
+            runEffects(d);
+          }
           if (seq !== mountSeq) return;
           target.hidden = false;
           const quick = performance.now() - quickNavAt < 6000;
@@ -2290,8 +2369,11 @@ function runEffects(effects) {
           mountLoaders(target);
         };
         const clearNav = () => {
-          delete document.documentElement.dataset.navKind;
-          delete document.documentElement.dataset.navDir;
+          const rs = document.documentElement;
+          delete rs.dataset.navKind;
+          delete rs.dataset.navDir;
+          delete rs.dataset.sbVt;
+          rs.classList.remove('is-nav-reveal');
         };
         // Série d'exercices : la bande du rail porte le mouvement ; pas de transition
         // de page, qui capterait le geste suivant pendant son animation.
@@ -2300,11 +2382,16 @@ function runEffects(effects) {
           if (activeVT) {
             try { activeVT.skipTransition(); } catch {}
           }
-          document.documentElement.dataset.navKind = navKind;
-          if (navDir) document.documentElement.dataset.navDir = navDir;
-          else delete document.documentElement.dataset.navDir;
+          const rs = document.documentElement;
+          rs.dataset.navKind = navKind;
+          if (navDir) rs.dataset.navDir = navDir;
+          else delete rs.dataset.navDir;
+          if (e.sb) rs.dataset.sbVt = e.sb;
+          else delete rs.dataset.sbVt;
+          rs.classList.toggle('is-nav-reveal', Boolean(e.reveal));
           const vt = document.startViewTransition(apply);
           activeVT = vt;
+          if (e.reveal && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) playNavReveal(vt, navKind);
           vt.ready?.catch(() => {});
           vt.updateCallbackDone?.catch(() => {});
           vt.finished
