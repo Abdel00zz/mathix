@@ -283,6 +283,24 @@ Chaque distinction n'est célébrée qu'**une seule fois**, sobrement. Les disti
 - **Rappels** (`nudge.rs`) : le rappel de révision mentionne le bonus (« 10 minutes, points ×1,5 »). Un bilan hebdomadaire optionnel le dimanche : jours actifs, révisions à temps.
 - **Arabe** : tous les libellés, noms et notices en français et en arabe (le moteur connaît déjà `is_ar`).
 
+### 8.1 bis Effets visuels : même grammaire que la navigation, coût GPU nul
+
+Les effets de récompense suivent la charte de mouvement de l'app (`--mo-*`, `tokens.css`) :
+
+| Moment | Effet | Durée (bureau / tactile) | Propriétés animées |
+|---|---|---|---|
+| Carte de gain (fin d'activité) | montée de 8 px + fondu, puis le nombre compte jusqu'au total | 240 / 180 ms, compteur 600 ms | `transform`, `opacity` ; texte du compteur en `requestAnimationFrame`, arrêté hors écran |
+| Pastille de palier (en-tête) | l'anneau se remplit du gain | 420 / 300 ms | propriété enregistrée (`@property`) sur un SVG de 40 px |
+| Nouveau palier | modale native (même ouverture que Paramètres), trait du savant dessiné | 420 ms | `stroke-dashoffset` sur un seul tracé |
+| Distinction | puce qui apparaît dans la carte de gain, sans confettis | 240 ms | `transform`, `opacity` |
+
+Règles :
+- **un seul effet à la fois** ; jamais pendant une transition de page ;
+- **rien en boucle infinie** ;
+- **aucun `filter`, `backdrop-filter` ou `box-shadow` animé** : une ombre se peint une fois sur un pseudo-élément dont seule l'opacité varie (même technique que le halo de bonne réponse du quiz) ;
+- `prefers-reduced-motion` : état final immédiat ;
+- son et vibration courts, une fois par fin d'activité, désactivables (réglages existants).
+
 ### 8.2 Côté admin et professeur
 
 - **Portfolio**, onglet Bilan : points par activité, palier, distinctions, gains récents avec leurs raisons.

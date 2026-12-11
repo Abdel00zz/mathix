@@ -683,6 +683,7 @@ impl App {
             }
             Route::ExerciseDetail { class_id, chapter_id, ex_path } => {
                 self.exo_state.elapsed_sec = 0;
+                self.exo_state.session_at = self.now_ms;
                 self.load_exo_prefs();
                 self.exo_state.open_hints.clear();
                 self.exo_state.all_hints = false;
@@ -700,6 +701,7 @@ impl App {
             }
             Route::ExamDetail { class_id, path, theme, ex } => {
                 self.exo_state.elapsed_sec = 0;
+                self.exo_state.session_at = self.now_ms;
                 self.load_exo_prefs();
                 self.exo_state.active_exam_idx = 0;
                 self.exo_state.open_hints.clear();

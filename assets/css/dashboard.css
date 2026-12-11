@@ -59,7 +59,7 @@ body[data-v="learn"] {
 }
 
 body[data-v="learn"] {
-  transition: background-color 0.6s var(--d-ease), color 0.45s var(--d-ease), padding-inline-start 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.6s var(--d-ease), color 0.45s var(--d-ease);
 }
 
 /* ── Fond architectural : trame de points + aura qui suit le pointeur ───────
@@ -317,15 +317,15 @@ body[data-v="learn"] .paint::after {
   border: 1px solid transparent;
   border-radius: 22px;
   transition:
-    opacity 0.55s var(--d-ease) calc(min(var(--i, 0), 12) * 32ms),
-    translate 0.6s var(--d-ease) calc(min(var(--i, 0), 12) * 32ms),
+    opacity 0.3s var(--d-ease) calc(min(var(--i, 0), 8) * 20ms),
+    translate 0.34s var(--d-ease) calc(min(var(--i, 0), 8) * 20ms),
     background-color 0.45s var(--d-ease),
     border-color 0.45s var(--d-ease),
     box-shadow 0.55s var(--d-ease),
     margin 0.45s var(--d-ease);
 }
 @starting-style {
-  #dash .ch { opacity: 0; translate: 0 12px; }
+  #dash .ch { opacity: 0; translate: 0 8px; }
   #dash .node-arc { stroke-dashoffset: 100px; }
 }
 #dash .ch:not(.open):hover {
@@ -886,11 +886,11 @@ body[data-v="learn"] .paint::after {
 #dash .flt-chip[aria-pressed="true"] .flt-cnt { color: inherit; opacity: 0.7; }
 
 /* Longues listes dépliées : la cascade reste courte. */
-#dash .acc.open .acc-rows > li { animation-delay: calc(min(var(--i, 0), 12) * 26ms + 60ms); }
+#dash .acc.open .acc-rows > li { animation-delay: calc(min(var(--i, 0), 8) * 18ms + 40ms); }
 
 /* Entrée en cascade des lignes à l'affichage d'une vue. */
 @media (prefers-reduced-motion: no-preference) {
-  #dash :is(.yr-list > .yr-row, .clean-lst > li) { animation: d-row-in 0.5s var(--d-ease) both; animation-delay: calc(min(var(--i, 0), 14) * 26ms); }
+  #dash :is(.yr-list > .yr-row, .clean-lst > li) { animation: d-row-in 0.3s var(--d-ease) both; animation-delay: calc(min(var(--i, 0), 8) * 18ms); }
 }
 @keyframes d-row-in {
   from { opacity: 0; transform: translateY(6px); }

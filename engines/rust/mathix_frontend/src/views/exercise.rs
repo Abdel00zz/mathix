@@ -15,6 +15,8 @@ use crate::store::Store;
 #[derive(Clone, Debug)]
 pub struct ExerciseState {
     pub elapsed_sec: u64,
+    /// Ouverture de la feuille ou de l'épreuve (ms) : identifie la séance d'épreuve.
+    pub session_at: u64,
     pub timer_paused: bool,
     pub open_hints: BTreeSet<String>,
     pub active_exam_idx: usize,
@@ -51,6 +53,7 @@ impl Default for ExerciseState {
     fn default() -> Self {
         Self {
             elapsed_sec: 0,
+            session_at: 0,
             timer_paused: false,
             open_hints: BTreeSet::new(),
             active_exam_idx: 0,

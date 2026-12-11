@@ -4,8 +4,10 @@
  *
  * Aligne exactement sa sémantique sur `json_engine::exercise::op_merge_progress` :
  *   - progress-revision : max(sheets[path]), union(blanks), max(lastActiveAt)
- *   - progress-quiz     : max(answeredPct), union dédupliquée(history, cap 20), max(lastActiveAt)
- *   - progress-exercises: par exercice, max(lastActiveAt), union des drapeaux/évaluations
+ *   - progress-quiz     : max(answeredPct), union dédupliquée(history, cap 20), max(lastActiveAt),
+ *                         union par fichier des questions réussies / manquées (okIds, koIds)
+ *   - progress-exercises: par exercice, max(lastActiveAt), union des drapeaux/évaluations,
+ *                         union datée de l'historique d'auto-évaluation ; séances d'épreuve (union)
  *   - progress-core     : union(sticky), union(masteredSkills), max(concours attempts & bestPct)
  *   - profile           : fusion non destructive (les champs non vides prévalent, freeMode booléen)
  */
@@ -107,6 +109,52 @@ function mergeRevision(local, remote) {
   return out;
 }
 
+/** `{ f: [réussies, posées], m: …, d: … }` borné, ou null. */
+function sanitizeByDiff(v) {
+  if (!isPlainObject(v)) return null;
+  const out = {};
+  for (const k of ['f', 'm', 'd']) {
+    const p = v[k];
+    if (!Array.isArray(p) || p.length !== 2) continue;
+    const n = Math.min(1000, Math.max(0, Math.floor(Number(p[1]) || 0)));
+    out[k] = [Math.min(n, Math.max(0, Math.floor(Number(p[0]) || 0))), n];
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** Union par clé de `{ fichier: [ids] }` (questions réussies / manquées). */
+function mergeIdSetMaps(a, b) {
+  if (!isPlainObject(a) && !isPlainObject(b)) return null;
+  const out = {};
+  for (const src of [a, b]) {
+    if (!isPlainObject(src)) continue;
+    for (const [k, list] of Object.entries(src)) {
+      const key = sanitizeStr(k, 120);
+      if (FORBIDDEN_KEYS.has(k) || !key || !Array.isArray(list)) continue;
+      const cur = new Set(out[key] || []);
+      for (const x of list) if (typeof x === 'string' && x.length <= 120) cur.add(x);
+      out[key] = Array.from(cur).sort().slice(0, 600);
+    }
+  }
+  return out;
+}
+
+/** Union de listes d'objets datés, dédupliqués par `key`, triés, bornés aux `cap` derniers. */
+function mergeDatedLists(a, b, key, cap, pick) {
+  if (!Array.isArray(a) && !Array.isArray(b)) return null;
+  const by = new Map();
+  for (const src of [a, b]) {
+    if (!Array.isArray(src)) continue;
+    for (const it of src) {
+      if (!isPlainObject(it)) continue;
+      const k = Number(it[key]) || 0;
+      // Normalisée même seule (pick(it, it)) : la fusion reste idempotente.
+      by.set(k, pick(by.has(k) ? by.get(k) : safeClone(it), it));
+    }
+  }
+  return [...by.entries()].sort((x, y) => x[0] - y[0]).map(([, v]) => v).slice(-cap);
+}
+
 function mergeQuiz(local, remote) {
   const out = safeClone(local);
   for (const [chapKey, rRec] of Object.entries(remote || {})) {
@@ -127,13 +175,22 @@ function mergeQuiz(local, remote) {
         const key = `${item.at ?? ''}:${item.score ?? ''}:${item.total ?? ''}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        combined.push({
+        const entry = {
           at: Number(item.at) || 0,
           score: Number(item.score) || 0,
           total: Number(item.total) || 0,
           pct: Math.min(100, Math.max(0, Number(item.pct) || 0)),
           durationSec: Number(item.durationSec) || 0,
-        });
+        };
+        // Détail pour les points d'étude (fichier de quiz, réussites par difficulté,
+        // indices, essai « refaire mes erreurs ») : recopié s'il est bien formé.
+        if (typeof item.quiz === 'string') entry.quiz = sanitizeStr(item.quiz, 120);
+        if (typeof item.quizId === 'string') entry.quizId = sanitizeStr(item.quizId, 120);
+        const bd = sanitizeByDiff(item.byDiff);
+        if (bd) entry.byDiff = bd;
+        if (Number(item.hints) > 0) entry.hints = Math.min(500, Math.floor(Number(item.hints)));
+        if (item.retry === true) entry.retry = true;
+        combined.push(entry);
       }
     }
     combined.sort((a, b) => a.at - b.at);
@@ -146,6 +203,11 @@ function mergeQuiz(local, remote) {
       .filter(isPlainObject)
       .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))[0];
     const merged = { ...lRec, answeredPct, history, lastActiveAt };
+    for (const field of ['okIds', 'koIds']) {
+      const u = mergeIdSetMaps(lRec[field], rRec[field]);
+      if (u) merged[field] = u;
+      else delete merged[field];
+    }
     if (attempt && (Number(attempt.at) || 0) > lastHistAt) merged.attempt = attempt;
     else delete merged.attempt;
     out[chapKey] = merged;
@@ -165,13 +227,31 @@ function mergeExercises(local, remote) {
         const lItem = isPlainObject(exercises[exId]) ? exercises[exId] : {};
         const lAt = Number(lItem.lastActiveAt) || 0;
         const rAt = Number(rItem.lastActiveAt) || 0;
-        exercises[exId] = rAt >= lAt
+        const next = rAt >= lAt
           ? { ...lItem, ...rItem, lastActiveAt: Math.max(lAt, rAt) }
           : { ...rItem, ...lItem, lastActiveAt: Math.max(lAt, rAt) };
+        // Historique des auto-évaluations : union par date, jamais écrasé par l'autre appareil.
+        const hist = mergeDatedLists(lItem.history, rItem.history, 'at', 12, (a, b) =>
+          Object.keys(b).length > Object.keys(a).length ? b : a);
+        if (hist) next.history = hist;
+        exercises[exId] = next;
       }
     }
     const lastActiveAt = Math.max(Number(lRec.lastActiveAt) || 0, Number(rRec.lastActiveAt) || 0);
-    out[chapKey] = { ...lRec, exercises, lastActiveAt };
+    const rec = { ...lRec, exercises, lastActiveAt };
+    // Séances d'épreuve : union par début de séance.
+    const sessions = mergeDatedLists(lRec.sessions, rRec.sessions, 'start', 10, (a, b) => ({
+      ...a,
+      evals: Array.from(new Set([...(Array.isArray(a.evals) ? a.evals : []), ...(Array.isArray(b.evals) ? b.evals : [])]
+        .filter((x) => typeof x === 'string'))).sort().slice(0, 40),
+      end: Math.max(Number(a.end) || 0, Number(b.end) || 0),
+      sec: Math.max(Number(a.sec) || 0, Number(b.sec) || 0),
+      hints: Math.max(Number(a.hints) || 0, Number(b.hints) || 0),
+      ...((a.all || b.all) ? { all: true } : {}),
+      ...((a.theme || b.theme) ? { theme: true } : {}),
+    }));
+    if (sessions) rec.sessions = sessions;
+    out[chapKey] = rec;
   }
   return out;
 }

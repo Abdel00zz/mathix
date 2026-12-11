@@ -1,0 +1,41 @@
+/* ============================================================================
+   perf.css — profil GPU (chargé en dernier).
+   Un flou d'arrière-plan (backdrop-filter) relit et floute tout ce qui est
+   dessous à chaque image : sur une barre collante qui défile ou une liste de
+   cartes, c'est le premier poste de dépense GPU d'un téléphone. On le garde là
+   où il se voit (bureau, surfaces translucides) et on le retire ailleurs.
+   ============================================================================ */
+
+/* Surfaces déjà quasi opaques (≥ 92 %) : le flou ne se voit pas, il ne coûte que. */
+#quiz :is(.qz-q, .qz-note, .qz-field, .qz-opt),
+#les .les-top-fab,
+:is(#les-menu, #toc, #exo-menu),
+.close-x {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Téléphone et tablette : aucune surface permanente floutée ; fonds pleins. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .sb,
+  #dash :is(.tabs, .hero-theme-btn, .ch.open, .acc.open),
+  #quiz .qz-bar,
+  #exo .top,
+  #les .top,
+  .mx-lang-capsule {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sb { background: var(--paper); }
+  #dash { --d-folio: color-mix(in srgb, var(--surface) 94%, transparent); --d-pill: color-mix(in srgb, var(--surface) 96%, transparent); }
+  #quiz .qz-bar { background: light-dark(#fff, var(--bg)); }
+  #exo .top { background: light-dark(#f8f8f6, var(--bg)); }
+  #les .top { background: var(--sy-desk); }
+  .mx-lang-capsule { background: light-dark(#fff, rgb(16, 20, 40)); }
+
+  /* Fond fixe : Android le repeint à chaque défilement. */
+  body { background-attachment: scroll; }
+  /* Halos d'ambiance figés (batterie). */
+  body[data-v] .paint::before,
+  body[data-v] .paint::after { animation: none; will-change: auto; }
+}

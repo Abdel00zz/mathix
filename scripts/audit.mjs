@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +79,47 @@ if (fs.existsSync(classesDir)) {
         errors += 1;
       }
     }
+  }
+}
+
+// 2c. Difficultés : un seul vocabulaire (facile/moyen/difficile), aucune absente.
+// Le barème de récompense pondère chaque question et chaque exercice par sa difficulté.
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/normalize-difficulty.mjs'), '--check'], { encoding: 'utf8' });
+  if (r.status !== 0) {
+    console.error(`Difficultés non normalisées : ${(r.stdout || r.stderr).trim()} — lancer node scripts/normalize-difficulty.mjs`);
+    errors += 1;
+  }
+}
+
+// 2d. Récompenses : métadonnées à jour, barème cohérent.
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/rewards-meta.mjs'), '--check'], { encoding: 'utf8' });
+  if (r.status !== 0) {
+    console.error((r.stderr || r.stdout).trim());
+    errors += 1;
+  }
+  try {
+    const rw = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/rewards.json'), 'utf8'));
+    const lv = Array.isArray(rw.levels) ? rw.levels : [];
+    const problems = [];
+    if (!Number.isInteger(rw.rulesVersion)) problems.push('rulesVersion manquant');
+    if (!lv.length || lv[0].at !== 0) problems.push('le premier palier doit commencer à 0');
+    lv.forEach((l, i) => {
+      if (i && !(l.at > lv[i - 1].at)) problems.push(`palier ${l.id} : seuil non croissant`);
+      if (!l.fr || !l.ar || !l.note?.fr || !l.note?.ar) problems.push(`palier ${l.id} : libellé ou notice FR/AR manquant`);
+    });
+    const ids = new Set();
+    for (const d of rw.distinctions || []) {
+      if (ids.has(d.id)) problems.push(`distinction ${d.id} en double`);
+      ids.add(d.id);
+      if (!d.fr || !d.ar || !d.rule?.fr || !d.rule?.ar) problems.push(`distinction ${d.id} : texte FR/AR manquant`);
+    }
+    for (const p of problems) console.error(`rewards.json : ${p}`);
+    errors += problems.length;
+  } catch (err) {
+    console.error(`rewards.json illisible : ${err.message}`);
+    errors += 1;
   }
 }
 

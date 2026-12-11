@@ -1,0 +1,91 @@
+{
+  "rulesVersion": 1,
+  "doc": "Barème des points d'étude (doc/PLAN_RECOMPENSES.md §3 à §7). Valeurs lues par json_engine::rewards ; des valeurs par défaut identiques sont compilées en secours.",
+  "factors": {
+    "difficulty": { "facile": 1.0, "moyen": 1.5, "difficile": 2.0, "expert": 3.0 },
+    "estimatedBlend": 0.5,
+    "hintStep": 0.1,
+    "hintFloor": 0.6,
+    "allHints": 0.5,
+    "spacing": { "retentionBelow": 0.8, "bonus": 1.5 }
+  },
+  "sheet": {
+    "milestones": [25, 50, 75, 100],
+    "milestonePoints": 10,
+    "skimPoints": 2,
+    "activeShare": 0.35,
+    "secPerBlock": 25,
+    "blankPoints": 1,
+    "blankQualityFloor": 0.45,
+    "completeBonus": 10,
+    "rereadPoints": 10,
+    "rereadMinPct": 50
+  },
+  "quiz": {
+    "firstCorrect": { "facile": 2, "moyen": 3, "difficile": 4 },
+    "withHint": 0.7,
+    "validatePct": 60,
+    "validateBonus": 20,
+    "improvePerPct": 0.5,
+    "recall": { "share": 0.3, "minDays": 2, "max": 3, "minPct": 60 },
+    "fixMistakesShare": 0.5,
+    "antiGuess": { "medianSecBelow": 3, "factor": 0.5 }
+  },
+  "exercise": {
+    "base": { "facile": 20, "moyen": 35, "difficile": 50, "expert": 75 },
+    "quality": { "easy": 1.0, "medium": 0.85, "hard": 0.7 },
+    "expectedMin": { "facile": 6, "moyen": 12, "difficile": 20, "expert": 30 },
+    "skimShare": 0.2,
+    "skimFactor": 0.3,
+    "comebackBonus": 0.6,
+    "comebackMinDays": 1,
+    "calibration": { "quizBelowPct": 50, "qualityCap": 0.85 }
+  },
+  "exam": {
+    "perPoint": 8,
+    "completeBonus": 60,
+    "completeMaxDuration": 1.5,
+    "realConditions": 1.2,
+    "capExempt": true
+  },
+  "concours": { "recallMinDays": 3, "recallMax": 3 },
+  "olympiad": { "difficulty": "expert" },
+  "cadre": { "declared": 3, "confirmed": 3, "confirmQuizPct": 70 },
+  "regularity": { "weekBonus": 40, "minDays": 3, "dayMinPoints": 30, "dayMinActiveMin": 15 },
+  "dailyCap": [
+    { "upTo": 250, "rate": 1.0 },
+    { "upTo": 400, "rate": 0.5 },
+    { "upTo": null, "rate": 0.1 }
+  ],
+  "levels": [
+    { "at": 0, "id": "thales", "fr": "Thalès", "ar": "طاليس", "note": { "fr": "Les rapports de longueurs : deux droites parallèles découpent des segments proportionnels.", "ar": "نسب الأطوال: مستقيمان متوازيان يقطعان قطعًا متناسبة." } },
+    { "at": 100, "id": "pythagore", "fr": "Pythagore", "ar": "فيثاغورس", "note": { "fr": "Le théorème du triangle rectangle, et l'idée que les nombres décrivent le monde.", "ar": "مبرهنة المثلث القائم، وفكرة أن الأعداد تصف العالم." } },
+    { "at": 300, "id": "euclide", "fr": "Euclide", "ar": "إقليدس", "note": { "fr": "Les Éléments : démontrer à partir de définitions et d'axiomes.", "ar": "كتاب الأصول: البرهان انطلاقًا من التعاريف والمسلمات." } },
+    { "at": 600, "id": "archimede", "fr": "Archimède", "ar": "أرخميدس", "note": { "fr": "Encadrer π par des polygones : un ancêtre du calcul intégral.", "ar": "تأطير π بمضلعات: سلف الحساب التكاملي." } },
+    { "at": 1000, "id": "hypatie", "fr": "Hypatie", "ar": "هيباتيا", "note": { "fr": "Elle enseigne à Alexandrie les coniques et l'astronomie.", "ar": "درّست في الإسكندرية القطوع المخروطية وعلم الفلك." } },
+    { "at": 1600, "id": "al-khwarizmi", "fr": "Al-Khwarizmi", "ar": "الخوارزمي", "note": { "fr": "Al-jabr : résoudre une équation pas à pas. Son nom a donné le mot « algorithme ».", "ar": "الجبر: حل المعادلة خطوة بخطوة. ومن اسمه جاءت كلمة «خوارزمية»." } },
+    { "at": 2400, "id": "khayyam", "fr": "Omar Khayyam", "ar": "عمر الخيام", "note": { "fr": "Il résout les équations du troisième degré par l'intersection de coniques.", "ar": "حل معادلات الدرجة الثالثة بتقاطع القطوع المخروطية." } },
+    { "at": 3400, "id": "ibn-al-banna", "fr": "Ibn al-Banna al-Marrakushi", "ar": "ابن البناء المراكشي", "note": { "fr": "À Marrakech, aux XIIIe et XIVe siècles : notations algébriques et combinatoire.", "ar": "في مراكش، القرنين 13 و14: الرموز الجبرية والتحليل التوفيقي." } },
+    { "at": 4700, "id": "descartes", "fr": "Descartes", "ar": "ديكارت", "note": { "fr": "Un repère, des coordonnées : la géométrie devient calcul.", "ar": "معلم وإحداثيات: تصبح الهندسة حسابًا." } },
+    { "at": 6300, "id": "euler", "fr": "Euler", "ar": "أويلر", "note": { "fr": "Le nombre e, la notion de fonction, et e^{iπ} + 1 = 0.", "ar": "العدد e، ومفهوم الدالة، و e^{iπ} + 1 = 0." } },
+    { "at": 8300, "id": "gauss", "fr": "Gauss", "ar": "غاوس", "note": { "fr": "Arithmétique, loi normale, moindres carrés : le prince des mathématiciens.", "ar": "الحسابيات، القانون الطبيعي، المربعات الصغرى: أمير الرياضيين." } },
+    { "at": 11000, "id": "mirzakhani", "fr": "Maryam Mirzakhani", "ar": "مريم ميرزاخاني", "note": { "fr": "Première femme lauréate de la médaille Fields (2014), pour la géométrie des surfaces.", "ar": "أول امرأة تنال وسام فيلدز (2014) عن هندسة السطوح." } }
+  ],
+  "distinctions": [
+    { "id": "first-step", "fr": "Premier pas", "ar": "الخطوة الأولى", "rule": { "fr": "Lire une fiche activement en entier.", "ar": "قراءة ملخص كامل قراءة نشطة." } },
+    { "id": "flawless", "fr": "Sans-faute", "ar": "دون خطأ", "rule": { "fr": "Un quiz à 100 % au premier essai, sans indice.", "ar": "اختبار بنسبة 100٪ من المحاولة الأولى دون تلميح." } },
+    { "id": "comeback", "fr": "Retour gagnant", "ar": "عودة موفقة", "rule": { "fr": "Un exercice « à revoir » repris plus tard et maîtrisé.", "ar": "تمرين «للمراجعة» استُؤنف لاحقًا وأُتقن." } },
+    { "id": "long-memory", "fr": "Mémoire longue", "ar": "ذاكرة طويلة", "rule": { "fr": "Un quiz réussi au moins 30 jours après sa première validation.", "ar": "اختبار ناجح بعد 30 يومًا على الأقل من أول نجاح." } },
+    { "id": "perseverance", "fr": "Persévérance", "ar": "مثابرة", "rule": { "fr": "Un quiz amené de moins de 60 % à 80 % ou plus, en essais espacés.", "ar": "رفع نتيجة اختبار من أقل من 60٪ إلى 80٪ فأكثر عبر محاولات متباعدة." } },
+    { "id": "autonomous", "fr": "Autonome", "ar": "مستقل", "rule": { "fr": "10 exercices difficiles maîtrisés sans indice.", "ar": "إتقان 10 تمارين صعبة دون تلميح." } },
+    { "id": "lucid", "fr": "Juge lucide", "ar": "حكم صائب", "rule": { "fr": "Des auto-évaluations confirmées par les quiz sur 5 chapitres.", "ar": "تقييمات ذاتية تؤكدها الاختبارات في 5 فصول." } },
+    { "id": "explorer", "fr": "Explorateur", "ar": "مستكشف", "rule": { "fr": "Tous les blancs d'une fiche travaillés avec une cadence réfléchie.", "ar": "العمل على كل الفراغات في ملخص بإيقاع متأنٍّ." } },
+    { "id": "regular", "fr": "Régulier", "ar": "منتظم", "rule": { "fr": "4 semaines actives consécutives.", "ar": "4 أسابيع نشطة متتالية." } },
+    { "id": "chapter-done", "fr": "Chapitre accompli", "ar": "فصل مكتمل", "rule": { "fr": "Fiche lue, quiz à 80 % ou plus, 60 % des exercices faits.", "ar": "ملخص مقروء، اختبار بـ80٪ فأكثر، و60٪ من التمارين منجزة." } },
+    { "id": "real-conditions", "fr": "Conditions réelles", "ar": "ظروف حقيقية", "rule": { "fr": "Une épreuve nationale complète, minutée, sans indice.", "ar": "امتحان وطني كامل، بالتوقيت ودون تلميح." } },
+    { "id": "annalist", "fr": "Annaliste", "ar": "متمرس في الامتحانات", "rule": { "fr": "10 épreuves complètes.", "ar": "10 امتحانات كاملة." } },
+    { "id": "cadre-confirmed", "fr": "Cadre confirmé", "ar": "إطار مؤكد", "rule": { "fr": "Toutes les compétences du cadre de la classe confirmées.", "ar": "تأكيد كل كفايات الإطار المرجعي للقسم." } },
+    { "id": "concours", "fr": "Concours", "ar": "مباراة", "rule": { "fr": "70 % ou plus dans une école.", "ar": "70٪ فأكثر في مباراة مدرسة." } },
+    { "id": "olympiad-spirit", "fr": "Esprit d'Olympiade", "ar": "روح الأولمبياد", "rule": { "fr": "Un problème d'olympiade traité.", "ar": "معالجة مسألة أولمبياد." } }
+  ]
+}

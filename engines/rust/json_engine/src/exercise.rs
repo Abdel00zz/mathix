@@ -2,7 +2,7 @@
 //! fusion CRDT de progression et calcul de maîtrise (`json_engine::exercise`).
 
 use serde_json::{json, Map, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::helpers::norm_text;
 
@@ -411,6 +411,81 @@ fn merge_string_sets(a: Option<&Value>, b: Option<&Value>) -> Value {
     Value::Array(set.into_iter().map(Value::String).collect())
 }
 
+/// Union par clé de deux tables d'ensembles `{ clé: [ids] }` (questions réussies
+/// ou manquées par fichier de quiz) : monotone, commutative, idempotente.
+fn merge_id_set_maps(a: Option<&Value>, b: Option<&Value>) -> Option<Value> {
+    let (am, bm) = (a.and_then(Value::as_object), b.and_then(Value::as_object));
+    if am.is_none() && bm.is_none() {
+        return None;
+    }
+    let mut out = Map::new();
+    for m in [am, bm].into_iter().flatten() {
+        for (k, v) in m {
+            let merged = merge_string_sets(out.get(k), Some(v));
+            out.insert(k.clone(), merged);
+        }
+    }
+    Some(Value::Object(out))
+}
+
+/// Union de deux listes d'entrées datées, dédupliquées par `key` et triées par
+/// `key`, bornée aux `cap` plus récentes. Pour une même clé, `pick` choisit l'entrée.
+fn merge_dated_lists(
+    a: Option<&Value>,
+    b: Option<&Value>,
+    key: &str,
+    cap: usize,
+    pick: fn(&Value, &Value) -> Value,
+) -> Option<Value> {
+    let (aa, ba) = (a.and_then(Value::as_array), b.and_then(Value::as_array));
+    if aa.is_none() && ba.is_none() {
+        return None;
+    }
+    let mut by: BTreeMap<u64, Value> = BTreeMap::new();
+    for arr in [aa, ba].into_iter().flatten() {
+        for it in arr.iter().filter(|v| v.is_object()) {
+            let k = val_u64(it.get(key));
+            let next = match by.get(&k) {
+                Some(prev) => pick(prev, it),
+                // Normalisée même seule : la fusion reste idempotente.
+                None => pick(it, it),
+            };
+            by.insert(k, next);
+        }
+    }
+    let mut list: Vec<Value> = by.into_values().collect();
+    if list.len() > cap {
+        list.drain(0..list.len() - cap);
+    }
+    Some(Value::Array(list))
+}
+
+/// Même auto-évaluation vue de deux appareils : la plus complète l'emporte.
+fn pick_eval_entry(a: &Value, b: &Value) -> Value {
+    if canonical_len(b) > canonical_len(a) { b.clone() } else { a.clone() }
+}
+
+fn canonical_len(v: &Value) -> usize {
+    v.as_object().map(|m| m.len()).unwrap_or(0)
+}
+
+/// Même séance d'épreuve vue de deux appareils : union des exercices évalués,
+/// bornes et indices maximaux.
+fn pick_session(a: &Value, b: &Value) -> Value {
+    let mut out = a.clone();
+    let evals = merge_string_sets(a.get("evals"), b.get("evals"));
+    out["evals"] = evals;
+    for f in ["end", "sec", "hints"] {
+        out[f] = json!(val_u64(a.get(f)).max(val_u64(b.get(f))));
+    }
+    for f in ["all", "theme"] {
+        if val_bool(a.get(f)) || val_bool(b.get(f)) {
+            out[f] = json!(true);
+        }
+    }
+    out
+}
+
 fn merge_revision(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value {
     let mut out = local.clone();
     for (ch_key, r_val) in remote {
@@ -541,6 +616,11 @@ fn merge_quiz(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value 
         }
 
         merged.insert("history".to_string(), Value::Array(history));
+        for field in ["okIds", "koIds"] {
+            if let Some(v) = merge_id_set_maps(l_obj.get(field), r_obj.get(field)) {
+                merged.insert(field.to_string(), v);
+            }
+        }
         merged.insert("answeredPct".to_string(), json!(answered_pct));
         merged.insert("isSubmitted".to_string(), json!(is_submitted));
         merged.insert("lastActiveAt".to_string(), json!(last_at));
@@ -598,11 +678,17 @@ fn merge_exercises(local: &Map<String, Value>, remote: &Map<String, Value>) -> V
                 let corr_viewed = val_bool(l_ex_obj.get("correctionsViewed"))
                     || val_bool(r_ex_obj.get("correctionsViewed"));
                 ex_merged.insert("correctionsViewed".to_string(), json!(corr_viewed));
+                if let Some(h) = merge_dated_lists(l_ex_obj.get("history"), r_ex_obj.get("history"), "at", 12, pick_eval_entry) {
+                    ex_merged.insert("history".to_string(), h);
+                }
                 ex_merged.insert("lastActiveAt".to_string(), json!(l_at.max(r_at)));
                 ex_map.insert(ex_id.clone(), Value::Object(ex_merged));
             }
         }
         merged.insert("exercises".to_string(), Value::Object(ex_map));
+        if let Some(ss) = merge_dated_lists(l_obj.get("sessions"), r_obj.get("sessions"), "start", 10, pick_session) {
+            merged.insert("sessions".to_string(), ss);
+        }
         let last_at = val_u64(l_obj.get("lastActiveAt")).max(val_u64(r_obj.get("lastActiveAt")));
         merged.insert("lastActiveAt".to_string(), json!(last_at));
 
@@ -908,6 +994,40 @@ pub fn op_chapter_mastery(req: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn merge(ns: &str, a: &Value, b: &Value) -> Value {
+        op_merge_progress(&json!({ "namespace": ns, "local": a, "remote": b }))["merged"].clone()
+    }
+
+    #[test]
+    fn reward_data_merges_are_unions_and_commutative() {
+        let a = json!({ "c::a": { "answeredPct": 100, "okIds": { "quiz": ["q1", "q2"] },
+            "history": [{ "at": 10, "score": 2, "total": 3, "pct": 66, "quiz": "quiz", "byDiff": { "f": [1, 1] }, "hints": 1 }] } });
+        let b = json!({ "c::a": { "answeredPct": 100, "okIds": { "quiz": ["q3"], "diag": ["q1"] },
+            "history": [{ "at": 20, "score": 1, "total": 1, "pct": 100, "retry": true }] } });
+        let ab = merge("progress-quiz", &a, &b);
+        assert_eq!(ab["c::a"]["okIds"], merge("progress-quiz", &b, &a)["c::a"]["okIds"]);
+        assert_eq!(ab["c::a"]["okIds"]["quiz"], json!(["q1", "q2", "q3"]));
+        assert_eq!(ab["c::a"]["okIds"]["diag"], json!(["q1"]));
+        assert_eq!(merge("progress-quiz", &ab, &ab)["c::a"]["okIds"], ab["c::a"]["okIds"]);
+        let h = ab["c::a"]["history"].as_array().unwrap();
+        assert_eq!(h[0]["byDiff"], json!({ "f": [1, 1] }));
+        assert_eq!(h[1]["retry"], true);
+
+        let ea = json!({ "c::x": { "exercises": { "e1": { "evaluated": "hard", "lastActiveAt": 100, "history": [{ "at": 100, "ev": "hard" }] } },
+            "sessions": [{ "start": 5, "end": 50, "sec": 40, "evals": ["e1"], "hints": 0 }] } });
+        let eb = json!({ "c::x": { "exercises": { "e1": { "evaluated": "easy", "lastActiveAt": 900, "history": [{ "at": 900, "ev": "easy" }] } },
+            "sessions": [{ "start": 5, "end": 90, "sec": 80, "evals": ["e2"], "hints": 2 }, { "start": 200, "end": 260, "sec": 50, "evals": [] }] } });
+        let m1 = merge("progress-exercises", &ea, &eb);
+        let m2 = merge("progress-exercises", &eb, &ea);
+        assert_eq!(m1["c::x"]["exercises"]["e1"]["history"], m2["c::x"]["exercises"]["e1"]["history"]);
+        assert_eq!(m1["c::x"]["exercises"]["e1"]["history"].as_array().unwrap().len(), 2);
+        assert_eq!(m1["c::x"]["exercises"]["e1"]["evaluated"], "easy");
+        let s = m1["c::x"]["sessions"].as_array().unwrap();
+        assert_eq!(s.len(), 2, "{s:?}");
+        assert_eq!(m1["c::x"]["sessions"], m2["c::x"]["sessions"]);
+        assert_eq!(merge("progress-exercises", &m1, &m1)["c::x"]["sessions"], m1["c::x"]["sessions"]);
+    }
 
     #[test]
     fn quiz_merge_keeps_latest_attempt_until_a_finished_one_follows() {

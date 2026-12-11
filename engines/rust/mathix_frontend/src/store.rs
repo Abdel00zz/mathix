@@ -1196,12 +1196,68 @@ impl Store {
     }
 
     pub fn record_quiz_attempt(&mut self, class_id: &str, chapter_id: &str, score: usize, total: usize, duration_sec: u64, now: u64) -> Vec<Value> {
+        self.record_quiz_attempt_detail(class_id, chapter_id, score, total, duration_sec, &Value::Null, now)
+    }
+
+    /// Essai de quiz avec son détail (points d'étude) : `detail` vient de
+    /// `QuizState::outcome()` — `{ quiz, ok[], ko[], byDiff{f,m,d:[réussies,posées]}, hints, retry }`.
+    /// Les questions réussies et manquées s'accumulent par fichier de quiz (`okIds`,
+    /// `koIds`, unions) : une question n'est payée qu'à sa première réussite.
+    #[allow(clippy::too_many_arguments)]
+    pub fn record_quiz_attempt_detail(
+        &mut self,
+        class_id: &str,
+        chapter_id: &str,
+        score: usize,
+        total: usize,
+        duration_sec: u64,
+        detail: &Value,
+        now: u64,
+    ) -> Vec<Value> {
         let pct = if total > 0 { ((score * 100) / total) as u64 } else { 0 };
         let k = Self::chap_key(class_id, chapter_id);
         let rec = ensure_obj(&mut self.quiz, &k);
+        let quiz_key = detail.get("quiz").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or("quiz").to_string();
+        if detail.is_object()
+            && let Some(m) = rec.as_object_mut() {
+                for (field, src) in [("okIds", "ok"), ("koIds", "ko")] {
+                    let ids: Vec<&str> = detail.get(src).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+                    if ids.is_empty() {
+                        continue;
+                    }
+                    let map = m.entry(field).or_insert_with(|| json!({}));
+                    if !map.is_object() {
+                        *map = json!({});
+                    }
+                    let list = map.as_object_mut().unwrap().entry(quiz_key.clone()).or_insert_with(|| json!([]));
+                    if !list.is_array() {
+                        *list = json!([]);
+                    }
+                    let arr = list.as_array_mut().unwrap();
+                    for id in ids {
+                        if arr.len() < QUIZ_IDS_CAP && !arr.iter().any(|v| v.as_str() == Some(id)) {
+                            arr.push(json!(id));
+                        }
+                    }
+                }
+            }
+        let mut entry = json!({ "at": now, "score": score, "total": total, "pct": pct, "durationSec": duration_sec });
+        if detail.is_object() {
+            entry["quiz"] = json!(quiz_key);
+            if let Some(bd) = detail.get("byDiff").filter(|v| v.is_object()) {
+                entry["byDiff"] = bd.clone();
+            }
+            let hints = detail.get("hints").and_then(Value::as_u64).unwrap_or(0);
+            if hints > 0 {
+                entry["hints"] = json!(hints);
+            }
+            if detail.get("retry").and_then(Value::as_bool) == Some(true) {
+                entry["retry"] = json!(true);
+            }
+        }
         let hist = rec.as_object_mut().unwrap().entry("history").or_insert_with(|| json!([]));
         if let Some(arr) = hist.as_array_mut() {
-            arr.push(json!({ "at": now, "score": score, "total": total, "pct": pct, "durationSec": duration_sec }));
+            arr.push(entry);
             if arr.len() > 20 {
                 let drop_n = arr.len() - 20;
                 arr.drain(0..drop_n);
@@ -1243,6 +1299,27 @@ impl Store {
         let item = ensure_obj(exs, ex_id);
         let evaluated_label = patch.get("evaluated").and_then(Value::as_str).map(|s| s.to_string());
         if let Some(m) = item.as_object_mut() {
+            // Historique des auto-évaluations (points d'étude : « retour gagnant », rejeux
+            // sans progrès). L'évaluation précédente, d'avant l'historique, y est reprise.
+            if let Some(ev) = evaluated_label.as_deref() {
+                let prev = exercise_history_entry(m, None);
+                let entry = exercise_history_entry(&patch, Some((ev, now)));
+                let hist = m.entry("history").or_insert_with(|| json!([]));
+                if !hist.is_array() {
+                    *hist = json!([]);
+                }
+                if let Some(arr) = hist.as_array_mut() {
+                    if arr.is_empty()
+                        && let Some(p) = prev {
+                            arr.push(p);
+                        }
+                    arr.extend(entry);
+                    if arr.len() > EXERCISE_HISTORY_CAP {
+                        let drop_n = arr.len() - EXERCISE_HISTORY_CAP;
+                        arr.drain(0..drop_n);
+                    }
+                }
+            }
             for (pk, pv) in patch {
                 m.insert(pk, pv);
             }
@@ -1256,6 +1333,69 @@ impl Store {
             effs.push(self.push_activity("exercise-eval", &format!("Exercice {ex_id} évalué ({ev})"), "eleve", now));
         }
         effs
+    }
+
+    /// Séance d'épreuve (examen complet ou mode thème) : une entrée par ouverture de
+    /// l'épreuve, mise à jour à chaque auto-évaluation. Sert aux bonus « épreuve
+    /// complète » et « conditions réelles » (durée, indices) du barème de récompense.
+    #[allow(clippy::too_many_arguments)]
+    pub fn record_exam_session(
+        &mut self,
+        class_id: &str,
+        exam_ch: &str,
+        start: u64,
+        elapsed_sec: u64,
+        evaluated: &[String],
+        hints: usize,
+        all_hints: bool,
+        theme: bool,
+        now: u64,
+    ) -> Value {
+        let k = Self::chap_key(class_id, exam_ch);
+        let rec = ensure_obj(&mut self.exercises, &k);
+        if let Some(m) = rec.as_object_mut() {
+            let list = m.entry("sessions").or_insert_with(|| json!([]));
+            if !list.is_array() {
+                *list = json!([]);
+            }
+            if let Some(arr) = list.as_array_mut() {
+                let pos = arr.iter().position(|s| s.get("start").and_then(Value::as_u64) == Some(start));
+                let mut ids: Vec<String> = pos
+                    .and_then(|i| arr[i].get("evals").and_then(Value::as_array))
+                    .map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+                    .unwrap_or_default();
+                for id in evaluated {
+                    if !ids.contains(id) {
+                        ids.push(id.clone());
+                    }
+                }
+                let prev_hints = pos.and_then(|i| arr[i].get("hints").and_then(Value::as_u64)).unwrap_or(0);
+                let prev_all = pos.and_then(|i| arr[i].get("all").and_then(Value::as_bool)).unwrap_or(false);
+                let mut entry = json!({
+                    "start": start,
+                    "end": now,
+                    "sec": elapsed_sec,
+                    "evals": ids,
+                    "hints": prev_hints.max(hints as u64),
+                });
+                if all_hints || prev_all {
+                    entry["all"] = json!(true);
+                }
+                if theme {
+                    entry["theme"] = json!(true);
+                }
+                match pos {
+                    Some(i) => arr[i] = entry,
+                    None => arr.push(entry),
+                }
+                if arr.len() > EXAM_SESSIONS_CAP {
+                    let drop_n = arr.len() - EXAM_SESSIONS_CAP;
+                    arr.drain(0..drop_n);
+                }
+            }
+            m.insert("lastActiveAt".into(), json!(now));
+        }
+        storage_effect(KEY_EXERCISES, &self.exercises)
     }
 
     pub fn count_exercises_done(&self, class_id: &str, chapter_id: &str) -> usize {
@@ -1617,6 +1757,36 @@ fn normalize_guest_quota(v: Value) -> Value {
     json!({ "v": 1, "chapters": Value::Object(clean_chapters) })
 }
 
+/// Taille maximale de l'historique d'auto-évaluation d'un exercice.
+const EXERCISE_HISTORY_CAP: usize = 12;
+/// Séances d'épreuve conservées par sujet.
+const EXAM_SESSIONS_CAP: usize = 10;
+/// Questions réussies / manquées mémorisées par fichier de quiz.
+const QUIZ_IDS_CAP: usize = 600;
+
+/// Entrée d'historique d'auto-évaluation : `{ at, ev, sec?, hints?, all? }`.
+/// Sans `fresh`, décrit l'évaluation déjà enregistrée sur l'exercice (s'il y en a une).
+fn exercise_history_entry(src: &Map<String, Value>, fresh: Option<(&str, u64)>) -> Option<Value> {
+    let (ev, at) = match fresh {
+        Some((ev, at)) => (ev.to_string(), at),
+        None => (
+            src.get("evaluated").and_then(Value::as_str)?.to_string(),
+            src.get("lastActiveAt").and_then(Value::as_u64).unwrap_or(0),
+        ),
+    };
+    let mut e = json!({ "at": at, "ev": ev });
+    if let Some(sec) = src.get("durationSec").and_then(Value::as_u64).filter(|s| *s > 0) {
+        e["sec"] = json!(sec);
+    }
+    if let Some(h) = src.get("hintsUsed").and_then(Value::as_u64).filter(|h| *h > 0) {
+        e["hints"] = json!(h);
+    }
+    if src.get("hintsAll").and_then(Value::as_bool) == Some(true) {
+        e["all"] = json!(true);
+    }
+    Some(e)
+}
+
 fn merge_guest_quota(target: &mut Value, incoming: &Value) {
     let dst = ensure_obj(target, "chapters");
     let Some(dst_map) = dst.as_object_mut() else {
@@ -1910,5 +2080,83 @@ mod cloud_pull_tests {
         assert!(quiz_keys(&effs2).iter().all(|(cloud, _)| *cloud), "{effs2:?}");
         let (_, effs3) = st.apply_cloud_student(&json!({ "student": { "progress-quiz": st.quiz.clone() } }));
         assert!(quiz_keys(&effs3).is_empty(), "stable after one round: {effs3:?}");
+    }
+}
+
+#[cfg(test)]
+mod reward_data_tests {
+    use super::*;
+
+    fn patch(ev: &str, sec: u64) -> Map<String, Value> {
+        json!({ "evaluated": ev, "durationSec": sec }).as_object().unwrap().clone()
+    }
+
+    #[test]
+    fn exercise_history_keeps_previous_evaluation_and_is_capped() {
+        let mut st = Store::new();
+        // Évaluation d'avant l'historique (données existantes).
+        st.exercises = json!({ "c::ch": { "exercises": { "e1": { "evaluated": "hard", "lastActiveAt": 10 } } } });
+        st.set_exercise("c", "ch", "e1", patch("medium", 120), 20);
+        let h = st.get_exercise("c", "ch", "e1").unwrap()["history"].as_array().unwrap().clone();
+        assert_eq!(h.len(), 2, "{h:?}");
+        assert_eq!(h[0]["ev"], "hard");
+        assert_eq!(h[1]["ev"], "medium");
+        assert_eq!(h[1]["at"], 20);
+        for t in 0..20 {
+            st.set_exercise("c", "ch", "e1", patch("easy", 60), 100 + t);
+        }
+        let h = st.get_exercise("c", "ch", "e1").unwrap()["history"].as_array().unwrap().len();
+        assert_eq!(h, EXERCISE_HISTORY_CAP);
+        // Un patch sans évaluation (ouverture, indice) n'ajoute rien.
+        let open = json!({ "hintsSeen": 1 }).as_object().unwrap().clone();
+        st.set_exercise("c", "ch", "e1", open, 500);
+        assert_eq!(st.get_exercise("c", "ch", "e1").unwrap()["history"].as_array().unwrap().len(), EXERCISE_HISTORY_CAP);
+    }
+
+    #[test]
+    fn quiz_detail_unions_ids_and_records_breakdown() {
+        let mut st = Store::new();
+        let d1 = json!({ "quiz": "quiz", "ok": ["q1", "q2"], "ko": ["q3"], "byDiff": { "f": [2, 2], "d": [0, 1] }, "hints": 2 });
+        st.record_quiz_attempt_detail("c", "ch", 2, 3, 40, &d1, 10);
+        let d2 = json!({ "quiz": "quiz", "ok": ["q3", "q1"], "ko": [], "byDiff": { "d": [1, 1] }, "retry": true });
+        st.record_quiz_attempt_detail("c", "ch", 1, 1, 9, &d2, 20);
+        let rec = &st.quiz["c::ch"];
+        assert_eq!(rec["okIds"]["quiz"], json!(["q1", "q2", "q3"]));
+        assert_eq!(rec["koIds"]["quiz"], json!(["q3"]));
+        let h = rec["history"].as_array().unwrap();
+        assert_eq!(h[0]["byDiff"], json!({ "f": [2, 2], "d": [0, 1] }));
+        assert_eq!(h[0]["hints"], 2);
+        assert!(h[0].get("retry").is_none());
+        assert_eq!(h[1]["retry"], true);
+        assert!(h[1].get("hints").is_none());
+    }
+
+    #[test]
+    fn quiz_without_detail_stays_as_before() {
+        let mut st = Store::new();
+        st.record_quiz_attempt_detail("c", "ch", 1, 2, 5, &Value::Null, 10);
+        let rec = &st.quiz["c::ch"];
+        assert!(rec.get("okIds").is_none());
+        assert!(rec["history"][0].get("quiz").is_none());
+    }
+
+    #[test]
+    fn exam_session_upserts_by_start() {
+        let mut st = Store::new();
+        st.record_exam_session("c", "exam-x", 1000, 300, &["x1".into()], 0, false, false, 1300);
+        st.record_exam_session("c", "exam-x", 1000, 900, &["x2".into()], 1, false, false, 1900);
+        st.record_exam_session("c", "exam-x", 5000, 60, &["x1".into()], 0, true, true, 5060);
+        let s = st.exercises["c::exam-x"]["sessions"].as_array().unwrap();
+        assert_eq!(s.len(), 2);
+        assert_eq!(s[0]["evals"], json!(["x1", "x2"]));
+        assert_eq!(s[0]["end"], 1900);
+        assert_eq!(s[0]["sec"], 900);
+        assert_eq!(s[0]["hints"], 1);
+        assert_eq!(s[1]["all"], true);
+        assert_eq!(s[1]["theme"], true);
+        for i in 0..15u64 {
+            st.record_exam_session("c", "exam-x", 10_000 + i, 1, &[], 0, false, false, 20_000 + i);
+        }
+        assert_eq!(st.exercises["c::exam-x"]["sessions"].as_array().unwrap().len(), EXAM_SESSIONS_CAP);
     }
 }

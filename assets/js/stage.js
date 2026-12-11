@@ -316,10 +316,22 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
 // ── Écrans de chargement ─────────────────────────────────────────────────────
 // <div class="mx-loader" data-scene="…"> : démarrage (#splash-screen) et pages
 // intermédiaires rendues par le moteur pendant qu'un document arrive.
-// Un écran d'attente reste au moins LOADER_MIN_MS à l'écran : le logo a le temps
-// de s'écrire (point à 1,9 s, libellé à 2,2 s) et la scène de s'installer, au lieu
-// d'un éclair quand le document est déjà en cache.
-export const LOADER_MIN_MS = 3200;
+// L'écran de démarrage reste au moins SPLASH_MIN_MS : le logo a le temps de s'écrire.
+// Une page intermédiaire, elle, ne doit pas ralentir la navigation : elle reste
+// invisible pendant LOADER_DELAY_MS (CSS, même valeur) et, si le document arrive
+// avant, elle disparaît sans avoir été vue. Une fois visible, elle reste au moins
+// LOADER_SHOW_MS pour ne pas clignoter.
+export const SPLASH_MIN_MS = 2200;
+export const LOADER_DELAY_MS = 200;
+export const LOADER_SHOW_MS = 480;
+/** Temps qu'un écran d'attente doit encore rester affiché, mesuré depuis son montage. */
+function holdLeft(el) {
+  const since = Number(el.dataset.since || 0);
+  const shown = performance.now() - since;
+  if (el.id === 'splash-screen' || since === 0) return Math.max(0, SPLASH_MIN_MS - shown);
+  if (shown < LOADER_DELAY_MS) return 0;
+  return Math.max(0, LOADER_DELAY_MS + LOADER_SHOW_MS - shown);
+}
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function mountLoaders(root = document, { since } = {}) {
@@ -339,7 +351,7 @@ export function mountLoaders(root = document, { since } = {}) {
 
 // Quand la page attendue remplace un écran de chargement, celui-ci ne disparaît pas
 // d'un coup : il est sorti du flux (position fixe, inchangée) et la page est montée
-// dessous. Avec `hold`, le voile reste jusqu'à la durée minimale (LOADER_MIN_MS) : le
+// dessous. Avec `hold`, le voile reste jusqu'à sa durée minimale (holdLeft) : le
 // travail lourd (rendu, formules, mesures) se fait sous l'animation, et la fin n'est
 // plus qu'un fondu sur le compositeur, sans à-coup.
 const held = new Set();
@@ -364,14 +376,20 @@ export function releaseLoader(target, { hold = false } = {}) {
   el.removeAttribute('role');
   el.setAttribute('aria-hidden', 'true');
   liftToBody(el);
-  const left = hold ? Math.max(0, LOADER_MIN_MS - (performance.now() - Number(el.dataset.since || 0))) : 0;
+  // Pas encore visible (délai CSS non écoulé) : retiré tout de suite, sans fondu.
+  const since = Number(el.dataset.since || 0);
+  if (el.id !== 'splash-screen' && since > 0 && performance.now() - since < LOADER_DELAY_MS) {
+    el.remove();
+    return;
+  }
+  const left = hold ? holdLeft(el) : 0;
   const entry = { timer: 0, go: null };
   entry.go = () => {
     if (!held.delete(entry)) return;
     clearTimeout(entry.timer);
     // Deux frames : la page montée dessous est peinte avant que le voile ne s'ouvre.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
+      el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
         .finished.then(() => el.remove(), () => el.remove());
     }));
   };
@@ -389,7 +407,7 @@ export function loaderHold() {
   if (reducedMotion()) return 0;
   let wait = 0;
   for (const el of document.querySelectorAll('.mx-loader[data-live]:not([data-leaving])')) {
-    wait = Math.max(wait, LOADER_MIN_MS - (performance.now() - Number(el.dataset.since || 0)));
+    wait = Math.max(wait, holdLeft(el));
   }
   return wait;
 }

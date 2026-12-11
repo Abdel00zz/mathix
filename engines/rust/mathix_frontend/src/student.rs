@@ -2251,12 +2251,13 @@ impl App {
                         let mut se = self.store.set_exercise(&class_id, &chapter_id, &ex_id, p, self.now_ms);
                         effs.append(&mut se);
                     }
-                    Route::ExamDetail { class_id, path, .. } => {
+                    Route::ExamDetail { class_id, path, theme, ex: ex_param } => {
                         if let Some(exam) = self.get_doc(&path) {
                             let exam_id = exam["id"].as_str().unwrap_or("exam");
                             let exam_ch = format!("exam-{exam_id}");
                             let exs = exam["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
                             let pick = self.exo_state.pending_eval_idx;
+                            let mut done_ids = Vec::new();
                             for (i, ex) in exs.iter().enumerate().filter(|(i, _)| pick == usize::MAX || *i == pick) {
                                 let eid = ex["id"].as_str().unwrap_or("ex");
                                 let mut p = Map::new();
@@ -2265,6 +2266,24 @@ impl App {
                                 self.insert_hint_usage(&mut p, &format!("exam-{i}-p"));
                                 let mut se = self.store.set_exercise(&class_id, &exam_ch, eid, p, self.now_ms);
                                 effs.append(&mut se);
+                                done_ids.push(eid.to_string());
+                            }
+                            // Séance d'épreuve : une par ouverture, enrichie à chaque évaluation.
+                            if !done_ids.is_empty() {
+                                let start = if self.exo_state.session_at > 0 { self.exo_state.session_at } else { self.now_ms };
+                                let hints = self.exo_state.hints_seen.len();
+                                let isolated = theme.is_some() || ex_param.is_some();
+                                effs.push(self.store.record_exam_session(
+                                    &class_id,
+                                    &exam_ch,
+                                    start,
+                                    self.exo_state.elapsed_sec,
+                                    &done_ids,
+                                    hints,
+                                    self.exo_state.hints_all_used,
+                                    isolated,
+                                    self.now_ms,
+                                ));
                             }
                         }
                     }
@@ -2333,12 +2352,14 @@ impl App {
                             );
                             effs.append(&mut ce);
                         } else {
-                            let mut qe = self.store.record_quiz_attempt(
+                            let detail = self.quiz_state.outcome();
+                            let mut qe = self.store.record_quiz_attempt_detail(
                                 &self.quiz_state.class_id,
                                 &self.quiz_state.chapter_id,
                                 self.quiz_state.score,
                                 self.quiz_state.questions.len(),
                                 self.quiz_state.total_elapsed,
+                                &detail,
                                 self.now_ms,
                             );
                             effs.append(&mut qe);
@@ -2362,12 +2383,14 @@ impl App {
                             );
                             effs.append(&mut ce);
                         } else {
-                            let mut qe = self.store.record_quiz_attempt(
+                            let detail = self.quiz_state.outcome();
+                            let mut qe = self.store.record_quiz_attempt_detail(
                                 &self.quiz_state.class_id,
                                 &self.quiz_state.chapter_id,
                                 self.quiz_state.score,
                                 self.quiz_state.questions.len(),
                                 self.quiz_state.total_elapsed,
+                                &detail,
                                 self.now_ms,
                             );
                             effs.append(&mut qe);

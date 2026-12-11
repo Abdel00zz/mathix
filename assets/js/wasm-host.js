@@ -91,9 +91,8 @@ function deferShellIntoNav(effects) {
         const next = e.hasSb ? '1' : '0';
         if ((body.dataset.hasSb || '') !== next) sb = next === '1' ? 'in' : 'out';
       }
-    } else if (e.attr === 'data-section' && (body.dataset.section || '') !== (e.value || '')) {
-      reveal = true;
     }
+    // Changement de section (onglet) : simple fondu de la scène, pas de dévoilement.
   }
   mount.deferred = deferred;
   mount.reveal = reveal || Boolean(sb);
@@ -101,8 +100,15 @@ function deferShellIntoNav(effects) {
   return new Set(deferred);
 }
 
-/** Dévoilement circulaire du nouveau fond depuis le point touché (sinon le haut de page). */
+/** Téléphone ou tablette : profil de transition court (CSS), sans clip-path. */
+const navLiteMq = window.matchMedia?.('(max-width: 1024px), (pointer: coarse)');
+
+/**
+ * Dévoilement circulaire du nouveau fond depuis le point touché (bureau seulement).
+ * Seuls clip-path (nouvelle page) et transform (ancienne) sont animés : aucun filtre.
+ */
 function playNavReveal(vt, navKind) {
+  if (navLiteMq?.matches) return;
   const root = document.documentElement;
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -115,11 +121,11 @@ function playNavReveal(vt, navKind) {
       const ease = 'cubic-bezier(0.65, 0, 0.25, 1)';
       root.animate(
         { clipPath: [`circle(0px at ${o.x}px ${o.y}px)`, `circle(${r}px at ${o.x}px ${o.y}px)`] },
-        { duration: 640, easing: ease, pseudoElement: '::view-transition-new(root)' },
+        { duration: 440, easing: ease, pseudoElement: '::view-transition-new(root)' },
       );
       root.animate(
-        { transform: ['scale(1)', 'scale(0.965)'], filter: ['brightness(1)', 'brightness(0.94)'] },
-        { duration: 640, easing: ease, pseudoElement: '::view-transition-old(root)' },
+        { transform: ['scale(1)', 'scale(0.98)'], opacity: [1, 0.6] },
+        { duration: 440, easing: ease, pseudoElement: '::view-transition-old(root)' },
       );
     })
     .catch(() => {});
@@ -1712,19 +1718,17 @@ function afterNavSettled(fn) {
   vt.finished.then(fn, fn);
 }
 
-function hydrateMath(root) {
-  if (!root) return;
-  enhanceLessonUI(root);
-  highlightLessonLexicon(root);
-  fitMedia(root);
-  if (typeof window.katex === 'undefined') return;
-  const slots = root.querySelectorAll('.math-tex[data-tex]');
-  for (const el of slots) {
-    if (el.dataset.rendered === '1') continue;
-    const tex = el.dataset.tex || '';
-    const displayMode = el.dataset.display === '1';
+// Rendu KaTeX mémorisé : les mêmes expressions reviennent d'une fiche à l'autre
+// (et à chaque retour sur la même fiche) ; seule l'insertion HTML est refaite.
+const katexCache = new Map();
+function renderTexSlot(el) {
+  const tex = el.dataset.tex || '';
+  const displayMode = el.dataset.display === '1';
+  const key = (displayMode ? 'D' : 'I') + tex;
+  let html = katexCache.get(key);
+  if (html === undefined) {
     try {
-      el.innerHTML = window.katex.renderToString(tex, {
+      html = window.katex.renderToString(tex, {
         displayMode,
         throwOnError: false,
         strict: false,
@@ -1732,9 +1736,90 @@ function hydrateMath(root) {
         macros: MACROS,
       });
     } catch {
-      el.textContent = tex;
+      html = null;
     }
-    el.dataset.rendered = '1';
+    if (katexCache.size > 6000) katexCache.clear();
+    katexCache.set(key, html);
+  }
+  if (html === null) el.textContent = tex;
+  else el.innerHTML = html;
+  el.dataset.rendered = '1';
+}
+function renderTexIn(scope, skip) {
+  let n = 0;
+  for (const el of scope.querySelectorAll('.math-tex[data-tex]:not([data-rendered="1"])')) {
+    if (skip && skip(el)) continue;
+    renderTexSlot(el);
+    n += 1;
+  }
+  return n;
+}
+
+// Fiche longue : les formules des feuilles hors écran sont rendues plus tard — à
+// l'approche (IntersectionObserver, 1,5 écran d'avance) ou pendant les temps morts —,
+// au lieu de bloquer l'ouverture de la fiche (≈ 1 s sur un téléphone moyen).
+const MATH_EAGER_BUDGET = 60;
+const lazyMathZones = new Set();
+let lazyMathIO = null;
+let lazyMathIdle = 0;
+function renderLazyZone(zone) {
+  if (!lazyMathZones.delete(zone)) return;
+  lazyMathIO?.unobserve(zone);
+  delete zone.dataset.mathLazy;
+  if (!zone.isConnected || typeof window.katex === 'undefined') return;
+  renderTexIn(zone);
+  fitDisplayMath(zone);
+}
+function pumpLazyMath() {
+  lazyMathIdle = 0;
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 32));
+  lazyMathIdle = idle((dl) => {
+    lazyMathIdle = 0;
+    for (const zone of lazyMathZones) {
+      renderLazyZone(zone);
+      if (dl.timeRemaining() < 6) break;
+    }
+    if (lazyMathZones.size) pumpLazyMath();
+  }, { timeout: 900 });
+}
+/** Rend tout de suite les formules encore différées (impression, recherche). */
+function flushLazyMath() {
+  for (const zone of [...lazyMathZones]) renderLazyZone(zone);
+}
+window.addEventListener('beforeprint', flushLazyMath);
+function deferZoneMath(zones) {
+  if (typeof IntersectionObserver === 'function' && !lazyMathIO) {
+    lazyMathIO = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) renderLazyZone(en.target);
+    }, { rootMargin: '150% 0px 150% 0px' });
+  }
+  for (const zone of zones) {
+    zone.dataset.mathLazy = '1';
+    lazyMathZones.add(zone);
+    lazyMathIO?.observe(zone);
+  }
+  if (!lazyMathIdle) pumpLazyMath();
+}
+
+function hydrateMath(root) {
+  if (!root) return;
+  enhanceLessonUI(root);
+  highlightLessonLexicon(root);
+  fitMedia(root);
+  if (typeof window.katex === 'undefined') return;
+  const zones = root.querySelectorAll?.('.ls-zone:not([data-math-lazy])') || [];
+  if (zones.length > 1) {
+    let budget = MATH_EAGER_BUDGET;
+    const later = [];
+    for (const zone of zones) {
+      if (budget > 0) budget -= renderTexIn(zone);
+      else later.push(zone);
+    }
+    // Hors feuilles (en-tête, sommaire) : toujours tout de suite.
+    renderTexIn(root, (el) => !!el.closest('.ls-zone'));
+    if (later.length) deferZoneMath(later);
+  } else {
+    renderTexIn(root);
   }
   hydrateBlanks(root);
   fitDisplayMath(root);
@@ -2278,10 +2363,24 @@ function runEffects(effects) {
         }
         const wasCollapsed = root.dataset.sb === 'collapsed';
         const nextCollapsed = !!e.sbCollapsed;
+        // FLIP : la page glisse avec la barre en transform, sans animer sa marge.
+        const flipApp = wasCollapsed !== nextCollapsed && document.body.dataset.hasSb !== '0'
+          && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+          ? document.getElementById('app') : null;
+        const fromLeft = flipApp ? flipApp.getBoundingClientRect().left : 0;
         if (nextCollapsed) {
           root.dataset.sb = 'collapsed';
         } else {
           delete root.dataset.sb;
+        }
+        if (flipApp) {
+          const dx = fromLeft - flipApp.getBoundingClientRect().left;
+          if (Math.abs(dx) > 1) {
+            flipApp.animate(
+              [{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+              { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+            );
+          }
         }
         if (wasCollapsed !== nextCollapsed) {
           const reflowMain = () => {
@@ -3030,6 +3129,7 @@ function runEffects(effects) {
         break;
       }
       case 'print': {
+        flushLazyMath();
         window.print();
         break;
       }
@@ -3060,6 +3160,7 @@ function runEffects(effects) {
           .filter(Boolean)
           .map((p) => Promise.resolve(p).catch(() => {}));
         Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 2500))]).then(() => {
+          flushLazyMath();
           requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
         });
         break;

@@ -1,7 +1,7 @@
 //! Interactive Quiz & Concours Engine (#/eleve/:classId/quiz/... and #/eleve/:classId/concours/...).
 //! Styles : assets/css/quiz.css (classes qz-*).
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, fmt_pct, fmt_time, icon};
@@ -56,11 +56,66 @@ pub struct QuizState {
     pub total_elapsed: u64,
     pub history: Vec<QuizAnswerRecord>,
     pub base_dir: String,
+    /// Clé du fichier de quiz (nom sans extension) : les réussites sont mémorisées par
+    /// fichier, un chapitre pouvant en avoir plusieurs (diagnostic, quiz principal).
+    pub source_stem: String,
+    /// Essai « refaire mes erreurs » : seules les questions manquées sont reposées.
+    pub retry_mode: bool,
 }
 
 impl QuizState {
     pub fn set_source_path(&mut self, path: &str) {
         self.base_dir = dir_of_path(path);
+        let file = path.rsplit('/').next().unwrap_or(path);
+        self.source_stem = file.strip_suffix(".json").unwrap_or(file).to_string();
+    }
+
+    /// Identifiant stable d'une question : son `id`, sinon sa position dans le fichier.
+    fn question_key(&self, q: &Value) -> String {
+        if let Some(id) = q.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+            return id.to_string();
+        }
+        let pos = self.all_questions.iter().position(|x| x == q).unwrap_or(0);
+        format!("#{pos}")
+    }
+
+    /// Bilan de l'essai terminé, pour le barème de récompense : questions réussies et
+    /// manquées (les questions passées ne comptent ni pour l'une ni pour l'autre),
+    /// réussites par difficulté `[réussies, posées]`, indices ouverts.
+    pub fn outcome(&self) -> Value {
+        let mut ok = Vec::new();
+        let mut ko = Vec::new();
+        let mut by: [[u64; 2]; 3] = [[0; 2]; 3];
+        let mut hints = 0u64;
+        for (i, q) in self.questions.iter().enumerate() {
+            let Some(slot) = self.slots.get(i) else { continue };
+            let lvl = match q.get("difficulty").and_then(Value::as_str).unwrap_or("") {
+                "facile" | "easy" => 0,
+                "difficile" | "hard" => 2,
+                _ => 1,
+            };
+            by[lvl][1] += 1;
+            if slot.hint_revealed {
+                hints += 1;
+            }
+            if slot.submitted && slot.correct {
+                by[lvl][0] += 1;
+                ok.push(self.question_key(q));
+            } else if slot.submitted {
+                ko.push(self.question_key(q));
+            }
+        }
+        let mut out = json!({
+            "quiz": self.source_stem,
+            "ok": ok,
+            "ko": ko,
+            "byDiff": { "f": by[0], "m": by[1], "d": by[2] },
+            "hints": hints,
+        });
+        if self.retry_mode {
+            out["retry"] = json!(true);
+        }
+        out
     }
 
     pub fn init_from_doc(
@@ -118,6 +173,7 @@ impl QuizState {
             qs
         };
         self.all_questions = self.questions.clone();
+        self.retry_mode = false;
         self.current_idx = 0;
         self.score = 0;
         self.finished = false;
@@ -330,6 +386,7 @@ impl QuizState {
         if !self.all_questions.is_empty() {
             self.questions = self.all_questions.clone();
         }
+        self.retry_mode = false;
         self.current_idx = 0;
         self.score = 0;
         self.finished = false;
@@ -352,6 +409,7 @@ impl QuizState {
             return 0;
         }
         self.questions = missed;
+        self.retry_mode = true;
         self.current_idx = 0;
         self.score = 0;
         self.finished = false;

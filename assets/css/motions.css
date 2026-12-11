@@ -324,9 +324,12 @@ html[data-nav-dir="forward"]::view-transition-new(page-stage) {
 }
 
 /* ── Changement d'univers (tableau de bord ⇄ fiche, quiz, exercice) ─────────
-   Le nouveau fond se dévoile en cercle depuis le point touché (WAAPI, playNavReveal) ;
-   l'ancien recule légèrement ; le contenu arrive un instant après, la barre latérale
-   glisse au lieu de disparaître d'un coup. */
+   La page entière (racine) porte le mouvement : la scène n'est pas morphée,
+   sinon sa largeur change avec la barre latérale et l'image s'étire.
+   Bureau : dévoilement circulaire depuis le point touché (WAAPI, playNavReveal).
+   Téléphone et tablette : axe partagé vertical court (≈ 260 ms), sans clip-path.
+   Aucun filtre (flou, luminosité) : seuls transform et opacity, composés au GPU. */
+html.is-nav-reveal #app > .page-main { view-transition-name: none; }
 html.is-nav-reveal::view-transition-image-pair(root) { isolation: isolate; }
 html.is-nav-reveal::view-transition-old(root),
 html.is-nav-reveal::view-transition-new(root) {
@@ -335,45 +338,58 @@ html.is-nav-reveal::view-transition-new(root) {
 }
 html.is-nav-reveal::view-transition-old(root) { z-index: 1; transform-origin: 50% 30%; }
 html.is-nav-reveal::view-transition-new(root) { z-index: 2; }
-html.is-nav-reveal::view-transition-group(page-stage) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
-}
-html.is-nav-reveal::view-transition-old(page-stage) {
-  animation: morphRevealOld 220ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-html.is-nav-reveal::view-transition-new(page-stage) {
-  animation: morphRevealNew 520ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-html.is-nav-reveal[data-nav-kind="drill-out"]::view-transition-new(page-stage) {
-  animation-name: morphRevealBack;
-}
-@keyframes morphRevealOld {
-  to { opacity: 0; transform: scale(0.975); filter: blur(3px); }
-}
-@keyframes morphRevealNew {
-  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); filter: blur(5px); }
-  60% { filter: blur(0); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes morphRevealBack {
-  from { opacity: 0; transform: scale(1.015); filter: blur(5px); }
-  60% { filter: blur(0); }
-  to { opacity: 1; transform: none; filter: none; }
-}
+
+/* Barre latérale flottante (bureau) : elle sort et rentre par son bord. */
 html[data-sb-vt="out"]::view-transition-old(app-sidebar) {
-  animation: sbSlideOut 300ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: sbSlideOut 220ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 html[data-sb-vt="in"]::view-transition-new(app-sidebar) {
-  animation: sbSlideIn 460ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sbSlideIn 300ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes sbSlideOut {
-  to { opacity: 0; transform: translate3d(calc(-28px * var(--vt-dir, 1)), 0, 0) scale(0.97); }
+  to { opacity: 0; transform: translate3d(calc(-100% * var(--vt-dir, 1) - 16px * var(--vt-dir, 1)), 0, 0); }
 }
 @keyframes sbSlideIn {
-  from { opacity: 0; transform: translate3d(calc(-28px * var(--vt-dir, 1)), 0, 0) scale(0.97); }
+  from { opacity: 0; transform: translate3d(calc(-100% * var(--vt-dir, 1) - 16px * var(--vt-dir, 1)), 0, 0); }
 }
 html[dir="rtl"] { --vt-dir: -1; }
+
+/* Téléphone et tablette : profil court, sans dévoilement circulaire. */
+@media (max-width: 1024px), (pointer: coarse) {
+  ::view-transition-group(page-stage) { animation-duration: 200ms; }
+  ::view-transition-old(page-stage) { animation-duration: 110ms !important; }
+  ::view-transition-new(page-stage) { animation-duration: 190ms !important; }
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 120ms; }
+
+  html.is-nav-reveal::view-transition-old(root) {
+    animation: navAxisOld 130ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  html.is-nav-reveal::view-transition-new(root) {
+    animation: navAxisNew 230ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html.is-nav-reveal[data-nav-kind="drill-out"]::view-transition-new(root),
+  html.is-nav-reveal[data-nav-dir="back"]::view-transition-new(root) {
+    animation-name: navAxisBack;
+  }
+  /* Dock inférieur : il descend et remonte, il ne glisse pas de côté. */
+  html[data-sb-vt="out"]::view-transition-old(app-sidebar) {
+    animation: dockOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  html[data-sb-vt="in"]::view-transition-new(app-sidebar) {
+    animation: dockIn 220ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (min-width: 721px) and (max-width: 1024px) and (pointer: fine) {
+  html[data-sb-vt="out"]::view-transition-old(app-sidebar) { animation-name: sbSlideOut; }
+  html[data-sb-vt="in"]::view-transition-new(app-sidebar) { animation-name: sbSlideIn; }
+}
+@keyframes navAxisOld { to { opacity: 0; transform: translate3d(0, -6px, 0); } }
+@keyframes navAxisNew { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes navAxisBack { from { opacity: 0; transform: translate3d(0, -10px, 0); } }
+@keyframes dockOut { to { transform: translate3d(0, 100%, 0); } }
+@keyframes dockIn { from { transform: translate3d(0, 100%, 0); } }
 
 /* ── Transition circulaire View Transition API (WAAPI rayon exact GPU) ───── */
 html.is-theme-vt-snap *,

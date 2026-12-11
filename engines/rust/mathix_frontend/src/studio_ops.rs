@@ -578,7 +578,7 @@ impl App {
                 if let Some(ref mut doc) = self.studio_state.draft_doc {
                     match action {
                         Action::StudioExoTopic => { if let Some(m) = doc.as_object_mut() { m.insert("topic".into(), json!(value)); } }
-                        Action::StudioExoDiff => { if let Some(m) = doc.as_object_mut() { m.insert("difficulty".into(), json!(value)); } }
+                        Action::StudioExoDiff => { if let Some(m) = doc.as_object_mut() { m.insert("difficulty".into(), json!(value)); m.remove("difficultyAuto"); } }
                         Action::StudioExoCtx => { if let Some(m) = doc.as_object_mut() { m.insert("context".into(), json!(value)); } }
                         Action::StudioExoQContent => {
                             let qi = data["qi"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);

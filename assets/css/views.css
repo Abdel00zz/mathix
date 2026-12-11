@@ -493,7 +493,7 @@
   box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--accent) 40%, transparent);
   pointer-events: none;
   opacity: 0;
-  will-change: transform, width;
+  will-change: transform;
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     width 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -594,7 +594,7 @@
   box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--accent) 40%, transparent);
   pointer-events: none;
   opacity: 0;
-  will-change: transform, width;
+  will-change: transform;
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     width 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -722,7 +722,7 @@
   box-shadow: none;
   pointer-events: none;
   opacity: 0;
-  will-change: transform, width;
+  will-change: transform;
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     width 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -1001,8 +1001,8 @@
 }
 .acc.open .acc-rows { opacity: 1; transition-delay: 60ms; }
 .acc.open .acc-rows > li {
-  animation: accRowIn 320ms var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * 32ms + 60ms);
+  animation: accRowIn 260ms var(--ease-spring) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 18ms + 40ms);
 }
 .acc-rows .clean-it.idx-row { min-height: 40px; padding: 8px 10px; }
 .acc-sub {
