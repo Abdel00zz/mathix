@@ -193,7 +193,7 @@ impl Route {
                 }
                 Route::RolePicker => "Mathix — اختيار المستوى".into(),
                 Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
-                Route::Cadre { class_id } => format!("الإطار المرجعي — {}", format_class_name(class_id)),
+                Route::Cadre { .. } => "Mathix — الإطار المرجعي".into(),
                 Route::Revision { .. } => "Mathix — ملخص الدرس".into(),
                 Route::Quiz { .. } => "Mathix — اختبار تفاعلي".into(),
                 Route::Concours { school_id, .. } => format!("Mathix — مباراة {}", school_id.to_uppercase()),
@@ -214,7 +214,7 @@ impl Route {
             }
             Route::RolePicker => "Mathix — Choisir une classe".into(),
             Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
-            Route::Cadre { class_id } => format!("Cadre référentiel — {}", format_class_name(class_id)),
+            Route::Cadre { .. } => "Mathix — Cadre référentiel".into(),
             Route::Revision { .. } => "Mathix — Fiche de cours".into(),
             Route::Quiz { .. } => "Mathix — Quiz interactif".into(),
             Route::Concours { school_id, .. } => format!("Mathix — Concours {}", school_id.to_uppercase()),

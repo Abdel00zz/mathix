@@ -2139,6 +2139,37 @@ function ensureLightbox() {
   return dlg;
 }
 
+/**
+ * Saisie en cours (recherche, filtre…) : un re-rendu complet remplace le champ ; sans
+ * précaution, le focus et le curseur sont perdus après la première lettre.
+ */
+function captureTyping(root) {
+  const el = document.activeElement;
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !root.contains(el)) return null;
+  if (el instanceof HTMLInputElement && !/^(text|search|email|tel|url|number|password)$/.test(el.type)) return null;
+  let sel = null;
+  if (el.id) sel = `#${CSS.escape(el.id)}`;
+  else if (el.dataset.action) sel = `${el.tagName.toLowerCase()}[data-action="${CSS.escape(el.dataset.action)}"]`;
+  else if (el.name) sel = `${el.tagName.toLowerCase()}[name="${CSS.escape(el.name)}"]`;
+  if (!sel) return null;
+  let start = null;
+  let end = null;
+  try { start = el.selectionStart; end = el.selectionEnd; } catch {}
+  return { sel, value: el.value, start, end, scroll: el.scrollTop };
+}
+
+function restoreTyping(root, t) {
+  const el = root.querySelector(t.sel);
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
+  // La frappe a pu continuer pendant le rendu : la valeur locale fait foi.
+  if (el.value !== t.value) el.value = t.value;
+  el.focus({ preventScroll: true });
+  try {
+    if (t.start != null) el.setSelectionRange(t.start, t.end ?? t.start);
+  } catch {}
+  el.scrollTop = t.scroll || 0;
+}
+
 function runEffects(effects) {
   const heldForNav = deferShellIntoNav(effects);
   for (const e of effects) {
@@ -2360,7 +2391,9 @@ function runEffects(effects) {
           const quick = performance.now() - quickNavAt < 6000;
           if (navKind === 'none') quickNavAt = -1e9;
           releaseLoader(target, { hold: navKind === 'none' && !quick });
+          const typing = navKind === 'none' ? captureTyping(target) : null;
           target.innerHTML = e.html || '';
+          if (typing) restoreTyping(target, typing);
           hydrateMath(target);
           syncLessonScrollUI();
           syncQuizMotion();
@@ -2430,7 +2463,9 @@ function runEffects(effects) {
       case 'patch': {
         const el = document.querySelector(e.selector);
         if (el) {
+          const typing = captureTyping(el);
           el.innerHTML = e.html || '';
+          if (typing) restoreTyping(el, typing);
           hydrateMath(el);
           markStepProgress(el);
           if (
@@ -3841,6 +3876,44 @@ function bindEvents() {
     if (ignoreHash) return;
     send({ op: 'hashchange', hash: location.hash });
   });
+
+  // Bouton Retour (Android, geste système, Alt+←) : un <dialog> modal ouvert se
+  // ferme au lieu de quitter la page, comme une feuille native. Chaque ouverture
+  // empile une entrée d'historique à URL identique (aucun hashchange) ; une
+  // fermeture par l'interface la retire, sauf si l'URL a changé entre-temps.
+  if (!HTMLDialogElement.prototype.showModal.__mxBack) {
+    const nativeShowModal = HTMLDialogElement.prototype.showModal;
+    let skipPop = 0;
+    const patched = function showModal() {
+      nativeShowModal.call(this);
+      if (this.dataset.noBack === '1') return;
+      const href = location.href;
+      try { history.pushState({ mxDlg: true }, '', href); } catch { return; }
+      this.addEventListener('close', () => {
+        if (history.state?.mxDlg && location.href === href) {
+          skipPop += 1;
+          history.back();
+        }
+      }, { once: true });
+    };
+    patched.__mxBack = true;
+    HTMLDialogElement.prototype.showModal = patched;
+    window.addEventListener('popstate', () => {
+      if (skipPop > 0) { skipPop -= 1; return; }
+      const open = [...document.querySelectorAll('dialog[open]')];
+      const top = open[open.length - 1];
+      if (!top) {
+        // Entrée laissée par un dialogue fermé via une navigation : on la saute
+        // pour qu'aucun appui sur Retour ne reste sans effet.
+        if (history.state?.mxDlg) { skipPop += 1; history.back(); }
+        return;
+      }
+      // Même chemin que la touche Échap : `cancel` puis `close`.
+      const cancel = new Event('cancel', { cancelable: true });
+      if (top.dispatchEvent(cancel)) top.close('cancel');
+      else history.pushState({ mxDlg: true }, '', location.href);
+    });
+  }
 
   window.addEventListener('keydown', (ev) => {
     if (ev.defaultPrevented) return;

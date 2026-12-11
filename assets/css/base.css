@@ -95,6 +95,17 @@ button, a, summary, [role="button"], [role="checkbox"], label, input, select {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* Sensation native : un appui long sur une commande ne sélectionne pas son libellé
+   et n'ouvre pas le menu système ; le contenu (cours, énoncés) reste sélectionnable. */
+button, summary, [role="button"], [role="tab"], [role="checkbox"], label, .btn {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (display-mode: standalone) {
+  /* App installée : pas d'effet élastique ni de « tirer pour actualiser » sur la page. */
+  html, body { overscroll-behavior-y: none; }
+}
 a { color: inherit; }
 [hidden] { display: none !important; }
 annotation { display: none; }

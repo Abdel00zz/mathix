@@ -1452,7 +1452,14 @@ impl Store {
             m.remove(&format!("/{clean}"));
             m.insert(clean.clone(), rec);
         }
-        let h_arr = self.history.as_object_mut().unwrap().entry(clean.clone()).or_insert_with(|| json!([]));
+        if !self.history.is_object() {
+            self.history = json!({});
+        }
+        let Some(hist_map) = self.history.as_object_mut() else { return Vec::new() };
+        let h_arr = hist_map.entry(clean.clone()).or_insert_with(|| json!([]));
+        if !h_arr.is_array() {
+            *h_arr = json!([]);
+        }
         if let Some(arr) = h_arr.as_array_mut() {
             arr.insert(0, json!({ "at": now, "json": json_str, "note": if title.is_empty() { "Publication" } else { title } }));
             if arr.len() > 15 { arr.truncate(15); }
@@ -1562,10 +1569,20 @@ fn ensure_obj<'a>(root: &'a mut Value, key: &str) -> &'a mut Value {
     if !root.is_object() {
         *root = json!({});
     }
-    root.as_object_mut()
-        .unwrap()
-        .entry(key.to_string())
-        .or_insert_with(|| json!({}))
+    let Some(map) = root.as_object_mut() else { unreachable_obj() };
+    let entry = map.entry(key.to_string()).or_insert_with(|| json!({}));
+    // Donnée locale abîmée (chaîne, tableau…) : remplacée par un objet vide plutôt
+    // que de faire échouer l'enregistrement qui suit.
+    if !entry.is_object() {
+        *entry = json!({});
+    }
+    entry
+}
+
+#[cold]
+fn unreachable_obj() -> ! {
+    // `root` vient d'être forcé en objet juste au-dessus.
+    unreachable!("ensure_obj: racine non objet")
 }
 
 fn normalize_guest_quota(v: Value) -> Value {

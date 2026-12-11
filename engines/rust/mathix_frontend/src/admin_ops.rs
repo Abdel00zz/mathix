@@ -11,6 +11,37 @@ use crate::views::admin::audit_classes_local;
 use crate::App;
 
 impl App {
+    /// Détail d'un chapitre pour le pilotage : l'entrée du manifeste de classe
+    /// (fiches, quiz, titre) complétée par le manifeste du chapitre (exercices).
+    /// Disponible dès que l'un des deux est chargé ; `None` tant qu'aucun ne l'est.
+    pub(crate) fn admin_chapter_detail(&self, cid: &str, chid: &str) -> Option<Value> {
+        let entry = self
+            .get_doc(&self.class_manifest_path(cid))
+            .and_then(|d| d["chapters"].as_array()?.iter().find(|c| c["id"].as_str() == Some(chid)).cloned());
+        let man_path = format!("data/{cid}/{chid}/manifest.json");
+        let man = self.get_doc(&man_path);
+        let failed = self.failed_paths.contains(&Self::canonical_path(&man_path));
+        let mut out = match (entry, &man) {
+            (Some(e), _) if e.is_object() => e,
+            (_, Some(m)) if m.is_object() => m.clone(),
+            _ if failed => json!({ "id": chid, "title": chid }),
+            _ => return None,
+        };
+        if let Some(m) = man.as_ref().filter(|m| m.is_object()) {
+            for key in ["revisions", "quizzes", "exercises"] {
+                if m[key].as_array().is_some_and(|a| !a.is_empty()) {
+                    out[key] = m[key].clone();
+                }
+            }
+            if out["title"].as_str().unwrap_or("").is_empty()
+                && let Some(t) = m["title"].as_str()
+            {
+                out["title"] = json!(t);
+            }
+        }
+        Some(out)
+    }
+
     pub(crate) fn toggle_admin_sidebar(&mut self, effs: &mut Vec<Value>) {
         self.admin_state.collapsed = !self.admin_state.collapsed;
         let col = self.admin_state.collapsed;
@@ -466,8 +497,14 @@ impl App {
             }
             Action::AdminOpenClass => {
                 let cid = data["class"].as_str().unwrap_or("").to_string();
-                if !cid.is_empty() && !self.admin_state.open_classes.contains(&cid) {
-                    self.admin_state.open_classes.push(cid);
+                if !cid.is_empty() {
+                    // Accordéon : seule la classe demandée reste ouverte.
+                    self.admin_state.open_classes = vec![cid.clone()];
+                    let mp = self.class_manifest_path(&cid);
+                    if self.get_doc(&mp).is_none() {
+                        self.failed_paths.remove(&Self::canonical_path(&mp));
+                        self.queue_fetch(effs, &mp, false);
+                    }
                 }
                 self.admin_state.tab = "pilotage".into();
                 self.current_route = Route::Admin { tab: "pilotage".into(), query: BTreeMap::new() };
@@ -477,24 +514,39 @@ impl App {
             }
             Action::AdminTreeClass => {
                 let cid = data["class"].as_str().unwrap_or("").to_string();
+                if cid.is_empty() {
+                    return;
+                }
                 if let Some(pos) = self.admin_state.open_classes.iter().position(|x| x == &cid) {
                     self.admin_state.open_classes.remove(pos);
                 } else {
+                    // Accordéon hors recherche : ouvrir une classe referme les autres.
+                    if self.admin_state.tree_search.trim().is_empty() {
+                        self.admin_state.open_classes.clear();
+                    }
                     self.admin_state.open_classes.push(cid.clone());
                     let mp = self.class_manifest_path(&cid);
-                    self.queue_fetch(effs, &mp, false);
+                    if self.get_doc(&mp).is_none() {
+                        // Un échec antérieur ne doit pas bloquer un nouvel essai explicite.
+                        self.failed_paths.remove(&Self::canonical_path(&mp));
+                        self.queue_fetch(effs, &mp, false);
+                    }
                 }
                 self.render_current_route(effs, "none");
             }
             Action::AdminTreeCh => {
                 let cid = data["class"].as_str().unwrap_or("").to_string();
                 let chid = data["ch"].as_str().unwrap_or("").to_string();
+                if cid.is_empty() || chid.is_empty() {
+                    return;
+                }
                 let man_path = format!("data/{cid}/{chid}/manifest.json");
-                self.admin_state.selected_chapter = Some((cid, chid));
-                self.admin_state.selected_manifest = self.get_doc(&man_path);
-                if self.admin_state.selected_manifest.is_none() {
+                if self.get_doc(&man_path).is_none() {
+                    self.failed_paths.remove(&Self::canonical_path(&man_path));
                     self.queue_fetch(effs, &man_path, false);
                 }
+                self.admin_state.selected_manifest = self.admin_chapter_detail(&cid, &chid);
+                self.admin_state.selected_chapter = Some((cid, chid));
                 self.render_current_route(effs, "none");
             }
             Action::AdminTreeSearch => {

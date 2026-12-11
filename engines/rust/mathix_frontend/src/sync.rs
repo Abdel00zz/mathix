@@ -235,10 +235,12 @@ impl App {
             // Admin Pilotage & Studio hooks
             #[cfg(feature = "admin")]
             if self.is_admin {
-                if let Some((ref cid, ref chid)) = self.admin_state.selected_chapter
-                    && id == format!("data/{cid}/{chid}/manifest.json") {
-                        self.admin_state.selected_manifest = Some(data.clone());
-                    }
+                if let Some((cid, chid)) = self.admin_state.selected_chapter.clone()
+                    && (id == format!("data/{cid}/{chid}/manifest.json")
+                        || id == Self::canonical_path(&self.class_manifest_path(&cid)))
+                {
+                    self.admin_state.selected_manifest = self.admin_chapter_detail(&cid, &chid);
+                }
                 if self.studio_pending_open.as_deref() == Some(id.as_str()) {
                     if let Some(doc) = self.get_doc(&id) {
                         self.studio_state.open_doc(&id, doc);

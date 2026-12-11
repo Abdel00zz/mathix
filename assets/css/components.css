@@ -1290,8 +1290,7 @@ button.it:active {
   justify-content: space-between;
   gap: 12px;
   margin: 0;
-  padding: 18px var(--set-pad) 16px;
-  border-bottom: 1px solid var(--set-rule);
+  padding: 18px var(--set-pad) 10px;
 }
 #set .set-head h2 {
   margin: 0 !important;
@@ -1341,7 +1340,8 @@ button.it:active {
   min-width: 0;
   padding: 22px 0 16px;
 }
-#set .set-section + .set-section { border-top: 1px solid var(--set-rule); }
+/* Sans filet : les sections se séparent par l'espace seul. */
+#set .set-section + .set-section { padding-top: 26px; }
 #set .set-section:last-child { padding-bottom: 20px; }
 #set .set-sec-lbl {
   margin: 0 0 6px;
@@ -1449,7 +1449,6 @@ button.it:active {
   border-radius: 0;
   background: none;
 }
-#set .set-row + .set-row { border-top: 1px solid var(--set-rule); }
 #set .set-row[hidden],
 #set .set-row:empty { display: none; }
 #set .set-row--stack {
@@ -1667,8 +1666,10 @@ button.it:active {
   flex: none;
   margin: 0;
   padding: 14px var(--set-pad) calc(14px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--set-rule);
   background: var(--surface);
+  /* Pas de filet : un fondu doux signale le contenu qui défile dessous. */
+  box-shadow: 0 -14px 18px -10px var(--surface);
+  position: relative;
 }
 #set .set-actions {
   display: flex;

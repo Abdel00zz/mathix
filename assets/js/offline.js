@@ -100,7 +100,6 @@ const T = {
     done: 'Classe disponible hors ligne',
     partial: (n) => `Préparation hors ligne incomplète (${n} fichier(s)) : réessayez en ligne`,
     offline: 'Hors ligne : vos progrès sont enregistrés sur cet appareil',
-    update: 'Nouvelle version de Mathix installée : elle s’appliquera à la prochaine ouverture.',
     iosHint: 'iPhone : Partager → « Sur l’écran d’accueil »',
   },
   ar: {
@@ -113,7 +112,6 @@ const T = {
     done: 'المستوى متاح دون إنترنت',
     partial: (n) => `تحضير غير مكتمل (${n} ملف): أعد المحاولة عند الاتصال`,
     offline: 'دون اتصال: يتم حفظ تقدمك على هذا الجهاز',
-    update: 'تم تثبيت نسخة جديدة من Mathix: ستُطبَّق عند الفتح القادم.',
     iosHint: 'iPhone: مشاركة ← «إضافة إلى الشاشة الرئيسية»',
   },
 };
@@ -136,6 +134,12 @@ let packState = {};
 let packProgress = null;
 let installPrompt = null;
 let toast = () => {};
+// Préparation hors ligne demandée par l'élève (bouton) : seule celle-ci est annoncée.
+// Celles lancées en arrière-plan (installation, rafraîchissement des packs) restent muettes.
+let packManual = false;
+// Nouvelle version active en arrière-plan : appliquée en silence au retour dans l'app.
+let updateReady = false;
+let hiddenAt = 0;
 
 function isIos() {
   const ua = navigator.userAgent || '';
@@ -201,6 +205,7 @@ export function setInstallPrompt(ev) {
 
 /** Clic sur le bouton de la boîte : installer si possible, sinon préparer la classe hors ligne. */
 export function handlePwaButton() {
+  packManual = true;
   if (installPrompt) {
     const ev = installPrompt;
     installPrompt = null;
@@ -250,11 +255,39 @@ export function initOfflineKit({ showToast }) {
       renderPwaBox();
     } else if (d.type === 'PACK_DONE') {
       packProgress = null;
-      if (d.ok) toast(t().done, 'ok');
-      else if (d.failed) toast(t().partial(d.failed), 'warn');
+      if (packManual) {
+        if (d.ok) toast(t().done, 'ok');
+        else if (d.failed) toast(t().partial(d.failed), 'warn');
+      }
+      packManual = false;
       postToSW({ type: 'PACK_STATUS' });
     } else if (d.type === 'SW_ACTIVATED' && hadController) {
-      toast(t().update, 'ok');
+      // Mise à jour silencieuse : aucune annonce ; la nouvelle version s'applique au
+      // prochain lancement, ou au retour dans l'app après un moment en arrière-plan.
+      updateReady = true;
+    }
+  });
+
+  // Comme une app native : vérification discrète des mises à jour au retour au premier
+  // plan (au plus toutes les 30 min) et rechargement invisible si une version attend,
+  // uniquement hors d'une activité en cours (quiz, exercice, examen, révision ouverte).
+  let lastCheck = Date.now();
+  const busy = () => /\/(quiz|exercices|examen|revision|concours)\b/i.test(location.hash)
+    || Boolean(document.querySelector('dialog[open]'));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      hiddenAt = Date.now();
+      return;
+    }
+    const away = hiddenAt ? Date.now() - hiddenAt : 0;
+    hiddenAt = 0;
+    if (updateReady && away > 3 * 60 * 1000 && !busy() && navigator.onLine !== false) {
+      location.reload();
+      return;
+    }
+    if (Date.now() - lastCheck > 30 * 60 * 1000) {
+      lastCheck = Date.now();
+      navigator.serviceWorker.getRegistration().then((reg) => reg?.update()).catch(() => {});
     }
   });
 

@@ -578,37 +578,61 @@ pub fn render_admin_pilotage(
         if !matched {
             continue;
         }
-        let is_open = st.open_classes.iter().any(|x| x == cid);
+        // Recherche active : toutes les classes concernées s'ouvrent ; sinon accordéon.
+        let is_open = st.open_classes.iter().any(|x| x == cid) || (!q.is_empty() && !chs.is_empty());
+        let loaded = class_cache.contains_key(cid);
+        let count = if loaded {
+            format!(r##"<span class="tree-count">{}</span>"##, chs.len())
+        } else {
+            String::new()
+        };
         tree_html.push_str(&format!(
-            r##"<button class="tree-row" type="button" {act_tc} data-class="{cid_a}">{ico}<span>{title_e}</span></button>"##,
+            r##"<button class="tree-row tree-row--class{open_c}" type="button" {act_tc} data-class="{cid_a}" aria-expanded="{open}">{ico}<span class="tree-label">{title_e}</span>{count}{chev}</button>"##,
             act_tc = data_action(Action::AdminTreeClass),
             cid_a = esc_attr(cid),
             ico = icon("folder", 15, ""),
             title_e = esc(ctitle),
+            open = is_open,
+            open_c = if is_open { " is-open" } else { "" },
+            chev = icon("chevron-down", 13, "tree-chev"),
         ));
         if is_open {
             let mut ch_rows = String::new();
             let act_tch = data_action(Action::AdminTreeCh);
+            let sel = st.selected_chapter.as_ref();
             for ch in chs {
                 let chid = ch["id"].as_str().unwrap_or("");
-                let cht = ch["title"].as_str().unwrap_or(chid);
-                if !q.is_empty() && !search_matches(cht, q) && !search_matches(ctitle, q) {
+                let cht_raw = ch["title"].as_str().unwrap_or(chid);
+                if !q.is_empty() && !search_matches(cht_raw, q) && !search_matches(ctitle, q) {
                     continue;
                 }
+                let cht = math_engine::analyze::plain_title(cht_raw);
                 let r_n = ch["revisions"].as_array().map(|a| a.len()).unwrap_or(0);
                 let q_n = ch["quizzes"].as_array().map(|a| a.len()).unwrap_or(0);
+                let is_sel = sel.is_some_and(|(c, h)| c == cid && h == chid);
                 ch_rows.push_str(&format!(
-                    r##"<button class="tree-row tree-row--depth1" type="button" {act_tch} data-class="{cid_a}" data-ch="{chid_a}">
-                      {ico}<span>{cht_e}</span><span class="tree-count">{r_n}f · {q_n}q</span>
+                    r##"<button class="tree-row tree-row--depth1{sel_c}" type="button" {act_tch} data-class="{cid_a}" data-ch="{chid_a}" aria-current="{cur}" title="{cht_a}">
+                      {ico}<span class="tree-label">{cht_e}</span><span class="tree-count" title="{r_n} fiche(s) · {q_n} quiz">{r_n}·{q_n}</span>
                     </button>"##,
                     cid_a = esc_attr(cid),
                     chid_a = esc_attr(chid),
                     ico = icon("book-open", 14, ""),
-                    cht_e = esc(cht),
+                    cht_e = esc(&cht),
+                    cht_a = esc_attr(&cht),
+                    sel_c = if is_sel { " is-current" } else { "" },
+                    cur = if is_sel { "true" } else { "false" },
                 ));
             }
-            tree_html.push_str(&format!(r##"<div>{ch_rows}</div>"##));
+            if ch_rows.is_empty() {
+                let msg = if loaded { "Aucun chapitre pour cette classe" } else { "Chargement des chapitres…" };
+                ch_rows = format!(r##"<div class="tree-empty">{msg}</div>"##);
+            }
+            tree_html.push_str(&format!(r##"<div class="tree-children" role="group">{ch_rows}</div>"##));
         }
+    }
+
+    if tree_html.is_empty() {
+        tree_html = format!(r##"<div class="tree-empty">Aucun résultat pour « {} »</div>"##, esc(q));
     }
 
     let detail_html = if let Some((ref cid, ref chid)) = st.selected_chapter {
@@ -641,11 +665,23 @@ pub fn render_admin_pilotage(
             for r in revs { rows.push_str(&render_row(r, "file")); }
             for r in qzs { rows.push_str(&render_row(r, "square-root")); }
             for r in exs { rows.push_str(&render_row(r, "calculator")); }
+            let ctitle = classes
+                .iter()
+                .find(|c| c["id"].as_str() == Some(cid.as_str()))
+                .and_then(|c| c["title"].as_str())
+                .unwrap_or(cid);
+            let chtitle = math_engine::analyze::plain_title(man["title"].as_str().unwrap_or(chid));
+            let n = revs.len() + qzs.len() + exs.len();
+            if rows.is_empty() {
+                rows = r##"<div class="tree-empty">Aucune ressource publiée dans ce chapitre.</div>"##.into();
+            }
             format!(
-                r##"<div class="sec"><h2>{} / {}</h2><span>{} fichier(s)</span></div><div class="valid-report">{rows}</div>"##,
-                esc(cid),
-                esc(chid),
-                revs.len() + qzs.len() + exs.len(),
+                r##"<div class="sec"><h2>{} · {}</h2><span>{n} fichier(s) · {} fiche(s) · {} quiz · {} exercice(s)</span></div><div class="valid-report">{rows}</div>"##,
+                esc(ctitle),
+                esc(&chtitle),
+                revs.len(),
+                qzs.len(),
+                exs.len(),
             )
         } else {
             r##"<div class="skeleton" style="height:80px"></div>"##.into()

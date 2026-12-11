@@ -2508,7 +2508,9 @@ impl App {
             }
 
             #[cfg(feature = "admin")]
-            _ => unreachable!("admin/studio actions dispatched earlier"),
+            // Action admin/studio reçue par l'app élève (page en cache, DOM modifié) :
+            // ignorée sans erreur ; dans la build admin elle est traitée plus haut.
+            _ => {}
         }
 
         let _ = checked;

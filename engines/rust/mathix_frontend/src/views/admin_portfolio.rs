@@ -1327,9 +1327,10 @@ pub fn render_admin_pilot_panel(
             .iter()
             .map(|ch| {
                 let id = ch["id"].as_str().unwrap_or("");
-                let t = ch["title"].as_str().unwrap_or(id);
+                // <option> n'affiche pas de formules : titre en texte brut (ℕ, ℝ…).
+                let t = math_engine::analyze::plain_title(ch["title"].as_str().unwrap_or(id));
                 let sel = if id == sel_chid { " selected" } else { "" };
-                format!(r##"<option value="{}"{sel}>{}</option>"##, esc_attr(id), esc(t))
+                format!(r##"<option value="{}"{sel}>{}</option>"##, esc_attr(id), esc(&t))
             })
             .collect()
     };
