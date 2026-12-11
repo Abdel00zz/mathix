@@ -5,7 +5,7 @@ Usage (depuis la racine du projet) :  python3 scripts/build-icons.py
 Dépendances : Pillow, numpy  (pip install pillow numpy)
 
 Sorties (public/) :
-  favicon.ico (16+32+48), favicon-16.png, favicon-32.png     onglet du navigateur
+  favicon.ico (16+32+48), favicon-16.png, favicon-32.png     onglet du navigateur (monogramme « Ma »)
   apple-touch-icon.png (180, opaque)                         écran d'accueil iOS / iPadOS
   icon-{192,256,384,512,1024}.png      purpose "any"         coins arrondis (superellipse), fond transparent
   icon-maskable-{192,384,512,1024}.png purpose "maskable"    plein cadre, logo dans la zone de sécurité (cercle de 80 %)
@@ -80,15 +80,62 @@ def rounded(src: Image.Image, size: int) -> Image.Image:
     return im
 
 
-def glyph_extent(src: Image.Image) -> float:
-    """Rayon (fraction du côté) du pixel de lettre le plus éloigné du centre.
-    Lettres : blanc nacré (« M ») et rouge (« a ») sur le fond sombre."""
+def ink_mask(src: Image.Image) -> np.ndarray:
+    """Pixels de lettre : rouge vif, ou très contrastés avec le fond (clair ou sombre)."""
     a = np.asarray(src.convert("RGB")).astype(np.int32)
+    lum = a.mean(axis=2)
+    bg = float(np.median(lum))
+    red = (a[..., 0] > 150) & (a[..., 1] < 90) & (a[..., 2] < 100)
+    return red | (np.abs(lum - bg) > 100)
+
+
+def glyph_extent(src: Image.Image) -> float:
+    """Rayon (fraction du côté) du pixel de lettre le plus éloigné du centre."""
     s = src.width
-    white = a.min(axis=2) > 200
-    red = (a[..., 0] > 170) & (a[..., 1] < 90) & (a[..., 2] < 90)
-    ys, xs = np.nonzero(white | red)
+    ys, xs = np.nonzero(ink_mask(src))
     return float(np.hypot((xs + 0.5) / s - 0.5, (ys + 0.5) / s - 0.5).max())
+
+
+def monogram(src: Image.Image) -> Image.Image:
+    """Source des favicons : le mot entier est illisible en 16–48 px ; on garde le
+    monogramme « Ma » (première lettre + lettre rouge), seul sur un fond uni, centré dans un carré."""
+    a = np.asarray(src.convert("RGB")).astype(np.int32)
+    red = (a[..., 0] > 150) & (a[..., 1] < 90) & (a[..., 2] < 100)
+    ink = ink_mask(src)
+    if not red.any():
+        return src
+    # Première lettre rouge seulement (le point du « i » peut aussi être rouge).
+    cols = np.nonzero(red.any(axis=0))[0]
+    gaps = np.nonzero(np.diff(cols) > 2)[0]
+    a_end = cols[gaps[0]] if len(gaps) else cols[-1]
+    red[:, a_end + 1:] = False
+    ry, rx = np.nonzero(red)
+    y0, y1 = ry.min(), ry.max()
+    # Lettre(s) à gauche de la lettre rouge, sur la même ligne (dépassant au-dessus).
+    band = ink[: y1 + 1, : rx.min()] & ~red[: y1 + 1, : rx.min()]
+    cols = np.nonzero(band[y0:y1 + 1].any(axis=0))[0]
+    if not len(cols):
+        return src
+    x0 = cols.max()
+    while x0 > 0 and band[:, x0 - 1].any():
+        x0 -= 1
+    ys = np.nonzero(band[:, x0:].any(axis=1))[0]
+    top = min(ys.min(), y0)
+    l, r, t, b = x0, rx.max() + 1, top, y1 + 1
+    # Seules ces deux lettres sont recopiées sur un fond uni (couleur médiane de la source) :
+    # ni la lettre suivante ni le sous-titre ne débordent dans le carré.
+    keep = np.zeros(ink.shape, bool)
+    keep[t:b, l:rx.min()] = True
+    a_zone = Image.fromarray((red * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(7))
+    keep |= np.asarray(a_zone) > 0
+    soft = Image.fromarray((keep * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(1))
+    rgb = src.convert("RGB")
+    bg = tuple(int(v) for v in np.median(a.reshape(-1, 3), axis=0))
+    src = Image.composite(rgb, Image.new("RGB", rgb.size, bg), soft).convert("RGBA")
+    side = int(round(max(r - l, b - t) / 0.84))
+    cx, cy = (l + r) / 2, (t + b) / 2
+    box = (int(round(cx - side / 2)), int(round(cy - side / 2)))
+    return src.crop((box[0], box[1], box[0] + side, box[1] + side))
 
 
 def maskable(src: Image.Image, size: int) -> Image.Image:
@@ -159,9 +206,10 @@ def _place(im: Image.Image, size: tuple[int, int], at: tuple[int, int]) -> Image
 def main() -> None:
     src = load_source()
     print(f"Icônes générées depuis icone.png ({src.width}×{src.height}) :")
-    write("favicon.ico", ico(src, [16, 32, 48]))
-    write("favicon-16.png", png_bytes(rounded(src, 16)))
-    write("favicon-32.png", png_bytes(rounded(src, 32)))
+    fav = monogram(src)
+    write("favicon.ico", ico(fav, [16, 32, 48]))
+    write("favicon-16.png", png_bytes(rounded(fav, 16)))
+    write("favicon-32.png", png_bytes(rounded(fav, 32)))
     write("apple-touch-icon.png", png_bytes(resized(src, 180).convert("RGB")))
     for s in (192, 256, 384, 512, 1024):
         write(f"icon-{s}.png", png_bytes(rounded(src, s)))

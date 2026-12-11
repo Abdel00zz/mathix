@@ -183,7 +183,7 @@ pub fn icon(name: &str, size: u32, cls: &str) -> String {
 }
 
 /// Version des icônes (cache-bust partagé avec le manifeste et index.html).
-pub const ICON_V: &str = "20261210";
+pub const ICON_V: &str = "20261211";
 
 /// Logo de l'app : l'icône officielle (public/icon-*.png), servie à la bonne
 /// résolution selon la densité de l'écran (srcset), affichée à `px` pixels CSS.
