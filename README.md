@@ -92,6 +92,6 @@ mathix/
 ├── scripts/                   # build.mjs, build-rust.mjs, offline-packs.mjs, audit.mjs
 ├── server/server.mjs          # Serveur Node local (statique + /api/*)
 ├── tests/                     # Tests Node
-├── doc/                       # Guides de contenu + audit d'architecture
+├── doc/                       # Audits, plans ; doc/guides/ : guides de création des contenus
 └── vendor/katex/              # KaTeX local (CSS, JS, polices woff2)
 ```

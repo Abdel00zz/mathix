@@ -202,7 +202,7 @@ api/                fonctions Vercel (Node) : auth, sync, media
 assets/js/          hôte navigateur : wasm-host (pont), offline (PWA), firebase-client
 scripts/            build, build-rust, offline-packs, audit
 tests/              tests Node (corpus, fusion overrides)
-doc/                guides de contenu + ce document
+doc/                audits et plans ; doc/guides/ : guides de création des contenus
 ```
 
 ### 7.2 Décisions à prendre
