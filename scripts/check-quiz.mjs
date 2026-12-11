@@ -14,47 +14,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import katex from 'katex';
+import { ROOT, texErrors } from './lib/tex.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LEVELS = ['facile', 'moyen', 'difficile'];
 const TYPES = ['mcq', 'boolean', 'error'];
 const CATEGORIES = ['Définition', 'Propriété', 'Méthode', 'Application', 'Synthèse', 'Dépassement'];
-
-// Macros KaTeX de l'application (engines/rust/math_engine/src/macros.rs).
-function loadMacros() {
-  const src = fs.readFileSync(path.join(ROOT, 'engines/rust/math_engine/src/macros.rs'), 'utf8');
-  const macros = {};
-  const re = /\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)/g;
-  for (const m of src.matchAll(re)) macros[JSON.parse(`"${m[1]}"`)] = JSON.parse(`"${m[2]}"`);
-  return macros;
-}
-const MACROS = loadMacros();
-
-/** Formules `$$…$$` puis `$…$` d'un texte ; `null` si un `$` reste ouvert. */
-function formulas(text) {
-  const out = [];
-  let rest = text.replace(/\\\$/g, '');
-  rest = rest.replace(/\$\$([\s\S]*?)\$\$/g, (_, tex) => {
-    out.push({ tex, display: true });
-    return ' ';
-  });
-  rest = rest.replace(/\$([^$]*?)\$/g, (_, tex) => {
-    out.push({ tex, display: false });
-    return ' ';
-  });
-  return rest.includes('$') ? null : out;
-}
-
-function katexError(tex, display) {
-  try {
-    katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: false, trust: true, macros: { ...MACROS } });
-    return null;
-  } catch (e) {
-    return String(e.message || e).replace(/^KaTeX parse error: /, '');
-  }
-}
 
 /** Sections de la fiche du chapitre (`../revisions/*.json`), pour la couverture. */
 function courseSections(quizPath) {
@@ -101,21 +65,7 @@ function checkFile(file) {
   const notions = new Map();
   const autoLevels = [];
 
-  const tex = (where, text) => {
-    if (typeof text !== 'string') return;
-    // Un « \t », « \n », « \f »… non doublé dans le JSON devient un caractère de contrôle (ex. « \to » → tabulation + « o »).
-    const ctrl = text.match(/[\u0000-\u0009\u000b-\u001f](?=[a-zA-Z])/);
-    if (ctrl) errors.push(`${where} : caractère de contrôle (U+${ctrl[0].charCodeAt(0).toString(16).padStart(4, '0')}) — antislash non doublé dans le JSON ?`);
-    const list = formulas(text);
-    if (!list) {
-      errors.push(`${where} : un « $ » n'est pas refermé`);
-      return;
-    }
-    for (const f of list) {
-      const err = katexError(f.tex, f.display);
-      if (err) errors.push(`${where} : KaTeX « ${f.tex.slice(0, 50)} » — ${err}`);
-    }
-  };
+  const tex = (where, text) => errors.push(...texErrors(where, text));
 
   qs.forEach((q, i) => {
     const at = `Q${i + 1}${q && q.id ? ` (${q.id})` : ''}`;

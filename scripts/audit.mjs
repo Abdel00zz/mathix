@@ -123,6 +123,31 @@ if (fs.existsSync(classesDir)) {
   }
 }
 
+// 2e. Contenu : exercices (doc/guides/GUIDE_EXERCICES.md) et quiz (doc/guides/GUIDE_QUIZ.md).
+// Seules les erreurs bloquantes (affichage cassé, contenu perdu) font échouer l'audit.
+{
+  const ex = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-exercises.mjs'), '--quiet'], { encoding: 'utf8' });
+  if (ex.status !== 0) {
+    console.error(`Exercices non conformes — node scripts/check-exercises.mjs :\n${ex.stdout.trim()}`);
+    errors += 1;
+  }
+  const quizzes = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) walk(f);
+      else if (e.name.endsWith('.json') && path.basename(dir) === 'quiz') quizzes.push(f);
+    }
+  };
+  walk(path.join(ROOT, 'public/data'));
+  const qz = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-quiz.mjs'), ...quizzes], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (qz.status !== 0) {
+    const bad = qz.stdout.split('\n').filter((l, i, a) => l.includes('✗') || (a[i + 1] || '').includes('✗'));
+    console.error(`Quiz non conformes — node scripts/check-quiz.mjs :\n${bad.join('\n')}`);
+    errors += 1;
+  }
+}
+
 // 3. Syntax check JS/MJS entrypoints and API handlers
 const jsDirs = ['server', 'api', 'scripts', 'assets/js'];
 for (const dir of jsDirs) {

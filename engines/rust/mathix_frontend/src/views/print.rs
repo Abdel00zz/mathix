@@ -345,18 +345,8 @@ fn render_print_exercise_block(
                     </div>"##
                 ));
             }
-            if part_idx > 1 {
-                for next in qs.iter().skip(idx + 1) {
-                    let t = next.get("type").and_then(Value::as_str).unwrap_or("");
-                    if matches!(t, "header" | "partie" | "text") {
-                        continue;
-                    }
-                    let id = next.get("id").and_then(Value::as_str).unwrap_or("").to_lowercase();
-                    if matches!(id.as_str(), "r1" | "qa1" | "qb1" | "qc1" | "qd1") {
-                        q_num = 0;
-                    }
-                    break;
-                }
+            if part_idx > 1 && crate::views::exercise::should_reset_qnum_for_part(qs, idx) {
+                q_num = 0;
             }
             continue;
         }

@@ -262,17 +262,27 @@ fn render_subquestion_row(
     )
 }
 
-fn should_reset_qnum_for_part(questions: &[Value], part_list_idx: usize) -> bool {
+/// Vrai si l'`id` marque la première question d'une partie : lettres, éventuellement
+/// « p2q », puis « 1 » (`r1`, `qb1`, `qII1`, `p2q1`, `p3q1`…), mais ni `q11` ni `q2-1`.
+pub(crate) fn is_part_first_id(id: &str) -> bool {
+    let id = id.to_ascii_lowercase();
+    let Some(head) = id.strip_suffix('1') else { return false };
+    let head = match head.strip_prefix('p') {
+        Some(rest) if rest.starts_with(|c: char| c.is_ascii_digit()) => rest.trim_start_matches(|c: char| c.is_ascii_digit()),
+        _ => head,
+    };
+    !head.is_empty() && head.chars().all(|c| c.is_ascii_lowercase())
+}
+
+/// La numérotation repart à 1 après une partie dont la première question a un `id`
+/// de début de partie (voir [`is_part_first_id`]).
+pub(crate) fn should_reset_qnum_for_part(questions: &[Value], part_list_idx: usize) -> bool {
     for next in questions.iter().skip(part_list_idx + 1) {
         let t = next.get("type").and_then(Value::as_str).unwrap_or("");
         if matches!(t, "header" | "partie" | "text") {
             continue;
         }
-        let id = next.get("id").and_then(Value::as_str).unwrap_or("").to_lowercase();
-        if matches!(id.as_str(), "r1" | "qa1" | "qb1" | "qc1" | "qd1") {
-            return true;
-        }
-        return false;
+        return is_part_first_id(next.get("id").and_then(Value::as_str).unwrap_or(""));
     }
     false
 }
@@ -1389,6 +1399,16 @@ mod tests {
         assert_eq!(series_nav_prev(&st, "c/ch", 2), Some(0));
         assert_eq!(series_nav_prev(&st, "c/ch", 2), None, "same exercise re-rendered: still");
         assert_eq!(series_nav_prev(&st, "c/other", 1), None, "other series: still");
+    }
+
+    #[test]
+    fn part_first_ids_reset_numbering() {
+        for id in ["r1", "s1", "qb1", "qII1", "qe1", "p2q1", "p3q1", "P2Q1"] {
+            assert!(is_part_first_id(id), "{id} devrait ouvrir une partie");
+        }
+        for id in ["q4", "q11", "p2q11", "q2-1", "1", "sq1a", "p2q2"] {
+            assert!(!is_part_first_id(id), "{id} ne devrait pas ouvrir une partie");
+        }
     }
 
     #[test]

@@ -7,6 +7,7 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 
 | Guide | Contenu concerné | Vérification |
 |---|---|---|
+| [GUIDE_EXERCICES.md](GUIDE_EXERCICES.md) | Exercices de chapitre (`exercises/*.json`) et sujets d'examen (`examen/*.json`) : fidélité à la source, questions et sous-questions, parties, indices, barème, figures | `node scripts/check-exercises.mjs` |
 | [GUIDE_QUIZ.md](GUIDE_QUIZ.md) | Quiz d'un chapitre (`quiz/*.json`) | `node scripts/check-quiz.mjs <quiz.json>` |
 | [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md) | Fiches de révision Express (`revisions/*.json`) : analyse de la source, résultats à trous, « Cela permet de », applications, lexique | trois relectures, aperçu sur téléphone |
 | [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | Blocs `intro` des fiches de révision (`revisions/*.json`) | relecture dans l'application |
@@ -22,7 +23,9 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 - **Difficulté** : uniquement `facile`, `moyen` ou `difficile`. L'audit refuse
   toute autre valeur (`node scripts/normalize-difficulty.mjs --check`).
 - **KaTeX** : formules entre `$…$` (en ligne) ou `$$…$$` (centrées), chaque `\`
-  doublé dans le JSON (`\\frac`, `\\lim`).
+  doublé dans le JSON (`\\frac`, `\\lim`). Un antislash simple devant `t`, `n`,
+  `f`, `r` ou `b` devient un caractère de contrôle (`"\to"` = tabulation + « o ») :
+  les scripts de contrôle le refusent.
 - **Introductions en bloc `intro`.** Dans une fiche, l'introduction principale
   (section sans titre, en tête) et l'introduction de chaque section (premier
   bloc) sont des blocs `intro`, jamais des paragraphes `text` sans titre.
@@ -36,7 +39,7 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 
 ```bash
 node scripts/rewards-meta.mjs   # métadonnées de récompense (difficultés, points)
-npm run audit                    # manifestes, difficultés, récompenses, syntaxe
+npm run audit                    # manifestes, difficultés, récompenses, exercices, quiz, syntaxe
 ```
 
 Puis ouvrir le contenu dans l'application, sur téléphone et sur ordinateur.
