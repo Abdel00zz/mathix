@@ -328,15 +328,12 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-opt__tx {
   position: relative;
   padding-top: 0.25rem;
-  /* −15 % : texte et formules (les tailles KaTeX ci-dessous sont relatives). */
-  font: 500 clamp(0.92rem, 0.85rem + 0.3vw, 1.06rem)/1.4 var(--qz-font);
+  /* Calé sur l'énoncé : texte ≈ 0,88 × la question, formules ≈ 1,2 × le texte. */
+  font: 500 clamp(1.05rem, 0.98rem + 0.3vw, 1.22rem)/1.4 var(--qz-font);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
-#quiz .qz-opts:is(.qz-opts--grid, .qz-opts--tf) .qz-opt__tx .katex { font-size: 1.32em; }
-@media (min-width: 640px) {
-  #quiz .qz-opts:is(.qz-opts--grid, .qz-opts--tf) .qz-opt__tx .katex { font-size: 1.52em; }
-}
+#quiz .qz-opts:is(.qz-opts--grid, .qz-opts--tf) .qz-opt__tx .katex { font-size: 1.2em; }
 #quiz .qz-opt .katex-display { margin: 0.2rem auto; }
 
 /* Réponses longues : liste, lettre centrée verticalement, texte aligné au début. */
@@ -351,8 +348,8 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 }
 :root[dir="rtl"] #quiz .qz-opts--list .qz-opt { padding: 0.95rem 4rem 0.95rem 1.25rem; }
 #quiz .qz-opts--list .qz-opt__key { top: 50%; margin-top: -1rem; }
-#quiz .qz-opts--list .qz-opt__tx { flex: 1; min-width: 0; padding: 0; font-size: 0.87rem; line-height: 1.55; }
-#quiz .qz-opts--list .qz-opt__tx .katex { font-size: 1.1em; }
+#quiz .qz-opts--list .qz-opt__tx { flex: 1; min-width: 0; padding: 0; font-size: 1rem; line-height: 1.55; }
+#quiz .qz-opts--list .qz-opt__tx .katex { font-size: 1.08em; }
 
 /* Ordre : rangées avec boutons monter / descendre. */
 #quiz .qz-opt--row { cursor: default; }
