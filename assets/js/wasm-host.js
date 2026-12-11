@@ -4089,6 +4089,7 @@ async function boot() {
     hash: location.hash,
     prefersDark: !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
     viewportWidth: window.innerWidth,
+    tzOffsetMin: -new Date().getTimezoneOffset(),
     storage,
     session,
   });

@@ -4802,6 +4802,45 @@ body[data-v="admin"] .modal--portfolio .modal__footer { padding: 10px 22px; back
 }
 .adm-pf-exl__id { overflow: hidden; color: var(--ink); font-family: var(--mono); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Catalogue du chapitre : chaque exercice prévu, fait ou non */
+.adm-pf-exl ul.adm-pf-cat li {
+  grid-template-columns: 82px minmax(0, 1fr) 64px minmax(118px, auto) minmax(0, .9fr);
+  align-items: baseline;
+  border-top: 0;
+  padding: 5px 0;
+}
+.adm-pf-cat__n { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.adm-pf-cat__s { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.adm-pf-cat__d { color: var(--muted); font-size: 11.5px; }
+.adm-pf-cat__t { overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pf-cat li.is-todo .adm-pf-cat__n { color: var(--muted); font-weight: 500; }
+
+/* Onglets Exercices & Activité */
+.adm-pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0 0 22px; }
+.adm-pf-stat { display: grid; gap: 2px; min-width: 0; }
+.adm-pf-stat > span { color: var(--muted); font-size: 11.5px; font-weight: 500; }
+.adm-pf-stat > strong { color: var(--ink); font: 600 19px/1.15 var(--sans); font-variant-numeric: tabular-nums; }
+.adm-pf-stat > strong small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.adm-pf-stat > small { overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pf-stack { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 99px; background: var(--pf-track); }
+.adm-pf-stack > span { min-width: 0; background: var(--tone); }
+.adm-pf-stack > span[style*="flex:0"] { display: none; }
+.adm-pf-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: 12px; }
+.adm-pf-retry li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
+.adm-pf-retry li > span { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pf-table--ex .adm-pf-bar { min-width: 70px; }
+.adm-pf-table--ex th .adm-pf-link { text-align: start; }
+.adm-pf-table .num.is-ko { color: var(--pf-ko); }
+.adm-pf-heat { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; max-width: 440px; }
+.adm-pf-heat i { aspect-ratio: 1; border-radius: 4px; background: var(--pf-track); }
+.adm-pf-heat i.l1 { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.adm-pf-heat i.l2 { background: color-mix(in srgb, var(--accent) 52%, transparent); }
+.adm-pf-heat i.l3, .adm-pf-heat i.l4 { background: var(--accent); }
+.adm-pf-hours { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.adm-pf-hours li { display: grid; grid-template-columns: 82px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-size: 12.5px; }
+.adm-pf-hours b { color: var(--ink); font-weight: 600; text-align: end; font-variant-numeric: tabular-nums; }
+.adm-pf-tl--scroll { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+
 /* Bilan */
 .adm-pf-lead {
   display: flex;
@@ -4883,6 +4922,11 @@ body[data-v="admin"] .modal--portfolio .modal__footer { padding: 10px 22px; back
   .adm-pf-tl li { grid-template-columns: 80px minmax(0, 1fr); }
   .adm-pf-tl__t { grid-column: 2; }
   .adm-pf-exl li { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-pf-exl ul.adm-pf-cat li { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-pf-cat__s, .adm-pf-cat__d { display: none; }
+  .adm-pf-cat__t { grid-column: 1 / -1; }
+  .adm-pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .adm-pf-heat { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: none; }
   .adm-pf-loading__split { grid-template-columns: minmax(0, 1fr); }
 }
 

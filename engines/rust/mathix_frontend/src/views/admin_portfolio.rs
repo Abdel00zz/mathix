@@ -67,11 +67,13 @@ pub fn render_admin_users_hub(
     st: &AdminState,
     store: &Store,
     classes: &[Value],
+    class_cache: &BTreeMap<String, Value>,
     now_ms: u64,
 ) -> String {
     let unified = json_engine::portfolio::op_unify_admin_users(&json!({
         "users": &store.users,
         "studentsSummary": &store.students_summary,
+        "classDocs": class_cache,
         "query": st.user_search,
         "roleFilter": if st.user_role_filter.is_empty() { "all" } else { st.user_role_filter.as_str() },
         "classFilter": st.user_class_filter,
@@ -128,7 +130,9 @@ pub fn render_admin_users_hub(
                 let status = u["status"].as_str().unwrap_or("approved");
                 let provider = u["authProvider"].as_str().unwrap_or("local");
                 let last_lbl = u["lastActiveLabel"].as_str().unwrap_or("Jamais");
-                let ch_cnt = u["chaptersCount"].as_u64().unwrap_or(0);
+                let ch_cnt = u["programmeStarted"].as_u64().unwrap_or(0);
+                let ch_tot = u["programmeChapters"].as_u64().unwrap_or(0);
+                let exact = u["progressExact"].as_bool().unwrap_or(false);
                 let qz_cnt = u["quizAttempts"].as_u64().unwrap_or(0);
                 let ex_cnt = u["exercisesDone"].as_u64().unwrap_or(0);
                 let prog_pct = u["progressPct"].as_u64().unwrap_or(0).min(100);
@@ -165,19 +169,28 @@ pub fn render_admin_users_hub(
                     } else {
                         "is-muted"
                     };
+                    let ch_lbl = if ch_tot > 0 { format!("{ch_cnt}/{ch_tot} ch.") } else { format!("{ch_cnt} ch.") };
                     let meta = if has_cloud || ch_cnt > 0 || qz_cnt > 0 || ex_cnt > 0 {
-                        format!("{ch_cnt} ch. · {qz_cnt} quiz · {ex_cnt} ex.")
+                        format!("{ch_lbl} · {qz_cnt} quiz · {ex_cnt} ex.")
                     } else {
                         "Aucune activité cloud".into()
                     };
+                    // Même calcul que le portfolio : moyenne de tous les chapitres du programme.
+                    let tip = if exact {
+                        format!("Moyenne des {ch_tot} chapitres du programme (fiche lue, meilleur quiz, exercices évalués / exercices du chapitre). Un chapitre non commencé compte 0 %.")
+                    } else {
+                        "Programme de la classe non chargé : moyenne des seuls chapitres travaillés.".to_string()
+                    };
                     format!(
-                        r##"<div class="adm-prog-mini">
+                        r##"<div class="adm-prog-mini" title="{tip_a}">
                           <div class="adm-prog-mini__top">
-                            <strong>{prog_pct}%</strong>
+                            <strong>{prog_pct}%{approx}</strong>
                             <span>{meta}</span>
                           </div>
                           <div class="adm-prog-bar"><span class="adm-prog-bar__fill {bar_cls}" style="width:{prog_pct}%"></span></div>
-                        </div>"##
+                        </div>"##,
+                        tip_a = esc_attr(&tip),
+                        approx = if exact || prog_pct == 0 { "" } else { "<small> ≈</small>" },
                     )
                 };
 
@@ -316,6 +329,7 @@ pub fn compute_active_portfolio(
     st: &AdminState,
     store: &Store,
     class_cache: &BTreeMap<String, Value>,
+    extra: &Value,
     now_ms: u64,
 ) -> Option<Value> {
     let sid = st.portfolio_student_id.as_deref()?;
@@ -400,6 +414,8 @@ pub fn compute_active_portfolio(
         "classDoc": class_doc,
         "classmates": &store.students_summary,
         "unlockedChapters": unlocked,
+        "exerciseMeta": extra.get("exerciseMeta").cloned().unwrap_or_else(|| json!({})),
+        "tzOffsetMin": extra.get("tzOffsetMin").and_then(Value::as_i64).unwrap_or(60),
         "nowMs": now_ms,
     })))
 }
@@ -408,6 +424,7 @@ pub fn render_student_portfolio_modal(
     st: &AdminState,
     store: &Store,
     class_cache: &BTreeMap<String, Value>,
+    extra: &Value,
     now_ms: u64,
 ) -> (String, String, String, String, String) {
     let sid = st.portfolio_student_id.as_deref().unwrap_or("");
@@ -424,7 +441,7 @@ pub fn render_student_portfolio_modal(
         return ("Portfolio élève".into(), "Chargement du relevé…".into(), body, String::new(), String::new());
     }
 
-    let Some(pf) = compute_active_portfolio(st, store, class_cache, now_ms) else {
+    let Some(pf) = compute_active_portfolio(st, store, class_cache, extra, now_ms) else {
         return (
             "Portfolio élève".into(),
             String::new(),
@@ -465,7 +482,7 @@ pub fn render_student_portfolio_modal(
     let summary = render_pf_summary(&pf, s_prov, s_phone, s_email, s_school);
 
     let active_tab = match st.portfolio_tab.as_str() {
-        "diagnostic" | "concours" => st.portfolio_tab.as_str(),
+        "diagnostic" | "concours" | "exercices" | "activite" => st.portfolio_tab.as_str(),
         _ => "cours",
     };
     let next_key = next["key"].as_str().unwrap_or("");
@@ -515,8 +532,10 @@ pub fn render_student_portfolio_modal(
         )
     };
     let tabs_html = format!(
-        r##"<div class="adm-pf-tabs" role="tablist" aria-label="Sections du portfolio">{}{}{}</div>"##,
+        r##"<div class="adm-pf-tabs" role="tablist" aria-label="Sections du portfolio">{}{}{}{}{}</div>"##,
         tab("cours", "Programme", None),
+        tab("exercices", "Exercices", pf["exercisesOverview"]["done"].as_u64().map(|n| n as usize)),
+        tab("activite", "Activité", None),
         tab("diagnostic", "Bilan", None),
         tab("concours", "Examens", Some(n_exams)),
     );
@@ -524,6 +543,8 @@ pub fn render_student_portfolio_modal(
     let tab_body = match active_tab {
         "diagnostic" => render_pf_diagnostic_tab(&pf),
         "concours" => render_pf_concours_tab(&pf, &exams),
+        "exercices" => render_pf_exercises_tab(&pf),
+        "activite" => render_pf_activity_tab(&pf),
         _ => render_pf_cours_tab(&programme, selected_key),
     };
 
@@ -918,31 +939,25 @@ fn render_pf_chapter_detail(ch: &Value) -> String {
     if ex_done > 0 {
         ex_detail.push(format!("<span>Sans indice <b>{ex_auto}/{ex_done}</b></span>"));
     }
-    let ex_list = ch["exercises"].as_array().map(Vec::as_slice).unwrap_or_default();
-    let ex_rows: String = ex_list
-        .iter()
-        .filter(|e| !e["evaluated"].as_str().unwrap_or("").is_empty())
-        .map(|ex| {
-            let tone = match ex["evaluated"].as_str().unwrap_or("") {
-                "easy" | "facile" | "mastered" => "is-ok",
-                "hard" | "difficile" | "review" => "is-ko",
-                _ => "is-mid",
-            };
-            let hints = ex["hintsLabel"].as_str().unwrap_or("");
-            format!(
-                r##"<li><span class="adm-pf-exl__id">{}</span><span class="adm-pf-dot {tone}">{}</span><span>{}</span><span>{}</span></li>"##,
-                esc(ex["id"].as_str().unwrap_or("")),
-                esc(ex["label"].as_str().unwrap_or("")),
-                esc(ex["durationLabel"].as_str().unwrap_or("—")),
-                esc(hints),
-            )
-        })
-        .collect();
-    let ex_list_html = if ex_rows.is_empty() {
+    // Catalogue complet du chapitre : exercices faits, ouverts et non commencés.
+    let catalog = ch["exerciseCatalog"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let todo_n = catalog.iter().filter(|e| e["status"] == "todo").count();
+    let started_n = ch["exercisesStartedOnly"].as_u64().unwrap_or(0);
+    if started_n > 0 {
+        ex_detail.push(format!("<span>Ouverts sans évaluation <b>{started_n}</b></span>"));
+    }
+    if todo_n > 0 && ex_known {
+        ex_detail.push(format!("<span>Non commencés <b>{todo_n}</b></span>"));
+    }
+    let ex_list_html = if catalog.is_empty() {
         String::new()
     } else {
+        let rows: String = catalog.iter().map(render_pf_catalog_row).collect();
         format!(
-            r##"<details class="adm-pf-exl"><summary>Détail des exercices</summary><ul>{ex_rows}</ul></details>"##
+            r##"<details class="adm-pf-exl"{open}><summary>Catalogue du chapitre · {n} exercice{s}</summary><ul class="adm-pf-cat">{rows}</ul></details>"##,
+            open = if catalog.len() <= 8 { " open" } else { "" },
+            n = catalog.len(),
+            s = if catalog.len() > 1 { "s" } else { "" },
         )
     };
 
@@ -968,6 +983,262 @@ fn render_pf_chapter_detail(ch: &Value) -> String {
         row("Fiche", rev_value, rev_detail, String::new()),
         row("Quiz", quiz_value, quiz_detail, String::new()),
         row("Exercices", ex_value, ex_detail, ex_list_html),
+    )
+}
+
+fn pf_eval_tone(code: &str) -> &'static str {
+    match code {
+        "easy" | "facile" | "mastered" => "is-ok",
+        "hard" | "difficile" | "review" => "is-ko",
+        "" => "is-new",
+        _ => "is-mid",
+    }
+}
+
+/// Une ligne du catalogue d'exercices : numéro, énoncé abrégé, difficulté, statut, trace.
+fn render_pf_catalog_row(ex: &Value) -> String {
+    let status = ex["status"].as_str().unwrap_or("todo");
+    let tone = if status == "started" { "is-accent" } else { pf_eval_tone(ex["evaluated"].as_str().unwrap_or("")) };
+    let summary = ex["summary"].as_str().unwrap_or("");
+    let diff = ex["difficultyLabel"].as_str().unwrap_or("");
+    let mut trace: Vec<String> = Vec::new();
+    for k in ["durationLabel", "hintsLabel", "lastActiveLabel"] {
+        let v = ex[k].as_str().unwrap_or("");
+        if !v.is_empty() && v != "—" && status != "todo" {
+            trace.push(esc(v));
+        }
+    }
+    format!(
+        r##"<li class="is-{status}" title="{id_a}">
+          <span class="adm-pf-cat__n">{title}</span>
+          <span class="adm-pf-cat__s">{sum}</span>
+          <span class="adm-pf-cat__d">{diff_e}</span>
+          <span class="adm-pf-dot {tone}">{label}</span>
+          <span class="adm-pf-cat__t">{trace}</span>
+        </li>"##,
+        id_a = esc_attr(ex["id"].as_str().unwrap_or("")),
+        title = esc(ex["title"].as_str().unwrap_or("")),
+        sum = if summary.is_empty() { String::new() } else { esc(summary) },
+        diff_e = esc(diff),
+        label = esc(ex["label"].as_str().unwrap_or("")),
+        trace = trace.join(" · "),
+    )
+}
+
+/// Onglet Exercices : couverture du catalogue, autonomie, temps, exercices à reprendre.
+fn render_pf_exercises_tab(pf: &Value) -> String {
+    let xo = &pf["exercisesOverview"];
+    let total = xo["catalogTotal"].as_u64().unwrap_or(0);
+    let done = xo["done"].as_u64().unwrap_or(0);
+    if done == 0 && xo["startedNotEvaluated"].as_u64().unwrap_or(0) == 0 {
+        return format!(
+            r##"<div class="adm-pf-empty adm-pf-empty--soft"><strong>Aucun exercice évalué</strong><span>{} exercice{} au programme de la classe.</span></div>"##,
+            total,
+            if total > 1 { "s" } else { "" }
+        );
+    }
+    let cov = xo["coveragePct"].as_u64().unwrap_or(0);
+    let (e, m, h) = (
+        xo["easy"].as_u64().unwrap_or(0),
+        xo["medium"].as_u64().unwrap_or(0),
+        xo["hard"].as_u64().unwrap_or(0),
+    );
+    let ev = (e + m + h).max(1);
+    let stat = |k: &str, v: String, sub: String| {
+        format!(r##"<div class="adm-pf-stat"><span>{k}</span><strong>{v}</strong><small>{sub}</small></div>"##)
+    };
+    let stats = [
+        stat(
+            "Couverture",
+            format!("{cov} %"),
+            if total > 0 { format!("{done} évalués sur {total}") } else { format!("{done} évalués") },
+        ),
+        stat(
+            "Autonomie",
+            format!("{} %", xo["autonomyPct"].as_u64().unwrap_or(0)),
+            format!("{} sans indice", xo["autonomous"].as_u64().unwrap_or(0)),
+        ),
+        stat(
+            "Temps moyen",
+            esc(xo["avgDurationLabel"].as_str().unwrap_or("—")),
+            "par exercice évalué".into(),
+        ),
+        stat(
+            "Indices",
+            xo["hintsUsed"].as_u64().unwrap_or(0).to_string(),
+            format!("{} ouverts sans évaluation", xo["startedNotEvaluated"].as_u64().unwrap_or(0)),
+        ),
+    ]
+    .concat();
+    let stack = format!(
+        r##"<div class="adm-pf-stack" role="img" aria-label="{e} maîtrisés, {m} corrects, {h} à revoir"><span class="is-ok" style="flex:{e}"></span><span class="is-mid" style="flex:{m}"></span><span class="is-ko" style="flex:{h}"></span></div>
+        <p class="adm-pf-legend"><span class="adm-pf-dot is-ok">{e} maîtrisé{se}</span><span class="adm-pf-dot is-mid">{m} correct{sm}</span><span class="adm-pf-dot is-ko">{h} à revoir</span><span class="adm-pf-muted">{pe} % de réussite nette</span></p>"##,
+        se = if e > 1 { "s" } else { "" },
+        sm = if m > 1 { "s" } else { "" },
+        pe = (e * 100 + ev / 2) / ev,
+    );
+
+    let act_ch = data_action(Action::AdminPfCh);
+    let retry: String = xo["toRetry"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .map(|r| {
+            let ct = math_engine::analyze::plain_title(r["chapterTitle"].as_str().unwrap_or(""));
+            format!(
+                r##"<li><button type="button" class="adm-pf-link" {act_ch} data-key="{k}">{t}</button><span>{ct}</span><em>{d}{when}</em></li>"##,
+                k = esc_attr(r["key"].as_str().unwrap_or("")),
+                t = esc(r["title"].as_str().unwrap_or("")),
+                ct = esc(&ct),
+                d = esc(r["difficultyLabel"].as_str().unwrap_or("")),
+                when = r["lastActiveLabel"]
+                    .as_str()
+                    .filter(|s| !s.is_empty())
+                    .map(|s| format!(" · {}", esc(&s.to_lowercase())))
+                    .unwrap_or_default(),
+            )
+        })
+        .collect();
+    let retry_html = if retry.is_empty() {
+        r##"<p class="adm-pf-muted">Aucun exercice signalé difficile.</p>"##.to_string()
+    } else {
+        format!(r##"<ul class="adm-pf-list adm-pf-retry">{retry}</ul>"##)
+    };
+
+    let rows: String = xo["byChapter"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .map(|c| {
+            let d = c["done"].as_u64().unwrap_or(0);
+            let t = c["total"].as_u64().unwrap_or(0);
+            let known = c["known"].as_bool().unwrap_or(false);
+            let pct = if t > 0 { (d * 100 / t).min(100) } else { 0 };
+            let hard = c["hard"].as_u64().unwrap_or(0);
+            format!(
+                r##"<tr><th scope="row"><button type="button" class="adm-pf-link" {act_ch} data-key="{k}">{title}</button></th><td>{bar}</td><td class="num">{d}<small>/{tl}</small></td><td class="num{hc}">{hard}</td></tr>"##,
+                k = esc_attr(c["key"].as_str().unwrap_or("")),
+                title = esc(&math_engine::analyze::plain_title(c["title"].as_str().unwrap_or(""))),
+                bar = pf_bar(pct, if pct >= 80 { "is-ok" } else { "is-accent" }),
+                tl = if known { t.to_string() } else { "?".into() },
+                hc = if hard > 0 { " is-ko" } else { " is-muted" },
+            )
+        })
+        .collect();
+
+    format!(
+        r##"<div class="adm-pf-stats">{stats}</div>
+        <section class="adm-pf-sec"><h4>Évaluations de l’élève</h4>{stack}</section>
+        <div class="adm-pf-cols">
+          <section class="adm-pf-sec"><h4>À reprendre <span>{nr}</span></h4>{retry_html}</section>
+          <section class="adm-pf-sec"><h4>Par chapitre</h4><table class="adm-pf-table adm-pf-table--ex"><thead><tr><th></th><th></th><th class="num">Évalués</th><th class="num">À revoir</th></tr></thead><tbody>{rows}</tbody></table></section>
+        </div>"##,
+        nr = xo["toRetry"].as_array().map(|a| a.len()).unwrap_or(0),
+    )
+}
+
+/// Onglet Activité : 28 derniers jours, séries, moments d'étude, journal détaillé.
+fn render_pf_activity_tab(pf: &Value) -> String {
+    let a = &pf["activity"];
+    let total = a["totalEvents"].as_u64().unwrap_or(0);
+    if total == 0 {
+        return r##"<div class="adm-pf-empty adm-pf-empty--soft"><strong>Aucune séance enregistrée</strong><span>Les fiches lues, quiz passés et exercices évalués apparaîtront ici, jour par jour.</span></div>"##.into();
+    }
+    let days = a["days28"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let max = days.iter().filter_map(|d| d["count"].as_u64()).max().unwrap_or(1).max(1);
+    let cells: String = days
+        .iter()
+        .map(|d| {
+            let n = d["count"].as_u64().unwrap_or(0);
+            let off = d["offset"].as_u64().unwrap_or(0);
+            let lvl = if n == 0 { 0 } else { 1 + (n * 3 / max).min(3) };
+            let when = match off {
+                0 => "Aujourd’hui".to_string(),
+                1 => "Hier".to_string(),
+                k => format!("Il y a {k} jours"),
+            };
+            format!(
+                r##"<i class="l{lvl}" title="{} : {n} trace{}"></i>"##,
+                esc_attr(&when),
+                if n > 1 { "s" } else { "" }
+            )
+        })
+        .collect();
+    let (l7, p7) = (a["last7"].as_u64().unwrap_or(0), a["prev7"].as_u64().unwrap_or(0));
+    let trend = match a["trend"].as_str().unwrap_or("flat") {
+        "up" => format!("En hausse : {l7} traces contre {p7} la semaine précédente"),
+        "down" => format!("En baisse : {l7} traces contre {p7} la semaine précédente"),
+        _ => format!("Stable : {l7} traces cette semaine, {p7} la précédente"),
+    };
+    let stat = |k: &str, v: String, sub: String| {
+        format!(r##"<div class="adm-pf-stat"><span>{k}</span><strong>{v}</strong><small>{sub}</small></div>"##)
+    };
+    let cur = a["streakCurrent"].as_u64().unwrap_or(0);
+    let stats = [
+        stat("Jours actifs", format!("{}<small>/28</small>", a["activeDays28"].as_u64().unwrap_or(0)), "sur 4 semaines".into()),
+        stat("Série en cours", format!("{cur} j"), format!("record {} j", a["streakBest"].as_u64().unwrap_or(0))),
+        stat("Intensité", format!("{}", a["eventsPerActiveDay"].as_f64().unwrap_or(0.0)), "traces par jour actif".into()),
+        stat(
+            "Moment préféré",
+            esc(a["peakSlot"].as_str().unwrap_or("—")),
+            "heure locale".into(),
+        ),
+    ]
+    .concat();
+    let hours = a["hours"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let hmax = hours.iter().filter_map(|h| h["count"].as_u64()).max().unwrap_or(1).max(1);
+    let hours_html: String = hours
+        .iter()
+        .map(|h| {
+            let n = h["count"].as_u64().unwrap_or(0);
+            format!(
+                r##"<li><span>{}</span>{}<b>{n}</b></li>"##,
+                esc(h["label"].as_str().unwrap_or("")),
+                pf_bar(n * 100 / hmax, "is-accent")
+            )
+        })
+        .collect();
+    let k = &a["kinds"];
+    let kinds = format!(
+        r##"<p class="adm-pf-totals"><span><b>{}</b> fiche{}</span><span><b>{}</b> essai{} de quiz</span><span><b>{}</b> exercice{} évalué{}</span></p>"##,
+        k["sheet"].as_u64().unwrap_or(0),
+        if k["sheet"].as_u64().unwrap_or(0) > 1 { "s" } else { "" },
+        k["quiz"].as_u64().unwrap_or(0),
+        if k["quiz"].as_u64().unwrap_or(0) > 1 { "s" } else { "" },
+        k["exercise"].as_u64().unwrap_or(0),
+        if k["exercise"].as_u64().unwrap_or(0) > 1 { "s" } else { "" },
+        if k["exercise"].as_u64().unwrap_or(0) > 1 { "s" } else { "" },
+    );
+    let journal: String = pf["journal"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .map(|e| {
+            let tone = match e["kind"].as_str().unwrap_or("") {
+                "quiz" => pf_score_tone(e["pct"].as_u64().unwrap_or(0)),
+                "exercise" => pf_eval_tone(e["evaluated"].as_str().unwrap_or("")),
+                _ => "is-accent",
+            };
+            format!(
+                r##"<li><time>{}</time><span class="adm-pf-dot {tone}">{}</span><span class="adm-pf-tl__t">{}</span></li>"##,
+                esc(e["when"].as_str().unwrap_or("")),
+                esc(e["label"].as_str().unwrap_or("")),
+                esc(&math_engine::analyze::plain_title(e["title"].as_str().unwrap_or(""))),
+            )
+        })
+        .collect();
+    format!(
+        r##"<div class="adm-pf-stats">{stats}</div>
+        <section class="adm-pf-sec"><h4>28 derniers jours <span>{trend_e}</span></h4><div class="adm-pf-heat" role="img" aria-label="Activité des 28 derniers jours">{cells}</div></section>
+        <div class="adm-pf-cols">
+          <section class="adm-pf-sec"><h4>Moments d’étude</h4><ul class="adm-pf-hours">{hours_html}</ul>{kinds}</section>
+          <section class="adm-pf-sec"><h4>Journal <span>{nj} dernières traces</span></h4><ol class="adm-pf-tl adm-pf-tl--scroll">{journal}</ol></section>
+        </div>"##,
+        trend_e = esc(&trend),
+        nj = pf["journal"].as_array().map(|j| j.len()).unwrap_or(0),
     )
 }
 
@@ -1857,7 +2128,7 @@ mod portfolio_modal_tests {
     }
 
     fn render(st: &AdminState, store: &Store, cache: &BTreeMap<String, Value>) -> String {
-        let (title, sub, body, foot, _) = render_student_portfolio_modal(st, store, cache, NOW);
+        let (title, sub, body, foot, _) = render_student_portfolio_modal(st, store, cache, &Value::Null, NOW);
         let page = format!(
             r##"<header class="modal__header"><div><h2 class="modal__title" id="mp-modal-t">{title}</h2><p class="body-muted" id="mp-modal-s" style="margin:2px 0 0;font-size:12.5px">{sub}</p></div><button type="button" class="ib close-x" aria-label="Fermer">×</button></header><div class="modal__body" id="mp-modal-b">{body}</div><footer class="modal__footer" id="mp-modal-f">{foot}</footer>"##
         );

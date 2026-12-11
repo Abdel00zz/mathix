@@ -101,6 +101,55 @@ pub fn chapter_completion_pct(
     }
 }
 
+/// Volets réellement présents dans un chapitre du programme et nombre d'exercices
+/// qui sert de dénominateur. Règle unique pour le portfolio, la liste des comptes
+/// et le classement de cohorte : un volet absent du chapitre ne compte pas.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChapterScope {
+    pub has_rev: bool,
+    pub has_quiz: bool,
+    pub has_ex: bool,
+    pub ex_total: usize,
+    /// Le nombre d'exercices vient du catalogue (et non d'une estimation).
+    pub ex_total_known: bool,
+}
+
+/// Nombre d'exercices du catalogue d'un chapitre (`exercises` ou `exerciseCount`).
+pub fn catalog_exercise_count(meta: Option<&Value>) -> Option<usize> {
+    let m = meta?;
+    m.get("exercises")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .or_else(|| m.get("exerciseCount").and_then(Value::as_u64).map(|n| n as usize))
+}
+
+pub fn chapter_scope(meta: Option<&Value>, sheet_activity: bool, quiz_activity: bool, ex_done: usize) -> ChapterScope {
+    let non_empty = |k: &str| {
+        meta.and_then(|m| m.get(k))
+            .and_then(Value::as_array)
+            .is_some_and(|a| !a.is_empty())
+    };
+    let has_rev = non_empty("revisions") || sheet_activity;
+    let has_quiz = match meta {
+        Some(m) => non_empty("quizzes") || m.get("quizCount").and_then(Value::as_u64).unwrap_or(0) > 0,
+        None => true,
+    } || quiz_activity;
+    let known = catalog_exercise_count(meta);
+    let (has_ex, ex_total, ex_total_known) = match known {
+        Some(n) => (n > 0 || ex_done > 0, n.max(ex_done), true),
+        None => {
+            // Catalogue inconnu (chapitre hors manifeste) : estimation prudente.
+            let has = meta
+                .and_then(|m| m.get("hasExercises"))
+                .and_then(Value::as_bool)
+                .unwrap_or(true)
+                || ex_done > 0;
+            (has, if has { ex_done.max(4) } else { 0 }, false)
+        }
+    };
+    ChapterScope { has_rev, has_quiz, has_ex, ex_total, ex_total_known }
+}
+
 /// Calcule le temps relatif lisible en français (ex. `à l'instant`, `il y a 2 h`, `il y a 4 j`).
 pub fn format_relative_fr(ts_ms: u64, now_ms: u64) -> String {
     if ts_ms == 0 {
@@ -195,6 +244,39 @@ fn eval_label_fr(code: &str) -> &'static str {
     }
 }
 
+fn difficulty_label_fr(code: &str) -> &'static str {
+    match code.trim().to_lowercase().as_str() {
+        "facile" | "easy" | "1" => "Facile",
+        "moyen" | "medium" | "2" => "Moyen",
+        "difficile" | "hard" | "3" => "Difficile",
+        "expert" | "4" => "Expert",
+        _ => "",
+    }
+}
+
+/// Plus longue série et série en cours de jours consécutifs (jours locaux triés).
+fn streaks(days: &BTreeSet<u64>, today: u64) -> (u64, u64) {
+    let mut best = 0u64;
+    let mut run = 0u64;
+    let mut prev: Option<u64> = None;
+    for &d in days {
+        run = if prev.is_some_and(|p| p + 1 == d) { run + 1 } else { 1 };
+        best = best.max(run);
+        prev = Some(d);
+    }
+    // Série en cours : se termine aujourd'hui ou hier.
+    let mut cur = 0u64;
+    let mut d = if days.contains(&today) { Some(today) } else { today.checked_sub(1).filter(|y| days.contains(y)) };
+    while let Some(x) = d {
+        if !days.contains(&x) {
+            break;
+        }
+        cur += 1;
+        d = x.checked_sub(1);
+    }
+    (cur, best)
+}
+
 /// Calcule le rang d'une valeur dans une liste décroissante (rang 1 = meilleur).
 fn compute_rank(value: u64, cohort_values: &[u64]) -> usize {
     1 + cohort_values.iter().filter(|&&v| v > value).count()
@@ -280,6 +362,11 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         .unwrap_or_default();
     let unlocked_cfg = req.get("unlockedChapters").and_then(Value::as_object);
     let now_ms = req.get("nowMs").and_then(Value::as_u64).unwrap_or(0);
+    // Métadonnées des exercices chargées par l'admin (difficulté, énoncé) : id → objet.
+    let ex_meta = req.get("exerciseMeta").and_then(Value::as_object);
+    // Décalage horaire local (minutes à l'est d'UTC) pour les jours et heures d'étude.
+    let tz_ms: i64 = req.get("tzOffsetMin").and_then(Value::as_i64).unwrap_or(60).clamp(-840, 840) * 60_000;
+    let local = |at: u64| -> u64 { (at as i64 + tz_ms).max(0) as u64 };
 
     let profile = record
         .get("profile")
@@ -424,6 +511,8 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             chapter_order.push((cid.to_string(), chid.to_string(), None));
         }
     }
+
+    let has_class_programme = chapter_order.iter().any(|(_, _, m)| m.is_some());
 
     // 2. Analyse chapitre par chapitre
     let mut chapters_out: Vec<Value> = Vec::new();
@@ -624,19 +713,6 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             .and_then(Value::as_u64)
             .unwrap_or(0);
 
-        let manifest_ex_count = ch_meta_opt
-            .as_ref()
-            .and_then(|m| m.get("exercises"))
-            .and_then(Value::as_array)
-            .map(|a| a.len())
-            .or_else(|| {
-                ch_meta_opt
-                    .as_ref()
-                    .and_then(|m| m.get("exerciseCount"))
-                    .and_then(Value::as_u64)
-                    .map(|n| n as usize)
-            })
-            .unwrap_or(0);
 
         let mut ex_easy = 0usize;
         let mut ex_medium = 0usize;
@@ -705,23 +781,63 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         });
         total_ex_done += ex_done;
 
-        let has_rev = !manifest_revs.is_empty() || !sheet_rows.is_empty();
-        let has_quiz = ch_meta_opt
+        // Catalogue du chapitre : chaque exercice prévu, traité ou non, dans l'ordre du manifeste,
+        // puis les exercices faits hors catalogue (anciens identifiants).
+        let catalog_ids: Vec<&str> = ch_meta_opt
             .as_ref()
-            .and_then(|m| m.get("quizzes"))
+            .and_then(|m| m.get("exercises"))
             .and_then(Value::as_array)
-            .map(|a| !a.is_empty())
-            .unwrap_or(true)
-            || q_attempts > 0
-            || q_answered_pct > 0;
-        let has_ex = ch_meta_opt
-            .as_ref()
-            .and_then(|m| m.get("hasExercises"))
-            .and_then(Value::as_bool)
-            .unwrap_or(true)
-            || manifest_ex_count > 0
-            || !ex_items.is_empty();
-        let ex_total = manifest_ex_count.max(ex_done).max(if has_ex { 4 } else { 0 });
+            .map(|a| a.iter().filter_map(|e| e.get("id").and_then(Value::as_str)).collect())
+            .unwrap_or_default();
+        let item_by_id: BTreeMap<&str, &Value> =
+            ex_items.iter().filter_map(|e| e["id"].as_str().map(|id| (id, e))).collect();
+        let catalog_row = |n: Option<usize>, id: &str, item: Option<&&Value>| -> Value {
+            let meta = ex_meta.and_then(|m| m.get(id));
+            let diff = meta.and_then(|m| m.get("difficulty")).and_then(Value::as_str).unwrap_or("");
+            let eval = item.and_then(|i| i["evaluated"].as_str()).unwrap_or("");
+            let status = match (item, eval.is_empty()) {
+                (None, _) => "todo",
+                (Some(_), true) => "started",
+                (Some(_), false) => "done",
+            };
+            let at = item.and_then(|i| i["lastActiveAt"].as_u64()).unwrap_or(0);
+            json!({
+                "id": id,
+                "n": n,
+                "title": n.map(|k| format!("Exercice {k}")).unwrap_or_else(|| id.to_string()),
+                "summary": meta.and_then(|m| m.get("summary")).and_then(Value::as_str).unwrap_or(""),
+                "difficulty": diff,
+                "difficultyLabel": difficulty_label_fr(diff),
+                "status": status,
+                "evaluated": eval,
+                "label": if status == "todo" { "Non commencé" } else if status == "started" { "Ouvert, non évalué" } else { eval_label_fr(eval) },
+                "durationLabel": item.and_then(|i| i["durationLabel"].as_str()).unwrap_or(""),
+                "hintsLabel": item.and_then(|i| i["hintsLabel"].as_str()).unwrap_or(""),
+                "lastActiveAt": at,
+                "lastActiveLabel": if at > 0 { format_relative_fr(at, now_ms) } else { String::new() },
+                "inCatalog": n.is_some(),
+            })
+        };
+        let mut ex_catalog: Vec<Value> = catalog_ids
+            .iter()
+            .enumerate()
+            .map(|(i, id)| catalog_row(Some(i + 1), id, item_by_id.get(id)))
+            .collect();
+        for it in &ex_items {
+            let id = it["id"].as_str().unwrap_or("");
+            if !id.is_empty() && !catalog_ids.contains(&id) {
+                ex_catalog.push(catalog_row(None, id, Some(&it)));
+            }
+        }
+        let ex_started_only = ex_catalog.iter().filter(|e| e["status"] == "started").count();
+
+        let scope = chapter_scope(
+            ch_meta_opt.as_ref(),
+            !sheet_rows.is_empty(),
+            q_attempts > 0 || q_answered_pct > 0,
+            ex_done,
+        );
+        let ChapterScope { has_rev, has_quiz, has_ex, ex_total, ex_total_known } = scope;
 
         let completion = chapter_completion_pct(
             max_rev_pct,
@@ -786,7 +902,9 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         };
 
         // Les épreuves d'examen ont leur propre onglet : elles ne gonflent pas le programme.
-        let in_programme = is_primary_class && !is_exam;
+        // Un chapitre hors manifeste (ancien identifiant) ne compte que si le programme est inconnu,
+        // comme dans `summary_programme` : liste des comptes et portfolio donnent le même %.
+        let in_programme = is_primary_class && !is_exam && (ch_meta_opt.is_some() || !has_class_programme);
         if is_exam {
             exams_count += 1;
         }
@@ -798,7 +916,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         for h in q_history {
             let at = h.get("at").and_then(Value::as_u64).unwrap_or(0);
             if at > 0 {
-                study_days.insert(at / DAY_MS);
+                study_days.insert(local(at) / DAY_MS);
                 let pct = h.get("pct").and_then(Value::as_u64).unwrap_or(0).min(100);
                 timeline.push((at, json!({
                     "at": at, "kind": "quiz", "key": key.as_str(), "title": ch_title.as_str(),
@@ -811,18 +929,25 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             let at = it["lastActiveAt"].as_u64().unwrap_or(0);
             let ev = it["evaluated"].as_str().unwrap_or("");
             if at > 0 {
-                study_days.insert(at / DAY_MS);
+                study_days.insert(local(at) / DAY_MS);
                 if !ev.is_empty() {
                     timeline.push((at, json!({
                         "at": at, "kind": "exercise", "key": key.as_str(), "title": ch_title.as_str(),
                         "isExam": is_exam, "evaluated": ev,
                         "label": format!("Exercice · {}", it["label"].as_str().unwrap_or("")),
                     })));
+                } else {
+                    // Exercice ouvert sans auto-évaluation : une vraie séance, visible au journal.
+                    timeline.push((at, json!({
+                        "at": at, "kind": "exercise-open", "key": key.as_str(), "title": ch_title.as_str(),
+                        "isExam": is_exam,
+                        "label": "Exercice · ouvert",
+                    })));
                 }
             }
         }
         if rev_last_at > 0 {
-            study_days.insert(rev_last_at / DAY_MS);
+            study_days.insert(local(rev_last_at) / DAY_MS);
             if max_rev_pct > 0 {
                 timeline.push((rev_last_at, json!({
                     "at": rev_last_at, "kind": "sheet", "key": key.as_str(), "title": ch_title.as_str(),
@@ -831,12 +956,13 @@ pub fn op_student_portfolio(req: &Value) -> Value {
                 })));
             }
         }
-        if worked && !is_exam {
+        // Mêmes chapitres que la progression : le programme de la classe.
+        if worked && in_programme {
             chapters_started += 1;
             rev_sum_started += max_rev_pct;
             rev_count_started += 1;
         }
-        if state == "done" && !is_exam {
+        if state == "done" && in_programme {
             chapters_validated += 1;
         }
         if let Some(b) = q_best {
@@ -954,10 +1080,13 @@ pub fn op_student_portfolio(req: &Value) -> Value {
             "lastActiveAt": ch_last_at,
             "lastActiveLabel": format_relative_fr(ch_last_at, now_ms),
         });
-        ch_v["exercisesTotalKnown"] = json!(manifest_ex_count > 0);
+        ch_v["exercisesTotalKnown"] = json!(ex_total_known);
         ch_v["hasQuiz"] = json!(has_quiz);
         ch_v["hasRevision"] = json!(has_rev);
         ch_v["needsReview"] = json!(needs_review);
+        ch_v["exerciseCatalog"] = json!(ex_catalog);
+        ch_v["exercisesStartedOnly"] = json!(ex_started_only);
+        ch_v["inProgramme"] = json!(in_programme);
         chapters_out.push(ch_v);
     }
 
@@ -1046,7 +1175,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         if m_ch == 0 && m_qz == 0 && m_ex == 0 && m_ca == 0 {
             continue; // Ignore les comptes vides / inactifs pour ne pas écraser la moyenne
         }
-        let m_score = summary_composite_pct(mate, global_completion_count.max(1));
+        let m_score = summary_programme(mate, class_doc).pct;
         cohort_comp.push(m_score);
         cohort_ch.push(m_ch);
         cohort_qz.push(m_qz);
@@ -1213,20 +1342,162 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         }
     }
 
+    // 8. Activité : jours locaux, séries, moments de la journée, tendance sur 7 jours.
+    let today_local = local(now_ms) / DAY_MS;
+    let mut local_days: BTreeSet<u64> = BTreeSet::new();
+    let mut per_day: BTreeMap<u64, u64> = BTreeMap::new();
+    let mut hours = [0u64; 4]; // matin, après-midi, soir, nuit
+    let mut kinds: BTreeMap<&str, u64> = BTreeMap::new();
+    let (mut last7, mut prev7) = (0u64, 0u64);
+    for (at, ev) in &timeline {
+        let la = local(*at);
+        let day = la / DAY_MS;
+        local_days.insert(day);
+        *per_day.entry(day).or_insert(0) += 1;
+        let h = (la % DAY_MS) / 3_600_000;
+        let slot = match h {
+            6..=11 => 0,
+            12..=17 => 1,
+            18..=22 => 2,
+            _ => 3,
+        };
+        hours[slot] += 1;
+        *kinds.entry(ev["kind"].as_str().unwrap_or("autre")).or_insert(0) += 1;
+        let age = today_local.saturating_sub(day);
+        if age < 7 {
+            last7 += 1;
+        } else if age < 14 {
+            prev7 += 1;
+        }
+    }
+    let (streak_cur, streak_best) = streaks(&local_days, today_local);
+    let days28: Vec<Value> = (0..28u64)
+        .map(|i| {
+            let day = today_local.saturating_sub(27 - i);
+            json!({ "offset": 27 - i, "count": per_day.get(&day).copied().unwrap_or(0) })
+        })
+        .collect();
+    let total_events: u64 = per_day.values().sum();
+    let slot_labels = ["Matin", "Après-midi", "Soir", "Nuit"];
+    let peak_slot = hours
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| **n > 0)
+        .max_by_key(|(_, n)| **n)
+        .map(|(i, _)| slot_labels[i]);
+    let trend = if last7 == 0 && prev7 == 0 {
+        "flat"
+    } else if last7 * 10 >= prev7 * 13 {
+        "up"
+    } else if last7 * 10 <= prev7 * 7 {
+        "down"
+    } else {
+        "flat"
+    };
+    let activity = json!({
+        "days28": days28,
+        "activeDays28": per_day.keys().filter(|d| today_local.saturating_sub(**d) < 28).count(),
+        "streakCurrent": streak_cur,
+        "streakBest": streak_best,
+        "totalEvents": total_events,
+        "eventsPerActiveDay": if local_days.is_empty() { 0.0 } else { ((total_events as f64 / local_days.len() as f64) * 10.0).round() / 10.0 },
+        "hours": slot_labels.iter().zip(hours.iter()).map(|(l, n)| json!({ "label": l, "count": n })).collect::<Vec<_>>(),
+        "peakSlot": peak_slot,
+        "kinds": {
+            "sheet": kinds.get("sheet").copied().unwrap_or(0),
+            "quiz": kinds.get("quiz").copied().unwrap_or(0),
+            "exercise": kinds.get("exercise").copied().unwrap_or(0),
+        },
+        "last7": last7,
+        "prev7": prev7,
+        "trend": trend,
+    });
+
+    // 9. Exercices : couverture du catalogue, autonomie, temps, exercices à reprendre.
+    let mut ex_catalog_total = 0u64;
+    let mut ex_cov_done = 0u64;
+    let mut ex_started = 0u64;
+    let (mut x_easy, mut x_med, mut x_hard, mut x_auto, mut x_hints) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let (mut dur_sum, mut dur_n) = (0u64, 0u64);
+    let mut to_retry: Vec<(u64, Value)> = Vec::new();
+    let mut by_chapter: Vec<Value> = Vec::new();
+    for ch in chapters_out.iter().filter(|c| c["inProgramme"].as_bool() == Some(true)) {
+        let total = ch["exercisesTotal"].as_u64().unwrap_or(0);
+        let done = ch["exercisesDone"].as_u64().unwrap_or(0);
+        if ch["exercisesTotalKnown"].as_bool() == Some(true) {
+            ex_catalog_total += total;
+            ex_cov_done += done.min(total);
+        }
+        ex_started += ch["exercisesStartedOnly"].as_u64().unwrap_or(0);
+        x_easy += ch["exercisesEasy"].as_u64().unwrap_or(0);
+        x_med += ch["exercisesMedium"].as_u64().unwrap_or(0);
+        x_hard += ch["exercisesHard"].as_u64().unwrap_or(0);
+        x_auto += ch["exercisesAutonomous"].as_u64().unwrap_or(0);
+        x_hints += ch["exercisesHintsUsed"].as_u64().unwrap_or(0);
+        for it in ch["exercises"].as_array().map(Vec::as_slice).unwrap_or_default() {
+            let d = it["durationSec"].as_u64().unwrap_or(0);
+            if d > 0 && !it["evaluated"].as_str().unwrap_or("").is_empty() {
+                dur_sum += d;
+                dur_n += 1;
+            }
+        }
+        for row in ch["exerciseCatalog"].as_array().map(Vec::as_slice).unwrap_or_default() {
+            if matches!(row["evaluated"].as_str().unwrap_or(""), "hard" | "difficile" | "review") {
+                to_retry.push((row["lastActiveAt"].as_u64().unwrap_or(0), json!({
+                    "key": ch["key"].clone(),
+                    "chapterTitle": ch["title"].clone(),
+                    "id": row["id"].clone(),
+                    "title": row["title"].clone(),
+                    "difficultyLabel": row["difficultyLabel"].clone(),
+                    "lastActiveLabel": row["lastActiveLabel"].clone(),
+                })));
+            }
+        }
+        if total > 0 || done > 0 {
+            by_chapter.push(json!({
+                "key": ch["key"].clone(),
+                "title": ch["title"].clone(),
+                "done": done,
+                "total": total,
+                "hard": ch["exercisesHard"].clone(),
+                "known": ch["exercisesTotalKnown"].clone(),
+            }));
+        }
+    }
+    to_retry.sort_by(|a, b| b.0.cmp(&a.0));
+    let ex_eval_total = x_easy + x_med + x_hard;
+    let exercises_overview = json!({
+        "catalogTotal": ex_catalog_total,
+        "done": total_ex_done,
+        "coveragePct": div_round(ex_cov_done * 100, ex_catalog_total).unwrap_or(0),
+        "startedNotEvaluated": ex_started,
+        "easy": x_easy,
+        "medium": x_med,
+        "hard": x_hard,
+        "autonomous": x_auto,
+        "autonomyPct": div_round(x_auto * 100, ex_eval_total).unwrap_or(0),
+        "hintsUsed": x_hints,
+        "avgDurationSec": div_round(dur_sum, dur_n).unwrap_or(0),
+        "avgDurationLabel": format_duration_sec(div_round(dur_sum, dur_n).unwrap_or(0)),
+        "toRetry": to_retry.into_iter().take(8).map(|(_, v)| v).collect::<Vec<_>>(),
+        "byChapter": by_chapter,
+    });
+
     review_queue.sort_by_key(|(pct, _)| *pct);
     let review_queue_out: Vec<Value> = review_queue.into_iter().map(|(_, v)| v).collect();
     let next_step = next_step_for(&chapters_out, &review_queue_out);
 
     timeline.sort_by(|a, b| b.0.cmp(&a.0));
-    let timeline_out: Vec<Value> = timeline
+    let journal_out: Vec<Value> = timeline
         .into_iter()
-        .take(8)
+        .take(40)
         .map(|(at, mut v)| {
             v["when"] = Value::String(format_relative_fr(at, now_ms));
             v
         })
         .collect();
-    let day_now = now_ms / DAY_MS;
+    let timeline_out: Vec<Value> = journal_out.iter().take(8).cloned().collect();
+    let day_now = local(now_ms) / DAY_MS;
     let active_days_in = |span: u64| study_days.iter().filter(|d| day_now.saturating_sub(**d) < span).count();
 
     json!({
@@ -1271,6 +1542,9 @@ pub fn op_student_portfolio(req: &Value) -> Value {
         },
         "nextStep": next_step,
         "timeline": timeline_out,
+        "journal": journal_out,
+        "activity": activity,
+        "exercisesOverview": exercises_overview,
         "chapters": chapters_out,
         "reviewQueue": review_queue_out,
         "comparison": {
@@ -1301,34 +1575,80 @@ pub fn op_student_portfolio(req: &Value) -> Value {
     })
 }
 
-/// Calcule un score composite 0..100 depuis un `studentSummary` compact (pour la comparaison de cohorte
-/// et le tri dans la table des utilisateurs sans charger tous les documents Firestore).
-pub fn summary_composite_pct(summary: &Value, class_chapters_hint: u64) -> u64 {
-    if let Some(chs) = summary.get("chapters").and_then(Value::as_array)
-        && !chs.is_empty() {
-            let mut sum: u64 = 0;
-            for ch in chs {
-                let rev = ch.get("revPct").and_then(Value::as_u64).unwrap_or(0).min(100);
-                let qz = ch
-                    .get("quizBest")
-                    .and_then(Value::as_u64)
-                    .or_else(|| ch.get("quizAnsweredPct").and_then(Value::as_u64))
-                    .unwrap_or(0)
-                    .min(100);
-                let ex_d = ch.get("exercisesDone").and_then(Value::as_u64).unwrap_or(0) as usize;
-                sum += chapter_completion_pct(rev, true, qz, true, ex_d, ex_d.max(4), true);
-            }
-            let denom = (chs.len() as u64).max(class_chapters_hint.clamp(1, 10));
-            return ((sum + denom / 2) / denom).min(100);
+/// Avancement d'un élève sur le programme de sa classe, depuis son résumé compact.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ProgrammeProgress {
+    /// Moyenne de l'avancement de **tous** les chapitres du programme (0 pour un chapitre non commencé).
+    pub pct: u64,
+    pub chapters_total: u64,
+    pub chapters_started: u64,
+    /// `false` : programme de la classe inconnu, moyenne sur les seuls chapitres travaillés.
+    pub exact: bool,
+}
+
+/// Même règle que `op_student_portfolio` (`globalCompletionPct`) : chaque chapitre du
+/// programme vaut la moyenne de ses volets présents (fiche lue, meilleur quiz, part des
+/// exercices du catalogue évalués) ; les épreuves d'examen et les autres classes sont exclues.
+pub fn summary_programme(summary: &Value, class_doc: Option<&Value>) -> ProgrammeProgress {
+    let class_id = summary.get("classId").and_then(Value::as_str).unwrap_or("");
+    let rows = summary
+        .get("chapters")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let row_for = |chid: &str| {
+        rows.iter().find(|c| {
+            c.get("chapterId").and_then(Value::as_str) == Some(chid)
+                && (class_id.is_empty() || c.get("classId").and_then(Value::as_str).unwrap_or(class_id) == class_id)
+        })
+    };
+    let completion = |row: Option<&Value>, meta: Option<&Value>| -> (u64, bool) {
+        let rev = row.and_then(|c| c.get("revPct")).and_then(Value::as_u64).unwrap_or(0).min(100);
+        let q_best = row.and_then(|c| c.get("quizBest")).and_then(Value::as_u64);
+        let q_ans = row.and_then(|c| c.get("quizAnsweredPct")).and_then(Value::as_u64).unwrap_or(0);
+        let q_att = row.and_then(|c| c.get("quizAttempts")).and_then(Value::as_u64).unwrap_or(0);
+        let ex_d = row.and_then(|c| c.get("exercisesDone")).and_then(Value::as_u64).unwrap_or(0) as usize;
+        let sc = chapter_scope(meta, rev > 0, q_att > 0 || q_ans > 0, ex_d);
+        let qz = q_best.unwrap_or(q_ans).min(100);
+        let worked = rev > 0 || q_att > 0 || q_ans > 0 || ex_d > 0;
+        (chapter_completion_pct(rev, sc.has_rev, qz, sc.has_quiz, ex_d, sc.ex_total, sc.has_ex), worked)
+    };
+
+    let programme: Vec<&Value> = class_doc
+        .and_then(|d| d.get("chapters"))
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter(|c| c.get("id").and_then(Value::as_str).is_some_and(|s| !s.is_empty())).collect())
+        .unwrap_or_default();
+
+    if !programme.is_empty() {
+        let mut sum = 0u64;
+        let mut started = 0u64;
+        for meta in &programme {
+            let chid = meta.get("id").and_then(Value::as_str).unwrap_or("");
+            let (pct, worked) = completion(row_for(chid), Some(meta));
+            sum += pct;
+            started += u64::from(worked);
         }
-    let ch_n = summary.get("chaptersCount").and_then(Value::as_u64).unwrap_or(0);
-    let qz_n = summary.get("quizAttempts").and_then(Value::as_u64).unwrap_or(0);
-    let ex_n = summary.get("exercisesDone").and_then(Value::as_u64).unwrap_or(0);
-    let bl_n = summary.get("blanksCount").and_then(Value::as_u64).unwrap_or(0);
-    if ch_n == 0 && qz_n == 0 && ex_n == 0 && bl_n == 0 {
-        return 0;
+        let n = programme.len() as u64;
+        return ProgrammeProgress { pct: div_round(sum, n).unwrap_or(0).min(100), chapters_total: n, chapters_started: started, exact: true };
     }
-    ((ch_n * 12) + (qz_n * 8) + (ex_n * 5) + (bl_n.min(40))).min(100)
+
+    // Programme inconnu : moyenne sur les chapitres travaillés de la classe (hors examens).
+    let mut sum = 0u64;
+    let mut n = 0u64;
+    for c in rows {
+        let chid = c.get("chapterId").and_then(Value::as_str).unwrap_or("");
+        let cid = c.get("classId").and_then(Value::as_str).unwrap_or("");
+        if chid.is_empty() || chid.starts_with("exam-") || (!class_id.is_empty() && !cid.is_empty() && cid != class_id) {
+            continue;
+        }
+        let (pct, worked) = completion(Some(c), None);
+        if worked {
+            sum += pct;
+            n += 1;
+        }
+    }
+    ProgrammeProgress { pct: div_round(sum, n).unwrap_or(0).min(100), chapters_total: 0, chapters_started: n, exact: false }
 }
 
 /// Opération `class-pilotage-sensors` :
@@ -1604,6 +1924,15 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
         .map(|s| s == "asc")
         .unwrap_or(false);
     let now_ms = req.get("nowMs").and_then(Value::as_u64).unwrap_or(0);
+    let class_docs = req.get("classDocs").and_then(Value::as_object);
+    let programme_of = |cloud: &Value, class_id: &str| -> ProgrammeProgress {
+        let cid = if class_id.is_empty() { cloud.get("classId").and_then(Value::as_str).unwrap_or("") } else { class_id };
+        let mut c = cloud.clone();
+        if !cid.is_empty() {
+            c["classId"] = json!(cid);
+        }
+        summary_programme(&c, class_docs.and_then(|m| m.get(cid)))
+    };
 
     // Index des résumés cloud par id, téléphone normalisé, et email
     let mut sum_by_id: BTreeMap<String, Value> = BTreeMap::new();
@@ -1719,7 +2048,16 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
         let cadre_mastered = cloud
             .and_then(|c| c.get("cadreMastered").and_then(Value::as_u64))
             .unwrap_or(0);
-        let progress_pct = cloud.map(|c| summary_composite_pct(c, 6)).unwrap_or(0);
+        let prog = cloud.map(|c| programme_of(c, class_id)).unwrap_or_else(|| ProgrammeProgress {
+            chapters_total: class_docs
+                .and_then(|m| m.get(class_id))
+                .and_then(|d| d.get("chapters"))
+                .and_then(Value::as_array)
+                .map(|a| a.len() as u64)
+                .unwrap_or(0),
+            exact: class_docs.is_some_and(|m| m.contains_key(class_id)),
+            ..ProgrammeProgress::default()
+        });
 
         unified.push(json!({
             "id": uid,
@@ -1743,7 +2081,10 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
             "exercisesDone": exercises_done,
             "blanksCount": blanks_count,
             "cadreMastered": cadre_mastered,
-            "progressPct": progress_pct,
+            "progressPct": prog.pct,
+            "programmeChapters": prog.chapters_total,
+            "programmeStarted": prog.chapters_started,
+            "progressExact": prog.exact,
         }));
     }
 
@@ -1767,7 +2108,7 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
                 "local"
             });
         let last_active_at = cloud.get("lastActiveAt").and_then(Value::as_u64).unwrap_or(0);
-        let progress_pct = summary_composite_pct(cloud, 6);
+        let prog = programme_of(cloud, class_id);
 
         unified.push(json!({
             "id": sid.as_str(),
@@ -1791,7 +2132,10 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
             "exercisesDone": cloud.get("exercisesDone").and_then(Value::as_u64).unwrap_or(0),
             "blanksCount": cloud.get("blanksCount").and_then(Value::as_u64).unwrap_or(0),
             "cadreMastered": cloud.get("cadreMastered").and_then(Value::as_u64).unwrap_or(0),
-            "progressPct": progress_pct,
+            "progressPct": prog.pct,
+            "programmeChapters": prog.chapters_total,
+            "programmeStarted": prog.chapters_started,
+            "progressExact": prog.exact,
         }));
     }
 
@@ -1909,6 +2253,70 @@ pub fn op_unify_admin_users(req: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// La « Progression globale » de la liste des comptes (résumé compact) et celle du
+    /// portfolio (dossier complet) sont la même moyenne sur tout le programme.
+    #[test]
+    fn list_and_portfolio_share_programme_progress() {
+        let now = 1_750_000_000_000u64;
+        let class_doc = json!({ "id": "c1", "chapters": [
+            { "id": "a", "title": "A", "revisions": [{ "path": "data/c1/a/r.json" }], "quizzes": [{ "id": "q" }], "exerciseCount": 3,
+              "exercises": [{ "id": "a1" }, { "id": "a2" }, { "id": "a3" }] },
+            { "id": "b", "title": "B", "revisions": [{ "path": "data/c1/b/r.json" }], "quizzes": [{ "id": "q" }], "exerciseCount": 10 },
+            { "id": "c", "title": "C", "revisions": [{ "path": "data/c1/c/r.json" }], "quizzes": [], "exerciseCount": 0 },
+            { "id": "d", "title": "D", "revisions": [], "quizzes": [{ "id": "q" }], "exerciseCount": 2 }
+        ]});
+        let record = json!({
+            "uid": "s1",
+            "profile": { "classId": "c1" },
+            "progress-revision": {
+                "c1::a": { "sheets": { "data/c1/a/r.json": 100 }, "lastActiveAt": now - 1000 },
+                "c1::c": { "sheets": { "data/c1/c/r.json": 50 }, "lastActiveAt": now - 2000 }
+            },
+            "progress-quiz": { "c1::a": { "answeredPct": 100, "history": [{ "at": now - 900, "pct": 80, "score": 8, "total": 10 }] } },
+            "progress-exercises": {
+                "c1::a": { "exercises": { "a1": { "evaluated": "easy", "lastActiveAt": now - 800 }, "a2": { "evaluated": "hard", "lastActiveAt": now - 700 } } },
+                "c1::exam-2024-n": { "exercises": { "e1": { "evaluated": "easy" } } }
+            }
+        });
+        let pf = op_student_portfolio(&json!({ "nowMs": now, "student": { "id": "s1" }, "record": record, "classDoc": class_doc }));
+        // A : (100 + 80 + 2/3) / 3 = 82 ; C : fiche seule à 50 ; B, D : 0 → (82 + 50) / 4 = 33.
+        assert_eq!(pf["overview"]["globalCompletionPct"], 33);
+        assert_eq!(pf["overview"]["chaptersTotal"], 4);
+
+        // Résumé tel que produit par `summarizeStudent` (api/_crdt.js).
+        let summary = json!({ "studentId": "s1", "classId": "c1", "chapters": [
+            { "classId": "c1", "chapterId": "a", "revPct": 100, "quizBest": 80, "quizAttempts": 1, "quizAnsweredPct": 100, "exercisesDone": 2 },
+            { "classId": "c1", "chapterId": "c", "revPct": 50, "quizBest": null, "quizAttempts": 0, "quizAnsweredPct": 0, "exercisesDone": 0 },
+            { "classId": "c1", "chapterId": "exam-2024-n", "revPct": 0, "quizBest": null, "quizAttempts": 0, "quizAnsweredPct": 0, "exercisesDone": 1 }
+        ]});
+        let p = summary_programme(&summary, Some(&class_doc));
+        assert_eq!((p.pct, p.chapters_total, p.chapters_started, p.exact), (33, 4, 2, true));
+        let users = op_unify_admin_users(&json!({
+            "users": [], "studentsSummary": [summary], "classDocs": { "c1": class_doc }, "nowMs": now
+        }));
+        assert_eq!(users["rows"][0]["progressPct"], 33);
+        assert_eq!(users["rows"][0]["programmeChapters"], 4);
+
+        // Catalogue : les exercices non commencés sont listés ; activité et synthèse exercices.
+        let a = pf["chapters"].as_array().unwrap().iter().find(|c| c["chapterId"] == "a").unwrap().clone();
+        let cat = a["exerciseCatalog"].as_array().unwrap();
+        assert_eq!(cat.len(), 3);
+        assert_eq!(cat[2]["status"], "todo");
+        assert_eq!(cat[1]["label"], "À revoir");
+        assert_eq!(pf["exercisesOverview"]["catalogTotal"], 15);
+        assert_eq!(pf["exercisesOverview"]["toRetry"].as_array().unwrap().len(), 1);
+        assert!(pf["activity"]["totalEvents"].as_u64().unwrap() >= 4);
+        assert_eq!(pf["activity"]["streakCurrent"], 1);
+    }
+
+    #[test]
+    fn streaks_count_consecutive_local_days() {
+        let days: BTreeSet<u64> = [10, 11, 12, 15, 16].into_iter().collect();
+        assert_eq!(streaks(&days, 16), (2, 3));
+        assert_eq!(streaks(&days, 17), (2, 3));
+        assert_eq!(streaks(&days, 18), (0, 3));
+    }
 
     #[test]
     fn portfolio_computes_chapters_comparison_diagnostic_and_report() {

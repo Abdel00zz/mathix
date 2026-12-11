@@ -267,16 +267,28 @@ impl App {
                     self.request_admin_pilot_sensors(&mut effs);
                 }
             }
-            #[cfg(feature = "admin")]
-            if self.is_admin && self.admin_state.portfolio_student_id.is_some() && !self.admin_state.portfolio_loading
-                && let Some(ref pcid) = self.admin_state.portfolio_class_id {
-                    let pf_manifest = Self::canonical_path(&self.class_manifest_path(pcid));
-                    if id == pf_manifest {
-                        self.push_admin_portfolio_modal(&mut effs);
-                    }
-                }
         } else {
             self.failed_paths.insert(id.clone());
+        }
+
+        // Portfolio ouvert : chaque document de sa classe arrivé (ou en échec) relance
+        // l'investigation (manifestes de chapitre → fiches d'exercices) ; le relevé est
+        // redessiné une seule fois, quand plus aucune requête de la classe n'est en cours.
+        #[cfg(feature = "admin")]
+        if self.is_admin && self.admin_state.portfolio_student_id.is_some() && !self.admin_state.portfolio_loading {
+            let in_scope = self.admin_state.portfolio_class_id.as_deref().is_some_and(|pcid| {
+                id.starts_with(&format!("data/{pcid}/"))
+                    || id == Self::canonical_path(&self.class_manifest_path(pcid))
+            }) || self
+                .store
+                .class_id()
+                .is_some_and(|c| self.admin_state.portfolio_student_id.as_deref() == Some("__local__") && id.starts_with(&format!("data/{c}/")));
+            if in_scope {
+                self.queue_portfolio_investigation(&mut effs);
+                if !self.portfolio_fetching() {
+                    self.push_admin_portfolio_modal(&mut effs);
+                }
+            }
         }
 
         // Complete pending full-catalog admin audit once all class manifests finish loading

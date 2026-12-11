@@ -51,6 +51,37 @@ try {
   errors += 1;
 }
 
+// 2b. `exerciseCount` des manifestes de classe = exercices du manifeste de chapitre.
+// Ce nombre est le dénominateur de la progression (portfolio, liste des comptes).
+const classesDir = path.join(ROOT, 'public/data/classes');
+if (fs.existsSync(classesDir)) {
+  for (const f of fs.readdirSync(classesDir).filter((n) => n.endsWith('.json'))) {
+    let doc;
+    try {
+      doc = JSON.parse(fs.readFileSync(path.join(classesDir, f), 'utf8'));
+    } catch (err) {
+      console.error(`Invalid JSON in public/data/classes/${f}: ${err.message}`);
+      errors += 1;
+      continue;
+    }
+    for (const ch of Array.isArray(doc.chapters) ? doc.chapters : []) {
+      const mp = path.join(ROOT, 'public', ch.manifestPath || `data/${doc.id}/${ch.id}/manifest.json`);
+      if (!fs.existsSync(mp)) continue;
+      let n = 0;
+      try {
+        const man = JSON.parse(fs.readFileSync(mp, 'utf8'));
+        n = Array.isArray(man.exercises) ? man.exercises.length : 0;
+      } catch {
+        continue;
+      }
+      if (ch.exerciseCount !== n) {
+        console.error(`exerciseCount ${doc.id}/${ch.id} = ${ch.exerciseCount ?? 'absent'}, attendu ${n}`);
+        errors += 1;
+      }
+    }
+  }
+}
+
 // 3. Syntax check JS/MJS entrypoints and API handlers
 const jsDirs = ['server', 'api', 'scripts', 'assets/js'];
 for (const dir of jsDirs) {

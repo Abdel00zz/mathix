@@ -91,6 +91,8 @@ pub struct App {
     pub root_prefix: String,
     pub prefers_dark: bool,
     pub viewport_width: u64,
+    /// Décalage horaire du navigateur (minutes à l'est d'UTC) : jours et heures d'étude locaux.
+    pub tz_offset_min: i64,
     pub current_hash: String,
     pub current_route: Route,
     pub store: Store,
@@ -132,6 +134,7 @@ impl App {
             root_prefix: String::new(),
             prefers_dark: false,
             viewport_width: 1280,
+            tz_offset_min: 60,
             current_hash: String::new(),
             current_route: Route::RolePicker,
             store: Store::new(),
@@ -432,6 +435,7 @@ impl App {
         self.root_prefix = req["rootPrefix"].as_str().unwrap_or("").to_string();
         self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(false);
         self.viewport_width = req["viewportWidth"].as_u64().unwrap_or(1280);
+        self.tz_offset_min = req["tzOffsetMin"].as_i64().unwrap_or(60).clamp(-840, 840);
         let profile_migrated = self.store.load_from_storage(&req["storage"], &req["session"]);
 
         let mut effs = Vec::new();
@@ -1037,6 +1041,7 @@ impl App {
                         &self.admin_state,
                         &self.store,
                         &self.classes,
+                        &class_cache,
                         self.now_ms,
                     ),
                     "pilotage" => render_admin_pilotage(&self.classes, &class_cache, &self.admin_state),

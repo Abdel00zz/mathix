@@ -1,6 +1,6 @@
 //! Console d'administration (`#[cfg(feature = "admin")]`) : auth serveur, pilotage, utilisateurs, portfolio, notifications & audit.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Value};
 
 use crate::actions::{data_action, Action};
@@ -96,6 +96,138 @@ impl App {
             }
         }
         map
+    }
+
+    /// Classe dont le portfolio est ouvert (dossier élève, sinon classe demandée).
+    fn portfolio_class(&self) -> Option<String> {
+        self.admin_state
+            .portfolio_record
+            .as_ref()
+            .and_then(|r| r["profile"]["classId"].as_str())
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .or_else(|| self.admin_state.portfolio_class_id.clone())
+            .or_else(|| {
+                (self.admin_state.portfolio_student_id.as_deref() == Some("__local__"))
+                    .then(|| self.store.class_id().map(str::to_string))
+                    .flatten()
+            })
+    }
+
+    /// Chapitres (id, chemin du manifeste) du programme de la classe du portfolio.
+    fn portfolio_chapter_manifests(&self, cid: &str) -> Vec<(String, String)> {
+        self.get_doc(&self.class_manifest_path(cid))
+            .and_then(|d| d["chapters"].as_array().cloned())
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|ch| {
+                let chid = ch["id"].as_str().filter(|s| !s.is_empty())?;
+                let mp = ch["manifestPath"]
+                    .as_str()
+                    .map(Self::canonical_path)
+                    .unwrap_or_else(|| format!("data/{cid}/{chid}/manifest.json"));
+                Some((chid.to_string(), mp))
+            })
+            .collect()
+    }
+
+    /// Requêtes du portfolio : manifeste de classe, manifestes de chapitre (catalogue
+    /// d'exercices réel), puis fiches d'exercices des chapitres travaillés ou consultés
+    /// (difficulté, énoncé). Chaque document n'est demandé qu'une fois (cache + in-flight).
+    pub(crate) fn queue_portfolio_investigation(&mut self, effs: &mut Vec<Value>) {
+        let Some(cid) = self.portfolio_class() else { return };
+        let mp = self.class_manifest_path(&cid);
+        if self.get_doc(&mp).is_none() {
+            self.queue_fetch(effs, &mp, false);
+            return;
+        }
+        let chapters = self.portfolio_chapter_manifests(&cid);
+        for (_, path) in &chapters {
+            self.queue_fetch(effs, path, true);
+        }
+        // Chapitres à détailler : celui consulté + ceux où l'élève a une trace d'exercice.
+        let mut wanted: BTreeSet<String> = BTreeSet::new();
+        if let Some(k) = self.admin_state.portfolio_chapter_key.as_deref()
+            && let Some((_, chid)) = k.split_once("::")
+        {
+            wanted.insert(chid.to_string());
+        }
+        let ex_map = if self.admin_state.portfolio_student_id.as_deref() == Some("__local__") {
+            Some(self.store.exercises.clone())
+        } else {
+            self.admin_state.portfolio_record.as_ref().map(|r| r["progress-exercises"].clone())
+        };
+        if let Some(m) = ex_map.as_ref().and_then(Value::as_object) {
+            for k in m.keys() {
+                if let Some((c, chid)) = k.split_once("::")
+                    && c == cid
+                {
+                    wanted.insert(chid.to_string());
+                }
+            }
+        }
+        let mut budget = 80usize;
+        for (chid, path) in &chapters {
+            if !wanted.contains(chid) {
+                continue;
+            }
+            let Some(man) = self.get_doc(path) else { continue };
+            for ex in man["exercises"].as_array().map(Vec::as_slice).unwrap_or_default() {
+                let Some(p) = ex["path"].as_str() else { continue };
+                if budget == 0 {
+                    return;
+                }
+                if self.get_doc(p).is_none() {
+                    budget -= 1;
+                    self.queue_fetch(effs, p, true);
+                }
+            }
+        }
+    }
+
+    /// Une requête du portfolio est encore en cours pour cette classe.
+    pub(crate) fn portfolio_fetching(&self) -> bool {
+        self.portfolio_class()
+            .is_some_and(|cid| {
+                let pre = format!("data/{cid}/");
+                let mp = Self::canonical_path(&self.class_manifest_path(&cid));
+                self.in_flight.iter().any(|p| p.starts_with(&pre) || *p == mp)
+            })
+    }
+
+    /// Contexte du portfolio : programme enrichi des catalogues d'exercices chargés,
+    /// métadonnées des exercices (difficulté, énoncé abrégé) et fuseau du navigateur.
+    pub(crate) fn portfolio_context(&self) -> (BTreeMap<String, Value>, Value) {
+        let mut cache = self.build_admin_class_cache();
+        let mut meta = serde_json::Map::new();
+        if let Some(cid) = self.portfolio_class() {
+            let chapters = self.portfolio_chapter_manifests(&cid);
+            if let Some(doc) = cache.get_mut(&cid)
+                && let Some(chs) = doc["chapters"].as_array_mut()
+            {
+                for ch in chs.iter_mut() {
+                    let chid = ch["id"].as_str().unwrap_or("").to_string();
+                    let Some((_, path)) = chapters.iter().find(|(c, _)| *c == chid) else { continue };
+                    let Some(man) = self.get_doc(path) else { continue };
+                    let Some(exs) = man["exercises"].as_array() else { continue };
+                    ch["exercises"] = json!(exs);
+                    for ex in exs {
+                        let (Some(id), Some(p)) = (ex["id"].as_str(), ex["path"].as_str()) else { continue };
+                        let Some(d) = self.get_doc(p) else { continue };
+                        let ctx = d["context"].as_str().or_else(|| d["statement"].as_str()).unwrap_or("");
+                        let mut summary = math_engine::analyze::plain_title(ctx);
+                        if summary.chars().count() > 110 {
+                            summary = summary.chars().take(107).collect::<String>().trim_end().to_string() + "…";
+                        }
+                        meta.insert(id.to_string(), json!({
+                            "difficulty": d["difficulty"].as_str().unwrap_or(""),
+                            "summary": summary,
+                        }));
+                    }
+                }
+            }
+        }
+        (cache, json!({ "exerciseMeta": meta, "tzOffsetMin": self.tz_offset_min }))
     }
 
     pub(crate) fn request_admin_pilot_sensors(&mut self, effs: &mut Vec<Value>) {
@@ -257,11 +389,12 @@ impl App {
     }
 
     pub(crate) fn push_admin_portfolio_modal(&self, effs: &mut Vec<Value>) {
-        let class_cache = self.build_admin_class_cache();
+        let (class_cache, extra) = self.portfolio_context();
         let (title, subtitle, body, footer, _) = crate::views::admin_portfolio::render_student_portfolio_modal(
             &self.admin_state,
             &self.store,
             &class_cache,
+            &extra,
             self.now_ms,
         );
         effs.push(json!({
@@ -289,11 +422,10 @@ impl App {
             if let Some(ref r) = rec
                 && let Some(rcid) = r["profile"]["classId"].as_str().filter(|s| !s.is_empty()) {
                     self.admin_state.portfolio_class_id = Some(rcid.to_string());
-                    let mp = self.class_manifest_path(rcid);
-                    self.queue_fetch(&mut effs, &mp, false);
                 }
             self.admin_state.portfolio_record = rec;
             self.admin_state.portfolio_error = None;
+            self.queue_portfolio_investigation(&mut effs);
         } else {
             self.admin_state.portfolio_record = None;
             self.admin_state.portfolio_error = Some(
@@ -753,10 +885,7 @@ impl App {
                 self.admin_state.portfolio_tab = "cours".into();
                 self.admin_state.portfolio_chapter_key = None;
                 self.admin_state.portfolio_loading = sid != "__local__";
-                if !cid.is_empty() {
-                    let mp = self.class_manifest_path(&cid);
-                    self.queue_fetch(effs, &mp, false);
-                }
+                self.queue_portfolio_investigation(effs);
                 if sid != "__local__" {
                     effs.push(json!({ "type": "admin-fetch-student-detail", "studentId": sid }));
                 }
@@ -777,12 +906,13 @@ impl App {
             Action::AdminPfCh => {
                 self.admin_state.portfolio_chapter_key = data["key"].as_str().map(str::to_string);
                 self.admin_state.portfolio_tab = "cours".to_string();
+                self.queue_portfolio_investigation(effs);
                 self.push_admin_portfolio_modal(effs);
             }
             Action::AdminPfCopyReport => {
-                let cache = self.build_admin_class_cache();
+                let (cache, extra) = self.portfolio_context();
                 if let Some(pf) = crate::views::admin_portfolio::compute_active_portfolio(
-                    &self.admin_state, &self.store, &cache, self.now_ms,
+                    &self.admin_state, &self.store, &cache, &extra, self.now_ms,
                 ) {
                     let text = pf["reportText"].as_str().unwrap_or("");
                     if !text.is_empty() {
