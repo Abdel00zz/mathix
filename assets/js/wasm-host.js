@@ -7,6 +7,7 @@ import {
   initStudentFirebase,
   readPublicPlatformDirect,
   scheduleDirectFirestoreWrite,
+  setDirectWriteGate,
   triggerGoogleSignIn,
   triggerGoogleSignOut,
   writeStudentFirestoreDirect,
@@ -154,6 +155,12 @@ let syncPollId = null;
 let pushTimerId = null;
 let pullInFlight = false;
 let pushInFlight = false;
+// Envoi `/api/sync` en cours : l'écriture Firestore directe l'attend pour ne pas
+// valider sa transaction pendant que le serveur réécrit le même document.
+let pushSettled = Promise.resolve();
+let settlePush = null;
+// Plafond de 8 s : un serveur muet ne doit jamais bloquer la sauvegarde directe.
+setDirectWriteGate(() => Promise.race([pushSettled, new Promise((r) => setTimeout(r, 8000))]));
 let pushRetryNeeded = false;
 // Envoi refusé (401/403) : la file attend la reconnexion de l'élève pour repartir.
 let authBlockedPush = false;
@@ -562,6 +569,10 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
   const safeKeepalive = Boolean(keepalive && serialized.length < 58000);
 
   pushInFlight = true;
+  settlePush?.();
+  pushSettled = new Promise((resolve) => {
+    settlePush = resolve;
+  });
   try {
     const headers = await buildStudentOrAdminHeaders({ 'Content-Type': 'application/json' });
     const res = await fetch(apiUrl('api/sync'), {
@@ -634,6 +645,8 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     return false;
   } finally {
     pushInFlight = false;
+    settlePush?.();
+    settlePush = null;
     if (pushRetryNeeded || (pendingNamespaces.size > 0 && !keepalive)) {
       const hadRetry = pushRetryNeeded;
       pushRetryNeeded = false;

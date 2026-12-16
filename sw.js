@@ -15,7 +15,7 @@
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
 //   • Polices Google : copie locale renouvelée en arrière-plan.
 
-const SW_VERSION = '44ce01fbc4';
+const SW_VERSION = '4c640aab86';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
 const RECENT_CACHE = 'mx-recent-v1';
@@ -51,7 +51,7 @@ const SHELL_ASSETS = [
 const BUILD_ASSETS = /* @build-assets */ [
   "assets/min/app.min.css?v=c567a47ed9",
   "assets/min/fleck-worklet.js?v=c97d7e2f3c",
-  "assets/min/host.min.js?v=743c8c49c7",
+  "assets/min/host.min.js?v=70677be845",
   "engines/mathix_app.wasm?v=04785dc0ca",
   "vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
   "vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",

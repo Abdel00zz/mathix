@@ -420,8 +420,23 @@ export async function readPublicPlatformDirect({ force = false } = {}) {
   }
 }
 
+// `/api/sync` réécrit lui aussi `students/{uid}` côté serveur. Si cette écriture
+// tombe entre la lecture et la validation de la transaction ci-dessous, Firestore
+// refuse la validation (400 FAILED_PRECONDITION) et le SDK recommence. L'hôte
+// fournit ici l'envoi en cours, que l'écriture directe attend avant de lire.
+let directWriteGate = null;
+export function setDirectWriteGate(fn) {
+  directWriteGate = typeof fn === 'function' ? fn : null;
+}
+
 /** Écriture directe et dédupliquée de `/students/{uid}` dans Cloud Firestore. */
 export async function writeStudentFirestoreDirect({ stRevHint = 0, force = false, reset = false } = {}) {
+  if (!currentUser?.uid) return null;
+  if (directWriteGate) {
+    try {
+      await directWriteGate();
+    } catch {}
+  }
   if (!currentUser?.uid) return null;
   try {
     const { fsMod, db } = await ensureFirebaseSdk();
