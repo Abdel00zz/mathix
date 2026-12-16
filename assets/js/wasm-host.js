@@ -1545,16 +1545,20 @@ function send(payload) {
 
 // Crayon « Correction guidée » : pastille dégradée, crayon de couleur qui flotte,
 // trace ondulée dessinée au survol et griffonnage pendant la correction.
+// Feuille d'exercice + crayon de couleur qui écrit une ligne ondulée, en boucle lente.
 const APP_PENCIL_SVG =
-  '<span class="app-pencil" aria-hidden="true"><svg class="app-pencil__svg" viewBox="0 0 48 48">' +
-  '<path class="app-pencil__line" pathLength="1" d="M7 42c4-4 7 3 11-1s7 3 11-1 7 3 11-1"/>' +
-  '<g class="app-pencil__pen"><g transform="rotate(45 24 24)">' +
-  '<rect x="19" y="3" width="10" height="7" rx="2.5" fill="#ffb3c1"/>' +
-  '<rect x="19" y="10" width="10" height="4" fill="#c7cdea"/>' +
-  '<rect x="19" y="14" width="10" height="20" fill="#fff"/>' +
-  '<rect x="24" y="14" width="5" height="20" fill="#dbe3ff"/>' +
-  '<path d="M19 34h10l-5 9z" fill="#ffe2b8"/>' +
-  '<path d="M22 39.6h4L24 43z" fill="#2b2f45"/>' +
+  '<span class="app-pencil" aria-hidden="true"><svg class="app-pencil__svg" viewBox="0 0 32 32">' +
+  '<rect class="app-pencil__sheet" x="3.5" y="3" width="17.5" height="23" rx="3.2"/>' +
+  '<path class="app-pencil__tick" d="M7.6 9.6l1.7 1.7 3.2-3.4"/>' +
+  '<path class="app-pencil__row" d="M7.8 21h5.4"/>' +
+  '<path class="app-pencil__line" pathLength="1" d="M8 15.6c1.2-1.3 2.4 1.3 3.6 0s2.4 1.3 3.6 0"/>' +
+  '<g class="app-pencil__pen"><g transform="translate(8 15.6) rotate(38)">' +
+  '<path d="M0 0l-1.05-2.3h2.1z" fill="#2b2f45"/>' +
+  '<path d="M-2.3-5.2h4.6L1.05-2.3h-2.1z" fill="#f6d3a6"/>' +
+  '<rect x="-2.3" y="-15.6" width="4.6" height="10.4" fill="#fbbf24"/>' +
+  '<rect x="0.2" y="-15.6" width="2.1" height="10.4" fill="#f59e0b"/>' +
+  '<rect x="-2.3" y="-17.8" width="4.6" height="2.2" fill="#cbd5e1"/>' +
+  '<rect x="-2.3" y="-20.6" width="4.6" height="3.2" rx="1.2" fill="#fb7185"/>' +
   '</g></g></svg></span><span class="sr-only">Correction guidée</span>';
 
 function enhanceLessonUI(root) {
@@ -1636,16 +1640,23 @@ function buildAppSteps(det) {
 
 const appGuide = { det: null, steps: [], cur: 1 };
 
-function appGuideBar(det) {
-  let bar = det.querySelector(':scope > .app-guide');
-  if (bar) return bar;
-  bar = document.createElement('div');
-  bar.className = 'app-guide';
-  bar.innerHTML = '<button type="button" class="app-guide__prev" aria-label="Étape précédente">←</button>'
-    + '<span class="app-guide__mid"><span class="app-guide__dots" aria-hidden="true"></span><span class="app-guide__lbl" aria-live="polite"></span></span>'
-    + '<button type="button" class="app-guide__next" aria-label="Étape suivante">→</button>';
-  det.appendChild(bar);
-  bar.addEventListener('click', (ev) => {
+// En-tête (points + « Étape k/n · titre ») et pied (← →/✓) logés dans le cadre même
+// de la correction, comme sur le papier : rien ne flotte hors de la boîte.
+function appGuideParts(det) {
+  const panel = det.querySelector('.app-steps-list') || det;
+  let head = panel.querySelector(':scope > .app-guide-head');
+  let foot = panel.querySelector(':scope > .app-guide');
+  if (head && foot) return { head, foot };
+  head = document.createElement('div');
+  head.className = 'app-guide-head';
+  head.innerHTML = '<span class="app-guide__dots" aria-hidden="true"></span><span class="app-guide__lbl" aria-hidden="true"></span><span class="sr-only" aria-live="polite"></span>';
+  panel.prepend(head);
+  foot = document.createElement('div');
+  foot.className = 'app-guide';
+  foot.innerHTML = '<button type="button" class="app-guide__prev" aria-label="Étape précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'
+    + '<button type="button" class="app-guide__next" aria-label="Étape suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+  panel.appendChild(foot);
+  foot.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
     if (t?.closest('.app-guide__prev')) appGuideGo(appGuide.cur - 1);
     else if (t?.closest('.app-guide__next')) {
@@ -1653,8 +1664,11 @@ function appGuideBar(det) {
       else appGuideGo(appGuide.cur + 1);
     }
   });
-  return bar;
+  return { head, foot };
 }
+
+const APP_CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const APP_NEXT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
 function appGuideGo(n) {
   const { det, steps } = appGuide;
@@ -1667,20 +1681,66 @@ function appGuideGo(n) {
     el.classList.toggle('is-past', k < cur);
     el.classList.toggle('is-now', k === cur);
   }
-  const bar = appGuideBar(det);
-  bar.querySelector('.app-guide__dots').innerHTML = steps.map((_, k) => `<i class="${k < cur ? 'on' : ''}"></i>`).join('');
-  bar.querySelector('.app-guide__lbl').textContent = `Étape ${cur}/${steps.length}`;
-  bar.querySelector('.app-guide__prev').disabled = cur === 1;
-  const next = bar.querySelector('.app-guide__next');
+  const { head, foot } = appGuideParts(det);
+  head.querySelector('.app-guide__dots').innerHTML = steps.map((_, k) => `<i class="${k < cur ? 'on' : ''}"></i>`).join('');
+  const title = steps[cur - 1]?.dataset.title || '';
+  head.querySelector('.app-guide__lbl').textContent = `${cur} / ${steps.length}`;
+  head.querySelector('.sr-only').textContent = `Étape ${cur} sur ${steps.length}${title ? ` : ${title}` : ''}`;
+  foot.querySelector('.app-guide__prev').disabled = cur === 1;
+  const next = foot.querySelector('.app-guide__next');
   const last = cur === steps.length;
-  next.textContent = last ? '✓' : '→';
+  if (next.classList.contains('is-done') !== last || !next.dataset.drawn) {
+    next.dataset.drawn = '1';
+    next.innerHTML = last ? APP_CHECK_SVG : APP_NEXT_SVG;
+  }
   next.setAttribute('aria-label', last ? 'Terminer la correction' : 'Étape suivante');
   next.classList.toggle('is-done', last);
+  // L'étape qui arrive et les boutons doivent rester visibles : on ne fait défiler
+  // que le nécessaire, sans jamais pousser le début de l'étape sous la barre du haut.
   const now = steps[cur - 1];
   if (now && cur > 1) {
     const r = now.getBoundingClientRect();
-    if (r.bottom > window.innerHeight - 90) window.scrollBy({ top: r.bottom - window.innerHeight + 120, behavior: 'smooth' });
+    const head = (document.querySelector('#les .top')?.getBoundingClientRect().bottom || 56) + 16;
+    // Le pied colle au bas de l'écran : l'étape doit finir au-dessus de lui.
+    const need = r.bottom + foot.offsetHeight + 28;
+    let delta = 0;
+    if (r.top < head) delta = r.top - head;
+    else if (need > window.innerHeight) delta = Math.min(need - window.innerHeight, r.top - head);
+    if (delta) window.scrollBy({ top: delta, behavior: 'smooth' });
   }
+}
+
+// Tactile : un glissement horizontal net sur la boîte change d'étape. Un geste
+// commencé dans une formule qui défile en largeur garde son défilement.
+function setupAppGuideSwipe() {
+  let start = null;
+  const scrollsX = (el) => {
+    for (let n = el; n && n.id !== 'les'; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+    }
+    return false;
+  };
+  document.addEventListener('touchstart', (ev) => {
+    const t = ev.target instanceof Element ? ev.target : null;
+    const box = t?.closest('#les .is-app-focus .app-steps-list');
+    if (!box || !appGuide.det || ev.touches.length !== 1 || scrollsX(t)) { start = null; return; }
+    start = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, at: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchend', (ev) => {
+    if (!start || !appGuide.det) return;
+    const p = ev.changedTouches[0];
+    const dx = p.clientX - start.x;
+    const dy = p.clientY - start.y;
+    const quick = Date.now() - start.at < 700;
+    start = null;
+    if (!quick || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if (dx < 0) {
+      if (appGuide.cur < appGuide.steps.length) appGuideGo(appGuide.cur + 1);
+    } else if (appGuide.cur > 1) {
+      appGuideGo(appGuide.cur - 1);
+    }
+    navigator.vibrate?.(8);
+  }, { passive: true });
 }
 
 function openAppGuide(det) {
@@ -1706,7 +1766,7 @@ function closeAppGuide(collapse) {
     el.hidden = false;
     el.classList.remove('is-past', 'is-now');
   }
-  det.querySelector(':scope > .app-guide')?.remove();
+  det.querySelectorAll('.app-guide, .app-guide-head').forEach((el) => el.remove());
   if (collapse && det.open) {
     det.dataset.guideClosing = '1';
     det.open = false;
@@ -5156,6 +5216,7 @@ async function boot() {
 
 setupStudioSync();
 setupAppGuide();
+setupAppGuideSwipe();
 boot().catch((err) => {
   console.error('[Mathix]', err);
   const label = document.querySelector('#splash-screen .mx-loader-label');

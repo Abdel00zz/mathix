@@ -144,7 +144,7 @@ pub fn sanitize_math_bold(tex: &str) -> String {
 
 const SKIP_LINE_CMDS: &[&str] = &[
     "method", "conclusion", "rappel", "tip", "astuce", "objectif", "savant", "histoire",
-    "step", "st", "item", "par", "textbf", "textit", "emph", "qst", "question",
+    "step", "etape", "st", "item", "par", "textbf", "textit", "emph", "qst", "question",
 ];
 
 const PAR_PREFIX_CMDS: &[&str] = &[
@@ -337,7 +337,7 @@ pub fn normalize_bare_math_lines(raw: &str) -> String {
 
 const WRAP_COMMANDS: &[&str] = &[
     "qst", "mathqst", "objectif", "savant", "histoire", "motivation", "defi", "question",
-    "qpart", "itemsize", "method", "conclusion", "tip", "astuce", "rappel", "step", "st",
+    "qpart", "itemsize", "method", "conclusion", "tip", "astuce", "rappel", "step", "etape", "st",
     "blank", "blanck", "balck", "reveal", "hide",
     "hl", "highlight", "hlyellow", "hlred", "hlblue", "hlgreen", "hlorange", "hlpurple",
     "hlpink", "hlcyan", "hlgray",

@@ -1729,100 +1729,121 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 #les .blk:is([data-t="application"], [data-t="example"]) > .bx {
   position: relative;
 }
-#les .blk:is([data-t="application"], [data-t="example"]) > .bx > :first-child {
-  padding-inline-end: 50px;
-}
 #les :is(.app-sol, .solution) {
   position: static;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  margin: 6px 0 2px;
+  margin: 10px 0 2px;
   padding-top: 0;
   border-top: 0;
 }
+/* Déclencheur en bas de l'énoncé, à droite : icône seule (feuille cochée + crayon),
+   sans pastille ni cadre ; le crayon écrit au survol et pendant la correction. */
 #les .app-sol-summary {
-  position: absolute;
-  top: 2px;
-  inset-inline-end: 0;
-  display: block;
+  display: flex;
+  justify-content: flex-end;
   list-style: none;
-  padding: 4px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
   background: transparent;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 #les .app-sol-summary::-webkit-details-marker { display: none; }
-#les .app-sol-summary:focus-visible {
+#les .app-sol-pill {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: 6px;
+  color: var(--accent);
+  transition: background-color 0.15s ease, color 0.2s ease, transform 0.2s var(--ease-spring, ease);
+}
+#les .app-sol-summary:hover .app-sol-pill {
+  background: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.06));
+}
+#les .app-sol-summary:focus-visible .app-sol-pill {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-#les .app-sol-pill {
-  display: block;
+  border-radius: 6px;
 }
 #les .app-pencil {
-  position: relative;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #5b6cff, #8b5cf6);
-  box-shadow: 0 4px 10px -3px rgb(91 92 255 / 0.55);
-  transition: transform 250ms var(--ease-spring, ease), box-shadow 250ms ease;
-}
-#les .app-pencil::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid #8b5cf6;
-  opacity: 0;
-  pointer-events: none;
-}
-#les .blk:is([data-t="application"], [data-t="example"]):hover .app-pencil::after,
-#les .app-sol-summary:focus-visible .app-pencil::after {
-  animation: appPencilPing 1.6s ease-out 1;
+  transition: transform 0.3s var(--ease-spring, ease);
 }
 #les .app-pencil__svg {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   overflow: visible;
-  animation: appPencilBob 3s ease-in-out infinite;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#les .app-pencil__sheet {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: color-mix(in oklab, currentColor 8%, var(--sy-sheet, var(--surface)));
+  transition: fill 0.3s ease;
+}
+#les .app-pencil__tick {
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+#les .app-pencil__row {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.4;
 }
 #les .app-pencil__line {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.4;
-  stroke-linecap: round;
+  stroke: var(--accent);
+  stroke-width: 1.6;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  opacity: 0.9;
+  animation: appPencilLine 5.2s ease-in-out infinite;
 }
-#les .app-sol-summary:hover .app-pencil {
-  transform: scale(1.07) rotate(-6deg);
+#les .app-pencil__pen {
+  filter: drop-shadow(0 1.2px 0.8px rgb(15 23 42 / 0.25));
+  animation: appPencilWrite 5.2s ease-in-out infinite;
+}
+/* Le crayon écrit, se lève, revient, puis marque une pause. */
+@keyframes appPencilWrite {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  8% { transform: translate(1.8px, -0.9px) rotate(-3deg); }
+  16% { transform: translate(3.6px, 0) rotate(0deg); }
+  24% { transform: translate(5.4px, -0.9px) rotate(-3deg); }
+  32% { transform: translate(7.2px, 0) rotate(0deg); }
+  40% { transform: translate(7.6px, -2.6px) rotate(6deg); }
+  54% { transform: translate(0.4px, -2.6px) rotate(4deg); }
+  62% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes appPencilLine {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  32% { stroke-dashoffset: 0; opacity: 1; }
+  70% { stroke-dashoffset: 0; opacity: 1; }
+  86%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+#les .app-sol-summary:hover .app-pencil,
+#les .app-sol-summary:focus-visible .app-pencil {
+  transform: translateY(-2px) rotate(-4deg) scale(1.08);
+}
+#les .app-sol-summary:hover :is(.app-pencil__pen, .app-pencil__line),
+#les .app-sol-summary:focus-visible :is(.app-pencil__pen, .app-pencil__line) {
+  animation-duration: 1.9s;
 }
 #les .app-sol-summary:active .app-pencil {
   transform: scale(0.92);
 }
-#les .app-sol-summary:hover .app-pencil__line,
-#les .app-sol[open] .app-pencil__line {
-  animation: appPencilDraw 0.9s ease forwards;
+#les .app-sol[open] .app-pencil__sheet {
+  fill: color-mix(in oklab, var(--accent) 16%, var(--sy-sheet, var(--surface)));
 }
-#les .app-sol-summary:hover .app-pencil__pen,
-#les .app-sol[open] .app-pencil__pen {
-  animation: appPencilScribble 0.45s ease-in-out infinite alternate;
+/* Pendant une correction guidée, les autres crayons se taisent. */
+#les.app-focus-on .blk:not(.is-app-focus) :is(.app-pencil__pen, .app-pencil__line) {
+  animation-play-state: paused;
 }
-#les .app-sol[open] .app-pencil {
-  box-shadow: 0 0 0 3px color-mix(in oklab, #5b6cff 22%, transparent), 0 4px 10px -3px rgb(91 92 255 / 0.55);
-}
-@keyframes appPencilBob { 50% { transform: translateY(-3px); } }
-@keyframes appPencilPing { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.6); opacity: 0; } }
-@keyframes appPencilDraw { to { stroke-dashoffset: 0; } }
-@keyframes appPencilScribble { from { transform: translate(0, 0); } to { transform: translate(6px, -2px); } }
 
 /* ── Correction guidée : une étape à la fois, le reste de la fiche s'atténue ─────── */
 #les.app-focus-on .ls-zone:not(:has(.is-app-focus)),
@@ -1839,7 +1860,7 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 #les .blk.is-app-focus .app-correction-panel {
   animation: appGuideRise 0.35s var(--ease-spring, ease);
 }
-#les .app-steps-list [data-step] {
+#les .app-steps-list [data-step]:not([hidden]) {
   animation: appGuideIn 0.4s ease;
 }
 #les .app-steps-list .is-past {
@@ -1848,88 +1869,196 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 #les .app-steps-list .app-chunk + .app-chunk {
   margin-top: 0.45em;
 }
-#les .app-guide {
+/* ── Correction guidée, style calme (Notion) ─────────────────────────────────
+   Pas de sous-titres d'étape à l'écran (le titre reste lu par les lecteurs
+   d'écran) ; une seule police sans empattement ; boutons carrés sans libellé. */
+#les .app-step-ttl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#les .app-sol .app-steps-list {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid light-dark(rgb(55 53 47 / 0.1), rgb(255 255 255 / 0.08));
+  border-radius: 10px;
+  background: light-dark(rgb(251 251 250), rgb(255 255 255 / 0.03));
+  box-shadow: none;
+  font-family: var(--sans);
+}
+#les .app-sol .app-steps-list .math-display-shell { margin-block: 0.35rem; }
+#les .app-sol .app-steps-list :is(.app-step, .app-step p, .math-renderer) {
+  font-family: var(--sans);
+  font-size: 0.97rem;
+  line-height: 1.72;
+  color: light-dark(rgb(55 53 47), var(--ink));
+}
+#les .app-steps-list > .app-step + .app-step {
+  margin-top: 0.9rem;
+}
+#les .app-steps-list .is-past {
+  opacity: 0.45;
+}
+#les .app-guide-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 8px 0 4px;
-  padding: 2px 4px;
-}
-#les .app-guide__mid {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  gap: 10px;
+  margin: 0 0 0.95rem;
 }
 #les .app-guide__dots {
   display: inline-flex;
-  gap: 6px;
+  gap: 5px;
 }
 #les .app-guide__dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--border);
-  transition: background-color 0.3s ease, transform 0.3s ease;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: light-dark(rgb(55 53 47 / 0.12), rgb(255 255 255 / 0.12));
+  transition: background-color 0.3s ease;
 }
 #les .app-guide__dots i.on {
   background: var(--accent);
 }
 #les .app-guide__lbl {
-  font: 500 0.72rem/1 var(--sans);
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font: 500 0.75rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.45));
+}
+#les .app-guide {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 1rem 0 0;
 }
 #les .app-guide :is(.app-guide__prev, .app-guide__next) {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   padding: 0;
-  font: 500 1rem/1 var(--sans);
-  border-radius: 50%;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-}
-#les .app-guide__prev {
-  color: var(--muted);
+  border: 1px solid light-dark(rgb(55 53 47 / 0.16), rgb(255 255 255 / 0.14));
+  border-radius: 6px;
   background: transparent;
-  border: 1px solid var(--border);
+  color: light-dark(rgb(55 53 47 / 0.75), rgb(255 255 255 / 0.75));
+  box-shadow: 0 1px 2px light-dark(rgb(15 15 15 / 0.06), rgb(0 0 0 / 0.3));
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
-#les .app-guide__prev:hover:not(:disabled) {
-  color: var(--accent);
-  border-color: var(--accent);
+#les .app-guide svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#les .app-guide :is(.app-guide__prev, .app-guide__next):hover:not(:disabled) {
+  background: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.06));
+  color: light-dark(rgb(55 53 47), #fff);
 }
 #les .app-guide__prev:disabled {
   opacity: 0.35;
   cursor: default;
+  box-shadow: none;
 }
-#les .app-guide__next {
-  color: var(--accent);
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-  border: 0;
-}
-#les .app-guide__next:hover,
 #les .app-guide__next.is-done {
-  color: #fff;
+  border-color: var(--accent);
   background: var(--accent);
+  color: #fff;
+}
+#les .app-guide__next.is-done:hover {
+  background: color-mix(in oklab, var(--accent) 88%, black);
+  color: #fff;
 }
 #les .app-guide :is(.app-guide__prev, .app-guide__next):active:not(:disabled) {
-  transform: scale(0.92);
+  transform: scale(0.94);
 }
+#les .app-guide :is(.app-guide__prev, .app-guide__next):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* ── Tactile, tablette, téléphone ───────────────────────────────────────────── */
+#les .app-sol .app-steps-list { touch-action: pan-y pinch-zoom; }
+#les .app-sol .app-steps-list :is(.math-display-shell, .math-display-node) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+/* Le pied reste à portée de pouce quand l'étape est longue. */
+#les .is-app-focus .app-guide {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  margin-inline: -0.5rem;
+  padding: 6px 0.5rem;
+  border-radius: 8px;
+  background: light-dark(rgb(251 251 250 / 0.92), rgb(32 32 32 / 0.9));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+#les.app-focus-on .les-top-fab {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (pointer: coarse) {
+  #les .app-sol-summary { margin-inline-end: -6px; }
+  #les .app-sol-pill { padding: 5px; }
+  #les .app-pencil { width: 38px; height: 38px; }
+  #les .app-pencil__svg { width: 34px; height: 34px; }
+  #les .app-guide { gap: 10px; }
+  #les .app-guide :is(.app-guide__prev, .app-guide__next) {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+  }
+  #les .app-guide svg { width: 19px; height: 19px; }
+  #les .app-guide-head::after {
+    content: "Glissez pour changer d'étape";
+    order: 3;
+    flex-basis: 100%;
+    font: 400 0.7rem/1.2 var(--sans);
+    color: light-dark(rgb(55 53 47 / 0.42), rgb(255 255 255 / 0.4));
+  }
+  #les .app-guide-head { flex-wrap: wrap; row-gap: 4px; }
+}
+@media (max-width: 1024px) {
+  #les .app-sol .app-steps-list { padding: 1rem 1.1rem; }
+}
+@media (max-width: 1024px) and (pointer: fine) {
+  #les .app-guide :is(.app-guide__prev, .app-guide__next) { width: 38px; height: 38px; border-radius: 7px; }
+}
+@media (max-width: 600px) {
+  #les .app-sol .app-steps-list {
+    padding: 0.85rem 0.9rem;
+    border-radius: 9px;
+    margin-inline: -0.25rem;
+  }
+  #les .app-sol .app-steps-list :is(.app-step, .app-step p, .math-renderer) {
+    font-size: 0.94rem;
+    line-height: 1.66;
+  }
+  #les .app-guide__dots i { width: 14px; }
+  #les .app-steps-list > .app-step + .app-step { margin-top: 0.75rem; }
+}
+
 @keyframes appGuideRise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
 @keyframes appGuideIn { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
-  #les :is(.app-pencil__svg, .app-pencil__pen, .app-pencil__line, .app-pencil::after),
+  #les :is(.app-pencil__pen, .app-pencil__line, .app-pencil),
   #les .blk.is-app-focus .app-correction-panel,
   #les .app-steps-list [data-step] {
     animation: none !important;
   }
-  #les .app-pencil__line { stroke-dashoffset: 0; }
+  #les .app-pencil__line { stroke-dashoffset: 0; opacity: 1; }
 }
 @media print {
-  #les .app-guide { display: none !important; }
+  #les :is(.app-guide, .app-guide-head) { display: none !important; }
   #les .app-steps-list [data-step] { display: block !important; opacity: 1 !important; }
 }
 
@@ -2474,10 +2603,10 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
    Les marges propres aux blocs sont neutralisées pour éviter leur fusion
    imprévisible ; seul ce moteur espace les blocs. */
 #les :is(.ls-zone, .ls-intro-zone) {
-  --les-flow: calc(clamp(1.7rem, 1.15rem + 2.4cqi, 2.75rem) * var(--space-y, 1));
+  --les-flow: calc(clamp(2.05rem, 1.4rem + 2.8cqi, 3.25rem) * var(--space-y, 1));
   --les-gap-run: calc(var(--les-flow) * 0.72);
-  --les-gap-shift: var(--les-flow);
-  --les-gap-major: calc(var(--les-flow) * 1.4);
+  --les-gap-shift: calc(var(--les-flow) * 1.1);
+  --les-gap-major: calc(var(--les-flow) * 1.5);
 }
 #les :is(.section-body, .ls-intro-zone) > .blk.blk { margin-block: 0; }
 #les :is(.section-body, .ls-intro-zone) > .blk.blk + .blk { margin-block-start: var(--les-gap-shift); }
@@ -2494,7 +2623,10 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 /* Notes « Attention » et « Remarque » : rattachées au bloc qu'elles commentent
    (sélecteur renforcé pour primer sur la respiration des blocs chargés). */
 #les :is(.section-body, .ls-intro-zone) > .blk.blk.blk + .blk.blk.is-warn-trigger { margin-block-start: var(--les-gap-run); }
-#les .ls-zone.ls-zone { margin-block-end: calc(var(--les-flow) * 1.25); }
+#les .ls-zone.ls-zone { margin-block-end: calc(var(--les-flow) * 1.5); }
+/* Résultats encadrés et formules centrées : un temps de pause au-dessus et au-dessous. */
+#les .blk :is(.result-box, .is-boxed-formula) { margin-block: 0.9rem; }
+#les .blk .math-display-shell { margin-block: 0.7rem; }
 #les .section-body.section-body { padding-block-start: calc(var(--les-flow) * 0.5); }
 @media (prefers-reduced-motion: no-preference) {
   #les :is(.section-body, .ls-intro-zone) > .blk.blk { transition: margin-block-start 0.35s cubic-bezier(0.22, 1, 0.36, 1); }

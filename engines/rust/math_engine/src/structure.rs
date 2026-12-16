@@ -499,10 +499,97 @@ fn find_conclusion_split(promoted: &str) -> Option<(String, String)> {
 }
 
 /// Découpe intelligemment une correction LaTeX en étapes pédagogiques `.step`.
+/// Positions (octets) des marqueurs `\etape{…}` placés hors formule et hors accolades.
+fn etape_marker_positions(s: &str) -> Vec<usize> {
+    let bytes = s.as_bytes();
+    let mut out = Vec::new();
+    let mut depth = 0i32;
+    let mut in_math = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'\\' => {
+                if !in_math && depth == 0 && starts_with_cmd(&s[i..], "\\etape") && bytes.get(i + 6) == Some(&b'{') {
+                    out.push(i);
+                }
+                i += 2;
+                continue;
+            }
+            b'{' => depth += 1,
+            b'}' => depth -= 1,
+            b'$' => in_math = !in_math,
+            _ => {}
+        }
+        i += 1;
+    }
+    out
+}
+
+fn trim_step_tail(s: &str) -> &str {
+    let mut t = s.trim_end();
+    loop {
+        let before = t;
+        for cmd in ["\\par", "\\smallskip", "\\medskip", "\\bigskip"] {
+            t = t.trim_end_matches(cmd).trim_end();
+        }
+        if t == before {
+            return t;
+        }
+    }
+}
+
+/// Correction découpée par l'auteur : chaque `\etape{Titre}` ouvre une étape.
+/// Un éventuel préambule avant le premier marqueur forme sa propre étape.
+pub fn split_etape_steps(raw_latex: &str) -> Option<Vec<String>> {
+    let s = strip_leading_par_skips(raw_latex).trim();
+    let marks = etape_marker_positions(s);
+    if marks.is_empty() {
+        return None;
+    }
+    let mut steps = Vec::new();
+    let pre = trim_step_tail(strip_leading_par_skips(&s[..marks[0]]));
+    if !pre.is_empty() {
+        steps.push(pre.to_string());
+    }
+    for (k, &start) in marks.iter().enumerate() {
+        let end = marks.get(k + 1).copied().unwrap_or(s.len());
+        let piece = trim_step_tail(s[start..end].trim());
+        if !piece.is_empty() {
+            steps.push(promote_trailing_result_box(piece));
+        }
+    }
+    Some(steps)
+}
+
+/// Titre d'une étape ouverte par `\etape{Titre}` et le reste de l'étape.
+pub fn etape_title(step: &str) -> Option<(&str, &str)> {
+    let t = step.trim_start();
+    let rest = t.strip_prefix("\\etape{")?;
+    let mut depth = 1i32;
+    for (k, c) in rest.char_indices() {
+        match c {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((rest[..k].trim(), &rest[k + 1..]));
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
 pub fn split_solution_steps(raw_latex: &str) -> Vec<String> {
     let cleaned = strip_leading_par_skips(raw_latex).trim();
     if cleaned.is_empty() {
         return Vec::new();
+    }
+
+    // 0. Étapes explicites \etape{Titre}
+    if let Some(steps) = split_etape_steps(cleaned) {
+        return steps;
     }
 
     // 1. Plusieurs blocs \begin{enumerate}...\end{enumerate}
@@ -624,6 +711,19 @@ mod tests {
         let unboxed = inspect_display_formula("\\Large \\lim_{x \\to 0} \\dfrac{\\sin x}{x} = 1");
         assert_eq!(unboxed["isBoxed"], false);
         assert_eq!(unboxed["inner"], "\\lim_{x \\to 0} \\dfrac{\\sin x}{x} = 1");
+    }
+
+    #[test]
+    fn splits_explicit_etape_markers_outside_math_and_braces() {
+        let src = "\\par\\smallskip\\etape{Traduire} On a $\\text{\\etape{x}}$ et \\textbf{\\etape{y}}.\\par \\etape{Conclure} Donc $x=\\blank{1}$.";
+        let steps = split_solution_steps(src);
+        assert_eq!(steps.len(), 2);
+        assert_eq!(etape_title(&steps[0]).unwrap().0, "Traduire");
+        assert!(steps[0].ends_with("}."));
+        assert_eq!(etape_title(&steps[1]).unwrap().0, "Conclure");
+        let with_pre = split_etape_steps("Préambule. \\etape{A} a \\etape{B} b").unwrap();
+        assert_eq!(with_pre.len(), 3);
+        assert!(split_etape_steps("Sans marqueur.").is_none());
     }
 
     #[test]

@@ -316,6 +316,7 @@ fn wrap_spec(name: &str) -> Option<WrapSpec> {
         "tip" | "astuce" => WrapSpec { tag: "span", cls: "", prefix: Some(("Astuce — ", "var(--v)")), style: None },
         "rappel" => WrapSpec { tag: "span", cls: "", prefix: Some(("Rappel — ", "var(--am)")), style: None },
         "step" => WrapSpec { tag: "div", cls: "method-step", prefix: None, style: None },
+        "etape" => WrapSpec { tag: "span", cls: "app-step-ttl", prefix: None, style: None },
         "st" => WrapSpec { tag: "span", cls: "math-st", prefix: None, style: None },
         "blank" | "blanck" | "balck" | "reveal" | "hide" => WrapSpec { tag: "span", cls: "math-blank", prefix: None, style: None },
         "hl" | "highlight" => WrapSpec { tag: "span", cls: "math-highlight", prefix: None, style: None },
@@ -1062,7 +1063,14 @@ pub fn render_structured_solution(correction_latex: &str) -> String {
     let steps = math_engine::structure::split_solution_steps(correction_latex);
     let mut out = String::new();
     for step in steps {
-        out.push_str(&format!(r#"<div class="step app-step">{}</div>"#, render_math(&step)));
+        match math_engine::structure::etape_title(&step) {
+            Some((title, _)) => out.push_str(&format!(
+                r#"<div class="step app-step" data-title="{}">{}</div>"#,
+                crate::html::esc(title),
+                render_math(&step)
+            )),
+            None => out.push_str(&format!(r#"<div class="step app-step">{}</div>"#, render_math(&step))),
+        }
     }
     out
 }

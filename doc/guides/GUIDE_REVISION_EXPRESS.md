@@ -34,6 +34,7 @@
 | 17 | Un linter plus pédagogique | `lint_express.mjs` v2 : notations, paragraphes, puces, double relu, lexique | 16.2 |
 | 18 | Introduction principale et introductions de section en bloc `intro`, pas en paragraphe | Type `intro` obligatoire pour ouvrir la fiche (section sans titre) et chaque section ; plus de `text` sans titre | 4, 13.1 |
 | 19 | Titres de section bilingues FR / AR (traduction arabe affichée de l'autre côté) | Champ facultatif `titleAr` sur chaque section (et `header`) : rendu côte à côte (français à gauche, arabe `dir="rtl"` à droite), avec isolation LTR des formules LaTeX inline | 4, 13.6 |
+| 20 | Corrections d'application découpées en étapes, décortiquées pour l'élève | Chaque correction est écrite en **2 à 5 étapes** `\etape{Titre}`, lues une à une dans la correction guidée ; méthode pour dégager les étapes et catalogue par type d'exercice | 9.2, 9.4, 9.5 |
 
 ---
 
@@ -413,7 +414,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
           "uid": "sg-express-application-01",
           "type": "application",
           "difficulty": 1,
-          "content": "\\qst{Soit $(u_n)$ la suite définie pour tout $n\\in\\mathbb{N}$ par $u_n=5\\times2^{n}$. Montrons que $(u_n)$ est géométrique.}\\par\\smallskip Pour tout $n\\in\\mathbb{N}$ :$$u_{n+1}=5\\times2^{n+1}=\\blank{2\\,u_n}$$On passe donc d'un terme au suivant en multipliant toujours par le \\blank{même nombre}.\\par Ainsi $(u_n)$ est géométrique, de raison $2$ et de premier terme $u_0=\\blank{5}$."
+          "content": "\\qst{Soit $(u_n)$ la suite définie pour tout $n\\in\\mathbb{N}$ par $u_n=5\\times2^{n}$. Montrons que $(u_n)$ est géométrique.}\\par\\smallskip \\etape{Exprimer le terme suivant} Pour tout $n\\in\\mathbb{N}$ :$$u_{n+1}=5\\times2^{n+1}=\\blank{2\\,u_n}$$On passe donc d'un terme au suivant en multipliant toujours par le \\blank{même nombre}. \\etape{Conclure} Ainsi $(u_n)$ est géométrique, de raison $2$ et de premier terme $u_0=\\blank{5}$."
         }
       ]
     },
@@ -445,13 +446,13 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
           "uid": "sg-express-application-02",
           "type": "application",
           "difficulty": 1,
-          "content": "\\qst{Soit $(u_n)$ une suite géométrique de premier terme $u_0=3$ et de raison $q=2$. Calculons $u_5$.}\\par\\smallskip On applique la formule du terme général :\\begin{align*}u_5&=\\blank{u_0\\,q^{5}}\\\\&=3\\times2^{5}\\\\&=\\blank{96}.\\end{align*}"
+          "content": "\\qst{Soit $(u_n)$ une suite géométrique de premier terme $u_0=3$ et de raison $q=2$. Calculons $u_5$.}\\par\\smallskip \\etape{Choisir la formule} On applique la formule du terme général $u_n=u_0\\,q^{n}$. \\etape{Calculer} \\begin{align*}u_5&=\\blank{u_0\\,q^{5}}\\\\&=3\\times2^{5}\\\\&=\\blank{96}.\\end{align*}"
         },
         {
           "uid": "sg-express-application-03",
           "type": "application",
           "difficulty": 3,
-          "content": "\\qst{Une suite géométrique $(u_n)$ de raison $q>0$ vérifie $u_2=12$ et $u_4=48$. Déterminons $q$, puis $u_0$.}\\par\\smallskip \\textbf{Calcul de la raison :}\\par D'après la formule $u_n=u_p\\,q^{n-p}$ :\\begin{align*}u_4&=u_2\\,q^{\\blank{2}}\\\\48&=12\\,q^{2}\\\\q^{2}&=4.\\end{align*}Comme $q>0$, on retient $q=\\blank{2}$.\\par\\smallskip \\textbf{Calcul du premier terme :}\\par Comme $u_2=u_0\\,q^{2}$, on obtient $u_0=\\dfrac{12}{4}$. Ainsi $u_0=\\blank{3}$."
+          "content": "\\qst{Une suite géométrique $(u_n)$ de raison $q>0$ vérifie $u_2=12$ et $u_4=48$. Déterminons $q$, puis $u_0$.}\\par\\smallskip \\etape{Calculer la raison} D'après la formule $u_n=u_p\\,q^{n-p}$ :\\begin{align*}u_4&=u_2\\,q^{\\blank{2}}\\\\48&=12\\,q^{2}\\\\q^{2}&=4.\\end{align*}Comme $q>0$, on retient $q=\\blank{2}$. \\etape{Calculer le premier terme} Comme $u_2=u_0\\,q^{2}$, on obtient $u_0=\\dfrac{12}{4}$. Ainsi $u_0=\\blank{3}$."
         }
       ]
     }
@@ -563,7 +564,7 @@ Un paragraphe qui enchaîne trois idées dans le même bloc de texte n'est pas l
 | **Une** idée | Une ou deux phrases, sans coupure | Définition simple |
 | **Deux** idées distinctes (un énoncé et une remarque, un énoncé et sa réciproque fausse) | Deux phrases séparées par `\par` | « Si $f$ est dérivable en $x_0$, alors $f$ est continue en $x_0$.\par La réciproque est fausse : … » |
 | **Trois cas ou plus** du même type (« si $f'\ge0$… », « si $f'\le0$… », « si $f'>0$ sauf… ») | Phrase d'introduction terminée par « : », puis `\par\smallskip` et `\begin{itemize}` | § 6.3 |
-| Des **étapes ordonnées** | Méthode en `\begin{enumerate}` (§ 9.6) | Étude d'une suite récurrente |
+| Des **étapes ordonnées** | Méthode en `\begin{enumerate}` (§ 9.7) | Étude d'une suite récurrente |
 | Une **formule centrale** | Phrase qui l'annonce, puis `$$…$$` | Terme général |
 
 **Repères mesurables** (le linter les vérifie, § 16.2) :
@@ -791,9 +792,11 @@ Chaque phrase décrit **une famille de questions d'exercice** que la proposition
 
 1. Un **énoncé complet** dans `\qst{...}` : contexte, données, consigne.
 2. Une séparation `\par\smallskip`.
-3. Une **résolution guidée** avec des trous ciblés et une **conclusion explicite**.
+3. Une **résolution découpée en 2 à 5 étapes**, chacune ouverte par `\etape{Titre}`, avec des trous ciblés et une **dernière étape qui conclut** (§ 9.5).
 
 `\qst{...}` est structurel : ne pas écrire « Question : », « Réponse : » ou « Correction : ».
+
+**Ce que voit l'élève.** Un clic sur l'icône de correction ouvre la **correction guidée** : une seule étape à l'écran, les précédentes restent visibles en retrait, une barre de progression et deux boutons (← →, ✓ à la fin) ; le reste de la fiche s'atténue. Le **titre d'étape n'est pas affiché** : il sert à l'auteur pour penser le découpage et aux lecteurs d'écran. Chaque étape doit donc **se comprendre seule**, sans son titre.
 
 ### 9.3 L'échelle de difficulté
 
@@ -812,24 +815,78 @@ Si la source ne donne aucun indice de niveau, choisir `3`. Ne jamais omettre `di
 | # | Règle |
 |:-:|:------|
 | 1 | **Une idée par ligne** : un calcul, ou une phrase |
-| 2 | `\par\smallskip` entre deux **étapes**, `\par` entre deux **lignes** d'une même étape |
-| 3 | **Nommer l'étape** si elle n'est pas évidente : `\textbf{Calcul de la dérivée :}` |
-| 4 | **[v3] Étiquettes en mots, sans formule** : `\textbf{Au moins une boule rouge :}` plutôt que `\textbf{Événement $D$ :}` **[À vérifier]** |
+| 2 | `\etape{Titre}` ouvre chaque **étape** ; `\par` sépare deux **lignes** d'une même étape |
+| 3 | **Titre d'étape = un verbe à l'infinitif + son objet**, 2 à 5 mots, **sans formule** : `\etape{Calculer le discriminant}`, pas `\etape{Calcul de $\Delta$}` |
+| 4 | **Première phrase de l'étape autonome** : elle dit ce qu'on fait (« On regroupe les termes en $z$… »), car le titre n'est pas affiché |
 | 5 | **Ouvrir par un connecteur** : *Or*, *Donc*, *D'où*, *Comme*, *D'après* |
 | 6 | **Ne rien sauter**, même l'« évident » |
 | 7 | **Conclure par une phrase** qui dit le résultat |
 | 8 | **[v3] Écrire les limites avec `\lim`**, jamais avec une flèche (§ 10.2) |
 | 9 | Aucun commentaire méta : « comme prévu », « évidemment » |
 
-**Interdits.** `Étape 1 :`, `Conclusion :`, `D.A.`, le tiret long, `$\Rightarrow$` pour dire *donc*, les coches. `\boxed{}` avec parcimonie : un seul résultat central par application.
+**Interdits.** `Étape 1 :` ou `Conclusion :` écrits dans le texte (le découpage vient de `\etape`), `\textbf{…:}` pour nommer une étape, `\begin{enumerate}` dans une correction découpée en étapes, `D.A.`, le tiret long, `$\Rightarrow$` pour dire *donc*, les coches. `\boxed{}` avec parcimonie : un seul résultat central par application.
 
 | Situation | Écriture |
 |:----------|:---------|
-| Deux calculs successifs, même raisonnement | `\par` |
-| Changement d'étape | `\par\smallskip` |
-| Calculs en chaîne | `\begin{align*}...&=...\\&=...\end{align*}` |
+| Deux calculs successifs, même raisonnement | `\par` dans la même étape |
+| Changement d'étape | `\etape{Titre}` |
+| Calculs en chaîne | `\begin{align*}...&=...\\&=...\end{align*}` dans une étape |
 
-### 9.5 Plusieurs questions courtes : les colonnes
+### 9.5 Découper la correction en étapes : dégager, décortiquer **[v3]**
+
+Une étape est **une décision** de l'élève : choisir un outil, traduire une condition, faire un calcul, interpréter un résultat, conclure. Découper, c'est rendre visible chaque décision, pour que l'élève voie **pourquoi** on fait chaque chose, et pas seulement **quoi**.
+
+**Combien ?** **2 à 5 étapes**, jamais plus. Moins de 2 : la correction est trop courte pour être guidée (application de difficulté 1, garder 2 étapes : calcul, conclusion). Plus de 5 : regrouper deux calculs du même raisonnement, ou scinder l'application.
+
+**Dégager les étapes, en quatre questions** (à se poser sur la correction rédigée d'un seul bloc) :
+
+1. **Quel outil ?** Quelle définition, propriété ou formule déclenche la résolution ? → une étape « Choisir la méthode » ou « Traduire … » si ce choix est le cœur de l'exercice.
+2. **Quelle traduction ?** L'énoncé en mots devient-il une égalité, un système, une condition sur $\text{Re}$ ou $\text{Im}$, une égalité de vecteurs ? → une étape « Traduire … ».
+3. **Quels calculs ?** Regrouper les lignes d'un même calcul ; couper quand **l'objet calculé change** (le discriminant, puis les racines). → une étape par objet calculé.
+4. **Quelle conclusion ?** Une phrase qui répond exactement à la consigne, avec son ensemble ou sa nature (droite, cercle, triangle rectangle isocèle…), éventuellement une vérification. → toujours la **dernière étape**.
+
+**Règles du découpage.**
+
+| # | Règle |
+|:-:|:------|
+| 1 | Une étape tient en **1 à 3 lignes** de calcul ou de texte, ou **un** `align*` |
+| 2 | Les **trous** se répartissent : au plus **2 par étape**, et l'étape décisive en porte un |
+| 3 | Plusieurs questions dans l'énoncé : titre préfixé `Question 1 · …`, `Question 2 · …` ; chaque question a **au moins une** étape ; total toujours ≤ 5 |
+| 4 | Une remarque utile (valeur interdite, cas particulier $M=A$) forme sa propre étape **au début**, pas en fin de correction |
+| 5 | Ajouter une étape « Conclure et vérifier » quand une vérification courte existe (remplacer dans l'énoncé, recalculer un module) |
+| 6 | `\etape{…}` s'écrit **hors formule** et **hors accolades** : jamais dans `$…$`, `\textbf{…}` ou `\qst{…}` |
+
+**Catalogue d'étapes par type d'exercice** (nombres complexes ; adapter les titres au chapitre) :
+
+| Type d'exercice | Étapes types |
+|:----------------|:-------------|
+| Égalité de deux complexes | Traduire l'égalité → Écrire le système → Substituer et résoudre → Conclure et vérifier |
+| Forme algébrique d'un quotient, équation du premier degré | Regrouper les inconnues → Diviser par le conjugué → Conclure |
+| Alignement, parallélogramme, barycentre | Traduire la figure (ou Vérifier l'existence) → Passer aux affixes → Calculer → Conclure |
+| Ensemble de points ($Z$ réel, imaginaire pur, $\lvert z-a\rvert=\lvert z-b\rvert$) | Poser $z=x+iy$ ou Interpréter → Développer → Traduire la condition → Conclure (nature de l'ensemble) |
+| Module, argument, forme trigonométrique ou exponentielle | Calculer le module → Factoriser par le module → Reconnaître l'angle → Conclure |
+| Puissance (Moivre) | Forme trigonométrique → Élever à la puissance → Réduire l'argument → Conclure |
+| Équation du second degré | Calculer le discriminant → (Étudier son signe) → Appliquer les formules → Conclure |
+| Équation de degré 3 avec racine imaginaire pure | Poser l'inconnue → Annuler les deux parties → Factoriser → Résoudre le second degré → Conclure |
+| Linéarisation (Euler) | Formules d'Euler → Regrouper → Développer → Revenir aux sinus (cosinus) → Conclure |
+| Transformation (translation, rotation, homothétie) | Écrire la relation → Développer → Image (ou antécédent) du point |
+
+**Exemple.** Correction d'un seul bloc, puis découpée :
+
+```text
+Avant : Deux complexes sont égaux si et seulement si ils ont mêmes \blank{parties réelles}
+        et mêmes parties imaginaires : \begin{align*}…\end{align*} On obtient …
+
+Après : \etape{Traduire l'égalité} Deux complexes sont égaux si et seulement si ils ont mêmes
+        \blank{parties réelles} et mêmes parties imaginaires. On repère $\text{Re}(z_1)=x-1$, …
+        \etape{Écrire le système} $$z_1=z_2\iff\blank{x-1=y}\quad\text{et}\quad y+2=-2x.$$
+        \etape{Substituer et résoudre} On remplace $y$ par $x-1$ dans la seconde équation : …
+        \etape{Conclure et vérifier} $z_1=z_2$ pour $x=-\dfrac{1}{3}$ et $y=-\dfrac{4}{3}$. Vérification : …
+```
+
+**Contrôle.** Lire seulement les titres d'étapes : ils doivent former **le plan de résolution** que l'élève pourrait réciter (« discriminant, racines, factorisation »). Puis lire chaque étape sans son titre : elle doit rester claire.
+
+### 9.6 Plusieurs questions courtes : les colonnes
 
 Pour un énoncé qui aligne **2 à 4 questions courtes et indépendantes**, encadrer la liste par `\begin{columns}...\end{columns}`. Chaque question tient sur 1 à 2 lignes. **Jamais dans la correction**, **aucun trou dans l'énoncé en colonnes**.
 
@@ -838,11 +895,11 @@ Pour un énoncé qui aligne **2 à 4 questions courtes et indépendantes**, enca
   "uid": "etude-express-application-04",
   "type": "application",
   "difficulty": 2,
-  "content": "\\qst{Soit $f(x)=x^{2}-4x+3$.\\begin{columns}\\begin{enumerate}\\item Calculer $f(0)$.\\item Résoudre $f(x)=0$.\\item Déterminer $f'(x)$.\\end{enumerate}\\end{columns}}\\par\\smallskip\\begin{enumerate}\\item On remplace $x$ par $0$ : $f(0)=\\blank{3}$.\\item On factorise : $x^{2}-4x+3=\\blank{(x-1)(x-3)}$, donc les solutions sont $1$ et $3$.\\item On dérive terme à terme : $f'(x)=\\blank{2x-4}$.\\end{enumerate}"
+  "content": "\\qst{Soit $f(x)=x^{2}-4x+3$.\\begin{columns}\\begin{enumerate}\\item Calculer $f(0)$.\\item Résoudre $f(x)=0$.\\item Déterminer $f'(x)$.\\end{enumerate}\\end{columns}}\\par\\smallskip \\etape{Question 1 · Calculer f(0)} On remplace $x$ par $0$ : $f(0)=\\blank{3}$. \\etape{Question 2 · Factoriser} On factorise : $x^{2}-4x+3=\\blank{(x-1)(x-3)}$, donc les solutions sont $1$ et $3$. \\etape{Question 3 · Dériver} On dérive terme à terme : $f'(x)=\\blank{2x-4}$."
 }
 ```
 
-### 9.6 Méthodes : un résultat à étapes
+### 9.7 Méthodes : un résultat à étapes
 
 Une méthode est un **résultat titré** (« Comment… ? ») dont le contenu est une phrase d'introduction autonome suivie d'un `\begin{enumerate}` de **3 à 5 étapes**, chacune commençant par un **infinitif** et tenant en **22 mots au plus**. Les trous portent sur l'étape décisive ou le critère. Pas d'exemple chiffré. **Pas de « Cela permet de »** après une méthode.
 
@@ -1529,6 +1586,7 @@ Chaque valeur numérique se **recalcule par un programme** (calcul formel pour l
 
 - [ ] Analyse du § 2 faite : carte de la source, natures, capacités, progression, coquilles, vocabulaire.
 - [ ] Rien d'inventé ; exemples de la source devenus applications ; propositions sans exemple signalées.
+- [ ] Chaque correction d'application en **2 à 5** `\etape{…}` ; titres à l'infinitif, sans formule ; chaque étape compréhensible sans son titre ; dernière étape = conclusion (§ 9.5).
 - [ ] Titres interrogatifs ; une `\mathqst{}` par résultat ; paragraphes autonomes ; idées séparées.
 - [ ] « Cela permet de » seulement après les propositions, généraux, en gras, sans renvoi en avant.
 - [ ] Applications typiques, difficulté croissante, au moins un trou de raisonnement chacune.
