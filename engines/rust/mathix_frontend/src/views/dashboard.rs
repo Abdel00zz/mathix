@@ -263,7 +263,6 @@ fn render_learn_tab(
         )
     };
 
-    let mut total_pct_sum: u64 = 0;
     let mut chapter_rows = String::new();
 
     let open_id_valid = st.open_chapter_id.as_deref().and_then(|oid| {
@@ -319,7 +318,6 @@ fn render_learn_tab(
             "exercisesDone": ex_done
         }));
         let ch_pct = pct_res.get("pct").and_then(Value::as_u64).unwrap_or(rev_pct);
-        total_pct_sum += ch_pct;
 
         let is_guest_claimed = !is_auth && quota.claimed_ch_id.as_deref() == Some(ch_id);
         let is_chapter_allowed = is_auth || !has_claimed || is_guest_claimed;
@@ -661,12 +659,6 @@ fn render_learn_tab(
         ));
     }
 
-    let avg_pct = if !chapters.is_empty() {
-        total_pct_sum / chapters.len() as u64
-    } else {
-        0
-    };
-
     if chapters.is_empty() {
         return format!(
             r##"<div class="empty">{}<div>Aucun chapitre publié.</div></div>"##,
@@ -675,16 +667,9 @@ fn render_learn_tab(
     }
 
     let prog_title = if is_ar { "البرنامج الدراسي" } else { "Programme" };
-    let ch_pl = if chapters.len() > 1 { "s" } else { "" };
-    let total_lbl = if is_ar {
-        format!("{} درس · {}&nbsp;%", chapters.len(), avg_pct)
-    } else {
-        format!("{} chapitre{ch_pl} · {}&nbsp;%", chapters.len(), avg_pct)
-    };
     format!(
         r##"<div class="sec sec--prog">
             <h2 class="ar-auto">{prog_title}</h2>
-            <span id="total" class="ar-auto">{total_lbl}</span>
           </div>
           <ol class="path">{chapter_rows}</ol>"##,
     )
