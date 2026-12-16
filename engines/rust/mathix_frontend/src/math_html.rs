@@ -12,7 +12,95 @@ fn prepare_tex(tex: &str) -> String {
     let tex = &math_engine::normalize::repair_hline_runs(tex);
     let unwrapped = math_engine::structure::unwrap_boxed_blanks(tex);
     let (repaired, _) = math_engine::normalize::repair_line_break_brackets(&unwrapped);
-    math_engine::preprocess::sanitize_math_bold(&repaired)
+    let spaced = space_stacked_cases(&repaired);
+    math_engine::preprocess::sanitize_math_bold(&spaced)
+}
+
+/// Accolade `cases` dont les lignes portent des fractions en style display (`\dfrac`,
+/// `\displaystyle`, ou `dcases`) : KaTeX serre alors les lignes au point que le dénominateur
+/// d'une ligne touche le numérateur de la suivante. On écarte les lignes de premier niveau
+/// d'un `\\[0.5em]`, sans toucher un espacement déjà écrit ni les environnements imbriqués.
+fn space_stacked_cases(tex: &str) -> std::borrow::Cow<'_, str> {
+    const ENVS: [&str; 3] = ["cases", "dcases", "rcases"];
+    const GAP: &str = "[0.5em]";
+    if !ENVS.iter().any(|e| tex.contains(&format!("\\begin{{{e}}}"))) {
+        return std::borrow::Cow::Borrowed(tex);
+    }
+    let b = tex.as_bytes();
+    let mut out = String::with_capacity(tex.len() + 32);
+    let mut i = 0;
+    let mut changed = false;
+    while i < b.len() {
+        let rest = &tex[i..];
+        let Some((pos, env)) = ENVS
+            .iter()
+            .filter_map(|e| rest.find(&format!("\\begin{{{e}}}")).map(|p| (p, *e)))
+            .min_by_key(|(p, _)| *p)
+        else {
+            out.push_str(rest);
+            break;
+        };
+        let start = i + pos + format!("\\begin{{{env}}}").len();
+        out.push_str(&tex[i..start]);
+        let end_tag = format!("\\end{{{env}}}");
+        let (mut j, mut depth, mut brace) = (start, 0i32, 0i32);
+        let mut seps = Vec::new();
+        let mut body_end = None;
+        while j < b.len() {
+            if b[j..].starts_with(b"\\begin{") {
+                depth += 1;
+                j += 6; // « \begin », l'accolade est comptée ensuite
+                continue;
+            }
+            if b[j..].starts_with(b"\\end{") {
+                if depth == 0 && brace == 0 && b[j..].starts_with(end_tag.as_bytes()) {
+                    body_end = Some(j);
+                    break;
+                }
+                depth -= 1;
+                j += 4; // « \end »
+                continue;
+            }
+            match b[j] {
+                b'\\' => {
+                    if b.get(j + 1) == Some(&b'\\') && depth == 0 && brace == 0 {
+                        seps.push(j);
+                    }
+                    j += 2;
+                    continue;
+                }
+                b'{' => brace += 1,
+                b'}' => brace -= 1,
+                _ => {}
+            }
+            j += 1;
+        }
+        let Some(end) = body_end else {
+            out.push_str(&tex[start..]);
+            break;
+        };
+        let body = &tex[start..end];
+        let tall = env == "dcases" || body.contains("\\dfrac") || body.contains("\\displaystyle");
+        let mut last = start;
+        if tall {
+            for &sp in &seps {
+                let mut k = sp + 2;
+                while b.get(k) == Some(&b' ') {
+                    k += 1;
+                }
+                if b.get(k) == Some(&b'[') {
+                    continue;
+                }
+                out.push_str(&tex[last..sp + 2]);
+                out.push_str(GAP);
+                last = sp + 2;
+                changed = true;
+            }
+        }
+        out.push_str(&tex[last..end]);
+        i = end;
+    }
+    if changed { std::borrow::Cow::Owned(out) } else { std::borrow::Cow::Borrowed(tex) }
 }
 
 /// Emits a KaTeX placeholder hydrated synchronously by wasm-host.js with `window.katex.renderToString`.
@@ -1762,5 +1850,34 @@ mod typo_tests {
         assert!(html.contains("par\u{202f}:"), "{html}");
         assert_eq!(super::french_spacing("« oui » ; non ?"), "«\u{202f}oui\u{202f}»\u{202f}; non\u{202f}?");
         assert_eq!(super::french_spacing("a&amp;b"), "a&amp;b");
+    }
+}
+
+#[cfg(test)]
+mod cases_spacing_tests {
+    use super::space_stacked_cases;
+
+    #[test]
+    fn stacked_fractions_in_cases_get_row_spacing() {
+        let tex = r"f(x)=\begin{cases} \dfrac{a}{b} & \text{si } x<1 \\ \dfrac{c}{\sqrt{d}+1} & \text{si } x\geq1 \end{cases}";
+        let out = space_stacked_cases(tex);
+        assert_eq!(out.matches(r"\\[0.5em]").count(), 1, "{out}");
+        assert!(out.ends_with(r"\end{cases}"), "{out}");
+        // Idempotent : un espacement déjà écrit est respecté.
+        assert_eq!(space_stacked_cases(&out), out);
+    }
+
+    #[test]
+    fn plain_cases_and_nested_rows_are_untouched() {
+        let small = r"\begin{cases} x+y=1 \\ \frac12 x=3 \end{cases}";
+        assert_eq!(space_stacked_cases(small), small, "text-style fractions stay tight");
+        let nested = r"\begin{cases} \dfrac{1}{2} & \text{si } \begin{aligned} a \\ b \end{aligned} \\ 0 & \text{sinon} \end{cases}";
+        let out = space_stacked_cases(nested);
+        assert_eq!(out.matches(r"\\[0.5em]").count(), 1, "only the top-level row break: {out}");
+        assert!(out.contains(r"a \\ b"), "{out}");
+        let with_gap = r"\begin{cases} \dfrac{1}{2} \\[4pt] 0 \end{cases}";
+        assert_eq!(space_stacked_cases(with_gap), with_gap);
+        let accents = r"g(x)=\begin{cases} \dfrac{é}{2} \\ 1 \end{cases} \text{fin é}";
+        assert!(space_stacked_cases(accents).contains(r"\\[0.5em]"));
     }
 }

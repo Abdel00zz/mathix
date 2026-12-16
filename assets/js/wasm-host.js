@@ -158,6 +158,10 @@ let pushRetryNeeded = false;
 // Envoi refusé (401/403) : la file attend la reconnexion de l'élève pour repartir.
 let authBlockedPush = false;
 const pendingNamespaces = new Map();
+// Dernière valeur de chaque espace acceptée par le serveur (texte JSON exact). Une écriture
+// identique n'est pas renvoyée : le serveur l'a déjà, et la renvoyer créerait une boucle
+// d'envois si sa fusion et celle du poste divergeaient sur un détail.
+const ackedNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
 let lastSettingsAuth = { googleUser: null, studentUser: null };
@@ -470,6 +474,7 @@ function queueCloudFromStorage(key, rawValue) {
   try {
     const parsed = rawValue ? JSON.parse(rawValue) : null;
     if (parsed !== null) {
+      if (!pendingNamespaces.has(ns) && ackedNamespaces.get(ns) === JSON.stringify(parsed)) return;
       pendingNamespaces.set(ns, parsed);
       const urgent = ns === 'overrides' || ns === 'config' || ns === 'users';
       scheduleCloudPush(urgent ? 250 : 2800);
@@ -589,6 +594,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
       throw new Error(errData?.error || `HTTP ${res.status}`);
     }
     const data = await res.json();
+    for (const [k, v] of Object.entries(namespaces)) ackedNamespaces.set(k, JSON.stringify(v));
     if (typeof data.rev === 'number') lastSyncRev = Math.max(lastSyncRev, data.rev);
     if (typeof data.stRev === 'number') lastStRev = Math.max(lastStRev, data.stRev);
     persistOutbox();
@@ -674,6 +680,9 @@ async function pullCloudSync({ force = false, manual = false } = {}) {
     const data = await res.json();
     if (typeof data.rev === 'number') lastSyncRev = Math.max(lastSyncRev, data.rev);
     if (typeof data.stRev === 'number') lastStRev = Math.max(lastStRev, data.stRev);
+    // Un tirage relit l'état du serveur (peut-être remis à zéro ailleurs) : une valeur
+    // déjà acceptée peut de nouveau devoir partir, une seule fois par tirage.
+    if (data.changed) ackedNamespaces.clear();
 
     if (data.changed) {
       send({
@@ -4016,13 +4025,17 @@ function bindEvents() {
       railSettle(d.r);
       return;
     }
-    // Élan : vitesse des 100 dernières ms (numéros par ms), projetée sur 110 ms,
-    // seulement si le doigt bougeait encore au relâcher ; deux crans au plus.
+    // Élan : vitesse des 100 dernières ms (numéros par ms), projetée sur 110 ms
+    // (150 ms au doigt, dont le trajet est court), seulement si le doigt bougeait
+    // encore au relâcher. Deux crans au plus sur une série courte, quatre sur une
+    // longue (les butées « 1… » / « …n » mènent aux extrémités).
     const recent = d.trail.filter(([t]) => ev.timeStamp - t < 100);
     const [t0, p0] = recent[0] || [0, 0];
     const [t1, p1] = recent[recent.length - 1] || [0, 0];
     const v = recent.length > 1 && t1 > t0 && ev.timeStamp - t1 < 50 ? (p1 - p0) / Math.max(16, t1 - t0) : 0;
-    railSettle(d.r, Math.max(-2, Math.min(2, v * 110)));
+    const reach = Math.max(2, Math.min(4, Math.round(d.r.nums.length / 6)));
+    const throwMs = ev.pointerType === 'mouse' ? 110 : 150;
+    railSettle(d.r, Math.max(-reach, Math.min(reach, v * throwMs)));
   };
   document.addEventListener('pointerup', (ev) => railRelease(ev, false));
   document.addEventListener('pointercancel', (ev) => railRelease(ev, true));
@@ -4359,9 +4372,14 @@ async function instantiateWasm(url) {
 
 async function boot() {
   mountLoaders(document);
+  // Sonde du serveur Rust natif et compilation du moteur en parallèle : sur Vercel la sonde
+  // répond « vercel » et le moteur est déjà prêt, au lieu d'attendre la sonde (jusqu'à 1,8 s)
+  // avant même de commencer. Le WASM est de toute façon préchargé par index.html.
+  const wasmReady = instantiateWasm(WASM_URL).then((instance) => ({ instance }), (error) => ({ error }));
   useServerEngine = await detectNativeRustBackend();
   if (!useServerEngine) {
-    const instance = await instantiateWasm(WASM_URL);
+    const { instance, error } = await wasmReady;
+    if (error) throw error;
     wasm = instance.exports;
     const macroRes = callWasm({ op: 'macros' });
     if (macroRes?.macros) MACROS = macroRes.macros;

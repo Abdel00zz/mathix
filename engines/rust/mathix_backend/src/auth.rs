@@ -287,6 +287,11 @@ pub fn verify_admin_passcode_raw(passcode: &str) -> bool {
             let cand = Sha256::digest(clean.as_bytes());
             return cand.as_slice().ct_eq(&expected).into();
         }
+        // Variable définie mais illisible : refus, jamais de repli sur l'empreinte publique.
+        if !trimmed.is_empty() {
+            eprintln!("[auth] ADMIN_PASSCODE_HASH illisible : attendu « sel:hash » (scrypt) ou SHA-256 hexadécimal.");
+            return false;
+        }
     }
     let Ok(expected) = hex::decode(EXCLUSIVE_ADMIN_SHA256_HEX) else {
         return false;

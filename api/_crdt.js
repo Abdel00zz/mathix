@@ -103,9 +103,83 @@ function mergeRevision(local, remote) {
       }
     }
 
+    // Signaux pédagogiques par fiche (temps actif, défilement, blocs ouverts, qualité des
+    // blancs) : fusion monotone, identique à `pedagogy::merge_signals_value`. Les ignorer
+    // faisait diverger serveur et poste : le poste renvoyait sans fin les mêmes signaux.
+    const signals = safeClone(lRec.signals);
+    if (isPlainObject(rRec.signals)) {
+      for (const [sid, rSig] of Object.entries(rRec.signals)) {
+        if (FORBIDDEN_KEYS.has(sid) || !isValidKey(sid)) continue;
+        if (!Object.hasOwn(signals, sid) && Object.keys(signals).length >= 120) continue;
+        signals[sid] = mergeSignals(signals[sid], rSig);
+      }
+    }
+
     const lastActiveAt = Math.max(Number(lRec.lastActiveAt) || 0, Number(rRec.lastActiveAt) || 0);
-    out[chapKey] = { ...lRec, sheets, blanks, lastActiveAt };
+    const next = { ...lRec, sheets, blanks, lastActiveAt };
+    if (Object.keys(signals).length) next.signals = signals;
+    out[chapKey] = next;
   }
+  return out;
+}
+
+function intSet(v) {
+  const out = new Set();
+  if (Array.isArray(v)) {
+    for (const x of v) {
+      const n = Number(x);
+      if (Number.isInteger(n) && n >= 0 && n < 10000) out.add(n);
+      if (out.size >= 500) break;
+    }
+  }
+  return out;
+}
+
+function readSignals(v) {
+  const o = isPlainObject(v) ? v : {};
+  const uint = (x, max) => Math.min(max, Math.max(0, Math.trunc(Number(x) || 0)));
+  const quality = {};
+  if (isPlainObject(o.blankQuality)) {
+    for (const [bid, q] of Object.entries(o.blankQuality)) {
+      const n = Number(q);
+      if (FORBIDDEN_KEYS.has(bid) || !Number.isFinite(n) || n <= 0) continue;
+      quality[bid] = Math.min(1, Math.max(0.45, n));
+    }
+  }
+  return {
+    scrollPct: uint(o.scrollPct, 100),
+    activeSec: uint(o.activeSec, 86400),
+    openedBlocks: intSet(o.openedBlocks),
+    focusBlocks: intSet(o.focusBlocks),
+    visitedSections: intSet(o.visitedSections),
+    blankQuality: quality,
+    manualDone: o.manualDone === true,
+    blanksTotal: Number.isInteger(o.blanksTotal) && o.blanksTotal >= 0 ? o.blanksTotal : null,
+  };
+}
+
+/** Fusion monotone de deux signaux de fiche (miroir de `merge_signals_value`). */
+export function mergeSignals(local, remote) {
+  const a = readSignals(local);
+  const b = readSignals(remote);
+  const union = (x, y) => [...new Set([...x, ...y])].sort((p, q) => p - q);
+  const quality = { ...a.blankQuality };
+  for (const [bid, q] of Object.entries(b.blankQuality)) {
+    if (q > (quality[bid] || 0)) quality[bid] = q;
+  }
+  const blankQuality = {};
+  for (const bid of Object.keys(quality).sort()) blankQuality[bid] = Math.round(quality[bid] * 100) / 100;
+  const out = {
+    scrollPct: Math.max(a.scrollPct, b.scrollPct),
+    activeSec: Math.max(a.activeSec, b.activeSec),
+    openedBlocks: union(a.openedBlocks, b.openedBlocks),
+    focusBlocks: union(a.focusBlocks, b.focusBlocks),
+    visitedSections: union(a.visitedSections, b.visitedSections),
+    blankQuality,
+    manualDone: a.manualDone || b.manualDone,
+  };
+  const bt = [a.blanksTotal, b.blanksTotal].filter((x) => x !== null);
+  if (bt.length) out.blanksTotal = Math.max(...bt);
   return out;
 }
 

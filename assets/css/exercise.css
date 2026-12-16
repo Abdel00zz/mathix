@@ -2733,8 +2733,13 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   /* Décalage de la bande : borné pour que la fenêtre reste pleine. */
   --off: clamp(0, calc(var(--rp) - (var(--v) - 1) / 2), calc(var(--n) - var(--v)));
   --rp: var(--i);
+  /* Butées « 1… » / « …n » : place réservée seulement si la série déborde. */
+  --capw: 1.9rem;
+  --over: clamp(0, calc(var(--n) - var(--vis)), 1);
   grid-column: 2;
   justify-self: center;
+  display: flex;
+  align-items: center;
   min-width: 0;
   max-width: 100%;
 }
@@ -2833,6 +2838,56 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   background: var(--pl-mint-ink, #0f766e);
 }
 #exo .exo-rail__num.is-next:not(.is-done)::after { background: none; box-shadow: inset 0 0 0 1px var(--muted); width: 4.5px; height: 4.5px; margin-left: -2.25px; }
+
+/* Butées : le premier et le dernier numéro de la série, gravés hors de la rainure,
+   précédés (ou suivis) de points de suite. Chacune n'apparaît que du côté où des
+   numéros sont cachés, en suivant --rp pendant le geste (aucun JS). Un appui
+   ouvre le premier ou le dernier exercice. */
+#exo .exo-rail__cap {
+  --show: 0;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--over) * var(--capw));
+  height: var(--groove-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  overflow: hidden;
+  font: 700 0.86rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: light-dark(#4b5563, #b4bccb);
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: var(--show);
+  transform: translateX(calc(var(--dir) * (1 - var(--show)) * var(--side) * 0.4rem)) scale(calc(0.86 + 0.14 * var(--show)));
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+#exo .exo-rail__cap[data-side="start"] { --side: 1; --show: clamp(0, calc((var(--off) - 0.15) * 2.2), 1); margin-inline-end: 0.15rem; }
+#exo .exo-rail__cap[data-side="end"] { --side: -1; --show: clamp(0, calc((var(--n) - var(--v) - var(--off) - 0.15) * 2.2), 1); margin-inline-start: 0.15rem; }
+#exo .exo-rail__cap-dots { font-family: var(--f-sans, system-ui), sans-serif; font-weight: 600; font-size: 0.78em; letter-spacing: -0.04em; opacity: 0.7; translate: 0 0.12em; }
+#exo .exo-rail__cap:hover { color: light-dark(#111827, #e6e8ee); }
+#exo .exo-rail__cap:active { background: light-dark(rgba(15, 23, 42, 0.07), rgba(255, 255, 255, 0.08)); }
+#exo .exo-rail__cap:focus-visible { outline: 2px solid light-dark(#18181b, #e6e8ee); outline-offset: -2px; }
+/* Dernier exercice déjà validé : le même point menthe que dans la rainure. */
+#exo .exo-rail__cap.is-done .exo-rail__cap-num { position: relative; }
+#exo .exo-rail__cap.is-done .exo-rail__cap-num::after {
+  content: "";
+  position: absolute;
+  bottom: -0.32em;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: var(--pl-mint-ink, #0f766e);
+}
 
 /* Bille d'obsidienne : elle avance tant que la bande ne peut plus défiler. */
 #exo .exo-rail__ball {
@@ -2942,9 +2997,21 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
 
 /* Téléphone : même ligne, 5 numéros au plus. */
 @media (max-width: 639px) {
-  #exo .exo-rail { --cell: 1.95rem; --vis: 5; --ball: 1.75rem; --groove-h: 2.15rem; }
+  #exo .exo-rail { --cell: 1.95rem; --vis: 5; --ball: 1.75rem; --groove-h: 2.15rem; --capw: 1.75rem; }
   #exo .exo-rail__num { font-size: 1.02rem; }
 }
+/* Écran tactile : cibles plus larges et plus hautes (≈ 34 × 36 px), la barre
+   (48 px) garde sa hauteur ; la bille grossit d'autant. */
+@media (pointer: coarse) {
+  #exo .exo-rail { --cell: 2.2rem; --ball: 1.95rem; --groove-h: 2.45rem; --capw: 2rem; }
+  #exo .exo-rail__cap { font-size: 0.9rem; }
+}
+@media (pointer: coarse) and (max-width: 639px) {
+  #exo .exo-rail { --cell: 2.15rem; }
+}
+/* Très petit écran : toujours 5 numéros (un nombre impair garde la bille au
+   centre, sans numéro coupé au bord), cellules resserrées. */
 @media (max-width: 359px) {
-  #exo .exo-rail { --vis: 4; }
+  #exo#exo .exo-rail { --cell: 1.8rem; --ball: 1.62rem; --capw: 1.55rem; }
+  #exo .exo-rail__num { font-size: 0.98rem; }
 }

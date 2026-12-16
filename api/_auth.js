@@ -434,12 +434,44 @@ export async function getAuthStatus(req) {
   };
 }
 
+let legacyPasscodeWarned = false;
+
+/**
+ * Vérifie le code d'accès administrateur.
+ * `ADMIN_PASSCODE_HASH` (variable Vercel) fait foi dès qu'elle est définie :
+ *   - « sel:hash » : scrypt (N=16384, r=8, p=1, 32 octets), généré par
+ *     `node scripts/hash-admin-passcode.mjs` ; même format que le serveur Rust.
+ *   - 64 caractères hexadécimaux : SHA-256 (toléré, moins robuste).
+ * Sans cette variable, l'ancienne empreinte du dépôt sert de repli provisoire : elle est
+ * publique, donc à remplacer au plus vite (un avertissement est journalisé).
+ */
+export function verifyAdminPasscode(passcode) {
+  const clean = String(passcode || '').trim();
+  if (!clean) return false;
+  const envHash = String(process.env.ADMIN_PASSCODE_HASH || '').trim();
+  if (envHash) {
+    const sep = envHash.indexOf(':');
+    if (sep > 0) return verifyScrypt(clean, envHash.slice(0, sep), envHash.slice(sep + 1));
+    if (/^[0-9a-f]{64}$/i.test(envHash)) {
+      const candidate = crypto.createHash('sha256').update(clean).digest();
+      return crypto.timingSafeEqual(candidate, Buffer.from(envHash, 'hex'));
+    }
+    console.error('[auth] ADMIN_PASSCODE_HASH illisible : attendu « sel:hash » (scrypt) ou SHA-256 hexadécimal.');
+    return false;
+  }
+  if (!legacyPasscodeWarned) {
+    legacyPasscodeWarned = true;
+    console.warn('[auth] ADMIN_PASSCODE_HASH absent : repli sur l’empreinte publique du dépôt. Définissez-la sur Vercel.');
+  }
+  const candidate = crypto.createHash('sha256').update(clean).digest();
+  return crypto.timingSafeEqual(candidate, EXCLUSIVE_ADMIN_SHA256);
+}
+
 export async function authenticateAdminPasscode(passcode) {
   const clean = String(passcode || '').trim();
   if (!clean) return { ok: false, status: 400, error: 'Code d’accès requis.' };
 
-  const candidate = crypto.createHash('sha256').update(clean).digest();
-  if (!crypto.timingSafeEqual(candidate, EXCLUSIVE_ADMIN_SHA256)) {
+  if (!verifyAdminPasscode(clean)) {
     return { ok: false, status: 401, error: 'Code d’accès incorrect.' };
   }
   const issued = await issueAdminToken();

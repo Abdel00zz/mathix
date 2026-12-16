@@ -142,6 +142,7 @@ Allez dans **Settings → Environment Variables**. Pour chaque ligne, cochez **P
 | `FIREBASE_CLIENT_EMAIL` | le `client_email` du JSON | **oui** |
 | `FIREBASE_PRIVATE_KEY` | le `private_key` du JSON, de `-----BEGIN PRIVATE KEY-----` à `-----END PRIVATE KEY-----` inclus | **oui** |
 | `AUTH_SECRET` | une chaîne aléatoire d'au moins 32 caractères | **fortement conseillé** |
+| `ADMIN_PASSCODE_HASH` | `sel:hash` produit par `node scripts/hash-admin-passcode.mjs` | **oui** (sécurité de la console admin) |
 
 Comment remplir ces valeurs :
 
@@ -153,6 +154,13 @@ Comment remplir ces valeurs :
   ```
 
   Sans lui, un secret est créé et stocké automatiquement. Le fixer évite de déconnecter tout le monde si ce stockage est réinitialisé.
+- **`ADMIN_PASSCODE_HASH`** : l'empreinte du code de la console admin. Sur votre machine :
+
+  ```bash
+  node scripts/hash-admin-passcode.mjs
+  ```
+
+  Le script demande le nouveau code (12 caractères au moins, masqué à la saisie) et affiche `ADMIN_PASSCODE_HASH=sel:hash`. Collez la partie après `=` dans Vercel, puis redéployez. Dès que la variable existe, seul ce code ouvre la console. Sans elle, l'ancienne empreinte écrite dans le dépôt public sert encore de repli : il faut donc la définir et choisir un **nouveau** code.
 
 ### 3.3 Variante : Upstash Redis
 

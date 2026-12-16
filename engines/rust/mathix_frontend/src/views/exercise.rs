@@ -619,7 +619,8 @@ fn series_nav_prev(st: &ExerciseState, series: &str, cur_idx: usize) -> Option<u
 /// rang (`--k`) : la profondeur de champ se calcule en CSS selon sa distance à la
 /// bille. Doigt (glissé vertical ou horizontal), molette ou appui sur un numéro
 /// (assets/js/wasm-host.js). Les flèches restent dans le balisage, masquées :
-/// clavier (← →) et balayage de la feuille.
+/// clavier (← →) et balayage de la feuille. Une série plus longue que la rainure
+/// porte deux butées (« 1… », « …n ») qui disent jusqu'où elle va.
 fn render_series_nav(
     hrefs: &[String],
     cur_idx: usize,
@@ -694,6 +695,31 @@ fn render_series_nav(
         String::new()
     };
 
+    // Série plus longue que la rainure (4 numéros visibles au minimum) : deux
+    // butées gravées hors de la rainure, « 1… » et « …26 », disent que la série
+    // continue et jusqu'où, et mènent d'un appui au premier ou au dernier exercice.
+    // Le CSS les montre seulement du côté où des numéros sont cachés.
+    let caps = |side: &str| -> String {
+        if n <= 4 {
+            return String::new();
+        }
+        let (k, lbl) = match (side, is_ar) {
+            ("start", false) => (0, "Premier"),
+            ("start", true) => (0, "الأول"),
+            (_, false) => (n - 1, "Dernier"),
+            (_, true) => (n - 1, "الأخير"),
+        };
+        let num = format!(r#"<span class="exo-rail__cap-num">{}</span>"#, num_of(k));
+        let dots = r#"<span class="exo-rail__cap-dots" aria-hidden="true">…</span>"#;
+        let body = if side == "start" { format!("{num}{dots}") } else { format!("{dots}{num}") };
+        format!(
+            r##"<a class="exo-rail__cap{done}" data-side="{side}" href="{href}" aria-label="{lbl} · {ex_word} {num:02}" tabindex="-1" draggable="false">{body}</a>"##,
+            done = if is_done(k) { " is-done" } else { "" },
+            href = esc_attr(&hrefs[k]),
+            num = num_of(k),
+        )
+    };
+
     // Position dans la série, dite au lecteur d'écran (pas de compteur affiché).
     let nav_lbl = if is_ar {
         format!("التنقل في السلسلة · {ex_word} {} من {n}", cur_idx + 1)
@@ -707,8 +733,10 @@ fn render_series_nav(
         None => "none",
     };
     format!(
-        r##"<nav class="exo-rail no-print" aria-label="{nav_lbl}" data-dir="{dir}" style="--n:{n};--i:{cur_idx};--from:{from}">{steps}{groove}</nav>"##,
+        r##"<nav class="exo-rail no-print" aria-label="{nav_lbl}" data-dir="{dir}" style="--n:{n};--i:{cur_idx};--from:{from}">{steps}{cap_start}{groove}{cap_end}</nav>"##,
         from = prev_idx.filter(|&p| p < n).unwrap_or(cur_idx),
+        cap_start = caps("start"),
+        cap_end = caps("end"),
     )
 }
 
@@ -1410,6 +1438,11 @@ mod tests {
         let rail = render_series_nav(&long, 14, &[false; 36], &[], false, Some(2));
         assert_eq!(rail.matches(r#"class="exo-rail__num"#).count(), 36, "{rail}");
         assert!(rail.contains("--n:36;--i:14;--from:2") && rail.contains("Exercice 15 sur 36") && rail.contains(r#"style="--k:35""#), "{rail}");
+        // Butées : la série continue jusqu'à 36, d'un appui au premier ou au dernier.
+        assert!(rail.contains(r##"<a class="exo-rail__cap" data-side="start" href="#/x0" aria-label="Premier · Exercice 01" tabindex="-1" draggable="false"><span class="exo-rail__cap-num">1</span><span class="exo-rail__cap-dots" aria-hidden="true">…</span></a>"##), "{rail}");
+        assert!(rail.contains(r##"data-side="end" href="#/x35" aria-label="Dernier · Exercice 36""##) && rail.contains(r#"…</span><span class="exo-rail__cap-num">36</span></a></nav>"#), "{rail}");
+        // Série courte (tout tient dans la rainure) : pas de butée.
+        assert!(!render_series_nav(&all, 0, &[false; 3], &nums, false, None).contains("exo-rail__cap"));
 
         // La bille part de l'exercice quitté.
         let rail = render_series_nav(&all, 2, &[false; 3], &nums, false, Some(0));
