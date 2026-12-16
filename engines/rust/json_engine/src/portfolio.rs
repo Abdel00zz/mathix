@@ -237,7 +237,7 @@ fn exam_title_fr(ch_id: &str) -> String {
 fn eval_label_fr(code: &str) -> &'static str {
     match code {
         "easy" | "facile" | "mastered" => "Maîtrisé",
-        "medium" | "moyen" | "correct" | "partial" => "Correct",
+        "medium" | "moyen" | "correct" | "partial" => "Moyen",
         "hard" | "difficile" | "review" => "À revoir",
         "skipped" => "Passé",
         _ => "Non traité",
@@ -246,10 +246,9 @@ fn eval_label_fr(code: &str) -> &'static str {
 
 fn difficulty_label_fr(code: &str) -> &'static str {
     match code.trim().to_lowercase().as_str() {
-        "facile" | "easy" | "1" => "Facile",
-        "moyen" | "medium" | "2" => "Moyen",
-        "difficile" | "hard" | "3" => "Difficile",
-        "expert" | "4" => "Expert",
+        "facile" | "easy" | "simple" | "debutant" | "base" | "abordable" | "accessible" | "1" => "Facile",
+        "moyen" | "moyenne" | "medium" | "intermediaire" | "standard" | "correct" | "2" => "Moyen",
+        "difficile" | "hard" | "expert" | "soutenu" | "avance" | "exigeant" | "concours" | "olympiade" | "3" | "4" | "5" => "Difficile",
         _ => "",
     }
 }

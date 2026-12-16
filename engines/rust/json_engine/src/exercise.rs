@@ -15,6 +15,69 @@ const TECH_PREFIXES: &[&str] = &[
     "doc-", "doc_", "file-", "file_", "item-", "item_",
 ];
 
+pub const OVERRIDE_TOMBSTONE_TTL_MS: u64 = 30 * 24 * 3600 * 1000;
+
+#[inline]
+pub fn is_forbidden_key(k: &str) -> bool {
+    matches!(k, "__proto__" | "constructor" | "prototype")
+}
+
+pub fn sanitize_str(raw: &str, max_chars: usize) -> String {
+    let cleaned: String = raw
+        .chars()
+        .filter(|&c| (c as u32) >= 0x20 && c != '\u{007f}')
+        .collect();
+    cleaned.trim().chars().take(max_chars).collect()
+}
+
+fn sanitize_by_diff(v: Option<&Value>) -> Option<Value> {
+    let obj = v?.as_object()?;
+    let mut out = Map::new();
+    for k in ["f", "m", "d"] {
+        let Some(arr) = obj.get(k).and_then(Value::as_array) else { continue };
+        if arr.len() != 2 {
+            continue;
+        }
+        let total = val_u64(arr.get(1)).min(1000);
+        let ok = val_u64(arr.get(0)).min(total);
+        out.insert(k.to_string(), json!([ok, total]));
+    }
+    if out.is_empty() { None } else { Some(Value::Object(out)) }
+}
+
+fn sanitize_quiz_history_entry(item: &Value) -> Option<Value> {
+    let h = item.as_object()?;
+    let mut entry = Map::new();
+    entry.insert("at".into(), json!(val_u64(h.get("at"))));
+    entry.insert("score".into(), json!(val_u64(h.get("score"))));
+    entry.insert("total".into(), json!(val_u64(h.get("total"))));
+    entry.insert("pct".into(), json!(val_u64(h.get("pct")).min(100)));
+    entry.insert("durationSec".into(), json!(val_u64(h.get("durationSec"))));
+    if let Some(q) = h.get("quiz").and_then(Value::as_str) {
+        let s = sanitize_str(q, 120);
+        if !s.is_empty() {
+            entry.insert("quiz".into(), json!(s));
+        }
+    }
+    if let Some(qid) = h.get("quizId").and_then(Value::as_str) {
+        let s = sanitize_str(qid, 120);
+        if !s.is_empty() {
+            entry.insert("quizId".into(), json!(s));
+        }
+    }
+    if let Some(bd) = sanitize_by_diff(h.get("byDiff")) {
+        entry.insert("byDiff".into(), bd);
+    }
+    let hints = val_u64(h.get("hints"));
+    if hints > 0 {
+        entry.insert("hints".into(), json!(hints.min(500)));
+    }
+    if h.get("retry").and_then(Value::as_bool) == Some(true) {
+        entry.insert("retry".into(), json!(true));
+    }
+    Some(Value::Object(entry))
+}
+
 /// Détecte si une chaîne ressemble à un identifiant technique, un slug de fichier
 /// JSON (`ex-func-rat-001`, `ex-cont-02`, `ex_01.json`) ou un libellé générique
 /// redondant (`Exercice 1`).
@@ -129,7 +192,8 @@ pub fn sanitize_display_title(raw: &str, id_hint: &str, path_hint: &str) -> Opti
     }
 }
 
-/// Normalise une difficulté (nombre 1..5 ou libellé FR/EN) en `(étoiles, libellé FR)`.
+/// Normalise une difficulté (nombre 1..5 ou libellé FR/EN) en `(étoiles, libellé FR)`
+/// strictement dans `{Facile, Moyen, Difficile}`.
 pub fn parse_difficulty(val: Option<&Value>) -> (u32, &'static str) {
     let Some(v) = val else {
         return (0, "");
@@ -138,10 +202,8 @@ pub fn parse_difficulty(val: Option<&Value>) -> (u32, &'static str) {
         && n.is_finite() && n > 0.0 {
             let stars = (n.round() as i64).clamp(1, 5) as u32;
             let label = match stars {
-                1 => "Facile",
-                2 => "Accessible",
+                1 | 2 => "Facile",
                 3 => "Moyen",
-                4 => "Soutenu",
                 _ => "Difficile",
             };
             return (stars, label);
@@ -155,22 +217,19 @@ pub fn parse_difficulty(val: Option<&Value>) -> (u32, &'static str) {
             && n.is_finite() && n > 0.0 {
                 let stars = (n.round() as i64).clamp(1, 5) as u32;
                 let label = match stars {
-                    1 => "Facile",
-                    2 => "Accessible",
+                    1 | 2 => "Facile",
                     3 => "Moyen",
-                    4 => "Soutenu",
                     _ => "Difficile",
                 };
                 return (stars, label);
             }
         let norm = norm_text(trimmed);
         return match norm.as_str() {
-            "facile" | "easy" | "simple" | "debutant" | "base" => (1, "Facile"),
-            "assez facile" | "accessible" => (2, "Accessible"),
-            "moyen" | "moyenne" | "medium" | "intermediaire" | "standard" => (3, "Moyen"),
-            "assez difficile" | "soutenu" | "avance" => (4, "Soutenu"),
-            "difficile" | "hard" | "expert" => (5, "Difficile"),
-            "concours" | "olympiade" | "olympiades" => (5, "Concours"),
+            "facile" | "easy" | "simple" | "debutant" | "base" | "abordable" => (1, "Facile"),
+            "assez facile" | "accessible" => (2, "Facile"),
+            "moyen" | "moyenne" | "medium" | "intermediaire" | "standard" | "correct" => (3, "Moyen"),
+            "assez difficile" | "soutenu" | "avance" | "exigeant" => (4, "Difficile"),
+            "difficile" | "hard" | "expert" | "concours" | "olympiade" | "olympiades" => (5, "Difficile"),
             _ => (0, ""),
         };
     }
@@ -421,11 +480,15 @@ fn merge_id_set_maps(a: Option<&Value>, b: Option<&Value>) -> Option<Value> {
     let mut out = Map::new();
     for m in [am, bm].into_iter().flatten() {
         for (k, v) in m {
-            let merged = merge_string_sets(out.get(k), Some(v));
-            out.insert(k.clone(), merged);
+            let key = sanitize_str(k, 120);
+            if is_forbidden_key(k) || key.is_empty() || !v.is_array() {
+                continue;
+            }
+            let merged = merge_string_sets(out.get(&key), Some(v));
+            out.insert(key, merged);
         }
     }
-    Some(Value::Object(out))
+    if out.is_empty() { None } else { Some(Value::Object(out)) }
 }
 
 /// Union de deux listes d'entrées datées, dédupliquées par `key` et triées par
@@ -487,42 +550,58 @@ fn pick_session(a: &Value, b: &Value) -> Value {
 }
 
 fn merge_revision(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value {
-    let mut out = local.clone();
+    let mut out = Map::new();
+    for (k, v) in local {
+        if !is_forbidden_key(k) && v.is_object() {
+            out.insert(k.clone(), v.clone());
+        }
+    }
     for (ch_key, r_val) in remote {
-        let Some(r_obj) = r_val.as_object() else { continue };
-        let Some(l_obj) = out.get(ch_key).and_then(Value::as_object) else {
-            out.insert(ch_key.clone(), r_val.clone());
+        if is_forbidden_key(ch_key) {
             continue;
-        };
+        }
+        let Some(r_obj) = r_val.as_object() else { continue };
+        let empty_obj = Map::new();
+        let l_obj = out.get(ch_key).and_then(Value::as_object).unwrap_or(&empty_obj);
 
         let mut merged = l_obj.clone();
         for (k, v) in r_obj {
-            merged.insert(k.clone(), v.clone());
+            if !is_forbidden_key(k) {
+                merged.insert(k.clone(), v.clone());
+            }
         }
 
-        // Max monotone des pourcentages par fiche
-        let mut sheets = l_obj
-            .get("sheets")
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
-        if let Some(r_sheets) = r_obj.get("sheets").and_then(Value::as_object) {
-            for (sid, r_pct) in r_sheets {
-                let prev = val_f64(sheets.get(sid));
-                let next = val_f64(Some(r_pct));
-                sheets.insert(sid.clone(), json!(prev.max(next).round().max(0.0) as u64));
+        // Max monotone des pourcentages par fiche (borné à 100)
+        let mut sheets = Map::new();
+        for src in [l_obj.get("sheets"), r_obj.get("sheets")].into_iter().flatten() {
+            if let Some(s_obj) = src.as_object() {
+                for (sid, r_pct) in s_obj {
+                    if is_forbidden_key(sid) {
+                        continue;
+                    }
+                    let prev = val_f64(sheets.get(sid));
+                    let next = val_f64(Some(r_pct));
+                    let clamped = (prev.max(next).round().clamp(0.0, 100.0)) as u64;
+                    sheets.insert(sid.clone(), json!(clamped));
+                }
             }
         }
         merged.insert("sheets".to_string(), Value::Object(sheets));
 
         // Union ensembliste des blancs révélés (supporte format bool-map {id: true} ET tableau [id])
-        let mut blanks = l_obj
-            .get("blanks")
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
+        let mut blanks = Map::new();
+        if let Some(lb) = l_obj.get("blanks").and_then(Value::as_object) {
+            for (k, v) in lb {
+                if !is_forbidden_key(k) {
+                    blanks.insert(k.clone(), v.clone());
+                }
+            }
+        }
         if let Some(r_blanks) = r_obj.get("blanks").and_then(Value::as_object) {
             for (sid, r_val) in r_blanks {
+                if is_forbidden_key(sid) {
+                    continue;
+                }
                 if r_val.is_array() || blanks.get(sid).map(Value::is_array).unwrap_or(false) {
                     let union = merge_string_sets(blanks.get(sid), Some(r_val));
                     blanks.insert(sid.clone(), union);
@@ -543,6 +622,9 @@ fn merge_revision(local: &Map<String, Value>, remote: &Map<String, Value>) -> Va
             .unwrap_or_default();
         if let Some(r_signals) = r_obj.get("signals").and_then(Value::as_object) {
             for (sid, r_sig) in r_signals {
+                if is_forbidden_key(sid) {
+                    continue;
+                }
                 let merged_sig = crate::pedagogy::merge_signals_value(signals.get(sid), Some(r_sig));
                 signals.insert(sid.clone(), merged_sig);
             }
@@ -559,73 +641,115 @@ fn merge_revision(local: &Map<String, Value>, remote: &Map<String, Value>) -> Va
     Value::Object(out)
 }
 
-fn merge_quiz(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value {
-    let mut out = local.clone();
-    for (ch_key, r_val) in remote {
-        let Some(r_obj) = r_val.as_object() else { continue };
-        let Some(l_obj) = out.get(ch_key).and_then(Value::as_object) else {
-            out.insert(ch_key.clone(), r_val.clone());
-            continue;
-        };
-
-        let mut merged = l_obj.clone();
-        for (k, v) in r_obj {
+fn merge_quiz_chapter(l_obj: &Map<String, Value>, r_obj: &Map<String, Value>) -> Value {
+    let mut merged = l_obj.clone();
+    for (k, v) in r_obj {
+        if !is_forbidden_key(k) {
             merged.insert(k.clone(), v.clone());
         }
+    }
 
-        // Union dédupliquée & triée chronologiquement de l'historique des tentatives
-        let mut dedup: Map<String, Value> = Map::new();
-        for src in [l_obj.get("history"), r_obj.get("history")].into_iter().flatten() {
-            if let Some(arr) = src.as_array() {
-                for item in arr {
-                    if let Some(h) = item.as_object() {
-                        let qid = h.get("quizId").and_then(Value::as_str).unwrap_or("q");
-                        let at = val_u64(h.get("at"));
-                        let pct = val_u64(h.get("pct"));
-                        dedup.insert(format!("{qid}-{at}-{pct}"), item.clone());
-                    }
+    // Union dédupliquée & triée chronologiquement de l'historique des tentatives (cap 20)
+    let mut seen = BTreeSet::new();
+    let mut history: Vec<Value> = Vec::new();
+    for src in [l_obj.get("history"), r_obj.get("history")].into_iter().flatten() {
+        if let Some(arr) = src.as_array() {
+            for item in arr {
+                let Some(clean) = sanitize_quiz_history_entry(item) else { continue };
+                let qid = clean
+                    .get("quizId")
+                    .or_else(|| clean.get("quiz"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                let at = val_u64(clean.get("at"));
+                let score = val_u64(clean.get("score"));
+                let total = val_u64(clean.get("total"));
+                let pct = val_u64(clean.get("pct"));
+                let key = format!("{qid}:{at}:{score}:{total}:{pct}");
+                if seen.insert(key) {
+                    history.push(clean);
                 }
             }
         }
-        let mut history: Vec<Value> = dedup.into_values().collect();
-        history.sort_by_key(|h| val_u64(h.get("at")));
+    }
+    history.sort_by_key(|h| val_u64(h.get("at")));
+    if history.len() > 20 {
+        history.drain(0..history.len() - 20);
+    }
 
-        let answered_pct = val_u64(l_obj.get("answeredPct")).max(val_u64(r_obj.get("answeredPct")));
-        let is_submitted = val_bool(l_obj.get("isSubmitted"))
-            || val_bool(r_obj.get("isSubmitted"))
-            || !history.is_empty();
-        let last_at = val_u64(l_obj.get("lastActiveAt")).max(val_u64(r_obj.get("lastActiveAt")));
+    let answered_pct = val_u64(l_obj.get("answeredPct"))
+        .max(val_u64(r_obj.get("answeredPct")))
+        .min(100);
+    let is_submitted = val_bool(l_obj.get("isSubmitted"))
+        || val_bool(r_obj.get("isSubmitted"))
+        || !history.is_empty();
+    let last_at = val_u64(l_obj.get("lastActiveAt")).max(val_u64(r_obj.get("lastActiveAt")));
 
-        // Tentative en cours (reprise) : la plus récente l'emporte, et elle disparaît dès
-        // qu'une tentative terminée (historique) lui est postérieure.
-        let last_hist_at = history.iter().map(|h| val_u64(h.get("at"))).max().unwrap_or(0);
-        let attempt = [l_obj.get("attempt"), r_obj.get("attempt")]
-            .into_iter()
-            .flatten()
-            .filter(|a| a.is_object())
-            .max_by_key(|a| val_u64(a.get("at")))
-            .filter(|a| val_u64(a.get("at")) > last_hist_at)
-            .cloned();
-        match attempt {
-            Some(a) => {
-                merged.insert("attempt".to_string(), a);
-            }
-            None => {
-                merged.remove("attempt");
-            }
+    // Tentative en cours (reprise) : la plus récente l'emporte, et elle disparaît dès
+    // qu'une tentative terminée (historique) lui est postérieure.
+    let last_hist_at = history.iter().map(|h| val_u64(h.get("at"))).max().unwrap_or(0);
+    let attempt = [l_obj.get("attempt"), r_obj.get("attempt")]
+        .into_iter()
+        .flatten()
+        .filter(|a| a.is_object())
+        .max_by_key(|a| val_u64(a.get("at")))
+        .filter(|a| val_u64(a.get("at")) > last_hist_at)
+        .cloned();
+    match attempt {
+        Some(a) => {
+            merged.insert("attempt".to_string(), a);
         }
+        None => {
+            merged.remove("attempt");
+        }
+    }
 
-        merged.insert("history".to_string(), Value::Array(history));
-        for field in ["okIds", "koIds"] {
-            if let Some(v) = merge_id_set_maps(l_obj.get(field), r_obj.get(field)) {
+    merged.insert("history".to_string(), Value::Array(history));
+    for field in ["okIds", "koIds"] {
+        match merge_id_set_maps(l_obj.get(field), r_obj.get(field)) {
+            Some(v) => {
                 merged.insert(field.to_string(), v);
             }
+            None => {
+                merged.remove(field);
+            }
         }
-        merged.insert("answeredPct".to_string(), json!(answered_pct));
-        merged.insert("isSubmitted".to_string(), json!(is_submitted));
-        merged.insert("lastActiveAt".to_string(), json!(last_at));
+    }
+    merged.insert("answeredPct".to_string(), json!(answered_pct));
+    merged.insert("isSubmitted".to_string(), json!(is_submitted));
+    merged.insert("lastActiveAt".to_string(), json!(last_at));
+    Value::Object(merged)
+}
 
-        out.insert(ch_key.clone(), Value::Object(merged));
+fn merge_quiz(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value {
+    let mut out = Map::new();
+    let empty = Map::new();
+    let mut keys: BTreeSet<&String> = BTreeSet::new();
+    for k in local.keys() {
+        if !is_forbidden_key(k) {
+            keys.insert(k);
+        }
+    }
+    for k in remote.keys() {
+        if !is_forbidden_key(k) {
+            keys.insert(k);
+        }
+    }
+    for ch_key in keys {
+        let l_obj = local.get(ch_key).and_then(Value::as_object);
+        let r_obj = remote.get(ch_key).and_then(Value::as_object);
+        match (l_obj, r_obj) {
+            (Some(l), Some(r)) => {
+                out.insert(ch_key.clone(), merge_quiz_chapter(l, r));
+            }
+            (Some(l), None) => {
+                out.insert(ch_key.clone(), merge_quiz_chapter(l, &empty));
+            }
+            (None, Some(r)) => {
+                out.insert(ch_key.clone(), merge_quiz_chapter(&empty, r));
+            }
+            (None, None) => {}
+        }
     }
     Value::Object(out)
 }
@@ -773,6 +897,443 @@ fn merge_core(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value 
     Value::Object(out)
 }
 
+fn merge_profile(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value {
+    let mut out = Map::new();
+    for (k, v) in local {
+        if !is_forbidden_key(k) {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    for (k, v) in remote {
+        if !is_forbidden_key(k) {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    for (field, max_len) in [
+        ("firstName", 60usize),
+        ("lastName", 60),
+        ("school", 100),
+        ("phone", 40),
+        ("authProvider", 20),
+        ("classId", 60),
+    ] {
+        let r_str = remote.get(field).and_then(Value::as_str).map(|s| sanitize_str(s, max_len));
+        let l_str = local.get(field).and_then(Value::as_str).map(|s| sanitize_str(s, max_len));
+        let chosen = match (r_str, l_str) {
+            (Some(r), Some(l)) => {
+                if !r.is_empty() {
+                    Some(r)
+                } else {
+                    Some(l)
+                }
+            }
+            (Some(r), None) => Some(r),
+            (None, Some(l)) => Some(l),
+            (None, None) => None,
+        };
+        if let Some(val) = chosen {
+            if field != "classId" || !val.is_empty() {
+                out.insert(field.to_string(), json!(val));
+            }
+        }
+    }
+    Value::Object(out)
+}
+
+pub fn is_override_tombstone(v: &Value) -> bool {
+    v.get("deleted").and_then(Value::as_bool) == Some(true)
+}
+
+pub fn merge_overrides_with_ttl(
+    local: &Value,
+    remote: &Value,
+    now_ms: u64,
+    prune_tombstones: bool,
+) -> Value {
+    let mut out = Map::new();
+    if let Some(l) = local.as_object() {
+        for (k, v) in l {
+            if !is_forbidden_key(k) && v.is_object() {
+                out.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    if let Some(r) = remote.as_object() {
+        for (k, rv) in r {
+            if is_forbidden_key(k) || !rv.is_object() {
+                continue;
+            }
+            let take_remote = match out.get(k) {
+                None => true,
+                Some(lv) => {
+                    let ls = val_u64(lv.get("publishedAt"));
+                    let rs = val_u64(rv.get("publishedAt"));
+                    if rs != ls {
+                        rs > ls
+                    } else if is_override_tombstone(rv) != is_override_tombstone(lv) {
+                        is_override_tombstone(rv)
+                    } else {
+                        rv.to_string() > lv.to_string()
+                    }
+                }
+            };
+            if take_remote {
+                out.insert(k.clone(), rv.clone());
+            }
+        }
+    }
+    if prune_tombstones {
+        out.retain(|_, v| {
+            if !is_override_tombstone(v) {
+                return true;
+            }
+            let stamp = val_u64(v.get("publishedAt"));
+            now_ms.saturating_sub(stamp) <= OVERRIDE_TOMBSTONE_TTL_MS
+        });
+    }
+    Value::Object(out)
+}
+
+/// Opération `merge-overrides` : fusion CRDT par chemin + tombstones 30j des publications Studio.
+pub fn op_merge_overrides(req: &Value) -> Value {
+    let local = req.get("local").unwrap_or(&Value::Null);
+    let remote = req.get("remote").unwrap_or(&Value::Null);
+    let now_ms = val_u64(req.get("now"));
+    let prune = req
+        .get("pruneTombstones")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    let merged = merge_overrides_with_ttl(local, remote, now_ms, prune);
+    json!({
+        "ok": true,
+        "engine": "json",
+        "merged": merged,
+    })
+}
+
+/// Construit le résumé compact d'un élève pour le tableau de bord Admin (100 % Rust).
+pub fn summarize_student_record(student_id: &str, record: &Value) -> Value {
+    let profile = record.get("profile").and_then(Value::as_object);
+    let rev = record.get("progress-revision").and_then(Value::as_object);
+    let quiz = record.get("progress-quiz").and_then(Value::as_object);
+    let exos = record.get("progress-exercises").and_then(Value::as_object);
+    let core = record.get("progress-core").and_then(Value::as_object);
+
+    let mut chap_keys: BTreeSet<&String> = BTreeSet::new();
+    for m in [rev, quiz, exos].into_iter().flatten() {
+        for k in m.keys() {
+            if !is_forbidden_key(k) {
+                chap_keys.insert(k);
+            }
+        }
+    }
+
+    let mut blanks_count: u64 = 0;
+    let mut quiz_attempts: u64 = 0;
+    let mut exercises_done: u64 = 0;
+    let mut last_active_at: u64 = val_u64(record.get("updatedAt"));
+    let mut chapters: Vec<Value> = Vec::new();
+
+    for k in chap_keys {
+        let Some((class_id, chapter_id)) = k.split_once("::") else { continue };
+        let r = rev.and_then(|m| m.get(k)).and_then(Value::as_object);
+        let q = quiz.and_then(|m| m.get(k)).and_then(Value::as_object);
+        let e = exos.and_then(|m| m.get(k)).and_then(Value::as_object);
+
+        let rev_pct = r
+            .and_then(|m| m.get("sheets"))
+            .and_then(Value::as_object)
+            .and_then(|s| s.values().map(|n| val_u64(Some(n)).min(100)).max())
+            .unwrap_or(0);
+        let blanks = r
+            .and_then(|m| m.get("blanks"))
+            .and_then(Value::as_object)
+            .map(|b| b.len() as u64)
+            .unwrap_or(0);
+        let hist = q
+            .and_then(|m| m.get("history"))
+            .and_then(Value::as_array);
+        let hist_len = hist.map(|a| a.len() as u64).unwrap_or(0);
+        let q_best = hist.and_then(|a| {
+            if a.is_empty() {
+                None
+            } else {
+                a.iter().map(|h| val_u64(h.get("pct")).min(100)).max()
+            }
+        });
+        let q_ans = q.map(|m| val_u64(m.get("answeredPct")).min(100)).unwrap_or(0);
+        let ex_done = e
+            .and_then(|m| m.get("exercises"))
+            .and_then(Value::as_object)
+            .map(|m| {
+                m.values()
+                    .filter(|v| v.get("evaluated").and_then(Value::as_str).is_some())
+                    .count() as u64
+            })
+            .unwrap_or(0);
+
+        blanks_count += blanks;
+        quiz_attempts += hist_len;
+        exercises_done += ex_done;
+        let r_at = r.map(|m| val_u64(m.get("lastActiveAt"))).unwrap_or(0);
+        let q_at = q.map(|m| val_u64(m.get("lastActiveAt"))).unwrap_or(0);
+        let e_at = e.map(|m| val_u64(m.get("lastActiveAt"))).unwrap_or(0);
+        last_active_at = last_active_at.max(r_at).max(q_at).max(e_at);
+
+        let sticky = core
+            .and_then(|c| c.get("sticky"))
+            .and_then(|s| s.get(k))
+            .and_then(Value::as_object);
+        let sticky_quiz = sticky.map(|s| val_bool(s.get("quiz"))).unwrap_or(false);
+        let sticky_ex = sticky.map(|s| val_bool(s.get("exercises"))).unwrap_or(false);
+
+        chapters.push(json!({
+            "key": k,
+            "classId": class_id,
+            "chapterId": chapter_id,
+            "revPct": rev_pct,
+            "blanks": blanks,
+            "quizBest": q_best,
+            "quizAttempts": hist_len,
+            "quizAnsweredPct": q_ans,
+            "exercisesDone": ex_done,
+            "stickyQuiz": sticky_quiz,
+            "stickyExercises": sticky_ex,
+        }));
+    }
+    chapters.truncate(40);
+
+    let cadre_mastered: u64 = core
+        .and_then(|c| c.get("masteredSkills"))
+        .and_then(Value::as_object)
+        .map(|m| {
+            m.values()
+                .filter_map(Value::as_array)
+                .map(|a| a.len() as u64)
+                .sum()
+        })
+        .unwrap_or(0);
+
+    let fn_s = profile
+        .and_then(|p| p.get("firstName"))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 60))
+        .unwrap_or_default();
+    let ln_s = profile
+        .and_then(|p| p.get("lastName"))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 60))
+        .unwrap_or_default();
+    let mut full_name = format!("{fn_s} {ln_s}").trim().to_string();
+    if full_name.is_empty() {
+        full_name = record
+            .get("displayName")
+            .or_else(|| profile.and_then(|p| p.get("displayName")))
+            .and_then(Value::as_str)
+            .map(|s| sanitize_str(s, 100))
+            .unwrap_or_default();
+    }
+    let email = record
+        .get("email")
+        .or_else(|| profile.and_then(|p| p.get("email")))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 160))
+        .unwrap_or_default();
+    let phone = record
+        .get("phone")
+        .or_else(|| profile.and_then(|p| p.get("phone")))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 40))
+        .unwrap_or_default();
+    let photo_url = record
+        .get("photoURL")
+        .or_else(|| profile.and_then(|p| p.get("photoURL")))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 512))
+        .unwrap_or_default();
+    let auth_provider = if !phone.is_empty() {
+        "phone"
+    } else if !email.is_empty() {
+        "google"
+    } else {
+        "local"
+    };
+    let name = if !full_name.is_empty() {
+        full_name
+    } else if !phone.is_empty() {
+        phone.clone()
+    } else if !email.is_empty() {
+        email.split('@').next().unwrap_or("Élève").to_string()
+    } else {
+        let tail: String = student_id
+            .chars()
+            .rev()
+            .take(5)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        format!("Élève {tail}")
+    };
+    let class_id = profile
+        .and_then(|p| p.get("classId"))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 60))
+        .unwrap_or_default();
+    let school = profile
+        .and_then(|p| p.get("school"))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 100))
+        .unwrap_or_default();
+
+    json!({
+        "studentId": student_id,
+        "name": name,
+        "email": email,
+        "phone": phone,
+        "photoURL": photo_url,
+        "authProvider": auth_provider,
+        "classId": class_id,
+        "school": school,
+        "chaptersCount": chapters.len(),
+        "blanksCount": blanks_count,
+        "quizAttempts": quiz_attempts,
+        "exercisesDone": exercises_done,
+        "cadreMastered": cadre_mastered,
+        "lastActiveAt": last_active_at,
+        "chapters": chapters,
+    })
+}
+
+/// Extrait le capteur temps réel d'un élève sur un chapitre piloté (100 % Rust).
+pub fn extract_chapter_sensor_slice(
+    student_id: &str,
+    rec: &Value,
+    class_id: &str,
+    chapter_id: &str,
+) -> Value {
+    let key = format!("{class_id}::{chapter_id}");
+    let profile = rec.get("profile").and_then(Value::as_object);
+    let r = rec
+        .get("progress-revision")
+        .and_then(|m| m.get(&key))
+        .and_then(Value::as_object);
+    let q = rec
+        .get("progress-quiz")
+        .and_then(|m| m.get(&key))
+        .and_then(Value::as_object);
+    let e = rec
+        .get("progress-exercises")
+        .and_then(|m| m.get(&key))
+        .and_then(Value::as_object);
+
+    let rev_pct = r
+        .and_then(|m| m.get("sheets"))
+        .and_then(Value::as_object)
+        .and_then(|s| s.values().map(|n| val_u64(Some(n)).min(100)).max())
+        .unwrap_or(0);
+    let hist = q.and_then(|m| m.get("history")).and_then(Value::as_array);
+    let quiz_attempts = hist.map(|a| a.len() as u64).unwrap_or(0);
+    let quiz_best = hist.and_then(|a| {
+        if a.is_empty() {
+            None
+        } else {
+            a.iter().map(|h| val_u64(h.get("pct")).min(100)).max()
+        }
+    });
+    let quiz_answered_pct = q.map(|m| val_u64(m.get("answeredPct")).min(100)).unwrap_or(0);
+    let ex_obj = e
+        .and_then(|m| m.get("exercises"))
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    let exercises_done = ex_obj
+        .values()
+        .filter(|v| v.get("evaluated").and_then(Value::as_str).is_some())
+        .count() as u64;
+
+    let r_at = r.map(|m| val_u64(m.get("lastActiveAt"))).unwrap_or(0);
+    let q_at = q.map(|m| val_u64(m.get("lastActiveAt"))).unwrap_or(0);
+    let e_at = e.map(|m| val_u64(m.get("lastActiveAt"))).unwrap_or(0);
+    let chapter_last_active = r_at.max(q_at).max(e_at);
+    let has_chapter_progress = r.is_some() || q.is_some() || e.is_some();
+    let last_active_at = if chapter_last_active > 0 {
+        chapter_last_active
+    } else if has_chapter_progress {
+        val_u64(rec.get("updatedAt"))
+    } else {
+        0
+    };
+
+    let fn_s = profile
+        .and_then(|p| p.get("firstName"))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 60))
+        .unwrap_or_default();
+    let ln_s = profile
+        .and_then(|p| p.get("lastName"))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 60))
+        .unwrap_or_default();
+    let mut full_name = format!("{fn_s} {ln_s}").trim().to_string();
+    if full_name.is_empty() {
+        full_name = rec
+            .get("displayName")
+            .and_then(Value::as_str)
+            .map(|s| sanitize_str(s, 100))
+            .unwrap_or_default();
+    }
+    let phone = rec
+        .get("phone")
+        .or_else(|| profile.and_then(|p| p.get("phone")))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 40))
+        .unwrap_or_default();
+    let email = rec
+        .get("email")
+        .or_else(|| profile.and_then(|p| p.get("email")))
+        .and_then(Value::as_str)
+        .map(|s| sanitize_str(s, 160))
+        .unwrap_or_default();
+    if full_name.is_empty() {
+        full_name = if !phone.is_empty() {
+            phone.clone()
+        } else if !email.is_empty() {
+            email.clone()
+        } else {
+            sanitize_str(student_id, 80)
+        };
+    }
+    let auth_provider = rec
+        .get("authProvider")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| {
+            if !phone.is_empty() {
+                "phone"
+            } else if !email.is_empty() {
+                "google"
+            } else {
+                "local"
+            }
+        });
+
+    json!({
+        "studentId": student_id,
+        "name": full_name,
+        "phone": phone,
+        "email": email,
+        "authProvider": auth_provider,
+        "revPct": rev_pct,
+        "quizBest": quiz_best,
+        "quizAttempts": quiz_attempts,
+        "quizAnsweredPct": quiz_answered_pct,
+        "exercises": Value::Object(ex_obj),
+        "exercisesDone": exercises_done,
+        "lastActiveAt": last_active_at,
+    })
+}
+
 /// Opération `merge-progress` : fusion CRDT sans perte d'un namespace élève.
 pub fn op_merge_progress(req: &Value) -> Value {
     let ns = req.get("namespace").and_then(Value::as_str).unwrap_or("");
@@ -792,6 +1353,7 @@ pub fn op_merge_progress(req: &Value) -> Value {
         "progress-quiz" => merge_quiz(&local_map, &remote_map),
         "progress-exercises" => merge_exercises(&local_map, &remote_map),
         "progress-core" => merge_core(&local_map, &remote_map),
+        "profile" => merge_profile(&local_map, &remote_map),
         _ => {
             return json!({
                 "ok": false,

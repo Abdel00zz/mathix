@@ -33,6 +33,7 @@
 | 16 | Relire au moins trois fois : langue, didactique, cohérence | Trois relectures obligatoires avec leurs grilles | 16.1 |
 | 17 | Un linter plus pédagogique | `lint_express.mjs` v2 : notations, paragraphes, puces, double relu, lexique | 16.2 |
 | 18 | Introduction principale et introductions de section en bloc `intro`, pas en paragraphe | Type `intro` obligatoire pour ouvrir la fiche (section sans titre) et chaque section ; plus de `text` sans titre | 4, 13.1 |
+| 19 | Titres de section bilingues FR / AR (traduction arabe affichée de l'autre côté) | Champ facultatif `titleAr` sur chaque section (et `header`) : rendu côte à côte (français à gauche, arabe `dir="rtl"` à droite), avec isolation LTR des formules LaTeX inline | 4, 13.6 |
 
 ---
 
@@ -321,9 +322,9 @@ Un objet racine contient `header`, `lexique` (facultatif, § 13) et `sections`, 
 
 | Élément | Champs | Règle |
 |:--------|:-------|:------|
-| En-tête | `title`, `subtitle`, `context` | « Chapitre · Révision Express », objectif de révision, niveau |
+| En-tête | `title`, `titleAr` *(facultatif)*, `subtitle`, `context` | « Chapitre · Révision Express », titre arabe du chapitre, objectif de révision, niveau |
 | Introduction principale | `sections[0]` : `id`, `category`, `"title": ""`, `blocks` | Une seule section **sans titre**, en tête, qui ne contient qu'un bloc `type: "intro"` (§ 13.1) |
-| Section | `id`, `category`, `title`, `blocks` | `category` vaut toujours `"course"` |
+| Section | `id`, `category`, `title`, `titleAr` *(facultatif)*, `blocks` | `category` vaut toujours `"course"` ; `titleAr` affiche la traduction arabe en vis-à-vis à droite (§ 13.6) |
 | Introduction de section | `type`, `content` | `type: "intro"`, **premier bloc** de la section, sans `title`, sans `media`, sans `\blank{}` |
 | Résultat | `uid`, `type`, `title`, `content` | `type: "text"`, titre interrogatif, contenu à compléter |
 | Usages | `type`, `content` | `type: "cela_permet_de"`, tableau de phrases, **seulement après une proposition** |
@@ -342,6 +343,7 @@ Ne rien écrire de ce qui suit : c'est généré.
 - Pour `cela_permet_de` : le badge « Cela permet de : » et de petites puces bleues.
 - Pour `application` : le badge « Exercice d'application », les étoiles de difficulté, la séparation énoncé / correction.
 - Les marqueurs de listes, le passage en une colonne sur téléphone, la traduction des boutons en arabe.
+- Pour chaque section pourvue d'un champ `titleAr` : l'alignement bilingue automatique en vis-à-vis (lettre + titre français à gauche, traduction arabe `dir="rtl"` à droite) et l'isolation LTR des formules LaTeX inline dans le titre arabe.
 
 Ne **jamais** ajouter `collapsed`, `expanded`, `showButton`, `answer`, `question`, ni HTML. Ne créer ni type, ni composant, ni propriété de configuration.
 
@@ -353,6 +355,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
 {
   "header": {
     "title": "Suites géométriques · Révision Express",
+    "titleAr": "المتتاليات الهندسية",
     "subtitle": "Reconnaître une suite géométrique, exprimer son terme général et l'utiliser",
     "context": "2BAC PC / SVT · Fiche de révision"
   },
@@ -394,6 +397,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
       "id": "sg-express-definition",
       "category": "course",
       "title": "Comment reconnaître une suite géométrique ?",
+      "titleAr": "كيف نتعرّف على متتالية هندسية؟",
       "blocks": [
         {
           "type": "intro",
@@ -417,6 +421,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
       "id": "sg-express-terme-general",
       "category": "course",
       "title": "Comment calculer un terme d'une suite géométrique ?",
+      "titleAr": "كيف نحسب حدّاً من حدود متتالية هندسية؟",
       "blocks": [
         {
           "type": "intro",
@@ -1175,6 +1180,7 @@ Le détecteur ne comprend pas le contexte. Il faut donc que chaque `term` et cha
 | **Une expression figée où le sens change** | Variante `réciproque` pour *Fonction réciproque* | « La **réciproque** est fausse » (العكس) traduit par الدالة العكسية | Retirer la variante |
 | **Deux sens dans une seule entrée** | *Admet* = « يقبل ؛ نقبل أن » | Deux traductions mêlées à chaque occurrence | Deux entrées : *Admet* = تقبل ; *On admet que* = نقبل أن |
 | **Une traduction mot à mot** | *Terme dominant* = الحد المهيمن | Expression inconnue des élèves, et hors programme | *Terme de plus haut degré* = الحد الأعلى درجة |
+| **Un calque phonétique inutile** | *Logarithme* = اللوغاريتم, *Népérien* = النيبيري | Aucune aide réelle à la compréhension | Ne pas inclure ; réserver le lexique aux vrais obstacles FR → AR (*admet*, *transforme*, *différence*, *simplifier*, *quotient*, *produit*…) |
 
 Autres cas réels corrigés : variante `indépendants` (« tirs **indépendants** » traduit par حدثان مستقلان), *Comme* (« admet l'axe **comme** asymptote » traduit par بما أن), *Remise* (une entrée pour deux idées opposées : *Avec remise* = بإحلال, *Sans remise* = بدون إحلال), variante `concave` pour *Concavité* (un adjectif traduit par un nom).
 
@@ -1273,6 +1279,33 @@ L'étape 6 se fait avec la liste des occurrences : pour chaque entrée, chaque e
 ```
 
 Remarquer ce qui **n'y est pas** : pas de variante `continue` (réponse d'un trou), pas de variante `ainsi` pour *Donc* (« ainsi que »), pas d'entrée *Soit* ni *Comme*.
+
+### 13.8 Traduction arabe des titres de section (`titleAr`) **[v3]**
+
+Chaque section titrée peut porter un champ facultatif **`titleAr`** (ainsi que `header.titleAr` pour le titre du chapitre). Lorsque `titleAr` est renseigné, le moteur de rendu affiche automatiquement un bandeau de titre compact et bilingue :
+
+- **À gauche** (`dir="ltr"`) : la lettre de section générée (`A.`, `B.`, `C.`…) suivie du titre français `title`.
+- **De l'autre côté, à droite** (`dir="rtl" lang="ar"`) : la traduction arabe `titleAr`, alignée sur le bord droit. Sur écran étroit (mobile), si les deux titres ne tiennent pas sur une seule ligne, la traduction arabe passe proprement sur une seconde ligne alignée à droite.
+- **Formules mathématiques inline** : les notations LaTeX (`$\\ln$`, `$e$`, `$\\mathbb{R}$`, `$f(x)$`…) s'écrivent directement dans `titleAr` entre `$...$` avec échappement JSON standard (`\\\\`). Le CSS isole automatiquement chaque formule KaTeX en direction LTR (`direction: ltr; unicode-bidi: isolate;`) pour éviter toute inversion des symboles.
+
+**Règles de rédaction pour `titleAr` :**
+
+1. **Terminologie officielle du programme marocain** (manuels arabophones de 2BAC Sciences) : préférer *مجموعة التعريف* (domaine de définition), *الخاصيات الجبرية* (propriétés algébriques), *النهايات الاعتيادية* (limites usuelles / fondamentales), *القراءة المبيانية* (lecture graphique), *المشتقات والدوال الأصلية* (dérivées et primitives).
+2. **Concision et symétrie visuelle** : viser un titre arabe de longueur comparable au titre français afin que les deux côtés tiennent idéalement sur une même ligne sur ordinateur.
+3. **Aucune numérotation manuelle** dans `titleAr` (pas de `أ.`, `1.`, `I-`) : la lettre est portée côté français uniquement.
+4. **Ne jamais ajouter de `titleAr` sur la section d'introduction principale** (`sections[0]` dont `"title": ""`), puisqu'elle ne possède pas d'en-tête de section.
+
+**Exemple de référence — Chapitre *Fonctions logarithmes* (2BAC Sc. Exp.) :**
+
+| `id` | `title` (français) | `titleAr` (arabe) |
+|:-----|:-------------------|:------------------|
+| `header` | `Fonctions logarithmes` | `الدوال اللوغاريتمية` |
+| `definition_et_domaine` | `Définition et domaine du logarithme népérien` | `تعريف الدالة اللوغاريتمية النيبيرية ومجموعة تعريفها` |
+| `proprietes_algebriques` | `Propriétés algébriques de $\\ln$` | `الخاصيات الجبرية للدالة $\\ln$` |
+| `limites_et_croissance` | `Limites et croissance comparée` | `النهايات الاعتيادية ومقارنة النمو` |
+| `nombre_e_et_courbe` | `Nombre $e$ et lecture graphique de $\\ln$` | `العدد $e$ والقراءة المبيانية للدالة $\\ln$` |
+| `derivees_et_primitives` | `Dérivées et primitives avec logarithme` | `المشتقات والدوال الأصلية للدالة اللوغاريتمية` |
+| `autres_logarithmes` | `Autres fonctions logarithmes` | `دوال لوغاريتمية أخرى` |
 
 ---
 

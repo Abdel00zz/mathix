@@ -456,7 +456,11 @@ impl App {
         let raw_hash = req["hash"].as_str().unwrap_or("");
         self.navigate_to(raw_hash, &mut effs, false);
         effs.push(json!({ "type": "hide-splash" }));
-        json!({ "ok": true, "effects": effs })
+        json!({
+            "ok": true,
+            "macros": math_html::katex_macros_json(),
+            "effects": effs
+        })
     }
 
     pub(crate) fn op_hashchange(&mut self, req: &Value) -> Value {
@@ -1126,7 +1130,7 @@ impl App {
                     }
                     if self.quiz_state.time_left == 0 {
                         let ok = self.quiz_state.evaluate_current();
-                        effs.push(json!({ "type": "sound", "name": if ok { "ok" } else { "ko" } }));
+                        effs.push(json!({ "type": "sound", "name": if ok { "ok" } else { "timeout" } }));
                         self.record_quiz_step_progress(&mut effs);
                         self.render_current_route(&mut effs, "none");
                     } else {
@@ -1136,6 +1140,9 @@ impl App {
                         effs.push(json!({ "type": "patch", "selector": "#quiz-timer-val", "html": format!("<span>{tm}</span>") }));
                         effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-warn", "on": tl <= 20 && tl > 10 }));
                         effs.push(json!({ "type": "set-class", "selector": "#quiz-timer", "class": "is-low", "on": tl <= 10 }));
+                        if tl <= 5 {
+                            effs.push(json!({ "type": "sound", "name": "tick" }));
+                        }
                     }
                 }
             }
@@ -1144,12 +1151,17 @@ impl App {
                     self.exo_state.elapsed_sec += 1;
                 }
             }
-            Route::ExamDetail { .. }
+            Route::ExamDetail { path, .. }
                 if !self.exo_state.timer_paused => {
                     self.exo_state.elapsed_sec += 1;
-                    let tm = crate::html::fmt_time(self.exo_state.elapsed_sec);
-                    effs.push(json!({ "type": "patch", "selector": "#tm", "html": tm }));
-                    effs.push(json!({ "type": "set-style", "selector": "#exo .exo-top-chrono", "prop": "--el", "value": self.exo_state.elapsed_sec }));
+                    let el = self.exo_state.elapsed_sec;
+                    let tm = crate::html::fmt_clock(el);
+                    effs.push(json!({ "type": "patch", "selector": "#tm", "html": format!("<span>{tm}</span>") }));
+                    if let Some(dur_s) = self.get_doc(&path).and_then(|d| d["duration"].as_u64()).filter(|&m| m > 0).map(|m| m * 60) {
+                        effs.push(json!({ "type": "set-class", "selector": "#exam-timer", "class": "is-warn", "on": el * 4 >= dur_s * 3 && el * 10 < dur_s * 9 }));
+                        effs.push(json!({ "type": "set-class", "selector": "#exam-timer", "class": "is-low", "on": el * 10 >= dur_s * 9 && el < dur_s }));
+                        effs.push(json!({ "type": "set-class", "selector": "#exam-timer", "class": "is-out", "on": el >= dur_s }));
+                    }
                 }
             _ => {}
         }

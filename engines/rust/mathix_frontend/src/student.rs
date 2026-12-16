@@ -1331,6 +1331,7 @@ impl App {
                     &self.orient_state,
                     idx_doc.as_ref(),
                     cls_doc.as_ref(),
+                    self.store.is_ar(),
                 );
                 effs.push(json!({ "type": "patch", "selector": "#orient-list", "html": html, "animate": true }));
                 effs.push(json!({ "type": "sound", "name": "tap" }));
@@ -2298,7 +2299,7 @@ impl App {
                 if !self.quiz_state.submitted
                     && let Some(idx) = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()) {
                         self.quiz_state.selected_choice = Some(idx);
-                        effs.push(json!({ "type": "sound", "name": "tap" }));
+                        effs.push(json!({ "type": "sound", "name": "pick" }));
                         self.render_current_route(&mut effs, "none");
                     }
             }
@@ -2316,8 +2317,10 @@ impl App {
                     let len = self.quiz_state.order_items.len();
                     if dir < 0 && pos > 0 && pos < len {
                         self.quiz_state.order_items.swap(pos, pos - 1);
+                        effs.push(json!({ "type": "sound", "name": "pick" }));
                     } else if dir > 0 && pos + 1 < len {
                         self.quiz_state.order_items.swap(pos, pos + 1);
+                        effs.push(json!({ "type": "sound", "name": "pick" }));
                     }
                     self.render_current_route(&mut effs, "none");
                 }
@@ -2332,15 +2335,18 @@ impl App {
             }
             Action::QuizPrev => {
                 if self.quiz_state.go_prev() {
-                    effs.push(json!({ "type": "sound", "name": "tap" }));
+                    effs.push(json!({ "type": "sound", "name": "step" }));
                     self.render_current_route(&mut effs, "none");
                 }
             }
             Action::QuizSkip => {
                 if !self.quiz_state.submitted && !self.quiz_state.finished {
                     let done = self.quiz_state.skip_current();
-                    effs.push(json!({ "type": "sound", "name": "tap" }));
                     if done {
+                        let tot = self.quiz_state.questions.len().max(1);
+                        let pct = (self.quiz_state.score * 100) / tot;
+                        let fin_snd = if pct >= 80 { "finish-hi" } else if pct >= 50 { "finish-mid" } else { "finish-low" };
+                        effs.push(json!({ "type": "sound", "name": fin_snd }));
                         effs.push(json!({ "type": "timer", "active": false }));
                         if self.quiz_state.is_concours {
                             let mut ce = self.store.record_concours_attempt(
@@ -2364,6 +2370,8 @@ impl App {
                             );
                             effs.append(&mut qe);
                         }
+                    } else {
+                        effs.push(json!({ "type": "sound", "name": "step" }));
                     }
                     self.render_current_route(&mut effs, "none");
                 }
@@ -2372,6 +2380,10 @@ impl App {
                 if self.quiz_state.submitted && !self.quiz_state.finished {
                     let done = self.quiz_state.advance();
                     if done {
+                        let tot = self.quiz_state.questions.len().max(1);
+                        let pct = (self.quiz_state.score * 100) / tot;
+                        let fin_snd = if pct >= 80 { "finish-hi" } else if pct >= 50 { "finish-mid" } else { "finish-low" };
+                        effs.push(json!({ "type": "sound", "name": fin_snd }));
                         effs.push(json!({ "type": "timer", "active": false }));
                         if self.quiz_state.is_concours {
                             let mut ce = self.store.record_concours_attempt(
@@ -2395,6 +2407,8 @@ impl App {
                             );
                             effs.append(&mut qe);
                         }
+                    } else {
+                        effs.push(json!({ "type": "sound", "name": "step" }));
                     }
                     self.render_current_route(&mut effs, "none");
                 }
@@ -2402,6 +2416,7 @@ impl App {
             Action::QuizHint => {
                 if !self.quiz_state.submitted && !self.quiz_state.finished {
                     self.quiz_state.hint_revealed = true;
+                    effs.push(json!({ "type": "sound", "name": "hint" }));
                     self.render_current_route(&mut effs, "none");
                 }
             }
@@ -2488,11 +2503,14 @@ impl App {
                 } else if shift && (key == "D" || key == "d") {
                     self.toggle_theme(&mut effs);
                 } else if matches!(self.current_route, Route::Quiz { .. } | Route::Concours { .. }) && !self.quiz_state.finished {
+                    let is_bool = self.quiz_state.current_q().is_some_and(|q| crate::views::quiz::QuizState::question_type(q) == "boolean");
                     let pick = match key {
                         "a" | "A" | "1" => Some(0),
                         "b" | "B" | "2" => Some(1),
                         "c" | "C" | "3" => Some(2),
                         "d" | "D" | "4" => Some(3),
+                        "v" | "V" if is_bool => Some(0),
+                        "f" | "F" if is_bool => Some(1),
                         _ => None,
                     };
                     // Une lettre n'a d'effet que si le choix existe (Vrai/Faux : A et B seulement).
@@ -2508,6 +2526,7 @@ impl App {
                     if let Some(i) = pick.filter(|&i| i < n_choices) {
                         if !self.quiz_state.submitted {
                             self.quiz_state.selected_choice = Some(i);
+                            effs.push(json!({ "type": "sound", "name": "pick" }));
                             self.render_current_route(&mut effs, "none");
                         }
                     } else if key == "Enter" {

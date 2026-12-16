@@ -83,6 +83,8 @@ pub struct ClassManifest {
 #[serde(default, rename_all = "camelCase")]
 pub struct RevisionHeader {
     pub title: Option<String>,
+    #[serde(alias = "title_ar")]
+    pub title_ar: Option<String>,
     pub subtitle: Option<String>,
     pub category: Option<String>,
     pub context: Option<String>,
@@ -133,6 +135,8 @@ pub struct RevisionBlock {
 #[serde(default, rename_all = "camelCase")]
 pub struct RevisionSection {
     pub title: Option<String>,
+    #[serde(alias = "title_ar")]
+    pub title_ar: Option<String>,
     pub intro: Option<String>,
     pub blocks: Vec<RevisionBlock>,
 }

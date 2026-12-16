@@ -421,11 +421,18 @@ html.is-theme-vt::view-transition-new(root) {
 
 /* ── Réduction du mouvement ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  :is(dialog, dialog::backdrop, .modal, .sb, .ch, .ch-b, .stp, .si, .btn, .sn, .tab, .pill, .card, .qz-opt, .qz-btn) {
+    transition-duration: 0.01ms !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -137,11 +137,11 @@ export function resolveStaticPath(urlPathname, rootDir = ROOT_DIR) {
     }
   }
 
-  // Fallback /data/... -> /public/data/...
-  if (relPath.startsWith('data/')) {
-    const publicData = path.resolve(rootDir, 'public', relPath);
-    if (isWithinDir(path.join(rootDir, 'public'), publicData) && fs.existsSync(publicData) && fs.statSync(publicData).isFile()) {
-      return publicData;
+  // Fallback /data/... -> /public/data/... et /fiches/... -> /public/fiches/...
+  if (relPath.startsWith('data/') || relPath.startsWith('fiches/')) {
+    const publicFile = path.resolve(rootDir, 'public', relPath);
+    if (isWithinDir(path.join(rootDir, 'public'), publicFile) && fs.existsSync(publicFile) && fs.statSync(publicFile).isFile()) {
+      return publicFile;
     }
   }
 

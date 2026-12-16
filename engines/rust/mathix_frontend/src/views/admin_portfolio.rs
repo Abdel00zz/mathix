@@ -918,7 +918,7 @@ fn render_pf_chapter_detail(ch: &Value) -> String {
     let ex_auto = ch["exercisesAutonomous"].as_u64().unwrap_or(0);
     let counts = [
         (ch["exercisesEasy"].as_u64().unwrap_or(0), "facile", "is-ok"),
-        (ch["exercisesMedium"].as_u64().unwrap_or(0), "correct", "is-mid"),
+        (ch["exercisesMedium"].as_u64().unwrap_or(0), "moyen", "is-mid"),
         (ch["exercisesHard"].as_u64().unwrap_or(0), "difficile", "is-ko"),
     ];
     let ex_value = if ex_done == 0 {
@@ -1875,7 +1875,7 @@ pub fn render_admin_pilot_panel(
               <thead><tr><th>Élève · Activité</th><th>Révision</th><th>Quiz</th><th>{exercise_heading}</th><th title="Moyenne des volets disponibles : cours, quiz et exercices">Progression</th><th>Dossier</th></tr></thead>
               <tbody>{sensor_tbody}</tbody>
             </table></div>
-            <div class="adm-sensor-legend"><span><i class="is-ok">✓</i> Maîtrisé</span><span><i class="is-mid">~</i> Correct</span><span><i class="is-ko">!</i> À revoir</span><span><i class="is-todo">·</i> À faire</span></div>
+            <div class="adm-sensor-legend"><span><i class="is-ok">✓</i> Maîtrisé</span><span><i class="is-mid">~</i> Moyen</span><span><i class="is-ko">!</i> À revoir</span><span><i class="is-todo">·</i> À faire</span></div>
           </section>
         </div>"##,
         act_pcls = data_action(Action::AdminPilotClass),

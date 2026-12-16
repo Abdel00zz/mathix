@@ -42,6 +42,9 @@ if (typeof window !== 'undefined' && !window.__mxFleckLoaded && window.CSS && 'p
 }
 
 let wasm = null;
+let useServerEngine = false;
+let serverSessionId = '';
+let engineQueue = Promise.resolve();
 let MACROS = {};
 let muted = false;
 let timerId = null;
@@ -262,7 +265,6 @@ function syncStudentDialogsLang(isAr) {
           save: 'حفظ',
           closeAria: 'إغلاق الإعدادات',
           closeTitle: 'إغلاق',
-          classAria: 'اختر المستوى الدراسي',
         }
       : {
           title: 'Paramètres',
@@ -306,7 +308,6 @@ function syncStudentDialogsLang(isAr) {
           save: 'Enregistrer',
           closeAria: 'Fermer les paramètres',
           closeTitle: 'Fermer',
-          classAria: 'Choisir une classe',
         };
     for (const el of setDlg.querySelectorAll('[data-set-i18n]')) {
       const k = el.getAttribute('data-set-i18n');
@@ -318,7 +319,7 @@ function syncStudentDialogsLang(isAr) {
       closeBtn.setAttribute('title', dict.closeTitle);
     }
     const clsSel = setDlg.querySelector('#set-class-select');
-    if (clsSel) clsSel.setAttribute('aria-label', dict.classAria);
+    if (clsSel) clsSel.removeAttribute('aria-label');
     const syncBtn = setDlg.querySelector('#btn-cloud-sync');
     if (syncBtn) syncBtn.setAttribute('title', dict.sync);
     const fnInp = setDlg.querySelector('input[name="fn"]');
@@ -354,7 +355,7 @@ function syncStudentDialogsLang(isAr) {
           prompt: 'As-tu réussi cet exercice ?',
           hard: 'Difficile',
           hardSub: 'À revoir',
-          medium: 'Correct',
+          medium: 'Moyen',
           mediumSub: 'En progrès',
           easy: 'Facile',
           easySub: 'Maîtrisé',
@@ -1456,8 +1457,79 @@ function callWasm(payload) {
   }
 }
 
+function buildInitPayload() {
+  return {
+    op: 'init',
+    isAdmin: IS_ADMIN,
+    rootPrefix: ROOT_PREFIX,
+    hash: location.hash,
+    prefersDark: !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
+    viewportWidth: window.innerWidth,
+    tzOffsetMin: -new Date().getTimezoneOffset(),
+    storage: readAllStorage(localStorage),
+    session: readAllStorage(sessionStorage),
+  };
+}
+
+async function detectNativeRustBackend() {
+  if (location.protocol === 'file:') return false;
+  try {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const tid = ac ? setTimeout(() => ac.abort(), 1800) : null;
+    const resp = await fetch(`${ROOT_PREFIX}api/health`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal: ac?.signal,
+    });
+    if (tid) clearTimeout(tid);
+    if (!resp.ok) return false;
+    const data = await resp.json().catch(() => null);
+    return data?.backend === 'rust';
+  } catch {
+    return false;
+  }
+}
+
+async function postServerEngine(payload, allowReinit = true) {
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Mathix-Scope': IS_ADMIN ? 'admin' : 'student',
+  };
+  if (serverSessionId) headers['X-Mathix-Session'] = serverSessionId;
+  if (IS_ADMIN && adminToken) headers.Authorization = `Bearer ${adminToken}`;
+  const resp = await fetch(`${ROOT_PREFIX}api/engine`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers,
+    body: JSON.stringify(payload),
+  });
+  const nextSid = resp.headers.get('X-Mathix-Session');
+  if (nextSid) serverSessionId = nextSid;
+  const data = await resp.json().catch(() => ({ ok: false, effects: [] }));
+  if (data?.sessionId && !serverSessionId) serverSessionId = String(data.sessionId);
+  if (data?.reinit && allowReinit && payload?.op !== 'init') {
+    const initRes = await postServerEngine({ ...buildInitPayload(), now: Date.now() }, false);
+    if (initRes?.macros) MACROS = initRes.macros;
+    return postServerEngine(payload, false);
+  }
+  return data;
+}
+
 function send(payload) {
-  const res = callWasm({ ...payload, now: Date.now() });
+  const body = { ...payload, now: Date.now() };
+  if (useServerEngine) {
+    const job = engineQueue.then(async () => {
+      const res = await postServerEngine(body);
+      if (res?.macros) MACROS = res.macros;
+      if (res && Array.isArray(res.effects)) runEffects(res.effects);
+      return res;
+    });
+    engineQueue = job.catch(() => {});
+    return job;
+  }
+  const res = callWasm(body);
   if (res && Array.isArray(res.effects)) runEffects(res.effects);
   return res;
 }
@@ -2072,34 +2144,76 @@ function playSound(name) {
     if (!Ctx) return;
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    const t = audioCtx.currentTime;
+    const ctx = audioCtx;
+    const now = ctx.currentTime;
+
+    // Filtre passe-bas velouté pour éliminer toute dureté numérique.
+    const master = ctx.createBiquadFilter();
+    master.type = 'lowpass';
+    master.frequency.setValueAtTime(name === 'ko' ? 1150 : 3800, now);
+    master.Q.setValueAtTime(0.65, now);
+    master.connect(ctx.destination);
+
+    const tone = (freq, start, dur, peak, type = 'sine', slideTo = null) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + dur * 0.78);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + Math.min(0.012, dur * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(start);
+      osc.stop(start + dur + 0.015);
+    };
+
     if (name === 'ok') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(523.25, t);
-      osc.frequency.exponentialRampToValueAtTime(783.99, t + 0.12);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      osc.start(t);
-      osc.stop(t + 0.23);
+      // Carillon cristallin ascendant (Mi5 → Si5 + harmonique douce)
+      tone(659.25, now, 0.24, 0.068, 'sine');
+      tone(1318.5, now, 0.16, 0.018, 'sine');
+      tone(987.77, now + 0.068, 0.34, 0.072, 'sine');
+      tone(1975.5, now + 0.068, 0.22, 0.016, 'sine');
     } else if (name === 'ko') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220, t);
-      osc.frequency.exponentialRampToValueAtTime(146.8, t + 0.16);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      osc.start(t);
-      osc.stop(t + 0.23);
+      // Double note feutrée de marimba (Ré4 → La3), douce et non agressive
+      tone(293.66, now, 0.17, 0.065, 'triangle');
+      tone(220.0, now + 0.088, 0.27, 0.07, 'sine', 207.65);
+    } else if (name === 'timeout') {
+      // Sablier doux à deux temps (Sol4 → Mi4)
+      tone(392.0, now, 0.18, 0.055, 'sine');
+      tone(329.63, now + 0.11, 0.3, 0.058, 'triangle');
+    } else if (name === 'tick') {
+      // Tic horloger ultra-discret pour les 5 dernières secondes
+      tone(1160, now, 0.032, 0.022, 'sine', 780);
+    } else if (name === 'hint') {
+      // Scintillement curieux léger (La4 → Mi5)
+      tone(440.0, now, 0.16, 0.04, 'sine');
+      tone(659.25, now + 0.055, 0.24, 0.042, 'sine');
+    } else if (name === 'finish-hi') {
+      // Arpège lumineux de réussite (Do5 · Mi5 · Sol5 · Si5 · Ré6)
+      [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
+        tone(f, now + i * 0.072, i === 4 ? 0.56 : 0.28, i === 4 ? 0.068 : 0.052, 'sine');
+      });
+    } else if (name === 'finish-mid') {
+      // Cadence encourageante (Do5 · Mi5 · Sol5)
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        tone(f, now + i * 0.085, i === 2 ? 0.44 : 0.26, 0.056, 'sine');
+      });
+    } else if (name === 'finish-low') {
+      // Résolution apaisante (La4 · Do5 · Mi5)
+      [440.0, 523.25, 659.25].forEach((f, i) => {
+        tone(f, now + i * 0.095, i === 2 ? 0.42 : 0.24, 0.048, 'triangle');
+      });
+    } else if (name === 'step') {
+      // Passage fluide entre questions
+      tone(460, now, 0.055, 0.032, 'sine', 540);
+    } else if (name === 'pick') {
+      // Clic tactile organique sur une carte de choix
+      tone(590, now, 0.048, 0.042, 'sine', 430);
     } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(640, t);
-      gain.gain.setValueAtTime(0.04, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-      osc.start(t);
-      osc.stop(t + 0.07);
+      // Tap discret par défaut
+      tone(620, now, 0.048, 0.034, 'sine', 480);
     }
   } catch {}
 }
@@ -2134,8 +2248,64 @@ function showToast(message, tone = 'ok') {
 // Quiz : une nouvelle question entre en cascade ; la validation révèle le verdict
 // (tracé lumineux autour de la bonne réponse, secousse calme du choix faux) une
 // seule fois, jamais aux simples re-rendus (choix d'une option, indice).
+// Odomètre vertical soyeux (.mx-timer__val) : ne fait glisser que les chiffres qui changent.
+function renderTimerDigitRoll(el, rawText, animate) {
+  if (!el) return;
+  const text = String(rawText || '').replace(/<[^>]*>/g, '').trim();
+  if (!/^\d+(?::\d{2})+$/.test(text)) {
+    el.classList.remove('is-odometer');
+    el.textContent = text;
+    return;
+  }
+  const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const shouldAnim = animate && !reduced;
+  const prev = el.dataset.mxClock || '';
+  if (!el.classList.contains('is-odometer') || prev.length !== text.length) {
+    el.classList.add('is-odometer');
+    el.innerHTML = Array.from(text)
+      .map((ch) =>
+        ch === ':'
+          ? '<span class="mx-colon" aria-hidden="true">:</span>'
+          : `<span class="mx-digit-slot"><span class="mx-digit-val">${ch}</span></span>`,
+      )
+      .join('');
+    el.dataset.mxClock = text;
+    return;
+  }
+  if (prev === text) return;
+  const slots = el.querySelectorAll('.mx-digit-slot');
+  let si = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === ':') continue;
+    const slot = slots[si++];
+    if (!slot) continue;
+    if (prev[i] === ch) continue;
+    if (!shouldAnim) {
+      slot.innerHTML = `<span class="mx-digit-val">${ch}</span>`;
+      continue;
+    }
+    const cur = slot.querySelector('.mx-digit-val:not(.is-out)');
+    const next = document.createElement('span');
+    next.className = 'mx-digit-val is-in';
+    next.textContent = ch;
+    slot.appendChild(next);
+    if (cur) {
+      cur.classList.add('is-out');
+      setTimeout(() => { if (cur.parentNode === slot) cur.remove(); }, 360);
+    }
+    setTimeout(() => next.classList.remove('is-in'), 360);
+  }
+  el.dataset.mxClock = text;
+}
+
 let quizSeen = { q: null, state: '' };
 function syncQuizMotion() {
+  for (const tv of document.querySelectorAll('.mx-timer__val')) {
+    if (!tv.classList.contains('is-odometer')) {
+      renderTimerDigitRoll(tv, tv.textContent, false);
+    }
+  }
   const quiz = document.getElementById('quiz');
   if (!quiz) { quizSeen = { q: null, state: '' }; return; }
   const q = quiz.dataset.q ?? 'end';
@@ -2147,10 +2317,10 @@ function syncQuizMotion() {
   quiz.classList.add(cls);
   setTimeout(() => quiz.classList.remove(cls), 1500);
 }
-// Cartes de choix du quiz : un reflet doux suit la souris.
+// Carte question & cartes de choix du quiz : reflet spéculaire suivant le pointeur.
 document.addEventListener('pointermove', (ev) => {
   if (ev.pointerType !== 'mouse' || !(ev.target instanceof Element)) return;
-  const card = ev.target.closest('#quiz .qz-opt:not(:disabled)');
+  const card = ev.target.closest('#quiz :is(.qz-q:not(.qz-end), .qz-opt:not(:disabled))');
   if (!card) return;
   const r = card.getBoundingClientRect();
   card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
@@ -2188,20 +2358,42 @@ function syncLessonScrollUI() {
   }
 }
 
+function bindDialogLightDismiss(dlg, closeValue) {
+  if (!dlg) return;
+  if (!dlg.hasAttribute('closedby')) dlg.setAttribute('closedby', 'any');
+  if ('closedBy' in HTMLDialogElement.prototype) return;
+  if (dlg.dataset.mxDismissBound === '1') return;
+  dlg.dataset.mxDismissBound = '1';
+  let startedOutside = false;
+  const isOutside = (ev) => {
+    const r = dlg.getBoundingClientRect();
+    return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+  };
+  dlg.addEventListener('pointerdown', (ev) => {
+    startedOutside = ev.target === dlg && isOutside(ev);
+  });
+  dlg.addEventListener('pointerup', (ev) => {
+    if (startedOutside && isOutside(ev)) {
+      if (closeValue !== undefined) dlg.close(closeValue);
+      else dlg.close();
+    }
+    startedOutside = false;
+  });
+}
+
 function ensureModal() {
   let dlg = document.getElementById('mp-modal');
   if (!dlg) {
     dlg = document.createElement('dialog');
     dlg.id = 'mp-modal';
     dlg.className = 'modal';
+    dlg.setAttribute('aria-labelledby', 'mp-modal-t');
     dlg.innerHTML =
       '<header class="modal__header"><div><h2 class="modal__title" id="mp-modal-t"></h2><p class="body-muted" id="mp-modal-s" style="margin:2px 0 0;font-size:12.5px"></p></div>' +
       '<button type="button" class="ib close-x" data-action="modal-close" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></header>' +
       '<div class="modal__body" id="mp-modal-b"></div>' +
       '<footer class="modal__footer" id="mp-modal-f"></footer>';
-    dlg.addEventListener('click', (e) => {
-      if (e.target === dlg) dlg.close();
-    });
+    bindDialogLightDismiss(dlg);
     dlg.addEventListener('close', () => {
       send({ op: 'event', action: 'modal-closed', data: {} });
     });
@@ -2216,9 +2408,8 @@ function ensureLightbox() {
     dlg = document.createElement('dialog');
     dlg.id = 'media-lb';
     dlg.className = 'media-lightbox';
-    dlg.addEventListener('click', (e) => {
-      if (e.target === dlg) dlg.close();
-    });
+    dlg.setAttribute('aria-label', 'Aperçu média');
+    bindDialogLightDismiss(dlg);
     document.body.appendChild(dlg);
   }
   return dlg;
@@ -2284,6 +2475,8 @@ function runEffects(effects) {
             document.body.dataset.hasSb = nextHasSb;
             const sbEl = document.getElementById('sidebar');
             if (sbEl) sbEl.hidden = nextHasSb === '0';
+            const scrimEl = document.getElementById('sb-scrim');
+            if (scrimEl) scrimEl.hidden = nextHasSb === '0';
           }
           if (e.title) document.title = e.title;
           if (nextTheme) root.dataset.theme = nextTheme;
@@ -2390,11 +2583,6 @@ function runEffects(effects) {
           requestAnimationFrame(reflowMain);
           setTimeout(reflowMain, 260);
         }
-        const homeLink = document.getElementById('sb-home');
-        if (homeLink && e.sbHomeTip) {
-          homeLink.setAttribute('data-tip', e.sbHomeTip);
-          homeLink.setAttribute('title', e.sbHomeTip);
-        }
         const orientBtn = document.getElementById('sb-orient');
         if (orientBtn) {
           orientBtn.classList.toggle('is-open', !!e.orientOpen);
@@ -2451,8 +2639,6 @@ function runEffects(effects) {
             el.innerHTML = e.themeIcon;
           }
         }
-        const sbIco = document.querySelector('#sb-toggle [data-sb-icon]');
-        if (sbIco && e.sbToggleIcon) sbIco.innerHTML = e.sbToggleIcon;
         const sbBtn = document.getElementById('sb-toggle');
         if (sbBtn) {
           sbBtn.setAttribute('aria-expanded', String(!nextCollapsed));
@@ -2562,6 +2748,10 @@ function runEffects(effects) {
       case 'patch': {
         const el = document.querySelector(e.selector);
         if (el) {
+          if (e.selector === '#quiz-timer-val' || e.selector === '#tm') {
+            renderTimerDigitRoll(el, e.html || '', true);
+            break;
+          }
           const typing = captureTyping(el);
           el.innerHTML = e.html || '';
           if (typing) restoreTyping(el, typing);
@@ -2941,6 +3131,7 @@ function runEffects(effects) {
         hydrateMath(dlg);
         if (!dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
+          dlg.returnValue = '';
           dlg.showModal();
           try { dlg.focus({ preventScroll: true }); } catch {}
         }
@@ -2957,9 +3148,7 @@ function runEffects(effects) {
         if (!dlg) break;
         if (!dlg.dataset.backdropBound) {
           dlg.dataset.backdropBound = '1';
-          dlg.addEventListener('click', (ev) => {
-            if (ev.target === dlg) dlg.close();
-          });
+          bindDialogLightDismiss(dlg);
           if (dlg.id === 'focus-dlg') {
             dlg.addEventListener('close', () => {
               send({ op: 'event', action: 'focus-closed', data: {} });
@@ -3036,7 +3225,7 @@ function runEffects(effects) {
         if (clsSel instanceof HTMLSelectElement) {
           const curId = e.currentClassId || p.classId || '';
           const classes = Array.isArray(e.classes) ? e.classes : [];
-          clsSel.innerHTML = '';
+          clsSel.replaceChildren();
           if (classes.length === 0) {
             const opt = document.createElement('option');
             opt.value = curId;
@@ -3083,6 +3272,7 @@ function runEffects(effects) {
         renderPwaBox();
         if (!dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
+          dlg.returnValue = '';
           dlg.showModal();
           try { dlg.focus({ preventScroll: true }); } catch {}
           const avBtn = document.getElementById('av');
@@ -3113,6 +3303,7 @@ function runEffects(effects) {
         }
         if (dlg && !dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
+          dlg.returnValue = '';
           dlg.showModal();
           try { dlg.focus({ preventScroll: true }); } catch {}
         }
@@ -3383,7 +3574,8 @@ function syncNudgePlan() {
     const d = new Date(now);
     let plan = null;
     if (enabled) {
-      const res = callWasm({ op: 'nudge-plan', now, month: d.getMonth() + 1, day: d.getDate() });
+      const nudgePayload = { op: 'nudge-plan', now, month: d.getMonth() + 1, day: d.getDate() };
+      const res = useServerEngine ? await postServerEngine(nudgePayload) : callWasm(nudgePayload);
       plan = res && res.plan && Array.isArray(res.plan.candidates) ? res.plan : null;
     }
     const rec = {
@@ -3531,6 +3723,12 @@ function bindEvents() {
       return;
     }
 
+    // Voile tablette : fermer la barre latérale dépliée en cliquant hors panneau
+    if (t.closest('#sb-scrim') && document.documentElement.dataset.sb !== 'collapsed') {
+      send({ op: 'event', action: 'sb-toggle', data: {} });
+      return;
+    }
+
     // Static sidebar / settings IDs
     for (const [id, act] of Object.entries(idActions)) {
       if (t.closest(`#${id}`)) {
@@ -3651,52 +3849,35 @@ function bindEvents() {
     });
   }, true);
 
-  // Double-click (desktop) & double-tap (touch) on any lesson block opens Focus mode
-  const isFocusExcluded = (t) =>
-    !!t.closest('button, a, input, select, textarea, summary, .math-blank, .app-sol-summary, .media-fig__zoom');
-
-  const triggerBlockFocus = (blk) => {
-    const blkIdx = blk?.dataset?.blkIdx;
-    if (blkIdx === undefined || blkIdx === '') return;
-    if (blk.matches('details.blk') && !blk.open) return;
-    try { window.getSelection?.()?.removeAllRanges?.(); } catch {}
-    send({ op: 'event', action: 'rev-focus', data: { blkIdx } });
-  };
-
-  document.addEventListener('dblclick', (ev) => {
-    const t = ev.target;
-    if (!(t instanceof Element) || isFocusExcluded(t)) return;
-    const blk = t.closest('#les .blk[data-blk-idx]');
-    if (!blk || blk.classList.contains('is-warn-trigger')) return;
-    triggerBlockFocus(blk);
-  });
-
-  let lastTapAt = 0;
-  let lastTapBlk = null;
-  let lastTapX = 0;
-  let lastTapY = 0;
-  document.addEventListener('touchend', (ev) => {
-    if (ev.changedTouches.length !== 1) return;
-    const t = ev.target;
-    if (!(t instanceof Element) || isFocusExcluded(t)) return;
-    const blk = t.closest('#les .blk[data-blk-idx]');
-    if (!blk || blk.classList.contains('is-warn-trigger')) return;
-    const touch = ev.changedTouches[0];
-    const now = Date.now();
-    const dx = Math.abs(touch.clientX - lastTapX);
-    const dy = Math.abs(touch.clientY - lastTapY);
-    if (lastTapBlk === blk && now - lastTapAt < 340 && dx < 32 && dy < 32) {
-      lastTapAt = 0;
-      lastTapBlk = null;
-      ev.preventDefault();
-      triggerBlockFocus(blk);
-    } else {
-      lastTapAt = now;
-      lastTapBlk = blk;
-      lastTapX = touch.clientX;
-      lastTapY = touch.clientY;
+  // Pastille glissante GPU (.sb-hl) : suit le survol et le focus clavier (:focus-visible uniquement)
+  const navWrap = document.querySelector('#sidebar .sb-nav-wrap');
+  const navHl = navWrap?.querySelector('.sb-hl');
+  if (navWrap && navHl) {
+    const moveHl = (btn) => {
+      if (!btn) return;
+      if (!navHl.dataset.i) {
+        navHl.classList.add('is-hl-snap');
+        navHl.style.setProperty('--sb-hl-y', `${btn.offsetTop}px`);
+        void navHl.offsetWidth;
+        navHl.classList.remove('is-hl-snap');
+        navHl.dataset.i = '1';
+      }
+      navHl.style.height = `${btn.offsetHeight}px`;
+      navHl.style.setProperty('--sb-hl-y', `${btn.offsetTop}px`);
+      navHl.classList.add('is-hl-on');
+    };
+    const hideHl = () => navHl.classList.remove('is-hl-on');
+    for (const navBtn of navWrap.querySelectorAll('.sn')) {
+      navBtn.addEventListener('pointerenter', () => moveHl(navBtn));
+      navBtn.addEventListener('focusin', () => {
+        if (navBtn.matches(':focus-visible')) moveHl(navBtn);
+      });
     }
-  }, { passive: false });
+    navWrap.addEventListener('pointerleave', hideHl);
+    navWrap.addEventListener('focusout', (ev) => {
+      if (!navWrap.contains(ev.relatedTarget)) hideHl();
+    });
+  }
 
   // Feuille d'exercice (série) : un balayage horizontal franc suit les flèches
   // ‹ › de la barre du haut. Ignoré dans une zone qui défile horizontalement
@@ -3935,28 +4116,31 @@ function bindEvents() {
     send({ op: 'event', action, data });
   });
 
-  document.getElementById('set')?.addEventListener('close', (ev) => {
-    const avBtn = document.getElementById('av');
-    if (avBtn) {
-      avBtn.classList.remove('is-open');
-      avBtn.setAttribute('aria-pressed', 'false');
-      if (document.activeElement === avBtn) avBtn.blur();
-    }
-    const dlg = ev.target;
-    if (dlg.returnValue !== 'ok') return;
-    const form = document.getElementById('sf');
-    if (!form) return;
-    const data = Object.fromEntries(new FormData(form).entries());
-    send({ op: 'event', action: 'settings-save', data });
-  });
+  const setDlgEl = document.getElementById('set');
+  if (setDlgEl) {
+    bindDialogLightDismiss(setDlgEl);
+    setDlgEl.addEventListener('close', (ev) => {
+      const avBtn = document.getElementById('av');
+      if (avBtn) {
+        avBtn.classList.remove('is-open');
+        avBtn.setAttribute('aria-pressed', 'false');
+        if (document.activeElement === avBtn) avBtn.blur();
+      }
+      const dlg = ev.target;
+      const rv = dlg.returnValue;
+      dlg.returnValue = '';
+      if (rv !== 'ok') return;
+      const form = document.getElementById('sf');
+      if (!form) return;
+      const data = Object.fromEntries(new FormData(form).entries());
+      send({ op: 'event', action: 'settings-save', data });
+    });
+  }
 
   const evalDlgEl = document.getElementById('dlg');
   if (evalDlgEl) {
+    bindDialogLightDismiss(evalDlgEl, 'no');
     evalDlgEl.addEventListener('click', (ev) => {
-      if (ev.target === evalDlgEl) {
-        evalDlgEl.close('no');
-        return;
-      }
       const btn = ev.target instanceof Element ? ev.target.closest('[data-eval-lv]') : null;
       if (!btn) return;
       const lv = btn.getAttribute('data-eval-lv');
@@ -3966,6 +4150,7 @@ function bindEvents() {
     evalDlgEl.addEventListener('close', (ev) => {
       const dlg = ev.target;
       const rv = String(dlg.returnValue || '');
+      dlg.returnValue = '';
       if (!rv.startsWith('save:')) return;
       const lv = rv.slice(5);
       if (!lv) return;
@@ -4052,6 +4237,14 @@ function bindEvents() {
       const goNext = (ev.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl');
       const link = document.querySelector(`#exo .exo-rail a[data-swipe="${goNext ? 'next' : 'prev'}"]`);
       if (link instanceof HTMLElement) { ev.preventDefault(); link.click(); return; }
+    }
+    if (ev.key === 'Escape' && !document.querySelector('dialog[open]')
+      && window.innerWidth <= 1024 && window.innerWidth > 720
+      && document.body.dataset.hasSb !== '0'
+      && document.documentElement.dataset.sb !== 'collapsed') {
+      ev.preventDefault();
+      send({ op: 'event', action: 'sb-toggle', data: {} });
+      return;
     }
     const focusOpen = !!document.getElementById('focus-dlg')?.hasAttribute('open');
     if ((tag === 'BUTTON' || active?.getAttribute?.('role') === 'button') && (ev.key === ' ' || ev.key === 'Enter')) {
@@ -4166,14 +4359,16 @@ async function instantiateWasm(url) {
 
 async function boot() {
   mountLoaders(document);
-  const instance = await instantiateWasm(WASM_URL);
-  wasm = instance.exports;
+  useServerEngine = await detectNativeRustBackend();
+  if (!useServerEngine) {
+    const instance = await instantiateWasm(WASM_URL);
+    wasm = instance.exports;
+    const macroRes = callWasm({ op: 'macros' });
+    if (macroRes?.macros) MACROS = macroRes.macros;
+  }
 
-  const macroRes = callWasm({ op: 'macros' });
-  if (macroRes?.macros) MACROS = macroRes.macros;
-
-  const storage = readAllStorage(localStorage);
-  const session = readAllStorage(sessionStorage);
+  const initPayload = buildInitPayload();
+  const storage = initPayload.storage;
   muted = storage['mathplus:muted'] === '1';
 
   bindEvents();
@@ -4183,17 +4378,7 @@ async function boot() {
     initPointerAura();
   }
 
-  send({
-    op: 'init',
-    isAdmin: IS_ADMIN,
-    rootPrefix: ROOT_PREFIX,
-    hash: location.hash,
-    prefersDark: !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
-    viewportWidth: window.innerWidth,
-    tzOffsetMin: -new Date().getTimezoneOffset(),
-    storage,
-    session,
-  });
+  await send(initPayload);
 
   if (!IS_ADMIN) {
     try {

@@ -241,11 +241,15 @@ pub enum Action {
     #[cfg(feature = "admin")]
     StudioRevTitle,
     #[cfg(feature = "admin")]
+    StudioRevTitleAr,
+    #[cfg(feature = "admin")]
     StudioRevSub,
     #[cfg(feature = "admin")]
     StudioRevCtx,
     #[cfg(feature = "admin")]
     StudioRevSecTitle,
+    #[cfg(feature = "admin")]
+    StudioRevSecTitleAr,
     #[cfg(feature = "admin")]
     StudioRevBlkTitle,
     #[cfg(feature = "admin")]
@@ -621,11 +625,15 @@ impl Action {
             #[cfg(feature = "admin")]
             Self::StudioRevTitle => "studio-rev-title",
             #[cfg(feature = "admin")]
+            Self::StudioRevTitleAr => "studio-rev-title-ar",
+            #[cfg(feature = "admin")]
             Self::StudioRevSub => "studio-rev-sub",
             #[cfg(feature = "admin")]
             Self::StudioRevCtx => "studio-rev-ctx",
             #[cfg(feature = "admin")]
             Self::StudioRevSecTitle => "studio-rev-sec-title",
+            #[cfg(feature = "admin")]
+            Self::StudioRevSecTitleAr => "studio-rev-sec-title-ar",
             #[cfg(feature = "admin")]
             Self::StudioRevBlkTitle => "studio-rev-blk-title",
             #[cfg(feature = "admin")]
@@ -1001,11 +1009,15 @@ impl Action {
             #[cfg(feature = "admin")]
             "studio-rev-title" => Self::StudioRevTitle,
             #[cfg(feature = "admin")]
+            "studio-rev-title-ar" => Self::StudioRevTitleAr,
+            #[cfg(feature = "admin")]
             "studio-rev-sub" => Self::StudioRevSub,
             #[cfg(feature = "admin")]
             "studio-rev-ctx" => Self::StudioRevCtx,
             #[cfg(feature = "admin")]
             "studio-rev-sec-title" => Self::StudioRevSecTitle,
+            #[cfg(feature = "admin")]
+            "studio-rev-sec-title-ar" => Self::StudioRevSecTitleAr,
             #[cfg(feature = "admin")]
             "studio-rev-blk-title" => Self::StudioRevBlkTitle,
             #[cfg(feature = "admin")]
@@ -1220,9 +1232,11 @@ impl Action {
                 | Self::StudioAddBlkTypePick
                 | Self::StudioAddQuizTypePick
                 | Self::StudioRevTitle
+                | Self::StudioRevTitleAr
                 | Self::StudioRevSub
                 | Self::StudioRevCtx
                 | Self::StudioRevSecTitle
+                | Self::StudioRevSecTitleAr
                 | Self::StudioRevBlkTitle
                 | Self::StudioRevBlkContent
                 | Self::StudioRevBlkType
@@ -1478,9 +1492,11 @@ mod tests {
         Action::StudioAddBlkTypePick,
         Action::StudioAddQuizTypePick,
         Action::StudioRevTitle,
+        Action::StudioRevTitleAr,
         Action::StudioRevSub,
         Action::StudioRevCtx,
         Action::StudioRevSecTitle,
+        Action::StudioRevSecTitleAr,
         Action::StudioRevBlkTitle,
         Action::StudioRevBlkContent,
         Action::StudioRevBlkType,

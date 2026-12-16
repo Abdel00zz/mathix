@@ -290,6 +290,7 @@ pub fn v_revision(doc: &Value, name: &str) -> Value {
     match doc.get("header") {
         Some(h) if h.is_object() => {
             require_str(h, "title", &mut errors);
+            optional_str(h, "titleAr", &mut errors);
             optional_str(h, "subtitle", &mut errors);
             optional_str(h, "context", &mut errors);
         }
@@ -303,6 +304,7 @@ pub fn v_revision(doc: &Value, name: &str) -> Value {
             if s.get("title").and_then(Value::as_str).is_none() {
                 push_err(&mut errors, &format!("{p}.title"), "titre de section manquant".into());
             }
+            optional_str(s, "titleAr", &mut errors);
             let Some(blocks) = s.get("blocks").and_then(Value::as_array) else {
                 push_err(&mut errors, &format!("{p}.blocks"), "tableau de blocs requis".into());
                 continue;

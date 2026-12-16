@@ -1200,6 +1200,7 @@ fn orientation_active_class_direct_and_patch_in_place() {
     assert!(modal_body.contains(">Contenus</button>"));
     assert!(modal_body.contains(">Capacités</button>"));
     assert!(modal_body.contains(">Conseils</button>"));
+    assert!(!modal_body.contains(" open>"), "all orientation chapters must be collapsed by default");
     assert!(!modal_body.contains("orient-class-sel"));
     assert!(!modal_body.contains("orient-search"));
     assert!(!modal_body.contains("orient-domains"));
@@ -1322,8 +1323,8 @@ fn chapter_steps_use_only_padlock_icons() {
     // Fiche de cours unlocked -> si u + lock-open path; Quiz & Exercices locked -> si l + lock path
     assert!(html.contains(r#"<span class="si u" aria-hidden="true">"#));
     assert!(html.contains(r#"<span class="si l" aria-hidden="true">"#));
-    assert!(html.contains("M7.5 10.5V7.25a4.5 4.5 0 0 1 8.4-2.1"), "Unlocked step must use lock-open icon");
-    assert!(html.contains("M8 10.5V7.25a4 4 0 0 1 8 0v3.25"), "Locked step must use lock icon");
+    assert!(html.contains("M7.75 10V6.85a4.25 4.25 0 0 1 7.95-2.1"), "Unlocked step must use lock-open icon");
+    assert!(html.contains("M7.75 10V7a4.25 4.25 0 0 1 8.5 0v3"), "Locked step must use lock icon");
     assert!(!html.contains("M12 6.5C10.6 5 8.5 4.2"), "Old book-open icon must not appear on steps");
     assert!(!html.contains("M3 13h2.5l2 6.5L12 4h9"), "Old square-root icon must not appear on steps");
     assert!(!html.contains("M8.5 18.5h.01"), "Old calculator icon must not appear on steps");

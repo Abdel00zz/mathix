@@ -4,7 +4,8 @@
 use serde_json::{json, Value};
 
 use crate::actions::{data_action, Action};
-use crate::html::{dir_of_path, esc, esc_attr, fmt_pct, fmt_time, icon};
+use crate::html::{dir_of_path, esc, esc_attr, fmt_pct, fmt_time, icon, render_timer_pill};
+pub use crate::html::fmt_clock;
 use crate::math_html::{render_math, render_math_inline, wrap_with_media};
 
 pub const QUESTION_TIME_LIMIT: u64 = 45;
@@ -736,26 +737,33 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         .or_else(|| q["correction"].as_str())
         .unwrap_or("");
 
-    let ok_tag_txt = if is_ar { "إجابة صحيحة" } else { "Bonne réponse" };
-    let bad_tag_txt = if is_ar { "اختيارك" } else { "Votre choix" };
-    let ok_ico = icon("check", 11, "");
-    let bad_ico = icon("xmark", 11, "");
+    let stroke_ok = r##"<svg class="qz-stroke qz-stroke--ok" viewBox="0 0 24 24" aria-hidden="true"><path class="qz-ico-mark" d="M4.5 12.6l5 5.1L19.5 6.8"/><g class="qz-ico-sparks"><line x1="12" y1="0.8" x2="12" y2="2.6"/><line x1="21.5" y1="5.8" x2="19.9" y2="6.9"/><line x1="21.5" y1="18.2" x2="19.9" y2="17.1"/><line x1="2.5" y1="5.8" x2="4.1" y2="6.9"/></g></svg>"##;
+    let stroke_bad = r##"<svg class="qz-stroke qz-stroke--bad" viewBox="0 0 24 24" aria-hidden="true"><path class="qz-ico-x1" d="M6 6l12 12"/><path class="qz-ico-x2" d="M18 6L6 18"/></svg>"##;
     let dis = if st.submitted { " disabled" } else { "" };
 
-    // Une carte de choix : lettre en haut à gauche, contenu, étiquette flottante après validation.
-    let opt_card = |oi: usize, key: &str, body: &str, correct: Option<usize>| -> String {
+    // Une carte de choix : badge squircle optionnel (omis pour Vrai/Faux), icône tracée au trait après validation.
+    let opt_card = |oi: usize, key: Option<&str>, body: &str, correct: Option<usize>| -> String {
         let picked = st.selected_choice == Some(oi);
-        let (state, tag) = if !st.submitted {
-            (if picked { " is-sel" } else { "" }, String::new())
+        let (state, badge_inner) = if !st.submitted {
+            (if picked { " is-sel" } else { "" }, None)
         } else if Some(oi) == correct {
-            (" is-ok", format!(r#"<em class="qz-opt__tag ar-auto">{ok_ico}<span>{ok_tag_txt}</span></em>"#))
+            (" is-ok", Some(stroke_ok))
         } else if picked {
-            (" is-bad", format!(r#"<em class="qz-opt__tag ar-auto">{bad_ico}<span>{bad_tag_txt}</span></em>"#))
+            (" is-bad", Some(stroke_bad))
         } else {
-            (" is-dim", String::new())
+            (" is-dim", None)
+        };
+        let (nokey_cls, key_html) = match key {
+            Some(k) => ("", format!(r#"<b class="qz-opt__key">{}</b>"#, badge_inner.unwrap_or(k))),
+            None => (
+                " qz-opt--nokey",
+                badge_inner
+                    .map(|svg| format!(r#"<span class="qz-opt__ico" aria-hidden="true">{svg}</span>"#))
+                    .unwrap_or_default(),
+            ),
         };
         format!(
-            r##"<button type="button" class="qz-opt{state}" role="radio" aria-checked="{checked}" {act} data-idx="{oi}"{dis}><b class="qz-opt__key">{key}</b><span class="qz-opt__tx">{body}</span>{tag}</button>"##,
+            r##"<button type="button" class="qz-opt{nokey_cls}{state}" role="radio" aria-checked="{checked}" {act} data-idx="{oi}"{dis}>{key_html}<span class="qz-opt__tx">{body}</span></button>"##,
             checked = if picked { "true" } else { "false" },
             act = data_action(Action::QuizPick),
         )
@@ -773,16 +781,27 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
             let correct_idx = QuizState::resolve_mcq_correct_idx(q);
             let letters = ["A", "B", "C", "D", "E", "F"];
             let texts: Vec<&str> = opts.iter().map(|o| o.as_str().or_else(|| o["text"].as_str()).unwrap_or("")).collect();
-            // Cartes en grille (2 × 2) pour des réponses courtes ; en liste dès qu'une réponse est longue.
-            let layout = if texts.len() <= 4 && texts.iter().all(|t| t.chars().count() <= 48) { "grid" } else { "list" };
-            // Réponses très brèves (ℝ, 3, 1/x) : deux colonnes même sur téléphone.
-            let short = if layout == "grid" && texts.iter().all(|t| t.chars().count() <= 16) { " qz-opts--short" } else { "" };
-            let btns: String = texts
-                .iter()
-                .enumerate()
-                .map(|(oi, txt)| opt_card(oi, letters.get(oi).copied().unwrap_or("?"), &render_math_inline(txt), correct_idx))
-                .collect();
-            (format!(r##"<div class="qz-opts qz-opts--{layout}{short}" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##), layout)
+            let n = texts.len();
+            if is_binary_polar_options(&texts) {
+                let btns: String = texts
+                    .iter()
+                    .enumerate()
+                    .map(|(oi, txt)| opt_card(oi, None, &render_math_inline(txt), correct_idx))
+                    .collect();
+                (format!(r##"<div class="qz-opts qz-opts--tf" data-n="{n}" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##), "tf")
+            } else {
+                let max_vis = texts.iter().map(|t| visible_option_len(t)).max().unwrap_or(0);
+                // Layout adaptatif : réponses très courtes en grille serrée (2/3/4), moyennes paires en 2×2, longues ou impaires moyennes en liste compacte.
+                let is_short = n <= 4 && max_vis <= 18;
+                let layout = if is_short || ((n == 2 || n == 4) && max_vis <= 44) { "grid" } else { "list" };
+                let short = if is_short { " qz-opts--short" } else { "" };
+                let btns: String = texts
+                    .iter()
+                    .enumerate()
+                    .map(|(oi, txt)| opt_card(oi, Some(letters.get(oi).copied().unwrap_or("?")), &render_math_inline(txt), correct_idx))
+                    .collect();
+                (format!(r##"<div class="qz-opts qz-opts--{layout}{short}" data-n="{n}" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##), layout)
+            }
         }
         "boolean" => {
             let expected = q["isTrue"]
@@ -791,13 +810,13 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
                 .or_else(|| q["answer"].as_bool())
                 .or_else(|| q["correctAnswer"].as_bool())
                 .unwrap_or(true);
-            let labels = if is_ar { [("صحيح", "أ"), ("خطأ", "ب")] } else { [("Vrai", "A"), ("Faux", "B")] };
+            let labels = if is_ar { ["صحيح", "خطأ"] } else { ["Vrai", "Faux"] };
             let btns: String = labels
                 .iter()
                 .enumerate()
-                .map(|(oi, (lbl, k))| opt_card(oi, k, lbl, Some(if expected { 0 } else { 1 })))
+                .map(|(oi, lbl)| opt_card(oi, None, lbl, Some(if expected { 0 } else { 1 })))
                 .collect();
-            (format!(r##"<div class="qz-opts qz-opts--tf" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##), "tf")
+            (format!(r##"<div class="qz-opts qz-opts--tf" data-n="2" role="radiogroup" aria-label="{group_lbl}">{btns}</div>"##), "tf")
         }
         "order" => {
             let items = q["items"]
@@ -861,8 +880,9 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
     let hint_lbl = if is_ar { "تلميح" } else { "Indice" };
     let hint_box_html = match q_hint {
         Some(h) if !st.submitted && st.hint_revealed => format!(
-            r##"<section class="qz-note qz-note--hint"><p class="qz-note__head ar-auto">{hint_lbl}</p><div class="qz-note__body">{}</div></section>"##,
-            render_math(h)
+            r##"<section class="qz-note qz-note--hint"><div class="qz-note__bar"><span class="qz-note__ico" aria-hidden="true">{ico}</span><p class="qz-note__head ar-auto">{hint_lbl}</p></div><div class="qz-note__body">{}</div></section>"##,
+            render_math(h),
+            ico = icon("question-circle", 16, ""),
         ),
         _ => String::new(),
     };
@@ -890,28 +910,31 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
             }
             _ => None,
         };
-        let correct_label = correct_idx.and_then(|i| {
-            if is_ar && qtype == "boolean" {
-                ["أ", "ب"].get(i).copied()
-            } else {
-                ["A", "B", "C", "D", "E", "F"].get(i).copied()
+        let val_lbl = if qtype == "boolean" {
+            match (correct_idx, is_ar) {
+                (Some(0), true) => "صحيح",
+                (Some(1), true) => "خطأ",
+                (Some(0), false) => "Vrai",
+                (Some(1), false) => "Faux",
+                _ => "",
             }
-        });
-        let head = match (correct_label, st.last_correct, is_ar) {
-            (Some(l), _, true) => format!("الإجابة الصحيحة هي الخيار {l}. الشرح:"),
-            (Some(l), _, false) => format!("La réponse correcte est le choix {l}. Explication :"),
-            (None, true, true) => "إجابة صحيحة. الشرح:".to_string(),
-            (None, true, false) => "Bonne réponse. Explication :".to_string(),
-            (None, false, true) => "تصحيح الإجابة. الشرح:".to_string(),
-            (None, false, false) => "Correction. Explication :".to_string(),
-        };
-        // Temps écoulé : on le dit d'abord, pour que l'élève comprenne pourquoi la question est close.
-        let head = if st.time_left == 0 {
-            let out = if is_ar { "انتهى الوقت." } else { "Temps écoulé." };
-            format!(r##"<span class="qz-timeout">{out}</span> {head}"##)
         } else {
-            head
+            ""
         };
+        let correct_label = if qtype == "boolean" {
+            None
+        } else {
+            correct_idx.and_then(|i| ["A", "B", "C", "D", "E", "F"].get(i).copied())
+        };
+        let head = feedback_heading(
+            st.last_correct,
+            st.time_left == 0,
+            qtype,
+            correct_label,
+            val_lbl,
+            idx,
+            is_ar,
+        );
         let pista_lbl = if is_ar { "ملاحظة :" } else { "Piste :" };
         let diag_html = match st.last_feedback_hint.as_deref() {
             Some(h) if !h.is_empty() => format!(
@@ -925,8 +948,9 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         } else {
             format!(r##"<div class="qz-note__body">{}</div>"##, render_math(explanation))
         };
+        let note_ico = if st.last_correct { stroke_ok } else { stroke_bad };
         format!(
-            r##"<section class="qz-note qz-note--{tone}" aria-live="polite"><p class="qz-note__head ar-auto">{head}</p>{diag_html}{exp_html}</section>"##,
+            r##"<section class="qz-note qz-note--{tone}" aria-live="polite"><div class="qz-note__bar"><span class="qz-note__ico" aria-hidden="true">{note_ico}</span><p class="qz-note__head ar-auto">{head}</p></div>{diag_html}{exp_html}</section>"##,
             tone = if st.last_correct { "ok" } else { "ko" },
         )
     } else {
@@ -992,15 +1016,26 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
     } else {
         format!(r##"<div class="qz-q__meta">{skipped_tag}{hint_btn_html}</div>"##)
     };
+    let timer_html = render_timer_pill(
+        "quiz-timer",
+        "quiz-timer-val",
+        &fmt_clock(st.time_left),
+        "",
+        timer_cls,
+        timer_aria,
+        "qz-timer",
+    );
     format!(
         r##"<div class="rp qz-prog no-print" style="--qp:{ratio:.3}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct}" aria-label="{qnum_aria}"><i id="quiz-prog"></i></div>
         <main class="page-main page-main--quiz" id="quiz" data-q="{idx}" data-state="{state}" data-kind="{kind}">
           <header class="qz-bar no-print">
-            <a class="qz-back" href="{back_href}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
-            <div class="qz-bar__end">
+            <a class="ib qz-back" href="{back_href}" aria-label="{back_aria}" title="{back_aria}">{ico_back}</a>
+            <div class="qz-epi">
+              <span class="qz-epi__rule" aria-hidden="true"></span>
               <span class="qz-count" dir="ltr" aria-label="{qnum_aria}" title="{qnum_aria}"><b>{cur:02}</b><i>/</i>{total:02}</span>
-              <span class="qz-timer{timer_cls}" id="quiz-timer" role="timer" aria-label="{timer_aria}" title="{timer_aria}"><i class="qz-timer__dot" aria-hidden="true"></i><bdi id="quiz-timer-val" class="qz-timer__val" dir="ltr">{tm}</bdi></span>
+              <span class="qz-epi__rule is-right" aria-hidden="true"></span>
             </div>
+            <div class="qz-bar__end">{timer_html}</div>
           </header>
           <div class="qz-stage">
             <section class="qz-q">{q_meta}{prompt_wrapped}</section>
@@ -1016,14 +1051,183 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         cur = idx + 1,
         state = if st.submitted { "answered" } else { "open" },
         act_prev = data_action(Action::QuizPrev),
-        ico_back = icon("arrow-left", 17, ""),
-        tm = fmt_clock(st.time_left),
+        ico_back = icon("arrow-left", 17, "ico-back"),
     )
 }
 
-/// Minuteur du quiz : toujours MM:SS (« 00:30 »), chiffres à chasse fixe.
-pub fn fmt_clock(sec: u64) -> String {
-    format!("{:02}:{:02}", sec / 60, sec % 60)
+/// Longueur visuelle approximative d'un choix (sans sur-compter la syntaxe LaTeX).
+fn visible_option_len(raw: &str) -> usize {
+    let mut len = 0usize;
+    let mut chars = raw.trim().chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '$' | '{' | '}' => {}
+            '\\' => {
+                let mut cmd = String::new();
+                while let Some(&nc) = chars.peek() {
+                    if nc.is_ascii_alphabetic() {
+                        cmd.push(nc);
+                        chars.next();
+                    } else {
+                        break;
+                    }
+                }
+                if matches!(cmd.as_str(), "infty" | "pi" | "le" | "ge" | "neq" | "to" | "pm" | "times" | "cdot" | "in" | "notin") {
+                    len += 1;
+                } else if matches!(cmd.as_str(), "lim" | "sin" | "cos" | "tan" | "ln" | "exp") {
+                    len += cmd.len();
+                }
+            }
+            _ => len += 1,
+        }
+    }
+    len
+}
+
+/// Détecte un choix binaire évident (Vrai/Faux, Oui/Non, صحيح/خطأ) pour omettre les lettres A/B.
+fn is_binary_polar_options(texts: &[&str]) -> bool {
+    if texts.len() != 2 {
+        return false;
+    }
+    let norm = |s: &str| s.trim().trim_end_matches('.').to_lowercase();
+    let a = norm(texts[0]);
+    let b = norm(texts[1]);
+    matches!(
+        (a.as_str(), b.as_str()),
+        ("vrai", "faux") | ("faux", "vrai")
+        | ("oui", "non") | ("non", "oui")
+        | ("صحيح", "خطأ") | ("خطأ", "صحيح")
+        | ("نعم", "لا") | ("لا", "نعم")
+    )
+}
+
+/// Formule un en-tête de correction professionnel, humain, ciblé et varié (sans tirets).
+fn feedback_heading(
+    last_correct: bool,
+    timed_out: bool,
+    qtype: &str,
+    correct_label: Option<&str>,
+    val_lbl: &str,
+    idx: usize,
+    is_ar: bool,
+) -> String {
+    if timed_out {
+        if is_ar {
+            let out = r#"<span class="qz-timeout">انتهى الوقت.</span>"#;
+            return if qtype == "boolean" && !val_lbl.is_empty() {
+                format!("{out} الإجابة الصحيحة هي « {val_lbl} ».")
+            } else if let Some(l) = correct_label {
+                format!("{out} كان الخيار الصحيح هو {l}.")
+            } else {
+                format!("{out} إليك الفكرة الأساسية للحل.")
+            };
+        }
+        let out = r#"<span class="qz-timeout">Temps écoulé.</span>"#;
+        return if qtype == "boolean" && !val_lbl.is_empty() {
+            format!("{out} L’affirmation était « {val_lbl} ».")
+        } else if let Some(l) = correct_label {
+            format!("{out} La réponse attendue était le choix {l}.")
+        } else {
+            format!("{out} Voici l’essentiel à retenir.")
+        };
+    }
+
+    if last_correct {
+        if is_ar {
+            if qtype == "boolean" && !val_lbl.is_empty() {
+                return match idx % 4 {
+                    0 => format!("أحسنت، العبارة فعلاً « {val_lbl} »."),
+                    1 => format!("إجابة دقيقة، الجواب هو « {val_lbl} »."),
+                    2 => format!("ممتاز، « {val_lbl} » هو الاختيار الصحيح."),
+                    _ => format!("صحيح تماماً، الإجابة هي « {val_lbl} »."),
+                };
+            }
+            if let Some(l) = correct_label {
+                return match idx % 4 {
+                    0 => format!("أحسنت، الخيار {l} هو الصحيح."),
+                    1 => format!("ممتاز، تفكير سليم على الخيار {l}."),
+                    2 => format!("إجابة موفّقة، الخيار {l} دقيق تماماً."),
+                    _ => format!("عمل رائع، الخيار {l} يطابق المطلوب."),
+                };
+            }
+            return match idx % 4 {
+                0 => "أحسنت، إجابتك صحيحة تماماً.".into(),
+                1 => "ممتاز، نتيجة دقيقة ومنهجية سليمة.".into(),
+                2 => "إجابة موفّقة، واصل بهذا الإيقاع.".into(),
+                _ => "صحيح تماماً، عمل متقن.".into(),
+            };
+        }
+        if qtype == "boolean" && !val_lbl.is_empty() {
+            return match idx % 4 {
+                0 => format!("Exact, la proposition est bien « {val_lbl} »."),
+                1 => format!("Bien vu, il s’agit effectivement de « {val_lbl} »."),
+                2 => format!("Parfait, la réponse « {val_lbl} » est juste."),
+                _ => format!("Juste, vous avez bien identifié « {val_lbl} »."),
+            };
+        }
+        if let Some(l) = correct_label {
+            return match idx % 5 {
+                0 => format!("Exact, le choix {l} est la bonne réponse."),
+                1 => format!("Bien joué, c’est effectivement le choix {l}."),
+                2 => format!("Parfait, le choix {l} répond avec précision."),
+                3 => format!("Juste, beau raisonnement sur le choix {l}."),
+                _ => format!("Excellente réponse, le choix {l} est exact."),
+            };
+        }
+        return match idx % 4 {
+            0 => "Exact, votre réponse est juste.".into(),
+            1 => "Bien joué, raisonnement parfaitement maîtrisé.".into(),
+            2 => "Parfait, le résultat est tout à fait juste.".into(),
+            _ => "Excellente précision dans votre réponse.".into(),
+        };
+    }
+
+    if is_ar {
+        if qtype == "boolean" && !val_lbl.is_empty() {
+            return match idx % 4 {
+                0 => format!("الإجابة الصحيحة هي « {val_lbl} »."),
+                1 => format!("الصواب في هذه العبارة هو « {val_lbl} »."),
+                2 => format!("العبارة في الواقع « {val_lbl} »."),
+                _ => format!("الإجابة المنتظرة هنا هي « {val_lbl} »."),
+            };
+        }
+        if let Some(l) = correct_label {
+            return match idx % 4 {
+                0 => format!("الخيار الصحيح هو {l}."),
+                1 => format!("الجواب الأدق هنا هو الخيار {l}."),
+                2 => format!("كان ينبغي اختيار الإجابة {l}."),
+                _ => format!("الخيار {l} هو الذي يحقق المطلوب."),
+            };
+        }
+        return match idx % 3 {
+            0 => "لنراجع معاً خطوات الحل الصحيحة.".into(),
+            1 => "إليك النقطة الأساسية لحل هذا السؤال.".into(),
+            _ => "لنتأمل الطريقة الدقيقة بهدوء.".into(),
+        };
+    }
+
+    if qtype == "boolean" && !val_lbl.is_empty() {
+        return match idx % 4 {
+            0 => format!("La proposition est en réalité « {val_lbl} »."),
+            1 => format!("Il fallait ici répondre « {val_lbl} »."),
+            2 => format!("La réponse attendue était « {val_lbl} »."),
+            _ => format!("En réalité, l’affirmation est « {val_lbl} »."),
+        };
+    }
+    if let Some(l) = correct_label {
+        return match idx % 5 {
+            0 => format!("La bonne réponse est le choix {l}."),
+            1 => format!("Il fallait ici retenir le choix {l}."),
+            2 => format!("C’est le choix {l} qui répond à la question."),
+            3 => format!("La réponse attendue était le choix {l}."),
+            _ => format!("Sur cette question, l’option correcte est le choix {l}."),
+        };
+    }
+    match idx % 3 {
+        0 => "Reprenons ensemble la méthode attendue.".into(),
+        1 => "Voici le point clé pour réussir cette question.".into(),
+        _ => "Observons ensemble la démarche exacte.".into(),
+    }
 }
 
 /// État du minuteur : « is-warn » sous 20 s, « is-low » sous 10 s, « is-out » à zéro.
@@ -1073,6 +1277,13 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         })
         .collect();
 
+    let tier = if pct_f >= 80.0 {
+        "hi"
+    } else if pct_f >= 50.0 {
+        "mid"
+    } else {
+        "low"
+    };
     let wrong_count = st.history.iter().filter(|r| !r.correct).count();
     let retry_wrong_btn = if wrong_count > 0 {
         let lbl = if is_ar {
@@ -1081,7 +1292,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
             format!("Retravailler mes erreurs ({wrong_count})")
         };
         format!(
-            r##"<button type="button" class="btn primary ar-auto" {}>{lbl}</button>"##,
+            r##"<button type="button" class="qz-btn qz-btn--go ar-auto" {}>{lbl}</button>"##,
             data_action(Action::QuizRetryWrong),
         )
     } else {
@@ -1092,11 +1303,11 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         if pct_f < 50.0 {
             let lbl = if is_ar { "مراجعة ملخص الدرس" } else { "Revoir la fiche de cours" };
             format!(
-                r##"<a class="btn ar-auto" href="#/eleve/{}">{lbl}</a>"##,
+                r##"<a class="qz-btn qz-btn--soft ar-auto" href="#/eleve/{}">{lbl}</a>"##,
                 esc_attr(&st.class_id)
             )
         } else {
-            let ex_cls = if wrong_count == 0 { "btn primary ar-auto" } else { "btn ar-auto" };
+            let ex_cls = if wrong_count == 0 { "qz-btn qz-btn--go ar-auto" } else { "qz-btn qz-btn--soft ar-auto" };
             let lbl = if is_ar { "الانتقال إلى التمارين ←" } else { "Passer aux exercices →" };
             format!(
                 r##"<a class="{ex_cls}" href="#/eleve/{}/exercices/{}">{lbl}</a>"##,
@@ -1119,6 +1330,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         format!(r#"<span>Temps <b>{dur}</b></span>"#, dur = fmt_time(st.total_elapsed))
     };
     let retry_lbl = if is_ar { "إعادة المحاولة" } else { "Recommencer" };
+    let bilan_lbl = if is_ar { "النتيجة" } else { "Bilan" };
     let back_lbl = if st.is_concours {
         if is_ar { "العودة إلى المباريات" } else { "Retour aux concours" }
     } else if is_ar {
@@ -1130,16 +1342,22 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
     format!(
         r##"<main class="page-main page-main--quiz" id="quiz" data-state="done">
           <header class="qz-bar no-print">
-            <a class="qz-back" href="{back_href}" aria-label="{back_lbl}" title="{back_lbl}">{ico_back}</a>
+            <a class="ib qz-back" href="{back_href}" aria-label="{back_lbl}" title="{back_lbl}">{ico_back}</a>
+            <div class="qz-epi">
+              <span class="qz-epi__rule" aria-hidden="true"></span>
+              <span class="qz-epi__lbl ar-auto">{bilan_lbl}</span>
+              <span class="qz-epi__rule is-right" aria-hidden="true"></span>
+            </div>
+            <div class="qz-bar__end"></div>
           </header>
           <div class="qz-stage">
-            <section class="qz-q qz-end">
+            <section class="qz-q qz-end" data-tier="{tier}">
               <div class="qz-end__ring" style="--p:{pct_num}"><b dir="ltr">{pct_str}</b></div>
               <h2 class="qz-end__title ar-auto">{headline}</h2>
               <div class="qz-end__stats">{score_pill}{time_pill}</div>
               <div class="qz-end__acts">
                 {retry_wrong_btn}
-                <button type="button" class="btn ar-auto" {act_retry}>{ico_re} {retry_lbl}</button>
+                <button type="button" class="qz-btn qz-btn--soft ar-auto" {act_retry}>{ico_re}<span>{retry_lbl}</span></button>
                 {ex_link}
               </div>
             </section>
@@ -1149,7 +1367,7 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         act_retry = data_action(Action::QuizRetry),
         pct_str = fmt_pct(pct_f),
         ico_re = icon("refresh", 14, ""),
-        ico_back = icon("arrow-left", 17, ""),
+        ico_back = icon("arrow-left", 17, "ico-back"),
     )
 }
 
@@ -1226,6 +1444,8 @@ mod quiz_media_tests {
         assert!(ar_bool.contains(r#"data-kind="tf""#));
         assert!(ar_bool.contains("صحيح"));
         assert!(ar_bool.contains("خطأ"));
+        assert!(!ar_bool.contains("qz-opt__key"), "boolean Vrai/Faux options must omit A/B numbering");
+        assert!(ar_bool.contains("qz-opt--nokey"));
 
         // Skip Q1 -> moves to Q2 with Précédent enabled
         assert!(!st.skip_current());
@@ -1313,24 +1533,27 @@ mod quiz_media_tests {
         let html = render_quiz_view(&st, false, false, "");
         assert!(html.contains(r#"<header class="qz-bar no-print">"#));
         assert!(html.contains(r#"<span class="qz-count" dir="ltr" aria-label="Question 1 sur 2" title="Question 1 sur 2"><b>01</b><i>/</i>02</span>"#));
-        assert!(html.contains(r#"class="qz-timer is-warn" id="quiz-timer""#));
-        assert!(html.contains(r#"<bdi id="quiz-timer-val" class="qz-timer__val" dir="ltr">00:18</bdi>"#));
+        assert!(html.contains(r#"class="mx-timer qz-timer is-warn" id="quiz-timer""#));
+        assert!(html.contains(r#"<bdi id="quiz-timer-val" class="mx-timer__val" dir="ltr">00:18</bdi>"#));
         assert!(html.contains(r#"data-q="0" data-state="open" data-kind="grid""#));
         // Deux réponses courtes : cartes en grille, lettre et contenu.
-        assert!(html.contains(r#"class="qz-opts qz-opts--grid qz-opts--short" role="radiogroup""#));
+        assert!(html.contains(r#"class="qz-opts qz-opts--grid qz-opts--short" data-n="2" role="radiogroup""#));
         assert!(html.contains(r#"<b class="qz-opt__key">A</b>"#));
         st.time_left = 7;
-        assert!(render_quiz_view(&st, false, false, "").contains(r#"class="qz-timer is-low""#));
-        // Après validation : bonne réponse étiquetée, choix faux marqué, autres estompés.
+        assert!(render_quiz_view(&st, false, false, "").contains(r#"class="mx-timer qz-timer is-low""#));
+        // Après validation : bonne réponse et choix erroné signalés par état/icône (sans badges flottants redondants).
         st.selected_choice = Some(1);
         st.evaluate_current();
         let done = render_quiz_view(&st, false, false, "");
         assert!(done.contains(r#"class="qz-opt is-ok""#));
         assert!(done.contains(r#"class="qz-opt is-bad""#));
-        assert!(done.contains("Bonne réponse</span></em>"));
-        assert!(done.contains("Votre choix</span></em>"));
+        assert!(!done.contains("qz-opt__tag"), "floating redundant choice tags must be omitted");
+        assert!(done.contains(r#"class="qz-stroke qz-stroke--ok""#));
+        assert!(done.contains(r#"class="qz-stroke qz-stroke--bad""#));
         assert!(done.contains(r#"class="qz-note qz-note--ko""#));
-        assert!(done.contains("La réponse correcte est le choix A. Explication :"));
+        assert!(done.contains("La bonne réponse est le choix A."));
+        assert!(!done.contains("—"), "explanation header must not contain dashes");
+        assert!(!done.contains("qz-note__kicker"), "explication badge must be omitted");
         assert!(done.contains(r#"data-state="answered""#));
         assert!(!html.contains("data-theme-toggle"), "dark mode button must not be displayed on Quiz page");
     }
@@ -1360,7 +1583,7 @@ mod quiz_media_tests {
         st.time_left = 0;
         st.evaluate_current();
         let html = render_quiz_view(&st, false, false, "");
-        assert!(html.contains(r#"class="qz-timer is-out" id="quiz-timer""#));
+        assert!(html.contains(r#"class="mx-timer qz-timer is-out" id="quiz-timer""#));
         assert!(html.contains(r#"<span class="qz-timeout">Temps écoulé.</span>"#));
     }
 }

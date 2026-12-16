@@ -24,7 +24,7 @@ pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
 
 use serde_json::{json, Value};
 
-const VERSION: &str = "json_engine 1.10.0 (rust/wasm32 modular + studio + exercise-intelligence + crdt-sync + routing + domain + pedagogy-brain + admin-portfolio + lexique-validation)";
+pub const VERSION: &str = "json_engine 1.11.0 (rust backend crdt + studio + exercise-intelligence + routing + domain + pedagogy-brain + admin-portfolio + lexique-validation)";
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
 #[unsafe(no_mangle)]
@@ -53,6 +53,17 @@ pub fn dispatch(input: &str) -> String {
         "studio-parse-import" => return studio::op_studio_parse_import(&parsed).to_string(),
         "sanitize-title" => return exercise::op_sanitize_title(&parsed).to_string(),
         "merge-progress" => return exercise::op_merge_progress(&parsed).to_string(),
+        "merge-overrides" => return exercise::op_merge_overrides(&parsed).to_string(),
+        "summarize-student" => {
+            let sid = parsed.get("studentId").and_then(Value::as_str).unwrap_or("");
+            let rec = parsed.get("record").unwrap_or(&Value::Null);
+            return json!({
+                "ok": true,
+                "engine": "json",
+                "summary": exercise::summarize_student_record(sid, rec),
+            })
+            .to_string();
+        }
         "chapter-mastery" => return exercise::op_chapter_mastery(&parsed).to_string(),
         "resolve-parent-route" => return routing::op_resolve_parent_route(&parsed).to_string(),
         "resolve-cold-start" => return routing::op_resolve_cold_start(&parsed).to_string(),

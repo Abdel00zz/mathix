@@ -126,7 +126,7 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
     let tab_lock_ico = if is_auth {
         String::new()
     } else {
-        format!(r##"<span class="tab-lock-ico" aria-hidden="true">{}</span>"##, icon("lock", 12, ""))
+        format!(r##"<span class="tab-lock-ico" aria-hidden="true">{}</span>"##, icon("lock", 16, ""))
     };
     let tab_lock_attr = if is_auth {
         ""
@@ -258,7 +258,7 @@ fn render_learn_tab(
               <span class="tx"><b class="ar-auto">{label}</b><small class="ar-auto">{detail}</small></span>
               <button type="button" class="stp-btn stp-btn--acct ar-auto" {act} data-reason="{reason}">{acct_cta}</button>
             </li>"##,
-            lock = icon("lock", 17, ""),
+            lock = icon("lock", 28, ""),
             act = data_action(Action::RequireAccount),
         )
     };
@@ -348,7 +348,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_rev}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/revision/{chid}/{rpath}">{cta_lbl}</a>
                     </li>"##,
-                    ico = icon("lock-open", 17, ""),
+                    ico = icon("lock-open", 28, ""),
                     cid = esc_attr(class_id),
                     chid = esc_attr(ch_id),
                     rpath = esc_attr(r_path),
@@ -383,7 +383,7 @@ fn render_learn_tab(
                         } else {
                             "Complément".into()
                         },
-                        ico = icon("lock-open", 17, ""),
+                        ico = icon("lock-open", 28, ""),
                         cid = esc_attr(class_id),
                         chid = esc_attr(ch_id),
                         ep = esc_attr(ep),
@@ -408,7 +408,7 @@ fn render_learn_tab(
                           <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
                           <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
                         </li>"##,
-                        ico = icon("lock-open", 17, ""),
+                        ico = icon("lock-open", 28, ""),
                         cid = esc_attr(class_id),
                         chid = esc_attr(ch_id),
                         qpath = esc_attr(q_path),
@@ -425,7 +425,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
                     </li>"##,
-                    ico = icon("lock-open", 17, ""),
+                    ico = icon("lock-open", 28, ""),
                     cid = esc_attr(class_id),
                     chid = esc_attr(ch_id),
                     qpath = esc_attr(q_path),
@@ -443,7 +443,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{lock_sub}</small></span>
                       <span class="stp-lock-tag ar-auto">{lock_tag}</span>
                     </li>"##,
-                    lock = icon("lock", 17, ""),
+                    lock = icon("lock", 28, ""),
                 ));
             }
         }
@@ -460,7 +460,7 @@ fn render_learn_tab(
                           <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
                           <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
                         </li>"##,
-                        ico = icon("lock-open", 17, ""),
+                        ico = icon("lock-open", 28, ""),
                         cid = esc_attr(class_id),
                         chid = esc_attr(ch_id),
                     ));
@@ -476,7 +476,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
                     </li>"##,
-                    ico = icon("lock-open", 17, ""),
+                    ico = icon("lock-open", 28, ""),
                     cid = esc_attr(class_id),
                     chid = esc_attr(ch_id),
                 ));
@@ -493,7 +493,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{lock_sub}</small></span>
                       <span class="stp-lock-tag ar-auto">{lock_tag}</span>
                     </li>"##,
-                    lock = icon("lock", 17, ""),
+                    lock = icon("lock", 28, ""),
                 ));
             }
         }
@@ -591,7 +591,7 @@ fn render_learn_tab(
             let lock_ico = format!(
                 r##"<span class="ch-lock-ico" aria-hidden="true" title="{tip}">{ico}</span>"##,
                 tip = esc_attr(&locked_ch_tip),
-                ico = icon("lock", 13, ""),
+                ico = icon("lock", 19, ""),
             );
             if ch_pct > 0 {
                 format!("{lock_ico}<span>{ch_pct}&nbsp;%</span>")
@@ -1305,9 +1305,9 @@ fn render_simulations_list(
         }
         let stars: String = (1..=3u8).map(|i| if i <= level { '★' } else { '☆' }).collect();
         let (name, desc) = match level {
-            1 => ("Abordable", "Consolider les réflexes essentiels, notion par notion."),
-            2 => ("Standard", "Le rythme et l’exigence de l’examen national."),
-            _ => ("Exigeant", "Approfondir le raisonnement, viser une rédaction irréprochable."),
+            1 => ("Facile", "Consolider les réflexes essentiels, notion par notion."),
+            2 => ("Moyen", "Le rythme et l’exigence de l’examen national."),
+            _ => ("Difficile", "Approfondir le raisonnement, viser une rédaction irréprochable."),
         };
         let head = format!(
             r##"<span class="acc-tt"><span class="acc-t">{name}</span><span class="acc-desc">{desc}</span></span><span class="idx-stars" aria-label="Niveau {level} sur 3">{stars}</span>{tr}<span class="acc-n">{cnt}</span>"##,

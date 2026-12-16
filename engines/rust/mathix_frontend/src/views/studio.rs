@@ -791,28 +791,59 @@ pub fn render_studio(
     let outline_html = match (st.kind.as_str(), st.draft_doc.as_ref()) {
         ("revision", Some(doc)) => {
             let secs = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
+            let (ar_done, ar_total) = revision_ar_coverage(doc);
+            let mut ltr_idx = 0usize;
             let items: String = secs
                 .iter()
                 .enumerate()
                 .map(|(si, s)| {
                     let raw = s["title"].as_str().unwrap_or("");
+                    let has_t = !raw.trim().is_empty();
+                    let has_ar = section_title_ar(s).is_some();
                     let t = math_engine::analyze::plain_title(raw);
                     let n = s["blocks"].as_array().map(|a| a.len()).unwrap_or(0);
+                    let ltr_lbl = if has_t {
+                        let c = (b'A' + (ltr_idx % 26) as u8) as char;
+                        ltr_idx += 1;
+                        c.to_string()
+                    } else {
+                        "·".to_string()
+                    };
+                    let ar_badge = if has_t {
+                        if has_ar {
+                            r##"<span class="st-outline__ar is-ok" title="Traduction arabe présente">ع</span>"##
+                        } else {
+                            r##"<span class="st-outline__ar is-miss" title="Traduction arabe manquante">ع</span>"##
+                        }
+                    } else {
+                        ""
+                    };
                     format!(
-                        r##"<button type="button" class="st-outline__item" {act} data-si="{si}" title="{ta}"><span class="st-outline__ltr">{ltr}</span><span class="st-outline__t">{te}</span><span class="st-outline__n">{n}</span></button>"##,
+                        r##"<button type="button" class="st-outline__item" {act} data-si="{si}" title="{ta}"><span class="st-outline__ltr">{ltr_lbl}</span><span class="st-outline__t">{te}</span>{ar_badge}<span class="st-outline__n">{n}</span></button>"##,
                         act = data_action(Action::StudioJumpSec),
-                        ltr = (b'A' + (si % 26) as u8) as char,
                         ta = esc_attr(&t),
-                        te = if raw.trim().is_empty() {
-                            "<em>Sans titre</em>".to_string()
+                        te = if !has_t {
+                            "<em>Introduction</em>".to_string()
                         } else {
                             crate::math_html::render_inline_title(raw)
                         },
                     )
                 })
                 .collect();
+            let ar_hd = if ar_total > 0 {
+                let cls = if ar_done == ar_total {
+                    " is-done"
+                } else if ar_done > 0 {
+                    " is-part"
+                } else {
+                    ""
+                };
+                format!(r##"<span class="st-ar-cov{cls}">AR {ar_done}/{ar_total}</span>"##)
+            } else {
+                String::new()
+            };
             format!(
-                r##"<div class="st-outline" aria-label="Plan du document"><p class="st-outline__hd">Plan du document <span>{}</span></p><div class="st-outline__list">{items}</div></div>"##,
+                r##"<div class="st-outline" aria-label="Plan du document"><p class="st-outline__hd">Plan du document <span>{ar_hd} {}</span></p><div class="st-outline__list">{items}</div></div>"##,
                 secs.len()
             )
         }
@@ -1034,9 +1065,14 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
 
     if kind == "revision" {
         let title = doc["header"]["title"].as_str().unwrap_or("");
+        let title_ar = doc["header"]["titleAr"]
+            .as_str()
+            .or_else(|| doc["header"]["title_ar"].as_str())
+            .unwrap_or("");
         let subtitle = doc["header"]["subtitle"].as_str().unwrap_or("");
         let context = doc["header"]["context"].as_str().unwrap_or("");
         let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
+        let (ar_done, ar_total) = revision_ar_coverage(doc);
         let total_blocks: usize = sections
             .iter()
             .map(|s| s["blocks"].as_array().map(|a| a.len()).unwrap_or(0))
@@ -1045,14 +1081,24 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
         let cmdbar = render_command_bar(
             st,
             "",
-            &format!("{} sect. · {} blocs", sections.len(), total_blocks),
+            &format!("{} sect. · {} blocs · AR {ar_done}/{ar_total}", sections.len(), total_blocks),
         );
 
         let mut sec_html = String::new();
+        let mut ltr_idx = 0usize;
         for (si, s) in sections.iter().enumerate() {
             let stitle = s["title"].as_str().unwrap_or("");
+            let stitle_ar = section_title_ar(s).unwrap_or("");
+            let has_title = !stitle.trim().is_empty();
             let blocks = s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default();
-            let ltr = (b'A' + (si % 26) as u8) as char;
+            let ltr_badge = if has_title {
+                let c = (b'A' + (ltr_idx % 26) as u8) as char;
+                ltr_idx += 1;
+                format!("{c}.")
+            } else {
+                "Intro".to_string()
+            };
+            let ltr_cls = if has_title { "st-sec__ltr" } else { "st-sec__ltr is-intro" };
             let mut b_html = String::new();
             let mut matched_in_sec = 0usize;
             for (bi, b) in blocks.iter().enumerate() {
@@ -1069,6 +1115,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                     && !search_matches(btitle, sq)
                     && !search_matches(&content, sq)
                     && !search_matches(stitle, sq)
+                    && !search_matches(stitle_ar, sq)
                 {
                     continue;
                 }
@@ -1142,11 +1189,35 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                 &st.add_block_type,
                 &data_action(Action::StudioAddBlkTypePick),
             );
+            let ar_row = if has_title {
+                let ar_ok = if !stitle_ar.is_empty() { " is-ok" } else { "" };
+                let math_hint = if stitle.contains('$') && !stitle_ar.contains('$') {
+                    r##"<span class="st-sec__ar-hint" title="Gardez les formules LaTeX entre $…$ : le rendu les isole automatiquement en LTR">$…$ LTR</span>"##
+                } else {
+                    ""
+                };
+                format!(
+                    r##"<div class="st-sec__ar-row">
+                    <span class="st-ar-tag{ar_ok}" title="Traduction arabe affichée à droite du titre de section">AR</span>
+                    <input class="st-sec__title-ar ar-auto" type="text" dir="rtl" lang="ar" {act_star} data-si="{si}" value="{star_a}" placeholder="الترجمة العربية لعنوان الفقرة (مثال: الخاصيات الجبرية للدالة $\ln$)…" aria-label="Traduction arabe de la section {ltr_badge}" />
+                    {math_hint}
+                  </div>"##,
+                    act_star = data_action(Action::StudioRevSecTitleAr),
+                    star_a = esc_attr(stitle_ar),
+                )
+            } else {
+                String::new()
+            };
+            let add_target_lbl = if has_title {
+                format!("en {}", ltr_badge.trim_end_matches('.'))
+            } else {
+                "en intro".to_string()
+            };
             sec_html.push_str(&format!(
                 r##"<div class="st-sec" id="st-sec-{si}">
                   <div class="st-sec__hd">
-                    <span class="st-sec__ltr">{ltr}.</span>
-                    <input class="st-sec__title" type="text" {act_st} data-si="{si}" value="{st_a}" placeholder="Titre de section…" />
+                    <span class="{ltr_cls}">{ltr_badge}</span>
+                    <input class="st-sec__title" type="text" {act_st} data-si="{si}" value="{st_a}" placeholder="Titre de section (laisser vide pour l’introduction)…" />
                     <span class="badge">{n} blocs</span>
                     <div class="st-row-acts">
                       <div class="st-pos-pill">
@@ -1156,10 +1227,11 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                       <button type="button" class="ib st-ib-danger" {act_sdl} data-si="{si}" title="Supprimer la section"{sdel_dis}>{ico_del}</button>
                     </div>
                   </div>
+                  {ar_row}
                   <div class="st-blocks">{b_html}</div>
                   <div class="st-add-bar">
                     {add_sel}
-                    <button type="button" class="btn sm" {act_ba} data-si="{si}">{ico_p} Ajouter un bloc en {ltr}</button>
+                    <button type="button" class="btn sm" {act_ba} data-si="{si}">{ico_p} Ajouter un bloc {add_target_lbl}</button>
                   </div>
                 </div>"##,
                 act_st = data_action(Action::StudioRevSecTitle),
@@ -1175,25 +1247,40 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
             ));
         }
 
+        let cov_cls = if ar_total > 0 && ar_done == ar_total {
+            " is-done"
+        } else if ar_done > 0 {
+            " is-part"
+        } else {
+            ""
+        };
         format!(
             r##"<div class="st-ed-body">
               {cmdbar}
               <div class="st-card">
-                <div class="st-card__hd">En-tête de la fiche</div>
-                <div class="st-grid2">
-                  <label class="fld">Titre<input type="text" {act_rt} value="{t_a}" /></label>
-                  <label class="fld">Sous-titre<input type="text" {act_rs} value="{s_a}" /></label>
+                <div class="st-card__hd st-card__hd--split">
+                  <span>En-tête de la fiche</span>
+                  <span id="st-ar-cov"><span class="st-ar-cov{cov_cls}" title="Sections titrées pourvues d’une traduction arabe (titleAr)">AR {ar_done}/{ar_total}</span></span>
                 </div>
-                <label class="fld" style="margin-top:8px">Contexte / Niveau<input type="text" {act_rc} value="{ctx_a}" placeholder="Ex. 2e Bac Sciences Mathématiques" /></label>
+                <div class="st-grid2">
+                  <label class="fld">Titre (FR)<input type="text" {act_rt} value="{t_a}" /></label>
+                  <label class="fld fld--ar">Titre arabe (AR)<input type="text" class="st-inp-ar ar-auto" dir="rtl" lang="ar" {act_rtar} value="{tar_a}" placeholder="العنوان بالعربية (اختياري)…" /></label>
+                </div>
+                <div class="st-grid2" style="margin-top:8px">
+                  <label class="fld">Sous-titre<input type="text" {act_rs} value="{s_a}" /></label>
+                  <label class="fld">Contexte / Niveau<input type="text" {act_rc} value="{ctx_a}" placeholder="Ex. 2e Bac Sciences Expérimentales" /></label>
+                </div>
               </div>
               <div class="st-sections">{sec_html}</div>
               <button type="button" class="btn" style="justify-content:center" {act_rsa}>{ico_p} Ajouter une section</button>
             </div>"##,
             act_rt = data_action(Action::StudioRevTitle),
+            act_rtar = data_action(Action::StudioRevTitleAr),
             act_rs = data_action(Action::StudioRevSub),
             act_rc = data_action(Action::StudioRevCtx),
             act_rsa = data_action(Action::StudioRevSecAdd),
             t_a = esc_attr(title),
+            tar_a = esc_attr(title_ar),
             s_a = esc_attr(subtitle),
             ctx_a = esc_attr(context),
             ico_p = icon("plus", 14, ""),
@@ -1496,7 +1583,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                 </div>
                 <div class="st-grid2">
                   <label class="fld">Thème / Sujet<input type="text" {act_tp} value="{t_a}" /></label>
-                  <label class="fld">Difficulté<input type="text" {act_df} value="{d_a}" placeholder="facile | moyen | difficile" /></label>
+                  <label class="fld">Difficulté<input type="text" {act_df} value="{d_a}" placeholder="Facile | Moyen | Difficile" /></label>
                 </div>
                 <label class="fld" style="margin-top:10px">Contexte / Énoncé initial<textarea class="st-json-ta" style="min-height:68px" rows="2" {act_ct}>{c_e}</textarea></label>
                 {lead_m_thumbs}
@@ -1526,6 +1613,31 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
     }
 }
 
+pub fn section_title_ar(sec: &Value) -> Option<&str> {
+    sec.get("titleAr")
+        .or_else(|| sec.get("title_ar"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+}
+
+/// Compte `(sections_titrées_avec_titleAr, sections_titrées_totales)` d'une fiche de révision.
+pub fn revision_ar_coverage(doc: &Value) -> (usize, usize) {
+    let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let mut total = 0usize;
+    let mut done = 0usize;
+    for s in sections {
+        let has_title = s["title"].as_str().map(|t| !t.trim().is_empty()).unwrap_or(false);
+        if has_title {
+            total += 1;
+            if section_title_ar(s).is_some() {
+                done += 1;
+            }
+        }
+    }
+    (done, total)
+}
+
 pub fn render_live_preview(doc: &Value, kind: &str) -> String {
     render_live_preview_ext(doc, kind, "", "../")
 }
@@ -1533,10 +1645,23 @@ pub fn render_live_preview(doc: &Value, kind: &str) -> String {
 pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_prefix: &str) -> String {
     if kind == "revision" {
         let title = doc["header"]["title"].as_str().unwrap_or("Aperçu fiche");
+        let title_ar = doc["header"]["titleAr"]
+            .as_str()
+            .or_else(|| doc["header"]["title_ar"].as_str())
+            .map(str::trim)
+            .unwrap_or("");
         let sub = doc["header"]["subtitle"].as_str().unwrap_or("");
         let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
+        let hdr_ar = if title_ar.is_empty() {
+            String::new()
+        } else {
+            format!(
+                r##"<span class="st-prev-h1__ar ar-auto" dir="rtl" lang="ar">{}</span>"##,
+                render_inline_title(title_ar)
+            )
+        };
         let mut body = format!(
-            r##"<h2 class="les-h1" style="font-size:22px;margin-bottom:6px">{}</h2>"##,
+            r##"<h2 class="les-h1 st-prev-h1"><span class="st-prev-h1__fr">{}</span>{hdr_ar}</h2>"##,
             render_inline_title(title)
         );
         if !sub.trim().is_empty() {
@@ -1545,11 +1670,25 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                 render_inline_title(sub)
             ));
         }
+        let mut ltr_idx = 0usize;
         for s in sections {
             let st_t = s["title"].as_str().unwrap_or("");
-            if !st_t.is_empty() {
+            if !st_t.trim().is_empty() {
+                let ltr = (b'A' + (ltr_idx % 26) as u8) as char;
+                let ltr_ar = crate::views::revision::section_letter_ar(ltr_idx);
+                ltr_idx += 1;
+                let st_ar = section_title_ar(s).unwrap_or("");
+                let ar_cls = if st_ar.is_empty() { "" } else { " has-ar" };
+                let ar_span = if st_ar.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        r##"<span class="st-prev-lh__ar ar-auto" dir="rtl" lang="ar"><span class="st-prev-lh__ltr-ar">{ltr_ar}</span><span>{}</span></span>"##,
+                        crate::views::revision::render_inline_title_ar(st_ar)
+                    )
+                };
                 body.push_str(&format!(
-                    r##"<h3 class="les-sec-h" style="margin:18px 0 10px">{}</h3>"##,
+                    r##"<h3 class="les-sec-h st-prev-lh{ar_cls}"><span class="st-prev-lh__fr" dir="ltr" lang="fr"><span class="st-prev-lh__ltr">{ltr}.</span><span>{}</span></span>{ar_span}</h3>"##,
                     render_inline_title(st_t)
                 ));
             }
@@ -2219,4 +2358,43 @@ pub fn render_history_modal(path: &str, entries: &[Value]) -> String {
         r##"<div class="st-res-list">{rows}</div>
         <p class="body-muted" style="margin:10px 0 0;font-size:12px">« Charger » replace la version dans l’éditeur (sans publier automatiquement) afin de relire avant republication.</p>"##
     )
+}
+
+#[cfg(test)]
+mod studio_bilingual_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn revision_ar_coverage_and_preview_render_bilingual_split() {
+        let doc = json!({
+            "header": {
+                "title": "Fonctions logarithmes",
+                "titleAr": "الدوال اللوغاريتمية",
+                "subtitle": "Cours complet"
+            },
+            "sections": [
+                { "id": "intro", "title": "", "blocks": [{ "type": "intro", "content": "Intro." }] },
+                { "id": "s1", "title": "Propriétés algébriques de $\\ln$", "titleAr": "الخاصيات الجبرية للدالة $\\ln$", "blocks": [] },
+                { "id": "s2", "title": "Autres fonctions logarithmes", "blocks": [] }
+            ]
+        });
+        assert_eq!(revision_ar_coverage(&doc), (1, 2));
+
+        let mut st = StudioState::default();
+        st.kind = "revision".into();
+        let ed_html = render_fields_editor(&doc, &st, "", "../");
+        assert!(ed_html.contains("studio-rev-title-ar"));
+        assert!(ed_html.contains("studio-rev-sec-title-ar"));
+        assert!(ed_html.contains("AR 1/2"));
+        let sec_ar_act = data_action(Action::StudioRevSecTitleAr);
+        // Intro section must not get an Arabic title input
+        assert!(!ed_html.contains(&format!(r#"{sec_ar_act} data-si="0""#)));
+        assert!(ed_html.contains(&format!(r#"{sec_ar_act} data-si="1""#)));
+
+        let prev = render_live_preview(&doc, "revision");
+        assert!(prev.contains("st-prev-lh has-ar"));
+        assert!(prev.contains("st-prev-lh__ltr\">A.</span>"));
+        assert!(prev.contains("الخاصيات الجبرية للدالة"));
+    }
 }

@@ -264,8 +264,18 @@ pub fn canonical_block_type(raw: &str) -> &str {
 pub fn op_studio_format(doc: &Value) -> Value {
     let mut clean = doc.clone();
     let mut normalized_types = 0u32;
+    if let Some(hdr) = clean.get_mut("header").and_then(Value::as_object_mut)
+        && hdr.get("titleAr").and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(false)
+    {
+        hdr.remove("titleAr");
+    }
     if let Some(sections) = clean.get_mut("sections").and_then(Value::as_array_mut) {
         for sec in sections {
+            if let Some(so) = sec.as_object_mut()
+                && so.get("titleAr").and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(false)
+            {
+                so.remove("titleAr");
+            }
             if let Some(blocks) = sec.get_mut("blocks").and_then(Value::as_array_mut) {
                 for blk in blocks {
                     if let Some(obj) = blk.as_object_mut() {

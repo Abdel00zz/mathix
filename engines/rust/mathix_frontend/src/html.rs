@@ -63,6 +63,44 @@ pub fn fmt_time(secs: u64) -> String {
     format!("{m}:{s:02}")
 }
 
+/// Format horloge fixe : `MM:SS` sous 1 h, puis `H:MM:SS` au-delà.
+pub fn fmt_clock(secs: u64) -> String {
+    if secs >= 3600 {
+        format!("{}:{:02}:{:02}", secs / 3600, (secs % 3600) / 60, secs % 60)
+    } else {
+        format!("{:02}:{:02}", secs / 60, secs % 60)
+    }
+}
+
+/// Pastille de minuteur unifiée (.mx-timer) partagée par le Quiz, les Concours et les Épreuves.
+pub fn render_timer_pill(
+    id: &str,
+    val_id: &str,
+    value: &str,
+    suffix: &str,
+    state_cls: &str,
+    aria_label: &str,
+    extra_cls: &str,
+) -> String {
+    let extra = if extra_cls.is_empty() {
+        String::new()
+    } else {
+        format!(" {extra_cls}")
+    };
+    let sub = if suffix.is_empty() {
+        String::new()
+    } else {
+        format!(r##"<span class="mx-timer__sub" dir="ltr">{}</span>"##, esc(suffix))
+    };
+    format!(
+        r##"<span class="mx-timer{extra}{state_cls}" id="{id}" role="timer" aria-label="{aria}" title="{aria}"><i class="mx-timer__dot" aria-hidden="true"></i><bdi id="{val_id}" class="mx-timer__val" dir="ltr">{val}</bdi>{sub}</span>"##,
+        id = esc_attr(id),
+        val_id = esc_attr(val_id),
+        aria = esc_attr(aria_label),
+        val = esc(value),
+    )
+}
+
 pub fn fmt_pct(n: f64) -> String {
     format!("{}\u{00a0}%", n.round() as i64)
 }
@@ -152,8 +190,8 @@ pub fn icon_path(name: &str) -> &'static str {
         "key" => r#"<circle class="ico-duo" cx="8.25" cy="15.5" r="4.25" fill="currentColor" stroke="none"/><circle cx="8.25" cy="15.5" r="4.25"/><path d="M11.35 12.4L20.5 3.25M17.25 6.5l2.75 2.75M14.75 9l2 2"/>"#,
         "refresh" => r#"<path d="M19.75 5.5v4.75H15"/><path d="M19.2 10.25a7.75 7.75 0 1 0 .55 3"/>"#,
         "info" => r#"<circle class="ico-duo" cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M12 11.25v4.75"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/>"#,
-        "lock" => r#"<rect class="ico-duo" x="4.5" y="10.5" width="15" height="10" rx="2.75" fill="currentColor" stroke="none"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.75"/><path d="M8 10.5V7.25a4 4 0 0 1 8 0v3.25"/><circle cx="12" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>"#,
-        "lock-open" => r#"<rect class="ico-duo" x="4.5" y="10.5" width="15" height="10" rx="2.75" fill="currentColor" stroke="none"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.75"/><path d="M7.5 10.5V7.25a4.5 4.5 0 0 1 8.4-2.1"/><circle cx="12" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>"#,
+        "lock" => r#"<rect class="ico-duo" x="4" y="10" width="16" height="11" rx="3.5" fill="currentColor" stroke="none"/><rect x="4" y="10" width="16" height="11" rx="3.5"/><path d="M7.75 10V7a4.25 4.25 0 0 1 8.5 0v3"/><circle cx="12" cy="14.75" r="1.45" fill="currentColor" stroke="none"/><path d="M12 16v2.1"/>"#,
+        "lock-open" => r#"<rect class="ico-duo" x="4" y="10" width="16" height="11" rx="3.5" fill="currentColor" stroke="none"/><rect x="4" y="10" width="16" height="11" rx="3.5"/><path d="M7.75 10V6.85a4.25 4.25 0 0 1 7.95-2.1"/><circle cx="12" cy="14.75" r="1.45" fill="currentColor" stroke="none"/><path d="M12 16v2.1"/>"#,
         "image" => r#"<path class="ico-duo" d="M20.5 16.5l-5-5L6.5 19.5h12a2 2 0 0 0 2-2Z" fill="currentColor" stroke="none"/><rect x="3.5" y="4.5" width="17" height="15" rx="2.25"/><circle cx="9" cy="9.5" r="1.5"/><path d="M20.5 16l-5-5-9 8.5"/>"#,
         "copy" => r#"<rect class="ico-duo" x="9" y="9" width="11" height="11" rx="2" fill="currentColor" stroke="none"/><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 3h9a1.5 1.5 0 0 1 1.5 1.5V5"/>"#,
         "sparkles" => r#"<path class="ico-duo" d="M12 3l1.75 4.95L18.75 9.7l-5 1.75L12 16.5l-1.75-5.05-5-1.75 5-1.75Z" fill="currentColor" stroke="none"/><path d="M12 3l1.75 4.95L18.75 9.7l-5 1.75L12 16.5l-1.75-5.05-5-1.75 5-1.75Z"/><path d="M18.5 15.5l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7Z"/>"#,
@@ -285,20 +323,62 @@ pub fn theme_toggle_button_compact(is_dark: bool, label: &str) -> String {
 }
 
 pub fn render_difficulty_stars(difficulty: Option<&str>, stars_opt: Option<u64>, label_opt: Option<&str>) -> String {
-    let (stars, label) = if let Some(n) = stars_opt.filter(|&v| v > 0) {
-        (n.min(3), label_opt.unwrap_or("Moyen"))
-    } else {
-        let d = difficulty.unwrap_or("").to_lowercase();
-        if d.contains("difficile") || d.contains("hard") || d.contains("avanc") || d.contains("olymp") || d.contains("3") {
-            (3, "Difficile")
-        } else if d.contains("moyen") || d.contains("medium") || d.contains("interm") || d.contains("2") {
-            (2, "Moyen")
-        } else if d.contains("facile") || d.contains("easy") || d.contains("base") || d.contains("1") {
-            (1, "Facile")
+    let norm = |raw: &str| -> Option<(u64, &'static str)> {
+        let d = raw.trim().to_lowercase();
+        if d.is_empty() {
+            return None;
+        }
+        if d.contains("difficile")
+            || d.contains("hard")
+            || d.contains("avanc")
+            || d.contains("soutenu")
+            || d.contains("exigeant")
+            || d.contains("expert")
+            || d.contains("olymp")
+            || d.contains("concours")
+            || d == "4"
+            || d == "5"
+        {
+            Some((3, "Difficile"))
+        } else if d.contains("moyen")
+            || d.contains("medium")
+            || d.contains("interm")
+            || d.contains("standard")
+            || d.contains("correct")
+            || d == "2"
+        {
+            Some((2, "Moyen"))
+        } else if d.contains("facile")
+            || d.contains("easy")
+            || d.contains("simple")
+            || d.contains("base")
+            || d.contains("debut")
+            || d.contains("début")
+            || d.contains("abord")
+            || d.contains("access")
+            || d == "1"
+        {
+            Some((1, "Facile"))
+        } else if d == "3" {
+            Some((3, "Difficile"))
         } else {
-            return String::new();
+            None
         }
     };
+    let (stars, label) = label_opt
+        .and_then(norm)
+        .or_else(|| difficulty.and_then(norm))
+        .or_else(|| {
+            stars_opt.filter(|&v| v > 0).map(|n| match n {
+                1 | 2 => (1, "Facile"),
+                3 => (2, "Moyen"),
+                _ => (3, "Difficile"),
+            })
+        })
+        .unwrap_or((0, ""));
+    if stars == 0 {
+        return String::new();
+    }
     // Étoiles vectorielles : nettes à toute échelle, pleines ou au trait.
     let mut dots = String::new();
     for i in 1..=3 {

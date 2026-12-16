@@ -508,7 +508,6 @@ fn is_excluded_class(cls: &str) -> bool {
             | "revision-purpose-badge"
             | "blk-tools"
             | "app-sol-summary"
-            | "blk-focus-row"
     )
 }
 

@@ -24,10 +24,10 @@ html {
 }
 
 :root {
-  --sbw: 232px;
+  --sbw: 258px;
 }
 :root[data-sb="collapsed"] {
-  --sbw: 80px;
+  --sbw: 104px;
 }
 
 body {
@@ -55,11 +55,9 @@ body {
 }
 
 @media (max-width: 1024px) and (min-width: 721px) {
-  :root {
-    --sbw: 208px;
-  }
+  :root,
   :root[data-sb="collapsed"] {
-    --sbw: 76px;
+    --sbw: 106px;
   }
   :root[data-sb="collapsed"] body {
     padding-inline-start: var(--sbw);
@@ -84,9 +82,13 @@ body[data-v="admin"] {
   padding-inline-start: 0 !important;
 }
 body[data-has-sb="0"] .sb,
+body[data-has-sb="0"] .sb-scrim,
 body[data-v="login"] .sb,
+body[data-v="login"] .sb-scrim,
 body[data-v="admin"] .sb,
-.sb[hidden] {
+body[data-v="admin"] .sb-scrim,
+.sb[hidden],
+.sb-scrim[hidden] {
   display: none !important;
 }
 
@@ -279,11 +281,6 @@ h3 .math-renderer {
   text-decoration-color: currentColor;
 }
 
-html:has(dialog[open]),
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-
 :lang(ar),
 .ar-auto {
   letter-spacing: 0 !important;
@@ -309,7 +306,7 @@ dialog {
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding: 19px 20px;
-  border: 1px solid color-mix(in srgb, var(--line) 88%, var(--ink) 12%);
+  border: 1px solid color-mix(in oklab, var(--line) 88%, var(--ink) 12%);
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
@@ -333,7 +330,12 @@ dialog[open] {
     transform: translateY(10px) scale(0.968);
   }
 }
+dialog:modal {
+  overscroll-behavior: contain;
+}
 dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--scrim);
   -webkit-backdrop-filter: blur(8px) saturate(1.1);
   backdrop-filter: blur(8px) saturate(1.1);
@@ -497,7 +499,6 @@ dialog p {
   #print-dlg,
   #dlg,
   #focus-dlg,
-  .blk-focus-btn,
   .app-sol-summary,
   .les-footer {
     display: none !important;
@@ -622,6 +623,5 @@ dialog p {
   }
   .tabs > .morph-pill { display: none; }
   :where(.stp-btn, .exo-val, .ib) { border: 1px solid ButtonText; }
-  .exo-top-chrono__ring { forced-color-adjust: none; }
   .pal-swatches i { forced-color-adjust: none; }
 }

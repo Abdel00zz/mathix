@@ -23,7 +23,7 @@ pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
 
 use serde_json::{json, Map, Value};
 
-const VERSION: &str = "math_engine 1.5.0 (rust/wasm32 modular + socratic + structure + tkztab + preprocess)";
+pub const VERSION: &str = "math_engine 1.5.0 (rust backend modular + socratic + structure + tkztab + preprocess)";
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
 #[unsafe(no_mangle)]

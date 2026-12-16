@@ -8,7 +8,7 @@ use crate::views::studio::{
     empty_quiz_question, empty_revision_block, extract_media_list, pack_media_list,
     render_block_media_footer, render_block_media_modal, render_history_modal,
     render_live_preview_ext, render_new_chapter_modal, render_resource_manager_modal,
-    StudioMediaTarget, LATEX_MACROS,
+    revision_ar_coverage, StudioMediaTarget, LATEX_MACROS,
 };
 use crate::App;
 
@@ -67,8 +67,27 @@ impl App {
         if let Some(ref doc) = self.studio_state.draft_doc {
             self.studio_state.raw_json = serde_json::to_string_pretty(doc).unwrap_or_else(|_| doc.to_string());
             let prev_html = render_live_preview_ext(doc, &self.studio_state.kind, &base_dir, &self.root_prefix);
+            let ar_cov = if self.studio_state.kind == "revision" {
+                Some(revision_ar_coverage(doc))
+            } else {
+                None
+            };
             self.studio_state.recompute_dirty();
             effs.push(json!({ "type": "patch", "selector": "#st-live-preview", "html": prev_html }));
+            if let Some((ar_done, ar_total)) = ar_cov {
+                let cov_cls = if ar_total > 0 && ar_done == ar_total {
+                    " is-done"
+                } else if ar_done > 0 {
+                    " is-part"
+                } else {
+                    ""
+                };
+                effs.push(json!({
+                    "type": "patch",
+                    "selector": "#st-ar-cov",
+                    "html": format!(r#"<span class="st-ar-cov{cov_cls}">AR {ar_done}/{ar_total}</span>"#)
+                }));
+            }
         }
     }
 
@@ -289,13 +308,27 @@ impl App {
             Action::StudioAddQuizTypePick => {
                 self.studio_state.add_quiz_type = value.to_string();
             }
-            Action::StudioRevTitle | Action::StudioRevSub | Action::StudioRevCtx | Action::StudioRevSecTitle | Action::StudioRevBlkTitle | Action::StudioRevBlkContent => {
+            Action::StudioRevTitle | Action::StudioRevTitleAr | Action::StudioRevSub | Action::StudioRevCtx | Action::StudioRevSecTitle | Action::StudioRevSecTitleAr | Action::StudioRevBlkTitle | Action::StudioRevBlkContent => {
                 if let Some(ref mut doc) = self.studio_state.draft_doc {
                     match action {
                         Action::StudioRevTitle => {
                             if let Some(root) = doc.as_object_mut() {
                                 let hdr = root.entry("header".to_string()).or_insert_with(|| json!({}));
                                 if let Some(h) = hdr.as_object_mut() { h.insert("title".into(), json!(value)); }
+                            }
+                        }
+                        Action::StudioRevTitleAr => {
+                            if let Some(root) = doc.as_object_mut() {
+                                let hdr = root.entry("header".to_string()).or_insert_with(|| json!({}));
+                                if let Some(h) = hdr.as_object_mut() {
+                                    if value.trim().is_empty() {
+                                        h.remove("titleAr");
+                                        h.remove("title_ar");
+                                    } else {
+                                        h.insert("titleAr".into(), json!(value));
+                                        h.remove("title_ar");
+                                    }
+                                }
                             }
                         }
                         Action::StudioRevSub => {
@@ -314,6 +347,18 @@ impl App {
                             let si = data["si"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                             if let Some(sec) = doc.get_mut("sections").and_then(Value::as_array_mut).and_then(|a| a.get_mut(si)).and_then(Value::as_object_mut) {
                                 sec.insert("title".into(), json!(value));
+                            }
+                        }
+                        Action::StudioRevSecTitleAr => {
+                            let si = data["si"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                            if let Some(sec) = doc.get_mut("sections").and_then(Value::as_array_mut).and_then(|a| a.get_mut(si)).and_then(Value::as_object_mut) {
+                                if value.trim().is_empty() {
+                                    sec.remove("titleAr");
+                                    sec.remove("title_ar");
+                                } else {
+                                    sec.insert("titleAr".into(), json!(value));
+                                    sec.remove("title_ar");
+                                }
                             }
                         }
                         Action::StudioRevBlkTitle => {

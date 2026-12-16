@@ -6,7 +6,7 @@ use maud::{html, PreEscaped};
 use serde_json::{json, Value};
 
 use crate::actions::{data_action, Action};
-use crate::html::{dir_of_path, esc, esc_attr, fmt_time, icon, render_difficulty_stars, url_encode};
+use crate::html::{dir_of_path, esc, esc_attr, fmt_clock, fmt_time, icon, render_difficulty_stars, render_timer_pill, url_encode};
 use crate::math_html::{
     render_inline_title, render_math, wrap_with_media,
 };
@@ -73,7 +73,7 @@ fn eval_label(code: &str) -> (&'static str, &'static str) {
     match code {
         "easy" => ("Facile", "ok"),
         "hard" => ("Difficile", "err"),
-        _ => ("Correct", "am"),
+        _ => ("Moyen", "am"),
     }
 }
 
@@ -91,7 +91,7 @@ fn validate_label(evaluated: Option<&str>, is_ar: bool) -> String {
                 match code {
                     "easy" => "Facile",
                     "hard" => "Difficile",
-                    _ => "Correct",
+                    _ => "Moyen",
                 }
             };
             html! {
@@ -712,7 +712,7 @@ fn render_series_nav(
     )
 }
 
-/// Statut du pied de feuille (exercice, épreuve) : « Validé (Correct) en 12:04. ».
+/// Statut du pied de feuille (exercice, épreuve) : « Validé (Moyen) en 12:04. ».
 fn foot_status(ev_code: Option<&str>, dur: u64, is_ar: bool) -> String {
     match ev_code {
         Some(code) => {
@@ -1194,22 +1194,42 @@ pub fn render_exam_detail(
         title = esc(&doc_title),
         foot = render_foot(&status, "all", all_ev, is_ar),
     );
-    // Chrono de l'épreuve : temps écoulé + anneau de la durée officielle consommée.
+    // Minuteur unifié (.mx-timer) : temps écoulé + durée officielle éventuelle.
     let dur_min = exam["duration"].as_u64().filter(|&d| d > 0);
-    let dur_h = dur_min
-        .map(|d| format!(r##"<span class="exo-chrono__dur">/ {} h</span>"##, (d + 30) / 60))
+    let dur_sub = dur_min
+        .map(|d| format!("/ {} h", (d + 30) / 60))
         .unwrap_or_default();
-    let ring = dur_min.map(|_| r##"<i class="exo-top-chrono__ring" aria-hidden="true"></i>"##).unwrap_or_default();
-    let chrono = format!(
-        r##"<span class="exo-top-chrono" role="timer" aria-live="off" style="--dur:{};--el:{}">{ring}<span id="tm">{}</span>{dur_h}</span>"##,
-        dur_min.unwrap_or(0) * 60,
-        st.elapsed_sec,
-        fmt_time(st.elapsed_sec)
+    let timer_state = exam_timer_state_class(st.elapsed_sec, dur_min);
+    let chrono_aria = if is_ar { "المدة المنقضية" } else { "Temps écoulé" };
+    let chrono = render_timer_pill(
+        "exam-timer",
+        "tm",
+        &fmt_clock(st.elapsed_sec),
+        &dur_sub,
+        timer_state,
+        chrono_aria,
+        "exo-timer",
     );
     let top = render_exo_top(&back_href, back_aria, "", "", &chrono, is_ar);
     let pct = (done_count as f64 / total as f64 * 100.0).round() as u64;
     let prog_lbl = if is_ar { format!("تقدم الامتحان : {done_count}/{total}") } else { format!("Progression de l’épreuve : {done_count}/{total} ({pct}%)") };
     render_exo_page(&render_exo_progress_bar(pct, &prog_lbl), &top, st, store, is_dark, "", &body)
+}
+
+/// État visuel du minuteur d'épreuve selon la part de durée officielle écoulée.
+pub fn exam_timer_state_class(elapsed_sec: u64, dur_min: Option<u64>) -> &'static str {
+    let Some(dur_s) = dur_min.filter(|&d| d > 0).map(|d| d * 60) else {
+        return "";
+    };
+    if elapsed_sec >= dur_s {
+        " is-out"
+    } else if elapsed_sec * 10 >= dur_s * 9 {
+        " is-low"
+    } else if elapsed_sec * 4 >= dur_s * 3 {
+        " is-warn"
+    } else {
+        ""
+    }
 }
 
 /// Titre accessible (lecteurs d'écran) quand la feuille n'en affiche pas.

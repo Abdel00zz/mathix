@@ -270,6 +270,113 @@ fn truncate_excerpt(text: &str, max_chars: usize) -> String {
     out
 }
 
+/// Lettres de section arabes (ordre abjad marocain) en vis-à-vis de `A.`, `B.`, `C.`…
+pub(crate) fn section_letter_ar(idx: usize) -> &'static str {
+    const AR: &[&str] = &[
+        "أ.", "ب.", "ج.", "د.", "هـ.", "و.", "ز.", "ح.", "ط.", "ي.",
+        "ك.", "ل.", "م.", "ن.", "س.", "ع.", "ف.", "ص.", "ق.", "ر.",
+    ];
+    AR.get(idx).copied().unwrap_or("•")
+}
+
+/// Rend un titre arabe inline et applique au point d'interrogation `؟` la même police
+/// sérif que la version française (symétrisée en RTL via `.lh-qm`).
+pub(crate) fn render_inline_title_ar(s: &str) -> String {
+    render_inline_title(s).replace('؟', r#"<span class="lh-qm" aria-label="؟">?</span>"#)
+}
+
+/// Traduction arabe de secours pour les sections Révision Express déjà publiées
+/// sans champ `titleAr` explicite. Tout `titleAr` présent dans le JSON reste prioritaire.
+pub(crate) fn fallback_section_title_ar(sec_id: &str, sec_title: &str) -> Option<&'static str> {
+    match sec_id.trim() {
+        // 2e Bac Sc. Exp. — Fonctions logarithmes (Révision Express)
+        "ln-express-equations" | "log-express-equations" => {
+            Some(r"كيف نحلّ معادلة أو متراجحة تتضمن $\ln$؟")
+        }
+        "ln-express-calcul" => Some("كيف نحسب باللوغاريتمات؟"),
+        "ln-express-nombre-e" => Some(r"كيف نستخدم العدد $e$ في الحل؟"),
+        "ln-express-limites" => Some(r"كيف نحسب نهاية تتضمن $\ln$؟"),
+        "ln-express-etude" => Some(r"كيف نشتقّ وندرس دالة تتضمن $\ln$؟"),
+        "ln-express-primitives" => Some(r"كيف نجد دالة أصلية تُظهر $\ln$؟"),
+        "ln-express-base-a" | "log-express-base-a" => {
+            Some(r"كيف نستخدم اللوغاريتم للأساس $a$ والعشري؟")
+        }
+        // 2e Bac Sc. Math — Fonctions logarithmes (Révision Express)
+        "log-express-definition" => Some(r"كيف تُعرّف الدالة $\ln$؟"),
+        "log-express-algebre" => Some(r"كيف نحسب بالخاصيات الجبرية للدالة $\ln$؟"),
+        "log-express-variations" => Some(r"كيف نستخدم تغيّرات ونهايات الدالة $\ln$؟"),
+        "log-express-indetermination" => Some(r"كيف نزيل شكلاً غير محدّد مع $\ln$؟"),
+        "log-express-derivee" => Some(r"كيف نشتقّ دالة تتضمن $\ln$ ونجد دوالها الأصلية؟"),
+        // 2e Bac Sc. Exp. — Continuité d'une fonction numérique (Révision Express)
+        "cont-express-point" => Some("كيف ندرس اتصال دالة في نقطة؟"),
+        "cont-express-intervalle" => Some("كيف نبيّن أن دالة متصلة على مجال؟"),
+        "cont-express-image" => Some("ما هي صورة مجال بدالة متصلة؟"),
+        "cont-express-tvi" => Some("كيف نبيّن أن معادلة تقبل حلاً؟"),
+        "cont-express-reciproque" => Some("متى تقبل دالة دالةً عكسية؟"),
+        "cont-express-racines" => Some(r"كيف نحسب بالجذور من الرتبة $n$؟"),
+        // 2e Bac Sc. Exp. — Nombres complexes (Révision Express)
+        "nc-express-forme-algebrique" => Some("كيف نكتب ونقارن الأعداد العقدية؟"),
+        "nc-express-operations" => Some("كيف نحسب بالأعداد العقدية؟"),
+        "nc-express-geometrie" => Some("كيف نترجم هندسة المستوى بالأعداد العقدية؟"),
+        "nc-express-conjugue" => Some("كيف نستخدم مرافق عدد عقدي؟"),
+        "nc-express-module" => Some("كيف نستخدم معيار عدد عقدي؟"),
+        "nc-express-trigonometrique" => Some("كيف نكتب عدداً عقدياً على الشكل المثلثي؟"),
+        "nc-express-angles" => Some("كيف نستخدم العمدة لدراسة الزوايا؟"),
+        "nc-express-second-degre" => Some(r"كيف نحلّ معادلة من الدرجة الثانية في $\mathbb{C}$؟"),
+        "nc-express-exponentielle" => Some("كيف نستخدم الكتابة الأسّية لعدد عقدي؟"),
+        "nc-express-linearisation" => Some("كيف ننشر ونُخطّط باستعمال الكتابة الأسّية؟"),
+        "nc-express-transformations" => Some("كيف نعبّر عن تحويل في المستوى بالأعداد العقدية؟"),
+        // 2e Bac Sc. Exp. — Suites numériques (Révision Express)
+        "suites-express-reference" => Some("كيف نحسب بالمتتاليات المرجعية؟"),
+        "suites-express-limites" => Some("كيف نحسب نهاية متتالية؟"),
+        "suites-express-monotone" => Some("كيف نبيّن تقارب متتالية دون معرفة نهايتها؟"),
+        "suites-express-comparaison" => Some("كيف نستعمل التأطير والمقارنة لحساب نهاية؟"),
+        "suites-express-geometrique" => Some("كيف نحسب نهاية متتالية هندسية؟"),
+        "suites-express-recurrente" => Some(r"كيف ندرس متتالية ترجعية من الشكل $u_{n+1}=f(u_n)$؟"),
+        _ => {
+            let norm = sec_title.trim().replace('’', "'");
+            match norm.as_str() {
+                "Comment résoudre une équation ou une inéquation avec ln ?" => {
+                    Some(r"كيف نحلّ معادلة أو متراجحة تتضمن $\ln$؟")
+                }
+                "Comment calculer avec les logarithmes ?" => Some("كيف نحسب باللوغاريتمات؟"),
+                "Comment utiliser le nombre $e$ pour résoudre ?" => {
+                    Some(r"كيف نستخدم العدد $e$ في الحل؟")
+                }
+                "Comment calculer une limite avec ln ?" => Some(r"كيف نحسب نهاية تتضمن $\ln$؟"),
+                "Comment dériver et étudier une fonction avec ln ?" => {
+                    Some(r"كيف نشتقّ وندرس دالة تتضمن $\ln$؟")
+                }
+                "Comment trouver une primitive qui fait apparaître ln ?" => {
+                    Some(r"كيف نجد دالة أصلية تُظهر $\ln$؟")
+                }
+                "Comment utiliser le logarithme de base $a$ et le logarithme décimal ?" => {
+                    Some(r"كيف نستخدم اللوغاريتم للأساس $a$ والعشري؟")
+                }
+                "Comment étudier la continuité d'une fonction en un point ?" => {
+                    Some("كيف ندرس اتصال دالة في نقطة؟")
+                }
+                "Comment prouver qu'une fonction est continue sur un intervalle ?" => {
+                    Some("كيف نبيّن أن دالة متصلة على مجال؟")
+                }
+                "Quelle est l'image d'un intervalle par une fonction continue ?" => {
+                    Some("ما هي صورة مجال بدالة متصلة؟")
+                }
+                "Comment prouver qu'une équation admet une solution ?" => {
+                    Some("كيف نبيّن أن معادلة تقبل حلاً؟")
+                }
+                "Quand une fonction admet-elle une fonction réciproque ?" => {
+                    Some("متى تقبل دالة دالةً عكسية؟")
+                }
+                "Comment calculer avec les racines $n$-ièmes ?" => {
+                    Some(r"كيف نحسب بالجذور من الرتبة $n$؟")
+                }
+                _ => None,
+            }
+        }
+    }
+}
+
 fn render_revision_core(
     doc: &Value,
     st: &RevisionState,
@@ -324,7 +431,15 @@ fn render_revision_core(
 
     for (si, sec) in sections.iter().enumerate() {
         let sec_id = format!("sec-{si}");
+        let raw_sec_id = sec["id"].as_str().unwrap_or("");
         let sec_title = sec["title"].as_str().unwrap_or("");
+        let sec_title_ar = sec["titleAr"]
+            .as_str()
+            .or_else(|| sec["title_ar"].as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .or_else(|| fallback_section_title_ar(raw_sec_id, sec_title))
+            .unwrap_or("");
         let sec_intro = sec["intro"].as_str().unwrap_or("");
         let blocks = sec["blocks"].as_array().map(Vec::as_slice).unwrap_or_default();
 
@@ -337,6 +452,7 @@ fn render_revision_core(
 
         let ltr = if !sec_title.is_empty() {
             let l = section_letter(letter_idx);
+            let l_ar = section_letter_ar(letter_idx);
             letter_idx += 1;
             if is_static {
                 toc_items.push_str(&format!(
@@ -350,7 +466,7 @@ fn render_revision_core(
                     render_inline_title(sec_title)
                 ));
             }
-            Some(l)
+            Some((l, l_ar))
         } else {
             None
         };
@@ -444,20 +560,10 @@ fn render_revision_core(
                 ));
                 let exclude_attr = if bulk_eligible { "" } else { r#" data-bulk-exclude="1""# };
                 let open_attr = if open_all && (is_static || bulk_eligible) { " open" } else { "" };
-                let focus_tools = if is_static {
-                    String::new()
-                } else {
-                    format!(
-                        r##"<div class="blk-tools"><button type="button" class="ib blk-focus-btn no-print" {} data-blk-idx="{global_blk_idx}" title="Mode Focus étape par étape" aria-label="Mode Focus">{}</button></div>"##,
-                        data_action(Action::RevFocus),
-                        icon("expand", 14, ""),
-                    )
-                };
                 blocks_html.push_str(&format!(
                     r##"<div class="blk" data-k="{kind_code}" data-t="{ctype}" data-blk-idx="{global_blk_idx}">
                       <div class="bh">
                         <span class="bt">{base_label}{num_suffix}</span>
-                        {focus_tools}
                       </div>
                       <div class="bx">
                         <div>{stmt_html}</div>
@@ -514,15 +620,6 @@ fn render_revision_core(
                 } else {
                     ""
                 };
-                let focus_row = if is_static {
-                    String::new()
-                } else {
-                    format!(
-                        r##"<div class="blk-focus-row no-print"><button type="button" class="blk-focus-chip" {} data-blk-idx="{global_blk_idx}" title="Ouvrir ce bloc en mode Focus">{}<span>Mode Focus</span></button></div>"##,
-                        data_action(Action::RevFocus),
-                        icon("expand", 13, ""),
-                    )
-                };
                 blocks_html.push_str(&format!(
                     r##"<details class="blk is-socratic" data-k="{kind_code}" data-t="{ctype}" data-blk-idx="{global_blk_idx}"{open_attr}>
                       <summary>
@@ -530,20 +627,39 @@ fn render_revision_core(
                       </summary>
                       <div class="bx"{bx_label}>
                         {wrapped}
-                        {focus_row}
                       </div>
                     </details>"##
                 ));
             } else if ctype == "remark" && !is_static {
+                let inner_body = render_content_with_item_figures(
+                    &content_raw,
+                    media,
+                    "revision",
+                    "default",
+                    &base_dir,
+                    root_prefix,
+                );
+                let rem_media = without_anchor(media, "item");
+                let wrapped = hl(wrap_with_media(&rem_media, &inner_body, "revision", "default", &base_dir, root_prefix));
+                let open_attr = if open_all { " open" } else { "" };
                 blocks_html.push_str(&format!(
-                    r##"<div class="blk is-warn-trigger is-remark-trigger no-print" data-k="r" data-t="remark" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn is-remark" {act_focus} data-blk-idx="{global_blk_idx}" title="Ouvrir la remarque en mode Focus" aria-label="Remarque — Ouvrir en mode Focus">{ico_remark}<span class="bt remark-label">{base_label}</span></button></div>"##,
-                    act_focus = data_action(Action::RevFocus),
+                    r##"<details class="blk is-warn-trigger is-remark-trigger" data-k="r" data-t="remark" data-blk-idx="{global_blk_idx}"{open_attr}><summary class="warn-btn is-remark" title="Afficher ou masquer la remarque">{ico_remark}<span class="bt remark-label">{base_label}</span></summary><div class="bx warn-inline-bx">{wrapped}</div></details>"##,
                     ico_remark = icon("sparkles", 15, "warn-ico remark-ico"),
                 ));
             } else if ctype == "warning" && !is_static {
+                let inner_body = render_content_with_item_figures(
+                    &content_raw,
+                    media,
+                    "revision",
+                    "default",
+                    &base_dir,
+                    root_prefix,
+                );
+                let rem_media = without_anchor(media, "item");
+                let wrapped = hl(wrap_with_media(&rem_media, &inner_body, "revision", "default", &base_dir, root_prefix));
+                let open_attr = if open_all { " open" } else { "" };
                 blocks_html.push_str(&format!(
-                    r##"<div class="blk is-warn-trigger no-print" data-k="a" data-t="warning" data-blk-idx="{global_blk_idx}"><button type="button" class="warn-btn" {act_focus} data-blk-idx="{global_blk_idx}" title="Ouvrir le point de vigilance en mode Focus" aria-label="Attention — Ouvrir en mode Focus">{ico_warn}<span class="bt">{base_label}</span></button></div>"##,
-                    act_focus = data_action(Action::RevFocus),
+                    r##"<details class="blk is-warn-trigger" data-k="a" data-t="warning" data-blk-idx="{global_blk_idx}"{open_attr}><summary class="warn-btn" title="Afficher ou masquer le point de vigilance">{ico_warn}<span class="bt">{base_label}</span></summary><div class="bx warn-inline-bx">{wrapped}</div></details>"##,
                     ico_warn = icon("warning", 15, "warn-ico"),
                 ));
             } else {
@@ -584,10 +700,21 @@ fn render_revision_core(
             ));
         } else {
             let sec_h = match ltr {
-                Some(l) => format!(
-                    r##"<header class="section-header"><h2 class="lh"><span class="ltr">{l}</span><span class="lh-t">{}</span></h2></header>"##,
-                    render_inline_title(sec_title)
-                ),
+                Some((l, l_ar)) => {
+                    let ar_cls = if sec_title_ar.is_empty() { "" } else { " has-ar" };
+                    let ar_span = if sec_title_ar.is_empty() {
+                        String::new()
+                    } else {
+                        format!(
+                            r##"<span class="lh-ar ar-auto" dir="rtl" lang="ar"><span class="ltr-ar">{l_ar}</span><span class="lh-ar-t">{}</span></span>"##,
+                            render_inline_title_ar(sec_title_ar)
+                        )
+                    };
+                    format!(
+                        r##"<header class="section-header"><h2 class="lh{ar_cls}"><span class="lh-fr" dir="ltr" lang="fr"><span class="ltr">{l}</span><span class="lh-t">{}</span></span>{ar_span}</h2></header>"##,
+                        render_inline_title(sec_title)
+                    )
+                }
                 None => String::new(),
             };
             let intro_h = if !sec_intro.is_empty() {
@@ -632,9 +759,9 @@ fn render_revision_core(
                     )
                 })
                 .collect();
-            let lex_title = if is_ar { "المعجم الرياضي · Lexique" } else { "Lexique" };
+            let _ = is_ar;
             format!(
-                r##"<section class="ls-zone" id="les-lexique"><header class="section-header"><h2 class="lh"><span class="lh-t ar-auto">{lex_title}</span></h2></header><div class="section-body"><div class="lex-grid">{items}</div></div></section>"##
+                r##"<section class="ls-zone" id="les-lexique"><header class="section-header"><h2 class="lh has-ar"><span class="lh-fr" dir="ltr" lang="fr"><span class="lh-t">Lexique</span></span><span class="lh-ar ar-auto" dir="rtl" lang="ar">المعجم الرياضي</span></h2></header><div class="section-body"><div class="lex-grid">{items}</div></div></section>"##
             )
         } else {
             String::new()
@@ -1539,5 +1666,41 @@ mod smart_menu_tests {
         assert!(html.contains(r#"<details class="app-sol" data-bulk-exclude="1">"#), "application qst block is excluded from bulk open");
         assert!(html.contains(&data_action(Action::RevToggleAll)));
         assert!(html.contains(&data_action(Action::RevToggleBlanks)));
+    }
+
+    #[test]
+    fn renders_bilingual_section_heading_with_inline_math() {
+        let doc = json!({
+            "header": { "title": "Fonctions logarithmes", "titleAr": "الدوال اللوغاريتمية" },
+            "sections": [{
+                "title": "Propriétés algébriques de $\\ln$",
+                "titleAr": "الخاصيات الجبرية للدالة $\\ln$",
+                "blocks": [
+                    { "type": "intro", "content": "Rappel des relations algébriques." }
+                ]
+            }]
+        });
+        let html = render_revision_view(&doc, &mk_state(), &Store::new(), false, "");
+        assert!(html.contains(r#"<h2 class="lh has-ar">"#));
+        assert!(html.contains(r#"<span class="lh-fr" dir="ltr" lang="fr"><span class="ltr">A.</span><span class="lh-t">"#));
+        assert!(html.contains(r#"<span class="lh-ar ar-auto" dir="rtl" lang="ar">"#));
+        assert!(html.contains("الخاصيات الجبرية للدالة"));
+    }
+
+    #[test]
+    fn falls_back_to_express_arabic_title_when_json_omits_title_ar() {
+        let doc = json!({
+            "header": { "title": "Continuité · Révision Express" },
+            "sections": [{
+                "id": "cont-express-tvi",
+                "title": "Comment prouver qu’une équation admet une solution ?",
+                "blocks": [{ "type": "intro", "content": "TVI." }]
+            }]
+        });
+        let html = render_revision_view(&doc, &mk_state(), &Store::new(), false, "");
+        assert!(html.contains(r#"<h2 class="lh has-ar">"#));
+        assert!(html.contains(r#"<span class="ltr-ar">أ.</span>"#));
+        assert!(html.contains("كيف نبيّن أن معادلة تقبل حلاً"));
+        assert!(html.contains(r#"<span class="lh-qm" aria-label="؟">?</span>"#));
     }
 }
