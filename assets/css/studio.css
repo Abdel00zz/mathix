@@ -2676,3 +2676,39 @@
     padding-inline-start: 8px;
   }
 }
+
+/* ── Défilement lié éditeur ⇄ aperçu ─────────────────────────────────────── */
+.st-outline__item.is-active {
+  background: light-dark(rgba(37, 99, 235, .09), rgba(129, 161, 255, .14));
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.st-outline__item.is-active .st-outline__t { font-weight: 600; }
+.st-pane--preview [data-sync] { scroll-margin-top: 48px; }
+.st-pane--preview .is-sync-focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 4px;
+  border-radius: 6px;
+  transition: outline-color 600ms ease;
+}
+.st-pane { overscroll-behavior: contain; }
+
+/* ── Champs qui grandissent avec leur contenu ────────────────────────────────
+   Un champ à hauteur fixe dans un panneau qui défile crée deux défilements
+   imbriqués : la molette se bloque dans le champ. Le champ prend la hauteur de
+   son texte (field-sizing, repli JS dans wasm-host.js) ; seul le panneau défile. */
+.st-pane--edit textarea.st-json-ta {
+  field-sizing: content;
+  overflow-y: hidden;
+  max-height: none;
+  resize: none;
+}
+/* En-tête de bloc : les actions passent à la ligne au lieu de déborder du panneau. */
+.st-pane--edit .st-blk__hd { flex-wrap: wrap; row-gap: 4px; }
+.st-pane--edit .st-blk__title { flex: 1 1 140px; }
+/* Le MathML caché de KaTeX ne doit pas élargir l'aperçu ; les longues formules
+   défilent seules. */
+.st-pane--preview { overflow-x: hidden; }
+.st-preview .katex-display { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.st-pane--edit .st-sec__hd { flex-wrap: wrap; row-gap: 4px; }
+.st-pane--edit .st-sec__title { flex: 1 1 160px; min-width: 0; }
+.st-pane--edit .st-sec__hd .st-row-acts { margin-inline-start: auto; }

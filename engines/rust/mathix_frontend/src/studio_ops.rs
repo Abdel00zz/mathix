@@ -277,7 +277,9 @@ impl App {
             }
             Action::StudioJumpSec => {
                 let si = data["si"].as_str().unwrap_or("0");
-                effs.push(json!({ "type": "scroll-to", "selector": format!("#st-sec-{si}"), "block": "start" }));
+                // Défilement limité aux panneaux du Studio (éditeur et aperçu ensemble),
+                // sans déplacer la page autour.
+                effs.push(json!({ "type": "studio-sync-to", "key": format!("s-{si}") }));
             }
             Action::StudioUndo => {
                 if self.studio_state.undo() {

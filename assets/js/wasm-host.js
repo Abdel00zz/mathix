@@ -2428,6 +2428,202 @@ function ensureLightbox() {
  * Saisie en cours (recherche, filtre…) : un re-rendu complet remplace le champ ; sans
  * précaution, le focus et le curseur sont perdus après la première lettre.
  */
+// ── Studio : éditeur et aperçu liés ─────────────────────────────────────────
+// Chaque section et chaque bloc porte la même clé `data-sync` dans les deux panneaux
+// (s-<section>, b-<section>-<bloc>, q-<question>). Le panneau que l'administrateur
+// manipule (survol, toucher, focus) entraîne l'autre : on repère, dans la source, entre
+// quels repères se trouve le haut visible, et on place la cible à la même proportion
+// entre ses repères. Le panneau suiveur n'émet rien : pas de boucle.
+const studioSync = { src: null, raf: 0, outlineKey: '' };
+
+function studioPanes() {
+  const shell = document.getElementById('studio-shell');
+  if (!shell) return null;
+  const edit = shell.querySelector('.st-pane--edit');
+  const prev = shell.querySelector('.st-pane--preview');
+  return { shell, edit, prev };
+}
+
+/** Hauteur de l'en-tête collant d'un panneau (barre d'outils, titre « Aperçu »). */
+function studioPaneHead(pane) {
+  const hd = pane.querySelector(':scope > .st-cmdbar, :scope > .st-pane__hd, :scope > .st-ed-body > .st-cmdbar');
+  return hd ? hd.offsetHeight : 0;
+}
+
+function studioAnchors(pane) {
+  const top = pane.getBoundingClientRect().top - pane.scrollTop;
+  const out = [];
+  for (const el of pane.querySelectorAll('[data-sync]')) {
+    if (!el.offsetParent && el.getClientRects().length === 0) continue;
+    out.push({ key: el.dataset.sync, y: el.getBoundingClientRect().top - top, el });
+  }
+  return out;
+}
+
+function studioSyncFrom(src, dst) {
+  if (!src || !dst) return;
+  const srcMax = src.scrollHeight - src.clientHeight;
+  const dstMax = dst.scrollHeight - dst.clientHeight;
+  if (dstMax <= 0) return;
+  let target;
+  if (src.scrollTop <= 2) target = 0;
+  else if (srcMax > 0 && src.scrollTop >= srcMax - 2) target = dstMax;
+  else {
+    const line = src.scrollTop + studioPaneHead(src) + 8;
+    const a = studioAnchors(src);
+    const b = new Map(studioAnchors(dst).map((x) => [x.key, x.y]));
+    let i = -1;
+    for (let k = 0; k < a.length; k++) {
+      if (a[k].y <= line) i = k;
+      else break;
+    }
+    // Premier repère présent dans les deux panneaux, au-dessus puis au-dessous de la ligne.
+    let lo = i;
+    while (lo >= 0 && !b.has(a[lo].key)) lo--;
+    let hi = i + 1;
+    while (hi < a.length && !b.has(a[hi].key)) hi++;
+    const sY0 = lo >= 0 ? a[lo].y : 0;
+    const dY0 = lo >= 0 ? b.get(a[lo].key) : 0;
+    const sY1 = hi < a.length ? a[hi].y : src.scrollHeight;
+    const dY1 = hi < a.length ? b.get(a[hi].key) : dst.scrollHeight;
+    const t = sY1 > sY0 ? Math.min(1, Math.max(0, (line - sY0) / (sY1 - sY0))) : 0;
+    target = dY0 + t * (dY1 - dY0) - studioPaneHead(dst) - 8;
+  }
+  target = Math.max(0, Math.min(dstMax, Math.round(target)));
+  if (Math.abs(dst.scrollTop - target) > 1) dst.scrollTop = target;
+}
+
+/** Section du plan correspondant au haut visible de l'éditeur. */
+function studioSyncOutline(edit) {
+  const shell = document.getElementById('studio-shell');
+  const list = shell?.querySelector('.st-outline__list');
+  if (!list || !edit) return;
+  const line = edit.scrollTop + studioPaneHead(edit) + 24;
+  let si = '';
+  for (const x of studioAnchors(edit)) {
+    if (x.y > line) break;
+    const m = /^[sb]-(\d+)/.exec(x.key);
+    if (m) si = m[1];
+  }
+  if (!si || si === studioSync.outlineKey) return;
+  studioSync.outlineKey = si;
+  for (const it of list.querySelectorAll('.st-outline__item')) {
+    const on = it.dataset.si === si;
+    it.classList.toggle('is-active', on);
+    if (on) {
+      it.setAttribute('aria-current', 'true');
+      // Garde l'entrée visible dans la liste du plan, sans faire défiler autre chose.
+      const r = it.offsetTop - list.offsetTop;
+      if (r < list.scrollTop) list.scrollTop = r - 4;
+      else if (r + it.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = r + it.offsetHeight - list.clientHeight + 4;
+    } else {
+      it.removeAttribute('aria-current');
+    }
+  }
+}
+
+/** Fait défiler un panneau jusqu'à un élément, sans toucher aux conteneurs parents. */
+function studioScrollPaneTo(pane, el, { smooth = true, align = 'start' } = {}) {
+  if (!pane || !el) return;
+  const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+  const head = studioPaneHead(pane);
+  const y = align === 'center'
+    ? top - head - Math.max(0, (pane.clientHeight - head - el.offsetHeight) / 2)
+    : top - head - 10;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // Au-delà de deux hauteurs de panneau, un défilement doux traîne (plusieurs secondes
+  // sur une longue fiche) et se dispute avec la synchronisation : saut direct.
+  const far = Math.abs(y - pane.scrollTop) > pane.clientHeight * 2;
+  pane.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced && !far ? 'smooth' : 'auto' });
+}
+
+function studioFindAnchor(pane, key) {
+  if (!pane || !key) return null;
+  let el = pane.querySelector(`[data-sync="${CSS.escape(key)}"]`);
+  // L'introduction n'a pas de titre dans l'aperçu : on vise son premier bloc.
+  if (!el && key.startsWith('s-')) el = pane.querySelector(`[data-sync^="b-${CSS.escape(key.slice(2))}-"]`);
+  return el;
+}
+
+/** Aperçu : montre le bloc édité (sans bouger s'il est déjà entièrement visible). */
+function studioRevealInPreview(key, { smooth = true, flash = true } = {}) {
+  const p = studioPanes();
+  const el = studioFindAnchor(p?.prev, key);
+  if (!el) return;
+  const pr = p.prev.getBoundingClientRect();
+  const er = el.getBoundingClientRect();
+  const head = studioPaneHead(p.prev);
+  const visible = er.top >= pr.top + head && er.bottom <= pr.bottom;
+  if (!visible) studioScrollPaneTo(p.prev, el, { smooth, align: er.height < pr.height * 0.7 ? 'center' : 'start' });
+  if (flash) {
+    for (const old of p.prev.querySelectorAll('.is-sync-focus')) old.classList.remove('is-sync-focus');
+    el.classList.add('is-sync-focus');
+  }
+}
+
+function studioOnScroll(ev) {
+  const pane = ev.target;
+  if (!(pane instanceof Element) || !pane.classList.contains('st-pane')) return;
+  const p = studioPanes();
+  if (!p || !p.edit) return;
+  if (pane === p.edit) {
+    cancelAnimationFrame(studioSync.raf);
+    studioSync.raf = requestAnimationFrame(() => {
+      studioSyncOutline(p.edit);
+      if (p.prev && studioSync.src !== p.prev) studioSyncFrom(p.edit, p.prev);
+    });
+  } else if (pane === p.prev && studioSync.src === p.prev) {
+    cancelAnimationFrame(studioSync.raf);
+    studioSync.raf = requestAnimationFrame(() => {
+      studioSyncFrom(p.prev, p.edit);
+      studioSyncOutline(p.edit);
+    });
+  }
+}
+
+/** Repli de `field-sizing: content` (Safari, anciens navigateurs) pour les champs du Studio. */
+const STUDIO_FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
+function studioAutosize(root) {
+  if (STUDIO_FIELD_SIZING || !IS_ADMIN || !root?.querySelectorAll) return;
+  for (const ta of root.querySelectorAll('.st-pane--edit textarea.st-json-ta')) {
+    ta.style.height = 'auto';
+    ta.style.height = `${ta.scrollHeight + 2}px`;
+  }
+}
+
+function setupStudioSync() {
+  if (!IS_ADMIN) return;
+  document.addEventListener('scroll', studioOnScroll, { capture: true, passive: true });
+  // Le panneau sous le doigt ou la souris mène ; l'autre suit.
+  const lead = (ev) => {
+    const pane = ev.target instanceof Element ? ev.target.closest('#studio-shell .st-pane') : null;
+    if (pane) studioSync.src = pane;
+  };
+  for (const type of ['pointerover', 'pointerdown', 'wheel', 'touchstart']) {
+    document.addEventListener(type, lead, { capture: true, passive: true });
+  }
+  if (!STUDIO_FIELD_SIZING) {
+    document.addEventListener('input', (ev) => {
+      const ta = ev.target;
+      if (ta instanceof HTMLTextAreaElement && ta.matches('.st-pane--edit textarea.st-json-ta')) {
+        const pane = ta.closest('.st-pane');
+        const keep = pane?.scrollTop;
+        ta.style.height = 'auto';
+        ta.style.height = `${ta.scrollHeight + 2}px`;
+        if (pane && keep !== undefined) pane.scrollTop = keep;
+      }
+    }, { capture: true, passive: true });
+  }
+  document.addEventListener('focusin', (ev) => {
+    const t = ev.target instanceof Element ? ev.target : null;
+    const host = t?.closest('#studio-shell .st-pane--edit [data-sync]');
+    if (!host) return;
+    studioSync.src = host.closest('.st-pane');
+    // Le bloc le plus précis (bloc plutôt que section) qui contient le champ.
+    studioRevealInPreview(host.dataset.sync);
+  });
+}
+
 // Zones à défilement propre (panneaux du Studio, listes) : une reconstruction sur place
 // de la page les recrée à 0. Chacune porte `data-scroll-key` ; on rend sa position à
 // l'élément de même clé (la clé inclut le fichier ouvert : changer de fichier repart du haut).
@@ -2710,7 +2906,13 @@ function runEffects(effects) {
           const scrolls = navKind === 'none' ? captureScrollKeys(target) : null;
           target.innerHTML = e.html || '';
           if (typing) restoreTyping(target, typing);
+          if (IS_ADMIN) studioAutosize(target);
           if (scrolls) restoreScrollKeys(target, scrolls);
+          if (IS_ADMIN) {
+            studioSync.outlineKey = '';
+            const sp = studioPanes();
+            if (sp?.edit) requestAnimationFrame(() => studioSyncOutline(sp.edit));
+          }
           hydrateMath(target);
           syncLessonScrollUI();
           syncQuizMotion();
@@ -2789,6 +2991,11 @@ function runEffects(effects) {
           if (typing) restoreTyping(el, typing);
           hydrateMath(el);
           markStepProgress(el);
+          if (e.selector === '#st-live-preview') {
+            // Aperçu reconstruit pendant la frappe : il reste sur le bloc en cours d'édition.
+            const key = document.activeElement?.closest?.('#studio-shell .st-pane--edit [data-sync]')?.dataset.sync;
+            if (key) studioRevealInPreview(key, { smooth: false, flash: true });
+          }
           if (
             e.animate &&
             typeof el.animate === 'function' &&
@@ -2829,6 +3036,20 @@ function runEffects(effects) {
           if (String(e.prop).startsWith('--')) el.style.setProperty(e.prop, String(e.value ?? ''));
           else el.style[e.prop] = e.value;
         }
+        break;
+      }
+      case 'studio-sync-to': {
+        const sp = studioPanes();
+        if (!sp) break;
+        studioSync.src = sp.edit || sp.prev;
+        studioSync.outlineKey = '';
+        requestAnimationFrame(() => {
+          const ed = studioFindAnchor(sp.edit, e.key);
+          const pv = studioFindAnchor(sp.prev, e.key);
+          if (ed) studioScrollPaneTo(sp.edit, ed);
+          if (pv) studioScrollPaneTo(sp.prev, pv);
+          if (!ed && !pv) document.querySelector(`#st-sec-${CSS.escape(String(e.key).slice(2))}`)?.scrollIntoView({ block: 'start' });
+        });
         break;
       }
       case 'scroll-to': {
@@ -4498,6 +4719,7 @@ async function boot() {
   }
 }
 
+setupStudioSync();
 boot().catch((err) => {
   console.error('[Mathix]', err);
   const label = document.querySelector('#splash-screen .mx-loader-label');

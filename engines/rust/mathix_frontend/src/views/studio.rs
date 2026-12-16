@@ -1151,7 +1151,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                     String::new()
                 };
                 b_html.push_str(&format!(
-                    r##"<div class="st-blk">
+                    r##"<div class="st-blk" data-sync="b-{si}-{bi}">
                       <div class="st-blk__hd">
                         <span class="st-blk__group-pill{grp_cls}">{type_sel}<span class="st-blk__num">#{bnum}</span></span>
                         <input class="st-blk__title" type="text" {act_btl} data-si="{si}" data-bi="{bi}" value="{btl_a}" placeholder="Titre du bloc (optionnel)…" />
@@ -1218,7 +1218,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                 "en intro".to_string()
             };
             sec_html.push_str(&format!(
-                r##"<div class="st-sec" id="st-sec-{si}">
+                r##"<div class="st-sec" id="st-sec-{si}" data-sync="s-{si}">
                   <div class="st-sec__hd">
                     <span class="{ltr_cls}">{ltr_badge}</span>
                     <input class="st-sec__title" type="text" {act_st} data-si="{si}" value="{st_a}" placeholder="Titre de section (laisser vide pour l’introduction)…" />
@@ -1387,7 +1387,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                 .collect();
 
                 Some(format!(
-                    r##"<div class="st-blk">
+                    r##"<div class="st-blk" data-sync="q-{qi}">
                       <div class="st-blk__hd">
                         <span class="badge">Q{}</span>
                         <select class="st-blk__type" {act_qt} data-qi="{qi}">{qt_opts}</select>
@@ -1543,7 +1543,7 @@ fn render_fields_editor(doc: &Value, st: &StudioState, base_dir: &str, root_pref
                     .unwrap_or_default();
 
                 Some(format!(
-                    r##"<div class="st-blk">
+                    r##"<div class="st-blk" data-sync="q-{qi}">
                       <div class="st-blk__hd">
                         <span class="badge">Question {}</span>
                         <div class="st-row-acts" style="margin-inline-start:auto">
@@ -1675,7 +1675,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
             ));
         }
         let mut ltr_idx = 0usize;
-        for s in sections {
+        for (si, s) in sections.iter().enumerate() {
             let st_t = s["title"].as_str().unwrap_or("");
             if !st_t.trim().is_empty() {
                 let ltr = (b'A' + (ltr_idx % 26) as u8) as char;
@@ -1692,11 +1692,11 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                     )
                 };
                 body.push_str(&format!(
-                    r##"<h3 class="les-sec-h st-prev-lh{ar_cls}"><span class="st-prev-lh__fr" dir="ltr" lang="fr"><span class="st-prev-lh__ltr">{ltr}.</span><span>{}</span></span>{ar_span}</h3>"##,
+                    r##"<h3 class="les-sec-h st-prev-lh{ar_cls}" data-sync="s-{si}"><span class="st-prev-lh__fr" dir="ltr" lang="fr"><span class="st-prev-lh__ltr">{ltr}.</span><span>{}</span></span>{ar_span}</h3>"##,
                     render_inline_title(st_t)
                 ));
             }
-            for b in s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default() {
+            for (bi, b) in s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
                 let bt = b["type"].as_str().unwrap_or("note");
                 let (bt_lbl, _) = revision_block_meta(bt);
                 let btl = b["title"].as_str().unwrap_or("");
@@ -1718,7 +1718,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                     inner
                 };
                 body.push_str(&format!(
-                    r##"<div class="blk" data-k="b"><div class="bh"><span class="bt">{}</span>{}</div><div class="bx">{wrapped}</div></div>"##,
+                    r##"<div class="blk" data-k="b" data-sync="b-{si}-{bi}"><div class="bh"><span class="bt">{}</span>{}</div><div class="bx">{wrapped}</div></div>"##,
                     esc(bt_lbl),
                     if btl.is_empty() {
                         String::new()
@@ -1765,7 +1765,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                     })
                     .unwrap_or_default();
                 format!(
-                    r##"<div class="blk" data-k="e"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{pr_wrapped}{opts_h}</div></div>"##,
+                    r##"<div class="blk" data-k="e" data-sync="q-{i}"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{pr_wrapped}{opts_h}</div></div>"##,
                     i + 1,
                 )
             })
@@ -1827,7 +1827,7 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
                     })
                     .unwrap_or_default();
                 format!(
-                    r##"<div class="blk" data-k="e"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{c_wrapped}{sqs_h}</div></div>"##,
+                    r##"<div class="blk" data-k="e" data-sync="q-{i}"><div class="bh"><span class="bt">Question {}</span></div><div class="bx">{c_wrapped}{sqs_h}</div></div>"##,
                     i + 1,
                 )
             })

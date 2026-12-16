@@ -343,11 +343,19 @@ impl App {
         if !self.is_admin || !self.store.admin_authed {
             return;
         }
+        // Seules les publications faites à partir d'un fichier source portent `baseHash` :
+        // c'est l'empreinte qui permet de repérer un écart avec la source. Un contenu créé
+        // dans le Studio n'a pas de source ; la chercher ne produirait qu'une erreur 404.
         let paths: Vec<String> = self
             .store
             .live_overrides()
             .as_object()
-            .map(|m| m.keys().map(|k| Self::canonical_path(k)).collect())
+            .map(|m| {
+                m.iter()
+                    .filter(|(_, rec)| rec.get("baseHash").and_then(Value::as_str).is_some_and(|h| !h.is_empty()))
+                    .map(|(k, _)| Self::canonical_path(k))
+                    .collect()
+            })
             .unwrap_or_default();
         for key in paths {
             if key.is_empty()
