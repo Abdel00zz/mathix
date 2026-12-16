@@ -1563,6 +1563,8 @@ const APP_PENCIL_SVG =
 
 function enhanceLessonUI(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
+  setupWhyCards(root);
+  restoreAppGuides(root);
   const pills = root.querySelectorAll('.app-sol-pill');
   for (const pill of pills) {
     if (pill.dataset.pencilized === '1') continue;
@@ -1638,10 +1640,101 @@ function buildAppSteps(det) {
   return steps;
 }
 
+/* ── « Pourquoi cette section ? » : badge repliable ─────────────────────────────
+   L'introduction de section se présente comme un badge ; un clic déplie la fiche,
+   et elle se replie d'elle-même une fois dépassée en descendant. Le replis d'un
+   bloc au-dessus de l'écran compense le défilement : la lecture ne saute pas. */
+const whyWatch = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const top = e.rootBounds ? e.rootBounds.top : 0;
+      if (!e.isIntersecting && e.boundingClientRect.bottom <= top + 1) foldWhyCard(e.target, true);
+    }
+  })
+  : null;
+
+function foldWhyCard(blk, keepPlace) {
+  if (blk.classList.contains('is-folded')) return;
+  const ref = blk.nextElementSibling || blk.parentElement;
+  const y0 = ref?.getBoundingClientRect().top ?? 0;
+  blk.classList.add('is-folded');
+  blk.querySelector(':scope > .why-badge')?.setAttribute('aria-expanded', 'false');
+  whyWatch?.unobserve(blk);
+  if (keepPlace && ref) {
+    const y1 = ref.getBoundingClientRect().top;
+    if (Math.abs(y1 - y0) > 0.5) window.scrollBy({ top: y1 - y0, behavior: 'instant' });
+  }
+}
+
+function unfoldWhyCard(blk) {
+  blk.classList.remove('is-folded');
+  blk.querySelector(':scope > .why-badge')?.setAttribute('aria-expanded', 'true');
+  if (whyWatch) setTimeout(() => { if (!blk.classList.contains('is-folded')) whyWatch.observe(blk); }, 400);
+}
+
+function setupWhyCards(root) {
+  const ar = document.documentElement.lang === 'ar';
+  for (const blk of root.querySelectorAll('.ls-zone .blk[data-t="intro"]')) {
+    if (blk.dataset.why === '1' || blk.querySelector('.media-fig')) continue;
+    blk.dataset.why = '1';
+    blk.classList.add('why-card', 'is-folded');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'why-badge';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = `<span class="why-badge__q" aria-hidden="true">?</span><span>${ar ? 'لماذا هذا الجزء؟' : 'Pourquoi cette section ?'}</span>`;
+    blk.prepend(btn);
+  }
+}
+
+document.addEventListener('click', (ev) => {
+  const btn = ev.target instanceof Element ? ev.target.closest('#les .why-badge') : null;
+  if (!btn) return;
+  const blk = btn.closest('.why-card');
+  if (!blk) return;
+  if (blk.classList.contains('is-folded')) unfoldWhyCard(blk);
+  else foldWhyCard(blk, false);
+});
+
 const appGuide = { det: null, steps: [], cur: 1 };
 
-// En-tête (points + « Étape k/n · titre ») et pied (← →/✓) logés dans le cadre même
-// de la correction, comme sur le papier : rien ne flotte hors de la boîte.
+/* Mémoire des corrections : l'étape atteinte est retenue par fiche et par bloc
+   (localStorage). Si l'élève passe à autre chose, la correction reste ouverte sur
+   la dernière étape affichée ; au retour, elle reprend là où il s'était arrêté. */
+const GUIDE_MEM_KEY = 'mathix:guide-steps';
+const guideMem = (() => {
+  try { return JSON.parse(localStorage.getItem(GUIDE_MEM_KEY) || '{}') || {}; } catch { return {}; }
+})();
+
+// Clé figée au premier calcul (au rendu de la fiche) : un changement de page
+// ultérieur ne doit pas ranger l'étape sous la nouvelle adresse.
+function guideKeyOf(det) {
+  if (!det) return '';
+  if (det.dataset.guideKey) return det.dataset.guideKey;
+  const blk = det.closest('[data-blk-idx]');
+  if (!blk) return '';
+  const path = (location.hash || '').replace(/^#/, '').split('?')[0];
+  det.dataset.guideKey = `${path}::${blk.dataset.blkIdx}`;
+  return det.dataset.guideKey;
+}
+
+function guideRemember(det, n) {
+  const key = guideKeyOf(det);
+  if (!key) return;
+  if (n > 1) guideMem[key] = { s: n, t: Date.now() };
+  else delete guideMem[key];
+  const keys = Object.keys(guideMem);
+  if (keys.length > 160) {
+    keys.sort((a, b) => guideMem[a].t - guideMem[b].t).slice(0, keys.length - 160).forEach((k) => delete guideMem[k]);
+  }
+  try { localStorage.setItem(GUIDE_MEM_KEY, JSON.stringify(guideMem)); } catch { /* quota */ }
+}
+
+function guideRecall(det) {
+  return guideMem[guideKeyOf(det)]?.s || 0;
+}
+
+// En-tête (barre de progression + compteur) et pied (← →/✓) logés dans le cadre.
 function appGuideParts(det) {
   const panel = det.querySelector('.app-steps-list') || det;
   let head = panel.querySelector(':scope > .app-guide-head');
@@ -1658,11 +1751,14 @@ function appGuideParts(det) {
   panel.appendChild(foot);
   foot.addEventListener('click', (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
-    if (t?.closest('.app-guide__prev')) appGuideGo(appGuide.cur - 1);
-    else if (t?.closest('.app-guide__next')) {
-      if (appGuide.cur >= appGuide.steps.length) closeAppGuide(true);
-      else appGuideGo(appGuide.cur + 1);
-    }
+    const prev = t?.closest('.app-guide__prev');
+    const next = t?.closest('.app-guide__next');
+    if (!prev && !next) return;
+    // Une correction laissée en attente reprend le premier plan au premier geste.
+    if (appGuide.det !== det) openAppGuide(det, { center: false });
+    if (prev) appGuideGo(appGuide.cur - 1);
+    else if (appGuide.cur >= appGuide.steps.length) finishAppGuide();
+    else appGuideGo(appGuide.cur + 1);
   });
   return { head, foot };
 }
@@ -1670,11 +1766,8 @@ function appGuideParts(det) {
 const APP_CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const APP_NEXT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-function appGuideGo(n) {
-  const { det, steps } = appGuide;
-  if (!det || !steps.length) return;
-  appGuide.cur = Math.max(1, Math.min(steps.length, n));
-  const cur = appGuide.cur;
+// Affiche les étapes 1..cur d'une correction et met à jour sa barre.
+function renderAppSteps(det, steps, cur) {
   for (const el of steps) {
     const k = Number(el.dataset.step);
     el.hidden = k > cur;
@@ -1695,6 +1788,16 @@ function appGuideGo(n) {
   }
   next.setAttribute('aria-label', last ? 'Terminer la correction' : 'Étape suivante');
   next.classList.toggle('is-done', last);
+  return foot;
+}
+
+function appGuideGo(n) {
+  const { det, steps } = appGuide;
+  if (!det || !steps.length) return;
+  appGuide.cur = Math.max(1, Math.min(steps.length, n));
+  const cur = appGuide.cur;
+  const foot = renderAppSteps(det, steps, cur);
+  guideRemember(det, cur);
   // L'étape qui arrive et les boutons doivent rester visibles : on ne fait défiler
   // que le nécessaire, sans jamais pousser le début de l'étape sous la barre du haut.
   const now = steps[cur - 1];
@@ -1743,30 +1846,70 @@ function setupAppGuideSwipe() {
   }, { passive: true });
 }
 
-function openAppGuide(det) {
-  if (appGuide.det && appGuide.det !== det) closeAppGuide(false);
+// Bloc au premier plan sorti de l'écran : l'élève est passé à autre chose.
+const guideViewWatch = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting && appGuide.det && e.target.contains(appGuide.det)) parkAppGuide();
+    }
+  })
+  : null;
+
+function openAppGuide(det, { center = true } = {}) {
+  if (appGuide.det && appGuide.det !== det) parkAppGuide();
   const steps = buildAppSteps(det);
   const blk = det.closest('.blk');
   appGuide.det = det;
   appGuide.steps = steps;
+  delete det.dataset.guideParked;
   document.getElementById('les')?.classList.add('app-focus-on');
   blk?.classList.add('is-app-focus');
-  if (steps.length) appGuideGo(1);
-  setTimeout(() => blk?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  if (steps.length) {
+    appGuide.cur = Math.max(1, Math.min(steps.length, guideRecall(det) || 1));
+    renderAppSteps(det, steps, appGuide.cur);
+  }
+  if (center) setTimeout(() => blk?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  if (blk && guideViewWatch) setTimeout(() => { if (appGuide.det === det) guideViewWatch.observe(blk); }, 900);
 }
 
-function closeAppGuide(collapse) {
-  const { det, steps } = appGuide;
+// Quitter le premier plan sans rien perdre : la correction reste ouverte, arrêtée
+// sur la dernière étape affichée, et la fiche retrouve son éclat.
+function parkAppGuide() {
+  const { det, cur, steps } = appGuide;
   if (!det) return;
   appGuide.det = null;
   appGuide.steps = [];
+  const blk = det.closest('.blk');
+  if (blk) guideViewWatch?.unobserve(blk);
   document.getElementById('les')?.classList.remove('app-focus-on');
-  det.closest('.blk')?.classList.remove('is-app-focus');
-  for (const el of steps) {
+  blk?.classList.remove('is-app-focus');
+  if (steps.length && det.isConnected) {
+    det.dataset.guideParked = '1';
+    guideRemember(det, cur);
+  }
+}
+
+function resetAppStepsDom(det) {
+  delete det.dataset.guideParked;
+  for (const el of det.querySelectorAll('[data-step]')) {
     el.hidden = false;
     el.classList.remove('is-past', 'is-now');
   }
   det.querySelectorAll('.app-guide, .app-guide-head').forEach((el) => el.remove());
+}
+
+// Fermeture au crayon : on retient l'étape pour reprendre au même endroit.
+function closeAppGuide(collapse) {
+  const { det, cur, steps } = appGuide;
+  if (!det) return;
+  if (steps.length) guideRemember(det, cur);
+  appGuide.det = null;
+  appGuide.steps = [];
+  const blk = det.closest('.blk');
+  if (blk) guideViewWatch?.unobserve(blk);
+  document.getElementById('les')?.classList.remove('app-focus-on');
+  blk?.classList.remove('is-app-focus');
+  resetAppStepsDom(det);
   if (collapse && det.open) {
     det.dataset.guideClosing = '1';
     det.open = false;
@@ -1774,11 +1917,60 @@ function closeAppGuide(collapse) {
   }
 }
 
+// ✓ : correction terminée, la prochaine ouverture repart de la première étape.
+function finishAppGuide() {
+  const det = appGuide.det;
+  closeAppGuide(true);
+  if (det) guideRemember(det, 0);
+}
+
+// Après chaque rendu : rouvrir les corrections laissées en cours sur leur étape,
+// et rendre le premier plan au bloc qui l'avait si le rendu l'a remplacé.
+function restoreAppGuides(root) {
+  const active = appGuide.det && !appGuide.det.isConnected ? guideKeyOf(appGuide.det) : '';
+  const activeCur = appGuide.cur;
+  if (active) { appGuide.det = null; appGuide.steps = []; }
+  for (const det of root.querySelectorAll('#les details.app-sol, details.app-sol')) {
+    if (det.dataset.guideRestored === '1') continue;
+    det.dataset.guideRestored = '1';
+    const key = guideKeyOf(det);
+    if (active && key === active) {
+      det.open = true;
+      openAppGuide(det, { center: false });
+      appGuideGo(activeCur);
+      continue;
+    }
+    const n = guideRecall(det);
+    if (!n) continue;
+    const steps = buildAppSteps(det);
+    if (!steps.length) continue;
+    det.open = true;
+    det.dataset.guideParked = '1';
+    renderAppSteps(det, steps, Math.min(n, steps.length));
+  }
+}
+
 function setupAppGuide() {
-  // Un clic sur le crayon marque l'ouverture comme volontaire : seule celle-ci guide.
   document.addEventListener('click', (ev) => {
-    const sum = ev.target instanceof Element ? ev.target.closest('#les details.app-sol > summary') : null;
-    if (sum) sum.parentElement.dataset.userToggle = '1';
+    const t = ev.target instanceof Element ? ev.target : null;
+    const sum = t?.closest('#les details.app-sol > summary');
+    if (sum) {
+      const det = sum.parentElement;
+      // Correction en attente : le crayon la remet au premier plan au lieu de la fermer.
+      if (det.open && det.dataset.guideParked === '1' && appGuide.det !== det) {
+        ev.preventDefault();
+        openAppGuide(det);
+        return;
+      }
+      // Un clic sur le crayon marque l'ouverture comme volontaire : seule celle-ci guide.
+      det.dataset.userToggle = '1';
+      return;
+    }
+    // Un clic ailleurs que dans le bloc au premier plan : l'élève passe à autre chose.
+    if (appGuide.det && t && !appGuide.det.closest('.blk')?.contains(t)
+      && !t.closest('.blank-pop, dialog, [role="tooltip"], .lex-tip, #les .top')) {
+      parkAppGuide();
+    }
   }, true);
   document.addEventListener('toggle', (ev) => {
     const det = ev.target;
@@ -1787,18 +1979,26 @@ function setupAppGuide() {
     delete det.dataset.userToggle;
     if (det.dataset.guideClosing === '1') { delete det.dataset.guideClosing; return; }
     if (det.open && user) openAppGuide(det);
-    else if (!det.open && appGuide.det === det) closeAppGuide(false);
+    else if (!det.open) {
+      if (appGuide.det === det) closeAppGuide(false);
+      else if (det.dataset.guideParked === '1') resetAppStepsDom(det);
+    }
   }, true);
   window.addEventListener('keydown', (ev) => {
     if (!appGuide.det || ev.defaultPrevented) return;
-    if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) { closeAppGuide(true); return; }
+    if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      const sum = appGuide.det.querySelector('summary');
+      parkAppGuide();
+      sum?.focus({ preventScroll: true });
+      return;
+    }
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (ev.key === 'ArrowRight' && appGuide.steps.length) { ev.preventDefault(); ev.stopPropagation(); appGuideGo(appGuide.cur + 1); }
     else if (ev.key === 'ArrowLeft' && appGuide.steps.length) { ev.preventDefault(); ev.stopPropagation(); appGuideGo(appGuide.cur - 1); }
   }, true);
-  // Changement de page ou nouveau rendu : le mode guidé ne survit pas à son bloc.
-  window.addEventListener('hashchange', () => closeAppGuide(false));
+  // Changement de page : l'étape est retenue, la correction sera rouverte au retour.
+  window.addEventListener('hashchange', () => parkAppGuide());
 }
 
 const EMOJI_STRIP_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu;

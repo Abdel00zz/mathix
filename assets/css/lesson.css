@@ -1863,9 +1863,7 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 #les .app-steps-list [data-step]:not([hidden]) {
   animation: appGuideIn 0.4s ease;
 }
-#les .app-steps-list .is-past {
-  opacity: 0.5;
-}
+
 #les .app-steps-list .app-chunk + .app-chunk {
   margin-top: 0.45em;
 }
@@ -1898,7 +1896,9 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 #les .app-steps-list > .app-step + .app-step {
   margin-top: 0.9rem;
 }
-#les .app-steps-list .is-past {
+/* Retrait des étapes passées seulement au premier plan ; une correction laissée
+   en attente montre ses étapes vues à pleine lisibilité. */
+#les .is-app-focus .app-steps-list .is-past {
   opacity: 0.45;
 }
 #les .app-guide-head {
@@ -2658,4 +2658,95 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   #les .lh.has-ar .lh-ar {
     font-size: 0.95rem;
   }
+}
+
+/* ── « Pourquoi cette section ? » : badge repliable ──────────────────────────── */
+#les .ls-zone .blk.why-card[data-t="intro"]:not(:has(.media-fig)) > .bx::before {
+  display: none;
+}
+#les .why-badge {
+  position: absolute;
+  top: -0.85em;
+  inset-inline-start: 0.85rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: var(--in-paper);
+  font: 700 1.2rem/1.2 var(--hand);
+  color: var(--in-label);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#les .why-badge__q {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  font: 700 0.72rem/1 var(--sans);
+  color: var(--in-paper);
+  background: var(--in-label);
+  transition: transform 0.3s var(--ease-spring, ease);
+}
+#les .why-badge:focus-visible {
+  outline: 2px solid var(--in-label);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+html[lang="ar"] #les .why-badge {
+  font-family: var(--arabic);
+  font-size: 0.95rem;
+}
+/* Replié : seule l'étiquette reste, posée comme un onglet de cahier. */
+#les .ls-zone .blk.why-card.is-folded[data-t="intro"]:not(:has(.media-fig)) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#les .ls-zone .blk.why-card.is-folded[data-t="intro"]:not(:has(.media-fig))::before {
+  display: none;
+}
+#les .why-card.is-folded > .bx {
+  display: none;
+}
+#les .why-card.is-folded > .why-badge {
+  position: static;
+  padding: 0.22rem 0.8rem 0.22rem 0.5rem;
+  border: 1px solid var(--in-line);
+  border-inline-start: 3px solid var(--in-margin);
+  border-radius: 6px 6px 12px 6px;
+  box-shadow: 0 3px 8px -4px light-dark(rgb(60 45 20 / 0.25), rgb(0 0 0 / 0.5));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#les .why-card.is-folded > .why-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 12px -5px light-dark(rgb(60 45 20 / 0.3), rgb(0 0 0 / 0.55));
+}
+#les .why-card.is-folded > .why-badge:hover .why-badge__q {
+  transform: rotate(-12deg) scale(1.08);
+}
+#les .why-card:not(.is-folded) > .bx {
+  animation: whyOpen 0.34s var(--ease-spring, ease);
+}
+@keyframes whyOpen { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  #les .why-card > .bx { animation: none !important; }
+}
+@media print {
+  #les .why-badge { display: none !important; }
+  #les .why-card.is-folded > .bx { display: block !important; }
+}
+
+/* Titres de section : le français gagne 25 % ; le sous-titre arabe garde sa taille. */
+#les .lh-fr {
+  font-size: 1.25em;
+  line-height: 1.22;
+}
+#les .lh-fr .ltr {
+  font-size: 1.12em;
 }
