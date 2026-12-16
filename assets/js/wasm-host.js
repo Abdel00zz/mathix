@@ -2428,6 +2428,27 @@ function ensureLightbox() {
  * Saisie en cours (recherche, filtre…) : un re-rendu complet remplace le champ ; sans
  * précaution, le focus et le curseur sont perdus après la première lettre.
  */
+// Zones à défilement propre (panneaux du Studio, listes) : une reconstruction sur place
+// de la page les recrée à 0. Chacune porte `data-scroll-key` ; on rend sa position à
+// l'élément de même clé (la clé inclut le fichier ouvert : changer de fichier repart du haut).
+function captureScrollKeys(root) {
+  const out = new Map();
+  for (const el of root.querySelectorAll('[data-scroll-key]')) {
+    if (el.scrollTop > 0 || el.scrollLeft > 0) out.set(el.dataset.scrollKey, [el.scrollTop, el.scrollLeft]);
+  }
+  return out.size ? out : null;
+}
+
+function restoreScrollKeys(root, saved) {
+  for (const el of root.querySelectorAll('[data-scroll-key]')) {
+    const pos = saved.get(el.dataset.scrollKey);
+    if (pos) {
+      el.scrollTop = pos[0];
+      el.scrollLeft = pos[1];
+    }
+  }
+}
+
 function captureTyping(root) {
   const el = document.activeElement;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !root.contains(el)) return null;
@@ -2686,8 +2707,10 @@ function runEffects(effects) {
           if (navKind === 'none') quickNavAt = -1e9;
           releaseLoader(target, { hold: navKind === 'none' && !quick });
           const typing = navKind === 'none' ? captureTyping(target) : null;
+          const scrolls = navKind === 'none' ? captureScrollKeys(target) : null;
           target.innerHTML = e.html || '';
           if (typing) restoreTyping(target, typing);
+          if (scrolls) restoreScrollKeys(target, scrolls);
           hydrateMath(target);
           syncLessonScrollUI();
           syncQuizMotion();

@@ -654,11 +654,15 @@ pub fn render_studio(
         .unwrap_or_default();
 
     let base_dir = st.base_dir();
+    // Clé de défilement : l'hôte rend sa position à chaque panneau quand la page est
+    // reconstruite sur place (changement de type, ajout, déplacement de bloc, annuler…).
+    // Elle inclut le fichier ouvert : en ouvrir un autre repart bien du haut.
+    let sk = esc_attr(st.current_path.as_deref().unwrap_or(""));
     let workspace_html = if let Some(ref doc) = st.draft_doc {
         let mut panes = String::new();
         if st.mode == "fields" || st.mode == "split" {
             panes.push_str(&format!(
-                r##"<div class="st-pane st-pane--edit">{}</div>"##,
+                r##"<div class="st-pane st-pane--edit" data-scroll-key="edit:{sk}">{}</div>"##,
                 render_fields_editor(doc, st, &base_dir, root_prefix)
             ));
         }
@@ -668,14 +672,14 @@ pub fn render_studio(
                 None => String::new(),
             };
             panes.push_str(&format!(
-                r##"<div class="st-pane st-pane--json">{err_h}<textarea class="st-json-ta" id="st-json-ta" {act} spellcheck="false">{}</textarea></div>"##,
+                r##"<div class="st-pane st-pane--json" data-scroll-key="json:{sk}">{err_h}<textarea class="st-json-ta" id="st-json-ta" data-scroll-key="json-ta:{sk}" {act} spellcheck="false">{}</textarea></div>"##,
                 esc(&st.raw_json),
                 act = data_action(Action::StudioJsonInput),
             ));
         }
         if st.mode == "render" || st.mode == "split" {
             panes.push_str(&format!(
-                r##"<div class="st-pane st-pane--preview"><div class="st-pane__hd"><span>Aperçu élève</span><small>mis à jour en direct</small></div><div class="st-preview" id="st-live-preview">{}</div></div>"##,
+                r##"<div class="st-pane st-pane--preview" data-scroll-key="preview:{sk}"><div class="st-pane__hd"><span>Aperçu élève</span><small>mis à jour en direct</small></div><div class="st-preview" id="st-live-preview">{}</div></div>"##,
                 render_live_preview_ext(doc, &st.kind, &base_dir, root_prefix)
             ));
         }
@@ -843,7 +847,7 @@ pub fn render_studio(
                 String::new()
             };
             format!(
-                r##"<div class="st-outline" aria-label="Plan du document"><p class="st-outline__hd">Plan du document <span>{ar_hd} {}</span></p><div class="st-outline__list">{items}</div></div>"##,
+                r##"<div class="st-outline" aria-label="Plan du document"><p class="st-outline__hd">Plan du document <span>{ar_hd} {}</span></p><div class="st-outline__list" data-scroll-key="outline">{items}</div></div>"##,
                 secs.len()
             )
         }
@@ -900,7 +904,7 @@ pub fn render_studio(
                 <input id="st-cat-filter" type="search" {act_flt} value="{f_val}" placeholder="Filtrer…" aria-label="Filtrer le catalogue" />
               </div>
             </div>
-            <div class="st-rail__list">{cat_html}</div>
+            <div class="st-rail__list" data-scroll-key="rail">{cat_html}</div>
             {outline_html}
           </aside>
 
