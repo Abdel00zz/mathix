@@ -114,10 +114,6 @@ impl CompiledLexicon {
         })
     }
 
-    pub fn rule_count(&self) -> usize {
-        self.rules.len()
-    }
-
     /// Highlights matching lexicon terms inside an already-rendered HTML fragment.
     ///
     /// Skips HTML tags, comments, KaTeX math wrappers, revealable blanks, buttons,

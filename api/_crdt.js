@@ -25,7 +25,6 @@ export const VALID_NS = new Set([
 ]);
 
 export const ADMIN_WRITE_NS = new Set(['users', 'overrides', 'config', 'history']);
-export const ADMIN_ONLY_READ_NS = new Set(['users', 'history']);
 export const PROGRESS_NS = new Set([
   'progress-core',
   'progress-quiz',

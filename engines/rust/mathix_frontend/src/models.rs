@@ -154,26 +154,7 @@ pub struct LexiconEntry {
 }
 
 impl LexiconEntry {
-    pub fn display_term(&self) -> &str {
-        self.term
-            .as_deref()
-            .or(self.fr.as_deref())
-            .unwrap_or("")
-    }
 
-    pub fn display_ar(&self) -> &str {
-        self.ar
-            .as_deref()
-            .or(self.arabic.as_deref())
-            .unwrap_or("")
-    }
-
-    pub fn display_def(&self) -> &str {
-        self.definition
-            .as_deref()
-            .or(self.desc.as_deref())
-            .unwrap_or("")
-    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -195,13 +176,6 @@ impl RevisionDoc {
             .unwrap_or("Fiche de cours")
     }
 
-    pub fn lexicon_entries(&self) -> &[LexiconEntry] {
-        if !self.lexique.is_empty() {
-            &self.lexique
-        } else {
-            &self.glossary
-        }
-    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -230,16 +204,6 @@ impl ExerciseSubQuestion {
             .unwrap_or("")
     }
 
-    pub fn points_value(&self) -> Option<f64> {
-        self.points.or(self.bareme).filter(|p| *p > 0.0)
-    }
-
-    pub fn solution_text(&self) -> Option<&str> {
-        self.correction
-            .as_deref()
-            .or(self.solution.as_deref())
-            .filter(|s| !s.trim().is_empty())
-    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

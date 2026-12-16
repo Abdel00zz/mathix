@@ -45,6 +45,8 @@ pub struct RevisionState {
     pub focus_nav: Vec<FocusBlockNav>,
     pub focus_open: bool,
     pub last_blank_at: u64,
+    /// Essais manqués par trou (`bid`) sur la fiche ouverte : la réponse est donnée au deuxième.
+    pub blank_misses: std::collections::BTreeMap<String, u8>,
     pub last_activity_at: u64,
     pub pending_active_sec: u32,
     pub dom_blank_counts: std::collections::BTreeMap<usize, usize>,
@@ -75,6 +77,7 @@ impl Default for RevisionState {
             focus_nav: Vec::new(),
             focus_open: false,
             last_blank_at: 0,
+            blank_misses: Default::default(),
             last_activity_at: 0,
             pending_active_sec: 0,
             dom_blank_counts: std::collections::BTreeMap::new(),

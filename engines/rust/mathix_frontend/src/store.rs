@@ -256,19 +256,6 @@ impl Store {
             .unwrap_or(false)
     }
 
-    /// Diffuse une annonce / notification native Admin → Élèves (stockée dans `config.announcement`
-    /// et historisée dans `config.announcementHistory`, 50 dernières).
-    pub fn set_config_announcement(
-        &mut self,
-        title: &str,
-        body: &str,
-        class_id: &str,
-        url: &str,
-        now_ms: u64,
-    ) -> Value {
-        self.set_config_announcement_ext(title, body, class_id, "", "high", url, now_ms)
-    }
-
     pub fn set_config_announcement_ext(
         &mut self,
         title: &str,
@@ -960,12 +947,6 @@ impl Store {
         format!("{class_id}::{chapter_id}")
     }
 
-    pub fn is_mise_a_niveau(chapter_id: &str, title: &str) -> bool {
-        let id = chapter_id.to_lowercase();
-        let t = title.to_lowercase();
-        id.contains("mise") || id.contains("niveau") || t.contains("mise à niveau") || t.contains("mise a niveau")
-    }
-
     pub fn revision_pct(&self, class_id: &str, chapter_id: &str, sheet_path: Option<&str>) -> u64 {
         let k = Self::chap_key(class_id, chapter_id);
         let Some(rec) = self.revision.get(&k) else { return 0 };
@@ -1016,16 +997,6 @@ impl Store {
         storage_effect(KEY_REVISION, &self.revision)
     }
 
-    pub fn is_blank_revealed(&self, class_id: &str, chapter_id: &str, blank_id: &str) -> bool {
-        let k = Self::chap_key(class_id, chapter_id);
-        self.revision
-            .get(&k)
-            .and_then(|r| r.get("blanks"))
-            .and_then(|b| b.get(blank_id))
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
-    }
-
     pub fn revealed_blanks_for_sheet(
         &self,
         class_id: &str,
@@ -1063,16 +1034,6 @@ impl Store {
             .and_then(|r| r.get("signals"))
             .and_then(|s| s.get(sheet_path));
         json_engine::pedagogy::RevisionSignals::from_value(sig_val)
-    }
-
-    pub fn has_revision_signals(&self, class_id: &str, chapter_id: &str, sheet_path: &str) -> bool {
-        let k = Self::chap_key(class_id, chapter_id);
-        self.revision
-            .get(&k)
-            .and_then(|r| r.get("signals"))
-            .and_then(|s| s.get(sheet_path))
-            .map(Value::is_object)
-            .unwrap_or(false)
     }
 
     pub fn save_revision_brain_state(

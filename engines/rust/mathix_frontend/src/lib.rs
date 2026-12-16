@@ -618,6 +618,7 @@ impl App {
                     self.rev_state.all_blanks = false;
                     self.rev_state.all_open = false;
                     self.rev_state.last_blank_at = 0;
+                    self.rev_state.blank_misses.clear();
                     self.rev_state.pending_active_sec = 0;
                     self.rev_state.dom_blank_counts.clear();
                 }

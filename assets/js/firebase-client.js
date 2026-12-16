@@ -373,17 +373,6 @@ async function ensureFirebaseSdk() {
   return sdkPromise;
 }
 
-export function getCachedGoogleUser() {
-  try {
-    const raw = localStorage.getItem(STORAGE_GOOGLE_USER);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed.uid === 'string' && parsed.uid ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
 function persistCachedGoogleUser(u) {
   try {
     if (!u) localStorage.removeItem(STORAGE_GOOGLE_USER);

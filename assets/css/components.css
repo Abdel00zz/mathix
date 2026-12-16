@@ -742,7 +742,6 @@ body[data-has-sb="0"] .sb-scrim {
 /* ── Bouton de fermeture 'X' moderne, futuriste & minimaliste ───────────── */
 .close-x,
 .modal__header .ib[data-action="modal-close"],
-.print-dlg__head .ib,
 .focus-close-btn,
 .ib[aria-label^="Fermer"]:not(.media-lb__close) {
   position: relative;
@@ -770,7 +769,6 @@ body[data-has-sb="0"] .sb-scrim {
 }
 .close-x svg,
 .modal__header .ib[data-action="modal-close"] svg,
-.print-dlg__head .ib svg,
 .focus-close-btn svg,
 .ib[aria-label^="Fermer"]:not(.media-lb__close) svg {
   width: 22px !important;
@@ -780,7 +778,6 @@ body[data-has-sb="0"] .sb-scrim {
 }
 .close-x:hover:not(:disabled),
 .modal__header .ib[data-action="modal-close"]:hover:not(:disabled),
-.print-dlg__head .ib:hover:not(:disabled),
 .focus-close-btn:hover:not(:disabled),
 .ib[aria-label^="Fermer"]:not(.media-lb__close):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent) 62%, transparent);
@@ -792,33 +789,29 @@ body[data-has-sb="0"] .sb-scrim {
 }
 .close-x:hover:not(:disabled) svg,
 .modal__header .ib[data-action="modal-close"]:hover:not(:disabled) svg,
-.print-dlg__head .ib:hover:not(:disabled) svg,
 .focus-close-btn:hover:not(:disabled) svg,
 .ib[aria-label^="Fermer"]:not(.media-lb__close):hover:not(:disabled) svg {
   transform: rotate(90deg) scale(1.06);
 }
 .close-x:active:not(:disabled),
 .modal__header .ib[data-action="modal-close"]:active:not(:disabled),
-.print-dlg__head .ib:active:not(:disabled),
 .focus-close-btn:active:not(:disabled),
 .ib[aria-label^="Fermer"]:not(.media-lb__close):active:not(:disabled) {
   transform: scale(0.92);
 }
 @media (max-width: 640px) {
   .close-x,
-  .modal__header .ib[data-action="modal-close"],
-  .print-dlg__head .ib,
-  .focus-close-btn,
-  .ib[aria-label^="Fermer"]:not(.media-lb__close) {
+.modal__header .ib[data-action="modal-close"],
+.focus-close-btn,
+.ib[aria-label^="Fermer"]:not(.media-lb__close) {
     width: 44px;
     height: 44px;
     border-radius: 50%;
   }
   .close-x svg,
-  .modal__header .ib[data-action="modal-close"] svg,
-  .print-dlg__head .ib svg,
-  .focus-close-btn svg,
-  .ib[aria-label^="Fermer"]:not(.media-lb__close) svg {
+.modal__header .ib[data-action="modal-close"] svg,
+.focus-close-btn svg,
+.ib[aria-label^="Fermer"]:not(.media-lb__close) svg {
     width: 22px !important;
     height: 22px !important;
   }
@@ -860,13 +853,6 @@ body[data-has-sb="0"] .sb-scrim {
   color: var(--accent);
 }
 .chips label:has(:focus-visible) { outline: 2px solid var(--accent); }
-
-.chips2 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 16px;
-}
 
 .chip {
   position: relative;
@@ -2011,7 +1997,7 @@ button.it:active {
 .badge--ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
 .badge--am { background: color-mix(in srgb, var(--am) 14%, transparent); color: var(--am); }
 .badge--err { background: color-mix(in srgb, var(--err) 12%, transparent); color: var(--err); }
-.badge--bl { background: color-mix(in srgb, var(--bl) 12%, transparent); color: var(--bl); }
+
 .badge--accent { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 
 .engine-badge {
@@ -2042,18 +2028,6 @@ button.it:active {
 }
 
 /* ── Modales dynamiques & toasts (Style Notion gravé + motion fluide) ──── */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  background: var(--scrim);
-  -webkit-backdrop-filter: blur(8px) saturate(1.1);
-  backdrop-filter: blur(8px) saturate(1.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
 
 .modal {
   width: min(560px, 100%);
@@ -2307,9 +2281,6 @@ body[data-v="admin"] .close-x:hover:not(:disabled) svg {
   font-weight: 500;
   pointer-events: auto;
 }
-.toast--success svg { color: var(--ok); }
-.toast--error svg { color: var(--err); }
-.toast--info svg { color: var(--bl); }
 
 /* ── Tables éditoriales (admin — Ant Design / GitHub) ───────────────────── */
 .table-wrap {
@@ -2429,10 +2400,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   }
 
   /* Modale dynamique (#mp-modal — Orientation, Aide, Admin) en bottom-sheet */
-  .modal-backdrop {
-    padding: 0;
-    align-items: flex-end;
-  }
+
   .modal,
   .modal--wide,
   dialog.modal {

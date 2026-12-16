@@ -88,6 +88,8 @@ pub enum Action {
     FocusClose,
     FocusClosed,
     ToggleBlank,
+    CheckBlank,
+    BlankChoices,
 
     // === Exercices, examens & impression ===
     ExoPrint,
@@ -476,6 +478,8 @@ impl Action {
             Self::FocusClose => "focus-close",
             Self::FocusClosed => "focus-closed",
             Self::ToggleBlank => "toggle-blank",
+            Self::CheckBlank => "check-blank",
+            Self::BlankChoices => "blank-choices",
 
             Self::ExoPrint => "exo-print",
             Self::PrintOpt => "print-opt",
@@ -860,6 +864,8 @@ impl Action {
             "focus-close" => Self::FocusClose,
             "focus-closed" => Self::FocusClosed,
             "toggle-blank" => Self::ToggleBlank,
+            "check-blank" => Self::CheckBlank,
+            "blank-choices" => Self::BlankChoices,
 
             "exo-print" => Self::ExoPrint,
             "print-opt" => Self::PrintOpt,
@@ -1404,6 +1410,8 @@ mod tests {
         Action::FocusClose,
         Action::FocusClosed,
         Action::ToggleBlank,
+        Action::CheckBlank,
+        Action::BlankChoices,
         Action::ExoPrint,
         Action::PrintOpt,
         Action::PrintPreset,

@@ -220,13 +220,6 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
   stroke-width: 0.8;
 }
 
-#exo .exo-bar-right {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-}
-
 #exo .exo-ib {
   width: 36px;
   height: 36px;
@@ -900,155 +893,10 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
 /* ============================================================================
    6. VUE LISTE D'EXERCICES DE CHAPITRE (Série épurée : Badge · Questions · Étoiles · Statut)
    ============================================================================ */
-#exo .exo-series-list {
-  display: grid;
-  gap: 0.68rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-}
-
-#exo .exo-series-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.55rem 1.05rem;
-  padding: 0.82rem 1.05rem;
-  border: 1px solid var(--sy-line);
-  border-radius: 12px;
-  background: var(--sy-card);
-  box-shadow: var(--sculpt-plaque-shadow);
-  text-decoration: none;
-  color: inherit;
-  transition:
-    transform 160ms var(--ease-spring),
-    border-color 170ms ease,
-    background-color 170ms ease,
-    box-shadow 170ms ease;
-}
-
-#exo .exo-series-item:hover {
-  border-color: var(--accent-border);
-  background: var(--sy-card-hover);
-  box-shadow: var(--sculpt-plaque-hover);
-  transform: translateY(-1.5px);
-}
-
-#exo .exo-series-item:active {
-  transform: translateY(1px);
-  box-shadow: var(--sculpt-engraved-shadow);
-}
-
-#exo .exo-series-item.is-done {
-  border-color: color-mix(in srgb, var(--sy-green) 36%, var(--sy-line));
-  background: color-mix(in srgb, var(--sy-green-bg) 42%, var(--sy-card));
-}
-
-#exo .exo-series-lead {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-}
 
 /* Mini-badge « EXERCICE | 01 » dans les cartes de série : doux, arrondi, sans lourdeur noire */
-#exo .exo-title-badge--mini {
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--sy-blue) 26%, var(--sy-line));
-  box-shadow: none;
-}
-
-#exo .exo-title-badge--mini:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-#exo .exo-title-badge--mini .exo-badge-label {
-  gap: 6px;
-  padding: 0.4rem 0.72rem;
-  background: color-mix(in srgb, var(--sy-blue-bg) 74%, var(--sy-sheet));
-  color: var(--sy-blue);
-  font-size: 0.67rem;
-  letter-spacing: 0.11em;
-}
-
-#exo .exo-title-badge--mini .exo-badge-dot {
-  display: none;
-}
-
-#exo .exo-title-badge--mini .exo-badge-num {
-  min-width: 2.15rem;
-  padding: 0.4rem 0.58rem;
-  border-inline-start: 0;
-  background: var(--sy-blue);
-  color: var(--sy-on);
-  font-size: 0.78rem;
-}
-
-#exo .exo-title-badge--mini.is-done {
-  border-color: color-mix(in srgb, var(--sy-green) 40%, var(--sy-line));
-}
-
-#exo .exo-title-badge--mini.is-done .exo-badge-label {
-  background: var(--sy-green-bg);
-  color: var(--sy-green);
-}
-
-#exo .exo-title-badge--mini.is-done .exo-badge-dot {
-  background: var(--sy-green);
-}
-
-#exo .exo-title-badge--mini.is-done .exo-badge-num {
-  background: var(--sy-green);
-  color: var(--sy-on);
-}
 
 /* Corps de ligne épuré : nombre de questions + étoiles de difficulté uniquement */
-#exo .exo-series-body {
-  min-width: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
-}
-#exo .exo-series-body:empty {
-  display: none;
-}
-#exo .exo-series-title {
-  font: 500 0.86rem/1.32 var(--f-text);
-  color: var(--sy-ink-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#exo .exo-series-qcount {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font: 600 0.86rem/1.2 var(--f-text);
-  font-variant-numeric: tabular-nums;
-  color: var(--sy-ink);
-  white-space: nowrap;
-}
-
-#exo .exo-series-meta {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  gap: 0.55rem;
-  flex: none;
-}
-
-#exo .exo-series-item .dif-stars {
-  padding: 0.22rem 0.54rem;
-}
-
-#exo .exo-series-item .dif-star {
-  width: 12.5px;
-  height: 12.5px;
-}
 
 #exo .exo-stamp {
   display: inline-flex;
@@ -1081,36 +929,8 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
   border-color: color-mix(in srgb, var(--sy-red) 42%, var(--sy-line));
 }
 
-#exo .exo-series-arrow {
-  display: inline-grid;
-  place-items: center;
-  color: var(--sy-ink-2);
-  transition: transform 0.18s ease, color 0.18s ease;
-}
-
-#exo .exo-series-item:hover .exo-series-arrow {
-  color: var(--sy-blue);
-  transform: translateX(3px);
-}
-
 @container exo-sheet (max-width: 560px) {
-  #exo .exo-series-item {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.55rem 0.65rem;
-    padding: 0.8rem 0.88rem;
-  }
-  #exo .exo-series-lead {
-    grid-column: 1 / 2;
-  }
-  #exo .exo-series-meta {
-    grid-column: 2 / 3;
-    grid-row: 1 / 2;
-  }
-  #exo .exo-series-body {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    padding-top: 0.15rem;
-  }
+
 }
 
 /* Harmonisation du dialogue d'auto-évaluation (#dlg) en vue Exercices / Quiz */
@@ -1303,12 +1123,6 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
 
 @media (max-width: 480px) {
 
-  #exo .exo-series-item {
-    padding: 0.72rem 0.78rem;
-  }
-  #exo .exo-series-qcount {
-    font-size: 0.82rem;
-  }
   #exo .exo-stamp {
     font-size: 0.72rem;
     padding: 0.22rem 0.58rem;
@@ -1381,8 +1195,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
 #exo .exo-foot,
 #exo .exo-idx,
 #exo .exo-q-actions:not(:has(.exo-q-pts)),
-#exo .exo-done-chip,
-#exo .no-print-other {
+#exo .exo-done-chip {
     display: none !important;
   }
 
@@ -1498,10 +1311,6 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
     content: "Indice : ";
     font-weight: 700;
     color: #b45309;
-  }
-
-  #exo .print-work-space {
-    grid-column: 1 / -1;
   }
 
   /* Filtrage selon le mode d'impression (print.js) */

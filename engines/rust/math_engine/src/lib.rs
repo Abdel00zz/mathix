@@ -10,6 +10,7 @@
 
 pub mod analyze;
 pub mod answer;
+pub mod blank;
 pub mod macros;
 pub mod normalize;
 pub mod preprocess;

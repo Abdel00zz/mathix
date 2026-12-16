@@ -1911,6 +1911,266 @@ function applyBlankVisualState(el) {
   const isRevealed = revealAllBlanks || (bid !== '' && revealedBlanksSet.has(bid));
   el.classList.toggle('revealed', isRevealed);
   el.setAttribute('aria-pressed', String(isRevealed));
+  const outcome = isRevealed ? blankOutcome.get(bid) : undefined;
+  el.classList.toggle('is-found', outcome === 'found');
+  el.classList.toggle('is-given', outcome === 'given');
+}
+
+/* ── Trous : révélation ou liste de réponses candidates ─────────────────────────────
+   La plupart des trous se révèlent d'un clic. Environ un sur cinq propose une courte
+   liste : la bonne réponse et des leurres plausibles fournis par le moteur. Le moteur
+   juge le choix et qualifie l'écart : juste → trou « trouvé » ; premier écart → indice
+   ciblé ; second → réponse donnée. L'attendu est lu dans la source LaTeX de la formule
+   (n-ième \blank{…}) ou, hors formule, dans le texte du trou. */
+const blankOutcome = new Map();
+const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
+const BLANK_MACROS = ['\\htmlClass{math-blank}{', '\\blank{', '\\blanck{', '\\balck{'];
+
+function texBlankContents(tex) {
+  const found = [];
+  let i = 0;
+  while (i < tex.length) {
+    let hit = null;
+    for (const m of BLANK_MACROS) {
+      if (tex.startsWith(m, i)) { hit = m; break; }
+    }
+    if (!hit) { i += tex[i] === '\\' ? 2 : 1; continue; }
+    const open = i + hit.length - 1;
+    let depth = 0;
+    let j = open;
+    for (; j < tex.length; j += 1) {
+      const c = tex[j];
+      if (c === '\\') { j += 1; continue; }
+      if (c === '{') depth += 1;
+      else if (c === '}') { depth -= 1; if (depth === 0) break; }
+    }
+    found.push(tex.slice(open + 1, j));
+    // Les trous imbriqués restent comptés, dans l'ordre du document.
+    i = open + 1;
+  }
+  return found;
+}
+
+function blankExpected(blank) {
+  const slot = blank.closest('.math-tex[data-tex]');
+  if (slot) {
+    const idx = [...slot.querySelectorAll('.math-blank')].indexOf(blank);
+    const bodies = texBlankContents(slot.dataset.tex || '');
+    if (idx >= 0 && bodies[idx] != null) return bodies[idx].trim();
+    const ann = blank.closest('.katex')?.querySelector('annotation[encoding="application/x-tex"]');
+    if (ann && idx >= 0) {
+      const alt = texBlankContents(ann.textContent || '')[idx];
+      if (alt != null) return alt.trim();
+    }
+  }
+  return (blank.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+function setBlankRevealed(blank, revealed, outcome) {
+  const bid = blank.dataset.bid || '';
+  if (outcome && revealed) blankOutcome.set(bid, outcome);
+  else if (!revealed) blankOutcome.delete(bid);
+  if (bid) {
+    if (revealed) revealedBlanksSet.add(bid);
+    else revealedBlanksSet.delete(bid);
+    for (const peer of document.querySelectorAll(`.math-blank[data-bid="${CSS.escape(bid)}"]`)) applyBlankVisualState(peer);
+  } else {
+    blank.classList.toggle('revealed', revealed);
+    blank.setAttribute('aria-pressed', String(revealed));
+  }
+  send({ op: 'event', action: 'toggle-blank', data: { bid, revealed: String(revealed) } });
+}
+
+const blankPop = { el: null, blank: null, raf: 0, closeTimer: 0 };
+
+// Un trou éligible sur cinq, dans l'ordre de la fiche, se complète par une liste de
+// réponses candidates (20 %) ; les autres se révèlent d'un clic (80 %). Les réponses
+// longues (tableaux, lignes entières) restent à révéler. Le choix ne dépend que du
+// contenu : il est le même à chaque ouverture et sur chaque appareil.
+const choiceBlankCache = { key: '', ids: new Set() };
+function isChoiceBlank(blank) {
+  const bid = blank.dataset.bid || '';
+  if (!bid) return false;
+  const all = document.querySelectorAll('#les .math-blank[data-bid]');
+  const key = `${activeSheetHash}:${all.length}`;
+  if (choiceBlankCache.key !== key) {
+    const ids = new Set();
+    let n = 0;
+    for (const b of all) {
+      const e = blankExpected(b);
+      if (!e || e.length > 70 || /\\begin|\\\\/.test(e)) continue;
+      if (n % 5 === 2) ids.add(b.dataset.bid);
+      n += 1;
+    }
+    choiceBlankCache.key = key;
+    choiceBlankCache.ids = ids;
+  }
+  return choiceBlankCache.ids.has(bid);
+}
+
+function blankPool(blank) {
+  const math = !!blank.closest('.math-tex[data-tex]');
+  // Les trous les plus proches d'abord : leurs réponses parlent du même sujet.
+  const all = [...document.querySelectorAll('#les .math-blank')];
+  const at = all.indexOf(blank);
+  const order = all.map((b, k) => [Math.abs(k - at), b]).sort((x, y) => x[0] - y[0]);
+  const seen = new Set();
+  const pool = [];
+  for (const [, b] of order) {
+    if (b === blank || !!b.closest('.math-tex[data-tex]') !== math) continue;
+    const e = blankExpected(b);
+    if (!e || e.length > 70 || seen.has(e)) continue;
+    seen.add(e);
+    pool.push(e);
+    if (pool.length >= 60) break;
+  }
+  return { math, pool };
+}
+
+function blankPopEl() {
+  if (blankPop.el) return blankPop.el;
+  const el = document.createElement('div');
+  el.className = 'blank-pop';
+  el.hidden = true;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', 'Choisir la bonne réponse');
+  el.innerHTML = '<p class="blank-pop__lbl">Choisis la bonne réponse</p>'
+    + '<div class="blank-pop__opts" role="group"></div>'
+    + '<p class="blank-pop__msg" aria-live="polite"></p>';
+  el.addEventListener('click', (ev) => {
+    const opt = ev.target instanceof Element ? ev.target.closest('.blank-pop__opt') : null;
+    const blank = blankPop.blank;
+    if (!opt || !blank || opt.disabled || el.classList.contains('is-given')) return;
+    blankPop.lastOpt = opt;
+    send({ op: 'event', action: 'check-blank', data: { bid: blank.dataset.bid || '', answer: opt.dataset.answer || '', expected: blankExpected(blank) } });
+  });
+  el.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeBlankPop(true); }
+  });
+  document.body.appendChild(el);
+  blankPop.el = el;
+  return el;
+}
+
+function placeBlankPop() {
+  const { el, blank } = blankPop;
+  if (!el || el.hidden || !blank?.isConnected) return;
+  const r = blank.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const vw = vv?.width || window.innerWidth;
+  const vh = vv?.height || window.innerHeight;
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  let left = r.left + r.width / 2 - w / 2;
+  left = Math.max(8, Math.min(left, vw - w - 8));
+  let top = r.bottom + 10;
+  const above = top + h > vh - 8 && r.top - h - 10 > 8;
+  if (above) top = r.top - h - 10;
+  el.classList.toggle('is-above', above);
+  el.style.setProperty('--bp-x', `${Math.round(left)}px`);
+  el.style.setProperty('--bp-y', `${Math.round(top)}px`);
+  el.style.setProperty('--bp-arrow', `${Math.round(Math.max(14, Math.min(w - 14, r.left + r.width / 2 - left)))}px`);
+}
+
+function onBlankPopMove() {
+  if (blankPop.raf) return;
+  blankPop.raf = requestAnimationFrame(() => { blankPop.raf = 0; placeBlankPop(); });
+}
+
+function renderChoice(text, math) {
+  if (!math || !window.katex) return esc(text);
+  try {
+    return window.katex.renderToString(text, { throwOnError: false, strict: false, trust: true, macros: MACROS });
+  } catch {
+    return esc(text);
+  }
+}
+
+function openBlankChoices(blank, options, math) {
+  const el = blankPopEl();
+  clearTimeout(blankPop.closeTimer);
+  if (blankPop.blank && blankPop.blank !== blank) blankPop.blank.classList.remove('is-asking');
+  blankPop.blank = blank;
+  blank.classList.add('is-asking');
+  el.classList.remove('is-given');
+  el.querySelector('.blank-pop__msg').textContent = '';
+  el.querySelector('.blank-pop__opts').innerHTML = options
+    .map((o) => `<button type="button" class="blank-pop__opt${math ? ' is-math' : ''}" data-answer="${esc(o)}">${renderChoice(o, math)}</button>`)
+    .join('');
+  el.hidden = false;
+  placeBlankPop();
+  window.addEventListener('scroll', onBlankPopMove, { capture: true, passive: true });
+  window.addEventListener('resize', onBlankPopMove, { passive: true });
+  window.visualViewport?.addEventListener('resize', onBlankPopMove, { passive: true });
+  el.querySelector('.blank-pop__opt')?.focus({ preventScroll: true });
+}
+
+function closeBlankPop(restoreFocus) {
+  const { el, blank } = blankPop;
+  clearTimeout(blankPop.closeTimer);
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  blank?.classList.remove('is-asking');
+  blankPop.blank = null;
+  window.removeEventListener('scroll', onBlankPopMove, { capture: true });
+  window.removeEventListener('resize', onBlankPopMove);
+  window.visualViewport?.removeEventListener('resize', onBlankPopMove);
+  if (restoreFocus && blank?.isConnected) blank.focus({ preventScroll: true });
+}
+
+function onBlankChoices(e) {
+  const blank = blankPop.pending;
+  blankPop.pending = null;
+  if (!blank || (blank.dataset.bid || '') !== e.bid) return;
+  if (!Array.isArray(e.options) || e.options.length < 3) {
+    setBlankRevealed(blank, true);
+    return;
+  }
+  openBlankChoices(blank, e.options, !!e.math);
+}
+
+function onBlankVerdict(e) {
+  const { el, blank } = blankPop;
+  if (!el || !blank || (blank.dataset.bid || '') !== e.bid) return;
+  const msg = el.querySelector('.blank-pop__msg');
+  const opt = blankPop.lastOpt;
+  if (e.state === 'ok') {
+    opt?.classList.add('is-right');
+    closeBlankPop(true);
+    setBlankRevealed(blank, true, 'found');
+    return;
+  }
+  msg.textContent = e.hint || '';
+  if (opt) {
+    opt.classList.add('is-wrong');
+    opt.disabled = true;
+  }
+  if (e.state === 'retry') {
+    placeBlankPop();
+    el.querySelector('.blank-pop__opt:not(:disabled)')?.focus({ preventScroll: true });
+    return;
+  }
+  // Second écart : la réponse s'affiche dans le trou, la liste reste un instant.
+  el.classList.add('is-given');
+  setBlankRevealed(blank, true, 'given');
+  placeBlankPop();
+  blankPop.closeTimer = setTimeout(() => closeBlankPop(false), 2400);
+}
+
+// Clic sur un trou masqué : liste de candidats (un trou sur cinq) ou révélation directe.
+// Clic sur un trou révélé : il se remasque.
+function onBlankActivate(blank) {
+  const hidden = !blank.classList.contains('revealed');
+  if (hidden && !revealAllBlanks && isChoiceBlank(blank)) {
+    if (blankPop.blank === blank && !blankPop.el?.hidden) { closeBlankPop(true); return; }
+    const { math, pool } = blankPool(blank);
+    blankPop.pending = blank;
+    send({ op: 'event', action: 'blank-choices', data: { bid: blank.dataset.bid || '', expected: blankExpected(blank), math: math ? '1' : '0', pool: JSON.stringify(pool) } });
+    return;
+  }
+  closeBlankPop(false);
+  setBlankRevealed(blank, hidden);
 }
 
 function syncBlanksInDom() {
@@ -3328,6 +3588,12 @@ function runEffects(effects) {
         }
         break;
       }
+      case 'blank-verdict':
+        onBlankVerdict(e);
+        break;
+      case 'blank-choices':
+        onBlankChoices(e);
+        break;
       case 'toast': {
         showToast(e.message || e.msg || '', e.tone || 'ok');
         break;
@@ -3930,20 +4196,10 @@ function bindEvents() {
     }
 
     // Interactive \blank{} reveal (synchronized across #les and #focus-dlg)
+    if (blankPop.el && !blankPop.el.hidden && !t.closest('.blank-pop') && !t.closest('.math-blank')) closeBlankPop(false);
     const blank = t.closest('.math-blank');
     if (blank) {
-      const bid = blank.dataset.bid || '';
-      const revealed = blank.classList.toggle('revealed');
-      blank.setAttribute('aria-pressed', String(revealed));
-      if (bid) {
-        if (revealed) revealedBlanksSet.add(bid);
-        else revealedBlanksSet.delete(bid);
-        for (const peer of document.querySelectorAll(`.math-blank[data-bid="${CSS.escape(bid)}"]`)) {
-          peer.classList.toggle('revealed', revealed);
-          peer.setAttribute('aria-pressed', String(revealed));
-        }
-      }
-      send({ op: 'event', action: 'toggle-blank', data: { bid, revealed: String(revealed) } });
+      onBlankActivate(blank);
       return;
     }
 
@@ -4463,18 +4719,7 @@ function bindEvents() {
     const active = document.activeElement;
     if (active instanceof Element && active.classList.contains('math-blank') && (ev.key === 'Enter' || ev.key === ' ')) {
       ev.preventDefault();
-      const bid = active.dataset.bid || '';
-      const revealed = active.classList.toggle('revealed');
-      active.setAttribute('aria-pressed', String(revealed));
-      if (bid) {
-        if (revealed) revealedBlanksSet.add(bid);
-        else revealedBlanksSet.delete(bid);
-        for (const peer of document.querySelectorAll(`.math-blank[data-bid="${CSS.escape(bid)}"]`)) {
-          peer.classList.toggle('revealed', revealed);
-          peer.setAttribute('aria-pressed', String(revealed));
-        }
-      }
-      send({ op: 'event', action: 'toggle-blank', data: { bid, revealed: String(revealed) } });
+      onBlankActivate(active);
       return;
     }
     const tag = active?.tagName;

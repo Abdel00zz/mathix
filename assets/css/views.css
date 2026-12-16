@@ -297,13 +297,6 @@
   margin-inline-start: 4px;
 }
 
-.flt-total {
-  font: 500 11px/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  opacity: 0.84;
-}
-
 .flt-reset,
 .flt-sort {
   display: inline-flex;
@@ -740,20 +733,11 @@
   color: var(--ink);
   transition: color 150ms ease;
 }
-.clean-it__yr {
-  margin-inline-end: 6px;
-  font: 600 11.4px/1 var(--mono);
-  color: var(--accent);
-}
+
 .clean-it:hover .clean-it__t {
   color: var(--accent);
 }
-.clean-it__s {
-  display: block;
-  margin-top: 3px;
-  font: 400 11.6px/1.38 var(--sans);
-  color: var(--muted);
-}
+
 .clean-it__ch {
   flex: none;
   display: inline-flex;
@@ -2056,24 +2040,24 @@
 .lex-item:hover {
   border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
 }
+/* Terme du lexique : en gras, sans pointillés. Un seul code par geste : le champ
+   encadré se complète (trou), le mot en gras s'ouvre (définition). */
 .lexicon-term {
   display: inline;
   padding: 0 0.035em;
   border-radius: 0.2em;
   color: inherit;
-  text-decoration-line: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: color-mix(in srgb, var(--accent) 62%, transparent);
-  text-underline-offset: 0.18em;
-  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: help;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease;
 }
 .lexicon-term:is(:hover, :focus-visible) {
   border-radius: 0.22em;
   outline: 2px solid color-mix(in srgb, var(--accent) 28%, transparent);
   outline-offset: 2px;
   background: color-mix(in srgb, var(--accent) 9%, transparent);
-  text-decoration-color: var(--accent);
 }
 .lexicon-term.is-translated {
   display: inline-block;
@@ -2091,15 +2075,7 @@
   justify-content: space-between;
   gap: 4px 12px;
 }
-.lex-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-}
-.lex-row:last-child { border-bottom: 0; }
+
 .lex-term { font: 600 15.5px/1.35 var(--serif); color: var(--g); }
 .lex-ar {
   font-family: var(--arabic, 'IBM Plex Sans Arabic', sans-serif);
@@ -2145,13 +2121,6 @@ html[lang="ar"] .lex-ar {
   font: 400 16px/1.75 var(--sans);
   color: var(--ink);
 }
-
-.ex-sub-wrap {
-  margin-top: 10px;
-  padding-top: 6px;
-  border-top: 0;
-}
-.ex-sub-wrap:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 
 .ex-sub-num {
   display: inline-grid;
@@ -2481,9 +2450,7 @@ html[lang="ar"] .lex-ar {
   background: color-mix(in srgb, var(--surface) 76%, transparent);
   white-space: nowrap;
 }
-.adm-sec-sep {
-  display: none;
-}
+
 .adm-sec-ico {
   display: inline-grid;
   place-items: center;
@@ -2520,16 +2487,8 @@ html[lang="ar"] .lex-ar {
   min-height: 320px;
 }
 
-.kpi-grid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  margin-bottom: 20px;
-}
 @media (min-width: 1040px) {
-  .kpi-grid {
-    grid-template-columns: repeat(6, 1fr);
-  }
+
 }
 .kpi {
   padding: 14px 16px;
@@ -2537,18 +2496,6 @@ html[lang="ar"] .lex-ar {
   border-radius: 8px;
   background: var(--surface);
   box-shadow: none;
-}
-.kpi__value {
-  font: 650 26px/1.1 var(--sans);
-  color: var(--ink);
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.02em;
-}
-.kpi__label {
-  margin-top: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
 }
 
 .pilotage-grid {
@@ -2693,21 +2640,6 @@ html[lang="ar"] .lex-ar {
 .pub-row__body { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
 .user-row-actions { display: flex; gap: 6px; }
-
-.overrides-note {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 11px 14px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--am) 26%, var(--line));
-  border-inline-start: 3px solid var(--am);
-  background: color-mix(in srgb, var(--am) 6%, var(--surface));
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-top: 16px;
-}
-.overrides-note svg { width: 16px; height: 16px; color: var(--am); flex: none; margin-top: 1px; }
 
 /* ═════════════════ ADMIN SIDEBAR VERTICALE PLIABLE (Notion / GitHub / Ant) ═════════════════ */
 body[data-v="admin"] {
@@ -3056,18 +2988,6 @@ body[data-v="admin"]:has(.adm-shell) .sheet {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.adm-status-pill {
-  display: inline-flex;
-  align-items: center;
-  margin-inline-start: 8px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: light-dark(#f6f8fa, rgba(255, 255, 255, 0.05));
-  color: var(--muted);
-  font: 500 11.5px/1.3 var(--sans);
-  vertical-align: middle;
-}
 
 .adm-content {
   flex: 1;
@@ -3204,13 +3124,7 @@ body[data-v="admin"]:has(.adm-shell) .sheet {
 }
 
 /* ═════════════════ ORIENTATION & CONSEILS + CADRE SEARCH ═════════════════ */
-.orient-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
-  align-items: center;
-}
+
 .orient-search {
   display: flex;
   align-items: center;
@@ -3287,10 +3201,6 @@ body[data-v="admin"]:has(.adm-shell) .sheet {
   box-shadow:
     0 2px 8px -3px light-dark(rgba(36, 33, 29, 0.16), rgba(0, 0, 0, 0.52)),
     0 0 0 1px light-dark(rgba(36, 33, 29, 0.06), rgba(255, 255, 255, 0.08));
-}
-.cadre-sub__all:hover {
-  color: var(--accent);
-  border-color: var(--accent);
 }
 
 /* ═════════════════ SÉLECTION DES CLASSES — LISTE MINIMALISTE ═════════════════ */
@@ -3494,16 +3404,7 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   .orient-search input {
     font-size: 16px;
   }
-  .cc-toolbar {
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-  .cc-select {
-    height: 38px;
-    font-size: 16px;
-    width: 100%;
-    max-width: 100%;
-  }
+
   .cc-filters {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -3532,10 +3433,6 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   .clean-it__t {
     font-size: 14.6px;
     line-height: 1.3;
-  }
-  .clean-it__s {
-    font-size: 11.3px;
-    line-height: 1.4;
   }
 
   /* Modale Orientation & Programme officiel — mobile compact et aligné */
@@ -3652,9 +3549,7 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
     gap: 5px 8px;
     font-size: 10.5px;
   }
-  .adm-sec-sep {
-    display: none;
-  }
+
   .adm-sec-item {
     padding: 2px 7px;
     border-radius: 6px;
@@ -3664,20 +3559,12 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
     padding: 14px 12px;
     border-radius: 12px;
   }
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
+
   .kpi {
     padding: 12px;
     border-radius: 12px;
   }
-  .kpi__value {
-    font-size: 22px;
-  }
-  .kpi__label {
-    font-size: 11.5px;
-  }
+
   .adm-topbar {
     min-height: 52px;
     padding: 8px 12px;
@@ -3984,8 +3871,6 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
 .adm-prog-bar__fill.is-ok { background: var(--ok); }
 .adm-prog-bar__fill.is-accent { background: var(--accent); }
 .adm-prog-bar__fill.is-muted { background: var(--muted); }
-.adm-prog-bar--lg { height: 8px; }
-.adm-prog-bar--xs { height: 4px; }
 
 @media (max-width: 1080px) {
   .adm-pilot-layout { grid-template-columns: minmax(0, 1fr); }
@@ -4102,12 +3987,7 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
   background: color-mix(in srgb, var(--ok) 15%, var(--surface));
   color: var(--ok);
 }
-.adm-avatar--lg {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  font-size: 15px;
-}
+
 .adm-user-cls { font-size: 12.5px; font-weight: 500; color: var(--ink); }
 .adm-last-act { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .adm-prog-mini { min-width: 138px; display: grid; gap: 5px; }
@@ -4709,7 +4589,6 @@ body[data-v="admin"] .modal--portfolio .modal__footer { padding: 10px 22px; back
   padding: 6px 0;
   border-top: 1px solid var(--pf-line);
 }
-.adm-pf-exl__id { overflow: hidden; color: var(--ink); font-family: var(--mono); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Catalogue du chapitre : chaque exercice prévu, fait ou non */
 .adm-pf-exl ul.adm-pf-cat li {

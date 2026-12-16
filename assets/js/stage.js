@@ -239,7 +239,6 @@ const SCENES = {
   },
 };
 
-export const SCENE_NAMES = Object.keys(SCENES);
 
 /**
  * Anime une scène de marque : canevas à la taille de la scène (densité ≤ 2), couleurs

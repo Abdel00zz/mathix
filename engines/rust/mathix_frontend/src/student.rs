@@ -23,6 +23,20 @@ use crate::views::role::render_role_results;
 use crate::App;
 
 impl App {
+    /// Indice ciblé selon la nature de l'écart (premier essai manqué).
+    pub(crate) fn blank_hint(verdict: math_engine::blank::BlankVerdict, expected: &str) -> &'static str {
+        use math_engine::blank::BlankVerdict::*;
+        match verdict {
+            SignError => "Presque : vérifie le signe.",
+            ImaginaryUnit => "Un i en trop ou en moins : une partie imaginaire est un réel, elle s'écrit sans i.",
+            Factor => "Bonne piste : vérifie le coefficient.",
+            NearNumeric => "Presque : donne la valeur exacte, pas une approximation.",
+            MissingRelation if expected.contains('=') => "Ici on attend une égalité, de la forme … = ….",
+            MissingRelation => "Ici on attend une expression, pas une égalité.",
+            Exact | Mismatch => "Pas encore : relis la ligne qui précède et réessaie.",
+        }
+    }
+
     /// Joint l'usage des indices à l'auto-évaluation : `hintsUsed` (indices
     /// distincts ouverts pendant la séance) et `hintsAll` si l'élève a tout affiché.
     /// Le portfolio admin en déduit l'autonomie par exercice et par chapitre.
@@ -2168,6 +2182,61 @@ impl App {
                         }
                     }
                     self.push_revision_blanks_sync(&mut effs, &cid, &chid, &p);
+                }
+            }
+
+            Action::BlankChoices => {
+                // Trou « à choix » : l'attendu, des leurres plausibles, un ordre stable par trou.
+                let bid = data["bid"].as_str().unwrap_or("").to_string();
+                let expected = data["expected"].as_str().unwrap_or("");
+                let math = data["math"].as_str() == Some("1");
+                let pool: Vec<String> = data["pool"]
+                    .as_str()
+                    .and_then(|p| serde_json::from_str::<Vec<String>>(p).ok())
+                    .unwrap_or_default();
+                let complex = self.rev_state.path.contains("complexe");
+                let seed = bid.bytes().fold(1469598103934665603u64, |h, b| (h ^ u64::from(b)).wrapping_mul(1099511628211));
+                let options = math_engine::blank::blank_choices(expected, &pool, math, complex, 3, seed);
+                effs.push(json!({ "type": "blank-choices", "bid": bid, "math": math, "options": options }));
+            }
+            Action::CheckBlank => {
+                // Récupération active : l'élève propose, le moteur juge et qualifie l'écart.
+                // Juste → trou trouvé ; premier écart → indice ciblé ; second → réponse donnée.
+                let bid = data["bid"].as_str().unwrap_or("").to_string();
+                let answer = data["answer"].as_str().unwrap_or("");
+                let expected = data["expected"].as_str().unwrap_or("");
+                if !bid.is_empty() && !expected.is_empty() && !answer.trim().is_empty() {
+                    use math_engine::blank::{check_blank_answer, BlankVerdict};
+                    self.rev_state.last_activity_at = self.now_ms;
+                    let verdict = check_blank_answer(answer, expected);
+                    let (state, hint) = if verdict == BlankVerdict::Exact {
+                        self.rev_state.blank_misses.remove(&bid);
+                        ("ok", String::new())
+                    } else {
+                        let misses = self.rev_state.blank_misses.entry(bid.clone()).or_insert(0);
+                        *misses = misses.saturating_add(1);
+                        if *misses >= 2 {
+                            ("given", "Voici la réponse : compare-la à la tienne.".to_string())
+                        } else {
+                            let swapped = answer.replace("Re", "\u{1}").replace("Im", "Re").replace('\u{1}', "Im");
+                            let re_im = (answer.contains("Re") || answer.contains("Im"))
+                                && math_engine::blank::check_blank_answer(&swapped, expected) == BlankVerdict::Exact;
+                            let hint = if re_im {
+                                "Partie réelle et partie imaginaire sont inversées : relis la définition."
+                            } else {
+                                Self::blank_hint(verdict, expected)
+                            };
+                            ("retry", hint.to_string())
+                        }
+                    };
+                    effs.push(json!({
+                        "type": "blank-verdict",
+                        "bid": bid,
+                        "state": state,
+                        "verdict": verdict.as_str(),
+                        "hint": hint,
+                    }));
+                    effs.push(json!({ "type": "sound", "name": if state == "ok" { "ok" } else { "tap" } }));
                 }
             }
 

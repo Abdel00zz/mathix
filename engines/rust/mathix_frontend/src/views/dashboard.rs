@@ -1025,15 +1025,6 @@ fn render_problems_results_counted(
     (html, shown)
 }
 
-pub fn render_problems_results(
-    class_id: &str,
-    problems_doc: Option<&Value>,
-    st: &DashboardState,
-    store: &Store,
-) -> String {
-    render_problems_results_counted(class_id, problems_doc, st, store).0
-}
-
 /* ═══════════════════════════ EXAMENS NATIONAUX ═══════════════════════════ */
 
 fn capitalize_word(s: &str) -> String {
@@ -1875,23 +1866,6 @@ fn render_olympiads_results_counted(
         format!(r##"<ul class="clean-lst">{rows}</ul>"##)
     };
     (html, shown)
-}
-
-pub fn render_olympiads_results(class_id: &str, oly_doc: Option<&Value>, st: &DashboardState) -> String {
-    let mut list = oly_doc
-        .and_then(|d| d.get("items").or_else(|| d.get("olympiads")))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    if list.is_empty() {
-        return format!(r##"<div class="empty">{}<div>Aucun sujet publié.</div></div>"##, icon("sparkles", 22, ""));
-    }
-    list.sort_by(|a, b| {
-        let ya = item_year_str(a).parse::<u64>().unwrap_or(0);
-        let yb = item_year_str(b).parse::<u64>().unwrap_or(0);
-        if st.oly_asc { ya.cmp(&yb) } else { yb.cmp(&ya) }
-    });
-    render_olympiads_results_counted(class_id, &list, st).0
 }
 
 fn render_olympiads_tab(class_id: &str, oly_doc: Option<&Value>, st: &DashboardState) -> String {
