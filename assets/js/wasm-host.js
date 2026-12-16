@@ -1543,15 +1543,19 @@ function send(payload) {
   return res;
 }
 
+// Crayon « Correction guidée » : pastille dégradée, crayon de couleur qui flotte,
+// trace ondulée dessinée au survol et griffonnage pendant la correction.
 const APP_PENCIL_SVG =
-  '<span class="app-pencil" aria-hidden="true">' +
-  '<svg class="app-pencil__svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path class="app-pencil__trace" d="M4.5 23.5 C 9.5 22.1, 15.2 24.3, 23.5 23.1" stroke-width="1.5" />' +
-  '<g class="app-pencil__body">' +
-  '<path d="M16.8 5.2 L21.8 10.2 L10.2 21.8 L4.8 22.8 L5.8 17.4 Z" stroke-width="1.65" />' +
-  '<path d="M14.4 7.6 L19.4 12.6" stroke-width="1.45" />' +
-  '<path class="app-pencil__tip" d="M5.8 17.4 L10.2 21.8" stroke-width="1.25" />' +
-  '</g></svg></span><span class="sr-only">Résolvons l’exercice</span>';
+  '<span class="app-pencil" aria-hidden="true"><svg class="app-pencil__svg" viewBox="0 0 48 48">' +
+  '<path class="app-pencil__line" pathLength="1" d="M7 42c4-4 7 3 11-1s7 3 11-1 7 3 11-1"/>' +
+  '<g class="app-pencil__pen"><g transform="rotate(45 24 24)">' +
+  '<rect x="19" y="3" width="10" height="7" rx="2.5" fill="#ffb3c1"/>' +
+  '<rect x="19" y="10" width="10" height="4" fill="#c7cdea"/>' +
+  '<rect x="19" y="14" width="10" height="20" fill="#fff"/>' +
+  '<rect x="24" y="14" width="5" height="20" fill="#dbe3ff"/>' +
+  '<path d="M19 34h10l-5 9z" fill="#ffe2b8"/>' +
+  '<path d="M22 39.6h4L24 43z" fill="#2b2f45"/>' +
+  '</g></g></svg></span><span class="sr-only">Correction guidée</span>';
 
 function enhanceLessonUI(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
@@ -1562,10 +1566,179 @@ function enhanceLessonUI(root) {
     pill.innerHTML = APP_PENCIL_SVG;
     const sum = pill.closest('summary');
     if (sum) {
-      sum.setAttribute('aria-label', 'Résolvons l’exercice');
-      sum.setAttribute('title', 'Résolvons l’exercice');
+      sum.setAttribute('aria-label', 'Correction guidée');
+      sum.setAttribute('title', 'Correction guidée');
     }
   }
+}
+
+/* ── Correction guidée, étape par étape ─────────────────────────────────────────────
+   Ouverte au crayon, la résolution d'une application se lit une étape à la fois : les
+   étapes déjà vues restent visibles en retrait, des points marquent l'avancée, ← et →
+   naviguent, ✓ referme. Le reste de la fiche s'atténue pendant ce temps (segmentation,
+   focalisation de l'attention). Les étapes sont celles de la solution (`.app-step`) ;
+   une solution d'un seul bloc est découpée à chaque phrase et à chaque formule centrée.
+   Ouverte autrement (« tout déplier », impression), la résolution reste entière. */
+const SENTENCE_RE = /([.;:!?])\s+(?=[A-ZÀÂÉÈÊÎÔÛÇ(]|$)/;
+
+function chunkStepNodes(container) {
+  const groups = [[]];
+  const push = (n) => groups[groups.length - 1].push(n);
+  const cut = () => { if (groups[groups.length - 1].length) groups.push([]); };
+  for (const node of [...container.childNodes]) {
+    if (node.nodeType === 3) {
+      let text = node;
+      let m = SENTENCE_RE.exec(text.data);
+      while (m) {
+        const at = m.index + m[1].length;
+        const rest = text.splitText(at);
+        push(text);
+        cut();
+        text = rest;
+        m = SENTENCE_RE.exec(text.data);
+      }
+      push(text);
+    } else if (node.nodeType === 1 && node.matches('.math-display-shell, .math-display-node, ul, ol, table, .media-stack, figure')) {
+      push(node);
+      cut();
+    } else {
+      push(node);
+    }
+  }
+  // Un morceau qui n'est qu'espace ou ponctuation rejoint le précédent.
+  const real = groups.filter((g) => g.some((n) => (n.nodeType === 1) || n.data.replace(/[\s.,;:]/g, '')));
+  return real;
+}
+
+function buildAppSteps(det) {
+  const list = det.querySelector('.app-steps-list');
+  if (!list) return [];
+  if (list.dataset.stepsBuilt === '1') return [...list.querySelectorAll('[data-step]')];
+  list.dataset.stepsBuilt = '1';
+  let steps = [...list.querySelectorAll(':scope > .app-step')];
+  if (steps.length === 1) {
+    const host = steps[0].querySelector(':scope > .math-renderer') || steps[0];
+    const groups = chunkStepNodes(host);
+    if (groups.length >= 2) {
+      steps = groups.map((g) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'app-chunk';
+        g[0].parentNode.insertBefore(wrap, g[0]);
+        for (const n of g) wrap.appendChild(n);
+        return wrap;
+      });
+    }
+  }
+  if (steps.length < 2) return [];
+  steps.forEach((el, k) => { el.dataset.step = String(k + 1); });
+  return steps;
+}
+
+const appGuide = { det: null, steps: [], cur: 1 };
+
+function appGuideBar(det) {
+  let bar = det.querySelector(':scope > .app-guide');
+  if (bar) return bar;
+  bar = document.createElement('div');
+  bar.className = 'app-guide';
+  bar.innerHTML = '<button type="button" class="app-guide__prev" aria-label="Étape précédente">←</button>'
+    + '<span class="app-guide__mid"><span class="app-guide__dots" aria-hidden="true"></span><span class="app-guide__lbl" aria-live="polite"></span></span>'
+    + '<button type="button" class="app-guide__next" aria-label="Étape suivante">→</button>';
+  det.appendChild(bar);
+  bar.addEventListener('click', (ev) => {
+    const t = ev.target instanceof Element ? ev.target : null;
+    if (t?.closest('.app-guide__prev')) appGuideGo(appGuide.cur - 1);
+    else if (t?.closest('.app-guide__next')) {
+      if (appGuide.cur >= appGuide.steps.length) closeAppGuide(true);
+      else appGuideGo(appGuide.cur + 1);
+    }
+  });
+  return bar;
+}
+
+function appGuideGo(n) {
+  const { det, steps } = appGuide;
+  if (!det || !steps.length) return;
+  appGuide.cur = Math.max(1, Math.min(steps.length, n));
+  const cur = appGuide.cur;
+  for (const el of steps) {
+    const k = Number(el.dataset.step);
+    el.hidden = k > cur;
+    el.classList.toggle('is-past', k < cur);
+    el.classList.toggle('is-now', k === cur);
+  }
+  const bar = appGuideBar(det);
+  bar.querySelector('.app-guide__dots').innerHTML = steps.map((_, k) => `<i class="${k < cur ? 'on' : ''}"></i>`).join('');
+  bar.querySelector('.app-guide__lbl').textContent = `Étape ${cur}/${steps.length}`;
+  bar.querySelector('.app-guide__prev').disabled = cur === 1;
+  const next = bar.querySelector('.app-guide__next');
+  const last = cur === steps.length;
+  next.textContent = last ? '✓' : '→';
+  next.setAttribute('aria-label', last ? 'Terminer la correction' : 'Étape suivante');
+  next.classList.toggle('is-done', last);
+  const now = steps[cur - 1];
+  if (now && cur > 1) {
+    const r = now.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 90) window.scrollBy({ top: r.bottom - window.innerHeight + 120, behavior: 'smooth' });
+  }
+}
+
+function openAppGuide(det) {
+  if (appGuide.det && appGuide.det !== det) closeAppGuide(false);
+  const steps = buildAppSteps(det);
+  const blk = det.closest('.blk');
+  appGuide.det = det;
+  appGuide.steps = steps;
+  document.getElementById('les')?.classList.add('app-focus-on');
+  blk?.classList.add('is-app-focus');
+  if (steps.length) appGuideGo(1);
+  setTimeout(() => blk?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+
+function closeAppGuide(collapse) {
+  const { det, steps } = appGuide;
+  if (!det) return;
+  appGuide.det = null;
+  appGuide.steps = [];
+  document.getElementById('les')?.classList.remove('app-focus-on');
+  det.closest('.blk')?.classList.remove('is-app-focus');
+  for (const el of steps) {
+    el.hidden = false;
+    el.classList.remove('is-past', 'is-now');
+  }
+  det.querySelector(':scope > .app-guide')?.remove();
+  if (collapse && det.open) {
+    det.dataset.guideClosing = '1';
+    det.open = false;
+    det.querySelector('summary')?.focus({ preventScroll: true });
+  }
+}
+
+function setupAppGuide() {
+  // Un clic sur le crayon marque l'ouverture comme volontaire : seule celle-ci guide.
+  document.addEventListener('click', (ev) => {
+    const sum = ev.target instanceof Element ? ev.target.closest('#les details.app-sol > summary') : null;
+    if (sum) sum.parentElement.dataset.userToggle = '1';
+  }, true);
+  document.addEventListener('toggle', (ev) => {
+    const det = ev.target;
+    if (!(det instanceof HTMLDetailsElement) || !det.matches('#les details.app-sol')) return;
+    const user = det.dataset.userToggle === '1';
+    delete det.dataset.userToggle;
+    if (det.dataset.guideClosing === '1') { delete det.dataset.guideClosing; return; }
+    if (det.open && user) openAppGuide(det);
+    else if (!det.open && appGuide.det === det) closeAppGuide(false);
+  }, true);
+  window.addEventListener('keydown', (ev) => {
+    if (!appGuide.det || ev.defaultPrevented) return;
+    if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) { closeAppGuide(true); return; }
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (ev.key === 'ArrowRight' && appGuide.steps.length) { ev.preventDefault(); ev.stopPropagation(); appGuideGo(appGuide.cur + 1); }
+    else if (ev.key === 'ArrowLeft' && appGuide.steps.length) { ev.preventDefault(); ev.stopPropagation(); appGuideGo(appGuide.cur - 1); }
+  }, true);
+  // Changement de page ou nouveau rendu : le mode guidé ne survit pas à son bloc.
+  window.addEventListener('hashchange', () => closeAppGuide(false));
 }
 
 const EMOJI_STRIP_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu;
@@ -1850,6 +2023,17 @@ function renderLazyZone(zone) {
   if (!zone.isConnected || typeof window.katex === 'undefined') return;
   renderTexIn(zone);
   fitDisplayMath(zone);
+  scheduleBlankHydrate();
+}
+// Les trous d'une feuille différée n'existent qu'une fois ses formules rendues : on
+// (ré)attribue alors les identifiants, regroupés pour ne pas recompter à chaque feuille.
+let blankHydrateTimer = 0;
+function scheduleBlankHydrate() {
+  clearTimeout(blankHydrateTimer);
+  blankHydrateTimer = setTimeout(() => {
+    const les = document.getElementById('les');
+    if (les) hydrateBlanks(les);
+  }, 120);
 }
 function pumpLazyMath() {
   lazyMathIdle = 0;
@@ -2213,6 +2397,12 @@ function hydrateBlanks(root) {
   for (const blk of lesEl.querySelectorAll('[data-blk-idx]')) {
     const blkIdx = blk.dataset.blkIdx;
     if (!blkIdx) continue;
+    // Feuille aux formules encore différées : ses trous en formule n'existent pas encore,
+    // numéroter maintenant décalerait les identifiants. Elle sera traitée après rendu.
+    if (blk.closest('[data-math-lazy]')) {
+      for (const b of blk.querySelectorAll('.math-blank')) seen.add(b);
+      continue;
+    }
     let localIdx = 0;
     for (const b of blk.querySelectorAll('.math-blank')) {
       if (seen.has(b)) continue;
@@ -4965,6 +5155,7 @@ async function boot() {
 }
 
 setupStudioSync();
+setupAppGuide();
 boot().catch((err) => {
   console.error('[Mathix]', err);
   const label = document.querySelector('#splash-screen .mx-loader-label');
