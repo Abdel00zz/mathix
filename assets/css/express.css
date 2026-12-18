@@ -78,25 +78,29 @@
 #xp .ouverture h2 .katex{font-size:1em}
 #xp .ouverture .badge{display:block;margin-top:32px;font-size:18px!important;padding:2px 13px 3px}
 #xp .ar .katex{direction:ltr;unicode-bidi:isolate;display:inline-block}
-#xp .trajet{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 88px;margin:84px 0 0;padding-top:34px}
+#xp .trajet{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 88px;margin:84px 0 0}
 /* le trajet : un point de départ (encre), un trait qui passe de l'encre au bleu,
    une pointe fine en chevron. --p mesure l'avancée du trait (0 → 1), --g la
    lueur qui le parcourt une fois tracé ; la pointe suit toujours le bout du trait. */
 @property --p{syntax:"<number>";inherits:true;initial-value:1}
 @property --g{syntax:"<number>";inherits:true;initial-value:-1}
-#xp .vecteur{--p:1;--g:-1;position:absolute;left:0;right:0;top:-3px;height:15px;pointer-events:none;
+/* le trait part du point d'encre, la pointe s'arrête juste avant la cible bleue
+   (l'objectif), dessinée en fond : un disque plein et un anneau léger. */
+#xp .vecteur{--p:1;--g:-1;position:absolute;left:0;right:0;top:31px;height:15px;pointer-events:none;
   background:
     radial-gradient(closest-side,rgb(59 79 216/.5),rgb(59 79 216/0)) no-repeat calc(4px + (100% - 6px) * var(--g) - 36px) 50%/72px 11px,
-    linear-gradient(90deg,var(--doux),var(--bleu) 42%) no-repeat 4px 50%/calc((100% - 6px) * var(--p)) 1.5px}
+    radial-gradient(circle closest-side,var(--bleu) 0 3.8px,rgb(59 79 216/0) 4.3px 5.4px,rgb(59 79 216/.42) 5.9px 6.9px,rgb(59 79 216/0) 7.4px) no-repeat 100% 50%/15px 15px,
+    linear-gradient(90deg,var(--doux),var(--bleu) 42%) no-repeat 4px 50%/calc((100% - 26px) * var(--p)) 1.5px}
 #xp .vecteur::before{content:"";position:absolute;left:0;top:3px;width:9px;height:9px;border-radius:50%;background:var(--noir);box-shadow:0 0 0 4px #fff}
-#xp .vecteur::after{--n:3px 0;content:"";position:absolute;top:.5px;left:calc(4px + (100% - 6px) * var(--p) - 13.4px);width:14px;height:14px;background:var(--bleu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5 2.4 12.6 7 5 11.6' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5 2.4 12.6 7 5 11.6' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:clamp(0,var(--p) * 14,1)}
+#xp .vecteur::after{--n:3px 0;content:"";position:absolute;top:.5px;left:calc(4px + (100% - 26px) * var(--p) - 13.4px);width:14px;height:14px;background:var(--bleu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5 2.4 12.6 7 5 11.6' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5 2.4 12.6 7 5 11.6' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:clamp(0,var(--p) * 14,1)}
 #xp .bi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 24px}
 #xp .bi .ar{margin-left:auto}
 #xp .une .badge{margin-top:18px;font-size:19px!important}
 #xp .trajet h3 .badge{margin:0;padding:0 9px 1px;font-size:15px!important;line-height:1.55!important}
-#xp .trajet h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;font:500 14px/1.4 var(--ui);color:var(--doux)}
+#xp .trajet h3{display:flex;flex-direction:column;align-items:flex-start;gap:38px;font:500 14px/20px var(--ui);letter-spacing:.01em;color:var(--doux)}
+#xp .trajet .but h3{align-items:flex-end}
 #xp .trajet .but h3{color:var(--bleu)}
-#xp .trajet p{margin-top:16px;font-size:19px;line-height:1.6;text-wrap:balance}
+#xp .trajet p{margin-top:18px;font-size:19px;line-height:1.6;text-wrap:balance}
 #xp .trajet .but{text-align:right}
 #xp .idee{margin-top:136px}
 #xp .titre h3{font:italic 400 31.5px/1.22 var(--lire);letter-spacing:-.022em;text-wrap:balance}
@@ -401,13 +405,15 @@
 #xp .lettre{font-size:164px;margin-left:-5px}
 #xp .ouverture h2{font-size:33px}
 #xp .ouverture .badge{font-size:17px!important;margin-top:24px}
-#xp .trajet{grid-template-columns:1fr;gap:34px;margin-top:76px;padding:0 0 4px 34px}
+#xp .trajet{grid-template-columns:1fr;gap:34px;margin-top:76px;padding:0 0 22px 34px}
 #xp .vecteur{right:auto;bottom:0;top:6px;width:15px;height:auto;
   background:
     radial-gradient(closest-side,rgb(59 79 216/.5),rgb(59 79 216/0)) no-repeat 50% calc(4px + (100% - 6px) * var(--g) - 36px)/11px 72px,
-    linear-gradient(180deg,var(--doux),var(--bleu) 42%) no-repeat 50% 4px/1.5px calc((100% - 6px) * var(--p))}
+    radial-gradient(circle closest-side,var(--bleu) 0 3.8px,rgb(59 79 216/0) 4.3px 5.4px,rgb(59 79 216/.42) 5.9px 6.9px,rgb(59 79 216/0) 7.4px) no-repeat 50% 100%/15px 15px,
+    linear-gradient(180deg,var(--doux),var(--bleu) 42%) no-repeat 50% 4px/1.5px calc((100% - 26px) * var(--p))}
+#xp .trajet h3,#xp .trajet .but h3{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
 #xp .vecteur::before{left:3px;top:0}
-#xp .vecteur::after{--n:0 3px;left:.5px;top:calc(4px + (100% - 6px) * var(--p) - 13.4px);rotate:90deg}
+#xp .vecteur::after{--n:0 3px;left:.5px;top:calc(4px + (100% - 26px) * var(--p) - 13.4px);rotate:90deg}
 #xp .trajet .but{text-align:left}
 #xp .trajet p{font-size:18px;margin-top:12px}
 #xp .idee,#xp .cadre,#xp .exercices{margin-top:104px}
