@@ -32,13 +32,22 @@ await esbuild.build({
   outfile: 'assets/min/host.min.js',
 });
 
+// Révision express des pages statiques /fiches/ : le runtime express seul, sans moteur
+await esbuild.build({
+  entryPoints: ['assets/js/express/static.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  outfile: 'assets/min/express-static.min.js',
+});
+
 await esbuild.build({
   entryPoints: ['assets/js/fleck-worklet.js'],
   minify: true,
   outfile: 'assets/min/fleck-worklet.js',
 });
 
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/fleck-worklet.js']) {
+for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
 }

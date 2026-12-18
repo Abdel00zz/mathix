@@ -833,7 +833,8 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         body.push_str("</section>");
     }
 
-    let back = format!("#/eleve/{}", esc_attr(page.class_id));
+    // pages statiques (/fiches/…) : préfixe « / », le lien revient dans l'app
+    let back = format!("{}#/eleve/{}", if page.root_prefix == "/" { "/" } else { "" }, esc_attr(page.class_id));
     let pct = page.pct;
     let plan = plan_html(sections);
     format!(

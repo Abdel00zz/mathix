@@ -17,6 +17,7 @@ use serde_json::{json, Map, Value};
 use mathix_frontend::html::{esc, format_class_name, icon};
 use mathix_frontend::math_html::render_inline_title;
 use mathix_frontend::models::{parse_json_stripped, ClassManifest, RootManifest};
+use mathix_frontend::views::express::{render_express_view, ExpressPage};
 use mathix_frontend::views::revision::{render_revision_static_article, StaticRevisionOutput};
 
 const SITE_ORIGIN: &str = "https://mathix-eight.vercel.app";
@@ -159,6 +160,7 @@ fn build_hydrate_js() -> String {
         r#"(function () {{
   'use strict';
   var MACROS = {macros_json};
+  window.MATHIX_MACROS = MACROS;
 
   function hydrateMath() {{
     if (typeof window.katex === 'undefined') return;
@@ -270,6 +272,79 @@ fn build_hydrate_js() -> String {
 }})();
 "#
     )
+}
+
+/// Figures JSXGraph déclarées dans le manifeste du chapitre : id → chemin du module.
+fn chapter_figures(public_dir: &Path, class_id: &str, chapter_id: &str) -> std::collections::BTreeMap<String, String> {
+    let file = public_dir.join(format!("data/{class_id}/{chapter_id}/manifest.json"));
+    fs::read_to_string(file)
+        .ok()
+        .and_then(|raw| parse_json_stripped::<Value>(&raw).ok())
+        .and_then(|m| m["figures"].as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|f| Some((f["id"].as_str()?.to_string(), f["path"].as_str()?.to_string())))
+        .collect()
+}
+
+/// Page statique d'une révision express : la page de l'app, montée par un script autonome
+/// (sans moteur) ; le contenu complet est dans le HTML pour l'indexation.
+fn render_express_html_page(fiche: &GeneratedFiche, body: &str) -> String {
+    let canonical = format!("{SITE_ORIGIN}{}", fiche.rel_url);
+    let page_title = format!("{} — {} | Mathix", fiche.plain_title, fiche.class_title);
+    let meta_desc = if fiche.excerpt.is_empty() {
+        format!("Révision express ({}) : {} — Mathix. Cours à trous, figures interactives et applications corrigées.", fiche.class_title, fiche.plain_title)
+    } else {
+        fiche.excerpt.clone()
+    };
+    let json_ld = json!({
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "name": fiche.plain_title,
+        "description": meta_desc,
+        "inLanguage": "fr",
+        "educationalLevel": fiche.class_title,
+        "learningResourceType": "Fiche de révision",
+        "timeRequired": format!("PT{}M", fiche.minutes.max(1)),
+        "url": canonical,
+        "isPartOf": { "@type": "WebSite", "name": "Mathix", "url": format!("{SITE_ORIGIN}/") }
+    });
+    let json_ld_raw = escape_json_ld_script(&serde_json::to_string(&json_ld).unwrap_or_default());
+    html! {
+        (DOCTYPE)
+        html lang="fr" {
+            head {
+                meta charset="utf-8";
+                meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
+                meta name="referrer" content="strict-origin-when-cross-origin";
+                title { (page_title) }
+                meta name="description" content=(meta_desc);
+                link rel="canonical" href=(canonical);
+                meta property="og:type" content="article";
+                meta property="og:locale" content="fr_FR";
+                meta property="og:site_name" content="Mathix";
+                meta property="og:title" content=(page_title);
+                meta property="og:description" content=(meta_desc);
+                meta property="og:url" content=(canonical);
+                meta property="og:image" content=(format!("{SITE_ORIGIN}/public/logo.png"));
+                link rel="icon" type="image/png" sizes="192x192" href="/public/icon-192.png";
+                script type="application/ld+json" { (PreEscaped(&json_ld_raw)) }
+                link rel="stylesheet" href="/vendor/katex/katex.min.css";
+                link rel="stylesheet" href="/assets/min/app.min.css";
+                link rel="preconnect" href="https://fonts.googleapis.com";
+                link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
+                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700&display=swap";
+                style { (PreEscaped(".static-xp #xp .pct{display:none}")) }
+            }
+            body class="static-xp" data-v="revision" {
+                (PreEscaped(body))
+                script src="/vendor/katex/katex.min.js" defer {}
+                script src="/fiches/hydrate.js" defer {}
+                script type="module" src="/assets/min/express-static.min.js" {}
+            }
+        }
+    }
+    .into_string()
 }
 
 fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutput) -> String {
@@ -665,7 +740,25 @@ fn main() {
                     minutes: rendered.minutes,
                 };
 
-                let html = render_fiche_html_page(&fiche, &rendered);
+                let html = if json_engine::express::is_express(&rev_doc) {
+                    // Révision express : même rendu que l'app (sections, trous, figures JSXGraph).
+                    let figures = chapter_figures(&public_dir, class_id, chapter_id);
+                    let page = ExpressPage {
+                        class_id,
+                        chapter_id,
+                        path: rev_path,
+                        root_prefix: "/",
+                        revealed: Vec::new(),
+                        figures,
+                        pct: 0,
+                        pct_tip: "",
+                        stage: "",
+                        preview: false,
+                    };
+                    render_express_html_page(&fiche, &render_express_view(&rev_doc, &page))
+                } else {
+                    render_fiche_html_page(&fiche, &rendered)
+                };
                 let out_path = fiches_dir
                     .join(class_id)
                     .join(chapter_id)
