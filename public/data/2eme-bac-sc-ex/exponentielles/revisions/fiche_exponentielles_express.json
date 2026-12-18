@@ -3,273 +3,144 @@
   "version": 1,
   "header": {
     "title": "Fonctions exponentielles",
+    "titleAr": "الدوال الأسية",
     "subtitle": "Révision express",
-    "subtitleAr": "مراجعة سريعة",
-    "context": "2BAC Sciences"
+    "subtitleAr": "مراجعة سريعة"
   },
   "accueil": {
     "intro": [
-      "Les fonctions exponentielles permettent d'modéliser une croissance rapide et d'étudier des fonctions d'examen. La \\textbf{difficulté} principale consiste à choisir le bon réflexe : comparer deux exponentielles, poser $X=e^x$, utiliser une croissance comparée, factoriser une dérivée ou lire une asymptote. Dans ce chapitre, tu vas construire $e^x$ comme réciproque de $\\ln$, puis l'utiliser pour résoudre des équations, calculer des limites, étudier des variations, trouver des tangentes et exploiter une fonction réciproque."
+      "Leonhard Euler fait du nombre $e\\approx2{,}718$ la base des exponentielles, et c’est lui qui le note $e{.}$",
+      "La fonction $\\exp$ fait le chemin inverse de $\\ln$ : elle transforme une somme en produit. Elle décrit les croissances rapides et sert à lever des limites et à étudier des fonctions d’examen.",
+      "Une certitude revient partout : $e^{x}$ est toujours strictement positif."
     ],
     "portrait": {
       "name": "Leonhard Euler",
-      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Leonhard_Euler.jpg",
-      "alt": "Portrait de Leonhard Euler",
-      "dates": "1707–1783"
+      "dates": "1707–1783",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Leonhard_Euler.jpg?width=480",
+      "alt": "Portrait de Leonhard Euler"
     }
   },
-  "lexique": [
-    {
-      "key": "fonction-exponentielle",
-      "term": "Fonction exponentielle",
-      "arabic": "الدالة الأسية",
-      "definition": "Fonction égale à sa propre dérivée et associée au nombre e."
-    },
-    {
-      "key": "nombre-e",
-      "term": "Nombre e",
-      "arabic": "العدد e",
-      "definition": "Constante positive qui sert de base à l'exponentielle naturelle."
-    },
-    {
-      "key": "exposant",
-      "term": "Exposant",
-      "arabic": "أس",
-      "definition": "Nombre qui indique la puissance à laquelle une base est élevée."
-    },
-    {
-      "key": "croissance-exponentielle",
-      "term": "Croissance exponentielle",
-      "arabic": "نمو أسي",
-      "definition": "Augmentation dont le taux est proportionnel à la quantité présente."
-    },
-    {
-      "key": "decroissance-exponentielle",
-      "term": "Décroissance exponentielle",
-      "arabic": "تناقص أسي",
-      "definition": "Diminution décrite par une exponentielle de base comprise entre zéro et un."
-    },
-    {
-      "key": "logarithme-neperien",
-      "term": "Logarithme népérien",
-      "arabic": "اللوغاريتم النيبيري",
-      "definition": "Fonction réciproque de l'exponentielle naturelle."
-    },
-    {
-      "key": "equation-exponentielle",
-      "term": "Équation exponentielle",
-      "arabic": "معادلة أسية",
-      "definition": "Équation où l'inconnue apparaît dans un exposant."
-    }
-  ],
   "sections": [
     {
       "id": "a",
-      "title": "Comment exp inverse-t-elle le logarithme ?",
-      "court": "Exp inverse-t-elle le logarithme",
+      "court": "De ln à exp",
+      "title": "Comment l’exponentielle défait-elle le logarithme ?",
+      "titleAr": "كيف تعكس الدالة الأسية عمل اللوغاريتم؟",
+      "depart": "La fonction $\\ln$ est continue et strictement croissante de $]0\\,;+\\infty[$ sur $\\mathbb{R}{.}$",
+      "objectif": "Passer de $\\ln$ à $\\exp$ et revenir, sans sortir du domaine.",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "title": "La réciproque de $\\ln$",
+          "titleAr": "الدالة العكسية للدالة $\\ln$",
           "body": [
-            "Le logarithme népérien transforme un nombre strictement positif en un réel. La \\terme{fonction-exponentielle}{fonction exponentielle} fait le chemin inverse : elle part d'un réel et donne toujours un nombre strictement positif."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce que la fonction exponentielle népérienne ?",
-          "body": [
-            "La \\textbf{fonction exponentielle népérienne}, notée $\\exp$, est la fonction réciproque de la fonction \\terme{logarithme-neperien}{logarithme népérien}. Ainsi, pour tout $x\\in\\mathbb{R}$ et tout $y\\in]0\\,;+\\infty[$ :",
+            "La fonction $\\ln$ réalise une bijection de $]0\\,;+\\infty[$ sur $\\mathbb{R}{.}$ Sa réciproque est la \\textbf{fonction exponentielle népérienne}, notée $\\exp$ : elle va de $\\mathbb{R}$ vers $\\blank[ea.1]{]0\\,;+\\infty[}{.}$",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\exp(x)=y\\Longleftrightarrow x=\\ln(y)}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles sont les conséquences immédiates de exp ?",
-          "body": [
-            "Pour tout réel $x$, on a $\\exp(x)>0$ et $\\ln(\\exp(x))=x$. De plus :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\exp(0)=1\\quad ;\\quad \\exp(1)=e}$"
+              "text": "$\\displaystyle \\exp(x)=y\\iff x=\\ln y\\qquad(x\\in\\mathbb{R},\\ y>0)$"
             },
-            "Pour tous réels $a$ et $b$ :",
+            "On écrit $e^{x}$ au lieu de $\\exp(x)$, avec $e=\\exp(1)\\approx2{,}718{.}$",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\exp(a)=\\exp(b)\\Longleftrightarrow a=b,\\qquad \\exp(a)<\\exp(b)\\Longleftrightarrow a<b.$"
-            },
-            "La fonction $\\exp$ est continue et strictement croissante sur $\\mathbb{R}$."
-          ]
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "miroir",
+              "alt": "Courbes de exp et de ln, symétriques par rapport à la droite y = x",
+              "caption": "Les courbes de $\\exp$ et de $\\ln$ sont symétriques par rapport à la droite $y=x{.}$"
+            }
+          ],
+          "trous": {
+            "ea.1": {
+              "choix": [
+                "\\mathbb{R}",
+                "[0\\,;+\\infty["
+              ],
+              "erreurs": {
+                "\\mathbb{R}": "Une exponentielle n’est jamais négative ni nulle.",
+                "[0\\,;+\\infty[": "$\\ln 0$ n’existe pas : $0$ n’est pas une valeur de $\\exp$."
+              },
+              "taille": "md"
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Équation exponentielle directe",
+          "title": "Aller et retour",
+          "titleAr": "ذهاب وإياب",
           "body": [
-            "Résolvons $\\exp(x+1)=1$. Comme $1=\\exp(0)$, on écrit $\\exp(x+1)=\\exp(0)$. Puisque $\\exp(a)=\\exp(b) \\Longleftrightarrow a=b$, on obtient $x+1=0$, donc $x=-1$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment résoudre $\\exp(A)=\\exp(B)$ ?",
-          "body": [
-            "\\textbf{D'abord}, vérifier que les deux membres sont bien deux exponentielles. \\textbf{Ensuite}, remplacer l'égalité par $A=B$ en utilisant la propriété $\\exp(A)=\\exp(B) \\Longleftrightarrow A=B$. \\textbf{Puis}, résoudre l'équation obtenue. \\textbf{Enfin}, garder les conditions éventuelles du domaine."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ l'\\mot{equation}{équation} exponentielle $\\exp(x^2+1)=\\exp(x+5)$."
-          ],
-          "etapes": [
+            "Composer $\\ln$ et $\\exp$ ramène au point de départ :",
             {
-              "q": 0,
-              "body": [
-                "\\textbf{D'abord}, l'égalité de deux exponentielles impose l'égalité des exposants :",
+              "t": "lot",
+              "items": [
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "x^2+1",
-                      "=",
-                      "x+5"
-                    ],
-                    [
-                      "",
-                      "x^2-x-4",
-                      "=",
-                      "\\blank[a1]{0}."
-                    ]
-                  ]
+                  "text": "$\\ln\\left(e^{x}\\right)=x$",
+                  "label": "pour tout réel $x$"
                 },
-                "\\textbf{Ensuite}, le discriminant vaut $\\Delta=1+16=\\blank[a2]{17}$. \\textbf{Ainsi}, les solutions sont $\\boxed{x=\\dfrac{1-\\sqrt{17}}{2}\\ ext{ou}\\ x=\\dfrac{1+\\sqrt{17}}{2}}$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}^{*}$ l'\\mot{equation}{équation} $\\exp\\!\\left(\\dfrac{1}{x}\\right)=\\exp(2-x)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{D'abord}, comme $x\\neq0$, l'égalité des exponentielles donne $\\dfrac{1}{x}=2-x$. \\textbf{Ensuite}, on multiplie par $x$ :",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "1",
-                      "=",
-                      "2x-x^2"
-                    ],
-                    [
-                      "",
-                      "x^2-2x+1",
-                      "=",
-                      "\\blank[a3]{0}."
-                    ]
-                  ]
-                },
-                "\\textbf{Puis}, on reconnaît $(x-1)^2=0$. \\textbf{Enfin}, la solution vérifie le domaine, donc $\\boxed{x=1}$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} les inéquations exponentielles suivantes : $\\exp(x-2)\\leq\\exp(2x-3)$ et $\\exp(x^2-x)\\geq\\exp(-5x)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "Pour $\\exp(x-2)\\leq\\exp(2x-3)$, la croissance de $\\exp$ donne $x-2\\leq2x-3$, donc $x\\geq\\blank[a4]{1}$. Ainsi $S_1=[1\\,;+\\infty[$.",
-                    "Pour $\\exp(x^2-x)\\geq\\exp(-5x)$, on compare les exposants : $x^2-x\\geq-5x$, donc $x(x+4)\\geq\\blank[a5]{0}$. Ainsi $S_2=] -\\infty\\,;-4]\\cup[0\\,;+\\infty[$."
-                  ]
+                  "text": "$e^{\\ln x}=\\blank[ea.2]{x}$",
+                  "label": "pour tout $x>0$"
                 }
               ]
+            },
+            "Deux valeurs reviennent sans cesse : $e^{0}=\\blank[ea.3]{1}$ et $e^{1}=e{.}$"
+          ],
+          "trous": {
+            "ea.2": {
+              "choix": [
+                "\\ln x",
+                "e^{x}"
+              ],
+              "erreurs": {
+                "\\ln x": "$\\exp$ défait ce que fait $\\ln$ : il ne reste que $x$.",
+                "e^{x}": "On applique $\\exp$ à $\\ln x$, pas à $x$."
+              },
+              "taille": "xs"
+            },
+            "ea.3": {
+              "choix": [
+                "0",
+                "e"
+              ],
+              "erreurs": {
+                "0": "C’est $\\ln 1$ qui vaut $0$.",
+                "e": "$e=e^{1}$, pas $e^{0}$."
+              },
+              "taille": "xs"
             }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "b",
-      "title": "Comment transformer les expressions avec $e^x$ ?",
-      "court": "Transformer les expressions avec $e^x$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Les règles de l'\\terme{fonction-exponentielle}{exponentielle} ressemblent aux règles des puissances. Elles servent à simplifier, factoriser, résoudre des équations et préparer les limites."
-          ]
+          }
         },
         {
           "type": "idee",
-          "title": "Quelles sont les règles algébriques de $e^x$ ?",
+          "title": "Toujours strictement positive",
+          "titleAr": "موجبة قطعا دائما",
           "body": [
-            "Pour tous réels $a$ et $b$, et pour tout $r\\in\\mathbb{Q}$ :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{c|c}\\text{Expression}&\\text{Transformation}\\\\ \\hline e^{a+b}&e^ae^b\\\\ e^{a-b}&\\dfrac{e^a}{e^b}\\\\ e^{-b}&\\dfrac{1}{e^b}\\\\ (e^a)^r&e^{ra}\\end{array}$"
-            },
-            "De plus, $e^a=e^b\\Longleftrightarrow a=b$ et $e^a<e^b\\Longleftrightarrow a<b$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Pourquoi écrit-on $e^x$ au lieu de $\\exp(x)$ ?",
-          "body": [
-            "Comme $\\exp(1)=e$, on prolonge la notation des puissances et l'on écrit :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\exp(x)=e^x}$"
-            },
-            "La notation $e^x$ désigne donc l'exponentielle népérienne de $x$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Simplification d'un produit exponentiel",
-          "body": [
-            "Simplifions $A=\\dfrac{e^2\\times e^{-1}\\times (e^2)^3}{\\sqrt[3]{e^5}}$. On regroupe les \\terme{exposant}{exposants} : $e^2e^{-1}=e$, $(e^2)^3=e^6$ et $\\sqrt[3]{e^5}=e^{5/3}$. Donc $A=e^{1+6-5/3}=e^{16/3}$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment traiter une équation polynomiale en $e^x$ ?",
-          "body": [
-            "\\textbf{D'abord}, repérer les puissances de $e^x$, comme $e^{2x}$ ou $e^{3x}$. \\textbf{Ensuite}, poser $X=e^x$ avec $X>0$. \\textbf{Puis}, résoudre l'équation obtenue en $X$. \\textbf{Enfin}, revenir à $x$ avec $x=\\ln X$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Changement d'inconnue $X=e^x$",
-          "body": [
-            "Résolvons $e^{2x}-5e^x+4=0$. En posant $X=e^x$, avec $X>0$, on obtient $X^2-5X+4=0$, soit $(X-1)(X-4)=0$. Donc $X=1$ ou $X=4$, d'où $x=0$ ou $x=\\ln4$."
-          ]
+            "Pour tout réel $x$, $e^{x}>0{.}$ La courbe de $\\exp$ reste au-dessus de l’axe des abscisses.",
+            "L’équation $e^{x}=k$ a donc une solution seulement si $k\\blank[ea.4]{>0}$ ; cette solution est $x=\\ln k{.}$"
+          ],
+          "trous": {
+            "ea.4": {
+              "choix": [
+                "\\geq0",
+                ">1"
+              ],
+              "erreurs": {
+                "\\geq0": "$e^{x}=0$ n’a pas de solution.",
+                ">1": "Pour $0<k<1$ la solution existe : elle est négative."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{simplifier}{Simplifier} l'expression exponentielle $A=\\dfrac{e^2\\times e^{-1}\\times (e^2)^3}{\\sqrt[3]{e^5}}$."
+            "\\mot{calculer}{Calculer} $A=e^{\\ln5}-\\ln\\left(e^{2}\\right)$ et $B=e^{-\\ln2}{.}$"
           ],
+          "but": "ماذا يبقى حين نطبق $\\ln$ ثم $\\exp$، أو العكس؟",
           "etapes": [
             {
               "q": 0,
               "body": [
-                "\\textbf{D'abord}, on transforme chaque facteur : $e^2e^{-1}=e^{\\blank[b1]{1}}$, $(e^2)^3=e^{\\blank[b2]{6}}$ et $\\sqrt[3]{e^5}=e^{5/3}$. \\textbf{Ensuite}, on regroupe les exposants :",
+                "Chaque composée se simplifie :",
                 {
                   "t": "calc",
                   "rows": [
@@ -277,245 +148,1068 @@
                       "",
                       "A",
                       "=",
-                      "e^{1+6-5/3}"
+                      "5-2"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\boxed{e^{16/3}}."
+                      "\\blank[a1.1]{3}"
                     ]
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ l'\\mot{equation}{équation} $e^{2x}-5e^x+4=0$ en posant une \\textbf{nouvelle inconnue}."
-          ],
-          "etapes": [
+            },
             {
               "q": 0,
               "body": [
-                "\\textbf{D'abord}, on pose $X=e^x$, avec $X>0$. L'équation devient $X^2-5X+4=0$. \\textbf{Ensuite}, on factorise :",
+                "Pour $B$, on écrit $-\\ln2=\\ln\\dfrac12$ :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "X^2-5X+4",
+                      "B",
                       "=",
-                      "(X-1)(X-\\blank[b3]{4})."
+                      "e^{\\ln\\frac12}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a1.2]{\\frac12}"
                     ]
                   ]
                 },
-                "\\textbf{Puis}, $X=1$ ou $X=4$. \\textbf{Enfin}, on revient à $x$ : $e^x=1$ donne $x=0$ et $e^x=4$ donne $x=\\ln4$. Donc $\\boxed{S=\\{0,\\ln4\\}}$."
+                {
+                  "t": "reflexe",
+                  "text": "$e^{\\ln a}=a$ pour $a>0$, et $\\ln\\left(e^{b}\\right)=b$ pour tout réel $b{.}$"
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "a1.1": {
+              "choix": [
+                "7",
+                "e^{5}-2"
+              ],
+              "erreurs": {
+                "7": "$\\ln\\left(e^{2}\\right)=2$ se soustrait.",
+                "e^{5}-2": "$e^{\\ln5}=5$ : l’exponentielle défait le logarithme."
+              },
+              "taille": "xs"
+            },
+            "a1.2": {
+              "choix": [
+                "-2",
+                "2"
+              ],
+              "erreurs": {
+                "-2": "Une exponentielle est toujours positive.",
+                "2": "$-\\ln2=\\ln\\frac12$, pas $\\ln2$."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ les deux inéquations suivantes : $e^{2x}-2e^x+1\\geq0$ et $(x-2)(e^{-3x}-1)<0$."
+            "\\mot{determiner}{Déterminer} le \\mot{domaine}{domaine de définition} de $f(x)=\\ln\\left(e^{x}-1\\right){.}$"
           ],
+          "but": "متى يكون ما داخل $\\ln$ موجبا قطعا؟",
           "etapes": [
             {
               "q": 0,
               "body": [
+                "Le nombre $f(x)$ existe si et seulement si $e^{x}-1>0$, c’est-à-dire $e^{x}>\\blank[a2.1]{1}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Or $1=e^{0}$ et $\\exp$ est strictement croissante :",
                 {
-                  "t": "ul",
-                  "items": [
-                    "Pour $e^{2x}-2e^x+1\\geq0$, on reconnaît $(e^x-1)^2\\geq0$. Un carré est toujours positif ou nul, donc $\\boxed{S_1=\\mathbb{R}}$.",
-                    "Pour $(x-2)(e^{-3x}-1)<0$, on étudie les signes. On a $e^{-3x}-1<0\\Longleftrightarrow -3x<0\\Longleftrightarrow x>\\blank[b4]{0}$. Le produit est strictement négatif sur $\\boxed{S_2=]-\\infty\\,;0[\\cup]2\\,;+\\infty[}$."
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "e^{x}>e^{0}",
+                      "\\iff",
+                      "x>\\blank[a2.2]{0}"
+                    ]
                   ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$D_f=]0\\,;+\\infty[$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour comparer, on écrit le nombre comme une exponentielle : $1=e^{0}{.}$"
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "a2.1": {
+              "choix": [
+                "0",
+                "e"
+              ],
+              "erreurs": {
+                "0": "$e^{x}-1>0$ donne $e^{x}>1$.",
+                "e": "On a seulement ajouté $1$ aux deux membres."
+              },
+              "taille": "xs"
+            },
+            "a2.2": {
+              "choix": [
+                "1",
+                "e"
+              ],
+              "erreurs": {
+                "1": "$e^{x}>e^{0}$ donne $x>0$.",
+                "e": "On compare les exposants : $0$, pas $e$."
+              },
+              "taille": "xs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "court": "Règles de calcul",
+      "title": "Comment calculer avec $e^{x}$ ?",
+      "titleAr": "كيف نحسب باستعمال $e^{x}$؟",
+      "depart": "La fonction $\\ln$ change un produit en somme.",
+      "objectif": "Simplifier une expression avec $e^{x}$ comme on simplifie des puissances.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Une somme devient un produit",
+          "titleAr": "المجموع يصبح جداء",
+          "body": [
+            "Pour tous réels $a$ et $b$, et tout entier relatif $n$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "somme",
+                  "text": "$e^{a+b}=\\blank[eb.1]{e^{a}\\,e^{b}}$"
+                },
+                {
+                  "label": "opposé",
+                  "text": "$e^{-a}=\\dfrac{1}{e^{a}}$"
+                },
+                {
+                  "label": "différence",
+                  "text": "$e^{a-b}=\\dfrac{e^{a}}{e^{b}}$"
+                },
+                {
+                  "label": "puissance",
+                  "text": "$\\left(e^{a}\\right)^{n}=e^{\\blank[eb.2]{na}}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "eb.1": {
+              "choix": [
+                "e^{a}+e^{b}",
+                "e^{ab}"
+              ],
+              "erreurs": {
+                "e^{a}+e^{b}": "Une somme d’exposants donne un produit d’exponentielles.",
+                "e^{ab}": "On ajoute les exposants, on ne les multiplie pas."
+              },
+              "taille": "md"
+            },
+            "eb.2": {
+              "choix": [
+                "a^{n}",
+                "a+n"
+              ],
+              "erreurs": {
+                "a^{n}": "Puissance d’une puissance : on multiplie les exposants.",
+                "a+n": "$\\left(e^{a}\\right)^{2}=e^{a}\\times e^{a}=e^{2a}$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Racines et exposants fractionnaires",
+          "titleAr": "الجذور والأسس الكسرية",
+          "body": [
+            "Pour tout réel $a$ et tout entier $n\\geq2$, la racine $n$-ième divise l’exposant par $n$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\sqrt[n]{e^{a}}=e^{\\frac{a}{n}}\\qquad\\text{en particulier}\\qquad\\sqrt{e^{a}}=e^{\\blank[eb.3]{\\frac a2}}$"
+            }
+          ],
+          "trous": {
+            "eb.3": {
+              "choix": [
+                "2a",
+                "\\sqrt a"
+              ],
+              "erreurs": {
+                "2a": "La racine carrée divise l’exposant par $2$.",
+                "\\sqrt a": "La racine porte sur $e^{a}$ : elle agit sur l’exposant, qui devient $\\frac a2$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Comme les puissances",
+          "titleAr": "مثل القوى",
+          "body": [
+            "Ces règles sont celles des puissances. Pour simplifier, on regroupe tout en une seule exponentielle, puis on additionne les exposants :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\dfrac{e^{3}\\times e^{-1}}{e^{2}}=e^{3-1-2}=\\blank[eb.4]{1}$"
+            }
+          ],
+          "trous": {
+            "eb.4": {
+              "choix": [
+                "e^{-1}",
+                "e"
+              ],
+              "erreurs": {
+                "e^{-1}": "$3-1-2=0$, et $e^{0}=1$.",
+                "e": "Le dénominateur retranche $2$ : l’exposant final est $0$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{simplifier}{Simplifier} $A=\\dfrac{e^{2}\\times e^{-1}\\times\\left(e^{2}\\right)^{3}}{\\sqrt[3]{e^{5}}}{.}$"
+          ],
+          "but": "اكتب $A$ على شكل أسية واحدة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On écrit chaque facteur comme une puissance de $e$ :",
+                {
+                  "t": "lot",
+                  "items": [
+                    {
+                      "text": "$e^{2}\\times e^{-1}=e^{\\blank[b1.1]{1}}$",
+                      "label": "produit"
+                    },
+                    {
+                      "text": "$\\left(e^{2}\\right)^{3}=e^{\\blank[b1.2]{6}}$",
+                      "label": "puissance"
+                    },
+                    {
+                      "text": "$\\sqrt[3]{e^{5}}=e^{\\frac53}$",
+                      "label": "racine"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On additionne les exposants du numérateur et on retranche celui du dénominateur :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A",
+                      "=",
+                      "e^{1+6-\\frac53}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[b1.3]{e^{\\frac{16}{3}}}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "À la fin, une seule exponentielle : tous les exposants sont regroupés."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "b1.1": {
+              "choix": [
+                "-2",
+                "3"
+              ],
+              "erreurs": {
+                "-2": "$2+(-1)=1$ : on ajoute les exposants.",
+                "3": "L’exposant $-1$ se retranche."
+              },
+              "taille": "xs"
+            },
+            "b1.2": {
+              "choix": [
+                "5",
+                "8"
+              ],
+              "erreurs": {
+                "5": "$\\left(e^{2}\\right)^{3}=e^{2\\times3}$.",
+                "8": "On multiplie $2$ par $3$, on n’élève pas $2$ au cube."
+              },
+              "taille": "xs"
+            },
+            "b1.3": {
+              "choix": [
+                "e^{\\frac{26}{3}}",
+                "e^{\\frac{8}{3}}"
+              ],
+              "erreurs": {
+                "e^{\\frac{26}{3}}": "La racine est au dénominateur : on retranche $\\frac53$.",
+                "e^{\\frac{8}{3}}": "$1+6=7$ et $7-\\frac53=\\frac{16}{3}$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que}, pour tout réel $x$, $\\dfrac{e^{x}-1}{e^{x}+1}=\\dfrac{1-e^{-x}}{1+e^{-x}}{.}$"
+          ],
+          "but": "اضرب البسط والمقام في نفس العدد غير المنعدم.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On multiplie le numérateur et le dénominateur par $\\blank[b2.1]{e^{-x}}$, qui n’est jamais nul :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{e^{x}-1}{e^{x}+1}",
+                      "=",
+                      "\\dfrac{e^{-x}\\left(e^{x}-1\\right)}{e^{-x}\\left(e^{x}+1\\right)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\blank[b2.2]{1-e^{-x}}}{1+e^{-x}}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "$e^{-x}\\times e^{x}=e^{0}=1$ : multiplier par $e^{-x}$ « retourne » l’exposant."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "b2.1": {
+              "choix": [
+                "e^{x}",
+                "-1"
+              ],
+              "erreurs": {
+                "e^{x}": "On obtiendrait $e^{2x}$ : on veut faire apparaître $e^{-x}$.",
+                "-1": "Le signe changerait, mais pas l’exposant."
+              },
+              "taille": "xs"
+            },
+            "b2.2": {
+              "choix": [
+                "e^{-x}-1",
+                "1-e^{x}"
+              ],
+              "erreurs": {
+                "e^{-x}-1": "$e^{-x}\\times e^{x}=1$ et $e^{-x}\\times(-1)=-e^{-x}$.",
+                "1-e^{x}": "Le terme $-1$ devient $-e^{-x}$."
+              },
+              "taille": "md"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Pour tout réel $x$, \\mot{simplifier}{simplifier} $\\left(e^{x}+e^{-x}\\right)^{2}-\\left(e^{x}-e^{-x}\\right)^{2}{.}$"
+          ],
+          "but": "فرق مربعين: ما أبسط كتابة له؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "C’est une différence de deux carrés : $P^{2}-Q^{2}=(P-Q)(P+Q)$, avec $P=e^{x}+e^{-x}$ et $Q=e^{x}-e^{-x}{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "P-Q",
+                      "=",
+                      "\\blank[b3.1]{2e^{-x}}"
+                    ],
+                    [
+                      "",
+                      "P+Q",
+                      "=",
+                      "2e^{x}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On multiplie les deux facteurs :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\left(e^{x}+e^{-x}\\right)^{2}-\\left(e^{x}-e^{-x}\\right)^{2}=2e^{-x}\\times2e^{x}=\\blank[b3.2]{4}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Un produit $e^{x}\\times e^{-x}$ vaut toujours $1{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "b3.1": {
+              "choix": [
+                "0",
+                "2e^{x}"
+              ],
+              "erreurs": {
+                "0": "$P$ et $Q$ ne sont pas égaux : $e^{-x}$ ne s’annule pas.",
+                "2e^{x}": "Dans $P-Q$, les $e^{x}$ s’éliminent."
+              },
+              "taille": "sm"
+            },
+            "b3.2": {
+              "choix": [
+                "4e^{2x}",
+                "0"
+              ],
+              "erreurs": {
+                "4e^{2x}": "$e^{-x}\\times e^{x}=e^{0}=1$.",
+                "0": "Les deux carrés ne sont pas égaux."
+              },
+              "taille": "xs"
+            }
+          }
         }
       ]
     },
     {
       "id": "c",
-      "title": "Comment lire la courbe de la fonction exponentielle ?",
-      "court": "Lire la courbe de la fonction exponentielle",
+      "court": "Équations et inéquations",
+      "title": "Comment résoudre une équation ou une inéquation avec $e^{x}$ ?",
+      "titleAr": "كيف نحل معادلة أو متراجحة تتضمن $e^{x}$؟",
+      "depart": "La fonction $\\exp$ est strictement croissante sur $\\mathbb{R}{.}$",
+      "objectif": "Comparer deux exponentielles, isoler $e^{x}$, ou poser $X=e^{x}{.}$",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "title": "Comparer deux exponentielles",
+          "titleAr": "مقارنة أسيتين",
           "body": [
-            "La courbe de $e^x$ est liée à celle de $\\ln x$. Comme ces deux fonctions sont réciproques, leurs courbes sont symétriques par rapport à la droite d'équation $y=x$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles lectures donne la courbe de $e^x$ ?",
-          "body": [
-            "Dans un repère orthonormé, les courbes de $x\\mapsto e^x$ et de $x\\mapsto\\ln x$ sont symétriques par rapport à la droite $y=x$. La fonction $x\\mapsto e^x$ est positive, continue et strictement croissante sur $\\mathbb{R}$.",
-            "Une lecture essentielle est :",
+            "Pour tous réels $a$ et $b$, on compare les exposants, dans le même sens :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{e^x>x\\quad\\text{pour tout }x\\in\\mathbb{R}}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "égalité",
+                  "text": "$e^{a}=e^{b}\\iff a=b$"
+                },
+                {
+                  "label": "inégalité",
+                  "text": "$e^{a}<e^{b}\\iff \\blank[ec.1]{a<b}$"
+                }
+              ]
             }
-          ]
+          ],
+          "trous": {
+            "ec.1": {
+              "choix": [
+                "a>b",
+                "a\\leq b"
+              ],
+              "erreurs": {
+                "a>b": "$\\exp$ est croissante : elle garde l’ordre.",
+                "a\\leq b": "L’inégalité reste stricte."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Inégalité graphique utile",
+          "title": "Isoler l’exponentielle",
+          "titleAr": "عزل الأسية",
           "body": [
-            "La courbe de $y=e^x$ reste au-dessus de la droite $y=x$. Donc $e^x>x$ pour tout réel $x$, et ainsi $e^x-x>0$ sur $\\mathbb{R}$."
-          ]
+            "Pour un réel $k$, l’équation $e^{x}=k$ dépend du signe de $k$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "si $k>0$",
+                  "text": "$e^{x}=k\\iff x=\\blank[ec.2]{\\ln k}$"
+                },
+                {
+                  "label": "si $k\\leq0$",
+                  "text": "aucune solution, car $e^{x}>0$"
+                }
+              ]
+            },
+            "De même, pour $k>0$ : $e^{x}<k\\iff x<\\ln k{.}$"
+          ],
+          "trous": {
+            "ec.2": {
+              "choix": [
+                "e^{k}",
+                "\\frac1k"
+              ],
+              "erreurs": {
+                "e^{k}": "On applique $\\ln$, pas $\\exp$, pour retrouver l’exposant.",
+                "\\frac1k": "$\\ln$ défait $\\exp$ : $\\ln\\left(e^{x}\\right)=x$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Poser $X=e^{x}$",
+          "titleAr": "نضع $X=e^{x}$",
+          "body": [
+            "Quand $e^{2x}$ et $e^{x}$ apparaissent ensemble, on pose $X=e^{x}$ : alors $e^{2x}=\\blank[ec.3]{X^{2}}$ et l’équation devient polynomiale.",
+            "On ne garde que les solutions $X\\blank[ec.4]{>0}$, puis on revient à $x=\\ln X{.}$"
+          ],
+          "trous": {
+            "ec.3": {
+              "choix": [
+                "2X",
+                "X+2"
+              ],
+              "erreurs": {
+                "2X": "$e^{2x}=\\left(e^{x}\\right)^{2}$ : c’est un carré.",
+                "X+2": "Un exposant double donne un carré."
+              },
+              "taille": "xs"
+            },
+            "ec.4": {
+              "choix": [
+                "\\neq0",
+                "\\geq0"
+              ],
+              "erreurs": {
+                "\\neq0": "Une valeur négative de $X$ ne peut pas être une exponentielle.",
+                "\\geq0": "$e^{x}$ ne vaut jamais $0$."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=x+1-\\ln(e^x-x)$. \\mot{verifier}{Vérifier} le \\textbf{domaine de définition}, puis transformer $f(x)$.",
-            {
-              "t": "ol",
-              "items": [
-                "\\mot{montrer}{Montrer que} $f$ est définie sur $\\mathbb{R}$.",
-                "Montrer que $f(x)=1-\\ln(1-xe^{-x})$."
-              ]
-            }
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ l’\\mot{equation}{équation} $e^{x^{2}+1}=e^{x+5}{.}$"
           ],
+          "but": "متى تتساوى أسيتان؟",
           "etapes": [
             {
-              "q": 1,
+              "q": 0,
               "body": [
-                "Comme $e^x>x$ pour tout réel $x$, on a $e^x-x>\\blank[c1]{0}$. Donc $\\boxed{D_f=\\mathbb{R}}$."
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                "On factorise $e^x$ dans le logarithme : $e^x-x=e^x(1-xe^{-x})$. Ainsi :",
+                "Deux exponentielles égales ont des exposants égaux :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "\\ln(e^x-x)",
+                      "x^{2}+1",
                       "=",
-                      "\\ln(e^x)+\\ln(1-xe^{-x})"
+                      "x+5"
+                    ],
+                    [
+                      "\\iff",
+                      "x^{2}-x-4",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Le \\mot{discriminant}{discriminant} vaut $\\Delta=1+16=\\blank[c1.1]{17}$, positif : deux solutions.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left\\{\\dfrac{1-\\sqrt{17}}{2}\\,;\\,\\dfrac{1+\\sqrt{17}}{2}\\right\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "$e^{A}=e^{B}$ : on résout simplement $A=B{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c1.1": {
+              "choix": [
+                "15",
+                "-15"
+              ],
+              "erreurs": {
+                "15": "$\\Delta=b^{2}-4ac=1-4\\times1\\times(-4)$.",
+                "-15": "$-4ac=-4\\times1\\times(-4)=+16$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}^{*}$ l’\\mot{equation}{équation} $e^{\\frac1x}=e^{2-x}{.}$"
+          ],
+          "but": "بعد مساواة الأسين، تحقق من مجموعة التعريف.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les exposants sont égaux : $\\dfrac1x=2-x{.}$ On multiplie par $x$, qui n’est pas nul :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1",
+                      "=",
+                      "2x-x^{2}"
+                    ],
+                    [
+                      "\\iff",
+                      "x^{2}-2x+1",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "\\iff",
+                      "\\blank[c2.1]{(x-1)^{2}}",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "La seule solution est $1$, qui est bien dans $\\mathbb{R}^{*}{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\{1\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On vérifie toujours que la solution appartient au domaine."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c2.1": {
+              "choix": [
+                "(x+1)^{2}",
+                "(x-1)(x+1)"
+              ],
+              "erreurs": {
+                "(x+1)^{2}": "Le terme $-2x$ impose un signe moins : $(x-1)^{2}$.",
+                "(x-1)(x+1)": "Ce produit vaut $x^{2}-1$, sans terme en $x$."
+              },
+              "taille": "md"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ les \\mot{inequation}{inéquations} :",
+            {
+              "t": "ol",
+              "items": [
+                "$e^{x-2}\\leq e^{2x-3}$",
+                "$e^{x^{2}-x}\\geq e^{-5x}$"
+              ]
+            }
+          ],
+          "but": "قارن الأسس دون أن تغير منحى المتراجحة.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On compare les exposants : $x-2\\leq2x-3$, donc $x\\geq\\blank[c3.1]{1}{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S_1=[1\\,;+\\infty[$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On compare les exposants : $x^{2}-x\\geq-5x$, soit $x(x+4)\\geq0{.}$ Le trinôme est positif \\blank[c3.2]{à l’extérieur} de ses racines $-4$ et $0{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S_2=]-\\infty\\,;-4]\\cup[0\\,;+\\infty[$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c3.1": {
+              "choix": [
+                "-1",
+                "5"
+              ],
+              "erreurs": {
+                "-1": "$-2+3=1$ : on regroupe $x$ à droite.",
+                "5": "On retranche $x$ et on ajoute $3$ des deux côtés."
+              },
+              "taille": "xs"
+            },
+            "c3.2": {
+              "choix": [
+                "entre"
+              ],
+              "erreurs": {
+                "entre": "Le coefficient de $x^{2}$ est positif : le trinôme est négatif entre ses racines."
+              },
+              "taille": "md"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ l’\\mot{equation}{équation} $e^{2x}-5e^{x}+4=0{.}$"
+          ],
+          "but": "ما المجهول الجديد الذي يحول المعادلة إلى معادلة من الدرجة الثانية؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\mot{poser}{On pose} $X=e^{x}$, avec $X>0$. L’équation devient $X^{2}-5X+4=0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "X^{2}-5X+4",
+                      "=",
+                      "(X-1)(X-\\blank[c4.1]{4})"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Les racines $1$ et $4$ sont positives : on garde les deux, puis on revient à $x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "e^{x}=1",
+                      "\\iff",
+                      "x=0"
+                    ],
+                    [
+                      "",
+                      "e^{x}=4",
+                      "\\iff",
+                      "x=\\blank[c4.2]{\\ln4}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\{0\\,;\\ln4\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Avec $X=e^{x}$, toute racine $X\\leq0$ est rejetée."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c4.1": {
+              "choix": [
+                "5",
+                "-4"
+              ],
+              "erreurs": {
+                "5": "$1\\times5\\neq4$ : le produit des racines vaut $4$.",
+                "-4": "$(X-1)(X+4)=X^{2}+3X-4$."
+              },
+              "taille": "xs"
+            },
+            "c4.2": {
+              "choix": [
+                "e^{4}",
+                "4"
+              ],
+              "erreurs": {
+                "e^{4}": "Pour retrouver $x$, on applique $\\ln$.",
+                "4": "$e^{4}\\neq4$ : il faut $x=\\ln4$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ l’\\mot{inequation}{inéquation} $(x-2)\\left(e^{-3x}-1\\right)<0{.}$"
+          ],
+          "but": "ادرس إشارة كل عامل، ثم إشارة الجداء.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On cherche le signe du facteur exponentiel :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "e^{-3x}-1<0",
+                      "\\iff",
+                      "e^{-3x}<e^{0}"
                     ],
                     [
                       "",
                       "",
-                      "=",
-                      "x+\\ln(1-xe^{-x})."
+                      "\\iff",
+                      "x>\\blank[c5.1]{0}"
                     ]
                   ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On dresse le tableau de signes du produit $P(x)$ :",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|ccccccc|} \\hline x & -\\infty &  & 0 &  & 2 &  & +\\infty \\\\ \\hline x-2 &  & - &  & - & 0 & + &  \\\\ \\hline e^{-3x}-1 &  & + & 0 & - &  & - &  \\\\ \\hline P(x) &  & - & 0 & + & 0 & - &  \\\\ \\hline \\end{array}"
                 },
-                "Donc $f(x)=x+1-x-\\ln(1-xe^{-x})=\\boxed{1-\\ln(1-xe^{-x})}$."
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=]-\\infty\\,;0[\\cup]2\\,;+\\infty[$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Un facteur $e^{u}-1$ a le signe de $u$."
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Le point de vigilance à ne pas oublier : l'expression $\\ln(e^x-x)$ exige $e^x-x>0$. Ici, cette condition est vraie pour tout réel grâce à l'inégalité graphique $e^x>x$."
-          ]
+          ],
+          "trous": {
+            "c5.1": {
+              "choix": [
+                "3",
+                "-\\frac13"
+              ],
+              "erreurs": {
+                "3": "$-3x<0$ donne $x>0$.",
+                "-\\frac13": "On divise $-3x<0$ par $-3$ : le sens change, et $x>0$."
+              },
+              "taille": "xs"
+            }
+          }
         }
       ]
     },
     {
       "id": "d",
-      "title": "Quelles limites de référence maîtriser avec $e^x$ ?",
-      "court": "Limites de référence maîtriser avec $e^x$",
+      "court": "Limites",
+      "title": "Comment calculer une limite avec $e^{x}$ ?",
+      "titleAr": "كيف نحسب نهاية تتضمن $e^{x}$؟",
+      "depart": "Les limites de $\\exp$ se lisent sur celles de $\\ln$, par symétrie.",
+      "objectif": "Lever une forme indéterminée qui contient une exponentielle.",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "title": "Aux deux bouts de $\\mathbb{R}$",
+          "titleAr": "عند طرفي $\\mathbb{R}$",
           "body": [
-            "Les limites de l'\\terme{fonction-exponentielle}{exponentielle} servent à reconnaître rapidement le terme dominant. À l'infini, $e^x$ domine les puissances de $x$ ; vers moins l'infini, les produits $x^ne^x$ tendent vers zéro."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles sont les limites directes de $e^x$ ?",
-          "body": [
-            "Les limites directes de la fonction exponentielle sont :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\lim_{x\\to+\\infty}e^x=+\\infty\\qquad\\text{et}\\qquad\\lim_{x\\to-\\infty}e^x=0}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment $e^x$ domine les puissances ?",
-          "body": [
-            "Pour tout entier naturel $n$, on a :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\lim_{x\\to+\\infty}\\dfrac{e^x}{x^n}=+\\infty\\qquad\\text{et}\\qquad\\lim_{x\\to-\\infty}x^ne^x=0}$"
-            },
-            "En particulier : $\\lim_{x\\to+\\infty}\\dfrac{e^x}{x}=+\\infty$ et $\\lim_{x\\to-\\infty}xe^x=0$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelle limite lie $e^x-1$ à $x$ près de zéro ?",
-          "body": [
-            "La limite fondamentale au voisinage de $0$ est :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\lim_{x\\to0}\\dfrac{e^x-1}{x}=1}$"
-            },
-            "Elle sert souvent pour les tangentes, les dérivées et les changements de variable."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment calculer une limite avec $e^{u(x)}$ ?",
-          "body": [
-            "\\textbf{D'abord}, étudier la limite de l'\\terme{exposant}{exposant} $u(x)$. \\textbf{Ensuite}, choisir la limite de référence adaptée. \\textbf{Puis}, si une forme indéterminée apparaît, utiliser une factorisation, une croissance comparée ou un changement de variable. \\textbf{Enfin}, citer clairement le terme dominant."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Croissance comparée à l'infini",
-          "body": [
-            "Calculons $\\lim_{x\\to+\\infty}\\dfrac{e^{3x}}{x^3}$. On écrit $\\dfrac{e^{3x}}{x^3}=27\\left(\\dfrac{e^x}{x}\\right)^3$. Comme $\\dfrac{e^x}{x}$ tend vers $+\\infty$, la limite vaut $+\\infty$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{calculer}{Calculer} les \\textbf{limites exponentielles} suivantes : $\\lim_{x\\to+\\infty}\\dfrac{e^{\\sqrt{x}}}{x}$, $\\lim_{x\\to-\\infty}\\dfrac{x^2-x}{e^{-x}}$ et $\\lim_{x\\to+\\infty}x(e^{1/x}-1)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
+              "t": "lot",
+              "items": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "Pour $\\dfrac{e^{\\sqrt{x}}}{x}$, on pose $t=\\sqrt{x}$, donc $x=t^2$ et $t$ tend vers $+\\infty$. Ainsi $\\dfrac{e^{\\sqrt{x}}}{x}=\\dfrac{e^t}{t^2}$, donc la limite vaut $\\boxed{+\\infty}$.",
-                    "Pour $\\dfrac{x^2-x}{e^{-x}}$, on écrit $(x^2-x)e^x=x^2e^x-xe^x$. Quand $x$ tend vers $-\\infty$, les deux termes tendent vers $\\blank[d1]{0}$, donc la limite vaut $\\boxed{0}$.",
-                    "Pour $x(e^{1/x}-1)$, on pose $u=\\dfrac{1}{x}$. Alors $u$ tend vers $0^+$ et $x(e^{1/x}-1)=\\dfrac{e^u-1}{u}$. La limite vaut $\\boxed{1}$."
-                  ]
+                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}e^{x}=+\\infty$",
+                  "label": "en $+\\infty$"
+                },
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to-\\infty}e^{x}=\\blank[ed.1]{0}$",
+                  "label": "en $-\\infty$"
                 }
               ]
+            },
+            "L’axe des abscisses est asymptote à la courbe de $\\exp$ au voisinage de $-\\infty{.}$"
+          ],
+          "trous": {
+            "ed.1": {
+              "choix": [
+                "-\\infty",
+                "1"
+              ],
+              "erreurs": {
+                "-\\infty": "$e^{x}$ reste toujours positif.",
+                "1": "C’est en $0$ que $e^{x}$ vaut $1$."
+              },
+              "taille": "xs"
             }
-          ]
+          }
+        },
+        {
+          "type": "idee",
+          "title": "L’exponentielle est rapide",
+          "titleAr": "الأسية سريعة",
+          "body": [
+            "Pour tout $n\\in\\mathbb{N}^{*}$, l’exponentielle l’emporte sur toute puissance de $x$ :",
+            {
+              "t": "lot",
+              "items": [
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{e^{x}}{x^{n}}=\\blank[ed.2]{+\\infty}$",
+                  "label": "en $+\\infty$"
+                },
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to-\\infty}x^{n}e^{x}=\\blank[ed.3]{0}$",
+                  "label": "en $-\\infty$"
+                }
+              ]
+            },
+            "En $+\\infty$, la courbe de $\\exp$ admet une branche parabolique de direction $\\blank[ed.4]{(Oy)}{.}$"
+          ],
+          "trous": {
+            "ed.2": {
+              "choix": [
+                "0",
+                "1"
+              ],
+              "erreurs": {
+                "0": "C’est $\\frac{x^{n}}{e^{x}}$ qui tend vers $0$.",
+                "1": "$e^{x}$ grandit beaucoup plus vite que $x^{n}$."
+              },
+              "taille": "xs"
+            },
+            "ed.3": {
+              "choix": [
+                "-\\infty",
+                "+\\infty"
+              ],
+              "erreurs": {
+                "-\\infty": "$e^{x}$ écrase $x^{n}$ : le produit tend vers $0$.",
+                "+\\infty": "$e^{x}$ tend vers $0$ plus vite que $x^{n}$ ne grandit."
+              },
+              "taille": "xs"
+            },
+            "ed.4": {
+              "choix": [
+                "(Ox)"
+              ],
+              "erreurs": {
+                "(Ox)": "$\\frac{e^{x}}{x}$ tend vers $+\\infty$ : la courbe se redresse et suit l’axe des ordonnées."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Tout près de $0$",
+          "titleAr": "بجوار الصفر",
+          "body": [
+            "Le taux d’accroissement de $\\exp$ en $0$ tend vers le nombre dérivé $\\exp^{\\prime}(0)=e^{0}$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\lim_{x\\to0}\\dfrac{e^{x}-1}{x}=\\blank[ed.5]{1}$"
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "pente0",
+              "alt": "Courbe de exp, sécante (AM) et tangente y = x + 1 au point A(0 ; 1)",
+              "caption": "Quand $h$ tend vers $0$, la sécante $(AM)$ devient la tangente $y=x+1{.}$"
+            }
+          ],
+          "trous": {
+            "ed.5": {
+              "choix": [
+                "0",
+                "e"
+              ],
+              "erreurs": {
+                "0": "Numérateur et dénominateur tendent vers $0$, mais leur quotient tend vers une pente.",
+                "e": "C’est la pente en $0$ : $e^{0}=1$."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{calculer}{Calculer} $\\lim_{x\\to0}\\dfrac{e^{3x}-1}{x}$ en utilisant la \\textbf{limite fondamentale}."
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to0}\\dfrac{e^{3x}-1}{x}{.}$"
           ],
+          "but": "كيف نظهر النهاية المرجعية عند الصفر؟",
           "etapes": [
             {
               "q": 0,
               "body": [
-                "\\textbf{D'abord}, on pose $u=3x$, donc $u$ tend vers $0$. \\textbf{Ensuite}, on fait apparaître $u$ au dénominateur :",
+                "\\mot{poser}{On pose} $t=3x$ : quand $x$ tend vers $0$, $t$ tend vers $0{.}$",
                 {
                   "t": "calc",
                   "rows": [
@@ -523,307 +1217,1078 @@
                       "",
                       "\\dfrac{e^{3x}-1}{x}",
                       "=",
-                      "3\\dfrac{e^{3x}-1}{3x}"
+                      "\\blank[d1.1]{3}\\times\\dfrac{e^{3x}-1}{3x}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "3\\dfrac{e^u-1}{u}."
+                      "3\\times\\dfrac{e^{t}-1}{t}"
                     ]
                   ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to0}\\dfrac{e^{3x}-1}{x}=3$"
+                  ]
                 },
-                "\\textbf{Ainsi}, la limite vaut $3\\times\\blank[d2]{1}$, donc $\\boxed{3}$."
+                {
+                  "t": "reflexe",
+                  "text": "Au dénominateur, on fait apparaître exactement l’exposant."
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "d1.1": {
+              "choix": [
+                "\\frac13",
+                "1"
+              ],
+              "erreurs": {
+                "\\frac13": "Pour avoir $3x$ en bas, on multiplie par $3$ en haut.",
+                "1": "Il faut compenser le $3$ ajouté au dénominateur."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{e^{\\sqrt{x}}}{x}{.}$"
+          ],
+          "but": "أيهما يكبر أسرع: $e^{\\sqrt{x}}$ أم $x$؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\mot{poser}{On pose} $t=\\sqrt{x}$ : alors $x=\\blank[d2.1]{t^{2}}$, et $t$ tend vers $+\\infty$ quand $x$ tend vers $+\\infty{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{e^{\\sqrt{x}}}{x}",
+                      "=",
+                      "\\dfrac{e^{t}}{t^{2}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{e^{\\sqrt{x}}}{x}=\\blank[d2.2]{+\\infty}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Un \\mot{changement}{changement de variable} ramène à une croissance comparée."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "d2.1": {
+              "choix": [
+                "\\sqrt t",
+                "2t"
+              ],
+              "erreurs": {
+                "\\sqrt t": "Si $t=\\sqrt x$, alors $t^{2}=x$.",
+                "2t": "On élève au carré, on ne multiplie pas par $2$."
+              },
+              "taille": "xs"
+            },
+            "d2.2": {
+              "choix": [
+                "0",
+                "1"
+              ],
+              "erreurs": {
+                "0": "Ici $e^{t}$ est au numérateur : il l’emporte.",
+                "1": "$\\frac{e^{t}}{t^{2}}$ n’a pas de limite finie."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x^{2}-x}{e^{-x}}{.}$"
+          ],
+          "but": "حول القسمة على $e^{-x}$ إلى جداء.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Diviser par $e^{-x}$, c’est multiplier par $\\blank[d3.1]{e^{x}}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{x^{2}-x}{e^{-x}}",
+                      "=",
+                      "x^{2}e^{x}-xe^{x}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "En $-\\infty$, les croissances comparées donnent $\\displaystyle\\lim_{x\\to-\\infty}x^{2}e^{x}=0$ et $\\displaystyle\\lim_{x\\to-\\infty}xe^{x}=0{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x^{2}-x}{e^{-x}}=\\blank[d3.2]{0}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "d3.1": {
+              "choix": [
+                "e^{-x}",
+                "-e^{x}"
+              ],
+              "erreurs": {
+                "e^{-x}": "$\\frac{1}{e^{-x}}=e^{x}$.",
+                "-e^{x}": "L’inverse ne change pas le signe."
+              },
+              "taille": "xs"
+            },
+            "d3.2": {
+              "choix": [
+                "+\\infty",
+                "-\\infty"
+              ],
+              "erreurs": {
+                "+\\infty": "$e^{x}$ tend vers $0$ plus vite que $x^{2}$ ne grandit.",
+                "-\\infty": "Chaque terme tend vers $0$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to+\\infty}x\\left(e^{\\frac1x}-1\\right){.}$"
+          ],
+          "but": "عامل يكبر بلا حدود وعامل يقترب من الصفر: ما نهاية الجداء؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\mot{poser}{On pose} $t=\\blank[d4.1]{\\frac1x}$ : quand $x$ tend vers $+\\infty$, $t$ tend vers $0^{+}$, et $x=\\dfrac1t{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x\\left(e^{\\frac1x}-1\\right)",
+                      "=",
+                      "\\dfrac{e^{t}-1}{t}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to+\\infty}x\\left(e^{\\frac1x}-1\\right)=\\blank[d4.2]{1}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Même réflexe qu’avec $\\ln$ : on cherche $\\dfrac{e^{t}-1}{t}$ quand $t$ tend vers $0{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "d4.1": {
+              "choix": [
+                "x",
+                "-\\frac1x"
+              ],
+              "erreurs": {
+                "x": "$x$ tend vers $+\\infty$, pas vers $0$.",
+                "-\\frac1x": "L’exposant est $\\frac1x$, sans signe moins."
+              },
+              "taille": "xs"
+            },
+            "d4.2": {
+              "choix": [
+                "0",
+                "+\\infty"
+              ],
+              "erreurs": {
+                "0": "C’est la pente en $0$ de $\\exp$ : elle vaut $1$.",
+                "+\\infty": "La forme $0\\times\\infty$ est levée : la limite est un nombre."
+              },
+              "taille": "xs"
+            }
+          }
         }
       ]
     },
     {
       "id": "e",
-      "title": "Comment dériver et étudier une fonction exponentielle ?",
-      "court": "Dériver et étudier une fonction exponentielle",
+      "court": "Dérivée et étude",
+      "title": "Comment dériver et étudier une fonction avec $e^{x}$ ?",
+      "titleAr": "كيف نشتق وندرس دالة تتضمن $e^{x}$؟",
+      "depart": "La fonction $\\exp$ est égale à sa propre dérivée.",
+      "objectif": "Dériver $e^{u}$, factoriser par l’exponentielle et lire le signe.",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "title": "Dériver $e^{u}$",
+          "titleAr": "اشتقاق $e^{u}$",
           "body": [
-            "La dérivée de l'\\terme{fonction-exponentielle}{exponentielle} est très simple : elle est égale à elle-même. Dans les fonctions composées, le facteur $u'(x)$ apparaît et permet ensuite d'étudier le signe."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment dériver $e^x$ et $e^{u(x)}$ ?",
-          "body": [
-            "La fonction $x\\mapsto e^x$ est dérivable sur $\\mathbb{R}$ et :",
+            "La fonction $\\exp$ est dérivable sur $\\mathbb{R}$ et $\\left(e^{x}\\right)^{\\prime}=e^{x}{.}$",
+            "Si $u$ est dérivable sur un intervalle $I$, la fonction $x\\mapsto e^{u(x)}$ l’est aussi :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{(e^x)'=e^x}$"
-            },
-            "Si $u$ est dérivable sur un intervalle $I$, alors :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{(e^{u(x)})'=u'(x)e^{u(x)}}$"
+              "text": "$\\displaystyle\\left(e^{u}\\right)^{\\prime}=\\blank[ee.1]{u^{\\prime}e^{u}}$"
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment étudier les variations avec une exponentielle ?",
-          "body": [
-            "\\textbf{D'abord}, dériver soigneusement la fonction. \\textbf{Ensuite}, factoriser par un facteur toujours positif, comme $e^x$ ou $e^{u(x)}$. \\textbf{Puis}, étudier le signe du facteur restant. \\textbf{Enfin}, dresser le tableau de variations et calculer les valeurs utiles."
-          ]
+          ],
+          "trous": {
+            "ee.1": {
+              "choix": [
+                "e^{u}",
+                "u\\,e^{u-1}"
+              ],
+              "erreurs": {
+                "e^{u}": "Il manque la dérivée de l’exposant : $\\left(e^{3x}\\right)^{\\prime}=3e^{3x}$.",
+                "u\\,e^{u-1}": "Ce n’est pas une puissance $x^{n}$ : l’exposant ne baisse pas."
+              },
+              "taille": "sm"
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Variation d'un produit par $e^x$",
+          "title": "Le signe vient de l’autre facteur",
+          "titleAr": "الإشارة يحددها العامل الآخر",
           "body": [
-            "Pour $f(x)=(x+3)e^x$, on obtient $f'(x)=e^x+(x+3)e^x=(x+4)e^x$. Comme $e^x>0$, le signe de $f'(x)$ est celui de $x+4$. Donc $f$ décroît sur $]-\\infty\\,;-4]$ puis croît sur $[-4\\,;+\\infty[$."
-          ]
+            "Comme $e^{u(x)}>0$, la dérivée $f^{\\prime}(x)=g(x)\\,e^{u(x)}$ a le signe de $\\blank[ee.2]{g(x)}{.}$",
+            "On factorise donc toujours la dérivée par l’exponentielle, avant d’étudier le signe."
+          ],
+          "trous": {
+            "ee.2": {
+              "choix": [
+                "e^{u(x)}",
+                "u(x)"
+              ],
+              "erreurs": {
+                "e^{u(x)}": "Ce facteur est toujours positif : il ne décide de rien.",
+                "u(x)": "L’exposant n’intervient pas dans le signe de $e^{u(x)}$."
+              },
+              "taille": "sm"
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Primitive de la forme $u'e^u$",
+          "title": "Au-dessus de sa tangente",
+          "titleAr": "فوق مماسها",
           "body": [
-            "Pour $f(x)=(2x+1)e^{x^2+x+1}$, on reconnaît $u(x)=x^2+x+1$ et $u'(x)=2x+1$. Une primitive est donc $F(x)=e^{x^2+x+1}$."
-          ]
+            "La tangente en $0$ à la courbe de $\\exp$ a pour équation $y=x+1{.}$ La courbe reste au-dessus de cette tangente :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle e^{x}\\geq\\blank[ee.3]{x+1}\\qquad\\text{pour tout réel }x$"
+            },
+            "En particulier $e^{x}>x$ pour tout réel $x{.}$"
+          ],
+          "trous": {
+            "ee.3": {
+              "choix": [
+                "x",
+                "1"
+              ],
+              "erreurs": {
+                "x": "La tangente en $0$ passe par $(0\\,;1)$ : c’est $y=x+1$.",
+                "1": "$e^{x}<1$ pour $x<0$ : la courbe passe sous la droite $y=1$."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{etudier}{Étudier} les \\textbf{variations} de $f(x)=(x+3)e^x$ sur $\\mathbb{R}$."
+            "\\mot{etudiervar}{Étudier les variations} de $f(x)=(x+3)e^{x}$ sur $\\mathbb{R}{.}$"
           ],
+          "but": "كيف نحدد إشارة المشتقة؟",
           "etapes": [
             {
               "q": 0,
               "body": [
-                "\\textbf{D'abord}, on dérive le produit :",
+                "On dérive le produit, avec $u=x+3$ et $v=e^{x}$ :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "f'(x)",
+                      "f^{\\prime}(x)",
                       "=",
-                      "e^x+(x+3)e^x"
+                      "e^{x}+(x+3)e^{x}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "(x+\\blank[e1]{4})e^x."
+                      "(x+\\blank[e1.1]{4})\\,e^{x}"
                     ]
                   ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Comme $e^{x}>0$, $f^{\\prime}(x)$ a le signe de $x+4$. En $-\\infty$, $\\displaystyle\\lim_{x\\to-\\infty}(x+3)e^{x}=0$ par croissance comparée :",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|ccccc|} \\hline x & -\\infty &  & -4 &  & +\\infty \\\\ \\hline f^{\\prime}(x) &  & - & 0 & + &  \\\\ \\hline  & 0 &  &  &  & +\\infty \\\\ f(x) &  & \\searrow &  & \\nearrow &  \\\\  &  &  & -e^{-4} &  &  \\\\ \\hline \\end{array}"
                 },
-                "\\textbf{Ensuite}, comme $e^x>0$, le signe de $f'(x)$ est celui de $x+4$. \\textbf{Ainsi}, $f$ est décroissante sur $]-\\infty\\,;-4]$ puis croissante sur $[-4\\,;+\\infty[$. Le minimum vaut $f(-4)=\\boxed{-e^{-4}}$."
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Minimum : $f(-4)=\\blank[e1.2]{-e^{-4}}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On factorise par $e^{x}$ : le signe se lit sur le facteur restant."
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "e1.1": {
+              "choix": [
+                "3",
+                "1"
+              ],
+              "erreurs": {
+                "3": "$e^{x}+(x+3)e^{x}=(1+x+3)e^{x}$.",
+                "1": "On additionne $1$ et $x+3$."
+              },
+              "taille": "xs"
+            },
+            "e1.2": {
+              "choix": [
+                "e^{-4}",
+                "-e^{4}"
+              ],
+              "erreurs": {
+                "e^{-4}": "$f(-4)=(-4+3)e^{-4}=-e^{-4}$.",
+                "-e^{4}": "L’exposant vaut $-4$."
+              },
+              "taille": "sm"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=2-xe^{-x+1}$. \\mot{calculer}{Calculer} $f'(x)$, dresser les \\textbf{variations}, puis déduire une inégalité classique.",
+            "Soit $f(x)=2-xe^{-x+1}$ sur $\\mathbb{R}{.}$",
             {
               "t": "ol",
               "items": [
-                "Calculer $f'(x)$.",
-                "Dresser le \\mot{tableau}{tableau de variations} de $f$.",
-                "Déduire que $e^{x-1}\\geq x$ pour tout réel $x$."
+                "\\mot{calculer}{Calculer} $f^{\\prime}(x){.}$",
+                "\\mot{dresser}{Dresser} le tableau de variations de $f{.}$",
+                "\\mot{deduire}{En déduire} que $e^{x-1}\\geq x$ pour tout réel $x{.}$"
               ]
             }
           ],
+          "but": "دالة مساعدة قيمتها الدنيا تعطي متفاوتة.",
           "etapes": [
             {
               "q": 1,
               "body": [
-                "On dérive $xe^{-x+1}$ : $(xe^{-x+1})'=e^{-x+1}-xe^{-x+1}=(1-x)e^{-x+1}$. Donc $f'(x)=\\blank[e2]{(x-1)e^{-x+1}}$."
+                "On dérive $xe^{-x+1}$ comme un produit, avec $\\left(e^{-x+1}\\right)^{\\prime}=-e^{-x+1}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "-\\left(e^{-x+1}-xe^{-x+1}\\right)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[e2.1]{(x-1)}\\,e^{-x+1}"
+                    ]
+                  ]
+                }
               ]
             },
             {
               "q": 2,
               "body": [
-                "Comme $e^{-x+1}>0$, le signe de $f'(x)$ est celui de $x-1$. Donc $f$ décroît sur $]-\\infty\\,;1]$ puis croît sur $[1\\,;+\\infty[$. Son minimum vaut $f(1)=\\blank[e3]{1}$."
+                "Le signe de $f^{\\prime}(x)$ est celui de $x-1$ : $f$ décroît sur $]-\\infty\\,;1]$ et croît sur $[1\\,;+\\infty[{.}$ Son minimum est $f(1)=\\blank[e2.2]{1}{.}$"
               ]
             },
             {
               "q": 3,
               "body": [
-                "Puisque $f(x)\\geq1$, on a $2-xe^{-x+1}\\geq1$, donc $1\\geq xe^{-x+1}$. En multipliant par $e^{x-1}>0$, on obtient $\\boxed{e^{x-1}\\geq x}$."
+                "Pour tout réel $x$, $f(x)\\geq1$, donc $xe^{-x+1}\\leq1{.}$ On multiplie par $e^{x-1}>0$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$e^{x-1}\\geq x$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une inégalité se démontre souvent avec le minimum d’une fonction bien choisie."
+                }
               ]
             }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "f",
-      "title": "Comment organiser une étude de fonction avec $e^x$ ?",
-      "court": "Organiser une étude de fonction avec $e^x$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Dans les exercices d'examen, une \\terme{fonction-exponentielle}{fonction exponentielle} se traite avec un plan stable : limites, asymptotes, dérivée, variations, équations et parfois réciproque. Le but est de transformer chaque question en réflexe calculatoire clair."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment mener une étude complète avec $e^x$ ?",
-          "body": [
-            "\\textbf{D'abord}, vérifier le domaine. \\textbf{Ensuite}, calculer les limites aux bornes du domaine. \\textbf{Puis}, chercher une asymptote en étudiant $f(x)-(ax+b)$. \\textbf{Après}, calculer $f'(x)$ et factoriser pour obtenir le signe. \\textbf{Enfin}, utiliser les variations pour résoudre une équation, encadrer une solution ou justifier une réciproque."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Asymptote au voisinage de $+\\infty$",
-          "body": [
-            "Pour $f(x)=x-1+\\dfrac{4}{e^x+2}$, on a $\\dfrac{4}{e^x+2}$ qui tend vers $0$ quand $x$ tend vers $+\\infty$. Donc $f(x)-(x-1)$ tend vers $0$, et la droite $y=x-1$ est asymptote oblique au voisinage de $+\\infty$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Dérivée factorisée et croissance",
-          "body": [
-            "Pour $f(x)=x-1+\\dfrac{4}{e^x+2}$, on obtient $f'(x)=1-\\dfrac{4e^x}{(e^x+2)^2}=\\dfrac{e^{2x}+4}{(e^x+2)^2}$. Le numérateur et le dénominateur sont strictement positifs, donc $f$ est strictement croissante sur $\\mathbb{R}$."
-          ]
+          ],
+          "trous": {
+            "e2.1": {
+              "choix": [
+                "(1-x)",
+                "(x+1)"
+              ],
+              "erreurs": {
+                "(1-x)": "Le signe moins devant la parenthèse change $1-x$ en $x-1$.",
+                "(x+1)": "$-(1-x)=x-1$."
+              },
+              "taille": "sm"
+            },
+            "e2.2": {
+              "choix": [
+                "2",
+                "0"
+              ],
+              "erreurs": {
+                "2": "$f(1)=2-1\\times e^{0}=1$.",
+                "0": "$e^{0}=1$, pas $0$."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "On considère $f(x)=x-1+\\dfrac{4}{e^x+2}$. \\mot{etudier}{Étudier} une \\textbf{asymptote} et la \\textbf{monotonie}.",
+            "Soit $f(x)=x+1-\\ln\\left(e^{x}-x\\right){.}$",
             {
               "t": "ol",
               "items": [
-                "\\mot{montrer}{Montrer que} $y=x-1$ est \\mot{asymptote}{asymptote} au voisinage de $+\\infty$.",
-                "Calculer $f'(x)$ et montrer que $f$ est strictement croissante sur $\\mathbb{R}$."
+                "\\mot{montrer}{Montrer que} $f$ est définie sur $\\mathbb{R}{.}$",
+                "Montrer que $f(x)=1-\\ln\\left(1-xe^{-x}\\right)$ pour tout réel $x{.}$"
               ]
             }
           ],
+          "but": "استعمل المتفاوتة $e^{x}\\geq x+1$، ثم أخرج $e^{x}$ عاملا مشتركا.",
           "etapes": [
             {
               "q": 1,
               "body": [
-                "On calcule $f(x)-(x-1)=\\dfrac{4}{e^x+2}$. Comme $e^x$ tend vers $+\\infty$, cette différence tend vers $\\blank[f1]{0}$. Donc $y=x-1$ est asymptote au voisinage de $+\\infty$."
+                "D’après $e^{x}\\geq x+1$, on a $e^{x}-x\\geq\\blank[e3.1]{1}$ pour tout réel $x$ : le logarithme existe toujours.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$D_f=\\mathbb{R}$"
+                  ]
+                }
               ]
             },
             {
               "q": 2,
               "body": [
-                "On dérive :",
+                "On met $e^{x}$ en facteur dans le logarithme :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "f'(x)",
+                      "\\ln\\left(e^{x}-x\\right)",
                       "=",
-                      "1-\\dfrac{4e^x}{(e^x+2)^2}"
+                      "\\ln\\left(e^{x}\\left(1-xe^{-x}\\right)\\right)"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\dfrac{(e^x+2)^2-4e^x}{(e^x+2)^2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\dfrac{\\blank[f2]{e^{2x}+4}}{(e^x+2)^2}."
+                      "\\blank[e3.2]{x}+\\ln\\left(1-xe^{-x}\\right)"
                     ]
                   ]
                 },
-                "Ce quotient est strictement positif, donc $\\boxed{f\\ ext{est strictement croissante sur }\\mathbb{R}}$."
+                "Donc $f(x)=x+1-x-\\ln\\left(1-xe^{-x}\\right)=1-\\ln\\left(1-xe^{-x}\\right){.}$",
+                {
+                  "t": "reflexe",
+                  "text": "$\\ln\\left(e^{x}\\right)=x$ : mettre $e^{x}$ en facteur simplifie le logarithme."
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "e3.1": {
+              "choix": [
+                "0",
+                "x"
+              ],
+              "erreurs": {
+                "0": "On peut dire mieux : $e^{x}-x\\geq1$.",
+                "x": "On retranche $x$ des deux membres de $e^{x}\\geq x+1$."
+              },
+              "taille": "xs"
+            },
+            "e3.2": {
+              "choix": [
+                "e^{x}",
+                "1"
+              ],
+              "erreurs": {
+                "e^{x}": "$\\ln\\left(e^{x}\\right)=x$.",
+                "1": "$\\ln\\left(e^{x}\\right)$ vaut $x$, pas $1$."
+              },
+              "taille": "xs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Primitives",
+      "title": "Comment trouver une primitive avec $e^{u}$ ?",
+      "titleAr": "كيف نجد دالة أصلية تتضمن $e^{u}$؟",
+      "depart": "La dérivée de $e^{u}$ est $u^{\\prime}e^{u}{.}$",
+      "objectif": "Reconnaître la forme $u^{\\prime}e^{u}$ et ajuster une constante.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "La forme $u^{\\prime}e^{u}$",
+          "titleAr": "الصيغة $u^{\\prime}e^{u}$",
+          "body": [
+            "Si $u$ est dérivable sur un intervalle $I$, une primitive de $u^{\\prime}e^{u}$ sur $I$ est $\\blank[ef.1]{e^{u}}{.}$",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$a\\neq0$",
+                  "text": "$e^{ax+b}$ a pour primitive $\\dfrac{1}{a}\\,e^{ax+b}$"
+                },
+                {
+                  "label": "exemple",
+                  "text": "$e^{-x}$ a pour primitive $-e^{-x}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "ef.1": {
+              "choix": [
+                "u\\,e^{u}",
+                "\\dfrac{e^{u+1}}{u+1}"
+              ],
+              "erreurs": {
+                "u\\,e^{u}": "Dériver $e^{u}$ donne $u^{\\prime}e^{u}$ : la primitive est $e^{u}$.",
+                "\\dfrac{e^{u+1}}{u+1}": "Ce n’est pas une puissance : l’exposant ne monte pas."
+              },
+              "taille": "md"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Ajuster une constante",
+          "titleAr": "تعديل ثابتة",
+          "body": [
+            "Si l’expression vaut $k\\,u^{\\prime}e^{u}$, avec $k$ réel, une primitive est $\\blank[ef.2]{k\\,e^{u}}{.}$",
+            "Quand $u^{\\prime}$ n’apparaît qu’à un facteur près, on multiplie et on divise par le même nombre."
+          ],
+          "trous": {
+            "ef.2": {
+              "choix": [
+                "\\dfrac{e^{u}}{k}",
+                "k\\,u\\,e^{u}"
+              ],
+              "erreurs": {
+                "\\dfrac{e^{u}}{k}": "La constante reste en facteur : on ne divise pas par $k$.",
+                "k\\,u\\,e^{u}": "$\\left(k\\,e^{u}\\right)^{\\prime}=k\\,u^{\\prime}e^{u}$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Toutes les primitives",
+          "titleAr": "جميع الدوال الأصلية",
+          "body": [
+            "Si $F$ est une primitive de $f$ sur un intervalle $I$, les primitives de $f$ sur $I$ sont les fonctions $x\\mapsto F(x)+c$, avec $c\\in\\mathbb{R}{.}$",
+            "Une condition $F(x_0)=y_0$ fixe la constante : il y a \\blank[ef.3]{une seule} primitive qui la vérifie."
+          ],
+          "trous": {
+            "ef.3": {
+              "choix": [
+                "une infinité de",
+                "deux"
+              ],
+              "erreurs": {
+                "une infinité de": "La condition détermine $c$ de façon unique.",
+                "deux": "$c$ est solution d’une équation du premier degré."
+              },
+              "taille": "md"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "Pour $f(x)=x-1+\\dfrac{4}{e^x+2}$, \\mot{montrer}{montrer que} l'\\mot{equation}{équation} $f(x)=0$ admet une \\textbf{unique solution} $\\alpha$, puis \\mot{verifier}{vérifier} que $-1<\\alpha<0$.",
+            "\\mot{determiner}{Déterminer} une \\mot{primitive}{primitive} de $f(x)=(2x+1)\\,e^{x^{2}+x+1}$ sur $\\mathbb{R}{.}$"
+          ],
+          "but": "هل تتعرف على الصيغة $u^{\\prime}e^{u}$؟",
+          "etapes": [
             {
-              "t": "ol",
-              "items": [
-                "Montrer l'existence et l'unicité de $\\alpha$.",
-                "Vérifier que $-1<\\alpha<0$."
+              "q": 0,
+              "body": [
+                "On reconnaît $u(x)=x^{2}+x+1$, dont la dérivée est $u^{\\prime}(x)=\\blank[f1.1]{2x+1}{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=e^{x^{2}+x+1}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On cherche dans l’exposant la fonction dont la dérivée est en facteur."
+                }
               ]
             }
           ],
+          "trous": {
+            "f1.1": {
+              "choix": [
+                "x^{2}+x",
+                "2x"
+              ],
+              "erreurs": {
+                "x^{2}+x": "On dérive $x^{2}+x+1$ : $2x+1$.",
+                "2x": "La dérivée de $x$ donne $1$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} une \\mot{primitive}{primitive} de $g(x)=x\\,e^{-x^{2}}$ sur $\\mathbb{R}{.}$"
+          ],
+          "but": "اضرب واقسم على نفس العدد لإظهار $u^{\\prime}$.",
           "etapes": [
             {
-              "q": 1,
+              "q": 0,
               "body": [
-                "La fonction $f$ est continue et strictement croissante sur $\\mathbb{R}$. De plus, grâce aux asymptotes, $\\lim_{x\\to-\\infty}f(x)=-\\infty$ et $\\lim_{x\\to+\\infty}f(x)=+\\infty$. Donc l'équation $f(x)=0$ admet une unique solution $\\alpha$."
+                "Avec $u(x)=-x^{2}$, on a $u^{\\prime}(x)=-2x{.}$ On fait apparaître $u^{\\prime}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(x)",
+                      "=",
+                      "\\blank[f2.1]{-\\frac12}\\times(-2x)\\,e^{-x^{2}}"
+                    ]
+                  ]
+                }
               ]
             },
             {
-              "q": 2,
+              "q": 0,
               "body": [
-                "On calcule $f(-1)=-2+\\dfrac{4}{e^{-1}+2}<\\blank[f3]{0}$ et $f(0)=-1+\\dfrac{4}{3}=\\dfrac13>0$. Comme $f$ est croissante, on obtient $\\boxed{-1<\\alpha<0}$."
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$G(x)=-\\dfrac12\\,e^{-x^{2}}$"
+                  ]
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "f2.1": {
+              "choix": [
+                "\\frac12",
+                "-2"
+              ],
+              "erreurs": {
+                "\\frac12": "$\\frac12\\times(-2x)=-x$ : le signe ne convient pas.",
+                "-2": "$-2\\times(-2x)=4x$, pas $x$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} la \\mot{primitive}{primitive} $H$ de $h(x)=e^{2x-1}$ sur $\\mathbb{R}$ qui vérifie $H\\left(\\frac12\\right)=1{.}$"
+          ],
+          "but": "الشرط يحدد الثابتة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Une primitive de $e^{2x-1}$ est $\\dfrac12\\,e^{2x-1}$, donc $H(x)=\\dfrac12\\,e^{2x-1}+c$ avec $c\\in\\mathbb{R}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On écrit la condition : $H\\left(\\frac12\\right)=\\dfrac12\\,e^{0}+c=\\dfrac12+c=1$, donc $c=\\blank[f3.1]{\\frac12}{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$H(x)=\\dfrac12\\,e^{2x-1}+\\dfrac12$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "f3.1": {
+              "choix": [
+                "1",
+                "0"
+              ],
+              "erreurs": {
+                "1": "$\\frac12+c=1$ donne $c=\\frac12$.",
+                "0": "$e^{0}=1$ : $H\\left(\\frac12\\right)=\\frac12+c$."
+              },
+              "taille": "xs"
+            }
+          }
         }
       ]
     },
     {
       "id": "g",
-      "title": "Comment exploiter tangente, convexité et point d'inflexion ?",
-      "court": "Exploiter tangente, convexité et point…",
+      "court": "Étude complète",
+      "title": "Comment mener l’étude complète d’une fonction avec $e^{x}$ ?",
+      "titleAr": "كيف ننجز دراسة كاملة لدالة تتضمن $e^{x}$؟",
+      "depart": "Limites, dérivée, signe : tous les outils sont prêts.",
+      "objectif": "Suivre une même fonction, de ses asymptotes jusqu’à sa réciproque.",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "title": "Une fonction, tout un sujet",
+          "titleAr": "دالة واحدة لموضوع كامل",
           "body": [
-            "Après les variations, les examens ajoutent souvent une tangente ou une convexité. La dérivée donne la pente de la tangente, et la dérivée seconde donne le sens de la concavité."
+            "On suit la fonction $f(x)=x-1+\\dfrac{4}{e^{x}+2}$, définie sur $\\mathbb{R}{.}$ Chaque application ci-dessous traite une question, dans l’ordre d’un sujet d’examen.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "etude",
+              "alt": "Courbe de f, ses deux asymptotes obliques et son centre de symétrie I",
+              "caption": "Deux asymptotes obliques, et un centre de symétrie $I(\\ln2\\,;\\ln2){.}$"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Comment écrire une tangente et lire une inflexion ?",
+          "title": "Asymptote oblique",
+          "titleAr": "مقارب مائل",
           "body": [
-            "Si $f$ est dérivable en $a$, l'équation de la tangente à la courbe de $f$ au point d'abscisse $a$ est :",
+            "La droite $y=ax+b$ est asymptote à la courbe de $f$ en $+\\infty$ quand $\\displaystyle\\lim_{x\\to+\\infty}\\big(f(x)-(ax+b)\\big)=\\blank[eg.1]{0}{.}$",
+            "Le signe de $f(x)-(ax+b)$ donne la position de la courbe par rapport à la droite."
+          ],
+          "trous": {
+            "eg.1": {
+              "choix": [
+                "a",
+                "+\\infty"
+              ],
+              "erreurs": {
+                "a": "C’est $\\frac{f(x)}{x}$ qui tend vers $a$.",
+                "+\\infty": "La courbe et la droite se rapprochent : l’écart tend vers $0$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Bijection et réciproque",
+          "titleAr": "التقابل والدالة العكسية",
+          "body": [
+            "Si $f$ est continue et \\blank[eg.2]{strictement monotone} sur un intervalle $I$, elle réalise une bijection de $I$ sur $f(I){.}$",
+            "Si de plus $f$ est dérivable en $a$ avec $f^{\\prime}(a)\\neq0$, et si $b=f(a)$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{y=f'(a)(x-a)+f(a)}$"
+              "text": "$\\displaystyle\\left(f^{-1}\\right)^{\\prime}(b)=\\blank[eg.3]{\\dfrac{1}{f^{\\prime}(a)}}$"
+            }
+          ],
+          "trous": {
+            "eg.2": {
+              "choix": [
+                "dérivable",
+                "positive"
+              ],
+              "erreurs": {
+                "dérivable": "Une fonction dérivable peut monter puis descendre : il faut la stricte monotonie.",
+                "positive": "Le signe de $f$ ne dit rien de la bijection."
+              },
+              "taille": "md"
             },
-            "Si $f''$ change de signe en $a$, alors la courbe admet un \\textbf{point d'inflexion} d'abscisse $a$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Tangente en $x=\\ln2$",
-          "body": [
-            "Pour $f(x)=x-1+\\dfrac{4}{e^x+2}$, on a $f(\\ln2)=\\ln2$ et $f'(\\ln2)=\\dfrac12$. Donc la tangente au point d'abscisse $\\ln2$ est $y=\\dfrac12(x-\\ln2)+\\ln2$, soit $y=\\dfrac12x+\\dfrac{\\ln2}{2}$."
-          ]
+            "eg.3": {
+              "choix": [
+                "f^{\\prime}(b)",
+                "\\dfrac{1}{f^{\\prime}(b)}"
+              ],
+              "erreurs": {
+                "f^{\\prime}(b)": "On inverse la pente de $f$ au point $a$, antécédent de $b$.",
+                "\\dfrac{1}{f^{\\prime}(b)}": "La dérivée de $f$ se calcule en $a=f^{-1}(b)$, pas en $b$."
+              },
+              "taille": "md"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "Pour $f(x)=x-1+\\dfrac{4}{e^x+2}$, \\mot{admet1}{on admet que} $f''(x)=\\dfrac{4e^x(e^x-2)}{(e^x+2)^3}$. \\mot{determiner}{Déterminer} le \\textbf{point d'inflexion} et l'\\mot{equation}{équation} de la \\textbf{tangente} en ce point.",
+            "On considère $f(x)=x-1+\\dfrac{4}{e^{x}+2}$ sur $\\mathbb{R}{.}$",
             {
               "t": "ol",
               "items": [
-                "Déterminer l'abscisse du point d'inflexion.",
-                "Calculer l'équation de la tangente en cette abscisse."
+                "\\mot{montrer}{Montrer que} la droite $y=x-1$ est \\mot{asymptote}{asymptote} à la courbe en $+\\infty{.}$",
+                "Montrer que la droite $y=x+1$ est asymptote à la courbe en $-\\infty{.}$"
               ]
             }
           ],
+          "but": "احسب الفرق بين $f(x)$ ومعادلة المستقيم.",
           "etapes": [
             {
               "q": 1,
               "body": [
-                "Comme $4e^x>0$ et $(e^x+2)^3>0$, le signe de $f''(x)$ est celui de $e^x-2$. Or $e^x-2=0$ donne $x=\\blank[g1]{\\ln2}$. Donc la courbe admet un point d'inflexion d'abscisse $\\ln2$."
+                "On a $f(x)-(x-1)=\\dfrac{4}{e^{x}+2}$, et $\\displaystyle\\lim_{x\\to+\\infty}e^{x}=+\\infty$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\big(f(x)-(x-1)\\big)=\\blank[g1.1]{0}$"
+                }
               ]
             },
             {
               "q": 2,
               "body": [
-                "On calcule $f(\\ln2)=\\ln2$ et $f'(\\ln2)=\\blank[g2]{\\dfrac12}$. La tangente est donc :",
+                "On a $f(x)-(x+1)=\\dfrac{4}{e^{x}+2}-2$, et $\\displaystyle\\lim_{x\\to-\\infty}e^{x}=0$, donc $\\dfrac{4}{e^{x}+2}$ tend vers $\\blank[g1.2]{2}$ et l’écart tend vers $0{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y=x+1$ en $-\\infty$",
+                    "$y=x-1$ en $+\\infty$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La courbe reste entre ses deux asymptotes : $x-1<f(x)<x+1{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "g1.1": {
+              "choix": [
+                "4",
+                "+\\infty"
+              ],
+              "erreurs": {
+                "4": "Le dénominateur $e^{x}+2$ grandit sans limite.",
+                "+\\infty": "Un nombre fixe divisé par un très grand nombre tend vers $0$."
+              },
+              "taille": "xs"
+            },
+            "g1.2": {
+              "choix": [
+                "4",
+                "0"
+              ],
+              "erreurs": {
+                "4": "$e^{x}$ tend vers $0$ : le dénominateur tend vers $2$.",
+                "0": "Le dénominateur tend vers $2$, pas vers l’infini."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} $f^{\\prime}(x)=\\dfrac{e^{2x}+4}{\\left(e^{x}+2\\right)^{2}}$, puis \\mot{deduire}{en déduire} le sens de variation de $f{.}$"
+          ],
+          "but": "وحد المقامات، ثم ادرس إشارة البسط.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La dérivée de $\\dfrac{4}{e^{x}+2}$ est $-\\dfrac{4e^{x}}{\\left(e^{x}+2\\right)^{2}}$, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "1-\\dfrac{4e^{x}}{\\left(e^{x}+2\\right)^{2}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{e^{2x}+4e^{x}+4-4e^{x}}{\\left(e^{x}+2\\right)^{2}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\blank[g2.1]{e^{2x}+4}}{\\left(e^{x}+2\\right)^{2}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Le numérateur et le dénominateur sont strictement positifs.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est strictement croissante sur $\\mathbb{R}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "g2.1": {
+              "choix": [
+                "e^{2x}-4",
+                "e^{2x}+8e^{x}+4"
+              ],
+              "erreurs": {
+                "e^{2x}-4": "$\\left(e^{x}+2\\right)^{2}=e^{2x}+4e^{x}+4$ : le $+4$ reste.",
+                "e^{2x}+8e^{x}+4": "Le terme $4e^{x}$ se retranche."
+              },
+              "taille": "md"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} l’\\mot{equation}{équation} $f(x)=0$ admet une \\mot{unique}{unique} solution $\\alpha$, et que $-1<\\alpha<0{.}$"
+          ],
+          "but": "مبرهنة القيم الوسيطية مع رتابة قطعية.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$f$ est continue et strictement croissante sur $\\mathbb{R}$, avec $\\displaystyle\\lim_{x\\to-\\infty}f(x)=-\\infty$ et $\\displaystyle\\lim_{x\\to+\\infty}f(x)=+\\infty{.}$ Elle réalise une bijection de $\\mathbb{R}$ sur $\\blank[g3.1]{\\mathbb{R}}$ : le nombre $0$ a un seul antécédent $\\alpha{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On calcule $f(-1)=-2+\\dfrac{4}{e^{-1}+2}\\approx-0{,}31$ et $f(0)=-1+\\dfrac43=\\blank[g3.2]{\\frac13}{.}$",
+                "Comme $f(-1)<0<f(0)$ et $f$ est croissante :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$-1<\\alpha<0$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "g3.1": {
+              "choix": [
+                "]0\\,;+\\infty[",
+                "[-1\\,;0]"
+              ],
+              "erreurs": {
+                "]0\\,;+\\infty[": "$f$ prend aussi des valeurs négatives : sa limite en $-\\infty$ est $-\\infty$.",
+                "[-1\\,;0]": "C’est l’intervalle où se trouve $\\alpha$, pas l’image de $f$."
+              },
+              "taille": "md"
+            },
+            "g3.2": {
+              "choix": [
+                "-1",
+                "3"
+              ],
+              "erreurs": {
+                "-1": "On ajoute $\\frac{4}{e^{0}+2}=\\frac43$.",
+                "3": "$-1+\\frac43=\\frac13$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On admet que $f^{\\prime\\prime}(x)=\\dfrac{4e^{x}\\left(e^{x}-2\\right)}{\\left(e^{x}+2\\right)^{3}}{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} la courbe admet un point d’\\mot{inflexion}{inflexion} $I{.}$",
+                "\\mot{determiner}{Déterminer} une équation de la \\mot{tangente}{tangente} en $I{.}$"
+              ]
+            }
+          ],
+          "but": "أين تنعدم المشتقة الثانية وتغير إشارتها؟",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$f^{\\prime\\prime}(x)$ a le signe de $e^{x}-2$, qui s’annule en changeant de signe en $x=\\blank[g4.1]{\\ln2}{.}$ De plus $f(\\ln2)=\\ln2-1+\\dfrac44=\\ln2$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$I(\\ln2\\,;\\ln2)$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On calcule $f^{\\prime}(\\ln2)=\\dfrac{4+4}{(2+2)^{2}}=\\blank[g4.2]{\\frac12}$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -837,234 +2302,455 @@
                       "",
                       "",
                       "=",
-                      "\\boxed{\\dfrac12x+\\dfrac{\\ln2}{2}}."
+                      "\\dfrac12\\,x+\\dfrac{\\ln2}{2}"
                     ]
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "g4.1": {
+              "choix": [
+                "2",
+                "e^{2}"
+              ],
+              "erreurs": {
+                "2": "$e^{x}=2$ donne $x=\\ln2$.",
+                "e^{2}": "On applique $\\ln$ : $x=\\ln2$."
+              },
+              "taille": "xs"
+            },
+            "g4.2": {
+              "choix": [
+                "2",
+                "\\frac14"
+              ],
+              "erreurs": {
+                "2": "$\\frac{8}{16}=\\frac12$.",
+                "\\frac14": "Au numérateur, $e^{2\\ln2}+4=4+4=8$."
+              },
+              "taille": "xs"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=-x+\\dfrac52-\\dfrac12e^{x-2}(e^{x-2}-4)$. \\mot{etudier}{Étudier} une \\textbf{asymptote}, la \\textbf{position relative} et les \\textbf{variations}.",
+            "\\mot{montrer}{Montrer que} le point $I(\\ln2\\,;\\ln2)$ est un \\mot{centre}{centre de symétrie} de la courbe de $f{.}$"
+          ],
+          "but": "تحقق من أن $f(2a-x)+f(x)=2b$.",
+          "etapes": [
             {
-              "t": "ol",
-              "items": [
-                "\\mot{montrer}{Montrer que} $\\Delta:y=-x+\\dfrac52$ est \\mot{asymptote}{asymptote} au voisinage de $-\\infty$.",
-                "Résoudre $e^{x-2}-4=0$ et étudier la position relative de la courbe et de $\\Delta$.",
-                "Montrer que $f'(x)=-(e^{x-2}-1)^2$, puis déduire les variations de $f$."
+              "q": 0,
+              "body": [
+                "Il suffit de vérifier $f(2\\ln2-x)+f(x)=2\\ln2$ pour tout réel $x{.}$ Comme $e^{2\\ln2-x}=\\blank[g5.1]{4e^{-x}}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(2\\ln2-x)",
+                      "=",
+                      "2\\ln2-x-1+\\dfrac{4}{4e^{-x}+2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2\\ln2-x-1+\\dfrac{2e^{x}}{e^{x}+2}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On ajoute $f(x)$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(2\\ln2-x)+f(x)",
+                      "=",
+                      "2\\ln2-2+\\dfrac{2e^{x}+4}{e^{x}+2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[g5.2]{2\\ln2}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Centre $\\Omega(a\\,;b)$ : on vérifie $f(2a-x)+f(x)=2b{.}$"
+                }
               ]
             }
           ],
+          "trous": {
+            "g5.1": {
+              "choix": [
+                "2-e^{x}",
+                "\\frac{e^{-x}}{4}"
+              ],
+              "erreurs": {
+                "2-e^{x}": "Une exponentielle change une différence en quotient : $\\frac{e^{2\\ln2}}{e^{x}}$.",
+                "\\frac{e^{-x}}{4}": "$e^{2\\ln2}=4$ est au numérateur."
+              },
+              "taille": "md"
+            },
+            "g5.2": {
+              "choix": [
+                "2",
+                "\\ln2"
+              ],
+              "erreurs": {
+                "2": "$\\frac{2e^{x}+4}{e^{x}+2}=2$, qui compense le $-2$.",
+                "\\ln2": "La somme vaut $2b=2\\ln2$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On note $f^{-1}$ la fonction réciproque de $f{.}$ \\mot{calculer}{Calculer} $\\left(f^{-1}\\right)^{\\prime}(\\ln2){.}$"
+          ],
+          "but": "مشتقة الدالة العكسية في نقطة.",
           "etapes": [
             {
-              "q": 1,
+              "q": 0,
               "body": [
-                "On calcule $f(x)-\\left(-x+\\dfrac52\\right)=-\\dfrac12e^{x-2}(e^{x-2}-4)$. Quand $x$ tend vers $-\\infty$, $e^{x-2}$ tend vers $0$, donc la différence tend vers $\\blank[g3]{0}$."
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                "L'équation $e^{x-2}-4=0$ donne $x=2+\\ln4$. Comme $e^{x-2}>0$, le signe de $f(x)-\\left(-x+\\dfrac52\\right)$ est l'opposé de celui de $e^{x-2}-4$. La courbe est donc au-dessus de $\\Delta$ sur $]-\\infty\\,;2+\\ln4]$ et en dessous sur $[2+\\ln4\\,;+\\infty[$."
-              ]
-            },
-            {
-              "q": 3,
-              "body": [
-                "En développant, $f(x)=-x+\\dfrac52-\\dfrac12e^{2x-4}+2e^{x-2}$. Donc $f'(x)=-1-e^{2x-4}+2e^{x-2}=\\blank[g4]{-(e^{x-2}-1)^2}$. Ainsi $f'(x)\\leq0$ et $\\boxed{f\\ ext{est décroissante sur }\\mathbb{R}}$."
+                "On sait que $f(\\ln2)=\\ln2$, donc $f^{-1}(\\ln2)=\\blank[g6.1]{\\ln2}$, et $f^{\\prime}(\\ln2)=\\dfrac12\\neq0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\left(f^{-1}\\right)^{\\prime}(\\ln2)",
+                      "=",
+                      "\\dfrac{1}{f^{\\prime}(\\ln2)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[g6.2]{2}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le centre de symétrie $I$ est sur la droite $y=x$ : il est son propre symétrique."
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "g6.1": {
+              "choix": [
+                "0",
+                "\\frac12"
+              ],
+              "erreurs": {
+                "0": "$f(\\ln2)=\\ln2$ : $\\ln2$ est son propre antécédent.",
+                "\\frac12": "$\\frac12$ est la pente, pas l’antécédent."
+              },
+              "taille": "xs"
+            },
+            "g6.2": {
+              "choix": [
+                "\\frac12",
+                "\\ln2"
+              ],
+              "erreurs": {
+                "\\frac12": "On prend l’inverse de la pente : $\\frac{1}{1/2}=2$.",
+                "\\ln2": "La dérivée de $f^{-1}$ est l’inverse de $f^{\\prime}(\\ln2)=\\frac12$."
+              },
+              "taille": "xs"
+            }
+          }
         }
       ]
     },
     {
       "id": "h",
-      "title": "Comment utiliser une fonction réciproque après une étude de variations ?",
-      "court": "Utiliser une fonction réciproque après une…",
+      "court": "Base a",
+      "title": "Comment utiliser l’exponentielle de base $a$ ?",
+      "titleAr": "كيف نستعمل الدالة الأسية للأساس $a$؟",
+      "depart": "Pour $a>0$ et $n$ entier, $\\ln\\left(a^{n}\\right)=n\\ln a{.}$",
+      "objectif": "Écrire $a^{x}$ avec $e$, puis le dériver et comparer.",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Une fonction réciproque apparaît naturellement lorsqu'une fonction est continue et strictement monotone. Dans un exercice, cette question vient souvent après le tableau de variations."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand une fonction admet-elle une réciproque ?",
-          "body": [
-            "Si $f$ est continue et strictement monotone sur un intervalle $I$, alors $f$ réalise une bijection de $I$ vers $J=f(I)$. Elle admet donc une fonction réciproque $f^{-1}:J\\to I$.",
-            "Si $f$ est dérivable en $a\\in I$ et si $f'(a)\\neq0$, alors :",
+            "Soit $a>0{.}$ La fonction exponentielle de base $a$ est définie sur $\\mathbb{R}$ par :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{(f^{-1})'(f(a))=\\dfrac{1}{f'(a)}}$"
+              "text": "$\\displaystyle a^{x}=e^{\\blank[eh.1]{x\\ln a}}$"
+            },
+            "Elle garde les règles des puissances, et $\\ln\\left(a^{x}\\right)=x\\ln a{.}$",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "base",
+              "alt": "Courbe de x ↦ a^x pour une base a réglable, et courbe de e^x",
+              "caption": "Le signe de $\\ln a$ décide : la courbe monte si $a>1$, elle descend si $0<a<1{.}$"
             }
-          ]
+          ],
+          "trous": {
+            "eh.1": {
+              "choix": [
+                "a\\ln x",
+                "\\ln(ax)"
+              ],
+              "erreurs": {
+                "a\\ln x": "Le logarithme porte sur la base $a$, et $x$ est en facteur.",
+                "\\ln(ax)": "$\\ln\\left(a^{x}\\right)=x\\ln a$, pas $\\ln(ax)$."
+              },
+              "taille": "sm"
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Dérivée d'une réciproque en une valeur",
+          "title": "Dérivée et sens de variation",
+          "titleAr": "المشتقة ومنحى التغيرات",
           "body": [
-            "Si $f$ est continue, strictement croissante sur $\\mathbb{R}$, si $f(a)=b$ et si $f'(a)=4$, alors $f^{-1}$ est définie sur $\\mathbb{R}$ et $(f^{-1})'(b)=\\dfrac14$."
-          ]
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\left(a^{x}\\right)^{\\prime}=\\blank[eh.2]{(\\ln a)\\,a^{x}}$"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "si $a>1$",
+                  "text": "$x\\mapsto a^{x}$ est strictement croissante"
+                },
+                {
+                  "label": "si $0<a<1$",
+                  "text": "$x\\mapsto a^{x}$ est strictement \\blank[eh.3]{décroissante}"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "eh.2": {
+              "choix": [
+                "x\\,a^{x-1}",
+                "a^{x}"
+              ],
+              "erreurs": {
+                "x\\,a^{x-1}": "Ici la variable est l’exposant : ce n’est pas $x^{n}$.",
+                "a^{x}": "Seule la base $e$ donne une fonction égale à sa dérivée."
+              },
+              "taille": "md"
+            },
+            "eh.3": {
+              "choix": [
+                "croissante"
+              ],
+              "erreurs": {
+                "croissante": "Pour $0<a<1$, $\\ln a<0$ : la dérivée est négative."
+              },
+              "taille": "md"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Comparer selon la base",
+          "titleAr": "المقارنة حسب الأساس",
+          "body": [
+            "Pour $a>1$ : $a^{x}<a^{y}\\iff x<y{.}$",
+            "Pour $0<a<1$, l’ordre \\blank[eh.4]{s’inverse} : $a^{x}<a^{y}\\iff x>y{.}$"
+          ],
+          "trous": {
+            "eh.4": {
+              "choix": [
+                "se conserve"
+              ],
+              "erreurs": {
+                "se conserve": "$x\\mapsto a^{x}$ est décroissante : elle renverse l’ordre."
+              },
+              "taille": "md"
+            }
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f$ \\mot{continue}{continue} et \\mot{croissante}{strictement croissante} sur $\\mathbb{R}$, avec $\\lim_{x\\to-\\infty}f(x)=-\\infty$, $\\lim_{x\\to+\\infty}f(x)=+\\infty$, $f(a)=b$ et $f'(a)=4$. \\mot{determiner}{Déterminer} le \\textbf{domaine de $f^{-1}$} et calculer $(f^{-1})'(b)$.",
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ l’\\mot{equation}{équation} $2^{x}=5{.}$"
+          ],
+          "but": "اكتب $2^{x}$ بدلالة $e$، ثم طبق $\\ln$.",
+          "etapes": [
             {
-              "t": "ol",
-              "items": [
-                "Déterminer l'intervalle de définition de $f^{-1}$.",
-                "Calculer $(f^{-1})'(b)$."
+              "q": 0,
+              "body": [
+                "On écrit $2^{x}=e^{x\\ln2}$, puis on applique $\\ln$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2^{x}=5",
+                      "\\iff",
+                      "x\\ln2=\\blank[h1.1]{\\ln5}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac{\\ln5}{\\ln2}$"
+                  ]
+                }
               ]
             }
           ],
+          "trous": {
+            "h1.1": {
+              "choix": [
+                "5",
+                "e^{5}"
+              ],
+              "erreurs": {
+                "5": "On applique $\\ln$ aux deux membres : $\\ln5$.",
+                "e^{5}": "Le logarithme de $5$, pas son exponentielle."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$4^{x}=8$",
+                "$\\left(\\dfrac13\\right)^{x}\\leq9$"
+              ]
+            }
+          ],
+          "but": "اكتب الطرفين بنفس الأساس.",
           "etapes": [
             {
               "q": 1,
               "body": [
-                "Comme $f$ est continue, strictement croissante, et ses limites sont $-\\infty$ et $+\\infty$, son image est $\\mathbb{R}$. Donc $f^{-1}$ est définie sur $\\blank[h1]{\\mathbb{R}}$."
+                "On a $4^{x}=2^{2x}$ et $8=2^{3}$, donc $2x=\\blank[h2.1]{3}{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac32$"
+                  ]
+                }
               ]
             },
             {
               "q": 2,
               "body": [
-                "Comme $b=f(a)$ et $f'(a)=4\\neq0$, on applique la formule :",
+                "On a $\\left(\\dfrac13\\right)^{x}=3^{-x}$ et $9=3^{2}{.}$ La base $3$ est supérieure à $1$ : l’ordre se conserve, donc $-x\\leq2{.}$",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "(f^{-1})'(b)",
-                      "=",
-                      "\\dfrac{1}{f'(a)}=\\boxed{\\dfrac14}."
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$S=[\\blank[h2.2]{-2}\\,;+\\infty[$"
                   ]
                 }
               ]
             }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "i",
-      "title": "Comment définir et étudier les fonctions $a^x$ ?",
-      "court": "Définir et étudier les fonctions $a^x$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Après $e^x$, on peut donner un sens rigoureux à $a^x$ pour toute base positive $a$. La définition passe par le \\terme{logarithme-neperien}{logarithme népérien}."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce que l'exponentielle de base $a$ ?",
-          "body": [
-            "Soit $a>0$. La \\textbf{fonction exponentielle de base $a$} est définie sur $\\mathbb{R}$ par :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{a^x=e^{x\\ln a}}$"
+          ],
+          "trous": {
+            "h2.1": {
+              "choix": [
+                "2",
+                "4"
+              ],
+              "erreurs": {
+                "2": "$8=2^{3}$ : l’exposant est $3$.",
+                "4": "On compare les exposants de $2$ : $2x$ et $3$."
+              },
+              "taille": "xs"
             },
-            "On note aussi $\\exp_a(x)=a^x$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment dériver et étudier $a^x$ ?",
-          "body": [
-            "Pour $a>0$, la fonction $x\\mapsto a^x$ est dérivable sur $\\mathbb{R}$ et :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{(a^x)'=(\\ln a)a^x}$"
-            },
-            "Le signe de $\\ln a$ donne les variations :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{c|c|c}\\text{Condition sur }a&\\text{Signe de }\\ln a&\\text{Variation de }a^x\\\\ \\hline a>1&\\ln a>0&\\text{strictement croissante}\\\\ 0<a<1&\\ln a<0&\\text{strictement décroissante}\\end{array}$"
+            "h2.2": {
+              "choix": [
+                "2",
+                "\\frac12"
+              ],
+              "erreurs": {
+                "2": "$-x\\leq2$ donne $x\\geq-2$.",
+                "\\frac12": "On compare les exposants, sans diviser."
+              },
+              "taille": "xs"
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Résolution de $2^x=5$",
-          "body": [
-            "On écrit $2^x=e^{x\\ln2}$. L'équation $2^x=5$ devient $e^{x\\ln2}=5$. En appliquant $\\ln$, on obtient $x\\ln2=\\ln5$, donc $x=\\dfrac{\\ln5}{\\ln2}$."
-          ]
+          }
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ les équations et inéquations avec \\textbf{base $a$} suivantes : $4^x=8$ et $\\left(\\dfrac13\\right)^x\\leq9$."
+            "\\mot{etudiervar}{Étudier les variations} de $g(x)=5^{x}-2x$ sur $\\mathbb{R}{.}$"
           ],
+          "but": "متى تنعدم المشتقة؟",
           "etapes": [
             {
               "q": 0,
               "body": [
+                "On dérive avec $\\left(5^{x}\\right)^{\\prime}=(\\ln5)\\,5^{x}$ :",
                 {
-                  "t": "ul",
-                  "items": [
-                    "Pour $4^x=8$, on écrit $4=2^2$ et $8=2^3$. Ainsi $2^{2x}=2^3$, donc $2x=\\blank[i1]{3}$ et $\\boxed{x=\\dfrac32}$.",
-                    "Pour $\\left(\\dfrac13\\right)^x\\leq9$, on écrit $3^{-x}\\leq3^2$. Comme $3>1$, on compare les exposants : $-x\\leq2$, donc $\\boxed{x\\geq-2}$."
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g^{\\prime}(x)",
+                      "=",
+                      "(\\ln5)\\,5^{x}-\\blank[h3.1]{2}"
+                    ]
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{etudier}{Étudier} les \\textbf{variations} de $g(x)=5^x-2x$ sur $\\mathbb{R}$."
-          ],
-          "etapes": [
+            },
             {
               "q": 0,
               "body": [
-                "\\textbf{D'abord}, on dérive :",
+                "La fonction $g^{\\prime}$ est strictement croissante et s’annule une seule fois, en $x_0=\\dfrac{\\ln\\left(\\frac{2}{\\ln5}\\right)}{\\ln5}\\approx0{,}135{.}$",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "g'(x)",
-                      "=",
-                      "(\\ln5)5^x-\\blank[i2]{2}."
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$g$ est décroissante sur $]-\\infty\\,;x_0]$ et croissante sur $[x_0\\,;+\\infty[$"
                   ]
                 },
-                "\\textbf{Ensuite}, on résout $g'(x)=0$ :",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "5^x",
-                      "=",
-                      "\\dfrac{2}{\\ln5}"
-                    ],
-                    [
-                      "",
-                      "x",
-                      "=",
-                      "\\blank[i3]{\\dfrac{\\ln\\left(\\frac{2}{\\ln5}\\right)}{\\ln5}}."
-                    ]
-                  ]
-                },
-                "\\textbf{Puis}, comme $x\\mapsto(\\ln5)5^x-2$ est croissante, $g'$ change de signe une seule fois. \\textbf{Ainsi}, $g$ est décroissante puis croissante, avec un minimum à l'abscisse $\\boxed{\\dfrac{\\ln\\left(\\frac{2}{\\ln5}\\right)}{\\ln5}}$."
+                  "t": "reflexe",
+                  "text": "$a^{x}=e^{x\\ln a}$ : on dérive comme $e^{u}$, avec $u=x\\ln a{.}$"
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "h3.1": {
+              "choix": [
+                "2x",
+                "0"
+              ],
+              "erreurs": {
+                "2x": "La dérivée de $2x$ est $2$.",
+                "0": "Le terme $-2x$ se dérive en $-2$."
+              },
+              "taille": "xs"
+            }
+          }
         }
       ]
     }
-  ],
-  "origine": "data/2eme-bac-sc-ex/exponentielles/revisions/fiche_exponentielles_cours.json"
+  ]
 }
