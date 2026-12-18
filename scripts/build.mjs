@@ -32,6 +32,17 @@ await esbuild.build({
   outfile: 'assets/min/host.min.js',
 });
 
+// JSXGraph : la version écrite dans l'URL (views/express.rs) doit être celle de vendor/jsxgraph,
+// sinon un navigateur pourrait garder un ancien fichier (/vendor/ est servi « immutable »).
+{
+  const src = 'engines/rust/mathix_frontend/src/views/express.rs';
+  if (fs.existsSync(src)) {
+    const v = /const JSXGRAPH_V: &str = "([^"]+)"/.exec(fs.readFileSync(src, 'utf8'))?.[1];
+    const head = fs.readFileSync('vendor/jsxgraph/jsxgraphcore.js', 'utf8').slice(0, 600);
+    if (!v || !head.includes('JSXGraph ' + v)) throw new Error(`JSXGRAPH_V (${v}) ne correspond pas à vendor/jsxgraph`);
+  }
+}
+
 // Révision express des pages statiques /fiches/ : le runtime express seul, sans moteur
 await esbuild.build({
   entryPoints: ['assets/js/express/static.js'],

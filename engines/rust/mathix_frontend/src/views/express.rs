@@ -14,6 +14,10 @@ use serde_json::{json, Map, Value};
 use crate::html::{esc, esc_attr};
 use crate::math_html::{french_spacing, resolve_media_src, sanitize_css_len, tex_slot, try_render_tkztab};
 
+/// Version de vendor/jsxgraph : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
+/// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
+const JSXGRAPH_V: &str = "1.14.4";
+
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
     pub class_id: &'a str,
@@ -662,7 +666,7 @@ fn data_json(doc: &Value, page: &ExpressPage, sh: &str) -> String {
         "lex": lex,
         "mots": doc.get("consignes").cloned().unwrap_or_else(|| json!({})),
         "consignes": format!("{}public/data/consignes.json", page.root_prefix),
-        "jxg": format!("{}vendor/jsxgraph/jsxgraphcore.js", page.root_prefix),
+        "jxg": format!("{}vendor/jsxgraph/jsxgraphcore.js?v={JSXGRAPH_V}", page.root_prefix),
         "revealed": revealed,
         "preview": page.preview,
     });
