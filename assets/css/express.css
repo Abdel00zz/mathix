@@ -37,17 +37,32 @@
 #xp .une{padding:88px 0 40px;text-align:center}
 #xp .une h1{font:400 76px/1.05 var(--lire);letter-spacing:-.03em;text-wrap:balance}
 #xp .une .sous{margin-top:14px;font-style:italic;font-size:24px;color:var(--doux)}
-#xp .intro{margin:56px 0 0}
 #xp .intro p+p{margin-top:1.3em}
-#xp .gauss{display:flex;align-items:center;gap:16px;margin:56px 0 0;text-align:left;font:500 15px/1.4 var(--ui)}
-#xp .gauss img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 20%;filter:grayscale(1)}
-#xp .gauss small{display:block;font-size:14px;font-weight:400;color:var(--doux)}
-#xp .gauss:hover{color:var(--bleu)}
-#xp blockquote{margin-top:24px;font-style:italic;font-size:24px;line-height:1.5}
+/* accueil : le savant à côté du texte qui le présente */
+#xp .savant{display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:0 56px;align-items:start;margin:72px 0 0}
+#xp .savant .gauss{grid-column:2;grid-row:1}
+#xp .savant .intro{grid-column:1;grid-row:1}
+#xp .savant.sans-portrait{display:block}
+#xp .savant.seul{grid-template-columns:1fr;justify-items:center}
+#xp .savant.seul .gauss{grid-column:1}
+#xp .intro{align-self:center}
+#xp .gauss{display:flex;flex-direction:column;align-items:center;gap:18px;margin:0;text-align:center}
+#xp .cliche{position:relative;display:block;width:208px;aspect-ratio:4/5;border-radius:104px 104px 18px 18px;overflow:hidden;background:#F4F0E6;box-shadow:0 22px 44px -22px rgba(20,22,40,.42),0 0 0 1px rgba(20,22,28,.05)}
+#xp .cliche::after{content:"";position:absolute;inset:9px;border-radius:95px 95px 11px 11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);pointer-events:none}
+#xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1) contrast(1.06);transition:filter .7s,transform 1s cubic-bezier(.2,.7,.2,1)}
+#xp button.gauss:hover .cliche img,#xp button.gauss[aria-expanded="true"] .cliche img{filter:grayscale(.15);transform:scale(1.035)}
+#xp .initiale{display:grid;place-items:center;height:100%;font:400 104px/1 var(--lire);color:#B8AD95}
+#xp .gauss .nom{display:block;font:400 23px/1.2 var(--lire);letter-spacing:-.012em;color:var(--noir)}
+#xp .gauss small{display:block;margin-top:5px;font:500 13.5px/1.4 var(--ui);letter-spacing:.03em;color:var(--doux);font-variant-numeric:tabular-nums}
+#xp .cite-ind{margin-top:-4px;padding:2px 13px 3px;border-radius:999px;background:var(--bleu-p);color:var(--bleu);font:500 13px/1.5 var(--ui);transition:background .2s,color .2s}
+#xp button.gauss:hover .cite-ind,#xp .gauss[aria-expanded="true"] .cite-ind{background:var(--bleu);color:#fff}
+#xp .savant+blockquote{margin:36px 264px 0 0;color:#2C3040;animation:xp-monte .5s ease-out}
+#xp blockquote{margin-top:24px;font-style:italic;font-size:23px;line-height:1.5;text-wrap:pretty}
 #xp .partie{margin:136px 0 0;font:400 34px/1.25 var(--lire);letter-spacing:-.015em}
 #xp .plan{list-style:none;margin-top:28px}
-#xp .plan button{width:100%;text-align:left;display:grid;grid-template-columns:56px 1fr auto;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--fil);transition:color .2s}
-#xp .plan li:last-child button{border:0}
+#xp .plan li+li{margin-top:2px}
+#xp .plan button{width:calc(100% + 32px);margin:0 -16px;text-align:left;display:grid;grid-template-columns:56px 1fr auto;align-items:baseline;padding:12px 16px;border-radius:12px;transition:color .2s,background .2s}
+#xp .plan button:hover{background:#F8F7F4}
 #xp .plan b{font-weight:500;font-size:26px}
 #xp .plan i{font-style:normal;color:var(--bleu)}
 #xp .plan small{font:500 13.5px var(--ui);color:var(--doux);font-variant-numeric:tabular-nums}
@@ -113,7 +128,7 @@
 #xp .idee ol>li,#xp .app .enonce ol>li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;align-items:first baseline;padding:0}
 #xp .idee ol>li::before,#xp .app .enonce ol>li::before{content:counter(n) ".";text-align:right;font:400 1.16em/1 var(--cm);color:var(--bleu)}
 #xp .app .enonce ol>li{grid-template-columns:30px minmax(0,1fr);column-gap:14px}
-#xp .cadre{margin-top:136px;padding:40px 44px 42px;border:1.5px solid var(--bleu);border-radius:6px}
+#xp .cadre{margin-top:136px;padding:40px 44px 42px;border:1.5px solid var(--bleu);border-radius:14px}
 #xp .cadre ul{margin-top:20px}
 #xp .terme{border-bottom:1px solid #B9C1EE;cursor:help}
 #xp .terme:hover{color:var(--bleu)}
@@ -160,7 +175,7 @@
 #xp .def .ar{font:400 20px/1.8 var(--arabe)}
 #xp .def h4 .ar{font-size:21px;white-space:nowrap}
 #xp .def p{margin-top:8px}
-#xp .tab{margin-top:40px;border:1.5px solid var(--noir);border-radius:6px;overflow:hidden}
+#xp .tab{margin-top:40px;border:1.5px solid var(--noir);border-radius:8px;overflow:hidden}
 #xp .tab table{width:100%;border-collapse:collapse;table-layout:fixed}
 #xp .tab th,#xp .tab td{padding:20px 16px;text-align:center;vertical-align:middle;font-weight:400;line-height:1.6}
 #xp .tab thead th{padding:13px 16px;border-bottom:1.5px solid var(--noir);font:500 14.5px/1.4 var(--ui)}
@@ -265,7 +280,7 @@
 #xp .suiv:hover .ic{transform:translateX(2px)}
 #xp .prec:hover .ic{transform:translateX(-2px)}
 #xp .pt:disabled{opacity:.28;pointer-events:none}
-#xp .solution{margin:28px -12px -10px;padding:26px 36px 22px;background:#fff;border-radius:10px;box-shadow:0 0 0 1px #ECE9E1;animation:xp-monte .5s ease-out}
+#xp .solution{margin:28px -12px -10px;padding:26px 36px 22px;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #ECE9E1;animation:xp-monte .5s ease-out}
 #xp .sol-t{display:flex;justify-content:space-between;align-items:center}
 #xp .sol-t .etiq{padding:1px 15px 3px;border-radius:6px;background:var(--bleu-p);color:var(--bleu);font:700 22px/1.35 'Caveat',cursive}
 #xp .sol-t .badge{background:#F4F0E6}
@@ -339,9 +354,9 @@
 #xp .txt{background:linear-gradient(#9B9A97,#9B9A97) no-repeat 0 54%/0 1px;transition:background-size .45s,color .3s}
 #xp .bilan input:checked~.txt{color:#86857F;background-size:100% 1px}
 @keyframes xp-pop{from{opacity:0;transform:scale(.7)}}
-#xp .suite{display:flex;justify-content:space-between;gap:24px;margin-top:112px;padding-top:20px;border-top:1px solid var(--fil)}
-#xp .suite button{text-align:left;display:flex;align-items:center;gap:10px;padding:6px 10px;margin:0 -10px;border-radius:7px;font:500 15px/1.5 var(--ui);color:var(--doux);transition:background .15s,color .15s}
-#xp .suite button:hover{background:#F1F1EF;color:var(--noir)}
+#xp .suite{display:flex;justify-content:space-between;gap:16px;margin-top:112px}
+#xp .suite button{text-align:left;display:flex;align-items:center;gap:10px;padding:12px 18px;margin:0;border-radius:12px;background:#F8F7F4;font:500 15px/1.5 var(--ui);color:var(--doux);transition:background .15s,color .15s}
+#xp .suite button:hover{background:var(--bleu-p);color:var(--noir)}
 #xp .suite .ic{width:17px;height:17px;transition:transform .25s}
 #xp .suite .ap:hover .ic{transform:translateX(3px)}
 #xp .suite .av:hover .ic{transform:translateX(-3px)}
@@ -368,6 +383,13 @@
 #xp .une h1{font-size:52px}
 #xp .une .sous{font-size:21px}
 #xp .partie{margin-top:104px;font-size:30px}
+#xp .savant{grid-template-columns:1fr;justify-items:center;gap:32px;margin-top:48px}
+#xp .savant .gauss,#xp .savant .intro{grid-column:1;grid-row:auto}
+#xp .cliche{width:172px;border-radius:86px 86px 16px 16px}
+#xp .cliche::after{border-radius:77px 77px 9px 9px}
+#xp .intro{justify-self:stretch}
+#xp .savant+blockquote{margin-right:0;font-size:21px}
+#xp .suite button{padding:10px 14px}
 #xp .ouverture{grid-template-columns:1fr;gap:34px;padding-top:56px}
 #xp .lettre{font-size:164px;margin-left:-5px}
 #xp .ouverture h2{font-size:33px}
@@ -478,7 +500,7 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 }
 #xp .compte{font:400 15px/1 var(--cm)}
 #xp .idee ol>li::before{top:-2px}
-#xp .tvar{width:fit-content;max-width:100%;margin-left:auto!important;margin-right:auto;border:1.2px solid var(--noir);border-radius:6px;padding:0;font-size:17px}
+#xp .tvar{width:fit-content;max-width:100%;margin-left:auto!important;margin-right:auto;border:1.2px solid var(--noir);border-radius:8px;padding:0;font-size:17px}
 #xp .tl{display:grid;grid-template-columns:74px 68px 76px 74px 76px 68px;align-items:center;justify-items:center;min-height:44px}
 #xp .tl+.tl{border-top:1px solid #DADCE4}
 #xp .tl>b{font-weight:400;align-self:stretch;width:100%;display:grid;place-items:center;border-right:1px solid #DADCE4}
@@ -522,7 +544,6 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 #xp .xp-menu .outils button{display:inline-flex;align-items:center;gap:8px}
 #xp .xp-menu .outils .ic{width:17px;height:17px}
 #xp .rep .katex,#xp .choix .katex{font-size:1em}
-#xp .gauss img{background:var(--bleu-p)}
 /* figures : largeur, alignement et habillage réglés dans le Studio */
 #xp .fig--left .rang{justify-content:flex-start}
 #xp .fig--right .rang{justify-content:flex-end}

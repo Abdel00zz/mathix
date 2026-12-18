@@ -336,7 +336,7 @@ fn render_express_html_page(fiche: &GeneratedFiche, body: &str) -> String {
                 link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700&display=swap";
                 style { (PreEscaped(".static-xp #xp .pct{display:none}")) }
             }
-            body class="static-xp" data-v="revision" {
+            body class="static-xp" data-v="revision" data-has-sb="0" {
                 (PreEscaped(body))
                 script src="/vendor/katex/katex.min.js" defer {}
                 script src="/fiches/hydrate.js" defer {}

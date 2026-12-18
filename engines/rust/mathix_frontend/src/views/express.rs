@@ -726,32 +726,44 @@ fn accueil_html(doc: &Value, sections: &[Value], f: &Figs) -> String {
     if a["figure"].is_object() {
         out.push_str(&fig_box(&a["figure"], f, " heros"));
     }
-    if let Some(intro) = a["intro"].as_array().filter(|x| !x.is_empty()) {
-        out.push_str(r#"<div class="intro">"#);
-        for p in intro {
-            let _ = write!(out, "<p>{}</p>", mk(p.as_str().unwrap_or(""), &c));
+    // Introduction et portrait du savant côte à côte : le portrait accompagne
+    // le texte qui le présente, la citation s'ouvre sous l'ensemble.
+    let intro: Vec<&str> = a["intro"].as_array().map(|v| v.iter().filter_map(Value::as_str).filter(|t| !t.trim().is_empty()).collect()).unwrap_or_default();
+    let p = &a["portrait"];
+    let name = text_of(p, "name");
+    let q = text_of(p, "quote");
+    if !intro.is_empty() || !name.is_empty() {
+        let seul = if intro.is_empty() { " seul" } else if name.is_empty() { " sans-portrait" } else { "" };
+        let _ = write!(out, r#"<div class="savant{seul}">"#);
+        if !name.is_empty() {
+            let img = text_of(p, "src");
+            let img_html = if img.is_empty() {
+                format!(r#"<span class="initiale" aria-hidden="true">{}</span>"#, esc(&name.chars().next().map(String::from).unwrap_or_default()))
+            } else {
+                format!(
+                    r#"<img src="{}" alt="{}" loading="lazy" decoding="async">"#,
+                    esc_attr(&resolve_media_src(img, &f.chapter_dir(), f.page.root_prefix)),
+                    esc_attr(text_of(p, "alt"))
+                )
+            };
+            let caption = format!(r#"<span class="nom">{}<small>{}</small></span>"#, esc(name), esc(text_of(p, "dates")));
+            if q.is_empty() {
+                let _ = write!(out, r#"<figure class="gauss"><span class="cliche">{img_html}</span>{caption}</figure>"#);
+            } else {
+                let _ = write!(
+                    out,
+                    r#"<button type="button" class="gauss" aria-expanded="false" aria-controls="xp-quote"><span class="cliche">{img_html}</span>{caption}<span class="cite-ind">Citation</span></button>"#
+                );
+            }
+        }
+        if !intro.is_empty() {
+            out.push_str(r#"<div class="intro">"#);
+            for t in &intro {
+                let _ = write!(out, "<p>{}</p>", mk(t, &c));
+            }
+            out.push_str("</div>");
         }
         out.push_str("</div>");
-    }
-    let p = &a["portrait"];
-    if !text_of(p, "name").is_empty() {
-        let img = text_of(p, "src");
-        let img_html = if img.is_empty() {
-            String::new()
-        } else {
-            format!(
-                r#"<img src="{}" alt="{}" loading="lazy" decoding="async">"#,
-                esc_attr(&resolve_media_src(img, &f.chapter_dir(), f.page.root_prefix)),
-                esc_attr(text_of(p, "alt"))
-            )
-        };
-        let _ = write!(
-            out,
-            r#"<button type="button" class="gauss" aria-expanded="false" aria-controls="xp-quote">{img_html}<span>{}<small>{}</small></span></button>"#,
-            esc(text_of(p, "name")),
-            esc(text_of(p, "dates"))
-        );
-        let q = text_of(p, "quote");
         if !q.is_empty() {
             let _ = write!(out, r#"<blockquote id="xp-quote" hidden>{}</blockquote>"#, mk(q, &c));
         }

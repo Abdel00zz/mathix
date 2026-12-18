@@ -126,7 +126,8 @@ function monter(root) {
   const finies = new Set();
   function progres(nouveau) {
     for (const c of chaps) {
-      const k = c.dataset.k; if (!k) continue;
+      const k = c.dataset.k;
+      if (!k) { if (c.classList.contains('vue')) { ou.textContent = ''; barre.style.setProperty('--p', 0); } continue; }
       const t = trous.filter((b) => c.contains(b) && duCours(b)), n = t.filter((b) => resolus.has(nom(b))).length, tout = t.length > 0 && n === t.length;
       for (const e of $$(`[data-prog="${k}"]`, root)) e.textContent = n ? (tout ? 'terminé' : `${n} sur ${t.length}`) : '';
       if (c.classList.contains('vue')) {
