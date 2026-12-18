@@ -273,9 +273,9 @@ fn ordinal_html(text: &str) -> String {
     esc(text)
 }
 
-/// Étiquette de la classe, en tête de l'accueil (même pastille que « Se
-/// connecter ») : le niveau en encre, la filière en gris ; un clic ouvre les
-/// paramètres pour changer de classe.
+/// Étiquette de la classe, en tête de l'accueil : fil d'Ariane discret à la
+/// Notion (texte gris, sans fond) ; un clic ouvre les paramètres pour changer
+/// de classe.
 fn class_crumb(class_id: &str, title: &str, is_ar: bool) -> String {
     let (niv, fil) = class_crumb_parts(class_id, title, is_ar);
     let tip = if is_ar { "تغيير المستوى" } else { "Changer de classe" };

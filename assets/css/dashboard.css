@@ -36,9 +36,9 @@ body[data-v="learn"] {
   text-align: center;
 }
 /* Barre du haut : étiquette de la classe au début, actions à la fin ; en
-   arabe, l'ordre se retourne de lui-même. L'étiquette est la même pastille
-   que « Se connecter » (sable, filet, 38px, même voix et même corps) : le
-   niveau à l'encre, la filière en gris, ordinal en exposant (2ᵉ, 1ʳᵉ). */
+   arabe, l'ordre se retourne de lui-même. L'étiquette est un fil d'Ariane à
+   la Notion, au repos : texte gris et petit, sans fond ni contour ; un
+   voile léger au survol seulement. Ordinal en exposant (2ᵉ, 1ʳᵉ). */
 #dash .hero-top {
   container: hero-top / inline-size;
   display: flex;
@@ -50,28 +50,27 @@ body[data-v="learn"] {
 #dash .hero-kicker {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.5em;
+  gap: 0.4em;
   min-width: 0;
-  min-height: 38px;
   margin: 0;
-  padding: 9px 18px;
+  margin-inline-start: -6px;
+  padding: 3px 6px;
   border: 0;
-  border-radius: 99px;
-  background: var(--sable);
-  box-shadow: inset 0 0 0 1px var(--fil);
-  font: 500 max(11.5px, 14px * var(--dk, 1))/1.3 var(--sans);
+  border-radius: 5px;
+  background: transparent;
+  font: 500 max(11.5px, 13px * var(--dk, 1))/1.4 var(--sans);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--muted);
+  color: color-mix(in oklab, var(--muted) 82%, var(--bg));
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color 0.15s, color 0.15s;
 }
-#dash .hk-niv { flex: none; color: var(--ink); font-weight: 600; }
+#dash .hk-niv { flex: none; }
 #dash .hk-fil { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #dash .hk-court { display: none; }
 /* Barre étroite : la filière passe à sa forme courte plutôt que d'être tronquée. */
-@container hero-top (max-width: 470px) {
+@container hero-top (max-width: 400px) {
   #dash .hk-long { display: none; }
   #dash .hk-court { display: inline; }
 }
@@ -85,11 +84,10 @@ body[data-v="learn"] {
   vertical-align: baseline;
 }
 @media (hover: hover) {
-  #dash .hero-kicker:hover { background: var(--beige); color: var(--ink); }
+  #dash .hero-kicker:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--muted); }
 }
 #dash .hero-kicker:active { opacity: 0.7; }
-:root[dir="rtl"] #dash .hero-kicker { font-family: var(--arabic); font-size: max(11.5px, 15px * var(--dk, 1)); line-height: 1.2; }
-:root[dir="rtl"] #dash .hk-niv { font-weight: 700; }
+:root[dir="rtl"] #dash .hero-kicker { font-family: var(--arabic); font-size: max(11.5px, 14px * var(--dk, 1)); line-height: 1.3; }
 #dash .hero-actions {
   flex: none;
   display: flex;
@@ -747,7 +745,7 @@ body[data-v="learn"] {
   }
   #dash .hero-top { gap: 8px; }
   #dash .hero-kicker { flex: 0 1 auto; }
-  #dash :is(.hero-kicker, .hero-actions .google-auth-btn) { min-height: 36px; padding: 8px 14px; }
+  #dash .hero-actions .google-auth-btn { min-height: 36px; padding: 8px 14px; }
   #dash #hi { margin-top: 30px; font-size: max(11.5px, 40px * var(--dk, 1)); }
   #dash .tabs { width: 100%; margin-top: 34px; border-radius: 20px; }
   #dash .tabs > button {
