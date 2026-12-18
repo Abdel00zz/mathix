@@ -392,10 +392,91 @@ function monter(root) {
   /* ---------- sommaire ---------- */
   root.querySelector('[data-xp-menu]')?.addEventListener('click', () => menu.showModal());
   menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.ferme-d, [data-xp-go]')) menu.close(); });
-  root.querySelector('[data-xp-reset]')?.addEventListener('click', () => {
+  function toutEffacer() {
     for (const b of trous) if (resolus.has(nom(b))) { signaler(b, false); effacer(b); }
-    resolus.clear(); garder(); progres(); surTrou.forEach((f) => f()); menu.close();
-  });
+    resolus.clear(); garder(); progres(); surTrou.forEach((f) => f());
+  }
+
+  /* ---------- menu « … » : réglages de lecture et actions sur la fiche ---------- */
+  const opts = root.querySelector('#xp-options'), plus = root.querySelector('.barre .plus');
+  if (opts && plus) options(opts, plus);
+  function options(o, btn) {
+    const CLE = 'xp:prefs', Z = [85, 90, 100, 110, 120, 135];
+    let pr = {}; try { pr = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch { /* stockage indisponible */ }
+    let z = Z.includes(pr.z) ? pr.z : 100, ar = pr.ar !== false;
+    const zv = o.querySelector('[data-xo-zv]'), arB = o.querySelector('[data-xo-ar]');
+    const [zm, zp] = [o.querySelector('[data-xo-z="-1"]'), o.querySelector('[data-xo-z="1"]')];
+    const kbd = o.querySelector('[data-xo-kbd]');
+    if (kbd && /Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent)) kbd.textContent = '⌘ P';
+    const appliquer = () => {
+      root.style.setProperty('--xp-z', String(z / 100));
+      root.classList.toggle('sans-ar', !ar);
+      zv.textContent = `${z} %`; zm.disabled = z === Z[0]; zp.disabled = z === Z[Z.length - 1];
+      arB.setAttribute('aria-checked', String(ar));
+    };
+    const sauver = () => { if (!apercu) try { localStorage.setItem(CLE, JSON.stringify({ z, ar })); } catch { /* idem */ } };
+    appliquer();
+
+    /* le libellé d'une action dit brièvement ce qui s'est passé, puis revient */
+    const dire = (t, msg, ms = 1800) => {
+      const l = t.querySelector('.xo-l'); if (!l) return;
+      l.dataset.base ??= l.textContent; l.textContent = msg; clearTimeout(t._dit);
+      t._dit = setTimeout(() => { l.textContent = l.dataset.base; t.classList.remove('arme'); delete t.dataset.arme; }, ms);
+    };
+    async function partager(t) {
+      const url = location.href, title = document.title;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ title, url }); o.hidePopover(); } catch { /* partage annulé */ }
+        return;
+      }
+      try { await navigator.clipboard.writeText(url); dire(t, 'Lien copié'); } catch { dire(t, 'Copie impossible'); }
+    }
+
+    o.addEventListener('click', (e) => {
+      const t = e.target.closest('button'); if (!t || t.disabled) return;
+      if (t.dataset.xoZ) {
+        const i = Math.max(0, Math.min(Z.length - 1, Z.indexOf(z) + Number(t.dataset.xoZ)));
+        z = Z[i]; appliquer(); sauver(); requestAnimationFrame(() => P.aligner?.());
+        if (t.disabled) (t === zm ? zp : zm).focus({ preventScroll: true });
+      } else if (t.hasAttribute('data-xo-ar')) {
+        ar = !ar; appliquer(); sauver(); requestAnimationFrame(() => P.aligner?.());
+      } else if (t.hasAttribute('data-xo-share')) {
+        partager(t);
+      } else if (t.hasAttribute('data-xo-print')) {
+        o.hidePopover(); setTimeout(() => print(), 80);
+      } else if (t.hasAttribute('data-xp-reset')) {
+        /* geste à confirmer : on perd les réponses trouvées de toute la fiche */
+        if (!resolus.size) { dire(t, 'Aucun trou rempli'); return; }
+        if (!t.dataset.arme) { t.dataset.arme = '1'; t.classList.add('arme'); dire(t, `Effacer ${resolus.size} réponse${resolus.size > 1 ? 's' : ''} ?`, 3500); return; }
+        toutEffacer(); dire(t, 'Trous remis à zéro'); setTimeout(() => o.hidePopover(), 650);
+      }
+    });
+
+    /* clavier : flèches, Début, Fin ; Échap est géré par le popover lui-même */
+    o.addEventListener('keydown', (e) => {
+      if (!/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)) return;
+      e.preventDefault(); e.stopPropagation();
+      const l = $$('button:not(:disabled)', o), i = l.indexOf(document.activeElement);
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? l.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length;
+      l[n]?.focus();
+    });
+
+    /* placement : ancrage CSS quand le navigateur le connaît, sinon calculé ici */
+    const ancre = !!window.CSS?.supports?.('anchor-name: --a');
+    const placer = () => {
+      if (ancre || matchMedia('(max-width: 700px)').matches) { o.style.top = o.style.left = ''; return; }
+      const r = btn.getBoundingClientRect();
+      o.style.top = `${Math.round(r.bottom + 8)}px`;
+      o.style.left = `${Math.round(Math.max(12, Math.min(innerWidth - o.offsetWidth - 12, r.right - o.offsetWidth)))}px`;
+    };
+    o.addEventListener('toggle', (e) => {
+      const ouvert = e.newState === 'open';
+      btn.setAttribute('aria-expanded', String(ouvert));
+      if (ouvert) { placer(); requestAnimationFrame(() => o.querySelector('button:not(:disabled)')?.focus({ preventScroll: true })); }
+      else if (!document.activeElement || document.activeElement === document.body || o.contains(document.activeElement)) btn.focus({ preventScroll: true });
+    });
+    addEventListener('resize', () => { if (o.matches(':popover-open')) placer(); });
+  }
 
   /* ---------- une section à la fois ---------- */
   const io = 'IntersectionObserver' in window && !calme()
@@ -490,8 +571,9 @@ function ecouter() {
   document.fonts?.addEventListener?.('loadingdone', () => cur?.root.isConnected && cur.aligner());
   document.addEventListener('keydown', (e) => {
     if (!cur?.root.isConnected) return;
-    if (e.key === 'Escape') { cur.picker.hidden = cur.bulle.hidden = true; if (cur.ouverte && !cur.menu.open) cur.correction(cur.ouverte, false); return; }
-    if (cur.apercu || !/^Arrow(Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || cur.menu.open) return;
+    const optsOuvert = !!cur.root.querySelector('#xp-options:popover-open');
+    if (e.key === 'Escape') { cur.picker.hidden = cur.bulle.hidden = true; if (cur.ouverte && !cur.menu.open && !optsOuvert) cur.correction(cur.ouverte, false); return; }
+    if (cur.apercu || !/^Arrow(Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || cur.menu.open || optsOuvert) return;
     if (e.target.closest?.('input,textarea,select,[contenteditable],.jxgbox,.xp-picker')) return;
     const s = e.key === 'ArrowRight' ? 1 : -1;
     if (!cur.clavier(s)) cur.voisine(s);

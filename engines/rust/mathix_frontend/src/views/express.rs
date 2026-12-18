@@ -52,6 +52,20 @@ const P_PREV: &str = "M20 12H4M10.5 5.5L4 12l6.5 6.5";
 const P_NEXT: &str = "M4 12h16M13.5 5.5L20 12l-6.5 6.5";
 const P_CLOSE: &str = "M6 6l12 12M18 6L6 18";
 const P_RESET: &str = "M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.2h3.2";
+const P_DOTS: &str = "M5.5 12h.01M12 12h.01M18.5 12h.01";
+const P_SHARE: &str = "M12 14.5V3.5M8 7.5l4-4 4 4M6.5 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-.5";
+const P_PRINT: &str = "M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6H7z";
+
+/// Menu « … » de la fiche : réglages de lecture puis actions (impression, partage,
+/// remise à zéro). Popover natif ; comportement dans express/runtime.js.
+fn options_html() -> String {
+    format!(
+        r#"<div id="xp-options" class="xp-options" popover role="menu" aria-label="Options de la fiche"><p class="xo-tete" aria-hidden="true">Options de la fiche</p><div class="xo-ligne" role="group" aria-label="Taille du texte"><span class="xo-g"><span class="glyphe" aria-hidden="true">Aa</span>Taille du texte</span><span class="xo-pas"><button type="button" role="menuitem" data-xo-z="-1" aria-label="Réduire le texte">−</button><output data-xo-zv aria-live="polite">100 %</output><button type="button" role="menuitem" data-xo-z="1" aria-label="Agrandir le texte">+</button></span></div><button type="button" role="menuitemcheckbox" class="xo-item" data-xo-ar aria-checked="true"><span class="glyphe ar-g" lang="ar" aria-hidden="true">ع</span><span class="xo-l">Traduction arabe</span><span class="xo-switch" aria-hidden="true"></span></button><hr><button type="button" role="menuitem" class="xo-item" data-xo-share>{}<span class="xo-l">Partager la fiche</span></button><button type="button" role="menuitem" class="xo-item" data-xo-print>{}<span class="xo-l">Imprimer</span><kbd data-xo-kbd>Ctrl P</kbd></button><hr><button type="button" role="menuitem" class="xo-item xo-raz" data-xp-reset>{}<span class="xo-l">Recommencer les trous</span></button></div>"#,
+        ic(P_SHARE, ""),
+        ic(P_PRINT, ""),
+        ic(P_RESET, "")
+    )
+}
 const STYLO: &str = r#"<svg class="stylo" viewBox="0 0 76 44" aria-hidden="true"><path class="parafe" d="M3 33c7-9 13-11 14-6s-7 10-3 11 10-11 15-10-1 9 4 9 6-3 11-3"/><g class="plume"><path d="M45 35.5l2.6-8.3L67 6.5a3.1 3.1 0 0 1 4.5-.1l.3.3a3.1 3.1 0 0 1 0 4.4L52.6 32z"/><path d="M47.6 27.2l5 4.8M63.4 10.3l4.9 4.8"/><path class="mine" d="M45 35.5l1.1-3.5 2.3 2.2z"/></g></svg>"#;
 const CASE: &str = r#"<span class="case"><svg viewBox="0 0 16 16" aria-hidden="true"><polyline points="3.5 8.5 6.8 11.8 13 4.8"/></svg></span>"#;
 
@@ -889,9 +903,10 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let plan = plan_html(sections);
     format!(
         r##"<main class="xp{pv_cls}" id="xp" data-sheet="{sh}" data-stage="{stage}" style="--rev-pct:{pct}">
-<header class="barre"><span class="barre-g"><a class="retour" href="{back}" aria-label="Retour au programme" title="Retour au programme">{back_ic}</a><button type="button" class="marque" data-xp-go="">{title_html}</button></span><span id="ou" class="ou"></span><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog">Sommaire</button></span></header>
+<header class="barre"><span class="barre-g"><a class="retour" href="{back}" aria-label="Retour au programme" title="Retour au programme">{back_ic}</a><button type="button" class="marque" data-xp-go="">{title_html}</button></span><span id="ou" class="ou"></span><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog">Sommaire</button><button type="button" class="plus" popovertarget="xp-options" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la fiche" title="Options">{dots_ic}</button></span></header>
 {body}
-<dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button>{plan}<div class="outils"><button type="button" data-xp-reset>{reset_ic}Recommencer les trous</button></div></dialog>
+<dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button>{plan}</dialog>
+{options}
 <div class="bulle xp-picker" hidden role="group" aria-label="Aide à la réponse"></div>
 <div class="bulle def xp-def" hidden role="tooltip"></div>
 <script type="application/json" class="xp-data">{data}</script>
@@ -902,7 +917,8 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         back_ic = ic(P_PREV, ""),
         title_html = esc(title),
         close_ic = ic(P_CLOSE, ""),
-        reset_ic = ic(P_RESET, ""),
+        dots_ic = ic(P_DOTS, "pts"),
+        options = options_html(),
         data = data_json(doc, page, &sh),
     )
 }

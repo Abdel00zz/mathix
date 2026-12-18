@@ -383,8 +383,6 @@
 #xp .ferme-d{position:absolute;right:14px;top:14px;width:32px;height:32px}
 #xp .ferme-d .ic{width:17px;height:17px}
 #xp .xp-menu .plan{margin-right:28px}
-#xp .outils{display:flex;gap:28px;margin-top:26px;font:500 14px var(--ui);color:var(--doux)}
-#xp .outils button:hover{color:var(--bleu)}
 @media (max-width:700px){
 #xp{font-size:18.5px}
 #xp .barre{padding:0 22px;height:58px;grid-template-columns:1fr auto}
@@ -559,8 +557,6 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 #xp .barre .ou{font-variant-numeric:tabular-nums;white-space:nowrap}
 #xp .suite{align-items:center}
 #xp .suite .ap{margin-left:auto;text-align:right}
-#xp .xp-menu .outils button{display:inline-flex;align-items:center;gap:8px}
-#xp .xp-menu .outils .ic{width:17px;height:17px}
 #xp .rep .katex,#xp .choix .katex{font-size:1em}
 /* figures : largeur, alignement et habillage réglés dans le Studio */
 #xp .fig--left .rang{justify-content:flex-start}
@@ -611,3 +607,61 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 /* séparateur des colonnes d'un « lot » : un filet de points, même texture que le
    fond de page, qui s'estompe aux deux bouts (horizontal quand les colonnes s'empilent) */
 #xp .lot>div+div::before{content:"";position:absolute;left:0;top:8%;bottom:8%;width:3px;margin-left:-1.5px;pointer-events:none;background:radial-gradient(circle,#A9B0C6 1px,transparent 1.35px) 50% 0/3px 7px repeat-y;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+
+/* ── Menu « … » de la fiche ─────────────────────────────────────────────────
+   Bouton rond dans la barre ; le menu s'ancre sous lui (ancrage CSS, sinon
+   placé par runtime.js), feuille du bas sur téléphone. Réglages de lecture en
+   haut (taille, arabe), actions ensuite, la remise à zéro à part. */
+#xp .barre .plus{display:grid;place-items:center;width:36px;height:36px;margin-right:-8px;border-radius:50%;color:var(--noir);anchor-name:--xp-plus;transition:background-color .2s,color .2s}
+#xp .barre .plus:hover,#xp .barre .plus[aria-expanded="true"]{background:var(--bleu-p);color:var(--bleu)}
+#xp .barre .plus .ic{width:22px;height:22px}
+#xp .ic.pts{stroke-width:2.7}
+#xp>.chap{zoom:var(--xp-z,1)}
+/* les figures gardent leur échelle : JSXGraph ne sait pas lire la souris sous un zoom CSS */
+#xp>.chap .fig-box{zoom:calc(1 / var(--xp-z,1))}
+#xp.sans-ar .ar{display:none!important}
+#xp .trajet h3{min-height:58px}
+
+#xp .xp-options{position:fixed;inset:auto;margin:0;width:292px;max-width:calc(100vw - 24px);padding:6px;border:0;border-radius:16px;background:#fff;color:var(--noir);font:500 14.5px/1.35 var(--ui);box-shadow:0 0 0 1px var(--fil),0 22px 48px -16px rgb(20 22 28/.24),0 4px 10px -6px rgb(20 22 28/.12);
+  position-anchor:--xp-plus;top:anchor(bottom);right:anchor(right);margin-top:8px;position-try-fallbacks:flip-block;
+  opacity:1;transform:none;transform-origin:top right;transition:opacity .16s ease,transform .2s cubic-bezier(.2,.7,.2,1),overlay .2s allow-discrete,display .2s allow-discrete}
+#xp .xp-options:not(:popover-open){opacity:0;transform:translateY(-4px) scale(.97)}
+@starting-style{#xp .xp-options:popover-open{opacity:0;transform:translateY(-4px) scale(.97)}}
+#xp .xp-options::backdrop{background:transparent}
+#xp .xo-tete{margin:0;padding:9px 12px 5px;font:500 12px/1.3 var(--ui);letter-spacing:.02em;color:var(--doux)}
+#xp .xo-item,#xp .xo-ligne{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;text-align:left;color:inherit}
+#xp .xo-ligne{justify-content:space-between;padding-right:6px}
+#xp .xo-g{display:flex;align-items:center;gap:12px}
+#xp .xo-item{cursor:pointer;transition:background-color .15s,color .15s}
+#xp .xo-item:hover{background:#F8F7F4}
+#xp .xo-item:focus-visible,#xp .xo-pas button:focus-visible,#xp .barre .plus:focus-visible{outline:2px solid var(--bleu);outline-offset:-2px}
+#xp .xo-item .ic{width:19px;height:19px;flex:none;color:var(--doux)}
+#xp .xo-item:hover .ic{color:var(--bleu)}
+#xp .glyphe{flex:none;width:19px;text-align:center;font:600 13px/1 var(--ui);color:var(--doux)}
+#xp .glyphe.ar-g{font:400 19px/1 var(--arabe)}
+#xp .xo-pas{display:inline-flex;align-items:center;padding:3px;border-radius:99px;background:#F8F7F4;box-shadow:inset 0 0 0 1px var(--fil)}
+#xp .xo-pas button{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:500 18px/1 var(--ui);color:var(--noir);transition:background-color .15s,color .15s}
+#xp .xo-pas button:hover:not(:disabled){background:#fff;color:var(--bleu);box-shadow:0 1px 2px rgb(20 22 28/.12)}
+#xp .xo-pas button:disabled{color:#C4C7D0;cursor:default}
+#xp .xo-pas output{min-width:52px;text-align:center;font:500 13px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--doux)}
+#xp .xo-switch{position:relative;flex:none;margin-left:auto;width:34px;height:20px;border-radius:99px;background:#D9DCE5;transition:background-color .2s}
+#xp .xo-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(20 22 28/.25);transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+#xp .xo-item[aria-checked="true"] .xo-switch{background:var(--bleu)}
+#xp .xo-item[aria-checked="true"] .xo-switch::after{transform:translateX(14px)}
+#xp .xp-options kbd{margin-left:auto;padding:2px 7px;border-radius:6px;background:#F8F7F4;box-shadow:inset 0 0 0 1px var(--fil);font:500 11.5px/1.4 var(--ui);color:var(--doux)}
+#xp .xp-options hr{height:1px;margin:5px 8px;border:0;background:var(--fil)}
+#xp .xo-raz{color:var(--doux)}
+#xp .xo-raz:hover,#xp .xo-raz.arme{color:var(--rouge);background:#FDF2F2}
+#xp .xo-raz:hover .ic,#xp .xo-raz.arme .ic{color:var(--rouge)}
+@media (max-width:700px){
+#xp .barre .plus{margin-right:-6px}
+#xp .trajet h3{min-height:0}
+#xp .xp-options{inset:auto 10px calc(10px + env(safe-area-inset-bottom,0px)) 10px;width:auto;max-width:none;margin:0;padding:8px;border-radius:20px;transform-origin:bottom center}
+#xp .xp-options:not(:popover-open){transform:translateY(16px)}
+@starting-style{#xp .xp-options:popover-open{transform:translateY(16px)}}
+#xp .xp-options::backdrop{background:rgb(20 22 28/.18)}
+#xp .xo-item,#xp .xo-ligne{min-height:50px}
+#xp .xp-options kbd{display:none}
+}
+@media print{#xp .xp-options,#xp .barre .plus{display:none!important}}
+@media (prefers-reduced-motion:reduce){#xp .xp-options{transition:none}}
