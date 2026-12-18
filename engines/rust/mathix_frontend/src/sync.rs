@@ -244,6 +244,7 @@ impl App {
                 if self.studio_pending_open.as_deref() == Some(id.as_str()) {
                     if let Some(doc) = self.get_doc(&id) {
                         self.studio_state.open_doc(&id, doc);
+                        self.studio_xp_prefetch(&mut effs);
                     }
                     self.studio_pending_open = None;
                 }

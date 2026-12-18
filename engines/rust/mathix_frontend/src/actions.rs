@@ -396,6 +396,12 @@ pub enum Action {
     StudioPublish,
     #[cfg(feature = "admin")]
     StudioPrint,
+    /// Fiche express : écrit un champ (`data-ptr` pointeur JSON, `data-fmt` format de saisie).
+    #[cfg(feature = "admin")]
+    StudioXpSet,
+    /// Fiche express : agit sur une liste (`data-op` add|ins|del|up|down, `data-idx`, `data-tpl`).
+    #[cfg(feature = "admin")]
+    StudioXpArr,
 }
 
 impl Action {
@@ -782,6 +788,10 @@ impl Action {
             Self::StudioPublish => "studio-publish",
             #[cfg(feature = "admin")]
             Self::StudioPrint => "studio-print",
+            #[cfg(feature = "admin")]
+            Self::StudioXpSet => "studio-xp-set",
+            #[cfg(feature = "admin")]
+            Self::StudioXpArr => "studio-xp-arr",
         }
     }
 
@@ -1168,6 +1178,10 @@ impl Action {
             "studio-publish" => Self::StudioPublish,
             #[cfg(feature = "admin")]
             "studio-print" => Self::StudioPrint,
+            #[cfg(feature = "admin")]
+            "studio-xp-set" => Self::StudioXpSet,
+            #[cfg(feature = "admin")]
+            "studio-xp-arr" => Self::StudioXpArr,
 
             _ => return None,
         })
@@ -1314,6 +1328,8 @@ impl Action {
                 | Self::StudioRevert
                 | Self::StudioPublish
                 | Self::StudioPrint
+                | Self::StudioXpSet
+                | Self::StudioXpArr
         )
     }
 }
@@ -1576,6 +1592,8 @@ mod tests {
         Action::StudioRevert,
         Action::StudioPublish,
         Action::StudioPrint,
+        Action::StudioXpSet,
+        Action::StudioXpArr,
     ];
 
     #[test]

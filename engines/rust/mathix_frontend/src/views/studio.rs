@@ -440,6 +440,7 @@ pub fn render_studio(
     st: &StudioState,
     store: &Store,
     root_prefix: &str,
+    xp: Option<&crate::views::studio_express::XpStudioCtx>,
 ) -> String {
     let class_opts: String = classes
         .iter()
@@ -663,7 +664,10 @@ pub fn render_studio(
         if st.mode == "fields" || st.mode == "split" {
             panes.push_str(&format!(
                 r##"<div class="st-pane st-pane--edit" data-scroll-key="edit:{sk}">{}</div>"##,
-                render_fields_editor(doc, st, &base_dir, root_prefix)
+                match xp {
+                    Some(ctx) if st.kind == "express" => crate::views::studio_express::render_express_fields(doc, st, ctx, root_prefix),
+                    _ => render_fields_editor(doc, st, &base_dir, root_prefix),
+                }
             ));
         }
         if st.mode == "json" {
@@ -680,7 +684,15 @@ pub fn render_studio(
         if st.mode == "render" || st.mode == "split" {
             panes.push_str(&format!(
                 r##"<div class="st-pane st-pane--preview" data-scroll-key="preview:{sk}"><div class="st-pane__hd"><span>Aperçu élève</span><small>mis à jour en direct</small></div><div class="st-preview" id="st-live-preview">{}</div></div>"##,
-                render_live_preview_ext(doc, &st.kind, &base_dir, root_prefix)
+                match xp {
+                    Some(ctx) if st.kind == "express" => crate::views::studio_express::render_express_preview(
+                        doc,
+                        st.current_path.as_deref().unwrap_or(""),
+                        ctx,
+                        root_prefix,
+                    ),
+                    _ => render_live_preview_ext(doc, &st.kind, &base_dir, root_prefix),
+                }
             ));
         }
         format!(r##"<div class="st-workspace is-{}">{panes}</div>"##, esc_attr(&st.mode))
@@ -793,7 +805,7 @@ pub fn render_studio(
 
     // Plan du document (sections de la fiche) : navigation permanente dans le catalogue.
     let outline_html = match (st.kind.as_str(), st.draft_doc.as_ref()) {
-        ("revision", Some(doc)) => {
+        ("revision" | "express", Some(doc)) => {
             let secs = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
             let (ar_done, ar_total) = revision_ar_coverage(doc);
             let mut ltr_idx = 0usize;
@@ -972,7 +984,7 @@ fn render_latex_toolbar() -> String {
     format!(r##"<div class="st-latex-bar" role="toolbar" aria-label="Formatage LaTeX"><span class="st-latex-bar__lbl">LaTeX</span>{btns}</div>"##)
 }
 
-fn render_command_bar(st: &StudioState, section_pills: &str, count_label: &str) -> String {
+pub(crate) fn render_command_bar(st: &StudioState, section_pills: &str, count_label: &str) -> String {
     let undo_dis = if st.undo_stack.is_empty() { " disabled" } else { "" };
     let redo_dis = if st.redo_stack.is_empty() { " disabled" } else { "" };
     let ltx = render_latex_toolbar();

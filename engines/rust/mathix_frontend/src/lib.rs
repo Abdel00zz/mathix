@@ -628,6 +628,8 @@ impl App {
                 }
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
+                // Manifeste du chapitre : figures JSXGraph des fiches express (repli : `figures/<id>.js`).
+                self.queue_fetch(effs, &format!("data/{class_id}/{chapter_id}/manifest.json"), true);
                 // Crédit initial mesuré (3 % à l'ouverture, calculé par le cerveau dès chargement de la fiche)
                 let guest_manifest_verified = self.is_admin
                     || self.store.is_authenticated()
@@ -751,6 +753,7 @@ impl App {
                         let clean = Self::canonical_path(p);
                         if let Some(doc) = self.get_doc(&clean) {
                             self.studio_state.open_doc(&clean, doc);
+                            self.studio_xp_prefetch(effs);
                             self.studio_pending_open = None;
                         } else {
                             self.studio_pending_open = Some(clean.clone());
@@ -817,6 +820,37 @@ impl App {
             "navDir": nav_dir
         }));
         effs.push(json!({ "type": "set-attr", "selector": "body", "attr": "data-section", "value": self.route_section() }));
+    }
+
+    /// Fiche « Révision express » : progression du cerveau pédagogique, trous déjà
+    /// révélés et figures déclarées dans le manifeste du chapitre.
+    fn render_express(&self, doc: &Value) -> String {
+        let st = &self.rev_state;
+        let topo = json_engine::pedagogy::extract_sheet_topology(doc, &st.path, None);
+        let signals = self.store.revision_signals(&st.class_id, &st.chapter_id, &st.path);
+        let revealed = self.store.revealed_blanks_for_sheet(&st.class_id, &st.chapter_id, &st.path);
+        let floor = self.store.revision_pct(&st.class_id, &st.chapter_id, Some(&st.path));
+        let a = json_engine::pedagogy::evaluate_revision_progress(&topo, &signals, &revealed, floor);
+        let figures = self
+            .get_doc(&format!("data/{}/{}/manifest.json", st.class_id, st.chapter_id))
+            .and_then(|m| m["figures"].as_array().cloned())
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|f| Some((f["id"].as_str()?.to_string(), f["path"].as_str()?.to_string())))
+            .collect();
+        let page = crate::views::express::ExpressPage {
+            class_id: &st.class_id,
+            chapter_id: &st.chapter_id,
+            path: &st.path,
+            root_prefix: &self.root_prefix,
+            revealed: revealed.into_iter().collect(),
+            figures,
+            pct: a.pct,
+            pct_tip: &a.summary_tooltip,
+            stage: a.mastery_stage,
+            preview: false,
+        };
+        crate::views::express::render_express_view(doc, &page)
     }
 
     pub(crate) fn render_route_html(&self) -> String {
@@ -928,6 +962,9 @@ impl App {
                     }
                     return loader_page("Chargement de la fiche…", Scene::Orbits);
                 };
+                if json_engine::express::is_express(&doc) {
+                    return self.render_express(&doc);
+                }
                 render_revision_view(&doc, &self.rev_state, &self.store, self.is_dark(), &self.root_prefix)
             }
             Route::Quiz { .. } | Route::Concours { .. } => {
@@ -1077,7 +1114,8 @@ impl App {
                     "journal" => render_admin_journal(&self.store, &self.admin_state.journal_filter),
                     "studio" => {
                         let cdoc = class_cache.get(&self.studio_state.class_id);
-                        render_studio(&self.classes, cdoc, &self.studio_state, &self.store, &self.root_prefix)
+                        let xp = (self.studio_state.kind == "express").then(|| self.xp_studio_ctx());
+                        render_studio(&self.classes, cdoc, &self.studio_state, &self.store, &self.root_prefix, xp.as_ref())
                     }
                     _ => render_admin_dashboard(&self.classes, &class_cache, &self.store, &self.admin_state, self.now_ms),
                 };

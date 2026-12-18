@@ -1,0 +1,444 @@
+//! Édition Studio des fiches « Révision express », par pointeurs JSON (RFC 6901).
+//!
+//! Deux opérations suffisent à tout l'éditeur : [`set`] écrit un champ (avec un format qui
+//! dit comment lire la saisie) et [`arr`] agit sur une liste (ajouter, insérer, monter,
+//! descendre, supprimer). Les modèles ([`template`]) donnent la forme de départ d'une
+//! section, d'un bloc, d'une étape ou d'une figure. Tout est pur et testé ici ; le Studio
+//! ne fait que relayer les saisies.
+
+use serde_json::{json, Map, Value};
+
+/// Décode un segment de pointeur (`~1` → `/`, `~0` → `~`).
+fn unescape(seg: &str) -> String {
+    seg.replace("~1", "/").replace("~0", "~")
+}
+
+/// Échappe une clé pour l'écrire dans un pointeur.
+pub fn esc_key(k: &str) -> String {
+    k.replace('~', "~0").replace('/', "~1")
+}
+
+/// Sépare un pointeur en (parent, dernier segment décodé).
+fn split(ptr: &str) -> Result<(&str, String), String> {
+    if !ptr.starts_with('/') || ptr.len() < 2 {
+        return Err(format!("pointeur invalide « {ptr} »"));
+    }
+    let cut = ptr.rfind('/').unwrap_or(0);
+    Ok((&ptr[..cut], unescape(&ptr[cut + 1..])))
+}
+
+/// Parent mutable d'un pointeur ; crée les objets intermédiaires manquants (jamais de tableau).
+fn parent_mut<'a>(doc: &'a mut Value, parent: &str) -> Result<&'a mut Value, String> {
+    let mut cur = doc;
+    if parent.is_empty() {
+        return Ok(cur);
+    }
+    for raw in parent[1..].split('/') {
+        let seg = unescape(raw);
+        cur = match cur {
+            Value::Object(o) => o.entry(seg).or_insert_with(|| Value::Object(Map::new())),
+            Value::Array(a) => {
+                let i: usize = seg.parse().map_err(|_| format!("indice « {seg} » invalide"))?;
+                a.get_mut(i).ok_or_else(|| format!("indice {i} hors liste"))?
+            }
+            _ => return Err(format!("« {seg} » n'est pas dans un objet")),
+        };
+        if cur.is_null() {
+            *cur = Value::Object(Map::new());
+        }
+    }
+    Ok(cur)
+}
+
+/// Lit une largeur : nombre (px), `"80%"`, `"320px"` ; `None` si vide.
+fn read_len(s: &str) -> Result<Option<Value>, String> {
+    let t = s.trim();
+    if t.is_empty() {
+        return Ok(None);
+    }
+    if let Ok(n) = t.parse::<f64>() {
+        if !(40.0..=2000.0).contains(&n) {
+            return Err("largeur entre 40 et 2000 px".into());
+        }
+        return Ok(Some(json!(n.round() as i64)));
+    }
+    for unit in ["%", "px", "rem", "em", "ch"] {
+        if let Some(num) = t.strip_suffix(unit) {
+            if let Ok(n) = num.trim().parse::<f64>() {
+                if n > 0.0 && (unit != "%" || n <= 100.0) {
+                    return Ok(Some(json!(format!("{}{unit}", trim_num(n)))));
+                }
+            }
+        }
+    }
+    Err(format!("largeur « {t} » : un nombre (px) ou un pourcentage"))
+}
+
+/// Lit un rapport largeur/hauteur : `1.5`, `4/3`, `16:9` ou `auto`.
+fn read_aspect(s: &str) -> Result<Option<Value>, String> {
+    let t = s.trim();
+    if t.is_empty() {
+        return Ok(None);
+    }
+    if t == "auto" {
+        return Ok(Some(json!("auto")));
+    }
+    let n = if let Some((a, b)) = t.split_once(['/', ':']) {
+        let (a, b) = (a.trim().parse::<f64>(), b.trim().parse::<f64>());
+        match (a, b) {
+            (Ok(a), Ok(b)) if b > 0.0 => a / b,
+            _ => f64::NAN,
+        }
+    } else {
+        t.parse::<f64>().unwrap_or(f64::NAN)
+    };
+    if !(0.2..=5.0).contains(&n) {
+        return Err(format!("rapport « {t} » : par exemple 1, 1.5, 4/3 ou auto"));
+    }
+    Ok(Some(json!((n * 1e4).round() / 1e4)))
+}
+
+fn trim_num(n: f64) -> String {
+    let s = format!("{n:.3}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+/// Écrit `raw` au pointeur `ptr`, lu selon `fmt` :
+///
+/// | fmt | effet |
+/// |---|---|
+/// | `str` | texte tel quel |
+/// | `opt` | texte ; champ retiré s'il est vide |
+/// | `lines` | une ligne non vide = un élément ; retiré si vide |
+/// | `len` | largeur (px ou %) ; retirée si vide |
+/// | `aspect` | rapport largeur/hauteur ; retiré si vide |
+/// | `tri` | `true` / `false` ; retiré si vide (valeur par défaut) |
+/// | `json` | valeur JSON quelconque |
+/// | `body` | objet JSON qui remplace un bloc en gardant `type`, `title`, `titleAr` |
+/// | `tpl` | modèle nommé ([`template`]) |
+/// | `del` | retire le champ |
+///
+/// Renvoie `Ok(true)` si le document a changé.
+pub fn set(doc: &mut Value, ptr: &str, raw: &str, fmt: &str) -> Result<bool, String> {
+    let (parent, key) = split(ptr)?;
+    let val: Option<Value> = match fmt {
+        "str" => Some(json!(raw)),
+        "opt" => (!raw.trim().is_empty()).then(|| json!(raw)),
+        "lines" => {
+            let items: Vec<Value> = raw.lines().map(str::trim).filter(|l| !l.is_empty()).map(|l| json!(l)).collect();
+            (!items.is_empty()).then_some(Value::Array(items))
+        }
+        "len" => read_len(raw)?,
+        "aspect" => read_aspect(raw)?,
+        "tri" => match raw.trim() {
+            "" => None,
+            "true" | "1" | "oui" => Some(json!(true)),
+            "false" | "0" | "non" => Some(json!(false)),
+            o => return Err(format!("valeur « {o} » : oui ou non")),
+        },
+        "json" => Some(serde_json::from_str(raw).map_err(|e| format!("JSON : {e}"))?),
+        "body" => {
+            let v: Value = serde_json::from_str(raw).map_err(|e| format!("JSON : {e}"))?;
+            let Value::Object(mut fresh) = v else { return Err("le contenu doit être un objet { … }".into()) };
+            let target = parent_mut(doc, parent)?;
+            let cur = match &*target {
+                Value::Array(a) => key.parse::<usize>().ok().and_then(|i| a.get(i)),
+                o => o.get(&key),
+            }
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+            for k in ["type", "title", "titleAr"] {
+                fresh.remove(k);
+                if let Some(x) = cur.get(k) {
+                    fresh.insert(k.into(), x.clone());
+                }
+            }
+            Some(Value::Object(fresh))
+        }
+        "tpl" => Some(template(raw, doc).ok_or_else(|| format!("modèle « {raw} » inconnu"))?),
+        "del" => None,
+        o => return Err(format!("format « {o} » inconnu")),
+    };
+    let target = parent_mut(doc, parent)?;
+    match target {
+        Value::Object(o) => Ok(match val {
+            Some(v) => o.insert(key, v.clone()).as_ref() != Some(&v),
+            None => o.remove(&key).is_some(),
+        }),
+        Value::Array(a) => {
+            let i: usize = key.parse().map_err(|_| format!("indice « {key} » invalide"))?;
+            let slot = a.get_mut(i).ok_or_else(|| format!("indice {i} hors liste"))?;
+            let v = val.unwrap_or_else(|| json!(""));
+            Ok(std::mem::replace(slot, v.clone()) != v)
+        }
+        _ => Err("cible ni objet ni liste".into()),
+    }
+}
+
+/// Agit sur la liste au pointeur `ptr` : `add` (en fin), `ins` (après `idx`), `del`, `up`,
+/// `down`. `tpl` nomme le modèle des éléments ajoutés. Renvoie l'indice de l'élément
+/// concerné après l'opération (pour y ramener l'éditeur).
+pub fn arr(doc: &mut Value, ptr: &str, op: &str, idx: usize, tpl: &str) -> Result<usize, String> {
+    let fresh = if matches!(op, "add" | "ins") {
+        Some(template(tpl, doc).ok_or_else(|| format!("modèle « {tpl} » inconnu"))?)
+    } else {
+        None
+    };
+    let (parent, key) = split(ptr)?;
+    let holder = parent_mut(doc, parent)?;
+    let slot = match holder {
+        Value::Object(o) => o.entry(key).or_insert_with(|| json!([])),
+        Value::Array(a) => {
+            let i: usize = key.parse().map_err(|_| format!("indice « {key} » invalide"))?;
+            a.get_mut(i).ok_or_else(|| format!("indice {i} hors liste"))?
+        }
+        _ => return Err("cible ni objet ni liste".into()),
+    };
+    if slot.is_null() {
+        *slot = json!([]);
+    }
+    let list = slot.as_array_mut().ok_or("la cible n'est pas une liste")?;
+    let n = list.len();
+    match op {
+        "add" => {
+            list.push(fresh.unwrap_or(Value::Null));
+            Ok(n)
+        }
+        "ins" => {
+            let at = (idx + 1).min(n);
+            list.insert(at, fresh.unwrap_or(Value::Null));
+            Ok(at)
+        }
+        "del" if idx < n => {
+            list.remove(idx);
+            Ok(idx.min(n.saturating_sub(2)))
+        }
+        "up" if idx > 0 && idx < n => {
+            list.swap(idx, idx - 1);
+            Ok(idx - 1)
+        }
+        "down" if idx + 1 < n => {
+            list.swap(idx, idx + 1);
+            Ok(idx + 1)
+        }
+        "del" | "up" | "down" => Err(format!("indice {idx} hors limites")),
+        o => Err(format!("opération « {o} » inconnue")),
+    }
+}
+
+/// Premier identifiant de section libre : `a`, `b`, … puis `s27`, `s28`…
+fn free_section_id(doc: &Value) -> String {
+    let used: Vec<&str> = doc["sections"].as_array().map(|a| a.iter().filter_map(|s| s["id"].as_str()).collect()).unwrap_or_default();
+    (b'a'..=b'z')
+        .map(|c| (c as char).to_string())
+        .chain((27..).map(|n| format!("s{n}")))
+        .find(|id| !used.contains(&id.as_str()))
+        .unwrap_or_default()
+}
+
+/// Modèles de départ. `doc` sert aux identifiants uniques.
+pub fn template(name: &str, doc: &Value) -> Option<Value> {
+    Some(match name {
+        "section" => json!({
+            "id": free_section_id(doc),
+            "court": "Nouvelle section",
+            "title": "Quelle question cette section résout-elle ?",
+            "titleAr": "",
+            "depart": "",
+            "objectif": "",
+            "blocks": [template("idee", doc)?],
+            "bilan": ["Je sais …"]
+        }),
+        "idee" => json!({ "type": "idee", "title": "Une idée", "body": ["Énoncé de l’idée, avec un trou \\blank{réponse}."] }),
+        "cadre" => json!({ "type": "cadre", "title": "Cela permet de", "body": [{ "t": "ul", "items": ["…"] }] }),
+        "application" => json!({
+            "type": "application",
+            "enonce": ["Énoncé de l’application."],
+            "but": "",
+            "etapes": [template("etape", doc)?]
+        }),
+        "etape" => json!({ "q": "Ce que l’on cherche", "body": ["Le raisonnement, avec \\blank{la réponse}."] }),
+        "figure-jsxgraph" => json!({ "t": "figure", "kind": "jsxgraph", "ref": "", "alt": "" }),
+        "figure-media" => json!({ "t": "figure", "kind": "media", "src": "", "alt": "" }),
+        "accueil-jsxgraph" => json!({ "kind": "jsxgraph", "ref": "", "alt": "" }),
+        "accueil-media" => json!({ "kind": "media", "src": "", "alt": "" }),
+        "portrait" => json!({ "name": "", "dates": "", "src": "", "alt": "", "quote": "" }),
+        "paragraphe" | "ligne" => json!(""),
+        "lexique" => json!({ "key": "", "term": "", "arabic": "", "definition": "", "definitionAr": "" }),
+        "fiche" => json!({
+            "format": "express",
+            "version": 1,
+            "header": { "title": "Titre du chapitre", "titleAr": "", "subtitle": "Révision express", "subtitleAr": "مراجعة سريعة" },
+            "accueil": { "intro": ["Pourquoi ce chapitre compte, en deux phrases."] },
+            "lexique": [],
+            "consignes": {},
+            "sections": [template("section", &json!({}))?]
+        }),
+        _ => return None,
+    })
+}
+
+/// Une figure trouvée dans la fiche : où elle est, et ce qu'elle est.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FigureSite {
+    /// Pointeur vers l'objet figure (ou vers l'élément d'une rangée `items[]`).
+    pub ptr: String,
+    /// Section (indice) et bloc (indice) ; `None` pour la figure d'accueil.
+    pub at: Option<(usize, usize)>,
+    pub kind: String,
+    /// `ref` (JSXGraph) ou `src` (média).
+    pub target: String,
+}
+
+fn walk_figures(v: &Value, ptr: &str, at: Option<(usize, usize)>, out: &mut Vec<FigureSite>) {
+    match v {
+        Value::Array(a) => a.iter().enumerate().for_each(|(i, x)| walk_figures(x, &format!("{ptr}/{i}"), at, out)),
+        Value::Object(o) => {
+            if o.get("t").and_then(Value::as_str) == Some("figure") {
+                let items: Vec<(String, &Value)> = match o.get("items").and_then(Value::as_array) {
+                    Some(a) => a.iter().enumerate().map(|(i, x)| (format!("{ptr}/items/{i}"), x)).collect(),
+                    None => vec![(ptr.to_string(), v)],
+                };
+                for (p, f) in items {
+                    out.push(site(p, at, f));
+                }
+                return;
+            }
+            for (k, x) in o {
+                walk_figures(x, &format!("{ptr}/{}", esc_key(k)), at, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn site(ptr: String, at: Option<(usize, usize)>, f: &Value) -> FigureSite {
+    let r = f["ref"].as_str().unwrap_or("");
+    let kind = f["kind"].as_str().unwrap_or(if r.is_empty() { "media" } else { "jsxgraph" }).to_string();
+    let target = if kind == "jsxgraph" { r } else { f["src"].as_str().unwrap_or("") }.to_string();
+    FigureSite { ptr, at, kind, target }
+}
+
+/// Toutes les figures de la fiche, dans l'ordre de lecture.
+pub fn figures(doc: &Value) -> Vec<FigureSite> {
+    let mut out = Vec::new();
+    if doc["accueil"]["figure"].is_object() {
+        out.push(site("/accueil/figure".into(), None, &doc["accueil"]["figure"]));
+    }
+    for (si, sec) in doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
+        for (bi, blk) in sec["blocks"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
+            walk_figures(blk, &format!("/sections/{si}/blocks/{bi}"), Some((si, bi)), &mut out);
+        }
+    }
+    out
+}
+
+/// Le bloc sans `type`, `title`, `titleAr` : ce que montre la zone JSON d'un bloc.
+pub fn block_body(blk: &Value) -> Value {
+    let mut o = blk.as_object().cloned().unwrap_or_default();
+    for k in ["type", "title", "titleAr"] {
+        o.remove(k);
+    }
+    Value::Object(o)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn doc() -> Value {
+        json!({
+            "format": "express",
+            "header": { "title": "T" },
+            "accueil": { "figure": { "kind": "jsxgraph", "ref": "hero" } },
+            "sections": [{
+                "id": "a", "title": "Q ?",
+                "blocks": [
+                    { "type": "idee", "title": "I", "body": ["x", { "t": "figure", "kind": "media", "src": "p.png" }] },
+                    { "type": "application", "enonce": [{ "t": "figure", "items": [{ "ref": "u" }, { "src": "v.png" }] }], "etapes": [] }
+                ]
+            }]
+        })
+    }
+
+    #[test]
+    fn set_formats() {
+        let mut d = doc();
+        assert!(set(&mut d, "/header/titleAr", "ع", "opt").unwrap());
+        assert_eq!(d["header"]["titleAr"], "ع");
+        assert!(set(&mut d, "/header/titleAr", "  ", "opt").unwrap());
+        assert!(d["header"].get("titleAr").is_none());
+        set(&mut d, "/sections/0/bilan", "un\n\n deux ", "lines").unwrap();
+        assert_eq!(d["sections"][0]["bilan"], json!(["un", "deux"]));
+        set(&mut d, "/accueil/figure/width", "huit", "len").unwrap_err();
+        set(&mut d, "/accueil/figure/width", "80%", "len").unwrap();
+        assert_eq!(d["accueil"]["figure"]["width"], "80%");
+        set(&mut d, "/accueil/figure/width", "420", "len").unwrap();
+        assert_eq!(d["accueil"]["figure"]["width"], 420);
+        set(&mut d, "/accueil/figure/aspect", "4/3", "aspect").unwrap();
+        assert_eq!(d["accueil"]["figure"]["aspect"], 1.3333);
+        assert!(set(&mut d, "/accueil/figure/aspect", "9", "aspect").is_err());
+        set(&mut d, "/accueil/figure/frame", "false", "tri").unwrap();
+        assert_eq!(d["accueil"]["figure"]["frame"], false);
+        set(&mut d, "/accueil/figure/frame", "", "tri").unwrap();
+        assert!(d["accueil"]["figure"].get("frame").is_none());
+        // objets intermédiaires créés à la demande
+        set(&mut d, "/accueil/portrait/name", "Gauss", "str").unwrap();
+        assert_eq!(d["accueil"]["portrait"]["name"], "Gauss");
+        assert!(set(&mut d, "", "x", "str").is_err());
+        assert!(set(&mut d, "/sections/9/title", "x", "str").is_err());
+        assert!(!set(&mut d, "/header/title", "T", "str").unwrap(), "même valeur : pas de changement");
+    }
+
+    #[test]
+    fn body_keeps_type_and_titles() {
+        let mut d = doc();
+        set(&mut d, "/sections/0/blocks/0", r#"{"type":"cadre","title":"X","body":["y"]}"#, "body").unwrap();
+        let b = &d["sections"][0]["blocks"][0];
+        assert_eq!(b["type"], "idee");
+        assert_eq!(b["title"], "I");
+        assert_eq!(b["body"], json!(["y"]));
+        assert!(set(&mut d, "/sections/0/blocks/0", "[1]", "body").is_err());
+        assert!(set(&mut d, "/sections/0/blocks/0", "{", "body").is_err());
+        assert_eq!(block_body(&d["sections"][0]["blocks"][0]), json!({ "body": ["y"] }));
+    }
+
+    #[test]
+    fn arrays_and_templates() {
+        let mut d = doc();
+        assert_eq!(arr(&mut d, "/sections", "add", 0, "section").unwrap(), 1);
+        assert_eq!(d["sections"][1]["id"], "b", "identifiant libre suivant");
+        assert_eq!(arr(&mut d, "/sections/0/blocks", "ins", 0, "cadre").unwrap(), 1);
+        assert_eq!(d["sections"][0]["blocks"][1]["type"], "cadre");
+        assert_eq!(arr(&mut d, "/sections/0/blocks", "up", 1, "").unwrap(), 0);
+        assert_eq!(d["sections"][0]["blocks"][0]["type"], "cadre");
+        assert!(arr(&mut d, "/sections/0/blocks", "up", 0, "").is_err());
+        assert_eq!(arr(&mut d, "/sections/0/blocks", "del", 0, "").unwrap(), 0);
+        assert_eq!(d["sections"][0]["blocks"].as_array().unwrap().len(), 2);
+        // liste créée si absente
+        arr(&mut d, "/sections/1/blocks/0/trous_test", "add", 0, "ligne").unwrap();
+        assert_eq!(d["sections"][1]["blocks"][0]["trous_test"], json!([""]));
+        assert!(arr(&mut d, "/sections", "add", 0, "inconnu").is_err());
+        set(&mut d, "/accueil/figure", "accueil-media", "tpl").unwrap();
+        assert_eq!(d["accueil"]["figure"]["kind"], "media");
+        set(&mut d, "/accueil/figure", "", "del").unwrap();
+        assert!(d["accueil"].get("figure").is_none());
+        let f = template("fiche", &json!({})).unwrap();
+        assert!(crate::express::is_express(&f));
+        assert!(crate::express::lint(&f, None).is_empty(), "{:?}", crate::express::lint(&f, None));
+    }
+
+    #[test]
+    fn figure_inventory() {
+        let f = figures(&doc());
+        let got: Vec<(&str, &str, &str)> = f.iter().map(|s| (s.ptr.as_str(), s.kind.as_str(), s.target.as_str())).collect();
+        assert_eq!(got, vec![
+            ("/accueil/figure", "jsxgraph", "hero"),
+            ("/sections/0/blocks/0/body/1", "media", "p.png"),
+            ("/sections/0/blocks/1/enonce/0/items/0", "jsxgraph", "u"),
+            ("/sections/0/blocks/1/enonce/0/items/1", "media", "v.png"),
+        ]);
+        assert_eq!(f[2].at, Some((0, 1)));
+    }
+}

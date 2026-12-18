@@ -7,7 +7,9 @@ use crate::schemas::{v_class, v_exercise, v_manifest, v_quiz, v_revision};
 
 /// Détecte le type canonique d'un document mathPlus (`revision` | `quiz` | `exercise` | `class` | `manifest`).
 pub fn detect_kind(doc: &Value) -> &'static str {
-    if doc.get("sections").and_then(Value::as_array).is_some() {
+    if crate::express::is_express(doc) {
+        "express"
+    } else if doc.get("sections").and_then(Value::as_array).is_some() {
         "revision"
     } else if let Some(questions) = doc.get("questions").and_then(Value::as_array) {
         let first = questions.first();
@@ -140,6 +142,10 @@ pub fn op_studio_audit(doc: &Value, name: &str) -> Value {
     let kind = detect_kind(doc);
     let schema_report = match kind {
         "revision" => v_revision(doc, name),
+        "express" => {
+            let msgs = crate::express::lint(doc, None);
+            json!({ "valid": true, "errors": [], "warnings": msgs, "stats": {} })
+        }
         "quiz" => v_quiz(doc, name),
         "exercise" => v_exercise(doc, name),
         "class" => v_class(doc, name),
@@ -494,7 +500,8 @@ pub fn op_studio_parse_import(parsed: &Value) -> Value {
             continue;
         }
 
-        let detected = detect_kind(&item);
+        // une fiche express se range avec les fiches de révision
+        let detected = match detect_kind(&item) { "express" => "revision", k => k };
         let valid_kind = matches!(detected, "revision" | "quiz" | "exercise");
         if !valid_kind {
             entries.push(json!({
@@ -545,7 +552,7 @@ pub fn op_studio_parse_import(parsed: &Value) -> Value {
 pub fn op_studio_rename_doc(parsed: &Value, doc: &Value) -> Value {
     let new_name = parsed.get("newName").and_then(Value::as_str).unwrap_or("").trim();
     let kind_hint = parsed.get("kind").and_then(Value::as_str).unwrap_or("");
-    let kind = if !kind_hint.is_empty() { kind_hint } else { detect_kind(doc) };
+    let kind = if !kind_hint.is_empty() { kind_hint } else { match detect_kind(doc) { "express" => "revision", k => k } };
 
     let mut updated = doc.clone();
     if let Some(obj) = updated.as_object_mut() {

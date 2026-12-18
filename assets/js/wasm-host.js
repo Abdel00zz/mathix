@@ -24,6 +24,7 @@ import {
 import { enhanceHelpModalBody } from './help-colophon.js';
 import { afterLoaderHold, flushHeldLoaders, mountLoaders, releaseLoader, runScene } from './stage.js';
 import { fitMedia } from './media-fit.js';
+import { mountExpress, syncExpress, showExpressSection } from './express/runtime.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -2339,12 +2340,28 @@ function deferZoneMath(zones) {
   if (!lazyMathIdle) pumpLazyMath();
 }
 
+// Fiche « Révision express » : KaTeX avec les macros de l'app, événements vers le moteur.
+const EXPRESS_HOST = {
+  send: (payload) => send(payload),
+  tex(tex, display = false) {
+    if (typeof window.katex === 'undefined') return null;
+    try {
+      return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false, trust: true, macros: MACROS });
+    } catch {
+      return null;
+    }
+  },
+};
+
 function hydrateMath(root) {
   if (!root) return;
   enhanceLessonUI(root);
   highlightLessonLexicon(root);
   fitMedia(root);
-  if (typeof window.katex === 'undefined') return;
+  if (typeof window.katex === 'undefined') {
+    mountExpress(root, EXPRESS_HOST);
+    return;
+  }
   const zones = root.querySelectorAll?.('.ls-zone:not([data-math-lazy])') || [];
   if (zones.length > 1) {
     let budget = MATH_EAGER_BUDGET;
@@ -2361,6 +2378,7 @@ function hydrateMath(root) {
   }
   hydrateBlanks(root);
   fitDisplayMath(root);
+  mountExpress(root, EXPRESS_HOST);
 }
 
 function applyBlankVisualState(el) {
@@ -3262,6 +3280,11 @@ function studioScrollPaneTo(pane, el, { smooth = true, align = 'start' } = {}) {
 
 function studioFindAnchor(pane, key) {
   if (!pane || !key) return null;
+  // Aperçu « Révision express » : une section à la fois, on affiche d'abord la bonne.
+  if (pane.querySelector('#xp')) {
+    const m = /^(?:[sb]-(\d+)|(acc))/.exec(key);
+    if (m) showExpressSection(m[2] ? -1 : Number(m[1]));
+  }
   let el = pane.querySelector(`[data-sync="${CSS.escape(key)}"]`);
   // L'introduction n'a pas de titre dans l'aperçu : on vise son premier bloc.
   if (!el && key.startsWith('s-')) el = pane.querySelector(`[data-sync^="b-${CSS.escape(key.slice(2))}-"]`);
@@ -3820,6 +3843,7 @@ function runEffects(effects) {
         }
         if (Array.isArray(e.revealed)) {
           revealedBlanksSet = new Set(e.revealed);
+          syncExpress(revealedBlanksSet);
         }
         if (typeof e.revealAll === 'boolean') {
           revealAllBlanks = e.revealAll;

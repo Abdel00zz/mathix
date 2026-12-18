@@ -10,9 +10,54 @@ use crate::views::studio::{
     render_live_preview_ext, render_new_chapter_modal, render_resource_manager_modal,
     revision_ar_coverage, StudioMediaTarget, LATEX_MACROS,
 };
+use crate::views::studio_express::{err_id, lint_html, render_express_preview, XpStudioCtx};
 use crate::App;
 
+/// Ancre de synchronisation éditeur ↔ aperçu pour un pointeur de liste express.
+fn xp_sync_key(list_ptr: &str, idx: usize) -> Option<String> {
+    let seg: Vec<&str> = list_ptr.trim_start_matches('/').split('/').collect();
+    match seg.as_slice() {
+        ["sections"] => Some(format!("s-{idx}")),
+        ["sections", si, "blocks"] => Some(format!("b-{si}-{idx}")),
+        ["sections", si, "blocks", bi, ..] => Some(format!("b-{si}-{bi}")),
+        ["sections", si, ..] => Some(format!("s-{si}")),
+        ["accueil", ..] => Some("acc".into()),
+        _ => None,
+    }
+}
+
 impl App {
+    /// Contexte de l'éditeur express : chapitre, figures du manifeste, consignes partagées.
+    pub(crate) fn xp_studio_ctx(&self) -> XpStudioCtx {
+        let mut ctx = XpStudioCtx::from_path(self.studio_state.current_path.as_deref().unwrap_or("")).unwrap_or_default();
+        if !ctx.class_id.is_empty() {
+            let man = self.get_doc(&ctx.manifest_path());
+            ctx.read_manifest(man.as_ref());
+        }
+        ctx.consignes = self.get_doc("data/consignes.json");
+        ctx
+    }
+
+    /// Fiche express ouverte : charge le manifeste du chapitre (figures) et les consignes partagées.
+    pub(crate) fn studio_xp_prefetch(&mut self, effs: &mut Vec<Value>) {
+        if self.studio_state.kind != "express" {
+            return;
+        }
+        if let Some(c) = XpStudioCtx::from_path(self.studio_state.current_path.as_deref().unwrap_or("")) {
+            self.queue_fetch(effs, &c.manifest_path(), true);
+        }
+        self.queue_fetch(effs, "data/consignes.json", true);
+    }
+
+    /// Aperçu élève du document en cours (page express réelle pour le format express).
+    pub(crate) fn studio_preview_html(&self, doc: &Value) -> String {
+        if self.studio_state.kind == "express" {
+            let path = self.studio_state.current_path.as_deref().unwrap_or("");
+            return render_express_preview(doc, path, &self.xp_studio_ctx(), &self.root_prefix);
+        }
+        render_live_preview_ext(doc, &self.studio_state.kind, &self.studio_state.base_dir(), &self.root_prefix)
+    }
+
     pub(crate) fn push_studio_media_editor_modal(&self, effs: &mut Vec<Value>) {
         let subj = if self.studio_state.media_subject.is_empty() {
             "Images du contenu".to_string()
@@ -63,10 +108,14 @@ impl App {
     }
 
     pub(crate) fn sync_studio_preview(&mut self, effs: &mut Vec<Value>) {
-        let base_dir = self.studio_state.base_dir();
-        if let Some(ref doc) = self.studio_state.draft_doc {
+        if let Some(doc) = self.studio_state.draft_doc.clone() {
+            let doc = &doc;
             self.studio_state.raw_json = serde_json::to_string_pretty(doc).unwrap_or_else(|_| doc.to_string());
-            let prev_html = render_live_preview_ext(doc, &self.studio_state.kind, &base_dir, &self.root_prefix);
+            let prev_html = self.studio_preview_html(doc);
+            if self.studio_state.kind == "express" {
+                let msgs = self.xp_studio_ctx().lint(doc);
+                effs.push(json!({ "type": "patch", "selector": "#st-xp-lint", "html": lint_html(&msgs) }));
+            }
             let ar_cov = if self.studio_state.kind == "revision" {
                 Some(revision_ar_coverage(doc))
             } else {
@@ -250,6 +299,7 @@ impl App {
                 if let Some(doc) = self.get_doc(&p) {
                     self.studio_state.open_doc(&p, doc);
                     self.studio_pending_open = None;
+                    self.studio_xp_prefetch(effs);
                 } else {
                     self.studio_pending_open = Some(p.clone());
                     self.queue_fetch(effs, &p, false);
@@ -262,12 +312,11 @@ impl App {
             }
             Action::StudioJsonInput => {
                 self.studio_state.update_raw_json(value);
-                let base_dir = self.studio_state.base_dir();
                 if let Some(ref doc) = self.studio_state.draft_doc {
                     effs.push(json!({
                         "type": "patch",
                         "selector": "#st-live-preview",
-                        "html": render_live_preview_ext(doc, &self.studio_state.kind, &base_dir, &self.root_prefix)
+                        "html": self.studio_preview_html(doc)
                     }));
                 }
             }
@@ -1099,10 +1148,9 @@ impl App {
                 } else {
                     let existing_n = cdoc["chapters"].as_array().and_then(|a| a.iter().find(|c| c["id"].as_str() == Some(ch_id.as_str()))).and_then(|c| c["revisions"].as_array()).map(|a| a.len()).unwrap_or(0);
                     let spath = format!("data/{cid}/{ch_id}/revisions/{ch_id}-revision-{}.json", existing_n + 1);
-                    let tpl = json!({
-                        "header": { "title": ch_title, "subtitle": "", "context": cid },
-                        "sections": [{ "id": "section-1", "title": "Section 1", "blocks": [empty_revision_block("definition")] }]
-                    });
+                    // Nouvelle fiche : format « Révision express » (doc/guides/FORMAT_EXPRESS.md).
+                    let mut tpl = json_engine::express_edit::template("fiche", &json!({})).unwrap_or_default();
+                    tpl["header"]["title"] = json!(ch_title);
                     if let Some(ch) = cdoc.get_mut("chapters").and_then(Value::as_array_mut).and_then(|a| a.iter_mut().find(|c| c["id"].as_str() == Some(ch_id.as_str()))).and_then(Value::as_object_mut) {
                         let revs = ch.entry("revisions".to_string()).or_insert_with(|| json!([]));
                         if let Some(arr) = revs.as_array_mut() {
@@ -1441,6 +1489,56 @@ impl App {
                         effs.push(json!({ "type": "toast", "message": "Modifications annulées", "tone": "ok" }));
                         self.render_current_route(effs, "none");
                     }
+            }
+            Action::StudioXpSet => {
+                let ptr = data["ptr"].as_str().unwrap_or("").to_string();
+                let fmt = data["fmt"].as_str().unwrap_or("str").to_string();
+                // Boutons : la valeur est portée par `data-val` ; champs : par la saisie.
+                let val = data["val"].as_str().map(str::to_string).unwrap_or_else(|| value.to_string());
+                let rerender = data["rr"].as_str() == Some("1") || matches!(fmt.as_str(), "tpl" | "del");
+                if rerender {
+                    self.studio_state.push_undo();
+                }
+                let Some(doc) = self.studio_state.draft_doc.as_mut() else { return };
+                let err_sel = format!("#{}", err_id(&ptr));
+                match json_engine::express_edit::set(doc, &ptr, &val, &fmt) {
+                    Ok(changed) => {
+                        effs.push(json!({ "type": "patch", "selector": err_sel, "html": "" }));
+                        if !changed {
+                            return;
+                        }
+                        if rerender {
+                            self.studio_state.raw_json = serde_json::to_string_pretty(&*doc).unwrap_or_default();
+                            self.studio_state.recompute_dirty();
+                            self.render_current_route(effs, "none");
+                            if let Some(key) = ptr.rsplit_once('/').and_then(|(p, _)| xp_sync_key(p, 0)) {
+                                effs.push(json!({ "type": "studio-sync-to", "key": key }));
+                            }
+                        } else {
+                            self.sync_studio_preview(effs);
+                        }
+                    }
+                    Err(e) => effs.push(json!({ "type": "patch", "selector": err_sel, "html": e })),
+                }
+            }
+            Action::StudioXpArr => {
+                let ptr = data["ptr"].as_str().unwrap_or("").to_string();
+                let op = data["op"].as_str().unwrap_or("").to_string();
+                let idx = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+                let tpl = data["tpl"].as_str().unwrap_or("").to_string();
+                self.studio_state.push_undo();
+                let Some(doc) = self.studio_state.draft_doc.as_mut() else { return };
+                match json_engine::express_edit::arr(doc, &ptr, &op, idx, &tpl) {
+                    Ok(at) => {
+                        self.studio_state.raw_json = serde_json::to_string_pretty(&*doc).unwrap_or_default();
+                        self.studio_state.recompute_dirty();
+                        self.render_current_route(effs, "none");
+                        if let Some(key) = xp_sync_key(&ptr, at) {
+                            effs.push(json!({ "type": "studio-sync-to", "key": key }));
+                        }
+                    }
+                    Err(e) => effs.push(json!({ "type": "toast", "message": format!("Modification impossible : {e}"), "tone": "err" })),
+                }
             }
             Action::StudioPublish => {
                 if let Some(ref err) = self.studio_state.parse_error {

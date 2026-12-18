@@ -3,6 +3,7 @@
 pub mod role;
 pub mod dashboard;
 pub mod revision;
+pub mod express;
 pub mod exercise;
 pub mod print;
 pub mod simulation;
@@ -15,3 +16,5 @@ pub mod admin;
 pub mod admin_portfolio;
 #[cfg(feature = "admin")]
 pub mod studio;
+#[cfg(feature = "admin")]
+pub mod studio_express;

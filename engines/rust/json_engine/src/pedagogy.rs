@@ -375,6 +375,9 @@ pub fn extract_sheet_topology(
     sheet_path: &str,
     dom_blank_counts: Option<&BTreeMap<usize, usize>>,
 ) -> SheetTopology {
+    if crate::express::is_express(doc) {
+        return extract_express_topology(doc, sheet_path);
+    }
     let sh = sheet_hash(sheet_path);
     let sections = doc
         .get("sections")
@@ -498,6 +501,67 @@ pub fn extract_sheet_topology(
     SheetTopology {
         sheet_hash: sh,
         estimated_minutes,
+        total_sections: non_empty_sections,
+        blank_sections: blank_sec_set.len(),
+        blanks,
+        interactive_blocks,
+    }
+}
+
+/// Identifiant de progression d'un trou nommé d'une fiche express (`b:<hash>:<bloc>:<nom>`) :
+/// même préfixe que les fiches classiques, le rang du bloc reste lisible par les signaux.
+pub fn express_blank_id(sheet_h: &str, blk_idx: usize, name: &str) -> String {
+    format!("b:{sheet_h}:{blk_idx}:{name}")
+}
+
+/// Topologie d'une fiche express : les trous du cours (hors corrections) portent la
+/// progression ; chaque application corrigée pas à pas est un bloc interactif.
+fn extract_express_topology(doc: &Value, sheet_path: &str) -> SheetTopology {
+    let sh = sheet_hash(sheet_path);
+    let named = crate::express::assign_blank_ids(doc);
+    let sections = named["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let mut kinds: BTreeMap<usize, BlankKind> = BTreeMap::new();
+    let mut interactive_blocks = Vec::new();
+    let mut total_words = 0usize;
+    let mut total_formulas = 0usize;
+    let mut g = 0usize;
+    let mut non_empty_sections = 0usize;
+    for (si, sec) in sections.iter().enumerate() {
+        let blocks = sec["blocks"].as_array().map(Vec::as_slice).unwrap_or_default();
+        if !blocks.is_empty() {
+            non_empty_sections += 1;
+        }
+        for blk in blocks {
+            g += 1;
+            let kind = match blk["type"].as_str().unwrap_or("") {
+                "idee" => BlankKind::CoreConcept,
+                "cadre" => BlankKind::MethodProof,
+                _ => BlankKind::Application(2),
+            };
+            kinds.insert(g, kind);
+            if blk["type"].as_str() == Some("application") {
+                interactive_blocks.push(InteractiveBlock { blk_idx: g, sec_idx: si, weight: 1.30, is_application: true });
+            }
+            for (text, _) in crate::express::block_texts(blk) {
+                total_words += count_words(text);
+                total_formulas += text.matches('$').count() / 6;
+            }
+        }
+    }
+    let mut blank_sec_set = BTreeSet::new();
+    let blanks: Vec<BlankNode> = crate::express::all_blanks(&named)
+        .into_iter()
+        .filter(|b| !b.in_solution)
+        .map(|b| {
+            blank_sec_set.insert(b.sec_idx);
+            let kind = kinds.get(&b.blk_idx).copied().unwrap_or(BlankKind::General);
+            BlankNode { bid: express_blank_id(&sh, b.blk_idx, &b.id), blk_idx: b.blk_idx, sec_idx: b.sec_idx, weight: kind.weight(), kind }
+        })
+        .collect();
+    let est_sec = (total_words as f64 / 3.2) + (total_formulas as f64) * 14.0 + (blanks.len() as f64) * 5.0;
+    SheetTopology {
+        sheet_hash: sh,
+        estimated_minutes: ((est_sec / 60.0).ceil() as u32).clamp(1, 60),
         total_sections: non_empty_sections,
         blank_sections: blank_sec_set.len(),
         blanks,
