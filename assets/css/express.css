@@ -78,7 +78,9 @@
 #xp .ouverture h2 .katex{font-size:1em}
 #xp .ouverture .badge{display:block;margin-top:32px;font-size:18px!important;padding:2px 13px 3px}
 #xp .ar .katex{direction:ltr;unicode-bidi:isolate;display:inline-block}
-#xp .trajet{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 88px;margin:84px 0 0}
+#xp .trajet{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin:84px 0 0}
+#xp .trajet>div{display:flex;flex-direction:column}
+#xp .trajet>div>p{flex:1}
 /* le trajet : un point de départ (encre), un trait qui passe de l'encre au bleu,
    une pointe fine en chevron. --p mesure l'avancée du trait (0 → 1), --g la
    lueur qui le parcourt une fois tracé ; la pointe suit toujours le bout du trait. */
@@ -101,6 +103,16 @@
 #xp .trajet .but h3{align-items:flex-end}
 #xp .trajet .but h3{color:var(--bleu)}
 #xp .trajet p{margin-top:18px;font-size:19px;line-height:1.6;text-wrap:balance}
+/* contenus du trajet en encadrés : le départ en encre (comme son point),
+   l'objectif en gris clair ; un filet se trace autour du texte puis le fond
+   se remplit, d'abord au départ, ensuite à l'arrivée de la flèche. */
+@property --cadre-a{syntax:"<angle>";inherits:false;initial-value:360deg}
+#xp .trajet p{position:relative;margin-top:14px;padding:14px 18px 15px;border-radius:14px;background:#14161C;color:rgb(234 234 234)}
+#xp .trajet .but p{background:rgb(234 234 234);color:var(--noir)}
+#xp .trajet p::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid #14161C;pointer-events:none;
+  -webkit-mask:conic-gradient(from -50deg,#000 var(--cadre-a),transparent 0);mask:conic-gradient(from -50deg,#000 var(--cadre-a),transparent 0)}
+#xp .trajet .but p::before{border-color:rgb(59 79 216/.42);
+  -webkit-mask:conic-gradient(from 50deg,#000 var(--cadre-a),transparent 0);mask:conic-gradient(from 50deg,#000 var(--cadre-a),transparent 0)}
 #xp .trajet .but{text-align:right}
 #xp .idee{margin-top:136px}
 #xp .titre h3{font:italic 400 31.5px/1.22 var(--lire);letter-spacing:-.022em;text-wrap:balance}
@@ -120,9 +132,11 @@
 #xp .lot>div{position:relative}
 #xp .lot:not(.c)>div>span{font-size:21px;line-height:1.5}
 #xp .lot small,#xp .lignes small{font:400 14.5px/1.45 var(--ui);color:var(--doux)}
-#xp .lignes{margin-top:34px}
-#xp .lignes>div{display:grid;grid-template-columns:206px 1fr;gap:18px;align-items:center;padding:20px 0}
-#xp .lignes>div+div{border-top:1px solid #E6E9F1}
+/* lignes « libellé · formule » : une puce bleue (point plein et halo clair)
+   ouvre chaque ligne ; pas de filet, l'air suffit à les séparer */
+#xp .lignes{margin-top:30px;display:grid;gap:6px}
+#xp .lignes>div{position:relative;display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center;min-height:56px;padding:8px 0 8px 30px}
+#xp .lignes>div::before{content:"";position:absolute;left:3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bleu);box-shadow:0 0 0 4px var(--bleu-p)}
 #xp .lignes>div>span{font-size:20.5px;line-height:1.6}
 #xp .lignes small .katex{font-size:1.3em;color:var(--noir)}
 #xp .lot small{min-height:22px;line-height:22px}
@@ -413,7 +427,7 @@
 #xp .vecteur::before{left:3px;top:0}
 #xp .vecteur::after{--n:0 3px;left:.5px;top:calc(4px + (100% - 26px) * var(--p) - 13.4px);rotate:90deg}
 #xp .trajet .but{text-align:left}
-#xp .trajet p{font-size:18px;margin-top:12px}
+#xp .trajet p{font-size:18px;margin-top:10px;padding:12px 15px 13px;border-radius:12px}
 #xp .idee,#xp .cadre,#xp .exercices{margin-top:104px}
 #xp .titre h3{font-size:27px}
 #xp .badge{font-size:16.5px!important}
@@ -421,7 +435,9 @@
 #xp .lot:not(.c):not(.live)>div{padding:18px 0;gap:7px}
 #xp .lot:not(.c):not(.live)>div+div::before{inset:0 12% auto;width:auto;height:3px;margin:-1.5px 0 0;background-position:0 50%;background-size:7px 3px;background-repeat:repeat-x;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
 #xp .lot:not(.c):not(.live)>div>span{font-size:20px}
-#xp .lignes>div{grid-template-columns:1fr;gap:6px;padding:18px 0}
+#xp .lignes{gap:4px}
+#xp .lignes>div{grid-template-columns:1fr;gap:4px;padding:10px 0 10px 26px}
+#xp .lignes>div::before{top:21px;margin-top:-3.5px}
 #xp .lignes>div>span{font-size:19px}
 #xp .live.l4{flex-wrap:wrap;gap:12px 0}
 #xp .live.l4>div{flex-basis:50%!important}
@@ -483,6 +499,10 @@
 #xp .vue .vecteur::after{animation:xp-pointe .55s 1.95s cubic-bezier(.3,1.6,.5,1)}
 #xp .vue .trajet>div{animation:xp-monte .8s .6s ease-out backwards}
 #xp .vue .trajet>.but{animation-delay:1.7s}
+#xp .vue .trajet>div:not(.but) p::before{animation:xp-cadre .7s .75s cubic-bezier(.5,0,.2,1) backwards}
+#xp .vue .trajet>div:not(.but) p{animation:xp-remplit .55s 1.35s ease-out backwards}
+#xp .vue .trajet>.but p::before{animation:xp-cadre .7s 1.95s cubic-bezier(.5,0,.2,1) backwards}
+#xp .vue .trajet>.but p{animation:xp-remplit .55s 2.55s ease-out backwards}
 #xp .barre{view-transition-name:barre}
 #xp .chap.vue .lettre{view-transition-name:lettre}
 html.xp-vt::view-transition-group(*){animation-duration:.55s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}
@@ -499,6 +519,8 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 @keyframes xp-lueur{from{--g:-.1}to{--g:1.15}}
 @keyframes xp-source{0%{transform:scale(0)}55%{transform:scale(1.25);box-shadow:0 0 0 4px #fff,0 0 0 4px rgb(59 79 216/.35)}100%{box-shadow:0 0 0 4px #fff,0 0 0 16px rgb(59 79 216/0)}}
 @keyframes xp-pointe{40%{translate:var(--n)}}
+@keyframes xp-cadre{from{--cadre-a:0deg}}
+@keyframes xp-remplit{from{background-color:transparent;color:transparent}}
 @keyframes xp-part{to{opacity:0;transform:translateX(-28px)}}
 @keyframes xp-arrive{from{opacity:0;transform:translateX(36px)}}
 @keyframes xp-part-r{to{opacity:0;transform:translateX(28px)}}

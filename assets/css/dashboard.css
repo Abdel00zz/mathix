@@ -32,28 +32,77 @@ body[data-v="learn"] {
 #dash > .hero-header {
   position: relative;
   margin: 0;
-  padding: 46px 0 0;
+  padding: 0;
   text-align: center;
 }
-#dash .hero-top { display: contents; }
+/* Barre du haut, comme une page Notion : fil d'Ariane de la classe au début,
+   actions à la fin ; en arabe, l'ordre se retourne de lui-même. */
+#dash .hero-top {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -8px;
+}
 #dash .hero-kicker {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 38px;
   margin: 0;
-  font: 500 14.5px/1.4 var(--sans);
+  overflow: visible;
+  padding-block: 0;
+  padding-inline: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: 500 14.5px/1 var(--sans);
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s;
 }
+#dash .hk-ico {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(140deg, light-dark(#efe9fd, #2d2745), light-dark(#e1e7ff, #222a47));
+  box-shadow: inset 0 0 0 1px light-dark(rgb(74 54 150 / 0.12), rgb(255 255 255 / 0.07));
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* le signe somme, à la plume : la petite icône de page de la classe */
+#dash .hk-ico::before {
+  content: "\222B";
+  font: italic 400 17px/1 var(--cm);
+  color: light-dark(#4a3696, #cfc4ff);
+  translate: -0.5px 1px;
+}
+#dash .hk-niv { color: var(--ink); font-weight: 600; }
+#dash .hk-sep { color: light-dark(#c3c6d1, #4c4f5b); font-weight: 400; }
+#dash .hk-fil { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) {
+  #dash .hero-kicker:hover { background: var(--sable); color: var(--ink); }
+  #dash .hero-kicker:hover .hk-ico { transform: rotate(-8deg) scale(1.06); }
+}
+#dash .hero-kicker:active { opacity: 0.7; }
+:root[dir="rtl"] #dash .hero-kicker { font-family: var(--arabic); font-size: 15px; }
+:root[dir="rtl"] #dash .hk-niv { font-weight: 700; }
 #dash .hero-actions {
-  position: absolute;
-  top: 0;
-  inset-inline-end: -8px;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
 }
 #dash #hi {
-  margin: 12px 0 0;
+  margin: 44px 0 0;
   font: 400 58px/1.12 var(--display);
   letter-spacing: -0.012em;
   color: var(--ink);
@@ -662,7 +711,7 @@ body[data-v="learn"] {
 #dash .empty svg { width: 24px; height: 24px; color: var(--d-gris); }
 
 /* ── Focus clavier ───────────────────────────────────────────────────────── */
-#dash :is(.tabs > button, .head, .stp-btn, .acc-hd, .clean-it, .sess-pill, .yr-chip, .hero-theme-btn, .google-auth-btn):focus-visible,
+#dash :is(.tabs > button, .head, .stp-btn, .acc-hd, .clean-it, .sess-pill, .yr-chip, .hero-theme-btn, .google-auth-btn, .hero-kicker):focus-visible,
 :is(.ef-btn, .cc-school-tab, .cc-fbtn, .flt-chip, .flt-yr, .flt-reset, .flt-sort, .cadre-link):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -688,9 +737,11 @@ body[data-v="learn"] {
   :root[data-sb="collapsed"] #dash.page-main {
     padding: calc(var(--cadre) + 8px) 20px calc(120px + env(safe-area-inset-bottom, 0px));
   }
-  #dash > .hero-header { padding-top: 48px; }
-  #dash .hero-actions { inset-inline-end: -6px; }
-  #dash #hi { font-size: 40px; }
+  #dash .hero-top { flex-wrap: nowrap; margin-inline: -6px; }
+  #dash .hero-kicker { flex: 0 1 auto; }
+  #dash .hero-kicker { padding-inline-end: 8px; font-size: 13.5px; gap: 7px; }
+  #dash .hk-ico { width: 24px; height: 24px; }
+  #dash #hi { margin-top: 30px; font-size: 40px; }
   #dash .tabs { width: 100%; margin-top: 34px; border-radius: 20px; }
   #dash .tabs > button {
     flex: 1 1 0;

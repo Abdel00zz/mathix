@@ -207,7 +207,7 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
         r##"<main class="page-main" id="dash">
           <header class="hero-header hero-header--compact">
             <div class="hero-top">
-              <span class="hero-kicker">{cls_esc}</span>
+              {crumb}
               <div class="hero-actions">
                 {google_chip}
                 {theme_btn}
@@ -221,8 +221,58 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
           </div>
           <section id="dash-panel" data-tab="{active_tab}" role="tabpanel">{panel_html}</section>
         </main>"##,
-        cls_esc = esc(&cls_title),
+        crumb = class_crumb(class_id, &cls_title, is_ar),
         dot = if is_ar { "" } else { r#"<i class="hi-dot" aria-hidden="true">.</i>"# },
+    )
+}
+
+/// Niveau et filière d'une classe, pour le fil d'Ariane de l'en-tête :
+/// « 2e Bac / Sciences Expérimentales », « الثانية باكالوريا / علوم تجريبية ».
+fn class_crumb_parts(class_id: &str, title: &str, is_ar: bool) -> (String, String) {
+    if is_ar {
+        let ar = match class_id {
+            "tronc-commun-sc" => Some(("الجذع المشترك", "علمي")),
+            "1ere-annee-college" => Some(("الإعدادي", "السنة الأولى")),
+            "2eme-annee-college" => Some(("الإعدادي", "السنة الثانية")),
+            "3eme-annee-college" => Some(("الإعدادي", "السنة الثالثة")),
+            "1ere-bac-sc-ex" => Some(("الأولى باكالوريا", "علوم تجريبية")),
+            "1ere-bac-sc-math" => Some(("الأولى باكالوريا", "علوم رياضية")),
+            "2eme-bac-sc-ex" => Some(("الثانية باكالوريا", "علوم تجريبية")),
+            "2eme-bac-sc-math" => Some(("الثانية باكالوريا", "علوم رياضية")),
+            _ => None,
+        };
+        if let Some((n, f)) = ar {
+            return (n.to_string(), f.to_string());
+        }
+    }
+    let t = title.trim();
+    if let Some(i) = t.find(" Bac ") {
+        return (t[..i + 4].to_string(), t[i + 5..].trim().to_string());
+    }
+    if let Some(rest) = t.strip_prefix("Tronc Commun ").or_else(|| t.strip_prefix("Tronc commun ")) {
+        return ("Tronc commun".to_string(), rest.trim().to_string());
+    }
+    if let Some(year) = t.strip_suffix(" année collégiale") {
+        return ("Collège".to_string(), format!("{} année", year.trim()));
+    }
+    (t.to_string(), String::new())
+}
+
+/// Fil d'Ariane de la classe, en tête de l'accueil : un clic ouvre les
+/// paramètres pour changer de classe.
+fn class_crumb(class_id: &str, title: &str, is_ar: bool) -> String {
+    let (niv, fil) = class_crumb_parts(class_id, title, is_ar);
+    let tip = if is_ar { "تغيير المستوى" } else { "Changer de classe" };
+    let fil_html = if fil.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<span class="hk-sep" aria-hidden="true">/</span><span class="hk-fil">{}</span>"#, esc(&fil))
+    };
+    format!(
+        r#"<button type="button" class="hero-kicker ar-auto" {act} title="{tip}" aria-label="{label} · {tip}"><span class="hk-ico" aria-hidden="true"></span><span class="hk-niv">{niv}</span>{fil_html}</button>"#,
+        act = data_action(Action::OpenSettings),
+        label = esc_attr(&format!("{niv} {fil}").trim().to_string()),
+        niv = esc(&niv),
     )
 }
 
