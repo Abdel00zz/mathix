@@ -1,0 +1,1122 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Limites et Comportement Asymptotique",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "1BAC Sciences Mathématiques"
+  },
+  "accueil": {
+    "intro": [
+      "Limites usuelles, opérations, formes indéterminées et asymptotes"
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Introduction",
+      "court": "Introduction",
+      "depart": "Le concept de limite permet d'decrire le comportement d'une fonction pres d'un point ou a l'infini, etape indispensable avant la continuite, la derivation et l'etude asymptotique. On y apprend a reconnaitre des formes usuelles, a lever des indeterminations et a justifier des asymptotes. La \\textbf{difficulte} principale consiste a choisir la bonne transformation algebrique ou le bon theoreme de comparaison selon la forme rencontree. Augustin-Louis Cauchy a donne a cette idee une formulation rigoureuse au XIXe siecle, transformant une intuition geometrique en outil fondamental de l'analyse.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Introduction",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Augustin_Louis_Cauchy.jpg",
+              "alt": "Augustin-Louis Cauchy (1789–1857)",
+              "caption": "Augustin-Louis Cauchy (1789–1857)",
+              "width": "30%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Avant toute définition, posons-nous une question concrète : que devient $f(x)$ quand $x$ prend des valeurs de plus en plus grandes ?"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Observons} $f(x) = \\dfrac{1}{x}$ quand $x$ grandit."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Construisons un tableau de valeurs :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|}\\hline x & 1 & 10 & 100 & 10\\,000 & 1\\,000\\,000 \\\\\\hline f(x) = \\dfrac{1}{x} & 1 & 0{,}1 & 0{,}01 & 0{,}0001 & 0{,}000001 \\\\\\hline\\end{array}$"
+                },
+                "\\textbf{Constat :} plus $x$ est grand, plus $\\dfrac{1}{x}$ se rapproche de $0$. On ne l'atteint jamais, mais on s'en approche autant qu'on veut.",
+                "En mathématiques, on écrit cela avec le symbole $\\lim$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\lim_{x \\to +\\infty} \\frac{1}{x} = \\blank[a1]{0}}$"
+                },
+                "\\emph{Lecture :} « la limite de $\\frac{1}{x}$ quand $x$ tend vers $+\\infty$ est $0$ ». La valeur $0$ est le nombre dont $f(x)$ se rapproche \\textbf{indéfiniment} sans l'atteindre."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Observons maintenant} $g(x) = x^2$ quand $x$ grandit."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|}\\hline x & 1 & 10 & 100 & 1\\,000 & 10\\,000 \\\\\\hline g(x) = x^2 & 1 & 100 & 10\\,000 & 1\\,000\\,000 & 10^8 \\\\\\hline\\end{array}$"
+                },
+                "\\textbf{Constat :} ici, $x^2$ ne se rapproche d'aucun nombre — au contraire, il \\textbf{explose} : quelle que soit la barrière qu'on fixe (par exemple $A = 10^{100}$), $x^2$ finira par la dépasser.",
+                "On écrit :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\lim_{x \\to +\\infty} x^2 = \\blank[a2]{+\\infty}}$"
+                },
+                "\\emph{Lecture :} « $x^2$ tend vers $+\\infty$ ». Cela ne signifie pas que $x^2$ atteint l'infini (ce n'est pas un nombre !), mais qu'il \\textbf{dépasse tout réel fixé} à partir d'un certain rang."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "\\textbf{Deux comportements, une même question.} Dans les deux cas, on cherche ce qui se passe « au bout » — quand $x$ s'éloigne indéfiniment. La \\textbf{limite} est la réponse : soit $f(x)$ se stabilise près d'un nombre réel $\\ell$ (limite \\textbf{finie}), soit $f(x)$ grandit sans borne (limite \\textbf{infinie}).",
+            "Toute cette fiche développe les outils pour \\textbf{calculer} ces limites : résultats usuels, opérations, formes indéterminées, théorèmes de comparaison et asymptotes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Limites usuelles",
+      "court": "Limites usuelles",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Ces résultats sont à connaître par cœur. Ils servent de briques de base pour calculer toutes les autres limites."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les limites des puissances en $\\pm\\infty$ ?",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\lim_{x \\to +\\infty} x^n = \\blank[b1]{+\\infty}$ pour tout $n \\in \\mathbb{N}^*$",
+                "$\\displaystyle\\lim_{x \\to -\\infty} x^n = \\begin{cases}+\\infty & \\text{si } n \\text{ pair} \\\\ \\blank[b2]{-\\infty} & \\text{si } n \\text{ impair}\\end{cases}$",
+                "$\\displaystyle\\lim_{x \\to +\\infty} \\sqrt{x} = \\blank[b3]{+\\infty}$ (en $-\\infty$ : non définie)"
+              ]
+            },
+            "\\textbf{Règle :} en $-\\infty$, le signe dépend de la \\textbf{parité} de l'exposant."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les limites de $\\frac{1}{x^n}$ en $\\pm\\infty$ et en $0$ ?",
+          "body": [
+            "$\\bullet$ $\\displaystyle\\lim_{x \\to \\pm\\infty} \\frac{1}{x^n} = \\blank[b4]{0}$ pour tout $n \\in \\mathbb{N}^*$",
+            "$\\bullet$ $\\displaystyle\\lim_{x \\to +\\infty} \\frac{1}{\\sqrt{x}} = \\blank[b5]{0}$ et $\\displaystyle\\lim_{x \\to 0^+} \\frac{1}{\\sqrt{x}} = +\\infty$",
+            "\\textbf{En $0$, la parité décide du signe :}",
+            "$\\bullet$ $n$ pair : $\\displaystyle\\lim_{x \\to 0^+} \\frac{1}{x^n} = \\lim_{x \\to 0^-} \\frac{1}{x^n} = \\blank[b6]{+\\infty}$",
+            "$\\bullet$ $n$ impair : $\\displaystyle\\lim_{x \\to 0^+} \\frac{1}{x^n} = +\\infty$ et $\\displaystyle\\lim_{x \\to 0^-} \\frac{1}{x^n} = \\blank[b7]{-\\infty}$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons quelques \\textbf{limites} à l'aide des résultats usuels."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$\\bullet$ $\\displaystyle\\lim_{x \\to -\\infty} x^4 = \\blank[b8]{+\\infty}$ ($n = 4$ pair)",
+                "$\\bullet$ $\\displaystyle\\lim_{x \\to -\\infty} x^3 = \\blank[b9]{-\\infty}$ ($n = 3$ impair)",
+                "$\\bullet$ $\\displaystyle\\lim_{x \\to 0^-} \\frac{1}{x^3} = \\blank[b10]{-\\infty}$ ($n = 3$ impair, $x \\to 0^-$)",
+                "$\\bullet$ $\\displaystyle\\lim_{x \\to 0^-} \\frac{1}{x^2} = \\blank[b11]{+\\infty}$ ($n = 2$ pair)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Pour $x < 0$, attention au signe ! $x^3$ est négatif (donc $\\frac{1}{x^3} \\to -\\infty$), mais $x^2$ est positif (donc $\\frac{1}{x^2} \\to +\\infty$). Le critère : la \\textbf{parité} de l'exposant."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Définitions formelles de la limite",
+      "court": "Définitions formelles de la limite",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "L'intuition « $f(x)$ se rapproche de $\\ell$ » ne suffit pas pour faire des mathématiques rigoureuses. Les définitions formelles traduisent cette intuition en inégalités précises."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que signifie $\\displaystyle\\lim_{x \\to x_0} f(x) = \\ell$ rigoureusement ?",
+          "body": [
+            "Pour tout $\\varepsilon > 0$, il existe $\\alpha > 0$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{0 < |x - x_0| < \\alpha \\;\\Longrightarrow\\; |f(x) - \\ell| < \\blank[c1]{\\varepsilon}}$"
+            },
+            "\\textbf{Traduction :} quelle que soit la précision $\\varepsilon$ exigée, on peut trouver un voisinage de $x_0$ (de rayon $\\alpha$) dans lequel $f(x)$ reste à distance $< \\varepsilon$ de $\\ell$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Démontrons que} $\\displaystyle\\lim_{x \\to 2} (3x - 1) = 5$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Soit $\\varepsilon > 0$. On cherche $\\alpha$ tel que $|x - 2| < \\alpha \\Rightarrow |(3x - 1) - 5| < \\varepsilon$.",
+                "Calculons :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "|(3x - 1) - 5|",
+                      "=",
+                      "|3x - 6|"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "3|x - 2|"
+                    ]
+                  ]
+                },
+                "Pour avoir $3|x - 2| < \\varepsilon$, il suffit de prendre $|x - 2| < \\frac{\\varepsilon}{3}$.",
+                "On choisit $\\alpha = \\blank[c2]{\\frac{\\varepsilon}{3}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que signifie $\\displaystyle\\lim_{x \\to x_0} f(x) = +\\infty$ ?",
+          "body": [
+            "Pour tout $A > 0$, il existe $\\alpha > 0$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{0 < |x - x_0| < \\alpha \\;\\Longrightarrow\\; f(x) > \\blank[c3]{A}}$"
+            },
+            "\\textbf{Traduction :} quelle que soit la « barrière » $A$, on peut trouver un voisinage de $x_0$ dans lequel $f(x)$ dépasse $A$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Démontrons que} $\\displaystyle\\lim_{x \\to 0^+} \\frac{1}{x} = +\\infty$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Soit $A > 0$. On cherche $\\alpha$ tel que $0 < x < \\alpha \\Rightarrow \\frac{1}{x} > A$.",
+                "L'inégalité $\\frac{1}{x} > A$ équivaut à $x < \\frac{1}{A}$ (car $x, A > 0$).",
+                "Il suffit de choisir $\\alpha = \\blank[c4]{\\frac{1}{A}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que signifie $\\displaystyle\\lim_{x \\to +\\infty} f(x) = \\ell$ ?",
+          "body": [
+            "Pour tout $\\varepsilon > 0$, il existe $B > 0$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{x > B \\;\\Longrightarrow\\; |f(x) - \\ell| < \\blank[c5]{\\varepsilon}}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Démontrons que} $\\displaystyle\\lim_{x \\to +\\infty} \\frac{1}{x} = 0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Soit $\\varepsilon > 0$. On cherche $B$ tel que $x > B \\Rightarrow \\left|\\frac{1}{x}\\right| < \\varepsilon$.",
+                "Pour $x > 0$ : $\\frac{1}{x} < \\varepsilon \\Leftrightarrow x > \\frac{1}{\\varepsilon}$.",
+                "Il suffit de choisir $B = \\blank[c6]{\\frac{1}{\\varepsilon}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La limite décrit le comportement \\textbf{au voisinage} de $x_0$, et non \\textbf{en} $x_0$. La valeur $f(x_0)$ (si elle existe) n'influence pas la limite."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Limites latérales",
+      "court": "Limites latérales",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Certaines fonctions se comportent différemment selon qu'on s'approche d'un point par la droite ou par la gauche. C'est le cas des fonctions définies par morceaux et de la fonction partie entière."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que signifient $\\displaystyle\\lim_{x \\to a^+}$ et $\\displaystyle\\lim_{x \\to a^-}$ ?",
+          "body": [
+            "$\\bullet$ $\\displaystyle\\lim_{x \\to a^+} f(x) = \\ell$ : \\textbf{limite à droite}, on s'approche de $a$ avec $x > a$",
+            "$\\bullet$ $\\displaystyle\\lim_{x \\to a^-} f(x) = \\ell'$ : \\textbf{limite à gauche}, on s'approche de $a$ avec $x < a$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand la limite en $a$ existe-t-elle ?",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\lim_{x \\to a} f(x) = \\ell \\;\\Longleftrightarrow\\; \\lim_{x \\to a^+} f(x) = \\lim_{x \\to a^-} f(x) = \\blank[d1]{\\ell}}$"
+            },
+            "Si les limites latérales sont \\textbf{différentes}, la limite en $a$ \\textbf{n'existe pas}."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "La \\textbf{fonction} \\mot{entiere}{partie entière} $E(x)$ admet-elle une \\textbf{limite} en $x = 2$ ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Calculons les limites latérales :",
+                "$\\bullet$ $\\displaystyle\\lim_{x \\to 2^+} E(x) = \\blank[d2]{2}$ (car pour $2 < x < 3$, $E(x) = 2$)",
+                "$\\bullet$ $\\displaystyle\\lim_{x \\to 2^-} E(x) = \\blank[d3]{1}$ (car pour $1 \\leq x < 2$, $E(x) = 1$)",
+                "Les limites latérales sont différentes ($2 \\neq 1$) : la limite en $2$ \\textbf{n'existe pas}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $h(x) = \\begin{cases} x^2+1 & \\text{si } x \\geq 1 \\\\ 3-x & \\text{si } x < 1 \\end{cases}$. La \\textbf{limite} en $x = 1$ existe-t-elle ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Calculons les limites latérales :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x \\to 1^+} h(x)",
+                      "=",
+                      "1^2 + 1 = \\blank[d4]{2}"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x \\to 1^-} h(x)",
+                      "=",
+                      "3 - 1 = \\blank[d5]{2}"
+                    ]
+                  ]
+                },
+                "Les limites latérales sont égales, donc $\\displaystyle\\lim_{x \\to 1} h(x) = \\blank[d6]{2}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons les \\textbf{limites} latérales de $f(x) = \\displaystyle\\frac{1}{x-3}$ en $x = 3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$\\bullet$ Quand $x \\to 3^+$ : $x - 3 \\to 0^+$, donc $\\displaystyle\\frac{1}{x-3} \\to \\blank[d7]{+\\infty}$.",
+                "$\\bullet$ Quand $x \\to 3^-$ : $x - 3 \\to 0^-$, donc $\\displaystyle\\frac{1}{x-3} \\to \\blank[d8]{-\\infty}$.",
+                "Les limites latérales sont infinies et de signes opposés. La droite $x = 3$ est asymptote verticale."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Opérations sur les limites",
+      "court": "Opérations sur les limites",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les limites obéissent à des règles algébriques précises. Ces tableaux donnent la limite d'une somme, d'un produit ou d'un quotient en fonction des limites de chaque composante."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la limite d'une somme $f + g$ ?",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|c|}\\hline \\lim f & \\ell & \\ell & \\ell & +\\infty & -\\infty & +\\infty \\\\\\hline \\lim g & \\ell' & +\\infty & -\\infty & +\\infty & -\\infty & -\\infty \\\\\\hline \\lim(f+g) & \\ell+\\ell' & +\\infty & -\\infty & +\\infty & -\\infty & \\textbf{FI} \\\\\\hline\\end{array}$"
+            },
+            "FI = Forme Indéterminée $\\blank[e1]{+\\infty - \\infty}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la limite d'un produit $f \\times g$ ?",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|}\\hline \\lim f & \\ell & \\ell \\neq 0 & \\pm\\infty & 0 \\\\\\hline \\lim g & \\ell' & \\pm\\infty & \\pm\\infty & \\pm\\infty \\\\\\hline \\lim(f \\times g) & \\ell \\cdot \\ell' & \\pm\\infty & \\pm\\infty & \\textbf{FI} \\\\\\hline\\end{array}$"
+            },
+            "Le signe suit la règle des signes. FI = $\\blank[e2]{0 \\times \\infty}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la limite d'un quotient $\\frac{f}{g}$ ?",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|c|}\\hline \\lim f & \\ell & \\ell & \\ell \\neq 0 & \\pm\\infty & \\pm\\infty & 0 \\\\\\hline \\lim g & \\ell' \\neq 0 & \\pm\\infty & 0 & \\ell' \\neq 0 & \\pm\\infty & 0 \\\\\\hline \\lim \\frac{f}{g} & \\frac{\\ell}{\\ell'} & 0 & \\pm\\infty & \\pm\\infty & \\textbf{FI} & \\textbf{FI} \\\\\\hline\\end{array}$"
+            },
+            "FI = $\\blank[e3]{\\frac{\\infty}{\\infty}}$ et $\\blank[e4]{\\frac{0}{0}}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les 4 formes indéterminées à retenir ?",
+          "body": [
+            "Les quatre formes indéterminées sont : $\\boxed{+\\infty - \\infty}$ $\\boxed{0 \\times \\infty}$ $\\boxed{\\dfrac{\\infty}{\\infty}}$ $\\boxed{\\dfrac{0}{0}}$",
+            "$\\bullet$ $+\\infty - \\infty$ : qui l'emporte ? $\\longrightarrow$ factoriser par le terme dominant",
+            "$\\bullet$ $0 \\times \\infty$ : le $0$ absorbe-t-il ? $\\longrightarrow$ réécrire en quotient",
+            "$\\bullet$ $\\frac{\\infty}{\\infty}$ : qui croît plus vite ? $\\longrightarrow$ factoriser par le terme dominant",
+            "$\\bullet$ $\\frac{0}{0}$ : qui s'annule plus vite ? $\\longrightarrow$ factoriser, simplifier, conjugué"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to +\\infty} (x^3 - x^2 + 1)$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "C'est la forme $+\\infty - \\infty$. Factorisons par $x^3$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^3 - x^2 + 1",
+                      "=",
+                      "x^3\\left(1 - \\frac{1}{x} + \\frac{1}{x^3}\\right)"
+                    ]
+                  ]
+                },
+                "Comme $\\displaystyle\\lim_{x \\to +\\infty} x^3 = +\\infty$ et $\\displaystyle\\lim_{x \\to +\\infty}\\left(1 - \\frac{1}{x} + \\frac{1}{x^3}\\right) = 1 > 0$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to +\\infty} (x^3 - x^2 + 1) = \\blank[e5]{+\\infty}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 1} \\frac{x^2 - 1}{x - 1}$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "C'est la forme $\\frac{0}{0}$. Factorisons le numérateur :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{x^2 - 1}{x - 1}",
+                      "=",
+                      "\\frac{(x-1)(x+1)}{x-1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "x + 1"
+                    ]
+                  ]
+                },
+                "Donc $\\displaystyle\\lim_{x \\to 1} \\frac{x^2 - 1}{x - 1} = 1 + 1 = \\blank[e6]{2}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to +\\infty} (\\sqrt{x^2 + x} - x)$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "C'est la forme $+\\infty - \\infty$. Multiplions par le conjugué :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sqrt{x^2+x} - x",
+                      "=",
+                      "\\frac{(x^2+x) - x^2}{\\sqrt{x^2+x} + x}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{x}{\\sqrt{x^2+x} + x}"
+                    ]
+                  ]
+                },
+                "Factorisons par $x$ ($x > 0$) :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{x}{x\\left(\\sqrt{1+\\frac{1}{x}} + 1\\right)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{\\sqrt{1+\\frac{1}{x}} + 1}"
+                    ]
+                  ]
+                },
+                "Comme $\\frac{1}{x} \\to 0$ : $\\displaystyle\\lim_{x \\to +\\infty} (\\sqrt{x^2+x} - x) = \\frac{1}{1+1} = \\blank[e7]{\\frac{1}{2}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "$\\infty - \\infty$ n'est \\textbf{pas} égal à $0$. C'est une forme indéterminée. Contre-exemple : $\\displaystyle\\lim_{x \\to +\\infty} (x^2 - x) = +\\infty \\neq 0$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Limites des polynômes et fractions rationnelles",
+      "court": "Limites des polynômes et fractions rationnelles",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les polynômes et fractions rationnelles ont des comportements asymptotiques prévisibles, régis par leurs termes de plus haut degré."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer la limite d'un polynôme en $\\pm\\infty$ ?",
+          "body": [
+            "Soit $P(x) = a_n x^n + a_{n-1}x^{n-1} + \\cdots + a_0$ avec $a_n \\neq 0$.",
+            "$\\bullet$ \\textbf{En un point $a$ :} $\\displaystyle\\lim_{x \\to a} P(x) = \\blank[f1]{P(a)}$",
+            "$\\bullet$ \\textbf{En $\\pm\\infty$ :} $\\displaystyle\\lim_{x \\to \\pm\\infty} P(x) = \\lim_{x \\to \\pm\\infty} \\blank[f2]{a_n x^n}$",
+            "\\textbf{Règle :} à l'infini, seul le terme de \\textbf{plus haut degré} compte."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer la limite d'une fraction rationnelle en $\\pm\\infty$ ?",
+          "body": [
+            "Soit $f(x) = \\displaystyle\\frac{a_n x^n + \\cdots}{b_m x^m + \\cdots}$ avec $a_n, b_m \\neq 0$.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\lim_{x \\to \\pm\\infty} f(x) = \\lim_{x \\to \\pm\\infty} \\frac{a_n x^n}{\\blank[f3]{b_m x^m}} = \\lim_{x \\to \\pm\\infty} \\frac{a_n}{b_m} \\cdot x^{n-m}}$"
+            },
+            "$\\bullet$ Si $n < m$ : la limite est $\\blank[f4]{0}$",
+            "$\\bullet$ Si $n = m$ : la limite est $\\blank[f5]{\\frac{a_n}{b_m}}$",
+            "$\\bullet$ Si $n > m$ : la limite est $\\blank[f6]{\\pm\\infty}$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons les \\textbf{limites} suivantes en $+\\infty$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{1.} $\\displaystyle\\lim_{x \\to +\\infty} \\frac{2x^3 + 5x - 1}{x^3 - 3}$.",
+                "Même degré ($n = m = 3$), donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to +\\infty} \\frac{2x^3}{x^3} = \\blank[f7]{2}$"
+                },
+                "\\textbf{2.} $\\displaystyle\\lim_{x \\to +\\infty} \\frac{x^2 - 9}{x - 3}$.",
+                "Degré du numérateur supérieur ($n = 2 > m = 1$) :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to +\\infty} \\frac{x^2}{x} = \\lim_{x \\to +\\infty} x = \\blank[f8]{+\\infty}$"
+                },
+                "\\textbf{3.} $\\displaystyle\\lim_{x \\to +\\infty} \\frac{3x + 1}{x^2 + 2}$.",
+                "Degré du numérateur inférieur ($n = 1 < m = 2$) :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to +\\infty} \\frac{3x}{x^2} = \\lim_{x \\to +\\infty} \\frac{3}{x} = \\blank[f9]{0}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$} (forme $\\frac{0}{0}$)."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Factorisons le numérateur :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{x^2 - 9}{x - 3}",
+                      "=",
+                      "\\frac{(x-3)(x+3)}{x-3}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "x + 3"
+                    ]
+                  ]
+                },
+                "Donc $\\displaystyle\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3} = 3 + 3 = \\blank[f10]{6}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 2} \\frac{x^3 - 8}{x^2 - 4}$} (forme $\\frac{0}{0}$)."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Factorisons : $x^3 - 8 = (x-2)(x^2+2x+4)$ et $x^2 - 4 = (x-2)(x+2)$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{x^3 - 8}{x^2 - 4}",
+                      "=",
+                      "\\frac{(x-2)(x^2+2x+4)}{(x-2)(x+2)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{x^2+2x+4}{x+2}"
+                    ]
+                  ]
+                },
+                "Donc $\\displaystyle\\lim_{x \\to 2} \\frac{x^3 - 8}{x^2 - 4} = \\frac{4+4+4}{4} = \\blank[f11]{3}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment lever la forme $\\frac{0}{0}$ avec une racine carrée ?",
+          "body": [
+            "Quand l'expression contient $\\sqrt{\\cdot}$, on multiplie par le \\textbf{conjugué} :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\frac{\\sqrt{A} - \\sqrt{B}}{C} = \\frac{(\\sqrt{A} - \\sqrt{B})(\\sqrt{A} + \\sqrt{B})}{C(\\sqrt{A} + \\sqrt{B})} = \\frac{A - B}{C(\\sqrt{A} + \\sqrt{B})}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 1} \\frac{\\sqrt{x} - 1}{x - 1}$} (forme $\\frac{0}{0}$)."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Multiplions par le conjugué :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{\\sqrt{x} - 1}{x - 1}",
+                      "=",
+                      "\\frac{\\sqrt{x} - 1}{(\\sqrt{x} - 1)(\\sqrt{x} + 1)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{\\sqrt{x} + 1}"
+                    ]
+                  ]
+                },
+                "Donc $\\displaystyle\\lim_{x \\to 1} \\frac{\\sqrt{x} - 1}{x - 1} = \\frac{1}{1 + 1} = \\blank[f12]{\\frac{1}{2}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "À l'infini, on ne garde que le \\textbf{terme de plus haut degré}. Ne pas écrire $\\lim(x^2 + x) = +\\infty + \\infty$ (opération interdite sur une seule expression). Factoriser par $x^2$ d'abord."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Limites trigonométriques",
+      "court": "Limites trigonométriques",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les fonctions trigonométriques possèdent des limites remarquables en $0$ qui sont fondamentales pour l'étude des fonctions et le calcul des dérivées."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Les fonctions $\\cos$, $\\sin$ et $\\tan$ sont-elles continues ?",
+          "body": [
+            "$\\bullet$ $\\displaystyle\\lim_{x \\to a} \\cos(x) = \\blank[g1]{\\cos(a)}$ pour tout $a \\in \\mathbb{R}$",
+            "$\\bullet$ $\\displaystyle\\lim_{x \\to a} \\sin(x) = \\blank[g2]{\\sin(a)}$ pour tout $a \\in \\mathbb{R}$",
+            "$\\bullet$ $\\displaystyle\\lim_{x \\to a} \\tan(x) = \\blank[g3]{\\tan(a)}$ pour $a \\neq \\frac{\\pi}{2} + k\\pi$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les limites remarquables en $0$ ?",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\lim_{x \\to 0} \\frac{\\sin x}{x} = \\blank[g4]{1}} \\qquad \\boxed{\\lim_{x \\to 0} \\frac{\\tan x}{x} = \\blank[g5]{1}} \\qquad \\boxed{\\lim_{x \\to 0} \\frac{1 - \\cos x}{x^2} = \\blank[g6]{\\frac{1}{2}}}$"
+            },
+            "\\textbf{Généralisations} (pour $a \\neq 0$) : $\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(ax)}{x} = \\blank[g7]{a}$  ,  $\\displaystyle\\lim_{x \\to 0} \\frac{\\tan(ax)}{x} = \\blank[g8]{a}$  ,  $\\displaystyle\\lim_{x \\to 0} \\frac{1-\\cos(ax)}{x^2} = \\blank[g9]{\\frac{a^2}{2}}$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(3x)}{4x}$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On fait apparaître la forme $\\frac{\\sin(u)}{u}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{\\sin(3x)}{4x}",
+                      "=",
+                      "\\frac{3}{4} \\cdot \\frac{\\sin(3x)}{3x}"
+                    ]
+                  ]
+                },
+                "Comme $\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(3x)}{3x} = 1$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to 0} \\frac{\\sin(3x)}{4x} = \\frac{3}{4} \\times 1 = \\blank[g10]{\\frac{3}{4}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(5x)}{\\sin(2x)}$ (forme} $\\frac{0}{0}$)."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Astuce : on divise numérateur et dénominateur par $x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{\\sin(5x)}{\\sin(2x)}",
+                      "=",
+                      "\\frac{\\frac{\\sin(5x)}{x}}{\\frac{\\sin(2x)}{x}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{\\frac{\\sin(5x)}{5x} \\cdot 5}{\\frac{\\sin(2x)}{2x} \\cdot 2}"
+                    ]
+                  ]
+                },
+                "Comme chaque $\\frac{\\sin(u)}{u} \\to 1$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to 0} \\frac{\\sin(5x)}{\\sin(2x)} = \\frac{1 \\times 5}{1 \\times 2} = \\blank[g11]{\\frac{5}{2}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 0} \\frac{1 - \\cos(2x)}{x \\sin(3x)}$} (forme $\\frac{0}{0}$)."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On réécrit en faisant apparaître les limites connues :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{1 - \\cos(2x)}{x \\sin(3x)}",
+                      "=",
+                      "\\frac{1 - \\cos(2x)}{x^2} \\cdot \\frac{x}{\\sin(3x)} \\cdot \\frac{1}{1}"
+                    ]
+                  ]
+                },
+                "Or $\\displaystyle\\lim_{x \\to 0} \\frac{1-\\cos(2x)}{x^2} = \\frac{(2)^2}{2} = 2$ et $\\displaystyle\\lim_{x \\to 0} \\frac{x}{\\sin(3x)} = \\frac{1}{3}$.",
+                "Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to 0} \\frac{1-\\cos(2x)}{x\\sin(3x)} = 2 \\times \\frac{1}{3} = \\blank[g12]{\\frac{2}{3}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to \\pi} \\frac{\\sin x}{x - \\pi}$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $t = x - \\pi$, donc $x = t + \\pi$ et $t \\to 0$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{\\sin x}{x - \\pi}",
+                      "=",
+                      "\\frac{\\sin(t + \\pi)}{t}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{-\\sin t}{t}"
+                    ]
+                  ]
+                },
+                "Comme $\\displaystyle\\lim_{t \\to 0} \\frac{\\sin t}{t} = 1$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x \\to \\pi} \\frac{\\sin x}{x - \\pi} = \\blank[g13]{-1}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "La limite $\\displaystyle\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$ ne s'applique que lorsque $x \\to \\blank[g14]{0}$. Pour $x \\to \\pi$ par exemple, il faut d'abord faire un changement de variable $t = x - \\pi$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "$\\cos$, $\\sin$ et $\\tan$ n'ont \\textbf{pas de limite} en $\\pm\\infty$ car elles oscillent indéfiniment."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Limite et ordre (théorèmes de comparaison)",
+      "court": "Limite et ordre (théorèmes de comparaison)",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Quand on ne peut pas calculer une limite directement, on peut parfois encadrer la fonction entre deux fonctions dont les limites sont connues."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que dit le théorème des gendarmes ?",
+          "body": [
+            "Si $g(x) \\leq f(x) \\leq h(x)$ au voisinage de $a$ et si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\lim_{x \\to a} g(x) = \\lim_{x \\to a} h(x) = \\ell$"
+            },
+            "alors $\\displaystyle\\lim_{x \\to a} f(x) = \\blank[h1]{\\ell}$.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{g(x) \\leq f(x) \\leq h(x) \\quad \\text{et} \\quad \\lim g = \\lim h = \\ell \\quad \\Longrightarrow \\quad \\lim f = \\ell}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to +\\infty} \\frac{\\cos x}{x}$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour tout $x > 0$ : $-1 \\leq \\cos x \\leq 1$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle -\\frac{1}{x} \\leq \\frac{\\cos x}{x} \\leq \\frac{1}{x}$"
+                },
+                "Comme $\\displaystyle\\lim_{x \\to +\\infty} \\frac{-1}{x} = \\lim_{x \\to +\\infty} \\frac{1}{x} = 0$ :",
+                "Par les gendarmes : $\\displaystyle\\lim_{x \\to +\\infty} \\frac{\\cos x}{x} = \\blank[h2]{0}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\displaystyle\\lim_{x \\to 0} x^2 \\sin\\left(\\frac{1}{x}\\right)$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour tout $x \\neq 0$ : $-1 \\leq \\sin\\!\\left(\\frac{1}{x}\\right) \\leq 1$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle -x^2 \\leq x^2 \\sin\\!\\left(\\frac{1}{x}\\right) \\leq x^2$"
+                },
+                "Comme $\\displaystyle\\lim_{x \\to 0} (-x^2) = \\lim_{x \\to 0} x^2 = 0$ :",
+                "Par les gendarmes : $\\displaystyle\\lim_{x \\to 0} x^2 \\sin\\!\\left(\\frac{1}{x}\\right) = \\blank[h3]{0}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment comparer pour trouver une limite infinie ?",
+          "body": [
+            "$\\bullet$ Si $f(x) \\geq g(x)$ et $\\lim g = +\\infty$, alors $\\lim f = \\blank[h4]{+\\infty}$",
+            "$\\bullet$ Si $f(x) \\leq h(x)$ et $\\lim h = -\\infty$, alors $\\lim f = \\blank[h5]{-\\infty}$",
+            "$\\bullet$ Si $|f(x) - \\ell| \\leq g(x)$ et $\\lim g = 0$, alors $\\lim f = \\blank[h6]{\\ell}$"
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Le théorème des gendarmes exige que les deux fonctions qui encadrent tendent vers la \\textbf{même} limite. Si $\\lim g \\neq \\lim h$, on ne peut \\textbf{rien conclure}."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "title": "Branches infinies et asymptotes",
+      "court": "Branches infinies et asymptotes",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "L'étude des branches infinies révèle l'allure de la courbe aux extrémités de son domaine. Les asymptotes sont les droites dont la courbe se rapproche indéfiniment."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment identifier les trois types d'asymptotes ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Asymptote verticale} ($x = \\blank[i1]{a}$) : si $\\displaystyle\\lim_{x \\to a^{\\pm}} f(x) = \\pm\\infty$",
+                "\\textbf{Asymptote horizontale} ($y = \\blank[i2]{b}$) : si $\\displaystyle\\lim_{x \\to \\pm\\infty} f(x) = b \\in \\mathbb{R}$",
+                "\\textbf{Asymptote oblique} ($y = \\blank[i3]{ax+b}$) : si $\\displaystyle\\lim_{x \\to \\pm\\infty} [f(x) - (ax+b)] = 0$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons les asymptotes de $f(x) = \\displaystyle\\frac{2x+3}{x-1}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Asymptote verticale :} $f$ n'est pas définie en $x = 1$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x \\to 1^+} f(x)",
+                      "=",
+                      "\\frac{5}{0^+} = \\blank[i4]{+\\infty}"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x \\to 1^-} f(x)",
+                      "=",
+                      "\\frac{5}{0^-} = \\blank[i5]{-\\infty}"
+                    ]
+                  ]
+                },
+                "La droite $x = 1$ est asymptote verticale.",
+                "\\textbf{Asymptote horizontale :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x \\to \\pm\\infty} f(x)",
+                      "=",
+                      "\\lim_{x \\to \\pm\\infty} \\frac{2x}{x} = \\blank[i6]{2}"
+                    ]
+                  ]
+                },
+                "La droite $y = 2$ est asymptote horizontale."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons les asymptotes de $g(x) = \\displaystyle\\frac{x^2 + 1}{x}$ définie sur $\\mathbb{R}^*$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Réécrivons : $g(x) = x + \\frac{1}{x}$.",
+                "\\textbf{Asymptote verticale :} $\\displaystyle\\lim_{x \\to 0^+} g(x) = 0 + (+\\infty) = +\\infty$. Donc $x = 0$ est AV.",
+                "\\textbf{En $+\\infty$ :} $g(x) - x = \\frac{1}{x} \\to 0$, donc $y = x$ est \\textbf{asymptote oblique}.",
+                "\\textbf{Position relative :} $g(x) - x = \\frac{1}{x}$, positif pour $x > 0$ (courbe au-dessus) et négatif pour $x < 0$ (courbe en-dessous)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment déterminer la position de la courbe par rapport à une asymptote ?",
+          "body": [
+            "On étudie le signe de $f(x) - \\ell$ (asymptote $y = \\ell$) ou de $f(x) - (ax+b)$ (asymptote $y = ax+b$).",
+            "$\\bullet$ Si $f(x) - \\ell > 0$ : la courbe $(\\mathcal{C}_f)$ est \\textbf{au-dessus} de l'asymptote",
+            "$\\bullet$ Si $f(x) - \\ell < 0$ : la courbe $(\\mathcal{C}_f)$ est \\textbf{en-dessous} de l'asymptote"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Une fonction peut avoir \\textbf{plusieurs asymptotes} : une verticale en chaque point d'exclusion du domaine, et une horizontale ou oblique en $+\\infty$ et/ou en $-\\infty$."
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/1ere-bac-sc-math/limites/revisions/fiche_limites_cours.json"
+}

@@ -1,0 +1,1209 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Calcul intégral",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2BAC Sciences Mathématiques BIOF"
+  },
+  "accueil": {
+    "intro": [
+      "Le calcul intégral permet d'calculer exactement une accumulation, une aire, un volume ou la limite d'une somme. La \\textbf{difficulté} principale consiste à reconnaître la structure de l'intégrande avant de choisir une primitive, un découpage ou une transformation. Gottfried Wilhelm Leibniz fixa la notation intégrale moderne et relia durablement dérivation et calcul des aires."
+    ],
+    "portrait": {
+      "name": "Gottfried Wilhelm Leibniz",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Gottfried_Wilhelm_von_Leibniz.jpg",
+      "alt": "Portrait de Gottfried Wilhelm Leibniz",
+      "dates": "1646–1716"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Définition et propriétés de $\\displaystyle\\int_a^b f(x)\\,dx$",
+      "court": "Définition et propriétés de…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le calcul intégral prolonge l'étude des primitives. On commence par définir précisément le nombre associé à deux bornes, puis on établit les règles qui permettent de le transformer."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment définir l'intégrale à partir d'une primitive",
+          "body": [
+            "Soit $f$ une fonction continue sur un intervalle $I$, et soient $a,b\\in I$. Si $F$ est une primitive de $f$ sur $I$, on définit :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\displaystyle\\int_a^b f(x)\\,dx=F(b)-F(a)}$"
+            },
+            "La lettre $x$ est une \\textbf{variable d'intégration muette}. On peut donc écrire la même intégrale avec une autre lettre."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Indépendance par rapport à la primitive choisie",
+          "body": [
+            "Soient $F$ et $G$ deux primitives de $f$ sur $I$. La fonction $F-G$ a une dérivée nulle, elle est donc constante sur $I$. Il existe alors une constante $C$ telle que $F(x)=G(x)+C$. Par conséquent :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle F(b)-F(a)=G(b)+C-G(a)-C=G(b)-G(a)$"
+            },
+            "La valeur de l'intégrale ne dépend donc pas de la primitive choisie."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons trois intégrales par reconnaissance directe d'une \\mot{primitive}{primitive}.",
+            {
+              "t": "ol",
+              "items": [
+                "$A=\\displaystyle\\int_2^5(3x^2+4x-5)\\,dx$.",
+                "$B=\\displaystyle\\int_{-1}^{1}e^{-2x}\\,dx$.",
+                "$C=\\displaystyle\\int_0^1\\dfrac{e^x}{e^x+3}\\,dx$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Une primitive est $x^3+\\blank[a1]{2}x^2-5x$. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle A=\\left[x^3+2x^2-5x\\right]_2^5=\\boxed{\\blank[a2]{144}}$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Une primitive est $-\\dfrac{1}{\\blank[a3]{2}}e^{-2x}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle B=\\left[-\\dfrac12e^{-2x}\\right]_{-1}^{1}=\\boxed{\\dfrac{e^2}{2}-\\dfrac{1}{2e^2}}$"
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "On reconnaît une forme $u'/u$ avec $u(x)=\\blank[a4]{e^x+3}$. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle C=\\left[\\ln(e^x+3)\\right]_0^1=\\boxed{\\ln\\!\\left(\\dfrac{e+3}{4}\\right)}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment utiliser les bornes, Chasles et la linéarité",
+          "body": [
+            "Pour $f$ et $g$ continues sur $I$, et $a,b,c\\in I$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\int_a^a f(x)\\,dx=0$.",
+                "$\\displaystyle\\int_b^a f(x)\\,dx=-\\int_a^b f(x)\\,dx$.",
+                "$\\displaystyle\\int_a^c f(x)\\,dx+\\int_c^b f(x)\\,dx=\\int_a^b f(x)\\,dx$.",
+                "Pour $\\lambda,\\mu\\in\\mathbb{R}$ : $\\displaystyle \\int_a^b\\bigl(\\lambda f(x)+\\mu g(x)\\bigr)\\,dx=\\lambda\\int_a^b f(x)\\,dx+\\mu\\int_a^b g(x)\\,dx$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Justification de l'inversion des bornes et de Chasles",
+          "body": [
+            "Soit $F$ une primitive de $f$. Pour l'inversion des bornes, on écrit :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\int_b^a f(x)\\,dx=F(a)-F(b)=-\\bigl(F(b)-F(a)\\bigr)=-\\int_a^b f(x)\\,dx$"
+            },
+            "Pour la relation de Chasles :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\int_a^c f(x)\\,dx+\\int_c^b f(x)\\,dx=F(c)-F(a)+F(b)-F(c)=F(b)-F(a)$"
+            },
+            "Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\int_a^c f(x)\\,dx+\\int_c^b f(x)\\,dx=\\int_a^b f(x)\\,dx$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $I=\\displaystyle\\int_{-2}^{0}|x^2+x|\\,dx$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le polynôme $x^2+x=x(x+1)$ s'annule en $\\blank[a5]{-1}$ et $0$. Il est positif sur $[-2,-1]$ et $\\blank[a6]{\\text{négatif}}$ sur $[-1,0]$. On découpe donc au point $-1$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "I",
+                      "=",
+                      "\\int_{-2}^{-1}(x^2+x)\\,dx+\\int_{-1}^{0}\\blank[a7]{(-x^2-x)}\\,dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a8]{\\dfrac56}+\\dfrac16"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{1}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Posons $A=\\displaystyle\\int_0^{2\\pi}\\cos^2x\\,dx$ et $B=\\displaystyle\\int_0^{2\\pi}\\sin^2x\\,dx$. Déterminons $A$ et $B$ sans \\mot{calculer}{calculer} deux primitives distinctes."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Par linéarité et puisque $\\cos^2x+\\sin^2x=1$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle A+B=\\int_0^{2\\pi}\\blank[a9]{1}\\,dx=2\\pi$"
+                },
+                "De plus, $\\cos^2x-\\sin^2x=\\blank[a10]{\\cos(2x)}$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle A-B=\\int_0^{2\\pi}\\cos(2x)\\,dx=\\blank[a11]{0}$"
+                },
+                "On résout le système obtenu :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=B=\\blank[a12]{\\pi}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Voici les points de vigilance à ne pas oublier :",
+            {
+              "t": "ul",
+              "items": [
+                "Inverser les bornes change le signe.",
+                "Une valeur absolue impose une étude de signe avant le calcul.",
+                "La relation de Chasles doit découper l'intervalle aux points où l'expression change de forme."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Fonctions définies par une intégrale",
+      "court": "Fonctions définies par une intégrale",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Une intégrale peut dépendre d'une borne variable et définir ainsi une nouvelle fonction. La dérivation transforme alors l'étude de cette fonction en une étude de signe."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Pourquoi une intégrale fournit-elle une primitive",
+          "body": [
+            "Soit $f$ continue sur un intervalle $I$, et soit $a\\in I$. La fonction définie par :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle F(x)=\\int_a^x f(t)\\,dt$"
+            },
+            "est l'unique primitive de $f$ sur $I$ qui s'annule en $a$. En particulier :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{F'(x)=f(x)}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment étudier une fonction définie par une intégrale",
+          "body": [
+            "Vérifier la \\textbf{continuité} de l'intégrande sur l'intervalle étudié. Dériver à l'aide du théorème fondamental. Étudier ensuite le signe de la dérivée obtenue. Utiliser enfin la valeur imposée par la borne fixe, souvent $F(a)=0$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On définit $U(x)=\\displaystyle\\int_0^x e^{t^2}(t^2-4)\\,dt$. Étudions les variations de $U$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "L'intégrande est continue sur $\\mathbb{R}$. Le théorème fondamental donne :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle U'(x)=\\blank[b1]{e^{x^2}(x^2-4)}$"
+                },
+                "Comme $e^{x^2}>0$, le signe de $U'$ est celui de $\\blank[b2]{(x-2)(x+2)}$. Ainsi, $U$ est croissante sur $]-\\infty,\\blank[b3]{-2}]$ et $[2,+\\infty[$, puis $\\blank[b4]{\\text{décroissante}}$ sur $[-2,2]$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment dériver une intégrale dont la borne dépend de $x$",
+          "body": [
+            "Soit $f$ continue sur $I$, soit $v$ dérivable sur $J$ avec $v(J)\\subset I$, et soit $a\\in I$. Si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\Psi(x)=\\int_a^{v(x)}f(t)\\,dt$"
+            },
+            "alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\Psi'(x)=v'(x)f(v(x))}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $F(x)=\\displaystyle\\int_0^{x^2+2x}\\sqrt{1+t}\\,dt$. Déterminons son \\mot{domaine}{domaine} et sa \\mot{derivee}{dérivée}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a $x^2+2x=(x+1)^2-\\blank[b5]{1}\\geq-1$. La borne supérieure appartient donc toujours au domaine de $t\\mapsto\\sqrt{1+t}$, et $F$ est définie sur $\\mathbb{R}$.",
+                "Par dérivation d'une borne variable :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "F'(x)",
+                      "=",
+                      "\\blank[b6]{2(x+1)}\\sqrt{1+x^2+2x}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2(x+1)\\blank[b7]{\\sqrt{(x+1)^2}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{2(x+1)\\blank[b8]{|x+1|}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Une erreur classique, que vous ne devez pas commettre : $\\sqrt{u^2}=|u|$, et non $u$ dans tous les cas.",
+            "Le document source contient aussi des passages utilisant une fonction trigonométrique réciproque hors programme. Ils ne sont pas retenus dans les applications de cette fiche."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Reconnaissance directe des primitives",
+      "court": "Reconnaissance directe des primitives",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Avant toute transformation, il faut observer la structure de l'intégrande. Une dérivée intérieure visible permet souvent un calcul immédiat et évite des développements inutiles."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment reconnaître une primitive sans transformer inutilement",
+          "body": [
+            "Chercher une forme $u'(x)u(x)^\\alpha$ ou $u'(x)/u(x)$. Vérifier le domaine lorsqu'un logarithme apparaît. Pour une fraction rationnelle, effectuer une décomposition adaptée avant d'intégrer. Pour une puissance trigonométrique, utiliser une identité qui simplifie réellement l'expression."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $I=\\displaystyle\\int_1^e\\dfrac{(\\ln x)^3}{x}\\,dx$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On reconnaît $u(x)=\\ln x$ et $u'(x)=\\blank[c1]{1/x}$. Une primitive de l'intégrande est donc $\\blank[c2]{(\\ln x)^4/4}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle I=\\left[\\dfrac{(\\ln x)^4}{4}\\right]_1^e=\\boxed{\\blank[c3]{\\dfrac14}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment linéariser une puissance trigonométrique paire",
+          "body": [
+            "Utiliser les identités d'angle double pour transformer une puissance paire en somme de fonctions trigonométriques simples. Pour $\\cos^4x$, on obtient :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\cos^4x=\\dfrac38+\\dfrac12\\cos(2x)+\\dfrac18\\cos(4x)$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $K=\\displaystyle\\int_0^{\\pi/4}\\cos^4x\\,dx$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On utilise l'identité de linéarisation :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "K",
+                      "=",
+                      "\\int_0^{\\pi/4}\\left(\\dfrac38+\\blank[c4]{\\dfrac12}\\cos2x+\\dfrac18\\cos4x\\right)dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\left[\\dfrac{3x}{8}+\\dfrac{\\sin2x}{4}+\\blank[c5]{\\dfrac{\\sin4x}{32}}\\right]_0^{\\pi/4}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\blank[c6]{\\dfrac14}+\\dfrac{3\\pi}{32}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Attention, c’est ici que vous risquez de vous tromper :",
+            {
+              "t": "ul",
+              "items": [
+                "Une variable intérieure doit être accompagnée de sa dérivée.",
+                "Une erreur de signe dans une décomposition rationnelle contamine tout le calcul.",
+                "Une identité trigonométrique peut être contrôlée en testant une valeur simple."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Intégration par parties et changement de variable",
+      "court": "Intégration par parties et changement de…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Lorsque la reconnaissance directe échoue, une transformation devient nécessaire. Deux techniques dominent : réduire un produit par dérivation ou remplacer la variable pour simplifier toute l'expression."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la formule d'intégration par parties",
+          "body": [
+            "Soient $u$ et $v$ dérivables sur $[a,b]$, avec $u'$ et $v'$ continues. Alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\int_a^b u(x)v'(x)\\,dx=\\left[u(x)v(x)\\right]_a^b-\\int_a^b u'(x)v(x)\\,dx}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Preuve de l'intégration par parties",
+          "body": [
+            "La formule de dérivation d'un produit donne :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle (uv)'=u'v+uv'$"
+            },
+            "En intégrant cette égalité entre $a$ et $b$, on obtient :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\int_a^b(uv)'(x)\\,dx=\\int_a^b u'(x)v(x)\\,dx+\\int_a^b u(x)v'(x)\\,dx$"
+            },
+            "Or :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\int_a^b(uv)'(x)\\,dx=[u(x)v(x)]_a^b$"
+            },
+            "En isolant la dernière intégrale, on retrouve :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\int_a^b u(x)v'(x)\\,dx=[u(x)v(x)]_a^b-\\int_a^b u'(x)v(x)\\,dx}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment choisir $u$ et $v'$",
+          "body": [
+            "Choisir comme $u$ la fonction qui se simplifie en dérivant. Choisir $v'$ de manière à obtenir immédiatement une primitive $v$. Vérifier que l'intégrale restante est plus simple que l'intégrale initiale. Recommencer seulement si la complexité diminue réellement."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $I=\\displaystyle\\int_0^{\\pi/2}x\\cos x\\,dx$ par \\mot{ipp}{intégration par parties}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On choisit $u(x)=x$ et $v'(x)=\\cos x$. Alors $u'(x)=\\blank[d1]{1}$ et $v(x)=\\sin x$. Ainsi :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "I",
+                      "=",
+                      "\\left[x\\sin x\\right]_0^{\\pi/2}-\\int_0^{\\pi/2}\\blank[d2]{\\sin x}\\,dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d3]{\\dfrac\\pi2-1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\dfrac\\pi2-1}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la formule du changement de variable",
+          "body": [
+            "Soit $g$ dérivable sur $[a,b]$, avec $g'$ continue, et soit $f$ continue sur un intervalle contenant $g([a,b])$. Alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\int_a^b f(g(x))g'(x)\\,dx=\\int_{g(a)}^{g(b)}f(t)\\,dt}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment changer de variable sans perdre les bornes",
+          "body": [
+            "Poser $t=g(x)$ et calculer $dt=g'(x)dx$. Transformer immédiatement les deux bornes. Réécrire ensuite toute l'intégrale en fonction de $t$. Une fois les bornes transformées, ne plus revenir à la variable $x$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $J=\\displaystyle\\int_0^{\\pi}\\sin^5x\\,dx$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On isole un facteur $\\sin x$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\sin^5x=(\\blank[d4]{1-\\cos^2x})^2\\sin x$"
+                },
+                "Posons $t=\\cos x$, donc $dt=\\blank[d5]{-\\sin x}\\,dx$. Les bornes deviennent $\\blank[d6]{1}$ et $-1$. Ainsi :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "J",
+                      "=",
+                      "\\int_{-1}^{1}(1-t^2)^2\\,dt"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\blank[d7]{\\dfrac{16}{15}}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $I=\\displaystyle\\int_1^{\\sqrt3}\\dfrac{1}{x^2\\sqrt{4-x^2}}\\,dx$ par le changement $t=1/x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a $dt=\\blank[d8]{-dx/x^2}$. Comme $t>0$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\sqrt{4-x^2}=\\dfrac{\\sqrt{\\blank[d9]{4t^2-1}}}{t}$"
+                },
+                "Les bornes deviennent $\\blank[d10]{1}$ et $1/\\sqrt3$. Ainsi :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "I",
+                      "=",
+                      "\\int_{1/\\sqrt3}^{1}\\dfrac{\\blank[d11]{t}}{\\sqrt{4t^2-1}}\\,dt"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\left[\\dfrac14\\sqrt{4t^2-1}\\right]_{1/\\sqrt3}^{1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\dfrac{\\sqrt3}{6}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Ces erreurs sont à éviter absolument, elles coûtent des points : une intégration par parties n'est pertinente que si l'intégrale restante est plus simple. Lors d'un changement de variable, les bornes doivent être transformées immédiatement et les variables $x$ et $t$ ne doivent plus être mélangées."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Ordre, encadrement et valeur moyenne",
+      "court": "Ordre, encadrement et valeur moyenne",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Une primitive explicite n'est pas toujours disponible. L'ordre entre les fonctions permet pourtant de comparer, d'encadrer et d'étudier des suites définies par des intégrales."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment comparer deux intégrales sur $[a,b]$",
+          "body": [
+            "Soient $f$ et $g$ continues sur $[a,b]$, avec $a<b$.",
+            {
+              "t": "ul",
+              "items": [
+                "Si $f(x)\\geq0$ sur $[a,b]$, alors $\\displaystyle\\int_a^b f(x)\\,dx\\geq0$.",
+                "Si $f(x)\\geq g(x)$ sur $[a,b]$, alors $\\displaystyle\\int_a^b f(x)\\,dx\\geq\\int_a^b g(x)\\,dx$.",
+                "On a : $\\displaystyle \\left|\\int_a^b f(x)\\,dx\\right|\\leq\\int_a^b|f(x)|\\,dx$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment encadrer une intégrale par les bornes de $f$",
+          "body": [
+            "Si $m\\leq f(x)\\leq M$ pour tout $x\\in[a,b]$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{m(b-a)\\leq\\int_a^b f(x)\\,dx\\leq M(b-a)}$"
+            },
+            "En particulier, si $|f(x)|\\leq M$, alors $\\displaystyle\\left|\\int_a^b f(x)\\,dx\\right|\\leq M(b-a)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Preuve de l'encadrement intégral",
+          "body": [
+            "Supposons que $m\\leq f(x)\\leq M$ pour tout $x\\in[a,b]$. Comme $f(x)-m\\geq0$, la positivité de l'intégrale donne :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\int_a^b f(x)\\,dx-m(b-a)\\geq0$"
+            },
+            "De même, $M-f(x)\\geq0$, donc :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle M(b-a)-\\int_a^b f(x)\\,dx\\geq0$"
+            },
+            "On en déduit :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{m(b-a)\\leq\\int_a^b f(x)\\,dx\\leq M(b-a)}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Encadrons $\\displaystyle\\int_0^1 e^{x^2}\\,dx$ sans chercher de \\mot{primitive}{primitive}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur $[0,1]$, on a $0\\leq x^2\\leq\\blank[e1]{x}$. Comme la fonction exponentielle est croissante :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 1\\leq e^{x^2}\\leq\\blank[e2]{e^x}$"
+                },
+                "En intégrant entre $0$ et $1$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{1\\leq\\int_0^1 e^{x^2}\\,dx\\leq\\blank[e3]{e-1}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'appelle-t-on la valeur moyenne de $f$",
+          "body": [
+            "Soit $f$ continue sur $[a,b]$, avec $a<b$. Sa \\textbf{valeur moyenne} sur cet intervalle est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{m=\\dfrac1{b-a}\\int_a^b f(x)\\,dx}$"
+            },
+            "Le rectangle de largeur $b-a$ et de hauteur $m$ possède la même aire algébrique que celle représentée par l'intégrale."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons la valeur moyenne de $f(x)=3x^2-4x+5$ sur $[0,10]$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "D'après la définition :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "m",
+                      "=",
+                      "\\dfrac{1}{\\blank[e4]{10}}\\int_0^{10}(3x^2-4x+5)\\,dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac1{10}\\left[\\blank[e5]{x^3-2x^2+5x}\\right]_0^{10}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\blank[e6]{85}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Pour $n\\geq0$, \\mot{poser}{on pose} $u_n=\\displaystyle\\int_0^1\\dfrac{t^n}{1+t^2}\\,dt$. Étudions la convergence de $(u_n)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour $t\\in[0,1]$, l'intégrande est positif, donc $u_n\\geq\\blank[e7]{0}$. De plus $t^{n+1}\\leq t^n$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 0\\leq u_{\\blank[e8]{n+1}}\\leq u_n$"
+                },
+                "La suite est décroissante et minorée. Enfin :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 0\\leq u_n\\leq\\int_0^1t^n\\,dt=\\dfrac{1}{\\blank[e9]{n+1}}$"
+                },
+                "Par encadrement :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[e10]{0}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Comparaison.} Une inégalité entre deux intégrales doit provenir d'une inégalité valable sur tout l'intervalle.",
+            "\\textbf{Valeur moyenne.} Elle n'est pas, en général, la moyenne des valeurs prises aux deux extrémités."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Aires sous une courbe et entre deux courbes",
+      "court": "Aires sous une courbe et entre deux courbes",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "L'intégrale possède une interprétation géométrique, mais son signe doit être maîtrisé. Une aire géométrique est toujours positive, contrairement à une aire algébrique."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer l'aire sous une courbe",
+          "body": [
+            "Soit $f$ continue sur $[a,b]$, avec $a<b$.",
+            {
+              "t": "ul",
+              "items": [
+                "Si $f\\geq0$, alors $\\displaystyle\\mathcal A=\\int_a^b f(x)\\,dx$.",
+                "Si $f\\leq0$, alors $\\displaystyle\\mathcal A=-\\int_a^b f(x)\\,dx$.",
+                "Dans le cas général : $\\displaystyle \\large\\boxed{\\mathcal A=\\int_a^b|f(x)|\\,dx}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons l'\\mot{aire}{aire} sous la droite $y=2x-1$ sur $[2,5]$ et vérifions-la géométriquement."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La fonction est positive sur $[2,5]$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\mathcal A=\\int_2^5\\blank[f1]{(2x-1)}\\,dx=\\left[\\blank[f2]{x^2-x}\\right]_2^5=\\boxed{18}$"
+                },
+                "Le domaine est aussi un trapèze de côtés parallèles $3$ et $\\blank[f3]{9}$, et de largeur $3$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\dfrac{\\blank[f4]{3+9}}{2}\\times3=18$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer l'aire entre deux courbes",
+          "body": [
+            "Soient $f$ et $g$ continues sur $[a,b]$. Si $f(x)\\geq g(x)$ sur tout l'intervalle, alors l'aire comprise entre leurs courbes est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\mathcal A=\\int_a^b\\bigl(f(x)-g(x)\\bigr)\\,dx}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment organiser un calcul d'aire entre deux courbes",
+          "body": [
+            "Résoudre $f(x)=g(x)$ pour repérer les intersections. Étudier le signe de $f-g$ sur chaque intervalle obtenu. Placer la fonction supérieure en premier dans l'intégrande. Découper le calcul si l'ordre des courbes change."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f(x)=-x^2+2$ et $g(x)=x^2-2x-2$. Calculons l'\\mot{aire}{aire} comprise entre leurs courbes sur $[-1,2]$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On compare :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f(x)-g(x)=-2x^2+2x+4=-2\\blank[f5]{(x+1)(x-2)}$"
+                },
+                "Cette expression est positive sur $\\blank[f6]{[-1,2]}$. Donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathcal A",
+                      "=",
+                      "\\int_{\\blank[f7]{-1}}^{2}\\bigl(f(x)-g(x)\\bigr)\\,dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\blank[f8]{9}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Deux choses à ne surtout pas confondre :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\int_a^b f(x)\\,dx$ représente une aire algébrique.",
+                "L'aire géométrique totale utilise $|f|$.",
+                "Entre deux courbes, il faut déterminer laquelle est au-dessus avant d'écrire l'intégrande."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Volumes par sections et solides de révolution",
+      "court": "Volumes par sections et solides de révolution",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Un solide peut être reconstruit en additionnant les aires de ses sections. Cette idée conduit à une formule générale et au cas particulier des disques de révolution."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer un volume par sections parallèles",
+          "body": [
+            "Un solide est compris entre les plans de cotes $a$ et $b$. Si sa section à la cote $t$ possède une aire continue $S(t)$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{V=\\int_a^b S(t)\\,dt}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Retrouvons le \\mot{volume}{volume} d'une boule de \\mot{rayon}{rayon} $R$ par la méthode des sections."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "À la cote $t\\in[-R,R]$, la section est un disque de rayon $\\blank[g1]{\\sqrt{R^2-t^2}}$. Son aire vaut :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle S(t)=\\pi\\blank[g2]{(R^2-t^2)}$"
+                },
+                "Ainsi :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V",
+                      "=",
+                      "\\int_{\\blank[g3]{-R}}^{R}\\pi(R^2-t^2)\\,dt"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\dfrac43\\pi \\blank[g4]{R^3}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle formule donne le volume d'un solide de révolution",
+          "body": [
+            "Soit $f$ continue sur $[a,b]$. Le domaine compris entre la courbe $y=f(x)$, l'axe des abscisses et les droites verticales d'abscisses $a$ et $b$ engendre, par rotation autour de l'axe des abscisses, un volume :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{V=\\pi\\int_a^b\\bigl(f(x)\\bigr)^2\\,dx}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons le \\mot{volume}{volume} engendré par la \\mot{rotation}{rotation} du \\mot{domaine}{domaine} sous $y=\\cos x$ sur $[0,\\pi/2]$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La formule des disques donne :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V",
+                      "=",
+                      "\\pi\\int_0^{\\pi/2}\\blank[g5]{\\cos^2x}\\,dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\pi\\left[\\dfrac{x}{2}+\\blank[g6]{\\dfrac{\\sin2x}{4}}\\right]_0^{\\pi/2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\blank[g7]{\\dfrac{\\pi^2}{4}}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Précision importante :} ce n'est pas la courbe seule qui engendre le solide, mais le domaine compris entre la courbe et l'axe. Dans la formule des disques, le rayon est $|f(x)|$, mais son carré vaut $f(x)^2$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Sommes de Riemann et limites de suites",
+      "court": "Sommes de Riemann et limites de suites",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Une intégrale peut être approchée par une somme d'aires de rectangles. Inversement, certaines limites de sommes se reconnaissent comme des intégrales sur un intervalle."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment les rectangles encadrent-ils l'intégrale",
+          "body": [
+            "Supposons $f$ croissante sur $[a,b]$ et partageons l'intervalle en $n$ sous-intervalles de longueur $h=(b-a)/n$. Sur chaque sous-intervalle, le rectangle construit à gauche est sous la courbe et celui construit à droite est au-dessus. En additionnant, on obtient deux sommes qui encadrent l'intégrale."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle limite définit une somme de Riemann",
+          "body": [
+            "Si $f$ est continue sur $[a,b]$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{b-a}{n}\\sum_{k=1}^{n}f\\!\\left(a+k\\dfrac{b-a}{n}\\right)=\\int_a^b f(x)\\,dx}$"
+            },
+            "La même limite est obtenue avec une somme allant de $k=0$ à $n-1$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Preuve par rectangles dans le cas croissant",
+          "body": [
+            "Posons $x_k=a+k\\dfrac{b-a}{n}$ et $h=\\dfrac{b-a}{n}$. Comme $f$ est croissante, pour tout $x\\in[x_k,x_{k+1}]$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle f(x_k)\\leq f(x)\\leq f(x_{k+1})$"
+            },
+            "Après multiplication par $h$ et intégration sur $[x_k,x_{k+1}]$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle hf(x_k)\\leq\\int_{x_k}^{x_{k+1}}f(x)\\,dx\\leq hf(x_{k+1})$"
+            },
+            "En additionnant ces inégalités :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle s_n\\leq\\int_a^b f(x)\\,dx\\leq S_n$"
+            },
+            "Or :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\lim_{n \\to +\\infty}(S_n-s_n)=\\lim_{n \\to +\\infty}\\dfrac{b-a}{n}\\bigl(f(b)-f(a)\\bigr)=0$"
+            },
+            "Les deux sommes ont donc la même limite, égale à l'intégrale. La généralisation à toute fonction continue est admise dans le cours."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment reconnaître une somme de Riemann",
+          "body": [
+            "Faire apparaître un facteur $1/n$. Réécrire le terme général sous la forme $f\\bigl(a+k(b-a)/n\\bigr)$. Identifier l'intervalle $[a,b]$ et vérifier la continuité de $f$. Remplacer ensuite la somme par l'intégrale correspondante."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_n=\\displaystyle\\sum_{k=1}^{n}\\dfrac1{n+k}$. Déterminons sa \\mot{limite}{limite}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On normalise :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle u_n=\\blank[h1]{\\dfrac1n}\\sum_{k=1}^{n}\\dfrac1{1+k/n}$"
+                },
+                "On reconnaît une somme de Riemann associée à $f(x)=\\blank[h2]{1/x}$ sur $[1,2]$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{n\\to+\\infty}u_n=\\int_{\\blank[h3]{1}}^2\\dfrac{dx}{x}=\\boxed{\\ln2}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $v_n=\\displaystyle\\sum_{k=1}^{n}\\dfrac1{\\sqrt{n^2+kn}}$. Déterminons sa \\mot{limite}{limite}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On extrait $n^{\\blank[h4]{2}}$ du radical :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle v_n=\\dfrac1n\\sum_{k=1}^{n}\\dfrac1{\\blank[h5]{\\sqrt{1+k/n}}}$"
+                },
+                "La somme correspond à $f(x)=\\blank[h6]{1/\\sqrt{x}}$ sur $[1,2]$. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{n\\to+\\infty}v_n=\\int_1^2\\dfrac{dx}{\\sqrt{x}}=\\boxed{\\blank[h7]{2(\\sqrt2-1)}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac1n\\sum_{k=1}^{n}\\cos\\!\\left(\\dfrac{k\\pi}{n}\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On reconnaît la fonction $f(x)=\\blank[h8]{\\cos(\\pi x)}$ sur $[0,1]$. Ainsi :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{n\\to+\\infty}\\dfrac1n\\sum_{k=1}^{n}\\cos\\!\\left(\\blank[h9]{\\dfrac{k\\pi}{n}}\\right)",
+                      "=",
+                      "\\int_{\\blank[h10]{0}}^1\\cos(\\pi x)\\,dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\blank[h11]{0}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Ces erreurs très fréquentes vous coûteront des points :",
+            {
+              "t": "ul",
+              "items": [
+                "Faire apparaître correctement le facteur $1/n$ avant d'identifier une somme de Riemann.",
+                "Extraire la bonne puissance de $n$ lorsqu'un radical apparaît.",
+                "Conserver dans l'intégrande le coefficient présent dans l'argument de la fonction."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-math/calcul-integral/revisions/fiche_calcul_integral_cours.json"
+}

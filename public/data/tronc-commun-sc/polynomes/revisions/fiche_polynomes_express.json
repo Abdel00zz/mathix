@@ -1,0 +1,615 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Les polynômes",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "Tronc Commun Toutes Séries : Biof"
+  },
+  "accueil": {
+    "intro": [
+      "Ce chapitre étudie les polynômes : définition, degré, opérations (somme, différence, produit), racines, loi du reste et factorisation complète par division euclidienne. Les polynômes sont le langage algébrique universel — toute expression en $x$ se ramène à eux. La \\textbf{principale difficulté} est la division euclidienne de polynômes et la chasse aux racines entières : il faut tester méthodiquement les diviseurs du terme constant et ne pas oublier de vérifier le reste. C'est Al-Khwarizmi qui, au IXᵉ siècle, a systématisé la manipulation des expressions polynomiales, un héritage que Galois et Abel ont prolongé pour fonder la théorie moderne des équations algébriques."
+    ],
+    "portrait": {
+      "name": "Al-Khwarizmi",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_ibn_Musa_al-Khwarizmi.jpg",
+      "alt": "Portrait de Al-Khwarizmi",
+      "dates": "~780–850"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Définition d'un polynôme",
+      "court": "Définition d'un polynôme",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Avant d'opérer sur les polynômes, il faut savoir les reconnaître, nommer leur degré et identifier leurs coefficients. Cette section pose le vocabulaire fondamental utilisé dans tout le chapitre."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un polynôme de degré $n$ ?",
+          "body": [
+            "On appelle \\textbf{polynôme de degré $n$} toute expression de la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{P(x) = a_n x^n + a_{n-1} x^{n-1} + \\cdots + a_2 x^2 + a_1 x + a_0}$"
+            },
+            "avec $a_n \\neq 0$. Les réels $a_n, a_{n-1}, \\ldots, a_1, a_0$ sont les \\textbf{coefficients} du polynôme.",
+            "Vocabulaire des éléments :",
+            {
+              "t": "ol",
+              "items": [
+                "$a_n$ : \\textbf{coefficient dominant} (celui devant $x^n$, toujours $\\neq 0$)",
+                "$a_0$ : \\textbf{terme constant} (valeur de $P$ en $x = 0$)",
+                "$d^\\circ(P) = n$ : \\textbf{degré} du polynôme",
+                "$a_k x^k$ : \\textbf{monôme} de degré $k$ ; si $a_k = 0$, le terme est absent mais son coefficient existe"
+              ]
+            },
+            "\\textbf{Cas particuliers :}",
+            {
+              "t": "ul",
+              "items": [
+                "$P(x) = ax^2 + bx + c$ avec $a \\neq 0$ : \\textbf{trinôme du 2ᵉ degré}",
+                "$P(x) = ax + b$ avec $a \\neq 0$ : \\textbf{polynôme du 1ᵉʳ degré}",
+                "$P(x) = 0$ : \\textbf{polynôme nul}. Tous ses coefficients sont nuls, donc il n'a \\textbf{pas de degré réel}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intuition",
+          "body": [
+            "Imaginez un polynôme comme un escalier : chaque marche est un monôme $a_k x^k$, du bas ($a_0$, la constante) jusqu'au sommet ($a_n x^n$, le terme dominant). Le degré, c'est le nombre de la marche la plus haute, c'est-à-dire celle qui domine toutes les autres. Si une marche est absente (coefficient nul), l'escalier a un trou, mais les marches du dessus et du dessous existent toujours."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Pour $P(x) = -5x^4 + \\sqrt{3}\\,x^2 + 4x - 7$, déterminons le degré, le \\mot{coefficient}{coefficient} dominant, le terme constant et tous les coefficients."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On réécrit $P(x)$ en faisant apparaître \\textbf{tous} les degrés :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle P(x) = -5x^4 + \\blank[a1]{0}x^3 + \\sqrt{3}\\,x^2 + 4x + (-7)$"
+                },
+                "On identifie :",
+                {
+                  "t": "ol",
+                  "items": [
+                    "$d^\\circ(P) = \\blank[a2]{4}$ : le plus haut exposant dont le coefficient est non nul",
+                    "Coefficient dominant : $a_4 = \\blank[a3]{-5}$",
+                    "Terme constant : $a_0 = \\blank[a4]{-7}$",
+                    "Liste complète des coefficients : $a_4 = -5$, $a_3 = 0$, $a_2 = \\sqrt{3}$, $a_1 = \\blank[a5]{4}$, $a_0 = -7$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Le polynôme nul $P(x) = 0$ n'a pas de degré réel. On ne peut pas lui attribuer de degré car tous ses coefficients sont nuls : il n'y a pas de \"marche la plus haute\".",
+            "Ne pas confondre :",
+            {
+              "t": "ul",
+              "items": [
+                "$P(x) = 0$ : le \\textbf{polynôme nul}, expression identiquement nulle pour tout $x$",
+                "$P(a) = 0$ pour un certain $a$ : la valeur de $P$ est nulle en $x = a$, donc $a$ est une \\textbf{racine}, mais $P$ n'est pas le polynôme nul"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Égalité de deux polynômes",
+      "court": "Égalité de deux polynômes",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait identifier un polynôme. On pose maintenant une règle précise pour décider si deux polynômes sont égaux : il ne suffit pas qu'ils coïncident pour quelques valeurs de $x$, il faut que \\textbf{tous} leurs coefficients coïncident."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand deux polynômes sont-ils égaux ?",
+          "body": [
+            "Deux polynômes $P(x)$ et $Q(x)$ sont \\textbf{égaux} si et seulement si les coefficients des monômes de \\textbf{même degré} sont égaux :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{P = Q \\Leftrightarrow \\forall k,\\; a_k = b_k}$"
+            },
+            "En pratique, pour identifier les coefficients inconnus :",
+            {
+              "t": "ol",
+              "items": [
+                "Développer et réduire $P(x)$ et $Q(x)$",
+                "Aligner les termes de même degré",
+                "Écrire l'égalité entre les coefficients de chaque degré",
+                "Résoudre le système obtenu"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $P(x) = ax^3 + (b-2)x^2 + (4-c)x + d$ et $Q(x) = -3x^3 + x^2 + 7$. Déterminons $a$, $b$, $c$ et $d$ sachant que $P(x) = Q(x)$ pour tout réel $x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie les coefficients de chaque degré :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\text{degré 3}",
+                      "",
+                      ": \\quad a = \\blank[b1]{-3}"
+                    ],
+                    [
+                      "",
+                      "\\text{degré 2}",
+                      "",
+                      ": \\quad b - 2 = \\blank[b2]{1} \\quad \\Rightarrow \\quad b = \\blank[b3]{3}"
+                    ],
+                    [
+                      "",
+                      "\\text{degré 1}",
+                      "",
+                      ": \\quad 4 - c = \\blank[b4]{0} \\quad \\Rightarrow \\quad c = \\blank[b5]{4}"
+                    ],
+                    [
+                      "",
+                      "\\text{degré 0}",
+                      "",
+                      ": \\quad d = 7"
+                    ]
+                  ]
+                },
+                "On vérifie : $P(x) = -3x^3 + (3-2)x^2 + (4-4)x + 7 = -3x^3 + x^2 + 7 = Q(x)$. Résultat \\textbf{cohérent}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "L'identification des coefficients est une technique fondamentale en algèbre. Elle repose sur le fait que si $P(x) = Q(x)$ pour \\textbf{tout} réel $x$, alors en particulier pour des valeurs bien choisies ($x = 0$, $x = 1$, $x = -1$...) on peut créer autant d'équations que d'inconnues.",
+            "Mais attention : deux polynômes peuvent coïncider en un nombre fini de points sans être égaux. L'égalité polynomiale exige la coïncidence pour \\textbf{tous} les $x \\in \\mathbb{R}$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Opérations sur les polynômes",
+      "court": "Opérations sur les polynômes",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait comparer deux polynômes. On apprend maintenant à les additionner, soustraire et multiplier. Ces opérations produisent toujours un nouveau polynôme, et le degré du résultat obéit à des règles précises."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les règles de degré pour les opérations ?",
+          "body": [
+            "Soient $P$ et $Q$ deux polynômes non nuls.",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Somme et différence} : $\\displaystyle d^\\circ(P \\pm Q) \\leq \\sup\\bigl(d^\\circ(P)\\,,\\, d^\\circ(Q)\\bigr)$ L'inégalité devient une égalité sauf si les termes dominants se simplifient (annulation des coefficients dominants).",
+                "\\textbf{Produit} : $\\displaystyle \\boxed{d^\\circ(P \\times Q) = d^\\circ(P) + d^\\circ(Q)}$ Le degré du produit est \\textbf{toujours} la somme des degrés : les termes dominants ne peuvent pas s'annuler."
+              ]
+            },
+            "\\textbf{Remarque :} le polynôme nul est l'élément neutre pour l'addition. $P + 0 = P$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer la somme et la différence de deux polynômes ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Aligner} les termes de même degré (écrire les deux polynômes l'un sous l'autre)",
+                "\\textbf{Additionner ou soustraire} les coefficients de chaque degré — Seuls les monômes de \\textbf{même degré} peuvent se combiner — Un terme absent d'un polynôme a coefficient 0",
+                "\\textbf{Simplifier} les termes dont le coefficient résultant est nul",
+                "\\textbf{Vérifier} le degré du résultat : il doit être $\\leq \\sup(d^\\circ P, d^\\circ Q)$"
+              ]
+            },
+            "\\textbf{Piège :} ne jamais \"additionner des exposants\" : $3x^2 + 5x^2 = 8x^2$, pas $8x^4$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer le produit de deux polynômes ?",
+          "body": [
+            "Pour multiplier $P(x)$ par $Q(x)$ :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Distribuer} chaque monôme de $P$ sur tous les monômes de $Q$ : chaque terme de $P$ multiplie chaque terme de $Q$",
+                "\\textbf{Écrire} tous les produits obtenus : si $P$ a $m$ termes et $Q$ en a $n$, on obtient $m \\times n$ produits",
+                "\\textbf{Regrouper} les monômes de même degré et additionner leurs coefficients",
+                "\\textbf{Vérifier} le degré : $d^\\circ(P \\times Q)$ doit égaler $d^\\circ(P) + d^\\circ(Q)$"
+              ]
+            },
+            "\\textbf{Astuce :} pour un produit $(ax^p + \\cdots)(bx^q + \\cdots)$, commencer par le terme dominant $ab\\,x^{p+q}$ : s'il est correct, les autres calculs ont de bonnes chances de l'être aussi.",
+            "\\textbf{Piège :} ne pas oublier les termes dont l'exposant est absent dans l'un des polynômes (coefficient 0) : ils disparaissent naturellement du produit."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $P(x) = 4x^3 + 3x^2 - 4x + 1$ et $Q(x) = 3x^5 - 3x^3 - 6x - 3$. Calculons $(P+Q)(x)$, $(P-Q)(x)$ et précisons le degré de chaque résultat."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Calcul de $(P+Q)(x)$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(P+Q)(x)",
+                      "=",
+                      "3x^5 + (4-3)x^3 + 3x^2 + (-4-6)x + (1-3)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[c1]{3x^5 + x^3 + 3x^2 - 10x - 2}"
+                    ]
+                  ]
+                },
+                "$d^\\circ(P+Q) = \\blank[c2]{5} = \\sup(3, 5)$ (les termes dominants ne s'annulent pas).",
+                "\\textbf{Calcul de $(P-Q)(x)$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(P-Q)(x)",
+                      "=",
+                      "-3x^5 + (4+3)x^3 + 3x^2 + (-4+6)x + (1+3)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[c3]{-3x^5 + 7x^3 + 3x^2 + 2x + 4}"
+                    ]
+                  ]
+                },
+                "$d^\\circ(P-Q) = \\blank[c4]{5}$. Les termes dominants \\blank[c5]{ne s'annulent pas} : $d^\\circ = \\sup(3,5) = 5$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Pour la somme, le degré peut être \\textbf{strictement inférieur} à $\\sup(d^\\circ P, d^\\circ Q)$ quand les coefficients dominants s'annulent. Exemple :",
+            "$P(x) = 2x^3 + x$ et $Q(x) = -2x^3 + 5$ donnent $(P+Q)(x) = x + 5$, de degré 1, alors que $\\sup(3,3) = 3$.",
+            "Pour le \\textbf{produit}, cette annulation est impossible : le coefficient dominant de $P \\times Q$ est $a_n \\times b_m \\neq 0$ (produit de deux non-nuls). Donc $d^\\circ(P \\times Q) = d^\\circ P + d^\\circ Q$ est toujours une \\textbf{égalité}."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Racine d'un polynôme : loi du reste",
+      "court": "Racine d'un polynôme : loi du reste",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On maîtrise les opérations sur les polynômes. On étudie maintenant les valeurs qui annulent un polynôme : les racines. La loi du reste relie racines et divisibilité par un binôme de la forme $(x - a)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une racine d'un polynôme ?",
+          "body": [
+            "Soit $P(x)$ un polynôme. Un réel $a$ est une \\textbf{racine} (ou \\textbf{zéro}) de $P$ si et seulement si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{P(a) = 0}$"
+            },
+            "En d'autres termes, $a$ est une racine de $P$ si $a$ annule le polynôme. Les deux termes \"racine\" et \"zéro\" désignent exactement la même notion."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'énonce la loi du reste ?",
+          "body": [
+            "Soit $P(x)$ un polynôme et $a$ un réel.",
+            "\\textbf{Loi du reste :} le reste de la division euclidienne de $P(x)$ par le binôme $(x - a)$ est égal à la valeur numérique de $P$ en $a$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{r = P(a)}$"
+            },
+            "\\textbf{Conséquence directe : critère de divisibilité}",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle P(x) \\text{ est divisible par } (x-a) \\Leftrightarrow P(a) = 0$"
+            },
+            "En d'autres termes : $a$ est une racine de $P$ si et seulement si $(x - a)$ divise $P(x)$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $P(x) = x^3 + 3x^2 - 4x - 12$. Vérifions que $2$ et $-3$ sont deux racines de $P(x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Test de $x = 2$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "P(2)",
+                      "=",
+                      "2^3 + 3 \\times 2^2 - 4 \\times 2 - 12"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "8 + 12 - 8 - 12"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d1]{0}"
+                    ]
+                  ]
+                },
+                "Puisque $P(2) = 0$, le réel $\\blank[d2]{2}$ est bien une racine de $P(x)$, donc $P(x)$ est divisible par $\\blank[d3]{(x-2)}$.",
+                "\\textbf{Test de $x = -3$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "P(-3)",
+                      "=",
+                      "(-3)^3 + 3(-3)^2 - 4(-3) - 12"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-27 + 27 + 12 - 12"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d4]{0}"
+                    ]
+                  ]
+                },
+                "Puisque $P(-3) = 0$, le réel $-3$ est une racine et $P(x)$ est divisible par \\blank[d5]{$(x+3)$}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment tester si un réel $a$ est racine d'un polynôme ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Calculer} $P(a)$ en substituant $x = a$ dans l'expression de $P(x)$",
+                "\\textbf{Simplifier} soigneusement : respecter l'ordre des opérations, les signes des puissances",
+                "\\textbf{Conclure} selon le résultat : — $P(a) = 0$ : $a$ est une racine, $(x-a)$ divise $P(x)$ — $P(a) \\neq 0$ : $a$ n'est pas une racine, le reste de la division par $(x-a)$ vaut $P(a)$"
+              ]
+            },
+            "\\textbf{Astuce pour chercher des racines entières :} les racines entières de $P(x) = a_n x^n + \\cdots + a_0$ sont nécessairement des diviseurs de $a_0$ (terme constant). Tester $\\pm 1, \\pm 2, \\ldots$ en commençant par les plus petits."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La loi du reste est très puissante : elle transforme un problème de division de polynômes (calcul long) en un simple calcul de valeur numérique.",
+            "Récapitulatif des équivalences :",
+            {
+              "t": "ol",
+              "items": [
+                "$P(a) = 0$ $\\Leftrightarrow$ $a$ est une \\textbf{racine} de $P$",
+                "$P(a) = 0$ $\\Leftrightarrow$ $(x - a)$ \\textbf{divise} $P(x)$",
+                "$(x - a) \\mid P(x)$ $\\Leftrightarrow$ il existe un polynôme $Q(x)$ tel que $P(x) = (x-a) \\times Q(x)$"
+              ]
+            },
+            "Ces trois formulations sont entièrement équivalentes et s'utilisent selon le contexte."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Factorisation d'un polynôme : division euclidienne",
+      "court": "Factorisation d'un polynôme : division…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait identifier les racines d'un polynôme. On apprend maintenant à factoriser complètement un polynôme en produit de binômes de la forme $(x - a)$, en enchaînant loi du reste et division euclidienne."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment la factorisation se déduit-elle d'une racine ?",
+          "body": [
+            "Soit $P(x)$ un polynôme de degré $n$ et $\\alpha$ une racine de $P$.",
+            "D'après la loi du reste, $(x - \\alpha)$ divise $P(x)$. Il existe donc un polynôme $Q(x)$ de degré $n - 1$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{P(x) = (x - \\alpha) \\times Q(x)}$"
+            },
+            "On trouve $Q(x)$ par la \\textbf{division euclidienne} de $P(x)$ par $(x - \\alpha)$.",
+            "\\textbf{Stratégie de factorisation complète :}",
+            {
+              "t": "ol",
+              "items": [
+                "Trouver une première racine $\\alpha_1$ (tester les diviseurs du terme constant)",
+                "Diviser $P(x)$ par $(x - \\alpha_1)$ pour obtenir $Q(x)$",
+                "Trouver une racine $\\alpha_2$ de $Q(x)$ et recommencer",
+                "Continuer jusqu'à obtenir un produit de binômes de degré 1"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment effectuer la division euclidienne d'un polynôme ?",
+          "body": [
+            "Pour diviser $P(x)$ par un diviseur $D(x)$ et obtenir $P(x) = D(x) \\times Q(x) + R(x)$ :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Poser} la division : écrire $P(x)$ à gauche et $D(x)$ à droite d'une barre",
+                "\\textbf{Diviser} le terme dominant de $P$ par le terme dominant de $D$ : c'est le premier terme de $Q$",
+                "\\textbf{Multiplier} ce premier terme de $Q$ par $D(x)$ et \\textbf{soustraire} du dividende courant",
+                "\\textbf{Abaisser} les termes suivants et \\textbf{répéter} jusqu'à ce que le reste soit de degré $<$ degré de $D$",
+                "\\textbf{Vérifier} : $D(x) \\times Q(x) + R(x)$ doit redonner $P(x)$"
+              ]
+            },
+            "\\textbf{Si on sait que la division est exacte} (reste nul), vérifier que $P(\\alpha) = 0$ avant de commencer : la loi du reste garantit alors que le reste sera bien 0."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $P(x) = x^3 + 2x^2 - 5x - 6$. Montrons que $-3$ est une \\mot{racine}{racine}, effectuons la division euclidienne par $(x+3)$, puis factorisons complètement $P(x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Vérification de la racine :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "P(-3)",
+                      "=",
+                      "(-3)^3 + 2(-3)^2 - 5(-3) - 6"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-27 + 18 + 15 - 6"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[e1]{0}"
+                    ]
+                  ]
+                },
+                "Donc $\\blank[e2]{-3}$ est une racine et $P(x)$ est divisible par $\\blank[e3]{(x+3)}$.",
+                "\\textbf{Schéma classique de la division euclidienne :}",
+                "$\\begin{array}{r|l}x^3+2x^2-5x-6 & x+3\\\\\\hline x^3+3x^2 & x^2-x-2\\\\\\hline -x^2-5x & \\\\-x^2-3x & \\\\\\hline -2x-6 & \\\\-2x-6 & \\\\\\hline 0 & \\end{array}$",
+                "On lit directement le quotient : $Q(x) = \\blank[e4]{x^2 - x - 2}$. On a donc $P(x) = (x+3)(x^2-x-2)$.",
+                "\\textbf{Factorisation de $Q(x) = x^2 - x - 2$ :}",
+                "On cherche les racines de $Q$ : $Q(2) = 4 - 2 - 2 = \\blank[e5]{0}$, donc $2$ est racine. On factorise alors : $x^2 - x - 2 = (x-2)(\\blank[e6]{x+1})$.",
+                "\\textbf{Factorisation complète :}$\\boxed{P(x) = (x+3)(x+1)(x-2)}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La division euclidienne de polynômes fonctionne exactement comme celle des entiers, mais avec des monômes au lieu de chiffres. Trois parallèles à retenir :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Entiers} : $a = b \\times q + r$ avec $0 \\leq r < b$ ; \\textbf{Polynômes} : $P = D \\times Q + R$ avec $d^\\circ(R) < d^\\circ(D)$",
+                "Dans les deux cas, le \\textbf{reste est nul} si et seulement si le diviseur \\textbf{divise exactement} le dividende",
+                "La \\textbf{loi du reste} est l'analogue de la vérification $r = a - b \\times q$, mais calculée directement par $P(a)$"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Synthèse",
+      "court": "Synthèse",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On a parcouru toute la théorie des polynômes : définition, opérations, racines, loi du reste et factorisation. Ce récapitulatif regroupe les résultats essentiels à maîtriser."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Ce qu'il faut retenir sur les polynômes",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "$P(x) = a_n x^n + \\cdots + a_0$ avec $a_n \\neq 0$ : degré $n$, coefficient dominant $a_n$, terme constant $a_0$",
+                "Polynôme nul : tous coefficients nuls, \\textbf{pas de degré}",
+                "Égalité $P = Q$ : coefficients de même degré égaux",
+                "$d^\\circ(P \\pm Q) \\leq \\sup(d^\\circ P, d^\\circ Q)$ ; $d^\\circ(P \\times Q) = d^\\circ P + d^\\circ Q$ (égalité)",
+                "$a$ est racine de $P$ $\\Leftrightarrow$ $P(a) = 0$",
+                "Loi du reste : reste de $P(x) \\div (x-a)$ vaut $P(a)$",
+                "$P(a) = 0$ $\\Leftrightarrow$ $(x-a)$ divise $P(x)$ $\\Leftrightarrow$ $P(x) = (x-a) \\times Q(x)$",
+                "Factorisation : trouver une racine $\\alpha$, diviser par $(x-\\alpha)$, recommencer"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/tronc-commun-sc/polynomes/revisions/fiche_polynomes_cours.json"
+}

@@ -1,0 +1,736 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "L'ordre dans $\\mathbb{R}$",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "Tronc Commun Sciences"
+  },
+  "accueil": {
+    "intro": [
+      "Ce chapitre étudie l'ordre dans $\\mathbb{R}$ : comparaison de réels, propriétés des inégalités, valeur absolue, intervalles, encadrements et approximations décimales. Ces outils sont le socle de tout raisonnement rigoureux en analyse et permettent d'évaluer la précision d'un résultat numérique. La \\textbf{principale difficulté} est d'observer systématiquement le signe du multiplicateur avant toute opération sur une inégalité — multiplier par un négatif ou passer à l'inverse inverse le sens, une erreur très fréquente. C'est Richard Dedekind qui a, en 1872, formalisé rigoureusement la droite réelle et la notion de coupure, fondant ainsi toute l'analyse moderne sur un ordre précis."
+    ],
+    "portrait": {
+      "name": "Richard Dedekind",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Dedekind.jpeg",
+      "alt": "Portrait de Richard Dedekind",
+      "dates": "1831–1916"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "L'ordre dans $\\mathbb{R}$ et comparaison",
+      "court": "L'ordre dans $R$ et comparaison",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Comparer deux réels $a$ et $b$, c'est chercher lequel est le plus grand — ou s'ils sont égaux. La clé est simple : tout se ramène à étudier le signe de la différence $a - b$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment comparer deux réels avec une inégalité ?",
+          "body": [
+            "Soient $a$ et $b$ deux réels. Comparer $a$ et $b$ revient à étudier le signe de $a - b$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$a \\leq b$ $\\Leftrightarrow$ $b - a \\geq 0$",
+                "$a \\geq b$ $\\Leftrightarrow$ $b - a \\leq 0$",
+                "$a < b$ $\\Leftrightarrow$ $b - a > 0$ (strictement inférieur)",
+                "$a > b$ $\\Leftrightarrow$ $b - a < 0$ (strictement supérieur)"
+              ]
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\text{Comparer } a \\text{ et } b \\Leftrightarrow \\text{étudier le signe de } a - b}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Comparons les réels suivants en étudiant le signe de leur différence : $\\frac{3}{4}$ et $\\frac{5}{7}$, puis $\\sqrt{3}$ et $1{,}73$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Comparaison de $\\frac{3}{4}$ et $\\frac{5}{7}$ :} On calcule la différence en réduisant au même dénominateur :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{3}{4} - \\frac{5}{7}",
+                      "=",
+                      "\\frac{21}{28} - \\frac{\\blank[a1]{20}}{28} = \\frac{\\blank[a2]{1}}{28}"
+                    ]
+                  ]
+                },
+                "Puisque $\\frac{1}{28} > 0$, on conclut que $\\frac{3}{4}$ \\blank[a3]{$>$} $\\frac{5}{7}$.",
+                "\\textbf{Comparaison de $\\sqrt{3}$ et $1{,}73$ :} On étudie le signe de $\\sqrt{3} - 1{,}73$. Puisque $1{,}73^2 = \\blank[a4]{2{,}9929}$ et $\\sqrt{3}^2 = 3$, on a $1{,}73^2 < 3$, donc $1{,}73 < \\sqrt{3}$, d'où $\\sqrt{3} - 1{,}73 \\blank[a5]{> 0}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment les opérations interagissent-elles avec les inégalités ?",
+          "body": [
+            "Soient $a \\leq b$ et $c$, $d$ des réels.",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Addition} : — $a + c \\leq b + c$ et $a - c \\leq b - c$ (le sens ne change pas) — Si $c \\leq d$ aussi : $a + c \\leq b + d$",
+                "\\textbf{Multiplication} : — Si $c \\geq 0$ : $ac \\leq bc$ (le sens est \\textbf{conservé}) — Si $c \\leq 0$ : $ac \\geq bc$ (le sens est \\textbf{inversé})",
+                "\\textbf{Produit de deux réels de même signe} : $ab \\geq 0$",
+                "\\textbf{Racines carrées} (si $0 \\leq a \\leq b$) : $a^2 \\leq b^2$ et $\\sqrt{a} \\leq \\sqrt{b}$",
+                "\\textbf{Inverse} (si $ab > 0$, même signe) : $a \\leq b \\Rightarrow \\dfrac{1}{a} \\geq \\dfrac{1}{b}$ (le sens est \\textbf{inversé})"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Deux opérations \\textbf{inversent le sens de l'inégalité} — c'est la source principale d'erreurs :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Multiplication par un réel négatif :} si $a \\leq b$ et $c < 0$, alors $ac \\geq bc$",
+                "\\textbf{Passage à l'inverse :} si $0 < a \\leq b$, alors $\\dfrac{1}{a} \\geq \\dfrac{1}{b}$"
+              ]
+            },
+            "Exemple concret : $2 \\leq 5$, mais $-2 \\times 2 = -4 \\geq -10 = -2 \\times 5$, et $\\dfrac{1}{2} \\geq \\dfrac{1}{5}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{inequation}{inéquation} $-3x + 7 > 1$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On soustrait $7$ des deux membres : $-3x > 1 - 7$, donc $-3x > \\blank[a6]{-6}$.",
+                "On divise par $-3$. Puisque $-3 < 0$, le sens de l'inégalité \\blank[a7]{s'inverse} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "x < \\frac{-6}{-3} = \\blank[a8]{2}"
+                    ]
+                  ]
+                },
+                "L'ensemble solution est $\\blank[a9]{]-\\infty ; 2[}$.",
+                "Vérification : pour $x = 0$, on a $-3(0) + 7 = 7 > 1$. Le résultat est \\blank[a10]{cohérent}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une inéquation du premier degré ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Regrouper} les termes en $x$ d'un côté et les constantes de l'autre",
+                "\\textbf{Appliquer additions et soustractions} — le sens ne change pas",
+                "\\textbf{Diviser ou multiplier} pour isoler $x$ : — Par un réel \\textbf{positif} : le sens \\textbf{ne change pas} — Par un réel \\textbf{négatif} : le sens \\textbf{s'inverse} — toujours vérifier ce signe",
+                "\\textbf{Écrire la solution} sous forme d'intervalle",
+                "\\textbf{Vérifier} avec une valeur simple (par ex. $x = 0$)"
+              ]
+            },
+            "\\textbf{Astuce :} si $x$ apparaît des deux côtés, déplacer tous les termes en $x$ à gauche avant de diviser — on est alors sûr du signe du coefficient."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "La valeur absolue",
+      "court": "La valeur absolue",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait comparer deux réels. On introduit maintenant la valeur absolue, qui mesure la distance d'un réel à zéro — et plus généralement la distance entre deux réels sur la droite graduée."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que la valeur absolue d'un réel ?",
+          "body": [
+            "Pour tout $x \\in \\mathbb{R}$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{|x| = \\begin{cases} x & \\text{si } x \\geq 0 \\\\ -x & \\text{si } x < 0 \\end{cases}}$"
+            },
+            "Deux propriétés fondamentales :",
+            {
+              "t": "ul",
+              "items": [
+                "$|x| \\geq 0$ pour tout $x$ — la valeur absolue est toujours positive ou nulle",
+                "$|x| = 0 \\Leftrightarrow x = 0$"
+              ]
+            },
+            "\\textbf{Interprétation géométrique :} $|x|$ est la \\textbf{distance} entre le point d'abscisse $x$ et l'origine, et $|a - b|$ est la distance entre les points d'abscisses $a$ et $b$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés de calcul de la valeur absolue ?",
+          "body": [
+            "Pour tout $x, y \\in \\mathbb{R}$ et $a \\in \\mathbb{R}^+$ :",
+            "\\textbf{Propriétés algébriques :}",
+            {
+              "t": "ol",
+              "items": [
+                "$|x^2| = x^2$ (toujours positif)",
+                "$\\sqrt{x^2} = |x|$ (et \\textbf{non} $x$ en général)",
+                "$|xy| = |x| \\cdot |y|$",
+                "$\\left|\\dfrac{x}{y}\\right| = \\dfrac{|x|}{|y|}$ ($y \\neq 0$)"
+              ]
+            },
+            "\\textbf{Inégalités avec la valeur absolue :}",
+            {
+              "t": "ol",
+              "items": [
+                "$-|x| \\leq x \\leq |x|$",
+                "$|x + y| \\leq |x| + |y|$ (\\textbf{inégalité triangulaire})"
+              ]
+            },
+            "\\textbf{Équations :}",
+            {
+              "t": "ul",
+              "items": [
+                "$|x| = a \\Leftrightarrow x = a$ ou $x = -a$ ($a \\geq 0$)",
+                "$|x| = |y| \\Leftrightarrow x = y$ ou $x = -y$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $|{-5}|$, $|3 - 7|$, $\\sqrt{(-4)^2}$ et simplifions $|x - 2|$ pour $x < 2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$|{-5}| = \\blank[b1]{5}$ car $-5 < 0$.",
+                "$|3 - 7| = |{-4}| = \\blank[b2]{4}$ : c'est la distance entre 3 et 7 sur la droite graduée.",
+                "$\\sqrt{(-4)^2} = \\sqrt{16} = 4 = \\blank[b3]{|-4|}$ : on applique $\\sqrt{x^2} = |x|$.",
+                "Pour $x < 2$ : $x - 2 < 0$, donc $|x - 2| = \\blank[b4]{-(x-2)} = \\blank[b5]{2 - x}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quel lien y a-t-il entre valeur absolue et intervalles ?",
+          "body": [
+            "Soient $x \\in \\mathbb{R}$, $a \\in \\mathbb{R}$ et $r > 0$.",
+            "Les deux équivalences fondamentales :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\displaystyle \\boxed{|x| \\leq r \\Leftrightarrow -r \\leq x \\leq r \\Leftrightarrow x \\in [-r ; r]}$",
+                "$\\displaystyle \\boxed{|x| \\geq r \\Leftrightarrow x \\geq r \\text{ ou } x \\leq -r \\Leftrightarrow x \\in ]-\\infty ; -r] \\cup [r ; +\\infty[}$"
+              ]
+            },
+            "En particulier, $|x - a| \\leq r$ signifie que $x$ est à distance au plus $r$ de $a$ : $x \\in [a-r ; a+r]$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons les inéquations : $|2x - 3| \\leq 5$ et $|x + 1| > 4$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Résolution de $|2x-3| \\leq 5$ :} On applique $|u| \\leq r \\Leftrightarrow -r \\leq u \\leq r$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "-5 \\leq 2x - 3",
+                      "\\leq",
+                      "5"
+                    ],
+                    [
+                      "",
+                      "-5 + 3 \\leq 2x",
+                      "\\leq",
+                      "5 + 3"
+                    ],
+                    [
+                      "",
+                      "\\blank[b6]{-2} \\leq 2x",
+                      "\\leq",
+                      "\\blank[b7]{8}"
+                    ],
+                    [
+                      "",
+                      "x",
+                      "\\in",
+                      "\\blank[b8]{[-1 ; 4]}"
+                    ]
+                  ]
+                },
+                "\\textbf{Résolution de $|x+1| > 4$ :} On applique $|u| > r \\Leftrightarrow u > r$ ou $u < -r$ :",
+                "$x + 1 > 4$ donne $x > 3$, et $x + 1 < -4$ donne $x < \\blank[b9]{-5}$.",
+                "La solution est $x \\in \\blank[b10]{]-\\infty ; -5[ \\cup ]3 ; +\\infty[}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une inéquation avec valeur absolue ?",
+          "body": [
+            "Identifier le type d'inéquation, puis appliquer la transformation correspondante :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{$|u| \\leq r$} (ou $< r$) : transformer en double inégalité $-r \\leq u \\leq r$ — Résoudre le système en isolant $u$ — La solution est un \\textbf{intervalle borné}",
+                "\\textbf{$|u| \\geq r$} (ou $> r$) : transformer en deux cas $u \\geq r$ ou $u \\leq -r$ — Résoudre chaque inéquation séparément — La solution est une \\textbf{réunion de deux intervalles}",
+                "\\textbf{$|u| = r$} : transformer en deux équations $u = r$ ou $u = -r$"
+              ]
+            },
+            "\\textbf{Attention :} si $r < 0$, alors $|u| \\leq r$ n'a \\textbf{aucune solution} (la valeur absolue est toujours positive)."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "$\\sqrt{x^2}$ ne vaut \\textbf{pas} $x$ en général — c'est l'une des erreurs les plus fréquentes :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\sqrt{x^2} = |x|$ (toujours)",
+                "$\\sqrt{x^2} = x$ seulement si $x \\geq 0$",
+                "$\\sqrt{x^2} = -x$ si $x < 0$"
+              ]
+            },
+            "Exemple : $\\sqrt{(-3)^2} = \\sqrt{9} = 3 = |-3|$, et non $-3$. Ne jamais simplifier $\\sqrt{x^2}$ par $x$ sans vérifier le signe."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Les intervalles dans $\\mathbb{R}$",
+      "court": "Les intervalles dans $R$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait manier les inégalités et la valeur absolue. On formalise maintenant les intervalles, qui sont les ensembles de solutions les plus fréquents en lycée. Maîtriser leur notation est indispensable pour écrire correctement les réponses aux exercices."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quels sont les différents types d'intervalles ?",
+          "body": [
+            "Soient $a$ et $b$ deux réels avec $a < b$.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Notation} & \\textbf{Inégalité} & \\textbf{Bornes} \\\\\\hline [a;b] & a \\leq x \\leq b & \\text{fermé des deux côtés} \\\\\\hline ]a;b[ & a < x < b & \\text{ouvert des deux côtés} \\\\\\hline ]a;b] & a < x \\leq b & \\text{ouvert à gauche, fermé à droite} \\\\\\hline [a;b[ & a \\leq x < b & \\text{fermé à gauche, ouvert à droite} \\\\\\hline [a;+\\infty[ & x \\geq a & \\text{infini : toujours ouvert} \\\\\\hline ]a;+\\infty[ & x > a & \\text{infini : toujours ouvert} \\\\\\hline ]-\\infty;b] & x \\leq b & \\text{infini : toujours ouvert} \\\\\\hline ]-\\infty;b[ & x < b & \\text{infini : toujours ouvert} \\\\\\hline\\end{array}$"
+            },
+            "Pour un intervalle borné $[a;b]$ ou $]a;b[$ :",
+            {
+              "t": "ul",
+              "items": [
+                "Milieu : $\\dfrac{a+b}{2}$",
+                "Amplitude : $b - a$",
+                "Rayon : $\\dfrac{b-a}{2}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que l'intersection et la réunion de deux intervalles ?",
+          "body": [
+            "Soient $I$ et $J$ deux intervalles.",
+            {
+              "t": "ol",
+              "items": [
+                "L'\\textbf{intersection} $I \\cap J$ est l'ensemble des réels appartenant \\textbf{à la fois} à $I$ et à $J$",
+                "La \\textbf{réunion} $I \\cup J$ est l'ensemble des réels appartenant \\textbf{à $I$ ou à $J$} (ou aux deux)"
+              ]
+            },
+            "Les éléments de $I \\cap J$ appartiennent aussi à $I \\cup J$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $I \\cap J$ et $I \\cup J$ avec $I = [-3 ; 5[$ et $J = ]1 ; 8]$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour $I \\cap J$ : on cherche les réels appartenant aux deux intervalles à la fois. On prend la borne gauche la plus grande et la borne droite la plus petite :",
+                "La borne gauche vaut $\\max(-3 ; 1) = \\blank[c1]{1}$ (\\textbf{exclue} car exclue de $J$). La borne droite vaut $\\min(5 ; 8) = \\blank[c2]{5}$ (\\textbf{exclue} car exclue de $I$). Donc $I \\cap J = \\blank[c3]{]1 ; 5[}$.",
+                "Pour $I \\cup J$ : on prend la borne gauche la plus petite et la borne droite la plus grande :",
+                "$I \\cup J = \\blank[c4]{[-3 ; 8]}$ car les deux intervalles se chevauchent et il n'y a \\blank[c5]{pas de trou} entre eux."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer l'intersection et la réunion de deux intervalles ?",
+          "body": [
+            "\\textbf{Étape préliminaire :} représenter les deux intervalles sur une droite graduée.",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Intersection $I \\cap J$} — garder la partie commune : — Borne gauche : prendre la \\textbf{plus grande} des deux bornes gauches — Borne droite : prendre la \\textbf{plus petite} des deux bornes droites — Si borne gauche $\\geq$ borne droite : l'intersection est \\textbf{vide} ($\\emptyset$) — Conserver le crochet le plus restrictif (ouvert prioritaire si l'une est ouverte)",
+                "\\textbf{Réunion $I \\cup J$} — regrouper toute la partie couverte : — Si les intervalles se \\textbf{chevauchent ou se touchent} : écrire un seul intervalle avec la plus petite borne gauche et la plus grande borne droite — S'il y a un \\textbf{trou} (aucun point commun) : garder la forme $I \\cup J$ séparée"
+              ]
+            },
+            "\\textbf{Astuce :} la représentation graphique est toujours plus rapide — dessiner avant de calculer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Encadrement et opérations",
+      "court": "Encadrement et opérations",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On maîtrise les intervalles. On apprend maintenant à encadrer le résultat d'une opération à partir des encadrements de chaque terme. C'est la technique fondamentale pour estimer une valeur numérique inconnue."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un encadrement d'un réel ?",
+          "body": [
+            "Réaliser un \\textbf{encadrement} du réel $x$, c'est trouver deux réels $a \\leq x \\leq b$ (ou avec des inégalités strictes).",
+            "Les trois notions liées :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Amplitude} : $b - a$ — plus elle est petite, plus l'encadrement est précis",
+                "\\textbf{Valeur approchée par défaut} : $a$ (la borne inférieure)",
+                "\\textbf{Valeur approchée par excès} : $b$ (la borne supérieure)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment encadrer une somme et un produit ?",
+          "body": [
+            "Soient $x$ et $y$ des réels avec $a < x < b$ et $c < y < d$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Addition} : on additionne membre à membre : $\\displaystyle a + c < x + y < b + d$ Pour une \\textbf{différence} $x - y$ : encadrer d'abord $-y$ en inversant les bornes de $y$ ($-d < -y < -c$), puis additionner.",
+                "\\textbf{Multiplication} (pour $x, y > 0$, i.e. $0 < a < x < b$ et $0 < c < y < d$) : $\\displaystyle \\boxed{ac < xy < bd}$ Il suffit de multiplier les bornes correspondantes. Pour une \\textbf{division} : encadrer d'abord l'inverse en inversant les bornes et le sens, puis multiplier."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On sait que $1{,}4 < \\sqrt{2} < 1{,}5$ et $2{,}2 < \\sqrt{5} < 2{,}3$. Donnons un encadrement de $\\sqrt{2} + \\sqrt{5}$ et de $\\sqrt{2} \\times \\sqrt{5}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Addition :} on ajoute membre à membre :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1{,}4 + 2{,}2",
+                      "<",
+                      "\\sqrt{2} + \\sqrt{5} < 1{,}5 + 2{,}3"
+                    ],
+                    [
+                      "",
+                      "\\blank[d1]{3{,}6}",
+                      "<",
+                      "\\sqrt{2} + \\sqrt{5} < \\blank[d2]{3{,}8}"
+                    ]
+                  ]
+                },
+                "\\textbf{Multiplication :} les deux réels sont positifs, on multiplie les bornes :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1{,}4 \\times 2{,}2",
+                      "<",
+                      "\\sqrt{2} \\times \\sqrt{5} < 1{,}5 \\times 2{,}3"
+                    ],
+                    [
+                      "",
+                      "\\blank[d3]{3{,}08}",
+                      "<",
+                      "\\sqrt{10} < \\blank[d4]{3{,}45}"
+                    ]
+                  ]
+                },
+                "L'amplitude du deuxième encadrement est $3{,}45 - 3{,}08 = \\blank[d5]{0{,}37}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On sait que $3{,}1 < \\sqrt{10} < 3{,}2$. Encadrons $\\dfrac{1}{\\sqrt{10}}$ et donnons sa \\mot{approchee}{valeur approchée} par défaut à $0{,}1$ près."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Puisque $3{,}1 < \\sqrt{10} < 3{,}2$ et que les bornes sont strictement \\blank[d6]{positives}, on passe à l'inverse en inversant le sens des inégalités :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\frac{1}{\\blank[d7]{3{,}2}} < \\frac{1}{\\sqrt{10}} < \\frac{1}{\\blank[d8]{3{,}1}}"
+                    ]
+                  ]
+                },
+                "On calcule : $\\frac{1}{3{,}2} \\approx \\blank[d9]{0{,}3125}$ et $\\frac{1}{3{,}1} \\approx 0{,}3226$.",
+                "Donc l'amplitude de l'encadrement est $0{,}3226 - 0{,}3125 = 0{,}0101$. La valeur approchée par défaut à $0{,}1$ près est \\blank[d10]{$0{,}3$}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment encadrer le résultat d'une opération complexe ?",
+          "body": [
+            "Selon l'opération à encadrer :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Somme $A + B$} : encadrer $A$ et $B$ séparément, puis additionner membre à membre",
+                "\\textbf{Différence $A - B$} : encadrer $A$, puis encadrer $-B$ (inverser les bornes de $B$), puis additionner",
+                "\\textbf{Produit $A \\times B$} (termes positifs) : multiplier les bornes correspondantes",
+                "\\textbf{Quotient $\\frac{A}{B}$} : — Encadrer $\\frac{1}{B}$ d'abord (inverser les bornes de $B$ et le sens) — Puis multiplier par $A$"
+              ]
+            },
+            "\\textbf{Règle d'or :} toujours \\textbf{vérifier le signe} des réels avant de multiplier ou d'inverser des encadrements. Les règles de multiplication et d'inversion ne s'appliquent qu'à des réels de même signe."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Valeur approchée et approximation décimale",
+      "court": "Valeur approchée et approximation décimale",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait encadrer un réel à partir d'opérations. On précise maintenant le vocabulaire de l'approximation : valeur approchée par défaut ou par excès, et approximation décimale à une précision donnée."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une valeur approchée d'un réel ?",
+          "body": [
+            "Soient $a$ et $x$ deux réels, et $r > 0$.",
+            "$a$ est une \\textbf{valeur approchée de $x$ à $r$ près} si $|x - a| \\leq r$, c'est-à-dire $a - r \\leq x \\leq a + r$.",
+            "On distingue deux cas selon la position de $a$ par rapport à $x$ :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Par défaut} : $a \\leq x \\leq a + r$ — $a$ est en dessous de $x$",
+                "\\textbf{Par excès} : $a - r \\leq x \\leq a$ — $a$ est au-dessus de $x$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une approximation décimale ?",
+          "body": [
+            "Soient $x \\in \\mathbb{R}$, $N \\in \\mathbb{Z}$ et $p \\in \\mathbb{N}$.",
+            "Si $N \\times 10^{-p} \\leq x \\leq (N+1) \\times 10^{-p}$, alors :",
+            {
+              "t": "ol",
+              "items": [
+                "$N \\times 10^{-p}$ est l'\\textbf{approximation décimale par défaut} de $x$ à $10^{-p}$ près",
+                "$(N+1) \\times 10^{-p}$ est l'\\textbf{approximation décimale par excès} de $x$ à $10^{-p}$ près"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On sait que $1{,}38 < \\sqrt{2} < 1{,}42$. Vérifions que $1{,}40$ est une \\mot{approchee}{valeur approchée} de $\\sqrt{2}$ à $0{,}02$ près, puis précisons si c'est par défaut ou par excès."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On vérifie l'encadrement centré en $1{,}40$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1{,}40 - 0{,}02",
+                      "<",
+                      "\\sqrt{2} < 1{,}40 + 0{,}02"
+                    ],
+                    [
+                      "",
+                      "\\blank[e1]{1{,}38}",
+                      "<",
+                      "\\sqrt{2} < \\blank[e2]{1{,}42}"
+                    ]
+                  ]
+                },
+                "La condition $|\\sqrt{2} - 1{,}40| \\leq 0{,}02$ est vérifiée, donc $1{,}40$ est une valeur approchée de $\\sqrt{2}$ à $\\blank[e3]{0{,}02}$ près.",
+                "Puisque $1{,}40 \\leq \\sqrt{2}$, la valeur $1{,}40$ est une approximation \\blank[e4]{par défaut}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On sait que $0{,}333333 < \\frac{1}{3} < 0{,}333334$. Donnons l'approximation décimale de $\\frac{1}{3}$ par défaut et par excès à $10^{-6}$ près."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie $p = \\blank[e5]{6}$ et on cherche $N$ tel que $N \\times 10^{-6} \\leq \\frac{1}{3} \\leq (N+1) \\times 10^{-6}$.",
+                "L'encadrement se réécrit : $\\blank[e6]{333333} \\times 10^{-6} \\leq \\frac{1}{3} \\leq \\blank[e7]{333334} \\times 10^{-6}$.",
+                "L'approximation \\textbf{par défaut} à $10^{-6}$ près est $\\blank[e8]{333333 \\times 10^{-6}}$, soit $0{,}333333$.",
+                "L'approximation \\textbf{par excès} à $10^{-6}$ près est $\\blank[e9]{333334 \\times 10^{-6}}$, soit $0{,}333334$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment identifier et exprimer une approximation décimale ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Disposer d'un encadrement} $a \\leq x \\leq b$ d'amplitude $b - a = 10^{-p}$",
+                "\\textbf{Identifier $p$} — c'est le nombre de décimales de la précision souhaitée",
+                "\\textbf{Lire les approximations} : — Borne \\textbf{inférieure} $a$ : approximation \\textbf{par défaut} — Borne \\textbf{supérieure} $b$ : approximation \\textbf{par excès}"
+              ]
+            },
+            "\\textbf{Astuce numérique :} pour un réel $x$ à écriture décimale longue :",
+            {
+              "t": "ul",
+              "items": [
+                "Approximation par défaut à $10^{-p}$ : \\textbf{tronquer} au rang $p$ (supprimer les chiffres suivants)",
+                "Approximation par excès à $10^{-p}$ : \\textbf{arrondir au-dessus} si le $(p+1)$ᵉ chiffre est $\\geq 5$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Il ne faut pas confondre \\textbf{troncature} et \\textbf{arrondi} :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Troncature} à $10^{-p}$ : supprimer tous les chiffres après le rang $p$, sans regarder ce qui suit — donne l'approximation par défaut",
+                "\\textbf{Arrondi} à $10^{-p}$ : regarder le $(p+1)$ᵉ chiffre : — $< 5$ : même résultat que la troncature — $\\geq 5$ : augmenter le dernier chiffre conservé de 1"
+              ]
+            },
+            "Exemple avec $\\pi = 3{,}14159\\ldots$",
+            {
+              "t": "ul",
+              "items": [
+                "Troncature à $10^{-2}$ : $3{,}14$ (approximation par défaut)",
+                "Arrondi à $10^{-2}$ : $3{,}14$ (car le 3ᵉ chiffre est $1 < 5$)",
+                "Troncature à $10^{-3}$ : $3{,}141$",
+                "Arrondi à $10^{-3}$ : $3{,}142$ (car le 4ᵉ chiffre est $5$)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Synthèse",
+      "court": "Synthèse",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On a parcouru tous les outils de l'ordre dans $\\mathbb{R}$ : comparaison, valeur absolue, intervalles, encadrement et approximation. Ce récapitulatif regroupe les points essentiels à maîtriser."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Ce qu'il faut retenir sur l'ordre dans $\\mathbb{R}$",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Comparer $a$ et $b$ : étudier le signe de $a - b$",
+                "Multiplier une inégalité par un réel négatif $\\Rightarrow$ le sens \\textbf{s'inverse}",
+                "Passer à l'inverse (même signe) $\\Rightarrow$ le sens \\textbf{s'inverse}",
+                "$|x| = x$ si $x \\geq 0$ ; $|x| = -x$ si $x < 0$ ; toujours $|x| \\geq 0$",
+                "$\\sqrt{x^2} = |x|$ (pas $x$ en général)",
+                "$|x| \\leq r \\Leftrightarrow x \\in [-r ; r]$ ; $|x| \\geq r \\Leftrightarrow x \\in ]-\\infty ; -r] \\cup [r ; +\\infty[$",
+                "Milieu de $[a;b]$ : $\\frac{a+b}{2}$ ; amplitude : $b-a$ ; rayon : $\\frac{b-a}{2}$",
+                "Encadrement somme : additionner membre à membre",
+                "Encadrement produit (termes positifs) : multiplier les bornes",
+                "Approx. par défaut à $10^{-p}$ : borne inférieure (troncature)",
+                "Approx. par excès à $10^{-p}$ : borne supérieure"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/tronc-commun-sc/ordre-ir/revisions/fiche_ordre_cours.json"
+}

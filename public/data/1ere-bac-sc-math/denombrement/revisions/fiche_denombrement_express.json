@@ -1,0 +1,622 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Dénombrement",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "1BAC SM"
+  },
+  "accueil": {
+    "intro": [
+      "Le dénombrement permet d'compter précisément les éléments d'ensembles finis et de résoudre des problèmes concrets de combinatoire. La \\textbf{difficulté} principale est de choisir la bonne technique selon que l'ordre compte ou non et selon que les répétitions sont autorisées. Blaise Pascal a formalisé au XVIIe siècle le triangle qui porte son nom et qui permet de calculer les coefficients binomiaux ; aujourd'hui ces outils sont indispensables en probabilités, en informatique et en statistiques."
+    ],
+    "portrait": {
+      "name": "Blaise Pascal",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Blaise_Pascal.jpg",
+      "alt": "Portrait de Blaise Pascal",
+      "dates": "1623–1662"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Ensembles finis et cardinaux",
+      "court": "Ensembles finis et cardinaux",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On commence par définir clairement les ensembles finis et leur cardinal. On va ensuite établir les règles de calcul sur les cardinaux qui seront utiles dans toutes les techniques de dénombrement."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un ensemble fini ?",
+          "body": [
+            "Un ensemble \\textbf{E} non vide est un ensemble fini s'il existe un entier naturel $n$ tel qu'il existe une bijection de $\\{1,2,\\dots,n\\}$ dans $E$. Dans ce cas, on dit que le cardinal de $E$ est $n$, et l'on pose : $\\operatorname{Card}(E) = n$. Le cardinal de l'ensemble vide est $0$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Dénombrer un ensemble fini non vide $E$, c'est déterminer le cardinal de $E$, c'est-à-dire le nombre de ses éléments.",
+                "Trois conditions doivent être remplies pour que le dénombrement soit correct : compter uniquement les éléments de $E$, ne pas en oublier, et ne pas compter certains éléments plusieurs fois."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés du cardinal d'une union ?",
+          "body": [
+            "Si $A$ et $B$ sont deux ensembles finis, alors les ensembles $A \\cup B$ et $A \\cap B$ sont finis et de plus :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\operatorname{Card}(A \\cup B) = \\operatorname{Card} A + \\operatorname{Card} B - \\operatorname{Card}(A \\cap B)}$"
+            },
+            "En particulier, si $A$ et $B$ sont disjoints :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\operatorname{Card}(A \\cup B) = \\operatorname{Card} A + \\operatorname{Card} B$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Dans une classe de 38 élèves, 31 étudient l'anglais, 24 l'espagnol et 17 l'allemand ; 12 étudient à la fois l'anglais et l'allemand ; 9 étudient l'espagnol et l'allemand ; 4 étudient les trois langues simultanément. \\textbf{Déterminons} le nombre d'élèves qui étudient \\textbf{uniquement} l'anglais et l'espagnol."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\operatorname{Card}(A \\cap B \\cap C)",
+                      "=",
+                      "\\blank[a1]{4}"
+                    ],
+                    [
+                      "",
+                      "\\operatorname{Card}(A \\cap B)",
+                      "=",
+                      "\\blank[a2]{12}"
+                    ],
+                    [
+                      "",
+                      "\\operatorname{Card}(A \\cap C)",
+                      "=",
+                      "\\blank[a3]{9}"
+                    ],
+                    [
+                      "",
+                      "\\operatorname{Card}(B \\cap C)",
+                      "=",
+                      "\\blank[a4]{17}"
+                    ],
+                    [
+                      "",
+                      "\\operatorname{Card}((A \\cap B) \\setminus C)",
+                      "=",
+                      "\\blank[a5]{12-4} = 8"
+                    ]
+                  ]
+                },
+                "Le nombre est $\\boxed{8}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Si $A \\subset E$ et $\\operatorname{Card} A = \\operatorname{Card} E$, alors $A = E$.",
+                "Si $A_1, A_2, \\dots, A_n$ sont des ensembles finis deux à deux disjoints, alors $\\operatorname{Card}(A_1 \\cup A_2 \\cup \\dots \\cup A_n) = \\sum_{i=1}^n \\operatorname{Card}(A_i)$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Principe fondamental et produits cartésiens",
+      "court": "Principe fondamental et produits cartésiens",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On connaît maintenant les cardinaux. On découvre le principe fondamental du dénombrement qui permet de compter les choix successifs, puis son application au cardinal d'un produit cartésien."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quel est le principe fondamental du dénombrement ?",
+          "body": [
+            "Si une situation de dénombrement nécessite $p$ choix $C_1, C_2, \\dots, C_p$ et si le choix $C_i$ peut produire $n_i$ résultats possibles, alors la situation peut se faire de $n_1 \\times n_2 \\times \\dots \\times n_p$ manières différentes."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quel est le cardinal d'un produit cartésien ?",
+          "body": [
+            "Soit $E$ et $F$ deux ensembles finis et non vides. Alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\operatorname{Card}(E \\times F) = \\operatorname{Card} E \\times \\operatorname{Card} F}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Quel est le nombre de \\textbf{numéros de téléphones mobiles} qui commencent par 061 ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Après 061, il reste 9 chiffres libres (0 à 9).",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\text{Nombre de possibilités}",
+                      "=",
+                      "9 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[b1]{9 \\times 10^8}"
+                    ]
+                  ]
+                },
+                "Le résultat est $\\boxed{900\\,000\\,000}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On lance un \\mot{de}{dé} cubique trois fois de suite. \\textbf{Déterminons} le nombre de triplets $(a;b;c)$ comportant \\textbf{uniquement} des chiffres impairs."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les chiffres impairs sont 1, 3, 5 (3 possibilités par lancer).",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\text{Nombre de triplets}",
+                      "=",
+                      "3 \\times 3 \\times 3"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{27}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Arrangements avec et sans répétition",
+      "court": "Arrangements avec et sans répétition",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On passe aux techniques concrètes de dénombrement : les arrangements. On distingue clairement le cas où les répétitions sont autorisées ou non."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un arrangement avec répétition ?",
+          "body": [
+            "Soit $E$ un ensemble fini non vide de cardinal $n \\geq 1$ et $p \\in \\mathbb{N}^*$. Tout élément $(x_1;x_2;\\dots;x_p)$ du produit cartésien $E^p$ s'appelle un arrangement avec répétition de $p$ éléments de $E$ (ou une p-liste de $E$)."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer le nombre d'arrangements avec répétition ?",
+          "body": [
+            "Identifier le nombre $n$ d'éléments possibles à chaque choix.",
+            "Le nombre d'arrangements avec répétition de $p$ éléments parmi $n$ est $n^p$.",
+            "\\textbf{Attention :} l'ordre compte et les répétitions sont autorisées."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On lance un \\mot{de}{dé} cubique trois fois de suite. \\textbf{Déterminons} le nombre total de triplets $(a;b;c)$ possibles (arrangements avec répétition)."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Chaque lancer a 6 possibilités.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\text{Nombre de triplets}",
+                      "=",
+                      "\\blank[c1]{6} \\times 6 \\times 6"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{216}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un arrangement sans répétition ?",
+          "body": [
+            "Soit $E$ un ensemble fini non vide de cardinal $n \\geq 1$ et $p \\in \\mathbb{N}^*$ tel que $1 \\leq p \\leq n$. Tout élément $(x_1;x_2;\\dots;x_p)$ du produit cartésien tel que les $x_i$ sont deux à deux distincts s'appelle un arrangement sans répétition de $p$ éléments dans $E$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer le nombre d'arrangements sans répétition ?",
+          "body": [
+            "Calculer successivement : $n$ choix pour le premier, $n-1$ pour le deuxième, etc.",
+            "Le nombre est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle A_n^p = n(n-1)\\dots(n-p+1)$"
+            },
+            "\\textbf{Astuce :} c'est aussi $\\dfrac{n!}{(n-p)!}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On dispose de quatre couleurs : vert, jaune, rouge et bleu pour colorier quatre cases. \\textbf{Combien} de coloriages différents avec des couleurs distinctes ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A_4^4",
+                      "=",
+                      "4 \\times \\blank[c2]{3} \\times 2 \\times 1"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{24}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Une erreur classique, que vous ne devez pas commettre : confondre arrangements avec et sans répétition. Avec répétition : on peut répéter les éléments. Sans répétition : les éléments doivent être tous distincts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Permutations et combinaisons",
+      "court": "Permutations et combinaisons",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On continue avec les cas particuliers : les permutations (arrangements sans répétition de tous les éléments) et les combinaisons (l'ordre ne compte pas)."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une permutation d'un ensemble fini ?",
+          "body": [
+            "Soit $E$ un ensemble fini non vide de cardinal $n \\in \\mathbb{N}^*$. Une permutation de $E$ est une bijection de $E$ dans $E$, c'est-à-dire un arrangement sans répétition de tous les éléments de $E$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer le nombre de permutations d'un ensemble fini ?",
+          "body": [
+            "Le nombre de permutations des $n$ éléments de $E$ est noté $n!$ et vaut :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle n! = n \\times (n-1) \\times \\dots \\times 2 \\times 1$"
+            },
+            "On convient que $0! = 1$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On dispose de quatre couleurs distinctes pour colorier quatre cases. \\textbf{Combien} de permutations complètes sont possibles ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "4!",
+                      "=",
+                      "4 \\times 3 \\times \\blank[d1]{2} \\times 1"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{24}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une combinaison de $p$ éléments parmi $n$ ?",
+          "body": [
+            "Soit $E$ un ensemble fini non vide de cardinal $n \\geq 1$ et $p \\in \\mathbb{N}^*$ tel que $p \\leq n$. Une combinaison de $p$ éléments pris parmi $n$ est une partie de $E$ dont le cardinal est $p$. (L'ordre ne compte pas et il n'y a pas de répétition.)"
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer le nombre de combinaisons de $p$ éléments parmi $n$ ?",
+          "body": [
+            "Le nombre est noté $C_n^p$ et vaut :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle C_n^p = \\dfrac{n!}{p!(n-p)!}$"
+            },
+            "\\textbf{Astuce :} utiliser le triangle de Pascal ou la relation de récurrence $C_n^p + C_n^{p+1} = C_{n+1}^{p+1}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Une \\mot{urne}{urne} contient 10 boules noires, 5 blanches et 3 rouges. On tire 5 boules successivement sans remise. \\textbf{Déterminons} le nombre de séries de tirages possibles (combinaisons)."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On choisit 5 boules parmi 18 sans ordre :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "C_{18}^5",
+                      "=",
+                      "\\dfrac{18!}{5! \\, 13!}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d2]{8568}"
+                    ]
+                  ]
+                },
+                "Le résultat est $\\boxed{8568}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "C’est une erreur classique, ne la commettez pas : confondre combinaison et permutation. Dans une combinaison l'ordre ne compte pas ; dans une permutation l'ordre compte toujours."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "La symétrie : $C_n^p = C_n^{n-p}$.",
+                "On a aussi $A_n^p = \\dfrac{n!}{(n-p)!}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Formule du binôme de Newton",
+      "court": "Formule du binôme de Newton",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On termine par la formule du binôme de Newton et le triangle de Pascal qui permettent de développer rapidement des puissances et de calculer des coefficients."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la formule du binôme de Newton ?",
+          "body": [
+            "Soit $a$ et $b$ deux réels et $n$ un entier naturel non nul. Alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(a + b)^n = \\sum_{k=0}^n C_n^k a^{n-k} b^k}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment appliquer la formule du binôme de Newton ?",
+          "body": [
+            "Identifier $a$ et $b$.",
+            "Remplacer dans la formule et calculer chaque terme $C_n^k a^{n-k} b^k$.",
+            "Pour $(a - b)^n$ remplacer $b$ par $-b$.",
+            "\\textbf{Astuce :} le coefficient de $a^{n-k} b^k$ est exactement $C_n^k$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Développons $(a + b)^6$ à l'aide de la formule du binôme."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(a + b)^6",
+                      "=",
+                      "\\sum_{k=0}^6 C_6^k a^{6-k} b^k"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "C_6^0 a^6 + C_6^1 a^5 b + \\blank[e1]{C_6^2 a^4 b^2} + \\dots + b^6"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{a^6 + 6a^5b + 15a^4b^2 + 20a^3b^3 + 15a^2b^4 + 6ab^5 + b^6}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Quel est le \\mot{coefficient}{coefficient} de $a^7 b^3$ dans le développement de $(a - b)^{10}$ ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le terme est $C_{10}^3 a^7 (-b)^3$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "C_{10}^3",
+                      "=",
+                      "\\dfrac{10!}{3! \\, 7!}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[e2]{120}"
+                    ],
+                    [
+                      "",
+                      "\\text{Coefficient final}",
+                      "=",
+                      "120 \\times (-1) = \\boxed{-120}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Pour tous réels $a$ et $b$ : $(a - b)^n = \\sum_{k=0}^n C_n^k (-1)^k a^{n-k} b^k$.",
+                "Le triangle de Pascal permet de calculer les $C_n^k$ par récurrence : chaque coefficient est la somme de celui du dessus et de celui à gauche."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On considère le tableau du triangle de Pascal jusqu'à $n=5$. \\textbf{Complétons} la ligne $n=5$ et vérifions la formule de Pascal pour $C_5^2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{c|cccccc} n \\backslash k & 0 & 1 & 2 & 3 & 4 & 5 \\\\ \\hline 0 & 1 \\\\ 1 & 1 & 1 \\\\ 2 & 1 & 2 & 1 \\\\ 3 & 1 & 3 & 3 & 1 \\\\ 4 & 1 & 4 & 6 & 4 & 1 \\\\ 5 & 1 & 5 & 10 & 10 & 5 & 1 \\end{array}$"
+                },
+                "Vérification : $C_4^1 + C_4^2 = 4+6=10=C_5^2$. Le résultat est confirmé."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/1ere-bac-sc-math/denombrement/revisions/fiche_denombrement_cours.json"
+}

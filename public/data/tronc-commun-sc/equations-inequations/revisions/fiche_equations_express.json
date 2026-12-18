@@ -1,0 +1,590 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Équations, Inéquations et Systèmes",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "TCT - BIOF"
+  },
+  "accueil": {
+    "intro": [
+      "Ce chapitre étudie la résolution des équations et inéquations algébriques : équations du premier et du second degré, factorisation par le discriminant, étude du signe d'un trinôme, et systèmes d'équations linéaires résolus par la méthode de Cramer. Ces outils permettent de modéliser et de résoudre des problèmes réels en physique, en économie ou en ingénierie. La \\textbf{principale difficulté} est la rigueur du calcul du discriminant et l'étude de signe — une erreur de signe sur $b^2$ ou sur la multiplication par un négatif peut tout fausser. C'est Al-Khwarizmi qui, au IXᵉ siècle, a posé les bases de l'algèbre et de la résolution systématique des équations du second degré, donnant son nom à l'algorithmique moderne."
+    ],
+    "portrait": {
+      "name": "Al-Khwarizmi",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_ibn_Musa_al-Khwarizmi.jpg",
+      "alt": "Portrait de Al-Khwarizmi",
+      "dates": "~780–850"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Équations du premier degré",
+      "court": "Équations du premier degré",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On commence par revoir les équations simples du premier degré à une inconnue. Ce sont les fondations indispensables avant de passer au degré supérieur."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{equation}{équation} $\\displaystyle\\frac{x-3}{2} = \\frac{x}{3}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On réduit au même dénominateur (qui est 6) ou on fait le produit en croix :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "3(x-3)",
+                      "=",
+                      "\\blank[a1]{2x}"
+                    ],
+                    [
+                      "",
+                      "3x - 9",
+                      "=",
+                      "2x"
+                    ],
+                    [
+                      "",
+                      "3x - 2x",
+                      "=",
+                      "\\blank[a2]{9}"
+                    ],
+                    [
+                      "",
+                      "x",
+                      "=",
+                      "\\blank[a3]{9}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Équations du second degré",
+      "court": "Équations du second degré",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait manipuler le premier degré. On étudie maintenant les équations contenant un carré ($x^2$), qu'on ne peut généralement pas résoudre par un simple isolement de variable."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une équation du second degré ?",
+          "body": [
+            "Une \\textbf{équation du second degré} à une inconnue $x$ est une équation de la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{ax^2 + bx + c = 0}$"
+            },
+            "Avec $a \\in \\mathbb{R}^*$ (non nul), $b \\in \\mathbb{R}$ et $c \\in \\mathbb{R}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que le discriminant ?",
+          "body": [
+            "Pour résoudre l'équation $ax^2 + bx + c = 0$, on utilise un nombre appelé \\textbf{discriminant}, noté $\\Delta$ (lire \"delta\") :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\Delta = b^2 - 4ac}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre avec le discriminant ?",
+          "body": [
+            "On suit toujours la même démarche pas à pas pour éviter les erreurs de signe.",
+            {
+              "t": "ul",
+              "items": [
+                "Identifier clairement les coefficients $a$, $b$ et $c$ avec leurs signes",
+                "Calculer la valeur de $\\Delta = b^2 - 4ac$",
+                "Observer le \\textbf{signe de $\\Delta$} pour connaître le nombre de solutions",
+                "Appliquer la formule correspondante pour trouver les racines"
+              ]
+            },
+            "\\textbf{Astuce :} Attention au calcul de $b^2$ si $b$ est négatif, le résultat est toujours positif !"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Combien de solutions selon le signe de $\\Delta$ ?",
+          "body": [
+            "Le signe de $\\Delta$ détermine le nombre de racines (ou solutions) :",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Si $\\Delta > 0$} : L'équation a \\textbf{deux} solutions distinctes : $x_1 = \\displaystyle\\frac{-b - \\sqrt{\\Delta}}{2a}$ et $x_2 = \\displaystyle\\frac{-b + \\sqrt{\\Delta}}{2a}$",
+                "\\textbf{Si $\\Delta = 0$} : L'équation a \\textbf{une} solution unique : $x = \\displaystyle\\frac{-b}{2a}$",
+                "\\textbf{Si $\\Delta < 0$} : L'équation n'a \\textbf{pas de solution} dans $\\mathbb{R}$ (l'ensemble des solutions est vide, $S = \\emptyset$)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{equation}{équation} $x^2 - 3x + 2 = 0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie $a=1$, $b=-3$ et $c=2$. On calcule le discriminant :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "(-3)^2 - 4 \\times 1 \\times 2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "9 - 8 = \\blank[b1]{1}"
+                    ]
+                  ]
+                },
+                "Puisque $\\Delta > 0$, l'équation a deux solutions :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x_1",
+                      "=",
+                      "\\frac{-(-3) - \\sqrt{\\blank[b2]{1}}}{2 \\times 1} = \\frac{3 - 1}{2} = \\blank[b3]{1}"
+                    ],
+                    [
+                      "",
+                      "x_2",
+                      "=",
+                      "\\frac{3 + \\sqrt{1}}{\\blank[b4]{2}} = \\frac{4}{2} = \\blank[b5]{2}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{equation}{équation} $x^2 - 2x + 1 = 0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On calcule $\\Delta$ avec $a=1, b=-2, c=1$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "(-2)^2 - 4(1)(1) = 4 - 4 = \\blank[b6]{0}"
+                    ]
+                  ]
+                },
+                "Puisque $\\Delta = 0$, il y a une solution unique :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x",
+                      "=",
+                      "\\frac{-(-2)}{2 \\times 1} = \\frac{\\blank[b7]{2}}{2} = \\blank[b8]{1}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Il n'est pas toujours utile de calculer le discriminant. C'est le cas pour des équations incomplètes comme $x^2 - a = 0$ ou $x^2 + bx = 0$, qu'on peut résoudre directement par isolement ou factorisation."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons rapidement $x^2 - 4 = 0$ sans le \\mot{discriminant}{discriminant}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On isole directement l'inconnue au carré :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2",
+                      "=",
+                      "\\blank[b9]{4}"
+                    ]
+                  ]
+                },
+                "Un nombre dont le carré fait 4 peut être positif ou négatif. Donc on a deux solutions :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x",
+                      "=",
+                      "\\blank[b10]{2} \\quad \\text{ou} \\quad x = \\blank[b11]{-2}"
+                    ]
+                  ]
+                },
+                "L'ensemble des solutions est $S = \\blank[b12]{\\{-2, 2\\}}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Propriétés des racines et factorisation",
+      "court": "Propriétés des racines et factorisation",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Maintenant qu'on sait trouver les racines, découvrons les liens qui les unissent (somme et produit) et comment elles permettent de factoriser l'expression."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quels sont la somme et le produit des racines ?",
+          "body": [
+            "Si une équation du second degré admet deux solutions $x_1$ et $x_2$, on peut calculer leur somme et leur produit directement à partir des coefficients :",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Somme} : $x_1 + x_2 = \\displaystyle\\frac{-b}{a}$",
+                "\\textbf{Produit} : $x_1 \\times x_2 = \\displaystyle\\frac{c}{a}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment savoir s'il y a deux racines sans calculer Delta ?",
+          "body": [
+            "Si les coefficients $a$ et $c$ \\textbf{n'ont pas le même signe} (c'est-à-dire si le produit $ac < 0$), alors l'équation $ax^2 + bx + c = 0$ admet obligatoirement \\textbf{deux solutions distinctes}.",
+            "(La réciproque n'est pas toujours vraie)."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit l'\\mot{equation}{équation} $x^2 + 2x - 3 = 0$. On remarque que $1$ est une \\mot{solution}{solution} évidente. Déterminons la deuxième \\mot{racine}{racine} sans utiliser $\\Delta$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On vérifie que $x_1 = 1$ est solution : $1^2 + 2(1) - 3 = \\blank[c1]{0}$.",
+                "On utilise la formule du produit des racines $x_1 \\times x_2 = \\frac{c}{a}$. Ici, $\\frac{c}{a} = \\frac{-3}{1} = \\blank[c2]{-3}$.",
+                "On a donc $1 \\times x_2 = \\blank[c3]{-3}$, ce qui donne immédiatement $x_2 = \\blank[c4]{-3}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment factoriser un trinôme du second degré ?",
+          "body": [
+            "La factorisation de $P(x) = ax^2 + bx + c$ dépend du signe de $\\Delta$ :",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Si $\\Delta > 0$} : $P(x) = a(x - x_1)(x - x_2)$",
+                "\\textbf{Si $\\Delta = 0$} : $P(x) = a(x - x_1)^2$",
+                "\\textbf{Si $\\Delta < 0$} : on ne peut pas factoriser $P(x)$ dans $\\mathbb{R}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Factorisons le \\mot{trinome}{trinôme} $P(x) = x^2 - 3x + 2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a déjà calculé que $\\Delta > 0$ et que les racines sont $x_1 = 1$ et $x_2 = 2$. Ici, le coefficient $a = \\blank[c5]{1}$.",
+                "On applique la formule de factorisation : $P(x) = 1(x - \\blank[c6]{1})(x - \\blank[c7]{2})$.",
+                "Ce qui s'écrit plus simplement : $P(x) = (x-1)(x-2)$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Le signe et les inéquations du second degré",
+      "court": "Le signe et les inéquations du second degré",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Pour résoudre une inéquation du second degré, on ne peut pas isoler x. On doit étudier le signe de l'expression entière, et c'est là que la factorisation devient utile."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Quelle est la règle du signe pour un trinôme ?",
+          "body": [
+            "Pour déterminer le signe de $ax^2+bx+c$ (quand $\\Delta > 0$) :",
+            "Le trinôme prend le \\textbf{signe de $a$} à l'extérieur des racines (pour les $x$ éloignés).",
+            "Il prend le \\textbf{signe opposé à $a$} à l'intérieur de l'intervalle formé par les deux racines."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{inequation}{inéquation} $x^2 - 3x + 2 < 0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les racines trouvées précédemment sont $x_1 = \\blank[d1]{1}$ et $x_2 = \\blank[d2]{2}$.",
+                "Le coefficient de $x^2$ est $a = \\blank[d3]{1}$, qui est un nombre strictement positif.",
+                "On cherche les valeurs pour lesquelles l'expression est strictement négative, donc le signe \\textbf{opposé} à $a$. Cela correspond à la zone entre les racines.",
+                "L'ensemble des solutions est donc l'intervalle $S = \\blank[d4]{]1, 2[}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Équations du premier degré à deux inconnues",
+      "court": "Équations du premier degré à deux inconnues",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On rajoute une dimension à notre réflexion : des équations où il faut trouver à la fois $x$ et $y$. Graphiquement, cela correspond à tracer une droite dans le plan."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Combien y a-t-il de solutions pour ax + by = c ?",
+          "body": [
+            "Résoudre une équation du type $ax + by = c$, c'est trouver tous les \\textbf{couples} $(x;y)$ qui la vérifient.",
+            "Cette équation possède une infinité de solutions. Graphiquement, l'ensemble des solutions forme une \\textbf{droite} dans le plan."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Trouvons quelques solutions de l'\\mot{equation}{équation} $2x + y = 1$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On isole $y$ pour simplifier les calculs : $y = \\blank[e1]{1 - 2x}$.",
+                "On peut tester différentes valeurs de $x$ :",
+                {
+                  "t": "ul",
+                  "items": [
+                    "Si $x = 0$, alors $y = 1 - 2(0) = \\blank[e2]{1}$. Le couple $(0;1)$ est solution.",
+                    "Si $x = 1$, alors $y = 1 - 2(1) = \\blank[e3]{-1}$."
+                  ]
+                },
+                "Ainsi, on confirme que le couple $(1 ; \\blank[e4]{-1})$ appartient à l'ensemble des solutions."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Systèmes d'équations et Méthode de Cramer",
+      "court": "Systèmes d'équations et Méthode de Cramer",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Que se passe-t-il si l'on cherche l'intersection de deux droites ? C'est ce qu'on appelle un système. Il existe des méthodes de calcul basiques (substitution) et une méthode experte utilisant les déterminants."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons par la méthode de substitution ou d'addition le \\mot{systeme}{système} : $\\begin{cases} 2x + y = 4 \\\\ x - y = -1 \\end{cases}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Si on additionne les deux lignes verticalement, on élimine la variable \\blank[f1]{y} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(2x + x) + (y - y)",
+                      "=",
+                      "4 + (\\blank[f2]{-1})"
+                    ],
+                    [
+                      "",
+                      "3x",
+                      "=",
+                      "\\blank[f3]{3} \\implies x = \\blank[f4]{1}"
+                    ]
+                  ]
+                },
+                "On remplace $x=1$ dans la deuxième équation : $1 - y = -1 \\implies y = \\blank[f5]{2}$. Le couple solution est $(1;2)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que le déterminant d'un système ?",
+          "body": [
+            "Pour le système $\\begin{cases} ax + by = c \\\\ a'x + b'y = c' \\end{cases}$, le \\textbf{déterminant principal} $\\Delta$ se calcule ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\Delta = \\begin{vmatrix} a & b \\\\ a' & b' \\end{vmatrix} = ab' - a'b$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment appliquer la méthode de Cramer ?",
+          "body": [
+            "Cette méthode permet de résoudre un système directement sans tâtonner.",
+            {
+              "t": "ul",
+              "items": [
+                "Calculer le déterminant principal $\\Delta$ avec les colonnes de $x$ et $y$",
+                "Calculer $\\Delta_x$ en remplaçant la colonne de $x$ par les résultats $c$ et $c'$",
+                "Calculer $\\Delta_y$ en remplaçant la colonne de $y$ par les résultats $c$ et $c'$",
+                "Si $\\Delta \\neq 0$, la solution unique est donnée par : $x = \\displaystyle\\frac{\\Delta_x}{\\Delta}$ et $y = \\displaystyle\\frac{\\Delta_y}{\\Delta}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons avec la méthode de Cramer : $\\begin{cases} 2x + y = 4 \\\\ x - y = -1 \\end{cases}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On calcule le déterminant principal $\\Delta$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\Delta = \\begin{vmatrix} 2 & 1 \\\\ 1 & -1 \\end{vmatrix} = 2(-1) - 1(1) = \\blank[f6]{-3}"
+                    ]
+                  ]
+                },
+                "On calcule $\\Delta_x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\Delta_x = \\begin{vmatrix} 4 & 1 \\\\ -1 & -1 \\end{vmatrix} = 4(-1) - 1(-1) = \\blank[f7]{-3}"
+                    ]
+                  ]
+                },
+                "Puisque $\\Delta \\neq 0$, on trouve $x$ : $x = \\frac{\\Delta_x}{\\Delta} = \\frac{\\blank[f8]{-3}}{\\blank[f9]{-3}} = \\blank[f10]{1}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que faire si le déterminant est nul ?",
+          "body": [
+            "Si $\\Delta = 0$, le système n'a pas de solution unique. Il y a deux cas :",
+            {
+              "t": "ul",
+              "items": [
+                "Si $\\Delta_x \\neq 0$ ou $\\Delta_y \\neq 0$, les droites sont strictement parallèles : \\textbf{aucune solution} ($S = \\emptyset$)",
+                "Si $\\Delta = \\Delta_x = \\Delta_y = 0$, les deux équations représentent la même droite : \\textbf{infinité de solutions}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons le \\mot{systeme}{système} : $\\begin{cases} x - y = 2 \\\\ -2x + 2y = 3 \\end{cases}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On commence par $\\Delta$ : $\\Delta = \\begin{vmatrix} 1 & -1 \\\\ -2 & 2 \\end{vmatrix} = 1(2) - (-1)(-2) = 2 - 2 = \\blank[f11]{0}$.",
+                "On calcule $\\Delta_x$ : $\\Delta_x = \\begin{vmatrix} 2 & -1 \\\\ 3 & 2 \\end{vmatrix} = 2(2) - (-1)(\\blank[f12]{3}) = 4 + 3 = \\blank[f13]{7}$.",
+                "Puisque $\\Delta = 0$ et $\\Delta_x \\neq 0$, le système n'a aucune solution. Donc $S = \\blank[f14]{\\emptyset}$."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/tronc-commun-sc/equations-inequations/revisions/fiche_equations_cours.json"
+}

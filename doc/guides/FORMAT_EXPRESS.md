@@ -93,7 +93,7 @@ Le texte suit les conventions Mathix : `$…$` pour les formules (KaTeX + macros
 
 | Macro | Effet |
 |---|---|
-| `\blank[id]{réponse}` | trou. Hors formule la réponse est du texte (peut contenir `$…$`) ; dans `$…$` c'est du TeX. |
+| `\blank[id]{réponse}` | trou. Hors formule la réponse est du texte (peut contenir `$…$`) ; dans `$…$` c'est du TeX. Un trou pris dans un groupe (`\boxed{…}`, `\frac{…}{…}`, `\left(…\right)`, tableau) est permis : la formule est alors rendue entière, trou compris. |
 | `\mot{clé}{texte}` | mot de consigne : sens arabe au toucher (`consignes`). |
 | `\terme{clé}{texte}` | terme du lexique : définition bilingue au toucher. |
 
@@ -226,3 +226,27 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
 Le Studio publie le JSON de la fiche. Le **code** d'une figure JSXGraph n'est pas publié
 par le Studio : c'est un fichier du site (`public/data/<classe>/<chapitre>/figures/<id>.js`)
 déployé avec lui, pour qu'aucun script ne soit servi aux élèves depuis la base de données.
+
+## 6. Conversion des anciennes fiches
+
+`scripts/legacy-to-express.mjs` convertit les fiches de l'ancien format (blocs `definition`,
+`theorem`, `method`, `application`… en LaTeX allégé) :
+
+```
+node scripts/legacy-to-express.mjs --tout            # rapport seul
+node scripts/legacy-to-express.mjs --tout --ecrire   # écrit les fiches et repointe les manifestes
+node scripts/legacy-to-express.mjs ancienne.json sortie.json
+```
+
+Chaque fiche convertie garde le chemin de sa source dans `origine` : une nouvelle
+conversion repart toujours de l'ancienne fiche, laissée intacte. Correspondance :
+1re section d'introduction → accueil (avec le portrait) ; introduction de section →
+`depart` ; définition, propriété, théorème, remarque, exemple, démonstration → `idee` ;
+méthode, « cela permet de », attention, résumé → `cadre` ; `\qst{…}` → énoncé, et une
+étape par question quand la correction suit la liste numérotée de l'énoncé ; lexique →
+`lexique` (un terme balisé par paragraphe) ; mots de consigne (`consignes.json`) → `\mot`.
+
+Ce que la conversion ne peut pas écrire, et qui reste à faire à la main dans le Studio :
+les objectifs de section, les trous « ··· » (choix et erreurs expliquées) et les figures
+JSXGraph annoncées par les anciennes fiches (`graphId`, jamais écrites), listées par le rapport.
+

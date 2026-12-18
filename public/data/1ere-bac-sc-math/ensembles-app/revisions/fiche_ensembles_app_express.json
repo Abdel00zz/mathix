@@ -1,0 +1,1004 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Ensembles et Applications",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "1BAC Sciences Math"
+  },
+  "accueil": {
+    "intro": [
+      "La theorie des ensembles et des applications permet de decrire precisement des collections d'objets et les relations entre elles, langage de base de tout le programme. On y retrouve appartenance, inclusion, operations ensemblistes, injectivite, surjectivite et bijectivite. La \\textbf{difficulte} majeure est de garder une redaction rigoureuse dans un cadre tres abstrait, ou un symbole mal interprete change tout le raisonnement. Georg Cantor a fonde cette theorie a la fin du XIXe siecle, ouvrant une nouvelle maniere de penser l'infini et les structures mathematiques."
+    ],
+    "portrait": {
+      "name": "Georg Cantor",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Georg_Cantor2.jpg",
+      "alt": "Portrait de Georg Cantor",
+      "dates": "1845–1918"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Vocabulaire des Ensembles",
+      "court": "Vocabulaire des Ensembles",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On part de la notion la plus simple : l'ensemble, une collection d'objets. On apprend à le décrire, à comparer deux ensembles et à travailler avec les sous-ensembles."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi un ensemble et comment le décrire",
+          "body": [
+            "Un \\textbf{ensemble} $E$ est une collection d'objets mathématiques appelés \\textbf{éléments}.",
+            "$\\bullet$ $x \\in E$ signifie que $x$ \\blank[a1]{appartient} à $E$ (ex : $3 \\in \\mathbb{N}$)",
+            "$\\bullet$ $x \\notin E$ signifie que $x$ n'appartient pas à $E$ (ex : $-1 \\notin \\mathbb{N}$)",
+            "$\\bullet$ $\\emptyset$ désigne l'ensemble \\blank[a2]{vide}, qui ne contient aucun élément",
+            "Un ensemble peut être défini de deux façons :",
+            "\\textbf{\\textbf{En extension}} : on liste tous les éléments. Ex : $D_6 = \\{1;2;3;6\\}$",
+            "\\textbf{\\textbf{En compréhension}} : on donne une propriété. Ex : $D_6 = \\{n \\in \\mathbb{N}^* \\mid n \\text{ divise } 6\\}$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Écrire l'ensemble des diviseurs de} $12$ en extension et en compréhension."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{En extension} : on liste les entiers naturels non nuls qui divisent $12$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D_{12} = \\{1\\,;\\,2\\,;\\,3\\,;\\,4\\,;\\,6\\,;\\,12\\}$"
+                },
+                "\\textbf{En compréhension} :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D_{12} = \\{n \\in \\mathbb{N}^* \\mid n \\text{ divise } 12\\} = \\{n \\in \\mathbb{N}^* \\mid 12 \\equiv 0 \\;[n]\\}$"
+                },
+                "On a $|D_{12}| = \\blank[a3]{6}$ éléments."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand dit-on que $E = F$ ou que $E \\subset F$",
+          "body": [
+            "Soient $E$ et $F$ deux ensembles.",
+            "$\\bullet$ \\textbf{\\textbf{Égalité}} : $E = F \\Longleftrightarrow \\forall x : (x \\in E \\Leftrightarrow x \\in F)$",
+            "$\\bullet$ \\textbf{\\textbf{Inclusion}} : $E \\subset F \\Longleftrightarrow \\forall x : (x \\in E \\Rightarrow x \\in \\blank[a4]{F})$",
+            "$\\bullet$ \\textbf{\\textbf{Double inclusion}} : $(E \\subset F \\text{ et } F \\subset E) \\Longleftrightarrow E = F$",
+            "La double inclusion est la méthode standard pour prouver l'égalité de deux ensembles."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrer $\\{x \\in \\mathbb{Z} \\mid x^2 \\leq 4\\} = \\{-2;-1;0;1;2\\}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $A = \\{x \\in \\mathbb{Z} \\mid x^2 \\leq 4\\}$ et $B = \\{-2;-1;0;1;2\\}$.",
+                "\\textbf{$B \\subset A$ :} Pour chaque élément de $B$, vérifions $x^2 \\leq 4$ :",
+                "$(-2)^2 = 4 \\leq 4$, $(-1)^2 = 1 \\leq 4$, $0^2 = 0 \\leq 4$, $1^2 = 1 \\leq 4$, $2^2 = 4 \\leq 4$.",
+                "\\textbf{$A \\subset B$ :} Si $x \\in \\mathbb{Z}$ et $x^2 \\leq 4$, alors $|x| \\leq 2$, donc $x \\in \\{-2,-1,0,1,2\\}$.",
+                "Par double inclusion : $A = B$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment prouver que deux ensembles sont égaux",
+          "body": [
+            "La technique standard est la \\textbf{double inclusion}. Pour montrer $A = B$, on prouve deux choses séparément.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{$A \\subset B$} : prendre un élément quelconque $x \\in A$ et montrer que $x \\in B$",
+                "\\textbf{$B \\subset A$} : prendre un élément quelconque $x \\in B$ et montrer que $x \\in A$"
+              ]
+            },
+            "\\textbf{Alternative} : si les deux ensembles sont définis par des propriétés, montrer l'\\textbf{équivalence} des propriétés ($P(x) \\iff Q(x)$) donne directement l'égalité."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi l'ensemble des parties $\\mathcal{P}(E)$",
+          "body": [
+            "L'\\textbf{ensemble des parties de $E$}, noté $\\mathcal{P}(E)$, est l'ensemble de tous les sous-ensembles de $E$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\mathcal{P}(E) = \\{X \\mid X \\subset E\\}$"
+            },
+            "$\\bullet$ $\\emptyset \\in \\mathcal{P}(E)$ : l'ensemble vide est partie de tout ensemble",
+            "$\\bullet$ $E \\in \\mathcal{P}(E)$ : tout ensemble est partie de lui-même",
+            "$\\bullet$ Si $|E| = n$, alors $|\\mathcal{P}(E)| = 2^{\\blank[a5]{n}}$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} $\\mathcal{P}(E)$ pour $E = \\{a, b, c\\}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a $|E| = 3$, donc $|\\mathcal{P}(E)| = 2^3 = \\blank[a6]{8}$ parties.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\mathcal{P}(E) = \\bigl\\{\\underbrace{\\emptyset}_{0 \\text{ élém.}}\\;; \\underbrace{\\{a\\}; \\{b\\}; \\{c\\}}_{1 \\text{ élém.}}\\;; \\underbrace{\\{a,b\\}; \\{a,c\\}; \\{b,c\\}}_{2 \\text{ élém.}}\\;; \\underbrace{\\{a,b,c\\}}_{3 \\text{ élém.}}\\bigr\\}$"
+                },
+                "On retrouve bien $1 + 3 + 3 + 1 = 8$ parties (coefficients binomiaux $\\binom{3}{k}$)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi le complémentaire $\\bar{A}$",
+          "body": [
+            "Soit $A \\subseteq E$. Le \\textbf{complémentaire de $A$ dans $E$}, noté $\\bar{A}$ ou $C_E^A$, est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\bar{A} = \\{x \\in E \\mid x \\notin \\blank[a7]{A}\\}}$"
+            },
+            "Propriétés immédiates : $\\bar{E} = \\blank[a8]{\\emptyset}$, $\\overline{\\emptyset} = \\blank[a9]{E}$, $\\overline{\\overline{A}} = \\blank[a10]{A}$ (involution)",
+            "Et aussi : $A \\cap \\bar{A} = \\emptyset$ et $A \\cup \\bar{A} = E$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Opérations sur les Ensembles",
+      "court": "Opérations sur les Ensembles",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait comparer des ensembles. On va maintenant les combiner avec quatre opérations : intersection, réunion, différence et complémentaire. Ces opérations obéissent à des lois précises, comme De Morgan."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que contiennent $A \\cap B$, $A \\cup B$ et $A \\setminus B$",
+          "body": [
+            "Soient $A$ et $B$ deux parties d'un ensemble $E$.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|l|}\\hline \\textbf{Opération} & \\textbf{Notation} & \\textbf{Définition} \\\\ \\hline \\text{\\textbf{Intersection}} & A \\cap B & \\{x \\in E \\mid x \\in A \\textbf{ et } x \\in B\\} \\\\ \\hline \\text{\\textbf{Réunion}} & A \\cup B & \\{x \\in E \\mid x \\in A \\textbf{ ou } x \\in B\\} \\\\ \\hline \\text{\\textbf{Différence}} & A \\setminus B & \\{x \\in E \\mid x \\in A \\textbf{ et } x \\notin B\\} \\\\ \\hline \\text{\\textbf{Diff. symétrique}} & A \\triangle B & (A \\setminus B) \\cup (B \\setminus A) \\\\ \\hline \\end{array}$"
+            },
+            "\\textbf{Lien :} $A \\setminus B = A \\cap \\blank[b1]{\\bar{B}}$",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/images/revision/intersection-ensembles.svg",
+              "alt": "La zone hachurée est l’intersection de A et B dans E.",
+              "caption": "Appartenir à $A \\cap B$, c’est appartenir à $A$ et à $B$."
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $E = \\{1,2,3,4,5,6\\}$, $A = \\{1,2,3,4\\}$ et $B = \\{3,4,5,6\\}$. \\mot{calculer}{Calculer} les opérations ensemblistes."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$A \\cap B = \\{\\blank[b2]{3;4}\\}$ (éléments communs)",
+                "$A \\cup B = \\{1;2;3;4;5;6\\} = E$ (tous les éléments)",
+                "$A \\setminus B = \\{\\blank[b3]{1;2}\\}$ (dans $A$ mais pas dans $B$)",
+                "$B \\setminus A = \\{\\blank[b4]{5;6}\\}$ (dans $B$ mais pas dans $A$)",
+                "$A \\triangle B = (A\\setminus B) \\cup (B\\setminus A) = \\{1;2;5;6\\}$",
+                "\\textbf{Vérification :} $A \\setminus B = A \\cap \\bar{B} = \\{1,2,3,4\\} \\cap \\{1,2\\} = \\{1,2\\}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés fondamentales de $\\cap$ et $\\cup$",
+          "body": [
+            "$\\begin{array}{|l|l|l|}\\hline \\textbf{Propriété} & \\cap & \\cup \\\\ \\hline \\text{\\textbf{Commutativité}} & A \\cap B = B \\cap A & A \\cup B = B \\cup A \\\\ \\hline \\text{\\textbf{Associativité}} & (A\\cap B)\\cap C = A\\cap(B\\cap C) & (A\\cup B)\\cup C = A\\cup(B\\cup C) \\\\ \\hline \\text{\\textbf{Idempotence}} & A \\cap A = A & A \\cup A = A \\\\ \\hline \\text{\\textbf{Absorbant}} & A \\cap \\emptyset = \\emptyset & A \\cup E = E \\\\ \\hline \\text{\\textbf{Neutre}} & A \\cap E = A & A \\cup \\emptyset = A \\\\ \\hline \\textbf{Si } A \\subset B & A \\cap B = A & A \\cup B = B \\\\ \\hline \\end{array}$",
+            "\\textbf{Distributivité} :",
+            "$A \\cap (B \\cup C) = (A \\cap B) \\cup (A \\cap C)$",
+            "$A \\cup (B \\cap C) = (A \\cup B) \\cap (A \\cup C)$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que disent les lois de De Morgan",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\overline{A \\cap B} = \\bar{A} \\cup \\bar{B} \\qquad \\text{et} \\qquad \\overline{A \\cup B} = \\bar{A} \\cap \\bar{B}}$"
+            },
+            "\\textbf{Mnémotechnique :} le complémentaire \\emph{échange} $\\cap$ et $\\cup$.",
+            "\\textbf{Conséquences utiles :}",
+            "$\\bullet$ $A \\setminus B = A \\cap \\bar{B}$ (lien différence–complémentaire)",
+            "$\\bullet$ $A \\subset B \\Leftrightarrow \\bar{B} \\subset \\bar{A}$ (contraposée de l'inclusion)",
+            "$\\bullet$ $A \\subset B \\Leftrightarrow A \\cap \\bar{B} = \\emptyset$ (caractérisation par la différence)"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{verifier}{Vérifier} Morgan $\\overline{A \\cap B} = \\bar{A} \\cup \\bar{B}$ avec $E = \\{1,2,3,4,5\\}$, $A = \\{1,2,3\\}$, $B = \\{2,3,4\\}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Côté gauche :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle A \\cap B = \\{2,3\\} \\quad \\text{donc} \\quad \\overline{A \\cap B} = E \\setminus \\{2,3\\} = \\{1,4,5\\}$"
+                },
+                "\\textbf{Côté droit :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\bar{A} = \\{4,5\\} \\quad \\bar{B} = \\{1,5\\}$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\bar{A} \\cup \\bar{B} = \\{1,4,5\\}$"
+                },
+                "Les deux côtés donnent $\\{1,4,5\\}$ : la loi est vérifiée."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "La différence d'ensembles \\textbf{n'est pas commutative} : $A \\setminus B \\neq B \\setminus A$ en général.",
+            "Avec $A = \\{1,2,3\\}$ et $B = \\{2,3,4\\}$ : $A \\setminus B = \\{1\\}$ mais $B \\setminus A = \\{4\\}$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment prouver une inclusion $A \\subset B$",
+          "body": [
+            "Prendre un élément \\textbf{quelconque} $x \\in A$ et montrer, par une chaîne d'implications, que $x \\in B$.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Méthode directe} : $x \\in A$ implique une propriété $P(x)$, qui implique $x \\in B$",
+                "\\textbf{Par le complémentaire} : montrer que $\\bar{B} \\subset \\bar{A}$ (contraposée de l'inclusion)",
+                "\\textbf{Par la différence} : montrer que $A \\cap \\bar{B} = \\emptyset$ (aucun élément de $A$ n'est hors de $B$)"
+              ]
+            },
+            "\\textbf{Erreur fréquente} : vérifier sur quelques exemples ne prouve pas l'inclusion. Il faut un raisonnement valable pour \\textbf{tout} $x$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Notations Généralisées et Partitions",
+      "court": "Notations Généralisées et Partitions",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On a travaillé avec deux ensembles à la fois. On généralise maintenant les opérations à une famille quelconque d'ensembles, et on introduit la notion de partition : un découpage sans chevauchement."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment noter une réunion ou intersection de $n$ ensembles",
+          "body": [
+            "Soient $A_1, A_2, \\ldots, A_n$ des parties de $E$.",
+            "\\textbf{\\textbf{Réunion généralisée}} : $\\displaystyle\\bigcup_{i=1}^{n} A_i = A_1 \\cup A_2 \\cup \\cdots \\cup A_n$",
+            "\\textbf{\\textbf{Intersection généralisée}} : $\\displaystyle\\bigcap_{i=1}^{n} A_i = A_1 \\cap A_2 \\cap \\cdots \\cap A_n$",
+            "Autrement dit : $x \\in \\bigcup A_i \\Leftrightarrow \\exists\\, i : x \\in A_i$ et $x \\in \\bigcap A_i \\Leftrightarrow \\forall\\, i : x \\in A_i$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi une partition de $E$",
+          "body": [
+            "Une famille $(A_i)_{1 \\leq i \\leq n}$ de parties \\textbf{non vides} de $E$ est une \\textbf{partition} de $E$ si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\begin{cases} \\displaystyle\\bigcup_{i=1}^{n} A_i = \\blank[c1]{E} & \\text{(recouvrement)} \\\\[8pt] i \\neq j \\Rightarrow A_i \\cap A_j = \\blank[c2]{\\emptyset} & \\text{(disjonction deux à deux)} \\end{cases}}$"
+            },
+            "Autrement dit : les $A_i$ découpent $E$ en morceaux \\textbf{sans chevauchement ni oubli}."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{verifier}{Vérifier} $\\{\\{1,2\\}; \\{3,4\\}; \\{5\\}\\}$ est une partition de $E = \\{1,2,3,4,5\\}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $A_1 = \\{1,2\\}$, $A_2 = \\{3,4\\}$, $A_3 = \\{5\\}$.",
+                "\\textbf{Recouvrement :} $A_1 \\cup A_2 \\cup A_3 = \\{1,2,3,4,5\\} = E$.",
+                "\\textbf{Disjonction :}",
+                "$A_1 \\cap A_2 = \\emptyset$, $A_1 \\cap A_3 = \\emptyset$, $A_2 \\cap A_3 = \\emptyset$.",
+                "Les deux conditions sont remplies : c'est bien une partition de $E$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Donner une partition naturelle de} $\\mathbb{Z}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On peut partitionner $\\mathbb{Z}$ selon la parité :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\mathbb{Z} = \\underbrace{\\{2k \\mid k \\in \\mathbb{Z}\\}}_{\\text{pairs}} \\;\\cup\\; \\underbrace{\\{2k+1 \\mid k \\in \\mathbb{Z}\\}}_{\\text{impairs}}$"
+                },
+                "Plus généralement, pour $n \\geq 2$, les classes de congruence modulo $n$ forment une partition de $\\mathbb{Z}$ en $n$ parties :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\mathbb{Z} = \\bar{0} \\cup \\bar{1} \\cup \\cdots \\cup \\overline{n-1}$"
+                },
+                "Par exemple pour $n = 3$ : $\\mathbb{Z} = \\{3k\\} \\cup \\{3k+1\\} \\cup \\{3k+2\\}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Produit Cartésien",
+      "court": "Produit Cartésien",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "C'est quoi le produit cartésien $E \\times F$",
+          "body": [
+            "Le \\textbf{produit cartésien} de $E$ par $F$ est l'ensemble de tous les couples ordonnés $(x, y)$ avec $x \\in E$ et $y \\in F$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{E \\times F = \\{(x, y) \\mid x \\in \\blank[d1]{E} \\text{ et } y \\in \\blank[d2]{F}\\}}$"
+            },
+            "$\\bullet$ \\textbf{Ordre} : $(a, b) \\neq (b, a)$ en général",
+            "$\\bullet$ \\textbf{Égalité} : $(a,b) = (c,d) \\Leftrightarrow a=c$ et $b=d$",
+            "$\\bullet$ \\textbf{Cardinal} : $|E \\times F| = |E| \\times |F|$",
+            "$\\bullet$ \\textbf{Non commutatif} : $E \\times F \\neq F \\times E$ en général"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $E = \\{1, 2\\}$ et $F = \\{a, b, c\\}$. \\mot{determiner}{Déterminer} $E \\times F$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On forme tous les couples possibles :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle E \\times F = \\{(1,a);(1,b);(1,c);(2,a);(2,b);(2,c)\\}$"
+                },
+                "On a $|E \\times F| = 2 \\times 3 = \\blank[d3]{6}$ couples.",
+                "Attention : $F \\times E = \\{(a,1);(a,2);(b,1);(b,2);(c,1);(c,2)\\}$ est un ensemble \\textbf{différent} de $E \\times F$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Le plan muni d'un repère s'identifie à $\\mathbb{R} \\times \\mathbb{R} = \\mathbb{R}^2$. Chaque point du plan est un couple $(x, y)$ de coordonnées. De même, $\\mathbb{R}^3 = \\mathbb{R} \\times \\mathbb{R} \\times \\mathbb{R}$ modélise l'espace."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Applications — Définition et Vocabulaire",
+      "court": "Applications — Définition et Vocabulaire",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "C'est quoi une application $f : E \\to F$",
+          "body": [
+            "Soient $E$ et $F$ deux ensembles non vides. Une \\textbf{application} de $E$ dans $F$ est une relation qui associe à \\textbf{tout} élément $x \\in E$ un \\textbf{unique} élément $y \\in F$.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{f : E \\to F \\qquad x \\mapsto y = f(x)}$"
+            },
+            "$\\bullet$ $E$ : ensemble de \\blank[e1]{départ} ; $F$ : ensemble d'\\blank[e2]{arrivée}",
+            "$\\bullet$ $y = f(x)$ : \\textbf{image} de $x$ par $f$",
+            "$\\bullet$ $x$ : \\textbf{antécédent} de $y$ par $f$",
+            "\\textbf{Attention :} chaque élément de $E$ a \\textbf{exactement une} image, mais un élément de $F$ peut avoir $0$, $1$ ou plusieurs antécédents."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand deux applications $f$ et $g$ sont-elles égales",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{f = g \\Longleftrightarrow \\begin{cases} \\text{Même ensemble de départ } E \\\\ \\text{Même ensemble d'arrivée } F \\\\ \\forall x \\in E : f(x) = \\blank[e3]{g(x)} \\end{cases}}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x) = x^2 - 1$ et $g(x) = (x-1)(x+1)$, toutes deux de $\\mathbb{R}$ dans $\\mathbb{R}$. Sont-elles égales ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Même départ ($\\mathbb{R}$), même arrivée ($\\mathbb{R}$).",
+                "Pour tout $x \\in \\mathbb{R}$ : $g(x) = (x-1)(x+1) = x^2 - 1 = f(x)$.",
+                "Les trois conditions sont vérifiées : $f = g$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2 - 1$. \\mot{determiner}{Déterminer} les antécédents de $0$, de $3$ et de $-2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On résout $f(x) = y$, soit $x^2 - 1 = y$, c'est-à-dire $x^2 = y + 1$.",
+                "$\\bullet$ $y = 0$ : $x^2 = 1$, donc $x = \\pm 1$ ($\\blank[e4]{2}$ antécédents)",
+                "$\\bullet$ $y = 3$ : $x^2 = 4$, donc $x = \\pm 2$ ($2$ antécédents)",
+                "$\\bullet$ $y = -2$ : $x^2 = -1$, aucune solution dans $\\mathbb{R}$ ($\\blank[e5]{0}$ antécédent)",
+                "\\textbf{Conclusion :} $f$ n'est ni injective ($0$ a deux antécédents) ni surjective ($-2$ n'en a aucun)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Injection, Surjection, Bijection",
+      "court": "Injection, Surjection, Bijection",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Quand une application est-elle injective, surjective ou bijective",
+          "body": [
+            "Soit $f : E \\to F$ une application.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|l|l|l|}\\hline \\textbf{Type} & \\textbf{Définition} & \\textbf{En termes d'antécédents} \\\\ \\hline \\text{\\textbf{Injective}} & f(x_1)=f(x_2) \\Rightarrow x_1=x_2 & \\text{Chaque } y \\in F \\text{ a \\textbf{au plus} } 1 \\text{ antécédent} \\\\ \\hline \\text{\\textbf{Surjective}} & \\forall y \\in F,\\, \\exists x \\in E : f(x)=y & \\text{Chaque } y \\in F \\text{ a \\textbf{au moins} } 1 \\text{ antécédent} \\\\ \\hline \\text{\\textbf{Bijective}} & \\forall y \\in F,\\, \\exists!\\, x \\in E : f(x)=y & \\text{Chaque } y \\in F \\text{ a \\textbf{exactement} } 1 \\text{ antécédent} \\\\ \\hline \\end{array}$"
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\text{Bijective} = \\text{Injective} + \\text{Surjective}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi la bijection réciproque",
+          "body": [
+            "Si $f : E \\to F$ est \\textbf{bijective}, il existe une unique application $f^{-1} : F \\to E$ appelée \\textbf{bijection réciproque}, définie par :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{f^{-1}(y) = x \\Longleftrightarrow f(x) = \\blank[f1]{y}}$"
+            },
+            "$\\bullet$ $f^{-1} \\circ f = \\blank[f2]{\\text{Id}_E}$ : pour tout $x \\in E$, $f^{-1}(f(x)) = x$",
+            "$\\bullet$ $f \\circ f^{-1} = \\blank[f3]{\\text{Id}_F}$ : pour tout $y \\in F$, $f(f^{-1}(y)) = y$",
+            "$\\bullet$ $(f^{-1})^{-1} = f$ : la réciproque de la réciproque est $f$"
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment prouver qu'une application est bijective",
+          "body": [
+            "\\textbf{Méthode en 3 temps :}",
+            "\\textbf{\\textbf{Injectivité}} : Supposer $f(x_1)=f(x_2)$ et montrer que $x_1=x_2$.",
+            "\\textbf{\\textbf{Surjectivité}} : Pour tout $y \\in F$, résoudre $f(x)=y$ et vérifier que $x \\in E$.",
+            "\\textbf{\\textbf{Réciproque}} : Exprimer $x$ en fonction de $y$ pour obtenir $f^{-1}(y) = \\ldots$",
+            "\\textbf{Méthode alternative :} montrer directement que $\\forall y \\in F$, l'équation $f(x) = y$ a une \\textbf{unique} solution dans $E$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrer $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = 2x + 1$ est bijective et \\mot{determiner}{déterminer} $f^{-1}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Injectivité :} Soient $x_1, x_2 \\in \\mathbb{R}$ tels que $f(x_1) = f(x_2)$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 2x_1 + 1 = 2x_2 + 1 \\implies 2x_1 = 2x_2 \\implies x_1 = x_2$"
+                },
+                "\\textbf{Surjectivité :} Soit $y \\in \\mathbb{R}$. On résout $2x + 1 = y$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle x = \\frac{y - 1}{2} \\in \\mathbb{R}$"
+                },
+                "Ce $x$ existe et est unique pour tout $y$. Donc $f$ est \\textbf{bijective}.",
+                "\\textbf{Réciproque :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{f^{-1}(x) = \\frac{x - 1}{\\blank[f4]{2}}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrer $f : \\mathbb{R} \\to \\mathbb{R}^+$, $f(x) = x^2$ est surjective mais pas injective."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Non injective :} $f(1) = 1 = f(-1)$ mais $1 \\neq -1$.",
+                "\\textbf{Surjective :} Soit $y \\in \\mathbb{R}^+$. On cherche $x \\in \\mathbb{R}$ tel que $x^2 = y$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle x = \\sqrt{y} \\in \\mathbb{R} \\quad \\text{(car } y \\geq 0\\text{)}$"
+                },
+                "Tout $y \\in \\mathbb{R}^+$ a un antécédent : $f$ est surjective.",
+                "\\textbf{Important :} si on change l'arrivée en $\\mathbb{R}$ (au lieu de $\\mathbb{R}^+$), alors $g : \\mathbb{R} \\to \\mathbb{R}$, $g(x) = x^2$ n'est \\textbf{plus surjective} car $-1$ n'a pas d'antécédent. L'ensemble d'arrivée fait partie de la définition."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment montrer qu'une application n'est pas injective ou pas surjective",
+          "body": [
+            "Pour réfuter l'injectivité ou la surjectivité, un seul \\textbf{contre-exemple} suffit.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Non injective} : trouver $x_1 \\neq x_2$ tels que $f(x_1) = f(x_2)$. En pratique, tester des valeurs simples ($0$, $1$, $-1$)",
+                "\\textbf{Non surjective} : trouver un $y \\in F$ tel que $f(x) = y$ n'a pas de solution dans $E$. Étudier le signe ou les bornes de $f$"
+              ]
+            },
+            "\\textbf{Attention} : l'ensemble de départ et d'arrivée comptent. $x^2 : \\mathbb{R} \\to \\mathbb{R}$ n'est ni injective ni surjective, mais $x^2 : \\mathbb{R}^+ \\to \\mathbb{R}^+$ est bijective."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $E = \\{1,2,3\\}$, $F = \\{a,b,c\\}$ et $f$ définie par $f(1) = b$, $f(2) = a$, $f(3) = c$. \\mot{montrer}{Montrer que} $f$ est bijective et \\mot{determiner}{déterminer} $f^{-1}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Injectivité :} Les images $b$, $a$, $c$ sont toutes distinctes.",
+                "\\textbf{Surjectivité :} Chaque élément de $F$ a un antécédent : $a = f(2)$, $b = f(1)$, $c = f(3)$.",
+                "$f$ est donc bijective. La réciproque $f^{-1} : F \\to E$ est :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f^{-1}(a) = \\blank[f5]{2}, \\quad f^{-1}(b) = \\blank[f6]{1}, \\quad f^{-1}(c) = \\blank[f7]{3}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Image Directe et Image Réciproque",
+      "court": "Image Directe et Image Réciproque",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "C'est quoi $f(A)$ et $f^{-1}(B)$ pour des ensembles",
+          "body": [
+            "Soit $f : E \\to F$, $A \\subseteq E$ et $B \\subseteq F$.",
+            "\\textbf{\\textbf{Image directe}} : $f(A) = \\{f(x) \\mid x \\in \\blank[g1]{A}\\}$ — l'ensemble des images des éléments de $A$",
+            "\\textbf{\\textbf{Image réciproque}} : $f^{-1}(B) = \\{x \\in E \\mid f(x) \\in \\blank[g2]{B}\\}$ — l'ensemble des antécédents des éléments de $B$",
+            "Propriétés clés :",
+            "$\\bullet$ $f$ surjective $\\Longleftrightarrow f(E) = \\blank[g3]{F}$",
+            "$\\bullet$ $A \\subset f^{-1}(f(A))$ (égalité si $f$ injective)",
+            "$\\bullet$ $f(f^{-1}(B)) \\subset B$ (égalité si $f$ surjective)",
+            "\\textbf{Attention :} la notation $f^{-1}(B)$ existe même si $f$ n'est pas bijective ! C'est l'image réciproque d'un \\emph{ensemble}, pas la réciproque de $f$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment déterminer l'image directe $f(I)$ d'un intervalle",
+          "body": [
+            "On cherche l'ensemble des valeurs prises par $f$ sur l'intervalle $I$.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Si $f$ est monotone sur $I$} : $f(I)$ est l'intervalle entre $f(\\text{borne gauche})$ et $f(\\text{borne droite})$",
+                "\\textbf{Si $f$ change de sens sur $I$} : dresser le tableau de variations sur $I$, puis lire les valeurs extrêmes",
+                "\\textbf{Bornes ouvertes/fermées} : si $a \\in I$ (fermé), alors $f(a) \\in f(I)$ (fermé). Si $a \\notin I$ (ouvert), étudier la limite"
+              ]
+            },
+            "Pour l'\\textbf{image réciproque} $f^{-1}(J)$ : résoudre l'inéquation $f(x) \\in J$, c'est-à-dire encadrer $f(x)$ et en déduire l'encadrement de $x$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$. \\mot{calculer}{Calculer} $f([-2, 3])$ et $f^{-1}([0, 4])$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Image directe de $[-2, 3]$ :}",
+                "Pour $x \\in [-2, 3]$, $f(x) = x^2$ atteint son minimum $0$ (en $x = 0$) et son maximum $9$ (en $x = 3$, car $3^2 = 9 > (-2)^2 = 4$).",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f([-2, 3]) = [\\blank[g4]{0}, \\blank[g5]{9}]$"
+                },
+                "\\textbf{Image réciproque de $[0, 4]$ :}",
+                "On cherche $\\{x \\in \\mathbb{R} \\mid x^2 \\in [0, 4]\\}$, soit $0 \\leq x^2 \\leq 4$, c'est-à-dire $|x| \\leq 2$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f^{-1}([0, 4]) = [\\blank[g6]{-2}, \\blank[g7]{2}]$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = 2x - 1$. \\mot{calculer}{Calculer} $f(\\{0, 1, 2\\})$, $f(\\mathbb{R})$ et $f^{-1}(\\{-1, 1, 3\\})$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Image directe de $\\{0, 1, 2\\}$ :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f(0) = -1, \\quad f(1) = 1, \\quad f(2) = 3$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f(\\{0,1,2\\}) = \\{-1, 1, 3\\}$"
+                },
+                "\\textbf{Image de $\\mathbb{R}$ :} $f(x) = 2x-1$ est une droite qui prend toutes les valeurs réelles :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f(\\mathbb{R}) = \\mathbb{R} \\implies f \\text{ est \\blank[g8]{surjective}}$"
+                },
+                "\\textbf{Image réciproque de $\\{-1, 1, 3\\}$ :}",
+                "On résout $2x - 1 = y$ pour chaque $y$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 2x-1 = -1 \\Rightarrow x = 0 \\quad ; \\quad 2x-1 = 1 \\Rightarrow x = 1 \\quad ; \\quad 2x-1 = 3 \\Rightarrow x = 2$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f^{-1}(\\{-1,1,3\\}) = \\{0, 1, 2\\}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Restriction et Prolongement",
+      "court": "Restriction et Prolongement",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "C'est quoi la restriction et le prolongement d'une application",
+          "body": [
+            "Soit $f : E \\to F$.",
+            "\\textbf{\\textbf{Restriction} de $f$ à $A$} (avec $A \\subset E$) : c'est l'application $g : A \\to F$ définie par $g(x) = f(x)$ pour tout $x \\in A$. On \\emph{réduit} le domaine.",
+            "\\textbf{\\textbf{Prolongement} de $f$ à $\\Gamma$} (avec $E \\subset \\Gamma$) : c'est une application $h : \\Gamma \\to F$ telle que $h(x) = f(x)$ pour tout $x \\in E$. On \\emph{élargit} le domaine."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrer $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$ n'est pas injective, mais que sa restriction à $[0, +\\infty[$ l'est."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Sur $\\mathbb{R}$ :} $f(-1) = 1 = f(1)$ avec $-1 \\neq 1$ : $f$ n'est \\textbf{pas injective}.",
+                "\\textbf{Restriction à $[0, +\\infty[$ :} Soient $x_1, x_2 \\geq 0$ avec $x_1^2 = x_2^2$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle x_1^2 - x_2^2 = 0 \\implies (x_1-x_2)(x_1+x_2) = 0$"
+                },
+                "Puisque $x_1, x_2 \\geq 0$ : $x_1 + x_2 \\geq 0$. Si $x_1 + x_2 > 0$, alors $x_1 - x_2 = 0$, soit $x_1 = x_2$.",
+                "Si $x_1 + x_2 = 0$, alors $x_1 = x_2 = 0$.",
+                "Dans les deux cas : $x_1 = x_2$. La restriction est \\textbf{injective}.",
+                "De plus, $f : [0,+\\infty[ \\to [0,+\\infty[$ est aussi surjective (tout $y \\geq 0$ a pour antécédent $\\sqrt{y}$), donc c'est une \\textbf{bijection} de réciproque $f^{-1}(x) = \\blank[h1]{\\sqrt{x}}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "title": "Partie Entière d'un Réel",
+      "court": "Partie Entière d'un Réel",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Pourquoi tout réel est-il encadré par deux entiers consécutifs",
+          "body": [
+            "Pour tout réel $x$, il existe un \\textbf{unique} entier relatif $n$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{n \\leq x < n + 1}$"
+            },
+            "Cet entier $n$ s'appelle la \\textbf{partie entière} de $x$, notée $E(x)$ ou $\\lfloor x \\rfloor$ (\\emph{fonction plancher})."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés de la partie entière",
+          "body": [
+            "\\textbf{Encadrement fondamental :} $E(x) \\leq x < E(x) + \\blank[i1]{1}$",
+            "\\textbf{Partie entière d'un entier :} si $n \\in \\mathbb{Z}$, alors $E(n) = \\blank[i2]{n}$",
+            "\\textbf{Partie fractionnaire :} $\\{x\\} = x - E(x) \\in [0, 1[$",
+            "\\textbf{Translation entière :} $E(x + n) = E(x) + n$ pour $n \\in \\mathbb{Z}$",
+            "\\textbf{Type d'application :} $E : \\mathbb{R} \\to \\mathbb{Z}$ est \\blank[i3]{surjective} mais pas injective."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $E(\\sqrt{2})$, $E(\\pi)$, $E(-\\pi)$ et $E(-4)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$\\bullet$ $1 \\leq \\sqrt{2} < 2$ donc $E(\\sqrt{2}) = \\blank[i4]{1}$",
+                "$\\bullet$ $3 \\leq \\pi < 4$ donc $E(\\pi) = \\blank[i5]{3}$",
+                "$\\bullet$ $-4 \\leq -\\pi < -3$ donc $E(-\\pi) = \\blank[i6]{-4}$",
+                "$\\bullet$ $-4$ est entier donc $E(-4) = \\blank[i7]{-4}$",
+                "\\textbf{Attention :} $E(-\\pi) = -4 \\neq -3$. Pour un nombre négatif, la partie entière n'est pas le chiffre avant la virgule !"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une équation $E(f(x)) = n$",
+          "body": [
+            "Utiliser la \\textbf{définition de la partie entière} pour transformer l'équation en encadrement.",
+            "$E(f(x)) = n$ équivaut à $n \\leq f(x) < n+1$. Résoudre ensuite ce système d'inéquations.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Si $f$ est affine} ($f(x) = ax+b$) : l'encadrement donne directement un intervalle",
+                "\\textbf{Si $f$ est non linéaire} : résoudre chaque inégalité séparément puis intersecter",
+                "\\textbf{Pour $E(x) = E(y)$} : cela signifie que $x$ et $y$ sont dans le même intervalle $[n, n+1[$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résoudre dans} $\\mathbb{R}$ : $E(2x - 1) = 3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Par définition de la partie entière :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle E(2x-1) = 3 \\Longleftrightarrow 3 \\leq 2x - 1 < 4$"
+                },
+                "Résolvons l'encadrement :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 3 \\leq 2x - 1 < 4 \\implies 4 \\leq 2x < 5 \\implies 2 \\leq x < \\frac{5}{2}$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S = \\left[2\\,,\\, \\frac{5}{2}\\right[}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "title": "Composition de Deux Applications",
+      "court": "Composition de Deux Applications",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "C'est quoi la composée $g \\circ f$",
+          "body": [
+            "Soient $f : E \\to F$ et $g : F \\to G$. La \\textbf{composée} $g \\circ f$ est l'application :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{g \\circ f : E \\to G \\qquad (g \\circ f)(x) = g(\\blank[j1]{f(x)})}$"
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle E \\xrightarrow{\\;\\; f \\;\\;} F \\xrightarrow{\\;\\; g \\;\\;} G$"
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle x \\xrightarrow{\\;\\; f \\;\\;} f(x) \\xrightarrow{\\;\\; g \\;\\;} g(f(x))$"
+            },
+            "\\textbf{Ordre :} on applique \\textbf{d'abord} $f$, \\textbf{puis} $g$ sur le résultat."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés de la composition",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|l|l|}\\hline \\textbf{Propriété} & \\textbf{Formule} \\\\ \\hline \\text{\\textbf{Associativité}} & (f \\circ g) \\circ h = f \\circ (g \\circ h) \\\\ \\hline \\text{\\textbf{Non commutativité}} & f \\circ g \\neq g \\circ f \\text{ en général} \\\\ \\hline \\text{\\textbf{Élément neutre}} & f \\circ \\text{Id}_E = \\text{Id}_F \\circ f = f \\\\ \\hline \\text{\\textbf{Injection}} & f, g \\text{ injectives} \\Rightarrow g \\circ f \\text{ injective} \\\\ \\hline \\text{\\textbf{Surjection}} & f, g \\text{ surjectives} \\Rightarrow g \\circ f \\text{ surjective} \\\\ \\hline \\text{\\textbf{Bijection}} & f, g \\text{ bijectives} \\Rightarrow g \\circ f \\text{ bijective} \\\\ \\hline \\text{\\textbf{Réciproque}} & (g \\circ f)^{-1} = f^{-1} \\circ g^{-1} \\\\ \\hline \\end{array}$"
+            },
+            "\\textbf{Réciproque d'une bijection :}",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle f \\text{ bijective} \\implies f^{-1} \\circ f = \\text{Id}_E \\quad \\text{et} \\quad f \\circ f^{-1} = \\text{Id}_F$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment montrer qu'une application est bijective par la composée",
+          "body": [
+            "Si on trouve une application $g$ telle que $g \\circ f = \\text{Id}_E$ et $f \\circ g = \\text{Id}_F$, alors $f$ est \\textbf{bijective} et $g = f^{-1}$.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{$g \\circ f = \\text{Id}_E$ seul} prouve que $f$ est \\textbf{injective} (et $g$ surjective)",
+                "\\textbf{$f \\circ g = \\text{Id}_F$ seul} prouve que $f$ est \\textbf{surjective} (et $g$ injective)",
+                "\\textbf{Les deux ensemble} prouvent la bijection et donnent la réciproque"
+              ]
+            },
+            "\\textbf{En pratique} : résoudre $y = f(x)$ en fonction de $x$, poser $g(y)$ égal à l'expression trouvée, puis vérifier les deux compositions."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f(x) = 2x + 1$ et $g(x) = x^2$, de $\\mathbb{R}$ dans $\\mathbb{R}$. \\mot{calculer}{Calculer} $g \\circ f$ et $f \\circ g$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{$g \\circ f$ :} on applique $f$ puis $g$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle (g \\circ f)(x) = g(f(x)) = g(2x+1) = (2x+1)^2 = 4x^2 + 4x + 1$"
+                },
+                "\\textbf{$f \\circ g$ :} on applique $g$ puis $f$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle (f \\circ g)(x) = f(g(x)) = f(x^2) = 2x^2 + 1$"
+                },
+                "\\textbf{Comparaison :} pour $x = 1$ : $(g \\circ f)(1) = 9$ et $(f \\circ g)(1) = 3$.",
+                "Puisque $9 \\neq 3$ : $g \\circ f \\neq f \\circ g$. La composition n'est \\textbf{pas commutative}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x) = 3x - 2$ de $\\mathbb{R}$ dans $\\mathbb{R}$. \\mot{verifier}{Vérifier} que $f^{-1} \\circ f = \\text{Id}_{\\mathbb{R}}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "D'abord, trouvons $f^{-1}$ : on résout $3x - 2 = y$, d'où $x = \\frac{y+2}{3}$.",
+                "Donc $f^{-1}(x) = \\frac{x+2}{3}$.",
+                "\\textbf{Vérification $f^{-1} \\circ f$ :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle (f^{-1} \\circ f)(x) = f^{-1}(3x-2) = \\frac{(3x-2)+2}{3} = \\frac{3x}{3} = x$"
+                },
+                "\\textbf{Vérification $f \\circ f^{-1}$ :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle (f \\circ f^{-1})(x) = f\\!\\left(\\frac{x+2}{3}\\right) = 3 \\cdot \\frac{x+2}{3} - 2 = x + 2 - 2 = x$"
+                },
+                "On a bien $f^{-1} \\circ f = f \\circ f^{-1} = \\text{Id}_{\\mathbb{R}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f(x) = x+1$, $g(x) = 2x$ et $h(x) = x^2$. \\mot{verifier}{Vérifier} que $(h \\circ g) \\circ f = h \\circ (g \\circ f)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Membre gauche :}",
+                "$(h \\circ g)(x) = h(2x) = (2x)^2 = 4x^2$",
+                "$((h \\circ g) \\circ f)(x) = (h \\circ g)(x+1) = 4(x+1)^2$",
+                "\\textbf{Membre droit :}",
+                "$(g \\circ f)(x) = g(x+1) = 2(x+1)$",
+                "$(h \\circ (g \\circ f))(x) = h(2(x+1)) = (2(x+1))^2 = 4(x+1)^2$",
+                "Les deux expressions sont identiques : l'\\textbf{associativité} est vérifiée."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "title": "Synthèse et Tableau Récapitulatif",
+      "court": "Synthèse et Tableau Récapitulatif",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|l|c|c|c|}\\hline & \\textbf{Injective} & \\textbf{Surjective} & \\textbf{Bijective} \\\\ \\hline \\text{Nb d'antécédents par } y & \\leq 1 & \\geq 1 & = 1 \\\\ \\hline \\text{Réciproque} & \\text{Non} & \\text{Non} & \\text{Oui : } f^{-1} \\\\ \\hline x^2 : \\mathbb{R} \\to \\mathbb{R} & \\text{Non} & \\text{Non} & \\text{Non} \\\\ \\hline x^2 : \\mathbb{R}^+ \\to \\mathbb{R}^+ & \\text{Oui} & \\text{Oui} & \\text{Oui} \\\\ \\hline 2x+1 : \\mathbb{R} \\to \\mathbb{R} & \\text{Oui} & \\text{Oui} & \\text{Oui} \\\\ \\hline E(x) : \\mathbb{R} \\to \\mathbb{Z} & \\text{Non} & \\text{Oui} & \\text{Non} \\\\ \\hline \\end{array}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|l|l|}\\hline \\textbf{Opérations ensemblistes} & \\textbf{Formule} \\\\ \\hline \\text{Intersection} & A \\cap B = \\{x \\mid x \\in A \\text{ et } x \\in B\\} \\\\ \\hline \\text{Réunion} & A \\cup B = \\{x \\mid x \\in A \\text{ ou } x \\in B\\} \\\\ \\hline \\text{Complémentaire} & \\bar{A} = \\{x \\in E \\mid x \\notin A\\} \\\\ \\hline \\text{De Morgan} & \\overline{A \\cap B} = \\bar{A} \\cup \\bar{B} \\;,\\; \\overline{A \\cup B} = \\bar{A} \\cap \\bar{B} \\\\ \\hline \\text{Double inclusion} & E = F \\Leftrightarrow (E \\subset F \\text{ et } F \\subset E) \\\\ \\hline \\text{Cardinal de } \\mathcal{P}(E) & |\\mathcal{P}(E)| = 2^n \\text{ si } |E| = n \\\\ \\hline \\end{array}$"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/1ere-bac-sc-math/ensembles-app/revisions/fiche_ensembles_app_cours.json"
+}

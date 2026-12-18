@@ -1,0 +1,604 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Espaces Vectoriels",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2BAC Sciences Maths"
+  },
+  "accueil": {
+    "intro": [
+      "Ce chapitre permet de généraliser les calculs géométriques à des objets abstraits très variés comme les suites, les polynômes ou les matrices. La \\textbf{difficulté} principale réside dans la traduction algébrique rigoureuse de ces concepts, ce qui exige de manipuler parfaitement les systèmes d'équations pour analyser les vecteurs. Hermann Grassmann a posé les bases de cette théorie unificatrice au XIXe siècle, offrant aujourd'hui le moteur mathématique indispensable à l'infographie 3D, au traitement d'images et à l'intelligence artificielle."
+    ],
+    "portrait": {
+      "name": "Hermann Grassmann",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Hermann_Grassmann.jpg",
+      "alt": "Portrait de Hermann Grassmann",
+      "dates": "1809–1877"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Notion d'espace vectoriel et règles de base",
+      "court": "Notion d'espace vectoriel et règles de base",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait déjà additionner deux vecteurs géométriques et les multiplier par un nombre réel. Un espace vectoriel est simplement un ensemble mathématique abstrait où ces deux opérations sont possibles et respectent certaines règles."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un espace vectoriel ?",
+          "body": [
+            "Un \\textbf{espace vectoriel sur $\\mathbb{R}$} (ou $\\mathbb{R}$-espace vectoriel) est un ensemble $E$ muni d'une addition interne $(+)$ et d'une multiplication par un réel (loi externe). L'ensemble $(E,+)$ doit être un groupe commutatif et la loi externe doit se distribuer sur l'addition.",
+            "Les éléments de $E$ sont appelés des vecteurs (notés souvent $\\overrightarrow{x}$ ou $x$) et les éléments de $\\mathbb{R}$ sont appelés des scalaires."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Le vecteur nul de l'espace vectoriel $E$ se note $0_E$ ou $\\overrightarrow{0}$. Il est vital de ne pas le confondre avec le scalaire $0$ (le nombre réel). Par exemple, l'ensemble des polynômes $\\mathbb{R}_n[X]$ et l'ensemble des matrices $M_3(\\mathbb{R})$ sont des espaces vectoriels classiques."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les règles de calcul fondamentales ?",
+          "body": [
+            "Dans un espace vectoriel $E$, pour tout vecteur $\\overrightarrow{x}$ et tout réel $\\alpha$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$0 \\cdot \\overrightarrow{x} = \\overrightarrow{0}$ et $\\alpha \\cdot \\overrightarrow{0} = \\overrightarrow{0}$",
+                "$(-1) \\cdot \\overrightarrow{x} = -\\overrightarrow{x}$"
+              ]
+            },
+            "L'annulation d'un produit obéit à la règle stricte suivante :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\alpha \\cdot \\overrightarrow{x} = \\overrightarrow{0} \\iff \\alpha = 0 \\quad \\text{ou} \\quad \\overrightarrow{x} = \\overrightarrow{0}}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Trouvons le réel $m$ pour que $(m-2)\\overrightarrow{u} + 3\\overrightarrow{u} = \\overrightarrow{0}$, sachant que $\\overrightarrow{u} \\neq \\overrightarrow{0}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On commence par factoriser par le vecteur $\\overrightarrow{u}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(m-2+3)\\overrightarrow{u}",
+                      "=",
+                      "\\overrightarrow{0}"
+                    ],
+                    [
+                      "",
+                      "\\blank[a1]{(m+1)}\\overrightarrow{u}",
+                      "=",
+                      "\\overrightarrow{0}"
+                    ]
+                  ]
+                },
+                "Puisque l'énoncé précise que le vecteur $\\overrightarrow{u}$ est différent de $\\blank[a2]{\\overrightarrow{0}}$, on applique la propriété d'annulation. C'est donc obligatoirement le scalaire qui est nul.",
+                "Ainsi, $m+1 = \\blank[a3]{0}$, ce qui donne la solution unique $m = \\blank[a4]{-1}.$"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Les sous-espaces vectoriels (SEV)",
+      "court": "Les sous-espaces vectoriels (SEV)",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Vérifier l'intégralité des axiomes d'un espace vectoriel est extrêmement long. En pratique, on travaille plutôt à l'intérieur d'un espace vectoriel déjà connu (comme $\\mathbb{R}^2$ ou $\\mathbb{R}^3$) et on cherche des sous-ensembles particuliers."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment caractériser un sous-espace vectoriel ?",
+          "body": [
+            "Soit $E$ un espace vectoriel sur $\\mathbb{R}$ et $F$ un sous-ensemble de $E$.",
+            "$F$ est un \\textbf{sous-espace vectoriel} (SEV) de $E$ si et seulement si :",
+            {
+              "t": "ul",
+              "items": [
+                "$F$ n'est pas vide (en pratique, on vérifie que le vecteur nul $\\overrightarrow{0}$ appartient à $F$).",
+                "$F$ est stable par combinaison linéaire :"
+              ]
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\forall (u,v) \\in F^2, \\; \\forall (\\alpha,\\beta) \\in \\mathbb{R}^2, \\quad \\alpha u + \\beta v \\in F}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Pour montrer que $F$ n'est pas vide, le test absolu est d'insérer \\textbf{le vecteur nul} $(0,0,...)$ dans l'équation. Si le vecteur nul ne vérifie pas l'équation, vous pouvez vous arrêter immédiatement : ce n'est pas un sous-espace vectoriel."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment prouver qu'un ensemble $F$ est un SEV ?",
+          "body": [
+            "Pour montrer qu'un ensemble défini par une équation est un SEV :",
+            {
+              "t": "ol",
+              "items": [
+                "Remplacer les coordonnées par des zéros pour vérifier que le vecteur nul appartient à l'ensemble.",
+                "Soient deux vecteurs $u$ et $v$ qui appartiennent à $F$ (donc qui respectent l'équation).",
+                "Soient $\\alpha$ et $\\beta$ deux nombres réels.",
+                "Calculer les coordonnées du nouveau vecteur $w = \\alpha u + \\beta v$.",
+                "Remplacer ces nouvelles coordonnées dans l'équation de $F$ et factoriser pour montrer que le résultat vaut zéro."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrons que $F = \\{(x,y) \\in \\mathbb{R}^2 \\mid 2x - y = 0\\}$ est un SEV de $\\mathbb{R}^2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On vérifie le vecteur nul $(0,0)$ : $2(0) - 0 = 0$, donc le vecteur nul appartient bien à $F$.",
+                "Soient $u = (x_1, y_1) \\in F$, ce qui implique $\\blank[b1]{2x_1 - y_1 = 0}$, et $v = (x_2, y_2) \\in F$, ce qui donne $2x_2 - y_2 = 0$.",
+                "Pour $\\alpha, \\beta \\in \\mathbb{R}$, le vecteur $w = \\alpha u + \\beta v$ a pour coordonnées $(\\alpha x_1 + \\blank[b2]{\\beta x_2}, \\alpha y_1 + \\beta y_2)$.",
+                "On teste ces coordonnées dans la condition d'appartenance à $F$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2(\\alpha x_1 + \\beta x_2) - (\\alpha y_1 + \\beta y_2)",
+                      "=",
+                      "\\alpha(2x_1 - y_1) + \\beta(\\blank[b3]{2x_2 - y_2})"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\alpha(0) + \\beta(0)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[b4]{0}"
+                    ]
+                  ]
+                },
+                "L'égalité est vérifiée, le vecteur $w$ appartient à $F$. $F$ est donc un sous-espace vectoriel."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Combinaisons linéaires et espaces engendrés",
+      "court": "Combinaisons linéaires et espaces engendrés",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Puisqu'un sous-espace vectoriel est stable par addition et multiplication, on peut reconstruire une infinité de vecteurs à partir d'un petit nombre de vecteurs fondamentaux."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une combinaison linéaire ?",
+          "body": [
+            "Soit une famille de vecteurs $(\\overrightarrow{e}_1, \\overrightarrow{e}_2,..., \\overrightarrow{e}_n)$.",
+            "Une \\textbf{combinaison linéaire} est une expression de la forme $\\alpha_1 \\overrightarrow{e}_1 + \\alpha_2 \\overrightarrow{e}_2 +... + \\alpha_n \\overrightarrow{e}_n$ où les $\\alpha_i$ sont des nombres réels.",
+            "L'ensemble de toutes les combinaisons linéaires possibles forme un espace vectoriel. C'est le plus petit sous-espace contenant ces vecteurs, on l'appelle le \\textbf{sous-espace engendré} et on le note $\\text{Vect}(\\overrightarrow{e}_1, \\overrightarrow{e}_2,..., \\overrightarrow{e}_n)$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment extraire une famille génératrice à partir d'une équation ?",
+          "body": [
+            "Face à un sous-espace $F$ défini par une équation cartésienne :",
+            {
+              "t": "ul",
+              "items": [
+                "Isoler une variable pour l'exprimer en fonction des autres (ex: $z = 2x - y$).",
+                "Dans l'écriture générale du vecteur $(x,y,z)$, remplacer cette variable par son expression.",
+                "Décomposer le vecteur obtenu en une somme, en séparant chaque variable restante.",
+                "Factoriser par les variables réelles. Les vecteurs constants obtenus forment la famille génératrice."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons une famille génératrice du SEV $F = \\{(x,y,z) \\in \\mathbb{R}^3 \\mid x - 2y + z = 0\\}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On isole la variable $z$ : l'équation donne $z = \\blank[c1]{-x + 2y}$.",
+                "Un vecteur $\\overrightarrow{u} \\in F$ s'écrit alors $(x, y, -x + 2y)$. On sépare les variables $x$ et $y$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overrightarrow{u}",
+                      "=",
+                      "(x, 0, -x) + (0, y, 2y)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "x\\blank[c2]{(1, 0, -1)} + y\\blank[c3]{(0, 1, 2)}"
+                    ]
+                  ]
+                },
+                "Tout vecteur de $F$ est donc une combinaison des deux vecteurs $\\overrightarrow{e}_1 = (1, 0, -1)$ et $\\overrightarrow{e}_2 = (0, 1, 2)$.",
+                "On en déduit que $F = \\text{Vect}(\\blank[c4]{\\overrightarrow{e}_1, \\overrightarrow{e}_2})$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment vérifier si un vecteur appartient à un espace engendré ?",
+          "body": [
+            "Pour vérifier si un vecteur $\\overrightarrow{w}$ appartient à $\\text{Vect}(\\overrightarrow{u}, \\overrightarrow{v})$ :",
+            "On cherche s'il existe des réels $\\alpha$ et $\\beta$ tels que $\\overrightarrow{w} = \\alpha\\overrightarrow{u} + \\beta\\overrightarrow{v}$. On traduit cette égalité vectorielle ligne par ligne pour obtenir un \\textbf{système d'équations}.",
+            "On résout le système : s'il admet au moins une solution, le vecteur appartient à l'espace. Sinon, il n'y appartient pas."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Vérifions si le vecteur $\\overrightarrow{w}=(3,1)$ appartient à $\\text{Vect}(\\overrightarrow{u}, \\overrightarrow{v})$ où $\\overrightarrow{u}=(1,1)$ et $\\overrightarrow{v}=(1,-1)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose l'équation $(3,1) = \\alpha(1,1) + \\beta(1,-1)$. On obtient le système suivant :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\blank[c5]{\\alpha + \\beta = 3} \\quad (L_1)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\blank[c6]{\\alpha - \\beta = 1} \\quad (L_2)"
+                    ]
+                  ]
+                },
+                "On additionne les deux lignes $(L_1 + L_2)$ pour éliminer $\\beta$ : on obtient $2\\alpha = 4$, d'où $\\alpha = \\blank[c7]{2}$.",
+                "On soustrait les deux lignes $(L_1 - L_2)$ pour éliminer $\\alpha$ : on obtient $2\\beta = 2$, d'où $\\beta = \\blank[c8]{1}$.",
+                "Le système possède une solution. Le vecteur $\\overrightarrow{w}$ appartient donc bien à l'espace engendré."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Familles libres et familles liées",
+      "court": "Familles libres et familles liées",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Une famille génératrice contient parfois trop de vecteurs pour construire l'espace : certains sont redondants car ils peuvent déjà être fabriqués par les autres. L'objectif est de distinguer l'essentiel du superflu."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une famille libre ou liée ?",
+          "body": [
+            "Une famille de vecteurs $(\\overrightarrow{e}_1,..., \\overrightarrow{e}_n)$ est dite \\textbf{libre} si aucun vecteur n'est redondant. La seule solution de l'équation $\\alpha_1 \\overrightarrow{e}_1 +... + \\alpha_n \\overrightarrow{e}_n = \\overrightarrow{0}$ est de prendre tous les coefficients nuls :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\alpha_1 = \\alpha_2 = ... = \\alpha_n = 0$"
+            },
+            "Dans ce cas, on dit que les vecteurs sont \\textbf{linéairement indépendants}.",
+            "À l'inverse, si la famille n'est pas libre, on dit qu'elle est \\textbf{liée}. Cela implique qu'au moins l'un des vecteurs est une combinaison linéaire des autres."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quels sont les cas triviaux de familles liées ?",
+          "body": [
+            "Une famille est toujours directement \\textbf{liée} sans le moindre calcul dans ces trois cas :",
+            {
+              "t": "ul",
+              "items": [
+                "Elle contient le vecteur nul $\\overrightarrow{0}$.",
+                "Elle comporte deux fois le même vecteur.",
+                "Deux de ses vecteurs sont proportionnels (c'est-à-dire colinéaires)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons la nature de la famille $B=(\\overrightarrow{u}, \\overrightarrow{v}, \\overrightarrow{w})$ avec $\\overrightarrow{u}=(1,2)$, $\\overrightarrow{v}=(3,6)$ et $\\overrightarrow{w}=(-1,4)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Avant de poser un système, on observe les vecteurs. On constate très vite que les coordonnées de $\\overrightarrow{v}$ sont le triple de celles de $\\overrightarrow{u}$.",
+                "On peut écrire $\\overrightarrow{v} = \\blank[d1]{3\\overrightarrow{u}}$.",
+                "Si on rassemble tout d'un côté, on obtient la combinaison linéaire $3\\overrightarrow{u} \\blank[d2]{-1}\\overrightarrow{v} + 0\\overrightarrow{w} = \\overrightarrow{0}$.",
+                "On a obtenu le vecteur nul avec des coefficients qui ne sont pas tous zéro. La famille est donc \\blank[d3]{liée} car elle contient deux vecteurs \\blank[d4]{proportionnels}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Deux vecteurs liés sont visuellement colinéaires (sur la même droite). Cependant, trois vecteurs liés ne sont pas forcément sur la même droite : cela signifie qu'ils sont \\textbf{coplanaires} (dans le même plan)."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment démontrer qu'une famille est libre ?",
+          "body": [
+            "On procède toujours en résolvant un système d'équations :",
+            {
+              "t": "ol",
+              "items": [
+                "On pose l'équation fondamentale : $\\alpha\\overrightarrow{u} + \\beta\\overrightarrow{v} = \\overrightarrow{0}$.",
+                "On traduit cette égalité en système.",
+                "On résout ce système.",
+                "Si on trouve inévitablement que $\\alpha = 0$ et $\\beta = 0$, on conclut que la famille est libre.",
+                "Si on trouve d'autres solutions, la famille est liée."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Prouvons que la famille $(\\overrightarrow{u}, \\overrightarrow{v})$ avec $\\overrightarrow{u}=(1,2)$ et $\\overrightarrow{v}=(2,1)$ est une famille libre."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $\\alpha(1,2) + \\beta(2,1) = (0,0)$. Cela donne naissance au système :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\blank[d5]{\\alpha + 2\\beta = 0} \\quad",
+                      "",
+                      "(L_1)"
+                    ],
+                    [
+                      "",
+                      "\\blank[d6]{2\\alpha + \\beta = 0} \\quad",
+                      "",
+                      "(L_2)"
+                    ]
+                  ]
+                },
+                "On applique l'opération $2L_1 - L_2$ pour éliminer $\\alpha$ : on a $(2\\alpha + 4\\beta) - (2\\alpha + \\beta) = 0$, donc $3\\beta = 0$, ce qui implique que $\\beta = \\blank[d7]{0}$.",
+                "En remplaçant $\\beta$ par sa valeur dans $L_1$, on obtient directement $\\alpha = \\blank[d8]{0}$.",
+                "Puisque l'unique solution est le couple $(0,0)$, la famille est parfaitement libre."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Bases, coordonnées et dimension",
+      "court": "Bases, coordonnées et dimension",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Nous avons maintenant l'outil final de l'algèbre linéaire : la base. C'est la famille de vecteurs parfaite. Elle possède exactement le bon nombre de vecteurs pour générer l'espace entier sans aucune redondance."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une base et des coordonnées ?",
+          "body": [
+            "Une famille $B$ de vecteurs est appelée une \\textbf{base} de l'espace vectoriel $E$ si elle est à la fois libre ET génératrice de $E$.",
+            "Conséquence majeure : tout vecteur $\\overrightarrow{x}$ de l'espace s'exprime d'une \\textbf{manière totalement unique} comme combinaison linéaire des vecteurs de $B$.",
+            "Les coefficients de cette combinaison unique s'appellent les \\textbf{coordonnées} du vecteur dans la base $B$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment trouver les coordonnées dans une base quelconque ?",
+          "body": [
+            "La recherche des coordonnées demande de résoudre un système. On exprime le vecteur cible en fonction des vecteurs de la base, on extrait le système d'équations, puis on le résout. La solution unique représente les nouvelles coordonnées demandées."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Quelles sont les coordonnées du vecteur $\\overrightarrow{w}=(4,5)$ dans la base $B=(\\overrightarrow{u},\\overrightarrow{v})$ où $\\overrightarrow{u}=(1,1)$ et $\\overrightarrow{v}=(1,2)$ ?"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On cherche les scalaires tels que $(4,5) = \\alpha(1,1) + \\beta(1,2)$. Le système s'écrit :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\blank[e1]{\\alpha + \\beta = 4} \\quad",
+                      "",
+                      "(L_1)"
+                    ],
+                    [
+                      "",
+                      "\\blank[e2]{\\alpha + 2\\beta = 5} \\quad",
+                      "",
+                      "(L_2)"
+                    ]
+                  ]
+                },
+                "En effectuant la soustraction $L_2 - L_1$, on trouve immédiatement $\\beta = \\blank[e3]{1}$.",
+                "On remplace dans $L_1$ : on a $\\alpha + 1 = 4$, ce qui nous donne $\\alpha = \\blank[e4]{3}$.",
+                "Les coordonnées de $\\overrightarrow{w}$ dans la base $B$ sont le couple $(3, 1)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La \\textbf{dimension} d'un espace vectoriel correspond au nombre exact de vecteurs présents dans sa base. Toutes les bases d'un espace ont toujours le même nombre d'éléments. Il faut retenir que l'espace $\\mathbb{R}^2$ est de dimension 2, l'espace $\\mathbb{R}^3$ de dimension 3, et l'espace des polynômes $\\mathbb{R}_n[X]$ de dimension $n+1$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment utiliser la dimension pour prouver qu'on a une base ?",
+          "body": [
+            "Montrer qu'une famille est génératrice est fastidieux. Heureusement, si la famille contient exactement autant de vecteurs que la dimension de l'espace, il suffit de calculer le \\textbf{déterminant} de ces vecteurs.",
+            {
+              "t": "ul",
+              "items": [
+                "Poser la matrice des vecteurs en colonnes.",
+                "Si $\\det \\neq 0$, la famille est libre. Puisqu'elle a la bonne taille, c'est automatiquement une base.",
+                "Si $\\det = 0$, la famille est liée, ce n'est pas une base."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrons que $B=(\\overrightarrow{u}, \\overrightarrow{v})$ avec $\\overrightarrow{u}=(2,3)$ et $\\overrightarrow{v}=(-1,4)$ est une base de l'espace $\\mathbb{R}^2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "L'espace $\\mathbb{R}^2$ est de dimension 2, et la famille $B$ contient bien $\\blank[e5]{2}$ vecteurs. Calculons leur déterminant :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\det(\\overrightarrow{u}, \\overrightarrow{v})",
+                      "=",
+                      "\\begin{vmatrix} 2 & -1 \\\\ 3 & 4 \\end{vmatrix}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(2 \\times 4) - (-1 \\times \\blank[e6]{3})"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "8 + 3 = \\blank[e7]{11}"
+                    ]
+                  ]
+                },
+                "Le déterminant est non nul ($\\det \\neq 0$), donc la famille est libre. Étant composée de 2 vecteurs en dimension 2, c'est obligatoirement une \\blank[e8]{base}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Vérifions que les vecteurs $\\overrightarrow{u}=(1,0,0)$, $\\overrightarrow{v}=(0,2,0)$ et $\\overrightarrow{w}=(0,0,3)$ forment une base de $\\mathbb{R}^3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Nous avons bien 3 vecteurs dans un espace de dimension 3. On calcule le déterminant $3 \\times 3$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\det(\\overrightarrow{u}, \\overrightarrow{v}, \\overrightarrow{w})",
+                      "=",
+                      "\\begin{vmatrix} 1 & 0 & 0 \\\\ 0 & 2 & 0 \\\\ 0 & 0 & 3 \\end{vmatrix}"
+                    ]
+                  ]
+                },
+                "En développant par rapport à la première colonne, le calcul est direct :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\det",
+                      "=",
+                      "1 \\times (\\blank[e9]{6 - 0}) - 0 + \\blank[e10]{0}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[e11]{6}"
+                    ]
+                  ]
+                },
+                "Ce résultat non nul garantit que la famille est libre. C'est donc validé comme étant une base parfaite de l'espace \\blank[e12]{\\mathbb{R}^3}."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-math/espaces-vectoriels-reels/revisions/fiche_espaces_vectoriels_reels_cours.json"
+}

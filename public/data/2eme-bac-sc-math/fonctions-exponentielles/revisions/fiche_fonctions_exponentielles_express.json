@@ -1,0 +1,1084 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Fonctions exponentielles",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2BAC Sciences Mathématiques - BIOF"
+  },
+  "accueil": {
+    "intro": [
+      "Les fonctions exponentielles permettent de modéliser une croissance rapide, résoudre des équations et étudier des fonctions composées. La \\textbf{difficulté} principale consiste à relier correctement réciprocité, dérivation, limites et comparaison selon la base. Leonhard Euler fixa la notation $e^x$ et contribua à faire de l'exponentielle un outil central en analyse et dans les modèles de croissance."
+    ],
+    "portrait": {
+      "name": "Leonhard Euler",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Leonhard_Euler.jpg",
+      "alt": "Portrait de Leonhard Euler",
+      "dates": "1707–1783"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Définir la fonction exponentielle",
+      "court": "Définir la fonction exponentielle",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La fonction logarithme népérien est strictement croissante et bijective sur son domaine. Sa fonction réciproque permet de définir l'exponentielle népérienne."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que la fonction exponentielle népérienne ?",
+          "body": [
+            "La fonction réciproque de $\\ln$ est appelée \\textbf{fonction exponentielle népérienne}. Elle se note $\\exp$ et vérifie :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\exp:\\mathbb{R}\\longrightarrow\\mathbb{R}_+^*.$"
+            },
+            "Pour tout $x\\in\\mathbb{R}$ et tout $y>0$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{y=\\exp(x)\\iff x=\\ln y}$"
+            },
+            "On pose $e=\\exp(1)$ et on écrit $e^x=\\exp(x)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les relations de réciprocité essentielles ?",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Pour tout $x\\in\\mathbb{R}$, $e^x>0$ et $\\ln(e^x)=x$.",
+                "Pour tout $x>0$, $e^{\\ln x}=x$.",
+                "$e^0=1$ et $e^1=e$.",
+                "La fonction $x\\mapsto e^x$ est continue et strictement croissante sur $\\mathbb{R}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Attention aux domaines.} L'identité $\\ln(e^x)=x$ est valable pour tout réel $x$, tandis que $e^{\\ln x}=x$ exige toujours $x>0$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Simplifions $A=\\ln(e^{2x-3})$, $B=e^{\\ln(x+2)}$ et $C=\\ln\\left(e^{-x^2}\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "L'expression $B$ exige $x+2>0$, donc $x>\\blank[a1]{-2}$. Par réciprocité :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle A=\\blank[a2]{2x-3},\\qquad B=\\blank[a3]{x+2},\\qquad C=\\blank[a4]{-x^2}.$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=2x-3,\\quad B=x+2,\\quad C=-x^2}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Comparer et résoudre avec l'exponentielle",
+      "court": "Comparer et résoudre avec l'exponentielle",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La stricte croissance de l'exponentielle permet de comparer directement les exposants. Elle simplifie ainsi les équations et les inéquations élémentaires."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment comparer deux exponentielles ?",
+          "body": [
+            "Pour tous réels $x$ et $y$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$e^x=e^y\\iff x=y$.",
+                "$e^x<e^y\\iff x<y$.",
+                "$e^x=1\\iff x=0$.",
+                "$e^x<1\\iff x<0$ et $e^x>1\\iff x>0$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une équation exponentielle élémentaire ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Écrire les deux membres sous la forme $e^u$ et $e^v$.",
+                "Utiliser la stricte croissance de l'exponentielle.",
+                "Résoudre l'équation ou l'inéquation obtenue sur les exposants."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons dans $\\mathbb{R}$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$e^{2x-1}=e^{x+3}$.",
+                "$e^{x^2-4}=1$.",
+                "$e^{3x-2}<e^{x+4}$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$2x-1=x+3$, donc $x=\\blank[b1]{4}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "$x^2-4=0$, donc $x\\in\\blank[b2]{\\{-2,2\\}}$."
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "$3x-2<x+4$, donc $x<\\blank[b3]{3}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{x=4,\\quad x\\in\\{-2,2\\},\\quad x<3}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Calculer avec les exponentielles",
+      "court": "Calculer avec les exponentielles",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les règles algébriques de l'exponentielle découlent de sa relation avec le logarithme. Elles permettent de simplifier produits, quotients et puissances."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Pourquoi $e^{x+y}=e^xe^y$ ?",
+          "body": [
+            "Pour tous réels $x$ et $y$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{e^{x+y}=e^xe^y}$"
+            },
+            "Plus généralement, $e^{x_1+\\cdots+x_n}=e^{x_1}\\cdots e^{x_n}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Comme $e^x>0$ et $e^y>0$, on peut écrire :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\ln(e^xe^y)=\\ln(e^x)+\\ln(e^y)=x+y.$"
+            },
+            "Or $e^{x+y}$ est l'unique réel strictement positif dont le logarithme vaut $x+y$. Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{e^{x+y}=e^xe^y}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les conséquences algébriques immédiates ?",
+          "body": [
+            "Pour tous réels $x$, $y$ et $r$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$e^{-x}=\\dfrac{1}{e^x}$.",
+                "$e^{x-y}=\\dfrac{e^x}{e^y}$.",
+                "$(e^x)^r=e^{rx}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment simplifier une expression exponentielle ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Transformer les produits en sommes d'exposants.",
+                "Transformer les quotients en différences d'exposants.",
+                "Transformer les puissances en produits d'exposants.",
+                "Regrouper les termes semblables à la fin."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Simplifions $A=e^{2x-1}e^{3-x}$, $B=\\dfrac{e^{3x+2}}{e^{x-1}}$ et $C=(e^{1-2x})^3e^{6x}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle A=e^{\\blank[c1]{x+2}},\\qquad B=e^{\\blank[c2]{2x+3}},\\qquad C=e^{\\blank[c3]{3}}.$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=e^{x+2},\\quad B=e^{2x+3},\\quad C=e^3}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Résoudre des équations en exponentielle",
+      "court": "Résoudre des équations en exponentielle",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Certaines équations deviennent algébriques après un changement d'inconnue. La condition de positivité de la nouvelle inconnue doit être conservée."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment utiliser le changement $X=e^x$ ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Poser $X=e^x$ et noter $X>0$.",
+                "Résoudre l'équation ou l'inéquation algébrique en $X$.",
+                "Éliminer les solutions qui ne vérifient pas $X>0$.",
+                "Revenir à $x$ avec $e^x=X\\iff x=\\ln X$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons $e^{2x}-5e^x+4=0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $X=e^x>0$. L'équation devient $(X-1)(X-4)=0$. Ainsi $X=\\blank[d1]{1}$ ou $X=\\blank[d2]{4}$, donc $x=\\blank[d3]{0}$ ou $x=\\blank[d4]{\\ln4}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\{0,\\ln4\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons $e^{2x}-3e^x+2\\leq0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Avec $X=e^x>0$, on obtient $(X-1)(X-2)\\leq0$, donc $1\\leq X\\leq2$. Ainsi $\\blank[d5]{0\\leq x\\leq\\ln2}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=[0,\\ln2]}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons $e^x+e^{-x}=\\dfrac52$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $X=e^x>0$. L'équation devient $2X^2-5X+2=0$, soit $(2X-1)(X-2)=0$. Donc $X=\\blank[d6]{\\frac12}$ ou $X=\\blank[d7]{2}$. Finalement $x=\\blank[d8]{-\\ln2}$ ou $x=\\blank[d9]{\\ln2}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\{-\\ln2,\\ln2\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons $e^{2x}-e^{x+1}=0$ et $e^{x+1}=3e^x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La première équation donne $e^x(e^x-e)=0$. Comme $e^x>0$, on a $x=\\blank[d10]{1}$. La deuxième donne $e=3$ après division par $e^x>0$, ce qui est faux. Elle n'admet \\blank[d11]{aucune solution}.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S_1=\\{1\\}\\quad\\text{et}\\quad S_2=\\varnothing}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Une exponentielle ne s'annule jamais.} Le facteur $e^x$ peut être éliminé sans créer ni perdre de solution."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Dériver une exponentielle",
+      "court": "Dériver une exponentielle",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La fonction exponentielle est égale à sa dérivée. Pour une exponentielle composée, la dérivée de l'exposant apparaît comme facteur."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment dériver $e^x$ et $e^{u(x)}$ ?",
+          "body": [
+            "Pour tout $x\\in\\mathbb{R}$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(e^x)'=e^x}$"
+            },
+            "Si $u$ est dérivable sur un intervalle $I$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(e^{u(x)})'=u'(x)e^{u(x)}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "On part de l'identité $\\ln(e^x)=x$. En dérivant, on obtient :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\frac{(e^x)'}{e^x}=1.$"
+            },
+            "Comme $e^x>0$, on multiplie par $e^x$, d'où :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(e^x)'=e^x}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment dériver une expression exponentielle composée ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Repérer l'exposant $u(x)$.",
+                "Calculer $u'(x)$.",
+                "Appliquer $(e^u)'=u'e^u$.",
+                "Utiliser ensuite les règles du produit ou du quotient si nécessaire."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons les dérivées de $f(x)=e^{3x-2}$, $g(x)=e^{-x^2}$ et $h(x)=(x^2+1)e^{-x}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'(x)=\\blank[e1]{3e^{3x-2}},\\qquad g'(x)=\\blank[e2]{-2xe^{-x^2}},$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle h'(x)=\\blank[e3]{(-x^2+2x-1)e^{-x}}.$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{f'(x)=3e^{3x-2},\\quad g'(x)=-2xe^{-x^2},\\quad h'(x)=(-x^2+2x-1)e^{-x}}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Reconnaître une primitive exponentielle",
+      "court": "Reconnaître une primitive exponentielle",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La formule de dérivation d'une exponentielle composée donne une famille de primitives immédiates. Une simplification préalable peut rendre le calcul plus direct."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle primitive correspond à $u'(x)e^{u(x)}$ ?",
+          "body": [
+            "Si $u$ est dérivable sur un intervalle $I$, les primitives de $x\\mapsto u'(x)e^{u(x)}$ sont :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{x\\mapsto e^{u(x)}+C,\\qquad C\\in\\mathbb{R}}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons une \\mot{primitive}{primitive} de $f(x)=(2x-3)e^{x^2-3x}$ et de $g(x)=\\dfrac{2x}{x^2+1}e^{\\ln(x^2+1)}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour $u(x)=x^2-3x$, on a $u'(x)=\\blank[f1]{2x-3}$. Une primitive est donc $F(x)=\\blank[f2]{e^{x^2-3x}}$.",
+                "Comme $x^2+1>0$, $e^{\\ln(x^2+1)}=\\blank[f3]{x^2+1}$. Ainsi $g(x)=\\blank[f4]{2x}$ et une primitive est $G(x)=\\blank[f5]{x^2}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{F(x)=e^{x^2-3x}\\quad\\text{et}\\quad G(x)=x^2}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Étudier les variations",
+      "court": "Étudier les variations",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Dans une dérivée factorisée, le facteur exponentiel est toujours strictement positif. Le signe dépend uniquement du facteur algébrique restant."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment étudier une fonction comportant une exponentielle ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Calculer la dérivée et la factoriser.",
+                "Utiliser $e^{u(x)}>0$ pour réduire l'étude du signe.",
+                "Déterminer les variations.",
+                "Calculer les valeurs et les limites utiles."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions les variations de $f(x)=xe^{-x}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'(x)=e^{-x}-xe^{-x}=(1-x)e^{-x}.$"
+                },
+                "Comme $e^{-x}>0$, le signe de $f'(x)$ est celui de $\\blank[g1]{1-x}$. La fonction est croissante sur $]-\\infty,1]$ puis décroissante sur $[1,+\\infty[$. De plus, $f(1)=\\blank[g2]{\\frac1e}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{f\\text{ admet un maximum }\\frac1e\\text{ en }x=1}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrons que $f(x)=\\dfrac{e^x}{1+e^x}$ est \\mot{croissante}{strictement croissante} sur $\\mathbb{R}$ et que $0<f(x)<1$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'(x)=\\frac{e^x(1+e^x)-e^{2x}}{(1+e^x)^2}=\\blank[g3]{\\frac{e^x}{(1+e^x)^2}}>0.$"
+                },
+                "Donc $f$ est strictement croissante. Comme $e^x>0$ et $1+e^x>e^x$, on a $\\blank[g4]{0<f(x)<1}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{f\\text{ est strictement croissante et }0<f(x)<1}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions les variations de $g(x)=(x-2)e^x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle g'(x)=e^x+(x-2)e^x=(x-1)e^x.$"
+                },
+                "Le signe de $g'(x)$ est celui de $\\blank[g5]{x-1}$. La fonction est décroissante sur $]-\\infty,1]$, puis croissante sur $[1,+\\infty[$. Enfin, $g(1)=\\blank[g6]{-e}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{g\\text{ admet un minimum }-e\\text{ en }x=1}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Maîtriser les limites fondamentales",
+      "court": "Maîtriser les limites fondamentales",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "L'exponentielle possède des comportements simples aux extrémités et au voisinage de zéro. Ces limites servent de modèles pour traiter des expressions plus complexes."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les limites aux extrémités ?",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\lim_{x \\to +\\infty}e^x=+\\infty$.",
+                "$\\displaystyle\\lim_{x \\to -\\infty}e^x=0$.",
+                "$\\displaystyle\\lim_{x \\to +\\infty}\\frac{e^x}{x}=+\\infty$.",
+                "$\\displaystyle\\lim_{x \\to -\\infty}xe^x=0$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les limites locales de référence ?",
+          "body": [
+            "Pour tout réel $\\alpha$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\lim_{x \\to 0}\\frac{e^x-1}{x}=1$.",
+                "$\\displaystyle\\lim_{x \\to 0}\\frac{e^{\\alpha x}-1}{x}=\\alpha$.",
+                "$\\displaystyle\\lim_{x \\to \\alpha}\\frac{e^x-e^\\alpha}{x-\\alpha}=e^\\alpha$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Ne pas appliquer la formule mécaniquement.} La limite fondamentale s'écrit :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\displaystyle\\lim_{u \\to 0}\\frac{e^u-1}{u}=1.$"
+            },
+            "Avant de l'utiliser, il faut vérifier que l'expression choisie admet bien pour limite $0$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer une limite locale exponentielle ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Identifier une expression $u(x)$ dont la limite au point considéré est égale à $0$.",
+                "Faire apparaître $\\dfrac{e^{u(x)}-1}{u(x)}$.",
+                "Utiliser la limite fondamentale $\\displaystyle\\lim_{u \\to 0}\\dfrac{e^u-1}{u}=1$.",
+                "Multiplier par la limite du facteur restant."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $A=\\displaystyle\\lim_{x \\to 0}\\frac{e^{3x}-1}{x}$, $B=\\displaystyle\\lim_{x \\to 0}\\frac{e^{2x}-e^{-x}}{x}$ et $C=\\displaystyle\\lim_{x \\to 2}\\frac{e^x-e^2}{x-2}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$A=3\\displaystyle\\lim_{x \\to 0}\\frac{e^{3x}-1}{3x}=\\blank[h1]{3}$. Comme $e^{2x}-e^{-x}=e^{-x}(e^{3x}-1)$, on obtient $B=\\blank[h2]{3}$. Enfin, $C$ est le nombre dérivé en $2$, donc $C=\\blank[h3]{e^2}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=3,\\quad B=3,\\quad C=e^2}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $A=\\displaystyle\\lim_{x \\to 0}\\frac{e^{x^2}-1}{x^2}$ et $B=\\displaystyle\\lim_{x \\to 0}\\frac{e^{\\sin x}-1}{x}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Avec $u=x^2$, on obtient $A=\\blank[h4]{1}$. De plus :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\frac{e^{\\sin x}-1}{x}=\\frac{e^{\\sin x}-1}{\\sin x}\\times\\frac{\\sin x}{x}.$"
+                },
+                "Les deux facteurs tendent vers $1$, donc $B=\\blank[h5]{1}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=1\\quad\\text{et}\\quad B=1}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "title": "Comparer l'exponentielle aux puissances",
+      "court": "Comparer l'exponentielle aux puissances",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "À l'infini, l'exponentielle croissante domine toute puissance de la variable. Cette idée permet de traiter rapidement plusieurs formes indéterminées."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Pourquoi l'exponentielle domine-t-elle les puissances ?",
+          "body": [
+            "Pour tout entier naturel $n$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\lim_{x \\to +\\infty}\\frac{e^x}{x^n}=+\\infty$.",
+                "$\\displaystyle\\lim_{x \\to -\\infty}x^ne^x=0$.",
+                "$\\displaystyle\\lim_{x \\to +\\infty}x^ne^{-x}=0$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $A=\\displaystyle\\lim_{x \\to +\\infty}x^4e^{-2x}$, $B=\\displaystyle\\lim_{x \\to -\\infty}x^3e^x$ et $C=\\displaystyle\\lim_{x \\to +\\infty}\\frac{e^{3x}}{x^5}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Avec $t=2x$, on obtient $A=\\blank[i1]{0}$. Directement, $B=\\blank[i2]{0}$. Avec $t=3x$, on a $\\frac{e^{3x}}{x^5}=3^5\\frac{e^t}{t^5}$, donc $C=\\blank[i3]{+\\infty}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=0,\\quad B=0,\\quad C=+\\infty}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $L=\\displaystyle\\lim_{x \\to +\\infty}\\frac{e^x-x^3}{e^x+x^3}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On divise par $e^x$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\frac{e^x-x^3}{e^x+x^3}=\\frac{1-x^3e^{-x}}{1+x^3e^{-x}}.$"
+                },
+                "Or :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\displaystyle\\lim_{x \\to +\\infty}x^3e^{-x}=\\blank[i4]{0}.$"
+                },
+                "Donc $L=\\blank[i5]{1}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{L=1}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "title": "Définir une exponentielle de base quelconque",
+      "court": "Définir une exponentielle de base quelconque",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "L'exponentielle népérienne permet de définir une puissance réelle pour toute base positive. Les règles algébriques usuelles se déduisent de cette définition."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment définir $a^x$ pour un exposant réel ?",
+          "body": [
+            "Soit $a>0$. Pour tout réel $x$, on définit :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{a^x=e^{x\\ln a}}$"
+            },
+            "Si $a\\neq1$, alors pour $x\\in\\mathbb{R}$ et $y>0$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle y=a^x\\iff x=\\log_a y=\\frac{\\ln y}{\\ln a}.$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles règles vérifient les puissances réelles ?",
+          "body": [
+            "Pour $a,b>0$ et $x,y\\in\\mathbb{R}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$a^{x+y}=a^xa^y$.",
+                "$a^{-x}=\\dfrac1{a^x}$.",
+                "$a^{x-y}=\\dfrac{a^x}{a^y}$.",
+                "$(a^x)^y=a^{xy}$.",
+                "$(ab)^x=a^xb^x$.",
+                "$\\left(\\dfrac ab\\right)^x=\\dfrac{a^x}{b^x}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Par définition, $a^t=e^{t\\ln a}$ pour tout réel $t$. Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle a^{x+y}=e^{(x+y)\\ln a}=e^{x\\ln a+y\\ln a}.$"
+            },
+            "En utilisant la propriété fondamentale de l'exponentielle :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle e^{x\\ln a+y\\ln a}=e^{x\\ln a}e^{y\\ln a}=a^xa^y.$"
+            },
+            "Donc :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{a^{x+y}=a^xa^y}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Pour $a>0$, simplifions $A=a^{2x-1}a^{3-x}$, $B=\\dfrac{a^{4x}}{a^{x+2}}$ et $C=(a^{x-1})^2a^{2-2x}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle A=a^{\\blank[j1]{x+2}},\\qquad B=a^{\\blank[j2]{3x-2}},\\qquad C=a^{\\blank[j3]{0}}=\\blank[j4]{1}.$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=a^{x+2},\\quad B=a^{3x-2},\\quad C=1}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "title": "Dériver et comparer une exponentielle de base a",
+      "court": "Dériver et comparer une exponentielle de base a",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le signe de la dérivée dépend de la position de la base par rapport à un. Cette position détermine donc le sens de variation de la fonction."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment dériver $a^x$ et $a^{u(x)}$ ?",
+          "body": [
+            "Pour tout $a>0$ et tout réel $x$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(a^x)'=(\\ln a)a^x}$"
+            },
+            "Si $u$ est dérivable :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(a^{u(x)})'=u'(x)(\\ln a)a^{u(x)}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment varie la fonction $x\\mapsto a^x$ ?",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Si $a>1$, la fonction est strictement croissante.",
+                "Si $0<a<1$, la fonction est strictement décroissante.",
+                "Si $a=1$, la fonction est constante égale à $1$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment comparer deux puissances de même base ?",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Si $a>1$, alors $x<y\\iff a^x<a^y$.",
+                "Si $0<a<1$, alors $x<y\\iff a^x>a^y$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons $2^{3x-1}\\leq2^{x+5}$ et $\\left(\\dfrac13\\right)^{2x-1}>\\left(\\dfrac13\\right)^3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Comme $2>1$, on conserve le sens : $3x-1\\leq x+5$, donc $x\\leq\\blank[k1]{3}$.",
+                "Comme $0<\\dfrac13<1$, le sens s'inverse : $2x-1<3$, donc $x<\\blank[k2]{2}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{x\\leq3\\quad\\text{et}\\quad x<2}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l",
+      "title": "Étudier les limites d'une exponentielle de base a",
+      "court": "Étudier les limites d'une exponentielle de…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les limites d'une exponentielle de base positive se déduisent de sa définition avec l'exponentielle népérienne. Il faut lire simultanément la base et le comportement de l'exposant."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les limites selon la base ?",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Si $a>1$, alors $\\displaystyle\\lim_{x \\to +\\infty}a^x=+\\infty$ et $\\displaystyle\\lim_{x \\to -\\infty}a^x=0$.",
+                "Si $0<a<1$, alors $\\displaystyle\\lim_{x \\to +\\infty}a^x=0$ et $\\displaystyle\\lim_{x \\to -\\infty}a^x=+\\infty$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $A=\\displaystyle\\lim_{x \\to +\\infty}5^{2x-1}$, $B=\\displaystyle\\lim_{x \\to +\\infty}\\left(\\dfrac14\\right)^{x-3}$ et $C=\\displaystyle\\lim_{x \\to -\\infty}3^x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On obtient $A=\\blank[l1]{+\\infty}$, $B=\\blank[l2]{0}$ et $C=\\blank[l3]{0}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{A=+\\infty,\\quad B=0,\\quad C=0}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons $2^x+4^x=6$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Comme $4^x=(2^x)^2$, on pose $X=2^x>0$. On obtient $X^2+X-6=0$, soit $(X-2)(X+3)=0$. La seule racine positive est $X=\\blank[l4]{2}$. Ainsi $2^x=2$, donc $x=\\blank[l5]{1}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\{1\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons $a>0$ pour que la courbe de $f(x)=a^x$ possède en $x=0$ une \\mot{tangente}{tangente} de pente $2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a $f'(x)=(\\ln a)a^x$, donc $f'(0)=\\ln a$. La pente imposée donne $\\ln a=\\blank[l6]{2}$, puis $a=\\blank[l7]{e^2}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{a=e^2}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m",
+      "title": "Éviter les erreurs qui coûtent des points",
+      "court": "Éviter les erreurs qui coûtent des points",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les calculs exponentiels reposent sur quelques conditions indispensables. Les erreurs suivantes doivent être éliminées avant l'examen."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Ne pas écrire $e^{\\ln x}=x$ sans imposer $x>0$.",
+                "Ne pas confondre $\\ln(e^x)=x$ et $e^{\\ln x}=x$.",
+                "Ne jamais transformer $e^{x+y}$ en $e^x+e^y$.",
+                "Ne pas oublier le facteur $u'(x)$ dans la dérivée de $e^{u(x)}$.",
+                "Ne pas chercher le signe de $e^{u(x)}$, toujours strictement positif.",
+                "Conserver $X>0$ après avoir posé $X=e^x$.",
+                "Ne pas utiliser la limite fondamentale si l'exposant ne tend pas vers $0$.",
+                "À $+\\infty$, ne pas oublier que l'exponentielle domine toute puissance.",
+                "Pour comparer $a^x$ et $a^y$, distinguer $a>1$ et $0<a<1$.",
+                "Ne pas définir $a^x$ pour une base négative et un exposant réel quelconque.",
+                "Ne pas écrire $(a^x)'=xa^{x-1}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La maîtrise vient d'un entraînement régulier : « C'est en forgeant que l'on devient forgeron. »"
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-math/fonctions-exponentielles/revisions/fiche_fonctions_exponentielles_cours.json"
+}

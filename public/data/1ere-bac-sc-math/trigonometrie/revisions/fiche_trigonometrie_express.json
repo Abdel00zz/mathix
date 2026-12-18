@@ -1,0 +1,1003 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Calcul Trigonométrique",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "1BAC SM"
+  },
+  "accueil": {
+    "intro": [
+      "La trigonometrie permet de relier les mesures d'angles aux longueurs et aux mouvements periodiques grace au cercle trigonometrique et aux fonctions sinus, cosinus et tangente. Elle sert autant a resoudre des triangles qu'a modeliser des phenomenes ondulatoires. La \\textbf{difficulte} reside dans la memorisation intelligente des formules, le reperage des angles associes et la resolution rigoureuse des equations trigonometriques. Hipparque de Nicee a pose les premieres bases de cette discipline pour l'astronomie, en reliant observation du ciel et calcul geometrique."
+    ],
+    "portrait": {
+      "name": "Hipparque de Nicée",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Hipparchus.jpg",
+      "alt": "Portrait de Hipparque de Nicée",
+      "dates": "c. 190–120 av. J.–C."
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Rappels fondamentaux",
+      "court": "Rappels fondamentaux",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On connaît les fonctions cosinus et sinus depuis le cercle trigonométrique. On rappelle ici les identités de base qui seront utilisées tout au long du chapitre."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles identités doit-on connaître par cœur ?",
+          "body": [
+            "Pour tout réel $x$ :",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Relation fondamentale} : $\\cos^2 x + \\sin^2 x = 1$",
+                "\\textbf{Parité du cosinus} : $\\cos(-x) = \\cos x$ (fonction paire)",
+                "\\textbf{Imparité du sinus} : $\\sin(-x) = -\\sin x$ (fonction impaire)",
+                "\\textbf{Complémentaire} : $\\cos\\left(\\frac{\\pi}{2} - x\\right) = \\sin x$ et $\\sin\\left(\\frac{\\pi}{2} - x\\right) = \\cos x$",
+                "\\textbf{Supplément} : $\\cos(\\pi - x) = -\\cos x$ et $\\sin(\\pi - x) = \\sin x$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Valeurs des angles remarquables",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|}\\hline x & 0 & \\frac{\\pi}{6} & \\frac{\\pi}{4} & \\frac{\\pi}{3} & \\frac{\\pi}{2} \\\\\\hline \\cos x & 1 & \\frac{\\sqrt{3}}{2} & \\frac{\\sqrt{2}}{2} & \\frac{1}{2} & 0 \\\\\\hline \\sin x & 0 & \\frac{1}{2} & \\frac{\\sqrt{2}}{2} & \\frac{\\sqrt{3}}{2} & 1 \\\\\\hline \\tan x & 0 & \\frac{\\sqrt{3}}{3} & 1 & \\sqrt{3} & \\text{non défini} \\\\\\hline\\end{array}$"
+            },
+            "\\textbf{Astuce de mémorisation} : pour le cosinus, les valeurs sont $\\frac{\\sqrt{4}}{2}, \\frac{\\sqrt{3}}{2}, \\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{1}}{2}, \\frac{\\sqrt{0}}{2}$. Le sinus suit l'ordre inverse."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Formules d'addition et de duplication",
+      "court": "Formules d'addition et de duplication",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On connaît les valeurs de $\\cos$ et $\\sin$ pour les angles remarquables. Les formules d'addition permettent de calculer $\\cos(x+y)$ et $\\sin(x+y)$ à partir de $\\cos x$, $\\sin x$, $\\cos y$ et $\\sin y$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer le cosinus et le sinus d'une somme ?",
+          "body": [
+            "Pour tous réels $x$ et $y$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\cos(x + y) = \\cos x \\cos y - \\sin x \\sin y$",
+                "$\\cos(x - y) = \\cos x \\cos y + \\sin x \\sin y$",
+                "$\\sin(x + y) = \\sin x \\cos y + \\cos x \\sin y$",
+                "$\\sin(x - y) = \\sin x \\cos y - \\cos x \\sin y$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Le \\textbf{signe change} entre l'addition et la soustraction, mais de manière opposée pour le cosinus et le sinus.",
+            {
+              "t": "ul",
+              "items": [
+                "Pour le \\textbf{cosinus} : $\\cos(x+y)$ a un signe \\textbf{moins} entre les deux termes, $\\cos(x-y)$ a un signe \\textbf{plus}",
+                "Pour le \\textbf{sinus} : c'est l'inverse, le signe suit celui de l'opération",
+                "\\textbf{Erreur fréquente} : écrire $\\cos(x+y) = \\cos x \\cos y + \\sin x \\sin y$. C'est \\textbf{faux}, c'est la formule de $\\cos(x-y)$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer la valeur exacte d'un angle non remarquable ?",
+          "body": [
+            "Écrire l'angle comme \\textbf{somme} ou \\textbf{différence} d'angles remarquables ($\\frac{\\pi}{6}$, $\\frac{\\pi}{4}$, $\\frac{\\pi}{3}$). Appliquer la \\textbf{formule d'addition} puis remplacer par les valeurs connues.",
+            "Décompositions classiques :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\dfrac{\\pi}{12} = \\dfrac{\\pi}{3} - \\dfrac{\\pi}{4}$",
+                "$\\dfrac{5\\pi}{12} = \\dfrac{\\pi}{4} + \\dfrac{\\pi}{6}$",
+                "$\\dfrac{7\\pi}{12} = \\dfrac{\\pi}{3} + \\dfrac{\\pi}{4}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\cos\\left(\\dfrac{\\pi}{12}\\right)$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On remarque que $\\displaystyle\\frac{\\pi}{12} = \\frac{\\pi}{3} - \\frac{\\pi}{4}$. On applique la formule d'addition du cosinus :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos\\left(\\frac{\\pi}{12}\\right)",
+                      "=",
+                      "\\cos\\left(\\frac{\\pi}{3} - \\frac{\\pi}{4}\\right)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\cos\\left(\\frac{\\pi}{3}\\right)\\cos\\left(\\frac{\\pi}{4}\\right) + \\blank[b1]{\\sin\\left(\\frac{\\pi}{3}\\right)\\sin\\left(\\frac{\\pi}{4}\\right)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{2} \\times \\frac{\\sqrt{2}}{2} + \\blank[b2]{\\frac{\\sqrt{3}}{2}} \\times \\frac{\\sqrt{2}}{2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{\\sqrt{2}}{4} + \\blank[b3]{\\frac{\\sqrt{6}}{4}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[b4]{\\frac{\\sqrt{2} + \\sqrt{6}}{4}}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment simplifier un angle double ?",
+          "body": [
+            "En posant $y = x$ dans les formules d'addition, on obtient pour tout réel $x$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\sin(2x) = 2\\sin x \\cos x$",
+                "$\\cos(2x) = \\cos^2 x - \\sin^2 x$",
+                "$\\cos(2x) = 2\\cos^2 x - 1$",
+                "$\\cos(2x) = 1 - 2\\sin^2 x$"
+              ]
+            },
+            "On en déduit les formules de \\textbf{linéarisation des carrés} :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\cos^2 x = \\frac{1 + \\cos(2x)}{2} \\quad \\text{et} \\quad \\sin^2 x = \\frac{1 - \\cos(2x)}{2}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Les trois formes de $\\cos(2x)$ servent dans des situations différentes :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\cos^2 x - \\sin^2 x$ : quand les deux fonctions apparaissent",
+                "$2\\cos^2 x - 1$ : pour exprimer un cosinus seul (linéarisation de $\\cos^2 x$)",
+                "$1 - 2\\sin^2 x$ : pour exprimer un sinus seul (linéarisation de $\\sin^2 x$)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\cos\\left(\\dfrac{\\pi}{8}\\right)$ sachant} que $\\dfrac{\\pi}{4} = 2 \\times \\dfrac{\\pi}{8}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On utilise la formule de duplication du cosinus :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos\\left(\\frac{\\pi}{4}\\right)",
+                      "=",
+                      "\\blank[b5]{2\\cos^2\\left(\\frac{\\pi}{8}\\right) - 1}"
+                    ],
+                    [
+                      "",
+                      "\\frac{\\sqrt{2}}{2}",
+                      "=",
+                      "2\\cos^2\\left(\\frac{\\pi}{8}\\right) - 1"
+                    ],
+                    [
+                      "",
+                      "2\\cos^2\\left(\\frac{\\pi}{8}\\right)",
+                      "=",
+                      "\\blank[b6]{\\frac{\\sqrt{2}}{2} + 1} = \\frac{\\sqrt{2} + 2}{2}"
+                    ],
+                    [
+                      "",
+                      "\\cos^2\\left(\\frac{\\pi}{8}\\right)",
+                      "=",
+                      "\\blank[b7]{\\frac{\\sqrt{2} + 2}{4}}"
+                    ]
+                  ]
+                },
+                "Puisque $\\dfrac{\\pi}{8}$ est entre $0$ et $\\dfrac{\\pi}{2}$, son cosinus est positif. On en déduit : $\\cos\\left(\\dfrac{\\pi}{8}\\right) = \\blank[b8]{\\frac{\\sqrt{\\sqrt{2} + 2}}{2}}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Formules de la tangente",
+      "court": "Formules de la tangente",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait additionner les cosinus et les sinus. Comme la tangente est le quotient $\\frac{\\sin x}{\\cos x}$, elle possède ses propres formules d'addition, utiles pour certaines équations."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les formules d'addition pour la tangente ?",
+          "body": [
+            "Soient $x$ et $y$ des réels tels que les tangentes existent. On a :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\tan(x + y) = \\frac{\\tan x + \\tan y}{1 - \\tan x \\tan y}$",
+                "$\\displaystyle\\tan(x - y) = \\frac{\\tan x - \\tan y}{1 + \\tan x \\tan y}$",
+                "$\\displaystyle\\tan(2x) = \\frac{2\\tan x}{1 - \\tan^2 x}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Les formules de la tangente ne sont valables que si les \\textbf{dénominateurs sont non nuls}.",
+            {
+              "t": "ul",
+              "items": [
+                "$\\tan(x+y)$ n'existe que si $\\tan x \\tan y \\neq 1$, c'est-à-dire si $x + y \\neq \\frac{\\pi}{2} + k\\pi$",
+                "$\\tan(2x)$ n'existe que si $\\tan^2 x \\neq 1$, c'est-à-dire si $x \\neq \\frac{\\pi}{4} + k\\frac{\\pi}{2}$",
+                "\\textbf{Erreur fréquente} : appliquer ces formules sans vérifier le domaine de validité"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\tan(2x)$ sachant} que $\\tan(x) = \\dfrac{1}{2}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On applique la formule de duplication de la tangente :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\tan(2x)",
+                      "=",
+                      "\\frac{\\blank[c1]{2\\tan(x)}}{1 - \\tan^2(x)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{2 \\times \\frac{1}{2}}{1 - \\blank[c2]{\\left(\\frac{1}{2}\\right)^2}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{1 - \\blank[c3]{\\frac{1}{4}}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{\\frac{3}{4}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[c4]{\\frac{4}{3}}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$\\tan\\left(\\dfrac{\\pi}{12}\\right)$}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On utilise $\\dfrac{\\pi}{12} = \\dfrac{\\pi}{3} - \\dfrac{\\pi}{4}$ et la formule de soustraction :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\tan\\left(\\frac{\\pi}{12}\\right)",
+                      "=",
+                      "\\frac{\\tan\\frac{\\pi}{3} - \\tan\\frac{\\pi}{4}}{1 + \\tan\\frac{\\pi}{3} \\tan\\frac{\\pi}{4}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{\\sqrt{3} - \\blank[c5]{1}}{1 + \\blank[c6]{\\sqrt{3} \\times 1}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{\\sqrt{3} - 1}{\\blank[c7]{1 + \\sqrt{3}}}"
+                    ]
+                  ]
+                },
+                "On multiplie par le conjugué : $\\dfrac{(\\sqrt{3}-1)^2}{(1+\\sqrt{3})(\\sqrt{3}-1)} = \\dfrac{4-2\\sqrt{3}}{\\blank[c8]{2}} = \\blank[c9]{2-\\sqrt{3}}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "L'astuce du demi-angle",
+      "court": "L'astuce du demi-angle",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait exprimer les fonctions trigonométriques d'une somme ou d'un double. Parfois, il est plus efficace de tout ramener à une seule variable : la tangente du demi-angle $t = \\tan\\left(\\frac{x}{2}\\right)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment tout exprimer avec la tangente du demi-angle ?",
+          "body": [
+            "En posant $\\displaystyle t = \\tan\\left(\\frac{x}{2}\\right)$, on peut exprimer toutes les fonctions trigonométriques :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\cos x = \\frac{1 - t^2}{1 + t^2}$",
+                "$\\displaystyle\\sin x = \\frac{2t}{1 + t^2}$",
+                "$\\displaystyle\\tan x = \\frac{2t}{1 - t^2}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "\\textbf{Quand utiliser le demi-angle ?} Cette technique est utile quand une expression mélange $\\cos x$ et $\\sin x$ de manière complexe et qu'on veut tout ramener à une \\textbf{fraction rationnelle} en $t$. Elle transforme un problème trigonométrique en un problème algébrique classique.",
+            "\\textbf{Attention} : le changement de variable $t = \\tan(x/2)$ n'est valable que si $x \\neq \\pi + 2k\\pi$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment simplifier avec le changement $t = \\tan(x/2)$ ?",
+          "body": [
+            "Poser $t = \\tan\\left(\\frac{x}{2}\\right)$ et remplacer $\\cos x$ par $\\frac{1-t^2}{1+t^2}$ et $\\sin x$ par $\\frac{2t}{1+t^2}$.",
+            "Simplifier la fraction obtenue en factorisant numérateur et dénominateur.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Réduire au même dénominateur} : le dénominateur commun est toujours $1+t^2$",
+                "\\textbf{Simplifier} : les $1+t^2$ s'éliminent souvent entre numérateur et dénominateur"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Exprimons $A = \\dfrac{1 - \\cos x}{\\sin x}$ en \\textbf{fonction} de $t = \\tan\\left(\\dfrac{x}{2}\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On remplace le cosinus et le sinus par leurs expressions en fonction de $t$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1 - \\cos x",
+                      "=",
+                      "1 - \\blank[d1]{\\frac{1-t^2}{1+t^2}} = \\frac{1+t^2-1+t^2}{1+t^2} = \\blank[d2]{\\frac{2t^2}{1+t^2}}"
+                    ]
+                  ]
+                },
+                "On divise ensuite par l'expression du sinus :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A",
+                      "=",
+                      "\\frac{\\frac{2t^2}{1+t^2}}{\\blank[d3]{\\frac{2t}{1+t^2}}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{2t^2}{1+t^2} \\times \\blank[d4]{\\frac{1+t^2}{2t}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d5]{t} = \\tan\\left(\\frac{x}{2}\\right)"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Transformer les sommes et les produits",
+      "court": "Transformer les sommes et les produits",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On a vu comment développer $\\cos(x+y)$ et $\\sin(x+y)$. On va maintenant faire le chemin inverse : transformer une somme comme $\\cos p + \\cos q$ en un produit, et inversement. Ces deux opérations sont essentielles pour factoriser et résoudre des équations."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment transformer des sommes en produits (factorisation) ?",
+          "body": [
+            "Pour tous réels $p$ et $q$, en posant $S = \\dfrac{p+q}{2}$ et $D = \\dfrac{p-q}{2}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\sin p + \\sin q = 2\\sin S\\cos D$",
+                "$\\displaystyle\\sin p - \\sin q = 2\\cos S\\sin D$",
+                "$\\displaystyle\\cos p + \\cos q = 2\\cos S\\cos D$",
+                "$\\displaystyle\\cos p - \\cos q = -2\\sin S\\sin D$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "La formule de $\\cos p - \\cos q$ a un signe \\textbf{moins devant le 2}. C'est la seule des quatre qui commence par $-2$.",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Moyen mnémotechnique} : les trois premières formules commencent par $+2$, seule la différence de cosinus est négative",
+                "\\textbf{Erreur fréquente} : oublier ce signe et trouver l'opposé du résultat correct"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment factoriser une somme trigonométrique ?",
+          "body": [
+            "On transforme une \\textbf{somme} en \\textbf{produit}. Calculer $S = \\dfrac{p+q}{2}$ et $D = \\dfrac{p-q}{2}$, puis appliquer la formule correspondante.",
+            "Pour résoudre une \\textbf{équation} : le produit obtenu est nul, donc résoudre \\textbf{chaque facteur} égal à zéro séparément.",
+            {
+              "t": "ul",
+              "items": [
+                "$2\\sin S \\cos D = 0$ donne $\\sin S = 0$ ou $\\cos D = 0$",
+                "Chaque facteur donne une famille de solutions"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Factorisons l'expression} $E = \\sin(5x) - \\sin(x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On utilise la formule de la différence de deux sinus avec $p = 5x$ et $q = x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "S = \\frac{5x+x}{2} = \\blank[e1]{3x} \\quad",
+                      "",
+                      "\\text{et}\\quad D = \\frac{5x-x}{2} = \\blank[e2]{2x}"
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sin(5x) - \\sin(x)",
+                      "=",
+                      "2\\cos\\left(\\blank[e3]{3x}\\right)\\sin\\left(\\blank[e4]{2x}\\right)"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment transformer des produits en sommes (linéarisation) ?",
+          "body": [
+            "Pour tous réels $x$ et $y$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\cos x \\cos y = \\frac{1}{2}\\left[\\cos(x + y) + \\cos(x - y)\\right]$",
+                "$\\displaystyle\\sin x \\sin y = -\\frac{1}{2}\\left[\\cos(x + y) - \\cos(x - y)\\right]$",
+                "$\\displaystyle\\sin x \\cos y = \\frac{1}{2}\\left[\\sin(x + y) + \\sin(x - y)\\right]$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment linéariser un produit trigonométrique ?",
+          "body": [
+            "On transforme un \\textbf{produit} en \\textbf{somme}. Identifier le type de produit ($\\cos\\cos$, $\\sin\\sin$ ou $\\sin\\cos$) et appliquer la formule correspondante.",
+            {
+              "t": "ul",
+              "items": [
+                "$\\cos \\times \\cos$ : on obtient une somme de cosinus",
+                "$\\sin \\times \\sin$ : on obtient une différence de cosinus (avec le signe $-\\frac{1}{2}$)",
+                "$\\sin \\times \\cos$ : on obtient une somme de sinus"
+              ]
+            },
+            "\\textbf{Application typique} : linéariser $\\cos^2 x = \\cos x \\cdot \\cos x$ donne $\\frac{1}{2}[1 + \\cos(2x)]$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Linéarisons l'expression} $B = \\cos(4x)\\cos(2x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On applique la formule de transformation du produit de deux cosinus :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(4x)\\cos(2x)",
+                      "=",
+                      "\\frac{1}{2}\\left[\\cos(4x + 2x) + \\blank[e5]{\\cos(4x - 2x)}\\right]"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{2}\\left[\\blank[e6]{\\cos(6x)} + \\cos(2x)\\right]"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[e7]{\\frac{1}{2}\\cos(6x) + \\frac{1}{2}\\cos(2x)}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Linéarisons} $C = \\sin^2 x \\cos^2 x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On reconnaît $(\\sin x \\cos x)^2$. Or $\\sin x \\cos x = \\frac{1}{2}\\sin(2x)$, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "C",
+                      "=",
+                      "\\left(\\blank[e8]{\\frac{1}{2}\\sin(2x)}\\right)^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{4}\\sin^2(2x)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{1}{4} \\times \\blank[e9]{\\frac{1 - \\cos(4x)}{2}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[e10]{\\frac{1 - \\cos(4x)}{8}}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Équations trigonométriques",
+      "court": "Équations trigonométriques",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On dispose maintenant de toutes les formules de transformation. L'objectif final est de résoudre des équations trigonométriques. On commence par les trois formes de base."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les solutions générales des équations de base ?",
+          "body": [
+            "Pour un angle $x_0$ connu et $k \\in \\mathbb{Z}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\cos x = \\cos x_0 \\iff x = x_0 + 2k\\pi \\quad \\text{ou} \\quad x = -x_0 + 2k\\pi$",
+                "$\\sin x = \\sin x_0 \\iff x = x_0 + 2k\\pi \\quad \\text{ou} \\quad x = \\pi - x_0 + 2k\\pi$",
+                "$\\tan x = \\tan x_0 \\iff x = x_0 + k\\pi$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intuition",
+          "body": [
+            "Pourquoi y a-t-il \\textbf{deux} familles de solutions pour le cosinus et le sinus, mais \\textbf{une seule} pour la tangente ? Sur le cercle trigonométrique, deux points ont le même cosinus (même abscisse) : $x_0$ et $-x_0$. Deux points ont le même sinus (même ordonnée) : $x_0$ et $\\pi - x_0$. Mais un seul point correspond à une valeur de tangente donnée (une droite par l'origine coupe le cercle en un seul point du demi-cercle)."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre $\\cos x = \\cos a$ ou $\\sin x = \\sin a$ ?",
+          "body": [
+            "Ramener l'équation à la forme $\\cos X = \\cos \\alpha$ ou $\\sin X = \\sin \\alpha$. Si le second membre est une valeur numérique, la réécrire comme \\textbf{cos ou sin d'un angle remarquable}.",
+            "Résultats à appliquer directement :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\cos X = \\cos \\alpha$ donne $X = \\alpha + 2k\\pi$ ou $X = -\\alpha + 2k\\pi$",
+                "$\\sin X = \\sin \\alpha$ donne $X = \\alpha + 2k\\pi$ ou $X = \\pi - \\alpha + 2k\\pi$",
+                "$\\tan X = \\tan \\alpha$ donne $X = \\alpha + k\\pi$"
+              ]
+            },
+            "Sélectionner ensuite les solutions dans l'\\textbf{intervalle} demandé."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Deux erreurs fréquentes dans la résolution d'équations trigonométriques :",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Oublier une famille de solutions} : $\\cos x = \\frac{1}{2}$ donne $x = \\frac{\\pi}{3} + 2k\\pi$ \\textbf{et aussi} $x = -\\frac{\\pi}{3} + 2k\\pi$. Si on oublie la deuxième, on perd la moitié des solutions",
+                "\\textbf{Ne pas exprimer en fonction d'un angle} : face à $\\sin x = \\frac{\\sqrt{3}}{2}$, il faut écrire $\\sin x = \\sin\\frac{\\pi}{3}$ avant d'appliquer la formule. Ne jamais écrire directement $x = \\frac{\\sqrt{3}}{2}$",
+                "\\textbf{Confondre la période} : pour $\\cos(2x) = \\cos\\alpha$, on obtient $2x = \\pm\\alpha + 2k\\pi$, puis diviser par $2$ donne $x = \\pm\\frac{\\alpha}{2} + k\\pi$, pas $+2k\\pi$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons \\textbf{l'équation $\\sin(2x) = \\dfrac{\\sqrt{3}}{2}$} dans $\\mathbb{R}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On sait que $\\displaystyle\\frac{\\sqrt{3}}{2} = \\blank[f1]{\\sin\\left(\\frac{\\pi}{3}\\right)}$. L'équation devient donc $\\sin(2x) = \\sin\\left(\\dfrac{\\pi}{3}\\right)$.",
+                "Cela donne deux familles de solutions avec $k \\in \\mathbb{Z}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2x = \\blank[f2]{\\frac{\\pi}{3} + 2k\\pi} \\quad",
+                      "",
+                      "\\text{ou} \\quad 2x = \\blank[f3]{\\pi - \\frac{\\pi}{3} + 2k\\pi}"
+                    ],
+                    [
+                      "",
+                      "x = \\frac{\\pi}{6} + k\\pi \\quad",
+                      "",
+                      "\\text{ou} \\quad x = \\blank[f4]{\\frac{\\pi}{3} + k\\pi}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons \\textbf{l'équation $\\cos\\left(x + \\dfrac{\\pi}{4}\\right) = \\cos(2x)$} dans $\\mathbb{R}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les deux termes sont des cosinus, on pose directement les deux cas avec $k \\in \\mathbb{Z}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x + \\frac{\\pi}{4} = \\blank[f5]{2x + 2k\\pi} \\quad",
+                      "",
+                      "\\text{ou} \\quad x + \\frac{\\pi}{4} = \\blank[f6]{-2x + 2k\\pi}"
+                    ],
+                    [
+                      "",
+                      "-x = -\\frac{\\pi}{4} + 2k\\pi \\quad",
+                      "",
+                      "\\text{ou} \\quad 3x = \\blank[f7]{-\\frac{\\pi}{4} + 2k\\pi}"
+                    ],
+                    [
+                      "",
+                      "x = \\blank[f8]{\\frac{\\pi}{4} - 2k\\pi} \\quad",
+                      "",
+                      "\\text{ou} \\quad x = \\blank[f9]{-\\frac{\\pi}{12} + \\frac{2k\\pi}{3}}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une équation par factorisation ?",
+          "body": [
+            "Si l'équation contient une \\textbf{somme ou différence} de fonctions trigonométriques, la transformer en \\textbf{produit} avec les formules de factorisation, puis résoudre chaque facteur égal à zéro.",
+            {
+              "t": "ul",
+              "items": [
+                "Identifier la formule : $\\sin A + \\sin B$, $\\cos A - \\cos B$, etc.",
+                "Factoriser en produit de deux facteurs",
+                "Résoudre chaque facteur séparément : un produit est nul si et seulement si l'un des facteurs est nul"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons \\textbf{$\\sin(3x) + \\sin(x) = 0$} dans $\\mathbb{R}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On factorise avec $p = 3x$ et $q = x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sin(3x) + \\sin(x)",
+                      "=",
+                      "2\\sin\\left(\\blank[f10]{\\frac{3x+x}{2}}\\right)\\cos\\left(\\blank[f11]{\\frac{3x-x}{2}}\\right)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2\\sin(\\blank[f12]{2x})\\cos(\\blank[f13]{x}) = 0"
+                    ]
+                  ]
+                },
+                "Donc $\\sin(2x) = 0$ ou $\\cos(x) = 0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2x = \\blank[f14]{k\\pi} \\quad",
+                      "",
+                      "\\text{ou} \\quad x = \\blank[f15]{\\frac{\\pi}{2} + k\\pi}"
+                    ],
+                    [
+                      "",
+                      "x = \\frac{k\\pi}{2} \\quad",
+                      "",
+                      "\\text{(regroupe les deux familles)}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "L'équation $a\\cos x + b\\sin x + c = 0$",
+      "court": "L'équation $a\\cos x + b\\sin x + c = 0$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait résoudre les équations où un seul type de fonction apparaît. Si l'équation mélange $\\cos x$ et $\\sin x$ au premier degré, une technique spéciale permet de les fusionner en un seul cosinus."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la forme réduite de $a\\cos x + b\\sin x$ ?",
+          "body": [
+            "Soient $a$ et $b$ deux réels non tous nuls. On peut écrire :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle a\\cos x + b\\sin x = \\sqrt{a^2+b^2}\\cos(x - \\varphi)$"
+            },
+            "où l'angle auxiliaire $\\varphi$ vérifie :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\cos \\varphi = \\frac{a}{\\sqrt{a^2+b^2}} \\quad \\text{et} \\quad \\sin \\varphi = \\frac{b}{\\sqrt{a^2+b^2}}}$"
+            },
+            "L'équation $a\\cos x + b\\sin x + c = 0$ se ramène alors à :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\cos(x - \\varphi) = \\frac{-c}{\\sqrt{a^2+b^2}}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre $a\\cos x + b\\sin x + c = 0$ ?",
+          "body": [
+            "Calculer l'\\textbf{amplitude} $R = \\sqrt{a^2 + b^2}$ et mettre $R$ en facteur.",
+            "Trouver l'\\textbf{angle auxiliaire} $\\varphi$ tel que $\\cos\\varphi = \\dfrac{a}{R}$ et $\\sin\\varphi = \\dfrac{b}{R}$.",
+            "L'équation se réduit alors à $\\cos(x - \\varphi) = \\dfrac{-c}{R}$.",
+            {
+              "t": "ul",
+              "items": [
+                "Si $\\left|\\dfrac{c}{R}\\right| \\leq 1$ : résoudre classiquement $\\cos(x-\\varphi) = \\cos\\alpha$",
+                "Si $\\left|\\dfrac{c}{R}\\right| > 1$ : l'équation n'a \\textbf{pas de solution}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons \\textbf{l'équation $\\cos x + \\sqrt{3}\\sin x = 1$} dans $\\mathbb{R}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On calcule le facteur commun $R = \\sqrt{1^2 + (\\sqrt{3})^2} = \\sqrt{4} = \\blank[g1]{2}$.",
+                "On met $2$ en facteur :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2\\left(\\blank[g2]{\\frac{1}{2}}\\cos x + \\frac{\\sqrt{3}}{2}\\sin x\\right)",
+                      "=",
+                      "1"
+                    ],
+                    [
+                      "",
+                      "2\\left(\\cos\\left(\\frac{\\pi}{3}\\right)\\cos x + \\blank[g3]{\\sin\\left(\\frac{\\pi}{3}\\right)}\\sin x\\right)",
+                      "=",
+                      "1"
+                    ],
+                    [
+                      "",
+                      "2\\cos\\left(\\blank[g4]{x - \\frac{\\pi}{3}}\\right)",
+                      "=",
+                      "1"
+                    ],
+                    [
+                      "",
+                      "\\cos\\left(x - \\frac{\\pi}{3}\\right)",
+                      "=",
+                      "\\blank[g5]{\\frac{1}{2}} = \\cos\\left(\\frac{\\pi}{3}\\right)"
+                    ]
+                  ]
+                },
+                "Donc $x - \\frac{\\pi}{3} = \\frac{\\pi}{3} + 2k\\pi$ ou $x - \\frac{\\pi}{3} = -\\frac{\\pi}{3} + 2k\\pi$, d'où :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle x = \\blank[g6]{\\frac{2\\pi}{3} + 2k\\pi} \\quad \\text{ou} \\quad x = \\blank[g7]{2k\\pi}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "\\textbf{Deuxième approche.} On peut aussi résoudre $a\\cos x + b\\sin x + c = 0$ avec le \\textbf{changement de variable} $t = \\tan\\left(\\frac{x}{2}\\right)$ : on remplace $\\cos x$ et $\\sin x$ par leurs expressions en $t$, ce qui donne une équation du second degré en $t$. Cette méthode est plus longue mais fonctionne toujours."
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/1ere-bac-sc-math/trigonometrie/revisions/fiche_trigonometrie_cours.json"
+}

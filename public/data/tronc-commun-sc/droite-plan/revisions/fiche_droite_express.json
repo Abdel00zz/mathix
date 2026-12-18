@@ -1,0 +1,435 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "La droite dans le plan",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "Tronc Commun"
+  },
+  "accueil": {
+    "intro": [
+      "Ce chapitre étudie la géométrie analytique dans le plan : repères cartésiens, coordonnées de points et de vecteurs, déterminant, distance, et équations cartésiennes des droites. En associant des nombres à des figures, on traduit tout problème de parallélisme ou d'intersection en un simple calcul algébrique. La \\textbf{principale difficulté} est la rigueur du calcul (signes, fractions, équations) et la confusion entre les différentes formules — un petit schéma systématique au brouillon est le meilleur remède. C'est René Descartes qui a eu cette idée révolutionnaire en 1637, ouvrant la voie à toute la physique mathématique moderne, au GPS et aux logiciels de conception assistée par ordinateur."
+    ],
+    "portrait": {
+      "name": "René Descartes",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg",
+      "alt": "Portrait de René Descartes",
+      "dates": "1596–1650"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Unifier algèbre et géométrie",
+      "court": "Unifier algèbre et géométrie",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Avez-vous déjà imaginé pouvoir traduire des figures géométriques en équations mathématiques ? La géométrie analytique marque une véritable révolution : elle unifie l'algèbre et la géométrie en associant des coordonnées aux points et des équations aux droites.",
+            "\\textbf{Pourquoi étudier ce chapitre ?} Ce pont entre deux mondes mathématiques est \\textbf{fondamental} pour modéliser l'espace qui nous entoure. Historiquement, c'est René Descartes qui a eu cette idée de génie au XVIIe siècle, ouvrant la voie à la physique moderne et à l'informatique.",
+            "Dans ce chapitre, vous apprendrez à :",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Repérer} des points et des vecteurs dans un plan cartésien.",
+                "\\textbf{Calculer} des distances, des milieux et tester la colinéarité avec le déterminant.",
+                "\\textbf{Déterminer} et utiliser les équations cartésiennes de droites pour résoudre des problèmes d'intersection et de parallélisme."
+              ]
+            },
+            "\\textbf{Difficultés possibles :} La principale difficulté réside dans la rigueur des calculs algébriques (signes, fractions) et la confusion entre les différentes formules.",
+            "\\textbf{Comment bien maîtriser ?} Pour réussir, il faut \\textbf{pratiquer} régulièrement, toujours faire un petit schéma au brouillon pour visualiser la situation, et bien mémoriser les formules clés. Cette approche permet de transformer des problèmes géométriques complexes en simples calculs algébriques !"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Repère du plan et coordonnées",
+      "court": "Repère du plan et coordonnées",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Un repère permet de localiser précisément chaque point du plan par deux nombres : ses coordonnées. C'est le GPS des mathématiques !"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un repère du plan ?",
+          "body": [
+            "Soient $O$, $I$ et $J$ trois points \\blank[b1]{non alignés} du plan $(P)$.",
+            "On pose $\\overrightarrow{i} = \\overrightarrow{OI}$ et $\\overrightarrow{j} = \\overrightarrow{OJ}$",
+            "Le triplet $(O, \\overrightarrow{i}, \\overrightarrow{j})$ est appelé \\blank[b2]{repère} du plan $(P)$ où :",
+            {
+              "t": "ul",
+              "items": [
+                "$O$ est l'\\blank[b3]{origine} du repère",
+                "$(\\overrightarrow{i}, \\overrightarrow{j})$ est une \\blank[b4]{base} du plan",
+                "La droite $(OI)$ est l'axe des \\blank[b5]{abscisses}",
+                "La droite $(OJ)$ est l'axe des \\blank[b6]{ordonnées}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un repère orthonormé ?",
+          "body": [
+            "Le repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$ est :",
+            "• \\blank[b7]{Orthogonal} si $\\overrightarrow{i} \\perp \\overrightarrow{j}$",
+            "• \\blank[b8]{Orthonormé} si $\\overrightarrow{i} \\perp \\overrightarrow{j}$ et $\\|\\overrightarrow{i}\\| = \\|\\overrightarrow{j}\\| = 1$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que les coordonnées d'un point ?",
+          "body": [
+            "Pour tout point $M$ du plan $(P)$, il existe un \\blank[b9]{unique} couple $(x, y) \\in \\mathbb{R}^2$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\overrightarrow{OM} = x\\overrightarrow{i} + y\\overrightarrow{j}$"
+            },
+            "Le couple $(x, y)$ est appelé les \\blank[b10]{coordonnées} de $M$.",
+            "• $x$ est l'\\blank[b11]{abscisse} de $M$",
+            "• $y$ est l'\\blank[b12]{ordonnée} de $M$",
+            "On note : $M(x, y)$ ou $M\\begin{pmatrix}x\\\\y\\end{pmatrix}$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Dans le repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$ :"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "Si $A(2, 3)$, cela signifie que $\\overrightarrow{OA} = 2\\overrightarrow{i} + 3\\overrightarrow{j}$.",
+                    "Géométriquement : partir de $O$, avancer de 2 unités selon $\\overrightarrow{i}$, puis de 3 unités selon $\\overrightarrow{j}$ pour arriver en $A$."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Opérations sur les vecteurs",
+      "court": "Opérations sur les vecteurs",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les coordonnées permettent de calculer facilement les opérations vectorielles. Addition de vecteurs, multiplication par un scalaire, milieu d'un segment : tout devient calcul !"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer avec les coordonnées ?",
+          "body": [
+            "Soient $\\overrightarrow{u}\\begin{pmatrix}x\\\\y\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}x'\\\\y'\\end{pmatrix}$ deux vecteurs, et $k \\in \\mathbb{R}$.",
+            "\\textbf{Somme :} $\\overrightarrow{u} + \\overrightarrow{v} = \\begin{pmatrix}\\blank[c1]{x + x'}\\\\\\blank[c2]{y + y'}\\end{pmatrix}$",
+            "\\textbf{Multiplication par un scalaire :} $k\\overrightarrow{u} = \\begin{pmatrix}\\blank[c3]{kx}\\\\\\blank[c4]{ky}\\end{pmatrix}$",
+            "\\textbf{Vecteur $\\overrightarrow{AB}$ :} Si $A(x_A, y_A)$ et $B(x_B, y_B)$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\overrightarrow{AB} = \\begin{pmatrix}x_B - \\blank[c5]{x_A}\\\\y_B - y_A\\end{pmatrix}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer le milieu d'un segment ?",
+          "body": [
+            "Si $I$ est le milieu de $[AB]$ avec $A(x_A, y_A)$ et $B(x_B, y_B)$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle I\\left(\\displaystyle\\frac{x_A + \\blank[c6]{x_B}}{2}; \\displaystyle\\frac{y_A + y_B}{\\blank[c7]{2}}\\right)$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $\\overrightarrow{AB}$ et le milieu de $[AB]$ avec $A(1, 3)$ et $B(-2, 5)$ :"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "\\textbf{Vecteur :} $\\overrightarrow{AB} = \\begin{pmatrix}-2 - 1\\\\5 - 3\\end{pmatrix} = \\begin{pmatrix}-3\\\\2\\end{pmatrix}$",
+                    "\\textbf{Milieu :} $I\\left(\\displaystyle\\frac{1 + (-2)}{2}; \\displaystyle\\frac{3 + 5}{2}\\right) = I\\left(-\\displaystyle\\frac{1}{2}; 4\\right)$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Pour calculer $\\overrightarrow{AB}$, on soustrait les coordonnées de $A$ à celles de $B$ : « arrivée moins départ »."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Déterminant et colinéarité de vecteurs",
+      "court": "Déterminant et colinéarité de vecteurs",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le déterminant est un outil algébrique puissant qui permet de tester si deux vecteurs sont colinéaires (ont la même direction). C'est essentiel pour étudier l'alignement de points et le parallélisme de droites."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que le déterminant de deux vecteurs ?",
+          "body": [
+            "Soient $\\overrightarrow{u}\\begin{pmatrix}x\\\\y\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}x'\\\\y'\\end{pmatrix}$ deux vecteurs.",
+            "Le \\blank[d1]{déterminant} de $\\overrightarrow{u}$ et $\\overrightarrow{v}$ est le nombre :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\det(\\overrightarrow{u}, \\overrightarrow{v}) = xy' - \\blank[d2]{x'y}$"
+            },
+            "On note aussi : $\\begin{vmatrix}x & x'\\\\y & y'\\end{vmatrix} = xy' - x'y$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment tester la colinéarité de deux vecteurs ?",
+          "body": [
+            "Deux vecteurs $\\overrightarrow{u}$ et $\\overrightarrow{v}$ sont \\blank[d3]{colinéaires} si et seulement si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\det(\\overrightarrow{u}, \\overrightarrow{v}) = \\blank[d4]{0}$"
+            },
+            "Autrement dit : $xy' - x'y = 0$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Testons si $\\overrightarrow{u}\\begin{pmatrix}2\\\\3\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}4\\\\6\\end{pmatrix}$ sont \\mot{colineaires}{colinéaires} :"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "On calcule le déterminant : $\\det(\\overrightarrow{u}, \\overrightarrow{v}) = 2 \\times 6 - 4 \\times 3 = 12 - 12 = 0$",
+                    "Le déterminant est nul, donc $\\overrightarrow{u}$ et $\\overrightarrow{v}$ sont colinéaires.",
+                    "En effet, on remarque que : $\\overrightarrow{v} = 2\\overrightarrow{u}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Vérifions si les points $A(1, 2)$, $B(3, 5)$ et $C(5, 8)$ sont alignés :"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "On calcule les coordonnées des vecteurs : $\\overrightarrow{AB}\\begin{pmatrix}2\\\\3\\end{pmatrix}$ et $\\overrightarrow{AC}\\begin{pmatrix}4\\\\6\\end{pmatrix}$",
+                    "On calcule leur déterminant : $\\det(\\overrightarrow{AB}, \\overrightarrow{AC}) = 2 \\times 6 - 4 \\times 3 = 0$",
+                    "Le déterminant est nul, donc les vecteurs sont colinéaires.",
+                    "Conclusion : les points $A$, $B$ et $C$ sont alignés."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Trois points $A$, $B$, $C$ sont alignés si et seulement si $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont colinéaires, c'est-à-dire si $\\det(\\overrightarrow{AB}, \\overrightarrow{AC}) = 0$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Norme d'un vecteur et distance",
+      "court": "Norme d'un vecteur et distance",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La norme d'un vecteur mesure sa longueur. Dans un repère orthonormé, on utilise le théorème de Pythagore pour calculer distances et longueurs."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer la norme d'un vecteur ?",
+          "body": [
+            "Dans un repère orthonormé, la norme du vecteur $\\overrightarrow{u}\\begin{pmatrix}x\\\\y\\end{pmatrix}$ est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\|\\overrightarrow{u}\\| = \\sqrt{x^{\\blank[e1]{2}} + y^2}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer la distance entre deux points ?",
+          "body": [
+            "La distance entre $A(x_A, y_A)$ et $B(x_B, y_B)$ est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle AB = \\|\\overrightarrow{AB}\\| = \\sqrt{(x_B - x_A)^2 + (y_B - \\blank[e2]{y_A})^2}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons la \\mot{distance}{distance} entre $A(1, 2)$ et $B(4, 6)$ :"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "On applique la formule de la distance : $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$",
+                    "On remplace par les coordonnées : $AB = \\sqrt{(4-1)^2 + (6-2)^2}$",
+                    "On calcule : $AB = \\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La formule de la distance provient du théorème de Pythagore appliqué au triangle rectangle formé par les projections horizontale et verticale du segment $[AB]$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Équations de droites",
+      "court": "Équations de droites",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Une droite peut être décrite par une équation reliant les coordonnées $x$ et $y$ de ses points. Cette équation cartésienne est la signature algébrique de la droite."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un vecteur directeur ?",
+          "body": [
+            "Soit $(D)$ une droite passant par un point $A$.",
+            "Tout vecteur \\blank[f1]{non nul} et \\blank[f2]{colinéaire} avec $\\overrightarrow{AB}$ (où $B \\in (D)$, $B \\neq A$) est appelé vecteur directeur de $(D)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que l'équation cartésienne d'une droite ?",
+          "body": [
+            "Toute droite $(D)$ du plan a une équation de la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle ax + by + c = 0$"
+            },
+            "où $a, b, c \\in \\mathbb{R}$ avec $(a, b) \\neq (0, 0)$.",
+            "Un vecteur directeur de $(D)$ est $\\overrightarrow{u}\\begin{pmatrix}\\blank[f3]{-b}\\\\\\blank[f4]{a}\\end{pmatrix}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment trouver l'équation d'une droite ?",
+          "body": [
+            "Si $(D)$ passe par $A(x_0, y_0)$ et a pour vecteur directeur $\\overrightarrow{u}\\begin{pmatrix}\\alpha\\\\\\beta\\end{pmatrix}$, alors :",
+            "Une équation cartésienne de $(D)$ est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle -\\beta(x - x_0) + \\alpha(y - y_0) = 0$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment tester le parallélisme de deux droites ?",
+          "body": [
+            "Deux droites $(D)$ et $(D')$ de vecteurs directeurs $\\overrightarrow{u}$ et $\\overrightarrow{u'}$ sont \\blank[f5]{parallèles} si et seulement si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\overrightarrow{u} \\text{ et } \\overrightarrow{u'} \\text{ sont } \\blank[f6]{colinéaires}$"
+            },
+            "C'est-à-dire : $\\det(\\overrightarrow{u}, \\overrightarrow{u'}) = 0$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Trouvons l'\\mot{equation}{équation} de la droite $(D)$ passant par $A(2, 1)$ et de \\mot{directeur}{vecteur directeur} $\\overrightarrow{u}\\begin{pmatrix}3\\\\-2\\end{pmatrix}$ :"
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "\\textbf{Méthode :} Un point $M(x, y) \\in (D)$ si et seulement si $\\overrightarrow{AM}$ et $\\overrightarrow{u}$ sont colinéaires.",
+                    "On exprime le vecteur $\\overrightarrow{AM}$ : $\\overrightarrow{AM}\\begin{pmatrix}x-2\\\\y-1\\end{pmatrix}$",
+                    "La colinéarité se traduit par un déterminant nul : $\\det(\\overrightarrow{AM}, \\overrightarrow{u}) = 0$",
+                    "On calcule le déterminant : $(x-2)(-2) - (y-1)(3) = 0$",
+                    "On développe : $-2x + 4 - 3y + 3 = 0$",
+                    "On simplifie pour obtenir l'équation cartésienne : $-2x - 3y + 7 = 0$ (ou $2x + 3y - 7 = 0$)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Si une droite a pour équation $ax + by + c = 0$, alors un vecteur directeur est $\\overrightarrow{u}\\begin{pmatrix}-b\\\\a\\end{pmatrix}$. Attention : il existe une infinité de vecteurs directeurs (tous les vecteurs colinéaires à $\\overrightarrow{u}$)."
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/tronc-commun-sc/droite-plan/revisions/fiche_droite_cours.json"
+}

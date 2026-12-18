@@ -1,0 +1,3418 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Les nombres complexes",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2BAC Sciences Mathématiques BIOF"
+  },
+  "accueil": {
+    "intro": [
+      "Maîtriser les formes algébrique, trigonométrique et exponentielle des nombres complexes, puis les exploiter dans les équations et la géométrie. Chaque écriture répond à un besoin précis : calculer, lire un angle, élever à une puissance ou résoudre une équation. \\textbf{Le principal enjeu consiste à reconnaître la forme la plus efficace avant de commencer les calculs.} Rafael Bombelli a fixé les premières règles cohérentes de calcul avec les quantités imaginaires, préparant leur interprétation géométrique moderne."
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "L'ensemble $\\mathbb{C}$ et la forme algébrique",
+      "court": "L'ensemble $C$ et la forme algébrique",
+      "depart": "Dans $\\mathbb{R}$, l'équation $x^2=-1$ n'a pas de solution : on construit donc un ensemble plus grand, $\\mathbb{C}$, où elle en a. Objectif : écrire tout complexe sous la forme $a+ib$, identifier deux complexes et placer son \\textbf{point image} dans le plan grâce à son \\textbf{affixe}. Toutes les sections suivantes reposent sur ces deux lectures, algébrique et géométrique.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que l'ensemble $\\mathbb{C}$",
+          "body": [
+            "On admet l'existence d'un ensemble $\\mathbb{C}$ contenant $\\mathbb{R}$ et un élément $i$ tel que $i^2=-1$. Tout nombre complexe s'écrit de manière unique sous la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z=a+ib,\\qquad a\\in\\mathbb{R},\\ b\\in\\mathbb{R}}$"
+            },
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/plan-complexe.png",
+              "alt": "Représentation de z égal à a plus ib dans le plan complexe",
+              "width": "42%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment lire $z=a+ib$",
+          "body": [
+            "Dans l'écriture $z=a+ib$, le réel $a$ est la \\textbf{partie réelle}, notée $\\operatorname{Re}(z)$, et le réel $b$ est la \\textbf{partie imaginaire}, notée $\\operatorname{Im}(z)$. Cette écriture est appelée \\textbf{forme algébrique} de $z$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'appelle-t-on point image et affixe d'un point",
+          "body": [
+            "Le plan est muni d'un repère orthonormé direct $(O\\,;\\overrightarrow{u}\\,;\\overrightarrow{v})$, appelé \\textbf{plan complexe}.",
+            {
+              "t": "ul",
+              "items": [
+                "À tout complexe $z=a+ib$, avec $a$ et $b$ réels, correspond un unique point $M(a\\,;b)$, appelé \\textbf{point image} de $z$ ; on note $M(z)$.",
+                "Réciproquement, $z$ est l'\\textbf{affixe} du point $M$ et du vecteur $\\overrightarrow{OM}$, notée $z_M$.",
+                "Les points de l'axe des abscisses ont une affixe \\textbf{réelle} ($b=0$) ; ceux de l'axe des ordonnées, une affixe \\textbf{imaginaire pure} ($a=0$)."
+              ]
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z_M=a+ib\\iff M(a\\,;b)}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment identifier deux complexes",
+          "body": [
+            "L'unicité de la forme algébrique donne :",
+            {
+              "t": "ul",
+              "items": [
+                "$a+ib=a'+ib'$ si et seulement si $a=a'$ et $b=b'$.",
+                "$a+ib=0$ si et seulement si $a=0$ et $b=0$.",
+                "$z\\in\\mathbb{R}$ si et seulement si $\\operatorname{Im}(z)=0$.",
+                "$z\\in i\\mathbb{R}$ si et seulement si $\\operatorname{Re}(z)=0$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons} les réels $x$ et $y$ tels que $(2x-y)+i(x+3y)=5-2i$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Deux complexes sont égaux lorsque leurs parties réelle et imaginaire sont égales. On obtient donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2x-y",
+                      "=",
+                      "\\blank[a1]{5},"
+                    ],
+                    [
+                      "",
+                      "x+3y",
+                      "=",
+                      "-2."
+                    ]
+                  ]
+                },
+                "De la première relation, $y=\\blank[a2]{2x-5}$. En remplaçant dans la seconde :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x+3(2x-5)",
+                      "=",
+                      "-2,"
+                    ],
+                    [
+                      "",
+                      "\\blank[a3]{7}x",
+                      "=",
+                      "13,"
+                    ],
+                    [
+                      "",
+                      "x",
+                      "=",
+                      "\\dfrac{13}{7}."
+                    ]
+                  ]
+                },
+                "Puis :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "y",
+                      "=",
+                      "2\\cdot\\dfrac{13}{7}-5"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a4]{-\\dfrac{9}{7}}."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{x=\\dfrac{13}{7}\\qquad\\text{et}\\qquad y=-\\dfrac{9}{7}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A(2-3i)$ et $B(-1+2i)$. \\textbf{Donnons} les coordonnées de $A$ et de $B$, puis l'\\mot{affixe}{affixe} du vecteur $\\overrightarrow{AB}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le point $A$ a pour coordonnées $(\\blank[a5]{2}\\,;\\blank[a6]{-3})$ et $B$ a pour coordonnées $(-1\\,;2)$. Le vecteur $\\overrightarrow{AB}$ a pour coordonnées $(-1-2\\,;2-(-3))=(-3\\,;5)$, donc son affixe est $z_{\\overrightarrow{AB}}=\\blank[a7]{-3+5i}$, c'est-à-dire $z_B-z_A$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle écriture choisir selon le calcul",
+          "body": [
+            "La forme algébrique convient aux sommes, aux différences et à l'identification des parties. La forme trigonométrique sert à lire les modules et les angles. La forme exponentielle simplifie les produits, les quotients, les puissances et les racines."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Partie imaginaire :} $\\operatorname{Im}(3-5i)=-5$, et non $-5i$. La partie imaginaire d'un complexe est toujours un nombre réel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Opérations algébriques et puissances de $i$",
+      "court": "Opérations algébriques et puissances de $i$",
+      "depart": "La forme algébrique de la section précédente permet maintenant de calculer : on opère comme dans $\\mathbb{R}$, avec la seule règle nouvelle $i^2=-1$. Objectif : écrire toute somme, tout produit, tout inverse et tout quotient sous la forme $a+ib$, et réduire les puissances de $i$ grâce à leur période $4$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment additionner et multiplier deux complexes",
+          "body": [
+            "Pour $z=a+ib$ et $w=c+id$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$z+w=(a+c)+i(b+d)$.",
+                "$zw=(ac-bd)+i(ad+bc)$."
+              ]
+            },
+            "En pratique, on développe le produit puis on utilise $i^2=-1$.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/addition-inegalite.png",
+              "alt": "Parallélogramme des affixes illustrant la somme, la différence et l'inégalité triangulaire",
+              "width": "46%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles règles restent valables dans $\\mathbb{C}$",
+          "body": [
+            "L'ensemble $\\mathbb{C}$ est un corps commutatif. On peut donc utiliser :",
+            {
+              "t": "ul",
+              "items": [
+                "$zw=0$ si et seulement si $z=0$ ou $w=0$.",
+                "$z^{n+m}=z^nz^m$ et $(z^n)^m=z^{nm}$.",
+                "$z^n-w^n=(z-w)(z^{n-1}+z^{n-2}w+\\cdots+w^{n-1})$.",
+                "Si $z\\neq1$, alors $1+z+\\cdots+z^n=\\dfrac{1-z^{n+1}}{1-z}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment mettre un quotient sous forme algébrique",
+          "body": [
+            "On multiplie le numérateur et le dénominateur par le conjugué du dénominateur. Le dénominateur devient alors le réel positif égal au carré de son module, puis on développe le numérateur."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Mettons sous forme algébrique} $\\dfrac{3-2i}{1+i}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On multiplie par le conjugué $\\blank[b1]{1-i}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{3-2i}{1+i}",
+                      "=",
+                      "\\dfrac{(3-2i)\\blank[b2]{(1-i)}}{(1+i)(1-i)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{3-3i-2i+2i^2}{\\blank[b3]{2}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{1-5i}{2}."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\dfrac{3-2i}{1+i}=\\dfrac12-\\blank[b4]{\\dfrac52}i}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment se répètent les puissances de $i$",
+          "body": [
+            "Les puissances de $i$ sont périodiques de période $4$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle i^{4q}=1,\\qquad i^{4q+1}=i,\\qquad i^{4q+2}=-1,\\qquad i^{4q+3}=-i.$"
+            },
+            "Il suffit donc de connaître le reste de l'exposant dans la division par $4$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "On part de $i^2=-1$, ce qui donne $i^3=i^2\\cdot i=-i$, puis $i^4=\\left(i^2\\right)^2=(-1)^2=1$. Soit $n\\in\\mathbb{N}$. La division euclidienne de $n$ par $4$ s'écrit $n=4q+r$ avec $q\\in\\mathbb{N}$ et $r\\in\\{0,1,2,3\\}$. Alors :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "i^n",
+                  "=",
+                  "i^{4q+r}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\left(i^4\\right)^q\\,i^r"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "1^q\\,i^r=i^r."
+                ]
+              ]
+            },
+            "La puissance ne dépend donc que du reste $r$, et il suffit de lire les quatre premières puissances :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{i^{4q}=1,\\quad i^{4q+1}=i,\\quad i^{4q+2}=-1,\\quad i^{4q+3}=-i}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Calculons} $S=1+i+i^2+\\cdots+i^{2018}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Comme $i\\neq\\blank[b5]{1}$, on utilise la somme géométrique :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "S",
+                      "=",
+                      "\\dfrac{1-i^{\\blank[b6]{2019}}}{1-i}."
+                    ]
+                  ]
+                },
+                "Or $2019=4\\cdot504+3$, donc $i^{2019}=i^{\\blank[b7]{3}}=-i$. Ainsi :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "S",
+                      "=",
+                      "\\dfrac{1+i}{1-i}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{(1+i)^2}{(1-i)(1+i)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{2i}{2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "i."
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\blank[b8]{i}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Ordre :} l'ensemble $\\mathbb{C}$ n'est pas ordonné. Des écritures comme $z>0$ ou $z\\leq w$ n'ont pas de sens général ; seuls des nombres réels, notamment les modules, peuvent être comparés."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Conjugué et équations mêlant $z$ et $\\overline z$",
+      "court": "Conjugué et équations mêlant $z$ et $\\overline…$",
+      "depart": "Pour mettre un quotient sous forme algébrique, on a multiplié par $a-ib$ : c'est le \\textbf{conjugué} de $a+ib$, dont le point image est le symétrique de $M(z)$ par rapport à l'axe des abscisses. Objectif : s'en servir pour reconnaître un réel ou un imaginaire pur, résoudre une équation mêlant $z$ et $\\overline z$ et déterminer un lieu de points $M(z)$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que le conjugué de $z$",
+          "body": [
+            "Si $z=a+ib$, son \\textbf{conjugué} est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\overline z=a-ib}$"
+            },
+            "Les images de $z$ et de $\\overline z$ sont symétriques par rapport à l'axe réel.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/symetrie-conjugue.png",
+              "alt": "Symétrie de z et de son conjugué par rapport à l'axe réel",
+              "width": "42%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles règles vérifie la conjugaison",
+          "body": [
+            "Pour tous complexes $z$, $w$ et tout entier naturel $n$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\overline{z+w}=\\overline z+\\overline w$.",
+                "$\\overline{zw}=\\overline z\\,\\overline w$.",
+                "$\\overline{\\left(\\dfrac zw\\right)}=\\dfrac{\\overline z}{\\overline w}$ si $w\\neq0$.",
+                "$\\overline{z^n}=(\\overline z)^n$ et $\\overline{\\overline z}=z$.",
+                "$z+\\overline z=2\\operatorname{Re}(z)$ et $z-\\overline z=2i\\operatorname{Im}(z)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Posons $z=a+ib$ et $w=c+id$, avec $a$, $b$, $c$, $d$ réels. Pour la somme :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\overline{z+w}",
+                  "=",
+                  "\\overline{(a+c)+i(b+d)}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "(a+c)-i(b+d)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "(a-ib)+(c-id)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\overline z+\\overline w."
+                ]
+              ]
+            },
+            "Pour le produit, on développe $zw=(ac-bd)+i(ad+bc)$, puis on compare :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\overline{zw}",
+                  "=",
+                  "(ac-bd)-i(ad+bc),"
+                ],
+                [
+                  "",
+                  "\\overline z\\,\\overline w",
+                  "=",
+                  "(a-ib)(c-id)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "(ac-bd)-i(ad+bc)."
+                ]
+              ]
+            },
+            "Les deux expressions coïncident, donc :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\overline{z+w}=\\overline z+\\overline w\\qquad\\text{et}\\qquad\\overline{zw}=\\overline z\\,\\overline w}$"
+            },
+            "En appliquant la seconde règle $n$ fois, on obtient $\\overline{z^n}=\\left(\\overline z\\right)^n$. Enfin, si $w\\neq0$, la conjugaison de l'égalité $\\dfrac zw\\cdot w=z$ donne $\\overline{\\left(\\dfrac zw\\right)}\\,\\overline w=\\overline z$, d'où $\\overline{\\left(\\dfrac zw\\right)}=\\dfrac{\\overline z}{\\overline w}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand un complexe est-il réel ou imaginaire pur",
+          "body": [
+            "Les caractérisations fondamentales sont :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z\\in\\mathbb{R}\\iff z=\\overline z\\qquad\\text{et}\\qquad z\\in i\\mathbb{R}\\iff z=-\\overline z}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Posons $z=a+ib$ avec $a$ et $b$ réels. Alors :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "z-\\overline z",
+                  "=",
+                  "(a+ib)-(a-ib)=2ib,"
+                ],
+                [
+                  "",
+                  "z+\\overline z",
+                  "=",
+                  "(a+ib)+(a-ib)=2a."
+                ]
+              ]
+            },
+            "Comme $b$ est réel, l'égalité $2ib=0$ équivaut à $b=0$, c'est-à-dire $z=a\\in\\mathbb{R}$. De même, $2a=0$ équivaut à $a=0$, c'est-à-dire $z=ib\\in i\\mathbb{R}$. En traduisant $z-\\overline z=0$ et $z+\\overline z=0$, on obtient :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{z\\in\\mathbb{R}\\iff z=\\overline z\\qquad\\text{et}\\qquad z\\in i\\mathbb{R}\\iff z=-\\overline z}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une équation avec $\\overline z$",
+          "body": [
+            "On peut poser $z=x+iy$, remplacer $\\overline z$ par $x-iy$, puis identifier les parties réelle et imaginaire. Pour une équation linéaire, on peut aussi conjuguer l'égalité afin d'obtenir une seconde relation."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $2z-3\\overline z+1+2i=0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $z=x+iy$. Alors $\\overline z=\\blank[c1]{x-iy}$, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2(x+iy)-3(x-iy)+1+2i",
+                      "=",
+                      "0,"
+                    ],
+                    [
+                      "",
+                      "(\\blank[c2]{-x+1})+i(5y+2)",
+                      "=",
+                      "0."
+                    ]
+                  ]
+                },
+                "On identifie :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "-x+1",
+                      "=",
+                      "0,"
+                    ],
+                    [
+                      "",
+                      "\\blank[c3]{5}y+2",
+                      "=",
+                      "0."
+                    ]
+                  ]
+                },
+                "Ainsi $x=1$ et $y=-\\dfrac25$. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\left\\{1-\\dfrac{2}{\\blank[c4]{5}}i\\right\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment déterminer un lieu avec un quotient réel",
+          "body": [
+            "On commence par exclure les valeurs qui annulent le dénominateur. Si un quotient $w$ doit être réel, on écrit $w=\\overline w$, puis on simplifie l'égalité obtenue avant de revenir à une condition géométrique."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons} l'\\mot{ensemble}{ensemble des points} $M(z)$ tels que $w=\\dfrac{z-2i}{z+i}$ soit réel."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Il faut d'abord $z\\neq\\blank[c5]{-i}$. La condition $w\\in\\mathbb{R}$ équivaut à $w=\\blank[c6]{\\overline w}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{z-2i}{z+i}",
+                      "=",
+                      "\\dfrac{\\overline z+2i}{\\overline z-i},"
+                    ],
+                    [
+                      "",
+                      "(z-2i)(\\overline z-i)",
+                      "=",
+                      "(\\overline z+2i)\\blank[c7]{(z+i)}."
+                    ]
+                  ]
+                },
+                "Après développement et simplification des termes communs :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "3i(z+\\overline z)",
+                      "=",
+                      "0,"
+                    ],
+                    [
+                      "",
+                      "\\operatorname{Re}(z)",
+                      "=",
+                      "0."
+                    ]
+                  ]
+                },
+                "Le lieu est donc l'axe des imaginaires purs, privé du point interdit :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\Gamma=\\blank[c8]{i\\mathbb{R}}\\setminus\\{-i\\}}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Module et inégalité triangulaire",
+      "court": "Module et inégalité triangulaire",
+      "depart": "Le produit $z\\overline z=a^2+b^2$ rencontré avec le conjugué est un réel positif : sa racine carrée est le \\textbf{module}, c'est-à-dire la distance $OM$ entre l'origine et le point image $M(z)$. Objectif : calculer des modules sans développer, majorer avec l'inégalité triangulaire et exploiter le réflexe $|z|=1\\Rightarrow\\overline z=\\dfrac1z$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment définir le module de $z$",
+          "body": [
+            "Pour $z=a+ib$, le \\textbf{module} de $z$ est le réel positif :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{|z|=\\sqrt{a^2+b^2}=\\sqrt{z\\overline z}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles règles vérifie le module",
+          "body": [
+            "Pour tous complexes $z$, $w$ et tout entier naturel $n$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$|z|^2=z\\overline z$ et $|z|=0$ si et seulement si $z=0$.",
+                "$|\\overline z|=|-z|=|z|$.",
+                "$|zw|=|z||w|$.",
+                "$\\left|\\dfrac zw\\right|=\\dfrac{|z|}{|w|}$ si $w\\neq0$.",
+                "$|z^n|=|z|^n$.",
+                "$|z|=1$ si et seulement si $\\overline z=\\dfrac1z$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Le point de départ est la relation $|u|^2=u\\overline u$, valable pour tout complexe $u$. Appliquée au produit $zw$, et en utilisant $\\overline{zw}=\\overline z\\,\\overline w$ :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "|zw|^2",
+                  "=",
+                  "(zw)\\overline{(zw)}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "z\\,w\\,\\overline z\\,\\overline w"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "(z\\overline z)(w\\overline w)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "|z|^2|w|^2."
+                ]
+              ]
+            },
+            "Les réels $|zw|$ et $|z||w|$ sont positifs et ont le même carré, donc ils sont égaux :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{|zw|=|z|\\,|w|}$"
+            },
+            "En prenant $w=z$ et en raisonnant par récurrence, on en déduit $|z^n|=|z|^n$ pour tout $n\\in\\mathbb{N}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que dit l'inégalité triangulaire",
+          "body": [
+            "Pour tous complexes $z$ et $w$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{|z+w|\\leq|z|+|w|}$"
+            },
+            "Plus généralement, $\\left|\\sum_{k=0}^{n}z_k\\right|\\leq\\sum_{k=0}^{n}|z_k|$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "On compare les carrés, ce qui évite les racines carrées. En développant avec $|u|^2=u\\overline u$ :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "|z+w|^2",
+                  "=",
+                  "(z+w)(\\overline z+\\overline w)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "z\\overline z+w\\overline w+z\\overline w+\\overline z w"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "|z|^2+|w|^2+2\\operatorname{Re}(z\\overline w),"
+                ]
+              ]
+            },
+            "car $\\overline z w=\\overline{z\\overline w}$ et $u+\\overline u=2\\operatorname{Re}(u)$. Or tout complexe $u$ vérifie $\\operatorname{Re}(u)\\leq|u|$, et $|z\\overline w|=|z||w|$. Donc :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "|z+w|^2",
+                  "\\leq",
+                  "|z|^2+2|z||w|+|w|^2"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\left(|z|+|w|\\right)^2."
+                ]
+              ]
+            },
+            "Les deux membres étant positifs, la fonction racine carrée étant croissante :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{|z+w|\\leq|z|+|w|}$"
+            },
+            "Le cas d'une somme de $n$ termes s'obtient ensuite par récurrence."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment majorer une différence complexe",
+          "body": [
+            "On décompose l'expression en une somme de morceaux dont les modules sont faciles à contrôler. On applique ensuite l'inégalité triangulaire et, si une exponentielle apparaît, la factorisation par l'angle moitié."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $z\\neq0$. \\textbf{Montrons} que $|z-1|\\leq\\bigl||z|-1\\bigr|+|z|\\,|\\arg z|$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On écrit :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z-1",
+                      "=",
+                      "(\\blank[d1]{z-|z|})+(|z|-1)."
+                    ]
+                  ]
+                },
+                "L'inégalité triangulaire donne :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "|z-1|",
+                      "\\leq",
+                      "\\blank[d2]{|z-|z||}+\\bigl||z|-1\\bigr|."
+                    ]
+                  ]
+                },
+                "Posons $z=Re^{i\\theta}$ avec $R=\\blank[d3]{|z|}$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "|z-|z||",
+                      "=",
+                      "R|e^{i\\theta}-1|"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d4]{2R}\\left|\\sin\\dfrac{\\theta}{2}\\right|"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\leq",
+                      "R|\\theta|."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{|z-1|\\leq\\bigl||z|-1\\bigr|+|z|\\,|\\arg z|}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Quel réflexe adopter lorsque $|z|=1$",
+          "body": [
+            "La relation $|z|=1$ permet de remplacer immédiatement $\\overline z$ par $\\dfrac1z$. Cette substitution simplifie les expressions contenant simultanément des conjugués, des produits et des puissances."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Supposons $|z|=1$ et $z\\neq-1$. \\textbf{Montrons} que $\\dfrac{1-z}{1+z}$ est \\mot{pur}{imaginaire pur}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $w=\\dfrac{1-z}{1+z}$. Comme $\\overline z=\\blank[d5]{\\dfrac1z}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overline w",
+                      "=",
+                      "\\dfrac{1-\\overline z}{1+\\overline z}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{1-\\frac1z}{\\blank[d6]{1+\\frac1z}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{z-1}{z+1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d7]{-w}."
+                    ]
+                  ]
+                },
+                "Un complexe vérifiant $\\overline w=\\blank[d8]{-w}$ est imaginaire pur. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\dfrac{1-z}{1+z}\\in i\\mathbb{R}}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Argument et forme trigonométrique",
+      "court": "Argument et forme trigonométrique",
+      "depart": "Le module donne la distance $OM$ ; il reste à repérer la direction du vecteur $\\overrightarrow{OM}$ par un angle. Cet angle est l'\\textbf{argument}, et le couple (module, argument) donne la forme trigonométrique. Objectif : passer de $a+ib$ à $r(\\cos\\theta+i\\sin\\theta)$ et calculer les arguments d'un produit, d'un quotient ou d'une puissance.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que l'argument d'un complexe",
+          "body": [
+            "Pour $z\\neq0$, un \\textbf{argument} de $z$ est une mesure en radians de l'angle orienté entre l'axe réel positif et le vecteur d'affixe $z$. Il est défini modulo $2\\pi$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\arg(z)\\equiv\\theta\\ [2\\pi].$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quels sont les arguments remarquables",
+          "body": [
+            "Pour $z\\neq0$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$z\\in\\mathbb{R}_+^*$ si et seulement si $\\arg z\\equiv0\\ [2\\pi]$.",
+                "$z\\in\\mathbb{R}_-^*$ si et seulement si $\\arg z\\equiv\\pi\\ [2\\pi]$.",
+                "$z\\in\\mathbb{R}^*$ si et seulement si $\\arg z\\equiv0\\ [\\pi]$.",
+                "$z\\in i\\mathbb{R}^*$ si et seulement si $\\arg z\\equiv\\dfrac{\\pi}{2}\\ [\\pi]$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment écrire la forme trigonométrique",
+          "body": [
+            "Tout complexe non nul s'écrit :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z=r(\\cos\\theta+i\\sin\\theta)}$"
+            },
+            "avec $r=|z|>0$ et $\\arg z\\equiv\\theta\\ [2\\pi]$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment passer de $a+ib$ à la forme trigonométrique",
+          "body": [
+            "On calcule d'abord $r=\\sqrt{a^2+b^2}$. On factorise ensuite par $r$, puis on détermine l'angle $\\theta$ en utilisant simultanément $\\cos\\theta=\\dfrac ar$ et $\\sin\\theta=\\dfrac br$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Donnons la forme trigonométrique} de $z=-\\sqrt3+i$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le module vaut :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "|z|",
+                      "=",
+                      "\\sqrt{3+1}=\\blank[e1]{2}."
+                    ]
+                  ]
+                },
+                "On écrit :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "2\\left(-\\dfrac{\\sqrt3}{\\blank[e2]{2}}+i\\dfrac12\\right)."
+                    ]
+                  ]
+                },
+                "Les deux coordonnées trigonométriques correspondent à l'angle $\\dfrac{\\blank[e3]{5}\\pi}{6}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{z=2\\left(\\cos\\dfrac{5\\pi}{6}+i\\sin\\dfrac{5\\pi}{6}\\right)}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer les arguments d'un produit",
+          "body": [
+            "Pour $z\\neq0$, $w\\neq0$ et $n\\in\\mathbb{Z}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\arg(zw)\\equiv\\arg z+\\arg w\\ [2\\pi]$.",
+                "$\\arg\\!\\left(\\dfrac zw\\right)\\equiv\\arg z-\\arg w\\ [2\\pi]$.",
+                "$\\arg(z^n)\\equiv n\\arg z\\ [2\\pi]$.",
+                "$\\arg(\\overline z)\\equiv-\\arg z\\ [2\\pi]$.",
+                "$\\arg(-z)\\equiv\\arg z+\\pi\\ [2\\pi]$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Écrivons les deux nombres sous forme trigonométrique, $z=r(\\cos\\theta+i\\sin\\theta)$ et $w=\\rho(\\cos\\varphi+i\\sin\\varphi)$, avec $r>0$ et $\\rho>0$. En développant le produit, puis en utilisant les formules d'addition :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "zw",
+                  "=",
+                  "r\\rho\\left(\\cos\\theta\\cos\\varphi-\\sin\\theta\\sin\\varphi\\right)"
+                ],
+                [
+                  "",
+                  "",
+                  "",
+                  "\\quad+ir\\rho\\left(\\sin\\theta\\cos\\varphi+\\cos\\theta\\sin\\varphi\\right)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "r\\rho\\left(\\cos(\\theta+\\varphi)+i\\sin(\\theta+\\varphi)\\right)."
+                ]
+              ]
+            },
+            "Comme $r\\rho>0$, cette écriture est bien une forme trigonométrique de $zw$. On lit donc directement son module et son argument :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{|zw|=|z|\\,|w|\\qquad\\text{et}\\qquad\\arg(zw)\\equiv\\arg z+\\arg w\\ [2\\pi]}$"
+            },
+            "En appliquant ce résultat à l'égalité $\\dfrac zw\\cdot w=z$, on obtient $\\arg\\!\\left(\\dfrac zw\\right)\\equiv\\arg z-\\arg w\\ [2\\pi]$ ; en prenant $w=z$ et par récurrence, $\\arg(z^n)\\equiv n\\arg z\\ [2\\pi]$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Deux précautions :} le nombre $0$ n'a pas d'argument. De plus, une écriture $r(\\cos\\theta+i\\sin\\theta)$ n'est trigonométrique que si $r>0$ ; un facteur négatif doit être absorbé en ajoutant $\\pi$ à l'angle."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Forme exponentielle et calculs rapides",
+      "court": "Forme exponentielle et calculs rapides",
+      "depart": "La section précédente a montré que, dans un produit, les modules se multiplient et les arguments s'ajoutent, exactement comme des exposants. La notation $re^{i\\theta}$ rend cette règle automatique. Objectif : calculer produits, quotients et puissances en une ligne, puis en déduire des valeurs trigonométriques exactes.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment définir $e^{i\\theta}$",
+          "body": [
+            "Pour tout réel $\\theta$, on pose :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle e^{i\\theta}=\\cos\\theta+i\\sin\\theta.$"
+            },
+            "Tout complexe non nul de module $r$ et d'argument $\\theta$ s'écrit alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z=re^{i\\theta}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles règles simplifie la forme exponentielle",
+          "body": [
+            "Pour $z=re^{i\\theta}$ et $w=\\rho e^{i\\varphi}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$zw=r\\rho e^{i(\\theta+\\varphi)}$.",
+                "$\\dfrac zw=\\dfrac r\\rho e^{i(\\theta-\\varphi)}$.",
+                "$z^n=r^ne^{in\\theta}$.",
+                "$\\dfrac1z=\\dfrac1r e^{-i\\theta}$.",
+                "$\\overline z=re^{-i\\theta}$ et $-z=re^{i(\\theta+\\pi)}$."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/calcul-exponentiel-moivre.png",
+              "alt": "Produit, quotient et puissances de complexes représentés par leurs modules et leurs arguments",
+              "width": "46%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment calculer produits, quotients et puissances",
+          "body": [
+            "On met chaque complexe sous forme exponentielle. On multiplie ou divise les modules, puis on additionne ou soustrait les arguments. Pour une puissance, on élève le module et on multiplie l'argument par l'exposant."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $z_1=2+2i$ et $z_2=1-i\\sqrt3$. \\textbf{Calculons} $z_1z_2$, $\\dfrac{z_1}{z_2}$ et $z_2^{12}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z_1",
+                      "=",
+                      "\\blank[f1]{2\\sqrt2}\\,e^{i\\pi/4},"
+                    ],
+                    [
+                      "",
+                      "z_2",
+                      "=",
+                      "2e^{\\blank[f2]{-i\\pi/3}}."
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z_1z_2",
+                      "=",
+                      "\\blank[f3]{4\\sqrt2}\\,e^{-i\\pi/12},"
+                    ],
+                    [
+                      "",
+                      "\\dfrac{z_1}{z_2}",
+                      "=",
+                      "\\sqrt2\\,e^{i\\blank[f4]{7}\\pi/12},"
+                    ],
+                    [
+                      "",
+                      "z_2^{12}",
+                      "=",
+                      "2^{12}e^{-4i\\pi}=\\blank[f5]{4096}."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{z_1z_2=4\\sqrt2\\,e^{-i\\pi/12},\\quad \\dfrac{z_1}{z_2}=\\sqrt2\\,e^{i7\\pi/12},\\quad z_2^{12}=4096}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment obtenir des valeurs trigonométriques exactes",
+          "body": [
+            "On calcule un même complexe de deux façons : une fois sous forme exponentielle pour lire son module et son argument, puis sous forme algébrique pour identifier les parties réelle et imaginaire."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons} $\\cos\\dfrac{\\pi}{12}$ et $\\sin\\dfrac{\\pi}{12}$ à l'aide de $w=\\dfrac{\\sqrt3-i}{1-i}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sous forme exponentielle :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sqrt3-i",
+                      "=",
+                      "2e^{\\blank[f6]{-i\\pi/6}},"
+                    ],
+                    [
+                      "",
+                      "1-i",
+                      "=",
+                      "\\sqrt2e^{-i\\pi/4},"
+                    ],
+                    [
+                      "",
+                      "w",
+                      "=",
+                      "\\blank[f7]{\\sqrt2}e^{i\\pi/12}."
+                    ]
+                  ]
+                },
+                "Sous forme algébrique :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "w",
+                      "=",
+                      "\\dfrac{(\\sqrt3-i)(1+i)}2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\sqrt3+1}{\\blank[f8]{2}}+i\\dfrac{\\sqrt3-1}{2}."
+                    ]
+                  ]
+                },
+                "On identifie les parties :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sqrt2\\cos\\dfrac{\\pi}{12}",
+                      "=",
+                      "\\blank[f9]{\\dfrac{\\sqrt3+1}{2}},"
+                    ],
+                    [
+                      "",
+                      "\\sqrt2\\sin\\dfrac{\\pi}{12}",
+                      "=",
+                      "\\dfrac{\\sqrt3-1}{2}."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\cos\\dfrac{\\pi}{12}=\\blank[f10]{\\dfrac{\\sqrt6+\\sqrt2}{4}}\\qquad\\text{et}\\qquad \\sin\\dfrac{\\pi}{12}=\\dfrac{\\sqrt6-\\sqrt2}{4}}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Formule de Moivre et angles multiples",
+      "court": "Formule de Moivre et angles multiples",
+      "depart": "En élevant $e^{i\\theta}$ à la puissance $n$ avec les règles exponentielles, on obtient la \\textbf{formule de Moivre}, qui fait le pont entre puissances complexes et trigonométrie. Objectif : exprimer $\\cos(n\\theta)$ et $\\sin(n\\theta)$ en fonction de $\\cos\\theta$ et $\\sin\\theta$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Que donne la formule de Moivre",
+          "body": [
+            "Pour tout réel $\\theta$ et tout entier relatif $n$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{(\\cos\\theta+i\\sin\\theta)^n=\\cos(n\\theta)+i\\sin(n\\theta)}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Notons $P(n)$ la propriété $(\\cos\\theta+i\\sin\\theta)^n=\\cos(n\\theta)+i\\sin(n\\theta)$.",
+            "\\textbf{Initialisation :} pour $n=0$, les deux membres valent $1$.",
+            "\\textbf{Hérédité :} supposons $P(n)$ vraie pour un entier $n$. Alors, grâce aux formules d'addition :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "(\\cos\\theta+i\\sin\\theta)^{n+1}",
+                  "=",
+                  "(\\cos\\theta+i\\sin\\theta)^n(\\cos\\theta+i\\sin\\theta)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\left(\\cos(n\\theta)+i\\sin(n\\theta)\\right)(\\cos\\theta+i\\sin\\theta)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\cos(n\\theta)\\cos\\theta-\\sin(n\\theta)\\sin\\theta"
+                ],
+                [
+                  "",
+                  "",
+                  "",
+                  "\\quad+i\\left(\\sin(n\\theta)\\cos\\theta+\\cos(n\\theta)\\sin\\theta\\right)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\cos\\left((n+1)\\theta\\right)+i\\sin\\left((n+1)\\theta\\right)."
+                ]
+              ]
+            },
+            "La formule est donc vraie pour tout $n\\in\\mathbb{N}$.",
+            "\\textbf{Exposants négatifs :} soit $n=-m$ avec $m\\in\\mathbb{N}^*$. Le complexe $\\cos(m\\theta)+i\\sin(m\\theta)$ est de module $1$, donc son inverse est son conjugué :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "(\\cos\\theta+i\\sin\\theta)^{-m}",
+                  "=",
+                  "\\dfrac1{\\cos(m\\theta)+i\\sin(m\\theta)}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\cos(m\\theta)-i\\sin(m\\theta)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\cos(-m\\theta)+i\\sin(-m\\theta)."
+                ]
+              ]
+            },
+            "La formule est ainsi établie pour tout $n\\in\\mathbb{Z}$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(\\cos\\theta+i\\sin\\theta)^n=\\cos(n\\theta)+i\\sin(n\\theta)}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment exprimer $\\cos(n\\theta)$ avec $\\cos\\theta$",
+          "body": [
+            "On développe $(\\cos\\theta+i\\sin\\theta)^n$ par le binôme. On identifie les parties réelle et imaginaire, puis on remplace $\\sin^2\\theta$ par $1-\\cos^2\\theta$ lorsque l'on veut une expression uniquement en cosinus."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Établissons} les formules de $\\cos(3\\theta)$ et $\\sin(3\\theta)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Par Moivre :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(3\\theta)+i\\sin(3\\theta)",
+                      "=",
+                      "(\\cos\\theta+i\\sin\\theta)^{\\blank[g1]{3}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\cos^3\\theta+\\blank[g2]{3}i\\cos^2\\theta\\sin\\theta"
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\quad-3\\cos\\theta\\sin^2\\theta-i\\sin^3\\theta."
+                    ]
+                  ]
+                },
+                "En identifiant :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(3\\theta)",
+                      "=",
+                      "\\cos^3\\theta-3\\cos\\theta\\sin^2\\theta"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "4\\cos^3\\theta\\blank[g3]{-3\\cos\\theta},"
+                    ],
+                    [
+                      "",
+                      "\\sin(3\\theta)",
+                      "=",
+                      "3\\cos^2\\theta\\sin\\theta-\\sin^3\\theta"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "3\\sin\\theta\\blank[g4]{-4\\sin^3\\theta}."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\cos(3\\theta)=4\\cos^3\\theta-3\\cos\\theta,\\qquad \\sin(3\\theta)=3\\sin\\theta-4\\sin^3\\theta}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles identités faut-il connaître",
+          "body": [
+            "On retient notamment :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\cos(2\\theta)=\\cos^2\\theta-\\sin^2\\theta$.",
+                "$\\sin(2\\theta)=2\\sin\\theta\\cos\\theta$.",
+                "$\\cos(4\\theta)=8\\cos^4\\theta-8\\cos^2\\theta+1$.",
+                "$\\sin(4\\theta)=4\\cos^3\\theta\\sin\\theta-4\\cos\\theta\\sin^3\\theta$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Sens de la méthode :} Moivre développe les angles multiples en puissances. Elle ne sert pas à linéariser une puissance de sinus ou de cosinus."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Formules d'Euler et linéarisation",
+      "court": "Formules d'Euler et linéarisation",
+      "depart": "Moivre développe les angles multiples en puissances ; le chemin inverse, abaisser les puissances de $\\cos$ et de $\\sin$, passe par les \\textbf{formules d'Euler}, tirées de $e^{i\\theta}$ et $e^{-i\\theta}$. Objectif : linéariser $\\cos^n\\theta$ et $\\sin^n\\theta$, une étape utile pour les primitives et les intégrales.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Que donnent les formules d'Euler",
+          "body": [
+            "Pour tout réel $\\theta$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\cos\\theta=\\dfrac{e^{i\\theta}+e^{-i\\theta}}2\\qquad\\text{et}\\qquad \\sin\\theta=\\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Par définition, $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$. Le cosinus étant pair et le sinus impair :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "e^{-i\\theta}",
+                  "=",
+                  "\\cos(-\\theta)+i\\sin(-\\theta)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\cos\\theta-i\\sin\\theta."
+                ]
+              ]
+            },
+            "En ajoutant puis en soustrayant ces deux écritures, les parties imaginaires puis réelles se compensent :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "e^{i\\theta}+e^{-i\\theta}",
+                  "=",
+                  "2\\cos\\theta,"
+                ],
+                [
+                  "",
+                  "e^{i\\theta}-e^{-i\\theta}",
+                  "=",
+                  "2i\\sin\\theta."
+                ]
+              ]
+            },
+            "Comme $2\\neq0$ et $2i\\neq0$, on peut diviser :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\cos\\theta=\\dfrac{e^{i\\theta}+e^{-i\\theta}}2\\qquad\\text{et}\\qquad\\sin\\theta=\\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment linéariser une puissance trigonométrique",
+          "body": [
+            "On remplace le sinus ou le cosinus par son écriture d'Euler. On développe par le binôme, puis on regroupe les exponentielles conjuguées à l'aide de $e^{ik\\theta}+e^{-ik\\theta}=2\\cos(k\\theta)$ ou de leur différence."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Linéarisons} $\\cos^4\\theta$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On écrit :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos^4\\theta",
+                      "=",
+                      "\\dfrac{1}{\\blank[h1]{16}}(e^{i\\theta}+e^{-i\\theta})^4"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac1{16}\\left(e^{4i\\theta}+4e^{2i\\theta}+\\blank[h2]{6}+4e^{-2i\\theta}+e^{-4i\\theta}\\right)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac1{16}\\left(2\\cos4\\theta+\\blank[h3]{8}\\cos2\\theta+6\\right)."
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\cos^4\\theta=\\dfrac{1}{\\blank[h4]{8}}\\cos4\\theta+\\dfrac12\\cos2\\theta+\\dfrac38}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Linéarisons} $\\sin^5\\theta$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Comme $(2i)^{\\blank[h5]{5}}=32i$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sin^5\\theta",
+                      "=",
+                      "\\dfrac1{\\blank[h6]{32i}}(e^{i\\theta}-e^{-i\\theta})^5"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac1{32i}\\left[(e^{5i\\theta}-e^{-5i\\theta})\\blank[h7]{-5}(e^{3i\\theta}-e^{-3i\\theta})+10(e^{i\\theta}-e^{-i\\theta})\\right]"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac1{16}\\sin5\\theta-\\dfrac5{16}\\sin3\\theta+\\dfrac58\\sin\\theta."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\sin^5\\theta=\\dfrac1{16}\\sin5\\theta\\blank[h8]{-\\dfrac5{16}}\\sin3\\theta+\\dfrac58\\sin\\theta}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Contrôle utile :} après une linéarisation, on teste une valeur simple de l'angle. Pour une puissance de cosinus, $\\theta=0$ est particulièrement efficace ; pour une puissance impaire de sinus, on peut utiliser $\\theta=\\dfrac{\\pi}{2}$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "title": "Factorisation par l'angle moitié",
+      "court": "Factorisation par l'angle moitié",
+      "depart": "Les règles exponentielles simplifient les produits, mais pas les sommes comme $e^{i\\alpha}+e^{i\\beta}$. En factorisant par l'angle moitié, puis en appliquant les formules d'Euler de la section précédente, on ramène une telle somme à un produit. Objectif : lire directement le module et un argument de $1+e^{i\\theta}$ ou de $e^{i\\alpha}\\pm e^{i\\beta}$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment factoriser $e^{i\\alpha}+e^{i\\beta}$",
+          "body": [
+            "Pour tous réels $\\alpha$ et $\\beta$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{e^{i\\alpha}+e^{i\\beta}=2\\cos\\left(\\dfrac{\\alpha-\\beta}{2}\\right)e^{i(\\alpha+\\beta)/2}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Posons $p=\\dfrac{\\alpha+\\beta}{2}$ et $q=\\dfrac{\\alpha-\\beta}{2}$. On vérifie que $p+q=\\alpha$ et $p-q=\\beta$. On met alors $e^{ip}$ en facteur :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "e^{i\\alpha}+e^{i\\beta}",
+                  "=",
+                  "e^{i(p+q)}+e^{i(p-q)}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "e^{ip}\\left(e^{iq}+e^{-iq}\\right)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "2\\cos(q)\\,e^{ip},"
+                ]
+              ]
+            },
+            "la dernière égalité étant la formule d'Euler $e^{iq}+e^{-iq}=2\\cos q$. En revenant à $\\alpha$ et $\\beta$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{e^{i\\alpha}+e^{i\\beta}=2\\cos\\left(\\dfrac{\\alpha-\\beta}{2}\\right)e^{i(\\alpha+\\beta)/2}}$"
+            },
+            "Le même calcul avec une différence et $e^{iq}-e^{-iq}=2i\\sin q$ donne $e^{i\\alpha}-e^{i\\beta}=2i\\sin\\left(\\dfrac{\\alpha-\\beta}{2}\\right)e^{i(\\alpha+\\beta)/2}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quels cas faut-il mémoriser",
+          "body": [
+            "On obtient :",
+            {
+              "t": "ul",
+              "items": [
+                "$1+e^{i\\theta}=2\\cos\\left(\\dfrac{\\theta}{2}\\right)e^{i\\theta/2}$.",
+                "$1-e^{i\\theta}=-2i\\sin\\left(\\dfrac{\\theta}{2}\\right)e^{i\\theta/2}=2\\sin\\left(\\dfrac{\\theta}{2}\\right)e^{i(\\theta/2-\\pi/2)}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment lire le module après factorisation",
+          "body": [
+            "On vérifie le signe du facteur réel placé devant l'exponentielle. S'il est positif, il constitue le module. S'il est négatif, on prend sa valeur absolue et on ajoute $\\pi$ à l'argument."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $u=3e^{i\\pi/5}$ et $v=3e^{i\\pi/7}$. \\textbf{Déterminons} le \\mot{module}{module} et un \\mot{argument}{argument} de $u+v$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On factorise :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u+v",
+                      "=",
+                      "3\\left(e^{i\\pi/5}+e^{i\\pi/7}\\right)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[i1]{6}\\cos\\left(\\dfrac{\\pi/5-\\pi/7}{2}\\right)e^{i(\\pi/5+\\pi/7)/2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "6\\cos\\left(\\dfrac{\\pi}{35}\\right)e^{i\\blank[i2]{6}\\pi/35}."
+                    ]
+                  ]
+                },
+                "Comme $\\dfrac{\\pi}{35}\\in\\left]\\blank[i3]{0}\\,;\\dfrac{\\pi}{2}\\right[$, le facteur réel est positif. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{|u+v|=\\blank[i4]{6\\cos\\dfrac{\\pi}{35}}\\qquad\\text{et}\\qquad \\arg(u+v)\\equiv\\dfrac{6\\pi}{35}\\ [2\\pi]}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Signe du facteur :} le nombre $2\\cos\\left(\\dfrac{\\alpha-\\beta}{2}\\right)$ n'est pas toujours positif. Le considérer automatiquement comme un module peut produire un argument faux."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "title": "Racines carrées d'un complexe",
+      "court": "Racines carrées d'un complexe",
+      "depart": "Pour résoudre les équations du second degré dans $\\mathbb{C}$, il faut une racine carrée du discriminant, même lorsqu'il n'est pas réel. On l'obtient avec les outils déjà acquis : la forme exponentielle, ou l'identification algébrique complétée par le module. Objectif : déterminer les deux racines carrées opposées de tout complexe non nul.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Qu'appelle-t-on racine carrée d'un complexe",
+          "body": [
+            "Une \\textbf{racine carrée} d'un complexe $\\Delta$ est un complexe $\\delta$ vérifiant :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\delta^2=\\Delta.$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Combien existe-t-il de racines carrées",
+          "body": [
+            "Tout complexe non nul admet exactement deux racines carrées, opposées l'une de l'autre.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/racines-equations.png",
+              "alt": "Deux racines carrées opposées et leur utilisation dans une équation du second degré complexe",
+              "width": "46%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Soit $\\Delta\\neq0$, écrit sous forme exponentielle $\\Delta=re^{i\\theta}$ avec $r>0$. Posons $\\delta_0=\\sqrt r\\,e^{i\\theta/2}$. Alors :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\delta_0^2",
+                  "=",
+                  "\\left(\\sqrt r\\right)^2e^{i\\theta}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "re^{i\\theta}=\\Delta,"
+                ]
+              ]
+            },
+            "ce qui prouve qu'il existe au moins une racine carrée.",
+            "Soit maintenant $\\delta$ un complexe quelconque. En utilisant l'identité $A^2-B^2=(A-B)(A+B)$ :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\delta^2=\\Delta",
+                  "\\iff",
+                  "\\delta^2-\\delta_0^2=0"
+                ],
+                [
+                  "",
+                  "",
+                  "\\iff",
+                  "(\\delta-\\delta_0)(\\delta+\\delta_0)=0"
+                ],
+                [
+                  "",
+                  "",
+                  "\\iff",
+                  "\\delta=\\delta_0\\ \\text{ou}\\ \\delta=-\\delta_0,"
+                ]
+              ]
+            },
+            "car un produit de complexes est nul si et seulement si l'un de ses facteurs est nul. Enfin $\\delta_0\\neq0$, donc $\\delta_0\\neq-\\delta_0$ : les deux solutions sont bien distinctes. Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\Delta\\neq0\\ \\text{admet exactement deux racines carrées, }\\delta_0\\ \\text{et}\\ -\\delta_0}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment choisir la méthode selon $\\Delta$",
+          "body": [
+            "Si $\\Delta$ est réel, on utilise les racines réelles ou imaginaires pures. Si $\\Delta=re^{i\\theta}$, les racines sont $\\pm\\sqrt r\\,e^{i\\theta/2}$. Si $\\Delta=\\alpha+i\\beta$, on pose $\\delta=x+iy$ et on combine $x^2-y^2=\\alpha$, $x^2+y^2=|\\Delta|$ et $2xy=\\beta$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons} les racines carrées de $\\Delta=-3+4i$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $\\delta=x+iy$. Comme $|\\Delta|=\\blank[j1]{5}$, on obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2-y^2",
+                      "=",
+                      "-3,"
+                    ],
+                    [
+                      "",
+                      "x^2+y^2",
+                      "=",
+                      "5,"
+                    ],
+                    [
+                      "",
+                      "2xy",
+                      "=",
+                      "\\blank[j2]{4}."
+                    ]
+                  ]
+                },
+                "En additionnant les deux premières relations : $2x^2=2$, donc $x=\\blank[j3]{\\pm1}$. En les soustrayant : $2y^2=8$, donc $y=\\blank[j4]{\\pm2}$. Puis $xy=2>0$, donc $x$ et $y$ ont le même signe. Les racines sont :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\delta_1=\\blank[j5]{1+2i}\\qquad\\text{et}\\qquad \\delta_2=-1-2i}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment repérer un carré complexe évident",
+          "body": [
+            "Avant de résoudre le système, on cherche une identité de la forme $(a+ib)^2=a^2-b^2+2abi$. Si les parties réelle et imaginaire s'ajustent immédiatement, les deux racines sont obtenues sans calcul supplémentaire."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons rapidement} les racines carrées de $-8+6i$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On remarque :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(1+3i)^{\\blank[j6]{2}}",
+                      "=",
+                      "1+6i+9i^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[j7]{-8+6i}."
+                    ]
+                  ]
+                },
+                "Les deux racines carrées sont opposées. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\delta=\\pm(\\blank[j8]{1+3i})}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Notation :} on n'écrit pas $\\sqrt{\\Delta}$ pour un complexe quelconque, car aucune des deux racines n'est privilégiée. Le symbole radical désigne une racine positive uniquement pour un réel positif."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "title": "Équations du second degré dans $\\mathbb{C}$",
+      "court": "Équations du second degré dans $C$",
+      "depart": "Grâce aux racines carrées de la section précédente, la méthode du discriminant s'étend à $\\mathbb{C}$ : toute équation du second degré, même à coefficients complexes, admet des solutions. Objectif : résoudre $az^2+bz+c=0$, reconnaître quand les racines sont conjuguées et exploiter leur somme et leur produit.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment résoudre $az^2+bz+c=0$",
+          "body": [
+            "Soit $a\\neq0$ et $\\Delta=b^2-4ac$. Si $\\Delta=0$, l'équation admet la racine double $z_0=-\\dfrac{b}{2a}$. Si $\\Delta\\neq0$ et si $\\delta^2=\\Delta$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z_1=\\dfrac{-b+\\delta}{2a}\\qquad\\text{et}\\qquad z_2=\\dfrac{-b-\\delta}{2a}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Comme $a\\neq0$, on factorise par $a$ puis on complète le carré :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "az^2+bz+c",
+                  "=",
+                  "a\\left(z^2+\\dfrac ba z+\\dfrac ca\\right)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "a\\left[\\left(z+\\dfrac b{2a}\\right)^2-\\dfrac{b^2}{4a^2}+\\dfrac ca\\right]"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "a\\left[\\left(z+\\dfrac b{2a}\\right)^2-\\dfrac{\\Delta}{4a^2}\\right]."
+                ]
+              ]
+            },
+            "Si $\\Delta=0$, l'équation équivaut à $\\left(z+\\dfrac b{2a}\\right)^2=0$, d'où l'unique racine, dite double, $z_0=-\\dfrac b{2a}$.",
+            "Si $\\Delta\\neq0$, tout complexe non nul admet des racines carrées : soit $\\delta$ telle que $\\delta^2=\\Delta$. Alors $\\dfrac{\\Delta}{4a^2}=\\left(\\dfrac{\\delta}{2a}\\right)^2$ et l'identité $A^2-B^2=(A-B)(A+B)$ donne :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "az^2+bz+c",
+                  "=",
+                  "a\\left(z+\\dfrac{b-\\delta}{2a}\\right)\\left(z+\\dfrac{b+\\delta}{2a}\\right)."
+                ]
+              ]
+            },
+            "Un produit de complexes est nul si et seulement si l'un des facteurs est nul, et $a\\neq0$. Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{z_1=\\dfrac{-b+\\delta}{2a}\\qquad\\text{et}\\qquad z_2=\\dfrac{-b-\\delta}{2a}}$"
+            },
+            "Si de plus $a$, $b$, $c$ sont réels avec $\\Delta<0$, on peut choisir $\\delta=i\\sqrt{-\\Delta}$, et les deux racines obtenues sont conjuguées."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand les racines sont-elles conjuguées",
+          "body": [
+            "Si les coefficients $a$, $b$ et $c$ sont réels et si $\\Delta<0$, les racines sont conjuguées :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle z_1=\\dfrac{-b+i\\sqrt{-\\Delta}}{2a},\\qquad z_2=\\overline{z_1}.$"
+            },
+            "Cette propriété n'est plus automatique dès qu'un coefficient est complexe."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que valent la somme et le produit des racines",
+          "body": [
+            "Si $z_1$ et $z_2$ sont les racines de $az^2+bz+c=0$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z_1+z_2=-\\dfrac ba\\qquad\\text{et}\\qquad z_1z_2=\\dfrac ca}$"
+            },
+            "Réciproquement, deux complexes de somme $S$ et de produit $P$ sont racines de $x^2-Sx+P=0$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Soit $\\delta$ une racine carrée de $\\Delta$, et $z_1=\\dfrac{-b+\\delta}{2a}$, $z_2=\\dfrac{-b-\\delta}{2a}$. En ajoutant, les termes en $\\delta$ se compensent :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "z_1+z_2",
+                  "=",
+                  "\\dfrac{(-b+\\delta)+(-b-\\delta)}{2a}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\dfrac{-2b}{2a}=-\\dfrac ba."
+                ]
+              ]
+            },
+            "En multipliant, on reconnaît une différence de deux carrés :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "z_1z_2",
+                  "=",
+                  "\\dfrac{(-b+\\delta)(-b-\\delta)}{4a^2}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\dfrac{b^2-\\delta^2}{4a^2}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\dfrac{b^2-(b^2-4ac)}{4a^2}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\dfrac{4ac}{4a^2}=\\dfrac ca."
+                ]
+              ]
+            },
+            "Le calcul reste valable si $\\Delta=0$, avec $\\delta=0$ et $z_1=z_2$. Donc :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{z_1+z_2=-\\dfrac ba\\qquad\\text{et}\\qquad z_1z_2=\\dfrac ca}$"
+            },
+            "Réciproquement, si deux complexes vérifient $z_1+z_2=S$ et $z_1z_2=P$, alors $(x-z_1)(x-z_2)=x^2-Sx+P$ : ils sont bien les racines de $x^2-Sx+P=0$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment traiter des coefficients complexes",
+          "body": [
+            "On calcule le discriminant sans supposer qu'il est réel. On cherche ensuite une racine carrée du discriminant par la méthode algébrique, puis on applique les formules et on simplifie chaque quotient à l'aide d'un conjugué."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $(1+i)z^2-(1+7i)z+14+12i=0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le discriminant vaut :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "(1+7i)^2-\\blank[k1]{4}(1+i)(14+12i)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-56-90i."
+                    ]
+                  ]
+                },
+                "Son module vaut $\\blank[k2]{106}$. Pour $\\delta=x+iy$, le système donne :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2-y^2",
+                      "=",
+                      "-56,"
+                    ],
+                    [
+                      "",
+                      "x^2+y^2",
+                      "=",
+                      "106,"
+                    ],
+                    [
+                      "",
+                      "2xy",
+                      "=",
+                      "-90."
+                    ]
+                  ]
+                },
+                "On obtient $x=\\pm5$, $y=\\blank[k3]{\\pm9}$ avec des signes contraires. Prenons $\\delta=5-9i$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z_1",
+                      "=",
+                      "\\dfrac{1+7i+5-9i}{2(1+i)}=\\blank[k4]{1-2i},"
+                    ],
+                    [
+                      "",
+                      "z_2",
+                      "=",
+                      "\\dfrac{1+7i-5+9i}{2(1+i)}=3+5i."
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\{1-2i\\,;\\blank[k5]{3+5i}\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Conjugaison des racines :} deux racines complexes ne sont conjuguées que lorsque les coefficients de l'équation sont réels. Cette conclusion est fausse pour une équation à coefficients complexes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l",
+      "title": "Équations polynomiales de degré supérieur",
+      "court": "Équations polynomiales de degré supérieur",
+      "depart": "Une équation de degré trois se ramène au second degré de la section précédente dès qu'une première racine est connue. Objectif : trouver cette racine, souvent imaginaire pure, en identifiant parties réelle et imaginaire, puis factoriser le polynôme.",
+      "blocks": [
+        {
+          "type": "cadre",
+          "title": "Comment chercher une racine imaginaire pure",
+          "body": [
+            "On pose $z_0=i\\lambda$ avec $\\lambda\\in\\mathbb{R}$. Après substitution dans le polynôme, on sépare les parties réelle et imaginaire. Une valeur de $\\lambda$ convient seulement si elle annule les deux équations obtenues."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $z^3+(-8+i)z^2+(17-8i)z+17i=0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $z_0=i\\lambda$. Après développement, on obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "8\\lambda(\\lambda+1)",
+                      "=",
+                      "0,"
+                    ],
+                    [
+                      "",
+                      "-\\lambda^3-\\lambda^2+17\\lambda+17",
+                      "=",
+                      "0."
+                    ]
+                  ]
+                },
+                "La première relation donne $\\lambda=0$ ou $\\lambda=\\blank[l1]{-1}$. Seule $\\lambda=-1$ vérifie la seconde, donc $z_0=\\blank[l2]{-i}$. On factorise :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "P(z)=(z+i)\\blank[l3]{(z^2-8z+17)}."
+                    ]
+                  ]
+                },
+                "Le discriminant du second facteur vaut $\\blank[l4]{-4}=(2i)^2$, d'où :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "4+i\\qquad\\text{ou}\\qquad z=4-i."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\{-i\\,;\\blank[l5]{4+i}\\,;4-i\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment factoriser après une première racine",
+          "body": [
+            "Si $z_0$ est une racine de $P$, alors $P(z)$ est divisible par $z-z_0$. On détermine le facteur restant par identification des coefficients ou par division euclidienne, puis on résout l'équation de degré inférieur."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Test complet :} dans la recherche d'une racine imaginaire pure, satisfaire seulement l'équation réelle ou seulement l'équation imaginaire ne suffit pas. La même valeur doit satisfaire simultanément les deux."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m",
+      "title": "Racines $n$-ièmes de l'unité",
+      "court": "Racines $n$-ièmes de l'unité",
+      "depart": "Après les degrés deux et trois, on résout $u^n=1$ pour tout entier $n\\geq2$. La forme exponentielle et la règle des arguments donnent les $n$ solutions, sommets d'un polygone régulier inscrit dans le cercle unité. Objectif : écrire ces racines, utiliser leur somme nulle et le nombre $j$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une racine $n$-ième de l'unité",
+          "body": [
+            "Une racine $n$-ième de l'unité est un complexe $u$ vérifiant :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle u^n=1.$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les solutions de $u^n=1$",
+          "body": [
+            "L'équation $u^n=1$ admet exactement $n$ solutions :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{u_k=e^{2ik\\pi/n},\\qquad k\\in\\{0,1,\\ldots,n-1\\}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle géométrie forment les racines de l'unité",
+          "body": [
+            "Leurs images sont les sommets d'un polygone régulier à $n$ côtés inscrit dans le cercle unité. Pour $n\\geq2$, leur somme est nulle.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/racines-niemes.png",
+              "alt": "Racines n-ièmes régulièrement réparties sur un cercle et formant un polygone régulier",
+              "width": "46%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Soit $u$ tel que $u^n=1$. En passant au module, $|u|^n=1$ ; comme $|u|$ est un réel positif, on obtient $|u|=1$, donc $u$ s'écrit $u=e^{i\\theta}$. L'équation devient alors :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "e^{in\\theta}",
+                  "=",
+                  "1,"
+                ],
+                [
+                  "",
+                  "n\\theta",
+                  "",
+                  "\\equiv0\\ [2\\pi],"
+                ],
+                [
+                  "",
+                  "\\theta",
+                  "=",
+                  "\\dfrac{2k\\pi}{n},\\quad k\\in\\mathbb{Z}."
+                ]
+              ]
+            },
+            "Les entiers $k\\in\\{0,1,\\ldots,n-1\\}$ donnent des arguments deux à deux distincts dans $[0\\,;2\\pi[$, donc $n$ solutions distinctes ; tout autre entier $k$ redonne l'une d'elles, car les arguments se répètent modulo $2\\pi$.",
+            "\\textbf{Somme nulle.} Supposons $n\\geq2$ et posons $\\omega=e^{2i\\pi/n}$, de sorte que $u_k=\\omega^k$, avec $\\omega\\neq1$ et $\\omega^n=1$. La somme géométrique donne :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\sum_{k=0}^{n-1}u_k",
+                  "=",
+                  "\\sum_{k=0}^{n-1}\\omega^k"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\dfrac{\\omega^n-1}{\\omega-1}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "0."
+                ]
+              ]
+            },
+            "Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\left\\{u\\in\\mathbb{C}:u^n=1\\right\\}=\\left\\{e^{2ik\\pi/n},\\ 0\\leq k\\leq n-1\\right\\}\\quad\\text{et}\\quad\\sum_{k=0}^{n-1}e^{2ik\\pi/n}=0}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Décrivons} les racines cubiques de l'unité et le nombre $j$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les trois racines sont :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u_0",
+                      "=",
+                      "1,"
+                    ],
+                    [
+                      "",
+                      "u_1",
+                      "=",
+                      "e^{2i\\pi/\\blank[m1]{3}}=j=-\\dfrac12+i\\dfrac{\\sqrt3}{2},"
+                    ],
+                    [
+                      "",
+                      "u_2",
+                      "=",
+                      "e^{4i\\pi/3}=\\blank[m2]{j^2}."
+                    ]
+                  ]
+                },
+                "Elles vérifient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "j^3",
+                      "=",
+                      "1,"
+                    ],
+                    [
+                      "",
+                      "1+j+\\blank[m3]{j^2}",
+                      "=",
+                      "0,"
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\overline j=\\blank[m4]{j^2}=\\dfrac1j."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\{u\\in\\mathbb{C}:u^3=1\\}=\\{1,j,j^2\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Indices :} les valeurs $k=0,\\ldots,n-1$ donnent une fois chacune les $n$ racines. Continuer avec d'autres entiers ne produit pas de nouvelles solutions, car les arguments se répètent modulo $2\\pi$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n",
+      "title": "Racines $n$-ièmes d'un complexe non nul",
+      "court": "Racines $n$-ièmes d'un complexe non nul",
+      "depart": "Les racines de l'unité de la section précédente se généralisent : pour résoudre $z^n=a$, on partage à la fois le module et l'argument de $a$. Objectif : écrire les $n$ solutions de $z^n=a$ et traiter les équations mêlant $z$ et $\\overline z$, d'abord par les modules, puis par les arguments.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment résoudre $z^n=re^{i\\theta}$",
+          "body": [
+            "Si $a=re^{i\\theta}$ avec $r>0$, alors $z^n=a$ admet exactement $n$ solutions :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{z_k=\\sqrt[n]{r}\\,e^{i(\\theta+2k\\pi)/n},\\qquad k=0,\\ldots,n-1}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment rédiger la recherche des racines",
+          "body": [
+            "On écrit le second membre sous forme exponentielle. On pose $z=\\rho e^{i\\alpha}$, puis on identifie les modules et les arguments. On obtient $\\rho=\\sqrt[n]r$ et $\\alpha=\\dfrac{\\theta+2k\\pi}{n}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons sous forme générale} $z^n=re^{i\\theta}$ avec $r>0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $z=\\rho e^{i\\alpha}$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z^n",
+                      "=",
+                      "\\rho^ne^{in\\alpha}=re^{i\\theta}."
+                    ]
+                  ]
+                },
+                "L'égalité des modules donne $\\rho^n=r$, donc $\\rho=\\blank[n1]{\\sqrt[n]r}$. L'égalité des arguments donne :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\blank[n2]{n}\\alpha",
+                      "\\equiv",
+                      "\\theta\\ [2\\pi],"
+                    ],
+                    [
+                      "",
+                      "\\alpha",
+                      "=",
+                      "\\dfrac{\\theta+\\blank[n3]{2k\\pi}}{n}."
+                    ]
+                  ]
+                },
+                "Les valeurs distinctes correspondent à $k=0,\\ldots,n-1$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{z_k=\\sqrt[n]{\\blank[n4]{r}}\\,e^{i(\\theta+2k\\pi)/n}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment traiter une équation mêlant $z$ et $\\overline z$",
+          "body": [
+            "On commence par étudier les modules. Si l'on obtient $|z|=1$, on remplace $\\overline z$ par $\\dfrac1z$. L'équation se transforme alors en une équation de racines de l'unité."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $z^6=\\overline z$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le nombre $z=0$ est solution. Supposons maintenant $z\\neq0$. En prenant les modules :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "|z|^6",
+                      "=",
+                      "|z|,"
+                    ],
+                    [
+                      "",
+                      "|z|^{\\blank[n5]{5}}",
+                      "=",
+                      "1,"
+                    ],
+                    [
+                      "",
+                      "|z|",
+                      "=",
+                      "1."
+                    ]
+                  ]
+                },
+                "Ainsi $\\overline z=\\blank[n6]{\\dfrac1z}$, et l'équation devient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z^6",
+                      "=",
+                      "\\dfrac1z,"
+                    ],
+                    [
+                      "",
+                      "z^{\\blank[n7]{7}}",
+                      "=",
+                      "1."
+                    ]
+                  ]
+                },
+                "Les solutions non nulles sont les racines septièmes de l'unité. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\{0\\}\\cup\\left\\{e^{2ik\\pi/\\blank[n8]{7}}:k=0,\\ldots,6\\right\\}}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "o",
+      "title": "Sommes construites avec les racines septièmes",
+      "court": "Sommes construites avec les racines septièmes",
+      "depart": "Cette section réunit trois outils déjà vus : les racines de l'unité, le conjugué et les relations entre somme et produit des racines d'une équation du second degré. Objectif : calculer des sommes comme $z+z^2+z^4$ sans trigonométrie, en les reconnaissant comme racines d'une équation du second degré.",
+      "blocks": [
+        {
+          "type": "cadre",
+          "title": "Comment regrouper des racines de l'unité",
+          "body": [
+            "On utilise $|z|=1$ pour écrire $\\overline z=\\dfrac1z$, puis la relation $z^n=1$ pour réduire les exposants. On calcule ensuite la somme et le produit des groupes afin de les identifier comme racines d'une équation quadratique."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $z=e^{2i\\pi/7}$. \\mot{poser}{On pose} $S=z+z^2+z^4$ et $T=z^3+z^5+z^6$. \\textbf{Déterminons} $S$ et $T$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Comme $|z|=1$ et $z^7=1$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overline S",
+                      "=",
+                      "z^6+z^5+z^3=\\blank[o1]{T}."
+                    ]
+                  ]
+                },
+                "De plus :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "S+T",
+                      "=",
+                      "z+z^2+\\cdots+z^6"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[o2]{-1}."
+                    ]
+                  ]
+                },
+                "En développant le produit et en réduisant les exposants modulo $\\blank[o3]{7}$, on obtient $ST=\\blank[o4]{2}$. Ainsi $S$ et $T$ sont les racines de :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2+x+2",
+                      "=",
+                      "0."
+                    ]
+                  ]
+                },
+                "Son discriminant vaut $\\blank[o5]{-7}$. Comme $\\operatorname{Im}(S)>0$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\dfrac{-1+i\\sqrt7}{2}\\qquad\\text{et}\\qquad T=\\dfrac{-1-i\\sqrt7}{2}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Le calcul repose sur une idée de symétrie : deux sommes conjuguées peuvent être déterminées par leur somme et leur produit, sans évaluer séparément les sinus et les cosinus."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p",
+      "title": "Affixes, distances et angles orientés",
+      "court": "Affixes, distances et angles orientés",
+      "depart": "Le point image et l'affixe, introduits dès la section A, deviennent ici un véritable dictionnaire : vecteurs, milieux et barycentres par les affixes, distances par le module, angles orientés par l'argument d'un quotient. Objectif : traduire chaque donnée géométrique en calcul complexe et lire longueur et angle dans un même quotient.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Qu'appelle-t-on affixe d'un point ou d'un vecteur",
+          "body": [
+            "Rappel de la section A : au complexe $z=a+ib$ correspond le point $M(a\\,;b)$, appelé \\textbf{image} de $z$, et $z$ est l'\\textbf{affixe} de $M$. Le même complexe est l'affixe du vecteur $\\overrightarrow{OM}$, de coordonnées $(a\\,;b)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer les affixes usuelles",
+          "body": [
+            "Dans le plan complexe :",
+            {
+              "t": "ul",
+              "items": [
+                "$z_{\\overrightarrow{AB}}=z_B-z_A$.",
+                "Si $I$ est le milieu de $[AB]$, alors $z_I=\\dfrac{z_A+z_B}{2}$.",
+                "Si $G$ est le barycentre des points pondérés $(A_k,\\alpha_k)$, alors $z_G=\\dfrac{\\sum\\alpha_kz_k}{\\sum\\alpha_k}$.",
+                "L'affixe d'une somme de vecteurs est la somme de leurs affixes."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quel est le dictionnaire entre complexes et géométrie",
+          "body": [
+            "Pour des points distincts :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{AB=|z_B-z_A|}$"
+            },
+            "et",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\left(\\overrightarrow{AB},\\overrightarrow{AC}\\right)\\equiv\\arg\\left(\\dfrac{z_C-z_A}{z_B-z_A}\\right)\\ [2\\pi]}$"
+            },
+            "Le module d'un quotient donne un rapport de longueurs, tandis que son argument donne un angle.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/geometrie-complexe.png",
+              "alt": "Quotient complexe donnant un rapport de longueurs, un angle, l'alignement et l'orthogonalité",
+              "width": "46%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment lire deux informations dans un quotient",
+          "body": [
+            "On construit le quotient des affixes des deux vecteurs concernés. Son module fournit le rapport de leurs longueurs et son argument fournit l'angle orienté entre les deux vecteurs."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A(3+5i)$, $B(3-5i)$ et $C(7+3i)$. \\textbf{Déterminons} la nature de l'angle en $C$ et le rapport $\\dfrac{CB}{CA}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Formons :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "w",
+                      "=",
+                      "\\dfrac{z_B-z_C}{z_A-z_C}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{-4-8i}{-4+2i}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{(-4-8i)(-4-2i)}{\\blank[p1]{20}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[p2]{2i}."
+                    ]
+                  ]
+                },
+                "Son module vaut $\\blank[p3]{2}$, donc $\\dfrac{CB}{CA}=2$. Son argument vaut $\\dfrac{\\pi}{\\blank[p4]{2}}$ modulo $2\\pi$, donc $\\overrightarrow{CA}$ et $\\overrightarrow{CB}$ sont perpendiculaires. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{ABC\\ \\text{est rectangle en }C\\qquad\\text{et}\\qquad CB=\\blank[p5]{2}\\,CA}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q",
+      "title": "Traduction complexe des configurations géométriques",
+      "court": "Traduction complexe des configurations…",
+      "depart": "Avec le dictionnaire de la section précédente, la nature du quotient $\\dfrac{z_C-z_A}{z_B-z_A}$ suffit à reconnaître une figure. Objectif : prouver un alignement, une orthogonalité, un triangle isocèle, rectangle ou équilatéral, et identifier cercles et médiatrices par des égalités de modules.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment traduire les configurations usuelles",
+          "body": [
+            "Pour des points distincts :",
+            {
+              "t": "ul",
+              "items": [
+                "$A$, $B$, $C$ sont alignés si $\\dfrac{z_C-z_A}{z_B-z_A}\\in\\mathbb{R}$.",
+                "$(AB)\\perp(AC)$ si $\\dfrac{z_C-z_A}{z_B-z_A}\\in i\\mathbb{R}^*$.",
+                "$ABC$ est rectangle et isocèle en $A$ si ce quotient vaut $\\pm i$.",
+                "$ABC$ est équilatéral si ce quotient vaut $e^{\\pm i\\pi/3}$, ou si les trois côtés ont même longueur.",
+                "$M$ appartient au cercle de centre $\\Omega(\\omega)$ et de rayon $R$ si $|z-\\omega|=R$.",
+                "$M$ appartient à la médiatrice de $[AB]$ si $|z-z_A|=|z-z_B|$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Soient $A$, $B$, $C$ d'affixes $z_A$, $z_B$, $z_C$, avec $B\\neq A$ et $C\\neq A$. Posons :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "Z",
+                  "=",
+                  "\\dfrac{z_C-z_A}{z_B-z_A}."
+                ]
+              ]
+            },
+            "Le numérateur et le dénominateur sont non nuls, donc $Z\\neq0$ et $Z$ possède un argument. La règle de l'argument d'un quotient et la lecture géométrique des affixes de vecteurs donnent :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\arg Z",
+                  "\\equiv",
+                  "\\arg(z_C-z_A)-\\arg(z_B-z_A)"
+                ],
+                [
+                  "",
+                  "",
+                  "\\equiv",
+                  "\\left(\\overrightarrow{AB},\\overrightarrow{AC}\\right)\\ [2\\pi]."
+                ]
+              ]
+            },
+            "Les points $A$, $B$, $C$ sont alignés si et seulement si cet angle vaut $0$ ou $\\pi$, c'est-à-dire $\\arg Z\\equiv0\\ [\\pi]$, ce qui caractérise exactement les réels non nuls. De même, $(AB)\\perp(AC)$ si et seulement si l'angle vaut $\\dfrac{\\pi}{2}$ ou $-\\dfrac{\\pi}{2}$, c'est-à-dire $\\arg Z\\equiv\\dfrac{\\pi}{2}\\ [\\pi]$, ce qui caractérise les imaginaires purs non nuls. Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{A,\\,B,\\,C\\ \\text{alignés}\\iff Z\\in\\mathbb{R}\\qquad\\text{et}\\qquad(AB)\\perp(AC)\\iff Z\\in i\\mathbb{R}^*}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A(2)$, $B(1+i\\sqrt3)$ et $C(3+i\\sqrt3)$. \\textbf{Montrons} que le triangle $ABC$ est \\mot{equilateral}{équilatéral}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On calcule les longueurs :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "AB",
+                      "=",
+                      "|z_B-z_A|=|-1+i\\sqrt3|=\\blank[q1]{2},"
+                    ],
+                    [
+                      "",
+                      "AC",
+                      "=",
+                      "|z_C-z_A|=\\blank[q2]{|1+i\\sqrt3|}=2,"
+                    ],
+                    [
+                      "",
+                      "BC",
+                      "=",
+                      "|z_C-z_B|=\\blank[q3]{|2|}=2."
+                    ]
+                  ]
+                },
+                "Les trois côtés ont la même longueur. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{ABC\\ \\text{est équilatéral}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment reconnaître un cercle ou une médiatrice",
+          "body": [
+            "On cherche à écrire la condition sous la forme d'une distance. Une égalité $|z-\\omega|=R$ décrit un cercle, tandis qu'une égalité $|z-a|=|z-b|$ décrit l'ensemble des points équidistants de deux points, donc une médiatrice."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Interprétons géométriquement} les conditions $|z-\\omega|=R$ et $|z-a|=|z-b|$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le module $\\blank[q4]{|z-\\omega|}$ représente la distance entre $M(z)$ et $\\Omega(\\omega)$. La première condition impose donc une distance constante $\\blank[q5]{R}$. De même, $|z-a|$ et $|z-b|$ sont les distances de $M$ aux points $A(a)$ et $B(\\blank[q6]{b})$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{|z-\\omega|=R\\ \\text{décrit un cercle, et}\\ |z-a|=|z-b|\\ \\text{décrit la médiatrice de }\\blank[q7]{[AB]}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Dénominateur :} un quotient de vecteurs exige que le vecteur placé au dénominateur soit non nul. Les points correspondants doivent donc être distincts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r",
+      "title": "Cocyclicité et argument d'un produit",
+      "court": "Cocyclicité et argument d'un produit",
+      "depart": "Après les triangles de la section précédente, on passe à quatre points : ils sont sur un même cercle lorsque deux angles inscrits sont égaux, et l'argument traduit cette égalité en une condition de réalité. Objectif : utiliser le critère de cocyclicité, en particulier avec des complexes de module $1$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Quel critère caractérise quatre points cocycliques",
+          "body": [
+            "Quatre points distincts $A(a)$, $B(b)$, $C(c)$ et $D(d)$ sont cocycliques ou alignés si et seulement si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\left(\\dfrac{c-a}{b-a}\\right)\\left(\\dfrac{b-d}{c-d}\\right)\\in\\mathbb{R}^*}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment exploiter des complexes de module $1$",
+          "body": [
+            "On remplace les conjugués par les inverses, puis on transforme l'expression afin de montrer qu'elle est égale à son conjugué. La réalité obtenue se traduit ensuite par une congruence d'arguments."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $a$, $b$, $c$ de \\mot{module}{module} $1$, avec $a\\neq c$ et $b\\neq c$. \\textbf{Montrons} que $\\left(\\dfrac{c-b}{c-a}\\right)^2\\dfrac ab$ est réel, puis déterminons une relation d'arguments."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle w=\\left(\\dfrac{c-b}{c-a}\\right)^2\\dfrac ab.$"
+                },
+                "Comme $|a|=|b|=|c|=1$, on a $\\overline a=\\blank[r1]{\\dfrac1a}$, $\\overline b=\\dfrac1b$ et $\\overline c=\\dfrac1c$. On obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overline{\\left(\\dfrac{c-b}{c-a}\\right)}",
+                      "=",
+                      "\\dfrac{1/c-1/b}{1/c-1/a}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\blank[r2]{a}}{b}\\,\\dfrac{c-b}{c-a}."
+                    ]
+                  ]
+                },
+                "Par conséquent $\\overline w=w$, donc $w\\in\\blank[r3]{\\mathbb{R}^*}$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2\\arg\\left(\\dfrac{c-b}{c-a}\\right)+\\arg\\left(\\dfrac ab\\right)",
+                      "\\equiv",
+                      "\\blank[r4]{0}\\ [\\pi]."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\arg\\left(\\dfrac{c-b}{c-a}\\right)\\equiv\\dfrac12\\arg\\left(\\dfrac ba\\right)\\ \\left[\\dfrac{\\pi}{2}\\right]}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Signe du réel :} le critère de cocyclicité demande un réel non nul, pas nécessairement positif. Un produit négatif correspond aussi à des points cocycliques, avec des angles inscrits supplémentaires."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s",
+      "title": "Translations, homothéties et rotations",
+      "court": "Translations, homothéties et rotations",
+      "depart": "Jusqu'ici, on traduisait des figures fixes ; on traduit maintenant un mouvement, qui associe à chaque point $M(z)$ un point image $M'(z')$. Objectif : écrire translations, homothéties et rotations sous forme complexe, en privilégiant la forme centrée $z'-\\omega=a(z-\\omega)$, qui montre directement le centre.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Quelles écritures décrivent les transformations de base",
+          "body": [
+            "Les écritures complexes sont :",
+            {
+              "t": "ul",
+              "items": [
+                "Translation de vecteur d'affixe $a$ : $z'=z+a$.",
+                "Homothétie de centre $\\Omega(\\omega)$ et de rapport $k\\in\\mathbb{R}^*$ : $z'-\\omega=k(z-\\omega)$.",
+                "Rotation de centre $\\Omega(\\omega)$ et d'angle $\\theta$ : $z'-\\omega=e^{i\\theta}(z-\\omega)$."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/data/2eme-bac-sc-math/complexes/revisions/figures/transformations-complexes.png",
+              "alt": "Comparaison des écritures complexes d'une translation, d'une homothétie, d'une rotation et d'une similitude directe",
+              "width": "48%",
+              "float": "right"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Pourquoi privilégier la forme centrée",
+          "body": [
+            "Dans $z'-\\omega=\\lambda(z-\\omega)$, le point $\\Omega(\\omega)$ est directement le centre. Le coefficient $\\lambda$ donne le rapport et l'angle. On développe seulement si l'énoncé demande explicitement une écriture de la forme $z'=az+b$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons l'écriture complexe} de la \\mot{rotation}{rotation} de centre $\\Omega(1+i)$ et d'angle $\\dfrac{3\\pi}{4}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La forme centrée donne :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z'-(1+i)",
+                      "=",
+                      "\\blank[s1]{e^{3i\\pi/4}}(z-1-i)."
+                    ]
+                  ]
+                },
+                "Or :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "e^{3i\\pi/4}",
+                      "=",
+                      "\\dfrac{\\sqrt2}{\\blank[s2]{2}}(-1+i)."
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z'",
+                      "=",
+                      "\\dfrac{\\sqrt2}{2}(-1+i)(z-1-i)+1+i"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\sqrt2}{2}(-1+i)z+\\blank[s3]{\\sqrt2}+1+i."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{z'=\\dfrac{\\sqrt2}{2}(\\blank[s4]{-1+i})z+\\sqrt2+1+i}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Centre :} dans une rotation ou une homothétie, le terme constant de la forme développée n'est pas l'affixe du centre. Le centre se lit dans la forme centrée."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t",
+      "title": "Classification de la transformation $z'=az+b$",
+      "court": "Classification de la transformation $z'=az+b$",
+      "depart": "La section précédente partait d'une transformation pour obtenir son écriture ; on fait ici le chemin inverse. Objectif : à partir de $z'=az+b$, reconnaître la transformation : translation si $a=1$, sinon point fixe $\\omega=\\dfrac{b}{1-a}$, puis rapport $|a|$ et angle $\\arg a$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment classifier $z'=az+b$",
+          "body": [
+            "Soit $a\\neq0$.",
+            {
+              "t": "ul",
+              "items": [
+                "Si $a=1$, la transformation est la translation de vecteur d'affixe $b$.",
+                "Si $a\\neq1$, elle possède l'unique point fixe $\\omega=\\dfrac{b}{1-a}$ et s'écrit $z'-\\omega=a(z-\\omega)$.",
+                "Si $a\\in\\mathbb{R}\\setminus\\{0,1\\}$, c'est une homothétie de rapport $a$.",
+                "Si $|a|=1$, c'est une rotation d'angle $\\arg a$.",
+                "Sinon, c'est une similitude directe de rapport $|a|$ et d'angle $\\arg a$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "body": [
+            "Supposons $a\\neq0$ et $a\\neq1$. Un point d'affixe $\\omega$ est fixe si et seulement si $\\omega=a\\omega+b$, c'est-à-dire :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\omega(1-a)",
+                  "=",
+                  "b,"
+                ],
+                [
+                  "",
+                  "\\omega",
+                  "=",
+                  "\\dfrac b{1-a},"
+                ]
+              ]
+            },
+            "division licite puisque $1-a\\neq0$. Le point fixe existe donc et il est unique. En soustrayant membre à membre les égalités $z'=az+b$ et $\\omega=a\\omega+b$, le terme $b$ disparaît :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "z'-\\omega",
+                  "=",
+                  "a(z-\\omega)."
+                ]
+              ]
+            },
+            "Pour $z\\neq\\omega$, en passant aux modules puis aux arguments :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\dfrac{|z'-\\omega|}{|z-\\omega|}",
+                  "=",
+                  "|a|,"
+                ],
+                [
+                  "",
+                  "\\left(\\overrightarrow{\\Omega M},\\overrightarrow{\\Omega M'}\\right)",
+                  "\\equiv",
+                  "\\arg a\\ [2\\pi]."
+                ]
+              ]
+            },
+            "La transformation multiplie donc les distances à $\\Omega$ par $|a|$ et tourne d'un angle $\\arg a$ : c'est la similitude directe de centre $\\Omega$, de rapport $|a|$ et d'angle $\\arg a$. Elle devient une homothétie lorsque $a$ est réel et une rotation lorsque $|a|=1$. Enfin, si $a=1$, l'écriture se réduit à $z'=z+b$. D'où :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{a=1\\ \\text{: translation de vecteur d'affixe }b\\ ;\\qquad a\\neq1\\ \\text{: similitude directe de centre }\\omega=\\dfrac b{1-a}}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment étudier systématiquement $z'=az+b$",
+          "body": [
+            "On compare d'abord $a$ à $1$. Si $a\\neq1$, on calcule le point fixe $\\omega=\\dfrac{b}{1-a}$, puis on écrit $z'-\\omega=a(z-\\omega)$. On conclut ensuite selon que $a$ est réel, de module $1$, ou d'une autre nature."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Identifions} la transformation $z'=-2z+3-3i$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Ici $a=\\blank[t1]{-2}\\neq1$. Le point fixe vaut :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\omega",
+                      "=",
+                      "\\dfrac{3-3i}{1-(-2)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[t2]{1-i}."
+                    ]
+                  ]
+                },
+                "En soustrayant l'égalité vérifiée par $\\omega$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z'-\\omega",
+                      "=",
+                      "\\blank[t3]{-2}(z-\\omega)."
+                    ]
+                  ]
+                },
+                "Le coefficient est réel. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\text{la transformation est l'homothétie de centre }\\Omega(1-i)\\text{ et de rapport }\\blank[t4]{-2}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "La \\mot{rotation}{rotation} $R_0$ a pour centre $O$ et angle $\\dfrac{\\pi}{6}$ ; la rotation $R_1$ a pour centre $A(i)$ et angle $\\dfrac{\\pi}{3}$. \\textbf{Déterminons} la nature de $R_1\\circ R_0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les écritures sont :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "R_0:\\quad z'",
+                      "=",
+                      "\\blank[t5]{e^{i\\pi/6}}z,"
+                    ],
+                    [
+                      "",
+                      "R_1:\\quad z''",
+                      "=",
+                      "e^{i\\pi/3}(z'-\\blank[t6]{i})+i."
+                    ]
+                  ]
+                },
+                "En composant :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z''",
+                      "=",
+                      "e^{i\\pi/2}z+i(1-e^{i\\pi/3})"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[t7]{i}z+\\dfrac{\\sqrt3}{2}+\\dfrac12i."
+                    ]
+                  ]
+                },
+                "Le coefficient $i$ a pour module $\\blank[t8]{1}$ et argument $\\dfrac{\\pi}{2}$. Le centre vaut :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\omega",
+                      "=",
+                      "\\dfrac{\\frac{\\sqrt3}{2}+\\frac12i}{1-i}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\sqrt3-1}{4}+i\\dfrac{\\sqrt3+1}{4}."
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{R_1\\circ R_0\\ \\text{est une rotation d'angle }\\blank[t9]{\\dfrac{\\pi}{2}}\\text{ et de centre }\\Omega\\!\\left(\\dfrac{\\sqrt3-1}{4}+i\\dfrac{\\sqrt3+1}{4}\\right)}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u\\neq0$ et $z'=uz+i-u$. \\textbf{Classons} la transformation pour quatre valeurs de $u$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$u=1$ ;",
+                "$u=-3$ ;",
+                "$u=j$ ;",
+                "$u=4-4i\\sqrt3$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour $u=1$, $z'=z\\blank[t10]{-1+i}$. C'est une translation de vecteur d'affixe $-1+i$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour $u=-3$, le coefficient est réel. C'est une homothétie de rapport $\\blank[t11]{-3}$, de centre $\\omega=\\dfrac{i+3}{4}$."
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Pour $u=j$, on a $|j|=1$ et $\\arg j=\\blank[t12]{\\dfrac{2\\pi}{3}}$. C'est une rotation d'angle $\\dfrac{2\\pi}{3}$, de centre $\\omega=\\dfrac{i-j^2}{1-j}$."
+              ]
+            },
+            {
+              "q": 4,
+              "body": [
+                "Pour $u=4-4i\\sqrt3$, on a $|u|=\\blank[t13]{8}$ et $\\arg u\\equiv-\\dfrac{\\pi}{3}\\ [2\\pi]$. C'est une similitude directe de rapport $8$ et d'angle $-\\dfrac{\\pi}{3}$.",
+                "Les quatre cas sont donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\text{translation ; homothétie ; rotation ; \\blank[t14]{similitude directe}}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Cas $a=1$ :} la formule $\\omega=\\dfrac{b}{1-a}$ n'est alors pas définie. La transformation doit être reconnue directement comme une translation."
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-math/complexes/revisions/fiche_complexes_cours.json"
+}

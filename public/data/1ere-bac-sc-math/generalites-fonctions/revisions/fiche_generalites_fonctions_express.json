@@ -1,0 +1,1388 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Fonctions — Généralités",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "1BAC Sciences Math"
+  },
+  "accueil": {
+    "intro": [
+      "Les generalites sur les fonctions permettent de poser les bases du vocabulaire et des concepts fondamentaux de l'analyse. On y construit les notions de domaine, image, parite, monotonie et extremums, qui serviront ensuite dans toute etude de fonction. La \\textbf{difficulte} reside dans la manipulation des inegalites et dans l'interpretation correcte des definitions algebriques et graphiques. Leonhard Euler a impose la notation $f(x)$ au XVIIIe siecle, donnant a la notion de fonction sa forme moderne et son role central en mathematiques."
+    ],
+    "portrait": {
+      "name": "Leonhard Euler",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Leonhard_Euler.jpg",
+      "alt": "Portrait de Leonhard Euler",
+      "dates": "1707–1783"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Définition d'une fonction et domaine de définition",
+      "court": "Définition d'une fonction et domaine de…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Comment décrire mathématiquement une règle qui transforme un nombre en un autre ? La réponse est la notion de \\textbf{fonction}. On pose ici la définition précise, on introduit la notation $f : x \\mapsto f(x)$ et on apprend à déterminer l'ensemble de définition $D_f$ — le terrain de jeu de la fonction."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une fonction et que signifie $f : x \\mapsto f(x)$ ?",
+          "body": [
+            "Une \\textbf{fonction} $f$ est un procédé qui associe à tout nombre $x$ appartenant à un ensemble $D$ un unique nombre réel $y$.",
+            "On note : $f : x \\longmapsto y = f(x)$",
+            {
+              "t": "ul",
+              "items": [
+                "$y = f(x)$ est l'\\textbf{image} de $x$ par $f$.",
+                "$x$ est un \\textbf{antécédent} de $y$ par $f$.",
+                "$D_f$ désigne l'\\textbf{ensemble de définition} de $f$ : c'est l'ensemble de tous les réels $x$ pour lesquels $f(x)$ existe."
+              ]
+            },
+            "\\emph{Mots clés} — \\textbf{image} : résultat de la transformation. \\textbf{Antécédent} : le $x$ de départ. \\textbf{$D_f$} : là où $f$ est définie."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment déterminer le domaine de définition $D_f$ ?",
+          "body": [
+            "On repère chaque expression qui pose problème dans $f(x)$ : une \\textbf{fraction} impose dénominateur $\\neq 0$, une \\textbf{racine carrée} impose expression $\\geq 0$, un \\textbf{logarithme} impose argument $> 0$.",
+            "On résout chaque condition séparément, puis on prend l'\\textbf{intersection} de toutes les solutions pour obtenir $D_f$.",
+            "\\textbf{Réflexe :} tester un point hors de $D_f$ — il ne doit pas avoir d'image."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons \\textbf{le domaine} de définition de $f(x) = \\dfrac{1}{x - 3}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$f(x)$ n'existe pas quand le dénominateur est nul. On résout :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x - 3",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "[4pt]x",
+                      "=",
+                      "3"
+                    ]
+                  ]
+                },
+                "La valeur $x = 3$ est interdite. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D_f = \\mathbb{R} \\setminus \\{3\\}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons \\textbf{le domaine} de définition de $f(x) = \\sqrt{2x - 6}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La racine carrée exige que l'expression sous le radical soit positive ou nulle. On résout :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2x - 6",
+                      "\\geq",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "[4pt]2x",
+                      "\\geq",
+                      "6"
+                    ],
+                    [
+                      "",
+                      "[4pt]x",
+                      "\\geq",
+                      "3"
+                    ]
+                  ]
+                },
+                "Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D_f = [3\\,;\\,+\\infty[$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons \\textbf{$D_f$} pour $f(x) = \\dfrac{\\sqrt{x + 1}}{x - 2}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Deux conditions simultanées :",
+                "\\textbf{Condition 1 — racine :} $x + 1 \\geq 0 \\Rightarrow x \\geq -1$",
+                "\\textbf{Condition 2 — dénominateur :} $x - 2 \\neq 0 \\Rightarrow x \\neq 2$",
+                "On prend l'intersection des deux conditions :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "D_f",
+                      "=",
+                      "[-1\\,;\\,+\\infty[\\; \\cap\\; \\mathbb{R}\\setminus\\{2\\}"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "[-1\\,;\\,+\\infty[\\; \\setminus \\{2\\}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Fonctions paires et fonctions impaires",
+      "court": "Fonctions paires et fonctions impaires",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le domaine de définition est posé. Avant d'étudier les variations, cherchons une éventuelle \\textbf{symétrie} : la parité. Une fonction paire produit une courbe symétrique par rapport à l'axe des ordonnées ; une fonction impaire, par rapport à l'origine. Détecter cette symétrie divise par deux le travail d'étude — on n'étudie qu'une moitié du domaine, et l'autre s'en déduit."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les deux conditions pour qu'une fonction $f$ soit paire ?",
+          "body": [
+            "Soit $f$ une fonction de domaine $D_f$. On dit que $f$ est \\textbf{paire} si et seulement si les deux conditions suivantes sont vérifiées :",
+            {
+              "t": "ol",
+              "items": [
+                "$D_f$ est \\textbf{symétrique par rapport à $0$} : $\\forall x \\in D_f,\\; -x \\in D_f$",
+                "Pour tout réel $x \\in D_f$ : $f(-x) = f(x)$"
+              ]
+            },
+            "\\textbf{Conséquence graphique :} La courbe $\\mathcal{C}_f$ est symétrique par rapport à l'\\textbf{axe des ordonnées} $(Oy)$.",
+            "\\emph{Mot clé} — \\textbf{paire} : mêmes images à gauche et à droite de l'axe."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les deux conditions pour qu'une fonction $f$ soit impaire ?",
+          "body": [
+            "Soit $f$ une fonction de domaine $D_f$. On dit que $f$ est \\textbf{impaire} si et seulement si les deux conditions suivantes sont vérifiées :",
+            {
+              "t": "ol",
+              "items": [
+                "$D_f$ est \\textbf{symétrique par rapport à $0$} : $\\forall x \\in D_f,\\; -x \\in D_f$",
+                "Pour tout réel $x \\in D_f$ : $f(-x) = -f(x)$"
+              ]
+            },
+            "\\textbf{Conséquence graphique :} La courbe $\\mathcal{C}_f$ est symétrique par rapport à l'\\textbf{origine} $O$.",
+            "\\emph{Mot clé} — \\textbf{impaire} : les images changent de signe quand $x$ change de signe."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment étudier la parité d'une fonction $f$ ?",
+          "body": [
+            "D'abord vérifier que $D_f$ est \\textbf{symétrique par rapport à $0$} : $x \\in D_f \\Rightarrow -x \\in D_f$. Si cette condition échoue, $f$ est ni paire ni impaire — inutile d'aller plus loin.",
+            "Ensuite, remplacer $x$ par $-x$ dans l'expression de $f$ et \\textbf{simplifier $f(-x)$}.",
+            "Comparer le résultat : $f(-x) = f(x)$ donne $f$ \\textbf{paire} ; $f(-x) = -f(x)$ donne $f$ \\textbf{impaire} ; sinon $f$ est \\textbf{ni paire ni impaire}.",
+            "\\textbf{Piège :} ne pas oublier que $(-x)^2 = x^2$ mais $(-x)^3 = -x^3$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La condition 1 (symétrie du domaine) est \\textbf{indispensable} : si $D_f$ n'est pas symétrique par rapport à $0$, on ne peut pas parler de parité, quelle que soit la valeur de $f(-x)$. Une fonction peut être ni paire ni impaire — c'est le cas le plus fréquent."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions \\textbf{la parité} de $f(x) = x^2 - 3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Symétrie du domaine :} $f$ est définie sur $\\mathbb{R}$. Pour tout $x \\in \\mathbb{R}$, on a $-x \\in \\mathbb{R}$ : le domaine est bien symétrique par rapport à $0$.",
+                "\\textbf{Calcul de $f(-x)$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(-x)",
+                      "=",
+                      "(-x)^2 - 3"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "x^2 - 3"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "f(x)"
+                    ]
+                  ]
+                },
+                "On obtient $f(-x) = f(x)$ pour tout $x \\in \\mathbb{R}$, donc la fonction $f$ est \\textbf{paire}.",
+                "Sa courbe est symétrique par rapport à l'axe des ordonnées."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions \\textbf{la parité} de $f(x) = x^3 + 2x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Symétrie du domaine :} $D_f = \\mathbb{R}$, symétrique par rapport à $0$.",
+                "\\textbf{Calcul de $f(-x)$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(-x)",
+                      "=",
+                      "(-x)^3 + 2(-x)"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "-x^3 - 2x"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "-(x^3 + 2x)"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "-f(x)"
+                    ]
+                  ]
+                },
+                "On obtient $f(-x) = -f(x)$ pour tout $x \\in \\mathbb{R}$, donc la fonction $f$ est \\textbf{impaire}.",
+                "Sa courbe est symétrique par rapport à l'origine $O$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions \\textbf{la parité} de $f(x) = x^2 + x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Symétrie du domaine :} $D_f = \\mathbb{R}$, symétrique par rapport à $0$.",
+                "\\textbf{Calcul de $f(-x)$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(-x)",
+                      "=",
+                      "(-x)^2 + (-x)"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "x^2 - x"
+                    ]
+                  ]
+                },
+                "\\textbf{Comparaison :}",
+                {
+                  "t": "ul",
+                  "items": [
+                    "$f(-x) = x^2 - x \\neq x^2 + x = f(x)$ donc $f$ n'est \\textbf{pas paire}",
+                    "$-f(x) = -(x^2 + x) = -x^2 - x \\neq x^2 - x = f(-x)$ donc $f$ n'est \\textbf{pas impaire}"
+                  ]
+                },
+                "La fonction $f$ est \\textbf{ni paire ni impaire}."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Variations d'une fonction — croissance, décroissance, taux d'accroissement",
+      "court": "Variations d'une fonction — croissance,…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Domaine et parité sont acquis. L'étape suivante est de comprendre comment $f(x)$ évolue quand $x$ augmente : monte-t-elle, descend-elle, stagne-t-elle ? On formalise cette idée par les notions de croissance, décroissance et taux d'accroissement, puis on relie parité et sens de variation."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand dit-on que $f$ est croissante, décroissante ou constante sur $I$ ?",
+          "body": [
+            "Soit $f$ une fonction définie sur un intervalle $I$.",
+            {
+              "t": "ul",
+              "items": [
+                "$f$ est \\textbf{strictement croissante} sur $I$ $\\Longleftrightarrow$ $\\forall x_1, x_2 \\in I$, $x_1 < x_2 \\Rightarrow f(x_1) < f(x_2)$ \\emph{L'ordre est conservé.}",
+                "$f$ est \\textbf{strictement décroissante} sur $I$ $\\Longleftrightarrow$ $\\forall x_1, x_2 \\in I$, $x_1 < x_2 \\Rightarrow f(x_1) > f(x_2)$ \\emph{L'ordre est inversé.}",
+                "$f$ est \\textbf{constante} sur $I$ $\\Longleftrightarrow$ $\\forall x_1, x_2 \\in I$, $f(x_1) = f(x_2)$",
+                "$f$ est \\textbf{monotone} sur $I$ si elle est soit croissante soit décroissante sur $I$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que dit le signe du taux d'accroissement sur la variation de $f$ ?",
+          "body": [
+            "Soit $f$ une fonction numérique définie sur $I$, et $x_1, x_2 \\in I$ avec $x_1 \\neq x_2$. Le \\textbf{taux d'accroissement} de $f$ entre $x_1$ et $x_2$ est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\frac{f(x_1) - f(x_2)}{x_1 - x_2}$"
+            },
+            {
+              "t": "ul",
+              "items": [
+                "$f$ est \\textbf{strictement croissante} sur $I$ $\\Longleftrightarrow$ $\\dfrac{f(x_1) - f(x_2)}{x_1 - x_2} > 0$ pour tout $x_1 \\neq x_2$ de $I$",
+                "$f$ est \\textbf{strictement décroissante} sur $I$ $\\Longleftrightarrow$ $\\dfrac{f(x_1) - f(x_2)}{x_1 - x_2} < 0$ pour tout $x_1 \\neq x_2$ de $I$",
+                "$f$ est \\textbf{constante} sur $I$ $\\Longleftrightarrow$ $\\dfrac{f(x_1) - f(x_2)}{x_1 - x_2} = 0$ pour tout $x_1 \\neq x_2$ de $I$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment montrer qu'une fonction est monotone par le taux d'accroissement ?",
+          "body": [
+            "On prend deux éléments quelconques $x_1, x_2 \\in I$ avec $x_1 < x_2$, puis on calcule le \\textbf{taux d'accroissement} $\\dfrac{f(x_1) - f(x_2)}{x_1 - x_2}$.",
+            "On simplifie ce quotient : factoriser, réduire au même dénominateur, compléter le carré… puis on en détermine le \\textbf{signe} en exploitant $x_1 < x_2$ et l'appartenance à $I$.",
+            "Signe strictement positif $\\Rightarrow$ $f$ \\textbf{croissante} ; strictement négatif $\\Rightarrow$ $f$ \\textbf{décroissante}.",
+            "\\textbf{Astuce :} comme $x_1 - x_2 < 0$, il suffit souvent d'étudier le signe de $f(x_1) - f(x_2)$ seul."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment déduire les variations de $f$ sur $\\mathbb{R}^-$ par parité ?",
+          "body": [
+            "On commence par vérifier que $f$ est \\textbf{paire} ou \\textbf{impaire}, puis on étudie les variations de $f$ uniquement sur $D_f \\cap \\mathbb{R}^+$ (par taux d'accroissement ou autre).",
+            "On en déduit les variations sur $D_f \\cap \\mathbb{R}^-$ : si $f$ est \\textbf{paire}, les variations s'\\textbf{inversent} (croissante sur $\\mathbb{R}^+$ donne décroissante sur $\\mathbb{R}^-$) ; si $f$ est \\textbf{impaire}, les variations se \\textbf{conservent}.",
+            "\\textbf{Intérêt :} on divise le travail par deux — une seule étude suffit pour tout le domaine."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quel lien entre parité de $f$ et sens de variation sur $I \\subset \\mathbb{R}^+$ ?",
+          "body": [
+            "Soit $f$ une fonction numérique définie sur $I \\subset \\mathbb{R}^+$, et $I'$ le symétrique de $I$.",
+            "\\textbf{Si $f$ est paire :}",
+            {
+              "t": "ul",
+              "items": [
+                "$f$ croissante sur $I$ $\\Longleftrightarrow$ $f$ décroissante sur $I'$",
+                "$f$ décroissante sur $I$ $\\Longleftrightarrow$ $f$ croissante sur $I'$"
+              ]
+            },
+            "\\textbf{Si $f$ est impaire :}",
+            {
+              "t": "ul",
+              "items": [
+                "$f$ croissante sur $I$ $\\Longleftrightarrow$ $f$ croissante sur $I'$",
+                "$f$ décroissante sur $I$ $\\Longleftrightarrow$ $f$ décroissante sur $I'$"
+              ]
+            },
+            "\\textbf{Conséquence pratique :} Si $f$ est paire ou impaire, il suffit d'étudier les variations sur $D_f \\cap \\mathbb{R}^+$ et d'en déduire les variations sur $D_f$ tout entier."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment les variations de $f$ et $\\alpha f$ sont-elles liées ?",
+          "body": [
+            "Soit $f$ une fonction numérique définie sur $I$, et $\\alpha \\in \\mathbb{R}^*$.",
+            {
+              "t": "ul",
+              "items": [
+                "Si $\\alpha > 0$ (même signe) : $f$ et $\\alpha f$ ont les \\textbf{mêmes variations} sur $I$.",
+                "Si $\\alpha < 0$ (signes opposés) : $f$ et $\\alpha f$ ont des \\textbf{variations opposées} sur $I$.",
+                "$f$ et $\\alpha + f$ ont toujours les \\textbf{mêmes variations} sur $I$ (ajouter une constante ne change pas le sens de variation)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrons que $f(x) = x^3$ est \\mot{croissante}{strictement croissante} sur $\\mathbb{R}$ en utilisant le taux d'accroissement."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Soient $x_1, x_2 \\in \\mathbb{R}$ avec $x_1 < x_2$. On calcule le taux d'accroissement :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{f(x_1) - f(x_2)}{x_1 - x_2}",
+                      "=",
+                      "\\frac{x_1^3 - x_2^3}{x_1 - x_2}"
+                    ]
+                  ]
+                },
+                "On factorise en utilisant l'identité $a^3 - b^3 = (a-b)(a^2 + ab + b^2)$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{(x_1 - x_2)(x_1^2 + x_1 x_2 + x_2^2)}{x_1 - x_2}"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "x_1^2 + x_1 x_2 + x_2^2"
+                    ]
+                  ]
+                },
+                "On complète le carré pour déterminer le signe :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x_1^2 + x_1 x_2 + x_2^2",
+                      "=",
+                      "\\left(x_1 + \\frac{x_2}{2}\\right)^2 + \\frac{3x_2^2}{4} \\geq 0"
+                    ]
+                  ]
+                },
+                "Ce terme est nul seulement si $x_1 = x_2 = 0$, mais on a supposé $x_1 \\neq x_2$. Donc le taux d'accroissement est \\textbf{strictement positif}, et $f$ est \\textbf{strictement croissante} sur $\\mathbb{R}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x) = \\dfrac{1}{x^2}$. Sachant que $f$ est paire, \\mot{etudier}{étudier} ses variations sur $\\mathbb{R}^*$ en ne travaillant que sur $]0\\,;\\,+\\infty[$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Parité :} $f(-x) = \\dfrac{1}{(-x)^2} = \\dfrac{1}{x^2} = f(x)$. La fonction est \\textbf{paire}.",
+                "\\textbf{Variations sur $]0\\,;\\,+\\infty[$ :} Soient $0 < x_1 < x_2$. Calculons le taux d'accroissement :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{f(x_1) - f(x_2)}{x_1 - x_2}",
+                      "=",
+                      "\\frac{\\frac{1}{x_1^2} - \\frac{1}{x_2^2}}{x_1 - x_2} = \\frac{x_2^2 - x_1^2}{x_1^2 x_2^2(x_1 - x_2)}"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "\\frac{(x_2 - x_1)(x_2 + x_1)}{x_1^2 x_2^2(x_1 - x_2)} = \\frac{-(x_1 + x_2)}{x_1^2 x_2^2} < 0"
+                    ]
+                  ]
+                },
+                "Donc $f$ est \\textbf{strictement décroissante} sur $]0\\,;\\,+\\infty[$.",
+                "\\textbf{Déduction par parité :} $f$ est paire et décroissante sur $\\mathbb{R}^+_*$, donc $f$ est \\textbf{strictement croissante} sur $]-\\infty\\,;\\,0[$. Les variations s'inversent par symétrie."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Comparaison de fonctions et extremums",
+      "court": "Comparaison de fonctions et extremums",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les variations d'une fonction sont établies. On passe à deux questions naturelles : comment \\textbf{comparer} deux fonctions entre elles (laquelle est au-dessus de l'autre ?) et comment identifier les valeurs \\textbf{maximales} ou \\textbf{minimales} qu'une fonction atteint sur un intervalle."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand dit-on que $f$ est majorée, minorée ou bornée sur $I$ ?",
+          "body": [
+            "Soit $f$ une fonction définie sur $I$, et soit $g$ une autre fonction définie sur $I$.",
+            {
+              "t": "ul",
+              "items": [
+                "$f \\leq g$ sur $I$ $\\Longleftrightarrow$ $f(x) \\leq g(x)$ pour tout $x \\in I$ ($\\mathcal{C}_g$ est au-dessus de $\\mathcal{C}_f$).",
+                "$f \\geq 0$ sur $I$ $\\Longleftrightarrow$ $f(x) \\geq 0$ pour tout $x \\in I$ ($\\mathcal{C}_f$ est au-dessus de l'axe des abscisses).",
+                "$f$ est \\textbf{majorée} sur $I$ $\\Longleftrightarrow$ $\\exists M \\in \\mathbb{R}$, $f(x) \\leq M$ pour tout $x \\in I$.",
+                "$f$ est \\textbf{minorée} sur $I$ $\\Longleftrightarrow$ $\\exists m \\in \\mathbb{R}$, $m \\leq f(x)$ pour tout $x \\in I$.",
+                "$f$ est \\textbf{bornée} sur $I$ $\\Longleftrightarrow$ $f$ est à la fois majorée et minorée sur $I$."
+              ]
+            },
+            "\\emph{Mots clés} — \\textbf{majorée} : valeurs bornées par le haut. \\textbf{Minorée} : valeurs bornées par le bas. \\textbf{Bornée} : les deux."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un maximum et un minimum de $f$ sur $I$ ?",
+          "body": [
+            "Soit $f$ une fonction définie sur un intervalle ouvert $I$, et $a \\in I$.",
+            {
+              "t": "ul",
+              "items": [
+                "$f(a)$ est un \\textbf{maximum} de $f$ sur $I$ $\\Longleftrightarrow$ $\\forall x \\in I$, $f(x) \\leq f(a)$.",
+                "$f(a)$ est un \\textbf{minimum} de $f$ sur $I$ $\\Longleftrightarrow$ $\\forall x \\in I$, $f(x) \\geq f(a)$."
+              ]
+            },
+            "Ce sont les \\textbf{extremums} de $f$ sur $I$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment montrer qu'une fonction admet un extremum ?",
+          "body": [
+            "On repère la valeur $a$ où $f$ \\textbf{change de variation} (croissante puis décroissante, ou l'inverse). Puis on prouve l'inégalité $f(x) \\leq f(a)$ pour tout $x \\in I$ (maximum) ou $f(x) \\geq f(a)$ (minimum), en utilisant une \\textbf{forme canonique} ou une factorisation.",
+            "\\textbf{Cas du trinôme :} l'extremum est toujours au sommet $x = -\\dfrac{b}{2a}$ — c'est un minimum si $a > 0$, un maximum si $a < 0$.",
+            "\\textbf{Astuce :} écrire $f(x) - f(a)$ sous forme de carré permet souvent de conclure immédiatement sur le signe."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x) = -x^2 + 4x - 1$ définie sur $\\mathbb{R}$. \\mot{montrer}{Montrer que} $f$ admet un maximum et le \\mot{determiner}{déterminer}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie $a = -1 < 0$, $b = 4$, $c = -1$.",
+                "\\textbf{Abscisse du sommet :} $-\\dfrac{b}{2a} = -\\dfrac{4}{-2} = 2$.",
+                "\\textbf{Ordonnée du sommet :} $f(2) = -4 + 8 - 1 = 3$.",
+                "Puisque $a = -1 < 0$, la parabole est ouverte vers le bas : le sommet est un \\textbf{maximum}.",
+                "Pour tout $x \\in \\mathbb{R}$ : $f(x) \\leq f(2) = 3$.",
+                "\\textbf{Conclusion :} $f$ est majorée par $3$, et ce maximum est \\textbf{atteint} en $x = 2$.",
+                "$f$ n'est \\textbf{pas minorée} : $\\displaystyle\\lim_{x \\to \\pm\\infty} f(x) = -\\infty$, donc $f$ n'admet pas de minimum sur $\\mathbb{R}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Étude de la fonction polynôme $f(x) = ax^2 + bx + c$",
+      "court": "Étude de la fonction polynôme $f(x) = ax^2 +…$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Place aux fonctions quadratiques $f(x) = ax^2 + bx + c$. Leur courbe — la \\textbf{parabole} — est entièrement déterminée par trois informations : le \\textbf{sommet}, l'\\textbf{axe de symétrie} et le \\textbf{sens d'ouverture}, tous calculables directement à partir des coefficients $a$, $b$, $c$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la forme canonique de $ax^2 + bx + c$ et où est le sommet ?",
+          "body": [
+            "Soit $f(x) = ax^2 + bx + c$ avec $a \\neq 0$. On peut écrire $f$ sous la \\textbf{forme canonique} :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{f(x) = a\\left(x + \\frac{b}{2a}\\right)^2 - \\frac{\\Delta}{4a}}$"
+            },
+            "où $\\Delta = b^2 - 4ac$.",
+            "Dans le repère $(O\\,;\\,\\overrightarrow{i}\\,;\\,\\overrightarrow{j})$, la courbe $\\mathcal{C}_f$ est une \\textbf{parabole} de sommet :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle W = \\left(-\\frac{b}{2a}\\,;\\,-\\frac{\\Delta}{4a}\\right) \\quad \\text{avec } f\\!\\left(-\\frac{b}{2a}\\right) = -\\frac{\\Delta}{4a}$"
+            },
+            "et d'axe de symétrie la droite d'équation $x = -\\dfrac{b}{2a}$.",
+            {
+              "t": "ul",
+              "items": [
+                "Si $a > 0$ : parabole ouverte vers le \\textbf{haut}, $W$ est un \\textbf{minimum}.",
+                "Si $a < 0$ : parabole ouverte vers le \\textbf{bas}, $W$ est un \\textbf{maximum}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment mener l'étude complète d'un trinôme $ax^2 + bx + c$ ?",
+          "body": [
+            "On identifie les coefficients $a$, $b$, $c$ et le \\textbf{signe de $a$}. Puis on calcule l'abscisse du sommet $x_W = -\\dfrac{b}{2a}$ et l'ordonnée $y_W = f(x_W)$.",
+            "On écrit la \\textbf{forme canonique} $f(x) = a(x - x_W)^2 + y_W$, puis on dresse le tableau de variations : si $a > 0$, $f$ décroît puis croît avec un \\textbf{minimum} $y_W$ ; si $a < 0$, $f$ croît puis décroît avec un \\textbf{maximum} $y_W$.",
+            "Calculer $\\Delta = b^2 - 4ac$ si on a besoin des racines ($\\Delta > 0$ : deux racines, $\\Delta = 0$ : une racine double, $\\Delta < 0$ : pas de racine réelle)."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions la \\textbf{fonction} $f(x) = 2x^2 - 4x - 2$ : sommet, forme canonique, \\mot{tableau}{tableau de variations}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie $a = 2 > 0$, $b = -4$, $c = -2$.",
+                "\\textbf{Abscisse du sommet :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "-\\frac{b}{2a}",
+                      "=",
+                      "-\\frac{-4}{2 \\times 2} = \\frac{4}{4} = 1"
+                    ]
+                  ]
+                },
+                "\\textbf{Ordonnée du sommet :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "2(1)^2 - 4(1) - 2"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "2 - 4 - 2"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "-4"
+                    ]
+                  ]
+                },
+                "Donc le sommet est $W(1\\,;\\,-4)$.",
+                "\\textbf{Forme canonique :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(x)",
+                      "=",
+                      "2\\left(x + \\frac{-4}{4}\\right)^2 - \\frac{\\Delta}{4 \\times 2}"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "2(x - 1)^2 - 4"
+                    ]
+                  ]
+                },
+                "\\textbf{Tableau de variations} (car $a = 2 > 0$, la parabole est ouverte vers le haut) :",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|ccc|}\\hline x & -\\infty & 1 & +\\infty \\\\\\hline f(x) & \\searrow & -4 & \\nearrow \\\\\\hline\\end{array}"
+                },
+                "$f$ est décroissante sur $]-\\infty\\,;\\,1]$ et croissante sur $[1\\,;\\,+\\infty[$. Le minimum est $f(1) = -4$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Étude de la fonction homographique $f(x) = \\dfrac{ax+b}{cx+d}$",
+      "court": "Étude de la fonction homographique $f(x) =…$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Après la parabole, voici l'\\textbf{hyperbole} : c'est la courbe de la fonction homographique $\\dfrac{ax+b}{cx+d}$. Deux asymptotes, un centre de symétrie — tout se lit dans les coefficients."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés d'une fonction homographique $\\dfrac{ax+b}{cx+d}$ ?",
+          "body": [
+            "Soit $f(x) = \\dfrac{ax+b}{cx+d}$ avec $a \\neq 0$, $c \\neq 0$.",
+            "\\textbf{Domaine de définition :} $f(x) \\in \\mathbb{R}$ ssi $cx + d \\neq 0$, ssi $x \\neq -\\dfrac{d}{c}$.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle D_f = \\mathbb{R} \\setminus \\left\\{-\\frac{d}{c}\\right\\}$"
+            },
+            "\\textbf{Représentation graphique :} Dans le repère $(O\\,;\\,\\overrightarrow{i}\\,;\\,\\overrightarrow{j})$, $\\mathcal{C}_f$ est une \\textbf{hyperbole} de centre $W\\!\\left(-\\dfrac{d}{c}\\,;\\,\\dfrac{a}{c}\\right)$ et d'asymptotes :",
+            {
+              "t": "ul",
+              "items": [
+                "\\textbf{Asymptote verticale} : $x = -\\dfrac{d}{c}$",
+                "\\textbf{Asymptote horizontale} : $y = \\dfrac{a}{c}$"
+              ]
+            },
+            "\\textbf{Variations selon le déterminant} $\\Delta = \\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc$ :",
+            {
+              "t": "ul",
+              "items": [
+                "Si $\\Delta = ad - bc > 0$ : $f$ est \\textbf{strictement croissante} sur chaque intervalle de $D_f$.",
+                "Si $\\Delta = ad - bc < 0$ : $f$ est \\textbf{strictement décroissante} sur chaque intervalle de $D_f$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment étudier une fonction homographique $\\dfrac{ax+b}{cx+d}$ ?",
+          "body": [
+            "On identifie $a$, $b$, $c$, $d$ et on détermine la \\textbf{valeur interdite} $x_0 = -\\dfrac{d}{c}$. Les asymptotes se lisent directement : verticale $x = x_0$, horizontale $y = \\dfrac{a}{c}$.",
+            "On calcule le \\textbf{déterminant} $\\Delta = ad - bc$ : si $\\Delta > 0$, $f$ est croissante sur chaque branche ; si $\\Delta < 0$, $f$ est décroissante.",
+            "On dresse le tableau de variations en séparant $]-\\infty\\,;\\,x_0[$ et $]x_0\\,;\\,+\\infty[$.",
+            "\\textbf{Attention :} les variations sont les mêmes sur chaque branche, mais on ne les relie \\textbf{jamais} à travers l'asymptote verticale."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions la \\textbf{fonction} $f(x) = \\dfrac{2x+1}{x-1}$ : \\mot{domaine}{domaine}, asymptotes, centre, variations, \\mot{tableau}{tableau de variations}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie $a = 2$, $b = 1$, $c = 1$, $d = -1$.",
+                "\\textbf{Domaine de définition :} $x - 1 \\neq 0 \\Rightarrow x \\neq 1$, donc $D_f = \\mathbb{R} \\setminus \\{1\\}$.",
+                "\\textbf{Asymptotes :}",
+                {
+                  "t": "ul",
+                  "items": [
+                    "Asymptote verticale : $x = 1$",
+                    "Asymptote horizontale : $y = \\dfrac{a}{c} = \\dfrac{2}{1} = 2$"
+                  ]
+                },
+                "\\textbf{Centre de l'hyperbole :} $W\\!\\left(-\\dfrac{d}{c}\\,;\\,\\dfrac{a}{c}\\right) = W(1\\,;\\,2)$.",
+                "\\textbf{Calcul du déterminant :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "\\begin{vmatrix} 2 & 1 \\\\ 1 & -1 \\end{vmatrix}"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "(2)(-1) - (1)(1)"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "-2 - 1"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "-3 < 0"
+                    ]
+                  ]
+                },
+                "Puisque $\\Delta < 0$, $f$ est \\textbf{strictement décroissante} sur $]-\\infty\\,;\\,1[$ et sur $]1\\,;\\,+\\infty[$.",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|ccc|}\\hline x & -\\infty & 1 & +\\infty \\\\\\hline f(x) & \\searrow \\| & & \\| \\searrow \\\\\\hline\\end{array}"
+                },
+                "\\textbf{Table de valeurs :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|c|}\\hline x & -2 & 0 & 2 & 3 & 4 \\\\\\hline f(x) & \\frac{1}{2} & -1 & 5 & \\frac{7}{2} & 3 \\\\\\hline\\end{array}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Étude des fonctions $x \\mapsto ax^3$ et $x \\mapsto \\sqrt{a+x}$",
+      "court": "Étude des fonctions $x \\mapsto ax^3$ et $x…$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Deux nouvelles familles de fonctions : la \\textbf{fonction cube} $x \\mapsto ax^3$ (degré 3, strictement croissante, impaire) et la \\textbf{racine carrée translatée} $x \\mapsto \\sqrt{a + x}$ (définie sur un demi-axe, strictement croissante). On les étudie par le taux d'accroissement."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions la \\textbf{fonction} $f(x) = \\dfrac{1}{4}x^3$ : \\mot{domaine}{domaine}, variations, tableau, courbe."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Domaine :} $f(x)$ est définie pour tout $x \\in \\mathbb{R}$, donc $D_f = \\mathbb{R}$.",
+                "\\textbf{Variations :} Soient $x_1, x_2 \\in \\mathbb{R}$ avec $x_1 < x_2$. Puisque $x_1 < x_2$, on a $x_1^3 < x_2^3$ (la fonction cube conserve l'ordre), donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{1}{4}x_1^3",
+                      "<",
+                      "\\frac{1}{4}x_2^3"
+                    ],
+                    [
+                      "",
+                      "[4pt]f(x_1)",
+                      "<",
+                      "f(x_2)"
+                    ]
+                  ]
+                },
+                "$f$ est \\textbf{strictement croissante} sur $\\mathbb{R}$.",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|cc|}\\hline x & -\\infty & +\\infty \\\\\\hline f(x) & \\nearrow & \\\\\\hline\\end{array}"
+                },
+                "\\textbf{Table de valeurs :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|c|c|}\\hline x & -3 & -2 & -1 & 0 & 1 & 2 & 3 \\\\\\hline f(x) & -\\frac{27}{4} & -2 & -\\frac{1}{4} & 0 & \\frac{1}{4} & 2 & \\frac{27}{4} \\\\\\hline\\end{array}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions la \\textbf{fonction} $f(x) = \\sqrt{x+2}$ : \\mot{domaine}{domaine}, variations, tableau, table de valeurs."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Domaine :} La racine exige $x + 2 \\geq 0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x + 2",
+                      "\\geq",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "[4pt]x",
+                      "\\geq",
+                      "-2"
+                    ]
+                  ]
+                },
+                "Donc $D_f = [-2\\,;\\,+\\infty[$.",
+                "\\textbf{Variations :} Soient $x_1, x_2 \\in [-2\\,;\\,+\\infty[$ avec $x_1 < x_2$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x_1 + 2",
+                      "<",
+                      "x_2 + 2"
+                    ],
+                    [
+                      "",
+                      "[4pt]\\sqrt{x_1 + 2}",
+                      "<",
+                      "\\sqrt{x_2 + 2} \\qquad (\\text{car } \\sqrt{\\cdot} \\text{ est croissante})"
+                    ],
+                    [
+                      "",
+                      "[4pt]f(x_1)",
+                      "<",
+                      "f(x_2)"
+                    ]
+                  ]
+                },
+                "$f$ est \\textbf{strictement croissante} sur $[-2\\,;\\,+\\infty[$.",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|cc|}\\hline x & -2 & +\\infty \\\\\\hline f(x) & 0 \\nearrow & \\\\\\hline\\end{array}"
+                },
+                "\\textbf{Table de valeurs :}",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|}\\hline x & -2 & -1 & 0 & 2 & 7 \\\\\\hline f(x) & 0 & 1 & \\sqrt{2} & 2 & 3 \\\\\\hline\\end{array}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Fonction partie entière $E(x)$",
+      "court": "Fonction partie entière $E(x)$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Toutes les fonctions étudiées jusqu'ici étaient continues. La \\textbf{partie entière} est un contre-exemple remarquable : constante par morceaux, elle saute brusquement à chaque entier. Périodique de période $1$, elle intervient en arithmétique (division euclidienne) et en informatique (fonction floor)."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que la partie entière $E(x)$ d'un réel $x$ ?",
+          "body": [
+            "Soit $x$ un nombre réel. La \\textbf{partie entière} de $x$, notée $E(x)$ ou $\\lfloor x \\rfloor$, est le plus grand entier relatif inférieur ou égal à $x$.",
+            "\\textbf{Théorème d'encadrement :} Pour tout $x \\in \\mathbb{R}$, il existe un \\textbf{unique} entier $k \\in \\mathbb{Z}$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{k \\leq x < k + 1 \\quad \\text{et} \\quad E(x) = k}$"
+            },
+            "\\emph{Mot clé} — \\textbf{partie entière} : l'entier juste en dessous de $x$ (ou $x$ lui-même s'il est entier)."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés fondamentales de $E(x)$ ?",
+          "body": [
+            "Pour tout $x \\in \\mathbb{R}$ et tout $n \\in \\mathbb{Z}$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$E(x) \\leq x < E(x) + 1$ (encadrement fondamental)",
+                "$x \\in \\mathbb{Z} \\Longleftrightarrow E(x) = x$ ($x$ est entier ssi égal à sa partie entière)",
+                "$E(x + n) = E(x) + n$ (translation d'un entier)"
+              ]
+            },
+            "La fonction $x \\mapsto E(x)$ est \\textbf{périodique de période 1} : $E(x+1) = E(x) + 1$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une équation ou inéquation faisant intervenir $E(x)$ ?",
+          "body": [
+            "On pose $E(x) = k$ avec $k \\in \\mathbb{Z}$, ce qui donne l'encadrement $k \\leq x < k+1$. On substitue $k$ dans l'équation ou l'inéquation et on résout en $x$ sur l'intervalle $[k\\,;\\,k+1[$.",
+            "Les solutions trouvées doivent \\textbf{rester compatibles} avec $k \\leq x < k+1$. On réunit ensuite les solutions sur tous les intervalles concernés.",
+            "\\textbf{Piège classique :} pour les réels négatifs, $E(-3{,}7) = -4$ et non $-3$. La partie entière arrondit toujours \\textbf{vers le bas}."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons \\textbf{$E(4{,}2)$, $E(-3{,}75)$, $E(5)$, $E(-7)$ et} $E(\\sqrt{3})$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{$E(4{,}2)$ :} On encadre $4{,}2$ entre deux entiers consécutifs : $4 \\leq 4{,}2 < 5$. Donc $E(4{,}2) = 4$.",
+                "\\textbf{$E(-3{,}75)$ :} On encadre $-3{,}75$ : $-4 \\leq -3{,}75 < -3$. Donc $E(-3{,}75) = -4$.",
+                "\\textbf{Attention :} $E(-3{,}75) = -4 \\neq -3$. Pour les négatifs, on prend l'entier \\textbf{en dessous}, pas le chiffre avant la virgule.",
+                "\\textbf{$E(5)$ :} $5$ est un entier, donc $E(5) = 5$.",
+                "\\textbf{$E(-7)$ :} $-7$ est un entier, donc $E(-7) = -7$.",
+                "\\textbf{$E(\\sqrt{3})$ :} On sait que $1 < \\sqrt{3} < 2$ (car $1^2 < 3 < 2^2$), donc $E(\\sqrt{3}) = 1$.",
+                "\\textbf{Vérification de la propriété 3 :} $E(\\sqrt{3} + 2) = E(\\sqrt{3}) + 2 = 1 + 2 = 3$. Résultat cohérent."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "title": "Composée de deux fonctions",
+      "court": "Composée de deux fonctions",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On peut enchaîner deux fonctions : le résultat de $f$ sert d'entrée pour $g$. C'est la \\textbf{composition} $g \\circ f$. Cet outil permet de décomposer une fonction complexe en fonctions simples, et surtout de déduire les variations du composé à partir de celles de ses composantes."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que la composée $g \\circ f$ et quel est son domaine $D_{g \\circ f}$ ?",
+          "body": [
+            "Soit $f$ une fonction définie sur $I$ et $g$ une fonction définie sur $J$, telles que $\\forall x \\in I$, $f(x) \\in J$.",
+            "La \\textbf{composée} $g \\circ f$ est définie sur $I$ par :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(g \\circ f)(x) = g(f(x)) \\quad \\forall x \\in I}$"
+            },
+            "Le \\textbf{domaine de définition} de $g \\circ f$ est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle D_{g \\circ f} = \\{x \\in \\mathbb{R} \\mid x \\in D_f \\text{ et } f(x) \\in D_g\\}$"
+            },
+            "\\textbf{Remarque :} $g \\circ f \\neq f \\circ g$ en général — l'ordre compte.",
+            "\\emph{Mot clé} — $g \\circ f$ : on applique \\textbf{d'abord $f$}, puis $g$ sur le résultat."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment les variations de $f$ et $g$ déterminent-elles celles de $g \\circ f$ ?",
+          "body": [
+            "Soit $f$ définie sur $I$ et $g$ définie sur $f(I)$.",
+            {
+              "t": "ul",
+              "items": [
+                "Si $f$ et $g$ ont les \\textbf{mêmes variations} sur $I$ et $f(I)$ respectivement, alors $g \\circ f$ est \\textbf{croissante} sur $I$.",
+                "Si $f$ et $g$ ont des \\textbf{variations opposées} sur $I$ et $f(I)$ respectivement, alors $g \\circ f$ est \\textbf{décroissante} sur $I$."
+              ]
+            },
+            "En résumé : les signes des variations se \\textbf{multiplient} (même/même = même ; même/opposé = opposé)."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment déterminer les variations d'une composée $g \\circ f$ ?",
+          "body": [
+            "On décompose la fonction en $g \\circ f$ : la fonction \\textbf{intérieure} $f$ (ce qui est « dans » l'expression) et la fonction \\textbf{extérieure} $g$ (ce qui agit sur le résultat de $f$).",
+            "On étudie les variations de $f$ sur $I$, on précise l'image $f(I)$, puis on étudie les variations de $g$ sur $f(I)$.",
+            "On applique la \\textbf{règle des signes} : mêmes variations donnent composée \\textbf{croissante}, variations opposées donnent composée \\textbf{décroissante}.",
+            "\\textbf{Mnémotechnique :} $(+) \\times (+) = (+)$, $(-) \\times (-) = (+)$ donnent croissante ; $(+) \\times (-) = (-)$ donne décroissante."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f(x) = x^2 + 1$ et $g(x) = \\sqrt{x}$. Déterminons $D_{g \\circ f}$ et exprimons $(g \\circ f)(x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Domaine de $g \\circ f$ :} Il faut $x \\in D_f = \\mathbb{R}$ et $f(x) \\in D_g = [0\\,;\\,+\\infty[$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(x) \\geq 0",
+                      "\\Longleftrightarrow",
+                      "x^2 + 1 \\geq 0"
+                    ]
+                  ]
+                },
+                "Or $x^2 \\geq 0$ pour tout $x \\in \\mathbb{R}$, donc $x^2 + 1 \\geq 1 > 0$ pour tout $x$. La condition est toujours vérifiée.",
+                "Donc $D_{g \\circ f} = \\mathbb{R}$.",
+                "\\textbf{Expression de $g \\circ f$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(g \\circ f)(x)",
+                      "=",
+                      "g(f(x))"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "g(x^2 + 1)"
+                    ],
+                    [
+                      "",
+                      "[4pt]",
+                      "=",
+                      "\\sqrt{x^2 + 1}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $h(x) = \\dfrac{1}{(x-1)^2}$. Décomposer $h$ en composée de \\textbf{fonctions} simples et \\mot{deduire}{en déduire} ses variations sur $]1\\,;\\,+\\infty[$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On décompose $h = g \\circ f$ avec :",
+                {
+                  "t": "ul",
+                  "items": [
+                    "$f(x) = (x-1)^2$ (fonction carrée translatée)",
+                    "$g(t) = \\dfrac{1}{t}$ (fonction inverse)"
+                  ]
+                },
+                "\\textbf{Variations de $f$ sur $]1\\,;\\,+\\infty[$ :}",
+                "Pour $x > 1$, on a $x - 1 > 0$ et la fonction $t \\mapsto t^2$ est croissante sur $\\mathbb{R}^+$. Donc $f$ est \\textbf{strictement croissante} sur $]1\\,;\\,+\\infty[$, à valeurs dans $]0\\,;\\,+\\infty[$.",
+                "\\textbf{Variations de $g$ sur $]0\\,;\\,+\\infty[$ :}",
+                "$g(t) = \\frac{1}{t}$ est \\textbf{strictement décroissante} sur $]0\\,;\\,+\\infty[$.",
+                "\\textbf{Variations de $h = g \\circ f$ :}",
+                "$f$ est croissante et $g$ est décroissante : variations \\textbf{opposées}. Donc $h = g \\circ f$ est \\textbf{strictement décroissante} sur $]1\\,;\\,+\\infty[$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "title": "Fonctions périodiques",
+      "court": "Fonctions périodiques",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Certaines fonctions se répètent à intervalles réguliers : elles sont \\textbf{périodiques}. Connaître la période $T$ permet de réduire toute l'étude à un seul intervalle de longueur $T$ — le reste se déduit par translation."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand dit-on que $f$ est périodique de période $T$ ?",
+          "body": [
+            "Soit $f$ une fonction de domaine $D$. On dit que $f$ est \\textbf{périodique de période $T$} ($T > 0$) si les deux conditions sont vérifiées simultanément :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\forall x \\in D$, $x + T \\in D$",
+                "$\\forall x \\in D$, $f(x + T) = f(x)$"
+              ]
+            },
+            "La \\textbf{période} est le plus petit réel strictement positif vérifiant ces conditions.",
+            "\\textbf{Conséquence pratique :} Pour tracer la courbe d'une fonction $T$-périodique, il suffit de construire la courbe sur un intervalle de longueur $T$, puis de la \\textbf{translater} d'une longueur $T$ autant de fois que nécessaire."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les fonctions périodiques usuelles et leurs périodes ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Toute fonction \\textbf{constante} sur $\\mathbb{R}$ est périodique (tout réel non nul est une période).",
+                "La fonction \\textbf{partie entière} $x \\mapsto E(x)$ est périodique de période $T = 1$.",
+                "Les fonctions $x \\mapsto \\sin(x)$ et $x \\mapsto \\cos(x)$ sont périodiques de période $T = 2\\pi$.",
+                "La fonction $x \\mapsto \\tan(x)$ est périodique de période $T = \\pi$.",
+                "Les fonctions $x \\mapsto \\cos(ax)$ et $x \\mapsto \\sin(ax)$ ($a \\neq 0$) sont périodiques de période $T = \\dfrac{2\\pi}{|a|}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons \\textbf{la période} de $f(x) = \\sin(3x)$ et de $g(x) = \\cos\\!\\left(\\dfrac{x}{2}\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Pour $f(x) = \\sin(3x)$ :} La formule donne $T = \\dfrac{2\\pi}{|a|}$ avec $a = 3$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "T_f",
+                      "=",
+                      "\\frac{2\\pi}{3}"
+                    ]
+                  ]
+                },
+                "\\textbf{Vérification :} $f\\!\\left(x + \\dfrac{2\\pi}{3}\\right) = \\sin\\!\\left(3x + 2\\pi\\right) = \\sin(3x) = f(x)$. Résultat confirmé.",
+                "\\textbf{Pour $g(x) = \\cos\\!\\left(\\dfrac{x}{2}\\right)$ :} Ici $a = \\dfrac{1}{2}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "T_g",
+                      "=",
+                      "\\frac{2\\pi}{\\left|\\frac{1}{2}\\right|} = 4\\pi"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "title": "Position relative de courbes — équations et inéquations",
+      "court": "Position relative de courbes — équations et…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Jusqu'ici, chaque fonction était étudiée isolément. Quand on dispose de deux fonctions $f$ et $g$, on peut les \\textbf{comparer graphiquement} : les points d'intersection des courbes correspondent aux solutions de $f(x) = g(x)$, et la position relative des courbes traduit les inéquations $f(x) \\leq g(x)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment lire les solutions de $f(x) = g(x)$ et $f(x) \\geq g(x)$ sur un graphique ?",
+          "body": [
+            "Soient $\\mathcal{C}_f$ et $\\mathcal{C}_g$ les courbes de $f$ et $g$.",
+            {
+              "t": "ul",
+              "items": [
+                "Les \\textbf{solutions de $f(x) = g(x)$} sont les \\textbf{abscisses des points d'intersection} de $\\mathcal{C}_f$ et $\\mathcal{C}_g$.",
+                "Les \\textbf{solutions de $f(x) \\geq g(x)$} sont les abscisses des points où $\\mathcal{C}_f$ est \\textbf{au-dessus} de $\\mathcal{C}_g$ (ou les croise).",
+                "Les \\textbf{solutions de $f(x) \\leq g(x)$} sont les abscisses des points où $\\mathcal{C}_f$ est \\textbf{au-dessous} de $\\mathcal{C}_g$."
+              ]
+            },
+            "\\textbf{Cas particulier} — équation $f(x) = m$ et inéquation $f(x) \\geq m$ :",
+            {
+              "t": "ul",
+              "items": [
+                "Les solutions de $f(x) = m$ sont les abscisses des intersections de $\\mathcal{C}_f$ avec la droite horizontale $y = m$.",
+                "Les solutions de $f(x) \\geq m$ sont les abscisses des points de $\\mathcal{C}_f$ \\textbf{au-dessus} de la droite $y = m$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x) = x^2 - 1$ et $g(x) = x + 1$. Résolvons algébriquement $f(x) = g(x)$ et $f(x) \\leq g(x)$, puis interprétons graphiquement."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Résolution de $f(x) = g(x)$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2 - 1",
+                      "=",
+                      "x + 1"
+                    ],
+                    [
+                      "",
+                      "[4pt]x^2 - x - 2",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "[4pt](x - 2)(x + 1)",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                },
+                "Les solutions sont $x = 2$ et $x = -1$.",
+                "\\textbf{Interprétation graphique :} Les courbes $\\mathcal{C}_f$ et $\\mathcal{C}_g$ se coupent aux points d'abscisses $-1$ et $2$.",
+                "\\textbf{Résolution de $f(x) \\leq g(x)$ :}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2 - x - 2",
+                      "\\leq",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "[4pt](x-2)(x+1)",
+                      "\\leq",
+                      "0"
+                    ]
+                  ]
+                },
+                "Le produit est négatif entre les racines. Donc la solution est $x \\in [-1\\,;\\,2]$.",
+                "\\textbf{Interprétation :} Sur $[-1\\,;\\,2]$, la courbe de $f$ (parabole) est en dessous de la courbe de $g$ (droite)."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/1ere-bac-sc-math/generalites-fonctions/revisions/fiche_generalites_fonctions_cours.json"
+}

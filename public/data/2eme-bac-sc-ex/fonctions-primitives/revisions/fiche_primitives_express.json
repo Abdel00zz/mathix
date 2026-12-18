@@ -1,0 +1,321 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Les Fonctions Primitives",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2BAC Sciences"
+  },
+  "accueil": {
+    "intro": [
+      "Chercher une primitive, c'est inverser la dérivation : déterminer $F$ telle que $F' = f$ sur un intervalle donné. Ce calcul est le pont indispensable vers l'intégration et le calcul d'aires sous une courbe. La \\textbf{difficulté} récurrente est de reconnaître la forme $u'\\cdot g(u)$ dans une expression composée et d'ajuster le coefficient multiplicatif."
+    ],
+    "portrait": {
+      "name": "Isaac Barrow",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/David_Loggan-port_Isaac_Barrow.jpg",
+      "alt": "Portrait de Isaac Barrow",
+      "dates": "1630–1677"
+    }
+  },
+  "lexique": [
+    {
+      "key": "famille-de-primitives",
+      "term": "Famille de primitives",
+      "arabic": "مجموعة الدوال الأصلية",
+      "definition": "Ensemble des primitives qui ne diffèrent que par une constante."
+    },
+    {
+      "key": "constante-d-integration",
+      "term": "Constante d'intégration",
+      "arabic": "ثابت التكامل",
+      "definition": "Constante ajoutée à une primitive pour obtenir toute la famille des primitives."
+    },
+    {
+      "key": "forme-u-f-u",
+      "term": "Forme u'\\!f(u)",
+      "arabic": "صيغة u' f(u)",
+      "definition": "Forme qui permet de reconnaître une primitive par composition."
+    },
+    {
+      "key": "fonction-usuelle",
+      "term": "Fonction usuelle",
+      "arabic": "دالة مألوفة",
+      "definition": "Fonction dont les dérivées et primitives de référence sont connues."
+    },
+    {
+      "key": "exponentielle",
+      "term": "Exponentielle",
+      "arabic": "الدالة الأسية",
+      "definition": "Fonction dont une primitive est elle-même à un coefficient près."
+    },
+    {
+      "key": "logarithme-neperien",
+      "term": "Logarithme népérien",
+      "arabic": "اللوغاريتم النيبيري",
+      "definition": "Fonction dont la dérivée permet de primitiver certaines fractions."
+    }
+  ],
+  "sections": [
+    {
+      "id": "a",
+      "title": "Définition et existence",
+      "court": "Définition et existence",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Jusqu'à présent, on vous donnait une fonction et on la dérivait. Maintenant, on vous donne la \\textbf{dérivée} $f'$, et vous devez retrouver la \\textbf{fonction de départ} $f$.",
+            "C'est l'\\textbf{opération inverse} de la dérivation. Cette notion est fondamentale car elle ouvre l'accès au calcul intégral, qui mesure des quantités accumulées (travail, distance, charge électrique, etc.) par inversion de la dérivée."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi une fonction primitive",
+          "body": [
+            "Soit $f$ une fonction définie sur un intervalle $I$.",
+            "On dit que la fonction $F$ est une \\textbf{primitive} de la fonction $f$ sur l'intervalle $I$ si :",
+            {
+              "t": "ul",
+              "items": [
+                "$F$ est dérivable sur $I$",
+                "Pour tout $x \\in I$, on a $F'(x) = f(x)$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Vérifions que $F(x) = x^4 + 5x$ est une \\mot{primitive}{primitive} de $f(x) = 4x^3 + 5$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour vérifier si $F$ est bien une primitive de $f$, il suffit de calculer sa dérivée. On dérive terme par terme :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "F'(x)",
+                      "=",
+                      "(x^4)' + (5x)'"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "4x^3 + 5"
+                    ]
+                  ]
+                },
+                "Puisque $F'(x) = f(x)$, $F$ est bien une primitive de la fonction $f$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand est-on sûr qu'une primitive existe",
+          "body": [
+            "Si $f$ est une fonction \\textbf{continue} sur un intervalle $I$, alors $f$ admet au moins une fonction primitive sur cet intervalle $I$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La continuité est une condition suffisante pour affirmer qu'une primitive existe, mais elle n'est pas strictement nécessaire (certaines fonctions non continues admettent quand même des primitives)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "L'ensemble des primitives",
+      "court": "L'ensemble des primitives",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Combien y a-t-il de primitives pour une fonction",
+          "body": [
+            "Une fonction n'a jamais une seule primitive, elle en a une infinité !",
+            "Si $F$ admet une fonction primitive $F$ sur $I$, alors toutes les fonctions primitives de $f$ sur $I$ s'écrivent sous la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{F(x) + \\lambda}$"
+            },
+            "où $\\lambda$ est un nombre réel quelconque (car la dérivée d'une constante est zéro).",
+            "Ainsi, si $F_1$ et $F_2$ sont deux primitives de $f$, elles diffèrent seulement d'une constante : $F_2(x) = F_1(x) + \\lambda$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment trouver la primitive unique vérifiant $F(x_0) = y_0$",
+          "body": [
+            "Si $f$ admet une fonction primitive sur $I$ et si on choisit un point précis $x_0 \\in I$, alors il existe \\textbf{une unique} fonction primitive $F_0$ qui vérifie une condition initiale donnée :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{F_0(x_0) = y_0}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons l'\\mot{unique}{unique} \\mot{primitive}{primitive} $F_0$ de $f(x) = 2x$ telle que $F_0(1) = 8$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On sait que les primitives de $f(x) = 2x$ sont de la forme $F(x) = x^2 + \\lambda$, avec $\\lambda \\in \\mathbb{R}$.",
+                "On utilise la condition $F_0(1) = 8$ pour trouver la valeur exacte de la constante $\\lambda$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1^2 + \\lambda",
+                      "=",
+                      "8"
+                    ],
+                    [
+                      "",
+                      "1 + \\lambda",
+                      "=",
+                      "8"
+                    ],
+                    [
+                      "",
+                      "\\lambda",
+                      "=",
+                      "7"
+                    ]
+                  ]
+                },
+                "L'unique primitive cherchée est donc la fonction définie par $F_0(x) = x^2 + 7$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Tableau des primitives usuelles",
+      "court": "Tableau des primitives usuelles",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Comme pour les dérivées, il n'est pas question de tout deviner. Vous devez connaître par cœur le tableau des primitives des fonctions de référence."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les primitives des fonctions de base",
+          "body": [
+            "Dans ce tableau, $C$ représente une constante réelle arbitraire ($C \\in \\mathbb{R}$).",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|}\\hline \\textbf{Fonction } f(x) & \\textbf{Primitives } F(x) \\\\\\hline x^n \\quad (n \\in \\mathbb{N}) & \\displaystyle\\frac{x^{n+1}}{n+1} + C \\\\\\hline \\displaystyle\\frac{1}{x^n} \\quad (n \\in \\mathbb{N} \\setminus \\{0,1\\}) & \\displaystyle\\frac{-1}{(n-1)x^{n-1}} + C \\\\\\hline \\displaystyle\\frac{1}{x} & \\ln(x) + C \\\\\\hline \\displaystyle\\frac{1}{\\sqrt{x}} & 2\\sqrt{x} + C \\\\\\hline e^x & e^x + C \\\\\\hline \\cos(x) & \\sin(x) + C \\\\\\hline \\sin(x) & -\\cos(x) + C \\\\\\hline \\end{array}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons les primitives de la fonction $f(x) = x^3 + e^x - \\sin(x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On sait que la primitive d'une somme est la somme des primitives. On applique le tableau terme par terme.",
+                {
+                  "t": "ul",
+                  "items": [
+                    "La primitive de $x^3$ est $\\displaystyle\\frac{x^4}{4}$.",
+                    "La primitive de $e^x$ est $e^x$.",
+                    "La primitive de $\\sin(x)$ est $-\\cos(x)$."
+                  ]
+                },
+                "On obtient donc : $F(x) = \\displaystyle\\frac{x^4}{4} + e^x - (-\\cos(x)) + C$. Ce qui donne après simplification :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "F(x)",
+                      "=",
+                      "\\displaystyle\\frac{x^4}{4} + e^x + \\cos(x) + C"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Opérations et fonctions composées",
+      "court": "Opérations et fonctions composées",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Souvent, la fonction n'est pas un simple $x$, mais une expression complète $u(x)$. Le secret est de repérer la présence de sa dérivée $u'(x)$ juste à côté."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment intégrer les formes composées $u'\\cdot g(u)$",
+          "body": [
+            "Si $u$ est une fonction dérivable (notée $u'$ sa dérivée), on a les formules suivantes (avec $C \\in \\mathbb{R}$) :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|}\\hline \\textbf{Forme à reconnaître} & \\textbf{Primitives} \\\\\\hline u' \\times u^n \\quad (n \\in \\mathbb{N}) & \\displaystyle\\frac{u^{n+1}}{n+1} + C \\\\\\hline \\displaystyle\\frac{u'}{u^n} \\quad (n \\in \\mathbb{N} \\setminus \\{0,1\\}) & \\displaystyle\\frac{-1}{(n-1)u^{n-1}} + C \\\\\\hline \\displaystyle\\frac{u'}{u} & \\ln(u) + C \\\\\\hline \\displaystyle\\frac{u'}{\\sqrt{u}} & 2\\sqrt{u} + C \\\\\\hline u' \\times e^u & e^u + C \\\\\\hline u' \\times \\cos(u) & \\sin(u) + C \\\\\\hline u' \\times \\sin(u) & -\\cos(u) + C \\\\\\hline \\end{array}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons les primitives de la fonction $g(x) = \\displaystyle\\frac{2x}{x^2+5}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On remarque que le numérateur est exactement la dérivée du dénominateur. On pose $u(x) = x^2+5$, dont la dérivée est $u'(x) = 2x$.",
+                "La fonction $g$ s'écrit donc sous la forme $\\displaystyle\\frac{u'}{u}$.",
+                "D'après le tableau des composées, la primitive d'une telle forme est $\\ln(u)$. Puisque $x^2+5 > 0$, on obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "G(x)",
+                      "=",
+                      "\\ln(x^2+5) + C"
+                    ]
+                  ]
+                },
+                "où $C$ est une constante réelle."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-ex/fonctions-primitives/revisions/fiche_primitives_cours.json"
+}

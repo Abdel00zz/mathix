@@ -1,0 +1,703 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Dérivation Complète",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "1BAC Sciences Mathématiques"
+  },
+  "accueil": {
+    "intro": [
+      "La derivation permet de mesurer la variation instantanee d'une fonction et de relier calcul, tangente et sens de variation. Elle sert a decrire le mouvement, a optimiser une quantite et a comprendre localement la forme d'une courbe. La \\textbf{difficulte} principale est de passer d'un taux de variation a une limite rigoureuse, puis d'utiliser correctement les regles de derivation sans perdre le sens geometrique. Isaac Newton et Gottfried Leibniz ont construit ce langage au XVIIe siecle ; il structure encore toute la physique moderne."
+    ],
+    "portrait": {
+      "name": "Isaac Newton",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/GodfreyKneller-IsaacNewton-1689.jpg",
+      "alt": "Portrait de Isaac Newton",
+      "dates": "1643–1727"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Dérivabilité en un point",
+      "court": "Dérivabilité en un point",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La dérivabilité mesure la capacité d'une fonction à être approchée par une droite au voisinage d'un point. C'est un concept fondamental qui permet d'étudier le comportement local d'une fonction."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que signifie « $f$ est dérivable en $a$ » ?",
+          "body": [
+            "Soit $f$ une fonction définie sur un intervalle ouvert $I$ et $a \\in I$. On dit que $f$ est \\textbf{dérivable} en $a$ s'il existe un réel $l$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h} = \\blank[a1]{l}$"
+            },
+            "Le nombre $l$ est appelé le \\textbf{nombre dérivé} de $f$ en $a$ et noté $\\blank[a2]{f'(a)}$. On peut aussi écrire :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\lim_{x \\to a} \\frac{f(x)-f(a)}{x-a} = \\blank[a3]{f'(a)}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Le taux de variation $\\frac{f(x)-f(a)}{x-a}$ représente le rapport entre la variation de $y$ et celle de $x$. Quand $x$ se rapproche de $a$, ce rapport tend vers $f'(a)$. En physique, on utilise souvent la notation $\\frac{df}{dx}(a)$ pour désigner le nombre dérivé. Cette notation, appelée \\textbf{notation de Leibniz}, est particulièrement utile pour exprimer des grandeurs physiques comme la vitesse instantanée ou l'accélération."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrons que $f(x) = x^2$ est \\mot{derivable}{dérivable} en $a = 2$ et calculons $f'(2)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Calculons la limite :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{x\\to 2}\\frac{f(x)-f(2)}{x-2} = \\lim_{x\\to 2}\\frac{x^2-4}{x-2} = \\lim_{x\\to 2}\\frac{(x-2)(x+2)}{x-2}$"
+                },
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle = \\lim_{x\\to 2}(x+2) = \\blank[a4]{4}$"
+                },
+                "Donc $f$ est dérivable en $2$ et $f'(2)=\\blank[a5]{4}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Interprétation géométrique",
+      "court": "Interprétation géométrique",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le nombre dérivé possède une signification géométrique fondamentale : il représente le coefficient directeur de la tangente à la courbe au point considéré."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment écrire l'équation de la tangente à une courbe ?",
+          "body": [
+            "Soit $f$ une fonction dérivable en $a$ et $(C_f)$ sa courbe représentative. La droite $(T)$ passant par le point $(a, f(a))$ et de coefficient directeur $f'(a)$ est la \\textbf{tangente} à $(C_f)$ au point d'abscisse $a$.",
+            "Son équation est :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{y = \\blank[b1]{f'(a)}(x-a) + \\blank[b2]{f(a)}}$"
+            },
+            "La tangente est la meilleure approximation affine de $f$ au voisinage de $a$.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "/images/revision/tangente-parabole.svg",
+              "alt": "Parabole y = x² et tangente y = 4x − 4 au point A(2 ; 4).",
+              "caption": "Exemple : la tangente à la parabole $y=x^2$ en $a=2$ a pour pente $4$."
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons \\textbf{l'équation} de la \\mot{tangente}{tangente} à $f(x)=\\sqrt{x+3}$ au point d'\\mot{abscisse}{abscisse} $a=1$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On calcule $f(1)=\\sqrt{1+3}=\\blank[b3]{2}$.",
+                "Pour $x>-3$, $f'(x)=\\frac{1}{2\\sqrt{x+3}}$, donc $f'(1)=\\frac{1}{2\\sqrt{4}}=\\blank[b4]{\\frac{1}{4}}$.",
+                "L'équation de la tangente est : $y=\\frac{1}{4}(x-1)+2$, soit $y=\\frac{1}{4}x+\\blank[b5]{\\frac{7}{4}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que l'approximation affine d'une fonction ?",
+          "body": [
+            "Soit $f$ dérivable en $a$. Il existe une fonction $\\varphi$ définie sur $I$ telle que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle f(x)=f'(a)(x-a)+f(a)+(x-a)\\varphi(x) \\text{ et } \\varphi(a)=\\blank[b6]{0}$"
+            },
+            "La fonction affine $g(x)=f'(a)(x-a)+f(a)$ est l'\\textbf{approximation affine} de $f$ au voisinage de $a$.",
+            "Pour $x$ proche de $a$ : $f(x)\\approx \\blank[b7]{g(x)}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Les approximations affines sont très utiles pour les calculs approchés. Pour $h$ voisin de $0$, on retient :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\sqrt{1+h} \\approx 1 + \\frac{h}{\\blank[b8]{2}}$ (approximation de la racine carrée)",
+                "$\\displaystyle\\frac{1}{1+h} \\approx 1 - \\blank[b9]{h}$ (approximation de l'inverse)",
+                "$(1+h)^2 \\approx 1 + \\blank[b10]{2h}$ (approximation du carré)",
+                "$(1+h)^3 \\approx 1 + 3h$ (approximation du cube)"
+              ]
+            },
+            "Ces formules permettent de calculer rapidement des valeurs approchées sans calculatrice."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Dérivabilité à droite et à gauche",
+      "court": "Dérivabilité à droite et à gauche",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Certaines fonctions ne sont pas dérivables en un point mais possèdent des dérivées à droite ou à gauche. Cette notion est utile pour étudier les fonctions définies par morceaux."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment définir la dérivée à droite et la dérivée à gauche ?",
+          "body": [
+            "Soit $f$ définie sur $[a, a+r[$ avec $r>0$. On dit que $f$ est \\textbf{dérivable à droite} en $a$ si la limite suivante existe et est finie :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\lim_{h\\to 0^+}\\frac{f(a+h)-f(a)}{h}=f'_d(a)$"
+            },
+            "Soit $f$ définie sur $]a-r, a]$ avec $r>0$. On dit que $f$ est \\textbf{dérivable à gauche} en $a$ si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\lim_{h\\to 0^-}\\frac{f(a+h)-f(a)}{h}=\\blank[c1]{f'_g(a)}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle condition faut-il vérifier pour conclure que $f$ est dérivable en $a$ ?",
+          "body": [
+            "$f$ est dérivable en $a$ si et seulement si :",
+            {
+              "t": "ol",
+              "items": [
+                "$f$ est dérivable à droite en $a$",
+                "$f$ est dérivable à gauche en $a$",
+                "$f'_d(a) = \\blank[c2]{f'_g(a)}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrons que $f(x)=|x-3|$ n'est pas \\mot{derivable}{dérivable} en $a=3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour $x>3$, on a $|x-3|=x-3$. À droite :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'_d(3)=\\lim_{x\\to 3^+}\\frac{|x-3|-0}{x-3}=\\lim_{x\\to 3^+}\\frac{x-3}{x-3}=\\blank[c3]{1}$"
+                },
+                "Pour $x<3$, on a $|x-3|=-(x-3)$. À gauche :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'_g(3)=\\lim_{x\\to 3^-}\\frac{|x-3|-0}{x-3}=\\lim_{x\\to 3^-}\\frac{-(x-3)}{x-3}=\\blank[c4]{-1}$"
+                },
+                "Comme $f'_d(3)\\neq f'_g(3)$, $f$ n'est pas dérivable en $3$. La courbe admet un \\textbf{point anguleux} en $(3, 0)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que se passe-t-il quand le taux de variation tend vers l'infini ?",
+          "body": [
+            "Si $\\displaystyle\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a}=+\\infty$ ou $-\\infty$, alors $f$ n'est pas dérivable en $a$.",
+            "Dans ce cas, $(C_f)$ admet au point d'abscisse $a$ une \\textbf{tangente verticale} d'équation $\\blank[c5]{x=a}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Quatre configurations possibles au voisinage d'un point :",
+            {
+              "t": "ol",
+              "items": [
+                "La courbe admet une tangente (les deux demi-tangentes coïncident)",
+                "La courbe admet un point anguleux (pentes différentes à gauche et à droite)",
+                "La courbe admet une tangente verticale (limite infinie des deux côtés)",
+                "La courbe admet une demi-tangente verticale d'un seul côté"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Une fonction peut être \\textbf{continue} en un point sans y être dérivable. Par exemple, $f(x)=|x|$ est continue en $0$ mais n'est pas dérivable en $0$ car $f'_d(0)=\\blank[c6]{1}$ et $f'_g(0)=\\blank[c7]{-1}$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Fonction dérivée et opérations",
+      "court": "Fonction dérivée et opérations",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Lorsqu'une fonction est dérivable en tout point d'un intervalle, on peut définir sa fonction dérivée. Pour dériver des fonctions combinées, on dispose de règles de calcul efficaces."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'appelle-t-on la fonction dérivée de $f$ ?",
+          "body": [
+            "Soit $f$ définie sur un intervalle $I$. On dit que $f$ est \\textbf{dérivable sur} $I$ si elle est dérivable en tout point $x$ de $I$.",
+            "La fonction $f'$ qui à chaque $x\\in I$ associe $\\blank[d1]{f'(x)}$ est appelée \\textbf{fonction dérivée} de $f$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les dérivées des fonctions de référence ?",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Fonction } f(x) & \\textbf{Dérivée } f'(x) & \\textbf{Domaine} \\\\\\hline\\hline c \\text{ (constante)} & 0 & \\mathbb{R} \\\\\\hline ax+b & a & \\mathbb{R} \\\\\\hline x^n \\;(n\\in\\mathbb{N}^*) & nx^{n-1} & \\mathbb{R} \\\\\\hline \\dfrac{1}{x} & -\\dfrac{1}{x^2} & \\mathbb{R}^* \\\\\\hline \\dfrac{1}{x^n} & -\\dfrac{n}{x^{n+1}} & \\mathbb{R}^* \\\\\\hline \\sqrt{x} & \\dfrac{1}{2\\sqrt{x}} & ]0,+\\infty[ \\\\\\hline \\sin x & \\cos x & \\mathbb{R} \\\\\\hline \\cos x & -\\sin x & \\mathbb{R} \\\\\\hline \\tan x & 1+\\tan^2 x = \\dfrac{1}{\\cos^2 x} & \\mathbb{R}\\setminus\\{\\frac{\\pi}{2}+k\\pi\\} \\\\\\hline\\end{array}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment dériver une somme, un produit ou un quotient ?",
+          "body": [
+            "Soit $u$ et $v$ deux fonctions dérivables sur $I$, $\\lambda\\in\\mathbb{R}$, $n\\in\\mathbb{N}^*$.",
+            "\\textbf{Somme et multiple :}",
+            {
+              "t": "ul",
+              "items": [
+                "$(u+v)' = \\blank[d2]{u'+v'}$ et $(\\lambda\\,u)' = \\lambda\\,u'$"
+              ]
+            },
+            "\\textbf{Produit :} \\emph{(attention : $(uv)'\\neq u'v'$)}",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle (u\\times v)' = \\blank[d3]{u'v+uv'}$"
+            },
+            "\\textbf{Quotient :} si $v(x)\\neq 0$ sur $I$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\left(\\frac{u}{v}\\right)' = \\frac{\\blank[d4]{u'v-uv'}}{v^2} \\qquad \\left(\\frac{1}{v}\\right)' = \\blank[d5]{-\\frac{v'}{v^2}}$"
+            },
+            "\\textbf{Puissances et racines :}",
+            {
+              "t": "ul",
+              "items": [
+                "$(u^n)' = n\\,u^{n-1}\\cdot u'$",
+                "$(\\sqrt{u})' = \\blank[d6]{\\dfrac{u'}{2\\sqrt{u}}}$ (si $u > 0$)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons les dérivées de $f(x)=x^3\\sin(x)$ et $g(x)=\\dfrac{x^2}{x-1}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Produit :} $u=x^3$, $v=\\sin x$, donc $u'=\\blank[d7]{3x^2}$, $v'=\\blank[d8]{\\cos x}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'(x)=3x^2\\sin(x)+x^3\\cos(x)$"
+                },
+                "\\textbf{Quotient :} $u=x^2$, $v=x-1$, donc $u'=2x$, $v'=1$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle g'(x)=\\frac{\\blank[d9]{2x}(x-1)-x^2}{(x-1)^2}=\\frac{x^2-2x}{(x-1)^2}=\\frac{x(x-2)}{(x-1)^2}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment dériver une fonction composée $g \\circ f$ ?",
+          "body": [
+            "Soit $f$ dérivable sur $I$ et $g$ dérivable sur $J$ contenant $f(I)$. Alors $g\\circ f$ est \\blank[d10]{dérivable} sur $I$ et :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(g\\circ f)'(x) = g'(\\blank[d11]{f(x)}) \\times f'(x)}$"
+            },
+            "En posant $u=f(x)$ : $(g(u))'=\\blank[d12]{g'(u)}\\times u'$"
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Dérivons} $h_1(x)=\\sin(5x)$ et $h_2(x)=(x^2+1)^3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{$h_1$ :} $u=\\blank[d13]{5x}$ ($u'=5$), $g(u)=\\sin u$ ($g'(u)=\\cos u$).",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle h_1'(x)=\\blank[d14]{\\cos(5x)}\\times 5=5\\cos(5x)$"
+                },
+                "\\textbf{$h_2$ :} $u=\\blank[d15]{x^2+1}$ ($u'=2x$), $g(u)=u^3$ ($g'(u)=3u^2$).",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle h_2'(x)=3(x^2+1)^2\\times 2x=6x(x^2+1)^2$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Les formules $(u^n)'$, $(\\sqrt{u})'$ et $\\left(\\dfrac{1}{u}\\right)'$ sont toutes des cas particuliers de la dérivée composée $(g\\circ f)'=g'(f(x))\\cdot f'(x)$. On identifie la \\textbf{fonction intérieure} $u=f(x)$ et la \\textbf{fonction extérieure} $g$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$(u^n)'$ : $g(t)=t^n$, d'où $g'(t)=nt^{n-1}$",
+                "$(\\sqrt{u})'$ : $g(t)=\\sqrt{t}$, d'où $g'(t)=\\dfrac{1}{2\\sqrt{t}}$",
+                "$\\left(\\dfrac{1}{u}\\right)'$ : $g(t)=\\dfrac{1}{t}$, d'où $g'(t)=-\\dfrac{1}{t^2}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons la \\textbf{dérivée} de $f(x)=\\dfrac{1}{\\tan(x)}$ sur $\\left]0\\,;\\,\\dfrac{\\pi}{2}\\right[$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $u(x)=1$, $v(x)=\\tan(x)$, d'où $u'=0$, $v'=\\dfrac{1}{\\cos^2 x}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'(x)=\\frac{0-\\frac{1}{\\cos^2 x}}{\\tan^2(x)}=\\frac{-1}{\\blank[d16]{\\cos^2(x)\\,\\tan^2(x)}}=-\\frac{1}{\\sin^2(x)}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Erreur fréquente : ne pas confondre $(uv)'$ avec $u'v'$. La règle correcte est $(uv)'=\\blank[d17]{u'v+uv'}$. Par exemple, $(x\\sin x)' = \\sin x + x\\cos x$ et non $\\cos x$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Dérivée et sens de variations",
+      "court": "Dérivée et sens de variations",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le signe de la dérivée donne des informations précieuses sur le sens de variation d'une fonction. C'est l'une des applications les plus importantes de la dérivation."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quel est le lien entre le signe de $f'$ et les variations de $f$ ?",
+          "body": [
+            "Soit $f$ dérivable sur un intervalle $I$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$f$ croissante sur $I$ implique $f'(x)\\ge\\blank[e1]{0}$ sur $I$",
+                "$f$ décroissante sur $I$ implique $f'(x)\\le\\blank[e2]{0}$ sur $I$",
+                "Si $f'(x)>0$ sur $I$ (sauf en un nombre fini de points), alors $f$ est strictement \\blank[e3]{croissante} sur $I$",
+                "Si $f'(x)<0$ sur $I$ (sauf en un nombre fini de points), alors $f$ est strictement \\blank[e4]{décroissante} sur $I$",
+                "Si $f'(x)=0$ sur $I$, alors $f$ est \\blank[e5]{constante} sur $I$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Ces résultats ne sont valables que sur un \\textbf{intervalle}. Par exemple, $f(x)=\\frac{1}{x}$ a $f'(x)=-\\frac{1}{x^2}<0$ sur $]-\\infty,0[$ et sur $]0,+\\infty[$, donc $f$ est décroissante sur chacun de ces intervalles séparément, mais pas sur $\\mathbb{R}^*$ tout entier (car $f(-1)=-1<f(1)=1$)."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Étudions les variations de $f(x)=\\dfrac{2x+3}{x-1}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le domaine est $D_f=\\mathbb{R}\\setminus\\{1\\}$.",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f'(x)=\\frac{2(x-1)-(2x+3)}{(x-1)^2}=\\frac{-5}{(x-1)^2}$"
+                },
+                "Puisque $(x-1)^2>0$ pour $x\\neq 1$, on a $f'(x)<0$ partout.",
+                {
+                  "t": "tkz",
+                  "src": "\\def\\arraystretch{2.0}\\begin{array}{|c|ccccc|}\\hline x & \\minf & & 1 & & \\pinf \\\\\\hline f'(x) & & \\blank[e6]{\\moins} & \\dbar & \\blank[e7]{\\moins} & \\\\\\hline f & \\tvstrut 2 & \\fledown & \\dbar & \\fledown & 2 \\\\\\hline\\end{array}"
+                },
+                "Donc $f$ est strictement décroissante sur $]-\\infty,1[$ et sur $\\blank[e8]{]1,+\\infty[}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Dérivée et extremums",
+      "court": "Dérivée et extremums",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les extremums correspondent aux points où la fonction atteint des valeurs maximales ou minimales localement. La dérivée permet de les détecter."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Si $f$ admet un extremum en $a$, que vaut $f'(a)$ ?",
+          "body": [
+            "Soit $f$ dérivable sur un intervalle ouvert $I$ et $a\\in I$.",
+            "Si $f$ admet un \\textbf{extremum local} en $a$, alors nécessairement $\\blank[f1]{f'(a)=0}$.",
+            "La tangente à $(C_f)$ au point d'abscisse $a$ est alors \\blank[f2]{horizontale}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La réciproque est fausse : $f'(a)=0$ ne garantit pas un extremum. Par exemple, $f(x)=x^3$ vérifie $f'(0)=0$ mais $f$ est strictement croissante sur $\\mathbb{R}$ (car $f'(x)=3x^2\\ge 0$). Il faut étudier le \\textbf{changement de signe} de $f'$ au voisinage de $a$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment savoir s'il s'agit d'un maximum ou d'un minimum ?",
+          "body": [
+            "Soit $f$ dérivable sur un intervalle ouvert $I$ et $a\\in I$ avec $f'(a) = 0$ :",
+            {
+              "t": "ol",
+              "items": [
+                "Si $f'$ passe du \\textbf{positif au négatif} en $a$, alors $f(a)$ est un \\blank[f3]{maximum} local",
+                "Si $f'$ passe du \\textbf{négatif au positif} en $a$, alors $f(a)$ est un \\blank[f4]{minimum} local",
+                "Si $f'$ ne change pas de signe, il n'y a pas d'extremum"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons les extremums de $f(x)=x^2-2x+5$ sur $\\mathbb{R}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$f'(x)=2x-2$, donc $f'(x)=0$ pour $x=\\blank[f5]{1}$.",
+                {
+                  "t": "tkz",
+                  "src": "\\def\\arraystretch{2.0}\\begin{array}{|c|ccccc|}\\hline x & \\minf & & 1 & & \\pinf \\\\\\hline f'(x) & & \\blank[f6]{\\moins} & \\zero & \\blank[f7]{\\plus} & \\\\\\hline f & \\tvstrut \\pinf & \\fledown & \\blank[f8]{4} & \\fleup & \\pinf \\\\\\hline\\end{array}"
+                },
+                "$f'$ passe de $-$ à $+$ en $x=1$, donc $f$ admet un \\textbf{minimum} en $x=1$ avec $f(1)=\\blank[f9]{4}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Dérivées successives",
+      "court": "Dérivées successives",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La dérivation peut être répétée pour obtenir des dérivées d'ordre supérieur. Ces dérivées successives sont utiles pour étudier la convexité et résoudre des équations différentielles."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que signifie dériver une fonction plusieurs fois ?",
+          "body": [
+            "Soit $f$ dérivable sur $I$. On dit que $f$ est \\textbf{deux fois dérivable} si $f'$ est elle-même dérivable. La dérivée de $f'$ est notée $f''$ (\\textbf{dérivée seconde}).",
+            "Plus généralement, la \\textbf{dérivée $n$-ième} est définie par récurrence :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle f^{(n)} = \\blank[g1]{(f^{(n-1)})'}$"
+            },
+            "avec $f^{(0)}=\\blank[g2]{f}$ et $f^{(1)}=f'$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons les dérivées successives de $f(x)=\\sin(x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(x)",
+                      "=",
+                      "\\sin(x)"
+                    ],
+                    [
+                      "",
+                      "f'(x)",
+                      "=",
+                      "\\blank[g3]{\\cos(x)}"
+                    ],
+                    [
+                      "",
+                      "f''(x)",
+                      "=",
+                      "-\\sin(x)"
+                    ],
+                    [
+                      "",
+                      "f'''(x)",
+                      "=",
+                      "-\\cos(x)"
+                    ],
+                    [
+                      "",
+                      "f^{(4)}(x)",
+                      "=",
+                      "\\sin(x) = f(x)"
+                    ]
+                  ]
+                },
+                "Les dérivées se répètent avec une période de $\\blank[g4]{4}$. On peut montrer que :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle f^{(n)}(x) = \\sin\\left(x + \\frac{n\\pi}{\\blank[g5]{2}}\\right)$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Équations différentielles",
+      "court": "Équations différentielles",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Une équation différentielle relie une fonction inconnue à ses dérivées. Ces équations modélisent de nombreux phénomènes physiques : oscillations, circuits électriques, croissance de populations."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'une équation différentielle ?",
+          "body": [
+            "Une \\textbf{équation différentielle} est une équation dont l'inconnue est une \\textbf{fonction} $y$, et qui fait intervenir $y$ et ses dérivées $y'$, $y''$, etc.",
+            "L'\\textbf{ordre} de l'équation est l'ordre de la plus haute dérivée qui y apparaît.",
+            "Par exemple, $y''+\\omega^2 y=0$ est d'ordre $\\blank[h1]{2}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les solutions de $y'' + \\omega^2 y = 0$ ?",
+          "body": [
+            "Soit $\\omega$ un réel non nul. Les solutions sont les fonctions $y$ définies sur $\\mathbb{R}$ par :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{y(x)=a\\cos(\\omega x)+b\\sin(\\omega x)}$"
+            },
+            "où $a$ et $b$ sont des constantes réelles.",
+            "On peut aussi écrire : $y(x)=A\\cos(\\omega x+\\varphi)$ avec $A$ l'\\textbf{amplitude} et $\\varphi$ la \\textbf{phase initiale}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Avec deux conditions initiales $y(x_0)=y_0$ et $y'(x_0)=y_1$, on détermine une \\textbf{unique} solution. C'est le \\textbf{problème de Cauchy} : les constantes $a$ et $b$ sont entièrement fixées par ces deux conditions."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons \\textbf{$y''+16y=0$} avec $y(0)=0$ et $y'(0)=-1$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a $\\omega^2=16$, donc $\\omega=4$. La solution générale est :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle y(x)=a\\cos(4x)+b\\sin(4x)$"
+                },
+                "Dérivons : $y'(x)=-4a\\sin(4x)+4b\\cos(4x)$.",
+                "Conditions initiales :",
+                {
+                  "t": "ol",
+                  "items": [
+                    "$y(0)=a=\\blank[h2]{0}$",
+                    "$y'(0)=4b=-1$, d'où $b=\\blank[h3]{-\\frac{1}{4}}$"
+                  ]
+                },
+                "La solution unique est : $\\boxed{y(x)=-\\dfrac{1}{4}\\sin(4x)}$"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/1ere-bac-sc-math/derivation/revisions/fiche_derivation_cours.json"
+}

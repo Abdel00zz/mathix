@@ -1,0 +1,2076 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Les fonctions logarithmiques",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2BAC Sciences Mathématiques BIOF"
+  },
+  "accueil": {
+    "intro": [
+      "Comprendre la fonction $\\ln$, maîtriser ses règles de calcul et l'utiliser dans les équations, les limites, la dérivation et les primitives. Le logarithme transforme les produits en sommes, mais il impose une vigilance constante sur les domaines de définition. \\textbf{Avant toute transformation, il faut vérifier que chaque argument logarithmique est strictement positif.} John Napier a développé les logarithmes pour simplifier les calculs multiplicatifs, ouvrant la voie à un outil central de l'analyse moderne."
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Origine et définition du logarithme népérien",
+      "court": "Origine et définition du logarithme népérien",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le logarithme népérien apparaît lorsqu'on cherche une fonction dérivable qui transforme un produit en une somme. Cette propriété conduit naturellement à une dérivée proportionnelle à $1/x$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Pourquoi le produit devient-il une somme",
+          "body": [
+            "Supposons qu'une fonction $f$ vérifie $f(xy)=f(x)+f(y)$ pour tous $x>0$ et $y>0$. En prenant $x=y=1$, on obtient $f(1)=2f(1)$, donc $f(1)=0$. En dérivant par rapport à $y$, avec $x$ fixé, on trouve $x f'(xy)=f'(y)$, puis $f'(x)=\\dfrac{f'(1)}{x}$ en choisissant $y=1$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment définir la fonction $\\ln$",
+          "body": [
+            "La fonction \\textbf{logarithme népérien}, notée $\\ln$, est l'unique primitive de la fonction $x\\mapsto\\dfrac1x$ sur $]0\\,;+\\infty[$ qui s'annule en $1$. Ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\ln(1)=0\\qquad\\text{et}\\qquad \\ln'(x)=\\dfrac1x\\ \\text{pour }x>0}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les premières conséquences de la définition",
+          "body": [
+            "La définition fournit immédiatement :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\ln$ est définie, dérivable et continue sur $]0\\,;+\\infty[$.",
+                "$\\ln(1)=0$.",
+                "$\\ln'(x)=\\dfrac1x>0$ pour tout $x>0$.",
+                "$\\ln$ est strictement croissante sur $]0\\,;+\\infty[$.",
+                "$\\ln(u(x))$ existe exactement lorsque $u(x)>0$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f$ une fonction \\mot{derivable}{dérivable} sur $]0\\,;+\\infty[$ telle que $f(xy)=f(x)+f(y)$. \\textbf{Déterminons} $f(1)$ puis la forme de $f'(x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "En prenant $x=y=1$, on obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "f(1)+f(1),"
+                    ],
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "\\blank[a1]{0}."
+                    ]
+                  ]
+                },
+                "Fixons ensuite $x>0$ et dérivons l'égalité par rapport à $y$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\blank[a2]{x}f'(xy)",
+                      "=",
+                      "f'(y)."
+                    ]
+                  ]
+                },
+                "En choisissant $y=1$, il vient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x f'(x)",
+                      "=",
+                      "f'(1),"
+                    ],
+                    [
+                      "",
+                      "f'(x)",
+                      "=",
+                      "\\dfrac{f'(1)}{\\blank[a3]{x}}."
+                    ]
+                  ]
+                },
+                "En posant $k=f'(1)$, on obtient finalement :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{f(1)=0\\qquad\\text{et}\\qquad f'(x)=\\dfrac{\\blank[a4]{k}}{x}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Condition de définition :} on ne prend jamais le logarithme népérien d'un nombre nul ou négatif. Toute expression $\\ln(u(x))$ exige d'abord la condition $u(x)>0$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Croissance, signe et comparaison avec $\\ln$",
+      "court": "Croissance, signe et comparaison avec $\\ln$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La stricte croissance de la fonction logarithme permet de comparer deux arguments positifs. Elle permet aussi de déterminer immédiatement le signe d'un logarithme."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment comparer deux logarithmes",
+          "body": [
+            "Pour tous réels $a>0$ et $b>0$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\ln a=\\ln b$ si et seulement si $a=b$.",
+                "$\\ln a\\leq\\ln b$ si et seulement si $a\\leq b$.",
+                "$\\ln a>0$ si et seulement si $a>1$.",
+                "$\\ln a<0$ si et seulement si $0<a<1$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Comparons} les nombres $\\ln\\!\\left(\\dfrac32\\right)$, $0$ et $\\ln 2$, sans utiliser de \\mot{approchee}{valeur approchée}."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 1<\\dfrac{3}{\\blank[b1]{2}}<2.$"
+                },
+                "Comme $\\ln$ est strictement croissante sur $]0\\,;+\\infty[$, on peut appliquer $\\ln$ aux trois membres :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\ln 1<\\ln\\!\\left(\\dfrac32\\right)<\\ln\\blank[b2]{2}.$"
+                },
+                "Or $\\ln 1=\\blank[b3]{0}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{0<\\ln\\!\\left(\\dfrac32\\right)<\\ln 2}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons le signe} de $\\ln(x-2)$ selon les valeurs de $x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "L'expression existe lorsque $x-2>0$, donc pour $x>\\blank[b4]{2}$. Sur ce domaine :",
+                {
+                  "t": "ul",
+                  "items": [
+                    "$\\ln(x-2)<0$ lorsque $0<x-2<\\blank[b5]{1}$, soit $2<x<3$.",
+                    "$\\ln(x-2)=0$ lorsque $x-2=\\blank[b6]{1}$, soit $x=3$.",
+                    "$\\ln(x-2)>0$ lorsque $x-2>1$, soit $x>3$."
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\ln(x-2)\\begin{cases}<\\blank[b7]{0}&\\text{si }2<x<3,\\\\=0&\\text{si }x=3,\\\\>0&\\text{si }x>3.\\end{cases}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La possibilité de supprimer les logarithmes dans une égalité ou une inégalité repose uniquement sur la \\textbf{stricte croissance} de $\\ln$. Les arguments doivent être positifs avant d'utiliser cette propriété."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Règles algébriques du logarithme népérien",
+      "court": "Règles algébriques du logarithme népérien",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les propriétés algébriques de $\\ln$ servent à transformer produits, quotients et puissances. Elles ne s'appliquent jamais directement à une somme ou à une différence."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les règles de calcul de $\\ln$",
+          "body": [
+            "Pour $x>0$, $y>0$ et $r\\in\\mathbb{Q}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\ln(xy)=\\ln x+\\ln y$.",
+                "$\\ln\\!\\left(\\dfrac1x\\right)=-\\ln x$.",
+                "$\\ln\\!\\left(\\dfrac{x}{y}\\right)=\\ln x-\\ln y$.",
+                "$\\ln(x^r)=r\\ln x$.",
+                "$\\ln(\\sqrt{x})=\\dfrac12\\ln x$ et $\\ln(\\sqrt[n]{x})=\\dfrac1n\\ln x$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Une erreur classique, que vous ne devez pas commettre : aucune formule ne permet d'écrire $\\ln(x+y)=\\ln x+\\ln y$. De même, $(\\ln x)^2$, souvent noté $\\ln^2x$, ne doit pas être confondu avec $\\ln(x^2)=2\\ln x$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On donne $\\ln2\\simeq0{,}7$ et $\\ln3\\simeq1{,}1$. \\textbf{Calculons} plusieurs logarithmes \\mot{independants}{indépendants} :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\ln6$ ;",
+                "$\\ln72$ ;",
+                "$\\ln\\!\\left(\\dfrac32\\right)$ ;",
+                "$\\ln(\\sqrt6)$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$\\ln6=\\ln\\blank[c1]{2}+\\ln3\\simeq0{,}7+1{,}1=\\boxed{1{,}8}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $72=2^3\\cdot3^2$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\ln72",
+                      "=",
+                      "\\blank[c2]{3}\\ln2+2\\ln3"
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\simeq3(0{,}7)+2(1{,}1)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\blank[c3]{4{,}3}}."
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "$\\ln\\!\\left(\\dfrac32\\right)=\\ln3-\\blank[c4]{\\ln2}\\simeq\\boxed{0{,}4}$."
+              ]
+            },
+            {
+              "q": 4,
+              "body": [
+                "$\\ln(\\sqrt6)=\\dfrac{1}{\\blank[c5]{2}}\\ln6\\simeq\\boxed{0{,}9}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment exploiter deux expressions conjuguées",
+          "body": [
+            "Lorsque deux arguments contiennent des expressions conjuguées, on calcule d'abord leur produit. Si ce produit vaut $1$, les deux logarithmes sont opposés, car $\\ln\\!\\left(\\dfrac1u\\right)=-\\ln u$. On rassemble ensuite les coefficients avant de simplifier."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Simplifions} $C=\\ln\\!\\left((\\sqrt2+1)^{2015}\\right)+\\ln\\!\\left((\\sqrt2-1)^{2019}\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On sort d'abord les exposants :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "C",
+                      "=",
+                      "2015\\ln(\\sqrt2+1)+\\blank[c6]{2019}\\ln(\\sqrt2-1)."
+                    ]
+                  ]
+                },
+                "Or :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(\\sqrt2+1)(\\sqrt2-1)",
+                      "=",
+                      "\\blank[c7]{1},"
+                    ],
+                    [
+                      "",
+                      "\\sqrt2-1",
+                      "=",
+                      "\\dfrac1{\\sqrt2+1},"
+                    ],
+                    [
+                      "",
+                      "\\ln(\\sqrt2-1)",
+                      "=",
+                      "-\\blank[c8]{\\ln(\\sqrt2+1)}."
+                    ]
+                  ]
+                },
+                "En posant $L=\\ln(\\sqrt2+1)$, on obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "C",
+                      "=",
+                      "2015L-2019L"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[c9]{-4}L."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{C=-4\\ln(\\sqrt2+1)}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Résolution des équations logarithmiques",
+      "court": "Résolution des équations logarithmiques",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Une équation logarithmique se résout dans un domaine déterminé avant toute transformation. La stricte croissance de $\\ln$ permet ensuite de comparer directement les arguments."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une équation avec $\\ln$",
+          "body": [
+            "La démarche respecte trois moments :",
+            {
+              "t": "ol",
+              "items": [
+                "Écrire toutes les conditions de positivité et déterminer le domaine $D$.",
+                "Regrouper les logarithmes, puis utiliser la stricte croissance de $\\ln$.",
+                "Conserver uniquement les solutions appartenant à $D$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $\\ln(2x-1)-\\ln(1-x)=0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les deux logarithmes exigent :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2x-1",
+                      ">",
+                      "0,"
+                    ],
+                    [
+                      "",
+                      "\\blank[d1]{1}-x",
+                      ">",
+                      "0."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D=\\left]\\dfrac{1}{\\blank[d2]{2}}\\,;1\\right[.$"
+                },
+                "Sur $D$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\ln(2x-1)",
+                      "=",
+                      "\\ln(1-x),"
+                    ],
+                    [
+                      "",
+                      "2x-1",
+                      "=",
+                      "1-x,"
+                    ],
+                    [
+                      "",
+                      "\\blank[d3]{3}x",
+                      "=",
+                      "2,"
+                    ],
+                    [
+                      "",
+                      "x",
+                      "=",
+                      "\\dfrac23."
+                    ]
+                  ]
+                },
+                "Comme $\\dfrac23\\in D$, la solution convient. Donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\left\\{\\dfrac{2}{\\blank[d4]{3}}\\right\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Quand poser $t=\\ln x$",
+          "body": [
+            "Lorsque l'équation contient plusieurs puissances de $\\ln x$, on pose $t=\\ln x$. On résout alors une équation algébrique en $t$, puis on revient à $x$ grâce à la relation $\\ln x=t$, soit $x=e^t$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $2(\\ln x)^2+\\ln x-6=0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le domaine est $D=]0\\,;+\\infty[$. Posons $t=\\blank[d5]{\\ln x}$. L'équation devient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2t^2+t-6",
+                      "=",
+                      "0."
+                    ]
+                  ]
+                },
+                "Son discriminant vaut $\\Delta=\\blank[d6]{49}$, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "t",
+                      "=",
+                      "\\blank[d7]{-2}\\qquad\\text{ou}\\qquad t=\\dfrac32."
+                    ]
+                  ]
+                },
+                "On revient à $x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x",
+                      "=",
+                      "e^{-2}\\qquad\\text{ou}\\qquad x=e^{3/2}=e\\sqrt e."
+                    ]
+                  ]
+                },
+                "Les deux valeurs sont positives. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\left\\{e^{\\blank[d8]{-2}}\\,;e\\sqrt e\\right\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Vérification obligatoire :} une valeur obtenue après transformation peut annuler ou rendre négatif un argument logarithmique. Elle doit alors être éliminée."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Résolution des inéquations logarithmiques",
+      "court": "Résolution des inéquations logarithmiques",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Dans une inéquation en logarithmes népériens, la stricte croissance de $\\ln$ conserve le sens de comparaison. Le domaine reste cependant prioritaire."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Pourquoi le sens est-il conservé avec $\\ln$",
+          "body": [
+            "Pour $u>0$ et $v>0$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\ln u\\leq\\ln v\\iff u\\leq v}$"
+            },
+            "La fonction $\\ln$ étant strictement croissante, aucun changement de sens ne se produit lorsqu'on supprime les logarithmes."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment résoudre une inéquation logarithmique",
+          "body": [
+            "On détermine d'abord le domaine. On regroupe ensuite les logarithmes pour obtenir un seul argument de chaque côté. On compare les arguments, on résout l'inéquation algébrique obtenue, puis on intersecte son ensemble de solutions avec le domaine initial."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $\\ln(2x+5)+\\ln(x+1)\\leq\\ln4$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le domaine impose $2x+5>0$ et $x+1>0$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D=]\\blank[e1]{-1}\\,;+\\infty[.$"
+                },
+                "Sur $D$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\ln\\!\\bigl((2x+5)(x+1)\\bigr)",
+                      "\\leq",
+                      "\\ln4,"
+                    ],
+                    [
+                      "",
+                      "(2x+5)(x+1)",
+                      "\\leq",
+                      "\\blank[e2]{4},"
+                    ],
+                    [
+                      "",
+                      "2x^2+\\blank[e3]{7}x+1",
+                      "",
+                      "\\leq0."
+                    ]
+                  ]
+                },
+                "Les racines sont $\\dfrac{-7-\\sqrt{41}}4$ et $\\dfrac{-7+\\sqrt{41}}4$. Le trinôme est négatif entre ses racines. Après intersection avec $D$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\left]-1\\,;\\dfrac{-7+\\sqrt{\\blank[e4]{41}}}4\\right]}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons dans $\\mathbb{R}$} l'inéquation $\\ln(x^2-1)\\leq\\ln(2-x)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le domaine est défini par :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2-1",
+                      ">",
+                      "0,"
+                    ],
+                    [
+                      "",
+                      "2-x",
+                      ">",
+                      "0."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D=]-\\infty\\,;\\blank[e5]{-1}[\\cup]1\\,;2[.$"
+                },
+                "Sur $D$, la croissance de $\\ln$ donne :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2-1",
+                      "",
+                      "\\leq2-x,"
+                    ],
+                    [
+                      "",
+                      "x^2+x-\\blank[e6]{3}",
+                      "",
+                      "\\leq0."
+                    ]
+                  ]
+                },
+                "Les racines sont $\\dfrac{-1-\\sqrt{\\blank[e7]{13}}}2$ et $\\dfrac{-1+\\sqrt{13}}2$. En intersectant avec $D$, on obtient :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\left[\\dfrac{-1-\\sqrt{13}}2\\,;\\blank[e8]{-1}\\right[\\cup\\left]1\\,;\\dfrac{-1+\\sqrt{13}}2\\right]}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Attention, c’est ici que vous risquez de vous tromper : le domaine d'une inéquation ne se déduit jamais de l'inéquation obtenue après suppression des logarithmes. Il doit être calculé séparément puis utilisé dans l'intersection finale."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Domaines des expressions composées avec $\\ln$",
+      "court": "Domaines des expressions composées avec $\\ln$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Plusieurs contraintes peuvent se superposer dans une expression composée. Elles doivent être écrites simultanément puis résolues par intersection."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles conditions impose une expression avec $\\ln$",
+          "body": [
+            "Pour une fonction $u$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\ln(u(x))$ existe si $u(x)>0$.",
+                "$\\dfrac1{\\ln(u(x))}$ exige $u(x)>0$ et $u(x)\\neq1$.",
+                "$\\sqrt{\\ln(u(x))}$ exige $u(x)\\geq1$.",
+                "$\\ln(\\ln(u(x)))$ exige d'abord $u(x)>0$, puis $\\ln(u(x))>0$, donc $u(x)>1$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment ordonner les contraintes imbriquées",
+          "body": [
+            "On part toujours de l'expression la plus intérieure. On garantit d'abord son existence, puis on impose la condition demandée par l'opération extérieure. Enfin, on intersecte toutes les conditions obtenues."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons} les domaines des trois fonctions suivantes :",
+            {
+              "t": "ol",
+              "items": [
+                "$f(x)=\\ln(x^2-3x+2)$ ;",
+                "$g(x)=\\dfrac{\\ln(x+1)}{\\ln(\\ln x)}$ ;",
+                "$h(x)=\\sqrt{1-\\ln(e-x)}$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Il faut $(x-1)(x-\\blank[f1]{2})>0$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{D_f=]-\\infty\\,;1[\\cup]2\\,;+\\infty[}$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour $\\ln(\\ln x)$, il faut $\\ln x>0$, donc $x>\\blank[f2]{1}$. Le dénominateur doit aussi être non nul : $\\ln(\\ln x)\\neq0$, soit $\\ln x\\neq1$, donc $x\\neq e$. La condition $x+1>0$ est alors automatiquement vérifiée. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{D_g=]1\\,;e[\\cup]e\\,;+\\infty[}$"
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Il faut $e-x>0$ et $1-\\ln(e-x)\\geq\\blank[f3]{0}$. La seconde condition équivaut à $\\ln(e-x)\\leq1=\\ln e$, donc $e-x\\leq e$, soit $x\\geq\\blank[f4]{0}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{D_h=[0\\,;e[}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Ordre logique :} dans $\\ln(\\ln x)$, écrire seulement $\\ln x\\neq0$ est insuffisant. L'argument du logarithme extérieur doit être strictement positif, donc $\\ln x>0$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Étude complète de la fonction $\\ln$",
+      "court": "Étude complète de la fonction $\\ln$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La fonction logarithme népérien est définie sur un intervalle ouvert et possède deux comportements très différents aux bornes. Sa dérivée permet d'en déduire les variations."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les limites de $\\ln$ aux bornes",
+          "body": [
+            "La fonction logarithme vérifie :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\displaystyle\\lim_{x\\to0^+}\\ln x=-\\infty\\qquad\\text{et}\\qquad\\lim_{x\\to+\\infty}\\ln x=+\\infty}$"
+            },
+            "La droite $x=0$ est donc une asymptote verticale à sa courbe."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment définir le nombre $e$",
+          "body": [
+            "La fonction $\\ln$ est continue et strictement croissante de $]0\\,;+\\infty[$ vers $\\mathbb{R}$. Le réel $1$ possède donc un unique antécédent, noté $e$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\ln e=1\\qquad\\text{et}\\qquad e\\simeq2{,}718}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment lire les variations de $\\ln$",
+          "body": [
+            "Comme $\\ln'(x)=\\dfrac1x>0$ pour tout $x>0$, la fonction $\\ln$ est strictement croissante sur $]0\\,;+\\infty[$. Son tableau de variation peut s'écrire :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{c|cccc}x&0^+&1&e&+\\infty\\\\ \\hline \\ln'(x)&+&+&+&+\\\\ \\hline \\ln x&-\\infty&0&1&+\\infty\\end{array}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la tangente à $\\ln$ en $1$",
+          "body": [
+            "Puisque $\\ln1=0$ et $\\ln'(1)=1$, la tangente à la courbe au point $A(1\\,;0)$ a pour équation :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{y=x-1}$"
+            },
+            "La courbe est située sous cette tangente, ce qui donne $\\ln x\\leq x-1$ pour tout $x>0$, avec égalité seulement pour $x=1$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Montrons} que $\\ln x\\leq x-1$ pour tout $x>0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $g(x)=\\blank[g1]{x-\\ln x}$ sur $]0\\,;+\\infty[$. On dérive :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g'(x)",
+                      "=",
+                      "1-\\dfrac1x"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{x-\\blank[g2]{1}}{x}."
+                    ]
+                  ]
+                },
+                "Comme $x>0$, le signe de $g'(x)$ est celui de $x-1$. La fonction $g$ décroît sur $]0\\,;1]$ puis croît sur $[1\\,;+\\infty[$. Elle atteint donc son minimum en $\\blank[g3]{1}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(1)",
+                      "=",
+                      "1-\\ln1"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "1."
+                    ]
+                  ]
+                },
+                "Ainsi $g(x)\\geq\\blank[g4]{1}$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\ln x\\leq x-1\\quad\\text{pour tout }x>0}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle branche possède la courbe en $+\\infty$",
+          "body": [
+            "Comme $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x}{x}=0$, la courbe de $\\ln$ possède en $+\\infty$ une \\textbf{branche parabolique de direction $(Ox)$}. Elle monte sans borne tout en s'aplatissant."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Limites de référence avec le logarithme",
+      "court": "Limites de référence avec le logarithme",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Les limites avec logarithme reposent sur les croissances comparées et sur le taux d'accroissement de $\\ln$ en $1$. Il faut d'abord reconnaître la forme de l'expression."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les quatre limites fondamentales",
+          "body": [
+            "Pour tout entier $n\\geq1$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x}{x^n}=0$.",
+                "$\\displaystyle\\lim_{x\\to0^+}x^n\\ln x=0$.",
+                "$\\displaystyle\\lim_{x\\to1}\\dfrac{\\ln x}{x-1}=1$.",
+                "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\ln(1+x)}x=1$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment choisir l'outil selon la forme",
+          "body": [
+            "On adapte la transformation :",
+            {
+              "t": "ol",
+              "items": [
+                "Pour $\\dfrac{\\infty}{\\infty}$, factoriser le terme dominant.",
+                "Pour $\\infty-\\infty$, mettre en facteur la puissance qui l'emporte.",
+                "Pour $0\\times\\infty$ en $0^+$, utiliser $x^n\\ln x\\to0$.",
+                "Pour $\\dfrac00$ avec $\\ln(1+u)$, faire apparaître $\\dfrac{\\ln(1+u)}u$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Calculons} deux limites par croissance comparée :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\displaystyle\\lim_{x\\to+\\infty}(x-\\ln x)$ ;",
+                "$\\displaystyle\\lim_{x\\to0^+}x(\\ln x)^2$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On factorise par $x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x-\\ln x",
+                      "=",
+                      "x\\left(\\blank[h1]{1-\\dfrac{\\ln x}{x}}\\right)."
+                    ]
+                  ]
+                },
+                "Le premier facteur tend vers $+\\infty$ et le second vers $\\blank[h2]{1}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\lim_{x\\to+\\infty}(x-\\ln x)=+\\infty}$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Posons $X=\\sqrt x$, donc $x=\\blank[h3]{X^2}$ et $\\ln x=2\\ln X$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x(\\ln x)^2",
+                      "=",
+                      "4X^2(\\ln X)^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "4\\blank[h4]{(X\\ln X)^2}."
+                    ]
+                  ]
+                },
+                "Comme $X\\ln X\\to0$ lorsque $X\\to0^+$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\lim_{x\\to0^+}x(\\ln x)^2=0}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Calculons} $\\displaystyle\\lim_{x\\to+\\infty}x\\ln\\!\\left(1+\\dfrac1x\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $t=\\dfrac1x$. Lorsque $x\\to+\\infty$, on a $t\\to\\blank[h5]{0^+}$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x\\ln\\!\\left(1+\\dfrac1x\\right)",
+                      "=",
+                      "\\dfrac{\\ln(\\blank[h6]{1+t})}t."
+                    ]
+                  ]
+                },
+                "La limite de référence donne immédiatement :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\lim_{x\\to+\\infty}x\\ln\\!\\left(1+\\dfrac1x\\right)=\\blank[h7]{1}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons} $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln(3x^4+x+1)}{\\ln(x+1)}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On factorise à l'intérieur de chaque logarithme :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\ln(3x^4+x+1)",
+                      "=",
+                      "\\ln\\!\\left(\\blank[h8]{3x^4}\\left(1+\\dfrac1{3x^3}+\\dfrac1{3x^4}\\right)\\right)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\ln3+\\blank[h9]{4}\\ln x+\\ln\\!\\left(1+\\dfrac1{3x^3}+\\dfrac1{3x^4}\\right),"
+                    ],
+                    [
+                      "",
+                      "\\ln(x+1)",
+                      "=",
+                      "\\ln x+\\ln\\!\\left(1+\\dfrac{1}{\\blank[h10]{x}}\\right)."
+                    ]
+                  ]
+                },
+                "On divise le numérateur et le dénominateur par $\\ln x$. Les termes supplémentaires tendent vers $0$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln(3x^4+x+1)}{\\ln(x+1)}=\\blank[h11]{4}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Puissance du logarithme :} la limite $x^n\\ln x\\to0$ ne s'applique pas directement à $x(\\ln x)^2$. Un changement de variable ou une réécriture adaptée est nécessaire."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "title": "Dérivée des fonctions $\\ln(u)$ et $\\ln|u|$",
+      "court": "Dérivée des fonctions $\\ln(u)$ et $\\ln|u|$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La dérivation d'un logarithme composé combine la dérivée de la fonction intérieure et la division par cette fonction. Le domaine doit être distingué selon la présence ou non d'une valeur absolue."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment dériver $\\ln(u)$ et $\\ln|u|$",
+          "body": [
+            "Si $u$ est dérivable et strictement positive sur un intervalle $I$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\bigl(\\ln(u(x))\\bigr)'=\\dfrac{u'(x)}{u(x)}}$"
+            },
+            "Si $u$ est dérivable et ne s'annule pas sur $I$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\bigl(\\ln|u(x)|\\bigr)'=\\dfrac{u'(x)}{u(x)}}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment dériver correctement un logarithme composé",
+          "body": [
+            "On commence par déterminer où l'expression logarithmique est définie. On identifie ensuite la fonction intérieure $u$, on calcule $u'$, puis on forme le quotient $\\dfrac{u'}u$. Le numérateur doit toujours contenir la dérivée complète de l'argument."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Dérivons} les deux fonctions suivantes :",
+            {
+              "t": "ol",
+              "items": [
+                "$f(x)=\\ln(3x^2+5)$ ;",
+                "$g(x)=\\ln|\\sin^2x+3\\sin x+4|$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Comme $3x^2+5>\\blank[i1]{0}$ pour tout réel, $f$ est définie et dérivable sur $\\mathbb{R}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{f'(x)=\\dfrac{\\blank[i2]{6x}}{3x^2+5}}$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Posons $t=\\sin x\\in[-1\\,;1]$. Le trinôme $t^2+3t+4$ a un discriminant égal à $\\blank[i3]{-7}$, donc il est strictement positif. La valeur absolue est superflue et $g$ est dérivable sur $\\mathbb{R}$. On obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g'(x)",
+                      "=",
+                      "\\dfrac{2\\sin x\\cos x+3\\cos x}{\\sin^2x+3\\sin x+4}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\dfrac{\\cos x(\\blank[i4]{2\\sin x+3})}{\\sin^2x+3\\sin x+4}}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Facteur intérieur :} écrire $\\bigl(\\ln(u)\\bigr)'=\\dfrac1u$ oublie la dérivée $u'$. La formule correcte est toujours $\\dfrac{u'}u$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "title": "Dérivation logarithmique des produits complexes",
+      "court": "Dérivation logarithmique des produits complexes",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Un produit ou un quotient comportant plusieurs puissances peut être dérivé plus efficacement après passage au logarithme. Cette technique transforme les produits en sommes."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment appliquer la dérivation logarithmique",
+          "body": [
+            "Sur un intervalle où $f$ ne s'annule pas, on écrit $\\ln|f|$ comme une somme de logarithmes. On dérive ensuite pour obtenir $\\dfrac{f'}f$, puis on multiplie par $f$. Pour une expression $f=\\prod u_i^{\\alpha_i}$, on obtient $\\dfrac{f'}f=\\sum\\alpha_i\\dfrac{u_i'}{u_i}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Dérivons par logarithme} $f(x)=\\dfrac{\\sqrt[4]{x^3+8}}{(x^2+1)^3}$ sur $]-2\\,;+\\infty[$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur cet intervalle, $x^3+8>0$ et $x^2+1>0$, donc $f(x)>0$. On écrit :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\ln f(x)",
+                      "=",
+                      "\\dfrac{1}{\\blank[j1]{4}}\\ln(x^3+8)-3\\ln(x^2+1)."
+                    ]
+                  ]
+                },
+                "En dérivant :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{f'(x)}{f(x)}",
+                      "=",
+                      "\\dfrac14\\cdot\\dfrac{3x^2}{x^3+8}-\\blank[j2]{3}\\cdot\\dfrac{2x}{x^2+1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{3x^2}{4(x^3+8)}-\\dfrac{\\blank[j3]{6x}}{x^2+1}."
+                    ]
+                  ]
+                },
+                "On multiplie par $f(x)$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{f'(x)=\\dfrac{\\blank[j4]{\\sqrt[4]{x^3+8}}}{(x^2+1)^3}\\left(\\dfrac{3x^2}{4(x^3+8)}-\\dfrac{6x}{x^2+1}\\right)}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La dérivation logarithmique est surtout utile lorsque la dérivation directe exigerait plusieurs règles imbriquées. Elle ne dispense jamais de préciser un intervalle sur lequel les facteurs ont un signe compatible avec le logarithme utilisé."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Retour à $f'$ :} après avoir calculé $\\dfrac{f'}f$, il faut multiplier par $f$. S'arrêter au quotient logarithmique ne donne pas la dérivée cherchée."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "title": "Primitives de la forme $u'/u$",
+      "court": "Primitives de la forme $u'/u$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La formule de dérivation de $\\ln|u|$ fournit directement une famille importante de primitives. La valeur absolue permet de travailler sur tout intervalle où $u$ ne s'annule pas."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la primitive de $u'/u$",
+          "body": [
+            "Si $u$ est dérivable et ne s'annule pas sur un intervalle $I$, alors les primitives de $\\dfrac{u'}u$ sur $I$ sont :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{F(x)=\\ln|u(x)|+C,\\qquad C\\in\\mathbb{R}}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment reconnaître la forme $u'/u$",
+          "body": [
+            "On observe le dénominateur et on calcule mentalement sa dérivée. Si le numérateur lui est proportionnel, on ajuste le coefficient multiplicatif. On applique ensuite la primitive $\\ln|u|$ sur un intervalle où $u$ ne s'annule pas."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons} des primitives sur des intervalles adaptés :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\displaystyle\\int\\dfrac{dx}{x\\ln x}$ ;",
+                "$\\displaystyle\\int\\tan x\\,dx$ ;",
+                "$\\displaystyle\\int\\dfrac{\\cos x}{\\sin x}\\,dx$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Avec $u(x)=\\ln x$, on a $u'(x)=\\blank[k1]{\\dfrac1x}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\int\\dfrac{dx}{x\\ln x}=\\blank[k2]{\\ln|\\ln x|}+C}$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $\\tan x=\\dfrac{\\sin x}{\\cos x}$ et $(\\cos x)'=\\blank[k3]{-\\sin x}$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\int\\tan x\\,dx=-\\ln|\\blank[k4]{\\cos x}|+C}$"
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Comme $(\\sin x)'=\\blank[k5]{\\cos x}$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\displaystyle\\int\\dfrac{\\cos x}{\\sin x}\\,dx=\\ln|\\sin x|+C}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Valeur absolue obligatoire :} une primitive de $\\dfrac{u'}u$ est $\\ln|u|+C$, et non automatiquement $\\ln u+C$. On peut retirer la valeur absolue seulement après avoir établi que $u>0$ sur l'intervalle étudié."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l",
+      "title": "Primitives et décomposition en éléments simples",
+      "court": "Primitives et décomposition en éléments simples",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Lorsque le dénominateur se factorise en facteurs du premier degré, une fraction rationnelle peut être décomposée en quotients simples. Chaque quotient conduit alors à un logarithme."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment décomposer une fraction rationnelle",
+          "body": [
+            "Pour $a\\neq b$, on cherche des constantes $\\alpha$ et $\\beta$ telles que $\\dfrac{P(x)}{(x-a)(x-b)}=\\dfrac{\\alpha}{x-a}+\\dfrac{\\beta}{x-b}$. On réduit au même dénominateur puis on identifie, ou l'on remplace successivement $x$ par $a$ et par $b$. Chaque terme se primitive séparément."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\dfrac{5x+1}{x^2+x-2}$. \\textbf{Déterminons} sa \\mot{primitive}{primitive} $F$ sur $]-\\infty\\,;-2[$ telle que $F(-3)=\\ln2$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On factorise :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle x^2+x-2=(x-1)(x+\\blank[l1]{2}).$"
+                },
+                "Cherchons $a$ et $b$ tels que :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\dfrac{5x+1}{(x-1)(x+2)}=\\dfrac{a}{x-1}+\\dfrac{b}{x+2}.$"
+                },
+                "En prenant $x=1$, on obtient $3a=6$, donc $a=\\blank[l2]{2}$. En prenant $x=-2$, on obtient $-3b=-9$, donc $b=\\blank[l3]{3}$. Ainsi :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "F(x)",
+                      "=",
+                      "2\\ln|x-1|+3\\ln|x+2|+C."
+                    ]
+                  ]
+                },
+                "La condition donne :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "F(-3)",
+                      "=",
+                      "2\\ln4+3\\ln1+C"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "4\\ln2+C"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[l4]{\\ln2}."
+                    ]
+                  ]
+                },
+                "Donc $C=\\blank[l5]{-3\\ln2}$. Finalement :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{F(x)=2\\ln|x-1|+3\\ln|x+2|-3\\ln2}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons une primitive} de $h(x)=\\dfrac7{2x^2+x-3}$ sur un \\mot{intervalle}{intervalle} de définition."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On factorise :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 2x^2+x-3=(2x+3)(x-\\blank[l6]{1}).$"
+                },
+                "Cherchons une décomposition :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac7{(2x+3)(x-1)}",
+                      "=",
+                      "\\dfrac{\\blank[l7]{-14/5}}{2x+3}+\\dfrac{7/5}{x-1}."
+                    ]
+                  ]
+                },
+                "Une primitive est alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "H(x)",
+                      "=",
+                      "-\\dfrac{14}{5}\\cdot\\dfrac{1}{\\blank[l8]{2}}\\ln|2x+3|+\\dfrac75\\ln|x-1|"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-\\dfrac75\\ln|2x+3|+\\dfrac75\\ln|x-1|"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\boxed{\\dfrac{7}{\\blank[l9]{5}}\\ln\\left|\\dfrac{x-1}{2x+3}\\right|+C}."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Coefficient intérieur :} une primitive de $\\dfrac1{2x+3}$ est $\\dfrac12\\ln|2x+3|$. Le facteur $\\dfrac12$ provient de la dérivée de $2x+3$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m",
+      "title": "Logarithmes de base $a$",
+      "court": "Logarithmes de base $a$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Tout logarithme de base admissible se ramène au logarithme népérien. La position de la base par rapport à $1$ détermine le sens de variation et le traitement des inéquations."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment définir $\\log_a$",
+          "body": [
+            "Soit $a>0$ avec $a\\neq1$. La fonction \\textbf{logarithme de base $a$} est définie sur $]0\\,;+\\infty[$ par :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\log_a(x)=\\dfrac{\\ln x}{\\ln a}}$"
+            },
+            "Pour $a=e$, on retrouve $\\log_e(x)=\\ln x$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles règles vérifie $\\log_a$",
+          "body": [
+            "Pour $x>0$, $y>0$ et $r\\in\\mathbb{Q}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\log_a(xy)=\\log_a(x)+\\log_a(y)$.",
+                "$\\log_a\\!\\left(\\dfrac1x\\right)=-\\log_a(x)$.",
+                "$\\log_a\\!\\left(\\dfrac{x}{y}\\right)=\\log_a(x)-\\log_a(y)$.",
+                "$\\log_a(x^r)=r\\log_a(x)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés fondamentales de $\\log_a$",
+          "body": [
+            "Pour une base $a>0$ différente de $1$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\log_a(1)=0$ et $\\log_a(a)=1$.",
+                "$\\log_a$ est une bijection de $]0\\,;+\\infty[$ vers $\\mathbb{R}$.",
+                "$\\log_a(x)=r$ si et seulement si $x=a^r$.",
+                "$\\log_a'(x)=\\dfrac1{x\\ln a}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment la base modifie les variations",
+          "body": [
+            "Le signe de $\\log_a'(x)$ est celui de $\\ln a$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{c|cc}&0<a<1&a>1\\\\ \\hline \\text{signe de }\\ln a&-&+\\\\ \\text{variation de }\\log_a&\\text{décroissante}&\\text{croissante}\\\\ \\displaystyle\\lim_{x\\to0^+}\\log_a x&+\\infty&-\\infty\\\\ \\displaystyle\\lim_{x\\to+\\infty}\\log_a x&-\\infty&+\\infty\\end{array}$"
+            },
+            "Ainsi, si $0<a<1$, le sens d'une inégalité s'inverse lorsqu'on compare les arguments."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Calculons} des logarithmes dans différentes bases :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\log_8 4$ ;",
+                "$\\log_{\\sqrt2}\\!\\left(\\dfrac12\\right)$ ;",
+                "$\\log_{\\sqrt3}9$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$\\displaystyle\\log_8 4=\\dfrac{\\ln4}{\\ln\\blank[m1]{8}}=\\dfrac{2\\ln2}{3\\ln2}=\\boxed{\\dfrac23}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "$\\displaystyle\\log_{\\sqrt2}\\!\\left(\\dfrac12\\right)=\\dfrac{-\\ln2}{\\blank[m2]{\\frac12}\\ln2}=\\boxed{-2}$."
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "$\\displaystyle\\log_{\\sqrt3}9=\\dfrac{2\\ln3}{\\frac12\\ln3}=\\boxed{\\blank[m3]{4}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Base admissible :} la condition $a>0$ et $a\\neq1$ est indispensable. Pour $a\\leq0$, $\\ln a$ n'existe pas ; pour $a=1$, le quotient de changement de base divise par zéro."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n",
+      "title": "Changement de base et relations logarithmiques",
+      "court": "Changement de base et relations logarithmiques",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le quotient $\\dfrac{\\ln x}{\\ln a}$ permet de relier des logarithmes écrits dans des bases différentes. Une variable auxiliaire simplifie souvent les rapports obtenus."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment relier deux logarithmes de bases différentes",
+          "body": [
+            "On remplace chaque logarithme par un quotient de logarithmes népériens. On choisit ensuite un rapport simple, par exemple $t=\\dfrac{\\ln p}{\\ln q}$, afin de transformer les deux expressions en fonctions rationnelles de $t$. On élimine enfin $t$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{poser}{On pose} $\\alpha=\\log_{40}(100)$ et $\\beta=\\log_{16}(25)$. \\textbf{Exprimons} $\\beta$ en fonction de $\\alpha$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Posons $t=\\blank[n1]{\\dfrac{\\ln5}{\\ln2}}$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\alpha",
+                      "=",
+                      "\\dfrac{\\ln100}{\\ln40}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{2(\\ln2+\\ln5)}{3\\ln2+\\ln5}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\blank[n2]{2}(1+t)}{3+t},"
+                    ],
+                    [
+                      "",
+                      "\\beta",
+                      "=",
+                      "\\dfrac{\\ln25}{\\ln16}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{2\\ln5}{\\blank[n3]{4}\\ln2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac t2."
+                    ]
+                  ]
+                },
+                "De $\\alpha(3+t)=2+2t$, on tire :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "t",
+                      "=",
+                      "\\dfrac{3\\alpha-\\blank[n4]{2}}{2-\\alpha}."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{\\beta=\\dfrac{3\\alpha-2}{2(2-\\alpha)}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Quotient de logarithmes :} on ne simplifie jamais $\\dfrac{\\ln a}{\\ln b}$ en $\\ln\\!\\left(\\dfrac ab\\right)$. Ce quotient représente un changement de base."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "o",
+      "title": "Logarithme décimal et ordres de grandeur",
+      "court": "Logarithme décimal et ordres de grandeur",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le logarithme décimal est adapté aux puissances de $10$ et aux problèmes de seuil. Il permet de transformer une croissance exponentielle en une inégalité linéaire sur l'exposant."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment définir le logarithme décimal",
+          "body": [
+            "Le logarithme de base $10$ s'appelle le \\textbf{logarithme décimal} et se note $\\log$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\large\\boxed{\\log x=\\dfrac{\\ln x}{\\ln10}\\qquad(x>0)}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles relations caractérisent le logarithme décimal",
+          "body": [
+            "Pour tout réel $r$ et tout $x>0$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\log10=1$ et $\\log(10^r)=r$.",
+                "$\\log x=r$ si et seulement si $x=10^r$.",
+                "$\\log x>r$ si et seulement si $x>10^r$.",
+                "$\\log x\\leq r$ si et seulement si $0<x\\leq10^r$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Déterminons le plus petit entier} $n$ tel que $\\left(\\dfrac32\\right)^n\\geq10^{20}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La fonction $\\ln$ est strictement croissante, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "n\\ln\\!\\left(\\dfrac32\\right)",
+                      "\\geq",
+                      "\\blank[o1]{20}\\ln10."
+                    ]
+                  ]
+                },
+                "Comme $\\ln\\!\\left(\\dfrac32\\right)>0$, on divise sans changer le sens :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "n",
+                      "\\geq",
+                      "\\dfrac{20\\ln10}{\\ln(\\blank[o2]{3/2})}."
+                    ]
+                  ]
+                },
+                "Avec $\\ln10\\simeq2{,}3026$ et $\\ln(3/2)\\simeq0{,}4055$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{20\\ln10}{\\ln(3/2)}",
+                      "\\simeq",
+                      "\\blank[o3]{113{,}6}."
+                    ]
+                  ]
+                },
+                "Le plus petit entier convenable est donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{n=\\blank[o4]{114}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $2(\\log x)^2-19\\log x-10=0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le domaine est $]0\\,;+\\infty[$. Posons $t=\\blank[o5]{\\log x}$. On obtient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2t^2-19t-10",
+                      "=",
+                      "0."
+                    ]
+                  ]
+                },
+                "Le discriminant vaut $\\blank[o6]{441}=21^2$, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "t",
+                      "=",
+                      "-\\dfrac{1}{\\blank[o7]{2}}\\qquad\\text{ou}\\qquad t=10."
+                    ]
+                  ]
+                },
+                "Comme $x=10^t$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x",
+                      "=",
+                      "10^{-1/2}=\\dfrac{1}{\\blank[o8]{\\sqrt{10}}}\\qquad\\text{ou}\\qquad x=10^{10}."
+                    ]
+                  ]
+                },
+                "Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\left\\{\\dfrac1{\\sqrt{10}}\\,;10^{10}\\right\\}}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment traiter une base variable",
+          "body": [
+            "On commence par déterminer les conditions sur la base et sur l'argument. On choisit ensuite une base fixe, puis on pose une variable comme $t=\\log_2x$. Les logarithmes dans la base variable deviennent alors des expressions rationnelles en $t$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Résolvons} $\\log_2(x)>\\log_x(2)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le domaine impose $x>0$ et $x\\neq\\blank[o9]{1}$. Posons :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle t=\\log_{\\blank[o10]{2}}x=\\dfrac{\\ln x}{\\ln2}.$"
+                },
+                "Alors :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\log_x2=\\dfrac{\\ln2}{\\ln x}=\\dfrac{\\blank[o11]{1}}{t}.$"
+                },
+                "L'inéquation devient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "t",
+                      ">",
+                      "\\dfrac1t,"
+                    ],
+                    [
+                      "",
+                      "\\dfrac{t^2-\\blank[o12]{1}}{t}",
+                      ">",
+                      "0."
+                    ]
+                  ]
+                },
+                "Son ensemble de solutions est :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle t\\in]-1\\,;0[\\cup]1\\,;+\\infty[.$"
+                },
+                "Comme $x=2^t$ et que $t\\mapsto2^t$ est croissante :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{S=\\left]\\dfrac12\\,;1\\right[\\cup]2\\,;+\\infty[}$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p",
+      "title": "Étude de la fonction $g(x)=x-\\ln x$",
+      "court": "Étude de la fonction $g(x)=x-\\ln x$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "L'étude de $g(x)=x-\\ln x$ rassemble le domaine, les limites, les variations et les branches infinies. Elle permet aussi de retrouver une inégalité fondamentale."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment organiser l'étude de $x-\\ln x$",
+          "body": [
+            "On détermine le domaine, puis les limites aux bornes. On calcule la dérivée et son signe afin d'obtenir les variations et le minimum. Enfin, on étudie le quotient $\\dfrac{g(x)}x$ et l'écart $g(x)-x$ pour préciser la branche infinie."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\textbf{Étudions complètement} $g(x)=x-\\ln x$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Le domaine est :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle D_g=]\\blank[p1]{0}\\,;+\\infty[.$"
+                },
+                "Aux bornes :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x\\to\\blank[p2]{0^+}}g(x)",
+                      "=",
+                      "+\\infty,"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to+\\infty}g(x)",
+                      "=",
+                      "\\lim_{x\\to+\\infty}x\\left(1-\\dfrac{\\ln x}{x}\\right)=+\\infty."
+                    ]
+                  ]
+                },
+                "La droite $x=0$ est une asymptote verticale. On dérive :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g'(x)",
+                      "=",
+                      "1-\\dfrac1x"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{x-1}{\\blank[p3]{x}}."
+                    ]
+                  ]
+                },
+                "Comme $x>0$, $g$ décroît sur $]0\\,;\\blank[p4]{1}]$ puis croît sur $[1\\,;+\\infty[$. Son minimum vaut :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(1)",
+                      "=",
+                      "\\blank[p5]{1}."
+                    ]
+                  ]
+                },
+                "Enfin :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x \\to +\\infty}\\dfrac{g(x)}x",
+                      "=",
+                      "\\lim_{x \\to +\\infty}\\left(1-\\dfrac{\\ln x}{x}\\right)=1,"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x \\to +\\infty}\\left[g(x)-x\\right]",
+                      "=",
+                      "\\lim_{x \\to +\\infty}(-\\ln x)=-\\infty."
+                    ]
+                  ]
+                },
+                "Il n'existe donc pas d'asymptote oblique $y=x$, mais une branche parabolique de direction $y=x$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\boxed{g(x)\\geq1\\quad\\text{et}\\quad \\ln x\\leq x-1\\ \\text{pour tout }x>0}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que déduit-on de la valeur minimale de $g$",
+          "body": [
+            "Le minimum de $g$ est égal à $1$. On en déduit $x-\\ln x\\geq1$, donc $\\ln x\\leq x-1$ pour tout $x>0$. En particulier, $\\ln x<x$ sur $]0\\,;+\\infty[$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "\\textbf{Branche infinie :} la limite $\\dfrac{g(x)}x\\to1$ ne suffit pas à établir l'asymptote $y=x$. Il faudrait aussi $g(x)-x\\to0$, alors qu'ici $g(x)-x=-\\ln x\\to-\\infty$."
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-math/fonctions-logarithmes/revisions/fiche_fonctions_logarithmes_cours.json"
+}

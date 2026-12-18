@@ -1,0 +1,714 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Arithmétiques dans $\\mathbb{N}$",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "Tronc Commun Toutes Séries — Biof"
+  },
+  "accueil": {
+    "intro": [
+      "Ce chapitre étudie les nombres entiers naturels : divisibilité, parité, décomposition en facteurs premiers, PGCD et PPCM. Ces briques fondamentales composent tous les entiers et régissent leurs relations de divisibilité. La \\textbf{principale difficulté} réside dans la rigueur des raisonnements par cas et la manipulation rigoureuse des multiples et des diviseurs, qui demandent de la méthode plutôt que de l'intuition. C'est Euclide qui a posé, dès le IIIᵉ siècle av. J.-C., les fondements de cette science des entiers — fondements qui alimentent aujourd'hui la cryptographie à clé publique (RSA) et la sécurité des échanges numériques."
+    ],
+    "portrait": {
+      "name": "Euclide",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Euklid-von-Alexandria_1.jpg",
+      "alt": "Portrait de Euclide",
+      "dates": "~325–265 av. J.–C."
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "L'ensemble des nombres entiers naturels $\\mathbb{N}$",
+      "court": "L'ensemble des nombres entiers naturels $N$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On commence par poser les bases : qu'est-ce qu'un entier naturel, comment le noter et comment exprimer l'appartenance ou la non-appartenance à $\\mathbb{N}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que l'ensemble $\\mathbb{N}$ ?",
+          "body": [
+            "Tous les nombres entiers naturels forment un ensemble noté $\\mathbb{N}$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\mathbb{N} = \\{0, 1, 2, 3, 4, 5, \\ldots\\}$"
+            },
+            "Deux sous-ensembles importants :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\mathbb{N}^* = \\{1, 2, 3, \\ldots\\}$ — les entiers naturels \\textbf{non nuls} (on exclut 0)",
+                "$\\{0\\}$ — le singleton contenant seulement le nombre \\textbf{nul}"
+              ]
+            },
+            "\\textbf{Notations d'appartenance :}",
+            {
+              "t": "ul",
+              "items": [
+                "$7 \\in \\mathbb{N}$ : 7 est un entier naturel",
+                "$-8 \\notin \\mathbb{N}$ : $-8$ n'est pas un entier naturel",
+                "$0 \\in \\mathbb{N}$ mais $0 \\notin \\mathbb{N}^*$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{parmi}{Parmi} les nombres suivants, déterminons lesquels appartiennent à $\\mathbb{N}$, à $\\mathbb{N}^*$, et lesquels n'appartiennent à aucun des deux : $\\;0,\\; 15,\\; -3,\\; \\frac{7}{2},\\; 1000$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On applique les définitions :",
+                {
+                  "t": "ul",
+                  "items": [
+                    "$0 \\in \\blank[a1]{\\mathbb{N}}$ mais $0 \\notin \\mathbb{N}^*$ (0 est l'entier nul)",
+                    "$15 \\in \\blank[a2]{\\mathbb{N}^*}$ (entier strictement positif)",
+                    "$-3 \\blank[a3]{\\notin \\mathbb{N}}$ (négatif, exclu de $\\mathbb{N}$)",
+                    "$\\frac{7}{2} = 3{,}5 \\notin \\blank[a4]{\\mathbb{N}}$ (non entier)",
+                    "$1000 \\in \\blank[a5]{\\mathbb{N}^*}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Le symbole $\\in$ se lit « appartient à » et $\\notin$ se lit « n'appartient pas à ».",
+            "Pour tout entier naturel $k \\in \\mathbb{N}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$2k$ est un entier naturel \\textbf{pair}",
+                "$2k + 1$ est un entier naturel \\textbf{impair}"
+              ]
+            },
+            "Ces deux formes permettent d'écrire \\textbf{n'importe quel} entier naturel : il est soit pair, soit impair, jamais les deux à la fois."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Les nombres pairs et impaires",
+      "court": "Les nombres pairs et impaires",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait appartenir à $\\mathbb{N}$. On étudie maintenant une propriété fondamentale de chaque entier : sa parité. Elle se transmet lors des opérations arithmétiques de façon précise et prévisible."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un entier pair ? Qu'est-ce qu'un entier impair ?",
+          "body": [
+            "Soit $a$ un entier naturel.",
+            {
+              "t": "ol",
+              "items": [
+                "$a$ est \\textbf{pair} s'il existe un entier naturel $k$ tel que : $\\displaystyle \\boxed{a = 2k}$",
+                "$a$ est \\textbf{impair} s'il existe un entier naturel $k$ tel que : $\\displaystyle \\boxed{a = 2k + 1}$"
+              ]
+            },
+            "Tout entier naturel est soit pair, soit impair — jamais les deux à la fois."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment la parité se transmet-elle dans les opérations ?",
+          "body": [
+            "Soient $a$ et $b$ deux entiers naturels. Le tableau suivant résume la parité de $a+b$, $a-b$ et $a \\times b$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|}\\hline a & b & a+b & a-b & a \\times b \\\\\\hline \\text{pair} & \\text{pair} & \\text{pair} & \\text{pair} & \\text{pair} \\\\\\hline \\text{impair} & \\text{impair} & \\text{pair} & \\text{pair} & \\text{impair} \\\\\\hline \\text{pair} & \\text{impair} & \\text{impair} & \\text{impair} & \\text{pair} \\\\\\hline \\text{impair} & \\text{pair} & \\text{impair} & \\text{impair} & \\text{pair} \\\\\\hline\\end{array}$"
+            },
+            "Règles à retenir :",
+            {
+              "t": "ul",
+              "items": [
+                "Somme ou différence de deux entiers de \\textbf{même parité} : résultat \\textbf{pair}",
+                "Somme ou différence de deux entiers de \\textbf{parité différente} : résultat \\textbf{impair}",
+                "Produit pair si \\textbf{au moins un} facteur est pair",
+                "Produit impair seulement si \\textbf{tous} les facteurs sont impairs"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intuition",
+          "body": [
+            "Imaginez les entiers pairs comme des boîtes que l'on peut séparer en deux tas égaux, et les impairs comme des boîtes avec un élément qui déborde. Quand on additionne deux \"débordements\" (deux impairs), ils se compensent et donnent un pair. C'est pour ça que impair + impair = pair. En revanche, pair + impair = un débordement qui reste = impair."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Montrons que le \\mot{produit}{produit} de deux entiers consécutifs $n(n+1)$ est toujours pair, quel que soit $n \\in \\mathbb{N}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On distingue deux cas selon la parité de $n$ :",
+                {
+                  "t": "ul",
+                  "items": [
+                    "\\textbf{Cas 1 — $n$ est pair :} il existe $k \\in \\mathbb{N}$ tel que $n = \\blank[b1]{2k}$. Alors : $n(n+1) = 2k(2k+1)$. Ce produit contient le facteur $\\blank[b2]{2}$, donc $n(n+1)$ est \\blank[b3]{pair}.",
+                    "\\textbf{Cas 2 — $n$ est impair :} il existe $k \\in \\mathbb{N}$ tel que $n = 2k+1$. Alors $n+1 = \\blank[b4]{2k+2} = 2(k+1)$. Ainsi, $n(n+1) = (2k+1) \\times 2(k+1)$. Ce produit contient le facteur $2$, donc $n(n+1)$ est \\blank[b5]{pair}."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "La parité se conserve de façon très régulière. Trois résultats utiles à mémoriser :",
+            {
+              "t": "ol",
+              "items": [
+                "$n$ et $n+1$ sont de parités \\textbf{opposées} (l'un pair, l'autre impair) — donc leur produit est toujours pair",
+                "$n^2$ a la \\textbf{même parité} que $n$ : pair$^2$ = pair, impair$^2$ = impair",
+                "La somme de $p$ entiers impairs est paire si $p$ est pair, impaire si $p$ est impair"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Diviseurs et multiples d'un nombre",
+      "court": "Diviseurs et multiples d'un nombre",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait maintenant analyser la parité d'un entier. On étudie ici une relation plus fine entre deux entiers : la divisibilité. C'est le socle de toute l'arithmétique qui suit."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un multiple et qu'est-ce qu'un diviseur ?",
+          "body": [
+            "Soient $a$ et $b$ deux éléments de $\\mathbb{N}$.",
+            {
+              "t": "ol",
+              "items": [
+                "$a$ est un \\textbf{multiple de $b$} s'il existe un entier naturel $n$ tel que : $\\displaystyle \\boxed{a = b \\times n}$ On dit aussi que $b$ \\textbf{divise} $a$, noté $b \\mid a$.",
+                "$b$ est un \\textbf{diviseur de $a$} s'il existe un entier naturel $n$ tel que $a = b \\times n$."
+              ]
+            },
+            "Les deux définitions sont \\textbf{réciproques} : $b$ divise $a$ $\\Leftrightarrow$ $a$ est multiple de $b$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les propriétés immédiates de la divisibilité ?",
+          "body": [
+            "Pour tout $a \\in \\mathbb{N}$ et pour tout $k \\in \\mathbb{N}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$0$ est un multiple de \\textbf{tout} entier naturel (car $0 = a \\times 0$)",
+                "$1$ est un diviseur de \\textbf{tout} entier naturel (car $a = 1 \\times a$)",
+                "$a$ est un diviseur de lui-même (car $a = a \\times 1$)",
+                "$3k$ est un multiple de $3$ ; $\\; 2k$ est un multiple de $2$"
+              ]
+            },
+            "\\textbf{Division euclidienne :} pour tout $a \\in \\mathbb{N}$ et $b \\in \\mathbb{N}^*$, il existe un unique couple $(q, r)$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{a = b \\times q + r \\quad \\text{avec} \\quad 0 \\leq r < b}$"
+            },
+            "$q$ est le \\textbf{quotient}, $r$ le \\textbf{reste}. $b$ divise $a$ si et seulement si $r = 0$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Trouvons tous les diviseurs du nombre $24$, puis listons ses cinq premiers multiples."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Diviseurs de 24 :} on cherche tous les $d$ tels que $24 = d \\times n$. On teste méthodiquement :",
+                {
+                  "t": "ul",
+                  "items": [
+                    "$24 = 1 \\times 24 \\Rightarrow 1$ et $24$ sont diviseurs",
+                    "$24 = 2 \\times 12 \\Rightarrow 2$ et $\\blank[c1]{12}$ sont diviseurs",
+                    "$24 = 3 \\times 8 \\Rightarrow 3$ et $\\blank[c2]{8}$ sont diviseurs",
+                    "$24 = \\blank[c3]{4} \\times 6 \\Rightarrow 4$ et $6$ sont diviseurs"
+                  ]
+                },
+                "Les diviseurs de 24 sont donc : $\\{1, 2, 3, 4, 6, 8, 12, 24\\}$ — il y en a \\blank[c4]{8}.",
+                "\\textbf{Cinq premiers multiples de 24 :} $0, 24, \\blank[c5]{48}, 72, \\blank[c6]{96}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Pour trouver \\textbf{tous} les diviseurs d'un entier $n$, il suffit de tester jusqu'à $\\sqrt{n}$ :",
+            {
+              "t": "ol",
+              "items": [
+                "Pour chaque diviseur $d \\leq \\sqrt{n}$ trouvé, $\\dfrac{n}{d}$ est aussi un diviseur",
+                "On obtient ainsi les diviseurs par paires, symétriquement autour de $\\sqrt{n}$",
+                "Pour $n = 24$ : $\\sqrt{24} \\approx 4{,}9$ — il suffit de tester $d \\in \\{1, 2, 3, 4\\}$"
+              ]
+            },
+            "Cette méthode est bien plus rapide que de tester tous les entiers jusqu'à $n$."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Critères de divisibilité",
+      "court": "Critères de divisibilité",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait ce qu'est la divisibilité. On dispose maintenant de critères pratiques pour tester rapidement si un grand nombre est divisible par 2, 3, 4, 5 ou 9 — sans effectuer la division."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quels sont les critères de divisibilité à connaître ?",
+          "body": [
+            "Soit $n$ un entier naturel. On peut tester sa divisibilité par les critères suivants :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Divisibilité par 2} : le \\textbf{chiffre des unités} est $0, 2, 4, 6$ ou $8$",
+                "\\textbf{Divisibilité par 3} : la \\textbf{somme des chiffres} est divisible par 3",
+                "\\textbf{Divisibilité par 4} : le \\textbf{nombre formé par les deux derniers chiffres} est divisible par 4",
+                "\\textbf{Divisibilité par 5} : le \\textbf{chiffre des unités} est $0$ ou $5$",
+                "\\textbf{Divisibilité par 9} : la \\textbf{somme des chiffres} est divisible par 9"
+              ]
+            },
+            "\\textbf{Remarque :} si un nombre est divisible par 9, il est aussi divisible par 3 (car $9 = 3 \\times 3$)."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Testons la divisibilité de $4\\,725$ par 2, 3, 4, 5 et 9."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "\\textbf{Par 2 :} le chiffre des unités est $\\blank[d1]{5}$, qui n'est pas dans $\\{0,2,4,6,8\\}$. Donc $4725$ \\blank[d2]{n'est pas} divisible par 2.",
+                    "\\textbf{Par 3 et 9 :} la somme des chiffres est $4 + 7 + 2 + 5 = \\blank[d3]{18}$. Puisque $18 = 3 \\times 6$ et $18 = 9 \\times 2$, le nombre $4725$ est divisible par \\blank[d4]{3 et 9}.",
+                    "\\textbf{Par 4 :} les deux derniers chiffres forment $25$. Or $25 = 4 \\times 6 + 1$, le reste est $1 \\neq 0$. Donc $4725$ \\blank[d5]{n'est pas} divisible par 4.",
+                    "\\textbf{Par 5 :} le chiffre des unités est $5 \\in \\{0, 5\\}$. Donc $4725$ \\blank[d6]{est} divisible par 5."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment tester rapidement la divisibilité d'un grand nombre ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Lire le chiffre des unités} — test instantané pour 2 et 5 : — Unités $\\in \\{0,2,4,6,8\\}$ $\\Rightarrow$ divisible par 2 — Unités $\\in \\{0,5\\}$ $\\Rightarrow$ divisible par 5",
+                "\\textbf{Additionner tous les chiffres} — test pour 3 et 9 : — Somme divisible par 3 $\\Rightarrow$ divisible par 3 — Somme divisible par 9 $\\Rightarrow$ divisible par 9 — Si la somme est encore grande, recommencer avec les chiffres de la somme",
+                "\\textbf{Isoler les deux derniers chiffres} — test pour 4 : — Le nombre à deux chiffres formé est divisible par 4 $\\Rightarrow$ divisible par 4 — Astuce : si les deux derniers chiffres sont $\\leq 12$, tester directement"
+              ]
+            },
+            "\\textbf{Astuce :} combiner les critères — si $n$ est divisible par 2 et par 3, il est divisible par 6."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Nombres premiers et décomposition en facteurs premiers",
+      "court": "Nombres premiers et décomposition en facteurs…",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait tester la divisibilité. On identifie maintenant les briques fondamentales de tous les entiers : les nombres premiers. Tout entier peut se décomposer de façon unique en un produit de ces briques."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce qu'un nombre premier ?",
+          "body": [
+            "Un entier naturel $p$ non nul et différent de 1 est dit \\textbf{premier} si ses seuls diviseurs sont $1$ et lui-même.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{p \\text{ premier} \\Leftrightarrow \\text{diviseurs de } p = \\{1 \\;,\\; p\\}}$"
+            },
+            "Les nombres premiers inférieurs à 30 :",
+            {
+              "t": "ul",
+              "items": [
+                "$2, 3, 5, 7, 11, 13, 17, 19, 23, 29$",
+                "Il y en a \\textbf{10} inférieurs à 30",
+                "$2$ est le seul nombre premier \\textbf{pair}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment tout entier se décompose-t-il en facteurs premiers ?",
+          "body": [
+            "Tout entier naturel non nul et différent de 1 s'écrit de façon \\textbf{unique} comme un produit de facteurs premiers (à l'ordre des facteurs près) :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{n = p_1^{\\alpha_1} \\times p_2^{\\alpha_2} \\times \\cdots \\times p_k^{\\alpha_k}}$"
+            },
+            "avec $p_1 < p_2 < \\cdots < p_k$ des nombres premiers et $\\alpha_i \\geq 1$.",
+            "Exemple : $640 = 2^7 \\times 5$ et $1344 = 2^6 \\times 3 \\times 7$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intuition",
+          "body": [
+            "Imaginez chaque entier comme une molécule construite à partir d'atomes. Les atomes sont les nombres premiers : 2, 3, 5, 7, 11... Chaque entier est une combinaison unique de ces atomes. Décomposer 12 en $2^2 \\times 3$, c'est trouver sa formule chimique. Comme en chimie, deux molécules différentes n'ont pas la même formule — c'est l'unicité de la décomposition."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Décomposons le nombre $1\\,344$ en facteurs premiers par la méthode du tableau de divisions."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On divise successivement par les premiers dans l'ordre croissant :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{r|l}1344 & 2 \\\\ 672 & 2 \\\\ 336 & 2 \\\\ 168 & 2 \\\\ 84 & 2 \\\\ 42 & \\blank[e1]{2} \\\\ 21 & \\blank[e2]{3} \\\\ 7 & 7 \\\\ 1 & \\end{array}$"
+                },
+                {
+                  "t": "ul",
+                  "items": [
+                    "On a divisé par 2 exactement \\blank[e3]{6} fois, par 3 une fois, par 7 une fois.",
+                    "Donc : $1344 = \\blank[e4]{2^6 \\times 3 \\times 7}$",
+                    "Vérification : $2^6 = 64$, donc $64 \\times 3 \\times 7 = 64 \\times 21 = \\blank[e5]{1344}$."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment décomposer un entier en facteurs premiers ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Tester la divisibilité} par les premiers dans l'ordre croissant : $2, 3, 5, 7, 11, 13, \\ldots$",
+                "\\textbf{Diviser} le quotient obtenu par le même premier tant que c'est possible",
+                "\\textbf{Passer au premier suivant} quand la division n'est plus exacte",
+                "\\textbf{S'arrêter} quand le quotient vaut 1 — la décomposition est terminée",
+                "\\textbf{Écrire} le résultat sous la forme $n = p_1^{\\alpha_1} \\times p_2^{\\alpha_2} \\times \\cdots$"
+              ]
+            },
+            "\\textbf{Critère d'arrêt rapide :} si le quotient courant $q$ est tel que $q \\leq p^2$ (où $p$ est le dernier premier testé), alors $q$ est lui-même premier — inutile de continuer à tester."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "PGCD et PPCM",
+      "court": "PGCD et PPCM",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait décomposer un entier en facteurs premiers. On utilise maintenant cette décomposition pour calculer deux outils fondamentaux : le plus grand diviseur commun (PGCD) et le plus petit multiple commun (PPCM)."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que le PGCD et le PPCM de deux entiers ?",
+          "body": [
+            "Soient $a$ et $b$ deux éléments de $\\mathbb{N}$ non nuls.",
+            {
+              "t": "ol",
+              "items": [
+                "Le \\textbf{PGCD} de $a$ et $b$, noté $\\text{PGCD}(a;b)$, est le \\textbf{plus grand entier} qui divise à la fois $a$ et $b$.",
+                "Le \\textbf{PPCM} de $a$ et $b$, noté $\\text{PPCM}(a;b)$, est le \\textbf{plus petit entier non nul} qui est multiple à la fois de $a$ et de $b$.",
+                "$a$ et $b$ sont dits \\textbf{premiers entre eux} si $\\text{PGCD}(a;b) = 1$ — ils ne partagent aucun facteur commun."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer PGCD et PPCM par la décomposition en facteurs premiers ?",
+          "body": [
+            "Une fois $a$ et $b$ décomposés en facteurs premiers :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{PGCD} : produit des facteurs \\textbf{communs} avec le \\textbf{plus petit exposant} — On ne prend que les premiers qui apparaissent dans \\textbf{les deux} décompositions — On choisit l'exposant \\textbf{minimum}",
+                "\\textbf{PPCM} : produit de \\textbf{tous} les facteurs premiers avec le \\textbf{plus grand exposant} — On prend tous les premiers qui apparaissent dans \\textbf{au moins une} des deux décompositions — On choisit l'exposant \\textbf{maximum}"
+              ]
+            },
+            "\\textbf{Relation fondamentale :}",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\text{PGCD}(a;b) \\times \\text{PPCM}(a;b) = a \\times b}$"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $\\text{PGCD}(180 ; 126)$ par décomposition en facteurs premiers."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On décompose chaque nombre :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "180",
+                      "=",
+                      "2^2 \\times 3^2 \\times 5"
+                    ],
+                    [
+                      "",
+                      "126",
+                      "=",
+                      "2 \\times \\blank[f1]{3^2} \\times 7"
+                    ]
+                  ]
+                },
+                "Les facteurs \\textbf{communs} sont $2$ et $3^2$ (présents dans les deux décompositions). On prend le \\textbf{plus petit exposant} pour chacun :",
+                {
+                  "t": "ul",
+                  "items": [
+                    "Pour $2$ : $\\min(2, 1) = \\blank[f2]{1}$",
+                    "Pour $3$ : $\\min(2, 2) = \\blank[f3]{2}$"
+                  ]
+                },
+                "Donc $\\text{PGCD}(180 ; 126) = 2^1 \\times 3^2 = 2 \\times 9 = \\blank[f4]{18}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $\\text{PPCM}(180 ; 126)$ en utilisant les décompositions de l'exemple précédent et la relation $\\text{PGCD} \\times \\text{PPCM} = a \\times b$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "\\textbf{Méthode 1 — par les exposants maximum :} On a $180 = 2^2 \\times 3^2 \\times 5$ et $126 = 2 \\times 3^2 \\times 7$. On prend \\textbf{tous} les facteurs premiers avec le \\textbf{plus grand exposant} : $\\text{PPCM} = 2^{\\blank[f5]{2}} \\times 3^{\\blank[f6]{2}} \\times 5 \\times 7 = 4 \\times 9 \\times 5 \\times 7 = \\blank[f7]{1260}$.",
+                    "\\textbf{Méthode 2 — par la relation :} $\\text{PPCM} = \\dfrac{a \\times b}{\\text{PGCD}} = \\dfrac{180 \\times 126}{18} = \\dfrac{\\blank[f8]{22680}}{18} = \\blank[f9]{1260}$."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Deux applications directes du PGCD et du PPCM :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Simplification de fractions} : $\\dfrac{a}{b}$ irréductible $\\Leftrightarrow$ $\\text{PGCD}(a;b) = 1$. Pour simplifier $\\dfrac{180}{126}$ : on divise numérateur et dénominateur par $\\text{PGCD}(180;126) = 18$, ce qui donne $\\dfrac{10}{7}$.",
+                "\\textbf{Addition de fractions} : pour $\\dfrac{1}{a} + \\dfrac{1}{b}$, le dénominateur commun optimal est $\\text{PPCM}(a;b)$ — la fraction obtenue est directement irréductible."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Algorithme d'Euclide et PGCD",
+      "court": "Algorithme d'Euclide et PGCD",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait calculer le PGCD par décomposition. Quand les nombres sont grands, la décomposition devient fastidieuse. L'algorithme d'Euclide offre une méthode rapide et systématique, basée uniquement sur des divisions euclidiennes."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment fonctionne l'algorithme d'Euclide ?",
+          "body": [
+            "L'\\textbf{algorithme d'Euclide} est une suite de divisions euclidiennes qui permet de calculer le PGCD de deux grands entiers.",
+            "\\textbf{Principe :} à chaque étape, on applique $a = b \\times q + r$. On remplace ensuite $(a, b)$ par $(b, r)$ et on recommence.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\text{PGCD}(a;b) = \\text{dernier reste non nul de la suite}}$"
+            },
+            "\\textbf{L'algorithme s'arrête} quand le reste vaut 0 — le PGCD est le reste de l'étape précédente.",
+            "\\textbf{Justification :} à chaque étape, $\\text{PGCD}(a;b) = \\text{PGCD}(b;r)$ — le PGCD est invariant."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment appliquer l'algorithme d'Euclide pas à pas ?",
+          "body": [
+            "Pour calculer $\\text{PGCD}(a ; b)$ avec $a > b$ :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Effectuer la division euclidienne} : $a = b \\times q_1 + r_1$ avec $0 \\leq r_1 < b$",
+                "\\textbf{Si $r_1 = 0$} : $\\text{PGCD}(a;b) = b$ — fin de l'algorithme",
+                "\\textbf{Si $r_1 \\neq 0$} : recommencer avec le couple $(b, r_1)$ : — $b = r_1 \\times q_2 + r_2$ — Si $r_2 = 0$ : $\\text{PGCD} = r_1$ — Sinon : continuer avec $(r_1, r_2)$, puis $(r_2, r_3)$, etc.",
+                "\\textbf{Le PGCD est toujours le dernier reste non nul}"
+              ]
+            },
+            "\\textbf{Astuce :} présenter les calculs dans un tableau (colonnes $a$, $b$, $r$, relation $a - bq = r$) pour ne pas se perdre."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $\\text{PGCD}(1053 ; 325)$ par l'algorithme d'Euclide."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On organise les calculs dans un tableau :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\begin{array}{|c|c|c|c|l|}\\hline \\textbf{Étape} & a & b & r & \\text{Relation } a - b \\times q = r \\\\\\hline 1 & 1053 & 325 & \\blank[g1]{78} & 1053 - 325 \\times 3 = 78 \\\\\\hline 2 & 325 & 78 & \\blank[g2]{13} & 325 - 78 \\times 4 = 13 \\\\\\hline 3 & 78 & 13 & \\blank[g3]{0} & 78 - 13 \\times 6 = 0 \\\\\\hline\\end{array}$"
+                },
+                {
+                  "t": "ul",
+                  "items": [
+                    "Le reste vaut 0 à l'étape 3.",
+                    "Le dernier reste non nul est \\blank[g4]{13}.",
+                    "Donc $\\text{PGCD}(1053 ; 325) = \\blank[g5]{13}$."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "L'algorithme d'Euclide est bien plus rapide que la décomposition en facteurs premiers pour les grands nombres. Quelques observations importantes :",
+            {
+              "t": "ol",
+              "items": [
+                "La suite des restes est \\textbf{strictement décroissante} : $b > r_1 > r_2 > \\cdots > 0$ — l'algorithme termine toujours",
+                "Le nombre d'étapes est au plus $\\log_\\varphi(\\max(a,b))$ où $\\varphi$ est le nombre d'or — très efficace",
+                "Si $\\text{PGCD}(a;b) = 1$, les nombres sont premiers entre eux et la fraction $\\frac{a}{b}$ est \\textbf{irréductible}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment choisir entre décomposition et algorithme d'Euclide ?",
+          "body": [
+            "Le choix dépend de la taille des nombres :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Décomposition en facteurs premiers} : — Préférer pour les \\textbf{petits nombres} (inférieurs à quelques centaines) — Avantage : donne aussi le PPCM en un seul calcul — Inconvénient : fastidieux pour les grands nombres",
+                "\\textbf{Algorithme d'Euclide} : — Préférer pour les \\textbf{grands nombres} (au-delà de 1000) — Avantage : rapide, ne nécessite que des divisions euclidiennes — Inconvénient : ne donne pas directement le PPCM (utiliser $\\text{PPCM} = \\frac{a \\times b}{\\text{PGCD}}$)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "title": "Synthèse",
+      "court": "Synthèse",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On a parcouru toute l'arithmétique dans $\\mathbb{N}$ : parité, divisibilité, nombres premiers, PGCD et PPCM. Ce récapitulatif regroupe les résultats essentiels à maîtriser."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Ce qu'il faut retenir en arithmétique dans $\\mathbb{N}$",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "$\\mathbb{N} = \\{0,1,2,\\ldots\\}$ ; $\\mathbb{N}^* = \\{1,2,3,\\ldots\\}$ (sans 0)",
+                "Pair : $a = 2k$ ; impair : $a = 2k+1$ pour $k \\in \\mathbb{N}$",
+                "$b \\mid a \\Leftrightarrow$ il existe $n \\in \\mathbb{N}$ tel que $a = b \\times n$",
+                "Critères : div. par 2 (unités pair) ; par 3 (somme chiffres div 3) ; par 9 (somme div 9) ; par 5 (unités 0 ou 5)",
+                "$p$ premier $\\Leftrightarrow$ ses seuls diviseurs sont 1 et $p$ (2 est le seul premier pair)",
+                "Décomposition : diviser successivement par $2, 3, 5, 7, \\ldots$ jusqu'au quotient 1",
+                "PGCD par factorisation : facteurs communs, exposants \\textbf{minimum}",
+                "PPCM par factorisation : tous les facteurs, exposants \\textbf{maximum}",
+                "$\\text{PGCD}(a;b) \\times \\text{PPCM}(a;b) = a \\times b$",
+                "Euclide : $a = bq + r$, remplacer $(a,b)$ par $(b,r)$, répéter ; PGCD = dernier reste $\\neq 0$"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/tronc-commun-sc/arithmetique-n/revisions/fiche_arithmetique_n_cours.json"
+}

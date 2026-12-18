@@ -1,0 +1,1082 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Suites numériques",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "titleAr": "المتتاليات العددية",
+    "context": "2BAC PC / SVT · Fiche de révision"
+  },
+  "accueil": {
+    "intro": [
+      "Popularisées au Moyen Âge par Leonardo Fibonacci avec sa célèbre suite définie par récurrence, les suites numériques permettent de modéliser des phénomènes discrets, étudier leur comportement à l'infini et prouver leur convergence. La \\textbf{difficulté} consiste à choisir le bon outil — suites de référence, opérations, monotonie, encadrement ou point fixe — sans sauter d'hypothèse. Cette fiche rassemble les résultats essentiels et les exercices types du baccalauréat."
+    ],
+    "portrait": {
+      "name": "Leonardo Fibonacci",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Fibonacci.jpg",
+      "alt": "Portrait de Leonardo Fibonacci",
+      "dates": "~1170–1250"
+    }
+  },
+  "lexique": [
+    {
+      "key": "suite-numerique",
+      "term": "Suite numérique",
+      "arabic": "متتالية عددية",
+      "definition": "Liste de nombres $u_0$, $u_1$, $u_2$… numérotés par les entiers naturels."
+    },
+    {
+      "key": "suite-arithmetique",
+      "term": "Suite arithmétique",
+      "arabic": "متتالية حسابية",
+      "definition": "Suite où l’on passe d’un terme au suivant en ajoutant toujours la même constante $r$."
+    },
+    {
+      "key": "suite-geometrique",
+      "term": "Suite géométrique",
+      "arabic": "متتالية هندسية",
+      "definition": "Suite où l’on passe d’un terme au suivant en multipliant toujours par la même constante $q$."
+    },
+    {
+      "key": "raison",
+      "term": "Raison",
+      "arabic": "أساس",
+      "definition": "Nombre constant ajouté ($r$) ou multiplié ($q$) pour passer d’un terme au suivant."
+    },
+    {
+      "key": "terme-general",
+      "term": "Terme général",
+      "arabic": "الحد العام",
+      "definition": "Expression de $u_n$ en fonction de $n$, qui donne directement n’importe quel terme."
+    },
+    {
+      "key": "sens-de-variation",
+      "term": "Sens de variation",
+      "arabic": "منحى التغيرات",
+      "definition": "Indique si une suite est croissante, décroissante ou constante."
+    },
+    {
+      "key": "suite-auxiliaire",
+      "term": "Suite auxiliaire",
+      "arabic": "متتالية مساعدة",
+      "definition": "Suite intermédiaire $(v_n)$, souvent arithmétique ou géométrique, qui aide à exprimer $(u_n)$."
+    },
+    {
+      "key": "terme-dominant",
+      "term": "Terme dominant",
+      "arabic": "الحد المهيمن",
+      "definition": "Terme qui l’emporte quand $n$ devient très grand (plus haut degré ou plus grande base)."
+    },
+    {
+      "key": "quantite-conjuguee",
+      "term": "Quantité conjuguée",
+      "arabic": "المرافق",
+      "definition": "Expression par laquelle on multiplie pour faire disparaître une racine carrée."
+    },
+    {
+      "key": "a-partir-d-un-certain-rang",
+      "term": "À partir d’un certain rang",
+      "arabic": "ابتداء من رتبة معينة",
+      "definition": "Pour tous les entiers $n$ supérieurs ou égaux à un entier fixé $n_0$."
+    },
+    {
+      "key": "encadrement",
+      "term": "Encadrement",
+      "arabic": "تأطير",
+      "definition": "Double inégalité $v_n\\le u_n\\le w_n$ qui place un terme entre deux bornes connues."
+    },
+    {
+      "key": "theoreme-des-gendarmes",
+      "term": "Théorème des gendarmes",
+      "arabic": "مبرهنة الدركيين",
+      "definition": "Une suite encadrée par deux suites ayant la même limite finie $\\ell$ converge aussi vers $\\ell$."
+    },
+    {
+      "key": "recurrence",
+      "term": "Récurrence",
+      "arabic": "الاستدلال بالترجع",
+      "definition": "Démonstration en deux temps : initialisation au premier rang, puis hérédité de $n$ à $n+1$."
+    },
+    {
+      "key": "suite-recurrente",
+      "term": "Suite récurrente",
+      "arabic": "متتالية ترجعية",
+      "definition": "Suite définie par son premier terme et une relation $u_{n+1}=f(u_n)$."
+    },
+    {
+      "key": "monotone",
+      "term": "Monotone",
+      "arabic": "رتيبة",
+      "definition": "Suite toujours croissante ou toujours décroissante à partir d’un certain rang."
+    },
+    {
+      "key": "verifier-que",
+      "term": "Vérifier que",
+      "arabic": "تحقق من أن",
+      "definition": "Consigne qui demande de contrôler qu’un résultat donné est vrai, par calcul direct."
+    },
+    {
+      "key": "admet",
+      "term": "Admet",
+      "arabic": "تقبل ؛ يقبل",
+      "definition": "« La suite admet une limite » : la limite existe."
+    },
+    {
+      "key": "donc",
+      "term": "Donc",
+      "arabic": "إذن",
+      "definition": "Connecteur qui annonce la conséquence logique de ce qui précède."
+    },
+    {
+      "key": "pour-tout",
+      "term": "Pour tout",
+      "arabic": "لكل",
+      "definition": "Annonce que la propriété est vraie pour chaque valeur considérée, sans exception."
+    }
+  ],
+  "sections": [
+    {
+      "id": "a",
+      "title": "Comment calculer avec les suites de référence ?",
+      "court": "Calculer avec les suites de référence",
+      "titleAr": "كيف نحسب بالمتتاليات المرجعية؟",
+      "depart": "Une suite est une liste ordonnée de nombres $u_0$, $u_1$, $u_2$, … repérés par un indice entier. Cette section rappelle les suites arithmétiques et géométriques, le sens de variation et les suites bornées.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment calculer un terme et une somme d'une suite arithmétique ?",
+          "body": [
+            "Une \\terme{suite-numerique}{suite} $(u_n)$ est arithmétique de raison $r\\in\\mathbb{R}$ lorsque $u_{n+1}-u_n=r$ pour tout $n\\ge p$ :",
+            {
+              "t": "ul",
+              "items": [
+                "\\terme{terme-general}{Terme général} pour tous entiers $n\\ge p$ : $\\displaystyle \\boxed{u_n=\\blank[a1]{u_p+(n-p)\\,r}}$",
+                "Somme de $n-p+1$ termes consécutifs : $\\displaystyle \\boxed{u_p+u_{p+1}+\\dots+u_n=\\dfrac{\\blank[a2]{n-p+1}}{2}\\left(\\blank[a3]{u_p+u_n}\\right)}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Calculer n'importe quel \\textbf{terme} d'une \\terme{suite-arithmetique}{suite arithmétique} ;",
+                "Calculer la \\textbf{somme} de termes consécutifs ;",
+                "Exprimer $u_n$ en fonction de $n$ à l'aide d'une \\textbf{suite auxiliaire} arithmétique."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $(u_n)$ une suite arithmétique de raison $r=4$ et de premier terme $u_0=-6$.",
+            {
+              "t": "ol",
+              "items": [
+                "Exprimer $u_n$ en fonction de $n$, puis \\mot{calculer}{calculer} $u_{56}$.",
+                "Calculer la somme $S_n=u_0+u_1+\\dots+u_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Comme $u_n=u_0+nr$, on obtient $u_n=\\blank[a4]{4n-6}$ et $u_{56}=4\\times56-6=\\blank[a5]{218}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "La somme $S_n$ contient $\\blank[a6]{n+1}$ termes, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle S_n=\\dfrac{n+1}{2}\\left(u_0+u_n\\right)=\\dfrac{n+1}{2}\\left(4n-12\\right)=\\blank[a7]{2(n+1)(n-3)}.$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_0=2$ et $u_{n+1}=\\dfrac{7u_n-25}{u_n-3}$. \\mot{admet1}{On admet que} $u_n\\neq3$ et $u_n\\neq5$ pour tout $n\\in\\mathbb{N}$. \\mot{poser}{On pose} $v_n=\\dfrac{1}{u_n-5}$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(v_n)$ est arithmétique et préciser sa raison et $v_0$.",
+                "Exprimer $v_n$, puis $u_n$, en fonction de $n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On calcule d'abord $u_{n+1}-5=\\dfrac{7u_n-25-5(u_n-3)}{u_n-3}=\\blank[a8]{\\dfrac{2(u_n-5)}{u_n-3}}$.",
+                "Donc $v_{n+1}=\\dfrac{u_n-3}{2(u_n-5)}=\\dfrac{(u_n-5)+2}{2(u_n-5)}=\\dfrac{1}{2}+\\dfrac{1}{u_n-5}=v_n+\\dfrac{1}{2}$.",
+                "La différence $v_{n+1}-v_n$ vaut $\\blank[a9]{\\dfrac{1}{2}}$ (constante) : $(v_n)$ est arithmétique de raison $\\dfrac{1}{2}$, avec $v_0=\\dfrac{1}{2-5}=\\blank[a10]{-\\dfrac{1}{3}}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On a $v_n=v_0+\\dfrac{n}{2}=-\\dfrac{1}{3}+\\dfrac{n}{2}=\\dfrac{3n-2}{6}$ (non nul pour tout $n\\in\\mathbb{N}$). Comme $u_n=5+\\dfrac{1}{v_n}$, on obtient $u_n=\\blank[a11]{5+\\dfrac{6}{3n-2}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles formules donnent le terme et la somme d'une suite géométrique ?",
+          "body": [
+            "Une suite $(u_n)$ est \\terme{suite-geometrique}{géométrique} de raison $q\\in\\mathbb{R}$ lorsque $u_{n+1}=q\\,u_n$ pour tout $n\\ge p$ :",
+            {
+              "t": "ul",
+              "items": [
+                "Terme général \\terme{pour-tout}{pour tous} entiers $n\\ge p$ : $\\displaystyle \\boxed{u_n=\\blank[a12]{u_p\\,q^{\\,n-p}}}$",
+                "Somme de $n-p+1$ termes consécutifs si $q\\neq1$ (si $q=1$, la suite est constante et la somme vaut $(n-p+1)u_p$) : $\\displaystyle \\boxed{u_p+u_{p+1}+\\dots+u_n=u_p\\times\\dfrac{\\blank[a13]{1-q^{\\,n-p+1}}}{1-q}}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Calculer n'importe quel \\textbf{terme} d'une suite géométrique ;",
+                "Calculer la \\textbf{somme} de termes consécutifs ;",
+                "Étudier une suite $u_{n+1}=au_n+b$ ou homographique à l'aide d'une \\textbf{suite auxiliaire}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $(u_n)$ une suite géométrique de raison $q=\\dfrac{2}{5}$ et de premier terme $u_0=3$.",
+            {
+              "t": "ol",
+              "items": [
+                "Exprimer $u_n$ en fonction de $n$.",
+                "\\mot{calculer}{Calculer} la somme $S_n=u_0+u_1+\\dots+u_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On applique $u_n=u_0\\,q^{n}$, d'où $u_n=\\blank[a14]{3\\left(\\dfrac{2}{5}\\right)^{n}}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $q\\neq1$ et que $S_n$ contient $\\blank[a15]{n+1}$ termes :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle S_n=3\\times\\dfrac{1-\\left(\\dfrac{2}{5}\\right)^{n+1}}{1-\\dfrac{2}{5}}=3\\times\\dfrac{5}{3}\\left(1-\\left(\\dfrac{2}{5}\\right)^{n+1}\\right)=\\blank[a16]{5\\left(1-\\left(\\dfrac{2}{5}\\right)^{n+1}\\right)}.$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment déterminer le sens de variation d'une suite ?",
+          "body": [
+            "Pour déterminer le \\terme{sens-de-variation}{sens de variation} d'une suite $(u_n)$ à partir d'un rang $n_0$, on étudie le signe de $\\blank[a17]{u_{n+1}-u_n}$ (ou, si $u_n>0$, on compare $\\dfrac{u_{n+1}}{u_n}$ à $1$) :",
+            {
+              "t": "ul",
+              "items": [
+                "Suite croissante : $\\displaystyle \\boxed{u_{n+1}-u_n\\ge 0\\quad\\forall n\\ge n_0\\quad\\implies\\quad u_n\\ge u_{n_0}}$",
+                "Suite décroissante : $\\displaystyle \\boxed{u_{n+1}-u_n\\le 0\\quad\\forall n\\ge n_0\\quad\\implies\\quad u_n\\le u_{n_0}}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quand une suite est-elle majorée, minorée ou bornée ?",
+          "body": [
+            "Soit $(u_n)$ une suite numérique définie à partir d'un rang $n_0$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$(u_n)$ est majorée lorsqu'il existe un réel $M$ tel que $u_n\\ \\blank[a18]{\\le M}$ pour tout $n\\ge n_0$.",
+                "$(u_n)$ est minorée lorsqu'il existe un réel $m$ tel que $u_n\\ \\blank[a19]{\\ge m}$ pour tout $n\\ge n_0$.",
+                "$(u_n)$ est bornée lorsqu'elle est à la fois majorée et minorée : $\\displaystyle \\boxed{\\exists\\,m,M\\in\\mathbb{R},\\quad \\forall n\\ge n_0,\\quad \\blank[a20]{m\\le u_n\\le M}}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_0=\\dfrac{1}{2}$ et $u_{n+1}=\\dfrac{2u_n}{1+u_n^{2}}$. \\mot{admet1}{On admet que} $0\\le u_n\\le1$ pour tout $n\\in\\mathbb{N}$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(u_n)$ est croissante.",
+                "\\mot{deduire}{En déduire} que $u_n\\ge\\dfrac{1}{2}$ pour tout $n\\in\\mathbb{N}$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On met $u_{n+1}-u_n$ au même dénominateur :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle u_{n+1}-u_n=\\dfrac{2u_n-u_n-u_n^{3}}{1+u_n^{2}}=\\dfrac{\\blank[a21]{u_n\\left(1-u_n^{2}\\right)}}{1+u_n^{2}}.$"
+                },
+                "Comme $0\\le u_n\\le1$, on a $u_n\\ge0$, $1-u_n^{2}\\ \\blank[a22]{\\ge0}$ et $1+u_n^{2}>0$. Ainsi $u_{n+1}-u_n\\ge0$ : $(u_n)$ est croissante."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Puisque $(u_n)$ est croissante, on a pour tout $n\\in\\mathbb{N}$ : $u_n\\ge\\blank[a23]{u_0}=\\dfrac{1}{2}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Comment calculer la limite d’une suite ?",
+      "court": "Calculer la limite d’une suite",
+      "titleAr": "كيف نحسب نهاية متتالية؟",
+      "depart": "Chercher la limite d'une suite, c'est étudier vers quoi se rapprochent ses termes quand $n$ tend vers $+\\infty$. Cette section définit la convergence, rappelle les limites usuelles et montre comment lever une forme indéterminée.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Quand dit-on qu'une suite est convergente ou divergente ?",
+          "body": [
+            "La limite d'une \\terme{suite-numerique}{suite}, lorsqu'elle existe, est toujours unique :",
+            {
+              "t": "ul",
+              "items": [
+                "$(u_n)$ est convergente lorsqu'elle \\terme{admet}{admet} une limite réelle finie $\\ell\\in\\mathbb{R}$ : $\\displaystyle \\boxed{\\lim_{n\\to+\\infty}u_n=\\blank[b1]{\\ell}\\qquad(\\ell\\in\\mathbb{R})}$",
+                "Dans tous les autres cas (limite $+\\infty$, limite $-\\infty$, ou absence de limite comme pour $u_n=(-1)^{n}$), on dit que $(u_n)$ est \\blank[b2]{divergente}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelle est la limite de $n^{r}$ selon le signe de $r$ ?",
+          "body": [
+            "\\terme{pour-tout}{Pour tout} nombre rationnel non nul $r\\in\\mathbb{Q}^{*}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "Si $r>0$ (par exemple $n$, $n^{2}$, $\\sqrt{n}$, $\\sqrt[3]{n}$) et si $r<0$ (par exemple $\\dfrac{1}{n^{p}}$, $\\dfrac{1}{\\sqrt{n}}$) : $\\displaystyle \\boxed{\\lim_{n\\to+\\infty}n^{r}=\\blank[b3]{+\\infty}\\ \\text{si } r>0\\qquad ;\\qquad \\lim_{n\\to+\\infty}n^{r}=\\blank[b4]{0}\\ \\text{si } r<0}$",
+                "Pour tout réel $k$ et tout entier $p\\ge 1$, $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{k}{n^{p}}=0$ et $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{k}{\\sqrt{n}}=0$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Calculer la limite d'une suite \\textbf{polynôme} ou \\textbf{rationnelle} en $n$ ;",
+                "Repérer le \\textbf{terme dominant} d'une expression en $n$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Dans quels cas a-t-on une forme indéterminée et comment la lever ?",
+          "body": [
+            "Les règles d'opérations sur les limites ne concluent pas dans quatre situations :",
+            {
+              "t": "ul",
+              "items": [
+                "Les quatre formes indéterminées : $\\displaystyle \\boxed{\\blank[b5]{+\\infty-\\infty}\\qquad ;\\qquad \\blank[b6]{0\\times(\\pm\\infty)}\\qquad ;\\qquad \\dfrac{\\infty}{\\infty}\\qquad ;\\qquad \\dfrac{0}{0}}$",
+                "Pour un polynôme ou un quotient rationnel, on factorise (ou on divise) par le \\terme{terme-dominant}{terme dominant}.",
+                "Pour une différence comportant une racine carrée ($\\sqrt{A_n}-B_n$), on multiplie et on divise par la \\terme{quantite-conjuguee}{quantité conjuguée} $\\blank[b7]{\\sqrt{A_n}+B_n}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{-3n^{2}+n}{4n^{3}+2}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On est face à la forme indéterminée $\\dfrac{\\infty}{\\infty}$. Pour $n\\ge1$, on divise le numérateur et le dénominateur par $\\blank[b8]{n^{2}}$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\dfrac{-3n^{2}+n}{4n^{3}+2}=\\dfrac{-3+\\dfrac{1}{n}}{4n+\\dfrac{2}{n^{2}}}.$"
+                },
+                "Le numérateur tend vers $-3$ et le dénominateur tend vers $\\blank[b9]{+\\infty}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{n\\to+\\infty}\\dfrac{-3n^{2}+n}{4n^{3}+2}=\\blank[b10]{0}.$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\left(2n+3-\\sqrt{4n^{2}-n}\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les termes $2n$ et $\\sqrt{4n^{2}-n}$ tendent vers $+\\infty$ : on a la forme indéterminée $\\blank[b11]{+\\infty-\\infty}$.",
+                "Pour $n\\ge1$, on multiplie et on divise $2n-\\sqrt{4n^{2}-n}$ par $2n+\\sqrt{4n^{2}-n}>0$, puis on factorise par $n$ (avec $\\sqrt{n^{2}}=n$) :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 2n-\\sqrt{4n^{2}-n}=\\dfrac{4n^{2}-(4n^{2}-n)}{2n+\\sqrt{4n^{2}-n}}=\\dfrac{\\blank[b12]{n}}{n\\left(2+\\sqrt{4-\\dfrac{1}{n}}\\right)}=\\dfrac{1}{2+\\sqrt{4-\\dfrac{1}{n}}}.$"
+                },
+                "Cette fraction tend vers $\\dfrac{1}{2+2}=\\dfrac{1}{4}$. Ainsi :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{n\\to+\\infty}\\left(2n+3-\\sqrt{4n^{2}-n}\\right)=3+\\dfrac{1}{4}=\\blank[b13]{\\dfrac{13}{4}}.$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Comment prouver qu’une suite converge sans connaître sa limite ?",
+      "court": "Prouver qu’une suite converge sans connaître…",
+      "titleAr": "كيف نبيّن تقارب متتالية دون معرفة نهايتها؟",
+      "depart": "Souvent, on ne dispose pas d'une expression explicite de $u_n$ en fonction de $n$. Le théorème de la convergence monotone permet tout de même d'affirmer que la suite converge, à partir de son sens de variation et d'une borne.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Quand une suite monotone est-elle convergente ?",
+          "body": [
+            "Théorème de la convergence \\terme{monotone}{monotone} :",
+            {
+              "t": "ul",
+              "items": [
+                "Deux critères suffisants de convergence : $\\displaystyle \\boxed{\\text{croissante et }\\blank[c1]{\\text{majorée}}\\implies\\text{convergente}\\qquad ;\\qquad \\blank[c2]{\\text{décroissante}}\\text{ et minorée}\\implies\\text{convergente}}$",
+                "Attention : ce théorème prouve l'existence d'une limite finie $\\ell$, mais il ne donne pas sa valeur (une \\terme{suite-numerique}{suite} simplement bornée peut diverger, comme $(-1)^{n}$)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Montrer qu'une suite \\textbf{converge} sans connaître sa limite ;",
+                "Répondre à la question « En déduire que la suite est \\textbf{convergente} » ;",
+                "Préparer le calcul de la limite d'une \\textbf{suite récurrente}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_0=0$ et $u_{n+1}=\\sqrt{2+u_n}$. \\mot{admet1}{On admet que} $0\\le u_n\\le2$ pour tout $n\\in\\mathbb{N}$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(u_n)$ est croissante.",
+                "\\mot{deduire}{En déduire} que $(u_n)$ est convergente."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Comme $u_n\\ge0$, on a $\\sqrt{2+u_n}+u_n\\ge\\sqrt{2}>0$. En multipliant par la quantité conjuguée :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle u_{n+1}-u_n=\\dfrac{2+u_n-u_n^{2}}{\\sqrt{2+u_n}+u_n}=\\dfrac{\\blank[c3]{(u_n+1)(2-u_n)}}{\\sqrt{2+u_n}+u_n}.$"
+                },
+                "Comme $0\\le u_n\\le2$, on a $u_n+1>0$ et $2-u_n\\ge0$, donc $u_{n+1}-u_n\\ \\blank[c4]{\\ge0}$ : la suite $(u_n)$ est croissante."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "La suite $(u_n)$ est croissante et majorée par $\\blank[c5]{2}$, donc elle est convergente."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_0=\\dfrac{3}{2}$ et $u_{n+1}=\\dfrac{u_n^{2}+1}{2u_n}$.",
+            {
+              "t": "ol",
+              "items": [
+                "Montrer par récurrence que $u_n>1$ pour tout $n\\in\\mathbb{N}$.",
+                "\\mot{etudier}{Étudier} le sens de variation de $(u_n)$.",
+                "\\mot{deduire}{En déduire} que $(u_n)$ converge."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour $n=0$, $u_0=\\dfrac{3}{2}>1$. Supposons $u_n>1$ pour un rang $n\\in\\mathbb{N}$ ; alors $2u_n>0$ et :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle u_{n+1}-1=\\dfrac{u_n^{2}-2u_n+1}{2u_n}=\\dfrac{\\blank[c6]{(u_n-1)^{2}}}{2u_n}>0.$"
+                },
+                "Donc $u_{n+1}>1$. Par récurrence, $u_n>1$ pour tout $n\\in\\mathbb{N}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour tout $n\\in\\mathbb{N}$, $u_{n+1}-u_n=\\dfrac{1-u_n^{2}}{2u_n}=\\dfrac{(1-u_n)(1+u_n)}{2u_n}$. Comme $u_n>1$, ce quotient est $\\blank[c7]{<0}$ : la suite $(u_n)$ est décroissante."
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "La suite $(u_n)$ est décroissante et minorée par $\\blank[c8]{1}$, donc elle converge."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que devient une inégalité quand on passe à la limite ?",
+          "body": [
+            "Soient $(u_n)$ et $(v_n)$ deux suites convergentes :",
+            {
+              "t": "ul",
+              "items": [
+                "Si $u_n\\le v_n$ (ou même $u_n<v_n$) \\terme{a-partir-d-un-certain-rang}{à partir d'un certain rang}, alors : $\\displaystyle \\boxed{\\lim_{n\\to+\\infty}u_n\\ \\blank[c9]{\\le}\\ \\lim_{n\\to+\\infty}v_n}$",
+                "Attention : une inégalité stricte peut devenir \\blank[c10]{large} à la limite (par exemple, $\\dfrac{1}{n}>0$ \\terme{pour-tout}{pour tout} $n\\ge1$, mais $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{1}{n}=0$). En particulier, si $a\\le u_n\\le b$, alors $a\\le\\ell\\le b$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Encadrer la \\textbf{limite} d'une suite à partir d'un \\terme{encadrement}{encadrement} de ses termes ;",
+                "Trouver le \\textbf{signe} d'une limite et éliminer une solution parasite."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Comment utiliser une inégalité pour trouver une limite ?",
+      "court": "Utiliser une inégalité pour trouver une limite",
+      "titleAr": "كيف نستعمل التأطير والمقارنة لحساب نهاية؟",
+      "depart": "Lorsqu'une suite contient un terme oscillant comme $\\sin n$, $\\cos n$ ou $(-1)^{n}$, les opérations directes ne suffisent pas. On conclut alors par comparaison vers l'infini ou par encadrement.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Quelle limite obtient-on si $u_n\\le v_n$ et si l'une tend vers l'infini ?",
+          "body": [
+            "Soient $(u_n)$ et $(v_n)$ telles que $u_n\\le v_n$ \\terme{a-partir-d-un-certain-rang}{à partir d'un certain rang} :",
+            {
+              "t": "ul",
+              "items": [
+                "Divergence vers $+\\infty$ (minoration) : $\\displaystyle \\boxed{\\lim_{n\\to+\\infty}\\blank[d1]{u_n}=+\\infty\\quad\\implies\\quad\\lim_{n\\to+\\infty}v_n=+\\infty}$",
+                "Divergence vers $-\\infty$ (majoration) : $\\displaystyle \\boxed{\\lim_{n\\to+\\infty}v_n=-\\infty\\quad\\implies\\quad\\lim_{n\\to+\\infty}u_n=\\blank[d2]{-\\infty}}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Montrer qu'une \\terme{suite-numerique}{suite} tend vers \\textbf{$+\\infty$ ou $-\\infty$} quand le calcul direct est impossible ;",
+                "Traiter les suites contenant un terme \\textbf{borné}, comme $\\sin n$, $\\cos n$ ou $(-1)^{n}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_n=5n+3\\sin n-1$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $u_n\\ge5n-4$ pour tout $n\\in\\mathbb{N}$.",
+                "\\mot{deduire}{En déduire} $\\displaystyle\\lim_{n\\to+\\infty} u_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour tout $n\\in\\mathbb{N}$, $\\sin n\\ge\\blank[d3]{-1}$, donc $3\\sin n\\ge-3$. Ainsi $u_n\\ge5n-3-1=5n-4$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Or $\\displaystyle\\lim_{n\\to+\\infty}(5n-4)=\\blank[d4]{+\\infty}$, et $u_n\\ge5n-4$. Par comparaison, $\\displaystyle\\lim_{n\\to+\\infty} u_n=+\\infty$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_n=-4\\sqrt{n}+3\\cos^{2}n+2(-1)^{n}$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $u_n\\le-4\\sqrt{n}+5$ pour tout $n\\in\\mathbb{N}$.",
+                "\\mot{deduire}{En déduire} $\\displaystyle\\lim_{n\\to+\\infty} u_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour tout $n\\in\\mathbb{N}$, $\\cos^{2}n\\le\\blank[d5]{1}$ et $(-1)^{n}\\le1$, donc $3\\cos^{2}n+2(-1)^{n}\\le5$, d'où $u_n\\le-4\\sqrt{n}+5$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $\\displaystyle\\lim_{n\\to+\\infty}\\sqrt{n}=+\\infty$, on a $\\displaystyle\\lim_{n\\to+\\infty}\\left(-4\\sqrt{n}+5\\right)=\\blank[d6]{-\\infty}$. La suite $(u_n)$ étant majorée par une suite qui tend vers $-\\infty$, on obtient $\\displaystyle\\lim_{n\\to+\\infty} u_n=\\blank[d7]{-\\infty}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment l'encadrement de $u_n$ permet-il d'obtenir sa limite ?",
+          "body": [
+            "Théorème des gendarmes (ou d'\\terme{encadrement}{encadrement}) : soient $(u_n)$, $(v_n)$ et $(w_n)$ trois suites telles que $\\blank[d8]{v_n\\le u_n\\le w_n}$ à partir d'un certain rang :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\lim_{n\\to+\\infty}v_n=\\lim_{n\\to+\\infty}w_n=\\ell\\quad\\implies\\quad\\lim_{n\\to+\\infty}u_n=\\blank[d9]{\\ell}}$"
+            },
+            "Les deux bornes doivent converger vers la \\blank[d10]{même} limite finie $\\ell$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Calculer une limite \\textbf{finie} quand les opérations directes ne suffisent pas ;",
+                "Calculer la limite d'une \\textbf{somme} dont le nombre de termes dépend de $n$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $w_n=\\dfrac{5n+(-1)^{n}}{3n+2}$. \\mot{determiner}{Déterminer} $\\displaystyle\\lim_{n\\to+\\infty} w_n$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Comme $-1\\le(-1)^{n}\\le1$ et $3n+2>0$ pour tout $n\\in\\mathbb{N}$, on obtient :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\dfrac{5n-1}{3n+2}\\le w_n\\le\\blank[d11]{\\dfrac{5n+1}{3n+2}}.$"
+                },
+                "En divisant numérateur et dénominateur par $n$ (pour $n\\ge1$), les deux bornes $\\dfrac{5-\\frac{1}{n}}{3+\\frac{2}{n}}$ et $\\dfrac{5+\\frac{1}{n}}{3+\\frac{2}{n}}$ tendent vers $\\blank[d12]{\\dfrac{5}{3}}$.",
+                "D'après le théorème des gendarmes, $\\displaystyle\\lim_{n\\to+\\infty} w_n=\\blank[d13]{\\dfrac{5}{3}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_n=\\dfrac{1}{n+\\sqrt{1}}+\\dfrac{1}{n+\\sqrt{2}}+\\dots+\\dfrac{1}{n+\\sqrt{n}}$ pour tout $n\\ge1$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{encadrer}{Encadrer} chaque terme $\\dfrac{1}{n+\\sqrt{k}}$ pour $1\\le k\\le n$.",
+                "\\mot{deduire}{En déduire} un encadrement de $u_n$, puis \\mot{calculer}{calculer} $\\displaystyle\\lim_{n\\to+\\infty} u_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour tout entier $k$ tel que $1\\le k\\le n$, on a $1\\le\\sqrt{k}\\le\\sqrt{n}$, donc $n+1\\le n+\\sqrt{k}\\le n+\\sqrt{n}$. Par décroissance de la fonction inverse sur $]0;+\\infty[$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\dfrac{1}{n+\\sqrt{n}}\\le\\dfrac{1}{n+\\sqrt{k}}\\le\\blank[d14]{\\dfrac{1}{n+1}}.$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "La somme $u_n$ contient $\\blank[d15]{n}$ termes, donc en sommant de $k=1$ à $n$ :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\dfrac{n}{n+\\sqrt{n}}\\le u_n\\le\\dfrac{n}{n+1},\\quad\\text{soit}\\quad\\dfrac{1}{1+\\dfrac{1}{\\sqrt{n}}}\\le u_n\\le\\dfrac{1}{1+\\dfrac{1}{n}}.$"
+                },
+                "Les deux bornes tendent vers $\\blank[d16]{1}$. D'après le théorème des gendarmes, $\\displaystyle\\lim_{n\\to+\\infty} u_n=1$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que suffit-il de montrer sur $|u_n-\\ell|$ pour avoir $\\lim_{n\\to+\\infty} u_n=\\ell$ ?",
+          "body": [
+            "Critère de convergence par majoration de l'écart à $\\ell$ : s'il existe une suite $(v_n)$ telle que $|u_n-\\ell|\\ \\blank[d17]{\\le}\\ v_n$ à partir d'un certain rang, alors :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\lim_{n\\to+\\infty}v_n=\\blank[d18]{0}\\quad\\implies\\quad\\lim_{n\\to+\\infty}u_n=\\ell}$"
+            },
+            "En effet, $0\\le|u_n-\\ell|\\le v_n$, ce qui conclut par encadrement."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Prouver qu'une suite converge vers une valeur \\textbf{donnée} $\\ell$ ;",
+                "Conclure après une \\textbf{majoration} de l'écart $|u_n-\\ell|$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $v_n=\\dfrac{3n+\\sin n}{n}$ pour $n\\ge1$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $|v_n-3|\\le\\dfrac{1}{n}$ pour tout $n\\ge1$.",
+                "\\mot{deduire}{En déduire} $\\displaystyle\\lim_{n\\to+\\infty} v_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour tout $n\\ge1$, $v_n-3=\\blank[d19]{\\dfrac{\\sin n}{n}}$. Comme $|\\sin n|\\le\\blank[d20]{1}$ et $n>0$, on obtient $|v_n-3|=\\dfrac{|\\sin n|}{n}\\le\\dfrac{1}{n}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Or $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{1}{n}=0$. Par comparaison de l'écart à $3$, $\\displaystyle\\lim_{n\\to+\\infty} v_n=\\blank[d21]{3}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Comment trouver la limite d’une suite géométrique ?",
+      "court": "Trouver la limite d’une suite géométrique",
+      "titleAr": "كيف نحسب نهاية متتالية هندسية؟",
+      "depart": "Les suites $q^{n}$ reviennent dans la majorité des exercices d'examen (suites auxiliaires, contractions, quotients de puissances). Leur limite dépend uniquement de la position de $q$ par rapport à $-1$ et à $1$.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Comment la valeur de $q$ décide-t-elle de la limite de $q^{n}$ ?",
+          "body": [
+            "Pour tout réel $q$, le comportement de la \\terme{suite-numerique}{suite} $(q^{n})$ est entièrement déterminé par la position de $q$ par rapport à $-1$ et à $1$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\begin{array}{|c|cccc|}\\hline q&q\\le-1&-1<q<1&q=1&q>1\\\\\\hline\\displaystyle\\lim_{n\\to+\\infty}q^{n}&\\blank[e1]{\\text{pas de limite}}&\\blank[e2]{0}&1&\\blank[e3]{+\\infty}\\\\\\hline\\end{array}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Calculer la limite d'une suite dont on connaît l'\\textbf{expression} en fonction de $n$ ;",
+                "Calculer la limite d'un quotient de \\textbf{puissances} en factorisant par la plus grande base ;",
+                "Conclure après une majoration de l'écart par une suite \\textbf{géométrique} $|u_n-\\ell|\\le k^{n}|u_0-\\ell|$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{2^{n}+5^{n}}{3^{n}-5^{n}}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On factorise le numérateur et le dénominateur par $\\blank[e4]{5^{n}}$, la puissance de plus grande base :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\dfrac{2^{n}+5^{n}}{3^{n}-5^{n}}=\\dfrac{\\left(\\dfrac{2}{5}\\right)^{n}+1}{\\left(\\dfrac{3}{5}\\right)^{n}-1}.$"
+                },
+                "Comme $-1<\\dfrac{2}{5}<1$ et $-1<\\dfrac{3}{5}<1$, on a $\\displaystyle\\lim_{n\\to+\\infty}\\left(\\dfrac{2}{5}\\right)^{n}=\\blank[e5]{0}$ et $\\displaystyle\\lim_{n\\to+\\infty}\\left(\\dfrac{3}{5}\\right)^{n}=0$. Ainsi la limite vaut $\\dfrac{1}{-1}=\\blank[e6]{-1}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_0=2$ et $u_{n+1}=\\dfrac{3u_n+2}{2u_n+3}$. \\mot{admet1}{On admet que} $0\\le u_{n+1}-1\\le\\dfrac{1}{5}(u_n-1)$ pour tout $n\\in\\mathbb{N}$.",
+            {
+              "t": "ol",
+              "items": [
+                "Montrer par récurrence que $0\\le u_n-1\\le\\left(\\dfrac{1}{5}\\right)^{n}$ pour tout $n\\in\\mathbb{N}$.",
+                "\\mot{deduire}{En déduire} $\\displaystyle\\lim_{n\\to+\\infty} u_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour $n=0$ : $u_0-1=1=\\left(\\dfrac{1}{5}\\right)^{0}$, donc l'encadrement est vrai.",
+                "Supposons $0\\le u_n-1\\le\\left(\\dfrac{1}{5}\\right)^{n}$ pour un rang $n\\in\\mathbb{N}$ ; alors :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle 0\\le u_{n+1}-1\\le\\dfrac{1}{5}(u_n-1)\\le\\dfrac{1}{5}\\left(\\dfrac{1}{5}\\right)^{n}=\\blank[e7]{\\left(\\dfrac{1}{5}\\right)^{n+1}}.$"
+                },
+                "Par récurrence, $0\\le u_n-1\\le\\left(\\dfrac{1}{5}\\right)^{n}$ pour tout $n\\in\\mathbb{N}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $\\blank[e8]{-1<\\dfrac{1}{5}<1}$, on a $\\displaystyle\\lim_{n\\to+\\infty}\\left(\\dfrac{1}{5}\\right)^{n}=0$. Par encadrement, $\\displaystyle\\lim_{n\\to+\\infty}(u_n-1)=0$, d'où $\\displaystyle\\lim_{n\\to+\\infty} u_n=\\blank[e9]{1}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_0=2$ et $u_{n+1}=\\dfrac{3u_n+2}{2u_n+3}$. \\mot{admet1}{On admet que} $u_n\\ge1$ pour tout $n\\in\\mathbb{N}$, et \\mot{poser}{on pose} $v_n=\\dfrac{u_n-1}{u_n+1}$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(v_n)$ est géométrique et exprimer $v_n$ en fonction de $n$.",
+                "Exprimer $u_n$ en fonction de $v_n$, puis déterminer $\\displaystyle\\lim_{n\\to+\\infty} u_n$."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On calcule $u_{n+1}-1=\\dfrac{u_n-1}{2u_n+3}$ et $u_{n+1}+1=\\dfrac{5(u_n+1)}{2u_n+3}$.",
+                "Ainsi $v_{n+1}=\\dfrac{u_{n+1}-1}{u_{n+1}+1}=\\blank[e10]{\\dfrac{1}{5}}\\,v_n$. La suite $(v_n)$ est géométrique de raison $\\dfrac{1}{5}$ et de premier terme $v_0=\\dfrac{2-1}{2+1}=\\blank[e11]{\\dfrac{1}{3}}$, donc $v_n=\\dfrac{1}{3}\\left(\\dfrac{1}{5}\\right)^{n}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $v_n\\le\\dfrac{1}{3}<1$ (donc $1-v_n\\neq0$), la relation $v_n(u_n+1)=u_n-1$ donne $u_n(1-v_n)=1+v_n$, soit $u_n=\\blank[e12]{\\dfrac{1+v_n}{1-v_n}}$.",
+                "Puisque $-1<\\dfrac{1}{5}<1$, on a $\\displaystyle\\lim_{n\\to+\\infty} v_n=\\blank[e13]{0}$, d'où $\\displaystyle\\lim_{n\\to+\\infty} u_n=\\dfrac{1+0}{1-0}=1$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Comment étudier une suite définie par $u_{n+1}=f(u_n)$ ?",
+      "court": "Étudier une suite définie par $u_{n+1}=f(u_n)$",
+      "titleAr": "كيف ندرس متتالية ترجعية من الشكل $u_{n+1}=f(u_n)$؟",
+      "depart": "De nombreux sujets du baccalauréat associent une suite récurrente $u_{n+1}=f(u_n)$ à une fonction $f$ étudiée auparavant. La continuité de $f$, un intervalle stable $I$ et l'équation $f(x)=x$ permettent de conclure rigoureusement.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Quelle est la limite de $f(u_n)$ quand $u_n$ tend vers $\\ell$ ?",
+          "body": [
+            "Image d'une \\terme{suite-numerique}{suite} convergente par une fonction continue : si $(u_n)$ converge vers $\\ell$ et si $f$ est continue \\blank[f1]{en $\\ell$}, alors la suite $\\left(f(u_n)\\right)$ converge et :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\lim_{n\\to+\\infty}f(u_n)=\\blank[f2]{f(\\ell)}}$"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Calculer la limite d'une suite composée $f(u_n)$ avec $f$ \\textbf{continue} ;",
+                "Combiner la limite d'une suite rationnelle et la \\textbf{continuité} d'une fonction de référence."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\sin\\left(\\dfrac{\\pi n+1}{4n+3}\\right)$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "En divisant numérateur et dénominateur par $n$ (pour $n\\ge1$), on trouve :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{n\\to+\\infty}\\dfrac{\\pi n+1}{4n+3}=\\lim_{n\\to+\\infty}\\dfrac{\\pi+\\frac{1}{n}}{4+\\frac{3}{n}}=\\blank[f3]{\\dfrac{\\pi}{4}}.$"
+                },
+                "La fonction $\\sin$ est $\\blank[f4]{\\text{continue}}$ en $\\dfrac{\\pi}{4}$, donc :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle \\lim_{n\\to+\\infty}\\sin\\left(\\dfrac{\\pi n+1}{4n+3}\\right)=\\sin\\left(\\dfrac{\\pi}{4}\\right)=\\blank[f5]{\\dfrac{\\sqrt{2}}{2}}.$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Que vérifie la limite d'une suite récurrente $u_{n+1}=f(u_n)$ ?",
+          "body": [
+            "Théorème du point fixe : soit $f$ une fonction \\blank[f6]{continue} sur un intervalle $I$ telle que $f(I)\\subset I$, et soit $(u_n)$ définie par $u_{n_0}\\in I$ et $u_{n+1}=f(u_n)$ :",
+            {
+              "t": "ul",
+              "items": [
+                "Si $(u_n)$ converge vers un réel $\\ell\\in I$, alors $\\ell$ vérifie : $\\displaystyle \\boxed{\\blank[f7]{f(\\ell)=\\ell}\\qquad\\text{et}\\qquad \\ell\\in I}$",
+                "Attention : il faut toujours prouver que $(u_n)$ converge avant de passer à la limite dans $u_{n+1}=f(u_n)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Cela permet de",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Trouver la \\textbf{valeur exacte} de la limite d'une \\terme{suite-recurrente}{suite récurrente} convergente ;",
+                "Choisir la bonne limite parmi \\textbf{plusieurs} solutions de $f(x)=x$ grâce à la condition $\\ell\\in I$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment organiser l'étude complète d'une suite $u_{n+1}=f(u_n)$ ?",
+          "body": [
+            "Méthode type baccalauréat pour étudier $u_{n+1}=f(u_n)$ sur un intervalle $I$ :",
+            {
+              "t": "ol",
+              "items": [
+                "Étudier les variations de $f$ sur $I$ et \\terme{verifier-que}{vérifier que} $\\blank[f8]{f(I)\\subset I}$.",
+                "Montrer \\terme{recurrence}{par récurrence} que $u_n\\in I$ pour tout $n\\ge n_0$.",
+                "Étudier le signe de $u_{n+1}-u_n$ (ou de $f(x)-x$ sur $I$) pour obtenir le \\terme{sens-de-variation}{sens de variation}.",
+                "Conclure que $(u_n)$ converge par le théorème de la convergence \\terme{monotone}{monotone} (monotone et \\blank[f9]{bornée}).",
+                "Résoudre $f(\\ell)=\\ell$ et retenir l'unique solution appartenant à $I$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\dfrac{x^{2}+4}{2x}$ sur $I=[2\\,;3]$, $u_0=\\dfrac{5}{2}$ et $u_{n+1}=f(u_n)$. \\mot{admet1}{On admet que} $f$ est croissante sur $I$ et que $f(I)\\subset I$.",
+            {
+              "t": "ol",
+              "items": [
+                "Montrer par récurrence que $u_n\\in[2\\,;3]$ pour tout $n\\in\\mathbb{N}$.",
+                "\\mot{etudier}{Étudier} le sens de variation de $(u_n)$.",
+                "\\mot{deduire}{En déduire} que $(u_n)$ converge et déterminer sa limite."
+              ]
+            }
+          ],
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Pour $n=0$, $u_0=\\dfrac{5}{2}\\in[2\\,;3]$. Supposons $u_n\\in I$ pour un rang $n\\in\\mathbb{N}$ ; alors $u_{n+1}=f(u_n)\\in\\blank[f10]{f(I)}\\subset I$. Par récurrence, $2\\le u_n\\le3$ pour tout $n\\in\\mathbb{N}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour tout $n\\in\\mathbb{N}$, on calcule :",
+                {
+                  "t": "eq",
+                  "text": "$\\displaystyle u_{n+1}-u_n=\\dfrac{u_n^{2}+4-2u_n^{2}}{2u_n}=\\dfrac{(2-u_n)(2+u_n)}{2u_n}.$"
+                },
+                "Comme $u_n\\ge2$, on a $2-u_n\\le0$, $2+u_n>0$ et $2u_n>0$, donc $u_{n+1}-u_n\\ \\blank[f11]{\\le0}$ : $(u_n)$ est décroissante."
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "La suite $(u_n)$ est décroissante et minorée par $2$, donc elle converge vers une limite $\\ell\\in[2\\,;3]$. Comme $f$ est continue sur $[2\\,;3]$, $\\ell$ vérifie $f(\\ell)=\\ell$, soit $\\dfrac{\\ell^{2}+4}{2\\ell}=\\ell\\iff\\ell^{2}=\\blank[f12]{4}$. Comme $\\ell\\ge2$, on obtient $\\ell=\\blank[f13]{2}$."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-ex/suites/revisions/fiche_suites_cours.json"
+}

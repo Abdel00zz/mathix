@@ -1,0 +1,381 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Les Équations Différentielles",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2BAC Sciences"
+  },
+  "accueil": {
+    "intro": [
+      "Les équations différentielles permettent de relier une fonction inconnue à ses propres dérivées et ainsi de modéliser toute évolution dynamique : décroissance, oscillation, croissance logistique. On résout les formes $y' = ay + b$ et $y'' + \\omega^2 y = 0$ pour obtenir explicitement la fonction cherchée. La \\textbf{difficulté} réside dans le choix de la solution particulière et la détermination des constantes à partir des conditions initiales."
+    ],
+    "portrait": {
+      "name": "Pierre-Simon de Laplace",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Pierre-Simon,_marquis_de_Laplace_(1745-1827)_-_Gu%C3%A9rin.jpg",
+      "alt": "Portrait de Pierre-Simon de Laplace",
+      "dates": "1749–1827"
+    }
+  },
+  "lexique": [
+    {
+      "key": "equation-differentielle",
+      "term": "Équation différentielle",
+      "arabic": "معادلة تفاضلية",
+      "definition": "Équation reliant une fonction inconnue à une ou plusieurs de ses dérivées."
+    },
+    {
+      "key": "solution-generale",
+      "term": "Solution générale",
+      "arabic": "الحل العام",
+      "definition": "Famille de toutes les fonctions qui vérifient l'équation différentielle."
+    },
+    {
+      "key": "solution-particuliere",
+      "term": "Solution particulière",
+      "arabic": "حل خاص",
+      "definition": "Solution déterminée grâce à une condition supplémentaire."
+    },
+    {
+      "key": "condition-initiale",
+      "term": "Condition initiale",
+      "arabic": "شرط ابتدائي",
+      "definition": "Valeur imposée à une solution et parfois à sa dérivée en un point donné."
+    },
+    {
+      "key": "premier-ordre",
+      "term": "Premier ordre",
+      "arabic": "من الرتبة الأولى",
+      "definition": "Se dit d'une équation où la dérivée d'ordre le plus élevé est la première dérivée."
+    },
+    {
+      "key": "second-ordre",
+      "term": "Second ordre",
+      "arabic": "من الرتبة الثانية",
+      "definition": "Se dit d'une équation contenant une dérivée seconde."
+    },
+    {
+      "key": "equation-homogene",
+      "term": "Équation homogène",
+      "arabic": "معادلة متجانسة",
+      "definition": "Équation différentielle dont le second membre est nul."
+    },
+    {
+      "key": "equation-lineaire",
+      "term": "Équation linéaire",
+      "arabic": "معادلة خطية",
+      "definition": "Équation où la fonction inconnue et ses dérivées apparaissent au premier degré."
+    },
+    {
+      "key": "solution-exponentielle",
+      "term": "Solution exponentielle",
+      "arabic": "حل أسي",
+      "definition": "Solution exprimée à l'aide d'une exponentielle, fréquente en équations différentielles."
+    },
+    {
+      "key": "equation-caracteristique",
+      "term": "Équation caractéristique",
+      "arabic": "المعادلة المميزة",
+      "definition": "Équation algébrique associée à une équation différentielle linéaire du second ordre."
+    }
+  ],
+  "sections": [
+    {
+      "id": "a",
+      "title": "Définition et équations du premier ordre",
+      "court": "Définition et équations du premier ordre",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Imaginez que vous vouliez prédire la \\textbf{température} d'un café qui refroidit, ou la \\textbf{croissance} d'une population de bactéries. C'est exactement à cela que servent les \\terme{equation-differentielle}{équations différentielles} du \\textbf{premier ordre} : elles \\emph{lient une quantité directement} à sa \\textbf{vitesse de variation} (dérivée première).",
+            "Exemple : $\\dfrac{dT}{dt} = -k(T - T_\\text{ext})$ modélise le refroidissement par Newton."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi une équation différentielle",
+          "body": [
+            "Une \\textbf{équation différentielle} est une équation ayant pour inconnue une ou plusieurs fonctions ; elle se présente sous la forme d'une relation entre ces fonctions inconnues et leurs dérivées successives.",
+            "L'ordre d'une équation différentielle correspond au degré maximal de dérivation auquel l'une des fonctions inconnues a été soumise."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Pour alléger l'écriture, on note très souvent l'inconnue $y$ au lieu de $y(x)$. Sa dérivée première est notée $y'$, et sa dérivée seconde $y''$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment résoudre l'équation $y' = ay + b$",
+          "body": [
+            "Soit l'équation différentielle $(E): y' = ay + b$.",
+            "Dans le cas général où $a \\neq 0$, l'ensemble des solutions de l'équation $(E)$ sont les fonctions de la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{f(x) = \\alpha e^{ax} - \\frac{b}{a}}$"
+            },
+            "avec $\\alpha \\in \\mathbb{R}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{equation}{équation} différentielle $(E) : y' = 5y$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie la forme $y' = ay + b$ avec $a = 5$ et $b = 0$. La fraction $\\displaystyle\\frac{b}{a}$ s'annule.",
+                "Ainsi, les solutions générales sont simplement les fonctions $y(x) = \\alpha e^{5x}$, avec $\\alpha \\in \\mathbb{R}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment trouver l'unique solution avec une condition initiale",
+          "body": [
+            "Une équation différentielle possède toujours une infinité de solutions (à cause de la constante $\\alpha$).",
+            "Cependant, il existe une et une seule fonction $f$ qui est solution et qui vérifie une \\textbf{condition initiale} donnée, souvent de la forme $f(x_0) = y_0$. Cette condition permet de calculer la valeur exacte de $\\alpha$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Trouvons la \\mot{solution}{solution} de $y' = 3y - 6$ vérifiant $f(0) = 5$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On identifie les coefficients : $a = 3$ et $b = -6$. On applique la formule de la solution générale :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(x)",
+                      "=",
+                      "\\alpha e^{3x} - \\displaystyle\\frac{-6}{3}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\alpha e^{3x} + 2"
+                    ]
+                  ]
+                },
+                "On utilise ensuite la condition initiale pour trouver $\\alpha$. Puisque $f(0) = 5$, on remplace $x$ par $0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\alpha e^{0} + 2",
+                      "=",
+                      "5"
+                    ],
+                    [
+                      "",
+                      "\\alpha + 2",
+                      "=",
+                      "5"
+                    ],
+                    [
+                      "",
+                      "\\alpha",
+                      "=",
+                      "3"
+                    ]
+                  ]
+                },
+                "L'unique solution cherchée est donc $f(x) = 3e^{3x} + 2$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Équations du second ordre",
+      "court": "Équations du second ordre",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Le \\terme{premier-ordre}{premier ordre} relié vitesse et position. Le \\textbf{second ordre} va plus loin : il relie la \\textbf{dérivée seconde} (l'accélération) à la fonction elle-même.",
+            "La stratégie de résolution repose entièrement sur l'\\textbf{équation caractéristique} $r^2 + ar + b = 0$ et son \\textbf{discriminant} : trois cas distincts selon $\\Delta > 0$, $\\Delta = 0$ ou $\\Delta < 0$, chacun donnant une forme de solution différente. Ces équations gouvernent le mouvement des pendules, des ressorts et des circuits \\textbf{RLC} en électronique."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "C'est quoi l'équation caractéristique",
+          "body": [
+            "L'équation de la forme $y'' + ay' + by = 0$ s'appelle une \\terme{equation-differentielle}{équation différentielle} linéaire d'ordre 2 à coefficients constants.",
+            "Pour la résoudre, on lui associe une équation de second degré très simple : $r^2 + ar + b = 0$. C'est ce qu'on appelle l'\\textbf{équation caractéristique} de l'équation différentielle.",
+            "On note $\\Delta = a^2 - 4b$ son discriminant."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment trouver les solutions selon le signe de $\\Delta$",
+          "body": [
+            "La \\terme{solution-generale}{solution générale} de l'équation $y'' + ay' + by = 0$ dépend directement du signe de $\\Delta$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Si $\\Delta > 0$} : l'\\terme{equation-caracteristique}{équation caractéristique} a deux solutions réelles $r_1$ et $r_2$. Les solutions sont : $\\displaystyle \\boxed{y(x) = \\alpha e^{r_1 x} + \\beta e^{r_2 x}}$",
+                "\\textbf{Si $\\Delta = 0$} : l'équation caractéristique a une solution réelle double $r_1$. Les solutions sont : $\\displaystyle \\boxed{y(x) = (\\alpha x + \\beta)e^{r_1 x}}$",
+                "\\textbf{Si $\\Delta < 0$} : l'équation a deux solutions complexes conjuguées $r_1 = p + qi$ et $r_2 = p - qi$. Les solutions sont : $\\displaystyle \\boxed{y(x) = (\\alpha \\cos(qx) + \\beta \\sin(qx))e^{px}}$"
+              ]
+            },
+            "Dans tous les cas, $\\alpha$ et $\\beta$ sont des nombres réels."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{equation}{équation} $(E_1) : y'' - 3y' + 2y = 0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "L'équation caractéristique associée est $r^2 - 3r + 2 = 0$. Son discriminant est $\\Delta = 9 - 8 = 1$.",
+                "Puisque $\\Delta > 0$, il y a deux racines réelles distinctes : $r_1 = 1$ et $r_2 = 2$.",
+                "On applique la formule du premier cas. Les solutions sont donc de la forme : $y(x) = \\alpha e^x + \\beta e^{2x}$, avec $\\alpha, \\beta \\in \\mathbb{R}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Résolvons l'\\mot{equation}{équation} $(E_2) : y'' - 2y' + 5y = 0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "L'équation caractéristique est $r^2 - 2r + 5 = 0$. On calcule le discriminant : $\\Delta = 4 - 20 = -16$.",
+                "Puisque $\\Delta < 0$, il y a deux racines complexes conjuguées. On calcule l'une d'elles :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "r_1",
+                      "=",
+                      "\\displaystyle\\frac{2 + i\\sqrt{16}}{2} = 1 + 2i"
+                    ]
+                  ]
+                },
+                "On identifie la partie réelle $p = 1$ et la partie imaginaire $q = 2$. Les solutions générales de l'équation sont donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "y(x)",
+                      "=",
+                      "(\\alpha \\cos(2x) + \\beta \\sin(2x))e^{x}"
+                    ]
+                  ]
+                },
+                "où $\\alpha, \\beta \\in \\mathbb{R}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminons la \\mot{solution}{solution} de $4y'' - 4y' + y = 0$ vérifiant $g(0) = 1$ et $g'(0) = 0$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "L'équation caractéristique $4r^2 - 4r + 1 = 0$ a pour discriminant $\\Delta = 16 - 16 = 0$. Il y a une racine double $r_1 = \\displaystyle\\frac{1}{2}$.",
+                "La solution générale est $g(x) = (\\alpha x + \\beta)e^{\\frac{1}{2}x}$. On calcule sa dérivée pour utiliser la seconde condition :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g'(x)",
+                      "=",
+                      "\\alpha e^{\\frac{1}{2}x} + (\\alpha x + \\beta)\\displaystyle\\frac{1}{2}e^{\\frac{1}{2}x}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(\\displaystyle\\frac{1}{2}\\alpha x + \\alpha + \\displaystyle\\frac{1}{2}\\beta)e^{\\frac{1}{2}x}"
+                    ]
+                  ]
+                },
+                "On utilise les deux conditions initiales en remplaçant $x$ par $0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(0)",
+                      "=",
+                      "\\beta = 1"
+                    ],
+                    [
+                      "",
+                      "g'(0)",
+                      "=",
+                      "\\alpha + \\displaystyle\\frac{1}{2}\\beta = 0"
+                    ]
+                  ]
+                },
+                "Puisque $\\beta = 1$, on en déduit que $\\alpha = -\\displaystyle\\frac{1}{2}$. L'unique solution est donc $g(x) = (-\\displaystyle\\frac{1}{2}x + 1)e^{\\frac{1}{2}x}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Un cas très fréquent en physique",
+      "court": "Un cas très fréquent en physique",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Parmi toutes les équations du \\terme{second-ordre}{second ordre}, la forme $y'' + \\omega^2 y = 0$ est tellement fréquente qu'elle mérite d'être reconnue immédiatement. Elle modélise l'\\textbf{oscillateur harmonique} : pendule, ressort idéal, circuit \\textbf{LC}.",
+            "Sa solution est toujours une combinaison de $\\cos(\\omega x)$ et $\\sin(\\omega x)$, sans étape intermédiaire : on applique la formule \\textbf{directement}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment résoudre directement $y'' + \\omega^2 y = 0$",
+          "body": [
+            "C'est un rappel fondamental des \\terme{equation-differentielle}{équations différentielles}. Pour tout réel $\\omega$, les solutions de l'équation différentielle $(E) : y'' + \\omega^2 y = 0$ sont les fonctions de la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{y(x) = \\alpha \\cos(\\omega x) + \\beta \\sin(\\omega x)}$"
+            },
+            "où $\\alpha$ et $\\beta$ sont des réels."
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/2eme-bac-sc-ex/equations-diff/revisions/fiche_equations_diff_cours.json"
+}

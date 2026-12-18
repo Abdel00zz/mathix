@@ -1,0 +1,759 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Les ensembles des nombres",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "Tronc Commun Toutes Séries — Biof"
+  },
+  "accueil": {
+    "intro": [
+      "Ce chapitre dresse la carte complète des ensembles de nombres : entiers naturels, relatifs, décimaux, rationnels et réels, ainsi que les règles de calcul sur les fractions, les racines carrées, les puissances et l'écriture scientifique. Savoir classer un nombre dans sa famille et appliquer ses règles de calcul est le langage universel de toutes les sciences. La \\textbf{principale difficulté} est de ne pas confondre les règles selon l'ensemble : $\\sqrt{a+b} \\neq \\sqrt{a}+\\sqrt{b}$, et l'inversion d'une inégalité lors du passage à l'inverse sont des pièges classiques. C'est Georg Cantor qui a, au XIXᵉ siècle, formalisé rigoureusement la notion d'ensemble et montré que $\\mathbb{R}$ est strictement plus grand que $\\mathbb{Q}$ — un résultat qui fonde aujourd'hui toute l'analyse réelle."
+    ],
+    "portrait": {
+      "name": "Georg Cantor",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Georg_Cantor2.jpg",
+      "alt": "Portrait de Georg Cantor",
+      "dates": "1845–1918"
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "title": "Les ensembles de nombres",
+      "court": "Les ensembles de nombres",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On commence par organiser tous les nombres que l'on connaît en familles emboîtées. Chaque ensemble est plus grand que le précédent : il contient tous les éléments du précédent et en ajoute de nouveaux."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quels sont les différents ensembles de nombres ?",
+          "body": [
+            "Les cinq ensembles fondamentaux, du plus petit au plus grand :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\mathbb{N} = \\{0, 1, 2, 3, 4, 5, \\ldots\\}$ — \\textbf{entiers naturels}",
+                "$\\mathbb{Z} = \\{\\ldots, -3, -2, -1, 0, 1, 2, 3, \\ldots\\}$ — \\textbf{entiers relatifs} (munis du signe $+$ ou $-$) Note : $\\mathbb{Z}_+ = \\mathbb{N}$ et $\\mathbb{Z}_+ \\cup \\mathbb{Z}_- = \\mathbb{Z}$",
+                "$\\mathbb{D} = \\left\\{\\dfrac{n}{10^m} \\mid n \\in \\mathbb{Z},\\, m \\in \\mathbb{N}\\right\\}$ — \\textbf{décimaux} (dénominateur = puissance de 10)",
+                "$\\mathbb{Q} = \\left\\{\\dfrac{a}{b} \\mid a \\in \\mathbb{Z},\\, b \\in \\mathbb{Z}^*\\right\\}$ — \\textbf{rationnels} (quotient d'entiers)",
+                "$\\mathbb{R}$ — \\textbf{réels} (tous les nombres, y compris irrationnels comme $\\sqrt{2}$, $\\pi$)"
+              ]
+            },
+            "La chaîne d'inclusions :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intuition",
+          "body": [
+            "Imaginez des boîtes emboîtées comme des poupées russes. La plus petite contient les entiers naturels $\\mathbb{N}$ : 0, 1, 2, 3... On l'entoure d'une boîte $\\mathbb{Z}$ en ajoutant les négatifs. On entoure d'une boîte $\\mathbb{D}$ en ajoutant les décimaux comme $0{,}25$. On entoure d'une boîte $\\mathbb{Q}$ en ajoutant toutes les fractions comme $\\frac{1}{3}$. La boîte géante $\\mathbb{R}$ contient tout, y compris les irrationnels comme $\\sqrt{2}$ et $\\pi$ qui ne rentrent dans aucune boîte intérieure."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Classifions chaque nombre dans le plus petit ensemble possible \\mot{parmi}{parmi} $\\mathbb{N}$, $\\mathbb{Z}$, $\\mathbb{D}$, $\\mathbb{Q}$, $\\mathbb{R}$ : $\\;$ $15$, $\\;$ $-7$, $\\;$ $0{,}125$, $\\;$ $\\dfrac{1}{3}$, $\\;$ $\\sqrt{5}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$15 = \\frac{15}{1}$ est un entier positif, donc $15 \\in \\blank[a1]{\\mathbb{N}}$.",
+                "$-7$ est un entier négatif, donc $-7 \\in \\blank[a2]{\\mathbb{Z}}$ mais $-7 \\notin \\mathbb{N}$.",
+                "$0{,}125 = \\frac{125}{1000} = \\frac{125}{10^3}$, donc $0{,}125 \\in \\blank[a3]{\\mathbb{D}}$ car le dénominateur est une puissance de 10.",
+                "$\\frac{1}{3}$ ne peut pas s'écrire avec un dénominateur de la forme $10^m$, donc $\\frac{1}{3} \\in \\blank[a4]{\\mathbb{Q}}$ mais $\\frac{1}{3} \\notin \\mathbb{D}$.",
+                "$\\sqrt{5}$ n'est pas rationnel (on ne peut pas l'écrire $\\frac{a}{b}$), donc $\\sqrt{5} \\in \\blank[a5]{\\mathbb{R} \\setminus \\mathbb{Q}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Tout décimal est rationnel, mais tout rationnel n'est pas décimal. Pour savoir si $\\frac{a}{b}$ (irréductible) est décimal :",
+            {
+              "t": "ol",
+              "items": [
+                "Décomposer $b$ en facteurs premiers",
+                "Si $b$ ne contient \\textbf{que des facteurs 2 et 5} : $\\frac{a}{b} \\in \\mathbb{D}$",
+                "Sinon : $\\frac{a}{b} \\in \\mathbb{Q} \\setminus \\mathbb{D}$, son écriture décimale est périodique infinie"
+              ]
+            },
+            "Exemples :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\frac{1}{4} = \\frac{1}{2^2}$ : décimal (car $b = 4 = 2^2$, seulement des 2)",
+                "$\\frac{1}{3}$ : non décimal (car $b = 3$, pas seulement des 2 et des 5)",
+                "$\\frac{1}{6} = \\frac{1}{2 \\times 3}$ : non décimal (car $b = 6$ contient un 3)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "title": "Règles de calcul sur les fractions",
+      "court": "Règles de calcul sur les fractions",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait maintenant classer les nombres. On apprend à calculer efficacement avec les fractions : addition, soustraction, multiplication et division. Ces quatre opérations apparaissent dans tous les chapitres du lycée."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les formules de calcul sur les fractions ?",
+          "body": [
+            "Soient $a, b, c, d$ des réels avec $b \\neq 0$, $d \\neq 0$ et $c \\neq 0$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Addition et soustraction} (réduction au même dénominateur) : $\\displaystyle \\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd} \\qquad \\frac{a}{b} - \\frac{c}{d} = \\frac{ad - bc}{bd}$",
+                "\\textbf{Multiplication} (numérateur $\\times$ numérateur, dénominateur $\\times$ dénominateur) : $\\displaystyle \\frac{a}{b} \\times \\frac{c}{d} = \\frac{ac}{bd}$",
+                "\\textbf{Division} (multiplier par l'inverse du diviseur) : $\\displaystyle \\frac{\\dfrac{a}{b}}{\\dfrac{c}{d}} = \\frac{a}{b} \\times \\frac{d}{c} = \\frac{ad}{bc}$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $A = \\dfrac{3}{4} + \\dfrac{5}{6}$ et $B = \\dfrac{2}{3} \\div \\dfrac{4}{9}$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Calcul de $A$ :} On réduit au même dénominateur. Le PPCM de 4 et 6 est $\\blank[b1]{12}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A",
+                      "=",
+                      "\\frac{3 \\times 3}{12} + \\frac{5 \\times 2}{12} = \\frac{9}{12} + \\frac{\\blank[b2]{10}}{12} = \\frac{\\blank[b3]{19}}{12}"
+                    ]
+                  ]
+                },
+                "\\textbf{Calcul de $B$ :} Diviser par $\\frac{4}{9}$, c'est multiplier par son \\blank[b4]{inverse} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "B",
+                      "=",
+                      "\\frac{2}{3} \\times \\frac{9}{4} = \\frac{2 \\times 9}{3 \\times 4} = \\frac{18}{12} = \\blank[b5]{\\frac{3}{2}}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment additionner deux fractions de dénominateurs différents ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Trouver le dénominateur commun} (PPCM des deux dénominateurs) : — Dénominateurs premiers entre eux (ex : 3 et 7) : PPCM = produit = 21 — L'un divise l'autre (ex : 4 et 12) : PPCM = le plus grand = 12 — Sinon : calculer le PPCM (ex : 6 et 10 $\\to$ PPCM = 30)",
+                "\\textbf{Réécrire chaque fraction} avec ce dénominateur : multiplier numérateur et dénominateur par le même facteur",
+                "\\textbf{Additionner les numérateurs} — le dénominateur ne change pas",
+                "\\textbf{Simplifier} si possible (diviser par le PGCD)"
+              ]
+            },
+            "\\textbf{Piège absolu :} $\\dfrac{a}{b} + \\dfrac{c}{d} \\neq \\dfrac{a+c}{b+d}$ — ne \\textbf{jamais} additionner les dénominateurs."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Pour simplifier une fraction $\\frac{a}{b}$ :",
+            {
+              "t": "ol",
+              "items": [
+                "Calculer le PGCD de $a$ et $b$",
+                "Diviser numérateur et dénominateur par ce PGCD",
+                "Vérifier que le nouveau dénominateur et numérateur sont bien premiers entre eux"
+              ]
+            },
+            "La fraction est \\textbf{irréductible} quand le PGCD vaut 1.",
+            "Exemple : $\\frac{18}{24}$. PGCD$(18,24) = 6$. Donc $\\frac{18}{24} = \\frac{18 \\div 6}{24 \\div 6} = \\frac{3}{4}$.",
+            "\\textbf{Astuce :} toujours simplifier avant de calculer pour éviter les grands nombres."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "title": "Les racines carrées",
+      "court": "Les racines carrées",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait calculer avec les fractions. On étudie maintenant la racine carrée : comment la définir rigoureusement, et comment simplifier des expressions qui en contiennent."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que la racine carrée d'un réel positif ?",
+          "body": [
+            "Soit $x$ un réel positif. La \\textbf{racine carrée} de $x$, notée $\\sqrt{x}$, est l'unique réel positif dont le carré est égal à $x$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{(\\sqrt{x})^2 = x \\qquad \\text{et} \\qquad \\sqrt{x} \\geq 0}$"
+            },
+            "Deux conditions essentielles :",
+            {
+              "t": "ul",
+              "items": [
+                "La racine carrée n'est définie que pour les réels \\textbf{positifs ou nuls}",
+                "Le résultat est \\textbf{toujours positif ou nul} — jamais négatif"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Comment calculer avec les racines carrées ?",
+          "body": [
+            "Pour $a \\geq 0$, $b \\geq 0$ et $b > 0$ dans le cas du quotient :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\sqrt{a^2} = a$ (car $a \\geq 0$)",
+                "$\\sqrt{ab} = \\sqrt{a} \\times \\sqrt{b}$ — on peut \\textbf{séparer un produit} sous une racine",
+                "$\\sqrt{\\dfrac{a}{b}} = \\dfrac{\\sqrt{a}}{\\sqrt{b}}$ — on peut \\textbf{séparer un quotient} sous une racine"
+              ]
+            },
+            "\\textbf{Quantité conjuguée :} l'expression $a - \\sqrt{b}$ s'appelle la quantité conjuguée de $a + \\sqrt{b}$. Leur produit élimine la racine :",
+            "$(a + \\sqrt{b})(a - \\sqrt{b}) = a^2 - b$ — un entier, sans racine."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intuition",
+          "body": [
+            "Imaginez $\\sqrt{ab}$ comme le côté d'un carré d'aire $ab$. Si on coupe ce carré en deux rectangles de côtés $\\sqrt{a}$ et $\\sqrt{b}$, leur produit donne bien l'aire $ab$. Visuellement, $\\sqrt{ab} = \\sqrt{a} \\times \\sqrt{b}$ : on peut toujours séparer les facteurs sous une racine. En revanche, $\\sqrt{a + b} \\neq \\sqrt{a} + \\sqrt{b}$ — la racine ne se distribue pas sur une somme."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Simplifions $\\sqrt{75}$, $\\sqrt{\\dfrac{12}{25}}$ et $\\dfrac{1}{3 + \\sqrt{2}}$ (rationaliser le \\mot{denominateur}{dénominateur})."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Simplification de $\\sqrt{75}$ :} On décompose $75 = 25 \\times \\blank[c1]{3}$, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\sqrt{75} = \\sqrt{25 \\times 3} = \\sqrt{25} \\times \\sqrt{3} = \\blank[c2]{5\\sqrt{3}}"
+                    ]
+                  ]
+                },
+                "\\textbf{Simplification de $\\sqrt{\\frac{12}{25}}$ :} On sépare la fraction sous la racine :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\sqrt{\\frac{12}{25}} = \\frac{\\sqrt{12}}{\\sqrt{25}} = \\frac{\\sqrt{4 \\times 3}}{5} = \\frac{\\blank[c3]{2\\sqrt{3}}}{\\blank[c4]{5}}"
+                    ]
+                  ]
+                },
+                "\\textbf{Rationalisation de $\\frac{1}{3+\\sqrt{2}}$ :} On multiplie par la quantité conjuguée $\\blank[c5]{3 - \\sqrt{2}}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "\\frac{1}{3+\\sqrt{2}} = \\frac{3-\\sqrt{2}}{(3+\\sqrt{2})(3-\\sqrt{2})} = \\frac{3-\\sqrt{2}}{9 - 2} = \\frac{3-\\sqrt{2}}{7}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment rationaliser un dénominateur contenant une racine carrée ?",
+          "body": [
+            "Deux cas selon la forme du dénominateur :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Dénominateur de la forme $\\sqrt{a}$} : — Multiplier numérateur et dénominateur par $\\sqrt{a}$ — On obtient $\\dfrac{k}{\\sqrt{a}} = \\dfrac{k\\sqrt{a}}{a}$",
+                "\\textbf{Dénominateur de la forme $a \\pm \\sqrt{b}$} : — Multiplier par la \\textbf{quantité conjuguée} : $a \\mp \\sqrt{b}$ — On utilise $(a+\\sqrt{b})(a-\\sqrt{b}) = a^2 - b$ — la racine disparaît"
+              ]
+            },
+            "\\textbf{Objectif :} obtenir un dénominateur entier, sans racine, pour faciliter tous les calculs ultérieurs."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "$\\sqrt{a + b} \\neq \\sqrt{a} + \\sqrt{b}$ en général — c'est la plus fréquente des erreurs sur les racines.",
+            "Contre-exemple immédiat :",
+            {
+              "t": "ul",
+              "items": [
+                "$\\sqrt{9 + 16} = \\sqrt{25} = 5$",
+                "$\\sqrt{9} + \\sqrt{16} = 3 + 4 = 7 \\neq 5$"
+              ]
+            },
+            "La formule $\\sqrt{ab} = \\sqrt{a} \\times \\sqrt{b}$ ne s'applique qu'à un \\textbf{produit}, \\textbf{jamais à une somme}."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "title": "Les puissances",
+      "court": "Les puissances",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On sait simplifier les racines carrées. On étudie maintenant les puissances entières, négatives et nulles. Les règles de calcul sur les puissances sont fondamentales pour l'écriture scientifique et pour toute la suite du lycée."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que $a^n$ pour un entier $n$ ?",
+          "body": [
+            "Pour $a \\in \\mathbb{R}$ et $n \\in \\mathbb{N}^*$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle a^n = \\underbrace{a \\times a \\times \\cdots \\times a}_{n \\text{ fois}}$"
+            },
+            "Pour $a \\neq 0$, deux cas particuliers importants :",
+            {
+              "t": "ol",
+              "items": [
+                "$a^0 = 1$ (toute puissance nulle vaut 1, sauf $0^0$ indéterminé)",
+                "$a^{-n} = \\dfrac{1}{a^n}$ (exposant négatif = inverse de la puissance positive)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les règles de calcul sur les puissances ?",
+          "body": [
+            "Pour $a \\neq 0$, $b \\neq 0$ et $m, n \\in \\mathbb{Z}$ :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Produit de même base} : $a^m \\times a^n = a^{m+n}$ (on additionne les exposants)",
+                "\\textbf{Quotient de même base} : $\\dfrac{a^m}{a^n} = a^{m-n}$ (on soustrait les exposants)",
+                "\\textbf{Puissance d'une puissance} : $(a^m)^n = a^{mn}$ (on multiplie les exposants)",
+                "\\textbf{Puissance d'un produit} : $(ab)^n = a^n \\times b^n$",
+                "\\textbf{Puissance d'un quotient} : $\\left(\\dfrac{a}{b}\\right)^n = \\dfrac{a^n}{b^n}$"
+              ]
+            },
+            "\\textbf{Puissances de 10 :}",
+            {
+              "t": "ul",
+              "items": [
+                "$10^n = 1\\underbrace{00\\cdots0}_{n \\text{ zéros}}$",
+                "$10^{-n} = 0{,}\\underbrace{00\\cdots0}_{(n-1) \\text{ zéros}}1$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Simplifions les expressions suivantes : $A = \\dfrac{2^5 \\times 2^{-3}}{2^4}$, $B = (3^2)^3 \\times 3^{-4}$ et $C = \\left(\\dfrac{2}{5}\\right)^3$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Calcul de $A$ :} Au numérateur, on ajoute les exposants : $2^5 \\times 2^{-3} = 2^{5 + (-3)} = 2^{\\blank[d1]{2}}$. Puis on divise : $A = \\dfrac{2^2}{2^4} = 2^{2-4} = 2^{\\blank[d2]{-2}} = \\dfrac{1}{4}$.",
+                "\\textbf{Calcul de $B$ :} On commence par $(3^2)^3 = 3^{\\blank[d3]{6}}$, puis $B = 3^6 \\times 3^{-4} = 3^{6+(-4)} = 3^{\\blank[d4]{2}} = 9$.",
+                "\\textbf{Calcul de $C$ :} On applique $\\left(\\frac{a}{b}\\right)^n = \\frac{a^n}{b^n}$ : $C = \\dfrac{2^3}{5^3} = \\blank[d5]{\\dfrac{8}{125}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Les règles de puissances s'appliquent aux \\textbf{produits et quotients}, pas aux sommes. À retenir :",
+            {
+              "t": "ol",
+              "items": [
+                "$(ab)^n = a^n b^n$ valide (produit)",
+                "$a^m \\times a^n = a^{m+n}$ valide (même base, produit)",
+                "$(a + b)^2 \\neq a^2 + b^2$ \\textbf{invalide} — il faut développer avec l'identité remarquable",
+                "$a^m + a^n$ ne se simplifie pas (sauf factorisation par $a^m$ ou $a^n$)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Identités remarquables",
+      "court": "Identités remarquables",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On maîtrise les puissances. On étudie maintenant les identités remarquables : sept formules qui permettent de développer ou de factoriser rapidement. Les connaître par cœur est indispensable pour toute la suite."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Quelles sont les sept identités remarquables ?",
+          "body": [
+            "Pour tous réels $a$ et $b$ :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Carrés — développement} : — $(a+b)^2 = a^2 + 2ab + b^2$ — $(a-b)^2 = a^2 - 2ab + b^2$ — $(a+b)(a-b) = a^2 - b^2$ (différence de deux carrés)",
+                "\\textbf{Cubes — développement} : — $(a+b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ — $(a-b)^3 = a^3 - 3a^2b + 3ab^2 - b^3$",
+                "\\textbf{Cubes — factorisation} : — $a^3 + b^3 = (a+b)(a^2 - ab + b^2)$ — $a^3 - b^3 = (a-b)(a^2 + ab + b^2)$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Développons $(2x + 3)^2$ et $(x - 5)(x + 5)$, puis factorisons $9x^2 - 12x + 4$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Développement de $(2x+3)^2$ :} On pose $a = 2x$ et $b = 3$ dans $(a+b)^2 = a^2 + 2ab + b^2$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(2x+3)^2",
+                      "=",
+                      "(2x)^2 + 2 \\times 2x \\times 3 + 3^2 = \\blank[e1]{4x^2 + 12x + 9}"
+                    ]
+                  ]
+                },
+                "\\textbf{Développement de $(x-5)(x+5)$ :} On reconnaît $(a-b)(a+b) = a^2 - b^2$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(x-5)(x+5)",
+                      "=",
+                      "x^2 - \\blank[e2]{25}"
+                    ]
+                  ]
+                },
+                "\\textbf{Factorisation de $9x^2 - 12x + 4$ :} On remarque $9x^2 = \\blank[e3]{(3x)^2}$ et $4 = 2^2$, et $12x = 2 \\times 3x \\times 2$. C'est un \\blank[e4]{carré parfait} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "9x^2 - 12x + 4",
+                      "=",
+                      "(3x - 2)^2"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $A = 8 + 27$ en utilisant une identité remarquable de cube, et factorisons $B = x^3 - 8$."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Calcul de $A = 8 + 27$ :} On reconnaît $8 = 2^3$ et $27 = 3^3$, donc $a = \\blank[e5]{2}$ et $b = \\blank[e6]{3}$. On applique $a^3 + b^3 = (a+b)(a^2 - ab + b^2)$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "8 + 27 = 2^3 + 3^3",
+                      "=",
+                      "(2 + 3)(4 - 6 + 9) = 5 \\times 7 = \\blank[e7]{35}"
+                    ]
+                  ]
+                },
+                "\\textbf{Factorisation de $B = x^3 - 8$ :} On reconnaît $8 = 2^3$. On applique $a^3 - b^3 = (a-b)(a^2 + ab + b^2)$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^3 - 8",
+                      "=",
+                      "(x - \\blank[e8]{2})(x^2 + 2x + 4)"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "Pour \\textbf{reconnaître un carré parfait} $a^2 \\pm 2ab + b^2$, vérifier trois conditions dans l'ordre :",
+            {
+              "t": "ol",
+              "items": [
+                "Le premier terme est un carré : $\\alpha^2$ (ex : $4x^2 = (2x)^2$)",
+                "Le dernier terme est un carré : $\\beta^2$ (ex : $9 = 3^2$)",
+                "Le terme du milieu vaut exactement $\\pm 2\\alpha\\beta$ (vérifier le signe !)"
+              ]
+            },
+            "Si les trois conditions sont remplies : l'expression vaut $(\\alpha \\pm \\beta)^2$.",
+            "Si le terme du milieu est \\textbf{absent} : c'est une différence de carrés $(\\alpha+\\beta)(\\alpha-\\beta)$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment choisir entre développer et factoriser ?",
+          "body": [
+            "Le choix dépend de l'objectif :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Développer} quand on doit : — Réduire une expression (additionner des termes semblables) — Vérifier une égalité — Calculer une valeur numérique",
+                "\\textbf{Factoriser} quand on doit : — Résoudre une équation (produit de facteurs $= 0$) — Simplifier une fraction algébrique — Étudier le signe d'une expression"
+              ]
+            },
+            "\\textbf{Réflexe :} si on voit $a^2 - b^2$, $a^2 \\pm 2ab + b^2$ ou $a^3 \\pm b^3$ dans un exercice, penser \\textbf{immédiatement} à une identité remarquable."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "title": "Écriture scientifique",
+      "court": "Écriture scientifique",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On maîtrise maintenant les puissances de 10. On les utilise pour écrire tout réel non nul sous forme scientifique : une notation compacte et universelle, indispensable en physique et en chimie."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Qu'est-ce que l'écriture scientifique d'un nombre ?",
+          "body": [
+            "L'\\textbf{écriture scientifique} d'un réel non nul est la forme :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle \\boxed{a \\times 10^n}$"
+            },
+            "avec $1 \\leq |a| < 10$ (un seul chiffre non nul avant la virgule) et $n \\in \\mathbb{Z}$.",
+            "La règle pour choisir le signe de $n$ :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Si $|x| > 1$} : on déplace la virgule vers la gauche $\\Rightarrow$ $n$ est \\textbf{positif}",
+                "\\textbf{Si $|x| < 1$} : on déplace la virgule vers la droite $\\Rightarrow$ $n$ est \\textbf{négatif}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Écrivons en écriture scientifique : $A = 1\\,234$, $B = 0{,}00723$ et $C = -50{,}7$. Puis convertissons $D = 4{,}5 \\times 10^{-3}$ en écriture décimale."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{$A = 1\\,234$ :} On déplace la virgule de \\blank[f1]{3} rangs vers la gauche, donc $n = +3$ : $A = \\blank[f2]{1{,}234 \\times 10^3}$.",
+                "\\textbf{$B = 0{,}00723$ :} On déplace la virgule de \\blank[f3]{3} rangs vers la droite, donc $n = -3$ : $B = \\blank[f4]{7{,}23 \\times 10^{-3}}$.",
+                "\\textbf{$C = -50{,}7$ :} Le nombre est négatif. On écrit $|C| = 5{,}07 \\times 10^1$, donc $C = \\blank[f5]{-5{,}07 \\times 10^1}$.",
+                "\\textbf{$D = 4{,}5 \\times 10^{-3}$ :} L'exposant $-3$ signifie qu'on déplace la virgule de 3 rangs vers la gauche : $D = \\blank[f6]{0{,}0045}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculons $A = (2{,}4 \\times 10^5) \\times (3 \\times 10^{-2})$ et $B = \\dfrac{6 \\times 10^7}{4 \\times 10^3}$, en laissant les résultats en écriture scientifique."
+          ],
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\textbf{Calcul de $A$ :} On regroupe parties numériques et puissances de 10 :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A",
+                      "=",
+                      "(2{,}4 \\times 3) \\times 10^{5 + (-2)} = \\blank[f7]{7{,}2} \\times 10^{\\blank[f8]{3}}"
+                    ]
+                  ]
+                },
+                "Puisque $1 \\leq 7{,}2 < 10$, le résultat est déjà en écriture scientifique.",
+                "\\textbf{Calcul de $B$ :} On sépare la fraction :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "B",
+                      "=",
+                      "\\frac{6}{4} \\times 10^{7-3} = \\blank[f9]{1{,}5} \\times 10^{\\blank[f10]{4}}"
+                    ]
+                  ]
+                },
+                "On vérifie : $1 \\leq 1{,}5 < 10$. Le résultat est bien sous forme \\blank[f11]{scientifique}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Comment convertir un nombre en écriture scientifique ?",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Repérer} la position actuelle de la virgule",
+                "\\textbf{Déplacer} la virgule pour obtenir un chiffre non nul entre 1 et 9 avant la virgule",
+                "\\textbf{Compter} le nombre de rangs déplacés — c'est $|n|$ : — Déplacement vers la \\textbf{gauche} (nombre $> 1$) : $n$ est \\textbf{positif} — Déplacement vers la \\textbf{droite} (nombre $< 1$) : $n$ est \\textbf{négatif}",
+                "\\textbf{Écrire} $a \\times 10^n$ avec $1 \\leq |a| < 10$",
+                "\\textbf{Vérifier} : multiplier $a \\times 10^n$ doit redonner le nombre de départ"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Remarque",
+          "body": [
+            "L'écriture scientifique facilite le \\textbf{calcul sur de très grands ou très petits nombres} :",
+            {
+              "t": "ol",
+              "items": [
+                "\\textbf{Multiplication} : $(a \\times 10^m) \\times (b \\times 10^n) = (a \\times b) \\times 10^{m+n}$ Si $a \\times b \\geq 10$ : ajuster en divisant par 10 et en augmentant $n$ de 1",
+                "\\textbf{Division} : $\\dfrac{a \\times 10^m}{b \\times 10^n} = \\dfrac{a}{b} \\times 10^{m-n}$ Si $\\dfrac{a}{b} < 1$ : ajuster en multipliant par 10 et en diminuant $n$ de 1"
+              ]
+            },
+            "Exemple : $(3 \\times 10^4) \\times (5 \\times 10^3) = 15 \\times 10^7 = 1{,}5 \\times 10^8$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Le chiffre $a$ dans $a \\times 10^n$ doit satisfaire $1 \\leq |a| < 10$. Les formes suivantes \\textbf{ne sont pas} des écritures scientifiques valides :",
+            {
+              "t": "ul",
+              "items": [
+                "$0{,}15 \\times 10^4$ : $|a| = 0{,}15 < 1$ — corriger : $1{,}5 \\times 10^3$",
+                "$35 \\times 10^2$ : $|a| = 35 \\geq 10$ — corriger : $3{,}5 \\times 10^3$"
+              ]
+            },
+            "Règle de correction :",
+            {
+              "t": "ol",
+              "items": [
+                "Si $|a| \\geq 10$ : diviser $a$ par 10 et \\textbf{augmenter $n$ de 1}",
+                "Si $|a| < 1$ : multiplier $a$ par 10 et \\textbf{diminuer $n$ de 1}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "title": "Synthèse",
+      "court": "Synthèse",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "On a parcouru toutes les familles de nombres et leurs règles de calcul. Ce récapitulatif regroupe les points essentiels à maîtriser pour les exercices et les examens."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Ce qu'il faut retenir sur les ensembles et les calculs",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Inclusions : $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}$",
+                "Fractions : $\\frac{a}{b} + \\frac{c}{d} = \\frac{ad+bc}{bd}$ ; $\\frac{a}{b} \\times \\frac{c}{d} = \\frac{ac}{bd}$ ; $\\frac{a/b}{c/d} = \\frac{ad}{bc}$",
+                "Racines : $\\sqrt{ab} = \\sqrt{a}\\sqrt{b}$ ; $\\sqrt{a/b} = \\sqrt{a}/\\sqrt{b}$ ; $\\sqrt{a^2} = a$ si $a \\geq 0$",
+                "$\\sqrt{a+b} \\neq \\sqrt{a} + \\sqrt{b}$ — erreur à bannir",
+                "Puissances : $a^m \\times a^n = a^{m+n}$ ; $\\frac{a^m}{a^n} = a^{m-n}$ ; $(a^m)^n = a^{mn}$",
+                "Identités carrés : $(a+b)^2 = a^2+2ab+b^2$ ; $(a+b)(a-b) = a^2-b^2$",
+                "Identités cubes : $a^3+b^3 = (a+b)(a^2-ab+b^2)$ ; $a^3-b^3 = (a-b)(a^2+ab+b^2)$",
+                "Écriture scientifique : $a \\times 10^n$ avec $1 \\leq |a| < 10$ ; $n > 0$ si $|x|>1$, $n < 0$ si $|x|<1$"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origine": "data/tronc-commun-sc/ensembles-nombres/revisions/fiche_ensembles_cours.json"
+}

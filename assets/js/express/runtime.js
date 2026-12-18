@@ -37,6 +37,21 @@ function putText(el, s) {
     } else el.append(p.replace(/ (?=[:;?!»])/g, ' '));
   }
 }
+/** Positions `[début, fin]` des `\blank[id]{…}` d'une formule, dans l'ordre (comme json_engine::express::scan_blanks). */
+function trousTex(tex) {
+  const out = []; let i = 0;
+  while ((i = tex.indexOf('\\blank', i)) >= 0) {
+    let j = i + 6;
+    if (/[a-zA-Z]/.test(tex[j] || '')) { i = j; continue; }
+    if (tex[j] === '[') { const k = tex.indexOf(']', j); if (k < 0) break; j = k + 1; }
+    while (tex[j] === ' ') j++;
+    if (tex[j] !== '{') { i = j; continue; }
+    let d = 0, k = j;
+    for (; k < tex.length; k++) { const c = tex[k]; if (c === '\\') { k++; continue; } if (c === '{') d++; else if (c === '}' && --d === 0) break; }
+    out.push([i, k + 1]); i = k + 1;
+  }
+  return out;
+}
 const ecrire = (el, b, s) => (b.dataset.tex === '1' ? putTex(el, '\\displaystyle ' + s) : putText(el, s));
 const norme = (s) => String(s).replace(/\\[,;:! ]|\s+/g, '').replace(/[−–]/g, '-');
 
@@ -52,7 +67,7 @@ function memoire(cle, vive) {
 
 /* ---------- bulles (choix et définitions) ---------- */
 function poser(el, cible) {
-  const r = cible.getBoundingClientRect();
+  const r = (cible._ancre?.isConnected ? cible._ancre : cible).getBoundingClientRect();
   el.hidden = false;
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 12)) + 'px';
@@ -125,8 +140,34 @@ function monter(root) {
 
   /* ---------- trous ---------- */
   const surTrou = [];
+  /* Formule dont un trou est pris dans un groupe (\boxed, \frac, \left…\right) : rendue d'un bloc,
+     chaque trou devient une zone de la formule (« ? », « ··· » ou la réponse) ; son bouton reste
+     dans le DOM, caché, et porte l'état comme les autres. */
+  const boutons = (f) => $$(':scope>.blank-wrap>.blank-input', f);
+  let pret = false;
+  function dessiner(f, neuf) {
+    const src = f.dataset.tex, bs = boutons(f); let t = '', last = 0;
+    trousTex(src).forEach(([a, z], k) => {
+      t += src.slice(last, a); last = z;
+      const b = bs[k]; if (!b) return;
+      if (b.hidden) t += `\\htmlData{xpb=${k},xps=${resolus.get(nom(b)) === 2 ? 'rv' : neuf === b ? 'rn' : 'r'}}{${b.dataset.ans}}`;
+      else t += `\\htmlData{xpb=${k},xps=${b.dataset.mode === 'choix' ? 'c' : 'q'}}{\\text{${b.dataset.mode === 'choix' ? '···' : '?'}}}`;
+    });
+    putTex(f.querySelector('.xp-mk'), t + src.slice(last));
+    for (const z of f.querySelectorAll('.xp-mk [data-xpb]')) {
+      const b = bs[+z.dataset.xpb]; if (!b) continue;
+      b._ancre = z;
+      if (b.hidden && (b.dataset.mode !== 'clic' || b.closest('.solution'))) continue;
+      z.tabIndex = 0; z.setAttribute('role', 'button');
+      z.setAttribute('aria-label', b.hidden ? 'Cacher la réponse' : b.getAttribute('aria-label'));
+      if (b.hidden) z.classList.add('repliable');
+    }
+  }
+  const formuleDe = (b) => (b.parentElement?.parentElement?.classList.contains('xp-mf') ? b.parentElement.parentElement : null);
   function montrer(b, neuf) {
     if (b.hidden) return;
+    const f = formuleDe(b);
+    if (f) { b.hidden = true; if (pret) dessiner(f, neuf ? b : null); return; }
     const r = document.createElement('span');
     r.className = 'rep' + (neuf ? ' neuf' : '') + (resolus.get(nom(b)) === 2 ? ' vue' : '');
     ecrire(r, b, b.dataset.ans);
@@ -142,6 +183,7 @@ function monter(root) {
     resolus.delete(nom(b));
     const r = b.nextElementSibling; if (r && r.classList.contains('rep')) r.remove();
     b.hidden = false; delete b.dataset.n; b.classList.remove('faux');
+    const f = formuleDe(b); if (f && pret) dessiner(f);
   }
   function juste(b, vue) {
     if (b.hidden) return;
@@ -189,6 +231,26 @@ function monter(root) {
     b.addEventListener('click', (e) => { e.stopPropagation(); bulle.hidden = true; ouvrir(b); if (b.dataset.mode === 'choix' && e.detail === 0) picker.querySelector('button')?.focus({ preventScroll: true }); });
     if (resolus.has(nom(b))) montrer(b);
   }
+  pret = true;
+  for (const f of $$('.xp-mf', root)) dessiner(f);
+  /* zone d'un trou dans une formule entière : elle relaie vers le bouton caché */
+  const zone = (e) => {
+    const z = e.target.closest?.('.xp-mk [data-xpb]'); if (!z || !root.contains(z)) return null;
+    const b = boutons(z.closest('.xp-mf'))[+z.dataset.xpb]; return b ? [z, b] : null;
+  };
+  root.addEventListener('click', (e) => {
+    const zb = zone(e); if (!zb) return;
+    const b = zb[1]; e.stopPropagation(); bulle.hidden = true;
+    if (!b.hidden) { ouvrir(b); if (b.dataset.mode === 'choix' && e.detail === 0) picker.querySelector('button')?.focus({ preventScroll: true }); return; }
+    if (b.dataset.mode !== 'clic' || b.closest('.solution')) return;
+    effacer(b); signaler(b, false); garder(); progres(); surTrou.forEach((f) => f());
+    b._ancre?.focus({ preventScroll: true });
+  });
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const zb = zone(e); if (!zb) return;
+    e.preventDefault(); zb[0].click();
+  });
 
   /* ---------- corrections par étapes : une seule ouverte à la fois ---------- */
   const exos = $$('.app', root).filter((z) => z.querySelector('.solution')).map((z) => {

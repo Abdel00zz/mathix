@@ -17,11 +17,12 @@ import url from 'node:url';
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'public', 'data');
 const OUT = path.join(DATA, 'offline-packs.json');
-const ASSET_RE = /\.(json|svg|png|jpe?g|webp|gif)$/i;
+// .js : modules des figures JSXGraph (data/<classe>/<chapitre>/figures/), seul code sous public/data
+const ASSET_RE = /\.(json|js|svg|png|jpe?g|webp|gif)$/i;
 
 // Ressources partagées mises en cache avec n'importe quel pack de classe.
 const COMMON_DIRS = ['public/images/revision'];
-const COMMON_FILES = ['public/data/manifest.json'];
+const COMMON_FILES = ['public/data/manifest.json', 'public/data/consignes.json'];
 // Corpus partagé rattaché à certaines classes seulement.
 const EXTRA_DIRS = {
   '2eme-bac-sc-math': ['public/data/concours'],

@@ -12,7 +12,7 @@ use json_engine::express::{self, read_group, scan_blanks, section_letter, BlankR
 use serde_json::{json, Map, Value};
 
 use crate::html::{esc, esc_attr};
-use crate::math_html::{french_spacing, resolve_media_src, sanitize_css_len, tex_slot, try_render_tkztab};
+use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_css_len, tex_slot, try_render_tkztab};
 
 /// Version de vendor/jsxgraph : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
@@ -117,11 +117,48 @@ fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
 
 /* ── Texte balisé ───────────────────────────────────────────────────────── */
 
+/// Le trou commence-t-il à l'intérieur d'un groupe de la formule (`\boxed{…}`, `\frac{…}{…}`,
+/// `\left( … \right)`, environnement…) ? Couper la formule à cet endroit la casserait.
+fn blank_nested(tex: &str, at: usize) -> bool {
+    let b = tex.as_bytes();
+    let mut depth = 0i32;
+    let mut i = 0;
+    while i < at {
+        match b[i] {
+            b'\\' => {
+                let name: String = tex[i + 1..].chars().take_while(char::is_ascii_alphabetic).collect();
+                match name.as_str() {
+                    "left" | "begin" => depth += 1,
+                    "right" | "end" => depth -= 1,
+                    _ => {}
+                }
+                i += 1 + name.len().max(1);
+                continue;
+            }
+            b'{' => depth += 1,
+            b'}' => depth -= 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    depth > 0
+}
+
 /// Formule en ligne, coupée autour de ses trous : chaque morceau est un emplacement KaTeX.
+/// Quand un trou est pris dans un groupe, la formule reste entière : le runtime la rend
+/// lui-même, trous compris (`.xp-mf`), et les boutons des trous restent dans le DOM.
 fn math_html(tex: &str, c: &Ctx, pre: &str) -> String {
     let blanks = scan_blanks(tex);
     if blanks.is_empty() {
         return if tex.trim().is_empty() { String::new() } else { tex_slot(&format!("{pre}{tex}"), false) };
+    }
+    if blanks.iter().any(|b| blank_nested(tex, b.start)) {
+        let mut out = format!(r#"<span class="xp-mf" data-tex="{}"><span class="xp-mk"></span>"#, esc_attr(&prepare_tex(&format!("{pre}{tex}"))));
+        for b in &blanks {
+            out.push_str(&blank_html(b, c, true));
+        }
+        out.push_str("</span>");
+        return out;
     }
     let mut out = String::new();
     let mut last = 0;
@@ -889,6 +926,15 @@ mod tests {
         assert!(h.contains(r#"data-id="t" data-ans="unique""#) && !h.contains(r#"data-ans="unique" data-tex"#), "{h}");
         assert!(h.contains(r#"class="mot-ar" role="button" tabindex="0" data-m="ecrire">écrire</span>"#), "{h}");
         assert!(h.contains("<b>gras</b>") && h.contains('\u{202f}'), "{h}");
+    }
+
+    #[test]
+    fn trou_dans_un_groupe_garde_la_formule_entiere() {
+        assert!(blank_nested(r"\boxed{x=\blank{2}}", 10));
+        assert!(blank_nested(r"\left(\blank{a}\right)", 6));
+        assert!(!blank_nested(r"x=\blank{2}", 2));
+        assert!(blank_nested(r"\begin{array}{c}1&\blank{2}\end{array}", 20));
+        assert!(!blank_nested(r"\frac{1}{2}=\blank{a}", 12));
     }
 
     #[test]

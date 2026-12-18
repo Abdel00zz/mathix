@@ -8,7 +8,7 @@ use crate::html::{esc, esc_attr, icon};
 
 static TKZ_SEQ: AtomicU64 = AtomicU64::new(1);
 
-fn prepare_tex(tex: &str) -> String {
+pub(crate) fn prepare_tex(tex: &str) -> String {
     let tex = &math_engine::normalize::repair_hline_runs(tex);
     let unwrapped = math_engine::structure::unwrap_boxed_blanks(tex);
     let (repaired, _) = math_engine::normalize::repair_line_break_brackets(&unwrapped);
