@@ -203,6 +203,7 @@ impl App {
             "admin-user-mutate-result" => self.op_admin_user_mutate_result(req),
             "file-import" => self.op_file_import(req),
             "nudge-plan" => self.op_nudge_plan(req),
+            "view-state" => json!({ "ok": true, "view": &self.dash_state, "effects": [] }),
             "media-change" => {
                 self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(self.prefers_dark);
                 let mut effs = Vec::new();
@@ -431,6 +432,10 @@ impl App {
         self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(false);
         self.tz_offset_min = req["tzOffsetMin"].as_i64().unwrap_or(60).clamp(-840, 840);
         let profile_migrated = self.store.load_from_storage(&req["storage"], &req["session"]);
+        // Reprise après une mise à jour silencieuse : filtres et chapitre ouvert d'avant.
+        if let Ok(view) = serde_json::from_value(req["resume"].clone()) {
+            self.dash_state = view;
+        }
 
         let mut effs = Vec::new();
         if profile_migrated {

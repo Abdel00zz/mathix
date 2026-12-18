@@ -2,6 +2,7 @@
 //! Features concise editorial typography and innovative zero-search-bar Smart Facet Filtering (.flt-dock).
 
 use std::collections::{BTreeMap, BTreeSet};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::actions::{data_action, Action};
@@ -9,7 +10,10 @@ use crate::html::{esc, esc_attr, fmt_pct, format_class_name, icon, theme_toggle_
 use crate::math_html::{render_inline_title, render_math_inline};
 use crate::store::{Store, EXERCISE_UNLOCK_THRESHOLD, QUIZ_UNLOCK_THRESHOLD};
 
-#[derive(Clone, Debug, Default)]
+/// Onglet, filtres et chapitre ouvert. Sérialisable : une mise à jour silencieuse
+/// remplace le moteur et lui rend cet état ; un champ absent ou inconnu garde son défaut.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct DashboardState {
     pub active_tab: String,
     // Problèmes smart facets (no search bar)

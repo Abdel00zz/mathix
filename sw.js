@@ -15,7 +15,7 @@
 //     installé change, c'est-à-dire dès qu'un fichier JSON de la classe a été modifié.
 //   • Polices Google : copie locale renouvelée en arrière-plan.
 
-const SW_VERSION = '6299c72835';
+const SW_VERSION = 'f1bf61d0aa';
 const SHELL_CACHE = `mx-shell-${SW_VERSION}`;
 const PACK_CACHE = 'mx-packs-v1';
 const RECENT_CACHE = 'mx-recent-v1';
@@ -49,10 +49,10 @@ const SHELL_ASSETS = [
 
 // Écrit par scripts/build.mjs (bundles, moteur WASM, KaTeX) — ne pas éditer à la main.
 const BUILD_ASSETS = /* @build-assets */ [
-  "assets/min/app.min.css?v=e5576e9337",
+  "assets/min/app.min.css?v=6cc32af358",
   "assets/min/fleck-worklet.js?v=c97d7e2f3c",
-  "assets/min/host.min.js?v=6959bf0423",
-  "engines/mathix_app.wasm?v=d4b3a293dc",
+  "assets/min/host.min.js?v=acfd85d81b",
+  "engines/mathix_app.wasm?v=9a6805cd2c",
   "vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
   "vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
   "vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
@@ -76,6 +76,11 @@ const BUILD_ASSETS = /* @build-assets */ [
   "vendor/katex/katex.min.css",
   "vendor/katex/katex.min.js"
 ] /* @end-build-assets */;
+
+// Programme, styles et moteur : la page compare ces URL aux siennes pour savoir si elle est en retard.
+const VERSIONED = BUILD_ASSETS.filter((a) => a.includes('?v='));
+// Remplacement silencieux en cours (assets/js/app-update.js) : la page vient du cache, sans attendre le réseau.
+let instantUntil = 0;
 
 const SHELL_EXT = /\.(?:html|js|mjs|css|wasm|woff2?|ttf|png|svg|ico|webp|jpe?g|webmanifest)$/i;
 
@@ -126,7 +131,7 @@ self.addEventListener('activate', (event) => {
       // La requête de page part pendant le démarrage du SW : la navigation n'attend plus son réveil.
       await self.registration.navigationPreload?.enable().catch(() => {});
       await self.clients.claim();
-      await broadcast({ type: 'SW_ACTIVATED', version: SW_VERSION });
+      await broadcast({ type: 'SW_ACTIVATED', version: SW_VERSION, assets: VERSIONED });
     })()
   );
 });
@@ -147,6 +152,10 @@ self.addEventListener('fetch', (event) => {
 
   if (rel.startsWith('/public/data/')) {
     event.respondWith(networkFirst(event, request, DATA_TIMEOUT_MS, storeData(event, request, url), () => matchData(request, url)));
+  } else if (request.mode === 'navigate' && Date.now() < instantUntil) {
+    instantUntil = 0;
+    event.waitUntil(Promise.resolve(event.preloadResponse).catch(() => {}));
+    event.respondWith(cachedIndex().then((hit) => hit || fetch(request)));
   } else if (request.mode === 'navigate') {
     event.respondWith(
       networkFirst(event, request, NAV_TIMEOUT_MS, storeShell(event, request), async () => {
@@ -163,6 +172,20 @@ self.addEventListener('fetch', (event) => {
     else event.respondWith(networkFirst(event, request, NAV_TIMEOUT_MS, storeShell(event, request), () => caches.match(request)));
   }
 });
+
+async function cachedIndex() {
+  return (await caches.open(SHELL_CACHE)).match(scoped('index.html'));
+}
+
+/** Vrai si la page et tout son programme sont en cache, et de la même version. */
+async function shellComplete() {
+  const shell = await caches.open(SHELL_CACHE);
+  const index = await shell.match(scoped('index.html'));
+  if (!index) return false;
+  const html = await index.text();
+  const hits = await Promise.all(VERSIONED.map((a) => html.includes(a) && shell.match(scoped(a))));
+  return hits.every(Boolean);
+}
 
 function timeout(promise, ms) {
   return new Promise((resolve, reject) => {
@@ -274,7 +297,18 @@ async function staleWhileRevalidate(event, request, cacheName) {
 
 self.addEventListener('message', (event) => {
   const msg = event.data || {};
-  if (msg.type === 'PACK_STATUS') {
+  if (msg.type === 'UPDATE_STATUS') {
+    event.ports[0]?.postMessage({ version: SW_VERSION, assets: VERSIONED });
+  } else if (msg.type === 'UPDATE_PREPARE') {
+    event.waitUntil(
+      shellComplete()
+        .catch(() => false)
+        .then((ready) => {
+          if (ready) instantUntil = Date.now() + 8000;
+          event.ports[0]?.postMessage({ version: SW_VERSION, ready });
+        })
+    );
+  } else if (msg.type === 'PACK_STATUS') {
     event.waitUntil(
       readState()
         .then((state) => event.source?.postMessage({ type: 'PACK_STATUS', state }))

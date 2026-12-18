@@ -137,9 +137,6 @@ let toast = () => {};
 // Préparation hors ligne demandée par l'élève (bouton) : seule celle-ci est annoncée.
 // Celles lancées en arrière-plan (installation, rafraîchissement des packs) restent muettes.
 let packManual = false;
-// Nouvelle version active en arrière-plan : appliquée en silence au retour dans l'app.
-let updateReady = false;
-let hiddenAt = 0;
 
 function isIos() {
   const ua = navigator.userAgent || '';
@@ -240,9 +237,6 @@ export function initOfflineKit({ showToast }) {
 
   if (!hasSW()) return;
 
-  // Première visite : le SW prend le contrôle (clients.claim) puis annonce son activation ;
-  // ce n'est pas une mise à jour, donc pas de message « nouvelle version ».
-  const hadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('message', (ev) => {
     const d = ev.data || {};
     if (d.type === 'PACK_STATUS') {
@@ -261,33 +255,6 @@ export function initOfflineKit({ showToast }) {
       }
       packManual = false;
       postToSW({ type: 'PACK_STATUS' });
-    } else if (d.type === 'SW_ACTIVATED' && hadController) {
-      // Mise à jour silencieuse : aucune annonce ; la nouvelle version s'applique au
-      // prochain lancement, ou au retour dans l'app après un moment en arrière-plan.
-      updateReady = true;
-    }
-  });
-
-  // Comme une app native : vérification discrète des mises à jour au retour au premier
-  // plan (au plus toutes les 30 min) et rechargement invisible si une version attend,
-  // uniquement hors d'une activité en cours (quiz, exercice, examen, révision ouverte).
-  let lastCheck = Date.now();
-  const busy = () => /\/(quiz|exercices|examen|revision|concours)\b/i.test(location.hash)
-    || Boolean(document.querySelector('dialog[open]'));
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      hiddenAt = Date.now();
-      return;
-    }
-    const away = hiddenAt ? Date.now() - hiddenAt : 0;
-    hiddenAt = 0;
-    if (updateReady && away > 3 * 60 * 1000 && !busy() && navigator.onLine !== false) {
-      location.reload();
-      return;
-    }
-    if (Date.now() - lastCheck > 30 * 60 * 1000) {
-      lastCheck = Date.now();
-      navigator.serviceWorker.getRegistration().then((reg) => reg?.update()).catch(() => {});
     }
   });
 

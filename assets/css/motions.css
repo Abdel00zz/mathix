@@ -287,13 +287,6 @@ html[dir="rtl"] { --vt-dir: -1; }
   html.is-nav-reveal[data-nav-dir="back"]::view-transition-new(root) {
     animation-name: navAxisBack;
   }
-  /* Dock inférieur : il descend et remonte, il ne glisse pas de côté. */
-  html[data-sb-vt="out"]::view-transition-old(app-sidebar) {
-    animation: dockOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
-  }
-  html[data-sb-vt="in"]::view-transition-new(app-sidebar) {
-    animation: dockIn 220ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
 }
 @media (min-width: 721px) and (max-width: 1024px) and (pointer: fine) {
   html[data-sb-vt="out"]::view-transition-old(app-sidebar) { animation-name: sbSlideOut; }
@@ -302,8 +295,6 @@ html[dir="rtl"] { --vt-dir: -1; }
 @keyframes navAxisOld { to { opacity: 0; transform: translate3d(0, -6px, 0); } }
 @keyframes navAxisNew { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
 @keyframes navAxisBack { from { opacity: 0; transform: translate3d(0, -10px, 0); } }
-@keyframes dockOut { to { transform: translate3d(0, 100%, 0); } }
-@keyframes dockIn { from { transform: translate3d(0, 100%, 0); } }
 
 /* ── Transition circulaire View Transition API (WAAPI rayon exact GPU) ───── */
 html.is-theme-vt-snap *,

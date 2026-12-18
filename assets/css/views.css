@@ -1449,49 +1449,18 @@ html[lang="ar"] .lex-ar {
   width: min(420px, 100%);
   margin: 0 auto;
   padding: 28px 28px 24px;
-  border: 1px solid light-dark(color-mix(in oklab, var(--line) 82%, var(--accent) 18%), rgba(232, 173, 60, 0.22));
+  border: 1px solid var(--line);
   border-radius: 18px;
-  --fleck-seed: 123456;
-  --fleck-count: 380;
-  --fleck-size-base: 4.8px;
-  --fleck-color-1: #ffb5d7;
-  --fleck-color-2: #a6bfeb;
-  --fleck-color-3: #cce0ee;
-  --fleck-color-4: #ebaedc;
-  --fleck-color-5: #f3d78a;
-  --fleck-color-6: #6f82ff;
-  background-color: hsl(213, 48%, 97%);
-  background-image:
-    radial-gradient(ellipse 90% 84% at 50% 56%, rgba(244, 248, 253, 0.92) 0%, rgba(244, 248, 253, 0.68) 68%, rgba(244, 248, 253, 0.16) 100%);
+  background: var(--surface);
   box-shadow:
-    0 24px 56px -28px light-dark(rgba(23, 27, 36, 0.16), rgba(0, 0, 0, 0.65)),
-    var(--sculpt-sheet-shadow);
+    0 20px 48px -24px light-dark(rgba(20, 22, 40, 0.14), rgba(0, 0, 0, 0.62)),
+    0 1px 3px light-dark(rgba(20, 22, 40, 0.06), rgba(0, 0, 0, 0.3));
 }
-@supports (background-image: paint(fleck)) {
-  .admin-login {
-    background-image:
-      radial-gradient(ellipse 90% 84% at 50% 56%, rgba(244, 248, 253, 0.91) 0%, rgba(244, 248, 253, 0.64) 68%, rgba(244, 248, 253, 0.14) 100%),
-      paint(fleck);
-  }
-}
-:root[data-theme="dark"] .admin-login {
-  --fleck-seed: 123453;
-  --fleck-count: 420;
-  --fleck-size-base: 4.4px;
-  --fleck-color-1: #e8ad3c;
-  --fleck-color-2: #a96c1a;
-  --fleck-color-3: #d7b54e;
-  --fleck-color-4: #8f9eff;
-  --fleck-color-5: #d6cdc4;
-  --fleck-color-6: #e2b84b;
-  background-color: #16152c;
-}
-@supports (background-image: paint(fleck)) {
-  :root[data-theme="dark"] .admin-login {
-    background-image:
-      radial-gradient(ellipse 90% 84% at 50% 56%, rgba(22, 21, 44, 0.92) 0%, rgba(22, 21, 44, 0.68) 68%, rgba(22, 21, 44, 0.16) 100%),
-      paint(fleck);
-  }
+.adm-login-brand .mx-logo--hero {
+  border-radius: 22px;
+  box-shadow:
+    0 10px 24px -10px light-dark(rgba(20, 22, 40, 0.18), rgba(0, 0, 0, 0.6)),
+    inset 0 0 0 1px light-dark(rgba(20, 22, 40, 0.06), rgba(255, 255, 255, 0.12));
 }
 
 .adm-login-hero {
@@ -1544,8 +1513,9 @@ html[lang="ar"] .lex-ar {
 }
 .adm-login-sub {
   margin: 0 0 20px;
-  font: 400 13px/1.5 var(--sans);
+  font: 400 13.5px/1.55 var(--sans);
   color: var(--muted);
+  text-wrap: balance;
 }
 
 .adm-login-form {
@@ -2508,16 +2478,21 @@ body[data-v="admin"]:has(.adm-shell) .sheet {
   outline-offset: 2px;
 }
 #classes-page .it .rt2 {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
   min-width: 0;
+  padding-inline-start: 16px;
   color: color-mix(in srgb, var(--ink) 92%, transparent);
-  font: 500 14.5px/1.38 var(--sans);
+  font: 500 15px/1.4 var(--sans);
   letter-spacing: -0.012em;
   transition: color 160ms ease;
 }
 #classes-page .cls-cur-dot {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
   width: 6px;
   height: 6px;
   border-radius: 50%;

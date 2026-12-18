@@ -2535,3 +2535,30 @@ fn nudge_plan_turns_progress_into_dated_study_reminders() {
     assert!(cands.iter().any(|c| c["kind"] == "exam"), "saison du bac : annales proposées");
     assert!(cands.iter().any(|c| c["kind"] == "comeback"));
 }
+
+#[test]
+fn view_state_survives_a_silent_update() {
+    let init = |resume: Value| {
+        let mut app = App::new();
+        app.handle("init", &json!({
+            "hash": "#/eleve/2eme-bac-sc-ex",
+            "storage": { "mathplus:profile": "{\"classId\":\"2eme-bac-sc-ex\",\"lang\":\"fr\"}" },
+            "session": {},
+            "resume": resume,
+            "now": 1000
+        }));
+        app
+    };
+    let mut old = init(Value::Null);
+    old.dash_state.open_chapter_id = Some("continuite".into());
+    old.dash_state.oly_asc = true;
+    let view = old.handle("view-state", &json!({}))["view"].clone();
+    assert_eq!(init(view).dash_state, old.dash_state);
+
+    // Version précédente : champs inconnus ignorés, champs manquants à leur défaut.
+    let partial = init(json!({ "open_chapter_id": "suites", "disparu": 1 }));
+    assert_eq!(partial.dash_state.open_chapter_id.as_deref(), Some("suites"));
+    assert!(!partial.dash_state.oly_asc);
+    // État illisible : démarrage normal.
+    assert_eq!(init(json!("?")).dash_state, init(Value::Null).dash_state);
+}

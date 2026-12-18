@@ -21,6 +21,7 @@ import {
   safeLocalSet,
   setInstallPrompt,
 } from './offline.js';
+import { holdUpdate, initAppUpdate, settleAnimations } from './app-update.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
 import { afterLoaderHold, flushHeldLoaders, mountLoaders, releaseLoader, runScene } from './stage.js';
 import { fitMedia } from './media-fit.js';
@@ -107,10 +108,10 @@ function deferShellIntoNav(effects) {
 
 /** Téléphone ou tablette : profil de transition court (CSS), sans clip-path. */
 const navLiteMq = window.matchMedia?.('(max-width: 1024px), (pointer: coarse)');
-/** Barre latérale en capsule, en bas : téléphone, et toute tablette tactile
- *  (sans survol, jusqu'à 1400 px de large), quelles que soient sa résolution
- *  et sa densité. Même requête que components.css et base.css. */
-const sbDockMq = window.matchMedia?.('(max-width: 720px), (hover: none) and (pointer: coarse) and (max-width: 1400px)');
+/** Tiroir latéral tablette portrait (<= 899px), mobile & tactile : même requête que components.css et base.css. */
+const sbDrawerMq = window.matchMedia?.('(max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px)');
+let closeSbDrawerFn = () => {};
+let hideSbTipFn = () => {};
 
 /**
  * Dévoilement circulaire du nouveau fond depuis le point touché (bureau seulement).
@@ -575,9 +576,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
 
   pushInFlight = true;
   settlePush?.();
-  pushSettled = new Promise((resolve) => {
-    settlePush = resolve;
-  });
+  ({ promise: pushSettled, resolve: settlePush } = Promise.withResolvers());
   try {
     const headers = await buildStudentOrAdminHeaders({ 'Content-Type': 'application/json' });
     const res = await fetch(apiUrl('api/sync'), {
@@ -586,6 +585,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
       body: serialized,
       keepalive: safeKeepalive,
       cache: 'no-store',
+      priority: notifyError ? 'auto' : 'low',
     });
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
@@ -685,6 +685,7 @@ async function pullCloudSync({ force = false, manual = false } = {}) {
       method: 'GET',
       headers,
       cache: 'no-store',
+      priority: manual ? 'auto' : 'low',
     });
     if (res.status === 401 || res.status === 403) {
       if (IS_ADMIN) {
@@ -897,7 +898,7 @@ async function runStudentSessionRestore() {
 async function fetchHealth() {
   if (location.protocol === 'file:') return;
   try {
-    const res = await fetch(apiUrl('api/health'), { headers: authHeaders(), cache: 'no-store' });
+    const res = await fetch(apiUrl('api/health'), { headers: authHeaders(), cache: 'no-store', priority: 'low' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     send({ op: 'health-result', ok: true, data });
@@ -1484,6 +1485,40 @@ function callWasm(payload) {
   }
 }
 
+// Page reprise après une mise à jour silencieuse (app-update.js) : index.html a déjà reposé
+// l'écran ; il reste en place jusqu'à ce que la vraie page soit prête.
+let resume = window.__mxResume || null;
+let resumeLoader = null;
+let settleUntil = 0;
+const RESUME_WAIT_MS = 5000;
+
+/** Écran d'attente pendant une reprise : l'écran gardé reste affiché à sa place. */
+function holdResumeLoader(target, html) {
+  if (!resume || !html.includes('class="mx-loader')) return false;
+  if (resumeLoader === null) {
+    setTimeout(() => {
+      if (!resume) return;
+      resume = null;
+      target.innerHTML = resumeLoader;
+      mountLoaders(target);
+    }, RESUME_WAIT_MS);
+  }
+  resumeLoader = html;
+  return true;
+}
+
+/** Vraie page montée : même défilement, sans rejouer les animations d'entrée. */
+function finishResume() {
+  if (resume) {
+    const { y } = resume;
+    resume = null;
+    settleUntil = performance.now() + 1500;
+    window.scrollTo({ top: y, behavior: 'instant' });
+  }
+  // Les documents qui arrivent juste après remontent la page : même discrétion.
+  if (performance.now() < settleUntil) settleAnimations();
+}
+
 function buildInitPayload() {
   return {
     op: 'init',
@@ -1494,6 +1529,7 @@ function buildInitPayload() {
     tzOffsetMin: -new Date().getTimezoneOffset(),
     storage: readAllStorage(localStorage),
     session: readAllStorage(sessionStorage),
+    resume: resume?.view || null,
   };
 }
 
@@ -3067,18 +3103,14 @@ function syncQuizMotion() {
   quizSeen = { q, state };
   const cls = prev.q !== q ? 'is-entering' : prev.state === 'open' && state === 'answered' ? 'is-revealing' : '';
   if (!cls) return;
+  if (cls === 'is-entering') {
+    const prevN = Number(prev.q);
+    const curN = Number(q);
+    quiz.classList.toggle('is-back', prev.q !== null && Number.isFinite(prevN) && Number.isFinite(curN) && curN < prevN);
+  }
   quiz.classList.add(cls);
   setTimeout(() => quiz.classList.remove(cls), 1500);
 }
-// Carte question & cartes de choix du quiz : reflet spéculaire suivant le pointeur.
-document.addEventListener('pointermove', (ev) => {
-  if (ev.pointerType !== 'mouse' || !(ev.target instanceof Element)) return;
-  const card = ev.target.closest('#quiz :is(.qz-q:not(.qz-end), .qz-opt:not(:disabled))');
-  if (!card) return;
-  const r = card.getBoundingClientRect();
-  card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
-  card.style.setProperty('--my', `${ev.clientY - r.top}px`);
-}, { passive: true });
 
 function syncLessonScrollUI() {
   const y = window.scrollY || 0;
@@ -3174,11 +3206,21 @@ function ensureLightbox() {
  */
 // ── Studio : éditeur et aperçu liés ─────────────────────────────────────────
 // Chaque section et chaque bloc porte la même clé `data-sync` dans les deux panneaux
-// (s-<section>, b-<section>-<bloc>, q-<question>). Le panneau que l'administrateur
-// manipule (survol, toucher, focus) entraîne l'autre : on repère, dans la source, entre
-// quels repères se trouve le haut visible, et on place la cible à la même proportion
-// entre ses repères. Le panneau suiveur n'émet rien : pas de boucle.
-const studioSync = { src: null, raf: 0, outlineKey: '' };
+// (s-<section>, b-<section>-<bloc>, q-<question>). Le panneau réellement manipulé
+// entraîne l'autre : chaque écriture programmée pose un verrou bref par panneau
+// (locks) afin que l'événement scroll asynchrone ne rebondisse jamais en boucle.
+const studioSync = { src: null, raf: 0, outlineKey: '', xpSec: null, locks: new WeakMap() };
+
+function studioLockPane(pane, ms = 140) {
+  if (!pane) return;
+  const until = performance.now() + ms;
+  const cur = studioSync.locks.get(pane) || 0;
+  if (until > cur) studioSync.locks.set(pane, until);
+}
+
+function studioIsPaneLocked(pane) {
+  return !!pane && performance.now() < (studioSync.locks.get(pane) || 0);
+}
 
 function studioPanes() {
   const shell = document.getElementById('studio-shell');
@@ -3204,17 +3246,51 @@ function studioAnchors(pane) {
   return out;
 }
 
+function studioExpressSectionOfKey(key) {
+  const m = /^(?:[sb]-(\d+)|(acc))/.exec(String(key || ''));
+  if (!m) return null;
+  return m[2] ? -1 : Number(m[1]);
+}
+
+function studioReadExpressSection(pane) {
+  const xp = pane?.querySelector('#xp');
+  if (!xp) return null;
+  const chaps = [...xp.querySelectorAll('.chap')];
+  const cur = chaps.find((c) => c.classList.contains('vue'));
+  if (!cur) return null;
+  if (!cur.dataset.k) return -1;
+  const secs = chaps.filter((c) => c.dataset.k);
+  const idx = secs.indexOf(cur);
+  return idx >= 0 ? idx : -1;
+}
+
 function studioSyncFrom(src, dst) {
   if (!src || !dst) return;
   const srcMax = src.scrollHeight - src.clientHeight;
+  if (srcMax <= 2) return;
+  const a = studioAnchors(src);
+  const line = src.scrollTop + studioPaneHead(src) + 8;
+
+  // Aperçu « Révision express » (#xp) : affiche d'abord la section survolée dans l'éditeur.
+  if (dst.querySelector('#xp') && a.length) {
+    let activeKey = a[0].key;
+    for (let k = 0; k < a.length; k++) {
+      if (a[k].y <= line) activeKey = a[k].key;
+      else break;
+    }
+    const sec = studioExpressSectionOfKey(activeKey);
+    if (sec !== null) {
+      studioSync.xpSec = sec;
+      showExpressSection(sec);
+    }
+  }
+
   const dstMax = dst.scrollHeight - dst.clientHeight;
   if (dstMax <= 0) return;
   let target;
   if (src.scrollTop <= 2) target = 0;
-  else if (srcMax > 0 && src.scrollTop >= srcMax - 2) target = dstMax;
+  else if (src.scrollTop >= srcMax - 2) target = dstMax;
   else {
-    const line = src.scrollTop + studioPaneHead(src) + 8;
-    const a = studioAnchors(src);
     const b = new Map(studioAnchors(dst).map((x) => [x.key, x.y]));
     let i = -1;
     for (let k = 0; k < a.length; k++) {
@@ -3234,7 +3310,10 @@ function studioSyncFrom(src, dst) {
     target = dY0 + t * (dY1 - dY0) - studioPaneHead(dst) - 8;
   }
   target = Math.max(0, Math.min(dstMax, Math.round(target)));
-  if (Math.abs(dst.scrollTop - target) > 1) dst.scrollTop = target;
+  if (Math.abs(dst.scrollTop - target) > 1) {
+    studioLockPane(dst, 140);
+    dst.scrollTop = target;
+  }
 }
 
 /** Section du plan correspondant au haut visible de l'éditeur. */
@@ -3242,6 +3321,8 @@ function studioSyncOutline(edit) {
   const shell = document.getElementById('studio-shell');
   const list = shell?.querySelector('.st-outline__list');
   if (!list || !edit) return;
+  const items = [...list.querySelectorAll('.st-outline__item')];
+  if (!items.length) return;
   const line = edit.scrollTop + studioPaneHead(edit) + 24;
   let si = '';
   for (const x of studioAnchors(edit)) {
@@ -3249,44 +3330,58 @@ function studioSyncOutline(edit) {
     const m = /^[sb]-(\d+)/.exec(x.key);
     if (m) si = m[1];
   }
+  if (!si) si = items[0].dataset.si || '';
   if (!si || si === studioSync.outlineKey) return;
   studioSync.outlineKey = si;
-  for (const it of list.querySelectorAll('.st-outline__item')) {
+  for (const it of items) {
     const on = it.dataset.si === si;
     it.classList.toggle('is-active', on);
     if (on) {
       it.setAttribute('aria-current', 'true');
       // Garde l'entrée visible dans la liste du plan, sans faire défiler autre chose.
-      const r = it.offsetTop - list.offsetTop;
-      if (r < list.scrollTop) list.scrollTop = r - 4;
-      else if (r + it.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = r + it.offsetHeight - list.clientHeight + 4;
+      const lr = list.getBoundingClientRect();
+      const ir = it.getBoundingClientRect();
+      const r = ir.top - lr.top + list.scrollTop;
+      if (r < list.scrollTop) list.scrollTop = Math.max(0, r - 4);
+      else if (r + it.offsetHeight > list.scrollTop + list.clientHeight) {
+        list.scrollTop = r + it.offsetHeight - list.clientHeight + 4;
+      }
     } else {
       it.removeAttribute('aria-current');
     }
   }
 }
 
-/** Fait défiler un panneau jusqu'à un élément, sans toucher aux conteneurs parents. */
+/** Fait défiler un panneau (ou la fenêtre sur petit écran) jusqu'à un élément. */
 function studioScrollPaneTo(pane, el, { smooth = true, align = 'start' } = {}) {
   if (!pane || !el) return;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const paneScrolls = pane.scrollHeight > pane.clientHeight + 2;
+  if (!paneScrolls) {
+    el.scrollIntoView({ behavior: smooth && !reduced ? 'smooth' : 'auto', block: align === 'center' ? 'center' : 'start' });
+    return;
+  }
   const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
   const head = studioPaneHead(pane);
   const y = align === 'center'
     ? top - head - Math.max(0, (pane.clientHeight - head - el.offsetHeight) / 2)
     : top - head - 10;
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  // Au-delà de deux hauteurs de panneau, un défilement doux traîne (plusieurs secondes
-  // sur une longue fiche) et se dispute avec la synchronisation : saut direct.
+  // Au-delà de deux hauteurs de panneau, un défilement doux traîne et se dispute avec la synchro.
   const far = Math.abs(y - pane.scrollTop) > pane.clientHeight * 2;
-  pane.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced && !far ? 'smooth' : 'auto' });
+  const useSmooth = smooth && !reduced && !far;
+  studioLockPane(pane, useSmooth ? 460 : 140);
+  pane.scrollTo({ top: Math.max(0, y), behavior: useSmooth ? 'smooth' : 'auto' });
 }
 
 function studioFindAnchor(pane, key) {
   if (!pane || !key) return null;
   // Aperçu « Révision express » : une section à la fois, on affiche d'abord la bonne.
   if (pane.querySelector('#xp')) {
-    const m = /^(?:[sb]-(\d+)|(acc))/.exec(key);
-    if (m) showExpressSection(m[2] ? -1 : Number(m[1]));
+    const sec = studioExpressSectionOfKey(key);
+    if (sec !== null) {
+      studioSync.xpSec = sec;
+      showExpressSection(sec);
+    }
   }
   let el = pane.querySelector(`[data-sync="${CSS.escape(key)}"]`);
   // L'introduction n'a pas de titre dans l'aperçu : on vise son premier bloc.
@@ -3315,13 +3410,15 @@ function studioOnScroll(ev) {
   if (!(pane instanceof Element) || !pane.classList.contains('st-pane')) return;
   const p = studioPanes();
   if (!p || !p.edit) return;
+  if (studioIsPaneLocked(pane)) return;
+  studioSync.src = pane;
   if (pane === p.edit) {
     cancelAnimationFrame(studioSync.raf);
     studioSync.raf = requestAnimationFrame(() => {
       studioSyncOutline(p.edit);
-      if (p.prev && studioSync.src !== p.prev) studioSyncFrom(p.edit, p.prev);
+      if (p.prev) studioSyncFrom(p.edit, p.prev);
     });
-  } else if (pane === p.prev && studioSync.src === p.prev) {
+  } else if (pane === p.prev) {
     cancelAnimationFrame(studioSync.raf);
     studioSync.raf = requestAnimationFrame(() => {
       studioSyncFrom(p.prev, p.edit);
@@ -3388,6 +3485,7 @@ function restoreScrollKeys(root, saved) {
   for (const el of root.querySelectorAll('[data-scroll-key]')) {
     const pos = saved.get(el.dataset.scrollKey);
     if (pos) {
+      if (el.classList.contains('st-pane')) studioLockPane(el, 160);
       el.scrollTop = pos[0];
       el.scrollLeft = pos[1];
     }
@@ -3450,8 +3548,12 @@ function runEffects(effects) {
             document.body.dataset.hasSb = nextHasSb;
             const sbEl = document.getElementById('sidebar');
             if (sbEl) sbEl.hidden = nextHasSb === '0';
-            const scrimEl = document.getElementById('sb-scrim');
-            if (scrimEl) scrimEl.hidden = nextHasSb === '0';
+            const mobBtn = document.getElementById('sb-mob-open');
+            if (mobBtn) mobBtn.hidden = nextHasSb === '0';
+            if (nextHasSb === '0') {
+              closeSbDrawerFn(true);
+              hideSbTipFn();
+            }
           }
           if (e.title) document.title = e.title;
           if (nextTheme) root.dataset.theme = nextTheme;
@@ -3564,7 +3666,6 @@ function runEffects(effects) {
           orientBtn.setAttribute('aria-pressed', String(!!e.orientOpen));
           if (e.sbOrientTip) {
             orientBtn.setAttribute('data-tip', e.sbOrientTip);
-            orientBtn.setAttribute('title', e.sbOrientTip);
           }
         }
         const helpBtn = document.getElementById('sb-help');
@@ -3573,13 +3674,11 @@ function runEffects(effects) {
           helpBtn.setAttribute('aria-pressed', String(!!e.helpOpen));
           if (e.sbHelpTip) {
             helpBtn.setAttribute('data-tip', e.sbHelpTip);
-            helpBtn.setAttribute('title', e.sbHelpTip);
           }
         }
         const avTipBtn = document.getElementById('av');
         if (avTipBtn && e.sbSettingsTip) {
           avTipBtn.setAttribute('data-tip', e.sbSettingsTip);
-          avTipBtn.setAttribute('title', e.sbSettingsTip);
         }
         if (e.lang && !IS_ADMIN) {
           const isAr = e.lang === 'ar';
@@ -3587,6 +3686,8 @@ function runEffects(effects) {
           root.dataset.lang = e.lang;
           root.dir = isAr ? 'rtl' : 'ltr';
           syncStudentDialogsLang(isAr);
+          const mobBtn = document.getElementById('sb-mob-open');
+          if (mobBtn) mobBtn.setAttribute('aria-label', isAr ? 'فتح القائمة' : 'Ouvrir le menu');
         }
         const orientLblEl = document.querySelector('#sb-orient .sn-lbl');
         if (orientLblEl && e.sbOrientLabel) {
@@ -3619,10 +3720,10 @@ function runEffects(effects) {
           sbBtn.setAttribute('aria-expanded', String(!nextCollapsed));
           if (e.sbToggleLabel) sbBtn.setAttribute('aria-label', e.sbToggleLabel);
           if (e.sbToggleTip) {
-            sbBtn.setAttribute('title', e.sbToggleTip);
             sbBtn.setAttribute('data-tip', e.sbToggleTip);
           }
         }
+        hideSbTipFn();
         break;
       }
       case 'mount': {
@@ -3648,26 +3749,37 @@ function runEffects(effects) {
           }
           if (seq !== mountSeq) return;
           target.hidden = false;
+          if (holdResumeLoader(target, e.html || '')) return;
           const quick = performance.now() - quickNavAt < 6000;
           if (navKind === 'none') quickNavAt = -1e9;
           releaseLoader(target, { hold: navKind === 'none' && !quick });
           const typing = navKind === 'none' ? captureTyping(target) : null;
           const scrolls = navKind === 'none' ? captureScrollKeys(target) : null;
+          const prevXpSec = IS_ADMIN && navKind === 'none' ? studioReadExpressSection(target.querySelector('.st-pane--preview')) : null;
           target.innerHTML = e.html || '';
           if (typing) restoreTyping(target, typing);
           if (IS_ADMIN) studioAutosize(target);
+          hydrateMath(target);
+          if (prevXpSec !== null && target.querySelector('#st-live-preview #xp')) {
+            showExpressSection(prevXpSec);
+          }
           if (scrolls) restoreScrollKeys(target, scrolls);
           if (IS_ADMIN) {
             studioSync.outlineKey = '';
             const sp = studioPanes();
-            if (sp?.edit) requestAnimationFrame(() => studioSyncOutline(sp.edit));
+            if (sp?.edit) {
+              requestAnimationFrame(() => {
+                if (scrolls) restoreScrollKeys(target, scrolls);
+                studioSyncOutline(sp.edit);
+              });
+            }
           }
-          hydrateMath(target);
           syncLessonScrollUI();
           syncQuizMotion();
           markStepProgress(target);
           mountLoginStage(target);
           mountLoaders(target);
+          finishResume();
         };
         const clearNav = () => {
           const rs = document.documentElement;
@@ -3736,14 +3848,26 @@ function runEffects(effects) {
             break;
           }
           const typing = captureTyping(el);
+          const isLivePrev = e.selector === '#st-live-preview';
+          const prevPane = isLivePrev ? el.closest('.st-pane--preview') : null;
+          const savedPrevTop = prevPane ? prevPane.scrollTop : 0;
+          const savedXpSec = isLivePrev ? (studioReadExpressSection(prevPane) ?? studioSync.xpSec) : null;
           el.innerHTML = e.html || '';
           if (typing) restoreTyping(el, typing);
           hydrateMath(el);
           markStepProgress(el);
-          if (e.selector === '#st-live-preview') {
-            // Aperçu reconstruit pendant la frappe : il reste sur le bloc en cours d'édition.
+          if (isLivePrev) {
+            // Aperçu reconstruit pendant la frappe : reste sur le bloc édité ou la position exacte.
             const key = document.activeElement?.closest?.('#studio-shell .st-pane--edit [data-sync]')?.dataset.sync;
-            if (key) studioRevealInPreview(key, { smooth: false, flash: true });
+            if (key) {
+              studioRevealInPreview(key, { smooth: false, flash: true });
+            } else {
+              if (savedXpSec !== null && el.querySelector('#xp')) showExpressSection(savedXpSec);
+              if (prevPane && savedPrevTop > 0) {
+                studioLockPane(prevPane, 160);
+                prevPane.scrollTop = savedPrevTop;
+              }
+            }
           }
           if (
             e.animate &&
@@ -3797,6 +3921,7 @@ function runEffects(effects) {
           const pv = studioFindAnchor(sp.prev, e.key);
           if (ed) studioScrollPaneTo(sp.edit, ed);
           if (pv) studioScrollPaneTo(sp.prev, pv);
+          if (sp.edit) setTimeout(() => studioSyncOutline(sp.edit), 120);
           if (!ed && !pv) document.querySelector(`#st-sec-${CSS.escape(String(e.key).slice(2))}`)?.scrollIntoView({ block: 'start' });
         });
         break;
@@ -4003,6 +4128,8 @@ function runEffects(effects) {
         break;
       }
       case 'firebase-google-login': {
+        // La fenêtre de Google met l'app en arrière-plan : aucun remplacement pendant ce temps.
+        holdUpdate(10 * 60 * 1000);
         if (!IS_ADMIN) triggerGoogleSignIn({ onToast: showToast });
         break;
       }
@@ -4722,21 +4849,16 @@ function bindEvents() {
       return;
     }
 
-    // Voile tablette : fermer la barre latérale dépliée en cliquant hors panneau
-    if (t.closest('#sb-scrim') && document.documentElement.dataset.sb !== 'collapsed') {
-      send({ op: 'event', action: 'sb-toggle', data: {} });
-      return;
-    }
-
-    // Rail latéral : un clic sur son fond (hors entrée) l'épingle ouvert ou le replie.
-    if (t.closest('#sidebar') && !t.closest('.sn, a, button, input, select') && !sbDockMq?.matches) {
-      send({ op: 'event', action: 'sb-toggle', data: {} });
+    // En mode tiroir mobile : le bouton hamburger interne ou un item ferme le tiroir.
+    if (sbDrawerMq?.matches && t.closest('#sb-toggle')) {
+      closeSbDrawerFn();
       return;
     }
 
     // Static sidebar / settings IDs
     for (const [id, act] of Object.entries(idActions)) {
       if (t.closest(`#${id}`)) {
+        if (sbDrawerMq?.matches && t.closest('#sidebar')) closeSbDrawerFn(true);
         send({ op: 'event', action: act, data: {} });
         return;
       }
@@ -4778,6 +4900,9 @@ function bindEvents() {
       }
       if (action === 'set-lang' && actEl.dataset.lang) {
         syncLangControl(actEl.closest('#set') || document, actEl.dataset.lang);
+      }
+      if (sbDrawerMq?.matches && actEl.closest('#sidebar')) {
+        closeSbDrawerFn(true);
       }
       send({ op: 'event', action, data: { ...actEl.dataset }, value: actEl.dataset.lang || '' });
     }
@@ -4854,34 +4979,193 @@ function bindEvents() {
     });
   }, true);
 
-  // Pastille glissante GPU (.sb-hl) : suit le survol et le focus clavier (:focus-visible uniquement)
-  const navWrap = document.querySelector('#sidebar .sb-nav-wrap');
-  const navHl = navWrap?.querySelector('.sb-hl');
-  if (navWrap && navHl) {
-    const moveHl = (btn) => {
-      if (!btn) return;
-      if (!navHl.dataset.i) {
-        navHl.classList.add('is-hl-snap');
-        navHl.style.setProperty('--sb-hl-y', `${btn.offsetTop}px`);
-        void navHl.offsetWidth;
-        navHl.classList.remove('is-hl-snap');
-        navHl.dataset.i = '1';
+  // Barre latérale style Google Gemini :
+  // 1) Tiroir coulissant mobile (popover="manual" + scroll-snap + IntersectionObserver + inert)
+  // 2) Infobulle native popover="hint" sur le rail replié bureau (CSS Anchor Positioning + fallback)
+  {
+    const sb = document.getElementById('sidebar');
+    const scroller = sb?.querySelector('.sb-scroller');
+    const sheet = sb?.querySelector('.sb-sheet');
+    const mobOpen = document.getElementById('sb-mob-open');
+    const appMain = document.getElementById('app');
+    const tipEl = document.getElementById('sb-tip');
+
+    // --- 1. Tiroir mobile scroll-snap (Modern Web Guidance: navigation-drawer) ---
+    if (sb && scroller && sheet && mobOpen) {
+      const hasPopoverApi = typeof sb.showPopover === 'function';
+      const isDrawerOpen = () => sb.hasAttribute('aria-modal');
+      const getClosedLeft = () => (document.documentElement.dir === 'rtl' ? -scroller.offsetWidth : scroller.offsetWidth);
+
+      const syncDrawerRole = () => {
+        const toggleBtn = sb.querySelector('#sb-toggle');
+        const isAr = document.documentElement.dir === 'rtl';
+        if (sbDrawerMq?.matches) {
+          sb.setAttribute('role', 'dialog');
+          if (toggleBtn) toggleBtn.setAttribute('aria-label', isAr ? 'إغلاق القائمة' : 'Fermer le menu');
+        } else {
+          if (isDrawerOpen()) closeSbDrawerFn(true);
+          sb.removeAttribute('role');
+        }
+      };
+
+      const onDrawerOpened = () => {
+        mobOpen.setAttribute('aria-expanded', 'true');
+      };
+
+      const onDrawerClosed = (restoreFocus = true) => {
+        if (!isDrawerOpen()) return;
+        if (hasPopoverApi) {
+          try { if (sb.matches(':popover-open')) sb.hidePopover(); } catch {}
+        }
+        sb.classList.remove(':popover-open');
+        if (appMain) appMain.inert = false;
+        sb.removeAttribute('aria-modal');
+        mobOpen.setAttribute('aria-expanded', 'false');
+        if (restoreFocus && !document.querySelector('dialog[open]')) {
+          mobOpen.focus({ preventScroll: true });
+        }
+      };
+
+      const openSbDrawer = async () => {
+        if (!sbDrawerMq?.matches || sb.hidden) return;
+        hideSbTipFn();
+        if (hasPopoverApi) {
+          try { if (!sb.matches(':popover-open')) sb.showPopover(); } catch {}
+        } else {
+          sb.classList.add(':popover-open');
+        }
+        if (appMain) appMain.inert = true;
+        sb.setAttribute('aria-modal', 'true');
+        mobOpen.setAttribute('aria-expanded', 'true');
+
+        if (!CSS.supports('scroll-initial-target', 'nearest')) {
+          scroller.scrollTo({ left: getClosedLeft(), behavior: 'instant' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        scroller.scrollTo({ left: 0, behavior: 'auto' });
+        sb.querySelector('#sb-toggle')?.focus({ preventScroll: true });
+      };
+
+      closeSbDrawerFn = (instant = false) => {
+        if (!isDrawerOpen()) return;
+        if (instant || !sbDrawerMq?.matches) {
+          onDrawerClosed(false);
+          return;
+        }
+        scroller.scrollTo({ left: getClosedLeft(), behavior: 'auto' });
+      };
+
+      mobOpen.addEventListener('click', openSbDrawer);
+
+      sb.addEventListener('click', (ev) => {
+        if (!sbDrawerMq?.matches || !isDrawerOpen()) return;
+        if (!sheet.contains(ev.target)) {
+          closeSbDrawerFn();
+        } else if (ev.target instanceof Element && ev.target.closest('a[href]')) {
+          closeSbDrawerFn(true);
+        }
+      });
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && sbDrawerMq?.matches && isDrawerOpen()) {
+          ev.preventDefault();
+          closeSbDrawerFn();
+        }
+      });
+
+      const visThreshold = 1 / Math.max(window.innerWidth || 360, 1);
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (!sbDrawerMq?.matches || !isDrawerOpen()) return;
+            const entry = entries.at(-1);
+            if (!entry) return;
+            if (entry.intersectionRatio < visThreshold) onDrawerClosed(true);
+            else if (entry.intersectionRatio >= 0.99) onDrawerOpened();
+          },
+          { root: sb, threshold: [visThreshold, 1] },
+        );
+        io.observe(sheet);
       }
-      navHl.style.height = `${btn.offsetHeight}px`;
-      navHl.style.setProperty('--sb-hl-y', `${btn.offsetTop}px`);
-      navHl.classList.add('is-hl-on');
-    };
-    const hideHl = () => navHl.classList.remove('is-hl-on');
-    for (const navBtn of navWrap.querySelectorAll('.sn')) {
-      navBtn.addEventListener('pointerenter', () => moveHl(navBtn));
-      navBtn.addEventListener('focusin', () => {
-        if (navBtn.matches(':focus-visible')) moveHl(navBtn);
+
+      // Fallback du fondu de fond sans scroll-driven animations
+      if (!CSS.supports('animation-timeline: scroll()')) {
+        scroller.addEventListener('scroll', () => {
+          if (!sbDrawerMq?.matches || !sheet.offsetWidth) return;
+          const ratio = Math.max(0, Math.min(1, 1 - Math.abs(scroller.scrollLeft) / sheet.offsetWidth));
+          sb.style.setProperty('--drawer-backdrop', ratio.toFixed(3));
+        }, { passive: true });
+      }
+
+      syncDrawerRole();
+      sbDrawerMq?.addEventListener?.('change', syncDrawerRole);
+    }
+
+    // --- 2. Infobulle native popover="hint" sur le rail replié bureau ---
+    if (sb && tipEl) {
+      const hasNativeAnchor = CSS.supports('position-area: inline-end');
+      const hasTipPopover = typeof tipEl.showPopover === 'function';
+      let tipAnchor = null;
+
+      hideSbTipFn = () => {
+        if (tipAnchor) {
+          tipAnchor.style.removeProperty('anchor-name');
+          tipAnchor = null;
+        }
+        if (hasTipPopover) {
+          try { if (tipEl.matches(':popover-open')) tipEl.hidePopover(); } catch {}
+        }
+        tipEl.classList.remove(':popover-open');
+      };
+
+      const showSbTip = (el) => {
+        if (sbDrawerMq?.matches || document.documentElement.dataset.sb !== 'collapsed') {
+          hideSbTipFn();
+          return;
+        }
+        const text = el.getAttribute('data-tip') || el.getAttribute('aria-label') || '';
+        if (!text) return;
+        if (tipAnchor && tipAnchor !== el) tipAnchor.style.removeProperty('anchor-name');
+        tipAnchor = el;
+        tipEl.textContent = text;
+        if (hasNativeAnchor) {
+          el.style.setProperty('anchor-name', '--sb-tip-anchor');
+          tipEl.style.removeProperty('top');
+          tipEl.style.removeProperty('left');
+          tipEl.style.removeProperty('right');
+        } else {
+          const r = el.getBoundingClientRect();
+          const rtl = document.documentElement.dir === 'rtl';
+          tipEl.style.inset = 'auto';
+          tipEl.style.top = `${Math.round(r.top + r.height / 2 - 14)}px`;
+          if (rtl) {
+            tipEl.style.right = `${Math.round(window.innerWidth - r.left + 16)}px`;
+          } else {
+            tipEl.style.left = `${Math.round(r.right + 16)}px`;
+          }
+        }
+        if (hasTipPopover) {
+          try { if (!tipEl.matches(':popover-open')) tipEl.showPopover(); } catch {}
+        } else {
+          tipEl.classList.add(':popover-open');
+        }
+      };
+
+      for (const ctrl of sb.querySelectorAll('.sb-menu-btn, .sn')) {
+        ctrl.addEventListener('pointerenter', (ev) => {
+          if (ev.pointerType === 'mouse') showSbTip(ctrl);
+        });
+        ctrl.addEventListener('focusin', () => {
+          if (ctrl.matches(':focus-visible')) showSbTip(ctrl);
+        });
+        ctrl.addEventListener('pointerleave', hideSbTipFn);
+        ctrl.addEventListener('focusout', hideSbTipFn);
+      }
+      sb.addEventListener('pointerleave', hideSbTipFn);
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') hideSbTipFn();
       });
     }
-    navWrap.addEventListener('pointerleave', hideHl);
-    navWrap.addEventListener('focusout', (ev) => {
-      if (!navWrap.contains(ev.relatedTarget)) hideHl();
-    });
   }
 
   // Feuille d'exercice (série) : un balayage horizontal franc suit les flèches
@@ -5237,7 +5521,7 @@ function bindEvents() {
       if (link instanceof HTMLElement) { ev.preventDefault(); link.click(); return; }
     }
     if (ev.key === 'Escape' && !document.querySelector('dialog[open]')
-      && window.innerWidth <= 1024 && !sbDockMq?.matches
+      && window.innerWidth <= 1024 && !sbDrawerMq?.matches
       && document.body.dataset.hasSb !== '0'
       && document.documentElement.dataset.sb !== 'collapsed') {
       ev.preventDefault();
@@ -5336,7 +5620,7 @@ function bindEvents() {
 }
 
 async function instantiateWasm(url) {
-  const resp = await fetch(url);
+  const resp = await fetch(url, { priority: 'high' });
   if (!resp.ok) throw new Error(`Failed to load ${url}: ${resp.status}`);
   if (typeof WebAssembly.instantiateStreaming === 'function') {
     try {
@@ -5372,6 +5656,7 @@ async function boot() {
   restoreOutbox();
   if (!IS_ADMIN) {
     initOfflineKit({ showToast });
+    initAppUpdate({ view: () => (useServerEngine ? null : callWasm({ op: 'view-state' }).view || null) });
     initPointerAura();
   }
 

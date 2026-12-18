@@ -270,7 +270,10 @@ function monter(root) {
     const C = $$('.eqs', o.carte); if (!C.length) return;
     const caches = o.pas.filter((p) => p.hidden), voiles = $$('.voile', o.carte);
     caches.forEach((p) => { p.hidden = false; }); voiles.forEach((v) => v.classList.remove('voile'));
-    const groupes = Object.values(C.reduce((G, c) => { const s = c.querySelector('.r annotation'), k = c.closest('.etape').dataset.q + (s && /iff|arrow/.test(s.textContent) ? s.textContent : ''); (G[k] = G[k] || []).push(c); return G; }, {}));
+    const groupes = Object.values(Object.groupBy(C, (c) => {
+      const s = c.querySelector('.r annotation');
+      return c.closest('.etape').dataset.q + (s && /iff|arrow/.test(s.textContent) ? s.textContent : '');
+    }));
     const pose = (g, note) => {
       const W = ['i', 'g', 'r', 'd', 'n'].map((k) => Math.ceil(Math.max(0, ...g.flatMap((c) => $$(`.l>.${k}`, c).map((x) => x.getBoundingClientRect().width)))));
       if (!note) W[4] = 0; else if (W.reduce((a, b) => a + b, W[4]) <= g[0].clientWidth) W[0] += W[4];
@@ -390,8 +393,28 @@ function monter(root) {
   }
 
   /* ---------- sommaire ---------- */
-  root.querySelector('[data-xp-menu]')?.addEventListener('click', () => menu.showModal());
-  menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.ferme-d, [data-xp-go]')) menu.close(); });
+  if (menu) {
+    if (!menu.id) menu.id = 'xp-menu';
+    menu.setAttribute('closedby', 'any');
+    const menuBtn = root.querySelector('[data-xp-menu]');
+    if (menuBtn) {
+      menuBtn.setAttribute('commandfor', menu.id);
+      menuBtn.setAttribute('command', 'show-modal');
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        menuBtn.addEventListener('click', () => menu.showModal());
+      }
+    }
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = menu.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      menu.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      menu.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e) && menu.open) menu.close(); pressedOutside = false; });
+    }
+    menu.addEventListener('click', (e) => { if (e.target.closest('.ferme-d, [data-xp-go]')) menu.close(); });
+  }
   function toutEffacer() {
     for (const b of trous) if (resolus.has(nom(b))) { signaler(b, false); effacer(b); }
     resolus.clear(); garder(); progres(); surTrou.forEach((f) => f());

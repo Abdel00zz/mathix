@@ -95,8 +95,13 @@
     <p class="nf-text">L’adresse demandée est introuvable ou a été déplacée. Vous pouvez revenir à votre espace de travail Mathix.</p>
     <div class="nf-actions">
       <a class="btn primary" href="/">Retour à l’accueil</a>
-      <button class="btn" type="button" onclick="history.back()">Page précédente</button>
+      <button class="btn" type="button" id="nf-back">Page précédente</button>
     </div>
   </main>
+  <script>
+    document.getElementById('nf-back')?.addEventListener('click', function () {
+      history.back();
+    });
+  </script>
 </body>
 </html>

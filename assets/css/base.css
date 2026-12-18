@@ -15,8 +15,9 @@ html {
   /* Barre de défilement fine, de la teinte du contour : elle se fond dans le cadre. */
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--contour, var(--line)) 62%, var(--muted)) transparent;
-  -webkit-text-size-adjust: none;
-  text-size-adjust: none;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 :root.is-theme-switching *,
@@ -26,7 +27,7 @@ html {
 }
 
 :root {
-  --sbw: 258px;
+  --sbw: 272px;
   /* Cadre de la page : marge extérieure + épaisseur du contour gris. */
   --marge: 8px;
   --trait: 7px;
@@ -36,7 +37,7 @@ html {
   :root { --marge: 4px; --trait: 5px; }
 }
 :root[data-sb="collapsed"] {
-  --sbw: 104px;
+  --sbw: 68px;
 }
 
 body {
@@ -63,18 +64,18 @@ body {
   padding-inline-start: var(--sbw);
 }
 
-@media (max-width: 1024px) and (min-width: 721px) and (hover: hover) {
+@media (max-width: 1024px) and (min-width: 900px) and (hover: hover) {
   :root,
   :root[data-sb="collapsed"] {
-    --sbw: 106px;
+    --sbw: 68px;
   }
   :root[data-sb="collapsed"] body {
     padding-inline-start: var(--sbw);
   }
 }
 
-/* Barre en capsule (téléphone, tablette tactile) : plus de marge latérale. */
-@media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-width: 1400px) {
+/* Tiroir tablette portrait (<= 899px), mobile et tablette tactile : plus de marge latérale. */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
   :root,
   :root[data-sb="collapsed"] {
     --sbw: 0px;
@@ -85,10 +86,6 @@ body {
   }
 }
 
-@media (hover: none) and (pointer: coarse) and (min-width: 721px) and (max-width: 1400px) {
-  body:not([data-has-sb="0"], [data-v="login"], [data-v="admin"]) { padding-bottom: calc(var(--cadre) + 88px + env(safe-area-inset-bottom, 0px)); }
-}
-
 body[data-has-sb="0"],
 body[data-v="login"],
 body[data-v="admin"] {
@@ -96,13 +93,13 @@ body[data-v="admin"] {
   padding-inline-start: 0 !important;
 }
 body[data-has-sb="0"] .sb,
-body[data-has-sb="0"] .sb-scrim,
+body[data-has-sb="0"] .sb-mob-btn,
 body[data-v="login"] .sb,
-body[data-v="login"] .sb-scrim,
+body[data-v="login"] .sb-mob-btn,
 body[data-v="admin"] .sb,
-body[data-v="admin"] .sb-scrim,
+body[data-v="admin"] .sb-mob-btn,
 .sb[hidden],
-.sb-scrim[hidden] {
+.sb-mob-btn[hidden] {
   display: none !important;
 }
 
@@ -127,6 +124,11 @@ button, summary, [role="button"], [role="tab"], [role="checkbox"], label, .btn {
 }
 a { color: inherit; }
 [hidden] { display: none !important; }
+[inert] {
+  opacity: 0.5;
+  cursor: default;
+  user-select: none;
+}
 annotation { display: none; }
 
 ::selection {

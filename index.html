@@ -83,8 +83,11 @@
         if (p && p.paletteVer === 2 && p.palette && p.palette !== 'quizlet' && p.palette !== 'botanique') {
           document.documentElement.dataset.palette = p.palette;
         }
-        localStorage.setItem('mathplus:sb-collapsed', '1');
-        document.documentElement.dataset.sb = 'collapsed';
+        // Reprise après une mise à jour silencieuse : l'écran de démarrage n'apparaît pas.
+        if (sessionStorage.getItem('mx-resume')) document.documentElement.dataset.resume = '';
+        if (localStorage.getItem('mathplus:sb-collapsed') !== '0') {
+          document.documentElement.dataset.sb = 'collapsed';
+        }
         if (window.CSS && 'paintWorklet' in window.CSS && !window.__mxFleckLoaded) {
           window.__mxFleckLoaded = true;
           window.CSS.paintWorklet.addModule('assets/min/fleck-worklet.js?v=c97d7e2f3c');
@@ -93,14 +96,13 @@
     })();
   </script>
 
-  <link rel="preload" href="engines/mathix_app.wasm?v=d4b3a293dc" as="fetch" crossorigin />
-  <link rel="preload" href="assets/min/app.min.css?v=e5576e9337" as="style" />
+  <link rel="preload" href="engines/mathix_app.wasm?v=9a6805cd2c" as="fetch" fetchpriority="high" crossorigin />
+  <link rel="modulepreload" href="assets/min/host.min.js?v=acfd85d81b" />
   <link rel="preload" as="image" crossorigin="anonymous" href="public/brand/mark-ink.png" fetchpriority="high" />
   <link rel="preload" as="image" crossorigin="anonymous" href="public/brand/mark-alpha.png" />
   <link rel="preload" as="image" crossorigin="anonymous" href="public/brand/mark-dot.png" />
-  <link rel="preload" href="vendor/katex/katex.min.css" as="style" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" id="link-katex" />
-  <link rel="stylesheet" href="assets/min/app.min.css?v=e5576e9337" id="link-app-css" />
+  <link rel="stylesheet" href="assets/min/app.min.css?v=6cc32af358" id="link-app-css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -145,28 +147,81 @@
     </div>
   </div>
 
-  <!-- Voile d'arrière-plan tablette + Barre latérale élève flottante & pliable -->
-  <div class="sb-scrim no-print" id="sb-scrim" aria-hidden="true" hidden></div>
-  <nav class="sb no-print" id="sidebar" aria-label="Navigation" hidden>
+  <!-- Déclencheur mobile + Barre latérale moderne style Google Gemini (rail bureau + tiroir scroll-snap mobile) -->
+  <button class="sb-mob-btn no-print" id="sb-mob-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+  </button>
+  <nav class="sb no-print" id="sidebar" popover="manual" aria-label="Principale" hidden>
+    <div class="sb-scroller">
+      <div class="sb-sheet">
+        <div class="sb-head">
+          <button class="sb-menu-btn" id="sb-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Déplier la barre latérale" data-tip="Déplier (Ctrl+B)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+          </button>
+          <span class="sb-brand" aria-hidden="true">
+            <span class="sb-brand-name">Mathix</span>
+          </span>
+        </div>
 
-    <div class="sb-nav-wrap">
-      <i class="sb-hl" aria-hidden="true"></i>
-      <button class="sn" id="sb-orient" type="button" data-tone="accent" data-tip="Orientation" aria-pressed="false" aria-label="Orientation">
-        <i class="sn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>
-        <span class="sn-body"><span class="sn-lbl">Orientation</span></span>
-      </button>
-      <button class="sn" id="sb-help" type="button" data-tone="gold" data-tip="Aide" aria-pressed="false" aria-label="Aide">
-        <i class="sn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.7M12 16.6v.1"/></svg></i>
-        <span class="sn-body"><span class="sn-lbl">Aide</span></span>
-      </button>
-      <button class="sn sn--settings" id="av" type="button" data-tone="neutral" data-tip="Paramètres et profil" aria-pressed="false" aria-label="Paramètres">
-        <i class="sn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>
-        <span class="sn-body"><span class="sn-lbl">Paramètres</span></span>
-      </button>
+        <div class="sb-nav-wrap">
+          <button class="sn" id="sb-orient" type="button" data-tone="accent" data-tip="Orientation" aria-pressed="false" aria-label="Orientation">
+            <i class="sn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>
+            <span class="sn-body"><span class="sn-lbl">Orientation</span></span>
+          </button>
+          <button class="sn" id="sb-help" type="button" data-tone="gold" data-tip="Aide" aria-pressed="false" aria-label="Aide">
+            <i class="sn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.7M12 16.6v.1"/></svg></i>
+            <span class="sn-body"><span class="sn-lbl">Aide</span></span>
+          </button>
+        </div>
+
+        <div class="sb-foot">
+          <button class="sn sn--settings" id="av" type="button" data-tone="neutral" data-tip="Paramètres et profil" aria-pressed="false" aria-label="Paramètres">
+            <i class="sn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>
+            <span class="sn-body"><span class="sn-lbl">Paramètres</span></span>
+          </button>
+        </div>
+      </div>
     </div>
   </nav>
+  <div class="sb-tip no-print" id="sb-tip" popover="hint" role="tooltip"></div>
 
-  <div id="app" hidden></div>
+  <div id="app" tabindex="-1" hidden></div>
+  <script>
+    // Reprise après une mise à jour silencieuse (assets/js/app-update.js) : l'écran d'avant est
+    // reposé avant la première image, sans écran de démarrage ; le moteur le remplace ensuite.
+    (function () {
+      try {
+        var raw = sessionStorage.getItem('mx-resume');
+        if (!raw) return;
+        sessionStorage.removeItem('mx-resume');
+        var r = JSON.parse(raw);
+        if (!r.app || r.hash !== location.hash || Date.now() - r.at > 60000) return;
+        var put = function (el, attrs) {
+          Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+        };
+        put(document.documentElement, r.root);
+        put(document.body, r.body);
+        if (r.bar) {
+          var bar = document.getElementById('sidebar');
+          if (!('hidden' in r.bar.attrs)) bar.removeAttribute('hidden');
+          put(bar, r.bar.attrs);
+          bar.innerHTML = r.bar.html;
+        }
+        var app = document.getElementById('app');
+        app.innerHTML = r.app;
+        app.hidden = false;
+        document.title = r.title;
+        document.getElementById('splash-screen').remove();
+        window.scrollTo(0, r.y);
+        (document.getAnimations ? document.getAnimations() : []).forEach(function (a) {
+          try { a.finish(); } catch (e) {}
+        });
+        window.__mxResume = { y: r.y, view: r.view };
+      } catch (e) {} finally {
+        delete document.documentElement.dataset.resume;
+      }
+    })();
+  </script>
   <noscript>
     <div style="max-width:520px;margin:12vh auto;padding:28px;border:1px solid #E1DFD8;border-radius:16px;background:#fff;color:#171B24;font-family:system-ui,sans-serif;text-align:center">
       <h1 style="margin:0 0 10px;font-size:22px">JavaScript requis</h1>
@@ -179,7 +234,7 @@
     <form method="dialog" id="sf">
       <div class="dlg-head set-head">
         <h2 id="set-title" data-set-i18n="title" class="ar-auto">Paramètres</h2>
-        <button class="close-x set-close" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres" title="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
+        <button class="close-x set-close" type="submit" value="no" formnovalidate aria-label="Fermer les paramètres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
       </div>
       <div class="set-scroll">
         <section class="set-section" aria-labelledby="set-section-identity">
@@ -197,7 +252,7 @@
           <div class="set-list">
             <div class="set-row">
               <div class="set-row__text"><span class="set-row__title ar-auto" id="set-lbl-lang" data-set-i18n="lang">Langue</span></div>
-              <div class="mx-lang-deck set-seg" id="set-lang-chips" role="radiogroup" aria-label="Langue" data-lang="fr" dir="ltr">
+              <div class="mx-lang-deck set-seg" id="set-lang-chips" role="radiogroup" aria-labelledby="set-lbl-lang" data-lang="fr" dir="ltr">
                 <button type="button" class="mx-lang-card set-seg__opt is-active" role="radio" aria-checked="true" data-action="set-lang" data-lang="fr" lang="fr">Français</button>
                 <button type="button" class="mx-lang-card set-seg__opt ar-auto" role="radio" aria-checked="false" data-action="set-lang" data-lang="ar" lang="ar">العربية</button>
                 <input type="hidden" name="lang" id="set-lang-val" value="fr" />
@@ -206,14 +261,14 @@
             <div class="set-row">
               <div class="set-row__text"><span class="set-row__title ar-auto" id="set-lbl-theme" data-set-i18n="theme">Thème</span></div>
               <div class="set-seg set-theme-options" role="radiogroup" aria-labelledby="set-lbl-theme">
-                <label class="set-seg__opt"><input type="radio" name="th" value="auto" data-action="set-theme" /><span data-set-i18n="thAuto" class="ar-auto">Auto</span></label>
-                <label class="set-seg__opt"><input type="radio" name="th" value="light" data-action="set-theme" /><span data-set-i18n="thLight" class="ar-auto">Clair</span></label>
-                <label class="set-seg__opt"><input type="radio" name="th" value="dark" data-action="set-theme" /><span data-set-i18n="thDark" class="ar-auto">Sombre</span></label>
+                <label class="set-seg__opt" for="set-th-auto"><input id="set-th-auto" type="radio" name="th" value="auto" data-action="set-theme" /><span data-set-i18n="thAuto" class="ar-auto">Auto</span></label>
+                <label class="set-seg__opt" for="set-th-light"><input id="set-th-light" type="radio" name="th" value="light" data-action="set-theme" /><span data-set-i18n="thLight" class="ar-auto">Clair</span></label>
+                <label class="set-seg__opt" for="set-th-dark"><input id="set-th-dark" type="radio" name="th" value="dark" data-action="set-theme" /><span data-set-i18n="thDark" class="ar-auto">Sombre</span></label>
               </div>
             </div>
             <div class="set-row set-row--stack">
               <div class="set-row__text"><span class="set-row__title ar-auto" id="set-lbl-palette" data-set-i18n="palette">Couleurs</span></div>
-              <div class="pal-grid" id="pal-grid" role="group" aria-label="Couleurs">
+              <div class="pal-grid" id="pal-grid" role="group" aria-labelledby="set-lbl-palette">
                 <button class="pal-opt" type="button" data-pal="quizlet" aria-pressed="true">
                   <span class="pal-swatches" aria-hidden="true"><i style="background:#14161C"></i><i style="background:#3B4FD8"></i><i style="background:#F8EEDC"></i></span>
                   <span class="pal-name">Encre</span>
@@ -300,7 +355,7 @@
                 <span class="set-row__title ar-auto" data-set-i18n="syncTitle">Synchronisation</span>
                 <span class="set-row__sub ar-auto" data-set-i18n="syncSub">Envoyer et récupérer la progression en ligne</span>
               </div>
-              <button class="btn sm ar-auto" type="button" id="btn-cloud-sync" title="Synchroniser" data-set-i18n="sync">Synchroniser</button>
+              <button class="btn sm ar-auto" type="button" id="btn-cloud-sync" data-set-i18n="sync">Synchroniser</button>
             </div>
             <div class="set-row set-row--danger">
               <div class="set-row__text">
@@ -314,7 +369,7 @@
       </div>
       <div class="set-footer">
         <div class="set-actions">
-          <button class="btn ar-auto" value="no" data-set-i18n="cancel">Annuler</button>
+          <button class="btn ar-auto" value="no" formnovalidate data-set-i18n="cancel">Annuler</button>
           <button class="btn primary ar-auto" value="ok" data-set-i18n="save">Enregistrer</button>
         </div>
       </div>
@@ -326,7 +381,7 @@
     <form method="dialog" class="eval-form">
       <div class="dlg-head">
         <h2 id="dlg-title" data-dlg-i18n="title" class="ar-auto">Exercice terminé ?</h2>
-        <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer" title="Fermer">
+        <button class="close-x" type="submit" value="no" formnovalidate aria-label="Fermer">
           <svg class="mx-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
@@ -382,12 +437,12 @@
   </dialog>
 
   <!-- Mode Focus / Lecture agrandie étape par étape (Leçon) -->
-  <dialog id="focus-dlg" class="focus-dlg" closedby="any"></dialog>
+  <dialog id="focus-dlg" class="focus-dlg" closedby="any" aria-label="Mode Focus"></dialog>
 
   <!-- Atelier d'impression A4 -->
-  <dialog id="print-dlg" class="st-print-modal" closedby="any"></dialog>
+  <dialog id="print-dlg" class="st-print-modal" closedby="any" aria-label="Atelier d’impression"></dialog>
 
-  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/katex.min.js" defer></script>
 
   <script>
     (function () {
@@ -406,8 +461,8 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var scriptTag = document.createElement('script');
       scriptTag.type = 'module';
-      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=d4b3a293dc';
-      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=6959bf0423';
+      scriptTag.dataset.wasm = 'engines/mathix_app.wasm?v=9a6805cd2c';
+      scriptTag.src = dev ? 'assets/js/wasm-host.js' : 'assets/min/host.min.js?v=acfd85d81b';
       document.body.appendChild(scriptTag);
       // Service Worker enregistré dès la page chargée, indépendamment du moteur : l'application
       // reste installable et la coque est mise en cache même si le démarrage échoue.

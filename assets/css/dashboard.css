@@ -737,11 +737,28 @@ body[data-v="learn"] {
   :root[data-sb="collapsed"] #dash.page-main { padding-bottom: 48px; }
 }
 
-/* ── Téléphone ───────────────────────────────────────────────────────────── */
+/* ── Tablette portrait (<= 899px) & Téléphone : tiroir Gemini + cibles 44px ─ */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+  body:not([data-has-sb="0"]) #dash .hero-top {
+    padding-inline-start: 52px;
+    min-height: 44px;
+  }
+  #dash .stp-btn {
+    min-height: 42px;
+  }
+  #dash .tabs > button {
+    min-height: 42px;
+  }
+  #dash .hero-theme-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 @media (max-width: 720px) {
   #dash.page-main,
   :root[data-sb="collapsed"] #dash.page-main {
-    padding: calc(var(--cadre) + 8px) 20px calc(112px + env(safe-area-inset-bottom, 0px));
+    padding: calc(var(--cadre) + 8px) 20px calc(52px + env(safe-area-inset-bottom, 0px));
   }
   #dash .hero-top { gap: 8px; }
   #dash .hero-kicker { flex: 0 1 auto; }

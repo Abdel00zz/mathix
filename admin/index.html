@@ -39,9 +39,10 @@
     })();
   </script>
 
-  <link rel="preload" href="/engines/mathix_admin.wasm?v=305caae754" as="fetch" crossorigin />
+  <link rel="preload" href="/engines/mathix_admin.wasm?v=f209d72b28" as="fetch" fetchpriority="high" crossorigin />
+  <link rel="modulepreload" href="/assets/min/host.min.js?v=acfd85d81b" />
   <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="/assets/min/app.min.css?v=e5576e9337" id="link-app-css" />
+  <link rel="stylesheet" href="/assets/min/app.min.css?v=6cc32af358" id="link-app-css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" crossorigin="anonymous"
@@ -76,7 +77,7 @@
   </svg>
 
   <div id="app"></div>
-  <dialog id="print-dlg" class="st-print-modal" closedby="any"></dialog>
+  <dialog id="print-dlg" class="st-print-modal" closedby="any" aria-label="Atelier d’impression"></dialog>
   <noscript>
     <div style="max-width:480px;margin:12vh auto;padding:28px;border:1px solid #E4E1DB;border-radius:10px;background:#fff;color:#1A1A1A;font-family:'IBM Plex Sans',system-ui,sans-serif;text-align:center">
       <h1 style="margin:0 0 10px;font-size:22px;font-family:'Marcellus',Georgia,serif">Console d’administration</h1>
@@ -84,20 +85,20 @@
     </div>
   </noscript>
 
-  <script src="/vendor/katex/katex.min.js"></script>
+  <script src="/vendor/katex/katex.min.js" defer></script>
   <script>
     (function () {
       var dev = new URLSearchParams(location.search).has('dev');
       var s = document.createElement('script');
       s.type = 'module';
-      s.dataset.wasm = '/engines/mathix_admin.wasm?v=305caae754';
+      s.dataset.wasm = '/engines/mathix_admin.wasm?v=f209d72b28';
       s.dataset.admin = '1';
-      s.src = dev ? '/assets/js/wasm-host.js' : '/assets/min/host.min.js?v=6959bf0423';
+      s.src = dev ? '/assets/js/wasm-host.js' : '/assets/min/host.min.js?v=acfd85d81b';
       document.body.appendChild(s);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');
         if (cssLink) cssLink.remove();
-        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'exercise', 'studio'].forEach(function (n) {
+        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'quiz', 'exercise', 'express', 'studio'].forEach(function (n) {
           var l = document.createElement('link');
           l.rel = 'stylesheet';
           l.href = '/assets/css/' + n + '.css';

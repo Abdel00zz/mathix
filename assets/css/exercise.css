@@ -1,36 +1,24 @@
 /* ============================================================================
-   exercise.css — UI / UX Moderne Confort aux Yeux (Beige chaud & Foncé beige)
-   Série et exercices (#exo). Le quiz a sa propre feuille : quiz.css.
-   - Fond dynamique beige moderne adaptatif (clair #f1ebe0 · foncé #141210)
-     héritant automatiquement des 4 palettes de tokens.css
-   - Badges éditoriaux cohérents à coins doux, hiérarchie apaisée (zéro fatigue
-     visuelle) et grilles Seyès parcheminées
-   - Liste de série épurée : badge Exercice · nombre de questions · difficulté
-     en étoiles · statut
+   exercise.css — Feuille d'exercices & épreuves (#exo) — design « Encre ».
+   Adapté du prototype éditorial mathix_exercices_logarithmes.html :
+   - Toile ouverte sur la grille pointillée de base.css (sans cadre parasite),
+     avec mode « Papier quadrillé » optionnel (#exo[data-paper="seyes"])
+   - En-tête gravé (numéro hachuré en Newsreader + point bleu) & parties en
+     Marcellus, énoncé en Newsreader, numéros/barèmes/indices en Computer Modern
+   - Rail de série interactif à bille bleue (gestes dans wasm-host.js)
+   - Indice flottant en carte blanche coiffée de Caveat, validation pilule
+   - Compatible clair/sombre (light-dark), 4 palettes, RTL, impression A4
    ============================================================================ */
 
-/* ── Toile de fond dynamique beige moderne confort aux yeux (clair & foncé) ─ */
+/* ── 0. Toile de page & défilement ────────────────────────────────────────── */
 html:has(body:is([data-v="exo"], [data-v="exo-list"])) {
-  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 7rem);
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px) + 5.5rem);
   scroll-behavior: smooth;
 }
 
 body:is([data-v="exo"], [data-v="exo-list"]) {
-  background-color: light-dark(#f6f2eb, oklch(0.155 0.015 75));
-  background-image:
-    radial-gradient(ellipse 74% 44% at 50% -6%, light-dark(#fffdf9, oklch(0.24 0.02 75 / 0.35)) 0%, transparent 72%);
-  background-attachment: fixed;
+  background: transparent;
   color: var(--ink);
-}
-
-body:is([data-v="exo"], [data-v="exo-list"])::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  z-index: 30;
-  background: light-dark(#f6f2eb, oklch(0.155 0.015 75));
-  pointer-events: none;
 }
 
 body:is([data-v="exo"], [data-v="exo-list"]) :focus-visible:not([tabindex="-1"]) {
@@ -43,2508 +31,153 @@ body:is([data-v="exo"], [data-v="exo-list"]) [tabindex="-1"]:focus {
   outline: 0;
 }
 
-/* ── Tokens dynamiques Confort aux Yeux (#exo & modale #dlg) ─────────────── */
-#exo.page-main--exo,
-body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
-  --sy-desk: var(--bg);
-  --sy-sheet: var(--surface);
-  --sy-recessed: var(--surface-recessed);
-  --sy-card: var(--surface-elevated);
-  --sy-card-hover: color-mix(in srgb, var(--surface-elevated) 88%, var(--accent-soft));
-  --sy-ink: var(--ink);
-  --sy-ink-2: var(--muted);
-  --sy-blue: var(--accent);
-  --sy-blue-bg: var(--accent-soft);
-  --sy-red: var(--err);
-  --sy-gold: var(--gold, var(--am));
-  --sy-gold-bg: var(--gold-soft, color-mix(in srgb, var(--am) 14%, var(--surface)));
-  --sy-gold-border: var(--gold-border, color-mix(in srgb, var(--am) 32%, var(--line)));
-  --sy-green: var(--ok);
-  --sy-green-bg: color-mix(in srgb, var(--ok) 13%, var(--surface));
-  --sy-hl: light-dark(#f4d97e, rgba(239, 182, 92, 0.34));
-  --sy-hl-soft: light-dark(#faf0cc, rgba(239, 182, 92, 0.14));
-  --sy-on: var(--on-accent);
-  --sy-grid: var(--rule);
-  --sy-line: var(--line);
-
-  --f-serif: "Newsreader", Georgia, serif;
-  --f-text: var(--sans);
-
-  --fs-b: 1rem;
-
-  --u: clamp(1.34rem, 1.2rem + 0.35vw, 1.62rem);
-  --mx: clamp(1rem, 5.2vw, 3.6rem);
-
-  --serif: var(--f-serif);
-  --display: var(--f-serif);
-  --sans: var(--f-text);
-  --math-scale: 0.94;
-}
-
+/* ── 1. Tokens & racine (#exo) ────────────────────────────────────────────── */
 #exo.page-main--exo {
+  --exo-col: 780px;
+  --exo-ressort: linear(0, 0.36 12%, 0.77 25%, 0.99 38%, 1.05 49%, 1.03 61%, 1 78%, 1);
+  --exo-hl: light-dark(#f4d97e, rgba(239, 182, 92, 0.34));
+  --math-scale: 1.04;
+
   position: relative;
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0 0 calc(2rem + env(safe-area-inset-bottom, 0px));
+  padding: 0 0 calc(5.5rem + env(safe-area-inset-bottom, 0px));
   min-height: 100dvh;
-  color: var(--sy-ink);
-  font: 400 var(--fs-b)/var(--u) var(--f-text);
+  color: var(--ink);
+  font: 400 19.5px/1.72 var(--serif);
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── Mini-icônes en masque CSS (prennent la couleur courante) ───────────── */
-#exo .exo-ico::before {
-  content: "";
-  display: inline-block;
-  flex: none;
-  width: 1.1em;
-  height: 1.1em;
-  background: currentColor;
-  -webkit-mask: var(--ic) center/contain no-repeat;
-  mask: var(--ic) center/contain no-repeat;
+#exo :is(p, li) {
+  text-wrap: pretty;
 }
 
-/* ============================================================================
-   1. BARRE SUPÉRIEURE (#exo .top, identique à #les .top)
-   ============================================================================ */
+#exo .katex {
+  font-size: 1.06em;
+}
+
+:root[dir="rtl"] .ico-back {
+  scale: -1 1;
+}
+
+/* ── 2. Barre supérieure collante (#exo .top) ─────────────────────────────── */
 #exo .top {
   position: sticky;
   top: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px));
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  max-width: min(calc(100% - 1.5rem), var(--exo-max, 920px));
-  height: 46px;
-  min-height: 46px;
-  margin: 0 auto 6px;
-  padding: 0 10px 0 8px;
-  border-radius: 0 0 10px 10px;
-  background: color-mix(in srgb, light-dark(#f6f2eb, oklch(0.155 0.015 75)) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
-}
-
-#exo .top.is-scrolled {
-  background: color-mix(in srgb, var(--sy-sheet) 94%, transparent);
-  border-bottom-color: var(--border);
-  box-shadow: 0 8px 24px -16px light-dark(oklch(25% 0.03 145 / 0.18), rgba(0, 0, 0, 0.58));
-}
-
-#exo .top .top-meta {
-  opacity: 0.78;
-  transform: none;
-  pointer-events: auto;
-  color: var(--muted);
-  transition: opacity var(--dur-fast) ease, color var(--dur-fast) ease;
-}
-
-#exo .top.is-scrolled .top-meta {
-  opacity: 1;
-  color: var(--accent);
-}
-
-#exo .top .cnt {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  font: 500 12.5px/1 var(--sans);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-#exo .top .ib {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  box-shadow: none;
-  transition: transform 160ms var(--ease-spring), background-color var(--dur-fast) ease, color var(--dur-fast) ease;
-}
-
-#exo .top .ib:hover:not(:disabled),
-#exo .top .ib.is-active {
-  background: var(--sy-blue-bg);
-  color: var(--sy-blue);
-}
-
-/* Retour : la pastille reste dans la barre ; seule la flèche glisse (souris uniquement). */
-#exo .top .ib { transform: none; }
-#exo .top :is(a.ib, .exo-top-l > .ib) svg { transition: transform 160ms var(--ease-spring); }
-:root[dir="rtl"] #exo .top a.ib svg { transform: scaleX(-1); }
-@media (hover: hover) {
-  #exo .top :is(a.ib, .exo-top-l > .ib):hover svg { transform: translateX(-2px); }
-  :root[dir="rtl"] #exo .top a.ib:hover svg { transform: scaleX(-1) translateX(-2px); }
-}
-@media (hover: none) {
-  #exo .top .ib:hover:not(:disabled):not(.is-active) { background: none; color: var(--muted); }
-}
-
-#exo .exo-timer {
-  margin-inline-end: 4px;
-}
-
-/* Étoiles de difficulté (render_difficulty_stars) */
-/* Étoiles vectorielles : contour arrondi, pleines (or) ou au trait (ardoise).
-   Taille fixée hors média pour que l'impression ne les agrandisse jamais. */
-#exo .exo-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.14rem;
-  line-height: 1;
-}
-
-#exo .exo-star {
-  display: block;
-  inline-size: 0.95rem;
-  block-size: 0.95rem;
-  flex: none;
-  overflow: visible;
-  fill: none;
-  stroke: light-dark(#b8c2cf, color-mix(in srgb, var(--sy-ink-2) 55%, transparent));
-  stroke-width: 1.15;
-  stroke-linejoin: round;
-}
-
-/* Or chaud et lumineux (l'or de palette, trop sombre pour un pictogramme plein,
-   reste celui du contour). */
-#exo .exo-star.is-on {
-  fill: light-dark(#f4b324, #f6c143);
-  stroke: light-dark(#d18f07, #e0a51f);
-  stroke-width: 0.8;
-}
-
-#exo .exo-ib {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--sy-ink);
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-#exo .exo-ib {
-  border: 1px solid light-dark(#e2e8f0, var(--sy-line));
-  background: light-dark(rgba(255, 255, 255, 0.94), var(--sy-sheet));
-  box-shadow: 0 3px 12px -6px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.45));
-}
-
-#exo .exo-ib:hover {
-  background: var(--sy-blue-bg);
-  color: var(--sy-blue);
-  border-color: var(--accent-border);
-}
-
-#exo .exo-ib svg {
-  width: 1.15rem;
-  height: 1.15rem;
-  stroke: currentColor;
-  stroke-width: 1.85;
-  fill: none;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-/* ============================================================================
-   2. FEUILLES ÉDITORIALES QUADRILLÉES (#exo)
-   ============================================================================ */
-#exo .exo-sheets {
-  padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
-  padding-bottom: 0.75rem;
-}
-
-#exo .exo-sheet {
-  position: relative;
-  container-type: inline-size;
-  container-name: exo-sheet;
-  max-width: min(100%, var(--exo-max, 920px));
-  width: 100%;
-  margin: 0.75rem auto 0;
-  padding: clamp(1.45rem, 3.2cqi, 2.3rem) clamp(1.3rem, 3.8cqi, 2.55rem) clamp(1.35rem, 2.8cqi, 1.9rem);
-  --sy-sheet: light-dark(#ffffff, var(--surface));
-  --sy-grid: light-dark(rgba(15, 23, 42, 0.042), rgba(255, 255, 255, 0.052));
-  --u: 24px;
-  background-color: var(--sy-sheet);
-  background-image:
-    linear-gradient(90deg, var(--sy-grid) 1px, transparent 1px),
-    linear-gradient(var(--sy-grid) 1px, transparent 1px);
-  background-size: var(--u) var(--u);
-  border: 1px solid light-dark(#e5e7eb, var(--sy-line));
-  border-radius: 6px;
-  box-shadow:
-    0 2px 10px light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.35)),
-    0 16px 36px -20px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.55));
-  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 5.5rem);
-}
-
-#exo[data-paper="plain"] .exo-sheet {
-  background-image: none;
-}
-
-#exo .exo-sheet:last-of-type {
-  margin-bottom: 3rem;
-}
-
-/* ── En-tête de feuille : Stamp [ EXERCICE | 03 ] + Impression à droite ──── */
-#exo .exo-sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  margin: 0 0 1.4rem;
-}
-
-#exo .exo-sheet-head__l {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.65rem 0.9rem;
-}
-
-/* Badge serré haute définition en gris ardoise moderne « EXERCICE | 03 » */
-#exo .exo-title-badge {
-  display: inline-flex;
-  align-items: stretch;
-  margin: 0;
-  border: 1px solid light-dark(#cbd5e1, #475569);
-  border-radius: 5px;
-  overflow: hidden;
-  background: light-dark(#ffffff, #1e293b);
-  box-shadow:
-    0 1px 2px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.45)),
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08));
-  user-select: none;
-  line-height: 1;
-}
-
-#exo .exo-badge-label {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.3rem 0.62rem;
-  background: linear-gradient(180deg, #475569 0%, #334155 100%);
-  color: #f8fafc;
-  font: 700 0.65rem/1 var(--f-text);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-#exo .exo-badge-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.95rem;
-  padding: 0.3rem 0.5rem;
-  border-inline-start: 1px solid light-dark(#cbd5e1, #475569);
-  background: linear-gradient(180deg, light-dark(#ffffff, #1e293b) 0%, light-dark(#f1f5f9, #0f172a) 100%);
-  color: light-dark(#1e293b, #f1f5f9);
-  font: 700 0.75rem/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-
-#exo .exo-sheet-meta {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.48rem;
-}
-
-#exo .exo-sheet-meta:not(:has(> :not([hidden]))) {
-  display: none;
-}
-
-#exo .exo-pts-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.24rem 0.62rem;
-  border: 1px solid var(--sy-line);
-  border-radius: 999px;
-  background: light-dark(#f8fafc, var(--sy-recessed));
-  color: var(--sy-ink-2);
-  font: 700 0.69rem/1.15 var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-#exo .exo-done-chip {
-  display: none !important;
-}
-
-#exo .exo-title--list {
-  margin: 0.15rem 0 0;
-  font: 600 clamp(1.25rem, 1rem + 1.1vw, 1.65rem)/1.2 var(--f-serif);
-  letter-spacing: -0.015em;
-  color: var(--sy-ink);
-}
-
-#exo .exo-title--list .math-renderer {
-  display: inline;
-  font: inherit;
-  color: inherit;
-}
-
-/* Énoncé posé directement sur la grille papier */
-#exo .exo-stmt {
-  max-width: 100%;
-  margin: 0 0 1.45rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  font: 400 1.03rem/1.76 var(--f-serif);
-  letter-spacing: -0.005em;
-  color: light-dark(#1e293b, var(--sy-ink));
-}
-
-#exo .exo-stmt .math-renderer {
-  font: inherit;
-  color: inherit;
-  line-height: inherit;
-}
-
-#exo .exo-stmt .math-renderer p {
-  margin: 0 0 0.7rem;
-}
-
-#exo .exo-stmt .math-renderer p:last-child {
-  margin-bottom: 0;
-}
-
-/* ============================================================================
-   3. PARTIES & HIÉRARCHIE NUMÉROTÉE (1 Intitulé + a bleu sans encadré)
-   ============================================================================ */
-#exo .exo-parts {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 0;
-}
-
-#exo .exo-part-node {
-  margin: 1.45rem 0 0.55rem;
-}
-
-#exo .exo-part-node:first-child {
-  margin-top: 0.25rem;
-}
-
-#exo .exo-part-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.65rem;
-}
-
-#exo .exo-part-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, var(--sy-line), transparent);
-}
-
-#exo .exo-part-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.26rem 0.74rem;
-  border: 1px solid light-dark(#cbd5e1, var(--sy-gold-border));
-  border-radius: 4px;
-  background: light-dark(#f8fafc, color-mix(in srgb, var(--sy-gold-bg) 70%, var(--sy-sheet)));
-  color: light-dark(#0f172a, var(--sy-gold));
-  font: 700 0.7rem/1.15 var(--f-text);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-#exo .exo-part-lead,
-#exo .exo-text-node {
-  padding: 0.45rem 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  font: 400 1.02rem/1.72 var(--f-serif);
-  color: light-dark(#1e293b, var(--sy-ink));
-}
-
-#exo .exo-text-node {
-  margin: 0.75rem 0;
-}
-
-#exo .exo-part-lead .math-renderer,
-#exo .exo-text-node .math-renderer {
-  font: inherit;
-  color: inherit;
-  line-height: inherit;
-}
-
-#exo .exo-part-lead .math-renderer p:last-child,
-#exo .exo-text-node .math-renderer p:last-child {
-  margin-bottom: 0;
-}
-
-/* Questions principales 1., 2., 3.... */
-#exo .exo-part.is-q {
-  position: relative;
-  counter-reset: s;
-  padding-top: 0.45rem;
-  transition: box-shadow 180ms ease;
-}
-
-#exo .exo-part.is-q + .exo-part.is-q {
-  margin-top: 0.95rem;
-  padding-top: 0.95rem;
-  border-top: 1px solid light-dark(rgba(15, 23, 42, 0.055), rgba(255, 255, 255, 0.06));
-}
-
-#exo .exo-part.is-q.is-headless {
-  display: grid;
-  grid-template-columns: 1.8rem minmax(0, 1fr);
-  gap: 0 0.4rem;
-  align-items: start;
-}
-
-#exo .exo-q-num {
-  font: 700 0.96rem/1.64 var(--f-text);
-  font-variant-numeric: tabular-nums;
-  color: light-dark(#0f172a, var(--sy-ink));
-  user-select: none;
-}
-
-#exo .exo-q-num--float {
-  padding-top: 0.46rem;
-  line-height: 1.68;
-}
-
-#exo .exo-q-head {
-  display: grid;
-  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
-  gap: 0.35rem 0.5rem;
-  align-items: baseline;
-  margin-bottom: 0.15rem;
-}
-
-/* Chapeau de question : un énoncé comme les autres (même voix que les sous-questions). */
-#exo .exo-pre {
-  margin: 0;
-  font: 400 1.01rem/1.72 var(--f-serif);
-  letter-spacing: -0.005em;
-  color: light-dark(#1e293b, var(--sy-ink));
-  min-width: 0;
-}
-
-#exo .exo-pre .math-renderer {
-  font: inherit;
-  color: inherit;
-  line-height: inherit;
-}
-
-#exo .exo-pre .math-renderer p {
-  margin: 0 0 0.4rem;
-}
-
-#exo .exo-pre .math-renderer p:last-child {
-  margin-bottom: 0;
-}
-
-/* Sous-questions : lettre a., b., c. en bleu vif sans cercle ni bordure */
-#exo .exo-qs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-#exo .exo-q {
-  counter-increment: s;
-  display: grid;
-  grid-template-columns: 1.55rem minmax(0, 1fr) auto;
-  gap: 0.25rem 0.55rem;
-  align-items: start;
-  padding: 0.48rem 0 0.48rem 1.8rem;
-}
-
-#exo .exo-part.is-headless > .exo-qs > .exo-q {
-  padding-left: 0;
-}
-
-#exo .exo-q::before {
-  content: counter(s, lower-alpha) ".";
-  display: block;
-  width: auto;
-  height: auto;
-  padding-top: 0.04rem;
-  font: 700 0.94rem/1.68 var(--f-text);
-  color: light-dark(#1d8cf8, #60a5fa);
-  background: none;
-  border: 0;
-  border-radius: 0;
-  text-align: left;
-}
-
-#exo .exo-q.no-actions {
-  grid-template-columns: 1.55rem minmax(0, 1fr);
-}
-
-#exo .exo-qs.solo .exo-q.is-direct {
-  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
-  padding-left: 0;
-}
-
-#exo .exo-qs.solo .exo-q.is-direct::before {
-  display: none;
-}
-
-#exo .exo-qs.solo .exo-q.is-direct .exo-q-num {
-  padding-top: 0.02rem;
-  line-height: 1.7;
-}
-
-#exo .exo-qs.solo .exo-q.is-direct.no-actions {
-  grid-template-columns: 1.8rem minmax(0, 1fr);
-}
-
-#exo .exo-qt {
-  font: 400 1.01rem/1.72 var(--f-serif);
-  letter-spacing: -0.005em;
-  color: light-dark(#1e293b, var(--sy-ink));
-  min-width: 0;
-}
-
-#exo .exo-qt .math-renderer {
-  font: inherit;
-  color: inherit;
-  line-height: inherit;
-}
-
-#exo .exo-qt .math-renderer p {
-  margin: 0 0 0.55rem;
-}
-
-#exo .exo-qt .math-renderer p:last-child {
-  margin-bottom: 0;
-}
-
-/* Barème : discret, à gauche du bouton « ? », aligné sur sa hauteur. */
-#exo .exo-q-pts {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 0.15rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: light-dark(#64748b, var(--sy-ink-2));
-  font: 500 0.66rem/1 var(--mono);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-#exo .exo-q-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  padding-top: 0.14rem;
-}
-
-/* Bouton Indice discret circulaire (?) à droite */
-#exo .exo-idx {
-  position: relative;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  min-height: 26px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  font: 700 0.78rem/1 var(--f-text);
-  color: light-dark(#94a3b8, var(--sy-ink-2));
-  background: light-dark(#f1f5f9, var(--sy-recessed));
-  border: 1px solid light-dark(#e2e8f0, var(--sy-line));
-  border-radius: 50%;
-  box-shadow: none;
-  transition: transform 140ms var(--ease-spring), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-
-#exo .exo-idx::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-}
-
-#exo .exo-idx:hover {
-  color: var(--sy-blue);
-  border-color: color-mix(in srgb, var(--sy-blue) 40%, var(--sy-line));
-}
-
-#exo .exo-idx[aria-expanded="true"] {
-  background: var(--sy-blue-bg);
-  border-color: color-mix(in srgb, var(--sy-blue) 50%, transparent);
-  color: var(--sy-blue);
-}
-
-/* Indice : une note en marge, calme — fond papier à peine teinté, filet fin, même voix serif. */
-#exo .exo-hint {
-  grid-column: 2 / -1;
-  margin: 0.35rem 0 0.2rem;
-  padding: 0.6rem 0.85rem 0.65rem;
-  background: color-mix(in srgb, var(--sy-blue) 3.5%, var(--sy-sheet));
-  border: 1px solid color-mix(in srgb, var(--sy-blue) 12%, var(--sy-line));
-  border-radius: 8px;
-  color: var(--sy-ink-2);
-  font: 400 0.95rem/1.66 var(--f-serif);
-  animation: exoReveal 190ms var(--ease-spring);
-}
-
-#exo .exo-hint::before {
-  content: "Indice";
-  display: block;
-  margin-bottom: 0.25rem;
-  font: 600 0.62rem/1.2 var(--f-text);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sy-blue);
-}
-
-#exo .exo-q-head .exo-hint,
-#exo .exo-qs.solo .exo-hint {
-  grid-column: 2 / -1;
-  margin-left: 0;
-}
-
-#exo .exo-hint:empty {
-  display: none;
-}
-
-#exo .exo-hint .math-renderer {
-  font: inherit;
-  color: inherit;
-  line-height: inherit;
-}
-
-#exo .exo-hint .math-renderer p {
-  margin: 0 0 0.45rem;
-}
-
-#exo .exo-hint .math-renderer p:last-child {
-  margin-bottom: 0;
-}
-
-/* Harmonisation des micro-éléments KaTeX sur la feuille */
-#exo .math-highlight {
-  padding: 0 0.28em;
-  margin: 0 -0.06em;
-  border-radius: 0.9em 0.25em 0.8em 0.3em;
-  background: linear-gradient(100deg, transparent 0, var(--sy-hl) 4%, var(--sy-hl) 96%, transparent 100%) 0 85%/100% 58% no-repeat;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-#exo :is(.result-box, .math-result, .is-boxed-formula),
-#exo :is(.math-boxed, .math-boxed-pill) {
-  border: 1.5px solid color-mix(in srgb, var(--sy-ink) 78%, transparent);
-  border-radius: 6px;
-  background: transparent;
-  background-image: none;
-  color: var(--sy-ink);
-  box-shadow: none;
-}
-
-#exo .math-renderer .math-list-marker--num {
-  border-color: var(--accent-border);
-  background: var(--sy-blue-bg);
-  color: var(--sy-blue);
-}
-
-@keyframes exoReveal {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ============================================================================
-   4. PIED DE FEUILLE (#exo)
-   ============================================================================ */
-#exo .exo-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  margin-top: 1.65rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid light-dark(#eef2f6, var(--sy-line));
-}
-
-#exo .exo-foot-status {
-  font: 400 0.84rem/1.4 var(--f-text);
-  color: light-dark(#94a3b8, var(--sy-ink-2));
-}
-
-#exo .exo-foot-acts {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-inline-start: auto;
-}
-
-#exo .exo-lnk {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.6rem 0.6rem;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: 600 var(--fs-b)/1 var(--f-text);
-  color: var(--sy-ink-2);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-#exo .exo-val {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.42rem;
-  min-height: 44px;
-  padding: 0.65rem 1.35rem;
-  white-space: nowrap;
-  cursor: pointer;
-  font: 700 0.76rem/1.1 var(--f-text);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #ffffff;
-  background: light-dark(#e8521a, #ea580c);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px -4px rgba(232, 82, 26, 0.42);
-  text-decoration: none;
-  transition: transform 140ms var(--ease-spring), background-color 160ms ease, box-shadow 160ms ease;
-}
-
-#exo .exo-val .mx-ico {
-  flex: none;
-}
-
-#exo .exo-val:hover {
-  background: light-dark(#d64712, #c2410c);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 18px -6px rgba(232, 82, 26, 0.5);
-}
-
-#exo .exo-val:active {
-  transform: translateY(0);
-}
-
-#exo .exo-val[aria-pressed="true"] {
-  background: var(--sy-green);
-  border-color: var(--sy-green);
-  box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--sy-green) 48%, transparent);
-}
-
-#exo .exo-pass {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.65rem 1.35rem;
-  white-space: nowrap;
-  border-radius: 8px;
-  border: 1px solid light-dark(#e2e8f0, var(--sy-line));
-  background: light-dark(#ffffff, var(--sy-card));
-  color: light-dark(#1e293b, var(--sy-ink));
-  font: 700 0.76rem/1.1 var(--f-text);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 140ms var(--ease-spring), border-color 160ms ease, background-color 160ms ease;
-}
-
-#exo .exo-pass:hover {
-  border-color: light-dark(#cbd5e1, var(--accent-border));
-  background: light-dark(#f8fafc, var(--sy-recessed));
-  transform: translateY(-1px);
-}
-
-#exo .exo-pass.is-locked {
-  gap: 0.45rem;
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--sy-line));
-  color: var(--accent);
-}
-
-#exo .exo-pass.is-locked:hover {
-  background: color-mix(in srgb, var(--accent) 9%, var(--sy-card));
-  border-color: var(--accent);
-}
-
-/* ============================================================================
-   6. VUE LISTE D'EXERCICES DE CHAPITRE (Série épurée : Badge · Questions · Étoiles · Statut)
-   ============================================================================ */
-
-/* Mini-badge « EXERCICE | 01 » dans les cartes de série : doux, arrondi, sans lourdeur noire */
-
-/* Corps de ligne épuré : nombre de questions + étoiles de difficulté uniquement */
-
-#exo .exo-stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  padding: 0.28rem 0.72rem;
-  font: 600 0.76rem/1.2 var(--f-text);
-  color: var(--sy-ink-2);
-  background: var(--sy-recessed);
-  border: 1px solid var(--sy-line);
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-#exo .exo-stamp.is-ok {
-  color: var(--sy-green);
-  background: var(--sy-green-bg);
-  border-color: color-mix(in srgb, var(--sy-green) 42%, var(--sy-line));
-}
-
-#exo .exo-stamp.is-am {
-  color: var(--sy-blue);
-  background: var(--sy-blue-bg);
-  border-color: var(--accent-border);
-}
-
-#exo .exo-stamp.is-err {
-  color: var(--sy-red);
-  background: color-mix(in srgb, var(--sy-red) 11%, var(--sy-sheet));
-  border-color: color-mix(in srgb, var(--sy-red) 42%, var(--sy-line));
-}
-
-@container exo-sheet (max-width: 560px) {
-
-}
-
-/* Harmonisation du dialogue d'auto-évaluation (#dlg) en vue Exercices / Quiz */
-body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
-  background: var(--sy-sheet);
-  border-color: var(--sy-line);
-  color: var(--sy-ink);
-  font-family: var(--f-text);
-}
-
-body:is([data-v="exo"], [data-v="exo-list"]) #dlg h2 {
-  font-family: var(--f-serif);
-  color: var(--sy-ink);
-}
-
-body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
-  color: var(--sy-ink);
-}
-
-/* ============================================================================
-   7. RESPONSIVE TABLETTE (640px–1024px) & MOBILE (<= 639px / <= 480px)
-   ============================================================================ */
-@media (max-width: 1024px) and (min-width: 640px) {
-  #exo .exo-sheet {
-    max-width: min(100%, 840px);
-    padding: 1.5rem 1.75rem;
-  }
-}
-
-@media (max-width: 1024px), (pointer: coarse) {
-
-  #exo .exo-ib {
-    min-width: 40px;
-    min-height: 40px;
-  }
-  #exo .top .ib {
-    width: 38px;
-    height: 38px;
-  }
-
-}
-
-@media (max-width: 639px) {
-  body:is([data-v="exo"], [data-v="exo-list"]) {
-    background-attachment: scroll;
-  }
-
-  /* Barre supérieure unifiée compacte mobile (<= 6% hauteur viewport) */
-  #exo .top {
-    height: 48px;
-    min-height: 48px;
-    max-width: 100%;
-    margin: 0 0 6px;
-    padding: 0 8px;
-    border-radius: 0;
-    gap: 6px;
-  }
-  #exo .top .ib {
-    width: 38px;
-    height: 38px;
-  }
-  #exo .exo-timer {
-    margin-inline-end: 2px;
-  }
-  #exo .exo-ib {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
-  }
-  #exo .exo-idx {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
-  }
-
-  #exo .exo-sheets {
-    padding-inline: 0.55rem;
-  }
-
-  #exo .exo-sheet {
-    margin-top: 0.55rem;
-    padding: 1.05rem 0.95rem 1.2rem;
-    border-radius: 8px;
-  }
-
-  #exo .exo-sheet-head {
-    gap: 0.5rem 0.65rem;
-    margin-bottom: 1rem;
-  }
-
-  #exo .exo-badge-label {
-    padding: 0.28rem 0.55rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-  }
-
-  #exo .exo-badge-num {
-    padding: 0.28rem 0.46rem;
-    font-size: 0.72rem;
-    min-width: 1.8rem;
-  }
-
-  #exo .exo-title--list {
-    font-size: clamp(1.32rem, 5.6vw, 1.6rem);
-    line-height: 1.24;
-  }
-
-  #exo .exo-stmt,
-  #exo .exo-part-lead,
-  #exo .exo-text-node {
-    font-size: 0.98rem;
-    line-height: 1.68;
-    margin-bottom: 1.15rem;
-  }
-
-  #exo .exo-q-head {
-    grid-template-columns: 1.55rem minmax(0, 1fr) auto;
-    gap: 0.25rem 0.4rem;
-  }
-
-  #exo .exo-part.is-q.is-headless {
-    grid-template-columns: 1.55rem minmax(0, 1fr);
-    gap: 0 0.3rem;
-  }
-
-  #exo .exo-pre,
-  #exo .exo-qt {
-    font-size: 0.97rem;
-    line-height: 1.64;
-  }
-
-  #exo .exo-q {
-    grid-template-columns: 1.4rem minmax(0, 1fr) auto;
-    gap: 0.2rem 0.45rem;
-    padding: 0.44rem 0 0.44rem 1.55rem;
-  }
-
-  #exo .exo-qs.solo .exo-q.is-direct {
-    grid-template-columns: 1.55rem minmax(0, 1fr) auto;
-  }
-
-  #exo .exo-qs.solo .exo-q.is-direct.no-actions {
-    grid-template-columns: 1.55rem minmax(0, 1fr);
-  }
-
-  #exo .exo-hint,
-  #exo .exo-q-head .exo-hint,
-  #exo .exo-qs.solo .exo-hint {
-    margin-left: 0;
-  }
-
-  #exo .exo-hint {
-    padding: 0.75rem 0.88rem;
-    font-size: 0.93rem;
-    line-height: 1.58;
-  }
-
-  /* Pieds de page Exercice & Quiz */
-  #exo .exo-foot {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-    padding-top: 1rem;
-  }
-  #exo .exo-foot-acts {
-    width: 100%;
-    margin-inline-start: 0;
-    justify-content: flex-end;
-  }
-  #exo .exo-val,
-  #exo .exo-pass {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 44px;
-    height: 44px;
-    padding: 0 0.65rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.055em;
-    white-space: nowrap;
-  }
-
-  #exo .exo-lnk {
-    padding: 0.5rem 0.4rem;
-    font-size: 0.86rem;
-  }
-
-}
-
-@media (max-width: 480px) {
-
-  #exo .exo-stamp {
-    font-size: 0.72rem;
-    padding: 0.22rem 0.58rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html:has(body:is([data-v="exo"], [data-v="exo-list"])) {
-    scroll-behavior: auto;
-  }
-
-}
-
-/* ============================================================================
-   7b. QUIZ — Toile atmosphérique cohérente Mathix (palettes, clair & sombre)
-   ============================================================================ */
-
-@media (max-width: 640px) {
-
-  #exo .exo-sheets {
-    padding-inline: max(0.55rem, env(safe-area-inset-left, 0px)) max(0.55rem, env(safe-area-inset-right, 0px));
-  }
-
-  #exo .exo-sheet {
-    padding: 1.15rem 0.95rem 1.2rem;
-    border-radius: 10px;
-  }
-
-  #exo .exo-q,
-  #exo .exo-part,
-  #exo .exo-stmt {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  #exo .exo-ib {
-    min-height: 38px;
-  }
-}
-
-@media (max-width: 960px) {
-  #exo .katex-display,
-  #exo .math-display-shell {
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    padding-block: 2px;
-    scrollbar-width: thin;
-  }
-
-  #exo .katex-display > .katex {
-    max-width: none;
-  }
-}
-
-/* ============================================================================
-   8. IMPRESSION A4 PROPRE (compatible avec print.js & base.css)
-   ============================================================================ */
-@media print {
-  body:is([data-v="exo"], [data-v="exo-list"]) {
-    background: #ffffff !important;
-    background-image: none !important;
-    color: #0f172a !important;
-  }
-
-  body:is([data-v="exo"], [data-v="exo-list"])::before,
-#exo .top,
-#exo-menu,
-#exo .exo-foot,
-#exo .exo-idx,
-#exo .exo-q-actions:not(:has(.exo-q-pts)),
-#exo .exo-done-chip {
-    display: none !important;
-  }
-
-  #exo.page-main--exo {
-    padding: 0 !important;
-    min-height: 0 !important;
-  }
-
-  #exo .exo-sheet {
-    max-width: 100% !important;
-    width: 100% !important;
-    margin: 0 0 18px !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    background-image: none !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    break-after: page;
-  }
-
-  #exo .exo-sheet:last-of-type {
-    margin-bottom: 0 !important;
-    break-after: auto;
-  }
-
-  #exo .exo-title-badge {
-    box-shadow: none !important;
-    border-color: #334155 !important;
-  }
-
-  #exo .exo-badge-label {
-    background: #334155 !important;
-    color: #ffffff !important;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  #exo .exo-badge-num {
-    background: #ffffff !important;
-    color: #1e293b !important;
-    border-inline-start-color: #334155 !important;
-  }
-
-  #exo .exo-stmt,
-  #exo .exo-part-lead,
-  #exo .exo-text-node {
-    padding: 4px 0 !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    font-size: 11pt !important;
-    line-height: 1.55 !important;
-    color: #0f172a !important;
-    max-width: 100% !important;
-  }
-
-  #exo .exo-pre,
-  #exo .exo-qt {
-    font-size: 11pt !important;
-    line-height: 1.55 !important;
-    color: #0f172a !important;
-    max-width: 100% !important;
-  }
-
-  #exo .exo-part.is-q {
-    padding-top: 0.45rem !important;
-  }
-
-  #exo .exo-part.is-q + .exo-part.is-q {
-    margin-top: 0.55rem !important;
-  }
-
-  #exo .exo-q {
-    grid-template-columns: 1.55rem minmax(0, 1fr) !important;
-    padding: 0.35rem 0 0.35rem 1.8rem !important;
-    break-inside: avoid;
-  }
-
-  #exo .exo-part.is-headless > .exo-qs > .exo-q {
-    padding-left: 0 !important;
-  }
-
-  #exo .exo-qs.solo .exo-q.is-direct {
-    grid-template-columns: 1.8rem minmax(0, 1fr) !important;
-    padding-left: 0 !important;
-  }
-
-  #exo .exo-q::before {
-    content: counter(s, lower-alpha) ".";
-    color: #1e40af !important;
-    background: none !important;
-    border: 0 !important;
-  }
-
-  #exo .exo-hint:not([hidden]) {
-    margin: 6px 0 4px 1.6rem !important;
-    padding: 7px 11px !important;
-    border: 1px solid #f59e0b !important;
-    border-radius: 4px !important;
-    background: #fffbeb !important;
-    box-shadow: none !important;
-    color: #0f172a !important;
-    font-size: 10pt !important;
-    break-inside: avoid;
-  }
-
-  #exo .exo-qs.solo .exo-hint:not([hidden]) {
-    margin-left: 1.6rem !important;
-  }
-
-  #exo .exo-hint:not([hidden])::before {
-    content: "Indice : ";
-    font-weight: 700;
-    color: #b45309;
-  }
-
-  /* Filtrage selon le mode d'impression (print.js) */
-  body[data-print-ex-mode="statement"] #exo .exo-hint {
-    display: none !important;
-  }
-
-}
-
-/* ============================================================================
-   SYSTÈME VISUEL UNIFIÉ DE LA FEUILLE (écran) — sobre, académique, minimaliste
-   Une seule famille de badges (bord fin, rayon 6 px, fond transparent),
-   un seul accent (celui de la palette), des actions alignées sur une même ligne
-   de base. L'impression garde ses propres règles (section 6).
-   ============================================================================ */
-@media screen {
-  #exo {
-    --exo-badge-r: 6px;
-    --exo-badge-h: 24px;
-    --exo-badge-bd: light-dark(color-mix(in oklab, var(--sy-line) 92%, var(--sy-ink) 8%), var(--sy-line));
-  }
-
-  /* Badge « Exercice | 01 » : plat, bord fin, libellé en petites capitales. */
-  #exo .exo-title-badge {
-    height: var(--exo-badge-h);
-    border: 1px solid var(--exo-badge-bd);
-    border-radius: var(--exo-badge-r);
-    background: transparent;
-    box-shadow: none;
-  }
-  #exo .exo-badge-label {
-    padding: 0 0.6rem;
-    background: transparent;
-    color: var(--sy-ink-2);
-    font: 600 0.64rem/1 var(--f-text);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  #exo .exo-badge-num {
-    min-width: 1.9rem;
-    padding: 0 0.5rem;
-    border-inline-start: 1px solid var(--exo-badge-bd);
-    background: transparent;
-    color: var(--sy-ink);
-    font: 600 0.74rem/1 var(--mono);
-  }
-
-  /* Points de l'exercice et « Partie I » : même famille que le badge. */
-  #exo .exo-pts-tag,
-  #exo .exo-part-pill {
-    height: var(--exo-badge-h);
-    padding: 0 0.6rem;
-    border: 1px solid var(--exo-badge-bd);
-    border-radius: var(--exo-badge-r);
-    background: transparent;
-    color: var(--sy-ink-2);
-    font: 600 0.66rem/1 var(--mono);
-    letter-spacing: 0.06em;
-  }
-  #exo .exo-part-pill {
-    color: var(--sy-ink);
-    font-family: var(--f-text);
-    letter-spacing: 0.12em;
-  }
-  /* Mode thème : la partie du problème qui porte le thème choisi. */
-  #exo .exo-part-node.is-theme-focus .exo-part-pill {
-    border-color: color-mix(in srgb, var(--sy-blue) 45%, var(--exo-badge-bd));
-    color: var(--sy-blue);
-  }
-  #exo .exo-part-theme {
-    font: 500 0.72rem/1 var(--f-text);
-    color: var(--sy-blue);
-    white-space: nowrap;
-  }
-  #exo .exo-part-node.is-theme-focus {
-    scroll-margin-top: 72px;
-  }
-
-  /* Sous-questions a., b., c. : accent de la palette (plus de bleu codé en dur). */
-  #exo .exo-q::before {
-    color: var(--sy-blue);
-    font-weight: 600;
-  }
-
-  /* Actions : barème (20 px) · indice « ? » (26 px). */
-  #exo .exo-q-actions {
-    gap: 0.35rem;
-  }
-
-  #exo .exo-q-pts {
-    border-color: var(--exo-badge-bd);
-    border-radius: var(--exo-badge-r);
-  }
-  #exo .exo-idx {
-    background: transparent;
-    border-color: var(--exo-badge-bd);
-    color: var(--sy-ink-2);
-  }
-
-  #exo :is(.exo-idx, .exo-val, .exo-pass):focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--sy-blue) 60%, transparent);
-    outline-offset: 2px;
-  }
-
-  /* Pied de feuille : accent de la palette, casse normale. */
-  #exo .exo-val {
-    border-radius: 10px;
-    background: var(--sy-blue);
-    color: var(--sy-on);
-    font: 600 0.88rem/1.1 var(--f-text);
-    letter-spacing: 0;
-    text-transform: none;
-    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--sy-blue) 60%, transparent);
-  }
-  #exo .exo-val:hover {
-    background: color-mix(in oklab, var(--sy-blue) 88%, var(--sy-ink));
-    box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--sy-blue) 65%, transparent);
-  }
-  #exo .exo-val[aria-pressed="true"] {
-    background: var(--sy-green);
-    color: #ffffff;
-  }
-  #exo .exo-pass {
-    border-radius: 10px;
-    border-color: var(--exo-badge-bd);
-    background: transparent;
-    font: 600 0.88rem/1.1 var(--f-text);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-}
-
-/* Taille du texte : échelle de toute la feuille (texte, formules, espacements). */
-#exo .exo-sheets {
-  zoom: var(--exo-zoom, 1);
-}
-/* Barème masqué depuis le menu. */
-#exo[data-pts="off"] :is(.exo-q-pts, .exo-pts-tag) {
-  display: none;
-}
-@media print {
-  #exo .exo-sheets { zoom: 1; }
-}
-
-/* ============================================================================
-   COMPOSITION « LaTeX » DE LA FEUILLE (écran) — v10
-   Principes repris de TeX et de la typographie du livre :
-   · un seul corps et un seul interlignage pour toute la voix du sujet ;
-   · une justesse de mesure (~70 à 80 signes par ligne) ;
-   · des listes « enumerate » : étiquettes alignées à droite dans une boîte
-     fixe, séparation constante (labelsep), retrait identique à tous niveaux ;
-   · des espacements verticaux tirés d'une même échelle (itemsep, parsep,
-     sectionsep, display skip), sans filet entre les questions ;
-   · une marge droite (barème, indice) façon \marginpar, hors du bloc de texte,
-     pour que tous les textes finissent sur la même verticale ;
-   · formules à la même hauteur d'x que le texte (Newsreader 0,475 / KaTeX 0,45) ;
-   · justification, césure française, lignes équilibrées (text-wrap: pretty).
-   Préfixe #exo#exo : prime sur les couches antérieures, écran seulement.
-   ============================================================================ */
-@media screen {
-  #exo#exo {
-    --exo-max: 50rem;
-  }
-  #exo#exo .exo-sheet {
-    --tx-fs: 1.0625rem;
-    --tx-lh: 1.62;
-    --tx-ink: light-dark(#1a2130, var(--sy-ink));
-    --tx-ink-2: light-dark(#5a6475, var(--sy-ink-2));
-    --tx-rule: light-dark(rgba(15, 23, 42, 0.12), rgba(255, 255, 255, 0.12));
-    --lbl: 2em;          /* boîte d'étiquette « 10. » */
-    --sep: 0.5em;        /* labelsep */
-    --sub: 1.3em;        /* boîte d'étiquette « a. » */
-    --marge-w: 4.6rem;   /* colonne marginale : barème + indice */
-    --marge-gap: 0.9rem;
-    --isep: 0.8em;       /* entre deux questions */
-    --ssep: 0.32em;      /* entre deux sous-questions */
-    --psep: 1.75em;      /* avant une partie */
-    --dskip: 0.62em;     /* au-dessus / au-dessous d'une formule centrée */
-    --math-scale: 1.1;   /* 0,96 × 1,1 ≈ 1,056 em : hauteur d'x des maths = celle du texte */
-    max-width: min(100%, var(--exo-max));
-    padding: clamp(1.6rem, 5.2cqi, 2.9rem) clamp(1.15rem, 5.6cqi, 3.1rem) clamp(1.4rem, 4cqi, 2.3rem);
-    font-size: var(--tx-fs);
-    color: var(--tx-ink);
-  }
-  #exo#exo[data-pts="off"] .exo-sheet,
-  #exo#exo .exo-sheet:not(:has(.exo-q-pts)) {
-    --marge-w: 1.75rem;
-  }
-  #exo#exo[data-paper="plain"] .exo-sheet {
-    --sy-sheet: light-dark(#fffefb, var(--surface));
-  }
-
-  /* — Voix unique du sujet — */
-  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt) {
-    font: 400 1em/var(--tx-lh) var(--f-serif);
-    font-optical-sizing: auto;
-    font-kerning: normal;
-    font-variant-ligatures: common-ligatures;
-    font-variant-numeric: lining-nums;
-    letter-spacing: 0;
-    color: var(--tx-ink);
-    /* Fer à gauche équilibré : la justification gloutonne du navigateur (≠ Knuth-Plass)
-       ouvre des lézardes autour des formules insécables. */
-    text-align: start;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-    hyphenate-limit-chars: 8 4 4;
-    text-wrap: pretty;
-    overflow-wrap: break-word;
-  }
-  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt, .exo-hint) .math-renderer {
-    font: inherit;
-    line-height: inherit;
-    color: inherit;
-  }
-  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt) .math-renderer p {
-    margin: 0 0 0.5em;
-  }
-  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node, .exo-pre, .exo-qt) .math-renderer p:last-child {
-    margin-bottom: 0;
-  }
-  #exo#exo .exo-sheet .math-renderer .math-display-node .katex-display {
-    margin: var(--dskip) auto;
-    padding: 0.1em 0;
-  }
-  #exo#exo .exo-sheet .math-display-shell:first-child .katex-display { margin-top: 0.3em; }
-  #exo#exo .exo-sheet .math-display-shell:last-child .katex-display { margin-bottom: 0.15em; }
-
-  /* Les blocs de texte pleine largeur s'arrêtent sur la même verticale que les questions. */
-  #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node) {
-    margin-inline-end: calc(var(--marge-w) + var(--marge-gap));
-  }
-
-  /* — En-tête et chapeau — */
-  #exo#exo .exo-sheet-head { margin: 0 0 1.35em; }
-  #exo#exo .exo-sheet .exo-stmt {
-    margin-top: 0;
-    margin-bottom: 1.1em;
-    padding: 0;
-  }
-
-  /* — Parties : intertitre façon \subsection*, sans cartouche — */
-  #exo#exo .exo-parts { margin: 0; }
-  #exo#exo .exo-part-node {
-    margin: var(--psep) 0 0;
-    padding: 0;
-  }
-  #exo#exo .exo-part-node:first-child { margin-top: 0.2em; }
-  #exo#exo .exo-part-divider {
-    display: flex;
-    align-items: baseline;
-    gap: 0.7em;
-    margin: 0 calc(var(--marge-w) + var(--marge-gap)) 0.5em 0;
-  }
-  #exo#exo .exo-part-divider::after {
-    content: "";
-    flex: 1;
-    align-self: center;
-    height: 0;
-    border-top: 0.5px solid var(--tx-rule);
-    background: none;
-  }
-  #exo#exo .exo-part-pill {
-    display: inline;
-    height: auto;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    color: var(--tx-ink);
-    font: 600 1.02em/1.3 var(--f-serif);
-    letter-spacing: 0.01em;
-    text-transform: none;
-  }
-  #exo#exo .exo-part-node.is-theme-focus .exo-part-pill { color: var(--sy-blue); }
-  #exo#exo .exo-part-theme { font-size: 0.74rem; }
-  #exo#exo .exo-part-lead {
-    padding: 0;
-    margin-top: 0;
-  }
-  #exo#exo .exo-text-node {
-    margin-top: 0.55em;
-    margin-bottom: 0.55em;
-    padding: 0;
-  }
-
-  /* — Listes « enumerate » — */
-  #exo#exo .exo-part.is-q {
-    margin: var(--isep) 0 0;
-    padding: 0;
-    border: 0;
-  }
-  #exo#exo .exo-part-node + .exo-part.is-q { margin-top: 0.7em; }
-  #exo#exo :is(.exo-parts, .exo-part-node) > .exo-part.is-q:first-child { margin-top: 0; }
-
-  /* Colonnes partagées : [étiquette][texte][marge]. */
-  #exo#exo .exo-sheet :is(.exo-q-head, .exo-qs.solo > .exo-q.is-direct) {
-    display: grid;
-    grid-template-columns: var(--lbl) minmax(0, 1fr) var(--marge-w);
-    column-gap: var(--sep);
-    row-gap: 0;
-    align-items: baseline;
-    margin: 0;
-    padding: 0;
-  }
-  #exo#exo .exo-sheet :is(.exo-q-head, .exo-qs.solo > .exo-q.is-direct) > :is(.exo-pre, .exo-qt) {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  #exo#exo .exo-sheet :is(.exo-q-head, .exo-q) > .exo-q-actions {
-    grid-column: -2;
-    grid-row: 1;
-    margin-inline-start: var(--marge-gap);
-  }
-
-  /* Étiquettes : même famille que le texte, alignées à droite (comme \item). */
-  #exo#exo .exo-sheet .exo-q-num {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: end;
-    padding: 0;
-    font: 600 1em/var(--tx-lh) var(--f-serif);
-    font-variant-numeric: lining-nums tabular-nums;
-    color: var(--tx-ink);
-  }
-
-  /* Sous-questions d'une question titrée : [ ][a.][texte][marge]. */
-  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q {
-    display: grid;
-    /* « a. » commence sous le texte de la question parente (enumerate imbriqué). */
-    grid-template-columns: calc(var(--lbl) + var(--sep)) var(--sub) minmax(0, 1fr) var(--marge-w);
-    column-gap: 0;
-    align-items: baseline;
-    margin: var(--ssep) 0 0;
-    padding: 0;
-  }
-  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q::before { grid-column: 2; }
-  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q > .exo-qt { grid-column: 3; grid-row: 1; margin-inline-start: var(--sep); }
-
-  /* Question sans intitulé : « 1. » ouvre la première sous-question. */
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless {
-    display: grid;
-    grid-template-columns: var(--lbl) minmax(0, 1fr);
-    column-gap: 0;
-    align-items: baseline;
-  }
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-q-num { padding: 0; line-height: var(--tx-lh); }
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs { grid-column: 2; grid-row: 1; }
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q {
-    display: grid;
-    grid-template-columns: calc(var(--sub) + var(--sep)) minmax(0, 1fr) var(--marge-w);
-    column-gap: 0;
-    align-items: baseline;
-    margin: var(--ssep) 0 0;
-    padding: 0;
-  }
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q:first-child { margin-top: 0; }
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q::before { grid-column: 1; padding-inline-start: var(--sep); }
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q > .exo-qt { grid-column: 2; grid-row: 1; margin-inline-start: var(--sep); }
-
-  #exo#exo .exo-sheet .exo-q::before {
-    grid-row: 1;
-    padding: 0;
-    font: 500 1em/var(--tx-lh) var(--f-serif);
-    font-style: normal;
-    color: var(--tx-ink-2);
-    text-align: start;
-  }
-  #exo#exo .exo-sheet .exo-q-head + .exo-qs { margin-top: 0; }
-
-  /* — Marge : barème et indice, discrets — */
-  #exo#exo .exo-sheet .exo-q-actions {
-    display: inline-flex;
-    align-items: baseline;
-    justify-content: flex-end;
-    justify-self: end;
-    gap: 0.45rem;
-    padding: 0;
-    white-space: nowrap;
-  }
-  #exo#exo .exo-sheet .exo-q-pts {
-    height: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: italic 400 0.82em/1 var(--f-serif);
-    font-variant-numeric: lining-nums;
-    letter-spacing: 0;
-    color: var(--tx-ink-2);
-  }
-  #exo#exo .exo-sheet .exo-idx {
-    width: 1.3rem;
-    height: 1.3rem;
-    min-width: 0;
-    min-height: 0;
-    align-self: center;
-    border: 1px solid var(--tx-rule);
-    border-radius: 50%;
-    background: transparent;
-    color: var(--tx-ink-2);
-    font: 600 0.68rem/1 var(--f-text);
-    opacity: 0.72;
-    transition: opacity 140ms ease, color 140ms ease, border-color 140ms ease, background-color 140ms ease;
-  }
-  #exo#exo .exo-sheet .exo-idx::after { inset: -0.7rem; }
-  #exo#exo .exo-sheet :is(.exo-q, .exo-q-head):hover .exo-idx,
-  #exo#exo .exo-sheet .exo-idx:focus-visible { opacity: 1; }
-  #exo#exo .exo-sheet .exo-idx:hover {
-    color: var(--sy-blue);
-    border-color: color-mix(in srgb, var(--sy-blue) 45%, var(--tx-rule));
-  }
-  #exo#exo .exo-sheet .exo-idx[aria-expanded="true"] {
-    opacity: 1;
-    color: var(--sy-blue);
-    border-color: color-mix(in srgb, var(--sy-blue) 50%, transparent);
-    background: color-mix(in srgb, var(--sy-blue) 8%, transparent);
-  }
-
-  /* — Indice : dans la colonne de texte, sous la question — */
-  #exo#exo .exo-sheet .exo-hint {
-    grid-row: 2;
-    margin: 0.4em 0 0.15em;
-    padding: 0.55em 0.8em 0.6em;
-    border: 1px solid color-mix(in srgb, var(--sy-blue) 14%, var(--tx-rule));
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--sy-blue) 3%, transparent);
-    font: 400 0.94em/1.58 var(--f-serif);
-    color: light-dark(#3b4556, var(--sy-ink-2));
-    text-align: start;
-    hyphens: auto;
-  }
-  #exo#exo .exo-sheet :is(.exo-q-head, .exo-qs.solo > .exo-q.is-direct) > .exo-hint { grid-column: 2; }
-  #exo#exo .exo-sheet .exo-part.is-q:not(.is-headless) > .exo-qs:not(.solo) > .exo-q > .exo-hint { grid-column: 3; margin-inline-start: var(--sep); }
-  #exo#exo .exo-sheet .exo-part.is-q.is-headless > .exo-qs > .exo-q > .exo-hint { grid-column: 2; margin-inline-start: var(--sep); }
-  #exo#exo .exo-sheet .exo-hint::before {
-    margin-bottom: 0.2em;
-    font: 600 0.6rem/1.2 var(--f-text);
-    letter-spacing: 0.1em;
-    color: color-mix(in srgb, var(--sy-blue) 80%, var(--tx-ink-2));
-  }
-
-  /* — Formules en ligne : légère respiration autour des fractions — */
-  #exo#exo .exo-sheet .math-inline-rendered .katex .mfrac { vertical-align: -0.02em; }
-
-  /* — Tablette — */
-  @container exo-sheet (max-width: 720px) {
-    #exo#exo:not([data-pts="off"]) .exo-sheet:has(.exo-q-pts) > * {
-      --marge-w: 4rem;
-      --marge-gap: 0.7rem;
-    }
-  }
-
-  /* — Mobile : corps 16 px, fer à gauche (pas de lézardes), marge réduite à l'indice — */
-  @container exo-sheet (max-width: 540px) {
-    #exo#exo .exo-sheet > * {
-      --tx-lh: 1.58;
-      --lbl: 1.5em;
-      --sep: 0.38em;
-      --sub: 1.2em;
-      --marge-w: 1.4rem;
-      --marge-gap: 0.35rem;
-      --isep: 0.72em;
-      --psep: 1.5em;
-    }
-    #exo#exo .exo-sheet :is(.exo-stmt, .exo-part-lead, .exo-text-node) { margin-inline-end: 0; }
-    #exo#exo .exo-part-divider { margin-inline-end: 0; }
-    /* Le barème passe sous l'indice, en petit, pour libérer la ligne. */
-    #exo#exo .exo-sheet .exo-q-actions {
-      flex-direction: column-reverse;
-      align-items: flex-end;
-      gap: 0.15rem;
-    }
-    #exo#exo .exo-sheet .exo-q-pts { font-size: 0.7em; }
-    #exo#exo .exo-sheet .exo-idx { width: 1.4rem; height: 1.4rem; opacity: 0.85; }
-    #exo#exo .exo-sheet .exo-hint { margin-inline-end: calc(-1 * (var(--marge-w))); }
-  }
-}
-@media screen and (max-width: 540px) {
-  #exo#exo .exo-sheet {
-    font-size: 1rem;
-    padding-inline: 1rem;
-  }
-  #exo#exo .exo-sheets { padding-inline: 0.45rem; }
-}
-
-/* Barème : dans la marge sur grand écran, à la suite du texte sur petit écran. */
-#exo .exo-q-pts--inline { display: none; }
-@media screen {
-  @container exo-sheet (max-width: 540px) {
-    #exo#exo .exo-sheet .exo-q-actions > .exo-q-pts { display: none; }
-    #exo#exo .exo-sheet .exo-q-pts--inline {
-      display: inline;
-      margin-inline-start: 0.45em;
-      font: italic 400 0.8em/1 var(--f-serif);
-      color: var(--tx-ink-2);
-      white-space: nowrap;
-    }
-    #exo#exo .exo-sheet .exo-qt > .math-renderer:has(+ .exo-q-pts--inline) { display: inline; }
-    #exo#exo .exo-sheet .exo-q-pts--inline::before { content: "("; }
-    #exo#exo .exo-sheet .exo-q-pts--inline::after { content: ")"; }
-  }
-}
-#exo[data-pts="off"] .exo-q-pts--inline { display: none !important; }
-
-/* ── En-tête de feuille v11 : hiérarchie proportionnelle ─────────────────────
-   Exercice (badge, 28 px) > Partie (petites capitales) > texte.
-   Difficulté alignée à droite, sans bouton d'impression (il est dans le menu). */
-@media screen {
-  #exo { --exo-badge-h: 28px; }
-  #exo#exo .exo-sheet-head {
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-  #exo#exo .exo-sheet-head__l { min-width: 0; }
-  #exo#exo .exo-sheet-head__r {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    margin-inline-start: auto;
-  }
-  #exo#exo .exo-sheet-head__r:empty { display: none; }
-  #exo#exo .exo-title-badge { border-radius: 7px; }
-  #exo#exo .exo-sheet-head .exo-badge-label {
-    padding: 0 0.72rem;
-    font-size: 0.74rem;
-    letter-spacing: 0.13em;
-  }
-  #exo#exo .exo-sheet-head .exo-badge-num {
-    min-width: 2.3rem;
-    padding: 0 0.6rem;
-    font-size: 0.9rem;
-    font-weight: 650;
-  }
-  #exo#exo .exo-sheet-head .exo-pts-tag { font-size: 0.7rem; }
-
-  /* « Partie I » : cartouche au trait pointillé, sans fond, voix serif de la
-     feuille en capitales espacées. Échelle 1,25 : badge Exercice 28 px
-     → cartouche 22 px ; capitales 0,74 em, interlettrage 0,11 em. */
-  #exo#exo .exo-sheet {
-    --part-h: 22px;
-    --part-bd: light-dark(color-mix(in oklab, var(--tx-ink, var(--sy-ink)) 38%, transparent),
-                          color-mix(in oklab, var(--tx-ink, var(--sy-ink)) 42%, transparent));
-    --part-ink: var(--tx-ink-2, var(--sy-ink-2));
-  }
-  #exo#exo .exo-part-divider {
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    margin-block: 0 0.7em;
-  }
-  #exo#exo .exo-part-divider::after { content: none; display: none; }
-  #exo#exo .exo-part-pill {
-    display: inline-flex;
-    align-items: center;
-    box-sizing: border-box;
-    height: var(--part-h);
-    padding: 0 0.75em;
-    border: 1px dashed var(--part-bd);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--part-ink);
-    font: 600 0.74em/1 var(--f-serif);
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-    font-variant-numeric: lining-nums;
-    white-space: nowrap;
-  }
-  /* Mode thème : la partie ciblée prend l'accent, toujours au trait. */
-  #exo#exo .exo-part-node.is-theme-focus .exo-part-pill {
-    --part-bd: color-mix(in srgb, var(--sy-blue) 60%, transparent);
-    color: var(--sy-blue);
-  }
-  #exo#exo .exo-part-theme { color: var(--sy-blue); }
-
-  @container exo-sheet (max-width: 540px) {
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-badge-label { font-size: 0.68rem; padding: 0 0.6rem; }
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-badge-num { font-size: 0.84rem; min-width: 2.05rem; }
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-star { inline-size: 0.88rem; block-size: 0.88rem; }
-  }
-}
-
-/* ── Barre supérieure v13 : navigation centrée ───────────────────────────────
-   Grille 1fr | auto | 1fr : le sélecteur ‹ n/N › est centré sur la page quelle
-   que soit la longueur du titre ; retour + titre à gauche, actions à droite.
-   Le sélecteur reprend la grammaire des badges (bord fin, rayon 10 px,
-   hauteur 34 px = celle des boutons .ib) : un seul langage visuel. */
-#exo .top {
+  z-index: 25;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 10px;
+  gap: 12px;
+  width: 100%;
+  max-width: min(calc(100% - 2 * var(--cadre, 0px)), 1080px);
+  height: 62px;
+  min-height: 62px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 32px);
+  background: color-mix(in oklab, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  font: 500 14px/1 var(--sans);
+  color: var(--muted);
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
+
+#exo .top.is-scrolled {
+  background: var(--bg);
+  border-bottom-color: var(--line);
+}
+
+#exo .top:not(:has(.exo-rail)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#exo .top:not(:has(.exo-rail)) > .cnt {
+  grid-column: 2;
+}
+
 #exo .exo-top-l {
   grid-column: 1;
+  justify-self: start;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
-}
-#exo .top > .cnt { grid-column: 3; justify-self: end; min-width: 0; }
-
-@media (max-width: 639px) {
-  #exo .top { column-gap: 6px; }
-  #exo .exo-top-l { gap: 4px; }
+  max-width: 100%;
 }
 
-/* Navigation unique par la barre du haut (‹ n/N ›) : pas de « Passer » en pied
-   de feuille, ni de titre de série (déjà connu) à côté du bouton retour.
-   Les épreuves d'examen (h1 masqué en tête de <main>) gardent leur titre. */
-#exo#exo .exo-foot-acts .exo-pass { display: none; }
-#exo:not(:has(> h1.sr-only)) .exo-top-l .top-meta { display: none; }
+#exo .top .ib {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-recessed);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
 
-/* ── Pied de feuille v16 : actions resserrées, ton académique ────────────────
-   Valider = bouton plein à l'encre de la feuille (pas d'aplat de couleur vive),
-   32 px de haut comme les cartouches ; Suivant = lien typographique avec flèche.
-   Une fois validé : trait vert, sans aplat. */
-@media screen {
-  /* Pied sans filet séparateur : l'espace suffit à le détacher des questions. */
-  #exo#exo .exo-foot {
-    gap: 0.4rem 0.75rem;
-    margin-top: 1.1em;
-    padding-top: 0.2rem;
-    border-top: 0;
-  }
-  /* Bas de feuille resserré autour du pied. */
-  #exo#exo .exo-sheet { padding-bottom: 0.95rem; }
-  #exo#exo .exo-foot-status {
-    font: 400 0.76rem/1.4 var(--f-text);
-    color: var(--tx-ink-2, var(--sy-ink-2));
-  }
-  #exo#exo .exo-foot-acts { gap: 0.35rem; }
+#exo .top .ib:active {
+  transform: scale(0.95);
+}
 
-  #exo#exo .exo-val,
-  #exo#exo .exo-pass {
-    flex: none;
-    box-sizing: border-box;
-    min-width: 0;
-    height: 28px;
-    min-height: 28px;
-    letter-spacing: 0.01em;
-    text-transform: none;
-    white-space: nowrap;
-  }
-  #exo#exo .exo-val {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0 0.7rem;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: light-dark(#243047, #e7eaf2);
-    color: light-dark(#fbfaf6, #161b2c);
-    font: 600 0.76rem/1 var(--f-text);
-    box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.6));
-    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-  }
-  #exo#exo .exo-val:hover { background: light-dark(#33415f, #ffffff); box-shadow: none; }
-  #exo#exo .exo-val:active { transform: translateY(0.5px); }
-  #exo#exo .exo-val[aria-pressed="true"] {
-    border-color: color-mix(in srgb, var(--sy-green) 55%, transparent);
-    background: color-mix(in srgb, var(--sy-green) 7%, transparent);
-    color: var(--sy-green);
-    box-shadow: none;
-  }
-  #exo#exo .exo-val .mx-ico { width: 12px; height: 12px; }
-
-  #exo#exo .exo-pass {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0 0.6rem;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: var(--tx-ink-2, var(--sy-ink-2));
-    font: 500 0.82rem/1 var(--f-text);
-    text-decoration: none;
-    box-shadow: none;
-    transition: color 150ms ease, background-color 150ms ease;
-  }
-  #exo#exo .exo-pass::after {
-    content: "→";
-    font-family: var(--f-serif);
-    transition: transform 180ms var(--ease-spring, ease);
-  }
-  :root[dir="rtl"] #exo#exo .exo-pass::after { content: "←"; }
-  #exo#exo .exo-pass:hover {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
+@media (hover: hover) {
+  #exo .top .ib:hover {
+    background: var(--accent-soft);
     color: var(--accent);
   }
-  #exo#exo .exo-pass:hover::after { transform: translateX(2px); }
-  :root[dir="rtl"] #exo#exo .exo-pass:hover::after { transform: translateX(-2px); }
-
-  @media (max-width: 639px) {
-    #exo#exo .exo-foot { flex-direction: row; align-items: center; }
-    #exo#exo .exo-foot-status { flex: 1 1 0; min-width: 0; font-size: 0.72rem; }
-    #exo#exo .exo-foot-acts { width: auto; margin-inline-start: auto; justify-content: flex-end; }
-    /* Cible tactile de 32 px, compacte, sans élargir le bouton à toute la ligne. */
-    #exo#exo .exo-val,
-    #exo#exo .exo-pass { height: 32px; min-height: 32px; padding: 0 0.75rem; font-size: 0.78rem; letter-spacing: 0.01em; }
-  }
 }
 
-/* ── Sélecteur ‹ n/N › v18 : gravé dans la barre, mouvement calme ────────────
-   Le style (numéro serif, total en petites capitales, jauge 2 px) est conservé ;
-   le sélecteur est « creusé » dans la barre (ombre interne haute + reflet bas),
-   les flèches en sortent en relief au survol.
-   Mouvement : la jauge glisse de la position de l'exercice précédent
-   (--nav-from, fournie par le moteur pour la même série) vers la nouvelle
-   (--nav-p) en 520 ms, courbe de décélération douce ; le numéro monte (suivant)
-   ou descend (précédent) de 5 px en 300 ms. Rien ne bouge à la première
-   ouverture ni si l'utilisateur préfère réduire les animations. */
-@property --nav-p {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 0%;
+#exo .top .top-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 14px/1.3 var(--sans);
+  color: var(--muted);
+  transition: color 180ms ease;
 }
 
-/* ── Pied de feuille v20 : calme, fin, aéré ─────────────────────────────────
-   Texte des boutons inchangé (Plus Jakarta Sans, 0,82 rem) mais allégé : 500
-   pour « Valider », 400 pour « Passer ». Gravure à peine marquée (3,5 % d'encre,
-   ombre interne d'1 px), coins droits, 34 px de haut, marges latérales 1,15 rem
-   et 0,6 rem entre les actions pour laisser respirer. Survol sans saut : seul
-   le ton change. Validé : sans boîte, en vert. */
-@media screen {
-  #exo#exo .exo-foot { padding-top: 1rem; }
-  #exo#exo .exo-foot-acts { gap: 0.6rem; }
-
-  #exo#exo .exo-val {
-    height: 34px;
-    min-height: 34px;
-    padding: 0 1.15rem;
-    gap: 0.45rem;
-    border: 0;
-    border-radius: 0;
-    background: light-dark(
-      color-mix(in srgb, var(--sy-ink) 3.5%, transparent),
-      color-mix(in srgb, #000 18%, transparent)
-    );
-    box-shadow:
-      inset 0 1px 1px light-dark(rgba(15, 23, 42, 0.07), rgba(0, 0, 0, 0.4)),
-      inset 0 -1px 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.04));
-    color: var(--tx-ink, var(--sy-ink));
-    font: 500 0.82rem/1 var(--f-text);
-    letter-spacing: 0.02em;
-    transform: none;
-    transition: background-color 220ms ease, color 220ms ease;
-  }
-  #exo#exo .exo-val:hover {
-    background: light-dark(
-      color-mix(in srgb, var(--accent) 7%, transparent),
-      color-mix(in srgb, var(--accent) 14%, transparent)
-    );
-    box-shadow: inset 0 1px 1px light-dark(rgba(15, 23, 42, 0.05), rgba(0, 0, 0, 0.3));
-    color: var(--accent);
-    transform: none;
-  }
-  #exo#exo .exo-val:active {
-    background: light-dark(
-      color-mix(in srgb, var(--accent) 11%, transparent),
-      color-mix(in srgb, var(--accent) 20%, transparent)
-    );
-  }
-  #exo#exo .exo-val[aria-pressed="true"] {
-    padding: 0 0.7rem;
-    background: transparent;
-    box-shadow: none;
-    color: var(--sy-green);
-  }
-  #exo#exo .exo-val[aria-pressed="true"]:hover {
-    background: color-mix(in srgb, var(--sy-green) 7%, transparent);
-    color: var(--sy-green);
-  }
-  #exo#exo .exo-val .mx-ico { width: 14px; height: 14px; }
-
-  #exo#exo .exo-pass {
-    height: 34px;
-    min-height: 34px;
-    padding: 0 0.7rem;
-    border-radius: 0;
-    color: var(--tx-ink-2, var(--sy-ink-2));
-    font: 400 0.82rem/1 var(--f-text);
-    letter-spacing: 0.02em;
-    transition: background-color 220ms ease, color 220ms ease;
-  }
-  #exo#exo .exo-pass:hover {
-    background: light-dark(rgba(55, 53, 47, 0.05), rgba(255, 255, 255, 0.05));
-    color: var(--tx-ink, var(--sy-ink));
-  }
-
-  #exo#exo :is(.exo-val, .exo-pass):focus-visible {
-    outline: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 639px) {
-    #exo#exo .exo-val,
-    #exo#exo .exo-pass { height: 40px; min-height: 40px; font-size: 0.84rem; }
-  }
+#exo .top.is-scrolled .top-meta {
+  color: var(--ink);
 }
 
-/* ── v21 : validation sous le cadre, titre d'exercice gravé ──────────────────
-   1. Le pied (« Valider l'exercice ») quitte la feuille : il se pose juste sous
-      son cadre, sur le fond de page, aligné sur la même largeur. Le bouton est
-      une boîte claire (papier blanc, filet d'un pixel, ombre portée diffuse),
-      coins droits ; le texte des boutons ne change pas.
-   2. « Exercice 01 » sans boîte : petites capitales espacées en romain
-      (Newsreader) puis un grand numéro romain à la manière d'un titre gravé :
-      encre en dégradé vertical (creux) et reflet d'un pixel sous le trait.
-      Rapport 3 : capitales 0,78 rem → numéro 2,35 rem, alignés sur la ligne de
-      base. Le barème suit en italique, sans cadre. */
-@media screen {
-  #exo#exo .exo-sheets > .exo-foot {
-    --tx-ink: light-dark(#1a2130, var(--sy-ink));
-    --tx-ink-2: light-dark(#5a6475, var(--sy-ink-2));
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: min(100%, var(--exo-max, 920px));
-    margin: 0.8rem auto 0;
-    padding: 0 0.1rem;
-    border: 0;
-  }
-  #exo#exo .exo-sheets > .exo-foot + .exo-sheet { margin-top: 2.25rem; }
-  /* La marge de fin de page passe de la dernière feuille à son pied. */
-  #exo#exo .exo-sheets > .exo-sheet:has(+ .exo-foot) { margin-bottom: 0; }
-  #exo#exo .exo-sheets > .exo-foot:last-child { margin-bottom: 3rem; }
-  #exo#exo .exo-sheet { padding-bottom: clamp(1.35rem, 2.6vw, 1.9rem); }
-  #exo#exo .exo-sheets > .exo-foot .exo-foot-acts { width: auto; margin-inline-start: auto; }
-
-  #exo#exo .exo-sheets > .exo-foot .exo-val {
-    flex: none;
-    height: 38px;
-    min-height: 38px;
-    padding: 0 1.3rem;
-    gap: 0.5rem;
-    border: 1px solid light-dark(rgba(15, 23, 42, 0.1), rgba(255, 255, 255, 0.09));
-    border-radius: 0;
-    background: light-dark(#ffffff, color-mix(in srgb, var(--surface, #1b2033) 90%, #ffffff 10%));
-    box-shadow:
-      inset 0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.06)),
-      0 1px 1px light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.35)),
-      0 8px 18px -10px light-dark(rgba(15, 23, 42, 0.22), rgba(0, 0, 0, 0.7));
-    color: var(--tx-ink);
-    transition: border-color 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
-  }
-  #exo#exo .exo-sheets > .exo-foot .exo-val:hover {
-    border-color: color-mix(in srgb, var(--accent) 38%, transparent);
-    background: light-dark(#ffffff, color-mix(in srgb, var(--surface, #1b2033) 86%, #ffffff 14%));
-    color: light-dark(var(--accent), color-mix(in srgb, var(--accent) 45%, #ffffff));
-    box-shadow:
-      inset 0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.07)),
-      0 1px 1px light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.35)),
-      0 10px 22px -10px color-mix(in srgb, var(--accent) 32%, transparent);
-    transform: translateY(-1px);
-  }
-  #exo#exo .exo-sheets > .exo-foot .exo-val:active {
-    transform: translateY(0);
-    box-shadow: 0 1px 1px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.4));
-  }
-  #exo#exo .exo-sheets > .exo-foot .exo-val[aria-pressed="true"] {
-    padding: 0 0.8rem;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    color: var(--sy-green);
-    transform: none;
-  }
-  #exo#exo .exo-sheets > .exo-foot .exo-val[aria-pressed="true"]:hover {
-    background: color-mix(in srgb, var(--sy-green) 7%, transparent);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #exo#exo .exo-sheets > .exo-foot .exo-val { transition: none; }
-    #exo#exo .exo-sheets > .exo-foot .exo-val:hover { transform: none; }
-  }
-
-  /* Titre d'exercice gravé. */
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-sheet-head__l { align-items: baseline; gap: 0.4rem 1rem; }
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    height: auto;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    overflow: visible;
-    line-height: 1;
-  }
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge .exo-badge-label {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--tx-ink-2, var(--sy-ink-2));
-    font: 500 0.78rem/1 var(--f-serif);
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    text-shadow: 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0.5));
-  }
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge .exo-badge-label.ar-auto { letter-spacing: 0; font-size: 0.92rem; }
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge .exo-badge-num {
-    min-width: 0;
-    padding: 0 0.04em 0.06em;
-    border: 0;
-    background: linear-gradient(
-      180deg,
-      light-dark(#121826, #f4f1e8) 0%,
-      light-dark(#2c3548, #c9c6bd) 58%,
-      light-dark(#4a5468, #9d9a92) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    font: 400 2rem/0.95 var(--f-serif);
-    font-variant-numeric: lining-nums proportional-nums;
-    letter-spacing: 0.015em;
-    filter: drop-shadow(0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(0, 0, 0, 0.55)))
-            drop-shadow(0 -0.5px 0 light-dark(rgba(15, 23, 42, 0.12), rgba(255, 255, 255, 0.06)));
-  }
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-pts-tag {
-    height: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--tx-ink-2, var(--sy-ink-2));
-    font: italic 400 0.95rem/1 var(--f-serif);
-    letter-spacing: 0.01em;
-    text-transform: none;
-  }
-
-  @media (max-width: 639px) {
-    #exo#exo .exo-sheets > .exo-foot { margin-top: 0.7rem; gap: 0.6rem; padding-inline: 0.3rem 0; }
-    #exo#exo .exo-sheets > .exo-foot .exo-foot-status { flex: 1 1 0; min-width: 0; }
-    #exo#exo .exo-sheets > .exo-foot .exo-val { height: 42px; min-height: 42px; padding: 0 1.05rem; }
-    #exo#exo .exo-sheets > .exo-foot + .exo-sheet { margin-top: 1.75rem; }
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge .exo-badge-label { font-size: 0.7rem; letter-spacing: 0.22em; }
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge .exo-badge-num { font-size: 1.66rem; }
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-pts-tag { font-size: 0.86rem; }
-  }
+#exo .top .cnt {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
 }
 
-/* ── v23 : « Exercice 01 » souligné ─────────────────────────────────────────
-   Un trait de 3 px, coins droits, sous toute la largeur du titre, 9 px sous la
-   ligne de base : cyan (navigation) → ciel → menthe, la palette du tableau de
-   bord. Exercice validé : le trait passe entièrement en menthe. Il se trace de
-   gauche à droite à l'ouverture (520 ms), immobile en mouvement réduit. */
-@media screen {
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge {
-    position: relative;
-    padding-bottom: 0.6rem;
-  }
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--pl-cyan) 0%, var(--pl-sky) 55%, var(--pl-mint) 100%);
-    transform-origin: left center;
-    animation: exoTitleRule 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  :root[dir="rtl"] #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge::after {
-    background: linear-gradient(270deg, var(--pl-cyan) 0%, var(--pl-sky) 55%, var(--pl-mint) 100%);
-    transform-origin: right center;
-  }
-  #exo#exo .exo-sheet.done > .exo-sheet-head .exo-title-badge::after { background: var(--pl-mint); }
-  @keyframes exoTitleRule { from { transform: scaleX(0); } }
-  @media (prefers-reduced-motion: reduce) {
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-title-badge::after { animation: none; }
-  }
-}
-
-/* ── v27 : épreuve complète = un seul document ──────────────────────────────
-   Les exercices du sujet sont des sections d'une même feuille (.exam-paper) :
-   le papier, le bord et l'ombre passent au conteneur, les sections sont
-   séparées par un filet. Le titre du sujet (« Examen National 2025 — Session
-   Normale ») est en tête de feuille, centré, en rouge, comme un devoir ;
-   la barre ne porte plus ni titre ni navigation entre exercices.
-   L'auto-évaluation est regroupée en fin de sujet. */
-@media screen {
-  #exo#exo .exam-paper {
-    --sy-sheet: light-dark(#ffffff, var(--surface));
-    --sy-grid: light-dark(rgba(15, 23, 42, 0.042), rgba(255, 255, 255, 0.052));
-    --u: 24px;
-    --exam-red: light-dark(#b42318, #ff8f85);
-    box-sizing: border-box;
-    width: 100%;
-    max-width: min(100%, var(--exo-max, 920px));
-    margin: 0.75rem auto 0;
-    background-color: var(--sy-sheet);
-    background-image:
-      linear-gradient(90deg, var(--sy-grid) 1px, transparent 1px),
-      linear-gradient(var(--sy-grid) 1px, transparent 1px);
-    background-size: var(--u) var(--u);
-    border: 1px solid light-dark(#e5e7eb, var(--sy-line));
-    border-radius: 6px;
-    box-shadow:
-      0 2px 10px light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.35)),
-      0 16px 36px -20px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.55));
-  }
-  #exo#exo[data-paper="plain"] .exam-paper {
-    --sy-sheet: light-dark(#fffefb, var(--surface));
-    background-image: none;
-  }
-  #exo#exo .exam-paper > .exo-sheet {
-    max-width: none;
-    margin: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  /* Filet entre deux exercices, en retrait des bords de la feuille. */
-  #exo#exo .exam-paper > .exo-sheet + .exo-sheet::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    inset-inline: clamp(1.15rem, 6%, 3.1rem);
-    border-top: 1px solid var(--tx-rule);
-    pointer-events: none;
-  }
-
-  /* — Titre du sujet — */
-  #exo#exo .exam-doc-head {
-    padding: clamp(1.7rem, 4.2vw, 2.7rem) clamp(1rem, 5vw, 3rem) 0;
-    text-align: center;
-  }
-  #exo#exo .exam-doc-title {
-    margin: 0;
-    color: var(--exam-red);
-    font: 600 clamp(1.22rem, 1.02rem + 0.9vw, 1.58rem)/1.22 var(--f-serif);
-    font-kerning: normal;
-    font-variant-numeric: lining-nums proportional-nums;
-    font-feature-settings: "kern", "liga";
-    letter-spacing: 0.012em;
-    text-wrap: balance;
-    text-rendering: optimizeLegibility;
-  }
-  /* Sous-titre : « Session » en petites capitales discrètes, le nom de la
-     session en couleur (Normale en bleu, Rattrapage à l'encre). Aucun filet :
-     l'air entre l'en-tête et le premier exercice suffit à les séparer. */
-  #exo#exo .exam-doc-sess {
-    margin: 0.5rem 0 0;
-    color: var(--tx-ink-2, var(--sy-ink-2));
-    font: 500 0.78rem/1.3 var(--f-text);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  #exo#exo .exam-doc-sess__w {
-    margin-inline-start: 0.2em;
-    font: italic 600 1.05rem/1 var(--f-serif);
-    letter-spacing: 0.01em;
-    text-transform: none;
-  }
-  #exo#exo .exam-doc-sess[data-sess="normale"] .exam-doc-sess__w { color: light-dark(#1d4ed8, #7cb4ff); }
-  #exo#exo .exam-doc-sess[data-sess="rattrapage"] .exam-doc-sess__w { color: light-dark(#0b0f19, #f4f1e8); }
-  #exo#exo .exam-doc-title:focus { outline: none; }
-  #exo#exo .exam-paper > .exam-doc-head + .exo-sheet { padding-top: clamp(1.5rem, 3.4vw, 2.2rem); }
-
-  @media (max-width: 639px) {
-    #exo#exo .exam-paper { margin-top: 0.5rem; border-radius: 4px; }
-  }
-}
-
-/* ── v27 : barème en chasse fixe (DM Mono), petit, droit, d'une seule voix ──
-   En-tête d'exercice « 3 pts » et barème des questions « 0,25 pt » partagent
-   la même fonte, la même encre secondaire et des chiffres tabulaires. */
-@media screen {
-  #exo#exo .exo-sheet > .exo-sheet-head .exo-pts-tag {
-    height: auto;
-    padding: 0.2rem 0.45rem;
-    border: 1px solid var(--tx-rule, var(--sy-line));
-    border-radius: 4px;
-    background: none;
-    color: var(--tx-ink-2, var(--sy-ink-2));
-    font: 500 0.72rem/1 var(--mono);
-    font-style: normal;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-    text-transform: none;
-  }
-  #exo#exo .exo-sheet .exo-q-pts {
-    align-self: center;
-    font: 500 0.66rem/1 var(--mono);
-    font-style: normal;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
-    color: var(--tx-ink-2);
-    opacity: 0.9;
-  }
-  @container exo-sheet (max-width: 540px) {
-    #exo#exo .exo-sheet .exo-q-pts { font-size: 0.62rem; }
-    #exo#exo .exo-sheet .exo-q-pts--inline {
-      margin-inline-start: 0.4em;
-      font: 500 0.62rem/1 var(--mono);
-      font-style: normal;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0;
-      vertical-align: 0.08em;
-      color: var(--tx-ink-2);
-    }
-  }
-  @media (max-width: 639px) {
-    #exo#exo .exo-sheet > .exo-sheet-head .exo-pts-tag { font-size: 0.68rem; }
-  }
-}
-
-@media print {
-  #exo .exam-paper { border: 0; box-shadow: none; background: none; }
-  #exo .exam-doc-title { color: #b42318; text-align: center; }
-}
-
-/* ── v28 : retraits et marges remesurés (mobile, tablette) ──────────────────
-   Mobile (feuille ≤ 540 px) : le barème passe à la suite du texte, la marge
-   ne porte plus que le « ? » (≈ 1,5 rem au lieu de 4 rem : la règle tablette,
-   plus spécifique, l'emportait) ; étiquettes « 1. » / « a. » resserrées.
-   Tablette (640–899 px) : rembourrage latéral ramené de ≈ 43 px à 32 px. */
-@media screen {
-  @container exo-sheet (max-width: 540px) {
-    #exo#exo:not([data-pts="off"]) .exo-sheet:has(.exo-q-pts) > *,
-    #exo#exo .exo-sheet > * {
-      --lbl: 1.35em;
-      --sep: 0.36em;
-      --sub: 1.1em;
-      --marge-w: 1.45rem;
-      --marge-gap: 0.45rem;
-    }
-  }
-  @media (min-width: 640px) and (max-width: 899px) {
-    #exo#exo .exo-sheet { padding-inline: 2rem; }
-    #exo#exo .exam-paper > .exo-sheet + .exo-sheet::before { inset-inline: 2rem; }
-    #exo#exo .exo-sheets { padding-inline: 1rem; }
-  }
-  @media (max-width: 639px) {
-    #exo#exo .exam-doc-head { padding: 1.5rem 1rem 0; }
-    #exo#exo .exam-doc-title { font-size: 1.24rem; }
-    #exo#exo .exam-doc-sess { font-size: 0.72rem; }
-    #exo#exo .exam-doc-sess__w { font-size: 0.98rem; }
-    #exo#exo .exam-paper > .exo-sheet + .exo-sheet::before { inset-inline: 1rem; }
-  }
-}
-
-/* ── v30 : boutons d'action compacts ───────────────────────────────────────── */
-@media screen {
-  #exo#exo .exo-foot { gap: 0.6rem; padding-top: 0.75rem; }
-  #exo#exo .exo-val {
-    min-height: 0;
-    height: 2.25rem;
-    padding: 0 1.05rem;
-    border-radius: 11px;
-    font: 600 0.84rem/1 var(--f-text, var(--sans));
-    gap: 0.35rem;
-    box-shadow: 0 3px 0 color-mix(in oklab, var(--accent) 68%, #000), 0 8px 18px -10px color-mix(in oklab, var(--accent) 55%, transparent);
-    transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 140ms cubic-bezier(0.2, 0.9, 0.3, 1), background-color 180ms ease;
-  }
-  @media (hover: hover) {
-    #exo#exo .exo-val:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 0 color-mix(in oklab, var(--accent) 68%, #000), 0 12px 22px -10px color-mix(in oklab, var(--accent) 62%, transparent);
-    }
-  }
-  #exo#exo .exo-val:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 color-mix(in oklab, var(--accent) 68%, #000);
-  }
-
-  @media (max-width: 639px), (pointer: coarse) {
-    #exo#exo .exo-val { height: 2.25rem; }
-  }
-}
-
-/* ── v31 : retours de la revue visuelle (contrastes, tailles, états) ─────────
-   - Hauteurs en px : la taille de base est fluide, les rem dérivaient.
-   - « Valider l'exercice / l'épreuve » compact.
-   - Temps écoulé : la pastille reste rouge, immobile.
-   - Mode thème (sans navigation) : le titre prend toute la place libre. */
-@media screen {
-
-  #exo#exo .exo-sheets > .exo-foot .exo-val { height: 34px; min-height: 34px; padding: 0 1rem; gap: 0.35rem; font-size: 0.82rem; }
-
-  #exo#exo .top:not(:has(.exo-rail)) { grid-template-columns: minmax(0, 1fr) auto; }
-  #exo#exo .top:not(:has(.exo-rail)) > .cnt { grid-column: 2; }
-  #exo#exo .exo-top-l { flex: 1 1 auto; min-width: 0; }
-
-  #exo#exo .exo-foot-status { font-size: max(0.75rem, 12px); }
-
-  @media (max-width: 639px), (pointer: coarse) {
-
-    #exo#exo .exo-sheets > .exo-foot .exo-val { height: 38px; min-height: 38px; padding: 0 0.95rem; }
-
-  }
-}
-:root[dir="rtl"] .ico-back { scale: -1 1; }
-
-/* ── v32 : sélecteur de série (rail gravé, bille d'obsidienne) ──────────────
-   Barre, retour, chrono et menu gardent leur style ; le rail est aligné sur eux.
-   Géométrie souple : la rainure a la largeur de la série (7 numéros au plus sur
-   ordinateur, 5 sur téléphone). La position (--rp, nombre animable) pilote tout :
-     · la bande défile seulement quand la bille ne peut plus avancer ;
-     · la bille rejoint les bords pour le premier et le dernier numéro (aucun vide) ;
-     · chaque numéro (--k) calcule sa distance d à la bille : profondeur de champ
-       continue (taille, opacité, flou), le numéro sous la bille s'efface ;
-     · les bords ne s'estompent que du côté où la série continue.
-   Mouvement : à l'ouverture d'un exercice, --rp glisse de l'exercice quitté au
-   nouveau sur un ressort ; la bille s'étire en route, se pose avec une onde, un
-   reflet balaie la rainure. Liseré argenté tournant autour de la bille (compositeur).
-   Gestes (wasm-host.js) : glissé vertical ou horizontal, molette, appui. */
+/* ── 3. Rail de série interactif (#exo .exo-rail) ─────────────────────────── */
 @property --rp {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
+
 #exo .exo-rail {
   --cell: 2.15rem;
   --vis: 7;
-  --pad: 0.25rem;
-  --ball: 1.85rem;
-  --groove-h: 2.2rem;
+  --pad: 0.28rem;
+  --ball: 1.95rem;
+  --groove-h: 2.55rem;
   --dir: 1;
   --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
   --v: min(var(--n), var(--vis));
-  /* Décalage de la bande : borné pour que la fenêtre reste pleine. */
   --off: clamp(0, calc(var(--rp) - (var(--v) - 1) / 2), calc(var(--n) - var(--v)));
   --rp: var(--i);
-  /* Butées « 1… » / « …n » : place réservée seulement si la série déborde. */
-  --capw: 1.9rem;
+  --capw: 1.95rem;
   --over: clamp(0, calc(var(--n) - var(--vis)), 1);
+
   grid-column: 2;
   justify-self: center;
   display: flex;
@@ -2552,8 +185,14 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   min-width: 0;
   max-width: 100%;
 }
-:root[dir="rtl"] #exo .exo-rail { --dir: -1; }
-#exo .exo-rail__step { display: none; }
+
+:root[dir="rtl"] #exo .exo-rail {
+  --dir: -1;
+}
+
+#exo .exo-rail__step {
+  display: none;
+}
 
 #exo .exo-rail__groove {
   position: relative;
@@ -2562,45 +201,42 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   max-width: 100%;
   height: var(--groove-h);
   border-radius: 999px;
-  background: light-dark(#efeff1, #17191f);
-  box-shadow:
-    inset 0 2px 4px light-dark(rgba(15, 23, 42, 0.22), rgba(0, 0, 0, 0.7)),
-    inset 0 1px 1px light-dark(rgba(15, 23, 42, 0.16), rgba(0, 0, 0, 0.6)),
-    inset 0 6px 10px -6px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.5)),
-    inset 0 -1.5px 2px light-dark(#ffffff, rgba(255, 255, 255, 0.05)),
-    inset 0 -4px 8px -4px light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.03)),
-    0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.06));
+  background: var(--surface-recessed);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--line) 85%, transparent);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
 }
-#exo .exo-rail[data-drag] .exo-rail__groove { cursor: grabbing; }
 
-/* Fenêtre découpée (overflow: clip : jamais défilée par le focus) ; fondu au bord
-   seulement là où la série continue. */
+#exo .exo-rail[data-drag] .exo-rail__groove {
+  cursor: grabbing;
+}
+
 #exo .exo-rail__view {
-  --fs: calc(1 - 0.6 * min(1, var(--off)));
-  --fe: calc(1 - 0.6 * min(1, calc(var(--n) - var(--v) - var(--off))));
+  --fs: calc(1 - 0.65 * min(1, var(--off)));
+  --fe: calc(1 - 0.65 * min(1, calc(var(--n) - var(--v) - var(--off))));
   position: absolute;
   inset: 0 var(--pad);
   overflow: clip;
-  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--fs)), #000 22%, #000 78%, rgb(0 0 0 / var(--fe)));
-  mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--fs)), #000 22%, #000 78%, rgb(0 0 0 / var(--fe)));
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--fs)), #000 18%, #000 82%, rgb(0 0 0 / var(--fe)));
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--fs)), #000 18%, #000 82%, rgb(0 0 0 / var(--fe)));
 }
+
 :root[dir="rtl"] #exo .exo-rail__view {
-  -webkit-mask-image: linear-gradient(270deg, rgb(0 0 0 / var(--fs)), #000 22%, #000 78%, rgb(0 0 0 / var(--fe)));
-  mask-image: linear-gradient(270deg, rgb(0 0 0 / var(--fs)), #000 22%, #000 78%, rgb(0 0 0 / var(--fe)));
+  -webkit-mask-image: linear-gradient(270deg, rgb(0 0 0 / var(--fs)), #000 18%, #000 82%, rgb(0 0 0 / var(--fe)));
+  mask-image: linear-gradient(270deg, rgb(0 0 0 / var(--fs)), #000 18%, #000 82%, rgb(0 0 0 / var(--fe)));
 }
-/* Reflet qui balaie la rainure à l'arrivée. */
+
 #exo .exo-rail__view::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 30%, light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12)) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.08)) 50%, transparent 70%);
   transform: translateX(-110%);
   pointer-events: none;
 }
+
 #exo .exo-rail__strip {
   position: absolute;
   inset-block: 0;
@@ -2609,7 +245,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   transform: translateX(calc(var(--dir) * -1 * var(--off) * var(--cell)));
 }
 
-/* Numéros gravés ; profondeur de champ selon la distance d à la bille. */
+/* Numéros droits en Computer Modern (fidèle au #rail du prototype) */
 #exo .exo-rail__num {
   --d: max(calc(var(--k) - var(--rp)), calc(var(--rp) - var(--k)));
   position: relative;
@@ -2617,41 +253,51 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   width: var(--cell);
   display: grid;
   place-items: center;
-  font: 700 1.08rem/1 var(--display);
+  font: 400 16.5px/1 var(--cm);
   font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
   text-decoration: none;
-  background: linear-gradient(180deg, light-dark(#111827, #c3c9d5), light-dark(#4b5563, #7b8496));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Proche : 1,1 ; loin : 0,78. Sous la bille : effacé. Au-delà de 3,5 : flou léger. */
-  transform: scale(clamp(0.78, calc(1.16 - 0.1 * var(--d)), 1.1));
-  opacity: min(clamp(0, calc((var(--d) - 0.32) * 3.2), 1), clamp(0.46, calc(1.16 - 0.13 * var(--d)), 1));
-  filter: drop-shadow(0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.07))) blur(calc(max(0, var(--d) - 3.5) * 0.22px));
+  transform: scale(clamp(0.84, calc(1.08 - 0.07 * var(--d)), 1.04));
+  opacity: min(clamp(0, calc((var(--d) - 0.3) * 3.2), 1), clamp(0.45, calc(1.12 - 0.12 * var(--d)), 1));
+  transition: color 160ms ease;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-drag: none;
 }
-#exo .exo-rail__num:hover { background-image: linear-gradient(180deg, light-dark(#000, #fff), light-dark(#1f2937, #c3c9d5)); }
-#exo .exo-rail__num:focus-visible { outline: none; }
-#exo .exo-rail:has(.exo-rail__num:focus-visible) .exo-rail__ball { box-shadow: var(--ball-shadow), 0 0 0 2px var(--bg, #fff), 0 0 0 4px light-dark(#18181b, #e6e8ee); }
-/* Validé : point menthe sous le numéro ; prochain à faire : anneau. */
+
+@media (hover: hover) {
+  #exo .exo-rail__num:hover {
+    color: var(--accent);
+  }
+}
+
+#exo .exo-rail__num:focus-visible {
+  outline: none;
+}
+
+#exo .exo-rail:has(.exo-rail__num:focus-visible) .exo-rail__ball {
+  box-shadow: var(--ball-shadow), 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+/* Validé : point bleu discret sous le numéro (sans déplacer la ligne de base) */
 #exo .exo-rail__num:is(.is-done, .is-next)::after {
   content: "";
   position: absolute;
-  bottom: 12%;
+  bottom: 2px;
   left: 50%;
-  width: 3.5px;
-  height: 3.5px;
-  margin-left: -1.75px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
   border-radius: 50%;
-  background: var(--pl-mint-ink, #0f766e);
+  background: var(--accent);
+  pointer-events: none;
 }
-#exo .exo-rail__num.is-next:not(.is-done)::after { background: none; box-shadow: inset 0 0 0 1px var(--muted); width: 4.5px; height: 4.5px; margin-left: -2.25px; }
 
-/* Butées : le premier et le dernier numéro de la série, gravés hors de la rainure,
-   précédés (ou suivis) de points de suite. Chacune n'apparaît que du côté où des
-   numéros sont cachés, en suivant --rp pendant le geste (aucun JS). Un appui
-   ouvre le premier ou le dernier exercice. */
+#exo .exo-rail__num.is-next:not(.is-done)::after {
+  background: none;
+  box-shadow: inset 0 0 0 1.2px var(--muted);
+}
+
+/* Butées « 1… » / « …n » pour les séries longues */
 #exo .exo-rail__cap {
   --show: 0;
   position: relative;
@@ -2664,48 +310,64 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   justify-content: center;
   gap: 1px;
   overflow: hidden;
-  font: 700 0.86rem/1 var(--display);
-  font-variant-numeric: tabular-nums lining-nums;
-  color: light-dark(#4b5563, #b4bccb);
+  font: 400 14.5px/1 var(--cm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
   opacity: var(--show);
-  transform: translateX(calc(var(--dir) * (1 - var(--show)) * var(--side) * 0.4rem)) scale(calc(0.86 + 0.14 * var(--show)));
+  transform: translateX(calc(var(--dir) * (1 - var(--show)) * var(--side) * 0.35rem)) scale(calc(0.88 + 0.12 * var(--show)));
   border-radius: 999px;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-drag: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-user-drag: none;
   transition: color 160ms ease, background-color 160ms ease;
 }
-#exo .exo-rail__cap[data-side="start"] { --side: 1; --show: clamp(0, calc((var(--off) - 0.15) * 2.2), 1); margin-inline-end: 0.15rem; }
-#exo .exo-rail__cap[data-side="end"] { --side: -1; --show: clamp(0, calc((var(--n) - var(--v) - var(--off) - 0.15) * 2.2), 1); margin-inline-start: 0.15rem; }
-#exo .exo-rail__cap-dots { font-family: var(--f-sans, system-ui), sans-serif; font-weight: 600; font-size: 0.78em; letter-spacing: -0.04em; opacity: 0.7; translate: 0 0.12em; }
-#exo .exo-rail__cap:hover { color: light-dark(#111827, #e6e8ee); }
-#exo .exo-rail__cap:active { background: light-dark(rgba(15, 23, 42, 0.07), rgba(255, 255, 255, 0.08)); }
-#exo .exo-rail__cap:focus-visible { outline: 2px solid light-dark(#18181b, #e6e8ee); outline-offset: -2px; }
-/* Dernier exercice déjà validé : le même point menthe que dans la rainure. */
-#exo .exo-rail__cap.is-done .exo-rail__cap-num { position: relative; }
+
+#exo .exo-rail__cap[data-side="start"] {
+  --side: 1;
+  --show: clamp(0, calc((var(--off) - 0.15) * 2.2), 1);
+  margin-inline-end: 2px;
+}
+
+#exo .exo-rail__cap[data-side="end"] {
+  --side: -1;
+  --show: clamp(0, calc((var(--n) - var(--v) - var(--off) - 0.15) * 2.2), 1);
+  margin-inline-start: 2px;
+}
+
+#exo .exo-rail__cap-dots {
+  font-family: var(--sans);
+  font-size: 0.8em;
+  opacity: 0.65;
+}
+
+@media (hover: hover) {
+  #exo .exo-rail__cap:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+#exo .exo-rail__cap.is-done .exo-rail__cap-num {
+  position: relative;
+}
+
 #exo .exo-rail__cap.is-done .exo-rail__cap-num::after {
   content: "";
   position: absolute;
-  bottom: -0.32em;
+  bottom: -5px;
   left: 50%;
-  width: 3px;
-  height: 3px;
-  margin-left: -1.5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
   border-radius: 50%;
-  background: var(--pl-mint-ink, #0f766e);
+  background: var(--accent);
 }
 
-/* Bille d'obsidienne : elle avance tant que la bande ne peut plus défiler. */
+/* Pastille active bleue Encre (remplace la bille sombre 3D) */
 #exo .exo-rail__ball {
-  --ball-shadow:
-    0 6px 12px -4px rgba(24, 24, 27, 0.4),
-    0 2px 4px rgba(11, 18, 38, 0.3),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.55),
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    0 0 0 1px light-dark(rgba(11, 18, 38, 0.1), rgba(255, 255, 255, 0.16));
+  --ball-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 28%, transparent);
   position: absolute;
   top: 50%;
   inset-inline-start: calc(var(--pad) + (var(--rp) - var(--off) + 0.5) * var(--cell));
@@ -2717,110 +379,1026 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   margin-top: calc(var(--ball) / -2);
   margin-inline-start: calc(var(--ball) / -2);
   border-radius: 50%;
-  background:
-    radial-gradient(26% 18% at 69% 25%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 100%),
-    radial-gradient(22% 12% at 31% 83%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 100%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.14), transparent 42%),
-    radial-gradient(circle at 66% 30%, #52525b 0%, #18181b 58%, #0b1226 100%);
+  background: var(--accent);
   box-shadow: var(--ball-shadow);
-  /* Étirement selon la vitesse du geste (--stretch, écrit par wasm-host.js). */
-  transform: scale(calc(1 + var(--stretch, 0)), calc(1 - var(--stretch, 0) * 0.6));
+  transform: scale(calc(1 + var(--stretch, 0)), calc(1 - var(--stretch, 0) * 0.55));
   pointer-events: none;
 }
-/* Liseré argenté tournant (rotation seule : animé sur le compositeur). */
-#exo .exo-rail__ball::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  padding: 1.2px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 255, 255, 0.75) 40deg, transparent 95deg, transparent 180deg, rgba(210, 216, 230, 0.4) 225deg, transparent 280deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: exoRim 5.5s linear infinite;
-  pointer-events: none;
-}
-/* Onde de pose. */
+
 #exo .exo-rail__ball::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow: 0 0 0 1.5px light-dark(rgba(24, 24, 27, 0.5), rgba(230, 232, 238, 0.45));
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--accent) 55%, transparent);
   opacity: 0;
   pointer-events: none;
 }
+
 #exo .exo-rail__ball-num {
   position: relative;
   z-index: 1;
-  color: #f8fafc;
-  font: 700 1.02rem/1 var(--display);
+  color: var(--on-accent);
+  font: 400 16.5px/1 var(--cm);
   font-variant-numeric: tabular-nums lining-nums;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55), 0 0 6px rgba(248, 250, 252, 0.22);
 }
 
-@keyframes exoRim { to { transform: rotate(1turn); } }
 @keyframes exoRailTravel { from { --rp: var(--from); } }
 @keyframes exoBallTravel {
   0%, 100% { transform: none; }
-  30% { transform: scale(1.2, 0.86); }
-  62% { transform: scale(0.94, 1.05); }
-  80% { transform: scale(1.03, 0.98); }
+  30% { transform: scale(1.16, 0.88); }
+  62% { transform: scale(0.95, 1.04); }
+  80% { transform: scale(1.02, 0.99); }
 }
 @keyframes exoRipple {
-  0% { opacity: 0.85; transform: scale(1); }
-  100% { opacity: 0; transform: scale(2.1); }
+  0% { opacity: 0.75; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.9); }
 }
 @keyframes exoSweep { to { transform: translateX(110%); } }
-@keyframes exoNumIn { from { opacity: 0; transform: translateY(35%) scale(0.7); filter: blur(2px); } }
+@keyframes exoNumIn { from { opacity: 0; transform: translateY(30%) scale(0.75); } }
 
-/* Arrivée sur un exercice voisin. */
-#exo .exo-rail:not([data-dir="none"]) { animation: exoRailTravel 720ms var(--spring) both; }
-#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball { animation: exoBallTravel 640ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball::after { animation: exoRipple 640ms 380ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-#exo .exo-rail:not([data-dir="none"]) .exo-rail__view::after { animation: exoSweep 900ms 120ms cubic-bezier(0.4, 0, 0.2, 1) both; }
-#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball-num { animation: exoNumIn 360ms 260ms var(--spring) both; }
-/* Geste en cours ou bande calée par le geste : la position vient du doigt. */
+#exo .exo-rail:not([data-dir="none"]) { animation: exoRailTravel 640ms var(--spring) both; }
+#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball { animation: exoBallTravel 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball::after { animation: exoRipple 560ms 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+#exo .exo-rail:not([data-dir="none"]) .exo-rail__view::after { animation: exoSweep 820ms 100ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+#exo .exo-rail:not([data-dir="none"]) .exo-rail__ball-num { animation: exoNumIn 320ms 220ms var(--spring) both; }
+
 #exo .exo-rail:is([data-drag], [data-moved]),
 #exo .exo-rail:is([data-drag], [data-moved]) :is(.exo-rail__ball, .exo-rail__ball-num),
 #exo .exo-rail:is([data-drag], [data-moved]) .exo-rail__view::after,
 :root.mx-rail-settled #exo .exo-rail,
 :root.mx-rail-settled #exo .exo-rail :is(.exo-rail__ball, .exo-rail__ball-num),
-:root.mx-rail-settled #exo .exo-rail .exo-rail__view::after { animation: none; }
-#exo .exo-rail[data-settle] { transition: --rp 340ms var(--spring); }
-#exo .exo-rail[data-settle] .exo-rail__ball { transition: transform 300ms var(--spring); }
-#exo .exo-rail[data-land] .exo-rail__ball::after { animation: exoRipple 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-:root #exo .exo-rail[data-land][data-land] .exo-rail__view::after { animation: exoSweep 800ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+:root.mx-rail-settled #exo .exo-rail .exo-rail__view::after {
+  animation: none;
+}
 
+#exo .exo-rail[data-settle] { transition: --rp 320ms var(--spring); }
+#exo .exo-rail[data-settle] .exo-rail__ball { transition: transform 280ms var(--spring); }
+#exo .exo-rail[data-land] .exo-rail__ball::after { animation: exoRipple 540ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+#exo .exo-rail[data-land] .exo-rail__view::after { animation: exoSweep 720ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+/* ── 4. Colonne centrale, feuille ouverte & mode Papier quadrillé ─────────── */
+#exo .exo-sheets {
+  width: 100%;
+  max-width: calc(var(--exo-col) + 64px);
+  margin: 0 auto;
+  padding: clamp(24px, 4.5vw, 52px) clamp(20px, 4vw, 32px) 0;
+  zoom: var(--exo-zoom, 1);
+}
+
+#exo .exo-sheet {
+  position: relative;
+  container: exo-sheet / inline-size;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Mode optionnel « Papier quadrillé » (cahier) activé dans #exo-menu */
+#exo[data-paper="seyes"] .exo-sheet:not(.exam-paper > .exo-sheet),
+#exo[data-paper="seyes"] .exam-paper {
+  --sy-grid: light-dark(rgba(59, 79, 216, 0.065), rgba(142, 155, 255, 0.075));
+  --sy-step: 24px;
+  padding: clamp(28px, 4.8vw, 48px) clamp(22px, 4.6vw, 48px);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(90deg, var(--sy-grid) 1px, transparent 1px),
+    linear-gradient(var(--sy-grid) 1px, transparent 1px);
+  background-size: var(--sy-step) var(--sy-step);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px light-dark(rgba(20, 22, 40, 0.055), rgba(0, 0, 0, 0.35));
+}
+
+#exo[data-paper="seyes"] .exam-paper > .exo-sheet {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* ── 5. Ouverture d'exercice : signature éditoriale « Exercice 01 » ───────── */
+#exo .exo-sheet-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 18px;
+  margin-bottom: clamp(28px, 4.4vw, 42px);
+  border-bottom: 1px solid color-mix(in oklab, var(--line) 85%, transparent);
+}
+
+/* Point d'ancrage d'encre et trait calligraphique qui se trace à l'ouverture */
+#exo .exo-sheet-head::before {
+  content: "";
+  position: absolute;
+  bottom: -2.5px;
+  inset-inline-start: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  transition: background-color 260ms ease, box-shadow 260ms ease;
+}
+
+#exo .exo-sheet-head::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  inset-inline-start: 0;
+  width: clamp(88px, 22%, 156px);
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 32%, transparent) 78%, transparent 100%);
+  transform-origin: left center;
+  animation: exoRuleDraw 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[dir="rtl"] #exo .exo-sheet-head::after {
+  background: linear-gradient(270deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 32%, transparent) 78%, transparent 100%);
+  transform-origin: right center;
+}
+
+#exo .exo-sheet.done .exo-sheet-head::before {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 18%, transparent);
+}
+
+#exo .exo-sheet.done .exo-sheet-head::after {
+  background: linear-gradient(90deg, var(--ok) 0%, color-mix(in oklab, var(--ok) 32%, transparent) 78%, transparent 100%);
+}
+
+:root[dir="rtl"] #exo .exo-sheet.done .exo-sheet-head::after {
+  background: linear-gradient(270deg, var(--ok) 0%, color-mix(in oklab, var(--ok) 32%, transparent) 78%, transparent 100%);
+}
+
+@keyframes exoRuleDraw {
+  from { transform: scaleX(0); opacity: 0.3; }
+}
+
+#exo .exo-sheet-head__l {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  min-width: 0;
+}
+
+#exo .exo-sheet-head__r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#exo .exo-title-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.36em;
+  margin: 0;
+  line-height: 1.05;
+}
+
+#exo .exo-badge-label {
+  font: 400 clamp(23px, 3vw, 30px)/1.12 var(--display);
+  letter-spacing: 0.014em;
+  color: var(--ink);
+}
+
+#exo .exo-badge-label.ar-auto {
+  font-family: var(--arabic);
+  letter-spacing: 0;
+}
+
+/* Numéro d'exercice ciselé : proportion mesurée, dégradé d'encre & micro-gravure */
+#exo .exo-badge-num {
+  display: inline-flex;
+  align-items: baseline;
+  font: 400 clamp(30px, 4vw, 42px)/0.94 var(--serif);
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--accent);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  #exo .exo-badge-num {
+    padding: 0.05em 0.04em 0.03em 0.02em;
+    margin: -0.05em -0.04em -0.03em -0.02em;
+    color: transparent;
+    background-image:
+      repeating-linear-gradient(-42deg, transparent 0 3px, light-dark(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.12)) 3px 4px),
+      linear-gradient(135deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 52%, var(--ink)) 58%, var(--ink) 100%);
+    background-size: 100% 100%, 160% 100%;
+    background-position: 0 0, 0% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 1px 0 light-dark(rgba(255, 255, 255, 0.75), rgba(0, 0, 0, 0.45)));
+    animation: exoNumSheen 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  #exo .exo-sheet.done .exo-badge-num {
+    background-image:
+      repeating-linear-gradient(-42deg, transparent 0 3px, light-dark(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1)) 3px 4px),
+      linear-gradient(135deg, var(--ok) 0%, color-mix(in oklab, var(--ok) 58%, var(--ink)) 62%, var(--ink) 100%);
+  }
+}
+
+@keyframes exoNumSheen {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+    background-position: 0 0, 100% 50%;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    background-position: 0 0, 0% 50%;
+  }
+}
+
+#exo .exo-sheet-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#exo .exo-pts-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px light-dark(rgba(20, 22, 40, 0.045), rgba(0, 0, 0, 0.22));
+  color: var(--muted);
+  font: 400 14.5px/1.15 var(--cm);
+  font-variant-numeric: tabular-nums;
+}
+
+#exo[data-pts="off"] :is(.exo-pts-tag, .exo-q-pts, .exo-q-pts--inline) {
+  display: none;
+}
+
+/* Étoiles de difficulté */
+#exo .exo-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1;
+}
+
+#exo .exo-star {
+  display: block;
+  inline-size: 15px;
+  block-size: 15px;
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in oklab, var(--muted) 45%, transparent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+#exo .exo-star.is-on {
+  fill: light-dark(#f0b024, #f4c14a);
+  stroke: light-dark(#c98a08, #dca220);
+  stroke-width: 0.85;
+  filter: drop-shadow(0 1px 3px light-dark(rgba(240, 176, 36, 0.28), rgba(244, 193, 74, 0.24)));
+}
+
+/* Vue liste vide de secours */
+#exo .exo-title--list {
+  margin: 0 0 24px;
+  font: 400 clamp(26px, 4vw, 34px)/1.18 var(--display);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+/* ── 6. Épreuve complète (.exam-paper) ────────────────────────────────────── */
+#exo .exam-doc-head {
+  position: relative;
+  padding: clamp(12px, 3vw, 28px) 0 clamp(28px, 5vw, 44px);
+  text-align: center;
+}
+
+#exo .exam-doc-head::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: 18px auto 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+#exo .exam-doc-title {
+  margin: 0;
+  font: 400 clamp(30px, 5vw, 44px)/1.12 var(--serif);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+#exo .exam-doc-sess {
+  margin: 10px 0 0;
+  font: italic 400 19.5px/1.4 var(--serif);
+  color: var(--muted);
+}
+
+#exo .exam-doc-sess__w {
+  font-style: normal;
+  font-weight: 500;
+}
+
+#exo .exam-doc-sess[data-sess="normale"] .exam-doc-sess__w {
+  color: var(--accent);
+}
+
+#exo .exam-doc-sess[data-sess="rattrapage"] .exam-doc-sess__w {
+  color: var(--gold);
+}
+
+#exo .exam-paper > .exo-sheet + .exo-sheet {
+  margin-top: clamp(44px, 7vw, 68px);
+  padding-top: clamp(40px, 6vw, 56px);
+  border-top: 1px solid var(--line);
+}
+
+#exo .exam-paper .exo-badge-label {
+  font-size: clamp(20px, 2.7vw, 25px);
+}
+
+#exo .exam-paper .exo-badge-num {
+  font-size: clamp(25px, 3.2vw, 33px);
+}
+
+/* ── 7. Corps d'énoncé, parties & grille de questions (.feuille) ──────────── */
+#exo .exo-stmt {
+  margin: 0 0 24px;
+  color: var(--ink);
+}
+
+#exo .exo-stmt > p + p,
+#exo .exo-part-lead > p + p,
+#exo .exo-text-node > p + p {
+  margin-top: 14px;
+}
+
+#exo .exo-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Titres de parties (.partie-e en Marcellus) */
+#exo .exo-part-node {
+  margin-top: clamp(44px, 7vw, 68px);
+}
+
+#exo .exo-parts > .exo-part-node:first-child {
+  margin-top: 8px;
+}
+
+#exo .exo-part-divider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+
+#exo .exo-part-divider::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 99px;
+  background: var(--accent);
+  opacity: 0.72;
+}
+
+#exo .exo-part-pill {
+  font: 400 clamp(22px, 3vw, 25px)/1.3 var(--display);
+  letter-spacing: 0.002em;
+  color: var(--ink);
+}
+
+#exo .exo-part-theme {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 13px 3px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font: 500 13.5px/1.45 var(--sans);
+}
+
+#exo .exo-part-node.is-theme-focus .exo-part-pill {
+  color: var(--accent);
+}
+
+#exo .exo-part-lead,
+#exo .exo-text-node {
+  margin-top: 16px;
+  color: var(--ink);
+}
+
+/* Bloc question numérotée */
+#exo .exo-part.is-q {
+  margin-top: clamp(28px, 4.5vw, 40px);
+  counter-reset: s;
+}
+
+#exo .exo-parts > .exo-part.is-q:first-child {
+  margin-top: 0;
+}
+
+/* En-tête de question composée (.tete) */
+#exo .exo-q-head {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: 14px;
+  align-items: first baseline;
+}
+
+#exo .exo-q-num {
+  grid-column: 1;
+  font: 400 1.06em/1 var(--cm);
+  color: var(--accent);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+#exo .exo-pre {
+  grid-column: 2;
+  min-width: 0;
+}
+
+#exo .exo-q-head > .exo-q-actions {
+  grid-column: 3;
+}
+
+#exo .exo-q-head > .exo-hint {
+  grid-column: 2 / -1;
+}
+
+/* Question sans en-tête : numéro flottant devant la première sous-question a. */
+#exo .exo-part.is-headless {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: first baseline;
+}
+
+#exo .exo-part.is-headless > .exo-q-num--float {
+  grid-column: 1;
+}
+
+#exo .exo-part.is-headless > .exo-qs {
+  grid-column: 2;
+  margin-top: 0;
+  padding-inline-start: 0;
+}
+
+/* Liste de sous-questions (.ligne-q) */
+#exo .exo-qs {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  padding-inline-start: 42px;
+}
+
+#exo .exo-qs.solo {
+  margin-top: 0;
+  padding-inline-start: 0;
+}
+
+#exo .exo-q {
+  counter-increment: s;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  column-gap: 14px;
+  align-items: first baseline;
+}
+
+#exo .exo-q + .exo-q {
+  margin-top: 17px;
+}
+
+#exo .exo-q::before {
+  content: counter(s, lower-alpha) ".";
+  grid-column: 1;
+  font: 400 1.06em/1 var(--cm);
+  color: var(--muted);
+  text-align: end;
+  user-select: none;
+}
+
+#exo .exo-q.is-direct {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+}
+
+#exo .exo-q.is-direct::before {
+  display: none;
+}
+
+#exo .exo-q.no-actions {
+  grid-template-columns: 24px minmax(0, 1fr);
+}
+
+#exo .exo-q.is-direct.no-actions {
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+
+#exo .exo-qt {
+  grid-column: 2;
+  min-width: 0;
+}
+
+#exo .exo-qt > p + p {
+  margin-top: 12px;
+}
+
+/* Marge droite : barème en Computer Modern + pastille « ? » (.marge + .aide) */
+#exo .exo-q-actions {
+  grid-column: 3;
+  justify-self: end;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 32px;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+#exo .exo-q-pts {
+  font: 400 15px/1 var(--cm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+#exo .exo-q-pts--inline {
+  display: none;
+}
+
+#exo .exo-idx {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 400 17px/1 var(--cm);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+}
+
+#exo .exo-idx:active {
+  transform: scale(0.93);
+}
+
+@media (hover: hover) {
+  #exo .exo-idx:hover {
+    background: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  }
+}
+
+#exo .exo-idx[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 26%, transparent);
+}
+
+/* Carte d'indice flottante (#bAideQ + filet supérieur calligraphique) */
+#exo .exo-hint {
+  grid-column: 2 / -1;
+  margin: 14px 0 8px;
+  padding: 20px 24px 22px;
+  border-radius: 16px;
+  background-color: var(--surface);
+  background-image: linear-gradient(90deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 26%, transparent) 64%, transparent 100%);
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: top left;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 14px 36px light-dark(rgba(20, 22, 40, 0.055), rgba(0, 0, 0, 0.35));
+  font: 400 18px/1.64 var(--serif);
+  animation: exoHintIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[dir="rtl"] #exo .exo-hint {
+  background-image: linear-gradient(270deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 26%, transparent) 64%, transparent 100%);
+  background-position: top right;
+}
+
+#exo .exo-hint:empty {
+  display: none;
+}
+
+#exo .exo-hint::before {
+  content: "Indice";
+  display: block;
+  margin-bottom: 6px;
+  font: 700 22px/1.2 "Caveat", cursive;
+  color: var(--accent);
+}
+
+:root[dir="rtl"] #exo .exo-hint::before {
+  content: "تلميح";
+  font: 600 16px/1.4 var(--arabic);
+}
+
+@keyframes exoHintIn {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Micro-éléments mathématiques sur la feuille */
+#exo .math-highlight {
+  padding: 0 0.28em;
+  margin: 0 -0.06em;
+  border-radius: 0.9em 0.25em 0.8em 0.3em;
+  background: linear-gradient(100deg, transparent 0, var(--exo-hl) 4%, var(--exo-hl) 96%, transparent 100%) 0 85%/100% 58% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+#exo :is(.result-box, .math-result, .is-boxed-formula, .math-boxed, .math-boxed-pill) {
+  border: 1.5px solid color-mix(in oklab, var(--ink) 78%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+#exo .math-renderer .math-list-marker--num {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ── 8. Pied de feuille & bouton de validation (.grand du prototype) ─────── */
+#exo .exo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: clamp(44px, 7vw, 68px);
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+#exo .exo-foot-status {
+  font: 400 14.5px/1.5 var(--sans);
+  color: var(--muted);
+}
+
+#exo .exo-foot-acts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#exo .exo-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 500 15.5px/1 var(--sans);
+  cursor: pointer;
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms var(--exo-ressort);
+}
+
+#exo .exo-val:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+@media (hover: hover) {
+  #exo .exo-val:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--accent) 88%, #000);
+    box-shadow: 0 8px 24px color-mix(in oklab, var(--accent) 26%, transparent);
+  }
+}
+
+#exo .exo-val[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--ok) 12%, var(--surface));
+  color: var(--ok);
+  box-shadow: inset 0 0 0 1.2px color-mix(in oklab, var(--ok) 36%, transparent);
+}
+
+@media (hover: hover) {
+  #exo .exo-val[aria-pressed="true"]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ok) 18%, var(--surface));
+    box-shadow: inset 0 0 0 1.2px color-mix(in oklab, var(--ok) 50%, transparent);
+  }
+}
+
+/* ── 9. Dialogue d'auto-évaluation (#dlg) harmonisé Encre ────────────────── */
+body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+body:is([data-v="exo"], [data-v="exo-list"]) #dlg h2 {
+  font-family: var(--serif);
+  color: var(--ink);
+}
+
+body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
+  color: var(--ink);
+}
+
+/* ── 10. Requêtes de conteneur, mobile & tactile ─────────────────────────── */
+@container exo-sheet (max-width: 540px) {
+  #exo .exo-q-head {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+
+  #exo .exo-part.is-headless {
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  #exo .exo-qs {
+    padding-inline-start: 28px;
+  }
+
+  #exo .exo-q {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+
+  #exo .exo-q.is-direct {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+
+  #exo .exo-q.no-actions {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  #exo .exo-q.is-direct.no-actions {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  #exo .exo-q-actions .exo-q-pts {
+    display: none;
+  }
+
+  #exo:not([data-pts="off"]) .exo-q-pts--inline {
+    display: inline;
+    margin-inline-start: 0.45em;
+    font: 400 14px/1 var(--cm);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  #exo .exo-hint {
+    grid-column: 1 / -1;
+    padding: 18px 18px 20px;
+    font-size: 17px;
+  }
+}
+
+/* Tablette (701px–860px) : 5 numéros dans le rail pour garder l'en-tête aéré */
+@media (max-width: 860px) and (min-width: 701px) {
+  #exo .exo-rail {
+    --vis: 5;
+  }
+
+  #exo .exo-sheets {
+    padding: 28px 26px 0;
+  }
+}
+
+@media (max-width: 700px) {
+  #exo.page-main--exo {
+    font-size: 18px;
+    line-height: 1.68;
+  }
+
+  #exo .top {
+    height: 54px;
+    min-height: 54px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  #exo .top .top-meta {
+    display: none;
+  }
+
+  #exo .top:not(:has(.exo-rail)) .top-meta {
+    display: block;
+    font-size: 13.5px;
+  }
+
+  #exo .exo-rail {
+    --cell: 1.95rem;
+    --vis: 5;
+    --ball: 1.75rem;
+    --groove-h: 2.35rem;
+    --capw: 1.7rem;
+  }
+
+  #exo .exo-rail__num,
+  #exo .exo-rail__ball-num {
+    font-size: 15px;
+  }
+
+  #exo .exo-sheets {
+    padding: 18px 18px 0;
+  }
+
+  #exo[data-paper="seyes"] .exo-sheet:not(.exam-paper > .exo-sheet),
+  #exo[data-paper="seyes"] .exam-paper {
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+
+  #exo .exo-sheet-head {
+    padding-bottom: 14px;
+    gap: 10px 16px;
+  }
+
+  #exo .exo-badge-label {
+    font-size: 22px;
+  }
+
+  #exo .exo-badge-num {
+    font-size: 29px;
+  }
+
+  #exo .exo-foot {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  #exo .exo-foot-acts {
+    justify-content: center;
+  }
+
+  #exo .exo-val {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 359px) {
+  #exo .exo-rail {
+    --cell: 1.78rem;
+    --ball: 1.65rem;
+    --capw: 1.55rem;
+  }
+}
+
+@media (max-width: 899px), (pointer: coarse) {
+  #exo .top .ib {
+    width: 44px;
+    height: 44px;
+  }
+
+  #exo .exo-rail {
+    --cell: 2.15rem;
+    --ball: 1.95rem;
+    --groove-h: 2.45rem;
+    --capw: 1.95rem;
+  }
+
+  #exo .exo-idx {
+    position: relative;
+    width: 36px;
+    height: 36px;
+  }
+
+  #exo .exo-idx::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+}
+
+/* ── 11. Accessibilité (contraste forcé & mouvement réduit) ──────────────── */
 @media (prefers-reduced-motion: reduce) {
+  #exo .exo-sheet-head::after,
+  #exo .exo-badge-num,
+  #exo .exo-hint,
   #exo .exo-rail,
   #exo .exo-rail *,
   #exo .exo-rail ::before,
-  #exo .exo-rail ::after { animation: none !important; transition: none !important; }
-}
-@media (forced-colors: active) {
-  #exo .exo-rail__num:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
-  #exo .exo-rail:has(.exo-rail__num:focus-visible) .exo-rail__ball { outline: 2px solid Highlight; outline-offset: 2px; }
+  #exo .exo-rail ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
-/* Téléphone : même ligne, 5 numéros au plus. */
-@media (max-width: 639px) {
-  #exo .exo-rail { --cell: 1.95rem; --vis: 5; --ball: 1.75rem; --groove-h: 2.15rem; --capw: 1.75rem; }
-  #exo .exo-rail__num { font-size: 1.02rem; }
+@media (forced-colors: active) {
+  #exo .exo-badge-num {
+    background: none !important;
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+  }
+
+  #exo .exo-idx,
+  #exo .exo-val,
+  #exo .top .ib,
+  #exo .exo-hint {
+    border: 1px solid ButtonText;
+  }
+
+  #exo .exo-rail__num:focus-visible,
+  #exo .exo-rail:has(.exo-rail__num:focus-visible) .exo-rail__ball {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
-/* Écran tactile : cibles plus larges et plus hautes (≈ 34 × 36 px), la barre
-   (48 px) garde sa hauteur ; la bille grossit d'autant. */
-@media (pointer: coarse) {
-  #exo .exo-rail { --cell: 2.2rem; --ball: 1.95rem; --groove-h: 2.45rem; --capw: 2rem; }
-  #exo .exo-rail__cap { font-size: 0.9rem; }
-}
-@media (pointer: coarse) and (max-width: 639px) {
-  #exo .exo-rail { --cell: 2.15rem; }
-}
-/* Très petit écran : toujours 5 numéros (un nombre impair garde la bille au
-   centre, sans numéro coupé au bord), cellules resserrées. */
-@media (max-width: 359px) {
-  #exo#exo .exo-rail { --cell: 1.8rem; --ball: 1.62rem; --capw: 1.55rem; }
-  #exo .exo-rail__num { font-size: 0.98rem; }
+
+/* ── 12. Impression A4 ────────────────────────────────────────────────────── */
+@media print {
+  body:is([data-v="exo"], [data-v="exo-list"]) {
+    background: #fff !important;
+    color: #14161c !important;
+  }
+
+  #exo.page-main--exo {
+    padding: 0 !important;
+    min-height: 0 !important;
+    font-size: 11.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  #exo .exo-sheets {
+    max-width: none !important;
+    padding: 0 !important;
+    zoom: 1 !important;
+  }
+
+  #exo .exo-sheet,
+  #exo .exam-paper {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  #exo .exo-badge-num {
+    font-size: 20pt !important;
+    color: #3b4fd8 !important;
+    background: none !important;
+    filter: none !important;
+    -webkit-text-fill-color: #3b4fd8 !important;
+  }
+
+  #exo .exo-sheet-head::before,
+  #exo .exo-sheet-head::after {
+    display: none !important;
+  }
+
+  #exo .exo-sheet-head,
+  #exo .exo-part-divider,
+  #exo .exo-q-head {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  #exo .exo-idx,
+  #exo .exo-foot,
+  #exo .exo-rail,
+  #exo .top {
+    display: none !important;
+  }
+
+  #exo .exo-hint {
+    box-shadow: none !important;
+    border: 1px solid #d3d6dc !important;
+    break-inside: avoid;
+  }
+
+  body[data-print-ex-mode="statement"] #exo .exo-hint {
+    display: none !important;
+  }
 }

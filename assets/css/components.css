@@ -2,105 +2,164 @@
    components.css — composants unifiés (barre latérale, boutons, accordéons,
    dialogues, palette de commandes, tables). Tableau de bord : dashboard.css.
    ============================================================================ */
-/* ── Barre latérale élève ────────────────────────────────────────────────────
-   Un rail d'icônes posé dans le cadre, sans bouton de repli :
-     · au survol (souris), le rail s'entrouvre par-dessus la page : un panneau
-       blanc qui montre les libellés, sans pousser le contenu ;
-     · un clic sur le fond du rail (hors entrée) l'épingle ouvert : la page
-       se décale alors pour lui faire place ; un second clic le replie.
-       Ctrl/⌘ + B fait de même au clavier ;
-     · matière : l'aplat de l'onglet actif (--accent, que body[data-section]
-       règle par rubrique et par palette) ; icônes à l'encre de l'aplat.
-       Changer d'onglet change la barre, en fondu.
-   Téléphone : capsule floutée en bas, sous le pouce, de la même teinte. */
-.sb-scrim {
+/* ── Barre latérale élève — style Google Gemini (Material 3 + Modern Web) ────
+   · Bureau : rail tonal ancré toute hauteur dans le cadre (68 px replié ↔
+     272 px déplié), bouton menu circulaire en tête (#sb-toggle · Ctrl/⌘+B),
+     pilule d'action principale, entrées pilules sans décalage d'icône, bloc
+     utilitaire ancré en bas (thème + paramètres), entrouverture douce au survol
+     et infobulles natives popover="hint" (CSS Anchor Positioning).
+   · Mobile & tablette tactile : tiroir coulissant top-layer (popover="manual"
+     + scroll-snap-type: x mandatory + fondu d'arrière-plan piloté par le
+     défilement via animation-timeline: scroll() + fermeture au glissé). */
+.sb-mob-btn {
   display: none;
-  position: fixed;
-  inset: 0;
-  z-index: calc(var(--z-sidebar) + 8);
-  background: var(--scrim);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 300ms ease;
 }
 
 .sb {
-  --sb-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --sb-open: 140ms;   /* intention de survol avant d'ouvrir */
-  --sb-close: 260ms;  /* répit avant de refermer */
-  --sb-bg: var(--accent);
-  --sb-ring: color-mix(in oklab, var(--accent) 86%, var(--ink));
-  --sb-ink: color-mix(in oklab, var(--on-accent) 76%, var(--accent));
-  --sb-hl: color-mix(in oklab, var(--on-accent) 15%, transparent);
-  --sb-on: color-mix(in oklab, var(--on-accent) 24%, transparent);
-  --sb-on-ink: var(--on-accent);
-  --sb-shadow: color-mix(in oklab, var(--accent) 40%, transparent);
+  --sb-ease: cubic-bezier(0.2, 0, 0, 1);
+  --sb-open: 140ms;
+  --sb-close: 240ms;
+  --sb-bg: color-mix(in oklab, light-dark(#f0f4f9, #1e1f20) 94%, var(--accent) 6%);
+  --sb-sep: light-dark(rgba(20, 22, 28, 0.08), rgba(255, 255, 255, 0.09));
+  --sb-ink: light-dark(#1f1f1f, #e3e3e3);
+  --sb-muted: light-dark(#444746, #c4c7c5);
+  --sb-hover: light-dark(rgba(31, 31, 31, 0.075), rgba(227, 227, 227, 0.08));
+  --sb-press: light-dark(rgba(31, 31, 31, 0.12), rgba(227, 227, 227, 0.14));
+  --sb-on-bg: color-mix(in oklab, var(--accent) 16%, var(--sb-bg));
+  --sb-on-ink: light-dark(color-mix(in oklab, var(--accent) 82%, #000), color-mix(in oklab, var(--accent) 45%, #fff));
+  --sb-shadow: light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.56));
+  --drawer-backdrop: 0;
+
+  /* Bureau : barre fixe hors top-layer malgré popover="manual" (utilisé en tiroir mobile). */
+  display: block;
   position: fixed;
-  inset-block: calc(var(--cadre) + 14px);
-  inset-inline-start: calc(var(--cadre) + 12px);
+  inset-block: var(--cadre);
+  inset-inline-start: var(--cadre);
+  inset-inline-end: auto;
   z-index: calc(var(--z-sidebar) + 10);
-  width: 220px;
+  width: 272px;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-end: 1px solid var(--sb-sep);
+  border-start-start-radius: max(0px, calc(var(--cadre-r, 20px) - var(--trait, 7px)));
+  border-end-start-radius: max(0px, calc(var(--cadre-r, 20px) - var(--trait, 7px)));
+  background: var(--sb-bg);
+  color: var(--sb-ink);
+  overflow: hidden;
+  transition:
+    width 280ms var(--sb-ease),
+    background-color 260ms ease,
+    box-shadow 240ms ease,
+    border-radius 240ms ease;
+}
+
+.sb-scroller {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.sb-sheet {
   display: flex;
   flex-direction: column;
-  padding: 6px;
-  border-radius: 22px;
-  background-color: var(--sb-bg);
-  box-shadow: inset 0 0 0 1px var(--sb-ring);
-  cursor: w-resize;
-  transition:
-    width 380ms var(--sb-ease),
-    background-color 420ms ease,
-    box-shadow 240ms ease;
-}
-:root[dir="rtl"] .sb { cursor: e-resize; }
-/* Admin : le rail garde son mauve neutre. */
-body[data-v="admin"] .sb {
-  --sb-bg: light-dark(#f1ecfc, #1f1b30);
-  --sb-ring: light-dark(#e3dbf6, #2f2a45);
-  --sb-ink: light-dark(#6a6187, #a59cc6);
-  --sb-hl: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.07));
-  --sb-on: light-dark(#ded3fb, #3b3163);
-  --sb-on-ink: light-dark(#4a3696, #ddd2ff);
-  --sb-shadow: rgb(74 54 150 / 0.32);
-}
-:root[data-sb="collapsed"] .sb { width: 60px; cursor: e-resize; }
-:root[dir="rtl"][data-sb="collapsed"] .sb { cursor: w-resize; }
-
-/* Entrouverture au survol (souris seulement) ou au clavier. */
-@media (hover: hover) and (pointer: fine) {
-  :root[data-sb="collapsed"] .sb { transition-delay: var(--sb-close); }
-  :root[data-sb="collapsed"] .sb:is(:hover, :has(:focus-visible)) {
-    width: 220px;
-    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 24px 50px -22px light-dark(var(--sb-shadow), rgb(0 0 0 / 0.6));
-    transition-delay: var(--sb-open);
-  }
-}
-@media (hover: none), (pointer: coarse) {
-  :root[data-sb="collapsed"] .sb:has(:focus-visible) {
-    width: 220px;
-    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 24px 50px -22px light-dark(var(--sb-shadow), rgb(0 0 0 / 0.6));
-  }
+  height: 100%;
+  width: 100%;
+  padding: 12px 14px 14px;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
 }
 
-@media (max-width: 1024px) and (min-width: 721px) and (hover: hover) {
-  .sb-scrim { display: block; }
-  :root:not([data-sb="collapsed"]) .sb-scrim:not([hidden]) {
-    opacity: 1;
-    pointer-events: auto;
-  }
+.sb-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-sb="collapsed"] .sb {
+  width: 68px;
+}
+
+@media (max-width: 1024px) and (min-width: 900px) and (hover: hover) {
   :root:not([data-sb="collapsed"]) .sb {
     z-index: calc(var(--z-sidebar) + 12);
-    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 18px 40px -18px light-dark(var(--sb-shadow), rgb(0 0 0 / 0.55));
+    border-start-end-radius: 16px;
+    border-end-end-radius: 16px;
+    box-shadow: 6px 0 32px -8px var(--sb-shadow);
   }
 }
 
 body[data-has-sb="0"] .sb,
-body[data-has-sb="0"] .sb-scrim {
+body[data-has-sb="0"] .sb-mob-btn {
   display: none !important;
   view-transition-name: none !important;
 }
 
-/* ── Marque : l'icône de l'app (sans cadre) ── */
+/* ── En-tête Gemini : bouton hamburger circulaire + marque Mathix ────────── */
+.sb-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: 10px;
+  flex: none;
+}
+
+.sb-menu-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sb-muted);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, scale 160ms ease-out;
+}
+
+.sb-menu-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .sb-menu-btn:hover {
+    background: var(--sb-hover);
+    color: var(--sb-ink);
+  }
+}
+
+.sb-menu-btn:active {
+  background: var(--sb-press);
+  scale: 0.94;
+}
+
+.sb-menu-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  transition: opacity 200ms ease 60ms;
+}
+
+/* ── Marque : l'icône de l'app (sans cadre, partagée avec login/accueil) ── */
 .mx-art-badge {
   position: relative;
   display: inline-flex;
@@ -122,26 +181,29 @@ body[data-has-sb="0"] .sb-scrim {
   user-select: none;
   -webkit-user-drag: none;
 }
-/* Logo d'accueil (connexion élève/admin) : ombre douce, entrée légère. */
+
 .mx-logo--hero {
   width: clamp(80px, 9vw, 96px);
   filter: drop-shadow(0 10px 22px light-dark(rgb(11 18 38 / .16), rgb(0 0 0 / .45)));
 }
+
 @media (prefers-reduced-motion: no-preference) {
   .mx-logo--hero { animation: mx-logo-in .6s cubic-bezier(.34, 1.56, .64, 1) both; }
 }
+
 @keyframes mx-logo-in {
   from { opacity: 0; transform: translateY(6px) scale(.92); }
   to { opacity: 1; transform: none; }
 }
+
 .mx-logo--sb {
   width: 32px;
   transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
   filter: drop-shadow(0 2px 5px light-dark(rgb(11 18 38 / .14), rgb(0 0 0 / .4)));
 }
+
 @media (prefers-reduced-motion: reduce) { .mx-logo--sb { transition: none; } }
 
-/* Variante compacte pour la barre latérale (sans cadre) */
 .mx-art-badge--sb {
   min-width: 0;
   gap: 10px;
@@ -149,18 +211,16 @@ body[data-has-sb="0"] .sb-scrim {
 }
 
 .sb-brand-name {
-  position: relative;
-  z-index: 2;
-  font: 650 15.5px/1.1 var(--display);
-  letter-spacing: -0.015em;
-  color: var(--ink);
+  font: 600 17px/1.1 var(--sans);
+  letter-spacing: -0.025em;
+  color: var(--sb-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* ── Navigation principale & pied utilitaire Gemini ──────────────────────── */
 .sb-nav-wrap {
-  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -168,69 +228,94 @@ body[data-has-sb="0"] .sb-scrim {
   gap: 4px;
 }
 
-/* Pastille de survol (suit le pointeur et le focus clavier, wasm-host.js). */
-.sb-hl {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 48px;
-  border-radius: 99px;
-  opacity: 0;
-  pointer-events: none;
-  background: var(--sb-hl);
-  transform: translate3d(0, var(--sb-hl-y, 0px), 0);
-  transition: transform 320ms var(--sb-ease), opacity 200ms ease;
+.sb-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid var(--sb-sep);
+  transition: border-color 200ms ease;
 }
-.sb-hl.is-hl-on { opacity: 1; }
-.sb-hl.is-hl-snap { transition: opacity 200ms ease; }
 
+/* Entrées pilules M3 : l'icône reste à x = 24px (14px + 10px) en mode replié ET déplié */
 .sn {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  height: 48px;
-  padding: 0 14px 0 12px;
+  height: 40px;
+  padding: 0 14px 0 10px;
   border: 0;
-  border-radius: 99px;
+  border-radius: 999px;
   background: transparent;
   color: var(--sb-ink);
   text-align: start;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background-color 160ms ease, color 160ms ease, scale 160ms ease-out;
 }
-.sn--settings { margin-top: auto; }
-.sn:active { opacity: 0.62; }
+
+.sn:active {
+  background: var(--sb-press);
+  scale: 0.975;
+}
+
 @media (hover: hover) {
-  .sn:hover { color: var(--sb-on-ink); }
+  .sn:hover {
+    background: var(--sb-hover);
+    color: var(--sb-ink);
+  }
 }
-.sn.is-open {
-  background: var(--sb-on);
+
+.sn:is(.is-active, .is-open) {
+  background: var(--sb-on-bg);
   color: var(--sb-on-ink);
 }
-.sn.is-open .sn-lbl { font-weight: 600; }
+
+.sn:is(.is-active, .is-open) .sn-lbl {
+  font-weight: 600;
+}
+
+.sn:is(.is-active, .is-open) .sn-ico {
+  color: var(--sb-on-ink);
+}
+
+.sn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 .sn-ico {
   display: grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
+  color: var(--sb-muted);
+  transition: color 160ms ease;
 }
+
+.sn:hover .sn-ico {
+  color: var(--sb-ink);
+}
+
 .sn-ico svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.35;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.sn-ico svg * { vector-effect: non-scaling-stroke; }
+
+.sn-ico svg * {
+  vector-effect: non-scaling-stroke;
+}
 
 .sn-body {
   display: flex;
@@ -238,152 +323,314 @@ body[data-has-sb="0"] .sb-scrim {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  transition: opacity 240ms ease 80ms;
+  transition: opacity 200ms ease 70ms;
 }
+
 .sn-lbl {
-  font: 500 15px/1.25 var(--sans);
+  font: 500 14px/1.25 var(--sans);
   color: inherit;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.sn:focus-visible {
-  outline: 2px solid var(--sb-on-ink);
-  outline-offset: 3px;
-}
-
-/* Repliée : icônes seules ; les libellés reviennent avec l'entrouverture. */
+/* État replié : rail d'icônes pur (68 px), sans libellés ni saut horizontal */
+:root[data-sb="collapsed"] .sb-brand,
 :root[data-sb="collapsed"] .sn-body {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 120ms ease;
+  transition: opacity 100ms ease;
 }
-@media (hover: hover) and (pointer: fine) {
-  :root[data-sb="collapsed"] .sb:is(:hover, :has(:focus-visible)) .sn-body {
+
+:root[data-sb="collapsed"] .sb-foot {
+  border-top-color: transparent;
+}
+
+/* ── Infobulle native popover="hint" (rail replié, top-layer + Anchor Pos.) ─ */
+.sb-tip {
+  margin: 0;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: light-dark(#1f1f1f, #e3e3e3);
+  color: light-dark(#ffffff, #1f1f1f);
+  font: 500 12px/1.3 var(--sans);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 140ms ease, transform 140ms ease, display 140ms allow-discrete, overlay 140ms allow-discrete;
+}
+
+.sb-tip:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .sb-tip:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+@supports (position-area: inline-end) {
+  .sb-tip {
+    position-anchor: --sb-tip-anchor;
+    position-area: inline-end;
+    position-try-fallbacks: flip-inline;
+    inset: auto;
+    margin-inline-start: 16px;
+  }
+}
+
+/* ── Tablette portrait (<= 899px), mobile & tactile : tiroir coulissant Google Gemini ─ */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+  .sb-mob-btn {
+    position: fixed;
+    top: calc(var(--cadre) + env(safe-area-inset-top, 0px) + 6px);
+    inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px) + 10px);
+    z-index: 350;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 160ms ease, scale 160ms ease-out;
+  }
+
+  .sb-mob-btn svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sb-mob-btn:active {
+    background: color-mix(in oklab, var(--ink) 10%, var(--bg));
+    scale: 0.93;
+  }
+
+  .sb-mob-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Tiroir top-layer avec scroll-snap natif (glissé du doigt) */
+  .sb,
+  :root[data-sb="collapsed"] .sb {
+    --drawer-width: min(296px, 82dvw, calc(100dvw - 44px));
+    --drawer-backdrop: 0;
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    transition: none;
+    view-transition-name: none;
+  }
+
+  .sb:is(:popover-open, .\:popover-open),
+  :root[data-sb="collapsed"] .sb:is(:popover-open, .\:popover-open) {
+    display: block;
+  }
+
+  .sb::backdrop {
+    background: #000;
+    opacity: calc(var(--drawer-backdrop) * 0.45);
+  }
+
+  .sb-scroller {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawer-width) 100%;
+    width: 100%;
+    height: 100svh;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .sb-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sb-scroller {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Espaceur fermé : cible initiale pour animer l'ouverture */
+  .sb-scroller::after {
+    content: "";
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+  }
+
+  .sb-sheet {
+    height: 100svh;
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 14px)
+      14px
+      calc(env(safe-area-inset-bottom, 0px) + 18px);
+    background: var(--sb-bg);
+    border-inline-end: 1px solid var(--sb-sep);
+    border-start-end-radius: 20px;
+    border-end-end-radius: 20px;
+    box-shadow: 8px 0 36px rgba(0, 0, 0, 0.22);
+    scroll-snap-align: start;
+  }
+
+  /* Toujours déplié dans le tiroir mobile (même si data-sb="collapsed" est posé) */
+  :root[data-sb="collapsed"] .sb .sb-brand,
+  :root[data-sb="collapsed"] .sb .sn-body {
     opacity: 1;
     pointer-events: auto;
-    transition: opacity 220ms ease calc(var(--sb-open) + 120ms);
   }
-}
-@media (hover: none), (pointer: coarse) {
-  :root[data-sb="collapsed"] .sb:has(:focus-visible) .sn-body { opacity: 1; }
-}
-.sb .sn { cursor: pointer; }
 
-/* Téléphone et tablette tactile (Galaxy Tab, iPad… : sans survol, jusqu'à
-   1400px) : capsule floutée en bas, à l'intérieur du cadre. La requête suit
-   les capacités de l'appareil, pas sa résolution ni sa densité de pixels. */
-@media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-width: 1400px) {
-  .sb,
-  :root[data-sb="collapsed"] .sb {
-    inset: auto calc(var(--cadre) + 8px) calc(var(--cadre) + 8px + env(safe-area-inset-bottom, 0px));
-    width: auto !important;
-    height: 62px;
-    flex-direction: row;
-    align-items: center;
-    padding: 5px;
-    border-radius: 22px;
-    cursor: default;
-    z-index: 405; /* au-dessus du fondu intérieur du cadre, sous les boîtes */
-    background-color: color-mix(in oklab, var(--sb-bg) 94%, transparent);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 8px 28px light-dark(var(--sb-shadow), rgb(0 0 0 / 0.4));
+  :root[data-sb="collapsed"] .sb .sb-foot {
+    border-top-color: var(--sb-sep);
   }
-  .sb-hl,
-  .sn-body,
-  .sb-scrim {
-    display: none !important;
+
+  .sb-menu-btn {
+    width: 44px;
+    height: 44px;
   }
-  .sb-nav-wrap {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-around;
-    gap: 0;
-    width: 100%;
+
+  .sn {
+    min-height: 44px;
+    height: 44px;
   }
-  .sn,
-  :root[data-sb="collapsed"] .sn {
-    flex: 1 1 0;
-    height: 52px;
-    padding: 0;
-    margin: 0;
-    justify-content: center;
-    border-radius: 17px;
-  }
-  .sn--settings { margin-top: 0; }
 }
 
-/* Tablette : la capsule se centre, sans s'étirer sur toute la largeur. */
-@media (hover: none) and (pointer: coarse) and (min-width: 721px) and (max-width: 1400px) {
-  .sb,
-  :root[data-sb="collapsed"] .sb {
-    inset-inline: max(calc(var(--cadre) + 12px), calc(50% - 230px));
-    bottom: calc(var(--cadre) + 12px + env(safe-area-inset-bottom, 0px));
-    height: 64px;
+/* Fondu d'arrière-plan lié au défilement du tiroir (CSS pur si supporté) */
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes sbDrawerBackdrop {
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
+  }
+
+  @media (max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+    .sb {
+      timeline-scope: --sb-drawer-fade;
+      animation: sbDrawerBackdrop linear both;
+      animation-timeline: --sb-drawer-fade;
+    }
+
+    .sb-scroller {
+      scroll-timeline: --sb-drawer-fade inline;
+    }
   }
 }
 
 @media (forced-colors: active) {
-  .sb { border: 1px solid CanvasText; }
-  .sb-hl { display: none; }
-  .sn.is-open { outline: 2px solid Highlight; }
+  .sb,
+  .sb-sheet,
+  .sb-mob-btn,
+  .sb-tip {
+    border: 1px solid CanvasText;
+  }
+  .sn:is(.is-active, .is-open) {
+    outline: 2px solid Highlight;
+  }
 }
 
-/* ── Minuteur unifié (.mx-timer) : Quiz, Concours & Épreuves ───────────── */
+/* ── Minuteur unifié (.mx-timer) : capsule futuriste calme & cohérente ─────
+   Sans point latéral : verre dépoli tonal harmonisé aux 4 palettes, filet
+   optique discret en base, chiffres tabulaires en glissement odomètre doux. */
 .mx-timer {
-  --tm-bg: light-dark(linear-gradient(180deg, #ffffff 0%, #f8f4ec 100%), linear-gradient(180deg, oklch(0.24 0.018 75) 0%, oklch(0.195 0.016 75) 100%));
-  --tm-bd: light-dark(#dfd7ca, oklch(0.35 0.022 76));
-  --tm-lip: light-dark(#e2dacd, oklch(0.115 0.012 75));
-  --tm-ink: light-dark(#23201c, oklch(0.94 0.018 82));
-  --tm-sub: light-dark(#767067, oklch(0.68 0.02 80));
-  --tm-dot: light-dark(#4255ff, #7d8dff);
-  --tm-dot-glow: light-dark(rgba(66, 85, 255, 0.24), rgba(125, 141, 255, 0.34));
+  --tm-glow: var(--accent);
+  --tm-bg: color-mix(in oklab, var(--surface) 82%, var(--accent-soft) 18%);
+  --tm-bd: color-mix(in oklab, var(--accent) 16%, var(--line));
+  --tm-ink: var(--ink);
+  --tm-sub: var(--muted);
 
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.35rem;
   flex: none;
   height: 36px;
-  padding: 0 0.85rem 0 0.72rem;
+  padding: 0 0.95rem;
   border: 1px solid var(--tm-bd);
   border-radius: 999px;
   background: var(--tm-bg);
   color: var(--tm-ink);
   box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.07)),
-    0 2px 0 var(--tm-lip),
-    0 8px 18px -12px light-dark(rgba(36, 33, 29, 0.2), rgba(0, 0, 0, 0.55));
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.08)),
+    0 6px 18px -12px color-mix(in oklab, var(--tm-glow) 32%, transparent);
   white-space: nowrap;
+  overflow: hidden;
   transition:
-    background 280ms ease,
-    border-color 280ms ease,
-    box-shadow 280ms ease,
-    color 280ms ease;
+    background-color 320ms ease,
+    border-color 320ms ease,
+    box-shadow 320ms ease,
+    color 320ms ease;
 }
+
+/* Filet optique calme le long du bord inférieur */
+.mx-timer::after {
+  content: "";
+  position: absolute;
+  inset-inline: 24%;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--tm-glow) 72%, transparent), transparent);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 320ms ease, background 320ms ease;
+}
+
 .mx-timer__dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--tm-dot);
-  box-shadow: 0 0 0 3px var(--tm-dot-glow);
-  transition: background-color 280ms ease, box-shadow 280ms ease;
+  display: none;
 }
+
 .mx-timer__val {
   display: inline-block;
   min-width: 5ch;
-  font: 600 0.875rem/1 var(--mono);
+  text-align: center;
+  font: 500 0.875rem/1 var(--mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.06em;
   transition: color 280ms ease;
 }
+
 .mx-timer__val > span {
   display: inline-block;
-  animation: mxTimerTick 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mxTimerTick 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 /* Glissement vertical soyeux des chiffres (digit-roll) + deux-points respirant */
 .mx-timer__val.is-odometer {
   display: inline-flex;
@@ -391,10 +638,11 @@ body[data-has-sb="0"] .sb-scrim {
   min-width: auto;
   letter-spacing: 0;
 }
+
 .mx-digit-slot {
   position: relative;
   display: inline-block;
-  width: 0.62em;
+  width: 0.58em;
   height: 1.28em;
   overflow: hidden;
   text-align: center;
@@ -402,6 +650,7 @@ body[data-has-sb="0"] .sb-scrim {
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
+
 .mx-digit-val {
   position: absolute;
   inset: 0;
@@ -409,90 +658,99 @@ body[data-has-sb="0"] .sb-scrim {
   place-items: center;
   will-change: transform, opacity;
 }
+
 .mx-digit-val.is-out { animation: mxDigitOut 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .mx-digit-val.is-in { animation: mxDigitIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
 .mx-colon {
   display: inline-block;
-  width: 0.42em;
+  width: 0.30em;
   text-align: center;
   transform: translateY(-0.04em);
-  opacity: 0.72;
-  animation: mxColonBreath 1.8s ease-in-out infinite;
+  opacity: 0.6;
+  animation: mxColonBreath 2.2s ease-in-out infinite;
 }
+
 .mx-timer.is-out .mx-colon,
-.mx-timer.is-done .mx-colon { animation: none; opacity: 0.45; }
+.mx-timer.is-done .mx-colon {
+  animation: none;
+  opacity: 0.4;
+}
+
 @keyframes mxDigitOut {
   from { transform: translateY(0); opacity: 1; }
   to { transform: translateY(-88%); opacity: 0; }
 }
+
 @keyframes mxDigitIn {
   from { transform: translateY(88%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
+
 @keyframes mxColonBreath {
-  0%, 100% { opacity: 0.85; }
-  50% { opacity: 0.28; }
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 0.24; }
 }
+
 .mx-timer__sub {
-  margin-inline-start: 0.1rem;
+  margin-inline-start: 0.12rem;
   font: 500 0.74rem/1 var(--mono);
   color: var(--tm-sub);
+  opacity: 0.85;
 }
-/* États sémantiques : attention (ambre), urgence (carmin + onde radar), expiré, validé (émeraude) */
+
+/* États sémantiques apaisés : attention (sable/or), urgence douce (carmin), validé (émeraude) */
 .mx-timer.is-warn {
-  --tm-bg: light-dark(linear-gradient(180deg, #fffdf7 0%, #fef4de 100%), linear-gradient(180deg, oklch(0.25 0.032 76) 0%, oklch(0.2 0.028 74) 100%));
-  --tm-bd: light-dark(#e9c782, oklch(0.45 0.08 75));
-  --tm-lip: light-dark(#e2bd72, oklch(0.14 0.02 74));
-  --tm-ink: light-dark(#8a4b08, #fcd34d);
-  --tm-dot: light-dark(#d97706, #fbbf24);
-  --tm-dot-glow: light-dark(rgba(217, 119, 6, 0.24), rgba(251, 191, 36, 0.3));
+  --tm-glow: var(--gold);
+  --tm-bg: color-mix(in oklab, var(--gold-soft) 76%, var(--surface));
+  --tm-bd: color-mix(in oklab, var(--gold) 28%, var(--line));
+  --tm-ink: var(--gold);
 }
+
 .mx-timer.is-low,
 .mx-timer.is-out {
-  --tm-bg: light-dark(linear-gradient(180deg, #fffafa 0%, #fdeceb 100%), linear-gradient(180deg, oklch(0.245 0.042 22) 0%, oklch(0.195 0.036 22) 100%));
-  --tm-bd: light-dark(#eab0aa, oklch(0.45 0.1 24));
-  --tm-lip: light-dark(#e29d96, oklch(0.13 0.025 22));
-  --tm-ink: light-dark(#b42318, #fca5a5);
-  --tm-dot: light-dark(#dc2626, #f87171);
-  --tm-dot-glow: light-dark(rgba(220, 38, 38, 0.22), rgba(248, 113, 113, 0.28));
+  --tm-glow: var(--err);
+  --tm-bg: color-mix(in oklab, var(--err) 9%, var(--surface));
+  --tm-bd: color-mix(in oklab, var(--err) 28%, var(--line));
+  --tm-ink: var(--err);
 }
-.mx-timer.is-low .mx-timer__dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1.5px solid var(--tm-dot);
-  animation: mxTimerPing 1.25s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+
+.mx-timer.is-low::after {
+  animation: mxHorizonCalm 2.4s ease-in-out infinite;
 }
+
 .mx-timer.is-done {
-  --tm-bg: light-dark(linear-gradient(180deg, #fafefb 0%, #eaf8f1 100%), linear-gradient(180deg, oklch(0.235 0.032 160) 0%, oklch(0.19 0.028 160) 100%));
-  --tm-bd: light-dark(#a6dcc4, oklch(0.42 0.075 160));
-  --tm-lip: light-dark(#97d2b8, oklch(0.13 0.02 160));
-  --tm-ink: light-dark(#116648, #6ee7b7);
-  --tm-dot: light-dark(#16805b, #34d399);
-  --tm-dot-glow: light-dark(rgba(22, 128, 91, 0.2), rgba(52, 211, 153, 0.28));
+  --tm-glow: var(--ok);
+  --tm-bg: color-mix(in oklab, var(--ok) 10%, var(--surface));
+  --tm-bd: color-mix(in oklab, var(--ok) 28%, var(--line));
+  --tm-ink: var(--ok);
 }
+
 @keyframes mxTimerTick {
-  from { opacity: 0.8; transform: translateY(-1px); }
+  from { opacity: 0.78; transform: translateY(-1px); }
 }
-@keyframes mxTimerPing {
-  0% { transform: scale(0.85); opacity: 0.78; }
-  100% { transform: scale(2.25); opacity: 0; }
+
+@keyframes mxHorizonCalm {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 0.28; }
 }
+
 @media (max-width: 639px) {
-  .mx-timer { height: 34px; padding: 0 0.72rem 0 0.62rem; gap: 0.42rem; }
+  .mx-timer { height: 34px; padding: 0 0.82rem; }
   .mx-timer__val { font-size: 0.82rem; }
   .mx-timer__sub { display: none; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .mx-timer__val > span,
   .mx-digit-val,
   .mx-colon,
-  .mx-timer.is-low .mx-timer__dot::after { animation: none !important; }
+  .mx-timer.is-low::after { animation: none !important; }
 }
+
 @media (forced-colors: active) {
   .mx-timer { border: 1px solid ButtonText; background: Canvas; color: CanvasText; box-shadow: none; }
-  .mx-timer__dot { background: Highlight; box-shadow: none; }
+  .mx-timer::after { display: none; }
 }
 
 /* ── Boutons ────────────────────────────────────────────────────────────── */
@@ -1440,7 +1698,7 @@ button.it:active {
 }
 
 /* Lignes « libellé · contrôle » */
-#set .set-list { display: grid; }
+#set .set-list { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* Moment des rappels : sélecteur compact, aligné sur la ligne ; pleine largeur sur téléphone. */
 #set .set-select--compact { flex: 0 1 256px; max-width: 62%; }
 #set .set-select--compact select { min-block-size: 36px; height: auto; padding-block: 8px; font-size: 13px; }
@@ -1452,7 +1710,9 @@ button.it:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
+  min-width: 0;
+  max-width: 100%;
   min-height: 56px;
   margin: 0;
   padding: 10px 0;
@@ -1726,8 +1986,8 @@ button.it:active {
   [dir="rtl"] #set::before { transform: translateX(50%); }
   #set .set-head { padding-block: 22px 12px; }
   #set .set-close {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
   #set .set-fld input {
     min-block-size: 44px;
@@ -1752,10 +2012,31 @@ button.it:active {
     height: 44px;
   }
 }
-@media (max-width: 480px) {
-  #set .set-row:has(> .set-row__actions) { flex-wrap: wrap; }
-  #set .set-row__actions { width: 100%; }
-  #set .set-row__actions .btn { flex: 1; }
+@media (max-width: 520px) {
+  #set .set-row:has(> .set-row__actions),
+  #set .set-row:has(> .btn),
+  #set .set-row:has(> .google-auth-btn) {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  #set .set-row:has(> .btn) > .set-row__text,
+  #set .set-row:has(> .google-auth-btn) > .set-row__text {
+    flex: 1 1 100%;
+  }
+  #set .set-row > .btn,
+  #set .set-row > .google-auth-btn {
+    min-height: 42px;
+    height: 42px;
+  }
+  #set .set-row__actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  #set .set-row__actions .btn {
+    flex: 1 1 120px;
+    min-height: 42px;
+    height: 42px;
+  }
 }
 @media (max-width: 380px) {
   #set .set-profile-grid { grid-template-columns: 1fr; }
@@ -2041,20 +2322,22 @@ body[data-v="admin"] .close-x:hover:not(:disabled) svg {
 
 .toast-stack {
   position: fixed;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  top: calc(var(--cadre, 0px) + env(safe-area-inset-top, 0px) + 14px);
+  bottom: auto;
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: min(92vw, 440px);
+  width: min(92vw, 420px);
   pointer-events: none;
 }
-/* Popover natif (top layer) : la pile passe au-dessus d'une modale ouverte. */
+/* Popover natif (top layer) : la pile passe au-dessus d'une modale ouverte, sans masquer les actions basses. */
 .toast-stack[popover] {
   inset: auto;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  top: calc(var(--cadre, 0px) + env(safe-area-inset-top, 0px) + 14px);
+  bottom: auto;
   left: 50%;
   margin: 0;
   padding: 0;
@@ -2062,12 +2345,6 @@ body[data-v="admin"] .close-x:hover:not(:disabled) svg {
   background: none;
   overflow: visible;
   color: inherit;
-}
-
-@media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-width: 1400px) {
-  body:not([data-has-sb="0"]) .toast-stack {
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 @media (max-width: 720px), (pointer: coarse) {
@@ -2411,7 +2688,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   position: relative;
   overflow: hidden;
   container-type: inline-size;
-  height: clamp(270px, 42svh, 400px);
+  height: clamp(180px, 24svh, 232px);
   padding-top: env(safe-area-inset-top);
   display: flex;
   flex-direction: column;
