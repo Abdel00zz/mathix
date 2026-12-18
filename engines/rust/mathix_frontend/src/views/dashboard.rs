@@ -258,21 +258,46 @@ fn class_crumb_parts(class_id: &str, title: &str, is_ar: bool) -> (String, Strin
     (t.to_string(), String::new())
 }
 
-/// Fil d'Ariane de la classe, en tête de l'accueil : un clic ouvre les
+/// Ordinal à la française en tête de libellé : « 2e Bac » → 2<sup>e</sup>&nbsp;Bac,
+/// « 1re année » → 1<sup>re</sup>&nbsp;année ; le reste est échappé tel quel.
+fn ordinal_html(text: &str) -> String {
+    let digits = text.bytes().take_while(u8::is_ascii_digit).count();
+    if digits > 0 {
+        let rest = &text[digits..];
+        for suf in ["re", "er", "e"] {
+            if let Some(after) = rest.strip_prefix(suf).and_then(|r| r.strip_prefix(' ')) {
+                return format!("{}<sup>{suf}</sup>&nbsp;{}", &text[..digits], esc(after.trim_start()));
+            }
+        }
+    }
+    esc(text)
+}
+
+/// Étiquette de la classe, en tête de l'accueil (même pastille que « Se
+/// connecter ») : le niveau en encre, la filière en gris ; un clic ouvre les
 /// paramètres pour changer de classe.
 fn class_crumb(class_id: &str, title: &str, is_ar: bool) -> String {
     let (niv, fil) = class_crumb_parts(class_id, title, is_ar);
     let tip = if is_ar { "تغيير المستوى" } else { "Changer de classe" };
-    let fil_html = if fil.is_empty() {
-        String::new()
-    } else {
-        format!(r#"<span class="hk-fil">{}</span>"#, esc(&fil))
+    // Forme courte de la filière, montrée quand la barre manque de place.
+    let court = match fil.as_str() {
+        "Sciences Expérimentales" => Some("Sc. Exp."),
+        "Sciences Mathématiques" => Some("Sc. Math."),
+        _ => None,
+    };
+    let fil_html = match (fil.is_empty(), court) {
+        (true, _) => String::new(),
+        (false, Some(c)) => format!(
+            r#"<span class="hk-fil hk-long">{}</span><span class="hk-fil hk-court" aria-hidden="true">{c}</span>"#,
+            ordinal_html(&fil)
+        ),
+        (false, None) => format!(r#"<span class="hk-fil">{}</span>"#, ordinal_html(&fil)),
     };
     format!(
         r#"<button type="button" class="hero-kicker ar-auto" {act} title="{tip}" aria-label="{label} · {tip}"><span class="hk-niv">{niv}</span>{fil_html}</button>"#,
         act = data_action(Action::OpenSettings),
-        label = esc_attr(&format!("{niv} {fil}").trim().to_string()),
-        niv = esc(&niv),
+        label = esc_attr(format!("{niv} {fil}").trim()),
+        niv = ordinal_html(&niv),
     )
 }
 
@@ -2699,6 +2724,17 @@ mod tests {
         assert!(res.contains("Exercice 4"));
         assert!(!res.contains("11 pts") && !res.contains("Fonction et suite"), "no title nor barème in the list: {res}");
         assert!(res.contains("?theme=suites-numeriques&ex=ex4"));
+    }
+
+    #[test]
+    fn class_label_sets_french_ordinals_in_superscript() {
+        let h = class_crumb("2eme-bac-sc-ex", "2e Bac Sciences Expérimentales", false);
+        assert!(h.contains(r#"<span class="hk-niv">2<sup>e</sup>&nbsp;Bac</span><span class="hk-fil hk-long">Sciences Expérimentales</span><span class="hk-fil hk-court" aria-hidden="true">Sc. Exp.</span>"#));
+        assert!(h.contains(r#"aria-label="2e Bac Sciences Expérimentales · Changer de classe""#));
+        let c = class_crumb("1ere-annee-college", "1re année collégiale", false);
+        assert!(c.contains(r#"<span class="hk-fil">1<sup>re</sup>&nbsp;année</span>"#));
+        assert_eq!(ordinal_html("Tronc commun"), "Tronc commun");
+        assert_eq!(ordinal_html("2024"), "2024");
     }
 
     #[test]

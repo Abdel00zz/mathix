@@ -90,7 +90,6 @@ pub struct App {
     pub is_admin: bool,
     pub root_prefix: String,
     pub prefers_dark: bool,
-    pub viewport_width: u64,
     /// Décalage horaire du navigateur (minutes à l'est d'UTC) : jours et heures d'étude locaux.
     pub tz_offset_min: i64,
     pub current_hash: String,
@@ -133,7 +132,6 @@ impl App {
             is_admin: false,
             root_prefix: String::new(),
             prefers_dark: false,
-            viewport_width: 1280,
             tz_offset_min: 60,
             current_hash: String::new(),
             current_route: Route::RolePicker,
@@ -209,17 +207,6 @@ impl App {
                 self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(self.prefers_dark);
                 let mut effs = Vec::new();
                 self.push_shell_sync(&mut effs);
-                json!({ "ok": true, "effects": effs })
-            }
-            "resize" => {
-                let prev_col = self.is_sb_collapsed();
-                if let Some(w) = req["viewportWidth"].as_u64() {
-                    self.viewport_width = w;
-                }
-                let mut effs = Vec::new();
-                if !self.is_admin && self.is_sb_collapsed() != prev_col {
-                    self.push_shell_sync(&mut effs);
-                }
                 json!({ "ok": true, "effects": effs })
             }
             _ => json!({ "ok": false, "error": format!("Unknown op: {op}"), "effects": [] }),
@@ -442,7 +429,6 @@ impl App {
         }
         self.root_prefix = req["rootPrefix"].as_str().unwrap_or("").to_string();
         self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(false);
-        self.viewport_width = req["viewportWidth"].as_u64().unwrap_or(1280);
         self.tz_offset_min = req["tzOffsetMin"].as_i64().unwrap_or(60).clamp(-840, 840);
         let profile_migrated = self.store.load_from_storage(&req["storage"], &req["session"]);
 

@@ -1258,36 +1258,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.kl {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 6px;
-}
-.kl label {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-}
-.kl label:hover { border-color: var(--muted); }
-.kl label:has(:checked) {
-  border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
-  background: color-mix(in srgb, var(--ok) 6%, var(--surface));
-}
-.kl input {
-  margin-top: 4px;
-  accent-color: var(--accent);
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
 
 .bx {
   margin-top: 14px;
@@ -1295,20 +1265,7 @@
   gap: 12px;
 }
 
-.dif {
-  color: var(--am);
-  font-size: 13px;
-  letter-spacing: 2px;
-}
 
-.qed {
-  display: block;
-  width: 10px;
-  height: 10px;
-  margin: 12px 0 0 auto;
-  background: var(--ink);
-  border-radius: 1px;
-}
 
 .lex-grid {
   display: grid;
@@ -1325,16 +1282,6 @@
   .lex-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
-  }
-}
-@media (max-width: 720px) {
-  #dash.page-main {
-    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  #dash .tab,
-  #dash .ef-btn,
-  #dash .cc-school-tab {
-    min-height: 38px;
   }
 }
 .lex-item {
@@ -1415,7 +1362,7 @@ html[lang="ar"] .lex-ar {
   background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 42%);
 }
 .act > span { display: flex; align-items: center; gap: 8px; }
-@media (max-width: 720px) {
+@media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-width: 1400px) {
   .act {
     bottom: calc(54px + env(safe-area-inset-bottom, 0px));
     padding: 12px 0;
@@ -1797,9 +1744,6 @@ html[lang="ar"] .lex-ar {
   min-height: 320px;
 }
 
-@media (min-width: 1040px) {
-
-}
 .kpi {
   padding: 14px 16px;
   border: 1px solid var(--line);

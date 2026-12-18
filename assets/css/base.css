@@ -11,8 +11,10 @@ html {
   accent-color: var(--accent);
   caret-color: var(--accent);
   overflow-x: clip;
-  scroll-padding-top: env(safe-area-inset-top, 0px);
-  scrollbar-color: var(--muted) var(--bg);
+  scroll-padding-block: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + var(--cadre, 0px) + 12px);
+  /* Barre de défilement fine, de la teinte du contour : elle se fond dans le cadre. */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--contour, var(--line)) 62%, var(--muted)) transparent;
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
 }
@@ -61,7 +63,7 @@ body {
   padding-inline-start: var(--sbw);
 }
 
-@media (max-width: 1024px) and (min-width: 721px) {
+@media (max-width: 1024px) and (min-width: 721px) and (hover: hover) {
   :root,
   :root[data-sb="collapsed"] {
     --sbw: 106px;
@@ -71,7 +73,8 @@ body {
   }
 }
 
-@media (max-width: 720px) {
+/* Barre en capsule (téléphone, tablette tactile) : plus de marge latérale. */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-width: 1400px) {
   :root,
   :root[data-sb="collapsed"] {
     --sbw: 0px;
@@ -80,6 +83,10 @@ body {
   :root[data-sb="collapsed"] body {
     padding-inline-start: 0;
   }
+}
+
+@media (hover: none) and (pointer: coarse) and (min-width: 721px) and (max-width: 1400px) {
+  body:not([data-has-sb="0"], [data-v="login"], [data-v="admin"]) { padding-bottom: calc(var(--cadre) + 88px + env(safe-area-inset-bottom, 0px)); }
 }
 
 body[data-has-sb="0"],
@@ -535,25 +542,21 @@ dialog p {
     padding-bottom: 4px;
     border-bottom: 1px solid #e2e8f0;
   }
-  #les details.blk.is-socratic,
-  #les details.blk.is-reveal {
+  #les details.blk.is-socratic {
     margin: 12px 0 !important;
     break-inside: avoid;
   }
-  #les details.blk.is-socratic > summary,
-  #les details.blk.is-reveal > summary {
+  #les details.blk.is-socratic > summary {
     justify-content: flex-start !important;
     text-align: left !important;
     padding: 4px 0 !important;
     min-height: 0 !important;
   }
-  #les details.blk.is-socratic > summary .blk-q,
-  #les details.blk.is-reveal > summary .blk-q {
+  #les details.blk.is-socratic > summary .blk-q {
     text-align: left !important;
     font-size: 12.5pt !important;
   }
-  #les details.blk.is-socratic > .bx,
-  #les details.blk.is-reveal > .bx {
+  #les details.blk.is-socratic > .bx {
     max-width: 100% !important;
     margin: 4px 0 8px !important;
     padding: 10px 14px !important;
@@ -639,6 +642,8 @@ body:not([data-v="admin"])::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  contain: strict;
+  will-change: transform;
   background: radial-gradient(circle, var(--point-bord, transparent) 1.1px, transparent 1.45px) calc(50% + var(--sbw) / 2) 16px / 32px 32px;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
   mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
@@ -653,12 +658,20 @@ body:not([data-v="admin"])::after {
     calc(var(--marge) + env(safe-area-inset-left, 0px));
   z-index: 400;
   border: var(--trait) solid var(--contour, var(--line));
-  border-radius: 20px;
-  box-shadow: 0 0 0 60px var(--bg);
+  border-radius: var(--cadre-r, 20px);
+  /* Dehors : un aplat du fond masque ce qui défile dans la marge.
+     Dedans : un filet gravé, puis un fondu bref en haut et en bas, pour que
+     le contenu s'efface en glissant sous le contour au lieu d'être tranché. */
+  box-shadow:
+    0 0 0 60px var(--bg),
+    inset 0 0 0 1px color-mix(in oklab, var(--contour, var(--line)) 90%, var(--ink)),
+    inset 0 10px 8px -8px var(--bg),
+    inset 0 -10px 8px -8px var(--bg);
   pointer-events: none;
+  will-change: transform;
 }
 @media (max-width: 700px) {
-  body:not([data-v="admin"])::after { border-radius: 16px; }
+  :root { --cadre-r: 16px; }
 }
 body[data-v="admin"] { --cadre: 0px; }
 @media print {

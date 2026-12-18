@@ -484,7 +484,6 @@ impl App {
         action: Action,
         data: &Value,
         value: &str,
-        checked: bool,
         effs: &mut Vec<Value>,
     ) {
         match action {
@@ -1019,12 +1018,6 @@ impl App {
                     effs.push(json!({ "type": "toast", "message": "Compte ajouté", "tone": "ok" }));
                     self.render_current_route(effs, "none");
                 }
-            }
-            Action::AdminFreeMode => {
-                effs.push(self.store.set_config_free_mode(checked));
-                effs.push(json!({ "type": "cloud-push-now" }));
-                effs.push(self.store.push_activity("free-mode", if checked { "Mode libre global activé" } else { "Mode libre global désactivé" }, "admin", self.now_ms));
-                self.render_current_route(effs, "none");
             }
             Action::AdminNotifSubtab => {
                 self.admin_state.notif_subtab = data["sub"].as_str().unwrap_or("send").to_string();

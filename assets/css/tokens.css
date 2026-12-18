@@ -161,15 +161,6 @@
   --pl-lemon-ink: light-dark(#7a6400, #faf089);
   --pl-wash: light-dark(var(--pl-lilac), color-mix(in srgb, var(--pl-lilac) 7%, transparent));
 
-  /* Une couleur d'identité par onglet du tableau de bord : aplats francs, un
-     cran plus profonds que les pastels (texte blanc ≥ 5:1 en clair) ; en sombre,
-     la même teinte éclaircie porte une encre nuit (≥ 7,8:1). */
-  --tab-cours: light-dark(#0a72ab, #5cc8f7);
-  --tab-examens: light-dark(#5a51d4, #a9a3ff);
-  --tab-problemes: light-dark(#077a60, #56dcb8);
-  --tab-olympiades: light-dark(#a83f84, #f29ad6);
-  --tab-concours: light-dark(#a3560a, #f7b866);
-  --tab-on: light-dark(#ffffff, #0b1030);
 }
 
 /* Grands écrans QHD / 2K / Ultrawide (>= 1920px) : confort proportionnel sans lignes trop longues */
@@ -223,9 +214,9 @@
    ----------------------------------------------------------------------------
    Une règle par palette ; chaque valeur porte sa version claire et sa version
    sombre (light-dark()), le thème ne fait que basculer color-scheme.
-   Chaque palette fixe aussi ses rôles du tableau de bord (--pl-*) et la
-   couleur d'identité de ses onglets (--tab-*) : changer de palette change
-   tout le tableau de bord, pas seulement le fond.
+   Chaque palette fixe aussi ses rôles du tableau de bord (--pl-*) : changer
+   de palette change tout le tableau de bord, pas seulement le fond ; les
+   rubriques prennent leur teinte plus bas (body[data-section]).
      Cobalt   (« quizlet »)  : nuit indigo, indigo électrique, or — à la Quizlet
      Graphite (« mineral »)  : noir graphite, vert vif, couleurs franches — à la Brilliant
      Océan    (« manuscrit »): bleu abyssal, bleu franc, sobre — à la Coursera
@@ -297,12 +288,6 @@
   --pl-on: var(--ink);
   --pl-wash: var(--sable);
 
-  --tab-cours: var(--accent);
-  --tab-examens: var(--accent);
-  --tab-problemes: var(--accent);
-  --tab-olympiades: var(--accent);
-  --tab-concours: var(--accent);
-  --tab-on: var(--on-accent);
 }
 
 /* ── Graphite (« mineral ») : à la Brilliant ─────────────────────────────── */
@@ -351,12 +336,6 @@
   --pl-on: #0b0c0f;
   --pl-wash: light-dark(#eef1ec, rgba(255, 255, 255, 0.045));
 
-  --tab-cours: light-dark(#0b8a4c, #2fe08a);
-  --tab-examens: light-dark(#1f63c8, #64a8ff);
-  --tab-problemes: light-dark(#d4540a, #ff922b);
-  --tab-olympiades: light-dark(#6d3fe0, #b197fc);
-  --tab-concours: light-dark(#946200, #ffc83d);
-  --tab-on: light-dark(#ffffff, #0b0c0f);
 }
 
 /* ── Océan (« manuscrit ») : à la Coursera ───────────────────────────────── */
@@ -405,12 +384,6 @@
   --pl-on: #04101f;
   --pl-wash: light-dark(#edf4ff, rgba(90, 163, 255, 0.08));
 
-  --tab-cours: light-dark(#0056d2, #6aaeff);
-  --tab-examens: light-dark(#5b46c9, #a996ff);
-  --tab-problemes: light-dark(#c2410c, #ff9a62);
-  --tab-olympiades: light-dark(#b3246f, #f28dc6);
-  --tab-concours: light-dark(#0b7a5f, #4fe0b8);
-  --tab-on: light-dark(#ffffff, #04101f);
 }
 
 /* ── Aurore (« atelier ») : futuriste, violet et cyan néon ──────────────── */
@@ -459,12 +432,6 @@
   --pl-on: #0b0819;
   --pl-wash: light-dark(#f2edff, rgba(169, 139, 255, 0.09));
 
-  --tab-cours: light-dark(#6d3cff, #b49cff);
-  --tab-examens: light-dark(#0b7fa8, #46e0ff);
-  --tab-problemes: light-dark(#d1306b, #ff8ab3);
-  --tab-olympiades: light-dark(#b021c4, #f08cff);
-  --tab-concours: light-dark(#a85a00, #ffc163);
-  --tab-on: light-dark(#ffffff, #0b0819);
 }
 
 .t-mono { font-family: var(--mono); }
@@ -477,7 +444,7 @@ html[dir="rtl"] .ar-auto,
    Une collection de quatre encres sœurs, même clarté et même saturation
    perceptuelles (oklch), seules leurs teintes s'écartent pour que chaque
    section se reconnaisse d'un coup d'œil sans rompre l'harmonie :
-     (palettes autres qu'Encre ; Encre garde un seul bleu partout)
+     (toutes les palettes, Encre comprise : la barre latérale prend cet aplat)
      Apprendre   → accent de la palette choisie
      Examens     → Lagon      (bleu d'eau profonde, rigueur du jour J)
      Problèmes   → Terre cuite (chaleur du concret, du monde réel)
@@ -485,22 +452,22 @@ html[dir="rtl"] .ar-auto,
      Concours    → Jade       (cap, ambition)
    Toute l'interface associée (onglets, filtres, années, pages de sujet,
    quiz) hérite de --accent ; les teintes dérivées sont recalculées ici. */
-:root[data-palette]:not([data-palette="quizlet"]) body:is([data-section="examens"], [data-section="problemes"], [data-section="olympiades"], [data-section="concours"]) {
+body:is([data-section="examens"], [data-section="problemes"], [data-section="olympiades"], [data-section="concours"]) {
   --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
   --accent-border: color-mix(in oklab, var(--accent) 36%, var(--line));
   --ring: color-mix(in oklab, var(--accent) 26%, transparent);
   --on-accent: light-dark(#ffffff, oklch(17% 0.025 260));
 }
-:root[data-palette]:not([data-palette="quizlet"]) body[data-section="examens"] {
+body[data-section="examens"] {
   --accent: light-dark(oklch(49% 0.12 236), oklch(77% 0.11 228));
 }
-:root[data-palette]:not([data-palette="quizlet"]) body[data-section="problemes"] {
+body[data-section="problemes"] {
   --accent: light-dark(oklch(53% 0.15 40), oklch(76% 0.12 45));
 }
-:root[data-palette]:not([data-palette="quizlet"]) body[data-section="olympiades"] {
+body[data-section="olympiades"] {
   --accent: light-dark(oklch(49% 0.17 302), oklch(77% 0.12 302));
 }
-:root[data-palette]:not([data-palette="quizlet"]) body[data-section="concours"] {
+body[data-section="concours"] {
   --accent: light-dark(oklch(48% 0.105 166), oklch(77% 0.11 166));
 }
 

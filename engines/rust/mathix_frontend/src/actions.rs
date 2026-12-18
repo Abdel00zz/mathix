@@ -17,7 +17,6 @@ pub enum Action {
     SetLang,
     SetTheme,
     SetClass,
-    SettingsPickClass,
     SbOrient,
     SbHelp,
     OpenSettings,
@@ -27,7 +26,6 @@ pub enum Action {
     StudentPhoneSubmit,
     StudentGoogleLogin,
     StudentLogout,
-    StudentGoogleLogout,
     StudentContinueGuest,
     SetPalette,
     ToggleSound,
@@ -79,7 +77,6 @@ pub enum Action {
     RevMarkDone,
     RevToggleBlock,
     RevSyncDom,
-    RevFocus,
     FocusNavBlock,
     FocusPrev,
     FocusNext,
@@ -195,7 +192,6 @@ pub enum Action {
     #[cfg(feature = "admin")]
     AdminAddUserSubmit,
     #[cfg(feature = "admin")]
-    AdminFreeMode,
     #[cfg(feature = "admin")]
     AdminNotifSubtab,
     #[cfg(feature = "admin")]
@@ -416,7 +412,6 @@ impl Action {
             Self::SetLang => "set-lang",
             Self::SetTheme => "set-theme",
             Self::SetClass => "set-class",
-            Self::SettingsPickClass => "settings-pick-class",
             Self::SbOrient => "sb-orient",
             Self::SbHelp => "sb-help",
             Self::OpenSettings => "open-settings",
@@ -426,7 +421,6 @@ impl Action {
             Self::StudentPhoneSubmit => "student-phone-submit",
             Self::StudentGoogleLogin => "student-google-login",
             Self::StudentLogout => "student-logout",
-            Self::StudentGoogleLogout => "student-google-logout",
             Self::StudentContinueGuest => "student-continue-guest",
             Self::SetPalette => "set-palette",
             Self::ToggleSound => "toggle-sound",
@@ -475,7 +469,6 @@ impl Action {
             Self::RevMarkDone => "rev-mark-done",
             Self::RevToggleBlock => "rev-toggle-block",
             Self::RevSyncDom => "rev-sync-dom",
-            Self::RevFocus => "rev-focus",
             Self::FocusNavBlock => "focus-nav-block",
             Self::FocusPrev => "focus-prev",
             Self::FocusNext => "focus-next",
@@ -588,7 +581,6 @@ impl Action {
             #[cfg(feature = "admin")]
             Self::AdminAddUserSubmit => "admin-add-user-submit",
             #[cfg(feature = "admin")]
-            Self::AdminFreeMode => "admin-free-mode",
             #[cfg(feature = "admin")]
             Self::AdminNotifSubtab => "admin-notif-subtab",
             #[cfg(feature = "admin")]
@@ -806,7 +798,6 @@ impl Action {
             "set-lang" => Self::SetLang,
             "set-theme" => Self::SetTheme,
             "set-class" => Self::SetClass,
-            "settings-pick-class" => Self::SettingsPickClass,
             "sb-orient" => Self::SbOrient,
             "sb-help" => Self::SbHelp,
             "open-settings" => Self::OpenSettings,
@@ -816,7 +807,6 @@ impl Action {
             "student-phone-submit" => Self::StudentPhoneSubmit,
             "student-google-login" => Self::StudentGoogleLogin,
             "student-logout" => Self::StudentLogout,
-            "student-google-logout" => Self::StudentGoogleLogout,
             "student-continue-guest" => Self::StudentContinueGuest,
             "set-palette" => Self::SetPalette,
             "toggle-sound" => Self::ToggleSound,
@@ -865,7 +855,6 @@ impl Action {
             "rev-mark-done" => Self::RevMarkDone,
             "rev-toggle-block" => Self::RevToggleBlock,
             "rev-sync-dom" => Self::RevSyncDom,
-            "rev-focus" => Self::RevFocus,
             "focus-nav-block" => Self::FocusNavBlock,
             "focus-prev" => Self::FocusPrev,
             "focus-next" => Self::FocusNext,
@@ -978,7 +967,6 @@ impl Action {
             #[cfg(feature = "admin")]
             "admin-add-user-submit" => Self::AdminAddUserSubmit,
             #[cfg(feature = "admin")]
-            "admin-free-mode" => Self::AdminFreeMode,
             #[cfg(feature = "admin")]
             "admin-notif-subtab" => Self::AdminNotifSubtab,
             #[cfg(feature = "admin")]
@@ -1229,7 +1217,6 @@ impl Action {
                 | Self::AdminUserDel
                 | Self::AdminAddUserModal
                 | Self::AdminAddUserSubmit
-                | Self::AdminFreeMode
                 | Self::AdminNotifSubtab
                 | Self::AdminNotifClearTarget
                 | Self::AdminNotifReuse
@@ -1361,7 +1348,6 @@ mod tests {
         Action::SetLang,
         Action::SetTheme,
         Action::SetClass,
-        Action::SettingsPickClass,
         Action::SbOrient,
         Action::SbHelp,
         Action::OpenSettings,
@@ -1371,7 +1357,6 @@ mod tests {
         Action::StudentPhoneSubmit,
         Action::StudentGoogleLogin,
         Action::StudentLogout,
-        Action::StudentGoogleLogout,
         Action::StudentContinueGuest,
         Action::SetPalette,
         Action::ToggleSound,
@@ -1417,7 +1402,6 @@ mod tests {
         Action::RevMarkDone,
         Action::RevToggleBlock,
         Action::RevSyncDom,
-        Action::RevFocus,
         Action::FocusNavBlock,
         Action::FocusPrev,
         Action::FocusNext,
@@ -1493,7 +1477,6 @@ mod tests {
         Action::AdminUserDel,
         Action::AdminAddUserModal,
         Action::AdminAddUserSubmit,
-        Action::AdminFreeMode,
         Action::AdminNotifSubtab,
         Action::AdminNotifClearTarget,
         Action::AdminNotifReuse,

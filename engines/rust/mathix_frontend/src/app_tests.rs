@@ -783,7 +783,7 @@ fn revision_warning_button_and_upgraded_focus_mode() {
     assert!(html.contains(">Attention</span>"), "warning button must show Attention label");
 
     // Open Focus on warning block (blk 3)
-    let r_warn = app.handle("event", &json!({ "action": "rev-focus", "data": { "blkIdx": "3" }, "now": 2000 }));
+    let r_warn = app.handle("event", &json!({ "action": "focus-nav-block", "data": { "blkIdx": "3" }, "now": 2000 }));
     let dlg_w = r_warn["effects"].as_array().unwrap().iter().find(|e| e["type"] == "dialog").unwrap();
     assert_eq!(dlg_w["open"], json!(true));
     assert_eq!(dlg_w["attrs"]["data-k"], json!("a"));
@@ -792,7 +792,7 @@ fn revision_warning_button_and_upgraded_focus_mode() {
     assert!(!w_html.contains("focus-step-hidden"), "single warning card must be immediately legible");
 
     // Open Focus on application block (blk 2): statement separated + progressive steps
-    let r_app = app.handle("event", &json!({ "action": "rev-focus", "data": { "blkIdx": "2" }, "now": 3000 }));
+    let r_app = app.handle("event", &json!({ "action": "focus-nav-block", "data": { "blkIdx": "2" }, "now": 3000 }));
     let dlg_a = r_app["effects"].as_array().unwrap().iter().find(|e| e["type"] == "dialog").unwrap();
     assert_eq!(dlg_a["attrs"]["data-k"], json!("e"));
     let a_html = dlg_a["html"].as_str().unwrap();
@@ -1866,11 +1866,6 @@ fn sidebar_collapse_button_and_resize_stay_in_sync() {
     // Sidebar is collapsed by default
     assert!(app.is_sb_collapsed());
 
-    // Resize while unpinned keeps collapsed default
-    let r_tab = app.handle("resize", &json!({ "viewportWidth": 960 }));
-    assert!(app.is_sb_collapsed());
-    assert!(r_tab["effects"].as_array().unwrap().is_empty());
-
     // Explicit click on #sb-toggle expands and updates icon + labels
     let exp = app.handle("event", &json!({ "action": "sb-toggle", "data": {}, "now": 1100 }));
     assert!(!app.is_sb_collapsed());
@@ -1879,11 +1874,6 @@ fn sidebar_collapse_button_and_resize_stay_in_sync() {
     assert_eq!(sh_exp["sbToggleLabel"], "Replier la barre latérale");
     assert_eq!(sh_exp["sbToggleTip"], "Replier (Ctrl+B)");
     assert!(sh_exp["sbToggleIcon"].as_str().unwrap().contains("<svg"));
-
-    // Resize while pinned expanded must NOT override user preference
-    let r_pinned = app.handle("resize", &json!({ "viewportWidth": 960 }));
-    assert!(!app.is_sb_collapsed());
-    assert!(r_pinned["effects"].as_array().unwrap().is_empty());
 
     // Second click collapses in 1 click
     let col = app.handle("event", &json!({ "action": "sb-toggle", "data": {}, "now": 1200 }));
@@ -1985,7 +1975,7 @@ fn revision_brain_tracks_blanks_blocks_scroll_and_resists_gaming() {
 
     // 4. Opening a Socratic block & Focus mode increases progress
     let _ = app.handle("event", &json!({ "action": "rev-toggle-block", "data": { "blkIdx": "1" }, "now": 3000 }));
-    let _ = app.handle("event", &json!({ "action": "rev-focus", "data": { "blkIdx": "2" }, "now": 4000 }));
+    let _ = app.handle("event", &json!({ "action": "focus-nav-block", "data": { "blkIdx": "2" }, "now": 4000 }));
     let after_blocks = app.store.revision_pct("2eme-bac-sc-ex", "calcul-integral", Some(sheet_path));
     assert!(after_blocks > after_scroll && after_blocks <= 36, "blocks alone should stay <= 36 with 0 blanks: {after_blocks}");
 

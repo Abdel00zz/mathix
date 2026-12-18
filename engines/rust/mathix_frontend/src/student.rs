@@ -922,7 +922,7 @@ impl App {
 
         #[cfg(feature = "admin")]
         if action.is_admin_or_studio() {
-            self.handle_admin_action(action, data, value, checked, &mut effs);
+            self.handle_admin_action(action, data, value, &mut effs);
             return json!({ "ok": true, "effects": effs });
         }
 
@@ -1001,13 +1001,6 @@ impl App {
                     self.navigate_to(&target, &mut effs, true);
                     effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
                     effs.push(json!({ "type": "sound", "name": "tap" }));
-                }
-            }
-            Action::SettingsPickClass => {
-                if !self.is_admin {
-                    effs.push(json!({ "type": "dialog", "selector": "#set", "open": false }));
-                    self.navigate_to("#/eleve", &mut effs, true);
-                    effs.push(json!({ "type": "set-hash", "hash": "#/eleve", "silent": true }));
                 }
             }
             Action::SbOrient => {
@@ -1166,7 +1159,7 @@ impl App {
                     effs.push(json!({ "type": "firebase-google-login" }));
                 }
             }
-            Action::StudentLogout | Action::StudentGoogleLogout => {
+            Action::StudentLogout => {
                 if !self.is_admin {
                     self.login_error = None;
                     self.student_auth_loading = false;
@@ -2061,7 +2054,7 @@ impl App {
                             let _ = self.recompute_revision_progress(&mut effs, true, false);
                         }
             }
-            Action::RevFocus | Action::FocusNavBlock => {
+            Action::FocusNavBlock => {
                 let blk_idx = data["blkIdx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                 if let Some(doc) = self.get_doc(&self.rev_state.path)
                     && open_focus_for_block(&doc, blk_idx, &mut self.rev_state, &self.root_prefix) {
@@ -2560,14 +2553,14 @@ impl App {
                 } else if ctrl && (key == "s" || key == "S") {
                     #[cfg(feature = "admin")]
                     if matches!(self.current_route, Route::Admin { ref tab, .. } if tab == "studio") {
-                        self.handle_admin_action(Action::StudioPublish, &json!({}), "", false, &mut effs);
+                        self.handle_admin_action(Action::StudioPublish, &json!({}), "", &mut effs);
                     }
                 } else if ctrl && (key == "z" || key == "Z" || key == "y" || key == "Y") {
                     #[cfg(feature = "admin")]
                     if matches!(self.current_route, Route::Admin { ref tab, .. } if tab == "studio") {
                         let redo = key == "y" || key == "Y" || shift;
                         let act = if redo { Action::StudioRedo } else { Action::StudioUndo };
-                        self.handle_admin_action(act, &json!({}), "", false, &mut effs);
+                        self.handle_admin_action(act, &json!({}), "", &mut effs);
                     }
                 } else if shift && (key == "D" || key == "d") {
                     self.toggle_theme(&mut effs);

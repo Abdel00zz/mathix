@@ -231,13 +231,6 @@ impl Store {
             || self.config.get("freeMode").and_then(Value::as_bool).unwrap_or(false)
     }
 
-    pub fn set_config_free_mode(&mut self, enabled: bool) -> Value {
-        if let Some(m) = self.config.as_object_mut() {
-            m.insert("freeMode".into(), json!(enabled));
-        }
-        storage_effect(KEY_CONFIG, &self.config)
-    }
-
     pub fn set_config_unlock_chapter(&mut self, class_id: &str, chapter_id: &str) -> Value {
         let k = Self::chap_key(class_id, chapter_id);
         let unlocked = ensure_obj(&mut self.config, "unlockedChapters");
@@ -1367,16 +1360,6 @@ impl Store {
             .and_then(Value::as_object)
             .map(|m| m.values().filter(|v| v.get("evaluated").and_then(Value::as_str).is_some()).count())
             .unwrap_or(0)
-    }
-
-    pub fn chapter_exercises_map(&self, class_id: &str, chapter_id: &str) -> Value {
-        let k = Self::chap_key(class_id, chapter_id);
-        self.exercises
-            .get(&k)
-            .and_then(|r| r.get("exercises"))
-            .filter(|v| v.is_object())
-            .cloned()
-            .unwrap_or_else(|| json!({}))
     }
 
     pub fn is_sticky(&self, class_id: &str, chapter_id: &str, stage: &str) -> bool {

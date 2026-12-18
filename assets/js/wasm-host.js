@@ -107,6 +107,10 @@ function deferShellIntoNav(effects) {
 
 /** Téléphone ou tablette : profil de transition court (CSS), sans clip-path. */
 const navLiteMq = window.matchMedia?.('(max-width: 1024px), (pointer: coarse)');
+/** Barre latérale en capsule, en bas : téléphone, et toute tablette tactile
+ *  (sans survol, jusqu'à 1400 px de large), quelles que soient sa résolution
+ *  et sa densité. Même requête que components.css et base.css. */
+const sbDockMq = window.matchMedia?.('(max-width: 720px), (hover: none) and (pointer: coarse) and (max-width: 1400px)');
 
 /**
  * Dévoilement circulaire du nouveau fond depuis le point touché (bureau seulement).
@@ -1487,7 +1491,6 @@ function buildInitPayload() {
     rootPrefix: ROOT_PREFIX,
     hash: location.hash,
     prefersDark: !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
-    viewportWidth: window.innerWidth,
     tzOffsetMin: -new Date().getTimezoneOffset(),
     storage: readAllStorage(localStorage),
     session: readAllStorage(sessionStorage),
@@ -4726,7 +4729,7 @@ function bindEvents() {
     }
 
     // Rail latéral : un clic sur son fond (hors entrée) l'épingle ouvert ou le replie.
-    if (t.closest('#sidebar') && !t.closest('.sn, a, button, input, select') && window.innerWidth > 720) {
+    if (t.closest('#sidebar') && !t.closest('.sn, a, button, input, select') && !sbDockMq?.matches) {
       send({ op: 'event', action: 'sb-toggle', data: {} });
       return;
     }
@@ -5234,7 +5237,7 @@ function bindEvents() {
       if (link instanceof HTMLElement) { ev.preventDefault(); link.click(); return; }
     }
     if (ev.key === 'Escape' && !document.querySelector('dialog[open]')
-      && window.innerWidth <= 1024 && window.innerWidth > 720
+      && window.innerWidth <= 1024 && !sbDockMq?.matches
       && document.body.dataset.hasSb !== '0'
       && document.documentElement.dataset.sb !== 'collapsed') {
       ev.preventDefault();
@@ -5283,17 +5286,11 @@ function bindEvents() {
     });
   }, { passive: true });
 
-  let lastResizeW = window.innerWidth;
   window.addEventListener('resize', () => {
     requestAnimationFrame(() => {
       const app = document.getElementById('app');
       if (app) fitDisplayMath(app);
       syncLessonScrollUI();
-      const w = window.innerWidth;
-      if (w !== lastResizeW) {
-        lastResizeW = w;
-        send({ op: 'resize', viewportWidth: w });
-      }
     });
   }, { passive: true });
 
