@@ -3,10 +3,14 @@
    dialogues, palette de commandes, tables). Tableau de bord : dashboard.css.
    ============================================================================ */
 /* ── Barre latérale élève ────────────────────────────────────────────────────
-   Colonne calme posée dans le cadre : pas de panneau vitré, des boutons
-   ronds au trait fin, un survol beige ; l'entrée ouverte est une pastille
-   beige à texte brun (comme les choix de la maquette). Repliée : icônes
-   seules. Téléphone : capsule flottante en bas, sous le pouce. */
+   Un rail d'icônes posé dans le cadre, sans bouton de repli :
+     · au survol (souris), le rail s'entrouvre par-dessus la page : un panneau
+       blanc qui montre les libellés, sans pousser le contenu ;
+     · un clic sur le fond du rail (hors entrée) l'épingle ouvert : la page
+       se décale alors pour lui faire place ; un second clic le replie.
+       Ctrl/⌘ + B fait de même au clavier ;
+     · matière : un mauve doux, en dégradé léger, clair comme sombre.
+   Téléphone : capsule floutée en bas, sous le pouce. */
 .sb-scrim {
   display: none;
   position: fixed;
@@ -20,6 +24,14 @@
 
 .sb {
   --sb-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sb-open: 140ms;   /* intention de survol avant d'ouvrir */
+  --sb-close: 260ms;  /* répit avant de refermer */
+  --sb-bg: linear-gradient(180deg, light-dark(#f5f1fd, #221e33), light-dark(#ece6fa, #1b1829));
+  --sb-ring: light-dark(#e3dbf6, #2f2a45);
+  --sb-ink: light-dark(#6a6187, #a59cc6);
+  --sb-hl: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.07));
+  --sb-on: light-dark(#ded3fb, #3b3163);
+  --sb-on-ink: light-dark(#4a3696, #ddd2ff);
   position: fixed;
   inset-block: calc(var(--cadre) + 14px);
   inset-inline-start: calc(var(--cadre) + 12px);
@@ -28,9 +40,33 @@
   display: flex;
   flex-direction: column;
   padding: 6px;
-  border-radius: 18px;
-  background: transparent;
-  transition: width 380ms var(--sb-ease);
+  border-radius: 22px;
+  background: var(--sb-bg);
+  box-shadow: inset 0 0 0 1px var(--sb-ring);
+  cursor: w-resize;
+  transition:
+    width 380ms var(--sb-ease),
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+:root[dir="rtl"] .sb { cursor: e-resize; }
+:root[data-sb="collapsed"] .sb { width: 60px; cursor: e-resize; }
+:root[dir="rtl"][data-sb="collapsed"] .sb { cursor: w-resize; }
+
+/* Entrouverture au survol (souris seulement) ou au clavier. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-sb="collapsed"] .sb { transition-delay: var(--sb-close); }
+  :root[data-sb="collapsed"] .sb:is(:hover, :has(:focus-visible)) {
+    width: 220px;
+    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 24px 50px -22px light-dark(rgb(74 54 150 / 0.32), rgb(0 0 0 / 0.6));
+    transition-delay: var(--sb-open);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  :root[data-sb="collapsed"] .sb:has(:focus-visible) {
+    width: 220px;
+    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 24px 50px -22px light-dark(rgb(74 54 150 / 0.32), rgb(0 0 0 / 0.6));
+  }
 }
 
 @media (max-width: 1024px) and (min-width: 721px) {
@@ -41,8 +77,7 @@
   }
   :root:not([data-sb="collapsed"]) .sb {
     z-index: calc(var(--z-sidebar) + 12);
-    background: var(--bg);
-    box-shadow: 0 0 0 1px var(--fil), 0 18px 40px -18px rgb(20 22 40 / 0.25);
+    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 18px 40px -18px light-dark(rgb(74 54 150 / 0.3), rgb(0 0 0 / 0.55));
   }
 }
 
@@ -111,43 +146,6 @@ body[data-has-sb="0"] .sb-scrim {
   text-overflow: ellipsis;
 }
 
-/* Poignée de repli : petit rond sable sur le bord de la colonne. */
-.sb-toggle {
-  position: absolute;
-  z-index: 2;
-  top: 18px;
-  inset-inline-end: -12px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: var(--muted);
-  background: var(--sable);
-  box-shadow: inset 0 0 0 1px var(--fil);
-  cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease;
-}
-.sb-toggle:hover { background: var(--beige); color: var(--ink); }
-.sb-toggle svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 380ms var(--sb-ease);
-}
-:root:not([data-sb="collapsed"]) .sb-toggle svg { transform: rotate(180deg); }
-:root[dir="rtl"][data-sb="collapsed"] .sb-toggle svg { transform: rotate(180deg); }
-:root[dir="rtl"]:not([data-sb="collapsed"]) .sb-toggle svg { transform: rotate(0deg); }
-@media (pointer: coarse) {
-  .sb-toggle { width: 32px; height: 32px; inset-inline-end: -16px; }
-}
-
 .sb-nav-wrap {
   position: relative;
   flex: 1 1 auto;
@@ -166,7 +164,8 @@ body[data-has-sb="0"] .sb-scrim {
   border-radius: 99px;
   opacity: 0;
   pointer-events: none;
-  background: var(--sable);
+  background: var(--sb-hl);
+  box-shadow: 0 1px 2px light-dark(rgb(74 54 150 / 0.08), transparent);
   transform: translate3d(0, var(--sb-hl-y, 0px), 0);
   transition: transform 320ms var(--sb-ease), opacity 200ms ease;
 }
@@ -185,7 +184,7 @@ body[data-has-sb="0"] .sb-scrim {
   border: 0;
   border-radius: 99px;
   background: transparent;
-  color: var(--muted);
+  color: var(--sb-ink);
   text-align: start;
   text-decoration: none;
   white-space: nowrap;
@@ -195,11 +194,11 @@ body[data-has-sb="0"] .sb-scrim {
 .sn--settings { margin-top: auto; }
 .sn:active { opacity: 0.62; }
 @media (hover: hover) {
-  .sn:hover { color: var(--ink); }
+  .sn:hover { color: var(--sb-on-ink); }
 }
 .sn.is-open {
-  background: var(--beige);
-  color: var(--brun);
+  background: var(--sb-on);
+  color: var(--sb-on-ink);
 }
 .sn.is-open .sn-lbl { font-weight: 600; }
 
@@ -237,43 +236,28 @@ body[data-has-sb="0"] .sb-scrim {
   text-overflow: ellipsis;
 }
 
-:is(.sb-toggle, .sn):focus-visible {
+.sn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* Repliée : icônes seules, info-bulle noire au survol. */
-:root[data-sb="collapsed"] .sb { width: 60px; }
-:root[data-sb="collapsed"] .sn { padding: 0; justify-content: center; }
+/* Repliée : icônes seules ; les libellés reviennent avec l'entrouverture. */
 :root[data-sb="collapsed"] .sn-body {
   opacity: 0;
-  width: 0;
-  flex: 0 0 0;
   pointer-events: none;
   transition: opacity 120ms ease;
 }
-:root[data-sb="collapsed"] .sb [data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  inset-inline-start: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: var(--ink);
-  color: var(--bg);
-  font: 500 13px/1.3 var(--sans);
-  white-space: nowrap;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-  z-index: 60;
-  transition: opacity 140ms ease, visibility 140ms;
+@media (hover: hover) and (pointer: fine) {
+  :root[data-sb="collapsed"] .sb:is(:hover, :has(:focus-visible)) .sn-body {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 220ms ease calc(var(--sb-open) + 120ms);
+  }
 }
-:root[data-sb="collapsed"] .sb [data-tip]:is(:hover, :focus-visible)::after {
-  visibility: visible;
-  opacity: 1;
+@media (hover: none), (pointer: coarse) {
+  :root[data-sb="collapsed"] .sb:has(:focus-visible) .sn-body { opacity: 1; }
 }
+.sb .sn { cursor: pointer; }
 
 /* Téléphone : capsule floutée en bas, à l'intérieur du cadre. */
 @media (max-width: 720px) {
@@ -286,12 +270,12 @@ body[data-has-sb="0"] .sb-scrim {
     align-items: center;
     padding: 5px;
     border-radius: 22px;
-    background: light-dark(rgb(250 249 246 / 0.94), rgb(27 28 33 / 0.94));
+    cursor: default;
+    background: light-dark(rgb(242 237 252 / 0.94), rgb(32 28 48 / 0.94));
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    box-shadow: inset 0 0 0 1px var(--fil), 0 8px 28px rgb(20 22 40 / 0.1);
+    box-shadow: inset 0 0 0 1px var(--sb-ring), 0 8px 28px light-dark(rgb(74 54 150 / 0.14), rgb(0 0 0 / 0.4));
   }
-  .sb-toggle,
   .sb-hl,
   .sn-body,
   .sb-scrim {
@@ -314,11 +298,10 @@ body[data-has-sb="0"] .sb-scrim {
     border-radius: 17px;
   }
   .sn--settings { margin-top: 0; }
-  :root[data-sb="collapsed"] .sb [data-tip]::after { display: none; }
 }
 
 @media (forced-colors: active) {
-  .sb-toggle { border: 1px solid ButtonText; background: Canvas; }
+  .sb { border: 1px solid CanvasText; }
   .sb-hl { display: none; }
   .sn.is-open { outline: 2px solid Highlight; }
 }

@@ -801,19 +801,16 @@ fn suite_html(sections: &[Value], i: usize) -> String {
     } else {
         let s = &sections[i - 1];
         format!(
-            r#"<button type="button" class="av" data-xp-go="{}" aria-label="Section précédente">{}<span><b>{}.</b>&nbsp;{}</span></button>"#,
+            r#"<button type="button" class="av" data-xp-go="{}" aria-label="Section précédente">{}<span>{}</span></button>"#,
             sec_key(s, i - 1),
             ic(P_PREV, ""),
-            section_letter(i - 1),
             mk(text_of(s, "court"), &c)
         )
     };
     let next = match sections.get(i + 1) {
         Some(s) => format!(
-            r#"<button type="button" class="ap" data-xp-go="{}" aria-label="Section suivante">{}<span><b>{}.</b>&nbsp;{}</span>{}</button>"#,
+            r#"<button type="button" class="ap" data-xp-go="{}" aria-label="Section suivante"><span>{}</span>{}</button>"#,
             sec_key(s, i + 1),
-            "",
-            section_letter(i + 1),
             mk(text_of(s, "court"), &c),
             ic(P_NEXT, "")
         ),

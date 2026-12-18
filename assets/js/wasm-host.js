@@ -4725,6 +4725,12 @@ function bindEvents() {
       return;
     }
 
+    // Rail latéral : un clic sur son fond (hors entrée) l'épingle ouvert ou le replie.
+    if (t.closest('#sidebar') && !t.closest('.sn, a, button, input, select') && window.innerWidth > 720) {
+      send({ op: 'event', action: 'sb-toggle', data: {} });
+      return;
+    }
+
     // Static sidebar / settings IDs
     for (const [id, act] of Object.entries(idActions)) {
       if (t.closest(`#${id}`)) {
