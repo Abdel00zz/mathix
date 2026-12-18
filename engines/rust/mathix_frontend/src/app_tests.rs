@@ -1287,7 +1287,7 @@ fn olympiads_and_problems_smart_facet_filtering_without_search_bar() {
 }
 
 #[test]
-fn chapter_steps_use_only_padlock_icons() {
+fn chapter_steps_show_activity_icon_or_padlock() {
     let mut app = guest_app();
     let _ = app.handle("init", &json!({
         "isAdmin": false,
@@ -1320,10 +1320,11 @@ fn chapter_steps_use_only_padlock_icons() {
     }));
     let html = res["effects"].as_array().unwrap().iter()
         .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
-    // Fiche de cours unlocked -> si u + lock-open path; Quiz & Exercices locked -> si l + lock path
+    // Fiche de cours ouverte -> si u + icône du livre (maquette) ; Quiz & Exercices fermés -> si l + cadenas
     assert!(html.contains(r#"<span class="si u" aria-hidden="true">"#));
     assert!(html.contains(r#"<span class="si l" aria-hidden="true">"#));
-    assert!(html.contains("M7.75 10V6.85a4.25 4.25 0 0 1 7.95-2.1"), "Unlocked step must use lock-open icon");
+    assert!(html.contains("M10 5.7C8.3 4.6"), "Open revision step must use the book icon");
+    assert!(!html.contains("M7.75 10V6.85a4.25 4.25 0 0 1 7.95-2.1"), "Open steps no longer show an open padlock");
     assert!(html.contains("M7.75 10V7a4.25 4.25 0 0 1 8.5 0v3"), "Locked step must use lock icon");
     assert!(!html.contains("M12 6.5C10.6 5 8.5 4.2"), "Old book-open icon must not appear on steps");
     assert!(!html.contains("M3 13h2.5l2 6.5L12 4h9"), "Old square-root icon must not appear on steps");

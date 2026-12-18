@@ -213,7 +213,7 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
                 {theme_btn}
               </div>
             </div>
-            <h1 id="hi" class="ar-auto" data-greet="1" tabindex="-1">{greeting}</h1>
+            <h1 id="hi" class="ar-auto" data-greet="1" tabindex="-1">{greeting}{dot}</h1>
           </header>
           <div class="tabs" id="nav-tabs" role="tablist" aria-label="Sections">
             <span class="morph-pill" aria-hidden="true"></span>
@@ -222,6 +222,7 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
           <section id="dash-panel" data-tab="{active_tab}" role="tabpanel">{panel_html}</section>
         </main>"##,
         cls_esc = esc(&cls_title),
+        dot = if is_ar { "" } else { r#"<i class="hi-dot" aria-hidden="true">.</i>"# },
     )
 }
 
@@ -258,7 +259,7 @@ fn render_learn_tab(
               <span class="tx"><b class="ar-auto">{label}</b><small class="ar-auto">{detail}</small></span>
               <button type="button" class="stp-btn stp-btn--acct ar-auto" {act} data-reason="{reason}">{acct_cta}</button>
             </li>"##,
-            lock = icon("lock", 28, ""),
+            lock = icon("lock", 22, ""),
             act = data_action(Action::RequireAccount),
         )
     };
@@ -346,7 +347,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_rev}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/revision/{chid}/{rpath}">{cta_lbl}</a>
                     </li>"##,
-                    ico = icon("lock-open", 28, ""),
+                    ico = icon("book-open", 22, ""),
                     cid = esc_attr(class_id),
                     chid = esc_attr(ch_id),
                     rpath = esc_attr(r_path),
@@ -381,7 +382,7 @@ fn render_learn_tab(
                         } else {
                             "Complément".into()
                         },
-                        ico = icon("lock-open", 28, ""),
+                        ico = icon("book-open", 22, ""),
                         cid = esc_attr(class_id),
                         chid = esc_attr(ch_id),
                         ep = esc_attr(ep),
@@ -406,7 +407,7 @@ fn render_learn_tab(
                           <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
                           <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
                         </li>"##,
-                        ico = icon("lock-open", 28, ""),
+                        ico = icon("quiz", 22, ""),
                         cid = esc_attr(class_id),
                         chid = esc_attr(ch_id),
                         qpath = esc_attr(q_path),
@@ -423,7 +424,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/quiz/{chid}/{qpath}">{cta_lbl}</a>
                     </li>"##,
-                    ico = icon("lock-open", 28, ""),
+                    ico = icon("quiz", 22, ""),
                     cid = esc_attr(class_id),
                     chid = esc_attr(ch_id),
                     qpath = esc_attr(q_path),
@@ -441,7 +442,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_quiz}</b><small class="ar-auto">{lock_sub}</small></span>
                       <span class="stp-lock-tag ar-auto">{lock_tag}</span>
                     </li>"##,
-                    lock = icon("lock", 28, ""),
+                    lock = icon("lock", 22, ""),
                 ));
             }
         }
@@ -458,7 +459,7 @@ fn render_learn_tab(
                           <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
                           <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
                         </li>"##,
-                        ico = icon("lock-open", 28, ""),
+                        ico = icon("edit", 22, ""),
                         cid = esc_attr(class_id),
                         chid = esc_attr(ch_id),
                     ));
@@ -474,7 +475,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{sub_txt}</small></span>
                       <a class="stp-btn ar-auto" data-cta="{cta_attr}" href="#/eleve/{cid}/exercices/{chid}">{cta_lbl}</a>
                     </li>"##,
-                    ico = icon("lock-open", 28, ""),
+                    ico = icon("edit", 22, ""),
                     cid = esc_attr(class_id),
                     chid = esc_attr(ch_id),
                 ));
@@ -491,7 +492,7 @@ fn render_learn_tab(
                       <span class="tx"><b class="ar-auto">{lbl_exo}</b><small class="ar-auto">{lock_sub}</small></span>
                       <span class="stp-lock-tag ar-auto">{lock_tag}</span>
                     </li>"##,
-                    lock = icon("lock", 28, ""),
+                    lock = icon("lock", 22, ""),
                 ));
             }
         }

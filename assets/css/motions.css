@@ -1,106 +1,24 @@
 /* ============================================================================
-   motions.css — grain papier, lavis d'aquarelle, coups de pinceau & motions
+   motions.css — trame admin, coups de pinceau & motions
    ============================================================================ */
 
-/* ── Trame architecturale à points fins (interface principale) & grain minéral ── */
-.sheet {
+/* ── Trame de la console admin (.sheet) ─────────────────────────────────────
+   Les vues élève ont leur fond commun (body::before, base.css) ; seule la
+   console admin garde cette trame de points. */
+.sheet { display: none; }
+body[data-v="admin"] .sheet {
+  display: block;
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: calc(0.46 - 0.12 * var(--dark));
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .41 0 0 0 0 .46 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-body:is([data-v="learn"], [data-v="classes"], [data-v="admin"], [data-v="exo"], [data-v="exo-list"]) .sheet {
-  opacity: 1;
-  background-color: transparent;
-  background-image: radial-gradient(
-    circle at center,
-    light-dark(
-      color-mix(in srgb, var(--ink) 13%, transparent),
-      color-mix(in srgb, var(--ink) 12%, transparent)
-    ) 1.15px,
-    transparent 1.15px
-  );
+  background-image: radial-gradient(circle at center, color-mix(in srgb, var(--ink) 13%, transparent) 1.15px, transparent 1.15px);
   background-size: 20px 20px;
-  background-position: 0 0;
   -webkit-mask-image: radial-gradient(ellipse 96% 92% at 50% 34%, #000 66%, rgba(0, 0, 0, 0.32) 100%);
   mask-image: radial-gradient(ellipse 96% 92% at 50% 34%, #000 66%, rgba(0, 0, 0, 0.32) 100%);
 }
-
-/* ── Lumière d'atelier sculpturale : lavis minéraux fluides qui dérivent ── */
-.paint {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.paint::before,
-.paint::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  /* Pas de filter: blur — recalculé à chaque image sur 54 vmax, il faisait tomber
-     la fiche de révision à ~11 images/s. Le dégradé à paliers adoucis donne le
-     même halo, sans coût par image (seul le transform est animé). */
-  will-change: transform;
-  animation: drift 32s ease-in-out infinite alternate;
-}
-
-.paint::before {
-  width: 54vmax;
-  height: 54vmax;
-  top: -20vmax;
-  inset-inline-end: -14vmax;
-  background: radial-gradient(circle,
-    var(--bg-glow-1) 0%,
-    color-mix(in oklab, var(--bg-glow-1) 55%, var(--bg-glow-2)) 22%,
-    var(--bg-glow-2) 42%,
-    color-mix(in oklab, var(--bg-glow-2) 45%, transparent) 58%,
-    color-mix(in oklab, var(--bg-glow-2) 14%, transparent) 70%,
-    transparent 80%);
-}
-
-.paint::after {
-  width: 48vmax;
-  height: 48vmax;
-  bottom: -20vmax;
-  inset-inline-start: -12vmax;
-  background: radial-gradient(circle,
-    var(--bg-glow-3) 0%,
-    color-mix(in oklab, var(--bg-glow-3) 50%, transparent) 26%,
-    color-mix(in oklab, var(--paper) 16%, transparent) 48%,
-    color-mix(in oklab, var(--paper) 6%, transparent) 64%,
-    transparent 80%);
-  animation-delay: -14s;
-}
-
-/* Mobiles : halos figés (économie de batterie). */
-@media (max-width: 720px) {
-  .paint::before,
-  .paint::after {
-    animation: none;
-    filter: none;
-    will-change: auto;
-  }
-}
-
-body:is([data-v="les"]) .paint {
-  opacity: calc(0.72 - 0.24 * var(--dark));
-}
-
-body:is([data-v="exo"], [data-v="exo-list"]) .paint {
-  opacity: calc(0.28 + 0.14 * var(--dark));
-}
-
 @media print {
-  .paint,
-  .sheet {
-    display: none !important;
-  }
+  .sheet { display: none !important; }
 }
 
 /* ── Coup de pinceau à sec sur les en-têtes ─────────────────────────────── */
@@ -200,10 +118,6 @@ html[dir="rtl"] .rp i {
 }
 
 /* ── Keyframes ──────────────────────────────────────────────────────────── */
-@keyframes drift {
-  to { transform: translate3d(-5vmax, 4vmax, 0) scale(1.1); }
-}
-
 @keyframes draw {
   from { transform: scaleY(0); }
 }

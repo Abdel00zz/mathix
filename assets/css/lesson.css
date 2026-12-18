@@ -1,6 +1,6 @@
 /* ============================================================================
    lesson.css — Finition éditoriale Cahier Seyès + Architecture Mathix
-   - 3 polices / 3 rôles (Newsreader · Instrument Sans · Caveat) + 4 encres Seyès
+   - 3 polices / 3 rôles (Newsreader · Plus Jakarta Sans · Caveat) + 4 encres Seyès
    - Bureau bleu-gris + feuilles Seyès séparées (.ls-zone) avec marge rouge
    - Positionnements conservés : hero/questions/encadrés/attention centrés,
      A./B./C. en ligne, pilule « Résolvons l’exercice » à droite
@@ -29,7 +29,6 @@ body[data-v="les"] {
   background-attachment: fixed;
   color: var(--ink);
 }
-body[data-v="les"] .sheet { display: none; }
 body:is([data-v="les"], [data-v="exo"], [data-v="exo-list"]) .rp { height: 2.5px; }
 body[data-v="les"] :focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 body[data-v="les"] [tabindex="-1"]:focus { outline: 0; }
@@ -60,9 +59,9 @@ body[data-v="les"] [tabindex="-1"]:focus { outline: 0; }
 body[data-v="les"] #focus-dlg {
   --display: "Newsreader", Georgia, serif;
   --serif: "Newsreader", Georgia, serif;
-  --f-classic: "Cormorant Garamond", Georgia, serif;
+  --f-classic: var(--display);
   --qst-font: "Newsreader", Georgia, serif;
-  --sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --hand: "Caveat", "Segoe Print", cursive;
 
   --u: clamp(1.34rem, 1.2rem + 0.35vw, 1.62rem);
@@ -132,7 +131,7 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 /* ── Barre supérieure collante monoligne ────────────────────────────────── */
 #les .top {
   position: sticky;
-  top: env(safe-area-inset-top, 0px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px));
   z-index: 12;
   display: flex;
   align-items: center;
@@ -436,7 +435,7 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 .les-menu__item:hover svg { color: var(--sy-blue); transform: scale(1.06); }
 .les-menu__item:active { transform: scale(0.985); }
 
-/* ── Hero éditorial classique restauré (« Fiche » rouge profond, Cormorant 700) ─ */
+/* ── Hero éditorial classique restauré (« Fiche » rouge profond, Marcellus) ─ */
 #les .revision-hero { margin: 24px 0 38px; text-align: center; }
 #les .revision-hero-title {
   margin: 0 auto;

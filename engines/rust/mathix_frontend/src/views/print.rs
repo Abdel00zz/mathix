@@ -455,7 +455,7 @@ fn render_print_exercise_block(
 /// Renders the clean A4 `.print-surface` DOM used both inside the live preview and in `#prof-studio-print-job`.
 pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String {
     let font_family = if st.font == "sans" {
-        r#""Instrument Sans", system-ui, -apple-system, sans-serif"#
+        r#""Plus Jakarta Sans", system-ui, -apple-system, sans-serif"#
     } else {
         r#""Newsreader", "Times New Roman", Georgia, serif"#
     };
@@ -575,8 +575,8 @@ pub fn render_print_job(ctx: &PrintContext, st: &PrintStudioState) -> String {
     let left = css_string(&format!("Mathix · {} — {}", ctx.class_label, math_engine::analyze::plain_title(&ctx.doc_title)));
     format!(
         r##"<style>@page {{ size: A4 portrait; margin: {top}mm {side}mm {bottom}mm;
-  @bottom-left {{ content: "{left}"; font: 500 7.4pt/1.2 "Instrument Sans", system-ui, sans-serif; color: #64748b; vertical-align: top; padding-top: 4mm; }}
-  @bottom-right {{ content: counter(page) " / " counter(pages); font: 600 7.6pt/1.2 "Instrument Sans", system-ui, sans-serif; color: #475569; font-variant-numeric: tabular-nums; vertical-align: top; padding-top: 4mm; }}
+  @bottom-left {{ content: "{left}"; font: 500 7.4pt/1.2 "Plus Jakarta Sans", system-ui, sans-serif; color: #64748b; vertical-align: top; padding-top: 4mm; }}
+  @bottom-right {{ content: counter(page) " / " counter(pages); font: 600 7.6pt/1.2 "Plus Jakarta Sans", system-ui, sans-serif; color: #475569; font-variant-numeric: tabular-nums; vertical-align: top; padding-top: 4mm; }}
 }}</style>{surface}"##,
         surface = render_print_surface(ctx, st),
     )

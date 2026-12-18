@@ -25,6 +25,13 @@ html {
 
 :root {
   --sbw: 258px;
+  /* Cadre de la page : marge extérieure + épaisseur du contour gris. */
+  --marge: 8px;
+  --trait: 7px;
+  --cadre: calc(var(--marge) + var(--trait));
+}
+@media (max-width: 700px) {
+  :root { --marge: 4px; --trait: 5px; }
 }
 :root[data-sb="collapsed"] {
   --sbw: 104px;
@@ -93,6 +100,8 @@ body[data-v="admin"] .sb-scrim,
 }
 
 img, svg, video, canvas { max-width: 100%; height: auto; }
+/* Icônes au trait fin (maquette) : l'épaisseur reste la même à toutes les tailles. */
+.mx-ico * { vector-effect: non-scaling-stroke; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button, a, summary, [role="button"], [role="checkbox"], label, input, select {
   touch-action: manipulation;
@@ -142,7 +151,7 @@ annotation { display: none; }
 .skip-link:focus { top: 14px; }
 
 math {
-  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", serif;
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", serif;
   font-size: 0.97em;
 }
 
@@ -486,7 +495,6 @@ dialog p {
 
   .no-print,
   .sb,
-  .paint,
   .sheet,
   .rp,
   .toast-stack,
@@ -617,4 +625,42 @@ dialog p {
   .tabs > .morph-pill { display: none; }
   :where(.stp-btn, .exo-val, .ib) { border: 1px solid ButtonText; }
   .pal-swatches i { forced-color-adjust: none; }
+}
+
+
+/* ═════════ Fond et cadre communs (vues élève) ═════════
+   Un semis de points fixe, presque effacé derrière le texte et plus net vers
+   les bords ; un contour gris arrondi qui encadre la page. Le contour est une
+   couche fixe au-dessus du contenu (sous les boîtes et les toasts) : son ombre
+   pleine masque ce qui défile dans la marge. Admin et impression : sans. */
+body:not([data-v="admin"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--point-bord, transparent) 1.1px, transparent 1.45px) calc(50% + var(--sbw) / 2) 16px / 32px 32px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
+  mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
+}
+body:not([data-v="admin"])::after {
+  content: "";
+  position: fixed;
+  inset:
+    calc(var(--marge) + env(safe-area-inset-top, 0px))
+    calc(var(--marge) + env(safe-area-inset-right, 0px))
+    calc(var(--marge) + env(safe-area-inset-bottom, 0px))
+    calc(var(--marge) + env(safe-area-inset-left, 0px));
+  z-index: 400;
+  border: var(--trait) solid var(--contour, var(--line));
+  border-radius: 20px;
+  box-shadow: 0 0 0 60px var(--bg);
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  body:not([data-v="admin"])::after { border-radius: 16px; }
+}
+body[data-v="admin"] { --cadre: 0px; }
+@media print {
+  body::before, body::after { display: none !important; }
 }

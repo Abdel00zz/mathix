@@ -130,11 +130,11 @@ const STATIC_CSS: &str = r#"
   .static-footer__row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .static-index-wrap{max-width:1080px;margin:0 auto;padding:24px 16px 72px}
   .static-index-hero{margin:16px 0 30px;padding:24px;border-radius:18px;border:1px solid var(--line,rgba(46,56,86,.14));background:var(--surface,#fff)}
-  .static-index-hero h1{margin:0 0 8px;font-family:"Fraunces","Young Serif",Georgia,serif;font-size:clamp(26px,4vw,38px);line-height:1.15;color:var(--ink,#2E3856)}
+  .static-index-hero h1{margin:0 0 8px;font-family:"Marcellus",Georgia,serif;font-size:clamp(26px,4vw,38px);line-height:1.15;color:var(--ink,#2E3856)}
   .static-index-hero p{margin:0;color:var(--muted,#586380);line-height:1.6;max-width:66ch}
   .static-class-sec{margin-bottom:32px}
-  .static-class-sec h2{margin:0 0 14px;font-family:"Fraunces",Georgia,serif;font-size:22px;color:var(--ink,#2E3856);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  .static-class-count{font-family:"DM Mono",ui-monospace,monospace;font-size:12px;color:var(--muted,#586380)}
+  .static-class-sec h2{margin:0 0 14px;font-family:"Marcellus",Georgia,serif;font-size:22px;color:var(--ink,#2E3856);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .static-class-count{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted,#586380)}
   .static-fiche-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
   .static-fiche-card{display:flex;flex-direction:column;gap:6px;padding:15px 16px;border-radius:14px;border:1px solid var(--line,rgba(46,56,86,.14));background:var(--surface,#fff);text-decoration:none;color:var(--ink,#2E3856);transition:border-color .16s ease,transform .16s ease}
   .static-fiche-card:hover{border-color:var(--accent,#4255FF);transform:translateY(-1px)}
@@ -333,7 +333,7 @@ fn render_express_html_page(fiche: &GeneratedFiche, body: &str) -> String {
                 link rel="stylesheet" href="/assets/min/app.min.css";
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
-                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700&display=swap";
+                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
                 style { (PreEscaped(".static-xp #xp .pct{display:none}")) }
             }
             body class="static-xp" data-v="revision" data-has-sb="0" {
@@ -416,7 +416,7 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
                 link rel="stylesheet" href="/assets/min/app.min.css";
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
-                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap";
+                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
                 style { (PreEscaped(STATIC_CSS)) }
             }
             body class="static-fiche-body" data-v="revision" data-has-sb="0" {
@@ -539,7 +539,7 @@ fn render_index_page(fiches: &[GeneratedFiche], class_order: &[(String, String)]
                 link rel="stylesheet" href="/assets/min/app.min.css";
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
-                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&display=swap";
+                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
                 style { (PreEscaped(STATIC_CSS)) }
             }
             body class="static-fiche-body" data-v="dashboard" data-has-sb="0" {

@@ -17,27 +17,12 @@
 
 /* Téléphone et tablette : aucune surface permanente floutée ; fonds pleins. */
 @media (max-width: 1024px), (pointer: coarse) {
-  .sb,
-  #dash :is(.tabs, .hero-theme-btn, .ch.open, .acc.open),
   #exo .top,
   #les .top,
   .mx-lang-capsule {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .sb,
-  body[data-v="learn"] .sb {
-    background:
-      linear-gradient(180deg, var(--sb-paper, var(--d-paper, var(--paper))), var(--sb-paper, var(--d-paper, var(--paper)))) padding-box,
-      linear-gradient(180deg, color-mix(in oklab, var(--sb-ac, var(--accent)) 38%, var(--sb-line2, var(--line))), var(--sb-line, var(--line)) 42%, color-mix(in oklab, var(--sb-ac, var(--accent)) 26%, var(--sb-line, var(--line)))) border-box;
-  }
-  #dash .tabs {
-    background:
-      linear-gradient(var(--d-paper), var(--d-paper)) padding-box,
-      linear-gradient(180deg, var(--d-line2), var(--d-line)) border-box;
-  }
-  body[data-v="learn"]::after { mix-blend-mode: normal; opacity: 0.04; }
-  body[data-v="quiz"]::after { mix-blend-mode: normal; opacity: 0.04; }
   #exo .top { background: light-dark(#f6f2eb, oklch(0.155 0.015 75)); }
   #les .top { background: var(--sy-desk); }
   .mx-lang-capsule { background: light-dark(#fff, rgb(16, 20, 40)); }
@@ -45,6 +30,4 @@
   /* Fond fixe : Android le repeint à chaque défilement. */
   body { background-attachment: scroll; }
   /* Halos d'ambiance figés (batterie). */
-  body[data-v] .paint::before,
-  body[data-v] .paint::after { animation: none; will-change: auto; }
 }

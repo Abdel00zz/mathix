@@ -68,7 +68,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
   --sy-line: var(--line);
 
   --f-serif: "Newsreader", Georgia, serif;
-  --f-text: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --f-text: var(--sans);
 
   --fs-b: 1rem;
 
@@ -110,7 +110,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg {
    ============================================================================ */
 #exo .top {
   position: sticky;
-  top: env(safe-area-inset-top, 0px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px));
   z-index: 30;
   display: flex;
   align-items: center;
@@ -2032,7 +2032,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
 }
 
 /* ── Pied de feuille v20 : calme, fin, aéré ─────────────────────────────────
-   Texte des boutons inchangé (Instrument Sans, 0,82 rem) mais allégé : 500
+   Texte des boutons inchangé (Plus Jakarta Sans, 0,82 rem) mais allégé : 500
    pour « Valider », 400 pour « Passer ». Gravure à peine marquée (3,5 % d'encre,
    ombre interne d'1 px), coins droits, 34 px de haut, marges latérales 1,15 rem
    et 0,6 rem entre les actions pour laisser respirer. Survol sans saut : seul
@@ -2617,7 +2617,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   width: var(--cell);
   display: grid;
   place-items: center;
-  font: 700 1.08rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
+  font: 700 1.08rem/1 var(--display);
   font-variant-numeric: tabular-nums lining-nums;
   text-decoration: none;
   background: linear-gradient(180deg, light-dark(#111827, #c3c9d5), light-dark(#4b5563, #7b8496));
@@ -2664,7 +2664,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   justify-content: center;
   gap: 1px;
   overflow: hidden;
-  font: 700 0.86rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
+  font: 700 0.86rem/1 var(--display);
   font-variant-numeric: tabular-nums lining-nums;
   color: light-dark(#4b5563, #b4bccb);
   text-decoration: none;
@@ -2755,7 +2755,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
   position: relative;
   z-index: 1;
   color: #f8fafc;
-  font: 700 1.02rem/1 "Cormorant Garamond", var(--f-serif, Georgia), serif;
+  font: 700 1.02rem/1 var(--display);
   font-variant-numeric: tabular-nums lining-nums;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55), 0 0 6px rgba(248, 250, 252, 0.22);
 }

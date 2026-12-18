@@ -63,7 +63,7 @@ impl App {
                 "panel-left-open": icon("panel-left-open", 20, ""),
                 "compass": icon("compass", 22, ""),
                 "question-circle": icon("question-circle", 22, ""),
-                "settings": icon("settings", 22, "")
+                "settings": icon("sliders", 22, "")
             }
         }));
     }

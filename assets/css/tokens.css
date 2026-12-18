@@ -110,13 +110,14 @@
     0 14px 36px -6px light-dark(rgba(46, 56, 86, 0.14), rgba(0, 0, 0, 0.58)),
     0 28px 64px -14px light-dark(rgba(10, 9, 45, 0.18), rgba(0, 0, 0, 0.72));
 
-  /* ── Typographie Éditoriale Papier (Young Serif · DM Sans · DM Mono) ── */
-  --display: "Young Serif", Georgia, serif;
-  --serif: "Young Serif", Georgia, serif;
-  --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-inter: "DM Sans", system-ui, -apple-system, sans-serif;
-  --qst-font: "Young Serif", Georgia, serif;
-  --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* ── Typographie : trois voix (Marcellus titres · Newsreader lecture · Plus Jakarta Sans interface) ── */
+  --display: "Marcellus", "Newsreader", Georgia, serif;
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-inter: var(--sans);
+  --qst-font: var(--serif);
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --cm: "KaTeX_Main", "Newsreader", serif;
   --arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
 
   /* ── Échelle dynamique & intelligente (taille d'écran + résolution DPR) ── */
@@ -237,58 +238,71 @@
   :root:not([data-theme="light"]) { color-scheme: dark; --dark: 1; }
 }
 
-/* ── Cobalt (défaut) ─────────────────────────────────────────────────────── */
+/* ── Encre (défaut) : papier blanc, encre noire, un seul bleu ───────────────
+   Maquette « interface principale » : fond blanc semé de points, contour gris,
+   sable et beige pour les aplats, brun pour le texte posé sur le beige.
+   En sombre : même logique, papier nuit et bleu éclairci. Identifiant interne
+   « quizlet » conservé pour les profils existants. */
 :root {
-  --bg: light-dark(#f6f7fb, #0a092d);
-  --surface-recessed: light-dark(#edeff6, #0f0f37);
-  --surface: light-dark(#ffffff, #161745);
-  --paper: light-dark(#ffffff, #161745);
-  --surface-elevated: light-dark(#ffffff, #232758);
-  --code-bg: light-dark(#eef0fa, #1d2052);
-  --ink: light-dark(#282e3e, #f6f7fb);
-  --muted: light-dark(#586380, #a3aacb);
-  --line: light-dark(#d9dde8, #2b3162);
-  --border: light-dark(#d9dde8, #2b3162);
-  --accent: light-dark(#4255ff, #8390ff);
-  --accent-soft: light-dark(#ecefff, rgba(131, 144, 255, 0.16));
-  --accent-border: light-dark(#b8c2ff, rgba(131, 144, 255, 0.4));
-  --on-accent: light-dark(#ffffff, #0a092d);
-  --gold: light-dark(#9a6a00, #ffcd1f);
-  --gold-soft: light-dark(#fff6d6, rgba(255, 205, 31, 0.14));
-  --gold-border: light-dark(#f5d66b, rgba(255, 205, 31, 0.36));
-  --rule: light-dark(rgba(40, 46, 62, 0.07), rgba(246, 247, 251, 0.07));
-  --err: light-dark(#d93848, #ff7873);
-  --ok: light-dark(#0f7a57, #3ddc97);
-  --ring: light-dark(rgba(66, 85, 255, 0.24), rgba(131, 144, 255, 0.36));
-  --scrim: light-dark(rgba(10, 9, 45, 0.44), rgba(4, 3, 22, 0.74));
-  --bg-glow-1: light-dark(rgba(66, 85, 255, 0.05), rgba(66, 85, 255, 0.24));
-  --bg-glow-2: light-dark(rgba(255, 205, 31, 0.04), rgba(255, 205, 31, 0.06));
-  --bg-glow-3: light-dark(rgba(60, 207, 207, 0.04), rgba(152, 241, 209, 0.07));
-  --g: light-dark(#0f7a57, #3ddc97);
-  --bl: light-dark(#2b59c3, #8fb0ff);
+  --bg: light-dark(#ffffff, #111216);
+  --surface-recessed: light-dark(#f8f7f4, #18191e);
+  --surface: light-dark(#ffffff, #15161b);
+  --paper: light-dark(#ffffff, #15161b);
+  --surface-elevated: light-dark(#ffffff, #1d1f25);
+  --code-bg: light-dark(#f1f3fd, #1b1e2c);
+  --ink: light-dark(#14161c, #ecedf1);
+  --muted: light-dark(#5b6171, #a2a7b5);
+  --line: light-dark(#e4e2dc, #2a2c33);
+  --border: light-dark(#e4e2dc, #2a2c33);
+  --accent: light-dark(#3b4fd8, #8e9bff);
+  --accent-soft: light-dark(#f1f3fd, rgba(142, 155, 255, 0.14));
+  --accent-border: light-dark(#c5ccf3, rgba(142, 155, 255, 0.38));
+  --on-accent: light-dark(#ffffff, #111216);
+  --gold: light-dark(#76532a, #e2c08f);
+  --gold-soft: light-dark(#f8eedc, rgba(226, 192, 143, 0.12));
+  --gold-border: light-dark(#e9d9b8, rgba(226, 192, 143, 0.32));
+  --rule: light-dark(rgba(20, 22, 28, 0.07), rgba(236, 237, 241, 0.07));
+  --err: light-dark(#c62828, #ff7a70);
+  --ok: light-dark(#1e7a50, #4cc38a);
+  --ring: light-dark(rgba(59, 79, 216, 0.24), rgba(142, 155, 255, 0.36));
+  --scrim: light-dark(rgba(255, 255, 255, 0.86), rgba(8, 9, 12, 0.78));
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --bg-glow-3: transparent;
+  --g: light-dark(#1e7a50, #4cc38a);
+  --bl: light-dark(#3b4fd8, #8e9bff);
   --v: light-dark(#5e3bee, #b9a8ff);
-  --am: light-dark(#9a6a00, #ffcd1f);
-  --r: light-dark(#d93848, #ff7873);
+  --am: light-dark(#76532a, #e2c08f);
+  --r: light-dark(#c62828, #ff7a70);
 
-  --pl-cyan: light-dark(#4255ff, #8390ff);
-  --pl-cyan-on: light-dark(#ffffff, #0a092d);
-  --pl-cyan-ink: light-dark(#3346e6, #a5afff);
-  --pl-sky: light-dark(#a9c4ff, #8fb0ff);
-  --pl-sky-ink: light-dark(#2b59c3, #a9c4ff);
-  --pl-lemon: light-dark(#ffdc62, #ffcd1f);
-  --pl-lemon-ink: light-dark(#8a6200, #ffdc62);
-  --pl-mint: light-dark(#7eeac6, #3ddc97);
-  --pl-mint-ink: light-dark(#0b7a57, #8af0cb);
-  --pl-lilac: light-dark(#eef0ff, #8390ff);
-  --pl-on: #0a092d;
-  --pl-wash: light-dark(#f0f2ff, rgba(131, 144, 255, 0.09));
+  /* Aplats de la maquette */
+  --sable: light-dark(#f8f7f4, #1b1c21);
+  --beige: light-dark(#f8eedc, #2a2419);
+  --brun: light-dark(#76532a, #e2c08f);
+  --fil: light-dark(#e9e4d9, #2c2d34);
+  --contour: light-dark(#d3d6dc, #2c2e35);
+  --point: light-dark(rgba(20, 22, 28, 0.06), rgba(236, 237, 241, 0.05));
+  --point-bord: light-dark(rgba(20, 22, 28, 0.19), rgba(236, 237, 241, 0.13));
 
-  --tab-cours: light-dark(#4255ff, #8c98ff);
-  --tab-examens: light-dark(#0e8a8c, #4fe0e0);
-  --tab-problemes: light-dark(#d23c55, #ff8c9a);
-  --tab-olympiades: light-dark(#7a3fe0, #c3a8ff);
-  --tab-concours: light-dark(#a35a00, #ffcd1f);
-  --tab-on: light-dark(#ffffff, #0a092d);
+  --pl-cyan: var(--accent);
+  --pl-cyan-on: var(--on-accent);
+  --pl-cyan-ink: var(--accent);
+  --pl-sky: light-dark(#f1f3fd, rgba(142, 155, 255, 0.16));
+  --pl-sky-ink: var(--accent);
+  --pl-lemon: var(--beige);
+  --pl-lemon-ink: var(--brun);
+  --pl-mint: light-dark(#e6f3ec, rgba(76, 195, 138, 0.14));
+  --pl-mint-ink: var(--ok);
+  --pl-lilac: var(--sable);
+  --pl-on: var(--ink);
+  --pl-wash: var(--sable);
+
+  --tab-cours: var(--accent);
+  --tab-examens: var(--accent);
+  --tab-problemes: var(--accent);
+  --tab-olympiades: var(--accent);
+  --tab-concours: var(--accent);
+  --tab-on: var(--on-accent);
 }
 
 /* ── Graphite (« mineral ») : à la Brilliant ─────────────────────────────── */
@@ -463,29 +477,30 @@ html[dir="rtl"] .ar-auto,
    Une collection de quatre encres sœurs, même clarté et même saturation
    perceptuelles (oklch), seules leurs teintes s'écartent pour que chaque
    section se reconnaisse d'un coup d'œil sans rompre l'harmonie :
-     Apprendre   → accent de la palette choisie (Cobalt par défaut)
+     (palettes autres qu'Encre ; Encre garde un seul bleu partout)
+     Apprendre   → accent de la palette choisie
      Examens     → Lagon      (bleu d'eau profonde, rigueur du jour J)
      Problèmes   → Terre cuite (chaleur du concret, du monde réel)
      Olympiades  → Améthyste  (éclat, défi)
      Concours    → Jade       (cap, ambition)
    Toute l'interface associée (onglets, filtres, années, pages de sujet,
    quiz) hérite de --accent ; les teintes dérivées sont recalculées ici. */
-body:is([data-section="examens"], [data-section="problemes"], [data-section="olympiades"], [data-section="concours"]) {
+:root[data-palette]:not([data-palette="quizlet"]) body:is([data-section="examens"], [data-section="problemes"], [data-section="olympiades"], [data-section="concours"]) {
   --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
   --accent-border: color-mix(in oklab, var(--accent) 36%, var(--line));
   --ring: color-mix(in oklab, var(--accent) 26%, transparent);
   --on-accent: light-dark(#ffffff, oklch(17% 0.025 260));
 }
-body[data-section="examens"] {
+:root[data-palette]:not([data-palette="quizlet"]) body[data-section="examens"] {
   --accent: light-dark(oklch(49% 0.12 236), oklch(77% 0.11 228));
 }
-body[data-section="problemes"] {
+:root[data-palette]:not([data-palette="quizlet"]) body[data-section="problemes"] {
   --accent: light-dark(oklch(53% 0.15 40), oklch(76% 0.12 45));
 }
-body[data-section="olympiades"] {
+:root[data-palette]:not([data-palette="quizlet"]) body[data-section="olympiades"] {
   --accent: light-dark(oklch(49% 0.17 302), oklch(77% 0.12 302));
 }
-body[data-section="concours"] {
+:root[data-palette]:not([data-palette="quizlet"]) body[data-section="concours"] {
   --accent: light-dark(oklch(48% 0.105 166), oklch(77% 0.11 166));
 }
 
@@ -503,8 +518,13 @@ body[data-section="concours"] {
   --accent: light-dark(oklch(47% 0.09 250), oklch(77% 0.08 250));
 }
 
-/* Sessions d'examen : normale en bleu, rattrapage en rouge (indépendant de l'onglet). */
+/* Sessions d'examen : normale en bleu, rattrapage en brun (palette Encre) ;
+   les autres palettes gardent bleu et rouge. */
 :root {
+  --sess-n: var(--accent);
+  --sess-r: var(--brun);
+}
+:root[data-palette]:not([data-palette="quizlet"]) {
   --sess-n: light-dark(oklch(52% 0.16 256), oklch(76% 0.12 250));
   --sess-r: light-dark(oklch(54% 0.18 24), oklch(74% 0.14 22));
 }

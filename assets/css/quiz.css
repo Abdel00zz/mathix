@@ -1,7 +1,7 @@
 /* ============================================================================
    quiz.css — Quiz interactif (#quiz, classes qz-*)
    Papier crème lumineux, en-tête épigraphique libre (bouton squircle retour ·
-   compteur Cinzel flanqué de filets fuselés · minuteur unifié .mx-timer à
+   compteur Marcellus flanqué de filets fuselés · minuteur unifié .mx-timer à
    digit-roll), carte question à reflet spéculaire, cartes de choix tactiles 3D
    à lèvre physique (accent Quizlet #4255FF), badges SVG tracés au trait et
    bandeau de correction fluide. Plein support clair/sombre, RTL & accessibilité.
@@ -12,35 +12,9 @@ html:has(body[data-v="quiz"]) { scroll-padding-top: 6rem; }
 
 body[data-v="quiz"] {
   position: relative;
-  background-color: light-dark(#f6f2eb, oklch(0.155 0.015 75));
-  background-image:
-    radial-gradient(ellipse 74% 44% at 50% -6%, light-dark(#fffdf9, oklch(0.24 0.022 75 / 0.42)) 0%, transparent 72%);
-  background-attachment: fixed;
-  color: light-dark(#1e1c19, oklch(0.93 0.02 82));
-}
-body[data-v="quiz"] > .sheet { display: none; }
-body[data-v="quiz"]::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  z-index: 30;
-  background: light-dark(#f6f2eb, oklch(0.155 0.015 75));
-  pointer-events: none;
-}
-/* Grain papier subtil */
-body[data-v="quiz"]::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: light-dark(0.085, 0.05);
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
 }
 body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
-  outline: 2px solid light-dark(#4255ff, #7d8dff);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -91,8 +65,8 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   --qz-press: cubic-bezier(0.2, 0.9, 0.3, 1);
   --qz-w: 48.75rem; /* 780px */
   --qz-font: "Plus Jakarta Sans", var(--sans, system-ui), system-ui, sans-serif;
-  --qz-epi: "Cinzel", "Newsreader", Georgia, serif;
-  --qz-mono: "IBM Plex Mono", "Source Code Pro", var(--mono, ui-monospace), ui-monospace, monospace;
+  --qz-epi: var(--display);
+  --qz-mono: var(--mono);
 
   position: relative;
   z-index: 1;
@@ -1066,8 +1040,6 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   #quiz .qz-field input:focus-visible { outline-color: Highlight; }
 }
 @media print {
-  body[data-v="quiz"],
-  body[data-v="quiz"]::after { background: none; display: block; }
-  body[data-v="quiz"]::after { display: none; }
+  body[data-v="quiz"] { background: none; }
   #quiz :is(.qz-q, .qz-opt, .qz-note) { box-shadow: none; break-inside: avoid; }
 }
