@@ -49,8 +49,8 @@
 #xp .gauss{display:flex;flex-direction:column;align-items:center;gap:18px;margin:0;text-align:center}
 #xp .cliche{position:relative;display:block;width:208px;aspect-ratio:4/5;border-radius:104px 104px 18px 18px;overflow:hidden;background:#F4F0E6;box-shadow:0 22px 44px -22px rgba(20,22,40,.42),0 0 0 1px rgba(20,22,28,.05)}
 #xp .cliche::after{content:"";position:absolute;inset:9px;border-radius:95px 95px 11px 11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);pointer-events:none}
-#xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1) contrast(1.06);transition:filter .7s,transform 1s cubic-bezier(.2,.7,.2,1)}
-#xp button.gauss:hover .cliche img,#xp button.gauss[aria-expanded="true"] .cliche img{filter:grayscale(.15);transform:scale(1.035)}
+#xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:saturate(.94) contrast(1.03);transition:filter .7s,transform 1s cubic-bezier(.2,.7,.2,1)}
+#xp button.gauss:hover .cliche img,#xp button.gauss[aria-expanded="true"] .cliche img{filter:saturate(1.04) contrast(1.04);transform:scale(1.035)}
 #xp .initiale{display:grid;place-items:center;height:100%;font:400 104px/1 var(--lire);color:#B8AD95}
 #xp .gauss .nom{display:block;font:400 23px/1.2 var(--lire);letter-spacing:-.012em;color:var(--noir)}
 #xp .gauss small{display:block;margin-top:5px;font:500 13.5px/1.4 var(--ui);letter-spacing:.03em;color:var(--doux);font-variant-numeric:tabular-nums}
@@ -78,42 +78,38 @@
 #xp .ouverture h2 .katex{font-size:1em}
 #xp .ouverture .badge{display:block;margin-top:32px;font-size:18px!important;padding:2px 13px 3px}
 #xp .ar .katex{direction:ltr;unicode-bidi:isolate;display:inline-block}
-#xp .trajet{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin:84px 0 0}
-#xp .trajet>div{display:flex;flex-direction:column}
-#xp .trajet>div>p{flex:1}
-/* le trajet : un point de départ (encre), un trait qui passe de l'encre au bleu,
-   une pointe fine en chevron. --p mesure l'avancée du trait (0 → 1), --g la
-   lueur qui le parcourt une fois tracé ; la pointe suit toujours le bout du trait. */
-@property --p{syntax:"<number>";inherits:true;initial-value:1}
-@property --g{syntax:"<number>";inherits:true;initial-value:-1}
-/* le trait part du point d'encre, la pointe s'arrête juste avant la cible bleue
-   (l'objectif), dessinée en fond : un disque plein et un anneau léger. */
-#xp .vecteur{--p:1;--g:-1;position:absolute;left:0;right:0;top:31px;height:15px;pointer-events:none;
-  background:
-    radial-gradient(closest-side,rgb(59 79 216/.5),rgb(59 79 216/0)) no-repeat calc(4px + (100% - 6px) * var(--g) - 36px) 50%/72px 11px,
-    radial-gradient(circle closest-side,var(--bleu) 0 3.8px,rgb(59 79 216/0) 4.3px 5.4px,rgb(59 79 216/.42) 5.9px 6.9px,rgb(59 79 216/0) 7.4px) no-repeat 100% 50%/15px 15px,
-    linear-gradient(90deg,var(--doux),var(--bleu) 42%) no-repeat 4px 50%/calc((100% - 26px) * var(--p)) 1.5px}
-#xp .vecteur::before{content:"";position:absolute;left:0;top:3px;width:9px;height:9px;border-radius:50%;background:var(--noir);box-shadow:0 0 0 4px #fff}
-#xp .vecteur::after{--n:3px 0;content:"";position:absolute;top:.5px;left:calc(4px + (100% - 26px) * var(--p) - 13.4px);width:14px;height:14px;background:var(--bleu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5 2.4 12.6 7 5 11.6' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M5 2.4 12.6 7 5 11.6' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:clamp(0,var(--p) * 14,1)}
+/* ── Trajet : deux cartes resserrées reliées par une vague, comme deux blocs
+   liés d'une page Notion, composées autour de l'axe du milieu : au-dessus de
+   chaque carte, le badge français au début et sa traduction arabe à la fin
+   (l'arabe est toujours à droite), textes centrés ; la vague, elle, est symétrique par rapport à son
+   centre (point de symétrie au milieu du lien).
+   la carte du départ est d'encre, celle de l'objectif gris clair. Le lien est
+   un SVG fixe (132 × 64) : piste pointillée, trait tracé, pointe fine, deux
+   anneaux de raccordement, et une comète qui parcourt la vague. */
+#xp .trajet{display:grid;grid-template-columns:minmax(0,1fr) 132px minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 0;margin:84px 0 0}
+#xp .borne{display:contents}
+#xp .borne h3{grid-row:1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0}
+#xp .borne.but h3{grid-column:3}
+#xp .borne .lib{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:5px;font:500 13.5px/1 var(--ui);letter-spacing:.01em}
+#xp .borne.dep .lib{background:var(--noir);color:rgb(234 234 234)}
+#xp .borne.but .lib{background:rgb(234 234 234);color:var(--bleu)}
+#xp .borne h3 .badge{display:inline-flex;align-items:center;height:26px;margin:0;padding:0 10px 1px;font-size:15px!important;line-height:1!important}
+#xp .borne p{grid-row:2;margin:0;padding:15px 18px 16px;border-radius:14px;font-size:18.5px;line-height:1.6;text-align:center;text-wrap:balance}
+#xp .borne.dep p{background:var(--noir);color:rgb(234 234 234)}
+#xp .borne.but p{grid-column:3;background:rgb(234 234 234);color:var(--noir)}
+#xp .lien{grid-column:2;grid-row:2;align-self:center;position:relative;z-index:1;height:64px;pointer-events:none}
+#xp .lien svg{display:block;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#xp .lien .piste{stroke:#C9CEDC;stroke-width:1.2;stroke-dasharray:.1 4.2}
+#xp .lien .trait{stroke:var(--bleu);stroke-width:1.4}
+#xp .lien .comete{stroke:#8D9BFF;stroke-width:2.4;stroke-dasharray:0 100;filter:drop-shadow(0 0 2.5px rgb(59 79 216/.9))}
+#xp .lien .pointe{stroke:var(--bleu);stroke-width:1.4}
+#xp .lien circle{transform-box:fill-box;transform-origin:center}
+#xp .lien .port{fill:#fff;stroke:var(--noir);stroke-width:1.3}
+#xp .lien .cible{fill:#fff;stroke:var(--bleu);stroke-width:1.3}
+#xp .lien .coeur{fill:var(--bleu);stroke:none}
 #xp .bi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 24px}
 #xp .bi .ar{margin-left:auto}
 #xp .une .badge{margin-top:18px;font-size:19px!important}
-#xp .trajet h3 .badge{margin:0;padding:0 9px 1px;font-size:15px!important;line-height:1.55!important}
-#xp .trajet h3{display:flex;flex-direction:column;align-items:flex-start;gap:38px;font:500 14px/20px var(--ui);letter-spacing:.01em;color:var(--doux)}
-#xp .trajet .but h3{align-items:flex-end}
-#xp .trajet .but h3{color:var(--bleu)}
-#xp .trajet p{margin-top:18px;font-size:19px;line-height:1.6;text-wrap:balance}
-/* contenus du trajet en encadrés : le départ en encre (comme son point),
-   l'objectif en gris clair ; un filet se trace autour du texte puis le fond
-   se remplit, d'abord au départ, ensuite à l'arrivée de la flèche. */
-@property --cadre-a{syntax:"<angle>";inherits:false;initial-value:360deg}
-#xp .trajet p{position:relative;margin-top:14px;padding:14px 18px 15px;border-radius:14px;background:#14161C;color:rgb(234 234 234)}
-#xp .trajet .but p{background:rgb(234 234 234);color:var(--noir)}
-#xp .trajet p::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid #14161C;pointer-events:none;
-  -webkit-mask:conic-gradient(from -50deg,#000 var(--cadre-a),transparent 0);mask:conic-gradient(from -50deg,#000 var(--cadre-a),transparent 0)}
-#xp .trajet .but p::before{border-color:rgb(59 79 216/.42);
-  -webkit-mask:conic-gradient(from 50deg,#000 var(--cadre-a),transparent 0);mask:conic-gradient(from 50deg,#000 var(--cadre-a),transparent 0)}
-#xp .trajet .but{text-align:right}
 #xp .idee{margin-top:136px}
 #xp .titre h3{font:italic 400 31.5px/1.22 var(--lire);letter-spacing:-.022em;text-wrap:balance}
 #xp .titre h3 .katex{font-size:.92em}
@@ -132,11 +128,11 @@
 #xp .lot>div{position:relative}
 #xp .lot:not(.c)>div>span{font-size:21px;line-height:1.5}
 #xp .lot small,#xp .lignes small{font:400 14.5px/1.45 var(--ui);color:var(--doux)}
-/* lignes « libellé · formule » : une puce bleue (point plein et halo clair)
-   ouvre chaque ligne ; pas de filet, l'air suffit à les séparer */
+/* lignes « libellé · formule » : une petite puce gris-encre, celle des
+   filets pointillés, ouvre chaque ligne ; pas de filet, l'air les sépare */
 #xp .lignes{margin-top:30px;display:grid;gap:6px}
-#xp .lignes>div{position:relative;display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center;min-height:56px;padding:8px 0 8px 30px}
-#xp .lignes>div::before{content:"";position:absolute;left:3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bleu);box-shadow:0 0 0 4px var(--bleu-p)}
+#xp .lignes>div{position:relative;display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center;min-height:56px;padding:8px 0 8px 24px}
+#xp .lignes>div::before{content:"";position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#9AA1B4}
 #xp .lignes>div>span{font-size:20.5px;line-height:1.6}
 #xp .lignes small .katex{font-size:1.3em;color:var(--noir)}
 #xp .lot small{min-height:22px;line-height:22px}
@@ -417,17 +413,6 @@
 #xp .lettre{font-size:164px;margin-left:-5px}
 #xp .ouverture h2{font-size:33px}
 #xp .ouverture .badge{font-size:17px!important;margin-top:24px}
-#xp .trajet{grid-template-columns:1fr;gap:34px;margin-top:76px;padding:0 0 22px 34px}
-#xp .vecteur{right:auto;bottom:0;top:6px;width:15px;height:auto;
-  background:
-    radial-gradient(closest-side,rgb(59 79 216/.5),rgb(59 79 216/0)) no-repeat 50% calc(4px + (100% - 6px) * var(--g) - 36px)/11px 72px,
-    radial-gradient(circle closest-side,var(--bleu) 0 3.8px,rgb(59 79 216/0) 4.3px 5.4px,rgb(59 79 216/.42) 5.9px 6.9px,rgb(59 79 216/0) 7.4px) no-repeat 50% 100%/15px 15px,
-    linear-gradient(180deg,var(--doux),var(--bleu) 42%) no-repeat 50% 4px/1.5px calc((100% - 26px) * var(--p))}
-#xp .trajet h3,#xp .trajet .but h3{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
-#xp .vecteur::before{left:3px;top:0}
-#xp .vecteur::after{--n:0 3px;left:.5px;top:calc(4px + (100% - 26px) * var(--p) - 13.4px);rotate:90deg}
-#xp .trajet .but{text-align:left}
-#xp .trajet p{font-size:18px;margin-top:10px;padding:12px 15px 13px;border-radius:12px}
 #xp .idee,#xp .cadre,#xp .exercices{margin-top:104px}
 #xp .titre h3{font-size:27px}
 #xp .badge{font-size:16.5px!important}
@@ -436,8 +421,8 @@
 #xp .lot:not(.c):not(.live)>div+div::before{inset:0 12% auto;width:auto;height:3px;margin:-1.5px 0 0;background-position:0 50%;background-size:7px 3px;background-repeat:repeat-x;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
 #xp .lot:not(.c):not(.live)>div>span{font-size:20px}
 #xp .lignes{gap:4px}
-#xp .lignes>div{grid-template-columns:1fr;gap:4px;padding:10px 0 10px 26px}
-#xp .lignes>div::before{top:21px;margin-top:-3.5px}
+#xp .lignes>div{grid-template-columns:1fr;gap:4px;padding:10px 0 10px 22px}
+#xp .lignes>div::before{top:21px;margin-top:-2.5px}
 #xp .lignes>div>span{font-size:19px}
 #xp .live.l4{flex-wrap:wrap;gap:12px 0}
 #xp .live.l4>div{flex-basis:50%!important}
@@ -494,15 +479,6 @@
 #xp .vue .lettre b{animation:xp-grave 1.8s .1s cubic-bezier(.3,.7,.2,1) backwards}
 #xp .vue .ouverture h2{animation:xp-monte .9s .12s cubic-bezier(.2,.7,.2,1) backwards}
 #xp .vue .ouverture .ar{animation:xp-monte .9s .24s cubic-bezier(.2,.7,.2,1) backwards}
-#xp .vue .vecteur{animation:xp-trace 1.45s .55s cubic-bezier(.65,0,.2,1) backwards,xp-lueur 1.3s 2.15s cubic-bezier(.45,0,.3,1)}
-#xp .vue .vecteur::before{animation:xp-source 1.1s .45s ease-out backwards}
-#xp .vue .vecteur::after{animation:xp-pointe .55s 1.95s cubic-bezier(.3,1.6,.5,1)}
-#xp .vue .trajet>div{animation:xp-monte .8s .6s ease-out backwards}
-#xp .vue .trajet>.but{animation-delay:1.7s}
-#xp .vue .trajet>div:not(.but) p::before{animation:xp-cadre .7s .75s cubic-bezier(.5,0,.2,1) backwards}
-#xp .vue .trajet>div:not(.but) p{animation:xp-remplit .55s 1.35s ease-out backwards}
-#xp .vue .trajet>.but p::before{animation:xp-cadre .7s 1.95s cubic-bezier(.5,0,.2,1) backwards}
-#xp .vue .trajet>.but p{animation:xp-remplit .55s 2.55s ease-out backwards}
 #xp .barre{view-transition-name:barre}
 #xp .chap.vue .lettre{view-transition-name:lettre}
 html.xp-vt::view-transition-group(*){animation-duration:.55s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}
@@ -515,12 +491,6 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 }
 @keyframes xp-grave{from{background-position:0 190px,0 0}}
 @keyframes xp-tombe{from{opacity:0;transform:translateY(-70px)}}
-@keyframes xp-trace{from{--p:0}to{--p:1}}
-@keyframes xp-lueur{from{--g:-.1}to{--g:1.15}}
-@keyframes xp-source{0%{transform:scale(0)}55%{transform:scale(1.25);box-shadow:0 0 0 4px #fff,0 0 0 4px rgb(59 79 216/.35)}100%{box-shadow:0 0 0 4px #fff,0 0 0 16px rgb(59 79 216/0)}}
-@keyframes xp-pointe{40%{translate:var(--n)}}
-@keyframes xp-cadre{from{--cadre-a:0deg}}
-@keyframes xp-remplit{from{background-color:transparent;color:transparent}}
 @keyframes xp-part{to{opacity:0;transform:translateX(-28px)}}
 @keyframes xp-arrive{from{opacity:0;transform:translateX(36px)}}
 @keyframes xp-part-r{to{opacity:0;transform:translateX(28px)}}
@@ -642,7 +612,6 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 /* les figures gardent leur échelle : JSXGraph ne sait pas lire la souris sous un zoom CSS */
 #xp>.chap .fig-box{zoom:calc(1 / var(--xp-z,1))}
 #xp.sans-ar .ar{display:none!important}
-#xp .trajet h3{min-height:58px}
 
 #xp .xp-options{position:fixed;inset:auto;margin:0;width:292px;max-width:calc(100vw - 24px);padding:6px;border:0;border-radius:16px;background:#fff;color:var(--noir);font:500 14.5px/1.35 var(--ui);box-shadow:0 0 0 1px var(--fil),0 22px 48px -16px rgb(20 22 28/.24),0 4px 10px -6px rgb(20 22 28/.12);
   position-anchor:--xp-plus;top:anchor(bottom);right:anchor(right);margin-top:8px;position-try-fallbacks:flip-block;
@@ -677,7 +646,6 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 #xp .xo-raz:hover .ic,#xp .xo-raz.arme .ic{color:var(--rouge)}
 @media (max-width:700px){
 #xp .barre .plus{margin-right:-6px}
-#xp .trajet h3{min-height:0}
 #xp .xp-options{inset:auto 10px calc(10px + env(safe-area-inset-bottom,0px)) 10px;width:auto;max-width:none;margin:0;padding:8px;border-radius:20px;transform-origin:bottom center}
 #xp .xp-options:not(:popover-open){transform:translateY(16px)}
 @starting-style{#xp .xp-options:popover-open{transform:translateY(16px)}}
@@ -685,5 +653,43 @@ html.xp-vt.recule::view-transition-new(root){animation-name:xp-arrive-r}
 #xp .xo-item,#xp .xo-ligne{min-height:50px}
 #xp .xp-options kbd{display:none}
 }
-@media print{#xp .xp-options,#xp .barre .plus{display:none!important}}
+@media print{#xp .xp-options,#xp .barre .plus{display:none!important}#xp .trajet{break-inside:avoid}#xp .borne p,#xp .borne .lib{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media (prefers-reduced-motion:reduce){#xp .xp-options{transition:none}}
+
+/* trajet sur téléphone : tout s'empile autour d'un même axe vertical ; la
+   vague tourne d'un quart de tour et descend du départ vers l'objectif */
+@media (max-width:700px){
+#xp .trajet{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:0;margin-top:72px}
+#xp .borne h3,#xp .borne p,#xp .lien,#xp .borne.but h3,#xp .borne.but p{grid-column:1;grid-row:auto}
+#xp .borne h3{margin-bottom:10px}
+#xp .borne p{padding:13px 16px 14px;border-radius:12px;font-size:18px}
+#xp .lien{align-self:auto;height:112px}
+#xp .lien svg{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:90deg;scale:.82}
+#xp .borne.but h3{margin-top:4px}
+}
+/* mise en scène : le départ se déplie, son anneau s'allume, le trait suit la
+   vague jusqu'à la pointe, la cible s'allume et l'objectif se déplie depuis le
+   point d'arrivée ; ensuite une comète parcourt la vague de loin en loin. */
+@media (prefers-reduced-motion:no-preference){
+#xp .vue .borne.dep h3{animation:xp-monte .6s .35s cubic-bezier(.2,.7,.2,1) backwards}
+#xp .vue .borne.dep p{animation:xp-deplie .75s .5s cubic-bezier(.65,0,.2,1) backwards}
+#xp .vue .lien .port{animation:xp-allume .5s 1.15s cubic-bezier(.3,1.6,.5,1) backwards}
+#xp .vue .lien .piste{animation:xp-apparait .5s 1.15s ease-out backwards}
+#xp .vue .lien .trait{stroke-dasharray:100;animation:xp-file 1s 1.25s cubic-bezier(.65,0,.25,1) backwards}
+#xp .vue .lien .pointe{animation:xp-apparait .25s 2.15s ease-out backwards}
+#xp .vue .lien .cible{animation:xp-allume .5s 2.2s cubic-bezier(.3,1.6,.5,1) backwards}
+#xp .vue .borne.but h3{animation:xp-monte .6s 2.3s cubic-bezier(.2,.7,.2,1) backwards}
+#xp .vue .borne.but p{animation:xp-deplie .75s 2.35s cubic-bezier(.65,0,.2,1) backwards}
+#xp .vue .lien .comete{animation:xp-comete 5.2s 3.3s cubic-bezier(.45,0,.35,1) infinite}
+#xp .vue .lien .coeur{animation:xp-allume .45s 2.4s cubic-bezier(.3,1.6,.5,1) backwards,xp-recoit 5.2s 3.3s ease-out infinite}
+}
+@keyframes xp-deplie{from{clip-path:inset(0 100% 0 0 round 14px)}to{clip-path:inset(0 0 0 0 round 14px)}}
+@keyframes xp-allume{from{transform:scale(0)}60%{transform:scale(1.4)}}
+@keyframes xp-apparait{from{opacity:0}}
+@keyframes xp-file{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes xp-comete{0%{stroke-dasharray:0 100;stroke-dashoffset:0;opacity:0}6%{opacity:1}
+  30%{stroke-dasharray:14 100;stroke-dashoffset:-50}52%{stroke-dasharray:0 100;stroke-dashoffset:-100;opacity:1}53%,100%{opacity:0}}
+@keyframes xp-recoit{0%,50%{transform:none}57%{transform:scale(1.9)}70%,100%{transform:none}}
+@media (prefers-reduced-motion:no-preference) and (max-width:700px){
+@keyframes xp-deplie{from{clip-path:inset(0 0 100% 0 round 12px)}to{clip-path:inset(0 0 0 0 round 12px)}}
+}

@@ -861,7 +861,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         if !dep.is_empty() || !obj.is_empty() {
             let _ = write!(
                 body,
-                r#"<aside class="trajet" aria-label="Point de départ et objectif"><span class="vecteur" aria-hidden="true"></span><div><h3>Point de départ <span class="ar badge" lang="ar" dir="rtl">ننطلق من</span></h3><p>{}</p></div><div class="but"><h3>Objectif <span class="ar badge" lang="ar" dir="rtl">لنصل إلى</span></h3><p>{}</p></div></aside>"#,
+                r#"<aside class="trajet" aria-label="Point de départ et objectif"><div class="borne dep"><h3><span class="lib">Point de départ</span><span class="ar badge" lang="ar" dir="rtl">ننطلق من</span></h3><p>{}</p></div><span class="lien" aria-hidden="true"><svg viewBox="0 0 132 64" width="132" height="64"><path class="piste" d="M4 32C24 32 27 10 45 10S69 54 87 54 108 32 128 32"/><path class="trait" pathLength="100" d="M4 32C24 32 27 10 45 10S69 54 87 54 108 32 128 32"/><path class="comete" pathLength="100" d="M4 32C24 32 27 10 45 10S69 54 87 54 108 32 128 32"/><path class="pointe" d="M124 28.6 127.6 32 124 35.4"/><circle class="port" cx="0" cy="32" r="3.5"/><circle class="cible" cx="132" cy="32" r="3.5"/><circle class="coeur" cx="132" cy="32" r="1.4"/></svg></span><div class="borne but"><h3><span class="lib">Objectif</span><span class="ar badge" lang="ar" dir="rtl">لنصل إلى</span></h3><p>{}</p></div></aside>"#,
                 mk(dep, &c0),
                 mk(obj, &c0)
             );

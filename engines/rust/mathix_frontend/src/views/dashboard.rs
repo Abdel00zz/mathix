@@ -266,10 +266,10 @@ fn class_crumb(class_id: &str, title: &str, is_ar: bool) -> String {
     let fil_html = if fil.is_empty() {
         String::new()
     } else {
-        format!(r#"<span class="hk-sep" aria-hidden="true">/</span><span class="hk-fil">{}</span>"#, esc(&fil))
+        format!(r#"<span class="hk-fil">{}</span>"#, esc(&fil))
     };
     format!(
-        r#"<button type="button" class="hero-kicker ar-auto" {act} title="{tip}" aria-label="{label} · {tip}"><span class="hk-ico" aria-hidden="true"></span><span class="hk-niv">{niv}</span>{fil_html}</button>"#,
+        r#"<button type="button" class="hero-kicker ar-auto" {act} title="{tip}" aria-label="{label} · {tip}"><span class="hk-niv">{niv}</span>{fil_html}</button>"#,
         act = data_action(Action::OpenSettings),
         label = esc_attr(&format!("{niv} {fil}").trim().to_string()),
         niv = esc(&niv),
