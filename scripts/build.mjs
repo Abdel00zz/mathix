@@ -176,6 +176,10 @@ if (withDist) {
   // KaTeX local (CSS, JS, polices woff2)
   copyDir('vendor/katex');
 
+  // JSXGraph local (figures des fiches express) et polices propres au site
+  copyDir('vendor/jsxgraph');
+  copyDir('assets/fonts');
+
   // Données JSON + illustrations + icônes PWA (les fiches statiques sont servies sous /fiches/ :
   // on ne les duplique pas sous /public/fiches/).
   copyDir('public', path.join(DIST, 'public'), (src) => {

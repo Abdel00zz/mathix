@@ -1,0 +1,2067 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Calcul intégral",
+    "titleAr": "الحساب التكاملي",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة"
+  },
+  "accueil": {
+    "intro": [
+      "Une primitive et deux bornes donnent un nombre : c’est l’intégrale.",
+      "Ce nombre mesure une surface sous une courbe. La même idée, avec des disques, mesure un volume.",
+      "Sur les figures, déplacez les curseurs ou glissez le doigt, et regardez ce qui change et ce qui reste."
+    ]
+  },
+  "consignes": {
+    "calculer": {
+      "fr": "Calculer",
+      "ar": "احسب",
+      "sens": "قم بالعمليات إلى أن تصل إلى أبسط كتابة."
+    },
+    "integrale": {
+      "fr": "Intégrale",
+      "ar": "تكامل",
+      "sens": "عدد نحسبه بواسطة دالة أصلية وحدين."
+    },
+    "primitive": {
+      "fr": "Primitive",
+      "ar": "دالة أصلية",
+      "sens": "دالة مشتقتها هي الدالة المعطاة."
+    },
+    "continue": {
+      "fr": "Continue",
+      "ar": "متصلة",
+      "sens": "يمكن رسم منحناها دون رفع القلم."
+    },
+    "ipp": {
+      "fr": "Intégration par parties",
+      "ar": "المكاملة بالأجزاء",
+      "sens": "طريقة لحساب تكامل جداء، أصلها مشتقة الجداء."
+    },
+    "chasles": {
+      "fr": "Relation de Chasles",
+      "ar": "علاقة شال",
+      "sens": "نقطع مجال التكامل في نقطة ونجمع التكاملين."
+    },
+    "linearite": {
+      "fr": "Linéarité",
+      "ar": "خطانية",
+      "sens": "تكامل المجموع هو مجموع التكاملين، والعدد الثابت يخرج من التكامل."
+    },
+    "absolue": {
+      "fr": "Valeur absolue",
+      "ar": "القيمة المطلقة",
+      "sens": "تساوي $f(x)$ إذا كان موجبا، و $-f(x)$ إذا كان سالبا."
+    },
+    "aire": {
+      "fr": "Aire",
+      "ar": "مساحة",
+      "sens": "قياس السطح. وهي دائما عدد موجب."
+    },
+    "unite": {
+      "fr": "Unité d’aire",
+      "ar": "وحدة قياس المساحة",
+      "sens": "مساحة المستطيل المنشأ على متجهتي المعلم."
+    },
+    "domaine": {
+      "fr": "Domaine",
+      "ar": "حيز",
+      "sens": "جزء المستوى المحصور بين المنحنى والمستقيمات."
+    },
+    "abscisses": {
+      "fr": "Axe des abscisses",
+      "ar": "محور الأفاصيل",
+      "sens": "المحور الأفقي $(Ox)$‏."
+    },
+    "ordonnees": {
+      "fr": "Axe des ordonnées",
+      "ar": "محور الأراتيب",
+      "sens": "المحور العمودي $(Oy)$‏، ومعادلته $x=0$‏."
+    },
+    "solide": {
+      "fr": "Solide de révolution",
+      "ar": "مجسم الدوران",
+      "sens": "مجسم نحصل عليه عندما يدور منحنى حول محور."
+    },
+    "rotation": {
+      "fr": "Rotation",
+      "ar": "دوران",
+      "sens": "الدوران دورة كاملة حول المحور."
+    },
+    "volume": {
+      "fr": "Volume",
+      "ar": "حجم",
+      "sens": "قياس الحيز الذي يشغله المجسم في الفضاء."
+    },
+    "repere": {
+      "fr": "Repère orthonormé",
+      "ar": "معلم متعامد ممنظم",
+      "sens": "محوران متعامدان لهما الوحدة نفسها."
+    },
+    "numerateur": {
+      "fr": "Numérateur",
+      "ar": "بسط",
+      "sens": "العدد الذي يوجد أعلى الكسر."
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "court": "Définir et calculer",
+      "title": "Comment définir et calculer une intégrale ?",
+      "titleAr": "كيف نعرف التكامل ونحسبه؟",
+      "depart": "Une fonction continue sur un intervalle y admet des primitives.",
+      "objectif": "Calculer une intégrale, et la couper quand il le faut.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Deux valeurs, une différence",
+          "titleAr": "قيمتان وفرق واحد",
+          "body": [
+            "Soient $f$ une fonction \\blank[ca.1]{continue} sur un intervalle $I$, $F$ une primitive de $f$ sur $I$, et $a$, $b$ deux réels de $I$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx=\\big[F(x)\\big]_a^b= \\blank[ca.2]{F(b)-F(a)}$"
+            },
+            "Toutes les primitives donnent le même nombre : la constante se simplifie dans la différence."
+          ],
+          "trous": {
+            "ca.1": {
+              "taille": "lg"
+            },
+            "ca.2": {
+              "choix": [
+                "F(a)-F(b)"
+              ],
+              "erreurs": {
+                "F(a)-F(b)": "La borne du haut d’abord.",
+                "f(b)-f(a)": "On remplace dans la primitive $F$, pas dans $f$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "La lettre ne compte pas",
+          "titleAr": "الحرف لا يهم",
+          "body": [
+            "Le résultat dépend de $f$, de $a$ et de $b{.}$ La variable d’intégration est \\blank[ca.3]{muette} :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx=\\displaystyle\\int_{a}^{b}f(t)\\,\\mathrm dt$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Reconnaître une forme",
+          "titleAr": "نتعرف على الشكل",
+          "body": [
+            "Avant de calculer, on cherche une primitive usuelle, ou l’une de ces formes :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$u^{\\prime}u^n$, $\\;n\\neq-1$",
+                  "text": "$\\dfrac{u^{n+1}}{n+1}$"
+                },
+                {
+                  "label": "$\\dfrac{u^{\\prime}}u$",
+                  "text": "$\\blank[ca.4]{\\ln\\lvert u\\rvert}$"
+                },
+                {
+                  "label": "$u^{\\prime}e^u$",
+                  "text": "$\\blank[ca.5]{e^u}$"
+                }
+              ]
+            },
+            "Sinon, on transforme $f(x)$ en une \\blank[ca.6]{somme} de termes faciles à intégrer."
+          ],
+          "trous": {
+            "ca.4": {
+              "choix": [
+                "\\ln u",
+                "-\\dfrac1{u^2}"
+              ],
+              "erreurs": {
+                "\\ln u": "Si $u$ est négatif, $\\ln u$ n’existe pas.",
+                "-\\dfrac1{u^2}": "On cherche une primitive, pas une dérivée."
+              },
+              "taille": "sm"
+            },
+            "ca.5": {
+              "taille": "sm"
+            },
+            "ca.6": {
+              "choix": [
+                "produit"
+              ],
+              "erreurs": {
+                "produit": "On ne sait pas intégrer un produit terme à terme."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "On coupe, on ne perd rien",
+          "titleAr": "نقطع ولا نفقد شيئا",
+          "body": [
+            "C’est la relation de Chasles. Pour $a$, $b$, $c$ dans $I$, dans n’importe quel ordre :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx=\\displaystyle\\int_{a}^{c}f(x)\\,\\mathrm dx+{} \\blank[ca.7]{\\int_{c}^{b}f(x)\\,\\mathrm dx}$"
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "chasles",
+              "alt": "Aire sous une courbe entre a et b, coupée en deux par une droite verticale en c",
+              "caption": "On déplace la coupure $c$ : la somme ne bouge pas."
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "mêmes bornes",
+                  "text": "$\\displaystyle\\int_{a}^{a}f(x)\\,\\mathrm dx= \\blank[ca.8]{0}$"
+                },
+                {
+                  "label": "bornes échangées",
+                  "text": "$\\displaystyle\\int_{b}^{a}f(x)\\,\\mathrm dx= \\blank[ca.9]{-\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx}$"
+                }
+              ]
+            },
+            "Elle sert à intégrer une valeur absolue ou une fonction définie par morceaux."
+          ],
+          "trous": {
+            "ca.7": {
+              "choix": [
+                "\\int_{b}^{c}f(x)\\,\\mathrm dx"
+              ],
+              "erreurs": {
+                "\\int_{b}^{c}f(x)\\,\\mathrm dx": "On repart du point $c$ où l’on s’est arrêté."
+              },
+              "taille": "lg"
+            },
+            "ca.8": {
+              "taille": "xs"
+            },
+            "ca.9": {
+              "choix": [
+                "\\int_{a}^{b}f(x)\\,\\mathrm dx"
+              ],
+              "erreurs": {
+                "\\int_{a}^{b}f(x)\\,\\mathrm dx": "$F(a)-F(b)$ est l’opposé de $F(b)-F(a)$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$I=\\displaystyle\\int_{0}^{2}\\left(x^2-3x+5\\right)\\,\\mathrm dx$"
+            }
+          ],
+          "but": "نبحث عن العدد الذي يساويه هذا التكامل.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Une \\mot{primitive}{primitive} de $x^2-3x+5$ est $\\blank[a1.1]{\\dfrac{x^3}3-\\dfrac{3x^2}2+5x}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "I",
+                      "=",
+                      "\\left[\\dfrac{x^3}3-\\dfrac{3x^2}2+5x\\right]_0^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\left(\\dfrac83-6+10\\right)-{} \\blank[a1.2]{0}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$I=\\dfrac{20}3$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour vérifier une primitive, on la dérive."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a1.1": {
+              "choix": [
+                "2x-3",
+                "x^3-3x^2+5x"
+              ],
+              "erreurs": {
+                "2x-3": "C’est la dérivée. On cherche la fonction dont la dérivée est $x^2-3x+5$.",
+                "x^3-3x^2+5x": "En dérivant $x^3$, on obtient $3x^2$ : il faut diviser par $3$."
+              },
+              "taille": "xl"
+            },
+            "a1.2": {
+              "choix": [
+                "5"
+              ],
+              "erreurs": {
+                "5": "Pour $x=0$, le terme $5x$ est nul lui aussi."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$K=\\displaystyle\\int_{1}^{4}(2x-1)\\,e^{x^2-x}\\,\\mathrm dx$"
+            }
+          ],
+          "but": "نتعرف على شكل الدالة، ثم نحسب التكامل.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $u(x)=x^2-x{.}$ Alors $u^{\\prime}(x)= \\blank[a2.1]{2x-1}$. La fonction est de la forme $u^{\\prime}e^u$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "K",
+                      "=",
+                      "\\left[\\,e^{x^2-x}\\,\\right]_1^4"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "K",
+                      "=",
+                      "e^{12}-{} \\blank[a2.2]{e^0}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$K=e^{12}-1$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Avant de calculer, on cherche $u^{\\prime}$ à côté de $u{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a2.1": {
+              "choix": [
+                "2x",
+                "x-1"
+              ],
+              "erreurs": {
+                "2x": "La dérivée de $-x$ est $-1$.",
+                "x-1": "La dérivée de $x^2$ est $2x$."
+              },
+              "taille": "sm"
+            },
+            "a2.2": {
+              "choix": [
+                "e^2",
+                "e"
+              ],
+              "erreurs": {
+                "e^2": "En $x=1$ : $1^2-1=0$.",
+                "e": "En $x=1$ : $1^2-1=0$, l’exposant est nul."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$M=\\displaystyle\\int_{1}^{4}\\sqrt x\\,(4-x)\\,\\mathrm dx$"
+            }
+          ],
+          "but": "نريد كتابة الدالة على شكل يسهل تكامله، ثم نحسب.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sqrt x\\,(4-x)",
+                      "=",
+                      "4\\sqrt x-x\\sqrt x"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "4x^{\\frac12}-{} \\blank[a3.1]{x^{\\frac32}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Une \\mot{primitive}{primitive} de $x^{\\frac12}$ est $\\frac23x^{\\frac32}{.}$ Une primitive de $x^{\\frac32}$ est $\\blank[a3.2]{\\frac25x^{\\frac52}}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "M",
+                      "=",
+                      "\\left[\\dfrac83x^{\\frac32}-\\dfrac25x^{\\frac52}\\right]_1^4"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On a $4^{\\frac32}=\\left(\\sqrt4\\right)^3=8$, et $4^{\\frac52}= \\blank[a3.3]{32}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "M",
+                      "=",
+                      "\\dfrac83(8-1)-\\dfrac25(32-1)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{56}3-\\dfrac{62}5"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$M=\\dfrac{94}{15}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une racine s’écrit comme une puissance. On développe, puis on intègre chaque terme."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a3.1": {
+              "choix": [
+                "x^{\\frac12}",
+                "x^2"
+              ],
+              "erreurs": {
+                "x^{\\frac12}": "On ajoute les exposants : $1+\\frac12$.",
+                "x^2": "$\\sqrt x=x^{\\frac12}$ : on ajoute $1$ et $\\frac12$."
+              },
+              "taille": "sm"
+            },
+            "a3.2": {
+              "choix": [
+                "\\frac52x^{\\frac52}",
+                "\\frac32x^{\\frac12}"
+              ],
+              "erreurs": {
+                "\\frac52x^{\\frac52}": "On divise par le nouvel exposant : diviser par $\\frac52$, c’est multiplier par $\\frac25$.",
+                "\\frac32x^{\\frac12}": "C’est la dérivée."
+              }
+            },
+            "a3.3": {
+              "choix": [
+                "10",
+                "16"
+              ],
+              "erreurs": {
+                "10": "$4^{\\frac52}=(\\sqrt4)^5=2^5$.",
+                "16": "$2^5=32$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$N=\\displaystyle\\int_{-2}^{-1}\\dfrac1{x-1}\\,\\mathrm dx$"
+            }
+          ],
+          "but": "نحسب التكامل، مع الانتباه إلى إشارة $x-1$‏.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur $[-2\\,;-1]$, $x-1$ ne s’annule pas. La fonction est de la forme $\\frac{u^{\\prime}}u$, et une \\mot{primitive}{primitive} est $\\blank[a4.1]{\\ln\\lvert x-1\\rvert}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "N",
+                      "=",
+                      "\\big[\\ln\\lvert x-1\\rvert\\big]_{-2}^{-1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\ln2-{} \\blank[a4.2]{\\ln3}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$N=\\ln\\dfrac23$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le résultat est négatif, et c’est normal : $\\frac1{x-1}$ est négatif sur $[-2\\,;-1]{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a4.1": {
+              "choix": [
+                "\\ln(x-1)",
+                "-\\frac1{(x-1)^2}"
+              ],
+              "erreurs": {
+                "\\ln(x-1)": "Sur $[-2\\,;-1]$, $x-1$ est négatif : il n’a pas de logarithme.",
+                "-\\frac1{(x-1)^2}": "C’est la dérivée."
+              }
+            },
+            "a4.2": {
+              "choix": [
+                "\\ln1",
+                "\\ln(-3)"
+              ],
+              "erreurs": {
+                "\\ln1": "En $x=-2$ : $\\lvert-2-1\\rvert=3$.",
+                "\\ln(-3)": "La valeur absolue rend le nombre positif."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$J=\\displaystyle\\int_{-1}^{1}\\left\\lvert x^2-x\\right\\rvert\\,\\mathrm dx$"
+            }
+          ],
+          "but": "القيمة المطلقة تغير شكل الدالة. نريد حساب التكامل رغم ذلك.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a $x^2-x=x(x-1){.}$ Cette expression est positive sur $[-1\\,;0]{.}$ Sur $[0\\,;1]$, elle est \\blank[a5.1]{négative}."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On coupe l’\\mot{integrale}{intégrale} en $0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "J",
+                      "=",
+                      "\\int_{-1}^{0}(x^2-x)\\,\\mathrm dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "+",
+                      "\\int_{0}^{1} \\blank[a5.2]{(x-x^2)} \\,\\mathrm dx"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\left[\\dfrac{x^3}3-\\dfrac{x^2}2\\right]_{-1}^0",
+                      "=",
+                      "\\blank[a5.3]{\\dfrac56}"
+                    ],
+                    [
+                      "",
+                      "\\left[\\dfrac{x^2}2-\\dfrac{x^3}3\\right]_0^1",
+                      "=",
+                      "\\dfrac16"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$J=\\dfrac56+\\dfrac16=1$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une \\mot{absolue}{valeur absolue} ? On cherche le signe, puis on coupe avec la \\mot{chasles}{relation de Chasles}."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a5.1": {
+              "choix": [
+                "positive"
+              ],
+              "erreurs": {
+                "positive": "Pour $x=\\frac12$ : $\\frac14-\\frac12=-\\frac14$."
+              },
+              "taille": "lg"
+            },
+            "a5.2": {
+              "choix": [
+                "(x^2-x)"
+              ],
+              "erreurs": {
+                "(x^2-x)": "Sur $[0\\,;1]$, la valeur absolue change le signe."
+              }
+            },
+            "a5.3": {
+              "choix": [
+                "-\\dfrac56",
+                "\\dfrac16"
+              ],
+              "erreurs": {
+                "-\\dfrac56": "On soustrait la valeur en $-1$ : $0-\\left(-\\frac56\\right)$.",
+                "\\dfrac16": "$(-1)^3=-1$ : la valeur en $-1$ est $-\\frac13-\\frac12$."
+              },
+              "taille": "xs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "court": "Fonction et linéarité",
+      "title": "Que devient l’intégrale quand une borne varie ou quand on additionne ?",
+      "titleAr": "ماذا يحدث عندما يتغير أحد الحدين أو عندما نجمع؟",
+      "depart": "On sait calculer une intégrale entre deux bornes fixes.",
+      "objectif": "Dériver une fonction définie par une intégrale, et séparer une intégrale en deux.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Une borne qui avance",
+          "titleAr": "حد يتحرك",
+          "body": [
+            "Soient $f$ continue sur un intervalle $I$ et $a\\in I{.}$ On pose, pour $x\\in I$ :",
+            {
+              "t": "eq",
+              "text": "$\\varphi(x)=\\displaystyle\\int_{a}^{x}f(t)\\,\\mathrm dt$"
+            },
+            "$\\varphi$ est l’unique primitive de $f$ sur $I$ qui s’annule en $\\blank[cb.1]{a}$. Elle est donc dérivable sur $I$ :",
+            {
+              "t": "eq",
+              "text": "$\\varphi^{\\prime}(x)= \\blank[cb.2]{f(x)}$"
+            }
+          ],
+          "trous": {
+            "cb.1": {
+              "taille": "xs"
+            },
+            "cb.2": {
+              "choix": [
+                "f(x)-f(a)",
+                "f^{\\prime}(x)"
+              ],
+              "erreurs": {
+                "f(x)-f(a)": "$f(a)$ ne vient pas : la dérivée d’une constante est nulle.",
+                "f^{\\prime}(x)": "$\\varphi$ est une primitive de $f$ : sa dérivée est $f$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Le signe de $f$ donne les variations",
+          "titleAr": "إشارة $f$ تعطي التغيرات",
+          "body": [
+            "On étudie $\\varphi$ sans calculer l’intégrale. Sur un intervalle :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f\\geq0$",
+                  "text": "$\\varphi$ est \\blank[cb.3]{croissante}"
+                },
+                {
+                  "label": "$f\\leq0$",
+                  "text": "$\\varphi$ est décroissante"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "cb.3": {
+              "choix": [
+                "positive"
+              ],
+              "erreurs": {
+                "positive": "Le signe de $f$ donne les variations de $\\varphi$, pas son signe."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Un exemple déjà connu",
+          "titleAr": "مثال نعرفه",
+          "body": [
+            "Pour tout $x>0$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{1}^{x}\\dfrac1t\\,\\mathrm dt= \\blank[cb.4]{\\ln x}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Chaque terme de son côté",
+          "titleAr": "كل حد على حدة",
+          "body": [
+            "Pour $f$ et $g$ continues sur $I$, et $\\lambda$, $\\mu$ réels :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{a}^{b}\\left(\\lambda f(x)+\\mu g(x)\\right)\\,\\mathrm dx$ ${{}=\\lambda\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx+\\mu\\displaystyle\\int_{a}^{b}g(x)\\,\\mathrm dx}$"
+            },
+            "On dit qu’elle est \\blank[cb.5]{linéaire}.",
+            "Attention : l’intégrale d’un produit \\blank[cb.6]{n’est pas} le produit des intégrales."
+          ],
+          "trous": {
+            "cb.5": {
+              "taille": "lg"
+            },
+            "cb.6": {
+              "choix": [
+                "est"
+              ],
+              "erreurs": {
+                "est": "Avec $f(x)=g(x)=x$ sur $[0\\,;1]$ : $\\frac13$ d’un côté, $\\frac14$ de l’autre."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f$ et $g$ \\mot{continue}{continues} sur $[1\\,;e]{.}$ On sait que :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{1}^{e}\\left(f(x)+g(x)\\right)\\,\\mathrm dx=4$"
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{1}^{e}\\left(2f(x)-g(x)\\right)\\,\\mathrm dx=-5$"
+            },
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{1}^{e}\\left(3f(x)-2g(x)\\right)\\,\\mathrm dx$"
+            }
+          ],
+          "but": "لا نعرف $f$ ولا $g$‏، ومع ذلك يمكن إيجاد التكامل المطلوب.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On note $A$ l’\\mot{integrale}{intégrale} de $f$ et $B$ celle de $g{.}$ Par \\mot{linearite}{linéarité} :",
+                {
+                  "t": "calc",
+                  "rows": []
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On additionne les deux lignes : $3A= \\blank[a6.1]{-1}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A",
+                      "=",
+                      "-\\dfrac13"
+                    ],
+                    [
+                      "",
+                      "B",
+                      "=",
+                      "4-A=\\dfrac{13}3"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "3A-2B",
+                      "=",
+                      "-1-{} \\blank[a6.2]{\\dfrac{26}3}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\int_{1}^{e}\\left(3f(x)-2g(x)\\right)\\,\\mathrm dx=-\\dfrac{29}3$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La linéarité transforme des intégrales inconnues en un système."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a6.1": {
+              "choix": [
+                "9",
+                "1"
+              ],
+              "erreurs": {
+                "1": "$4-5=-1$.",
+                "9": "$4+(-5)=-1$."
+              },
+              "taille": "xs"
+            },
+            "a6.2": {
+              "choix": [
+                "\\dfrac{13}3",
+                "\\dfrac{26}6"
+              ],
+              "erreurs": {
+                "\\dfrac{13}3": "On multiplie $B$ par $2$.",
+                "\\dfrac{26}6": "On multiplie seulement le numérateur par $2$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On pose :",
+            {
+              "t": "eq",
+              "text": "$K=\\displaystyle\\int_{0}^{\\frac\\pi4}\\dfrac{\\cos x}{\\cos x+\\sin x}\\,\\mathrm dx$"
+            },
+            {
+              "t": "eq",
+              "text": "$L=\\displaystyle\\int_{0}^{\\frac\\pi4}\\dfrac{\\sin x}{\\cos x+\\sin x}\\,\\mathrm dx$"
+            },
+            "\\mot{calculer}{Calculer} $K$ et $L{.}$"
+          ],
+          "but": "من الصعب حساب كل تكامل وحده. نبحث عن قيمتيهما معا.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "K+L",
+                      "=",
+                      "\\int_{0}^{\\frac\\pi4}\\dfrac{\\cos x+\\sin x}{\\cos x+\\sin x}\\,\\mathrm dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a7.1]{\\dfrac\\pi4}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "K-L",
+                      "=",
+                      "\\int_{0}^{\\frac\\pi4}\\dfrac{\\cos x-\\sin x}{\\cos x+\\sin x}\\,\\mathrm dx"
+                    ]
+                  ]
+                },
+                "Le \\mot{numerateur}{numérateur} est \\blank[a7.2]{la dérivée du dénominateur}, et $\\cos x+\\sin x>0$ sur $\\left[0\\,;\\frac\\pi4\\right]$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "K-L",
+                      "=",
+                      "\\big[\\ln(\\cos x+\\sin x)\\big]_0^{\\frac\\pi4}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\ln\\sqrt2-\\ln1"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On a $\\ln\\sqrt2= \\blank[a7.3]{\\frac12\\ln2}$. On additionne, puis on soustrait :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2K",
+                      "=",
+                      "\\dfrac\\pi4+\\dfrac12\\ln2"
+                    ],
+                    [
+                      "",
+                      "2L",
+                      "=",
+                      "\\dfrac\\pi4-\\dfrac12\\ln2"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$K=\\dfrac\\pi8+\\dfrac14\\ln2$",
+                    "$L=\\dfrac\\pi8-\\dfrac14\\ln2$"
+                  ],
+                  "mots": [
+                    "et"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Deux \\mot{integrale}{intégrales} qui se ressemblent ? On calcule leur somme et leur différence."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a7.1": {
+              "choix": [
+                "1",
+                "0"
+              ],
+              "erreurs": {
+                "0": "La fraction vaut $1$, pas $0$.",
+                "1": "On intègre $1$ : on obtient la longueur de l’intervalle."
+              },
+              "taille": "sm"
+            },
+            "a7.2": {
+              "choix": [
+                "l’opposé de la dérivée du dénominateur"
+              ],
+              "erreurs": {
+                "l’opposé de la dérivée du dénominateur": "$(\\cos x+\\sin x)^{\\prime}=-\\sin x+\\cos x$ : c’est exactement le numérateur."
+              },
+              "taille": "xl"
+            },
+            "a7.3": {
+              "choix": [
+                "2\\ln2",
+                "\\sqrt{\\ln2}"
+              ],
+              "erreurs": {
+                "2\\ln2": "$\\sqrt2=2^{\\frac12}$ : l’exposant est $\\frac12$.",
+                "\\sqrt{\\ln2}": "La racine porte sur $2$, pas sur le logarithme."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "court": "Intégration par parties",
+      "title": "Comment intégrer le produit de deux fonctions ?",
+      "titleAr": "كيف نكامل جداء دالتين؟",
+      "depart": "Pour un produit, on ne reconnaît pas toujours une primitive.",
+      "objectif": "Échanger une intégrale difficile contre une plus simple.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "La dérivée d’un produit, lue à l’envers",
+          "titleAr": "مشتقة الجداء بالمقلوب",
+          "body": [
+            "On part de $(uv)^{\\prime}=u^{\\prime}v+uv^{\\prime}{.}$ Si $u$ et $v$ sont dérivables sur $I$, avec $u^{\\prime}$ et $v^{\\prime}$ \\blank[cc.1]{continues} sur $I$ :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\int_{a}^{b}u(x)\\,v^{\\prime}(x)\\,\\mathrm dx$ ${{}=\\big[u(x)\\,v(x)\\big]_a^b-{}} \\blank[cc.2]{\\int_{a}^{b}u^{\\prime}(x)\\,v(x)\\,\\mathrm dx}$"
+            }
+          ],
+          "trous": {
+            "cc.1": {
+              "taille": "lg"
+            },
+            "cc.2": {
+              "choix": [
+                "\\int_{a}^{b}u^{\\prime}(x)\\,v^{\\prime}(x)\\,\\mathrm dx"
+              ],
+              "erreurs": {
+                "\\int_{a}^{b}u^{\\prime}(x)\\,v^{\\prime}(x)\\,\\mathrm dx": "On dérive $u$, mais on garde $v$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Bien choisir $u$",
+          "titleAr": "نحسن اختيار $u$",
+          "body": [
+            "On dérive $u$ : on choisit donc celle qui devient plus simple.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$x\\,e^x$, $\\;x\\cos x$, $\\;x\\sin x$",
+                  "text": "$u(x)= \\blank[cc.3]{x}$"
+                },
+                {
+                  "label": "$\\ln x$, $\\;x\\ln x$",
+                  "text": "$u(x)= \\blank[cc.4]{\\ln x}$"
+                },
+                {
+                  "label": "$e^x\\cos x$, $\\;e^x\\sin x$",
+                  "text": "deux intégrations par parties"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "cc.3": {
+              "choix": [
+                "l’autre facteur"
+              ],
+              "erreurs": {
+                "l’autre facteur": "En intégrant $x$, on obtient $\\frac{x^2}2$ : le calcul se complique."
+              },
+              "taille": "xs"
+            },
+            "cc.4": {
+              "choix": [
+                "x"
+              ],
+              "erreurs": {
+                "x": "Il faudrait alors une primitive de $\\ln$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$I=\\displaystyle\\int_{1}^{e}\\ln x\\,\\mathrm dx$"
+            }
+          ],
+          "but": "لا نعرف مباشرة دالة أصلية للدالة $\\ln$‏. نريد حساب تكاملها.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On écrit $\\ln x=1\\times\\ln x{.}$ On choisit $u(x)= \\blank[a8.1]{\\ln x}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u(x)=\\ln x",
+                      "\\;",
+                      "u^{\\prime}(x)=\\dfrac1x"
+                    ],
+                    [
+                      "",
+                      "v^{\\prime}(x)=1",
+                      "\\;",
+                      "v(x)=x"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "I",
+                      "=",
+                      "\\big[x\\ln x\\big]_1^e-\\int_{1}^{e} \\blank[a8.2]{1} \\,\\mathrm dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "e-(e-1)"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$I=1$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour intégrer $\\ln$, on le dérive : on choisit $u=\\ln x{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a8.1": {
+              "choix": [
+                "1"
+              ],
+              "erreurs": {
+                "1": "Alors $v^{\\prime}(x)=\\ln x$, et il faudrait déjà connaître une primitive de $\\ln$."
+              },
+              "taille": "sm"
+            },
+            "a8.2": {
+              "choix": [
+                "x",
+                "\\dfrac1x"
+              ],
+              "erreurs": {
+                "x": "$v(x)\\,u^{\\prime}(x)=x\\times\\frac1x$.",
+                "\\dfrac1x": "Il faut multiplier par $v(x)=x$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer}, par deux \\mot{ipp}{intégrations par parties} :",
+            {
+              "t": "eq",
+              "text": "$I=\\displaystyle\\int_{0}^{\\frac\\pi2}e^x\\cos x\\,\\mathrm dx$"
+            }
+          ],
+          "but": "نحسب تكامل جداء الدالة الأسية وجيب التمام.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u(x)=\\cos x",
+                      "\\;",
+                      "u^{\\prime}(x)=-\\sin x"
+                    ],
+                    [
+                      "",
+                      "v^{\\prime}(x)=e^x",
+                      "\\;",
+                      "v(x)=e^x"
+                    ]
+                  ]
+                },
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "I",
+                      "=",
+                      "\\big[e^x\\cos x\\big]_0^{\\frac\\pi2} \\blank[a9.1]{+} \\;\\int_{0}^{\\frac\\pi2}e^x\\sin x\\,\\mathrm dx"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Le crochet vaut $-1{.}$ On recommence avec $u(x)=\\sin x$ et $v^{\\prime}(x)= \\blank[a9.2]{e^x}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\int_{0}^{\\frac\\pi2}e^x\\sin x\\,\\mathrm dx",
+                      "=",
+                      "\\big[e^x\\sin x\\big]_0^{\\frac\\pi2}-I"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "e^{\\frac\\pi2}-I"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "I",
+                      "=",
+                      "-1+e^{\\frac\\pi2}-I"
+                    ],
+                    [
+                      "\\iff",
+                      "2I",
+                      "=",
+                      "\\blank[a9.3]{e^{\\frac\\pi2}-1}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$I=\\dfrac{e^{\\frac\\pi2}-1}2$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "L’\\mot{integrale}{intégrale} de départ revient : on résout une équation d’inconnue $I{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a9.1": {
+              "choix": [
+                "-"
+              ],
+              "erreurs": {
+                "-": "$u^{\\prime}(x)=-\\sin x$ : moins par moins donne plus."
+              },
+              "taille": "xs"
+            },
+            "a9.2": {
+              "choix": [
+                "\\cos x"
+              ],
+              "erreurs": {
+                "\\cos x": "Changer de choix ramène au point de départ : on garde $v^{\\prime}(x)=e^x$."
+              },
+              "taille": "sm"
+            },
+            "a9.3": {
+              "choix": [
+                "e^{\\frac\\pi2}",
+                "0"
+              ],
+              "erreurs": {
+                "0": "Le $-I$ de droite devient $+I$ à gauche : on obtient $2I$.",
+                "e^{\\frac\\pi2}": "Il manque le $-1$ du premier crochet."
+              },
+              "taille": "lg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Comparer et encadrer",
+      "title": "Comment comparer ou encadrer une intégrale sans la calculer ?",
+      "titleAr": "كيف نقارن تكاملا أو نؤطره دون حسابه؟",
+      "depart": "Certaines fonctions n’ont pas de primitive connue.",
+      "objectif": "Trouver le signe, un encadrement et la valeur moyenne.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Le signe passe à l’intégrale",
+          "titleAr": "الإشارة تنتقل إلى التكامل",
+          "body": [
+            "Soient $f$ et $g$ continues sur $[a\\,;b]$, avec $a\\leq b$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "si $f\\geq0$",
+                  "text": "$\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx \\blank[cd.1]{\\geq0}$"
+                },
+                {
+                  "label": "si $f\\leq g$",
+                  "text": "$\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx \\blank[cd.2]{\\leq} \\displaystyle\\int_{a}^{b}g(x)\\,\\mathrm dx$"
+                }
+              ]
+            },
+            "Si les bornes sont échangées, le sens de l’inégalité change."
+          ],
+          "trous": {
+            "cd.2": {
+              "choix": [
+                "\\geq"
+              ],
+              "erreurs": {
+                "\\geq": "L’intégrale conserve l’ordre quand $a\\leq b$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Entre deux rectangles",
+          "titleAr": "بين مستطيلين",
+          "body": [
+            "Si $m\\leq f(x)\\leq M$ pour tout $x\\in[a\\,;b]$, avec $a\\leq b$ :",
+            {
+              "t": "eq",
+              "text": "$m \\blank[cd.3]{(b-a)} {{}\\leq\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx\\leq M(b-a)}$"
+            },
+            "En particulier, si $\\lvert f(x)\\rvert\\leq M$ sur $[a\\,;b]$ :",
+            {
+              "t": "eq",
+              "text": "$\\left\\lvert\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx\\right\\rvert\\leq \\blank[cd.4]{M(b-a)}$"
+            }
+          ],
+          "trous": {
+            "cd.4": {
+              "choix": [
+                "M",
+                "M(a-b)"
+              ],
+              "erreurs": {
+                "M": "Il manque la longueur de l’intervalle.",
+                "M(a-b)": "$a-b$ est négatif : une valeur absolue ne peut pas être plus petite."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Une seule hauteur pour toute la courbe",
+          "titleAr": "ارتفاع واحد لكل المنحنى",
+          "body": [
+            "Pour $a\\lt b$, la valeur moyenne de $f$ sur $[a\\,;b]$ est :",
+            {
+              "t": "eq",
+              "text": "$\\mu= \\blank[cd.5]{\\dfrac1{b-a}} \\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx$"
+            },
+            "Comme $f$ est continue, elle atteint cette valeur : il existe \\blank[cd.6]{au moins un} réel $c\\in[a\\,;b]$ tel que $f(c)=\\mu{.}$",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "moyenne",
+              "alt": "Aire sous une courbe comparée à celle d’un rectangle de même base",
+              "caption": "On cherche le rectangle qui a la même aire que la surface bleue."
+            }
+          ],
+          "trous": {
+            "cd.5": {
+              "choix": [
+                "\\dfrac1{a-b}",
+                "(b-a)"
+              ],
+              "erreurs": {
+                "\\dfrac1{a-b}": "La longueur de l’intervalle est $b-a$, un nombre positif.",
+                "(b-a)": "On partage l’aire par la longueur : on divise."
+              },
+              "taille": "sm"
+            },
+            "cd.6": {
+              "taille": "lg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Aires",
+      "title": "Comment calculer une aire avec une intégrale ?",
+      "titleAr": "كيف نحسب مساحة باستعمال التكامل؟",
+      "depart": "Une intégrale peut être négative. Une aire ne l’est jamais.",
+      "objectif": "Calculer l’aire sous une courbe, puis entre deux courbes.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Un rectangle pour mesurer",
+          "titleAr": "مستطيل للقياس",
+          "body": [
+            "Dans un repère orthogonal $(O\\,;\\vec i\\,;\\vec j)$, l’unité d’aire est l’aire du rectangle construit sur $\\vec i$ et $\\vec j$ :",
+            {
+              "t": "eq",
+              "text": "$1\\ \\text{u.a.}=\\lVert\\vec i\\rVert \\blank[ce.1]{\\times} \\lVert\\vec j\\rVert$"
+            }
+          ],
+          "trous": {
+            "ce.1": {
+              "choix": [
+                "+"
+              ],
+              "erreurs": {
+                "+": "C’est une aire : on multiplie les deux longueurs."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Une aire n’est jamais négative",
+          "titleAr": "المساحة ليست سالبة أبدا",
+          "body": [
+            "Soit $f$ continue sur $[a\\,;b]$, avec $a\\lt b{.}$ L’aire du domaine limité par $\\mathcal C_f$, l’axe des abscisses et les droites $x=a$ et $x=b$ est, en u.a. :",
+            {
+              "t": "eq",
+              "text": "$\\mathcal A=\\displaystyle\\int_{a}^{b} \\blank[ce.2]{\\lvert f(x)\\rvert} \\,\\mathrm dx$"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f\\geq0$",
+                  "text": "$\\mathcal A=\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx$"
+                },
+                {
+                  "label": "$f\\leq0$",
+                  "text": "$\\mathcal A= \\blank[ce.3]{-\\displaystyle\\int_{a}^{b}f(x)\\,\\mathrm dx}$"
+                },
+                {
+                  "label": "$f$ change de signe",
+                  "text": "on coupe là où $f$ \\blank[ce.4]{s’annule}"
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "signe",
+              "alt": "Courbe qui passe sous l’axe des abscisses, surfaces comptées avec leur signe",
+              "caption": "Sous l’axe, l’intégrale compte en négatif."
+            }
+          ],
+          "trous": {
+            "ce.3": {
+              "choix": [
+                "\\int_{a}^{b}f(x)\\,\\mathrm dx"
+              ],
+              "erreurs": {
+                "\\int_{a}^{b}f(x)\\,\\mathrm dx": "Cette intégrale est négative. Une aire ne peut pas l’être."
+              },
+              "taille": "lg"
+            },
+            "ce.4": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "La courbe du dessus moins celle du dessous",
+          "titleAr": "المنحنى الأعلى ناقص الأسفل",
+          "body": [
+            "L’aire du domaine limité par $\\mathcal C_f$, $\\mathcal C_g$ et les droites $x=a$ et $x=b$ est, en u.a. :",
+            {
+              "t": "eq",
+              "text": "$\\mathcal A=\\displaystyle\\int_{a}^{b}\\left\\lvert f(x)-g(x)\\right\\rvert\\,\\mathrm dx$"
+            },
+            "Si $f\\geq g$ sur $[a\\,;b]$, la valeur absolue disparaît :",
+            {
+              "t": "eq",
+              "text": "$\\mathcal A=\\displaystyle\\int_{a}^{b} \\blank[ce.5]{\\left(f(x)-g(x)\\right)} \\,\\mathrm dx$"
+            },
+            "Peu importe la position des courbes par rapport à l’axe.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "entre",
+              "alt": "Surface comprise entre deux courbes que l’on translate ensemble",
+              "caption": "On monte ou on descend les deux courbes : la surface ne change pas."
+            }
+          ],
+          "trous": {
+            "ce.5": {
+              "choix": [
+                "\\left(g(x)-f(x)\\right)"
+              ],
+              "erreurs": {
+                "\\left(g(x)-f(x)\\right)": "$\\mathcal C_f$ est au-dessus : on écrit $f$ d’abord."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Le \\mot{repere}{repère est orthonormé}, avec $\\lVert\\vec i\\rVert=\\lVert\\vec j\\rVert=1{,}5\\ \\text{cm}{.}$ Soit $f(x)=x-\\ln x$ sur $\\left]0\\,;+\\infty\\right[$. On admet que $f(x)>0$ et que $F$ est une \\mot{primitive}{primitive} de $f$ :",
+            {
+              "t": "eq",
+              "text": "$F(x)=-x\\ln x+x+\\dfrac{x^2}2$"
+            },
+            "\\mot{calculer}{Calculer}, en $\\text{cm}^2$, l’\\mot{aire}{aire} $\\mathcal A$ du \\mot{domaine}{domaine} limité par $\\mathcal C_f$, \\mot{abscisses}{l’axe des abscisses} et les droites $x=1$ et $x=e{.}$"
+          ],
+          "but": "ما مساحة السطح الموجود تحت المنحنى، بالسنتيمتر المربع؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur $[1\\,;e]$, $f>0$ : l’\\mot{aire}{aire} est l’\\mot{integrale}{intégrale} de $f{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathcal A",
+                      "=",
+                      "F(e)-F(1)"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "F(e)",
+                      "=",
+                      "-e+e+\\dfrac{e^2}2=\\dfrac{e^2}2"
+                    ],
+                    [
+                      "",
+                      "F(1)",
+                      "=",
+                      "\\blank[a10.1]{\\dfrac32}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathcal A",
+                      "=",
+                      "\\dfrac{e^2-3}2\\ \\text{u.a.}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Une \\mot{unite}{unité d’aire} vaut $\\blank[a10.2]{2{,}25\\ \\text{cm}^2}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathcal A",
+                      "=",
+                      "\\dfrac{e^2-3}2\\times2{,}25"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathcal A=\\dfrac{9(e^2-3)}8\\ \\text{cm}^2\\approx4{,}94\\ \\text{cm}^2$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On calcule d’abord en unités d’aire. La conversion vient à la fin."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a10.1": {
+              "choix": [
+                "\\dfrac12",
+                "1"
+              ],
+              "erreurs": {
+                "1": "N’oubliez pas $\\frac{x^2}2$, qui vaut $\\frac12$.",
+                "\\dfrac12": "$\\ln1=0$ : le premier terme disparaît."
+              },
+              "taille": "xs"
+            },
+            "a10.2": {
+              "choix": [
+                "1{,}5\\ \\text{cm}^2",
+                "3\\ \\text{cm}^2"
+              ],
+              "erreurs": {
+                "1{,}5\\ \\text{cm}^2": "C’est l’aire d’un carré de côté $1{,}5$ cm : on multiplie $1{,}5$ par $1{,}5$.",
+                "3\\ \\text{cm}^2": "On multiplie les deux longueurs, on ne les ajoute pas."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer}, en \\mot{unite}{unités d’aire}, l’\\mot{aire}{aire} $\\mathcal A$ du \\mot{domaine}{domaine} limité par la courbe de $f(x)=x^2-3$, \\mot{abscisses}{l’axe des abscisses} et les droites $x=1$ et $x=2{.}$"
+          ],
+          "but": "المنحنى يقطع محور الأفاصيل. ما المساحة الكلية للسطح؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur $[1\\,;2]$, $x^2-3$ s’annule en $\\sqrt3{.}$ Avant $\\sqrt3$, $f(x)$ est \\blank[a11.1]{négatif}, et après, $f(x)$ est positif."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathcal A",
+                      "=",
+                      "\\int_{1}^{\\sqrt3}(3-x^2)\\,\\mathrm dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "+",
+                      "\\int_{\\sqrt3}^{2}(x^2-3)\\,\\mathrm dx"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\left[3x-\\dfrac{x^3}3\\right]_1^{\\sqrt3}",
+                      "=",
+                      "2\\sqrt3-\\dfrac83"
+                    ],
+                    [
+                      "",
+                      "\\left[\\dfrac{x^3}3-3x\\right]_{\\sqrt3}^2",
+                      "=",
+                      "-\\dfrac{10}3+{} \\blank[a11.2]{2\\sqrt3}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathcal A=\\left(4\\sqrt3-6\\right)\\ \\text{u.a.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La courbe traverse l’axe ? On coupe à cet endroit, sinon les deux \\mot{aire}{aires} se compensent."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a11.1": {
+              "choix": [
+                "positif"
+              ],
+              "erreurs": {
+                "positif": "$f(1)=1-3=-2$."
+              }
+            },
+            "a11.2": {
+              "choix": [
+                "4\\sqrt3",
+                "\\sqrt3"
+              ],
+              "erreurs": {
+                "4\\sqrt3": "$\\frac{(\\sqrt3)^3}3=\\sqrt3$, puis $\\sqrt3-3\\sqrt3=-2\\sqrt3$.",
+                "\\sqrt3": "On soustrait $\\sqrt3-3\\sqrt3=-2\\sqrt3$."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f(x)=e^x$ et $g(x)=x^2-x{.}$ \\mot{calculer}{Calculer}, en \\mot{unite}{unités d’aire}, l’\\mot{aire}{aire} $\\mathcal A$ du \\mot{domaine}{domaine} limité par $\\mathcal C_f$, $\\mathcal C_g$, \\mot{ordonnees}{l’axe des ordonnées} et la droite $x=1{.}$"
+          ],
+          "but": "ما مساحة السطح المحصور بين المنحنيين؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur $[0\\,;1]$, $x^2-x=x(x-1)\\leq0$ et $e^x>0$. La courbe du dessus est $\\blank[a12.1]{\\mathcal C_f}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathcal A",
+                      "=",
+                      "\\int_{0}^{1}\\left(f(x)-g(x)\\right)\\,\\mathrm dx"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\int_{0}^{1} \\blank[a12.2]{(e^x-x^2+x)} \\,\\mathrm dx"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathcal A",
+                      "=",
+                      "\\left[e^x-\\dfrac{x^3}3+\\dfrac{x^2}2\\right]_0^1"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\left(e-\\dfrac13+\\dfrac12\\right)-{} \\blank[a12.3]{1}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathcal A=\\left(e-\\dfrac56\\right)\\ \\text{u.a.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On cherche d’abord quelle courbe est au-dessus."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a12.1": {
+              "choix": [
+                "\\mathcal C_g"
+              ],
+              "erreurs": {
+                "\\mathcal C_g": "$g(x)\\leq0$ et $f(x)>0$ sur $[0\\,;1]$."
+              },
+              "taille": "sm"
+            },
+            "a12.2": {
+              "choix": [
+                "(e^x-x^2-x)"
+              ],
+              "erreurs": {
+                "(e^x-x^2-x)": "Le signe $-$ porte sur toute la parenthèse : $-(x^2-x)=-x^2+x$."
+              },
+              "taille": "lg"
+            },
+            "a12.3": {
+              "choix": [
+                "0",
+                "e"
+              ],
+              "erreurs": {
+                "0": "$e^0=1$.",
+                "e": "On calcule la valeur en $0$ : $e^0=1$."
+              },
+              "taille": "xs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Volumes",
+      "title": "Comment calculer un volume avec une intégrale ?",
+      "titleAr": "كيف نحسب حجما باستعمال التكامل؟",
+      "depart": "Une intégrale additionne des longueurs et donne une aire.",
+      "objectif": "Additionner des disques pour obtenir un volume.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Une courbe qui tourne",
+          "titleAr": "منحنى يدور",
+          "body": [
+            "L’espace est muni d’un repère orthonormé. Soit $f$ continue sur $[a\\,;b]$, avec $a\\lt b{.}$ En faisant un tour complet autour de $(Ox)$, la courbe $\\mathcal C_f$ engendre un solide de révolution.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "volume",
+              "alt": "Solide engendré par la rotation d’une courbe autour de l’axe des abscisses, et un disque de coupe",
+              "caption": "La surface bleue tourne autour de $(Ox){.}$ Ici, $f(x)=\\sqrt x{.}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Le volume est une somme de disques",
+          "titleAr": "الحجم مجموع أقراص",
+          "body": [
+            "À l’abscisse $x$, la coupe est un disque de rayon $\\lvert f(x)\\rvert{.}$ Son aire est $\\blank[cf.1]{\\pi\\left(f(x)\\right)^2}$. En unités de volume :",
+            {
+              "t": "eq",
+              "text": "$V= \\blank[cf.2]{\\pi} \\displaystyle\\int_{a}^{b}\\left(f(x)\\right)^2\\,\\mathrm dx$"
+            }
+          ],
+          "trous": {
+            "cf.1": {
+              "choix": [
+                "2\\pi\\lvert f(x)\\rvert",
+                "\\pi\\lvert f(x)\\rvert"
+              ],
+              "erreurs": {
+                "2\\pi\\lvert f(x)\\rvert": "C’est le périmètre du cercle.",
+                "\\pi\\lvert f(x)\\rvert": "Dans l’aire d’un disque, le rayon est au carré."
+              },
+              "taille": "lg"
+            },
+            "cf.2": {
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Passer aux $\\text{cm}^3$",
+          "titleAr": "المرور إلى $\\text{cm}^3$",
+          "body": [
+            "L’unité de volume est celle du cube de côté $\\lVert\\vec i\\rVert{.}$ Si $\\lVert\\vec i\\rVert=2\\ \\text{cm}$ :",
+            {
+              "t": "eq",
+              "text": "$1\\ \\text{u.v.}= \\blank[cf.3]{8\\ \\text{cm}^3}$"
+            }
+          ],
+          "trous": {
+            "cf.3": {
+              "choix": [
+                "2\\ \\text{cm}^3",
+                "4\\ \\text{cm}^3"
+              ],
+              "erreurs": {
+                "2\\ \\text{cm}^3": "Le volume d’un cube est le côté au cube : $2^3$.",
+                "4\\ \\text{cm}^3": "$2^2$ donne une aire. Pour un volume, on calcule $2^3$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} le \\mot{volume}{volume} $V$ du \\mot{solide}{solide engendré} par la \\mot{rotation}{rotation} de la courbe de $f(x)=e^{2x}$, sur $[0\\,;1]$, autour de \\mot{abscisses}{l’axe des abscisses}."
+          ],
+          "but": "يدور المنحنى حول محور الأفاصيل. ما حجم المجسم الناتج؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On élève $f(x)$ au carré : $\\left(e^{2x}\\right)^2= \\blank[a13.1]{e^{4x}}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V",
+                      "=",
+                      "\\pi\\int_{0}^{1}e^{4x}\\,\\mathrm dx"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Une \\mot{primitive}{primitive} de $e^{4x}$ est $\\blank[a13.2]{\\dfrac{e^{4x}}4}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V",
+                      "=",
+                      "\\pi\\left[\\dfrac{e^{4x}}4\\right]_0^1"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$V=\\dfrac{\\pi\\left(e^4-1\\right)}4\\ \\text{u.v.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le carré d’abord, la primitive ensuite, et $\\pi$ devant."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a13.1": {
+              "choix": [
+                "e^{4x^2}",
+                "2e^{2x}"
+              ],
+              "erreurs": {
+                "e^{4x^2}": "On multiplie l’exposant par $2$ : $2\\times2x=4x$.",
+                "2e^{2x}": "Le carré double l’exposant, pas la fonction."
+              },
+              "taille": "sm"
+            },
+            "a13.2": {
+              "choix": [
+                "4e^{4x}",
+                "e^{4x}"
+              ],
+              "erreurs": {
+                "4e^{4x}": "C’est la dérivée.",
+                "e^{4x}": "En dérivant $e^{4x}$, un facteur $4$ apparaît."
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2790 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Dérivation",
+    "titleAr": "الاشتقاق ودراسة الدوال",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة"
+  },
+  "accueil": {
+    "intro": [
+      "Dériver, c’est mesurer comment une quantité change à un instant précis.",
+      "Sur une courbe, ce nombre est la pente de la tangente. En physique, c’est une vitesse. Son signe dit si la fonction monte ou descend.",
+      "Sur les figures, déplacez les curseurs et suivez la tangente."
+    ]
+  },
+  "consignes": {
+    "calculer": {
+      "fr": "Calculer",
+      "ar": "احسب",
+      "sens": "قم بالعمليات إلى أن تصل إلى أبسط كتابة."
+    },
+    "montrer": {
+      "fr": "Montrer que",
+      "ar": "بيّن أن",
+      "sens": "النتيجة معطاة في السؤال. عليك أن تبرهن عليها، لا أن تكتشفها."
+    },
+    "determiner": {
+      "fr": "Déterminer",
+      "ar": "حدّد",
+      "sens": "أوجد المطلوب بالضبط، وعلل كل خطوة."
+    },
+    "deduire": {
+      "fr": "En déduire",
+      "ar": "استنتج",
+      "sens": "استعمل النتيجة التي وجدتها قبل قليل، ولا تبدأ من جديد."
+    },
+    "donner": {
+      "fr": "Donner",
+      "ar": "أعط",
+      "sens": "اكتب النتيجة مباشرة، مع تعليل قصير."
+    },
+    "etudier": {
+      "fr": "Étudier",
+      "ar": "ادرس",
+      "sens": "ابحث، ثم أجب مع التعليل."
+    },
+    "dresser": {
+      "fr": "Dresser le tableau",
+      "ar": "أنجز الجدول",
+      "sens": "ارسم جدول التغيرات كاملا: إشارة المشتقة، الأسهم، والقيم."
+    },
+    "derivabilite": {
+      "fr": "Dérivabilité",
+      "ar": "قابلية الاشتقاق",
+      "sens": "هل لمعدل التغير نهاية هي عدد حقيقي؟"
+    },
+    "derivable": {
+      "fr": "Dérivable",
+      "ar": "قابلة للاشتقاق",
+      "sens": "للمنحنى مماس غير عمودي في تلك النقطة."
+    },
+    "derivee": {
+      "fr": "Dérivée",
+      "ar": "مشتقة",
+      "sens": "دالة تعطي ميل المماس في كل نقطة."
+    },
+    "taux": {
+      "fr": "Taux d’accroissement",
+      "ar": "معدل التغير",
+      "sens": "ميل المستقيم المار من نقطتين من المنحنى."
+    },
+    "tangente": {
+      "fr": "Tangente",
+      "ar": "مماس",
+      "sens": "مستقيم يلامس المنحنى في نقطة وله الاتجاه نفسه فيها."
+    },
+    "demi": {
+      "fr": "Demi-tangente",
+      "ar": "نصف مماس",
+      "sens": "جزء من المماس من جهة واحدة فقط."
+    },
+    "abscisse": {
+      "fr": "Abscisse",
+      "ar": "أفصول",
+      "sens": "الإحداثية الأولى للنقطة، أي قيمة $x$‏."
+    },
+    "approchee": {
+      "fr": "Valeur approchée",
+      "ar": "قيمة مقربة",
+      "sens": "عدد قريب جدا من القيمة المضبوطة."
+    },
+    "gauche": {
+      "fr": "À gauche",
+      "ar": "على اليسار",
+      "sens": "نقترب من النقطة بقيم أصغر منها."
+    },
+    "droite": {
+      "fr": "À droite",
+      "ar": "على اليمين",
+      "sens": "نقترب من النقطة بقيم أكبر منها."
+    },
+    "extremum": {
+      "fr": "Extremum local",
+      "ar": "مطراف محلي",
+      "sens": "أكبر أو أصغر قيمة تأخذها الدالة بجوار نقطة."
+    },
+    "croissante": {
+      "fr": "Strictement croissante",
+      "ar": "تزايدية قطعا",
+      "sens": "كلما كبر $x$ كبرت $f(x)$‏."
+    },
+    "continue": {
+      "fr": "Continue",
+      "ar": "متصلة",
+      "sens": "منحناها لا تقطع فيه ولا قفزة."
+    },
+    "concavite": {
+      "fr": "Concavité",
+      "ar": "تقعر",
+      "sens": "الجهة التي ينحني إليها المنحنى."
+    },
+    "convexe": {
+      "fr": "Convexe",
+      "ar": "محدب",
+      "sens": "المنحنى يوجد فوق مماساته."
+    },
+    "inflexion": {
+      "fr": "Point d’inflexion",
+      "ar": "نقطة انعطاف",
+      "sens": "نقطة يتغير فيها تقعر المنحنى ويخترق مماسه."
+    },
+    "asymptote": {
+      "fr": "Asymptote",
+      "ar": "مقارب",
+      "sens": "مستقيم يقترب منه المنحنى أكثر فأكثر."
+    },
+    "position": {
+      "fr": "Position relative",
+      "ar": "الوضع النسبي",
+      "sens": "هل يوجد المنحنى فوق المستقيم أم تحته؟"
+    },
+    "axe": {
+      "fr": "Axe de symétrie",
+      "ar": "محور تماثل",
+      "sens": "مستقيم يقسم المنحنى إلى نصفين متماثلين."
+    },
+    "centre": {
+      "fr": "Centre de symétrie",
+      "ar": "مركز تماثل",
+      "sens": "نقطة تكون منتصف كل قطعة تصل بين نقطتين متماثلتين من المنحنى."
+    },
+    "periodique": {
+      "fr": "Périodique",
+      "ar": "دورية",
+      "sens": "المنحنى يتكرر بعد كل دور $T$‏."
+    },
+    "impaire": {
+      "fr": "Impaire",
+      "ar": "فردية",
+      "sens": "$f(-x)=-f(x)$‏: المنحنى متماثل بالنسبة لأصل المعلم."
+    },
+    "conjuguee": {
+      "fr": "Expression conjuguée",
+      "ar": "المرافق",
+      "sens": "نغير الإشارة بين الحدين لنتخلص من الجذر."
+    },
+    "antecedent": {
+      "fr": "Antécédent",
+      "ar": "سابق",
+      "sens": "العدد $x$ الذي صورته هي العدد المعطى."
+    },
+    "numerateur": {
+      "fr": "Numérateur",
+      "ar": "بسط",
+      "sens": "العدد الذي يوجد أعلى الكسر."
+    },
+    "denominateur": {
+      "fr": "Dénominateur",
+      "ar": "مقام",
+      "sens": "العدد الذي يوجد أسفل الكسر."
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "court": "Dérivabilité en un point",
+      "title": "Comment étudier la dérivabilité d’une fonction en un point ?",
+      "titleAr": "كيف ندرس قابلية اشتقاق دالة في نقطة؟",
+      "depart": "On sait calculer une limite et étudier la continuité.",
+      "objectif": "Trouver la pente d’une courbe en un point, et savoir la lire.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Du taux d’accroissement au nombre dérivé",
+          "titleAr": "من معدل التغير إلى العدد المشتق",
+          "body": [
+            "Soit $f$ une fonction définie sur un intervalle ouvert $I$, et $x_0\\in I{.}$ Le taux d’accroissement $\\dfrac{f(x)-f(x_0)}{x-x_0}$ est la pente de la droite qui passe par deux points de la courbe.",
+            "$f$ est dérivable en $x_0$ si ce taux a une limite \\blank[ca.1]{finie} quand $x$ tend vers $x_0{.}$ Cette limite est le nombre dérivé :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\lim_{x\\to x_0}\\dfrac{f(x)-f(x_0)}{x-x_0}= \\blank[ca.2]{f^{\\prime}(x_0)}$"
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "secante",
+              "alt": "Courbe, sécante passant par deux points et tangente",
+              "caption": "On fait tendre $h$ vers $0$ : la sécante devient la tangente."
+            }
+          ],
+          "trous": {
+            "ca.2": {
+              "choix": [
+                "f(x_0)",
+                "0"
+              ],
+              "erreurs": {
+                "0": "Le numérateur et le dénominateur tendent vers $0$, mais leur quotient tend vers une pente.",
+                "f(x_0)": "$f(x_0)$ est une hauteur. Le taux est une pente."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "L’équation de la tangente",
+          "titleAr": "معادلة المماس",
+          "body": [
+            "Le nombre $f^{\\prime}(x_0)$ est la \\blank[ca.3]{pente} de la tangente à $\\mathcal C_f$ au point d’abscisse $x_0$ :",
+            {
+              "t": "eq",
+              "text": "$y= \\blank[ca.4]{f^{\\prime}(x_0)(x-x_0)+f(x_0)}$"
+            }
+          ],
+          "trous": {
+            "ca.4": {
+              "choix": [
+                "f(x_0)(x-x_0)+f^{\\prime}(x_0)",
+                "f^{\\prime}(x_0)(x-x_0)"
+              ],
+              "erreurs": {
+                "f(x_0)(x-x_0)+f^{\\prime}(x_0)": "La pente $f^{\\prime}(x_0)$ multiplie $(x-x_0)$.",
+                "f^{\\prime}(x_0)(x-x_0)": "Pour $x=x_0$, on doit retrouver la hauteur $f(x_0)$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "En physique, la dérivée est une vitesse",
+          "titleAr": "في الفيزياء، المشتقة سرعة",
+          "body": [
+            "Soit $d(t)$ la distance parcourue à l’instant $t{.}$ Entre $t_0$ et $t$, le taux d’accroissement est la vitesse moyenne. Quand $t$ tend vers $t_0$, on obtient la vitesse instantanée :",
+            {
+              "t": "lot",
+              "items": [
+                {
+                  "text": "$v(t_0)= \\blank[ca.5]{d^{\\prime}(t_0)}$",
+                  "label": "la vitesse"
+                },
+                {
+                  "text": "$a(t_0)=v^{\\prime}(t_0)= \\blank[ca.6]{d^{\\prime\\prime}(t_0)}$",
+                  "label": "l’accélération"
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "vitesse",
+              "alt": "Distance parcourue par une voiture en fonction du temps, et voiture sur une route",
+              "caption": "La pente de la tangente est la vitesse de la voiture à l’instant $t_0{.}$"
+            }
+          ],
+          "trous": {
+            "ca.5": {
+              "choix": [
+                "\\dfrac{d(t_0)}{t_0}",
+                "d(t_0)"
+              ],
+              "erreurs": {
+                "\\dfrac{d(t_0)}{t_0}": "C’est la vitesse moyenne depuis le départ.",
+                "d(t_0)": "$d(t_0)$ est une distance."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Dérivable à droite, dérivable à gauche",
+          "titleAr": "الاشتقاق على اليمين وعلى اليسار",
+          "body": [
+            "On étudie la limite du taux d’un seul côté. Si elle est finie, on la note $f^{\\prime}_d(x_0)$ à droite et $f^{\\prime}_g(x_0)$ à gauche. $f$ est dérivable en $x_0$ si et seulement si ces deux nombres existent et sont \\blank[ca.7]{égaux}.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "demi",
+              "alt": "Deux demi-tangentes en un point : alignées, différentes, ou l’une verticale",
+              "caption": "Trois raccords possibles au point d’abscisse $x_0{.}$"
+            },
+            "Si le taux tend vers $+\\infty$ ou $-\\infty$, $f$ \\blank[ca.8]{n’est pas dérivable} en $x_0$ : la courbe y admet une tangente, ou une demi-tangente, \\blank[ca.9]{verticale}."
+          ],
+          "trous": {
+            "ca.8": {
+              "choix": [
+                "est dérivable"
+              ],
+              "erreurs": {
+                "est dérivable": "La limite doit être un nombre réel."
+              },
+              "taille": "xl"
+            },
+            "ca.9": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Près du point, la courbe ressemble à sa tangente",
+          "titleAr": "بجوار النقطة، يشبه المنحنى مماسه",
+          "body": [
+            "Si $f$ est dérivable en $x_0$, on remplace la courbe par sa tangente. Pour $h$ proche de $0$ :",
+            {
+              "t": "eq",
+              "text": "$f(x_0+h)\\approx \\blank[ca.10]{f^{\\prime}(x_0)\\,h+f(x_0)}$"
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "zoom",
+              "alt": "Courbe de la fonction carré et sa tangente, vues de plus en plus près",
+              "caption": "On grossit l’image autour du point : la courbe se confond avec sa tangente."
+            }
+          ],
+          "trous": {
+            "ca.10": {
+              "choix": [
+                "f(x_0)\\,h+f^{\\prime}(x_0)",
+                "f^{\\prime}(x_0)+h"
+              ],
+              "erreurs": {
+                "f(x_0)\\,h+f^{\\prime}(x_0)": "Pour $h=0$, on doit obtenir $f(x_0)$.",
+                "f^{\\prime}(x_0)+h": "La pente multiplie $h$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Dérivable, donc continue",
+          "titleAr": "قابلة للاشتقاق، إذن متصلة",
+          "body": [
+            "Si $f$ est dérivable en $x_0$, alors $f$ est \\blank[ca.11]{continue} en $x_0{.}$ La réciproque est fausse : la fonction $x\\mapsto \\blank[ca.12]{\\lvert x\\rvert}$ est continue en $0$, mais elle n’y est pas dérivable."
+          ],
+          "trous": {
+            "ca.11": {
+              "taille": "lg"
+            },
+            "ca.12": {
+              "choix": [
+                "x^2",
+                "\\dfrac1x"
+              ],
+              "erreurs": {
+                "x^2": "$x\\mapsto x^2$ est dérivable en $0$.",
+                "\\dfrac1x": "Cette fonction n’est pas définie en $0$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x^2-3x+4{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{etudier}{Étudier} la \\mot{derivabilite}{dérivabilité} de $f$ en $1{.}$",
+                "\\mot{determiner}{Déterminer} une équation de la \\mot{tangente}{tangente} à $\\mathcal C_f$ au point d’\\mot{abscisse}{abscisse} $1{.}$"
+              ]
+            }
+          ],
+          "but": "ما ميل المنحنى في النقطة ذات الأفصول $1$‏؟ ثم نكتب معادلة المماس.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On a $f(1)=2{.}$ Pour $x\\neq1$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{f(x)-f(1)}{x-1}",
+                      "=",
+                      "\\dfrac{x^2-3x+2}{x-1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{(x-1)(x-2)}{x-1}=x-2"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                "Quand $x$ tend vers $1$, ce taux tend vers $\\blank[a1.1]{-1}$. Cette limite est finie.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est \\mot{derivable}{dérivable} en $1$, et $f^{\\prime}(1)=-1{.}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "y",
+                      "=",
+                      "f^{\\prime}(1)(x-1)+f(1)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-(x-1)+2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a1.2]{-x+3}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Tangente : $y=-x+3$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La \\mot{tangente}{tangente} passe par le point de la courbe, avec la pente $f^{\\prime}(x_0){.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a1.1": {
+              "choix": [
+                "1",
+                "0"
+              ],
+              "erreurs": {
+                "0": "On a déjà simplifié par $x-1$ : il reste $x-2$.",
+                "1": "$1-2=-1$."
+              },
+              "taille": "xs"
+            },
+            "a1.2": {
+              "choix": [
+                "-x+1",
+                "-x-3"
+              ],
+              "erreurs": {
+                "-x+1": "$-(x-1)=-x+1$, puis on ajoute $2$.",
+                "-x-3": "$-(x-1)=-x+1$ : le signe $-$ change $-1$ en $+1$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g$ la fonction définie par :",
+            {
+              "t": "eq",
+              "text": "$g(x)=x\\sqrt x\\quad$ si $x\\geq0$"
+            },
+            {
+              "t": "eq",
+              "text": "$g(x)=1-\\cos x\\quad$ si $x\\lt0$"
+            },
+            "\\mot{etudier}{Étudier} la \\mot{derivabilite}{dérivabilité} de $g$ en $0{.}$"
+          ],
+          "but": "للدالة صيغتان حول $0$‏. هل للمنحنى الميل نفسه من الجهتين؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On a $g(0)=0{.}$ On note $\\tau(x)=\\dfrac{g(x)-g(0)}{x-0}{.}$ Pour $x>0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\tau(x)",
+                      "=",
+                      "\\dfrac{x\\sqrt x}x=\\sqrt x"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 0^+}\\tau(x)",
+                      "=",
+                      "\\blank[a2.1]{0}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Pour $x\\lt0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\tau(x)",
+                      "=",
+                      "\\dfrac{1-\\cos x}x=x\\times\\dfrac{1-\\cos x}{x^2}"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 0^-}\\tau(x)",
+                      "=",
+                      "0\\times{} \\blank[a2.2]{\\dfrac12} {}=0"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Les deux limites sont finies et \\blank[a2.3]{égales}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$g$ est \\mot{derivable}{dérivable} en $0$, et $g^{\\prime}(0)=0{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Au point de raccord, on calcule le \\mot{taux}{taux d’accroissement} de chaque côté."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a2.1": {
+              "choix": [
+                "1",
+                "+\\infty"
+              ],
+              "erreurs": {
+                "1": "Après simplification, il reste $\\sqrt x$.",
+                "+\\infty": "$\\sqrt x$ tend vers $0$ en $0^+$."
+              },
+              "taille": "xs"
+            },
+            "a2.2": {
+              "choix": [
+                "1",
+                "+\\infty"
+              ],
+              "erreurs": {
+                "1": "$1$ est la limite de $\\frac{\\sin x}x$.",
+                "+\\infty": "$\\frac{1-\\cos x}{x^2}$ a une limite finie en $0$."
+              },
+              "taille": "xs"
+            },
+            "a2.3": {
+              "choix": [
+                "différentes"
+              ],
+              "erreurs": {
+                "différentes": "On a trouvé $0$ des deux côtés."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f$ la fonction définie par :",
+            {
+              "t": "eq",
+              "text": "$f(x)=2\\sqrt x-x\\quad$ si $0\\lt x\\lt1$"
+            },
+            {
+              "t": "eq",
+              "text": "$f(x)=\\sqrt[3]x-\\sqrt[3]{x^2-x}\\quad$ si $x\\geq1$"
+            },
+            "On a $f(1)=1{.}$ \\mot{etudier}{Étudier} la \\mot{derivabilite}{dérivabilité} de $f$ \\mot{gauche}{à gauche} et \\mot{droite}{à droite} en $1{.}$"
+          ],
+          "but": "ننظر إلى ميل المنحنى بجوار $1$ من كل جهة على حدة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On note $\\tau(x)=\\dfrac{f(x)-1}{x-1}{.}$ \\mot{gauche}{À gauche} de $1$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2\\sqrt x-x-1",
+                      "=",
+                      "\\blank[a3.1]{-\\left(\\sqrt x-1\\right)^2}"
+                    ],
+                    [
+                      "",
+                      "x-1",
+                      "=",
+                      "\\left(\\sqrt x-1\\right)\\left(\\sqrt x+1\\right)"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\tau(x)",
+                      "=",
+                      "-\\dfrac{\\sqrt x-1}{\\sqrt x+1}"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 1^-}\\tau(x)",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                },
+                "$f$ est \\mot{derivable}{dérivable} à gauche en $1$, et $f^{\\prime}_g(1)=0{.}$ La \\mot{demi}{demi-tangente} est \\blank[a3.2]{horizontale}."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "\\mot{droite}{À droite} de $1$, on sépare en deux quotients :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\tau(x)",
+                      "=",
+                      "\\dfrac{\\sqrt[3]x-1}{x-1}-\\dfrac{\\sqrt[3]{x^2-x}}{x-1}"
+                    ]
+                  ]
+                },
+                "Le premier est égal à $\\dfrac1{\\left(\\sqrt[3]x\\right)^2+\\sqrt[3]x+1}$ : il tend vers $\\blank[a3.3]{\\dfrac13}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Pour le second, on fait entrer $x-1$ sous la racine :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{\\sqrt[3]{x^2-x}}{x-1}",
+                      "=",
+                      "\\sqrt[3]{\\dfrac{x(x-1)}{(x-1)^3}}=\\sqrt[3]{\\dfrac x{(x-1)^2}}"
+                    ]
+                  ]
+                },
+                "Il tend vers $\\blank[a3.4]{+\\infty}$, donc $\\tau(x)$ tend vers $-\\infty{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est dérivable à gauche en $1$, mais pas à droite."
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une limite infinie du taux : la courbe admet une demi-tangente verticale."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a3.1": {
+              "choix": [
+                "\\left(\\sqrt x-1\\right)^2",
+                "-\\left(\\sqrt x+1\\right)^2"
+              ],
+              "erreurs": {
+                "\\left(\\sqrt x-1\\right)^2": "En développant, on obtient $x-2\\sqrt x+1$ : c’est l’opposé.",
+                "-\\left(\\sqrt x+1\\right)^2": "Le terme $2\\sqrt x$ doit être positif après développement."
+              },
+              "taille": "xl"
+            },
+            "a3.2": {
+              "choix": [
+                "verticale"
+              ],
+              "erreurs": {
+                "verticale": "La pente vaut $0$."
+              },
+              "taille": "lg"
+            },
+            "a3.3": {
+              "choix": [
+                "0",
+                "1"
+              ],
+              "erreurs": {
+                "0": "Le dénominateur tend vers $3$.",
+                "1": "Au dénominateur, $1+1+1=3$."
+              },
+              "taille": "xs"
+            },
+            "a3.4": {
+              "choix": [
+                "0",
+                "1"
+              ],
+              "erreurs": {
+                "0": "Le dénominateur $(x-1)^2$ tend vers $0$ : le quotient devient très grand.",
+                "1": "Le numérateur tend vers $1$, mais le dénominateur tend vers $0$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer}, sans calculatrice, une \\mot{approchee}{valeur approchée} de $(2{,}005)^3{.}$"
+          ],
+          "but": "نريد قيمة قريبة جدا من النتيجة، بحساب بسيط.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $f(x)=x^3$, $x_0=2$ et $h=0{,}005{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(2)",
+                      "=",
+                      "8"
+                    ],
+                    [
+                      "",
+                      "f^{\\prime}(2)",
+                      "=",
+                      "3\\times2^2={} \\blank[a4.1]{12}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(2+h)",
+                      "\\approx",
+                      "f^{\\prime}(2)\\times h+f(2)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\approx",
+                      "12\\times0{,}005+8"
+                    ]
+                  ]
+                },
+                "Le premier produit vaut $\\blank[a4.2]{0{,}06}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(2{,}005)^3\\approx8{,}06$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La valeur exacte est $8{,}060150125$ : l’erreur est inférieure à $0{,}001{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a4.1": {
+              "choix": [
+                "6",
+                "8"
+              ],
+              "erreurs": {
+                "6": "$2^2=4$, et $3\\times4=12$.",
+                "8": "$8$ est la valeur $f(2)$."
+              },
+              "taille": "xs"
+            },
+            "a4.2": {
+              "choix": [
+                "0{,}6",
+                "0{,}006"
+              ],
+              "erreurs": {
+                "0{,}6": "$12\\times5=60$, puis on recule de trois rangs.",
+                "0{,}006": "$12\\times0{,}005=0{,}060$."
+              },
+              "taille": "sm"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "court": "Calcul de dérivées",
+      "title": "Comment calculer une dérivée ?",
+      "titleAr": "كيف نحسب دالة مشتقة؟",
+      "depart": "Calculer une limite en chaque point serait trop long.",
+      "objectif": "Dériver avec des formules, même une composée ou une réciproque.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Les dérivées de référence",
+          "titleAr": "المشتقات الاعتيادية",
+          "body": [
+            "Chaque fonction est dérivable sur l’ensemble indiqué :",
+            {
+              "t": "table",
+              "head": [
+                "$f(x)$",
+                "$f^{\\prime}(x)$",
+                "ensemble"
+              ],
+              "rows": [
+                [
+                  "$x^n$, $\\;n\\in\\mathbb{N}^*$",
+                  "$nx^{n-1}$",
+                  "$\\mathbb{R}$"
+                ],
+                [
+                  "$\\dfrac1x$",
+                  "$\\blank[cb.1]{-\\dfrac1{x^2}}$",
+                  "$\\mathbb{R}^*$"
+                ],
+                [
+                  "$\\sqrt x$",
+                  "$\\blank[cb.2]{\\dfrac1{2\\sqrt x}}$",
+                  "$\\left]0\\,;+\\infty\\right[$"
+                ],
+                [
+                  "$\\sin(ax+b)$",
+                  "$a\\cos(ax+b)$",
+                  "$\\mathbb{R}$"
+                ],
+                [
+                  "$\\cos(ax+b)$",
+                  "$\\blank[cb.3]{-a\\sin(ax+b)}$",
+                  "$\\mathbb{R}$"
+                ],
+                [
+                  "$\\tan x$",
+                  "$\\blank[cb.4]{1+\\tan^2x}$",
+                  "$x\\neq\\frac\\pi2+k\\pi$"
+                ]
+              ],
+              "rowHead": true
+            }
+          ],
+          "trous": {
+            "cb.1": {
+              "choix": [
+                "\\dfrac1{x^2}",
+                "\\ln x"
+              ],
+              "erreurs": {
+                "\\dfrac1{x^2}": "$\\frac1x$ décroît : sa dérivée est négative.",
+                "\\ln x": "C’est une primitive, pas la dérivée."
+              }
+            },
+            "cb.3": {
+              "choix": [
+                "a\\sin(ax+b)",
+                "-\\sin(ax+b)"
+              ],
+              "erreurs": {
+                "a\\sin(ax+b)": "La dérivée de $\\cos$ est $-\\sin$.",
+                "-\\sin(ax+b)": "Le coefficient $a$ sort en facteur."
+              },
+              "taille": "xl"
+            },
+            "cb.4": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Somme, produit, quotient",
+          "titleAr": "مشتقة المجموع والجداء والخارج",
+          "body": [
+            "Soient $u$ et $v$ dérivables sur $I$, et $k$ un réel :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "somme, produit par $k$",
+                  "text": "$(u+v)^{\\prime}=u^{\\prime}+v^{\\prime},\\quad(ku)^{\\prime}=ku^{\\prime}$"
+                },
+                {
+                  "label": "produit",
+                  "text": "$(uv)^{\\prime}= \\blank[cb.5]{u^{\\prime}v+uv^{\\prime}}$"
+                },
+                {
+                  "label": "quotient, $v\\neq0$",
+                  "text": "$\\left(\\dfrac uv\\right)^{\\prime}= \\blank[cb.6]{\\dfrac{u^{\\prime}v-uv^{\\prime}}{v^2}}$"
+                },
+                {
+                  "label": "puissance, $n\\in\\mathbb{N}^*$",
+                  "text": "$(u^n)^{\\prime}=n\\,u^{\\prime}\\,u^{n-1}$"
+                },
+                {
+                  "label": "racine, $u>0$",
+                  "text": "$\\left(\\sqrt u\\right)^{\\prime}= \\blank[cb.7]{\\dfrac{u^{\\prime}}{2\\sqrt u}}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "cb.5": {
+              "choix": [
+                "u^{\\prime}v^{\\prime}",
+                "u^{\\prime}v-uv^{\\prime}"
+              ],
+              "erreurs": {
+                "u^{\\prime}v^{\\prime}": "Avec $u=v=x$ : on trouverait $1$ au lieu de $2x$.",
+                "u^{\\prime}v-uv^{\\prime}": "Le signe $-$ apparaît dans la dérivée du quotient."
+              }
+            },
+            "cb.6": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Dériver une fonction composée",
+          "titleAr": "اشتقاق دالة مركبة",
+          "body": [
+            "Si $f$ est dérivable sur $I$, si $g$ est dérivable sur $J$, et si $\\blank[cb.8]{f(I)\\subset J}$, alors $g\\circ f$ est dérivable sur $I$ :",
+            {
+              "t": "eq",
+              "text": "$(g\\circ f)^{\\prime}(x)= \\blank[cb.9]{f^{\\prime}(x)\\times g^{\\prime}\\left(f(x)\\right)}$"
+            }
+          ],
+          "trous": {
+            "cb.9": {
+              "choix": [
+                "g^{\\prime}\\left(f(x)\\right)",
+                "f^{\\prime}(x)\\times g^{\\prime}(x)"
+              ],
+              "erreurs": {
+                "g^{\\prime}\\left(f(x)\\right)": "Il manque la dérivée de la fonction intérieure.",
+                "f^{\\prime}(x)\\times g^{\\prime}(x)": "On calcule $g^{\\prime}$ au point $f(x)$, pas au point $x$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Racine $n$-ième et puissance rationnelle",
+          "titleAr": "الجذر من الرتبة $n$ والقوة الجذرية",
+          "body": [
+            "Soit $u$ dérivable et \\blank[cb.10]{strictement positive} sur $I$, $n\\geq2$ un entier et $r$ un rationnel non nul :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "puissance",
+                  "text": "$(u^r)^{\\prime}= \\blank[cb.11]{r\\,u^{\\prime}\\,u^{r-1}}$"
+                },
+                {
+                  "label": "racine",
+                  "text": "$\\left(\\sqrt[n]u\\right)^{\\prime}= \\blank[cb.12]{\\dfrac{u^{\\prime}}{n\\sqrt[n]{u^{n-1}}}}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "cb.10": {
+              "taille": "xl"
+            },
+            "cb.12": {
+              "choix": [
+                "\\dfrac{u^{\\prime}}{n\\sqrt[n]u}"
+              ],
+              "erreurs": {
+                "\\dfrac{u^{\\prime}}{n\\sqrt[n]u}": "On retrouve la racine carrée pour $n=2$, mais pas les autres : l’exposant de $u$ est $n-1$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Dériver la réciproque sans la calculer",
+          "titleAr": "نشتق الدالة العكسية دون حسابها",
+          "body": [
+            "Soit $f$ continue et strictement monotone sur $I$, dérivable en $x_0\\in I$, avec $f^{\\prime}(x_0) \\blank[cb.13]{\\neq0}$. Alors $f^{-1}$ est dérivable en $y_0=f(x_0)$ :",
+            {
+              "t": "eq",
+              "text": "$\\left(f^{-1}\\right)^{\\prime}(y_0)= \\blank[cb.14]{\\dfrac1{f^{\\prime}(x_0)}}$"
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "inverse",
+              "alt": "Courbes de f et de sa réciproque, avec leurs tangentes",
+              "caption": "Deux tangentes symétriques ont des pentes inverses."
+            }
+          ],
+          "trous": {
+            "cb.13": {
+              "choix": [
+                "=0"
+              ],
+              "erreurs": {
+                "=0": "On va diviser par ce nombre."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $f^{\\prime}(x)$ :",
+            {
+              "t": "eq",
+              "text": "$f(x)=\\left(-2x^3+7x^2-x+4\\right)^5$"
+            }
+          ],
+          "but": "الدالة قوة لدالة أخرى. نريد حساب مشتقتها.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$f=u^5$, avec $u(x)=-2x^3+7x^2-x+4$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u^{\\prime}(x)",
+                      "=",
+                      "\\blank[a5.1]{-6x^2+14x-1}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "La formule est $(u^n)^{\\prime}= \\blank[a5.2]{n\\,u^{\\prime}\\,u^{n-1}}$, avec $n=5$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{\\prime}(x)=5\\left(-6x^2+14x-1\\right)$ $\\left(-2x^3+7x^2-x+4\\right)^4$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On garde la forme factorisée : elle est prête pour l’étude du signe."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a5.1": {
+              "choix": [
+                "-6x^2+14x",
+                "-6x^2+14x+3"
+              ],
+              "erreurs": {
+                "-6x^2+14x": "La dérivée de $-x$ est $-1$.",
+                "-6x^2+14x+3": "La dérivée de la constante $4$ est $0$."
+              },
+              "taille": "lg"
+            },
+            "a5.2": {
+              "choix": [
+                "n\\,u^{n-1}",
+                "n\\,u^{\\prime}\\,u^n"
+              ],
+              "erreurs": {
+                "n\\,u^{n-1}": "Il manque $u^{\\prime}$ : $u$ est une fonction de $x$.",
+                "n\\,u^{\\prime}\\,u^n": "L’exposant diminue de $1$."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $f^{\\prime}(x)$ pour $x\\in\\mathbb{R}$ :",
+            {
+              "t": "eq",
+              "text": "$f(x)=(x^3+2x)\\sqrt{4x^2+1}$"
+            }
+          ],
+          "but": "الدالة جداء دالتين. نريد مشتقتها في أبسط كتابة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$f=uv$, avec $u(x)=x^3+2x$ et $v(x)=\\sqrt{4x^2+1}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u^{\\prime}(x)",
+                      "=",
+                      "3x^2+2"
+                    ],
+                    [
+                      "",
+                      "v^{\\prime}(x)",
+                      "=",
+                      "\\blank[a6.1]{\\dfrac{4x}{\\sqrt{4x^2+1}}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On applique $(uv)^{\\prime}=u^{\\prime}v+uv^{\\prime}$, puis on met au même \\mot{denominateur}{dénominateur} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "\\dfrac{(3x^2+2)(4x^2+1)+4x(x^3+2x)}{\\sqrt{4x^2+1}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On développe le \\mot{numerateur}{numérateur} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "12x^4+11x^2+2+4x^4+8x^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a6.2]{16x^4+19x^2+2}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{\\prime}(x)=\\dfrac{16x^4+19x^2+2}{\\sqrt{4x^2+1}}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Réduire au même dénominateur prépare l’étude du signe."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a6.1": {
+              "choix": [
+                "\\dfrac{8x}{\\sqrt{4x^2+1}}",
+                "\\dfrac1{2\\sqrt{4x^2+1}}"
+              ],
+              "erreurs": {
+                "\\dfrac{8x}{\\sqrt{4x^2+1}}": "La formule est $\\frac{w^{\\prime}}{2\\sqrt w}$ : on divise $8x$ par $2$.",
+                "\\dfrac1{2\\sqrt{4x^2+1}}": "Il manque la dérivée de $4x^2+1$, qui vaut $8x$."
+              },
+              "taille": "xl"
+            },
+            "a6.2": {
+              "choix": [
+                "16x^4+11x^2+2",
+                "16x^8+19x^4+2"
+              ],
+              "erreurs": {
+                "16x^4+11x^2+2": "$4x\\times2x=8x^2$ s’ajoute à $11x^2$.",
+                "16x^8+19x^4+2": "On additionne les coefficients, pas les exposants."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $U^{\\prime}(x)$ pour $x\\in\\mathbb{R}$ :",
+            {
+              "t": "eq",
+              "text": "$U(x)=\\cos\\left(\\sqrt{x^2+5}\\right)$"
+            }
+          ],
+          "but": "الدالة مركبة من عدة دوال. نريد حساب مشتقتها.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $v(x)=\\sqrt{x^2+5}{.}$ Comme $x^2+5>0$, $v$ est \\mot{derivable}{dérivable} sur $\\mathbb{R}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "v^{\\prime}(x)",
+                      "=",
+                      "\\dfrac{2x}{2\\sqrt{x^2+5}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a7.1]{\\dfrac x{\\sqrt{x^2+5}}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "$U=\\cos\\circ\\,v$, donc $U^{\\prime}(x)= \\blank[a7.2]{-v^{\\prime}(x)\\sin\\left(v(x)\\right)}$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$U^{\\prime}(x)=-\\dfrac x{\\sqrt{x^2+5}}\\,\\sin\\left(\\sqrt{x^2+5}\\right)$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On dérive de l’extérieur vers l’intérieur, sans oublier le dernier facteur."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a7.1": {
+              "choix": [
+                "\\dfrac{2x}{\\sqrt{x^2+5}}",
+                "\\dfrac1{\\sqrt{x^2+5}}"
+              ],
+              "erreurs": {
+                "\\dfrac{2x}{\\sqrt{x^2+5}}": "Le $2$ se simplifie en haut et en bas.",
+                "\\dfrac1{\\sqrt{x^2+5}}": "Le facteur $x$ reste au numérateur."
+              },
+              "taille": "lg"
+            },
+            "a7.2": {
+              "choix": [
+                "-\\sin\\left(v(x)\\right)",
+                "v^{\\prime}(x)\\sin\\left(v(x)\\right)"
+              ],
+              "erreurs": {
+                "-\\sin\\left(v(x)\\right)": "On multiplie aussi par $v^{\\prime}(x)$.",
+                "v^{\\prime}(x)\\sin\\left(v(x)\\right)": "La dérivée de $\\cos$ est $-\\sin$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $f^{\\prime}(x)$ pour $x\\in\\mathbb{R}$ :",
+            {
+              "t": "eq",
+              "text": "$f(x)=\\sqrt[3]{2-\\sin^2x}$"
+            }
+          ],
+          "but": "نتأكد أولا من قابلية الاشتقاق، ثم نحسب المشتقة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $u(x)=2-\\sin^2x{.}$ Pour tout réel $x$, $\\sin^2x\\leq1$, donc $u(x)\\geq{} \\blank[a8.1]{1}$. Ainsi $u>0$, et $f$ est \\mot{derivable}{dérivable} sur $\\mathbb{R}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u^{\\prime}(x)",
+                      "=",
+                      "-2\\sin x\\cos x"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a8.2]{-\\sin(2x)}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "\\dfrac{u^{\\prime}(x)}{3\\sqrt[3]{\\left(u(x)\\right)^2}}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{\\prime}(x)=-\\dfrac{\\sin(2x)}{3\\sqrt[3]{\\left(2-\\sin^2x\\right)^2}}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour une racine, on vérifie d’abord que $u$ est strictement positive."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a8.1": {
+              "choix": [
+                "0",
+                "2"
+              ],
+              "erreurs": {
+                "0": "$2-1=1$.",
+                "2": "$2$ est la plus grande valeur : elle correspond à $\\sin x=0$."
+              },
+              "taille": "xs"
+            },
+            "a8.2": {
+              "choix": [
+                "\\sin(2x)",
+                "-\\cos^2x"
+              ],
+              "erreurs": {
+                "\\sin(2x)": "Le signe $-$ reste devant.",
+                "-\\cos^2x": "On dérive $\\sin^2x$ comme une puissance : $2\\sin x\\cos x$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\dfrac{x+2}{\\sqrt x}$ sur $I=\\left[2\\,;+\\infty\\right[$. On admet que $f$ est \\mot{continue}{continue} et \\mot{croissante}{strictement croissante} sur $I{.}$ \\mot{calculer}{Calculer} $\\left(f^{-1}\\right)^{\\prime}(3){.}$"
+          ],
+          "but": "نبحث عن العدد المشتق للدالة العكسية دون حساب صيغتها.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On cherche l’\\mot{antecedent}{antécédent} de $3$ dans $I$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{x+2}{\\sqrt x}",
+                      "=",
+                      "3"
+                    ],
+                    [
+                      "\\iff",
+                      "x-3\\sqrt x+2",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "\\iff",
+                      "\\left(\\sqrt x-1\\right)\\left(\\sqrt x-2\\right)",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                },
+                "Dans $I$, la seule solution est $x= \\blank[a9.1]{4}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On dérive $f$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "\\dfrac{\\sqrt x-\\frac{x+2}{2\\sqrt x}}x=\\dfrac{x-2}{2x\\sqrt x}"
+                    ],
+                    [
+                      "",
+                      "f^{\\prime}(4)",
+                      "=",
+                      "\\blank[a9.2]{\\dfrac18}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "$f^{\\prime}(4)\\neq0$, donc $f^{-1}$ est \\mot{derivable}{dérivable} en $3$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\left(f^{-1}\\right)^{\\prime}(3)",
+                      "=",
+                      "\\dfrac1{f^{\\prime}(4)}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\left(f^{-1}\\right)^{\\prime}(3)=8$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On ne calcule pas $f^{-1}$ : l’antécédent suffit."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a9.1": {
+              "choix": [
+                "1",
+                "2"
+              ],
+              "erreurs": {
+                "1": "$1$ n’appartient pas à $\\left[2\\,;+\\infty\\right[$.",
+                "2": "C’est $\\sqrt x$ qui vaut $2$."
+              },
+              "taille": "xs"
+            },
+            "a9.2": {
+              "choix": [
+                "\\dfrac14",
+                "\\dfrac1{16}"
+              ],
+              "erreurs": {
+                "\\dfrac14": "Le dénominateur vaut $2\\times4\\times2=16$.",
+                "\\dfrac1{16}": "Le numérateur vaut $4-2=2$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x\\sin x$ sur $\\left[0\\,;\\frac\\pi2\\right]$. On admet que $f$ est \\mot{continue}{continue} et \\mot{croissante}{strictement croissante} sur cet intervalle. \\mot{calculer}{Calculer} $\\left(f^{-1}\\right)^{\\prime}\\left(\\frac\\pi{12}\\right)$."
+          ],
+          "but": "ما العدد المشتق للدالة العكسية في النقطة المعطاة؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On cherche $x_0$ tel que $x_0\\sin x_0=\\frac\\pi{12}{.}$",
+                "Parmi les valeurs usuelles, $x_0= \\blank[a10.1]{\\dfrac\\pi6}$ convient, car $\\frac\\pi6\\times\\frac12=\\frac\\pi{12}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "\\blank[a10.2]{\\sin x+x\\cos x}"
+                    ],
+                    [
+                      "",
+                      "f^{\\prime}\\left(\\tfrac\\pi6\\right)",
+                      "=",
+                      "\\dfrac12+\\dfrac{\\pi\\sqrt3}{12}=\\dfrac{6+\\pi\\sqrt3}{12}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Ce nombre n’est pas nul. On prend son inverse :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\left(f^{-1}\\right)^{\\prime}\\left(\\dfrac\\pi{12}\\right)=\\dfrac{12}{6+\\pi\\sqrt3}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le nombre dérivé de $f^{-1}$ est l’inverse de celui de $f$, au point correspondant."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a10.1": {
+              "choix": [
+                "\\dfrac\\pi{12}",
+                "\\dfrac\\pi3"
+              ],
+              "erreurs": {
+                "\\dfrac\\pi{12}": "$\\sin\\frac\\pi{12}$ ne vaut pas $1$.",
+                "\\dfrac\\pi3": "$\\frac\\pi3\\times\\frac{\\sqrt3}2$ est trop grand."
+              },
+              "taille": "sm"
+            },
+            "a10.2": {
+              "choix": [
+                "\\cos x",
+                "\\sin x-x\\cos x"
+              ],
+              "erreurs": {
+                "\\cos x": "C’est un produit : $(uv)^{\\prime}=u^{\\prime}v+uv^{\\prime}$.",
+                "\\sin x-x\\cos x": "La dérivée de $\\sin$ est $+\\cos$."
+              },
+              "taille": "xl"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "court": "Variations et extremums",
+      "title": "Comment étudier les variations et les extremums d’une fonction ?",
+      "titleAr": "كيف ندرس تغيرات دالة ومطاريفها؟",
+      "depart": "On sait calculer $f^{\\prime}(x){.}$",
+      "objectif": "Lire le signe de $f^{\\prime}$ pour savoir où $f$ monte et où elle descend.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Le signe de $f^{\\prime}$ donne les variations",
+          "titleAr": "إشارة المشتقة تعطي التغيرات",
+          "body": [
+            "Soit $f$ dérivable sur un \\blank[cc.1]{intervalle} $I$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f^{\\prime}\\geq0$ sur $I$",
+                  "text": "$f$ est croissante sur $I$"
+                },
+                {
+                  "label": "$f^{\\prime}\\leq0$ sur $I$",
+                  "text": "$f$ est \\blank[cc.2]{décroissante} sur $I$"
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "signe",
+              "alt": "Courbe, tangente mobile et signe de la dérivée",
+              "caption": "On parcourt la courbe : la tangente monte, devient horizontale, puis descend."
+            },
+            "Si $f^{\\prime}>0$ sur $I$, sauf en un nombre fini de points où $f^{\\prime}$ s’annule, alors $f$ est \\blank[cc.3]{strictement croissante} sur $I{.}$"
+          ],
+          "trous": {
+            "cc.1": {
+              "taille": "lg"
+            },
+            "cc.2": {
+              "choix": [
+                "négative"
+              ],
+              "erreurs": {
+                "négative": "Le signe de $f^{\\prime}$ ne donne pas le signe de $f$."
+              },
+              "taille": "xl"
+            },
+            "cc.3": {
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Reconnaître un extremum",
+          "titleAr": "نتعرف على المطراف",
+          "body": [
+            "Soit $f$ dérivable sur un intervalle ouvert $I$, et $x_0\\in I{.}$ Si $f$ admet un extremum local en $x_0$, alors $f^{\\prime}(x_0)= \\blank[cc.4]{0}$ : la tangente est horizontale.",
+            "Attention : $f^{\\prime}(x_0)=0$ ne suffit pas. Il faut que $f^{\\prime}$ s’annule \\blank[cc.5]{en changeant de signe}. Par exemple, $x\\mapsto x^3$ a une dérivée nulle en $0$, mais pas d’extremum."
+          ],
+          "trous": {
+            "cc.4": {
+              "taille": "xs"
+            },
+            "cc.5": {
+              "choix": [
+                "sans changer de signe"
+              ],
+              "erreurs": {
+                "sans changer de signe": "La fonction continuerait dans le même sens, comme $x^3$ en $0$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x^3-3x+2$ sur $\\mathbb{R}{.}$ \\mot{dresser}{Dresser le tableau de variations} de $f{.}$"
+          ],
+          "but": "أين تتزايد الدالة؟ وأين تتناقص؟ نلخص الجواب في جدول.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "3x^2-3"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a11.1]{3(x-1)(x+1)}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(-1)",
+                      "=",
+                      "-1+3+2=4"
+                    ],
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "\\blank[a11.2]{0}"
+                    ]
+                  ]
+                },
+                "En $\\pm\\infty$, $f$ se comporte comme $x^3{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Entre les racines $-1$ et $1$, le trinôme $f^{\\prime}(x)$ est \\blank[a11.3]{négatif}. Ailleurs, il est positif.",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|ccccccc|} \\hline x & -\\infty &  & -1 &  & 1 &  & +\\infty \\\\ \\hline f^{\\prime}(x) &  & + & 0 & - & 0 & + &  \\\\ \\hline  &  &  & 4 &  &  &  & +\\infty \\\\ f &  & \\nearrow &  & \\searrow &  & \\nearrow &  \\\\  & -\\infty &  &  &  & 0 &  &  \\\\ \\hline \\end{array}"
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Signe de la \\mot{derivee}{dérivée}, flèches, valeurs : toujours dans cet ordre."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a11.1": {
+              "choix": [
+                "3(x-1)^2",
+                "(x-3)(x+3)"
+              ],
+              "erreurs": {
+                "3(x-1)^2": "$x^2-1=(x-1)(x+1)$.",
+                "(x-3)(x+3)": "On met d’abord $3$ en facteur."
+              },
+              "taille": "lg"
+            },
+            "a11.2": {
+              "choix": [
+                "-4",
+                "2"
+              ],
+              "erreurs": {
+                "2": "$f(1)=1^3-3\\times1+2$.",
+                "-4": "$1-3+2=0$."
+              },
+              "taille": "xs"
+            },
+            "a11.3": {
+              "choix": [
+                "positif"
+              ],
+              "erreurs": {
+                "positif": "Pour $x=0$, $f^{\\prime}(0)=-3$."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x\\left(\\sqrt x-2\\right)^2$ sur $\\left[0\\,;+\\infty\\right[$. On admet que $f$ tend vers $+\\infty$ en $+\\infty$, et que, pour $x>0$ :",
+            {
+              "t": "eq",
+              "text": "$f^{\\prime}(x)=2\\left(\\sqrt x-1\\right)\\left(\\sqrt x-2\\right)$"
+            },
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{dresser}{Dresser le tableau de variations} de $f{.}$",
+                "\\mot{donner}{Donner} les \\mot{extremum}{extremums locaux} de $f{.}$"
+              ]
+            }
+          ],
+          "but": "نلخص تغيرات الدالة في جدول، ثم نستخرج منه قيمها القصوى والدنيا المحلية.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$f^{\\prime}(x)=0$ quand $\\sqrt x=1$ ou $\\sqrt x=2$, donc pour $x=1$ ou $x= \\blank[a12.1]{4}$."
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                "Entre $1$ et $4$, $\\sqrt x-1>0$ et $\\sqrt x-2\\lt0$ : $f^{\\prime}(x)$ est \\blank[a12.2]{négatif}. Ailleurs, les deux facteurs ont le même signe : $f^{\\prime}(x)$ est positif.",
+                {
+                  "t": "tkz",
+                  "src": "\\begin{array}{|c|ccccccc|} \\hline x & 0 &  & 1 &  & 4 &  & +\\infty \\\\ \\hline f^{\\prime}(x) &  & + & 0 & - & 0 & + &  \\\\ \\hline  &  &  & 1 &  &  &  & +\\infty \\\\ f &  & \\nearrow &  & \\searrow &  & \\nearrow &  \\\\  & 0 &  &  &  & 0 &  &  \\\\ \\hline \\end{array}"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "En $1$, $f^{\\prime}$ passe du positif au négatif : $f(1)=1$ est un \\blank[a12.3]{maximum local}.",
+                "En $4$, $f^{\\prime}$ passe du négatif au positif : $f(4)=0$ est un minimum local.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "maximum local : $f(1)=1$",
+                    "minimum local : $f(4)=0$"
+                  ],
+                  "mots": [
+                    "et"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "$f(0)=0$ est aussi la plus petite valeur : un carré multiplié par $x\\geq0$ reste positif."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a12.1": {
+              "choix": [
+                "2",
+                "\\sqrt2"
+              ],
+              "erreurs": {
+                "2": "$\\sqrt x=2$ donne $x=2^2$.",
+                "\\sqrt2": "On élève au carré : $x=4$."
+              },
+              "taille": "xs"
+            },
+            "a12.2": {
+              "choix": [
+                "positif"
+              ],
+              "erreurs": {
+                "positif": "Un facteur positif et un facteur négatif donnent un produit négatif."
+              }
+            },
+            "a12.3": {
+              "choix": [
+                "minimum local",
+                "maximum sur tout l’intervalle"
+              ],
+              "erreurs": {
+                "minimum local": "La fonction monte, puis descend.",
+                "maximum sur tout l’intervalle": "$f$ tend vers $+\\infty$ : elle dépasse $1$ plus loin."
+              },
+              "taille": "xl"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Concavité",
+      "title": "Comment étudier la concavité d’une courbe ?",
+      "titleAr": "كيف ندرس تقعر منحنى؟",
+      "depart": "Deux courbes peuvent monter toutes les deux, mais se courber différemment.",
+      "objectif": "Lire la courbure sur le signe de $f^{\\prime\\prime}{.}$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Convexe ou concave ?",
+          "titleAr": "محدب أم مقعر؟",
+          "body": [
+            "Soit $f$ deux fois dérivable sur un intervalle $I$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f^{\\prime\\prime}\\geq0$ sur $I$",
+                  "text": "$\\mathcal C_f$ est \\blank[cd.1]{convexe} : au-dessus de ses tangentes"
+                },
+                {
+                  "label": "$f^{\\prime\\prime}\\leq0$ sur $I$",
+                  "text": "$\\mathcal C_f$ est concave : \\blank[cd.2]{en dessous} de ses tangentes"
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "courbure",
+              "alt": "Courbe concave puis convexe, avec sa tangente mobile",
+              "caption": "On parcourt la courbe : la tangente passe d’un côté à l’autre au point d’inflexion."
+            }
+          ],
+          "trous": {
+            "cd.2": {
+              "choix": [
+                "au-dessus"
+              ],
+              "erreurs": {
+                "au-dessus": "C’est le cas d’une courbe convexe."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Le point d’inflexion",
+          "titleAr": "نقطة الانعطاف",
+          "body": [
+            "Si $f^{\\prime\\prime}$ s’annule en $x_0$ \\blank[cd.3]{en changeant de signe}, le point $M_0\\left(x_0\\,;f(x_0)\\right)$ est un point d’inflexion : la courbe y \\blank[cd.4]{traverse} sa tangente."
+          ],
+          "trous": {
+            "cd.3": {
+              "choix": [
+                "sans changer de signe"
+              ],
+              "erreurs": {
+                "sans changer de signe": "La courbure resterait la même des deux côtés, comme pour $x^4$ en $0$."
+              },
+              "taille": "xl"
+            },
+            "cd.4": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\frac13x^3-x^2+7x-5$ sur $\\mathbb{R}{.}$ \\mot{etudier}{Étudier} la \\mot{concavite}{concavité} de $\\mathcal C_f$ et déterminer son \\mot{inflexion}{point d’inflexion}."
+          ],
+          "but": "أين يكون المنحنى محدبا؟ وأين يكون مقعرا؟ وأين يتغير تقعره؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "x^2-2x+7"
+                    ],
+                    [
+                      "",
+                      "f^{\\prime\\prime}(x)",
+                      "=",
+                      "\\blank[a13.1]{2x-2}"
+                    ]
+                  ]
+                },
+                "$f^{\\prime\\prime}$ s’annule en $1$, en changeant de signe."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Sur $\\left]-\\infty\\,;1\\right]$, $f^{\\prime\\prime}(x)\\leq0$ : $\\mathcal C_f$ est \\blank[a13.2]{concave}. Sur $\\left[1\\,;+\\infty\\right[$, $\\mathcal C_f$ est \\mot{convexe}{convexe}."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "\\dfrac13-1+7-5"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a13.3]{\\dfrac43}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "\\mot{inflexion}{Point d’inflexion} : $\\left(1\\,;\\dfrac43\\right)$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le point d’inflexion est sur la courbe : on calcule son ordonnée avec $f$, pas avec $f^{\\prime\\prime}{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a13.1": {
+              "choix": [
+                "2x-2x",
+                "2x+5"
+              ],
+              "erreurs": {
+                "2x-2x": "La dérivée de $-2x$ est $-2$.",
+                "2x+5": "La dérivée de la constante $7$ est $0$."
+              },
+              "taille": "sm"
+            },
+            "a13.2": {
+              "choix": [
+                "convexe"
+              ],
+              "erreurs": {
+                "convexe": "Une courbe convexe correspond à $f^{\\prime\\prime}\\geq0$."
+              }
+            },
+            "a13.3": {
+              "choix": [
+                "\\dfrac13",
+                "-\\dfrac23"
+              ],
+              "erreurs": {
+                "\\dfrac13": "$-1+7-5=1$ s’ajoute à $\\frac13$.",
+                "-\\dfrac23": "$-1+7-5=+1$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g(x)=x^2+\\cos x$ sur $[0\\,;\\pi]{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $\\mathcal C_g$ est \\mot{convexe}{convexe}.",
+                "\\mot{deduire}{En déduire} que, pour tout $x\\in[0\\,;\\pi]$ : $x^2+(1-\\pi)x+\\cos x\\geq\\dfrac{2\\pi-\\pi^2}4$"
+              ]
+            }
+          ],
+          "but": "ندرس تقعر المنحنى، ثم نستعمله للبرهنة على متفاوتة.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g^{\\prime}(x)",
+                      "=",
+                      "2x-\\sin x"
+                    ],
+                    [
+                      "",
+                      "g^{\\prime\\prime}(x)",
+                      "=",
+                      "\\blank[a14.1]{2-\\cos x}"
+                    ]
+                  ]
+                },
+                "Comme $\\cos x\\leq1$, on a $g^{\\prime\\prime}(x)\\geq1>0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathcal C_g$ est \\mot{convexe}{convexe}."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Une courbe convexe est \\blank[a14.2]{au-dessus} de ses \\mot{tangente}{tangentes}. On écrit la tangente au point d’\\mot{abscisse}{abscisse} $\\frac\\pi2$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g\\left(\\tfrac\\pi2\\right)",
+                      "=",
+                      "\\dfrac{\\pi^2}4"
+                    ],
+                    [
+                      "",
+                      "g^{\\prime}\\left(\\tfrac\\pi2\\right)",
+                      "=",
+                      "\\blank[a14.3]{\\pi-1}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "y",
+                      "=",
+                      "(\\pi-1)\\left(x-\\tfrac\\pi2\\right)+\\dfrac{\\pi^2}4"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(\\pi-1)x+\\dfrac{2\\pi-\\pi^2}4"
+                    ]
+                  ]
+                },
+                "On a donc $g(x)\\geq(\\pi-1)x+\\dfrac{2\\pi-\\pi^2}4{.}$ On déplace $(\\pi-1)x$ dans l’autre membre :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x^2+(1-\\pi)x+\\cos x\\geq\\dfrac{2\\pi-\\pi^2}4$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le terme $(1-\\pi)x$ de l’énoncé donne la pente $\\pi-1$ : elle désigne la bonne tangente."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a14.1": {
+              "choix": [
+                "2+\\cos x",
+                "2-\\sin x"
+              ],
+              "erreurs": {
+                "2+\\cos x": "La dérivée de $-\\sin x$ est $-\\cos x$.",
+                "2-\\sin x": "On dérive encore une fois le sinus."
+              }
+            },
+            "a14.2": {
+              "choix": [
+                "en dessous"
+              ],
+              "erreurs": {
+                "en dessous": "C’est le cas d’une courbe concave."
+              },
+              "taille": "lg"
+            },
+            "a14.3": {
+              "choix": [
+                "\\pi",
+                "\\pi+1"
+              ],
+              "erreurs": {
+                "\\pi": "$\\sin\\frac\\pi2=1$ : on enlève $1$.",
+                "\\pi+1": "$g^{\\prime}(x)=2x-\\sin x$."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Branches infinies et symétries",
+      "title": "Comment étudier les branches infinies et les symétries d’une courbe ?",
+      "titleAr": "كيف ندرس الفروع اللانهائية والتماثلات؟",
+      "depart": "On connaît l’allure de la courbe près d’un point.",
+      "objectif": "Savoir où va la courbe à l’infini, et n’en étudier qu’une partie.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Asymptote verticale, asymptote horizontale",
+          "titleAr": "مقارب عمودي ومقارب أفقي",
+          "body": [
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$\\displaystyle\\lim_{x\\to a}f(x)=\\pm\\infty$",
+                  "text": "la droite d’équation $\\blank[ce.1]{x=a}$ est asymptote verticale"
+                },
+                {
+                  "label": "$\\displaystyle\\lim_{x\\to \\pm\\infty}f(x)=b$",
+                  "text": "la droite d’équation $\\blank[ce.2]{y=b}$ est asymptote horizontale"
+                }
+              ]
+            },
+            "Pour l’asymptote verticale, une limite d’un seul côté suffit.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "asymptotes",
+              "alt": "Courbe avec une asymptote verticale et une asymptote horizontale",
+              "caption": "Près de $x=1$, la courbe s’envole. Au loin, elle se colle à $y=2{.}$"
+            }
+          ],
+          "trous": {
+            "ce.1": {
+              "choix": [
+                "y=a"
+              ],
+              "erreurs": {
+                "y=a": "$x$ se rapproche de $a$ : la droite est verticale."
+              },
+              "taille": "sm"
+            },
+            "ce.2": {
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "À la recherche d’une asymptote oblique",
+          "titleAr": "نبحث عن مقارب مائل",
+          "body": [
+            "Si $f(x)$ tend vers $\\pm\\infty$ quand $x$ tend vers $+\\infty$ :",
+            {
+              "t": "ol",
+              "items": [
+                "calculer la limite de $\\dfrac{f(x)}x$ ;",
+                "si c’est un réel $a\\neq0$, calculer la limite de $\\blank[ce.3]{f(x)-ax}$ ;",
+                "si c’est un réel $b$, la droite d’équation $y=ax+b$ est \\blank[ce.4]{asymptote oblique}."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "oblique",
+              "alt": "Courbe et son asymptote oblique, écart vertical entre les deux",
+              "caption": "On avance vers la droite : l’écart entre la courbe et $(D)$ tend vers $0{.}$"
+            },
+            "Quand la droite est déjà donnée, on montre directement que $f(x)-(ax+b)$ tend vers $\\blank[ce.5]{0}$. Le signe de cet écart donne la position de la courbe. La méthode est la même en $-\\infty{.}$"
+          ],
+          "trous": {
+            "ce.3": {
+              "choix": [
+                "\\dfrac{f(x)}{ax}",
+                "f(x)-a"
+              ],
+              "erreurs": {
+                "\\dfrac{f(x)}{ax}": "On connaît déjà cette limite : elle vaut $1$.",
+                "f(x)-a": "On compare la courbe à la droite $y=ax$."
+              }
+            },
+            "ce.4": {
+              "taille": "xl"
+            },
+            "ce.5": {
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Les branches paraboliques",
+          "titleAr": "الفروع الشلجمية",
+          "body": [
+            "S’il n’y a pas d’asymptote, $\\dfrac{f(x)}x$ donne la direction de la courbe :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "limite $\\pm\\infty$",
+                  "text": "direction $\\blank[ce.6]{(Oy)}$"
+                },
+                {
+                  "label": "limite $0$",
+                  "text": "direction $\\blank[ce.7]{(Ox)}$"
+                },
+                {
+                  "label": "limite $a\\neq0$, et $f(x)-ax$ tend vers $\\pm\\infty$",
+                  "text": "direction de la droite $y= \\blank[ce.8]{ax}$"
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "branches",
+              "alt": "Courbe vue de plus en plus loin, pour trois fonctions différentes",
+              "caption": "On s’éloigne de l’origine : chaque courbe prend sa direction."
+            }
+          ],
+          "trous": {
+            "ce.6": {
+              "choix": [
+                "(Ox)"
+              ],
+              "erreurs": {
+                "(Ox)": "$f(x)$ grandit beaucoup plus vite que $x$ : la courbe se redresse."
+              },
+              "taille": "sm"
+            },
+            "ce.7": {
+              "taille": "sm"
+            },
+            "ce.8": {
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Axe de symétrie, centre de symétrie",
+          "titleAr": "محور التماثل ومركز التماثل",
+          "body": [
+            "Pour tout $x\\in D_f$, on vérifie d’abord que $2a-x\\in D_f{.}$ Ensuite :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "la droite $x=a$ est un axe",
+                  "text": "$f(2a-x)= \\blank[ce.9]{f(x)}$"
+                },
+                {
+                  "label": "$\\Omega(a\\,;b)$ est un centre",
+                  "text": "$f(2a-x)+f(x)= \\blank[ce.10]{2b}$"
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "symetrie",
+              "alt": "Courbe symétrique par rapport à un axe ou à un centre",
+              "caption": "On déplace $M$ : son symétrique $M^{\\prime}$ reste sur la courbe."
+            },
+            "Avec $a=0$, on retrouve une fonction paire. Avec $a=0$ et $b=0$, une fonction impaire."
+          ],
+          "trous": {
+            "ce.9": {
+              "taille": "sm"
+            },
+            "ce.10": {
+              "choix": [
+                "b",
+                "0"
+              ],
+              "erreurs": {
+                "0": "C’est le cas particulier $b=0$.",
+                "b": "$\\Omega$ est le milieu de $[MM^{\\prime}]$ : la somme des hauteurs vaut deux fois $b$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Fonction périodique",
+          "titleAr": "دالة دورية",
+          "body": [
+            "$f$ est périodique de période $T\\neq0$ si, pour tout $x\\in D_f$, on a $x\\pm T\\in D_f$ et $f(x+T)= \\blank[ce.11]{f(x)}$. La courbe se répète : elle est invariante par les translations de vecteur $nT\\,\\vec i$, avec $n\\in\\mathbb{Z}{.}$",
+            "Il suffit d’étudier $f$ sur un intervalle de longueur $T{.}$ Par exemple, pour $\\omega>0$, $\\cos(\\omega x+\\varphi)$ a pour période $\\blank[ce.12]{\\dfrac{2\\pi}\\omega}$."
+          ],
+          "trous": {
+            "ce.11": {
+              "taille": "sm"
+            },
+            "ce.12": {
+              "choix": [
+                "2\\pi\\omega",
+                "2\\pi"
+              ],
+              "erreurs": {
+                "2\\pi\\omega": "Plus $\\omega$ est grand, plus la courbe se répète vite : la période diminue.",
+                "2\\pi": "$2\\pi$ est la période de $\\cos x$, quand $\\omega=1$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x+\\sqrt{x^2+2x}$ pour $x>0$, et $(D)$ la droite d’équation $y=2x+1{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(D)$ est \\mot{asymptote}{asymptote} à $\\mathcal C_f$ en $+\\infty{.}$",
+                "\\mot{etudier}{Étudier} la \\mot{position}{position} de $\\mathcal C_f$ par rapport à $(D){.}$"
+              ]
+            }
+          ],
+          "but": "نبين أن المنحنى يقترب من المستقيم، ثم نحدد أيهما يوجد فوق الآخر.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(x)-(2x+1)",
+                      "=",
+                      "\\sqrt{x^2+2x}-(x+1)"
+                    ]
+                  ]
+                },
+                "La forme est $\\infty-\\infty{.}$ On multiplie par l’\\mot{conjuguee}{expression conjuguée}, et le \\mot{numerateur}{numérateur} devient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(x^2+2x)-(x+1)^2",
+                      "=",
+                      "\\blank[a15.1]{-1}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(x)-(2x+1)",
+                      "=",
+                      "\\dfrac{-1}{\\sqrt{x^2+2x}+x+1}"
+                    ]
+                  ]
+                },
+                "Le \\mot{denominateur}{dénominateur} tend vers $+\\infty$, donc cet écart tend vers $\\blank[a15.2]{0}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(D)$ est \\mot{asymptote}{asymptote} à $\\mathcal C_f$ en $+\\infty{.}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour $x>0$, le dénominateur est positif, donc l’écart est \\blank[a15.3]{négatif}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathcal C_f$ est en dessous de $(D){.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "L’écart entre la courbe et la droite répond aux deux questions : sa limite, puis son signe."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a15.1": {
+              "choix": [
+                "1",
+                "4x+1"
+              ],
+              "erreurs": {
+                "1": "$(x+1)^2=x^2+2x+1$, et on le soustrait.",
+                "4x+1": "On soustrait tout le carré : $-x^2-2x-1$."
+              },
+              "taille": "xs"
+            },
+            "a15.2": {
+              "choix": [
+                "-1",
+                "-\\infty"
+              ],
+              "erreurs": {
+                "-1": "$-1$ est divisé par un nombre de plus en plus grand.",
+                "-\\infty": "C’est le dénominateur qui tend vers l’infini, pas le quotient."
+              },
+              "taille": "xs"
+            },
+            "a15.3": {
+              "choix": [
+                "positif"
+              ],
+              "erreurs": {
+                "positif": "Le numérateur est $-1$."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\sqrt{x^2+6x+5}$, définie sur $D_f=\\left]-\\infty\\,;-5\\right]\\cup\\left[-1\\,;+\\infty\\right[$. \\mot{montrer}{Montrer que} la droite $x=-3$ est \\mot{axe}{axe de symétrie} de $\\mathcal C_f{.}$"
+          ],
+          "but": "نريد أن نبين أن نصفي المنحنى متماثلان بالنسبة للمستقيم $x=-3$‏.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Ici $a=-3$, donc $2a-x= \\blank[a16.1]{-6-x}$. Si $x\\geq-1$, alors $-6-x\\leq-5{.}$ Si $x\\leq-5$, alors $-6-x\\geq-1{.}$ Donc $-6-x\\in D_f{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On remplace $x$ par $-6-x$ sous la racine :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "(-6-x)^2+6(-6-x)+5"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "x^2+12x+36-36-6x+5"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a16.2]{x^2+6x+5}"
+                    ]
+                  ]
+                },
+                "En prenant la racine carrée, on obtient $f(-6-x)=f(x){.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "La droite $x=-3$ est \\mot{axe}{axe de symétrie} de $\\mathcal C_f{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On vérifie le domaine avant de calculer."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a16.1": {
+              "choix": [
+                "-3-x",
+                "6-x"
+              ],
+              "erreurs": {
+                "-3-x": "On double $a$ : $2\\times(-3)=-6$.",
+                "6-x": "$a$ est négatif : $2a=-6$."
+              },
+              "taille": "sm"
+            },
+            "a16.2": {
+              "choix": [
+                "x^2+18x+5",
+                "x^2+6x+41"
+              ],
+              "erreurs": {
+                "x^2+18x+5": "$6\\times(-x)=-6x$ : $12x-6x=6x$.",
+                "x^2+6x+41": "$36-36=0$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\dfrac{\\cos x}{2-\\sin x}$ sur $\\mathbb{R}{.}$ \\mot{montrer}{Montrer que} $\\Omega\\left(\\frac\\pi2\\,;0\\right)$ est \\mot{centre}{centre de symétrie} de $\\mathcal C_f{.}$"
+          ],
+          "but": "نريد أن نبين أن المنحنى لا يتغير عند تماثله بالنسبة للنقطة $\\Omega$‏.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Ici $a=\\frac\\pi2$ et $b=0$, donc $2a-x=\\pi-x$, qui appartient à $\\mathbb{R}{.}$ On utilise :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(\\pi-x)",
+                      "=",
+                      "\\blank[a17.1]{-\\cos x}"
+                    ],
+                    [
+                      "",
+                      "\\sin(\\pi-x)",
+                      "=",
+                      "\\blank[a17.2]{\\sin x}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(\\pi-x)",
+                      "=",
+                      "\\dfrac{-\\cos x}{2-\\sin x}=-f(x)"
+                    ]
+                  ]
+                },
+                "Donc $f(\\pi-x)+f(x)=0=2b{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\Omega\\left(\\dfrac\\pi2\\,;0\\right)$ est \\mot{centre}{centre de symétrie} de $\\mathcal C_f{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Centre de symétrie : la somme des deux images vaut $2b{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a17.1": {
+              "choix": [
+                "\\cos x",
+                "\\sin x"
+              ],
+              "erreurs": {
+                "\\cos x": "Les points de $x$ et $\\pi-x$ ont des abscisses opposées sur le cercle.",
+                "\\sin x": "C’est $\\cos\\left(\\frac\\pi2-x\\right)$ qui vaut $\\sin x$."
+              }
+            },
+            "a17.2": {
+              "choix": [
+                "-\\sin x"
+              ],
+              "erreurs": {
+                "-\\sin x": "Les points de $x$ et $\\pi-x$ ont la même ordonnée sur le cercle."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\cos^2x\\,\\sin(2x)$ sur $\\mathbb{R}{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $f$ est \\mot{periodique}{périodique} de période $\\pi{.}$",
+                "Montrer que $f$ est \\mot{impaire}{impaire}.",
+                "\\mot{deduire}{En déduire} un intervalle d’étude."
+              ]
+            }
+          ],
+          "but": "نبحث عن أصغر مجال يكفي لدراسة الدالة كلها.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(x+\\pi)",
+                      "=",
+                      "-\\cos x"
+                    ],
+                    [
+                      "",
+                      "\\cos^2(x+\\pi)",
+                      "=",
+                      "\\blank[a18.1]{\\cos^2x}"
+                    ],
+                    [
+                      "",
+                      "\\sin(2x+2\\pi)",
+                      "=",
+                      "\\sin(2x)"
+                    ]
+                  ]
+                },
+                "Donc $f(x+\\pi)=f(x){.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est \\mot{periodique}{périodique} de période $\\pi{.}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(-x)",
+                      "=",
+                      "\\cos^2(-x)\\,\\sin(-2x)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a18.2]{-f(x)}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est \\mot{impaire}{impaire}."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "La période permet de se limiter à un intervalle de longueur $\\pi$, par exemple $\\left[-\\frac\\pi2\\,;\\frac\\pi2\\right]$. Comme $f$ est impaire, on garde la moitié positive : $\\blank[a18.3]{\\left[0\\,;\\frac\\pi2\\right]}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "On étudie $f$ sur $\\left[0\\,;\\dfrac\\pi2\\right]$."
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La période donne la longueur, la parité la divise par deux."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a18.1": {
+              "choix": [
+                "-\\cos^2x"
+              ],
+              "erreurs": {
+                "-\\cos^2x": "Le carré efface le signe $-$."
+              }
+            },
+            "a18.2": {
+              "choix": [
+                "f(x)"
+              ],
+              "erreurs": {
+                "f(x)": "Le sinus est impair : $\\sin(-2x)=-\\sin(2x)$."
+              }
+            },
+            "a18.3": {
+              "choix": [
+                "[0\\,;\\pi]",
+                "\\left[0\\,;\\frac\\pi4\\right]"
+              ],
+              "erreurs": {
+                "[0\\,;\\pi]": "Cet intervalle a pour longueur toute la période : on n’a pas encore utilisé l’imparité.",
+                "\\left[0\\,;\\frac\\pi4\\right]": "Aucune propriété démontrée ne permet de réduire encore."
+              },
+              "taille": "lg"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

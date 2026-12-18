@@ -1,0 +1,2868 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Continuité",
+    "titleAr": "الاتصال",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة"
+  },
+  "accueil": {
+    "intro": [
+      "Une courbe continue se parcourt sans trou ni saut.",
+      "Cette idée simple va loin. Elle permet de prouver qu’une équation a une solution, puis de construire des fonctions nouvelles comme les racines.",
+      "Sur les figures, déplacez les curseurs et observez le moment exact où tout se raccorde."
+    ]
+  },
+  "consignes": {
+    "calculer": {
+      "fr": "Calculer",
+      "ar": "احسب",
+      "sens": "قم بالعمليات إلى أن تصل إلى أبسط كتابة."
+    },
+    "montrer": {
+      "fr": "Montrer que",
+      "ar": "بيّن أن",
+      "sens": "النتيجة معطاة في السؤال. عليك أن تبرهن عليها، لا أن تكتشفها."
+    },
+    "determiner": {
+      "fr": "Déterminer",
+      "ar": "حدّد",
+      "sens": "أوجد المطلوب بالضبط، وعلل كل خطوة."
+    },
+    "resoudre": {
+      "fr": "Résoudre",
+      "ar": "حل",
+      "sens": "أوجد كل القيم التي تجعل المتساوية صحيحة، ولا تنس أي حل."
+    },
+    "ecrire": {
+      "fr": "Écrire sous forme …",
+      "ar": "اكتب على الشكل …",
+      "sens": "العدد لا يتغير. نغير طريقة كتابته فقط."
+    },
+    "etudier": {
+      "fr": "Étudier",
+      "ar": "ادرس",
+      "sens": "ابحث، ثم أجب بنعم أو لا مع التعليل."
+    },
+    "ranger": {
+      "fr": "Ranger",
+      "ar": "رتّب",
+      "sens": "ضع الأعداد من الأصغر إلى الأكبر."
+    },
+    "encadrer": {
+      "fr": "Encadrer",
+      "ar": "أطّر",
+      "sens": "ضع العدد بين قيمتين: واحدة أصغر منه وأخرى أكبر منه."
+    },
+    "continue": {
+      "fr": "Continue",
+      "ar": "متصلة",
+      "sens": "منحناها لا ينقطع: لا تقطع فيه ولا قفزة."
+    },
+    "continuite": {
+      "fr": "Continuité",
+      "ar": "اتصال",
+      "sens": "خاصية دالة لا ينقطع منحناها."
+    },
+    "droite": {
+      "fr": "À droite",
+      "ar": "على اليمين",
+      "sens": "نقترب من النقطة بقيم أكبر منها."
+    },
+    "gauche": {
+      "fr": "À gauche",
+      "ar": "على اليسار",
+      "sens": "نقترب من النقطة بقيم أصغر منها."
+    },
+    "limite": {
+      "fr": "Limite",
+      "ar": "نهاية",
+      "sens": "القيمة التي تقترب منها الدالة."
+    },
+    "entiere": {
+      "fr": "Partie entière",
+      "ar": "الجزء الصحيح",
+      "sens": "أكبر عدد صحيح نسبي أصغر من العدد أو يساويه."
+    },
+    "croissante": {
+      "fr": "Strictement croissante",
+      "ar": "تزايدية قطعا",
+      "sens": "كلما كبر $x$ كبرت $f(x)$‏."
+    },
+    "decroissante": {
+      "fr": "Strictement décroissante",
+      "ar": "تناقصية قطعا",
+      "sens": "كلما كبر $x$ صغرت $f(x)$‏."
+    },
+    "solution": {
+      "fr": "Solution",
+      "ar": "حل",
+      "sens": "قيمة للعدد $x$ تجعل المتساوية صحيحة."
+    },
+    "unique": {
+      "fr": "Unique",
+      "ar": "وحيد",
+      "sens": "يوجد واحد فقط، لا أكثر."
+    },
+    "intervalle": {
+      "fr": "Intervalle",
+      "ar": "مجال",
+      "sens": "كل الأعداد المحصورة بين طرفين."
+    },
+    "amplitude": {
+      "fr": "Amplitude",
+      "ar": "سعة",
+      "sens": "الفرق بين طرفي التأطير."
+    },
+    "reciproque": {
+      "fr": "Fonction réciproque",
+      "ar": "دالة عكسية",
+      "sens": "دالة ترجعنا من $y$ إلى $x$‏."
+    },
+    "tvi": {
+      "fr": "Théorème des valeurs intermédiaires",
+      "ar": "مبرهنة القيم الوسيطية",
+      "sens": "الدالة المتصلة تأخذ كل القيم الموجودة بين $f(a)$ و $f(b)$‏."
+    },
+    "polynome": {
+      "fr": "Polynôme",
+      "ar": "حدودية",
+      "sens": "مجموع حدود من نوع $a x^n$‏."
+    },
+    "rationnelle": {
+      "fr": "Fonction rationnelle",
+      "ar": "دالة جذرية",
+      "sens": "خارج حدوديتين."
+    },
+    "discriminant": {
+      "fr": "Discriminant",
+      "ar": "مميز",
+      "sens": "العدد $\\Delta=b^2-4ac$‏. إشارته تخبرنا بإشارة ثلاثية الحدود."
+    },
+    "composition": {
+      "fr": "Composition",
+      "ar": "تركيب",
+      "sens": "نطبق دالة على نتيجة دالة أخرى."
+    },
+    "inequation": {
+      "fr": "Inéquation",
+      "ar": "متراجحة",
+      "sens": "نبحث عن كل القيم التي تجعل المتفاوتة صحيحة."
+    },
+    "ordre": {
+      "fr": "Ordre croissant",
+      "ar": "ترتيب تزايدي",
+      "sens": "من الأصغر إلى الأكبر."
+    },
+    "indice": {
+      "fr": "Indice",
+      "ar": "دليل الجذر",
+      "sens": "العدد $n$ في الكتابة $\\sqrt[n]{a}$‏."
+    },
+    "numerateur": {
+      "fr": "Numérateur",
+      "ar": "بسط",
+      "sens": "العدد الذي يوجد أعلى الكسر."
+    },
+    "denominateur": {
+      "fr": "Dénominateur",
+      "ar": "مقام",
+      "sens": "العدد الذي يوجد أسفل الكسر."
+    }
+  },
+  "sections": [
+    {
+      "id": "a",
+      "court": "Continuité en un point",
+      "title": "Comment étudier la continuité d’une fonction en un point ?",
+      "titleAr": "كيف ندرس اتصال دالة في نقطة؟",
+      "depart": "On sait calculer la limite d’une fonction en un point.",
+      "objectif": "Décider si une courbe passe par un point sans trou ni saut.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Ni trou, ni saut",
+          "titleAr": "لا تقطع ولا قفزة",
+          "body": [
+            "Soit $f$ une fonction définie sur un intervalle ouvert $I$, et $x_0\\in I{.}$ La fonction $f$ est continue en $x_0$ si :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\lim_{x\\to x_0}f(x)= \\blank[ca.1]{f(x_0)}$"
+            },
+            "Sinon, on dit que $f$ est \\blank[ca.2]{discontinue} en $x_0{.}$",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "trou",
+              "alt": "Courbe percée en un point, et valeur de la fonction en ce point",
+              "caption": "On déplace la valeur $f(x_0)$ : une seule position bouche le trou."
+            }
+          ],
+          "trous": {
+            "ca.1": {
+              "choix": [
+                "x_0",
+                "0"
+              ],
+              "erreurs": {
+                "0": "La limite doit être la valeur de la fonction au point $x_0$.",
+                "x_0": "$x_0$ se lit sur l’axe des abscisses. Une limite se lit sur l’axe des ordonnées."
+              }
+            },
+            "ca.2": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Continuité à droite, continuité à gauche",
+          "titleAr": "الاتصال على اليمين والاتصال على اليسار",
+          "body": [
+            "En $x_0$, une fonction peut être continue d’un seul côté :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "à droite",
+                  "text": "$\\displaystyle\\lim_{x\\to x_0^+}f(x)=f(x_0)$"
+                },
+                {
+                  "label": "à gauche",
+                  "text": "$\\displaystyle\\lim_{x\\to x_0^-}f(x)= \\blank[ca.3]{f(x_0)}$"
+                }
+              ]
+            },
+            "$f$ est continue en $x_0$ si et seulement si elle est continue \\blank[ca.4]{à droite et à gauche} en $x_0{.}$",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "saut",
+              "alt": "Courbe en deux morceaux séparés par un saut",
+              "caption": "On monte ou on descend la partie droite pour raccorder la courbe."
+            }
+          ],
+          "trous": {
+            "ca.4": {
+              "choix": [
+                "à droite ou à gauche"
+              ],
+              "erreurs": {
+                "à droite ou à gauche": "Un seul côté ne suffit pas : il peut rester un saut de l’autre côté."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Deux limites de référence",
+          "titleAr": "نهايتان مرجعيتان",
+          "body": [
+            "Elles lèvent la plupart des formes indéterminées avec $\\sin$ et $\\cos$ :",
+            {
+              "t": "lot",
+              "items": [
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to 0}\\dfrac{\\sin x}x= \\blank[ca.5]{1}$",
+                  "label": "le sinus"
+                },
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to 0}\\dfrac{1-\\cos x}{x^2}= \\blank[ca.6]{\\dfrac12}$",
+                  "label": "le cosinus"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "ca.5": {
+              "taille": "xs"
+            },
+            "ca.6": {
+              "choix": [
+                "0",
+                "1"
+              ],
+              "erreurs": {
+                "0": "C’est la limite de $\\frac{1-\\cos x}x$.",
+                "1": "$1$ est la limite de $\\frac{\\sin x}x$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Encadrer pour trouver une limite",
+          "titleAr": "نؤطر الدالة لنجد نهايتها",
+          "body": [
+            "Soit $\\ell$ un réel. Au voisinage de $x_0$ :",
+            {
+              "t": "ol",
+              "items": [
+                "si $\\lvert f(x)-\\ell\\rvert\\leq g(x)$ et si $g$ tend vers $\\blank[ca.7]{0}$, alors $f$ tend vers $\\ell$ ;",
+                "si $h(x)\\leq f(x)\\leq g(x)$ et si $h$ et $g$ ont \\blank[ca.8]{la même limite $\\ell$}, alors $f$ tend vers $\\ell{.}$"
+              ]
+            }
+          ],
+          "trous": {
+            "ca.7": {
+              "taille": "xs"
+            },
+            "ca.8": {
+              "choix": [
+                "deux limites différentes"
+              ],
+              "erreurs": {
+                "deux limites différentes": "$f$ resterait libre entre les deux : on ne pourrait pas conclure."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g$ la fonction définie, pour $x\\neq\\frac12$ et $x\\neq1$, par :",
+            {
+              "t": "eq",
+              "text": "$g(x)=\\dfrac{2x^2+x-1}{2x^2-3x+1}$"
+            },
+            "On pose $g\\left(\\frac12\\right)=a{.}$ \\mot{determiner}{Déterminer} $a$ pour que $g$ soit \\mot{continue}{continue} en $\\frac12{.}$"
+          ],
+          "but": "نبحث عن القيمة التي نعطيها للدالة لكي لا يبقى أي تقطع في المنحنى.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On factorise :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2x^2+x-1",
+                      "=",
+                      "(2x-1)(x+1)"
+                    ],
+                    [
+                      "",
+                      "2x^2-3x+1",
+                      "=",
+                      "(2x-1){} \\blank[a1.1]{(x-1)}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On simplifie par $2x-1$, pour $x\\neq\\frac12$ et $x\\neq1$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(x)",
+                      "=",
+                      "\\dfrac{x+1}{x-1}"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to \\frac12}g(x)",
+                      "=",
+                      "\\blank[a1.2]{-3}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "$g$ est \\mot{continue}{continue} en $\\frac12$ si et seulement si cette \\mot{limite}{limite} est égale à $g\\left(\\frac12\\right)=a{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$a=-3$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Rendre une fonction continue en un point, c’est lui donner sa limite comme valeur."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a1.1": {
+              "choix": [
+                "(x+1)",
+                "(x-2)"
+              ],
+              "erreurs": {
+                "(x+1)": "$(2x-1)(x+1)=2x^2+x-1$ : c’est le numérateur.",
+                "(x-2)": "En développant, le terme constant serait $2{.}$ On veut $1$."
+              }
+            },
+            "a1.2": {
+              "choix": [
+                "3",
+                "-\\dfrac34"
+              ],
+              "erreurs": {
+                "3": "Le dénominateur vaut $-\\frac12$ : le quotient est négatif.",
+                "-\\dfrac34": "Diviser par $-\\frac12$, c’est multiplier par $-2$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f$ la fonction définie par $f(0)=\\frac{35}4$ et, pour $x\\neq0$ :",
+            {
+              "t": "eq",
+              "text": "$f(x)=\\dfrac{\\left(1-\\cos(3x)\\right)\\sin(2x)}{x^3}$"
+            },
+            "\\mot{etudier}{Étudier} la \\mot{continuite}{continuité} de $f$ en $0{.}$"
+          ],
+          "but": "هل القيمة $f(0)$ هي بالضبط ما تقترب منه الدالة بجوار $0$‏؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On répartit $x^3$ entre les deux facteurs :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(x)",
+                      "=",
+                      "\\dfrac{1-\\cos(3x)}{x^2}\\times\\dfrac{\\sin(2x)}x"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x\\to 0}\\dfrac{1-\\cos(3x)}{x^2}",
+                      "=",
+                      "9\\times\\dfrac12=\\dfrac92"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 0}\\dfrac{\\sin(2x)}x",
+                      "=",
+                      "\\blank[a2.1]{2}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x\\to 0}f(x)",
+                      "=",
+                      "\\dfrac92\\times2=9"
+                    ]
+                  ]
+                },
+                "La valeur $f(0)=\\frac{35}4$ est \\blank[a2.2]{différente de cette limite}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ n’est pas \\mot{continue}{continue} en $0{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une \\mot{limite}{limite} trouvée ne suffit pas : on la compare à la valeur de la fonction."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a2.1": {
+              "choix": [
+                "1",
+                "\\dfrac12"
+              ],
+              "erreurs": {
+                "1": "C’est $\\frac{\\sin(2x)}{2x}$ qui tend vers $1{.}$ Il reste un facteur $2$.",
+                "\\dfrac12": "On écrit $\\frac{\\sin(2x)}x=2\\times\\frac{\\sin(2x)}{2x}$."
+              },
+              "taille": "xs"
+            },
+            "a2.2": {
+              "choix": [
+                "égale à cette limite"
+              ],
+              "erreurs": {
+                "égale à cette limite": "$9=\\frac{36}4$, et non $\\frac{35}4$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g$ la fonction définie par $g(1)=2$ et, pour $x\\neq1$ :",
+            {
+              "t": "eq",
+              "text": "$g(x)=\\dfrac{x^2-1}{\\lvert x-1\\rvert}$"
+            },
+            "\\mot{etudier}{Étudier} la \\mot{continuite}{continuité} de $g$ \\mot{droite}{à droite} et \\mot{gauche}{à gauche} en $1{.}$"
+          ],
+          "but": "ننظر إلى كل جهة على حدة: من اليمين، ثم من اليسار.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "\\mot{droite}{À droite} de $1$, $x-1>0$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(x)",
+                      "=",
+                      "\\dfrac{(x-1)(x+1)}{x-1}=x+1"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 1^+}g(x)",
+                      "=",
+                      "2=g(1)"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "\\mot{gauche}{À gauche} de $1$, $\\lvert x-1\\rvert= \\blank[a3.1]{-(x-1)}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(x)",
+                      "=",
+                      "\\dfrac{(x-1)(x+1)}{-(x-1)}=-(x+1)"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 1^-}g(x)",
+                      "=",
+                      "\\blank[a3.2]{-2}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Cette \\mot{limite}{limite} est différente de $g(1){.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$g$ est \\mot{continue}{continue} à droite en $1$, mais pas à gauche."
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une valeur absolue change d’écriture selon le côté : on étudie chaque côté séparément."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a3.1": {
+              "choix": [
+                "x-1",
+                "x+1"
+              ],
+              "erreurs": {
+                "x-1": "À gauche de $1$, $x-1$ est négatif.",
+                "x+1": "On change le signe de toute l’expression, pas celui de $1$ seulement."
+              }
+            },
+            "a3.2": {
+              "choix": [
+                "2",
+                "0"
+              ],
+              "erreurs": {
+                "0": "$-(1+1)=-2$.",
+                "2": "Le signe $-$ reste devant la parenthèse."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $h$ la fonction définie par $h(0)=-\\frac32$ et :",
+            {
+              "t": "eq",
+              "text": "$h(x)=\\dfrac{2\\cos^2x-\\cos x-1}{x^2}\\quad$ si $x\\lt0$"
+            },
+            {
+              "t": "eq",
+              "text": "$h(x)=1+x\\sin\\left(\\dfrac1x\\right)\\quad$ si $x>0$"
+            },
+            "\\mot{etudier}{Étudier} la \\mot{continuite}{continuité} de $h$ en $0{.}$"
+          ],
+          "but": "للدالة صيغتان حول $0$‏. هل تلتقيان عند القيمة $h(0)$‏؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour $x\\lt0$, on factorise le \\mot{numerateur}{numérateur} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "h(x)",
+                      "=",
+                      "\\dfrac{(\\cos x-1)(2\\cos x+1)}{x^2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-\\dfrac{1-\\cos x}{x^2}\\times(2\\cos x+1)"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x\\to 0^-}h(x)",
+                      "=",
+                      "-\\dfrac12\\times{} \\blank[a4.1]{3}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-\\dfrac32=h(0)"
+                    ]
+                  ]
+                },
+                "$h$ est \\mot{continue}{continue} \\mot{gauche}{à gauche} en $0{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Pour $x>0$, on sait que $\\left\\lvert\\sin\\frac1x\\right\\rvert\\leq1$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lvert h(x)-1\\rvert",
+                      "\\leq",
+                      "{} \\blank[a4.2]{x}"
+                    ]
+                  ]
+                },
+                "Comme $x$ tend vers $0$, la \\mot{limite}{limite} de $h$ \\mot{droite}{à droite} en $0$ est $\\blank[a4.3]{1}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Or $1\\neq h(0)$ : $h$ n’est pas continue à droite en $0{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$h$ n’est pas continue en $0{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Un sinus qui oscille reste entre $-1$ et $1$ : on encadre."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a4.1": {
+              "choix": [
+                "1",
+                "2"
+              ],
+              "erreurs": {
+                "1": "$2\\cos0+1=2+1$.",
+                "2": "$2\\cos0=2$, puis on ajoute $1$."
+              },
+              "taille": "xs"
+            },
+            "a4.2": {
+              "choix": [
+                "1",
+                "\\dfrac1x"
+              ],
+              "erreurs": {
+                "1": "Le facteur $x$ reste : $\\left\\lvert x\\sin\\frac1x\\right\\rvert\\leq x$.",
+                "\\dfrac1x": "Le facteur devant le sinus est $x$."
+              },
+              "taille": "xs"
+            },
+            "a4.3": {
+              "choix": [
+                "0"
+              ],
+              "erreurs": {
+                "0": "C’est $h(x)-1$ qui tend vers $0$."
+              },
+              "taille": "xs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "court": "Continuité sur un intervalle",
+      "title": "Comment prouver qu’une fonction est continue sur un intervalle ?",
+      "titleAr": "كيف نبيّن أن دالة متصلة على مجال؟",
+      "depart": "Étudier chaque point un par un serait trop long.",
+      "objectif": "Justifier la continuité en quelques phrases.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Les fonctions continues de référence",
+          "titleAr": "الدوال المتصلة المرجعية",
+          "body": [
+            "Une fonction est continue sur un intervalle ouvert $I$ si elle est continue en chaque point de $I{.}$ On utilise directement :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "polynômes, $\\sin$, $\\cos$",
+                  "text": "continus sur $\\mathbb{R}$"
+                },
+                {
+                  "label": "fonctions rationnelles",
+                  "text": "continues sur chaque intervalle de leur \\blank[cb.1]{ensemble de définition}"
+                },
+                {
+                  "label": "$x\\mapsto\\sqrt x$",
+                  "text": "continue sur $\\blank[cb.2]{\\left[0\\,;+\\infty\\right[}$"
+                }
+              ]
+            },
+            "Sur $[a\\,;b]$, on demande la continuité sur $\\left]a\\,;b\\right[$, à \\blank[cb.3]{droite} en $a$ et à gauche en $b{.}$"
+          ],
+          "trous": {
+            "cb.1": {
+              "taille": "xl"
+            },
+            "cb.3": {
+              "choix": [
+                "gauche"
+              ],
+              "erreurs": {
+                "gauche": "À gauche de $a$, on sort de l’intervalle."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Les opérations gardent la continuité",
+          "titleAr": "العمليات تحافظ على الاتصال",
+          "body": [
+            "Si $f$ et $g$ sont continues sur $I$, alors $f+g$, $kf$, $fg$, $f^n$ et $\\lvert f\\rvert$ sont continues sur $I{.}$ Deux cas demandent une vérification :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$\\dfrac fg$",
+                  "text": "si $g$ \\blank[cb.4]{ne s’annule pas sur $I$}"
+                },
+                {
+                  "label": "$\\sqrt f$",
+                  "text": "si $f$ est \\blank[cb.5]{positive} sur $I$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "cb.4": {
+              "choix": [
+                "est positive sur $I$"
+              ],
+              "erreurs": {
+                "est positive sur $I$": "Une fonction positive peut s’annuler. C’est le dénominateur nul qui pose problème."
+              },
+              "taille": "xl"
+            },
+            "cb.5": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Composer deux fonctions continues",
+          "titleAr": "تركيب دالتين متصلتين",
+          "body": [
+            "Si $f$ est continue sur $I$, si $g$ est continue sur $J$, et si $f(I)\\subset J$, alors la composée $\\blank[cb.6]{g\\circ f}$ est continue sur $I{.}$ Par exemple, $x\\mapsto\\cos(2x^2-3x+4)$ est continue sur $\\mathbb{R}{.}$"
+          ],
+          "trous": {
+            "cb.6": {
+              "choix": [
+                "f\\circ g"
+              ],
+              "erreurs": {
+                "f\\circ g": "On applique $f$ d’abord : elle s’écrit à droite, près de $x$."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "La partie entière, une courbe en escalier",
+          "titleAr": "الجزء الصحيح: منحنى على شكل درج",
+          "body": [
+            "$E(x)$ est le plus grand entier relatif \\blank[cb.7]{inférieur ou égal} à $x{.}$ Pour tout réel $x$ :",
+            {
+              "t": "eq",
+              "text": "$E(x)\\leq x\\lt E(x)+1$"
+            },
+            "Attention aux nombres négatifs : $E(-1{,}5)= \\blank[cb.8]{-2}$.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "escalier",
+              "alt": "Courbe en escalier de la fonction partie entière",
+              "caption": "Chaque marche contient son point de gauche, jamais son point de droite."
+            },
+            "En chaque entier, $E$ est continue à \\blank[cb.9]{droite}, mais pas de l’autre côté."
+          ],
+          "trous": {
+            "cb.7": {
+              "taille": "xl"
+            },
+            "cb.8": {
+              "choix": [
+                "-1"
+              ],
+              "erreurs": {
+                "-1": "$-1$ est plus grand que $-1{,}5{.}$ On cherche un entier plus petit."
+              },
+              "taille": "xs"
+            },
+            "cb.9": {
+              "choix": [
+                "gauche"
+              ],
+              "erreurs": {
+                "gauche": "À gauche de l’entier $n$, $E$ vaut $n-1$ : il y a un saut."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} $f$ est \\mot{continue}{continue} sur $\\mathbb{R}$ :",
+            {
+              "t": "eq",
+              "text": "$f(x)=\\dfrac{x^2+2x-7}{x^2+3}+\\sqrt{x^2-x+1}$"
+            }
+          ],
+          "but": "نريد تعليلا واضحا يصلح لكل الأعداد الحقيقية دفعة واحدة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour tout réel $x$, $x^2+3>0$. La \\mot{rationnelle}{fonction rationnelle} est donc définie, et \\mot{continue}{continue}, sur $\\blank[a5.1]{\\mathbb{R}}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Le trinôme $x^2-x+1$ a pour \\mot{discriminant}{discriminant} $\\Delta= \\blank[a5.2]{-3}$ : il ne s’annule pas, et il est strictement positif sur $\\mathbb{R}{.}$ Sa racine carrée est donc continue sur $\\mathbb{R}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "$f$ est la somme de deux fonctions continues.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est continue sur $\\mathbb{R}{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Deux questions suffisent : le \\mot{denominateur}{dénominateur} s’annule-t-il ? Ce qui est sous la racine est-il positif ?"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a5.1": {
+              "choix": [
+                "\\mathbb{R}^*",
+                "\\left]-3\\,;+\\infty\\right["
+              ],
+              "erreurs": {
+                "\\mathbb{R}^*": "Pour $x=0$, le dénominateur vaut $3$.",
+                "\\left]-3\\,;+\\infty\\right[": "$x^2\\geq0$, donc $x^2+3$ ne s’annule jamais."
+              },
+              "taille": "lg"
+            },
+            "a5.2": {
+              "choix": [
+                "5",
+                "3"
+              ],
+              "erreurs": {
+                "3": "$1-4=-3$.",
+                "5": "$(-1)^2-4\\times1\\times1=1-4$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g$ la fonction définie par :",
+            {
+              "t": "eq",
+              "text": "$g(x)=2x^2-5x-\\sqrt{3-x}\\quad$ si $x\\leq2$"
+            },
+            {
+              "t": "eq",
+              "text": "$g(x)=\\dfrac{x^3-6x^2+11x-6}{x^2-4}\\quad$ si $x>2$"
+            },
+            "\\mot{etudier}{Étudier} la \\mot{continuite}{continuité} de $g$ sur $\\mathbb{R}{.}$"
+          ],
+          "but": "أين يمكن أن ينقطع المنحنى؟ نتحقق من كل المواضع.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur $\\left]-\\infty\\,;2\\right[$, $3-x>0$ : $g$ est \\mot{continue}{continue}, comme différence de fonctions continues. Sur $\\left]2\\,;+\\infty\\right[$, $x^2-4\\neq0$ : $g$ est continue, comme \\mot{rationnelle}{fonction rationnelle}. Il reste à étudier le point $\\blank[a6.1]{2}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(2)",
+                      "=",
+                      "8-10-\\sqrt1=-3"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 2^-}g(x)",
+                      "=",
+                      "-3"
+                    ]
+                  ]
+                },
+                "$g$ est continue \\mot{gauche}{à gauche} en $2{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Pour $x>2$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(x)",
+                      "=",
+                      "\\dfrac{(x-1)(x-2)(x-3)}{(x-2)(x+2)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{(x-1)(x-3)}{x+2}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x\\to 2^+}g(x)",
+                      "=",
+                      "\\blank[a6.2]{-\\dfrac14}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Cette \\mot{limite}{limite} est différente de $g(2)$ : $g$ n’est pas continue en $2{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$g$ n’est pas continue sur $\\mathbb{R}{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Loin du raccord, les théorèmes suffisent. Au raccord, on calcule les deux limites."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a6.1": {
+              "choix": [
+                "3",
+                "-2"
+              ],
+              "erreurs": {
+                "3": "Pour $x>2$, la racine carrée n’apparaît plus.",
+                "-2": "En $-2$, on utilise la première expression : il n’y a pas de dénominateur."
+              },
+              "taille": "xs"
+            },
+            "a6.2": {
+              "choix": [
+                "\\dfrac14",
+                "0"
+              ],
+              "erreurs": {
+                "0": "Le facteur $x-2$ est déjà simplifié.",
+                "\\dfrac14": "$(2-1)(2-3)=-1$."
+              },
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} $g$ est \\mot{continue}{continue} sur $\\left[0\\,;+\\infty\\right[$ :",
+            {
+              "t": "eq",
+              "text": "$g(x)=\\sqrt{\\dfrac{x}{1+\\sin^2x}}$"
+            }
+          ],
+          "but": "الدالة مركبة. نبين أنها لا تنقطع على المجال كله.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La fonction $x\\mapsto1+\\sin^2x$ est \\mot{continue}{continue} sur $\\mathbb{R}{.}$ Elle ne s’annule pas, car $1+\\sin^2x\\geq{} \\blank[a7.1]{1}$. Le quotient est donc continu sur $\\left[0\\,;+\\infty\\right[$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Pour $x\\geq0$, ce quotient est \\blank[a7.2]{positif}. La fonction racine carrée est continue sur $\\left[0\\,;+\\infty\\right[$. Par \\mot{composition}{composition} :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$g$ est continue sur $\\left[0\\,;+\\infty\\right[$."
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On part de l’intérieur : le quotient d’abord, la racine ensuite."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a7.1": {
+              "choix": [
+                "0",
+                "2"
+              ],
+              "erreurs": {
+                "0": "Un carré est positif : en ajoutant $1$, on reste au-dessus de $1$.",
+                "2": "Quand $\\sin x=0$, on obtient $1$."
+              },
+              "taille": "xs"
+            },
+            "a7.2": {
+              "choix": [
+                "négatif"
+              ],
+              "erreurs": {
+                "négatif": "Le numérateur $x$ est positif, et le dénominateur aussi."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x\\,E(x)+1$ sur $\\left[-2\\,;1\\right[$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{ecrire}{Écrire} $f(x)$ sans \\mot{entiere}{partie entière}.",
+                "\\mot{etudier}{Étudier} la \\mot{continuite}{continuité} de $f$ en $-1$ et en $0{.}$"
+              ]
+            }
+          ],
+          "but": "نعوض الجزء الصحيح بقيمته، ثم ننظر ماذا يحدث عند $-1$ وعند $0$‏.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Sur $\\left[-2\\,;-1\\right[$, $E(x)=-2{.}$ Sur $\\left[-1\\,;0\\right[$, $E(x)= \\blank[a8.1]{-1}$. Sur $\\left[0\\,;1\\right[$, $E(x)=0{.}$"
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": []
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x\\to -1^-}f(x)",
+                      "=",
+                      "-2\\times(-1)+1=3"
+                    ],
+                    [
+                      "",
+                      "f(-1)",
+                      "=",
+                      "\\blank[a8.2]{2}"
+                    ]
+                  ]
+                },
+                "Les deux valeurs sont différentes : $f$ n’est pas \\mot{continue}{continue} en $-1{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\lim_{x\\to 0^-}f(x)",
+                      "=",
+                      "-0+1=1"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to 0^+}f(x)",
+                      "=",
+                      "1"
+                    ],
+                    [
+                      "",
+                      "f(0)",
+                      "=",
+                      "\\blank[a8.3]{1}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est continue en $0$, mais pas en $-1{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le saut de la \\mot{entiere}{partie entière} peut disparaître : en $0$, il est multiplié par $0{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a8.1": {
+              "choix": [
+                "0",
+                "-2"
+              ],
+              "erreurs": {
+                "0": "$E(x)$ ne dépasse jamais $x$, et $x$ est négatif.",
+                "-2": "$-1\\leq x\\lt0$ : l’entier cherché est $-1$."
+              },
+              "taille": "xs"
+            },
+            "a8.2": {
+              "choix": [
+                "3",
+                "0"
+              ],
+              "erreurs": {
+                "0": "$-(-1)+1=2$.",
+                "3": "$-1$ appartient à $\\left[-1\\,;0\\right[$ : on utilise $-x+1$."
+              },
+              "taille": "xs"
+            },
+            "a8.3": {
+              "choix": [
+                "0"
+              ],
+              "erreurs": {
+                "0": "$f(0)=0\\times E(0)+1$."
+              },
+              "taille": "xs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "court": "Image d’un intervalle",
+      "title": "Quelle est l’image d’un intervalle par une fonction continue ?",
+      "titleAr": "ما هي صورة مجال بدالة متصلة؟",
+      "depart": "On sait reconnaître une fonction continue sur un intervalle.",
+      "objectif": "Trouver toutes les valeurs prises par une fonction.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Une fonction continue ne saute aucune valeur",
+          "titleAr": "الدالة المتصلة لا تقفز على أي قيمة",
+          "body": [
+            "L’image d’un intervalle par une fonction continue est \\blank[cc.1]{un intervalle}. Sur un segment, on sait lequel :",
+            {
+              "t": "eq",
+              "text": "$f\\left([a\\,;b]\\right)= \\blank[cc.2]{[m\\,;M]}$"
+            },
+            "où $m$ est le minimum de $f$ sur $[a\\,;b]$, et $M$ son maximum.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "image",
+              "alt": "Intervalle sur l’axe des abscisses et son image sur l’axe des ordonnées",
+              "caption": "On avance $b$ : l’intervalle et son image grandissent."
+            },
+            "$I$ et $f(I)$ n’ont pas toujours les mêmes crochets. Avec $f(x)=x^2$ et $I=\\left]-1\\,;2\\right[$, on obtient $f(I)=\\left[0\\,;4\\right[$."
+          ],
+          "trous": {
+            "cc.1": {
+              "taille": "xl"
+            },
+            "cc.2": {
+              "choix": [
+                "[f(a)\\,;f(b)]"
+              ],
+              "erreurs": {
+                "[f(a)\\,;f(b)]": "C’est vrai si $f$ est croissante. Sinon, $f$ peut monter plus haut ou descendre plus bas."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Fonction monotone : les bornes suffisent",
+          "titleAr": "دالة رتيبة قطعا: يكفي النظر إلى الطرفين",
+          "body": [
+            "Quand $f$ est continue et strictement monotone sur $I$, les valeurs et les limites aux bornes donnent $f(I)$ :",
+            {
+              "t": "table",
+              "head": [
+                "$I$",
+                "$f$ croissante",
+                "$f$ décroissante"
+              ],
+              "rows": [
+                [
+                  "$[a\\,;b]$",
+                  "$[f(a)\\,;f(b)]$",
+                  "$\\blank[cc.3]{[f(b)\\,;f(a)]}$"
+                ],
+                [
+                  "$\\left[a\\,;b\\right[$",
+                  "$\\left[f(a)\\,;\\lim\\limits_{b^-}f\\right[$",
+                  "$\\left]\\lim\\limits_{b^-}f\\,;f(a)\\right]$"
+                ],
+                [
+                  "$\\left]a\\,;b\\right[$",
+                  "$\\left]\\lim\\limits_{a^+}f\\,;\\lim\\limits_{b^-}f\\right[$",
+                  "$\\blank[cc.4]{\\left]\\lim\\limits_{b^-}f\\,;\\lim\\limits_{a^+}f\\right[}$"
+                ]
+              ],
+              "rowHead": true
+            }
+          ],
+          "trous": {
+            "cc.3": {
+              "choix": [
+                "[f(a)\\,;f(b)]"
+              ],
+              "erreurs": {
+                "[f(a)\\,;f(b)]": "Quand $f$ décroît, $f(b)$ est la plus petite valeur : elle s’écrit en premier."
+              },
+              "taille": "lg"
+            },
+            "cc.4": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x^2-2x$ sur $\\mathbb{R}{.}$ \\mot{determiner}{Déterminer} $f\\left([-1\\,;2]\\right)$."
+          ],
+          "but": "ما كل القيم التي تأخذها $f$ عندما يتحرك $x$ من $-1$ إلى $2$‏؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$f$ est un \\mot{polynome}{polynôme}, donc $f$ est \\mot{continue}{continue} sur $[-1\\,;2]{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "2(x-1)"
+                    ]
+                  ]
+                },
+                "$f$ est donc décroissante sur $[-1\\,;1]$, puis \\blank[a9.1]{croissante} sur $[1\\,;2]{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(-1)",
+                      "=",
+                      "3"
+                    ],
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "-1"
+                    ],
+                    [
+                      "",
+                      "f(2)",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                },
+                "Le minimum est $\\blank[a9.2]{-1}$, et le maximum est $3{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f\\left([-1\\,;2]\\right)=[-1\\,;3]$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Regarder seulement les extrémités aurait donné $[0\\,;3]$ : on aurait perdu le minimum."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a9.1": {
+              "choix": [
+                "décroissante"
+              ],
+              "erreurs": {
+                "décroissante": "Pour $x>1$, $f^{\\prime}(x)>0$."
+              },
+              "taille": "lg"
+            },
+            "a9.2": {
+              "choix": [
+                "0",
+                "1"
+              ],
+              "erreurs": {
+                "0": "$f(1)=-1$ est plus petit.",
+                "1": "$1$ est l’endroit où le minimum est atteint. Sa valeur est $f(1)$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\dfrac{2x-3}{x+1}{.}$ On admet que $f$ est \\mot{continue}{continue} et \\mot{croissante}{strictement croissante} sur $\\left]-1\\,;+\\infty\\right[$. \\mot{determiner}{Déterminer} :",
+            {
+              "t": "ol",
+              "items": [
+                "$f\\left([0\\,;1]\\right)$",
+                "$f\\left(\\left[2\\,;+\\infty\\right[\\right)$"
+              ]
+            }
+          ],
+          "but": "نبحث عن مجموعة القيم التي تأخذها $f$ على كل مجال.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(0)",
+                      "=",
+                      "-3"
+                    ],
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "\\blank[a10.1]{-\\dfrac12}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f\\left([0\\,;1]\\right)=\\left[-3\\,;-\\dfrac12\\right]$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(2)",
+                      "=",
+                      "\\dfrac13"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to +\\infty}f(x)",
+                      "=",
+                      "\\blank[a10.2]{2}"
+                    ]
+                  ]
+                },
+                "Cette \\mot{limite}{limite} n’est pas atteinte : de ce côté, le crochet est \\blank[a10.3]{ouvert}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f\\left(\\left[2\\,;+\\infty\\right[\\right)=\\left[\\dfrac13\\,;2\\right[$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une valeur ferme le crochet. Une limite le laisse ouvert."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a10.1": {
+              "choix": [
+                "\\dfrac12",
+                "-1"
+              ],
+              "erreurs": {
+                "\\dfrac12": "$2\\times1-3=-1$.",
+                "-1": "On divise par $1+1=2$."
+              },
+              "taille": "sm"
+            },
+            "a10.2": {
+              "choix": [
+                "+\\infty",
+                "-3"
+              ],
+              "erreurs": {
+                "+\\infty": "Les deux degrés sont égaux : on garde $\\frac{2x}x$.",
+                "-3": "En $+\\infty$, ce sont les termes en $x$ qui comptent."
+              },
+              "taille": "xs"
+            },
+            "a10.3": {
+              "choix": [
+                "fermé"
+              ],
+              "erreurs": {
+                "fermé": "Un crochet fermé voudrait dire que $f$ prend la valeur $2$."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Valeurs intermédiaires",
+      "title": "Comment prouver qu’une équation admet une solution ?",
+      "titleAr": "كيف نبيّن أن معادلة تقبل حلا؟",
+      "depart": "On ne sait pas toujours résoudre une équation.",
+      "objectif": "Prouver qu’une solution existe, puis la serrer de près.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Toute valeur intermédiaire est atteinte",
+          "titleAr": "الدالة تأخذ كل قيمة وسيطية",
+          "body": [
+            "C’est le théorème des valeurs intermédiaires. Soit $f$ une fonction \\blank[cd.1]{continue} sur $[a\\,;b]{.}$ Pour tout réel $\\lambda$ compris entre $f(a)$ et $f(b)$, l’équation $f(x)=\\lambda$ admet \\blank[cd.2]{au moins une solution} dans $[a\\,;b]{.}$",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "tvi",
+              "alt": "Courbe continue coupée par une droite horizontale",
+              "caption": "On déplace la hauteur $\\lambda$ : entre $f(a)$ et $f(b)$, la droite coupe toujours la courbe."
+            }
+          ],
+          "trous": {
+            "cd.1": {
+              "taille": "lg"
+            },
+            "cd.2": {
+              "choix": [
+                "exactement une solution"
+              ],
+              "erreurs": {
+                "exactement une solution": "La courbe peut couper la droite plusieurs fois. Regardez la figure."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Un changement de signe révèle une solution",
+          "titleAr": "تغير الإشارة يدل على وجود حل",
+          "body": [
+            "Soit $f$ continue sur $[a\\,;b]{.}$ Si $f(a)\\times f(b) \\blank[cd.3]{\\lt0}$, l’équation $f(x)=0$ admet au moins une solution dans $\\left]a\\,;b\\right[$.",
+            "Si de plus $f$ est \\blank[cd.4]{strictement monotone} sur $[a\\,;b]$, cette solution est unique."
+          ],
+          "trous": {
+            "cd.3": {
+              "choix": [
+                ">0"
+              ],
+              "erreurs": {
+                ">0": "Deux valeurs de même signe ne prouvent rien."
+              },
+              "taille": "sm"
+            },
+            "cd.4": {
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "La dichotomie : couper l’intervalle en deux",
+          "titleAr": "التفرع الثنائي: نقسم المجال إلى نصفين",
+          "body": [
+            "Soit $f$ continue et strictement monotone sur $[a\\,;b]$, et $\\alpha$ l’unique solution de $f(x)=0$ dans $\\left]a\\,;b\\right[$. C’est la dichotomie :",
+            {
+              "t": "ol",
+              "items": [
+                "calculer le milieu $m=\\dfrac{a+b}2$, puis $f(m)$ ; si $f(m)=0$, alors $\\alpha=m$ ;",
+                "si $f(a)\\times f(m)\\lt0$, garder $\\blank[cd.5]{\\left]a\\,;m\\right[}$ ; sinon, garder $\\left]m\\,;b\\right[$ ;",
+                "recommencer : à chaque étape, la longueur de l’intervalle est divisée par $\\blank[cd.6]{2}$."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "dichotomie",
+              "alt": "Encadrement d’une solution par des intervalles de plus en plus petits",
+              "caption": "À chaque étape, l’intervalle qui contient $\\alpha$ est coupé en deux."
+            }
+          ],
+          "trous": {
+            "cd.5": {
+              "choix": [
+                "\\left]m\\,;b\\right["
+              ],
+              "erreurs": {
+                "\\left]m\\,;b\\right[": "Le signe change entre $a$ et $m$ : la solution est là."
+              }
+            },
+            "cd.6": {
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} l’équation $x+\\cos x=2$ admet au moins une \\mot{solution}{solution} dans $[0\\,;\\pi]{.}$"
+          ],
+          "but": "لا نطلب حساب الحل. المطلوب أن نبين أنه موجود.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $f(x)=x+\\cos x{.}$ C’est une somme de fonctions \\mot{continue}{continues} : $f$ est continue sur $[0\\,;\\pi]{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(0)",
+                      "=",
+                      "1"
+                    ],
+                    [
+                      "",
+                      "f(\\pi)",
+                      "=",
+                      "\\blank[a11.1]{\\pi-1}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Comme $\\pi-1\\approx2{,}14$, le nombre $2$ est \\blank[a11.2]{compris entre $f(0)$ et $f(\\pi)$}. D’après le \\mot{tvi}{théorème des valeurs intermédiaires} :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x+\\cos x=2$ admet au moins une \\mot{solution}{solution} dans $[0\\,;\\pi]{.}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On prouve qu’une solution existe sans jamais la calculer."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a11.1": {
+              "choix": [
+                "\\pi+1",
+                "\\pi"
+              ],
+              "erreurs": {
+                "\\pi+1": "$\\cos\\pi=-1$.",
+                "\\pi": "$\\cos\\pi=-1$, et non $0$."
+              }
+            },
+            "a11.2": {
+              "choix": [
+                "plus grand que $f(\\pi)$"
+              ],
+              "erreurs": {
+                "plus grand que $f(\\pi)$": "$2\\lt2{,}14$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} l’équation $x+\\sin x-1=0$ admet une \\mot{unique}{unique} \\mot{solution}{solution} dans $\\left]0\\,;\\frac\\pi2\\right[$."
+          ],
+          "but": "نبين أن الحل موجود، وأنه وحيد.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On pose $f(x)=x+\\sin x-1$, \\mot{continue}{continue} sur $\\left[0\\,;\\frac\\pi2\\right]$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(0)",
+                      "=",
+                      "-1"
+                    ],
+                    [
+                      "",
+                      "f\\left(\\tfrac\\pi2\\right)",
+                      "=",
+                      "\\blank[a12.1]{\\dfrac\\pi2}"
+                    ]
+                  ]
+                },
+                "Ces deux valeurs sont de signes contraires : il existe au moins une \\mot{solution}{solution}."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f^{\\prime}(x)",
+                      "=",
+                      "1+\\cos x"
+                    ]
+                  ]
+                },
+                "Sur $\\left[0\\,;\\frac\\pi2\\right]$, $\\cos x\\geq0$, donc $f^{\\prime}(x)$ est \\blank[a12.2]{strictement positif} et $f$ est \\mot{croissante}{strictement croissante}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "La solution est \\mot{unique}{unique}."
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La \\mot{continuite}{continuité} donne l’existence. La monotonie stricte donne l’unicité."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a12.1": {
+              "choix": [
+                "\\dfrac\\pi2-1",
+                "\\dfrac\\pi2+1"
+              ],
+              "erreurs": {
+                "\\dfrac\\pi2-1": "$\\sin\\frac\\pi2=1$, et $1-1=0$.",
+                "\\dfrac\\pi2+1": "$\\frac\\pi2+1-1=\\frac\\pi2$."
+              },
+              "taille": "sm"
+            },
+            "a12.2": {
+              "choix": [
+                "parfois nul"
+              ],
+              "erreurs": {
+                "parfois nul": "Même en $\\frac\\pi2$ : $1+0=1$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g(x)=8x^3-6x-1{.}$ \\mot{montrer}{Montrer que} l’équation $g(x)=0$ admet une \\mot{solution}{solution} dans chacun des \\mot{intervalle}{intervalles} :",
+            {
+              "t": "eq",
+              "text": "$\\left]-1\\,;-\\tfrac12\\right[,\\quad\\left]-\\tfrac12\\,;0\\right[,\\quad\\left]0\\,;1\\right[$"
+            }
+          ],
+          "but": "المطلوب أن نبين أن في كل مجال من المجالات الثلاثة حلا.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "$g$ est un \\mot{polynome}{polynôme}, donc $g$ est \\mot{continue}{continue} sur $\\mathbb{R}{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g(-1)",
+                      "=",
+                      "-3"
+                    ],
+                    [
+                      "",
+                      "g\\left(-\\tfrac12\\right)",
+                      "=",
+                      "\\blank[a13.1]{1}"
+                    ],
+                    [
+                      "",
+                      "g(0)",
+                      "=",
+                      "-1"
+                    ],
+                    [
+                      "",
+                      "g(1)",
+                      "=",
+                      "1"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Sur chacun des trois \\mot{intervalle}{intervalles}, les valeurs aux extrémités sont \\blank[a13.2]{de signes contraires}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$g(x)=0$ admet une \\mot{solution}{solution} dans chacun des trois intervalles."
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Quelques valeurs bien choisies suffisent à séparer les solutions."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a13.1": {
+              "choix": [
+                "-5",
+                "3"
+              ],
+              "erreurs": {
+                "3": "$-1+3-1=1$.",
+                "-5": "$-6\\times\\left(-\\frac12\\right)=+3$."
+              },
+              "taille": "xs"
+            },
+            "a13.2": {
+              "choix": [
+                "de même signe"
+              ],
+              "erreurs": {
+                "de même signe": "Lisez les quatre valeurs dans l’ordre : $-3$, $1$, $-1$, $1$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $h$ une fonction \\mot{continue}{continue} sur $\\left]-\\infty\\,;3\\right[$ et sur $\\left]3\\,;+\\infty\\right[$. Sur $\\left]-\\infty\\,;3\\right[$, ses variations sont :",
+            {
+              "t": "tkz",
+              "src": "\\begin{array}{|c|ccccc|} \\hline x & -\\infty &  & 0 &  & 3 \\\\ \\hline  &  &  & 2 &  &  \\\\ h &  & \\nearrow &  & \\searrow &  \\\\  & -3 &  &  &  & -\\infty \\\\ \\hline \\end{array}"
+            },
+            "Sur $\\left]3\\,;+\\infty\\right[$, $h$ est \\mot{decroissante}{strictement décroissante}, de $+\\infty$ à $0{.}$ \\mot{montrer}{Montrer que} l’équation $h(x)=0$ admet exactement deux \\mot{solution}{solutions}."
+          ],
+          "but": "جدول التغيرات يكفي لمعرفة عدد الحلول. المطلوب أن نبين أنها اثنان.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Sur $\\left]-\\infty\\,;0\\right]$, $h$ est \\mot{continue}{continue} et \\mot{croissante}{strictement croissante} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "h\\left(\\left]-\\infty\\,;0\\right]\\right)",
+                      "=",
+                      "\\left]-3\\,;2\\right]"
+                    ]
+                  ]
+                },
+                "$0$ appartient à cet \\mot{intervalle}{intervalle} : il y a une \\mot{unique}{unique} \\mot{solution}{solution}."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Sur $\\left[0\\,;3\\right[$, $h$ est continue et \\mot{decroissante}{strictement décroissante} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "h\\left(\\left[0\\,;3\\right[\\right)",
+                      "=",
+                      "\\blank[a14.1]{\\left]-\\infty\\,;2\\right]}"
+                    ]
+                  ]
+                },
+                "$0$ appartient à cet intervalle : il y a une unique solution."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Sur $\\left]3\\,;+\\infty\\right[$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "h\\left(\\left]3\\,;+\\infty\\right[\\right)",
+                      "=",
+                      "\\left]0\\,;+\\infty\\right["
+                    ]
+                  ]
+                },
+                "$0$ \\blank[a14.2]{n’appartient pas} à cet intervalle : il n’y a pas de solution. De plus, $h(0)=2\\neq0$ : les deux solutions sont différentes.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$h(x)=0$ admet exactement deux solutions."
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Compter les solutions, c’est chercher $0$ dans l’image de chaque intervalle."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a14.1": {
+              "choix": [
+                "\\left]-3\\,;2\\right]",
+                "\\left]-\\infty\\,;2\\right["
+              ],
+              "erreurs": {
+                "\\left]-3\\,;2\\right]": "À droite de $0$, $h$ descend jusqu’à $-\\infty$.",
+                "\\left]-\\infty\\,;2\\right[": "La valeur $h(0)=2$ est atteinte : le crochet est fermé."
+              }
+            },
+            "a14.2": {
+              "choix": [
+                "appartient"
+              ],
+              "erreurs": {
+                "appartient": "$0$ est une limite : elle n’est jamais atteinte."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=2x^3+3x-4{.}$ On admet que $f$ est \\mot{croissante}{strictement croissante} et que l’équation $f(x)=0$ admet une \\mot{unique}{unique} \\mot{solution}{solution} $\\alpha{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $0\\lt\\alpha\\lt1{.}$",
+                "\\mot{encadrer}{Encadrer} $\\alpha$ avec une \\mot{amplitude}{amplitude} de $0{,}25{.}$"
+              ]
+            }
+          ],
+          "but": "لا نعرف القيمة المضبوطة للعدد $\\alpha$‏. نريد حصره بين عددين قريبين.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(0)",
+                      "=",
+                      "-4"
+                    ],
+                    [
+                      "",
+                      "f(1)",
+                      "=",
+                      "\\blank[a15.1]{1}"
+                    ]
+                  ]
+                },
+                "$f$ est \\mot{continue}{continue}, et ces deux valeurs sont de signes contraires.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$0\\lt\\alpha\\lt1$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(0{,}5)",
+                      "=",
+                      "-2{,}25"
+                    ]
+                  ]
+                },
+                "Cette valeur est négative, et $f(1)>0$. On garde $\\blank[a15.2]{\\left]0{,}5\\,;1\\right[}$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(0{,}75)",
+                      "\\approx",
+                      "-0{,}91"
+                    ]
+                  ]
+                },
+                "Cette valeur est encore \\blank[a15.3]{négative}. On garde $\\left]0{,}75\\,;1\\right[$, d’\\mot{amplitude}{amplitude} $0{,}25{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$0{,}75\\lt\\alpha\\lt1$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On garde toujours la moitié où le signe change."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a15.1": {
+              "choix": [
+                "-1",
+                "9"
+              ],
+              "erreurs": {
+                "9": "On soustrait $4$ : $2+3-4$.",
+                "-1": "$2+3-4=1$."
+              },
+              "taille": "xs"
+            },
+            "a15.2": {
+              "choix": [
+                "\\left]0\\,;0{,}5\\right["
+              ],
+              "erreurs": {
+                "\\left]0\\,;0{,}5\\right[": "$f(0)$ et $f(0{,}5)$ sont négatifs : le signe ne change pas."
+              }
+            },
+            "a15.3": {
+              "choix": [
+                "positive"
+              ],
+              "erreurs": {
+                "positive": "$-0{,}91\\lt0$."
+              },
+              "taille": "lg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Fonction réciproque",
+      "title": "Quand une fonction admet-elle une fonction réciproque ?",
+      "titleAr": "متى تقبل دالة دالة عكسية؟",
+      "depart": "À chaque nombre $x$, $f$ associe un nombre $y{.}$",
+      "objectif": "Refaire le chemin à l’envers, de $y$ vers $x{.}$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "La réciproque : revenir de $y$ à $x$",
+          "titleAr": "الدالة العكسية: الرجوع من $y$ إلى $x$",
+          "body": [
+            "Soit $f$ continue et \\blank[ce.1]{strictement monotone} sur un intervalle $I$, et $J=f(I){.}$ Pour tout $y\\in J$, l’équation $f(x)=y$ admet une \\blank[ce.2]{unique} solution dans $I{.}$ La fonction réciproque $f^{-1}$, définie sur $J$, associe cette solution à $y$ :",
+            {
+              "t": "eq",
+              "text": "$\\begin{cases}y=f(x)\\\\x\\in I\\end{cases}\\iff\\begin{cases}x=f^{-1}(y)\\\\y\\in J\\end{cases}$"
+            },
+            "Attention : $f^{-1}(x)$ \\blank[ce.3]{n’est pas} $\\dfrac1{f(x)}{.}$"
+          ],
+          "trous": {
+            "ce.1": {
+              "taille": "xl"
+            },
+            "ce.3": {
+              "choix": [
+                "est"
+              ],
+              "erreurs": {
+                "est": "Avec $f(x)=x^2$ sur $\\left[0\\,;+\\infty\\right[$ : $f^{-1}(x)=\\sqrt x$, et non $\\frac1{x^2}$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Composer $f$ et $f^{-1}$",
+          "titleAr": "تركيب $f$ و $f^{-1}$",
+          "body": [
+            {
+              "t": "lot",
+              "items": [
+                {
+                  "text": "$f^{-1}\\left(f(x)\\right)= \\blank[ce.4]{x}$",
+                  "label": "pour $x\\in I$"
+                },
+                {
+                  "text": "$f\\left(f^{-1}(y)\\right)=y$",
+                  "label": "pour $y\\in J$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "ce.4": {
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Deux courbes symétriques",
+          "titleAr": "منحنيان متماثلان",
+          "body": [
+            "$f^{-1}$ est continue sur $J$, et elle a \\blank[ce.5]{le même sens de variation} que $f{.}$ Dans un repère orthonormé, les deux courbes sont symétriques par rapport à la droite d’équation $\\blank[ce.6]{y=x}$.",
+            {
+              "t": "figure",
+              "kind": "jsxgraph",
+              "ref": "reciproque",
+              "alt": "Courbes d’une fonction et de sa réciproque, symétriques par rapport à la droite y égale x",
+              "caption": "On déplace $M$ : son reflet $M^{\\prime}$ décrit l’autre courbe."
+            }
+          ],
+          "trous": {
+            "ce.5": {
+              "choix": [
+                "le sens de variation contraire"
+              ],
+              "erreurs": {
+                "le sens de variation contraire": "Si $x$ grandit quand $y$ grandit, alors $y$ grandit aussi quand $x$ grandit."
+              },
+              "taille": "xl"
+            },
+            "ce.6": {
+              "taille": "sm"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Trouver l’expression de $f^{-1}$",
+          "titleAr": "نحدد صيغة $f^{-1}$",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "poser $y=f(x)$, avec $x\\in I$ et $y\\in J$ ;",
+                "isoler $\\blank[ce.7]{x}$ ;",
+                "s’il y a deux valeurs possibles, garder celle qui est dans $I{.}$"
+              ]
+            }
+          ],
+          "trous": {
+            "ce.7": {
+              "choix": [
+                "y"
+              ],
+              "erreurs": {
+                "y": "$y$ est déjà seul. On cherche $x$ en fonction de $y$."
+              },
+              "taille": "xs"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x^2-4x+3$ sur $I=\\left[2\\,;+\\infty\\right[$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $f$ admet une \\mot{reciproque}{fonction réciproque}, définie sur un \\mot{intervalle}{intervalle} $J$ à préciser.",
+                "\\mot{determiner}{Déterminer} $f^{-1}(x)$ pour $x\\in J{.}$"
+              ]
+            }
+          ],
+          "but": "هل يمكن الرجوع من $y$ إلى $x$‏؟ وما صيغة الدالة التي تقوم بذلك؟",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$f$ est \\mot{continue}{continue} sur $I$, et $f^{\\prime}(x)=2(x-2)$ est positif et ne s’annule qu’en $2{.}$ $f$ est donc \\blank[a16.1]{strictement croissante} : elle admet une \\mot{reciproque}{fonction réciproque}."
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(2)",
+                      "=",
+                      "-1"
+                    ],
+                    [
+                      "",
+                      "\\lim_{x\\to +\\infty}f(x)",
+                      "=",
+                      "+\\infty"
+                    ]
+                  ]
+                },
+                "$J=f(I)= \\blank[a16.2]{\\left[-1\\,;+\\infty\\right[}$"
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour $y\\in J$ et $x\\in I$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x^2-4x+3",
+                      "=",
+                      "y"
+                    ],
+                    [
+                      "\\iff",
+                      "(x-2)^2",
+                      "=",
+                      "y+1"
+                    ],
+                    [
+                      "\\iff",
+                      "x-2",
+                      "=",
+                      "\\blank[a16.3]{\\sqrt{y+1}}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{-1}(x)=2+\\sqrt{x+1}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "L’\\mot{intervalle}{intervalle} $I$ choisit le signe devant la racine."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a16.1": {
+              "choix": [
+                "strictement décroissante"
+              ],
+              "erreurs": {
+                "strictement décroissante": "Pour $x>2$, $f^{\\prime}(x)>0$."
+              },
+              "taille": "xl"
+            },
+            "a16.2": {
+              "choix": [
+                "\\left[2\\,;+\\infty\\right[",
+                "\\left]-1\\,;+\\infty\\right["
+              ],
+              "erreurs": {
+                "\\left[2\\,;+\\infty\\right[": "C’est $I$, l’intervalle de départ.",
+                "\\left]-1\\,;+\\infty\\right[": "$f(2)=-1$ est atteint : le crochet est fermé."
+              }
+            },
+            "a16.3": {
+              "choix": [
+                "-\\sqrt{y+1}",
+                "y+1"
+              ],
+              "erreurs": {
+                "-\\sqrt{y+1}": "$x\\geq2$, donc $x-2$ est positif.",
+                "y+1": "Il faut prendre la racine carrée."
+              },
+              "taille": "lg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Racines",
+      "title": "Comment calculer avec les racines $n$-ièmes ?",
+      "titleAr": "كيف نحسب بالجذور من الرتبة $n$؟",
+      "depart": "La racine carrée est la réciproque du carré.",
+      "objectif": "Comparer, simplifier et résoudre avec des racines de tout indice.",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Racine et puissance, deux opérations inverses",
+          "titleAr": "الجذر والقوة: عمليتان عكسيتان",
+          "body": [
+            "Pour $n\\in\\mathbb{N}^*$, la racine $n$-ième est la réciproque de $x\\mapsto x^n$ sur $\\left[0\\,;+\\infty\\right[$. Pour $x\\geq0$ et $y\\geq0$ :",
+            {
+              "t": "eq",
+              "text": "$\\sqrt[n]{x}=y\\iff \\blank[cf.1]{x=y^n}$"
+            },
+            "Elle est continue et strictement \\blank[cf.2]{croissante} sur $\\left[0\\,;+\\infty\\right[$ : elle conserve l’ordre."
+          ],
+          "trous": {
+            "cf.1": {
+              "choix": [
+                "y=x^n",
+                "x=ny"
+              ],
+              "erreurs": {
+                "y=x^n": "La racine défait la puissance : c’est $y$ qu’on élève à la puissance $n$.",
+                "x=ny": "$y^n$ est une puissance, pas un produit par $n$."
+              }
+            },
+            "cf.2": {
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Résoudre $x^n=a$",
+          "titleAr": "حل المعادلة $x^n=a$",
+          "body": [
+            "Pour $n\\geq2$ et $a\\neq0$, voici les solutions dans $\\mathbb{R}$ de l’équation $x^n=a$ :",
+            {
+              "t": "table",
+              "head": [
+                "",
+                "$n$ pair",
+                "$n$ impair"
+              ],
+              "rows": [
+                [
+                  "$a>0$",
+                  "$-\\sqrt[n]{a}\\;$ et $\\;\\sqrt[n]{a}$",
+                  "$\\sqrt[n]{a}$"
+                ],
+                [
+                  "$a\\lt0$",
+                  "\\blank[cf.3]{aucune}",
+                  "$\\blank[cf.4]{-\\sqrt[n]{-a}}$"
+                ]
+              ],
+              "rowHead": true
+            }
+          ],
+          "trous": {
+            "cf.4": {
+              "choix": [
+                "aucune",
+                "\\sqrt[n]{-a}"
+              ],
+              "erreurs": {
+                "aucune": "$(-2)^3=-8$ : une puissance impaire peut être négative.",
+                "\\sqrt[n]{-a}": "Ce nombre est positif : sa puissance $n$ serait positive."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Calculer avec les racines",
+          "titleAr": "قواعد الحساب على الجذور",
+          "body": [
+            "Pour $a\\geq0$, $b\\geq0$, et $n$, $p$ entiers, $n\\geq2$, $p\\geq2$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "produit",
+                  "text": "$\\sqrt[n]{a}\\times\\sqrt[n]{b}= \\blank[cf.5]{\\sqrt[n]{ab}}$"
+                },
+                {
+                  "label": "changement d’indice",
+                  "text": "$\\sqrt[np]{a^p}= \\blank[cf.6]{\\sqrt[n]{a}}$"
+                },
+                {
+                  "label": "puissance, $a>0$",
+                  "text": "$a^{\\frac pq}= \\blank[cf.7]{\\sqrt[q]{a^p}}$"
+                }
+              ]
+            },
+            "Dans la dernière règle, $p\\in\\mathbb{Z}$ et $q\\in\\mathbb{N}^*{.}$"
+          ],
+          "trous": {
+            "cf.5": {
+              "taille": "sm"
+            },
+            "cf.6": {
+              "taille": "sm"
+            },
+            "cf.7": {
+              "choix": [
+                "\\sqrt[p]{a^q}",
+                "\\dfrac{a^p}{a^q}"
+              ],
+              "erreurs": {
+                "\\sqrt[p]{a^q}": "Le dénominateur donne l’indice de la racine.",
+                "\\dfrac{a^p}{a^q}": "Ce quotient vaut $a^{p-q}$."
+              },
+              "taille": "lg"
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Le conjugué d’une racine cubique",
+          "titleAr": "مرافق الجذر المكعب",
+          "body": [
+            "On utilise la différence de deux cubes :",
+            {
+              "t": "eq",
+              "text": "$a^3-b^3=(a-b) \\blank[cf.8]{(a^2+ab+b^2)}$"
+            },
+            "Avec $a=\\sqrt[3]A$ et $b=B$, pour $A\\geq0$ et $B>0$ :",
+            {
+              "t": "eq",
+              "text": "$\\sqrt[3]A-B=\\dfrac{A-B^3}{\\left(\\sqrt[3]A\\right)^2+B\\sqrt[3]A+B^2}$"
+            }
+          ],
+          "trous": {
+            "cf.8": {
+              "choix": [
+                "(a^2-ab+b^2)",
+                "(a^2+2ab+b^2)"
+              ],
+              "erreurs": {
+                "(a^2-ab+b^2)": "Celle-ci va avec la somme $a^3+b^3$.",
+                "(a^2+2ab+b^2)": "C’est $(a+b)^2$."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} l’\\mot{inequation}{inéquation} :",
+            {
+              "t": "eq",
+              "text": "$\\sqrt[3]{x-5}\\lt2$"
+            }
+          ],
+          "but": "ما كل قيم $x$ التي تحقق المتراجحة؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La racine existe si $x-5\\geq0$, donc $x\\geq5{.}$ Dans ce cas :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sqrt[3]{x-5}",
+                      "\\lt",
+                      "2"
+                    ],
+                    [
+                      "\\iff",
+                      "x-5",
+                      "\\lt",
+                      "\\blank[a17.1]{8}"
+                    ],
+                    [
+                      "\\iff",
+                      "x",
+                      "\\lt",
+                      "13"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On n’oublie pas la condition $\\blank[a17.2]{x\\geq5}$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left[5\\,;13\\right[$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "La condition d’existence fait partie de la \\mot{solution}{solution}."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a17.1": {
+              "choix": [
+                "6",
+                "4"
+              ],
+              "erreurs": {
+                "4": "On élève au cube, pas au carré.",
+                "6": "$2^3=2\\times2\\times2$."
+              },
+              "taille": "xs"
+            },
+            "a17.2": {
+              "choix": [
+                "x\\geq0"
+              ],
+              "erreurs": {
+                "x\\geq0": "C’est $x-5$ qui doit être positif."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$8x^3-27=0$",
+                "$16x^4-81=0$"
+              ]
+            }
+          ],
+          "but": "نبحث عن كل الحلول الحقيقية، دون أن ننسى السالبة منها.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "8x^3-27",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "\\iff",
+                      "x^3",
+                      "=",
+                      "\\dfrac{27}8"
+                    ]
+                  ]
+                },
+                "L’exposant est impair : il y a une seule \\mot{solution}{solution}, $x= \\blank[a18.1]{\\dfrac32}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left\\{\\dfrac32\\right\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "16x^4-81",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "\\iff",
+                      "x^4",
+                      "=",
+                      "\\dfrac{81}{16}"
+                    ]
+                  ]
+                },
+                "L’exposant est pair et $\\frac{81}{16}>0$ : il y a \\blank[a18.2]{deux solutions opposées}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left\\{-\\dfrac32\\,;\\dfrac32\\right\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Avant de prendre la racine, on regarde la parité de l’exposant."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a18.1": {
+              "choix": [
+                "\\dfrac98",
+                "\\dfrac{27}{24}"
+              ],
+              "erreurs": {
+                "\\dfrac98": "$\\sqrt[3]{27}=3$ et $\\sqrt[3]8=2$.",
+                "\\dfrac{27}{24}": "Une racine cubique n’est pas une division par $3$."
+              },
+              "taille": "xs"
+            },
+            "a18.2": {
+              "choix": [
+                "une seule solution",
+                "quatre solutions"
+              ],
+              "erreurs": {
+                "une seule solution": "Un nombre et son opposé ont la même puissance quatrième.",
+                "quatre solutions": "Dans $\\mathbb{R}$, il y en a seulement deux."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{ranger}{Ranger} dans l’\\mot{ordre}{ordre croissant} :",
+            {
+              "t": "eq",
+              "text": "$\\sqrt[3]4,\\quad\\sqrt[4]6,\\quad\\sqrt[6]{15}$"
+            }
+          ],
+          "but": "أي هذه الأعداد أصغر؟ وأيها أكبر؟",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Les \\mot{indice}{indices} sont $3$, $4$ et $6{.}$ Leur plus petit multiple commun est $\\blank[a19.1]{12}$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sqrt[3]4",
+                      "=",
+                      "\\sqrt[12]{4^4}=\\sqrt[12]{256}"
+                    ],
+                    [
+                      "",
+                      "\\sqrt[4]6",
+                      "=",
+                      "\\sqrt[12]{6^3}=\\sqrt[12]{216}"
+                    ],
+                    [
+                      "",
+                      "\\sqrt[6]{15}",
+                      "=",
+                      "\\blank[a19.2]{\\sqrt[12]{225}}"
+                    ]
+                  ]
+                },
+                "Or $216\\lt225\\lt256{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\sqrt[4]6\\lt\\sqrt[6]{15}\\lt\\sqrt[3]4$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour comparer des racines, on leur donne le même indice."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a19.1": {
+              "choix": [
+                "72",
+                "6"
+              ],
+              "erreurs": {
+                "6": "$6$ n’est pas un multiple de $4$.",
+                "72": "C’est un multiple commun, mais pas le plus petit."
+              },
+              "taille": "xs"
+            },
+            "a19.2": {
+              "choix": [
+                "\\sqrt[12]{30}",
+                "\\sqrt[12]{15}"
+              ],
+              "erreurs": {
+                "\\sqrt[12]{30}": "$15^2=15\\times15$.",
+                "\\sqrt[12]{15}": "L’indice est multiplié par $2$ : on élève aussi $15$ au carré."
+              },
+              "taille": "xl"
+            }
+          }
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\lim_{x\\to 9}\\dfrac{\\sqrt[3]{x-1}-2}{x-9}$"
+            }
+          ],
+          "but": "التعويض المباشر يعطي شكلا غير محدد. نبحث عن النهاية بطريقة أخرى.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "La forme est $\\frac00{.}$ On utilise la différence de deux cubes :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "a^3-b^3",
+                      "=",
+                      "(a-b)(a^2+ab+b^2)"
+                    ]
+                  ]
+                },
+                "avec $a=\\sqrt[3]{x-1}$ et $b=2{.}$ On note :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "D(x)",
+                      "=",
+                      "\\blank[a20.1]{a^2+2a+4}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sqrt[3]{x-1}-2",
+                      "=",
+                      "\\dfrac{(x-1)-8}{D(x)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{x-9}{D(x)}"
+                    ]
+                  ]
+                },
+                "On simplifie par $x-9$, pour $x\\neq9$ : il reste $\\frac1{D(x)}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Quand $x$ tend vers $9$, $a$ tend vers $\\sqrt[3]8=2$, et $D(x)$ tend vers $\\blank[a20.2]{12}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to 9}\\dfrac{\\sqrt[3]{x-1}-2}{x-9}=\\dfrac1{12}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une racine cubique se libère avec la différence de deux cubes."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a20.1": {
+              "choix": [
+                "a^2-2a+4",
+                "a^2+4a+4"
+              ],
+              "erreurs": {
+                "a^2-2a+4": "Pour une différence de cubes, le terme $ab$ porte un signe $+$.",
+                "a^2+4a+4": "C’est $(a+2)^2{.}$ Ici le terme du milieu est $ab=2a$."
+              },
+              "taille": "lg"
+            },
+            "a20.2": {
+              "choix": [
+                "8",
+                "4"
+              ],
+              "erreurs": {
+                "4": "$a^2=4$, $2a=4$, et on ajoute encore $4$.",
+                "8": "$4+4+4$ : il y a trois termes."
+              },
+              "taille": "xs"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
