@@ -22,6 +22,7 @@ import {
   setInstallPrompt,
 } from './offline.js';
 import { holdUpdate, initAppUpdate, settleAnimations } from './app-update.js';
+import { initPwaDisplay, setDeferredInstallPrompt, syncSystemBarTheme } from './pwa-display.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
 import { afterLoaderHold, flushHeldLoaders, mountLoaders, releaseLoader, runScene } from './stage.js';
 import { fitMedia } from './media-fit.js';
@@ -3647,6 +3648,7 @@ function runEffects(effects) {
               btn.setAttribute('aria-pressed', String(e.isDark));
             }
           }
+          requestAnimationFrame(syncSystemBarTheme);
         };
         const origin = window.__mxThemeOrigin || null;
         window.__mxThemeOrigin = null;
@@ -5736,6 +5738,12 @@ async function boot() {
   restoreOutbox();
   if (!IS_ADMIN) {
     initOfflineKit({ showToast });
+    initPwaDisplay({
+      onInstalled: () => {
+        const isAr = document.documentElement.lang === 'ar';
+        showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
+      },
+    });
     initAppUpdate({ view: () => (useServerEngine ? null : callWasm({ op: 'view-state' }).view || null) });
     initPointerAura();
   }
@@ -5789,11 +5797,20 @@ async function boot() {
 
   if (!IS_ADMIN && location.protocol !== 'file:') {
     // Invite déjà émise pendant le chargement (gardée par index.html).
-    if (window.__mxInstall) setInstallPrompt(window.__mxInstall);
-    // Sans preventDefault() : l'invite native du navigateur reste visible.
-    window.addEventListener('beforeinstallprompt', (ev) => setInstallPrompt(ev));
+    if (window.__mxInstall) {
+      setInstallPrompt(window.__mxInstall);
+      setDeferredInstallPrompt(window.__mxInstall);
+    }
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      window.__mxInstall = ev;
+      setInstallPrompt(ev);
+      setDeferredInstallPrompt(ev);
+    });
     window.addEventListener('appinstalled', () => {
+      window.__mxInstall = null;
       setInstallPrompt(null);
+      setDeferredInstallPrompt(null);
       const isAr = document.documentElement.lang === 'ar';
       showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
     });

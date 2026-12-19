@@ -144,7 +144,11 @@ function isIos() {
 }
 
 function isStandalone() {
-  return window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+  return Boolean(
+    window.matchMedia?.('(display-mode: fullscreen)').matches
+    || window.matchMedia?.('(display-mode: standalone)').matches
+    || navigator.standalone === true,
+  );
 }
 
 function postToSW(msg) {
@@ -188,9 +192,10 @@ export function renderPwaBox() {
   if (sub) sub.textContent = subText;
 
   if (btn) {
-    btn.textContent = installPrompt ? L.install : L.download;
-    btn.hidden = !installPrompt && (Boolean(saved) || !cid);
-    btn.disabled = Boolean(busy) && !installPrompt;
+    const iosInstallable = isIos() && !isStandalone() && !installPrompt;
+    btn.textContent = (installPrompt || iosInstallable) ? L.install : L.download;
+    btn.hidden = !installPrompt && !iosInstallable && (Boolean(saved) || !cid);
+    btn.disabled = Boolean(busy) && !installPrompt && !iosInstallable;
   }
 }
 
@@ -213,6 +218,10 @@ export function handlePwaButton() {
         if (choice?.outcome === 'accepted') startPack();
       })
       .catch(() => {});
+    return;
+  }
+  if (isIos() && !isStandalone()) {
+    import('./pwa-display.js').then((m) => m.triggerInAppInstall?.()).catch(() => {});
     return;
   }
   startPack();

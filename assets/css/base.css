@@ -132,9 +132,44 @@ button, summary, [role="button"], [role="tab"], [role="checkbox"], label, .btn {
   user-select: none;
   -webkit-touch-callout: none;
 }
-@media (display-mode: standalone) {
-  /* App installée : pas d'effet élastique ni de « tirer pour actualiser » sur la page. */
-  html, body { overscroll-behavior-y: none; }
+/* Voile translucide de la barre d'état iOS (Dynamic Island / encoche) & Android edge-to-edge */
+.pwa-status-veil {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--sat, env(safe-area-inset-top, 0px));
+  z-index: 410;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  backdrop-filter: saturate(160%) blur(12px);
+}
+body[data-v="login"] .pwa-status-veil,
+body[data-v="admin"] .pwa-status-veil {
+  display: none;
+}
+
+/* Zone de sécurité supérieure unique (évite le double padding :root + vues) */
+body:not([data-v="login"]):not([data-v="admin"]) #app {
+  padding-top: var(--sat, env(safe-area-inset-top, 0px));
+  min-height: var(--app-vh, 100dvh);
+}
+
+/* Mode PWA installée (Android WebAPK plein écran & iOS écran d'accueil) */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body {
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) {
+  overscroll-behavior: none;
+}
+html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) body {
+  overscroll-behavior: none;
+  min-height: var(--app-vh, 100dvh);
+}
+html.is-kb-open body:not([data-v="admin"]) #app {
+  padding-bottom: var(--kb-inset, 0px);
 }
 a { color: inherit; }
 [hidden] { display: none !important; }
@@ -690,7 +725,20 @@ body:not([data-v="admin"])::after {
 @media (max-width: 700px) {
   :root { --cadre-r: 14px; }
 }
+/* Sur téléphone en PWA installée (Android fullscreen/standalone & iOS écran d'accueil) :
+   affichage plein écran bord à bord sans cadre périphérique, comme une app native. */
+@media (max-width: 720px) {
+  html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) {
+    --marge: 0px;
+    --trait: 0px;
+    --cadre: 0px;
+    --cadre-r: 0px;
+  }
+  html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) body:not([data-v="admin"])::after {
+    display: none;
+  }
+}
 body[data-v="admin"] { --cadre: 0px; }
 @media print {
-  body::before, body::after { display: none !important; }
+  body::before, body::after, .pwa-status-veil { display: none !important; }
 }

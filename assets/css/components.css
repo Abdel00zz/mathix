@@ -3096,3 +3096,98 @@ input[type="reset"],
 [role="tab"] {
   font-family: var(--sans);
 }
+
+/* ── Guide d'installation plein écran iOS Safari (#pwa-ios-dlg) ──────────── */
+dialog.pwa-ios-dlg {
+  width: min(400px, calc(100vw - 28px));
+  max-width: 400px;
+  margin: auto;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px -16px rgba(10, 9, 45, 0.32);
+}
+dialog.pwa-ios-dlg::backdrop {
+  background: rgba(10, 9, 45, 0.46);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.pwa-ios-head h2 {
+  margin: 0 0 6px;
+  font: 600 18px/1.25 var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.pwa-ios-lead {
+  margin: 0 0 18px;
+  font: 400 13.5px/1.55 var(--sans);
+  color: var(--muted);
+}
+.pwa-ios-steps {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.pwa-ios-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: color-mix(in srgb, var(--ink) 3%, var(--bg));
+  font: 500 13.5px/1.45 var(--sans);
+  color: var(--ink);
+}
+.pwa-ios-ico {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.pwa-ios-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pwa-ios-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.pwa-ios-close {
+  min-width: 116px;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.pwa-ios-close:hover {
+  filter: brightness(1.06);
+}
+@media (max-width: 640px) {
+  dialog.pwa-ios-dlg {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 22px 22px 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    padding: 20px 18px calc(20px + var(--sab, env(safe-area-inset-bottom, 0px)));
+  }
+  .pwa-ios-close {
+    width: 100%;
+    min-height: 44px;
+  }
+}
