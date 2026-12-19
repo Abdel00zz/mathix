@@ -17,8 +17,8 @@
 
 .sb {
   --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --sb-bg: color-mix(in oklab, var(--surface-recessed) 56%, var(--bg) 44%);
-  --sb-sep: color-mix(in oklab, var(--line) 74%, transparent);
+  --sb-bg: color-mix(in oklab, var(--surface-recessed) 64%, var(--bg) 36%);
+  --sb-sep: color-mix(in oklab, var(--line) 78%, transparent);
   --sb-ink: var(--ink);
   --sb-muted: var(--muted);
   --sb-hover: color-mix(in oklab, var(--ink) 5.5%, transparent);
@@ -28,7 +28,7 @@
   --sb-shadow: light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.56));
   --drawer-backdrop: 0;
 
-  /* Bureau : rail compact fixe, ancré jusqu'en bas (cadre ouvert en bas). */
+  /* Bureau : rail tonal ancré bord à bord toute hauteur avec filet architectural fin. */
   display: block;
   position: fixed;
   inset-block: var(--cadre) 0;
@@ -43,20 +43,18 @@
   padding: 0;
   border: 0;
   border-inline-end: 1px solid var(--sb-sep);
-  border-start-start-radius: max(0px, calc(var(--cadre-r, 18px) - var(--trait, 5px)));
-  border-end-start-radius: 0;
+  border-radius: 0;
   background: var(--sb-bg);
   -webkit-backdrop-filter: blur(12px) saturate(1.08);
   backdrop-filter: blur(12px) saturate(1.08);
-  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.04));
+  box-shadow: none;
   color: var(--sb-ink);
   overflow: hidden;
   transition:
     width 280ms var(--sb-ease),
     background-color 260ms ease,
     border-color 240ms ease,
-    box-shadow 260ms ease,
-    border-radius 240ms ease;
+    box-shadow 260ms ease;
 }
 
 .sb-scroller {
@@ -70,7 +68,7 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
-  padding: 10px 8px 14px;
+  padding: 14px 8px 16px;
   gap: 4px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -89,15 +87,14 @@
 @media (min-width: 721px) and (max-width: 1024px) {
   .sb {
     width: var(--sbw, 184px);
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-    box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.04));
+    border-radius: 0;
+    box-shadow: none;
   }
   :root[data-sb="collapsed"] .sb {
     width: 52px;
   }
   .sb-sheet {
-    padding: 10px 8px 14px;
+    padding: 14px 8px 16px;
   }
   .sb-brand-name {
     font-size: 14.5px;
@@ -436,23 +433,24 @@ body[data-has-sb="0"] .sb-mob-btn {
   }
 }
 
-/* ── Mobile (<= 720px) : tiroir coulissant compact intégré au cadre ────────── */
+/* ── Mobile (<= 720px) : tiroir coulissant compact bord à bord ────────────── */
 @media (max-width: 720px) {
   .sb-mob-btn {
     position: fixed;
-    top: calc(var(--cadre) + env(safe-area-inset-top, 0px) + 8px);
-    inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px) + 12px);
+    top: calc(var(--cadre) + env(safe-area-inset-top, 0px) + 14px);
+    inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px) + 16px);
     z-index: 350;
     display: grid;
     place-items: center;
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 1px solid color-mix(in oklab, var(--sb-sep) 80%, transparent);
+    border: 1px solid color-mix(in oklab, var(--line) 82%, transparent);
     border-radius: 10px;
-    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    background: color-mix(in oklab, var(--bg) 90%, transparent);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
+    box-shadow: 0 1px 2px light-dark(rgba(20, 22, 28, 0.04), rgba(0, 0, 0, 0.24));
     color: var(--ink);
     cursor: pointer;
     transition: background-color 160ms ease, scale 160ms ease-out;

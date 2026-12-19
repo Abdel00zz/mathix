@@ -28,13 +28,11 @@ html {
 
 :root {
   --sbw: 196px;
-  /* Cadre éditorial de la page : marge fine + trait ouvert vers le bas. */
-  --marge: 6px;
-  --trait: 5px;
-  --cadre: calc(var(--marge) + var(--trait));
-}
-@media (max-width: 700px) {
-  :root { --marge: 4px; --trait: 4px; }
+  /* Toile éditoriale ouverte bord à bord (sans cadre gris périphérique). */
+  --marge: 0px;
+  --trait: 0px;
+  --cadre: 0px;
+  --cadre-r: 0px;
 }
 :root[data-sb="collapsed"] {
   --sbw: 52px;
@@ -167,6 +165,14 @@ html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) {
 html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) body {
   overscroll-behavior: none;
   min-height: var(--app-vh, 100dvh);
+}
+html:fullscreen,
+html:-webkit-full-screen {
+  background-color: var(--bg);
+}
+html:fullscreen::backdrop,
+html:-webkit-full-screen::backdrop {
+  background-color: var(--bg);
 }
 html.is-kb-open body:not([data-v="admin"]) #app {
   padding-bottom: var(--kb-inset, 0px);
@@ -682,11 +688,10 @@ dialog p {
 }
 
 
-/* ═════════ Fond et cadre communs (vues élève) ═════════
-   Un semis de points fixe, presque effacé derrière le texte et plus net vers
-   les bords ; un contour gris arrondi qui encadre la page. Le contour est une
-   couche fixe au-dessus du contenu (sous les boîtes et les toasts) : son ombre
-   pleine masque ce qui défile dans la marge. Admin et impression : sans. */
+/* ═════════ Fond éditorial commun (vues élève) ═════════
+   Un semis de points discret, presque effacé derrière le texte et légèrement
+   plus présent vers les marges extérieures sur grand écran ; toile ouverte
+   bord à bord sans contour gris périphérique. Admin et impression : sans. */
 body:not([data-v="admin"])::before {
   content: "";
   position: fixed;
@@ -695,48 +700,9 @@ body:not([data-v="admin"])::before {
   pointer-events: none;
   contain: strict;
   will-change: transform;
-  background: radial-gradient(circle, var(--point-bord, transparent) 1.1px, transparent 1.45px) calc(50% + var(--sbw) / 2) 16px / 32px 32px;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
-  mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
-}
-body:not([data-v="admin"])::after {
-  content: "";
-  position: fixed;
-  inset:
-    calc(var(--marge) + env(safe-area-inset-top, 0px))
-    calc(var(--marge) + env(safe-area-inset-right, 0px))
-    0
-    calc(var(--marge) + env(safe-area-inset-left, 0px));
-  z-index: 400;
-  border: var(--trait) solid var(--contour, var(--line));
-  border-bottom: 0;
-  border-radius: var(--cadre-r, 18px) var(--cadre-r, 18px) 0 0;
-  /* Dehors : masque les marges haut/gauche/droite. Dedans : filet gravé
-     uniquement sur les 3 côtés conservés, ouverture fluide vers le bas. */
-  box-shadow:
-    0 0 0 60px var(--bg),
-    inset 0 1px 0 color-mix(in oklab, var(--contour, var(--line)) 86%, var(--ink)),
-    inset 1px 0 0 color-mix(in oklab, var(--contour, var(--line)) 86%, var(--ink)),
-    inset -1px 0 0 color-mix(in oklab, var(--contour, var(--line)) 86%, var(--ink)),
-    inset 0 10px 8px -8px var(--bg);
-  pointer-events: none;
-  will-change: transform;
-}
-@media (max-width: 700px) {
-  :root { --cadre-r: 14px; }
-}
-/* Sur téléphone en PWA installée (Android fullscreen/standalone & iOS écran d'accueil) :
-   affichage plein écran bord à bord sans cadre périphérique, comme une app native. */
-@media (max-width: 720px) {
-  html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) {
-    --marge: 0px;
-    --trait: 0px;
-    --cadre: 0px;
-    --cadre-r: 0px;
-  }
-  html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) body:not([data-v="admin"])::after {
-    display: none;
-  }
+  background: radial-gradient(circle, var(--point-bord, transparent) 1px, transparent 1.35px) calc(50% + var(--sbw) / 2) 16px / 32px 32px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 480px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 - 340px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 + 340px), #000 calc(50% + var(--sbw) / 2 + 480px));
+  mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 480px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 - 340px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 + 340px), #000 calc(50% + var(--sbw) / 2 + 480px));
 }
 body[data-v="admin"] { --cadre: 0px; }
 @media print {

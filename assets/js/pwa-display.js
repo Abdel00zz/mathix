@@ -137,15 +137,67 @@ function canUseFullscreenApi() {
   return Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
 }
 
-async function toggleNativeFullscreen() {
-  if (!canUseFullscreenApi()) return;
+let autoFsArmed = false;
+let userExitedFs = false;
+let wasInFs = false;
+
+function shouldAutoFullscreen() {
+  if (!canUseFullscreenApi()) return false;
+  if (userExitedFs) return false;
+  if (document.fullscreenElement || window.matchMedia?.('(display-mode: fullscreen)').matches) return false;
+  // Déclenchement automatique sur Android (navigateur ou PWA standalone) et sur toute PWA installée.
+  return detectPwaOs() === 'android' || isPwaInstalled();
+}
+
+function isEditableTarget(target) {
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
+}
+
+async function tryEnterAutoFullscreen() {
+  if (!shouldAutoFullscreen()) return false;
   try {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else {
-      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    }
-  } catch {}
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let fsRequestInFlight = false;
+
+function disarmAutoFullscreen() {
+  if (!autoFsArmed) return;
+  autoFsArmed = false;
+  window.removeEventListener('click', onFirstGestureForFs, true);
+  window.removeEventListener('touchend', onFirstGestureForFs, true);
+}
+
+function onFirstGestureForFs(ev) {
+  if (!shouldAutoFullscreen()) {
+    disarmAutoFullscreen();
+    return;
+  }
+  if (fsRequestInFlight || isEditableTarget(ev.target)) return;
+  fsRequestInFlight = true;
+  tryEnterAutoFullscreen()
+    .then((entered) => {
+      if (entered) disarmAutoFullscreen();
+    })
+    .finally(() => {
+      fsRequestInFlight = false;
+    });
+}
+
+function armAutoFullscreen() {
+  if (!shouldAutoFullscreen()) return;
+  // Tentative directe si le contexte (WebAPK / TWA) l'autorise déjà sans geste.
+  tryEnterAutoFullscreen().then((entered) => {
+    if (entered || autoFsArmed || !shouldAutoFullscreen()) return;
+    autoFsArmed = true;
+    window.addEventListener('click', onFirstGestureForFs, { capture: true, passive: true });
+    window.addEventListener('touchend', onFirstGestureForFs, { capture: true, passive: true });
+  });
 }
 
 let deferredInstall = null;
@@ -215,22 +267,6 @@ export function syncPwaChrome() {
     const lbl = installBtn.querySelector('.sn-lbl');
     if (lbl) lbl.textContent = L.installLabel;
   }
-
-  // Bouton plein écran immersif sur Android / Tablette / Bureau (si supporté et hors mode fullscreen manifeste)
-  const fsBtn = document.getElementById('sb-fullscreen');
-  if (fsBtn) {
-    const nativeFullscreenManifest = window.matchMedia?.('(display-mode: fullscreen)').matches;
-    const showFs = canUseFullscreenApi() && !nativeFullscreenManifest && (os === 'android' || installed);
-    fsBtn.hidden = !showFs;
-    const inFs = Boolean(document.fullscreenElement);
-    fsBtn.setAttribute('aria-pressed', inFs ? 'true' : 'false');
-    fsBtn.classList.toggle('is-active', inFs);
-    const label = inFs ? L.fsExit : L.fsEnter;
-    fsBtn.setAttribute('data-tip', label);
-    fsBtn.setAttribute('aria-label', label);
-    const lbl = fsBtn.querySelector('.sn-lbl');
-    if (lbl) lbl.textContent = label;
-  }
 }
 
 export function triggerInAppInstall() {
@@ -267,12 +303,10 @@ export function initPwaDisplay({ onInstalled } = {}) {
   const installBtn = document.getElementById('sb-install');
   installBtn?.addEventListener('click', triggerInAppInstall);
 
-  const fsBtn = document.getElementById('sb-fullscreen');
-  fsBtn?.addEventListener('click', toggleNativeFullscreen);
-
   syncPwaChrome();
   syncViewportMetrics();
   requestAnimationFrame(syncSystemBarTheme);
+  armAutoFullscreen();
 
   // Réagit aux changements de thème, palette, langue, mode d'affichage et clavier virtuel
   new MutationObserver(() => {
@@ -291,8 +325,19 @@ export function initPwaDisplay({ onInstalled } = {}) {
   }
 
   document.addEventListener('fullscreenchange', () => {
+    const inFs = Boolean(document.fullscreenElement);
+    if (inFs) {
+      wasInFs = true;
+      userExitedFs = false;
+      disarmAutoFullscreen();
+    } else if (wasInFs) {
+      // L'utilisateur a volontairement quitté le plein écran : on respecte ce choix jusqu'au retour en premier plan.
+      wasInFs = false;
+      userExitedFs = true;
+    }
     syncPwaChrome();
     syncViewportMetrics();
+    requestAnimationFrame(syncSystemBarTheme);
   });
 
   window.visualViewport?.addEventListener('resize', syncViewportMetrics, { passive: true });
@@ -307,9 +352,11 @@ export function initPwaDisplay({ onInstalled } = {}) {
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
+      userExitedFs = false;
       syncPwaChrome();
       syncViewportMetrics();
       requestAnimationFrame(syncSystemBarTheme);
+      armAutoFullscreen();
     }
   });
 }
