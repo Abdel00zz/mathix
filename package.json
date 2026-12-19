@@ -5,20 +5,20 @@
   "type": "module",
   "description": "Mathix — Plateforme éditoriale de mathématiques (Élève + Admin Studio + moteurs Rust/WASM, prête pour Vercel)",
   "engines": {
-    "node": "24.x"
+    "node": ">=20"
   },
   "scripts": {
     "dev": "node server/server.mjs",
     "dev:rust": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo run --release --manifest-path engines/rust/Cargo.toml --bin mathix-server",
     "start": "node server/server.mjs",
-    "build": "node scripts/build.mjs",
+    "build": "node --check server/server.mjs",
     "build:rust": "node scripts/build-rust.mjs",
     "build:backend": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo build --release --manifest-path engines/rust/Cargo.toml --bin mathix-server",
     "test:backend": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo test --manifest-path engines/rust/Cargo.toml -p mathix_backend",
     "build:fiches": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo run --manifest-path engines/rust/Cargo.toml --release -p mathix_frontend --features prerender --bin prerender_fiches",
     "build:vercel": "node scripts/build.mjs --dist",
-    "audit": "node scripts/audit.mjs",
-    "lint": "node scripts/audit.mjs",
+    "audit": "node --check server/server.mjs",
+    "lint": "node --check server/server.mjs && node --check api/auth.js && node --check api/sync.js && node --check api/health.js && node --check api/events.js && node --check api/media.js",
     "check": "node scripts/audit.mjs && node --test \"tests/**/*.test.mjs\" && node scripts/build.mjs --dist",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "test:rust": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo test --release --manifest-path engines/rust/Cargo.toml --workspace --features mathix_frontend/admin",

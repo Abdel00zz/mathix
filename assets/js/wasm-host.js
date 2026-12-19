@@ -108,8 +108,8 @@ function deferShellIntoNav(effects) {
 
 /** Téléphone ou tablette : profil de transition court (CSS), sans clip-path. */
 const navLiteMq = window.matchMedia?.('(max-width: 1024px), (pointer: coarse)');
-/** Tiroir latéral tablette portrait (<= 899px), mobile & tactile : même requête que components.css et base.css. */
-const sbDrawerMq = window.matchMedia?.('(max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px)');
+/** Tiroir latéral mobile (<= 720px) : même requête que components.css, base.css et dashboard.css. */
+const sbDrawerMq = window.matchMedia?.('(max-width: 720px)');
 let closeSbDrawerFn = () => {};
 let hideSbTipFn = () => {};
 
@@ -3088,12 +3088,89 @@ function renderTimerDigitRoll(el, rawText, animate) {
   el.dataset.mxClock = text;
 }
 
+function parseClockSeconds(text) {
+  const clean = String(text || '').replace(/<[^>]*>/g, '').trim();
+  const parts = clean.split(':').map((n) => Number(n));
+  if (!parts.length || parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return null;
+}
+
+function buildPillContourPath(w, h, strokeW = 1.5) {
+  const half = strokeW / 2;
+  const r = Math.max(4, h / 2 - half);
+  const xR = Math.max(w / 2, w - half - r);
+  const xL = Math.min(w / 2, half + r);
+  const yB = h - half;
+  const xM = w / 2;
+  return `M${xM.toFixed(2)} ${half.toFixed(2)}H${xR.toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${xR.toFixed(2)} ${yB.toFixed(2)}H${xL.toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${xL.toFixed(2)} ${half.toFixed(2)}H${xM.toFixed(2)}`;
+}
+
+function ensureTimerRing(timerEl) {
+  if (!timerEl) return null;
+  let svg = timerEl.querySelector(':scope > .mx-timer__frame');
+  const rect = timerEl.getBoundingClientRect();
+  const w = Math.max(88, Math.round(rect.width || 112));
+  const h = Math.max(30, Math.round(rect.height || 38));
+  const sizeKey = `${w}x${h}`;
+  if (!svg) {
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('mx-timer__frame');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('aria-hidden', 'true');
+    const track = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    track.classList.add('mx-timer__track');
+    track.setAttribute('pathLength', '100');
+    const bar = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    bar.classList.add('mx-timer__bar');
+    bar.setAttribute('pathLength', '100');
+    svg.appendChild(track);
+    svg.appendChild(bar);
+    timerEl.insertBefore(svg, timerEl.firstChild);
+  }
+  if (svg.dataset.sz !== sizeKey) {
+    svg.dataset.sz = sizeKey;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const d = buildPillContourPath(w, h, 1.5);
+    svg.querySelector('.mx-timer__track')?.setAttribute('d', d);
+    svg.querySelector('.mx-timer__bar')?.setAttribute('d', d);
+  }
+  return svg;
+}
+
+function updateTimerRing(timerEl, rawText) {
+  if (!timerEl) return;
+  ensureTimerRing(timerEl);
+  const sec = parseClockSeconds(rawText);
+  if (sec === null) return;
+  if (timerEl.id === 'quiz-timer') {
+    const qKey = document.getElementById('quiz')?.dataset.q ?? 'q';
+    if (timerEl.dataset.tmQ !== qKey) {
+      timerEl.dataset.tmQ = qKey;
+      timerEl.dataset.tmMax = String(Math.max(sec, 1));
+    }
+    const maxSec = Math.max(Number(timerEl.dataset.tmMax) || sec || 1, sec, 1);
+    timerEl.dataset.tmMax = String(maxSec);
+    const p = timerEl.classList.contains('is-out') || sec <= 0 ? 0 : Math.min(1, Math.max(0, sec / maxSec));
+    timerEl.style.setProperty('--tm-p', p.toFixed(4));
+    timerEl.classList.toggle('is-urgent', sec > 0 && sec <= 10);
+  } else {
+    // Chronomètre écoulé : révolution douce du contour toutes les 60 s
+    const rem = 60 - (sec % 60);
+    const p = timerEl.classList.contains('is-done') ? 1 : Math.min(1, Math.max(0, (sec === 0 ? 60 : rem) / 60));
+    timerEl.style.setProperty('--tm-p', p.toFixed(4));
+  }
+}
+
 let quizSeen = { q: null, state: '' };
 function syncQuizMotion() {
-  for (const tv of document.querySelectorAll('.mx-timer__val')) {
-    if (!tv.classList.contains('is-odometer')) {
+  for (const tm of document.querySelectorAll('.mx-timer')) {
+    const tv = tm.querySelector('.mx-timer__val');
+    if (tv && !tv.classList.contains('is-odometer')) {
       renderTimerDigitRoll(tv, tv.textContent, false);
     }
+    updateTimerRing(tm, tv?.dataset.mxClock || tv?.textContent || '');
   }
   const quiz = document.getElementById('quiz');
   if (!quiz) { quizSeen = { q: null, state: '' }; return; }
@@ -3648,7 +3725,7 @@ function runEffects(effects) {
           if (Math.abs(dx) > 1) {
             flipApp.animate(
               [{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-              { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+              { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             );
           }
         }
@@ -3658,7 +3735,7 @@ function runEffects(effects) {
             if (app) fitDisplayMath(app);
           };
           requestAnimationFrame(reflowMain);
-          setTimeout(reflowMain, 260);
+          setTimeout(reflowMain, 290);
         }
         const orientBtn = document.getElementById('sb-orient');
         if (orientBtn) {
@@ -3844,7 +3921,10 @@ function runEffects(effects) {
         const el = document.querySelector(e.selector);
         if (el) {
           if (e.selector === '#quiz-timer-val' || e.selector === '#tm') {
-            renderTimerDigitRoll(el, e.html || '', true);
+            const valEl = el.classList?.contains('mx-timer__val') ? el : (el.querySelector?.('.mx-timer__val') || el);
+            renderTimerDigitRoll(valEl, e.html || '', true);
+            const timerEl = el.closest?.('.mx-timer') || (el.classList?.contains('mx-timer') ? el : null);
+            updateTimerRing(timerEl, e.html || '');
             break;
           }
           const typing = captureTyping(el);

@@ -118,12 +118,17 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   width: min(100%, var(--qz-w));
   height: 62px;
   margin: calc(var(--cadre, 0px) + 4px) auto 0;
-  padding: 0;
+  padding: 0 clamp(0.25rem, 1vw, 0.5rem);
   background: transparent;
-  transition: background-color 200ms ease;
+  border-bottom: 1px solid transparent;
+  border-radius: 0 0 14px 14px;
+  transition: background-color 220ms ease, border-color 220ms ease, backdrop-filter 220ms ease;
 }
 #quiz .qz-bar.is-scrolled {
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom-color: color-mix(in oklab, var(--line) 82%, transparent);
 }
 
 /* Flèche retour circulaire (.retour.seul) */
