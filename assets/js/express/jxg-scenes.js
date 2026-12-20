@@ -24,7 +24,9 @@ export function bibliotheque(JXG, tex) {
   const tx = (s) => { s = String(s); let h = vu.get(s); if (h === undefined) { h = tex(s) ?? s; vu.set(s, h); } return h; };
   const T = (s) => (typeof s === 'function' ? () => tx(s()) : tx(s));
   const TXT = { display: 'html', useKatex: false, useMathJax: false };
-  const N = '#15171C', B = '#3B4FD8', Rg = '#C62828', D = Math.PI / 180, { cos, sin, sqrt, abs, PI, hypot, acos, round, min, max } = Math;
+  const dark = false;
+  const N = '#15171C', B = '#3B4FD8', Rg = '#C62828', AX = '#4A4D57', HALO = '#fff';
+  const D = Math.PI / 180, { cos, sin, sqrt, abs, PI, hypot, acos, round, min, max } = Math;
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (k, a) => [k * a[0], k * a[1], k * a[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const vec = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => sqrt(dot(a, a)), uni = a => mul(1 / len(a), a), lin = (...t) => t.reduce((s, [k, a]) => add(s, mul(k, a)), [0, 0, 0]);
   const nb = (v, n = 2) => { const t = (+v).toFixed(n).replace(/\.?0+$/, ''); return (t === '-0' || t === '' ? '0' : t).replace('.', '{,}'); }, eq = v => abs(v - +v.toFixed(2)) < 1e-9 ? '=' : '\\approx ';
@@ -106,9 +108,9 @@ export function bibliotheque(JXG, tex) {
     E.surface = (f, g, p, q, o = {}) => trace(() => { const A = v(p), Z = v(q); return Z - A < 1e-9 ? [] : [...pts(f, A, Z), ...pts(g, A, Z).reverse()]; }, { strokeWidth: 0, strokeOpacity: 0, fillColor: o.c || B, fillOpacity: o.a || .14, layer: 2, ...o });
     E.fleche = (p, q, o = {}) => { const t = 2.5; E.seg(p, q, o); trace(() => { const P = p.map(v), Q = q.map(v), X = (Q[0] - P[0]) / dx, Y = (Q[1] - P[1]) / dy, l = hypot(X, Y) || 1, a = X / l, c = Y / l, m = (k, s) => [Q[0] - (k * t * a + s * t * .42 * c) * dx, Q[1] - (k * t * c - s * t * .42 * a) * dy]; return [Q, m(1.2, 1), m(.9, 0), m(1.2, -1), Q]; }, { strokeWidth: 0, strokeOpacity: 0, fillColor: o.c || N, fillOpacity: 1, layer: 7, si: o.si }); };
     E.pt = (x, y, o = {}) => b.create('point', [x, y], { size: 3, strokeWidth: 0, fillColor: o.c || N, strokeColor: o.c || N, ...fixe, layer: 8, visible: o.si || true });
-    E.nom = (x, y, s, o = {}) => b.create('text', [x, y, T(s)], { ...TXT, fontSize: petit() ? 15.5 : 18, strokeColor: o.c || N, anchorX: o.h || 'middle', anchorY: o.v || 'middle', fixed: true, highlight: false, parse: false, layer: 9, tabindex: null, visible: o.si || true, cssStyle: 'text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff' });
+    E.nom = (x, y, s, o = {}) => b.create('text', [x, y, T(s)], { ...TXT, fontSize: petit() ? 15.5 : 18, strokeColor: o.c || N, anchorX: o.h || 'middle', anchorY: o.v || 'middle', fixed: true, highlight: false, parse: false, layer: 9, tabindex: null, visible: o.si || true, cssStyle: `text-shadow:0 0 3px ${HALO},0 0 3px ${HALO},0 0 4px ${HALO}` });
     if (!sansAxes) {
-    E.fleche([x0 + 2 * dx, 0], [x1 - 2 * dx, 0], { c: '#4A4D57' }); E.fleche([0, y0 + 2 * dy], [0, y1 - 2 * dy], { c: '#4A4D57' });
+    E.fleche([x0 + 2 * dx, 0], [x1 - 2 * dx, 0], { c: AX }); E.fleche([0, y0 + 2 * dy], [0, y1 - 2 * dy], { c: AX });
     E.nom(x1 - 2 * dx, -2 * dy, nx, { h: 'right', v: 'top' }); E.nom(2.2 * dx, y1 - 2 * dy, ny, { h: 'left', v: 'top' }); E.nom(-1.6 * dx, -2 * dy, 'O', { h: 'right', v: 'top' });
     }
     E.borne = (x, s, o = {}) => E.nom(x, o.haut || -2.2 * dy, s, { v: 'top', ...o });
@@ -121,17 +123,17 @@ export function bibliotheque(JXG, tex) {
     };
     return E;
   }
-  const val = v => eq(v) + nb(v), GR = '#7A7E8C', CL = '#C3C8D6';
+  const val = v => eq(v) + nb(v), GR = dark ? '#9AA4BE' : '#7A7E8C', CL = dark ? '#3B4562' : '#C3C8D6';
   const cadre = id => plan(id, [0, 10, 0, 10], { sansAxes: 1 });
   /* polygone rempli (les sous-chemins séparés par NaN font un trou) */
   const aire = (E, calc, o = {}) => { const K = E.b.create('curve', [[], []], { strokeWidth: o.w || 0, strokeOpacity: o.w ? 1 : 0, strokeColor: o.b || o.c || N, fillColor: o.c || B, fillOpacity: o.a ?? .16, highlight: false, fixed: true, layer: o.layer || 2, tabindex: null }); K.updateDataArray = function () { const L = !o.si || o.si() ? calc() : []; this.dataX = L.length ? L.map(p => p ? p[0] : NaN) : [NaN]; this.dataY = L.length ? L.map(p => p ? p[1] : NaN) : [NaN]; }; return K; };
   const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
   const arcs = (x, y, r, a = 0, z = 2 * PI, n = 90) => Array.from({ length: n + 1 }, (_, i) => [x + r * cos(a + (z - a) * i / n), y + r * sin(a + (z - a) * i / n)]);
-  const boule = (E, x, y, o = {}) => E.b.create('point', [x, y], { size: o.r || (petit() ? 4 : 5.5), strokeWidth: o.plein === false ? 1.6 : 0, fillColor: o.plein === false ? '#fff' : o.c || B, fillOpacity: 1, strokeColor: o.c || B, withLabel: false, fixed: true, highlight: false, layer: 8, tabindex: null, visible: o.si || true });
+  const boule = (E, x, y, o = {}) => E.b.create('point', [x, y], { size: o.r || (petit() ? 4 : 5.5), strokeWidth: o.plein === false ? 1.6 : 0, fillColor: o.plein === false ? HALO : o.c || B, fillOpacity: 1, strokeColor: o.c || B, withLabel: false, fixed: true, highlight: false, layer: 8, tabindex: null, visible: o.si || true });
   /* même objet en deux états : actif (bleu) ou au repos */
   const branche = (E, p, q, on) => { E.seg(p, q, { w: 1.2, c: CL, si: () => !on() }); E.seg(p, q, { w: 2.8, c: B, si: on, layer: 6 }); };
   const nom2 = (E, x, y, s, on, o = {}) => { E.nom(x, y, s, { ...o, c: B, si: on }); E.nom(x, y, s, { ...o, c: o.c || N, si: () => !on() }); };
-  const rond = (E, x, y, o = {}) => E.b.create('point', [x, y], { size: 3.4, strokeWidth: 1.8, fillColor: '#fff', fillOpacity: 1, strokeColor: o.c || N, withLabel: false, fixed: true, highlight: false, layer: 9, tabindex: null, visible: o.si || true });
+  const rond = (E, x, y, o = {}) => E.b.create('point', [x, y], { size: 3.4, strokeWidth: 1.8, fillColor: HALO, fillOpacity: 1, strokeColor: o.c || N, withLabel: false, fixed: true, highlight: false, layer: 9, tabindex: null, visible: o.si || true });
   const droite = (E, X, Y, m, g, d, o) => { const n = t => typeof t === 'function' ? t() : t; E.seg([() => X() - n(g), () => Y() - m() * n(g)], [() => X() + n(d), () => Y() + m() * n(d)], o); };
 
   /* lecture fine : cinq décimales (dichotomie) */
@@ -186,15 +188,24 @@ export function monterScene(box, target, mod, { JXG, tex }) {
   raz.addEventListener('click', () => { for (const k of curs) k.r.value = k.c.value; live.hidden = true; box.classList.remove('manipulee'); maj(false); });
 
   maj(!!box.closest('.app'));
-  document.fonts?.ready.then(() => F.E.maj());
+  document.fonts?.ready.then(() => { if (box._fig) F.E.maj(); });
   /* la planche suit la taille de son cadre (section repliée puis ouverte, panneau Studio) */
+  let ro = null;
   if (typeof ResizeObserver === 'function') {
     let w0 = 0, h0 = 0;
-    new ResizeObserver(() => {
+    ro = new ResizeObserver(() => {
       const w = target.clientWidth, h = target.clientHeight;
       if (w && h && (w !== w0 || h !== h0)) { w0 = w; h0 = h; b.resizeContainer(w, h, true, true); F.E.maj(); }
-    }).observe(target);
+    });
+    ro.observe(target);
   }
-  box._fig = { maj: () => F.E.maj(), board: b };
+  const destroy = () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    ro?.disconnect();
+    ro = null;
+    try { JXG.JSXGraph.freeBoard(b); } catch { /* ignore */ }
+    delete box._fig;
+  };
+  box._fig = { maj: () => F.E.maj(), board: b, destroy };
   return box._fig;
 }

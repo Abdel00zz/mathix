@@ -1,6 +1,8 @@
 //! Advanced Rust A4 Print Engine & Interactive Print Studio Modal.
 //! Shared between Student Exercises / Exams (`exo-print`) and Admin Studio (`studio-print`).
 
+use std::collections::HashSet;
+
 use serde_json::Value;
 
 use crate::actions::{data_action, Action};
@@ -13,13 +15,14 @@ use crate::math_html::{
 pub struct PrintStudioState {
     pub open: bool,
     pub mobile_preview: bool,
-    pub source_kind: String, // "exercise" | "exam" | "studio"
-    pub scope: String,       // "current" | "all"
-    pub mode: String,        // "statement" | "hints" | "worksheet"
-    pub columns: u8,         // 1 | 2
-    pub font: String,        // "serif" | "sans"
-    pub font_size_pt: String, // "9.5" | "10.2" | "11.2"
-    pub answer_style: String, // "grid" | "slate" | "seyes"
+    pub source_kind: String,    // "exercise" | "exam" | "studio"
+    pub scope: String,          // "current" | "all"
+    pub exercise_range: String, // ex. "1, 3, 5-7" (vide = tous les exercices)
+    pub mode: String,           // "statement" | "hints" | "worksheet"
+    pub columns: u8,            // 1 | 2
+    pub font: String,           // "serif" | "sans"
+    pub font_size_pt: String,   // "9.5" | "10.2" | "11.2"
+    pub answer_style: String,   // "grid" | "slate" | "seyes"
     pub show_header: bool,
     pub show_student_line: bool,
     pub page_break_per_ex: bool,
@@ -33,6 +36,7 @@ impl Default for PrintStudioState {
             mobile_preview: false,
             source_kind: "exercise".into(),
             scope: "current".into(),
+            exercise_range: String::new(),
             mode: "statement".into(),
             columns: 1,
             font: "serif".into(),
@@ -50,6 +54,9 @@ impl PrintStudioState {
     pub fn apply_option(&mut self, opt: &str, val: &str, checked: Option<bool>) {
         match opt {
             "scope" if matches!(val, "current" | "all") => self.scope = val.to_string(),
+            "exerciseRange" => {
+                self.exercise_range = val.chars().take(160).collect();
+            }
             "mode" if matches!(val, "statement" | "hints" | "worksheet") => {
                 self.mode = val.to_string();
             }
@@ -109,6 +116,139 @@ impl PrintStudioState {
             _ => {}
         }
     }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExerciseRangeParse {
+    pub active: bool,
+    pub selected: Vec<u64>,
+    pub invalid_tokens: Vec<String>,
+    pub missing_nums: Vec<u64>,
+}
+
+const MAX_RANGE_SPAN: u64 = 500;
+
+/// Parse une sélection textuelle d'exercices (ex. `"1, 3, 5-7"`, `"7 - 5 ; 2–3"`).
+/// Une chaîne vide conserve tous les exercices disponibles.
+pub fn parse_exercise_range(raw: &str, available: &[u64]) -> ExerciseRangeParse {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return ExerciseRangeParse {
+            active: false,
+            selected: available.to_vec(),
+            invalid_tokens: Vec::new(),
+            missing_nums: Vec::new(),
+        };
+    }
+
+    // Normalise les tirets (en-dash, em-dash) et supprime les espaces autour d'un tiret.
+    let mut normalized = String::with_capacity(trimmed.len());
+    let chars: Vec<char> = trimmed.chars().collect();
+    let mut i = 0usize;
+    while i < chars.len() {
+        let ch = chars[i];
+        if matches!(ch, '-' | '–' | '—') {
+            while normalized.ends_with(char::is_whitespace) {
+                normalized.pop();
+            }
+            normalized.push('-');
+            i += 1;
+            while i < chars.len() && chars[i].is_whitespace() {
+                i += 1;
+            }
+        } else {
+            normalized.push(ch);
+            i += 1;
+        }
+    }
+
+    let mut requested: HashSet<u64> = HashSet::new();
+    let mut invalid_tokens: Vec<String> = Vec::new();
+
+    for tok in normalized
+        .split(|c: char| c == ',' || c == ';' || c == '،' || c.is_whitespace())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        if let Some((a_s, b_s)) = tok.split_once('-') {
+            if b_s.contains('-') {
+                invalid_tokens.push(tok.to_string());
+                continue;
+            }
+            match (a_s.parse::<u64>(), b_s.parse::<u64>()) {
+                (Ok(a), Ok(b)) if a >= 1 && b >= 1 => {
+                    let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+                    if hi - lo > MAX_RANGE_SPAN {
+                        invalid_tokens.push(tok.to_string());
+                    } else {
+                        for k in lo..=hi {
+                            requested.insert(k);
+                        }
+                    }
+                }
+                _ => invalid_tokens.push(tok.to_string()),
+            }
+        } else {
+            match tok.parse::<u64>() {
+                Ok(n) if n >= 1 => {
+                    requested.insert(n);
+                }
+                _ => invalid_tokens.push(tok.to_string()),
+            }
+        }
+    }
+
+    let (selected, mut missing_nums) = if !available.is_empty() {
+        let avail_set: HashSet<u64> = available.iter().copied().collect();
+        let sel: Vec<u64> = available
+            .iter()
+            .copied()
+            .filter(|n| requested.contains(n))
+            .collect();
+        let miss: Vec<u64> = requested
+            .into_iter()
+            .filter(|n| !avail_set.contains(n))
+            .collect();
+        (sel, miss)
+    } else {
+        let mut sel: Vec<u64> = requested.into_iter().collect();
+        sel.sort_unstable();
+        (sel, Vec::new())
+    };
+    missing_nums.sort_unstable();
+
+    ExerciseRangeParse {
+        active: true,
+        selected,
+        invalid_tokens,
+        missing_nums,
+    }
+}
+
+fn filter_print_entries<'a>(
+    ctx: &'a PrintContext,
+    st: &PrintStudioState,
+) -> (Vec<&'a PrintExerciseEntry>, ExerciseRangeParse) {
+    let available: Vec<u64> = ctx.entries.iter().map(|e| e.num).collect();
+    if st.scope != "all" || ctx.entries.len() <= 1 || st.exercise_range.trim().is_empty() {
+        return (
+            ctx.entries.iter().collect(),
+            ExerciseRangeParse {
+                active: false,
+                selected: available,
+                invalid_tokens: Vec::new(),
+                missing_nums: Vec::new(),
+            },
+        );
+    }
+    let parsed = parse_exercise_range(&st.exercise_range, &available);
+    let sel_set: HashSet<u64> = parsed.selected.iter().copied().collect();
+    let entries: Vec<&'a PrintExerciseEntry> = ctx
+        .entries
+        .iter()
+        .filter(|e| sel_set.contains(&e.num))
+        .collect();
+    (entries, parsed)
 }
 
 #[derive(Clone, Debug)]
@@ -454,6 +594,7 @@ fn render_print_exercise_block(
 
 /// Renders the clean A4 `.print-surface` DOM used both inside the live preview and in `#prof-studio-print-job`.
 pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String {
+    let (visible_entries, _range) = filter_print_entries(ctx, st);
     let font_family = if st.font == "sans" {
         r#""Plus Jakarta Sans", system-ui, -apple-system, sans-serif"#
     } else {
@@ -476,10 +617,9 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
         } else {
             ""
         };
-        // Durée, coefficient… et total du barème quand il est imprimé.
+        // Durée, coefficient… et total du barème calculé sur les exercices retenus.
         let mut details: Vec<String> = ctx.details.clone();
-        let total: f64 = ctx
-            .entries
+        let total: f64 = visible_entries
             .iter()
             .filter_map(|e| e.doc.as_ref().and_then(|d| d["points"].as_f64()))
             .sum();
@@ -525,8 +665,8 @@ pub fn render_print_surface(ctx: &PrintContext, st: &PrintStudioState) -> String
     };
 
     let mut ex_blocks = String::new();
-    let count = ctx.entries.len();
-    for (i, entry) in ctx.entries.iter().enumerate() {
+    let count = visible_entries.len();
+    for (i, entry) in visible_entries.iter().enumerate() {
         let use_pb = st.page_break_per_ex && count > 1 && i + 1 < count;
         ex_blocks.push_str(&render_print_exercise_block(
             entry,
@@ -591,7 +731,9 @@ fn seg_btn(opt: &str, val: &str, label: &str, active: bool) -> String {
 
 pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> String {
     let preview_surface = render_print_surface(ctx, st);
-    let count = ctx.entries.len();
+    let (visible_entries, range_info) = filter_print_entries(ctx, st);
+    let total_count = ctx.entries.len();
+    let count = visible_entries.len();
     let mode_lbl = match st.mode.as_str() {
         "hints" => "Avec indices",
         "worksheet" => "Feuille de rédaction",
@@ -609,11 +751,55 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
     };
 
     let scope_sec = if ctx.can_scope_all {
+        let range_fld = if st.scope == "all" && total_count > 1 {
+            let has_err = range_info.active && (!range_info.invalid_tokens.is_empty() || count == 0);
+            let hint_cls = if has_err {
+                "st-pr-range-hint is-err"
+            } else if range_info.active {
+                "st-pr-range-hint is-ok"
+            } else {
+                "st-pr-range-hint"
+            };
+            let hint_txt = if !range_info.active {
+                format!("Laisser vide pour les {total_count} exercices · ex. 1, 3, 5-7")
+            } else if !range_info.invalid_tokens.is_empty() {
+                let sample = range_info.invalid_tokens.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
+                format!("Format invalide ({sample}) · ex. 1, 3, 5-7")
+            } else if count == 0 {
+                let min_n = ctx.entries.iter().map(|e| e.num).min().unwrap_or(1);
+                let max_n = ctx.entries.iter().map(|e| e.num).max().unwrap_or(total_count as u64);
+                format!("Aucun exercice trouvé (disponibles : {min_n}–{max_n})")
+            } else if !range_info.missing_nums.is_empty() {
+                let miss = range_info.missing_nums.iter().take(4).map(|n| n.to_string()).collect::<Vec<_>>().join(", ");
+                format!(
+                    "{count} sélectionné{} · ignoré(s) : {miss}",
+                    if count > 1 { "s" } else { "" }
+                )
+            } else {
+                format!(
+                    "{count} exercice{} sélectionné{} sur {total_count}",
+                    if count > 1 { "s" } else { "" },
+                    if count > 1 { "s" } else { "" },
+                )
+            };
+            format!(
+                r##"<div class="st-pr-fld st-pr-range-fld">
+                  <label for="st-pr-range-inp">Exercices à imprimer</label>
+                  <input id="st-pr-range-inp" type="text" class="st-pr-range-inp" {act_opt} data-opt="exerciseRange" value="{val}" placeholder="ex. 1, 3, 5-7" autocomplete="off" spellcheck="false" aria-invalid="{inv}" />
+                  <p class="{hint_cls}">{hint_e}</p>
+                </div>"##,
+                val = esc_attr(&st.exercise_range),
+                inv = if has_err { "true" } else { "false" },
+                hint_e = esc(&hint_txt),
+            )
+        } else {
+            String::new()
+        };
         format!(
             r##"<div class="st-pr-fld">
               <label>Portée</label>
               <div class="st-seg">{b_cur}{b_all}</div>
-            </div>"##,
+            </div>{range_fld}"##,
             b_cur = seg_btn("scope", "current", "Cet exercice", st.scope == "current"),
             b_all = seg_btn("scope", "all", &esc(&ctx.scope_all_label), st.scope == "all"),
         )
@@ -640,6 +826,19 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
     } else {
         String::new()
     };
+
+    let sum_text = if range_info.active {
+        format!(
+            "{count} sur {total_count} exercice{} · {mode_lbl}",
+            if total_count > 1 { "s" } else { "" }
+        )
+    } else {
+        format!(
+            "{count} exercice{} · {mode_lbl}",
+            if count > 1 { "s" } else { "" }
+        )
+    };
+    let confirm_disabled = if range_info.active && count == 0 { " disabled" } else { "" };
 
     let pv_caption = if ctx.missing_count > 0 && st.scope == "all" {
         format!("Chargement de {} exercice(s)…", ctx.missing_count)
@@ -723,10 +922,10 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
           </div>
 
           <footer class="st-print-modal__foot">
-            <span class="st-print-modal__sum">{count} exercice{pl} · {mode_lbl}</span>
+            <span class="st-print-modal__sum">{sum_text}</span>
             <div class="st-print-modal__foot-right">
               <button type="button" class="btn" {act_close}>Annuler</button>
-              <button type="button" class="btn primary" {act_confirm}>{ico_print} Imprimer ou PDF</button>
+              <button type="button" class="btn primary" {act_confirm}{confirm_disabled}>{ico_print} Imprimer ou PDF</button>
             </div>
           </footer>
         </div>"##,
@@ -755,7 +954,6 @@ pub fn render_print_modal_html(ctx: &PrintContext, st: &PrintStudioState) -> Str
         fs_l = seg_btn("fontSize", "11.2", "Confort", st.font_size_pt == "11.2"),
         t_hd = toggle("showHeader", "En-tête", "Titre, classe et mentions de l’épreuve", st.show_header),
         t_st = toggle("showStudentLine", "Nom et date", "Ligne à remplir par l’élève", st.show_student_line),
-        pl = if count > 1 { "s" } else { "" },
         ico_x = icon("xmark", 18, ""),
         ico_print = icon("print", 16, ""),
     )
@@ -877,5 +1075,41 @@ mod tests {
         assert!(job.contains(r#"counter(page) " / " counter(pages)"#));
         assert!(job.contains("Mathix · 2e Bac Sc. Math — Limites et continuité"));
         assert_eq!(css_string(r#"a"b\c"#), r#"a\"b\\c"#);
+    }
+
+    #[test]
+    fn parses_and_filters_exercise_ranges_cleanly() {
+        let avail = vec![1, 2, 3, 4, 5, 6, 7];
+        let empty = parse_exercise_range("  ", &avail);
+        assert!(!empty.active);
+        assert_eq!(empty.selected, avail);
+
+        let parsed = parse_exercise_range("1, 3, 7 - 5 ; 2–3", &avail);
+        assert!(parsed.active);
+        assert_eq!(parsed.selected, vec![1, 2, 3, 5, 6, 7]);
+        assert!(parsed.invalid_tokens.is_empty());
+
+        let bad = parse_exercise_range("1, foo, 9", &avail);
+        assert_eq!(bad.selected, vec![1]);
+        assert_eq!(bad.invalid_tokens, vec!["foo".to_string()]);
+        assert_eq!(bad.missing_nums, vec![9]);
+
+        let mut ctx = sample_context();
+        ctx.entries.push(PrintExerciseEntry {
+            num: 5,
+            title: Some("Suites".into()),
+            path: "data/c/ch/ex5.json".into(),
+            doc: Some(json!({ "id": "ex5", "number": 5, "points": 6, "questions": [] })),
+        });
+        let mut st = PrintStudioState::default();
+        st.apply_option("scope", "all", None);
+        st.apply_option("exerciseRange", "5", None);
+        let html = render_print_surface(&ctx, &st);
+        assert!(html.contains(r#"<span class="print-badge-num">05</span>"#));
+        assert!(!html.contains(r#"<span class="print-badge-num">03</span>"#));
+        assert!(html.contains("Barème : 6 pts"));
+        let modal = render_print_modal_html(&ctx, &st);
+        assert!(modal.contains(r#"data-opt="exerciseRange""#));
+        assert!(modal.contains("1 sur 2 exercices"));
     }
 }

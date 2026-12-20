@@ -15,18 +15,35 @@ import {
 import {
   handlePwaButton,
   initOfflineKit,
+  outboxClear,
   outboxLoad,
   outboxSave,
   renderPwaBox,
   safeLocalSet,
   setInstallPrompt,
+  studioDraftClear,
+  studioDraftLoad,
+  studioDraftSave,
 } from './offline.js';
+import {
+  createOpId,
+  dedupeEvents,
+  recoverOutboxEntry,
+  restoreFailedBatch,
+} from './outbox-logic.js';
 import { holdUpdate, initAppUpdate, settleAnimations } from './app-update.js';
 import { initPwaDisplay, setDeferredInstallPrompt, syncSystemBarTheme } from './pwa-display.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
 import { afterLoaderHold, flushHeldLoaders, mountLoaders, releaseLoader, runScene } from './stage.js';
 import { fitMedia } from './media-fit.js';
 import { mountExpress, syncExpress, showExpressSection } from './express/runtime.js';
+import { evaluateStepBatch } from './dashboard-progress.js';
+import {
+  computeFormulaFitRatio,
+  formatPointsFr,
+  parseExerciseRange,
+  parsePointsLabel,
+} from './print-range.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -499,42 +516,65 @@ function queueCloudFromStorage(key, rawValue) {
   } catch {}
 }
 
-// File d'envoi persistante : la file mémoire (pendingNamespaces/pendingEvents) est recopiée dans
-// IndexedDB pour survivre à une fermeture d'onglet hors ligne ; rechargée au démarrage.
+// File d'envoi persistante : la file mémoire (pendingNamespaces/pendingEvents) ET le lot en
+// cours (`inFlight`) sont recopiés dans IndexedDB avec `ownerId` et `opId` pour survivre à une
+// fermeture d'onglet hors ligne et éviter toute fuite entre comptes sur tablette partagée.
 const OUTBOX_SCOPE = IS_ADMIN ? 'admin' : 'student';
 let outboxTimerId = null;
-function persistOutbox() {
+let activeInFlightBatch = null;
+let pushFailureCount = 0;
+
+function getOutboxOwnerId() {
+  return IS_ADMIN ? 'admin' : String(getEffectiveStudentId() || '');
+}
+
+function persistOutbox({ immediate = false } = {}) {
   if (location.protocol === 'file:') return;
-  if (outboxTimerId) clearTimeout(outboxTimerId);
-  outboxTimerId = setTimeout(() => {
+  if (outboxTimerId) {
+    clearTimeout(outboxTimerId);
     outboxTimerId = null;
+  }
+  const write = () => {
     const namespaces = Object.fromEntries(pendingNamespaces.entries());
     const events = pendingEvents.slice(0, 20);
-    const studentId = IS_ADMIN ? '' : getEffectiveStudentId();
+    const ownerId = getOutboxOwnerId();
+    const studentId = IS_ADMIN ? '' : ownerId;
     const anonymous = !IS_ADMIN && !studentToken && !getActiveGoogleUid() && /^st-[0-9a-f]{16}$/.test(studentId);
     outboxSave(OUTBOX_SCOPE, {
+      ownerId,
+      opId: activeInFlightBatch?.opId || '',
       namespaces,
       events,
+      inFlight: activeInFlightBatch,
       anonymous,
       body: anonymous ? { scope: 'student', studentId, sincePub: 0, namespaces, events } : null,
     }).catch(() => {});
-  }, 150);
+  };
+  if (immediate) write();
+  else outboxTimerId = setTimeout(write, 150);
 }
 
 async function restoreOutbox() {
   if (location.protocol === 'file:') return;
   const saved = await outboxLoad(OUTBOX_SCOPE).catch(() => null);
   if (!saved) return;
-  for (const [k, v] of Object.entries(saved.namespaces || {})) {
+  const ownerId = getOutboxOwnerId();
+  const recovered = recoverOutboxEntry(saved, ownerId);
+  if (!recovered.allowed && recovered.isolated) {
+    // Tablette partagée : on refuse de rejouer la file d'un autre compte.
+    await outboxClear(OUTBOX_SCOPE).catch(() => {});
+    return;
+  }
+  for (const [k, v] of Object.entries(recovered.namespaces || {})) {
     if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
   }
-  for (const ev of saved.events || []) {
-    const evKey = `${ev.at}:${ev.type}:${ev.message}`;
-    if (!sentEventKeys.has(evKey) && pendingEvents.length < 20) {
-      sentEventKeys.add(evKey);
-      pendingEvents.push(ev);
-    }
+  const mergedEv = dedupeEvents(pendingEvents, recovered.events || [], 20);
+  pendingEvents.length = 0;
+  pendingEvents.push(...mergedEv);
+  for (const ev of pendingEvents) {
+    sentEventKeys.add(`${ev.at}:${ev.type}:${ev.message}`);
   }
+  if (recovered.recoveredInFlight) persistOutbox({ immediate: true });
   if (pendingNamespaces.size || pendingEvents.length) scheduleCloudPush(1200);
 }
 
@@ -542,6 +582,7 @@ async function restoreOutbox() {
 function resumeBlockedPush() {
   if (!authBlockedPush) return;
   authBlockedPush = false;
+  pushFailureCount = 0;
   if (pendingNamespaces.size || pendingEvents.length) scheduleCloudPush(600);
 }
 
@@ -567,13 +608,17 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
   const events = pendingEvents.splice(0, 20);
   pendingNamespaces.clear();
 
+  const opId = createOpId();
   const effStudentId = getEffectiveStudentId();
   const body = IS_ADMIN
-    ? { scope: 'admin', namespaces, events }
-    : { scope: 'student', studentId: effStudentId, sincePub: lastSyncRev, namespaces, events };
+    ? { scope: 'admin', opId, namespaces, events }
+    : { scope: 'student', opId, studentId: effStudentId, sincePub: lastSyncRev, namespaces, events };
   const serialized = JSON.stringify(body);
   // Chrome/Edge rejettent silencieusement `keepalive: true` au-delà de 64 Ko
   const safeKeepalive = Boolean(keepalive && serialized.length < 58000);
+
+  activeInFlightBatch = { opId, ownerId: getOutboxOwnerId(), namespaces, events, startedAt: Date.now() };
+  persistOutbox({ immediate: true });
 
   pushInFlight = true;
   settlePush?.();
@@ -590,20 +635,16 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     });
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
-        // Session expirée : les écritures restent en file (et dans l'outbox persistante)
-        // et repartent dès la reconnexion de l'élève.
-        for (const [k, v] of Object.entries(namespaces)) {
-          if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
-        }
-        for (const ev of events) {
-          if (pendingEvents.length < 20) pendingEvents.push(ev);
-        }
+        restoreFailedBatch(pendingNamespaces, pendingEvents, namespaces, events);
+        activeInFlightBatch = null;
         authBlockedPush = true;
-        persistOutbox();
+        persistOutbox({ immediate: true });
         if (IS_ADMIN) {
           adminToken = null;
           adminTokenExpiresAt = 0;
           send({ op: 'auth-result', ok: false, error: 'Session expirée. Reconnectez-vous.' });
+        } else if (notifyError) {
+          showToast('Session expirée : reconnectez-vous pour synchroniser vos progrès.', 'warn');
         }
         return false;
       }
@@ -611,10 +652,12 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
       throw new Error(errData?.error || `HTTP ${res.status}`);
     }
     const data = await res.json();
+    pushFailureCount = 0;
+    activeInFlightBatch = null;
     for (const [k, v] of Object.entries(namespaces)) ackedNamespaces.set(k, JSON.stringify(v));
     if (typeof data.rev === 'number') lastSyncRev = Math.max(lastSyncRev, data.rev);
     if (typeof data.stRev === 'number') lastStRev = Math.max(lastStRev, data.stRev);
-    persistOutbox();
+    persistOutbox({ immediate: true });
     if (!IS_ADMIN && (data.overrides || data.config || data.student)) {
       send({
         op: 'cloud-sync-apply',
@@ -637,16 +680,17 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     }
     return true;
   } catch (err) {
-    // Re-queue for automatic retry on next online/sync cycle
-    for (const [k, v] of Object.entries(namespaces)) {
-      if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
-    }
-    for (const ev of events) {
-      if (pendingEvents.length < 20) pendingEvents.push(ev);
-    }
-    persistOutbox();
-    if (notifyError) {
-      showToast(`Synchronisation Cloud échouée : ${err?.message || 'vérifiez la connexion'}`, 'err');
+    pushFailureCount += 1;
+    restoreFailedBatch(pendingNamespaces, pendingEvents, namespaces, events);
+    activeInFlightBatch = null;
+    persistOutbox({ immediate: true });
+    if (notifyError || pushFailureCount === 3) {
+      showToast(
+        pushFailureCount >= 3
+          ? 'Synchronisation retardée : vos modifications restent sauvegardées sur cet appareil.'
+          : `Synchronisation Cloud échouée : ${err?.message || 'vérifiez la connexion'}`,
+        pushFailureCount >= 3 ? 'warn' : 'err',
+      );
     }
     return false;
   } finally {
@@ -1388,33 +1432,78 @@ function mountLoginStage(root = document) {
   loginStage.stop = stop;
 }
 
-// Étapes de chapitre : quand l'état d'une étape a progressé depuis la dernière visite
-// (Démarrer → Reprendre → Refaire…), son bouton joue une seule fois une entrée douce.
+// Étapes de chapitre : l'effet de progression ne se déclenche QUE lorsqu'un
+// avancement réel (passage d'état ou hausse de score/compteur) est constaté,
+// jamais au premier affichage, ni au changement de langue ou d'état inchangé.
 const STEP_SEEN_KEY = 'mx:step-seen';
-const STEP_RANK = { '': 0, p: 1, d: 2 };
+const pendingStepAdvanceKeys = new Set();
+
+function triggerStepAdvancement(li, btn) {
+  if (!li || !btn || li.classList.contains('is-advanced')) return;
+  li.classList.add('is-advanced');
+  const clear = () => {
+    li.classList.remove('is-advanced');
+  };
+  li.addEventListener('animationend', (ev) => {
+    if (ev.target === li || ev.target === btn) clear();
+  }, { once: true });
+  setTimeout(clear, 900);
+}
+
+function flushPendingStepAdvancement(chapterEl) {
+  if (!chapterEl || !pendingStepAdvanceKeys.size) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    pendingStepAdvanceKeys.clear();
+    return;
+  }
+  const btns = chapterEl.querySelectorAll('.stp[data-kind] > .stp-btn[href]');
+  for (const btn of btns) {
+    const key = btn.getAttribute('href');
+    if (!key || !pendingStepAdvanceKeys.has(key)) continue;
+    pendingStepAdvanceKeys.delete(key);
+    const li = btn.parentElement;
+    setTimeout(() => {
+      if (chapterEl.classList.contains('open')) triggerStepAdvancement(li, btn);
+    }, 150);
+  }
+}
+
 function markStepProgress(root = document) {
   const steps = root.querySelectorAll('.stp[data-kind] > .stp-btn[href]');
   if (!steps.length) return;
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(STEP_SEEN_KEY) || '{}') || {}; } catch { seen = {}; }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const byKey = new Map();
+  const entries = [];
   for (const btn of steps) {
     const li = btn.parentElement;
     const key = btn.getAttribute('href');
-    const now = `${li.dataset.state || ''}|${btn.textContent.trim()}|${li.querySelector('small')?.textContent.trim() || ''}`;
-    const prev = seen[key];
-    seen[key] = now;
-    if (reduce || prev === undefined || prev === now) continue;
-    const advanced = (STEP_RANK[li.dataset.state || ''] ?? 0) >= (STEP_RANK[prev.split('|')[0]] ?? 0);
-    if (!advanced) continue;
-    li.classList.add('is-advanced');
-    li.addEventListener('animationend', (ev) => {
-      if (ev.target === btn) li.classList.remove('is-advanced');
+    if (!li || !key) continue;
+    byKey.set(key, { li, btn });
+    entries.push({
+      key,
+      state: li.dataset.state || '',
+      subtitle: li.querySelector('small')?.textContent?.trim() || '',
     });
   }
-  const keys = Object.keys(seen);
-  if (keys.length > 400) for (const k of keys.slice(0, keys.length - 400)) delete seen[k];
-  try { localStorage.setItem(STEP_SEEN_KEY, JSON.stringify(seen)); } catch { /* quota */ }
+
+  const { advancedKeys, nextSeen } = evaluateStepBatch(seen, entries, 400);
+  if (!reduce && advancedKeys.length) {
+    for (const key of advancedKeys) {
+      const target = byKey.get(key);
+      if (!target) continue;
+      const ch = target.li.closest('.ch');
+      if (!ch || ch.classList.contains('open')) {
+        pendingStepAdvanceKeys.delete(key);
+        triggerStepAdvancement(target.li, target.btn);
+      } else {
+        pendingStepAdvanceKeys.add(key);
+      }
+    }
+  }
+  try { localStorage.setItem(STEP_SEEN_KEY, JSON.stringify(nextSeen)); } catch { /* quota */ }
 }
 
 // Tableau de bord : la trame de points s'éclaire autour du pointeur (souris seulement).
@@ -2383,6 +2472,7 @@ function deferZoneMath(zones) {
 // Fiche « Révision express » : KaTeX avec les macros de l'app, événements vers le moteur.
 const EXPRESS_HOST = {
   send: (payload) => send(payload),
+  profileId: () => activeStudentUid || getActiveGoogleUid() || '',
   tex(tex, display = false) {
     if (typeof window.katex === 'undefined') return null;
     try {
@@ -2772,6 +2862,179 @@ function hydrateBlanks(root) {
    identique à l'impression), elle est réduite à l'écran par une transformation,
    et les sauts de page estimés sont tracés avec le nombre de pages. */
 const MM_PER_PAGE_H = 297;
+let printRangeValue = '';
+let printRangeDocKey = '';
+
+function extractExerciseNum(article, idx) {
+  if (article.dataset.exNum) {
+    const cached = Number.parseInt(article.dataset.exNum, 10);
+    if (Number.isInteger(cached) && cached > 0) return cached;
+  }
+  const raw = article.querySelector('.print-badge-num')?.textContent?.trim() || '';
+  const parsed = Number.parseInt(raw, 10);
+  const num = Number.isInteger(parsed) && parsed > 0 ? parsed : idx + 1;
+  article.dataset.exNum = String(num);
+  return num;
+}
+
+function updatePrintedBareme(surface, visibleArticles) {
+  const yearEl = surface?.querySelector('.print-year-label');
+  if (!yearEl) return;
+  if (!yearEl.dataset.origBaremeHtml) {
+    yearEl.dataset.origBaremeHtml = yearEl.innerHTML;
+  }
+  const orig = yearEl.dataset.origBaremeHtml;
+  if (!/Barème\s*:/i.test(orig)) return;
+  let total = 0;
+  for (const art of visibleArticles) {
+    const ptsText = art.querySelector('.print-exercise-pts')?.textContent || '';
+    total += parsePointsLabel(ptsText);
+  }
+  if (total > 0) {
+    yearEl.innerHTML = orig.replace(/Barème\s*:\s*[^<·]+/i, `Barème : ${formatPointsFr(total)}`);
+  } else {
+    yearEl.innerHTML = orig
+      .replace(/<span class="print-dot">·<\/span>\s*Barème\s*:\s*[^<]+/i, '')
+      .replace(/Barème\s*:\s*[^<·]+(<span class="print-dot">·<\/span>)?/i, '');
+  }
+}
+
+function applyPrintRangeFilter(root, rawRange, { isModal = false, removeHidden = false } = {}) {
+  const surface = root?.querySelector('.print-surface');
+  if (!surface) return null;
+  const articles = Array.from(surface.querySelectorAll('.print-exercises > article.print-exercise'));
+  if (!articles.length) return null;
+
+  const availableNums = articles.map((art, idx) => {
+    if (art.dataset.origPageBreak === undefined) {
+      art.dataset.origPageBreak = art.getAttribute('data-page-break') || '0';
+    }
+    return extractExerciseNum(art, idx);
+  });
+
+  const parsed = parseExerciseRange(rawRange, availableNums);
+  const visible = [];
+
+  for (let i = 0; i < articles.length; i += 1) {
+    const art = articles[i];
+    const num = availableNums[i];
+    const keep = !parsed.active || parsed.selectedSet.has(num);
+    if (removeHidden && !keep) {
+      art.remove();
+    } else {
+      art.hidden = !keep;
+      if (keep) visible.push(art);
+    }
+  }
+
+  const wantsPageBreak = articles.some((a) => a.dataset.origPageBreak === '1');
+  for (let i = 0; i < visible.length; i += 1) {
+    visible[i].setAttribute('data-page-break', wantsPageBreak && i + 1 < visible.length ? '1' : '0');
+    visible[i].classList.toggle('is-first-visible', i === 0);
+  }
+
+  updatePrintedBareme(surface, visible);
+
+  const footerP = surface.querySelector('.print-sheet-footer p:last-child');
+  if (footerP) {
+    const n = visible.length;
+    footerP.textContent = `Page 1 · ${n} exercice${n > 1 ? 's' : ''}`;
+  }
+
+  if (isModal) {
+    const sumEl = root.querySelector('.st-print-modal__sum');
+    if (sumEl) {
+      if (!sumEl.dataset.origSum) sumEl.dataset.origSum = sumEl.textContent || '';
+      const parts = sumEl.dataset.origSum.split('·');
+      const modePart = parts.length > 1 ? ` · ${parts.slice(1).join('·').trim()}` : '';
+      const totalN = articles.length;
+      const shownN = visible.length;
+      if (parsed.active) {
+        sumEl.textContent = `${shownN} sur ${totalN} exercice${totalN > 1 ? 's' : ''}${modePart}`;
+      } else {
+        sumEl.textContent = sumEl.dataset.origSum;
+      }
+    }
+
+    const confirmBtn = root.querySelector('[data-action="print-confirm"]');
+    if (confirmBtn instanceof HTMLButtonElement) {
+      confirmBtn.disabled = parsed.active && visible.length === 0;
+    }
+
+    const inp = root.querySelector('[data-print-range-input]');
+    const hint = root.querySelector('[data-print-range-hint]');
+    if (inp instanceof HTMLInputElement && hint) {
+      const hasErr = parsed.active && (parsed.invalidTokens.length > 0 || visible.length === 0);
+      inp.setAttribute('aria-invalid', hasErr ? 'true' : 'false');
+      hint.classList.toggle('is-err', hasErr);
+      hint.classList.toggle('is-ok', parsed.active && !hasErr);
+      if (!parsed.active) {
+        hint.textContent = `Laisser vide pour les ${articles.length} exercices · ex. 1, 3, 5-7`;
+      } else if (parsed.invalidTokens.length > 0) {
+        hint.textContent = `Format invalide (${parsed.invalidTokens.slice(0, 3).join(', ')}) · ex. 1, 3, 5-7`;
+      } else if (visible.length === 0) {
+        const minN = Math.min(...availableNums);
+        const maxN = Math.max(...availableNums);
+        hint.textContent = `Aucun exercice trouvé (disponibles : ${minN}–${maxN})`;
+      } else if (parsed.missingNums.length > 0) {
+        hint.textContent = `${visible.length} sélectionné${visible.length > 1 ? 's' : ''} · ignoré(s) : ${parsed.missingNums.slice(0, 4).join(', ')}`;
+      } else {
+        hint.textContent = `${visible.length} exercice${visible.length > 1 ? 's' : ''} sélectionné${visible.length > 1 ? 's' : ''} sur ${articles.length}`;
+      }
+    }
+  }
+
+  return parsed;
+}
+
+function enhancePrintDialog(dlg) {
+  if (!dlg || dlg.id !== 'print-dlg') return;
+  const subKey = dlg.querySelector('.st-print-modal__sub')?.textContent?.trim() || '';
+  if (subKey && subKey !== printRangeDocKey) {
+    printRangeDocKey = subKey;
+    printRangeValue = '';
+  }
+
+  // If the Rust WASM engine already renders a native range input, do not duplicate it.
+  if (dlg.querySelector('input[data-opt="exerciseRange"]')) return;
+
+  const scopeAllBtn = dlg.querySelector('button[data-opt="scope"][data-val="all"]');
+  const isScopeAll = scopeAllBtn?.getAttribute('aria-pressed') === 'true';
+  const articles = dlg.querySelectorAll('.print-exercises > article.print-exercise');
+  if (!isScopeAll || articles.length <= 1) return;
+
+  const scopeFld = scopeAllBtn?.closest('.st-pr-fld');
+  if (!scopeFld) return;
+
+  let rangeFld = dlg.querySelector('.st-pr-range-fld');
+  if (!rangeFld) {
+    rangeFld = document.createElement('div');
+    rangeFld.className = 'st-pr-fld st-pr-range-fld';
+    rangeFld.innerHTML = `
+      <label for="st-pr-range-inp">Exercices à imprimer</label>
+      <input id="st-pr-range-inp" type="text" class="st-pr-range-inp" data-print-range-input autocomplete="off" spellcheck="false" placeholder="ex. 1, 3, 5-7" />
+      <p class="st-pr-range-hint" data-print-range-hint></p>
+    `;
+    scopeFld.insertAdjacentElement('afterend', rangeFld);
+  }
+
+  const inp = rangeFld.querySelector('[data-print-range-input]');
+  if (inp instanceof HTMLInputElement) {
+    inp.value = printRangeValue;
+    if (!inp.dataset.rangeBound) {
+      inp.dataset.rangeBound = '1';
+      inp.addEventListener('input', () => {
+        printRangeValue = inp.value;
+        applyPrintRangeFilter(dlg, printRangeValue, { isModal: true });
+        fitDisplayMath(dlg);
+        layoutPrintPreview(dlg);
+      });
+    }
+  }
+
+  applyPrintRangeFilter(dlg, printRangeValue, { isModal: true });
+}
+
 function layoutPrintPreview(dlg) {
   const vp = dlg.querySelector('.st-pv-viewport');
   const holder = dlg.querySelector('.st-pv-holder');
@@ -2786,6 +3049,7 @@ function layoutPrintPreview(dlg) {
     frame = 0;
     const pageW = page.offsetWidth;
     if (!pageW) return;
+    fitDisplayMath(surface);
     const pxPerMm = pageW / 210;
     const usable = (MM_PER_PAGE_H - mt - mb) * pxPerMm;
     const doc = surface.querySelector('.print-document') || surface;
@@ -2853,7 +3117,13 @@ function fitDisplayMath(root) {
       node.classList.remove('math-display-fitted');
       node.style.removeProperty('--fit-ratio');
     }
-    maths.push({ node, blk, katexEl, ratio: 0 });
+    if (node.classList.contains('is-math-overflow')) {
+      node.classList.remove('is-math-overflow');
+    }
+    const printSurface = node.closest('.print-surface, #prof-studio-print-job');
+    const isPrint = !!printSurface;
+    const columns = Number.parseInt(printSurface?.getAttribute('data-columns') || '1', 10) || 1;
+    maths.push({ node, blk, katexEl, isPrint, columns, ratio: 1, fitted: false, overflows: false });
   }
   // Tableaux \begin{array} : comme un \resizebox, un tableau plus large que sa
   // colonne est réduit proportionnellement (corps, marges et formules sont en em),
@@ -2868,12 +3138,21 @@ function fitDisplayMath(root) {
     if (frame.style.fontSize) frame.style.removeProperty('font-size');
     tables.push({ scroll, frame, size: '', edge: null });
   }
-  // Mesures (lecture seule).
+  // Mesures (lecture seule — en pixels de mise en page non déformés par transform: scale).
   for (const m of maths) {
-    const parentW = m.node.parentElement?.clientWidth || m.blk.clientWidth;
-    const avail = Math.min(m.blk.clientWidth, parentW) - 6;
-    const needed = m.katexEl.scrollWidth;
-    if (avail > 60 && needed > avail) m.ratio = Math.max(0.58, avail / needed);
+    const blkW = m.blk.clientWidth;
+    const parentW = m.node.parentElement?.clientWidth || blkW;
+    const avail = blkW > 0 && parentW > 0 ? Math.min(blkW, parentW) : (blkW || parentW);
+    const needed = Math.max(m.katexEl.scrollWidth, m.katexEl.offsetWidth);
+    const fit = computeFormulaFitRatio({
+      availWidth: avail,
+      naturalWidth: needed,
+      isPrint: m.isPrint,
+      columns: m.columns,
+    });
+    m.ratio = fit.ratio;
+    m.fitted = fit.fitted;
+    m.overflows = fit.overflows;
   }
   for (const t of tables) {
     const cs = getComputedStyle(t.scroll);
@@ -2892,13 +3171,27 @@ function fitDisplayMath(root) {
   }
   // Écritures.
   for (const m of maths) {
-    if (!m.ratio) continue;
-    m.node.style.setProperty('--fit-ratio', m.ratio.toFixed(3));
-    m.node.classList.add('math-display-fitted');
+    if (m.fitted) {
+      m.node.style.setProperty('--fit-ratio', m.ratio.toFixed(3));
+      m.node.classList.add('math-display-fitted');
+    }
+    if (m.overflows) {
+      m.node.classList.add('is-math-overflow');
+    }
   }
   for (const t of tables) if (t.size) t.frame.style.fontSize = t.size;
   for (const t of tables) applyEdge(t.scroll, t.edge);
   for (const zone of deferred) zone.dataset.fitPending = '1';
+}
+
+if (typeof window !== 'undefined' && !window.__mxBeforePrintBound) {
+  window.__mxBeforePrintBound = true;
+  window.addEventListener('beforeprint', () => {
+    const app = document.getElementById('app');
+    if (app && document.body.dataset.studioPrinting !== '1') {
+      fitDisplayMath(app);
+    }
+  });
 }
 
 document.addEventListener('contentvisibilityautostatechange', (ev) => {
@@ -3984,7 +4277,12 @@ function runEffects(effects) {
       }
       case 'set-class': {
         const el = document.querySelector(e.selector);
-        if (el) el.classList.toggle(e.class, !!e.on);
+        if (el) {
+          el.classList.toggle(e.class, !!e.on);
+          if (e.class === 'open' && e.on && el.classList.contains('ch')) {
+            flushPendingStepAdvancement(el);
+          }
+        }
         break;
       }
       case 'set-style': {
@@ -4376,12 +4674,23 @@ function runEffects(effects) {
           } else if (dlg.id === 'print-dlg') {
             dlg.addEventListener('close', () => {
               dlg._pvObs?.disconnect();
+              printRangeValue = '';
+              printRangeDocKey = '';
               send({ op: 'event', action: 'print-closed', data: {} });
             });
           }
         }
         const prevPvScroll = e.preserveScroll ? (dlg.querySelector('.st-pv-viewport')?.scrollTop || 0) : 0;
         const prevAsideScroll = e.preserveScroll ? (dlg.querySelector('.st-print-modal__aside')?.scrollTop || 0) : 0;
+        const activeRange =
+          dlg.id === 'print-dlg' &&
+          document.activeElement instanceof HTMLInputElement &&
+          document.activeElement.dataset.opt === 'exerciseRange'
+            ? {
+                start: document.activeElement.selectionStart,
+                end: document.activeElement.selectionEnd,
+              }
+            : null;
         if (e.attrs && typeof e.attrs === 'object') {
           for (const [k, v] of Object.entries(e.attrs)) {
             if (v === null || v === undefined) dlg.removeAttribute(k);
@@ -4392,6 +4701,7 @@ function runEffects(effects) {
           dlg.innerHTML = e.html;
           hydrateMath(dlg);
           if (dlg.id === 'focus-dlg') enhanceFocusDialog(dlg);
+          if (dlg.id === 'print-dlg') enhancePrintDialog(dlg);
         }
         if (e.open && !dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
@@ -4400,6 +4710,13 @@ function runEffects(effects) {
         }
         else if (!e.open && dlg.open) dlg.close();
         if (e.open) {
+          if (activeRange) {
+            const nextRange = dlg.querySelector('input[data-opt="exerciseRange"]');
+            if (nextRange instanceof HTMLInputElement) {
+              nextRange.focus({ preventScroll: true });
+              try { nextRange.setSelectionRange(activeRange.start ?? nextRange.value.length, activeRange.end ?? nextRange.value.length); } catch {}
+            }
+          }
           fitDisplayMath(dlg);
           if (dlg.id === 'print-dlg') layoutPrintPreview(dlg);
           if (e.preserveScroll) {
@@ -4553,6 +4870,13 @@ function runEffects(effects) {
           document.body.appendChild(job);
         }
         job.innerHTML = e.html || '';
+        const printDlg = document.getElementById('print-dlg');
+        const hasNativeRange = !!printDlg?.querySelector('input[data-opt="exerciseRange"]');
+        const jobExCount = job.querySelectorAll('.print-exercises > article.print-exercise').length;
+        if (!hasNativeRange && printRangeValue.trim() && jobExCount > 1) {
+          applyPrintRangeFilter(job, printRangeValue, { isModal: false, removeHidden: true });
+        }
+        job.classList.add('is-measuring');
         hydrateMath(job);
         fitDisplayMath(job);
         document.body.dataset.studioPrinting = '1';
@@ -4560,6 +4884,7 @@ function runEffects(effects) {
         const cleanup = () => {
           if (cleaned) return;
           cleaned = true;
+          job.classList.remove('is-measuring');
           delete document.body.dataset.studioPrinting;
           window.removeEventListener('afterprint', cleanup);
           job.remove();
@@ -4572,6 +4897,8 @@ function runEffects(effects) {
           .map((p) => Promise.resolve(p).catch(() => {}));
         Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 2500))]).then(() => {
           flushLazyMath();
+          fitDisplayMath(job);
+          job.classList.remove('is-measuring');
           requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
         });
         break;
@@ -5550,15 +5877,28 @@ function bindEvents() {
     const nativeShowModal = HTMLDialogElement.prototype.showModal;
     let skipPop = 0;
     const patched = function showModal() {
+      const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       nativeShowModal.call(this);
-      if (this.dataset.noBack === '1') return;
+      const restoreFocus = () => {
+        if (opener && opener.isConnected && (document.activeElement === document.body || !document.activeElement)) {
+          try { opener.focus({ preventScroll: true }); } catch {}
+        }
+      };
+      if (this.dataset.noBack === '1') {
+        this.addEventListener('close', restoreFocus, { once: true });
+        return;
+      }
       const href = location.href;
-      try { history.pushState({ mxDlg: true }, '', href); } catch { return; }
+      try { history.pushState({ mxDlg: true }, '', href); } catch {
+        this.addEventListener('close', restoreFocus, { once: true });
+        return;
+      }
       this.addEventListener('close', () => {
         if (history.state?.mxDlg && location.href === href) {
           skipPop += 1;
           history.back();
         }
+        requestAnimationFrame(restoreFocus);
       }, { once: true });
     };
     patched.__mxBack = true;
@@ -5589,12 +5929,12 @@ function bindEvents() {
       return;
     }
     const tag = active?.tagName;
-    if (IS_ADMIN && (ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === 's' || ev.key === 'S')) {
+    if (IS_ADMIN && (ev.ctrlKey || ev.metaKey) && (ev.key === 's' || ev.key === 'S')) {
       ev.preventDefault();
       send({
         op: 'event',
         action: 'keydown',
-        data: { key: 's', ctrl: true, shift: ev.shiftKey },
+        data: { key: ev.key, ctrl: true, shift: ev.shiftKey },
       });
       return;
     }
@@ -5739,7 +6079,6 @@ async function boot() {
   muted = storage['mathplus:muted'] === '1';
 
   bindEvents();
-  restoreOutbox();
   if (!IS_ADMIN) {
     initOfflineKit({ showToast });
     initPwaDisplay({
@@ -5751,6 +6090,8 @@ async function boot() {
     });
     initAppUpdate({ view: () => (useServerEngine ? null : callWasm({ op: 'view-state' }).view || null) });
     initPointerAura();
+  } else {
+    setupStudioDraftBackup();
   }
 
   await send(initPayload);
@@ -5760,6 +6101,7 @@ async function boot() {
       const cachedSu = storage['mathplus:student-user'] ? JSON.parse(storage['mathplus:student-user']) : null;
       if (cachedSu?.uid) activeStudentUid = String(cachedSu.uid);
     } catch {}
+    restoreOutbox();
     runStudentSessionRestore();
     // Initialise Firebase Auth (Google Élève) + lecture/écriture directe Firestore
     initStudentFirebase({
@@ -5839,6 +6181,49 @@ async function boot() {
       syncNudgeSchedule();
     }, 8000);
   }
+}
+
+// Sauvegarde locale automatique des brouillons Studio (IndexedDB) même si le JSON est invalide.
+function setupStudioDraftBackup() {
+  if (!IS_ADMIN || location.protocol === 'file:') return;
+  let timer = null;
+  const draftKeyFor = () => {
+    const h = String(location.hash || '').replace(/^#/, '') || 'studio';
+    const pathAttr = document.querySelector('[data-doc-path]')?.getAttribute('data-doc-path') || '';
+    return pathAttr || h;
+  };
+  document.addEventListener('input', (ev) => {
+    const ta = ev.target;
+    if (!(ta instanceof HTMLTextAreaElement) || !ta.classList.contains('st-json-ta')) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      let valid = true;
+      try { JSON.parse(ta.value); } catch { valid = false; }
+      studioDraftSave(draftKeyFor(), {
+        ownerId: 'admin',
+        docPath: draftKeyFor(),
+        raw: ta.value,
+        valid,
+      }).catch(() => {});
+    }, 350);
+  });
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target instanceof Element ? ev.target.closest('button') : null;
+    if (!btn) return;
+    const act = btn.dataset?.act || btn.getAttribute('data-st-act') || '';
+    if (act === 'publish' || act === 'discard-draft') {
+      studioDraftClear(draftKeyFor()).catch(() => {});
+    }
+  });
+  window.addEventListener('hashchange', async () => {
+    const key = draftKeyFor();
+    const ta = document.querySelector('textarea.st-json-ta');
+    if (!ta) return;
+    const draft = await studioDraftLoad(key).catch(() => null);
+    if (draft && draft.raw && draft.raw !== ta.value) {
+      showToast('Brouillon local récupérable dans ce navigateur (JSON conservé).', 'info');
+    }
+  });
 }
 
 setupStudioSync();

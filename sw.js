@@ -1,5 +1,5 @@
 // Mathix Service Worker — App Shell hors ligne, packs par classe et rappels natifs.
-const SW_VERSION = 'mathix-v4-b68f995523';
+const SW_VERSION = 'mathix-v11-6d7e4b2933';
 const SHELL_CACHE = 'mathix-shell-v4';
 const ASSET_CACHE = 'mathix-assets-v4';
 const PACK_CACHE = 'mathix-packs-v2';
@@ -7,8 +7,8 @@ const NUDGE_CACHE = 'mx-nudge-v1';
 const META_KEY = '/__mx_pack_meta__';
 
 const VERSIONED_SHELL_ASSETS = [
-  'assets/min/host.min.js?v=b4fbdf6f72',
-  'assets/min/app.min.css?v=b68f995523',
+  'assets/min/host.min.js?v=05539326fe',
+  'assets/min/app.min.css?v=d20c5a01d3',
   'engines/mathix_app.wasm?v=9a6805cd2c',
 ];
 
@@ -25,8 +25,8 @@ const SHELL_URLS = [
   '/public/brand/mark-dot.png',
   '/vendor/katex/katex.min.css',
   '/vendor/katex/katex.min.js',
-  '/assets/min/app.min.css?v=b68f995523',
-  '/assets/min/host.min.js?v=b4fbdf6f72',
+  '/assets/min/app.min.css?v=d20c5a01d3',
+  '/assets/min/host.min.js?v=05539326fe',
   '/assets/min/fleck-worklet.js?v=c97d7e2f3c',
   '/engines/mathix_app.wasm?v=9a6805cd2c',
   '/public/data/manifest.json',
@@ -108,154 +108,250 @@ async function writePackState(state) {
   } catch {}
 }
 
+const PACKS_INDEX_URL = '/public/data/offline-packs.json';
+
+function isQuotaErr(err) {
+  return Boolean(err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014));
+}
+
+function isLikelyJsonResponse(resp, text) {
+  const ct = String(resp.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html')) return false;
+  const trimmed = text.trimStart();
+  if (!trimmed || trimmed.startsWith('<')) return false;
+  return trimmed.startsWith('{') || trimmed.startsWith('[');
+}
+
 async function fetchAndCacheJson(cache, url) {
   try {
-    const resp = await fetch(url);
-    if (!resp.ok) return { ok: false, status: resp.status, data: null, bytes: 0 };
+    const resp = await fetch(url, { cache: 'no-cache' });
+    if (!resp.ok) return { ok: false, status: resp.status, data: null, bytes: 0, quota: false, reason: `http-${resp.status}` };
     const buf = await resp.clone().arrayBuffer();
-    await cache.put(url, resp);
     const text = new TextDecoder().decode(buf);
+    if (!isLikelyJsonResponse(resp, text)) {
+      return { ok: false, status: resp.status, data: null, bytes: 0, quota: false, reason: 'invalid-content-type' };
+    }
     let data = null;
-    try { data = JSON.parse(text); } catch {}
-    return { ok: true, status: resp.status, data, bytes: buf.byteLength };
-  } catch {
-    return { ok: false, status: 0, data: null, bytes: 0 };
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return { ok: false, status: resp.status, data: null, bytes: 0, quota: false, reason: 'invalid-json' };
+    }
+    try {
+      await cache.put(url, new Response(buf, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      }));
+    } catch (err) {
+      return { ok: false, status: 0, data: null, bytes: 0, quota: isQuotaErr(err), reason: isQuotaErr(err) ? 'quota' : 'cache-write' };
+    }
+    return { ok: true, status: resp.status, data, bytes: buf.byteLength, quota: false, reason: '' };
+  } catch (err) {
+    return { ok: false, status: 0, data: null, bytes: 0, quota: isQuotaErr(err), reason: isQuotaErr(err) ? 'quota' : 'network' };
   }
+}
+
+async function loadPacksContract(cache) {
+  const res = await fetchAndCacheJson(cache, PACKS_INDEX_URL);
+  if (res.ok && res.data?.classes) return res.data;
+  try {
+    const cached = await cache.match(PACKS_INDEX_URL);
+    if (cached) {
+      const parsed = await cached.json();
+      if (parsed?.classes) return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+async function discoverPackUrlsFallback(cache, classId) {
+  const required = new Set(['/public/data/manifest.json', '/public/data/consignes.json']);
+  const manifestUrls = new Set();
+  const clsUrl = `/public/data/classes/${encodeURIComponent(classId)}.json`;
+  required.add(clsUrl);
+
+  const clsRes = await fetchAndCacheJson(cache, clsUrl);
+  if (!clsRes.ok || !clsRes.data) {
+    return { version: 'crawl', urls: [...required], discoveryError: clsRes.reason || 'class-manifest-failed' };
+  }
+
+  const chapters = Array.isArray(clsRes.data.chapters) ? clsRes.data.chapters : [];
+  for (const ch of chapters) {
+    const slug = ch?.slug || ch?.id;
+    const mUrl = toPublicDataUrl(ch?.manifestPath || ch?.manifest)
+      || (slug ? `/public/data/${classId}/${slug}/manifest.json` : '');
+    if (mUrl) manifestUrls.add(mUrl);
+    collectPathsFromEntries(ch?.revisions, required);
+    collectPathsFromEntries(ch?.quizzes, required);
+    collectPathsFromEntries(ch?.exercises, required);
+  }
+
+  for (const mUrl of manifestUrls) {
+    const r = await fetchAndCacheJson(cache, mUrl);
+    if (r.ok && r.data) {
+      required.add(mUrl);
+      collectPathsFromEntries(r.data.revisions, required);
+      collectPathsFromEntries(r.data.lessons, required);
+      collectPathsFromEntries(r.data.fiches, required);
+      collectPathsFromEntries(r.data.exercises, required);
+      collectPathsFromEntries(r.data.quizzes, required);
+      collectPathsFromEntries(r.data.problemes, required);
+    }
+  }
+
+  return { version: 'crawl', urls: [...required], discoveryError: '' };
 }
 
 const activePackJobs = new Map();
 
-async function cacheClassPack(classId, { silent = false } = {}) {
+async function cacheClassPack(classId, { silent = false, onlyUrls = null } = {}) {
   if (!classId) return;
   if (activePackJobs.has(classId)) return activePackJobs.get(classId);
 
   const job = (async () => {
     const cache = await caches.open(PACK_CACHE);
-    const fetched = new Set();
-    const contentUrls = new Set();
-    const manifestUrls = new Set();
-    let cachedFiles = 0;
-    let failed = 0;
-    let bytes = 0;
+    const state = await readPackState();
+    const prev = state[classId] && typeof state[classId] === 'object' ? state[classId] : null;
+    const hadCompletePrev = Boolean(prev && prev.status === 'ready' && prev.files > 0);
 
-    // 1. Métadonnées globales + manifeste de classe
-    for (const coreUrl of ['/public/data/manifest.json', '/public/data/consignes.json']) {
-      fetched.add(coreUrl);
-      const r = await fetchAndCacheJson(cache, coreUrl);
-      if (r.ok) { cachedFiles += 1; bytes += r.bytes; }
-    }
+    let targetVersion = prev?.version || 'crawl';
+    let targetUrls = [];
 
-    const clsUrl = `/public/data/classes/${encodeURIComponent(classId)}.json`;
-    fetched.add(clsUrl);
-    const clsRes = await fetchAndCacheJson(cache, clsUrl);
-    if (!clsRes.ok || !clsRes.data) {
-      failed += 1;
+    if (Array.isArray(onlyUrls) && onlyUrls.length) {
+      targetUrls = [...new Set(onlyUrls.filter((u) => typeof u === 'string' && u.startsWith('/public/data/')))];
     } else {
-      cachedFiles += 1;
-      bytes += clsRes.bytes;
-      const chapters = Array.isArray(clsRes.data.chapters) ? clsRes.data.chapters : [];
-      for (const ch of chapters) {
-        const slug = ch?.slug || ch?.id;
-        const mUrl = toPublicDataUrl(ch?.manifestPath || ch?.manifest)
-          || (slug ? `/public/data/${classId}/${slug}/manifest.json` : '');
-        if (mUrl) manifestUrls.add(mUrl);
-        collectPathsFromEntries(ch?.revisions, contentUrls);
-        collectPathsFromEntries(ch?.quizzes, contentUrls);
-        collectPathsFromEntries(ch?.exercises, contentUrls);
-      }
-    }
-
-    // 2. Index optionnels de la classe (Examens nationaux, Cadre référentiel, Problèmes)
-    const optionalIndices = [
-      `/public/data/${classId}/examen/cadre_referentiel.json`,
-      `/public/data/${classId}/examen/index.json`,
-      `/public/data/${classId}/problemes/index.json`,
-    ];
-    for (const optUrl of optionalIndices) {
-      fetched.add(optUrl);
-      const r = await fetchAndCacheJson(cache, optUrl);
-      if (r.ok) {
-        cachedFiles += 1;
-        bytes += r.bytes;
-        if (r.data) {
-          collectPathsFromEntries(r.data.examens, contentUrls);
-          collectPathsFromEntries(r.data.problemes, contentUrls);
-        }
-      }
-    }
-
-    // 3. Manifestes de chaque chapitre -> découverte de toutes les fiches, exercices et quiz
-    const mList = [...manifestUrls].filter((u) => !fetched.has(u));
-    for (let i = 0; i < mList.length; i += PACK_CONCURRENCY) {
-      const slice = mList.slice(i, i + PACK_CONCURRENCY);
-      const results = await Promise.all(slice.map(async (u) => {
-        fetched.add(u);
-        return fetchAndCacheJson(cache, u);
-      }));
-      for (const r of results) {
-        if (r.ok) {
-          cachedFiles += 1;
-          bytes += r.bytes;
-          if (r.data) {
-            collectPathsFromEntries(r.data.revisions, contentUrls);
-            collectPathsFromEntries(r.data.lessons, contentUrls);
-            collectPathsFromEntries(r.data.fiches, contentUrls);
-            collectPathsFromEntries(r.data.exercises, contentUrls);
-            collectPathsFromEntries(r.data.quizzes, contentUrls);
-            collectPathsFromEntries(r.data.problemes, contentUrls);
+      const contract = await loadPacksContract(cache);
+      const clsPack = contract?.classes?.[classId];
+      if (clsPack && Array.isArray(clsPack.requiredFiles)) {
+        targetVersion = String(clsPack.version || contract.version || 'v1');
+        const common = Array.isArray(contract.commonFiles) ? contract.commonFiles.map((f) => (typeof f === 'string' ? f : f?.url)).filter(Boolean) : [];
+        targetUrls = [...new Set([...common, ...clsPack.requiredFiles])];
+      } else {
+        const fb = await discoverPackUrlsFallback(cache, classId);
+        targetVersion = fb.version;
+        targetUrls = fb.urls;
+        if (fb.discoveryError) {
+          const nextEntry = hadCompletePrev
+            ? { ...prev, updatePending: true, lastError: fb.discoveryError, checkedAt: Date.now() }
+            : { status: 'incomplete', version: targetVersion, at: Date.now(), files: 0, total: 1, bytes: 0, missing: [`/public/data/classes/${encodeURIComponent(classId)}.json`], lastError: fb.discoveryError };
+          state[classId] = nextEntry;
+          await writePackState(state);
+          if (!silent) {
+            await broadcast({ type: 'PACK_DONE', classId, ok: false, status: nextEntry.status, failed: 1, missing: nextEntry.missing || [], files: nextEntry.files || 0, bytes: nextEntry.bytes || 0 });
           }
-        } else if (r.status !== 404) {
-          failed += 1;
+          await broadcast({ type: 'PACK_STATUS', state });
+          return { ok: false, status: nextEntry.status, failed: 1, files: nextEntry.files || 0, bytes: nextEntry.bytes || 0 };
         }
       }
     }
 
-    // 4. Téléchargement par lots de tous les contenus découverts
-    const list = [...contentUrls].filter((u) => !fetched.has(u));
-    const total = list.length + cachedFiles;
-    let done = cachedFiles;
+    const total = targetUrls.length;
+    let done = 0;
+    let okCount = 0;
+    let bytes = 0;
+    let quotaHit = false;
+    const missing = [];
+
+    if (!hadCompletePrev && !onlyUrls) {
+      state[classId] = { ...(prev || {}), status: 'downloading', version: targetVersion, files: 0, total, bytes: 0, missing: [], at: Date.now() };
+      await writePackState(state);
+      await broadcast({ type: 'PACK_STATUS', state });
+    }
     if (!silent) {
-      await broadcast({ type: 'PACK_PROGRESS', classId, done, total });
+      await broadcast({ type: 'PACK_PROGRESS', classId, done: 0, total });
     }
 
-    for (let i = 0; i < list.length; i += PACK_CONCURRENCY) {
-      const slice = list.slice(i, i + PACK_CONCURRENCY);
-      const results = await Promise.all(slice.map(async (u) => {
-        fetched.add(u);
-        try {
-          const resp = await fetch(u);
-          if (resp.ok) {
-            const buf = await resp.clone().arrayBuffer();
-            await cache.put(u, resp);
-            return { ok: true, bytes: buf.byteLength };
-          }
-          return { ok: false, status: resp.status, bytes: 0 };
-        } catch {
-          return { ok: false, status: 0, bytes: 0 };
-        }
-      }));
+    for (let i = 0; i < targetUrls.length; i += PACK_CONCURRENCY) {
+      const slice = targetUrls.slice(i, i + PACK_CONCURRENCY);
+      const results = await Promise.all(slice.map(async (u) => ({ url: u, ...(await fetchAndCacheJson(cache, u)) })));
       for (const r of results) {
-        if (r.ok) {
-          cachedFiles += 1;
-          bytes += r.bytes;
-        } else if (r.status !== 404) {
-          failed += 1;
-        }
         done += 1;
+        if (r.ok) {
+          okCount += 1;
+          bytes += r.bytes;
+        } else {
+          missing.push(r.url);
+          if (r.quota) quotaHit = true;
+        }
       }
       if (!silent) {
         await broadcast({ type: 'PACK_PROGRESS', classId, done, total });
       }
+      if (quotaHit) {
+        for (let j = i + PACK_CONCURRENCY; j < targetUrls.length; j += 1) {
+          missing.push(targetUrls[j]);
+        }
+        break;
+      }
     }
 
-    const state = await readPackState();
-    state[classId] = { at: Date.now(), files: cachedFiles, bytes };
-    await writePackState(state);
-    if (!silent) {
-      await broadcast({ type: 'PACK_DONE', classId, ok: failed === 0, failed, files: cachedFiles, bytes });
+    // Reprise ciblée : recompte le total complet à partir du cache si possible.
+    let finalFiles = okCount;
+    let finalBytes = bytes;
+    let finalTotal = total;
+    if (onlyUrls && prev) {
+      finalFiles = Math.max(okCount, (prev.files || 0) + okCount);
+      finalBytes = Math.max(bytes, (prev.bytes || 0) + bytes);
+      finalTotal = Math.max(finalFiles + missing.length, prev.total || total);
     }
-    await broadcast({ type: 'PACK_STATUS', state });
-    return { ok: failed === 0, failed, files: cachedFiles, bytes };
+
+    let nextEntry;
+    if (missing.length === 0) {
+      nextEntry = {
+        status: 'ready',
+        version: targetVersion,
+        at: Date.now(),
+        files: finalFiles,
+        total: finalFiles,
+        bytes: finalBytes,
+        missing: [],
+        updatePending: false,
+        lastError: '',
+      };
+    } else if (hadCompletePrev) {
+      // Préserve impérativement la version complète précédente en cas d'échec de mise à jour.
+      nextEntry = {
+        ...prev,
+        updatePending: true,
+        lastError: quotaHit ? 'quota' : 'incomplete-update',
+        pendingMissing: missing.slice(0, 50),
+        checkedAt: Date.now(),
+      };
+    } else {
+      nextEntry = {
+        status: quotaHit ? 'quota' : 'incomplete',
+        version: targetVersion,
+        at: Date.now(),
+        files: finalFiles,
+        total: finalTotal,
+        bytes: finalBytes,
+        missing: missing.slice(0, 100),
+        updatePending: false,
+        lastError: quotaHit ? 'quota' : 'missing-files',
+      };
+    }
+
+    const latestState = await readPackState();
+    latestState[classId] = nextEntry;
+    await writePackState(latestState);
+
+    const ok = missing.length === 0;
+    if (!silent) {
+      await broadcast({
+        type: 'PACK_DONE',
+        classId,
+        ok,
+        status: nextEntry.status,
+        failed: missing.length,
+        missing: missing.slice(0, 20),
+        files: nextEntry.files,
+        bytes: nextEntry.bytes,
+        quota: quotaHit,
+        updatePending: Boolean(nextEntry.updatePending),
+      });
+    }
+    await broadcast({ type: 'PACK_STATUS', state: latestState });
+    return { ok, status: nextEntry.status, failed: missing.length, files: nextEntry.files, bytes: nextEntry.bytes };
   })().finally(() => {
     activePackJobs.delete(classId);
   });
@@ -265,10 +361,21 @@ async function cacheClassPack(classId, { silent = false } = {}) {
 }
 
 async function refreshSavedPacks({ force = false } = {}) {
+  const cache = await caches.open(PACK_CACHE);
   const state = await readPackState();
+  const contract = await loadPacksContract(cache);
   const now = Date.now();
   for (const [cid, info] of Object.entries(state)) {
-    if (force || !info?.at || now - info.at > PACK_STALE_MS) {
+    const remoteVer = contract?.classes?.[cid]?.version;
+    const versionChanged = Boolean(remoteVer && info?.version && remoteVer !== info.version);
+    const needsRetry = info?.status === 'incomplete' && Array.isArray(info.missing) && info.missing.length > 0;
+    if (needsRetry) {
+      await cacheClassPack(cid, { silent: true, onlyUrls: info.missing }).catch(() => {});
+    } else if (force || versionChanged || !info?.at || now - info.at > PACK_STALE_MS) {
+      if (info?.status === 'ready' && versionChanged) {
+        state[cid] = { ...info, updatePending: true, latestVersion: remoteVer };
+        await writePackState(state);
+      }
       await cacheClassPack(cid, { silent: true }).catch(() => {});
     }
   }
@@ -400,6 +507,9 @@ self.addEventListener('message', (event) => {
     event.waitUntil(readPackState().then((state) => broadcast({ type: 'PACK_STATUS', state })));
   } else if (data.type === 'CACHE_PACK' && data.classId) {
     event.waitUntil(cacheClassPack(String(data.classId)));
+  } else if (data.type === 'RETRY_MISSING' && data.classId) {
+    const urls = Array.isArray(data.urls) ? data.urls : null;
+    event.waitUntil(cacheClassPack(String(data.classId), { onlyUrls: urls }));
   } else if (data.type === 'PACK_CHECK') {
     event.waitUntil(refreshSavedPacks({ force: false }));
   } else if (data.type === 'NUDGE_CHECK') {
@@ -533,7 +643,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((resp) => {
-          if (resp.ok) {
+          const ct = String(resp.headers.get('content-type') || '').toLowerCase();
+          if (resp.ok && !ct.includes('text/html')) {
             const copy = resp.clone();
             caches.open(PACK_CACHE).then((c) => c.put(url.pathname, copy)).catch(() => {});
           }

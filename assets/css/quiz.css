@@ -567,7 +567,9 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-note__body p { margin: 0; }
 #quiz .qz-note__body p + p { margin-top: 0.5rem; }
 #quiz .qz-note__body .katex { font-size: 1.04em; }
-#quiz .qz-note__body .katex-display { margin: 0.7rem 0; overflow-x: auto; overflow-y: hidden; }
+#quiz .qz-note__body .katex-display { margin: 0.7rem 0; padding-block: 0.32em; overflow: visible; scrollbar-width: none; }
+#quiz .qz-note__body .math-display-node.is-math-overflow .katex-display { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#quiz .qz-note__body .katex-display::-webkit-scrollbar { display: none; }
 #quiz .qz-timeout { color: var(--qz-sand-strong); font-weight: 700; }
 
 /* ── Pied d'actions (.pied-q : boutons pilules plats à ressort) ───────────── */

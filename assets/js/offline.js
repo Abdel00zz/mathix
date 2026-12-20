@@ -1,34 +1,45 @@
-// offline.js — Kit hors ligne de l'espace élève :
-//   1. File d'envoi persistante (IndexedDB) : les écritures de synchronisation survivent à la
-//      fermeture de l’onglet et à une coupure réseau ; rejouées au retour en ligne.
-//   2. Contenu hors ligne par classe, piloté depuis la boîte existante « Application Mathix »
-//      des Paramètres (installer → la classe est aussi téléchargée ; sans invite d'installation,
-//      le même bouton télécharge la classe). Aucun nouvel élément d'interface.
-//   3. Stockage persistant (`navigator.storage.persist`) et écriture localStorage tolérante au quota.
+// offline.js — Kit hors ligne de l'espace élève & sauvegardes locales sûres :
+//   1. File d'envoi persistante (IndexedDB) avec propriétaire (`ownerId`), `opId` et lot `inFlight`.
+//   2. Contenu hors ligne par classe piloté par `/public/data/offline-packs.json` avec états fidèles
+//      (downloading, ready, updatePending, incomplete + reprise ciblée, quota).
+//   3. Sauvegarde de brouillons Studio (IndexedDB) même lorsque le JSON est temporairement invalide.
+//   4. Stockage persistant (`navigator.storage.persist`) et écriture localStorage tolérante au quota.
 
-import { createStore, get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
+import { createStore, get as idbGet, set as idbSet, del as idbDel, keys as idbKeys } from 'idb-keyval';
 
 const DB_NAME = 'mathix-offline';
 const STORE = 'outbox';
 
-/* ── IndexedDB via idb-keyval (même base, même magasin qu'avant) ──────── */
-
 const idb = typeof indexedDB === 'undefined' ? null : createStore(DB_NAME, STORE);
 
 const LS_FALLBACK = 'mathplus:outbox';
+const DRAFT_PREFIX = 'studio-draft:';
 
 /**
- * Enregistre l'état complet de la file d'envoi (namespaces + événements en attente).
- * `anonymous` indique que l’envoi ne nécessite pas de jeton.
+ * Enregistre l'état complet de la file d'envoi (namespaces, événements, lot en cours `inFlight`,
+ * identifiant du propriétaire `ownerId` et identifiant d'opération `opId`).
  */
-export async function outboxSave(scope, { namespaces, events, body, anonymous }) {
-  const empty = !Object.keys(namespaces || {}).length && !(events || []).length;
-  const entry = empty ? null : { seq: Date.now() + Math.random(), namespaces, events, body, anonymous: Boolean(anonymous) };
+export async function outboxSave(scope, { namespaces, events, inFlight = null, ownerId = '', opId = '', body = null, anonymous = false }) {
+  const hasPending = Boolean(Object.keys(namespaces || {}).length || (events || []).length);
+  const hasInFlight = Boolean(inFlight && (Object.keys(inFlight.namespaces || {}).length || (inFlight.events || []).length));
+  const empty = !hasPending && !hasInFlight;
+  const entry = empty
+    ? null
+    : {
+        seq: Date.now() + Math.random(),
+        updatedAt: Date.now(),
+        ownerId: String(ownerId || ''),
+        opId: String(opId || ''),
+        namespaces: namespaces || {},
+        events: Array.isArray(events) ? events : [],
+        inFlight: hasInFlight ? inFlight : null,
+        body: body || null,
+        anonymous: Boolean(anonymous),
+      };
   try {
     if (!idb) throw new Error('indexedDB indisponible');
     await (entry ? idbSet(scope, entry, idb) : idbDel(scope, idb));
   } catch {
-    // IndexedDB indisponible (navigation privée Firefox ancienne…) : repli localStorage.
     safeLocalSet(`${LS_FALLBACK}:${scope}`, entry ? JSON.stringify(entry) : null);
   }
 }
@@ -46,9 +57,79 @@ export async function outboxLoad(scope) {
   }
 }
 
+export async function outboxClear(scope) {
+  try {
+    if (idb) await idbDel(scope, idb);
+  } catch {}
+  safeLocalSet(`${LS_FALLBACK}:${scope}`, null);
+}
+
+/* ── Brouillons locaux Studio (IndexedDB, survit aux rechargements) ────── */
+
+export async function studioDraftSave(docKey, { ownerId = '', raw = '', docPath = '', title = '', valid = true } = {}) {
+  if (!docKey) return false;
+  const key = `${DRAFT_PREFIX}${String(docKey)}`;
+  const entry = {
+    ownerId: String(ownerId || ''),
+    docPath: String(docPath || ''),
+    title: String(title || ''),
+    raw: String(raw ?? ''),
+    valid: Boolean(valid),
+    updatedAt: Date.now(),
+  };
+  try {
+    if (!idb) throw new Error('indexedDB indisponible');
+    await idbSet(key, entry, idb);
+    return true;
+  } catch {
+    return safeLocalSet(`mathplus:${key}`, JSON.stringify(entry));
+  }
+}
+
+export async function studioDraftLoad(docKey) {
+  if (!docKey) return null;
+  const key = `${DRAFT_PREFIX}${String(docKey)}`;
+  try {
+    const v = idb ? await idbGet(key, idb) : null;
+    if (v) return v;
+  } catch {}
+  try {
+    const raw = localStorage.getItem(`mathplus:${key}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function studioDraftClear(docKey) {
+  if (!docKey) return;
+  const key = `${DRAFT_PREFIX}${String(docKey)}`;
+  try {
+    if (idb) await idbDel(key, idb);
+  } catch {}
+  safeLocalSet(`mathplus:${key}`, null);
+}
+
+export async function studioDraftList(ownerId = '') {
+  const out = [];
+  try {
+    if (idb) {
+      const allKeys = await idbKeys(idb);
+      for (const k of allKeys) {
+        if (typeof k === 'string' && k.startsWith(DRAFT_PREFIX)) {
+          const val = await idbGet(k, idb);
+          if (val && (!ownerId || !val.ownerId || val.ownerId === ownerId)) {
+            out.push({ key: k.slice(DRAFT_PREFIX.length), ...val });
+          }
+        }
+      }
+    }
+  } catch {}
+  return out.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
 /* ── localStorage tolérant au quota ──────────────────────────────────── */
 
-// Clés reconstructibles qu'on peut sacrifier pour libérer de la place (jamais la progression).
 const EVICTABLE_PREFIXES = ['mathplus:activity', 'mathplus:notif-seen', 'mathplus:studio:history'];
 
 export function safeLocalSet(key, value, store = localStorage) {
@@ -94,11 +175,18 @@ const T = {
     sub: 'Accès rapide et hors ligne',
     subNoInstall: 'Classe utilisable sans connexion',
     ready: (mb) => `Classe disponible hors ligne · ${mb} Mo`,
+    updatePending: (mb) => `Disponible hors ligne (${mb} Mo) · mise à jour en attente`,
+    incomplete: (n) => `Incomplet · ${n} fichier(s) manquant(s)`,
+    quota: 'Stockage insuffisant pour le pack hors ligne',
     progress: (d, t) => `Préparation hors ligne… ${d}/${t}`,
     install: 'Installer',
     download: 'Hors ligne',
+    resume: 'Reprendre',
+    update: 'Mettre à jour',
+    retry: 'Réessayer',
     done: 'Classe disponible hors ligne',
-    partial: (n) => `Préparation hors ligne incomplète (${n} fichier(s)) : réessayez en ligne`,
+    partial: (n) => `Téléchargement incomplet (${n} manquant(s)) : reprenez en ligne`,
+    quotaToast: 'Stockage insuffisant sur cet appareil pour terminer le téléchargement hors ligne',
     offline: 'Hors ligne : vos progrès sont enregistrés sur cet appareil',
     iosHint: 'iPhone : Partager → « Sur l’écran d’accueil »',
   },
@@ -106,11 +194,18 @@ const T = {
     sub: 'وصول سريع وعمل دون إنترنت',
     subNoInstall: 'المستوى متاح دون اتصال',
     ready: (mb) => `المستوى متاح دون إنترنت · ${mb} م.ب`,
+    updatePending: (mb) => `متاح دون إنترنت (${mb} م.ب) · تحديث قيد الانتظار`,
+    incomplete: (n) => `غير مكتمل · ${n} ملف(ات) مفقودة`,
+    quota: 'المساحة غير كافية لحفظ المستوى دون إنترنت',
     progress: (d, t) => `التحضير دون إنترنت… ${d}/${t}`,
     install: 'تثبيت',
     download: 'دون إنترنت',
+    resume: 'متابعة',
+    update: 'تحديث',
+    retry: 'إعادة المحاولة',
     done: 'المستوى متاح دون إنترنت',
-    partial: (n) => `تحضير غير مكتمل (${n} ملف): أعد المحاولة عند الاتصال`,
+    partial: (n) => `تنزيل غير مكتمل (${n} مفقود): أعد المحاولة عند الاتصال`,
+    quotaToast: 'المساحة غير كافية على هذا الجهاز لإتمام التنزيل دون إنترنت',
     offline: 'دون اتصال: يتم حفظ تقدمك على هذا الجهاز',
     iosHint: 'iPhone: مشاركة ← «إضافة إلى الشاشة الرئيسية»',
   },
@@ -131,13 +226,18 @@ function currentClassId() {
   return hashMatch ? decodeURIComponent(hashMatch[1]) : '';
 }
 
+function isPackReady(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  if (entry.status) return entry.status === 'ready';
+  // Compatibilité avec un éventuel état hérité sans champ `status`
+  return Boolean(entry.files > 0 && !(entry.missing?.length));
+}
+
 const hasSW = () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator && location.protocol !== 'file:';
 let packState = {};
 let packProgress = null;
 let installPrompt = null;
 let toast = () => {};
-// Préparation hors ligne demandée par l'élève (bouton) : seule celle-ci est annoncée.
-// Celles lancées en arrière-plan (installation, rafraîchissement des packs) restent muettes.
 let packManual = false;
 
 function isIos() {
@@ -158,12 +258,18 @@ function postToSW(msg) {
   navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage(msg)).catch(() => {});
 }
 
-function startPack(classId = currentClassId()) {
+function startPack(classId = currentClassId(), { onlyMissing = false } = {}) {
   if (!classId || !hasSW() || (packProgress && packProgress.classId === classId)) return;
-  packProgress = { classId, done: 0, total: 0 };
+  const saved = packState[classId];
+  const missingList = onlyMissing && Array.isArray(saved?.missing) ? saved.missing : null;
+  packProgress = { classId, done: 0, total: missingList ? missingList.length : (saved?.total || 0) };
   renderPwaBox();
   requestPersistentStorage();
-  postToSW({ type: 'CACHE_PACK', classId });
+  if (missingList && missingList.length) {
+    postToSW({ type: 'RETRY_MISSING', classId, urls: missingList });
+  } else {
+    postToSW({ type: 'CACHE_PACK', classId });
+  }
   navigator.serviceWorker.ready
     .then((reg) => reg.periodicSync?.register('mx-packs', { minInterval: 24 * 3600 * 1000 }))
     .catch(() => {});
@@ -178,6 +284,10 @@ export function renderPwaBox() {
   const L = t();
   const cid = currentClassId();
   const saved = cid ? packState[cid] : null;
+  const ready = isPackReady(saved);
+  const updatePending = Boolean(ready && saved?.updatePending);
+  const incomplete = Boolean(saved && saved.status === 'incomplete');
+  const quotaHit = Boolean(saved && saved.status === 'quota');
   const busy = packProgress && packProgress.classId === cid;
   const promptEv = installPrompt || window.__mxInstall || null;
 
@@ -185,19 +295,29 @@ export function renderPwaBox() {
     box.hidden = true;
     return;
   }
-  // Rien à proposer : application installée ou non installable, et classe déjà disponible.
-  const iosInstallable = isIos() && !isStandalone() && !promptEv;
-  box.hidden = !promptEv && !busy && (Boolean(saved) || !cid) && !iosInstallable;
 
+  const iosInstallable = isIos() && !isStandalone() && !promptEv;
+  const needsAction = Boolean(promptEv || iosInstallable || busy || !cid || !ready || updatePending || incomplete || quotaHit);
+  box.hidden = !needsAction && ready;
+
+  const mb = Math.max(0.1, (saved?.bytes || 0) / 1048576).toFixed(1);
   let subText = promptEv ? L.sub : L.subNoInstall;
   if (busy) subText = L.progress(packProgress.done || 0, packProgress.total || 0);
-  else if (saved) subText = L.ready(Math.max(0.1, (saved.bytes || 0) / 1048576).toFixed(1));
+  else if (quotaHit) subText = L.quota;
+  else if (incomplete) subText = L.incomplete((saved?.missing || []).length || Math.max(1, (saved?.total || 0) - (saved?.files || 0)));
+  else if (updatePending) subText = L.updatePending(mb);
+  else if (ready) subText = L.ready(mb);
   else if (iosInstallable) subText = L.iosHint;
   if (sub) sub.textContent = subText;
 
   if (btn) {
-    btn.textContent = (promptEv || iosInstallable) ? L.install : L.download;
-    btn.hidden = !promptEv && !iosInstallable && (Boolean(saved) || !cid);
+    if (promptEv || iosInstallable) btn.textContent = L.install;
+    else if (quotaHit) btn.textContent = L.retry;
+    else if (incomplete) btn.textContent = L.resume;
+    else if (updatePending) btn.textContent = L.update;
+    else btn.textContent = L.download;
+
+    btn.hidden = !promptEv && !iosInstallable && (!cid || (ready && !updatePending && !incomplete && !quotaHit));
     btn.disabled = Boolean(busy) && !promptEv && !iosInstallable;
   }
 }
@@ -208,7 +328,7 @@ export function setInstallPrompt(ev) {
   renderPwaBox();
 }
 
-/** Clic sur le bouton de la boîte : installer si possible, sinon préparer la classe hors ligne. */
+/** Clic sur le bouton de la boîte : installer si possible, sinon préparer/reprendre la classe hors ligne. */
 export function handlePwaButton() {
   packManual = true;
   const ev = installPrompt || window.__mxInstall || null;
@@ -229,7 +349,10 @@ export function handlePwaButton() {
     import('./pwa-display.js').then((m) => m.triggerInAppInstall?.()).catch(() => {});
     return;
   }
-  startPack();
+  const cid = currentClassId();
+  const saved = cid ? packState[cid] : null;
+  const onlyMissing = Boolean(saved && saved.status === 'incomplete' && Array.isArray(saved.missing) && saved.missing.length > 0);
+  startPack(cid, { onlyMissing });
 }
 
 /**
@@ -241,14 +364,14 @@ export function initOfflineKit({ showToast }) {
   window.addEventListener('online', () => postToSW({ type: 'PACK_CHECK' }));
   window.addEventListener('hashchange', () => {
     renderPwaBox();
-    if (isStandalone() && currentClassId() && !packState[currentClassId()]) startPack();
+    const cid = currentClassId();
+    if (isStandalone() && cid && !isPackReady(packState[cid])) startPack(cid);
   });
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
     window.__mxInstall = null;
     startPack();
   });
-  // Les libellés suivent la langue de l'interface.
   new MutationObserver(renderPwaBox).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   document.addEventListener('change', (e) => {
     if (e.target instanceof Element && e.target.id === 'set-class-select') renderPwaBox();
@@ -261,8 +384,10 @@ export function initOfflineKit({ showToast }) {
     if (d.type === 'PACK_STATUS') {
       packState = d.state || {};
       renderPwaBox();
-      // Application installée : la classe choisie est préparée hors ligne sans action de l'élève.
-      if (isStandalone() && currentClassId() && !packState[currentClassId()]) startPack();
+      const cid = currentClassId();
+      if (isStandalone() && cid && !isPackReady(packState[cid]) && packState[cid]?.status !== 'quota') {
+        startPack(cid, { onlyMissing: packState[cid]?.status === 'incomplete' });
+      }
     } else if (d.type === 'PACK_PROGRESS') {
       packProgress = d;
       renderPwaBox();
@@ -270,6 +395,7 @@ export function initOfflineKit({ showToast }) {
       packProgress = null;
       if (packManual) {
         if (d.ok) toast(t().done, 'ok');
+        else if (d.quota) toast(t().quotaToast, 'err');
         else if (d.failed) toast(t().partial(d.failed), 'warn');
       }
       packManual = false;

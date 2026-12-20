@@ -1278,15 +1278,24 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
 
 @media (max-width: 899px), (pointer: coarse) {
   #exo .top .ib {
-    width: 44px;
-    height: 44px;
+    width: var(--ctl-touch, 44px);
+    height: var(--ctl-touch, 44px);
   }
 
   #exo .exo-rail {
-    --cell: 2.15rem;
-    --ball: 1.95rem;
+    --cell: 2.1rem;
+    --ball: 1.9rem;
     --groove-h: 2.45rem;
-    --capw: 1.95rem;
+    --capw: 1.85rem;
+  }
+
+  @media (max-width: 359px) {
+    #exo .exo-rail {
+      --vis: 3;
+      --cell: 2.05rem;
+      --ball: 1.8rem;
+      --capw: 1.55rem;
+    }
   }
 
   #exo .exo-idx {

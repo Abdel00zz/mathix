@@ -108,6 +108,8 @@ export default async function handler(req, res) {
       const body = await parseJsonBody(req);
       const namespaces = isPlainObject(body?.namespaces) ? body.namespaces : {};
       const events = Array.isArray(body?.events) ? body.events : [];
+      const rawOpId = typeof body?.opId === 'string' ? body.opId.trim() : '';
+      const opId = /^op_[a-z0-9_]{4,40}$/.test(rawOpId) ? rawOpId : null;
       const reqScope = body?.scope === 'admin' ? 'admin' : 'student';
       const touchesAdminNs = Object.keys(namespaces).some((k) => ADMIN_WRITE_NS.has(k));
 
@@ -124,7 +126,7 @@ export default async function handler(req, res) {
           const r = await adminUpdateUser({ accountId: body?.accountId, patch: body?.patch || {} });
           if (!r.ok) return res.status(r.status || 400).json({ ok: false, error: r.error || 'Mise à jour impossible' });
           const snap = await getAdminSyncSnapshot({ since: 0 });
-          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...snap });
+          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...(opId ? { opId } : {}), ...snap });
         }
         if (adminAction === 'user-set-password') {
           const r = await adminSetStudentPassword({
@@ -135,13 +137,13 @@ export default async function handler(req, res) {
             normalizePhoneFn: normalizePhone,
           });
           if (!r.ok) return res.status(r.status || 400).json({ ok: false, error: r.error || 'Modification impossible' });
-          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin' });
+          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...(opId ? { opId } : {}) });
         }
         if (adminAction === 'user-delete') {
           const r = await adminDeleteUser({ accountId: body?.accountId });
           if (!r.ok) return res.status(r.status || 400).json({ ok: false, error: r.error || 'Suppression impossible' });
           const snap = await getAdminSyncSnapshot({ since: 0 });
-          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...snap });
+          return res.status(200).json({ ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...(opId ? { opId } : {}), ...snap });
         }
         const resAdmin = await mergeAdminSync({ namespaces, events });
         return res.status(200).json({
@@ -149,6 +151,7 @@ export default async function handler(req, res) {
           backend: 'vercel',
           persistence: persistenceMode,
           scope: 'admin',
+          ...(opId ? { opId } : {}),
           ...resAdmin,
         });
       }
@@ -181,6 +184,7 @@ export default async function handler(req, res) {
         scope: 'student',
         authenticated: Boolean(fbUser || phoneUser),
         uid: fbUser?.uid || phoneUser?.uid || null,
+        ...(opId ? { opId } : {}),
         updated: merged.updated,
         rev: merged.pubRev,
         stRev: merged.stRev,

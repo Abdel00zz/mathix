@@ -71,9 +71,14 @@ const gridSnap = (p) => p.map((v) => { const n = round(v); return abs(v - n) < 0
 
 export const H = { abs, sqrt, cos, sin, hypot, round, min, max, PI, D, add, sub, mul, mid, pol, cmul, deg, norm, len, inBox, isR, num, cx, par, eq, piFrac, NOTABLE, exCos, exSin, nearest, magnet, sx, quad, snapTo, gridSnap };
 
-/* ---------- couleurs et traits ---------- */
-const COUL = { noir: '#14161C', bleu: '#3B4FD8', rouge: '#C62828', gris: '#737373', clair: '#B3B3B3', axe: '#333640', grille: '#E3E5EC', fond: '#F0F1FC' };
-const coul = (c, d = 'noir') => COUL[c || d] || c || COUL[d];
+/* ---------- couleurs et traits (fond clair restauré) ---------- */
+const COUL_LIGHT = { noir: '#14161C', bleu: '#3B4FD8', rouge: '#C62828', gris: '#6E7485', clair: '#B3B8C8', axe: '#333640', grille: '#E3E5EC', fond: '#EEF1FC', label: '#4A4F60' };
+const estSombre = () => false;
+const palette = () => COUL_LIGHT;
+const coul = (c, d = 'noir') => {
+  const P = palette();
+  return P[c || d] || c || P[d];
+};
 const DASH = 2; // JSXGraph : tirets courts
 
 const el = (t, c) => Object.assign(document.createElement(t), { className: c || '' });
@@ -213,7 +218,7 @@ export function mountFigure(box, target, mod, { JXG, tex, calme, fait = () => fa
     const A = F.axes || {}, m = 0.25 * (x1 - x0) / 10;
     curve('_ax', [x0, x1 - m], [0, 0], { color: 'axe', w: 0.9, arrow: true, size: 5, layer: 1 });
     curve('_ay', [0, 0], [y0, y1 - m], { color: 'axe', w: 0.9, arrow: true, size: 5, layer: 1 });
-    const petit = { petit: true, color: '#4A4F60' };
+    const petit = { petit: true, color: 'label' };
     if (A.re !== '') label('_lre', [x1 - m, 0], A.re ?? '\\mathrm{Re}', -60, { ...petit, sep: 6 });
     if (A.im !== '') label('_lim', [0, y1 - m], A.im ?? '\\mathrm{Im}', -30, { ...petit, sep: 6 });
     if (A.origin !== '') label('lO', [0, 0], A.origin ?? 'O', -135, { ...petit, sep: 3 });
@@ -371,12 +376,23 @@ export function mountFigure(box, target, mod, { JXG, tex, calme, fait = () => fa
   }
 
   now();
-  if (!calme) { target.classList.add('xp-trace'); setTimeout(() => target.classList.remove('xp-trace'), 1400); }
+  let traceTimer = 0;
+  if (!calme) { target.classList.add('xp-trace'); traceTimer = setTimeout(() => target.classList.remove('xp-trace'), 420); }
   /* planche montée cachée (section repliée) : on redessine quand elle prend sa taille */
+  let ro = null;
   if (typeof ResizeObserver === 'function') {
     let w0 = board.canvasWidth;
-    new ResizeObserver(() => { const w = target.clientWidth; if (w && w !== w0) { w0 = w; paint(); } }).observe(target);
+    ro = new ResizeObserver(() => { const w = target.clientWidth; if (w && w !== w0) { w0 = w; paint(); } });
+    ro.observe(target);
   }
-  box._fig = { maj: () => now(), get st() { return st; }, board };
+  const destroy = () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (traceTimer) { clearTimeout(traceTimer); traceTimer = 0; }
+    ro?.disconnect();
+    ro = null;
+    try { JXG.JSXGraph.freeBoard(board); } catch { /* ignore */ }
+    delete box._fig;
+  };
+  box._fig = { maj: () => now(), get st() { return st; }, board, destroy };
   return box._fig;
 }
