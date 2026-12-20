@@ -648,11 +648,11 @@ body[data-has-sb="0"] .sb-mob-btn {
   display: inline-grid;
   grid-auto-flow: column;
   place-items: center;
-  gap: 0.28rem;
+  gap: 0.24rem;
   flex: none;
-  min-width: 112px;
-  height: 38px;
-  padding: 0 1.05rem;
+  min-width: 78px;
+  height: 31px;
+  padding: 0 0.66rem;
   border: 0;
   border-radius: 999px;
   background: var(--tm-bg);
@@ -661,6 +661,12 @@ body[data-has-sb="0"] .sb-mob-btn {
   transition:
     background-color 420ms ease,
     color 420ms ease;
+}
+
+#quiz .mx-timer {
+  min-width: 72px;
+  height: 29px;
+  padding: 0 0.56rem;
 }
 
 .mx-timer__dot,
@@ -681,7 +687,7 @@ body[data-has-sb="0"] .sb-mob-btn {
 .mx-timer__track,
 .mx-timer__bar {
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 2.25;
 }
 
 .mx-timer__track {
@@ -691,6 +697,7 @@ body[data-has-sb="0"] .sb-mob-btn {
 
 .mx-timer__bar {
   stroke: var(--tm-c);
+  stroke-width: 2.65;
   stroke-linecap: round;
   stroke-dasharray: 100 100;
   stroke-dashoffset: calc((1 - clamp(0, var(--tm-p, 1), 1)) * 100);
@@ -700,15 +707,23 @@ body[data-has-sb="0"] .sb-mob-btn {
     opacity 360ms ease;
 }
 
+#quiz .mx-timer__track {
+  stroke-width: 2.4;
+}
+
+#quiz .mx-timer__bar {
+  stroke-width: 2.85;
+}
+
 .mx-timer__val {
   position: relative;
   z-index: 1;
   display: inline-block;
-  min-width: 4.1ch;
+  min-width: 3.8ch;
   text-align: center;
-  font: 500 15px/1 "Inter", system-ui, sans-serif;
+  font: 500 14.5px/1 "Inter", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--tm-ink);
   transition: color 420ms ease;
 }
@@ -723,17 +738,17 @@ body[data-has-sb="0"] .sb-mob-btn {
   display: inline-flex;
   align-items: center;
   min-width: auto;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .mx-digit-slot {
   position: relative;
   display: inline-block;
-  width: 0.65em;
-  height: 1.24em;
+  width: 0.62em;
+  height: 1.18em;
   overflow: hidden;
   text-align: center;
-  line-height: 1.24em;
+  line-height: 1.18em;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
@@ -750,7 +765,7 @@ body[data-has-sb="0"] .sb-mob-btn {
 
 .mx-colon {
   display: inline-block;
-  width: 0.3em;
+  width: 0.26em;
   text-align: center;
   transform: translateY(-0.04em);
   opacity: 0.38;
@@ -823,8 +838,9 @@ body[data-has-sb="0"] .sb-mob-btn {
 }
 
 @media (max-width: 639px) {
-  .mx-timer { min-width: 96px; height: 34px; padding: 0 0.85rem; }
-  .mx-timer__val { font-size: 0.86rem; }
+  .mx-timer { min-width: 68px; height: 28px; padding: 0 0.54rem; }
+  #quiz .mx-timer { min-width: 64px; height: 27px; padding: 0 0.48rem; }
+  .mx-timer__val { font-size: 13.5px; }
   .mx-timer__sub { display: none; }
 }
 

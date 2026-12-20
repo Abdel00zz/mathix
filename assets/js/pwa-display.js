@@ -260,7 +260,7 @@ export function syncPwaChrome() {
   // Bouton d'installation intégré dans la barre latérale (masqué automatiquement en mode installé)
   const installBtn = document.getElementById('sb-install');
   if (installBtn) {
-    const canInstallNow = !installed && (Boolean(deferredInstall) || os === 'ios');
+    const canInstallNow = !installed && (Boolean(deferredInstall || window.__mxInstall) || os === 'ios');
     installBtn.hidden = !canInstallNow;
     installBtn.setAttribute('data-tip', L.installTip);
     installBtn.setAttribute('aria-label', L.installTip);
@@ -271,9 +271,10 @@ export function syncPwaChrome() {
 
 export function triggerInAppInstall() {
   if (isPwaInstalled()) return;
-  if (deferredInstall) {
-    const ev = deferredInstall;
+  const ev = deferredInstall || window.__mxInstall || null;
+  if (ev) {
     deferredInstall = null;
+    window.__mxInstall = null;
     syncPwaChrome();
     Promise.resolve(ev.prompt?.())
       .then(() => ev.userChoice)

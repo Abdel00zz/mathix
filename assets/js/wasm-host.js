@@ -3098,7 +3098,7 @@ function parseClockSeconds(text) {
   return null;
 }
 
-function buildPillContourPath(w, h, strokeW = 1.5) {
+function buildPillContourPath(w, h, strokeW = 2.8) {
   const half = strokeW / 2;
   const r = Math.max(4, h / 2 - half);
   const xR = Math.max(w / 2, w - half - r);
@@ -3111,10 +3111,12 @@ function buildPillContourPath(w, h, strokeW = 1.5) {
 function ensureTimerRing(timerEl) {
   if (!timerEl) return null;
   let svg = timerEl.querySelector(':scope > .mx-timer__frame');
+  const inQuiz = Boolean(timerEl.closest('#quiz'));
+  const strokeW = inQuiz ? 2.85 : 2.65;
   const rect = timerEl.getBoundingClientRect();
-  const w = Math.max(88, Math.round(rect.width || 112));
-  const h = Math.max(30, Math.round(rect.height || 38));
-  const sizeKey = `${w}x${h}`;
+  const w = Math.max(60, Math.round(rect.width || (inQuiz ? 72 : 78)));
+  const h = Math.max(25, Math.round(rect.height || (inQuiz ? 29 : 31)));
+  const sizeKey = `${w}x${h}x${strokeW}`;
   if (!svg) {
     svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.classList.add('mx-timer__frame');
@@ -3133,7 +3135,7 @@ function ensureTimerRing(timerEl) {
   if (svg.dataset.sz !== sizeKey) {
     svg.dataset.sz = sizeKey;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    const d = buildPillContourPath(w, h, 1.5);
+    const d = buildPillContourPath(w, h, strokeW);
     svg.querySelector('.mx-timer__track')?.setAttribute('d', d);
     svg.querySelector('.mx-timer__bar')?.setAttribute('d', d);
   }
@@ -4643,6 +4645,7 @@ async function dispatchNativeNotification({ id, title, body, url } = {}) {
           // Android : petite icône de la barre d'état, silhouette blanche sur fond transparent.
           badge: `${ROOT_PREFIX}public/notif-badge-96.png`,
           vibrate: [120, 40, 120],
+          silent: false,
           tag,
           renotify: true,
           data: { url: cleanUrl },
@@ -4654,6 +4657,7 @@ async function dispatchNativeNotification({ id, title, body, url } = {}) {
       new Notification(cleanTitle, {
         body: cleanBody,
         icon: `${ROOT_PREFIX}public/icon-192.png`,
+        badge: `${ROOT_PREFIX}public/notif-badge-96.png`,
         tag,
       });
       return true;
@@ -5740,6 +5744,7 @@ async function boot() {
     initOfflineKit({ showToast });
     initPwaDisplay({
       onInstalled: () => {
+        setInstallPrompt(null);
         const isAr = document.documentElement.lang === 'ar';
         showToast(isAr ? 'تم تثبيت تطبيق Mathix' : 'Mathix installé sur votre appareil', 'ok');
       },

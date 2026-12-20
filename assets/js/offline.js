@@ -123,10 +123,12 @@ function currentClassId() {
   const sel = document.getElementById('set-class-select');
   if (sel && sel.value) return sel.value;
   try {
-    return JSON.parse(localStorage.getItem('mathplus:profile') || '{}').classId || '';
-  } catch {
-    return '';
-  }
+    const p = JSON.parse(localStorage.getItem('mathplus:profile') || '{}');
+    if (p?.classId) return p.classId;
+    if (p?.cls) return p.cls;
+  } catch {}
+  const hashMatch = String(location.hash || '').match(/^#\/eleve\/([^/?#]+)/);
+  return hashMatch ? decodeURIComponent(hashMatch[1]) : '';
 }
 
 const hasSW = () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator && location.protocol !== 'file:';
@@ -177,25 +179,26 @@ export function renderPwaBox() {
   const cid = currentClassId();
   const saved = cid ? packState[cid] : null;
   const busy = packProgress && packProgress.classId === cid;
+  const promptEv = installPrompt || window.__mxInstall || null;
 
   if (!hasSW()) {
     box.hidden = true;
     return;
   }
   // Rien à proposer : application installée ou non installable, et classe déjà disponible.
-  box.hidden = !installPrompt && !busy && (Boolean(saved) || !cid) && !(isIos() && !isStandalone());
+  const iosInstallable = isIos() && !isStandalone() && !promptEv;
+  box.hidden = !promptEv && !busy && (Boolean(saved) || !cid) && !iosInstallable;
 
-  let subText = installPrompt ? L.sub : L.subNoInstall;
+  let subText = promptEv ? L.sub : L.subNoInstall;
   if (busy) subText = L.progress(packProgress.done || 0, packProgress.total || 0);
-  else if (saved) subText = L.ready(((saved.bytes || 0) / 1048576).toFixed(1));
-  else if (isIos() && !isStandalone()) subText = L.iosHint;
+  else if (saved) subText = L.ready(Math.max(0.1, (saved.bytes || 0) / 1048576).toFixed(1));
+  else if (iosInstallable) subText = L.iosHint;
   if (sub) sub.textContent = subText;
 
   if (btn) {
-    const iosInstallable = isIos() && !isStandalone() && !installPrompt;
-    btn.textContent = (installPrompt || iosInstallable) ? L.install : L.download;
-    btn.hidden = !installPrompt && !iosInstallable && (Boolean(saved) || !cid);
-    btn.disabled = Boolean(busy) && !installPrompt && !iosInstallable;
+    btn.textContent = (promptEv || iosInstallable) ? L.install : L.download;
+    btn.hidden = !promptEv && !iosInstallable && (Boolean(saved) || !cid);
+    btn.disabled = Boolean(busy) && !promptEv && !iosInstallable;
   }
 }
 
@@ -208,10 +211,12 @@ export function setInstallPrompt(ev) {
 /** Clic sur le bouton de la boîte : installer si possible, sinon préparer la classe hors ligne. */
 export function handlePwaButton() {
   packManual = true;
-  if (installPrompt) {
-    const ev = installPrompt;
+  const ev = installPrompt || window.__mxInstall || null;
+  if (ev) {
     installPrompt = null;
+    window.__mxInstall = null;
     renderPwaBox();
+    import('./pwa-display.js').then((m) => m.setDeferredInstallPrompt?.(null)).catch(() => {});
     Promise.resolve(ev.prompt?.())
       .then(() => ev.userChoice)
       .then((choice) => {
@@ -234,8 +239,13 @@ export function initOfflineKit({ showToast }) {
   toast = showToast;
   window.addEventListener('offline', () => toast(t().offline, 'warn'));
   window.addEventListener('online', () => postToSW({ type: 'PACK_CHECK' }));
+  window.addEventListener('hashchange', () => {
+    renderPwaBox();
+    if (isStandalone() && currentClassId() && !packState[currentClassId()]) startPack();
+  });
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
+    window.__mxInstall = null;
     startPack();
   });
   // Les libellés suivent la langue de l'interface.
