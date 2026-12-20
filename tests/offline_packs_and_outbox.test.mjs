@@ -12,6 +12,7 @@ import {
   recoverOutboxEntry,
   restoreFailedBatch,
 } from '../assets/js/outbox-logic.js';
+import { buildOfflinePacks } from '../scripts/offline-packs.mjs';
 
 test('createOpId produces valid idempotency tokens', () => {
   const id = createOpId(1700000000000, 0.42);
@@ -97,5 +98,18 @@ test('offline-packs.json covers all 4 classes with existing files', () => {
     for (const u of p.requiredFiles) {
       assert.ok(fs.existsSync(path.join(root, u.replace(/^\//, ''))), `missing file ${u}`);
     }
+  }
+});
+
+test('scripts/offline-packs.mjs exports buildOfflinePacks and builds valid packs', () => {
+  assert.equal(typeof buildOfflinePacks, 'function');
+  const tmpOut = path.join(process.cwd(), 'public/data/.offline-packs.test.tmp.json');
+  try {
+    const res = buildOfflinePacks({ outFile: tmpOut, quiet: true });
+    assert.ok(res && res.payload && res.version);
+    assert.ok(Object.keys(res.classes).length >= 4);
+    assert.ok(fs.existsSync(tmpOut));
+  } finally {
+    if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut);
   }
 });

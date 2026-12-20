@@ -4,11 +4,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-
-const ROOT = process.cwd();
-const PUBLIC_DIR = path.join(ROOT, 'public');
-const DATA_DIR = path.join(PUBLIC_DIR, 'data');
-const OUT_FILE = path.join(DATA_DIR, 'offline-packs.json');
+import { fileURLToPath } from 'node:url';
 
 function toPublicUrl(raw) {
   if (typeof raw !== 'string') return '';
@@ -19,8 +15,8 @@ function toPublicUrl(raw) {
   return `/public/data/${clean}`;
 }
 
-function urlToDiskPath(url) {
-  return path.join(ROOT, url.replace(/^\//, '').split('?')[0]);
+function urlToDiskPath(root, url) {
+  return path.join(root, url.replace(/^\//, '').split('?')[0]);
 }
 
 function readJsonSafe(diskPath) {
@@ -48,19 +44,25 @@ function collectEntries(list, targetSet) {
   }
 }
 
-function main() {
-  const manifestDisk = path.join(DATA_DIR, 'manifest.json');
+export function buildOfflinePacks(options = {}) {
+  const opts = typeof options === 'string' ? { root: options } : (options || {});
+  const root = opts.root ? path.resolve(opts.root) : process.cwd();
+  const publicDir = path.join(root, 'public');
+  const dataDir = path.join(publicDir, 'data');
+  const outFile = opts.outFile ? path.resolve(root, opts.outFile) : path.join(dataDir, 'offline-packs.json');
+  const quiet = Boolean(opts.quiet || opts.silent);
+
+  const manifestDisk = path.join(dataDir, 'manifest.json');
   const manifestRes = readJsonSafe(manifestDisk);
   if (!manifestRes.ok || !manifestRes.data) {
-    console.error('[offline-packs] Impossible de lire public/data/manifest.json :', manifestRes.error);
-    process.exit(1);
+    throw new Error(`[offline-packs] Impossible de lire public/data/manifest.json : ${manifestRes.error}`);
   }
 
   const fileMetaCache = new Map();
   const inspectFile = (url) => {
     const cleanUrl = url.split('?')[0];
     if (fileMetaCache.has(cleanUrl)) return fileMetaCache.get(cleanUrl);
-    const disk = urlToDiskPath(cleanUrl);
+    const disk = urlToDiskPath(root, cleanUrl);
     if (!fs.existsSync(disk) || !fs.statSync(disk).isFile()) {
       fileMetaCache.set(cleanUrl, null);
       return null;
@@ -89,7 +91,7 @@ function main() {
     const requiredSet = new Set();
     const optionalSet = new Set();
     const clsUrl = toPublicUrl(entry.path || `data/classes/${classId}.json`);
-    const clsDisk = urlToDiskPath(clsUrl);
+    const clsDisk = urlToDiskPath(root, clsUrl);
     const clsRes = readJsonSafe(clsDisk);
     if (!clsRes.ok || !clsRes.data) {
       missingRefs.push({ classId, url: clsUrl, reason: clsRes.error });
@@ -112,7 +114,7 @@ function main() {
     }
 
     for (const mUrl of chapterManifests) {
-      const mDisk = urlToDiskPath(mUrl);
+      const mDisk = urlToDiskPath(root, mUrl);
       if (!fs.existsSync(mDisk)) {
         optionalSet.add(mUrl);
         continue;
@@ -136,7 +138,7 @@ function main() {
       `/public/data/${classId}/problemes/index.json`,
     ];
     for (const idxUrl of classIndices) {
-      const idxDisk = urlToDiskPath(idxUrl);
+      const idxDisk = urlToDiskPath(root, idxUrl);
       if (!fs.existsSync(idxDisk)) {
         optionalSet.add(idxUrl);
         continue;
@@ -152,14 +154,14 @@ function main() {
 
     // Ajoute tout JSON existant dans les sous-dossiers de la classe (examens, exercices, etc.)
     // pour garantir l'ouverture hors ligne complète sans dépendre d'un crawl runtime.
-    const classDir = path.join(DATA_DIR, classId);
+    const classDir = path.join(dataDir, classId);
     if (fs.existsSync(classDir)) {
       const walk = (dir) => {
         for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
           const full = path.join(dir, d.name);
           if (d.isDirectory()) walk(full);
           else if (d.isFile() && d.name.endsWith('.json')) {
-            const rel = path.relative(ROOT, full).replace(/\\/g, '/');
+            const rel = path.relative(root, full).replace(/\\/g, '/');
             requiredSet.add(`/${rel}`);
           }
         }
@@ -217,20 +219,40 @@ function main() {
     12,
   );
 
-  fs.writeFileSync(OUT_FILE, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(outFile, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
 
-  const summary = Object.values(classes)
-    .map((c) => `${c.id}: ${c.fileCount} fichiers (${(c.totalBytes / 1048576).toFixed(2)} Mo, v=${c.version})`)
-    .join('\n  ');
-  console.log(`[offline-packs] Écrit ${path.relative(ROOT, OUT_FILE)} (v=${payload.version})\n  ${summary}`);
+  if (!quiet) {
+    const summary = Object.values(classes)
+      .map((c) => `${c.id}: ${c.fileCount} fichiers (${(c.totalBytes / 1048576).toFixed(2)} Mo, v=${c.version})`)
+      .join('\n  ');
+    console.log(`[offline-packs] Écrit ${path.relative(root, outFile)} (v=${payload.version})\n  ${summary}`);
 
-  if (missingRefs.length) {
-    console.warn(`[offline-packs] ${missingRefs.length} référence(s) déclarée(s) absente(s) sur disque :`);
-    for (const m of missingRefs.slice(0, 20)) {
-      console.warn(`  - [${m.classId}] ${m.url} (${m.reason})`);
+    if (missingRefs.length) {
+      console.warn(`[offline-packs] ${missingRefs.length} référence(s) déclarée(s) absente(s) sur disque :`);
+      for (const m of missingRefs.slice(0, 20)) {
+        console.warn(`  - [${m.classId}] ${m.url} (${m.reason})`);
+      }
+      if (missingRefs.length > 20) console.warn(`  ... et ${missingRefs.length - 20} autre(s).`);
     }
-    if (missingRefs.length > 20) console.warn(`  ... et ${missingRefs.length - 20} autre(s).`);
   }
+
+  return {
+    payload,
+    outFile,
+    missingRefs,
+    version: payload.version,
+    classes: payload.classes,
+  };
 }
 
-main();
+export default buildOfflinePacks;
+
+const isDirectRun = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  try {
+    buildOfflinePacks();
+  } catch (err) {
+    console.error(err?.message || err);
+    process.exit(1);
+  }
+}
