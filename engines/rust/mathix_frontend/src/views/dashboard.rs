@@ -332,13 +332,19 @@ fn render_learn_tab(
     let lbl_quiz = if is_ar { "اختبار" } else { "Quiz" };
     let lbl_exo = if is_ar { "تمارين" } else { "Exercices" };
     let account_lock_row = |label: &str, detail: &str, reason: &str| -> String {
+        let step_ico = match reason {
+            "revision" => "book-open",
+            "quiz" => "quiz",
+            "exercices" => "edit",
+            _ => "lock",
+        };
         format!(
             r##"<li data-kind="{reason}" class="stp l stp--account" data-locked="true" title="{lock_title_attr}">
-              <span class="si l" aria-hidden="true">{lock}</span>
+              <span class="si" aria-hidden="true">{ico}</span>
               <span class="tx"><b class="ar-auto">{label}</b><small class="ar-auto">{detail}</small></span>
               <button type="button" class="stp-btn stp-btn--acct ar-auto" {act} data-reason="{reason}">{acct_cta}</button>
             </li>"##,
-            lock = icon("lock", 22, ""),
+            ico = icon(step_ico, 22, ""),
             act = data_action(Action::RequireAccount),
         )
     };

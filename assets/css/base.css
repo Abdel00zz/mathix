@@ -11,7 +11,7 @@ html {
   accent-color: var(--accent);
   caret-color: var(--accent);
   overflow-x: clip;
-  scroll-padding-block: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + var(--cadre, 0px) + 12px);
+  scroll-padding-block: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 16px);
   /* Barre de défilement fine, de la teinte du contour : elle se fond dans le cadre. */
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--contour, var(--line)) 62%, var(--muted)) transparent;
@@ -27,17 +27,15 @@ html {
 }
 
 :root {
-  --sbw: 272px;
-  /* Cadre de la page : marge extérieure + épaisseur du contour gris. */
-  --marge: 8px;
-  --trait: 7px;
-  --cadre: calc(var(--marge) + var(--trait));
-}
-@media (max-width: 700px) {
-  :root { --marge: 4px; --trait: 5px; }
+  --sbw: 196px;
+  /* Toile éditoriale ouverte bord à bord (sans cadre gris périphérique). */
+  --marge: 0px;
+  --trait: 0px;
+  --cadre: 0px;
+  --cadre-r: 0px;
 }
 :root[data-sb="collapsed"] {
-  --sbw: 68px;
+  --sbw: 52px;
 }
 
 body {
@@ -53,7 +51,8 @@ body {
   font: 400 1rem/1.5 var(--sans);
   font-variation-settings: "opsz" 14;
   -webkit-font-smoothing: antialiased;
-  padding-inline-start: var(--sbw);
+  padding-inline-start: calc(var(--sbw) + var(--cadre));
+  padding-inline-end: var(--cadre);
   /* La marge de la barre latérale change d'un coup (une seule mise en page) ;
      le contenu glisse ensuite en transform (FLIP, wasm-host.js). */
   transition:
@@ -61,21 +60,32 @@ body {
     color 240ms ease;
 }
 :root[data-sb="collapsed"] body {
-  padding-inline-start: var(--sbw);
+  padding-inline-start: calc(var(--sbw) + var(--cadre));
+  padding-inline-end: var(--cadre);
 }
 
-@media (max-width: 1024px) and (min-width: 900px) and (hover: hover) {
-  :root,
+/* Tablette portrait (721px–899px) : rail fixe compact 172px ↔ 52px, aligné avec --cadre. */
+@media (min-width: 721px) and (max-width: 899px) {
+  :root {
+    --sbw: 172px;
+  }
   :root[data-sb="collapsed"] {
-    --sbw: 68px;
-  }
-  :root[data-sb="collapsed"] body {
-    padding-inline-start: var(--sbw);
+    --sbw: 52px;
   }
 }
 
-/* Tiroir tablette portrait (<= 899px), mobile et tablette tactile : plus de marge latérale. */
-@media (max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+/* Tablette paysage (900px–1024px) : rail fixe compact 184px ↔ 52px, aligné avec --cadre. */
+@media (min-width: 900px) and (max-width: 1024px) {
+  :root {
+    --sbw: 184px;
+  }
+  :root[data-sb="collapsed"] {
+    --sbw: 52px;
+  }
+}
+
+/* Mobile (<= 720px) : tiroir coulissant compact, plus de marge latérale. */
+@media (max-width: 720px) {
   :root,
   :root[data-sb="collapsed"] {
     --sbw: 0px;
@@ -83,6 +93,7 @@ body {
   body,
   :root[data-sb="collapsed"] body {
     padding-inline-start: 0;
+    padding-inline-end: 0;
   }
 }
 
@@ -91,6 +102,7 @@ body[data-v="login"],
 body[data-v="admin"] {
   --sbw: 0px !important;
   padding-inline-start: 0 !important;
+  padding-inline-end: 0 !important;
 }
 body[data-has-sb="0"] .sb,
 body[data-has-sb="0"] .sb-mob-btn,
@@ -118,9 +130,52 @@ button, summary, [role="button"], [role="tab"], [role="checkbox"], label, .btn {
   user-select: none;
   -webkit-touch-callout: none;
 }
-@media (display-mode: standalone) {
-  /* App installée : pas d'effet élastique ni de « tirer pour actualiser » sur la page. */
-  html, body { overscroll-behavior-y: none; }
+/* Voile translucide de la barre d'état iOS (Dynamic Island / encoche) & Android edge-to-edge */
+.pwa-status-veil {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--sat, env(safe-area-inset-top, 0px));
+  z-index: 410;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  backdrop-filter: saturate(160%) blur(12px);
+}
+body[data-v="login"] .pwa-status-veil,
+body[data-v="admin"] .pwa-status-veil {
+  display: none;
+}
+
+/* Zone de sécurité supérieure unique (évite le double padding :root + vues) */
+body:not([data-v="login"]):not([data-v="admin"]) #app {
+  padding-top: var(--sat, env(safe-area-inset-top, 0px));
+  min-height: var(--app-vh, 100dvh);
+}
+
+/* Mode PWA installée (Android WebAPK plein écran & iOS écran d'accueil) */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body {
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) {
+  overscroll-behavior: none;
+}
+html:is([data-pwa-mode="standalone"], [data-pwa-mode="fullscreen"]) body {
+  overscroll-behavior: none;
+  min-height: var(--app-vh, 100dvh);
+}
+html:fullscreen,
+html:-webkit-full-screen {
+  background-color: var(--bg);
+}
+html:fullscreen::backdrop,
+html:-webkit-full-screen::backdrop {
+  background-color: var(--bg);
+}
+html.is-kb-open body:not([data-v="admin"]) #app {
+  padding-bottom: var(--kb-inset, 0px);
 }
 a { color: inherit; }
 [hidden] { display: none !important; }
@@ -211,7 +266,7 @@ kbd {
   max-width: min(100%, var(--home-max, 820px));
   margin: 0 auto;
   padding: calc(clamp(20px, 2.6vw, 36px) * var(--space-y, 1)) clamp(16px, 3vw, 32px) calc(48px * var(--space-y, 1));
-  transition: max-width 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Pas de transition max-width/padding (évite le reflow par image) : le FLIP JS anime en transform GPU. */
 }
 :root[data-sb="collapsed"] .page-main {
   max-width: min(100%, 1000px);
@@ -633,11 +688,10 @@ dialog p {
 }
 
 
-/* ═════════ Fond et cadre communs (vues élève) ═════════
-   Un semis de points fixe, presque effacé derrière le texte et plus net vers
-   les bords ; un contour gris arrondi qui encadre la page. Le contour est une
-   couche fixe au-dessus du contenu (sous les boîtes et les toasts) : son ombre
-   pleine masque ce qui défile dans la marge. Admin et impression : sans. */
+/* ═════════ Fond éditorial commun (vues élève) ═════════
+   Un semis de points discret, presque effacé derrière le texte et légèrement
+   plus présent vers les marges extérieures sur grand écran ; toile ouverte
+   bord à bord sans contour gris périphérique. Admin et impression : sans. */
 body:not([data-v="admin"])::before {
   content: "";
   position: fixed;
@@ -646,36 +700,11 @@ body:not([data-v="admin"])::before {
   pointer-events: none;
   contain: strict;
   will-change: transform;
-  background: radial-gradient(circle, var(--point-bord, transparent) 1.1px, transparent 1.45px) calc(50% + var(--sbw) / 2) 16px / 32px 32px;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
-  mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 470px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 - 350px), rgb(0 0 0 / 0.3) calc(50% + var(--sbw) / 2 + 350px), #000 calc(50% + var(--sbw) / 2 + 470px));
-}
-body:not([data-v="admin"])::after {
-  content: "";
-  position: fixed;
-  inset:
-    calc(var(--marge) + env(safe-area-inset-top, 0px))
-    calc(var(--marge) + env(safe-area-inset-right, 0px))
-    calc(var(--marge) + env(safe-area-inset-bottom, 0px))
-    calc(var(--marge) + env(safe-area-inset-left, 0px));
-  z-index: 400;
-  border: var(--trait) solid var(--contour, var(--line));
-  border-radius: var(--cadre-r, 20px);
-  /* Dehors : un aplat du fond masque ce qui défile dans la marge.
-     Dedans : un filet gravé, puis un fondu bref en haut et en bas, pour que
-     le contenu s'efface en glissant sous le contour au lieu d'être tranché. */
-  box-shadow:
-    0 0 0 60px var(--bg),
-    inset 0 0 0 1px color-mix(in oklab, var(--contour, var(--line)) 90%, var(--ink)),
-    inset 0 10px 8px -8px var(--bg),
-    inset 0 -10px 8px -8px var(--bg);
-  pointer-events: none;
-  will-change: transform;
-}
-@media (max-width: 700px) {
-  :root { --cadre-r: 16px; }
+  background: radial-gradient(circle, var(--point-bord, transparent) 1px, transparent 1.35px) calc(50% + var(--sbw) / 2) 16px / 32px 32px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 480px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 - 340px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 + 340px), #000 calc(50% + var(--sbw) / 2 + 480px));
+  mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 480px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 - 340px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 + 340px), #000 calc(50% + var(--sbw) / 2 + 480px));
 }
 body[data-v="admin"] { --cadre: 0px; }
 @media print {
-  body::before, body::after { display: none !important; }
+  body::before, body::after, .pwa-status-veil { display: none !important; }
 }

@@ -96,16 +96,36 @@ console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).
   ];
   const h = crypto.createHash('sha256');
   for (const f of SHELL_FILES) if (fs.existsSync(f)) h.update(f).update(fs.readFileSync(f));
-  // Coque précachée par le SW à l'installation : URL versionnées de index.html + polices KaTeX.
+  // Coque précachée par le SW à l'installation : URL versionnées de index.html + polices Caveat & KaTeX.
   const page = fs.readFileSync('index.html', 'utf8');
-  const shell = new Set();
-  for (const m of page.matchAll(/["']((?:assets\/min|engines|vendor\/katex)\/[^"'\s]+)["']/g)) shell.add(m[1]);
-  for (const f of fs.existsSync('vendor/katex/fonts') ? fs.readdirSync('vendor/katex/fonts') : []) {
-    if (f.endsWith('.woff2')) shell.add(`vendor/katex/fonts/${f}`);
+  const versioned = new Set();
+  for (const m of page.matchAll(/["']((?:assets\/min\/(?:host\.min\.js|app\.min\.css)|engines\/mathix_app\.wasm)\?v=[^"'\s]+)["']/g)) {
+    versioned.add(m[1]);
   }
+  const shell = new Set([
+    '/',
+    '/index.html',
+    '/manifest.webmanifest?v=20261219b',
+    '/public/icon-192.png',
+    '/public/icon-512.png',
+    '/public/apple-touch-icon.png',
+    '/public/notif-badge-96.png',
+    '/public/brand/mark-ink.png',
+    '/public/brand/mark-alpha.png',
+    '/public/brand/mark-dot.png',
+    '/assets/fonts/caveat-700.woff2',
+    '/public/data/manifest.json',
+    '/public/data/consignes.json',
+  ]);
+  for (const m of page.matchAll(/["']((?:assets\/min|engines|vendor\/katex)\/[^"'\s]+)["']/g)) shell.add(`/${m[1]}`);
+  for (const f of fs.existsSync('vendor/katex/fonts') ? fs.readdirSync('vendor/katex/fonts') : []) {
+    if (f.endsWith('.woff2')) shell.add(`/vendor/katex/fonts/${f}`);
+  }
+  const versionedList = [...versioned];
   const shellList = [...shell].sort();
   const swSrc = fs
     .readFileSync('sw.js', 'utf8')
+    .replace(/\/\* @versioned-assets \*\/[\s\S]*?\/\* @end-versioned-assets \*\//, () => `/* @versioned-assets */ ${JSON.stringify(versionedList, null, 2)} /* @end-versioned-assets */`)
     .replace(/\/\* @build-assets \*\/[\s\S]*?\/\* @end-build-assets \*\//, () => `/* @build-assets */ ${JSON.stringify(shellList, null, 2)} /* @end-build-assets */`);
   const withoutVersion = swSrc.replace(/const SW_VERSION = '[^']*';/, "const SW_VERSION = '';");
   h.update(withoutVersion);

@@ -573,11 +573,43 @@ fn elements(v: &Value, c: &Ctx, f: &Figs) -> String {
 
 /* ── Blocs ──────────────────────────────────────────────────────────────── */
 
+fn qst_h3_inner(raw: &str, c: &Ctx) -> (bool, String) {
+    let trimmed = raw.trim();
+    let is_q = trimmed.ends_with('?');
+    if !is_q {
+        return (false, mk(trimmed, c));
+    }
+    let body = trimmed
+        .trim_end_matches('?')
+        .trim_end_matches(|ch: char| ch.is_whitespace() || ch == '\u{a0}' || ch == '\u{202f}');
+    let (prefix, focus) = math_engine::socratic::split_socratic_focus(body);
+    let balanced = prefix.matches('$').count() % 2 == 0;
+    let inner = if balanced && !focus.is_empty() && !prefix.trim().is_empty() {
+        format!(
+            r#"<span class="q-lead">{}</span> <span class="q-cible">{}</span>"#,
+            mk(prefix.trim(), c),
+            mk(focus.trim(), c)
+        )
+    } else {
+        format!(r#"<span class="q-cible">{}</span>"#, mk(body, c))
+    };
+    (
+        true,
+        format!(r#"<span class="q-corps">{inner}&#x202f;<span class="q-pt">?</span></span>"#),
+    )
+}
+
 fn idee_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
+    let title = text_of(blk, "title");
+    let title_ar = text_of(blk, "titleAr");
+    if title.trim().is_empty() && title_ar.trim().is_empty() {
+        return format!(r#"<section class="idee idee--intro rv">{}</section>"#, elements(&blk["body"], c, f));
+    }
+    let (is_q, h3_body) = qst_h3_inner(title, c);
+    let cls = if is_q { "titre est-qst" } else { "titre" };
     format!(
-        r#"<section class="idee rv"><header class="titre"><h3>{}</h3>{}</header>{}</section>"#,
-        mk(text_of(blk, "title"), c),
-        ar_badge(text_of(blk, "titleAr"), "p", c),
+        r#"<section class="idee rv"><header class="{cls}"><h3>{h3_body}</h3>{}</header>{}</section>"#,
+        ar_badge(title_ar, "p", c),
         elements(&blk["body"], c, f)
     )
 }

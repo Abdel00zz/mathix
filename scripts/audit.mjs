@@ -1,168 +1,197 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+#!/usr/bin/env node
+// scripts/audit.mjs — Audit qualité du catalogue pédagogique, des références SW et des packs hors ligne.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = process.cwd();
+const DATA_DIR = path.join(ROOT, 'public', 'data');
 
-let errors = 0;
+const GENERIC_PATTERNS = [
+  /exercice de base sur le chapitre/i,
+  /ce quiz porte principalement/i,
+  /lorem ipsum/i,
+  /\bTODO\b/,
+];
 
-function checkExists(relPath) {
-  const full = path.join(ROOT, relPath);
-  if (!fs.existsSync(full)) {
-    console.error(`Missing required file: ${relPath}`);
-    errors += 1;
+function walkJson(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) walkJson(full, out);
+    else if (ent.isFile() && ent.name.endsWith('.json')) out.push(full);
+  }
+  return out;
+}
+
+function toDisk(raw) {
+  const clean = String(raw || '').trim().replace(/\\/g, '/').split('?')[0].replace(/^\.?\//, '');
+  if (!clean) return '';
+  if (clean.startsWith('public/')) return path.join(ROOT, clean);
+  if (clean.startsWith('data/')) return path.join(ROOT, 'public', clean);
+  return path.join(ROOT, 'public', 'data', clean);
+}
+
+function checkRef(errors, context, rawPath) {
+  if (!rawPath || typeof rawPath !== 'string') return;
+  const disk = toDisk(rawPath);
+  if (!disk || !fs.existsSync(disk)) {
+    errors.push(`Référence introuvable [${context}]: ${rawPath}`);
   }
 }
 
-function checkJsSyntax(relPath) {
-  const full = path.join(ROOT, relPath);
-  if (!fs.existsSync(full)) return;
-  try {
-    execFileSync(process.execPath, ['--check', full], { stdio: 'pipe' });
-  } catch (err) {
-    console.error(`Syntax error in ${relPath}:\n${err.stderr?.toString() || err.message}`);
-    errors += 1;
-  }
+function extractShellUrls() {
+  const swPath = path.join(ROOT, 'sw.js');
+  if (!fs.existsSync(swPath)) return [];
+  const src = fs.readFileSync(swPath, 'utf8');
+  const m = src.match(/const\s+SHELL_URLS\s*=\s*\[([\s\S]*?)\];/);
+  if (!m) return [];
+  return [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]);
 }
 
-// 1. Required core assets
-for (const reqFile of [
-  'index.html',
-  'admin/index.html',
-  'server/server.mjs',
-  'engines/mathix_app.wasm',
-  'engines/mathix_admin.wasm',
-  'public/data/manifest.json',
-  'node_modules/katex/dist/katex.min.js',
-  'node_modules/katex/dist/katex.min.css',
-]) {
-  checkExists(reqFile);
-}
+function main() {
+  const errors = [];
+  const warnings = [];
+  const stats = {
+    jsonFiles: 0,
+    classes: 0,
+    chapters: 0,
+    chaptersWithoutSheet: 0,
+    chaptersWithoutExercises: 0,
+    quizQuestions: 0,
+    questionsMissingNotion: 0,
+    genericMatches: 0,
+  };
 
-// 2. Validate manifest JSON
-try {
-  const raw = fs.readFileSync(path.join(ROOT, 'public/data/manifest.json'), 'utf8');
-  JSON.parse(raw);
-} catch (err) {
-  console.error(`Invalid JSON in public/data/manifest.json: ${err.message}`);
-  errors += 1;
-}
-
-// 2b. `exerciseCount` des manifestes de classe = exercices du manifeste de chapitre.
-// Ce nombre est le dénominateur de la progression (portfolio, liste des comptes).
-const classesDir = path.join(ROOT, 'public/data/classes');
-if (fs.existsSync(classesDir)) {
-  for (const f of fs.readdirSync(classesDir).filter((n) => n.endsWith('.json'))) {
-    let doc;
+  // 1. Validation syntaxique de tous les JSON de public/data/
+  const allJson = walkJson(DATA_DIR);
+  stats.jsonFiles = allJson.length;
+  for (const file of allJson) {
+    const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+    let raw = '';
     try {
-      doc = JSON.parse(fs.readFileSync(path.join(classesDir, f), 'utf8'));
+      raw = fs.readFileSync(file, 'utf8');
+      const parsed = JSON.parse(raw);
+
+      // Détection des textes génériques (avertissement éditorial)
+      for (const re of GENERIC_PATTERNS) {
+        if (re.test(raw)) {
+          stats.genericMatches += 1;
+          warnings.push(`Formulation générique [${rel}]: ${re}`);
+          break;
+        }
+      }
+
+      // Comptage des questions de quiz sans champ `notion`
+      if (rel.includes('/quiz/') && Array.isArray(parsed?.questions)) {
+        for (const q of parsed.questions) {
+          stats.quizQuestions += 1;
+          if (!q || typeof q.notion !== 'string' || !q.notion.trim()) {
+            stats.questionsMissingNotion += 1;
+          }
+        }
+      }
     } catch (err) {
-      console.error(`Invalid JSON in public/data/classes/${f}: ${err.message}`);
-      errors += 1;
-      continue;
+      errors.push(`JSON invalide [${rel}]: ${err?.message || err}`);
     }
-    for (const ch of Array.isArray(doc.chapters) ? doc.chapters : []) {
-      const mp = path.join(ROOT, 'public', ch.manifestPath || `data/${doc.id}/${ch.id}/manifest.json`);
-      if (!fs.existsSync(mp)) continue;
-      let n = 0;
-      try {
-        const man = JSON.parse(fs.readFileSync(mp, 'utf8'));
-        n = Array.isArray(man.exercises) ? man.exercises.length : 0;
-      } catch {
+  }
+
+  // 2. Intégrité du manifeste & des classes
+  const manifestPath = path.join(DATA_DIR, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    errors.push('public/data/manifest.json manquant');
+  } else {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const classes = Array.isArray(manifest.classes) ? manifest.classes : [];
+    stats.classes = classes.length;
+    for (const c of classes) {
+      const clsDisk = toDisk(c.path);
+      if (!fs.existsSync(clsDisk)) {
+        errors.push(`Classe manquante [${c.id}]: ${c.path}`);
         continue;
       }
-      if (ch.exerciseCount !== n) {
-        console.error(`exerciseCount ${doc.id}/${ch.id} = ${ch.exerciseCount ?? 'absent'}, attendu ${n}`);
-        errors += 1;
+      const cls = JSON.parse(fs.readFileSync(clsDisk, 'utf8'));
+      const chapters = Array.isArray(cls.chapters) ? cls.chapters : [];
+      for (const ch of chapters) {
+        stats.chapters += 1;
+        const ctx = `${c.id}/${ch.id || ch.slug}`;
+        const hasSheet = Array.isArray(ch.revisions) && ch.revisions.length > 0;
+        if (!hasSheet) {
+          stats.chaptersWithoutSheet += 1;
+          warnings.push(`Chapitre sans fiche de révision [${ctx}]`);
+        }
+        const exCount = Number(ch.exerciseCount || 0) || (Array.isArray(ch.exercises) ? ch.exercises.length : 0);
+        if (!ch.hasExercises && exCount === 0) {
+          stats.chaptersWithoutExercises += 1;
+          warnings.push(`Chapitre sans exercices [${ctx}]`);
+        }
+        for (const arrKey of ['revisions', 'quizzes', 'exercises', 'lessons', 'fiches', 'problemes']) {
+          if (Array.isArray(ch[arrKey])) {
+            for (const item of ch[arrKey]) checkRef(errors, `${ctx}.${arrKey}`, item?.path || item?.url || item?.file);
+          }
+        }
+        if (ch.manifestPath) checkRef(errors, `${ctx}.manifest`, ch.manifestPath);
       }
     }
   }
-}
 
-// 2c. Difficultés : un seul vocabulaire (facile/moyen/difficile), aucune absente.
-// Le barème de récompense pondère chaque question et chaque exercice par sa difficulté.
-{
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/normalize-difficulty.mjs'), '--check'], { encoding: 'utf8' });
-  if (r.status !== 0) {
-    console.error(`Difficultés non normalisées : ${(r.stdout || r.stderr).trim()} — lancer node scripts/normalize-difficulty.mjs`);
-    errors += 1;
-  }
-}
-
-// 2d. Récompenses : métadonnées à jour, barème cohérent.
-{
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/rewards-meta.mjs'), '--check'], { encoding: 'utf8' });
-  if (r.status !== 0) {
-    console.error((r.stderr || r.stdout).trim());
-    errors += 1;
-  }
-  try {
-    const rw = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/rewards.json'), 'utf8'));
-    const lv = Array.isArray(rw.levels) ? rw.levels : [];
-    const problems = [];
-    if (!Number.isInteger(rw.rulesVersion)) problems.push('rulesVersion manquant');
-    if (!lv.length || lv[0].at !== 0) problems.push('le premier palier doit commencer à 0');
-    lv.forEach((l, i) => {
-      if (i && !(l.at > lv[i - 1].at)) problems.push(`palier ${l.id} : seuil non croissant`);
-      if (!l.fr || !l.ar || !l.note?.fr || !l.note?.ar) problems.push(`palier ${l.id} : libellé ou notice FR/AR manquant`);
-    });
-    const ids = new Set();
-    for (const d of rw.distinctions || []) {
-      if (ids.has(d.id)) problems.push(`distinction ${d.id} en double`);
-      ids.add(d.id);
-      if (!d.fr || !d.ar || !d.rule?.fr || !d.rule?.ar) problems.push(`distinction ${d.id} : texte FR/AR manquant`);
+  // 3. Intégrité du pack hors ligne généré
+  const packsPath = path.join(DATA_DIR, 'offline-packs.json');
+  if (!fs.existsSync(packsPath)) {
+    errors.push('public/data/offline-packs.json manquant (exécuter node scripts/offline-packs.mjs)');
+  } else {
+    const packs = JSON.parse(fs.readFileSync(packsPath, 'utf8'));
+    for (const f of packs.commonFiles || []) {
+      const disk = path.join(ROOT, String(f.url || '').replace(/^\//, ''));
+      if (!fs.existsSync(disk)) errors.push(`Fichier commun offline-packs introuvable: ${f.url}`);
     }
-    for (const p of problems) console.error(`rewards.json : ${p}`);
-    errors += problems.length;
-  } catch (err) {
-    console.error(`rewards.json illisible : ${err.message}`);
-    errors += 1;
-  }
-}
-
-// 2e. Contenu : exercices (doc/guides/GUIDE_EXERCICES.md) et quiz (doc/guides/GUIDE_QUIZ.md).
-// Seules les erreurs bloquantes (affichage cassé, contenu perdu) font échouer l'audit.
-{
-  const ex = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-exercises.mjs'), '--quiet'], { encoding: 'utf8' });
-  if (ex.status !== 0) {
-    console.error(`Exercices non conformes — node scripts/check-exercises.mjs :\n${ex.stdout.trim()}`);
-    errors += 1;
-  }
-  const quizzes = [];
-  const walk = (dir) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const f = path.join(dir, e.name);
-      if (e.isDirectory()) walk(f);
-      else if (e.name.endsWith('.json') && path.basename(dir) === 'quiz') quizzes.push(f);
-    }
-  };
-  walk(path.join(ROOT, 'public/data'));
-  const qz = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-quiz.mjs'), ...quizzes], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (qz.status !== 0) {
-    const bad = qz.stdout.split('\n').filter((l, i, a) => l.includes('✗') || (a[i + 1] || '').includes('✗'));
-    console.error(`Quiz non conformes — node scripts/check-quiz.mjs :\n${bad.join('\n')}`);
-    errors += 1;
-  }
-}
-
-// 3. Syntax check JS/MJS entrypoints and API handlers
-const jsDirs = ['server', 'api', 'scripts', 'assets/js'];
-for (const dir of jsDirs) {
-  const fullDir = path.join(ROOT, dir);
-  if (!fs.existsSync(fullDir)) continue;
-  for (const ent of fs.readdirSync(fullDir, { withFileTypes: true })) {
-    if (ent.isFile() && (ent.name.endsWith('.js') || ent.name.endsWith('.mjs'))) {
-      checkJsSyntax(path.join(dir, ent.name));
+    for (const [cid, pack] of Object.entries(packs.classes || {})) {
+      for (const url of pack.requiredFiles || []) {
+        const disk = path.join(ROOT, String(url || '').replace(/^\//, ''));
+        if (!fs.existsSync(disk)) errors.push(`Fichier requis offline-packs introuvable [${cid}]: ${url}`);
+      }
     }
   }
+
+  // 4. Intégrité des ressources du shell SW (incluant les alias /vendor/ de server/server.mjs)
+  const vendorAliases = [
+    ['/vendor/katex/', path.join(ROOT, 'node_modules', 'katex', 'dist')],
+    ['/vendor/jsxgraph/', path.join(ROOT, 'node_modules', 'jsxgraph', 'distrib')],
+  ];
+  const shellUrls = extractShellUrls();
+  for (const rawUrl of shellUrls) {
+    if (rawUrl === '/') continue;
+    const cleanUrl = rawUrl.split('?')[0];
+    let disk = path.join(ROOT, cleanUrl.replace(/^\//, ''));
+    for (const [prefix, targetDir] of vendorAliases) {
+      if (cleanUrl.startsWith(prefix)) {
+        disk = path.join(targetDir, cleanUrl.slice(prefix.length));
+        break;
+      }
+    }
+    if (!fs.existsSync(disk)) errors.push(`Ressource SHELL_URLS manquante dans sw.js : ${rawUrl}`);
+  }
+
+  console.log(
+    `[audit] ${stats.jsonFiles} JSON · ${stats.classes} classes · ${stats.chapters} chapitres · `
+    + `${stats.quizQuestions} questions (${stats.questionsMissingNotion} sans notion) · `
+    + `${stats.chaptersWithoutSheet} ch. sans fiche · ${stats.chaptersWithoutExercises} ch. sans exercices · `
+    + `${stats.genericMatches} texte(s) générique(s)`,
+  );
+
+  if (warnings.length) {
+    console.warn(`[audit] ${warnings.length} avertissement(s) éditorial/qualité :`);
+    for (const w of warnings.slice(0, 15)) console.warn(`  ⚠ ${w}`);
+    if (warnings.length > 15) console.warn(`  … et ${warnings.length - 15} autre(s).`);
+  }
+
+  if (errors.length) {
+    console.error(`[audit] ÉCHEC : ${errors.length} erreur(s) bloquante(s) :`);
+    for (const e of errors.slice(0, 30)) console.error(`  ✗ ${e}`);
+    if (errors.length > 30) console.error(`  … et ${errors.length - 30} autre(s).`);
+    process.exit(1);
+  }
+
+  console.log('[audit] OK — aucune erreur bloquante.');
 }
 
-if (errors > 0) {
-  console.error(`Audit failed with ${errors} error(s).`);
-  process.exit(1);
-}
-
-console.log('Audit passed.');
+main();

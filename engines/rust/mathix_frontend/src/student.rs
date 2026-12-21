@@ -1929,6 +1929,7 @@ impl App {
                 };
                 self.print_state.open = true;
                 self.print_state.mobile_preview = false;
+                self.print_state.exercise_range.clear();
                 if self.print_state.scope == "all"
                     && let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
                         self.queue_chapter_exercises(&mut effs, class_id, chapter_id);
@@ -1937,7 +1938,11 @@ impl App {
             }
             Action::PrintOpt => {
                 let opt = data["opt"].as_str().unwrap_or("");
-                let val = data["val"].as_str().unwrap_or("");
+                let val = if opt == "exerciseRange" {
+                    value
+                } else {
+                    data["val"].as_str().unwrap_or(value)
+                };
                 let chk = if matches!(opt, "showHeader" | "showStudentLine" | "pageBreak" | "showPoints") {
                     Some(checked)
                 } else {
@@ -1967,10 +1972,12 @@ impl App {
             }
             Action::PrintClose => {
                 self.print_state.open = false;
+                self.print_state.exercise_range.clear();
                 effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
             }
             Action::PrintClosed => {
                 self.print_state.open = false;
+                self.print_state.exercise_range.clear();
             }
             Action::PrintConfirm => {
                 if let Some(ctx) = self.build_print_context() {

@@ -2243,9 +2243,14 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   #les .katex-display,
   #les .math-display-shell {
     max-width: 100%;
+    overflow: visible;
+    scrollbar-width: none;
+  }
+  #les .math-display-node.is-math-overflow .katex-display {
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
 }
 
@@ -2320,12 +2325,18 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   #les .katex-display,
   #les .math-display-shell {
     max-width: 100%;
+    overflow: visible;
+    padding-block: 0.34em;
+    scrollbar-width: none;
+  }
+  #les .math-display-node.is-math-overflow .katex-display {
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    padding-block: 2px;
-    scrollbar-width: thin;
+    padding-block: 0.42em;
+    scrollbar-width: none;
   }
+  #les .katex-display::-webkit-scrollbar { display: none; }
   #les .katex-display > .katex {
     max-width: none;
     white-space: nowrap;

@@ -118,12 +118,17 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   width: min(100%, var(--qz-w));
   height: 62px;
   margin: calc(var(--cadre, 0px) + 4px) auto 0;
-  padding: 0;
+  padding: 0 clamp(0.25rem, 1vw, 0.5rem);
   background: transparent;
-  transition: background-color 200ms ease;
+  border-bottom: 1px solid transparent;
+  border-radius: 0 0 14px 14px;
+  transition: background-color 220ms ease, border-color 220ms ease, backdrop-filter 220ms ease;
 }
 #quiz .qz-bar.is-scrolled {
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom-color: color-mix(in oklab, var(--line) 82%, transparent);
 }
 
 /* Flèche retour circulaire (.retour.seul) */
@@ -265,8 +270,8 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   font: 400 clamp(1.5rem, 1.15rem + 1.35vw, 2.15rem)/1.44 var(--qz-serif);
   letter-spacing: -0.014em;
   color: var(--qz-ink);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
+  text-wrap: wrap;
+  overflow-wrap: break-word;
 }
 #quiz .qz-q__txt .katex { font-size: 1.04em; }
 #quiz .qz-q .media-stack { gap: 1.25rem; }
@@ -562,7 +567,9 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-note__body p { margin: 0; }
 #quiz .qz-note__body p + p { margin-top: 0.5rem; }
 #quiz .qz-note__body .katex { font-size: 1.04em; }
-#quiz .qz-note__body .katex-display { margin: 0.7rem 0; overflow-x: auto; overflow-y: hidden; }
+#quiz .qz-note__body .katex-display { margin: 0.7rem 0; padding-block: 0.32em; overflow: visible; scrollbar-width: none; }
+#quiz .qz-note__body .math-display-node.is-math-overflow .katex-display { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#quiz .qz-note__body .katex-display::-webkit-scrollbar { display: none; }
 #quiz .qz-timeout { color: var(--qz-sand-strong); font-weight: 700; }
 
 /* ── Pied d'actions (.pied-q : boutons pilules plats à ressort) ───────────── */

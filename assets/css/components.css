@@ -16,28 +16,26 @@
 }
 
 .sb {
-  --sb-ease: cubic-bezier(0.2, 0, 0, 1);
-  --sb-open: 140ms;
-  --sb-close: 240ms;
-  --sb-bg: color-mix(in oklab, light-dark(#f0f4f9, #1e1f20) 94%, var(--accent) 6%);
-  --sb-sep: light-dark(rgba(20, 22, 28, 0.08), rgba(255, 255, 255, 0.09));
-  --sb-ink: light-dark(#1f1f1f, #e3e3e3);
-  --sb-muted: light-dark(#444746, #c4c7c5);
-  --sb-hover: light-dark(rgba(31, 31, 31, 0.075), rgba(227, 227, 227, 0.08));
-  --sb-press: light-dark(rgba(31, 31, 31, 0.12), rgba(227, 227, 227, 0.14));
-  --sb-on-bg: color-mix(in oklab, var(--accent) 16%, var(--sb-bg));
-  --sb-on-ink: light-dark(color-mix(in oklab, var(--accent) 82%, #000), color-mix(in oklab, var(--accent) 45%, #fff));
+  --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sb-bg: color-mix(in oklab, var(--surface-recessed) 64%, var(--bg) 36%);
+  --sb-sep: color-mix(in oklab, var(--line) 78%, transparent);
+  --sb-ink: var(--ink);
+  --sb-muted: var(--muted);
+  --sb-hover: color-mix(in oklab, var(--ink) 5.5%, transparent);
+  --sb-press: color-mix(in oklab, var(--ink) 9.5%, transparent);
+  --sb-on-bg: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --sb-on-ink: var(--accent);
   --sb-shadow: light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.56));
   --drawer-backdrop: 0;
 
-  /* Bureau : barre fixe hors top-layer malgré popover="manual" (utilisé en tiroir mobile). */
+  /* Bureau : rail tonal ancré bord à bord toute hauteur avec filet architectural fin. */
   display: block;
   position: fixed;
-  inset-block: var(--cadre);
+  inset-block: var(--cadre) 0;
   inset-inline-start: var(--cadre);
   inset-inline-end: auto;
   z-index: calc(var(--z-sidebar) + 10);
-  width: 272px;
+  width: 196px;
   max-width: none;
   height: auto;
   max-height: none;
@@ -45,16 +43,18 @@
   padding: 0;
   border: 0;
   border-inline-end: 1px solid var(--sb-sep);
-  border-start-start-radius: max(0px, calc(var(--cadre-r, 20px) - var(--trait, 7px)));
-  border-end-start-radius: max(0px, calc(var(--cadre-r, 20px) - var(--trait, 7px)));
+  border-radius: 0;
   background: var(--sb-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(1.08);
+  backdrop-filter: blur(12px) saturate(1.08);
+  box-shadow: none;
   color: var(--sb-ink);
   overflow: hidden;
   transition:
     width 280ms var(--sb-ease),
     background-color 260ms ease,
-    box-shadow 240ms ease,
-    border-radius 240ms ease;
+    border-color 240ms ease,
+    box-shadow 260ms ease;
 }
 
 .sb-scroller {
@@ -68,8 +68,8 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
-  padding: 12px 14px 14px;
-  gap: 6px;
+  padding: 14px 8px 16px;
+  gap: 4px;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -80,15 +80,37 @@
 }
 
 :root[data-sb="collapsed"] .sb {
-  width: 68px;
+  width: 52px;
 }
 
-@media (max-width: 1024px) and (min-width: 900px) and (hover: hover) {
-  :root:not([data-sb="collapsed"]) .sb {
-    z-index: calc(var(--z-sidebar) + 12);
-    border-start-end-radius: 16px;
-    border-end-end-radius: 16px;
-    box-shadow: 6px 0 32px -8px var(--sb-shadow);
+/* Tablette portrait (721px–899px) & paysage (900px–1024px) : rail compact aligné sur x = 25px. */
+@media (min-width: 721px) and (max-width: 1024px) {
+  .sb {
+    width: var(--sbw, 184px);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root[data-sb="collapsed"] .sb {
+    width: 52px;
+  }
+  .sb-sheet {
+    padding: 14px 8px 16px;
+  }
+  .sb-brand-name {
+    font-size: 14.5px;
+  }
+  .sn-lbl {
+    font-size: 12.8px;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1024px) and (pointer: coarse) {
+  .sb-menu-btn {
+    height: 40px;
+  }
+  .sn {
+    height: 42px;
+    min-height: 42px;
   }
 }
 
@@ -98,13 +120,13 @@ body[data-has-sb="0"] .sb-mob-btn {
   view-transition-name: none !important;
 }
 
-/* ── En-tête Gemini : bouton hamburger circulaire + marque Mathix ────────── */
+/* ── En-tête compact : bouton menu aligné sur l'axe exact des icônes (x=25px) ── */
 .sb-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  margin-bottom: 10px;
+  gap: 9px;
+  min-height: 34px;
+  margin-bottom: 8px;
   flex: none;
 }
 
@@ -112,11 +134,11 @@ body[data-has-sb="0"] .sb-mob-btn {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 10px;
   background: transparent;
   color: var(--sb-muted);
   cursor: pointer;
@@ -124,11 +146,11 @@ body[data-has-sb="0"] .sb-mob-btn {
 }
 
 .sb-menu-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.85;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -142,7 +164,7 @@ body[data-has-sb="0"] .sb-mob-btn {
 
 .sb-menu-btn:active {
   background: var(--sb-press);
-  scale: 0.94;
+  scale: 0.93;
 }
 
 .sb-menu-btn:focus-visible {
@@ -153,10 +175,10 @@ body[data-has-sb="0"] .sb-mob-btn {
 .sb-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
   overflow: hidden;
-  transition: opacity 200ms ease 60ms;
+  transition: opacity 200ms ease 60ms, transform 240ms var(--sb-ease);
 }
 
 /* ── Marque : l'icône de l'app (sans cadre, partagée avec login/accueil) ── */
@@ -211,45 +233,44 @@ body[data-has-sb="0"] .sb-mob-btn {
 }
 
 .sb-brand-name {
-  font: 600 17px/1.1 var(--sans);
-  letter-spacing: -0.025em;
+  font: 600 15px/1.1 var(--display, var(--sans));
+  letter-spacing: -0.015em;
   color: var(--sb-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* ── Navigation principale & pied utilitaire Gemini ──────────────────────── */
+/* ── Navigation principale & pied utilitaire compacts ────────────────────── */
 .sb-nav-wrap {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .sb-foot {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-top: 10px;
-  margin-top: 8px;
-  border-top: 1px solid var(--sb-sep);
-  transition: border-color 200ms ease;
+  gap: 2px;
+  padding-top: 6px;
+  margin-top: auto;
+  border-top: 0;
 }
 
-/* Entrées pilules M3 : l'icône reste à x = 24px (14px + 10px) en mode replié ET déplié */
+/* Entrées compactes : icône verrouillée sur x = 25px (8 + 8 + 9) en mode replié ET déplié */
 .sn {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   width: 100%;
-  height: 40px;
-  padding: 0 14px 0 10px;
+  height: 36px;
+  padding: 0 10px 0 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: transparent;
   color: var(--sb-ink);
   text-align: start;
@@ -259,9 +280,23 @@ body[data-has-sb="0"] .sb-mob-btn {
   transition: background-color 160ms ease, color 160ms ease, scale 160ms ease-out;
 }
 
+.sn::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 2.5px;
+  height: 16px;
+  border-radius: 99px;
+  background: var(--accent);
+  transform: translateY(-50%) scaleY(0);
+  opacity: 0;
+  transition: transform 220ms var(--sb-ease), opacity 180ms ease;
+}
+
 .sn:active {
   background: var(--sb-press);
-  scale: 0.975;
+  scale: 0.968;
 }
 
 @media (hover: hover) {
@@ -274,6 +309,12 @@ body[data-has-sb="0"] .sb-mob-btn {
 .sn:is(.is-active, .is-open) {
   background: var(--sb-on-bg);
   color: var(--sb-on-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+.sn:is(.is-active, .is-open)::before {
+  transform: translateY(-50%) scaleY(1);
+  opacity: 1;
 }
 
 .sn:is(.is-active, .is-open) .sn-lbl {
@@ -293,10 +334,10 @@ body[data-has-sb="0"] .sb-mob-btn {
   display: grid;
   place-items: center;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   color: var(--sb-muted);
-  transition: color 160ms ease;
+  transition: color 160ms ease, transform 200ms var(--sb-ease);
 }
 
 .sn:hover .sn-ico {
@@ -304,8 +345,8 @@ body[data-has-sb="0"] .sb-mob-btn {
 }
 
 .sn-ico svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
@@ -323,40 +364,47 @@ body[data-has-sb="0"] .sb-mob-btn {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  transition: opacity 200ms ease 70ms;
+  transition: opacity 200ms ease 60ms, transform 240ms var(--sb-ease);
 }
 
 .sn-lbl {
-  font: 500 14px/1.25 var(--sans);
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: -0.008em;
   color: inherit;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* État replié : rail d'icônes pur (68 px), sans libellés ni saut horizontal */
+/* État replié : rail fin d'icônes (52 px), sans décalage ni libellé */
 :root[data-sb="collapsed"] .sb-brand,
 :root[data-sb="collapsed"] .sn-body {
   opacity: 0;
+  transform: translateX(-4px);
   pointer-events: none;
-  transition: opacity 100ms ease;
+  transition: opacity 90ms ease, transform 140ms ease;
+}
+
+:root[dir="rtl"][data-sb="collapsed"] .sb-brand,
+:root[dir="rtl"][data-sb="collapsed"] .sn-body {
+  transform: translateX(4px);
 }
 
 :root[data-sb="collapsed"] .sb-foot {
-  border-top-color: transparent;
+  border-top: 0;
 }
 
 /* ── Infobulle native popover="hint" (rail replié, top-layer + Anchor Pos.) ─ */
 .sb-tip {
   margin: 0;
-  padding: 5px 10px;
-  border: 0;
+  padding: 5px 9px;
+  border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
   border-radius: 8px;
-  background: light-dark(#1f1f1f, #e3e3e3);
-  color: light-dark(#ffffff, #1f1f1f);
-  font: 500 12px/1.3 var(--sans);
+  background: light-dark(#1a1c24, #eceef3);
+  color: light-dark(#ffffff, #14161c);
+  font: 500 11.8px/1.3 var(--sans);
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.28);
   pointer-events: none;
   opacity: 0;
   transform: translateX(-4px);
@@ -381,38 +429,45 @@ body[data-has-sb="0"] .sb-mob-btn {
     position-area: inline-end;
     position-try-fallbacks: flip-inline;
     inset: auto;
-    margin-inline-start: 16px;
+    margin-inline-start: 10px;
   }
 }
 
-/* ── Tablette portrait (<= 899px), mobile & tactile : tiroir coulissant Google Gemini ─ */
-@media (max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+/* ── Mobile (<= 720px) : tiroir coulissant compact bord à bord ────────────── */
+@media (max-width: 720px) {
   .sb-mob-btn {
     position: fixed;
-    top: calc(var(--cadre) + env(safe-area-inset-top, 0px) + 6px);
-    inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px) + 10px);
+    top: calc(var(--cadre) + env(safe-area-inset-top, 0px) + 14px);
+    inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px) + 16px);
     z-index: 350;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: color-mix(in oklab, var(--bg) 86%, transparent);
+    border: 1px solid color-mix(in oklab, var(--line) 82%, transparent);
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--bg) 90%, transparent);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
+    box-shadow: 0 1px 2px light-dark(rgba(20, 22, 28, 0.04), rgba(0, 0, 0, 0.24));
     color: var(--ink);
     cursor: pointer;
     transition: background-color 160ms ease, scale 160ms ease-out;
   }
 
+  .sb-mob-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
   .sb-mob-btn svg {
-    width: 21px;
-    height: 21px;
+    width: 19px;
+    height: 19px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.85;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -427,14 +482,16 @@ body[data-has-sb="0"] .sb-mob-btn {
     outline-offset: 2px;
   }
 
-  /* Tiroir top-layer avec scroll-snap natif (glissé du doigt) */
+  /* Tiroir top-layer compact, aligné sous la bordure haute/gauche du cadre */
   .sb,
   :root[data-sb="collapsed"] .sb {
-    --drawer-width: min(296px, 82dvw, calc(100dvw - 44px));
+    --drawer-width: min(216px, 72dvw);
     --drawer-backdrop: 0;
     display: none;
     position: fixed;
-    inset: 0;
+    inset-block: calc(var(--cadre) + env(safe-area-inset-top, 0px)) 0;
+    inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px));
+    inset-inline-end: calc(var(--cadre) + env(safe-area-inset-right, 0px));
     width: auto;
     height: auto;
     max-width: none;
@@ -442,10 +499,15 @@ body[data-has-sb="0"] .sb-mob-btn {
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-start-start-radius: max(0px, calc(var(--cadre-r, 14px) - var(--trait, 4px)));
+    border-start-end-radius: max(0px, calc(var(--cadre-r, 14px) - var(--trait, 4px)));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: none;
-    overflow: visible;
+    overflow: hidden;
     transition: none;
     view-transition-name: none;
   }
@@ -456,8 +518,8 @@ body[data-has-sb="0"] .sb-mob-btn {
   }
 
   .sb::backdrop {
-    background: #000;
-    opacity: calc(var(--drawer-backdrop) * 0.45);
+    background: #0f172a;
+    opacity: calc(var(--drawer-backdrop) * 0.28);
   }
 
   .sb-scroller {
@@ -465,7 +527,7 @@ body[data-has-sb="0"] .sb-mob-btn {
     display: grid;
     grid-template-columns: var(--drawer-width) 100%;
     width: 100%;
-    height: 100svh;
+    height: 100%;
     overflow-x: scroll;
     overflow-y: hidden;
     overscroll-behavior: none;
@@ -491,38 +553,44 @@ body[data-has-sb="0"] .sb-mob-btn {
   }
 
   .sb-sheet {
-    height: 100svh;
-    padding:
-      calc(env(safe-area-inset-top, 0px) + 14px)
-      14px
-      calc(env(safe-area-inset-bottom, 0px) + 18px);
+    height: 100%;
+    padding: 12px 10px calc(env(safe-area-inset-bottom, 0px) + 18px);
     background: var(--sb-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
     border-inline-end: 1px solid var(--sb-sep);
-    border-start-end-radius: 20px;
-    border-end-end-radius: 20px;
-    box-shadow: 8px 0 36px rgba(0, 0, 0, 0.22);
+    border-start-start-radius: max(0px, calc(var(--cadre-r, 14px) - var(--trait, 4px)));
+    border-start-end-radius: 16px;
+    border-end-end-radius: 0;
+    border-end-start-radius: 0;
+    box-shadow: 10px 0 32px -12px var(--sb-shadow);
     scroll-snap-align: start;
   }
 
-  /* Toujours déplié dans le tiroir mobile (même si data-sb="collapsed" est posé) */
+  /* Toujours déplié et parfaitement aligné (pas de translateX résiduel) */
   :root[data-sb="collapsed"] .sb .sb-brand,
-  :root[data-sb="collapsed"] .sb .sn-body {
+  :root[data-sb="collapsed"] .sb .sn-body,
+  :root[dir="rtl"][data-sb="collapsed"] .sb .sb-brand,
+  :root[dir="rtl"][data-sb="collapsed"] .sb .sn-body {
     opacity: 1;
+    transform: none;
     pointer-events: auto;
   }
 
   :root[data-sb="collapsed"] .sb .sb-foot {
-    border-top-color: var(--sb-sep);
+    border-top: 0;
   }
 
+  /* Axe vertical exact x = 29px (10 + 19 = 10 + 10 + 9) */
   .sb-menu-btn {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 42px;
   }
 
   .sn {
     min-height: 44px;
     height: 44px;
+    padding: 0 12px 0 10px;
   }
 }
 
@@ -539,7 +607,7 @@ body[data-has-sb="0"] .sb-mob-btn {
     100% { --drawer-backdrop: 0; }
   }
 
-  @media (max-width: 899px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+  @media (max-width: 720px) {
     .sb {
       timeline-scope: --sb-drawer-fade;
       animation: sbDrawerBackdrop linear both;
@@ -564,66 +632,100 @@ body[data-has-sb="0"] .sb-mob-btn {
   }
 }
 
-/* ── Minuteur unifié (.mx-timer) : capsule futuriste calme & cohérente ─────
-   Sans point latéral : verre dépoli tonal harmonisé aux 4 palettes, filet
-   optique discret en base, chiffres tabulaires en glissement odomètre doux. */
+/* ── Chronomètre à contour progressif (.mx-timer + .mx-timer__frame) ────────
+   Le filet fin du contour est la jauge : il se retire doucement dans le sens
+   horaire depuis midi au fil des secondes. Sobriété totale, pleine cohérence
+   avec les palettes clair/sombre et la typographie Mathix. */
 .mx-timer {
-  --tm-glow: var(--accent);
-  --tm-bg: color-mix(in oklab, var(--surface) 82%, var(--accent-soft) 18%);
-  --tm-bd: color-mix(in oklab, var(--accent) 16%, var(--line));
+  --tm-p: 1;
+  --tm-c: var(--accent);
+  --tm-track: color-mix(in oklab, var(--line) 94%, var(--ink) 6%);
+  --tm-bg: color-mix(in oklab, var(--surface) 88%, transparent);
   --tm-ink: var(--ink);
   --tm-sub: var(--muted);
 
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
+  display: inline-grid;
+  grid-auto-flow: column;
+  place-items: center;
+  gap: 0.24rem;
   flex: none;
-  height: 36px;
-  padding: 0 0.95rem;
-  border: 1px solid var(--tm-bd);
+  min-width: 78px;
+  height: 31px;
+  padding: 0 0.66rem;
+  border: 0;
   border-radius: 999px;
   background: var(--tm-bg);
   color: var(--tm-ink);
-  box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.08)),
-    0 6px 18px -12px color-mix(in oklab, var(--tm-glow) 32%, transparent);
   white-space: nowrap;
-  overflow: hidden;
   transition:
-    background-color 320ms ease,
-    border-color 320ms ease,
-    box-shadow 320ms ease,
-    color 320ms ease;
+    background-color 420ms ease,
+    color 420ms ease;
 }
 
-/* Filet optique calme le long du bord inférieur */
-.mx-timer::after {
-  content: "";
-  position: absolute;
-  inset-inline: 24%;
-  bottom: 0;
-  height: 1.5px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--tm-glow) 72%, transparent), transparent);
-  opacity: 0.72;
-  pointer-events: none;
-  transition: opacity 320ms ease, background 320ms ease;
+#quiz .mx-timer {
+  min-width: 72px;
+  height: 29px;
+  padding: 0 0.56rem;
 }
 
-.mx-timer__dot {
+.mx-timer__dot,
+.mx-ring {
   display: none;
 }
 
+/* Contour SVG : la jauge épouse exactement le périmètre de la pilule */
+.mx-timer__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.mx-timer__track,
+.mx-timer__bar {
+  fill: none;
+  stroke-width: 2.25;
+}
+
+.mx-timer__track {
+  stroke: var(--tm-track);
+  transition: stroke 420ms ease, opacity 420ms ease;
+}
+
+.mx-timer__bar {
+  stroke: var(--tm-c);
+  stroke-width: 2.65;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: calc((1 - clamp(0, var(--tm-p, 1), 1)) * 100);
+  transition:
+    stroke-dashoffset 960ms linear,
+    stroke 420ms ease,
+    opacity 360ms ease;
+}
+
+#quiz .mx-timer__track {
+  stroke-width: 2.4;
+}
+
+#quiz .mx-timer__bar {
+  stroke-width: 2.85;
+}
+
 .mx-timer__val {
+  position: relative;
+  z-index: 1;
   display: inline-block;
-  min-width: 5ch;
+  min-width: 3.8ch;
   text-align: center;
-  font: 500 0.875rem/1 var(--mono);
+  font: 500 14.5px/1 "Inter", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  transition: color 280ms ease;
+  letter-spacing: 0.02em;
+  color: var(--tm-ink);
+  transition: color 420ms ease;
 }
 
 .mx-timer__val > span {
@@ -631,22 +733,22 @@ body[data-has-sb="0"] .sb-mob-btn {
   animation: mxTimerTick 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Glissement vertical soyeux des chiffres (digit-roll) + deux-points respirant */
+/* Odomètre vertical discret + deux-points apaisé */
 .mx-timer__val.is-odometer {
   display: inline-flex;
   align-items: center;
   min-width: auto;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
 }
 
 .mx-digit-slot {
   position: relative;
   display: inline-block;
-  width: 0.58em;
-  height: 1.28em;
+  width: 0.62em;
+  height: 1.18em;
   overflow: hidden;
   text-align: center;
-  line-height: 1.28em;
+  line-height: 1.18em;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
@@ -656,25 +758,69 @@ body[data-has-sb="0"] .sb-mob-btn {
   inset: 0;
   display: grid;
   place-items: center;
-  will-change: transform, opacity;
 }
 
-.mx-digit-val.is-out { animation: mxDigitOut 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.mx-digit-val.is-in { animation: mxDigitIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.mx-digit-val.is-out { will-change: transform, opacity; animation: mxDigitOut 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.mx-digit-val.is-in { will-change: transform, opacity; animation: mxDigitIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 .mx-colon {
   display: inline-block;
-  width: 0.30em;
+  width: 0.26em;
   text-align: center;
   transform: translateY(-0.04em);
-  opacity: 0.6;
-  animation: mxColonBreath 2.2s ease-in-out infinite;
+  opacity: 0.38;
+  transition: opacity 420ms ease;
 }
 
-.mx-timer.is-out .mx-colon,
-.mx-timer.is-done .mx-colon {
-  animation: none;
-  opacity: 0.4;
+.mx-timer__sub {
+  position: relative;
+  z-index: 1;
+  font: 500 0.72rem/1 var(--sans);
+  color: var(--tm-sub);
+  opacity: 0.75;
+}
+
+/* États sémantiques épurés : ambre doux, carmin calme, vert discret */
+.mx-timer.is-warn {
+  --tm-c: var(--gold);
+  --tm-track: color-mix(in oklab, var(--gold) 22%, transparent);
+  --tm-bg: color-mix(in oklab, var(--gold-soft) 72%, var(--surface));
+  --tm-ink: var(--gold);
+}
+
+.mx-timer.is-low,
+.mx-timer.is-urgent {
+  --tm-c: var(--err);
+  --tm-track: color-mix(in oklab, var(--err) 20%, transparent);
+  --tm-bg: color-mix(in oklab, var(--err) 5%, var(--surface));
+  --tm-ink: var(--err);
+}
+
+/* Temps écoulé : contour fixe et discret, sans aucune agitation */
+.mx-timer.is-out {
+  --tm-c: var(--err);
+  --tm-track: color-mix(in oklab, var(--err) 45%, transparent);
+  --tm-bg: color-mix(in oklab, var(--err) 5%, var(--surface));
+  --tm-ink: var(--err);
+}
+.mx-timer.is-out .mx-timer__bar {
+  opacity: 0;
+}
+
+.mx-timer.is-done {
+  --tm-c: var(--ok);
+  --tm-track: color-mix(in oklab, var(--ok) 28%, transparent);
+  --tm-bg: color-mix(in oklab, var(--ok) 6%, var(--surface));
+  --tm-ink: var(--ok);
+}
+.mx-timer.is-done .mx-timer__bar {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* Réponse validée : le contour se fige calmement */
+#quiz[data-state="answered"] .mx-timer__bar {
+  transition: stroke 420ms ease, opacity 360ms ease;
 }
 
 @keyframes mxDigitOut {
@@ -687,70 +833,26 @@ body[data-has-sb="0"] .sb-mob-btn {
   to { transform: translateY(0); opacity: 1; }
 }
 
-@keyframes mxColonBreath {
-  0%, 100% { opacity: 0.72; }
-  50% { opacity: 0.24; }
-}
-
-.mx-timer__sub {
-  margin-inline-start: 0.12rem;
-  font: 500 0.74rem/1 var(--mono);
-  color: var(--tm-sub);
-  opacity: 0.85;
-}
-
-/* États sémantiques apaisés : attention (sable/or), urgence douce (carmin), validé (émeraude) */
-.mx-timer.is-warn {
-  --tm-glow: var(--gold);
-  --tm-bg: color-mix(in oklab, var(--gold-soft) 76%, var(--surface));
-  --tm-bd: color-mix(in oklab, var(--gold) 28%, var(--line));
-  --tm-ink: var(--gold);
-}
-
-.mx-timer.is-low,
-.mx-timer.is-out {
-  --tm-glow: var(--err);
-  --tm-bg: color-mix(in oklab, var(--err) 9%, var(--surface));
-  --tm-bd: color-mix(in oklab, var(--err) 28%, var(--line));
-  --tm-ink: var(--err);
-}
-
-.mx-timer.is-low::after {
-  animation: mxHorizonCalm 2.4s ease-in-out infinite;
-}
-
-.mx-timer.is-done {
-  --tm-glow: var(--ok);
-  --tm-bg: color-mix(in oklab, var(--ok) 10%, var(--surface));
-  --tm-bd: color-mix(in oklab, var(--ok) 28%, var(--line));
-  --tm-ink: var(--ok);
-}
-
 @keyframes mxTimerTick {
   from { opacity: 0.78; transform: translateY(-1px); }
 }
 
-@keyframes mxHorizonCalm {
-  0%, 100% { opacity: 0.92; }
-  50% { opacity: 0.28; }
-}
-
 @media (max-width: 639px) {
-  .mx-timer { height: 34px; padding: 0 0.82rem; }
-  .mx-timer__val { font-size: 0.82rem; }
+  .mx-timer { min-width: 68px; height: 28px; padding: 0 0.54rem; }
+  #quiz .mx-timer { min-width: 64px; height: 27px; padding: 0 0.48rem; }
+  .mx-timer__val { font-size: 13.5px; }
   .mx-timer__sub { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mx-timer__val > span,
-  .mx-digit-val,
-  .mx-colon,
-  .mx-timer.is-low::after { animation: none !important; }
+  .mx-digit-val { animation: none !important; }
+  .mx-timer__bar { transition: stroke 420ms ease, opacity 360ms ease !important; }
 }
 
 @media (forced-colors: active) {
-  .mx-timer { border: 1px solid ButtonText; background: Canvas; color: CanvasText; box-shadow: none; }
-  .mx-timer::after { display: none; }
+  .mx-timer { border: 1px solid ButtonText; background: Canvas; color: CanvasText; }
+  .mx-timer__frame { display: none; }
 }
 
 /* ── Boutons ────────────────────────────────────────────────────────────── */
@@ -2346,6 +2448,11 @@ body[data-v="admin"] .close-x:hover:not(:disabled) svg {
   overflow: visible;
   color: inherit;
 }
+/* Lecteur Express : le bandeau d'information passe sous la barre fixe pour ne jamais masquer Retour / Sommaire / Options */
+body:has(#xp) .toast-stack,
+body:has(#xp) .toast-stack[popover] {
+  top: calc(var(--cadre, 0px) + env(safe-area-inset-top, 0px) + 64px);
+}
 
 @media (max-width: 720px), (pointer: coarse) {
   .btn {
@@ -3007,4 +3114,99 @@ input[type="reset"],
 .btn,
 [role="tab"] {
   font-family: var(--sans);
+}
+
+/* ── Guide d'installation plein écran iOS Safari (#pwa-ios-dlg) ──────────── */
+dialog.pwa-ios-dlg {
+  width: min(400px, calc(100vw - 28px));
+  max-width: 400px;
+  margin: auto;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px -16px rgba(10, 9, 45, 0.32);
+}
+dialog.pwa-ios-dlg::backdrop {
+  background: rgba(10, 9, 45, 0.46);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.pwa-ios-head h2 {
+  margin: 0 0 6px;
+  font: 600 18px/1.25 var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.pwa-ios-lead {
+  margin: 0 0 18px;
+  font: 400 13.5px/1.55 var(--sans);
+  color: var(--muted);
+}
+.pwa-ios-steps {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.pwa-ios-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: color-mix(in srgb, var(--ink) 3%, var(--bg));
+  font: 500 13.5px/1.45 var(--sans);
+  color: var(--ink);
+}
+.pwa-ios-ico {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.pwa-ios-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pwa-ios-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.pwa-ios-close {
+  min-width: 116px;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.pwa-ios-close:hover {
+  filter: brightness(1.06);
+}
+@media (max-width: 640px) {
+  dialog.pwa-ios-dlg {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 22px 22px 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    padding: 20px 18px calc(20px + var(--sab, env(safe-area-inset-bottom, 0px)));
+  }
+  .pwa-ios-close {
+    width: 100%;
+    min-height: 44px;
+  }
 }

@@ -130,6 +130,12 @@
   /* 0 en clair, 1 en sombre : pour les valeurs non colorées (opacité…), que light-dark() ne gère pas. */
   --dark: 0;
 
+  /* ── Contrôles & cibles tactiles centralisés ────────────────────────── */
+  --ctl-icon: 34px;
+  --ctl-btn-h: 34px;
+  --ctl-primary-h: 44px;
+  --ctl-touch: 44px;
+
   /* ── Layout & couches ─────────────────────────────────────────────────── */
   --z-sidebar: 5;
   --z-modal: 500;
@@ -137,8 +143,12 @@
 
   color-scheme: light;
   box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --app-vh: 100dvh;
+  --kb-inset: 0px;
 }
 
 /* ── Palette pastel de la plateforme ─────────────────────────────────────────
@@ -229,60 +239,60 @@
   :root:not([data-theme="light"]) { color-scheme: dark; --dark: 1; }
 }
 
-/* ── Encre (défaut) : papier blanc, encre noire, un seul bleu ───────────────
-   Maquette « interface principale » : fond blanc semé de points, contour gris,
-   sable et beige pour les aplats, brun pour le texte posé sur le beige.
-   En sombre : même logique, papier nuit et bleu éclairci. Identifiant interne
-   « quizlet » conservé pour les profils existants. */
+/* ── Sauge Andalouse (défaut) : chaux chaude, zellige sauge & laiton ciselé ─
+   Artisanat éditorial andalou-maghrébin : papier chaux tiède, encre cyprès,
+   vert sauge zellige (--accent), sable et lin ocre pour les aplats, laiton
+   pour les rehauts. En sombre : nuit de cyprès et céladon lumineux.
+   Identifiant interne « quizlet » conservé pour les profils existants. */
 :root {
-  --bg: light-dark(#ffffff, #111216);
-  --surface-recessed: light-dark(#f8f7f4, #18191e);
-  --surface: light-dark(#ffffff, #15161b);
-  --paper: light-dark(#ffffff, #15161b);
-  --surface-elevated: light-dark(#ffffff, #1d1f25);
-  --code-bg: light-dark(#f1f3fd, #1b1e2c);
-  --ink: light-dark(#14161c, #ecedf1);
-  --muted: light-dark(#5b6171, #a2a7b5);
-  --line: light-dark(#e4e2dc, #2a2c33);
-  --border: light-dark(#e4e2dc, #2a2c33);
-  --accent: light-dark(#3b4fd8, #8e9bff);
-  --accent-soft: light-dark(#f1f3fd, rgba(142, 155, 255, 0.14));
-  --accent-border: light-dark(#c5ccf3, rgba(142, 155, 255, 0.38));
-  --on-accent: light-dark(#ffffff, #111216);
-  --gold: light-dark(#76532a, #e2c08f);
-  --gold-soft: light-dark(#f8eedc, rgba(226, 192, 143, 0.12));
-  --gold-border: light-dark(#e9d9b8, rgba(226, 192, 143, 0.32));
-  --rule: light-dark(rgba(20, 22, 28, 0.07), rgba(236, 237, 241, 0.07));
-  --err: light-dark(#c62828, #ff7a70);
-  --ok: light-dark(#1e7a50, #4cc38a);
-  --ring: light-dark(rgba(59, 79, 216, 0.24), rgba(142, 155, 255, 0.36));
-  --scrim: light-dark(rgba(255, 255, 255, 0.86), rgba(8, 9, 12, 0.78));
-  --bg-glow-1: transparent;
-  --bg-glow-2: transparent;
+  --bg: light-dark(#fdfcf9, #101412);
+  --surface-recessed: light-dark(#f6f4ed, #161b18);
+  --surface: light-dark(#ffffff, #141917);
+  --paper: light-dark(#ffffff, #141917);
+  --surface-elevated: light-dark(#ffffff, #1b221f);
+  --code-bg: light-dark(#eef4f0, #19231f);
+  --ink: light-dark(#17211c, #ecefe9);
+  --muted: light-dark(#56635b, #9eaba2);
+  --line: light-dark(#e2e0d6, #27302b);
+  --border: light-dark(#e2e0d6, #27302b);
+  --accent: light-dark(#2f5d4a, #7cc0a0);
+  --accent-soft: light-dark(#ecf3ee, rgba(124, 192, 160, 0.15));
+  --accent-border: light-dark(#bfd4c7, rgba(124, 192, 160, 0.38));
+  --on-accent: light-dark(#ffffff, #0e1512);
+  --gold: light-dark(#7a5a2b, #dfbe8a);
+  --gold-soft: light-dark(#f6efe0, rgba(223, 190, 138, 0.13));
+  --gold-border: light-dark(#e5d5b5, rgba(223, 190, 138, 0.34));
+  --rule: light-dark(rgba(23, 33, 28, 0.07), rgba(236, 239, 233, 0.07));
+  --err: light-dark(#c23030, #ff7d73);
+  --ok: light-dark(#1f7551, #55c993);
+  --ring: light-dark(rgba(47, 93, 74, 0.24), rgba(124, 192, 160, 0.36));
+  --scrim: light-dark(rgba(253, 252, 249, 0.86), rgba(8, 11, 9, 0.78));
+  --bg-glow-1: light-dark(rgba(47, 93, 74, 0.035), rgba(124, 192, 160, 0.07));
+  --bg-glow-2: light-dark(rgba(138, 106, 58, 0.03), rgba(223, 190, 138, 0.05));
   --bg-glow-3: transparent;
-  --g: light-dark(#1e7a50, #4cc38a);
-  --bl: light-dark(#3b4fd8, #8e9bff);
-  --v: light-dark(#5e3bee, #b9a8ff);
-  --am: light-dark(#76532a, #e2c08f);
-  --r: light-dark(#c62828, #ff7a70);
+  --g: light-dark(#1f7551, #55c993);
+  --bl: light-dark(#2f5d4a, #7cc0a0);
+  --v: light-dark(#496b5b, #9ad0b6);
+  --am: light-dark(#7a5a2b, #dfbe8a);
+  --r: light-dark(#c23030, #ff7d73);
 
-  /* Aplats de la maquette */
-  --sable: light-dark(#f8f7f4, #1b1c21);
-  --beige: light-dark(#f8eedc, #2a2419);
-  --brun: light-dark(#76532a, #e2c08f);
-  --fil: light-dark(#e9e4d9, #2c2d34);
-  --contour: light-dark(#d3d6dc, #2c2e35);
-  --point: light-dark(rgba(20, 22, 28, 0.06), rgba(236, 237, 241, 0.05));
-  --point-bord: light-dark(rgba(20, 22, 28, 0.19), rgba(236, 237, 241, 0.13));
+  /* Aplats chaux, sable & laiton */
+  --sable: light-dark(#f6f4ed, #171c19);
+  --beige: light-dark(#f5efe1, #262118);
+  --brun: light-dark(#7a5a2b, #dfbe8a);
+  --fil: light-dark(#e6e2d6, #29322d);
+  --contour: color-mix(in oklab, var(--line) 86%, var(--muted));
+  --point: light-dark(rgba(38, 67, 55, 0.05), rgba(220, 232, 224, 0.045));
+  --point-bord: light-dark(rgba(38, 67, 55, 0.11), rgba(220, 232, 224, 0.085));
 
   --pl-cyan: var(--accent);
   --pl-cyan-on: var(--on-accent);
   --pl-cyan-ink: var(--accent);
-  --pl-sky: light-dark(#f1f3fd, rgba(142, 155, 255, 0.16));
+  --pl-sky: light-dark(#ecf3ee, rgba(124, 192, 160, 0.16));
   --pl-sky-ink: var(--accent);
   --pl-lemon: var(--beige);
   --pl-lemon-ink: var(--brun);
-  --pl-mint: light-dark(#e6f3ec, rgba(76, 195, 138, 0.14));
+  --pl-mint: light-dark(#e4f1e8, rgba(85, 201, 147, 0.15));
   --pl-mint-ink: var(--ok);
   --pl-lilac: var(--sable);
   --pl-on: var(--ink);

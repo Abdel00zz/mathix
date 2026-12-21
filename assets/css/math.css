@@ -60,19 +60,26 @@
   width: 100%;
   max-width: 100%;
   margin: 0.85rem auto 0.95rem;
-  padding: 2px 0;
-  overflow-x: auto;
-  overflow-y: visible;
+  padding: 0.34em 2px;
+  overflow: visible;
   text-align: center;
+  scrollbar-width: none;
+}
+.math-renderer .math-display-node.is-math-overflow .katex-display {
+  overflow-x: auto;
+  scrollbar-width: none;
+  overflow-y: hidden;
+  padding: 0.42em 2px;
   scrollbar-width: none;
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
 }
-.math-renderer .math-display-node .katex-display::-webkit-scrollbar { display: none; }
+.math-renderer .math-display-node .katex-display::-webkit-scrollbar,
+.math-renderer .katex-display::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .math-renderer .katex-display > .katex {
   font-size: calc(0.98em * var(--math-display-scale, var(--math-scale, 1)));
   display: inline-block;
-  max-width: 100%;
+  max-width: none;
   text-align: center;
 }
 .math-renderer .math-display-fitted > .katex-display > .katex {
@@ -464,6 +471,7 @@
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  scrollbar-width: none;
   overflow-y: hidden;
   padding: 3px 1px;
   text-align: center;
@@ -529,7 +537,8 @@ table.art-table .align-r { text-align: right; }
 @media (max-width: 640px) {
   table.art-table :is(th, td) { padding-inline: 0.6em; }
   .math-columns { grid-template-columns: 1fr; gap: 10px; }
-  .result-box, .is-boxed-formula { max-width: 100%; overflow-x: auto; padding: 0.4rem 0.75rem; }
+  .result-box, .is-boxed-formula { max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 0.4rem 0.75rem; }
+  .result-box::-webkit-scrollbar, .is-boxed-formula::-webkit-scrollbar { display: none; }
 }
 
 @media (max-width: 480px) {
@@ -629,6 +638,7 @@ table.art-table .align-r { text-align: right; }
   border-radius: 10px;
   cursor: pointer;
   overflow-x: auto;
+  scrollbar-width: none;
   transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease, opacity 160ms ease;
 }
 .blank-pop__opt.is-math {
@@ -683,6 +693,16 @@ table.art-table .align-r { text-align: right; }
 }
 @media print {
   .blank-pop {
+    display: none !important;
+  }
+  .math-renderer .math-display-node .katex-display,
+  .math-renderer .math-display-node.is-math-overflow .katex-display,
+  .katex-display {
+    overflow: visible !important;
+    scrollbar-width: none !important;
+    padding-block: 0.26em;
+  }
+  .katex-display::-webkit-scrollbar {
     display: none !important;
   }
 }
