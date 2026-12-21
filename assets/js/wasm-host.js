@@ -3833,7 +3833,7 @@ function runEffects(effects) {
       case 'sync-shell': {
         const root = document.documentElement;
         const nextTheme = e.theme || '';
-        const nextPalette = e.palette && e.palette !== 'quizlet' ? e.palette : '';
+        const nextPalette = e.palette === 'quizlet' ? '' : e.palette || 'manuscrit';
         const nextHasSb = !IS_ADMIN && typeof e.hasSb === 'boolean' ? (e.hasSb ? '1' : '0') : null;
         const hasSbChanged = nextHasSb !== null && (document.body.dataset.hasSb || '') !== nextHasSb;
         const themeOnlyChanged = (root.dataset.theme || '') !== nextTheme;
@@ -4689,7 +4689,7 @@ function runEffects(effects) {
             }
           }
         }
-        const pal = p.palette || 'quizlet';
+        const pal = p.palette || 'manuscrit';
         for (const btn of dlg.querySelectorAll('[data-pal]')) {
           btn.setAttribute('aria-pressed', String(btn.dataset.pal === pal));
         }

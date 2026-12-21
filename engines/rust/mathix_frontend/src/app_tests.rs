@@ -181,10 +181,10 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .unwrap();
     assert!(ar_html.contains("افتح جميع الفصول واحفظ نتائجك أينما كنت.") && ar_html.contains("أنشئ حسابك"), "Arabic register title and lead missing after set-lang: {ar_html}");
     assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| {
-        e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "quizlet"
+        e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "manuscrit"
     }));
     // La langue ne touche pas aux couleurs choisies.
-    assert_eq!(app.store.palette(), "quizlet");
+    assert_eq!(app.store.palette(), "manuscrit");
 
     let _ = app.handle("event", &json!({ "action": "set-palette", "data": { "pal": "atelier" }, "now": 1300 }));
     let fr_res = app.handle("event", &json!({ "action": "set-lang", "data": { "lang": "fr" }, "now": 1350 }));
@@ -203,10 +203,32 @@ fn arabic_profile_gets_back_the_palette_replaced_by_the_old_rule() {
     };
     let forced = json!({ "lang": "ar", "palette": "mineral", "paletteVer": 2, "frPalette": "manuscrit" });
     assert_eq!(load(forced), (true, "manuscrit".to_string(), false));
-    let chosen = json!({ "lang": "ar", "palette": "mineral", "paletteVer": 2 });
+    let chosen = json!({ "lang": "ar", "palette": "mineral", "paletteVer": 2, "paletteBase": "manuscrit" });
     assert_eq!(load(chosen), (false, "mineral".to_string(), false));
     let french = json!({ "lang": "fr", "palette": "atelier", "paletteVer": 2, "frPalette": "atelier" });
     assert_eq!(load(french), (true, "atelier".to_string(), false));
+}
+
+#[test]
+fn ocean_is_the_default_and_never_replaces_a_choice() {
+    let load = |profile: Value| {
+        let mut store = crate::store::Store::new();
+        let migrated = store.load_from_storage(&json!({ "mathplus:profile": profile.to_string() }), &json!({}));
+        (migrated, store.palette().to_string(), store.profile.clone())
+    };
+    assert_eq!(crate::store::Store::new().palette(), "manuscrit");
+    // Sauge inscrite d'office par l'ancienne version : remplacée une seule fois.
+    let (migrated, pal, mut saved) = load(json!({ "palette": "quizlet", "paletteVer": 2, "firstName": "Aya" }));
+    assert_eq!((migrated, pal.as_str(), &saved["firstName"]), (true, "manuscrit", &json!("Aya")));
+    assert!(!load(saved.clone()).0);
+    // Sauge choisie ensuite dans les paramètres : gardée.
+    saved["palette"] = json!("quizlet");
+    let (migrated, pal, _) = load(saved);
+    assert_eq!((migrated, pal.as_str()), (false, "quizlet"));
+    // Autre couleur choisie auparavant : gardée.
+    for kept in ["atelier", "mineral"] {
+        assert_eq!(load(json!({ "palette": kept, "paletteVer": 2 })).1, kept);
+    }
 }
 
 #[test]

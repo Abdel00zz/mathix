@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-palette="manuscrit">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -17,7 +17,8 @@
       try {
         var p = JSON.parse(localStorage.getItem('mathplus:profile') || '{}');
         if (p && (p.theme === 'light' || p.theme === 'dark')) document.documentElement.dataset.theme = p.theme;
-        if (p && p.palette && p.palette !== 'atelier') document.documentElement.dataset.palette = p.palette;
+        if (p && p.palette === 'quizlet' && p.paletteBase) delete document.documentElement.dataset.palette;
+        else if (p && p.palette && p.palette !== 'quizlet' && p.palette !== 'botanique') document.documentElement.dataset.palette = p.palette;
       } catch (e) {}
     })();
   </script>

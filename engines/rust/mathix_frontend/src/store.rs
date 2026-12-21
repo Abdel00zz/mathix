@@ -3,6 +3,8 @@
 use serde_json::{json, Map, Value};
 
 pub const KEY_PROFILE: &str = "mathplus:profile";
+/// Couleurs par défaut : Océan (bleu). « quizlet » est l'identifiant historique de Sauge.
+pub const DEFAULT_PALETTE: &str = "manuscrit";
 pub const KEY_REVISION: &str = "mathplus:progress:revision";
 pub const KEY_QUIZ: &str = "mathplus:progress:quiz";
 pub const KEY_EXERCISES: &str = "mathplus:progress:exercises";
@@ -80,8 +82,9 @@ impl Store {
                 "classId": null,
                 "theme": "auto",
                 "lang": "fr",
-                "palette": "quizlet",
+                "palette": DEFAULT_PALETTE,
                 "paletteVer": 2,
+                "paletteBase": DEFAULT_PALETTE,
                 "firstName": "",
                 "lastName": "",
                 "phone": "",
@@ -114,7 +117,9 @@ impl Store {
         if let Some(s) = storage.get(KEY_PROFILE).and_then(Value::as_str)
             && let Ok(v) = serde_json::from_str::<Value>(s)
                 && v.is_object() {
-                    migrated = v.get("paletteVer").and_then(Value::as_u64) != Some(2) || v.get("frPalette").is_some();
+                    migrated = v.get("paletteVer").and_then(Value::as_u64) != Some(2)
+                        || v.get("paletteBase").is_none()
+                        || v.get("frPalette").is_some();
                     self.profile = merge_profile_defaults(v);
                 }
         if let Some(s) = storage.get(KEY_REVISION).and_then(Value::as_str)
@@ -221,7 +226,7 @@ impl Store {
     }
 
     pub fn palette(&self) -> &str {
-        self.profile.get("palette").and_then(Value::as_str).unwrap_or("quizlet")
+        self.profile.get("palette").and_then(Value::as_str).unwrap_or(DEFAULT_PALETTE)
     }
 
     pub fn first_name(&self) -> &str {
@@ -1775,22 +1780,29 @@ fn merge_profile_defaults(mut v: Value) -> Value {
     if let Some(m) = v.as_object_mut() {
         m.entry("theme").or_insert_with(|| json!("auto"));
         m.entry("lang").or_insert_with(|| json!("fr"));
-        if m.get("paletteVer").and_then(Value::as_u64) != Some(2) {
-            m.insert("palette".into(), json!("quizlet"));
-            m.insert("paletteVer".into(), json!(2));
-        } else {
-            let pal = m.get("palette").and_then(Value::as_str).unwrap_or("quizlet");
-            if pal.is_empty() || pal == "botanique" {
-                m.insert("palette".into(), json!("quizlet"));
-            }
+        // Sans `paletteBase`, « quizlet » (Sauge) était inscrit d'office et non choisi : ces
+        // profils passent une fois à la couleur par défaut. Un choix explicite est gardé.
+        let known = m.get("paletteVer").and_then(Value::as_u64) == Some(2);
+        let sage_chosen = m.contains_key("paletteBase");
+        let keep = known
+            && m.get("palette").and_then(Value::as_str).is_some_and(|p| match p {
+                "" | "botanique" => false,
+                "quizlet" => sage_chosen,
+                _ => true,
+            });
+        if !keep {
+            m.insert("palette".into(), json!(DEFAULT_PALETTE));
         }
+        m.insert("paletteVer".into(), json!(2));
+        m.insert("paletteBase".into(), json!(DEFAULT_PALETTE));
         // Ancienne règle : l'arabe imposait « mineral » et rangeait le choix de l'élève
         // dans frPalette. On le lui rend, une seule fois.
         if let Some(old) = m.remove("frPalette") {
             let forced = m.get("lang").and_then(Value::as_str) == Some("ar")
                 && m.get("palette").and_then(Value::as_str) == Some("mineral");
-            if forced && let Some(pal) = old.as_str().filter(|p| matches!(*p, "quizlet" | "atelier" | "manuscrit")) {
-                m.insert("palette".into(), json!(pal));
+            if forced {
+                let pal = old.as_str().filter(|p| matches!(*p, "atelier" | "manuscrit"));
+                m.insert("palette".into(), json!(pal.unwrap_or(DEFAULT_PALETTE)));
             }
         }
         m.entry("firstName").or_insert_with(|| json!(""));

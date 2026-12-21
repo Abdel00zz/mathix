@@ -1196,7 +1196,7 @@ impl App {
                 }
             }
             Action::SetPalette => {
-                let pal = data["pal"].as_str().unwrap_or("quizlet");
+                let pal = data["pal"].as_str().unwrap_or(crate::store::DEFAULT_PALETTE);
                 let _ = self.store.set_profile_field("paletteVer", json!(2));
                 effs.push(self.store.set_profile_field("palette", json!(pal)));
                 self.push_shell_sync(&mut effs);

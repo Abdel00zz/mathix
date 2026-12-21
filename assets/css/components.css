@@ -2798,6 +2798,15 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   color: var(--lg-ink);
   font: 400 15px/1.45 var(--sans);
 }
+:root[data-palette]:not([data-palette="quizlet"]) .login-screen {
+  --lg-sheet: var(--surface);
+  --lg-field: var(--surface-recessed);
+  --lg-line: var(--line);
+  --lg-focus: var(--ring);
+  --lg-cta: var(--accent);
+  --lg-cta-on: var(--on-accent);
+  --lg-cta-hover: color-mix(in oklab, var(--accent) 82%, var(--ink));
+}
 
 .login-top-tools {
   position: absolute;
@@ -2992,8 +3001,8 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   margin-top: 4px;
   border: 0;
   border-radius: 0;
-  background: var(--lg-ink);
-  color: var(--lg-sheet);
+  background: var(--lg-cta, var(--lg-ink));
+  color: var(--lg-cta-on, var(--lg-sheet));
   font: 600 15px var(--sans);
   cursor: pointer;
   transition: color .3s, transform .2s cubic-bezier(.34, 1.56, .64, 1);
@@ -3003,12 +3012,12 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--lg-acc);
+  background: var(--lg-cta-hover, var(--lg-acc));
   transform: translateY(101%);
   transition: transform .45s cubic-bezier(.6, 0, .2, 1);
 }
 .login-submit:is(:active, :focus-visible, :disabled)::before { transform: none; }
-.login-submit:is(:active, :disabled) { color: #fff; }
+.login-submit:is(:active, :disabled) { color: var(--lg-cta-on, #fff); }
 .login-submit:active:not(:disabled) { transform: scale(.985); }
 .login-submit:disabled { cursor: progress; }
 

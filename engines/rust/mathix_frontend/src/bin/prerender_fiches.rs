@@ -106,7 +106,7 @@ fn escape_json_ld_script(json_str: &str) -> String {
     json_str.replace("</", "<\\/")
 }
 
-const ANTI_FOUC_JS: &str = r#"(function(){try{var p=JSON.parse(localStorage.getItem('mathplus:profile')||'{}');if(p&&(p.theme==='light'||p.theme==='dark')){document.documentElement.dataset.theme=p.theme;}if(p&&p.paletteVer===2&&p.palette&&p.palette!=='quizlet'&&p.palette!=='botanique'){document.documentElement.dataset.palette=p.palette;}}catch(e){}})();"#;
+const ANTI_FOUC_JS: &str = r#"(function(){try{var p=JSON.parse(localStorage.getItem('mathplus:profile')||'{}');if(p&&(p.theme==='light'||p.theme==='dark')){document.documentElement.dataset.theme=p.theme;}if(p&&p.paletteVer===2&&p.palette==='quizlet'&&p.paletteBase){delete document.documentElement.dataset.palette;}else if(p&&p.paletteVer===2&&p.palette&&p.palette!=='quizlet'&&p.palette!=='botanique'){document.documentElement.dataset.palette=p.palette;}}catch(e){}})();"#;
 
 const STATIC_CSS: &str = r#"
   body.static-fiche-body{margin:0;min-height:100vh}
@@ -312,7 +312,7 @@ fn render_express_html_page(fiche: &GeneratedFiche, body: &str) -> String {
     let json_ld_raw = escape_json_ld_script(&serde_json::to_string(&json_ld).unwrap_or_default());
     html! {
         (DOCTYPE)
-        html lang="fr" {
+        html lang="fr" data-palette="manuscrit" {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
@@ -390,7 +390,7 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
 
     html! {
         (DOCTYPE)
-        html lang="fr" {
+        html lang="fr" data-palette="manuscrit" {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
@@ -517,7 +517,7 @@ fn render_index_page(fiches: &[GeneratedFiche], class_order: &[(String, String)]
 
     html! {
         (DOCTYPE)
-        html lang="fr" {
+        html lang="fr" data-palette="manuscrit" {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
