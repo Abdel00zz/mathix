@@ -2774,7 +2774,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
    Le logo (lettres + α rouge) est gravé dans la scène : courbes de Gauss en
    connexion, rosace de cercles en inscription (canevas animés par l'hôte).
    La scène couvre toute la page ; le formulaire y est posé comme le cartouche d'une
-   carte topographique : angles vifs, cadre gradué, champs creusés dans la planche. */
+   carte : angles vifs, un seul filet, et la même boîte pour chaque champ et bouton. */
 
 .login-screen {
   --lg-stage: var(--st-bg);
@@ -2785,9 +2785,9 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   --lg-acc: var(--accent, light-dark(#2f5d4a, #7cc0a0));
   --lg-line: light-dark(rgb(23 33 28 / .12), rgb(255 255 255 / .13));
   --lg-field: light-dark(#f4f1e8, #1d2420);
-  --lg-pose: 0 0 0 1px var(--lg-line), 0 1px 2px light-dark(rgb(23 33 28 / .08), rgb(0 0 0 / .35));
-  /* Trait de burin : ombre sur l'arête haute, reflet sur l'arête basse. */
-  --lg-creux: inset 0 1px 2px light-dark(rgb(23 33 28 / .2), rgb(0 0 0 / .6)), inset 0 0 0 1px light-dark(rgb(23 33 28 / .07), rgb(0 0 0 / .25)), 0 1px 0 light-dark(#fff, rgb(255 255 255 / .07));
+  --lg-pose: inset 0 0 0 1px light-dark(rgb(23 33 28 / .2), rgb(255 255 255 / .2));
+  /* La boîte commune : même filet partout, seul le fond change (champ, onglet, bouton). */
+  --lg-creux: inset 0 0 0 1px var(--lg-line);
   --lg-focus: light-dark(rgb(47 93 74 / .2), rgb(124 192 160 / .28));
   position: relative;
   isolation: isolate;
@@ -2866,7 +2866,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   position: relative;
   width: 100%;
   max-width: 352px;
-  padding: 26px 24px 16px;
+  padding: 28px 28px 16px;
   color: var(--lg-ink);
   pointer-events: auto;
 }
@@ -2884,32 +2884,16 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   text-wrap: pretty;
 }
 
-/* Cadre gradué des cartes, commun à la connexion et au choix de la classe : deux filets
-   et, entre eux, une échelle claire/foncée. `round` garde un nombre entier de degrés,
-   chaque tuile est symétrique : les quatre coins tombent toujours sur l'encre. */
+/* Cadre commun à la connexion et au choix de la classe : un filet net, sans ombre,
+   et une marge où les courbes du fond s'arrêtent avant de toucher le cadre. */
 .login-card,
 #classes-page .lst {
-  --cadre: light-dark(#3a4740, #87948b);
-  --degre: linear-gradient(90deg, var(--cadre) 25%, transparent 0 75%, var(--cadre) 0);
-  --degre-v: linear-gradient(var(--cadre) 25%, transparent 0 75%, var(--cadre) 0);
-  border: 1px solid var(--cadre);
+  border: 0;
   border-radius: 0;
-  background:
-    linear-gradient(var(--st-red), var(--st-red)) 0 0 / 3px 3px no-repeat,
-    var(--degre) 0 0 / 40px 3px round no-repeat,
-    var(--degre) 0 100% / 40px 3px round no-repeat,
-    var(--degre-v) 0 0 / 3px 40px no-repeat round,
-    var(--degre-v) 100% 0 / 3px 40px no-repeat round,
-    var(--planche);
-  /* Marge blanche : les courbes du fond s'arrêtent avant le cadre, comme sur une carte. */
-  box-shadow: 0 0 0 6px var(--marge);
-}
-:is(.login-card, #classes-page .lst)::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 1px solid var(--cadre);
-  pointer-events: none;
+  background: var(--planche);
+  box-shadow:
+    0 0 0 1px light-dark(rgb(23 33 28 / .16), rgb(255 255 255 / .15)),
+    0 0 0 9px var(--marge);
 }
 .login-card { --planche: var(--lg-sheet); --marge: var(--lg-stage); }
 
@@ -2917,16 +2901,15 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 3px;
-  margin-bottom: 13px;
+  margin-bottom: 16px;
   background: var(--lg-field);
   box-shadow: var(--lg-creux);
 }
 .login-pill {
   position: absolute;
-  inset-block: 3px;
-  inset-inline-start: 3px;
-  width: calc(50% - 3px);
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 50%;
   background: var(--lg-sheet);
   box-shadow: var(--lg-pose);
 }
@@ -2935,7 +2918,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
 .login-tab {
   position: relative;
   z-index: 1;
-  min-height: 38px;
+  min-height: 44px;
   padding: 6px 2px;
   white-space: nowrap;
   border: 0;
@@ -2978,7 +2961,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
 .login-fld input:focus {
   outline: none;
   background: var(--lg-sheet);
-  box-shadow: 0 0 0 1.5px var(--lg-acc), 0 0 0 4px var(--lg-focus);
+  box-shadow: inset 0 0 0 1.5px var(--lg-acc), 0 0 0 3px var(--lg-focus);
 }
 .login-pass { position: relative; display: block; }
 .login-pass input { padding-inline-end: 50px; }
@@ -3005,15 +2988,11 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   overflow: hidden;
   isolation: isolate;
   width: 100%;
-  height: 46px;
-  margin-top: 3px;
+  height: 44px;
+  margin-top: 4px;
   border: 0;
   border-radius: 0;
-  /* Hachures de graveur, serrées aux deux bouts et effacées sous le texte. */
-  background:
-    linear-gradient(90deg, transparent, var(--lg-ink) 30% 70%, transparent),
-    repeating-linear-gradient(-45deg, light-dark(rgb(255 255 255 / .2), rgb(0 0 0 / .26)) 0 1px, transparent 1px 5px),
-    var(--lg-ink);
+  background: var(--lg-ink);
   color: var(--lg-sheet);
   font: 600 15px var(--sans);
   cursor: pointer;
