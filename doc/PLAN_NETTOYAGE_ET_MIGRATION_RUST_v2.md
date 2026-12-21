@@ -1,6 +1,6 @@
 # Mathix — Plan de nettoyage et de migration du backend vers Rust (v2 corrigée)
 
-Révision du 21 décembre 2026 de [PLAN_NETTOYAGE_ET_MIGRATION_RUST.md](PLAN_NETTOYAGE_ET_MIGRATION_RUST.md). Chaque affirmation a été revérifiée dans le dépôt (`main` à `126aa4d`, 146 entrées dans `git status`, 6 commits de retard sur `origin/main` à `4e084ae`). La v1 reste en place comme historique.
+Révision du 21 décembre 2026 de PLAN_NETTOYAGE_ET_MIGRATION_RUST.md. Chaque affirmation a été revérifiée dans le dépôt (`main` à `126aa4d`, 146 entrées dans `git status`, 6 commits de retard sur `origin/main` à `4e084ae`). La v1 reste en place comme historique.
 
 **Décision recommandée (inchangée)** — Conserver le serveur Axum, le compléter, comparer ses réponses à Node, puis retirer Node. Garder le moteur élève WASM hors ligne.
 

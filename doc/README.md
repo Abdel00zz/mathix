@@ -25,15 +25,14 @@ Les avertissements éditoriaux restent à traiter séparément. L’audit en sig
 - Retrait de quatre propriétés locales sans lecture détectée, `--d-ease`, `--indigo`, `--sy-green` et `--sy-green-bg`. Les styles calculés des éléments témoins de tableau de bord, leçon et révision restent identiques dans Edge à 390 et 1 440 pixels, en français et arabe, en clair et sombre. Ce contrôle ciblé ne couvre pas tous les parcours. Les 27 autres candidates globales restent en place, ainsi que les motifs zellige et les propriétés dynamiques.
 - La sélection des rappels provient de `5d0c063`, parent commun des deux branches. Les états de rappel existants restent lisibles. Les tests simulent le navigateur et les caches. Les notifications réelles sur téléphone restent à vérifier.
 - Node assure les routes HTTP et sert la PWA. Axum reste disponible en local. Ses routes moteur utilisent les bibliothèques Rust natives. Les WASM autonomes sont conservés en attendant la validation des consommateurs et de l’intégration Node.
-- Les six commits de la référence locale `origin/main` ont été comparés à `HEAD` sans fusion Git. Le générateur des packs est déjà identique. Préserver les changements locaux de catalogue, de styles et de démarrage lors du rapprochement. Le lanceur personnel `ref-express` dans `.claude/launch.json` référence un fichier temporaire absent. La configuration locale existante reste intacte. Conserver `bun.lock` durant la vérification du gestionnaire utilisé en déploiement.
+- Les six commits de la référence locale `origin/main` ont été comparés à `HEAD` sans fusion Git. Le générateur des packs est déjà identique. Préserver les changements locaux de catalogue, de styles et de démarrage lors du rapprochement. Le lanceur personnel `ref-express` dans `.claude/launch.json` référence un fichier temporaire absent. La configuration locale existante reste intacte. npm est le gestionnaire utilisé. `bun.lock` a été retiré.
 
 ## Documents de référence
 
 - [Commandes du projet](../README.md)
 - [Guides éditoriaux](guides/README.md)
 - [Déploiement et Firebase](CONFIGURATION_VERCEL_FIREBASE.md)
-- [Plan initial et inventaire](PLAN_NETTOYAGE_ET_MIGRATION_RUST.md)
-- [Plan révisé et lots suivants](PLAN_NETTOYAGE_ET_MIGRATION_RUST_v2.md)
+- [Plan de migration](PLAN_NETTOYAGE_ET_MIGRATION_RUST_v2.md)
 - [Lot 2 — Comparaison locale de Node et Rust](LOT_2_PARITE_NODE_RUST.md)
 - [Lot 3 — Synchronisation Rust dans Node](LOT_3_RUST_DANS_NODE.md)
 - [Lot 4 — Préproduction locale](LOT_4_PREPRODUCTION_LOCALE.md)
