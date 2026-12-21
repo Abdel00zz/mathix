@@ -6,7 +6,7 @@ use crate::actions::{action_selector, Action};
 use crate::html::{esc, format_class_short, icon};
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::Route;
-use crate::store::{storage_str_effect, Store, KEY_MUTED, KEY_SB_COLLAPSED};
+use crate::store::{storage_effect, storage_str_effect, Store, KEY_MUTED, KEY_PRINT, KEY_SB_COLLAPSED};
 use crate::views::dashboard::{
     active_concours_school_id, exam_acc_open, render_concours_body, render_concours_results,
     render_dashboard_panel, render_exams_results, render_olympiads_view,
@@ -17,7 +17,9 @@ use crate::views::modals::{
     render_orientation_chapter_items, render_orientation_modal_body,
     render_orientation_tab_content,
 };
-use crate::views::print::{render_print_job, render_print_modal_html, PrintContext, PrintExerciseEntry};
+use crate::views::print::{render_print_header, render_print_job, toggle_exercise, PrintContext, PrintExerciseEntry};
+use crate::views::print_dialog::{render_preview_footer, render_print_modal_html};
+use crate::views::print_state::PrintStudioState;
 use crate::views::revision::{open_focus_for_block, render_focus_dialog};
 use crate::views::role::render_role_results;
 use crate::App;
@@ -452,6 +454,31 @@ impl App {
             "html": html,
             "preserveScroll": !reopen
         }));
+    }
+
+    /// Un texte saisi ne change que l'en-tête et le pied de page : les champs et les
+    /// exercices déjà composés restent en place, la frappe n'est jamais interrompue.
+    fn push_print_text_effects(&self, effs: &mut Vec<Value>) {
+        let Some(ctx) = self.build_print_context() else { return };
+        for (selector, html) in [
+            ("#print-dlg .print-head", render_print_header(&ctx, &self.print_state)),
+            ("#print-dlg .st-pv-foot", render_preview_footer(&ctx, &self.print_state)),
+        ] {
+            effs.push(json!({ "type": "patch", "selector": selector, "html": html }));
+        }
+        self.push_print_page_effect(effs);
+    }
+
+    /// Retient les réglages d'une séance à l'autre, seulement s'ils ont changé.
+    fn keep_print_settings(&self, effs: &mut Vec<Value>, before: &Value) {
+        let now = self.print_state.saved();
+        if now != *before {
+            effs.push(storage_effect(KEY_PRINT, &now));
+        }
+    }
+
+    fn push_print_page_effect(&self, effs: &mut Vec<Value>) {
+        effs.push(json!({ "type": "print-page", "page": self.print_state.page, "pages": self.print_state.pages }));
     }
 
     pub(crate) fn apply_exam_theme_focus(&mut self, effs: &mut Vec<Value>, path: &str, theme: Option<&str>, ex: Option<&str>) {
@@ -1882,13 +1909,12 @@ impl App {
             }
             Action::ExoPrint => {
                 effs.push(json!({ "type": "popover-hide", "selector": "#exo-menu" }));
-                self.print_state.source_kind = match self.current_route {
-                    Route::ExamDetail { .. } => "exam".into(),
-                    _ => "exercise".into(),
+                let (kind, key) = match &self.current_route {
+                    Route::ExamDetail { path, .. } => ("exam", path.clone()),
+                    Route::ExerciseDetail { class_id, chapter_id, .. } => ("exercise", format!("{class_id}/{chapter_id}")),
+                    _ => ("exercise", String::new()),
                 };
-                self.print_state.open = true;
-                self.print_state.mobile_preview = false;
-                self.print_state.exercise_range.clear();
+                self.print_state.open_for(kind, &key);
                 if self.print_state.scope == "all"
                     && let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
                         self.queue_chapter_exercises(&mut effs, class_id, chapter_id);
@@ -1897,30 +1923,43 @@ impl App {
             }
             Action::PrintOpt => {
                 let opt = data["opt"].as_str().unwrap_or("");
-                let val = if opt == "exerciseRange" {
-                    value
+                // Un champ de saisie porte sa valeur, un bouton la donne dans `data-val`.
+                let val = data["val"].as_str().unwrap_or(value);
+                let before = self.print_state.saved();
+                if opt == "exercise" {
+                    let nums: Vec<u64> = self.build_print_context().map(|c| c.entries.iter().map(|e| e.num).collect()).unwrap_or_default();
+                    if let Ok(num) = val.parse() {
+                        self.print_state.exercise_range = toggle_exercise(&self.print_state.exercise_range, num, &nums);
+                    }
                 } else {
-                    data["val"].as_str().unwrap_or(value)
-                };
-                let chk = if matches!(opt, "showHeader" | "showStudentLine" | "pageBreak" | "showPoints") {
-                    Some(checked)
-                } else {
-                    None
-                };
-                self.print_state.apply_option(opt, val, chk);
+                    self.print_state.apply_option(opt, val, PrintStudioState::is_toggle(opt).then_some(checked));
+                }
+                self.keep_print_settings(&mut effs, &before);
                 if opt == "scope" && self.print_state.scope == "all"
                     && let Route::ExerciseDetail { ref class_id, ref chapter_id, .. } = self.current_route.clone() {
                         self.queue_chapter_exercises(&mut effs, class_id, chapter_id);
                     }
                 if self.print_state.open {
-                    self.push_print_modal_effects(&mut effs, false);
+                    if PrintStudioState::is_text(opt) {
+                        self.push_print_text_effects(&mut effs);
+                    } else {
+                        self.push_print_modal_effects(&mut effs, false);
+                    }
                 }
             }
             Action::PrintPreset => {
-                let preset = data["preset"].as_str().unwrap_or("");
-                self.print_state.apply_preset(preset);
+                let before = self.print_state.saved();
+                self.print_state.apply_preset(data["preset"].as_str().unwrap_or(""));
+                self.keep_print_settings(&mut effs, &before);
                 if self.print_state.open {
                     self.push_print_modal_effects(&mut effs, false);
+                }
+            }
+            Action::PrintNav => {
+                let pages = data["pages"].as_u64().map(|n| n.min(999) as u32);
+                self.print_state.go_to(data["to"].as_str().unwrap_or(""), pages);
+                if self.print_state.open {
+                    self.push_print_page_effect(&mut effs);
                 }
             }
             Action::PrintTogglePv => {
@@ -1943,7 +1982,11 @@ impl App {
                     let html = render_print_job(&ctx, &self.print_state);
                     self.print_state.open = false;
                     effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
-                    effs.push(json!({ "type": "print-document", "html": html }));
+                    effs.push(json!({
+                        "type": "print-document",
+                        "html": html,
+                        "widthMm": self.print_state.sheet().text_width()
+                    }));
                 }
             }
             Action::RevMarkDone => {
@@ -2505,6 +2548,9 @@ impl App {
                     if key == "Escape" {
                         self.print_state.open = false;
                         effs.push(json!({ "type": "dialog", "selector": "#print-dlg", "open": false }));
+                    } else if matches!(key, "PageUp" | "PageDown") {
+                        self.print_state.go_to(if key == "PageUp" { "prev" } else { "next" }, None);
+                        self.push_print_page_effect(&mut effs);
                     }
                     return json!({ "ok": true, "effects": effs });
                 }

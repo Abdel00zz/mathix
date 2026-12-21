@@ -264,7 +264,7 @@ fn class_crumb_parts(class_id: &str, title: &str, is_ar: bool) -> (String, Strin
 
 /// Ordinal à la française en tête de libellé : « 2e Bac » → 2<sup>e</sup>&nbsp;Bac,
 /// « 1re année » → 1<sup>re</sup>&nbsp;année ; le reste est échappé tel quel.
-fn ordinal_html(text: &str) -> String {
+pub(crate) fn ordinal_html(text: &str) -> String {
     let digits = text.bytes().take_while(u8::is_ascii_digit).count();
     if digits > 0 {
         let rest = &text[digits..];

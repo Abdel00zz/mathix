@@ -10,7 +10,7 @@ use serde_json::json;
 use crate::actions::{data_action, Action};
 use crate::math_html::{render_inline_title, render_math};
 use crate::router::{parse_route, Route};
-use crate::store::{Store, KEY_GUEST_QUOTA};
+use crate::store::{Store, KEY_GUEST_QUOTA, KEY_PRINT};
 use crate::views::quiz::QuizState;
 use crate::App;
 
@@ -1812,6 +1812,33 @@ fn print_studio_opens_updates_options_and_emits_print_document() {
     let scope_effs = scope_res["effects"].as_array().unwrap();
     assert!(scope_effs.iter().any(|e| e["type"] == "fetch" && e["id"] == "data/2eme-bac-sc-math/limites/exercises/ex2.json"));
 
+    // Un texte saisi ne refait que l'en-tête et le pied de page, et il est retenu.
+    let text_res = app.handle("event", &json!({
+        "action": "print-opt", "data": { "opt": "school" }, "value": "Lycée Ibn Sina", "now": 2310
+    }));
+    let text_effs = text_res["effects"].as_array().unwrap();
+    assert!(!text_effs.iter().any(|e| e["type"] == "dialog"));
+    assert!(text_effs.iter().any(|e| e["type"] == "patch" && e["selector"] == "#print-dlg .print-head"
+        && e["html"].as_str().unwrap().contains("Lycée Ibn Sina")));
+    let kept = text_effs.iter().find(|e| e["type"] == "storage-set" && e["key"] == KEY_PRINT).unwrap();
+    let mut other = guest_app();
+    other.handle("init", &json!({ "isAdmin": false, "hash": "", "storage": { KEY_PRINT: kept["value"] }, "session": {}, "now": 1 }));
+    assert_eq!(other.print_state.school, "Lycée Ibn Sina");
+
+    // Interrupteur, puis navigation : le navigateur mesure, le moteur décide de la page.
+    let _ = app.handle("event", &json!({
+        "action": "print-opt", "data": { "opt": "showPoints" }, "checked": false, "now": 2320
+    }));
+    assert!(!app.print_state.show_points);
+    let nav = |app: &mut App, data: Value| {
+        let r = app.handle("event", &json!({ "action": "print-nav", "data": data, "now": 2330 }));
+        let e = r["effects"].as_array().unwrap().iter().find(|e| e["type"] == "print-page").unwrap().clone();
+        (e["page"].as_u64().unwrap(), e["pages"].as_u64().unwrap())
+    };
+    assert_eq!(nav(&mut app, json!({ "to": "measure", "pages": 3 })), (1, 3));
+    assert_eq!(nav(&mut app, json!({ "to": "next" })), (2, 3));
+    assert_eq!(nav(&mut app, json!({ "to": "measure", "pages": 1 })), (1, 1));
+
     // Switch mode to full and confirm print -> emits print-document
     let _ = app.handle("event", &json!({
         "action": "print-opt",
@@ -1824,6 +1851,8 @@ fn print_studio_opens_updates_options_and_emits_print_document() {
     let print_eff = confirm_effs.iter().find(|e| e["type"] == "print-document").unwrap();
     let doc_html = print_eff["html"].as_str().unwrap();
     assert!(doc_html.contains("print-surface"));
+    assert!(doc_html.contains("Lycée Ibn Sina"));
+    assert_eq!(print_eff["widthMm"], 178.0);
     assert!(doc_html.starts_with("<style>@page"), "le pied de page numéroté est confié à @page");
     assert!(!doc_html.contains("print-correction"), "no correction mode anymore");
 }

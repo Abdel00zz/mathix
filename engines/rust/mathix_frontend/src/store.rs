@@ -13,6 +13,8 @@ pub const KEY_USERS: &str = "mathplus:admin:users";
 pub const KEY_ACTIVITY: &str = "mathplus:activity";
 pub const KEY_HISTORY: &str = "mathplus:studio:history";
 pub const KEY_SB_COLLAPSED: &str = "mathplus:sb-collapsed";
+/// Réglages de la fenêtre d'impression (cet appareil seulement).
+pub const KEY_PRINT: &str = "mathplus:print";
 pub const KEY_MUTED: &str = "mathplus:muted";
 pub const KEY_GOOGLE_USER: &str = "mathplus:google-user";
 pub const KEY_STUDENT_USER: &str = "mathplus:student-user";

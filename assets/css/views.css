@@ -478,10 +478,10 @@
 .media-side:has(> .media-side__fig[hidden]) { grid-template-columns: 1fr; }
 .media-side.is-compact { --media-w: 28%; }
 @media (max-width: 600px) {
-  .media-side, .media-side--left { grid-template-columns: 1fr; }
+  .media-side:not(.print-surface *) { grid-template-columns: 1fr; }
 }
 @container (max-width: 540px) {
-  .media-side, .media-side--left { grid-template-columns: 1fr; }
+  .media-side:not(.print-surface *) { grid-template-columns: 1fr; }
 }
 
 .media-flow { display: flow-root; width: 100%; }
@@ -520,7 +520,7 @@
 .media-grid.has-right { grid-template-columns: minmax(0, 1fr) minmax(140px, 30%); }
 .media-grid.has-left.has-right { grid-template-columns: minmax(120px, 24%) minmax(0, 1fr) minmax(120px, 24%); }
 @media (max-width: 680px) {
-  .media-grid, .media-grid.has-left, .media-grid.has-right, .media-grid.has-left.has-right { grid-template-columns: 1fr; }
+  :is(.media-grid, .media-grid.has-left.has-right):not(.print-surface *) { grid-template-columns: 1fr; }
 }
 .media-col { display: flex; flex-direction: column; gap: 12px; }
 
@@ -2852,17 +2852,13 @@ html[dir="rtl"] #classes-page .lst a.it:hover .chev {
 
 @media (max-width: 600px) {
   /* Figures flottantes / inline sur smartphone : pleine largeur lisible (écrase width inline %) */
-  .media-float,
-  .media-float--left,
-  .media-float--right,
-  .media-inline__fig {
+  :is(.media-float, .media-inline__fig):not(.print-surface *) {
     float: none !important;
     margin: 0 auto 14px !important;
     width: 100% !important;
     max-width: 340px !important;
   }
-  .media-float img,
-  .media-inline__fig img {
+  :is(.media-float, .media-inline__fig):not(.print-surface *) img {
     width: 100%;
   }
 }

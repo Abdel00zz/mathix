@@ -1573,10 +1573,9 @@ impl App {
             }
             Action::StudioPrint
                 if self.studio_state.draft_doc.is_some() && self.studio_state.kind == "exercise" => {
-                    self.print_state.source_kind = "studio".into();
+                    let key = self.studio_state.current_path.clone().unwrap_or_default();
+                    self.print_state.open_for("studio", &key);
                     self.print_state.scope = "current".into();
-                    self.print_state.open = true;
-                    self.print_state.mobile_preview = false;
                     self.push_print_modal_effects(effs, true);
                 }
             _ => {}

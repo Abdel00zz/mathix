@@ -34,14 +34,14 @@ use crate::actions::Action;
 use crate::html::{format_class_short, loader_page, Scene};
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::{classify_transition, parse_route, Route};
-use crate::store::{storage_effect, Store, KEY_PROFILE};
+use crate::store::{storage_effect, Store, KEY_PRINT, KEY_PROFILE};
 use crate::views::dashboard::{render_cadre_view, render_dashboard, DashboardData, DashboardState};
 use crate::views::exercise::{
     pick_smart_exercise_path, render_exam_detail, render_exercise_detail, render_exercise_list,
     ExerciseState,
 };
 use crate::views::modals::OrientationModalState;
-use crate::views::print::PrintStudioState;
+use crate::views::print_state::PrintStudioState;
 use crate::views::quiz::{render_quiz_view, QuizState};
 use crate::views::revision::{render_revision_view, RevisionState};
 use crate::views::role::{needs_login_screen, render_login_screen, render_role_picker};
@@ -439,6 +439,9 @@ impl App {
         self.prefers_dark = req["prefersDark"].as_bool().unwrap_or(false);
         self.tz_offset_min = req["tzOffsetMin"].as_i64().unwrap_or(60).clamp(-840, 840);
         let profile_migrated = self.store.load_from_storage(&req["storage"], &req["session"]);
+        if let Some(raw) = req["storage"][KEY_PRINT].as_str() {
+            self.print_state.restore(raw);
+        }
         // Reprise après une mise à jour silencieuse : filtres et chapitre ouvert d'avant.
         if let Ok(view) = serde_json::from_value(req["resume"].clone()) {
             self.dash_state = view;

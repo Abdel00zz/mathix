@@ -1042,8 +1042,8 @@ function monter(root) {
       } else if (t.hasAttribute('data-xo-share')) {
         partager(t);
       } else if (t.hasAttribute('data-xo-print')) {
-        o.hidePopover();
-        setTimeout(() => print(), 80);
+        dire(t, 'Préparation…', 8000);
+        P.imprimer(() => o.matches(':popover-open') && o.hidePopover());
       } else if (t.hasAttribute('data-xp-reset')) {
         if (!resolus.size) { dire(t, 'Aucun trou rempli'); return; }
         if (!t.dataset.arme) {
@@ -1110,7 +1110,7 @@ function monter(root) {
     : null;
 
   function figure(box) {
-    if (P.figs.has(box) || P.destroyed) return;
+    if (P.figs.has(box) || P.destroyed) return box._pret;
     P.figs.add(box);
     const stage = box.querySelector('.stage');
     const cible = box.querySelector('.xp-jxg');
@@ -1121,7 +1121,7 @@ function monter(root) {
     note.append(msg);
     stage.append(note);
 
-    Promise.all([chargerJXG(D.jxg), import(/* @vite-ignore */ new URL(box.dataset.src, document.baseURI).href)])
+    box._pret = Promise.all([chargerJXG(D.jxg), import(/* @vite-ignore */ new URL(box.dataset.src, document.baseURI).href)])
       .then(([JXG, mod]) => {
         if (P.destroyed || !box.isConnected) return;
         note.remove();
@@ -1135,7 +1135,72 @@ function monter(root) {
         msg.textContent = 'Figure indisponible';
         console.warn('[express] figure', box.dataset.fig, err);
       });
+    return box._pret;
   }
+
+  /* ---------- impression : toute la fiche, figures comprises ---------- */
+  // Largeur d'une figure sur la feuille (px CSS) selon leur nombre par rangée.
+  const LARGEUR_PAPIER = { n1: 250, n2: 250, n3: 208 };
+  let titreEcran = null;
+  function miseEnPage() {
+    const titre = plainMathTitle(D.title || 'Révision');
+    if (titreEcran === null) { titreEcran = document.title; document.title = titre; }
+    if (!document.getElementById('xp-page')) {
+      const s = Object.assign(document.createElement('style'), { id: 'xp-page' });
+      const police = '"Plus Jakarta Sans",system-ui,sans-serif';
+      s.textContent = `@page{size:A4 portrait;margin:14mm 15mm 17mm;
+        @bottom-left{content:"Mathix · ${titre.replace(/["\\]/g, '\\$&')}";font:500 7.4pt/1.2 ${police};color:#64706a;vertical-align:top;padding-top:5mm}
+        @bottom-right{content:counter(page) " / " counter(pages);font:600 7.6pt/1.2 ${police};color:#3b4a42;vertical-align:top;padding-top:5mm}}`;
+      document.head.append(s);
+    }
+    // Une figure garde ses pixels d'écran : la feuille la réduit d'un bloc, étiquettes comprises.
+    for (const b of $$('.fig-box[data-kind="jsxgraph"]', root)) {
+      const w = b._fig ? b.offsetWidth : 0;
+      b.classList.toggle('prete', w > 0);
+      if (!w) continue;
+      const n = b.closest('.fig')?.className.match(/\bn[123]\b/)?.[0] || 'n1';
+      b.style.setProperty('--fig-w', `${w}px`);
+      b.style.setProperty('--fig-k', String(Math.min(1, LARGEUR_PAPIER[n] / w)));
+    }
+  }
+  function finImpression() {
+    root.classList.remove('xp-papier', 'xp-planches');
+    document.getElementById('xp-page')?.remove();
+    if (titreEcran !== null) { document.title = titreEcran; titreEcran = null; }
+  }
+  const avantImpression = () => {
+    if (!root.isConnected) return;
+    root.classList.add('xp-papier');
+    miseEnPage();
+  };
+  addEventListener('beforeprint', avantImpression);
+  addEventListener('afterprint', finImpression);
+  cleanups.push(() => {
+    removeEventListener('beforeprint', avantImpression);
+    removeEventListener('afterprint', finImpression);
+    finImpression();
+  });
+
+  let enCours = false;
+  P.imprimer = async (pret) => {
+    if (enCours) return;
+    enCours = true;
+    try {
+      root.classList.add('xp-papier', 'xp-planches');
+      const images = $$('.chap img', root).map((i) => { i.loading = 'eager'; return i.decode?.(); });
+      const figures = $$('.fig-box[data-kind="jsxgraph"]', root).map((b) => figure(b));
+      await Promise.race([
+        Promise.allSettled([document.fonts?.ready, ...images, ...figures]),
+        new Promise((r) => setTimeout(r, 7000)),
+      ]);
+      await new Promise((r) => setTimeout(r, 260)); // les planches prennent leur taille
+      if (P.destroyed) return;
+      pret?.();
+      print();
+    } finally {
+      enCours = false;
+    }
+  };
 
   function observer(c) {
     // M1 · Les blocs .rv restent visibles par défaut : on s'assure simplement de .in
@@ -1342,6 +1407,12 @@ function ecouter() {
 
   document.addEventListener('keydown', (e) => {
     if (!cur?.root.isConnected) return;
+    // Ctrl/⌘ P : on dessine d'abord toutes les figures, puis on ouvre l'impression
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p' && !cur.apercu) {
+      e.preventDefault();
+      cur.imprimer();
+      return;
+    }
     const optsOuvert = !!cur.root.querySelector('#xp-options:popover-open');
 
     // R4 · Échap progressif : ferme d'abord la bulle (avec retour du focus), puis la correction à la pression suivante

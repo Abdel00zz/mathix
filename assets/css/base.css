@@ -544,20 +544,33 @@ dialog p {
     --bg: #ffffff !important;
     --surface: #ffffff !important;
     --sheet-bg: #ffffff !important;
-    --ink: #0f172a !important;
-    --muted: #475569 !important;
-    --line: #cbd5e1 !important;
-    --accent: #1e3a8a !important;
+    --ink: #141a17 !important;
+    --muted: #4b5751 !important;
+    --line: #cdd5cf !important;
+    --accent: #234a3a !important;
+    /* Sans quoi un appareil en thème sombre imprime des marges noires */
+    color-scheme: light !important;
     padding: 0 !important;
     margin: 0 !important;
     background: #ffffff !important;
     background-image: none !important;
-    color: #0f172a !important;
+    color: #141a17 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
+  /* Ni ombre ni animation sur papier : les lecteurs PDF rendent les ombres en
+     rectangles gris, et une apparition au défilement s'imprime à moitié effacée. */
+  body:not([data-studio-printing="1"]) *,
+  body:not([data-studio-printing="1"]) *::before,
+  body:not([data-studio-printing="1"]) *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+  }
+
   .no-print,
+  .skip-link,
   .sb,
   .sheet,
   .rp,
@@ -584,7 +597,7 @@ dialog p {
   #les .revision-hero {
     margin: 0 0 14px !important;
     padding-bottom: 10px !important;
-    border-bottom: 1px solid #cbd5e1 !important;
+    border-bottom: 1px solid #cdd5cf !important;
   }
   #les .revision-hero-title {
     font-size: 22pt !important;
@@ -597,7 +610,12 @@ dialog p {
     break-after: avoid;
     margin: 18px 0 10px !important;
     padding-bottom: 4px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #dfe5e0;
+  }
+  #les .blk:not([data-t="text"]),
+  #les :has(> .revision-purpose-heading),
+  #les table {
+    break-inside: avoid;
   }
   #les details.blk.is-socratic {
     margin: 12px 0 !important;
@@ -617,9 +635,9 @@ dialog p {
     max-width: 100% !important;
     margin: 4px 0 8px !important;
     padding: 10px 14px !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #cdd5cf !important;
     border-radius: 8px !important;
-    background: #f8fafc !important;
+    background: #f7f9f7 !important;
     background-image: none !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
@@ -633,10 +651,10 @@ dialog p {
   #les .app-correction-panel {
     margin: 8px 0 4px !important;
     padding: 10px 14px !important;
-    border: 1px solid #cbd5e1 !important;
-    border-left: 3px solid #1e3a8a !important;
+    border: 1px solid #cdd5cf !important;
+    border-left: 3px solid #234a3a !important;
     border-radius: 6px !important;
-    background: #f8fafc !important;
+    background: #f7f9f7 !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     break-inside: avoid;

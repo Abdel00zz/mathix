@@ -39,12 +39,7 @@ import { afterLoaderHold, flushHeldLoaders, mountLoaders, releaseLoader, runScen
 import { fitMedia } from './media-fit.js';
 import { mountExpress, syncExpress, showExpressSection } from './express/runtime.js';
 import { evaluateStepBatch } from './dashboard-progress.js';
-import {
-  computeFormulaFitRatio,
-  formatPointsFr,
-  parseExerciseRange,
-  parsePointsLabel,
-} from './print-range.js';
+import { computeFormulaFitRatio } from './print-range.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -2471,6 +2466,36 @@ function flushLazyMath() {
   for (const zone of [...lazyMathZones]) renderLazyZone(zone);
 }
 window.addEventListener('beforeprint', flushLazyMath);
+/** Imprime la page une fois toutes ses formules rendues ET leurs polices chargées : sans
+    cela, les grands délimiteurs (KaTeX_Size1…4) manquent sur la feuille. */
+async function printPage() {
+  flushLazyMath();
+  await Promise.race([mathFontsReady(), new Promise((r) => setTimeout(r, 3000))]);
+  window.print();
+}
+function mathFontsReady() {
+  const polices = ['Size1', 'Size2', 'Size3', 'Size4', 'AMS'].map((n) => document.fonts?.load(`1em KaTeX_${n}`));
+  return Promise.allSettled([...polices, document.fonts?.ready]);
+}
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
+  // Fenêtre d'impression ouverte : le raccourci vaut le bouton « Imprimer ».
+  const dlg = document.getElementById('print-dlg');
+  if (dlg?.open) {
+    e.preventDefault();
+    dlg.querySelector('[data-action="print-confirm"]')?.click();
+    return;
+  }
+  // La fiche express prépare elle-même ses figures (runtime.js) ; le Studio a son atelier.
+  if (e.defaultPrevented || document.body.dataset.v === 'admin' || document.getElementById('xp')) return;
+  e.preventDefault();
+  // Un exercice ou une épreuve : on passe par la fenêtre de réglages.
+  if (document.querySelector('#exo [data-action="exo-print"], #exo-menu [data-action="exo-print"]')) {
+    send({ op: 'event', action: 'exo-print', data: {} });
+    return;
+  }
+  printPage();
+});
 function deferZoneMath(zones) {
   if (typeof IntersectionObserver === 'function' && !lazyMathIO) {
     lazyMathIO = new IntersectionObserver((entries) => {
@@ -2877,228 +2902,113 @@ function hydrateBlanks(root) {
 /* Aperçu d'impression fidèle : la page garde sa vraie largeur A4 (mise en page
    identique à l'impression), elle est réduite à l'écran par une transformation,
    et les sauts de page estimés sont tracés avec le nombre de pages. */
-const MM_PER_PAGE_H = 297;
-let printRangeValue = '';
-let printRangeDocKey = '';
+/* ── Aperçu avant impression ──────────────────────────────────────────────────
+   Les réglages, la page affichée et le format viennent du moteur Rust. Ici : la
+   feuille est coupée en pages par des colonnes CSS (mêmes règles de coupure qu'à
+   l'impression), on compte ces pages et on montre celle que le moteur demande. */
+const PX_PER_MM = 96 / 25.4;
 
-function extractExerciseNum(article, idx) {
-  if (article.dataset.exNum) {
-    const cached = Number.parseInt(article.dataset.exNum, 10);
-    if (Number.isInteger(cached) && cached > 0) return cached;
-  }
-  const raw = article.querySelector('.print-badge-num')?.textContent?.trim() || '';
-  const parsed = Number.parseInt(raw, 10);
-  const num = Number.isInteger(parsed) && parsed > 0 ? parsed : idx + 1;
-  article.dataset.exNum = String(num);
-  return num;
-}
-
-function updatePrintedBareme(surface, visibleArticles) {
-  const yearEl = surface?.querySelector('.print-year-label');
-  if (!yearEl) return;
-  if (!yearEl.dataset.origBaremeHtml) {
-    yearEl.dataset.origBaremeHtml = yearEl.innerHTML;
-  }
-  const orig = yearEl.dataset.origBaremeHtml;
-  if (!/Barème\s*:/i.test(orig)) return;
-  let total = 0;
-  for (const art of visibleArticles) {
-    const ptsText = art.querySelector('.print-exercise-pts')?.textContent || '';
-    total += parsePointsLabel(ptsText);
-  }
-  if (total > 0) {
-    yearEl.innerHTML = orig.replace(/Barème\s*:\s*[^<·]+/i, `Barème : ${formatPointsFr(total)}`);
-  } else {
-    yearEl.innerHTML = orig
-      .replace(/<span class="print-dot">·<\/span>\s*Barème\s*:\s*[^<]+/i, '')
-      .replace(/Barème\s*:\s*[^<·]+(<span class="print-dot">·<\/span>)?/i, '');
+function showPrintPage(dlg, page, pages) {
+  const sheet = dlg.querySelector('.st-pv-page');
+  if (!sheet) return;
+  const p = Math.min(Math.max(1, page), pages);
+  sheet.dataset.page = String(p);
+  sheet.style.setProperty('--pv-i', String(p - 1));
+  const num = dlg.querySelector('[data-pv-pages]');
+  if (num) num.textContent = `Page ${p} sur ${pages}`;
+  const foot = sheet.querySelector('[data-pv-foot-num]');
+  if (foot) foot.textContent = `${p} / ${pages}`;
+  for (const btn of dlg.querySelectorAll('[data-action="print-nav"]')) {
+    btn.disabled = btn.dataset.to === 'prev' ? p <= 1 : p >= pages;
   }
 }
 
-function applyPrintRangeFilter(root, rawRange, { isModal = false, removeHidden = false } = {}) {
-  const surface = root?.querySelector('.print-surface');
-  if (!surface) return null;
-  const articles = Array.from(surface.querySelectorAll('.print-exercises > article.print-exercise'));
-  if (!articles.length) return null;
-
-  const availableNums = articles.map((art, idx) => {
-    if (art.dataset.origPageBreak === undefined) {
-      art.dataset.origPageBreak = art.getAttribute('data-page-break') || '0';
-    }
-    return extractExerciseNum(art, idx);
-  });
-
-  const parsed = parseExerciseRange(rawRange, availableNums);
-  const visible = [];
-
-  for (let i = 0; i < articles.length; i += 1) {
-    const art = articles[i];
-    const num = availableNums[i];
-    const keep = !parsed.active || parsed.selectedSet.has(num);
-    if (removeHidden && !keep) {
-      art.remove();
-    } else {
-      art.hidden = !keep;
-      if (keep) visible.push(art);
-    }
-  }
-
-  const wantsPageBreak = articles.some((a) => a.dataset.origPageBreak === '1');
-  for (let i = 0; i < visible.length; i += 1) {
-    visible[i].setAttribute('data-page-break', wantsPageBreak && i + 1 < visible.length ? '1' : '0');
-    visible[i].classList.toggle('is-first-visible', i === 0);
-  }
-
-  updatePrintedBareme(surface, visible);
-
-  const footerP = surface.querySelector('.print-sheet-footer p:last-child');
-  if (footerP) {
-    const n = visible.length;
-    footerP.textContent = `Page 1 · ${n} exercice${n > 1 ? 's' : ''}`;
-  }
-
-  if (isModal) {
-    const sumEl = root.querySelector('.st-print-modal__sum');
-    if (sumEl) {
-      if (!sumEl.dataset.origSum) sumEl.dataset.origSum = sumEl.textContent || '';
-      const parts = sumEl.dataset.origSum.split('·');
-      const modePart = parts.length > 1 ? ` · ${parts.slice(1).join('·').trim()}` : '';
-      const totalN = articles.length;
-      const shownN = visible.length;
-      if (parsed.active) {
-        sumEl.textContent = `${shownN} sur ${totalN} exercice${totalN > 1 ? 's' : ''}${modePart}`;
-      } else {
-        sumEl.textContent = sumEl.dataset.origSum;
-      }
-    }
-
-    const confirmBtn = root.querySelector('[data-action="print-confirm"]');
-    if (confirmBtn instanceof HTMLButtonElement) {
-      confirmBtn.disabled = parsed.active && visible.length === 0;
-    }
-
-    const inp = root.querySelector('[data-print-range-input]');
-    const hint = root.querySelector('[data-print-range-hint]');
-    if (inp instanceof HTMLInputElement && hint) {
-      const hasErr = parsed.active && (parsed.invalidTokens.length > 0 || visible.length === 0);
-      inp.setAttribute('aria-invalid', hasErr ? 'true' : 'false');
-      hint.classList.toggle('is-err', hasErr);
-      hint.classList.toggle('is-ok', parsed.active && !hasErr);
-      if (!parsed.active) {
-        hint.textContent = `Laisser vide pour les ${articles.length} exercices · ex. 1, 3, 5-7`;
-      } else if (parsed.invalidTokens.length > 0) {
-        hint.textContent = `Format invalide (${parsed.invalidTokens.slice(0, 3).join(', ')}) · ex. 1, 3, 5-7`;
-      } else if (visible.length === 0) {
-        const minN = Math.min(...availableNums);
-        const maxN = Math.max(...availableNums);
-        hint.textContent = `Aucun exercice trouvé (disponibles : ${minN}–${maxN})`;
-      } else if (parsed.missingNums.length > 0) {
-        hint.textContent = `${visible.length} sélectionné${visible.length > 1 ? 's' : ''} · ignoré(s) : ${parsed.missingNums.slice(0, 4).join(', ')}`;
-      } else {
-        hint.textContent = `${visible.length} exercice${visible.length > 1 ? 's' : ''} sélectionné${visible.length > 1 ? 's' : ''} sur ${articles.length}`;
-      }
-    }
-  }
-
-  return parsed;
-}
-
-function enhancePrintDialog(dlg) {
-  if (!dlg || dlg.id !== 'print-dlg') return;
-  const subKey = dlg.querySelector('.st-print-modal__sub')?.textContent?.trim() || '';
-  if (subKey && subKey !== printRangeDocKey) {
-    printRangeDocKey = subKey;
-    printRangeValue = '';
-  }
-
-  // If the Rust WASM engine already renders a native range input, do not duplicate it.
-  if (dlg.querySelector('input[data-opt="exerciseRange"]')) return;
-
-  const scopeAllBtn = dlg.querySelector('button[data-opt="scope"][data-val="all"]');
-  const isScopeAll = scopeAllBtn?.getAttribute('aria-pressed') === 'true';
-  const articles = dlg.querySelectorAll('.print-exercises > article.print-exercise');
-  if (!isScopeAll || articles.length <= 1) return;
-
-  const scopeFld = scopeAllBtn?.closest('.st-pr-fld');
-  if (!scopeFld) return;
-
-  let rangeFld = dlg.querySelector('.st-pr-range-fld');
-  if (!rangeFld) {
-    rangeFld = document.createElement('div');
-    rangeFld.className = 'st-pr-fld st-pr-range-fld';
-    rangeFld.innerHTML = `
-      <label for="st-pr-range-inp">Exercices à imprimer</label>
-      <input id="st-pr-range-inp" type="text" class="st-pr-range-inp" data-print-range-input autocomplete="off" spellcheck="false" placeholder="ex. 1, 3, 5-7" />
-      <p class="st-pr-range-hint" data-print-range-hint></p>
-    `;
-    scopeFld.insertAdjacentElement('afterend', rangeFld);
-  }
-
-  const inp = rangeFld.querySelector('[data-print-range-input]');
-  if (inp instanceof HTMLInputElement) {
-    inp.value = printRangeValue;
-    if (!inp.dataset.rangeBound) {
-      inp.dataset.rangeBound = '1';
-      inp.addEventListener('input', () => {
-        printRangeValue = inp.value;
-        applyPrintRangeFilter(dlg, printRangeValue, { isModal: true });
-        fitDisplayMath(dlg);
-        layoutPrintPreview(dlg);
-      });
-    }
-  }
-
-  applyPrintRangeFilter(dlg, printRangeValue, { isModal: true });
+function countPrintPages(surface) {
+  const doc = surface.querySelector('.print-document');
+  if (!doc) return 1;
+  const parts = doc.getClientRects().length;
+  if (parts > 1) return parts;
+  const gap = parseFloat(getComputedStyle(surface).columnGap) || 0;
+  return Math.max(1, Math.round((surface.scrollWidth + gap) / (surface.clientWidth + gap)));
 }
 
 function layoutPrintPreview(dlg) {
+  dlg._pvObs?.disconnect();
   const vp = dlg.querySelector('.st-pv-viewport');
   const holder = dlg.querySelector('.st-pv-holder');
-  const page = holder?.querySelector('.st-pv-page');
-  const surface = page?.querySelector('.print-surface');
-  if (!vp || !holder || !page || !surface) return;
-  dlg._pvObs?.disconnect();
-  const mt = parseFloat(page.dataset.mt) || 14;
-  const mb = parseFloat(page.dataset.mb) || 17;
+  const sheet = holder?.querySelector('.st-pv-page');
+  const surface = sheet?.querySelector('.print-surface');
+  if (!surface) return;
+  const w = (parseFloat(sheet.dataset.w) || 210) * PX_PER_MM;
+  const h = (parseFloat(sheet.dataset.h) || 297) * PX_PER_MM;
   let frame = 0;
   const run = () => {
     frame = 0;
-    const pageW = page.offsetWidth;
-    if (!pageW) return;
+    if (!vp.clientWidth) return; // réglages seuls affichés (téléphone)
+    const cs = getComputedStyle(vp);
+    const fitW = (vp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / w;
+    const fitH = (vp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / h;
+    const scale = vp.dataset.zoom === 'width' ? Math.min(1.5, fitW) : Math.min(1.25, fitW, fitH);
+    sheet.style.transform = `scale(${scale.toFixed(4)})`;
+    holder.style.width = `${Math.floor(w * scale)}px`;
+    holder.style.height = `${Math.floor(h * scale)}px`;
     fitDisplayMath(surface);
-    const pxPerMm = pageW / 210;
-    const usable = (MM_PER_PAGE_H - mt - mb) * pxPerMm;
-    const doc = surface.querySelector('.print-document') || surface;
-    const contentH = doc.offsetHeight;
-    const pages = Math.max(1, Math.ceil((contentH - 2) / usable));
-    page.style.minHeight = `${pages * MM_PER_PAGE_H}mm`;
-    page.querySelectorAll('.st-pv-break').forEach((n) => n.remove());
-    for (let k = 1; k < pages; k += 1) {
-      const mark = document.createElement('div');
-      mark.className = 'st-pv-break';
-      mark.style.top = `${mt * pxPerMm + k * usable}px`;
-      mark.setAttribute('aria-hidden', 'true');
-      mark.dataset.page = String(k + 1);
-      page.appendChild(mark);
+    const pages = countPrintPages(surface);
+    showPrintPage(dlg, Number(sheet.dataset.page) || 1, pages);
+    if (dlg._pvPages !== pages) {
+      dlg._pvPages = pages;
+      send({ op: 'event', action: 'print-nav', data: { to: 'measure', pages } });
     }
-    const avail = vp.clientWidth - 2 * (parseFloat(getComputedStyle(vp).paddingLeft) || 0);
-    const scale = Math.min(1, avail / pageW);
-    holder.style.transform = scale < 1 ? `scale(${scale})` : '';
-    holder.style.marginBottom = scale < 1 ? `${-(holder.offsetHeight * (1 - scale))}px` : '';
-    holder.style.marginInlineEnd = scale < 1 ? `${-(pageW * (1 - scale))}px` : '';
-    holder.classList.toggle('is-scaled', scale < 1);
-    const label = dlg.querySelector('[data-pv-pages]');
-    if (label) label.textContent = pages > 1 ? `≈ ${pages} pages` : '1 page';
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(run); };
+  dlg._pvRun = schedule;
   if (typeof ResizeObserver === 'function') {
     const obs = new ResizeObserver(schedule);
     obs.observe(vp);
-    obs.observe(surface);
+    for (const el of surface.querySelectorAll('.print-head, .print-exercises')) obs.observe(el);
     dlg._pvObs = obs;
   }
+  surface.addEventListener('load', schedule, true); // une figure qui arrive décale les pages
   schedule();
   document.fonts?.ready?.then(schedule);
+}
+
+/** Une figure en chargement différé, hors de l'écran, resterait vide sur la feuille. */
+function loadPrintFigures(root) {
+  for (const img of root.querySelectorAll('.print-surface img[loading="lazy"]')) img.loading = 'eager';
+}
+
+/** Reconstruit la fenêtre d'impression sans perdre le champ actif, le défilement
+    ni les exercices déjà composés quand ils n'ont pas changé. */
+function refreshPrintDialog(dlg, html) {
+  const live = dlg.open;
+  const act = live && dlg.contains(document.activeElement) ? document.activeElement : null;
+  const same = act?.dataset?.action
+    ? ['action', 'opt', 'val', 'preset', 'to']
+        .filter((k) => act.dataset[k] !== undefined && !(k === 'val' && act.matches('input')))
+        .map((k) => `[data-${k}="${CSS.escape(act.dataset[k])}"]`).join('')
+    : '';
+  const caret = act instanceof HTMLInputElement && act.type === 'text' ? [act.selectionStart, act.selectionEnd] : null;
+  const scroll = live ? [dlg.querySelector('.st-pv-viewport')?.scrollTop || 0, dlg.querySelector('.st-pr-panel')?.scrollTop || 0] : [0, 0];
+  const tab = dlg.querySelector('.st-pr-panel')?.dataset.tab;
+  const done = live ? dlg.querySelector('.print-exercises[data-key]') : null;
+  if (!live) dlg._pvPages = 0;
+
+  dlg.innerHTML = html;
+
+  const fresh = dlg.querySelector('.print-exercises[data-key]');
+  if (done && fresh?.dataset.key === done.dataset.key) fresh.replaceWith(done);
+  loadPrintFigures(dlg);
+  hydrateMath(dlg);
+  const panel = dlg.querySelector('.st-pr-panel');
+  if (panel && panel.dataset.tab === tab) panel.scrollTop = scroll[1];
+  if (same) {
+    const next = dlg.querySelector(same);
+    next?.focus({ preventScroll: true });
+    if (caret && next instanceof HTMLInputElement) next.setSelectionRange(...caret);
+  }
+  // La feuille retrouve son échelle avant l'affichage : pas de saut d'une image à l'autre.
+  dlg._pvScroll = scroll[0];
 }
 
 function fitDisplayMath(root) {
@@ -4693,34 +4603,22 @@ function runEffects(effects) {
           } else if (dlg.id === 'print-dlg') {
             dlg.addEventListener('close', () => {
               dlg._pvObs?.disconnect();
-              printRangeValue = '';
-              printRangeDocKey = '';
               send({ op: 'event', action: 'print-closed', data: {} });
             });
           }
         }
-        const prevPvScroll = e.preserveScroll ? (dlg.querySelector('.st-pv-viewport')?.scrollTop || 0) : 0;
-        const prevAsideScroll = e.preserveScroll ? (dlg.querySelector('.st-print-modal__aside')?.scrollTop || 0) : 0;
-        const activeRange =
-          dlg.id === 'print-dlg' &&
-          document.activeElement instanceof HTMLInputElement &&
-          document.activeElement.dataset.opt === 'exerciseRange'
-            ? {
-                start: document.activeElement.selectionStart,
-                end: document.activeElement.selectionEnd,
-              }
-            : null;
         if (e.attrs && typeof e.attrs === 'object') {
           for (const [k, v] of Object.entries(e.attrs)) {
             if (v === null || v === undefined) dlg.removeAttribute(k);
             else dlg.setAttribute(k, String(v));
           }
         }
-        if (e.html !== undefined) {
+        if (e.html !== undefined && dlg.id === 'print-dlg') {
+          refreshPrintDialog(dlg, e.html);
+        } else if (e.html !== undefined) {
           dlg.innerHTML = e.html;
           hydrateMath(dlg);
           if (dlg.id === 'focus-dlg') enhanceFocusDialog(dlg);
-          if (dlg.id === 'print-dlg') enhancePrintDialog(dlg);
         }
         if (e.open && !dlg.open) {
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
@@ -4729,20 +4627,12 @@ function runEffects(effects) {
         }
         else if (!e.open && dlg.open) dlg.close();
         if (e.open) {
-          if (activeRange) {
-            const nextRange = dlg.querySelector('input[data-opt="exerciseRange"]');
-            if (nextRange instanceof HTMLInputElement) {
-              nextRange.focus({ preventScroll: true });
-              try { nextRange.setSelectionRange(activeRange.start ?? nextRange.value.length, activeRange.end ?? nextRange.value.length); } catch {}
-            }
-          }
-          fitDisplayMath(dlg);
-          if (dlg.id === 'print-dlg') layoutPrintPreview(dlg);
-          if (e.preserveScroll) {
+          if (dlg.id === 'print-dlg') {
+            layoutPrintPreview(dlg);
             const pv = dlg.querySelector('.st-pv-viewport');
-            const aside = dlg.querySelector('.st-print-modal__aside');
-            if (pv) pv.scrollTop = prevPvScroll;
-            if (aside) aside.scrollTop = prevAsideScroll;
+            if (pv && dlg._pvScroll) requestAnimationFrame(() => { pv.scrollTop = dlg._pvScroll; });
+          } else {
+            fitDisplayMath(dlg);
           }
           const curStep = dlg.querySelector('.is-focus-current');
           const bodyEl = dlg.querySelector('.focus-dlg__body');
@@ -4877,8 +4767,15 @@ function runEffects(effects) {
         break;
       }
       case 'print': {
-        flushLazyMath();
-        window.print();
+        printPage();
+        break;
+      }
+      case 'print-page': {
+        const dlg = document.getElementById('print-dlg');
+        if (dlg?.open) {
+          showPrintPage(dlg, e.page, e.pages);
+          dlg._pvRun?.();
+        }
         break;
       }
       case 'print-document': {
@@ -4890,12 +4787,8 @@ function runEffects(effects) {
           document.body.appendChild(job);
         }
         job.innerHTML = e.html || '';
-        const printDlg = document.getElementById('print-dlg');
-        const hasNativeRange = !!printDlg?.querySelector('input[data-opt="exerciseRange"]');
-        const jobExCount = job.querySelectorAll('.print-exercises > article.print-exercise').length;
-        if (!hasNativeRange && printRangeValue.trim() && jobExCount > 1) {
-          applyPrintRangeFilter(job, printRangeValue, { isModal: false, removeHidden: true });
-        }
+        job.style.setProperty('--job-w', `${e.widthMm || 178}mm`);
+        loadPrintFigures(job);
         job.classList.add('is-measuring');
         hydrateMath(job);
         fitDisplayMath(job);
@@ -4912,7 +4805,7 @@ function runEffects(effects) {
         window.addEventListener('afterprint', cleanup, { once: true });
         setTimeout(cleanup, 120000);
         // On n'imprime qu'une fois polices et figures prêtes : pas de texte de repli ni d'image vide.
-        const ready = [document.fonts?.ready, ...Array.from(job.querySelectorAll('img')).map((img) => img.decode?.())]
+        const ready = [mathFontsReady(), ...Array.from(job.querySelectorAll('img')).map((img) => img.decode?.())]
           .filter(Boolean)
           .map((p) => Promise.resolve(p).catch(() => {}));
         Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 2500))]).then(() => {

@@ -6,6 +6,8 @@ pub mod revision;
 pub mod express;
 pub mod exercise;
 pub mod print;
+pub mod print_dialog;
+pub mod print_state;
 pub mod simulation;
 pub mod quiz;
 pub mod modals;

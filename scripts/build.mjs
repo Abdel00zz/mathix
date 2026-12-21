@@ -22,7 +22,7 @@ if (withDist) {
   if (run({ op: 'info' }).engine !== 'json') throw Error('Moteur JSON Rust incompatible');
 }
 
-const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'express', 'exercise', 'quiz', 'studio', 'perf'];
+const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'express', 'exercise', 'quiz', 'studio', 'print', 'perf'];
 const cssSrc = CSS_ORDER.map((f) => fs.readFileSync(`assets/css/${f}.css`, 'utf8')).join('\n');
 
 // API esbuild (devDependency) plutôt que `npx` : aucun appel à npm pendant le build.

@@ -641,7 +641,7 @@
 #xp .fig--right .rang{justify-content:flex-end}
 #xp .fig--left .legende{text-align:left}
 #xp .fig--right .legende{text-align:right}
-@media (min-width:701px){
+@media print,(min-width:701px){
   #xp .fig--float-left,#xp .fig--float-right{width:min(46%,340px);margin-top:8px}
   #xp .fig--float-left{float:left;margin-right:28px}
   #xp .fig--float-right{float:right;margin-left:28px}
@@ -941,7 +941,7 @@
 #xp .rep .katex,#xp .choix .katex{font-size:1em}
 
 /* ── Téléphone (≤ 700 px) ───────────────────────────────────────────────── */
-@media (max-width:700px){
+@media screen and (max-width:700px){
   #xp{font-size:18.5px;line-height:1.65}
   #xp .barre{grid-template-columns:minmax(0,1fr) auto;gap:8px;min-height:calc(54px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 18px 0}
   #xp .barre .ou,#xp .barre .pct{display:none}
@@ -1115,15 +1115,166 @@
   #xp,#xp *,#xp *::before,#xp *::after{animation:none!important;transition:none!important}
 }
 
-/* ── Impression ─────────────────────────────────────────────────────────── */
+/* ── Impression : la fiche devient un document A4 ────────────────────────────
+   Pas d'ombre ni de dégradé (les lecteurs PDF les rendent en rectangles gris),
+   des filets fins, des coupures de page choisies, des trous à compléter au stylo.
+   La marge et le pied de page viennent de runtime.js (miseEnPage). */
+/* Sections fermées : mesurables (figures) mais invisibles pendant la préparation */
+@media screen{
+  #xp.xp-papier>.chap:not(.vue){display:block;position:absolute;inset:0 0 auto;height:0;overflow:hidden;visibility:hidden}
+  /* Planche plus petite avant réduction : les étiquettes restent lisibles sur la feuille */
+  #xp.xp-planches .n1 .fig-box[data-kind="jsxgraph"]{width:380px}
+}
 @media print{
-  #xp{color-scheme:light!important;background:#fff!important;color:#14161C!important}
+  html,body.static-xp{background:#fff!important}
+  #xp{
+    --noir:#141a17;--doux:#4b5751;--fil:#cdd5cf;--bleu:#234a3a;--sauge-f:#1f3d31;--trait-papier:.6pt solid #b9c5bd;
+    color-scheme:light!important;min-height:0;background:#fff!important;color:var(--noir);
+    font-size:10.8pt;line-height:1.5;font-variant-ligatures:common-ligatures;
+  }
   #xp::before{display:none!important}
-  #xp .chap{display:block!important;break-before:page;padding-bottom:0}
-  #xp .barre,#xp .suite,#xp .pied,#xp .raz,#xp .hd-halo,#xp .rond,#xp .xp-options,#xp .barre .plus{display:none!important}
-  #xp .fig,#xp .app,#xp .tab,#xp .trajet{break-inside:avoid}
-  #xp .trajet{width:100%!important;margin-left:0!important}
-  #xp .borne p,#xp .borne h3{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #xp .ouverture h2{background:none!important;color:#14161C!important;-webkit-text-fill-color:#14161C!important}
-  #xp .idee{margin-top:36px}
+  #xp *,#xp *::before,#xp *::after{
+    box-shadow:none!important;text-shadow:none!important;filter:none!important;
+    animation:none!important;transition:none!important;view-transition-name:none!important;
+  }
+  #xp :is(.barre,.suite,.raz,.hd-halo,.xp-hd,.rond,.xp-options,.bulle,.crayon,.pas,.score,.sol-t .badge,.cite-ind,.pied,.ctl,dialog,.xp-charge,.plan small){display:none!important}
+  #xp .idee:not(.idee--intro)+.idee::before{display:none}
+  #xp>.chap{display:block!important;zoom:1;max-width:none;margin:0;padding:0;break-before:auto}
+  #xp>.chap+.chap{margin-top:10mm}
+  #xp p,#xp li{orphans:3;widows:3}
+  #xp .katex{font-size:1.04em}
+
+  /* Première page */
+  #xp .une{display:block;padding:0 0 4mm;border-bottom:var(--trait-papier)}
+  #xp .une h1{font-size:25pt;line-height:1.1;letter-spacing:-.01em}
+  #xp .une .sous{margin-top:2mm;font-size:7.8pt;letter-spacing:.16em}
+  #xp .une .badge{margin-top:1.5mm;font-size:12pt!important}
+  #xp .savant{grid-template-columns:minmax(0,1fr) 32mm;gap:0 9mm;margin-top:7mm}
+  #xp .cliche{width:32mm;border-radius:16mm 16mm 2mm 2mm;background:none}
+  #xp .cliche::after{display:none}
+  #xp .gauss{gap:1.6mm}
+  #xp .gauss .nom{font-size:10.5pt}
+  #xp .gauss small{margin-top:0;font-size:7.8pt}
+  #xp .intro p+p{margin-top:.7em}
+  #xp .savant+blockquote{margin:4mm 41mm 0 0;font-size:10.8pt}
+  #xp .partie{margin-top:7mm;font-size:14pt;break-after:avoid}
+  #xp .plan{margin-top:2mm;columns:2;column-gap:10mm}
+  #xp .plan li{break-inside:avoid;margin:0}
+  #xp .plan button{width:100%;margin:0;min-height:0;padding:1.1mm 0;grid-template-columns:7mm minmax(0,1fr);border-radius:0;border-bottom:.4pt solid var(--fil);background:none!important;color:var(--noir)!important}
+  #xp .plan b{font-size:11pt}
+
+  /* Ouverture de section : lettre, titre et traduction sur une seule ligne */
+  #xp .ouverture{grid-template-columns:auto minmax(0,1fr);gap:0 4.5mm;align-items:center;padding:0 0 2.6mm;border-bottom:.9pt solid var(--sauge-f);break-after:avoid;break-inside:avoid}
+  #xp .lettre{margin:0;font-size:31pt;line-height:.85}
+  #xp .lettre b{margin:0;padding:0;background:none;color:var(--sauge-f);-webkit-text-fill-color:currentColor}
+  #xp .ouverture>div{display:flex;align-items:baseline;justify-content:space-between;gap:6mm;padding:0}
+  #xp .ouverture h2{margin:0;font-size:16.5pt;line-height:1.2}
+  #xp .ouverture h2::after{display:none}
+  #xp .ouverture .badge{margin:0;padding:0;flex:none;max-width:45%;font-size:12pt!important}
+  #xp .badge,#xp .app .badge{text-wrap:balance;padding:0;border-radius:0;background:none;color:#5c4a2e!important;font-size:11pt!important;line-height:1.5!important}
+
+  /* Point de départ → objectif : deux cadres au trait */
+  #xp .trajet{width:100%;margin:4mm 0 0;grid-template-columns:minmax(0,1fr) 13mm minmax(0,1fr);break-inside:avoid;break-after:avoid}
+  #xp .borne{--b-lib:var(--sauge-f)!important;border:var(--trait-papier);border-radius:2.4mm .8mm;padding:2mm 4mm 2.6mm;transform:none!important}
+  #xp .borne h3{height:auto;margin:0;padding:0;background:none}
+  #xp .borne h3::before,#xp .borne h3::after{display:none}
+  #xp .borne .lib{font-size:7pt}
+  #xp .borne h3 .badge{font-size:10pt!important;border-left:.4pt solid var(--fil);padding:0 0 0 2mm;opacity:1}
+  #xp .borne p{padding:0;margin-top:1.2mm;border-radius:0;background:none;color:var(--noir);font-size:10.4pt;line-height:1.45}
+  #xp .lien{height:auto;margin:0}
+  #xp .lien svg{width:11mm;height:7mm}
+  #xp .lien .comete,#xp .lien .piste{display:none}
+  #xp .lien .trait{stroke-dasharray:none}
+  #xp .borne.dep .blank-input[data-mode="choix"]{background:none}
+
+  /* Idées */
+  #xp .idee,#xp .chap>.ouverture+:is(.idee,.cadre){margin-top:6mm}
+  #xp .titre{flex-wrap:nowrap;gap:6mm;break-after:avoid;break-inside:avoid}
+  #xp .titre h3{font-size:12.4pt;line-height:1.3;font-weight:600;color:var(--sauge-f)!important}
+  #xp .q-pt{color:inherit!important}
+  #xp .titre .badge{margin-top:0;flex:0 1 auto;max-width:48%}
+  #xp .idee>:is(p,ul,ol){margin-top:2.4mm}
+  #xp .idee>p:has(+:is(.tab,.eq,.lot,.lignes,ul,ol,.xp-tkz,.tvar)){break-after:avoid}
+  #xp .eq{margin-top:2mm;padding:0;font-size:11.4pt;line-height:1.6;overflow:visible;break-inside:avoid}
+  #xp .eq+.eq{margin-top:1mm}
+  #xp .lot{margin-top:3mm;break-inside:avoid}
+  #xp .lot>div{gap:.6mm;padding:0 4mm}
+  #xp .lot>div+div::before{inset:10% auto 10% 0;width:0;margin:0;background:none;border-left:.4pt solid var(--fil);-webkit-mask:none;mask:none}
+  #xp .lot:not(.c)>div>span{font-size:11.4pt}
+  #xp :is(.lot,.lignes) small{font-size:8.2pt;min-height:0;line-height:1.4}
+  #xp .lignes{margin-top:2.4mm;gap:0}
+  #xp .lignes>div{grid-template-columns:38mm minmax(0,1fr);gap:4mm;min-height:0;padding:1.1mm 0 1.1mm 5mm;border-radius:0;background:none!important;break-inside:avoid}
+  #xp .lignes>div::before{left:1mm;width:1.2mm;height:1.2mm;margin-top:-.6mm}
+  #xp .lignes>div>span{margin:0;padding:0;max-width:100%;overflow:visible;font-size:11.2pt;line-height:1.55}
+  #xp .idee li+li,#xp .cadre li+li{margin-top:1.4mm}
+  #xp .idee ul>li,#xp .cadre li{padding-left:5mm}
+  #xp :is(.idee ul,.cadre)>li::before,#xp .cadre li::before{left:1mm;top:.62em;width:1.2mm;height:1.2mm}
+  #xp .idee ol>li{grid-template-columns:5mm minmax(0,1fr);column-gap:2mm}
+  #xp li{break-inside:avoid}
+
+  /* Encadrés et tableaux */
+  #xp .cadre{margin-top:6mm;padding:3mm 5mm 3.4mm;border:var(--trait-papier);border-radius:2.4mm .8mm;background:none;break-inside:avoid}
+  #xp .cadre::before{display:none}
+  #xp .cadre h3{font-size:12pt}
+  #xp .cadre ul{margin-top:2mm}
+  #xp .cadre>p{margin-top:2mm}
+  #xp .tab{margin-top:3.4mm;border:.8pt solid var(--noir);border-radius:1mm;overflow:hidden;background:none;break-inside:avoid}
+  #xp .tab+*{margin-top:2.6mm!important}
+  #xp .tab :is(th,td){padding:1.8mm 2.4mm;line-height:1.4}
+  #xp .tab thead th{padding:1.4mm 2.4mm;border-bottom:.8pt solid var(--noir);font-size:8.6pt}
+  #xp .xp-tkz,#xp .tvar,#xp .triangle{margin-top:3.4mm;overflow:visible;break-inside:avoid}
+
+  /* Figures : dessinées, réduites d'un bloc, collées à leur légende */
+  #xp .fig,#xp .app .fig{margin-top:4mm;break-inside:avoid}
+  #xp .rang{flex-wrap:nowrap;gap:0 5mm!important}
+  #xp>.chap .fig-box[data-kind="jsxgraph"]{flex:none!important;width:var(--fig-w,500px)!important;max-width:none;zoom:var(--fig-k,.55)}
+  #xp .fig:not(:has(.prete,.fig-box--media)){display:none}
+  #xp .stage{border:.8px solid var(--fil);border-radius:3px;break-inside:avoid}
+  #xp .stage--media{border:0}
+  #xp .stage--media img{max-height:75mm;width:auto;max-width:100%}
+  #xp .legende{margin-top:1.8mm;font-size:9.4pt;line-height:1.4}
+  #xp .fig-box .legende{font-size:16px}
+
+  /* Applications */
+  #xp .exercices{margin-top:7mm}
+  #xp .app,#xp .app:not(.ouverte){margin-top:3.4mm;padding:2.6mm 5mm 3mm;border:var(--trait-papier);border-radius:2.4mm .8mm;background:none;overflow:visible;font:400 10.6pt/1.5 var(--lire);opacity:1;break-inside:avoid}
+  #xp .app.ouverte{break-inside:auto}
+  #xp .app h4,#xp .app.ouverte h4{padding:0;font-size:14pt;line-height:1.15;break-after:avoid}
+  #xp .enonce{margin-top:1mm}
+  #xp .app .enonce ol{margin-top:1.4mm}
+  #xp .app .enonce li+li{margin-top:1.1mm}
+  #xp .app .enonce ol>li{grid-template-columns:5mm minmax(0,1fr);column-gap:2mm}
+  #xp .prelim{margin-top:2mm;padding:1.4mm 3mm;border:.4pt solid var(--fil);border-radius:1mm;background:none}
+  #xp .prelim b{font-size:8.6pt}
+  #xp .but-ar{margin-top:1.4mm;padding:0;font-size:11.4pt;line-height:1.6;color:#5c4a2e}
+  #xp .but-ar b{margin-left:2mm;padding:0;background:none;font-size:10pt;font-weight:700}
+  #xp .solution{margin:2.4mm 0 0;padding:2.4mm 0 0;border:0;border-top:.4pt dashed var(--doux);border-radius:0;background:none}
+  #xp .sol-t .etiq{padding:0;background:none;font-size:13pt}
+  #xp .etapes{margin-top:1.6mm}
+  #xp .etape+.etape,#xp .etape.neuf{margin-top:2.4mm}
+  #xp .etape p{margin-top:1.2mm}
+  #xp .calc,#xp .calc+.calc{margin-top:1.6mm;padding:0;font-size:10.8pt;overflow:visible;break-inside:avoid}
+  #xp .eqs{row-gap:1.6mm}
+  #xp .etape .resultat{margin-top:2.4mm;padding:.8mm 4mm;border:.6pt solid var(--sauge-f);border-radius:1mm;background:none;break-inside:avoid}
+  #xp .reflexe{margin-top:3mm!important;font-size:9.6pt;line-height:1.5}
+  #xp .reflexe b{display:inline;margin-right:1.6mm;font-size:12pt}
+
+  /* Trous : un trait pointillé où écrire, sans points ni « ? » */
+  #xp .blank-wrap{margin:0 .8mm}
+  #xp .blank-input,#xp .blank-input[data-mode="choix"],#xp .xp-mk :is([data-xps="q"],[data-xps="c"]){
+    min-width:15mm;height:1.35em;padding:0;color:transparent!important;-webkit-text-fill-color:transparent;
+    border:0!important;border-bottom:.9pt dotted #333!important;border-radius:0!important;background:none!important;vertical-align:baseline;
+  }
+  #xp .blank-input.size-md{min-width:20mm}
+  #xp .blank-input.size-lg{min-width:28mm}
+  #xp .blank-input.size-xl{min-width:36mm}
+  #xp :is(.mord sup,.msupsub) .blank-input{min-width:8mm}
+  #xp .rep,#xp .rep .katex{color:var(--bleu)!important}
+  #xp :is(.terme,.mot-ar){border:0;padding:0;background:none}
+
+  /* Auto-évaluation : cases à cocher au stylo */
+  #xp .bilan{margin-top:6mm;font-size:9.8pt;line-height:1.45;break-inside:avoid}
+  #xp .bilan h3{margin-bottom:1mm;font-size:12pt}
+  #xp .bilan label{min-height:0;margin:0;padding:.7mm 0;gap:2.4mm}
+  #xp .case{width:3.2mm;height:3.2mm;margin-top:.7mm;border:.7pt solid var(--noir);border-radius:.5mm}
 }
