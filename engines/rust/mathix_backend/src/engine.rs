@@ -1,7 +1,7 @@
 //! Sessions isolées du moteur applicatif Rust côté serveur (`mathix_backend::engine`).
 //!
 //! Exécute `mathix_frontend::App`, `json_engine` et `math_engine` 100 % côté backend :
-//! - Aucun binaire `.wasm` n'est exposé ni exécuté dans le navigateur.
+//! - Le moteur distant reste natif. Les deux WASM d’interface permettent le repli hors ligne.
 //! - Chaque onglet dispose de sa propre instance `App` isolée par `X-Mathix-Session` (TTL 2 h).
 //! - Cloisonnement cryptographique Élève / Admin : une session élève ne peut jamais activer
 //!   `isAdmin` ni appeler une opération Admin ; une session Admin ne peut passer `admin_authed`

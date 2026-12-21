@@ -5,7 +5,7 @@
 //   3. Sauvegarde de brouillons Studio (IndexedDB) même lorsque le JSON est temporairement invalide.
 //   4. Stockage persistant (`navigator.storage.persist`) et écriture localStorage tolérante au quota.
 
-import { createStore, get as idbGet, set as idbSet, del as idbDel, keys as idbKeys } from 'idb-keyval';
+import { createStore, get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
 
 const DB_NAME = 'mathix-offline';
 const STORE = 'outbox';
@@ -19,7 +19,7 @@ const DRAFT_PREFIX = 'studio-draft:';
  * Enregistre l'état complet de la file d'envoi (namespaces, événements, lot en cours `inFlight`,
  * identifiant du propriétaire `ownerId` et identifiant d'opération `opId`).
  */
-export async function outboxSave(scope, { namespaces, events, inFlight = null, ownerId = '', opId = '', body = null, anonymous = false }) {
+export async function outboxSave(scope, { namespaces, events, inFlight = null, retry = null, ownerId = '', opId = '', body = null, anonymous = false }) {
   const hasPending = Boolean(Object.keys(namespaces || {}).length || (events || []).length);
   const hasInFlight = Boolean(inFlight && (Object.keys(inFlight.namespaces || {}).length || (inFlight.events || []).length));
   const empty = !hasPending && !hasInFlight;
@@ -32,6 +32,7 @@ export async function outboxSave(scope, { namespaces, events, inFlight = null, o
         opId: String(opId || ''),
         namespaces: namespaces || {},
         events: Array.isArray(events) ? events : [],
+        retry,
         inFlight: hasInFlight ? inFlight : null,
         body: body || null,
         anonymous: Boolean(anonymous),
@@ -108,24 +109,6 @@ export async function studioDraftClear(docKey) {
     if (idb) await idbDel(key, idb);
   } catch {}
   safeLocalSet(`mathplus:${key}`, null);
-}
-
-export async function studioDraftList(ownerId = '') {
-  const out = [];
-  try {
-    if (idb) {
-      const allKeys = await idbKeys(idb);
-      for (const k of allKeys) {
-        if (typeof k === 'string' && k.startsWith(DRAFT_PREFIX)) {
-          const val = await idbGet(k, idb);
-          if (val && (!ownerId || !val.ownerId || val.ownerId === ownerId)) {
-            out.push({ key: k.slice(DRAFT_PREFIX.length), ...val });
-          }
-        }
-      }
-    }
-  } catch {}
-  return out.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 }
 
 /* ── localStorage tolérant au quota ──────────────────────────────────── */

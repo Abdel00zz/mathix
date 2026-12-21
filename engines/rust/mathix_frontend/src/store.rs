@@ -1798,48 +1798,11 @@ pub fn override_tombstone(now: u64) -> Value {
     json!({ "deleted": true, "publishedAt": now })
 }
 
-pub fn is_override_tombstone(v: &Value) -> bool {
-    v.get("deleted").and_then(Value::as_bool).unwrap_or(false)
-}
+pub use json_engine::exercise::is_override_tombstone;
 
-fn override_stamp(v: &Value) -> u64 {
-    v.get("publishedAt").and_then(Value::as_u64).unwrap_or(0)
-}
-
-/// Fusion déterministe des publications Studio, clé par clé (Last-Writer-Wins sur `publishedAt`).
-/// Commutative et idempotente : `merge(a, b) == merge(b, a)` et `merge(a, a) == a`.
-/// En cas d'égalité stricte d'horodatage, la tombstone l'emporte, puis le contenu le plus grand
-/// lexicographiquement (départage stable, indépendant de l'ordre d'arrivée).
+/// Le serveur est seul responsable de la purge des suppressions après 30 jours.
 pub fn merge_overrides(local: &Value, remote: &Value) -> Value {
-    let mut out = local.as_object().cloned().unwrap_or_default();
-    if let Some(r) = remote.as_object() {
-        for (k, rv) in r {
-            if !rv.is_object() {
-                continue;
-            }
-            let take_remote = match out.get(k) {
-                None => true,
-                Some(lv) => {
-                    let (ls, rs) = (override_stamp(lv), override_stamp(rv));
-                    if rs != ls {
-                        rs > ls
-                    } else if is_override_tombstone(rv) != is_override_tombstone(lv) {
-                        is_override_tombstone(rv)
-                    } else {
-                        // Départage déterministe (même résultat sur tous les appareils) :
-                        // `Value` n'est pas ordonné, on compare sa forme sérialisée.
-                        #[allow(clippy::cmp_owned)]
-                        let remote_wins = rv.to_string() > lv.to_string();
-                        remote_wins
-                    }
-                }
-            };
-            if take_remote {
-                out.insert(k.clone(), rv.clone());
-            }
-        }
-    }
-    Value::Object(out)
+    json_engine::exercise::merge_overrides_with_ttl(local, remote, 0, false)
 }
 
 /// Empreinte FNV-1a 64 bits d'un document JSON (sérialisation canonique à clés triées).

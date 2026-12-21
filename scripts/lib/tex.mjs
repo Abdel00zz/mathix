@@ -6,7 +6,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import katex from 'katex';
+import vm from 'node:vm';
+
+// Charge le même bundle UMD que les pages élève et Studio.
+const vendor = {};
+vm.runInNewContext(fs.readFileSync(new URL('../../vendor/katex/katex.min.js', import.meta.url), 'utf8'), vendor);
+const katex = vendor.katex;
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 

@@ -11,7 +11,6 @@
  */
 
 import {
-  PROGRESS_NS,
   STUDENT_NS,
   VALID_NS,
   isPlainObject,

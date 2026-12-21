@@ -54,6 +54,11 @@ pub fn dispatch(input: &str) -> String {
         "studio-next-number" => return studio::op_studio_next_number(&parsed).to_string(),
         "studio-parse-import" => return studio::op_studio_parse_import(&parsed).to_string(),
         "sanitize-title" => return exercise::op_sanitize_title(&parsed).to_string(),
+        "merge-signals" => return json!({
+            "ok": true,
+            "engine": "json",
+            "merged": pedagogy::merge_signals_value(parsed.get("local"), parsed.get("remote")),
+        }).to_string(),
         "merge-progress" => return exercise::op_merge_progress(&parsed).to_string(),
         "merge-overrides" => return exercise::op_merge_overrides(&parsed).to_string(),
         "summarize-student" => {
@@ -255,5 +260,18 @@ mod tests {
         assert_eq!(err_res["valid"], false);
         let errs = err_res["errors"].as_array().unwrap();
         assert_eq!(errs.len(), 2, "expected 2 lexique errors, got: {:?}", errs);
+    }
+}
+
+#[test]
+fn shared_sync_contract() {
+    let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+        "../../../../tests/fixtures/sync.json"
+    )).unwrap();
+    assert!(cases.len() >= 20);
+    for case in cases {
+        let response: serde_json::Value =
+            serde_json::from_str(&dispatch(&case["input"].to_string())).unwrap();
+        assert_eq!(response["merged"], case["expected"], "{}", case["name"]);
     }
 }

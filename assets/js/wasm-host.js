@@ -26,11 +26,12 @@ import {
   studioDraftSave,
 } from './offline.js';
 import {
-  createOpId,
+  prepareSyncBatch,
   dedupeEvents,
   recoverOutboxEntry,
   restoreFailedBatch,
 } from './outbox-logic.js';
+import { hasRemoteEngine } from './engine-capabilities.js';
 import { holdUpdate, initAppUpdate, settleAnimations } from './app-update.js';
 import { initPwaDisplay, setDeferredInstallPrompt, syncSystemBarTheme } from './pwa-display.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
@@ -522,6 +523,7 @@ function queueCloudFromStorage(key, rawValue) {
 const OUTBOX_SCOPE = IS_ADMIN ? 'admin' : 'student';
 let outboxTimerId = null;
 let activeInFlightBatch = null;
+let retryBatch = null;
 let pushFailureCount = 0;
 
 function getOutboxOwnerId() {
@@ -542,7 +544,8 @@ function persistOutbox({ immediate = false } = {}) {
     const anonymous = !IS_ADMIN && !studentToken && !getActiveGoogleUid() && /^st-[0-9a-f]{16}$/.test(studentId);
     outboxSave(OUTBOX_SCOPE, {
       ownerId,
-      opId: activeInFlightBatch?.opId || '',
+      opId: activeInFlightBatch?.opId || retryBatch?.opId || '',
+      retry: retryBatch?.ownerId === ownerId ? retryBatch : null,
       namespaces,
       events,
       inFlight: activeInFlightBatch,
@@ -565,6 +568,7 @@ async function restoreOutbox() {
     await outboxClear(OUTBOX_SCOPE).catch(() => {});
     return;
   }
+  retryBatch = saved.inFlight || saved.retry || null;
   for (const [k, v] of Object.entries(recovered.namespaces || {})) {
     if (!pendingNamespaces.has(k)) pendingNamespaces.set(k, v);
   }
@@ -599,7 +603,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
   if (location.protocol === 'file:') return false;
   if (IS_ADMIN && !adminToken) return false;
   if (pendingNamespaces.size === 0 && pendingEvents.length === 0) return false;
-  if (pushInFlight && !keepalive) {
+  if (pushInFlight) {
     pushRetryNeeded = true;
     return false;
   }
@@ -608,16 +612,18 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
   const events = pendingEvents.splice(0, 20);
   pendingNamespaces.clear();
 
-  const opId = createOpId();
+  const batch = prepareSyncBatch(getOutboxOwnerId(), namespaces, events, lastSyncRev, retryBatch);
+  retryBatch = null;
+  const { opId, sincePub } = batch;
   const effStudentId = getEffectiveStudentId();
   const body = IS_ADMIN
     ? { scope: 'admin', opId, namespaces, events }
-    : { scope: 'student', opId, studentId: effStudentId, sincePub: lastSyncRev, namespaces, events };
+    : { scope: 'student', opId, studentId: effStudentId, sincePub, namespaces, events };
   const serialized = JSON.stringify(body);
   // Chrome/Edge rejettent silencieusement `keepalive: true` au-delà de 64 Ko
   const safeKeepalive = Boolean(keepalive && serialized.length < 58000);
 
-  activeInFlightBatch = { opId, ownerId: getOutboxOwnerId(), namespaces, events, startedAt: Date.now() };
+  activeInFlightBatch = { ...batch, startedAt: Date.now() };
   persistOutbox({ immediate: true });
 
   pushInFlight = true;
@@ -681,6 +687,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     return true;
   } catch (err) {
     pushFailureCount += 1;
+    retryBatch = batch;
     restoreFailedBatch(pendingNamespaces, pendingEvents, namespaces, events);
     activeInFlightBatch = null;
     persistOutbox({ immediate: true });
@@ -946,7 +953,7 @@ async function fetchHealth() {
     const res = await fetch(apiUrl('api/health'), { headers: authHeaders(), cache: 'no-store', priority: 'low' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    send({ op: 'health-result', ok: true, data });
+    send({ op: 'health-result', ok: true, data: { ...data, remoteEngine: hasRemoteEngine(data) } });
   } catch {
     send({ op: 'health-result', ok: false, data: null });
   }
@@ -1623,7 +1630,7 @@ function buildInitPayload() {
   };
 }
 
-async function detectNativeRustBackend() {
+async function detectRemoteEngine() {
   if (location.protocol === 'file:') return false;
   try {
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
@@ -1637,7 +1644,7 @@ async function detectNativeRustBackend() {
     if (tid) clearTimeout(tid);
     if (!resp.ok) return false;
     const data = await resp.json().catch(() => null);
-    return data?.backend === 'rust';
+    return hasRemoteEngine(data);
   } catch {
     return false;
   }
@@ -4409,6 +4416,7 @@ function runEffects(effects) {
         adminToken = null;
         adminTokenExpiresAt = 0;
         lastSyncRev = 0;
+        retryBatch = null;
         pendingNamespaces.clear();
         pendingEvents.length = 0;
         if (channel) {
@@ -4497,6 +4505,7 @@ function runEffects(effects) {
           studentToken = null;
           activeStudentUid = null;
           lastStRev = 0;
+          retryBatch = null;
           pendingNamespaces.clear();
           if (location.protocol !== 'file:') {
             fetch(apiUrl('api/auth?scope=student'), { method: 'DELETE', headers, cache: 'no-store' }).catch(() => {});
@@ -4522,6 +4531,7 @@ function runEffects(effects) {
       case 'cloud-reset': {
         if (!IS_ADMIN) {
           (async () => {
+            retryBatch = null;
             pendingNamespaces.clear();
             await writeStudentFirestoreDirect({ stRevHint: lastStRev, force: true, reset: true });
             const headers = await buildStudentOrAdminHeaders({ 'Content-Type': 'application/json' });
@@ -6065,7 +6075,7 @@ async function boot() {
   // répond « vercel » et le moteur est déjà prêt, au lieu d'attendre la sonde (jusqu'à 1,8 s)
   // avant même de commencer. Le WASM est de toute façon préchargé par index.html.
   const wasmReady = instantiateWasm(WASM_URL).then((instance) => ({ instance }), (error) => ({ error }));
-  useServerEngine = await detectNativeRustBackend();
+  useServerEngine = await detectRemoteEngine();
   if (!useServerEngine) {
     const { instance, error } = await wasmReady;
     if (error) throw error;
@@ -6105,6 +6115,7 @@ async function boot() {
     runStudentSessionRestore();
     // Initialise Firebase Auth (Google Élève) + lecture/écriture directe Firestore
     initStudentFirebase({
+      syncEngine: send,
       onAuthState: (user) => {
         send({ op: 'student-auth-state', user });
       },

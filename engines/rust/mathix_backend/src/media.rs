@@ -58,9 +58,12 @@ impl MediaStore {
                 p1
             }
         };
-        let media_dir = data_dir
-            .map(|d| d.join("media"))
-            .unwrap_or_else(|| root_dir.join(".data").join("media"));
+        // Mode éphémère (pas de data_dir) : jamais d'écriture dans le dépôt,
+        // un dossier temporaire propre au processus suffit.
+        let media_dir = data_dir.map(|d| d.join("media")).unwrap_or_else(|| {
+            std::env::temp_dir()
+                .join(format!("mathix-media-{}", std::process::id()))
+        });
         Self {
             public_dir,
             media_dir,

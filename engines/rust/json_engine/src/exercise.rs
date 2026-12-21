@@ -755,59 +755,57 @@ fn merge_quiz(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value 
 }
 
 fn merge_exercises(local: &Map<String, Value>, remote: &Map<String, Value>) -> Value {
-    let mut out = local.clone();
-    for (ch_key, r_val) in remote {
-        let Some(r_obj) = r_val.as_object() else { continue };
-        let Some(l_obj) = out.get(ch_key).and_then(Value::as_object) else {
-            out.insert(ch_key.clone(), r_val.clone());
-            continue;
-        };
-
+    let mut out = Map::new();
+    let empty = Map::new();
+    // Une seule copie doit avoir la même forme après une seconde fusion.
+    for ch_key in local.keys().chain(remote.keys()).collect::<BTreeSet<_>>() {
+        if is_forbidden_key(ch_key) { continue; }
+        let left = local.get(ch_key).and_then(Value::as_object);
+        let right = remote.get(ch_key).and_then(Value::as_object);
+        if left.is_none() && right.is_none() { continue; }
+        let l_obj = left.unwrap_or(&empty);
+        let r_obj = right.unwrap_or(&empty);
         let mut merged = l_obj.clone();
         for (k, v) in r_obj {
             merged.insert(k.clone(), v.clone());
         }
 
-        let mut ex_map = l_obj
-            .get("exercises")
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
-        if let Some(r_ex_map) = r_obj.get("exercises").and_then(Value::as_object) {
-            for (ex_id, r_ex) in r_ex_map {
-                let Some(r_ex_obj) = r_ex.as_object() else { continue };
-                let Some(l_ex_obj) = ex_map.get(ex_id).and_then(Value::as_object) else {
-                    ex_map.insert(ex_id.clone(), r_ex.clone());
-                    continue;
-                };
+        let mut ex_map = Map::new();
+        let le = l_obj.get("exercises").and_then(Value::as_object).unwrap_or(&empty);
+        let re = r_obj.get("exercises").and_then(Value::as_object).unwrap_or(&empty);
+        for ex_id in le.keys().chain(re.keys()).collect::<BTreeSet<_>>() {
+            if is_forbidden_key(ex_id) { continue; }
+            let left = le.get(ex_id).and_then(Value::as_object);
+            let right = re.get(ex_id).and_then(Value::as_object);
+            if left.is_none() && right.is_none() { continue; }
+            let l_ex_obj = left.unwrap_or(&empty);
+            let r_ex_obj = right.unwrap_or(&empty);
+            let l_at = val_u64(l_ex_obj.get("lastActiveAt"));
+            let r_at = val_u64(r_ex_obj.get("lastActiveAt"));
+            let (older, newer) = if r_at >= l_at {
+                (l_ex_obj, r_ex_obj)
+            } else {
+                (r_ex_obj, l_ex_obj)
+            };
 
-                let l_at = val_u64(l_ex_obj.get("lastActiveAt"));
-                let r_at = val_u64(r_ex_obj.get("lastActiveAt"));
-                let (older, newer) = if r_at >= l_at {
-                    (l_ex_obj, r_ex_obj)
-                } else {
-                    (r_ex_obj, l_ex_obj)
-                };
-
-                let mut ex_merged = older.clone();
-                for (k, v) in newer {
-                    ex_merged.insert(k.clone(), v.clone());
-                }
-                // Préserve une évaluation si la version plus récente n'a fait qu'ouvrir le corrigé
-                if ex_merged.get("evaluated").map(Value::is_null).unwrap_or(true)
-                    && let Some(ev) = older.get("evaluated")
-                        && !ev.is_null() {
-                            ex_merged.insert("evaluated".to_string(), ev.clone());
-                        }
-                let corr_viewed = val_bool(l_ex_obj.get("correctionsViewed"))
-                    || val_bool(r_ex_obj.get("correctionsViewed"));
-                ex_merged.insert("correctionsViewed".to_string(), json!(corr_viewed));
-                if let Some(h) = merge_dated_lists(l_ex_obj.get("history"), r_ex_obj.get("history"), "at", 12, pick_eval_entry) {
-                    ex_merged.insert("history".to_string(), h);
-                }
-                ex_merged.insert("lastActiveAt".to_string(), json!(l_at.max(r_at)));
-                ex_map.insert(ex_id.clone(), Value::Object(ex_merged));
+            let mut ex_merged = older.clone();
+            for (k, v) in newer {
+                ex_merged.insert(k.clone(), v.clone());
             }
+            // Préserve une évaluation si la version plus récente n'a fait qu'ouvrir le corrigé
+            if ex_merged.get("evaluated").map(Value::is_null).unwrap_or(true)
+                && let Some(ev) = older.get("evaluated")
+                    && !ev.is_null() {
+                        ex_merged.insert("evaluated".to_string(), ev.clone());
+                    }
+            let corr_viewed = val_bool(l_ex_obj.get("correctionsViewed"))
+                || val_bool(r_ex_obj.get("correctionsViewed"));
+            ex_merged.insert("correctionsViewed".to_string(), json!(corr_viewed));
+            if let Some(h) = merge_dated_lists(l_ex_obj.get("history"), r_ex_obj.get("history"), "at", 12, pick_eval_entry) {
+                ex_merged.insert("history".to_string(), h);
+            }
+            ex_merged.insert("lastActiveAt".to_string(), json!(l_at.max(r_at)));
+            ex_map.insert(ex_id.clone(), Value::Object(ex_merged));
         }
         merged.insert("exercises".to_string(), Value::Object(ex_map));
         if let Some(ss) = merge_dated_lists(l_obj.get("sessions"), r_obj.get("sessions"), "start", 10, pick_session) {
@@ -1101,6 +1099,7 @@ pub fn summarize_student_record(student_id: &str, record: &Value) -> Value {
             "stickyExercises": sticky_ex,
         }));
     }
+    let chapters_count = chapters.len();
     chapters.truncate(40);
 
     let cadre_mastered: u64 = core
@@ -1128,6 +1127,7 @@ pub fn summarize_student_record(student_id: &str, record: &Value) -> Value {
     if full_name.is_empty() {
         full_name = record
             .get("displayName")
+            .filter(|v| v.as_str().is_some_and(|s| !s.is_empty()))
             .or_else(|| profile.and_then(|p| p.get("displayName")))
             .and_then(Value::as_str)
             .map(|s| sanitize_str(s, 100))
@@ -1135,18 +1135,21 @@ pub fn summarize_student_record(student_id: &str, record: &Value) -> Value {
     }
     let email = record
         .get("email")
+        .filter(|v| v.as_str().is_some_and(|s| !s.is_empty()))
         .or_else(|| profile.and_then(|p| p.get("email")))
         .and_then(Value::as_str)
         .map(|s| sanitize_str(s, 160))
         .unwrap_or_default();
     let phone = record
         .get("phone")
+        .filter(|v| v.as_str().is_some_and(|s| !s.is_empty()))
         .or_else(|| profile.and_then(|p| p.get("phone")))
         .and_then(Value::as_str)
         .map(|s| sanitize_str(s, 40))
         .unwrap_or_default();
     let photo_url = record
         .get("photoURL")
+        .filter(|v| v.as_str().is_some_and(|s| !s.is_empty()))
         .or_else(|| profile.and_then(|p| p.get("photoURL")))
         .and_then(Value::as_str)
         .map(|s| sanitize_str(s, 512))
@@ -1195,7 +1198,7 @@ pub fn summarize_student_record(student_id: &str, record: &Value) -> Value {
         "authProvider": auth_provider,
         "classId": class_id,
         "school": school,
-        "chaptersCount": chapters.len(),
+        "chaptersCount": chapters_count,
         "blanksCount": blanks_count,
         "quizAttempts": quiz_attempts,
         "exercisesDone": exercises_done,

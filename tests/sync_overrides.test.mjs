@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeOverrides, isOverrideTombstone, OVERRIDE_TOMBSTONE_TTL_MS } from '../api/_crdt.js';
+import { mergeOverrides } from '../api/_crdt.js';
 
 const rec = (json, at) => ({ json, title: 't', publishedAt: at, validated: true });
 
@@ -20,20 +20,20 @@ test('overrides: tombstone beats an older stale publication, newer republication
   const server = { 'data/a.json': { deleted: true, publishedAt: 200 } };
   const stale = { 'data/a.json': rec('{"v":1}', 100) };
   const merged = mergeOverrides(server, stale, { now: 300 });
-  assert.ok(isOverrideTombstone(merged['data/a.json']));
+  assert.equal(merged['data/a.json'].deleted, true);
   const newer = mergeOverrides(merged, { 'data/a.json': rec('{"v":3}', 400) }, { now: 500 });
-  assert.ok(!isOverrideTombstone(newer['data/a.json']));
+  assert.equal(newer['data/a.json'].publishedAt, 400);
 });
 
 test('overrides: equal timestamps resolve deterministically (tombstone first)', () => {
   const live = { 'data/a.json': rec('{"v":1}', 100) };
   const dead = { 'data/a.json': { deleted: true, publishedAt: 100 } };
-  assert.ok(isOverrideTombstone(mergeOverrides(live, dead, { now: 101 })['data/a.json']));
-  assert.ok(isOverrideTombstone(mergeOverrides(dead, live, { now: 101 })['data/a.json']));
+  assert.deepEqual(mergeOverrides(live, dead, { now: 101 }), dead);
+  assert.deepEqual(mergeOverrides(dead, live, { now: 101 }), dead);
 });
 
 test('overrides: old tombstones are pruned, prototype keys rejected', () => {
-  const now = OVERRIDE_TOMBSTONE_TTL_MS + 10_000;
+  const now = 30 * 24 * 3600 * 1000 + 10_000;
   const out = mergeOverrides({ 'data/old.json': { deleted: true, publishedAt: 1 } }, JSON.parse('{"__proto__":{"x":1}}'), { now });
   assert.deepEqual(Object.keys(out), []);
   assert.equal({}.x, undefined);

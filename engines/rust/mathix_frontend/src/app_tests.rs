@@ -2562,3 +2562,37 @@ fn view_state_survives_a_silent_update() {
     // État illisible : démarrage normal.
     assert_eq!(init(json!("?")).dash_state, init(Value::Null).dash_state);
 }
+
+#[test]
+fn firestore_uses_shared_progress_rules_and_respects_reset() {
+    let mut app = App::new();
+    let mut request = json!({
+        "device": {
+            "profile": {"firstName": "Inès", "school": ""},
+            "progressQuiz": {"c": {"history": [{"at": 1}]}},
+            "progressExercises": {"c": {"exercises": {"e": {"evaluated": "easy"}}}}
+        },
+        "stored": {
+            "profile": {"firstName": "Ancien", "school": "Lycée"},
+            "progressQuiz": {"c": {"history": [{"at": 2}]}},
+            "progressCore": {"masteredSkills": {"bac": ["a"]}}
+        }
+    });
+    let merged = app.handle("merge-firestore", &request);
+    let state = &merged["merged"];
+    assert_eq!(state["profile"], json!({"firstName": "Inès", "school": "Lycée"}));
+    assert_eq!(state["progressQuiz"]["c"]["history"].as_array().unwrap().len(), 2);
+    assert_eq!(state["progressQuiz"]["c"]["isSubmitted"], true);
+    assert_eq!(state["progressExercises"]["c"]["exercises"]["e"]["correctionsViewed"], false);
+    assert_eq!(state["progressCore"]["masteredSkills"]["bac"], json!(["a"]));
+    request["stored"]["resetAt"] = json!(20);
+    request["stored"]["progressQuiz"] = json!({});
+    let reset = app.handle("merge-firestore", &request);
+    assert_eq!(reset["merged"]["progressQuiz"], json!({}));
+    assert_eq!(reset["merged"]["progressExercises"], json!({}));
+    request["signIn"] = json!(true);
+    let guest = app.handle("merge-firestore", &request);
+    assert_eq!(guest["merged"]["progressQuiz"]["c"]["isSubmitted"], true);
+    request["device"]["resetAt"] = json!(10);
+    assert_eq!(app.handle("merge-firestore", &request)["merged"]["progressQuiz"], json!({}));
+}

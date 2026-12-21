@@ -1,7 +1,7 @@
 //! `mathix_backend` — Serveur HTTP et couches profondes 100 % Rust de Mathix.
 //!
 //! Regroupe dans un unique binaire natif :
-//! - `/api/engine`      : sessions isolées du moteur UI/pédagogie (`mathix_frontend`), 0 `.wasm` client
+//! - `/api/engine`      : sessions isolées du moteur UI/pédagogie (`mathix_frontend`), mode natif
 //! - `/api/json-engine` : point d'entrée direct du moteur Rust `json_engine` (CRDT, schémas, Studio)
 //! - `/api/math-engine` : point d'entrée direct du moteur Rust `math_engine` (LaTeX, `tkz-tab`, réponses)
 //! - `/api/sync`        : synchronisation bidirectionnelle Élève ↔ Admin (CRDT Rust + tombstones)
@@ -9,12 +9,13 @@
 //! - `/api/media`       : médiathèque binaire (sniffing, dimensions, SHA-256, stockage & cache LRU)
 //! - `/api/events`      : journal d'activité administrateur
 //! - `/api/health`      : télémétrie temps réel des moteurs Rust et de la persistance
-//! - Serveur statique   : coque HTML/CSS/JS/KaTeX/données avec blocage strict de tout `.wasm` / `.rs`
+//! - Serveur statique   : coque HTML/CSS/JS/KaTeX/données avec deux WASM publics et sources internes privées
 
 pub mod auth;
 pub mod engine;
 pub mod http_static;
 pub mod media;
+mod replay;
 pub mod store;
 
 use std::collections::HashMap;
@@ -48,6 +49,7 @@ pub struct BackendState {
     pub store: StoreState,
     pub media: MediaStore,
     pub engine: EngineHub,
+    replay: replay::ReplayLog,
 }
 
 impl BackendState {
@@ -62,6 +64,7 @@ impl BackendState {
             store,
             media,
             engine,
+            replay: replay::ReplayLog::default(),
         }
     }
 
@@ -88,6 +91,10 @@ pub fn build_router(state: Arc<BackendState>) -> Router {
 
 fn json_response(status: StatusCode, payload: &Value, extra_headers: &[(&str, String)]) -> Response {
     let bytes = serde_json::to_vec(payload).unwrap_or_else(|_| b"{\"ok\":false}".to_vec());
+    json_bytes(status, bytes, extra_headers)
+}
+
+fn json_bytes(status: StatusCode, bytes: Vec<u8>, extra_headers: &[(&str, String)]) -> Response {
     let mut builder = Response::builder()
         .status(status)
         .header(header::CONTENT_TYPE, "application/json; charset=utf-8")
@@ -137,12 +144,14 @@ async fn handle_health(
     let mut status = state.store.ping();
     if let Some(obj) = status.as_object_mut() {
         obj.insert("backend".into(), json!("rust"));
+        obj.insert("remoteEngine".into(), json!(true));
+        obj.insert("syncEngine".into(), json!("rust-native"));
         obj.insert("version".into(), json!(env!("CARGO_PKG_VERSION")));
         obj.insert(
             "activeSessions".into(),
             json!(state.engine.active_sessions_count()),
         );
-        obj.insert("wasmExposedToFrontend".into(), json!(false));
+        obj.insert("wasmExposedToFrontend".into(), json!(true));
         obj.insert(
             "engines".into(),
             json!({
@@ -798,102 +807,101 @@ async fn handle_sync(
                     );
                 }
 
-                let admin_action = body
-                    .get("adminAction")
-                    .and_then(Value::as_str)
-                    .unwrap_or("");
-                if admin_action == "user-update" {
-                    let acc_id = body
-                        .get("accountId")
+                return state.replay.run("admin", &body, || {
+                    let admin_action = body
+                        .get("adminAction")
                         .and_then(Value::as_str)
                         .unwrap_or("");
-                    let patch = body.get("patch").cloned().unwrap_or_else(|| json!({}));
-                    if let Err((code, msg)) = state.store.admin_update_user(acc_id, &patch) {
-                        return json_response(
-                            StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST),
-                            &json!({ "ok": false, "error": msg }),
-                            &[],
-                        );
-                    }
-                    let mut snap = state.store.get_admin_sync_snapshot(0);
-                    if let Some(obj) = snap.as_object_mut() {
-                        obj.insert("ok".into(), json!(true));
-                        obj.insert("backend".into(), json!("rust"));
-                        obj.insert("persistence".into(), json!(persistence));
-                        obj.insert("scope".into(), json!("admin"));
-                    }
-                    return json_response(StatusCode::OK, &snap, &[]);
-                }
-                if admin_action == "user-set-password" {
-                    let acc_id = body
-                        .get("accountId")
-                        .and_then(Value::as_str)
-                        .unwrap_or("");
-                    let phone = body.get("phone").and_then(Value::as_str).unwrap_or("");
-                    let new_pass = body
-                        .get("newPassword")
-                        .and_then(Value::as_str)
-                        .unwrap_or("");
-                    if let Err((code, msg)) =
-                        state.store.admin_set_student_password(acc_id, phone, new_pass)
-                    {
-                        return json_response(
-                            StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST),
-                            &json!({ "ok": false, "error": msg }),
-                            &[],
-                        );
-                    }
-                    return json_response(
-                        StatusCode::OK,
-                        &json!({
-                            "ok": true,
-                            "backend": "rust",
-                            "persistence": persistence,
-                            "scope": "admin",
-                        }),
-                        &[],
-                    );
-                }
-                if admin_action == "user-delete" {
-                    let acc_id = body
-                        .get("accountId")
-                        .and_then(Value::as_str)
-                        .unwrap_or("");
-                    if let Err((code, msg)) = state.store.admin_delete_user(acc_id) {
-                        return json_response(
-                            StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST),
-                            &json!({ "ok": false, "error": msg }),
-                            &[],
-                        );
-                    }
-                    let mut snap = state.store.get_admin_sync_snapshot(0);
-                    if let Some(obj) = snap.as_object_mut() {
-                        obj.insert("ok".into(), json!(true));
-                        obj.insert("backend".into(), json!("rust"));
-                        obj.insert("persistence".into(), json!(persistence));
-                        obj.insert("scope".into(), json!("admin"));
-                    }
-                    return json_response(StatusCode::OK, &snap, &[]);
-                }
-
-                match state.store.merge_admin_sync(&namespaces, &events) {
-                    Ok(mut snap) => {
+                    if admin_action == "user-update" {
+                        let acc_id = body
+                            .get("accountId")
+                            .and_then(Value::as_str)
+                            .unwrap_or("");
+                        let patch = body.get("patch").cloned().unwrap_or_else(|| json!({}));
+                        if let Err((code, msg)) = state.store.admin_update_user(acc_id, &patch) {
+                            return Err(json_response(
+                                StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST),
+                                &json!({ "ok": false, "error": msg }),
+                                &[],
+                            ));
+                        }
+                        let mut snap = state.store.get_admin_sync_snapshot(0);
                         if let Some(obj) = snap.as_object_mut() {
                             obj.insert("ok".into(), json!(true));
                             obj.insert("backend".into(), json!("rust"));
                             obj.insert("persistence".into(), json!(persistence));
                             obj.insert("scope".into(), json!("admin"));
                         }
-                        return json_response(StatusCode::OK, &snap, &[]);
+                        return Ok(snap);
                     }
-                    Err(msg) => {
-                        return json_response(
-                            StatusCode::BAD_REQUEST,
-                            &json!({ "ok": false, "error": msg }),
-                            &[],
-                        );
+                    if admin_action == "user-set-password" {
+                        let acc_id = body
+                            .get("accountId")
+                            .and_then(Value::as_str)
+                            .unwrap_or("");
+                        let phone = body.get("phone").and_then(Value::as_str).unwrap_or("");
+                        let new_pass = body
+                            .get("newPassword")
+                            .and_then(Value::as_str)
+                            .unwrap_or("");
+                        if let Err((code, msg)) =
+                            state.store.admin_set_student_password(acc_id, phone, new_pass)
+                        {
+                            return Err(json_response(
+                                StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST),
+                                &json!({ "ok": false, "error": msg }),
+                                &[],
+                            ));
+                        }
+                        return Ok(json!({
+                            "ok": true,
+                            "backend": "rust",
+                            "persistence": persistence,
+                            "scope": "admin",
+                        }));
                     }
-                }
+                    if admin_action == "user-delete" {
+                        let acc_id = body
+                            .get("accountId")
+                            .and_then(Value::as_str)
+                            .unwrap_or("");
+                        if let Err((code, msg)) = state.store.admin_delete_user(acc_id) {
+                            return Err(json_response(
+                                StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST),
+                                &json!({ "ok": false, "error": msg }),
+                                &[],
+                            ));
+                        }
+                        let mut snap = state.store.get_admin_sync_snapshot(0);
+                        if let Some(obj) = snap.as_object_mut() {
+                            obj.insert("ok".into(), json!(true));
+                            obj.insert("backend".into(), json!("rust"));
+                            obj.insert("persistence".into(), json!(persistence));
+                            obj.insert("scope".into(), json!("admin"));
+                        }
+                        return Ok(snap);
+                    }
+
+                    match state.store.merge_admin_sync(&namespaces, &events) {
+                        Ok(mut snap) => {
+                            if let Some(obj) = snap.as_object_mut() {
+                                obj.insert("ok".into(), json!(true));
+                                obj.insert("backend".into(), json!("rust"));
+                                obj.insert("persistence".into(), json!(persistence));
+                                obj.insert("scope".into(), json!("admin"));
+                            }
+                            return Ok(snap);
+                        }
+                        Err(msg) => {
+                            return Err(json_response(
+                                StatusCode::BAD_REQUEST,
+                                &json!({ "ok": false, "error": msg }),
+                                &[],
+                            ));
+                        }
+                    }
+
+                });
             }
 
             // Synchronisation Élève → Serveur Rust (CRDT)
@@ -927,59 +935,61 @@ async fn handle_sync(
                 );
             }
 
-            let reset = body.get("reset").and_then(Value::as_bool).unwrap_or(false);
-            let merged = match state.store.merge_student_sync(
-                student_id,
-                &namespaces,
-                &events,
-                phone_user.as_ref(),
-                reset,
-            ) {
-                Ok(m) => m,
-                Err(e) => {
-                    return json_response(
-                        StatusCode::BAD_REQUEST,
-                        &json!({ "ok": false, "error": e }),
-                        &[],
-                    );
-                }
-            };
-
-            let since_pub = body.get("sincePub").and_then(Value::as_u64).unwrap_or(0);
-            let pub_rev = merged.get("pubRev").and_then(Value::as_u64).unwrap_or(1);
-            let st_rev = merged.get("stRev").and_then(Value::as_u64).unwrap_or(1);
-            let mut out = json!({
-                "ok": true,
-                "backend": "rust",
-                "persistence": persistence,
-                "scope": "student",
-                "authenticated": phone_user.is_some(),
-                "uid": phone_user.as_ref().map(|u| u.uid.as_str()),
-                "updated": merged.get("updated").cloned().unwrap_or(json!(0)),
-                "rev": pub_rev,
-                "stRev": st_rev,
-                "student": merged.get("student").cloned().unwrap_or(Value::Null),
-                "syncedAt": now_ms(),
-            });
-            if since_pub < pub_rev {
-                let pub_snap = state.store.get_student_sync_snapshot(
+            state.replay.run(&format!("student:{student_id}"), &body, || {
+                let reset = body.get("reset").and_then(Value::as_bool).unwrap_or(false);
+                let merged = match state.store.merge_student_sync(
                     student_id,
-                    0,
-                    st_rev,
+                    &namespaces,
+                    &events,
                     phone_user.as_ref(),
-                );
-                if pub_snap.get("changed").and_then(Value::as_bool) == Some(true)
-                    && let Some(obj) = out.as_object_mut()
-                {
-                    if let Some(ov) = pub_snap.get("overrides") {
-                        obj.insert("overrides".into(), ov.clone());
+                    reset,
+                ) {
+                    Ok(m) => m,
+                    Err(e) => {
+                        return Err(json_response(
+                            StatusCode::BAD_REQUEST,
+                            &json!({ "ok": false, "error": e }),
+                            &[],
+                        ));
                     }
-                    if let Some(cfg) = pub_snap.get("config") {
-                        obj.insert("config".into(), cfg.clone());
+                };
+
+                let since_pub = body.get("sincePub").and_then(Value::as_u64).unwrap_or(0);
+                let pub_rev = merged.get("pubRev").and_then(Value::as_u64).unwrap_or(1);
+                let st_rev = merged.get("stRev").and_then(Value::as_u64).unwrap_or(1);
+                let mut out = json!({
+                    "ok": true,
+                    "backend": "rust",
+                    "persistence": persistence,
+                    "scope": "student",
+                    "authenticated": phone_user.is_some(),
+                    "uid": phone_user.as_ref().map(|u| u.uid.as_str()),
+                    "updated": merged.get("updated").cloned().unwrap_or(json!(0)),
+                    "rev": pub_rev,
+                    "stRev": st_rev,
+                    "student": merged.get("student").cloned().unwrap_or(Value::Null),
+                    "syncedAt": now_ms(),
+                });
+                if since_pub < pub_rev {
+                    let pub_snap = state.store.get_student_sync_snapshot(
+                        student_id,
+                        0,
+                        st_rev,
+                        phone_user.as_ref(),
+                    );
+                    if pub_snap.get("changed").and_then(Value::as_bool) == Some(true)
+                        && let Some(obj) = out.as_object_mut()
+                    {
+                        if let Some(ov) = pub_snap.get("overrides") {
+                            obj.insert("overrides".into(), ov.clone());
+                        }
+                        if let Some(cfg) = pub_snap.get("config") {
+                            obj.insert("config".into(), cfg.clone());
+                        }
                     }
                 }
-            }
-            json_response(StatusCode::OK, &out, &[])
+                Ok(out)
+            })
         }
         _ => json_response(
             StatusCode::METHOD_NOT_ALLOWED,
@@ -1210,10 +1220,10 @@ mod tests {
     }
 
     #[test]
-    fn blocks_all_wasm_and_internal_paths_from_frontend() {
+    fn only_frontend_wasm_is_public() {
         let root = resolve_project_root();
-        assert!(resolve_static_path("/engines/mathix_app.wasm", &root).is_none());
-        assert!(resolve_static_path("/engines/mathix_admin.wasm", &root).is_none());
+        assert!(resolve_static_path("/engines/mathix_app.wasm", &root).is_some());
+        assert!(resolve_static_path("/engines/mathix_admin.wasm", &root).is_some());
         assert!(resolve_static_path("/engines/json_engine.wasm", &root).is_none());
         assert!(resolve_static_path("/engines/math_engine.wasm", &root).is_none());
         assert!(resolve_static_path("/engines/rust/Cargo.toml", &root).is_none());

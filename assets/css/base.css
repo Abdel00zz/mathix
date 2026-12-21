@@ -688,10 +688,10 @@ dialog p {
 }
 
 
-/* ═════════ Fond éditorial commun (vues élève) ═════════
-   Un semis de points discret, presque effacé derrière le texte et légèrement
-   plus présent vers les marges extérieures sur grand écran ; toile ouverte
-   bord à bord sans contour gris périphérique. Admin et impression : sans. */
+/* ═════════ Fond architectural commun : Zellige de Fès & Grenade (vues élève) ═════════
+   Un pavage géométrique « Khatam & Salib » (étoile à 8 branches entrelacée)
+   ciselé sur les marges extérieures comme un claustra de zellige sur chaux tiède,
+   et presque effacé derrière la colonne de lecture pour une lisibilité absolue. */
 body:not([data-v="admin"])::before {
   content: "";
   position: fixed;
@@ -699,10 +699,41 @@ body:not([data-v="admin"])::before {
   z-index: -1;
   pointer-events: none;
   contain: strict;
-  will-change: transform;
-  background: radial-gradient(circle, var(--point-bord, transparent) 1px, transparent 1.35px) calc(50% + var(--sbw) / 2) 16px / 32px 32px;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 480px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 - 340px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 + 340px), #000 calc(50% + var(--sbw) / 2 + 480px));
-  mask-image: linear-gradient(90deg, #000 calc(50% + var(--sbw) / 2 - 480px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 - 340px), rgb(0 0 0 / 0.22) calc(50% + var(--sbw) / 2 + 340px), #000 calc(50% + var(--sbw) / 2 + 480px));
+  background:
+    linear-gradient(
+      155deg,
+      color-mix(in oklab, var(--accent) 20%, transparent) 0%,
+      var(--zellige-or, color-mix(in oklab, var(--gold) 16%, transparent)) 52%,
+      color-mix(in oklab, var(--accent) 18%, transparent) 100%
+    );
+  -webkit-mask-image:
+    var(--zellige-mask),
+    linear-gradient(
+      90deg,
+      #000 calc(50% + var(--sbw) / 2 - 540px),
+      rgb(0 0 0 / 0.1) calc(50% + var(--sbw) / 2 - 350px),
+      rgb(0 0 0 / 0.06) calc(50% + var(--sbw) / 2),
+      rgb(0 0 0 / 0.1) calc(50% + var(--sbw) / 2 + 350px),
+      #000 calc(50% + var(--sbw) / 2 + 540px)
+    );
+  -webkit-mask-size: 64px 64px, 100% 100%;
+  -webkit-mask-position: calc(50% + var(--sbw) / 2) 0, 0 0;
+  -webkit-mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    var(--zellige-mask),
+    linear-gradient(
+      90deg,
+      #000 calc(50% + var(--sbw) / 2 - 540px),
+      rgb(0 0 0 / 0.1) calc(50% + var(--sbw) / 2 - 350px),
+      rgb(0 0 0 / 0.06) calc(50% + var(--sbw) / 2),
+      rgb(0 0 0 / 0.1) calc(50% + var(--sbw) / 2 + 350px),
+      #000 calc(50% + var(--sbw) / 2 + 540px)
+    );
+  mask-size: 64px 64px, 100% 100%;
+  mask-position: calc(50% + var(--sbw) / 2) 0, 0 0;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
 }
 body[data-v="admin"] { --cadre: 0px; }
 @media print {

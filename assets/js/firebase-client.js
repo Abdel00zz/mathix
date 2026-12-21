@@ -48,7 +48,6 @@ function toLightUser(user) {
     photoURL: user.photoURL || '',
   };
 }
-let authStateCallback = null;
 
 let sdkPromise = null;
 let authInstance = null;
@@ -101,233 +100,57 @@ function recencyOf(v, depth = 0) {
   return best;
 }
 
-/** Fusion CRDT monotone côté client (identique à `api/_crdt.js`). */
-function mergeStudentNamespaces(local, remote) {
-  const lProf = isPlainObj(local.profile) ? local.profile : {};
-  const rProf = isPlainObj(remote.profile) ? remote.profile : {};
-  const mergedProfile = { ...rProf, ...lProf };
-  for (const field of ['firstName', 'lastName', 'school', 'classId']) {
-    if (!mergedProfile[field] && rProf[field]) mergedProfile[field] = rProf[field];
-  }
+// Les calculs utilisent le moteur de l’interface, en WASM ou via Axum.
+// Firebase garde son format camelCase et ses plafonds par document.
+let runSync;
 
-  const mergeRev = (a, b) => {
-    const out = { ...(isPlainObj(a) ? a : {}) };
-    if (!isPlainObj(b)) return out;
-    for (const [chKey, inc] of Object.entries(b)) {
-      if (!isPlainObj(inc)) continue;
-      const cur = isPlainObj(out[chKey]) ? out[chKey] : {};
-      const sheets = { ...(isPlainObj(cur.sheets) ? cur.sheets : {}) };
-      if (isPlainObj(inc.sheets)) {
-        for (const [sp, pct] of Object.entries(inc.sheets)) {
-          sheets[sp] = Math.min(100, Math.max(Number(sheets[sp]) || 0, Number(pct) || 0));
-        }
-      }
-      const blanks = { ...(isPlainObj(cur.blanks) ? cur.blanks : {}) };
-      if (isPlainObj(inc.blanks)) {
-        for (const [bid, rev] of Object.entries(inc.blanks)) {
-          if (rev) blanks[bid] = true;
-        }
-      }
-      const mergeNumSet = (x, y) =>
-        Array.from(new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])].map(Number).filter(Number.isFinite))).sort((m, n) => m - n);
-      const signals = { ...(isPlainObj(cur.signals) ? cur.signals : {}) };
-      if (isPlainObj(inc.signals)) {
-        for (const [sp, rSig] of Object.entries(inc.signals)) {
-          if (!isPlainObj(rSig)) continue;
-          const lSig = isPlainObj(signals[sp]) ? signals[sp] : {};
-          const bq = { ...(isPlainObj(lSig.blankQuality) ? lSig.blankQuality : {}) };
-          if (isPlainObj(rSig.blankQuality)) {
-            for (const [bid, q] of Object.entries(rSig.blankQuality)) {
-              const nq = Number(q) || 0;
-              if (nq > (Number(bq[bid]) || 0)) bq[bid] = Math.min(1, Math.max(0.45, nq));
-            }
-          }
-          signals[sp] = {
-            scrollPct: Math.min(100, Math.max(Number(lSig.scrollPct) || 0, Number(rSig.scrollPct) || 0)),
-            activeSec: Math.max(Number(lSig.activeSec) || 0, Number(rSig.activeSec) || 0),
-            openedBlocks: mergeNumSet(lSig.openedBlocks, rSig.openedBlocks),
-            focusBlocks: mergeNumSet(lSig.focusBlocks, rSig.focusBlocks),
-            visitedSections: mergeNumSet(lSig.visitedSections, rSig.visitedSections),
-            blankQuality: bq,
-            manualDone: Boolean(lSig.manualDone || rSig.manualDone),
-            blanksTotal: Math.max(Number(lSig.blanksTotal) || 0, Number(rSig.blanksTotal) || 0),
-          };
-        }
-      }
-      out[chKey] = {
-        ...cur,
-        ...inc,
-        sheets,
-        blanks,
-        ...(Object.keys(signals).length ? { signals } : {}),
-        lastActiveAt: Math.max(Number(cur.lastActiveAt) || 0, Number(inc.lastActiveAt) || 0),
-      };
-    }
-    return out;
-  };
-
-  const mergeQuiz = (a, b) => {
-    const out = { ...(isPlainObj(a) ? a : {}) };
-    if (!isPlainObj(b)) return out;
-    for (const [chKey, inc] of Object.entries(b)) {
-      if (!isPlainObj(inc)) continue;
-      const cur = isPlainObj(out[chKey]) ? out[chKey] : {};
-      const seen = new Map();
-      for (const h of [...(Array.isArray(cur.history) ? cur.history : []), ...(Array.isArray(inc.history) ? inc.history : [])]) {
-        if (!isPlainObj(h)) continue;
-        const k = `${Number(h.at) || 0}:${Number(h.score) || 0}:${Number(h.total) || 0}`;
-        if (!seen.has(k)) seen.set(k, h);
-      }
-      const history = Array.from(seen.values())
-        .sort((x, y) => (Number(x.at) || 0) - (Number(y.at) || 0))
-        .slice(-20);
-      const lastHistAt = history.reduce((m, h) => Math.max(m, Number(h.at) || 0), 0);
-      const attempt = [cur.attempt, inc.attempt]
-        .filter(isPlainObj)
-        .sort((x, y) => (Number(y.at) || 0) - (Number(x.at) || 0))[0];
-      const rec = {
-        ...cur,
-        ...inc,
-        answeredPct: Math.min(100, Math.max(Number(cur.answeredPct) || 0, Number(inc.answeredPct) || 0)),
-        history,
-        lastActiveAt: Math.max(Number(cur.lastActiveAt) || 0, Number(inc.lastActiveAt) || 0),
-      };
-      if (attempt && (Number(attempt.at) || 0) > lastHistAt) rec.attempt = attempt;
-      else delete rec.attempt;
-      out[chKey] = rec;
-    }
-    return out;
-  };
-
-  const mergeEx = (a, b) => {
-    const out = { ...(isPlainObj(a) ? a : {}) };
-    if (!isPlainObj(b)) return out;
-    for (const [chKey, inc] of Object.entries(b)) {
-      if (!isPlainObj(inc)) continue;
-      const cur = isPlainObj(out[chKey]) ? out[chKey] : {};
-      const exs = { ...(isPlainObj(cur.exercises) ? cur.exercises : {}) };
-      if (isPlainObj(inc.exercises)) {
-        for (const [exId, exInc] of Object.entries(inc.exercises)) {
-          if (!isPlainObj(exInc)) continue;
-          const exCur = isPlainObj(exs[exId]) ? exs[exId] : {};
-          const curAt = Number(exCur.lastActiveAt) || 0;
-          const incAt = Number(exInc.lastActiveAt) || 0;
-          exs[exId] = incAt >= curAt ? { ...exCur, ...exInc } : { ...exInc, ...exCur };
-        }
-      }
-      out[chKey] = {
-        ...cur,
-        ...inc,
-        exercises: exs,
-        lastActiveAt: Math.max(Number(cur.lastActiveAt) || 0, Number(inc.lastActiveAt) || 0),
-      };
-    }
-    return out;
-  };
-
-  const mergeCore = (a, b) => {
-    const cur = isPlainObj(a) ? a : {};
-    const inc = isPlainObj(b) ? b : {};
-    const sticky = { ...(isPlainObj(cur.sticky) ? cur.sticky : {}) };
-    if (isPlainObj(inc.sticky)) {
-      for (const [ck, stages] of Object.entries(inc.sticky)) {
-        if (!isPlainObj(stages)) continue;
-        sticky[ck] = {
-          ...(isPlainObj(sticky[ck]) ? sticky[ck] : {}),
-          ...(stages.quiz ? { quiz: true } : {}),
-          ...(stages.exercises ? { exercises: true } : {}),
-        };
-      }
-    }
-    const masteredSkills = { ...(isPlainObj(cur.masteredSkills) ? cur.masteredSkills : {}) };
-    if (isPlainObj(inc.masteredSkills)) {
-      for (const [cid, arr] of Object.entries(inc.masteredSkills)) {
-        const s = new Set([
-          ...(Array.isArray(masteredSkills[cid]) ? masteredSkills[cid] : []),
-          ...(Array.isArray(arr) ? arr : []),
-        ]);
-        masteredSkills[cid] = Array.from(s);
-      }
-    }
-    const concours = { ...(isPlainObj(cur.concours) ? cur.concours : {}) };
-    if (isPlainObj(inc.concours)) {
-      for (const [sid, modes] of Object.entries(inc.concours)) {
-        if (!isPlainObj(modes)) continue;
-        const cModes = { ...(isPlainObj(concours[sid]) ? concours[sid] : {}) };
-        for (const [m, mInc] of Object.entries(modes)) {
-          if (!isPlainObj(mInc)) continue;
-          const mCur = isPlainObj(cModes[m]) ? cModes[m] : {};
-          cModes[m] = {
-            attempts: Math.max(Number(mCur.attempts) || 0, Number(mInc.attempts) || 0),
-            bestPct: Math.min(100, Math.max(Number(mCur.bestPct) || 0, Number(mInc.bestPct) || 0)),
-            lastAt: Math.max(Number(mCur.lastAt) || 0, Number(mInc.lastAt) || 0),
-          };
-        }
-        concours[sid] = cModes;
-      }
-    }
-    return { ...cur, ...inc, sticky, masteredSkills, concours };
-  };
-
+function boundedState(state) {
   return {
-    profile: mergedProfile,
-    progressRevision: mergeRev(remote.progressRevision, local.progressRevision),
-    progressQuiz: mergeQuiz(remote.progressQuiz, local.progressQuiz),
-    progressExercises: mergeEx(remote.progressExercises, local.progressExercises),
-    progressCore: mergeCore(remote.progressCore, local.progressCore),
+    profile: sanitizeMapForFirestore(state.profile, 20),
+    progressRevision: sanitizeMapForFirestore(state.progressRevision, 120),
+    progressQuiz: sanitizeMapForFirestore(state.progressQuiz, 120),
+    progressExercises: sanitizeMapForFirestore(state.progressExercises, 120),
+    progressCore: sanitizeMapForFirestore(state.progressCore, 20),
   };
 }
 
-function buildClientSummary(uid, user, state, updatedAt) {
-  const prof = isPlainObj(state.profile) ? state.profile : {};
-  const rev = isPlainObj(state.progressRevision) ? state.progressRevision : {};
-  const qz = isPlainObj(state.progressQuiz) ? state.progressQuiz : {};
-  const ex = isPlainObj(state.progressExercises) ? state.progressExercises : {};
-  const core = isPlainObj(state.progressCore) ? state.progressCore : {};
+function progressFields(state) {
+  return {
+    profile: state.profile,
+    'progress-revision': state.progressRevision,
+    'progress-quiz': state.progressQuiz,
+    'progress-exercises': state.progressExercises,
+    'progress-core': state.progressCore,
+  };
+}
 
-  const chapters = new Set([...Object.keys(rev), ...Object.keys(qz), ...Object.keys(ex)]);
-  let blanksCount = 0;
-  for (const r of Object.values(rev)) {
-    if (isPlainObj(r?.blanks)) blanksCount += Object.keys(r.blanks).length;
-  }
-  let quizAttempts = 0;
-  for (const q of Object.values(qz)) {
-    if (Array.isArray(q?.history)) quizAttempts += q.history.length;
-  }
-  let exercisesDone = 0;
-  for (const e of Object.values(ex)) {
-    if (isPlainObj(e?.exercises)) {
-      exercisesDone += Object.values(e.exercises).filter((it) => typeof it?.evaluated === 'string').length;
-    }
-  }
-  let cadreMastered = 0;
-  if (isPlainObj(core.masteredSkills)) {
-    for (const arr of Object.values(core.masteredSkills)) {
-      if (Array.isArray(arr)) cadreMastered += arr.length;
-    }
-  }
+async function mergeStudentNamespaces(device, remote, signIn = false) {
+  const stored = { resetAt: remote.resetAt, profile: remote.profile,
+    progressRevision: remote.progressRevision, progressQuiz: remote.progressQuiz,
+    progressExercises: remote.progressExercises, progressCore: remote.progressCore };
+  const result = await runSync({ op: 'merge-firestore', device, stored, signIn });
+  if (!result?.ok || !isPlainObj(result.merged)) throw Error('Fusion Rust indisponible');
+  return result.merged;
+}
 
-  const fullName = `${prof.firstName || ''} ${prof.lastName || ''}`.trim() || user?.displayName || 'Élève';
+async function buildClientSummary(uid, user, state, updatedAt) {
   const phone = phoneFromUser(user);
-  return sanitizeMapForFirestore(
-    {
-      studentId: uid,
-      name: clampStr(fullName, 80) || 'Élève',
-      email: clampStr(publicEmail(user), 160),
-      phone: clampStr(phone, 20),
-      photoURL: clampStr(user?.photoURL || '', 512),
-      authProvider: phone ? 'phone' : 'google',
-      classId: clampStr(prof.classId || '', 48),
-      school: clampStr(prof.school || '', 80),
-      chaptersCount: chapters.size,
-      blanksCount,
-      quizAttempts,
-      exercisesDone,
-      cadreMastered,
-      lastActiveAt: updatedAt,
-    },
-    25
-  );
+  const email = publicEmail(user);
+  const record = { ...progressFields(state), updatedAt, displayName: user.displayName || 'Élève' };
+  const result = await runSync({ op: 'summarize-student', studentId: uid, record });
+  if (!result?.ok || !isPlainObj(result.summary)) throw Error('Résumé Rust indisponible');
+  // Firestore conserve un résumé compact, sans le détail des chapitres.
+  const { chapters, ...summary } = result.summary;
+  return {
+    ...summary,
+    name: clampStr(summary.name, 80) || 'Élève',
+    email: clampStr(email, 160),
+    phone: clampStr(phone, 20),
+    photoURL: clampStr(user.photoURL, 512),
+    authProvider: phone ? 'phone' : 'google',
+    classId: clampStr(summary.classId, 48),
+    school: clampStr(summary.school, 80),
+  };
 }
 
 function readLocalStudentState() {
@@ -455,14 +278,7 @@ export async function writeStudentFirestoreDirect({ stRevHint = 0, force = false
       } catch {}
     }
 
-    const cleanState = {
-      profile: sanitizeMapForFirestore(local.profile, 20),
-      progressRevision: sanitizeMapForFirestore(local.progressRevision, 120),
-      progressQuiz: sanitizeMapForFirestore(local.progressQuiz, 120),
-      progressExercises: sanitizeMapForFirestore(local.progressExercises, 120),
-      progressCore: sanitizeMapForFirestore(local.progressCore, 20),
-    };
-
+    const cleanState = boundedState(local);
     const stateHash = JSON.stringify({ resetAt: local.resetAt, ...cleanState });
     if (!force && !reset && stateHash === lastWrittenHash) {
       return { skipped: true };
@@ -475,26 +291,8 @@ export async function writeStudentFirestoreDirect({ stRevHint = 0, force = false
       const snap = reset ? null : await txn.get(ref);
       const remote = snap?.exists() ? snap.data() || null : null;
       const remoteResetAt = Number(remote?.resetAt) || 0;
-      let state = cleanState;
-      if (remote && remoteResetAt > (Number(local.resetAt) || 0)) {
-        // Remise à zéro plus récente ailleurs : on repart de l'état distant.
-        state = {
-          profile: sanitizeMapForFirestore({ ...cleanState.profile, ...(isPlainObj(remote.profile) ? remote.profile : {}) }, 20),
-          progressRevision: sanitizeMapForFirestore(remote.progressRevision, 120),
-          progressQuiz: sanitizeMapForFirestore(remote.progressQuiz, 120),
-          progressExercises: sanitizeMapForFirestore(remote.progressExercises, 120),
-          progressCore: sanitizeMapForFirestore(remote.progressCore, 20),
-        };
-      } else if (remote) {
-        const merged = mergeStudentNamespaces(local, remote);
-        state = {
-          profile: sanitizeMapForFirestore(merged.profile, 20),
-          progressRevision: sanitizeMapForFirestore(merged.progressRevision, 120),
-          progressQuiz: sanitizeMapForFirestore(merged.progressQuiz, 120),
-          progressExercises: sanitizeMapForFirestore(merged.progressExercises, 120),
-          progressCore: sanitizeMapForFirestore(merged.progressCore, 20),
-        };
-      }
+      const state = remote ? boundedState(await mergeStudentNamespaces(local, remote)) : cleanState;
+      if (currentUser?.uid !== uid) throw Error('Compte élève modifié');
       const nextStRev = Math.max(1, Math.trunc(Math.max(Number(remote?.stRev) || 0, Number(stRevHint) || 0)) + 1);
       // Conforme à 100 % aux règles strictes `firestore.rules` (isValidStudent)
       const payload = {
@@ -510,8 +308,9 @@ export async function writeStudentFirestoreDirect({ stRevHint = 0, force = false
         progressQuiz: state.progressQuiz,
         progressExercises: state.progressExercises,
         progressCore: state.progressCore,
-        summary: buildClientSummary(uid, currentUser, state, now),
+        summary: await buildClientSummary(uid, currentUser, state, now),
       };
+      if (currentUser?.uid !== uid) throw Error('Compte élève modifié');
       txn.set(ref, payload);
       return payload;
     });
@@ -561,30 +360,10 @@ async function syncStudentOnSignIn(user, { onStudentMerged, onToast } = {}) {
 
   const pubDoc = await readPublicPlatformDirect({ force: false });
 
-  let finalState;
-  let remoteStRev = Number(remoteDoc?.stRev) || 0;
+  const remoteStRev = Number(remoteDoc?.stRev) || 0;
   const remoteResetAt = Number(remoteDoc?.resetAt) || 0;
-
-  if (remoteDoc && remoteResetAt > local.resetAt && local.resetAt > 0) {
-    // Un reset plus récent a eu lieu sur un autre appareil
-    finalState = {
-      profile: { ...local.profile, ...(isPlainObj(remoteDoc.profile) ? remoteDoc.profile : {}) },
-      progressRevision: isPlainObj(remoteDoc.progressRevision) ? remoteDoc.progressRevision : {},
-      progressQuiz: isPlainObj(remoteDoc.progressQuiz) ? remoteDoc.progressQuiz : {},
-      progressExercises: isPlainObj(remoteDoc.progressExercises) ? remoteDoc.progressExercises : {},
-      progressCore: isPlainObj(remoteDoc.progressCore) ? remoteDoc.progressCore : {},
-    };
-  } else if (remoteDoc) {
-    finalState = mergeStudentNamespaces(local, remoteDoc);
-  } else {
-    finalState = {
-      profile: local.profile,
-      progressRevision: local.progressRevision,
-      progressQuiz: local.progressQuiz,
-      progressExercises: local.progressExercises,
-      progressCore: local.progressCore,
-    };
-  }
+  const finalState = remoteDoc ? await mergeStudentNamespaces(local, remoteDoc, true) : local;
+  if (currentUser?.uid !== uid) return;
 
   if (typeof onStudentMerged === 'function') {
     onStudentMerged({
@@ -598,33 +377,16 @@ async function syncStudentOnSignIn(user, { onStudentMerged, onToast } = {}) {
         displayName: user.displayName || '',
         photoURL: user.photoURL || '',
         stRev: remoteStRev,
-        profile: finalState.profile,
-        'progress-revision': finalState.progressRevision,
-        'progress-quiz': finalState.progressQuiz,
-        'progress-exercises': finalState.progressExercises,
-        'progress-core': finalState.progressCore,
+        ...progressFields(finalState),
       },
     });
   }
 
   // Persiste l'état unifié dans Cloud Firestore si nouveau compte ou données locales enrichies
-  const remoteHash = remoteDoc
-    ? JSON.stringify({
-        resetAt: remoteResetAt,
-        profile: sanitizeMapForFirestore(remoteDoc.profile, 20),
-        progressRevision: sanitizeMapForFirestore(remoteDoc.progressRevision, 120),
-        progressQuiz: sanitizeMapForFirestore(remoteDoc.progressQuiz, 120),
-        progressExercises: sanitizeMapForFirestore(remoteDoc.progressExercises, 120),
-        progressCore: sanitizeMapForFirestore(remoteDoc.progressCore, 20),
-      })
-    : '';
+  const remoteHash = remoteDoc ? JSON.stringify({ resetAt: remoteResetAt, ...boundedState(remoteDoc) }) : '';
   const mergedHash = JSON.stringify({
     resetAt: Math.max(local.resetAt, remoteResetAt),
-    profile: sanitizeMapForFirestore(finalState.profile, 20),
-    progressRevision: sanitizeMapForFirestore(finalState.progressRevision, 120),
-    progressQuiz: sanitizeMapForFirestore(finalState.progressQuiz, 120),
-    progressExercises: sanitizeMapForFirestore(finalState.progressExercises, 120),
-    progressCore: sanitizeMapForFirestore(finalState.progressCore, 20),
+    ...boundedState(finalState),
   });
 
   if (!remoteDoc || remoteHash !== mergedHash) {
@@ -698,7 +460,8 @@ export async function triggerGoogleSignOut({ onToast } = {}) {
   }
 }
 
-export async function initStudentFirebase({ onAuthState, onStudentMerged, onToast } = {}) {
+export async function initStudentFirebase({ onAuthState, onStudentMerged, onToast, syncEngine } = {}) {
+  runSync = syncEngine;
   if (typeof window === 'undefined' || location.protocol === 'file:') return;
   try {
     const { authMod, auth } = await ensureFirebaseSdk();
@@ -715,7 +478,12 @@ export async function initStudentFirebase({ onAuthState, onStudentMerged, onToas
         const lightUser = toLightUser(user);
         persistCachedGoogleUser(lightUser);
         if (typeof onAuthState === 'function') onAuthState(lightUser);
-        await syncStudentOnSignIn(user, { onStudentMerged, onToast });
+        try {
+          await syncStudentOnSignIn(user, { onStudentMerged, onToast });
+        } catch (error) {
+          console.warn('[Mathix Firestore] Synchronisation différée', error.message);
+          onToast?.('Synchronisation différée. Vos données locales sont conservées.', 'warn');
+        }
       } else {
         persistCachedGoogleUser(null);
         if (typeof onAuthState === 'function') onAuthState(null);

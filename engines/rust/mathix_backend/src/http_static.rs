@@ -1,7 +1,7 @@
 //! Serveur de fichiers statiques sécurisé en Rust (`mathix_backend::http_static`).
 //!
 //! Politique de sécurité :
-//! - Zéro fichier `.wasm` ou `.rs` servi au navigateur (`/engines/**` et `*.wasm` → 404).
+//! - Seuls les deux WASM des interfaces sont servis depuis engines/.
 //! - Protection anti-traversée (`..`, dotfiles, octets nuls) et blocage des dossiers internes
 //!   (`engines`, `api`, `server`, `scripts`, `node_modules`, `doc`, `tests`, `.data`).
 //! - Support ETag faible (`304 Not Modified`), `HEAD`, `Cache-Control`, `X-Robots-Tag` sur `/admin/`.
@@ -49,6 +49,7 @@ pub fn get_mime_type(file_path: &Path) -> &'static str {
         .map(|s| s.to_ascii_lowercase())
         .unwrap_or_default();
     match ext.as_str() {
+        "wasm" => "application/wasm",
         "html" | "htm" => "text/html; charset=utf-8",
         "js" | "mjs" => "application/javascript; charset=utf-8",
         "css" => "text/css; charset=utf-8",
@@ -104,7 +105,10 @@ pub fn resolve_static_path(url_pathname: &str, root_dir: &Path) -> Option<PathBu
     let clean = decoded.replace('\\', "/");
     let trimmed = clean.trim_start_matches('/');
 
-    // Aucun fichier .wasm ou .rs ne doit jamais quitter le backend vers le navigateur
+    if matches!(trimmed, "engines/mathix_app.wasm" | "engines/mathix_admin.wasm") {
+        let wasm = root_dir.join(trimmed);
+        return wasm.is_file().then_some(wasm);
+    }
     let lower_trimmed = trimmed.to_ascii_lowercase();
     if lower_trimmed.ends_with(".wasm") || lower_trimmed.ends_with(".rs") {
         return None;
@@ -118,20 +122,20 @@ pub fn resolve_static_path(url_pathname: &str, root_dir: &Path) -> Option<PathBu
         return None;
     }
 
-    // Résolution dédiée `/vendor/katex/*` depuis `node_modules/katex/dist` (ou fallback `vendor/katex`)
+    // Résolution dédiée `/vendor/katex/*` depuis `vendor/katex` en priorité
     if let Some(sub) = trimmed.strip_prefix("vendor/katex/") {
         if sub.is_empty() {
             return None;
-        }
-        let katex_dist = root_dir.join("node_modules").join("katex").join("dist");
-        let cand_pkg = katex_dist.join(sub);
-        if cand_pkg.starts_with(&katex_dist) && cand_pkg.is_file() {
-            return Some(cand_pkg);
         }
         let local_vendor = root_dir.join("vendor").join("katex");
         let cand_local = local_vendor.join(sub);
         if cand_local.starts_with(&local_vendor) && cand_local.is_file() {
             return Some(cand_local);
+        }
+        let katex_dist = root_dir.join("node_modules").join("katex").join("dist");
+        let cand_pkg = katex_dist.join(sub);
+        if cand_pkg.starts_with(&katex_dist) && cand_pkg.is_file() {
+            return Some(cand_pkg);
         }
         return None;
     }
@@ -172,6 +176,12 @@ pub fn resolve_static_path(url_pathname: &str, root_dir: &Path) -> Option<PathBu
     // Fallback `/data/...` -> `/public/data/...` et `/fiches/...` -> `/public/fiches/...`
     if rel_path.starts_with("data/") || rel_path.starts_with("fiches") {
         let pub_target = root_dir.join("public").join(rel_path);
+        if rel_path.starts_with("fiches/") && !pub_target.exists() && pub_target.extension().is_none() {
+            let html = pub_target.with_extension("html");
+            if html.is_file() {
+                return Some(html);
+            }
+        }
         if pub_target.starts_with(root_dir.join("public")) {
             if pub_target.is_file() {
                 return Some(pub_target);
@@ -214,6 +224,22 @@ pub fn serve_static_request(
             .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
             .body(Body::from("Method Not Allowed"))
             .unwrap();
+    }
+
+    if pathname.starts_with("/fiches/") {
+        let slug = pathname.strip_suffix(".html").unwrap_or(pathname);
+        if let Ok(config) = fs::read(root_dir.join("vercel.json"))
+            && let Ok(value) = serde_json::from_slice::<serde_json::Value>(&config)
+            && let Some(rules) = value["redirects"].as_array()
+            && let Some(rule) = rules.iter().find(|r| {
+                r["source"].as_str().and_then(|s| s.strip_suffix(r"(\.html)?")) == Some(slug)
+            })
+            && let Some(location) = rule["destination"].as_str()
+        {
+            let status = if rule["permanent"] == true { StatusCode::PERMANENT_REDIRECT } else { StatusCode::TEMPORARY_REDIRECT };
+            return Response::builder().status(status).header(header::LOCATION, location)
+                .body(Body::empty()).unwrap();
+        }
     }
 
     let Some(file_path) = resolve_static_path(pathname, root_dir) else {

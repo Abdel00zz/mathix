@@ -27,6 +27,17 @@ const API_ROUTES = new Map([
   ['/api/health', healthHandler],
 ]);
 
+// Rejouer localement les anciennes URL de fiches, avec ou sans extension.
+const ficheRedirects = new Map();
+const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+for (const rule of config.redirects) {
+  const suffix = String.raw`(\.html)?`;
+  if (!rule.source.startsWith('/fiches/') || !rule.source.endsWith(suffix)) continue;
+  const base = rule.source.slice(0, -suffix.length);
+  ficheRedirects.set(base, rule);
+  ficheRedirects.set(base + '.html', rule);
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.htm': 'text/html; charset=utf-8',
@@ -126,7 +137,7 @@ function parseQuery(searchParams) {
   return query;
 }
 
-function sendFile(res, filePath, { method = 'GET', status = 200, cacheControl = 'no-cache' } = {}) {
+function sendFile(res, filePath, { method = 'GET', status = 200, ifNoneMatch, cacheControl = 'no-cache' } = {}) {
   const ext = path.extname(filePath).toLowerCase();
   const mime = MIME_TYPES[ext] || 'application/octet-stream';
   let stat;
@@ -135,6 +146,13 @@ function sendFile(res, filePath, { method = 'GET', status = 200, cacheControl = 
   } catch {
     res.statusCode = 404;
     res.end('Not Found');
+    return;
+  }
+  const etag = `W/"${stat.size}-${stat.mtimeMs}"`;
+  res.setHeader('ETag', etag);
+  if (ifNoneMatch === etag) {
+    res.writeHead(304, { 'Cache-Control': cacheControl });
+    res.end();
     return;
   }
   res.statusCode = status;
@@ -154,7 +172,7 @@ function sendFile(res, filePath, { method = 'GET', status = 200, cacheControl = 
   stream.pipe(res);
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   attachResponseHelpers(res);
   let url;
   try {
@@ -171,6 +189,8 @@ const server = http.createServer(async (req, res) => {
     res.status(400).json({ ok: false, error: 'Chemin invalide' });
     return;
   }
+
+  if (pathname === '/favicon.ico') pathname = '/public/favicon.ico';
 
   // API routes
   const apiKey = pathname.replace(/\/+$/, '');
@@ -189,6 +209,13 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.status(405).json({ ok: false, error: 'Méthode non autorisée' });
+    return;
+  }
+
+  const redirect = ficheRedirects.get(pathname);
+  if (redirect) {
+    res.writeHead(redirect.permanent ? 308 : 307, { Location: redirect.destination });
+    res.end();
     return;
   }
 
@@ -215,13 +242,22 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Reject private/sensitive paths
-  if (pathname.startsWith('/.env') || pathname.startsWith('/.git') || pathname.startsWith('/api/') || pathname.startsWith('/server/')) {
+  if (pathname.split('/').some(part => part.startsWith('.')) ||
+      /^\/(api|server|scripts|tests|doc|engines\/rust|node_modules|dist)(\/|$)/.test(pathname) ||
+      /^\/(package(-lock)?\.json|bun\.lock)$/.test(pathname)) {
     res.status(403).send('Forbidden');
     return;
   }
 
-  // Resolve static file under ROOT
+  // Resolve static file under ROOT (or /fiches/* -> public/fiches/* to mirror dist/)
   let target = safeResolve(ROOT, pathname === '/' ? 'index.html' : pathname);
+  if ((!target || !fs.existsSync(target)) && (pathname === '/fiches' || pathname.startsWith('/fiches/'))) {
+    const ficheRel = pathname === '/fiches' || pathname === '/fiches/' ? 'index.html' : pathname.slice('/fiches/'.length);
+    target = safeResolve(path.join(ROOT, 'public', 'fiches'), ficheRel);
+    if (target && !fs.existsSync(target) && !path.extname(target) && fs.existsSync(`${target}.html`)) {
+      target = `${target}.html`;
+    }
+  }
   if (target && fs.existsSync(target) && fs.statSync(target).isDirectory()) {
     target = path.join(target, 'index.html');
   }
@@ -230,7 +266,7 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(target).toLowerCase();
     const isImmutable = ext === '.wasm' || ext === '.woff2' || ext === '.woff';
     const cacheControl = isImmutable ? 'public, max-age=3600' : 'no-cache';
-    sendFile(res, target, { method: req.method, cacheControl });
+    sendFile(res, target, { method: req.method, cacheControl, ifNoneMatch: req.headers['if-none-match'] });
     return;
   }
 
@@ -249,8 +285,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   res.status(404).send('Not Found');
-});
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`[mathix] server listening on http://${HOST}:${PORT}`);
-});
+export function createMathixServer() {
+  return http.createServer(handleRequest);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  createMathixServer().listen(PORT, HOST, () => {
+    console.log(`[mathix] server listening on http://${HOST}:${PORT}`);
+  });
+}

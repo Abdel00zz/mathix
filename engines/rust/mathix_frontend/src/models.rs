@@ -316,26 +316,53 @@ mod tests {
             .to_path_buf()
     }
 
+    /// Format du manifeste racine, indépendant du catalogue publié :
+    /// une classe lycée et une classe collège doivent se lire et se classer.
+    #[test]
+    fn deserializes_root_manifest_format_with_college_fixture() {
+        let raw = r#"{
+          "meta": { "version": "2.0.0", "lastUpdated": "2026-12-19" },
+          "classes": [
+            { "id": "2eme-bac-sc-math", "title": "2ème Bac SM", "path": "data/classes/2eme-bac-sc-math.json" },
+            { "id": "3eme-annee-college", "title": "3ème collège", "path": "data/classes/3eme-annee-college.json" }
+          ],
+          "concours": []
+        }"#;
+        let manifest: RootManifest = parse_json_stripped(raw).unwrap();
+        assert_eq!(manifest.classes.len(), 2);
+        assert!(manifest.classes.iter().any(|c| c.id == "2eme-bac-sc-math" && !c.is_college()));
+        assert!(manifest.classes.iter().any(|c| c.id == "3eme-annee-college" && c.is_college()));
+    }
+
+    /// Catalogue effectivement publié : chaque classe listée doit exister
+    /// sur disque et se lire. Les fichiers de classes hors catalogue restent
+    /// conservés sans être exigés ici.
     #[test]
     fn deserializes_real_root_and_class_manifests() {
         let root = repo_root();
         let raw = std::fs::read_to_string(root.join("public/data/manifest.json")).unwrap();
         let manifest: RootManifest = parse_json_stripped(&raw).unwrap();
-        assert_eq!(manifest.classes.len(), 8);
+        assert!(!manifest.classes.is_empty());
         assert!(manifest.classes.iter().any(|c| c.id == "2eme-bac-sc-math" && !c.is_college()));
-        assert!(manifest.classes.iter().any(|c| c.id == "3eme-annee-college" && c.is_college()));
+        for entry in &manifest.classes {
+            let path = root.join("public").join(&entry.path);
+            let class_raw = std::fs::read_to_string(&path)
+                .unwrap_or_else(|e| panic!("classe publiée {} illisible : {e}", entry.id));
+            let class: ClassManifest = parse_json_stripped(&class_raw).unwrap();
+            assert_eq!(class.id, entry.id);
+        }
 
         let sm_raw =
             std::fs::read_to_string(root.join("public/data/classes/2eme-bac-sc-math.json")).unwrap();
         let sm: ClassManifest = parse_json_stripped(&sm_raw).unwrap();
         assert_eq!(sm.id, "2eme-bac-sc-math");
         assert!(sm.chapters.len() >= 10);
+        // Premier chapitre publié doté d'une fiche : ne dépend pas d'un chapitre précis.
         let suites = sm
             .chapters
             .iter()
-            .find(|c| c.id == "suites-numeriques")
-            .expect("suites-numeriques chapter");
-        assert!(!suites.revisions.is_empty());
+            .find(|c| !c.revisions.is_empty())
+            .expect("au moins un chapitre avec fiche de révision");
 
         let rev_raw =
             std::fs::read_to_string(root.join("public").join(&suites.revisions[0].path)).unwrap();

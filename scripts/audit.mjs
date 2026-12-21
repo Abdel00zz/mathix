@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // scripts/audit.mjs — Audit qualité du catalogue pédagogique, des références SW et des packs hors ligne.
+import { checkShell } from './lib/shell.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -37,15 +38,6 @@ function checkRef(errors, context, rawPath) {
   if (!disk || !fs.existsSync(disk)) {
     errors.push(`Référence introuvable [${context}]: ${rawPath}`);
   }
-}
-
-function extractShellUrls() {
-  const swPath = path.join(ROOT, 'sw.js');
-  if (!fs.existsSync(swPath)) return [];
-  const src = fs.readFileSync(swPath, 'utf8');
-  const m = src.match(/const\s+SHELL_URLS\s*=\s*\[([\s\S]*?)\];/);
-  if (!m) return [];
-  return [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]);
 }
 
 function main() {
@@ -96,6 +88,7 @@ function main() {
   }
 
   // 2. Intégrité du manifeste & des classes
+  const published = new Set();
   const manifestPath = path.join(DATA_DIR, 'manifest.json');
   if (!fs.existsSync(manifestPath)) {
     errors.push('public/data/manifest.json manquant');
@@ -104,6 +97,7 @@ function main() {
     const classes = Array.isArray(manifest.classes) ? manifest.classes : [];
     stats.classes = classes.length;
     for (const c of classes) {
+      published.add(c.id);
       const clsDisk = toDisk(c.path);
       if (!fs.existsSync(clsDisk)) {
         errors.push(`Classe manquante [${c.id}]: ${c.path}`);
@@ -140,6 +134,9 @@ function main() {
     errors.push('public/data/offline-packs.json manquant (exécuter node scripts/offline-packs.mjs)');
   } else {
     const packs = JSON.parse(fs.readFileSync(packsPath, 'utf8'));
+    for (const id of published) {
+      if (!packs.classes?.[id]?.requiredFiles?.length) errors.push('Pack manquant ou vide : ' + id);
+    }
     for (const f of packs.commonFiles || []) {
       const disk = path.join(ROOT, String(f.url || '').replace(/^\//, ''));
       if (!fs.existsSync(disk)) errors.push(`Fichier commun offline-packs introuvable: ${f.url}`);
@@ -152,23 +149,16 @@ function main() {
     }
   }
 
-  // 4. Intégrité des ressources du shell SW (incluant les alias /vendor/ de server/server.mjs)
-  const vendorAliases = [
-    ['/vendor/katex/', path.join(ROOT, 'node_modules', 'katex', 'dist')],
-    ['/vendor/jsxgraph/', path.join(ROOT, 'node_modules', 'jsxgraph', 'distrib')],
-  ];
-  const shellUrls = extractShellUrls();
-  for (const rawUrl of shellUrls) {
-    if (rawUrl === '/') continue;
-    const cleanUrl = rawUrl.split('?')[0];
-    let disk = path.join(ROOT, cleanUrl.replace(/^\//, ''));
-    for (const [prefix, targetDir] of vendorAliases) {
-      if (cleanUrl.startsWith(prefix)) {
-        disk = path.join(targetDir, cleanUrl.slice(prefix.length));
-        break;
-      }
+  const count = checkShell(ROOT, fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'));
+  console.log(`[audit] ${count} ressources de la coque vérifiées`);
+  const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  for (const { destination } of config.redirects) {
+    const { pathname, hash } = new URL(destination, 'https://mathix.local/');
+    if (pathname === '/') {
+      if (hash && (!hash.startsWith('#/eleve/') || !published.has(hash.slice(8)))) errors.push('Classe de destination inconnue : ' + hash);
+    } else if (!fs.existsSync(path.join(ROOT, 'public', pathname))) {
+      errors.push('Redirection sans cible : ' + destination);
     }
-    if (!fs.existsSync(disk)) errors.push(`Ressource SHELL_URLS manquante dans sw.js : ${rawUrl}`);
   }
 
   console.log(

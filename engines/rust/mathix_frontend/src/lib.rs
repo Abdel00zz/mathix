@@ -180,6 +180,13 @@ impl App {
             "tick" => self.op_tick(req),
             "scroll" => self.op_scroll(req),
             "storage-sync" => self.op_storage_sync(req),
+            "merge-firestore" => sync::merge_firestore(req),
+            "summarize-student" => json!({
+                "ok": true,
+                "summary": json_engine::exercise::summarize_student_record(
+                    req["studentId"].as_str().unwrap_or_default(), &req["record"]
+                ),
+            }),
             "cloud-sync-apply" => self.op_cloud_sync_apply(req),
             "student-auth-state" => self.op_student_auth_state(req),
             "student-phone-auth-result" => self.op_student_phone_auth_result(req),

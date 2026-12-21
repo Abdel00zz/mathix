@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import {
   createOpId,
+  prepareSyncBatch,
   dedupeEvents,
   isOwnerMatch,
   isPackReady,
@@ -111,5 +112,21 @@ test('scripts/offline-packs.mjs exports buildOfflinePacks and builds valid packs
     assert.ok(fs.existsSync(tmpOut));
   } finally {
     if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut);
+  }
+});
+
+test('Rejeu hors ligne : même compte et même charge conservent opId et sincePub', () => {
+  const ns = { profile: { firstName: 'Amina' } };
+  const events = [{ message: 'Quiz' }];
+  const first = prepareSyncBatch('owner', ns, events, 7);
+  const persisted = JSON.parse(JSON.stringify(first));
+  assert.deepEqual(prepareSyncBatch('owner', ns, events, 10, persisted), first);
+  for (const next of [
+    prepareSyncBatch('other', ns, events, 10, persisted),
+    prepareSyncBatch('owner', {}, events, 10, persisted),
+    prepareSyncBatch('owner', ns, [], 10, persisted),
+  ]) {
+    assert.notEqual(next.opId, first.opId);
+    assert.equal(next.sincePub, 10);
   }
 });

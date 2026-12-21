@@ -73,7 +73,6 @@ export const H = { abs, sqrt, cos, sin, hypot, round, min, max, PI, D, add, sub,
 
 /* ---------- couleurs et traits (fond clair restauré) ---------- */
 const COUL_LIGHT = { noir: '#14161C', bleu: '#3B4FD8', rouge: '#C62828', gris: '#6E7485', clair: '#B3B8C8', axe: '#333640', grille: '#E3E5EC', fond: '#EEF1FC', label: '#4A4F60' };
-const estSombre = () => false;
 const palette = () => COUL_LIGHT;
 const coul = (c, d = 'noir') => {
   const P = palette();

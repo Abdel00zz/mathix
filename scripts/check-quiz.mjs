@@ -175,8 +175,11 @@ function checkFile(file) {
 
 const files = process.argv.slice(2);
 if (!files.length) {
-  console.error('Usage : node scripts/check-quiz.mjs <quiz.json> [...]');
-  process.exit(2);
+  const data = path.join(ROOT, 'public/data');
+  for (const rel of fs.readdirSync(data, { recursive: true }).sort()) {
+    if (path.basename(path.dirname(rel)) === 'quiz' && rel.endsWith('.json')) files.push(path.join(data, rel));
+  }
+  if (!files.length) throw new Error('Aucun quiz trouvé');
 }
 let failed = false;
 for (const f of files) {

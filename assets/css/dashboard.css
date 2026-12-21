@@ -13,7 +13,6 @@
    ============================================================================ */
 
 body[data-v="learn"] {
-  --d-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --d-gris: light-dark(#8a8f9d, #7d8291);
 }
 
@@ -38,9 +37,26 @@ body[data-v="learn"] {
 
 #dash > .hero-header {
   position: relative;
+  isolation: isolate;
   margin: 0;
   padding: 0;
   text-align: center;
+}
+/* Halo d'arc outrepassé (mihrab de chaux et sauge) en filigrane derrière le salut */
+#dash > .hero-header::before {
+  content: "";
+  position: absolute;
+  inset: 14px auto auto 50%;
+  transform: translateX(-50%);
+  width: min(420px, 90%);
+  height: 154px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 210px 210px 24px 24px;
+  background:
+    radial-gradient(ellipse 68% 62% at 50% 44%, color-mix(in oklab, var(--accent) 6.5%, transparent), transparent 74%),
+    radial-gradient(ellipse 48% 42% at 50% 24%, color-mix(in oklab, var(--gold) 5.5%, transparent), transparent 70%);
+  opacity: 0.9;
 }
 /* Barre du haut : étiquette de la classe au début, actions à la fin ; en
    arabe, l'ordre se retourne de lui-même. L'étiquette est un fil d'Ariane à
@@ -111,7 +127,7 @@ body[data-v="learn"] {
 #dash #hi .hi-dot { font-style: normal; color: var(--accent); }
 :root[dir="rtl"] #dash #hi { font-family: var(--arabic); font-weight: 600; letter-spacing: 0; }
 
-/* Boutons ronds de l'en-tête (thème) et pastille « Se connecter ». */
+/* Boutons de l'en-tête (thème) et bouton « Se connecter » (coupe asymétrique de l'image). */
 #dash .hero-theme-btn {
   display: grid;
   place-items: center;
@@ -123,29 +139,55 @@ body[data-v="learn"] {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 220ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 #dash .hero-theme-btn svg { width: 19px; height: 19px; }
 #dash .hero-actions .google-auth-btn {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
-  padding: 7px 18px;
+  padding: 7px 19px;
   border: 0;
-  border-radius: 99px;
-  background: var(--sable);
-  box-shadow: inset 0 0 0 1px var(--fil);
+  border-radius: 15px 5px 15px 5px;
+  background: linear-gradient(165deg, color-mix(in oklab, var(--sable) 86%, var(--surface)) 0%, var(--sable) 100%);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.07)),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-border) 32%, var(--fil)),
+    0 6px 16px -12px light-dark(rgba(23, 33, 28, 0.18), rgba(0, 0, 0, 0.5));
   color: var(--ink);
-  font: 500 max(11.5px, 14px * var(--dk, 1))/1.3 var(--sans);
+  font: 550 max(11.5px, 13.8px * var(--dk, 1))/1.3 var(--sans);
+  letter-spacing: -0.006em;
   text-decoration: none;
-  transition: background-color 0.2s;
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    box-shadow 220ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+#dash .hero-actions .google-auth-btn:active,
+#dash .hero-theme-btn:active { transform: scale(0.96); }
 @media (hover: hover) {
-  #dash .hero-theme-btn:hover { background: var(--beige); color: var(--ink); }
-  #dash .hero-actions .google-auth-btn:hover { background: var(--beige); }
+  #dash .hero-theme-btn:hover {
+    background: var(--sable);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 26%, var(--fil));
+  }
+  #dash .hero-actions .google-auth-btn:hover {
+    background: linear-gradient(165deg, var(--surface) 0%, color-mix(in oklab, var(--sable) 58%, var(--accent-soft)) 100%);
+    color: var(--accent);
+    box-shadow:
+      inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1)),
+      inset 0 0 0 1px color-mix(in oklab, var(--accent) 42%, var(--accent-border)),
+      0 8px 18px -10px color-mix(in oklab, var(--accent) 28%, transparent);
+    transform: translateY(-1px);
+  }
 }
 
-/* ── Rubriques : capsule sable, pastille bleue qui glisse ─────────────────── */
+/* ── Rubriques : cartouche asymétrique (exactement comme l'image de référence) ─ */
 #dash .tabs {
   position: relative;
   isolation: isolate;
@@ -155,12 +197,13 @@ body[data-v="learn"] {
   margin: 46px auto 0;
   padding: 5px;
   overflow-x: auto;
-  border-radius: 99px;
-  background: var(--sable);
+  border-radius: 20px 7px 20px 7px;
+  background: linear-gradient(165deg, color-mix(in oklab, var(--sable) 86%, var(--surface)) 0%, var(--sable) 100%);
   box-shadow:
-    inset 0 0 0 1px var(--fil),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.06)),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-border) 34%, var(--fil)),
     inset 0 1px 2px light-dark(rgba(20, 22, 28, 0.04), rgba(0, 0, 0, 0.32)),
-    0 6px 20px -14px light-dark(rgba(20, 22, 28, 0.14), rgba(0, 0, 0, 0.52));
+    0 10px 24px -16px light-dark(rgba(23, 33, 28, 0.18), rgba(0, 0, 0, 0.54));
   scrollbar-width: none;
 }
 #dash .tabs::-webkit-scrollbar { display: none; }
@@ -173,7 +216,7 @@ body[data-v="learn"] {
   gap: 7px;
   padding: 9px 19px;
   border: 0;
-  border-radius: 99px;
+  border-radius: 15px 5px 15px 5px;
   background: transparent;
   color: var(--muted);
   font: 500 14.5px/1.2 var(--sans);
@@ -182,12 +225,31 @@ body[data-v="learn"] {
   transition: color 0.25s;
 }
 @media (hover: hover) { #dash .tabs > button:hover { color: var(--ink); } }
-#dash .tabs > button[aria-selected="true"] { background: var(--accent); color: var(--on-accent) !important; }
+#dash .tabs > button[aria-selected="true"] {
+  background: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--accent) 91%, #ffffff) 0%,
+    var(--accent) 54%,
+    color-mix(in oklab, var(--accent) 88%, #0c1712) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 16px -8px color-mix(in oklab, var(--accent) 68%, transparent);
+  color: var(--on-accent) !important;
+}
 #dash .tabs > .morph-pill {
   position: absolute;
   z-index: 0;
-  border-radius: 99px;
-  background: var(--accent);
+  border-radius: 15px 5px 15px 5px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--accent) 91%, #ffffff) 0%,
+    var(--accent) 54%,
+    color-mix(in oklab, var(--accent) 88%, #0c1712) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 8px 18px -9px color-mix(in oklab, var(--accent) 72%, transparent);
   pointer-events: none;
 }
 #dash .tabs .tab-lock-ico { display: inline-grid; color: var(--d-gris); }
@@ -218,13 +280,13 @@ body[data-v="learn"] {
 #dash .path { margin: 22px 0 0; padding: 0; list-style: none; }
 #dash .ch {
   position: relative;
-  border-radius: 14px;
+  border-radius: 16px;
   transition:
     background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
     margin 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Le fil qui relie les anneaux d'un chapitre au suivant (alignement exact, masqué sur carte ouverte). */
+/* Le fil fin qui relie les cercles d'un chapitre au suivant (alignement exact). */
 #dash .ch:not(:last-child)::before {
   content: "";
   position: absolute;
@@ -232,12 +294,17 @@ body[data-v="learn"] {
   top: calc(var(--ch-pad-y) + var(--node-sz));
   bottom: calc(0px - var(--ch-pad-y));
   width: 1px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--line) 90%, var(--accent) 10%), var(--line));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 28%, var(--line)),
+    var(--line)
+  );
   transition: opacity 200ms ease;
   pointer-events: none;
 }
 #dash .ch.open {
-  margin: 8px 0;
+  margin: 10px 0;
+  overflow: hidden;
   background: var(--sable);
   box-shadow: inset 0 0 0 1px var(--fil);
 }
@@ -255,7 +322,7 @@ body[data-v="learn"] {
   width: 100%;
   padding: var(--ch-pad-y) var(--ch-pad-x);
   border: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   background: none;
   color: inherit;
   text-align: start;
@@ -267,6 +334,7 @@ body[data-v="learn"] {
     background: color-mix(in oklab, var(--surface-recessed) 78%, transparent);
   }
 }
+/* Cercle pur des numéros de chapitres — contour sauge moderne & précision futuriste */
 #dash .node {
   position: relative;
   z-index: 1;
@@ -275,10 +343,41 @@ body[data-v="learn"] {
   width: var(--node-sz);
   height: var(--node-sz);
   border-radius: 50%;
-  background: var(--bg);
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--surface) 0%,
+    color-mix(in oklab, var(--bg) 88%, var(--accent-soft)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.5px light-dark(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.1)),
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 16%, var(--line)),
+    0 2px 6px -2px light-dark(rgba(23, 33, 28, 0.1), rgba(0, 0, 0, 0.45));
+  transition:
+    background 240ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  #dash .ch > .head:hover .node {
+    transform: scale(1.045);
+    box-shadow:
+      inset 0 1px 0.5px light-dark(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.14)),
+      0 0 0 1px color-mix(in oklab, var(--accent) 42%, var(--accent-border)),
+      0 0 0 3.5px color-mix(in oklab, var(--accent) 9%, transparent),
+      0 6px 14px -5px color-mix(in oklab, var(--accent) 32%, transparent);
+  }
 }
 #dash .ch.open .node {
-  background: var(--surface);
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--surface) 0%,
+    color-mix(in oklab, var(--surface) 74%, var(--accent-soft)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.5px light-dark(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.16)),
+    0 0 0 1.25px color-mix(in oklab, var(--accent) 54%, var(--accent-border)),
+    0 0 0 4px color-mix(in oklab, var(--accent) 11%, transparent),
+    0 8px 18px -6px color-mix(in oklab, var(--accent) 38%, transparent);
 }
 #dash .node-ring {
   position: absolute;
@@ -287,18 +386,39 @@ body[data-v="learn"] {
   height: 100%;
   transform: rotate(-90deg);
   fill: none;
-  stroke-width: 1.85;
+  stroke-width: 1.75;
 }
-#dash .node-track { stroke: var(--line); }
+#dash .node-track {
+  stroke: color-mix(in oklab, var(--accent) 18%, var(--line));
+  transition: stroke 220ms ease;
+}
+@media (hover: hover) {
+  #dash .ch > .head:hover .node-track {
+    stroke: color-mix(in oklab, var(--accent) 32%, var(--line));
+  }
+}
+#dash .ch.open .node-track {
+  stroke: color-mix(in oklab, var(--accent) 28%, var(--line));
+}
 #dash .node-arc {
   stroke: var(--accent);
+  stroke-width: 2.05;
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: calc(100 - var(--ch-p, 0));
   opacity: clamp(0, var(--ch-p, 0), 1);
+  filter: drop-shadow(0 0 2.5px color-mix(in oklab, var(--accent) 36%, transparent));
   transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#dash .node-n { position: relative; font: 400 15px/1 var(--cm); color: var(--ink); }
+#dash .node-n {
+  position: relative;
+  font: 400 15px/1 var(--cm);
+  color: var(--ink);
+  transition: color 180ms ease;
+}
+#dash .ch.open .node-n {
+  color: var(--accent);
+}
 #dash .head-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-width: 0; }
 #dash .ttl { font: 400 18.5px/1.35 var(--serif); color: var(--ink); min-width: 0; overflow-wrap: break-word; transition: color 180ms ease; }
 #dash .ch.open .ttl { color: var(--accent); }
@@ -608,15 +728,18 @@ body[data-v="learn"] {
 :root[dir="rtl"] #dash .stp .tx b { font-family: var(--arabic); }
 #dash .stp { position: relative; isolation: isolate; min-height: 54px; background: transparent !important; }
 
-/* Voile de survol qui « gonfle » depuis le centre (morphing doux). */
+/* Voile de survol taillé en tesselle de zellige qui « gonfle » depuis le centre. */
 #dash .stp::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 14px;
+  border-radius: 15px 5px 15px 5px;
   background: var(--bg);
-  box-shadow: 0 1px 0 color-mix(in oklab, var(--line) 70%, transparent), 0 10px 24px -18px rgba(20, 24, 60, 0.28);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.06)),
+    0 1px 0 color-mix(in oklab, var(--line) 72%, transparent),
+    0 10px 24px -18px rgba(23, 38, 30, 0.28);
   opacity: 0;
   transform: scale(0.96, 0.82);
   transition:
@@ -630,7 +753,7 @@ body[data-v="learn"] {
   #dash .stp:not(.l):focus-within::before {
     opacity: 1;
     transform: none;
-    border-radius: 12px;
+    border-radius: 13px 4px 13px 4px;
   }
   #dash .stp:not(.l):hover .tx b { color: var(--accent); transform: translateX(3px); }
   :root[dir="rtl"] #dash .stp:not(.l):hover .tx b { transform: translateX(-3px); }
@@ -638,24 +761,36 @@ body[data-v="learn"] {
 }
 #dash .si { transition: color 220ms ease, transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-/* Pilules : contour bleu doux ; pleine pour l'étape suivante. */
+/* Boutons d'étapes (Continuer, Démarrer, Ouvrir) assortis au style de l'onglet Apprendre */
 #dash .stp-btn {
   position: relative;
   gap: 0;
-  min-width: 104px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--accent-border);
-  color: var(--accent);
+  min-width: 108px;
+  min-height: 36px;
+  padding: 7px 18px;
+  border-radius: 14px 5px 14px 5px;
+  background: linear-gradient(
+    165deg,
+    var(--surface) 0%,
+    color-mix(in oklab, var(--sable) 72%, var(--surface)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.08)),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-border) 30%, var(--fil)),
+    0 4px 12px -8px light-dark(rgba(23, 33, 28, 0.16), rgba(0, 0, 0, 0.45));
+  color: var(--ink);
+  font-weight: 550;
+  letter-spacing: -0.006em;
   overflow: hidden;
   transition:
-    background-color 220ms ease,
+    background 220ms ease,
     color 220ms ease,
     box-shadow 260ms ease,
     gap 380ms cubic-bezier(0.22, 1, 0.36, 1),
     padding 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Flèche qui se déplie dans la pilule au survol de la rangée. */
+/* Flèche qui se déplie dans le bouton au survol de la rangée. */
 #dash .stp-btn::after {
   content: "";
   flex: none;
@@ -676,7 +811,7 @@ body[data-v="learn"] {
   #dash .stp:not(.l):hover .stp-btn,
   #dash .stp-btn:focus-visible {
     gap: 7px;
-    padding-inline: 15px 13px;
+    padding-inline: 16px 14px;
   }
   #dash .stp:not(.l):hover .stp-btn::after,
   #dash .stp-btn:focus-visible::after {
@@ -685,25 +820,60 @@ body[data-v="learn"] {
     transform: none;
   }
   #dash .stp-btn:hover {
-    background: var(--accent-soft);
+    background: linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--surface) 45%, var(--accent-soft)) 0%,
+      var(--accent-soft) 100%
+    );
     color: var(--accent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent);
+    box-shadow:
+      inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.12)),
+      inset 0 0 0 1.2px color-mix(in oklab, var(--accent) 48%, transparent),
+      0 6px 16px -7px color-mix(in oklab, var(--accent) 28%, transparent);
+    transform: translateY(-1px);
   }
 }
 #dash .stp[data-next] .stp-btn {
-  background: var(--accent);
+  background: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--accent) 91%, #ffffff) 0%,
+    var(--accent) 54%,
+    color-mix(in oklab, var(--accent) 88%, #0c1712) 100%
+  );
   color: var(--on-accent);
-  box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--accent) 70%, transparent);
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 7px 16px -8px color-mix(in oklab, var(--accent) 70%, transparent);
 }
 @media (hover: hover) {
   #dash .stp[data-next] .stp-btn:hover {
-    background: color-mix(in oklab, var(--accent) 90%, var(--ink));
+    background: linear-gradient(
+      155deg,
+      color-mix(in oklab, var(--accent) 94%, #ffffff) 0%,
+      color-mix(in oklab, var(--accent) 94%, var(--ink)) 54%,
+      color-mix(in oklab, var(--accent) 85%, #0c1712) 100%
+    );
     color: var(--on-accent);
-    box-shadow: 0 10px 22px -10px color-mix(in oklab, var(--accent) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 10px 22px -8px color-mix(in oklab, var(--accent) 80%, transparent);
+    transform: translateY(-1px);
   }
 }
 #dash .stp-btn:active { transform: scale(0.96); }
-#dash .stp-btn--acct { color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold-border); background: var(--gold-soft); }
+#dash .stp-btn--acct {
+  color: var(--gold);
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklab, var(--surface) 58%, var(--gold-soft)) 0%,
+    var(--gold-soft) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.08)),
+    inset 0 0 0 1px var(--gold-border),
+    0 2px 6px -2px color-mix(in oklab, var(--gold) 18%, transparent);
+}
 
 /* Fil vertical le long des étapes (prolonge l'anneau du chapitre). */
 #dash .steps { position: relative; }
@@ -759,29 +929,32 @@ body[data-v="learn"] {
   100% { transform: scale(1); }
 }
 @keyframes d-pill-morph {
-  0% { clip-path: inset(0 30% round 99px); opacity: 0; }
-  100% { clip-path: inset(0 0 round 99px); opacity: 1; }
+  0% { clip-path: inset(0 30% round 14px 5px 14px 5px); opacity: 0; }
+  100% { clip-path: inset(0 0 round 14px 5px 14px 5px); opacity: 1; }
 }
 
-/* ── Signature Sauge Andalouse & chorégraphie de défilement sur l'accueil ─── */
+/* ── Ornement d'accueil seul : tracé géométrique pur sans couleur (trait seul, calme & cohérent) ─ */
 #dash > .hero-header::after {
   content: "";
   display: block;
-  width: 116px;
-  height: 16px;
+  width: min(216px, 68%);
+  height: 18px;
   margin: 18px auto -20px;
-  opacity: 0.72;
   pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' fill='none'%3E%3Cpath d='M4 8h40M76 8h40' stroke='%238A6A3A' stroke-opacity='.38' stroke-width='1' stroke-linecap='round'/%3E%3Crect x='55.2' y='3.2' width='9.6' height='9.6' rx='1' stroke='%232F5D4A' stroke-opacity='.65' stroke-width='1.15'/%3E%3Crect x='55.2' y='3.2' width='9.6' height='9.6' rx='1' transform='rotate(45 60 8)' stroke='%238A6A3A' stroke-opacity='.65' stroke-width='1.05'/%3E%3Ccircle cx='60' cy='8' r='1.6' fill='%232F5D4A' fill-opacity='.75'/%3E%3C/svg%3E")
+  background-color: color-mix(in oklab, var(--ink) 23%, var(--line));
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 18' fill='none' shape-rendering='geometricPrecision'%3E%3Cg stroke='%23000' stroke-width='.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9H92M124 9H204' opacity='.58'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6' transform='rotate(45 108 9)'/%3E%3C/g%3E%3C/svg%3E")
+    no-repeat center / contain;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 18' fill='none' shape-rendering='geometricPrecision'%3E%3Cg stroke='%23000' stroke-width='.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9H92M124 9H204' opacity='.58'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6' transform='rotate(45 108 9)'/%3E%3C/g%3E%3C/svg%3E")
     no-repeat center / contain;
 }
 #dash .ch.open {
   background: linear-gradient(165deg, var(--surface) 0%, var(--sable) 100%);
   box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--surface) 92%, transparent),
-    inset 0 0 0 1px color-mix(in oklab, var(--accent-border) 52%, var(--fil)),
-    0 18px 38px -28px color-mix(in oklab, var(--accent) 32%, transparent);
+    inset 0 1px 0 color-mix(in oklab, var(--surface) 94%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--accent-border) 50%, var(--fil)),
+    0 20px 42px -28px color-mix(in oklab, var(--accent) 32%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -841,7 +1014,7 @@ body[data-v="learn"] {
   gap: 7px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 99px;
+  border-radius: 14px 5px 14px 5px;
   background: transparent;
   color: var(--muted);
   font: 500 max(11.5px, 15px * var(--dk, 1))/1.3 var(--sans);
@@ -852,13 +1025,14 @@ body[data-v="learn"] {
 @media (hover: hover) { :is(.ef-btn, .cc-fbtn, .cc-school-tab):hover { color: var(--ink); } }
 :is(.ef-btn, .cc-fbtn)[aria-pressed="true"],
 .cc-school-tab[aria-selected="true"] { background: var(--beige); color: var(--brun); }
-/* L'école choisie (ENSA, ENSAM…) est la décision principale : bleu plein. */
+/* L'école choisie (ENSA, ENSAM…) est la décision principale : glaçure d'émail pleine. */
 .cc-school-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 :is(.ef-morph-pill, .cc-morph-pill, .cc-school-pill) {
   position: absolute;
   z-index: 0;
-  border-radius: 99px;
+  border-radius: 14px 5px 14px 5px;
   background: var(--beige);
+  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.06));
   pointer-events: none;
 }
 .cc-school-pill { background: var(--accent); }
@@ -887,7 +1061,7 @@ body[data-v="learn"] {
   gap: 7px;
   padding: 7px 17px;
   border: 0;
-  border-radius: 99px;
+  border-radius: 14px 5px 14px 5px;
   background: var(--sable);
   box-shadow: inset 0 0 0 1px var(--fil);
   color: var(--ink);
@@ -1011,9 +1185,10 @@ body[data-v="learn"] {
   align-items: center;
   gap: 8px;
   padding: 7px 17px;
-  border-radius: 99px;
+  border-radius: 14px 5px 14px 5px;
   background: var(--beige);
   color: var(--brun);
+  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.05));
   font: 500 max(11.5px, 14.5px * var(--dk, 1))/1.4 var(--sans);
   text-decoration: none;
   transition: box-shadow 0.2s;
@@ -1029,9 +1204,10 @@ body[data-v="learn"] {
 .yr-chip {
   display: inline-block;
   padding: 7px 17px;
-  border-radius: 99px;
+  border-radius: 14px 5px 14px 5px;
   background: var(--beige);
   color: var(--brun);
+  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.05));
   font: 400 max(11.5px, 17px * var(--dk, 1))/1.3 var(--cm);
   text-decoration: none;
   transition: box-shadow 0.2s;
@@ -1058,8 +1234,20 @@ body[data-v="learn"] {
 
 /* ── Accordéons (années, thèmes, niveaux de simulation) ──────────────────── */
 .acc-list { margin: 0; padding: 0; list-style: none; }
-.acc { border-radius: 18px; transition: background-color 0.3s, margin 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.acc.open { margin: 8px 0; background: var(--sable); }
+.acc {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  transition: background-color 0.3s, box-shadow 0.3s, margin 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.acc.open {
+  margin: 10px 0;
+  background: linear-gradient(165deg, var(--surface) 0%, var(--sable) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--surface) 94%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--accent-border) 48%, var(--fil)),
+    0 18px 38px -28px color-mix(in oklab, var(--accent) 30%, transparent);
+}
 .acc-hd {
   display: flex;
   align-items: center;
@@ -1068,7 +1256,7 @@ body[data-v="learn"] {
   min-height: 62px;
   padding: 10px 18px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   background: none;
   color: inherit;
   text-align: start;
@@ -1220,17 +1408,17 @@ body[data-v="learn"] {
     margin-top: 26px;
     padding: 4px;
     gap: 2px;
-    border-radius: 16px;
+    border-radius: 16px 6px 16px 6px;
   }
   #dash .tabs > button {
     flex: 1 0 auto;
     justify-content: center;
     min-height: 36px;
     padding: 7px 12px;
-    border-radius: 12px;
+    border-radius: 12px 4px 12px 4px;
     font-size: 12.5px;
   }
-  #dash .tabs > .morph-pill { border-radius: 12px; }
+  #dash .tabs > .morph-pill { border-radius: 12px 4px 12px 4px; }
   #dash .tabs .tab-lock-ico { display: none; }
   #dash-panel { padding-top: 34px; }
   #dash-panel:has(> .flt-dock),
@@ -1259,7 +1447,7 @@ body[data-v="learn"] {
   #dash .si svg { width: 19px !important; height: 19px !important; }
   #dash .tx b { font-size: 13.5px; line-height: 1.28; }
   #dash .tx small { font-size: 11.5px; line-height: 1.32; }
-  #dash .stp-btn { min-width: 82px; min-height: 34px; padding: 6px 14px; font-size: 12.5px; border-radius: 99px; }
+  #dash .stp-btn { min-width: 86px; min-height: 34px; padding: 6px 14px; font-size: 12.5px; border-radius: 13px 4px 13px 4px; }
   #dash .stp-lock-tag { font-size: 11px; }
   .flt-dock { margin: 12px 0 12px; gap: 10px; }
   :is(.ef-btn, .cc-fbtn, .cc-school-tab) { min-height: 36px; padding: 7px 12px; font-size: 12.5px; }

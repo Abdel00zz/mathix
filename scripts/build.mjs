@@ -7,6 +7,7 @@
  *   node scripts/build.mjs          # reconstruit assets/min/*
  *   node scripts/build.mjs --dist   # reconstruit assets/min/* + assemble dist/
  */
+import { checkShell } from './lib/shell.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +15,12 @@ import esbuild from 'esbuild';
 import { buildOfflinePacks } from './offline-packs.mjs';
 
 const withDist = process.argv.includes('--dist');
+
+// La synchronisation dépend du moteur Rust. Refuser une distribution incomplète.
+if (withDist) {
+  const { run } = await import('../api/_json-engine.js');
+  if (run({ op: 'info' }).engine !== 'json') throw Error('Moteur JSON Rust incompatible');
+}
 
 const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'express', 'exercise', 'quiz', 'studio', 'perf'];
 const cssSrc = CSS_ORDER.map((f) => fs.readFileSync(`assets/css/${f}.css`, 'utf8')).join('\n');
@@ -84,7 +91,7 @@ for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min
 
 /* ── Packs hors ligne par classe + version du Service Worker ─────────────── */
 const packs = buildOfflinePacks();
-const packBytes = Object.values(packs.classes).reduce((n, p) => n + p.bytes, 0);
+const packBytes = Object.values(packs.classes).reduce((n, p) => n + p.totalBytes, 0);
 console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).length} packs · ${(packBytes / 1048576).toFixed(1)} Mo de contenu)`);
 
 // La version du SW est l'empreinte de la coque : elle ne change que si un fichier de la coque change,
@@ -224,7 +231,7 @@ if (withDist) {
   // on ne les duplique pas sous /public/fiches/).
   copyDir('public', path.join(DIST, 'public'), (src) => {
     const relPath = src.split(path.sep).join('/');
-    return relPath === 'public/fiches' || relPath === 'public/sitemap.xml';
+    return relPath === 'public/assets/aistudio' || relPath === 'public/fiches' || relPath === 'public/sitemap.xml';
   });
 
   // Fiches HTML statiques SEO & sitemap exposés à la racine (/fiches/... & /sitemap.xml)
@@ -235,6 +242,7 @@ if (withDist) {
     copyFile('public/sitemap.xml', path.join(DIST, 'sitemap.xml'));
   }
 
+  checkShell(DIST, fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8'));
   // Statistiques rapides de dist/
   let files = 0;
   let bytes = 0;

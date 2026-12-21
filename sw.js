@@ -1,5 +1,5 @@
 // Mathix Service Worker — App Shell hors ligne, packs par classe et rappels natifs.
-const SW_VERSION = 'c8255ed178';
+const SW_VERSION = 'addd80a433';
 const SHELL_CACHE = 'mathix-shell-v5';
 const ASSET_CACHE = 'mathix-assets-v5';
 const PACK_CACHE = 'mathix-packs-v2';
@@ -7,18 +7,18 @@ const NUDGE_CACHE = 'mx-nudge-v1';
 const META_KEY = '/__mx_pack_meta__';
 
 const VERSIONED_SHELL_ASSETS = /* @versioned-assets */ [
-  "engines/mathix_app.wasm?v=fb6c37028c",
-  "assets/min/host.min.js?v=30d22fc599",
-  "assets/min/app.min.css?v=4ba5e3d78b"
+  "engines/mathix_app.wasm?v=50f4c0a8bd",
+  "assets/min/host.min.js?v=5b2b4f2093",
+  "assets/min/app.min.css?v=053692eedb"
 ] /* @end-versioned-assets */;
 
 const SHELL_URLS = /* @build-assets */ [
   "/",
   "/assets/fonts/caveat-700.woff2",
-  "/assets/min/app.min.css?v=4ba5e3d78b",
+  "/assets/min/app.min.css?v=053692eedb",
   "/assets/min/fleck-worklet.js?v=c97d7e2f3c",
-  "/assets/min/host.min.js?v=30d22fc599",
-  "/engines/mathix_app.wasm?v=fb6c37028c",
+  "/assets/min/host.min.js?v=5b2b4f2093",
+  "/engines/mathix_app.wasm?v=50f4c0a8bd",
   "/index.html",
   "/manifest.webmanifest?v=20261219b",
   "/public/apple-touch-icon.png",
@@ -413,18 +413,68 @@ function localDateKey(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
-function isInNudgeWindow(winName, d = new Date()) {
-  const mins = d.getHours() * 60 + d.getMinutes();
-  if (winName === 'matin') return mins >= 390 && mins <= 540;      // 06:30 – 09:00
-  if (winName === 'soir') return mins >= 1140 && mins <= 1320;     // 19:00 – 22:00
-  return mins >= 960 && mins <= 1230;                              // apres : 16:00 – 20:30
+const HOUR = 3600 * 1000;
+const NUDGE_WINDOWS = {
+  apres: [16 * 60, 20 * 60 + 30],
+  soir: [19 * 60, 22 * 60],
+  matin: [6 * 60 + 30, 9 * 60],
+};
+const NUDGE_BASE_GAP_H = 20;
+const NUDGE_MAX_GAP_H = 7 * 24;
+const NUDGE_MAX_IGNORED = 5;
+const NUDGE_PLAN_TTL = 30 * 24 * HOUR;
+
+/** Choix pur (testé dans tests/sw_nudge.test.mjs) : le rappel à montrer maintenant, ou null. */
+function pickNudge(plan, state, now, minutes) {
+  if (!plan || !plan.enabled || !Array.isArray(plan.candidates) || !plan.candidates.length) return null;
+  if (now - (plan.generatedAt || 0) > NUDGE_PLAN_TTL) return null;
+  const win = NUDGE_WINDOWS[plan.window] || NUDGE_WINDOWS.apres;
+  if (minutes < win[0] || minutes > win[1]) return null;
+  const st = state || {};
+  if ((st.snoozeUntil || 0) > now) return null;
+  const engagedAt = Math.max(plan.visitAt || 0, plan.lastStudyAt || 0, st.clickedAt || 0);
+  if (now - engagedAt < 12 * HOUR) return null;
+  const lastShown = st.lastShownAt || 0;
+  const ignored = engagedAt > lastShown ? 0 : st.ignored || 0;
+  if (ignored >= NUDGE_MAX_IGNORED) return null;
+  const gapH = Math.min(NUDGE_BASE_GAP_H * 2 ** ignored, NUDGE_MAX_GAP_H);
+  if (lastShown && now - lastShown < gapH * HOUR) return null;
+  const shown = st.shown || {};
+  const ripe = plan.candidates.filter(
+    (c) => c && c.id && c.title && (c.notBefore || 0) <= now && now - (shown[c.id] || 0) >= (c.cooldownH || 48) * HOUR
+  );
+  if (!ripe.length) return null;
+  // Varier : on évite de répéter le dernier rappel montré si un autre est mûr.
+  const fresh = ripe.filter((c) => c.id !== st.lastId);
+  const pool = fresh.length ? fresh : ripe;
+  pool.sort((a, b) => (b.priority || 0) - (a.priority || 0) || (a.notBefore || 0) - (b.notBefore || 0));
+  return { cand: pool[0], ignored };
 }
 
-async function checkAndDispatchNudge({ force = false } = {}) {
+const scoped = (path) => new URL(path, self.registration.scope).href;
+const sentPath = '__mx/nudge-sent.json';
+
+async function readNudgeState(cache) {
+  const res = await cache.match(scoped(sentPath)) || await cache.match(scoped('__mx/nudge-state.json'));
+  const state = res ? await res.json() : {};
+  return { ...state, shown: state.shown || state.byKind || {}, lastShownAt: state.lastShownAt || state.lastAt || 0 };
+}
+
+function saveNudgeState(cache, state) {
+  return cache.put(scoped(sentPath), Response.json(state));
+}
+
+let pendingNudge;
+function checkAndDispatchNudge(options) {
+  pendingNudge ??= dispatchNudge(options).finally(() => { pendingNudge = null; });
+  return pendingNudge;
+}
+
+async function dispatchNudge({ force = false } = {}) {
   try {
     const cache = await caches.open(NUDGE_CACHE);
     const planKey = new URL('__mx/nudge-plan.json', self.registration.scope).href;
-    const sentKey = new URL('__mx/nudge-sent.json', self.registration.scope).href;
+
 
     const planResp = await cache.match(planKey);
     if (!planResp) return { sent: false, reason: 'no-plan' };
@@ -435,10 +485,6 @@ async function checkAndDispatchNudge({ force = false } = {}) {
 
     const nowDate = new Date();
     const now = nowDate.getTime();
-    if (!force && !isInNudgeWindow(rec.window || 'apres', nowDate)) {
-      return { sent: false, reason: 'outside-window' };
-    }
-
     // Ne dérange jamais un élève déjà actif sur Mathix au premier plan.
     if (!force) {
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -447,35 +493,16 @@ async function checkAndDispatchNudge({ force = false } = {}) {
       }
     }
 
-    let sentLog = { lastDay: '', lastAt: 0, byKind: {} };
-    try {
-      const sResp = await cache.match(sentKey);
-      if (sResp) sentLog = { ...sentLog, ...(await sResp.json()) };
-    } catch {}
-
+    const state = await readNudgeState(cache);
     const today = localDateKey(nowDate);
-    if (!force && sentLog.lastDay === today) {
-      return { sent: false, reason: 'already-sent-today' };
-    }
-
-    // Sélectionne le premier candidat éligible (respect de notBefore & cooldownH).
-    const candidate = rec.candidates.find((c) => {
-      if (!c || !c.title) return false;
-      const nb = Number(c.notBefore || 0);
-      const nbMs = nb > 0 && nb < 1e12 ? nb * 1000 : nb;
-      if (!force && nbMs > now) return false;
-      const kindKey = String(c.id || c.kind || c.title);
-      const cooldownMs = Math.max(0, Number(c.cooldownH || 0)) * 3600 * 1000;
-      const lastKindAt = Number(sentLog.byKind?.[kindKey] || 0);
-      if (!force && cooldownMs > 0 && lastKindAt > 0 && now - lastKindAt < cooldownMs) {
-        return false;
-      }
-      return true;
-    });
-
+    if (!force && state.lastDay === today) return { sent: false, reason: 'already-sent-today' };
+    const pick = force
+      ? { cand: rec.candidates.find(c => c?.title), ignored: state.ignored || 0 }
+      : pickNudge(rec, state, now, nowDate.getHours() * 60 + nowDate.getMinutes());
+    const candidate = pick?.cand;
     if (!candidate) return { sent: false, reason: 'no-eligible-candidate' };
-
     const kindKey = String(candidate.id || candidate.kind || 'mathix-nudge');
+    const ar = rec.lang === 'ar';
     const cleanTitle = String(candidate.title || 'Mathix').slice(0, 120);
     const cleanBody = String(candidate.body || '').slice(0, 240);
     const cleanUrl = String(candidate.url || './');
@@ -488,16 +515,15 @@ async function checkAndDispatchNudge({ force = false } = {}) {
       silent: false,
       tag: `mx-nudge-${kindKey}`,
       renotify: false,
-      data: { url: cleanUrl, kind: kindKey },
+      data: { url: cleanUrl, nudgeId: kindKey },
+      actions: [{ action: 'later', title: ar ? 'لاحقًا' : 'Plus tard' }],
     });
 
-    sentLog.lastDay = today;
-    sentLog.lastAt = now;
-    sentLog.byKind = { ...(sentLog.byKind || {}), [kindKey]: now };
-    await cache.put(
-      sentKey,
-      new Response(JSON.stringify(sentLog), { headers: { 'Content-Type': 'application/json' } }),
-    );
+    const shown = { ...state.shown, [kindKey]: now };
+    for (const k of Object.keys(shown)) if (now - shown[k] > NUDGE_PLAN_TTL) delete shown[k];
+    await saveNudgeState(cache, {
+      ...state, shown, lastId: kindKey, lastDay: today, lastShownAt: now, ignored: pick.ignored + 1,
+    });
     return { sent: true, kind: kindKey };
   } catch (err) {
     return { sent: false, reason: String(err?.message || 'error') };
@@ -505,6 +531,19 @@ async function checkAndDispatchNudge({ force = false } = {}) {
 }
 
 /* ── Événements SW : messages, sync périodique, push, clic notification ─── */
+
+let preparedPage = null;
+async function prepareUpdate() {
+  preparedPage = null;
+  const cache = await caches.open(SHELL_CACHE);
+  const page = await cache.match(scoped('index.html'));
+  if (!page || !VERSIONED_SHELL_ASSETS.length) return false;
+  const html = await page.clone().text();
+  const hits = await Promise.all(VERSIONED_SHELL_ASSETS.map(a => html.includes(a) && cache.match(scoped(a))));
+  if (!hits.every(Boolean)) return false;
+  preparedPage = { page, until: Date.now() + 8000 };
+  return true;
+}
 
 self.addEventListener('message', (event) => {
   const data = event.data || {};
@@ -516,10 +555,8 @@ self.addEventListener('message', (event) => {
     port?.postMessage({ version: SW_VERSION, assets: VERSIONED_SHELL_ASSETS });
   } else if (data.type === 'UPDATE_PREPARE') {
     event.waitUntil(
-      caches.open(SHELL_CACHE)
-        .then((cache) => Promise.all(VERSIONED_SHELL_ASSETS.map((a) => cache.match(`/${a}`))))
-        .then((hits) => {
-          const ready = hits.every(Boolean);
+      prepareUpdate()
+        .then((ready) => {
           port?.postMessage({ version: SW_VERSION, ready, assets: VERSIONED_SHELL_ASSETS });
         })
         .catch(() => port?.postMessage({ version: SW_VERSION, ready: false, assets: VERSIONED_SHELL_ASSETS })),
@@ -581,6 +618,15 @@ self.addEventListener('notificationclick', (event) => {
   const targetUrl = new URL(rawUrl, self.registration.scope).href;
 
   event.waitUntil((async () => {
+    if (event.notification.data?.nudgeId) {
+      const cache = await caches.open(NUDGE_CACHE);
+      const state = await readNudgeState(cache);
+      if (event.action === 'later') {
+        await saveNudgeState(cache, { ...state, snoozeUntil: Date.now() + 18 * HOUR, ignored: Math.max(0, (state.ignored || 1) - 1) });
+        return;
+      }
+      await saveNudgeState(cache, { ...state, clickedAt: Date.now(), ignored: 0 });
+    }
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const existing = clients.find((c) => c.url && new URL(c.url).origin === self.location.origin);
     if (existing) {
@@ -628,6 +674,13 @@ self.addEventListener('fetch', (event) => {
 
   // Navigation HTML : réseau d'abord avec repli instantané sur la coque hors ligne.
   if (req.mode === 'navigate') {
+    if (url.pathname !== '/' && url.pathname !== '/index.html') return;
+    const prepared = preparedPage;
+    preparedPage = null;
+    if (prepared && Date.now() < prepared.until) {
+      event.respondWith(prepared.page);
+      return;
+    }
     event.respondWith(
       fetch(req)
         .then((resp) => {

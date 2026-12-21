@@ -11,7 +11,20 @@ export function createOpId(now = Date.now(), rand = Math.random()) {
 }
 
 export function isValidOpId(raw) {
-  return typeof raw === 'string' && /^op_[a-z0-9]{4,24}(?:_[a-z0-9]{4,12})?$/.test(raw);
+  return typeof raw === 'string' && /^op_[a-z0-9_]{4,40}$/.test(raw);
+}
+
+// Une réponse perdue peut suivre une écriture réussie. Conserver aussi le
+// curseur envoyé, même si une lecture intermédiaire a avancé la révision.
+export function prepareSyncBatch(ownerId, namespaces, events, sincePub, previous) {
+  const same = previous && previous.ownerId === ownerId && isValidOpId(previous.opId)
+    && JSON.stringify(previous.namespaces) === JSON.stringify(namespaces)
+    && JSON.stringify(previous.events) === JSON.stringify(events);
+  return {
+    ownerId, namespaces, events,
+    opId: same ? previous.opId : createOpId(),
+    sincePub: same ? (previous.sincePub ?? sincePub) : sincePub,
+  };
 }
 
 /**

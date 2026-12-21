@@ -14,7 +14,6 @@
   --bleu-p:#ECF3EE;
   --rouge:#C23030;
   --vert:#1F7551;
-  --indigo:var(--bleu);
   /* Palette Sauge Andalouse (zellige cyprès, céladon, chaux & laiton ciselé) */
   --sauge:#5C8570;
   --sauge-f:#264538;
@@ -26,7 +25,7 @@
   --laiton-p:#F5EFE3;
   --laiton-l:#E3D6BC;
   --chaux:#FDFCF9;
-  --khatam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='5.2' y='5.2' width='13.6' height='13.6' rx='1.4' stroke='%235C8570' stroke-width='1.35'/%3E%3Crect x='5.2' y='5.2' width='13.6' height='13.6' rx='1.4' transform='rotate(45 12 12)' stroke='%238A6A3A' stroke-width='1.2' opacity='.78'/%3E%3Ccircle cx='12' cy='12' r='2.1' fill='%232F5D4A'/%3E%3C/svg%3E");
+  --xp-zellige-tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23000' stroke-width='.85'%3E%3Cpolygon points='32,10 37.5,21.5 47.6,16.4 42.5,26.5 54,32 42.5,37.5 47.6,47.6 37.5,42.5 32,54 26.5,42.5 16.4,47.6 21.5,37.5 10,32 21.5,26.5 16.4,16.4 26.5,21.5'/%3E%3Crect x='23.5' y='23.5' width='17' height='17' rx='1'/%3E%3Crect x='23.5' y='23.5' width='17' height='17' rx='1' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='2.2'/%3E%3Cpath d='M0,10 L10,0 M54,0 L64,10 M0,54 L10,64 M54,64 L64,54 M32,0 V10 M32,54 V64 M0,32 H10 M54,32 H64'/%3E%3Cpath d='M10,0 L16.4,16.4 M54,0 L47.6,16.4 M10,64 L16.4,47.6 M54,64 L47.6,47.6 M0,10 L16.4,16.4 M64,10 L47.6,16.4 M0,54 L16.4,47.6 M64,54 L47.6,47.6' opacity='.65'/%3E%3C/g%3E%3C/svg%3E");
   --titraille:'Marcellus','Newsreader',Georgia,serif;
   --lire:'Newsreader',Georgia,serif;
   --ui:'Plus Jakarta Sans',system-ui,sans-serif;
@@ -47,6 +46,29 @@
   color:var(--noir);
   font:400 20px/1.7 var(--lire);
   -webkit-font-smoothing:antialiased;
+}
+/* Pavage Zellige « Khatam & Salib » sur les marges latérales de la fiche (cohérent avec #dash) */
+#xp::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(155deg,rgba(47,93,74,.19) 0%,rgba(138,106,58,.15) 52%,rgba(92,133,112,.17) 100%);
+  -webkit-mask-image:
+    var(--zellige-mask,var(--xp-zellige-tile)),
+    linear-gradient(90deg,#000 calc(50% - 540px),rgba(0,0,0,.09) calc(50% - 355px),rgba(0,0,0,.03) 50%,rgba(0,0,0,.09) calc(50% + 355px),#000 calc(50% + 540px));
+  -webkit-mask-size:64px 64px,100% 100%;
+  -webkit-mask-position:50% 0,0 0;
+  -webkit-mask-repeat:repeat,no-repeat;
+  -webkit-mask-composite:source-in;
+  mask-image:
+    var(--zellige-mask,var(--xp-zellige-tile)),
+    linear-gradient(90deg,#000 calc(50% - 540px),rgba(0,0,0,.09) calc(50% - 355px),rgba(0,0,0,.03) 50%,rgba(0,0,0,.09) calc(50% + 355px),#000 calc(50% + 540px));
+  mask-size:64px 64px,100% 100%;
+  mask-position:50% 0,0 0;
+  mask-repeat:repeat,no-repeat;
+  mask-composite:intersect;
 }
 #xp,#xp *,#xp *::before,#xp *::after{box-sizing:border-box}
 #xp [hidden]{display:none!important}
@@ -111,14 +133,14 @@
 #xp .ic.pts{stroke-width:2.6}
 
 /* ── Conteneur de section & zoom ────────────────────────────────────────── */
-#xp .chap{max-width:calc(var(--col) + 80px);margin:0 auto;padding:0 40px 128px;display:none}
+#xp .chap{position:relative;z-index:1;max-width:calc(var(--col) + 80px);margin:0 auto;padding:0 40px 128px;display:none}
 #xp .chap.vue{display:block}
 #xp>.chap{zoom:var(--xp-z,1)}
 #xp>.chap .fig-box{zoom:calc(1 / var(--xp-z,1))}
 #xp.sans-ar .ar{display:none!important}
 
 /* ── Accueil de la fiche ────────────────────────────────────────────────── */
-#xp .une{padding:76px 0 36px;text-align:center}
+#xp .une{position:relative;padding:76px 0 36px;text-align:center}
 #xp .une h1{font:400 clamp(38px,5.8vw,60px)/1.08 var(--titraille);letter-spacing:-.02em;color:var(--noir);text-wrap:balance}
 #xp .une .sous{margin-top:14px;font:500 13.5px/1.4 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--sauge-t)}
 #xp .une .badge{margin-top:16px;font-size:18px!important}
@@ -131,15 +153,16 @@
 #xp .savant.seul{grid-template-columns:1fr;justify-items:center}
 #xp .savant.seul .gauss{grid-column:1}
 #xp .gauss{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0;text-align:center}
-#xp .cliche{position:relative;display:block;width:210px;aspect-ratio:4/5;border-radius:105px 105px 16px 16px;overflow:hidden;background:#F4F0E6;box-shadow:0 20px 44px -26px rgba(20,22,40,.42),0 0 0 1px rgba(20,22,28,.07)}
-#xp .cliche::after{content:"";position:absolute;inset:8px;border-radius:97px 97px 10px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);pointer-events:none}
+/* Arc mihrab andalou à double filet de laiton et sauge */
+#xp .cliche{position:relative;display:block;width:210px;aspect-ratio:4/5;border-radius:105px 105px 16px 16px;overflow:hidden;background:#F4F0E6;box-shadow:0 22px 46px -26px rgba(23,38,30,.44),0 0 0 1px rgba(138,106,58,.26),0 0 0 5px rgba(245,239,227,.72),0 0 0 6px rgba(92,133,112,.22)}
+#xp .cliche::after{content:"";position:absolute;inset:7px;border-radius:98px 98px 10px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.58),0 0 0 1px rgba(47,93,74,.18);pointer-events:none}
 #xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transition:transform .35s var(--ease)}
 #xp button.gauss:hover .cliche img,#xp button.gauss[aria-expanded="true"] .cliche img{transform:scale(1.03)}
 #xp .initiale{display:grid;place-items:center;height:100%;font:400 92px/1 var(--lire);color:#8A7E64}
 #xp .gauss .nom{display:block;font:500 22px/1.25 var(--lire);letter-spacing:-.01em;color:var(--noir)}
 #xp .gauss small{display:block;margin-top:4px;font:500 13px/1.4 var(--ui);letter-spacing:.02em;color:var(--doux);font-variant-numeric:tabular-nums}
-#xp .cite-ind{margin-top:-2px;padding:3px 12px;border-radius:99px;background:var(--bleu-p);color:var(--bleu);font:500 12.5px/1.5 var(--ui);transition:background-color .15s,color .15s}
-#xp button.gauss:hover .cite-ind,#xp .gauss[aria-expanded="true"] .cite-ind{background:var(--bleu);color:#fff}
+#xp .cite-ind{margin-top:-2px;padding:3px 12px;border-radius:10px 3px 10px 3px;background:var(--bleu-p);color:var(--bleu);box-shadow:inset 0 0 0 1px var(--sauge-l);font:500 12.5px/1.5 var(--ui);transition:background-color .15s,color .15s,box-shadow .15s}
+#xp button.gauss:hover .cite-ind,#xp .gauss[aria-expanded="true"] .cite-ind{background:var(--bleu);color:#fff;box-shadow:none}
 #xp .savant+blockquote{margin:32px 258px 0 0;color:var(--doux)}
 #xp blockquote{margin-top:22px;font-style:italic;font-size:21px;line-height:1.52;text-wrap:pretty}
 
@@ -149,18 +172,18 @@
 #xp .plan button{
   width:calc(100% + 24px);margin:0 -12px;min-height:48px;text-align:left;
   display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;
-  padding:10px 12px;border-radius:10px;
-  transition:color .14s,background-color .14s;
+  padding:10px 12px;border-radius:14px 4px 14px 4px;
+  transition:color .16s,background-color .18s,box-shadow .18s;
 }
-#xp .plan button:hover{color:var(--bleu)}
+#xp .plan button:hover{color:var(--bleu);background:rgba(239,245,241,.72);box-shadow:inset 0 0 0 1px rgba(194,212,200,.55)}
 #xp .plan b{font-weight:500;font-size:22px;font-variant-numeric:tabular-nums}
 #xp .plan i{font-style:normal;color:var(--bleu)}
 #xp .plan button>span{line-height:1.4;overflow-wrap:break-word}
 #xp .plan small{font:500 13px/1.4 var(--ui);color:var(--doux);font-variant-numeric:tabular-nums;white-space:nowrap}
-#xp .plan button[aria-current="true"]{color:var(--bleu)}
+#xp .plan button[aria-current="true"]{color:var(--bleu);background:var(--sauge-p);box-shadow:inset 0 0 0 1px var(--sauge-l)}
 #xp .plan button[aria-current="true"] small{color:var(--bleu)}
 
-/* ── Ouverture de section (lettrine hachurée & titre direct ciselé) ─────── */
+/* ── Ouverture de section (lettrine hachurée & titre direct épuré) ──────── */
 #xp .ouverture{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 28px;align-items:start;padding:72px 0 0}
 #xp .lettre{display:flex;align-items:baseline;font:400 146px/.76 var(--titraille);letter-spacing:-.04em;margin-left:-5px;flex:none}
 #xp .lettre b{font-weight:400;padding:.08em .04em .02em .02em;margin:-.08em -.02em -.02em -.02em;color:var(--sauge-f)}
@@ -181,8 +204,8 @@
   letter-spacing:-.012em;color:var(--noir);text-wrap:balance;
 }
 #xp .ouverture h2::after{
-  content:"";display:block;width:76px;height:2px;margin-top:15px;border-radius:2px;
-  background:linear-gradient(90deg,var(--sauge-f),var(--sauge) 52%,var(--laiton) 85%,transparent);
+  content:"";display:block;width:64px;height:1.5px;margin-top:14px;border-radius:2px;
+  background:linear-gradient(90deg,var(--sauge),var(--sauge-l) 70%,transparent);
 }
 #xp .ouverture h2 .katex{font-size:1em}
 #xp .ouverture .badge{display:inline-block;margin-top:14px;font-size:18px!important;padding:2px 13px 3px}
@@ -194,111 +217,187 @@
 #xp .badge{display:inline-block;width:fit-content;padding:2px 11px 3px;border-radius:8px 3px 8px 3px;background:var(--laiton-p);color:#685131!important;box-shadow:inset 0 0 0 1px var(--laiton-l);font:400 17px/1.6 var(--arabe)!important;letter-spacing:0}
 #xp .badge .katex{font-size:.95em;color:inherit}
 
-/* ── Point de départ et objectif ────────────────────────────────────────── */
+/* ── Point de départ et objectif (large scène éditoriale, badge centré soudé & motion fluide) ─ */
 #xp .trajet{
-  --s-fonce:#2F4A3F;--s-fonce-txt:#EEF3EE;--s-fonce-lib:#CFE0D3;
-  --s-clair:#E9F0EA;--s-clair-txt:#1F2D26;--s-clair-lib:#4A6B58;
-  --s-trait:#6F927C;--s-piste:#C6D5CA;
-  display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0;margin:52px 0 0
+  --s-fonce-top:#2F4D41;--s-fonce:#243C32;--s-fonce-txt:#F1F6F2;--s-fonce-lib:#D4E5D9;
+  --s-clair-top:#E7F0E9;--s-clair:#DCE8DF;--s-clair-txt:#1A2821;--s-clair-lib:#395C49;
+  --s-trait:#668B75;--s-comete:#A6C9B3;--s-piste:#C3D4C8;
+  --trajet-w:min(868px,calc(100vw / var(--xp-z,1) - 56px));
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);
+  align-items:stretch;
+  gap:0;
+  width:var(--trajet-w);
+  margin:54px 0 0 calc(50% - var(--trajet-w) / 2);
 }
 #xp .trajet.trajet--empty{display:none!important}
 #xp .trajet.trajet--dep-only,
-#xp .trajet.trajet--obj-only{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:0}
+#xp .trajet.trajet--obj-only{
+  width:100%;margin-left:0;
+  grid-template-columns:minmax(0,1fr);
+}
 #xp .trajet.trajet--dep-only .lien,
 #xp .trajet.trajet--dep-only .borne.but,
 #xp .trajet.trajet--obj-only .lien,
 #xp .trajet.trajet--obj-only .borne.dep{display:none!important}
-#xp .trajet.trajet--obj-only .borne.but h3,
-#xp .trajet.trajet--obj-only .borne.but p{grid-column:1}
-#xp .trajet.trajet--dep-only .borne p,
-#xp .trajet.trajet--obj-only .borne p{text-align:left}
+#xp .trajet.trajet--obj-only .borne.but{grid-column:1}
 
-#xp .borne{display:contents}
-/* Onglets soudés à leur boîte (même fond + congé inversé) */
-#xp .borne.dep{--b-bg:var(--s-fonce);--b-txt:var(--s-fonce-txt);--b-lib:var(--s-fonce-lib);--b-ombre:0 22px 40px -26px rgba(31,52,42,.65)}
-#xp .borne.but{--b-bg:var(--s-clair);--b-txt:var(--s-clair-txt);--b-lib:var(--s-clair-lib);--b-ombre:0 22px 40px -30px rgba(47,74,63,.45)}
-#xp .borne h3{grid-row:1;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:0;position:relative;z-index:1}
-#xp .borne.but h3{grid-column:3}
-#xp .borne .lib,#xp .borne h3 .badge{
-  position:relative;display:inline-flex;align-items:center;height:30px;margin:0;
-  background:var(--b-bg)!important;border-radius:12px 12px 0 0;
+#xp .borne{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
+  transition:transform 420ms var(--spring),filter 280ms ease;
 }
-#xp .borne .lib{padding:0 14px;color:var(--b-lib);font:600 11.5px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase}
-#xp .borne h3 .badge{padding:0 12px 1px;color:var(--b-lib)!important;opacity:.92;font-size:15px!important;line-height:1!important}
-#xp .borne .lib::after,#xp .borne h3 .badge::before{content:"";position:absolute;bottom:0;width:12px;height:12px;pointer-events:none}
-#xp .borne .lib::after{right:-12px;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--b-bg) 12px)}
-#xp .borne h3 .badge::before{left:-12px;background:radial-gradient(circle at 0 0,transparent 11.5px,var(--b-bg) 12px)}
+#xp .borne.dep{
+  grid-column:1;
+  --b-top:var(--s-fonce-top);
+  --b-bg:linear-gradient(180deg,var(--s-fonce-top) 0%,var(--s-fonce) 100%);
+  --b-txt:var(--s-fonce-txt);
+  --b-lib:var(--s-fonce-lib);
+  --b-rim:rgba(255,255,255,.15);
+  --b-div:rgba(212,229,217,.26);
+  --b-ombre:inset 0 -1px 0 rgba(0,0,0,.22),0 22px 44px -24px rgba(23,41,33,.58),0 4px 12px -4px rgba(23,41,33,.2);
+  --b-ombre-h:inset 0 -1px 0 rgba(0,0,0,.24),0 28px 50px -22px rgba(23,41,33,.66),0 8px 18px -6px rgba(23,41,33,.26);
+}
+#xp .borne.but{
+  grid-column:3;
+  --b-top:var(--s-clair-top);
+  --b-bg:linear-gradient(180deg,var(--s-clair-top) 0%,var(--s-clair) 100%);
+  --b-txt:var(--s-clair-txt);
+  --b-lib:var(--s-clair-lib);
+  --b-rim:rgba(255,255,255,.82);
+  --b-div:rgba(57,92,73,.22);
+  --b-ombre:inset 0 -1px 0 rgba(57,92,73,.13),0 22px 44px -26px rgba(38,69,56,.36),0 4px 12px -5px rgba(38,69,56,.11);
+  --b-ombre-h:inset 0 -1px 0 rgba(57,92,73,.2),0 28px 50px -24px rgba(38,69,56,.44),0 8px 18px -7px rgba(38,69,56,.16);
+}
+
+/* Badge supérieur centré et soudé sans couture à la boîte par double congé concave */
+#xp .borne h3{
+  position:relative;z-index:1;flex:none;
+  display:inline-flex;justify-content:center;align-items:center;gap:10px;
+  height:31px;margin:0 auto -.5px;padding:0 18px;
+  border-radius:13px 13px 0 0;
+  background:var(--b-top);
+  box-shadow:inset 0 1px 0 var(--b-rim);
+}
+#xp .borne h3::before,
+#xp .borne h3::after{
+  content:"";position:absolute;bottom:0;width:12px;height:12px;pointer-events:none;
+}
+#xp .borne h3::before{
+  left:-12px;
+  background:radial-gradient(circle at 0 0,transparent 11.5px,var(--b-top) 12px);
+}
+#xp .borne h3::after{
+  right:-12px;
+  background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--b-top) 12px);
+}
+#xp .borne .lib{
+  position:relative;display:inline-flex;align-items:center;gap:7px;
+  padding:0;margin:0;background:none!important;border-radius:0;
+  color:var(--b-lib);font:600 11.5px/1 var(--ui);letter-spacing:.095em;text-transform:uppercase;
+}
+/* Puces d'origine et de cible dans le badge centré, en écho au lien ondulé */
+#xp .borne .lib::before{
+  content:"";flex:none;width:6px;height:6px;border-radius:50%;
+  transition:transform 360ms var(--spring),box-shadow 280ms ease;
+}
+#xp .borne.dep .lib::before{
+  border:1.45px solid var(--b-lib);background:transparent;
+}
+#xp .borne.but .lib::before{
+  background:var(--s-trait);
+  box-shadow:0 0 0 2.5px rgba(102,139,117,.22);
+}
+#xp .borne h3 .badge{
+  position:relative;display:inline-flex;align-items:center;
+  height:auto;margin:0;padding:0 0 1px 10px;
+  border-left:1px solid var(--b-div);border-radius:0;
+  background:none!important;box-shadow:none!important;
+  color:var(--b-lib)!important;opacity:.94;font-size:14.5px!important;line-height:1!important;
+}
+
 #xp .borne p{
-  grid-row:2;margin:0;padding:20px 24px 21px;border-radius:0 18px 18px 18px;
-  background:var(--b-bg);color:var(--b-txt);box-shadow:var(--b-ombre);
-  font-size:18.5px;line-height:1.58;text-align:center;text-wrap:balance;
+  flex:1 1 auto;width:100%;align-content:center;
+  margin:0;padding:26px 30px 27px;
+  border-radius:22px 9px 22px 9px;
+  background:var(--b-bg);
+  color:var(--b-txt);box-shadow:var(--b-ombre);
+  font-size:19px;line-height:1.58;text-align:center;text-wrap:balance;
+  transition:box-shadow 380ms var(--spring);
 }
-#xp:not(.sans-ar) .borne:has(h3 .badge) p{border-top-right-radius:0}
-#xp .borne.but p{grid-column:3}
 #xp .borne.dep p .katex{color:inherit}
-#xp .lien{grid-column:2;grid-row:2;align-self:center;position:relative;z-index:1;height:64px;pointer-events:none;display:grid;place-items:center}
-#xp .lien svg{display:block;width:120px;height:60px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#xp .lien .piste{stroke:var(--s-piste);stroke-width:1.2;stroke-dasharray:.1 4.2}
-#xp .lien .trait{stroke:var(--s-trait);stroke-width:1.6}
-#xp .lien .comete{display:none!important}
-#xp .lien .pointe{stroke:var(--s-trait);stroke-width:1.6}
-#xp .lien circle{transform-box:fill-box;transform-origin:center}
-#xp .lien .port{fill:#fff;stroke:var(--s-fonce);stroke-width:1.4}
-#xp .lien .cible{fill:#fff;stroke:var(--s-trait);stroke-width:1.4}
+
+@media (hover:hover){
+  #xp .borne:hover{transform:translate3d(0,-3px,0)}
+  #xp .borne:hover p{box-shadow:var(--b-ombre-h)}
+  #xp .borne:hover .lib::before{transform:scale(1.25)}
+  #xp .borne.but:hover .lib::before{box-shadow:0 0 0 4px rgba(102,139,117,.3)}
+  #xp .trajet:hover .lien .port,
+  #xp .trajet:hover .lien .cible{transform:scale(1.18)}
+}
+
+/* Connecteur sinusoïdal centré sur l'axe vertical des deux boîtes (décalé de la hauteur du badge 31px) */
+#xp .lien{
+  grid-column:2;align-self:center;margin-top:31px;
+  position:relative;z-index:1;height:64px;pointer-events:none;display:grid;place-items:center;
+}
+#xp .lien svg{display:block;width:88px;height:52px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#xp .lien .piste{stroke:var(--s-piste);stroke-width:1.25;stroke-dasharray:.1 4.2}
+#xp .lien .trait{stroke:var(--s-trait);stroke-width:1.65}
+#xp .lien .comete{
+  stroke:var(--s-comete);stroke-width:2.3;
+  stroke-dasharray:16 120;stroke-dashoffset:18;opacity:0;
+}
+#xp .lien .pointe{stroke:var(--s-trait);stroke-width:1.65}
+#xp .lien circle{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform 360ms var(--spring);
+}
+#xp .lien .port{fill:#fff;stroke:var(--s-fonce-top);stroke-width:1.45}
+#xp .lien .cible{fill:#fff;stroke:var(--s-trait);stroke-width:1.45}
 #xp .lien .coeur{fill:var(--s-trait);stroke:none}
 
-/* ── Idées (questions ciblées socratiques & sceau Khatam), cadres, formules ─ */
+/* ── Idées : questions socratiques unifiées, police élégante & '?' sans boîte ─ */
 #xp .idee{position:relative;margin-top:76px}
 #xp .idee--intro{margin-top:36px}
 #xp .chap>.ouverture+.idee,#xp .chap>.ouverture+.cadre{margin-top:44px}
-/* Frise filigrane andalouse discrète entre deux idées */
+/* Filet calme et épuré entre deux idées (sans icône zellige) */
 #xp .idee:not(.idee--intro)+.idee::before{
-  content:"";display:block;height:1px;margin:0 0 38px;
-  background:linear-gradient(90deg,var(--sauge-l),rgba(227,214,188,.65) 45%,transparent 92%);
-  opacity:.72;
+  content:"";display:block;height:1px;margin:0 0 36px;pointer-events:none;
+  background:linear-gradient(90deg,var(--fil),rgba(228,225,214,.45) 55%,transparent 92%);
 }
-#xp .titre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 20px}
+#xp .titre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px 20px}
 #xp .titre h3{
-  position:relative;display:flex;align-items:flex-start;gap:12px;
-  font:500 clamp(20.5px,2.3vw,24px)/1.38 var(--ui);
-  letter-spacing:-.018em;color:var(--noir);text-wrap:balance;
+  position:relative;display:block;
+  font:500 clamp(23px,2.55vw,26.5px)/1.34 var(--lire);
+  font-optical-sizing:auto;
+  font-variation-settings:"opsz" 32;
+  letter-spacing:-.014em;color:var(--noir);text-wrap:balance;
+  transition:color 220ms ease;
 }
-#xp .titre h3::before{
-  content:"";flex:none;width:18px;height:18px;margin-top:.32em;
-  background:var(--khatam) no-repeat center/contain;
-  transition:transform 520ms cubic-bezier(.34,1.56,.64,1),opacity 220ms ease;
-}
-#xp .idee:hover .titre h3::before{transform:rotate(45deg) scale(1.08)}
-#xp .titre h3 .katex{font-size:.98em;font-weight:400}
+#xp .idee:hover .titre h3{color:var(--sauge-f)}
+#xp .titre h3 .katex{font-size:.98em;font-weight:400;color:inherit}
 #xp .q-corps{min-width:0}
-#xp .q-lead{font-weight:500;color:var(--sauge-t)}
-#xp .q-cible{
-  font-weight:600;color:var(--noir);
-  padding:.02em .18em .06em;margin:0 -.06em;border-radius:6px;
-  background:linear-gradient(100deg,rgba(225,236,229,.78),rgba(239,245,241,.92) 58%,rgba(245,239,227,.68)) no-repeat 0 88%/100% .42em;
-  -webkit-box-decoration-break:clone;box-decoration-break:clone;
-  transition:background-size 360ms var(--spring),color 200ms ease;
+/* Unité typographique complète : « Comment » et la suite de la phrase dans le même style élégant */
+#xp .q-lead,#xp .q-cible{
+  font:inherit;color:inherit;background:none;padding:0;margin:0;border-radius:0;
 }
-#xp .idee:hover .q-cible{background-size:100% .68em}
-/* Point d'interrogation sculpté en médaillon zellige sauge */
+/* Point d'interrogation pur, sans boîte ni cadre */
 #xp .q-pt{
-  display:inline-grid;place-items:center;
-  width:1.36em;height:1.36em;margin-inline-start:.12em;vertical-align:.04em;
-  border-radius:9px 3px 9px 3px;
-  font:600 .86em/1 var(--titraille);color:var(--sauge-f);
-  background:linear-gradient(145deg,#F6FAF7,var(--sauge-pp));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.94),inset 0 0 0 1px var(--sauge-l),0 4px 11px -5px rgba(38,69,56,.28);
-  transition:
-    transform 440ms cubic-bezier(.34,1.56,.64,1),
-    background 240ms ease,
-    color 200ms ease,
-    box-shadow 260ms ease;
+  display:inline;
+  margin-inline-start:.04em;
+  padding:0;border:0;border-radius:0;
+  background:none;box-shadow:none;
+  font:500 1.04em/1 var(--lire);
+  color:var(--sauge);
+  transition:color 220ms ease,transform 280ms var(--spring);
 }
 #xp .idee:hover .q-pt{
-  color:#F7FBF8;
-  background:linear-gradient(145deg,var(--sauge),var(--sauge-f));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px -6px rgba(38,69,56,.46);
-  transform:translateY(-1.5px) rotate(6deg) scale(1.06);
+  color:var(--sauge-f);
+  background:none;box-shadow:none;
+  transform:none;
 }
 #xp .titre .badge,#xp .ouverture .badge{margin-left:auto}
 #xp .titre .badge{margin-top:2px}
@@ -325,7 +424,7 @@
 #xp .lignes{margin-top:26px;display:grid;gap:6px}
 #xp .lignes>div{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center;min-height:50px;padding:8px 0 8px 22px;border-radius:10px;transition:background-color .18s ease}
 #xp .lignes>div:hover{background:rgba(239,245,241,.55)}
-#xp .lignes>div::before{content:"";position:absolute;left:6px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:1px;transform:rotate(45deg);background:var(--sauge)}
+#xp .lignes>div::before{content:"";position:absolute;left:6px;top:50%;width:4.5px;height:4.5px;margin-top:-2.25px;border-radius:50%;background:var(--sauge)}
 #xp .lignes>div>span{
   font-size:20.5px;line-height:1.75;
   padding:6px 4px;margin:-6px -4px;max-width:calc(100% + 8px);
@@ -348,13 +447,16 @@
 #xp .app .enonce ol>li{grid-template-columns:26px minmax(0,1fr);column-gap:12px}
 
 #xp .cadre{
-  position:relative;margin-top:72px;padding:28px 34px 32px;
-  border:1px solid var(--sauge-l);border-radius:18px 6px 18px 6px;
+  position:relative;overflow:hidden;margin-top:72px;padding:28px 34px 32px 36px;
+  border:1px solid var(--sauge-l);border-radius:16px;
   background:linear-gradient(160deg,#FFFFFF 0%,var(--sauge-p) 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px -28px rgba(38,69,56,.35);
 }
-#xp .cadre h3{font:600 21.5px/1.32 var(--ui);letter-spacing:-.014em;color:var(--sauge-f)}
-#xp .cadre .titre h3::before{margin-top:.22em}
+#xp .cadre::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;pointer-events:none;
+  background:var(--sauge);opacity:.78;
+}
+#xp .cadre h3{font:500 23px/1.32 var(--lire);letter-spacing:-.012em;color:var(--sauge-f)}
 #xp .cadre ul{margin-top:18px}
 #xp .cadre>p{margin-top:16px}
 
@@ -628,13 +730,14 @@
 /* ── Applications & correction pas à pas (style original restauré) ──────── */
 #xp .exercices{margin-top:80px}
 #xp .app{
-  position:relative;margin-top:24px;padding:24px 30px 28px;
-  background:#F6F4ED;border-radius:16px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.88),inset 0 0 0 1px var(--fil),0 14px 32px -26px rgba(23,33,28,.22);
+  position:relative;overflow:hidden;margin-top:24px;padding:24px 30px 28px;
+  background:linear-gradient(165deg,#F9F7F1 0%,#F4F1E7 100%);
+  border-radius:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 0 0 1px var(--fil),0 14px 32px -26px rgba(23,33,28,.22);
   font:400 16.5px/1.75 var(--ui);color:var(--noir);
   transition:opacity .25s ease,box-shadow .28s var(--spring),transform .28s var(--spring);
 }
-#xp .app:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px var(--sauge-l),0 20px 38px -26px rgba(38,69,56,.28)}
+#xp .app:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.96),inset 0 0 0 1px var(--sauge-l),0 20px 38px -26px rgba(38,69,56,.28)}
 #xp .app:first-child{margin-top:0}
 #xp .app h4{font:700 27px/1.25 'Caveat',cursive;color:var(--bleu);transition:padding .22s var(--ease)}
 #xp .app.ouverte h4{padding-right:42px}
@@ -860,20 +963,18 @@
   #xp .ouverture{grid-template-columns:1fr;gap:12px;padding-top:40px}
   #xp .lettre{font-size:108px;line-height:.82;margin-left:-4px}
   #xp .ouverture h2{margin-top:0;font-size:27px;line-height:1.2}
-  #xp .ouverture h2::after{width:60px;margin-top:12px}
+  #xp .ouverture h2::after{width:52px;height:1.5px;background-size:auto;margin-top:11px}
 
-  #xp .trajet{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:0;margin-top:32px}
-  #xp .borne h3,#xp .borne p,#xp .lien,#xp .borne.but h3,#xp .borne.but p{grid-column:1;grid-row:auto}
-  #xp .borne h3{margin-bottom:0}
-  #xp .borne p{padding:16px 18px;font-size:17.5px;text-align:left}
-  #xp .lien{align-self:auto;height:36px;margin:4px 0}
-  #xp .lien svg{width:32px;height:32px;transform:rotate(90deg)}
+  #xp .trajet{width:100%;margin:34px 0 0;grid-template-columns:minmax(0,1fr);gap:0}
+  #xp .borne.dep,#xp .borne.but,#xp .lien{grid-column:1}
+  #xp .borne p{padding:20px 20px 22px;font-size:17.5px;text-align:center}
+  #xp .lien{align-self:auto;height:40px;margin:6px 0}
+  #xp .lien svg{width:36px;height:36px;transform:rotate(90deg)}
 
   #xp .idee,#xp .cadre,#xp .exercices{margin-top:56px}
   #xp .idee:not(.idee--intro)+.idee::before{margin-bottom:28px}
   #xp .chap>.ouverture+.idee,#xp .chap>.ouverture+.cadre{margin-top:32px}
-  #xp .titre h3{font-size:19.5px;gap:9px}
-  #xp .titre h3::before{width:15px;height:15px;margin-top:.34em}
+  #xp .titre h3{font-size:20.5px}
   #xp .cadre{padding:22px 20px 24px}
 
   #xp .lot:not(.c):not(.live){flex-direction:column;margin-top:24px}
@@ -949,15 +1050,22 @@
   #xp:not(.xp--apercu):not(.xp-calme) .vue .lettre{animation:xp-lift 460ms var(--spring) both}
   #xp:not(.xp--apercu):not(.xp-calme) .vue .ouverture h2{animation:xp-fade-in 360ms 50ms var(--spring) both}
   #xp:not(.xp--apercu):not(.xp-calme) .vue .ouverture .badge{animation:xp-fade-in 380ms 100ms var(--spring) both}
-  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet .borne.dep p,
-  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet .borne.dep h3{animation:xp-borne-in 440ms 90ms var(--spring) both}
-  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet .borne.but p,
-  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet .borne.but h3{animation:xp-borne-in 480ms 180ms var(--spring) both}
+  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet .borne.dep{animation:xp-borne-dep-in 520ms 80ms var(--spring) both}
+  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet .borne.but{animation:xp-borne-but-in 560ms 210ms var(--spring) both}
+  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet:not(.trajet--dep-only):not(.trajet--obj-only) .lien .port{
+    animation:xp-port-in 420ms 140ms var(--spring) both;
+  }
   #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet:not(.trajet--dep-only):not(.trajet--obj-only) .lien .trait{
-    stroke-dasharray:100;animation:xp-draw 620ms 160ms var(--spring) both;
+    stroke-dasharray:100;animation:xp-draw 680ms 180ms var(--spring) both;
+  }
+  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet:not(.trajet--dep-only):not(.trajet--obj-only) .lien .comete{
+    animation:xp-comet-glide 980ms 240ms cubic-bezier(.22,1,.36,1) both;
+  }
+  #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet:not(.trajet--dep-only):not(.trajet--obj-only):hover .lien .comete{
+    animation:xp-comet-hover 920ms cubic-bezier(.22,1,.36,1);
   }
   #xp:not(.xp--apercu):not(.xp-calme) .vue .trajet:not(.trajet--dep-only):not(.trajet--obj-only) .lien .cible{
-    animation:xp-cible-pulse 680ms 520ms var(--spring) both;
+    animation:xp-cible-pulse 680ms 560ms var(--spring) both;
   }
   #xp .rep.neuf{animation:xp-rep-bloom 320ms cubic-bezier(.34,1.56,.64,1) both}
 
@@ -967,11 +1075,6 @@
       animation:xp-scroll-rise auto linear both;
       animation-timeline:view(block);
       animation-range:entry 0% cover 22%;
-    }
-    #xp:not(.xp--apercu):not(.xp-calme) .chap.vue .idee .q-pt{
-      animation:xp-qpt-bloom auto linear both;
-      animation-timeline:view(block);
-      animation-range:entry 8% cover 26%;
     }
   }
 
@@ -987,12 +1090,15 @@
 }
 @keyframes xp-lift{from{opacity:0;transform:translate3d(0,14px,0) scale(.96)}to{opacity:1;transform:none}}
 @keyframes xp-fade-in{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
-@keyframes xp-borne-in{from{opacity:0;transform:translate3d(0,10px,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes xp-borne-dep-in{from{opacity:0;transform:translate3d(-10px,12px,0) scale(.982)}to{opacity:1;transform:none}}
+@keyframes xp-borne-but-in{from{opacity:0;transform:translate3d(10px,12px,0) scale(.982)}to{opacity:1;transform:none}}
+@keyframes xp-port-in{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes xp-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-@keyframes xp-cible-pulse{0%{transform:scale(.7)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes xp-comet-glide{0%{opacity:0;stroke-dashoffset:18}18%{opacity:.95}82%{opacity:.85}100%{opacity:0;stroke-dashoffset:-106}}
+@keyframes xp-comet-hover{0%{opacity:0;stroke-dashoffset:18}20%{opacity:1}80%{opacity:.9}100%{opacity:0;stroke-dashoffset:-106}}
+@keyframes xp-cible-pulse{0%{transform:scale(.68)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
 @keyframes xp-rep-bloom{0%{opacity:0;transform:translateY(3px) scale(.92)}65%{opacity:1;transform:translateY(-1px) scale(1.03)}100%{opacity:1;transform:none}}
 @keyframes xp-scroll-rise{from{opacity:.18;transform:translate3d(0,18px,0) scale(.988)}to{opacity:1;transform:none}}
-@keyframes xp-qpt-bloom{from{opacity:.3;transform:scale(.78) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes xp-part{to{opacity:0;transform:translate3d(-14px,0,0) scale(.992)}}
 @keyframes xp-arrive{from{opacity:0;transform:translate3d(16px,0,0) scale(.992)}to{opacity:1;transform:none}}
 @keyframes xp-part-r{to{opacity:0;transform:translate3d(14px,0,0) scale(.992)}}
@@ -1004,7 +1110,7 @@
   animation:none!important;transition:none!important;
 }
 @media (forced-colors:active){
-  #xp .blank-input[data-mode="choix"],#xp .xp-mk [data-xps="c"],#xp .choix,#xp .q-pt,#xp .borne p,#xp .borne .lib{border:1px solid ButtonText}
+  #xp .blank-input[data-mode="choix"],#xp .xp-mk [data-xps="c"],#xp .choix,#xp .borne p,#xp .borne h3{border:1px solid ButtonText}
 }
 @media (prefers-reduced-motion:reduce){
   #xp,#xp *,#xp *::before,#xp *::after{animation:none!important;transition:none!important}
@@ -1013,10 +1119,12 @@
 /* ── Impression ─────────────────────────────────────────────────────────── */
 @media print{
   #xp{color-scheme:light!important;background:#fff!important;color:#14161C!important}
+  #xp::before{display:none!important}
   #xp .chap{display:block!important;break-before:page;padding-bottom:0}
   #xp .barre,#xp .suite,#xp .pied,#xp .raz,#xp .hd-halo,#xp .rond,#xp .xp-options,#xp .barre .plus{display:none!important}
   #xp .fig,#xp .app,#xp .tab,#xp .trajet{break-inside:avoid}
-  #xp .borne p,#xp .borne .lib{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #xp .trajet{width:100%!important;margin-left:0!important}
+  #xp .borne p,#xp .borne h3{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #xp .ouverture h2{background:none!important;color:#14161C!important;-webkit-text-fill-color:#14161C!important}
   #xp .idee{margin-top:36px}
 }

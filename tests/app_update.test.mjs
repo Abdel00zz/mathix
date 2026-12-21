@@ -85,3 +85,10 @@ test('update: the service worker swaps from cache only when the new version is c
   assert.equal((await partial.ask('UPDATE_PREPARE')).ready, false);
   assert.equal(await partial.navigate(), 'réseau');
 });
+
+test('update: refuses a stale cached index even with all new assets', async () => {
+  const { assets } = await loadSW([]).ask('UPDATE_STATUS');
+  const sw = loadSW([['https://x.test/index.html', 'ancienne version'], ...assets.map(a => ['https://x.test/' + a, 'ok'])]);
+  assert.equal((await sw.ask('UPDATE_PREPARE')).ready, false);
+  assert.equal(await sw.navigate(), 'réseau');
+});

@@ -70,3 +70,29 @@ test('nudge: respects cooldowns, snooze and varies the message', () => {
   assert.equal(r.cand.id, 'next:b');
   assert.equal(pickNudge(p, { snoozeUntil: NOW + H }, NOW, AT_17H), null);
 });
+
+test('nudge: concurrent checks dispatch once and the next check respects the daily limit', async () => {
+  const records = new Map([['https://example.test/__mx/nudge-plan.json', plan()]]);
+  const notifications = [];
+  const cache = {
+    match: async k => records.has(k) ? Response.json(records.get(k)) : undefined,
+    put: async (k, r) => records.set(k, await r.json()),
+  };
+  const env = {
+    URL, Response, console, caches: { open: async () => cache },
+    Date: class extends Date {
+      constructor() { super(NOW); }
+      getHours() { return 17; }
+      getMinutes() { return 0; }
+    },
+    self: {
+      addEventListener() {},
+      registration: { scope: 'https://example.test/', showNotification: async title => notifications.push(title) },
+      clients: { matchAll: async () => [] },
+    },
+  };
+  vm.runInNewContext(src, env);
+  await Promise.all([env.checkAndDispatchNudge(), env.checkAndDispatchNudge()]);
+  assert.deepEqual(notifications, ['Ta fiche']);
+  assert.equal((await env.checkAndDispatchNudge()).reason, 'already-sent-today');
+});

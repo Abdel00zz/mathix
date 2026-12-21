@@ -12,6 +12,42 @@ use crate::views::exercise::pick_smart_exercise_path;
 use crate::views::admin::audit_classes_local;
 use crate::App;
 
+/// Firebase conserve les noms camelCase. Comme pour /api/sync, le document
+/// existant est la base et les valeurs du poste sont les modifications entrantes.
+pub(crate) fn merge_firestore(req: &Value) -> Value {
+    let device = &req["device"];
+    let stored = &req["stored"];
+    let device_reset = device["resetAt"].as_u64().unwrap_or_default();
+    let stored_reset = stored["resetAt"].as_u64().unwrap_or_default();
+    // À la connexion, un poste sans date de remise à zéro peut avoir des
+    // exercices invité à importer. En transaction, la date distante fait foi.
+    let prefer_stored = stored_reset > device_reset
+        && (device_reset > 0 || req["signIn"] != true);
+    let (base, incoming) = if prefer_stored { (device, stored) } else { (stored, device) };
+    let mut state = json!({});
+    for (field, namespace) in [
+        ("profile", "profile"),
+        ("progressRevision", "progress-revision"),
+        ("progressQuiz", "progress-quiz"),
+        ("progressExercises", "progress-exercises"),
+        ("progressCore", "progress-core"),
+    ] {
+        // Un appareil antérieur à la remise à zéro ne doit pas restaurer ses scores.
+        if field != "profile" && prefer_stored {
+            state[field] = stored[field].as_object().cloned().unwrap_or_default().into();
+            continue;
+        }
+        let mut result = json_engine::exercise::op_merge_progress(&json!({
+            "namespace": namespace, "local": base[field], "remote": incoming[field],
+        }));
+        if !result["merged"].is_object() {
+            return json!({ "ok": false, "error": "Fusion de progression impossible" });
+        }
+        state[field] = result["merged"].take();
+    }
+    json!({ "ok": true, "merged": state })
+}
+
 impl App {
     pub(crate) fn push_shell_sync(&self, effs: &mut Vec<Value>) {
         let dark = self.is_dark();

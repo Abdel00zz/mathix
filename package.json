@@ -11,23 +11,27 @@
     "dev": "node server/server.mjs",
     "dev:rust": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo run --release --manifest-path engines/rust/Cargo.toml --bin mathix-server",
     "start": "node server/server.mjs",
-    "build": "node --check server/server.mjs",
+    "build": "node scripts/build.mjs",
     "build:rust": "node scripts/build-rust.mjs",
     "build:backend": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo build --release --manifest-path engines/rust/Cargo.toml --bin mathix-server",
     "test:backend": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo test --manifest-path engines/rust/Cargo.toml -p mathix_backend",
     "build:fiches": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo run --manifest-path engines/rust/Cargo.toml --release -p mathix_frontend --features prerender --bin prerender_fiches",
     "build:vercel": "node scripts/build.mjs --dist",
     "audit": "node scripts/audit.mjs",
-    "lint": "node --check server/server.mjs && node --check api/auth.js && node --check api/sync.js && node --check api/health.js && node --check api/events.js && node --check api/media.js",
-    "check": "node scripts/audit.mjs && node --test \"tests/**/*.test.mjs\" && node scripts/build.mjs --dist",
-    "test": "node --test \"tests/**/*.test.mjs\"",
+    "lint": "node scripts/lint.mjs",
+    "check": "npm run lint && npm run audit && node scripts/rewards-meta.mjs --check && npm test && npm run build:vercel",
+    "test": "node --test tests/*.test.mjs assets/js/*.test.mjs server/*.test.mjs",
     "test:rust": "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target} cargo test --release --manifest-path engines/rust/Cargo.toml --workspace --features mathix_frontend/admin",
     "build:packs": "node scripts/offline-packs.mjs",
     "check:exercises": "node scripts/check-exercises.mjs",
-    "check:quiz": "node scripts/check-quiz.mjs"
+    "check:quiz": "node scripts/check-quiz.mjs",
+    "bench:sync": "node scripts/bench-sync.mjs",
+    "test:preprod": "npm run build:vercel && node scripts/preprod.mjs",
+    "test:parity": "npm run build:backend && node --test tests/sync*.test.mjs server/server.test.mjs && MATHIX_TEST_RUST=\"${CARGO_TARGET_DIR:-/tmp/mathix-cargo-target}/release/mathix-server\" node --test server/server.test.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.66.1"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",

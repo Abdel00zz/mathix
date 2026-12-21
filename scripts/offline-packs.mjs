@@ -77,7 +77,8 @@ export function buildOfflinePacks(options = {}) {
   const commonFiles = [];
   for (const u of commonCandidates) {
     const meta = inspectFile(u);
-    if (meta) commonFiles.push(meta);
+    if (!meta) throw new Error('Fichier commun obligatoire absent : ' + u);
+    commonFiles.push(meta);
   }
 
   const classes = {};
@@ -116,7 +117,9 @@ export function buildOfflinePacks(options = {}) {
     for (const mUrl of chapterManifests) {
       const mDisk = urlToDiskPath(root, mUrl);
       if (!fs.existsSync(mDisk)) {
-        optionalSet.add(mUrl);
+        if (chapters.some(ch => toPublicUrl(ch.manifestPath || ch.manifest) === mUrl)) {
+          missingRefs.push({ classId, url: mUrl, reason: 'manifest' });
+        } else optionalSet.add(mUrl);
         continue;
       }
       requiredSet.add(mUrl);
@@ -219,6 +222,9 @@ export function buildOfflinePacks(options = {}) {
     12,
   );
 
+  if (!manifestClasses.length || Object.keys(classes).length !== manifestClasses.length || missingRefs.length) {
+    throw new Error('[offline-packs] Packs obligatoires incomplets : ' + missingRefs.map(m => m.url).join(', '));
+  }
   fs.writeFileSync(outFile, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
 
   if (!quiet) {
@@ -227,13 +233,6 @@ export function buildOfflinePacks(options = {}) {
       .join('\n  ');
     console.log(`[offline-packs] Écrit ${path.relative(root, outFile)} (v=${payload.version})\n  ${summary}`);
 
-    if (missingRefs.length) {
-      console.warn(`[offline-packs] ${missingRefs.length} référence(s) déclarée(s) absente(s) sur disque :`);
-      for (const m of missingRefs.slice(0, 20)) {
-        console.warn(`  - [${m.classId}] ${m.url} (${m.reason})`);
-      }
-      if (missingRefs.length > 20) console.warn(`  ... et ${missingRefs.length - 20} autre(s).`);
-    }
   }
 
   return {

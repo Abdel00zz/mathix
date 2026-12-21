@@ -54,7 +54,7 @@ function runCargo(args) {
   execFileSync(cargoBin, args, { cwd: RUST_DIR, env, stdio: 'inherit' });
 }
 
-// 1. Moteurs WASM32 autonomes (utilisés par scripts/audit.mjs)
+// 1. Moteurs WASM32 autonomes (comparaison des moteurs et intégration WASM indépendante du serveur Axum)
 runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'math_engine', '-p', 'json_engine']);
 
 const wasmOut = path.join(TARGET_DIR, 'wasm32-unknown-unknown', 'release');
