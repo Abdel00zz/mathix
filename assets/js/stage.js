@@ -30,23 +30,27 @@ const SCENES = {
     return (t) => {
       const { W, H, col } = S;
       g.clearRect(0, 0, W, H);
-      const N = S.narrow ? 13 : 17;
-      const RED = N - 5;
-      const step = S.narrow ? 8 : 6;
+      // Une crête tous les 50 px environ : un bandeau bas en montre moins, sans les tasser.
+      const N = Math.max(7, Math.min(21, Math.round(H / 50)));
+      // Ondulation proportionnée à la largeur : même silhouette sur toutes les tailles.
+      const freq = 0.045 * Math.min(1, 540 / W);
+      const RED = Math.round(N * 0.74);
+      const step = S.narrow ? 4 : 3;
       for (let r = 0; r < N; r++) {
         const u = r / (N - 1);
-        const yb = H * (0.3 + 0.7 * u);
+        // Les crêtes occupent toute la hauteur de la scène.
+        const yb = H * (0.13 + 0.87 * u);
         const amp = H * (0.1 + 0.17 * u);
         const mu = W * 0.5 + Math.sin(t * 0.35 + r * 0.45) * W * 0.09;
         const sg = W * (0.12 + 0.04 * Math.sin(t * 0.22 + r * 0.7));
         const red = r === RED;
         g.beginPath();
-        for (let x = -10; x <= W + 10; x += step) {
-          const y = yb - amp * Math.exp(-((x - mu) ** 2) / (2 * sg * sg)) * (1 + 0.12 * Math.sin(x * 0.045 + t * 0.9 + r)) + Math.sin(x * 0.013 + r * 2 + t * 0.4) * 3;
-          x === -10 ? g.moveTo(x, y) : g.lineTo(x, y);
+        for (let x = -40; x <= W + 40; x += step) {
+          const y = yb - amp * Math.exp(-((x - mu) ** 2) / (2 * sg * sg)) * (1 + 0.12 * Math.sin(x * freq + t * 0.9 + r)) + Math.sin(x * 0.013 + r * 2 + t * 0.4) * 3;
+          x === -40 ? g.moveTo(x, y) : g.lineTo(x, y);
         }
-        g.lineTo(W + 10, H + 10);
-        g.lineTo(-10, H + 10);
+        g.lineTo(W + 60, H + 40);
+        g.lineTo(-60, H + 40);
         g.fillStyle = col.bg;
         g.fill();
         g.globalAlpha = red ? 1 : 0.16 + 0.46 * u;

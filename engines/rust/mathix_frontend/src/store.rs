@@ -112,7 +112,7 @@ impl Store {
         if let Some(s) = storage.get(KEY_PROFILE).and_then(Value::as_str)
             && let Ok(v) = serde_json::from_str::<Value>(s)
                 && v.is_object() {
-                    migrated = v.get("paletteVer").and_then(Value::as_u64) != Some(2);
+                    migrated = v.get("paletteVer").and_then(Value::as_u64) != Some(2) || v.get("frPalette").is_some();
                     self.profile = merge_profile_defaults(v);
                 }
         if let Some(s) = storage.get(KEY_REVISION).and_then(Value::as_str)
@@ -1780,6 +1780,15 @@ fn merge_profile_defaults(mut v: Value) -> Value {
             let pal = m.get("palette").and_then(Value::as_str).unwrap_or("quizlet");
             if pal.is_empty() || pal == "botanique" {
                 m.insert("palette".into(), json!("quizlet"));
+            }
+        }
+        // Ancienne règle : l'arabe imposait « mineral » et rangeait le choix de l'élève
+        // dans frPalette. On le lui rend, une seule fois.
+        if let Some(old) = m.remove("frPalette") {
+            let forced = m.get("lang").and_then(Value::as_str) == Some("ar")
+                && m.get("palette").and_then(Value::as_str) == Some("mineral");
+            if forced && let Some(pal) = old.as_str().filter(|p| matches!(*p, "quizlet" | "atelier" | "manuscrit")) {
+                m.insert("palette".into(), json!(pal));
             }
         }
         m.entry("firstName").or_insert_with(|| json!(""));

@@ -71,30 +71,6 @@
   color: var(--st-ink);
   --veil-y: 50%;
 }
-/* Claustra de zellige andalou en couronne périphérique sur l'écran de scène */
-.mx-loader::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    155deg,
-    color-mix(in oklab, var(--accent, #2f5d4a) 18%, transparent),
-    color-mix(in oklab, var(--gold, #7a5a2b) 15%, transparent)
-  );
-  -webkit-mask-image:
-    var(--zellige-mask),
-    radial-gradient(ellipse 52% 44% at 50% 50%, transparent 18%, rgba(0, 0, 0, 0.65) 72%, #000 100%);
-  -webkit-mask-size: 64px 64px, 100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-image:
-    var(--zellige-mask),
-    radial-gradient(ellipse 52% 44% at 50% 50%, transparent 18%, rgba(0, 0, 0, 0.65) 72%, #000 100%);
-  mask-size: 64px 64px, 100% 100%;
-  mask-repeat: repeat, no-repeat;
-  mask-composite: intersect;
-}
 .page-main--loading { min-height: 100dvh; }
 .mx-loader:not(#splash-screen) { animation: mx-loader-in 0.24s 0.2s var(--st-ease) both; }
 .mx-loader[data-snap],

@@ -13,7 +13,7 @@ html:has(body[data-v="quiz"]) {
 
 body[data-v="quiz"] {
   position: relative;
-  background-color: transparent;
+  background-color: var(--bg);
   background-image: none;
 }
 
@@ -32,9 +32,9 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   /* Tokens Encre adaptatifs (clair / sombre + 4 palettes) */
   --qz-ink: var(--ink);
   --qz-muted: var(--muted);
-  --qz-line: light-dark(#dde1eb, var(--line));
+  --qz-line: var(--filet);
   --qz-line-hover: color-mix(in oklab, var(--accent) 46%, var(--qz-line));
-  --qz-pill: light-dark(#f4f5f8, color-mix(in oklab, var(--surface-elevated) 84%, var(--ink) 16%));
+  --qz-pill: light-dark(var(--sable), color-mix(in oklab, var(--surface-elevated) 84%, var(--ink) 16%));
   --qz-card: var(--surface);
   --qz-acc: var(--accent);
   --qz-acc-hover: color-mix(in oklab, var(--accent) 88%, light-dark(#000, #fff));
@@ -300,11 +300,11 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   min-height: 76px;
   padding: 13px 22px 13px 17px;
   border: 0;
-  border-radius: 18px 6px 18px 6px;
+  border-radius: var(--coin-l);
   background: var(--qz-card);
   box-shadow:
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.06)),
-    inset 0 0 0 1.2px var(--qz-line);
+    inset 0 0 0 1px var(--qz-line);
   color: var(--qz-ink);
   font: 400 1.22rem/1.4 var(--qz-serif);
   text-align: start;
@@ -341,7 +341,7 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-opt:not(:disabled):active { transform: scale(0.975); }
 #quiz .qz-opt:disabled { cursor: default; }
 
-/* Pastille lettre 40×40 taillée en tesselle de zellige (.abc) */
+/* Pastille lettre 40×40 (.abc) */
 #quiz .qz-opt__key {
   flex: none;
   display: grid;
@@ -349,7 +349,7 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: 13px 4px 13px 4px;
+  border-radius: var(--coin-m);
   background: var(--qz-pill);
   color: var(--qz-muted);
   font: 400 1.06rem/1 var(--qz-cm);
@@ -482,11 +482,11 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   display: grid;
   gap: 0.55rem;
   padding: 1.15rem 1.35rem 1.3rem;
-  border-radius: 18px 6px 18px 6px;
+  border-radius: var(--coin-l);
   background: var(--qz-card);
   box-shadow:
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.06)),
-    inset 0 0 0 1.2px var(--qz-line);
+    inset 0 0 0 1px var(--qz-line);
   transition: box-shadow 220ms ease, background-color 220ms ease;
 }
 #quiz .qz-field__lbl {
@@ -645,20 +645,14 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz :is(.qz-btn--go, .qz-btn--next) {
   min-height: 48px;
   padding: 0 1.75rem;
-  border-radius: 16px 5px 16px 5px;
-  background: linear-gradient(
-    155deg,
-    color-mix(in oklab, var(--qz-acc) 91%, #ffffff) 0%,
-    var(--qz-acc) 54%,
-    color-mix(in oklab, var(--qz-acc) 88%, #0c1712) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 8px 20px -9px color-mix(in oklab, var(--qz-acc) 68%, transparent);
+  border-radius: var(--coin-m);
+  background: var(--email);
+  box-shadow: var(--email-ombre);
   color: var(--qz-on-acc);
 }
 #quiz .qz-btn--go:disabled {
-  opacity: 0.45;
+  opacity: 0.6;
+  box-shadow: inset 0 0 0 1px var(--filet);
   background: var(--qz-pill);
   color: var(--qz-muted);
   cursor: not-allowed;
@@ -677,7 +671,7 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 #quiz .qz-btn--soft {
   min-height: 48px;
   padding: 0 1.55rem;
-  border-radius: 16px 5px 16px 5px;
+  border-radius: var(--coin-m);
   background: linear-gradient(
     165deg,
     var(--qz-card) 0%,
@@ -783,12 +777,12 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   display: flex;
   gap: 0.9rem;
   padding: 1.05rem 1.25rem;
-  border-radius: 18px 6px 18px 6px;
+  border-radius: var(--coin-l);
   background: light-dark(#ffffff, color-mix(in oklab, var(--surface-elevated) 86%, var(--ink) 14%));
   color: var(--qz-ink);
   box-shadow:
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.06)),
-    inset 0 0 0 1.2px var(--qz-line);
+    inset 0 0 0 1px var(--qz-line);
 }
 #quiz .qz-review__ico { flex: none; margin-top: 0.2rem; }
 #quiz .qz-review__ico svg { width: 1.05rem; height: 1.05rem; }
@@ -804,17 +798,17 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   gap: 0.6rem;
   margin: 0;
   font: 400 1.08rem/1.55 var(--qz-serif);
-  color: light-dark(#14161c, #f2f4f8);
+  color: var(--ink);
 }
 #quiz .qz-review__n {
   flex: none;
   font: 400 0.95rem/1.75 var(--qz-cm);
-  color: light-dark(#5b6171, #b4bac8);
+  color: var(--muted);
 }
 #quiz .qz-review__exp {
   margin-top: 0.4rem;
   font: 400 0.98rem/1.65 var(--qz-serif);
-  color: light-dark(#4e5463, #cbd0dc);
+  color: color-mix(in oklab, var(--ink) 72%, var(--muted));
 }
 
 /* ── Mouvements signature de la maquette (un ressort doux, jamais en boucle) ─ */

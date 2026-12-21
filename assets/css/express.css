@@ -14,7 +14,7 @@
   --bleu-p:#ECF3EE;
   --rouge:#C23030;
   --vert:#1F7551;
-  /* Palette Sauge Andalouse (zellige cyprès, céladon, chaux & laiton ciselé) */
+  /* Palette sauge, chaux & laiton */
   --sauge:#5C8570;
   --sauge-f:#264538;
   --sauge-t:#3B6351;
@@ -25,7 +25,6 @@
   --laiton-p:#F5EFE3;
   --laiton-l:#E3D6BC;
   --chaux:#FDFCF9;
-  --xp-zellige-tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23000' stroke-width='.85'%3E%3Cpolygon points='32,10 37.5,21.5 47.6,16.4 42.5,26.5 54,32 42.5,37.5 47.6,47.6 37.5,42.5 32,54 26.5,42.5 16.4,47.6 21.5,37.5 10,32 21.5,26.5 16.4,16.4 26.5,21.5'/%3E%3Crect x='23.5' y='23.5' width='17' height='17' rx='1'/%3E%3Crect x='23.5' y='23.5' width='17' height='17' rx='1' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='2.2'/%3E%3Cpath d='M0,10 L10,0 M54,0 L64,10 M0,54 L10,64 M54,64 L64,54 M32,0 V10 M32,54 V64 M0,32 H10 M54,32 H64'/%3E%3Cpath d='M10,0 L16.4,16.4 M54,0 L47.6,16.4 M10,64 L16.4,47.6 M54,64 L47.6,47.6 M0,10 L16.4,16.4 M64,10 L47.6,16.4 M0,54 L16.4,47.6 M64,54 L47.6,47.6' opacity='.65'/%3E%3C/g%3E%3C/svg%3E");
   --titraille:'Marcellus','Newsreader',Georgia,serif;
   --lire:'Newsreader',Georgia,serif;
   --ui:'Plus Jakarta Sans',system-ui,sans-serif;
@@ -47,7 +46,7 @@
   font:400 20px/1.7 var(--lire);
   -webkit-font-smoothing:antialiased;
 }
-/* Pavage Zellige « Khatam & Salib » sur les marges latérales de la fiche (cohérent avec #dash) */
+/* Courbes de niveau sur les marges de la fiche (même fond que base.css) */
 #xp::before{
   content:"";
   position:fixed;
@@ -56,16 +55,16 @@
   pointer-events:none;
   background:linear-gradient(155deg,rgba(47,93,74,.19) 0%,rgba(138,106,58,.15) 52%,rgba(92,133,112,.17) 100%);
   -webkit-mask-image:
-    var(--zellige-mask,var(--xp-zellige-tile)),
+    var(--courbes-mask),
     linear-gradient(90deg,#000 calc(50% - 540px),rgba(0,0,0,.09) calc(50% - 355px),rgba(0,0,0,.03) 50%,rgba(0,0,0,.09) calc(50% + 355px),#000 calc(50% + 540px));
-  -webkit-mask-size:64px 64px,100% 100%;
+  -webkit-mask-size:1200px 900px,100% 100%;
   -webkit-mask-position:50% 0,0 0;
   -webkit-mask-repeat:repeat,no-repeat;
   -webkit-mask-composite:source-in;
   mask-image:
-    var(--zellige-mask,var(--xp-zellige-tile)),
+    var(--courbes-mask),
     linear-gradient(90deg,#000 calc(50% - 540px),rgba(0,0,0,.09) calc(50% - 355px),rgba(0,0,0,.03) 50%,rgba(0,0,0,.09) calc(50% + 355px),#000 calc(50% + 540px));
-  mask-size:64px 64px,100% 100%;
+  mask-size:1200px 900px,100% 100%;
   mask-position:50% 0,0 0;
   mask-repeat:repeat,no-repeat;
   mask-composite:intersect;
@@ -161,7 +160,7 @@
 #xp .initiale{display:grid;place-items:center;height:100%;font:400 92px/1 var(--lire);color:#8A7E64}
 #xp .gauss .nom{display:block;font:500 22px/1.25 var(--lire);letter-spacing:-.01em;color:var(--noir)}
 #xp .gauss small{display:block;margin-top:4px;font:500 13px/1.4 var(--ui);letter-spacing:.02em;color:var(--doux);font-variant-numeric:tabular-nums}
-#xp .cite-ind{margin-top:-2px;padding:3px 12px;border-radius:10px 3px 10px 3px;background:var(--bleu-p);color:var(--bleu);box-shadow:inset 0 0 0 1px var(--sauge-l);font:500 12.5px/1.5 var(--ui);transition:background-color .15s,color .15s,box-shadow .15s}
+#xp .cite-ind{margin-top:-2px;padding:3px 12px;border-radius:var(--coin-s);background:var(--bleu-p);color:var(--bleu);box-shadow:inset 0 0 0 1px var(--sauge-l);font:500 12.5px/1.5 var(--ui);transition:background-color .15s,color .15s,box-shadow .15s}
 #xp button.gauss:hover .cite-ind,#xp .gauss[aria-expanded="true"] .cite-ind{background:var(--bleu);color:#fff;box-shadow:none}
 #xp .savant+blockquote{margin:32px 258px 0 0;color:var(--doux)}
 #xp blockquote{margin-top:22px;font-style:italic;font-size:21px;line-height:1.52;text-wrap:pretty}
@@ -172,7 +171,7 @@
 #xp .plan button{
   width:calc(100% + 24px);margin:0 -12px;min-height:48px;text-align:left;
   display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;
-  padding:10px 12px;border-radius:14px 4px 14px 4px;
+  padding:10px 12px;border-radius:var(--coin-m);
   transition:color .16s,background-color .18s,box-shadow .18s;
 }
 #xp .plan button:hover{color:var(--bleu);background:rgba(239,245,241,.72);box-shadow:inset 0 0 0 1px rgba(194,212,200,.55)}
@@ -214,7 +213,7 @@
 #xp .ar .katex{direction:ltr;unicode-bidi:isolate;display:inline-block}
 #xp .bi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px}
 #xp .bi .ar{margin-left:auto}
-#xp .badge{display:inline-block;width:fit-content;padding:2px 11px 3px;border-radius:8px 3px 8px 3px;background:var(--laiton-p);color:#685131!important;box-shadow:inset 0 0 0 1px var(--laiton-l);font:400 17px/1.6 var(--arabe)!important;letter-spacing:0}
+#xp .badge{display:inline-block;width:fit-content;padding:2px 11px 3px;border-radius:var(--coin-s);background:var(--laiton-p);color:#685131!important;box-shadow:inset 0 0 0 1px var(--laiton-l);font:400 17px/1.6 var(--arabe)!important;letter-spacing:0}
 #xp .badge .katex{font-size:.95em;color:inherit}
 
 /* ── Point de départ et objectif (large scène éditoriale, badge centré soudé & motion fluide) ─ */
@@ -363,7 +362,7 @@
 #xp .idee{position:relative;margin-top:76px}
 #xp .idee--intro{margin-top:36px}
 #xp .chap>.ouverture+.idee,#xp .chap>.ouverture+.cadre{margin-top:44px}
-/* Filet calme et épuré entre deux idées (sans icône zellige) */
+/* Filet calme et épuré entre deux idées */
 #xp .idee:not(.idee--intro)+.idee::before{
   content:"";display:block;height:1px;margin:0 0 36px;pointer-events:none;
   background:linear-gradient(90deg,var(--fil),rgba(228,225,214,.45) 55%,transparent 92%);

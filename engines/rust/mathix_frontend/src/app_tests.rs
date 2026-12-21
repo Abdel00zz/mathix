@@ -181,16 +181,32 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .unwrap();
     assert!(ar_html.contains("افتح جميع الفصول واحفظ نتائجك أينما كنت.") && ar_html.contains("أنشئ حسابك"), "Arabic register title and lead missing after set-lang: {ar_html}");
     assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| {
-        e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "mineral"
+        e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "quizlet"
     }));
-    assert_eq!(app.store.palette(), "mineral");
+    // La langue ne touche pas aux couleurs choisies.
+    assert_eq!(app.store.palette(), "quizlet");
 
-    // Switching back to FR restores previous palette ("quizlet")
+    let _ = app.handle("event", &json!({ "action": "set-palette", "data": { "pal": "atelier" }, "now": 1300 }));
     let fr_res = app.handle("event", &json!({ "action": "set-lang", "data": { "lang": "fr" }, "now": 1350 }));
     assert!(fr_res["effects"].as_array().unwrap().iter().any(|e| {
-        e["type"] == "sync-shell" && e["lang"] == "fr" && e["palette"] == "quizlet"
+        e["type"] == "sync-shell" && e["lang"] == "fr" && e["palette"] == "atelier"
     }));
-    assert_eq!(app.store.palette(), "quizlet");
+    assert_eq!(app.store.palette(), "atelier");
+}
+
+#[test]
+fn arabic_profile_gets_back_the_palette_replaced_by_the_old_rule() {
+    let load = |profile: Value| {
+        let mut store = crate::store::Store::new();
+        let migrated = store.load_from_storage(&json!({ "mathplus:profile": profile.to_string() }), &json!({}));
+        (migrated, store.palette().to_string(), store.profile.get("frPalette").is_some())
+    };
+    let forced = json!({ "lang": "ar", "palette": "mineral", "paletteVer": 2, "frPalette": "manuscrit" });
+    assert_eq!(load(forced), (true, "manuscrit".to_string(), false));
+    let chosen = json!({ "lang": "ar", "palette": "mineral", "paletteVer": 2 });
+    assert_eq!(load(chosen), (false, "mineral".to_string(), false));
+    let french = json!({ "lang": "fr", "palette": "atelier", "paletteVer": 2, "frPalette": "atelier" });
+    assert_eq!(load(french), (true, "atelier".to_string(), false));
 }
 
 #[test]

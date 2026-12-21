@@ -688,10 +688,9 @@ dialog p {
 }
 
 
-/* ═════════ Fond architectural commun : Zellige de Fès & Grenade (vues élève) ═════════
-   Un pavage géométrique « Khatam & Salib » (étoile à 8 branches entrelacée)
-   ciselé sur les marges extérieures comme un claustra de zellige sur chaux tiède,
-   et presque effacé derrière la colonne de lecture pour une lisibilité absolue. */
+/* ═════════ Fond commun : courbes de niveau (vues élève) ═════════
+   Le relief de Gauss de la connexion, vu du dessus : tracé sur les marges
+   extérieures, presque effacé derrière la colonne de lecture. */
 body:not([data-v="admin"])::before {
   content: "";
   position: fixed;
@@ -703,11 +702,11 @@ body:not([data-v="admin"])::before {
     linear-gradient(
       155deg,
       color-mix(in oklab, var(--accent) 20%, transparent) 0%,
-      var(--zellige-or, color-mix(in oklab, var(--gold) 16%, transparent)) 52%,
+      var(--courbes-or, color-mix(in oklab, var(--gold) 16%, transparent)) 52%,
       color-mix(in oklab, var(--accent) 18%, transparent) 100%
     );
   -webkit-mask-image:
-    var(--zellige-mask),
+    var(--courbes-mask),
     linear-gradient(
       90deg,
       #000 calc(50% + var(--sbw) / 2 - 540px),
@@ -716,12 +715,12 @@ body:not([data-v="admin"])::before {
       rgb(0 0 0 / 0.1) calc(50% + var(--sbw) / 2 + 350px),
       #000 calc(50% + var(--sbw) / 2 + 540px)
     );
-  -webkit-mask-size: 64px 64px, 100% 100%;
+  -webkit-mask-size: 1200px 900px, 100% 100%;
   -webkit-mask-position: calc(50% + var(--sbw) / 2) 0, 0 0;
   -webkit-mask-repeat: repeat, no-repeat;
   -webkit-mask-composite: source-in;
   mask-image:
-    var(--zellige-mask),
+    var(--courbes-mask),
     linear-gradient(
       90deg,
       #000 calc(50% + var(--sbw) / 2 - 540px),
@@ -730,7 +729,7 @@ body:not([data-v="admin"])::before {
       rgb(0 0 0 / 0.1) calc(50% + var(--sbw) / 2 + 350px),
       #000 calc(50% + var(--sbw) / 2 + 540px)
     );
-  mask-size: 64px 64px, 100% 100%;
+  mask-size: 1200px 900px, 100% 100%;
   mask-position: calc(50% + var(--sbw) / 2) 0, 0 0;
   mask-repeat: repeat, no-repeat;
   mask-composite: intersect;

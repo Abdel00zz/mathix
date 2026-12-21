@@ -13,7 +13,7 @@
    ============================================================================ */
 
 body[data-v="learn"] {
-  --d-gris: light-dark(#8a8f9d, #7d8291);
+  --d-gris: color-mix(in oklab, var(--muted) 80%, var(--bg));
 }
 
 /* ── Colonne fluide & réactive à la barre latérale ────────────────────────── */
@@ -152,12 +152,9 @@ body[data-v="learn"] {
   min-height: 38px;
   padding: 7px 19px;
   border: 0;
-  border-radius: 15px 5px 15px 5px;
-  background: linear-gradient(165deg, color-mix(in oklab, var(--sable) 86%, var(--surface)) 0%, var(--sable) 100%);
-  box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.07)),
-    inset 0 0 0 1px color-mix(in oklab, var(--gold-border) 32%, var(--fil)),
-    0 6px 16px -12px light-dark(rgba(23, 33, 28, 0.18), rgba(0, 0, 0, 0.5));
+  border-radius: var(--coin-m);
+  background: var(--sable-doux);
+  box-shadow: var(--pose);
   color: var(--ink);
   font: 550 max(11.5px, 13.8px * var(--dk, 1))/1.3 var(--sans);
   letter-spacing: -0.006em;
@@ -197,13 +194,9 @@ body[data-v="learn"] {
   margin: 46px auto 0;
   padding: 5px;
   overflow-x: auto;
-  border-radius: 20px 7px 20px 7px;
-  background: linear-gradient(165deg, color-mix(in oklab, var(--sable) 86%, var(--surface)) 0%, var(--sable) 100%);
-  box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.06)),
-    inset 0 0 0 1px color-mix(in oklab, var(--gold-border) 34%, var(--fil)),
-    inset 0 1px 2px light-dark(rgba(20, 22, 28, 0.04), rgba(0, 0, 0, 0.32)),
-    0 10px 24px -16px light-dark(rgba(23, 33, 28, 0.18), rgba(0, 0, 0, 0.54));
+  border-radius: var(--coin-l);
+  background: var(--sable-doux);
+  box-shadow: var(--pose);
   scrollbar-width: none;
 }
 #dash .tabs::-webkit-scrollbar { display: none; }
@@ -216,7 +209,7 @@ body[data-v="learn"] {
   gap: 7px;
   padding: 9px 19px;
   border: 0;
-  border-radius: 15px 5px 15px 5px;
+  border-radius: var(--coin-m);
   background: transparent;
   color: var(--muted);
   font: 500 14.5px/1.2 var(--sans);
@@ -226,30 +219,16 @@ body[data-v="learn"] {
 }
 @media (hover: hover) { #dash .tabs > button:hover { color: var(--ink); } }
 #dash .tabs > button[aria-selected="true"] {
-  background: linear-gradient(
-    155deg,
-    color-mix(in oklab, var(--accent) 91%, #ffffff) 0%,
-    var(--accent) 54%,
-    color-mix(in oklab, var(--accent) 88%, #0c1712) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 6px 16px -8px color-mix(in oklab, var(--accent) 68%, transparent);
+  background: var(--email);
+  box-shadow: var(--email-ombre);
   color: var(--on-accent) !important;
 }
 #dash .tabs > .morph-pill {
   position: absolute;
   z-index: 0;
-  border-radius: 15px 5px 15px 5px;
-  background: linear-gradient(
-    155deg,
-    color-mix(in oklab, var(--accent) 91%, #ffffff) 0%,
-    var(--accent) 54%,
-    color-mix(in oklab, var(--accent) 88%, #0c1712) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 8px 18px -9px color-mix(in oklab, var(--accent) 72%, transparent);
+  border-radius: var(--coin-m);
+  background: var(--email);
+  box-shadow: var(--email-ombre);
   pointer-events: none;
 }
 #dash .tabs .tab-lock-ico { display: inline-grid; color: var(--d-gris); }
@@ -280,7 +259,7 @@ body[data-v="learn"] {
 #dash .path { margin: 22px 0 0; padding: 0; list-style: none; }
 #dash .ch {
   position: relative;
-  border-radius: 16px;
+  border-radius: var(--coin-l);
   transition:
     background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -291,14 +270,10 @@ body[data-v="learn"] {
   content: "";
   position: absolute;
   inset-inline-start: calc(var(--ch-pad-x) + var(--node-sz) / 2 - 0.5px);
-  top: calc(var(--ch-pad-y) + var(--node-sz));
-  bottom: calc(0px - var(--ch-pad-y));
+  top: calc(50% + var(--node-sz) / 2 + 3px);
+  bottom: calc(3px - var(--ch-pad-y));
   width: 1px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--accent) 28%, var(--line)),
-    var(--line)
-  );
+  background: var(--line);
   transition: opacity 200ms ease;
   pointer-events: none;
 }
@@ -322,7 +297,7 @@ body[data-v="learn"] {
   width: 100%;
   padding: var(--ch-pad-y) var(--ch-pad-x);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--coin-l);
   background: none;
   color: inherit;
   text-align: start;
@@ -334,7 +309,8 @@ body[data-v="learn"] {
     background: color-mix(in oklab, var(--surface-recessed) 78%, transparent);
   }
 }
-/* Cercle pur des numéros de chapitres — contour sauge moderne & précision futuriste */
+/* Cercle des numéros : un seul contour, l'anneau de progression, posé au bord exact
+   du disque. L'état se lit à sa teinte ; le chapitre ouvert ajoute un halo. */
 #dash .node {
   position: relative;
   z-index: 1;
@@ -343,71 +319,37 @@ body[data-v="learn"] {
   width: var(--node-sz);
   height: var(--node-sz);
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 32% 28%,
-    var(--surface) 0%,
-    color-mix(in oklab, var(--bg) 88%, var(--accent-soft)) 100%
-  );
-  box-shadow:
-    inset 0 1px 0.5px light-dark(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.1)),
-    inset 0 0 0 1px color-mix(in oklab, var(--accent) 16%, var(--line)),
-    0 2px 6px -2px light-dark(rgba(23, 33, 28, 0.1), rgba(0, 0, 0, 0.45));
-  transition:
-    background 240ms ease,
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--surface);
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-@media (hover: hover) {
-  #dash .ch > .head:hover .node {
-    transform: scale(1.045);
-    box-shadow:
-      inset 0 1px 0.5px light-dark(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.14)),
-      0 0 0 1px color-mix(in oklab, var(--accent) 42%, var(--accent-border)),
-      0 0 0 3.5px color-mix(in oklab, var(--accent) 9%, transparent),
-      0 6px 14px -5px color-mix(in oklab, var(--accent) 32%, transparent);
-  }
-}
-#dash .ch.open .node {
-  background: radial-gradient(
-    circle at 30% 25%,
-    var(--surface) 0%,
-    color-mix(in oklab, var(--surface) 74%, var(--accent-soft)) 100%
-  );
-  box-shadow:
-    inset 0 1px 0.5px light-dark(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.16)),
-    0 0 0 1.25px color-mix(in oklab, var(--accent) 54%, var(--accent-border)),
-    0 0 0 4px color-mix(in oklab, var(--accent) 11%, transparent),
-    0 8px 18px -6px color-mix(in oklab, var(--accent) 38%, transparent);
-}
+#dash .ch.open .node { box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 10%, transparent); }
 #dash .node-ring {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
   transform: rotate(-90deg);
   fill: none;
-  stroke-width: 1.75;
+  stroke-width: 1.4;
 }
 #dash .node-track {
-  stroke: color-mix(in oklab, var(--accent) 18%, var(--line));
+  stroke: color-mix(in oklab, var(--accent) 26%, var(--line));
   transition: stroke 220ms ease;
 }
+#dash .ch.is-guest-locked:not(.open) .node-track { stroke: var(--line); }
 @media (hover: hover) {
-  #dash .ch > .head:hover .node-track {
-    stroke: color-mix(in oklab, var(--accent) 32%, var(--line));
-  }
+  #dash .ch > .head:hover .node-track { stroke: color-mix(in oklab, var(--accent) 52%, var(--line)); }
 }
-#dash .ch.open .node-track {
-  stroke: color-mix(in oklab, var(--accent) 28%, var(--line));
-}
+#dash .ch.open .node-track { stroke: color-mix(in oklab, var(--accent) 34%, var(--line)); }
 #dash .node-arc {
   stroke: var(--accent);
-  stroke-width: 2.05;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-dasharray: 100;
-  stroke-dashoffset: calc(100 - var(--ch-p, 0));
+  /* Une progression commencée se voit : jamais moins de 5 % de l'anneau. */
+  stroke-dashoffset: calc(100 - max(var(--ch-p, 0), 5));
   opacity: clamp(0, var(--ch-p, 0), 1);
-  filter: drop-shadow(0 0 2.5px color-mix(in oklab, var(--accent) 36%, transparent));
   transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #dash .node-n {
@@ -443,12 +385,12 @@ body[data-v="learn"] {
 #dash .ch.open .rside .chev { transform: rotate(180deg); color: var(--accent); }
 #dash .ch-lock-ico { display: inline-grid; color: var(--d-gris); }
 #dash .ch-lock-ico svg { width: 15px; height: 15px; }
-#dash .ch.is-guest-locked .ttl { color: var(--muted); }
+#dash .ch.is-guest-locked :is(.ttl, .node-n) { color: var(--muted); }
 
 /* Étiquettes discrètes à côté du titre. */
 #dash :is(.ch-trial-tag, .ch-pilot-tag) {
   padding: 2px 9px;
-  border-radius: 99px;
+  border-radius: var(--coin-s);
   font: 500 max(11px, 11.5px * var(--dk, 1))/1.35 var(--sans);
   white-space: nowrap;
 }
@@ -498,7 +440,7 @@ body[data-v="learn"] {
 #dash .ch-pilot-note {
   margin: 0 var(--ch-pad-x) 8px calc(var(--ch-pad-x) + var(--node-sz) + var(--ch-gap));
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--coin-m);
   border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--line));
   background: color-mix(in oklab, var(--surface) 92%, var(--accent-soft));
   font: 400 max(11.5px, 13px * var(--dk, 1))/1.45 var(--sans);
@@ -525,7 +467,7 @@ body[data-v="learn"] {
   margin-inline: -10px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--coin-m);
   background: transparent;
   box-shadow: none;
   cursor: default;
@@ -709,8 +651,7 @@ body[data-v="learn"] {
 /* ── Étapes : version épurée (sans sous-titre) + mouvements fluides ─────────
    Fiche de cours · Quiz · Exercices : icône nue, libellé en Newsreader, pilule
    « contour » (pleine pour l'étape suivante). Le sous-titre reste lu par les
-   lecteurs d'écran mais n'est plus affiché. Un fil vertical prolonge l'anneau
-   du chapitre le long des étapes et se « dessine » à l'ouverture. */
+   lecteurs d'écran mais n'est plus affiché. */
 #dash .stp .tx small {
   position: absolute !important;
   width: 1px; height: 1px;
@@ -728,13 +669,13 @@ body[data-v="learn"] {
 :root[dir="rtl"] #dash .stp .tx b { font-family: var(--arabic); }
 #dash .stp { position: relative; isolation: isolate; min-height: 54px; background: transparent !important; }
 
-/* Voile de survol taillé en tesselle de zellige qui « gonfle » depuis le centre. */
+/* Voile de survol qui s'étend depuis le centre. */
 #dash .stp::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 15px 5px 15px 5px;
+  border-radius: var(--coin-m);
   background: var(--bg);
   box-shadow:
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.06)),
@@ -744,8 +685,7 @@ body[data-v="learn"] {
   transform: scale(0.96, 0.82);
   transition:
     opacity 240ms ease,
-    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 @media (hover: hover) {
@@ -753,7 +693,6 @@ body[data-v="learn"] {
   #dash .stp:not(.l):focus-within::before {
     opacity: 1;
     transform: none;
-    border-radius: 13px 4px 13px 4px;
   }
   #dash .stp:not(.l):hover .tx b { color: var(--accent); transform: translateX(3px); }
   :root[dir="rtl"] #dash .stp:not(.l):hover .tx b { transform: translateX(-3px); }
@@ -768,16 +707,13 @@ body[data-v="learn"] {
   min-width: 108px;
   min-height: 36px;
   padding: 7px 18px;
-  border-radius: 14px 5px 14px 5px;
+  border-radius: var(--coin-m);
   background: linear-gradient(
     165deg,
     var(--surface) 0%,
     color-mix(in oklab, var(--sable) 72%, var(--surface)) 100%
   );
-  box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.08)),
-    inset 0 0 0 1px color-mix(in oklab, var(--gold-border) 30%, var(--fil)),
-    0 4px 12px -8px light-dark(rgba(23, 33, 28, 0.16), rgba(0, 0, 0, 0.45));
+  box-shadow: var(--pose);
   color: var(--ink);
   font-weight: 550;
   letter-spacing: -0.006em;
@@ -834,17 +770,10 @@ body[data-v="learn"] {
   }
 }
 #dash .stp[data-next] .stp-btn {
-  background: linear-gradient(
-    155deg,
-    color-mix(in oklab, var(--accent) 91%, #ffffff) 0%,
-    var(--accent) 54%,
-    color-mix(in oklab, var(--accent) 88%, #0c1712) 100%
-  );
+  background: var(--email);
   color: var(--on-accent);
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 7px 16px -8px color-mix(in oklab, var(--accent) 70%, transparent);
+  box-shadow: var(--email-ombre);
 }
 @media (hover: hover) {
   #dash .stp[data-next] .stp-btn:hover {
@@ -875,26 +804,6 @@ body[data-v="learn"] {
     0 2px 6px -2px color-mix(in oklab, var(--gold) 18%, transparent);
 }
 
-/* Fil vertical le long des étapes (prolonge l'anneau du chapitre). */
-#dash .steps { position: relative; }
-#dash .steps::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: calc(var(--ch-pad-x) + var(--node-sz) / 2 - 0.5px);
-  top: 0;
-  bottom: 16px;
-  width: 1px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--line) 70%, var(--accent) 30%), var(--line) 70%, transparent);
-  transform-origin: top;
-  transform: scaleY(0);
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
-  pointer-events: none;
-}
-#dash .ch.open .steps::before { transform: scaleY(1); }
-@media (max-width: 720px) {
-  #dash .steps::before { display: none; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* Ouverture « morphus » : les rangées émergent d'un léger flou. */
   #dash .ch:not(.open) .stp {
@@ -915,46 +824,34 @@ body[data-v="learn"] {
   #dash .ch.open .stp:nth-child(2) { transition-delay: 95ms; }
   #dash .ch.open .stp:nth-child(3) { transition-delay: 150ms; }
   #dash .ch.open .stp:nth-child(n + 4) { transition-delay: 200ms; }
-  /* L'anneau du chapitre « respire » une fois à l'ouverture. */
-  #dash .ch.open .node { animation: d-node-morph 620ms cubic-bezier(0.34, 1.56, 0.64, 1); }
   /* Les pilules se forment (largeur + rayon) en arrivant. */
   #dash .ch.open .stp-btn { animation: d-pill-morph 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   #dash .ch.open .stp:nth-child(2) .stp-btn { animation-delay: 60ms; }
   #dash .ch.open .stp:nth-child(3) .stp-btn { animation-delay: 120ms; }
   #dash .ch.open .stp:nth-child(n + 4) .stp-btn { animation-delay: 170ms; }
 }
-@keyframes d-node-morph {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
 @keyframes d-pill-morph {
   0% { clip-path: inset(0 30% round 14px 5px 14px 5px); opacity: 0; }
   100% { clip-path: inset(0 0 round 14px 5px 14px 5px); opacity: 1; }
 }
 
-/* ── Ornement d'accueil seul : tracé géométrique pur sans couleur (trait seul, calme & cohérent) ─ */
+/* ── Ornement d'accueil : khatam (étoile à huit branches) réduit à l'essentiel ──
+   Deux carrés au trait fin, tressés : chacun s'interrompt là où il passe dessous. ─ */
 #dash > .hero-header::after {
   content: "";
   display: block;
-  width: min(216px, 68%);
-  height: 18px;
-  margin: 18px auto -20px;
+  width: min(200px, 64%);
+  aspect-ratio: 200 / 28;
+  margin: 16px auto -12px;
   pointer-events: none;
-  background-color: color-mix(in oklab, var(--ink) 23%, var(--line));
-  -webkit-mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 18' fill='none' shape-rendering='geometricPrecision'%3E%3Cg stroke='%23000' stroke-width='.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9H92M124 9H204' opacity='.58'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6' transform='rotate(45 108 9)'/%3E%3C/g%3E%3C/svg%3E")
-    no-repeat center / contain;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 18' fill='none' shape-rendering='geometricPrecision'%3E%3Cg stroke='%23000' stroke-width='.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9H92M124 9H204' opacity='.58'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6'/%3E%3Crect x='102.6' y='3.6' width='10.8' height='10.8' rx='.6' transform='rotate(45 108 9)'/%3E%3C/g%3E%3C/svg%3E")
-    no-repeat center / contain;
+  background-color: color-mix(in oklab, var(--ink) 52%, var(--line));
+  --khatam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 28' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M105.43 5L109 5L109 16.03M110.2 11.47L112.73 14L104.93 21.8M109 19.43L109 23L97.97 23M102.53 24.2L100 26.73L92.2 18.93M94.57 23L91 23L91 11.97M89.8 16.53L87.27 14L95.07 6.2M91 8.57L91 5L102.03 5M97.47 3.8L100 1.27L107.8 9.07'/%3E%3Cpath stroke-width='.8' opacity='.5' d='M4 14H78.27M121.73 14H196'/%3E%3C/svg%3E");
+  -webkit-mask: var(--khatam) no-repeat center / contain;
+  mask: var(--khatam) no-repeat center / contain;
 }
 #dash .ch.open {
   background: linear-gradient(165deg, var(--surface) 0%, var(--sable) 100%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--surface) 94%, transparent),
-    inset 0 0 0 1px color-mix(in oklab, var(--accent-border) 50%, var(--fil)),
-    0 20px 42px -28px color-mix(in oklab, var(--accent) 32%, transparent);
+  box-shadow: var(--carte);
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -1014,7 +911,7 @@ body[data-v="learn"] {
   gap: 7px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 14px 5px 14px 5px;
+  border-radius: var(--coin-m);
   background: transparent;
   color: var(--muted);
   font: 500 max(11.5px, 15px * var(--dk, 1))/1.3 var(--sans);
@@ -1030,7 +927,7 @@ body[data-v="learn"] {
 :is(.ef-morph-pill, .cc-morph-pill, .cc-school-pill) {
   position: absolute;
   z-index: 0;
-  border-radius: 14px 5px 14px 5px;
+  border-radius: var(--coin-m);
   background: var(--beige);
   box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.06));
   pointer-events: none;
@@ -1061,9 +958,9 @@ body[data-v="learn"] {
   gap: 7px;
   padding: 7px 17px;
   border: 0;
-  border-radius: 14px 5px 14px 5px;
+  border-radius: var(--coin-m);
   background: var(--sable);
-  box-shadow: inset 0 0 0 1px var(--fil);
+  box-shadow: inset 0 0 0 1px var(--filet);
   color: var(--ink);
   font: 500 max(11.5px, 14.5px * var(--dk, 1))/1.4 var(--sans);
   cursor: pointer;
@@ -1089,7 +986,7 @@ body[data-v="learn"] {
 .cadre-link {
   display: inline-block;
   padding: 7px 17px;
-  border-radius: 99px;
+  border-radius: var(--coin-m);
   background: var(--beige);
   color: var(--brun);
   font: 500 max(11.5px, 14.5px * var(--dk, 1))/1.4 var(--sans);
@@ -1131,7 +1028,7 @@ body[data-v="learn"] {
   min-height: 60px;
   padding: 8px 12px;
   margin-inline: -12px;
-  border-radius: 14px;
+  border-radius: var(--coin-m);
   color: var(--ink);
   text-decoration: none;
   transition: background-color 0.2s, color 0.2s;
@@ -1144,7 +1041,7 @@ body[data-v="learn"] {
 .clean-it__main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .clean-it__t { flex: 1 1 auto; min-width: 0; font: 400 max(11.5px, 19px * var(--dk, 1))/1.35 var(--serif); transition: color 0.2s; }
 .clean-it__main > .clean-it__t { flex: 0 1 auto; }
-.clean-it__ch { display: grid; place-items: center; color: var(--d-gris, #8a8f9d); transition: color 0.2s; }
+.clean-it__ch { display: grid; place-items: center; color: var(--d-gris, var(--muted)); transition: color 0.2s; }
 .clean-it__ch svg { width: 16px !important; height: 16px !important; }
 .idx-yr { flex: none; min-width: 52px; font: 400 max(11.5px, 22px * var(--dk, 1))/1 var(--cm); color: var(--ink); font-variant-numeric: lining-nums; }
 .idx-sub { font: 400 max(11.5px, 14.5px * var(--dk, 1)) var(--sans); color: var(--muted); }
@@ -1162,7 +1059,7 @@ body[data-v="learn"] {
 .prob-tags { display: flex; gap: 6px; }
 .prob-tag {
   padding: 2px 11px 3px;
-  border-radius: 99px;
+  border-radius: var(--coin-s);
   background: var(--sable);
   font: 500 max(11.5px, 12.5px * var(--dk, 1))/1.4 var(--sans);
   color: var(--muted);
@@ -1185,7 +1082,7 @@ body[data-v="learn"] {
   align-items: center;
   gap: 8px;
   padding: 7px 17px;
-  border-radius: 14px 5px 14px 5px;
+  border-radius: var(--coin-m);
   background: var(--beige);
   color: var(--brun);
   box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.05));
@@ -1204,7 +1101,7 @@ body[data-v="learn"] {
 .yr-chip {
   display: inline-block;
   padding: 7px 17px;
-  border-radius: 14px 5px 14px 5px;
+  border-radius: var(--coin-m);
   background: var(--beige);
   color: var(--brun);
   box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.05));
@@ -1216,7 +1113,7 @@ body[data-v="learn"] {
 .sess {
   display: inline-block;
   padding: 2px 11px 3px;
-  border-radius: 99px;
+  border-radius: var(--coin-s);
   background: var(--beige);
   color: var(--brun);
   font: 500 max(11.5px, 12.5px * var(--dk, 1))/1.4 var(--sans);
@@ -1237,16 +1134,13 @@ body[data-v="learn"] {
 .acc {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--coin-l);
   transition: background-color 0.3s, box-shadow 0.3s, margin 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .acc.open {
   margin: 10px 0;
   background: linear-gradient(165deg, var(--surface) 0%, var(--sable) 100%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--surface) 94%, transparent),
-    inset 0 0 0 1px color-mix(in oklab, var(--accent-border) 48%, var(--fil)),
-    0 18px 38px -28px color-mix(in oklab, var(--accent) 30%, transparent);
+  box-shadow: var(--carte);
 }
 .acc-hd {
   display: flex;
@@ -1256,7 +1150,7 @@ body[data-v="learn"] {
   min-height: 62px;
   padding: 10px 18px;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--coin-l);
   background: none;
   color: inherit;
   text-align: start;
@@ -1290,7 +1184,7 @@ body[data-v="learn"] {
 }
 .acc-track > i[data-sess="r"]::after { background: var(--brun); }
 .acc-track > i.is-full::after { background: var(--ok); }
-.acc-chev { display: grid; place-items: center; color: var(--d-gris, #8a8f9d); transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.acc-chev { display: grid; place-items: center; color: var(--d-gris, var(--muted)); transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .acc-chev svg { width: 16px !important; height: 16px !important; }
 .acc.open > .acc-hd .acc-chev { transform: rotate(90deg); color: var(--accent); }
 :root[dir="rtl"] .acc-chev svg,
@@ -1362,7 +1256,6 @@ body[data-v="learn"] {
   #dash-panel { padding-top: 52px; }
   #dash .sec--prog h2,
   #dash-panel h2 { font-size: 24px; }
-  #dash .node-ring { stroke-width: 1.85; }
   #dash .node-n { font-size: 13.5px; }
   #dash .ttl { font-size: 17.5px; }
   #dash .rside { gap: 9px; font-size: 12.5px; }
@@ -1408,17 +1301,14 @@ body[data-v="learn"] {
     margin-top: 26px;
     padding: 4px;
     gap: 2px;
-    border-radius: 16px 6px 16px 6px;
   }
   #dash .tabs > button {
     flex: 1 0 auto;
     justify-content: center;
     min-height: 36px;
     padding: 7px 12px;
-    border-radius: 12px 4px 12px 4px;
     font-size: 12.5px;
   }
-  #dash .tabs > .morph-pill { border-radius: 12px 4px 12px 4px; }
   #dash .tabs .tab-lock-ico { display: none; }
   #dash-panel { padding-top: 34px; }
   #dash-panel:has(> .flt-dock),
@@ -1426,7 +1316,6 @@ body[data-v="learn"] {
   #dash .sec--prog h2,
   #dash-panel h2 { font-size: 22px; }
   #dash .path { margin-top: 14px; }
-  #dash .node-ring { stroke-width: 1.75; }
   #dash .node-n { font-size: 13px; }
   #dash .ch::before { display: none; }
   #dash .ch > .head { gap: 0 10px; }
@@ -1441,13 +1330,12 @@ body[data-v="learn"] {
     min-height: 46px;
     margin-inline: -6px;
     padding: 7px 6px;
-    border-radius: 10px;
   }
   #dash .si { width: 22px; height: 22px; border-radius: 0; }
   #dash .si svg { width: 19px !important; height: 19px !important; }
   #dash .tx b { font-size: 13.5px; line-height: 1.28; }
   #dash .tx small { font-size: 11.5px; line-height: 1.32; }
-  #dash .stp-btn { min-width: 86px; min-height: 34px; padding: 6px 14px; font-size: 12.5px; border-radius: 13px 4px 13px 4px; }
+  #dash .stp-btn { min-width: 86px; min-height: 34px; padding: 6px 14px; font-size: 12.5px; }
   #dash .stp-lock-tag { font-size: 11px; }
   .flt-dock { margin: 12px 0 12px; gap: 10px; }
   :is(.ef-btn, .cc-fbtn, .cc-school-tab) { min-height: 36px; padding: 7px 12px; font-size: 12.5px; }

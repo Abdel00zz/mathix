@@ -197,6 +197,7 @@ const ackedNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
 let lastSettingsAuth = { googleUser: null, studentUser: null };
+let settingsLookBefore = null;
 let storageFullWarned = false;
 
 function syncLangControl(rootEl, lang) {
@@ -273,6 +274,10 @@ function syncStudentDialogsLang(isAr) {
           thLight: 'فاتح',
           thDark: 'داكن',
           palette: 'الألوان',
+          palSauge: 'مريمية',
+          palAurore: 'شفق',
+          palGraphite: 'غرافيت',
+          palOcean: 'محيط',
           preferences: 'التفضيلات',
           sounds: 'الأصوات',
           soundsSub: 'مؤثرات صوتية أثناء التمارين',
@@ -316,6 +321,10 @@ function syncStudentDialogsLang(isAr) {
           thLight: 'Clair',
           thDark: 'Sombre',
           palette: 'Couleurs',
+          palSauge: 'Sauge',
+          palAurore: 'Aurore',
+          palGraphite: 'Graphite',
+          palOcean: 'Océan',
           preferences: 'Préférences',
           sounds: 'Sons',
           soundsSub: 'Retours audio pendant les exercices',
@@ -4818,6 +4827,7 @@ function runEffects(effects) {
         }
         renderPwaBox();
         if (!dlg.open) {
+          settingsLookBefore = { lang, theme: th, pal };
           if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
           dlg.returnValue = '';
           dlg.showModal();
@@ -5833,6 +5843,16 @@ function bindEvents() {
   });
 
   const setDlgEl = document.getElementById('set');
+  // Langue, thème et couleurs s'appliquent dès le clic : « Annuler » remet ceux d'avant.
+  // La croix et Échap ferment simplement, en gardant ce qui est à l'écran.
+  const restoreSettingsLook = () => {
+    const { lang, theme, pal } = settingsLookBefore || {};
+    if (!lang) return;
+    const root = document.documentElement;
+    if ((root.lang || 'fr') !== lang) send({ op: 'event', action: 'set-lang', data: { lang } });
+    if ((root.dataset.palette || 'quizlet') !== pal) send({ op: 'event', action: 'set-palette', data: { pal } });
+    if ((root.dataset.theme || 'auto') !== theme) send({ op: 'event', action: 'set-theme', data: { theme } });
+  };
   if (setDlgEl) {
     bindDialogLightDismiss(setDlgEl);
     setDlgEl.addEventListener('close', (ev) => {
@@ -5845,6 +5865,7 @@ function bindEvents() {
       const dlg = ev.target;
       const rv = dlg.returnValue;
       dlg.returnValue = '';
+      if (rv === 'cancel') restoreSettingsLook();
       if (rv !== 'ok') return;
       const form = document.getElementById('sf');
       if (!form) return;

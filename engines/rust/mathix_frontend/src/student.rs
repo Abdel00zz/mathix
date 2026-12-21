@@ -955,25 +955,6 @@ impl App {
             Action::SetLang => {
                 let next = if value == "ar" || data["lang"].as_str() == Some("ar") { "ar" } else { "fr" };
                 if next != self.store.lang() {
-                    if next == "ar" {
-                        let cur_pal = self.store.palette().to_string();
-                        if cur_pal != "mineral" {
-                            let _ = self.store.set_profile_field("frPalette", json!(cur_pal));
-                        }
-                        let _ = self.store.set_profile_field("paletteVer", json!(2));
-                        let _ = self.store.set_profile_field("palette", json!("mineral"));
-                    } else {
-                        let restore_pal = self
-                            .store
-                            .profile
-                            .get("frPalette")
-                            .and_then(Value::as_str)
-                            .filter(|s| !s.is_empty() && *s != "botanique")
-                            .unwrap_or("quizlet")
-                            .to_string();
-                        let _ = self.store.set_profile_field("paletteVer", json!(2));
-                        let _ = self.store.set_profile_field("palette", json!(restore_pal));
-                    }
                     effs.push(self.store.set_profile_field("lang", json!(next)));
                     self.push_shell_sync(&mut effs);
                     self.render_current_route(&mut effs, "none");
@@ -1190,9 +1171,6 @@ impl App {
             Action::SetPalette => {
                 let pal = data["pal"].as_str().unwrap_or("quizlet");
                 let _ = self.store.set_profile_field("paletteVer", json!(2));
-                if !self.store.is_ar() {
-                    let _ = self.store.set_profile_field("frPalette", json!(pal));
-                }
                 effs.push(self.store.set_profile_field("palette", json!(pal)));
                 self.push_shell_sync(&mut effs);
                 effs.push(json!({ "type": "sound", "name": "tap" }));
@@ -1228,25 +1206,6 @@ impl App {
                 effs.push(self.store.set_profile_field("school", json!(sc_v)));
                 effs.push(self.store.set_profile_field("theme", json!(th_v)));
                 if (lang_v == "fr" || lang_v == "ar") && lang_v != self.store.lang() {
-                    if lang_v == "ar" {
-                        let cur_pal = self.store.palette().to_string();
-                        if cur_pal != "mineral" {
-                            let _ = self.store.set_profile_field("frPalette", json!(cur_pal));
-                        }
-                        let _ = self.store.set_profile_field("paletteVer", json!(2));
-                        let _ = self.store.set_profile_field("palette", json!("mineral"));
-                    } else {
-                        let restore_pal = self
-                            .store
-                            .profile
-                            .get("frPalette")
-                            .and_then(Value::as_str)
-                            .filter(|s| !s.is_empty() && *s != "botanique")
-                            .unwrap_or("quizlet")
-                            .to_string();
-                        let _ = self.store.set_profile_field("paletteVer", json!(2));
-                        let _ = self.store.set_profile_field("palette", json!(restore_pal));
-                    }
                     effs.push(self.store.set_profile_field("lang", json!(lang_v)));
                 }
                 let prev_cid = self.active_student_class_id().unwrap_or("").to_string();

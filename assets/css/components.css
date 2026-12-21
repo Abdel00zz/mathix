@@ -65,33 +65,6 @@
   overflow: hidden;
 }
 
-/* Filigrane claustra de zellige andalou au pied du rail latéral */
-.sb::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 224px;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    165deg,
-    color-mix(in oklab, var(--accent) 18%, transparent),
-    color-mix(in oklab, var(--gold) 15%, transparent)
-  );
-  -webkit-mask-image:
-    var(--zellige-mask),
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 58%, #000 100%);
-  -webkit-mask-size: 56px 56px, 100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-image:
-    var(--zellige-mask),
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 58%, #000 100%);
-  mask-size: 56px 56px, 100% 100%;
-  mask-repeat: repeat, no-repeat;
-  mask-composite: intersect;
-}
-
 .sb-sheet {
   display: flex;
   flex-direction: column;
@@ -299,7 +272,7 @@ body[data-has-sb="0"] .sb-mob-btn {
   height: 36px;
   padding: 0 10px 0 8px;
   border: 0;
-  border-radius: 11px 4px 11px 4px;
+  border-radius: var(--coin-m);
   background: transparent;
   color: var(--sb-ink);
   text-align: start;
@@ -1623,7 +1596,7 @@ button.it:active {
   --set-pad: 24px;
   --set-rule: color-mix(in oklab, var(--line) 70%, transparent);
   --set-hover: color-mix(in oklab, var(--ink) 5%, transparent);
-  --set-track: color-mix(in oklab, var(--ink) 6%, var(--surface));
+  --set-track: var(--sable);
   --set-thumb: light-dark(var(--surface), color-mix(in oklab, var(--ink) 16%, var(--surface)));
   --set-field-border: color-mix(in oklab, var(--ink) 16%, var(--line));
   width: min(94vw, 540px);
@@ -1749,7 +1722,7 @@ button.it:active {
   margin: 0;
   padding: 0 12px;
   border: 1px solid var(--set-field-border);
-  border-radius: 10px;
+  border-radius: var(--coin-m);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -1914,7 +1887,7 @@ button.it:active {
   width: auto;
   margin: 0;
   padding: 3px;
-  border-radius: 12px 4px 12px 4px;
+  border-radius: var(--coin-m);
   background: var(--set-track);
   box-shadow: inset 0 0 0 1px var(--set-rule);
 }
@@ -1927,7 +1900,7 @@ button.it:active {
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 9px 3px 9px 3px;
+  border-radius: var(--coin-s);
   background: transparent;
   color: var(--muted);
   font-size: 13px;
@@ -1979,7 +1952,7 @@ button.it:active {
   min-width: 0;
   padding: 11px 12px 10px;
   border: 1px solid var(--set-field-border);
-  border-radius: 13px 4px 13px 4px;
+  border-radius: var(--coin-m);
   background: var(--surface);
   color: var(--ink);
   font-size: 13px;
@@ -2036,7 +2009,7 @@ button.it:active {
 #set .btn {
   height: 34px;
   padding: 0 14px;
-  border-radius: 12px 4px 12px 4px;
+  border-radius: var(--coin-m);
   font-size: 13px;
   font-weight: 500;
   box-shadow: none;
@@ -2055,7 +2028,7 @@ button.it:active {
 }
 #set .btn.primary {
   border-color: transparent;
-  border-radius: 12px 4px 12px 4px;
+  border-radius: var(--coin-m);
   background: linear-gradient(
     155deg,
     color-mix(in oklab, var(--accent) 91%, #ffffff) 0%,
@@ -2831,7 +2804,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   gap: 8px;
 }
 
-/* Scène de marque couronnée d'un claustra de zellige andalou */
+/* Scène de marque */
 .login-hero {
   position: relative;
   overflow: hidden;
@@ -2844,29 +2817,6 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   justify-content: center;
   background: var(--lg-stage);
   color: var(--lg-ink);
-}
-.login-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    155deg,
-    color-mix(in oklab, var(--lg-acc) 20%, transparent),
-    color-mix(in oklab, var(--gold, #7a5a2b) 16%, transparent)
-  );
-  -webkit-mask-image:
-    var(--zellige-mask),
-    radial-gradient(ellipse 56% 48% at 50% 50%, transparent 12%, rgba(0, 0, 0, 0.7) 75%, #000 100%);
-  -webkit-mask-size: 64px 64px, 100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-image:
-    var(--zellige-mask),
-    radial-gradient(ellipse 56% 48% at 50% 50%, transparent 12%, rgba(0, 0, 0, 0.7) 75%, #000 100%);
-  mask-size: 64px 64px, 100% 100%;
-  mask-repeat: repeat, no-repeat;
-  mask-composite: intersect;
 }
 .login-brand {
   position: relative;
@@ -2928,7 +2878,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   margin-bottom: 18px;
-  border-radius: 16px 5px 16px 5px;
+  border-radius: var(--coin-l);
   background: var(--lg-field);
   box-shadow: inset 0 0 0 1px var(--lg-line);
 }
@@ -2937,7 +2887,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   inset-block: 4px;
   inset-inline-start: 4px;
   width: calc(50% - 4px);
-  border-radius: 12px 4px 12px 4px;
+  border-radius: var(--coin-m);
   background: var(--lg-sheet);
   box-shadow: 0 1px 3px light-dark(rgb(23 33 28 / .14), rgb(0 0 0 / .5)), 0 0 0 1px var(--lg-line);
 }
@@ -2979,7 +2929,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   height: 50px;
   padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: 14px 5px 14px 5px;
+  border-radius: var(--coin-m);
   background: var(--lg-field);
   color: var(--lg-ink);
   font: 400 16px var(--sans);
@@ -3011,7 +2961,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
 .login-eye:hover { color: var(--lg-ink); }
 .login-hint { font-size: 12.5px; color: var(--lg-mut); }
 
-/* Bouton principal : encre cyprès, glaçure zellige sauge au survol / à l'appui. */
+/* Bouton principal : encre cyprès, vert sauge au survol / à l'appui. */
 .login-submit {
   position: relative;
   overflow: hidden;
@@ -3020,7 +2970,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   height: 52px;
   margin-top: 4px;
   border: 0;
-  border-radius: 16px 5px 16px 5px;
+  border-radius: var(--coin-m);
   background: var(--lg-ink);
   color: var(--lg-sheet);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -3061,7 +3011,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   justify-content: center;
   gap: 10px;
   border: 1px solid var(--lg-line);
-  border-radius: 16px 5px 16px 5px;
+  border-radius: var(--coin-m);
   background: var(--lg-sheet);
   color: var(--lg-ink);
   font: 700 15px var(--sans);
