@@ -8,6 +8,7 @@ use crate::actions::Action;
 use crate::html::{icon, lang_selector_capsule, theme_toggle_button, BRAND_GLYPH};
 use crate::models::ClassEntry;
 use crate::store::Store;
+use super::dashboard::{class_crumb_parts, ordinal_html};
 
 fn parse_classes(classes: &[Value]) -> Vec<ClassEntry> {
     classes
@@ -51,19 +52,22 @@ pub fn render_role_results(classes: &[Value], filter: &str, store: &Store) -> St
             @for cls in &filtered {
                 @let title = if cls.title.is_empty() { cls.id.as_str() } else { cls.title.as_str() };
                 @let is_cur = cls.id == cur_class;
+                @let (niv, fil) = class_crumb_parts(&cls.id, title, is_ar);
                 @let href = format!("#/eleve/{}", cls.id);
                 li {
                     a
+                        aria-current=[is_cur.then_some("true")]
                         class=(if is_cur { "it is-cur" } else { "it" })
                         href=(href)
                         data-action=(Action::PickClass)
                         data-class=(cls.id)
                     {
-                        span class="rt2" {
-                            @if is_cur {
-                                span class="cls-cur-dot" aria-hidden="true" {}
+                        span class="rt2 ar-auto" {
+                            span class="cls-niv" { (PreEscaped(ordinal_html(&niv))) }
+                            @if !fil.is_empty() {
+                                " "
+                                span class="cls-fil" { (PreEscaped(ordinal_html(&fil))) }
                             }
-                            (title)
                         }
                         (PreEscaped(&chev))
                     }
@@ -437,9 +441,9 @@ pub fn render_role_picker(classes: &[Value], filter: &str, store: &Store, is_dar
     let theme_btn = theme_toggle_button(is_dark, theme_lbl, "hero-theme-btn");
     let google_markup = render_role_google_auth(store);
     let (kicker_lbl, h1_lbl, all_lbl, lyc_lbl, col_lbl) = if is_ar {
-        ("المستويات", "مستواك الدراسي", "الكل", "الثانوي التأهيلي", "الإعدادي")
+        ("مرحبًا بك في Mathix", "اختر مستواك الدراسي", "الكل", "الثانوي التأهيلي", "الإعدادي")
     } else {
-        ("Classes", "Votre classe", "Tous", "Lycée", "Collège")
+        ("Bienvenue sur Mathix", "Choisissez votre classe", "Tous", "Lycée", "Collège")
     };
 
     html! {
@@ -454,36 +458,39 @@ pub fn render_role_picker(classes: &[Value], filter: &str, store: &Store, is_dar
                 }
                 h1 class="ar-auto" tabindex="-1" { (h1_lbl) }
             }
-            div class="flt-dock" {
-                div class="flt-row" {
-                    div class="exam-filters" role="group" aria-label="Cycle" {
-                        span class="ef-morph-pill" aria-hidden="true" {}
-                        button
-                            type="button"
-                            class="ef-btn ar-auto"
-                            data-action=(Action::RoleFilter)
-                            data-filter="all"
-                            aria-pressed=(filter == "all")
-                        {
-                            (all_lbl) " " em class="flt-cnt" { (total) }
-                        }
-                        button
-                            type="button"
-                            class="ef-btn ar-auto"
-                            data-action=(Action::RoleFilter)
-                            data-filter="lycee"
-                            aria-pressed=(filter == "lycee")
-                        {
-                            (lyc_lbl) " " em class="flt-cnt" { (lycee_n) }
-                        }
-                        button
-                            type="button"
-                            class="ef-btn ar-auto"
-                            data-action=(Action::RoleFilter)
-                            data-filter="college"
-                            aria-pressed=(filter == "college")
-                        {
-                            (col_lbl) " " em class="flt-cnt" { (college_n) }
+            // Un seul cycle au catalogue : un filtre n'aurait rien à trier.
+            @if lycee_n > 0 && college_n > 0 {
+                div class="flt-dock" {
+                    div class="flt-row" {
+                        div class="exam-filters" role="group" aria-label="Cycle" {
+                            span class="ef-morph-pill" aria-hidden="true" {}
+                            button
+                                type="button"
+                                class="ef-btn ar-auto"
+                                data-action=(Action::RoleFilter)
+                                data-filter="all"
+                                aria-pressed=(filter == "all")
+                            {
+                                (all_lbl) " " em class="flt-cnt" { (total) }
+                            }
+                            button
+                                type="button"
+                                class="ef-btn ar-auto"
+                                data-action=(Action::RoleFilter)
+                                data-filter="lycee"
+                                aria-pressed=(filter == "lycee")
+                            {
+                                (lyc_lbl) " " em class="flt-cnt" { (lycee_n) }
+                            }
+                            button
+                                type="button"
+                                class="ef-btn ar-auto"
+                                data-action=(Action::RoleFilter)
+                                data-filter="college"
+                                aria-pressed=(filter == "college")
+                            {
+                                (col_lbl) " " em class="flt-cnt" { (college_n) }
+                            }
                         }
                     }
                 }

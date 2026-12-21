@@ -2,15 +2,17 @@
 //! validation Rust des publications Studio et capteurs de pilotage (`mathix_backend::store`).
 //!
 //! S'appuie directement sur `json_engine` et `math_engine` en Rust natif :
-//! - `json_engine::exercise::op_merge_progress` pour la fusion CRDT des 5 namespaces élèves.
+//! - `json_engine::exercise::merge_progress` pour la fusion CRDT des 5 namespaces élèves.
 //! - `json_engine::exercise::merge_overrides_with_ttl` pour la fusion par chemin + tombstones 30 j.
 //! - `json_engine::studio` / `json_engine::schemas` pour vérifier la validité des publications Studio.
 //! - `json_engine::exercise::summarize_student_record` & `extract_chapter_sensor_slice` pour l'Admin.
 
 use std::collections::HashMap;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::RwLock;
+use std::sync::{Arc, Condvar, Mutex, RwLock};
+use std::thread::JoinHandle;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -21,7 +23,7 @@ use crate::auth::{
 };
 use json_engine::exercise::{
     extract_chapter_sensor_slice, is_forbidden_key, is_override_tombstone,
-    merge_overrides_with_ttl, op_merge_progress, sanitize_str, summarize_student_record,
+    merge_overrides_with_ttl, merge_progress, sanitize_str, summarize_student_record,
 };
 
 pub const ADMIN_WRITE_NS: &[&str] = &["users", "overrides", "config", "history"];
@@ -35,6 +37,7 @@ pub const STUDENT_NS: &[&str] = &[
 const MAX_EVENTS: usize = 200;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default)]
 pub struct StoreDb {
     pub rev: u64,
     pub pub_rev: u64,
@@ -69,48 +72,139 @@ impl Default for StoreDb {
     }
 }
 
+/// Écriture groupée du magasin. Chaque modification prend un numéro sous le verrou de la
+/// base, puis attend, verrou rendu, que ce numéro soit sur le disque : dix élèves qui
+/// enregistrent ensemble partagent une seule écriture, et aucune lecture n'attend le disque.
+struct Disk {
+    path: PathBuf,
+    progress: Mutex<Progress>,
+    changed: Condvar,
+}
+
+#[derive(Default)]
+struct Progress {
+    wanted: u64,
+    done: u64,
+    failing: bool,
+    stop: bool,
+}
+
+impl Disk {
+    /// À appeler en tenant le verrou d'écriture de la base.
+    fn mark(&self) -> u64 {
+        let mut p = self.progress.lock().unwrap();
+        p.wanted += 1;
+        self.changed.notify_all();
+        p.wanted
+    }
+
+    fn wait(&self, ticket: u64) {
+        let p = self.progress.lock().unwrap();
+        drop(self.changed.wait_while(p, |p| p.done < ticket).unwrap());
+    }
+
+    fn save(&self, bytes: &[u8]) -> std::io::Result<()> {
+        if let Some(parent) = self.path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let tmp = self.path.with_extension("json.tmp");
+        let mut file = fs::File::create(&tmp)?;
+        file.write_all(bytes)?;
+        // Le renommage ne protège que si le contenu est déjà sur le disque.
+        file.sync_all()?;
+        fs::rename(&tmp, &self.path)
+    }
+
+    fn run(&self, db: &RwLock<StoreDb>) {
+        loop {
+            let p = self.progress.lock().unwrap();
+            let p = self.changed.wait_while(p, |p| p.wanted == p.done && !p.stop).unwrap();
+            if p.wanted == p.done {
+                return;
+            }
+            drop(p);
+            let (ticket, bytes) = {
+                let db = db.read().unwrap();
+                // Sous ce verrou aucune modification n'est en cours : le numéro est exact.
+                (self.progress.lock().unwrap().wanted, serde_json::to_vec(&*db))
+            };
+            let saved = bytes.map_err(std::io::Error::from).and_then(|b| self.save(&b));
+            let mut p = self.progress.lock().unwrap();
+            if let Err(e) = &saved
+                && !p.failing
+            {
+                eprintln!("Magasin non enregistré ({}) : {e}", self.path.display());
+            }
+            p.failing = saved.is_err();
+            p.done = ticket;
+            self.changed.notify_all();
+        }
+    }
+}
+
 pub struct StoreState {
-    db: RwLock<StoreDb>,
-    store_file: Option<PathBuf>,
+    db: Arc<RwLock<StoreDb>>,
+    disk: Option<(Arc<Disk>, Option<JoinHandle<()>>)>,
+}
+
+impl Drop for StoreState {
+    fn drop(&mut self) {
+        if let Some((disk, thread)) = &mut self.disk {
+            disk.progress.lock().unwrap().stop = true;
+            disk.changed.notify_all();
+            if let Some(t) = thread.take() {
+                let _ = t.join();
+            }
+        }
+    }
+}
+
+/// Lit le magasin. Un fichier illisible est mis de côté, jamais écrasé par une base vide.
+fn load_store(path: &Path) -> StoreDb {
+    let Ok(raw) = fs::read(path) else {
+        return StoreDb::default();
+    };
+    serde_json::from_slice(&raw).unwrap_or_else(|e| {
+        let aside = path.with_extension(format!("illisible-{}.json", now_ms()));
+        let kept = fs::rename(path, &aside);
+        eprintln!("Magasin illisible ({e}). Copie gardée : {} ({kept:?})", aside.display());
+        StoreDb::default()
+    })
 }
 
 impl StoreState {
     pub fn new(data_dir: Option<&Path>) -> Self {
-        let store_file = data_dir.map(|d| d.join("mathix-store.json"));
-        let mut initial = StoreDb::default();
-        if let Some(ref path) = store_file
-            && path.is_file()
-            && let Ok(raw) = fs::read_to_string(path)
-            && let Ok(parsed) = serde_json::from_str::<StoreDb>(&raw)
-        {
-            initial = parsed;
-        }
-        Self {
-            db: RwLock::new(initial),
-            store_file,
-        }
+        let path = data_dir.map(|d| d.join("mathix-store.json"));
+        let db = Arc::new(RwLock::new(path.as_deref().map(load_store).unwrap_or_default()));
+        let disk = path.map(|path| {
+            let disk = Arc::new(Disk { path, progress: Mutex::default(), changed: Condvar::new() });
+            let (d, b) = (disk.clone(), db.clone());
+            let thread = std::thread::Builder::new()
+                .name("mathix-store".into())
+                .spawn(move || d.run(&b))
+                .expect("fil d'écriture du magasin");
+            (disk, Some(thread))
+        });
+        Self { db, disk }
     }
 
     pub fn persistence_mode(&self) -> &'static str {
-        if self.store_file.is_some() {
+        if self.disk.is_some() {
             "rust-disk"
         } else {
             "rust-memory"
         }
     }
 
-    fn persist_locked(&self, db: &StoreDb) {
-        let Some(ref path) = self.store_file else {
-            return;
-        };
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        let tmp = path.with_extension("json.tmp");
-        if let Ok(serialized) = serde_json::to_vec(db)
-            && fs::write(&tmp, serialized).is_ok()
-        {
-            let _ = fs::rename(&tmp, path);
+    /// Réserve l'écriture d'une modification ; `_db` prouve que le verrou est tenu.
+    fn persist_locked(&self, _db: &StoreDb) -> u64 {
+        self.disk.as_ref().map_or(0, |(d, _)| d.mark())
+    }
+
+    /// Attend que la modification soit sur le disque. À appeler une fois le verrou rendu.
+    fn wait_saved(&self, ticket: u64) {
+        if let Some((d, _)) = &self.disk {
+            d.wait(ticket);
         }
     }
 
@@ -140,14 +234,17 @@ impl StoreState {
         }
         let generated = random_hex(32);
         db.token_secret = Some(generated.clone());
-        self.persist_locked(&db);
+        let ticket = self.persist_locked(&db);
+        drop(db);
+        self.wait_saved(ticket);
         generated
     }
 
     pub fn ping(&self) -> Value {
+        let disk_ok = self.disk.as_ref().is_none_or(|(d, _)| !d.progress.lock().unwrap().failing);
         let db = self.db.read().unwrap();
         json!({
-            "ok": true,
+            "ok": disk_ok,
             "persistence": self.persistence_mode(),
             "rev": db.rev,
             "pubRev": db.pub_rev,
@@ -210,7 +307,7 @@ impl StoreState {
             }
             db.users = Value::Array(list);
             db.rev += 1;
-            self.persist_locked(&db);
+            self.persist_locked(&db); // attendu par la fusion qui suit
         }
 
         // Initialise le dossier élève CRDT avec son profil téléphone
@@ -302,7 +399,9 @@ impl StoreState {
         }
         db.events.truncate(MAX_EVENTS);
         db.rev += 1;
-        self.persist_locked(&db);
+        let ticket = self.persist_locked(&db);
+        drop(db);
+        self.wait_saved(ticket);
         count
     }
 
@@ -350,12 +449,12 @@ impl StoreState {
 
         let now = now_ms();
         let mut db = self.db.write().unwrap();
-        let current = db
+        // La fiche sort de la base le temps de la fusion (verrou tenu) : aucune copie à faire.
+        let mut next = db
             .students
-            .get(effective_id)
-            .cloned()
+            .remove(effective_id)
             .unwrap_or_else(|| Self::empty_student_record(effective_id, phone_user));
-        let prev_st_rev = current
+        let prev_st_rev = next
             .get("stRev")
             .and_then(Value::as_u64)
             .or_else(|| db.st_rev.get(effective_id).copied())
@@ -365,13 +464,13 @@ impl StoreState {
         let next_phone = phone_user
             .map(|u| u.phone.as_str())
             .filter(|s| !s.is_empty())
-            .or_else(|| current.get("phone").and_then(Value::as_str))
+            .or_else(|| next.get("phone").and_then(Value::as_str))
             .unwrap_or("")
             .to_string();
         let next_provider = if !next_phone.is_empty() {
             "phone"
         } else {
-            current
+            next
                 .get("authProvider")
                 .and_then(Value::as_str)
                 .unwrap_or("local")
@@ -380,11 +479,10 @@ impl StoreState {
         let display_name = phone_user
             .map(|u| u.name.as_str())
             .filter(|s| !s.is_empty())
-            .or_else(|| current.get("displayName").and_then(Value::as_str))
+            .or_else(|| next.get("displayName").and_then(Value::as_str))
             .unwrap_or("")
             .to_string();
 
-        let mut next = current.clone();
         if let Some(obj) = next.as_object_mut() {
             obj.insert("uid".into(), json!(effective_id));
             obj.insert("phone".into(), json!(next_phone));
@@ -402,33 +500,18 @@ impl StoreState {
         }
 
         let mut updated: u64 = if reset { 4 } else { 0 };
-        if let Some(ns_map) = namespaces.as_object() {
-            if reset {
-                if let Some(prof_in) = ns_map.get("profile").filter(|v| v.is_object()) {
-                    let merged_prof = op_merge_progress(&json!({
-                        "namespace": "profile",
-                        "local": current.get("profile").cloned().unwrap_or_else(|| json!({})),
-                        "remote": prof_in,
-                    }));
-                    if let Some(m) = merged_prof.get("merged") {
-                        next["profile"] = m.clone();
-                    }
-                }
-            } else {
-                for &ns in STUDENT_NS {
-                    let Some(incoming) = ns_map.get(ns).filter(|v| v.is_object()) else {
-                        continue;
-                    };
-                    let res = op_merge_progress(&json!({
-                        "namespace": ns,
-                        "local": current.get(ns).cloned().unwrap_or_else(|| json!({})),
-                        "remote": incoming,
-                    }));
-                    if let Some(m) = res.get("merged") {
-                        next[ns] = m.clone();
-                        updated += 1;
-                    }
-                }
+        for &ns in STUDENT_NS {
+            if reset && ns != "profile" {
+                continue;
+            }
+            let Some(incoming) = namespaces.get(ns).and_then(Value::as_object) else {
+                continue;
+            };
+            let empty = Map::new();
+            let local = next.get(ns).and_then(Value::as_object).unwrap_or(&empty);
+            if let Some(merged) = merge_progress(ns, local, incoming) {
+                next[ns] = merged;
+                updated += u64::from(!reset);
             }
         }
 
@@ -499,16 +582,18 @@ impl StoreState {
         db.students_meta.insert(effective_id.to_string(), summary);
         db.st_rev.insert(effective_id.to_string(), next_st_rev);
         db.rev += 1;
-        let pub_rev = db.pub_rev;
-        self.persist_locked(&db);
+        let (rev, pub_rev) = (db.rev, db.pub_rev);
+        let ticket = self.persist_locked(&db);
+        drop(db);
+        self.wait_saved(ticket);
 
-        Ok(json!({
-            "updated": updated,
-            "rev": db.rev,
-            "pubRev": pub_rev,
-            "stRev": next_st_rev,
-            "student": next,
-        }))
+        let mut out = Map::new();
+        out.insert("updated".into(), json!(updated));
+        out.insert("rev".into(), json!(rev));
+        out.insert("pubRev".into(), json!(pub_rev));
+        out.insert("stRev".into(), json!(next_st_rev));
+        out.insert("student".into(), next);
+        Ok(Value::Object(out))
     }
 
     pub fn get_student_sync_snapshot(
@@ -757,7 +842,9 @@ impl StoreState {
                 if bump_pub_rev {
                     db.pub_rev += 1;
                 }
-                self.persist_locked(&db);
+                let ticket = self.persist_locked(&db);
+                drop(db);
+                self.wait_saved(ticket);
             }
         }
 
@@ -1147,5 +1234,77 @@ impl StoreState {
         }
         self.append_event("user-delete", &format!("Compte {uid} supprimé"), "admin");
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_dir(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("mathix-{tag}-{}", random_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn acknowledged_syncs_are_already_on_disk() {
+        let dir = temp_dir("ecriture");
+        let store = StoreState::new(Some(&dir));
+        std::thread::scope(|s| {
+            for i in 0..16 {
+                let store = &store;
+                s.spawn(move || {
+                    let id = format!("st-{i:016x}");
+                    for _ in 0..5 {
+                        store.merge_student_sync(&id, &json!({ "profile": { "firstName": "Aya" } }), &[], None, false).unwrap();
+                    }
+                });
+            }
+        });
+        // Relu sans fermer le premier magasin : l'accusé de réception suffit.
+        let again: StoreDb = serde_json::from_slice(&fs::read(dir.join("mathix-store.json")).unwrap()).unwrap();
+        assert_eq!(again.students.len(), 16);
+        assert!(again.students.values().all(|v| v["stRev"] == 5 && v["profile"]["firstName"] == "Aya"));
+        assert_eq!(again.rev, 81);
+        drop(store);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn unreadable_store_is_kept_aside_and_never_overwritten() {
+        let dir = temp_dir("illisible");
+        fs::write(dir.join("mathix-store.json"), b"{\"rev\": 12, \"students").unwrap();
+        let store = StoreState::new(Some(&dir));
+        assert!(store.append_event("info", "redémarrage", "admin"));
+        drop(store);
+        let aside = fs::read_dir(&dir).unwrap().flatten().find(|e| e.file_name().to_string_lossy().contains("illisible-")).unwrap();
+        assert_eq!(fs::read(aside.path()).unwrap(), b"{\"rev\": 12, \"students");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_full_disk_answers_and_is_reported() {
+        // Le « dossier » de données est un fichier : aucune écriture ne peut aboutir.
+        let dir = temp_dir("plein");
+        fs::write(dir.join("bloque"), b"x").unwrap();
+        let store = StoreState::new(Some(&dir.join("bloque")));
+        assert!(store.append_event("info", "test", "admin"));
+        assert_eq!(store.ping()["ok"], false);
+        drop(store);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn reset_keeps_profile_and_clears_progress() {
+        let store = StoreState::new(None);
+        let id = "st-00000000000000aa";
+        let quiz = json!({ "c": { "answeredPct": 50, "history": [{ "at": 1, "pct": 50, "score": 1, "total": 2 }] } });
+        store.merge_student_sync(id, &json!({ "profile": { "firstName": "Aya" }, "progress-quiz": quiz }), &[], None, false).unwrap();
+        let out = store.merge_student_sync(id, &json!({ "progress-quiz": quiz }), &[], None, true).unwrap();
+        assert_eq!(out["updated"], 4);
+        assert_eq!(out["student"]["progress-quiz"], json!({}));
+        assert_eq!(out["student"]["profile"]["firstName"], "Aya");
+        assert_eq!(out["stRev"], 2);
     }
 }

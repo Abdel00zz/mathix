@@ -22,7 +22,11 @@ struct Receipt {
 }
 
 #[derive(Default)]
-pub struct ReplayLog(Mutex<VecDeque<Receipt>>);
+pub struct ReplayLog {
+    log: Mutex<VecDeque<Receipt>>,
+    // Deux envois du même élève passent l'un après l'autre ; deux élèves ne s'attendent pas.
+    owners: [Mutex<()>; 32],
+}
 
 impl ReplayLog {
     pub fn run(
@@ -42,8 +46,9 @@ impl ReplayLog {
             };
         }
         let digest: [u8; 32] = Sha256::digest(body.to_string()).into();
-        // Le magasin local est synchrone. Une seule écriture peut réserver le même ID.
-        let mut log = self.0.lock().unwrap();
+        let slot = owner.bytes().fold(0usize, |h, b| h.wrapping_mul(31).wrapping_add(b.into()));
+        let _turn = self.owners[slot % self.owners.len()].lock().unwrap();
+        let mut log = self.log.lock().unwrap();
         while log.front().is_some_and(|r| r.at.elapsed() >= WINDOW) {
             log.pop_front();
         }
@@ -53,12 +58,14 @@ impl ReplayLog {
             }
             return super::json_bytes(StatusCode::OK, old.bytes.clone(), &[]);
         }
+        drop(log);
         let mut value = match apply() {
             Ok(v) => v,
             Err(err) => return err,
         };
         value["opId"] = json!(id);
         let bytes = serde_json::to_vec(&value).unwrap();
+        let mut log = self.log.lock().unwrap();
         let mut size = bytes.len() + log.iter().map(|r| r.bytes.len()).sum::<usize>();
         while log.len() >= 256 || size > MAX_BYTES {
             let Some(old) = log.pop_front() else { break };

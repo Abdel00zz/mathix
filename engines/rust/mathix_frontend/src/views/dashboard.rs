@@ -232,7 +232,7 @@ pub fn render_dashboard(data: &DashboardData, st: &DashboardState, store: &Store
 
 /// Niveau et filière d'une classe, pour le fil d'Ariane de l'en-tête :
 /// « 2e Bac / Sciences Expérimentales », « الثانية باكالوريا / علوم تجريبية ».
-fn class_crumb_parts(class_id: &str, title: &str, is_ar: bool) -> (String, String) {
+pub(super) fn class_crumb_parts(class_id: &str, title: &str, is_ar: bool) -> (String, String) {
     if is_ar {
         let ar = match class_id {
             "tronc-commun-sc" => Some(("الجذع المشترك", "علمي")),
@@ -263,13 +263,14 @@ fn class_crumb_parts(class_id: &str, title: &str, is_ar: bool) -> (String, Strin
 }
 
 /// Ordinal à la française en tête de libellé : « 2e Bac » → 2<sup>e</sup>&nbsp;Bac,
-/// « 1re année » → 1<sup>re</sup>&nbsp;année ; le reste est échappé tel quel.
+/// « 1re année » → 1<sup>re</sup>&nbsp;année. « 2ème » et « 1ère », fautifs mais courants
+/// dans les titres saisis, prennent la même forme ; le reste est échappé tel quel.
 pub(crate) fn ordinal_html(text: &str) -> String {
     let digits = text.bytes().take_while(u8::is_ascii_digit).count();
     if digits > 0 {
         let rest = &text[digits..];
-        for suf in ["re", "er", "e"] {
-            if let Some(after) = rest.strip_prefix(suf).and_then(|r| r.strip_prefix(' ')) {
+        for (written, suf) in [("re", "re"), ("er", "er"), ("e", "e"), ("ère", "re"), ("ème", "e")] {
+            if let Some(after) = rest.strip_prefix(written).and_then(|r| r.strip_prefix(' ')) {
                 return format!("{}<sup>{suf}</sup>&nbsp;{}", &text[..digits], esc(after.trim_start()));
             }
         }
@@ -2743,6 +2744,8 @@ mod tests {
         assert!(h.contains(r#"aria-label="2e Bac Sciences Expérimentales · Changer de classe""#));
         let c = class_crumb("1ere-annee-college", "1re année collégiale", false);
         assert!(c.contains(r#"<span class="hk-fil">1<sup>re</sup>&nbsp;année</span>"#));
+        assert_eq!(ordinal_html("2ème Bac"), "2<sup>e</sup>&nbsp;Bac");
+        assert_eq!(ordinal_html("1ère Bac"), "1<sup>re</sup>&nbsp;Bac");
         assert_eq!(ordinal_html("Tronc commun"), "Tronc commun");
         assert_eq!(ordinal_html("2024"), "2024");
     }

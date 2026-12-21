@@ -36,7 +36,7 @@ use crate::auth::{
     normalize_phone, now_ms, verify_admin_passcode_raw, verify_scrypt, AuthGuard, StudentAccount,
 };
 use crate::engine::EngineHub;
-use crate::http_static::serve_static_request;
+use crate::http_static::{serve_static_request, StaticFiles};
 use crate::media::MediaStore;
 use crate::store::{StoreState, ADMIN_WRITE_NS};
 use json_engine::exercise::sanitize_str;
@@ -49,6 +49,7 @@ pub struct BackendState {
     pub store: StoreState,
     pub media: MediaStore,
     pub engine: EngineHub,
+    files: StaticFiles,
     replay: replay::ReplayLog,
 }
 
@@ -64,6 +65,7 @@ impl BackendState {
             store,
             media,
             engine,
+            files: StaticFiles::default(),
             replay: replay::ReplayLog::default(),
         }
     }
@@ -87,6 +89,18 @@ pub fn build_router(state: Arc<BackendState>) -> Router {
         .fallback(handle_fallback)
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES + 64 * 1024))
         .with_state(state)
+}
+
+/// Disque, scrypt, compression et moteurs bloquent le fil qui les exécute : ils tournent
+/// hors des fils réseau, qui restent libres de répondre aux autres.
+async fn offload(work: impl FnOnce() -> Response + Send + 'static) -> Response {
+    tokio::task::spawn_blocking(work).await.unwrap_or_else(|_| {
+        json_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            &json!({ "ok": false, "error": "Erreur interne" }),
+            &[],
+        )
+    })
 }
 
 fn json_response(status: StatusCode, payload: &Value, extra_headers: &[(&str, String)]) -> Response {
@@ -174,11 +188,15 @@ async fn handle_health(
 
 /* ── /api/engine · /api/json-engine · /api/math-engine ──────────────────── */
 
-async fn handle_engine(
+async fn handle_engine(headers: HeaderMap, state: State<Arc<BackendState>>, body: Bytes) -> Response {
+    offload(move || engine_request(headers, state, body)).await
+}
+
+fn engine_request(
     headers: HeaderMap,
     State(state): State<Arc<BackendState>>,
     body_bytes: Bytes,
-) -> impl IntoResponse {
+) -> Response {
     let req = match parse_json_bytes(&body_bytes) {
         Ok(v) => v,
         Err(resp) => return resp,
@@ -214,7 +232,11 @@ async fn handle_engine(
     )
 }
 
-async fn handle_json_engine(body_bytes: Bytes) -> impl IntoResponse {
+async fn handle_json_engine(body: Bytes) -> Response {
+    offload(move || json_engine_request(body)).await
+}
+
+fn json_engine_request(body_bytes: Bytes) -> Response {
     if body_bytes.len() > MAX_BODY_BYTES {
         return json_response(
             StatusCode::PAYLOAD_TOO_LARGE,
@@ -233,7 +255,11 @@ async fn handle_json_engine(body_bytes: Bytes) -> impl IntoResponse {
         .unwrap()
 }
 
-async fn handle_math_engine(body_bytes: Bytes) -> impl IntoResponse {
+async fn handle_math_engine(body: Bytes) -> Response {
+    offload(move || math_engine_request(body)).await
+}
+
+fn math_engine_request(body_bytes: Bytes) -> Response {
     if body_bytes.len() > MAX_BODY_BYTES {
         return json_response(
             StatusCode::PAYLOAD_TOO_LARGE,
@@ -254,13 +280,17 @@ async fn handle_math_engine(body_bytes: Bytes) -> impl IntoResponse {
 
 /* ── /api/auth ──────────────────────────────────────────────────────────── */
 
-async fn handle_auth(
+async fn handle_auth(method: Method, headers: HeaderMap, query: Query<HashMap<String, String>>, state: State<Arc<BackendState>>, body: Bytes) -> Response {
+    offload(move || auth_request(method, headers, query, state, body)).await
+}
+
+fn auth_request(
     method: Method,
     headers: HeaderMap,
     Query(query): Query<HashMap<String, String>>,
     State(state): State<Arc<BackendState>>,
     body_bytes: Bytes,
-) -> impl IntoResponse {
+) -> Response {
     let query_scope = query.get("scope").map(String::as_str).unwrap_or("");
     let persistence = state.store.persistence_mode();
     let secret = state.store.signing_secret();
@@ -665,13 +695,17 @@ async fn handle_auth(
 
 /* ── /api/sync ──────────────────────────────────────────────────────────── */
 
-async fn handle_sync(
+async fn handle_sync(method: Method, headers: HeaderMap, query: Query<HashMap<String, String>>, state: State<Arc<BackendState>>, body: Bytes) -> Response {
+    offload(move || sync_request(method, headers, query, state, body)).await
+}
+
+fn sync_request(
     method: Method,
     headers: HeaderMap,
     Query(query): Query<HashMap<String, String>>,
     State(state): State<Arc<BackendState>>,
     body_bytes: Bytes,
-) -> impl IntoResponse {
+) -> Response {
     let persistence = state.store.persistence_mode();
     let secret = state.store.signing_secret();
 
@@ -1001,12 +1035,16 @@ async fn handle_sync(
 
 /* ── /api/events ────────────────────────────────────────────────────────── */
 
-async fn handle_events(
+async fn handle_events(method: Method, headers: HeaderMap, state: State<Arc<BackendState>>, body: Bytes) -> Response {
+    offload(move || events_request(method, headers, state, body)).await
+}
+
+fn events_request(
     method: Method,
     headers: HeaderMap,
     State(state): State<Arc<BackendState>>,
     body_bytes: Bytes,
-) -> impl IntoResponse {
+) -> Response {
     let persistence = state.store.persistence_mode();
     match method {
         Method::GET => {
@@ -1062,13 +1100,17 @@ async fn handle_events(
 
 /* ── /api/media ─────────────────────────────────────────────────────────── */
 
-async fn handle_media(
+async fn handle_media(method: Method, headers: HeaderMap, query: Query<HashMap<String, String>>, state: State<Arc<BackendState>>, body_bytes: Bytes) -> Response {
+    offload(move || media_request(method, headers, query, state, body_bytes)).await
+}
+
+fn media_request(
     method: Method,
     headers: HeaderMap,
     Query(query): Query<HashMap<String, String>>,
     State(state): State<Arc<BackendState>>,
     body_bytes: Bytes,
-) -> impl IntoResponse {
+) -> Response {
     let persistence = state.store.persistence_mode();
     match method {
         Method::GET => {
@@ -1168,26 +1210,19 @@ async fn handle_media(
 
 /* ── Fallback : routes API inconnues (404 JSON) ou fichiers statiques ──── */
 
-async fn handle_fallback(
-    State(state): State<Arc<BackendState>>,
-    req: Request,
-) -> impl IntoResponse {
-    let uri = req.uri();
-    let pathname = uri.path();
-    if pathname.starts_with("/api/") {
+async fn handle_fallback(State(state): State<Arc<BackendState>>, req: Request) -> Response {
+    if req.uri().path().starts_with("/api/") {
         return json_response(
             StatusCode::NOT_FOUND,
             &json!({ "ok": false, "error": "Endpoint API introuvable" }),
             &[],
         );
     }
-    serve_static_request(
-        req.method(),
-        pathname,
-        uri.query(),
-        req.headers(),
-        &state.root_dir,
-    )
+    let (req, _) = req.into_parts();
+    offload(move || {
+        serve_static_request(&state.files, &req.method, req.uri.path(), req.uri.query(), &req.headers, &state.root_dir)
+    })
+    .await
 }
 
 pub fn resolve_project_root() -> PathBuf {

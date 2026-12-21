@@ -40,7 +40,7 @@ const ADMIN_ONLY_OPS: &[&str] = &[
 struct CachedDoc {
     mtime: Option<SystemTime>,
     size: u64,
-    value: Value,
+    value: Arc<Value>,
 }
 
 pub struct DataCatalog {
@@ -66,7 +66,7 @@ impl DataCatalog {
     }
 
     /// Lit un document JSON du corpus `public/data/...` avec revalidation `mtime` + `size` O(1).
-    pub fn load_doc(&self, raw_id: &str) -> Option<Value> {
+    pub fn load_doc(&self, raw_id: &str) -> Option<Arc<Value>> {
         let clean = raw_id.trim().trim_start_matches('/');
         let rel = clean.strip_prefix("public/").unwrap_or(clean);
         if rel.is_empty()
@@ -91,7 +91,7 @@ impl DataCatalog {
         }
 
         let bytes = fs::read(&full).ok()?;
-        let parsed: Value = serde_json::from_slice(&bytes).ok()?;
+        let parsed: Arc<Value> = Arc::new(serde_json::from_slice(&bytes).ok()?);
         self.cache.write().unwrap().insert(
             rel.to_string(),
             CachedDoc {
@@ -300,7 +300,7 @@ impl EngineHub {
 
     fn run_and_resolve_fetches(&self, app: &mut App, op: &str, req: &Value, now: u64) -> Value {
         let mut resp = app.handle(op, req);
-        let Some(initial_effects) = resp.get("effects").and_then(Value::as_array).cloned() else {
+        let Some(Value::Array(initial_effects)) = resp.get_mut("effects").map(Value::take) else {
             return resp;
         };
 
@@ -330,16 +330,16 @@ impl EngineHub {
             let mut next_batch = Vec::new();
             for fid in local_fetches {
                 let doc_opt = self.catalog.load_doc(&fid);
-                let fetch_req = json!({
+                let mut fetch_req = json!({
                     "op": "fetch-result",
                     "id": fid,
                     "ok": doc_opt.is_some(),
-                    "data": doc_opt.unwrap_or(Value::Null),
                     "now": now,
                 });
-                let sub_resp = app.handle("fetch-result", &fetch_req);
-                if let Some(arr) = sub_resp.get("effects").and_then(Value::as_array) {
-                    next_batch.extend(arr.iter().cloned());
+                fetch_req["data"] = doc_opt.map_or(Value::Null, |d| Value::clone(&d));
+                let mut sub_resp = app.handle("fetch-result", &fetch_req);
+                if let Some(Value::Array(arr)) = sub_resp.get_mut("effects").map(Value::take) {
+                    next_batch.extend(arr);
                 }
             }
             current_batch = next_batch;

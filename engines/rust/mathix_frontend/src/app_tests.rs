@@ -87,7 +87,7 @@ fn login_screen_gates_entry_until_google_or_guest() {
     }));
     assert_eq!(app.current_route, Route::RolePicker);
     let role_html = ph_ok["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
-    assert!(role_html.contains("Votre classe"));
+    assert!(role_html.contains("Choisissez votre classe"));
     assert!(role_html.contains("Salma"));
 
     // Logout returns cleanly to Route::Login with sidebar disabled
@@ -641,7 +641,10 @@ fn app_end_to_end_init_and_render() {
     }));
     let effs = r2["effects"].as_array().unwrap();
     let mount = effs.iter().find(|e| e["type"] == "mount").unwrap();
-    assert!(mount["html"].as_str().unwrap().contains("1ère Bac Sciences Mathématiques"));
+    let html = mount["html"].as_str().unwrap();
+    assert!(html.contains(r##"href="#/eleve/1ere-bac-sc-math""##), "{html}");
+    assert!(html.contains(r#"class="cls-niv""#) && html.contains("Sciences Mathématiques"), "{html}");
+    assert!(!html.contains(r#"data-filter="lycee""#), "filtre inutile avec un seul cycle : {html}");
 }
 
 #[test]
@@ -670,7 +673,7 @@ fn dashboard_recovers_from_invalid_class_and_transient_fetch_error() {
     }));
     assert_eq!(app.current_route, Route::RolePicker);
     let mount = r["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap();
-    assert!(mount["html"].as_str().unwrap().contains("Votre classe"));
+    assert!(mount["html"].as_str().unwrap().contains("Choisissez votre classe"));
 
     // 2. Transient fetch failure shows error card (not infinite skeleton) and retry-load re-queues fetch
     let _ = app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-math", "now": 2000 }));

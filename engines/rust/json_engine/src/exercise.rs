@@ -1340,37 +1340,33 @@ pub fn extract_chapter_sensor_slice(
 /// Opération `merge-progress` : fusion CRDT sans perte d'un namespace élève.
 pub fn op_merge_progress(req: &Value) -> Value {
     let ns = req.get("namespace").and_then(Value::as_str).unwrap_or("");
-    let local_map = req
-        .get("local")
-        .and_then(Value::as_object)
-        .cloned()
-        .unwrap_or_default();
-    let remote_map = req
-        .get("remote")
-        .and_then(Value::as_object)
-        .cloned()
-        .unwrap_or_default();
+    let empty = Map::new();
+    let map = |key: &str| req.get(key).and_then(Value::as_object).unwrap_or(&empty);
+    match merge_progress(ns, map("local"), map("remote")) {
+        Some(merged) => json!({
+            "ok": true,
+            "engine": "json",
+            "namespace": ns,
+            "merged": merged,
+        }),
+        None => json!({
+            "ok": false,
+            "error": format!("namespace de progression inconnu « {ns} »")
+        }),
+    }
+}
 
+/// Fusion CRDT directe d'un namespace élève, sans copier les deux états (`None` : inconnu).
+pub fn merge_progress(ns: &str, local: &Map<String, Value>, remote: &Map<String, Value>) -> Option<Value> {
     let merged = match ns {
-        "progress-revision" => merge_revision(&local_map, &remote_map),
-        "progress-quiz" => merge_quiz(&local_map, &remote_map),
-        "progress-exercises" => merge_exercises(&local_map, &remote_map),
-        "progress-core" => merge_core(&local_map, &remote_map),
-        "profile" => merge_profile(&local_map, &remote_map),
-        _ => {
-            return json!({
-                "ok": false,
-                "error": format!("namespace de progression inconnu « {ns} »")
-            });
-        }
+        "progress-revision" => merge_revision(local, remote),
+        "progress-quiz" => merge_quiz(local, remote),
+        "progress-exercises" => merge_exercises(local, remote),
+        "progress-core" => merge_core(local, remote),
+        "profile" => merge_profile(local, remote),
+        _ => return None,
     };
-
-    json!({
-        "ok": true,
-        "engine": "json",
-        "namespace": ns,
-        "merged": merged,
-    })
+    Some(json!(merged))
 }
 
 /// Opération `chapter-mastery` : calcul pondéré de maîtrise & recommandation adaptative.
