@@ -1030,10 +1030,10 @@ mod tests {
         assert!(b.contains("figures/milieu.tikz"), "{b}");
         let c = figure_html(&json!({ "kind": "tikz", "code": "\\draw (0,0) -- (1,\"1\");\n% fin" }), &f);
         assert!(c.contains(r#"data-code="\draw (0,0) -- (1,&quot;1&quot;);&#10;% fin""#) && !c.contains("data-src"), "{c}");
-        // fiche et manifeste publiés avant le passage à TikZ
+        // ancien nom de moteur et ancienne extension : la référence suffit
         p.figures.insert("vieux".into(), "figures/vieux.js".into());
         let f = Figs { page: &p };
-        let d = figure_html(&json!({ "kind": "jsxgraph", "ref": "vieux" }), &f);
+        let d = figure_html(&json!({ "kind": "ancien", "ref": "vieux" }), &f);
         assert!(d.contains(r#"data-kind="tikz""#) && d.contains("figures/vieux.tikz"), "{d}");
         let m = figure_html(&json!({ "kind": "media", "src": "img/a.png", "align": "right" }), &f);
         assert!(m.contains("fig--right") && m.contains("<img src=\"public/data/2eme-bac-sc-ex/complexes/img/a.png\""), "{m}");

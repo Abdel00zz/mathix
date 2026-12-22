@@ -383,13 +383,14 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
     msgs
 }
 
-/// Sorte d'une figure : `tikz` (dessinée par le moteur) ou `media` (image). Les fiches déjà
-/// publiées portent encore l'ancien nom `jsxgraph` : il désigne la même figure, refaite en TikZ.
+/// Sorte d'une figure : `tikz` (dessinée par le moteur) ou `media` (image). Une figure qui donne
+/// une référence ou du code est dessinée par le moteur, quel que soit le nom écrit dans `kind`.
 pub fn figure_kind(f: &Value) -> &str {
     match f["kind"].as_str() {
-        Some("tikz" | "jsxgraph") => "tikz",
+        Some("tikz") => "tikz",
+        Some("media") => "media",
+        _ if ["ref", "code"].iter().any(|k| f[*k].as_str().is_some_and(|s| !s.is_empty())) => "tikz",
         Some(k) => k,
-        None if ["ref", "code"].iter().any(|k| f[*k].as_str().is_some_and(|s| !s.is_empty())) => "tikz",
         None => "media",
     }
 }

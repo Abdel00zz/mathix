@@ -81,7 +81,6 @@ Symboles inutilisés (tous revérifiés) :
 |---|---|
 | `api/_crdt.js:28`, `api/_store.js:14` | Supprimer `PROGRESS_NS` |
 | `assets/js/firebase-client.js:51` | Supprimer `authStateCallback` |
-| `assets/js/express/jxg-kit.js:76` | Supprimer `estSombre` |
 | `assets/js/offline.js:8,113` | Supprimer `studioDraftList` et l’import `idbKeys` ; garder `isValidOpId` |
 
 Scripts :

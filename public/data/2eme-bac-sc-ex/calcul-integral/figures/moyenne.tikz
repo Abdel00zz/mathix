@@ -1,33 +1,42 @@
-% f(x) = 3 − 0,3(x − 4)² sur [1 ; 6] : aire 11,5 et moyenne 2,3
-%! vue -1.098:8.906 -1.3095:8.6906
-%! curseur m = 1.2 [0:3:0.1] {$m$}
-% suivre m = y/2.381
-%! calcule o = abs(\m-2.3)<1e-6
+% f(x) = 5 − (3/7)(x − 4)² sur [1 ; 6] : aire 20 u.a., base 5, donc moyenne 4 ; un carreau = 1 u.a.
+%! vue -0.9:7.1 -1.1:6.9
+%! curseur m = 2 [0:5:0.25] {$m$}
+% suivre m = y
+%! calcule o = abs(\m-4)<1e-6
 %! affiche {$(b-a)\,m=\num{5*\m}$}
 %! affiche {\\ aires égales : $m=\mu$} si \o
-%! affiche {\\ rectangle trop petit} si \m<2.29
-%! affiche {\\ rectangle trop grand} si \m>2.31
-%! affiche {$\mathcal A=11{,}5$ \\ surface bleue}
-\begin{tikzpicture}[x=1.22cm,y=2.381cm]
-\draw[->,darkgray] (-0.736,0) -- (7.136,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-0.466) -- (0,3.566) node[below right] {$y$};
-\node[below left] at (0,0) {$O$};
-\tikzset{declare function={f(\x)=3-0.3*(\x-4)^2;}}
+%! affiche {\\ rectangle trop petit} si \m<3.99
+%! affiche {\\ rectangle trop grand} si \m>4.01
+%! affiche {$\mathcal A=20$ \\ surface bleue}
+\tikzset{declare function={f(\x)=5-(\x-4)^2*3/7;}}
+% la surface et le rectangle de même base
 \fill[blue,opacity=.17] (1,0) -- plot[domain=1:6,samples=70] (\x,{f(\x)}) -- (6,0) -- cycle;
 \fill[black,opacity=.08] (1,0) rectangle (6,\m);
+% quadrillage par-dessus les aires, pour compter les carreaux
+\draw[gray,opacity=.38] (-0.9,-1.1) grid (7.1,6.9);
+% repère orthonormé
+\draw[->,darkgray] (-0.9,0) -- (6.95,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-1.1) -- (0,6.75) node[below right] {$y$};
+\draw[darkgray] (-.07,1) -- (.07,1);
+\pgfmathsetmacro{\l}{abs(\m-1)>.45}
+\ifnum\l=1 \node[left=2pt,font=\small,darkgray] at (0,1) {$1$};\fi
+\node[below left] at (0,0) {$O$};
+% unité d'aire
+\filldraw[fill=gray!18,draw=gray] (1,6) rectangle (2,5) node[midway,font=\scriptsize] {1 u.a.};
+% courbe, bornes et hauteur m
 \draw[thick] (1,0) -- (1,{max(f(1),\m)}) (6,0) -- (6,{max(f(6),\m)});
 \draw[gray,dashed] (0,\m) -- (1,\m);
-\draw[blue,very thick,domain=0.85:6.35,samples=80] plot (\x,{f(\x)}) node[right] {$\mathcal C_f$};
+\draw[blue,very thick,domain=0.7:6.4,samples=80] plot (\x,{f(\x)}) node[right] {$\mathcal C_f$};
 \draw[very thick] (1,\m) -- (6,\m);
 \node[below] at (1,0) {$a$};
 \node[below] at (6,0) {$b$};
 \ifnum\o=1
+  % f(c) = μ : (c − 4)² = 7/3
   \foreach \u/\n in {2.4725/c,5.5275/c^{\,\prime}} {
-    \draw[blue,dashed] (\u,2.3) -- (\u,0) node[below] {$\n$};
-    \fill[blue] (\u,2.3) circle (2.4pt);
+    \draw[blue,dashed] (\u,4) -- (\u,0) node[below] {$\n$};
+    \fill[blue] (\u,4) circle (2.4pt);
   }
   \node[left,blue] at (0,\m) {$\mu$};
 \else
-  \ifdim\m pt>0.25pt \node[left] at (0,\m) {$m$};\fi
+  \ifdim\m pt>0.3pt \node[left] at (0,\m) {$m$};\fi
 \fi
-\end{tikzpicture}

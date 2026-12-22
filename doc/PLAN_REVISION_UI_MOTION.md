@@ -200,7 +200,7 @@ Les chemins Rust ci-dessous sont relatifs à `engines/rust/`.
 | `assets/css/express.css` | Rassembler les variables de lecture et de mouvement sous `#xp`. Regrouper les règles de barre, de section, de correction et de trajet. Réduire les redéfinitions successives |
 | `assets/css/perf.css`, `assets/css/motions.css` | Vérifier les priorités de styles, les surfaces tactiles, la réduction du mouvement et l’absence de double transition entre page et section |
 | `assets/js/express/runtime.js` | Revoir `aller`, `passer`, `poser`, `juste`, `fermer`, `avancer`, `etapes`, `montrerPas`, `progres` et `figure`. Partager la fermeture des couches et restaurer le focus |
-| `assets/js/express/jxg-kit.js`, `jxg-scenes.js` | Suspendre les effets hors écran, libérer les ressources des figures démontées, conserver le déplacement direct |
+| `assets/js/express/tikz-kit.js` | Suspendre les effets hors écran, libérer les ressources des figures démontées, conserver le déplacement direct |
 | `mathix_frontend/src/student.rs`, `store.rs`, `json_engine/src/pedagogy.rs` | Propager l’origine de la réponse, préserver les données historiques, tester la reprise et les calculs par fiche |
 | `assets/js/wasm-host.js`, `assets/js/express/static.js` | Vérifier les trois contextes de montage, la reprise, les liens partagés et l’aperçu sans écriture dans la session élève |
 

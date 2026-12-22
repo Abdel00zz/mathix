@@ -1,18 +1,25 @@
-% f − g = 2,64 − 0,24(x − 3,5)² : aire 10,7, quelle que soit la translation
-%! vue -1.0845:8.917 -4.6741:5.3263
-%! curseur k = 0 [-2:2.5:0.25] {Hauteur}
-% suivre k = y/1.087
-%! affiche {$\int_a^b\left(f(x)-g(x)\right)\mathrm dx=10{,}7$}
-%! affiche {\\ les deux courbes sont au-dessus de l’axe} si \k>1.4
-%! affiche {\\ les deux courbes sont sous l’axe} si \k<-1.74
-%! affiche {\\ l’axe traverse la surface} si \k>=-1.74 && \k<=1.4
-\begin{tikzpicture}[x=1.205cm,y=1.087cm]
-\draw[->,darkgray] (-0.734,0) -- (7.234,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-4.116) -- (0,4.716) node[below right] {$y$};
-\node[below left] at (0,0) {$O$};
-\tikzset{declare function={w(\x)=0.3*sin(deg(1.15*(\x-1)))+\k;f(\x)=1.44-0.12*(\x-3.5)^2+w(\x);g(\x)=-1.2+0.12*(\x-3.5)^2+w(\x);}}
+% f − g = 2,9 − 0,24(x − 3,5)² sur [1 ; 6] : aire 12 u.a., quelle que soit la hauteur ; un carreau = 1 u.a.
+%! vue -1.1:7.9 -4.5:4.5
+%! curseur k = 0 [-2:2:0.25] {Hauteur}
+% suivre k = y
+% trou t : \left(f(x)-g(x)\right)
+%! affiche {$\mathcal A=12\ \text{u.a.}$} si not(\t)
+%! affiche {$\int_a^b\left(f(x)-g(x)\right)\mathrm dx=12$} si \t
+%! affiche {\\ les deux courbes sont au-dessus de l’axe} si \k>1.6
+%! affiche {\\ les deux courbes sont sous l’axe} si \k<-1.7
+%! affiche {\\ l’axe traverse la surface} si \k>=-1.7 && \k<=1.6
+\tikzset{declare function={w(\x)=0.3*sin(deg(1.15*(\x-1)))+\k;f(\x)=1.45-0.12*(\x-3.5)^2+w(\x);g(\x)=-1.45+0.12*(\x-3.5)^2+w(\x);}}
 \fill[blue,opacity=.17] plot[domain=1:6,samples=70] (\x,{f(\x)}) -- plot[domain=6:1,samples=70] (\x,{g(\x)}) -- cycle;
-\draw[->,darkgray] (-.73,0) -- (7.23,0);
+% quadrillage par-dessus les aires, pour compter les carreaux
+\draw[gray,opacity=.38] (-1.1,-4.5) grid (7.9,4.5);
+% repère orthonormé
+\draw[->,darkgray] (-1.1,0) -- (7.75,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-4.5) -- (0,4.35) node[below right] {$y$};
+\draw[darkgray] (-.08,1) -- (.08,1) node[left=5pt,font=\small] {$1$};
+\node[below left] at (0,0) {$O$};
+% unité d'aire
+\filldraw[fill=gray!18,draw=gray] (6,-3) rectangle (7,-4) node[midway,font=\scriptsize] {1 u.a.};
+% bornes, courbes et hauteur f(x) − g(x)
 \foreach \u in {1,6} {
   \draw[gray,dashed] (\u,{min(0,g(\u))}) -- (\u,{max(0,f(\u))});
   \draw[thick] (\u,{g(\u)}) -- (\u,{f(\u)});
@@ -21,9 +28,11 @@
 \draw[very thick,domain=1:6,samples=70] plot (\x,{g(\x)});
 \draw[<->,thick] (2.35,{g(2.35)}) -- (2.35,{f(2.35)});
 \pgfmathsetmacro{\y}{(f(2.35)+g(2.35))/2+.1}
-\node[right] at (2.4,{abs(\y)<.35 ? (\y<0 ? -.42 : .42) : \y}) {$f(x)-g(x)$};
+\node[right] at (2.4,{abs(\y)<.4 ? (\y<0 ? -.5 : .5) : \y}) {$f(x)-g(x)$};
 \node[below left] at (1,0) {$a$};
 \node[below right] at (6,0) {$b$};
-\node[blue] at (3.6,{f(3.6)+.45}) {$\mathcal C_f$};
-\node at (4.1,{g(4.1)-.5}) {$\mathcal C_g$};
-\end{tikzpicture}
+% les noms évitent l'axe des abscisses
+\pgfmathsetmacro{\u}{f(3.6)+.42}
+\pgfmathsetmacro{\v}{g(4.4)-.42}
+\node[blue] at (3.6,{abs(\u)<.35 ? .35 : \u}) {$\mathcal C_f$};
+\node at (4.4,{abs(\v)<.35 ? -.35 : \v}) {$\mathcal C_g$};

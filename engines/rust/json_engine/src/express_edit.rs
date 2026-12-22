@@ -350,7 +350,7 @@ mod tests {
         json!({
             "format": "express",
             "header": { "title": "T" },
-            "accueil": { "figure": { "kind": "jsxgraph", "ref": "hero" } },
+            "accueil": { "figure": { "kind": "tikz", "ref": "hero" } },
             "sections": [{
                 "id": "a", "title": "Q ?",
                 "blocks": [

@@ -83,7 +83,7 @@ for (const dir of chapitres) {
 test('chaque figure d’une fiche express est déclarée et présente, chaque trou cité existe', () => {
   const refs = (v, out) => {
     if (Array.isArray(v)) v.forEach((x) => refs(x, out));
-    else if (v && typeof v === 'object') { if (['tikz', 'jsxgraph'].includes(v.kind) && v.ref && !v.code) out.push(v.ref); Object.values(v).forEach((x) => refs(x, out)); }
+    else if (v && typeof v === 'object') { if (v.kind && v.kind !== 'media' && v.ref && !v.code) out.push(v.ref); Object.values(v).forEach((x) => refs(x, out)); }
     return out;
   };
   for (const dir of chapitres) {

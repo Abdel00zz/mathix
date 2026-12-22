@@ -224,8 +224,12 @@ Couleurs : `blue`, `red`, `gray`, `darkgray` (axes), `lightgray` (quadrillage), 
 fiche. Les parties cachées des figures dans l'espace ne sont pas calculées : il faut les tracer
 en `dashed` (voir `geometrie-analytique-espace/figures/tetraedre.tikz`).
 
-Les fiches publiées avant le passage à TikZ portent `"kind": "jsxgraph"` : c'est lu comme
-`"tikz"`, avec la même référence.
+Une figure qui donne `ref` ou `code` est toujours dessinée en TikZ, même si une ancienne fiche
+publiée porte un autre nom dans `kind`.
+
+**Figures d'aire.** Repère orthonormé, quadrillage de pas 1 tracé par-dessus les aires
+(`\draw[gray,opacity=.38] (…) grid (…);`), carreau témoin « 1 u.a. » et fonction choisie pour
+une aire exacte : l'élève peut compter les carreaux (voir `calcul-integral/figures/`).
 
 ## 5. Studio
 
