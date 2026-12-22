@@ -1,0 +1,37 @@
+% ‖u‖ = 3, ‖v‖ = 2 : u·v = 6 cos θ
+%! vue -3.45:3.45 -3.45:3.45
+%! rotation az el
+%! calcule A = \az-8
+%! calcule E = min(72,max(6,\el+22))
+%! curseur c = 60 [0:180:15] {$\theta$ (degrés)}
+%! calcule s = 6*cos(\c)
+%! affiche {$\vec u\cdot\vec v=3\times2\times\cos\theta\val{\num[precision=6]{\s}}$}
+%! affiche {\\ nul : angle droit} si \c==90
+%! affiche {\\ positif : angle aigu ou nul} si \c<90
+%! affiche {\\ négatif : angle obtus ou plat} si \c>90
+\begin{tikzpicture}[3d view={\A}{\E},shift={(-0.45,-0.6,0)}]
+
+\coordinate (O) at (0,0,0);
+\coordinate (U) at (3,0,0);
+\coordinate (V) at ({2*cos(\c)},{2*sin(\c)},0);
+\coordinate (K) at ({2*cos(\c)},0,0);
+\filldraw[fill=gray!9,draw=gray] (-2.35,-.9,0) -- (3.25,-.9,0) -- (3.25,2.3,0) -- (-2.35,2.3,0) -- cycle;
+\ifnum\c>90 \draw (O) -- (K);\fi
+\pgfmathsetmacro{\n}{\c>0 && \c<180}
+\ifnum\n=1
+  \draw[dashed] (V) -- (K);
+  \pgfmathsetmacro{\k}{\c>80 ? 1 : -1}
+  \pgfmathsetmacro{\e}{abs(cos(\c))}
+  \ifdim\e pt>0.2pt \draw ({2*cos(\c)+.17*\k},0,0) -- ({2*cos(\c)+.17*\k},.17,0) -- ({2*cos(\c)},.17,0);\fi
+\fi
+\draw[->,blue,very thick] (O) -- (U);
+\draw[->,very thick] (O) -- (V);
+\ifnum\c>0
+  \draw[red,thick,domain=0:\c,samples=30] plot ({.42*cos(\x)},{.42*sin(\x)},0);
+  \node[red] at ({.72*cos(\c/2)},{.72*sin(\c/2)},0) {$\theta$};
+\fi
+\fill (O) circle (2.2pt);
+\node[below right,blue] at (U) {$\vec u$};
+\node at ({2.28*cos(\c)},{2.28*sin(\c)+.02},.12) {$\vec v$};
+\node[below] at (O) {$O$};
+\end{tikzpicture}

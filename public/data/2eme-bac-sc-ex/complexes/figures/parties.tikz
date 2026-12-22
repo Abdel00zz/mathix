@@ -1,0 +1,31 @@
+% partie réelle et partie imaginaire : les projections de M sur les axes
+%! vue -3.5:3.5 -3.5:3.5
+%! point M = (2,1.5) dans -2.7:2.7 -2.9:2.9 pas 0.1
+%! calcule a = \Mx<0 ? -1 : 1
+%! calcule b = \My<0 ? -1 : 1
+%! affiche {$z=\cx{\num{\Mx}}{\num{\My}}$ \\ le nombre}
+%! affiche {$\operatorname{Re}(z)=\Mx$ \\ partie réelle}
+%! affiche {$\operatorname{Im}(z)=\My$ \\ partie imaginaire}
+%! affiche {$z\in\mathbb{R}$ \\ sa nature} si \My==0 && \Mx!=0
+%! affiche {$z\in i\mathbb{R}$ \\ sa nature} si \Mx==0 && \My!=0
+%! affiche {$z=0\in\mathbb{R}\cap i\mathbb{R}$ \\ sa nature} si \Mx==0 && \My==0
+% guide M : Déplacez $M$ jusqu’à un axe.
+% guide X : $\operatorname{Re}(z)$, l’abscisse de $M$
+% guide Y : $\operatorname{Im}(z)$, l’ordonnée de $M$ : un réel
+\foreach \i in {-3,-2,...,3} \draw[lightgray] (\i,-3.5) -- (\i,3.5);
+\foreach \i in {-3,-2,...,3} \draw[lightgray] (-3.5,\i) -- (3.5,\i);
+\draw[->,darkgray] (-3.5,0) -- (3.325,0) node[below left,font=\small] {$\mathbb{R}$};
+\draw[->,darkgray] (0,-3.5) -- (0,3.325) node[below right,font=\small] {$i\mathbb{R}$};
+
+\coordinate (X) at (\Mx,0);
+\coordinate (Y) at (0,\My);
+\draw[blue,dashed] (M) -- (X);
+\draw[dashed] (M) -- (Y);
+\fill[blue] (X) circle (2.4pt);
+\fill (Y) circle (2.4pt);
+\pgfmathsetmacro{\p}{abs(\Mx)}
+\pgfmathsetmacro{\q}{abs(\My)}
+\ifdim\p pt>0.01pt \node[blue] at (\Mx,{-.36*\b}) {$\operatorname{Re}(z)$};\fi
+\ifdim\q pt>0.01pt \node at ({-.62*\a},\My) {$\operatorname{Im}(z)$};\fi
+\node at ({\Mx+.48*\a},{\My+.3*\b}) {$M(z)$};
+\ifdim\p pt>1pt \ifdim\q pt>0.6pt \node[font=\small,darkgray] at ({-.2*\a},{-.24*\b}) {$O$};\fi\fi

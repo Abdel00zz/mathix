@@ -1,0 +1,32 @@
+% A est à 2,4 du plan (P) ; M parcourt une droite du plan passant par H
+%! vue -3.05:3.05 -3.05:3.05
+%! rotation az el
+%! calcule A = \az+2
+%! calcule E = min(72,max(6,\el+0))
+%! curseur m = 2 [-2:2:0.5] {$\overline{HM}$}
+%! calcule l = sqrt(5.76+(\m)^2)
+%! affiche {$AH=2{,}4$ \\ la distance $d$}
+%! affiche {$AM\val{\num[precision=6]{\l}}$}
+%! affiche {\\ $M$ est en $H$ : minimum} si \m==0
+%! affiche {\\ plus long que $AH$} si \m!=0
+\begin{tikzpicture}[3d view={\A}{\E},shift={(0,0,-0.85)}]
+
+\coordinate (H) at (0,0,0);
+\coordinate (A) at (0,0,2.4);
+\coordinate (M) at ({.9701*\m},{.2425*\m},0);
+\filldraw[fill=blue!9,draw=blue] (-2.4,-1.55,0) -- (2.4,-1.55,0) -- (2.4,1.55,0) -- (-2.4,1.55,0) -- cycle;
+\pgfmathsetmacro{\s}{\m<0 ? -1 : 1}
+\draw (0,0,.23) -- ({.223*\s},{.056*\s},.23) -- ({.223*\s},{.056*\s},0);
+\ifdim\m pt=0pt \else
+  \draw (H) -- (M);
+  \draw[thick] (A) -- (M);
+  \fill (M) circle (2.2pt);
+  \node at ({1.13*\m},{.28*\m},-.18) {$M$};
+\fi
+\draw[blue,line width=1.6pt] (A) -- (H);
+\fill (A) circle (2.2pt) node[above=3pt] {$A$};
+\fill[blue] (H) circle (2.4pt);
+\node[blue,below=4pt] at (H) {$H$};
+\node[blue] at ({-.2*\s},{-.05*\s},1.2) {$d$};
+\node[blue] at (-1.95,1.2,0) {$(P)$};
+\end{tikzpicture}

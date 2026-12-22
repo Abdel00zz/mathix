@@ -1,0 +1,17 @@
+% loi binomiale : les barres sont ramenées à la hauteur de la plus grande
+%! vue 0:10 0:10
+%! curseur n = 8 [2:12:1] {$n$}
+%! curseur p = 0.5 [0.1:0.9:0.1] {$p$}
+%! calcule m = min(\n,floor((\n+1)*\p+1e-9))
+%! calcule M = factorial(\n)/(factorial(\m)*factorial(\n-\m))*(\p)^\m*(1-\p)^(\n-\m)
+%! calcule e = \n*\p
+%! calcule v = \n*\p*(1-\p)
+%! affiche {$E(X)=\e$ \\ espérance}
+%! affiche {$V(X)\val{\num[precision=6]{\v}}$ \\ variance}
+\foreach \k in {0,...,\n} {
+  \pgfmathsetmacro{\h}{6.5*factorial(\n)/(factorial(\k)*factorial(\n-\k))*(\p)^\k*(1-\p)^(\n-\k)/\M}
+  \filldraw[fill=blue!30,draw=blue,thick] ({1+2*\k/3-.2},2) rectangle ({1+2*\k/3+.2},{2+\h});
+}
+\foreach \k in {0,...,\n} \node at ({1+2*\k/3},1.55) {$\k$};
+\draw[thick] (.5,2) -- (9.5,2);
+\draw[red,thick,dashed] ({1+2*\e/3},2) -- ({1+2*\e/3},8.75) node[above] {$E(X)$};

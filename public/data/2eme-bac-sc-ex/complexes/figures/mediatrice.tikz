@@ -1,0 +1,31 @@
+% médiatrice de [AB] : |z − a| = |z − b| ; M se cale sur la droite quand il en est proche
+%! vue -0.9:4.1 -1.6:3.4
+%! point M = (1.1635,2.1462) dans -0.3:3.3 0.9:3
+%! calcule d = (\Mx-1.6)*0.970143+(\My-0.4)*0.242536
+%! calcule o = abs(\d)<1e-3
+%! calcule g = abs(\d)<0.13
+%! calcule p = \Mx-\d*0.970143
+%! calcule q = \My-\d*0.242536
+% aimant M : \p \q si \g
+%! affiche {$|z-a|=|z-b|$ \\ $M$ est sur la médiatrice} si \o
+%! affiche {$|z-a|\lt|z-b|$ \\ $M$ est plus près de $A$} si not(\o) && \d<0
+%! affiche {$|z-a|>|z-b|$ \\ $M$ est plus près de $B$} si not(\o) && \d>0
+% guide M : Éloignez $M$ de la droite.
+% guide J : La distance $AM=|z-a|$
+% guide K : La distance $BM=|z-b|$
+% guide I : La médiatrice de $[AB]$
+\coordinate (A) at (0,0);
+\coordinate (B) at (3.2,.8);
+\coordinate (I) at ($(A)!.5!(B)$);
+\coordinate (Z) at (.775,3.7);
+\coordinate (J) at ($(A)!.5!(M)$);
+\coordinate (K) at ($(B)!.5!(M)$);
+\draw[blue,thick] (1.988,-1.152) -- (.775,3.7);
+\draw[very thick] (A) -- (B);
+\pic[draw=gray,angle radius=3mm] {right angle=B--I--Z};
+\draw[very thick] (A) -- (M) -- (B);
+\ifnum\o=1
+  \draw[thick] ($(J)!.1cm!90:(M)$) -- ($(J)!.1cm!-90:(M)$) ($(K)!.1cm!90:(M)$) -- ($(K)!.1cm!-90:(M)$);
+\fi
+\fill (A) circle (2.2pt) node[below=4pt] {$A(a)$} (B) circle (2.2pt) node[below=4pt] {$B(b)$};
+\ifdim\d pt<-0.02pt \node[left=3pt] at (M) {$M(z)$};\else \node[right=3pt] at (M) {$M(z)$};\fi

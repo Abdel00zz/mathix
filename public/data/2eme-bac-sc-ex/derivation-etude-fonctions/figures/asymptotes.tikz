@@ -1,0 +1,22 @@
+% f(x) = 2 + 1/(x − 1)
+%! vue -3.179:6.8255 -2.8262:7.1742
+%! curseur a = 2 [1.25:6.5:0.25] {$x$}
+% suivre a = x/0.935
+%! calcule e = 1/(\a-1)
+%! affiche {$x-1=\num{\a-1}$ \\ écart avec $x=1$}
+%! affiche {$f(x)-2\val{\num[precision=6]{\e}}$ \\ écart avec $y=2$}
+\begin{tikzpicture}[x=0.935cm,y=1.087cm]
+\draw[->,darkgray] (-3.186,0) -- (7.086,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-2.416) -- (0,6.416) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=2+1/(\x-1);}}
+\draw[blue,thick] (1,-2.5) -- (1,6.4) (-3.2,2) -- (7.1,2);
+\draw[very thick,domain=1.2273:7,samples=110] plot (\x,{f(\x)});
+\draw[very thick,domain=-3.2:0.7778,samples=90] plot (\x,{f(\x)});
+\draw[gray,dashed] (1,{f(\a)}) -- (\a,{f(\a)});
+\draw[red,very thick] (\a,2) -- (\a,{f(\a)});
+\fill[blue] (\a,{f(\a)}) circle (2.4pt) node[above right] {$M$};
+\node[blue,right] at (1,-2.1) {$x=1$};
+\node[blue,above right] at (-3.3,2) {$y=2$};
+\node at (-1.6,1.1) {$\mathcal C_f$};
+\end{tikzpicture}

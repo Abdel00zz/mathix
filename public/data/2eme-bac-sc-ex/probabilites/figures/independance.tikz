@@ -1,0 +1,22 @@
+% carré unité : P(A) = 0,4 ; P_A(B) = 0,6 ; q = P_Ā(B)
+%! vue 0:10 0:10
+
+%! curseur q = 0.2 [0.1:1:0.1] {$P_{\overline A}(B)$}
+%! calcule b = 0.24+0.6*\q
+%! calcule o = abs(\q-0.6)<1e-6
+%! affiche {$P_A(B)=P(B)=0{,}6$ \\ $A$ et $B$ sont indépendants} si \o
+%! affiche {$P_A(B)=0{,}6\neq P(B)=\b$ \\ $A$ et $B$ ne sont pas indépendants} si not(\o)
+\begin{scope}[shift={(1.55,1.35)},x=7.6cm,y=7.6cm]
+  \fill[blue!42] (0,0) rectangle (.4,.6);
+  \fill[blue!20] (.4,0) rectangle (1,\q);
+  \draw[thick] (0,0) rectangle (1,1) (.4,0) -- (.4,1);
+  \draw[blue,very thick] (0,.6) -- (.4,.6) (.4,\q) -- (1,\q);
+  \ifnum\o=0 \draw[gray,dashed] (.4,.6) -- (1,.6);\fi
+  \node[above] at (.2,1) {$A$};
+  \node[above] at (.7,1) {$\overline A$};
+  \node[gray,below] at (.2,0) {$P(A)=0{,}4$};
+  \node[gray,below] at (.72,0) {$P(\overline A)=0{,}6$};
+  \node[blue,left] at (0,.6) {$0{,}6$};
+  \node at (.2,.3) {$A\cap B$};
+  \ifdim\q pt>0.15pt \node at (.7,{\q/2}) {$\overline A\cap B$};\fi
+\end{scope}

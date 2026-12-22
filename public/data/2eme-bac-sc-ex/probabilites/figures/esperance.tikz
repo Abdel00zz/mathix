@@ -1,0 +1,20 @@
+% X vaut 0 (0,5), 1 (0,5 − t) ou 5 (t) : E(X) = 0,5 + 4t
+%! vue 0:10 0:10
+
+%! curseur s = 0.1 [0:0.5:0.1] {$P(X=5)$}
+%! calcule q = 0.5-\s
+%! calcule e = 0.5+4*\s
+%! affiche {$E(X)=0\times0{,}5+1\times\q+5\times\s=\e$}
+\foreach \k/\w in {0/.5,1/\q,5/\s} {
+  \ifdim\w pt>0.01pt
+    \filldraw[fill=blue!30,draw=blue,thick] ({1.6+1.35*\k-.34},2.6) rectangle ({1.6+1.35*\k+.34},{2.6+11*\w});
+  \fi
+  \node[blue,above] at ({1.6+1.35*\k},{2.6+11*\w}) {$\num{\w}$};
+}
+\draw[very thick] (.6,2.6) -- (9.4,2.6);
+\foreach \k in {0,...,5} \draw ({1.6+1.35*\k},2.6) -- ({1.6+1.35*\k},2.46);
+\foreach \k in {0,1,5} \node at ({1.6+1.35*\k},1.3) {$\k$};
+\foreach \k in {2,3,4} \node[gray!60] at ({1.6+1.35*\k},1.3) {$\k$};
+\coordinate (E) at ({1.6+1.35*\e},2.57);
+\fill[red] (E) -- ($(E)+(-.42,-.77)$) -- ($(E)+(.42,-.77)$) -- cycle;
+\node[red,right] at ($(E)+(.4,-.42)$) {$E(X)$};

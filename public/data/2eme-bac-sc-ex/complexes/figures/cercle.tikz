@@ -1,0 +1,24 @@
+% cercle de centre A et de rayon r : |z − a| = r ; M se cale sur le cercle quand il en est proche
+%! vue -2.3:2.3 -2.3:2.3
+%! point M = (1.28,0.96) dans -1.75:1.75 -1.95:1.95
+%! calcule d = veclen(\Mx,\My)
+%! calcule o = abs(\d-1.6)<1e-6
+%! calcule g = abs(\d-1.6)<0.16
+%! calcule p = 1.6*\Mx/max(\d,0.001)
+%! calcule q = 1.6*\My/max(\d,0.001)
+% aimant M : \p \q si \g
+%! affiche {$|z-a|=r$ \\ $M$ est sur le cercle} si \o
+%! affiche {$|z-a|\lt r$ \\ $M$ est à l’intérieur} si not(\o) && \d<1.6
+%! affiche {$|z-a|>r$ \\ $M$ est à l’extérieur} si not(\o) && \d>1.6
+% guide M : Éloignez $M$ du cercle.
+% guide I : La distance $AM=|z-a|$
+% guide A : Le centre $A$, d’affixe $a$
+\coordinate (A) at (0,0);
+\coordinate (I) at ($(A)!.5!(M)$);
+\draw[blue,thick] (A) circle (1.6);
+\draw[very thick] (A) -- (M);
+\fill (A) circle (2.2pt);
+\pgfmathsetmacro{\w}{atan2(\My,\Mx)}
+\node at ({\Mx+.42*cos(\w)},{\My+.3*sin(\w)}) {$M(z)$};
+\ifnum\o=1 \node at ({\Mx/2-.2*sin(\w)},{\My/2+.2*cos(\w)}) {$r$};\fi
+\ifdim\My pt<0pt \node[above=4pt] at (A) {$A(a)$};\else \node[below=4pt] at (A) {$A(a)$};\fi

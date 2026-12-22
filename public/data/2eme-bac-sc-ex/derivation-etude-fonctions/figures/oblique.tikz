@@ -1,0 +1,23 @@
+% f(x) = x/2 + 1 + 1,5/x ; (D) : y = x/2 + 1
+%! vue -0.9177:9.0804 -1.0392:8.9631
+%! curseur a = 1 [0.5:8:0.25] {$x$}
+% suivre a = x/0.966
+%! calcule q = 0.5+1/\a+1.5/(\a)^2
+%! calcule e = 1.5/\a
+%! affiche {$f(x)/x\val{\num[precision=6]{\q}}$ \\ tend vers $a=0{,}5$}
+%! affiche {$f(x)-(ax+b)\val{\num[precision=6]{\e}}$ \\ tend vers $0$}
+\begin{tikzpicture}[x=0.966cm,y=1.299cm]
+\draw[->,darkgray] (-0.743,0) -- (9.193,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.646) -- (0,6.746) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=\x/2+1+1.5/\x;}}
+\fill[blue!12] plot[domain=\a:8.9,samples=70] (\x,{f(\x)}) -- (8.9,5.45) -- (\a,{\a/2+1}) -- cycle;
+\draw[blue,thick] (-.8,.6) -- (9,5.5);
+\draw[very thick,domain=0.31:8.9,samples=120] plot (\x,{f(\x)});
+\draw[gray,dashed] (\a,0) -- (\a,{\a/2+1});
+\draw[red,line width=1.6pt] (\a,{\a/2+1}) -- (\a,{f(\a)});
+\fill[blue] (\a,{f(\a)}) circle (2.4pt) node[above right] {$M$};
+\ifdim\a pt<8.2pt \node[below,blue] at (\a,0) {$x$};\fi
+\node[blue,right] at (7.2,4.1) {$(D)$};
+\node[right] at (.55,5.9) {$\mathcal C_f$};
+\end{tikzpicture}

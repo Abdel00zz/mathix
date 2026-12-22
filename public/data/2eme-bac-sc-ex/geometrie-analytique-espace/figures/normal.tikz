@@ -1,0 +1,50 @@
+% (e, f, n) est une base orthonormée : e et f dirigent le plan (P), n lui est orthogonal
+%! vue -3.1:3.1 -3.1:3.1
+%! rotation az el
+%! calcule A = \az+0
+%! calcule E = min(72,max(24,\el+6))
+%! curseur h = 1 [-1.5:1.5:0.5] {$h$}
+%! calcule s = 1.5*\h
+%! affiche {$\overrightarrow{AM}\cdot\vec n=\s$}
+%! affiche {\\ $M$ est dans le plan} si \h==0
+%! affiche {\\ $M$ n’est pas dans le plan} si \h!=0
+\begin{tikzpicture}[3d view={\A}{\E},shift={(0,0,-0.3)}]
+
+\coordinate (O) at (0,0,0);
+\coordinate (e) at (.9439,0,.3304);
+\coordinate (f) at (-.0613,.9826,.1751);
+\coordinate (n) at (-.3246,-.1855,.9274);
+\coordinate (o) at (0,0,0);
+\coordinate (P) at ($2.3*(e)+1.6*(f)$);
+\coordinate (Q) at ($-2.3*(e)+1.6*(f)$);
+\coordinate (R) at ($-2.3*(e)-1.6*(f)$);
+\coordinate (S) at ($2.3*(e)-1.6*(f)$);
+\coordinate (A) at ($-1.1*(e)-.35*(f)$);
+\coordinate (K) at ($1*(e)+.35*(f)$);
+\coordinate (M) at ($(K)+\h*(n)$);
+\coordinate (N) at ($(A)+1.5*(n)$);
+% sous le plan : M est caché, en pointillés
+\ifdim\h pt<0pt \draw[->,blue,very thick] (A) -- (M);\draw (K) -- (M);\fi
+\fill[white] (P) -- (Q) -- (R) -- (S) -- cycle;
+\filldraw[fill=blue!9,draw=blue] (P) -- (Q) -- (R) -- (S) -- cycle;
+\ifdim\h pt<0pt
+  \begin{scope} \clip (P) -- (Q) -- (R) -- (S) -- cycle; \draw[blue,thick,dashed] (A) -- (M); \draw[dashed] (K) -- (M); \end{scope}
+\else
+  \draw[->,blue,very thick] (A) -- (M);
+  \draw (K) -- (M);
+\fi
+\draw[->,very thick] (A) -- (N);
+\ifdim\h pt=0pt
+  \draw ($(A)+.23*(n)$) -- ($(A)+.23*(n)+.218*(e)+.073*(f)$) -- ($(A)+.218*(e)+.073*(f)$);
+\else
+  \draw ($(A)+.23*(n)$) -- ($(A)+.23*(n)-.23*(f)$) -- ($(A)-.23*(f)$);
+  \fill[gray] (K) circle (2pt);
+  \node at ($(K)+{\h/2}*(n)+.25*(e)$) {$h$};
+\fi
+\fill (A) circle (2.2pt);
+\fill[blue] (M) circle (2.4pt);
+\node at ($(A)-.3*(n)$) {$A$};
+\node[right=2pt] at (N) {$\vec n$};
+\node[blue] at ($(M)+.32*(e)+.12*(n)$) {$M$};
+\node[blue] at ($-1.8*(e)+1.2*(f)$) {$(P)$};
+\end{tikzpicture}

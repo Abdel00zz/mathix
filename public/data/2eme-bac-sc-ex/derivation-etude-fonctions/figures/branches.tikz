@@ -1,0 +1,25 @@
+% vue de plus en plus lointaine : à l’échelle S, on trace Y = f(SX)/S ; la courbe s’aligne sur sa direction
+%! vue -1.0236:8.9764 -1.0236:8.9764
+%! choix k = 1 {$x^2$, $\sqrt x$, $x+\sqrt x$}
+%! curseur n = 2 [0:8:1] {Recul}
+%! calcule S = 2^\n
+%! calcule q = \k==1 ? \S : (\k==2 ? 1/sqrt(\S) : 1+1/sqrt(\S))
+%! calcule d = sqrt(\S)
+%! affiche {$f(x)/x\val{\num[precision=6]{\q}}$ \\ pour $x=\S$}
+%! affiche {$+\infty$ \\ limite de $f(x)/x$} si \k==1
+%! affiche {$0$ \\ limite de $f(x)/x$} si \k==2
+%! affiche {$f(x)-x\val{\num[precision=6]{\d}}$ \\ grandit sans fin} si \k==3
+\begin{tikzpicture}[x=7.874cm,y=7.874cm]
+\draw[->,darkgray] (-.105,0) -- (1.115,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-.105) -- (0,1.115) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\pgfmathsetmacro{\e}{\k==1 ? 1/sqrt(\S) : (\k==2 ? 1 : ((sqrt(1+4*\S)-1)/2)^2/\S)}
+\draw[blue!28,line width=4pt] (0,0) -- ({\k==1 ? 0 : 1},{\k==2 ? 0 : 1});
+\draw[line width=1.6pt,domain=0:1,samples=110] plot ({\e*(\x)^2},{\k==1 ? \S*(\e*(\x)^2)^2 : (\k==2 ? \x*sqrt(\e/\S) : \e*(\x)^2+\x*sqrt(\e/\S))});
+\draw (1,-.012) -- (1,.012) (-.012,1) -- (.012,1);
+\node[below] at (1,-.01) {$\S$};
+\node[left] at (-.01,1) {$\S$};
+\ifnum\k=1 \ifnum\n>4 \node[blue,right] at (.09,.62) {direction $(Oy)$};\fi\fi
+\ifnum\k=2 \ifnum\n>4 \node[blue] at (.62,.19) {direction $(Ox)$};\fi\fi
+\ifnum\k=3 \node[blue,right] at (.6,.42) {direction $y=x$};\fi
+\end{tikzpicture}

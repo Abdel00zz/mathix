@@ -1,0 +1,28 @@
+% f(x) = x − 1 + 4/(eˣ + 2) : asymptotes y = x + 1 en −∞ et y = x − 1 en +∞ ; centre I(ln 2 ; ln 2)
+%! vue -4.4806:5.5226 -4.7932:5.21
+%! curseur d = 2.2 [0:3.6:0.05] {$t$}
+%! calcule L = ln(2)
+%! calcule u = \L+\d
+%! calcule v = \L-\d
+%! calcule e = 4/(exp(\u)+2)
+%! affiche {$f(x)+f(2\ln2-x)\approx\num{2*\L}$ \\ $=2\ln2$ : $I$ est le milieu de $[MM^{\prime}]$}
+%! affiche {$f(x)-(x-1)\val{\num[precision=6]{\e}}$ \\ tend vers $0$ quand $x$ tend vers $+\infty$}
+\begin{tikzpicture}[x=1.042cm,y=1.042cm]
+\draw[->,darkgray] (-4.108,0) -- (5.108,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-4.408) -- (0,4.808) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=\x-1+4/(exp(\x)+2);}}
+\draw[blue,dashed,thick] (-4.2,-3.2) -- (3.8,4.8) (-3.4,-4.4) -- (5.2,4.2);
+\draw[very thick,domain=-4.25:5.25,samples=100] plot (\x,{f(\x)});
+\ifdim\d pt>0.3pt
+  \draw[gray,dashed] (\u,0) -- (\u,{f(\u)}) (\v,0) -- (\v,{f(\v)});
+  \draw[red,thick] (\v,{f(\v)}) -- (\u,{f(\u)});
+  \node[blue,right] at (\u,{f(\u)-.4}) {$M$};
+  \node[blue,left] at (\v,{f(\v)+.4}) {$M^{\prime}$};
+\fi
+\fill[blue] (\u,{f(\u)}) circle (2.4pt) (\v,{f(\v)}) circle (2.4pt);
+\fill[red] (\L,\L) circle (2.4pt) node[above left] {$I$};
+\node[blue,left] at (-1.95,.3) {$y=x+1$};
+\node[blue] at (4.2,1.1) {$y=x-1$};
+\node[left] at (4.3,4.7) {$\mathcal C_f$};
+\end{tikzpicture}

@@ -1,0 +1,32 @@
+% la partie entière : chaque marche contient son point de gauche
+%! vue -4.2295:5.7675 -4.3833:5.6137
+%! curseur a = 1.6 [-2:2.9:0.1] {$x$}
+% suivre a = x/1.538
+%! calcule n = floor(\a+1e-9)
+%! calcule m = \n+1
+%! affiche {$E(\a)=\n$ \\ partie entière de $x$}
+%! affiche {$\n\leq\a\lt\m$ \\ encadrement de $x$}
+\begin{tikzpicture}[x=1.538cm,y=1.538cm]
+\draw[->,darkgray] (-2.62,0) -- (3.62,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-2.72) -- (0,3.52) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\draw[gray!60] (-2.5,-2.5) -- (3.4,3.4) node[pos=.94,left=3pt,gray] {$y=x$};
+\foreach \k in {-2,-1,1,2,3} \draw[darkgray] (\k,.06) -- (\k,-.06);
+\foreach \k in {1,2,3} \node[below] at (\k,-.03) {$\k$};
+\foreach \k in {-2,-1} \node[above] at (\k,.03) {$\k$};
+\foreach \k in {-2,-1,1,2} \draw[darkgray] (.06,\k) -- (-.06,\k);
+\foreach \k in {1,2} \node[left] at (-.03,\k) {$\k$};
+\foreach \k in {-2,-1} \node[right] at (.03,\k) {$\k$};
+\foreach \k in {-2,-1,0,1,2} {
+  \ifnum\k=\n
+    \draw[blue,line width=1.8pt] (\k,\k) -- (\k+1,\k);
+    \fill[blue] (\k,\k) circle (2.2pt);
+  \else
+    \draw[very thick] (\k,\k) -- (\k+1,\k);
+    \fill (\k,\k) circle (2.2pt);
+  \fi
+  \filldraw[fill=white,draw=black,thick] (\k+1,\k) circle (2.2pt);
+}
+\draw[blue,dashed] (\a,0) -- (\a,\a);
+\fill[blue] (\a,\n) circle (2.4pt) (\a,0) circle (2pt);
+\end{tikzpicture}

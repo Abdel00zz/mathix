@@ -1,0 +1,39 @@
+% équation z² − 4z + c = 0 : les solutions selon le signe de Δ
+%! vue -0.9:5.1 -3:3
+%! curseur d = -9 [-16:9:1] {$\Delta$}
+%! calcule c = (16-\d)/4
+%! calcule h = sqrt(abs(\d))/2
+%! calcule r = abs(\h*100-round(\h*100))<1e-6
+%! affiche {$z^2-4z+\c=0$ \\ l’équation}
+%! affiche {$z_1=\cx{\num{2}}{\num{-\h}}$ \\ une solution} si \d<0 && \r
+%! affiche {$z_1\approx\cx{\num{2}}{\num{-\h}}$ \\ une solution} si \d<0 && not(\r)
+%! affiche {$z_2=\overline{z_1}$ \\ deux solutions complexes conjuguées} si \d<0
+%! affiche {$z_0=2$ \\ une solution double} si \d==0
+%! affiche {$z_1\val{\num[precision=6]{2-\h}}$ \\ une solution} si \d>0
+%! affiche {$z_2\val{\num[precision=6]{2+\h}}$ \\ l’autre : deux solutions réelles} si \d>0
+% guide Za Zb : Les deux solutions
+% guide C : Le centre, qui ne bouge pas
+\foreach \i in {0,1,...,5} \draw[lightgray] (\i,-3) -- (\i,3);
+\foreach \i in {-3,-2,...,3} \draw[lightgray] (-0.9,\i) -- (5.1,\i);
+\draw[->,darkgray] (-0.9,0) -- (4.95,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-3) -- (0,2.85) node[below right,font=\small] {$\mathrm{Im}$};
+\node[below left,font=\small,darkgray] at (0,0) {$O$};
+
+\draw[gray!80,dashed] (2,-3) -- (2,3);
+\coordinate (C) at (2,0);
+\coordinate (Zb) at ({\d<0 ? 2 : 2+\h},{\d<0 ? \h : 0});
+\coordinate (Za) at ({\d<0 ? 2 : 2-\h},{\d<0 ? -\h : 0});
+\draw[very thick] (C) -- (Zb);
+\fill (C) circle (1.8pt);
+\node[below left,font=\small] at (C) {$\dfrac{-b}{2a}$};
+\fill[blue] (Za) circle (2.6pt) (Zb) circle (2.6pt);
+\ifnum\d<0
+  \node[right=4pt] at (Zb) {$z_2$};
+  \node[right=4pt] at (Za) {$z_1$};
+  \ifdim\h pt>0.85pt \node[right,font=\small] at (2,{\h/2}) {$\dfrac{\sqrt{-\Delta}}{2a}$};\fi
+\fi
+\ifnum\d>0
+  \node[below=4pt] at (Zb) {$z_2$};
+  \node[above=4pt] at (Za) {$z_1$};
+  \ifnum\d>1 \node[above,font=\small] at ({2+\h/2},0) {$\dfrac{\sqrt{\Delta}}{2a}$};\fi
+\fi

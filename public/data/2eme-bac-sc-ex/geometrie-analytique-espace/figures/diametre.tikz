@@ -1,0 +1,43 @@
+% sphère de centre Ω et de rayon 2, diamètre [AB] ; M parcourt un cercle de la sphère
+%! vue -2.75:2.75 -2.75:2.75
+%! rotation az el
+%! calcule A = \az+0
+%! calcule E = min(72,max(6,\el-2))
+%! curseur m = 60 [0:345:15] {Position de $M$}
+%! calcule X = cos(\E)*sin(\A)
+%! calcule Y = -cos(\E)*cos(\A)
+%! calcule Z = sin(\E)
+%! calcule p = 1.9365*(-0.156*\X+0.9878*\Y)
+%! calcule q = 1.9365*(-0.2761*\X-0.0436*\Y+0.9601*\Z)
+%! calcule f = atan2(\q,\p)
+%! calcule b = acos(max(-1,min(1,-0.5*(0.9484*\X+0.1497*\Y+0.2795*\Z)/max(0.001,veclen(\p,\q)))))
+%! affiche {$\overrightarrow{MA}\cdot\overrightarrow{MB}=0$ \\ toujours nul}
+%! affiche {$\Omega M=2$ \\ le rayon}
+\begin{tikzpicture}[3d view={\A}{\E},shift={(0,0,0)}]
+
+% le cercle décrit par M : centre a/2, rayon 1,9365, dans la base (b, c) ; a dirige le diamètre
+\tikzset{declare function={
+  u(\t)=.4742+1.9365*(-.156*cos(\t)-.2761*sin(\t));
+  v(\t)=.0749+1.9365*(.9878*cos(\t)-.0436*sin(\t));
+  w(\t)=.1398+1.9365*.9601*sin(\t);}}
+\coordinate (O) at (0,0,0);
+\coordinate (A) at (-1.8968,-.2994,-.559);
+\coordinate (B) at (1.8968,.2994,.559);
+\coordinate (M) at ({u(\m)},{v(\m)},{w(\m)});
+\filldraw[fill=blue!6,draw=black,thick] (O) circle (2cm);
+% traits pleins : la moitié de la sphère tournée vers nous
+\draw[gray,domain={\A-180}:\A,samples=60] plot ({2*cos(\x)},{2*sin(\x)},0);
+\draw[gray!80,dashed,domain=\A:{\A+180},samples=60] plot ({2*cos(\x)},{2*sin(\x)},0);
+\draw[blue!55,domain={\f-\b}:{\f+\b},samples=60] plot ({u(\x)},{v(\x)},{w(\x)});
+\draw[blue!45,dashed,domain={\f+\b}:{\f+360-\b},samples=60] plot ({u(\x)},{v(\x)},{w(\x)});
+\fill[blue,opacity=.12] (A) -- (B) -- (M) -- cycle;
+\draw[thick] (A) -- (B);
+\draw[blue,very thick] (A) -- (M) -- (B);
+\draw[red,thick] ($(M)!.075!(A)$) -- ($(M)!.075!(A)+.075*(B)-.075*(M)$) -- ($(M)!.075!(B)$);
+\fill (O) circle (2.2pt) (A) circle (2.2pt) (B) circle (2.2pt);
+\fill[blue] (M) circle (2.4pt);
+\node at ($(A)!-.3cm!(O)$) {$A$};
+\node at ($(B)!-.3cm!(O)$) {$B$};
+\node[blue] at ($(M)!-.3cm!(O)$) {$M$};
+\node[below=4pt] at (O) {$\Omega$};
+\end{tikzpicture}

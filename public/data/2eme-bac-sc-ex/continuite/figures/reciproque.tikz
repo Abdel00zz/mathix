@@ -1,0 +1,37 @@
+% f(x) = x²/2 sur [0 ; +∞[ et sa réciproque √(2x), en repère orthonormé
+%! vue -1.2292:8.7686 -1.2292:8.7686
+%! curseur a = 2.7 [0:3:0.1] {$a$}
+% suivre a = x/1.639
+%! calcule b = (\a)^2/2
+%! calcule o = abs(\a-\b)>0.34
+%! calcule s = \b>\a ? 1 : -1
+%! affiche {$f(\a)\val{\num[precision=6]{\b}}$ \\ $M$ est sur $\mathcal C_f$}
+%! affiche {$f^{-1}(\b)=\a$ \\ $M^{\prime}$ est sur $\mathcal C_{f^{-1}}$} si abs(\b*100-round(\b*100))<1e-6
+%! affiche {$f^{-1}(\b)\approx\a$ \\ $M^{\prime}$ est sur $\mathcal C_{f^{-1}}$} si abs(\b*100-round(\b*100))>=1e-6
+\begin{tikzpicture}[x=1.639cm,y=1.639cm]
+\draw[->,darkgray] (-0.628,0) -- (5.228,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.628) -- (0,5.228) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\draw[gray!70] (-.5,-.5) -- (4.95,4.95);
+\node[gray,right] at (4.4,3.95) {$y=x$};
+\draw[very thick,domain=0:3.17,samples=60] plot (\x,{\x^2/2});
+\draw[blue,very thick,domain=0:3.17,samples=60] plot ({\x^2/2},\x);
+\node[right] at (3.2,5.05) {$\mathcal C_f$};
+\node[blue] at (4.95,3.48) {$\mathcal C_{f^{-1}}$};
+\draw[gray,dashed] (\a,0) -- (\a,\b) -- (0,\b) (\b,0) -- (\b,\a) -- (0,\a);
+
+\ifnum\o=1
+  \draw[red,thick] (\a,\b) -- (\b,\a);
+  \coordinate (H) at ({(\a+\b)/2},{(\a+\b)/2});
+  \pgfmathsetmacro{\e}{abs(\a-\b)}
+  \ifdim\e pt>0.7pt \draw[red] ($(H)+(.13,.13)$) -- ($(H)+(.26,0)$) -- ($(H)+(.13,-.13)$);\fi
+  \node at ({\a-.3*\s},{\b+.2*\s}) {$M$};
+  \node[blue] at ({\b+.33*\s},{\a-.22*\s}) {$M^{\prime}$};
+\else
+  \node[blue,right] at ({\a+.15},{\b-.28}) {$M=M^{\prime}$};
+\fi
+\ifdim\a pt>0.3pt \node[below] at (\a,0) {$a$};\node[left,blue] at (0,\a) {$a$};\fi
+\ifdim\b pt>0.3pt \ifnum\o=1 \node[below,blue] at (\b,0) {$b$};\node[left] at (0,\b) {$b$};\fi\fi
+\fill (\a,\b) circle (2.4pt);
+\fill[blue] (\b,\a) circle (2.4pt);
+\end{tikzpicture}

@@ -1,0 +1,27 @@
+% exp et ln, symétriques par rapport à y = x : M(a ; eᵃ) sur 𝒞exp, M′(eᵃ ; a) sur 𝒞ln
+%! vue -3.6663:6.3327 -3.6663:6.3327
+%! curseur a = 1 [-2.5:1.6:0.05] {$a$}
+% suivre a = x/1.111
+%! calcule b = exp(\a)
+%! affiche {$e^{\a}\val{\num[precision=6]{\b}}$ \\ hauteur de $M$ sur $\mathcal C_{\exp}$}
+%! affiche {$\ln\left(e^{\a}\right)=\a$ \\ $M^{\prime}$ est sur $\mathcal C_{\ln}$}
+\begin{tikzpicture}[x=1.111cm,y=1.111cm]
+\draw[->,darkgray] (-3.12,0) -- (5.52,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-3.12) -- (0,5.52) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\pgfmathsetmacro{\e}{abs(\a)}
+\draw[gray,dashed] (-3.1,-3.1) -- (5.45,5.45);
+\node[gray,left] at (4.35,4.75) {$y=x$};
+\draw[very thick,domain=-3.2:1.72,samples=80] plot (\x,{exp(\x)});
+\draw[blue,very thick,domain=-3.2:1.72,samples=80] plot ({exp(\x)},\x);
+\draw[gray,dashed] (\a,0) -- (\a,\b) -- (0,\b) (\b,0) -- (\b,\a) -- (0,\a);
+\draw[red,thick] (\a,\b) -- (\b,\a);
+\fill[red] ({(\a+\b)/2},{(\a+\b)/2}) circle (2.2pt);
+\fill (\a,\b) circle (2.4pt);
+\fill[blue] (\b,\a) circle (2.4pt);
+\node[left] at ({\a-.08},{\b+.22}) {$M$};
+\node[blue,right] at (\b,{\a-.35}) {$M^{\prime}$};
+\ifdim\e pt>0.35pt \node[below] at (\a,0) {$a$};\node[left,blue] at (0,\a) {$a$};\fi
+\node[right] at (1.8,5.25) {$\mathcal C_{\exp}$};
+\node[blue,left] at (5.5,1.2) {$\mathcal C_{\ln}$};
+\end{tikzpicture}

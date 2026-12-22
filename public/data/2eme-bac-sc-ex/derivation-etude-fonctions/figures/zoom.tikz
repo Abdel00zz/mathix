@@ -1,0 +1,26 @@
+% loupe centrée en (1 ; 1) sur y = x² : Y = X + rX²/2, tangente Y = X
+%! vue -5:5 -5:5
+%! curseur n = 0 [0:6:1] {Zoom}
+%! calcule Z = 2^\n
+%! calcule h = 1/\Z
+%! affiche {$h=\num[precision=6]{\h}$ \\ écart horizontal}
+%! affiche {$h^2=\num[precision=5]{(\h)^2}$ \\ écart avec la tangente} si \n<3
+%! affiche {$h^2\approx\num[precision=5]{(\h)^2}$ \\ écart avec la tangente} si \n>2
+\begin{tikzpicture}[x=4.717cm,y=4.717cm]
+\pgfmathsetmacro{\r}{2/\Z}
+\pgfmathsetmacro{\q}{min(1.05,(sqrt(1+2.1*\r)-1)/\r)}
+\pgfmathsetmacro{\g}{.132*\Z}
+\pgfmathsetmacro{\N}{floor(1.06/\g)}
+\foreach \i in {-\N,...,\N} \draw[lightgray] ({\i*\g},-1.06) -- ({\i*\g},1.06) (-1.06,{\i*\g}) -- (1.06,{\i*\g});
+\draw[line width=1.6pt,domain=-1.05:\q,samples=90] plot (\x,{\x+\r*(\x)^2/2});
+\draw[blue,very thick] (-1.05,-1.05) -- (1.05,1.05);
+\draw[gray,dashed] (0,0) -- (.5,0) -- (.5,.5);
+\draw[red,very thick] (.5,.5) -- (.5,{.5+\r/8});
+\fill (0,0) circle (2.4pt);
+\node[below] at (.25,-.01) {$h$};
+\node[above left] at (0,0) {$M_0$};
+\node[red,right] at (.51,.38) {écart};
+\node[blue,right] at (.72,.62) {$(T)$};
+\node[above left] at (.48,{.5+\r/8}) {$\mathcal C_f$};
+\node[gray,below right] at (-1.04,1.02) {$\times\Z$};
+\end{tikzpicture}

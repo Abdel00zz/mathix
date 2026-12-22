@@ -1,0 +1,44 @@
+% ‖u‖ = 2, ‖v‖ = 1,4 : u∧v est orthogonal au plan, de longueur 2,8 |sin θ|
+%! vue -3.5:3.5 -3.5:3.5
+%! rotation az el
+%! calcule A = \az+8
+%! calcule E = min(72,max(6,\el+4))
+%! curseur c = 75 [-165:165:15] {$(\vec u,\vec v)$ (degrés)}
+%! calcule w = 2.8*sin(\c)
+%! calcule s = sign(\c)
+%! affiche {$\lVert\vec u\wedge\vec v\rVert=2\times1{,}4\times\sin\theta\val{\num[precision=6]{abs(\w)}}$}
+%! affiche {\\ vecteurs colinéaires : produit nul} si \c==0
+%! affiche {\\ vers le haut : base directe} si \c>0
+%! affiche {\\ $\vec v$ passe de l’autre côté : la flèche se retourne} si \c<0
+\begin{tikzpicture}[3d view={\A}{\E},shift={(-0.5,-0.1,0)}]
+
+\coordinate (O) at (0,0,0);
+\coordinate (U) at (2,0,0);
+\coordinate (V) at ({1.4*cos(\c)},{1.4*sin(\c)},0);
+\coordinate (S) at ($(U)+(V)$);
+\coordinate (W) at (0,0,\w);
+\coordinate (P) at (-1.9,-1.9,0);
+\coordinate (Q) at (3.1,-1.9,0);
+\coordinate (R) at (3.1,1.9,0);
+\coordinate (T) at (-1.9,1.9,0);
+% sous le plan : la flèche passe derrière, en pointillés
+\ifnum\s<0 \draw[->,blue,very thick] (O) -- (W);\fi
+\fill[white] (P) -- (Q) -- (R) -- (T) -- cycle;
+\filldraw[fill=gray!8,draw=gray] (P) -- (Q) -- (R) -- (T) -- cycle;
+\ifnum\s<0
+  \begin{scope} \clip (P) -- (Q) -- (R) -- (T) -- cycle; \draw[->,blue,thick,dashed] (O) -- (W); \end{scope}
+\fi
+\filldraw[fill=blue!22,draw=blue] (O) -- (U) -- (S) -- (V) -- cycle;
+\draw[->,very thick] (O) -- (U);
+\draw[->,very thick] (O) -- (V);
+\ifnum\s>0 \draw[->,blue,line width=1.6pt] (O) -- (W);\fi
+\ifnum\c=0 \else
+  \draw (.24,0,0) -- (.24,0,{.24*\s}) -- (0,0,{.24*\s}) -- ({.24*cos(\c)},{.24*sin(\c)},{.24*\s}) -- ({.24*cos(\c)},{.24*sin(\c)},0);
+  \draw[red,thick,domain=0:\c,samples=30] plot ({.48*cos(\x)},{.48*sin(\x)},0);
+  \node[red] at ({.84*cos(\c/2)},{.84*sin(\c/2)},0) {$\theta$};
+  \node[blue] at (0,0,{\w+.3*\s}) {$\vec u\wedge\vec v$};
+\fi
+\fill (O) circle (2.2pt);
+\node at (2.25,0,0) {$\vec u$};
+\node at ({1.68*cos(\c)},{1.68*sin(\c)},0) {$\vec v$};
+\end{tikzpicture}

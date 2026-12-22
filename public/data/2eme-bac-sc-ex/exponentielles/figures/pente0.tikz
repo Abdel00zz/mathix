@@ -1,0 +1,36 @@
+% sécante (AM) avec A(0 ; 1) et M(h ; eʰ) : sa pente (eʰ − 1)/h tend vers 1 ; la courbe reste au-dessus de y = x + 1
+%! vue -5.3066:4.6943 -1.613:8.3876
+%! curseur h = 1.4 [-2:1.5:0.05] {$h$}
+% suivre h = x/2.041
+%! calcule o = abs(\h)<1e-6
+%! calcule m = \o ? 1 : (exp(\h)-1)/(\o ? 1 : \h)
+%! calcule e = exp(\h)-\h-1
+%! affiche {$\text{tangente}$ \\ pente $e^{0}=1$} si \o
+%! affiche {$\dfrac{e^{h}-1}{h}\val{\num[precision=6]{\m}}$ \\ pente de la sécante $(AM)$} si not(\o)
+%! affiche {$e^{h}-(h+1)\val{\num[precision=6]{\e}}$ \\ jamais négatif : la courbe est au-dessus de sa tangente}
+\begin{tikzpicture}[x=2.041cm,y=1.613cm]
+\draw[->,darkgray] (-2.502,0) -- (2.202,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.876) -- (0,5.076) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\pgfmathsetmacro{\p}{min(0,\h)-.7}
+\pgfmathsetmacro{\q}{max(0,\h)+.7}
+\pgfmathsetmacro{\y}{exp(\h)}
+\pgfmathsetmacro{\d}{abs(\h)}
+\fill[blue,opacity=.10] plot[domain=-2.5:1.62,samples=70] (\x,{exp(\x)}) -- (1.62,2.62) -- (-1.98,-.98) -- (-2.5,-.98) -- cycle;
+\draw[blue,thick] (-1.9,-.9) -- (2.2,3.2);
+\draw[very thick,domain=-2.55:1.63,samples=80] plot (\x,{exp(\x)});
+\ifnum\o=0
+  \begin{scope}
+    \clip (-2.6,-1) rectangle (2.3,5.2);
+    \draw[red,thick] (\p,{1+\m*\p}) -- (\q,{1+\m*\q});
+  \end{scope}
+\fi
+\draw[gray,dashed] (\h,0) -- (\h,\y);
+\fill (0,1) circle (2.4pt);
+\fill[red] (\h,\y) circle (2.4pt);
+\node[above left] at (0,1.05) {$A$};
+\ifdim\d pt>0.2pt \node[red,right] at ({\h+.05},{\y+.25}) {$M$};\fi
+\ifdim\d pt>0.25pt \node[red,below] at (\h,0) {$h$};\fi
+\node[blue,left] at (2.25,2) {$y=x+1$};
+\node[left] at (1.42,4.9) {$\mathcal C_{\exp}$};
+\end{tikzpicture}

@@ -1,0 +1,32 @@
+% OABC parallélogramme : z_C = z_B − z_A
+%! vue -1.5:5.5 -1.25:5.75
+%! point A = (3,1) dans 0.8:3.4 -0.6:1.8 pas 0.1
+%! point B = (4,4) dans 2.4:4.5 2.4:5 pas 0.1
+%! calcule p = \Bx-\Ax
+%! calcule q = \By-\Ay
+%! affiche {$z_C=z_B-z_A=\cxp{\num{\Bx}}{\num{\By}}-\cxp{\num{\Ax}}{\num{\Ay}}=\cx{\num{\p}}{\num{\q}}$}
+% guide A : Déplacez $A$.
+% guide B : Déplacez $B$.
+% guide C : $C$, le quatrième sommet
+% guide I J : $\overrightarrow{OA}=\overrightarrow{CB}$
+% guide K L : $\overrightarrow{OC}=\overrightarrow{AB}$
+\foreach \i in {-1,0,...,5} \draw[lightgray] (\i,-1.25) -- (\i,5.75);
+\foreach \i in {-1,0,...,5} \draw[lightgray] (-1.5,\i) -- (5.5,\i);
+\draw[->,darkgray] (-1.5,0) -- (5.325,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-1.25) -- (0,5.575) node[below right,font=\small] {$\mathrm{Im}$};
+\node[below left,font=\small,darkgray] at (0,0) {$O$};
+
+\coordinate (O) at (0,0);
+\coordinate (C) at (\p,\q);
+\coordinate (I) at ($(O)!.5!(A)$);
+\coordinate (J) at ($(C)!.5!(B)$);
+\coordinate (K) at ($(O)!.5!(C)$);
+\coordinate (L) at ($(A)!.5!(B)$);
+\fill[blue!8] (O) -- (A) -- (B) -- (C) -- cycle;
+\draw[thick] (A) -- (B) (O) -- (C);
+\draw[->,blue,very thick] (O) -- (A);
+\draw[->,blue,very thick] (C) -- (B);
+\fill (C) circle (2.2pt);
+\node[below right] at (A) {$A(z_A)$};
+\node[above=4pt] at (B) {$B(z_B)$};
+\node[above=4pt] at (C) {$C(z_C)$};

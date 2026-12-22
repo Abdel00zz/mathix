@@ -1,0 +1,27 @@
+% x ↦ aˣ = e^{x ln a} : croissante si a > 1, décroissante si 0 < a < 1 ; toutes passent par (0 ; 1)
+%! vue -4.9995:4.9995 -1.2304:8.7666
+%! curseur a = 2 [0.2:3:0.05] {$a$}
+%! calcule l = abs(\a-1)<1e-6 ? 0 : ln(\a)
+%! affiche {$\ln a\val{\num[precision=6]{\l}}$}
+%! affiche {\\ $a=1$ : fonction constante} si \l==0
+%! affiche {\\ $\ln a>0$ : $a^{x}$ croît} si \l>1e-6
+%! affiche {\\ $\ln a\lt0$ : $a^{x}$ décroît} si \l<-1e-6
+%! affiche {$a^{x}=e^{x\ln a}$ \\ courbe toujours au-dessus de l’axe}
+\begin{tikzpicture}[x=1.515cm,y=1.538cm]
+\draw[->,darkgray] (-3.168,0) -- (3.168,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.67) -- (0,5.57) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\pgfmathsetmacro{\p}{\l<-1e-6 ? max(-3.25,1.7138/\l) : -3.25}
+\pgfmathsetmacro{\q}{\l>1e-6 ? min(3.25,1.7138/\l) : 3.25}
+\pgfmathsetmacro{\e}{abs(\a-1)}
+\draw[gray!55,thick,domain=-3.25:1.7138,samples=70] plot (\x,{exp(\x)});
+\node[gray,right] at (1.72,5.35) {$e^{x}$};
+\draw[blue,very thick,domain=\p:\q,samples=80] plot (\x,{exp(\x*\l)});
+\draw[gray,dashed] (1,0) -- (1,\a) -- (0,\a);
+\fill[red] (0,1) circle (2.4pt);
+\fill[blue] (1,\a) circle (2.4pt);
+\node[above left,red] at (0,1) {$1$};
+\ifdim\e pt>0.45pt \node[left,blue] at (0,\a) {$a$};\fi
+\node[below] at (1,0) {$1$};
+\node[blue] at ({\l>=0 ? 2.9 : -2.9},4.6) {$a^{x}$};
+\end{tikzpicture}

@@ -1,0 +1,29 @@
+% f − g = 2,64 − 0,24(x − 3,5)² : aire 10,7, quelle que soit la translation
+%! vue -1.0845:8.917 -4.6741:5.3263
+%! curseur k = 0 [-2:2.5:0.25] {Hauteur}
+% suivre k = y/1.087
+%! affiche {$\int_a^b\left(f(x)-g(x)\right)\mathrm dx=10{,}7$}
+%! affiche {\\ les deux courbes sont au-dessus de l’axe} si \k>1.4
+%! affiche {\\ les deux courbes sont sous l’axe} si \k<-1.74
+%! affiche {\\ l’axe traverse la surface} si \k>=-1.74 && \k<=1.4
+\begin{tikzpicture}[x=1.205cm,y=1.087cm]
+\draw[->,darkgray] (-0.734,0) -- (7.234,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-4.116) -- (0,4.716) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={w(\x)=0.3*sin(deg(1.15*(\x-1)))+\k;f(\x)=1.44-0.12*(\x-3.5)^2+w(\x);g(\x)=-1.2+0.12*(\x-3.5)^2+w(\x);}}
+\fill[blue,opacity=.17] plot[domain=1:6,samples=70] (\x,{f(\x)}) -- plot[domain=6:1,samples=70] (\x,{g(\x)}) -- cycle;
+\draw[->,darkgray] (-.73,0) -- (7.23,0);
+\foreach \u in {1,6} {
+  \draw[gray,dashed] (\u,{min(0,g(\u))}) -- (\u,{max(0,f(\u))});
+  \draw[thick] (\u,{g(\u)}) -- (\u,{f(\u)});
+}
+\draw[blue,very thick,domain=1:6,samples=70] plot (\x,{f(\x)});
+\draw[very thick,domain=1:6,samples=70] plot (\x,{g(\x)});
+\draw[<->,thick] (2.35,{g(2.35)}) -- (2.35,{f(2.35)});
+\pgfmathsetmacro{\y}{(f(2.35)+g(2.35))/2+.1}
+\node[right] at (2.4,{abs(\y)<.35 ? (\y<0 ? -.42 : .42) : \y}) {$f(x)-g(x)$};
+\node[below left] at (1,0) {$a$};
+\node[below right] at (6,0) {$b$};
+\node[blue] at (3.6,{f(3.6)+.45}) {$\mathcal C_f$};
+\node at (4.1,{g(4.1)-.5}) {$\mathcal C_g$};
+\end{tikzpicture}

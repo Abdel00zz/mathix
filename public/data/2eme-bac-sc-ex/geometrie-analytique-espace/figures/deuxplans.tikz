@@ -1,0 +1,47 @@
+% (P) est horizontal, (P′) tourne autour de leur droite commune ; w = n∧n′ la dirige
+%! vue -3.3:3.3 -3.3:3.3
+%! rotation az el
+%! calcule A = \az+22
+%! calcule E = min(72,max(6,\el+4))
+%! curseur c = 60 [30:150:15] {$\varphi$ (degrés)}
+%! calcule Y = -cos(\E)*cos(\A)
+%! calcule Z = sin(\E)
+%! calcule p = \Y<0 ? -1 : 1
+%! calcule d = cos(\c)*\Y+sin(\c)*\Z
+%! calcule q = \d<0 ? -1 : 1
+%! calcule o = abs(\Y)>abs(\d)
+%! affiche {$\vec n\cdot\vec n^{\,\prime}=0$ \\ plans perpendiculaires} si \c==90
+%! affiche {$\vec n\cdot\vec n^{\,\prime}\neq0$ \\ plans sécants, non perpendiculaires} si \c!=90
+%! affiche {$\vec u=\vec n\wedge\vec n^{\,\prime}\neq\vec0$ \\ direction de la droite}
+% les quatre demi-plans se dessinent du plus lointain au plus proche ;
+% \demiP{côté} et \demiQ{côté} sont presque opaques : ce qui est derrière s'estompe
+\newcommand{\demiP}[1]{
+  \fill[white,opacity=.7] (-2.3,0,0) -- (2.3,0,0) -- (2.3,{1.9*#1},0) -- (-2.3,{1.9*#1},0) -- cycle;
+  \fill[blue,opacity=.1] (-2.3,0,0) -- (2.3,0,0) -- (2.3,{1.9*#1},0) -- (-2.3,{1.9*#1},0) -- cycle;
+  \draw[blue] (2.3,0,0) -- (2.3,{1.9*#1},0) -- (-2.3,{1.9*#1},0) -- (-2.3,0,0);}
+\newcommand{\demiQ}[1]{
+  \fill[white,opacity=.7] (-2.3,0,0) -- (2.3,0,0) -- (2.3,{1.9*#1*cos(\c)},{1.9*#1*sin(\c)}) -- (-2.3,{1.9*#1*cos(\c)},{1.9*#1*sin(\c)}) -- cycle;
+  \fill[black,opacity=.09] (-2.3,0,0) -- (2.3,0,0) -- (2.3,{1.9*#1*cos(\c)},{1.9*#1*sin(\c)}) -- (-2.3,{1.9*#1*cos(\c)},{1.9*#1*sin(\c)}) -- cycle;
+  \draw[darkgray] (2.3,0,0) -- (2.3,{1.9*#1*cos(\c)},{1.9*#1*sin(\c)}) -- (-2.3,{1.9*#1*cos(\c)},{1.9*#1*sin(\c)}) -- (-2.3,0,0);}
+\begin{tikzpicture}[3d view={\A}{\E},shift={(0,0,-0.2)}]
+
+\ifnum\o=1 \demiP{-\p}\demiQ{-\q}\demiQ{\q}\demiP{\p}\else \demiQ{-\q}\demiP{-\p}\demiP{\p}\demiQ{\q}\fi
+\coordinate (O) at (0,0,0);
+\coordinate (A) at (-.9,-1.15,0);
+\coordinate (C) at (1,{1.1*cos(\c)},{1.1*sin(\c)});
+\coordinate (N) at (-.9,-1.15,1.3);
+\coordinate (M) at (1,{1.1*cos(\c)-1.3*sin(\c)},{1.1*sin(\c)+1.3*cos(\c)});
+\draw[blue,very thick] (-2.3,0,0) -- (2.3,0,0);
+\draw[->,very thick] (A) -- (N);
+\draw[->,very thick] (C) -- (M);
+\draw (-.9,-1.15,.22) -- (-.68,-1.15,.22) -- (-.68,-1.15,0);
+\draw ($(C)!.22cm!(M)$) -- ++(.22,0,0) -- ($(C)+(.22,0,0)$);
+\draw[->,blue,line width=2.2pt] (.2,0,0) -- ({.2+1.69*sin(\c)},0,0);
+\fill (A) circle (2.2pt) (C) circle (2.2pt);
+\fill[blue] (.2,0,0) circle (2.4pt);
+\node[above] at (N) {$\vec n$};
+\node at ($(M)!-.25cm!(C)$) {$\vec n^{\,\prime}$};
+\node[blue,below] at ({.2+1.5*sin(\c)},0,-.05) {$\vec u$};
+\node[blue] at (1.9,-1.55,0) {$(P)$};
+\node at (-1.8,{1.55*cos(\c)},{1.55*sin(\c)}) {$(P^{\prime})$};
+\end{tikzpicture}

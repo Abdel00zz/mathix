@@ -1,0 +1,49 @@
+% angle orienté (AB, CD) : argument de (z_D − z_C)/(z_B − z_A) ; A et C sont fixes
+%! vue 0:5.4 0:5.4
+%! point B = (3.7,3.4) dans 1.7:5 1.2:4.9
+%! point D = (4.7,2.6) dans 2:5 1.5:4.7
+%! calcule p = \Bx-0.7
+%! calcule q = \By-2.4
+%! calcule r = \Dx-3.7
+%! calcule s = \Dy-0.6
+%! calcule n = (\p)^2+(\q)^2
+%! calcule X = (\r*\p+\s*\q)/\n
+%! calcule Y = (\s*\p-\r*\q)/\n
+%! calcule a = atan2(\q,\p)
+%! calcule h = atan2(\Y,\X)
+%! calcule k = 90*round(\h/90)
+%! calcule o = abs(\h-\k)<1e-6
+%! calcule g = abs(\h-\k)<3.5
+%! calcule L = veclen(\r,\s)
+%! calcule N = sqrt(\n)
+%! calcule e = 3.7+\L*cos(\a+\k)
+%! calcule f = 0.6+\L*sin(\a+\k)
+%! calcule u = 0.7+\N*cos(\a+\h-\k)
+%! calcule v = 2.4+\N*sin(\a+\h-\k)
+% aimant D : \e \f si \g
+% aimant B : \u \v si \g
+%! affiche {$\dfrac{z_D-z_C}{z_B-z_A}\approx\cx{\num{\X}}{\num{\Y}}$ \\ le quotient}
+%! affiche {$\theta=\radian{\num{\k}}$ \\ son argument} si \o
+%! affiche {$\theta\approx\num[precision=0]{\h}^\circ$ \\ son argument} si not(\o)
+%! affiche {$\text{imaginaire pur}$ \\ les droites sont perpendiculaires} si \o && abs(\k)==90
+%! affiche {$\text{réel}$ \\ les droites sont parallèles} si \o && abs(\k)!=90
+% guide B : Déplacez $B$.
+% guide D : Déplacez $D$ jusqu’à l’angle droit.
+% guide T : $\theta$, de $\overrightarrow{AB}$ vers $\overrightarrow{CD}$
+% guide W : $\overrightarrow{CD}$, reporté en $A$
+\foreach \i in {0,1,...,5} \draw[lightgray] (\i,0) -- (\i,5.4);
+\foreach \i in {0,1,...,5} \draw[lightgray] (0,\i) -- (5.4,\i);
+
+\coordinate (A) at (.7,2.4);
+\coordinate (C) at (3.7,.6);
+\coordinate (W) at ({.7+\r},{2.4+\s});
+\coordinate (T) at ({.7+1.1*cos(\a+\h/2)},{2.4+1.1*sin(\a+\h/2)});
+\pgfmathsetmacro{\w}{abs(\h)}
+\draw[->,gray,dashed] (A) -- (W);
+\draw[->,blue,very thick] (A) -- (B);
+\draw[->,very thick] (C) -- (D);
+\ifdim\w pt>2pt \draw[red,thick] ({.7+.8*cos(\a)},{2.4+.8*sin(\a)}) arc (\a:{\a+\h}:.8);\fi
+\ifdim\w pt>14pt \node[red] at (T) {$\theta$};\fi
+\fill (A) circle (2.2pt) node[left=4pt] {$A$} (C) circle (2.2pt) node[below=4pt] {$C$};
+\node[below right] at (B) {$B$};
+\node[above=4pt] at (D) {$D$};

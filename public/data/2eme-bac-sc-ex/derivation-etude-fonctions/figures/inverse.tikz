@@ -1,0 +1,34 @@
+% f(x) = x²/2 : f′(a) = a ; la pente est inverse sur la réciproque
+%! vue -1.2292:8.7686 -1.2292:8.7686
+%! curseur a = 2.5 [0.5:3:0.25] {$a$}
+% suivre a = x/1.639
+%! calcule b = (\a)^2/2
+%! calcule r = 1/\a
+%! calcule o = abs(\a-\b)>0.34
+%! calcule s = \b>\a ? 1 : -1
+%! affiche {$f^{\prime}(a)=\a$ \\ pente en $M$}
+%! affiche {$\left(f^{-1}\right)^{\prime}(b)=1/\a\val{\num[precision=6]{\r}}$ \\ pente en $M^{\prime}$}
+\begin{tikzpicture}[x=1.639cm,y=1.639cm]
+\draw[->,darkgray] (-0.628,0) -- (5.228,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.628) -- (0,5.228) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\pgfmathsetmacro{\q}{1.15/veclen(1,\a)}
+\draw[gray!60] (-.5,-.5) -- (4.95,4.95);
+\node[gray] at (4.8,4.1) {$y=x$};
+\draw[very thick,domain=0:3.17,samples=60] plot (\x,{\x^2/2});
+\draw[blue,very thick,domain=0:3.17,samples=60] plot ({\x^2/2},\x);
+\node[left] at (2.95,4.95) {$\mathcal C_f$};
+\node[blue] at (4.95,3.5) {$\mathcal C_{f^{-1}}$};
+\draw[gray,dashed] (\a,0) -- (\a,\b) -- (0,\b) (\b,0) -- (\b,\a) -- (0,\a);
+\draw[red,line width=1.8pt] ({\a-\q},{\b-\q*\a}) -- ({\a+\q},{\b+\q*\a}) ({\b-\q*\a},{\a-\q}) -- ({\b+\q*\a},{\a+\q});
+\fill (\a,\b) circle (2.4pt);
+\fill[blue] (\b,\a) circle (2.4pt);
+\node[below] at (\a,0) {$a$};
+\node[left,blue] at (0,\a) {$a$};
+\ifnum\o=1
+  \node at ({\a-.33*\s},{\b+.24*\s}) {$M$};
+  \node[blue] at ({\b+.36*\s},{\a-.28*\s}) {$M^{\prime}$};
+  \node[left] at (0,\b) {$b$};
+  \ifdim\b pt>0.3pt \node[below,blue] at (\b,0) {$b$};\fi
+\fi
+\end{tikzpicture}

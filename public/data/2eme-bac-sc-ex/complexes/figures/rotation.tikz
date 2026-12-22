@@ -1,0 +1,35 @@
+% rotation de centre Ω et d’angle θ : z′ − ω = e^{iθ}(z − ω)
+%! vue -2.3:2.5 -2.3:2.5
+%! point M = (1.2,0.1) dans 0.7:1.25 -1.1:0.9
+%! curseur s = 60 [-180:180:15] {$\theta$ (degrés)}
+%! calcule b = abs(\s)
+%! calcule a = atan2(\My,\Mx)
+%! affiche {$z'=z$ \\ identité} si \s==0
+%! affiche {$z'-\omega=-(z-\omega)$ \\ c’est aussi l’homothétie de rapport $-1$} si \b==180
+%! affiche {$z'-\omega=i\,(z-\omega)$} si \s==90
+%! affiche {$z'-\omega=-i\,(z-\omega)$} si \s==-90
+%! affiche {$z'-\omega=e^{i\radian{\num{\s}}}(z-\omega)$} si \s>0 && \b!=90 && \b!=180
+%! affiche {$z'-\omega=e^{-i\radian{\num{\b}}}(z-\omega)$} si \s<0 && \b!=90 && \b!=180
+% guide M : Déplacez le triangle.
+% guide N : L’image : même taille, tournée
+% guide T : L’angle $\theta$ de la rotation
+% guide O : Le centre $\Omega$
+\foreach \i in {-2,-1.5,...,2.5} \draw[lightgray] (\i,-2.3) -- (\i,2.5);
+\foreach \i in {-2,-1.5,...,2.5} \draw[lightgray] (-2.3,\i) -- (2.5,\i);
+
+\coordinate (O) at (0,0);
+\coordinate (P) at ($(M)+(.4,.35)$);
+\coordinate (Q) at ($(M)+(-.1,.5)$);
+\coordinate (N) at ($(O)!1!\s:(M)$);
+\coordinate (U) at ($(O)!1!\s:(P)$);
+\coordinate (V) at ($(O)!1!\s:(Q)$);
+\coordinate (T) at ({\a+\s/2}:.86);
+\draw[gray,dashed] (O) -- (M) (O) -- (N);
+\filldraw[fill=blue!14,draw=blue,thick] (M) -- (P) -- (Q) -- cycle;
+\filldraw[fill=black!8,draw=black,thick] (N) -- (U) -- (V) -- cycle;
+\ifnum\b>14 \draw[red,thick] (\a:.6) arc (\a:{\a+\s}:.6);\fi
+\ifnum\b>29 \node[red] at (T) {$\theta$};\fi
+\fill (O) circle (2.2pt) (N) circle (2.2pt);
+\node[blue] at ($(M)+({\a-90}:.24)$) {$M$};
+\ifnum\b>0 \node at ($(N)+({\a+\s-90}:.26)$) {$M'$};\fi
+\node at ({\a+\s/2+180}:.27) {$\Omega$};

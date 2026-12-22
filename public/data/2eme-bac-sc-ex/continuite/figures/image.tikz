@@ -1,0 +1,30 @@
+% f(x) = 0,2(x³ − 10,5x² + 30x) − 1,6 : f(1) = 2,5 ; max 3,6 en 2 ; min 0,9 en 5
+%! vue -1.3255:8.676 -1.2747:8.7264
+%! curseur b = 3.5 [1.5:6:0.25] {$b$}
+% suivre b = x/1.205
+%! calcule y = 0.2*((\b)^3-10.5*(\b)^2+30*\b)-1.6
+%! calcule M = \b<2 ? \y : 3.6
+%! calcule m = \b<5 ? min(2.5,\y) : 0.9
+%! calcule o = abs(\m*100-round(\m*100))+abs(\M*100-round(\M*100))<1e-6
+%! affiche {$[a\,;b]=[1\,;\b]$ \\ intervalle de départ}
+%! affiche {$[m\,;M]=[\m\,;\M]$ \\ image de $[a\,;b]$} si \o
+%! affiche {$[m\,;M]\approx[\m\,;\M]$ \\ image de $[a\,;b]$} si not(\o)
+\begin{tikzpicture}[x=1.205cm,y=1.961cm]
+\draw[->,darkgray] (-0.934,0) -- (7.034,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.548) -- (0,4.348) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=0.2*(\x^3-10.5*\x^2+30*\x)-1.6;}}
+\pgfmathsetmacro{\p}{min(\b,2)}
+\pgfmathsetmacro{\q}{\b>=5 ? 5 : (\y<2.5 ? \b : 1)}
+\fill[blue,opacity=.08] (1,\m) rectangle (\b,\M);
+\draw[gray,dashed] (0,\M) -- (\p,\M) (0,\m) -- (\q,\m) (1,0) -- (1,2.5) (\b,0) -- (\b,\y);
+\draw[gray!70,thick,domain=0.72:6.5,samples=100] plot (\x,{f(\x)});
+\node[right] at (6.5,2.6) {$\mathcal C_f$};
+\draw[blue,line width=1.8pt,domain=1:\b,samples=80] plot (\x,{f(\x)});
+\draw[blue,line width=3pt] (1,0) -- (\b,0) (0,\m) -- (0,\M);
+\fill (\p,\M) circle (2.2pt) (\q,\m) circle (2.2pt);
+\node[below,blue] at (1,0) {$a$};
+\node[below,blue] at (\b,0) {$b$};
+\node[left=2pt] at (0,\M) {$M$};
+\node[left=2pt] at (0,\m) {$m$};
+\end{tikzpicture}

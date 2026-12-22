@@ -1,0 +1,26 @@
+% F(x) = 0,02x⁴ − 0,32x³ + 1,65x² − x ; aire totale de 1 à 7 : 11,76
+%! vue -0.9783:9.0221 -1.4102:8.5894
+%! curseur c = 4 [1:7:0.5] {$c$}
+% suivre c = x/1.087
+%! calcule p = 0.02*(\c)^4-0.32*(\c)^3+1.65*(\c)^2-\c-0.35
+%! calcule q = 11.76-\p
+%! affiche {$\mathcal A_1\val{\num[precision=6]{\p}}$ \\ de $a$ à $c$}
+%! affiche {$\mathcal A_2\val{\num[precision=6]{\q}}$ \\ de $c$ à $b$}
+%! affiche {$\mathcal A_1+\mathcal A_2=11{,}76$ \\ de $a$ à $b$}
+\begin{tikzpicture}[x=1.087cm,y=2.564cm]
+\draw[->,darkgray] (-0.716,0) -- (8.116,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.472) -- (0,3.272) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=0.08*\x^3-0.96*\x^2+3.3*\x-1;}}
+\fill[blue,opacity=.11] (1,0) -- plot[domain=1:\c,samples=60] (\x,{f(\x)}) -- (\c,0) -- cycle;
+\fill[blue,opacity=.28] (\c,0) -- plot[domain=\c:7,samples=60] (\x,{f(\x)}) -- (7,0) -- cycle;
+\draw[very thick,domain=0.72:7.3,samples=90] plot (\x,{f(\x)}) node[left=3pt] {$\mathcal C_f$};
+\draw[thick] (1,0) -- (1,{f(1)}) (7,0) -- (7,{f(7)});
+\draw[blue,very thick] (\c,0) -- (\c,{f(\c)});
+\fill[blue] (\c,{f(\c)}) circle (2.4pt);
+\ifdim\c pt>1.8pt \node at ({(1+\c)/2},.85) {$\mathcal A_1$};\fi
+\ifdim\c pt<6.2pt \node[blue] at ({(7+\c)/2},.85) {$\mathcal A_2$};\fi
+\node[below] at (1,0) {$a$};
+\node[below] at (7,0) {$b$};
+\ifdim\c pt>1.1pt \ifdim\c pt<6.9pt \node[below,blue] at (\c,0) {$c$};\fi\fi
+\end{tikzpicture}

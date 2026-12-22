@@ -1,0 +1,35 @@
+% à gauche, pente 0,8 ; à droite, trois raccords
+%! vue -1.1997:8.7978 -1.2608:8.7412
+%! choix k = 2 {Cas 1, Cas 2, Cas 3}
+%! affiche {$f^{\prime}_g(x_0)=0{,}8$ \\ à gauche}
+%! affiche {$f^{\prime}_d(x_0)=0{,}8$ \\ à droite} si \k==1
+%! affiche {$f^{\prime}_d(x_0)=-0{,}9$ \\ à droite} si \k==2
+%! affiche {$\text{taux}\to+\infty$ \\ à droite} si \k==3
+%! affiche {$0{,}8=0{,}8$ \\ dérivable en $x_0$} si \k==1
+%! affiche {$0{,}8\neq-0{,}9$ \\ point anguleux} si \k==2
+%! affiche {$+\infty\notin\mathbb{R}$ \\ verticale à droite} si \k==3
+\begin{tikzpicture}[x=1.333cm,y=1.681cm]
+\draw[->,darkgray] (-0.75,0) -- (6.45,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.631) -- (0,5.081) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\draw[gray,dashed] (3,0) -- (3,2.2);
+\draw[very thick,domain=0.35:3,samples=50] plot (\x,{2.2+.8*(\x-3)+.13*(\x-3)^2});
+\ifnum\k=1
+  \draw[very thick,domain=0:2.9,samples=60] plot ({3+\x},{2.2+.8*\x-.1*\x^2});
+  \draw[->,red,very thick] (3,2.2) -- (4.55,3.44) node[above] {$f^{\prime}_d$};
+  \node at (5.95,3.3) {$\mathcal C_f$};
+\fi
+\ifnum\k=2
+  \draw[very thick,domain=0:2.9,samples=60] plot ({3+\x},{2.2-.9*\x+.17*\x^2});
+  \draw[->,red,very thick] (3,2.2) -- (4.45,.895) node[below] {$f^{\prime}_d$};
+  \node at (5.95,1.35) {$\mathcal C_f$};
+\fi
+\ifnum\k=3
+  \draw[very thick,domain=0:1.703,samples=70] plot ({3+\x^2},{2.2+1.25*\x});
+  \draw[->,red,very thick] (3,2.2) -- (3,4.15) node[left] {$f^{\prime}_d$};
+  \node at (5.95,4.65) {$\mathcal C_f$};
+\fi
+\draw[->,blue,very thick] (3,2.2) -- (1.45,.96) node[left] {$f^{\prime}_g$};
+\fill (3,2.2) circle (2.4pt);
+\node[below] at (3,0) {$x_0$};
+\end{tikzpicture}

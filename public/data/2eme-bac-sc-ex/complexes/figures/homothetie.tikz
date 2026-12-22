@@ -1,0 +1,28 @@
+% homothétie de centre Ω et de rapport λ : z′ − ω = λ(z − ω)
+%! vue -2.3:2.5 -2.3:2.5
+%! point M = (0.8,0.2) dans 0.4:0.9 -0.6:0.6
+%! curseur k = 2 [-1.5:2:0.25] {$\lambda$}
+%! affiche {$z'=z$ \\ identité} si \k==1
+%! affiche {$z'-\omega=-(z-\omega)$ \\ c’est aussi la rotation d’angle $\pi$} si \k==-1
+%! affiche {$\lambda=0$ \\ ce n’est pas une homothétie} si \k==0
+%! affiche {$z'-\omega=\k\,(z-\omega)$} si \k!=0 && abs(\k)!=1
+% guide M : Déplacez le triangle.
+% guide N : L’image : agrandie, réduite ou retournée
+% guide O : Le centre $\Omega$
+\foreach \i in {-2,-1.5,...,2.5} \draw[lightgray] (\i,-2.3) -- (\i,2.5);
+\foreach \i in {-2,-1.5,...,2.5} \draw[lightgray] (-2.3,\i) -- (2.5,\i);
+
+\coordinate (O) at (0,0);
+\coordinate (P) at ($(M)+(.25,.4)$);
+\coordinate (Q) at ($(M)+(-.2,.5)$);
+\coordinate (N) at ({\k*\Mx},{\k*\My});
+\coordinate (U) at ({\k*(\Mx+.25)},{\k*(\My+.4)});
+\coordinate (V) at ({\k*(\Mx-.2)},{\k*(\My+.5)});
+\foreach \s/\i in {M/N,P/U,Q/V} \draw[gray,dashed] (O) -- (\s) (O) -- (\i);
+\filldraw[fill=blue!14,draw=blue,thick] (M) -- (P) -- (Q) -- cycle;
+\ifdim\k pt=0pt \else \filldraw[fill=black!8,draw=black,thick] (N) -- (U) -- (V) -- cycle;\fi
+\fill (O) circle (2.2pt) (N) circle (2.2pt);
+\node[blue,below=4pt] at (M) {$M$};
+\ifdim\k pt<0pt \node[above left=3pt] at (O) {$\Omega$};\node[above left] at (N) {$M'$};\else \node[left=4pt] at (O) {$\Omega$};\fi
+\ifdim\k pt>1.3pt \node[below right] at (N) {$M'$};\fi
+\ifdim\k pt>0.3pt \ifdim\k pt<0.8pt \node[below] at (N) {$M'$};\fi\fi

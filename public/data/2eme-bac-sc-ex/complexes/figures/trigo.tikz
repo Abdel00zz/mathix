@@ -1,0 +1,41 @@
+% forme trigonométrique : module r, argument θ
+%! vue -3.6:3.6 -3.6:3.6
+%! point M = (2.4,1.8) dans -2.4:2.4 -2.4:2.4 pas 0.1
+%! calcule r = veclen(\Mx,\My)
+%! calcule a = atan2(\My,\Mx)
+%! calcule h = rad(\a)
+%! calcule b = abs(\a)
+%! affiche {$r\val{\num[precision=6]{\r}}$ \\ module}
+%! affiche {$\theta\approx\h\ \text{rad}$ \\ argument} si \r>0 && abs(\a/45-round(\a/45))>1e-6
+%! affiche {$\theta=\radian{\num{\a}}$ \\ argument} si \r>0 && abs(\a/45-round(\a/45))<=1e-6
+%! affiche {$\text{aucun}$ \\ argument : $z=0$} si \r==0
+%! affiche {$z=\cx{\num{\Mx}}{\num{\My}}$ \\ forme algébrique}
+%! affiche {$z\approx[\,\r\,;\h\,]$ \\ forme trigo.} si \r>0
+% guide M : Promenez $M$ dans les quatre quadrants.
+% guide T : $\theta$, un argument de $z$
+% guide X : $r\cos\theta$, l’abscisse de $M$
+% guide Y : $r\sin\theta$, l’ordonnée de $M$
+% guide R : $r=|z|$, la distance $OM$
+\foreach \i in {-3,-2,...,3} \draw[lightgray] (\i,-3.6) -- (\i,3.6);
+\foreach \i in {-3,-2,...,3} \draw[lightgray] (-3.6,\i) -- (3.6,\i);
+\draw[->,darkgray] (-3.6,0) -- (3.42,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-3.6) -- (0,3.42) node[below right,font=\small] {$\mathrm{Im}$};
+
+\coordinate (O) at (0,0);
+\coordinate (X) at ({\Mx/2},0);
+\coordinate (Y) at (\Mx,{\My/2});
+\coordinate (R) at ({\Mx/2},{\My/2});
+\pgfmathsetmacro{\e}{min(.75,\r*.55)}
+\coordinate (T) at ({\a/2}:{\e+.28});
+\draw[gray!55] (O) circle (\r);
+\draw[very thick] (O) -- (\Mx,0) -- (M);
+\ifdim\r pt>0.2pt \draw[->,blue,very thick] (O) -- (M);\fi
+\ifdim\b pt>1pt \draw[red,thick] (\e,0) arc (0:\a:\e);\fi
+\ifdim\b pt>14pt \node[red] at (T) {$\theta$};\fi
+\pgfmathsetmacro{\p}{abs(\Mx)}
+\pgfmathsetmacro{\q}{abs(\My)}
+\ifdim\p pt>0.9pt \node at ({\Mx/2},{\My<0 ? .3 : -.3}) {$r\cos\theta$};\fi
+\ifdim\q pt>0.45pt \node at ({\Mx+(\Mx<0 ? -.6 : .6)},{\My/2}) {$r\sin\theta$};\fi
+\ifdim\r pt>1.2pt \node[blue] at ({\Mx/2-.27*sin(\a)*(\Mx*\My<0 ? -1 : 1)*(\My<0 ? -1 : 1)*(\Mx<0 ? -1 : 1)},{\My/2+.27*cos(\a)}) {$r$};\fi
+\node at ({\Mx+(\Mx<0 ? -.4 : .4)},{\My+(\My<0 ? -.33 : .33)}) {$M(z)$};
+\node[font=\small,darkgray] at ({\Mx<0 ? .2 : -.2},{\My<0 && \Mx>=0 ? .25 : -.25}) {$O$};

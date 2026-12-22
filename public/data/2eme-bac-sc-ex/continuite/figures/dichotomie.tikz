@@ -1,0 +1,34 @@
+% f(x) = 2 ln(x/π) est croissante et s’annule en α = π ; [1 ; 6] est coupé en deux n fois
+%! vue -1.0256:8.974 -6.9228:3.0768
+%! curseur n = 1 [0:6:1] {$n$}
+%! calcule l = 5/2^\n
+%! calcule a = 1+\l*floor((pi-1)/\l)
+%! calcule b = \a+\l
+%! affiche {$\num[precision=6]{\a}\lt\alpha\lt\num[precision=6]{\b}$}
+%! affiche {\\ au départ} si \n<1
+%! affiche {\\ après $1$ étape} si \n==1
+%! affiche {\\ après $\n$ étapes} si \n>1
+%! affiche {$\num[precision=6]{\l}$ \\ amplitude}
+\begin{tikzpicture}[x=1.282cm,y=1.282cm]
+\draw[->,darkgray] (-0.644,0) -- (6.844,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-5.244) -- (0,2.244) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=2*ln(\x/pi);}}
+\fill[blue,opacity=.12] (\a,-2.45) rectangle (\b,1.75);
+\draw[blue,dashed] (\a,-5) -- (\a,1.75) (\b,-5) -- (\b,1.75);
+\draw[very thick,domain=1:6.3,samples=80] plot (\x,{f(\x)}) node[right] {$\mathcal C_f$};
+\foreach \k in {0,...,\n} {
+  \pgfmathsetmacro{\w}{5/2^\k}
+  \pgfmathsetmacro{\p}{1+\w*floor((pi-1)/\w)}
+  \pgfmathsetmacro{\y}{-2.8-.36*\k}
+  \ifnum\k=\n
+    \draw[blue,line width=2.8pt] (\p,\y) -- (\p+\w,\y);
+  \else
+    \draw[gray!65,thick] (\p,\y) -- (\p+\w,\y);
+  \fi
+  \draw[gray] (\p,\y-.1) -- (\p,\y+.1) (\p+\w,\y-.1) -- (\p+\w,\y+.1);
+  \node[gray] at (-.35,\y) {$\k$};
+}
+\fill (\a,{f(\a)}) circle (2.2pt) (\b,{f(\b)}) circle (2.2pt);
+\fill[red] (pi,0) circle (2.4pt) node[below right] {$\alpha$};
+\end{tikzpicture}

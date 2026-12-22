@@ -1,0 +1,34 @@
+% f″(x) = 0,9(x − 3) : concave avant 3, convexe après
+%! vue -1.0664:8.9311 -1.2818:8.7159
+%! curseur a = 1.25 [0.5:5.5:0.25] {$x$}
+% suivre a = x/1.333
+%! calcule s = 0.9*(\a-3)
+%! affiche {$f^{\prime\prime}(\a)\val{\num[precision=6]{\s}}$}
+%! affiche {\\ point d’inflexion} si \s==0
+%! affiche {\\ $f^{\prime\prime}>0$ : convexe} si \s>1e-6
+%! affiche {\\ $f^{\prime\prime}\lt0$ : concave} si \s<-1e-6
+%! affiche {traverse \\ $\mathcal C_f$ et sa tangente} si \s==0
+%! affiche {au-dessus \\ $\mathcal C_f$ et sa tangente} si \s>1e-6
+%! affiche {en dessous \\ $\mathcal C_f$ et sa tangente} si \s<-1e-6
+\begin{tikzpicture}[x=1.333cm,y=1.709cm]
+\draw[->,darkgray] (-0.65,0) -- (6.55,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.633) -- (0,4.983) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=0.15*(\x-3)^3-0.75*(\x-3)+2.3;}}
+\pgfmathsetmacro{\y}{f(\a)}
+\pgfmathsetmacro{\m}{.45*(\a-3)^2-.75}
+\pgfmathsetmacro{\p}{max(.25,\a-1.25)}
+\pgfmathsetmacro{\q}{min(5.75,\a+1.25)}
+\pgfmathsetmacro{\e}{abs(\a-3)}
+\fill[blue!20] plot[domain=\p:\q,samples=50] (\x,{f(\x)}) -- (\q,{\y+\m*(\q-\a)}) -- (\p,{\y+\m*(\p-\a)}) -- cycle;
+\draw[very thick,domain=0.25:3,samples=50] plot (\x,{f(\x)});
+\draw[blue,very thick,domain=3:5.75,samples=50] plot (\x,{f(\x)}) node[right] {$\mathcal C_f$};
+\draw[red,very thick] (\p,{\y+\m*(\p-\a)}) -- (\q,{\y+\m*(\q-\a)});
+\draw[gray,dashed] (3,0) -- (3,2.3);
+\fill (\a,\y) circle (2.4pt);
+\fill[red] (3,2.3) circle (2.4pt);
+\node[below] at (3,0) {$x_0$};
+\node at (1.45,.55) {concave};
+\node[blue] at (4.6,.55) {convexe};
+\ifdim\e pt>0.9pt \node[red,above right] at (3,2.3) {$M_0$};\fi
+\end{tikzpicture}

@@ -1,0 +1,26 @@
+% f tend vers 2,5 en 3 ; seule la valeur f(3) change
+%! vue -1.5925:8.4084 -1.2038:8.797
+%! curseur v = 1.25 [0:4:0.25] {$f(x_0)$}
+% suivre v = y/1.852
+%! calcule o = abs(\v-2.5)<1e-6
+%! affiche {$\ell=2{,}5$ \\ limite en $x_0$}
+%! affiche {$f(x_0)=\v$ \\ valeur en $x_0$}
+%! affiche {$\ell=f(x_0)$ \\ continue en $x_0$} si \o
+%! affiche {$\ell\neq f(x_0)$ \\ discontinue en $x_0$} si not(\o)
+\begin{tikzpicture}[x=1.274cm,y=1.852cm]
+\draw[->,darkgray] (-1.093,0) -- (6.443,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-0.542) -- (0,4.642) node[below right] {$y$};
+\node[below left] at (0,0) {$O$};
+\tikzset{declare function={f(\x)=2.5+0.55*(\x-3)-0.07*(\x-3)^3;}}
+\pgfmathsetmacro{\e}{abs(\v-2.5)}
+\draw[gray,dashed] (3,0) -- (3,{max(\v,2.5)}) (0,2.5) -- (3,2.5);
+\draw[very thick,domain=0.35:5.7,samples=80] plot (\x,{f(\x)}) node[right] {$\mathcal C_f$};
+\node[below] at (3,0) {$x_0$};
+\ifnum\o=0
+  \draw[blue,dashed] (0,\v) -- (3,\v);
+  \filldraw[fill=white,draw=black,thick] (3,2.5) circle (2.4pt);
+\fi
+\ifdim\e pt>0.3pt \node[left] at (0,2.5) {$\ell$};\fi
+\ifdim\v pt>0.3pt \node[left,blue] at (0,\v) {$f(x_0)$};\fi
+\fill[blue] (3,\v) circle (2.4pt);
+\end{tikzpicture}

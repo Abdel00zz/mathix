@@ -1,0 +1,30 @@
+% affixe du vecteur AB : z_B − z_A, le même vecteur dessiné depuis O
+%! vue -0.75:5.25 -0.75:5.25
+%! point A = (1,2.5) dans 0:2 0:2.6 pas 0.1
+%! point B = (3.5,4.1) dans 2.3:4.4 2.7:4.7 pas 0.1
+% trou f : z_B-z_A
+%! calcule p = \Bx-\Ax
+%! calcule q = \By-\Ay
+%! affiche {$z_A=\cx{\num{\Ax}}{\num{\Ay}}$ \\ départ} si not(\f)
+%! affiche {$z_B=\cx{\num{\Bx}}{\num{\By}}$ \\ arrivée} si not(\f)
+%! affiche {$\overrightarrow{AB}:\ \cx{\num{\p}}{\num{\q}}$ \\ le vecteur} si not(\f)
+%! affiche {$z_B-z_A=\cxp{\num{\Bx}}{\num{\By}}-\cxp{\num{\Ax}}{\num{\Ay}}=\cx{\num{\p}}{\num{\q}}$} si \f
+% guide A : Déplacez $A$.
+% guide B : Déplacez $B$.
+% guide I : Le vecteur $\overrightarrow{AB}$
+% guide J W : Le même vecteur, dessiné depuis $O$
+\foreach \i in {0,1,...,5} \draw[lightgray] (\i,-0.75) -- (\i,5.25);
+\foreach \i in {0,1,...,5} \draw[lightgray] (-0.75,\i) -- (5.25,\i);
+\draw[->,darkgray] (-0.75,0) -- (5.1,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-0.75) -- (0,5.1) node[below right,font=\small] {$\mathrm{Im}$};
+\node[below left,font=\small,darkgray] at (0,0) {$O$};
+
+\coordinate (W) at (\p,\q);
+\coordinate (I) at ($(A)!.5!(B)$);
+\coordinate (J) at ({\p/2},{\q/2});
+\draw[gray,dashed] (0,0) -- (A) (0,0) -- (B);
+\draw[->,very thick] (0,0) -- (W);
+\draw[->,blue,very thick] (A) -- (B);
+\node[left=5pt] at (A) {$A(z_A)$};
+\node[above=4pt] at (B) {$B(z_B)$};
+\ifnum\f=1 \node[below right] at (W) {$z_B-z_A$};\fi

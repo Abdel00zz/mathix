@@ -1,0 +1,29 @@
+% conjugué, opposé : trois reflets de M
+%! vue -3.5:3.5 -3.5:3.5
+%! point M = (2,1.5) dans -2.5:2.5 -2.9:2.9 pas 0.1
+%! calcule a = \Mx<0 ? -1 : 1
+%! calcule b = \My<0 ? -1 : 1
+%! affiche {$z=\cx{\num{\Mx}}{\num{\My}}$ \\ le nombre}
+%! affiche {$\bar z=\cx{\num{\Mx}}{\num{-\My}}$ \\ son reflet}
+%! affiche {$z+\bar z=\num{2*\Mx}$ \\ leur somme}
+%! affiche {$z\bar z=\num{(\Mx)^2+(\My)^2}$ \\ leur produit}
+% guide M : Déplacez $M$ : les trois autres suivent.
+% guide N : $M'$, d’affixe $\bar z$
+% guide P : $P$, symétrique de $M$ par rapport à $O$
+% guide Q : $Q$, symétrique de $M$ par rapport à l’axe imaginaire
+\foreach \i in {-3,-2,...,3} \draw[lightgray] (\i,-3.5) -- (\i,3.5);
+\foreach \i in {-3,-2,...,3} \draw[lightgray] (-3.5,\i) -- (3.5,\i);
+\draw[->,darkgray] (-3.5,0) -- (3.325,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-3.5) -- (0,3.325) node[below right,font=\small] {$\mathrm{Im}$};
+\node[below left,font=\small,darkgray] at (0,0) {$O$};
+
+\coordinate (N) at (\Mx,-\My);
+\coordinate (P) at (-\Mx,-\My);
+\coordinate (Q) at (-\Mx,\My);
+\draw[gray,dashed] (M) -- (N) (M) -- (Q) (M) -- (P);
+\draw[darkgray] (1,.07) -- (1,-.07) node[below,font=\small] {$1$} (.07,1) -- (-.07,1) node[left,font=\small] {$i$};
+\fill (N) circle (2.2pt) (P) circle (2.2pt) (Q) circle (2.2pt);
+\node[blue] at ($(M)+({.2*\a},{.36*\b})$) {$M(z)$};
+\node at ($(N)+({.2*\a},{-.36*\b})$) {$M'(\bar z)$};
+\node at ($(P)+({-.2*\a},{-.36*\b})$) {$P(-z)$};
+\node at ($(Q)+({-.2*\a},{.36*\b})$) {$Q(-\bar z)$};
