@@ -1,0 +1,16 @@
+% pourquoi i² = −1 : multiplier par i, c'est tourner d'un quart de tour
+%! vue -1.75:1.75 -1.45:1.45
+% etape {Partons du nombre $1$.} : a=0
+% etape {On multiplie par $i$ : la flèche fait un quart de tour. Elle arrive sur $i$.} : a=90
+% etape {On multiplie encore par $i$ : encore un quart de tour. On arrive sur $-1$, donc $i^2=-1{.}$} : a=180
+% etape {Deux quarts de tour de plus et on revient à $1$ : $i^4=1{.}$} : a=360
+\draw[gray!45] (0,0) circle (1);
+\draw[->,darkgray] (-1.7,0) -- (1.7,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-1.4) -- (0,1.4) node[below right,font=\small] {$\mathrm{Im}$};
+\fill[darkgray] (1,0) circle (.8pt) (0,1) circle (.8pt) (-1,0) circle (.8pt) (0,-1) circle (.8pt);
+\node[below right] at (1,0) {$1$};
+\node[above right] at (0,1) {$i$};
+\node[above left] at (-1,0) {$-1$};
+\node[below left] at (0,-1) {$-i$};
+\ifdim\a pt>4pt \draw[->,violet,thick] (.4,0) arc (0:\a:.4);\fi
+\draw[->,blue,very thick] (0,0) -- (\a:1);

@@ -9,13 +9,14 @@
   },
   "accueil": {
     "intro": [
-      "Nés de la résolution des équations algébriques et interprétés géométriquement dans le plan par Carl Friedrich Gauss (1777–1855), les nombres complexes reposent sur un nombre $i$ vérifiant $i^2=-1{.}$ La difficulté est de choisir la bonne écriture : algébrique, trigonométrique ou exponentielle."
+      "Un carré peut-il être négatif ? Avec les réels, jamais. Pour résoudre certaines équations, on a pourtant osé calculer avec un nombre dont le carré vaut $-1{.}$ On le note $i{.}$",
+      "Gauss a représenté ces nombres par les points du plan, et tout est devenu plus simple : multiplier par $i$, c’est tourner d’un quart de tour."
     ],
     "figure": {
       "kind": "tikz",
-      "ref": "plan",
-      "alt": "Le plan complexe : un point M(z) à déplacer, son conjugué et son image par une rotation de centre O",
-      "legend": "Déplacez $M(z)$ : son conjugué $\\bar z$ et le point d’affixe $e^{i\\theta}z$ le suivent."
+      "ref": "quart",
+      "alt": "Une flèche part du nombre 1 et tourne d’un quart de tour à chaque multiplication par i : 1, i, −1, −i, puis 1",
+      "legend": "Pourquoi $i^2=-1$ ?"
     }
   },
   "lexique": [
@@ -386,7 +387,7 @@
     {
       "id": "a",
       "court": "Écrire et comparer",
-      "title": "Écrire et comparer",
+      "title": "Un nombre complexe : comment \\mathqst{l’écrire et le comparer} ?",
       "titleAr": "الشكل الجبري وتساوي عددين عقديين",
       "blocks": [
         {
@@ -394,7 +395,7 @@
           "rang": 1,
           "title": "",
           "body": [
-            "Aucun réel n’a pour carré $-1{.}$ On ajoute donc aux réels un nombre $i$ tel que $i^2=-1{.}$",
+            "On garde tous les réels et on ajoute un nouveau nombre, $i$, tel que $i^2=-1{.}$",
             "Tout nombre complexe $z$ s’écrit alors de manière \\blank[c0]{unique} sous la forme $z=x+iy$, où $x$ et $y$ sont réels. C’est sa \\terme{algebrique}{forme algébrique}.",
             {
               "t": "lignes",
@@ -413,8 +414,8 @@
               "t": "figure",
               "kind": "tikz",
               "ref": "parties",
-              "alt": "Le point M(z) et ses projections : Re(z) sur l’axe réel, Im(z) sur l’axe imaginaire",
-              "caption": "$\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$ se lisent sur les axes."
+              "alt": "Le point M(z) et ses projections : Re(z) sur l’axe des réels, Im(z) sur l’axe des imaginaires",
+              "caption": "Où lire $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$ ?"
             }
           ],
           "trous": {
@@ -434,13 +435,14 @@
           "type": "idee",
           "rang": 101,
           "body": [
-            "\\textbf{Exemple.} Pour $z=3-2i$, on a $\\operatorname{Re}(z)=3$ et $\\operatorname{Im}(z)=-2{.}$ La partie imaginaire est un réel : on ne garde pas le $i{.}$"
+            "\\textbf{Exemple.} Pour $z=3-2i$, on a $\\operatorname{Re}(z)=3$ et $\\operatorname{Im}(z)=-2{.}$",
+            "\\textbf{Attention.} La partie imaginaire est un réel. On écrit $-2$, jamais $-2i{.}$"
           ]
         },
         {
           "type": "idee",
           "rang": 2,
-          "title": "",
+          "title": "Comment reconnaître un réel ou un imaginaire pur ?",
           "body": [
             {
               "t": "lignes",
@@ -463,9 +465,9 @@
         {
           "type": "idee",
           "rang": 3,
-          "title": "",
+          "title": "Quand deux nombres complexes sont-ils égaux ?",
           "body": [
-            "L’écriture étant unique, comparer deux complexes, c’est comparer leurs parties. Une égalité dans $\\mathbb{C}$ équivaut donc à \\blank[c3]{deux} égalités dans $\\mathbb{R}$ :",
+            "Il n’y a qu’une façon d’écrire $z=x+iy{.}$ Pour comparer deux nombres complexes, on compare donc leurs parties. Une égalité dans $\\mathbb{C}$ donne \\blank[c3]{deux} égalités dans $\\mathbb{R}$ :",
             {
               "t": "lignes",
               "items": [
@@ -507,7 +509,7 @@
                 }
               ]
             },
-            "C’est l’outil qui permet de résoudre un \\terme{systeme}{système} ou de trouver des \\terme{parametre}{paramètres réels}."
+            "C’est ainsi qu’on trouve des \\terme{parametre}{paramètres réels} : une seule égalité dans $\\mathbb{C}$ donne un \\terme{systeme}{système}."
           ]
         },
         {
@@ -527,6 +529,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Comparer les deux parties",
               "body": [
                 "Deux complexes sont égaux si et seulement s’ils ont mêmes \\blank[c7]{parties réelles} et mêmes parties imaginaires."
               ]
@@ -555,6 +558,7 @@
             },
             {
               "q": 0,
+              "titre": "Remplacer $y$",
               "body": [
                 "La première égalité donne $y$ en fonction de $x{.}$ On la reporte dans la seconde :",
                 {
@@ -578,6 +582,7 @@
             },
             {
               "q": 0,
+              "titre": "Conclure",
               "body": [
                 "On trouve $x$, puis $y$ :",
                 {
@@ -643,7 +648,7 @@
     {
       "id": "b",
       "court": "Calculer",
-      "title": "Calculer",
+      "title": "Quelles sont les \\mathqst{règles de calcul} ?",
       "titleAr": "العمليات الحسابية في المجموعة $\\mathbb{C}$",
       "blocks": [
         {
@@ -651,7 +656,8 @@
           "rang": 6,
           "title": "",
           "body": [
-            "On calcule dans $\\mathbb{C}$ comme dans $\\mathbb{R}$ : mêmes règles, mêmes identités. Il suffit de remplacer $i^2$ par $-1$ à la fin. Pour $z=x+iy$ et $z'=x'+iy'$ :",
+            "On calcule comme avec les réels : mêmes règles, mêmes identités remarquables. À la fin, on remplace $i^2$ par $-1{.}$",
+            "Pour $z=x+iy$ et $z'=x'+iy'$ :",
             {
               "t": "lignes",
               "items": [
@@ -685,19 +691,22 @@
           "type": "idee",
           "rang": 102,
           "body": [
-            "\\textbf{Exemple.} On développe, puis on regroupe :",
+            "\\textbf{Exemple.} Développons $(2+i)(1-3i)$, sans oublier de produit.",
             {
-              "t": "eq",
-              "text": "$(2+i)(1-3i)=2-6i+i-3i^2=5-5i$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "developper",
+              "alt": "Développement de (2+i)(1−3i) : quatre flèches, quatre produits, puis le résultat 5−5i",
+              "caption": "$(2+i)(1-3i)=5-5i$"
             }
           ]
         },
         {
           "type": "idee",
           "rang": 7,
-          "title": "",
+          "title": "Comment diviser ?",
           "body": [
-            "Reste la division. Un $i$ au dénominateur gêne : on multiplie en haut et en bas par $x-iy$, et le dénominateur devient réel.",
+            "Un $i$ au dénominateur nous gêne. L’astuce : multiplier en haut et en bas par $x-iy{.}$ Le dénominateur devient alors un réel.",
             {
               "t": "lignes",
               "items": [
@@ -735,6 +744,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Développer",
               "body": [
                 {
                   "t": "calc",
@@ -749,7 +759,8 @@
                       "",
                       "",
                       "=",
-                      "3+2i-6i-4i^2"
+                      "3+2i-6i-4i^2",
+                      "quatre produits"
                     ]
                   ]
                 }
@@ -757,6 +768,7 @@
             },
             {
               "q": 1,
+              "titre": "Remplacer $i^2$",
               "body": [
                 "Comme $i^2=-1$, le dernier terme $-4i^2$ vaut $\\blank[a2.1]{4}{.}$ On regroupe :",
                 {
@@ -769,6 +781,7 @@
             },
             {
               "q": 2,
+              "titre": "Multiplier par le conjugué",
               "body": [
                 "On multiplie en haut et en bas par le \\mot{conjugue}{conjugué} du \\mot{denominateur}{dénominateur}.",
                 {
@@ -793,6 +806,7 @@
             },
             {
               "q": 2,
+              "titre": "Séparer les deux parties",
               "body": [
                 "On sépare la partie réelle et la partie imaginaire :",
                 {
@@ -853,6 +867,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Rassembler les $z$",
               "body": [
                 "On rassemble les $z$ d’un seul côté :",
                 {
@@ -868,7 +883,8 @@
                       "\\iff",
                       "(4+i)z+z",
                       "=",
-                      "2+i"
+                      "2+i",
+                      "on ajoute $z$"
                     ],
                     [
                       "\\iff",
@@ -882,6 +898,7 @@
             },
             {
               "q": 0,
+              "titre": "Diviser",
               "body": [
                 "Comme $5+i\\neq0$, on peut diviser :",
                 {
@@ -899,6 +916,7 @@
             },
             {
               "q": 0,
+              "titre": "Multiplier par le conjugué",
               "body": [
                 "On multiplie en haut et en bas par le \\blank[a3.2]{conjugué} du \\mot{denominateur}{dénominateur}.",
                 {
@@ -914,7 +932,8 @@
                       "",
                       "",
                       "=",
-                      "\\dfrac{10-2i+5i-i^2}{\\blank[a3.1]{26}}"
+                      "\\dfrac{10-2i+5i-i^2}{\\blank[a3.1]{26}}",
+                      "$(a+ib)(a-ib)=a^2+b^2$"
                     ]
                   ]
                 }
@@ -922,8 +941,9 @@
             },
             {
               "q": 0,
+              "titre": "Conclure",
               "body": [
-                "Comme $-i^2=1$, on conclut :",
+                "On remplace $-i^2$ par $1$, puis on sépare les deux parties :",
                 {
                   "t": "resultat",
                   "parts": [
@@ -978,7 +998,7 @@
     {
       "id": "c",
       "court": "Géométrie et affixes",
-      "title": "Géométrie et affixes",
+      "title": "Où placer un nombre complexe dans le \\mathqst{plan} ?",
       "titleAr": "التمثيل الهندسي واللحق",
       "blocks": [
         {
@@ -986,16 +1006,16 @@
           "rang": 10,
           "title": "",
           "body": [
-            "Un complexe porte deux réels, un point du plan porte deux coordonnées : on passe librement de l’un à l’autre.",
+            "Un nombre complexe contient deux réels, $x$ et $y{.}$ Un point du plan a deux coordonnées. On peut donc associer l’un à l’autre.",
             "Le plan est muni d’un repère orthonormé direct $(O\\,;\\overrightarrow{e_1}\\,;\\overrightarrow{e_2}){.}$ À tout complexe $z=x+iy$ correspond un unique point $M(x\\,;y)$, son \\blank[c13]{point image}, noté $M(z){.}$ On dit que $z$ est l’\\terme{affixe}{affixe} de $M$ et du vecteur $\\overrightarrow{OM}{.}$"
           ]
         },
         {
           "type": "idee",
           "rang": 11,
-          "title": "",
+          "title": "Quelle est l’affixe d’un vecteur ?",
           "body": [
-            "Pour un vecteur, on retient : affixe de l’arrivée moins affixe du départ.",
+            "Pour un vecteur, on retient une phrase : l’arrivée moins le départ.",
             {
               "t": "lignes",
               "items": [
@@ -1010,8 +1030,8 @@
               "t": "figure",
               "kind": "tikz",
               "ref": "affixe",
-              "alt": "Vecteur AB et son représentant d’origine O",
-              "caption": "Le vecteur $\\overrightarrow{AB}$ et son représentant d’origine $O{.}$"
+              "alt": "Le vecteur AB, son déplacement horizontal et vertical, puis le même vecteur dessiné depuis O",
+              "caption": "Du point $A$ au point $B$, puis depuis $O{.}$"
             }
           ],
           "trous": {
@@ -1027,9 +1047,9 @@
         {
           "type": "idee",
           "rang": 12,
-          "title": "",
+          "title": "Comment traduire une figure en calcul ?",
           "body": [
-            "Les configurations usuelles deviennent alors des calculs.",
+            "Chaque figure devient une égalité à écrire.",
             {
               "t": "lignes",
               "items": [
@@ -1045,21 +1065,12 @@
             },
             {
               "t": "figure",
-              "items": [
-                {
-                  "kind": "tikz",
-                  "ref": "parallelogramme",
-                  "alt": "Parallélogramme OABC",
-                  "legend": "Le parallélogramme $OABC$ : $\\overrightarrow{OA}=\\overrightarrow{CB}{.}$"
-                },
-                {
-                  "kind": "tikz",
-                  "ref": "milieu",
-                  "alt": "Milieu I du segment AB",
-                  "legend": "Le milieu $I$ de $[AB]{.}$"
-                }
-              ]
+              "kind": "tikz",
+              "ref": "parallelogramme",
+              "alt": "Le vecteur AB glisse jusqu’en O et arrive au point C : OABC est un parallélogramme",
+              "caption": "Où placer $C$ pour que $OABC$ soit un parallélogramme ?"
             },
+            "Trois points sont alignés quand les vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ ont la même direction :",
             {
               "t": "lignes",
               "items": [
@@ -1092,6 +1103,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire l’égalité de vecteurs",
               "body": [
                 {
                   "t": "calc",
@@ -1108,6 +1120,7 @@
             },
             {
               "q": 0,
+              "titre": "Passer aux affixes",
               "body": [
                 "On passe aux affixes, arrivée moins départ :",
                 {
@@ -1117,7 +1130,8 @@
                       "",
                       "z_A",
                       "=",
-                      "z_B-z_C"
+                      "z_B-z_C",
+                      "arrivée moins départ"
                     ],
                     [
                       "\\iff",
@@ -1131,6 +1145,7 @@
             },
             {
               "q": 0,
+              "titre": "Remplacer",
               "body": [
                 "On remplace par les valeurs $z_B=1+5i$ et $z_A=3+2i$ :",
                 {
@@ -1192,6 +1207,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer les deux affixes",
               "body": [
                 "On calcule les affixes de $\\overrightarrow{AB}$ et de $\\overrightarrow{AC}$ :",
                 {
@@ -1215,6 +1231,7 @@
             },
             {
               "q": 0,
+              "titre": "Chercher un facteur commun",
               "body": [
                 "Avant de diviser, on cherche un \\mot{facteur}{facteur commun} :",
                 {
@@ -1232,6 +1249,7 @@
             },
             {
               "q": 0,
+              "titre": "Simplifier",
               "body": [
                 "Le facteur $1+2i$ \\mot{simplifier}{se simplifie} dans le \\mot{quotient}{quotient} :",
                 {
@@ -1249,6 +1267,7 @@
             },
             {
               "q": 0,
+              "titre": "Conclure",
               "body": [
                 "Ce quotient est \\blank[a5.3]{réel} : les vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont colinéaires.",
                 {
@@ -1304,7 +1323,7 @@
     {
       "id": "d",
       "court": "Conjugué",
-      "title": "Conjugué",
+      "title": "À quoi sert le \\mathqst{conjugué} ?",
       "titleAr": "مرافق عدد عقدي وخاصياته",
       "blocks": [
         {
@@ -1312,13 +1331,14 @@
           "rang": 15,
           "title": "",
           "body": [
-            "Le nombre qui a servi à diviser revient partout : il mérite un nom. Le \\terme{conjugue}{conjugué} de $z=x+iy$ est $\\bar z=\\blank[c17]{x-iy}{.}$ Le point $M'(\\bar z)$ est le symétrique de $M(z)$ par rapport à \\blank[c18]{l’axe des abscisses}.",
+            "Le nombre $x-iy$, qui nous a aidés à diviser, porte un nom. Le \\terme{conjugue}{conjugué} de $z=x+iy$ est $\\bar z=\\blank[c17]{x-iy}{.}$",
+            "Dans le plan, le point $M'(\\bar z)$ est le symétrique de $M(z)$ par rapport à \\blank[c18]{l’axe des abscisses}.",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "conjugue",
-              "alt": "Le point M(z) et ses symétriques M′, P et Q",
-              "caption": "Un nombre, son conjugué et leurs opposés."
+              "ref": "miroir",
+              "alt": "Le point M(z) et son symétrique M′ par rapport à l’axe des réels ; leur somme est sur cet axe",
+              "caption": "Que fait le conjugué ?"
             }
           ],
           "trous": {
@@ -1341,9 +1361,9 @@
         {
           "type": "idee",
           "rang": 16,
-          "title": "",
+          "title": "Que donnent $z+\\bar z$ et $z\\bar z$ ?",
           "body": [
-            "En ajoutant, en retranchant ou en multipliant $z$ et $\\bar z$, on retrouve $x$ et $y$ :",
+            "Les parties imaginaires s’annulent dans une somme. Dans un produit, il reste un réel positif :",
             {
               "t": "lignes",
               "items": [
@@ -1367,9 +1387,9 @@
         {
           "type": "idee",
           "rang": 17,
-          "title": "",
+          "title": "Comment prouver qu’un nombre est réel ?",
           "body": [
-            "Le conjugué dit si un nombre est réel ou imaginaire pur, sans calculer $x$ et $y{.}$",
+            "On compare le nombre à son conjugué, sans chercher $x$ ni $y$ :",
             {
               "t": "lignes",
               "items": [
@@ -1388,9 +1408,9 @@
         {
           "type": "idee",
           "rang": 18,
-          "title": "",
+          "title": "Que devient le conjugué dans un calcul ?",
           "body": [
-            "Conjuguer respecte toutes les opérations :",
+            "Rien de compliqué : on conjugue chaque morceau.",
             {
               "t": "lignes",
               "items": [
@@ -1420,6 +1440,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Dire ce qu’il faut prouver",
               "body": [
                 "On compare $u$ à son conjugué :",
                 {
@@ -1437,6 +1458,7 @@
             },
             {
               "q": 0,
+              "titre": "Conjuguer",
               "body": [
                 "\\mot{conjugue}{Conjuguer} respecte les sommes et les puissances.",
                 {
@@ -1460,6 +1482,7 @@
             },
             {
               "q": 0,
+              "titre": "Comparer",
               "body": [
                 "Les deux termes ont échangé leurs places : la somme n’a pas changé.",
                 {
@@ -1510,6 +1533,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Traduire la condition",
               "body": [
                 "Un nombre est réel quand sa partie imaginaire est nulle :",
                 {
@@ -1527,6 +1551,7 @@
             },
             {
               "q": 0,
+              "titre": "Remplacer $z$ par $x+iy$",
               "body": [
                 "\\mot{poser}{On pose} $z=x+iy$, avec $x$ et $y$ réels, puis on regroupe les termes en $i$ :",
                 {
@@ -1556,6 +1581,7 @@
             },
             {
               "q": 0,
+              "titre": "Reconnaître l’ensemble",
               "body": [
                 "On obtient une équation du premier degré, sans terme constant : $E$ est une \\blank[a7.3]{droite} qui passe par l’origine.",
                 {
@@ -1611,7 +1637,7 @@
     {
       "id": "e",
       "court": "Module",
-      "title": "Module",
+      "title": "Comment calculer une \\mathqst{distance} ?",
       "titleAr": "معيار عدد عقدي وتأويله الهندسي",
       "blocks": [
         {
@@ -1619,7 +1645,7 @@
           "rang": 21,
           "title": "",
           "body": [
-            "Le produit $z\\bar z$ est un réel positif. Sa racine carrée est une longueur : la distance $OM{.}$ C’est le \\terme{module}{module} de $z=x+iy{.}$",
+            "Le produit $z\\bar z=x^2+y^2$ rappelle le théorème de Pythagore. Sa racine carrée est la distance de $O$ au point $M(z){.}$ On l’appelle le \\terme{module}{module} de $z{.}$",
             {
               "t": "lignes",
               "items": [
@@ -1634,17 +1660,17 @@
               "t": "figure",
               "kind": "tikz",
               "ref": "module",
-              "alt": "Triangle rectangle de côtés x et y et d’hypoténuse OM",
-              "caption": "Le module est l’hypoténuse d’un triangle rectangle."
+              "alt": "Triangle rectangle de côtés 4 et 3 : la distance OM vaut 5",
+              "caption": "Le module est une distance."
             }
           ]
         },
         {
           "type": "idee",
           "rang": 22,
-          "title": "",
+          "title": "Comment calculer avec les modules ?",
           "body": [
-            "Le module mesure donc les distances, et il respecte le produit et le quotient :",
+            "Le module d’un produit est le produit des modules. Pour une somme, c’est faux : on a seulement une inégalité.",
             {
               "t": "lignes",
               "items": [
@@ -1688,9 +1714,9 @@
         {
           "type": "idee",
           "rang": 23,
-          "title": "",
+          "title": "Que décrit une égalité de modules ?",
           "body": [
-            "Une égalité de modules décrit un ensemble de points $M(z)$ :",
+            "$|z-a|$ est la distance du point $M(z)$ au point $A(a){.}$ On lit donc l’égalité comme une phrase sur des distances :",
             {
               "t": "lignes",
               "items": [
@@ -1710,14 +1736,14 @@
                 {
                   "kind": "tikz",
                   "ref": "cercle",
-                  "alt": "Cercle de centre A et de rayon r",
-                  "legend": "Les points tels que $|z-a|=r{.}$"
+                  "alt": "Le point M tourne autour de A en gardant la distance r",
+                  "legend": "$|z-a|=r$"
                 },
                 {
                   "kind": "tikz",
                   "ref": "mediatrice",
-                  "alt": "Médiatrice du segment AB",
-                  "legend": "Les points tels que $|z-a|=|z-b|{.}$"
+                  "alt": "Le point M se déplace en restant à égale distance de A et de B",
+                  "legend": "$|z-a|=|z-b|$"
                 }
               ]
             }
@@ -1749,6 +1775,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer $AB$",
               "body": [
                 "Une longueur est le \\mot{module}{module} d’une différence d’affixes.",
                 {
@@ -1778,6 +1805,7 @@
             },
             {
               "q": 0,
+              "titre": "Calculer $AC$",
               "body": [
                 {
                   "t": "calc",
@@ -1806,6 +1834,7 @@
             },
             {
               "q": 0,
+              "titre": "Calculer $BC$",
               "body": [
                 {
                   "t": "calc",
@@ -1834,6 +1863,7 @@
             },
             {
               "q": 0,
+              "titre": "Comparer",
               "body": [
                 "Les trois côtés ont la même longueur : $AB=AC=\\blank[a8.3]{BC}{.}$",
                 {
@@ -1901,6 +1931,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Faire apparaître deux points",
               "body": [
                 "On écrit chaque \\mot{module}{module} sous la forme $|z-a|{.}$ Deux points apparaissent : $A$ d’affixe $2-3i$, et $B$ d’affixe $\\blank[a9.1]{-1-4i}{.}$",
                 {
@@ -1924,6 +1955,7 @@
             },
             {
               "q": 1,
+              "titre": "Traduire",
               "body": [
                 {
                   "t": "calc",
@@ -1946,6 +1978,7 @@
             },
             {
               "q": 2,
+              "titre": "Élever au carré",
               "body": [
                 "Deux modules sont égaux quand leurs carrés le sont. Avec $z=x+iy$ :",
                 {
@@ -1969,6 +2002,7 @@
             },
             {
               "q": 2,
+              "titre": "Simplifier",
               "body": [
                 "Les termes $x^2$ et $y^2$ \\mot{simplifier}{se simplifie}nt.",
                 {
@@ -2055,7 +2089,7 @@
     {
       "id": "f",
       "court": "Forme trigonométrique",
-      "title": "Forme trigonométrique",
+      "title": "Comment repérer un point avec un \\mathqst{angle} ?",
       "titleAr": "الشكل المثلثي لعدد عقدي غير منعدم",
       "blocks": [
         {
@@ -2063,8 +2097,8 @@
           "rang": 26,
           "title": "",
           "body": [
-            "Le module dit à quelle distance de $O$ se trouve $M{.}$ Pour placer le point, il manque une direction : c’est l’argument.",
-            "Soit $z\\neq0$ d’image $M{.}$ Un \\terme{argument}{argument} de $z$ est une mesure $\\theta$ de l’angle orienté $(\\overrightarrow{e_1}\\,;\\overrightarrow{OM}){.}$ On note $\\arg(z)\\equiv\\theta\\ [2\\pi]{.}$",
+            "Pour trouver un trésor, on peut dire : « avance de $5$ pas dans cette direction ». Pour un point, c’est pareil : le module donne la distance, l’argument donne la direction.",
+            "Soit $z\\neq0$ et $M$ son image. Un \\terme{argument}{argument} de $z$ est une mesure $\\theta$ de l’angle $(\\overrightarrow{e_1}\\,;\\overrightarrow{OM}){.}$ On note $\\arg(z)\\equiv\\theta\\ [2\\pi]{.}$",
             {
               "t": "lignes",
               "items": [
@@ -2079,8 +2113,8 @@
               "t": "figure",
               "kind": "tikz",
               "ref": "trigo",
-              "alt": "Le point M repéré par sa distance r à l’origine et son angle θ",
-              "caption": "Le module $r$ et l’argument $\\theta{.}$"
+              "alt": "Le point M trouvé par sa distance r à l’origine, puis par son angle θ",
+              "caption": "Une distance, puis un angle."
             }
           ],
           "trous": {
@@ -2090,9 +2124,9 @@
         {
           "type": "idee",
           "rang": 27,
-          "title": "",
+          "title": "Comment trouver $r$ et $\\theta$ ?",
           "body": [
-            "Pour écrire $z=x+iy$, non nul, sous forme trigonométrique :",
+            "On suit toujours le même chemin, pour $z=x+iy$ non nul :",
             {
               "t": "ol",
               "items": [
@@ -2111,15 +2145,15 @@
           "type": "idee",
           "rang": 103,
           "body": [
-            "Sur les axes, l’argument se lit sans calcul : $0$ pour un réel strictement positif, $\\pi$ pour un réel strictement négatif, $\\dfrac\\pi2$ pour $i$ et $-\\dfrac\\pi2$ pour $-i{.}$"
+            "\\textbf{À retenir.} Sur les axes, on lit l’argument sans calcul : $0$ pour un réel positif, $\\pi$ pour un réel négatif, $\\dfrac\\pi2$ pour $i$ et $-\\dfrac\\pi2$ pour $-i{.}$"
           ]
         },
         {
           "type": "idee",
           "rang": 28,
-          "title": "",
+          "title": "Pourquoi cette écriture est-elle si pratique ?",
           "body": [
-            "L’intérêt de cette écriture : multiplier devient très simple. Avec $z=[r\\,;\\theta]$ et $z'=[r'\\,;\\theta']$ :",
+            "Multiplier devient très simple : on multiplie les modules et on ajoute les arguments. Avec $z=[r\\,;\\theta]$ et $z'=[r'\\,;\\theta']$ :",
             {
               "t": "lignes",
               "items": [
@@ -2137,6 +2171,13 @@
                   "encadre": true
                 }
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "produit",
+              "alt": "Le nombre z tourne de l’angle de z′, puis sa longueur est multipliée par le module de z′",
+              "caption": "Multiplier, c’est tourner puis agrandir."
             }
           ],
           "trous": {
@@ -2167,6 +2208,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Appliquer la formule",
               "body": [
                 {
                   "t": "calc",
@@ -2195,6 +2237,7 @@
             },
             {
               "q": 2,
+              "titre": "Diviser par le module",
               "body": [
                 "On divise chaque partie de $z$ par le \\mot{module}{module}.",
                 {
@@ -2218,6 +2261,7 @@
             },
             {
               "q": 2,
+              "titre": "Reconnaître l’angle",
               "body": [
                 "Les deux conditions ensemble désignent un seul angle, modulo $2\\pi$ :",
                 {
@@ -2286,6 +2330,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Mettre le module en facteur",
               "body": [
                 {
                   "t": "calc",
@@ -2308,6 +2353,7 @@
             },
             {
               "q": 1,
+              "titre": "Reconnaître l’angle",
               "body": [
                 "On reconnaît un cosinus et un sinus usuels :",
                 {
@@ -2320,6 +2366,7 @@
             },
             {
               "q": 2,
+              "titre": "Passer à la puissance",
               "body": [
                 "Le \\mot{module}{module} est élevé à la puissance $9$, l’\\mot{argument}{argument} est multiplié par $9{.}$",
                 {
@@ -2343,6 +2390,7 @@
             },
             {
               "q": 2,
+              "titre": "Enlever les tours complets",
               "body": [
                 "On enlève un tour complet, soit $2\\pi{.}$ L’argument devient $\\blank[a11.3]{\\pi}$ : on est sur le demi-axe des réels négatifs.",
                 {
@@ -2411,6 +2459,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Écrire chaque nombre",
               "body": [
                 {
                   "t": "calc",
@@ -2433,6 +2482,7 @@
             },
             {
               "q": 1,
+              "titre": "Multiplier",
               "body": [
                 "Les \\mot{module}{modules} se multiplient, les \\mot{argument}{arguments} s’ajoutent : $\\dfrac\\pi4+\\dfrac\\pi3=\\dfrac{7\\pi}{12}{.}$",
                 {
@@ -2445,6 +2495,7 @@
             },
             {
               "q": 2,
+              "titre": "Développer",
               "body": [
                 "On développe, puis on regroupe :",
                 {
@@ -2460,7 +2511,8 @@
                       "",
                       "",
                       "=",
-                      "1+i\\sqrt3+i-\\sqrt3"
+                      "1+i\\sqrt3+i-\\sqrt3",
+                      "$i^2=-1$"
                     ],
                     [
                       "",
@@ -2474,6 +2526,7 @@
             },
             {
               "q": 2,
+              "titre": "Comparer les deux écritures",
               "body": [
                 "On compare les deux écritures de $z''$, partie par partie :",
                 {
@@ -2497,6 +2550,7 @@
             },
             {
               "q": 2,
+              "titre": "Conclure",
               "body": [
                 "On divise par $2\\sqrt2$, puis on multiplie en haut et en bas par $\\sqrt2{.}$",
                 {
@@ -2556,7 +2610,7 @@
     {
       "id": "i",
       "court": "Notation exponentielle",
-      "title": "Notation exponentielle",
+      "title": "Pourquoi écrire \\mathqst{$e^{i\\theta}$} ?",
       "titleAr": "الترميز الأسي لعدد عقدي",
       "blocks": [
         {
@@ -2564,7 +2618,7 @@
           "rang": 45,
           "title": "",
           "body": [
-            "Les modules se multiplient, les arguments s’ajoutent : ils se comportent comme des exposants. D’où cette notation, pour tout réel $\\theta$ :",
+            "Quand on multiplie deux nombres complexes, les arguments s’ajoutent. Les exposants font la même chose : $a^m\\times a^n=a^{m+n}{.}$ D’où cette écriture courte, pour tout réel $\\theta$ :",
             {
               "t": "lignes",
               "items": [
@@ -2583,8 +2637,8 @@
               "t": "figure",
               "kind": "tikz",
               "ref": "expo",
-              "alt": "Le point d’affixe exponentielle iθ sur le cercle trigonométrique",
-              "caption": "Le point d’affixe $e^{i\\theta}$ tourne quand $\\theta$ varie."
+              "alt": "Le point d’affixe exponentielle iθ tourne sur le cercle de rayon 1",
+              "caption": "Le point $e^{i\\theta}$ reste sur le cercle de rayon $1{.}$"
             },
             {
               "t": "lignes",
@@ -2610,7 +2664,7 @@
         {
           "type": "idee",
           "rang": 46,
-          "title": "",
+          "title": "Comment calculer avec les exponentielles ?",
           "body": [
             "Avec $z=re^{i\\theta}$ et $z'=r'e^{i\\theta'}$ :",
             {
@@ -2645,7 +2699,7 @@
         {
           "type": "idee",
           "rang": 47,
-          "title": "",
+          "title": "Quelles valeurs faut-il connaître ?",
           "body": [
             "Trois valeurs à connaître, pour $a>0$ :",
             {
@@ -2679,8 +2733,9 @@
         {
           "type": "idee",
           "rang": 48,
-          "title": "",
+          "title": "Que disent les formules de Moivre et d’Euler ?",
           "body": [
+            "La première sert à calculer une puissance. Les deux autres remplacent un cosinus ou un sinus par des exponentielles.",
             {
               "t": "lignes",
               "items": [
@@ -2700,6 +2755,13 @@
                   "encadre": true
                 }
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "euler",
+              "alt": "La somme de exponentielle iθ et de sa conjuguée arrive sur l’axe des réels, à 2 cos θ",
+              "caption": "D’où vient la formule d’Euler ?"
             }
           ],
           "trous": {
@@ -2713,7 +2775,7 @@
           "title": "Quelle écriture choisir ?",
           "titleAr": "أي كتابة نختار؟",
           "body": [
-            "Un même nombre a plusieurs écritures. On choisit selon ce qu’il faut faire :",
+            "Un même nombre s’écrit de plusieurs façons. On choisit selon la question posée :",
             {
               "t": "table",
               "label": "Choisir l’écriture d’un complexe",
@@ -2753,6 +2815,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire le dénominateur",
               "body": [
                 "On commence par le dénominateur. Le point d’\\mot{affixe}{affixe} $1+i$ est sur la bissectrice du premier quadrant, à la distance $\\sqrt2$ de $O$ :",
                 {
@@ -2770,6 +2833,7 @@
             },
             {
               "q": 0,
+              "titre": "Écrire le quotient",
               "body": [
                 "Le \\mot{numerateur}{numérateur} $3$ est un réel positif : son argument est $0{.}$",
                 {
@@ -2787,6 +2851,7 @@
             },
             {
               "q": 0,
+              "titre": "Simplifier",
               "body": [
                 "On supprime la racine du dénominateur, et l’exponentielle passe en haut :",
                 {
@@ -2844,6 +2909,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Écrire chaque nombre",
               "body": [
                 "On place les deux points pour lire \\mot{module}{modules} et \\mot{argument}{arguments} : $-\\sqrt3+i$ est en haut à gauche, $1-i$ est en bas à droite.",
                 {
@@ -2867,6 +2933,7 @@
             },
             {
               "q": 1,
+              "titre": "Diviser",
               "body": [
                 "On divise les modules et on soustrait les arguments. Soustraire $-\\dfrac\\pi4$, c’est ajouter $\\dfrac\\pi4$, donc l’argument vaut $\\dfrac{5\\pi}{6}+\\dfrac\\pi4=\\blank[a21.2]{\\dfrac{13\\pi}{12}}{.}$",
                 {
@@ -2879,6 +2946,7 @@
             },
             {
               "q": 2,
+              "titre": "Passer à la puissance",
               "body": [
                 {
                   "t": "calc",
@@ -2901,6 +2969,7 @@
             },
             {
               "q": 2,
+              "titre": "Enlever les tours complets",
               "body": [
                 "Un tour vaut $2\\pi{.}$ Dans $104\\pi$, il y a $\\blank[a21.4]{52}$ tours complets, donc $e^{104i\\pi}=1{.}$ De plus, $(\\sqrt2)^2=2{.}$",
                 {
@@ -2968,16 +3037,16 @@
     {
       "id": "j",
       "court": "Développer, linéariser",
-      "title": "Développer et linéariser",
+      "title": "Comment passer d’une puissance à une \\mathqst{somme} ?",
       "titleAr": "النشر والإخطاط باستعمال الكتابة الأسية",
       "blocks": [
         {
           "type": "idee",
           "rang": 51,
-          "title": "Développer : d’un angle multiple aux puissances",
+          "title": "Comment obtenir $\\cos(n\\theta)$ ?",
           "titleAr": "النشر: من مضاعفات الزاوية إلى القوى",
           "body": [
-            "L’exponentielle relie les puissances et les angles multiples. On s’en sert dans les deux sens. Dans le premier, Moivre donne $\\cos(n\\theta)$ et $\\sin(n\\theta)$ en fonction de $\\cos\\theta$ et $\\sin\\theta{.}$",
+            "Avec l’exponentielle, on passe d’une puissance à un angle multiple, et inversement. Pour écrire $\\cos(n\\theta)$ avec $\\cos\\theta$ et $\\sin\\theta$, on utilise Moivre :",
             {
               "t": "ol",
               "items": [
@@ -2994,10 +3063,10 @@
         {
           "type": "idee",
           "rang": 52,
-          "title": "Linéariser : d’un produit à une somme",
+          "title": "Comment linéariser ?",
           "titleAr": "الإخطاط: من الجداء إلى المجموع",
           "body": [
-            "\\terme{lineariser}{Linéariser}, c’est faire le chemin inverse : transformer un produit de puissances en somme.",
+            "\\terme{lineariser}{Linéariser}, c’est le chemin inverse : on remplace un produit de puissances par une somme. On en a besoin pour calculer des intégrales.",
             {
               "t": "ol",
               "items": [
@@ -3005,13 +3074,6 @@
                 "Développer avec le binôme de \\blank[c54]{Newton}.",
                 "Regrouper deux par deux les exponentielles conjuguées."
               ]
-            },
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "euler",
-              "alt": "Losange construit sur exponentielle iθ et sa conjuguée",
-              "caption": "La somme de deux exponentielles conjuguées est réelle."
             }
           ],
           "trous": {
@@ -3034,6 +3096,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Appliquer Moivre",
               "body": [
                 "D’après la formule de Moivre :",
                 {
@@ -3052,6 +3115,7 @@
             },
             {
               "q": 0,
+              "titre": "Développer",
               "body": [
                 "Pour alléger, on note $c=\\cos\\theta$ et $s=\\sin\\theta$, puis on développe :",
                 {
@@ -3069,6 +3133,7 @@
             },
             {
               "q": 0,
+              "titre": "Garder la partie réelle",
               "body": [
                 "Une puissance paire de $i$ est réelle. On ne garde que le premier et le troisième terme :",
                 {
@@ -3086,6 +3151,7 @@
             },
             {
               "q": 0,
+              "titre": "Tout écrire avec $\\cos\\theta$",
               "body": [
                 "On veut seulement $\\cos\\theta{.}$ On remplace $s^2$ :",
                 {
@@ -3162,6 +3228,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Appliquer Euler",
               "body": [
                 "D’après les formules d’Euler :",
                 {
@@ -3186,6 +3253,7 @@
             },
             {
               "q": 0,
+              "titre": "Multiplier les numérateurs",
               "body": [
                 "On note $N$ le produit des \\mot{numerateur}{numérateurs}. Les facteurs s’associent deux par deux grâce à $(a+b)(a-b)=a^2-b^2{.}$",
                 {
@@ -3209,6 +3277,7 @@
             },
             {
               "q": 0,
+              "titre": "Développer",
               "body": [
                 "On développe. Chaque paire redonne un sinus, car $e^{i\\alpha}-e^{-i\\alpha}=2i\\sin\\alpha$ :",
                 {
@@ -3226,6 +3295,7 @@
             },
             {
               "q": 0,
+              "titre": "Diviser",
               "body": [
                 "On divise $N$ par $D{.}$ Le facteur $2i$ \\mot{simplifier}{se simplifie} : $\\dfrac{2i}{D}=\\blank[a23.3]{-\\dfrac{1}{16}}{.}$ Tous les signes changent :",
                 {
@@ -3282,7 +3352,7 @@
     {
       "id": "h",
       "court": "Second degré",
-      "title": "Second degré",
+      "title": "Une équation du second degré a-t-elle toujours des \\mathqst{solutions} ?",
       "titleAr": "المعادلات من الدرجة الثانية في $\\mathbb{C}$",
       "blocks": [
         {
@@ -3290,7 +3360,7 @@
           "rang": 38,
           "title": "",
           "body": [
-            "Dans $\\mathbb{R}$, une équation de \\terme{discriminant}{discriminant} négatif n’a pas de solution. Dans $\\mathbb{C}$, l’obstacle disparaît, car on sait prendre la racine carrée d’un réel négatif.",
+            "Dans $\\mathbb{R}$, une équation de \\terme{discriminant}{discriminant} négatif n’a pas de solution. Dans $\\mathbb{C}$, elle en a toujours, car un réel négatif a lui aussi des racines carrées.",
             "Tout réel $a\\neq0$ possède \\blank[c36]{deux} racines carrées opposées dans $\\mathbb{C}{.}$",
             {
               "t": "lignes",
@@ -3316,9 +3386,9 @@
         {
           "type": "idee",
           "rang": 39,
-          "title": "",
+          "title": "Que dit le signe de $\\Delta$ ?",
           "body": [
-            "Pour résoudre $(E):az^2+bz+c=0$, avec $a$, $b$, $c$ réels et $a\\neq0$, on calcule le discriminant $\\Delta=b^2-4ac{.}$",
+            "Soit l’équation $az^2+bz+c=0$, avec $a$, $b$, $c$ réels et $a\\neq0{.}$ On calcule $\\Delta=b^2-4ac{.}$",
             {
               "t": "lignes",
               "items": [
@@ -3341,17 +3411,17 @@
               "t": "figure",
               "kind": "tikz",
               "ref": "delta",
-              "alt": "Solutions de l’équation du second degré selon le signe de Δ",
-              "caption": "Les solutions de $z^2-4z+c=0$ selon le signe de $\\Delta{.}$"
+              "alt": "Les deux solutions sur l’axe des réels, qui se rejoignent puis quittent l’axe",
+              "caption": "Que deviennent les solutions de $z^2-4z+c=0$ ?"
             }
           ]
         },
         {
           "type": "idee",
           "rang": 40,
-          "title": "",
+          "title": "À quoi servent les deux solutions ?",
           "body": [
-            "Si $z_1$ et $z_2$ sont les solutions de $(E)$ :",
+            "Elles permettent de factoriser. Leur somme et leur produit servent à contrôler le calcul :",
             {
               "t": "lignes",
               "items": [
@@ -3393,6 +3463,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer $\\Delta$",
               "body": [
                 {
                   "t": "calc",
@@ -3421,6 +3492,7 @@
             },
             {
               "q": 0,
+              "titre": "Appliquer la formule",
               "body": [
                 "$\\Delta\\lt 0$ : il y a deux solutions complexes \\mot{conjugue}{conjuguées}. Ici, $\\sqrt{-\\Delta}=\\blank[a16.2]{8}{.}$",
                 {
@@ -3430,7 +3502,8 @@
                       "",
                       "z",
                       "=",
-                      "\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}"
+                      "\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}",
+                      "$a=1$ et $b=-6$"
                     ]
                   ]
                 }
@@ -3438,6 +3511,7 @@
             },
             {
               "q": 0,
+              "titre": "Conclure",
               "body": [
                 "On remplace, avec $a=1$ et $b=-6$ :",
                 {
@@ -3499,6 +3573,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer $\\Delta$",
               "body": [
                 {
                   "t": "calc",
@@ -3522,6 +3597,7 @@
             },
             {
               "q": 0,
+              "titre": "Trouver les racines",
               "body": [
                 {
                   "t": "calc",
@@ -3530,7 +3606,8 @@
                       "",
                       "z",
                       "=",
-                      "\\dfrac{6\\pm18i}{18}"
+                      "\\dfrac{6\\pm18i}{18}",
+                      "$2a=18$"
                     ],
                     [
                       "",
@@ -3544,6 +3621,7 @@
             },
             {
               "q": 0,
+              "titre": "Factoriser",
               "body": [
                 "On utilise $az^2+bz+c=a(z-z_1)(z-z_2)$, avec $z_1=\\dfrac13-i$ et $z_2=\\dfrac13+i$ :",
                 {
@@ -3612,6 +3690,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Remplacer $z$ par $iy$",
               "body": [
                 "On remplace $z$ par $iy$, avec $y$ réel. Un complexe est nul quand ses deux parties le sont. Voici la partie réelle, puis la partie imaginaire :",
                 {
@@ -3635,6 +3714,7 @@
             },
             {
               "q": 1,
+              "titre": "Résoudre",
               "body": [
                 "La première équation s’écrit $6y(y-2)=0$, donc $y=0$ ou $y=2{.}$ On teste la seconde : pour $y=0$, elle donne $-20=0$, ce qui est faux ; pour $y=2$, elle est vérifiée.",
                 {
@@ -3647,6 +3727,7 @@
             },
             {
               "q": 2,
+              "titre": "Factoriser",
               "body": [
                 "On cherche $b$ et $c$ tels que le \\mot{polynome}{polynôme} soit égal à $(z-2i)(z^2+bz+c){.}$ \\mot{comparer}{On compare} les \\mot{coefficient}{coefficients} :",
                 {
@@ -3673,6 +3754,7 @@
             },
             {
               "q": 2,
+              "titre": "Résoudre",
               "body": [
                 "Il reste à \\mot{resoudre}{résoudre} $z^2+bz+c=0$ avec ces deux valeurs :",
                 {
@@ -3696,6 +3778,7 @@
             },
             {
               "q": 2,
+              "titre": "Conclure",
               "body": [
                 "On n’oublie pas la première racine :",
                 {
@@ -3765,6 +3848,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer $\\Delta$",
               "body": [
                 {
                   "t": "calc",
@@ -3794,12 +3878,14 @@
             },
             {
               "q": 0,
+              "titre": "Étudier son signe",
               "body": [
                 "Sur $\\left]-\\pi\\,;\\pi\\right[$, le sinus ne s’annule qu’en $0{.}$ Or $\\theta\\neq0$, donc $\\sin\\theta\\neq0$ : le \\mot{discriminant}{discriminant} est strictement \\blank[a19.2]{négatif}."
               ]
             },
             {
               "q": 0,
+              "titre": "Appliquer la formule",
               "body": [
                 {
                   "t": "calc",
@@ -3823,6 +3909,7 @@
             },
             {
               "q": 0,
+              "titre": "Conclure",
               "body": [
                 "On reconnaît deux exponentielles \\mot{conjugue}{conjuguées} :",
                 {
@@ -3879,7 +3966,7 @@
     {
       "id": "g",
       "court": "Angles, configurations",
-      "title": "Angles et configurations",
+      "title": "Deux vecteurs font-ils un \\mathqst{angle droit} ?",
       "titleAr": "عمدة عدد عقدي والزوايا الموجهة",
       "blocks": [
         {
@@ -3887,7 +3974,7 @@
           "rang": 32,
           "title": "",
           "body": [
-            "Le module d’une différence mesure une longueur. L’argument d’un quotient, lui, mesure un angle. Si $A\\neq B$ et $C\\neq D$ :",
+            "Le module d’une différence donne une longueur. L’argument d’un quotient, lui, donne un angle. Si $A\\neq B$ et $C\\neq D$ :",
             {
               "t": "lignes",
               "items": [
@@ -3902,8 +3989,8 @@
               "t": "figure",
               "kind": "tikz",
               "ref": "angle",
-              "alt": "Angle orienté entre les vecteurs AB et CD",
-              "caption": "L’angle $\\theta$, de $\\overrightarrow{AB}$ vers $\\overrightarrow{CD}{.}$"
+              "alt": "Le vecteur CD glisse au point A ; l’angle θ va du vecteur AB au vecteur CD",
+              "caption": "L’angle entre deux vecteurs."
             }
           ],
           "trous": {
@@ -3919,8 +4006,9 @@
         {
           "type": "idee",
           "rang": 33,
-          "title": "",
+          "title": "Quand deux droites sont-elles perpendiculaires ?",
           "body": [
+            "On calcule le quotient, puis on regarde quel genre de nombre on obtient :",
             {
               "t": "lignes",
               "items": [
@@ -3949,9 +4037,9 @@
         {
           "type": "idee",
           "rang": 34,
-          "title": "",
+          "title": "Quand quatre points sont-ils sur un même cercle ?",
           "body": [
-            "Quatre points $A$, $B$, $C$ et $D$, deux à deux distincts, sont alignés ou \\blank[c35]{cocycliques} si et seulement si :",
+            "Soient $A$, $B$, $C$ et $D$ quatre points distincts. Ils sont alignés ou \\blank[c35]{cocycliques}, c’est-à-dire sur un même cercle, quand :",
             {
               "t": "eq",
               "text": "$\\dfrac{z_C-z_A}{z_B-z_A}\\times\\dfrac{z_B-z_D}{z_C-z_D}\\in\\mathbb{R}$",
@@ -3971,10 +4059,10 @@
         {
           "type": "idee",
           "rang": 105,
-          "title": "Traduire une figure",
+          "title": "Comment lire la nature d’un triangle ?",
           "titleAr": "من الشكل الهندسي إلى الحساب",
           "body": [
-            "Longueurs et angles se lisent sur un seul nombre. Pour trois points distincts $A$, $B$ et $C$, on pose $Z=\\dfrac{z_C-z_A}{z_B-z_A}$ :",
+            "Un seul nombre suffit : son module compare deux côtés, son argument donne l’angle. Pour trois points distincts, on pose $Z=\\dfrac{z_C-z_A}{z_B-z_A}$ :",
             {
               "t": "table",
               "label": "Traduire une configuration",
@@ -4025,6 +4113,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Lire l’angle",
               "body": [
                 "Pour $M$ distinct de $A$ et de $B$ :",
                 {
@@ -4049,6 +4138,7 @@
             },
             {
               "q": 1,
+              "titre": "Chercher où $Z$ est réel",
               "body": [
                 "$Z$ est réel quand cet angle est plat ou nul, c’est-à-dire quand $M$, $A$ et $B$ sont alignés. Le point $A$ convient, car $Z=0$ est réel. Le point d’affixe $2i$ est exclu, car $Z$ n’y existe pas.",
                 {
@@ -4061,6 +4151,7 @@
             },
             {
               "q": 2,
+              "titre": "Chercher où $Z$ est imaginaire pur",
               "body": [
                 "$Z$ est imaginaire pur quand l’angle $(\\overrightarrow{MB};\\overrightarrow{MA})$ est \\blank[a13.3]{droit} : $M$ décrit alors un cercle. Là encore, $A$ convient et $B$ est exclu.",
                 {
@@ -4140,6 +4231,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Prendre le module",
               "body": [
                 {
                   "t": "calc",
@@ -4168,6 +4260,7 @@
             },
             {
               "q": 2,
+              "titre": "Prendre l’argument",
               "body": [
                 {
                   "t": "calc",
@@ -4196,6 +4289,7 @@
             },
             {
               "q": 2,
+              "titre": "Conclure",
               "body": [
                 "Deux côtés égaux, un angle droit entre eux :",
                 {
@@ -4262,6 +4356,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Calculer le quotient",
               "body": [
                 {
                   "t": "calc",
@@ -4296,6 +4391,7 @@
             },
             {
               "q": 1,
+              "titre": "Conclure",
               "body": [
                 "Le \\mot{quotient}{quotient} est \\blank[a15.2]{imaginaire pur}, donc $(PM)\\perp(PN){.}$",
                 {
@@ -4308,6 +4404,7 @@
             },
             {
               "q": 2,
+              "titre": "Recommencer avec $Q$",
               "body": [
                 {
                   "t": "calc",
@@ -4350,6 +4447,7 @@
             },
             {
               "q": 2,
+              "titre": "Conclure",
               "body": [
                 "Un triangle rectangle est inscrit dans le cercle qui a pour \\mot{diametre}{diamètre} son \\mot{hypotenuse}{hypoténuse}. Ici, les deux triangles ont la même hypoténuse : $\\blank[a15.4]{[MN]}$.",
                 {
@@ -4417,7 +4515,7 @@
     {
       "id": "k",
       "court": "Transformations",
-      "title": "Transformations",
+      "title": "Comment écrire une \\mathqst{transformation} ?",
       "titleAr": "الكتابة العقدية للتحويلات الاعتيادية",
       "blocks": [
         {
@@ -4425,7 +4523,8 @@
           "rang": 55,
           "title": "",
           "body": [
-            "Dernière étape : faire bouger les points. Chaque transformation du plan s’écrit comme un calcul sur l’affixe $z$ de $M$, qui donne l’affixe $z'$ de son image $M'{.}$",
+            "Une transformation envoie chaque point $M(z)$ sur un point $M'(z'){.}$ Il suffit de savoir quel calcul fait passer de $z$ à $z'{.}$",
+            "Une translation ajoute le même nombre à toutes les affixes :",
             {
               "t": "lignes",
               "items": [
@@ -4433,7 +4532,20 @@
                   "label": "\\terme{translation}{Translation} de vecteur $\\vec u(a)$",
                   "text": "$z'=\\blank[c55]{z+a}$",
                   "encadre": true
-                },
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "translation",
+              "alt": "Un triangle glisse le long du vecteur u",
+              "caption": "Translation : on ajoute."
+            },
+            "Une homothétie multiplie les distances au centre :",
+            {
+              "t": "lignes",
+              "items": [
                 {
                   "label": "\\terme{homothetie}{Homothétie} de centre $\\Omega(\\omega)$ et de rapport $\\lambda$, en vecteurs",
                   "text": "$\\overrightarrow{\\Omega M'}=\\blank[c56]{\\lambda\\overrightarrow{\\Omega M}}$"
@@ -4442,7 +4554,20 @@
                   "label": "La même homothétie, en affixes",
                   "text": "$z'-\\omega=\\lambda(z-\\omega)$",
                   "encadre": true
-                },
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "homothetie",
+              "alt": "Un triangle agrandi, puis retourné, depuis le centre Ω",
+              "caption": "Homothétie : on multiplie par un réel."
+            },
+            "Une rotation garde les distances et change l’angle :",
+            {
+              "t": "lignes",
+              "items": [
                 {
                   "label": "\\terme{rotation}{Rotation} de centre $\\Omega(\\omega)$ et d’angle $\\theta$",
                   "text": "$z'-\\omega=\\blank[c57]{e^{i\\theta }(z-\\omega )}$",
@@ -4452,26 +4577,10 @@
             },
             {
               "t": "figure",
-              "items": [
-                {
-                  "kind": "tikz",
-                  "ref": "translation",
-                  "alt": "Translation de vecteur u",
-                  "legend": "Translation."
-                },
-                {
-                  "kind": "tikz",
-                  "ref": "homothetie",
-                  "alt": "Homothétie de centre Ω",
-                  "legend": "Homothétie."
-                },
-                {
-                  "kind": "tikz",
-                  "ref": "rotation",
-                  "alt": "Rotation de centre Ω",
-                  "legend": "Rotation."
-                }
-              ]
+              "kind": "tikz",
+              "ref": "rotation",
+              "alt": "Un triangle tourne autour du centre Ω",
+              "caption": "Rotation : on multiplie par $e^{i\\theta}{.}$"
             }
           ],
           "trous": {
@@ -4495,9 +4604,9 @@
         {
           "type": "idee",
           "rang": 56,
-          "title": "",
+          "title": "Comment reconnaître une transformation ?",
           "body": [
-            "Pour reconnaître la transformation $z'=az+b$, on regarde $a$ :",
+            "Une seule chose à regarder dans $z'=az+b$ : le nombre $a{.}$",
             {
               "t": "ul",
               "items": [
@@ -4544,6 +4653,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Traduire par des affixes",
               "body": [
                 {
                   "t": "calc",
@@ -4572,6 +4682,7 @@
             },
             {
               "q": 2,
+              "titre": "Remplacer",
               "body": [
                 "On remplace $z$ par l’affixe de $A$ :",
                 {
@@ -4640,6 +4751,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Écrire la relation",
               "body": [
                 "Ici $\\omega=4-7i$ et $e^{i\\frac\\pi2}=i{.}$",
                 {
@@ -4664,6 +4776,7 @@
             },
             {
               "q": 1,
+              "titre": "Calculer la constante",
               "body": [
                 "On calcule le terme constant :",
                 {
@@ -4679,7 +4792,8 @@
                       "",
                       "",
                       "=",
-                      "4-4i-7i+7i^2"
+                      "4-4i-7i+7i^2",
+                      "$7i^2=-7$"
                     ]
                   ]
                 },
@@ -4693,6 +4807,7 @@
             },
             {
               "q": 2,
+              "titre": "Remplacer",
               "body": [
                 "On remplace $z$ par l’affixe de $B{.}$ Comme $i(-4+i)=\\blank[a25.1]{-1-4i}$, il reste à ajouter le terme constant :",
                 {
@@ -4761,6 +4876,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Écrire la relation",
               "body": [
                 "Le centre a pour \\mot{affixe}{affixe} $2i{.}$ C’est le rapport qui multiplie.",
                 {
@@ -4790,6 +4906,7 @@
             },
             {
               "q": 2,
+              "titre": "Chercher $z$",
               "body": [
                 "$F$ est \\mot{image}{l’image} de $E$ : on connaît $z'$, on cherche $z{.}$",
                 {
@@ -4859,11 +4976,11 @@
         }
       ],
       "bilan": [
-        "Je sais lire $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$, et comparer deux complexes.",
-        "Je sais choisir l’écriture adaptée : algébrique, trigonométrique ou exponentielle.",
-        "Je sais résoudre une équation dans $\\mathbb{C}$ et vérifier ma solution.",
-        "Je sais traduire une figure par un module, un argument ou un quotient.",
-        "Je sais écrire et reconnaître une translation, une homothétie, une rotation."
+        "Je lis $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$, et je compare deux nombres complexes.",
+        "Je choisis la bonne écriture : algébrique, trigonométrique ou exponentielle.",
+        "Je résous une équation dans $\\mathbb{C}$ et je vérifie ma solution.",
+        "Je traduis une figure avec un module, un argument ou un quotient.",
+        "J’écris et je reconnais une translation, une homothétie, une rotation."
       ]
     }
   ]

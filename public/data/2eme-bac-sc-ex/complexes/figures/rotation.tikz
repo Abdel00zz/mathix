@@ -1,35 +1,32 @@
-% rotation de centre Ω et d’angle θ : z′ − ω = e^{iθ}(z − ω)
-%! vue -2.3:2.5 -2.3:2.5
-%! point M = (1.2,0.1) dans 0.7:1.25 -1.1:0.9
-%! curseur s = 60 [-180:180:15] {$\theta$ (degrés)}
-%! calcule b = abs(\s)
-%! calcule a = atan2(\My,\Mx)
-%! affiche {$z'=z$ \\ identité} si \s==0
-%! affiche {$z'-\omega=-(z-\omega)$ \\ c’est aussi l’homothétie de rapport $-1$} si \b==180
-%! affiche {$z'-\omega=i\,(z-\omega)$} si \s==90
-%! affiche {$z'-\omega=-i\,(z-\omega)$} si \s==-90
-%! affiche {$z'-\omega=e^{i\radian{\num{\s}}}(z-\omega)$} si \s>0 && \b!=90 && \b!=180
-%! affiche {$z'-\omega=e^{-i\radian{\num{\b}}}(z-\omega)$} si \s<0 && \b!=90 && \b!=180
-% guide M : Déplacez le triangle.
-% guide N : L’image : même taille, tournée
-% guide T : L’angle $\theta$ de la rotation
-% guide O : Le centre $\Omega$
-\foreach \i in {-2,-1.5,...,2.5} \draw[lightgray] (\i,-2.3) -- (\i,2.5);
-\foreach \i in {-2,-1.5,...,2.5} \draw[lightgray] (-2.3,\i) -- (2.5,\i);
-
+% rotation de centre Ω et d'angle θ : z′ − ω = e^{iθ}(z − ω)
+%! vue -2.4:2.6 -1.7:2.1
+%! curseur s = 0 [0:360:15] {$\theta$ (degrés)}
+% etape {Le centre $\Omega$ ne bouge jamais. On tourne autour de lui.} : s=0
+% etape {On tourne de $\frac\pi3$ : l’angle change, la distance à $\Omega$ reste la même.} : s=60
+% etape {Un quart de tour : $e^{i\frac\pi2}=i{.}$ Il suffit donc de multiplier par $i{.}$} : s=90
+%! mission {Réglez $\theta$ pour que l’image soit la symétrique par rapport à $\Omega{.}$} : \s==180
+%! affiche {$z'=z$ \\ rien ne bouge} si \s==0 || \s==360
+%! affiche {$z'-\omega=-(z-\omega)$ \\ un demi-tour} si \s==180
+%! affiche {$z'-\omega=i\,(z-\omega)$ \\ un quart de tour} si \s==90
+%! affiche {$z'-\omega=-i\,(z-\omega)$ \\ trois quarts de tour} si \s==270
+%! affiche {$z'-\omega=e^{i\radian{\num{\s}}}(z-\omega)$} si \s!=0 && \s!=90 && \s!=180 && \s!=270 && \s!=360
 \coordinate (O) at (0,0);
-\coordinate (P) at ($(M)+(.4,.35)$);
-\coordinate (Q) at ($(M)+(-.1,.5)$);
+\coordinate (M) at (1.2,.1);
+\coordinate (P) at (1.75,.5);
+\coordinate (Q) at (1.1,.7);
 \coordinate (N) at ($(O)!1!\s:(M)$);
 \coordinate (U) at ($(O)!1!\s:(P)$);
 \coordinate (V) at ($(O)!1!\s:(Q)$);
-\coordinate (T) at ({\a+\s/2}:.86);
+\draw[gray!45] (O) circle (1.2042);
 \draw[gray,dashed] (O) -- (M) (O) -- (N);
-\filldraw[fill=blue!14,draw=blue,thick] (M) -- (P) -- (Q) -- cycle;
-\filldraw[fill=black!8,draw=black,thick] (N) -- (U) -- (V) -- cycle;
-\ifnum\b>14 \draw[red,thick] (\a:.6) arc (\a:{\a+\s}:.6);\fi
-\ifnum\b>29 \node[red] at (T) {$\theta$};\fi
-\fill (O) circle (2.2pt) (N) circle (2.2pt);
-\node[blue] at ($(M)+({\a-90}:.24)$) {$M$};
-\ifnum\b>0 \node at ($(N)+({\a+\s-90}:.26)$) {$M'$};\fi
-\node at ({\a+\s/2+180}:.27) {$\Omega$};
+\filldraw[fill=blue!12,draw=blue,thick] (M) -- (P) -- (Q) -- cycle;
+\filldraw[fill=green!16,draw=green,thick,fill opacity=.7] (N) -- (U) -- (V) -- cycle;
+\ifdim\s pt>4pt \draw[->,violet,thick] (4.76:.55) arc (4.76:{4.76+\s}:.55);\fi
+\ifdim\s pt>29pt \node[violet] at ({4.76+\s/2}:.78) {$\theta$};\fi
+\fill (O) circle (2.4pt);
+\fill[blue] (M) circle (2.4pt);
+\fill[green] (N) circle (2.4pt);
+\node at ({\s/2+184}:.27) {$\Omega$};
+\node[blue,below right] at (M) {$M$};
+\pgfmathsetmacro{\o}{(\s>25 && \s<335) ? 1 : 0}
+\node[green,opacity=\o] at ({4.76+\s-13}:1.42) {$M'$};

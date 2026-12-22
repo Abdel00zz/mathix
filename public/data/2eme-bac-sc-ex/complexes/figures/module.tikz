@@ -1,34 +1,26 @@
-% module : |z| = OM, l’hypoténuse d’un triangle rectangle
-%! vue -0.85:5.15 -0.95:5.05
-%! point M = (4,3) dans 0.6:4.6 0.6:4.4 pas 0.1
+% module : |z| = OM, l'hypoténuse d'un triangle rectangle
+%! vue -0.9:5.7 -0.9:4.9
+%! point M = (4,3) dans 0:5 0:4 pas 1
 % trou f : x^2+y^2
+% etape {Quelle est la distance de $O$ au point $M$, d’affixe $4+3i$ ?} : M=(4,3), u=0, r=0
+% etape {$OM$ est l’hypoténuse d’un triangle rectangle de côtés $4$ et $3{.}$} : u=1
+% etape {D’après Pythagore, $OM=\sqrt{4^2+3^2}=5{.}$ C’est le module : $|4+3i|=5{.}$} : r=1
+%! mission {Trouvez un autre point dont l’affixe a pour module $5{.}$} : \r>0.9 && \s==25 && \Mx!=4
 %! calcule s = (\Mx)^2+(\My)^2
-%! calcule r = sqrt(\s)
+%! calcule d = sqrt(\s)
 %! affiche {$z=\cx{\num{\Mx}}{\num{\My}}$ \\ le nombre} si not(\f)
-%! affiche {$|z|\val{\num[precision=6]{\r}}$ \\ son module} si not(\f)
-%! affiche {$|z|=\sqrt{\num{\Mx}^2+\num{\My}^2}=\sqrt{\num{\s}}\val{\num[precision=6]{\r}}$} si \f
-% guide M : Déplacez $M$.
-% guide R : $|z|=OM$, l’hypoténuse
-% guide X : $x$, le côté horizontal
-% guide Y : $y$, le côté vertical
-% guide H : Un triangle rectangle : pensez à Pythagore.
-\foreach \i in {0,1,...,5} \draw[lightgray] (\i,-0.95) -- (\i,5.05);
-\foreach \i in {0,1,...,5} \draw[lightgray] (-0.85,\i) -- (5.15,\i);
-\draw[->,darkgray] (-0.85,0) -- (5,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-0.95) -- (0,4.9) node[below right,font=\small] {$\mathrm{Im}$};
+%! affiche {$|z|\val{\num[precision=6]{\d}}$ \\ son module} si not(\f)
+%! affiche {$|z|=\sqrt{\num{\Mx}^2+\num{\My}^2}=\sqrt{\num{\s}}\val{\num[precision=6]{\d}}$} si \f
+\draw[->,darkgray] (-0.9,0) -- (5.6,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-0.9) -- (0,4.8) node[below right,font=\small] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
-
-\coordinate (O) at (0,0);
-\coordinate (H) at (\Mx,0);
-\coordinate (X) at ({\Mx/2},0);
-\coordinate (Y) at (\Mx,{\My/2});
-\coordinate (R) at ({\Mx/2},{\My/2});
-\fill[blue!8] (O) -- (H) -- (M) -- cycle;
-\draw ({\Mx-.28},0) -- ({\Mx-.28},.28) -- (\Mx,.28);
-\draw[very thick] (O) -- (H) -- (M);
-\draw[->,blue,very thick] (O) -- (M);
-\node[below] at (X) {$x$};
-\node[right] at (Y) {$y$};
+\pgfmathsetmacro{\g}{(\Mx>0 && \My>0) ? \u : 0}
+\fill[blue,opacity={.07*\g}] (0,0) -- (\Mx,0) -- (M) -- cycle;
+\draw[darkgray,opacity=\g] ({\Mx-.26},0) -- ({\Mx-.26},.26) -- (\Mx,.26);
+\draw[violet,very thick,opacity=\u] (0,0) -- (\Mx,0) -- (M);
+\draw[->,blue,very thick] (0,0) -- (M);
+\ifdim\Mx pt>0pt \node[violet,below,opacity=\u] at ({\Mx/2},0) {$\num{\Mx}$};\fi
+\ifdim\My pt>0pt \node[violet,right,opacity=\u] at (\Mx,{\My/2}) {$\num{\My}$};\fi
 \pgfmathsetmacro{\w}{atan2(\My,\Mx)}
-\node[blue] at ({\Mx/2-.6*sin(\w)},{\My/2+.4*cos(\w)}) {$|z|=OM$};
-\node[above] at (M) {$M(z)$};
+\ifdim\d pt>1.5pt \node[green,opacity=\r] at ({\Mx/2-.62*sin(\w)},{\My/2+.42*cos(\w)}) {$|z|\val{\num[precision=6]{\d}}$};\fi
+\node[above] at (M) {$M$};

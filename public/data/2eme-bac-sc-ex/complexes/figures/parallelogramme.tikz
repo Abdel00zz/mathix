@@ -1,32 +1,23 @@
-% OABC parallélogramme : z_C = z_B − z_A
-%! vue -1.5:5.5 -1.25:5.75
-%! point A = (3,1) dans 0.8:3.4 -0.6:1.8 pas 0.1
-%! point B = (4,4) dans 2.4:4.5 2.4:5 pas 0.1
+% OABC parallélogramme : le vecteur AB glissé en O arrive en C, donc z_C = z_B − z_A
+%! vue -1.6:5.2 -1:4.9
+%! point A = (3,1) dans 1.5:3.5 -0.5:1.5 pas 0.5
+%! point B = (4,4) dans 2:4.5 2.5:4.5 pas 0.5
+% etape {On connaît $O$, $A$ et $B{.}$ Où placer $C$ ?} : A=(3,1), B=(4,4), s=0, w=0, r=0
+% etape {Dans $OABC$, les vecteurs $\overrightarrow{OC}$ et $\overrightarrow{AB}$ sont égaux : on fait glisser $\overrightarrow{AB}$ jusqu’en $O{.}$} : s=1, w=1
+% etape {La flèche s’arrête en $C{.}$ On lit $z_C=z_B-z_A{.}$} : r=1
+%! mission {Déplacez $A$ ou $B$ pour que $C$ soit sur l’axe des imaginaires.} : \r>0.9 && \p==0
 %! calcule p = \Bx-\Ax
 %! calcule q = \By-\Ay
-%! affiche {$z_C=z_B-z_A=\cxp{\num{\Bx}}{\num{\By}}-\cxp{\num{\Ax}}{\num{\Ay}}=\cx{\num{\p}}{\num{\q}}$}
-% guide A : Déplacez $A$.
-% guide B : Déplacez $B$.
-% guide C : $C$, le quatrième sommet
-% guide I J : $\overrightarrow{OA}=\overrightarrow{CB}$
-% guide K L : $\overrightarrow{OC}=\overrightarrow{AB}$
-\foreach \i in {-1,0,...,5} \draw[lightgray] (\i,-1.25) -- (\i,5.75);
-\foreach \i in {-1,0,...,5} \draw[lightgray] (-1.5,\i) -- (5.5,\i);
-\draw[->,darkgray] (-1.5,0) -- (5.325,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-1.25) -- (0,5.575) node[below right,font=\small] {$\mathrm{Im}$};
+%! affiche {$z_C=\cxp{\num{\Bx}}{\num{\By}}-\cxp{\num{\Ax}}{\num{\Ay}}=\cx{\num{\p}}{\num{\q}}$}
+\draw[->,darkgray] (-1.6,0) -- (5.1,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-1) -- (0,4.8) node[below right,font=\small] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
-
-\coordinate (O) at (0,0);
 \coordinate (C) at (\p,\q);
-\coordinate (I) at ($(O)!.5!(A)$);
-\coordinate (J) at ($(C)!.5!(B)$);
-\coordinate (K) at ($(O)!.5!(C)$);
-\coordinate (L) at ($(A)!.5!(B)$);
-\fill[blue!8] (O) -- (A) -- (B) -- (C) -- cycle;
-\draw[thick] (A) -- (B) (O) -- (C);
-\draw[->,blue,very thick] (O) -- (A);
-\draw[->,blue,very thick] (C) -- (B);
-\fill (C) circle (2.2pt);
-\node[below right] at (A) {$A(z_A)$};
-\node[above=4pt] at (B) {$B(z_B)$};
-\node[above=4pt] at (C) {$C(z_C)$};
+\fill[blue,opacity={.07*\r}] (0,0) -- (A) -- (B) -- (C) -- cycle;
+\draw[thick,opacity=\r] (C) -- (B);
+\draw[thick] (0,0) -- (A);
+\draw[->,blue,very thick] (A) -- (B);
+\draw[->,green,very thick,opacity=\w] ({\Ax*(1-\s)},{\Ay*(1-\s)}) -- ({\Bx-\Ax*\s},{\By-\Ay*\s});
+\node[below right] at (A) {$A$};
+\node[above=4pt] at (B) {$B$};
+\node[green,above left,opacity=\r] at (C) {$C$};

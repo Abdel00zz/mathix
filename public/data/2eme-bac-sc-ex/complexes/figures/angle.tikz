@@ -1,5 +1,9 @@
 % angle orienté (AB, CD) : argument de (z_D − z_C)/(z_B − z_A) ; A et C sont fixes
-%! vue 0:5.4 0:5.4
+%! vue 0:5.4 0:5.2
+% etape {Deux vecteurs, dessinés à deux endroits différents.} : w=0, m=0, z=0
+% etape {On fait glisser $\overrightarrow{CD}$ pour qu’il parte aussi de $A{.}$} : m=1, w=1
+% etape {$\theta$ va de $\overrightarrow{AB}$ vers $\overrightarrow{CD}{.}$ C’est l’argument du quotient.} : z=1
+%! mission {Déplacez $D$ pour que $\overrightarrow{AB}$ et $\overrightarrow{CD}$ soient perpendiculaires.} : \z>0.9 && \o && abs(\k)==90
 %! point B = (3.7,3.4) dans 1.7:5 1.2:4.9
 %! point D = (4.7,2.6) dans 2:5 1.5:4.7
 %! calcule p = \Bx-0.7
@@ -27,23 +31,15 @@
 %! affiche {$\theta\approx\num[precision=0]{\h}^\circ$ \\ son argument} si not(\o)
 %! affiche {$\text{imaginaire pur}$ \\ les droites sont perpendiculaires} si \o && abs(\k)==90
 %! affiche {$\text{réel}$ \\ les droites sont parallèles} si \o && abs(\k)!=90
-% guide B : Déplacez $B$.
-% guide D : Déplacez $D$ jusqu’à l’angle droit.
-% guide T : $\theta$, de $\overrightarrow{AB}$ vers $\overrightarrow{CD}$
-% guide W : $\overrightarrow{CD}$, reporté en $A$
-\foreach \i in {0,1,...,5} \draw[lightgray] (\i,0) -- (\i,5.4);
-\foreach \i in {0,1,...,5} \draw[lightgray] (0,\i) -- (5.4,\i);
-
 \coordinate (A) at (.7,2.4);
 \coordinate (C) at (3.7,.6);
-\coordinate (W) at ({.7+\r},{2.4+\s});
 \coordinate (T) at ({.7+1.1*cos(\a+\h/2)},{2.4+1.1*sin(\a+\h/2)});
-\pgfmathsetmacro{\w}{abs(\h)}
-\draw[->,gray,dashed] (A) -- (W);
+\pgfmathsetmacro{\j}{abs(\h)}
+\draw[->,green,very thick,opacity=\w] ({3.7-3*\m},{.6+1.8*\m}) -- ({3.7-3*\m+\r},{.6+1.8*\m+\s});
 \draw[->,blue,very thick] (A) -- (B);
 \draw[->,very thick] (C) -- (D);
-\ifdim\w pt>2pt \draw[red,thick] ({.7+.8*cos(\a)},{2.4+.8*sin(\a)}) arc (\a:{\a+\h}:.8);\fi
-\ifdim\w pt>14pt \node[red] at (T) {$\theta$};\fi
+\ifdim\j pt>2pt \draw[->,violet,thick,opacity=\z] ({.7+.8*cos(\a)},{2.4+.8*sin(\a)}) arc (\a:{\a+\h}:.8);\fi
+\ifdim\j pt>14pt \node[violet,opacity=\z] at (T) {$\theta$};\fi
 \fill (A) circle (2.2pt) node[left=4pt] {$A$} (C) circle (2.2pt) node[below=4pt] {$C$};
 \node[below right] at (B) {$B$};
 \node[above=4pt] at (D) {$D$};

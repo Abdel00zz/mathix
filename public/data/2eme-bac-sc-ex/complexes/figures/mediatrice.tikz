@@ -1,31 +1,20 @@
-% médiatrice de [AB] : |z − a| = |z − b| ; M se cale sur la droite quand il en est proche
-%! vue -0.9:4.1 -1.6:3.4
-%! point M = (1.1635,2.1462) dans -0.3:3.3 0.9:3
-%! calcule d = (\Mx-1.6)*0.970143+(\My-0.4)*0.242536
-%! calcule o = abs(\d)<1e-3
-%! calcule g = abs(\d)<0.13
-%! calcule p = \Mx-\d*0.970143
-%! calcule q = \My-\d*0.242536
-% aimant M : \p \q si \g
-%! affiche {$|z-a|=|z-b|$ \\ $M$ est sur la médiatrice} si \o
-%! affiche {$|z-a|\lt|z-b|$ \\ $M$ est plus près de $A$} si not(\o) && \d<0
-%! affiche {$|z-a|>|z-b|$ \\ $M$ est plus près de $B$} si not(\o) && \d>0
-% guide M : Éloignez $M$ de la droite.
-% guide J : La distance $AM=|z-a|$
-% guide K : La distance $BM=|z-b|$
-% guide I : La médiatrice de $[AB]$
+% |z − a| = |z − b| : les points à égale distance de A et de B
+%! vue -0.8:3.9 -1.7:2.8
+% etape {$|z-a|=|z-b|$ : le point $M$ est aussi loin de $A$ que de $B{.}$} : w=0
+% etape {On déplace $M$ en gardant toujours $AM=BM{.}$} : w=1
+%! calcule u = 1.9-3.6*\w
+%! calcule p = 1.6-.24254*\u
+%! calcule q = .4+.97014*\u
 \coordinate (A) at (0,0);
 \coordinate (B) at (3.2,.8);
-\coordinate (I) at ($(A)!.5!(B)$);
-\coordinate (Z) at (.775,3.7);
-\coordinate (J) at ($(A)!.5!(M)$);
-\coordinate (K) at ($(B)!.5!(M)$);
-\draw[blue,thick] (1.988,-1.152) -- (.775,3.7);
-\draw[very thick] (A) -- (B);
-\pic[draw=gray,angle radius=3mm] {right angle=B--I--Z};
-\draw[very thick] (A) -- (M) -- (B);
-\ifnum\o=1
-  \draw[thick] ($(J)!.1cm!90:(M)$) -- ($(J)!.1cm!-90:(M)$) ($(K)!.1cm!90:(M)$) -- ($(K)!.1cm!-90:(M)$);
-\fi
-\fill (A) circle (2.2pt) node[below=4pt] {$A(a)$} (B) circle (2.2pt) node[below=4pt] {$B(b)$};
-\ifdim\d pt<-0.02pt \node[left=3pt] at (M) {$M(z)$};\else \node[right=3pt] at (M) {$M(z)$};\fi
+\coordinate (I) at (1.6,.4);
+\coordinate (M) at (\p,\q);
+\coordinate (H) at ({1.6-.24254*1.9},{.4+.97014*1.9});
+\draw[gray!55,dashed] (1.0665,2.5343) -- (2.061,-1.4437);
+\draw[thick,gray] (A) -- (B);
+\draw[green,very thick] (H) -- (M);
+\ifdim\w pt>0.95pt \pic[draw=green,angle radius=3mm] {right angle=B--I--H};\fi
+\draw[blue,very thick] (A) -- (M) -- (B);
+\fill (A) circle (1.7pt) node[left=3pt] {$A(a)$} (B) circle (1.7pt) node[right=3pt] {$B(b)$};
+\fill[blue] (M) circle (2pt);
+\node[right=5pt] at (M) {$M$};

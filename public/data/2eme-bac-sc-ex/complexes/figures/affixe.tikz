@@ -1,30 +1,26 @@
-% affixe du vecteur AB : z_B − z_A, le même vecteur dessiné depuis O
-%! vue -0.75:5.25 -0.75:5.25
-%! point A = (1,2.5) dans 0:2 0:2.6 pas 0.1
-%! point B = (3.5,4.1) dans 2.3:4.4 2.7:4.7 pas 0.1
+% affixe du vecteur AB : l'arrivée moins le départ, puis le même vecteur dessiné depuis O
+%! vue -0.8:5.3 -1.5:4.2
+%! point A = (1,1) dans 0:2 0:2 pas 0.5
+%! point B = (4,3) dans 2.5:4.5 0:3.5 pas 0.5
 % trou f : z_B-z_A
+% etape {On va de $A(1+i)$ à $B(4+3i){.}$} : A=(1,1), B=(4,3), u=0, s=0, w=0
+% etape {On avance de $3$, puis on monte de $2{.}$ L’affixe de $\overrightarrow{AB}$ est donc $3+2i{.}$} : u=1
+% etape {Le même vecteur, dessiné depuis $O$, arrive au point $3+2i{.}$} : s=1, w=1
+%! mission {Déplacez $B$ pour que $\overrightarrow{AB}$ ait pour affixe $2-i{.}$} : \w>0.9 && \p==2 && \q==-1
 %! calcule p = \Bx-\Ax
 %! calcule q = \By-\Ay
 %! affiche {$z_A=\cx{\num{\Ax}}{\num{\Ay}}$ \\ départ} si not(\f)
 %! affiche {$z_B=\cx{\num{\Bx}}{\num{\By}}$ \\ arrivée} si not(\f)
-%! affiche {$\overrightarrow{AB}:\ \cx{\num{\p}}{\num{\q}}$ \\ le vecteur} si not(\f)
+%! affiche {$\cx{\num{\p}}{\num{\q}}$ \\ affixe du vecteur} si not(\f)
 %! affiche {$z_B-z_A=\cxp{\num{\Bx}}{\num{\By}}-\cxp{\num{\Ax}}{\num{\Ay}}=\cx{\num{\p}}{\num{\q}}$} si \f
-% guide A : Déplacez $A$.
-% guide B : Déplacez $B$.
-% guide I : Le vecteur $\overrightarrow{AB}$
-% guide J W : Le même vecteur, dessiné depuis $O$
-\foreach \i in {0,1,...,5} \draw[lightgray] (\i,-0.75) -- (\i,5.25);
-\foreach \i in {0,1,...,5} \draw[lightgray] (-0.75,\i) -- (5.25,\i);
-\draw[->,darkgray] (-0.75,0) -- (5.1,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-0.75) -- (0,5.1) node[below right,font=\small] {$\mathrm{Im}$};
+\draw[->,darkgray] (-0.8,0) -- (5.2,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-1.5) -- (0,4.1) node[below right,font=\small] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
-
-\coordinate (W) at (\p,\q);
-\coordinate (I) at ($(A)!.5!(B)$);
-\coordinate (J) at ({\p/2},{\q/2});
-\draw[gray,dashed] (0,0) -- (A) (0,0) -- (B);
-\draw[->,very thick] (0,0) -- (W);
+\draw[violet,dashed,opacity=\u] (A) -- (\Bx,\Ay) -- (B);
+\node[violet,below,opacity=\u] at ({(\Ax+\Bx)/2},\Ay) {$\num{\p}$};
+\ifdim\q pt=0pt \else \node[violet,right,opacity=\u] at (\Bx,{(\Ay+\By)/2}) {$\num{\q}$};\fi
 \draw[->,blue,very thick] (A) -- (B);
-\node[left=5pt] at (A) {$A(z_A)$};
-\node[above=4pt] at (B) {$B(z_B)$};
-\ifnum\f=1 \node[below right] at (W) {$z_B-z_A$};\fi
+\draw[->,green,very thick,opacity=\w] ({\Ax*(1-\s)},{\Ay*(1-\s)}) -- ({\Bx-\Ax*\s},{\By-\Ay*\s});
+\node[left=4pt] at (A) {$A$};
+\node[above=4pt] at (B) {$B$};
+\node[green,below right,opacity=\w] at ({\Bx-\Ax*\s},{\By-\Ay*\s}) {$\cx{\num{\p}}{\num{\q}}$};

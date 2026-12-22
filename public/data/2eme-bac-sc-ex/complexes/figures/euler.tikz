@@ -1,33 +1,26 @@
-% formule d’Euler : e^{iθ} + e^{−iθ} = 2 cos θ
-%! vue -2.4:2.4 -2.4:2.4
-%! point M = (0.866,0.5) sur cercle (0,0) 1 angles 24
-%! calcule a = round(atan2(\My,\Mx))
-%! calcule w = 2*\Mx
-%! calcule b = abs(\a)
-%! affiche {$\theta=\radian{\num{\a}}$ \\ l’angle}
-%! affiche {$2\cos\theta=\sqrt3$ \\ $e^{i\theta}+e^{-i\theta}$, la somme} si \b==30
-%! affiche {$2\cos\theta=\sqrt2$ \\ $e^{i\theta}+e^{-i\theta}$, la somme} si \b==45
-%! affiche {$2\cos\theta=-\sqrt2$ \\ $e^{i\theta}+e^{-i\theta}$, la somme} si \b==135
-%! affiche {$2\cos\theta=-\sqrt3$ \\ $e^{i\theta}+e^{-i\theta}$, la somme} si \b==150
-%! affiche {$2\cos\theta\val{\num[precision=6]{\w}}$ \\ $e^{i\theta}+e^{-i\theta}$, la somme} si \b!=30 && \b!=45 && \b!=135 && \b!=150
-% guide M : Faites tourner $e^{i\theta}{.}$
-% guide N : $e^{-i\theta}$, le conjugué
-% guide S : La somme des deux : un réel
-\foreach \i in {-2,-1.5,...,2} \draw[lightgray] (\i,-2.4) -- (\i,2.4);
-\foreach \i in {-2,-1.5,...,2} \draw[lightgray] (-2.4,\i) -- (2.4,\i);
-\draw[->,darkgray] (-2.4,0) -- (2.28,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-2.4) -- (0,2.28) node[below right,font=\small] {$\mathrm{Im}$};
-
+% formule d'Euler : un nombre et son conjugué s'ajoutent en un réel
+%! vue -0.7:2.5 -1.3:1.3
+% etape {$e^{i\theta}$ a pour coordonnées $\cos\theta$ et $\sin\theta{.}$} : s=0, w=0, m=0, r=0
+% etape {$e^{-i\theta}$ est son reflet : même $\cos\theta$, mais $-\sin\theta{.}$} : s=1, w=1
+% etape {On les ajoute bout à bout : on arrive sur l’axe des réels, à $2\cos\theta{.}$ Donc $\cos\theta$ est la moitié de la somme.} : m=1, r=1
+%! calcule c = cos(38)
+%! calcule n = sin(38)
+%! calcule y = \n*(1-2*\s)
+\draw[->,darkgray] (-0.7,0) -- (2.4,0) node[below left,font=\small] {$\mathrm{Re}$};
+\draw[->,darkgray] (0,-1.3) -- (0,1.25) node[below right,font=\small] {$\mathrm{Im}$};
+\draw[gray!55] (-70:1) arc (-70:125:1);
 \coordinate (O) at (0,0);
-\coordinate (N) at (\Mx,-\My);
-\coordinate (S) at (\w,0);
-\fill[blue!7] (O) -- (M) -- (S) -- (N) -- cycle;
-\draw[gray!55] (O) circle (1);
-\draw[blue,dashed] (M) -- (S) -- (N);
+\coordinate (M) at (\c,\n);
+\coordinate (N) at (\c,\y);
+\coordinate (S) at ({2*\c},0);
+\fill[green,opacity={.08*\r}] (O) -- (M) -- (S) -- (N) -- cycle;
+\draw[gray,dashed] (\c,0) -- (M);
+\draw[gray,dashed,opacity=\w] (\c,0) -- (N);
+\draw[->,violet,thick,opacity=\m] ({\c*(1-\m)+\c*\m},{\n*\m}) -- ({\c+\c*\m},{\n*\m+\y});
 \draw[->,blue,very thick] (O) -- (M);
-\draw[->,blue,very thick] (O) -- (N);
-\ifdim\w pt>0.2pt \draw[->,very thick] (O) -- (S);\node[below=3pt] at ({max(-1.6,min(1.6,\w))},0) {$2\cos\theta$};\fi
-\ifdim\w pt<-0.2pt \draw[->,very thick] (O) -- (S);\node[below=3pt] at ({max(-1.6,min(1.6,\w))},0) {$2\cos\theta$};\fi
-\pgfmathsetmacro{\f}{(\My<0 ? -1 : 1)*(\b<12 || \b>168 ? 90 : (\b>78 && \b<102 ? 35 : \b))}
-\node[blue] at ({\Mx+.34*cos(\f)},{\My+.26*sin(\f)}) {$e^{i\theta}$};
-\node[blue] at ({\Mx+.38*cos(\f)},{-\My-.26*sin(\f)}) {$e^{-i\theta}$};
+\draw[->,violet,very thick,opacity=\w] (O) -- (N);
+\draw[->,green,very thick,opacity=\r] (O) -- (S);
+\node[blue,above] at (M) {$e^{i\theta}$};
+\node[violet,opacity=\w] at (\c,{\y-.17*(\s>.5 ? 1 : -1)}) {$e^{-i\theta}$};
+\node[font=\small,opacity={1-\r}] at ({\c+.02},-.13) {$\cos\theta$};
+\node[green,above right,opacity=\r] at (S) {$2\cos\theta$};
