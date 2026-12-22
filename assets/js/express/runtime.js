@@ -111,6 +111,8 @@ function poser(el, cible, barre) {
   el.style.top = '';
   el.style.left = '';
   el.hidden = false;
+  // Couche supérieure du navigateur : aucun panneau (Studio, zoom) ne peut couper ni déplacer la bulle.
+  if (el.showPopover && !el.matches(':popover-open')) el.showPopover();
   const barH = barre ? Math.ceil(barre.getBoundingClientRect().height) : 60;
   const vv = window.visualViewport;
   const vw = vv ? vv.width : innerWidth;
@@ -129,6 +131,12 @@ function poser(el, cible, barre) {
     el.style.left = `${pos.left}px`;
     el.style.top = `${pos.top}px`;
   }
+}
+
+function cacher(el) {
+  if (el.hidePopover && el.matches(':popover-open')) el.hidePopover();
+  el.hidden = true;
+  el.classList.remove('xp-sheet');
 }
 
 const ICON = {
@@ -424,8 +432,7 @@ function monter(root) {
   function fermer(restoreFocus = false) {
     if (picker.hidden && !P.actif) return;
     const prev = P.actif;
-    picker.hidden = true;
-    picker.classList.remove('xp-sheet');
+    cacher(picker);
     if (prev) {
       prev.setAttribute('aria-expanded', 'false');
       if (!prev.hidden && prev.dataset.state === 'open') prev.dataset.state = 'idle';
@@ -440,8 +447,7 @@ function monter(root) {
   function fermerBulle(restoreFocus = false) {
     if (bulle.hidden) return;
     const trig = P.bulleTrigger;
-    bulle.hidden = true;
-    bulle.classList.remove('xp-sheet');
+    cacher(bulle);
     P.bulleTrigger = null;
     if (restoreFocus && trig?.isConnected) trig.focus({ preventScroll: true });
   }
@@ -897,6 +903,7 @@ function monter(root) {
   const LARGEUR_PAPIER = { n1: 270, n2: 250, n3: 208 };
   let titreEcran = null;
   function miseEnPage() {
+    for (const b of P.figs) b._fig?.papier(true);
     const titre = plainMathTitle(D.title || 'Révision');
     if (titreEcran === null) { titreEcran = document.title; document.title = titre; }
     if (!document.getElementById('xp-page')) {
@@ -918,6 +925,7 @@ function monter(root) {
     }
   }
   function finImpression() {
+    for (const b of P.figs) b._fig?.papier(false);
     root.classList.remove('xp-papier', 'xp-planches');
     document.getElementById('xp-page')?.remove();
     if (titreEcran !== null) { document.title = titreEcran; titreEcran = null; }

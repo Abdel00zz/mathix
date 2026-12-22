@@ -91,3 +91,11 @@ test('atelier : ce qui est écrit dans la fiche', () => {
   assert.deepEqual(aEnregistrer(s, 'B', ''), { kind: 'tikz', ref: 'affixe', code: 'B', alt: '' });
   assert.deepEqual(aEnregistrer({ type: 'modele', id: 'repere', code: 'A' }, 'A', ''), { kind: 'tikz', ref: null, code: 'A', alt: '' });
 });
+
+test('étapes d’une figure : valeurs cumulées, points à part', async () => {
+  const { commentaires, valeursEtape } = await import('../assets/js/express/tikz-kit.js');
+  const { etape } = commentaires('% etape {Voici $M$.} : u=0, M=(2,-1)\n% etape {On tourne.} : a=90, u=1');
+  assert.deepEqual(etape.map((e) => e.t), ['Voici $M$.', 'On tourne.']);
+  assert.deepEqual(etape[1].v, { u: 1, M: [2, -1], a: 90 });
+  assert.deepEqual(valeursEtape(etape[1]), { u: 1, a: 90 });
+});

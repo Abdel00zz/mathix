@@ -450,7 +450,16 @@ fn mk_avec(s: &str, c: &Ctx, pre: &str) -> String {
                     if pre.is_empty() {
                         let ponct = &s[i..i + s[i..].bytes().take_while(|b| matches!(b, b'.' | b',' | b')')).count()];
                         i += ponct.len();
-                        out.push_str(&math_en_ligne(tex, c, ponct));
+                        // « : ; ? ! » : l'espace fine ne suffit pas à les retenir en fin de ligne (Safari).
+                        let suite = s[i..].trim_start_matches([' ', '~', '\u{a0}', '\u{202f}']);
+                        let ponct = match suite.chars().next() {
+                            Some(p @ (':' | ';' | '?' | '!' | '»')) => {
+                                i = s.len() - suite.len() + p.len_utf8();
+                                format!("{ponct}\u{202f}{p}")
+                            }
+                            _ => ponct.to_string(),
+                        };
+                        out.push_str(&math_en_ligne(tex, c, &ponct));
                     } else {
                         out.push_str(&formule_coupable(tex, c));
                     }
@@ -536,21 +545,12 @@ fn text_of<'a>(v: &'a Value, key: &str) -> &'a str {
 /// (formules et figures numérotées à la suite, d'une section à l'autre).
 struct Figs<'a> {
     page: &'a ExpressPage<'a>,
-    formules: Cell<usize>,
     figures: Cell<usize>,
-    /// Vrai dans le cours, faux dans une application : seules les formules du cours sont numérotées.
-    cours: Cell<bool>,
 }
 
 impl<'a> Figs<'a> {
     fn new(page: &'a ExpressPage<'a>) -> Self {
-        Figs { page, formules: Cell::new(0), figures: Cell::new(0), cours: Cell::new(true) }
-    }
-    fn formule(&self) -> Option<usize> {
-        self.cours.get().then(|| {
-            self.formules.set(self.formules.get() + 1);
-            self.formules.get()
-        })
+        Figs { page, figures: Cell::new(0) }
     }
     /// Légende numérotée : « Figure 3 : … ».
     fn legende(&self, tag: &str, texte: &str) -> String {
@@ -663,49 +663,134 @@ fn figure_html(v: &Value, f: &Figs) -> String {
     format!(r#"<figure class="{cls}"><div class="rang">{boxes}</div>{caption}</figure>"#)
 }
 
+/* ── Genres : le badge et la couleur d'un bloc ──────────────────────────── */
+
+/// Mots qui annoncent la nature d'un passage, et la famille de couleur de leur badge :
+/// `def` (ce qui est vrai), `met` (comment faire), `ex` (un cas), `ret` (à garder), `att` (piège).
+const GENRES: [(&str, &str); 27] = [
+    ("definitions", "def"), ("definition", "def"), ("proprietes", "def"), ("propriete", "def"),
+    ("theoreme", "def"), ("proposition", "def"), ("corollaire", "def"), ("regle", "def"), ("consequence", "def"),
+    ("la methode pas a pas", "met"), ("methode", "met"), ("principe", "met"), ("astuce", "met"), ("cela permet de", "met"),
+    ("exemples", "ex"), ("exemple", "ex"), ("a retenir", "ret"), ("remarques", "ret"), ("remarque", "ret"), ("intuition", "ret"),
+    ("cas particuliers", "ret"), ("cas particulier", "ret"), ("attention", "att"), ("piege", "att"), ("erreur frequente", "att"),
+    ("demonstration", "neu"), ("preuve", "neu"),
+];
+
+fn sans_accent(ch: char) -> char {
+    match ch.to_lowercase().next().unwrap_or(ch) {
+        'à' | 'â' => 'a',
+        'é' | 'è' | 'ê' => 'e',
+        'î' => 'i',
+        'ô' => 'o',
+        '\u{a0}' | '\u{202f}' => ' ',
+        c => c,
+    }
+}
+
+/// Titre qui commence par un genre : sa famille, le mot tel qu'il est écrit, puis le reste.
+/// « Méthode : résoudre… » en a un ; « Méthode du pivot » n'en a pas, c'est un vrai titre.
+fn genre(titre: &str) -> Option<(&'static str, &str, &str)> {
+    let t = titre.trim();
+    GENRES.iter().find_map(|(mot, famille)| {
+        let n = mot.chars().count();
+        if !t.chars().map(sans_accent).take(n).eq(mot.chars()) {
+            return None;
+        }
+        let fin = t.char_indices().nth(n).map_or(t.len(), |(i, _)| i);
+        let suite = t[fin..].trim_start_matches([' ', '\u{a0}', '\u{202f}']);
+        let reste = suite.trim_start_matches([':', '.']);
+        (suite.is_empty() || reste.len() < suite.len()).then(|| (*famille, &t[..fin], reste.trim()))
+    })
+}
+
+/// La phrase qui suit un badge prend sa majuscule.
+fn majuscule(s: &str) -> String {
+    let mut lettres = s.chars();
+    match lettres.next() {
+        Some(a) if a.is_lowercase() => a.to_uppercase().chain(lettres).collect(),
+        _ => s.to_string(),
+    }
+}
+
+/// En-tête d'un bloc et classe de sa section : un genre devient un badge, tout autre titre reste un titre.
+fn entete(titre: &str, ar: &str, c: &Ctx, autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
+    if titre.trim().is_empty() && ar.trim().is_empty() {
+        return (String::new(), String::new());
+    }
+    let badge = ar_badge(ar, "p", c);
+    match genre(titre) {
+        Some((famille, mot, "")) => (
+            format!(" note {famille}"),
+            format!(r#"<header class="titre"><h3 class="et {famille}">{}</h3>{badge}</header>"#, esc(&majuscule(mot))),
+        ),
+        Some((famille, mot, reste)) => (
+            String::new(),
+            format!(r#"<header class="titre"><h3><span class="et {famille}">{}</span> {}</h3>{badge}</header>"#, esc(&majuscule(mot)), mk(&majuscule(reste), c)),
+        ),
+        None => {
+            let (question, h3) = autre(titre);
+            let cls = if question { "titre est-qst" } else { "titre" };
+            (String::new(), format!(r#"<header class="{cls}"><h3>{h3}</h3>{badge}</header>"#))
+        }
+    }
+}
+
 /* ── Éléments ───────────────────────────────────────────────────────────── */
 
-/// Formule centrée, son nom au-dessus et son numéro à droite, comme dans un livre.
-/// `"encadre": true` entoure les formules essentielles de la leçon.
-fn formule_html(v: &Value, c: &Ctx, f: &Figs) -> String {
+/// Formule centrée et son nom, sans numéro. Une formule nommée est une ligne de fiche : sur grand
+/// écran, nom à gauche, formule au centre ; si le nom ou la formule est trop long (classe
+/// `enligne` absente) ou sur téléphone, le nom passe au-dessus.
+/// `"encadre": true` met en valeur les formules essentielles de la leçon.
+fn formule_html(v: &Value, c: &Ctx) -> String {
+    /// Largeurs, en em, du nom (deux lignes au plus) et de la formule qui tiennent côte à côte.
+    const NOM: f32 = 18.0;
+    const NOM_GRAS: f32 = 14.5;
+    const COTE: f32 = 18.0;
     let (label, text) = (text_of(v, "label"), text_of(v, "text"));
-    let mut out = String::from(r#"<div class="formule">"#);
-    let l = label.trim().trim_end_matches(':').trim_end();
-    if !l.is_empty() {
-        // Le nom ouvre une ligne : majuscule, sauf s'il commence par une formule ou une macro.
-        let mut lettres = l.chars();
-        let l = &match lettres.next() {
-            Some(a) if a.is_lowercase() => a.to_uppercase().chain(lettres).collect::<String>(),
-            _ => l.to_string(),
-        };
-        let _ = write!(out, "<p class=\"nom-f\">{}\u{202f}:</p>", mk(l, c));
-    }
+    let nom = label.trim().trim_end_matches(':').trim_end();
     // `$\boxed{…}$` : le cadre de la fiche, qui sait passer à la ligne, remplace celui de LaTeX.
     let dedans = formule_seule(text).and_then(sans_cadre).map(|t| format!("${t}$"));
     let encadre = v["encadre"].as_bool() == Some(true) || dedans.is_some();
     let text = dedans.as_deref().unwrap_or(text);
     let (tout, morceau) = largeurs(text, c);
-    let marge = if encadre { 1.9 } else { 0.2 };
+    // Seule, une formule encadrée porte son propre cadre ; nommée, c'est toute la ligne qui l'entoure.
+    let marge = if encadre && nom.is_empty() { 1.9 } else { 0.2 };
+    let mut out = String::from(r#"<div class="formule"#);
+    if !nom.is_empty() {
+        out.push_str(" nommee");
+        if largeur_note(nom) <= if encadre { NOM_GRAS } else { NOM } && tout <= COTE {
+            out.push_str(" enligne");
+        }
+    }
+    out.push_str(if encadre { " cle\">" } else { "\">" });
+    if let Some((famille, mot, "")) = genre(nom) {
+        let _ = write!(out, r#"<p class="nom-f"><span class="et {famille}">{}</span></p>"#, esc(&majuscule(mot)));
+    } else if !nom.is_empty() {
+        let _ = write!(out, r#"<p class="nom-f">{}</p>"#, mk(&majuscule(nom), c));
+    }
     let _ = write!(
         out,
-        r#"<div class="eq{}" style="--w:{:.1};--m:{:.1}"><div><span>{}</span></div>"#,
-        if encadre { " encadre" } else { "" },
+        r#"<div class="eq" style="--w:{:.1};--m:{:.1}"><div><span>{}</span></div></div>"#,
         tout + marge,
         morceau + marge,
         mk_display(text, c)
     );
-    if let Some(n) = f.formule() {
-        let _ = write!(out, r#"<span class="no">({n})</span>"#);
-    }
-    out.push_str("</div></div>");
+    out.push_str("</div>");
     out
+}
+
+/// Suite de formules : les nommées forment des lignes réglées, dans un même groupe.
+fn lignes_html(items: &[Value], c: &Ctx) -> String {
+    let corps: String = items.iter().map(|x| formule_html(x, c)).collect();
+    if items.iter().any(|x| !text_of(x, "label").trim().is_empty()) { format!(r#"<div class="lignes">{corps}</div>"#) } else { corps }
 }
 
 fn calc_cell(cell: &Value, c: &Ctx) -> String {
     math_html(cell.as_str().unwrap_or(""), c, "\\displaystyle ")
 }
 
-/// Colonnes d'un calcul, en em : préfixe, membre de gauche, relation, membre de droite, note,
+/// Colonnes d'un calcul, en em : préfixe, membre de gauche, relation, membre de droite, note
+/// (avec sa flèche),
 /// et la plus large de ses lignes centrées.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Cols {
@@ -751,7 +836,7 @@ fn mesure_calc(v: &Value, c: &Ctx) -> Cols {
             g: w(1).unwrap_or(0.0),
             r: w(2).map_or(0.0, |x| x + 0.6),
             d: w(3).unwrap_or(0.0),
-            n: row[4].as_str().filter(|t| !t.trim().is_empty()).map_or(0.0, |t| largeur_note(t) * 0.88 + 1.1),
+            n: row[4].as_str().filter(|t| !t.trim().is_empty()).map_or(0.0, |t| largeur_note(t) * 0.9 + 2.9),
             u: 0.0,
             s: row[3].as_str().map_or(0.0, |t| morceaux_calc(t, c).iter().map(|m| boite(m, true, c).w + 0.28).fold(0.0, f32::max)),
         });
@@ -914,6 +999,16 @@ fn largeur_resultat(p: &str, c: &Ctx) -> f32 {
 }
 
 fn paragraphe(s: &str, c: &Ctx) -> String {
+    let t = s.trim_start();
+    // « \textbf{Exemple.} Pour… » : le mot devient un badge, la phrase commence après lui.
+    if t.starts_with("\\textbf{")
+        && let Some((gras, fin)) = read_group(t, "\\textbf".len())
+        && let Some((famille, mot, "")) = genre(&gras)
+    {
+        let reste = t[fin..].trim_start_matches([':', '.', ' ', '\u{a0}', '\u{202f}']);
+        let h = mk(&majuscule(reste), c);
+        return format!(r#"<p class="avec-et{}"><b class="et {famille}">{}</b>{}{h}</p>"#, aere(&h), esc(&majuscule(mot)), if h.is_empty() { "" } else { " " });
+    }
     let h = mk(s, c);
     let cls = aere(&h);
     if cls.is_empty() { format!("<p>{h}</p>") } else { format!(r#"<p class="{}">{h}</p>"#, cls.trim()) }
@@ -926,7 +1021,7 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
     let items = || v["items"].as_array().map(Vec::as_slice).unwrap_or_default();
     match v["t"].as_str().unwrap_or("p") {
         "p" => paragraphe(text_of(v, "text"), c),
-        "eq" => formule_html(v, c, f),
+        "eq" => lignes_html(std::slice::from_ref(v), c),
         "ul" | "ol" => {
             let tag = if v["t"] == "ol" { "ol" } else { "ul" };
             let lis: String = items().iter().map(|x| list_item(x, c, f)).collect();
@@ -942,7 +1037,7 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
             out.push_str("</div>");
             out
         }
-        "lignes" => items().iter().map(|x| formule_html(x, c, f)).collect(),
+        "lignes" => lignes_html(items(), c),
         "table" => table_html(v, c),
         "triangle" => {
             // triangle de nombres (Pascal) : une ligne par rangée, cellules centrées
@@ -985,7 +1080,8 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
         "reflexe" => {
             let title = v["title"].as_str().filter(|t| !t.trim().is_empty()).unwrap_or("À retenir");
             let h = mk(text_of(v, "text"), c);
-            format!(r#"<p class="reflexe{}"><b>{}</b>{h}</p>"#, aere(&h), mk(title, c))
+            let famille = genre(title).map_or("ret", |g| g.0);
+            format!(r#"<p class="reflexe avec-et{}"><b class="et {famille}">{}</b> {h}</p>"#, aere(&h), mk(title, c))
         }
         other => format!(r#"<p class="xp-inconnu">Élément « {} » inconnu.</p>"#, esc(other)),
     }
@@ -1028,38 +1124,23 @@ fn qst_h3_inner(raw: &str, c: &Ctx) -> (bool, String) {
 }
 
 fn idee_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
-    let title = text_of(blk, "title");
-    let title_ar = text_of(blk, "titleAr");
-    if title.trim().is_empty() && title_ar.trim().is_empty() {
-        return format!(r#"<section class="idee idee--intro">{}</section>"#, elements(&blk["body"], c, f));
-    }
-    let (is_q, h3_body) = qst_h3_inner(title, c);
-    let cls = if is_q { "titre est-qst" } else { "titre" };
-    format!(
-        r#"<section class="idee"><header class="{cls}"><h3>{h3_body}</h3>{}</header>{}</section>"#,
-        ar_badge(title_ar, "p", c),
-        elements(&blk["body"], c, f)
-    )
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, |t| qst_h3_inner(t, c));
+    let cls = if head.is_empty() { " idee--intro" } else { &cls };
+    format!(r#"<section class="idee{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
 fn cadre_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
-    let title = text_of(blk, "title");
-    let head = if title.is_empty() && text_of(blk, "titleAr").is_empty() {
-        String::new()
-    } else {
-        format!(r#"<header class="titre"><h3>{}</h3>{}</header>"#, mk(title, c), ar_badge(text_of(blk, "titleAr"), "p", c))
-    };
-    format!(r#"<section class="cadre">{head}{}</section>"#, elements(&blk["body"], c, f))
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, |t| (false, mk(t, c)));
+    format!(r#"<section class="cadre{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
 fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
     let title = blk["title"].as_str().filter(|t| !t.trim().is_empty()).map(|t| mk(t.trim().trim_end_matches(':').trim_end(), c)).unwrap_or_else(|| format!("Application {num}"));
-    f.cours.set(false);
-    let mut out = format!(r#"<section class="app" data-app="{num}"><h4>{title}&#8239;:</h4> <div class="enonce"><div>"#);
+    let mut out = format!(r#"<section class="app" data-app="{num}"><h4 class="et app-n">{title}</h4><div class="enonce"><div>"#);
     out.push_str(&elements(&blk["enonce"], c, f));
     let but = text_of(blk, "but");
     if !but.is_empty() {
-        let _ = write!(out, r#"<p class="ar but-ar" lang="ar" dir="rtl"><b>المطلوب</b>&zwnj;{}</p>"#, mk(but, c));
+        let _ = write!(out, r#"<p class="ar but-ar" lang="ar" dir="rtl"><b>المطلوب</b> {}</p>"#, mk(but, c));
     }
     out.push_str("</div></div>");
     if let Some(items) = blk["prelim"]["items"].as_array().filter(|a| !a.is_empty()) {
@@ -1075,7 +1156,6 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
     }
     let steps = blk["etapes"].as_array().map(Vec::as_slice).unwrap_or_default();
     if steps.is_empty() {
-        f.cours.set(true);
         out.push_str("</section>");
         return out;
     }
@@ -1094,15 +1174,20 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
         let neuf = first_of_q && k > 0 && !sansq;
         let label = if first_of_q && q > 0 { format!("<b>{q}.</b>") } else { String::new() };
         let _ = write!(out, r#"<li class="etape{}" data-q="{q}"><span class="q">{label}</span><div>"#, if neuf { " neuf" } else { "" });
-        out.push_str(&elements(&st["body"], &sol, f));
+        // Ce que l'on fait à cette étape, en quelques mots : « Développer », « Conclure »…
+        let geste = text_of(st, "titre").trim();
+        if !geste.is_empty() {
+            let _ = write!(out, r#"<p class="geste">{}</p>"#, mk(geste, &sol));
+        }
+        let corps = elements(&st["body"], &sol, f);
+        out.push_str(&corps);
         if k + 1 == steps.len() {
-            out.push_str(r#"<span class="cqfd" aria-hidden="true">□</span><p class="score" hidden><button type="button" class="refaire">Refaire les trous</button></p>"#);
+            out.push_str(r#"<p class="score" hidden><button type="button" class="refaire">Refaire les trous</button></p>"#);
         }
         out.push_str("</div></li>");
         prev_q = Some(q);
     }
     out.push_str("</ol></div></section>");
-    f.cours.set(true);
     out
 }
 
@@ -1114,7 +1199,8 @@ fn plan_html(sections: &[Value]) -> String {
         let k = sec_key(s, i);
         let _ = write!(
             out,
-            r#"<li><button type="button" data-xp-go="{k}"><span>{}</span><small data-prog="{k}"></small></button></li>"#,
+            r#"<li><button type="button" data-xp-go="{k}"><span><b class="let">{}.</b> {}</span><small data-prog="{k}"></small></button></li>"#,
+            section_letter(i),
             mk(text_of(s, "court"), &Ctx::plain())
         );
     }
@@ -1256,9 +1342,10 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         let c0 = Ctx::plain();
         let _ = write!(
             body,
-            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1">{}</h2>{}</header>"#,
+            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1"><span class="let">{}.</span> <span class="t">{}</span></h2>{}</header>"#,
             esc_attr(text_of(s, "court")),
-            mk(text_of(s, "title"), &c0),
+            section_letter(i),
+            qst_h3_inner(text_of(s, "title"), &c0).1,
             ar_badge(text_of(s, "titleAr"), "p", &c0)
         );
         // Une ancienne fiche écrit parfois dans `depart` le texte d'ouverture de la section :
@@ -1308,8 +1395,8 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
 {body}
 <dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button><p>Sommaire</p>{plan}</dialog>
 {options}
-<div class="bulle xp-picker" hidden role="group" aria-label="Aide à la réponse"></div>
-<div class="bulle def xp-def" hidden role="tooltip"></div>
+<div class="bulle xp-picker" popover="manual" hidden role="group" aria-label="Aide à la réponse"></div>
+<div class="bulle def xp-def" popover="manual" hidden role="tooltip"></div>
 <script type="application/json" class="xp-data">{data}</script>
 </main>"##,
         stage = esc_attr(page.stage),
@@ -1381,19 +1468,46 @@ mod tests {
     }
 
     #[test]
-    fn formules_nommees_numerotees_et_encadrees() {
+    fn paragraphes_lettres_et_formules_sans_numero() {
         let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [
             { "id": "a", "title": "A", "depart": "Ouverture seule.", "blocks": [{ "type": "idee", "body": [
                 { "t": "eq", "label": "module", "text": "$|z|$", "encadre": true },
                 { "t": "lignes", "items": [{ "label": "$z$ réel", "text": "$z=\\bar z$" }] }
-            ] }, { "type": "application", "enonce": ["E"], "etapes": [{ "q": 1, "body": [{ "t": "eq", "text": "$1$" }] }] }] },
-            { "id": "b", "title": "B", "depart": "Texte masqué.", "objectif": "But masqué.", "blocks": [] }
+            ] }, { "type": "application", "enonce": ["E"], "etapes": [{ "q": 1, "titre": "Remplacer $x$", "body": [{ "t": "eq", "text": "$1$" }] }] }] },
+            { "id": "b", "title": "Comment calculer ?", "court": "Calculer", "depart": "Texte masqué.", "objectif": "But masqué.", "blocks": [] }
         ] });
         let html = render_express_view(&doc, &page());
-        assert!(html.contains("<p class=\"nom-f\">Module\u{202f}:</p><div class=\"eq encadre\" style=\"--w:"), "{html}");
-        assert!(html.contains(r#"<span class="no">(1)</span>"#) && html.contains(r#"<span class="no">(2)</span>"#));
-        assert!(!html.contains("(3)"), "une formule de solution n'est pas numérotée");
+        assert!(html.contains(r#"<div class="lignes"><div class="formule nommee enligne cle"><p class="nom-f">Module</p><div class="eq" style="--w:"#), "{html}");
+        assert!(!html.contains(r#"class="no""#) && !html.contains("(1)"), "les formules ne sont pas numérotées");
+        assert!(html.contains(r#"<span class="let">A.</span>"#) && html.contains(r#"<span class="let">B.</span> <span class="t"><span class="q-corps">"#), "{html}");
+        assert!(html.contains(r#"<b class="let">B.</b> Calculer</span>"#), "{html}");
+        assert!(html.contains(r#"<p class="geste">Remplacer "#), "{html}");
         assert!(html.contains("Ouverture seule.") && !html.contains("Texte masqué.") && !html.contains("But masqué."));
+    }
+
+    #[test]
+    fn genres_donnent_un_badge_et_une_couleur() {
+        assert_eq!(genre("Définition"), Some(("def", "Définition", "")));
+        assert_eq!(genre("À retenir :"), Some(("ret", "À retenir", "")));
+        assert_eq!(genre("Méthode\u{a0}: résoudre $z=1$"), Some(("met", "Méthode", "résoudre $z=1$")));
+        assert_eq!(genre("Méthode du pivot"), None);
+        assert_eq!(genre("Exemples de suites"), None);
+        assert_eq!(genre(""), None);
+        let c = Ctx::plain();
+        assert!(paragraphe(r"\textbf{Exemple.} pour $z=1$", &c).starts_with(r#"<p class="avec-et"><b class="et ex">Exemple</b> Pour "#));
+        assert!(paragraphe(r"\textbf{Hérédité.} Supposons", &c).contains("<b>Hérédité.</b>"));
+        let p = page();
+        let f = Figs::new(&p);
+        let h = cadre_html(&json!({ "title": "Attention", "body": ["Ne pas diviser."] }), &c, &f);
+        assert!(h.starts_with(r#"<section class="cadre note att"><header class="titre"><h3 class="et att">Attention</h3>"#), "{h}");
+        assert!(idee_html(&json!({ "body": ["x"] }), &c, &f).starts_with(r#"<section class="idee idee--intro"><p>"#));
+    }
+
+    #[test]
+    fn la_ponctuation_haute_reste_avec_sa_formule() {
+        let h = mk("dans $z$ : mêmes règles, $z$ ? Oui", &Ctx::plain());
+        assert_eq!(h.matches("\u{202f}:</span> mêmes").count(), 1, "{h}");
+        assert_eq!(h.matches("\u{202f}?</span> Oui").count(), 1, "{h}");
     }
 
     #[test]

@@ -3,7 +3,7 @@
    figure se dessine-t-elle dans tous ses réglages ? Sert aux tests du projet et
    à l'atelier du Studio.
    ========================================================================== */
-import { commentaires } from './tikz-kit.js';
+import { commentaires, valeursEtape } from './tikz-kit.js';
 
 /**
  * MT : la bibliothèque mathix-tikz. `complet` parcourt curseurs, choix, points et rotations.
@@ -58,6 +58,7 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
   R.D = D;
   const pret = garde('départ', () => {
     for (const t of R.C.trou) V[t.n] = 0;
+    Object.assign(V, valeursEtape(R.C.etape[0]));
     for (const [n, s] of D.calculs) calc[n] = compile(s);
     if (D.rotation) { V[D.rotation.az] = 30; if (D.rotation.el) V[D.rotation.el] = 20; }
     for (const c of [...D.bascules, ...D.choix, ...D.curseurs]) V[c.n] = ev(c.v);
@@ -67,6 +68,17 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
   });
   if (!pret) return R;
   essai('départ');
+  // Chaque étape, et le milieu du mouvement qui y mène ; les réglages s'essaient ensuite sur la figure achevée.
+  R.C.etape.forEach((e, i) => {
+    for (const q of i ? [0.5, 1] : [1]) {
+      for (const [n, x] of Object.entries(e.v)) {
+        const a = R.C.etape[i - 1]?.v[n] ?? x;
+        if (!Array.isArray(x)) V[n] = a + (x - a) * q;
+        else if (pts[n]) place(n, [a[0] + (x[0] - a[0]) * q, a[1] + (x[1] - a[1]) * q]);
+      }
+      essai(`étape ${i + 1}`);
+    }
+  });
   if (!complet || R.erreurs.length) return R;
 
   const reglages = garde('réglages', () => [

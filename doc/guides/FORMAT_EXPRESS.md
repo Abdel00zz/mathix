@@ -7,7 +7,7 @@ dessinées par `vendor/mathix-tikz` (compilé depuis `engines/tikz/src` par `npm
 Une fiche se lit comme un chapitre de livre : une page continue, un **sommaire** (colonne de
 droite sur grand écran, bouton ☰ ailleurs) et des **sections**. Une section contient des
 **idées** (le cours), des **cadres** et des **applications** dont la solution se déplie en entier.
-Formules du cours, figures et applications sont numérotées automatiquement. La fiche finit par
+Les paragraphes portent une lettre (A., B.…) ; figures et applications sont numérotées, les formules non. La fiche finit par
 une **auto-évaluation**. La première idée d'une section fait le lien avec la précédente.
 
 ## 1. Document
@@ -60,7 +60,7 @@ Les anciens champs `depart` et `objectif` ne s'écrivent plus. Dans une fiche qu
 
 | `type` | Champs | Rendu |
 |---|---|---|
-| `idee` | `title`, `titleAr`, `body[]`, `trous{}` | une idée = un titre, un énoncé, au plus une figure |
+| `idee` | `title`, `titleAr`, `body[]`, `trous{}` | une idée = une question courte en titre, un énoncé, au plus une figure |
 | `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré (« Cela permet de », méthode…) |
 | `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, puis « ▸ Solution » : la solution entière, ses trous à compléter |
 
@@ -70,8 +70,9 @@ rang qu'il avait (1 pour le premier bloc de la fiche) ; un bloc ajouté prend un
 
 Les applications consécutives sont regroupées et numérotées automatiquement (`Application n`).
 
-Une étape : `{ "q": 1, "body": [ … ] }` — `q` est le numéro de question (0 : énoncé sans
-question numérotée). La solution s'affiche d'un seul tenant ; ses trous restent à compléter.
+Une étape : `{ "q": 1, "titre": "Développer", "body": [ … ] }` — `q` est le numéro de question (0 :
+énoncé sans question numérotée) ; `titre` (facultatif) dit en deux ou trois mots ce que l'on fait, à
+l'infinitif. Il s'écrit à la main, en bleu. La solution s'affiche d'un seul tenant ; ses trous restent à compléter.
 
 ### Éléments de `body`, `enonce`, `etapes[].body`
 
@@ -81,7 +82,7 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 |---|---|---|
 | `p` | `text` | paragraphe |
 | `ul`, `ol` | `items[]` | listes |
-| `eq` | `text`, `label`, `encadre` | formule centrée et numérotée ; `label` : son nom, au-dessus ; `"encadre": true` entoure une formule à retenir |
+| `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` en fait une carte bleue, pour une formule à retenir |
 | `lot` | `items[{text, label}]` | résultats côte à côte, nom dessous |
 | `lignes` | `items[{label, text, encadre}]` | suite de formules nommées, chacune comme un `eq` |
 | `table` | `head[]`, `rows[[…]]`, `rowHead`, `cols[]` (largeurs %) | tableau |
@@ -90,7 +91,15 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 | `figure` | § 4 (un objet ou `items[]` pour une rangée de 2-3 figures) | figure |
 | `calc` | `rows[]` | calcul aligné (§ 3.3) |
 | `resultat` | `parts[]`, `mots[]` | résultat encadré ; `mots[i]` relie `parts[i]` et `parts[i+1]` |
-| `reflexe` | `title` (déf. « À retenir »), `text` | réflexe à retenir |
+| `reflexe` | `title` (déf. « À retenir »), `text` | réflexe à retenir, précédé de son badge |
+
+**Paragraphes.** Les sections portent une lettre (« A. », « B. »…), ajoutée par Rust, et leur `title`
+est une question directe : « Comment diviser ? ». `court` est le nom donné dans le sommaire.
+
+**Badges.** Un titre, un `label` ou un paragraphe qui commence par `\textbf{…}` reçoit un badge de
+couleur s'il annonce un genre : Définition, Propriété, Théorème… (bleu) ; Méthode, Astuce… (violet) ;
+Exemple (vert) ; À retenir, Remarque… (ocre) ; Attention, Piège (rouge) ; Démonstration (gris). La
+liste est dans `views/express.rs` (`GENRES`).
 
 ## 3. Texte balisé
 
@@ -232,7 +241,7 @@ C'est du TikZ ordinaire. Les lignes `%!` rendent la figure vivante ; LaTeX les i
 Angles en degrés ; dans `plot`, écrire `sin(deg(\x))` pour un angle en radians. Une ligne `%!`
 inconnue est une erreur, affichée à la place de la figure.
 
-Quatre commentaires de plus, propres aux fiches (`tikz-kit.js`) :
+Cinq commentaires de plus, propres aux fiches (`tikz-kit.js`) :
 
 | Commentaire | Effet |
 |---|---|
@@ -240,6 +249,17 @@ Quatre commentaires de plus, propres aux fiches (`tikz-kit.js`) :
 | `% guide M N : phrase` | phrase montrée quand on vise ces points |
 | `% aimant M : \p \q si \g` | le point saute en `(\p,\q)` quand `\g` est vrai |
 | `% trou f : z_B-z_A` | `\f` vaut 1 quand l'élève a trouvé le trou dont la réponse est ce TeX : la figure peut alors montrer davantage |
+| `% etape {On tourne.} : a=90, M=(2,1)` | une étape : sa phrase, puis les valeurs où la figure va en douceur |
+
+**Figures par étapes.** Une figure répond à une difficulté précise de l'élève. Elle s'anime
+seule dès qu'elle est visible (une figure à la fois), laisse le temps de lire chaque phrase, puis
+s'arrête, achevée. Une petite icône en haut à droite la met en pause ou la rejoue ; prendre un point
+ou un curseur en main arrête aussi l'animation. Une variable qui n'est ni un
+curseur ni un point naît à la première étape ; de 0 à 1, elle sert d'opacité (`opacity=\u`) ou
+d'avancement (`{\Mx*\u}`). Une phrase par étape, une seule nouveauté par phrase. Une
+`%! mission {…} : condition` donne ensuite un petit défi. À l'impression, la figure est achevée.
+Couleurs : `blue` pour ce qu'on étudie, `violet` pour l'explication, `green` pour le résultat.
+Pas de quadrillage s'il ne sert pas à compter : seules les valeurs utiles sont écrites sur les axes.
 
 Dans les textes, trois commandes complètent `\num` : `\val{\num[precision=6]{…}}` écrit
 « = 1,5 » ou « ≈ 0,67 » selon que la valeur est exacte ou arrondie ;
@@ -249,7 +269,7 @@ Dans les textes, trois commandes complètent `\num` : `\val{\num[precision=6]{�
 Dans l'argument d'une commande (`\sqrt{…}`, `\dfrac{…}{…}`), entourer les variables de `\num` :
 `\sqrt{\num{\s}}`, car `\sqrt{\s}` ne serait pas remplacé.
 
-Couleurs : `blue`, `red`, `gray`, `darkgray` (axes), `lightgray` (quadrillage), aux teintes de la
+Couleurs : `blue`, `violet`, `green`, `red`, `gray`, `darkgray` (axes), `lightgray` (quadrillage), aux teintes de la
 fiche. Les parties cachées des figures dans l'espace ne sont pas calculées : il faut les tracer
 en `dashed` (voir `geometrie-analytique-espace/figures/tetraedre.tikz`).
 

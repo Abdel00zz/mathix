@@ -289,7 +289,7 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
             "but": "",
             "etapes": [template("etape", doc)?]
         }),
-        "etape" => json!({ "q": "Ce que l’on cherche", "body": ["Le raisonnement, avec \\blank{la réponse}."] }),
+        "etape" => json!({ "q": 0, "titre": "Calculer", "body": ["Le raisonnement, avec \\blank{la réponse}."] }),
         "figure-tikz" => json!({ "t": "figure", "kind": "tikz", "ref": "", "alt": "" }),
         "figure-media" => json!({ "t": "figure", "kind": "media", "src": "", "alt": "" }),
         "accueil-tikz" => json!({ "kind": "tikz", "ref": "", "alt": "" }),

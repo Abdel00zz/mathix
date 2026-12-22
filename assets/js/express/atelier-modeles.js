@@ -150,6 +150,7 @@ export const AIDE = [
     [R`\val{\num[precision=6]{\d}}`, 'Écrit « = 1,5 » ou « ≈ 0,67 » si la valeur est arrondie.'],
     [R`\cx{\num{\a}}{\num{\b}}`, 'Écrit a + bi correctement ; \\cxp ajoute les parenthèses.'],
     [R`\radian{\num{60}}`, 'Écrit π/3 (angle entier, en degrés).'],
+    [R`% etape {On tourne d’un quart de tour.} : a=90`, R`Une étape : sa phrase, puis les valeurs où la figure va en douceur. L’élève avance à son rythme.`],
     [R`% trou f : z_B-z_A`, R`\f vaut 1 quand l'élève a trouvé ce trou, sinon 0.`],
     [R`%! mission {Obtenez $d=2$.} : abs(\d-2)<0.05`, 'Objectif validé quand la condition devient vraie.']]],
   ['Simulations', [

@@ -110,6 +110,9 @@ pub fn block_texts(block: &Value) -> Vec<(&str, bool)> {
     }
     if let Some(steps) = block.get("etapes").and_then(Value::as_array) {
         for st in steps {
+            if let Some(t) = st.get("titre").and_then(Value::as_str) {
+                out.push((t, true));
+            }
             if let Some(b) = st.get("body") {
                 collect_texts(b, true, &mut out);
             }

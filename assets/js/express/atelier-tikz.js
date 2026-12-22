@@ -5,7 +5,7 @@
    Chargé à la demande par wasm-host.js (bouton `data-atelier`). Rien n'est écrit
    dans la fiche avant le bouton principal ; fermer garde un brouillon.
    ========================================================================== */
-import { monterFigure, developpe, commentaires } from './tikz-kit.js';
+import { monterFigure, developpe, commentaires, valeursEtape } from './tikz-kit.js';
 import { verifie } from './tikz-verif.js';
 import { MODELES, BLOCS, AIDE, aEnregistrer } from './atelier-modeles.js';
 
@@ -44,7 +44,7 @@ const brouillon = {
 /* ---------- coloration ---------- */
 function colore(l) {
   const d = /^(\s*%!?\s*)([A-Za-zéè]+)(.*)$/.exec(l);
-  if (d && (/!/.test(d[1]) || /^(?:suivre|guide|aimant|trou)$/.test(d[2]))) return `<span class="dir">${d[1]}<b>${d[2]}</b>${ech(d[3])}</span>`;
+  if (d && (/!/.test(d[1]) || /^(?:suivre|guide|aimant|trou|etape)$/.test(d[2]))) return `<span class="dir">${d[1]}<b>${d[2]}</b>${ech(d[3])}</span>`;
   return l.replace(/(^|[^\\])(%.*)$|(\\[A-Za-z]+|\\.)|(\d+(?:\.\d+)?)|[&<>]/g, (m, a, c, k, n) => (c ? `${ech(a)}<span class="com">${ech(c)}</span>` : k ? `<span class="cmd">${ech(k)}</span>` : n ? `<span class="num">${n}</span>` : ech(m)));
 }
 
@@ -171,7 +171,7 @@ export async function ouvreAtelier(o) {
         const grand = document.createElement('div');
         grand.className = 'atl-grand';
         mini.replaceChildren(grand);
-        const f = new MT.Figure(grand, { code, theme: 'clair', couleurs: COULEURS, commandes: false, variables: Object.fromEntries(commentaires(code).trou.map((t) => [t.n, 0])), police: 15, hauteurMax: 170, pauseHorsEcran: false });
+        const f = new MT.Figure(grand, { code, theme: 'clair', couleurs: COULEURS, commandes: false, variables: Object.fromEntries(commentaires(code).trou.map((t) => [t.n, 0]).concat(Object.entries(valeursEtape(commentaires(code).etape.at(-1))))), police: 15, hauteurMax: 170, pauseHorsEcran: false });
         await new Promise((ok) => setTimeout(ok, 30));
         const dessin = grand.querySelector('.mt-figure')?.cloneNode(true);
         const rate = !f.message.hidden;
