@@ -3,9 +3,9 @@
 //! Chaque champ porte un pointeur JSON (`data-ptr`) et un format de saisie (`data-fmt`) ;
 //! deux actions suffisent ([`Action::StudioXpSet`], [`Action::StudioXpArr`]), la logique
 //! d'édition vit dans `json_engine::express_edit`. Les figures se règlent ici : sorte
-//! (image ou JSXGraph), module du manifeste ou fichier image, largeur, alignement,
-//! habillage, proportions, cadre. Le code des figures JSXGraph reste dans le dossier du
-//! chapitre (`public/data/<classe>/<chapitre>/figures/<id>.js`), déclaré au manifeste.
+//! (image ou TikZ), figure du chapitre, code TikZ ou fichier image, largeur, alignement,
+//! habillage, proportions, cadre. Le code TikZ vit dans le dossier du chapitre
+//! (`public/data/<classe>/<chapitre>/figures/<id>.tikz`, déclaré au manifeste) ou dans la fiche.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -26,7 +26,7 @@ use super::studio::{render_command_bar, StudioState};
 pub struct XpStudioCtx {
     pub class_id: String,
     pub chapter_id: String,
-    /// Figures déclarées au manifeste du chapitre : id → (titre, chemin du module).
+    /// Figures déclarées au manifeste du chapitre : id → (titre, chemin du fichier TikZ).
     pub figures: BTreeMap<String, (String, String)>,
     /// Manifeste du chapitre reçu (sinon on ne signale pas les références inconnues).
     pub manifest_loaded: bool,
@@ -63,13 +63,13 @@ impl XpStudioCtx {
             .unwrap_or_default();
     }
 
-    /// Lint du format + figures JSXGraph absentes du manifeste.
+    /// Lint du format + figures TikZ absentes du manifeste.
     pub fn lint(&self, doc: &Value) -> Vec<String> {
         let mut msgs = express::lint(doc, self.consignes.as_ref());
         if self.manifest_loaded {
             let mut seen = BTreeSet::new();
             for s in express_edit::figures(doc) {
-                if s.kind == "jsxgraph" && !s.target.is_empty() && !self.figures.contains_key(&s.target) && seen.insert(s.target.clone()) {
+                if s.kind == "tikz" && !s.target.is_empty() && !self.figures.contains_key(&s.target) && seen.insert(s.target.clone()) {
                     msgs.push(format!("Figure « {} » absente du manifeste du chapitre.", s.target));
                 }
             }
@@ -238,7 +238,7 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
     let in_row = site.ptr.contains("/items/");
     let row_ptr = if in_row { site.ptr.rsplit_once("/items/").map(|x| x.0).unwrap_or(&site.ptr) } else { &site.ptr };
     let row = doc.pointer(row_ptr).unwrap_or(&Value::Null);
-    let is_jxg = site.kind == "jsxgraph";
+    let is_tikz = site.kind == "tikz";
     // La figure d'ouverture est toujours centrée sous le titre, sans légende.
     let hero = site.ptr == "/accueil/figure";
 
@@ -262,9 +262,9 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
         String::new()
     };
 
-    let source = if is_jxg {
+    let source = if is_tikz {
         let cur = txt(f, "ref");
-        let mut opts: Vec<(String, String)> = vec![(String::new(), "— choisir un module —".into())];
+        let mut opts: Vec<(String, String)> = vec![(String::new(), "— choisir une figure du chapitre —".into())];
         for (id, (title, _)) in &ctx.figures {
             opts.push((id.clone(), if title.is_empty() { id.clone() } else { format!("{id} — {title}") }));
         }
@@ -272,13 +272,20 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
             opts.push((cur.to_string(), format!("{cur} (absent du manifeste)")));
         }
         let o: Vec<(&str, &str)> = opts.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
-        let path = ctx.figures.get(cur).map(|x| x.1.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("data/{}/{}/figures/{cur}.js", ctx.class_id, ctx.chapter_id));
-        let hint = if cur.is_empty() {
+        let path = ctx.figures.get(cur).map(|x| x.1.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("data/{}/{}/figures/{cur}.tikz", ctx.class_id, ctx.chapter_id));
+        let code = txt(f, "code");
+        let hint = if !code.trim().is_empty() {
+            r#"<p class="st-xp-hint">Le code ci-dessous est utilisé, à la place du fichier du chapitre.</p>"#.to_string()
+        } else if cur.is_empty() {
             String::new()
         } else {
-            format!(r#"<p class="st-xp-hint">Module : <code>public/{}</code></p>"#, esc(&path))
+            format!(r#"<p class="st-xp-hint">Fichier : <code>public/{}</code></p>"#, esc(&path))
         };
-        format!("{}{hint}", select("Module JSXGraph", &p("ref"), cur, "opt", &o))
+        format!(
+            "{}{hint}{}",
+            select("Figure TikZ du chapitre", &p("ref"), cur, "opt", &o),
+            area("Code TikZ (facultatif)", &p("code"), code, "opt", if code.is_empty() { 3 } else { 12 }, "%! curseur a = 1 [0:3:0.1] {$a$}\n\\draw[blue] (0,0) circle (\\a);")
+        )
     } else {
         let src = txt(f, "src");
         let thumb = if src.is_empty() {
@@ -311,7 +318,7 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
             select("Habillage", &p("float"), txt(f, "float"), "opt", FLOAT)
         )
     };
-    let media_fields = if is_jxg {
+    let media_fields = if is_tikz {
         String::new()
     } else {
         format!(
@@ -333,14 +340,14 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
   </div>
 </div>"#,
         kind = esc_attr(&site.kind),
-        ico = icon(if is_jxg { "chart" } else { "image" }, 14, ""),
-        title = if is_jxg { "Figure interactive (JSXGraph)" } else { "Image" },
-        b1 = kind_btn("jsxgraph", "JSXGraph"),
+        ico = icon(if is_tikz { "chart" } else { "image" }, 14, ""),
+        title = if is_tikz { "Figure interactive (TikZ)" } else { "Image" },
+        b1 = kind_btn("tikz", "TikZ"),
         b2 = kind_btn("media", "Image"),
         alt = input("Texte alternatif (lecteurs d'écran)", &p("alt"), txt(f, "alt"), "opt", false, "Ce que montre la figure"),
         sketch = placement_sketch(if in_row { row } else { f }, f),
         width = input("Largeur", &p("width"), &len_str(&f["width"]), "len", false, "520 (px) ou 80%"),
-        aspect = input("Proportions", &p("aspect"), &len_str(&f["aspect"]), "aspect", false, if is_jxg { "1, 4/3, 16:9" } else { "auto, 4/3…" }),
+        aspect = input("Proportions", &p("aspect"), &len_str(&f["aspect"]), "aspect", false, if is_tikz { "1, 4/3, 16:9" } else { "auto, 4/3…" }),
         frame = select("Cadre", &p("frame"), &len_str(&f["frame"]), "tri", TRI),
         e_w = err_slot(&p("width")),
         e_a = err_slot(&p("aspect")),
@@ -354,7 +361,7 @@ fn row_card(row_ptr: &str, doc: &Value) -> String {
     format!(
         r#"<div class="st-xp-row"><div class="st-xp-fig__hd"><span class="st-xp-fig__t">{} Rangée de figures</span><button type="button" class="btn sm" {}>{} Ajouter à la rangée</button></div><div class="st-grid2">{}{}{}</div></div>"#,
         icon("grid", 14, ""),
-        arr_attrs(&p("items"), "add", 0, "accueil-jsxgraph"),
+        arr_attrs(&p("items"), "add", 0, "accueil-tikz"),
         icon("plus", 13, ""),
         select("Alignement", &p("align"), txt(r, "align"), "opt", ALIGN),
         select("Habillage", &p("float"), txt(r, "float"), "opt", FLOAT),
@@ -410,8 +417,8 @@ fn block_card(named: &Value, doc: &Value, si: usize, bi: usize, n: usize, sites:
     let list = format!("/sections/{si}/blocks");
     let target = if ty == "application" { "enonce" } else { "body" };
     let add_fig = format!(
-        r#"<div class="st-xp-addfig"><button type="button" class="btn sm" {}>{} Figure JSXGraph</button><button type="button" class="btn sm" {}>{} Image</button></div>"#,
-        arr_attrs(&format!("{ptr}/{target}"), "add", 0, "figure-jsxgraph"),
+        r#"<div class="st-xp-addfig"><button type="button" class="btn sm" {}>{} Figure TikZ</button><button type="button" class="btn sm" {}>{} Image</button></div>"#,
+        arr_attrs(&format!("{ptr}/{target}"), "add", 0, "figure-tikz"),
         icon("plus", 13, ""),
         arr_attrs(&format!("{ptr}/{target}"), "add", 0, "figure-media"),
         icon("plus", 13, ""),
@@ -511,7 +518,7 @@ pub fn lint_html(msgs: &[String]) -> String {
 }
 
 fn chapter_figures(doc: &Value, ctx: &XpStudioCtx) -> String {
-    let used: BTreeSet<String> = express_edit::figures(doc).into_iter().filter(|s| s.kind == "jsxgraph").map(|s| s.target).collect();
+    let used: BTreeSet<String> = express_edit::figures(doc).into_iter().filter(|s| s.kind == "tikz").map(|s| s.target).collect();
     let dir = format!("public/data/{}/{}/figures/", ctx.class_id, ctx.chapter_id);
     let rows: String = ctx
         .figures
@@ -533,10 +540,10 @@ fn chapter_figures(doc: &Value, ctx: &XpStudioCtx) -> String {
             r#"<p class="st-xp-hint">Manifeste du chapitre en cours de chargement…</p>"#.to_string()
         }
     } else {
-        format!(r#"<table class="st-xp-table"><thead><tr><th>id</th><th>Titre</th><th>Module</th><th></th></tr></thead><tbody>{rows}</tbody></table>"#)
+        format!(r#"<table class="st-xp-table"><thead><tr><th>id</th><th>Titre</th><th>Fichier</th><th></th></tr></thead><tbody>{rows}</tbody></table>"#)
     };
     format!(
-        r#"{table}<p class="st-xp-hint">Le code d'une figure interactive est un fichier <code>{}&lt;id&gt;.js</code> (voir <code>doc/guides/FORMAT_EXPRESS.md</code>, § 4.1), déclaré dans <code>figures[]</code> du manifeste du chapitre. Ici, on choisit le module et on règle sa place.</p>"#,
+        r#"{table}<p class="st-xp-hint">Le code d'une figure interactive est écrit en TikZ : dans la fiche (champ « Code TikZ ») ou dans un fichier <code>{}&lt;id&gt;.tikz</code> (voir <code>doc/guides/FORMAT_EXPRESS.md</code>, § 4.1), déclaré dans <code>figures[]</code> du manifeste du chapitre.</p>"#,
         esc(&dir)
     )
 }
@@ -558,7 +565,7 @@ pub fn render_express_fields(doc: &Value, st: &StudioState, ctx: &XpStudioCtx, r
         figures_of(doc, None, &sites, ctx, root_prefix)
     } else {
         format!(
-            r#"<div class="st-xp-addfig"><span class="st-xp-hint">Figure d'ouverture :</span><button type="button" class="btn sm" {} data-val="accueil-jsxgraph" data-rr="1">{} JSXGraph</button><button type="button" class="btn sm" {} data-val="accueil-media" data-rr="1">{} Image</button></div>"#,
+            r#"<div class="st-xp-addfig"><span class="st-xp-hint">Figure d'ouverture :</span><button type="button" class="btn sm" {} data-val="accueil-tikz" data-rr="1">{} TikZ</button><button type="button" class="btn sm" {} data-val="accueil-media" data-rr="1">{} Image</button></div>"#,
             set_attrs("/accueil/figure", "tpl"),
             icon("plus", 13, ""),
             set_attrs("/accueil/figure", "tpl"),
@@ -642,13 +649,13 @@ mod tests {
 
     fn ctx() -> XpStudioCtx {
         let mut c = XpStudioCtx::from_path("data/2eme-bac-sc-ex/complexes/revisions/f.json").unwrap();
-        c.read_manifest(Some(&json!({ "figures": [{ "id": "hero", "path": "data/2eme-bac-sc-ex/complexes/figures/hero.js", "title": "Héros" }] })));
+        c.read_manifest(Some(&json!({ "figures": [{ "id": "hero", "path": "data/2eme-bac-sc-ex/complexes/figures/hero.tikz", "title": "Héros" }] })));
         c
     }
 
     fn doc() -> Value {
         let mut d = json_engine::express_edit::template("fiche", &json!({})).unwrap();
-        d["accueil"]["figure"] = json!({ "kind": "jsxgraph", "ref": "hero", "width": 420, "align": "left" });
+        d["accueil"]["figure"] = json!({ "kind": "tikz", "ref": "hero", "width": 420, "align": "left" });
         d["sections"][0]["blocks"][0]["body"] = json!(["a \\blank[k]{x}", { "t": "figure", "items": [{ "ref": "nope" }, { "kind": "media", "src": "p.png" }] }]);
         d
     }
@@ -692,6 +699,6 @@ mod tests {
         assert!(html.contains("xp--apercu"));
         assert!(html.contains(r#""preview":true"#));
         assert!(html.contains(r#"data-sync="b-0-0""#));
-        assert!(html.contains("public/data/2eme-bac-sc-ex/complexes/figures/hero.js"));
+        assert!(html.contains("public/data/2eme-bac-sc-ex/complexes/figures/hero.tikz"));
     }
 }

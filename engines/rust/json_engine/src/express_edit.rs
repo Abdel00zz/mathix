@@ -259,9 +259,9 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
             "etapes": [template("etape", doc)?]
         }),
         "etape" => json!({ "q": "Ce que l’on cherche", "body": ["Le raisonnement, avec \\blank{la réponse}."] }),
-        "figure-jsxgraph" => json!({ "t": "figure", "kind": "jsxgraph", "ref": "", "alt": "" }),
+        "figure-tikz" => json!({ "t": "figure", "kind": "tikz", "ref": "", "alt": "" }),
         "figure-media" => json!({ "t": "figure", "kind": "media", "src": "", "alt": "" }),
-        "accueil-jsxgraph" => json!({ "kind": "jsxgraph", "ref": "", "alt": "" }),
+        "accueil-tikz" => json!({ "kind": "tikz", "ref": "", "alt": "" }),
         "accueil-media" => json!({ "kind": "media", "src": "", "alt": "" }),
         "portrait" => json!({ "name": "", "dates": "", "src": "", "alt": "", "quote": "" }),
         "paragraphe" | "ligne" => json!(""),
@@ -287,7 +287,7 @@ pub struct FigureSite {
     /// Section (indice) et bloc (indice) ; `None` pour la figure d'accueil.
     pub at: Option<(usize, usize)>,
     pub kind: String,
-    /// `ref` (JSXGraph) ou `src` (média).
+    /// `ref` (TikZ) ou `src` (média).
     pub target: String,
 }
 
@@ -314,9 +314,8 @@ fn walk_figures(v: &Value, ptr: &str, at: Option<(usize, usize)>, out: &mut Vec<
 }
 
 fn site(ptr: String, at: Option<(usize, usize)>, f: &Value) -> FigureSite {
-    let r = f["ref"].as_str().unwrap_or("");
-    let kind = f["kind"].as_str().unwrap_or(if r.is_empty() { "media" } else { "jsxgraph" }).to_string();
-    let target = if kind == "jsxgraph" { r } else { f["src"].as_str().unwrap_or("") }.to_string();
+    let kind = crate::express::figure_kind(f).to_string();
+    let target = f[if kind == "tikz" { "ref" } else { "src" }].as_str().unwrap_or("").to_string();
     FigureSite { ptr, at, kind, target }
 }
 
@@ -434,9 +433,9 @@ mod tests {
         let f = figures(&doc());
         let got: Vec<(&str, &str, &str)> = f.iter().map(|s| (s.ptr.as_str(), s.kind.as_str(), s.target.as_str())).collect();
         assert_eq!(got, vec![
-            ("/accueil/figure", "jsxgraph", "hero"),
+            ("/accueil/figure", "tikz", "hero"),
             ("/sections/0/blocks/0/body/1", "media", "p.png"),
-            ("/sections/0/blocks/1/enonce/0/items/0", "jsxgraph", "u"),
+            ("/sections/0/blocks/1/enonce/0/items/0", "tikz", "u"),
             ("/sections/0/blocks/1/enonce/0/items/1", "media", "v.png"),
         ]);
         assert_eq!(f[2].at, Some((0, 1)));

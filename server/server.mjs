@@ -59,6 +59,7 @@ const MIME_TYPES = {
   '.ttf': 'font/ttf',
   '.otf': 'font/otf',
   '.txt': 'text/plain; charset=utf-8',
+  '.tikz': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
 };
@@ -69,12 +70,6 @@ const VENDOR_MOUNTS = [
     dir: fs.existsSync(path.join(ROOT, 'vendor', 'katex', 'katex.min.css'))
       ? path.join(ROOT, 'vendor', 'katex')
       : path.join(ROOT, 'node_modules', 'katex', 'dist'),
-  },
-  {
-    prefix: '/vendor/jsxgraph/',
-    dir: fs.existsSync(path.join(ROOT, 'vendor', 'jsxgraph', 'jsxgraphcore.js'))
-      ? path.join(ROOT, 'vendor', 'jsxgraph')
-      : path.join(ROOT, 'node_modules', 'jsxgraph', 'distrib'),
   },
 ];
 

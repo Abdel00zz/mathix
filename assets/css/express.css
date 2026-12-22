@@ -622,7 +622,7 @@
 #xp .triangle .blank-wrap{margin:0}
 #xp .triangle .blank-input{min-width:46px!important;width:46px}
 
-/* ── Figures JSXGraph & médias ──────────────────────────────────────────── */
+/* ── Figures TikZ & médias ──────────────────────────────────────────── */
 #xp .fig{margin:56px 0 0;text-align:center}
 #xp .rang{display:flex;justify-content:center;flex-wrap:wrap;gap:40px 0}
 #xp .fig-box{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
@@ -649,44 +649,23 @@
   #xp .idee::after,#xp .cadre::after{content:"";display:table;clear:both}
 }
 
-#xp .jxgbox{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
-#xp .jxgbox svg{display:block}
-#xp .JXGtext{position:absolute;line-height:1.1;white-space:nowrap;cursor:default;pointer-events:none;margin:0;padding:0}
-#xp .jxgbox .katex{font-size:1.12em}
-#xp .jxgbox:focus-visible{outline:1.5px solid var(--bleu);outline-offset:3px}
-#xp .xp-jxg{position:absolute;inset:0;width:100%;height:100%}
-#xp .xp-jxg.jxgbox{border:0;border-radius:0;background:transparent}
+/* Moteur mathix-tikz : couleurs et prises accordées à la fiche */
+#xp .xp-tikz,#xp .xp-cmd{--mt-a:var(--bleu)}
+#xp .xp-tikz{width:100%;--mt-accent:#3B4FD8}
+#xp .stage:not(.stage--libre) .xp-tikz{position:absolute;inset:0;display:grid;place-items:center}
+#xp .stage--libre{aspect-ratio:auto}
+#xp .xp-tikz .katex{font-size:1.08em;color:inherit}
+#xp .mt-etiquettes{text-shadow:0 0 2px #fff,1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff}
+#xp .mt-figure:focus-visible{outline:1.5px solid var(--bleu);outline-offset:-3px}
+#xp .xp-tikz .mt-erreur{margin:12px;text-align:left}
+#xp .fig-box.fig-vue:not(.manipulee) .mt-halo{animation:xp-souffle 600ms ease-in-out 2}
+@keyframes xp-souffle{50%{opacity:.34}}
 #xp .stage .xp-charge{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   padding:16px;font:500 13.5px/1.4 var(--ui);color:var(--doux);background:#fff;
 }
 #xp .stage .xp-charge.erreur{color:var(--rouge)}
 
-#xp .xp-jxg .JXGtext{position:absolute;white-space:nowrap;margin:0;padding:0}
-#xp .xp-et{
-  font:400 16px/1 var(--cm);color:var(--noir);pointer-events:none;user-select:none;-webkit-user-select:none;
-  text-shadow:0 0 2px #fff,1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff,1.5px 1.5px 1px #fff,-1.5px -1.5px 1px #fff;
-}
-#xp .xp-et .katex{font-size:1.2em;line-height:1}
-#xp .xp-et.petit .katex{font-size:1.02em}
-#xp .xp-jxg [data-xpk]{transition:opacity 180ms ease}
-#xp .xp-jxg.cible [data-xpk]:not(.vif){opacity:.22}
-#xp .xp-jxg .xp-hd{cursor:grab;outline:0;touch-action:none}
-#xp .xp-jxg .xp-hd:focus-visible{fill-opacity:.42}
-#xp .fig-box.fig-vue:not(.manipulee) .xp-hd{animation:xp-halo 600ms ease-in-out 2}
-#xp .fig-box.fig-vue:not(.manipulee) .hd-halo{animation:xp-souffle 600ms ease-in-out 2}
-@keyframes xp-halo{50%{fill-opacity:.38}}
-@keyframes xp-souffle{50%{opacity:.34}}
-#xp .xp-jxg.xp-trace{animation:xp-pop-in 220ms var(--ease)}
-
-#xp .tz{display:block;width:100%!important;height:100%;overflow:visible;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
-#xp .tz [data-k="lG"],#xp .tz [data-k="lp"]{display:none}
-#xp .hd{fill:transparent;stroke:none;cursor:grab;touch-action:none;outline:0}
-#xp .hd-halo{fill:var(--bleu);stroke:none;opacity:.16;transition:opacity 150ms ease}
-#xp .fig-box:hover .hd-halo{opacity:.28}
-#xp .tz:has(.hd:focus-visible) .hd-halo{opacity:.42}
-#xp .dragging,#xp .dragging .hd{cursor:grabbing;user-select:none;-webkit-user-select:none}
-#xp .panneau{margin-bottom:8px;font:500 14.5px/1.4 var(--ui);color:var(--noir)}
 #xp .pied{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:60px;margin-top:12px;max-width:100%}
 #xp .pied.large{min-height:82px}
 #xp .pied.deux.large{min-height:106px}
@@ -700,31 +679,28 @@
 #xp .live .katex{white-space:nowrap}
 #xp .live.lot:not(.l1)>div{flex:1 1 auto}
 #xp .live.l4>div>span{font-size:17px}
+#xp .live.lot.serre>div{padding:2px 6px}
+#xp .live.lot.serre>div>span{font-size:15.5px!important}
+#xp .live.lot.plie{flex-wrap:wrap;gap:8px 0}
+#xp .live.lot.plie .katex{white-space:normal}
 #xp .say{font:400 14.5px/1.5 var(--ui);color:var(--doux);opacity:0;transform:translateY(3px);transition:opacity 160ms ease,transform 160ms var(--ease)}
 #xp .say.la{opacity:1;transform:none}
 #xp .say .katex{font-size:1.06em}
-#xp .ets{position:absolute;inset:0;pointer-events:none;user-select:none;color:var(--noir);font-size:16px;line-height:1}
-#xp .et{position:absolute;left:0;top:0;white-space:nowrap;text-shadow:0 0 2px #fff,1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff}
-#xp .et .katex{font-size:1.18em;line-height:1}
-#xp .et.petit .katex{font-size:1.04em}
-#xp .et.bleu{color:var(--bleu)}
-#xp .et.rouge{color:var(--rouge)}
-#xp .ctl{margin-top:12px}
-#xp .fig-box .ctl{display:flex;flex-direction:column;align-items:center;gap:6px}
-#xp .ctl label{display:flex;align-items:center;gap:14px}
-#xp .ctl label>span{min-width:3.6em;text-align:right;white-space:nowrap}
-#xp .ctl input{width:210px;height:36px;accent-color:var(--bleu);cursor:pointer}
-#xp .n3 .ctl label{flex-direction:column;gap:0}
-#xp .n3 .ctl label>span{min-width:0}
-#xp .n3 .ctl input{width:150px}
-#xp .raz{position:absolute;right:6px;top:6px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--bleu);opacity:0;pointer-events:none;transition:opacity 150ms ease,background-color .14s}
+/* Réglages sous la figure : curseurs et choix */
+#xp .xp-cmd{width:100%;margin-top:8px;font:400 15px/1.4 var(--ui);color:var(--noir)}
+#xp .xp-cmd:not(:has(.mt-curseur,.mt-choix,.mt-bascule,.mt-bouton)){display:none}
+#xp .xp-cmd .mt-commandes{max-width:380px;margin:0 auto;gap:2px}
+#xp .xp-cmd .mt-choix{justify-content:center;gap:6px}
+#xp .xp-cmd .mt-choix button,#xp .xp-cmd .mt-bouton{min-height:44px;padding:6px 14px;border:1px solid var(--fil);border-radius:6px;font-size:15px;background:#fff}
+#xp .xp-cmd .mt-choix button:hover,#xp .xp-cmd .mt-bouton:hover{border-color:var(--bleu)}
+#xp .xp-cmd .mt-choix button[aria-pressed="true"]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#xp .xp-cmd :is(button,input):focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+#xp .raz{position:absolute;right:6px;top:6px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.85);color:var(--bleu);opacity:0;pointer-events:none;transition:opacity 150ms ease,background-color .14s}
 #xp .raz.la{opacity:1;pointer-events:auto}
 #xp .raz:hover{background:var(--bleu-p)}
 #xp .raz .ic{width:20px;height:20px}
 #xp .legende{margin-top:12px;text-align:center;font-size:17px;line-height:1.5;color:var(--doux);text-wrap:balance}
 #xp .legende b{margin-right:8px;font:400 16.5px/1.5 var(--cm);color:var(--noir)}
-#xp [data-g3] .stage:focus-visible{outline:1.5px solid var(--bleu);outline-offset:3px}
-#xp [data-g3] .ctl label>span{min-width:4.6em}
 
 /* ── Applications & correction pas à pas (style original restauré) ──────── */
 #xp .exercices{margin-top:80px}
@@ -1025,9 +1001,6 @@
   #xp .tl.v{min-height:80px}
   #xp .triangle span.n{flex-basis:48px}
 
-  #xp .ets{font-size:14.5px}
-  #xp .ctl input{width:150px}
-  #xp .ctl label>span{min-width:0}
   #xp .n2 .fig-box,#xp .n3 .fig-box{flex-basis:100%}
   #xp .fig{margin-top:40px}
   #xp [data-fig="hero"] .pied{min-height:80px}
@@ -1123,7 +1096,7 @@
 @media screen{
   #xp.xp-papier>.chap:not(.vue){display:block;position:absolute;inset:0 0 auto;height:0;overflow:hidden;visibility:hidden}
   /* Planche plus petite avant réduction : les étiquettes restent lisibles sur la feuille */
-  #xp.xp-planches .n1 .fig-box[data-kind="jsxgraph"]{width:380px}
+  #xp.xp-planches .n1 .fig-box[data-kind="tikz"]{width:380px}
 }
 @media print{
   html,body.static-xp{background:#fff!important}
@@ -1137,7 +1110,7 @@
     box-shadow:none!important;text-shadow:none!important;filter:none!important;
     animation:none!important;transition:none!important;view-transition-name:none!important;
   }
-  #xp :is(.barre,.suite,.raz,.hd-halo,.xp-hd,.rond,.xp-options,.bulle,.crayon,.pas,.score,.sol-t .badge,.cite-ind,.pied,.ctl,dialog,.xp-charge,.plan small){display:none!important}
+  #xp :is(.barre,.suite,.raz,.rond,.xp-options,.bulle,.crayon,.pas,.score,.sol-t .badge,.cite-ind,.pied,.xp-cmd,.mt-halo,dialog,.xp-charge,.plan small){display:none!important}
   #xp .idee:not(.idee--intro)+.idee::before{display:none}
   #xp>.chap{display:block!important;zoom:1;max-width:none;margin:0;padding:0;break-before:auto}
   #xp>.chap+.chap{margin-top:10mm}
@@ -1227,7 +1200,7 @@
   /* Figures : dessinées, réduites d'un bloc, collées à leur légende */
   #xp .fig,#xp .app .fig{margin-top:4mm;break-inside:avoid}
   #xp .rang{flex-wrap:nowrap;gap:0 5mm!important}
-  #xp>.chap .fig-box[data-kind="jsxgraph"]{flex:none!important;width:var(--fig-w,500px)!important;max-width:none;zoom:var(--fig-k,.55)}
+  #xp>.chap .fig-box[data-kind="tikz"]{flex:none!important;width:var(--fig-w,500px)!important;max-width:none;zoom:var(--fig-k,.55)}
   #xp .fig:not(:has(.prete,.fig-box--media)){display:none}
   #xp .stage{border:.8px solid var(--fil);border-radius:3px;break-inside:avoid}
   #xp .stage--media{border:0}

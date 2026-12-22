@@ -1,5 +1,5 @@
 // Mathix Service Worker — App Shell hors ligne, packs par classe et rappels natifs.
-const SW_VERSION = '8dea0ff1d2';
+const SW_VERSION = '8806401fc7';
 const SHELL_CACHE = 'mathix-shell-v5';
 const ASSET_CACHE = 'mathix-assets-v5';
 const PACK_CACHE = 'mathix-packs-v2';
@@ -7,18 +7,18 @@ const NUDGE_CACHE = 'mx-nudge-v1';
 const META_KEY = '/__mx_pack_meta__';
 
 const VERSIONED_SHELL_ASSETS = /* @versioned-assets */ [
-  "engines/mathix_app.wasm?v=023ad33d42",
-  "assets/min/host.min.js?v=ca11cfe754",
-  "assets/min/app.min.css?v=d568ef0784"
+  "engines/mathix_app.wasm?v=9926bc5cbe",
+  "assets/min/host.min.js?v=a8c345d375",
+  "assets/min/app.min.css?v=9a88d73b05"
 ] /* @end-versioned-assets */;
 
 const SHELL_URLS = /* @build-assets */ [
   "/",
   "/assets/fonts/caveat-700.woff2",
-  "/assets/min/app.min.css?v=d568ef0784",
+  "/assets/min/app.min.css?v=9a88d73b05",
   "/assets/min/fleck-worklet.js?v=c97d7e2f3c",
-  "/assets/min/host.min.js?v=ca11cfe754",
-  "/engines/mathix_app.wasm?v=023ad33d42",
+  "/assets/min/host.min.js?v=a8c345d375",
+  "/engines/mathix_app.wasm?v=9926bc5cbe",
   "/index.html",
   "/manifest.webmanifest?v=20261219b",
   "/public/apple-touch-icon.png",

@@ -4,7 +4,7 @@
    courte/longue sans révélation involontaire, bulles avec panneau bas,
    reprise isolée par profil, animations maîtrisées et nettoyage propre.
    ========================================================================== */
-import { mountFigure } from './jxg-kit.js';
+import { monterFigure } from './tikz-kit.js';
 import {
   plainMathTitle,
   classifyTrajet,
@@ -147,19 +147,29 @@ function chargerConsignes(url) {
   return partages;
 }
 
-let jxg = null;
-function chargerJXG(url) {
-  if (window.JXG) return Promise.resolve(window.JXG);
-  if (jxg) return jxg;
-  jxg = new Promise((ok, ko) => {
-    const s = document.createElement('script');
-    s.src = url;
-    s.async = true;
-    s.onload = () => (window.JXG ? ok(window.JXG) : ko(new Error('JSXGraph absent')));
-    s.onerror = () => { jxg = null; ko(new Error('JSXGraph indisponible')); };
-    document.head.append(s);
+/* Moteur de figures (vendor/mathix-tikz), chargé à la première figure de la page. */
+let moteur = null;
+function styleTikz(href) {
+  if (document.getElementById('xp-tikz-css')) return null;
+  return new Promise((ok) => {
+    const l = Object.assign(document.createElement('link'), { id: 'xp-tikz-css', rel: 'stylesheet', href });
+    l.onload = l.onerror = ok; // sans la feuille, la figure reste utilisable
+    document.head.prepend(l); // avant celle du site, qui garde le dernier mot
   });
-  return jxg;
+}
+function chargerTikz(url) {
+  const src = new URL(url, document.baseURI).href;
+  moteur ??= Promise.all([import(/* @vite-ignore */ src), styleTikz(src.replace('.js', '.css'))])
+    .then(([MT]) => MT)
+    .catch((e) => { moteur = null; throw e; });
+  return moteur;
+}
+/** Code d'une figure : écrit dans la fiche, sinon lu dans le fichier .tikz du chapitre. */
+async function codeFigure(box) {
+  if (box.dataset.code) return box.dataset.code;
+  const r = await fetch(new URL(box.dataset.src, document.baseURI).href);
+  if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error(`figure ${box.dataset.fig} introuvable (${r.status})`);
+  return r.text();
 }
 
 /* ======================================================================== */
@@ -1113,7 +1123,7 @@ function monter(root) {
     if (P.figs.has(box) || P.destroyed) return box._pret;
     P.figs.add(box);
     const stage = box.querySelector('.stage');
-    const cible = box.querySelector('.xp-jxg');
+    const cible = box.querySelector('.xp-tikz');
     if (!stage || !cible) return;
     stage.querySelector('.xp-charge')?.remove();
     const note = Object.assign(document.createElement('div'), { className: 'xp-charge' });
@@ -1121,11 +1131,11 @@ function monter(root) {
     note.append(msg);
     stage.append(note);
 
-    box._pret = Promise.all([chargerJXG(D.jxg), import(/* @vite-ignore */ new URL(box.dataset.src, document.baseURI).href)])
-      .then(([JXG, mod]) => {
+    box._pret = Promise.all([chargerTikz(D.tikz), codeFigure(box)])
+      .then(([MT, code]) => {
         if (P.destroyed || !box.isConnected) return;
         note.remove();
-        mountFigure(box, cible, mod.default || mod, { JXG, tex: texHTML, calme: calme(), fait });
+        monterFigure(box, cible, code, { MT, tex: texHTML, fait });
         if (figVisIO) figVisIO.observe(box);
         else box.classList.add('fig-vue');
       })
@@ -1154,7 +1164,7 @@ function monter(root) {
       document.head.append(s);
     }
     // Une figure garde ses pixels d'écran : la feuille la réduit d'un bloc, étiquettes comprises.
-    for (const b of $$('.fig-box[data-kind="jsxgraph"]', root)) {
+    for (const b of $$('.fig-box[data-kind="tikz"]', root)) {
       const w = b._fig ? b.offsetWidth : 0;
       b.classList.toggle('prete', w > 0);
       if (!w) continue;
@@ -1188,7 +1198,7 @@ function monter(root) {
     try {
       root.classList.add('xp-papier', 'xp-planches');
       const images = $$('.chap img', root).map((i) => { i.loading = 'eager'; return i.decode?.(); });
-      const figures = $$('.fig-box[data-kind="jsxgraph"]', root).map((b) => figure(b));
+      const figures = $$('.fig-box[data-kind="tikz"]', root).map((b) => figure(b));
       await Promise.race([
         Promise.allSettled([document.fonts?.ready, ...images, ...figures]),
         new Promise((r) => setTimeout(r, 7000)),
@@ -1205,7 +1215,7 @@ function monter(root) {
   function observer(c) {
     // M1 · Les blocs .rv restent visibles par défaut : on s'assure simplement de .in
     for (const e of $$('.rv:not(.in)', c)) e.classList.add('in');
-    for (const b of $$('.fig-box[data-kind="jsxgraph"]', c)) {
+    for (const b of $$('.fig-box[data-kind="tikz"]', c)) {
       if (figIO) figIO.observe(b);
       else figure(b);
     }
@@ -1435,7 +1445,7 @@ function ecouter() {
     }
 
     if (cur.apercu || !/^Arrow(Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || cur.menu?.open || optsOuvert) return;
-    if (e.target.closest?.('input,textarea,select,[contenteditable],.jxgbox,.xp-picker')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable],.mt-figure,.xp-cmd,.xp-picker')) return;
     const s = e.key === 'ArrowRight' ? 1 : -1;
     if (!cur.clavier(s)) cur.voisine(s);
   });

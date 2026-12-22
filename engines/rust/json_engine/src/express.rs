@@ -4,7 +4,7 @@
 //! (`pedagogy`) et le Studio : lecture des trous `\blank[id]{…}`, identifiants stables,
 //! contrôle de cohérence d'une fiche. Spécification : `doc/guides/FORMAT_EXPRESS.md`.
 
-use serde_json::{Map, Value};
+use serde_json::Value;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -383,21 +383,33 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
     msgs
 }
 
+/// Sorte d'une figure : `tikz` (dessinée par le moteur) ou `media` (image). Les fiches déjà
+/// publiées portent encore l'ancien nom `jsxgraph` : il désigne la même figure, refaite en TikZ.
+pub fn figure_kind(f: &Value) -> &str {
+    match f["kind"].as_str() {
+        Some("tikz" | "jsxgraph") => "tikz",
+        Some(k) => k,
+        None if ["ref", "code"].iter().any(|k| f[*k].as_str().is_some_and(|s| !s.is_empty())) => "tikz",
+        None => "media",
+    }
+}
+
 fn check_figures(v: &Value, at: &str, msgs: &mut Vec<String>) {
     match v {
         Value::Array(a) => a.iter().for_each(|x| check_figures(x, at, msgs)),
         Value::Object(o) => {
             if o.get("t").and_then(Value::as_str) == Some("figure") {
-                let items: Vec<&Map<String, Value>> = match o.get("items").and_then(Value::as_array) {
-                    Some(a) => a.iter().filter_map(Value::as_object).collect(),
-                    None => vec![o],
+                let items: Vec<&Value> = match o.get("items").and_then(Value::as_array) {
+                    Some(a) => a.iter().filter(|x| x.is_object()).collect(),
+                    None => vec![v],
                 };
+                let vide = |f: &Value, k: &str| f[k].as_str().is_none_or(|s| s.trim().is_empty());
                 for f in items {
-                    match f.get("kind").and_then(Value::as_str).unwrap_or("media") {
-                        "jsxgraph" if f.get("ref").and_then(Value::as_str).is_none_or(str::is_empty) => {
-                            msgs.push(format!("{at} : figure JSXGraph sans référence (ref)."));
+                    match figure_kind(f) {
+                        "tikz" if vide(f, "ref") && vide(f, "code") => {
+                            msgs.push(format!("{at} : figure TikZ sans référence (ref) ni code."));
                         }
-                        "media" if f.get("src").and_then(Value::as_str).is_none_or(str::is_empty) => {
+                        "media" if vide(f, "src") => {
                             msgs.push(format!("{at} : figure sans image (src)."));
                         }
                         _ => {}

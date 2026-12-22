@@ -274,7 +274,7 @@ fn build_hydrate_js() -> String {
     )
 }
 
-/// Figures JSXGraph déclarées dans le manifeste du chapitre : id → chemin du module.
+/// Figures TikZ déclarées dans le manifeste du chapitre : id → chemin du fichier.
 fn chapter_figures(public_dir: &Path, class_id: &str, chapter_id: &str) -> std::collections::BTreeMap<String, String> {
     let file = public_dir.join(format!("data/{class_id}/{chapter_id}/manifest.json"));
     fs::read_to_string(file)
@@ -741,7 +741,7 @@ fn main() {
                 };
 
                 let html = if json_engine::express::is_express(&rev_doc) {
-                    // Révision express : même rendu que l'app (sections, trous, figures JSXGraph).
+                    // Révision express : même rendu que l'app (sections, trous, figures TikZ).
                     let figures = chapter_figures(&public_dir, class_id, chapter_id);
                     let page = ExpressPage {
                         class_id,

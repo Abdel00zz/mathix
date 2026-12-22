@@ -7,8 +7,8 @@
  *   node scripts/express-import.mjs <page.html> <sortie.json> [--chapitre data/<classe>/<chapitre>]
  *
  * Avec --chapitre, les figures référencées sont ajoutées au manifeste du chapitre
- * (`figures[]`, chemin data/<classe>/<chapitre>/figures/<id>.js) s'il ne les déclare pas déjà.
- * Le code des figures n'est pas extrait : il est écrit à la main avec le kit JSXGraph.
+ * (`figures[]`, chemin data/<classe>/<chapitre>/figures/<id>.tikz) s'il ne les déclare pas déjà.
+ * Le code des figures n'est pas extrait : il est écrit à la main en TikZ.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -195,7 +195,7 @@ function figureSpec(box) {
     const parts = (leg.children || []).filter((c) => !(c.tag === 'b'));
     caption = clean(parts.map(inline).join(''));
   }
-  const spec = { kind: 'jsxgraph', ref };
+  const spec = { kind: 'tikz', ref };
   if (alt) spec.alt = alt;
   if (caption) spec.caption = caption;
   if (ref) figureRefs.set(ref, alt || caption.replace(/\$/g, ''));
@@ -466,7 +466,7 @@ if (chapDir) {
   const man = JSON.parse(fs.readFileSync(manPath, 'utf8'));
   const list = man.figures || [];
   for (const [id, title] of figureRefs) {
-    if (!list.some((f) => f.id === id)) list.push({ id, path: `${chapDir}/figures/${id}.js`, title });
+    if (!list.some((f) => f.id === id)) list.push({ id, path: `${chapDir}/figures/${id}.tikz`, title });
   }
   man.figures = list;
   fs.writeFileSync(manPath, JSON.stringify(man, null, 2) + '\n', 'utf8');

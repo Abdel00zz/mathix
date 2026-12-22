@@ -629,7 +629,7 @@ impl App {
                 }
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
-                // Manifeste du chapitre : figures JSXGraph des fiches express (repli : `figures/<id>.js`).
+                // Manifeste du chapitre : figures TikZ des fiches express (repli : `figures/<id>.tikz`).
                 self.queue_fetch(effs, &format!("data/{class_id}/{chapter_id}/manifest.json"), true);
                 // Crédit initial mesuré (3 % à l'ouverture, calculé par le cerveau dès chargement de la fiche)
                 let guest_manifest_verified = self.is_admin

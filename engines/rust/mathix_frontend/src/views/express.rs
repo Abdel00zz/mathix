@@ -1,7 +1,7 @@
 //! Rendu élève des fiches « Révision express » (`"format": "express"`).
 //!
 //! Une section à la fois, des trous à toucher ou à choisir, une correction par étapes
-//! pour chaque application, des figures JSXGraph ou des images. Le HTML produit ici est
+//! pour chaque application, des figures TikZ ou des images. Le HTML produit ici est
 //! statique ; `assets/js/express/runtime.js` lui donne vie (trous, corrections, bulles,
 //! figures). Format : `doc/guides/FORMAT_EXPRESS.md`.
 
@@ -14,9 +14,9 @@ use serde_json::{json, Map, Value};
 use crate::html::{esc, esc_attr};
 use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_css_len, tex_slot, try_render_tkztab};
 
-/// Version de vendor/jsxgraph : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
+/// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-const JSXGRAPH_V: &str = "1.14.4";
+const TIKZ_V: &str = "2.0.2";
 
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
@@ -26,7 +26,7 @@ pub struct ExpressPage<'a> {
     pub root_prefix: &'a str,
     /// Identifiants de progression (`b:<hash>:<bloc>:<nom>`) déjà révélés.
     pub revealed: Vec<String>,
-    /// Figures déclarées dans le manifeste du chapitre : id → chemin du module.
+    /// Figures déclarées dans le manifeste du chapitre : id → chemin du fichier `.tikz`.
     pub figures: BTreeMap<String, String>,
     pub pct: u64,
     pub pct_tip: &'a str,
@@ -312,13 +312,15 @@ impl Figs<'_> {
     fn chapter_dir(&self) -> String {
         format!("data/{}/{}", self.page.class_id, self.page.chapter_id)
     }
-    /// Module JSXGraph d'une figure : chemin du manifeste, sinon `figures/<ref>.js`.
-    fn module_url(&self, r: &str, explicit: &str) -> String {
+    /// Fichier TikZ d'une figure : chemin du manifeste, sinon `figures/<ref>.tikz`.
+    /// Un manifeste publié avant le passage à TikZ donne encore un chemin en `.js`.
+    fn tikz_url(&self, r: &str, explicit: &str) -> String {
         let rel = if !explicit.trim().is_empty() {
             explicit.to_string()
         } else {
-            self.page.figures.get(r).cloned().unwrap_or_else(|| format!("figures/{r}.js"))
+            self.page.figures.get(r).cloned().unwrap_or_else(|| format!("figures/{r}.tikz"))
         };
+        let rel = rel.strip_suffix(".js").map(|b| format!("{b}.tikz")).unwrap_or(rel);
         resolve_media_src(&rel, &self.chapter_dir(), self.page.root_prefix)
     }
 }
@@ -331,7 +333,7 @@ fn aspect_css(raw: &str) -> Option<String> {
 
 fn fig_box(it: &Value, f: &Figs, extra_cls: &str) -> String {
     let r = text_of(it, "ref");
-    let kind = it["kind"].as_str().unwrap_or(if r.is_empty() { "media" } else { "jsxgraph" });
+    let kind = express::figure_kind(it);
     let alt = text_of(it, "alt");
     let mut box_style = String::new();
     if let Some(w) = it["width"].as_str().and_then(sanitize_css_len) {
@@ -347,15 +349,21 @@ fn fig_box(it: &Value, f: &Figs, extra_cls: &str) -> String {
     let cap = text_of(it, "legend");
     let legend = if cap.is_empty() { String::new() } else { format!(r#"<p class="legende">{}</p>"#, mk(cap, &Ctx::plain())) };
     let style_attr = |s: &str| if s.is_empty() { String::new() } else { format!(r#" style="{s}""#) };
-    if kind == "jsxgraph" {
+    if kind == "tikz" {
         if framed == Some(false) {
             stage_style.push_str("border:0;");
         }
-        let src = f.module_url(r, if text_of(it, "src").ends_with(".js") { text_of(it, "src") } else { "" });
+        // Le code écrit dans la fiche passe avant le fichier du chapitre.
+        let code = text_of(it, "code");
+        let source = if code.trim().is_empty() {
+            let src = f.tikz_url(r, if text_of(it, "src").ends_with(".tikz") { text_of(it, "src") } else { "" });
+            format!(r#"data-src="{}""#, esc_attr(&src))
+        } else {
+            format!(r#"data-code="{}""#, esc_attr(code).replace('\n', "&#10;"))
+        };
         format!(
-            r#"<div class="fig-box{extra_cls}" data-kind="jsxgraph" data-fig="{}" data-src="{}"{}><div class="stage"{}><div class="xp-jxg" role="img" aria-label="{}"></div></div><div class="pied"></div>{legend}</div>"#,
+            r#"<div class="fig-box{extra_cls}" data-kind="tikz" data-fig="{}" {source}{}><div class="stage"{}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div>{legend}</div>"#,
             esc_attr(r),
-            esc_attr(&src),
             style_attr(&box_style),
             style_attr(&stage_style),
             esc_attr(alt)
@@ -749,7 +757,7 @@ fn data_json(doc: &Value, page: &ExpressPage, sh: &str) -> String {
         "lex": lex,
         "mots": doc.get("consignes").cloned().unwrap_or_else(|| json!({})),
         "consignes": format!("{}public/data/consignes.json", page.root_prefix),
-        "jxg": format!("{}vendor/jsxgraph/jsxgraphcore.js?v={JSXGRAPH_V}", page.root_prefix),
+        "tikz": format!("{}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}", page.root_prefix),
         "revealed": revealed,
         "preview": page.preview,
     });
@@ -1011,15 +1019,22 @@ mod tests {
     }
 
     #[test]
-    fn jsxgraph_figure_resolves_module_from_manifest_or_convention() {
+    fn tikz_figure_resolves_file_from_manifest_convention_or_inline_code() {
         let mut p = page();
-        p.figures.insert("hero".into(), "figures/heros.js".into());
+        p.figures.insert("hero".into(), "figures/heros.tikz".into());
         let f = Figs { page: &p };
-        let a = figure_html(&json!({ "kind": "jsxgraph", "ref": "hero", "width": "320", "aspect": "4/3" }), &f);
-        assert!(a.contains(r#"data-src="public/data/2eme-bac-sc-ex/complexes/figures/heros.js""#), "{a}");
+        let a = figure_html(&json!({ "kind": "tikz", "ref": "hero", "width": "320", "aspect": "4/3" }), &f);
+        assert!(a.contains(r#"data-src="public/data/2eme-bac-sc-ex/complexes/figures/heros.tikz""#), "{a}");
         assert!(a.contains("width:320px") && a.contains("aspect-ratio:4/3"), "{a}");
         let b = figure_html(&json!({ "ref": "milieu" }), &f);
-        assert!(b.contains("figures/milieu.js"), "{b}");
+        assert!(b.contains("figures/milieu.tikz"), "{b}");
+        let c = figure_html(&json!({ "kind": "tikz", "code": "\\draw (0,0) -- (1,\"1\");\n% fin" }), &f);
+        assert!(c.contains(r#"data-code="\draw (0,0) -- (1,&quot;1&quot;);&#10;% fin""#) && !c.contains("data-src"), "{c}");
+        // fiche et manifeste publiés avant le passage à TikZ
+        p.figures.insert("vieux".into(), "figures/vieux.js".into());
+        let f = Figs { page: &p };
+        let d = figure_html(&json!({ "kind": "jsxgraph", "ref": "vieux" }), &f);
+        assert!(d.contains(r#"data-kind="tikz""#) && d.contains("figures/vieux.tikz"), "{d}");
         let m = figure_html(&json!({ "kind": "media", "src": "img/a.png", "align": "right" }), &f);
         assert!(m.contains("fig--right") && m.contains("<img src=\"public/data/2eme-bac-sc-ex/complexes/img/a.png\""), "{m}");
     }

@@ -1,8 +1,8 @@
 # Format « Révision express » (`"format": "express"`)
 
 Format JSON des fiches de révision express, rendu par `views/express.rs` (élève, fiches statiques)
-et animé par `assets/js/express/runtime.js`. Les figures interactives utilisent JSXGraph
-(`vendor/jsxgraph`) au travers du kit `assets/js/express/jxg-kit.js`.
+et animé par `assets/js/express/runtime.js`. Les figures sont écrites en TikZ et
+dessinées par `vendor/mathix-tikz`, monté dans la page par `assets/js/express/tikz-kit.js`.
 
 Une fiche est découpée en **sections** (une à la fois à l'écran). Chaque section suit le même
 trajet : une question d'ouverture, un point de départ, un objectif, des **idées** (le cours), des
@@ -141,7 +141,8 @@ Deux sortes de figures, avec les mêmes réglages de position et de taille :
 
 ```jsonc
 { "kind": "media",    "src": "figures/plan.png", "alt": "…", "caption": "…" }
-{ "kind": "jsxgraph", "ref": "conjugue",          "alt": "…", "caption": "…" }
+{ "kind": "tikz",     "ref": "conjugue",         "alt": "…", "caption": "…" }
+{ "kind": "tikz",     "code": "\\draw (0,0) circle (1);", "alt": "…" }
 ```
 
 Réglages communs (Studio) :
@@ -151,57 +152,80 @@ Réglages communs (Studio) :
 | `width` | px ou % (`520`, `"80%"`) | 520 px (seule), partagée en rangée |
 | `align` | `center`, `left`, `right` | `center` |
 | `float` | `none`, `left`, `right` (texte autour) | `none` |
-| `aspect` | rapport largeur/hauteur (`1`, `1.5`, `"auto"` pour un média) | `1` |
+| `aspect` | rapport largeur/hauteur (`1`, `1.5`, `"auto"` pour un média) | celui du dessin |
 | `frame` | `true` / `false` (cadre fin) | `true` |
 | `zoomable` | média seulement | `true` |
 
-### 4.1 Figures JSXGraph : code et manifeste
+### 4.1 Figures TikZ : code et manifeste
 
-Le code d'une figure vit dans le dossier de son chapitre, un fichier par figure :
+Le code d'une figure s'écrit dans la fiche (champ `code`, éditable dans le Studio) ou dans un
+fichier du chapitre, un par figure :
 
 ```
-public/data/<classe>/<chapitre>/figures/<id>.js
+public/data/<classe>/<chapitre>/figures/<id>.tikz
 ```
 
-et il est déclaré dans le manifeste du chapitre :
+déclaré dans le manifeste du chapitre :
 
 ```jsonc
 "figures": [
-  { "id": "conjugue", "path": "data/2eme-bac-sc-ex/complexes/figures/conjugue.js",
+  { "id": "conjugue", "path": "data/2eme-bac-sc-ex/complexes/figures/conjugue.tikz",
     "title": "Conjugué et symétries" }
 ]
 ```
 
-Un module de figure exporte par défaut un objet, ou une fonction `(H) => objet` qui reçoit
-les outils de calcul `H` (`add`, `sub`, `mul`, `mid`, `pol`, `len`, `deg`, `cx`, `num`,
-`piFrac`, `nearest`, `fait`…). Le kit (`assets/js/express/jxg-kit.js`) dessine, gère les
-poignées, les curseurs, les lectures en direct et le guide.
+C'est du TikZ ordinaire. Les lignes `%!` rendent la figure vivante ; LaTeX les ignore.
 
-```js
-// public/data/2eme-bac-sc-ex/complexes/figures/hero.js
-export default (H) => ({
-  box: [-0.75, 4.25, -0.75, 4.25],      // [xmin, xmax, ymin, ymax]
-  axes: { unit: true },                 // { re, im, origin, unit } ou false ; grid: pas | false
-  state: { M: [3, 2] },                 // état initial : points, nombres, angles
-  handles: { M: { bounds: [0, 3.4, 0, 3.6] } },     // poignées ; { angle: 't' } pour un angle
-  // sliders: { k: { min, max, step, label: (k) => tex, aria } },
-  // ok: (s) => bool,                   // l'état est-il acceptable ?
-  // scene(K) { … },                    // objets fixes
-  draw(K, { M }) {                      // chaque objet a une clé ; un appel le crée puis le met à jour
-    K.seg('px', M, [M[0], 0], { dash: true, fine: true });
-    K.vec('v', [0, 0], M);
-    K.pt('M', M);
-    K.lab('lM', M, 'z=x+iy', 90);       // étiquette TeX, direction en degrés
-  },
-  read: ({ M }) => [`z=${H.cx(M)}`],    // lectures sous la figure, après un premier geste
-  // names: ['le nombre', …],           // nom de chaque lecture
-  // say: (s) => '',                    // phrase d'état
-  guide: [['M v lM', '$z$ : un point, un vecteur et un nombre.']],  // sens d'un objet touché
-});
+```latex
+% f(x) = x²/2 et sa tangente
+%! vue -1:9 -1:9
+%! curseur a = 1.5 [0:3:0.1] {$a$}
+%! calcule y = (\a)^2/2
+%! affiche {$f(a)=\y$ \\ hauteur de $M$}
+% suivre a = x/2.5
+\begin{tikzpicture}[x=2.5cm,y=1.6cm]
+  \draw[->] (-.3,0) -- (3.5,0);
+  \draw[very thick,domain=0:3,samples=60] plot (\x,{\x^2/2});
+  \fill[blue] (\a,\y) circle (2.4pt) node[right] {$M$};
+\end{tikzpicture}
 ```
 
-`H.fait('z_B-z_A')` vaut vrai quand l'élève a trouvé le trou dont la réponse est ce TeX :
-la figure peut alors montrer davantage (la figure est redessinée à chaque trou trouvé).
+| Commande de la bibliothèque | Effet |
+|---|---|
+| `%! vue xmin:xmax ymin:ymax` | cadre fixe, en cm (nombres seuls) |
+| `%! curseur a = 1 [0:5:0.1] {$a$}` | curseur |
+| `%! choix k = 1 {Cas 1, Cas 2}` | boutons ; `\k` vaut 1, 2… |
+| `%! point M = (1,2) dans -3:3 -2:2 pas 0.5` | point à déplacer ; `\Mx`, `\My` sont ses coordonnées. Aussi `sur cercle (0,0) 2 angles 24`, `sur segment A B`, `sur courbe {…} dans a:b` |
+| `%! calcule d = expression` | grandeur calculée |
+| `%! affiche {valeur \\ note} si condition` | une lecture sous la figure ; un texte qui commence par `\\` complète la note de la précédente |
+| `%! rotation az el` | figure dans l'espace qu'on tourne, avec `[3d view={\az}{\el}]` |
+
+Angles en degrés ; dans `plot`, écrire `sin(deg(\x))` pour un angle en radians. Une ligne `%!`
+inconnue est une erreur, affichée à la place de la figure.
+
+Quatre commentaires de plus, propres aux fiches (`tikz-kit.js`) :
+
+| Commentaire | Effet |
+|---|---|
+| `% suivre a = x/2.5` | glisser sur la figure règle le curseur (`2.5` : l'échelle de l'axe ; on peut ajouter un décalage, `x/2.5-2`) |
+| `% guide M N : phrase` | phrase montrée quand on vise ces points |
+| `% aimant M : \p \q si \g` | le point saute en `(\p,\q)` quand `\g` est vrai |
+| `% trou f : z_B-z_A` | `\f` vaut 1 quand l'élève a trouvé le trou dont la réponse est ce TeX : la figure peut alors montrer davantage |
+
+Dans les textes, trois commandes complètent `\num` : `\val{\num[precision=6]{…}}` écrit
+« = 1,5 » ou « ≈ 0,67 » selon que la valeur est exacte ou arrondie ;
+`\cx{\num{a}}{\num{b}}` écrit a + bi (`\cxp` ajoute les parenthèses utiles) ;
+`\radian{\num{60}}` écrit π/3.
+
+Dans l'argument d'une commande (`\sqrt{…}`, `\dfrac{…}{…}`), entourer les variables de `\num` :
+`\sqrt{\num{\s}}`, car `\sqrt{\s}` ne serait pas remplacé.
+
+Couleurs : `blue`, `red`, `gray`, `darkgray` (axes), `lightgray` (quadrillage), aux teintes de la
+fiche. Les parties cachées des figures dans l'espace ne sont pas calculées : il faut les tracer
+en `dashed` (voir `geometrie-analytique-espace/figures/tetraedre.tikz`).
+
+Les fiches publiées avant le passage à TikZ portent `"kind": "jsxgraph"` : c'est lu comme
+`"tikz"`, avec la même référence.
 
 ## 5. Studio
 
@@ -213,8 +237,8 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
 - **Blocs** : type (idée, cadre, application), titres, puis le contenu en JSON (éléments,
   étapes, réglages des trous). Les trous du bloc sont listés (nom et réponse ; en pointillé,
   ceux de la correction, qui ne comptent pas dans la progression).
-- **Figures** : pour chaque figure, sa sorte (JSXGraph ou image), le module (choisi parmi
-  `figures[]` du manifeste) ou l'image (chemin, URL ou médiathèque), le texte alternatif, la
+- **Figures** : pour chaque figure, sa sorte (TikZ ou image), la figure du chapitre
+  (choisie parmi `figures[]` du manifeste) ou son code TikZ, ou l'image (chemin, URL ou médiathèque), le texte alternatif, la
   légende, et la mise en page (§ 4) avec un schéma de placement. Boutons pour ajouter une
   figure à un bloc, à une rangée ou à l'accueil.
 - **Vérification** : le lint du format (trous sans réponse ou en double, mots de consigne et
@@ -223,9 +247,8 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
 - **Nouvelle fiche** : « Nouvelle révision » dans les ressources d'un chapitre crée une fiche
   express.
 
-Le Studio publie le JSON de la fiche. Le **code** d'une figure JSXGraph n'est pas publié
-par le Studio : c'est un fichier du site (`public/data/<classe>/<chapitre>/figures/<id>.js`)
-déployé avec lui, pour qu'aucun script ne soit servi aux élèves depuis la base de données.
+Le Studio publie le JSON de la fiche, code TikZ compris : c'est un texte lu par le moteur, jamais
+exécuté comme un script. Les fichiers `figures/<id>.tikz`, eux, sont déployés avec le site.
 
 ## 6. Conversion des anciennes fiches
 
@@ -248,5 +271,5 @@ méthode, « cela permet de », attention, résumé → `cadre` ; `\qst{…}` �
 
 Ce que la conversion ne peut pas écrire, et qui reste à faire à la main dans le Studio :
 les objectifs de section, les trous « ··· » (choix et erreurs expliquées) et les figures
-JSXGraph annoncées par les anciennes fiches (`graphId`, jamais écrites), listées par le rapport.
+annoncées par les anciennes fiches (`graphId`, jamais écrites), listées par le rapport.
 
