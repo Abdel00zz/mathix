@@ -19,7 +19,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "2.1.0";
+pub(crate) const TIKZ_V: &str = "2.2.0";
 
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
@@ -558,7 +558,7 @@ impl<'a> Figs<'a> {
             return String::new();
         }
         self.figures.set(self.figures.get() + 1);
-        format!(r#"<{tag} class="legende"><b>Figure {}&#8239;:</b> <em>{}</em></{tag}>"#, self.figures.get(), mk(texte, &Ctx::plain()))
+        format!(r#"<{tag} class="legende"><b>Figure {}<span class="dp">&#8239;:</span></b> <em>{}</em></{tag}>"#, self.figures.get(), mk(texte, &Ctx::plain()))
     }
     fn chapter_dir(&self) -> String {
         format!("data/{}/{}", self.page.class_id, self.page.chapter_id)

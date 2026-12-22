@@ -1,15 +1,8 @@
 % rotation de centre Ω et d'angle θ : z′ − ω = e^{iθ}(z − ω)
-%! vue -2.4:2.6 -1.7:2.1
-%! curseur s = 0 [0:360:15] {$\theta$ (degrés)}
-% etape {Le centre $\Omega$ ne bouge jamais. On tourne autour de lui.} : s=0
-% etape {On tourne de $\frac\pi3$ : l’angle change, la distance à $\Omega$ reste la même.} : s=60
-% etape {Un quart de tour : $e^{i\frac\pi2}=i{.}$ Il suffit donc de multiplier par $i{.}$} : s=90
-%! mission {Réglez $\theta$ pour que l’image soit la symétrique par rapport à $\Omega{.}$} : \s==180
-%! affiche {$z'=z$ \\ rien ne bouge} si \s==0 || \s==360
-%! affiche {$z'-\omega=-(z-\omega)$ \\ un demi-tour} si \s==180
-%! affiche {$z'-\omega=i\,(z-\omega)$ \\ un quart de tour} si \s==90
-%! affiche {$z'-\omega=-i\,(z-\omega)$ \\ trois quarts de tour} si \s==270
-%! affiche {$z'-\omega=e^{i\radian{\num{\s}}}(z-\omega)$} si \s!=0 && \s!=90 && \s!=180 && \s!=270 && \s!=360
+%! vue -1.6:2.2 -1.35:2
+% etape {On tourne autour du centre $\Omega{.}$ Lui ne bouge jamais.} : s=0 | r=1
+% etape {Chaque point tourne du même angle $\viol{\theta}{.}$ Sa distance à $\Omega$ ne change pas.} : s=75 2s
+% bilan {Depuis le centre, on multiplie par $e^{i\theta}$ : $z'-\omega=e^{i\theta}(z-\omega){.}$} : p=1 1.2s
 \coordinate (O) at (0,0);
 \coordinate (M) at (1.2,.1);
 \coordinate (P) at (1.75,.5);
@@ -17,16 +10,18 @@
 \coordinate (N) at ($(O)!1!\s:(M)$);
 \coordinate (U) at ($(O)!1!\s:(P)$);
 \coordinate (V) at ($(O)!1!\s:(Q)$);
-\draw[gray!45] (O) circle (1.2042);
-\draw[gray,dashed] (O) -- (M) (O) -- (N);
+\pgfmathsetmacro{\o}{min(1,\s/15)}
+\draw[gray!45,trace=\r] (O) circle (1.2042);
+\draw[gray,dashed,trace=\r] (O) -- (M);
+\draw[gray,dashed,opacity=\o] (O) -- (N);
 \filldraw[fill=blue!12,draw=blue,thick] (M) -- (P) -- (Q) -- cycle;
-\filldraw[fill=green!16,draw=green,thick,fill opacity=.7] (N) -- (U) -- (V) -- cycle;
-\ifdim\s pt>4pt \draw[->,violet,thick] (4.76:.55) arc (4.76:{4.76+\s}:.55);\fi
-\ifdim\s pt>29pt \node[violet] at ({4.76+\s/2}:.78) {$\theta$};\fi
+\filldraw[fill=green!16,draw=green,thick,fill opacity={.7*\o},draw opacity=\o] (N) -- (U) -- (V) -- cycle;
+\ifdim\s pt>4pt \draw[->,violet,thick] (4.76:.5) arc (4.76:{4.76+\s}:.5);\fi
+\ifdim\s pt>29pt \node[violet] at ({4.76+\s/2}:.72) {$\theta$};\fi
 \fill (O) circle (2.4pt);
-\fill[blue] (M) circle (2.4pt);
-\fill[green] (N) circle (2.4pt);
-\node at ({\s/2+184}:.27) {$\Omega$};
+\fill[blue] (M) circle (2.6pt);
+\fill[green,opacity=\o] (N) circle (2.6pt);
+\node[below left,pulse=\p] at (O) {$\Omega$};
 \node[blue,below right] at (M) {$M$};
-\pgfmathsetmacro{\o}{(\s>25 && \s<335) ? 1 : 0}
-\node[green,opacity=\o] at ({4.76+\s-13}:1.42) {$M'$};
+\pgfmathsetmacro{\q}{max(0,min(1,(\s-45)/20))}
+\node[green,opacity=\q] at ({4.76+\s-14}:1.42) {$M'$};

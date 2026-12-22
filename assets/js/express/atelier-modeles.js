@@ -150,9 +150,17 @@ export const AIDE = [
     [R`\val{\num[precision=6]{\d}}`, 'Écrit « = 1,5 » ou « ≈ 0,67 » si la valeur est arrondie.'],
     [R`\cx{\num{\a}}{\num{\b}}`, 'Écrit a + bi correctement ; \\cxp ajoute les parenthèses.'],
     [R`\radian{\num{60}}`, 'Écrit π/3 (angle entier, en degrés).'],
-    [R`% etape {On tourne d’un quart de tour.} : a=90`, R`Une étape : sa phrase, puis les valeurs où la figure va en douceur. L’élève avance à son rythme.`],
+    [R`% etape {On tourne d’un quart de tour.} : a=90`, R`Une étape de l’explication : sa phrase, puis les valeurs où la figure va en douceur. La figure s’anime seule.`],
+    [R`% bilan {Donc $i^2=-1{.}$}`, R`La conclusion, sur fond vert. Dans une phrase, \bleu{…}, \viol{…} et \vrai{…} reprennent la couleur d’un trait.`],
     [R`% trou f : z_B-z_A`, R`\f vaut 1 quand l'élève a trouvé ce trou, sinon 0.`],
     [R`%! mission {Obtenez $d=2$.} : abs(\d-2)<0.05`, 'Objectif validé quand la condition devient vraie.']]],
+  ['Animations', [
+    [R`% etape {Voici $z$.} : a=0 | e=1`, 'À la première étape, ce qui précède « | » est l’état de départ ; la suite est jouée.'],
+    [R`… : u=1, v=1 ~cascade | k=2 ~rebond 0.8s`, 'Des temps joués l’un après l’autre. Allures : lisse, lineaire, lance, pose, rebond.'],
+    [R`\draw[->,trace=\u] (0,0) -- (2,1);`, 'Le trait avance quand \\u va de 0 à 1. « trace=0.3:0.6 » : une portion.'],
+    [R`\node[ecris=\u] at (2,1) {$z$};`, 'Le texte s’écrit. Aussi : pousse, monte.'],
+    [R`\node[vient={(0,0):\u}] at (2,1) {$z$};`, 'Part du point donné et rejoint sa place.'],
+    [R`\node[pulse=\p] at (2,1) {$z$};`, 'Grossit un instant pour attirer l’œil ; « cerne » trace un cadre qui s’efface.']]],
   ['Simulations', [
     [R`%! etat x=0, v=3`, 'Valeurs de départ.'],
     [R`%! derive x=\v, v=-\x`, R`Équations différentielles ; \t est le temps.`],

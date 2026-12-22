@@ -1,23 +1,19 @@
 % OABC parallélogramme : le vecteur AB glissé en O arrive en C, donc z_C = z_B − z_A
-%! vue -1.6:5.2 -1:4.9
-%! point A = (3,1) dans 1.5:3.5 -0.5:1.5 pas 0.5
-%! point B = (4,4) dans 2:4.5 2.5:4.5 pas 0.5
-% etape {On connaît $O$, $A$ et $B{.}$ Où placer $C$ ?} : A=(3,1), B=(4,4), s=0, w=0, r=0
-% etape {Dans $OABC$, les vecteurs $\overrightarrow{OC}$ et $\overrightarrow{AB}$ sont égaux : on fait glisser $\overrightarrow{AB}$ jusqu’en $O{.}$} : s=1, w=1
-% etape {La flèche s’arrête en $C{.}$ On lit $z_C=z_B-z_A{.}$} : r=1
-%! mission {Déplacez $A$ ou $B$ pour que $C$ soit sur l’axe des imaginaires.} : \r>0.9 && \p==0
-%! calcule p = \Bx-\Ax
-%! calcule q = \By-\Ay
-%! affiche {$z_C=\cxp{\num{\Bx}}{\num{\By}}-\cxp{\num{\Ax}}{\num{\Ay}}=\cx{\num{\p}}{\num{\q}}$}
-\draw[->,darkgray] (-1.6,0) -- (5.1,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-1) -- (0,4.8) node[below right,font=\small] {$\mathrm{Im}$};
+%! vue -1:5.1 -0.8:4.9
+% etape {On connaît $O$, $A(3+i)$ et $B(4+4i){.}$ On cherche le point $C{.}$} 
+% etape {Dans le parallélogramme $OABC$, deux côtés opposés sont le même vecteur : $\bleu{\overrightarrow{AB}}=\vrai{\overrightarrow{OC}}{.}$} : h=1
+% etape {On fait donc glisser $\overrightarrow{AB}$ jusqu’en $O{.}$ La flèche s’arrête en $\vrai{C}{.}$} : s=1 1.6s | c=1 ~rebond 0.7s | r=1
+% bilan {$z_C=z_B-z_A{.}$ Ici, $z_C=(4+4i)-(3+i)=1+3i{.}$} : p=1 1.4s
+\draw[->,gray] (-1,0) -- (5,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-0.8) -- (0,4.8) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
-\coordinate (C) at (\p,\q);
-\fill[blue,opacity={.07*\r}] (0,0) -- (A) -- (B) -- (C) -- cycle;
-\draw[thick,opacity=\r] (C) -- (B);
-\draw[thick] (0,0) -- (A);
-\draw[->,blue,very thick] (A) -- (B);
-\draw[->,green,very thick,opacity=\w] ({\Ax*(1-\s)},{\Ay*(1-\s)}) -- ({\Bx-\Ax*\s},{\By-\Ay*\s});
-\node[below right] at (A) {$A$};
-\node[above=4pt] at (B) {$B$};
-\node[green,above left,opacity=\r] at (C) {$C$};
+\fill[blue,opacity={.07*\r}] (0,0) -- (3,1) -- (4,4) -- (1,3) -- cycle;
+\draw[thick,trace=\r] (1,3) -- (4,4);
+\draw[thick] (0,0) -- (3,1);
+\draw[thick] (3,1) -- (4,4);
+\draw[->,blue,very thick,trace=\h] (3,1) -- (4,4);
+\draw[->,green,very thick,opacity={min(1,6*\s)}] ({3*(1-\s)},{1-\s}) -- ({4-3*\s},{4-\s});
+\fill (3,1) circle (2pt) (4,4) circle (2pt);
+\node[below right] at (3,1) {$A$};
+\node[above=3pt] at (4,4) {$B$};
+\node[green,above left,pousse=\c,pulse=\p] at (1,3) {$C$};

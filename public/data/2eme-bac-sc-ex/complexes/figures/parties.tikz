@@ -1,21 +1,17 @@
 % partie réelle et partie imaginaire : les projections de M sur les axes
-%! vue -1.8:4.6 -1.7:3.4
-%! point M = (3,2) dans -1:4 -1:3 pas 0.5
-% etape {Le nombre $z=3+2i$ est représenté par le point $M{.}$} : M=(3,2), u=0, v=0
-% etape {On descend sur l’axe des réels et on lit $\operatorname{Re}(z)=3{.}$} : u=1
-% etape {On va sur l’autre axe et on lit $\operatorname{Im}(z)=2{.}$ C’est un réel : pas de $i{.}$} : v=1
-%! mission {Placez $M$ pour que $z$ soit un imaginaire pur.} : \v>0.9 && \Mx==0 && \My!=0
-%! affiche {$z=\cx{\num{\Mx}}{\num{\My}}$ \\ le nombre}
-%! affiche {$\operatorname{Re}(z)=\num{\Mx}$ \\ partie réelle}
-%! affiche {$\operatorname{Im}(z)=\num{\My}$ \\ partie imaginaire}
-\draw[->,darkgray] (-1.8,0) -- (4.5,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-1.7) -- (0,3.3) node[below right,font=\small] {$\mathrm{Im}$};
-\pgfmathsetmacro{\b}{\My<0 ? 1 : -1}
-\pgfmathsetmacro{\a}{\Mx<0 ? 1 : -1}
-\draw[blue,dashed,opacity=\u] (M) -- (\Mx,{\My*(1-\u)});
-\draw[violet,dashed,opacity=\v] (M) -- ({\Mx*(1-\v)},\My);
-\fill[blue,opacity=\u] (\Mx,0) circle (2.4pt);
-\fill[violet,opacity=\v] (0,\My) circle (2.4pt);
-\node[blue,opacity=\u] at (\Mx,{.34*\b}) {$\num{\Mx}$};
-\node[violet,opacity=\v] at ({.3*\a},\My) {$\num{\My}$};
-\node at ({\Mx-.1*\a},{\My-.36*\b}) {$M(z)$};
+%! vue -0.9:4.5 -0.9:3.3
+% etape {Le nombre $z=3+2i$ est le point $M{.}$ Il faut deux nombres pour le placer.} : | m=1 ~rebond 0.8s
+% etape {Sur l’axe horizontal, on lit $\bleu{3}$ : c’est la \bleu{partie réelle}.} : p=1 0.8s | u=1 | a=1 0.6s
+% etape {Sur l’axe vertical, on lit $\viol{2}$ : c’est la \viol{partie imaginaire}.} : q=1 0.8s | v=1 | b=1 0.6s
+% bilan {$\operatorname{Re}(z)=3$ et $\operatorname{Im}(z)=2{.}$ Ce sont deux réels : on n’écrit pas $2i{.}$} : c=1, d=1 ~cascade 1.4s
+\draw[->,gray] (-0.9,0) -- (4.4,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-0.9) -- (0,3.2) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
+\node[below left,font=\small,darkgray] at (0,0) {$O$};
+\draw[blue,dashed,trace=\p] (3,2) -- (3,0);
+\draw[violet,dashed,trace=\q] (3,2) -- (0,2);
+\draw[->,blue,very thick,trace=\u] (0,0) -- (3,0);
+\draw[->,violet,very thick,trace=\v] (0,0) -- (0,2);
+\node[blue,below=3pt,ecris=\a,pulse=\c] at (3,0) {$3$};
+\node[violet,left=3pt,ecris=\b,pulse=\d] at (0,2) {$2$};
+\fill[pousse=\m] (3,2) circle (2.4pt);
+\node[above right,opacity=\m] at (3,2) {$M(z)$};

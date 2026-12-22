@@ -1,35 +1,26 @@
 % équation z² − 4z + c = 0 : les solutions selon le signe de Δ
-%! vue -0.7:5 -2.8:2.8
-%! curseur d = 4 [-16:4:1] {$\Delta$}
-% etape {$\Delta>0$ : deux solutions réelles, à égale distance du centre.} : d=4
-% etape {$\Delta=0$ : elles se rejoignent. Il n’en reste qu’une, dite double.} : d=0
-% etape {$\Delta\lt0$ : elles quittent l’axe des réels, l’une vers le haut, l’autre vers le bas. Elles sont conjuguées.} : d=-9
-%! mission {Réglez $\Delta$ pour obtenir $2-2i$ et $2+2i{.}$} : \d==-16
-%! calcule c = (16-\d)/4
+%! vue -0.7:4.9 -2.3:2.5
+% etape {\bleu{$\Delta>0$} : deux solutions réelles. Elles sont sur l’axe, à égale distance de $2{.}$} : d=5 | e=1, f=1 ~cascade ~rebond 0.7s
+% etape {\bleu{$\Delta=0$} : elles se sont rejointes. Il reste une seule solution, $2{.}$} : d=0 1.6s
+% etape {\bleu{$\Delta\lt0$} : elles quittent l’axe des réels, l’une vers le haut, l’autre vers le bas.} : d=-9 1.8s
+% bilan {Dans $\mathbb{C}$, il y a toujours des solutions. Quand $\Delta\lt0$, elles sont conjuguées.} : p=1 1.2s
 %! calcule h = sqrt(abs(\d))/2
-%! calcule r = abs(\h*100-round(\h*100))<1e-6
-%! affiche {$z^2-4z+\num{\c}=0$ \\ l’équation}
-%! affiche {$2\pm\num{\h}\,i$ \\ deux solutions conjuguées} si \d<0 && \r && \h!=1
-%! affiche {$2\pm i$ \\ deux solutions conjuguées} si \d<0 && \h==1
-%! affiche {$\approx2\pm\num{\h}\,i$ \\ deux solutions conjuguées} si \d<0 && not(\r)
-%! affiche {$2$ \\ une solution double} si \d==0
-%! affiche {$2\pm\num{\h}$ \\ deux solutions réelles} si \d>0 && \r
-%! affiche {$\approx2\pm\num{\h}$ \\ deux solutions réelles} si \d>0 && not(\r)
-\draw[->,darkgray] (-0.7,0) -- (4.9,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-2.8) -- (0,2.7) node[below right,font=\small] {$\mathrm{Im}$};
+\draw[->,gray] (-0.7,0) -- (4.8,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-2.3) -- (0,2.4) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
 \pgfmathsetmacro{\g}{\d<0 ? 0 : \h}
 \pgfmathsetmacro{\v}{\d<0 ? \h : 0}
-\pgfmathsetmacro{\k}{\h<.12 ? 0 : 1}
-\draw[gray!70,dashed] (2,-2.7) -- (2,2.7);
-\draw[blue!45,very thick] ({2-\g},{-\v}) -- ({2+\g},\v);
+\pgfmathsetmacro{\k}{min(1,max(0,(\h-.25)*4))}
+\draw[gray!70,dashed] (2,-2.2) -- (2,2.3);
+\draw[blue!45,very thick,opacity=\f] ({2-\g},{-\v}) -- ({2+\g},\v);
 \fill[darkgray] (2,0) circle (1.6pt);
-\fill[blue] ({2-\g},{-\v}) circle (2.6pt) ({2+\g},\v) circle (2.6pt);
-\node[font=\small,darkgray] at (1.72,-.28) {$2$};
+\fill[blue,pousse=\e,pulse=\p] ({2-\g},{-\v}) circle (2.8pt);
+\fill[blue,pousse=\f,pulse=\p] ({2+\g},\v) circle (2.8pt);
+\node[font=\small,darkgray] at (1.76,-.28) {$2$};
 \ifdim\d pt<0pt
   \node[blue,right=6pt,opacity=\k] at (2,\v) {$z_2$};
   \node[blue,right=6pt,opacity=\k] at (2,-\v) {$z_1=\overline{z_2}$};
 \else
-  \node[blue,above=6pt,opacity=\k] at ({2-\g},0) {$z_1$};
-  \node[blue,above=6pt,opacity=\k] at ({2+\g},0) {$z_2$};
+  \node[blue,above=5pt,opacity={\k*\e}] at ({2-\g},0) {$z_1$};
+  \node[blue,above=5pt,opacity={\k*\f}] at ({2+\g},0) {$z_2$};
 \fi

@@ -98,4 +98,11 @@ test('étapes d’une figure : valeurs cumulées, points à part', async () => {
   assert.deepEqual(etape.map((e) => e.t), ['Voici $M$.', 'On tourne.']);
   assert.deepEqual(etape[1].v, { u: 1, M: [2, -1], a: 90 });
   assert.deepEqual(valeursEtape(etape[1]), { u: 1, a: 90 });
+  // Le premier temps de la première étape est l'état de départ ; une variable jamais posée part de 0.
+  const C = commentaires('% etape {Voici.} : k=2 | e=1 ~rebond 0.8s\n% bilan {Donc.} : p=1, k=3 | 0.5s');
+  assert.deepEqual(C.depart, { e: 0, p: 0, k: 2 });
+  assert.deepEqual(C.etape.map((e) => [e.jeu, e.v, !!e.bilan]), [['e=1 ~rebond 0.8s', { e: 1, p: 0, k: 2 }, false], ['p=1, k=3 | 0.5s', { e: 1, p: 1, k: 3 }, true]]);
+  assert.deepEqual(MT.scenario(C.etape[0].jeu), [{ v: { e: 1 }, duree: 800, allure: 'rebond', cascade: false }]);
+  assert.deepEqual(commentaires('%! curseur c = 3 [0:5]\n% etape {A.}\n% etape {B.} : c=4').depart, {}); // le curseur garde sa valeur
+  assert.match(verifie(MT, '% etape {A.} : a=1 ~vite\n\\draw (0,0) -- (1,\\a);').erreurs[0].message, /Allure inconnue/);
 });

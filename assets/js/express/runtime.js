@@ -900,7 +900,7 @@ function monter(root) {
 
   /* ---------- impression : toute la fiche, figures comprises ---------- */
   // Largeur d'une figure sur la feuille (px CSS) selon leur nombre par rangée.
-  const LARGEUR_PAPIER = { n1: 270, n2: 250, n3: 208 };
+  const LARGEUR_PAPIER = { recit: 640, n1: 270, n2: 250, n3: 208 };
   let titreEcran = null;
   function miseEnPage() {
     for (const b of P.figs) b._fig?.papier(true);
@@ -919,7 +919,7 @@ function monter(root) {
       const w = b._fig ? b.offsetWidth : 0;
       b.classList.toggle('prete', w > 0);
       if (!w) continue;
-      const n = b.closest('.fig')?.className.match(/\bn[123]\b/)?.[0] || 'n1';
+      const n = b.classList.contains('recit') && w > 560 ? 'recit' : b.closest('.fig')?.className.match(/\bn[123]\b/)?.[0] || 'n1';
       b.style.setProperty('--fig-w', `${w}px`);
       b.style.setProperty('--fig-k', String(Math.min(1, LARGEUR_PAPIER[n] / w)));
     }

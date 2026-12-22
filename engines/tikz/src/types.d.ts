@@ -26,6 +26,8 @@ export interface Options {
   onErreur?: (e: Error, figure: Figure) => void;
   onRendu?: (scene: unknown, figure: Figure) => void;
 }
+export interface Temps { v: Valeurs; duree?: number | null; allure?: 'lisse' | 'lineaire' | 'lance' | 'pose' | 'rebond'; cascade?: boolean }
+export function scenario(texte: string): Temps[];
 export interface Peinture { X(x: number): number; Y(y: number): number; k: number; V: Record<string, number>; t?: number; couleur(nom: string): string | null }
 export class Figure {
   constructor(hote: HTMLElement, options?: Options | string);
@@ -35,7 +37,9 @@ export class Figure {
   readonly temps: { rendu: number; images: number };
   remplace(code: string): this;
   regle(valeurs: Valeurs): this;
-  anime(valeurs: Valeurs, ms?: number): Promise<this>;
+  /** Valeurs, ou suite de temps : « u=1, v=1 ~cascade | k=2 ~rebond 0.8s ». */
+  anime(valeurs: Valeurs | string | Temps[], ms?: number): Promise<this>;
+  suspend(): this; reprend(): boolean; arrete(): this;
   joue(): this; pause(): this; recommence(): this;
   /** Avance la simulation de dt secondes. */
   avance(dt: number): this;

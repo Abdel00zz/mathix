@@ -6,6 +6,7 @@ import { Interprete } from '../src/interprete.js';
 import { palette } from '../src/couleurs.js';
 import { directives } from '../src/directives.js';
 import { Simulation } from '../src/simulation.js';
+import { portion, scenario, chronologie, ALLURES } from '../src/animation.js';
 import { versLatex } from '../src/latex.js';
 import { EXEMPLES } from '../exemples.js';
 
@@ -83,3 +84,41 @@ test('export LaTeX : \\num devient une commande de pgf', () => {
   assert.doesNotMatch(t, /\\num\b/);
   assert.match(t, /\\pgfmathparse\{2\*\\a\}\\pgfmathprintnumber/);
 });
+
+/* ---------- animations ---------- */
+const traits = s => JSON.stringify(s.svg);
+const fermes = (a, b, e) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
+test('trace : le trait s’arrête à la bonne longueur, puis redevient le tracé normal', () => {
+  const S = [{ p0: [0, 0], g: [{ p: [3, 0] }, { p: [3, 1] }] }];
+  proche(portion(S, 0, 0.5).S[0].g.at(-1).p, [2, 0]); proche(portion(S, 0.25, 0.875).S[0].p0, [1, 0]); proche(portion(S, 0.25, 0.875).S[0].g.at(-1).p, [3, 0.5]);
+  assert.equal(portion(S, 0, 1).S, S); assert.deepEqual(portion(S, 0.5, 0.5).S, []);
+  const c = (o, u) => traits(rend(`\\draw[->,thick${o}] (0,0) .. controls (1,2) and (2,2) .. (3,0);`, { variables: { u } }));
+  assert.equal(c(',trace=\\u', 1), c('', 1)); assert.equal(c(',trace=\\u', 0), '[]'); assert.notEqual(c(',trace=\\u', 0.5), c('', 1));
+});
+test('trace : le quart d’un cercle s’arrête à 90°', () => {
+  const d = rend('\\draw[trace=0.25] (0,0) circle (1);').svg[0].a.d, [x, y] = d.split(' ').slice(-2).join(' ').match(/-?[\d.]+/g).slice(-2).map(Number);
+  fermes(x, 0, 0.3); fermes(y, -40, 0.3);
+});
+test('gestes : le cadre automatique est celui de la figure achevée, à tout instant', () => {
+  const c = '\\draw[trace=\\u,->] (0,0) -- (3,2);\n\\fill[pousse=\\u] (1,1) circle (2pt);\n\\filldraw[fill=blue!10,trace=\\u] (0,0) rectangle (2,1);\n\\node[ecris=\\u] at (4,4) {fin};\n\\node[vient={(0,0):\\u},cerne=\\u,pulse=\\u,monte=\\u] at (5,1) {$a$};';
+  const b = u => rend(c, { variables: { u } }).boite, B = b(1);
+  for (const u of [0, 1e-9, 0.02, 0.5, 0.98, 1.06, -0.2]) { const s = rend(c, { variables: { u } }); assert.ok(!/NaN|Infinity/.test(traits(s) + JSON.stringify(s.etiquettes)), `u=${u}`); proche(s.boite, B, 2); assert.deepEqual(s.ignores, []); }
+});
+test('gestes sur un texte : place, taille, part écrite', () => {
+  const e = (o, u) => rend(`\\node[${o}] at (2,1) {$x$};`, { variables: { u } }).etiquettes[0];
+  proche([e('vient={(0,1):\\u}', 0.5).x, e('vient={(0,1):\\u}', 1).x], [40, 80]); assert.equal(e('ecris=\\u', 0.5).part, 0.5); assert.equal(e('ecris=\\u', 1).part, undefined);
+  assert.equal(e('ecris=\\u', 0).op, 0); assert.ok(e('pulse=\\u', 0.5).z > 1.2); assert.equal(e('pulse=\\u', 1).z, undefined); assert.equal(e('pousse=\\u', 0.5).z, 0.5);
+});
+test('un nœud animé garde sa place pour les traits qui s’y attachent', () => {
+  const p = u => rend('\\node[draw,pousse=\\u,vient={(9,9):\\u}] (A) at (1,1) {a};\\coordinate (P) at (A.east);', { variables: { u } }).points.get('P').p;
+  proche(p(0.1), p(1));
+});
+test('chronologie : temps successifs, cascade, attente, allures', () => {
+  const c = chronologie(scenario('u=1 1s | 0.5s | v=2, w=3 ~cascade 1s | u=0 ~rebond 1s'), { u: 0, v: 0, w: 0 });
+  assert.equal(c.duree, 3800); proche([c.a(0).u, c.a(500).u, c.a(1200).u, c.a(3800).u], [0, 0.5, 1, 0]); proche([c.a(1600).w, c.fin.w], [0, 3]);
+  assert.equal(c.repos(1000), 500); assert.equal(c.repos(500), 0); assert.ok(c.a(1700).v > 0);
+  for (const [n, f] of Object.entries(ALLURES)) { proche([f(0), f(1)], [0, 1]); if (n !== 'rebond') for (let t = 0; t < 1; t += 0.05) assert.ok(f(t + 0.05) >= f(t), n); }
+  assert.ok(ALLURES.rebond(0.7) > 1); assert.equal(chronologie(scenario('u=1, z=4'), { u: 1 }).duree, 0);
+  assert.throws(() => scenario('u=1 ~vite'), /Allure inconnue/); assert.throws(() => scenario('u=\\a'), /Mouvement illisible/); assert.throws(() => scenario('u=1.2.3'), /Mouvement illisible/);
+});
+test('export LaTeX : les gestes sont définis dans le préambule', () => assert.match(versLatex('\\draw[trace=\\u] (0,0) -- (1,1);', { u: 1 }), /tikzset\{trace\/\.style=\{opacity/));

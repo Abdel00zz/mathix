@@ -1,42 +1,18 @@
-% e^{iθ} parcourt le cercle de rayon 1 ; un tour complet ramène au départ
-%! vue -1.6:1.6 -1.4:1.4
-%! curseur a = 0 [0:360:15] {$\theta$ (degrés)}
-% etape {Pour $\theta=0$, on est au point $1$ : $e^{i0}=1{.}$} : a=0
-% etape {Un sixième de tour : $e^{i\frac\pi3}=\frac12+\frac{\sqrt3}{2}\,i{.}$} : a=60
-% etape {Un demi-tour : on arrive sur $-1$, donc $e^{i\pi}=-1{.}$} : a=180
-% etape {Un tour complet : on revient à $1{.}$ Ajouter $2\pi$ à l’angle ne change rien.} : a=360
-%! mission {Réglez $\theta$ pour obtenir $e^{i\theta}=-i{.}$} : \a==270
-%! calcule c = cos(\a)
-%! calcule s = sin(\a)
-%! affiche {$\theta=\radian{\num{\a}}$ \\ l’angle}
-%! affiche {$e^{i\theta}=1$ \\ le point} si \a==0
-%! affiche {$e^{i\theta}=\frac{\sqrt3}{2}+\frac12\,i$ \\ le point} si \a==30
-%! affiche {$e^{i\theta}=\frac{\sqrt2}{2}+\frac{\sqrt2}{2}\,i$ \\ le point} si \a==45
-%! affiche {$e^{i\theta}=\frac12+\frac{\sqrt3}{2}\,i$ \\ le point} si \a==60
-%! affiche {$e^{i\theta}=i$ \\ le point} si \a==90
-%! affiche {$e^{i\theta}=-\frac12+\frac{\sqrt3}{2}\,i$ \\ le point} si \a==120
-%! affiche {$e^{i\theta}=-\frac{\sqrt2}{2}+\frac{\sqrt2}{2}\,i$ \\ le point} si \a==135
-%! affiche {$e^{i\theta}=-\frac{\sqrt3}{2}+\frac12\,i$ \\ le point} si \a==150
-%! affiche {$e^{i\theta}=-1$ \\ le point} si \a==180
-%! affiche {$e^{i\theta}=-\frac{\sqrt3}{2}-\frac12\,i$ \\ le point} si \a==210
-%! affiche {$e^{i\theta}=-\frac{\sqrt2}{2}-\frac{\sqrt2}{2}\,i$ \\ le point} si \a==225
-%! affiche {$e^{i\theta}=-\frac12-\frac{\sqrt3}{2}\,i$ \\ le point} si \a==240
-%! affiche {$e^{i\theta}=-i$ \\ le point} si \a==270
-%! affiche {$e^{i\theta}=\frac12-\frac{\sqrt3}{2}\,i$ \\ le point} si \a==300
-%! affiche {$e^{i\theta}=\frac{\sqrt2}{2}-\frac{\sqrt2}{2}\,i$ \\ le point} si \a==315
-%! affiche {$e^{i\theta}=\frac{\sqrt3}{2}-\frac12\,i$ \\ le point} si \a==330
-%! affiche {$e^{i\theta}=1$ \\ le point} si \a==360
-%! affiche {$e^{i\theta}\approx\cx{\num{\c}}{\num{\s}}$ \\ le point} si \a!=0 && \a!=30 && \a!=45 && \a!=60 && \a!=90 && \a!=120 && \a!=135 && \a!=150 && \a!=180 && \a!=210 && \a!=225 && \a!=240 && \a!=270 && \a!=300 && \a!=315 && \a!=330 && \a!=360
-\draw[->,darkgray] (-1.55,0) -- (1.55,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-1.4) -- (0,1.35) node[below right,font=\small] {$\mathrm{Im}$};
+% e^{iθ} : le point du cercle de rayon 1 situé à l'angle θ
+%! vue -1.6:1.6 -1.35:1.65
+% etape {$e^{i\theta}$ est le point du cercle de rayon $1$ placé à l’angle $\viol{\theta}{.}$ Pour $\theta=0$, c’est $\bleu{1}{.}$} : a=0 | e=1
+% etape {Pour $\theta=\frac\pi2$, un quart de tour : $\bleu{e^{i\frac\pi2}=i}{.}$} : a=90
+% etape {Pour $\theta=\pi$, un demi-tour : $\bleu{e^{i\pi}=-1}{.}$} : a=180
+% bilan {Seul l’angle change. Le module de $e^{i\theta}$ vaut toujours $1{.}$} : a=315 2.6s
+\draw[->,gray] (-1.55,0) -- (1.55,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-1.35) -- (0,1.6) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \draw[gray!70] (0,0) circle (1);
-\foreach \k in {0,30,...,330} \draw[gray] (\k:.97) -- (\k:1.03);
 \node[below right,font=\small] at (1,0) {$1$};
 \node[above right,font=\small] at (0,1) {$i$};
 \node[below left,font=\small] at (-1,0) {$-1$};
 \node[below right,font=\small] at (0,-1) {$-i$};
-\ifdim\a pt>2pt \draw[->,violet,thick] (.3,0) arc (0:\a:.3);\fi
-\ifdim\a pt>18pt \node[violet] at ({\a/2}:.45) {$\theta$};\fi
-\draw[->,blue,very thick] (0,0) -- (\a:1);
-\fill[blue] (\a:1) circle (1.3pt);
-\ifdim\a pt>20pt \ifdim\a pt<340pt \node[blue] at ({\a+(abs(\a-90)<14 || abs(\a-180)<14 || abs(\a-270)<14 ? 14 : 0)}:1.26) {$e^{i\theta}$};\fi\fi
+\ifdim\a pt>3pt \draw[->,violet,thick] (.3,0) arc (0:\a:.3);\fi
+\ifdim\a pt>25pt \node[violet] at ({\a/2}:.46) {$\theta$};\fi
+\draw[->,blue,very thick,trace=\e] (0,0) -- (\a:1);
+\pgfmathsetmacro{\k}{\a<20 ? 0 : min(1,(\a-20)/10)}
+\node[blue,opacity=\k] at ({\a+(abs(\a-90)<16 || abs(\a-180)<16 || abs(\a-270)<16 ? 17 : 0)}:1.26) {$e^{i\theta}$};

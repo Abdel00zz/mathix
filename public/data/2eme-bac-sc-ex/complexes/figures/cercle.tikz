@@ -1,12 +1,13 @@
 % |z − a| = r : les points à la distance r de A
-%! vue -2.2:2.2 -2.1:2.1
-% etape {$|z-a|$ est la distance $AM{.}$ Ici, elle vaut $r{.}$} : w=0
-% etape {On déplace $M$ en gardant toujours $AM=r{.}$} : w=360
+%! vue -2.2:2.2 -1.9:1.9
+% etape {$|z-a|$ est la distance entre $M(z)$ et $A(a){.}$ On veut qu’elle soit égale à $\bleu{r}{.}$} : w=0 | e=1 | a=1 0.6s
+% etape {$M$ peut tourner autour de $A$ : la distance reste $\bleu{r}{.}$ Il dessine un \vrai{cercle}.} : w=360 3.2s
+% bilan {$|z-a|=r$ décrit le cercle de centre $A$ et de rayon $r{.}$} : p=1 1.4s
 %! calcule t = 37+\w
-\draw[gray!55,dashed] (0,0) circle (1.55);
-\ifdim\w pt>1pt \draw[green,very thick] (37:1.55) arc (37:\t:1.55);\fi
-\draw[blue,very thick] (0,0) -- (\t:1.55);
-\fill (0,0) circle (1.7pt) node[below=4pt] {$A(a)$};
-\fill[blue] (\t:1.55) circle (2pt);
-\node at (\t:2) {$M$};
-\node[blue] at ({.8*cos(\t)-.2*sin(\t)},{.8*sin(\t)+.2*cos(\t)}) {$r$};
+\draw[gray!55,dashed] (0,0) circle (1.5);
+\ifdim\w pt>1pt \draw[green,very thick] (37:1.5) arc (37:\t:1.5);\fi
+\draw[blue,very thick,trace=\e] (0,0) -- (\t:1.5);
+\fill (0,0) circle (2.2pt) node[below=4pt] {$A(a)$};
+\fill[blue] (\t:1.5) circle (2.6pt);
+\node at (\t:1.8) {$M$};
+\node[blue,ecris=\a,pulse=\p] at ({.78*cos(\t)-.2*sin(\t)},{.78*sin(\t)+.2*cos(\t)}) {$r$};

@@ -1,26 +1,27 @@
 % formule d'Euler : un nombre et son conjugué s'ajoutent en un réel
-%! vue -0.7:2.5 -1.3:1.3
-% etape {$e^{i\theta}$ a pour coordonnées $\cos\theta$ et $\sin\theta{.}$} : s=0, w=0, m=0, r=0
-% etape {$e^{-i\theta}$ est son reflet : même $\cos\theta$, mais $-\sin\theta{.}$} : s=1, w=1
-% etape {On les ajoute bout à bout : on arrive sur l’axe des réels, à $2\cos\theta{.}$ Donc $\cos\theta$ est la moitié de la somme.} : m=1, r=1
+%! vue -0.6:2.4 -1.2:1.35
+% etape {$\bleu{e^{i\theta}}$ a pour coordonnées $\cos\theta$ et $\sin\theta{.}$} : | e=1 | d=1 0.7s
+% etape {$\viol{e^{-i\theta}}$ est son conjugué : même $\cos\theta$, mais $-\sin\theta{.}$} : s=1 1.6s
+% etape {On les ajoute, l’un au bout de l’autre. Les sinus s’annulent : il reste $\vrai{2\cos\theta}{.}$} : m=1 1.4s | r=1
+% bilan {$e^{i\theta}+e^{-i\theta}=2\cos\theta$, donc $\cos\theta=\dfrac{e^{i\theta}+e^{-i\theta}}2{.}$} : p=1 1.4s
 %! calcule c = cos(38)
 %! calcule n = sin(38)
 %! calcule y = \n*(1-2*\s)
-\draw[->,darkgray] (-0.7,0) -- (2.4,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-1.3) -- (0,1.25) node[below right,font=\small] {$\mathrm{Im}$};
-\draw[gray!55] (-70:1) arc (-70:125:1);
+\draw[->,gray] (-0.6,0) -- (2.3,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-1.2) -- (0,1.3) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
+\draw[gray!55] (-65:1) arc (-65:115:1);
 \coordinate (O) at (0,0);
 \coordinate (M) at (\c,\n);
 \coordinate (N) at (\c,\y);
 \coordinate (S) at ({2*\c},0);
 \fill[green,opacity={.08*\r}] (O) -- (M) -- (S) -- (N) -- cycle;
-\draw[gray,dashed] (\c,0) -- (M);
-\draw[gray,dashed,opacity=\w] (\c,0) -- (N);
-\draw[->,violet,thick,opacity=\m] ({\c*(1-\m)+\c*\m},{\n*\m}) -- ({\c+\c*\m},{\n*\m+\y});
-\draw[->,blue,very thick] (O) -- (M);
-\draw[->,violet,very thick,opacity=\w] (O) -- (N);
-\draw[->,green,very thick,opacity=\r] (O) -- (S);
-\node[blue,above] at (M) {$e^{i\theta}$};
-\node[violet,opacity=\w] at (\c,{\y-.17*(\s>.5 ? 1 : -1)}) {$e^{-i\theta}$};
-\node[font=\small,opacity={1-\r}] at ({\c+.02},-.13) {$\cos\theta$};
-\node[green,above right,opacity=\r] at (S) {$2\cos\theta$};
+\draw[gray,dashed,trace=\d] (\c,0) -- (M);
+\draw[gray,dashed,opacity={min(1,6*\s)}] (\c,0) -- (N);
+\draw[->,violet,thick,opacity={min(1,6*\m)}] (\c,{\n*\m}) -- ({\c+\c*\m},{\n*\m+\y});
+\draw[->,blue,very thick,trace=\e] (O) -- (M);
+\draw[->,violet,very thick,opacity={min(1,6*\s)}] (O) -- (N);
+\draw[->,green,very thick,trace=\r] (O) -- (S);
+\node[blue,above,opacity={\e*\e*\e}] at (M) {$e^{i\theta}$};
+\node[violet,below,opacity={max(0,2*\s-1)}] at (N) {$e^{-i\theta}$};
+\node[font=\small,below right,ecris=\d,opacity={1-\r}] at ({\c-.02},0) {$\cos\theta$};
+\node[green,above right,ecris=\r,pulse=\p] at (S) {$2\cos\theta$};

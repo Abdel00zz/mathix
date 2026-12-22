@@ -4,6 +4,7 @@ import { palette, NOMS_COULEURS } from './couleurs.js';
 import { Interprete, Env } from './interprete.js';
 import { Rendu, oublieMesures } from './rendu.js';
 import { directives } from './directives.js';
+import { scenario, chronologie } from './animation.js';
 import { Simulation } from './simulation.js';
 import { html } from './texte.js';
 import { versLatex } from './latex.js';
@@ -36,7 +37,7 @@ export class Figure {
   /** Change le code. Les réglages et points de même nom gardent leur valeur. */
   remplace(code) {
     const avant = { V: this.V, P: this.P }, premier = this.code === undefined;
-    this.code = code; this.pause(true);
+    this.code = code; this.pause(true); this.arrete();
     try {
       this.D = directives(code);
       this.V = Object.create(null); this.P = {}; this.calc = Object.create(null); this.actif = new Set();
@@ -72,13 +73,40 @@ export class Figure {
   get points() { const r = {}; for (const n in this.P) r[n] = this.P[n].p.slice(); return r; }
   /** Fixe des variables ou des points : fig.regle({ a: 2, M: [1, 3] }). */
   regle(v) { for (const n in v) { if (Array.isArray(v[n])) { if (this.P[n]) this.contraint(n, v[n]); } else this.V[n] = v[n]; } this.marque(); this.emet('change', this.variables); return this; }
-  /** Anime vers de nouvelles valeurs ; renvoie une promesse. */
-  anime(v, ms = 700) {
-    if (calme() || ms <= 0) { this.regle(v); return Promise.resolve(this); }
-    const a = {}; for (const n in v) a[n] = Array.isArray(v[n]) ? this.P[n] && this.P[n].p.slice() : +this.V[n] || 0;
-    const jeton = (this.jeton = {}), t0 = performance.now();
-    return new Promise(ok => { const f = t => { if (this.jeton !== jeton || this.mort) return ok(this); const q = borne((t - t0) / ms, 0, 1), e = q * q * (3 - 2 * q); for (const n in v) { if (!a[n] && a[n] !== 0) continue; if (Array.isArray(v[n])) this.contraint(n, [a[n][0] + (v[n][0] - a[n][0]) * e, a[n][1] + (v[n][1] - a[n][1]) * e]); else this.V[n] = a[n] + (v[n] - a[n]) * e; } this.dessine(); if (q < 1) requestAnimationFrame(f); else { this.emet('change', this.variables); ok(this); } }; requestAnimationFrame(f); });
+  /**
+   * Anime vers de nouvelles valeurs ; renvoie une promesse, tenue à l'arrivée ou à l'arrêt.
+   * v : { a: 5 }, ou une suite de temps « u=1, v=1 ~cascade | k=2 ~rebond 0.8s ».
+   */
+  anime(v, ms) {
+    const suite = typeof v === 'string' ? scenario(v) : Array.isArray(v) ? v : [{ v, duree: ms ?? 700 }], noms = new Set(suite.flatMap(s => Object.keys(s.v || {}))), a = {};
+    this.arrete();
+    for (const n of noms) { if (this.P[n]) a[n] = this.P[n].p.slice(); else { const x = suite.find(s => s.v && n in s.v).v[n]; if (!Array.isArray(x)) a[n] = +this.V[n] || 0; } }
+    const c = chronologie(suite, a, ms ?? 1200);
+    if (calme() || ms <= 0 || !c.duree) { this.regle(c.fin); return Promise.resolve(this); }
+    return new Promise(ok => { this.film = { c, t: 0, ok, marche: false }; this.reprend(); });
   }
+  /** Suspend le mouvement en cours, à l'instant près. */
+  suspend() { const f = this.film; if (f && f.marche) { f.marche = false; cancelAnimationFrame(f.image); clearTimeout(f.delai); this.r.mouvement(false); } return this; }
+  /** Reprend un mouvement suspendu ; faux s'il n'y en a pas. */
+  reprend() {
+    const f = this.film; if (!f || this.mort) return false; if (f.marche) return true; f.marche = true; f.der = 0; this.r.mouvement(true);
+    const pas = t => {
+      if (!f.marche) return; if (f.der) f.t += Math.min(64, Math.max(0, t - f.der)); f.der = t; /* un ralentissement ne fait pas sauter la figure */
+      if (!this.passe(f)) return;
+      const r = f.c.repos(f.t); if (r > 80) { f.delai = setTimeout(() => { f.t += r; f.der = 0; if (this.passe(f)) f.image = requestAnimationFrame(pas); }, r); } else f.image = requestAnimationFrame(pas);
+    };
+    f.image = requestAnimationFrame(pas); return true;
+  }
+  /* Dessine l'instant du film ; faux quand il est terminé. */
+  passe(f) {
+    const fini = f.t >= f.c.duree, v = fini ? f.c.fin : f.c.a(f.t); let change = false;
+    for (const n in v) { if (Array.isArray(v[n])) { if (this.P[n]) change = this.contraint(n, v[n]) || change; } else if (this.V[n] !== v[n]) { this.V[n] = v[n]; change = true; } }
+    if (change) this.dessine();
+    if (!fini && this.message.hidden) return true;
+    this.arrete(); this.emet('change', this.variables); return false;
+  }
+  /** Abandonne le mouvement en cours : la figure reste où elle est. */
+  arrete() { const f = this.film; if (!f) return this; this.suspend(); this.film = null; f.ok(this); return this; }
 
   /* ---------- points contraints ---------- */
   repere(s) { s = s.trim(); if (s[0] === '(') { const i = s.slice(1, -1).split(','); return [compile(i[0])(this.env), compile(i[1])(this.env)]; } if (this.P[s]) return this.P[s].p; const q = this.scene && this.scene.points.get(s); if (q) return q.p; return [0, 0]; }
@@ -216,7 +244,7 @@ export class Figure {
       if (c.t === 'curseur') {
         const l = h('label', 'mt-curseur', this.commandes), min = compile(c.min)(this.env), max = compile(c.max)(this.env), pas = c.pas ? compile(c.pas)(this.env) : (max - min) / 200; h('span', 'mt-nom', l, html(c.nom)); const i = h('input', '', l), v = h('output', '', l); i.type = 'range'; i.min = 0; i.max = Math.round((max - min) / pas); i.step = 1; i.setAttribute('aria-label', c.nom.replace(/[$\\{}]/g, ''));
         const dec = Math.min(4, Math.max(0, Math.ceil(-Math.log10(pas) - 1e-9) + (/[1-9]$/.test(String(+(pas * 10 ** Math.ceil(-Math.log10(pas))).toFixed(6))) && +(pas * 10 ** Math.ceil(-Math.log10(pas) - 1e-9)).toFixed(6) % 1 ? 1 : 0)));
-        i.addEventListener('input', () => { this.jeton = null; this.V[c.n] = +(min + +i.value * pas).toFixed(10); this.marque(); this.emet('change', this.variables); });
+        i.addEventListener('input', () => { this.arrete(); this.V[c.n] = +(min + +i.value * pas).toFixed(10); this.marque(); this.emet('change', this.variables); });
         this.maj.push(() => { const q = Math.round((this.V[c.n] - min) / pas); if (+i.value !== q) i.value = q; i.style.setProperty('--q', borne((this.V[c.n] - min) / (max - min || 1), 0, 1)); const t = `$${this.it.nombre(this.V[c.n], dec)}$`; if (v._t !== t) { v._t = t; v.innerHTML = html(t); } });
       } else if (c.t === 'bascule') { const l = h('label', 'mt-bascule', this.commandes), i = h('input', '', l); i.type = 'checkbox'; h('span', '', l, html(c.nom)); i.addEventListener('change', () => { this.V[c.n] = i.checked ? 1 : 0; this.marque(); this.emet('change', this.variables); }); this.maj.push(() => { const q = !!this.V[c.n]; if (i.checked !== q) i.checked = q; }); } else if (c.t === 'choix') { const g = h('div', 'mt-choix', this.commandes); g.setAttribute('role', 'group'); const B = c.noms.map((n, j) => { const b = h('button', '', g, html(n)); b.type = 'button'; b.addEventListener('click', () => { this.V[c.n] = j + 1; this.marque(); this.emet('change', this.variables); }); return b; }); this.maj.push(() => B.forEach((b, j) => b.setAttribute('aria-pressed', this.V[c.n] === j + 1))); } else { const b = h('button', 'mt-bouton', this.commandes, html(c.nom)), a = c.a.map(([n, s]) => [n, compile(s)]); b.type = 'button'; b.addEventListener('click', () => { const L = a.map(([n, f]) => [n, f(this.env)]); for (const [n, x] of L) this.V[n] = x; for (const t of this.traces) t.coupe = true; this.marque(); this.emet('change', this.variables); }); }
     }
@@ -239,7 +267,7 @@ export class Figure {
     c(22, 'mt-prise'); c(10, 'mt-halo'); c(4, 'mt-point'); g.setAttribute('class', 'mt-main'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', `Point ${n}`); this.r.svg.setAttribute('role', 'group'); this.r.mains.appendChild(g); Q.g = g;
     let dec = null; const lit = e => { const b = this.r.svg.getBoundingClientRect(), z = b.width / this.W || 1; return [((e.clientX - b.left) / z + this.ox) / this.k, -((e.clientY - b.top) / z + this.oy) / this.k]; };
     g.addEventListener('touchstart', e => { if (!this.fige_) e.preventDefault(); }, { passive: false });
-    g.addEventListener('pointerdown', e => { if (this.fige_ || e.button) return; const p = lit(e); dec = [Q.p[0] - p[0], Q.p[1] - p[1]]; try { g.setPointerCapture(e.pointerId); } catch (_) { /* pointeur déjà relâché */ } g.classList.add('mt-tenu'); this.jeton = null; e.preventDefault(); g.focus({ preventScroll: true }); });
+    g.addEventListener('pointerdown', e => { if (this.fige_ || e.button) return; const p = lit(e); dec = [Q.p[0] - p[0], Q.p[1] - p[1]]; try { g.setPointerCapture(e.pointerId); } catch (_) { /* pointeur déjà relâché */ } g.classList.add('mt-tenu'); this.arrete(); e.preventDefault(); g.focus({ preventScroll: true }); });
     g.addEventListener('pointermove', e => { if (!dec) return; const p = lit(e); if (this.contraint(n, [p[0] + dec[0], p[1] + dec[1]])) { this.touchee = true; this.marque(); this.emet('change', this.variables); } });
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) g.addEventListener(t, () => { dec = null; g.classList.remove('mt-tenu'); });
     g.addEventListener('keydown', e => { const u = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!u || this.fige_) return; e.preventDefault(); const d = Q.d, s = d.pas ? compile(d.pas)(this.env) : e.shiftKey ? 0.5 : 0.1; let p = [Q.p[0] + u[0] * s, Q.p[1] + u[1] * s]; if (d.c && d.c.t === 'cercle') { const o = this.repere(d.c.a), a = Q.u + (u[0] ? -u[0] : u[1]) * (d.angles ? (2 * Math.PI) / d.angles : 0.05); p = [o[0] + Math.cos(a), o[1] + Math.sin(a)]; } if (this.contraint(n, p)) { this.touchee = true; this.marque(); this.emet('change', this.variables); } });
@@ -266,7 +294,7 @@ export class Figure {
   emet(t, x) { if (t === 'change') this.touchee = true; const l = this.ecouteurs.get(t); if (l) for (const f of l) f(x, this); }
   /** Code LaTeX de la figure dans son état actuel. { document: true } pour un fichier complet. */
   latex(o = {}) { return versLatex(this.code, this.variables, this.points, { vue: this.o.vue || (this.D && this.D.vue), ...o, traces: this.traces }); }
-  detruit() { this.mort = true; this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.racine.remove(); }
+  detruit() { this.arrete(); this.mort = true; this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.racine.remove(); }
 }
 export const creerFigure = (hote, o) => new Figure(hote, o);
 /** Noms réservés aux fonctions de calcul. */

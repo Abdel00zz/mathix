@@ -1,17 +1,18 @@
 % multiplier : les arguments s'ajoutent (on tourne), les modules se multiplient (on agrandit)
-%! vue -1.6:2.9 -0.6:3.5
-% etape {Deux nombres : $z=[\,2\,;\frac\pi6\,]$ et $z'=[\,1{,}5\,;\frac\pi3\,]{.}$ Où est leur produit ?} : w=0, s=0, k=0
-% etape {Les arguments s’ajoutent : on fait tourner $z$ de $\frac\pi3{.}$ L’angle devient $\frac\pi6+\frac\pi3=\frac\pi2{.}$} : w=1, s=60
-% etape {Les modules se multiplient : la longueur passe de $2$ à $2\times1{,}5=3{.}$} : k=1
+%! vue -1.4:2.7 -0.5:3.5
+% etape {$\bleu{z=[\,2\,;\frac\pi6\,]}$ est la flèche de longueur $2{.}$ Celle de $z'=[\,1{,}5\,;\frac\pi3\,]$ mesure $1{,}5{.}$} : | e=1 | f=1
+% etape {Les arguments s’ajoutent. On part de $z$ et on tourne de $\viol{\frac\pi3}$ : on arrive à $\frac\pi6+\frac\pi3=\frac\pi2{.}$} : s=60 1.8s | b=1 0.6s
+% etape {Les modules se multiplient. La longueur devient $2\times1{,}5=\vrai{3}{.}$} : k=1 1.4s | c=1 0.6s
+% bilan {$zz'=[\,3\,;\frac\pi2\,]{.}$ Multiplier, c’est tourner, puis agrandir.} : p=1 1.6s
 %! calcule a = 30+\s
 %! calcule l = 2+\k
-\draw[->,darkgray] (-1.6,0) -- (2.8,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-0.6) -- (0,3.4) node[below right,font=\small] {$\mathrm{Im}$};
-\draw[->,blue,very thick] (0,0) -- (30:2);
-\node[blue,right=3pt] at (30:2) {$z$};
-\draw[->,thick] (0,0) -- (60:1.5);
-\node[right=3pt] at (60:1.5) {$z'$};
-\ifdim\s pt>2pt \draw[->,violet,thick,opacity=\w] (30:.8) arc (30:\a:.8);\fi
-\node[violet,font=\small,opacity={\w*(\s>45 ? 1 : 0)}] at (75:1.18) {$\dfrac{\pi}{3}$};
-\draw[->,green,very thick,opacity=\w] (0,0) -- (\a:\l);
-\node[green,opacity=\k] at (-.5,2.9) {$zz'$};
+\draw[->,gray] (-1.4,0) -- (2.6,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-0.5) -- (0,3.4) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
+\draw[->,blue,very thick,trace=\e] (0,0) -- (30:2);
+\node[blue,right=3pt,opacity={\e*\e*\e}] at (30:2) {$z$};
+\draw[->,thick,trace=\f] (0,0) -- (60:1.5);
+\node[right=3pt,opacity={\f*\f*\f}] at (60:1.5) {$z'$};
+\ifdim\s pt>2pt \draw[->,violet,thick] (30:.8) arc (30:\a:.8);\fi
+\node[violet,font=\small,ecris=\b] at (75:1.18) {$\dfrac{\pi}{3}$};
+\draw[->,green,very thick,opacity={min(1,\s/8)}] (0,0) -- (\a:\l);
+\node[green,left=3pt,ecris=\c,pulse=\p] at (0,2.85) {$zz'$};

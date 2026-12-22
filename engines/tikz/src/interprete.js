@@ -2,6 +2,7 @@
    { svg, etiquettes, defs, boite, points, ignores }.
    Chaque instruction retient ce qu'elle a lu (variables, points) et ce qu'elle a
    produit : tant que ses entrées ne changent pas, elle n'est pas recalculée. */
+import { ALLURES, allerRetour, borne01, portion } from './animation.js';
 import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
 import { programme, chemin, options, coupe, nu, groupe, coordonnee, liste as decoupeListe } from './lecture.js';
 import { repere, courbe, legende, relaxe } from './repere.js';
@@ -351,6 +352,10 @@ export class Interprete {
       case 'fill': s.fond = x === true ? s.col : x === 'none' ? null : this.couleur(x, env) || (this.ignores.add(`fill=${x}`), s.col); if (x === 'none') { s.motif = null; s.g2 = null; } return;
       case 'text': s.txt = this.couleur(x, env); return;
       case 'opacity': s.op = V(); return;
+      /* gestes d'animation : la valeur va de 0 (absent) à 1 (en place) */
+      case 'trace': { const q = coupe(x === true ? '1' : x, ':').map(z => this.num(nu(z.trim()), env)); s.an = { ...s.an, tr: q.length > 1 ? [q[0], q[1]] : [0, q[0]] }; return; }
+      case 'ecris': case 'pousse': case 'monte': case 'pulse': case 'cerne': s.an = { ...s.an, [k]: V() || 0 }; return;
+      case 'vient': { const q = coupe(x === true ? '' : x, ':'), t = q[0].trim(); if (q.length < 2 || t[0] !== '(') throw new ErreurTikz('vient attend « {(x,y):avancement} »'); s.an = { ...s.an, vient: { p: this.coord(coordonnee(t.slice(1, -1)), { ...r, n: {} }, env).p, u: this.num(nu(q.slice(1).join(':').trim()), env) || 0 } }; return; }
       case 'fill opacity': s.of = V(); return;
       case 'draw opacity': s.od = V(); return;
       case 'text opacity': s.ot = V(); return;
@@ -668,8 +673,49 @@ export class Interprete {
   remplissage(s) { return s.g2 ? this.degrade(s) : s.motif ? this.motif(s.motif, s.mcol || (s.trait && s.trait !== 'none' ? s.trait : s.col)) : s.fond; }
   tirets(s) { return s.tir ? s.tir.map(v => f2(Math.max(v, 0.05) * this.px)).join(' ') : null; }
 
-  /** Trace des sous-chemins (en cm) avec le style de l'état e. */
+  /* ---------- gestes d'animation ---------- */
+  /** État d'un geste : opacité, échelle, décalage (px) ; `de` est la place finale de l'objet, en cm. */
+  geste(an, de) {
+    let op = 1, z = 1, x = 0, y = 0;
+    if (an.pousse !== undefined) { const u = Math.max(0, an.pousse); z *= u; op *= borne01(4 * u); }
+    if (an.monte !== undefined) { const u = borne01(an.monte); y += (1 - u) * this.police * 0.7; op *= u; }
+    if (an.pulse !== undefined) z *= 1 + 0.22 * allerRetour(an.pulse);
+    if (an.vient) { const u = an.vient.u, A = this.P(an.vient.p), B = this.P(de); x += (A[0] - B[0]) * (1 - u); y += (A[1] - B[1]) * (1 - u); op *= borne01(5 * u); }
+    return { op, z, x, y };
+  }
+  /** Exécute `dessin` et place ce qu'il ajoute dans un groupe agrandi autour de c et décalé. */
+  deplace(q, c, dessin) {
+    const r = this.isole(dessin), s = this.sortie, b = r.b || [0, 0, 0, 0], o = c || [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+    if (r.g.length) s.g.push({ t: 'g', a: { transform: q.z === 1 && !q.x && !q.y ? null : `translate(${f2(o[0] + q.x)} ${f2(o[1] + q.y)}) scale(${+q.z.toFixed(4)}) translate(${f2(-o[0])} ${f2(-o[1])})` }, e: r.g });
+    s.defs.push(...r.defs); s.et.push(...r.et); s.b = unionBoite(s.b, r.b); if (r.cadre) s.cadre = r.cadre;
+  }
   trace(S, e, cmd) {
+    const an = e.s.an; if (!an) { this.traceNet(S, e, cmd); return; }
+    S = S.filter(q => q.g.length); if (!S.length) return;
+    const q = this.geste(an, S[0].p0), s = { ...e.s, an: null };
+    this.etendChemin(S, 0); /* le cadre est celui de la figure achevée */
+    if (q.op < 1) { s.op *= q.op; if (s.of != null) s.of *= q.op; if (s.od != null) s.od *= q.op; }
+    if (q.op <= 0 || q.z <= 0) return;
+    const f = { ...e, s }, tr = an.tr || (an.ecris !== undefined ? [0, an.ecris] : null), dessin = () => (tr && !(tr[0] <= 0 && tr[1] >= 1) ? this.traceEnCours(S, f, cmd, tr[0], tr[1]) : this.traceNet(S, f, cmd));
+    if (an.pousse !== undefined || an.monte !== undefined || an.pulse !== undefined || an.vient) this.deplace(q, null, dessin); else dessin();
+  }
+  /** Le trait avance, sa pointe au bout ; la surface se colore quand le contour est bien engagé. */
+  traceEnCours(S, e, cmd, a, b) {
+    const s = e.s, n = e.n || {}, plein = /^(?:fill|filldraw|shade|shadedraw)$/.test(cmd) || (s.fond && s.fond !== 'none') || s.motif || s.g2, trait = /^(?:draw|filldraw|shadedraw)$/.test(cmd) || (s.trait && s.trait !== 'none');
+    if (plein) { const m = trait ? borne01((b - 0.4) / 0.6) : borne01(b); if (m > 0) this.traceNet(S, { ...e, n: {}, s: { ...s, trait: 'none', fl: null, op: s.op * m, of: s.of != null ? s.of * m : s.of } }, /^shade/.test(cmd) ? 'shade' : cmd === 'filldraw' ? 'fill' : cmd); }
+    if (!trait) return;
+    let m = n;
+    if (n.deco && n.decorer && n.deco.type) { S = this.decore(S, n.deco, e, s.trait); m = { ...n, deco: { ...n.deco, type: null } }; }
+    const r = portion(S, a, b); if (!r.S.length) return;
+    const g = { ...s, trait: s.trait && s.trait !== 'none' ? s.trait : s.col, fond: null, motif: null, g2: null };
+    if (s.fl && r.L > 0) { /* une pointe plus longue que le trait déjà tracé grandit avec lui */
+      const w = s.ep * this.px * 1.05, l = r.L * this.k; g.fl = s.fl.map(t => { const q = t ? Math.min(1, l / (1.5 * longueurTete(t, w) || 1)) : 1; return q < 1 ? { ...t, e: (t.e || 1) * q } : t; });
+    }
+    this.traceNet(r.S, { ...e, n: m, s: g }, 'draw');
+  }
+
+  /** Trace des sous-chemins (en cm) avec le style de l'état e. */
+  traceNet(S, e, cmd) {
     S = S.filter(q => q.g.length);
     if (!S.length) return;
     const s = e.s, n = e.n || {};
@@ -850,17 +896,26 @@ export class Interprete {
       const d = rotation ? lin(rot(rotation), [dx, dy]) : [dx, dy];
       c = [c[0] + d[0], c[1] - d[1]];
     }
-    const o = s.of ?? s.op;
-    if (forme && ((s.trait && s.trait !== 'none') || s.fond || s.motif || s.g2)) {
+    /* un nœud animé garde sa place pour le reste de la figure : seul son dessin bouge */
+    const an = s.an, q = an ? this.geste(an, [c[0] / k, -c[1] / k]) : null, mo = q ? q.op * (an.tr ? borne01((an.tr[1] - 0.6) / 0.4) : 1) * (an.ecris !== undefined ? borne01(an.ecris * 3) : 1) : 1;
+    const o = (s.of ?? s.op) * mo, od = (s.od ?? s.op) * mo;
+    if (mo > 0 && forme && ((s.trait && s.trait !== 'none') || s.fond || s.motif || s.g2)) {
       const tour = rotation ? `rotate(${f2(-rotation)} ${a2(c)})` : null, ew = s.ep * u1 * 1.05;
-      const a = { fill: this.remplissage(s) || 'none', 'fill-opacity': o < 1 ? o : null, stroke: s.trait && s.trait !== 'none' ? s.trait : null, 'stroke-width': f2(ew), 'stroke-dasharray': this.tirets(s), 'stroke-opacity': (s.od ?? s.op) < 1 ? s.od ?? s.op : null, transform: tour };
+      const a = { fill: this.remplissage(s) || 'none', 'fill-opacity': o < 1 ? o : null, stroke: s.trait && s.trait !== 'none' ? s.trait : null, 'stroke-width': f2(ew), 'stroke-dasharray': this.tirets(s), 'stroke-opacity': od < 1 ? od : null, transform: tour };
       const forme1 = q => (forme === 'circle' ? this.ajoute('circle', { cx: f2(c[0]), cy: f2(c[1]), r: f2(bw / 2), ...q }) : forme === 'ellipse' ? this.ajoute('ellipse', { cx: f2(c[0]), cy: f2(c[1]), rx: f2(bw / 2), ry: f2(bh / 2), ...q }) : forme === 'cross out' ? this.ajoute('path', { d: `M${a2([c[0] - bw / 2, c[1] - bh / 2])}L${a2([c[0] + bw / 2, c[1] + bh / 2])}M${a2([c[0] - bw / 2, c[1] + bh / 2])}L${a2([c[0] + bw / 2, c[1] - bh / 2])}`, ...q, fill: 'none' }) : pg ? this.ajoute('path', { d: 'M' + pg.map(v => a2([c[0] + v[0], c[1] - v[1]])).join('L') + 'Z', ...q }) : this.ajoute('rect', { x: f2(c[0] - bw / 2), y: f2(c[1] - bh / 2), width: f2(bw), height: f2(bh), rx: forme === 'rounded rectangle' ? f2(bh / 2) : s.rc ? f2(s.rc) : null, ...q }));
-      if (s.dbl && a.stroke) { const d = s.dbl.d * u1; forme1({ ...a, 'stroke-width': f2(2 * ew + d) }); forme1({ ...a, fill: 'none', stroke: s.dbl.c, 'stroke-width': f2(d) }); } else forme1(a);
+      const contour = () => { if (s.dbl && a.stroke) { const d = s.dbl.d * u1; forme1({ ...a, 'stroke-width': f2(2 * ew + d) }); forme1({ ...a, fill: 'none', stroke: s.dbl.c, 'stroke-width': f2(d) }); } else forme1(a); };
+      if (q) this.deplace(q, c, contour); else contour();
       if (n.post) for (const z of n.post) this.ignores.add('postaction sur un nœud');
     }
     if (tx) {
       const col = s.txt || s.col;
-      this.sortie.et.push({ x: f2(c[0]), y: f2(c[1]), rot: f2(-redresse(rotation, N.inc != null)), tx, fmt, coul: col, op: s.ot ?? o, w, h });
+      const l = { x: f2(c[0]), y: f2(c[1]), rot: f2(-redresse(rotation, N.inc != null)), tx, fmt, coul: col, op: s.ot != null ? s.ot * mo : o, w, h };
+      if (q) { l.x = f2(c[0] + q.x); l.y = f2(c[1] + q.y); if (q.z !== 1) l.z = +q.z.toFixed(4); if (an.ecris < 1) l.part = +borne01(an.ecris).toFixed(4); }
+      this.sortie.et.push(l);
+    }
+    if (an && an.cerne > 0 && an.cerne < 1) { /* le cadre se trace, puis s'efface par le même bout */
+      const u = lisse01(borne01(an.cerne * 2)), v = lisse01(borne01(an.cerne * 2 - 1)), x = (forme ? bw : w) / 2 + 4 * u1, y = (forme ? bh : h) / 2 + 2.5 * u1;
+      this.ajoute('rect', { x: f2(c[0] - x), y: f2(c[1] - y), width: f2(2 * x), height: f2(2 * y), rx: f2(4 * u1), fill: 'none', stroke: s.col, 'stroke-width': f2(1.1 * u1), pathLength: 1, 'stroke-dasharray': `${+(u - v).toFixed(4)} 2`, 'stroke-dashoffset': +(-v).toFixed(4), 'stroke-linecap': 'round' });
     }
     if (tx || forme) { const R = rotation ? Math.abs(Math.cos(rotation * DEG)) : 1, Q = rotation ? Math.abs(Math.sin(rotation * DEG)) : 0, W = forme ? bw : w, H = forme ? bh : h, x = (W * R + H * Q) / 2, y = (W * Q + H * R) / 2; this.etend(c[0] - x, c[1] - y, c[0] + x, c[1] + y); }
     const pose = { p: [c[0] / k, -c[1] / k], b: { w: bw, h: bh, f: forme, pg, rot: rotation, o: n.out ?? (s.trait && s.trait !== 'none' ? (s.ep * u1) / 2 : 0) } };
@@ -1181,6 +1236,7 @@ function croiseSeg(a, d, p, q) { const s = [q[0] - p[0], q[1] - p[1]], z = d[0] 
 function segments(a, b, c, d) { const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], z = r[0] * s[1] - r[1] * s[0]; if (Math.abs(z) < 1e-14) return null; const w = [c[0] - a[0], c[1] - a[1]], t = (w[0] * s[1] - w[1] * s[0]) / z, u = (w[0] * r[1] - w[1] * r[0]) / z, E = 1e-7; return t >= -E && t <= 1 + E && u >= -E && u <= 1 + E ? [a[0] + t * r[0], a[1] + t * r[1]] : null; }
 /** Base de la vue axonométrique (bibliothèque perspective de TikZ). */
 export function vue3d(r, az, el) { const A = az * DEG, E = el * DEG; r.x = [Math.cos(A), -Math.sin(A) * Math.sin(E)]; r.y = [Math.sin(A), Math.cos(A) * Math.sin(E)]; r.z = [0, Math.cos(E)]; }
+const lisse01 = ALLURES.lisse;
 const tailleTete = w => Math.max(0.72, 0.42 + w * 0.42);
 const longueurTete = (f, w) => tailleTete(w) * (f.e || 1) * (f.t === 'B' || f.t === 'T' ? 0 : f.t === 'O' ? 6 : 7 + ((f.d || 1) - 1) * 7.5);
 const redresse = (a, incline) => { if (!incline) return a; a = ((a % 360) + 540) % 360 - 180; return a > 90 ? a - 180 : a <= -90 ? a + 180 : a; };

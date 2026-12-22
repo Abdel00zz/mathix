@@ -1,25 +1,17 @@
-% le conjugué : on plie la figure le long de l'axe des réels
-%! vue -0.9:6.9 -2.9:2.9
-%! point M = (3,2) dans 1:3 -2:2 pas 0.5
-% etape {Voici $M$, d’affixe $z=3+2i{.}$} : M=(3,2), s=0, w=0, r=0
-% etape {On plie la figure le long de l’axe des réels : $M$ se pose sur $M'$, d’affixe $3-2i{.}$ Seul le signe devant $i$ a changé.} : s=1, w=1
-% etape {On ajoute les deux nombres : $2i$ et $-2i$ s’annulent. Il reste $z+\bar z=6$, un réel.} : r=1
-%! mission {Placez $M$ pour que $\bar z=z{.}$} : \r>0.9 && \My==0
-%! affiche {$z=\cx{\num{\Mx}}{\num{\My}}$ \\ le nombre}
-%! affiche {$\bar z=\cx{\num{\Mx}}{\num{-\My}}$ \\ son conjugué}
-%! affiche {$z+\bar z=\num{2*\Mx}$ \\ leur somme}
-\draw[->,darkgray] (-0.9,0) -- (6.8,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-2.9) -- (0,2.8) node[below right,font=\small] {$\mathrm{Im}$};
+% le conjugué : le symétrique par rapport à l'axe des réels
+%! vue -0.9:4.9 -2.8:2.9
+% etape {Pour placer $\bleu{z=3+2i}$, on avance de $3$ et on monte de $2{.}$} : | e=1 | a=1 0.6s
+% etape {Pour son conjugué $\viol{\bar z=3-2i}$, on avance encore de $3$, mais on descend de $2{.}$} : s=1 1.6s | b=1 0.6s
+% bilan {$M$ et $M'$ sont symétriques par rapport à l’axe des réels, comme dans un miroir.} : p=1, q=1 ~cascade 1.2s
+\draw[->,gray] (-0.9,0) -- (4.8,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-2.8) -- (0,2.8) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
-\pgfmathsetmacro{\b}{\My<0 ? -1 : 1}
-\coordinate (N) at (\Mx,{\My*(1-2*\s)});
-\coordinate (S) at ({2*\Mx},0);
-\fill[green,opacity={.08*\r}] (0,0) -- (M) -- (S) -- (N) -- cycle;
-\draw[green,dashed,opacity=\r] (M) -- (S) -- (N);
-\draw[gray,dashed,opacity=\w] (M) -- (N);
-\draw[->,blue,very thick] (0,0) -- (M);
-\draw[->,violet,very thick,opacity=\w] (0,0) -- (N);
-\draw[->,green,very thick,opacity=\r] (0,0) -- (S);
-\node at ({\Mx+.1},{\My+.42*\b}) {$M(z)$};
-\node[violet,opacity=\w] at ({\Mx+.1},{\My*(1-2*\s)-.42*\b}) {$M'(\bar z)$};
-\node[green,below,opacity=\r] at (S) {$\num{2*\Mx}$};
+\draw[gray,dashed,trace=\a] (3,0) -- (3,2);
+\draw[gray,dashed,opacity={min(1,6*\s)}] (3,0) -- (3,{2-4*\s});
+\draw[->,violet,very thick,opacity={min(1,6*\s)}] (0,0) -- (3,{2-4*\s});
+\draw[->,blue,very thick,trace=\e] (0,0) -- (3,2);
+\node[below right,font=\small,darkgray] at (3,0) {$3$};
+\node[blue,right=2pt,ecris=\a] at (3,1) {$2$};
+\node[violet,right=2pt,ecris=\b] at (3,-1.15) {$-2$};
+\node[blue,above=2pt,opacity={\e*\e*\e},pulse=\p] at (3,2) {$M(z)$};
+\node[violet,below=2pt,ecris=\b,pulse=\q] at (3,{2-4*\s}) {$M'(\bar z)$};

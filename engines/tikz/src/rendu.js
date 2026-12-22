@@ -70,12 +70,19 @@ export class Rendu {
     if (this.d !== d || this.fx !== fx || this.fy !== fy) { this.d = d; this.fx = fx; this.fy = fy; for (const l of this.L) l.e = { ...l.e, x: NaN }; return true; }
     return false;
   }
+  /** En mouvement, une étiquette qui bouge glisse sans être arrondie au pixel ; à l'arrêt, elle s'y pose. */
+  mouvement(oui) {
+    if (this.enMouvement === oui) return; this.enMouvement = oui; this.boite.classList.toggle('mt-vif', oui);
+    if (!oui) for (const l of this.L) if (l.libre) { l.libre = false; this.pose(l.el, l.e); }
+  }
   /* Une étiquette se pose sur des pixels entiers : entre deux pixels, le texte serait flou. */
-  pose(s, e) {
-    const x = e.x - this.x0, y = e.y - this.y0;
-    if (e.rot) { s.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${e.rot}deg)`; return; }
-    const m = this.mesure(e.tx, e.fmt), d = this.d, net = (v, f) => +(Math.round((v + f) * d) / d - f).toFixed(3);
-    s.style.transform = `translate(${net(x - m.w / 2, this.fx)}px,${net(y - m.h / 2, this.fy)}px)`;
+  pose(s, e, libre) {
+    const x = e.x - this.x0, y = e.y - this.y0, z = e.z === undefined || e.z === 1 ? '' : ` scale(${e.z})`;
+    if (e.rot) { s.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${e.rot}deg)${z}`; return; }
+    const m = this.mesure(e.tx, e.fmt), d = this.d;
+    if (libre) { s.style.transform = `translate(${(x - m.w / 2).toFixed(2)}px,${(y - m.h / 2).toFixed(2)}px)${z}`; return; }
+    const net = (v, f) => +(Math.round((v + f) * d) / d - f).toFixed(3);
+    s.style.transform = `translate(${net(x - m.w / 2, this.fx)}px,${net(y - m.h / 2, this.fy)}px)${z}`;
   }
   affiche(scene) {
     const vus = new Set();
@@ -95,7 +102,8 @@ export class Rendu {
       if (!a.fmt || !memeFormat(a.fmt, e.fmt)) format(s, e.fmt);
       if (a.coul !== e.coul) s.style.color = e.coul;
       if (a.op !== e.op) s.style.opacity = e.op < 1 ? e.op : '';
-      if (a.x !== e.x || a.y !== e.y || a.rot !== e.rot || a.tx !== e.tx || a.fmt !== e.fmt) this.pose(s, e);
+      if (a.part !== e.part) s.style.clipPath = e.part === undefined ? '' : ARABE.test(e.tx) ? `inset(-40% -8% -40% ${+(108 - 116 * e.part).toFixed(2)}%)` : `inset(-40% ${+(108 - 116 * e.part).toFixed(2)}% -40% -8%)`;
+      if (a.x !== e.x || a.y !== e.y || a.z !== e.z || a.rot !== e.rot || a.tx !== e.tx || a.fmt !== e.fmt) { if (this.enMouvement && a.tx === e.tx && a.x === a.x && (a.x !== e.x || a.y !== e.y)) l.libre = true; this.pose(s, e, l.libre); }
       l.e = e;
     }
     while (L.length > E.length) this.et.removeChild(L.pop().el);
@@ -108,5 +116,6 @@ export class Rendu {
     return false;
   }
 }
+const ARABE = /[\u0600-\u06ff]/;
 const format = (s, f) => { s.style.fontSize = f.taille + 'px'; s.style.fontWeight = f.gras ? '700' : ''; s.style.fontStyle = f.ital ? 'italic' : ''; s.style.fontFamily = f.sans ? 'inherit' : ''; s.style.width = f.largeur ? f.largeur + 'px' : ''; s.style.whiteSpace = f.largeur ? 'normal' : ''; s.style.textAlign = f.align || ''; };
 const memeFormat = (a, b) => a.taille === b.taille && a.gras === b.gras && a.ital === b.ital && a.sans === b.sans && a.largeur === b.largeur && a.align === b.align;

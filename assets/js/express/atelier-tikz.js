@@ -44,7 +44,7 @@ const brouillon = {
 /* ---------- coloration ---------- */
 function colore(l) {
   const d = /^(\s*%!?\s*)([A-Za-zéè]+)(.*)$/.exec(l);
-  if (d && (/!/.test(d[1]) || /^(?:suivre|guide|aimant|trou|etape)$/.test(d[2]))) return `<span class="dir">${d[1]}<b>${d[2]}</b>${ech(d[3])}</span>`;
+  if (d && (/!/.test(d[1]) || /^(?:suivre|guide|aimant|trou|etape|bilan)$/.test(d[2]))) return `<span class="dir">${d[1]}<b>${d[2]}</b>${ech(d[3])}</span>`;
   return l.replace(/(^|[^\\])(%.*)$|(\\[A-Za-z]+|\\.)|(\d+(?:\.\d+)?)|[&<>]/g, (m, a, c, k, n) => (c ? `${ech(a)}<span class="com">${ech(c)}</span>` : k ? `<span class="cmd">${ech(k)}</span>` : n ? `<span class="num">${n}</span>` : ech(m)));
 }
 

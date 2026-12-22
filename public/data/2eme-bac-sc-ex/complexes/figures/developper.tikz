@@ -1,10 +1,10 @@
 % développer (2 + i)(1 − 3i) : quatre produits, puis i² = −1
-%! vue 1.1:9.3 -3.2:1.75
-% etape {Quatre produits à calculer. Il ne faut en oublier aucun.} : a=0, b=0, c=0, d=0
-% etape {On distribue $2$ sur chaque terme.} : a=1
-% etape {On distribue $i$ de la même façon.} : b=1
-% etape {$i^2=-1$, donc $-3i^2=+3{.}$} : c=1
-% etape {On regroupe les réels, puis les termes en $i{.}$} : d=1
+%! vue 1.2:7.6 -4.35:1.75
+% etape {Chaque terme de la première parenthèse multiplie chaque terme de la seconde.}
+% etape {\bleu{$2$ multiplie $1$, puis $-3i$} : on obtient $\bleu{2-6i}{.}$} : a=1 | c=1 | b=1 | d=1
+% etape {\viol{$i$ multiplie $1$, puis $-3i$} : on obtient $\viol{i-3i^2}{.}$} : e=1 | g=1 | f=1 | h=1
+% etape {Comme $i^2=-1$, on remplace $-3i^2$ par $\vrai{+3}{.}$} : p=1 | k=1, l=1, m=1, n=1 ~cascade
+% bilan {On regroupe : $2+3=5$ et $-6i+i=-5i{.}$ Le résultat est $5-5i{.}$} : r=1 | s=1
 \node at (2.4,0) {$\lparen$};
 \node at (2.8,0) {$2$};
 \node at (3.35,0) {$+$};
@@ -15,16 +15,20 @@
 \node at (5.55,0) {$-$};
 \node at (6.2,0) {$3i$};
 \node at (6.6,0) {$\rparen$};
-\draw[->,blue,thick,opacity=\a] (2.8,.36) .. controls (3.2,1) and (4.5,1) .. (4.9,.36);
-\draw[->,blue,thick,opacity=\a] (2.8,.36) .. controls (3.3,1.65) and (5.6,1.65) .. (6.1,.36);
-\draw[->,violet,thick,opacity=\b] (3.85,-.36) .. controls (4.1,-.75) and (4.7,-.75) .. (4.95,-.36);
-\draw[->,violet,thick,opacity=\b] (3.85,-.36) .. controls (4.3,-1.25) and (5.7,-1.25) .. (6.1,-.36);
-\node[opacity=\a] at (1.7,-1.65) {$=$};
-\node[blue,opacity=\a] at (2.5,-1.65) {$2$};
-\node[blue,opacity=\a] at (3.7,-1.65) {$-\,6i$};
-\node[violet,opacity=\b] at (5.1,-1.65) {$+\,i$};
-\node[violet,opacity=\b] at (6.6,-1.65) {$-\,3i^2$};
-\node[green,opacity=\c] at (8.35,-1.65) {$=+\,3$};
-\draw[green,thick,opacity=\d,rounded corners=5pt] (3.6,-3.05) rectangle (6,-2.3);
-\node[opacity=\d] at (1.7,-2.68) {$=$};
-\node[green,opacity=\d] at (4.8,-2.68) {$5-5i$};
+\draw[->,blue,thick,trace=\a] (2.8,.36) .. controls (3.2,1) and (4.5,1) .. (4.9,.36);
+\draw[->,blue,thick,trace=\b] (2.8,.36) .. controls (3.3,1.65) and (5.6,1.65) .. (6.1,.36);
+\draw[->,violet,thick,trace=\e] (3.85,-.36) .. controls (4.1,-.75) and (4.7,-.75) .. (4.95,-.36);
+\draw[->,violet,thick,trace=\f] (3.85,-.36) .. controls (4.3,-1.25) and (5.7,-1.25) .. (6.1,-.36);
+\node[opacity=\c] at (1.6,-1.8) {$=$};
+\node[blue,vient={(4.95,0):\c}] at (2.4,-1.8) {$2$};
+\node[blue,vient={(6.2,0):\d}] at (3.6,-1.8) {$-\,6i$};
+\node[violet,vient={(4.95,0):\g}] at (5,-1.8) {$+\,i$};
+\node[violet,vient={(6.2,0):\h},pulse=\p] at (6.5,-1.8) {$-\,3i^2$};
+\node[opacity=\k] at (1.6,-2.75) {$=$};
+\node[vient={(2.4,-1.8):\k}] at (2.4,-2.75) {$2$};
+\node[vient={(3.6,-1.8):\l}] at (3.6,-2.75) {$-\,6i$};
+\node[vient={(5,-1.8):\m}] at (5,-2.75) {$+\,i$};
+\node[green,vient={(6.5,-1.8):\n}] at (6.5,-2.75) {$+\,3$};
+\node[opacity=\r] at (1.6,-3.75) {$=$};
+\node[green,ecris=\r] at (3.3,-3.75) {$5-5i$};
+\draw[green,thick,trace=\s,rounded corners=5pt] (2.1,-4.15) rectangle (4.5,-3.35);

@@ -1,26 +1,17 @@
-% affixe du vecteur AB : l'arrivée moins le départ, puis le même vecteur dessiné depuis O
-%! vue -0.8:5.3 -1.5:4.2
-%! point A = (1,1) dans 0:2 0:2 pas 0.5
-%! point B = (4,3) dans 2.5:4.5 0:3.5 pas 0.5
-% trou f : z_B-z_A
-% etape {On va de $A(1+i)$ à $B(4+3i){.}$} : A=(1,1), B=(4,3), u=0, s=0, w=0
-% etape {On avance de $3$, puis on monte de $2{.}$ L’affixe de $\overrightarrow{AB}$ est donc $3+2i{.}$} : u=1
-% etape {Le même vecteur, dessiné depuis $O$, arrive au point $3+2i{.}$} : s=1, w=1
-%! mission {Déplacez $B$ pour que $\overrightarrow{AB}$ ait pour affixe $2-i{.}$} : \w>0.9 && \p==2 && \q==-1
-%! calcule p = \Bx-\Ax
-%! calcule q = \By-\Ay
-%! affiche {$z_A=\cx{\num{\Ax}}{\num{\Ay}}$ \\ départ} si not(\f)
-%! affiche {$z_B=\cx{\num{\Bx}}{\num{\By}}$ \\ arrivée} si not(\f)
-%! affiche {$\cx{\num{\p}}{\num{\q}}$ \\ affixe du vecteur} si not(\f)
-%! affiche {$z_B-z_A=\cxp{\num{\Bx}}{\num{\By}}-\cxp{\num{\Ax}}{\num{\Ay}}=\cx{\num{\p}}{\num{\q}}$} si \f
-\draw[->,darkgray] (-0.8,0) -- (5.2,0) node[below left,font=\small] {$\mathrm{Re}$};
-\draw[->,darkgray] (0,-1.5) -- (0,4.1) node[below right,font=\small] {$\mathrm{Im}$};
+% affixe du vecteur AB : l'arrivée moins le départ
+%! vue -0.7:5.2 -0.8:4.1
+% etape {Le vecteur part de $A(1+i)$ et arrive en $B(4+3i){.}$} : | e=1
+% etape {Vers la droite, on avance de $\bleu{4-1=3}{.}$} : u=1 | a=1 0.6s
+% etape {Vers le haut, on monte de $\viol{3-1=2}{.}$} : v=1 | b=1 0.6s
+% bilan {L’affixe de $\overrightarrow{AB}$ est $3+2i{.}$ C’est l’arrivée moins le départ : $z_B-z_A{.}$} : c=1, d=1 ~cascade 1.4s
+\draw[->,gray] (-0.7,0) -- (5.1,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-0.8) -- (0,4) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
-\draw[violet,dashed,opacity=\u] (A) -- (\Bx,\Ay) -- (B);
-\node[violet,below,opacity=\u] at ({(\Ax+\Bx)/2},\Ay) {$\num{\p}$};
-\ifdim\q pt=0pt \else \node[violet,right,opacity=\u] at (\Bx,{(\Ay+\By)/2}) {$\num{\q}$};\fi
-\draw[->,blue,very thick] (A) -- (B);
-\draw[->,green,very thick,opacity=\w] ({\Ax*(1-\s)},{\Ay*(1-\s)}) -- ({\Bx-\Ax*\s},{\By-\Ay*\s});
-\node[left=4pt] at (A) {$A$};
-\node[above=4pt] at (B) {$B$};
-\node[green,below right,opacity=\w] at ({\Bx-\Ax*\s},{\By-\Ay*\s}) {$\cx{\num{\p}}{\num{\q}}$};
+\draw[->,blue,very thick,trace=\u] (1,1) -- (4,1);
+\draw[->,violet,very thick,trace=\v] (4,1) -- (4,3);
+\node[blue,below=2pt,ecris=\a,pulse=\c] at (2.5,1) {$3$};
+\node[violet,right=2pt,ecris=\b,pulse=\d] at (4,2) {$2$};
+\draw[->,ultra thick,trace=\e] (1,1) -- (4,3);
+\fill (1,1) circle (2pt);
+\node[left=4pt] at (1,1) {$A$};
+\node[above=4pt,opacity={\e*\e*\e}] at (4,3) {$B$};

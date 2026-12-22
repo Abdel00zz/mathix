@@ -1,45 +1,20 @@
-% angle orienté (AB, CD) : argument de (z_D − z_C)/(z_B − z_A) ; A et C sont fixes
-%! vue 0:5.4 0:5.2
-% etape {Deux vecteurs, dessinés à deux endroits différents.} : w=0, m=0, z=0
-% etape {On fait glisser $\overrightarrow{CD}$ pour qu’il parte aussi de $A{.}$} : m=1, w=1
-% etape {$\theta$ va de $\overrightarrow{AB}$ vers $\overrightarrow{CD}{.}$ C’est l’argument du quotient.} : z=1
-%! mission {Déplacez $D$ pour que $\overrightarrow{AB}$ et $\overrightarrow{CD}$ soient perpendiculaires.} : \z>0.9 && \o && abs(\k)==90
-%! point B = (3.7,3.4) dans 1.7:5 1.2:4.9
-%! point D = (4.7,2.6) dans 2:5 1.5:4.7
-%! calcule p = \Bx-0.7
-%! calcule q = \By-2.4
-%! calcule r = \Dx-3.7
-%! calcule s = \Dy-0.6
-%! calcule n = (\p)^2+(\q)^2
-%! calcule X = (\r*\p+\s*\q)/\n
-%! calcule Y = (\s*\p-\r*\q)/\n
-%! calcule a = atan2(\q,\p)
-%! calcule h = atan2(\Y,\X)
-%! calcule k = 90*round(\h/90)
-%! calcule o = abs(\h-\k)<1e-6
-%! calcule g = abs(\h-\k)<3.5
-%! calcule L = veclen(\r,\s)
-%! calcule N = sqrt(\n)
-%! calcule e = 3.7+\L*cos(\a+\k)
-%! calcule f = 0.6+\L*sin(\a+\k)
-%! calcule u = 0.7+\N*cos(\a+\h-\k)
-%! calcule v = 2.4+\N*sin(\a+\h-\k)
-% aimant D : \e \f si \g
-% aimant B : \u \v si \g
-%! affiche {$\dfrac{z_D-z_C}{z_B-z_A}\approx\cx{\num{\X}}{\num{\Y}}$ \\ le quotient}
-%! affiche {$\theta=\radian{\num{\k}}$ \\ son argument} si \o
-%! affiche {$\theta\approx\num[precision=0]{\h}^\circ$ \\ son argument} si not(\o)
-%! affiche {$\text{imaginaire pur}$ \\ les droites sont perpendiculaires} si \o && abs(\k)==90
-%! affiche {$\text{réel}$ \\ les droites sont parallèles} si \o && abs(\k)!=90
+% angle orienté (AB, CD) : argument de (z_D − z_C)/(z_B − z_A)
+%! vue 0:5.3 0.1:5
+% etape {$\bleu{\overrightarrow{AB}}$ et $\overrightarrow{CD}$ ne partent pas du même point. Leur angle est difficile à voir.} : | e=1, f=1 ~cascade
+% etape {On fait glisser $\overrightarrow{CD}$ jusqu’en $A{.}$ Sa direction \vrai{ne change pas}.} : m=1 1.8s
+% etape {L’angle $\viol{\theta}$ apparaît : il va de $\overrightarrow{AB}$ vers $\overrightarrow{CD}{.}$} : z=1 | t=1 0.6s
+% bilan {$\theta$ est l’argument de $\dfrac{z_D-z_C}{z_B-z_A}{.}$} : p=1 1.6s
 \coordinate (A) at (.7,2.4);
+\coordinate (B) at (3.7,3.4);
 \coordinate (C) at (3.7,.6);
-\coordinate (T) at ({.7+1.1*cos(\a+\h/2)},{2.4+1.1*sin(\a+\h/2)});
-\pgfmathsetmacro{\j}{abs(\h)}
-\draw[->,green,very thick,opacity=\w] ({3.7-3*\m},{.6+1.8*\m}) -- ({3.7-3*\m+\r},{.6+1.8*\m+\s});
-\draw[->,blue,very thick] (A) -- (B);
-\draw[->,very thick] (C) -- (D);
-\ifdim\j pt>2pt \draw[->,violet,thick,opacity=\z] ({.7+.8*cos(\a)},{2.4+.8*sin(\a)}) arc (\a:{\a+\h}:.8);\fi
-\ifdim\j pt>14pt \node[violet,opacity=\z] at (T) {$\theta$};\fi
-\fill (A) circle (2.2pt) node[left=4pt] {$A$} (C) circle (2.2pt) node[below=4pt] {$C$};
-\node[below right] at (B) {$B$};
-\node[above=4pt] at (D) {$D$};
+\coordinate (D) at (4.7,2.6);
+\draw[->,green,very thick,opacity={min(1,6*\m)}] ({3.7-3*\m},{.6+1.8*\m}) -- ({4.7-3*\m},{2.6+1.8*\m});
+\draw[->,blue,very thick,trace=\e] (A) -- (B);
+\draw[->,very thick,trace=\f] (C) -- (D);
+\draw[->,violet,very thick,trace=\z] ({.7+.9*cos(18.43)},{2.4+.9*sin(18.43)}) arc (18.43:63.43:.9);
+\node[violet,ecris=\t,pulse=\p] at ({.7+1.25*cos(41)},{2.4+1.25*sin(41)}) {$\theta$};
+\fill (A) circle (2.2pt) (C) circle (2.2pt);
+\node[left=3pt] at (A) {$A$};
+\node[right=3pt] at (B) {$B$};
+\node[below=3pt] at (C) {$C$};
+\node[above=3pt] at (D) {$D$};

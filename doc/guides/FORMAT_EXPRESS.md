@@ -241,7 +241,7 @@ C'est du TikZ ordinaire. Les lignes `%!` rendent la figure vivante ; LaTeX les i
 Angles en degrés ; dans `plot`, écrire `sin(deg(\x))` pour un angle en radians. Une ligne `%!`
 inconnue est une erreur, affichée à la place de la figure.
 
-Cinq commentaires de plus, propres aux fiches (`tikz-kit.js`) :
+Six commentaires de plus, propres aux fiches (`tikz-kit.js`) :
 
 | Commentaire | Effet |
 |---|---|
@@ -250,15 +250,37 @@ Cinq commentaires de plus, propres aux fiches (`tikz-kit.js`) :
 | `% aimant M : \p \q si \g` | le point saute en `(\p,\q)` quand `\g` est vrai |
 | `% trou f : z_B-z_A` | `\f` vaut 1 quand l'élève a trouvé le trou dont la réponse est ce TeX : la figure peut alors montrer davantage |
 | `% etape {On tourne.} : a=90, M=(2,1)` | une étape : sa phrase, puis les valeurs où la figure va en douceur |
+| `% etape {…} : a=0 \| u=1, v=1 ~cascade \| k=2 ~rebond 0.8s` | `\|` sépare des temps joués l'un après l'autre ; à la première étape, ce qui la précède est l'état de départ |
+| `% bilan {Donc $i^2=-1{.}$}` | la conclusion, en dernier, sur fond vert |
 
-**Figures par étapes.** Une figure répond à une difficulté précise de l'élève. Elle s'anime
-seule dès qu'elle est visible (une figure à la fois), laisse le temps de lire chaque phrase, puis
-s'arrête, achevée. Une petite icône en haut à droite la met en pause ou la rejoue ; prendre un point
-ou un curseur en main arrête aussi l'animation. Une variable qui n'est ni un
-curseur ni un point naît à la première étape ; de 0 à 1, elle sert d'opacité (`opacity=\u`) ou
-d'avancement (`{\Mx*\u}`). Une phrase par étape, une seule nouveauté par phrase. Une
-`%! mission {…} : condition` donne ensuite un petit défi. À l'impression, la figure est achevée.
-Couleurs : `blue` pour ce qu'on étudie, `violet` pour l'explication, `green` pour le résultat.
+**Figures racontées.** Une figure explique ; elle ne demande rien à l'élève : ni défi, ni curseur, ni
+point à déplacer. Son titre (`legend`) est une question, ses étapes y répondent une idée à la fois, et
+le `% bilan` donne la réponse avec la formule du cours. Deux à quatre étapes suffisent : ce qu'on
+regarde, ce qui change, pourquoi ; puis le bilan.
+
+Le dessin et l'explication sont côte à côte (l'un sous l'autre sur téléphone). La figure s'anime seule
+dès qu'elle est visible, une à la fois, laisse le temps de lire, puis s'arrête, achevée. Une petite
+icône la met en pause ou la rejoue ; toucher une phrase ramène à son étape. Une variable de 0 à 1 sert
+d'opacité (`opacity=\u`) ou d'avancement (`{3*\u}`). À l'impression, tout est montré.
+
+**Gestes d'animation**, dans l'esprit de Manim. Une option TikZ dont la valeur va de 0 (absent) à 1 (en place) :
+
+| Option | Effet |
+|---|---|
+| `trace=\u` | le trait avance, sa pointe au bout ; la surface se colore ensuite. `trace=0.3:0.6` n'en garde qu'une portion |
+| `ecris=\u` | le texte s'écrit de gauche à droite (de droite à gauche en arabe) |
+| `pousse=\u` | l'objet grandit depuis son centre |
+| `monte=\u` | il apparaît en montant légèrement |
+| `vient={(x,y):\u}` | il part de `(x,y)` et rejoint sa place : un terme descend d'une ligne à l'autre |
+| `pulse=\u` | il grossit un instant, puis revient : « regardez ici » |
+| `cerne=\u` | un cadre se trace autour d'un nœud, puis s'efface |
+
+Allures : `~lisse` (par défaut), `~lineaire`, `~lance`, `~pose`, `~rebond` ; `~cascade` décale les départs ;
+`1.5s` donne la durée ; un temps sans variable (`0.5s`) est une attente. Un geste par idée, dans l'ordre
+de la phrase : tracer l'objet, puis écrire sa valeur, puis la faire pulser au bilan.
+
+`\bleu{…}`, `\viol{…}` et `\vrai{…}` donnent à un mot ou à un morceau de formule la couleur du trait
+dont on parle : `blue` pour ce qu'on étudie, `violet` pour l'explication, `green` pour le résultat.
 Pas de quadrillage s'il ne sert pas à compter : seules les valeurs utiles sont écrites sur les axes.
 
 Dans les textes, trois commandes complètent `\num` : `\val{\num[precision=6]{…}}` écrit

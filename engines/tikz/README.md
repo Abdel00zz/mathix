@@ -61,12 +61,22 @@ Toute couleur de TikZ se redéfinit ainsi (`--mt-red`, `--mt-gray`…). Le nom d
 | `%! vue -5:5 -3:3` | fenêtre fixe, conseillée pour ce qui bouge |
 | `%! graine 7`, `%! description {…}` | hasard reproductible, texte pour lecteur d'écran |
 
+## Animer
+
+Des options, dans l'esprit de Manim, dont la valeur va de 0 (absent) à 1 (en place) : `trace` (le trait avance ;
+`trace=a:b` garde une portion), `ecris`, `pousse`, `monte`, `vient={(x,y):u}`, `pulse`, `cerne`.
+Allures : `~lisse`, `~lineaire`, `~lance`, `~pose`, `~rebond`, `~cascade` ; `0.8s` donne la durée ; un temps sans
+variable est une attente. Un nœud animé garde sa place pour les traits qui s'y attachent, et le cadre
+automatique est celui de la figure achevée. L'export LaTeX définit ces options dans le préambule.
+
 ## Piloter une figure
 
 | | |
 |---|---|
 | `regle({ a: 2, M: [1, 3] })` | fixe variables et points |
 | `anime({ a: 5 }, 700)` | y va en douceur, renvoie une promesse |
+| `anime('u=1, v=1 ~cascade \| k=2 ~rebond 0.8s')` | plusieurs temps à la suite |
+| `suspend()`, `reprend()`, `arrete()` | arrête le mouvement à l'instant près, le reprend, l'abandonne |
 | `joue()`, `pause()`, `avance(0.05)`, `recommence()` | temps |
 | `remplace(code)` | change le code, garde curseurs et points de même nom |
 | `fige(true)` | bloque les manipulations, pour corriger un exercice |

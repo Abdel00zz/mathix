@@ -1,12 +1,13 @@
 % translation de vecteur u(a) : z′ = z + a
-%! vue -2.4:2.6 -1.7:1.9
-% etape {Un triangle et un vecteur $\vec u$, d’affixe $a{.}$} : s=0
-% etape {Chaque point avance de $\vec u$ : à son affixe, on ajoute $a{.}$} : s=1
+%! vue -2.4:2.5 -1.8:1.8
+% etape {Un point $\bleu{M(z)}$, dans un triangle, et un vecteur $\viol{\vec u}$ d’affixe $a{.}$} : | e=1 | a=1 0.6s
+% etape {Tout le triangle glisse le long de $\viol{\vec u}{.}$ Il ne tourne pas et ne change pas de taille.} : s=1 1.8s
+% bilan {À chaque affixe, on ajoute le même nombre : $z'=z+a{.}$} : p=1, q=1 ~cascade 1.2s
 \filldraw[fill=blue!12,draw=blue,thick] (-1.9,-1.2) -- (-1.1,-1.1) -- (-1.7,-.5) -- cycle;
 \filldraw[fill=green!16,draw=green,thick,opacity={min(1,6*\s)}] ({-1.9+2.7*\s},{-1.2+1.7*\s}) -- ({-1.1+2.7*\s},{-1.1+1.7*\s}) -- ({-1.7+2.7*\s},{-.5+1.7*\s}) -- cycle;
-\draw[->,violet,very thick] (-1.9,-1.2) -- (.8,.5);
-\fill[blue] (-1.9,-1.2) circle (2.4pt);
-\fill[green,opacity=\s] ({-1.9+2.7*\s},{-1.2+1.7*\s}) circle (2.4pt);
-\node[blue,below=4pt] at (-1.9,-1.2) {$M(z)$};
-\node[green,opacity=\s] at ({-1.5+2.7*\s},{-1.55+1.7*\s}) {$M'(z+a)$};
-\node[violet] at (-.4,.15) {$\vec u$};
+\draw[->,violet,very thick,trace=\e] (-1.9,-1.2) -- (.8,.5);
+\fill[blue] (-1.9,-1.2) circle (2.6pt);
+\fill[green,opacity={min(1,6*\s)}] ({-1.9+2.7*\s},{-1.2+1.7*\s}) circle (2.6pt);
+\node[blue,below=4pt,pulse=\p] at (-1.9,-1.2) {$M(z)$};
+\node[green,below right,opacity={max(0,2*\s-1)},pulse=\q] at ({-1.9+2.7*\s},{-1.2+1.7*\s}) {$M'(z')$};
+\node[violet,ecris=\a] at (-.72,-.12) {$\vec u$};
