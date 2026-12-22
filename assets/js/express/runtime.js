@@ -361,7 +361,6 @@ function monter(root) {
       b.hidden = true;
       b.dataset.state = isViewed ? 'viewed' : 'found';
       if (pret) dessiner(f, neuf ? b : null);
-      if (neuf) ajuster(b.closest('.eq'));
       return;
     }
     const r = document.createElement('span');
@@ -372,7 +371,6 @@ function monter(root) {
     b.hidden = true;
     b.dataset.state = isViewed ? 'viewed' : 'found';
     b.after(r);
-    if (neuf) ajuster(b.closest('.eq'));
     if (b.dataset.mode !== 'clic' || b.closest('.solution')) return;
     r.tabIndex = 0;
     r.setAttribute('role', 'button');
@@ -586,77 +584,6 @@ function monter(root) {
   });
   P.exos = exos;
 
-  /* Alignement des signes = : lectures regroupées avant écritures CSS (optimisation §5) */
-  function aligner(o) {
-    const C = $$('.eqs', o.carte);
-    if (!C.length) return;
-
-    const groupes = Object.values(Object.groupBy(C, (c) => {
-      const s = c.querySelector('.r annotation');
-      return c.closest('.etape').dataset.q + (s && /iff|arrow/.test(s.textContent) ? s.textContent : '');
-    }));
-
-    // 1. Remise à plat classes avant mesure
-    for (const c of C) c.classList.remove('bas', 'serre');
-
-    // 2. Mesure unique des largeurs de cellules pour chaque bloc .eqs
-    const dims = new Map();
-    for (const c of C) {
-      const cols = ['i', 'g', 'r', 'd', 'n'].map((k) =>
-        Math.ceil(Math.max(0, ...$$(`.l>.${k}`, c).map((x) => x.getBoundingClientRect().width))),
-      );
-      const uMax = Math.ceil(Math.max(0, ...$$('.u', c).map((x) => x.getBoundingClientRect().width)));
-      dims.set(c, { cols, uMax, cw: c.clientWidth });
-    }
-
-    const proches = groupes.flatMap((g) => {
-      const L = g.map((c) => dims.get(c).cols[1]);
-      const m = Math.max(...L);
-      const gros = g.filter((_, i) => m - L[i] <= 80);
-      const loin = g.filter((_, i) => m - L[i] > 80);
-      return loin.length ? [gros, ...loin.map((c) => [c])] : [g];
-    });
-
-    const calcCols = (g, note) => {
-      const W = [0, 1, 2, 3, 4].map((idx) => Math.max(0, ...g.map((c) => dims.get(c).cols[idx])));
-      const cw = dims.get(g[0]).cw;
-      if (!note) W[4] = 0;
-      else if (W.reduce((a, b) => a + b, W[4]) <= cw) W[0] += W[4];
-      const tot = W.reduce((a, b) => a + b, 0);
-      const large = Math.max(tot, ...g.map((c) => dims.get(c).uMax));
-      return { W, fits: large <= cw };
-    };
-
-    // 3. Phase d'écriture CSS regroupée
-    const writes = [];
-    for (const g of proches) {
-      if (!g.length) continue;
-      const r1 = calcCols(g, true);
-      if (r1.fits) {
-        const tpl = r1.W.map((w) => w + 'px').join(' ');
-        g.forEach((c) => writes.push(() => { c.style.gridTemplateColumns = tpl; }));
-        continue;
-      }
-      const r2 = calcCols(g, false);
-      if (r2.fits) {
-        const tpl = r2.W.map((w) => w + 'px').join(' ');
-        g.forEach((c) => writes.push(() => { c.classList.add('bas'); c.style.gridTemplateColumns = tpl; }));
-        continue;
-      }
-      g.forEach((c) => {
-        const r3 = calcCols([c], false);
-        const tpl = r3.W.map((w) => w + 'px').join(' ');
-        writes.push(() => {
-          c.classList.add('bas');
-          if (!r3.fits) c.classList.add('serre');
-          c.style.gridTemplateColumns = tpl;
-        });
-      });
-    }
-    for (const w of writes) w();
-  }
-  P.aligner = () => { for (const o of exos) if (!o.carte.hidden) aligner(o); };
-
   function score(o) {
     const z = o.z.querySelector('.score');
     if (z) z.hidden = o.trousCarte.some((b) => !resolus.has(nom(b)));
@@ -664,17 +591,13 @@ function monter(root) {
 
   function apresTrou(b) {
     const o = exos.find((x) => x.carte.contains(b));
-    if (!o) return;
-    score(o);
-    const cell = b.nextElementSibling?.closest('.l>span');
-    if (cell && cell.scrollWidth > parseFloat(getComputedStyle(cell).width) + 1) aligner(o);
+    if (o) score(o);
   }
 
   function refaire(o) {
     o.trousCarte.forEach((b) => effacer(b, false));
     garder();
     score(o);
-    aligner(o);
     progres(blankToChap.get(o.trousCarte[0]));
     o.z.scrollIntoView({ block: 'nearest', behavior: calme() ? 'auto' : 'smooth' });
   }
@@ -686,10 +609,7 @@ function monter(root) {
     o.stylo.setAttribute('aria-expanded', String(on));
     o.stylo.title = on ? 'Masquer la solution' : 'Voir la solution';
     o.stylo.setAttribute('aria-label', o.stylo.title);
-    if (!on) return;
-    score(o);
-    aligner(o);
-    ajuster(...$$('.eq', o.carte));
+    if (on) score(o);
   }
 
   /* figures : mise à jour quand un trou correspondant est résolu */
@@ -868,13 +788,11 @@ function monter(root) {
         z = Z[i];
         appliquer();
         sauver();
-        requestAnimationFrame(() => P.aligner?.());
         if (t.disabled) (t === zm ? zp : zm).focus({ preventScroll: true });
       } else if (t.hasAttribute('data-xo-ar')) {
         ar = !ar;
         appliquer();
         sauver();
-        requestAnimationFrame(() => P.aligner?.());
       } else if (t.hasAttribute('data-xo-share')) {
         partager(t);
       } else if (t.hasAttribute('data-xo-print')) {
@@ -1038,37 +956,8 @@ function monter(root) {
     }
   };
 
-  /* ---------- formules : une formule trop large rétrécit d'un cran, sans jamais être coupée ---------- */
-  function ajuster(...eqs) {
-    const L = eqs.filter(Boolean).map((e) => e.firstElementChild).filter(Boolean);
-    if (!L.length) return;
-    for (const d of L) { if (d.style.length) d.style.setProperty('--f', '1em'); d.parentNode.classList.remove('coupe'); }
-    // Toutes les lectures, puis toutes les écritures.
-    const k = L.map((d) => d.clientWidth / Math.max(1, d.scrollWidth));
-    L.forEach((d, i) => { d.parentNode.classList.toggle('coupe', k[i] < 0.86); });
-    // Bien trop large : la formule se coupe à ses signes, à sa taille ; à peine trop large : elle rétrécit.
-    L.forEach((d, i) => { if (k[i] < 0.86 && d.scrollWidth > d.clientWidth + 1) d.parentNode.classList.remove('coupe'); else if (k[i] < 0.86) k[i] = 1; });
-    L.forEach((d, i) => { if (k[i] < 0.995) d.style.setProperty('--f', `${Math.max(0.68, Math.floor(k[i] * 97) / 100)}em`); });
-  }
-  // Cadres et tableaux LaTeX au fil du texte : impossibles à couper, ils tiennent sur leur propre ligne.
-  function ajusterTexte(c) {
-    if (innerWidth > 700) return;
-    const L = [...new Set($$('.katex .boxpad, .katex .mtable', c)
-      .map((x) => !x.closest('.eq,.calc,.tab,.xp-tkz,.fig-box') && x.closest('.math-tex,.xp-mk')).filter(Boolean))];
-    for (const x of L) { x.classList.toggle('large', false); x.style.setProperty('--f', '1em'); }
-    const k = L.map((x) => (x.closest('p,li,h3,h4,.enonce>div') || c).clientWidth / Math.max(1, x.getBoundingClientRect().width));
-    L.forEach((x, i) => {
-      if (k[i] >= 1 || !k[i]) return;
-      x.classList.add('large');
-      x.style.setProperty('--f', `${Math.max(0.7, Math.floor(k[i] * 97) / 100)}em`);
-    });
-  }
-  const ajusterSection = (c) => { ajuster(...$$('.eq', c)); ajusterTexte(c); };
-  P.ajuster = () => { for (const c of proches) ajusterSection(c); };
-
   /* ---------- navigation : la leçon est continue, le sommaire suit la lecture ---------- */
   let courante = null;
-  const proches = new Set();
   function marquer(c) {
     if (c === courante) return;
     courante = c;
@@ -1090,16 +979,8 @@ function monter(root) {
     const lu = new IntersectionObserver((E) => {
       for (const e of E) if (e.isIntersecting) marquer(e.target);
     }, { rootMargin: '-30% 0px -69% 0px' });
-    // Section proche : ses formules sont ajustées à la largeur, une fois.
-    const pres = new IntersectionObserver((E) => {
-      for (const e of E) {
-        if (!e.isIntersecting || proches.has(e.target)) continue;
-        proches.add(e.target);
-        ajusterSection(e.target);
-      }
-    }, { rootMargin: '400px 0px' });
-    for (const c of chaps) { lu.observe(c); pres.observe(c); }
-    cleanups.push(() => { lu.disconnect(); pres.disconnect(); });
+    for (const c of chaps) lu.observe(c);
+    cleanups.push(() => lu.disconnect());
   }
   for (const b of $$('.fig-box[data-kind="tikz"]', root)) {
     if (figIO) figIO.observe(b);
@@ -1116,9 +997,6 @@ function monter(root) {
     marquer(c);
     if (apercu) {
       chaps.forEach((x) => x.classList.toggle('vue', x === c));
-      proches.clear();
-      proches.add(c);
-      ajusterSection(c);
       return;
     }
     const moi = ++voyage;
@@ -1251,13 +1129,9 @@ function ecouter() {
     clearTimeout(retard);
     retard = setTimeout(() => {
       if (!cur?.root.isConnected) return;
-      cur.aligner();
-      cur.ajuster();
       if (!cur.picker.hidden && cur.actif) poser(cur.picker, cur.actif, cur.barre);
     }, 120);
   });
-
-  document.fonts?.addEventListener?.('loadingdone', () => { if (cur?.root.isConnected) { cur.aligner(); cur.ajuster(); } });
 
   document.addEventListener('keydown', (e) => {
     if (!cur?.root.isConnected) return;

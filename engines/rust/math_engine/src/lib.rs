@@ -12,6 +12,8 @@ pub mod analyze;
 pub mod answer;
 pub mod blank;
 pub mod macros;
+pub mod mesure;
+mod metriques;
 pub mod normalize;
 pub mod preprocess;
 pub mod socratic;
@@ -51,6 +53,7 @@ pub fn dispatch(input: &str) -> String {
         "normalize" => op_normalize(&parsed),
         "macros" => op_macros(),
         "expand" => op_expand(&parsed),
+        "mesure" => op_mesure(&parsed),
         "norm-answer" => op_norm_answer(&parsed),
         "plain-title" => op_plain_title(&parsed),
         "search-match" => op_search_match(&parsed),
@@ -139,6 +142,17 @@ fn op_expand(v: &Value) -> Value {
         "expanded": expanded,
         "expansionDepth": depth,
     })
+}
+
+/// Taille des formules `tex[]` en em : `[largeur, hauteur, profondeur]`.
+fn op_mesure(v: &Value) -> Value {
+    let grand = v.get("display").and_then(Value::as_bool).unwrap_or(false);
+    let boites: Vec<Value> = v
+        .get("tex")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_str).map(|t| mesure::mesure_simple(t, grand)).map(|b| json!([b.w, b.h, b.d])).collect())
+        .unwrap_or_default();
+    json!({ "ok": true, "engine": "math", "boites": boites })
 }
 
 fn op_norm_answer(v: &Value) -> Value {

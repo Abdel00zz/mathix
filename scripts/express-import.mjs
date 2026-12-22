@@ -87,7 +87,6 @@ function blank(btn) {
   const alts = (btn.attrs['data-ans'] || '').split('|');
   const a = answer(alts[0]);
   const meta = {};
-  const size = cls(btn).find((c) => c.startsWith('size-'));
   if (btn.attrs['data-mode'] === 'choix') {
     const norm = (x) => x.replace(/\s+/g, '').toLowerCase();
     const good = new Set(alts.map(norm));
@@ -103,7 +102,6 @@ function blank(btn) {
     const errs = Object.fromEntries(Object.entries(err).map(([k, v]) => [conv(k), v]));
     if (Object.keys(errs).length) meta.erreurs = errs;
   }
-  if (size && size !== 'size-md') meta.taille = size.slice(5);
   if (Object.keys(meta).length) blockTrous[id] = meta;
   return a.math ? `${OPEN}\\blank[${id}]{${a.value}}${CLOSE}` : `\\blank[${id}]{${a.value}}`;
 }

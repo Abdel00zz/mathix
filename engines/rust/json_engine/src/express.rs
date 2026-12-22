@@ -267,12 +267,18 @@ pub fn all_blanks(doc: &Value) -> Vec<CourseBlank> {
             g += 1;
             for (text, sol) in block_texts(blk) {
                 for r in scan_blanks(text) {
-                    out.push(CourseBlank { sec_idx: si, blk_idx: g, id: r.id.unwrap_or_default(), in_solution: sol });
+                    out.push(CourseBlank { sec_idx: si, blk_idx: rang(blk, g), id: r.id.unwrap_or_default(), in_solution: sol });
                 }
             }
         }
     }
     out
+}
+
+/// Rang d'un bloc dans les identifiants de progression : celui écrit dans `rang`, sinon sa place
+/// dans la fiche. Un bloc qu'on déplace garde son `rang`, et l'élève garde ses réponses.
+pub fn rang(blk: &Value, place: usize) -> usize {
+    blk.get("rang").and_then(Value::as_u64).map_or(place, |r| r as usize)
 }
 
 /// Clés `\mot{…}` et `\terme{…}` employées dans un texte.

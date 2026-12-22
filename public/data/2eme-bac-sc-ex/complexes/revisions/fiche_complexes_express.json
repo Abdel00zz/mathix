@@ -391,9 +391,11 @@
       "blocks": [
         {
           "type": "idee",
+          "rang": 1,
           "title": "",
           "body": [
-            "Tout nombre complexe $z$ s’écrit de manière \\blank[c0]{unique} sous la forme $z=x+iy$, où $x$ et $y$ sont réels et $i^2=-1{.}$ C’est sa \\terme{algebrique}{forme algébrique}.",
+            "Aucun réel n’a pour carré $-1{.}$ On ajoute donc aux réels un nombre $i$ tel que $i^2=-1{.}$",
+            "Tout nombre complexe $z$ s’écrit alors de manière \\blank[c0]{unique} sous la forme $z=x+iy$, où $x$ et $y$ sont réels. C’est sa \\terme{algebrique}{forme algébrique}.",
             {
               "t": "lignes",
               "items": [
@@ -424,13 +426,20 @@
               "indice": "Regardez le réel qui multiplie i.",
               "erreurs": {
                 "iy": "Attention : Im(z) est un réel, sans i !"
-              },
-              "taille": "xs"
+              }
             }
           }
         },
         {
           "type": "idee",
+          "rang": 101,
+          "body": [
+            "\\textbf{Exemple.} Pour $z=3-2i$, on a $\\operatorname{Re}(z)=3$ et $\\operatorname{Im}(z)=-2{.}$ La partie imaginaire est un réel : on ne garde pas le $i{.}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 2,
           "title": "",
           "body": [
             {
@@ -448,16 +457,15 @@
             }
           ],
           "trous": {
-            "c2": {
-              "taille": "lg"
-            }
+            "c2": {}
           }
         },
         {
           "type": "idee",
+          "rang": 3,
           "title": "",
           "body": [
-            "Par \\blank[c3]{unicité} de la forme algébrique, une égalité de complexes se lit partie par partie.",
+            "L’écriture étant unique, comparer deux complexes, c’est comparer leurs parties. Une égalité dans $\\mathbb{C}$ équivaut donc à \\blank[c3]{deux} égalités dans $\\mathbb{R}$ :",
             {
               "t": "lignes",
               "items": [
@@ -475,13 +483,19 @@
                 "ou",
                 "donc"
               ],
-              "indice": "Les deux conditions doivent être vraies simultanément.",
-              "taille": "xs"
+              "indice": "Les deux conditions doivent être vraies simultanément."
+            },
+            "c3": {
+              "choix": [
+                "une",
+                "trois"
+              ]
             }
           }
         },
         {
           "type": "idee",
+          "rang": 4,
           "title": "",
           "body": [
             {
@@ -493,11 +507,12 @@
                 }
               ]
             },
-            "Une seule égalité dans $\\mathbb{C}$ donne donc deux équations réelles : de quoi résoudre un \\terme{systeme}{système} ou trouver des \\terme{parametre}{paramètres réels}."
+            "C’est l’outil qui permet de résoudre un \\terme{systeme}{système} ou de trouver des \\terme{parametre}{paramètres réels}."
           ]
         },
         {
           "type": "application",
+          "rang": 5,
           "enonce": [
             "Soient $z_1=x-1+(y+2)i$ et $z_2=y-2xi$, où $(x\\,;y)\\in\\mathbb{R}^2{.}$ \\mot{determiner}{Déterminer} $x$ et $y$ pour que $z_1=z_2{.}$"
           ],
@@ -541,7 +556,7 @@
             {
               "q": 0,
               "body": [
-                "En remplaçant $y$ par $x-1$ :",
+                "La première égalité donne $y$ en fonction de $x{.}$ On la reporte dans la seconde :",
                 {
                   "t": "calc",
                   "rows": [
@@ -556,12 +571,6 @@
                       "3x",
                       "=",
                       "-1"
-                    ],
-                    [
-                      "\\iff",
-                      "x",
-                      "=",
-                      "\\blank[c9]{-\\dfrac13}"
                     ]
                   ]
                 }
@@ -570,33 +579,11 @@
             {
               "q": 0,
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "y",
-                      "=",
-                      "x-1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-\\dfrac13-1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-\\dfrac43"
-                    ]
-                  ]
-                },
+                "On trouve $x$, puis $y$ :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$x=-\\dfrac13$",
+                    "$x=\\blank[c9]{-\\dfrac13}$",
                     "$y=-\\dfrac43$"
                   ],
                   "mots": [
@@ -616,8 +603,7 @@
                 "x",
                 "y+2"
               ],
-              "indice": "C’est la partie qui n’est pas multipliée par i.",
-              "taille": "sm"
+              "indice": "C’est la partie qui n’est pas multipliée par i."
             },
             "c6": {
               "choix": [
@@ -627,21 +613,19 @@
               "indice": "Attention : Im(z) est un réel, sans i !",
               "erreurs": {
                 "-2xi": "Attention : Im(z) est un réel, sans i !"
-              },
-              "taille": "sm"
+              }
             },
             "c7": {
               "choix": [
-                "modules",
-                "arguments"
+                "valeurs absolues",
+                "puissances"
               ],
-              "indice": "Il faut l’égalité des … et des parties imaginaires.",
-              "taille": "lg"
+              "indice": "Il faut l’égalité des … et des parties imaginaires."
             },
             "c8": {
               "choix": [
-                "x + 1 = y",
-                "x - 1 = -2x"
+                "x+1=y",
+                "x-1=-2x"
               ],
               "indice": "Égalisez Re(z₁) et Re(z₂)."
             },
@@ -650,8 +634,7 @@
                 "\\dfrac13",
                 "-3"
               ],
-              "indice": "Divisez par 3 dans 3x = −1.",
-              "taille": "sm"
+              "indice": "Divisez par 3 dans 3x = −1."
             }
           }
         }
@@ -665,9 +648,10 @@
       "blocks": [
         {
           "type": "idee",
+          "rang": 6,
           "title": "",
           "body": [
-            "On calcule dans $\\mathbb{C}$ comme dans $\\mathbb{R}$, en remplaçant $i^2$ par $-1{.}$ Pour $z=x+iy$ et $z'=x'+iy'$ :",
+            "On calcule dans $\\mathbb{C}$ comme dans $\\mathbb{R}$ : mêmes règles, mêmes identités. Il suffit de remplacer $i^2$ par $-1$ à la fin. Pour $z=x+iy$ et $z'=x'+iy'$ :",
             {
               "t": "lignes",
               "items": [
@@ -687,24 +671,33 @@
             }
           ],
           "trous": {
-            "c10": {
-              "taille": "sm"
-            },
+            "c10": {},
             "c11": {
               "choix": [
                 "xx'+yy'",
                 "xy'-yx'"
               ],
-              "indice": "Développez et remplacez i^2 par −1.",
-              "taille": "lg"
+              "indice": "Développez et remplacez i^2 par −1."
             }
           }
         },
         {
           "type": "idee",
+          "rang": 102,
+          "body": [
+            "\\textbf{Exemple.} On développe, puis on regroupe :",
+            {
+              "t": "eq",
+              "text": "$(2+i)(1-3i)=2-6i+i-3i^2=5-5i$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 7,
           "title": "",
           "body": [
-            "Pour diviser, on rend le dénominateur réel : on multiplie en haut et en bas par $x-iy{.}$",
+            "Reste la division. Un $i$ au dénominateur gêne : on multiplie en haut et en bas par $x-iy$, et le dénominateur devient réel.",
             {
               "t": "lignes",
               "items": [
@@ -727,6 +720,7 @@
         },
         {
           "type": "application",
+          "rang": 8,
           "enonce": [
             "Soit $z=(1-2i)(3+2i){.}$",
             {
@@ -764,28 +758,11 @@
             {
               "q": 1,
               "body": [
-                "Comme $i^2=-1$, on a $-4i^2= \\blank[a2.1]{4}$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z",
-                      "=",
-                      "3-4i+4"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a2.2]{7-4i}"
-                    ]
-                  ]
-                },
+                "Comme $i^2=-1$, le dernier terme $-4i^2$ vaut $\\blank[a2.1]{4}{.}$ On regroupe :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z=7-4i$"
+                    "$z=\\blank[a2.2]{7-4i}$"
                   ]
                 }
               ]
@@ -793,7 +770,7 @@
             {
               "q": 2,
               "body": [
-                "On multiplie en haut et en bas par $\\blank[a2.3]{7+4i}$, le \\mot{conjugue}{conjugué} du \\mot{denominateur}{dénominateur}.",
+                "On multiplie en haut et en bas par le \\mot{conjugue}{conjugué} du \\mot{denominateur}{dénominateur}.",
                 {
                   "t": "calc",
                   "rows": [
@@ -809,12 +786,6 @@
                       "=",
                       "\\dfrac{7+4i}{7^2+4^2}",
                       "car $(a-ib)(a+ib)=a^2+b^2$"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\dfrac{7+4i}{65}"
                     ]
                   ]
                 }
@@ -823,10 +794,11 @@
             {
               "q": 2,
               "body": [
+                "On sépare la partie réelle et la partie imaginaire :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\dfrac1z=\\dfrac{7}{65}+\\dfrac{4}{65}\\,i$"
+                    "$\\dfrac1z=\\dfrac{7}{65}+\\blank[a2.3]{\\dfrac{4}{65}}\\,i$"
                   ]
                 },
                 {
@@ -846,35 +818,34 @@
               "erreurs": {
                 "-4": "Deux signes moins : −4 × (−1) est positif.",
                 "4i": "i² est un réel : il n’y a plus de i."
-              },
-              "taille": "xs"
+              }
             },
             "a2.2": {
               "choix": [
-                "-1-4i"
+                "-1-4i",
+                "7+4i"
               ],
               "indice": "Ajoutez les réels entre eux : 3 + 4.",
               "erreurs": {
                 "-1-4i": "−4i² vaut +4 : on ajoute 4 à 3."
-              },
-              "taille": "sm"
+              }
             },
             "a2.3": {
               "choix": [
-                "7-4i",
-                "-7+4i"
+                "-\\dfrac{4}{65}",
+                "\\dfrac{4}{33}"
               ],
               "indice": "Même partie réelle, partie imaginaire opposée.",
               "erreurs": {
                 "7-4i": "C’est le dénominateur lui-même. Son conjugué change le signe devant i.",
                 "-7+4i": "C’est l’opposé. Le conjugué garde la partie réelle."
-              },
-              "taille": "sm"
+              }
             }
           }
         },
         {
           "type": "application",
+          "rang": 9,
           "enonce": [
             "\\mot{resoudre}{Résoudre} dans $\\mathbb{C}$ l’équation (E) : $(4+i)z=2+i-z{.}$"
           ],
@@ -883,6 +854,7 @@
             {
               "q": 0,
               "body": [
+                "On rassemble les $z$ d’un seul côté :",
                 {
                   "t": "calc",
                   "rows": [
@@ -900,7 +872,7 @@
                     ],
                     [
                       "\\iff",
-                      "( \\blank[a3.1]{5+i} )\\,z",
+                      "(5+i)\\,z",
                       "=",
                       "2+i"
                     ]
@@ -911,7 +883,7 @@
             {
               "q": 0,
               "body": [
-                "Comme $5+i\\neq0$ :",
+                "Comme $5+i\\neq0$, on peut diviser :",
                 {
                   "t": "calc",
                   "rows": [
@@ -928,7 +900,7 @@
             {
               "q": 0,
               "body": [
-                "On multiplie en haut et en bas par le \\mot{conjugue}{conjugué} de $5+i$, c’est-à-dire $\\blank[a3.2]{5-i}$.",
+                "On multiplie en haut et en bas par le \\blank[a3.2]{conjugué} du \\mot{denominateur}{dénominateur}.",
                 {
                   "t": "calc",
                   "rows": [
@@ -936,26 +908,26 @@
                       "",
                       "z",
                       "=",
-                      "\\dfrac{(2+i)(5-i)}{5^2+1^2}"
+                      "\\dfrac{(2+i)(5-i)}{(5+i)(5-i)}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\dfrac{10-2i+5i-i^2}{26}"
+                      "\\dfrac{10-2i+5i-i^2}{\\blank[a3.1]{26}}"
                     ]
                   ]
-                },
-                "Comme $-i^2=1$, le \\mot{numerateur}{numérateur} vaut $\\blank[a3.3]{11+3i}$."
+                }
               ]
             },
             {
               "q": 0,
               "body": [
+                "Comme $-i^2=1$, on conclut :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z=\\dfrac{11}{26}+\\dfrac{3}{26}\\,i$"
+                    "$z=\\blank[a3.3]{\\dfrac{11}{26}+\\dfrac{3}{26}\\,i}$"
                   ]
                 },
                 {
@@ -968,39 +940,36 @@
           "trous": {
             "a3.1": {
               "choix": [
-                "3+i",
-                "4+2i"
+                "24",
+                "25+i^2"
               ],
               "indice": "Combien de z en tout ? (4 + i) z et 1 z.",
               "erreurs": {
                 "3+i": "En changeant de côté, −z devient +z : on ajoute 1.",
                 "4+2i": "z vaut 1·z, et non i·z."
-              },
-              "taille": "sm"
+              }
             },
             "a3.2": {
               "choix": [
-                "-5+i",
-                "-5-i"
+                "carré",
+                "double"
               ],
               "indice": "On change seulement le signe devant i.",
               "erreurs": {
                 "-5+i": "C’est la partie imaginaire qui change de signe.",
                 "-5-i": "La partie réelle ne change pas."
-              },
-              "taille": "sm"
+              }
             },
             "a3.3": {
               "choix": [
-                "9+3i",
-                "11-3i"
+                "\\dfrac{9}{26}+\\dfrac{3}{26}\\,i",
+                "\\dfrac{11}{26}-\\dfrac{3}{26}\\,i"
               ],
               "indice": "Réels ensemble : 10 + 1. Imaginaires ensemble : −2i + 5i.",
               "erreurs": {
                 "9+3i": "−i² vaut +1, et non −1.",
                 "11-3i": "−2i + 5i = 3i."
-              },
-              "taille": "sm"
+              }
             }
           }
         }
@@ -1014,15 +983,19 @@
       "blocks": [
         {
           "type": "idee",
+          "rang": 10,
           "title": "",
           "body": [
+            "Un complexe porte deux réels, un point du plan porte deux coordonnées : on passe librement de l’un à l’autre.",
             "Le plan est muni d’un repère orthonormé direct $(O\\,;\\overrightarrow{e_1}\\,;\\overrightarrow{e_2}){.}$ À tout complexe $z=x+iy$ correspond un unique point $M(x\\,;y)$, son \\blank[c13]{point image}, noté $M(z){.}$ On dit que $z$ est l’\\terme{affixe}{affixe} de $M$ et du vecteur $\\overrightarrow{OM}{.}$"
           ]
         },
         {
           "type": "idee",
+          "rang": 11,
           "title": "",
           "body": [
+            "Pour un vecteur, on retient : affixe de l’arrivée moins affixe du départ.",
             {
               "t": "lignes",
               "items": [
@@ -1053,8 +1026,10 @@
         },
         {
           "type": "idee",
+          "rang": 12,
           "title": "",
           "body": [
+            "Les configurations usuelles deviennent alors des calculs.",
             {
               "t": "lignes",
               "items": [
@@ -1097,21 +1072,19 @@
             }
           ],
           "trous": {
-            "c15": {
-              "taille": "lg"
-            },
+            "c15": {},
             "c16": {
               "choix": [
                 "i\\mathbb{R}",
                 "\\mathbb{C}"
               ],
-              "indice": "Le rapport doit être réel.",
-              "taille": "xs"
+              "indice": "Le rapport doit être réel."
             }
           }
         },
         {
           "type": "application",
+          "rang": 13,
           "enonce": [
             "Soient $A(3+2i)$ et $B(1+5i){.}$ \\mot{determiner}{Déterminer} l’\\mot{affixe}{affixe} du point $C$ tel que $OABC$ soit un \\mot{parallelogramme}{parallélogramme}."
           ],
@@ -1127,7 +1100,7 @@
                       "",
                       "OABC \\text{ parallélogramme}",
                       "\\iff",
-                      "\\overrightarrow{OA}={} \\blank[a4.1]{\\overrightarrow{CB}}"
+                      "\\overrightarrow{OA}=\\blank[a4.1]{\\overrightarrow{CB}}"
                     ]
                   ]
                 }
@@ -1136,15 +1109,15 @@
             {
               "q": 0,
               "body": [
+                "On passe aux affixes, arrivée moins départ :",
                 {
                   "t": "calc",
                   "rows": [
                     [
-                      "\\iff",
+                      "",
                       "z_A",
                       "=",
-                      "z_B-z_C",
-                      "arrivée moins départ"
+                      "z_B-z_C"
                     ],
                     [
                       "\\iff",
@@ -1159,27 +1132,11 @@
             {
               "q": 0,
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z_C",
-                      "=",
-                      "(1+5i)-(3+2i)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a4.3]{-2+3i}"
-                    ]
-                  ]
-                },
+                "On remplace par les valeurs $z_B=1+5i$ et $z_A=3+2i$ :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$C$ a pour \\mot{affixe}{affixe} $-2+3i{.}$"
+                    "$z_C=\\blank[a4.3]{-2+3i}$"
                   ]
                 },
                 {
@@ -1192,15 +1149,14 @@
           "trous": {
             "a4.1": {
               "choix": [
-                "BC",
-                "\\text{AB}"
+                "\\overrightarrow{BC}",
+                "\\overrightarrow{AB}"
               ],
               "indice": "Le côté opposé à [OA], parcouru dans le même sens.",
               "erreurs": {
                 "BC": "Le bon côté, mais le mauvais sens : de C vers B.",
                 "\\text{AB}": "[AB] touche [OA]. Cherchez le côté opposé."
-              },
-              "taille": "xs"
+              }
             },
             "a4.2": {
               "choix": [
@@ -1222,13 +1178,13 @@
               "erreurs": {
                 "4+7i": "On soustrait z_A, on ne l’ajoute pas.",
                 "2-3i": "On a calculé z_A − z_B. L’ordre compte."
-              },
-              "taille": "sm"
+              }
             }
           }
         },
         {
           "type": "application",
+          "rang": 14,
           "enonce": [
             "Soient $A(6-i)$, $B(1-11i)$ et $C(7+i){.}$ \\mot{montrer}{Montrer que} les points $A$, $B$ et $C$ sont \\mot{alignes}{alignés}."
           ],
@@ -1237,6 +1193,7 @@
             {
               "q": 0,
               "body": [
+                "On calcule les affixes de $\\overrightarrow{AB}$ et de $\\overrightarrow{AC}$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1244,30 +1201,13 @@
                       "",
                       "z_B-z_A",
                       "=",
-                      "(1-11i)-(6-i)"
+                      "(1-11i)-(6-i)=-5-10i"
                     ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-5-10i"
-                    ]
-                  ]
-                },
-                {
-                  "t": "calc",
-                  "rows": [
                     [
                       "",
                       "z_C-z_A",
                       "=",
-                      "(7+i)-(6-i)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a5.1]{1+2i}"
+                      "(7+i)-(6-i)=1+2i"
                     ]
                   ]
                 }
@@ -1276,19 +1216,30 @@
             {
               "q": 0,
               "body": [
-                "On remarque que $-5-10i=-5(1+2i)$ : la simplification est immédiate.",
+                "Avant de diviser, on cherche un \\mot{facteur}{facteur commun} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "-5-10i",
+                      "=",
+                      "\\blank[a5.1]{-5}\\,(1+2i)"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Le facteur $1+2i$ \\mot{simplifier}{se simplifie} dans le \\mot{quotient}{quotient} :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
                       "\\dfrac{z_C-z_A}{z_B-z_A}",
-                      "=",
-                      "\\dfrac{1+2i}{-5(1+2i)}"
-                    ],
-                    [
-                      "",
-                      "",
                       "=",
                       "\\blank[a5.2]{-\\dfrac{1}{5}}"
                     ]
@@ -1299,7 +1250,7 @@
             {
               "q": 0,
               "body": [
-                "Le \\mot{quotient}{quotient} est \\blank[a5.3]{réel}, donc $\\overrightarrow{AC}=-\\dfrac15\\,\\overrightarrow{AB}{.}$",
+                "Ce quotient est \\blank[a5.3]{réel} : les vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont colinéaires.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1316,15 +1267,14 @@
           "trous": {
             "a5.1": {
               "choix": [
-                "1",
-                "13"
+                "5",
+                "-10"
               ],
               "indice": "Réels : 7 − 6. Imaginaires : 1 − (−1).",
               "erreurs": {
                 "1": "Attention : i − (−i) = 2i.",
                 "13": "On soustrait z_A : arrivée moins départ."
-              },
-              "taille": "sm"
+              }
             },
             "a5.2": {
               "choix": [
@@ -1335,18 +1285,17 @@
               "erreurs": {
                 "\\dfrac{1}{5}": "Le signe moins du dénominateur reste.",
                 "-5": "Le quotient est renversé : −5 est en bas."
-              },
-              "taille": "sm"
+              }
             },
             "a5.3": {
               "choix": [
-                "imaginaire pur"
+                "imaginaire pur",
+                "positif"
               ],
               "indice": "Contient-il encore i ?",
               "erreurs": {
                 "imaginaire pur": "−1/5 ne contient pas i."
-              },
-              "taille": "sm"
+              }
             }
           }
         }
@@ -1360,9 +1309,10 @@
       "blocks": [
         {
           "type": "idee",
+          "rang": 15,
           "title": "",
           "body": [
-            "Le \\terme{conjugue}{conjugué} de $z=x+iy$ est $\\bar z=\\blank[c17]{x-iy}$. Le point $M'(\\bar z)$ est le symétrique de $M(z)$ par rapport à \\blank[c18]{l’axe des abscisses}.",
+            "Le nombre qui a servi à diviser revient partout : il mérite un nom. Le \\terme{conjugue}{conjugué} de $z=x+iy$ est $\\bar z=\\blank[c17]{x-iy}{.}$ Le point $M'(\\bar z)$ est le symétrique de $M(z)$ par rapport à \\blank[c18]{l’axe des abscisses}.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -1384,15 +1334,16 @@
                 "l’origine",
                 "l’axe des ordonnées"
               ],
-              "indice": "Les parties réelles sont égales, les imaginaires opposées.",
-              "taille": "lg"
+              "indice": "Les parties réelles sont égales, les imaginaires opposées."
             }
           }
         },
         {
           "type": "idee",
+          "rang": 16,
           "title": "",
           "body": [
+            "En ajoutant, en retranchant ou en multipliant $z$ et $\\bar z$, on retrouve $x$ et $y$ :",
             {
               "t": "lignes",
               "items": [
@@ -1415,6 +1366,7 @@
         },
         {
           "type": "idee",
+          "rang": 17,
           "title": "",
           "body": [
             "Le conjugué dit si un nombre est réel ou imaginaire pur, sans calculer $x$ et $y{.}$",
@@ -1435,8 +1387,10 @@
         },
         {
           "type": "idee",
+          "rang": 18,
           "title": "",
           "body": [
+            "Conjuguer respecte toutes les opérations :",
             {
               "t": "lignes",
               "items": [
@@ -1447,6 +1401,10 @@
                 {
                   "label": "Conjugué d’un produit",
                   "text": "$\\overline{zz'}=\\blank[c21]{\\bar z\\times\\bar z'}$"
+                },
+                {
+                  "label": "Conjugué d’un quotient, d’une puissance",
+                  "text": "$\\overline{\\left(\\dfrac{z}{z'}\\right)}=\\dfrac{\\bar z}{\\bar z'}$ et $\\overline{z^n}=(\\bar z)^n$"
                 }
               ]
             }
@@ -1454,6 +1412,7 @@
         },
         {
           "type": "application",
+          "rang": 19,
           "enonce": [
             "Soient $n\\in\\mathbb{Z}$ et $u=(5+6i)^n+(5-6i)^n{.}$ \\mot{montrer}{Montrer que} $u$ est un \\mot{reel}{nombre réel}."
           ],
@@ -1462,6 +1421,7 @@
             {
               "q": 0,
               "body": [
+                "On compare $u$ à son conjugué :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1469,11 +1429,10 @@
                       "",
                       "u\\in\\mathbb{R}",
                       "\\iff",
-                      "\\bar u={} \\blank[a6.1]{u}"
+                      "\\bar u=\\blank[a6.1]{u}"
                     ]
                   ]
-                },
-                "Il suffit donc de calculer $\\bar u{.}$"
+                }
               ]
             },
             {
@@ -1502,18 +1461,7 @@
             {
               "q": 0,
               "body": [
-                "Les deux termes ont simplement échangé leurs places.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\bar u",
-                      "=",
-                      "u"
-                    ]
-                  ]
-                },
+                "Les deux termes ont échangé leurs places : la somme n’a pas changé.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1537,8 +1485,7 @@
               "erreurs": {
                 "0": "Un réel n’est pas forcément nul.",
                 "-u": "Cela caractérise les imaginaires purs."
-              },
-              "taille": "xs"
+              }
             },
             "a6.2": {
               "choix": [
@@ -1549,13 +1496,13 @@
               "erreurs": {
                 "(5-6i)^n-(5+6i)^n": "La somme reste une somme.",
                 "-(5+6i)^n-(5-6i)^n": "Conjuguer n’est pas prendre l’opposé."
-              },
-              "taille": "xl"
+              }
             }
           }
         },
         {
           "type": "application",
+          "rang": 20,
           "enonce": [
             "\\mot{determiner}{Déterminer} \\mot{ensemble}{l’ensemble} $E$ des points $M(z)$ du plan tels que $2iz-\\bar z\\in\\mathbb{R}{.}$"
           ],
@@ -1564,7 +1511,24 @@
             {
               "q": 0,
               "body": [
-                "\\mot{poser}{On pose} $z=x+iy$, avec $x$ et $y$ réels :",
+                "Un nombre est réel quand sa partie imaginaire est nulle :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2iz-\\bar z\\in\\mathbb{R}",
+                      "\\iff",
+                      "\\blank[a7.2]{\\operatorname{Im}(2iz-\\bar z)=0}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "\\mot{poser}{On pose} $z=x+iy$, avec $x$ et $y$ réels, puis on regroupe les termes en $i$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1579,16 +1543,10 @@
                       "",
                       "=",
                       "2ix-2y-x+iy"
-                    ]
-                  ]
-                },
-                "On regroupe les termes en $i{.}$ La partie imaginaire est $\\blank[a7.1]{2x+y}$ :",
-                {
-                  "t": "calc",
-                  "rows": [
+                    ],
                     [
                       "",
-                      "2iz-\\bar z",
+                      "",
                       "=",
                       "(-x-2y)+i(2x+y)"
                     ]
@@ -1599,27 +1557,11 @@
             {
               "q": 0,
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "2iz-\\bar z\\in\\mathbb{R}",
-                      "\\iff",
-                      "\\blank[a7.2]{2x+y=0}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "C’est l’équation d’une \\blank[a7.3]{droite} qui passe par l’origine.",
+                "On obtient une équation du premier degré, sans terme constant : $E$ est une \\blank[a7.3]{droite} qui passe par l’origine.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$E$ est la droite d’équation $2x+y=0{.}$"
+                    "$E$ a pour équation $\\blank[a7.1]{2x+y=0}{.}$"
                   ]
                 },
                 {
@@ -1632,19 +1574,19 @@
           "trous": {
             "a7.1": {
               "choix": [
-                "-x-2y",
-                "2x-y"
+                "-x-2y=0",
+                "2x-y=0"
               ],
               "indice": "Mettez i en facteur dans 2ix + iy.",
               "erreurs": {
                 "-x-2y": "C’est la partie réelle.",
                 "2x-y": "−(x − iy) = −x + iy : le signe devant y est +."
-              },
-              "taille": "sm"
+              }
             },
             "a7.2": {
               "choix": [
-                "-x-2y=0"
+                "\\operatorname{Re}(2iz-\\bar z)=0",
+                "2iz-\\bar z=0"
               ],
               "indice": "Un nombre est réel quand sa partie imaginaire vaut 0.",
               "erreurs": {
@@ -1674,9 +1616,10 @@
       "blocks": [
         {
           "type": "idee",
+          "rang": 21,
           "title": "",
           "body": [
-            "Le \\terme{module}{module} de $z=x+iy$ est la distance $OM$ : c’est un réel positif.",
+            "Le produit $z\\bar z$ est un réel positif. Sa racine carrée est une longueur : la distance $OM{.}$ C’est le \\terme{module}{module} de $z=x+iy{.}$",
             {
               "t": "lignes",
               "items": [
@@ -1698,8 +1641,10 @@
         },
         {
           "type": "idee",
+          "rang": 22,
           "title": "",
           "body": [
+            "Le module mesure donc les distances, et il respecte le produit et le quotient :",
             {
               "t": "lignes",
               "items": [
@@ -1711,6 +1656,10 @@
                 {
                   "label": "Module d’un produit",
                   "text": "$|zz'|=\\blank[c24]{|z||z'|}$"
+                },
+                {
+                  "label": "Module d’un quotient, d’une puissance",
+                  "text": "$\\left|\\dfrac{z}{z'}\\right|=\\dfrac{|z|}{|z'|}$ et $|z^n|=|z|^n$"
                 },
                 {
                   "label": "Inégalité triangulaire",
@@ -1732,13 +1681,13 @@
                 "\\ge",
                 "="
               ],
-              "indice": "Inégalité triangulaire.",
-              "taille": "xs"
+              "indice": "Inégalité triangulaire."
             }
           }
         },
         {
           "type": "idee",
+          "rang": 23,
           "title": "",
           "body": [
             "Une égalité de modules décrit un ensemble de points $M(z)$ :",
@@ -1792,6 +1741,7 @@
         },
         {
           "type": "application",
+          "rang": 24,
           "enonce": [
             "Soient $A(3i)$, $B(i)$ et $C(\\sqrt3+2i){.}$ \\mot{montrer}{Montrer que} le triangle $ABC$ est \\mot{equilateral}{équilatéral}."
           ],
@@ -1800,6 +1750,7 @@
             {
               "q": 0,
               "body": [
+                "Une longueur est le \\mot{module}{module} d’une différence d’affixes.",
                 {
                   "t": "calc",
                   "rows": [
@@ -1819,7 +1770,7 @@
                       "",
                       "",
                       "=",
-                      "|-2i|={} \\blank[a8.1]{2}"
+                      "|-2i|=\\blank[a8.1]{2}"
                     ]
                   ]
                 }
@@ -1841,7 +1792,7 @@
                       "",
                       "",
                       "=",
-                      "| \\blank[a8.2]{\\sqrt{3}-i} |"
+                      "|\\,\\blank[a8.2]{\\sqrt{3}-i}\\,|"
                     ],
                     [
                       "",
@@ -1884,17 +1835,7 @@
             {
               "q": 0,
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "AB",
-                      "=",
-                      "AC={} \\blank[a8.3]{BC} {}=2"
-                    ]
-                  ]
-                },
+                "Les trois côtés ont la même longueur : $AB=AC=\\blank[a8.3]{BC}{.}$",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1918,8 +1859,7 @@
               "erreurs": {
                 "-2": "Une distance n’est jamais négative.",
                 "2i": "Un module est un réel."
-              },
-              "taille": "xs"
+              }
             },
             "a8.2": {
               "choix": [
@@ -1930,23 +1870,23 @@
               "erreurs": {
                 "\\sqrt{3}+i": "2i − 3i = −i.",
                 "\\sqrt{3}+5i": "On soustrait z_A."
-              },
-              "taille": "sm"
+              }
             },
             "a8.3": {
               "choix": [
-                "\\text{AB}"
+                "OA",
+                "OB"
               ],
               "indice": "Le troisième côté.",
               "erreurs": {
                 "\\text{AB}": "Déjà écrit. Quel côté reste-t-il ?"
-              },
-              "taille": "xs"
+              }
             }
           }
         },
         {
           "type": "application",
+          "rang": 25,
           "enonce": [
             "On considère \\mot{ensemble}{l’ensemble} $E$ des points $M(z)$ tels que $|z-2+3i|=|z+1+4i|{.}$",
             {
@@ -1962,7 +1902,7 @@
             {
               "q": 1,
               "body": [
-                "On écrit chaque \\mot{module}{module} sous la forme $|z-a|$ :",
+                "On écrit chaque \\mot{module}{module} sous la forme $|z-a|{.}$ Deux points apparaissent : $A$ d’affixe $2-3i$, et $B$ d’affixe $\\blank[a9.1]{-1-4i}{.}$",
                 {
                   "t": "calc",
                   "rows": [
@@ -1970,17 +1910,16 @@
                       "",
                       "|z-2+3i|",
                       "=",
-                      "|z-(2-3i)|=AM"
+                      "AM"
                     ],
                     [
                       "",
                       "|z+1+4i|",
                       "=",
-                      "|z-( \\blank[a9.1]{-1-4i} )|=BM"
+                      "BM"
                     ]
                   ]
-                },
-                "avec $A(2-3i)$ et $B(-1-4i){.}$"
+                }
               ]
             },
             {
@@ -2085,8 +2024,7 @@
               "erreurs": {
                 "1+4i": "z − (1 + 4i) donnerait z − 1 − 4i.",
                 "-1+4i": "Les deux signes changent."
-              },
-              "taille": "sm"
+              }
             },
             "a9.2": {
               "choix": [
@@ -2097,8 +2035,7 @@
               "erreurs": {
                 "cercle": "Un cercle fixe la distance à un seul point.",
                 "bissectrice": "La bissectrice partage un angle."
-              },
-              "taille": "lg"
+              }
             },
             "a9.3": {
               "choix": [
@@ -2109,8 +2046,7 @@
               "erreurs": {
                 "(x-1)^2+(y-4)^2": "x − (−1) = x + 1, et y − (−4) = y + 4.",
                 "(x+1)^2-(y+4)^2": "Pythagore additionne les carrés."
-              },
-              "taille": "xl"
+              }
             }
           }
         }
@@ -2124,8 +2060,10 @@
       "blocks": [
         {
           "type": "idee",
+          "rang": 26,
           "title": "",
           "body": [
+            "Le module dit à quelle distance de $O$ se trouve $M{.}$ Pour placer le point, il manque une direction : c’est l’argument.",
             "Soit $z\\neq0$ d’image $M{.}$ Un \\terme{argument}{argument} de $z$ est une mesure $\\theta$ de l’angle orienté $(\\overrightarrow{e_1}\\,;\\overrightarrow{OM}){.}$ On note $\\arg(z)\\equiv\\theta\\ [2\\pi]{.}$",
             {
               "t": "lignes",
@@ -2146,13 +2084,12 @@
             }
           ],
           "trous": {
-            "c28": {
-              "taille": "lg"
-            }
+            "c28": {}
           }
         },
         {
           "type": "idee",
+          "rang": 27,
           "title": "",
           "body": [
             "Pour écrire $z=x+iy$, non nul, sous forme trigonométrique :",
@@ -2166,19 +2103,23 @@
             }
           ],
           "trous": {
-            "c29": {
-              "taille": "sm"
-            },
-            "c30": {
-              "taille": "sm"
-            }
+            "c29": {},
+            "c30": {}
           }
         },
         {
           "type": "idee",
+          "rang": 103,
+          "body": [
+            "Sur les axes, l’argument se lit sans calcul : $0$ pour un réel strictement positif, $\\pi$ pour un réel strictement négatif, $\\dfrac\\pi2$ pour $i$ et $-\\dfrac\\pi2$ pour $-i{.}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 28,
           "title": "",
           "body": [
-            "Les opérations deviennent alors très simples. Avec $z=[r\\,;\\theta]$ et $z'=[r'\\,;\\theta']$ :",
+            "L’intérêt de cette écriture : multiplier devient très simple. Avec $z=[r\\,;\\theta]$ et $z'=[r'\\,;\\theta']$ :",
             {
               "t": "lignes",
               "items": [
@@ -2204,16 +2145,14 @@
                 "\\theta +\\theta '",
                 "\\theta \\theta '"
               ],
-              "indice": "Les arguments se soustraient.",
-              "taille": "sm"
+              "indice": "Les arguments se soustraient."
             },
-            "c32": {
-              "taille": "sm"
-            }
+            "c32": {}
           }
         },
         {
           "type": "application",
+          "rang": 29,
           "enonce": [
             "Soit $z=\\sqrt2+i\\sqrt6{.}$",
             {
@@ -2243,19 +2182,13 @@
                       "",
                       "=",
                       "\\sqrt{2+6}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a10.1]{2\\sqrt{2}}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$|z|=2\\sqrt2$"
+                    "$|z|=\\blank[a10.1]{2\\sqrt{2}}$"
                   ]
                 }
               ]
@@ -2271,13 +2204,13 @@
                       "",
                       "\\cos\\theta",
                       "=",
-                      "\\dfrac{\\sqrt2}{2\\sqrt2}=\\dfrac12"
+                      "\\dfrac{\\sqrt2}{|z|}=\\dfrac12"
                     ],
                     [
                       "",
                       "\\sin\\theta",
                       "=",
-                      "\\dfrac{\\sqrt6}{2\\sqrt2}={} \\blank[a10.2]{\\dfrac{\\sqrt{3}}{2}}"
+                      "\\dfrac{\\sqrt6}{|z|}=\\blank[a10.2]{\\dfrac{\\sqrt{3}}{2}}"
                     ]
                   ]
                 }
@@ -2286,22 +2219,11 @@
             {
               "q": 2,
               "body": [
-                "Les deux conditions ensemble désignent un seul angle :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\theta",
-                      "\\equiv",
-                      "\\blank[a10.3]{\\dfrac{\\pi}{3}} \\ [2\\pi]"
-                    ]
-                  ]
-                },
+                "Les deux conditions ensemble désignent un seul angle, modulo $2\\pi$ :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z=\\left[\\,2\\sqrt2\\,;\\dfrac\\pi3\\,\\right]$"
+                    "$z=\\Bigl[\\,2\\sqrt2\\,;\\,\\blank[a10.3]{\\dfrac{\\pi}{3}}\\,\\Bigr]$"
                   ]
                 },
                 {
@@ -2321,8 +2243,7 @@
               "erreurs": {
                 "4": "√8 n’est pas la moitié de 8.",
                 "8": "Il manque la racine carrée."
-              },
-              "taille": "sm"
+              }
             },
             "a10.2": {
               "choix": [
@@ -2333,8 +2254,7 @@
               "erreurs": {
                 "\\sqrt{3}": "Le 2 du dénominateur reste.",
                 "\\dfrac{\\sqrt{6}}{2}": "√2 se simplifie aussi."
-              },
-              "taille": "sm"
+              }
             },
             "a10.3": {
               "choix": [
@@ -2345,13 +2265,13 @@
               "erreurs": {
                 "\\dfrac{\\pi}{6}": "Pour π/6, c’est le contraire : cosinus √3/2, sinus 1/2.",
                 "\\dfrac{2\\pi}{3}": "Pour 2π/3, le cosinus est négatif."
-              },
-              "taille": "sm"
+              }
             }
           }
         },
         {
           "type": "application",
+          "rang": 30,
           "enonce": [
             "On considère $A=(1+i\\sqrt3)^9{.}$",
             {
@@ -2374,7 +2294,13 @@
                       "",
                       "|1+i\\sqrt3|",
                       "=",
-                      "\\sqrt{1^2+(\\sqrt3)^2}={} \\blank[a11.1]{2}"
+                      "\\sqrt{1^2+(\\sqrt3)^2}=2"
+                    ],
+                    [
+                      "",
+                      "1+i\\sqrt3",
+                      "=",
+                      "2\\left(\\dfrac12+i\\,\\dfrac{\\sqrt3}{2}\\right)"
                     ]
                   ]
                 }
@@ -2383,27 +2309,11 @@
             {
               "q": 1,
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "1+i\\sqrt3",
-                      "=",
-                      "2\\left(\\dfrac12+i\\,\\dfrac{\\sqrt3}{2}\\right)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2\\left(\\cos\\dfrac\\pi3+i\\sin\\dfrac\\pi3\\right)"
-                    ]
-                  ]
-                },
+                "On reconnaît un cosinus et un sinus usuels :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$1+i\\sqrt3=\\left[\\,2\\,;\\dfrac\\pi3\\,\\right]$"
+                    "$1+i\\sqrt3=\\Bigl[\\,2\\,;\\,\\blank[a11.1]{\\dfrac{\\pi}{3}}\\,\\Bigr]$"
                   ]
                 }
               ]
@@ -2419,13 +2329,13 @@
                       "",
                       "A",
                       "=",
-                      "\\left[\\,2^9\\,;9\\times\\dfrac\\pi3\\,\\right]"
+                      "[\\,2^9\\,;\\,9\\arg(1+i\\sqrt3)\\,]"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "[\\,512\\,; \\blank[a11.2]{3\\pi} \\,]"
+                      "[\\,512\\,;\\,\\blank[a11.2]{3\\pi}\\,]"
                     ]
                   ]
                 }
@@ -2434,18 +2344,7 @@
             {
               "q": 2,
               "body": [
-                "On enlève un tour complet : $3\\pi\\equiv \\blank[a11.3]{\\pi} [2\\pi]{.}$ On est sur le demi-axe des réels négatifs.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "A",
-                      "=",
-                      "512(\\cos\\pi+i\\sin\\pi)"
-                    ]
-                  ]
-                },
+                "On enlève un tour complet, soit $2\\pi{.}$ L’argument devient $\\blank[a11.3]{\\pi}$ : on est sur le demi-axe des réels négatifs.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -2462,27 +2361,25 @@
           "trous": {
             "a11.1": {
               "choix": [
-                "4",
-                "\\sqrt{1}0"
+                "\\dfrac{\\pi}{6}",
+                "\\dfrac{2\\pi}{3}"
               ],
               "indice": "1 + 3 = 4, puis la racine.",
               "erreurs": {
                 "4": "Il manque la racine carrée.",
                 "\\sqrt{1}0": "(√3)² vaut 3, et non 9."
-              },
-              "taille": "xs"
+              }
             },
             "a11.2": {
               "choix": [
                 "\\dfrac{\\pi}{27}",
-                "\\pi"
+                "9\\pi"
               ],
               "indice": "9 × π ÷ 3.",
               "erreurs": {
                 "\\dfrac{\\pi}{27}": "L’argument est multiplié par 9.",
                 "\\pi": "Presque : on a déjà enlevé un tour. Ici, calculez 9 × π/3."
-              },
-              "taille": "xs"
+              }
             },
             "a11.3": {
               "choix": [
@@ -2493,13 +2390,13 @@
               "erreurs": {
                 "0": "3π − 2π n’est pas nul.",
                 "2\\pi": "On enlève 2π, on ne le garde pas."
-              },
-              "taille": "xs"
+              }
             }
           }
         },
         {
           "type": "application",
+          "rang": 31,
           "enonce": [
             "Soient $z=1+i$ et $z'=1+i\\sqrt3{.}$",
             {
@@ -2537,23 +2434,11 @@
             {
               "q": 1,
               "body": [
-                "Les \\mot{module}{modules} se multiplient, les \\mot{argument}{arguments} s’ajoutent.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z''",
-                      "=",
-                      "\\left[\\,\\sqrt2\\times2\\,;\\dfrac\\pi4+\\dfrac\\pi3\\,\\right]"
-                    ]
-                  ]
-                },
-                "Au même \\mot{denominateur}{dénominateur}, $\\dfrac\\pi4+\\dfrac\\pi3= \\blank[a12.1]{\\dfrac{7\\pi}{12}}$.",
+                "Les \\mot{module}{modules} se multiplient, les \\mot{argument}{arguments} s’ajoutent : $\\dfrac\\pi4+\\dfrac\\pi3=\\dfrac{7\\pi}{12}{.}$",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z''=\\left[\\,2\\sqrt2\\,;\\dfrac{7\\pi}{12}\\,\\right]$"
+                    "$z''=\\Bigl[\\,\\blank[a12.1]{2\\sqrt2}\\,;\\,\\dfrac{7\\pi}{12}\\,\\Bigr]$"
                   ]
                 }
               ]
@@ -2561,6 +2446,7 @@
             {
               "q": 2,
               "body": [
+                "On développe, puis on regroupe :",
                 {
                   "t": "calc",
                   "rows": [
@@ -2575,18 +2461,12 @@
                       "",
                       "=",
                       "1+i\\sqrt3+i-\\sqrt3"
-                    ]
-                  ]
-                },
-                "On regroupe. La partie réelle est $\\blank[a12.2]{1-\\sqrt{3}}$ :",
-                {
-                  "t": "calc",
-                  "rows": [
+                    ],
                     [
                       "",
-                      "z''",
+                      "",
                       "=",
-                      "(1-\\sqrt3)+i(1+\\sqrt3)"
+                      "(\\,\\blank[a12.2]{1-\\sqrt{3}}\\,)+i(1+\\sqrt3)"
                     ]
                   ]
                 }
@@ -2595,7 +2475,7 @@
             {
               "q": 2,
               "body": [
-                "Mêmes parties réelles, mêmes parties imaginaires :",
+                "On compare les deux écritures de $z''$, partie par partie :",
                 {
                   "t": "calc",
                   "rows": [
@@ -2603,13 +2483,13 @@
                       "",
                       "2\\sqrt2\\,\\cos\\dfrac{7\\pi}{12}",
                       "=",
-                      "1-\\sqrt3"
+                      "\\operatorname{Re}(z'')"
                     ],
                     [
                       "",
                       "2\\sqrt2\\,\\sin\\dfrac{7\\pi}{12}",
                       "=",
-                      "\\blank[a12.3]{1+\\sqrt{3}}"
+                      "\\operatorname{Im}(z'')"
                     ]
                   ]
                 }
@@ -2623,7 +2503,7 @@
                   "t": "resultat",
                   "parts": [
                     "$\\cos\\dfrac{7\\pi}{12}=\\dfrac{\\sqrt2-\\sqrt6}{4}$",
-                    "$\\sin\\dfrac{7\\pi}{12}=\\dfrac{\\sqrt2+\\sqrt6}{4}$"
+                    "$\\sin\\dfrac{7\\pi}{12}=\\blank[a12.3]{\\dfrac{\\sqrt2+\\sqrt6}{4}}$"
                   ],
                   "mots": [
                     "et"
@@ -2639,37 +2519,1358 @@
           "trous": {
             "a12.1": {
               "choix": [
-                "\\dfrac{2\\pi}{7}",
-                "\\dfrac{\\pi}{12}"
+                "2",
+                "\\sqrt6"
               ],
               "indice": "3π/12 + 4π/12.",
               "erreurs": {
                 "\\dfrac{2\\pi}{7}": "On n’ajoute pas les dénominateurs.",
                 "\\dfrac{\\pi}{12}": "Ce serait le produit des dénominateurs. Ajoutez 3π/12 et 4π/12."
-              },
-              "taille": "sm"
+              }
             },
             "a12.2": {
               "choix": [
-                "1+\\sqrt{3}"
+                "1+\\sqrt{3}",
+                "\\sqrt{3}-1"
               ],
               "indice": "i × i√3 = −√3.",
               "erreurs": {
                 "1+\\sqrt{3}": "i × i√3 vaut −√3, car i² = −1."
-              },
-              "taille": "sm"
+              }
             },
             "a12.3": {
               "choix": [
-                "1-\\sqrt{3}",
-                "i(1+\\sqrt{3})"
+                "\\dfrac{\\sqrt2-\\sqrt6}{4}",
+                "\\dfrac{1+\\sqrt3}{2}"
               ],
               "indice": "C’est la partie imaginaire de la forme algébrique.",
               "erreurs": {
                 "1-\\sqrt{3}": "C’est la partie réelle. Le sinus va avec la partie imaginaire.",
                 "i(1+\\sqrt{3})": "La partie imaginaire s’écrit sans i."
-              },
-              "taille": "sm"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "court": "Notation exponentielle",
+      "title": "Notation exponentielle",
+      "titleAr": "الترميز الأسي لعدد عقدي",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 45,
+          "title": "",
+          "body": [
+            "Les modules se multiplient, les arguments s’ajoutent : ils se comportent comme des exposants. D’où cette notation, pour tout réel $\\theta$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Définition",
+                  "text": "$e^{i\\theta}=\\blank[c42]{\\cos \\theta +i\\sin \\theta}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Module",
+                  "text": "$|e^{i\\theta}|=\\blank[c43]{1}$"
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "expo",
+              "alt": "Le point d’affixe exponentielle iθ sur le cercle trigonométrique",
+              "caption": "Le point d’affixe $e^{i\\theta}$ tourne quand $\\theta$ varie."
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$z\\neq0$, de module $r$ et d’argument $\\theta$",
+                  "text": "$z=\\blank[c44]{re^{i\\theta }}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c42": {},
+            "c43": {
+              "choix": [
+                "\\theta",
+                "0"
+              ],
+              "indice": "Un point du cercle unité."
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 46,
+          "title": "",
+          "body": [
+            "Avec $z=re^{i\\theta}$ et $z'=r'e^{i\\theta'}$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Produit",
+                  "text": "$zz'=\\blank[c47]{rr'e^{i(\\theta +\\theta ')}}$"
+                },
+                {
+                  "label": "Quotient",
+                  "text": "$\\dfrac{z}{z'}=\\dfrac{r}{r'}\\,e^{i(\\theta-\\theta')}$"
+                },
+                {
+                  "label": "Conjugué",
+                  "text": "$\\bar z=\\blank[c48]{re^{-i\\theta }}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c47": {},
+            "c48": {
+              "choix": [
+                "re^{i\\theta }",
+                "-re^{i\\theta }"
+              ],
+              "indice": "Même module, argument opposé."
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 47,
+          "title": "",
+          "body": [
+            "Trois valeurs à connaître, pour $a>0$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Aucun tour",
+                  "text": "$a=ae^{i0}$"
+                },
+                {
+                  "label": "Un demi-tour",
+                  "text": "$-a=\\blank[c45]{ae^{i\\pi }}$"
+                },
+                {
+                  "label": "Un sixième de tour",
+                  "text": "$e^{i\\frac\\pi3}=\\blank[c46]{\\dfrac12+i\\dfrac{\\sqrt3}{2}}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c46": {
+              "choix": [
+                "\\dfrac{\\sqrt3}{2}+\\dfrac i2",
+                "\\dfrac12-i\\dfrac{\\sqrt3}{2}"
+              ],
+              "indice": "cos π/3 et sin π/3."
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 48,
+          "title": "",
+          "body": [
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "\\terme{moivre}{Formule de Moivre}, $n\\in\\mathbb{Z}$",
+                  "text": "$(\\cos\\theta+i\\sin\\theta)^n=\\blank[c49]{\\cos (n\\theta )+i\\sin (n\\theta )}$",
+                  "encadre": true
+                },
+                {
+                  "label": "\\terme{euler}{Formule d’Euler}, cosinus",
+                  "text": "$\\cos\\theta=\\dfrac{\\blank[c50]{e^{i\\theta }+e^{-i\\theta }}}{2}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Formule d’Euler, sinus",
+                  "text": "$\\sin\\theta=\\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}$",
+                  "encadre": true
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c49": {},
+            "c50": {}
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 104,
+          "title": "Quelle écriture choisir ?",
+          "titleAr": "أي كتابة نختار؟",
+          "body": [
+            "Un même nombre a plusieurs écritures. On choisit selon ce qu’il faut faire :",
+            {
+              "t": "table",
+              "label": "Choisir l’écriture d’un complexe",
+              "rowHead": true,
+              "head": [
+                "Pour…",
+                "on écrit"
+              ],
+              "rows": [
+                [
+                  "additionner, comparer",
+                  "$z=x+iy$"
+                ],
+                [
+                  "multiplier, diviser, élever à une puissance",
+                  "$z=re^{i\\theta}$"
+                ],
+                [
+                  "calculer une distance",
+                  "un module, $|z_B-z_A|$"
+                ],
+                [
+                  "trouver un cosinus ou un sinus exact",
+                  "les deux formes, puis on compare"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 49,
+          "enonce": [
+            "\\mot{ecrire}{Écrire} $z=\\dfrac{3}{1+i}$ sous \\mot{exponentielle}{forme exponentielle}."
+          ],
+          "but": "نريد كتابة $z$ بمعياره وعمدته فقط.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "On commence par le dénominateur. Le point d’\\mot{affixe}{affixe} $1+i$ est sur la bissectrice du premier quadrant, à la distance $\\sqrt2$ de $O$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1+i",
+                      "=",
+                      "\\sqrt2\\,e^{i{\\textstyle\\frac{\\pi}{4}}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Le \\mot{numerateur}{numérateur} $3$ est un réel positif : son argument est $0{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "\\dfrac{3}{\\sqrt2\\,e^{i{\\textstyle\\frac{\\pi}{4}}}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On supprime la racine du dénominateur, et l’exponentielle passe en haut :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$z=\\blank[a20.1]{\\dfrac{3\\sqrt2}{2}}\\,\\blank[a20.2]{e^{-i{\\textstyle\\frac{\\pi }{4}}}}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Passer une exponentielle du bas vers le haut change le signe de l’angle."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a20.1": {
+              "choix": [
+                "\\dfrac{3}{2}",
+                "3\\sqrt2"
+              ],
+              "indice": "La moitié d’un angle droit.",
+              "erreurs": {
+                "\\dfrac{\\pi}{2}": "π/2 est l’argument de i.",
+                "\\dfrac{\\pi}{3}": "Pour π/3, la partie imaginaire serait plus grande que la partie réelle."
+              }
+            },
+            "a20.2": {
+              "choix": [
+                "e^{i{\\textstyle\\frac{\\pi }{4}}}",
+                "e^{-{\\textstyle\\frac{\\pi }{4}}}"
+              ],
+              "indice": "Les arguments se soustraient : 0 − π/4.",
+              "erreurs": {
+                "e^{{\\textstyle\\frac{i\\pi }{4}}}": "En remontant, l’argument change de signe.",
+                "e^{-{\\textstyle\\frac{\\pi }{4}}}": "Il manque i dans l’exposant."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 50,
+          "enonce": [
+            "\\mot{poser}{On pose} $z=\\left(\\dfrac{-\\sqrt3+i}{1-i}\\right)^{96}$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{ecrire}{Écrire} $\\dfrac{-\\sqrt3+i}{1-i}$ sous \\mot{exponentielle}{forme exponentielle}.",
+                "\\mot{deduire}{En déduire} la \\mot{exacte}{valeur exacte} de $z{.}$"
+              ]
+            }
+          ],
+          "but": "القوة $96$ كبيرة جدا. نبسط أولا ما بداخل القوسين، ثم نحسب.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On place les deux points pour lire \\mot{module}{modules} et \\mot{argument}{arguments} : $-\\sqrt3+i$ est en haut à gauche, $1-i$ est en bas à droite.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "-\\sqrt3+i",
+                      "=",
+                      "2\\,e^{i{\\textstyle\\frac{5\\pi}{6}}}"
+                    ],
+                    [
+                      "",
+                      "1-i",
+                      "=",
+                      "\\sqrt2\\,e^{-i{\\textstyle\\frac{\\pi}{4}}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                "On divise les modules et on soustrait les arguments. Soustraire $-\\dfrac\\pi4$, c’est ajouter $\\dfrac\\pi4$, donc l’argument vaut $\\dfrac{5\\pi}{6}+\\dfrac\\pi4=\\blank[a21.2]{\\dfrac{13\\pi}{12}}{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\dfrac{-\\sqrt3+i}{1-i}=\\blank[a21.1]{\\sqrt2}\\,e^{i{\\textstyle\\frac{13\\pi}{12}}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "(\\sqrt2)^{96}\\;e^{i\\times96\\times{\\textstyle\\frac{13\\pi}{12}}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(\\sqrt2)^{96}\\;e^{104i\\pi}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Un tour vaut $2\\pi{.}$ Dans $104\\pi$, il y a $\\blank[a21.4]{52}$ tours complets, donc $e^{104i\\pi}=1{.}$ De plus, $(\\sqrt2)^2=2{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$z=\\blank[a21.3]{2^{48}}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Après une grande puissance, on enlève les tours complets."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a21.1": {
+              "choix": [
+                "2",
+                "\\dfrac{1}{\\sqrt2}"
+              ],
+              "indice": "cos θ = −√3/2 et sin θ = 1/2.",
+              "erreurs": {
+                "\\dfrac{\\pi}{6}": "Le cosinus est négatif : on est à gauche.",
+                "\\dfrac{2\\pi}{3}": "Pour 2π/3, le cosinus vaut −1/2."
+              }
+            },
+            "a21.2": {
+              "choix": [
+                "\\dfrac{7\\pi}{12}",
+                "\\dfrac{6\\pi}{10}"
+              ],
+              "indice": "10π/12 + 3π/12.",
+              "erreurs": {
+                "\\dfrac{7\\pi}{12}": "−(−π/4) = +π/4 : on ajoute.",
+                "\\dfrac{6\\pi}{10}": "On n’ajoute pas les dénominateurs."
+              }
+            },
+            "a21.3": {
+              "choix": [
+                "2^{96}",
+                "2^{24}"
+              ],
+              "indice": "96 facteurs √2, groupés deux par deux.",
+              "erreurs": {
+                "96": "Il faut deux facteurs √2 pour faire un 2.",
+                "192": "On divise par 2, on ne multiplie pas."
+              }
+            },
+            "a21.4": {
+              "choix": [
+                "104",
+                "208"
+              ],
+              "indice": "104 ÷ 2.",
+              "erreurs": {
+                "104": "Un tour vaut 2π, et non π.",
+                "208": "On divise par 2."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "court": "Développer, linéariser",
+      "title": "Développer et linéariser",
+      "titleAr": "النشر والإخطاط باستعمال الكتابة الأسية",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 51,
+          "title": "Développer : d’un angle multiple aux puissances",
+          "titleAr": "النشر: من مضاعفات الزاوية إلى القوى",
+          "body": [
+            "L’exponentielle relie les puissances et les angles multiples. On s’en sert dans les deux sens. Dans le premier, Moivre donne $\\cos(n\\theta)$ et $\\sin(n\\theta)$ en fonction de $\\cos\\theta$ et $\\sin\\theta{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "Écrire $\\cos(n\\theta)+i\\sin(n\\theta)=\\blank[c51]{(\\cos \\theta +i\\sin \\theta )^n}$.",
+                "Développer la puissance avec la formule du binôme.",
+                "Les parties \\blank[c52]{réelles} donnent $\\cos(n\\theta)$, les parties imaginaires $\\sin(n\\theta){.}$"
+              ]
+            }
+          ],
+          "trous": {
+            "c51": {}
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 52,
+          "title": "Linéariser : d’un produit à une somme",
+          "titleAr": "الإخطاط: من الجداء إلى المجموع",
+          "body": [
+            "\\terme{lineariser}{Linéariser}, c’est faire le chemin inverse : transformer un produit de puissances en somme.",
+            {
+              "t": "ol",
+              "items": [
+                "Remplacer $\\cos\\theta$ et $\\sin\\theta$ par les formules d’\\blank[c53]{Euler}.",
+                "Développer avec le binôme de \\blank[c54]{Newton}.",
+                "Regrouper deux par deux les exponentielles conjuguées."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "euler",
+              "alt": "Losange construit sur exponentielle iθ et sa conjuguée",
+              "caption": "La somme de deux exponentielles conjuguées est réelle."
+            }
+          ],
+          "trous": {
+            "c53": {
+              "choix": [
+                "Moivre",
+                "Newton"
+              ],
+              "indice": "Elles s’écrivent avec e^iθ et e^-iθ."
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 53,
+          "enonce": [
+            "\\mot{exprimer}{Exprimer} $\\cos(3\\theta)$ uniquement en fonction de $\\cos\\theta{.}$"
+          ],
+          "but": "نريد كتابة $\\cos(3\\theta)$ باستعمال $\\cos\\theta$ وحده.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "D’après la formule de Moivre :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(3\\theta)+i\\sin(3\\theta)",
+                      "=",
+                      "(\\cos\\theta+i\\sin\\theta)^3"
+                    ]
+                  ]
+                },
+                "$\\cos(3\\theta)$ est donc la partie \\blank[a22.1]{réelle} du membre de droite."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Pour alléger, on note $c=\\cos\\theta$ et $s=\\sin\\theta$, puis on développe :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(c+is)^3",
+                      "=",
+                      "c^3+3c^2(is)+3c(is)^2+(is)^3"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Une puissance paire de $i$ est réelle. On ne garde que le premier et le troisième terme :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(3\\theta)",
+                      "=",
+                      "c^3\\blank[a22.2]{-3cs^2}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On veut seulement $\\cos\\theta{.}$ On remplace $s^2$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos(3\\theta)",
+                      "=",
+                      "c^3-3c\\,(\\,\\blank[a22.3]{1-c^2}\\,)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "4c^3-3c"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\cos(3\\theta)=4\\cos^3\\theta-3\\cos\\theta$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Contrôle rapide : pour $\\theta=0$, on trouve $4-3=1$, comme prévu."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a22.1": {
+              "choix": [
+                "imaginaire"
+              ],
+              "indice": "cos(3θ) ou i sin(3θ) : lequel ne contient pas i ?",
+              "erreurs": {
+                "imaginaire": "La partie imaginaire est sin(3θ)."
+              }
+            },
+            "a22.2": {
+              "choix": [
+                "+3cs^2",
+                "-3ics^2"
+              ],
+              "indice": "(is)² = i² s².",
+              "erreurs": {
+                "3cs^2": "i² = −1 : le signe change.",
+                "3ics^2": "i² est un réel."
+              }
+            },
+            "a22.3": {
+              "choix": [
+                "c^2-1",
+                "1+c^2"
+              ],
+              "indice": "cos² + sin² = 1.",
+              "erreurs": {
+                "c^2-1": "s² = 1 − c² : l’ordre compte.",
+                "1+c^2": "c² + s² = 1, donc s² = …"
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 54,
+          "enonce": [
+            "\\mot{lineariser}{Linéariser} l’expression $\\cos^2x\\sin^3x{.}$"
+          ],
+          "but": "نريد تحويل الجداء إلى مجموع، دون أي قوة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "D’après les formules d’Euler :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos^2x",
+                      "=",
+                      "\\left(\\dfrac{e^{ix}+e^{-ix}}{2}\\right)^2"
+                    ],
+                    [
+                      "",
+                      "\\sin^3x",
+                      "=",
+                      "\\left(\\dfrac{e^{ix}-e^{-ix}}{2i}\\right)^3"
+                    ]
+                  ]
+                },
+                "On note $D$ le produit des \\mot{denominateur}{dénominateurs} : $D=2^2\\times(2i)^3=\\blank[a23.1]{-32i}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On note $N$ le produit des \\mot{numerateur}{numérateurs}. Les facteurs s’associent deux par deux grâce à $(a+b)(a-b)=a^2-b^2{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "N",
+                      "=",
+                      "(e^{2ix}-e^{-2ix})^2\\,(e^{ix}-e^{-ix})"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(e^{4ix}-2+e^{-4ix})(e^{ix}-e^{-ix})"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On développe. Chaque paire redonne un sinus, car $e^{i\\alpha}-e^{-i\\alpha}=2i\\sin\\alpha$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "N",
+                      "=",
+                      "\\blank[a23.2]{2i\\sin5x}-2i\\sin3x-4i\\sin x"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On divise $N$ par $D{.}$ Le facteur $2i$ \\mot{simplifier}{se simplifie} : $\\dfrac{2i}{D}=\\blank[a23.3]{-\\dfrac{1}{16}}{.}$ Tous les signes changent :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\cos^2x\\,\\sin^3x=\\dfrac{2\\sin x+\\sin3x-\\sin5x}{16}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Contrôle rapide : pour $x=\\dfrac\\pi2$, les deux membres valent $0{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a23.1": {
+              "choix": [
+                "32i",
+                "-32"
+              ],
+              "indice": "(2i)³ = 8i³, et i³ = −i.",
+              "erreurs": {
+                "32i": "i³ = i² × i = −i.",
+                "-32": "i³ = −i : le facteur i reste."
+              }
+            },
+            "a23.2": {
+              "choix": [
+                "2\\sin5x",
+                "2\\cos5x"
+              ],
+              "indice": "Formule d’Euler du sinus, avec l’angle 5x.",
+              "erreurs": {
+                "2\\sin (5x)": "Le dénominateur de la formule est 2i, pas 2.",
+                "2\\cos (5x)": "Une différence donne le sinus."
+              }
+            },
+            "a23.3": {
+              "choix": [
+                "\\dfrac{1}{16}",
+                "-16"
+              ],
+              "indice": "2 ÷ 32, puis le signe.",
+              "erreurs": {
+                "\\dfrac{1}{16}": "Le signe moins reste.",
+                "-16": "Le quotient est renversé."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "court": "Second degré",
+      "title": "Second degré",
+      "titleAr": "المعادلات من الدرجة الثانية في $\\mathbb{C}$",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 38,
+          "title": "",
+          "body": [
+            "Dans $\\mathbb{R}$, une équation de \\terme{discriminant}{discriminant} négatif n’a pas de solution. Dans $\\mathbb{C}$, l’obstacle disparaît, car on sait prendre la racine carrée d’un réel négatif.",
+            "Tout réel $a\\neq0$ possède \\blank[c36]{deux} racines carrées opposées dans $\\mathbb{C}{.}$",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Racines carrées d’un réel $a\\lt0$",
+                  "text": "$z^2=a\\iff z=\\blank[c37]{i\\sqrt{-a}}$ ou $z=-i\\sqrt{-a}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c36": {},
+            "c37": {
+              "choix": [
+                "\\sqrt{-a}",
+                "-i\\sqrt{a}"
+              ],
+              "indice": "On factorise par i^2=-1."
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 39,
+          "title": "",
+          "body": [
+            "Pour résoudre $(E):az^2+bz+c=0$, avec $a$, $b$, $c$ réels et $a\\neq0$, on calcule le discriminant $\\Delta=b^2-4ac{.}$",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$\\Delta>0$, deux solutions réelles",
+                  "text": "$z=\\dfrac{-b\\pm\\sqrt\\Delta}{2a}$"
+                },
+                {
+                  "label": "$\\Delta=0$, une solution double",
+                  "text": "$z=\\blank[c38]{\\dfrac{-b}{2a}}$"
+                },
+                {
+                  "label": "$\\Delta\\lt0$, deux solutions conjuguées",
+                  "text": "$z=\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}$",
+                  "encadre": true
+                }
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "delta",
+              "alt": "Solutions de l’équation du second degré selon le signe de Δ",
+              "caption": "Les solutions de $z^2-4z+c=0$ selon le signe de $\\Delta{.}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 40,
+          "title": "",
+          "body": [
+            "Si $z_1$ et $z_2$ sont les solutions de $(E)$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Factorisation",
+                  "text": "$az^2+bz+c=\\blank[c39]{a(z-z_1)(z-z_2)}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Somme",
+                  "text": "$z_1+z_2=\\blank[c40]{-\\dfrac ba}$"
+                },
+                {
+                  "label": "Produit",
+                  "text": "$z_1z_2=\\blank[c41]{\\dfrac ca}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "c39": {},
+            "c40": {},
+            "c41": {
+              "choix": [
+                "-\\dfrac ba",
+                "-\\dfrac ca"
+              ],
+              "indice": "Produit des racines."
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 41,
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{C}$ l’équation $z^2-6z+25=0{.}$"
+          ],
+          "but": "نبحث عن كل الأعداد العقدية $z$ التي تحقق المعادلة.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "b^2-4ac"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(-6)^2-4\\times1\\times25"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a16.1]{-64}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "$\\Delta\\lt 0$ : il y a deux solutions complexes \\mot{conjugue}{conjuguées}. Ici, $\\sqrt{-\\Delta}=\\blank[a16.2]{8}{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On remplace, avec $a=1$ et $b=-6$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\Bigl\\{\\,3-4i\\ ;\\ \\blank[a16.3]{3+4i}\\,\\Bigr\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Contrôle rapide : la somme des solutions vaut $-\\dfrac ba{.}$ Ici, $6{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a16.1": {
+              "choix": [
+                "64",
+                "136"
+              ],
+              "indice": "36 − 100.",
+              "erreurs": {
+                "64": "36 − 100 est négatif.",
+                "136": "On soustrait 4ac."
+              }
+            },
+            "a16.2": {
+              "choix": [
+                "8i",
+                "64"
+              ],
+              "indice": "−Δ = 64.",
+              "erreurs": {
+                "64": "Il manque la racine carrée.",
+                "8i": "√(−Δ) est un réel. Le i est déjà dans la formule."
+              }
+            },
+            "a16.3": {
+              "choix": [
+                "-3+4i",
+                "6+8i"
+              ],
+              "indice": "Divisez aussi 8i par 2.",
+              "erreurs": {
+                "4": "Le facteur i reste.",
+                "8i": "On divise les deux termes par 2."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 42,
+          "enonce": [
+            "\\mot{factoriser}{Factoriser} le \\mot{trinome}{trinôme} $P(z)=9z^2-6z+10$ dans $\\mathbb{C}{.}$"
+          ],
+          "but": "نريد تحويل المجموع إلى جداء عوامل.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "(-6)^2-4\\times9\\times10"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a17.1]{-324}"
+                    ]
+                  ]
+                },
+                "On remarque que $-\\Delta=18^2$, donc $\\sqrt{-\\Delta}=18{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "\\dfrac{6\\pm18i}{18}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac13\\pm i"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On utilise $az^2+bz+c=a(z-z_1)(z-z_2)$, avec $z_1=\\dfrac13-i$ et $z_2=\\dfrac13+i$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(z)=\\blank[a17.3]{9}\\Bigl(z-\\dfrac13+i\\Bigr)\\Bigl(\\blank[a17.2]{z-\\dfrac13-i}\\Bigr)$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le \\mot{coefficient}{coefficient} $a$ reste devant les parenthèses : c’est l’oubli le plus fréquent."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a17.1": {
+              "choix": [
+                "324",
+                "396"
+              ],
+              "indice": "36 − 360.",
+              "erreurs": {
+                "324": "36 − 360 est négatif.",
+                "396": "On soustrait 4ac."
+              }
+            },
+            "a17.2": {
+              "choix": [
+                "z+\\dfrac13-i",
+                "z-\\dfrac13+i"
+              ],
+              "indice": "18i ÷ 18.",
+              "erreurs": {
+                "1": "Le facteur i reste.",
+                "18i": "On divise les deux termes par 18."
+              }
+            },
+            "a17.3": {
+              "choix": [
+                "1",
+                "-6"
+              ],
+              "indice": "Le coefficient de z².",
+              "erreurs": {
+                "1": "Le coefficient de z² n’est pas 1 : relisez P(z).",
+                "-6": "−6 est le coefficient de z."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 43,
+          "enonce": [
+            "On considère dans $\\mathbb{C}$ l’équation (E) : $z^3-(6+2i)z^2+(10+12i)z-20i=0{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} la \\mot{racine}{racine} \\mot{pur}{imaginaire pur}e $\\alpha$ de (E).",
+                "\\mot{factoriser}{Factoriser} le \\mot{polynome}{polynôme} par $(z-\\alpha)$, puis \\mot{resoudre}{résoudre} (E) dans $\\mathbb{C}{.}$"
+              ]
+            }
+          ],
+          "but": "نبحث أولا عن حل خاص، ثم نستعمله لإيجاد باقي الحلول.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On remplace $z$ par $iy$, avec $y$ réel. Un complexe est nul quand ses deux parties le sont. Voici la partie réelle, puis la partie imaginaire :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "6y^2-12y",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "-y^3+2y^2+10y-20",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                "La première équation s’écrit $6y(y-2)=0$, donc $y=0$ ou $y=2{.}$ On teste la seconde : pour $y=0$, elle donne $-20=0$, ce qui est faux ; pour $y=2$, elle est vérifiée.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\alpha=\\blank[a18.1]{2i}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On cherche $b$ et $c$ tels que le \\mot{polynome}{polynôme} soit égal à $(z-2i)(z^2+bz+c){.}$ \\mot{comparer}{On compare} les \\mot{coefficient}{coefficients} :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "b-2i",
+                      "=",
+                      "-6-2i",
+                      "termes en $z^2$"
+                    ],
+                    [
+                      "",
+                      "-2ic",
+                      "=",
+                      "-20i",
+                      "termes constants"
+                    ]
+                  ]
+                },
+                "D’où $b=\\blank[a18.2]{-6}$ et $c=\\blank[a18.3]{10}{.}$ On contrôle avec le terme en $z$ : $c-2ib=10+12i{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Il reste à \\mot{resoudre}{résoudre} $z^2+bz+c=0$ avec ces deux valeurs :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "b^2-4c=-4"
+                    ],
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "\\dfrac{-b\\pm2i}{2}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On n’oublie pas la première racine :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\Bigl\\{\\,2i\\ ;\\ 3-i\\ ;\\ \\blank[a18.4]{3+i}\\,\\Bigr\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Une \\mot{racine}{racine} connue fait baisser le degré : le troisième devient un second."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a18.1": {
+              "choix": [
+                "-2i",
+                "2"
+              ],
+              "indice": "y − 2 = 0.",
+              "erreurs": {
+                "-2": "y − 2 = 0 donne y = 2."
+              }
+            },
+            "a18.2": {
+              "choix": [
+                "6"
+              ],
+              "indice": "b − 2i = −6 − 2i.",
+              "erreurs": {
+                "6": "Regardez bien le signe."
+              }
+            },
+            "a18.3": {
+              "choix": [
+                "-10",
+                "10i"
+              ],
+              "indice": "Divisez −20i par −2i.",
+              "erreurs": {
+                "-10": "Deux signes moins se compensent.",
+                "10i": "Le facteur i se simplifie."
+              }
+            },
+            "a18.4": {
+              "choix": [
+                "-3+i",
+                "3+2i"
+              ],
+              "indice": "2i ÷ 2.",
+              "erreurs": {
+                "1": "Le facteur i reste.",
+                "2i": "On divise les deux termes par 2."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 44,
+          "enonce": [
+            "Soit $\\theta\\in\\left]-\\pi\\,;\\pi\\right[$ avec $\\theta\\neq0{.}$ \\mot{resoudre}{Résoudre} dans $\\mathbb{C}$ l’équation $z^2-2z\\cos\\theta+1=0{.}$"
+          ],
+          "but": "معاملات المعادلة تتعلق بالزاوية $\\theta$‏، وكذلك ستكون الحلول.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Delta",
+                      "=",
+                      "(-2\\cos\\theta)^2-4"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "4(\\cos^2\\theta-1)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[a19.1]{-4\\sin ^2\\theta}",
+                      "car $\\cos^2\\theta+\\sin^2\\theta=1$"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Sur $\\left]-\\pi\\,;\\pi\\right[$, le sinus ne s’annule qu’en $0{.}$ Or $\\theta\\neq0$, donc $\\sin\\theta\\neq0$ : le \\mot{discriminant}{discriminant} est strictement \\blank[a19.2]{négatif}."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z",
+                      "=",
+                      "\\dfrac{2\\cos\\theta\\pm2i\\sin\\theta}{2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\cos\\theta\\pm i\\sin\\theta"
+                    ]
+                  ]
+                },
+                "Le signe $\\pm$ donne les deux solutions, que $\\sin\\theta$ soit positif ou négatif."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "On reconnaît deux exponentielles \\mot{conjugue}{conjuguées} :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\Bigl\\{\\,e^{-i\\theta}\\ ;\\ \\blank[a19.3]{e^{i\\theta }}\\,\\Bigr\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Quand $\\cos\\theta\\pm i\\sin\\theta$ apparaît, l’exponentielle n’est pas loin."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a19.1": {
+              "choix": [
+                "4\\sin ^2\\theta",
+                "-\\sin ^2\\theta"
+              ],
+              "indice": "cos²θ − 1 = −sin²θ.",
+              "erreurs": {
+                "4\\sin ^2\\theta": "cos²θ − 1 est négatif ou nul.",
+                "-\\sin ^2\\theta": "N’oubliez pas le facteur 4."
+              }
+            },
+            "a19.2": {
+              "choix": [
+                "positif",
+                "nul"
+              ],
+              "indice": "Δ = −4 sin²θ, et un carré non nul est positif.",
+              "erreurs": {
+                "positif": "Un carré non nul est positif, mais il y a −4 devant.",
+                "nul": "sin θ n’est pas nul."
+              }
+            },
+            "a19.3": {
+              "choix": [
+                "e^{\\theta }",
+                "e^{-i\\theta }"
+              ],
+              "indice": "La notation exponentielle, module 1.",
+              "erreurs": {
+                "e^{\\theta }": "Il manque i dans l’exposant.",
+                "e^{-i\\theta }": "Le signe moins correspond à cos θ − i sin θ."
+              }
             }
           }
         }
@@ -2677,15 +3878,16 @@
     },
     {
       "id": "g",
-      "court": "Angles",
-      "title": "Angles",
+      "court": "Angles, configurations",
+      "title": "Angles et configurations",
       "titleAr": "عمدة عدد عقدي والزوايا الموجهة",
       "blocks": [
         {
           "type": "idee",
+          "rang": 32,
           "title": "",
           "body": [
-            "L’argument d’un quotient d’affixes mesure un angle. Si $A\\neq B$ et $C\\neq D$ :",
+            "Le module d’une différence mesure une longueur. L’argument d’un quotient, lui, mesure un angle. Si $A\\neq B$ et $C\\neq D$ :",
             {
               "t": "lignes",
               "items": [
@@ -2710,13 +3912,13 @@
                 "\\operatorname{mod}",
                 "\\operatorname{Re}"
               ],
-              "indice": "L’angle est un argument.",
-              "taille": "sm"
+              "indice": "L’angle est un argument."
             }
           }
         },
         {
           "type": "idee",
+          "rang": 33,
           "title": "",
           "body": [
             {
@@ -2740,13 +3942,13 @@
                 "\\mathbb{R}^*",
                 "\\mathbb{R}"
               ],
-              "indice": "Un angle droit donne un imaginaire pur non nul.",
-              "taille": "sm"
+              "indice": "Un angle droit donne un imaginaire pur non nul."
             }
           }
         },
         {
           "type": "idee",
+          "rang": 34,
           "title": "",
           "body": [
             "Quatre points $A$, $B$, $C$ et $D$, deux à deux distincts, sont alignés ou \\blank[c35]{cocycliques} si et seulement si :",
@@ -2767,7 +3969,48 @@
           }
         },
         {
+          "type": "idee",
+          "rang": 105,
+          "title": "Traduire une figure",
+          "titleAr": "من الشكل الهندسي إلى الحساب",
+          "body": [
+            "Longueurs et angles se lisent sur un seul nombre. Pour trois points distincts $A$, $B$ et $C$, on pose $Z=\\dfrac{z_C-z_A}{z_B-z_A}$ :",
+            {
+              "t": "table",
+              "label": "Traduire une configuration",
+              "rowHead": true,
+              "head": [
+                "Configuration",
+                "Condition sur $Z$"
+              ],
+              "rows": [
+                [
+                  "$ABC$ isocèle en $A$",
+                  "$|Z|=1$"
+                ],
+                [
+                  "$ABC$ rectangle en $A$",
+                  "$\\arg(Z)\\equiv\\pm\\dfrac\\pi2\\ [2\\pi]$"
+                ],
+                [
+                  "$ABC$ rectangle et isocèle en $A$",
+                  "$Z=i$ ou $Z=-i$"
+                ],
+                [
+                  "$ABC$ équilatéral",
+                  "$Z=e^{i\\frac\\pi3}$ ou $Z=e^{-i\\frac\\pi3}$"
+                ],
+                [
+                  "$A$, $B$ et $C$ alignés",
+                  "$Z$ réel"
+                ]
+              ]
+            }
+          ]
+        },
+        {
           "type": "application",
+          "rang": 35,
           "enonce": [
             "Pour $z\\neq2i$, \\mot{poser}{on pose} $Z=\\dfrac{z+1}{z-2i}$, et on note $A(-1)$ et $B(2i){.}$",
             {
@@ -2807,11 +4050,11 @@
             {
               "q": 1,
               "body": [
-                "$Z$ est réel quand cet angle est plat ou nul : $M$ est sur la \\blank[a13.1]{droite} $(AB){.}$ Le point $A$ convient, car $Z=0$ est réel. Le point exclu est $\\blank[a13.2]{B}$, car $z\\neq2i{.}$",
+                "$Z$ est réel quand cet angle est plat ou nul, c’est-à-dire quand $M$, $A$ et $B$ sont alignés. Le point $A$ convient, car $Z=0$ est réel. Le point d’affixe $2i$ est exclu, car $Z$ n’y existe pas.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "L’ensemble est la droite $(AB)$ privée de $B{.}$"
+                    "L’ensemble est la \\blank[a13.1]{droite} $(AB)$ privée du point $\\blank[a13.2]{B}{.}$"
                   ]
                 }
               ]
@@ -2819,11 +4062,11 @@
             {
               "q": 2,
               "body": [
-                "$Z$ est imaginaire pur quand l’angle $(\\overrightarrow{MB};\\overrightarrow{MA})$ est \\blank[a13.3]{droit}. Le point $M$ voit donc $[AB]$ sous un angle droit : il est sur le cercle de \\blank[a13.4]{diamètre} $[AB]{.}$ Là encore, $A$ convient et $B$ est exclu.",
+                "$Z$ est imaginaire pur quand l’angle $(\\overrightarrow{MB};\\overrightarrow{MA})$ est \\blank[a13.3]{droit} : $M$ décrit alors un cercle. Là encore, $A$ convient et $B$ est exclu.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "L’ensemble est le cercle de \\mot{diametre}{diamètre} $[AB]$ privé de $B{.}$"
+                    "L’ensemble est le cercle de \\blank[a13.4]{diamètre} $[AB]$ privé de $B{.}$"
                   ]
                 },
                 {
@@ -2836,7 +4079,7 @@
           "trous": {
             "a13.1": {
               "choix": [
-                "cercle",
+                "demi-droite",
                 "médiatrice"
               ],
               "indice": "A, B et M sont alignés.",
@@ -2854,8 +4097,7 @@
               "erreurs": {
                 "A": "En A, Z vaut 0 : c’est un réel.",
                 "M": "M est le point variable."
-              },
-              "taille": "xs"
+              }
             },
             "a13.3": {
               "choix": [
@@ -2866,8 +4108,7 @@
               "erreurs": {
                 "plat": "Un angle plat donne un réel négatif.",
                 "nul": "Un angle nul donne un réel positif."
-              },
-              "taille": "sm"
+              }
             },
             "a13.4": {
               "choix": [
@@ -2884,6 +4125,7 @@
         },
         {
           "type": "application",
+          "rang": 36,
           "enonce": [
             "Soient $A$, $B$ et $C$ trois \\mot{distincts}{points distincts} tels que $\\dfrac{z_B-z_A}{z_C-z_A}=-i{.}$",
             {
@@ -2979,8 +4221,7 @@
               "erreurs": {
                 "-1": "Un module n’est jamais négatif.",
                 "i": "Un module est un réel."
-              },
-              "taille": "xs"
+              }
             },
             "a14.2": {
               "choix": [
@@ -2991,8 +4232,7 @@
               "erreurs": {
                 "\\dfrac{\\pi}{2}": "π/2 est l’argument de i. Ici, on descend.",
                 "\\pi": "π est l’argument de −1."
-              },
-              "taille": "sm"
+              }
             },
             "a14.3": {
               "choix": [
@@ -3007,6 +4247,7 @@
         },
         {
           "type": "application",
+          "rang": 37,
           "enonce": [
             "Soient $M(6+4i)$, $N(-1)$, $P(2-2i)$ et $Q\\left(-\\dfrac65+\\dfrac{18}{5}i\\right)$.",
             {
@@ -3134,8 +4375,7 @@
               "erreurs": {
                 "2i": "Le signe moins reste.",
                 "-2": "Le facteur i reste."
-              },
-              "taille": "sm"
+              }
             },
             "a15.2": {
               "choix": [
@@ -3146,8 +4386,7 @@
               "erreurs": {
                 "réel": "−2i contient i.",
                 "nul": "−2i n’est pas 0."
-              },
-              "taille": "xl"
+              }
             },
             "a15.3": {
               "choix": [
@@ -3158,1383 +4397,18 @@
               "erreurs": {
                 "2": "Le facteur i reste.",
                 "-2i": "1/i = −i, donc −2/i = +2i."
-              },
-              "taille": "xs"
+              }
             },
             "a15.4": {
               "choix": [
-                "\\text{PQ}",
-                "\\text{MP}"
+                "[PQ]",
+                "[MP]"
               ],
               "indice": "Le côté opposé aux deux angles droits, en P et en Q.",
               "erreurs": {
                 "\\text{PQ}": "P et Q sont les sommets des angles droits.",
                 "\\text{MP}": "[MP] est un côté de l’angle droit."
-              },
-              "taille": "xs"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "h",
-      "court": "Second degré",
-      "title": "Second degré",
-      "titleAr": "المعادلات من الدرجة الثانية في $\\mathbb{C}$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Tout réel $a\\neq0$ possède \\blank[c36]{deux} racines carrées opposées dans $\\mathbb{C}{.}$",
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "Racines carrées d’un réel $a\\lt0$",
-                  "text": "$z^2=a\\iff z=\\blank[c37]{i\\sqrt{-a}}$ ou $z=-i\\sqrt{-a}$"
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "c36": {
-              "taille": "sm"
-            },
-            "c37": {
-              "choix": [
-                "\\sqrt{-a}",
-                "-i\\sqrt{a}"
-              ],
-              "indice": "On factorise par i^2=-1."
-            }
-          }
-        },
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Pour résoudre $(E):az^2+bz+c=0$, avec $a$, $b$, $c$ réels et $a\\neq0$, on calcule le \\terme{discriminant}{discriminant} $\\Delta=b^2-4ac{.}$",
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "$\\Delta>0$, deux solutions réelles",
-                  "text": "$z=\\dfrac{-b\\pm\\sqrt\\Delta}{2a}$"
-                },
-                {
-                  "label": "$\\Delta=0$, une solution double",
-                  "text": "$z=\\blank[c38]{\\dfrac{-b}{2a}}$"
-                },
-                {
-                  "label": "$\\Delta\\lt0$, deux solutions conjuguées",
-                  "text": "$z=\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}$",
-                  "encadre": true
-                }
-              ]
-            },
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "delta",
-              "alt": "Solutions de l’équation du second degré selon le signe de Δ",
-              "caption": "Les solutions de $z^2-4z+c=0$ selon le signe de $\\Delta{.}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Si $z_1$ et $z_2$ sont les solutions de $(E)$ :",
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "Factorisation",
-                  "text": "$az^2+bz+c=\\blank[c39]{a(z-z_1)(z-z_2)}$",
-                  "encadre": true
-                },
-                {
-                  "label": "Somme",
-                  "text": "$z_1+z_2=\\blank[c40]{-\\dfrac ba}$"
-                },
-                {
-                  "label": "Produit",
-                  "text": "$z_1z_2=\\blank[c41]{\\dfrac ca}$"
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "c39": {
-              "taille": "xl"
-            },
-            "c40": {
-              "taille": "sm"
-            },
-            "c41": {
-              "choix": [
-                "-\\dfrac ba",
-                "-\\dfrac ca"
-              ],
-              "indice": "Produit des racines.",
-              "taille": "sm"
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $\\mathbb{C}$ l’équation $z^2-6z+25=0{.}$"
-          ],
-          "but": "نبحث عن كل الأعداد العقدية $z$ التي تحقق المعادلة.",
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\Delta",
-                      "=",
-                      "b^2-4ac"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "(-6)^2-4\\times1\\times25"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a16.1]{-64}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "$\\Delta\\lt 0$ : il y a deux solutions complexes \\mot{conjugue}{conjuguées}. Ici, $\\sqrt{-\\Delta}= \\blank[a16.2]{8}$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z",
-                      "=",
-                      "\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\dfrac{6\\pm8i}{2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "3\\pm{} \\blank[a16.3]{4i}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$S=\\{\\,3-4i\\ ;\\ 3+4i\\,\\}$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Contrôle rapide : la somme des solutions vaut $-\\dfrac ba{.}$ Ici, $6{.}$"
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a16.1": {
-              "choix": [
-                "64",
-                "136"
-              ],
-              "indice": "36 − 100.",
-              "erreurs": {
-                "64": "36 − 100 est négatif.",
-                "136": "On soustrait 4ac."
-              },
-              "taille": "sm"
-            },
-            "a16.2": {
-              "choix": [
-                "8i",
-                "64"
-              ],
-              "indice": "−Δ = 64.",
-              "erreurs": {
-                "64": "Il manque la racine carrée.",
-                "8i": "√(−Δ) est un réel. Le i est déjà dans la formule."
-              },
-              "taille": "xs"
-            },
-            "a16.3": {
-              "choix": [
-                "8i",
-                "4"
-              ],
-              "indice": "Divisez aussi 8i par 2.",
-              "erreurs": {
-                "4": "Le facteur i reste.",
-                "8i": "On divise les deux termes par 2."
-              },
-              "taille": "xs"
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{factoriser}{Factoriser} le \\mot{trinome}{trinôme} $P(z)=9z^2-6z+10$ dans $\\mathbb{C}{.}$"
-          ],
-          "but": "نريد تحويل المجموع إلى جداء عوامل.",
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\Delta",
-                      "=",
-                      "(-6)^2-4\\times9\\times10"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a17.1]{-324}"
-                    ]
-                  ]
-                },
-                "On remarque que $324=18^2$, donc $\\sqrt{-\\Delta}=18{.}$"
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z",
-                      "=",
-                      "\\dfrac{6\\pm18i}{18}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\dfrac13\\pm{} \\blank[a17.2]{i}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "On utilise $az^2+bz+c=a(z-z_1)(z-z_2)$, avec ici $a= \\blank[a17.3]{9}$.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$P(z)=9\\left(z-\\dfrac13+i\\right)\\left(z-\\dfrac13-i\\right)$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Le \\mot{coefficient}{coefficient} $a$ reste devant les parenthèses : c’est l’oubli le plus fréquent."
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a17.1": {
-              "choix": [
-                "324",
-                "396"
-              ],
-              "indice": "36 − 360.",
-              "erreurs": {
-                "324": "36 − 360 est négatif.",
-                "396": "On soustrait 4ac."
-              },
-              "taille": "sm"
-            },
-            "a17.2": {
-              "choix": [
-                "1",
-                "18i"
-              ],
-              "indice": "18i ÷ 18.",
-              "erreurs": {
-                "1": "Le facteur i reste.",
-                "18i": "On divise les deux termes par 18."
-              },
-              "taille": "xs"
-            },
-            "a17.3": {
-              "choix": [
-                "1",
-                "-6"
-              ],
-              "indice": "Le coefficient de z².",
-              "erreurs": {
-                "1": "Le coefficient de z² n’est pas 1 : relisez P(z).",
-                "-6": "−6 est le coefficient de z."
-              },
-              "taille": "xs"
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "On considère dans $\\mathbb{C}$ l’équation (E) : $z^3-(6+2i)z^2+(10+12i)z-20i=0{.}$",
-            {
-              "t": "ol",
-              "items": [
-                "\\mot{determiner}{Déterminer} la \\mot{racine}{racine} \\mot{pur}{imaginaire pur}e $\\alpha$ de (E).",
-                "\\mot{factoriser}{Factoriser} le \\mot{polynome}{polynôme} par $(z-\\alpha)$, puis \\mot{resoudre}{résoudre} (E) dans $\\mathbb{C}{.}$"
-              ]
-            }
-          ],
-          "but": "نبحث أولا عن حل خاص، ثم نستعمله لإيجاد باقي الحلول.",
-          "etapes": [
-            {
-              "q": 1,
-              "body": [
-                "On remplace $z$ par $iy$, avec $y$ réel. Un complexe est nul quand ses deux parties le sont. Voici la partie réelle, puis la partie imaginaire :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "6y^2-12y",
-                      "=",
-                      "0"
-                    ],
-                    [
-                      "",
-                      "-y^3+2y^2+10y-20",
-                      "=",
-                      "0"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 1,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "6y^2-12y",
-                      "=",
-                      "0"
-                    ],
-                    [
-                      "\\iff",
-                      "6y(y-2)",
-                      "=",
-                      "0"
-                    ],
-                    [
-                      "\\iff",
-                      "y",
-                      "=",
-                      "0\\ \\text{ ou }\\ y={} \\blank[a18.1]{2}"
-                    ]
-                  ]
-                },
-                "On teste la seconde équation : pour $y=0$, elle donne $-20=0$, ce qui est faux. Pour $y=2$, elle est vérifiée.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$\\alpha=2i$"
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                "On cherche $b$ et $c$ tels que le \\mot{polynome}{polynôme} soit égal à $(z-2i)(z^2+bz+c){.}$ \\mot{comparer}{On compare} les \\mot{coefficient}{coefficients} :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "b-2i",
-                      "=",
-                      "-6-2i",
-                      "termes en $z^2$"
-                    ],
-                    [
-                      "",
-                      "-2ic",
-                      "=",
-                      "-20i",
-                      "termes constants"
-                    ]
-                  ]
-                },
-                "D’où $b= \\blank[a18.2]{-6}$ et $c= \\blank[a18.3]{10}$. Le terme en $z$ convient : $c-2ib=10+12i{.}$"
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                "Il reste à \\mot{resoudre}{résoudre} $z^2-6z+10=0$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\Delta",
-                      "=",
-                      "36-40=-4"
-                    ],
-                    [
-                      "",
-                      "z",
-                      "=",
-                      "\\dfrac{6\\pm2i}{2}=3\\pm{} \\blank[a18.4]{i}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$S=\\{\\,2i\\ ;\\ 3-i\\ ;\\ 3+i\\,\\}$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Une \\mot{racine}{racine} connue fait baisser le degré : le troisième devient un second."
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a18.1": {
-              "choix": [
-                "-2"
-              ],
-              "indice": "y − 2 = 0.",
-              "erreurs": {
-                "-2": "y − 2 = 0 donne y = 2."
-              },
-              "taille": "xs"
-            },
-            "a18.2": {
-              "choix": [
-                "6"
-              ],
-              "indice": "b − 2i = −6 − 2i.",
-              "erreurs": {
-                "6": "Regardez bien le signe."
-              },
-              "taille": "xs"
-            },
-            "a18.3": {
-              "choix": [
-                "-10",
-                "10i"
-              ],
-              "indice": "Divisez −20i par −2i.",
-              "erreurs": {
-                "-10": "Deux signes moins se compensent.",
-                "10i": "Le facteur i se simplifie."
-              },
-              "taille": "xs"
-            },
-            "a18.4": {
-              "choix": [
-                "2i",
-                "1"
-              ],
-              "indice": "2i ÷ 2.",
-              "erreurs": {
-                "1": "Le facteur i reste.",
-                "2i": "On divise les deux termes par 2."
-              },
-              "taille": "xs"
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $\\theta\\in\\left]-\\pi\\,;\\pi\\right[$ avec $\\theta\\neq0{.}$ \\mot{resoudre}{Résoudre} dans $\\mathbb{C}$ l’équation $z^2-2z\\cos\\theta+1=0{.}$"
-          ],
-          "but": "معاملات المعادلة تتعلق بالزاوية $\\theta$‏، وكذلك ستكون الحلول.",
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\Delta",
-                      "=",
-                      "(-2\\cos\\theta)^2-4"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "4(\\cos^2\\theta-1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a19.1]{-4\\sin ^2\\theta}",
-                      "car $\\cos^2\\theta+\\sin^2\\theta=1$"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "Sur $\\left]-\\pi\\,;\\pi\\right[$, le sinus ne s’annule qu’en $0{.}$ Or $\\theta\\neq0$, donc $\\sin\\theta\\neq0$ : le \\mot{discriminant}{discriminant} est strictement \\blank[a19.2]{négatif}."
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z",
-                      "=",
-                      "\\dfrac{2\\cos\\theta\\pm2i\\sin\\theta}{2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\cos\\theta\\pm i\\sin\\theta"
-                    ]
-                  ]
-                },
-                "Le signe $\\pm$ donne les deux solutions, que $\\sin\\theta$ soit positif ou négatif."
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "$\\cos\\theta+i\\sin\\theta= \\blank[a19.3]{e^{i\\theta }}$, et l’autre solution est son \\mot{conjugue}{conjugué}.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$S=\\{\\,e^{-i\\theta}\\ ;\\ e^{i\\theta}\\,\\}$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Quand $\\cos\\theta\\pm i\\sin\\theta$ apparaît, l’exponentielle n’est pas loin."
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a19.1": {
-              "choix": [
-                "4\\sin ^2\\theta",
-                "-\\sin ^2\\theta"
-              ],
-              "indice": "cos²θ − 1 = −sin²θ.",
-              "erreurs": {
-                "4\\sin ^2\\theta": "cos²θ − 1 est négatif ou nul.",
-                "-\\sin ^2\\theta": "N’oubliez pas le facteur 4."
               }
-            },
-            "a19.2": {
-              "choix": [
-                "positif",
-                "nul"
-              ],
-              "indice": "Δ = −4 sin²θ, et un carré non nul est positif.",
-              "erreurs": {
-                "positif": "Un carré non nul est positif, mais il y a −4 devant.",
-                "nul": "sin θ n’est pas nul."
-              }
-            },
-            "a19.3": {
-              "choix": [
-                "e^{\\theta }",
-                "e^{-i\\theta }"
-              ],
-              "indice": "La notation exponentielle, module 1.",
-              "erreurs": {
-                "e^{\\theta }": "Il manque i dans l’exposant.",
-                "e^{-i\\theta }": "Le signe moins correspond à cos θ − i sin θ."
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "i",
-      "court": "Notation exponentielle",
-      "title": "Notation exponentielle",
-      "titleAr": "الترميز الأسي لعدد عقدي",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Les modules se multiplient, les arguments s’ajoutent : ils se comportent comme des exposants. D’où cette notation, pour tout réel $\\theta$ :",
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "Définition",
-                  "text": "$e^{i\\theta}=\\blank[c42]{\\cos \\theta +i\\sin \\theta}$",
-                  "encadre": true
-                },
-                {
-                  "label": "Module",
-                  "text": "$|e^{i\\theta}|=\\blank[c43]{1}$"
-                }
-              ]
-            },
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "expo",
-              "alt": "Le point d’affixe exponentielle iθ sur le cercle trigonométrique",
-              "caption": "Le point d’affixe $e^{i\\theta}$ tourne quand $\\theta$ varie."
-            },
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "$z\\neq0$, de module $r$ et d’argument $\\theta$",
-                  "text": "$z=\\blank[c44]{re^{i\\theta }}$"
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "c42": {
-              "taille": "lg"
-            },
-            "c43": {
-              "choix": [
-                "\\theta",
-                "0"
-              ],
-              "indice": "Un point du cercle unité.",
-              "taille": "xs"
-            }
-          }
-        },
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Avec $z=re^{i\\theta}$ et $z'=r'e^{i\\theta'}$ :",
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "Produit",
-                  "text": "$zz'=\\blank[c47]{rr'e^{i(\\theta +\\theta ')}}$"
-                },
-                {
-                  "label": "Quotient",
-                  "text": "$\\dfrac{z}{z'}=\\dfrac{r}{r'}\\,e^{i(\\theta-\\theta')}$"
-                },
-                {
-                  "label": "Conjugué",
-                  "text": "$\\bar z=\\blank[c48]{re^{-i\\theta }}$"
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "c47": {
-              "taille": "xl"
-            },
-            "c48": {
-              "choix": [
-                "re^{i\\theta }",
-                "-re^{i\\theta }"
-              ],
-              "indice": "Même module, argument opposé."
-            }
-          }
-        },
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Trois valeurs à connaître, pour $a>0$ :",
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "Aucun tour",
-                  "text": "$a=ae^{i0}$"
-                },
-                {
-                  "label": "Un demi-tour",
-                  "text": "$-a=\\blank[c45]{ae^{i\\pi }}$"
-                },
-                {
-                  "label": "Un sixième de tour",
-                  "text": "$e^{i\\frac\\pi3}=\\blank[c46]{\\dfrac12+i\\dfrac{\\sqrt3}{2}}$"
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "c46": {
-              "choix": [
-                "\\dfrac{\\sqrt3}{2}+\\dfrac i2",
-                "\\dfrac12-i\\dfrac{\\sqrt3}{2}"
-              ],
-              "indice": "cos π/3 et sin π/3.",
-              "taille": "lg"
-            }
-          }
-        },
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "\\terme{moivre}{Formule de Moivre}, $n\\in\\mathbb{Z}$",
-                  "text": "$(\\cos\\theta+i\\sin\\theta)^n=\\blank[c49]{\\cos (n\\theta )+i\\sin (n\\theta )}$",
-                  "encadre": true
-                },
-                {
-                  "label": "\\terme{euler}{Formule d’Euler}, cosinus",
-                  "text": "$\\cos\\theta=\\dfrac{\\blank[c50]{e^{i\\theta }+e^{-i\\theta }}}{2}$",
-                  "encadre": true
-                },
-                {
-                  "label": "Formule d’Euler, sinus",
-                  "text": "$\\sin\\theta=\\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}$",
-                  "encadre": true
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "c49": {
-              "taille": "xl"
-            },
-            "c50": {
-              "taille": "lg"
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{ecrire}{Écrire} $z=\\dfrac{3}{1+i}$ sous \\mot{exponentielle}{forme exponentielle}."
-          ],
-          "but": "نريد كتابة $z$ بمعياره وعمدته فقط.",
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Le point d’\\mot{affixe}{affixe} $1+i$ est sur la bissectrice du premier quadrant : un \\mot{argument}{argument} de $1+i$ est $\\blank[a20.1]{\\dfrac{\\pi}{4}}$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "|1+i|",
-                      "=",
-                      "\\sqrt2"
-                    ],
-                    [
-                      "",
-                      "1+i",
-                      "=",
-                      "\\sqrt2\\,e^{i{\\textstyle\\frac{\\pi}{4}}}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "Le \\mot{numerateur}{numérateur} $3$ est un réel positif : son argument est $0{.}$",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z",
-                      "=",
-                      "\\dfrac{3}{\\sqrt2\\,e^{i{\\textstyle\\frac{\\pi}{4}}}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\dfrac{3}{\\sqrt2}\\, \\blank[a20.2]{e^{-{\\textstyle\\frac{i\\pi }{4}}}}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$z=\\dfrac{3\\sqrt2}{2}\\,e^{-i{\\textstyle\\frac{\\pi}{4}}}$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Passer une exponentielle du bas vers le haut change le signe de l’angle."
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a20.1": {
-              "choix": [
-                "\\dfrac{\\pi}{2}",
-                "\\dfrac{\\pi}{3}"
-              ],
-              "indice": "La moitié d’un angle droit.",
-              "erreurs": {
-                "\\dfrac{\\pi}{2}": "π/2 est l’argument de i.",
-                "\\dfrac{\\pi}{3}": "Pour π/3, la partie imaginaire serait plus grande que la partie réelle."
-              },
-              "taille": "sm"
-            },
-            "a20.2": {
-              "choix": [
-                "e^{{\\textstyle\\frac{i\\pi }{4}}}",
-                "e^{-{\\textstyle\\frac{\\pi }{4}}}"
-              ],
-              "indice": "Les arguments se soustraient : 0 − π/4.",
-              "erreurs": {
-                "e^{{\\textstyle\\frac{i\\pi }{4}}}": "En remontant, l’argument change de signe.",
-                "e^{-{\\textstyle\\frac{\\pi }{4}}}": "Il manque i dans l’exposant."
-              },
-              "taille": "lg"
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{poser}{On pose} $z=\\left(\\dfrac{-\\sqrt3+i}{1-i}\\right)^{96}$.",
-            {
-              "t": "ol",
-              "items": [
-                "\\mot{ecrire}{Écrire} $\\dfrac{-\\sqrt3+i}{1-i}$ sous \\mot{exponentielle}{forme exponentielle}.",
-                "\\mot{deduire}{En déduire} la \\mot{exacte}{valeur exacte} de $z{.}$"
-              ]
-            }
-          ],
-          "but": "القوة $96$ كبيرة جدا. نبسط أولا ما بداخل القوسين، ثم نحسب.",
-          "etapes": [
-            {
-              "q": 1,
-              "body": [
-                "Le point d’\\mot{affixe}{affixe} $-\\sqrt3+i$ est en haut à gauche. Son \\mot{module}{module} est $2$, son \\mot{argument}{argument} est $\\blank[a21.1]{\\dfrac{5\\pi}{6}}$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "-\\sqrt3+i",
-                      "=",
-                      "2\\,e^{i{\\textstyle\\frac{5\\pi}{6}}}"
-                    ],
-                    [
-                      "",
-                      "1-i",
-                      "=",
-                      "\\sqrt2\\,e^{-i{\\textstyle\\frac{\\pi}{4}}}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 1,
-              "body": [
-                "Soustraire $-\\dfrac\\pi4$, c’est ajouter $\\dfrac\\pi4{.}$ Donc $\\dfrac{5\\pi}{6}+\\dfrac\\pi4= \\blank[a21.2]{\\dfrac{13\\pi}{12}}$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\dfrac{-\\sqrt3+i}{1-i}",
-                      "=",
-                      "\\dfrac{2}{\\sqrt2}\\,e^{i\\left({\\textstyle\\frac{5\\pi}{6}}+{\\textstyle\\frac{\\pi}{4}}\\right)}"
-                    ]
-                  ]
-                },
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$\\dfrac{-\\sqrt3+i}{1-i}=\\sqrt2\\,e^{i{\\textstyle\\frac{13\\pi}{12}}}$"
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                "Comme $(\\sqrt2)^2=2$, on a $(\\sqrt2)^{96}=2^n$ avec $n= \\blank[a21.3]{48}$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z",
-                      "=",
-                      "(\\sqrt2)^{96}\\;e^{i\\times96\\times{\\textstyle\\frac{13\\pi}{12}}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2^{48}\\;e^{104i\\pi}"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                "Un tour vaut $2\\pi{.}$ Dans $104\\pi$, il y a $\\blank[a21.4]{52}$ tours complets, donc $e^{104i\\pi}=1{.}$",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$z=2^{48}$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Après une grande puissance, on enlève les tours complets."
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a21.1": {
-              "choix": [
-                "\\dfrac{\\pi}{6}",
-                "\\dfrac{2\\pi}{3}"
-              ],
-              "indice": "cos θ = −√3/2 et sin θ = 1/2.",
-              "erreurs": {
-                "\\dfrac{\\pi}{6}": "Le cosinus est négatif : on est à gauche.",
-                "\\dfrac{2\\pi}{3}": "Pour 2π/3, le cosinus vaut −1/2."
-              },
-              "taille": "sm"
-            },
-            "a21.2": {
-              "choix": [
-                "\\dfrac{7\\pi}{12}",
-                "\\dfrac{6\\pi}{10}"
-              ],
-              "indice": "10π/12 + 3π/12.",
-              "erreurs": {
-                "\\dfrac{7\\pi}{12}": "−(−π/4) = +π/4 : on ajoute.",
-                "\\dfrac{6\\pi}{10}": "On n’ajoute pas les dénominateurs."
-              }
-            },
-            "a21.3": {
-              "choix": [
-                "96",
-                "192"
-              ],
-              "indice": "96 facteurs √2, groupés deux par deux.",
-              "erreurs": {
-                "96": "Il faut deux facteurs √2 pour faire un 2.",
-                "192": "On divise par 2, on ne multiplie pas."
-              },
-              "taille": "xs"
-            },
-            "a21.4": {
-              "choix": [
-                "104",
-                "208"
-              ],
-              "indice": "104 ÷ 2.",
-              "erreurs": {
-                "104": "Un tour vaut 2π, et non π.",
-                "208": "On divise par 2."
-              },
-              "taille": "xs"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "j",
-      "court": "Développer, linéariser",
-      "title": "Développer et linéariser",
-      "titleAr": "النشر والإخطاط باستعمال الكتابة الأسية",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Développer : d’un angle multiple aux puissances",
-          "titleAr": "النشر: من مضاعفات الزاوية إلى القوى",
-          "body": [
-            "Moivre donne $\\cos(n\\theta)$ et $\\sin(n\\theta)$ en fonction de $\\cos\\theta$ et $\\sin\\theta{.}$",
-            {
-              "t": "ol",
-              "items": [
-                "Écrire $\\cos(n\\theta)+i\\sin(n\\theta)=\\blank[c51]{(\\cos \\theta +i\\sin \\theta )^n}$.",
-                "Développer avec le binôme de Newton.",
-                "Les parties \\blank[c52]{réelles} donnent $\\cos(n\\theta)$, les parties imaginaires $\\sin(n\\theta){.}$"
-              ]
-            }
-          ],
-          "trous": {
-            "c51": {
-              "taille": "xl"
-            }
-          }
-        },
-        {
-          "type": "idee",
-          "title": "Linéariser : d’un produit à une somme",
-          "titleAr": "الإخطاط: من الجداء إلى المجموع",
-          "body": [
-            "\\terme{lineariser}{Linéariser}, c’est faire le chemin inverse : transformer un produit de puissances en somme.",
-            {
-              "t": "ol",
-              "items": [
-                "Remplacer $\\cos\\theta$ et $\\sin\\theta$ par les formules d’\\blank[c53]{Euler}.",
-                "Développer avec le binôme de \\blank[c54]{Newton}.",
-                "Regrouper deux par deux les exponentielles conjuguées."
-              ]
-            },
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "euler",
-              "alt": "Losange construit sur exponentielle iθ et sa conjuguée",
-              "caption": "La somme de deux exponentielles conjuguées est réelle."
-            }
-          ],
-          "trous": {
-            "c53": {
-              "choix": [
-                "Moivre",
-                "Newton"
-              ],
-              "indice": "Elles s’écrivent avec e^iθ et e^-iθ."
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{exprimer}{Exprimer} $\\cos(3\\theta)$ uniquement en fonction de $\\cos\\theta{.}$"
-          ],
-          "but": "نريد كتابة $\\cos(3\\theta)$ باستعمال $\\cos\\theta$ وحده.",
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "D’après la formule de Moivre :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\cos(3\\theta)+i\\sin(3\\theta)",
-                      "=",
-                      "(\\cos\\theta+i\\sin\\theta)^3"
-                    ]
-                  ]
-                },
-                "$\\cos(3\\theta)$ est donc la partie \\blank[a22.1]{réelle} du membre de droite."
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "Pour alléger, on note $c=\\cos\\theta$ et $s=\\sin\\theta{.}$",
-                "Le terme $3c(is)^2$ vaut $\\blank[a22.2]{-3cs^2}$ : il est réel.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "(c+is)^3",
-                      "=",
-                      "c^3+3ic^2s-3cs^2-is^3"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\cos(3\\theta)",
-                      "=",
-                      "c^3-3cs^2"
-                    ]
-                  ]
-                },
-                "On veut seulement $\\cos\\theta{.}$ On remplace $s^2$ par $\\blank[a22.3]{1-c^2}$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\cos(3\\theta)",
-                      "=",
-                      "c^3-3c(1-c^2)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "4c^3-3c"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$\\cos(3\\theta)=4\\cos^3\\theta-3\\cos\\theta$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Contrôle rapide : pour $\\theta=0$, on trouve $4-3=1$, comme prévu."
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a22.1": {
-              "choix": [
-                "imaginaire"
-              ],
-              "indice": "cos(3θ) ou i sin(3θ) : lequel ne contient pas i ?",
-              "erreurs": {
-                "imaginaire": "La partie imaginaire est sin(3θ)."
-              }
-            },
-            "a22.2": {
-              "choix": [
-                "3cs^2",
-                "3ics^2"
-              ],
-              "indice": "(is)² = i² s².",
-              "erreurs": {
-                "3cs^2": "i² = −1 : le signe change.",
-                "3ics^2": "i² est un réel."
-              },
-              "taille": "sm"
-            },
-            "a22.3": {
-              "choix": [
-                "c^2-1",
-                "1+c^2"
-              ],
-              "indice": "cos² + sin² = 1.",
-              "erreurs": {
-                "c^2-1": "s² = 1 − c² : l’ordre compte.",
-                "1+c^2": "c² + s² = 1, donc s² = …"
-              },
-              "taille": "sm"
-            }
-          }
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{lineariser}{Linéariser} l’expression $\\cos^2x\\sin^3x{.}$"
-          ],
-          "but": "نريد تحويل الجداء إلى مجموع، دون أي قوة.",
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "D’après les formules d’Euler :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\cos^2x",
-                      "=",
-                      "\\left(\\dfrac{e^{ix}+e^{-ix}}{2}\\right)^2"
-                    ],
-                    [
-                      "",
-                      "\\sin^3x",
-                      "=",
-                      "\\left(\\dfrac{e^{ix}-e^{-ix}}{2i}\\right)^3"
-                    ]
-                  ]
-                },
-                "Le produit des \\mot{denominateur}{dénominateurs} est $2^2\\times(2i)^3= \\blank[a23.1]{-32i}$."
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "On note $N$ le produit des \\mot{numerateur}{numérateurs}. Les facteurs s’associent deux par deux grâce à $(a+b)(a-b)=a^2-b^2{.}$",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "N",
-                      "=",
-                      "(e^{2ix}-e^{-2ix})^2\\,(e^{ix}-e^{-ix})"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "(e^{4ix}-2+e^{-4ix})(e^{ix}-e^{-ix})"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "Chaque paire redonne un sinus. Par exemple, $e^{5ix}-e^{-5ix}= \\blank[a23.2]{2i\\sin (5x)}$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "N",
-                      "=",
-                      "2i\\sin5x-2i\\sin3x-4i\\sin x"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 0,
-              "body": [
-                "On divise $N$ par $-32i{.}$ Le facteur $2i$ \\mot{simplifier}{se simplifie} : $\\dfrac{2i}{-32i}= \\blank[a23.3]{-\\dfrac{1}{16}}$. Tous les signes changent :",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$\\cos^2x\\,\\sin^3x=\\dfrac{2\\sin x+\\sin3x-\\sin5x}{16}$"
-                  ]
-                },
-                {
-                  "t": "reflexe",
-                  "text": "Contrôle rapide : pour $x=\\dfrac\\pi2$, les deux membres valent $0{.}$"
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "a23.1": {
-              "choix": [
-                "32i",
-                "-32"
-              ],
-              "indice": "(2i)³ = 8i³, et i³ = −i.",
-              "erreurs": {
-                "32i": "i³ = i² × i = −i.",
-                "-32": "i³ = −i : le facteur i reste."
-              },
-              "taille": "sm"
-            },
-            "a23.2": {
-              "choix": [
-                "2\\sin (5x)",
-                "2\\cos (5x)"
-              ],
-              "indice": "Formule d’Euler du sinus, avec l’angle 5x.",
-              "erreurs": {
-                "2\\sin (5x)": "Le dénominateur de la formule est 2i, pas 2.",
-                "2\\cos (5x)": "Une différence donne le sinus."
-              },
-              "taille": "lg"
-            },
-            "a23.3": {
-              "choix": [
-                "\\dfrac{1}{16}",
-                "-16"
-              ],
-              "indice": "2 ÷ 32, puis le signe.",
-              "erreurs": {
-                "\\dfrac{1}{16}": "Le signe moins reste.",
-                "-16": "Le quotient est renversé."
-              },
-              "taille": "sm"
             }
           }
         }
@@ -4548,9 +4422,10 @@
       "blocks": [
         {
           "type": "idee",
+          "rang": 55,
           "title": "",
           "body": [
-            "Chaque transformation du plan s’écrit comme un calcul sur l’affixe $z$ de $M$, qui donne l’affixe $z'$ de son image $M'{.}$",
+            "Dernière étape : faire bouger les points. Chaque transformation du plan s’écrit comme un calcul sur l’affixe $z$ de $M$, qui donne l’affixe $z'$ de son image $M'{.}$",
             {
               "t": "lignes",
               "items": [
@@ -4605,24 +4480,21 @@
                 "az",
                 "z-a"
               ],
-              "indice": "Aff(MM′)=a.",
-              "taille": "sm"
+              "indice": "Aff(MM′)=a."
             },
             "c56": {
               "choix": [
                 "\\dfrac1\\lambda\\overrightarrow{\\Omega M}",
                 "\\lambda+\\overrightarrow{\\Omega M}"
               ],
-              "indice": "Le rapport multiplie le vecteur.",
-              "taille": "sm"
+              "indice": "Le rapport multiplie le vecteur."
             },
-            "c57": {
-              "taille": "lg"
-            }
+            "c57": {}
           }
         },
         {
           "type": "idee",
+          "rang": 56,
           "title": "",
           "body": [
             "Pour reconnaître la transformation $z'=az+b$, on regarde $a$ :",
@@ -4657,6 +4529,7 @@
         },
         {
           "type": "application",
+          "rang": 57,
           "enonce": [
             "Soient $t$ la \\mot{translation}{translation} de vecteur $\\vec u(-2+3i)$ et $A(-6+4i){.}$",
             {
@@ -4685,14 +4558,14 @@
                       "",
                       "",
                       "\\iff",
-                      "z'-z={} \\blank[a24.1]{-2+3i}"
+                      "z'-z=-2+3i"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z'=z-2+3i$"
+                    "$z'=\\blank[a24.1]{z-2+3i}$"
                   ]
                 }
               ]
@@ -4700,6 +4573,7 @@
             {
               "q": 2,
               "body": [
+                "On remplace $z$ par l’affixe de $A$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -4708,19 +4582,13 @@
                       "z_{A'}",
                       "=",
                       "(-6+4i)-2+3i"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a24.2]{-8+7i}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z_{A'}=-8+7i$"
+                    "$z_{A'}=\\blank[a24.2]{-8+7i}$"
                   ]
                 },
                 {
@@ -4733,15 +4601,14 @@
           "trous": {
             "a24.1": {
               "choix": [
-                "-6+4i",
-                "2-3i"
+                "z+2-3i",
+                "(-2+3i)z"
               ],
               "indice": "L’affixe du vecteur, dans l’énoncé.",
               "erreurs": {
                 "-6+4i": "C’est l’affixe de A. Cherchez celle du vecteur.",
                 "2-3i": "Les deux signes sont inversés."
-              },
-              "taille": "sm"
+              }
             },
             "a24.2": {
               "choix": [
@@ -4752,13 +4619,13 @@
               "erreurs": {
                 "-4+i": "On ajoute l’affixe du vecteur, on ne la soustrait pas.",
                 "-4+7i": "−6 − 2 = −8."
-              },
-              "taille": "sm"
+              }
             }
           }
         },
         {
           "type": "application",
+          "rang": 58,
           "enonce": [
             "Soit $r$ la \\mot{rotation}{rotation} de centre $\\Omega(4-7i)$ et d’angle $\\dfrac\\pi2{.}$",
             {
@@ -4774,7 +4641,7 @@
             {
               "q": 1,
               "body": [
-                "Ici $\\omega=4-7i$ et $e^{i{\\textstyle\\frac{\\pi}{2}}}= \\blank[a25.1]{i}$.",
+                "Ici $\\omega=4-7i$ et $e^{i\\frac\\pi2}=i{.}$",
                 {
                   "t": "calc",
                   "rows": [
@@ -4798,6 +4665,7 @@
             {
               "q": 1,
               "body": [
+                "On calcule le terme constant :",
                 {
                   "t": "calc",
                   "rows": [
@@ -4812,19 +4680,13 @@
                       "",
                       "=",
                       "4-4i-7i+7i^2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a25.2]{-3-11i}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z'=iz-3-11i$"
+                    "$z'=iz\\,\\blank[a25.2]{-3-11i}$"
                   ]
                 }
               ]
@@ -4832,33 +4694,11 @@
             {
               "q": 2,
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "z_C",
-                      "=",
-                      "i(-4+i)-3-11i"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-4i-1-3-11i"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a25.3]{-4-15i}"
-                    ]
-                  ]
-                },
+                "On remplace $z$ par l’affixe de $B{.}$ Comme $i(-4+i)=\\blank[a25.1]{-1-4i}$, il reste à ajouter le terme constant :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z_C=-4-15i$"
+                    "$z_C=\\blank[a25.3]{-4-15i}$"
                   ]
                 },
                 {
@@ -4871,19 +4711,18 @@
           "trous": {
             "a25.1": {
               "choix": [
-                "-i",
-                "-1"
+                "1-4i",
+                "-1+4i"
               ],
               "indice": "Un quart de tour depuis 1, dans le sens direct.",
               "erreurs": {
                 "-i": "−i correspond à −π/2.",
                 "-1": "−1 correspond à π."
-              },
-              "taille": "xs"
+              }
             },
             "a25.2": {
               "choix": [
-                "11-11i",
+                "+11-11i",
                 "-3+11i"
               ],
               "indice": "7i² = −7.",
@@ -4907,6 +4746,7 @@
         },
         {
           "type": "application",
+          "rang": 59,
           "enonce": [
             "Soit $h$ l’\\mot{homothetie}{homothétie} de centre $I(2i)$ et de rapport $-3{.}$",
             {
@@ -4930,26 +4770,20 @@
                       "",
                       "z'-2i",
                       "=",
-                      "\\blank[a26.1]{-3} \\,(z-2i)"
+                      "-3(z-2i)"
                     ],
                     [
                       "\\iff",
                       "z'",
                       "=",
-                      "-3z+6i+2i"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-3z+{} \\blank[a26.2]{8i}"
+                      "-3z+\\blank[a26.1]{6i}+2i"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z'=-3z+8i$"
+                    "$z'=-3z+\\blank[a26.2]{8i}$"
                   ]
                 }
               ]
@@ -4957,7 +4791,7 @@
             {
               "q": 2,
               "body": [
-                "Comme $F$ est \\mot{image}{l’image} de $E$ :",
+                "$F$ est \\mot{image}{l’image} de $E$ : on connaît $z'$, on cherche $z{.}$",
                 {
                   "t": "calc",
                   "rows": [
@@ -4971,19 +4805,14 @@
                       "\\iff",
                       "3z_E",
                       "=",
-                      "\\blank[a26.3]{1+6i}"
+                      "8i+1-2i"
                     ]
                   ]
-                }
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
+                },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$z_E=\\dfrac13+2i$"
+                    "$z_E=\\blank[a26.3]{\\dfrac13+2i}$"
                   ]
                 },
                 {
@@ -4996,13 +4825,13 @@
           "trous": {
             "a26.1": {
               "choix": [
-                "3"
+                "-6i",
+                "2i"
               ],
               "indice": "Le rapport de h, dans l’énoncé.",
               "erreurs": {
                 "3": "Le rapport est négatif."
-              },
-              "taille": "xs"
+              }
             },
             "a26.2": {
               "choix": [
@@ -5013,29 +4842,28 @@
               "erreurs": {
                 "4i": "−3 × (−2i) = +6i, puis on ajoute 2i.",
                 "-4i": "−3 × (−2i) = +6i."
-              },
-              "taille": "xs"
+              }
             },
             "a26.3": {
               "choix": [
-                "-1-6i",
-                "1+10i"
+                "\\dfrac13-2i",
+                "-\\dfrac13-2i"
               ],
               "indice": "3z_E passe à gauche, −1 + 2i à droite : 8i − (−1 + 2i).",
               "erreurs": {
                 "-1-6i": "Les deux signes sont inversés.",
                 "1+10i": "8i − 2i = 6i."
-              },
-              "taille": "sm"
+              }
             }
           }
         }
       ],
       "bilan": [
         "Je sais lire $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$, et comparer deux complexes.",
-        "Je sais passer d’une forme à l’autre : algébrique, trigonométrique, exponentielle.",
-        "Je sais traduire une configuration géométrique par un calcul.",
-        "Je sais résoudre une équation dans $\\mathbb{C}$ et vérifier ma solution."
+        "Je sais choisir l’écriture adaptée : algébrique, trigonométrique ou exponentielle.",
+        "Je sais résoudre une équation dans $\\mathbb{C}$ et vérifier ma solution.",
+        "Je sais traduire une figure par un module, un argument ou un quotient.",
+        "Je sais écrire et reconnaître une translation, une homothétie, une rotation."
       ]
     }
   ]

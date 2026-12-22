@@ -64,6 +64,10 @@ Les anciens champs `depart` et `objectif` ne s'écrivent plus. Dans une fiche qu
 | `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré (« Cela permet de », méthode…) |
 | `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, puis « ▸ Solution » : la solution entière, ses trous à compléter |
 
+`rang` (nombre, facultatif) fixe le numéro du bloc dans les identifiants de progression. Pour
+déplacer un bloc ou une section sans effacer les réponses des élèves, écrire dans **chaque** bloc le
+rang qu'il avait (1 pour le premier bloc de la fiche) ; un bloc ajouté prend un rang libre (101…).
+
 Les applications consécutives sont regroupées et numérotées automatiquement (`Application n`).
 
 Une étape : `{ "q": 1, "body": [ … ] }` — `q` est le numéro de question (0 : énoncé sans
@@ -109,13 +113,18 @@ il devient un choix :
   "c17": {
     "choix": ["x+iy", "-x+iy"],           // leurres (la bonne réponse est ajoutée)
     "indice": "On change le signe de la partie imaginaire.",
-    "erreurs": { "x+iy": "C'est $z$ lui-même." },  // explication propre à chaque leurre
-    "taille": "lg"                         // xs | sm | md | lg | xl (sinon automatique)
+    "erreurs": { "x+iy": "C'est $z$ lui-même." }   // explication propre à chaque leurre
   }
 }
 ```
 
 L'identifiant `id` est unique dans la fiche : il sert à mémoriser la progression de l'élève.
+
+La largeur et la hauteur du trou se calculent toutes seules, d'après la plus longue réponse
+possible, leurres compris (l'ancien réglage `taille` n'a plus d'effet).
+
+La solution s'affiche en entier : **ne pas placer un trou dont la réponse est écrite à la ligne
+suivante**. Le trou va dans le résultat encadré, ou à l'étape dont la valeur ne reparaît pas aussitôt.
 
 ### 3.2 Arabe
 
@@ -134,8 +143,26 @@ est du texte balisé). Une chaîne seule est une ligne centrée.
 ] }
 ```
 
-Les signes `=`, `≡`, `⟺` d'une même question partagent le même axe ; si la place manque, les
-notes passent dessous puis chaque calcul se centre seul.
+Les signes `=`, `≡`, `⟺` d'une même question partagent le même axe, sauf si leurs membres de
+gauche sont trop différents.
+
+### 3.4 Taille des formules
+
+Rien n'est mesuré dans le navigateur. `math_engine::mesure` (Rust) calcule la largeur et la hauteur
+de chaque formule avec les métriques des polices KaTeX ; `express.rs` les écrit dans la page, et
+`express.css` choisit selon la place :
+
+| Cas | Ce qui se passe |
+|---|---|
+| Formule du texte | courte : jamais coupée, sa ponctuation reste collée ; longue : coupée devant un signe de relation |
+| Formule haute (fraction…) | un peu plus petite, et le paragraphe s'aère |
+| Fraction en exposant | composée à la taille du texte |
+| Formule centrée | à peine trop large : elle rétrécit ; au-delà : elle garde sa taille et passe à la ligne devant `=`, `⟺`… |
+| `$\boxed{…}$` seule | devient un encadré de la fiche, qui sait passer à la ligne |
+| `calc` | la note passe dessous, puis le membre de droite passe sous celui de gauche |
+
+Le plancher est 70 % de la taille normale. Après une mise à jour de KaTeX, régénérer les métriques :
+`node scripts/metriques-katex.mjs`.
 
 ## 4. Figures
 

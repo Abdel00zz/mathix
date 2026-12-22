@@ -538,9 +538,10 @@ fn extract_express_topology(doc: &Value, sheet_path: &str) -> SheetTopology {
                 "cadre" => BlankKind::MethodProof,
                 _ => BlankKind::Application(2),
             };
-            kinds.insert(g, kind);
+            let rang = crate::express::rang(blk, g);
+            kinds.insert(rang, kind);
             if blk["type"].as_str() == Some("application") {
-                interactive_blocks.push(InteractiveBlock { blk_idx: g, sec_idx: si, weight: 1.30, is_application: true });
+                interactive_blocks.push(InteractiveBlock { blk_idx: rang, sec_idx: si, weight: 1.30, is_application: true });
             }
             for (text, _) in crate::express::block_texts(blk) {
                 total_words += count_words(text);

@@ -53,8 +53,13 @@
 #xp .ar{direction:rtl;unicode-bidi:isolate;font-family:var(--arabe);font-style:normal;font-weight:400;text-align:right}
 #xp .ar .katex{direction:ltr;unicode-bidi:isolate;display:inline-block}
 #xp .court{white-space:nowrap}
-/* Formule d'un seul tenant plus large que l'écran : elle rétrécit, puis défile sur sa ligne. */
-#xp .large{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0;font-size:var(--f,1em);scrollbar-width:thin}
+/* Formule haute au fil du texte : un peu plus petite, dans des lignes régulièrement écartées. */
+#xp .haute>.math-tex,#xp .haute>.xp-mf{font-size:.94em}
+#xp .aere{line-height:2.2}
+/* Tailles : Rust écrit la largeur de chaque formule en em (--w), la feuille de style la compare
+   à la place disponible (cqi). Rien n'est mesuré dans le navigateur. */
+#xp .seule{display:block;container-type:inline-size;overflow-x:auto;overflow-y:hidden;padding:4px 0;text-align:center;scrollbar-width:none}
+#xp .seule>span{font-size:clamp(.66em,100cqi / var(--w),1em)}
 #xp.sans-ar .ar{display:none!important}
 
 /* ── Barre de lecture ───────────────────────────────────────────────────── */
@@ -165,13 +170,18 @@
 #xp .formule{margin-top:26px;break-inside:avoid}
 #xp .nom-f{line-height:1.5}
 #xp .eq{display:grid;grid-template-columns:2.6rem minmax(0,1fr) 2.6rem;align-items:center;margin-top:8px}
-#xp .eq>div{grid-column:2;text-align:center;font-size:var(--f,1em);line-height:1.9;overflow-x:auto;overflow-y:hidden;padding:5px 2px;scrollbar-width:thin}
+#xp .eq>div{grid-column:2;container-type:inline-size;text-align:center;line-height:1.9;overflow-x:auto;overflow-y:hidden;padding:5px 0;scrollbar-width:none}
 #xp .eq>.no{grid-column:3;text-align:right;font-variant-numeric:tabular-nums}
-#xp .eq>div>span{display:inline-block;white-space:nowrap}
-#xp .eq.coupe>div>span{white-space:normal}
-#xp .eq.coupe .katex{white-space:normal}
-#xp .eq.encadre>div{padding:7px 2px}
-#xp .eq.encadre>div>span{padding:.42em 1em .5em;border:1.2px solid var(--encre);background:var(--blanc)}
+/* À peine trop large (86 % et plus), la formule rétrécit sur sa ligne ; au-delà, elle garde sa
+   taille et passe à la ligne devant un signe (--m : son plus long morceau). */
+#xp .eq>div>span{
+  --k:calc(100cqi / var(--w,1));
+  display:inline-block;max-width:100%;
+  font-size:max(.7em,min(1em,100cqi / var(--m,1),var(--k) + clamp(0px,(.86em - var(--k)) * 999,1em)));
+}
+#xp .seg{display:inline-block;white-space:nowrap}
+#xp .eq.encadre>div{padding:7px 0}
+#xp .eq.encadre>div>span{padding:.42em .85em .5em;border:1.2px solid var(--encre);background:var(--blanc)}
 #xp :is(.calc,.xp-tkz,.tvar,.triangle)::-webkit-scrollbar{display:none;width:0;height:0}
 #xp .lot{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 48px;margin-top:26px;text-align:center}
 #xp .lot>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
@@ -179,17 +189,16 @@
 
 /* ── Trous : une ligne à compléter ──────────────────────────────────────── */
 #xp .blank-wrap{display:inline-block;margin:0 .16em;vertical-align:baseline}
+#xp .blank-wrap:has([data-tex]){margin:0 .08em}
 #xp .blank-input{
-  position:relative;display:inline-block;width:5.4em;height:1.55em;
+  position:relative;display:inline-block;width:calc(var(--l,5.4)*1em);height:1.55em;
   font:400 1em/1.5 var(--cm);color:var(--accent);text-align:center;vertical-align:baseline;white-space:nowrap;
   border-bottom:1.4px solid var(--accent);border-radius:0;
 }
 #xp .blank-input::after{content:"";position:absolute;inset:-6px 0}
-#xp .blank-input.size-xs{width:2.6em}
-#xp .blank-input.size-sm{width:3.8em}
-#xp .blank-input.size-lg{width:7.8em}
-#xp .blank-input.size-xl{width:9.2em}
-#xp .blank-input[data-mode="choix"]{background:var(--accent-p);letter-spacing:.1em}
+/* Réponse haute (fraction, racine) : le trou a déjà sa hauteur, la ligne ne bouge pas. */
+#xp .blank-input.haut{height:calc(var(--h)*1em);line-height:calc(var(--h)*1em);vertical-align:middle}
+#xp .blank-input[data-mode="choix"]{background:var(--accent-p);letter-spacing:.02em}
 #xp .blank-input:is(:hover,:focus-visible,[aria-expanded="true"]){outline:0;background:#dfe3f7;border-bottom-color:var(--accent)}
 #xp .blank-input:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 #xp .blank-input:is(.faux,[data-state="retry"]){color:var(--rouge);border-color:var(--rouge);background:#fbefed}
@@ -337,28 +346,64 @@
 #xp .etape .q b{font-weight:400}
 #xp .etape p{margin-top:14px}
 #xp .etape>div>:first-child{margin-top:0}
-#xp .calc{margin-top:16px;line-height:1.6;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 2px}
+/* Calculs alignés. Les colonnes viennent de Rust, en em (--i préfixe, --g gauche, --r relation,
+   --d droite, --n note ; --t leur somme, --p la largeur une fois les membres empilés). */
+#xp .calc{margin-top:16px;line-height:1.6;container-type:inline-size;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 0}
 #xp .calc .katex{white-space:nowrap}
-#xp .eqs{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;align-items:baseline;row-gap:16px}
+#xp .eqs{
+  --e:calc(var(--n)*var(--nb,1));
+  --f:min(1em,100cqi / (var(--t) + var(--e)));--fp:min(1em,100cqi / var(--p));
+  --tplp:calc(var(--i)*1em) 1.2em calc(var(--r)*1em) minmax(0,auto);
+  font-size:max(.7em,var(--f));
+  display:grid;justify-content:center;align-items:baseline;row-gap:16px;
+  grid-template-columns:var(--tpl,calc(var(--i)*1em + clamp(0px,100cqi - (var(--t) + var(--e))*1em,var(--e)*1em)) calc(var(--g)*1em) calc(var(--r)*1em) calc(var(--d)*1em) calc(var(--e)*1em));
+}
 #xp .eqs .l{display:contents}
 #xp .eqs .l>span{white-space:nowrap}
 #xp .eqs .i{grid-column:1;justify-self:end}
-#xp .eqs .i:not(:empty){padding-right:16px}
-#xp .eqs .g{grid-column:2;justify-self:end}
-#xp .eqs .r{grid-column:3;justify-self:center;padding:0 .3em}
+#xp .eqs .i:not(:empty){padding-right:.8em}
+#xp .eqs .g{grid-column:var(--gc,2);justify-self:var(--gj,end)}
+#xp .eqs .g:empty{display:var(--gv,block)}
+#xp .eqs .r{grid-column:3;justify-self:center}
 #xp .eqs .d{grid-column:4;justify-self:start}
-#xp .eqs .u{grid-column:2/5;justify-self:center}
-#xp .eqs .n{grid-column:5;justify-self:start;padding-left:22px;font-style:italic;font-size:.88em;color:var(--doux)}
-#xp .eqs.bas .n{grid-column:1/-1;justify-self:center;padding:0;margin-top:-8px}
-#xp .eqs.serre{font-size:.84em;justify-content:start}
-#xp .eqs.serre .i:not(:empty){padding-right:10px}
+#xp .eqs .d.long{white-space:var(--ws,nowrap)}
+#xp .eqs .u{grid-column:var(--uc,2/5);justify-self:center}
+#xp .eqs .n{grid-column:var(--nc,5);justify-self:var(--nj,start);margin:var(--nm,0);padding-left:var(--np,1.25em);font-style:italic;font-size:.88em;color:var(--doux)}
+@container (width<8em){#xp .n8{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p8{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<10em){#xp .n10{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p10{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<12em){#xp .n12{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p12{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<14em){#xp .n14{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p14{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<16em){#xp .n16{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p16{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<18em){#xp .n18{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p18{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<20em){#xp .n20{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p20{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<22em){#xp .n22{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p22{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<24em){#xp .n24{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p24{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<26em){#xp .n26{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p26{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<28em){#xp .n28{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p28{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<30em){#xp .n30{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p30{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<32em){#xp .n32{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p32{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<34em){#xp .n34{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p34{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<36em){#xp .n36{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p36{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<38em){#xp .n38{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p38{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<40em){#xp .n40{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p40{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<42em){#xp .n42{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p42{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<44em){#xp .n44{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p44{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<46em){#xp .n46{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p46{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<48em){#xp .n48{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p48{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<50em){#xp .n50{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p50{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<52em){#xp .n52{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p52{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<54em){#xp .n54{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p54{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<56em){#xp .n56{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p56{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<58em){#xp .n58{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p58{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
+@container (width<60em){#xp .n60{--nb:0;--nc:1/-1;--nj:center;--nm:-8px 0 0;--np:0}#xp .p60{--tpl:var(--tplp);--f:var(--fp);--gc:2/-1;--gj:start;--gv:none;--uc:1/-1;--ws:normal}}
 #xp .mot{color:var(--doux)}
 #xp .etape .resultat{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px;
   width:fit-content;max-width:100%;margin:24px auto 8px;padding:8px 22px;
   border:1.2px solid var(--encre);background:var(--blanc);text-align:center;
 }
-#xp .resultat .part>.katex:only-child{white-space:nowrap}
+#xp .etape>div{container-type:inline-size}
+#xp .resultat .part{font-size:max(.7em,min(1em,100cqi / var(--w,1)))}
 #xp .solution .blank-wrap:has(.rep){margin:0 0 0 .1em}
 #xp .reflexe{margin-top:22px!important}
 #xp .reflexe b{margin-right:.4em;font-weight:400;font-style:italic}
@@ -428,10 +473,8 @@
   #xp :is(.ouverture,.bilan){margin-top:56px;padding-top:40px}
   #xp :is(.ouverture h2,.bilan h3){font-size:26px}
   #xp .titre h3{font-size:21.5px}
-  #xp .eqs.serre{font-size:.79em}
   #xp .eq{grid-template-columns:0 minmax(0,1fr) 2.1rem}
   #xp .eq>.no{font-size:16px}
-  #xp .eq.encadre>div>span{padding:.4em .7em .48em}
   #xp .lot:not(.live){flex-direction:column;align-items:center;gap:10px}
   #xp .n2 .fig-box,#xp .n3 .fig-box{flex:1 1 100%;max-width:330px}
   #xp .solution{padding-left:0}
@@ -529,9 +572,6 @@
     min-width:15mm;height:1.35em;color:transparent!important;-webkit-text-fill-color:transparent;
     border:0!important;border-bottom:.9pt dotted #333!important;background:none!important;
   }
-  #xp .blank-input.size-md{min-width:20mm}
-  #xp .blank-input.size-lg{min-width:28mm}
-  #xp .blank-input.size-xl{min-width:36mm}
   #xp .rep,#xp .rep .katex{color:var(--encre)!important}
   #xp :is(.terme,.mot-ar){border:0}
   #xp .bilan{break-inside:avoid}

@@ -5,11 +5,13 @@
 //! sous chaque application, sommaire sur le côté. Le HTML produit ici est statique ; `assets/js/express/runtime.js` lui donne vie (trous, corrections, bulles,
 //! figures). Format : `doc/guides/FORMAT_EXPRESS.md`.
 
+use std::borrow::Cow;
 use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
 use json_engine::express::{self, read_group, scan_blanks, section_letter, BlankRef};
+use math_engine::mesure::{largeur_texte, mesure, mesure_simple, morceaux, Boite};
 use serde_json::{json, Map, Value};
 
 use crate::html::{esc, esc_attr};
@@ -83,25 +85,73 @@ struct Ctx<'a> {
     trous: Option<&'a Map<String, Value>>,
     /// `b:<hash>:<bloc>:` pour les trous du cours ; absent dans une correction.
     bid_prefix: Option<String>,
+    /// Colonnes des calculs d'une correction, communes aux calculs d'une même question.
+    colonnes: Option<&'a Colonnes>,
 }
 
 impl Ctx<'_> {
     fn plain() -> Ctx<'static> {
-        Ctx { trous: None, bid_prefix: None }
+        Ctx { trous: None, bid_prefix: None, colonnes: None }
     }
-    fn solution(&self) -> Ctx<'_> {
-        Ctx { trous: self.trous, bid_prefix: None }
+    fn solution<'b>(&'b self, colonnes: Option<&'b Colonnes>) -> Ctx<'b> {
+        Ctx { trous: self.trous, bid_prefix: None, colonnes }
     }
 }
 
-const SIZES: [&str; 5] = ["xs", "sm", "md", "lg", "xl"];
+/// Le signe KaTeX est composé à 1,02 em du texte (express.css).
+const KATEX: f32 = 1.02;
+
+/// Place d'un trou, en em : celle de sa plus longue réponse possible, leurres compris. La
+/// ligne ne bouge donc pas quand l'élève répond, et la longueur ne trahit pas la bonne réponse.
+fn boite_trou(reponse: &str, choix: &[&str], math: bool) -> Boite {
+    let mut b = Boite { w: 0.0, h: 0.0, d: 0.0 };
+    for r in std::iter::once(reponse).chain(choix.iter().copied()) {
+        let x = if math { mesure_simple(r, true) } else { Boite { w: largeur_balisee(r), h: 0.75, d: 0.25 } };
+        b = Boite { w: b.w.max(x.w), h: b.h.max(x.h), d: b.d.max(x.d) };
+    }
+    Boite { w: (b.w + 0.7).clamp(2.2, 16.0), ..b }
+}
+
+/// Largeur d'un texte balisé (`$…$` compris), en em.
+fn largeur_balisee(s: &str) -> f32 {
+    s.split('$').enumerate().map(|(i, p)| if i % 2 == 1 { mesure_simple(p, false).w * KATEX } else { largeur_texte(p) }).sum()
+}
+
+fn choix_du_trou<'a>(c: &Ctx<'a>, id: &str) -> Vec<&'a str> {
+    c.trous
+        .and_then(|t| t.get(id))
+        .and_then(|m| m["choix"].as_array())
+        .map(|a| a.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default()
+}
+
+/// Largeur d'un trou pris dans une fraction, une racine… (`[data-xps]`, express.css).
+const TROU_IMBRIQUE: f32 = 2.8;
+
+/// Boîte d'une formule telle qu'elle s'affiche, trous vides compris.
+fn boite(tex: &str, grand: bool, c: &Ctx) -> Boite {
+    let tex = &*fractions_en_exposant(tex);
+    let imbriques: Vec<String> = scan_blanks(tex).into_iter().filter(|b| blank_nested(tex, b.start)).filter_map(|b| b.id).collect();
+    let b = mesure(tex, grand, &|id, rep| {
+        let t = boite_trou(rep.trim(), &choix_du_trou(c, id), true);
+        let w = if imbriques.iter().any(|x| x == id) { TROU_IMBRIQUE.max(t.w - 0.7) } else { t.w + 0.16 };
+        Some(Boite { w: w / KATEX, ..t })
+    });
+    Boite { w: b.w * KATEX, h: b.h * KATEX, d: b.d * KATEX }
+}
 
 /// Un trou : une ligne à toucher (`clic`) ou une pastille qui ouvre des choix (`choix`).
 fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
     let id = b.id.clone().unwrap_or_default();
     let meta = c.trous.and_then(|t| t.get(&id)).unwrap_or(&Value::Null);
-    let choix: Vec<&str> = meta["choix"].as_array().map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
-    let size = meta["taille"].as_str().filter(|s| SIZES.contains(s)).unwrap_or("md");
+    let choix = choix_du_trou(c, &id);
+    let place = boite_trou(b.answer.trim(), &choix, math);
+    let haut = place.haut();
+    let mut style = format!("--l:{:.2}", place.w);
+    if haut > 1.55 {
+        let _ = write!(style, ";--h:{haut:.2}");
+    }
+    let cls = if haut > 1.55 { " haut" } else { "" };
     let mut attrs = format!(r#" data-id="{}" data-ans="{}""#, esc_attr(&id), esc_attr(b.answer.trim()));
     if let Some(p) = &c.bid_prefix {
         let _ = write!(attrs, r#" data-bid="{}""#, esc_attr(&format!("{p}{id}")));
@@ -116,13 +166,13 @@ fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
         let _ = write!(attrs, r#" data-err="{}""#, esc_attr(&Value::Object(e.clone()).to_string()));
     }
     let body = if choix.is_empty() {
-        format!(r#"<button type="button" class="blank-input size-{size}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>?</button>"#)
+        format!(r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>?</button>"#)
     } else {
         let mut all = vec![b.answer.trim()];
         all.extend(choix);
         let list = serde_json::to_string(&all).unwrap_or_default();
         format!(
-            r#"<button type="button" class="blank-input size-{size}" data-mode="choix" aria-label="Trou : choisir la réponse" title="Choisir" aria-haspopup="true" aria-expanded="false" data-choices="{}"{attrs}>···</button>"#,
+            r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="choix" aria-label="Trou : choisir la réponse" title="Choisir" aria-haspopup="true" aria-expanded="false" data-choices="{}"{attrs}>···</button>"#,
             esc_attr(&list)
         )
     };
@@ -161,32 +211,83 @@ fn blank_nested(tex: &str, at: usize) -> bool {
 /// Formule en ligne, coupée autour de ses trous : chaque morceau est un emplacement KaTeX.
 /// Quand un trou est pris dans un groupe, la formule reste entière : le runtime la rend
 /// lui-même, trous compris (`.xp-mf`), et les boutons des trous restent dans le DOM.
-/// Longueur approchée d'une formule à l'écran : une commande compte pour un signe.
-fn longueur_visible(tex: &str) -> usize {
-    let mut n = 0;
-    let mut it = tex.chars().peekable();
-    while let Some(ch) = it.next() {
-        match ch {
-            '\\' => {
-                while it.next_if(char::is_ascii_alphabetic).is_some() {}
-                n += 1;
+/// Entoure chaque `\frac` d'un groupe `{\textstyle …}`.
+fn fractions_en_texte(tex: &str) -> String {
+    let mut out = String::with_capacity(tex.len() + 16);
+    let mut i = 0;
+    while let Some(p) = tex[i..].find("\\frac") {
+        let d = i + p;
+        let mut fin = d + 5;
+        for _ in 0..2 {
+            fin += tex[fin..].len() - tex[fin..].trim_start().len();
+            fin = match tex[fin..].chars().next() {
+                Some('{') => read_group(tex, fin).map_or(tex.len(), |(_, e)| e),
+                Some('\\') => fin + 1 + tex[fin + 1..].bytes().take_while(u8::is_ascii_alphabetic).count().max(1),
+                Some(c) => fin + c.len_utf8(),
+                None => fin,
             }
-            '{' | '}' | '^' | '_' | ' ' => {}
-            _ => n += 1,
+            .min(tex.len());
         }
+        let _ = write!(out, "{}{{\\textstyle{}}}", &tex[i..d], &tex[d..fin]);
+        i = fin;
     }
-    n
+    out.push_str(&tex[i..]);
+    out
+}
+
+/// Dans un exposant, une fraction ordinaire devient illisible : elle prend la taille du texte.
+fn fractions_en_exposant(tex: &str) -> Cow<'_, str> {
+    if !tex.contains('^') || !tex.contains("frac") {
+        return Cow::Borrowed(tex);
+    }
+    let mut out = String::with_capacity(tex.len() + 24);
+    let mut i = 0;
+    while let Some(p) = tex[i..].find("^{") {
+        let ouvre = i + p + 1;
+        let Some((dedans, fin)) = read_group(tex, ouvre) else { break };
+        out.push_str(&tex[i..ouvre]);
+        if dedans.contains("\\textstyle") || !dedans.contains("frac") {
+            let _ = write!(out, "{{{dedans}}}");
+        } else {
+            let net = dedans.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac");
+            let _ = write!(out, "{{{}}}", fractions_en_texte(&net));
+        }
+        i = fin;
+    }
+    out.push_str(&tex[i..]);
+    Cow::Owned(out)
+}
+
+/// Un opérateur au bord d'un morceau garde ses espaces, comme dans la formule entière.
+fn bord(piece: &str, avant: bool) -> bool {
+    let t = piece.trim();
+    if t.is_empty() || t.starts_with("{}") && avant || t.ends_with("{}") && !avant {
+        return false;
+    }
+    let signe = if avant {
+        if t.starts_with('\\') { &t[..1 + t[1..].bytes().take_while(u8::is_ascii_alphabetic).count()] } else { &t[..t.chars().next().map_or(0, char::len_utf8)] }
+    } else {
+        let k = t.rfind('\\').filter(|k| t[k + 1..].bytes().all(|b| b.is_ascii_alphabetic()) && k + 1 < t.len());
+        k.map_or_else(|| &t[t.char_indices().last().map_or(0, |(k, _)| k)..], |k| &t[k..])
+    };
+    matches!(signe, "=" | "+" | "-" | "<" | ">" | "\\times" | "\\cdot" | "\\pm" | "\\in" | "\\notin" | "\\iff" | "\\le" | "\\leq" | "\\ge" | "\\geq" | "\\lt" | "\\gt" | "\\equiv" | "\\ne" | "\\neq" | "\\to" | "\\implies" | "\\approx" | "\\Rightarrow" | "\\Longleftrightarrow" | "\\Leftrightarrow" | "\\cup" | "\\cap" | "\\subset")
+}
+
+/// Morceau de formule posé entre deux trous (`apres` : un trou le précède, `avant` : un trou le suit).
+fn piece_html(piece: &str, pre: &str, apres: bool, avant: bool) -> String {
+    let a = if apres && bord(piece, true) { "{}" } else { "" };
+    let b = if avant && bord(piece, false) { "{}" } else { "" };
+    tex_slot(&format!("{pre}{a}{piece}{b}"), false)
 }
 
 fn math_html(tex: &str, c: &Ctx, pre: &str) -> String {
+    let tex = &*fractions_en_exposant(tex);
     let blanks = scan_blanks(tex);
     if blanks.is_empty() {
         if tex.trim().is_empty() {
             return String::new();
         }
-        let slot = tex_slot(&format!("{pre}{tex}"), false);
-        // Une formule courte au fil du texte ne se coupe pas en fin de ligne.
-        return if pre.is_empty() && longueur_visible(tex) <= 20 { format!(r#"<span class="court">{slot}</span>"#) } else { slot };
+        return tex_slot(&format!("{pre}{tex}"), false);
     }
     if blanks.iter().any(|b| blank_nested(tex, b.start)) {
         let mut out = format!(r#"<span class="xp-mf" data-tex="{}"><span class="xp-mk"></span>"#, esc_attr(&prepare_tex(&format!("{pre}{tex}"))));
@@ -201,16 +302,69 @@ fn math_html(tex: &str, c: &Ctx, pre: &str) -> String {
     for b in &blanks {
         let piece = &tex[last..b.start];
         if !piece.trim().is_empty() {
-            out.push_str(&tex_slot(&format!("{pre}{piece}"), false));
+            out.push_str(&piece_html(piece, pre, last > 0, true));
         }
         out.push_str(&blank_html(b, c, true));
         last = b.end;
     }
     let tail = &tex[last..];
     if !tail.trim().is_empty() {
-        out.push_str(&tex_slot(&format!("{pre}{tail}"), false));
+        out.push_str(&piece_html(tail, pre, true, false));
     }
     out
+}
+
+/// Largeur au-delà de laquelle une formule au fil du texte peut se couper, en em.
+const COURTE: f32 = 11.0;
+/// Hauteur au-delà de laquelle une formule écarte les lignes du paragraphe, en em.
+const HAUTE: f32 = 1.75;
+/// Ligne d'un téléphone, en em : un cadre ou un tableau plus large prend sa propre ligne.
+const LIGNE: f32 = 17.0;
+
+/// Formule au fil du texte. Courte, elle reste d'un seul tenant avec la ponctuation qui la suit ;
+/// haute, elle se compose un peu plus petit ; insécable et large, elle prend sa ligne.
+fn math_en_ligne(tex: &str, c: &Ctx, ponct: &str) -> String {
+    let b = boite(tex, false, c);
+    let seule = b.w > LIGNE && (tex.contains("\\boxed") || tex.contains("\\begin"));
+    if b.w > COURTE && !seule {
+        let mut m = morceaux(tex, COURTE, &|t| boite(t, false, c).w);
+        // Un premier membre très court (`u` dans `u=…`) reste avec le suivant s'ils tiennent en ligne.
+        if m.len() > 1 && boite(&m[0], false, c).w < 3.5 && boite(&m[1], false, c).w < LIGNE - 3.5 {
+            let suite = m.remove(1);
+            let _ = write!(m[0], " {suite}");
+        }
+        if m.len() > 1 || boite(&m[0], false, c).w <= LIGNE {
+            let n = m.len();
+            return m
+                .iter()
+                .enumerate()
+                .map(|(k, t)| {
+                    let x = boite(t, false, c);
+                    let cls = if x.haut() > HAUTE { " haute" } else { "" };
+                    let libre = if x.w > LIGNE { "" } else { "court" };
+                    format!(r#"<span class="{libre}{cls}">{}{}</span>"#, math_html(t, c, if k == 0 { "" } else { "{}" }), if k + 1 == n { ponct } else { "" })
+                })
+                .collect();
+        }
+    }
+    let h = math_html(tex, c, "");
+    if h.is_empty() {
+        return ponct.to_string();
+    }
+    if seule {
+        return format!(r#"<span class="seule"><span style="--w:{:.1}">{h}{ponct}</span></span>"#, b.w + 0.3);
+    }
+    let haute = if b.haut() > HAUTE { " haute" } else { "" };
+    match (b.w <= COURTE, haute) {
+        (true, _) => format!(r#"<span class="court{haute}">{h}{ponct}</span>"#),
+        (false, "") => format!("{h}{ponct}"),
+        _ => format!(r#"<span class="haute">{h}{ponct}</span>"#),
+    }
+}
+
+/// Classe d'un paragraphe : `aere` quand une formule haute demande des lignes plus écartées.
+fn aere(html: &str) -> &'static str {
+    if html.contains(r#"haute">"#) || html.contains(r#"blank-input haut""#) { " aere" } else { "" }
 }
 
 /// Fin d'une formule `$…$` ouverte en `open` (les `\$` ne ferment pas).
@@ -240,6 +394,42 @@ fn mk(s: &str, c: &Ctx) -> String {
     mk_avec(s, c, "")
 }
 
+/// Formule centrée en morceaux insécables : trop longue, elle passe à la ligne devant un signe
+/// de relation (devant un `+` ou un `-` si un membre est encore trop long), jamais au hasard.
+fn formule_coupable(tex: &str, c: &Ctx) -> String {
+    let mut tex = tex.trim();
+    while let Some(t) = tex.strip_prefix("\\displaystyle") {
+        tex = t.trim_start();
+    }
+    let m = morceaux(tex, MEMBRE, &|t| boite(t, true, c).w);
+    if m.len() < 2 {
+        return format!(r#"<span class="seg">{}</span>"#, math_html(tex, c, "\\displaystyle "));
+    }
+    m.iter()
+        .enumerate()
+        .map(|(k, t)| format!(r#"<span class="seg">{}</span>"#, math_html(t, c, if k == 0 { "\\displaystyle " } else { "\\displaystyle {}" })))
+        .collect()
+}
+
+/// Membre d'égalité qui tient sur un téléphone, en em.
+const MEMBRE: f32 = 13.0;
+
+/// Largeurs d'une formule centrée : d'un seul tenant, puis celle de son plus long morceau.
+fn largeurs(text: &str, c: &Ctx) -> (f32, f32) {
+    let (mut tout, mut max) = (0.0f32, 0.0f32);
+    for (i, p) in text.split('$').enumerate() {
+        if i % 2 == 0 {
+            tout += scan_blanks(p).first().map_or_else(|| largeur_texte(p), |b| boite_trou(b.answer.trim(), &choix_du_trou(c, b.id.as_deref().unwrap_or("")), false).w + 0.7);
+            continue;
+        }
+        tout += boite(p, true, c).w;
+        for m in morceaux(p, MEMBRE, &|t| boite(t, true, c).w) {
+            max = max.max(boite(&m, true, c).w + 0.28);
+        }
+    }
+    (tout, max.min(tout))
+}
+
 /// Texte d'une formule centrée : les fractions gardent leur grande taille.
 fn mk_display(s: &str, c: &Ctx) -> String {
     mk_avec(s, c, "\\displaystyle ")
@@ -255,8 +445,15 @@ fn mk_avec(s: &str, c: &Ctx, pre: &str) -> String {
             '$' => {
                 if let Some(end) = math_end(s, i) {
                     flush_text(&mut buf, &mut out);
-                    out.push_str(&math_html(&s[i + 1..end], c, pre));
+                    let tex = &s[i + 1..end];
                     i = end + 1;
+                    if pre.is_empty() {
+                        let ponct = &s[i..i + s[i..].bytes().take_while(|b| matches!(b, b'.' | b',' | b')')).count()];
+                        i += ponct.len();
+                        out.push_str(&math_en_ligne(tex, c, ponct));
+                    } else {
+                        out.push_str(&formule_coupable(tex, c));
+                    }
                     continue;
                 }
                 buf.push('$');
@@ -483,7 +680,20 @@ fn formule_html(v: &Value, c: &Ctx, f: &Figs) -> String {
         };
         let _ = write!(out, "<p class=\"nom-f\">{}\u{202f}:</p>", mk(l, c));
     }
-    let _ = write!(out, r#"<div class="eq{}"><div><span>{}</span></div>"#, if v["encadre"].as_bool() == Some(true) { " encadre" } else { "" }, mk_display(text, c));
+    // `$\boxed{…}$` : le cadre de la fiche, qui sait passer à la ligne, remplace celui de LaTeX.
+    let dedans = formule_seule(text).and_then(sans_cadre).map(|t| format!("${t}$"));
+    let encadre = v["encadre"].as_bool() == Some(true) || dedans.is_some();
+    let text = dedans.as_deref().unwrap_or(text);
+    let (tout, morceau) = largeurs(text, c);
+    let marge = if encadre { 1.9 } else { 0.2 };
+    let _ = write!(
+        out,
+        r#"<div class="eq{}" style="--w:{:.1};--m:{:.1}"><div><span>{}</span></div>"#,
+        if encadre { " encadre" } else { "" },
+        tout + marge,
+        morceau + marge,
+        mk_display(text, c)
+    );
     if let Some(n) = f.formule() {
         let _ = write!(out, r#"<span class="no">({n})</span>"#);
     }
@@ -495,8 +705,116 @@ fn calc_cell(cell: &Value, c: &Ctx) -> String {
     math_html(cell.as_str().unwrap_or(""), c, "\\displaystyle ")
 }
 
+/// Colonnes d'un calcul, en em : préfixe, membre de gauche, relation, membre de droite, note,
+/// et la plus large de ses lignes centrées.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Cols {
+    i: f32,
+    g: f32,
+    r: f32,
+    d: f32,
+    n: f32,
+    u: f32,
+    /// Plus long morceau insécable d'un membre de droite trop long pour un téléphone.
+    s: f32,
+}
+
+/// Colonnes de chaque calcul d'une correction, repérées par l'adresse de l'élément.
+type Colonnes = BTreeMap<usize, Cols>;
+
+impl Cols {
+    fn unir(self, o: Cols) -> Cols {
+        Cols { i: self.i.max(o.i), g: self.g.max(o.g), r: self.r.max(o.r), d: self.d.max(o.d), n: self.n.max(o.n), u: self.u.max(o.u), s: self.s.max(o.s) }
+    }
+    fn total(&self) -> f32 {
+        (self.i + self.g + self.r + self.d).max(self.u)
+    }
+}
+
+/// Un membre de droite plus long qu'une ligne de téléphone peut passer à la ligne à ses signes.
+fn morceaux_calc(t: &str, c: &Ctx) -> Vec<String> {
+    const LONG: f32 = 15.0;
+    let large = |t: &str| boite(t, true, c).w;
+    if large(t) <= LONG { vec![t.to_string()] } else { morceaux(t, MEMBRE, &large) }
+}
+
+fn mesure_calc(v: &Value, c: &Ctx) -> Cols {
+    let mut m = Cols::default();
+    for row in v["rows"].as_array().map(Vec::as_slice).unwrap_or_default() {
+        if let Some(s) = row.as_str() {
+            m.u = m.u.max(boite(s, true, c).w);
+            continue;
+        }
+        let w = |k: usize| row[k].as_str().filter(|t| !t.trim().is_empty()).map(|t| boite(t, true, c).w);
+        m = m.unir(Cols {
+            i: w(0).map_or(0.0, |x| x + 0.8),
+            g: w(1).unwrap_or(0.0),
+            r: w(2).map_or(0.0, |x| x + 0.6),
+            d: w(3).unwrap_or(0.0),
+            n: row[4].as_str().filter(|t| !t.trim().is_empty()).map_or(0.0, |t| largeur_note(t) * 0.88 + 1.1),
+            u: 0.0,
+            s: row[3].as_str().map_or(0.0, |t| morceaux_calc(t, c).iter().map(|m| boite(m, true, c).w + 0.28).fold(0.0, f32::max)),
+        });
+    }
+    Cols { d: m.d + 0.15, ..m }
+}
+
+/// Largeur d'une note : texte balisé dont les macros `\mot{clé}{texte}` ne montrent que le texte.
+fn largeur_note(t: &str) -> f32 {
+    let mut net = t.to_string();
+    while let Some(p) = net.find("\\mot{").or_else(|| net.find("\\terme{")) {
+        let Some((_, a)) = net[p..].find('{').and_then(|o| read_group(&net, p + o)) else { break };
+        let Some((txt, b)) = read_group(&net, a) else { break };
+        net.replace_range(p..b, &txt);
+    }
+    largeur_balisee(&net)
+}
+
+/// Les calculs d'une même question partagent l'axe de leurs signes `=` (ou `\iff`), sauf quand
+/// leurs membres de gauche sont trop différents : les aligner creuserait un vide.
+fn colonnes_de(steps: &[Value], c: &Ctx) -> Colonnes {
+    const ECART: f32 = 4.0;
+    let mut groupes: BTreeMap<(u64, bool), Vec<(usize, Cols)>> = BTreeMap::new();
+    for st in steps {
+        for e in st["body"].as_array().map(Vec::as_slice).unwrap_or_default().iter().filter(|e| e["t"] == "calc") {
+            let fleche = e["rows"].as_array().and_then(|r| r.iter().find_map(|l| l[2].as_str())).is_some_and(|t| t.contains("iff") || t.contains("arrow"));
+            groupes.entry((st["q"].as_u64().unwrap_or(0), fleche)).or_default().push((std::ptr::from_ref(e) as usize, mesure_calc(e, c)));
+        }
+    }
+    let mut out = Colonnes::new();
+    for g in groupes.into_values() {
+        let large = g.iter().map(|(_, m)| m.g).fold(0.0, f32::max);
+        let commun = g.iter().filter(|(_, m)| large - m.g <= ECART).fold(Cols::default(), |a, (_, m)| a.unir(*m));
+        for (k, m) in g {
+            // Un axe commun qui ferait déborder un calcul sur téléphone ne vaut pas la peine.
+            let seul = large - m.g > ECART || (commun.total() > LIGNE && m.total() <= LIGNE);
+            out.insert(k, if seul { m } else { commun });
+        }
+    }
+    out
+}
+
+/// Palier pair, en em, au-dessus de `x` : la feuille de style a une règle par palier.
+fn palier(x: f32) -> u32 {
+    ((x / 2.0).ceil() as u32 * 2).clamp(8, 60)
+}
+
 fn calc_html(v: &Value, c: &Ctx) -> String {
-    let mut out = String::from(r#"<div class="calc eqs">"#);
+    let m = c.colonnes.and_then(|t| t.get(&(std::ptr::from_ref(v) as usize)).copied()).unwrap_or_else(|| mesure_calc(v, c));
+    let t = m.total();
+    // Sans place pour ses deux membres, un calcul passe le membre de droite sous celui de gauche.
+    let pile = (m.i + m.g).max(m.i + 1.2 + m.r + m.s).max(m.u);
+    let mut cls = String::new();
+    if m.n > 0.0 {
+        let _ = write!(cls, " n{}", palier(t + m.n));
+    }
+    if m.g > 0.0 && pile < t * 0.92 {
+        let _ = write!(cls, " p{}", palier(t * 0.86));
+    }
+    let mut out = format!(
+        r#"<div class="calc"><div class="eqs{cls}" style="--i:{:.2};--g:{:.2};--r:{:.2};--d:{:.2};--n:{:.2};--t:{t:.2};--p:{pile:.2}">"#,
+        m.i, m.g, m.r, m.d, m.n
+    );
     for row in v["rows"].as_array().map(Vec::as_slice).unwrap_or_default() {
         if let Some(s) = row.as_str() {
             let _ = write!(out, r#"<div class="l"><span class="u">{}</span></div>"#, math_html(s, c, "\\displaystyle "));
@@ -506,6 +824,13 @@ fn calc_html(v: &Value, c: &Ctx) -> String {
         let get = |k: usize| cells.get(k).unwrap_or(&Value::Null);
         out.push_str(r#"<div class="l">"#);
         for (k, cls) in ["i", "g", "r", "d"].iter().enumerate() {
+            if k == 3
+                && let Some(t) = get(3).as_str()
+                && morceaux_calc(t, c).len() > 1
+            {
+                let _ = write!(out, r#"<span class="d long">{}</span>"#, formule_coupable(t, c));
+                continue;
+            }
             let _ = write!(out, r#"<span class="{cls}">{}</span>"#, calc_cell(get(k), c));
         }
         if let Some(n) = get(4).as_str().filter(|n| !n.trim().is_empty()) {
@@ -513,7 +838,7 @@ fn calc_html(v: &Value, c: &Ctx) -> String {
         }
         out.push_str("</div>");
     }
-    out.push_str("</div>");
+    out.push_str("</div></div>");
     out
 }
 
@@ -565,13 +890,42 @@ fn list_item(v: &Value, c: &Ctx, f: &Figs) -> String {
     }
 }
 
+/// Contenu d'une formule entièrement prise dans `\boxed{…}`.
+fn sans_cadre(tex: &str) -> Option<&str> {
+    let mut t = tex.trim();
+    for p in ["\\displaystyle", "\\large", "\\Large"] {
+        t = t.strip_prefix(p).unwrap_or(t).trim_start();
+    }
+    let ouvre = t.strip_prefix("\\boxed").map(|r| t.len() - r.trim_start().len())?;
+    let (_, fin) = read_group(t, ouvre)?;
+    t[fin..].trim().trim_end_matches('.').is_empty().then(|| &t[ouvre + 1..fin - 1])
+}
+
+/// Un résultat réduit à une formule se compose en grand et ne se coupe qu'à ses relations.
+fn formule_seule(p: &str) -> Option<&str> {
+    let t = p.trim().strip_prefix('$')?;
+    (math_end(p.trim(), 0) == Some(p.trim().len() - 1)).then(|| t.strip_suffix('$')).flatten()
+}
+fn mk_resultat(p: &str, c: &Ctx) -> String {
+    formule_seule(p).map_or_else(|| mk(p, c), |t| formule_coupable(t, c))
+}
+fn largeur_resultat(p: &str, c: &Ctx) -> f32 {
+    formule_seule(p).map_or(0.0, |_| largeurs(p.trim(), c).1)
+}
+
+fn paragraphe(s: &str, c: &Ctx) -> String {
+    let h = mk(s, c);
+    let cls = aere(&h);
+    if cls.is_empty() { format!("<p>{h}</p>") } else { format!(r#"<p class="{}">{h}</p>"#, cls.trim()) }
+}
+
 fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
     if let Some(s) = v.as_str() {
-        return format!("<p>{}</p>", mk(s, c));
+        return paragraphe(s, c);
     }
     let items = || v["items"].as_array().map(Vec::as_slice).unwrap_or_default();
     match v["t"].as_str().unwrap_or("p") {
-        "p" => format!("<p>{}</p>", mk(text_of(v, "text"), c)),
+        "p" => paragraphe(text_of(v, "text"), c),
         "eq" => formule_html(v, c, f),
         "ul" | "ol" => {
             let tag = if v["t"] == "ol" { "ol" } else { "ul" };
@@ -615,21 +969,23 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
         "resultat" => {
             let parts = v["parts"].as_array().map(Vec::as_slice).unwrap_or_default();
             let mots = v["mots"].as_array().map(Vec::as_slice).unwrap_or_default();
-            let mut out = String::from(r#"<p class="resultat">"#);
+            let max = parts.iter().filter_map(Value::as_str).map(|p| if p.contains("\\mot") { 0.0 } else { largeur_resultat(p, c) }).fold(0.0, f32::max);
+            let mut out = format!(r#"<p class="resultat" style="--w:{:.1}">"#, max + 1.6);
             for (k, p) in parts.iter().enumerate() {
                 if k > 0
                     && let Some(m) = mots.get(k - 1).and_then(Value::as_str)
                 {
                     let _ = write!(out, r#"<span class="mot">{}</span>"#, mk(m, c));
                 }
-                let _ = write!(out, r#"<span class="part">{}</span>"#, mk(p.as_str().unwrap_or(""), c));
+                let _ = write!(out, r#"<span class="part">{}</span>"#, mk_resultat(p.as_str().unwrap_or(""), c));
             }
             out.push_str("</p>");
             out
         }
         "reflexe" => {
             let title = v["title"].as_str().filter(|t| !t.trim().is_empty()).unwrap_or("À retenir");
-            format!(r#"<p class="reflexe"><b>{}</b>{}</p>"#, mk(title, c), mk(text_of(v, "text"), c))
+            let h = mk(text_of(v, "text"), c);
+            format!(r#"<p class="reflexe{}"><b>{}</b>{h}</p>"#, aere(&h), mk(title, c))
         }
         other => format!(r#"<p class="xp-inconnu">Élément « {} » inconnu.</p>"#, esc(other)),
     }
@@ -723,7 +1079,8 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
         out.push_str("</section>");
         return out;
     }
-    let sol = c.solution();
+    let colonnes = colonnes_de(steps, &c.solution(None));
+    let sol = c.solution(Some(&colonnes));
     let sansq = steps.iter().all(|s| s["q"].as_u64().unwrap_or(0) == 0);
     let _ = write!(
         out,
@@ -914,7 +1271,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         for (bi, blk) in s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
             g += 1;
             let sync = |h: String| if page.preview { with_sync(h, &format!("b-{i}-{bi}")) } else { h };
-            let c = Ctx { trous: blk["trous"].as_object(), bid_prefix: Some(format!("b:{sh}:{g}:")) };
+            let c = Ctx { trous: blk["trous"].as_object(), bid_prefix: Some(format!("b:{sh}:{}:", express::rang(blk, g))), colonnes: None };
             let ty = blk["type"].as_str().unwrap_or("");
             if ty == "application" && !in_apps {
                 body.push_str(r#"<div class="exercices">"#);
@@ -991,7 +1348,7 @@ mod tests {
     fn markup_splits_math_around_blanks_and_keeps_macros() {
         let c = Ctx::plain();
         let h = mk(r"Soit $z=\blank[k]{x+iy}$, \mot{ecrire}{écrire} ~ \textbf{gras} : \blank[t]{unique}", &c);
-        assert!(h.contains(r#"data-tex="z=""#), "{h}");
+        assert!(h.contains(r#"data-tex="z={}""#), "{h}");
         assert!(h.contains(r#"data-id="k" data-ans="x+iy" data-tex="1""#), "{h}");
         assert!(h.contains(r#"data-id="t" data-ans="unique""#) && !h.contains(r#"data-ans="unique" data-tex"#), "{h}");
         assert!(h.contains(r#"class="mot-ar" role="button" tabindex="0" data-m="ecrire">écrire</span>"#), "{h}");
@@ -1033,11 +1390,10 @@ mod tests {
             { "id": "b", "title": "B", "depart": "Texte masqué.", "objectif": "But masqué.", "blocks": [] }
         ] });
         let html = render_express_view(&doc, &page());
-        assert!(html.contains("<p class=\"nom-f\">Module\u{202f}:</p><div class=\"eq encadre\">"), "{html}");
+        assert!(html.contains("<p class=\"nom-f\">Module\u{202f}:</p><div class=\"eq encadre\" style=\"--w:"), "{html}");
         assert!(html.contains(r#"<span class="no">(1)</span>"#) && html.contains(r#"<span class="no">(2)</span>"#));
         assert!(!html.contains("(3)"), "une formule de solution n'est pas numérotée");
         assert!(html.contains("Ouverture seule.") && !html.contains("Texte masqué.") && !html.contains("But masqué."));
-        assert_eq!(longueur_visible(r"\frac{x-iy}{2}"), 6);
     }
 
     #[test]
