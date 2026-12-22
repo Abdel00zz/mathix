@@ -3,7 +3,7 @@
 // (démarrage et pages intermédiaires). Chaque scène est une abstraction
 // mathématique sans symbole ni texte : on dessine des objets, pas des formules.
 //   ridges   · lignes de crête de courbes de Gauss (l'une rouge, comme l'icône)
-//   rings    · arcs concentriques qui se lèvent sous le logo
+//   rings    · rosace de cercles concentriques qui respirent autour du logo
 //   orbits   · harmonographe : courbes de Lissajous amorties qui se déphasent
 //   flow     · champ de vecteurs : des particules tracent ses lignes de courant
 //   surface  · nappe ondulante en maillage filaire, vue en perspective
@@ -23,84 +23,76 @@ function rng(seed) {
   };
 }
 
-/** Même couleur, opacité nulle : un dégradé vers « transparent » passerait par le gris. */
-const clear = (rgb) => (/^rgb\(/.test(rgb) ? rgb.replace('rgb(', 'rgba(').replace(')', ', 0)') : 'transparent');
-
-/** @typedef {{ W: number, H: number, top: number, cx: number, col: { bg: string, ink: string, red: string, tint: string }, narrow: boolean }} Frame */
+/** @typedef {{ W: number, H: number, cx: number, cy: number, col: { bg: string, ink: string, red: string }, narrow: boolean }} Frame */
 
 const SCENES = {
-  // Relief de Gauss : les crêtes montent du bas de la scène et s'arrêtent sous le logo
-  // (S.top), jamais derrière lui. Chaque plan couvre le précédent d'une brume qui part
-  // de sa crête : la profondeur vient des couches, pas d'un flou.
   ridges(g, S) {
     return (t) => {
-      const { W, H, col, top, cx } = S;
+      const { W, H, cx, col } = S;
       g.clearRect(0, 0, W, H);
-      const span = H - top;
-      const N = Math.max(5, Math.min(15, Math.round(span / 34)));
-      const freq = 0.045 * Math.min(1, 540 / W);
-      const RED = Math.round((N - 1) * 0.62);
-      // Le massif se tient sous le logo ; au-delà, ses lignes filent jusqu'au bord.
-      const reach = Math.min(W, 2.1 * Math.min(cx, W - cx));
       g.lineJoin = 'round';
+      const N = S.narrow ? 13 : 17;
+      const RED = N - 5;
+      const step = 3;
+      // Le massif garde ses proportions sous le logo ; ses lignes filent jusqu'aux bords.
+      const L = Math.min(W, 2.1 * Math.min(cx, W - cx));
       for (let r = 0; r < N; r++) {
         const u = r / (N - 1);
-        const base = top + span * (0.3 + 0.66 * u);
-        // 1,06 : marge de l'ondulation du sommet ; 5 px : houle de la ligne de base.
-        const amp = Math.min(span * (0.24 + 0.2 * u), (base - top - 5) / 1.06);
-        const mu = cx + reach * (0.2 * Math.sin(r * 0.62 + 0.4) + 0.05 * Math.sin(t * 0.32 + r * 0.45));
-        const sg = reach * (0.115 + 0.03 * Math.sin(t * 0.2 + r * 0.7));
+        const yb = H * (0.3 + 0.7 * u);
+        const amp = H * (0.1 + 0.17 * u);
+        const mu = cx + Math.sin(t * 0.35 + r * 0.45) * L * 0.09;
+        const sg = L * (0.12 + 0.04 * Math.sin(t * 0.22 + r * 0.7));
         const red = r === RED;
         const line = new Path2D();
-        for (let x = -4; x <= W + 4; x += 2) {
-          const y = base - amp * Math.exp(-((x - mu) ** 2) / (2 * sg * sg)) * (1 + 0.05 * Math.sin(x * freq + t * 0.7 + r)) + Math.sin(x * 0.011 + r * 2 + t * 0.35) * 3;
-          x === -4 ? line.moveTo(x, y) : line.lineTo(x, y);
+        for (let x = -10; x <= W + 10; x += step) {
+          const y = yb - amp * Math.exp(-((x - mu) ** 2) / (2 * sg * sg)) * (1 + 0.12 * Math.sin(x * 0.045 + t * 0.9 + r)) + Math.sin(x * 0.013 + r * 2 + t * 0.4) * 3;
+          x === -10 ? line.moveTo(x, y) : line.lineTo(x, y);
         }
         const area = new Path2D(line);
-        area.lineTo(W + 4, H + 4);
-        area.lineTo(-4, H + 4);
+        area.lineTo(W + 10, H + 10);
+        area.lineTo(-10, H + 10);
         g.fillStyle = col.bg;
         g.fill(area);
-        const mist = g.createLinearGradient(0, base - amp, 0, base + span * 0.12);
-        mist.addColorStop(0, red ? col.red : col.tint);
-        mist.addColorStop(1, clear(red ? col.red : col.tint));
-        g.globalAlpha = red ? 0.13 : 0.05 + 0.1 * u;
-        g.fillStyle = mist;
-        g.fill(area);
-        g.globalAlpha = red ? 1 : 0.2 + 0.42 * u;
+        g.globalAlpha = red ? 1 : 0.16 + 0.46 * u;
         g.strokeStyle = red ? col.red : col.ink;
-        g.lineWidth = red ? 2 : 1;
+        g.lineWidth = red ? 2.2 : 1;
+        // Halo de la courbe rouge : trois traits larges et pâles, sans flou à calculer.
+        if (red) {
+          for (const [w, o] of [[14, 0.05], [9, 0.08], [5, 0.14]]) {
+            g.globalAlpha = o;
+            g.lineWidth = w;
+            g.stroke(line);
+          }
+          g.globalAlpha = 1;
+          g.lineWidth = 2.2;
+        }
         g.stroke(line);
         g.globalAlpha = 1;
       }
     };
   },
 
-  // Rosace d'inscription : arcs concentriques qui se lèvent du bas, eux aussi sous le logo.
   rings(g, S) {
     return (t) => {
-      const { W, H, col, top, cx } = S;
+      const { W, H, cx, cy, col } = S;
       g.clearRect(0, 0, W, H);
-      const cy = H * 1.04;
-      const maxR = cy - top;
-      const gap = Math.max(16, maxR / 13);
+      const maxR = Math.hypot(W, H) * 0.6;
+      const gap = Math.max(24, Math.min(W, H) / 10);
       const n = Math.ceil(maxR / gap) + 1;
-      const ph = (t * 0.03) % 1;
-      const turn = Math.floor(t * 0.03);
+      const ph = (t * 0.02) % 1;
+      g.strokeStyle = col.ink;
       for (let k = 0; k < n; k++) {
         const r = (k + ph) * gap;
-        const fade = Math.min(1, r / (gap * 2)) * Math.min(1, (1 - r / maxR) * 3.2);
+        const fade = Math.min(1, r / (gap * 3)) * (1 - r / maxR);
         if (fade <= 0) continue;
-        const id = (((k - turn) % 7) + 7) % 7;
-        const red = id === 3;
-        g.globalAlpha = fade * (red ? 0.95 : 0.46);
-        g.strokeStyle = red ? col.red : col.ink;
-        g.lineWidth = red ? 2 : 1;
+        const major = k % 6 === 0;
+        g.globalAlpha = Math.min(1, fade * (major ? 0.7 : 0.36));
+        g.lineWidth = major ? 1.5 : 0.9;
         g.beginPath();
-        for (let q = 0; q <= 180; q++) {
-          const th = Math.PI * (1 + q / 180);
-          const rr = r * (1 + 0.012 * Math.sin(6 * th + t * 0.3 + (k - turn) * 0.4));
-          const px = cx + Math.cos(th) * rr * Math.max(1, (Math.min(cx, W - cx) * 1.72) / H), py = cy + Math.sin(th) * rr;
+        for (let q = 0; q <= 128; q++) {
+          const th = (q / 128) * TAU;
+          const rr = r * (1 + 0.014 * Math.sin(6 * th + t * 0.3 + k * 0.4) + 0.009 * Math.sin(3 * th - t * 0.22));
+          const px = cx + Math.cos(th) * rr, py = cy + Math.sin(th) * rr;
           q ? g.lineTo(px, py) : g.moveTo(px, py);
         }
         g.stroke();
@@ -268,7 +260,7 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ctxs = canvases.map((c) => c.getContext('2d'));
   if (ctxs.some((c) => !c)) return () => {};
-  const S = { W: 0, H: 0, D: 1, top: 0, cx: 0, col: {}, narrow: false };
+  const S = { W: 0, H: 0, D: 1, cx: 0, cy: 0, col: {}, narrow: false };
   const brand = stage.querySelector('.login-brand, .mx-loader-brand');
   const red = stage.querySelector('.mx-glyph-alpha');
   let layers = [];
@@ -276,8 +268,6 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
     const st = getComputedStyle(stage);
     S.col.bg = st.backgroundColor || '#eef1f8';
     S.col.ink = st.color || '#151c2b';
-    // Teinte des brumes : portée par le canevas, donc déjà résolue pour le thème courant.
-    S.col.tint = getComputedStyle(canvases[0]).color || S.col.ink;
     S.col.red = (red && getComputedStyle(red).backgroundColor) || '#d32f2f';
   };
   const size = () => {
@@ -285,11 +275,12 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
     S.H = stage.clientHeight;
     // Densité réelle, plafonnée à 9 millions de pixels par canevas (très grands écrans).
     S.D = Math.max(1, Math.min(3, devicePixelRatio || 1, Math.sqrt(9e6 / Math.max(1, S.W * S.H))));
-    // Bas du logo : les courbes commencent en dessous.
+    // Le relief et la rosace sont centrés sur le logo, gravé dans la scène.
     const box = stage.getBoundingClientRect(), mark = brand?.getBoundingClientRect();
-    const low = mark ? mark.bottom - box.top : S.H * 0.4;
     S.cx = mark ? mark.left + mark.width / 2 - box.left : S.W / 2;
-    S.top = Math.min(S.H * 0.82, low + Math.max(12, S.H * 0.035));
+    S.cy = mark ? mark.top + mark.height / 2 - box.top : S.H * 0.48;
+    stage.style.setProperty('--veil-x', `${Math.round(S.cx)}px`);
+    stage.style.setProperty('--veil-y', `${Math.round(S.cy)}px`);
     S.narrow = S.W < 700;
     canvases.forEach((c, i) => {
       c.width = Math.max(1, Math.round(S.W * S.D));
@@ -311,7 +302,7 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
     }
   });
   ro.observe(stage);
-  // Polices chargées : le bas du logo a pu bouger.
+  // Polices chargées : le logo a pu bouger.
   document.fonts?.ready.then(() => { if (stage.isConnected) { size(); if (reduce) still(); } });
   const mq = matchMedia('(prefers-color-scheme: dark)');
   const onScheme = () => requestAnimationFrame(() => { size(); if (reduce) still(); });

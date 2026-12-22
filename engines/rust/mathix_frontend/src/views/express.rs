@@ -1,10 +1,11 @@
 //! Rendu élève des fiches « Révision express » (`"format": "express"`).
 //!
-//! Une section à la fois, des trous à toucher ou à choisir, une correction par étapes
-//! pour chaque application, des figures TikZ ou des images. Le HTML produit ici est
-//! statique ; `assets/js/express/runtime.js` lui donne vie (trous, corrections, bulles,
+//! La leçon se lit comme une page de livre, d'un seul tenant : formules et figures
+//! numérotées à la suite, trous à toucher ou à choisir, une solution par étapes repliée
+//! sous chaque application, sommaire sur le côté. Le HTML produit ici est statique ; `assets/js/express/runtime.js` lui donne vie (trous, corrections, bulles,
 //! figures). Format : `doc/guides/FORMAT_EXPRESS.md`.
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
@@ -16,7 +17,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-const TIKZ_V: &str = "2.0.2";
+pub(crate) const TIKZ_V: &str = "2.1.0";
 
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
@@ -49,9 +50,9 @@ fn ic(d: &str, cls: &str) -> String {
     format!(r#"<svg class="ic {cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>"#)
 }
 const P_PREV: &str = "M20 12H4M10.5 5.5L4 12l6.5 6.5";
-const P_NEXT: &str = "M4 12h16M13.5 5.5L20 12l-6.5 6.5";
 const P_CLOSE: &str = "M6 6l12 12M18 6L6 18";
 const P_RESET: &str = "M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.2h3.2";
+const P_LIST: &str = "M4 6.5h16M4 12h16M4 17.5h16";
 const P_DOTS: &str = "M5.5 12h.01M12 12h.01M18.5 12h.01";
 const P_SHARE: &str = "M12 14.5V3.5M8 7.5l4-4 4 4M6.5 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-.5";
 const P_PRINT: &str = "M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6H7z";
@@ -66,7 +67,6 @@ fn options_html() -> String {
         ic(P_RESET, "")
     )
 }
-const STYLO: &str = r#"<svg class="stylo" viewBox="0 0 76 44" aria-hidden="true"><path class="parafe" d="M3 33c7-9 13-11 14-6s-7 10-3 11 10-11 15-10-1 9 4 9 6-3 11-3"/><g class="plume"><path d="M45 35.5l2.6-8.3L67 6.5a3.1 3.1 0 0 1 4.5-.1l.3.3a3.1 3.1 0 0 1 0 4.4L52.6 32z"/><path d="M47.6 27.2l5 4.8M63.4 10.3l4.9 4.8"/><path class="mine" d="M45 35.5l1.1-3.5 2.3 2.2z"/></g></svg>"#;
 const CASE: &str = r#"<span class="case"><svg viewBox="0 0 16 16" aria-hidden="true"><polyline points="3.5 8.5 6.8 11.8 13 4.8"/></svg></span>"#;
 
 fn ar_badge(s: &str, tag: &str, c: &Ctx) -> String {
@@ -161,10 +161,32 @@ fn blank_nested(tex: &str, at: usize) -> bool {
 /// Formule en ligne, coupée autour de ses trous : chaque morceau est un emplacement KaTeX.
 /// Quand un trou est pris dans un groupe, la formule reste entière : le runtime la rend
 /// lui-même, trous compris (`.xp-mf`), et les boutons des trous restent dans le DOM.
+/// Longueur approchée d'une formule à l'écran : une commande compte pour un signe.
+fn longueur_visible(tex: &str) -> usize {
+    let mut n = 0;
+    let mut it = tex.chars().peekable();
+    while let Some(ch) = it.next() {
+        match ch {
+            '\\' => {
+                while it.next_if(char::is_ascii_alphabetic).is_some() {}
+                n += 1;
+            }
+            '{' | '}' | '^' | '_' | ' ' => {}
+            _ => n += 1,
+        }
+    }
+    n
+}
+
 fn math_html(tex: &str, c: &Ctx, pre: &str) -> String {
     let blanks = scan_blanks(tex);
     if blanks.is_empty() {
-        return if tex.trim().is_empty() { String::new() } else { tex_slot(&format!("{pre}{tex}"), false) };
+        if tex.trim().is_empty() {
+            return String::new();
+        }
+        let slot = tex_slot(&format!("{pre}{tex}"), false);
+        // Une formule courte au fil du texte ne se coupe pas en fin de ligne.
+        return if pre.is_empty() && longueur_visible(tex) <= 20 { format!(r#"<span class="court">{slot}</span>"#) } else { slot };
     }
     if blanks.iter().any(|b| blank_nested(tex, b.start)) {
         let mut out = format!(r#"<span class="xp-mf" data-tex="{}"><span class="xp-mk"></span>"#, esc_attr(&prepare_tex(&format!("{pre}{tex}"))));
@@ -215,6 +237,15 @@ fn flush_text(buf: &mut String, out: &mut String) {
 /// Texte balisé → HTML : `$…$`, `\blank[id]{…}`, `\mot{k}{…}`, `\terme{k}{…}`,
 /// `\textbf`, `\emph`, `~`. Tout le reste est du texte échappé.
 fn mk(s: &str, c: &Ctx) -> String {
+    mk_avec(s, c, "")
+}
+
+/// Texte d'une formule centrée : les fractions gardent leur grande taille.
+fn mk_display(s: &str, c: &Ctx) -> String {
+    mk_avec(s, c, "\\displaystyle ")
+}
+
+fn mk_avec(s: &str, c: &Ctx, pre: &str) -> String {
     let mut out = String::with_capacity(s.len() + 32);
     let mut buf = String::new();
     let mut i = 0;
@@ -224,7 +255,7 @@ fn mk(s: &str, c: &Ctx) -> String {
             '$' => {
                 if let Some(end) = math_end(s, i) {
                     flush_text(&mut buf, &mut out);
-                    out.push_str(&math_html(&s[i + 1..end], c, ""));
+                    out.push_str(&math_html(&s[i + 1..end], c, pre));
                     i = end + 1;
                     continue;
                 }
@@ -304,11 +335,34 @@ fn text_of<'a>(v: &'a Value, key: &str) -> &'a str {
 
 /* ── Figures ────────────────────────────────────────────────────────────── */
 
+/// Ce que partagent les éléments d'une fiche : la page, et les compteurs de la leçon
+/// (formules et figures numérotées à la suite, d'une section à l'autre).
 struct Figs<'a> {
     page: &'a ExpressPage<'a>,
+    formules: Cell<usize>,
+    figures: Cell<usize>,
+    /// Vrai dans le cours, faux dans une application : seules les formules du cours sont numérotées.
+    cours: Cell<bool>,
 }
 
-impl Figs<'_> {
+impl<'a> Figs<'a> {
+    fn new(page: &'a ExpressPage<'a>) -> Self {
+        Figs { page, formules: Cell::new(0), figures: Cell::new(0), cours: Cell::new(true) }
+    }
+    fn formule(&self) -> Option<usize> {
+        self.cours.get().then(|| {
+            self.formules.set(self.formules.get() + 1);
+            self.formules.get()
+        })
+    }
+    /// Légende numérotée : « Figure 3 : … ».
+    fn legende(&self, tag: &str, texte: &str) -> String {
+        if texte.trim().is_empty() {
+            return String::new();
+        }
+        self.figures.set(self.figures.get() + 1);
+        format!(r#"<{tag} class="legende"><b>Figure {}&#8239;:</b> <em>{}</em></{tag}>"#, self.figures.get(), mk(texte, &Ctx::plain()))
+    }
     fn chapter_dir(&self) -> String {
         format!("data/{}/{}", self.page.class_id, self.page.chapter_id)
     }
@@ -346,8 +400,7 @@ fn fig_box(it: &Value, f: &Figs, extra_cls: &str) -> String {
         v => v.as_str().and_then(aspect_css).unwrap_or_default(),
     };
     let framed = it["frame"].as_bool();
-    let cap = text_of(it, "legend");
-    let legend = if cap.is_empty() { String::new() } else { format!(r#"<p class="legende">{}</p>"#, mk(cap, &Ctx::plain())) };
+    let legend = f.legende("p", text_of(it, "legend"));
     let style_attr = |s: &str| if s.is_empty() { String::new() } else { format!(r#" style="{s}""#) };
     if kind == "tikz" {
         if framed == Some(false) {
@@ -409,16 +462,34 @@ fn figure_html(v: &Value, f: &Figs) -> String {
         _ => {}
     }
     let boxes: String = items.iter().map(|it| fig_box(it, f, "")).collect();
-    let cap = text_of(v, "caption");
-    let caption = if cap.is_empty() {
-        String::new()
-    } else {
-        format!(r#"<figcaption class="legende">{}</figcaption>"#, mk(cap, &Ctx::plain()))
-    };
+    let caption = f.legende("figcaption", text_of(v, "caption"));
     format!(r#"<figure class="{cls}"><div class="rang">{boxes}</div>{caption}</figure>"#)
 }
 
 /* ── Éléments ───────────────────────────────────────────────────────────── */
+
+/// Formule centrée, son nom au-dessus et son numéro à droite, comme dans un livre.
+/// `"encadre": true` entoure les formules essentielles de la leçon.
+fn formule_html(v: &Value, c: &Ctx, f: &Figs) -> String {
+    let (label, text) = (text_of(v, "label"), text_of(v, "text"));
+    let mut out = String::from(r#"<div class="formule">"#);
+    let l = label.trim().trim_end_matches(':').trim_end();
+    if !l.is_empty() {
+        // Le nom ouvre une ligne : majuscule, sauf s'il commence par une formule ou une macro.
+        let mut lettres = l.chars();
+        let l = &match lettres.next() {
+            Some(a) if a.is_lowercase() => a.to_uppercase().chain(lettres).collect::<String>(),
+            _ => l.to_string(),
+        };
+        let _ = write!(out, "<p class=\"nom-f\">{}\u{202f}:</p>", mk(l, c));
+    }
+    let _ = write!(out, r#"<div class="eq{}"><div><span>{}</span></div>"#, if v["encadre"].as_bool() == Some(true) { " encadre" } else { "" }, mk_display(text, c));
+    if let Some(n) = f.formule() {
+        let _ = write!(out, r#"<span class="no">({n})</span>"#);
+    }
+    out.push_str("</div></div>");
+    out
+}
 
 fn calc_cell(cell: &Value, c: &Ctx) -> String {
     math_html(cell.as_str().unwrap_or(""), c, "\\displaystyle ")
@@ -501,7 +572,7 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
     let items = || v["items"].as_array().map(Vec::as_slice).unwrap_or_default();
     match v["t"].as_str().unwrap_or("p") {
         "p" => format!("<p>{}</p>", mk(text_of(v, "text"), c)),
-        "eq" => format!(r#"<p class="eq">{}</p>"#, mk(text_of(v, "text"), c)),
+        "eq" => formule_html(v, c, f),
         "ul" | "ol" => {
             let tag = if v["t"] == "ol" { "ol" } else { "ul" };
             let lis: String = items().iter().map(|x| list_item(x, c, f)).collect();
@@ -517,14 +588,7 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
             out.push_str("</div>");
             out
         }
-        "lignes" => {
-            let mut out = String::from(r#"<div class="lignes">"#);
-            for x in items() {
-                let _ = write!(out, "<div><small>{}</small><span>{}</span></div>", mk(text_of(x, "label"), c), mk(text_of(x, "text"), c));
-            }
-            out.push_str("</div>");
-            out
-        }
+        "lignes" => items().iter().map(|x| formule_html(x, c, f)).collect(),
         "table" => table_html(v, c),
         "triangle" => {
             // triangle de nombres (Pascal) : une ligne par rangée, cellules centrées
@@ -543,7 +607,7 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
             let src = text_of(v, "src");
             match try_render_tkztab(src) {
                 Some(h) => format!(r#"<div class="xp-tkz">{h}</div>"#),
-                None => format!(r#"<p class="eq">{}</p>"#, tex_slot(src, true)),
+                None => format!(r#"<div class="eq"><div>{}</div></div>"#, tex_slot(src, true)),
             }
         }
         "figure" => figure_html(v, f),
@@ -611,12 +675,12 @@ fn idee_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
     let title = text_of(blk, "title");
     let title_ar = text_of(blk, "titleAr");
     if title.trim().is_empty() && title_ar.trim().is_empty() {
-        return format!(r#"<section class="idee idee--intro rv">{}</section>"#, elements(&blk["body"], c, f));
+        return format!(r#"<section class="idee idee--intro">{}</section>"#, elements(&blk["body"], c, f));
     }
     let (is_q, h3_body) = qst_h3_inner(title, c);
     let cls = if is_q { "titre est-qst" } else { "titre" };
     format!(
-        r#"<section class="idee rv"><header class="{cls}"><h3>{h3_body}</h3>{}</header>{}</section>"#,
+        r#"<section class="idee"><header class="{cls}"><h3>{h3_body}</h3>{}</header>{}</section>"#,
         ar_badge(title_ar, "p", c),
         elements(&blk["body"], c, f)
     )
@@ -629,12 +693,13 @@ fn cadre_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
     } else {
         format!(r#"<header class="titre"><h3>{}</h3>{}</header>"#, mk(title, c), ar_badge(text_of(blk, "titleAr"), "p", c))
     };
-    format!(r#"<section class="cadre rv">{head}{}</section>"#, elements(&blk["body"], c, f))
+    format!(r#"<section class="cadre">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
 fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
-    let title = blk["title"].as_str().filter(|t| !t.trim().is_empty()).map(|t| mk(t, c)).unwrap_or_else(|| format!("Application {num}"));
-    let mut out = format!(r#"<section class="app rv" data-app="{num}"><h4>{title}</h4><div class="enonce"><div>"#);
+    let title = blk["title"].as_str().filter(|t| !t.trim().is_empty()).map(|t| mk(t.trim().trim_end_matches(':').trim_end(), c)).unwrap_or_else(|| format!("Application {num}"));
+    f.cours.set(false);
+    let mut out = format!(r#"<section class="app" data-app="{num}"><h4>{title}&#8239;:</h4> <div class="enonce"><div>"#);
     out.push_str(&elements(&blk["enonce"], c, f));
     let but = text_of(blk, "but");
     if !but.is_empty() {
@@ -645,7 +710,7 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
         let label = text_of(&blk["prelim"], "label");
         out.push_str(r#"<div class="prelim">"#);
         if !label.is_empty() {
-            let _ = write!(out, "<b>{}\u{a0}:</b>", mk(label, c));
+            let _ = write!(out, "<b>{}\u{202f}:</b>", mk(label, c));
         }
         for it in items {
             let _ = write!(out, "<span>{}</span>", mk(it.as_str().unwrap_or(""), c));
@@ -654,6 +719,7 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
     }
     let steps = blk["etapes"].as_array().map(Vec::as_slice).unwrap_or_default();
     if steps.is_empty() {
+        f.cours.set(true);
         out.push_str("</section>");
         return out;
     }
@@ -661,8 +727,7 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
     let sansq = steps.iter().all(|s| s["q"].as_u64().unwrap_or(0) == 0);
     let _ = write!(
         out,
-        r#"<button type="button" class="crayon" aria-expanded="false" aria-controls="xp-cor-{num}" aria-label="Correction pas à pas" title="Correction pas à pas">{STYLO}{}</button><div class="solution{}" id="xp-cor-{num}" hidden><p class="sol-t"><span class="etiq">Correction</span><span class="ar badge" lang="ar" dir="rtl">الحل خطوة بخطوة</span></p><ol class="etapes">"#,
-        ic(P_CLOSE, "ferme"),
+        r#"<button type="button" class="crayon" aria-expanded="false" aria-controls="xp-cor-{num}" aria-label="Voir la solution" title="Voir la solution"><span class="tri" aria-hidden="true"></span><em>Solution</em><span class="ar" lang="ar" dir="rtl">الحل</span></button><div class="solution{}" id="xp-cor-{num}" hidden><ol class="etapes">"#,
         if sansq { " sansq" } else { "" }
     );
     let mut prev_q: Option<u64> = None;
@@ -671,44 +736,20 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
         let first_of_q = prev_q != Some(q);
         let neuf = first_of_q && k > 0 && !sansq;
         let label = if first_of_q && q > 0 { format!("<b>{q}.</b>") } else { String::new() };
-        let _ = write!(out, r#"<li class="etape{}" data-q="{q}" hidden><span class="q">{label}</span><div>"#, if neuf { " neuf" } else { "" });
+        let _ = write!(out, r#"<li class="etape{}" data-q="{q}"><span class="q">{label}</span><div>"#, if neuf { " neuf" } else { "" });
         out.push_str(&elements(&st["body"], &sol, f));
         if k + 1 == steps.len() {
-            out.push_str(r#"<p class="score" hidden><button type="button" class="refaire">Refaire cette correction</button></p>"#);
+            out.push_str(r#"<span class="cqfd" aria-hidden="true">□</span><p class="score" hidden><button type="button" class="refaire">Refaire les trous</button></p>"#);
         }
         out.push_str("</div></li>");
         prev_q = Some(q);
     }
-    let bars: String = "<span></span>".repeat(steps.len());
-    let _ = write!(
-        out,
-        r#"</ol><div class="pas"><button type="button" class="pt prec" aria-label="Étape précédente" title="Étape précédente" disabled>{}</button><div class="pos"><div class="step-bars" aria-hidden="true">{bars}</div><span class="compte" aria-live="polite">1 / {}</span></div><button type="button" class="pt suiv" aria-label="Étape suivante" title="Étape suivante">{}</button></div></div></section>"#,
-        ic(P_PREV, ""),
-        steps.len(),
-        ic(P_NEXT, "")
-    );
+    out.push_str("</ol></div></section>");
+    f.cours.set(true);
     out
 }
 
 /* ── Page ───────────────────────────────────────────────────────────────── */
-
-const NOMBRES: [&str; 21] = [
-    "Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze", "Treize",
-    "Quatorze", "Quinze", "Seize", "Dix-sept", "Dix-huit", "Dix-neuf", "Vingt",
-];
-
-fn sections_word(n: usize) -> String {
-    match n {
-        1 => "Une section".into(),
-        n if n < NOMBRES.len() => format!("{} sections", NOMBRES[n]),
-        n => format!("{n} sections"),
-    }
-}
-
-/// Hachures de la lettre d'ouverture : un angle différent par section.
-fn letter_angle(i: usize) -> i64 {
-    -60 + (i as i64 * 33) % 132
-}
 
 fn plan_html(sections: &[Value]) -> String {
     let mut out = String::from(r#"<ol class="plan">"#);
@@ -716,8 +757,7 @@ fn plan_html(sections: &[Value]) -> String {
         let k = sec_key(s, i);
         let _ = write!(
             out,
-            r#"<li><button type="button" data-xp-go="{k}"><b>{}<i>.</i></b><span>{}</span><small data-prog="{k}"></small></button></li>"#,
-            section_letter(i),
+            r#"<li><button type="button" data-xp-go="{k}"><span>{}</span><small data-prog="{k}"></small></button></li>"#,
             mk(text_of(s, "court"), &Ctx::plain())
         );
     }
@@ -764,7 +804,7 @@ fn data_json(doc: &Value, page: &ExpressPage, sh: &str) -> String {
     data.to_string().replace("</", "<\\/")
 }
 
-fn accueil_html(doc: &Value, sections: &[Value], f: &Figs) -> String {
+fn accueil_html(doc: &Value, f: &Figs) -> String {
     let c = Ctx::plain();
     let h = &doc["header"];
     let a = &doc["accueil"];
@@ -777,9 +817,6 @@ fn accueil_html(doc: &Value, sections: &[Value], f: &Figs) -> String {
         mk(sub, &c),
         ar_badge(&ar_line.join(" · "), "p", &c)
     );
-    if a["figure"].is_object() {
-        out.push_str(&fig_box(&a["figure"], f, " heros"));
-    }
     // Introduction et portrait du savant côte à côte : le portrait accompagne
     // le texte qui le présente, la citation s'ouvre sous l'ensemble.
     let intro: Vec<&str> = a["intro"].as_array().map(|v| v.iter().filter_map(Value::as_str).filter(|t| !t.trim().is_empty()).collect()).unwrap_or_default();
@@ -822,24 +859,21 @@ fn accueil_html(doc: &Value, sections: &[Value], f: &Figs) -> String {
             let _ = write!(out, r#"<blockquote id="xp-quote" hidden>{}</blockquote>"#, mk(q, &c));
         }
     }
-    let _ = write!(
-        out,
-        r#"<nav aria-label="Sections"><h2 class="partie bi"><span>{}</span>{}</h2>{}</nav></section>"#,
-        sections_word(sections.len()),
-        ar_badge(text_of(a, "planAr"), "span", &c),
-        plan_html(sections)
-    );
+    if a["figure"].is_object() {
+        out.push_str(&fig_box(&a["figure"], f, " heros"));
+    }
+    out.push_str("</section>");
     out
 }
 
-fn bilan_html(s: &Value, letter: &str) -> String {
+fn bilan_html(s: &Value) -> String {
     let items = s["bilan"].as_array().map(Vec::as_slice).unwrap_or_default();
     if items.is_empty() {
         return String::new();
     }
     let c = Ctx::plain();
-    let mut out = format!(
-        r#"<section class="bilan rv"><h3 class="bi"><span>Auto-évaluation <em class="maitrise" hidden>Section {letter} maîtrisée</em></span><span class="ar badge" lang="ar" dir="rtl">أقيّم نفسي</span></h3>"#
+    let mut out = String::from(
+        r#"<section class="bilan"><h3><span>Auto-évaluation <em class="maitrise" hidden>tout est acquis</em></span><span class="ar badge" lang="ar" dir="rtl">أقيّم نفسي</span></h3>"#
     );
     for it in items {
         let _ = write!(out, r#"<label><input type="checkbox" class="eval-check">{CASE}<span class="txt">{}</span></label>"#, mk(it.as_str().unwrap_or(""), &c));
@@ -848,63 +882,33 @@ fn bilan_html(s: &Value, letter: &str) -> String {
     out
 }
 
-fn suite_html(sections: &[Value], i: usize) -> String {
-    let c = Ctx::plain();
-    let prev = if i == 0 {
-        format!(r#"<button type="button" class="av" data-xp-go="" aria-label="Retour à l’accueil">{}<span>Accueil</span></button>"#, ic(P_PREV, ""))
-    } else {
-        let s = &sections[i - 1];
-        format!(
-            r#"<button type="button" class="av" data-xp-go="{}" aria-label="Section précédente">{}<span>{}</span></button>"#,
-            sec_key(s, i - 1),
-            ic(P_PREV, ""),
-            mk(text_of(s, "court"), &c)
-        )
-    };
-    let next = match sections.get(i + 1) {
-        Some(s) => format!(
-            r#"<button type="button" class="ap" data-xp-go="{}" aria-label="Section suivante"><span>{}</span>{}</button>"#,
-            sec_key(s, i + 1),
-            mk(text_of(s, "court"), &c),
-            ic(P_NEXT, "")
-        ),
-        None => String::new(),
-    };
-    format!(r#"<nav class="suite" aria-label="Sections voisines">{prev}{next}</nav>"#)
-}
-
 /// Page complète d'une fiche express.
 pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let named = express::assign_blank_ids(doc);
     let doc = named.as_ref();
     let sh = json_engine::pedagogy::sheet_hash(page.path);
-    let f = Figs { page };
+    let f = Figs::new(page);
     let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
     let title = text_of(&doc["header"], "title");
 
-    let mut body = accueil_html(doc, sections, &f);
+    let mut body = accueil_html(doc, &f);
     let mut g = 0usize;
     let mut app_num = 0usize;
     for (i, s) in sections.iter().enumerate() {
         let k = sec_key(s, i);
-        let letter = section_letter(i);
         let c0 = Ctx::plain();
         let _ = write!(
             body,
-            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><span class="lettre" aria-hidden="true" style="--t:{}deg"><b>{letter}</b><i>.</i></span><div><h2 id="xp-t-{k}" tabindex="-1">{}</h2>{}</div></header>"#,
+            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1">{}</h2>{}</header>"#,
             esc_attr(text_of(s, "court")),
-            letter_angle(i),
             mk(text_of(s, "title"), &c0),
             ar_badge(text_of(s, "titleAr"), "p", &c0)
         );
-        let (dep, obj) = (text_of(s, "depart"), text_of(s, "objectif"));
-        if !dep.is_empty() || !obj.is_empty() {
-            let _ = write!(
-                body,
-                r#"<aside class="trajet" aria-label="Point de départ et objectif"><div class="borne dep"><h3><span class="lib">Point de départ</span><span class="ar badge" lang="ar" dir="rtl">ننطلق من</span></h3><p>{}</p></div><span class="lien" aria-hidden="true"><svg viewBox="0 0 132 64" width="132" height="64"><path class="piste" d="M4 32C24 32 27 10 45 10S69 54 87 54 108 32 128 32"/><path class="trait" pathLength="100" d="M4 32C24 32 27 10 45 10S69 54 87 54 108 32 128 32"/><path class="comete" pathLength="100" d="M4 32C24 32 27 10 45 10S69 54 87 54 108 32 128 32"/><path class="pointe" d="M124 28.6 127.6 32 124 35.4"/><circle class="port" cx="0" cy="32" r="3.5"/><circle class="cible" cx="132" cy="32" r="3.5"/><circle class="coeur" cx="132" cy="32" r="1.4"/></svg></span><div class="borne but"><h3><span class="lib">Objectif</span><span class="ar badge" lang="ar" dir="rtl">لنصل إلى</span></h3><p>{}</p></div></aside>"#,
-                mk(dep, &c0),
-                mk(obj, &c0)
-            );
+        // Une ancienne fiche écrit parfois dans `depart` le texte d'ouverture de la section :
+        // il se lit comme un paragraphe. Le couple « départ / objectif » n'est plus affiché.
+        let ouvre = text_of(s, "depart");
+        if !ouvre.trim().is_empty() && text_of(s, "objectif").trim().is_empty() {
+            let _ = write!(body, r#"<p class="chapeau">{}</p>"#, mk(ouvre, &c0));
         }
         let mut in_apps = false;
         for (bi, blk) in s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
@@ -932,8 +936,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         if in_apps {
             body.push_str("</div>");
         }
-        body.push_str(&bilan_html(s, &letter));
-        body.push_str(&suite_html(sections, i));
+        body.push_str(&bilan_html(s));
         body.push_str("</section>");
     }
 
@@ -943,9 +946,10 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let plan = plan_html(sections);
     format!(
         r##"<main class="xp{pv_cls}" id="xp" data-sheet="{sh}" data-stage="{stage}" style="--rev-pct:{pct}">
-<header class="barre"><span class="barre-g"><a class="retour" href="{back}" aria-label="Retour au programme" title="Retour au programme">{back_ic}</a><button type="button" class="marque" data-xp-go="">{title_html}</button></span><span id="ou" class="ou"></span><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog">Sommaire</button><button type="button" class="plus" popovertarget="xp-options" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la fiche" title="Options">{dots_ic}</button></span></header>
+<header class="barre"><a class="retour" href="{back}" aria-label="Retour au programme" title="Retour au programme">{back_ic}</a><p class="titre-b"><button type="button" class="marque" data-xp-go="">{title_html}</button><span id="ou" class="ou"></span></p><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog" aria-label="Sommaire" title="Sommaire">{list_ic}</button><button type="button" class="plus" popovertarget="xp-options" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la fiche" title="Options">{dots_ic}</button></span></header>
+<nav class="cote" aria-label="Sommaire"><p>Sommaire</p>{plan}</nav>
 {body}
-<dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button>{plan}</dialog>
+<dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button><p>Sommaire</p>{plan}</dialog>
 {options}
 <div class="bulle xp-picker" hidden role="group" aria-label="Aide à la réponse"></div>
 <div class="bulle def xp-def" hidden role="tooltip"></div>
@@ -958,6 +962,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         title_html = esc(title),
         close_ic = ic(P_CLOSE, ""),
         dots_ic = ic(P_DOTS, "pts"),
+        list_ic = ic(P_LIST, ""),
         options = options_html(),
         data = data_json(doc, page, &sh),
     )
@@ -1019,10 +1024,27 @@ mod tests {
     }
 
     #[test]
+    fn formules_nommees_numerotees_et_encadrees() {
+        let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [
+            { "id": "a", "title": "A", "depart": "Ouverture seule.", "blocks": [{ "type": "idee", "body": [
+                { "t": "eq", "label": "module", "text": "$|z|$", "encadre": true },
+                { "t": "lignes", "items": [{ "label": "$z$ réel", "text": "$z=\\bar z$" }] }
+            ] }, { "type": "application", "enonce": ["E"], "etapes": [{ "q": 1, "body": [{ "t": "eq", "text": "$1$" }] }] }] },
+            { "id": "b", "title": "B", "depart": "Texte masqué.", "objectif": "But masqué.", "blocks": [] }
+        ] });
+        let html = render_express_view(&doc, &page());
+        assert!(html.contains("<p class=\"nom-f\">Module\u{202f}:</p><div class=\"eq encadre\">"), "{html}");
+        assert!(html.contains(r#"<span class="no">(1)</span>"#) && html.contains(r#"<span class="no">(2)</span>"#));
+        assert!(!html.contains("(3)"), "une formule de solution n'est pas numérotée");
+        assert!(html.contains("Ouverture seule.") && !html.contains("Texte masqué.") && !html.contains("But masqué."));
+        assert_eq!(longueur_visible(r"\frac{x-iy}{2}"), 6);
+    }
+
+    #[test]
     fn tikz_figure_resolves_file_from_manifest_convention_or_inline_code() {
         let mut p = page();
         p.figures.insert("hero".into(), "figures/heros.tikz".into());
-        let f = Figs { page: &p };
+        let f = Figs::new(&p);
         let a = figure_html(&json!({ "kind": "tikz", "ref": "hero", "width": "320", "aspect": "4/3" }), &f);
         assert!(a.contains(r#"data-src="public/data/2eme-bac-sc-ex/complexes/figures/heros.tikz""#), "{a}");
         assert!(a.contains("width:320px") && a.contains("aspect-ratio:4/3"), "{a}");
@@ -1032,7 +1054,7 @@ mod tests {
         assert!(c.contains(r#"data-code="\draw (0,0) -- (1,&quot;1&quot;);&#10;% fin""#) && !c.contains("data-src"), "{c}");
         // ancien nom de moteur et ancienne extension : la référence suffit
         p.figures.insert("vieux".into(), "figures/vieux.js".into());
-        let f = Figs { page: &p };
+        let f = Figs::new(&p);
         let d = figure_html(&json!({ "kind": "ancien", "ref": "vieux" }), &f);
         assert!(d.contains(r#"data-kind="tikz""#) && d.contains("figures/vieux.tikz"), "{d}");
         let m = figure_html(&json!({ "kind": "media", "src": "img/a.png", "align": "right" }), &f);

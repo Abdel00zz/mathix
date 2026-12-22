@@ -1,0 +1,11 @@
+/* Mathix TikZ — figures TikZ vivantes dans le navigateur. */
+export { Figure, creerFigure } from './figure.js';
+export { definisElement, monteTout } from './element.js';
+export { choisisKatex } from './texte.js';
+export { Interprete } from './interprete.js';
+export { Simulation } from './simulation.js';
+export { palette } from './couleurs.js';
+export { compile, ErreurTikz } from './expression.js';
+export { directives } from './directives.js';
+export { versLatex } from './latex.js';
+export const version = '2.1.0';

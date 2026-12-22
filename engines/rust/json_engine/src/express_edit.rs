@@ -103,6 +103,24 @@ fn trim_num(n: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
+/// Fond l'objet JSON `raw` dans `target` ; une valeur `null` retire le champ.
+fn merge(target: &mut Value, raw: &str) -> Result<(), String> {
+    let v: Value = serde_json::from_str(raw).map_err(|e| format!("JSON : {e}"))?;
+    let Value::Object(patch) = v else { return Err("un objet { … } est attendu".into()) };
+    if target.is_null() {
+        *target = json!({});
+    }
+    let o = target.as_object_mut().ok_or("la cible n'est pas un objet")?;
+    for (k, x) in patch {
+        if x.is_null() {
+            o.remove(&k);
+        } else {
+            o.insert(k, x);
+        }
+    }
+    Ok(())
+}
+
 /// Écrit `raw` au pointeur `ptr`, lu selon `fmt` :
 ///
 /// | fmt | effet |
@@ -115,6 +133,7 @@ fn trim_num(n: f64) -> String {
 /// | `tri` | `true` / `false` ; retiré si vide (valeur par défaut) |
 /// | `json` | valeur JSON quelconque |
 /// | `body` | objet JSON qui remplace un bloc en gardant `type`, `title`, `titleAr` |
+/// | `merge` | objet JSON fondu dans l'objet visé (créé s'il manque) ; `null` retire le champ |
 /// | `tpl` | modèle nommé ([`template`]) |
 /// | `del` | retire le champ |
 ///
@@ -156,6 +175,11 @@ pub fn set(doc: &mut Value, ptr: &str, raw: &str, fmt: &str) -> Result<bool, Str
             }
             Some(Value::Object(fresh))
         }
+        "merge" => {
+            let mut cur = doc.pointer(ptr).cloned().unwrap_or(Value::Null);
+            merge(&mut cur, raw)?;
+            Some(cur)
+        }
         "tpl" => Some(template(raw, doc).ok_or_else(|| format!("modèle « {raw} » inconnu"))?),
         "del" => None,
         o => return Err(format!("format « {o} » inconnu")),
@@ -180,8 +204,17 @@ pub fn set(doc: &mut Value, ptr: &str, raw: &str, fmt: &str) -> Result<bool, Str
 /// `down`. `tpl` nomme le modèle des éléments ajoutés. Renvoie l'indice de l'élément
 /// concerné après l'opération (pour y ramener l'éditeur).
 pub fn arr(doc: &mut Value, ptr: &str, op: &str, idx: usize, tpl: &str) -> Result<usize, String> {
+    arr_with(doc, ptr, op, idx, tpl, "")
+}
+
+/// Comme [`arr`] ; `val`, s'il n'est pas vide, est un objet JSON fondu dans le modèle ajouté.
+pub fn arr_with(doc: &mut Value, ptr: &str, op: &str, idx: usize, tpl: &str, val: &str) -> Result<usize, String> {
     let fresh = if matches!(op, "add" | "ins") {
-        Some(template(tpl, doc).ok_or_else(|| format!("modèle « {tpl} » inconnu"))?)
+        let mut item = template(tpl, doc).ok_or_else(|| format!("modèle « {tpl} » inconnu"))?;
+        if !val.is_empty() {
+            merge(&mut item, val)?;
+        }
+        Some(item)
     } else {
         None
     };
@@ -245,8 +278,6 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
             "court": "Nouvelle section",
             "title": "Quelle question cette section résout-elle ?",
             "titleAr": "",
-            "depart": "",
-            "objectif": "",
             "blocks": [template("idee", doc)?],
             "bilan": ["Je sais …"]
         }),
@@ -426,6 +457,38 @@ mod tests {
         let f = template("fiche", &json!({})).unwrap();
         assert!(crate::express::is_express(&f));
         assert!(crate::express::lint(&f, None).is_empty(), "{:?}", crate::express::lint(&f, None));
+    }
+
+    #[test]
+    fn merge_edits_a_figure_in_one_go() {
+        let mut d = doc();
+        d["accueil"]["figure"]["width"] = json!(420);
+        assert!(set(&mut d, "/accueil/figure", r#"{"kind":"tikz","ref":"hero","code":"\\draw (0,0);\n% é","alt":"A"}"#, "merge").unwrap());
+        assert_eq!(d["accueil"]["figure"], json!({ "kind": "tikz", "ref": "hero", "code": "\\draw (0,0);\n% é", "alt": "A", "width": 420 }), "les autres réglages restent");
+        set(&mut d, "/accueil/figure", r#"{"code":null}"#, "merge").unwrap();
+        assert!(d["accueil"]["figure"].get("code").is_none());
+        assert!(!set(&mut d, "/accueil/figure", r#"{"code":null}"#, "merge").unwrap(), "rien n'a changé");
+        // figure absente : créée
+        set(&mut d, "/accueil/figure", "", "del").unwrap();
+        set(&mut d, "/accueil/figure", r#"{"kind":"tikz","ref":null,"code":"x","alt":""}"#, "merge").unwrap();
+        assert_eq!(d["accueil"]["figure"], json!({ "kind": "tikz", "code": "x", "alt": "" }));
+        // élément d'une rangée
+        set(&mut d, "/sections/0/blocks/1/enonce/0/items/0", r#"{"code":"y"}"#, "merge").unwrap();
+        assert_eq!(d["sections"][0]["blocks"][1]["enonce"][0]["items"][0], json!({ "ref": "u", "code": "y" }));
+        let avant = d.clone();
+        assert!(set(&mut d, "/header/title", r#"{"a":1}"#, "merge").is_err(), "un texte n'est pas un objet");
+        assert!(set(&mut d, "/accueil/figure", "[1]", "merge").is_err());
+        assert_eq!(d, avant);
+    }
+
+    #[test]
+    fn add_merges_a_value_onto_the_template() {
+        let mut d = doc();
+        let at = arr_with(&mut d, "/sections/0/blocks/0/body", "add", 0, "figure-tikz", r#"{"kind":"tikz","ref":null,"code":"z","alt":"B"}"#).unwrap();
+        assert_eq!(d["sections"][0]["blocks"][0]["body"][at], json!({ "t": "figure", "kind": "tikz", "code": "z", "alt": "B" }));
+        let avant = d.clone();
+        assert!(arr_with(&mut d, "/sections/0/blocks/0/body", "add", 0, "figure-tikz", "{").is_err());
+        assert_eq!(d, avant, "une valeur illisible n'ajoute rien");
     }
 
     #[test]

@@ -480,9 +480,10 @@ export function convert(old, info = {}) {
     sec.court = inline(court(String(s.title || '')), cx) || sec.title;
     if (s.titleAr) sec.titleAr = s.titleAr;
     const intros = src.filter((b) => b.type === 'intro');
-    if (intros.length) sec.depart = plainIntro(intros.flatMap((b) => blocks(String(b.content || ''), cx))).join(' ');
+    const ouvre = plainIntro(intros.flatMap((b) => blocks(String(b.content || ''), cx))).join(' ');
     sec.blocks = src.filter((b) => b.type !== 'intro').map((b) => convertBlock(b, cx));
     for (const b of intros) { const f = media(b.media, cx); if (f) sec.blocks.unshift({ type: 'idee', title: sec.court || sec.title, body: [f] }); }
+    if (ouvre) sec.blocks.unshift({ type: 'idee', title: '', body: [ouvre] });
     tagTerms(sec, lex);
     sec.blocks = sec.blocks.map((b) => (b.type === 'application' ? { ...b, enonce: tagMots(b.enonce) } : b));
     return sec;

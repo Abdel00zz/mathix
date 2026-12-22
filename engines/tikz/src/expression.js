@@ -1,0 +1,153 @@
+/* Expressions pgfmath compilées en fonctions.
+   Une expression n'est analysée qu'une fois : ses macros (\a, \x…) deviennent
+   des lectures de variables. Aucune évaluation de code : ni eval, ni Function. */
+
+export class ErreurTikz extends Error {
+  constructor(message) { super(message); this.name = 'ErreurTikz'; }
+}
+
+export const DEG = Math.PI / 180;
+/** Unités de longueur, en centimètres. */
+export const UNITES = { cm: 1, mm: 0.1, pt: 0.0351460, bp: 0.0352778, em: 0.351460, ex: 0.151, in: 2.54 };
+
+const pgcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) [a, b] = [b, a % b]; return a; };
+const factorielle = n => { let r = 1; for (let i = 2; i <= n && i < 171; i++) r *= i; return r; };
+const netteté = v => (Math.abs(v) < 1e-15 ? 0 : v);
+
+/** Fonctions reconnues. Les angles sont en degrés, comme dans pgfmath. */
+export const FONCTIONS = {
+  sin: a => netteté(Math.sin(a * DEG)), cos: a => netteté(Math.cos(a * DEG)), tan: a => Math.tan(a * DEG),
+  sec: a => 1 / Math.cos(a * DEG), cosec: a => 1 / Math.sin(a * DEG), cot: a => 1 / Math.tan(a * DEG),
+  asin: a => Math.asin(a) / DEG, acos: a => Math.acos(a) / DEG, atan: a => Math.atan(a) / DEG,
+  atan2: (y, x) => Math.atan2(y, x) / DEG,
+  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+  sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, ln: Math.log, log10: Math.log10, log2: Math.log2, pow: Math.pow,
+  min: Math.min, max: Math.max, veclen: Math.hypot, hypot: Math.hypot, sign: Math.sign,
+  round: Math.round, floor: Math.floor, ceil: Math.ceil, int: Math.trunc, frac: a => a - Math.trunc(a),
+  mod: (a, b) => a - b * Math.trunc(a / b), Mod: (a, b) => ((a % b) + b) % b,
+  div: (a, b) => Math.trunc(a / b), divide: (a, b) => a / b, gcd: pgcd, factorial: factorielle,
+  isodd: a => +(Math.abs(Math.trunc(a)) % 2 === 1), iseven: a => +(Math.trunc(a) % 2 === 0),
+  deg: a => a / DEG, rad: a => a * DEG,
+  not: a => (a ? 0 : 1), and: (a, b) => +(!!a && !!b), or: (a, b) => +(!!a || !!b),
+  equal: (a, b) => +(Math.abs(a - b) < 1e-9), greater: (a, b) => +(a > b), less: (a, b) => +(a < b),
+  ifthenelse: (a, b, c) => (a ? b : c),
+};
+const TRIGO = new Set(['sin', 'cos', 'tan', 'sec', 'cosec', 'cot']);
+const ALEA = new Set(['rnd', 'rand', 'random']);
+
+const JETONS = /\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?|\\[A-Za-z]+|[A-Za-z_]\w*|<=|>=|==|!=|&&|\|\||[-+*/^(),?:<>!{}]|\S/g;
+const cache = new Map();
+
+/**
+ * Compile une expression. Le résultat est une fonction (env) => nombre, où env
+ * fournit lire(nom), fonction(nom), alea() et radians.
+ * f.unite vaut true si l'expression porte une unité (elle est alors en cm).
+ */
+export function compile(source) {
+  let f = cache.get(source);
+  if (f) return f;
+  f = analyse(source);
+  if (cache.size > 8000) cache.clear();
+  cache.set(source, f);
+  return f;
+}
+
+function analyse(source) {
+  const j = source.match(JETONS) || [];
+  let i = 0, unite = false;
+  const echec = () => { throw new ErreurTikz(`Calcul illisible : « ${source.trim()} »`); };
+  if (!j.length) echec();
+  const binaire = (suivant, table) => () => {
+    let a = suivant();
+    while (Object.prototype.hasOwnProperty.call(table, j[i])) { const op = table[j[i++]], g = a, d = suivant(); a = op(g, d); }
+    return a;
+  };
+  const primaire = () => {
+    const t = j[i++];
+    let v;
+    if (t === undefined) echec();
+    if (t === '(' || t === '{') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}')) echec(); }
+    else if (/^[\d.]/.test(t)) { const n = parseFloat(t); if (isNaN(n)) echec(); v = () => n; }
+    else if (t[0] === '\\') { const n = t.slice(1); v = e => valeur(e, n); }
+    else if (t === 'pi') v = () => Math.PI;
+    else if (t === 'e' && j[i] !== '(') v = () => Math.E;
+    else if (t === 'true') v = () => 1;
+    else if (t === 'false') v = () => 0;
+    else if (ALEA.has(t)) {
+      const a = arguments_();
+      if (t === 'rnd') v = e => e.alea();
+      else if (t === 'rand') v = e => 2 * e.alea() - 1;
+      else v = e => (a.length === 0 ? e.alea() : a.length === 1 ? 1 + Math.floor(e.alea() * a[0](e)) : a[0](e) + Math.floor(e.alea() * (a[1](e) - a[0](e) + 1)));
+    } else if (/^[A-Za-z_]/.test(t)) {
+      const g = FONCTIONS[t];
+      if (g && Object.prototype.hasOwnProperty.call(FONCTIONS, t)) {
+        const a = j[i] === '(' ? arguments_() : [puissance()];
+        const trigo = TRIGO.has(t);
+        if (a.length === 1) { const x = a[0]; v = trigo ? e => g(e.radians ? x(e) / DEG : x(e)) : e => g(x(e)); }
+        else if (a.length === 2) { const [x, y] = a; v = e => g(x(e), y(e)); }
+        else v = e => g(...a.map(x => x(e)));
+      } else if (j[i] === '(') {
+        const a = arguments_();
+        v = e => { const h = e.fonction(t); if (!h) throw new ErreurTikz(`Fonction inconnue : ${t}`); return h(e, a.map(x => x(e))); };
+      } else v = e => valeur(e, t);
+    } else echec();
+    for (;;) {
+      const s = j[i], w = v;
+      if (s === '!' ) { i++; v = e => factorielle(w(e)); }
+      else if (s === 'r') { i++; v = e => w(e) / DEG; }
+      else if (Object.prototype.hasOwnProperty.call(UNITES, s)) { i++; unite = true; const u = UNITES[s]; v = e => w(e) * u; }
+      else return v;
+    }
+  };
+  const arguments_ = () => {
+    const a = [];
+    if (j[i] !== '(') return a;
+    i++;
+    if (j[i] === ')') { i++; return a; }
+    for (;;) { a.push(ternaire()); if (j[i] === ',') { i++; continue; } break; }
+    if (j[i++] !== ')') echec();
+    return a;
+  };
+  const puissance = () => { const a = primaire(); if (j[i] === '^') { i++; const b = unaire(); return e => Math.pow(a(e), b(e)); } return a; };
+  const unaire = () => {
+    if (j[i] === '-') { i++; const a = unaire(); return e => -a(e); }
+    if (j[i] === '+') { i++; return unaire(); }
+    return puissance();
+  };
+  const produit = binaire(unaire, { '*': (a, b) => e => a(e) * b(e), '/': (a, b) => e => a(e) / b(e) });
+  const somme = binaire(produit, { '+': (a, b) => e => a(e) + b(e), '-': (a, b) => e => a(e) - b(e) });
+  const compare = binaire(somme, {
+    '<': (a, b) => e => +(a(e) < b(e)), '>': (a, b) => e => +(a(e) > b(e)),
+    '<=': (a, b) => e => +(a(e) <= b(e)), '>=': (a, b) => e => +(a(e) >= b(e)),
+    '==': (a, b) => e => +(Math.abs(a(e) - b(e)) < 1e-9), '!=': (a, b) => e => +(Math.abs(a(e) - b(e)) >= 1e-9),
+  });
+  const et = binaire(compare, { '&&': (a, b) => e => +(!!a(e) && !!b(e)) });
+  const ou = binaire(et, { '||': (a, b) => e => +(!!a(e) || !!b(e)) });
+  function ternaire() {
+    const c = ou();
+    if (j[i] !== '?') return c;
+    i++;
+    const a = ternaire();
+    if (j[i++] !== ':') echec();
+    const b = ternaire();
+    return e => (c(e) ? a(e) : b(e));
+  }
+  const f = ternaire();
+  if (i < j.length) echec();
+  f.unite = unite;
+  return f;
+}
+
+function valeur(env, nom) {
+  const v = env.lire(nom);
+  if (typeof v === 'number') return v;
+  if (v === undefined) throw new ErreurTikz(`Variable inconnue : \\${nom}`);
+  return compile(String(v))(env);
+}
+/** Vrai si l'expression, macros comprises, porte une unité. */
+export function porteUnite(source, env) {
+  const f = compile(source);
+  if (f.unite) return true;
+  if (!source.includes('\\')) return false;
+  return (source.match(/\\[A-Za-z]+/g) || []).some(m => { const v = env.lire(m.slice(1)); return typeof v === 'string' && v !== '' && porteUnite(v, env); });
+}

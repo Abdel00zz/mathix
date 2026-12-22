@@ -1,0 +1,379 @@
+/* ==========================================================================
+   Atelier TikZ du Studio : une fenêtre pour choisir une figure, lire et écrire
+   son code, la voir vivre comme chez l'élève, puis l'enregistrer dans la fiche.
+
+   Chargé à la demande par wasm-host.js (bouton `data-atelier`). Rien n'est écrit
+   dans la fiche avant le bouton principal ; fermer garde un brouillon.
+   ========================================================================== */
+import { monterFigure, developpe, commentaires } from './tikz-kit.js';
+import { verifie } from './tikz-verif.js';
+import { MODELES, BLOCS, AIDE, aEnregistrer } from './atelier-modeles.js';
+
+const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const absolu = (u) => new URL(u, document.baseURI).href;
+const COULEURS = { black: '#15171C', blue: '#3B4FD8', red: '#C62828', gray: '#7A7E8C', darkgray: '#4A4D57', lightgray: '#E1E4EC', white: '#ffffff' };
+const CROIX = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
+/* ---------- bibliothèque : moteur, galerie, codes du chapitre ---------- */
+let moteur = null;
+function charge(url) {
+  const src = absolu(url);
+  moteur ??= Promise.all([
+    import(/* @vite-ignore */ src),
+    import(/* @vite-ignore */ src.replace('mathix-tikz.js', 'exemples.js')),
+    document.getElementById('xp-tikz-css') ? null : new Promise((ok) => {
+      const l = Object.assign(document.createElement('link'), { id: 'xp-tikz-css', rel: 'stylesheet', href: src.replace('mathix-tikz.js', 'mathix-tikz.css') });
+      l.onload = l.onerror = ok;
+      document.head.prepend(l);
+    }),
+  ]).then(([MT, { EXEMPLES }]) => ({ MT, EXEMPLES })).catch((e) => { moteur = null; throw e; });
+  return moteur;
+}
+async function lisFichier(url) {
+  const r = await fetch(absolu(url));
+  if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error(`fichier introuvable (${r.status})`);
+  return (await r.text()).trimEnd();
+}
+
+/* ---------- brouillons : une fermeture ne perd pas le travail ---------- */
+const brouillon = {
+  lis(c) { try { return JSON.parse(sessionStorage.getItem(`mathix:atelier:${c}`)); } catch { return null; } },
+  ecris(c, v) { try { if (v) sessionStorage.setItem(`mathix:atelier:${c}`, JSON.stringify(v)); else sessionStorage.removeItem(`mathix:atelier:${c}`); } catch { /* stockage indisponible */ } },
+};
+
+/* ---------- coloration ---------- */
+function colore(l) {
+  const d = /^(\s*%!?\s*)([A-Za-zéè]+)(.*)$/.exec(l);
+  if (d && (/!/.test(d[1]) || /^(?:suivre|guide|aimant|trou)$/.test(d[2]))) return `<span class="dir">${d[1]}<b>${d[2]}</b>${ech(d[3])}</span>`;
+  return l.replace(/(^|[^\\])(%.*)$|(\\[A-Za-z]+|\\.)|(\d+(?:\.\d+)?)|[&<>]/g, (m, a, c, k, n) => (c ? `${ech(a)}<span class="com">${ech(c)}</span>` : k ? `<span class="cmd">${ech(k)}</span>` : n ? `<span class="num">${n}</span>` : ech(m)));
+}
+
+async function copie(b, t) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(t); } catch { ok = false; }
+  b.dataset.nom ??= b.textContent;
+  b.textContent = ok ? 'Copié' : 'Copie refusée';
+  clearTimeout(b._t);
+  b._t = setTimeout(() => { b.textContent = b.dataset.nom; }, 1500);
+}
+function telecharge(nom, t) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' })), download: nom });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+const HTML = `
+<header class="modal__header"><div><h2 class="modal__title" id="atl-t">Atelier TikZ</h2><p class="atl-sous"></p></div>
+  <button type="button" class="ib close-x" data-a="ferme" aria-label="Fermer">${CROIX}</button></header>
+<div class="atl-corps">
+  <nav class="atl-biblio" aria-label="Figures">
+    <input type="search" class="atl-cherche" placeholder="Chercher une figure…" aria-label="Chercher une figure" />
+    <div class="atl-liste"></div>
+  </nav>
+  <section class="atl-code" aria-label="Code de la figure">
+    <div class="atl-outils"><select class="atl-blocs" aria-label="Ajouter un élément"></select><button type="button" class="btn sm" data-a="retablir" hidden>Rétablir</button><button type="button" class="btn sm" data-a="copier">Copier le code</button></div>
+    <div class="atl-zone"><pre class="atl-ecran" aria-hidden="true"></pre><textarea class="atl-texte" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code TikZ" aria-describedby="atl-etat"></textarea></div>
+    <div class="atl-etat" id="atl-etat" role="status"></div>
+  </section>
+  <section class="atl-vue" aria-label="Aperçu et export">
+    <div class="atl-outils"><div class="st-seg" role="tablist" aria-label="Panneau">
+      <button type="button" role="tab" class="st-seg__b" data-onglet="apercu">Aperçu</button><button type="button" role="tab" class="st-seg__b" data-onglet="latex">LaTeX</button><button type="button" role="tab" class="st-seg__b" data-onglet="aide">Commandes</button></div></div>
+    <div class="atl-panneau" data-panneau="apercu">
+      <div class="atl-reglages"><label><input type="checkbox" data-a="tel" /> Largeur téléphone</label><label class="atl-trous" hidden><input type="checkbox" data-a="trous" /> Trous trouvés</label><button type="button" class="btn sm" data-a="tester">Tester tous les réglages</button></div>
+      <div class="atl-scene"></div>
+      <p class="st-xp-hint atl-apres" hidden>L’élève voit les valeurs sous la figure après son premier geste.</p>
+    </div>
+    <div class="atl-panneau" data-panneau="latex" hidden>
+      <p class="st-xp-hint">Le même dessin, dans son état actuel, prêt à compiler.</p>
+      <div class="atl-outils"><button type="button" class="btn sm" data-a="copier-tex">Copier</button><button type="button" class="btn sm" data-a="tex">Fichier .tex</button><button type="button" class="btn sm" data-a="tikz">Fichier .tikz</button></div>
+      <pre class="atl-tex" tabindex="0"></pre>
+    </div>
+    <div class="atl-panneau atl-aide" data-panneau="aide" hidden></div>
+  </section>
+</div>
+<footer class="modal__footer"><label class="atl-alt">Texte alternatif<input type="text" placeholder="Ce que montre la figure" /></label><span class="atl-note"></span><button type="button" class="btn" data-a="ferme">Fermer</button><button type="button" class="btn primary" data-a="valider"></button></footer>`;
+
+/**
+ * o : { mode: 'insere' | 'modifie' | 'voir', ptr, tpl, ref, code, alt,
+ *       figures: [{ id, titre, url }], moteur: url, tex(s) → HTML, envoie(action, data) }
+ */
+export async function ouvreAtelier(o) {
+  document.getElementById('atelier-tikz')?.close();
+  const retour = document.activeElement;
+  const dlg = Object.assign(document.createElement('dialog'), { id: 'atelier-tikz', className: 'modal atl', innerHTML: HTML });
+  dlg.setAttribute('aria-labelledby', 'atl-t');
+  document.body.append(dlg);
+  const q = (s) => dlg.querySelector(s), bouton = (a) => q(`[data-a="${a}"]`);
+  const zone = q('.atl-texte'), ecran = q('.atl-ecran'), etat = q('.atl-etat'), scene = q('.atl-scene'), alt = q('.atl-alt input');
+  const valider = bouton('valider'), cle = `${o.mode}:${o.fiche || ''}:${o.ptr || o.ref || ''}`;
+  valider.textContent = o.mode === 'modifie' ? 'Mettre à jour la fiche' : 'Insérer dans la fiche';
+  valider.hidden = o.mode === 'voir';
+  q('.atl-alt').hidden = o.mode === 'voir';
+  q('.atl-sous').textContent = { insere: 'Choisissez une figure ou écrivez la vôtre, puis insérez-la.', modifie: 'Le code change ici ; la fiche, au moment de la mettre à jour.', voir: 'Aperçu et code d’une figure du chapitre.' }[o.mode];
+  alt.value = o.alt || '';
+
+  let MT, EXEMPLES, source = null, boite = null, faute = 0, delai = 0, onglet = 'apercu', valide = false, garder = true, jeton = 0, io = null, taille = null, premiere = null, altEcrit = false;
+  const depart = { code: '', alt: alt.value };
+  const tex = (s) => o.tex(s);
+  const prepare = () => MT.choisisKatex({ renderToString(s) { const h = tex(developpe(s)); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
+
+  /* ---------- fermeture ---------- */
+  const modifie = () => !!source && (zone.value !== depart.code || alt.value !== depart.alt);
+  dlg.addEventListener('close', () => {
+    clearTimeout(delai);
+    io?.disconnect();
+    taille?.disconnect();
+    boite?._fig?.destroy();
+    if (o.mode !== 'voir' && source) brouillon.ecris(cle, garder && modifie() ? { source: { type: source.type, id: source.id }, depart: depart.code, code: zone.value, alt: alt.value } : null);
+    dlg.remove();
+    if (retour?.isConnected) retour.focus({ preventScroll: true });
+  });
+  // Les raccourcis du Studio (annuler, publier…) ne doivent pas agir derrière la fenêtre.
+  dlg.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!valider.hidden && !valider.disabled) enregistre(); }
+    e.stopPropagation();
+  });
+  dlg.showModal();
+  etat.textContent = 'Chargement du moteur…';
+
+  try { ({ MT, EXEMPLES } = await charge(o.moteur)); } catch (e) {
+    console.warn('[atelier]', e);
+    etat.classList.add('faux');
+    etat.textContent = 'Le moteur TikZ n’a pas pu être chargé. Vérifiez la connexion, puis rouvrez l’atelier.';
+    valider.disabled = true;
+    bouton('ferme').addEventListener('click', () => dlg.close());
+    return;
+  }
+  if (!dlg.isConnected) return;
+  prepare();
+
+  /* ---------- catalogue ---------- */
+  const groupes = [
+    ['Figures du chapitre', o.figures.map((f) => ({ type: 'chapitre', id: f.id, titre: f.titre || f.id, url: f.url }))],
+    ['Modèles', MODELES.map((m) => ({ type: 'modele', ...m }))],
+    ...[...new Set(EXEMPLES.map((e) => e.groupe))].map((g) => [`Galerie · ${g}`, EXEMPLES.filter((e) => e.groupe === g).map((e) => ({ type: 'galerie', id: e.id, titre: e.titre, code: e.code }))]),
+  ].filter(([, l]) => l.length);
+  const tout = groupes.flatMap(([, l]) => l);
+  const codeDe = async (f) => (f.code ??= await lisFichier(f.url));
+  q('.atl-liste').innerHTML = groupes.map(([g, l]) => `<h3>${ech(g)}</h3><div class="atl-cartes">${l.map((f) => `<button type="button" class="atl-carte" data-n="${tout.indexOf(f)}" title="${ech(f.titre)}"><span class="atl-mini" inert></span><span>${ech(f.titre)}</span></button>`).join('')}</div>`).join('');
+
+  /* Vignettes : dessinées une à une quand elles arrivent à l'écran, puis figées. */
+  const file = [];
+  let occupe = false;
+  async function vignettes() {
+    if (occupe) return;
+    occupe = true;
+    while (file.length && dlg.isConnected) {
+      const b = file.shift(), mini = b.querySelector('.atl-mini');
+      try {
+        const code = await codeDe(tout[b.dataset.n]);
+        prepare();
+        const grand = document.createElement('div');
+        grand.className = 'atl-grand';
+        mini.replaceChildren(grand);
+        const f = new MT.Figure(grand, { code, theme: 'clair', couleurs: COULEURS, commandes: false, variables: Object.fromEntries(commentaires(code).trou.map((t) => [t.n, 0])), police: 15, hauteurMax: 170, pauseHorsEcran: false });
+        await new Promise((ok) => setTimeout(ok, 30));
+        const dessin = grand.querySelector('.mt-figure')?.cloneNode(true);
+        const rate = !f.message.hidden;
+        f.detruit();
+        grand.replaceChildren(...(dessin && !rate ? [dessin] : []));
+        if (rate) mini.textContent = 'à corriger';
+      } catch { mini.textContent = 'indisponible'; }
+    }
+    occupe = false;
+  }
+  io = new IntersectionObserver((E) => { for (const e of E) if (e.isIntersecting) { io.unobserve(e.target); file.push(e.target); } vignettes(); }, { root: q('.atl-biblio'), rootMargin: '120px 0px' });
+  dlg.querySelectorAll('.atl-carte').forEach((b) => io.observe(b));
+
+  /* ---------- éditeur ---------- */
+  function peins() {
+    ecran.innerHTML = zone.value.split('\n').map((l, i) => `<span class="ln${faute === i + 1 ? ' faux' : ''}" data-n="${i + 1}">${colore(l) || '\u200b'}</span>`).join('');
+    zone.style.height = 'auto';
+    zone.style.height = `${Math.max(ecran.offsetHeight, zone.scrollHeight)}px`;
+  }
+  // Insère sans perdre l'annulation du navigateur.
+  function ecris(t) {
+    zone.focus();
+    if (!document.execCommand('insertText', false, t)) { zone.setRangeText(t, zone.selectionStart, zone.selectionEnd, 'end'); zone.dispatchEvent(new Event('input')); }
+  }
+  const dis = (t, faux = false) => { etat.textContent = t; etat.classList.toggle('faux', faux); };
+  const nb = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
+
+  /** Étiquettes coupées par le cadre : l'élève ne les lirait pas en entier. */
+  function coupees() {
+    const c = boite?.querySelector('.stage')?.getBoundingClientRect();
+    if (!c?.width) return [];
+    return [...boite.querySelectorAll('.mt-etiquettes>span')].filter((l) => {
+      const r = l.getBoundingClientRect();
+      return r.width && (r.left < c.left - 2 || r.right > c.right + 2 || r.top < c.top - 2 || r.bottom > c.bottom + 2);
+    }).map((l) => l.querySelector('annotation')?.textContent || l.textContent);
+  }
+  function bilan(R) {
+    const F = boite?._fig?.figure, hors = coupees(), D = R.D;
+    if (F && !F.message.hidden) return dis(F.message.textContent, true);
+    if (R.ignores.length) return dis(`Options non reconnues, donc sans effet : ${R.ignores.join(', ')}`, true);
+    if (hors.length) return dis(`Étiquette coupée par le cadre : ${hors.slice(0, 3).join(', ')}`, true);
+    const n = D.reglages.length + D.points.length + (D.rotation ? 1 : 0);
+    return dis(`Figure correcte · ${n ? nb(n, 'réglage') : 'fixe'}${R.C.trou.length ? ` · ${nb(R.C.trou.length, 'trou')} de la fiche` : ''}`);
+  }
+
+  /** Remonte la figure ; les réglages déjà bougés gardent leur valeur si leur ligne n'a pas changé. */
+  function dessine() {
+    const code = zone.value, R = verifie(MT, code);
+    faute = R.erreurs[0]?.ligne || 0;
+    valide = !R.erreurs.length;
+    valider.disabled = !valide;
+    boite?.classList.toggle('perimee', !valide);
+    peins();
+    note();
+    q('.atl-trous').hidden = !R.C.trou.length;
+    if (!valide) { dis(`${faute ? `Ligne ${faute} : ` : ''}${R.erreurs[0].message}`, true); return; }
+    const vieux = boite?._fig?.figure, garde = {};
+    if (vieux?.D && boite.classList.contains('manipulee')) {
+      const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      for (const k of ['curseurs', 'choix', 'bascules']) for (const c of R.D[k]) if (vieux.D[k].some((x) => pareil(x, c))) garde[c.n] = vieux.variables[c.n];
+      for (const p of R.D.points) if (vieux.D.points.some((x) => pareil(x, p))) garde[p.n] = vieux.points[p.n];
+    }
+    boite?._fig?.destroy();
+    scene.innerHTML = '<div id="xp" class="atl-xp"><div class="fig n1"><div class="fig-box fig-vue" data-kind="tikz"><div class="stage"><div class="xp-tikz" role="img"></div></div><div class="pied"></div></div></div></div>';
+    boite = scene.querySelector('.fig-box');
+    q('.atl-apres').hidden = !R.D.affiche.length || R.D.simulation;
+    const cible = boite.querySelector('.xp-tikz');
+    cible.setAttribute('aria-label', alt.value || R.D.description || 'Figure');
+    try { monterFigure(boite, cible, code, { MT, tex, fait: () => bouton('trous').checked, lectures: true }); } catch (e) { console.warn('[atelier]', e); dis('Figure impossible à dessiner.', true); return; }
+    if (Object.keys(garde).length) boite._fig.figure.regle(garde);
+    const j = ++jeton;
+    setTimeout(() => { if (j === jeton && dlg.isConnected) bilan(R); }, 120);
+    if (onglet === 'latex') latex();
+  }
+  function note() {
+    const n = q('.atl-note');
+    if (o.mode === 'voir' || !source) { n.textContent = ''; return; }
+    n.textContent = source.type === 'chapitre' && zone.value === source.code ? `Fichier du chapitre « ${source.id} »` : 'Le code sera écrit dans la fiche';
+    bouton('retablir').hidden = zone.value === source.code;
+  }
+
+  async function prends(f, code) {
+    let c;
+    try { c = await codeDe(f); } catch (e) { dis(`${f.titre} : ${e.message}`, true); return; }
+    if (!dlg.isConnected) return;
+    source = f;
+    premiere ??= f;
+    boite?._fig?.destroy();
+    boite = null;
+    zone.value = code ?? c;
+    // Le texte alternatif suit la figure choisie, sauf si l'auteur l'a écrit lui-même.
+    if (!altEcrit) alt.value = (f === premiere && o.alt) || /^%!\s*description\s*\{(.*)\}\s*$/m.exec(zone.value)?.[1] || (f.type === 'fiche' ? '' : f.titre);
+    dlg.querySelectorAll('.atl-carte').forEach((b) => { if (tout[b.dataset.n] === f) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    q('.atl-zone').scrollTop = 0;
+    dessine();
+  }
+
+  function latex() {
+    const F = boite?._fig?.figure;
+    let t = '';
+    try { t = valide && F ? F.latex({ document: true }) : ''; } catch (e) { console.warn('[atelier] latex', e); }
+    q('.atl-tex').textContent = t || 'Corrigez d’abord le code : la figure ne se dessine pas.';
+    for (const a of ['copier-tex', 'tex']) bouton(a).disabled = !t;
+  }
+  function montre(n) {
+    onglet = n;
+    dlg.querySelectorAll('[data-onglet]').forEach((b) => { const s = b.dataset.onglet === n; b.setAttribute('aria-selected', String(s)); b.tabIndex = s ? 0 : -1; b.classList.toggle('is-on', s); });
+    dlg.querySelectorAll('[data-panneau]').forEach((p) => { p.hidden = p.dataset.panneau !== n; });
+    if (n === 'latex') latex();
+  }
+
+  function enregistre() {
+    clearTimeout(delai);
+    dessine();
+    if (!valide) { zone.focus(); return; }
+    const v = JSON.stringify(aEnregistrer(source, zone.value, alt.value.trim()));
+    garder = false;
+    dlg.close();
+    if (o.mode === 'modifie' || o.ptr === '/accueil/figure') o.envoie('studio-xp-set', { ptr: o.ptr, fmt: 'merge', val: v, rr: '1' });
+    else o.envoie('studio-xp-arr', { ptr: o.ptr, op: 'add', idx: '0', tpl: o.tpl, val: v });
+  }
+
+  /* ---------- événements ---------- */
+  q('.atl-blocs').innerHTML = `<option value="">Ajouter…</option>${BLOCS.map((b, i) => `<option value="${i}">${ech(b[0])}</option>`).join('')}`;
+  q('.atl-blocs').addEventListener('change', (e) => {
+    const b = BLOCS[e.target.value];
+    e.target.value = '';
+    if (!b) return;
+    // Les réglages vont après la dernière commande d'en-tête ; un tracé, là où est le curseur.
+    const L = zone.value.split('\n');
+    let n = b[2] ? zone.value.slice(0, zone.selectionStart).split('\n').length : 0;
+    if (!b[2]) L.forEach((l, i) => { if (/^\s*%/.test(l) && L.slice(0, i).every((x) => /^\s*(%|$)/.test(x))) n = i + 1; });
+    const p = Math.min(zone.value.length, L.slice(0, n).join('\n').length + (n ? 1 : 0));
+    zone.setSelectionRange(p, p);
+    ecris(`${n >= L.length && zone.value ? '\n' : ''}${b[1]}${n >= L.length ? '' : '\n'}`);
+  });
+  q('.atl-aide').innerHTML = AIDE.map(([t, l]) => `<h3>${ech(t)}</h3><dl>${l.map(([a, b]) => `<dt><code>${ech(a)}</code></dt><dd>${ech(b)}</dd>`).join('')}</dl>`).join('');
+  alt.addEventListener('input', () => { altEcrit = alt.value.trim() !== ''; });
+  zone.addEventListener('input', () => { peins(); clearTimeout(delai); delai = setTimeout(dessine, 220); });
+  zone.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ecris('  '); }
+    if (e.key === 'Escape') { e.preventDefault(); etat.tabIndex = -1; etat.focus(); } // quitte le champ ; une seconde fois ferme
+  });
+  let largeur = 0;
+  taille = new ResizeObserver(([e]) => { if (e.contentRect.width !== largeur) { largeur = e.contentRect.width; peins(); } });
+  taille.observe(q('.atl-zone'));
+  q('.atl-cherche').addEventListener('input', (e) => {
+    const net = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), m = net(e.target.value.trim());
+    dlg.querySelectorAll('.atl-cartes').forEach((g) => {
+      let n = 0;
+      for (const b of g.children) { const f = tout[b.dataset.n]; b.hidden = !!m && !net(`${f.titre} ${f.id}`).includes(m); n += !b.hidden; }
+      g.hidden = g.previousElementSibling.hidden = !n;
+    });
+  });
+  const onglets = q('[role="tablist"]');
+  onglets.addEventListener('keydown', (e) => {
+    const l = [...onglets.children], i = l.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d && i >= 0) { e.preventDefault(); const b = l[(i + d + l.length) % l.length]; montre(b.dataset.onglet); b.focus(); }
+  });
+  dlg.addEventListener('change', (e) => {
+    const a = e.target.dataset?.a;
+    if (a === 'tel') { scene.classList.toggle('tel', e.target.checked); dessine(); }
+    if (a === 'trous') boite?._fig?.maj();
+  });
+  dlg.addEventListener('click', (e) => {
+    const c = e.target.closest('.atl-carte');
+    if (c) { prends(tout[c.dataset.n]); return; }
+    const t = e.target.closest('[data-onglet]');
+    if (t) { montre(t.dataset.onglet); return; }
+    const b = e.target.closest('button[data-a]');
+    if (!b) return;
+    const nom = (source?.id || 'figure').replace(/[^\w-]/g, '-');
+    if (b.dataset.a === 'ferme') dlg.close();
+    else if (b.dataset.a === 'valider') enregistre();
+    else if (b.dataset.a === 'copier') copie(b, zone.value);
+    else if (b.dataset.a === 'copier-tex') copie(b, q('.atl-tex').textContent);
+    else if (b.dataset.a === 'tex') telecharge(`${nom}.tex`, q('.atl-tex').textContent);
+    else if (b.dataset.a === 'tikz') telecharge(`${nom}.tikz`, `${zone.value}\n`);
+    else if (b.dataset.a === 'retablir') { zone.focus(); zone.select(); ecris(source.code); }
+    else if (b.dataset.a === 'tester') {
+      const R = verifie(MT, zone.value, { complet: true, max: 1500 }), x = R.erreurs[0];
+      if (x) { faute = x.ligne; peins(); dis(`${x.etat} : ${x.message}`, true); } else dis(`${nb(R.essais, 'état')} testé${R.essais > 1 ? 's' : ''}, aucune erreur`);
+    }
+  });
+
+  /* ---------- ouverture ---------- */
+  montre('apercu');
+  const vieux = o.mode === 'voir' ? null : brouillon.lis(cle);
+  const du = (s) => tout.find((f) => f.type === s?.type && f.id === s?.id);
+  const fiche = { type: 'fiche', id: o.ref || 'figure', titre: 'Figure de la fiche', code: o.code || '' };
+  const chapitre = o.ref ? tout.find((f) => f.type === 'chapitre' && f.id === o.ref) : null;
+  if (chapitre || o.code) await prends(chapitre || fiche, o.code || undefined);
+  else await prends(tout.find((f) => f.type === 'modele'));
+  if (!dlg.isConnected) return;
+  Object.assign(depart, { code: zone.value, alt: alt.value });
+  if (vieux && vieux.depart === depart.code) { // même figure qu'à la fermeture
+    await prends(du(vieux.source) || source, vieux.code);
+    alt.value = vieux.alt;
+    altEcrit = true;
+    setTimeout(() => dis('Votre brouillon est repris. « Rétablir » revient au code de départ.'), 200);
+  }
+  if (o.mode !== 'insere') dlg.querySelector('.atl-carte[aria-current]')?.scrollIntoView({ block: 'nearest' });
+  document.fonts?.ready.then(peins);
+  return dlg;
+}

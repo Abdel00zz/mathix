@@ -30,25 +30,38 @@ fs.mkdirSync('assets/min', { recursive: true });
 const cssMin = await esbuild.transform(cssSrc, { loader: 'css', minify: true });
 fs.writeFileSync('assets/min/app.min.css', cssMin.code, 'utf8');
 
+// Mathix TikZ : le moteur est compilé depuis engines/tikz/src. Sa version, écrite dans l'URL
+// (views/express.rs), doit suivre : /vendor/ est servi « immutable », un navigateur garderait l'ancien.
+{
+  const v = /version = '([^']+)'/.exec(fs.readFileSync('engines/tikz/src/index.js', 'utf8'))[1];
+  const src = 'engines/rust/mathix_frontend/src/views/express.rs';
+  const w = fs.existsSync(src) ? /const TIKZ_V: &str = "([^"]+)"/.exec(fs.readFileSync(src, 'utf8'))?.[1] : v;
+  if (v !== w) throw new Error(`TIKZ_V (${w}) ne correspond pas à engines/tikz (${v})`);
+  const commun = { bundle: true, format: 'esm', minify: true, target: 'es2020', legalComments: 'none', banner: { js: `/* Mathix TikZ ${v} */` } };
+  await esbuild.build({ ...commun, entryPoints: ['engines/tikz/src/index.js'], outfile: 'vendor/mathix-tikz/mathix-tikz.js' });
+  await esbuild.build({ ...commun, entryPoints: ['engines/tikz/exemples.js'], outfile: 'vendor/mathix-tikz/exemples.js' });
+  fs.copyFileSync('engines/tikz/src/style.css', 'vendor/mathix-tikz/mathix-tikz.css');
+}
+
+// Atelier TikZ du Studio : chargé seulement quand on l'ouvre.
+await esbuild.build({
+  entryPoints: ['assets/js/express/atelier-tikz.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  outfile: 'assets/min/atelier-tikz.min.js',
+});
+const atelierV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/atelier-tikz.min.js')).digest('hex').slice(0, 10);
+
 await esbuild.build({
   entryPoints: ['assets/js/wasm-host.js'],
   bundle: true,
   format: 'esm',
   minify: true,
-  external: ['https://www.gstatic.com/*'],
+  external: ['https://www.gstatic.com/*', '/assets/min/*'],
+  define: { __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`) },
   outfile: 'assets/min/host.min.js',
 });
-
-// Mathix TikZ : la version écrite dans l'URL (views/express.rs) doit être celle de vendor/mathix-tikz,
-// sinon un navigateur pourrait garder un ancien fichier (/vendor/ est servi « immutable »).
-{
-  const src = 'engines/rust/mathix_frontend/src/views/express.rs';
-  if (fs.existsSync(src)) {
-    const v = /const TIKZ_V: &str = "([^"]+)"/.exec(fs.readFileSync(src, 'utf8'))?.[1];
-    const head = fs.readFileSync('vendor/mathix-tikz/mathix-tikz.js', 'utf8').slice(0, 80);
-    if (!v || !head.includes(`Mathix TikZ ${v} `)) throw new Error(`TIKZ_V (${v}) ne correspond pas à vendor/mathix-tikz`);
-  }
-}
 
 // Révision express des pages statiques /fiches/ : le runtime express seul, sans moteur
 await esbuild.build({
@@ -65,7 +78,7 @@ await esbuild.build({
   outfile: 'assets/min/fleck-worklet.js',
 });
 
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/fleck-worklet.js']) {
+for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
 }
@@ -118,6 +131,10 @@ console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).
     '/public/apple-touch-icon.png',
     '/public/notif-badge-96.png',
     '/assets/fonts/caveat-700.woff2',
+    '/assets/fonts/lm-roman-regular.woff2',
+    '/assets/fonts/lm-roman-italic.woff2',
+    '/assets/fonts/lm-roman-bold.woff2',
+    '/assets/fonts/lm-roman-bolditalic.woff2',
     '/public/data/manifest.json',
     '/public/data/consignes.json',
   ]);

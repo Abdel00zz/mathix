@@ -4,12 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   plainMathTitle,
-  classifyTrajet,
   profileStorageKey,
   resolveBlankOutcome,
-  nextCorrectionAction,
   computePopoverPlacement,
-  createTransitionGuard,
 } from '../assets/js/express/logic.js';
 
 test('plainMathTitle nettoie tous les délimiteurs $ et les 43 titres du catalogue', () => {
@@ -45,13 +42,6 @@ test('plainMathTitle nettoie tous les délimiteurs $ et les 43 titres du catalog
   assert.ok(checked >= 300, `Attendu au moins 300 sections vérifiées, obtenu ${checked}`);
 });
 
-test('classifyTrajet distingue les 4 combinaisons départ/objectif y compris espaces insécables', () => {
-  assert.equal(classifyTrajet('On part de a', 'On arrive à b'), 'both');
-  assert.equal(classifyTrajet('On part de a', '   \u00a0  '), 'dep-only');
-  assert.equal(classifyTrajet('', 'Objectif seul'), 'obj-only');
-  assert.equal(classifyTrajet('   ', null), 'none');
-});
-
 test('profileStorageKey isole strictement la mémoire locale par profil et fiche', () => {
   const kA = profileStorageKey('complexes-2sm', 'uid-eleve-A');
   const kB = profileStorageKey('complexes-2sm', 'uid-eleve-B');
@@ -66,42 +56,6 @@ test('resolveBlankOutcome distingue trouvé (1) et réponse consultée (2)', () 
   assert.equal(resolveBlankOutcome('clic', true), 2);
   assert.equal(resolveBlankOutcome('choix', false), 1);
   assert.equal(resolveBlankOutcome('choix', true), 2);
-});
-
-test('nextCorrectionAction simplifie les corrections à 1 étape et empêche la révélation accidentelle', () => {
-  const singlePendingChoice = nextCorrectionAction({
-    stepIndex: 1,
-    totalSteps: 1,
-    hasPendingBlank: true,
-    pendingMode: 'choix',
-  });
-  assert.equal(singlePendingChoice.isSingleStep, true);
-  assert.equal(singlePendingChoice.showPrev, false);
-  assert.equal(singlePendingChoice.showCounter, false);
-  assert.equal(singlePendingChoice.counterText, '');
-  assert.equal(singlePendingChoice.action, 'choose');
-  assert.equal(singlePendingChoice.showExplicitReveal, true);
-
-  const singleDone = nextCorrectionAction({
-    stepIndex: 1,
-    totalSteps: 1,
-    hasPendingBlank: false,
-    pendingMode: null,
-  });
-  assert.equal(singleDone.action, 'finish');
-  assert.equal(singleDone.label, 'Terminer la correction');
-  assert.equal(singleDone.isFinish, true);
-
-  const multiStep = nextCorrectionAction({
-    stepIndex: 2,
-    totalSteps: 4,
-    hasPendingBlank: false,
-    pendingMode: null,
-  });
-  assert.equal(multiStep.showPrev, true);
-  assert.equal(multiStep.prevDisabled, false);
-  assert.equal(multiStep.counterText, 'Étape 2 sur 4');
-  assert.equal(multiStep.action, 'next');
 });
 
 test('computePopoverPlacement bascule en panneau bas si la bulle ne tient ni dessus ni dessous', () => {
@@ -128,13 +82,4 @@ test('computePopoverPlacement bascule en panneau bas si la bulle ne tient ni des
     { width: 375, height: 340 },
   );
   assert.equal(sheet.mode, 'sheet');
-});
-
-test('createTransitionGuard empêche une transition interrompue de nettoyer la suivante', () => {
-  const g = createTransitionGuard();
-  const t1 = g.next();
-  assert.equal(g.isCurrent(t1), true);
-  const t2 = g.next();
-  assert.equal(g.isCurrent(t1), false);
-  assert.equal(g.isCurrent(t2), true);
 });

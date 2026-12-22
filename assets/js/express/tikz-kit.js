@@ -63,13 +63,14 @@ export function commentaires(code) {
 
 const el = (t, c) => Object.assign(document.createElement(t), { className: c || '' });
 const ICON_RAZ = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4.5V9H9"/></svg>';
-const COULEURS = { black: '#15171C', blue: '#3B4FD8', red: '#C62828', gray: '#7A7E8C', darkgray: '#4A4D57', lightgray: '#E1E4EC', white: '#ffffff' };
+const COULEURS = { black: '#1b1818', blue: '#1414c8', red: '#c0392b', gray: '#7A7E8C', darkgray: '#4A4D57', lightgray: '#E1E4EC', white: '#ffffff' };
 
 /**
  * Monte la figure `code` dans `box` (.fig-box) ; `cible` (.xp-tikz) reçoit le dessin.
  * MT : la bibliothèque ; tex(s) : formule → HTML ; fait(rep) : ce trou est-il trouvé ?
+ * lectures : les montrer dès le départ, sans attendre le premier geste (atelier du Studio).
  */
-export function monterFigure(box, cible, code, { MT, tex = () => null, fait = () => false }) {
+export function monterFigure(box, cible, code, { MT, tex = () => null, fait = () => false, lectures = false }) {
   if (box._fig) return box._fig;
   const stage = box.querySelector('.stage'), C = commentaires(code);
   MT.choisisKatex({ renderToString(s) { const h = tex(developpe(s)); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
@@ -80,7 +81,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   if (!/aspect-ratio/.test(stage.getAttribute('style') || '')) stage.classList.add('stage--libre');
   const fig = new MT.Figure(cible, {
     code, theme: 'clair', couleurs: COULEURS, variables: trouves(), description: cible.getAttribute('aria-label') || undefined,
-    police: large < 260 ? 13.5 : innerWidth < 700 ? 15 : 17, hauteurMax: 640,
+    police: large < 260 ? 14 : innerWidth < 700 ? 15.5 : 17, hauteurMax: 640,
   });
   cible.removeAttribute('role');
   cible.removeAttribute('aria-label');
@@ -90,6 +91,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   const cmd = el('div', 'xp-cmd');
   cmd.append(fig.commandes, fig.barre, fig.buts);
   stage.after(cmd);
+  cmd.classList.toggle('a-regler', !!cmd.querySelector('.mt-curseur,.mt-choix,.mt-bascule,.mt-bouton'));
   fig.lignes.remove();
   const live = el('div', 'live lot'), say = el('p', 'say');
   live.hidden = true;
@@ -126,7 +128,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
       if (!v.trim() && cases.length) cases.at(-1)[1] += n.join(' ');
       else cases.push([v, n.join(' ')]);
     }
-    const voir = cases.length > 0 && (touchee || !!box.closest('.app') || !!fig.sim);
+    const voir = cases.length > 0 && (lectures || touchee || !!box.closest('.app') || !!fig.sim);
     live.hidden = !voir;
     const s = JSON.stringify(cases);
     if (s !== ecrit) {

@@ -1526,9 +1526,10 @@ impl App {
                 let op = data["op"].as_str().unwrap_or("").to_string();
                 let idx = data["idx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
                 let tpl = data["tpl"].as_str().unwrap_or("").to_string();
+                let val = data["val"].as_str().unwrap_or("").to_string();
                 self.studio_state.push_undo();
                 let Some(doc) = self.studio_state.draft_doc.as_mut() else { return };
-                match json_engine::express_edit::arr(doc, &ptr, &op, idx, &tpl) {
+                match json_engine::express_edit::arr_with(doc, &ptr, &op, idx, &tpl, &val) {
                     Ok(at) => {
                         self.studio_state.raw_json = serde_json::to_string_pretty(&*doc).unwrap_or_default();
                         self.studio_state.recompute_dirty();

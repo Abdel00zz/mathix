@@ -2,11 +2,13 @@
 
 Format JSON des fiches de révision express, rendu par `views/express.rs` (élève, fiches statiques)
 et animé par `assets/js/express/runtime.js`. Les figures sont écrites en TikZ et
-dessinées par `vendor/mathix-tikz`, monté dans la page par `assets/js/express/tikz-kit.js`.
+dessinées par `vendor/mathix-tikz` (compilé depuis `engines/tikz/src` par `npm run build`), monté dans la page par `assets/js/express/tikz-kit.js`.
 
-Une fiche est découpée en **sections** (une à la fois à l'écran). Chaque section suit le même
-trajet : une question d'ouverture, un point de départ, un objectif, des **idées** (le cours), des
-**cadres**, des **applications** corrigées pas à pas, puis une **auto-évaluation**.
+Une fiche se lit comme un chapitre de livre : une page continue, un **sommaire** (colonne de
+droite sur grand écran, bouton ☰ ailleurs) et des **sections**. Une section contient des
+**idées** (le cours), des **cadres** et des **applications** dont la solution se déplie en entier.
+Formules du cours, figures et applications sont numérotées automatiquement. La fiche finit par
+une **auto-évaluation**. La première idée d'une section fait le lien avec la précédente.
 
 ## 1. Document
 
@@ -46,26 +48,26 @@ l'emportent). `lexique` alimente les infobulles `\terme{…}`.
   "court": "Écrire et comparer",            // titre court : sommaire, barre, navigation
   "title": "Comment écrire et comparer des nombres complexes ?",
   "titleAr": "كيف نكتب عددا عقديا؟",
-  "depart": "Un seul nombre nouveau, $i$, avec $i^2=-1$.",
-  "objectif": "Écrire un complexe avec deux réels…",
   "blocks": [ /* idee | cadre | application */ ],
   "bilan": ["Je sais lire $\\operatorname{Re}(z)$…", "…"]
 }
 ```
+
+Les anciens champs `depart` et `objectif` ne s'écrivent plus. Dans une fiche qui les a encore,
+`depart` seul s'affiche comme un paragraphe ; le couple `depart` + `objectif` est masqué.
 
 ### Blocs
 
 | `type` | Champs | Rendu |
 |---|---|---|
 | `idee` | `title`, `titleAr`, `body[]`, `trous{}` | une idée = un titre, un énoncé, au plus une figure |
-| `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | encadré bleu (« Cela permet de », méthode…) |
-| `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, crayon, correction guidée étape par étape |
+| `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré (« Cela permet de », méthode…) |
+| `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, puis « ▸ Solution » : la solution entière, ses trous à compléter |
 
 Les applications consécutives sont regroupées et numérotées automatiquement (`Application n`).
 
 Une étape : `{ "q": 1, "body": [ … ] }` — `q` est le numéro de question (0 : énoncé sans
-question numérotée). La correction se dévoile une étape à la fois ; la suite d'une étape reste
-voilée tant que le trou qui la précède n'est pas rempli.
+question numérotée). La solution s'affiche d'un seul tenant ; ses trous restent à compléter.
 
 ### Éléments de `body`, `enonce`, `etapes[].body`
 
@@ -75,9 +77,9 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 |---|---|---|
 | `p` | `text` | paragraphe |
 | `ul`, `ol` | `items[]` | listes |
-| `eq` | `text` | ligne centrée (formule mise en valeur) |
+| `eq` | `text`, `label`, `encadre` | formule centrée et numérotée ; `label` : son nom, au-dessus ; `"encadre": true` entoure une formule à retenir |
 | `lot` | `items[{text, label}]` | résultats côte à côte, nom dessous |
-| `lignes` | `items[{label, text}]` | un nom à gauche, une formule à droite |
+| `lignes` | `items[{label, text, encadre}]` | suite de formules nommées, chacune comme un `eq` |
 | `table` | `head[]`, `rows[[…]]`, `rowHead`, `cols[]` (largeurs %) | tableau |
 | `tkz` | `src` : tableau LaTeX `\begin{array}…\end{array}` (flèches `\nearrow`, `\searrow`, signes, `\|\|`) | tableau de variations / signes (moteur tkz-tab) |
 | `triangle` | `rows[[…]]`, `aria` | triangle de nombres (Pascal), une rangée par ligne, trous permis |
@@ -245,6 +247,15 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
   (choisie parmi `figures[]` du manifeste) ou son code TikZ, ou l'image (chemin, URL ou médiathèque), le texte alternatif, la
   légende, et la mise en page (§ 4) avec un schéma de placement. Boutons pour ajouter une
   figure à un bloc, à une rangée ou à l'accueil.
+- **Atelier TikZ** (`assets/js/express/atelier-tikz.js`, chargé au premier clic) : le bouton
+  « Figure TikZ » ouvre une fenêtre avec les figures du chapitre, des modèles et la galerie du
+  moteur en vignettes, le code modifiable et l'aperçu élève. Rien n'est ajouté avant
+  « Insérer dans la fiche ». « Aperçu et code », sur une figure déjà posée, la modifie ; « Voir »,
+  dans la liste des figures du chapitre, la montre seulement. Une figure du chapitre non modifiée
+  reste une référence (`ref`) à son fichier ; dès que son code change, il est écrit dans la fiche
+  (`code`) et le fichier ne bouge pas. L'atelier situe les erreurs, signale les options inconnues et
+  les étiquettes coupées, teste tous les réglages, et exporte en LaTeX (`.tex`) ou en `.tikz`.
+  Fermer sans insérer garde un brouillon jusqu'à la fermeture de l'onglet.
 - **Vérification** : le lint du format (trous sans réponse ou en double, mots de consigne et
   termes sans définition, applications sans correction, figures sans source ou absentes du
   manifeste), mis à jour à chaque frappe.
@@ -268,12 +279,12 @@ node scripts/legacy-to-express.mjs ancienne.json sortie.json
 Chaque fiche convertie garde le chemin de sa source dans `origine` : une nouvelle
 conversion repart toujours de l'ancienne fiche, laissée intacte. Correspondance :
 1re section d'introduction → accueil (avec le portrait) ; introduction de section →
-`depart` ; définition, propriété, théorème, remarque, exemple, démonstration → `idee` ;
+une première `idee` sans titre ; définition, propriété, théorème, remarque, exemple, démonstration → `idee` ;
 méthode, « cela permet de », attention, résumé → `cadre` ; `\qst{…}` → énoncé, et une
 étape par question quand la correction suit la liste numérotée de l'énoncé ; lexique →
 `lexique` (un terme balisé par paragraphe) ; mots de consigne (`consignes.json`) → `\mot`.
 
 Ce que la conversion ne peut pas écrire, et qui reste à faire à la main dans le Studio :
-les objectifs de section, les trous « ··· » (choix et erreurs expliquées) et les figures
+les formules à encadrer, les trous « ··· » (choix et erreurs expliquées) et les figures
 annoncées par les anciennes fiches (`graphId`, jamais écrites), listées par le rapport.
 

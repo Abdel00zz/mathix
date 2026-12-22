@@ -38,3 +38,12 @@
   /* Fond fixe : Android le repeint à chaque défilement. */
   body { background-attachment: scroll; }
 }
+
+/* Une fiche de révision couvre toute la page : son papier remplace le fond décoratif. */
+[data-fiche="express"] body::before { display: none !important; }
+
+/* Téléphone et tablette : les courbes de niveau, à peine visibles sur un écran étroit,
+   obligeaient à recomposer un masque plein écran à chaque image. */
+@media (max-width: 1024px), (pointer: coarse) {
+  body:not([data-v="admin"])::before { display: none !important; }
+}

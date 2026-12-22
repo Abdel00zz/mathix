@@ -2524,6 +2524,35 @@ const EXPRESS_HOST = {
   },
 };
 
+// Studio : atelier TikZ (choix, code et aperçu d'une figure), chargé au premier clic.
+/* global __ATELIER_TIKZ__ */
+async function ouvreAtelierTikz(btn) {
+  if (btn.getAttribute('aria-busy') === 'true') return;
+  btn.setAttribute('aria-busy', 'true');
+  try {
+    const { atelier: mode, ptr, tpl, ref, code, alt } = btn.dataset;
+    const commun = JSON.parse(document.getElementById('st-tikz')?.textContent || '{}');
+    const { ouvreAtelier } = await import(__ATELIER_TIKZ__);
+    await ouvreAtelier({
+      figures: [],
+      ...commun,
+      mode,
+      ptr,
+      tpl,
+      ref,
+      code,
+      alt,
+      tex: EXPRESS_HOST.tex,
+      envoie: (action, data) => send({ op: 'event', action, data, value: '' }),
+    });
+  } catch (e) {
+    console.warn('[atelier]', e);
+    showToast('Atelier TikZ indisponible : vérifiez la connexion, puis réessayez.', 'err');
+  } finally {
+    btn.removeAttribute('aria-busy');
+  }
+}
+
 function hydrateMath(root) {
   if (!root) return;
   enhanceLessonUI(root);
@@ -3842,7 +3871,10 @@ function runEffects(effects) {
           (root.dataset.palette || '') !== nextPalette ||
           hasSbChanged;
         const applyRootThemeAttrs = () => {
-          if (e.view) document.body.dataset.v = e.view;
+          if (e.view) {
+            document.body.dataset.v = e.view;
+            root.dataset.vue = e.view;
+          }
           if (nextHasSb !== null) {
             document.body.dataset.hasSb = nextHasSb;
             const sbEl = document.getElementById('sidebar');
@@ -4150,6 +4182,7 @@ function runEffects(effects) {
             updateTimerRing(timerEl, e.html || '');
             break;
           }
+          if (e.selector === '#les-pct' && el.textContent === e.html) break;
           const typing = captureTyping(el);
           const isLivePrev = e.selector === '#st-live-preview';
           const prevPane = isLivePrev ? el.closest('.st-pane--preview') : null;
@@ -4195,9 +4228,10 @@ function runEffects(effects) {
       }
       case 'set-attr': {
         const el = document.querySelector(e.selector);
+        // Écrire la même valeur relancerait le calcul des styles : on ne touche que ce qui change.
         if (el) {
           if (e.value === null || e.value === undefined) el.removeAttribute(e.attr);
-          else el.setAttribute(e.attr, String(e.value));
+          else if (el.getAttribute(e.attr) !== String(e.value)) el.setAttribute(e.attr, String(e.value));
         }
         break;
       }
@@ -4214,7 +4248,10 @@ function runEffects(effects) {
       case 'set-style': {
         const el = document.querySelector(e.selector);
         if (el && e.prop) {
-          if (String(e.prop).startsWith('--')) el.style.setProperty(e.prop, String(e.value ?? ''));
+          if (String(e.prop).startsWith('--')) {
+            const v = String(e.value ?? '');
+            if (el.style.getPropertyValue(e.prop) !== v) el.style.setProperty(e.prop, v);
+          }
           else el.style[e.prop] = e.value;
         }
         break;
@@ -5211,6 +5248,12 @@ function bindEvents() {
       return;
     }
 
+    const atl = t.closest('[data-atelier]');
+    if (atl) {
+      ouvreAtelierTikz(atl);
+      return;
+    }
+
     // Declarative data-action clicks (ignore form/input/select where submit/input/change handles it)
     const actEl = t.closest('[data-action]');
     if (actEl) {
@@ -5895,7 +5938,20 @@ function bindEvents() {
     });
   });
 
+  // Progression de lecture : le moteur est prévenu quand le défilement se pose (ou une fois
+  // par seconde pendant une longue lecture), jamais à chaque image.
   let scrollTicking = false;
+  let lecture = null, lectureTimer = 0, lectureDernier = 0;
+  const envoyerLecture = () => {
+    clearTimeout(lectureTimer);
+    lectureTimer = 0;
+    if (!lecture) return;
+    const { chemin, ratio, sections } = lecture;
+    lecture = null;
+    lectureDernier = performance.now();
+    if (chemin === location.href) send({ op: 'scroll', ratio, sections: [...sections] });
+  };
+  window.addEventListener('pagehide', envoyerLecture);
   window.addEventListener('scroll', () => {
     if (scrollTicking) return;
     scrollTicking = true;
@@ -5905,18 +5961,23 @@ function bindEvents() {
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
-      const sections = [];
+      if (lecture?.chemin !== location.href) lecture = { chemin: location.href, ratio: 0, sections: new Set() };
+      lecture.ratio = Math.max(lecture.ratio, ratio);
       const lesEl = document.getElementById('les');
       if (lesEl) {
         const threshold = window.innerHeight * 0.84;
         for (const sec of lesEl.querySelectorAll('section[id^="sec-"]')) {
           const idx = Number(sec.id.slice(4));
           if (!Number.isNaN(idx) && sec.getBoundingClientRect().top <= threshold) {
-            sections.push(idx);
+            lecture.sections.add(idx);
           }
         }
       }
-      send({ op: 'scroll', ratio, sections });
+      if (performance.now() - lectureDernier > 1000 && lectureTimer) envoyerLecture();
+      else {
+        clearTimeout(lectureTimer);
+        lectureTimer = setTimeout(envoyerLecture, 160);
+      }
     });
   }, { passive: true });
 

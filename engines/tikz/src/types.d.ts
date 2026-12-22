@@ -1,0 +1,55 @@
+export type Theme = 'auto' | 'clair' | 'sombre';
+export type Point = [number, number];
+/** Un nombre règle une variable, un couple règle un point. */
+export type Valeurs = Record<string, number | Point>;
+export interface Mission { texte: string; reste: number }
+export interface Options {
+  code?: string;
+  /** Valeurs initiales données par la page. */
+  variables?: Valeurs;
+  /** Taille du texte des étiquettes, en pixels (14). */
+  police?: number;
+  hauteurMax?: number;
+  echelle?: number;
+  /** xmin, xmax, ymin, ymax. Remplace la directive « %! vue ». */
+  vue?: [number, number, number, number];
+  theme?: Theme;
+  /** Remplace des couleurs : { blue: '#3b6', black: '#222' }. */
+  couleurs?: Record<string, string>;
+  /** Affiche curseurs et boutons (true). */
+  commandes?: boolean;
+  pauseHorsEcran?: boolean;
+  description?: string;
+  onChange?: (variables: Record<string, number>, figure: Figure) => void;
+  onMission?: (m: Mission, figure: Figure) => void;
+  onFin?: (variables: Record<string, number>, figure: Figure) => void;
+  onErreur?: (e: Error, figure: Figure) => void;
+  onRendu?: (scene: unknown, figure: Figure) => void;
+}
+export interface Peinture { X(x: number): number; Y(y: number): number; k: number; V: Record<string, number>; t?: number; couleur(nom: string): string | null }
+export class Figure {
+  constructor(hote: HTMLElement, options?: Options | string);
+  readonly code: string;
+  readonly variables: Record<string, number>;
+  readonly points: Record<string, Point>;
+  readonly temps: { rendu: number; images: number };
+  remplace(code: string): this;
+  regle(valeurs: Valeurs): this;
+  anime(valeurs: Valeurs, ms?: number): Promise<this>;
+  joue(): this; pause(): this; recommence(): this;
+  /** Avance la simulation de dt secondes. */
+  avance(dt: number): this;
+  fige(oui?: boolean): this;
+  theme(t?: Theme): this;
+  peint(f: (ctx: CanvasRenderingContext2D, p: Peinture) => void): this;
+  latex(o?: { document?: boolean }): string;
+  sur(type: 'change' | 'mission' | 'fin' | 'erreur' | 'rendu', f: (x: any, figure: Figure) => void): () => void;
+  detruit(): void;
+}
+export function creerFigure(hote: HTMLElement, options?: Options | string): Figure;
+export function monteTout(racine?: ParentNode, options?: Omit<Options, 'code'>): Figure[];
+export function definisElement(nom?: string): void;
+export function choisisKatex(katex: unknown): void;
+export function versLatex(code: string, valeurs?: Record<string, number>, points?: Record<string, Point>, o?: { document?: boolean; vue?: [number, number, number, number] }): string;
+export class ErreurTikz extends Error { /** Ligne fautive du code, à partir de 1. */ ligne?: number }
+export const version: string;

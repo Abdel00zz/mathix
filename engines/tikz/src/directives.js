@@ -1,0 +1,68 @@
+/* Directives : des commentaires « %! » dans le code TikZ, que LaTeX ignore.
+   Le même texte est donc une figure LaTeX et une figure interactive. */
+import { ErreurTikz } from './expression.js';
+import { coupe, groupe, nu } from './lecture.js';
+
+const affectations = s => coupe(s, ',').map(x => x.trim()).filter(Boolean).map(x => { const m = /^\\?([A-Za-z]+)\s*=(?!=)\s*([\s\S]+)$/.exec(x); if (!m) throw new ErreurTikz(`Affectation illisible : « ${x} »`); return [m[1], m[2].trim()]; });
+const accolades = s => { const i = s.indexOf('{'); if (i < 0) return [null, s]; const f = groupe(s, i); return [s.slice(i + 1, f).trim(), (s.slice(0, i) + ' ' + s.slice(f + 1)).trim()]; };
+const deuxPoints = s => { const i = coupe(s, ':'); if (i.length < 2) throw new ErreurTikz(`« : » attendu dans « ${s.trim()} »`); return [i[0].trim(), i.slice(1).join(':').trim()]; };
+
+export function directives(code) {
+  const D = { vue: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, reglages: [], sansBarre: false };
+  const lis = brut => {
+    const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
+    if (!m) return;
+    const [, mot, s] = m;
+    const lit = re => { const q = re.exec(s); if (!q) throw new ErreurTikz(`Directive illisible : « ${brut.trim()} »`); return q; };
+    switch (mot) {
+      case 'vue': { const q = s.trim().split(/\s+/).map(x => coupe(x, ':')); if (q.length < 2 || q.some(x => x.length !== 2)) throw new ErreurTikz('vue attend « xmin:xmax ymin:ymax »'); D.vue = [...q[0], ...q[1]].map(Number); if (D.vue.some(isNaN) || D.vue[1] <= D.vue[0] || D.vue[3] <= D.vue[2]) throw new ErreurTikz('Bornes de vue incorrectes.'); break; }
+      case 'curseur': {
+        const q = lit(/^\\?([A-Za-z]+)\s*=\s*([^[]+?)\s*\[([^\]]+)\]\s*([\s\S]*)$/), b = coupe(q[3], ':'); if (b.length < 2) throw new ErreurTikz(`Curseur ${q[1]} : écrivez [min:max:pas]`);
+        const c = { n: q[1], v: q[2], min: b[0], max: b[1], pas: b[2] || null, nom: accolades(q[4])[0] ?? `$${q[1]}$` }; D.curseurs.push(c); D.reglages.push({ t: 'curseur', ...c }); break;
+      }
+      case 'bascule': { const [nom, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*(?:=\s*([\s\S]+))?$/.exec(r.trim()); if (!q) throw new ErreurTikz('bascule attend « nom = 0 {texte} »'); const c = { n: q[1], v: q[2] || '0', nom: nom ?? q[1] }; D.bascules.push(c); D.reglages.push({ t: 'bascule', ...c }); break; }
+      case 'choix': { const [noms, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*(?:=\s*([\s\S]+))?$/.exec(r.trim()); if (!q || !noms) throw new ErreurTikz('choix attend « nom = 1 {un, deux, trois} »'); const c = { n: q[1], v: q[2] || '1', noms: coupe(noms, ',').map(nu) }; D.choix.push(c); D.reglages.push({ t: 'choix', ...c }); break; }
+      case 'point': {
+        const q = lit(/^([A-Za-z]\w*)\s*=?\s*(\([\s\S]*)$/), f = groupe(q[2], 0), c = coupe(q[2].slice(1, f), ','), r = q[2].slice(f + 1).trim(), P = { n: q[1], x: nu(c[0]), y: nu(c[1] || '0'), c: null };
+        let z;
+        if ((z = /\bpas\s+([^\s]+)/.exec(r))) P.pas = z[1];
+        if ((z = /\bangles\s+(\d+)/.exec(r))) P.angles = +z[1];
+        const pt = '(\\([^)]*\\)|[A-Za-z]\\w*)';
+        if ((z = new RegExp(`\\bsur\\s+cercle\\s+${pt}\\s+(\\S+)`).exec(r))) P.c = { t: 'cercle', a: z[1], r: z[2] };
+        else if ((z = new RegExp(`\\bsur\\s+(segment|droite)\\s+${pt}\\s+${pt}`).exec(r))) P.c = { t: z[1], a: z[2], b: z[3] };
+        else if (/\bsur\s+courbe\b/.test(r)) P.c = { t: 'courbe', f: accolades(r)[0] };
+        else if ((z = /\bsur\s+axe\s+([xy])/.exec(r))) P.c = { t: 'axe', a: z[1] };
+        if ((z = /\bdans\s+(\S+:\S+)(?:\s+(\S+:\S+))?/.exec(r))) P.dans = [...z[1].split(':'), ...(z[2] ? z[2].split(':') : [])];
+        D.points.push(P); break;
+      }
+      case 'calcule': { const q = lit(/^\\?([A-Za-z]+)\s*=\s*([\s\S]+)$/); D.calculs.push([q[1], q[2].trim()]); break; }
+      case 'affiche': { const [t, r] = accolades(s), q = /\bsi\s+([\s\S]+)$/.exec(r); D.affiche.push({ t: t ?? s, si: q ? q[1] : null }); break; }
+      case 'etat': D.etat.push(...affectations(s)); break;
+      case 'derive': D.derive.push(...affectations(s)); break;
+      case 'evenement': { const [c, a] = deuxPoints(s); D.evenements.push({ c, a: affectations(a) }); break; }
+      case 'chaque': { const [c, a] = deuxPoints(s); D.chaque.push({ dt: c, a: affectations(a) }); break; }
+      case 'trace': {
+        const t = s.trim(); let c, r;
+        if (t[0] === '(') { const f = groupe(t, 0), q = coupe(t.slice(1, f), ','); c = { x: nu(q[0]), y: nu(q[1] || '0') }; r = t.slice(f + 1); } else { const q = /^([A-Za-z][\w-]*)([\s\S]*)$/.exec(t); if (!q) throw new ErreurTikz('trace attend (x,y) ou un nom de point'); c = { nom: q[1] }; r = q[2]; }
+        const o = /\[([^\]]*)\]/.exec(r); r = r.replace(/\[[^\]]*\]/, ' ');
+        const si = /\bsi\s+([\s\S]+)$/.exec(r); if (si) r = r.slice(0, si.index);
+        const n = /\b(\d+)\b/.exec(r);
+        D.traces.push({ ...c, o: o ? o[1] : 'blue', points: /\bpoints\b/.test(r), max: n ? +n[1] : null, si: si ? si[1] : null }); break;
+      }
+      case 'bouton': { const f = groupe(s, s.indexOf('{')), t = s.slice(s.indexOf('{') + 1, f), a = affectations(s.slice(f + 1).replace(/^\s*:/, '')); D.boutons.push({ t, a }); D.reglages.push({ t: 'bouton', nom: t, a }); break; }
+      case 'mission': { const f = groupe(s, s.indexOf('{')); D.missions.push({ t: s.slice(s.indexOf('{') + 1, f), c: s.slice(f + 1).replace(/^\s*:/, '').trim() }); break; }
+      case 'fin': D.fin = s.trim(); break;
+      case 'boucle': D.boucle = parseFloat(s); break;
+      case 'vitesse': D.vitesse = parseFloat(s) || 1; break;
+      case 'depart': D.depart = true; break;
+      case 'pas': D.pas = parseFloat(s) || null; break;
+      case 'rotation': { const q = s.trim().split(/\s+/); D.rotation = { az: q[0].replace('\\', ''), el: (q[1] || '').replace('\\', '') }; break; }
+      case 'graine': D.graine = parseInt(s, 10) || 1; break;
+      case 'description': D.description = accolades(s)[0] ?? s.trim(); break;
+      default: throw new ErreurTikz(`Directive inconnue : ${mot}`);
+    }
+  };
+  code.split('\n').forEach((l, i) => { if (/^\s*%!/.test(l)) try { lis(l); } catch (e) { if (e.name === 'ErreurTikz') e.ligne = i + 1; throw e; } });
+  D.simulation = !!(D.etat.length || D.derive.length || D.chaque.length || D.boucle || D.fin || /\\t\b(?!ext)/.test(code.replace(/\\(?:def|foreach)\s*\\t\b[\s\S]*?;/g, '')) && (D.traces.length || D.depart));
+  return D;
+}

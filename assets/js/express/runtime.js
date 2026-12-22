@@ -1,18 +1,15 @@
 /* ==========================================================================
    Révision express — comportement de la page rendue par views/express.rs.
-   Une section à la fois, trous (6 états, trouvé vs consulté), correction
-   courte/longue sans révélation involontaire, bulles avec panneau bas,
-   reprise isolée par profil, animations maîtrisées et nettoyage propre.
+   Une leçon continue avec son sommaire, trous (6 états, trouvé vs consulté),
+   solutions entières dont les trous restent à compléter, bulles avec panneau bas,
+   reprise isolée par profil. Rien n'est mesuré ni écrit pendant le défilement.
    ========================================================================== */
 import { monterFigure } from './tikz-kit.js';
 import {
   plainMathTitle,
-  classifyTrajet,
   profileStorageKey,
   resolveBlankOutcome,
-  nextCorrectionAction,
   computePopoverPlacement,
-  createTransitionGuard,
 } from './logic.js';
 
 let cur = null; // page montée : une seule à la fois dans la SPA
@@ -135,8 +132,6 @@ function poser(el, cible, barre) {
 }
 
 const ICON = {
-  next: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13.5 5.5L20 12l-6.5 6.5"/></svg>',
-  done: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
@@ -208,7 +203,6 @@ function monter(root) {
     destroyed: false,
   };
   root.classList.add('js');
-  if (calme()) root.classList.add('xp-calme');
 
   /* Nettoyage des titres courts en texte simple (sans $...$) pour barre & document.title */
   if (marque && marque.textContent.includes('$')) {
@@ -225,24 +219,6 @@ function monter(root) {
     titreComplet.set(k, h2Text || cleanCourt);
     c.dataset.secIndex = String(idx + 1);
   });
-
-  /* R2 · Normalisation des blocs « Point de départ / Objectif » (4 combinaisons) */
-  for (const tr of $$('.trajet', root)) {
-    const depText = tr.querySelector('.borne.dep p')?.textContent || '';
-    const objText = tr.querySelector('.borne.but p')?.textContent || '';
-    const kind = classifyTrajet(depText, objText);
-    tr.classList.remove('trajet--dep-only', 'trajet--obj-only', 'trajet--empty');
-    if (kind === 'dep-only') {
-      tr.classList.add('trajet--dep-only');
-      tr.setAttribute('aria-label', 'Point de départ');
-    } else if (kind === 'obj-only') {
-      tr.classList.add('trajet--obj-only');
-      tr.setAttribute('aria-label', 'Objectif');
-    } else if (kind === 'none') {
-      tr.classList.add('trajet--empty');
-      tr.hidden = true;
-    }
-  }
 
   /* Titres complets au survol dans le sommaire si abrégés */
   if (menu) {
@@ -302,16 +278,9 @@ function monter(root) {
   }
 
   /* ---------- progression par section (O(section) et repère durable sur tous écrans) ---------- */
-  const finies = new Set();
   function majSectionProgres(c) {
     const k = c.dataset.k;
-    if (!k) {
-      if (c.classList.contains('vue')) {
-        if (ou) ou.textContent = '';
-        barre?.style.setProperty('--p', 0);
-      }
-      return;
-    }
+    if (!k) return;
     const t = secBlanks.get(k) || [];
     const n = t.reduce((acc, b) => acc + (resolus.has(nom(b)) ? 1 : 0), 0);
     const tout = t.length > 0 && n === t.length;
@@ -320,12 +289,6 @@ function monter(root) {
       e.textContent = n ? (tout ? 'Terminé' : `${n} / ${t.length}`) : '';
     }
 
-    if (c.classList.contains('vue')) {
-      barre?.style.setProperty('--p', t.length ? n / t.length : 0);
-      if (ou) ou.textContent = courtPropre.get(k) || '';
-    }
-    if (tout) finies.add(k);
-    else finies.delete(k);
   }
 
   function progres(onlyKey = null) {
@@ -342,7 +305,8 @@ function monter(root) {
         0,
       );
       const pct = totalCourse ? Math.round((totalDone / totalCourse) * 100) : 0;
-      pctEl.textContent = `${pct}%`;
+      if (pctEl.textContent !== `${pct}%`) pctEl.textContent = `${pct}%`;
+      barre?.style.setProperty('--p', totalCourse ? totalDone / totalCourse : 0);
     }
   }
 
@@ -397,6 +361,7 @@ function monter(root) {
       b.hidden = true;
       b.dataset.state = isViewed ? 'viewed' : 'found';
       if (pret) dessiner(f, neuf ? b : null);
+      if (neuf) ajuster(b.closest('.eq'));
       return;
     }
     const r = document.createElement('span');
@@ -407,6 +372,7 @@ function monter(root) {
     b.hidden = true;
     b.dataset.state = isViewed ? 'viewed' : 'found';
     b.after(r);
+    if (neuf) ajuster(b.closest('.eq'));
     if (b.dataset.mode !== 'clic' || b.closest('.solution')) return;
     r.tabIndex = 0;
     r.setAttribute('role', 'button');
@@ -458,6 +424,7 @@ function monter(root) {
   }
 
   function fermer(restoreFocus = false) {
+    if (picker.hidden && !P.actif) return;
     const prev = P.actif;
     picker.hidden = true;
     picker.classList.remove('xp-sheet');
@@ -473,6 +440,7 @@ function monter(root) {
   P.fermer = fermer;
 
   function fermerBulle(restoreFocus = false) {
+    if (bulle.hidden) return;
     const trig = P.bulleTrigger;
     bulle.hidden = true;
     bulle.classList.remove('xp-sheet');
@@ -603,31 +571,16 @@ function monter(root) {
     zb[0].click();
   });
 
-  /* ---------- corrections par étapes (contrôles originaux sans bouton ajouté) ---------- */
+  /* ---------- solutions : dépliées en entier, leurs trous restent à compléter ---------- */
   const exos = $$('.app', root).filter((z) => z.querySelector('.solution')).map((z) => {
     const q = (s) => z.querySelector(s);
-    const pasBar = q('.pas');
-    const apres = q('.suiv');
-
     const o = {
       z,
       carte: q('.solution'),
       stylo: q('.crayon'),
-      pasBar,
-      avant: q('.prec'),
-      apres,
-      compte: q('.compte'),
-      pas: $$('.etape', z),
-      barres: $$('.step-bars span', z),
       trousCarte: $$('.blank-input', q('.solution')),
-      n: 1,
     };
-    o.stylo.addEventListener('click', () => correction(o, o.carte.hidden, true));
-    o.avant.addEventListener('click', () => bouger(o, o.n - 1));
-    o.apres.addEventListener('click', (e) => {
-      e.stopPropagation();
-      avancer(o);
-    });
+    o.stylo.addEventListener('click', () => correction(o, o.carte.hidden));
     q('.refaire')?.addEventListener('click', () => refaire(o));
     return o;
   });
@@ -637,10 +590,6 @@ function monter(root) {
   function aligner(o) {
     const C = $$('.eqs', o.carte);
     if (!C.length) return;
-    const caches = o.pas.filter((p) => p.hidden);
-    const voiles = $$('.voile', o.carte);
-    caches.forEach((p) => { p.hidden = false; });
-    voiles.forEach((v) => v.classList.remove('voile'));
 
     const groupes = Object.values(Object.groupBy(C, (c) => {
       const s = c.querySelector('.r annotation');
@@ -705,166 +654,43 @@ function monter(root) {
       });
     }
     for (const w of writes) w();
-
-    caches.forEach((p) => { p.hidden = true; });
-    voiles.forEach((v) => v.classList.add('voile'));
   }
-  P.aligner = () => P.ouverte && aligner(P.ouverte);
-
-  const morceaux = (p) => [...p.querySelector(':scope>div').children].flatMap((x) => (x.classList.contains('eqs') ? [...x.children] : [x]));
-  const attente = (p) => (p ? trous.find((b) => p.contains(b) && !resolus.has(nom(b))) : null);
-
-  function voiler(p, neuf) {
-    const b = attente(p);
-    let apres = false;
-    for (const m of morceaux(p)) {
-      const cache = apres;
-      const etait = m.classList.contains('voile');
-      m.classList.toggle('voile', cache);
-      if (neuf && etait && !cache) m.classList.add('paru');
-      if (b && m.contains(b)) apres = true;
-    }
-    for (const e of p.querySelectorAll('.eqs')) {
-      e.classList.toggle('voile', [...e.children].every((l) => l.classList.contains('voile')));
-    }
-    p.classList.toggle('attend-rep', !!b);
-  }
+  P.aligner = () => { for (const o of exos) if (!o.carte.hidden) aligner(o); };
 
   function score(o) {
     const z = o.z.querySelector('.score');
     if (z) z.hidden = o.trousCarte.some((b) => !resolus.has(nom(b)));
   }
 
-  function annulerScroll() {
-    if (P.scrollRaf) {
-      cancelAnimationFrame(P.scrollRaf);
-      P.scrollRaf = 0;
-    }
-  }
-  P.annulerScroll = annulerScroll;
-
-  function planifierScroll(o) {
-    annulerScroll();
-    P.scrollRaf = requestAnimationFrame(() => {
-      P.scrollRaf = requestAnimationFrame(() => {
-        P.scrollRaf = 0;
-        if (!P.destroyed && P.ouverte === o) montrerPas(o);
-      });
-    });
-  }
-
   function apresTrou(b) {
     const o = exos.find((x) => x.carte.contains(b));
     if (!o) return;
-    voiler(b.closest('.etape'), true);
     score(o);
-    etapes(o);
     const cell = b.nextElementSibling?.closest('.l>span');
     if (cell && cell.scrollWidth > parseFloat(getComputedStyle(cell).width) + 1) aligner(o);
-    planifierScroll(o);
-  }
-
-  function avancer(o) {
-    const b = attente(o.pas[o.n - 1]);
-    const st = nextCorrectionAction({
-      stepIndex: o.n,
-      totalSteps: o.pas.length,
-      hasPendingBlank: !!b,
-      pendingMode: b?.dataset.mode || null,
-    });
-    if (st.action === 'reveal-clic' && b) return juste(b, true);
-    if (st.action === 'choose' && b) return ouvrir(b); // Jamais de révélation accidentelle au double appui !
-    if (st.action === 'finish') return correction(o, false, true);
-    return bouger(o, o.n + 1);
   }
 
   function refaire(o) {
     o.trousCarte.forEach((b) => effacer(b, false));
     garder();
-    o.n = 1;
-    o.pas.forEach((p) => voiler(p));
     score(o);
-    etapes(o);
     aligner(o);
     progres(blankToChap.get(o.trousCarte[0]));
-    planifierScroll(o);
+    o.z.scrollIntoView({ block: 'nearest', behavior: calme() ? 'auto' : 'smooth' });
   }
 
-  function etapes(o) {
-    o.pas.forEach((p, i) => {
-      p.hidden = i >= o.n;
-      p.classList.toggle('passe', i < o.n - 1);
-    });
-    o.barres.forEach((b, i) => b.classList.toggle('filled', i < o.n));
-    const b = attente(o.pas[o.n - 1]);
-    const st = nextCorrectionAction({
-      stepIndex: o.n,
-      totalSteps: o.pas.length,
-      hasPendingBlank: !!b,
-      pendingMode: b?.dataset.mode || null,
-    });
-
-    o.avant.hidden = false;
-    o.avant.disabled = o.n <= 1;
-    o.compte.textContent = `${o.n} / ${o.pas.length}`;
-    o.apres.innerHTML = st.isFinish ? ICON.done : ICON.next;
-    o.apres.title = st.label;
-    o.apres.setAttribute('aria-label', st.label);
-  }
-
-  function correction(o, on, restoreFocus = false) {
-    annulerScroll();
-    if (on && P.ouverte && P.ouverte !== o) correction(P.ouverte, false, false);
+  function correction(o, on) {
+    fermer(false);
     o.carte.hidden = !on;
     o.z.classList.toggle('ouverte', on);
-    root.classList.toggle('focus-mode', on);
     o.stylo.setAttribute('aria-expanded', String(on));
-    o.stylo.title = on ? 'Fermer la correction' : 'Correction pas à pas';
+    o.stylo.title = on ? 'Masquer la solution' : 'Voir la solution';
     o.stylo.setAttribute('aria-label', o.stylo.title);
-    P.ouverte = on ? o : null;
-    if (on) {
-      o.n = 1;
-      o.pas.forEach((p) => voiler(p));
-      score(o);
-      etapes(o);
-      aligner(o);
-      planifierScroll(o);
-    } else {
-      fermer(false);
-      if (restoreFocus && o.stylo?.isConnected) o.stylo.focus({ preventScroll: true });
-    }
+    if (!on) return;
+    score(o);
+    aligner(o);
+    ajuster(...$$('.eq', o.carte));
   }
-  P.correction = correction;
-
-  function montrerPas(o) {
-    const pasEl = o.pasBar;
-    if (!pasEl) return;
-    const barH = barre ? Math.ceil(barre.getBoundingClientRect().height) : 60;
-    const bas = pasEl.getBoundingClientRect().bottom + 24;
-    const haut = o.pas[o.n - 1].getBoundingClientRect().top - (barH + 24);
-    if (bas > innerHeight) {
-      scrollBy({ top: Math.min(bas - innerHeight, Math.max(0, haut)), behavior: calme() ? 'auto' : 'smooth' });
-    }
-  }
-
-  const bouger = (o, n) => {
-    if (n > o.pas.length) return correction(o, false, true);
-    if (n < 1) return;
-    o.n = n;
-    etapes(o);
-    planifierScroll(o);
-  };
-
-  P.clavier = (s) => {
-    const o = P.ouverte;
-    if (!o) return false;
-    if (s > 0) {
-      if (o.n < o.pas.length || attente(o.pas[o.n - 1])) avancer(o);
-    } else {
-      bouger(o, o.n - 1);
-    }
-    return true;
-  };
 
   /* figures : mise à jour quand un trou correspondant est résolu */
   const fait = (rep) => trous.some((b) => duCours(b) && norme(b.dataset.ans) === norme(rep) && resolus.has(nom(b)));
@@ -1107,7 +933,7 @@ function monter(root) {
         figIO.unobserve(e.target);
         figure(e.target);
       }
-    }), { rootMargin: '200px 0px' })
+    }), { rootMargin: '500px 0px' })
     : null;
 
   const figVisIO = 'IntersectionObserver' in window
@@ -1150,17 +976,17 @@ function monter(root) {
 
   /* ---------- impression : toute la fiche, figures comprises ---------- */
   // Largeur d'une figure sur la feuille (px CSS) selon leur nombre par rangée.
-  const LARGEUR_PAPIER = { n1: 250, n2: 250, n3: 208 };
+  const LARGEUR_PAPIER = { n1: 270, n2: 250, n3: 208 };
   let titreEcran = null;
   function miseEnPage() {
     const titre = plainMathTitle(D.title || 'Révision');
     if (titreEcran === null) { titreEcran = document.title; document.title = titre; }
     if (!document.getElementById('xp-page')) {
       const s = Object.assign(document.createElement('style'), { id: 'xp-page' });
-      const police = '"Plus Jakarta Sans",system-ui,sans-serif';
+      const police = '"Latin Modern",Georgia,serif';
       s.textContent = `@page{size:A4 portrait;margin:14mm 15mm 17mm;
-        @bottom-left{content:"Mathix · ${titre.replace(/["\\]/g, '\\$&')}";font:500 7.4pt/1.2 ${police};color:#64706a;vertical-align:top;padding-top:5mm}
-        @bottom-right{content:counter(page) " / " counter(pages);font:600 7.6pt/1.2 ${police};color:#3b4a42;vertical-align:top;padding-top:5mm}}`;
+        @bottom-left{content:"Mathix · ${titre.replace(/["\\]/g, '\\$&')}";font:8.6pt/1.2 ${police};color:#4b4f57;vertical-align:top;padding-top:5mm}
+        @bottom-right{content:counter(page) " / " counter(pages);font:8.6pt/1.2 ${police};color:#4b4f57;vertical-align:top;padding-top:5mm}}`;
       document.head.append(s);
     }
     // Une figure garde ses pixels d'écran : la feuille la réduit d'un bloc, étiquettes comprises.
@@ -1212,75 +1038,105 @@ function monter(root) {
     }
   };
 
-  function observer(c) {
-    // M1 · Les blocs .rv restent visibles par défaut : on s'assure simplement de .in
-    for (const e of $$('.rv:not(.in)', c)) e.classList.add('in');
-    for (const b of $$('.fig-box[data-kind="tikz"]', c)) {
-      if (figIO) figIO.observe(b);
-      else figure(b);
-    }
+  /* ---------- formules : une formule trop large rétrécit d'un cran, sans jamais être coupée ---------- */
+  function ajuster(...eqs) {
+    const L = eqs.filter(Boolean).map((e) => e.firstElementChild).filter(Boolean);
+    if (!L.length) return;
+    for (const d of L) { if (d.style.length) d.style.setProperty('--f', '1em'); d.parentNode.classList.remove('coupe'); }
+    // Toutes les lectures, puis toutes les écritures.
+    const k = L.map((d) => d.clientWidth / Math.max(1, d.scrollWidth));
+    L.forEach((d, i) => { d.parentNode.classList.toggle('coupe', k[i] < 0.86); });
+    // Bien trop large : la formule se coupe à ses signes, à sa taille ; à peine trop large : elle rétrécit.
+    L.forEach((d, i) => { if (k[i] < 0.86 && d.scrollWidth > d.clientWidth + 1) d.parentNode.classList.remove('coupe'); else if (k[i] < 0.86) k[i] = 1; });
+    L.forEach((d, i) => { if (k[i] < 0.995) d.style.setProperty('--f', `${Math.max(0.68, Math.floor(k[i] * 97) / 100)}em`); });
   }
+  // Cadres et tableaux LaTeX au fil du texte : impossibles à couper, ils tiennent sur leur propre ligne.
+  function ajusterTexte(c) {
+    if (innerWidth > 700) return;
+    const L = [...new Set($$('.katex .boxpad, .katex .mtable', c)
+      .map((x) => !x.closest('.eq,.calc,.tab,.xp-tkz,.fig-box') && x.closest('.math-tex,.xp-mk')).filter(Boolean))];
+    for (const x of L) { x.classList.toggle('large', false); x.style.setProperty('--f', '1em'); }
+    const k = L.map((x) => (x.closest('p,li,h3,h4,.enonce>div') || c).clientWidth / Math.max(1, x.getBoundingClientRect().width));
+    L.forEach((x, i) => {
+      if (k[i] >= 1 || !k[i]) return;
+      x.classList.add('large');
+      x.style.setProperty('--f', `${Math.max(0.7, Math.floor(k[i] * 97) / 100)}em`);
+    });
+  }
+  const ajusterSection = (c) => { ajuster(...$$('.eq', c)); ajusterTexte(c); };
+  P.ajuster = () => { for (const c of proches) ajusterSection(c); };
 
-  /* ---------- navigation entre sections avec garde de transition (M3) ---------- */
-  const vtGuard = createTransitionGuard();
-
-  function aller(k, focus) {
-    const c = chaps.find((x) => x.dataset.k === k) || chaps[0];
-    if (P.ouverte) correction(P.ouverte, false, false);
-    fermer(false);
-    fermerBulle(false);
-    chaps.forEach((x) => x.classList.toggle('vue', x === c));
+  /* ---------- navigation : la leçon est continue, le sommaire suit la lecture ---------- */
+  let courante = null;
+  const proches = new Set();
+  function marquer(c) {
+    if (c === courante) return;
+    courante = c;
+    const k = c.dataset.k;
     for (const b of $$('.plan [data-xp-go]', root)) {
-      if (b.dataset.xpGo === c.dataset.k) b.setAttribute('aria-current', 'true');
+      if (b.dataset.xpGo === k) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     }
-    memo.ecrire({ section: c.dataset.k });
+    if (ou) ou.textContent = k ? courtPropre.get(k) || '' : '';
+    memo.ecrire({ section: k });
     if (!apercu) {
-      const court = c.dataset.k ? courtPropre.get(c.dataset.k) : '';
-      const baseTitle = plainMathTitle(D.title || 'Révision');
-      document.title = (court ? court + ' · ' : '') + baseTitle;
-      scrollTo(0, 0);
+      const base = plainMathTitle(D.title || 'Révision');
+      document.title = k ? `${courtPropre.get(k)} · ${base}` : base;
     }
-    if (focus) c.querySelector('h1,h2')?.focus({ preventScroll: true });
-    progres(c.dataset.k || null);
-    observer(c);
   }
 
-  function passer(k) {
-    const de = chaps.findIndex((c) => c.classList.contains('vue'));
-    const vers = Math.max(0, chaps.findIndex((c) => c.dataset.k === k));
-    const token = vtGuard.next();
-    if (apercu || !document.startViewTransition || calme() || document.hidden || de === vers) {
-      document.documentElement.classList.remove('xp-vt', 'recule');
-      return aller(k, !apercu);
-    }
-    const html = document.documentElement;
-    html.classList.add('xp-vt');
-    html.classList.toggle('recule', vers < de);
-    const l = de === 0 && vers > 0 ? root.querySelector(`#xp-accueil .plan [data-xp-go="${k}"] b`) : null;
-    if (l) l.style.viewTransitionName = 'lettre';
-    try {
-      const t = document.startViewTransition(() => {
-        if (l) l.style.viewTransitionName = '';
-        aller(k, true);
-      });
-      t.finished
-        .catch(() => {})
-        .finally(() => {
-          // Ne nettoie que si aucune transition plus récente n'a démarré entre-temps
-          if (vtGuard.isCurrent(token)) {
-            html.classList.remove('xp-vt', 'recule');
-            if (l) l.style.viewTransitionName = '';
-          }
-        });
-      t.ready.catch(() => {});
-    } catch {
-      if (l) l.style.viewTransitionName = '';
-      html.classList.remove('xp-vt', 'recule');
-      aller(k, true);
-    }
+  if (!apercu && 'IntersectionObserver' in window) {
+    // Section lue : celle qui passe au tiers haut de l'écran.
+    const lu = new IntersectionObserver((E) => {
+      for (const e of E) if (e.isIntersecting) marquer(e.target);
+    }, { rootMargin: '-30% 0px -69% 0px' });
+    // Section proche : ses formules sont ajustées à la largeur, une fois.
+    const pres = new IntersectionObserver((E) => {
+      for (const e of E) {
+        if (!e.isIntersecting || proches.has(e.target)) continue;
+        proches.add(e.target);
+        ajusterSection(e.target);
+      }
+    }, { rootMargin: '400px 0px' });
+    for (const c of chaps) { lu.observe(c); pres.observe(c); }
+    cleanups.push(() => { lu.disconnect(); pres.disconnect(); });
   }
+  for (const b of $$('.fig-box[data-kind="tikz"]', root)) {
+    if (figIO) figIO.observe(b);
+    else figure(b);
+  }
+
+  /** Va à une section. Les sections traversées prennent leur vraie hauteur en route :
+      on recale tant que la cible bouge, sauf si l'élève a repris la main. */
+  let voyage = 0;
+  function aller(k, focus) {
+    const c = chaps.find((x) => x.dataset.k === k) || chaps[0];
+    fermer(false);
+    fermerBulle(false);
+    marquer(c);
+    if (apercu) {
+      chaps.forEach((x) => x.classList.toggle('vue', x === c));
+      proches.clear();
+      proches.add(c);
+      ajusterSection(c);
+      return;
+    }
+    const moi = ++voyage;
+    if (focus) c.querySelector('h1,h2')?.focus({ preventScroll: true });
+    let stable = 0;
+    const caler = (n) => {
+      if (P.destroyed || moi !== voyage) return;
+      const avant = scrollY;
+      if (c.dataset.k) c.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else scrollTo(0, 0);
+      stable = Math.abs(scrollY - avant) < 1 ? stable + 1 : 0;
+      if (n > 0 && stable < 3) requestAnimationFrame(() => caler(n - 1));
+    };
+    caler(20);
+  }
+  const passer = (k) => aller(k, true);
   P.passer = passer;
+  P.lacher = () => { voyage++; };
 
   root.addEventListener('click', (e) => {
     const go = e.target.closest('[data-xp-go]');
@@ -1292,10 +1148,10 @@ function monter(root) {
 
   P.montrer = (i) => {
     const c = i < 0 ? chaps[0] : sections[i];
-    if (c && !c.classList.contains('vue')) aller(c.dataset.k, false);
+    if (c && c !== courante) aller(c.dataset.k, false);
   };
   P.voisine = (s) => {
-    const i = chaps.findIndex((c) => c.classList.contains('vue')) + s;
+    const i = chaps.indexOf(courante) + s;
     if (chaps[i]) passer(chaps[i].dataset.k);
   };
 
@@ -1323,32 +1179,18 @@ function monter(root) {
     }
   };
 
-  /* ---------- M3 · Réaction en direct à prefers-reduced-motion & onglet masqué ---------- */
-  const onReducedMotion = () => {
-    const isCalm = calme();
-    root.classList.toggle('xp-calme', isCalm);
-    if (isCalm) {
-      document.documentElement.classList.remove('xp-vt', 'recule');
-      for (const e of $$('.rv', root)) e.classList.add('in');
-    }
-  };
-  rmMq?.addEventListener?.('change', onReducedMotion);
-  cleanups.push(() => rmMq?.removeEventListener?.('change', onReducedMotion));
-
-  const onVis = () => {
-    root.classList.toggle('xp-pause', document.hidden);
-  };
-  document.addEventListener('visibilitychange', onVis);
-  cleanups.push(() => document.removeEventListener('visibilitychange', onVis));
+  /* ---------- la page porte une fiche : l'application masque son fond décoratif ---------- */
+  if (!apercu) {
+    document.documentElement.dataset.fiche = 'express';
+    cleanups.push(() => { delete document.documentElement.dataset.fiche; });
+  }
 
   /* ---------- nettoyage complet au démontage ---------- */
   P.destroy = () => {
     if (P.destroyed) return;
     P.destroyed = true;
-    annulerScroll();
     figIO?.disconnect();
     figVisIO?.disconnect();
-    document.documentElement.classList.remove('xp-vt', 'recule');
     for (const box of P.figs) {
       try { box._fig?.destroy?.(); } catch { /* ignore */ }
     }
@@ -1369,12 +1211,13 @@ function monter(root) {
     }
   } catch { /* ignore */ }
 
-  const depart = (hashSec && chaps.some((c) => c.dataset.k === hashSec))
+  const reprise = (hashSec && chaps.some((c) => c.dataset.k === hashSec))
     ? hashSec
     : (chaps.some((c) => c.dataset.k === saved.section) ? saved.section : '');
 
   progres();
-  aller(depart, false);
+  if (reprise || apercu) aller(reprise, false);
+  else marquer(chaps[0]);
   return P;
 }
 
@@ -1399,7 +1242,7 @@ function ecouter() {
   }, { passive: true });
 
   // Si l'élève commence à défiler manuellement, on annule le défilement automatique de correction
-  const cancelAutoScroll = () => cur?.annulerScroll?.();
+  const cancelAutoScroll = () => cur?.lacher?.();
   addEventListener('wheel', cancelAutoScroll, { passive: true });
   addEventListener('touchstart', cancelAutoScroll, { passive: true });
 
@@ -1409,11 +1252,12 @@ function ecouter() {
     retard = setTimeout(() => {
       if (!cur?.root.isConnected) return;
       cur.aligner();
+      cur.ajuster();
       if (!cur.picker.hidden && cur.actif) poser(cur.picker, cur.actif, cur.barre);
     }, 120);
   });
 
-  document.fonts?.addEventListener?.('loadingdone', () => cur?.root.isConnected && cur.aligner());
+  document.fonts?.addEventListener?.('loadingdone', () => { if (cur?.root.isConnected) { cur.aligner(); cur.ajuster(); } });
 
   document.addEventListener('keydown', (e) => {
     if (!cur?.root.isConnected) return;
@@ -1437,17 +1281,13 @@ function ecouter() {
         cur.fermerBulle(true);
         return;
       }
-      if (cur.ouverte && !cur.menu?.open && !optsOuvert) {
-        e.preventDefault();
-        cur.correction(cur.ouverte, false, true);
-      }
       return;
     }
 
     if (cur.apercu || !/^Arrow(Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || cur.menu?.open || optsOuvert) return;
     if (e.target.closest?.('input,textarea,select,[contenteditable],.mt-figure,.xp-cmd,.xp-picker')) return;
     const s = e.key === 'ArrowRight' ? 1 : -1;
-    if (!cur.clavier(s)) cur.voisine(s);
+    cur.voisine(s);
   });
 }
 

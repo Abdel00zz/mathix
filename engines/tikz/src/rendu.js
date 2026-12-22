@@ -1,0 +1,112 @@
+/* Affichage SVG incrémental : seuls les éléments et attributs modifiés sont touchés.
+   Une branche de scène identique (même objet) est sautée sans être parcourue. */
+import { html } from './texte.js';
+const NS = 'http://www.w3.org/2000/svg';
+const creeSvg = t => document.createElementNS(NS, t);
+
+function attributs(el, av, ap) {
+  for (const k in ap) { const v = ap[k]; if (av[k] !== v) { if (v === null || v === undefined) { if (av[k] !== null && av[k] !== undefined) el.removeAttribute(k); } else el.setAttribute(k, v); } }
+  for (const k in av) if (!(k in ap) && av[k] !== null && av[k] !== undefined) el.removeAttribute(k);
+}
+function monte(n) {
+  const el = creeSvg(n.t), r = { n, el, e: [] };
+  attributs(el, {}, n.a);
+  if (n.e) for (const x of n.e) { const q = monte(x); r.e.push(q); el.appendChild(q.el); }
+  return r;
+}
+function compare(parent, R, L) {
+  const c = Math.min(R.length, L.length);
+  for (let i = 0; i < c; i++) {
+    const r = R[i], n = L[i];
+    if (r.n === n) continue;
+    if (r.n.t !== n.t) { const q = monte(n); parent.replaceChild(q.el, r.el); R[i] = q; continue; }
+    attributs(r.el, r.n.a, n.a);
+    if (n.e || r.e.length) compare(r.el, r.e, n.e || []);
+    r.n = n;
+  }
+  for (let i = R.length - 1; i >= c; i--) { parent.removeChild(R[i].el); R.length--; }
+  for (let i = c; i < L.length; i++) { const q = monte(L[i]); R.push(q); parent.appendChild(q.el); }
+}
+
+/* Tailles de texte communes à toutes les figures de la page : une étiquette déjà vue n'est
+   plus jamais remesurée. Elles sont oubliées une fois quand les polices arrivent. */
+const MESURES = new Map(), polices = new WeakSet();
+export const oublieMesures = pret => { if (pret && polices.has(pret)) return; if (pret) polices.add(pret); MESURES.clear(); };
+
+export class Rendu {
+  constructor(hote, description) {
+    const d = document;
+    this.boite = d.createElement('div'); this.boite.className = 'mt-figure';
+    this.toile = null;
+    this.svg = creeSvg('svg'); this.svg.setAttribute('role', 'img'); this.svg.setAttribute('aria-label', description || 'Figure');
+    this.defs = creeSvg('defs'); this.fond = creeSvg('g'); this.mains = creeSvg('g');
+    this.svg.append(this.defs, this.fond, this.mains);
+    this.et = d.createElement('div'); this.et.className = 'mt-etiquettes'; this.et.setAttribute('aria-hidden', 'true');
+    this.jauge = d.createElement('div'); this.jauge.className = 'mt-jauge'; this.jauge.setAttribute('aria-hidden', 'true');
+    this.boite.append(this.svg, this.et, this.jauge); hote.appendChild(this.boite);
+    this.R = []; this.D = new Map(); this.L = []; this.x0 = this.y0 = this.fx = this.fy = 0; this.d = 1;
+    this.mesure = this.mesure.bind(this);
+  }
+  /** Taille d'un texte. Deux nombres de même longueur partagent la même mesure. */
+  mesure(tx, f) {
+    const cle = `${f.taille}|${f.gras ? 1 : 0}${f.ital ? 1 : 0}${f.sans ? 1 : 0}|${f.largeur || ''}|${tx.replace(/\d/g, '0')}`;
+    let m = f.sans ? null : MESURES.get(cle);
+    if (m) return m;
+    const s = document.createElement('span'); format(s, f); s.innerHTML = html(tx); this.jauge.appendChild(s);
+    m = { w: s.offsetWidth, h: s.offsetHeight }; this.jauge.removeChild(s);
+    if (MESURES.size > 4000) MESURES.clear();
+    if (!f.sans && (m.w || m.h)) MESURES.set(cle, m);
+    return m;
+  }
+  cadre(x, y, w, h) {
+    this.boite.style.width = w + 'px'; this.boite.style.height = h + 'px';
+    this.svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); this.svg.setAttribute('width', w); this.svg.setAttribute('height', h);
+    if (this.x0 !== x || this.y0 !== y) { this.x0 = x; this.y0 = y; for (const l of this.L) l.e = { ...l.e, x: NaN }; }
+    this.cale();
+  }
+  /* Décalage de la figure par rapport à la grille de pixels de l'écran (conteneur centré, zoom…). */
+  cale() {
+    const b = this.boite.getBoundingClientRect(), d = globalThis.devicePixelRatio || 1, reste = v => +(v - Math.round(v * d) / d).toFixed(3), fx = reste(b.left), fy = reste(b.top);
+    if (this.d !== d || this.fx !== fx || this.fy !== fy) { this.d = d; this.fx = fx; this.fy = fy; for (const l of this.L) l.e = { ...l.e, x: NaN }; return true; }
+    return false;
+  }
+  /* Une étiquette se pose sur des pixels entiers : entre deux pixels, le texte serait flou. */
+  pose(s, e) {
+    const x = e.x - this.x0, y = e.y - this.y0;
+    if (e.rot) { s.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${e.rot}deg)`; return; }
+    const m = this.mesure(e.tx, e.fmt), d = this.d, net = (v, f) => +(Math.round((v + f) * d) / d - f).toFixed(3);
+    s.style.transform = `translate(${net(x - m.w / 2, this.fx)}px,${net(y - m.h / 2, this.fy)}px)`;
+  }
+  affiche(scene) {
+    const vus = new Set();
+    for (const n of scene.defs) {
+      if (vus.has(n.id)) continue; vus.add(n.id);
+      const r = this.D.get(n.id);
+      if (!r) { const q = monte(n); this.D.set(n.id, q); this.defs.appendChild(q.el); } else if (r.n !== n) { attributs(r.el, r.n.a, n.a); compare(r.el, r.e, n.e || []); r.n = n; }
+    }
+    for (const [id, r] of this.D) if (!vus.has(id)) { this.defs.removeChild(r.el); this.D.delete(id); }
+    compare(this.fond, this.R, scene.svg);
+    const E = scene.etiquettes, L = this.L;
+    for (let i = 0; i < E.length; i++) {
+      const e = E[i]; let l = L[i];
+      if (!l) { const el = document.createElement('span'); this.et.appendChild(el); l = L[i] = { el, e: {} }; }
+      const a = l.e; if (a === e) continue; const s = l.el;
+      if (a.tx !== e.tx) s.innerHTML = html(e.tx);
+      if (!a.fmt || !memeFormat(a.fmt, e.fmt)) format(s, e.fmt);
+      if (a.coul !== e.coul) s.style.color = e.coul;
+      if (a.op !== e.op) s.style.opacity = e.op < 1 ? e.op : '';
+      if (a.x !== e.x || a.y !== e.y || a.rot !== e.rot || a.tx !== e.tx || a.fmt !== e.fmt) this.pose(s, e);
+      l.e = e;
+    }
+    while (L.length > E.length) this.et.removeChild(L.pop().el);
+  }
+  /** Toile pour les traces et les dessins libres, placée derrière la figure. */
+  canevas(w, h) {
+    if (!this.toile) { this.toile = document.createElement('canvas'); this.toile.className = 'mt-toile'; this.boite.insertBefore(this.toile, this.svg); }
+    const r = Math.min(3, globalThis.devicePixelRatio || 1), W = Math.round(w * r), H = Math.round(h * r);
+    if (this.toile.width !== W || this.toile.height !== H) { this.toile.width = W; this.toile.height = H; this.toile.style.width = w + 'px'; this.toile.style.height = h + 'px'; return true; }
+    return false;
+  }
+}
+const format = (s, f) => { s.style.fontSize = f.taille + 'px'; s.style.fontWeight = f.gras ? '700' : ''; s.style.fontStyle = f.ital ? 'italic' : ''; s.style.fontFamily = f.sans ? 'inherit' : ''; s.style.width = f.largeur ? f.largeur + 'px' : ''; s.style.whiteSpace = f.largeur ? 'normal' : ''; s.style.textAlign = f.align || ''; };
+const memeFormat = (a, b) => a.taille === b.taille && a.gras === b.gras && a.ital === b.ital && a.sans === b.sans && a.largeur === b.largeur && a.align === b.align;

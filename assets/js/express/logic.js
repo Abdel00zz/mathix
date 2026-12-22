@@ -141,20 +141,6 @@ export function plainMathTitle(raw) {
 }
 
 /**
- * Classe le composant « Point de départ / Objectif » selon les textes réellement présents.
- * @returns {'both' | 'dep-only' | 'obj-only' | 'none'}
- */
-export function classifyTrajet(depText, objText) {
-  const clean = (t) => String(t ?? '').replace(/[\u00a0\u200b\u200c\ufeff]/g, ' ').trim();
-  const hasDep = clean(depText).length > 0;
-  const hasObj = clean(objText).length > 0;
-  if (hasDep && hasObj) return 'both';
-  if (hasDep) return 'dep-only';
-  if (hasObj) return 'obj-only';
-  return 'none';
-}
-
-/**
  * Construit une clé localStorage isolée par profil élève et par fiche.
  */
 export function profileStorageKey(sheet, profileId) {
@@ -172,74 +158,6 @@ export function profileStorageKey(sheet, profileId) {
 export function resolveBlankOutcome(mode, explicitViewed = false) {
   if (mode === 'clic' || explicitViewed) return 2;
   return 1;
-}
-
-/**
- * Calcule l'état des commandes d'une correction pas à pas.
- * - Supprime le compteur « 1 / 1 » et la flèche Précédent pour les corrections à une étape.
- * - Ne déclenche jamais une révélation involontaire au second clic sur l'action principale.
- */
-export function nextCorrectionAction({ stepIndex, totalSteps, hasPendingBlank, pendingMode }) {
-  const total = Math.max(1, Number(totalSteps) || 1);
-  const current = Math.max(1, Math.min(total, Number(stepIndex) || 1));
-  const isSingleStep = total === 1;
-  const showPrev = !isSingleStep;
-  const prevDisabled = current <= 1;
-  const showCounter = !isSingleStep;
-  const counterText = isSingleStep ? '' : `Étape ${current} sur ${total}`;
-
-  if (hasPendingBlank) {
-    if (pendingMode === 'clic') {
-      return {
-        isSingleStep,
-        showPrev,
-        prevDisabled,
-        showCounter,
-        counterText,
-        action: 'reveal-clic',
-        label: 'Voir la réponse',
-        showExplicitReveal: false,
-        isFinish: false,
-      };
-    }
-    return {
-      isSingleStep,
-      showPrev,
-      prevDisabled,
-      showCounter,
-      counterText,
-      action: 'choose',
-      label: 'Choisir une réponse',
-      showExplicitReveal: true,
-      isFinish: false,
-    };
-  }
-
-  if (current >= total) {
-    return {
-      isSingleStep,
-      showPrev,
-      prevDisabled,
-      showCounter,
-      counterText,
-      action: 'finish',
-      label: 'Terminer la correction',
-      showExplicitReveal: false,
-      isFinish: true,
-    };
-  }
-
-  return {
-    isSingleStep,
-    showPrev,
-    prevDisabled,
-    showCounter,
-    counterText,
-    action: 'next',
-    label: 'Étape suivante',
-    showExplicitReveal: false,
-    isFinish: false,
-  };
 }
 
 /**
@@ -272,24 +190,4 @@ export function computePopoverPlacement(anchorRect, popSize, viewport, opts = {}
     return { mode: 'popover', placement: 'top', left, top: Math.round(anchorRect.top - gap - ph) };
   }
   return { mode: 'sheet', placement: 'sheet', left: margin, top: null };
-}
-
-/**
- * Garde de séquence pour les transitions de section : empêche une transition interrompue
- * de nettoyer les classes ou l'état d'une transition plus récente.
- */
-export function createTransitionGuard() {
-  let seq = 0;
-  return {
-    next() {
-      seq += 1;
-      return seq;
-    },
-    isCurrent(token) {
-      return token === seq;
-    },
-    current() {
-      return seq;
-    },
-  };
 }

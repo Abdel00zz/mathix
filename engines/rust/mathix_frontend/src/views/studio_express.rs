@@ -17,7 +17,7 @@ use serde_json::Value;
 use crate::actions::{data_action, Action};
 use crate::html::{esc, esc_attr, icon};
 use crate::math_html::resolve_media_src;
-use crate::views::express::{render_express_view, ExpressPage};
+use crate::views::express::{render_express_view, ExpressPage, TIKZ_V};
 
 use super::studio::{render_command_bar, StudioState};
 
@@ -90,6 +90,31 @@ fn arr_attrs(ptr: &str, op: &str, idx: usize, tpl: &str) -> String {
         data_action(Action::StudioXpArr),
         esc_attr(ptr)
     )
+}
+
+/// Bouton qui ouvre l'atelier TikZ (`assets/js/express/atelier-tikz.js`) pour ajouter une
+/// figure au pointeur `ptr` ; rien n'est ajouté avant la validation dans la fenêtre.
+fn atelier_attrs(ptr: &str, tpl: &str) -> String {
+    format!(r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="{}" data-tpl="{tpl}""#, esc_attr(ptr))
+}
+
+/// Ce que l'atelier doit savoir : le moteur, et les figures du chapitre avec leur fichier.
+fn atelier_data(st: &StudioState, ctx: &XpStudioCtx, root_prefix: &str) -> String {
+    let dir = format!("data/{}/{}", ctx.class_id, ctx.chapter_id);
+    let figures: Vec<Value> = ctx
+        .figures
+        .iter()
+        .map(|(id, (title, path))| {
+            let rel = if path.is_empty() { format!("figures/{id}.tikz") } else { path.strip_suffix(".js").map(|b| format!("{b}.tikz")).unwrap_or_else(|| path.clone()) };
+            serde_json::json!({ "id": id, "titre": title, "url": resolve_media_src(&rel, &dir, root_prefix) })
+        })
+        .collect();
+    let data = serde_json::json!({
+        "moteur": format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}"),
+        "fiche": st.current_path.as_deref().unwrap_or(""),
+        "figures": figures,
+    });
+    format!(r#"<script type="application/json" id="st-tikz">{}</script>"#, data.to_string().replace("</", "<\\/"))
 }
 
 /// Identifiant DOM de la zone d'erreur d'un champ.
@@ -281,8 +306,16 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
         } else {
             format!(r#"<p class="st-xp-hint">Fichier : <code>public/{}</code></p>"#, esc(&path))
         };
+        let atelier = format!(
+            r#"<button type="button" class="btn sm st-xp-atl" data-atelier="modifie" aria-haspopup="dialog" data-ptr="{}" data-ref="{}" data-code="{}" data-alt="{}">{} Aperçu et code</button>"#,
+            esc_attr(&site.ptr),
+            esc_attr(cur),
+            esc_attr(code).replace('\n', "&#10;"),
+            esc_attr(txt(f, "alt")),
+            icon("eye", 13, "")
+        );
         format!(
-            "{}{hint}{}",
+            "{atelier}{}{hint}{}",
             select("Figure TikZ du chapitre", &p("ref"), cur, "opt", &o),
             area("Code TikZ (facultatif)", &p("code"), code, "opt", if code.is_empty() { 3 } else { 12 }, "%! curseur a = 1 [0:3:0.1] {$a$}\n\\draw[blue] (0,0) circle (\\a);")
         )
@@ -361,7 +394,7 @@ fn row_card(row_ptr: &str, doc: &Value) -> String {
     format!(
         r#"<div class="st-xp-row"><div class="st-xp-fig__hd"><span class="st-xp-fig__t">{} Rangée de figures</span><button type="button" class="btn sm" {}>{} Ajouter à la rangée</button></div><div class="st-grid2">{}{}{}</div></div>"#,
         icon("grid", 14, ""),
-        arr_attrs(&p("items"), "add", 0, "accueil-tikz"),
+        atelier_attrs(&p("items"), "accueil-tikz"),
         icon("plus", 13, ""),
         select("Alignement", &p("align"), txt(r, "align"), "opt", ALIGN),
         select("Habillage", &p("float"), txt(r, "float"), "opt", FLOAT),
@@ -409,6 +442,32 @@ fn blanks_chips(blk: &Value) -> String {
     }
 }
 
+/// Formules centrées du bloc : un réglage par formule pour entourer celles à retenir.
+fn formules_encadrees(blk: &Value, ptr: &str, target: &str) -> String {
+    let mut rows = String::new();
+    let mut une = |v: &Value, p: String| {
+        let nom = [txt(v, "label"), txt(v, "text")].into_iter().find(|t| !t.trim().is_empty()).unwrap_or("Formule");
+        let court: String = nom.chars().take(60).collect();
+        let cur = if v["encadre"].as_bool() == Some(true) { "true" } else { "" };
+        rows.push_str(&select(&court, &format!("{p}/encadre"), cur, "tri", &[("", "Sans cadre"), ("true", "Encadrée")]));
+    };
+    for (i, v) in blk[target].as_array().into_iter().flatten().enumerate() {
+        match txt(v, "t") {
+            "eq" => une(v, format!("{ptr}/{target}/{i}")),
+            "lignes" => {
+                for (k, x) in v["items"].as_array().into_iter().flatten().enumerate().filter(|(_, x)| x.is_object()) {
+                    une(x, format!("{ptr}/{target}/{i}/items/{k}"));
+                }
+            }
+            _ => {}
+        }
+    }
+    if rows.is_empty() {
+        return rows;
+    }
+    format!(r#"<details class="st-xp-more"><summary>Formules à encadrer</summary><div class="st-grid2">{rows}</div></details>"#)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn block_card(named: &Value, doc: &Value, si: usize, bi: usize, n: usize, sites: &[FigureSite], ctx: &XpStudioCtx, root_prefix: &str) -> String {
     let ptr = format!("/sections/{si}/blocks/{bi}");
@@ -418,7 +477,7 @@ fn block_card(named: &Value, doc: &Value, si: usize, bi: usize, n: usize, sites:
     let target = if ty == "application" { "enonce" } else { "body" };
     let add_fig = format!(
         r#"<div class="st-xp-addfig"><button type="button" class="btn sm" {}>{} Figure TikZ</button><button type="button" class="btn sm" {}>{} Image</button></div>"#,
-        arr_attrs(&format!("{ptr}/{target}"), "add", 0, "figure-tikz"),
+        atelier_attrs(&format!("{ptr}/{target}"), "figure-tikz"),
         icon("plus", 13, ""),
         arr_attrs(&format!("{ptr}/{target}"), "add", 0, "figure-media"),
         icon("plus", 13, ""),
@@ -436,6 +495,7 @@ fn block_card(named: &Value, doc: &Value, si: usize, bi: usize, n: usize, sites:
   {chips}
   {figs}
   {add_fig}
+  {encadre}
   {body}
 </div>"#,
         ty_a = esc_attr(ty),
@@ -453,6 +513,7 @@ fn block_card(named: &Value, doc: &Value, si: usize, bi: usize, n: usize, sites:
         title_ar = input("Titre arabe", &format!("{ptr}/titleAr"), txt(blk, "titleAr"), "opt", true, "العنوان بالعربية"),
         chips = blanks_chips(named.pointer(&ptr).unwrap_or(blk)),
         figs = figures_of(doc, Some((si, bi)), sites, ctx, root_prefix),
+        encadre = formules_encadrees(blk, &ptr, target),
         body = json_field(
             if ty == "application" { "Contenu : énoncé, but, préliminaire, étapes, réglages des trous" } else { "Contenu : éléments et réglages des trous" },
             &ptr,
@@ -482,7 +543,6 @@ fn section_card(named: &Value, doc: &Value, si: usize, n: usize, sites: &[Figure
   </div>
   <div class="st-xp-sec__fields">
     {title}{title_ar}
-    <div class="st-grid2">{depart}{objectif}</div>
     {bilan}
     <details class="st-xp-more"><summary>Identifiant de section</summary>{id}</details>
   </div>
@@ -496,8 +556,6 @@ fn section_card(named: &Value, doc: &Value, si: usize, n: usize, sites: &[Figure
         acts = list_acts("/sections", si, n, "la section", n > 1),
         title = input("Question d'ouverture", &p("title"), txt(s, "title"), "str", false, "Comment … ?"),
         title_ar = input("Question en arabe", &p("titleAr"), txt(s, "titleAr"), "opt", true, "كيف … ؟"),
-        depart = input("Point de départ", &p("depart"), txt(s, "depart"), "opt", false, "Ce que l'élève sait déjà"),
-        objectif = input("Objectif", &p("objectif"), txt(s, "objectif"), "opt", false, "Ce qu'il saura faire"),
         bilan = lines_field("Auto-évaluation (une phrase « Je sais … » par ligne)", &p("bilan"), &s["bilan"], 3, "Je sais …"),
         id = input("Identifiant (lettre, unique)", &p("id"), txt(s, "id"), "str", false, "a"),
         a1 = add("idee", "Idée"),
@@ -525,11 +583,13 @@ fn chapter_figures(doc: &Value, ctx: &XpStudioCtx) -> String {
         .iter()
         .map(|(id, (title, path))| {
             format!(
-                r#"<tr><td><code>{}</code></td><td>{}</td><td><code>{}</code></td><td>{}</td></tr>"#,
+                r#"<tr><td><code>{}</code></td><td>{}</td><td><code>{}</code></td><td>{}</td><td><button type="button" class="btn sm" data-atelier="voir" aria-haspopup="dialog" data-ref="{}" aria-label="Aperçu et code de {}">Voir</button></td></tr>"#,
                 esc(id),
                 esc(title),
                 esc(path),
-                if used.contains(id) { r#"<span class="st-xp-used">utilisée</span>"# } else { r#"<span class="st-xp-unused">libre</span>"# }
+                if used.contains(id) { r#"<span class="st-xp-used">utilisée</span>"# } else { r#"<span class="st-xp-unused">libre</span>"# },
+                esc_attr(id),
+                esc_attr(id)
             )
         })
         .collect();
@@ -540,7 +600,7 @@ fn chapter_figures(doc: &Value, ctx: &XpStudioCtx) -> String {
             r#"<p class="st-xp-hint">Manifeste du chapitre en cours de chargement…</p>"#.to_string()
         }
     } else {
-        format!(r#"<table class="st-xp-table"><thead><tr><th>id</th><th>Titre</th><th>Fichier</th><th></th></tr></thead><tbody>{rows}</tbody></table>"#)
+        format!(r#"<table class="st-xp-table"><thead><tr><th>id</th><th>Titre</th><th>Fichier</th><th></th><th></th></tr></thead><tbody>{rows}</tbody></table>"#)
     };
     format!(
         r#"{table}<p class="st-xp-hint">Le code d'une figure interactive est écrit en TikZ : dans la fiche (champ « Code TikZ ») ou dans un fichier <code>{}&lt;id&gt;.tikz</code> (voir <code>doc/guides/FORMAT_EXPRESS.md</code>, § 4.1), déclaré dans <code>figures[]</code> du manifeste du chapitre.</p>"#,
@@ -565,8 +625,8 @@ pub fn render_express_fields(doc: &Value, st: &StudioState, ctx: &XpStudioCtx, r
         figures_of(doc, None, &sites, ctx, root_prefix)
     } else {
         format!(
-            r#"<div class="st-xp-addfig"><span class="st-xp-hint">Figure d'ouverture :</span><button type="button" class="btn sm" {} data-val="accueil-tikz" data-rr="1">{} TikZ</button><button type="button" class="btn sm" {} data-val="accueil-media" data-rr="1">{} Image</button></div>"#,
-            set_attrs("/accueil/figure", "tpl"),
+            r#"<div class="st-xp-addfig"><span class="st-xp-hint">Figure d'ouverture :</span><button type="button" class="btn sm" {}>{} Figure TikZ</button><button type="button" class="btn sm" {} data-val="accueil-media" data-rr="1">{} Image</button></div>"#,
+            atelier_attrs("/accueil/figure", "accueil-tikz"),
             icon("plus", 13, ""),
             set_attrs("/accueil/figure", "tpl"),
             icon("plus", 13, ""),
@@ -595,7 +655,7 @@ pub fn render_express_fields(doc: &Value, st: &StudioState, ctx: &XpStudioCtx, r
     let n_mots = doc["consignes"].as_object().map(|o| o.len()).unwrap_or(0);
 
     format!(
-        r#"<div class="st-ed-body st-xp-ed">
+        r#"<div class="st-ed-body st-xp-ed">{atelier}
   {cmdbar}
   <div class="st-card st-xp-lint"><div class="st-card__hd"><span>Vérification</span></div><div id="st-xp-lint">{lint}</div></div>
   <div class="st-card"><div class="st-card__hd"><span>En-tête</span></div>
@@ -610,6 +670,7 @@ pub fn render_express_fields(doc: &Value, st: &StudioState, ctx: &XpStudioCtx, r
   <div class="st-sections">{secs}</div>
   <button type="button" class="btn" style="justify-content:center" {add_sec}>{ico_p} Ajouter une section</button>
 </div>"#,
+        atelier = atelier_data(st, ctx, root_prefix),
         lint = lint_html(&ctx.lint(doc)),
         t = input("Titre", "/header/title", txt(h, "title"), "str", false, "Nombres complexes"),
         tar = input("Titre arabe", "/header/titleAr", txt(h, "titleAr"), "opt", true, "الأعداد العقدية"),
@@ -687,10 +748,27 @@ mod tests {
             r#"data-sync="b-0-0""#,
             r#"<b>k</b>x"#,
             "data-fmt=\"body\"",
+            r#"data-atelier="modifie" aria-haspopup="dialog" data-ptr="/accueil/figure" data-ref="hero" data-code="""#,
+            r#"data-atelier="modifie" aria-haspopup="dialog" data-ptr="/sections/0/blocks/0/body/1/items/0" data-ref="nope""#,
+            r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="/sections/0/blocks/0/body" data-tpl="figure-tikz""#,
+            r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="/sections/0/blocks/0/body/1/items" data-tpl="accueil-tikz""#,
+            r#"data-atelier="voir" aria-haspopup="dialog" data-ref="hero""#,
         ] {
             assert!(html.contains(needle), "absent : {needle}");
         }
         assert!(!html.contains("\"type\": \"idee\""), "le JSON du bloc n'inclut ni type ni titre");
+        // Données de l'atelier : JSON lisible, fichier de la figure et moteur à la bonne version.
+        let brut = html.split(r#"id="st-tikz">"#).nth(1).and_then(|s| s.split("</script>").next()).unwrap();
+        let v: Value = serde_json::from_str(brut).unwrap();
+        assert_eq!(v["figures"][0], json!({ "id": "hero", "titre": "Héros", "url": "../public/data/2eme-bac-sc-ex/complexes/figures/hero.tikz" }));
+        assert_eq!(v["moteur"], format!("../vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}"));
+        // Sans figure d'ouverture, le bouton ouvre l'atelier au lieu d'ajouter une figure vide.
+        let mut d = doc();
+        d["accueil"].as_object_mut().unwrap().remove("figure");
+        d["sections"][0]["blocks"][0]["body"][1] = json!({ "t": "figure", "code": "% \"a\" <b>\n\\draw (0,0);" });
+        let html = render_express_fields(&d, &st, &ctx(), "");
+        assert!(html.contains(r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="/accueil/figure""#));
+        assert!(html.contains("&#10;\\draw (0,0);"), "les retours à la ligne du code restent dans l'attribut");
     }
 
     #[test]

@@ -9,16 +9,13 @@
   },
   "accueil": {
     "intro": [
-      "Nés de la résolution des équations algébriques et interprétés géométriquement dans le plan par Carl Friedrich Gauss, les nombres complexes reposent sur un nombre $i$ vérifiant $i^2=-1{.}$",
-      "Ils permettent de calculer dans $\\mathbb{C}$, de résoudre toute équation du second degré et de traduire la géométrie du plan par des calculs.",
-      "La difficulté consiste à choisir la bonne écriture, algébrique, trigonométrique ou exponentielle, selon le problème posé."
+      "Nés de la résolution des équations algébriques et interprétés géométriquement dans le plan par Carl Friedrich Gauss (1777–1855), les nombres complexes reposent sur un nombre $i$ vérifiant $i^2=-1{.}$ La difficulté est de choisir la bonne écriture : algébrique, trigonométrique ou exponentielle."
     ],
-    "portrait": {
-      "name": "Carl Friedrich Gauss",
-      "dates": "1777–1855",
-      "src": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Carl_Friedrich_Gauss_1840_by_Jensen.jpg",
-      "alt": "Portrait de Carl Friedrich Gauss",
-      "quote": "« Les mathématiques sont la reine des sciences, et l’arithmétique est la reine des mathématiques. »"
+    "figure": {
+      "kind": "tikz",
+      "ref": "plan",
+      "alt": "Le plan complexe : un point M(z) à déplacer, son conjugué et son image par une rotation de centre O",
+      "legend": "Déplacez $M(z)$ : son conjugué $\\bar z$ et le point d’affixe $e^{i\\theta}z$ le suivent."
     }
   },
   "lexique": [
@@ -389,44 +386,24 @@
     {
       "id": "a",
       "court": "Écrire et comparer",
-      "title": "Écriture algébrique et égalité de complexes",
+      "title": "Écrire et comparer",
       "titleAr": "الشكل الجبري وتساوي عددين عقديين",
-      "depart": "Un seul nombre nouveau, $i$, avec $i^2=-1{.}$",
-      "objectif": "Écrire un complexe avec deux réels, et reconnaître deux complexes égaux.",
       "blocks": [
         {
           "type": "idee",
-          "title": "Deux réels, un seul nombre",
-          "titleAr": "عددان حقيقيان يكوّنان عددا عقديا",
+          "title": "",
           "body": [
-            "Tout nombre complexe $z$ s’écrit de manière \\blank[c0]{unique} sous \\terme{algebrique}{forme algébrique} :",
+            "Tout nombre complexe $z$ s’écrit de manière \\blank[c0]{unique} sous la forme $z=x+iy$, où $x$ et $y$ sont réels et $i^2=-1{.}$ C’est sa \\terme{algebrique}{forme algébrique}.",
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$z=x+iy$",
-                  "label": "l’écriture"
+                  "label": "Partie réelle",
+                  "text": "$\\operatorname{Re}(z)=x$"
                 },
                 {
-                  "text": "$(x\\,;y)\\in\\mathbb{R}^2$",
-                  "label": "deux réels"
-                },
-                {
-                  "text": "$i^2=-1$",
-                  "label": "la règle"
-                }
-              ]
-            },
-            {
-              "t": "lot",
-              "items": [
-                {
-                  "text": "$\\operatorname{Re}(z)=x$",
-                  "label": "partie réelle"
-                },
-                {
-                  "text": "$\\operatorname{Im}(z)= \\blank[c1]{y}$",
-                  "label": "partie imaginaire, sans $i$"
+                  "label": "Partie imaginaire, sans $i$",
+                  "text": "$\\operatorname{Im}(z)=\\blank[c1]{y}$"
                 }
               ]
             },
@@ -454,19 +431,18 @@
         },
         {
           "type": "idee",
-          "title": "Quand une partie s’efface ?",
-          "titleAr": "حين ينعدم أحد الجزأين",
+          "title": "",
           "body": [
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$z\\in\\mathbb{R}\\iff \\blank[c2]{\\operatorname{Im}(z)=0}$",
-                  "label": "$z$ est réel"
+                  "label": "$z$ est réel",
+                  "text": "$z\\in\\mathbb{R}\\iff\\blank[c2]{\\operatorname{Im}(z)=0}$"
                 },
                 {
-                  "text": "$z\\in i\\mathbb{R}\\iff\\operatorname{Re}(z)=0$",
-                  "label": "$z$ est imaginaire pur"
+                  "label": "$z$ est \\terme{pur}{imaginaire pur}",
+                  "text": "$z\\in i\\mathbb{R}\\iff\\operatorname{Re}(z)=0$"
                 }
               ]
             }
@@ -479,15 +455,19 @@
         },
         {
           "type": "idee",
-          "title": "Égaux, jusque dans leurs parties",
-          "titleAr": "يتساوى عددان عقديان إذا تساوت أجزاؤهما",
+          "title": "",
           "body": [
-            "Par \\blank[c3]{unicité} de la forme algébrique :",
+            "Par \\blank[c3]{unicité} de la forme algébrique, une égalité de complexes se lit partie par partie.",
             {
-              "t": "eq",
-              "text": "$z=z'\\iff\\operatorname{Re}(z)=\\operatorname{Re}(z')$ \\blank[c4]{et} $\\operatorname{Im}(z)=\\operatorname{Im}(z')$"
-            },
-            "En particulier, $z=0\\iff\\operatorname{Re}(z)=0$ et $\\operatorname{Im}(z)=0{.}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Égalité",
+                  "text": "$z=z'\\iff\\operatorname{Re}(z)=\\operatorname{Re}(z')$ \\blank[c4]{et} $\\operatorname{Im}(z)=\\operatorname{Im}(z')$",
+                  "encadre": true
+                }
+              ]
+            }
           ],
           "trous": {
             "c4": {
@@ -501,18 +481,19 @@
           }
         },
         {
-          "type": "cadre",
-          "title": "Cela permet de",
-          "titleAr": "بفضل ذلك نستطيع",
+          "type": "idee",
+          "title": "",
           "body": [
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "résoudre un \\terme{systeme}{système} en $x$ et $y$ à partir d’une égalité de complexes ;",
-                "déterminer des \\terme{parametre}{paramètres réels} pour que deux complexes soient égaux ;",
-                "montrer qu’un complexe est nul, réel ou \\terme{pur}{imaginaire pur}."
+                {
+                  "label": "Nombre nul",
+                  "text": "$z=0\\iff\\operatorname{Re}(z)=0$ et $\\operatorname{Im}(z)=0$"
+                }
               ]
-            }
+            },
+            "Une seule égalité dans $\\mathbb{C}$ donne donc deux équations réelles : de quoi résoudre un \\terme{systeme}{système} ou trouver des \\terme{parametre}{paramètres réels}."
           ]
         },
         {
@@ -674,41 +655,33 @@
             }
           }
         }
-      ],
-      "bilan": [
-        "Je sais lire $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$ sur $z=x+iy{.}$",
-        "Je sais transformer $z=z'$ en deux équations réelles.",
-        "Je sais vérifier ma solution en la remplaçant."
       ]
     },
     {
       "id": "b",
       "court": "Calculer",
-      "title": "Opérations dans l’ensemble $\\mathbb{C}$",
+      "title": "Calculer",
       "titleAr": "العمليات الحسابية في المجموعة $\\mathbb{C}$",
-      "depart": "La forme $x+iy$ est fixée ; $i^2$ vaut $-1{.}$",
-      "objectif": "Ramener toute somme, tout produit, tout quotient à la forme algébrique.",
       "blocks": [
         {
           "type": "idee",
-          "title": "Calculer comme toujours, avec $i^2=-1$",
-          "titleAr": "نحسب كما اعتدنا، مع $i^2=-1$",
+          "title": "",
           "body": [
-            "Pour $z=x+iy$ et $z'=x'+iy'$, où $x$, $y$, $x'$, $y'$ et $\\lambda$ sont réels :",
+            "On calcule dans $\\mathbb{C}$ comme dans $\\mathbb{R}$, en remplaçant $i^2$ par $-1{.}$ Pour $z=x+iy$ et $z'=x'+iy'$ :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "somme",
+                  "label": "Somme",
                   "text": "$z+z'=(x+x')+i( \\blank[c10]{y+y'} )$"
                 },
                 {
-                  "label": "produit par un réel",
+                  "label": "Produit par un réel $\\lambda$",
                   "text": "$\\lambda z=\\lambda x+i(\\lambda y)$"
                 },
                 {
-                  "label": "produit",
-                  "text": "$zz'= \\blank[c11]{xx'-yy'} +\\,i(xy'+yx')$"
+                  "label": "Produit",
+                  "text": "$zz'=\\blank[c11]{xx'-yy'}+\\,i(xy'+yx')$"
                 }
               ]
             }
@@ -729,24 +702,24 @@
         },
         {
           "type": "idee",
-          "title": "Diviser, c’est apprivoiser le dénominateur",
-          "titleAr": "لكي نقسم، نجعل المقام حقيقيا",
+          "title": "",
           "body": [
-            "Pour $z\\neq0$, on multiplie le numérateur et le dénominateur par $x-iy$ :",
+            "Pour diviser, on rend le dénominateur réel : on multiplie en haut et en bas par $x-iy{.}$",
             {
-              "t": "eq",
-              "text": "$\\dfrac1z=\\dfrac{x-iy}{D}$  avec  $D= \\blank[c12]{x^2+y^2}$"
-            },
-            {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$\\dfrac{z'}{z}=z'\\times\\dfrac1z$",
-                  "label": "le quotient"
+                  "label": "Inverse, $z\\neq0$",
+                  "text": "$\\dfrac1z=\\dfrac{x-iy}{\\blank[c12]{x^2+y^2}}$",
+                  "encadre": true
                 },
                 {
-                  "text": "$\\dfrac1i=-i$",
-                  "label": "à retenir"
+                  "label": "Quotient",
+                  "text": "$\\dfrac{z'}{z}=z'\\times\\dfrac1z$"
+                },
+                {
+                  "label": "À retenir",
+                  "text": "$\\dfrac1i=-i$"
                 }
               ]
             }
@@ -1036,41 +1009,36 @@
     {
       "id": "c",
       "court": "Géométrie et affixes",
-      "title": "Représentation géométrique et affixes",
+      "title": "Géométrie et affixes",
       "titleAr": "التمثيل الهندسي واللحق",
-      "depart": "Les réels $x$ et $y$ sont aussi les coordonnées d’un point.",
-      "objectif": "Traduire un alignement ou un milieu par un calcul.",
       "blocks": [
         {
           "type": "idee",
-          "title": "Chaque nombre a sa place",
-          "titleAr": "لكل عدد موضعه في المستوى",
+          "title": "",
           "body": [
-            "Le plan est muni d’un repère orthonormé direct $(O\\,;\\overrightarrow{e_1}\\,;\\overrightarrow{e_2}){.}$ À tout complexe $z=x+iy$ correspond un unique point $M(x\\,;y){.}$",
-            {
-              "t": "ul",
-              "items": [
-                "$M$ est le \\blank[c13]{point image} de $z$, noté $M(z)$ ;",
-                "$z$ est l’\\terme{affixe}{affixe} de $M$ et du vecteur $\\overrightarrow{OM}{.}$"
-              ]
-            }
+            "Le plan est muni d’un repère orthonormé direct $(O\\,;\\overrightarrow{e_1}\\,;\\overrightarrow{e_2}){.}$ À tout complexe $z=x+iy$ correspond un unique point $M(x\\,;y)$, son \\blank[c13]{point image}, noté $M(z){.}$ On dit que $z$ est l’\\terme{affixe}{affixe} de $M$ et du vecteur $\\overrightarrow{OM}{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Un vecteur est aussi un nombre",
-          "titleAr": "للمتجهة أيضا عدد يمثلها",
+          "title": "",
           "body": [
             {
-              "t": "eq",
-              "text": "$\\operatorname{Aff}(\\overrightarrow{AB})= \\blank[c14]{z_B-z_A}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Affixe d’un vecteur",
+                  "text": "$\\operatorname{Aff}(\\overrightarrow{AB})=\\blank[c14]{z_B-z_A}$",
+                  "encadre": true
+                }
+              ]
             },
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "affixe",
               "alt": "Vecteur AB et son représentant d’origine O",
-              "caption": "Deux représentants du même vecteur."
+              "caption": "Le vecteur $\\overrightarrow{AB}$ et son représentant d’origine $O{.}$"
             }
           ],
           "trous": {
@@ -1085,49 +1053,47 @@
         },
         {
           "type": "idee",
-          "title": "Quand la géométrie devient calcul ?",
-          "titleAr": "حين تصير الهندسة حسابا",
+          "title": "",
           "body": [
             {
-              "t": "table",
-              "head": [
-                "Géométrie",
-                "Affixes"
-              ],
-              "rows": [
-                [
-                  "$OABC$ parallélogramme",
-                  "$z_C=z_B-z_A$"
-                ],
-                [
-                  "$I$ milieu de $[AB]$",
-                  "$z_I= \\blank[c15]{\\dfrac{z_A+z_B}{2}}$"
-                ],
-                [
-                  "$A$, $B$, $C$ distincts et alignés",
-                  "$\\dfrac{z_C-z_A}{z_B-z_A}\\in \\blank[c16]{\\mathbb{R}}$"
-                ]
-              ],
-              "rowHead": true,
-              "cols": [
-                46,
-                54
-              ],
-              "label": "De la géométrie aux affixes"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$OABC$ est un parallélogramme",
+                  "text": "$z_C=z_B-z_A$"
+                },
+                {
+                  "label": "$I$ est le milieu de $[AB]$",
+                  "text": "$z_I=\\blank[c15]{\\dfrac{z_A+z_B}{2}}$"
+                }
+              ]
             },
             {
               "t": "figure",
-              "kind": "tikz",
-              "ref": "parallelogramme",
-              "alt": "Parallélogramme OABC",
-              "caption": "$\\overrightarrow{OA}=\\overrightarrow{CB}{.}$"
+              "items": [
+                {
+                  "kind": "tikz",
+                  "ref": "parallelogramme",
+                  "alt": "Parallélogramme OABC",
+                  "legend": "Le parallélogramme $OABC$ : $\\overrightarrow{OA}=\\overrightarrow{CB}{.}$"
+                },
+                {
+                  "kind": "tikz",
+                  "ref": "milieu",
+                  "alt": "Milieu I du segment AB",
+                  "legend": "Le milieu $I$ de $[AB]{.}$"
+                }
+              ]
             },
             {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "milieu",
-              "alt": "Milieu I du segment AB",
-              "caption": "$I$ est à égale distance de $A$ et de $B{.}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$A$, $B$ et $C$, distincts, sont alignés",
+                  "text": "$\\dfrac{z_C-z_A}{z_B-z_A}\\in\\blank[c16]{\\mathbb{R}}$",
+                  "encadre": true
+                }
+              ]
             }
           ],
           "trous": {
@@ -1389,24 +1355,20 @@
     {
       "id": "d",
       "court": "Conjugué",
-      "title": "Conjugué d’un nombre complexe",
+      "title": "Conjugué",
       "titleAr": "مرافق عدد عقدي وخاصياته",
-      "depart": "Pour rendre un dénominateur réel, on a multiplié par $x-iy{.}$",
-      "objectif": "Reconnaître un réel ou un imaginaire pur sans revenir à $x+iy{.}$",
       "blocks": [
         {
           "type": "idee",
-          "title": "Le reflet d’un nombre",
-          "titleAr": "انعكاس العدد في المرآة",
+          "title": "",
           "body": [
-            "Le \\terme{conjugue}{conjugué} de $z=x+iy$ est $\\bar z= \\blank[c17]{x-iy}$.",
-            "Le point $M'(\\bar z)$ est le symétrique de $M(z)$ par rapport à \\blank[c18]{l’axe des abscisses}.",
+            "Le \\terme{conjugue}{conjugué} de $z=x+iy$ est $\\bar z=\\blank[c17]{x-iy}$. Le point $M'(\\bar z)$ est le symétrique de $M(z)$ par rapport à \\blank[c18]{l’axe des abscisses}.",
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "conjugue",
               "alt": "Le point M(z) et ses symétriques M′, P et Q",
-              "caption": "$M'$, $P$, $Q$ : trois symétriques de $M{.}$"
+              "caption": "Un nombre, son conjugué et leurs opposés."
             }
           ],
           "trous": {
@@ -1429,23 +1391,23 @@
         },
         {
           "type": "idee",
-          "title": "Un nombre et son reflet disent tout",
-          "titleAr": "العدد ومرافقه يكشفان جزأيه",
+          "title": "",
           "body": [
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$\\operatorname{Re}(z)=\\dfrac{z+\\bar z}{2}$",
-                  "label": "la somme donne $x$"
+                  "label": "Partie réelle",
+                  "text": "$\\operatorname{Re}(z)=\\dfrac{z+\\bar z}{2}$"
                 },
                 {
-                  "text": "$\\operatorname{Im}(z)=\\dfrac{z-\\bar z}{2i}$",
-                  "label": "la différence donne $y$"
+                  "label": "Partie imaginaire",
+                  "text": "$\\operatorname{Im}(z)=\\dfrac{z-\\bar z}{2i}$"
                 },
                 {
-                  "text": "$z\\bar z= \\blank[c19]{x^2+y^2}$",
-                  "label": "le produit est réel"
+                  "label": "Produit, toujours réel",
+                  "text": "$z\\bar z=\\blank[c19]{x^2+y^2}$",
+                  "encadre": true
                 }
               ]
             }
@@ -1453,19 +1415,19 @@
         },
         {
           "type": "idee",
-          "title": "Reconnaître sans développer",
-          "titleAr": "نعرف طبيعة العدد من مرافقه",
+          "title": "",
           "body": [
+            "Le conjugué dit si un nombre est réel ou imaginaire pur, sans calculer $x$ et $y{.}$",
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$z\\in\\mathbb{R}\\iff\\bar z=z$",
-                  "label": "$z$ est réel"
+                  "label": "$z$ est réel",
+                  "text": "$z\\in\\mathbb{R}\\iff\\bar z=z$"
                 },
                 {
-                  "text": "$z\\in i\\mathbb{R}\\iff \\blank[c20]{\\bar z=-z}$",
-                  "label": "$z$ est imaginaire pur"
+                  "label": "$z$ est imaginaire pur",
+                  "text": "$z\\in i\\mathbb{R}\\iff\\blank[c20]{\\bar z=-z}$"
                 }
               ]
             }
@@ -1473,19 +1435,18 @@
         },
         {
           "type": "idee",
-          "title": "Le reflet suit les opérations",
-          "titleAr": "المرافق ينسجم مع العمليات",
+          "title": "",
           "body": [
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$\\overline{z+z'}=\\bar z+\\bar z'$",
-                  "label": "somme"
+                  "label": "Conjugué d’une somme",
+                  "text": "$\\overline{z+z'}=\\bar z+\\bar z'$"
                 },
                 {
-                  "text": "$\\overline{zz'}= \\blank[c21]{\\bar z\\times \\bar z'}$",
-                  "label": "produit"
+                  "label": "Conjugué d’un produit",
+                  "text": "$\\overline{zz'}=\\blank[c21]{\\bar z\\times\\bar z'}$"
                 }
               ]
             }
@@ -1708,27 +1669,21 @@
     {
       "id": "e",
       "court": "Module",
-      "title": "Module et interprétation géométrique",
+      "title": "Module",
       "titleAr": "معيار عدد عقدي وتأويله الهندسي",
-      "depart": "Le produit $z\\bar z$ est un réel positif.",
-      "objectif": "Calculer des distances, reconnaître cercles et médiatrices.",
       "blocks": [
         {
           "type": "idee",
-          "title": "À quelle distance de l’origine ?",
-          "titleAr": "كم تبعد النقطة عن أصل المعلم؟",
+          "title": "",
           "body": [
-            "Le \\terme{module}{module} de $z=x+iy$ est un réel positif.",
+            "Le \\terme{module}{module} de $z=x+iy$ est la distance $OM$ : c’est un réel positif.",
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$|z|=\\sqrt{z\\bar z}$",
-                  "label": "le module"
-                },
-                {
-                  "text": "$z\\bar z= \\blank[c22]{x^2+y^2}$",
-                  "label": "sous la racine"
+                  "label": "Module",
+                  "text": "$|z|=\\sqrt{z\\bar z}=\\sqrt{\\blank[c22]{x^2+y^2}}$",
+                  "encadre": true
                 }
               ]
             },
@@ -1737,29 +1692,29 @@
               "kind": "tikz",
               "ref": "module",
               "alt": "Triangle rectangle de côtés x et y et d’hypoténuse OM",
-              "caption": "Le module est l’hypoténuse."
+              "caption": "Le module est l’hypoténuse d’un triangle rectangle."
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Mesurer, puis comparer",
-          "titleAr": "نقيس المسافات ونقارنها",
+          "title": "",
           "body": [
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "distance de $A(a)$ à $B(b)$",
-                  "text": "$AB= \\blank[c23]{|b-a|}$"
+                  "label": "Distance de $A(a)$ à $B(b)$",
+                  "text": "$AB=\\blank[c23]{|b-a|}$",
+                  "encadre": true
                 },
                 {
-                  "label": "produit",
-                  "text": "$|zz'|= \\blank[c24]{|z||z'|}$"
+                  "label": "Module d’un produit",
+                  "text": "$|zz'|=\\blank[c24]{|z||z'|}$"
                 },
                 {
-                  "label": "inégalité triangulaire",
-                  "text": "$|z+z'| \\blank[c25]{\\le} |z|+|z'|$"
+                  "label": "Inégalité triangulaire",
+                  "text": "$|z+z'|\\blank[c25]{\\le}|z|+|z'|$"
                 }
               ]
             }
@@ -1784,18 +1739,18 @@
         },
         {
           "type": "idee",
-          "title": "Une égalité dessine une figure",
-          "titleAr": "متساوية ترسم مجموعة نقط",
+          "title": "",
           "body": [
+            "Une égalité de modules décrit un ensemble de points $M(z)$ :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "$|z-a|=r$,  $r>0$",
+                  "label": "$|z-a|=r$, avec $r>0$",
                   "text": "\\blank[c26]{cercle} de centre $A$ et de rayon $r$"
                 },
                 {
-                  "label": "$|z-a|=|z-b|$,  $a\\neq b$",
+                  "label": "$|z-a|=|z-b|$, avec $a\\neq b$",
                   "text": "\\blank[c27]{médiatrice} de $[AB]$"
                 }
               ]
@@ -1806,12 +1761,14 @@
                 {
                   "kind": "tikz",
                   "ref": "cercle",
-                  "alt": "Cercle de centre A et de rayon r"
+                  "alt": "Cercle de centre A et de rayon r",
+                  "legend": "Les points tels que $|z-a|=r{.}$"
                 },
                 {
                   "kind": "tikz",
                   "ref": "mediatrice",
-                  "alt": "Médiatrice du segment AB"
+                  "alt": "Médiatrice du segment AB",
+                  "legend": "Les points tels que $|z-a|=|z-b|{.}$"
                 }
               ]
             }
@@ -2162,27 +2119,30 @@
     {
       "id": "f",
       "court": "Forme trigonométrique",
-      "title": "Forme trigonométrique d’un complexe non nul",
+      "title": "Forme trigonométrique",
       "titleAr": "الشكل المثلثي لعدد عقدي غير منعدم",
-      "depart": "Le module donne la distance $OM{.}$ Il manque la direction.",
-      "objectif": "Repérer $z$ par $r$ et $\\theta$ pour multiplier, diviser, élever à une puissance.",
       "blocks": [
         {
           "type": "idee",
-          "title": "Une distance, une direction",
-          "titleAr": "مسافة واتجاه",
+          "title": "",
           "body": [
-            "Soit $z\\neq0$ d’image $M{.}$ Un \\terme{argument}{argument} de $z$ est une mesure $\\theta$ de l’angle orienté $(\\overrightarrow{e_1};\\overrightarrow{OM}){.}$ On note $\\arg(z)\\equiv\\theta\\ [2\\pi]{.}$",
+            "Soit $z\\neq0$ d’image $M{.}$ Un \\terme{argument}{argument} de $z$ est une mesure $\\theta$ de l’angle orienté $(\\overrightarrow{e_1}\\,;\\overrightarrow{OM}){.}$ On note $\\arg(z)\\equiv\\theta\\ [2\\pi]{.}$",
             {
-              "t": "eq",
-              "text": "$z=|z|\\,( \\blank[c28]{\\cos \\theta +i\\sin \\theta} )$ ${=}\\;[\\,|z|\\,;\\theta\\,]$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Forme trigonométrique",
+                  "text": "$z=|z|\\,( \\blank[c28]{\\cos \\theta +i\\sin \\theta} )=[\\,|z|\\,;\\theta\\,]$",
+                  "encadre": true
+                }
+              ]
             },
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "trigo",
               "alt": "Le point M repéré par sa distance r à l’origine et son angle θ",
-              "caption": "Une distance $r$, un angle $\\theta{.}$"
+              "caption": "Le module $r$ et l’argument $\\theta{.}$"
             }
           ],
           "trous": {
@@ -2193,15 +2153,14 @@
         },
         {
           "type": "idee",
-          "title": "De $x+iy$ vers $r$ et $\\theta$",
-          "titleAr": "من $x+iy$ إلى $r$ و $\\theta$",
+          "title": "",
           "body": [
-            "Pour $z=x+iy\\neq0$ :",
+            "Pour écrire $z=x+iy$, non nul, sous forme trigonométrique :",
             {
               "t": "ol",
               "items": [
-                "calculer $r=\\sqrt{x^2+y^2}$ ;",
-                "lire $\\cos\\theta= \\blank[c29]{\\dfrac xr}$ et $\\sin\\theta= \\blank[c30]{\\dfrac yr}$ ;",
+                "calculer $r=\\sqrt{x^2+y^2}$ ;",
+                "lire $\\cos\\theta=\\blank[c29]{\\dfrac xr}$ et $\\sin\\theta=\\blank[c30]{\\dfrac yr}$ ;",
                 "en déduire $\\theta$ modulo $2\\pi{.}$"
               ]
             }
@@ -2217,41 +2176,26 @@
         },
         {
           "type": "idee",
-          "title": "Multiplier, c’est tourner",
-          "titleAr": "الضرب يعني الدوران",
+          "title": "",
           "body": [
-            "Avec $z=[r\\,;\\theta]$, $z'=[r'\\,;\\theta']$ et $n\\in\\mathbb{Z}$ :",
+            "Les opérations deviennent alors très simples. Avec $z=[r\\,;\\theta]$ et $z'=[r'\\,;\\theta']$ :",
             {
-              "t": "table",
-              "head": [
-                "Opération",
-                "Module",
-                "Argument"
-              ],
-              "rows": [
-                [
-                  "$zz'$",
-                  "$rr'$",
-                  "$\\theta+\\theta'$"
-                ],
-                [
-                  "$\\dfrac{z}{z'}$",
-                  "$\\dfrac{r}{r'}$",
-                  "$\\blank[c31]{\\theta -\\theta '}$"
-                ],
-                [
-                  "$z^n$",
-                  "$r^n$",
-                  "$\\blank[c32]{n\\theta}$"
-                ]
-              ],
-              "rowHead": true,
-              "cols": [
-                30,
-                30,
-                40
-              ],
-              "label": "Opérations sur la forme trigonométrique"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Produit",
+                  "text": "$zz'=[\\,rr'\\,;\\theta+\\theta'\\,]$"
+                },
+                {
+                  "label": "Quotient",
+                  "text": "$\\dfrac{z}{z'}=\\left[\\,\\dfrac{r}{r'}\\,;\\blank[c31]{\\theta -\\theta '}\\,\\right]$"
+                },
+                {
+                  "label": "Puissance, $n\\in\\mathbb{Z}$",
+                  "text": "$z^n=[\\,r^n\\,;\\blank[c32]{n\\theta}\\,]$",
+                  "encadre": true
+                }
+              ]
             }
           ],
           "trous": {
@@ -2734,20 +2678,23 @@
     {
       "id": "g",
       "court": "Angles",
-      "title": "Arguments, angles orientés et alignement",
+      "title": "Angles",
       "titleAr": "عمدة عدد عقدي والزوايا الموجهة",
-      "depart": "L’argument d’un quotient d’affixes mesure un angle.",
-      "objectif": "Trouver la nature d’un triangle, prouver une orthogonalité ou une cocyclicité.",
       "blocks": [
         {
           "type": "idee",
-          "title": "L’angle caché dans un quotient",
-          "titleAr": "نقرأ الزاوية في خارج القسمة",
+          "title": "",
           "body": [
-            "Si $A\\neq B$ et $C\\neq D$ :",
+            "L’argument d’un quotient d’affixes mesure un angle. Si $A\\neq B$ et $C\\neq D$ :",
             {
-              "t": "eq",
-              "text": "$(\\overrightarrow{AB};\\overrightarrow{CD})\\equiv \\blank[c33]{\\arg} \\left(\\dfrac{z_D-z_C}{z_B-z_A}\\right)\\ [2\\pi]$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Angle orienté",
+                  "text": "$(\\overrightarrow{AB}\\,;\\overrightarrow{CD})\\equiv\\blank[c33]{\\arg}\\left(\\dfrac{z_D-z_C}{z_B-z_A}\\right)\\ [2\\pi]$",
+                  "encadre": true
+                }
+              ]
             },
             {
               "t": "figure",
@@ -2770,19 +2717,19 @@
         },
         {
           "type": "idee",
-          "title": "Perpendiculaires ou parallèles ?",
-          "titleAr": "متعامدان أم متوازيان؟",
+          "title": "",
           "body": [
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "perpendiculaires",
-                  "text": "$(AB)\\perp(CD)\\iff\\dfrac{z_D-z_C}{z_B-z_A}\\in \\blank[c34]{i\\mathbb{R}*}$"
+                  "label": "$(AB)$ et $(CD)$ sont perpendiculaires",
+                  "text": "$\\dfrac{z_D-z_C}{z_B-z_A}\\in\\blank[c34]{i\\mathbb{R}^*}$",
+                  "encadre": true
                 },
                 {
-                  "label": "parallèles",
-                  "text": "$(AB)\\parallel(CD)\\iff\\dfrac{z_D-z_C}{z_B-z_A}\\in\\mathbb{R}^*$"
+                  "label": "$(AB)$ et $(CD)$ sont parallèles",
+                  "text": "$\\dfrac{z_D-z_C}{z_B-z_A}\\in\\mathbb{R}^*$"
                 }
               ]
             }
@@ -2790,7 +2737,7 @@
           "trous": {
             "c34": {
               "choix": [
-                "\\mathbb{R}*",
+                "\\mathbb{R}^*",
                 "\\mathbb{R}"
               ],
               "indice": "Un angle droit donne un imaginaire pur non nul.",
@@ -2800,13 +2747,13 @@
         },
         {
           "type": "idee",
-          "title": "Quatre points, une seule condition",
-          "titleAr": "أربع نقط وشرط واحد",
+          "title": "",
           "body": [
-            "$A$, $B$, $C$, $D$, deux à deux distincts, sont alignés ou \\blank[c35]{cocycliques} si et seulement si :",
+            "Quatre points $A$, $B$, $C$ et $D$, deux à deux distincts, sont alignés ou \\blank[c35]{cocycliques} si et seulement si :",
             {
               "t": "eq",
-              "text": "$\\dfrac{z_C-z_A}{z_B-z_A}\\times\\dfrac{z_B-z_D}{z_C-z_D}\\in\\mathbb{R}$"
+              "text": "$\\dfrac{z_C-z_A}{z_B-z_A}\\times\\dfrac{z_B-z_D}{z_C-z_D}\\in\\mathbb{R}$",
+              "encadre": true
             }
           ],
           "trous": {
@@ -3233,21 +3180,21 @@
     {
       "id": "h",
       "court": "Second degré",
-      "title": "Équations du second degré dans $\\mathbb{C}$",
+      "title": "Second degré",
       "titleAr": "المعادلات من الدرجة الثانية في $\\mathbb{C}$",
-      "depart": "Dans $\\mathbb{R}$, on s’arrêtait à $\\Delta<0{.}$",
-      "objectif": "Résoudre toute équation du second degré à coefficients réels.",
       "blocks": [
         {
           "type": "idee",
-          "title": "Même un négatif a ses racines",
-          "titleAr": "للعدد السالب أيضا جذور مربعة",
+          "title": "",
           "body": [
+            "Tout réel $a\\neq0$ possède \\blank[c36]{deux} racines carrées opposées dans $\\mathbb{C}{.}$",
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "Tout réel $a\\neq0$ possède \\blank[c36]{deux} racines carrées opposées dans $\\mathbb{C}{.}$",
-                "Pour $a<0$ : $z^2=a\\iff z= \\blank[c37]{i\\sqrt{-a}}$ ou $z=-i\\sqrt{-a}{.}$"
+                {
+                  "label": "Racines carrées d’un réel $a\\lt0$",
+                  "text": "$z^2=a\\iff z=\\blank[c37]{i\\sqrt{-a}}$ ou $z=-i\\sqrt{-a}$"
+                }
               ]
             }
           ],
@@ -3266,71 +3213,56 @@
         },
         {
           "type": "idee",
-          "title": "Le signe de $\\Delta$ décide",
-          "titleAr": "إشارة $\\Delta$ تحسم الأمر",
+          "title": "",
           "body": [
-            "Pour $(E):az^2+bz+c=0$, avec $a,\\,b,\\,c$ réels et $a\\neq0$, on calcule le \\terme{discriminant}{discriminant} $\\Delta=b^2-4ac{.}$",
+            "Pour résoudre $(E):az^2+bz+c=0$, avec $a$, $b$, $c$ réels et $a\\neq0$, on calcule le \\terme{discriminant}{discriminant} $\\Delta=b^2-4ac{.}$",
             {
-              "t": "table",
-              "head": [
-                "Signe",
-                "Nature",
-                "Solutions"
-              ],
-              "rows": [
-                [
-                  "$\\Delta>0$",
-                  "deux réelles",
-                  "$\\dfrac{-b\\pm\\sqrt\\Delta}{2a}$"
-                ],
-                [
-                  "$\\Delta=0$",
-                  "une double",
-                  "$\\blank[c38]{\\dfrac{-b}{2a}}$"
-                ],
-                [
-                  "$\\Delta<0$",
-                  "deux conjuguées",
-                  "$\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}$"
-                ]
-              ],
-              "rowHead": true,
-              "cols": [
-                24,
-                34,
-                42
-              ],
-              "label": "Solutions selon le signe de delta"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$\\Delta>0$, deux solutions réelles",
+                  "text": "$z=\\dfrac{-b\\pm\\sqrt\\Delta}{2a}$"
+                },
+                {
+                  "label": "$\\Delta=0$, une solution double",
+                  "text": "$z=\\blank[c38]{\\dfrac{-b}{2a}}$"
+                },
+                {
+                  "label": "$\\Delta\\lt0$, deux solutions conjuguées",
+                  "text": "$z=\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}$",
+                  "encadre": true
+                }
+              ]
             },
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "delta",
               "alt": "Solutions de l’équation du second degré selon le signe de Δ",
-              "caption": "Les solutions selon le signe de $\\Delta{.}$"
+              "caption": "Les solutions de $z^2-4z+c=0$ selon le signe de $\\Delta{.}$"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Des solutions à la factorisation",
-          "titleAr": "من الحلول إلى التعميل",
+          "title": "",
           "body": [
+            "Si $z_1$ et $z_2$ sont les solutions de $(E)$ :",
             {
-              "t": "eq",
-              "text": "$az^2+bz+c= \\blank[c39]{a(z-z_1)(z-z_2)}$"
-            },
-            "$z_1$ et $z_2$ sont les solutions de $(E)$ si et seulement si :",
-            {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$z_1+z_2= \\blank[c40]{-\\dfrac ba}$",
-                  "label": "leur somme"
+                  "label": "Factorisation",
+                  "text": "$az^2+bz+c=\\blank[c39]{a(z-z_1)(z-z_2)}$",
+                  "encadre": true
                 },
                 {
-                  "text": "$z_1z_2= \\blank[c41]{\\dfrac ca}$",
-                  "label": "leur produit"
+                  "label": "Somme",
+                  "text": "$z_1+z_2=\\blank[c40]{-\\dfrac ba}$"
+                },
+                {
+                  "label": "Produit",
+                  "text": "$z_1z_2=\\blank[c41]{\\dfrac ca}$"
                 }
               ]
             }
@@ -3599,7 +3531,20 @@
                 "On remplace $z$ par $iy$, avec $y$ réel. Un complexe est nul quand ses deux parties le sont. Voici la partie réelle, puis la partie imaginaire :",
                 {
                   "t": "calc",
-                  "rows": []
+                  "rows": [
+                    [
+                      "",
+                      "6y^2-12y",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "-y^3+2y^2+10y-20",
+                      "=",
+                      "0"
+                    ]
+                  ]
                 }
               ]
             },
@@ -3873,27 +3818,25 @@
     {
       "id": "i",
       "court": "Notation exponentielle",
-      "title": "Notation exponentielle $re^{i\\theta}$",
+      "title": "Notation exponentielle",
       "titleAr": "الترميز الأسي لعدد عقدي",
-      "depart": "Les modules se multiplient, les arguments s’ajoutent, comme des exposants.",
-      "objectif": "Calculer vite, et préparer les formules de Moivre et d’Euler.",
       "blocks": [
         {
           "type": "idee",
-          "title": "Un nombre qui tourne",
-          "titleAr": "عدد يدور على الدائرة",
+          "title": "",
           "body": [
-            "Pour tout réel $\\theta$ :",
+            "Les modules se multiplient, les arguments s’ajoutent : ils se comportent comme des exposants. D’où cette notation, pour tout réel $\\theta$ :",
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$e^{i\\theta}= \\blank[c42]{\\cos \\theta +i\\sin \\theta}$",
-                  "label": "la définition"
+                  "label": "Définition",
+                  "text": "$e^{i\\theta}=\\blank[c42]{\\cos \\theta +i\\sin \\theta}$",
+                  "encadre": true
                 },
                 {
-                  "text": "$|e^{i\\theta}|= \\blank[c43]{1}$",
-                  "label": "son module"
+                  "label": "Module",
+                  "text": "$|e^{i\\theta}|=\\blank[c43]{1}$"
                 }
               ]
             },
@@ -3902,9 +3845,17 @@
               "kind": "tikz",
               "ref": "expo",
               "alt": "Le point d’affixe exponentielle iθ sur le cercle trigonométrique",
-              "caption": "$e^{i\\theta}$ parcourt le cercle de rayon $1{.}$"
+              "caption": "Le point d’affixe $e^{i\\theta}$ tourne quand $\\theta$ varie."
             },
-            "Tout complexe non nul de module $r$ et d’argument $\\theta$ s’écrit $z= \\blank[c44]{re^{i\\theta }}$."
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$z\\neq0$, de module $r$ et d’argument $\\theta$",
+                  "text": "$z=\\blank[c44]{re^{i\\theta }}$"
+                }
+              ]
+            }
           ],
           "trous": {
             "c42": {
@@ -3922,24 +3873,23 @@
         },
         {
           "type": "idee",
-          "title": "Laisser travailler les exposants",
-          "titleAr": "الأسس تسهّل الحساب",
+          "title": "",
           "body": [
-            "Avec $z=re^{i\\theta}$ et $z'=r'e^{i\\theta'}$ :",
+            "Avec $z=re^{i\\theta}$ et $z'=r'e^{i\\theta'}$ :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "produit",
-                  "text": "$zz'= \\blank[c47]{rr'e^{i(\\theta +\\theta ')}}$"
+                  "label": "Produit",
+                  "text": "$zz'=\\blank[c47]{rr'e^{i(\\theta +\\theta ')}}$"
                 },
                 {
-                  "label": "quotient",
+                  "label": "Quotient",
                   "text": "$\\dfrac{z}{z'}=\\dfrac{r}{r'}\\,e^{i(\\theta-\\theta')}$"
                 },
                 {
-                  "label": "conjugué",
-                  "text": "$\\bar z= \\blank[c48]{re^{-i\\theta }}$"
+                  "label": "Conjugué",
+                  "text": "$\\bar z=\\blank[c48]{re^{-i\\theta }}$"
                 }
               ]
             }
@@ -3959,24 +3909,23 @@
         },
         {
           "type": "idee",
-          "title": "Trois valeurs à garder en tête",
-          "titleAr": "ثلاث قيم تستحق الحفظ",
+          "title": "",
           "body": [
-            "Pour $a>0$ :",
+            "Trois valeurs à connaître, pour $a>0$ :",
             {
-              "t": "lot",
+              "t": "lignes",
               "items": [
                 {
-                  "text": "$a=ae^{i0}$",
-                  "label": "aucun tour"
+                  "label": "Aucun tour",
+                  "text": "$a=ae^{i0}$"
                 },
                 {
-                  "text": "$-a= \\blank[c45]{ae^{i\\pi }}$",
-                  "label": "un demi-tour"
+                  "label": "Un demi-tour",
+                  "text": "$-a=\\blank[c45]{ae^{i\\pi }}$"
                 },
                 {
-                  "text": "$e^{i\\frac\\pi3}= \\blank[c46]{\\dfrac12+i\\dfrac{\\sqrt3}{2}}$",
-                  "label": "un sixième de tour"
+                  "label": "Un sixième de tour",
+                  "text": "$e^{i\\frac\\pi3}=\\blank[c46]{\\dfrac12+i\\dfrac{\\sqrt3}{2}}$"
                 }
               ]
             }
@@ -3994,23 +3943,25 @@
         },
         {
           "type": "idee",
-          "title": "Deux formules qui se répondent",
-          "titleAr": "صيغتان متكاملتان",
+          "title": "",
           "body": [
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "\\terme{moivre}{Moivre}, $n\\in\\mathbb{Z}$",
-                  "text": "$(\\cos\\theta+i\\sin\\theta)^n= \\blank[c49]{\\cos (n\\theta )+i\\sin (n\\theta )}$"
+                  "label": "\\terme{moivre}{Formule de Moivre}, $n\\in\\mathbb{Z}$",
+                  "text": "$(\\cos\\theta+i\\sin\\theta)^n=\\blank[c49]{\\cos (n\\theta )+i\\sin (n\\theta )}$",
+                  "encadre": true
                 },
                 {
-                  "label": "\\terme{euler}{Euler}, cosinus",
-                  "text": "$\\cos\\theta=\\dfrac{N}{2}$  avec  $N= \\blank[c50]{e^{i\\theta }+e^{-i\\theta }}$"
+                  "label": "\\terme{euler}{Formule d’Euler}, cosinus",
+                  "text": "$\\cos\\theta=\\dfrac{\\blank[c50]{e^{i\\theta }+e^{-i\\theta }}}{2}$",
+                  "encadre": true
                 },
                 {
-                  "label": "Euler, sinus",
-                  "text": "$\\sin\\theta=\\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}$"
+                  "label": "Formule d’Euler, sinus",
+                  "text": "$\\sin\\theta=\\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}$",
+                  "encadre": true
                 }
               ]
             }
@@ -4275,23 +4226,21 @@
     {
       "id": "j",
       "court": "Développer, linéariser",
-      "title": "Développement et linéarisation trigonométriques",
+      "title": "Développer et linéariser",
       "titleAr": "النشر والإخطاط باستعمال الكتابة الأسية",
-      "depart": "Les formules de Moivre et d’Euler agissent en sens inverses.",
-      "objectif": "Choisir la bonne formule selon le sens du calcul.",
       "blocks": [
         {
           "type": "idee",
-          "title": "Développer : d’un angle multiple aux puissances",
+          "title": "Développer : d’un angle multiple aux puissances",
           "titleAr": "النشر: من مضاعفات الزاوية إلى القوى",
           "body": [
-            "Pour exprimer $\\cos(n\\theta)$ et $\\sin(n\\theta)$ avec $\\cos\\theta$ et $\\sin\\theta$ :",
+            "Moivre donne $\\cos(n\\theta)$ et $\\sin(n\\theta)$ en fonction de $\\cos\\theta$ et $\\sin\\theta{.}$",
             {
               "t": "ol",
               "items": [
-                "écrire $\\cos(n\\theta)+i\\sin(n\\theta)= \\blank[c51]{(\\cos \\theta +i\\sin \\theta )^n}$ ;",
-                "développer avec le binôme de Newton ;",
-                "les parties \\blank[c52]{réelles} donnent $\\cos(n\\theta)$, les parties imaginaires $\\sin(n\\theta){.}$"
+                "Écrire $\\cos(n\\theta)+i\\sin(n\\theta)=\\blank[c51]{(\\cos \\theta +i\\sin \\theta )^n}$.",
+                "Développer avec le binôme de Newton.",
+                "Les parties \\blank[c52]{réelles} donnent $\\cos(n\\theta)$, les parties imaginaires $\\sin(n\\theta){.}$"
               ]
             }
           ],
@@ -4303,16 +4252,16 @@
         },
         {
           "type": "idee",
-          "title": "Linéariser : d’un produit à une somme",
+          "title": "Linéariser : d’un produit à une somme",
           "titleAr": "الإخطاط: من الجداء إلى المجموع",
           "body": [
-            "Pour \\terme{lineariser}{transformer un produit de puissances en somme} :",
+            "\\terme{lineariser}{Linéariser}, c’est faire le chemin inverse : transformer un produit de puissances en somme.",
             {
               "t": "ol",
               "items": [
-                "remplacer $\\cos\\theta$ et $\\sin\\theta$ par les formules d’\\blank[c53]{Euler} ;",
-                "développer avec le binôme de \\blank[c54]{Newton} ;",
-                "regrouper deux par deux les exponentielles conjuguées."
+                "Remplacer $\\cos\\theta$ et $\\sin\\theta$ par les formules d’\\blank[c53]{Euler}.",
+                "Développer avec le binôme de \\blank[c54]{Newton}.",
+                "Regrouper deux par deux les exponentielles conjuguées."
               ]
             },
             {
@@ -4320,7 +4269,7 @@
               "kind": "tikz",
               "ref": "euler",
               "alt": "Losange construit sur exponentielle iθ et sa conjuguée",
-              "caption": "La somme est réelle : $2\\cos\\theta{.}$"
+              "caption": "La somme de deux exponentielles conjuguées est réelle."
             }
           ],
           "trous": {
@@ -4594,47 +4543,37 @@
     {
       "id": "k",
       "court": "Transformations",
-      "title": "Écriture complexe des transformations du plan",
+      "title": "Transformations",
       "titleAr": "الكتابة العقدية للتحويلات الاعتيادية",
-      "depart": "Multiplier par $e^{i\\theta}$, c’est tourner de l’angle $\\theta{.}$",
-      "objectif": "Reconnaître une transformation à partir de $z'=az+b{.}$",
       "blocks": [
         {
           "type": "idee",
-          "title": "Glisser, agrandir, tourner",
-          "titleAr": "إزاحة، تحاكٍ، دوران",
+          "title": "",
           "body": [
+            "Chaque transformation du plan s’écrit comme un calcul sur l’affixe $z$ de $M$, qui donne l’affixe $z'$ de son image $M'{.}$",
             {
-              "t": "table",
-              "head": [
-                "Transformation",
-                "Vecteurs",
-                "Affixes"
-              ],
-              "rows": [
-                [
-                  "\\terme{translation}{Translation}\\\\ $\\vec u(a)$",
-                  "$\\overrightarrow{MM'}=\\vec u$",
-                  "$z'= \\blank[c55]{z+a}$"
-                ],
-                [
-                  "\\terme{homothetie}{Homothétie}\\\\ $\\Omega(\\omega)$, rapport $\\lambda$",
-                  "$\\overrightarrow{\\Omega M'}= \\blank[c56]{\\lambda\\overrightarrow{\\Omega M}}$",
-                  "$z'-\\omega=\\lambda(z-\\omega)$"
-                ],
-                [
-                  "\\terme{rotation}{Rotation}\\\\ $\\Omega(\\omega)$, angle $\\theta$",
-                  "$\\Omega M'=\\Omega M$",
-                  "$z'-\\omega= \\blank[c57]{e^{i\\theta }(z-\\omega )}$"
-                ]
-              ],
-              "rowHead": true,
-              "cols": [
-                29,
-                28,
-                43
-              ],
-              "label": "Les trois transformations"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "\\terme{translation}{Translation} de vecteur $\\vec u(a)$",
+                  "text": "$z'=\\blank[c55]{z+a}$",
+                  "encadre": true
+                },
+                {
+                  "label": "\\terme{homothetie}{Homothétie} de centre $\\Omega(\\omega)$ et de rapport $\\lambda$, en vecteurs",
+                  "text": "$\\overrightarrow{\\Omega M'}=\\blank[c56]{\\lambda\\overrightarrow{\\Omega M}}$"
+                },
+                {
+                  "label": "La même homothétie, en affixes",
+                  "text": "$z'-\\omega=\\lambda(z-\\omega)$",
+                  "encadre": true
+                },
+                {
+                  "label": "\\terme{rotation}{Rotation} de centre $\\Omega(\\omega)$ et d’angle $\\theta$",
+                  "text": "$z'-\\omega=\\blank[c57]{e^{i\\theta }(z-\\omega )}$",
+                  "encadre": true
+                }
+              ]
             },
             {
               "t": "figure",
@@ -4642,17 +4581,20 @@
                 {
                   "kind": "tikz",
                   "ref": "translation",
-                  "alt": "Translation de vecteur u"
+                  "alt": "Translation de vecteur u",
+                  "legend": "Translation."
                 },
                 {
                   "kind": "tikz",
                   "ref": "homothetie",
-                  "alt": "Homothétie de centre Ω"
+                  "alt": "Homothétie de centre Ω",
+                  "legend": "Homothétie."
                 },
                 {
                   "kind": "tikz",
                   "ref": "rotation",
-                  "alt": "Rotation de centre Ω"
+                  "alt": "Rotation de centre Ω",
+                  "legend": "Rotation."
                 }
               ]
             }
@@ -4681,18 +4623,27 @@
         },
         {
           "type": "idee",
-          "title": "Le coefficient $a$ dit tout",
-          "titleAr": "المعامل $a$ يكشف نوع التحويل",
+          "title": "",
           "body": [
+            "Pour reconnaître la transformation $z'=az+b$, on regarde $a$ :",
             {
               "t": "ul",
               "items": [
-                "$a=1$ : translation de vecteur $\\vec u(b)$ ;",
-                "$a$ réel, $a\\neq0$ et $a\\neq1$ : homothétie de rapport $a$ ;",
-                "$|a|=1$ et $a\\neq1$ : rotation d’angle $\\arg(a){.}$"
+                "$a=1$ : translation de vecteur $\\vec u(b)$ ;",
+                "$a$ réel, différent de $0$ et de $1$ : homothétie de rapport $a$ ;",
+                "$|a|=1$ et $a\\neq1$ : rotation d’angle $\\arg(a){.}$"
               ]
             },
-            "Dans les deux derniers cas, le centre est le point invariant : $\\omega= \\blank[c58]{\\dfrac{b}{1-a}}$."
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Centre, si $a\\neq1$ : le point invariant",
+                  "text": "$\\omega=\\blank[c58]{\\dfrac{b}{1-a}}$",
+                  "encadre": true
+                }
+              ]
+            }
           ],
           "trous": {
             "c58": {
@@ -5079,6 +5030,12 @@
             }
           }
         }
+      ],
+      "bilan": [
+        "Je sais lire $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$, et comparer deux complexes.",
+        "Je sais passer d’une forme à l’autre : algébrique, trigonométrique, exponentielle.",
+        "Je sais traduire une configuration géométrique par un calcul.",
+        "Je sais résoudre une équation dans $\\mathbb{C}$ et vérifier ma solution."
       ]
     }
   ]

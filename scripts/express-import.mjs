@@ -433,16 +433,17 @@ doc.sections = queryAll(dom, 'section.chap').filter((s) => s.attrs.id !== 'accue
   const ar = query(ouv, '.ar');
   const sec = { id, court: s.attrs['data-court'] || '', title: markup(h2) };
   if (ar) sec.titleAr = markup(ar);
+  // Ancien couple « départ / objectif » : il devient le premier paragraphe du cours.
+  let ouvre = [];
   const traj = child(s, '.trajet');
   if (traj) {
     const divs = children(traj, 'div');
     const p0 = divs[0] && child(divs[0], 'p');
     const p1 = divs[1] && child(divs[1], 'p');
     const plain = (p) => { blockTrous = {}; const m = markup(p); blockTrous = null; return m; };
-    if (p0) sec.depart = plain(p0);
-    if (p1) sec.objectif = plain(p1);
+    ouvre = [p0, p1].filter(Boolean).map(plain);
   }
-  sec.blocks = [];
+  sec.blocks = ouvre.length ? [{ type: 'idee', body: ouvre }] : [];
   for (const x of elements(s)) {
     if (x === ouv || x === traj || x.tag === 'nav') continue;
     if (hasClass(x, 'idee')) sec.blocks.push(idee(x));

@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Contrôle d'une figure TikZ, sans navigateur : le code est-il lisible, et la
+   figure se dessine-t-elle dans tous ses réglages ? Sert aux tests du projet et
+   à l'atelier du Studio.
+   ========================================================================== */
+import { commentaires } from './tikz-kit.js';
+
+/**
+ * MT : la bibliothèque mathix-tikz. `complet` parcourt curseurs, choix, points et rotations.
+ * Renvoie { D, C, erreurs: [{ etat, message, ligne }], ignores: [options inconnues], essais }.
+ * Un même défaut n'est signalé qu'une fois, dans le premier état où il apparaît.
+ */
+export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
+  const { Interprete, palette, directives, compile } = MT;
+  const R = { D: null, C: commentaires(code), erreurs: [], ignores: [], essais: 0 };
+  const vus = new Set();
+  const defaut = (etat, message, ligne = 0) => { if (!vus.has(message)) { vus.add(message); R.erreurs.push({ etat, message, ligne }); } };
+  const garde = (etat, f) => {
+    try { return f(); } catch (e) {
+      defaut(etat, e instanceof RangeError ? 'Une définition s’appelle elle-même.' : e.name === 'ErreurTikz' ? e.message : `Figure impossible à dessiner (${e.message}).`, e.ligne || 0);
+      return undefined;
+    }
+  };
+
+  const V = { t: 0 }, pts = {}, calc = {}, actif = new Set();
+  const lire = (n) => {
+    if (n in V) return V[n];
+    if (!calc[n]) return undefined;
+    if (actif.has(n)) throw Object.assign(new Error(`Calcul circulaire : ${n}`), { name: 'ErreurTikz' });
+    actif.add(n);
+    try { return calc[n](env); } finally { actif.delete(n); }
+  };
+  const env = { lire, fonction: () => undefined, alea: () => 0.5, radians: false };
+  const ev = (s) => compile(s)(env);
+  const place = (n, [x, y]) => { pts[n] = [x, y]; V[`${n}x`] = x; V[`${n}y`] = y; };
+  const it = new Interprete({ palette: palette('clair'), mesure: (t) => ({ w: t.length * 7, h: 14 }) });
+
+  const net = (t, etat) => {
+    if (/NaN/.test(t)) defaut(etat, `Valeur impossible dans le texte « ${t} »`);
+    for (const m of t.matchAll(/\\([A-Za-z]+)/g)) if (m[1] === 'num' || lire(m[1]) !== undefined) defaut(etat, `\\${m[1]} n’est pas remplacé dans « ${t} »`);
+  };
+  const essai = (etat) => {
+    if (R.essais >= max) return;
+    R.essais++;
+    garde(etat, () => {
+      const v = { ...V };
+      for (const n in calc) v[n] = lire(n);
+      const s = it.rend(code, { k: 50, variables: v, points: pts });
+      if (/NaN|Infinity/.test(JSON.stringify(s.svg))) defaut(etat, 'Une coordonnée n’est pas un nombre.');
+      for (const o of s.ignores) if (!R.ignores.includes(o)) R.ignores.push(o);
+      for (const e of s.etiquettes) net(e.tx || '', etat);
+      for (const a of D.affiche) if (!a.si || ev(a.si)) net(it.texte(a.t, { lire }), etat);
+    });
+  };
+
+  const D = garde('départ', () => directives(code));
+  if (!D) return R;
+  R.D = D;
+  const pret = garde('départ', () => {
+    for (const t of R.C.trou) V[t.n] = 0;
+    for (const [n, s] of D.calculs) calc[n] = compile(s);
+    if (D.rotation) { V[D.rotation.az] = 30; if (D.rotation.el) V[D.rotation.el] = 20; }
+    for (const c of [...D.bascules, ...D.choix, ...D.curseurs]) V[c.n] = ev(c.v);
+    for (const p of D.points) place(p.n, [ev(p.x), ev(p.y)]);
+    for (const [n, s] of D.etat) V[n] = ev(s);
+    return true;
+  });
+  if (!pret) return R;
+  essai('départ');
+  if (!complet || R.erreurs.length) return R;
+
+  const reglages = garde('réglages', () => [
+    ...D.curseurs.map((c) => {
+      const [a, b] = [ev(c.min), ev(c.max)], p = c.pas ? ev(c.pas) : (b - a) / 40;
+      return { n: c.n, l: Array.from({ length: Math.min(400, Math.round((b - a) / p) || 0) + 1 }, (_, i) => +(a + i * p).toFixed(8)) };
+    }),
+    ...D.choix.map((c) => ({ n: c.n, l: c.noms.map((_, i) => i + 1) })),
+    ...D.bascules.map((c) => ({ n: c.n, l: [0, 1] })),
+  ]) || [];
+  for (const r of reglages) {
+    const r0 = V[r.n];
+    for (const x of r.l) {
+      V[r.n] = x;
+      essai(`${r.n} = ${x}`);
+      for (const q of reglages) {
+        if (q === r) continue;
+        const q0 = V[q.n];
+        for (const y of [q.l[0], q.l.at(-1)]) { V[q.n] = y; essai(`${r.n} = ${x}, ${q.n} = ${y}`); }
+        V[q.n] = q0;
+      }
+    }
+    V[r.n] = r0;
+  }
+  for (const p of D.points) {
+    if (p.c && p.c.t !== 'cercle') continue; // lié à une ligne : sa place dépend du dessin
+    const p0 = pts[p.n], b = p.dans?.length === 4 ? p.dans.map(ev) : null;
+    let o = [0, 0], r = 1;
+    if (p.c) { r = Math.abs(ev(p.c.r)); const q = /^\((.*),(.*)\)$/.exec(p.c.a); if (q) o = [ev(q[1]), ev(q[2])]; else if (pts[p.c.a]) o = pts[p.c.a]; else continue; }
+    const l = b ? [[b[0], b[2]], [b[0], b[3]], [b[1], b[2]], [b[1], b[3]]]
+      : p.c ? Array.from({ length: 24 }, (_, i) => [o[0] + r * Math.cos((i * Math.PI) / 12), o[1] + r * Math.sin((i * Math.PI) / 12)]) : [];
+    for (const q of l) { place(p.n, q); essai(`${p.n} = (${q.map((x) => +x.toFixed(2)).join(' ; ')})`); }
+    place(p.n, p0);
+  }
+  if (D.rotation) {
+    const { az, el } = D.rotation, v0 = [V[az], V[el]];
+    for (const a of [-150, -60, 0, 75, 160]) for (const e of [-30, 5, 40, 85]) { V[az] = a; if (el) V[el] = e; essai(`vue tournée (${a}°, ${e}°)`); }
+    V[az] = v0[0];
+    if (el) V[el] = v0[1];
+  }
+  for (const t of R.C.trou) { V[t.n] = 1; essai(`trou « ${t.rep} » trouvé`); }
+  return R;
+}
