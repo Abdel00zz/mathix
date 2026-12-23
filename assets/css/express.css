@@ -25,7 +25,7 @@
   --blanc:#fff;
   --accent:#1414c8;
   --accent-p:#eceefa;
-  --accent-l:#b9bfe8;
+  --accent-l:#b9bfe8; --cadre:1.5px solid #a3abe9;
   --rouge:#c0392b;
   --bord:#e4e7f1;
   /* Un seul rythme : dans un bloc, entre deux blocs, entre deux idées, entre deux paragraphes. */
@@ -237,12 +237,12 @@
    longue, elle passe dessous. --n (Rust) aligne les cadres quand tous les noms sont courts. */
 #xp .nommee{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 #xp .nom-f{position:relative;flex:0 1 auto;min-width:min(100%,calc(var(--n,0)*1em));line-height:1.6;text-wrap:pretty}
-/* Le cadre d'une formule du cours, à sa mesure (--w) : blanc, fin, arrondi ; bleu si on la retient. */
+/* Le cadre d'une formule, à sa mesure (--w) : blanc, un trait fin sur les quatre côtés ; bleu si on la retient. */
 #xp :is(.nommee,.cle) .eq{--cx:18px;box-sizing:border-box;min-width:0;max-width:100%}
 #xp .nommee .eq{flex:0 1 calc(var(--w)*1em + 2*var(--cx) + 2px)}
 #xp .cle:not(.nommee) .eq{width:calc(var(--w)*1em + 2*var(--cx) + 2px);margin-inline:auto}
 #xp :is(.nommee,.cle) .eq>div{padding:6px var(--cx);border:1px solid #dfe3f0;border-radius:14px;background:#fff}
-#xp .cle .eq>div{border-color:#aab1ea;box-shadow:0 0 0 4px rgba(20,20,200,.05)}
+#xp .cle .eq>div{border:var(--cadre)}
 #xp ul.puces.puces{margin-top:var(--e2);padding:0;list-style:none}
 #xp .puces>li{position:relative;margin:0;padding-left:var(--pu,34px);break-inside:avoid}
 #xp .puces>li+li{margin-top:22px}
@@ -538,15 +538,9 @@
 #xp .mot{color:var(--doux)}
 #xp .etape .resultat{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px;
-  width:fit-content;max-width:100%;margin:30px auto 14px;padding:12px 26px;
-  position:relative;isolation:isolate;border-radius:16px;background:linear-gradient(115deg,#e6e9fc,#f3f4fe 55%,#e9ecfd);text-align:center;
+  width:fit-content;max-width:100%;margin:30px auto 14px;padding:12px 24px;
+  border:var(--cadre);border-radius:14px;background:#fff;text-align:center;
 }
-/* Le résultat est surligné : un voile bleu, et deux coins à l'encre bleue qui le tiennent. */
-#xp .etape .resultat::before,#xp .etape .resultat::after{content:"";position:absolute;z-index:-1;width:24px;height:24px;border:solid var(--accent);pointer-events:none}
-#xp .etape .resultat::before{left:0;top:0;border-width:2.5px 0 0 2.5px;border-radius:16px 0 0 0}
-#xp .etape .resultat::after{right:0;bottom:0;border-width:0 2.5px 2.5px 0;border-radius:0 0 16px 0}
-#xp .resultat .blank-input{background:#fff}
-#xp .resultat .xp-mk :is([data-xps="q"],[data-xps="c"]){--fond:#fff}
 #xp .etape>div{container-type:inline-size}
 #xp .resultat .part{font-size:max(.7em,min(1em,100cqi / var(--w,1)))}
 #xp .solution .blank-wrap:has(.rep){margin:0 0 0 .1em}
@@ -753,8 +747,7 @@
   #xp .etape p{margin-top:1mm}
   #xp .calc{margin-top:1mm;padding:0;overflow:visible;break-inside:avoid}
   #xp .eqs{row-gap:1.4mm}
-  #xp .etape .resultat{margin-top:2.4mm;padding:1.4mm 4mm;border-radius:2.4mm;background:none;outline:.7pt solid #aab1ea;break-inside:avoid}
-  #xp .etape .resultat::before,#xp .etape .resultat::after{width:4mm;height:4mm;border-width:0}
+  #xp .etape .resultat{margin-top:2.4mm;padding:1.4mm 4mm;border-width:.6pt;border-radius:2.2mm;break-inside:avoid}
 
   /* Trous : un trait pointillé où écrire, sans points ni « ? » */
   #xp .blank-wrap{margin:0 .8mm}
