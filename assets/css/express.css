@@ -94,8 +94,9 @@
 #xp .barre .pct{margin-right:8px;font-size:16px;font-variant-numeric:tabular-nums;color:var(--doux);white-space:nowrap}
 #xp .barre .plus{anchor-name:--xp-plus}
 
-/* ── Sommaire : colonne de droite sur grand écran, fenêtre ailleurs ─────── */
+/* ── Sommaire : replié derrière son icône, dans la barre ; il s'ouvre juste dessous ── */
 #xp .plan{list-style:none}
+#xp .plan li+li{margin-top:2px}
 #xp .plan button{
   display:flex;justify-content:space-between;align-items:baseline;gap:12px;
   width:100%;padding:3px 8px;text-align:left;line-height:1.45;
@@ -105,16 +106,6 @@
 #xp .plan button:hover{color:var(--accent)}
 #xp .plan button{border-radius:6px;transition:background-color .2s,color .2s}
 #xp .plan button[aria-current="true"]{background:var(--accent-p);color:var(--accent)}
-#xp .cote{display:none}
-@media (min-width:1240px){
-  #xp:not(.xp--apercu) .cote{
-    display:block;position:fixed;z-index:10;top:calc(var(--barre) + 28px);right:18px;width:214px;
-    max-height:calc(100dvh - var(--barre) - 60px);overflow:auto;
-    padding-left:12px;border-left:1px solid var(--fil);font-size:16px;
-  }
-  #xp .cote>p{padding:0 8px 4px;font-weight:700}
-  #xp:not(.xp--apercu) .barre .sommaire{display:none}
-}
 #xp dialog{
   inset:0;width:min(480px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 32px);margin:auto;
   box-shadow:none;transform:none;
@@ -123,7 +114,18 @@
 }
 #xp dialog::backdrop{background:rgba(20,22,28,.38);-webkit-backdrop-filter:none;backdrop-filter:none}
 #xp dialog>p{padding:4px 8px 8px;font:700 21px/1.4 var(--livre);color:var(--encre);letter-spacing:0}
-#xp dialog .plan button{padding:10px 8px;min-height:44px}
+#xp dialog .plan button{padding:9px 12px;min-height:44px;border-radius:12px}
+#xp dialog.xp-menu{
+  inset:calc(var(--barre) + env(safe-area-inset-top,0px) + 8px) 14px auto auto;margin:0;
+  width:min(370px,calc(100vw - 28px));max-height:calc(100dvh - var(--barre) - env(safe-area-inset-top,0px) - 28px);
+  padding:16px 12px 14px;border-color:var(--bord);border-radius:20px;background:var(--blanc);
+}
+#xp dialog.xp-menu[open]{animation:xp-ouvre .22s ease}
+#xp dialog.xp-menu::backdrop{background:rgba(20,22,60,.1)}
+#xp dialog.xp-menu>p{padding:4px 12px 10px;font-size:19px}
+#xp .xp-menu .ferme-d{background:none}
+#xp .barre .sommaire{border-radius:12px;transition:background-color .2s,color .2s}
+#xp:has(.xp-menu[open]) .barre .sommaire{color:var(--accent);background:var(--accent-p)}
 #xp .ferme-d{position:sticky;top:0;float:right;z-index:2;display:grid;place-items:center;width:44px;height:44px;margin:-6px -8px 0 8px;color:var(--doux);background:var(--papier)}
 #xp .ferme-d:hover{color:var(--accent)}
 #xp .ferme-d .ic{width:18px;height:18px}
@@ -140,19 +142,17 @@
 #xp .une h1{font-size:clamp(34px,5vw,44px);line-height:1.2;font-weight:700;text-wrap:balance}
 #xp .une .sous{margin-top:10px;font-style:italic;color:var(--doux)}
 #xp .une .badge{margin-top:6px;text-align:center;font-size:22px;color:var(--doux)}
-#xp .savant{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:0 32px;align-items:start;margin-top:40px}
-#xp .savant.sans-portrait{display:block}
-#xp .savant.seul{grid-template-columns:1fr;justify-items:center}
-#xp .savant .gauss{grid-column:2;grid-row:1}
-#xp .savant.seul .gauss{grid-column:1}
-#xp .savant .intro{grid-column:1;grid-row:1}
-#xp .intro p+p{margin-top:.8em}
-#xp .gauss{display:block;margin:0;text-align:center;line-height:1.35}
-#xp .cliche{display:block;width:150px;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--fil)}
-#xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-#xp .initiale{display:grid;place-items:center;height:100%;font-size:72px;line-height:1;color:var(--doux)}
-#xp .gauss .nom{display:block;margin-top:8px;font-style:italic;font-size:16.5px}
-#xp .gauss small{display:block;font-size:15px;font-style:normal;color:var(--doux)}
+/* L'introduction coule autour du portrait, placé à droite dans un passe-partout blanc. Tous les
+   portraits passent en gris : peintures et gravures se ressemblent. */
+#xp .savant{display:flow-root;margin-top:44px}
+#xp .gauss{float:right;box-sizing:border-box;width:196px;margin:6px 0 20px 40px;padding:9px 9px 14px;text-align:center;line-height:1.35;background:var(--blanc);border:1px solid var(--bord);border-radius:20px}
+#xp .savant.seul .gauss{float:none;display:block;margin:0 auto}
+#xp .intro p+p{margin-top:.9em}
+#xp .cliche{display:block;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:var(--accent-p)}
+#xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1)}
+#xp .initiale{display:grid;place-items:center;height:100%;font-size:72px;line-height:1;color:var(--accent-l)}
+#xp .gauss .nom{display:block;margin-top:12px;font-size:16.5px}
+#xp .gauss small{display:block;margin-top:2px;font-size:14.5px;color:var(--doux)}
 #xp .cite-ind{font-size:15px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #xp blockquote{margin-top:18px;font-style:italic}
 
@@ -176,7 +176,8 @@
 #xp :is(.idee,.cadre)>.titre+*{margin-top:var(--e1)}
 #xp b,#xp strong{font-weight:700}
 #xp .idee ul,#xp .cadre ul,#xp .idee ol,#xp .cadre ol,#xp .app .enonce ol,#xp .app ul{padding-left:1.9em}
-#xp :is(.idee,.cadre,.app) ul{list-style:disc}
+#xp :is(.idee,.cadre,.app) ul{padding-left:0;list-style:none}
+#xp :is(.idee,.cadre,.app) ul:not(.puces)>li{position:relative;padding-left:var(--pu,34px)}
 #xp .idee ol,#xp .cadre ol,#xp .app .enonce ol{list-style:decimal}
 #xp li+li{margin-top:14px}
 #xp li::marker{color:var(--encre)}
@@ -202,17 +203,19 @@
 #xp .formule{margin-top:var(--e2);break-inside:avoid}
 #xp .formule>.eq{min-width:0}
 #xp .eq>div{container-type:inline-size;text-align:center;line-height:1.9;overflow-x:auto;overflow-y:hidden;padding:5px 0;scrollbar-width:none}
-/* Formules nommées : un formulaire, comme à la fin d'un livre. Le nom à gauche, la formule en
-   face, toutes alignées sur le même bord ; un filet entre deux lignes, aucun cadre. */
-#xp .lignes{container:lignes/inline-size;margin-top:var(--e2)}
-#xp .lignes>:first-child{padding-top:0}#xp .lignes>:last-child{padding-bottom:0}
-#xp .nommee{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:6px 1.8em;margin:0;padding:19px 0}
-#xp .nommee+.nommee{border-top:1px solid var(--bord)}
+/* Une idée par puce : une phrase simple, puis sa formule, alignée dessous. Aucun cadre, aucun
+   filet : l'espace sépare les idées. */
 #xp .nommee .eq>div{text-align:left}
-#xp .nom-f{font-size:.95em;line-height:1.5;color:var(--doux);text-wrap:balance}
-#xp .cle>.nom-f{color:var(--accent)}
-@container lignes (width>=600px){
-  #xp .face>.nommee{grid-template-columns:var(--n) minmax(0,1fr)}
+#xp .nommee .eq{margin-top:8px}
+#xp .nom-f{line-height:1.6;text-wrap:pretty}
+#xp ul.puces.puces{margin-top:var(--e2);padding:0;list-style:none}
+#xp .puces>li{position:relative;margin:0;padding-left:var(--pu,34px);break-inside:avoid}
+#xp .puces>li+li{margin-top:var(--e2)}
+#xp .puces .formule{margin:0}
+/* La puce : un anneau bleu, le même pour toutes les listes. */
+#xp .puces>li::before,#xp :is(.idee,.cadre,.app) ul:not(.puces)>li::before{
+  content:"";position:absolute;left:3px;top:calc(.8em - 5px);width:10px;height:10px;
+  border:2.5px solid var(--accent);border-radius:50%;
 }
 /* À peine trop large (86 % et plus), la formule rétrécit sur sa ligne ; au-delà, elle garde sa
    taille et passe à la ligne devant un signe (--m : son plus long morceau). */
@@ -223,7 +226,7 @@
 }
 #xp .seg{display:inline-block;white-space:nowrap}
 /* À retenir : le trait de plume du titre, sous la formule. */
-#xp .cle:not(.nommee) .eq>div>span{padding:0 .3em .42em;background:var(--plume) 0 100%/100% .3em no-repeat}
+#xp .cle .eq>div>span{padding:0 .3em .42em;background:var(--plume) 0 100%/100% .3em no-repeat}
 #xp :is(.calc,.xp-tkz,.tvar,.triangle)::-webkit-scrollbar{display:none;width:0;height:0}
 #xp .lot{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 48px;margin-top:var(--e2);text-align:center}
 #xp .lot>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
@@ -568,15 +571,17 @@
   #xp .barre-d :is(.sommaire,.plus){width:42px}
   #xp .chap{padding:0 18px}
   #xp .une{padding-top:44px}
-  #xp .savant{grid-template-columns:1fr;justify-items:center;gap:20px}
-  #xp .savant :is(.gauss,.intro){grid-column:1;grid-row:auto}
+  #xp .gauss{width:138px;margin:4px 0 12px 18px;padding:7px 7px 11px;border-radius:16px}
+  #xp .gauss .nom{font-size:14.5px}
+  #xp .gauss small{font-size:13px}
+  #xp .initiale{font-size:52px}
   #xp{--e1:18px;--e2:30px;--e3:56px;--e4:84px}
   #xp :is(.ouverture,.bilan){padding-top:56px}
   #xp :is(.ouverture h2,.bilan h3){font-size:26px}
   #xp .ouverture h2{align-items:flex-start;gap:14px}
   #xp h2 .let{width:42px;height:42px;border-radius:13px;font-size:30px;margin-top:-3px}
   #xp .app{padding:22px 18px 16px;border-radius:18px;margin-inline:-6px}
-  #xp .nommee{padding:15px 0}
+  #xp{--pu:28px}
   #xp .fig-box.recit{padding:20px 16px 10px;border-radius:18px;margin-inline:-6px;width:calc(100% + 12px);max-width:none}
   #xp .fig-box .recit-t{margin-top:18px;font-size:18px}
   #xp .fig-box.recit:not(:has(.recit-t))::after{height:calc(18px*3.9 + 18px + 40px)}
@@ -622,14 +627,15 @@
     min-height:0;padding:0;background:#fff!important;font-size:10.8pt;line-height:1.5;
   }
   #xp *,#xp *::before,#xp *::after{box-shadow:none!important;animation:none!important;transition:none!important}
-  #xp :is(.barre,.cote,.raz,.xp-options,.bulle,.crayon,.score,.cite-ind,.pied,.jouer,.xp-cmd,.mt-halo,dialog,.xp-charge){display:none!important}
+  #xp :is(.barre,.raz,.xp-options,.bulle,.crayon,.score,.cite-ind,.pied,.jouer,.xp-cmd,.mt-halo,dialog,.xp-charge){display:none!important}
   #xp .chap{display:block!important;content-visibility:visible!important;zoom:1;max-width:none;padding:0}
   #xp :is(p,li){orphans:3;widows:3}
   #xp .une{padding:0}
   #xp .une h1{font-size:23pt}
   #xp .une .badge{font-size:13pt}
-  #xp .savant{grid-template-columns:minmax(0,1fr) 30mm;gap:0 8mm;margin-top:5mm}
-  #xp .cliche{width:30mm}
+  #xp .savant{margin-top:5mm}
+  #xp .gauss{width:34mm;margin:0 0 3mm 7mm;padding:1.6mm 1.6mm 2.4mm;border-radius:3mm}
+  #xp .cliche{border-radius:2mm}
   #xp :is(.ouverture,.bilan){margin-top:8mm;padding-top:4mm;border-top:.5pt solid var(--fil)}
   #xp :is(.ouverture h2,.bilan h3){font-size:16pt;break-after:avoid}
   #xp .ouverture{break-after:avoid;break-inside:avoid}
@@ -642,8 +648,11 @@
   #xp .note{padding:0 0 0 4mm;border-left-width:.8pt}
   #xp .enonce{margin-top:1.2mm}
   #xp .formule{margin-top:2mm;break-inside:avoid}
-  #xp .lignes{margin-top:2.4mm}
-  #xp .nommee{gap:.6mm 4mm;margin:0;padding:1.6mm 0}
+  #xp ul.puces.puces{margin-top:3mm}
+  #xp{--pu:6mm}
+  #xp .puces>li+li{margin-top:3mm}
+  #xp .nommee .eq{margin-top:.6mm}
+  #xp .puces>li::before,#xp :is(.idee,.cadre,.app) ul:not(.puces)>li::before{left:.4mm;top:calc(.8em - 1.2mm);width:2.1mm;height:2.1mm;border-width:.5mm}
   #xp .eq>div{padding:.6mm 0;line-height:1.6;overflow:visible}
   #xp .lot{margin-top:3mm;gap:2mm 9mm;break-inside:avoid}
   #xp li{break-inside:avoid}

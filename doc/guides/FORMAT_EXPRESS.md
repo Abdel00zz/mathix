@@ -4,8 +4,8 @@ Format JSON des fiches de révision express, rendu par `views/express.rs` (élè
 et animé par `assets/js/express/runtime.js`. Les figures sont écrites en TikZ et
 dessinées par `vendor/mathix-tikz` (compilé depuis `engines/tikz/src` par `npm run build`), monté dans la page par `assets/js/express/tikz-kit.js`.
 
-Une fiche se lit comme un chapitre de livre : une page continue, un **sommaire** (colonne de
-droite sur grand écran, bouton ☰ ailleurs) et des **sections**. Une section contient des
+Une fiche se lit comme un chapitre de livre : une page continue, un **sommaire** (replié derrière une icône
+de la barre, sur tous les écrans) et des **sections**. Une section contient des
 **idées** (le cours), des **cadres** et des **applications** dont la solution se déplie en entier.
 Les paragraphes portent une lettre (A., B.…) ; figures et applications sont numérotées, les formules non. La fiche finit par
 une **auto-évaluation**. La première idée d'une section fait le lien avec la précédente.
@@ -84,7 +84,7 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 | `ul`, `ol` | `items[]` | listes |
 | `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` signale une formule à retenir : nom en bleu, ou trait de plume dessous si elle est seule. Aucun cadre |
 | `lot` | `items[{text, label}]` | résultats côte à côte, nom dessous |
-| `lignes` | `items[{label, text, encadre}]` | formulaire : noms à gauche, formules alignées en face ; si une ligne est trop longue, tout le groupe met ses noms au-dessus |
+| `lignes` | `items[{label, text, encadre}]` | une puce par idée : `label` tient en un ou deux mots (« Produit », « Somme : un réel »), sa formule s’aligne dessous ; une formule nommée toute seule n’a pas de puce |
 | `table` | `head[]`, `rows[[…]]`, `rowHead`, `cols[]` (largeurs %) | tableau |
 | `tkz` | `src` : tableau LaTeX `\begin{array}…\end{array}` (flèches `\nearrow`, `\searrow`, signes, `\|\|`) | tableau de variations / signes (moteur tkz-tab) |
 | `triangle` | `rows[[…]]`, `aria` | triangle de nombres (Pascal), une rangée par ligne, trous permis |
@@ -269,6 +269,15 @@ est suivi de toutes ses phrases.
 une aire pour un développement (une diagonale réelle, l'autre imaginaire), un milieu pour la formule
 d'Euler, des pas égaux pour une puissance, une parabole qui quitte l'axe pour $\Delta\lt0$. Si elle ne fait
 que répéter la formule, on s'en passe.
+
+**Introduction.** Un portrait de savant à droite, et une histoire courte qui dit pourquoi le chapitre existe.
+Pas de figure : l'élève ne connaît pas encore les notions. De même, une figure n'utilise jamais une
+notion qui arrive plus loin dans la leçon.
+
+**Écrire.** Une puce, une idée : jamais deux formules sur la même ligne. Le nom de la puce ne
+répète pas la formule. Avant la liste, une seule phrase courte ; un petit exemple là où il aide.
+L'essentiel, sans long discours : on part de ce que l'élève sait, puis on donne la règle. L'indice et les erreurs d'un trou parlent de ce trou-là : une clé de `erreurs` est toujours un
+des `choix`.
 
 **Calme.** Quatre espaces seulement (`--e1` à `--e4` : dans un bloc, entre deux blocs, entre deux idées,
 entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (`···` sur fond

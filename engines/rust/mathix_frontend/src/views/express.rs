@@ -2,7 +2,7 @@
 //!
 //! La leçon se lit comme une page de livre, d'un seul tenant : formules et figures
 //! numérotées à la suite, trous à toucher ou à choisir, une solution par étapes repliée
-//! sous chaque application, sommaire sur le côté. Le HTML produit ici est statique ; `assets/js/express/runtime.js` lui donne vie (trous, corrections, bulles,
+//! sous chaque application, sommaire replié derrière une icône de la barre. Le HTML produit ici est statique ; `assets/js/express/runtime.js` lui donne vie (trous, corrections, bulles,
 //! figures). Format : `doc/guides/FORMAT_EXPRESS.md`.
 
 use std::borrow::Cow;
@@ -54,7 +54,7 @@ fn ic(d: &str, cls: &str) -> String {
 const P_PREV: &str = "M20 12H4M10.5 5.5L4 12l6.5 6.5";
 const P_CLOSE: &str = "M6 6l12 12M18 6L6 18";
 const P_RESET: &str = "M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.2h3.2";
-const P_LIST: &str = "M4 6.5h16M4 12h16M4 17.5h16";
+const P_LIST: &str = "M9.5 6.5H20M9.5 12H20M9.5 17.5H20M4.6 6.5h.01M4.6 12h.01M4.6 17.5h.01";
 const P_DOTS: &str = "M5.5 12h.01M12 12h.01M18.5 12h.01";
 const P_SHARE: &str = "M12 14.5V3.5M8 7.5l4-4 4 4M6.5 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-.5";
 const P_PRINT: &str = "M7 9V4h10v5M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6H7z";
@@ -744,8 +744,8 @@ fn nom_formule(v: &Value) -> &str {
     text_of(v, "label").trim().trim_end_matches(':').trim_end()
 }
 
-/// Formule et son nom, sans numéro ni cadre. Nommée, elle est une ligne du formulaire
-/// (voir `lignes_html`) ; seule, elle est centrée.
+/// Formule et la phrase qui l'annonce, sans numéro ni cadre. Nommée, elle s'aligne sous sa phrase
+/// (voir `lignes_html`) ; sans nom, elle est centrée.
 /// `"encadre": true` signale les formules essentielles de la leçon.
 fn formule_html(v: &Value, c: &Ctx) -> String {
     let (nom, text) = (nom_formule(v), text_of(v, "text"));
@@ -777,30 +777,17 @@ fn formule_html(v: &Value, c: &Ctx) -> String {
     out
 }
 
-/// Largeur, en em, de la colonne des noms d'un formulaire : assez pour les écrire sur une ligne, ou
-/// sur deux si une formule est longue. `None` : tout le groupe met ses noms au-dessus. La décision
-/// vaut pour le groupe entier, pour que ses lignes restent alignées.
-fn colonne_noms(items: &[Value], c: &Ctx) -> Option<f32> {
-    /// Largeur d'une page, espace entre les deux colonnes, colonne la plus large et la plus étroite.
-    const PAGE: f32 = 34.0;
-    const ESPACE: f32 = 1.8;
-    const NOM: (f32, f32) = (8.0, 17.0);
-    let nom = items.iter().map(|x| largeur_note(nom_formule(x)) + 0.6).fold(0.0, f32::max);
-    let formule = items.iter().map(|x| largeurs(text_of(x, "text"), c).0 + 0.2).fold(0.0, f32::max);
-    let place = nom.clamp(NOM.0, NOM.1).min(PAGE - ESPACE - formule);
-    (place >= nom.min(NOM.0.max(nom * 0.6))).then_some(place)
-}
-
-/// Suite de formules : les nommées forment un formulaire, noms à gauche, formules alignées à droite.
+/// Suite de formules. Nommées, elles deviennent des puces : une idée dite en une phrase, sa formule
+/// dessous. Une puce sépare des idées : une formule nommée toute seule n'en a pas.
 fn lignes_html(items: &[Value], c: &Ctx) -> String {
-    let corps: String = items.iter().map(|x| formule_html(x, c)).collect();
     if items.iter().all(|x| nom_formule(x).is_empty()) {
-        return corps;
+        return items.iter().map(|x| formule_html(x, c)).collect();
     }
-    match colonne_noms(items, c) {
-        Some(n) => format!(r#"<div class="lignes face" style="--n:{n:.1}em">{corps}</div>"#),
-        None => format!(r#"<div class="lignes">{corps}</div>"#),
+    if let [seule] = items {
+        return formule_html(seule, c);
     }
+    let puces: String = items.iter().map(|x| format!("<li>{}</li>", formule_html(x, c))).collect();
+    format!(r#"<ul class="puces">{puces}</ul>"#)
 }
 
 fn calc_cell(cell: &Value, c: &Ctx) -> String {
@@ -1293,7 +1280,7 @@ fn accueil_html(doc: &Value, f: &Figs) -> String {
                 format!(r#"<span class="initiale" aria-hidden="true">{}</span>"#, esc(&name.chars().next().map(String::from).unwrap_or_default()))
             } else {
                 format!(
-                    r#"<img src="{}" alt="{}" loading="lazy" decoding="async">"#,
+                    r#"<img src="{}" alt="{}" width="480" height="600" decoding="async">"#,
                     esc_attr(&resolve_media_src(img, &f.chapter_dir(), f.page.root_prefix)),
                     esc_attr(text_of(p, "alt"))
                 )
@@ -1409,7 +1396,6 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     format!(
         r##"<main class="xp{pv_cls}" id="xp" data-sheet="{sh}" data-stage="{stage}" style="--rev-pct:{pct}">
 <header class="barre"><a class="retour" href="{back}" aria-label="Retour au programme" title="Retour au programme">{back_ic}</a><p class="titre-b"><button type="button" class="marque" data-xp-go="">{title_html}</button><span id="ou" class="ou"></span></p><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog" aria-label="Sommaire" title="Sommaire">{list_ic}</button><button type="button" class="plus" popovertarget="xp-options" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la fiche" title="Options">{dots_ic}</button></span></header>
-<nav class="cote" aria-label="Sommaire"><p>Sommaire</p>{plan}</nav>
 {body}
 <dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button><p>Sommaire</p>{plan}</dialog>
 {options}
@@ -1490,15 +1476,14 @@ mod tests {
         let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [
             { "id": "a", "title": "A", "depart": "Ouverture seule.", "blocks": [{ "type": "idee", "body": [
                 { "t": "eq", "label": "module", "text": "$|z|$", "encadre": true },
-                { "t": "lignes", "items": [{ "label": "$z$ réel", "text": "$z=\\bar z$" }] }
+                { "t": "lignes", "items": [{ "label": "$z$ réel", "text": "$z=\\bar z$", "encadre": true }, { "label": "$z$ nul", "text": "$z=0$" }] }
             ] }, { "type": "application", "enonce": ["E"], "etapes": [{ "q": 1, "titre": "Remplacer $x$", "body": [{ "t": "eq", "text": "$1$" }] }] }] },
             { "id": "b", "title": "Comment calculer ?", "court": "Calculer", "depart": "Texte masqué.", "objectif": "But masqué.", "blocks": [] }
         ] });
         let html = render_express_view(&doc, &page());
-        assert!(html.contains(r#"<div class="lignes face" style="--n:8.0em"><div class="formule nommee cle"><p class="nom-f">Module</p><div class="eq" style="--w:"#), "{html}");
-        // Une formule trop longue met tous les noms du groupe au-dessus : les lignes restent alignées.
-        let long = json!([{ "label": "Court", "text": "$a=b$" }, { "label": "Un nom bien plus long que les autres", "text": format!("${}$", ["a+b"; 14].join("+")) }]);
-        assert!(lignes_html(long.as_array().unwrap(), &Ctx::plain()).starts_with(r#"<div class="lignes"><div class="formule nommee">"#));
+        // Seule, une formule nommée n'a pas de puce ; à plusieurs, une puce par idée.
+        assert!(html.contains(r#"<div class="formule nommee cle"><p class="nom-f">Module</p><div class="eq" style="--w:"#), "{html}");
+        assert!(html.contains(r#"<ul class="puces"><li><div class="formule nommee cle"><p class="nom-f">"#) && html.matches("<li><div class=\"formule nommee").count() == 2, "{html}");
         assert!(!html.contains(r#"class="no""#) && !html.contains("(1)"), "les formules ne sont pas numérotées");
         assert!(html.contains(r#"<span class="let">A.</span>"#) && html.contains(r#"<span class="let">B.</span> <span class="t"><span class="q-corps">"#), "{html}");
         assert!(html.contains(r#"<b class="let">B.</b> Calculer</span>"#), "{html}");

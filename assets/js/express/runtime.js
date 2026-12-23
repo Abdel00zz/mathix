@@ -643,6 +643,11 @@ function monter(root) {
     maj();
   }
   const carte = root.querySelector('.gauss');
+  // Portrait introuvable ou hors connexion : l'initiale du savant garde la place.
+  const photo = root.querySelector('.cliche img');
+  const initiale = () => photo.replaceWith(Object.assign(document.createElement('span'), { className: 'initiale', ariaHidden: 'true', textContent: (root.querySelector('.gauss .nom')?.textContent || '').trim()[0] || '' }));
+  if (photo?.complete && !photo.naturalWidth && photo.loading !== 'lazy') initiale();
+  else photo?.addEventListener('error', initiale, { once: true });
   const cit = root.querySelector('#xp-quote');
   carte?.addEventListener('click', () => {
     if (!cit) return;
