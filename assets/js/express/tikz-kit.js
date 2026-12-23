@@ -17,8 +17,8 @@
    si bien qu'on peut revenir en arrière. Une barre `|` sépare deux temps joués l'un après l'autre
    (`u=1, v=1 ~cascade | k=2 ~rebond 0.8s`) ; à la première étape, ce qui la précède est l'état de départ. Les missions (`%! mission`) viennent après la dernière.
 
-   Lecture : `%! affiche {$valeur$ \\ note}` donne une case (valeur, puis note) ;
-   un texte qui commence par `\\` complète la case précédente.
+   Lecture : `%! affiche {$valeur$ \\ note}` donne une case : la valeur seule.
+   La note aide l'auteur ; elle ne s'affiche pas. La valeur doit donc se nommer : `$d=2$`.
    Dans les textes, trois commandes de plus, à remplir avec \num :
      \val{\num[precision=6]{…}}   « = 1,5 », ou « ≈ 0,67 » si la valeur est arrondie
      \cx{\num{a}}{\num{b}}        a + bi bien écrit ; \cxp ajoute les parenthèses utiles
@@ -182,9 +182,8 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     const cases = [];
     for (const p of fig.lignes.children) {
       if (p.hidden) continue;
-      const [v, ...n] = p.innerHTML.split('<br>');
-      if (!v.trim() && cases.length) cases.at(-1)[1] += n.join(' ');
-      else cases.push([v, n.join(' ')]);
+      const v = p.innerHTML.split('<br>')[0].trim();
+      if (v) cases.push(v);
     }
     const voir = cases.length > 0 && (lectures || touchee || !!box.closest('.app') || !!fig.sim);
     live.hidden = !voir;
@@ -192,11 +191,10 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     if (s !== ecrit) {
       ecrit = s;
       live.className = `live lot l${cases.length}`;
-      live.replaceChildren(...cases.map(([v, n]) => {
+      live.replaceChildren(...cases.map((v) => {
         const d = el('div'), x = el('span');
         x.innerHTML = v;
         d.append(x);
-        if (n) d.append(Object.assign(el('small'), { innerHTML: n }));
         return d;
       }));
     }

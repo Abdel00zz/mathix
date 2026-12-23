@@ -1,14 +1,72 @@
 /* Export LaTeX : le même code, avec les valeurs actuelles et les bibliothèques utiles. */
 import { palette } from './couleurs.js';
-const BIBLIO = [['calc', /\(\s*\$|\blet\b/], ['arrows.meta', /./], ['angles', /\bpic\b|\\pic/], ['quotes', /"/], ['patterns', /\bpattern/], ['positioning', /\b(?:above|below|left|right)[^,\]]*=[^,\]]*\bof\b/], ['intersections', /name path|name intersections/], ['decorations.pathreplacing', /\bbrace\b/], ['decorations.pathmorphing', /\b(?:snake|coil|zigzag|bumps|random steps|saw)\b/], ['decorations.markings', /\bmarkings?\b/], ['shapes.geometric', /diamond|regular polygon|\bstar\b|trapezium|isosceles triangle|(?:draw|node)[^;]*\bellipse\b/], ['shapes.misc', /rounded rectangle|cross out/], ['perspective', /3d view|isometric view/], ['3d', /canvas is/], ['backgrounds', /background/], ['fit', /\bfit\s*=/], ['through', /circle through/], ['matrix', /matrix of/], ['trees', /\bchild\b/]];
+import { groupe, programme } from './lecture.js';
+import { SCHEMAS } from './schemas.js';
+import { inv, ap } from './interprete.js';
+
+/* ---------- commandes du moteur, écrites en TikZ ordinaire ---------- */
+const cleDe = (n, o, a) => [n, o, ...a].join('§').replace(/\s+/g, ' ');
+const rvb = c => { const m = /(\d+),(\d+),(\d+)/.exec(c || ''); return m && `{rgb,255:red,${m[1]};green,${m[2]};blue,${m[3]}}`; };
+/** Tracés d'un solide, dans le repère en cours. */
+function solideTikz({ l, m }) {
+  const I = inv(m), P = p => { const q = ap(I, p); return `(${+q[0].toFixed(3)}cm,${+q[1].toFixed(3)}cm)`; };
+  return l.map(([S, { s }]) => {
+    const o = [`line width=${+s.ep.toFixed(2)}pt`], t = s.trait && s.trait !== 'none' && rvb(s.trait), f = !s.g2 && rvb(s.fond);
+    if (t) o.push(`draw=${t}`);
+    if (f) o.push(`fill=${f}`);
+    if (s.g2) o.push(s.gd === 'b!' ? `inner color=${rvb(s.g1)},outer color=${rvb(s.g2)}` : `left color=${rvb(s.g1)},right color=${rvb(s.g2)}${s.gm ? `,middle color=${rvb(s.gm)}` : ''},shading angle=${+(90 + (s.ga || 0)).toFixed(1)}`);
+    if (s.of !== null) o.push(`fill opacity=${+s.of}`);
+    if (s.op !== 1) o.push(`opacity=${+s.op}`);
+    if (s.tir) o.push('dash pattern=' + s.tir.map((x, i) => `${i % 2 ? 'off' : 'on'} ${x}pt`).join(' '));
+    if (s.join) o.push(`line join=${s.join}`);
+    return `\\path[${o.join(',')}] ${S.map(q => [P(q.p0), ...(q.ferme ? q.g.slice(0, -1) : q.g).map(z => P(z.p))].join(' -- ') + (q.ferme ? ' -- cycle' : '')).join(' ')};`;
+  }).join('\n');
+}
+/** Équivalents TikZ des solides et des schémas d'un programme déjà dessiné. */
+export function equivalents(code) {
+  const M = new Map();
+  const va = (L, boucle) => {
+    for (const c of L) {
+      if (c.c === 'solide' || c.c === 'schema') {
+        const k = cleDe(c.n, c.o, c.a), e = c.equivalent;
+        if (!M.has(k)) M.set(k, []);
+        M.get(k).push(boucle ? null : !e ? '' : e.t === 'code' ? e.code : solideTikz(e));
+      }
+      for (const x of [c.corps, c.oui, c.non]) if (Array.isArray(x)) va(x, boucle || c.c === 'pour');
+    }
+  };
+  try { va(programme(code), false); } catch { /* code illisible : il est exporté tel quel */ }
+  return M;
+}
+function remplace(c, M) {
+  const re = /\\([A-Za-z]+)/g;
+  let r = '', i = 0, m;
+  while ((m = re.exec(c))) {
+    if (m[1] !== 'solide' && !SCHEMAS.has(m[1])) continue;
+    let j = re.lastIndex, o = '';
+    const a = [], saute = () => { while (/\s/.test(c[j] || '')) j++; };
+    saute(); if (c[j] === '[') { const f = groupe(c, j); o = c.slice(j + 1, f); j = f + 1; }
+    for (saute(); c[j] === '{'; saute()) { const f = groupe(c, j); a.push(c.slice(j + 1, f)); j = f + 1; }
+    if (c[j] === ';') j++;
+    const L = M.get(cleDe(m[1], o, a)); if (!L || !L.length) continue;
+    const e = L.shift();
+    r += c.slice(i, m.index) + (e === null ? `% \\${m[1]} dans une boucle : écrivez-le hors de la boucle pour l'exporter\n` : e + '\n'); i = re.lastIndex = j;
+  }
+  return r + c.slice(i);
+}
+const BIBLIO = [['calc', /\(\s*\$|\blet\b/], ['arrows.meta', /./], ['angles', /\bpic\b|\\pic/], ['quotes', /"/], ['patterns', /\bpattern/], ['positioning', /\b(?:above|below|left|right)[^,\]]*=[^,\]]*\bof\b/], ['intersections', /name path|name intersections/], ['decorations.pathreplacing', /\bbrace\b/], ['decorations.pathmorphing', /\b(?:snake|coil|zigzag|bumps|random steps|saw)\b/], ['decorations.markings', /\bmarkings?\b/], ['shapes.geometric', /diamond|regular polygon|\bstar\b|trapezium|isosceles triangle|(?:draw|node)[^;]*\bellipse\b/], ['shapes.misc', /rounded rectangle|cross out/], ['perspective', /3d view|isometric view/], ['3d', /canvas is/], ['backgrounds', /background/], ['fit', /\bfit\s*=/], ['through', /circle through/], ['matrix', /matrix of/], ['trees', /\bchild\b/], ['graphs', /\\graph\b/], ['graphs.standard', /subgraph\s/], ['automata', /\b(?:state|initial|accepting)\b/], ['chains', /start chain|on chain/], ['shadows', /\bshadow\b/], ['shapes.multipart', /rectangle split|circle split/], ['shapes.callouts', /callout/], ['shapes.symbols', /\b(?:cloud|starburst|signal|tape)\b/], ['spy', /\bspy\b/], ['lindenmayersystems', /lindenmayer|l-system/], ['svg.path', /\bsvg\s*[{"]/], ['mindmap', /mindmap/], ['decorations.text', /text along path/], ['cd', /\\begin\{tikzcd\}/]];
+/* Environnements de repère : tous viennent de pgfplots. */
+const REPERES = /\\begin\{(?:axis|semilogxaxis|semilogyaxis|loglogaxis|polaraxis|groupplot)\}/;
+const TKZ_FCT = /\\tkz(?:Fct|AxeXY|AxeX|AxeY|Grid|DefPointByFct|DrawTangentLine|DrawArea|FctPar|FctPolar)(?![A-Za-z])/;
 
 export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   /* \x^2 vaut -(3^2) dans LaTeX quand \x = -3 : on ajoute les parenthèses, hors des formules $…$ */
   let c = code.replace(/^[ \t]*%![^\n]*\n?/gm, '').trim();
+  if (o.equivalents && o.equivalents.size) c = remplace(c.replace(/(^|[^\\])%[^\n]*/g, '$1'), o.equivalents);
   c = c.split(/(\$(?!\()(?:\\.|[^$\\])*\$)/).map((s, i) => (i % 2 ? s : s.replace(/(^|[^(])\\([A-Za-z]+)\s*\^/g, (_, a, n) => (/^(?:pi|theta|circ)$/.test(n) ? `${a}\\${n}^` : `${a}(\\${n})^`)))).join('');
   c = c.replace(/\\num(?=\s*[[{])/g, '\\pgfmathprintnumber'); /* \num : raccourci du moteur */
   c = c.replace(/\\pgfmathprintnumber\s*(\[[^\]]*\])?\s*\{([^{}]*)\}/g, (m, o, x) => (/^\s*(?:\\[A-Za-z]+|-?[\d.]+)\s*$/.test(x) ? m : `\\pgfmathparse{${x}}\\pgfmathprintnumber${o || ''}{\\pgfmathresult}`));
-  const env = /\\begin\{tikzpicture\}/.test(c), tab = /\\tkzTab/.test(c), axe = /\\begin\{axis\}/.test(c);
+  const env = /\\begin\{tikzpicture\}/.test(c), tab = /\\tkzTab/.test(c), fct = TKZ_FCT.test(c), euc = /\\tkz(?!Tab)/.test(c), axe = REPERES.test(c), seul = /^\s*\\begin\{tikzcd\}[\s\S]*\\end\{tikzcd\}\s*$/.test(c);
   /* les options de \begin{tikzpicture}[…] sont gardées, crochets imbriqués compris */
   let opts = ''; const bt = /\\begin\{tikzpicture\}\s*/.exec(c);
   if (bt) { let i = bt.index + bt[0].length; if (c[i] === '[') { let p = 0, j = i; for (; j < c.length; j++) { if (c[j] === '[' || c[j] === '{') p++; else if (c[j] === ']' || c[j] === '}') { if (--p === 0) break; } } opts = ',' + c.slice(i + 1, j).trim(); i = j + 1; } c = c.slice(0, bt.index) + c.slice(i); }
@@ -21,9 +79,9 @@ export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   const P = Object.entries(points).map(([n, p]) => `\\coordinate (${n}) at (${+p[0].toFixed(4)}@u,${+p[1].toFixed(4)}@u);`);
   const T = (o.traces || []).filter(t => t.p.length > 3).map(t => { const n = t.p.length / 2, k = Math.max(1, Math.ceil(n / 250)), q = []; for (let i = 0; i < n; i += k) q.push(`(${+t.p[2 * i].toFixed(3)},${+t.p[2 * i + 1].toFixed(3)})`); return t.points ? `\\foreach \\p in {${q.map(z => '{' + z.slice(1, -1) + '}').join(',')}} \\fill[${t.o}] (\\p) circle[radius=${rayon(.7)}pt];` : `\\draw[${t.o}] plot coordinates {${q.join(' ')}};`; }); 
   const u = /(?:^|,)\s*[xy]\s*=/.test(opts) ? 'cm' : '', mains = Object.keys(points).map(n => `\\fill[blue] (${n}) circle[radius=${rayon(2)}pt];`), cadre = v ? [`\\clip (${v[0]}${u},${v[2]}${u}) rectangle (${v[1]}${u},${v[3]}${u});`] : [], tete = ['\\mathcode`\\.="013B % virgule décimale', ...cadre, ...D, ...P.map(q => q.replace(/@u/g, u)), ...T];
-  const corps = `${cols.length ? cols.join('\n') + '\n' : ''}\\begin{tikzpicture}[>=Stealth,help lines/.style={gray!45,very thin},/pgf/number format/use comma${opts}]\n${tete.map(x => '  ' + x).join('\n')}\n${c.split('\n').map(x => '  ' + x).join('\n')}\n${mains.map(x => '  ' + x + '\n').join('')}\\end{tikzpicture}`;
-  const gestes = ['trace', 'ecris', 'pousse', 'monte', 'pulse', 'cerne', 'vient'].filter(n => new RegExp(`[[,]\\s*${n}\\s*=`).test(c)).map(n => `${n}/.style={${/pulse|cerne|vient/.test(n) || (n === 'trace' && /trace\s*=\s*\{?[^,\]{}]*:/.test(c)) ? '' : 'opacity={min(1,#1)}'}}`);
-  const pre = `\\usepackage{amsmath,amssymb}\n\\usepackage{tikz}\n\\usetikzlibrary{${L.join(',')}}${axe ? `\n\\usepackage{pgfplots}\n\\pgfplotsset{compat=1.18${/fill between/.test(c) ? '}\n\\usepgfplotslibrary{fillbetween' : ''}}` : ''}${tab ? '\n\\usepackage{tkz-tab}' : ''}${gestes.length ? `\n\\tikzset{${gestes.join(',')}}` : ''}`;
+  const corps = seul ? c.trim() : `${cols.length ? cols.join('\n') + '\n' : ''}\\begin{tikzpicture}[>=Stealth,help lines/.style={gray!45,very thin},/pgf/number format/use comma${opts}]\n${tete.map(x => '  ' + x).join('\n')}\n${c.split('\n').map(x => '  ' + x).join('\n')}\n${mains.map(x => '  ' + x + '\n').join('')}\\end{tikzpicture}`;
+  const gestes = ['trace', 'ecris', 'pousse', 'monte', 'pulse', 'cerne', 'vient', 'passe', 'flash', 'souligne', 'secoue', 'devient', 'suit', 'deforme', 'zoom'].filter(n => new RegExp(`[[,]\\s*${n}\\s*=`).test(c)).map(n => `${n}/.style={${!/^(?:trace|ecris|pousse|monte)$/.test(n) || (n === 'trace' && /trace\s*=\s*\{?[^,\]{}]*:/.test(c)) ? '' : 'opacity={min(1,#1)}'}}`);
+  const pre = `\\usepackage{amsmath,amssymb}\n\\usepackage{tikz}\n\\usetikzlibrary{${L.join(',')}}${axe ? `\n\\usepackage{pgfplots}\n\\pgfplotsset{compat=1.18${/fill between/.test(c) ? '}\n\\usepgfplotslibrary{fillbetween' : ''}${/polaraxis/.test(c) ? '}\n\\usepgfplotslibrary{polar' : ''}${/groupplot/.test(c) ? '}\n\\usepgfplotslibrary{groupplots' : ''}}` : ''}${fct ? '\n\\usepackage{tkz-fct}' : ''}${/tdplot/.test(c) ? '\n\\usepackage{tikz-3dplot}' : ''}${/\\(?:ifthenelse|whiledo)/.test(c) ? '\n\\usepackage{ifthen}' : ''}${tab ? '\n\\usepackage{tkz-tab}' : ''}${euc ? '\n\\usepackage{tkz-euclide}' : ''}${gestes.length ? `\n\\tikzset{${gestes.join(',')}}` : ''}`;
   if (o.document) return `\\documentclass[border=4pt]{standalone}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n${pre}\n\\begin{document}\n${corps}\n\\end{document}\n`;
   return `% Dans le préambule :\n${pre.split('\n').map(x => '% ' + x).join('\n')}\n${corps}`;
 }

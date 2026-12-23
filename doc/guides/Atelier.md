@@ -1,0 +1,420 @@
+# Atelier : formules, figures TikZ et schémas
+
+Ce guide montre comment écrire une formule, une figure ou un schéma dans Mathix. La
+syntaxe est celle de LaTeX : ce qui se compile dans un cours LaTeX se colle ici presque
+toujours tel quel.
+
+- [1. Les formules](#1-les-formules)
+- [2. Une première figure](#2-une-première-figure)
+- [3. Rendre une figure vivante](#3-rendre-une-figure-vivante)
+- [4. Courbes et repères](#4-courbes-et-repères)
+- [5. Géométrie plane](#5-géométrie-plane)
+- [6. Espace](#6-espace)
+- [7. Schémas](#7-schémas)
+- [8. Tableaux de variations](#8-tableaux-de-variations)
+- [9. Programmer une figure](#9-programmer-une-figure)
+- [10. Le style Mathix](#10-le-style-mathix)
+- [11. Vérifier, exporter, dépanner](#11-vérifier-exporter-dépanner)
+
+Tous les exemples `tikz` de ce guide sont dessinés par les tests du projet
+(`tests/atelier_guide.test.mjs`) : ils fonctionnent tels quels.
+
+## 1. Les formules
+
+Entre `$…$` dans une phrase, entre `$$…$$` seules et centrées. Dans un fichier JSON, chaque
+antislash se double : `\\frac{1}{2}`.
+
+### Nombres, unités, chimie
+
+| On écrit | Pour |
+|---|---|
+| `\num{12345,67}` | un nombre, chiffres groupés par trois |
+| `\qty{9,8}{\metre\per\second\squared}`, `\SI{3}{km.h^{-1}}` | un nombre et son unité |
+| `\unit{\kilo\gram}`, `\ang{30}`, `\euro`, `\permil` | une unité, un angle, €, ‰ |
+| `\ce{2H2 + O2 -> 2H2O}` | une équation chimique |
+
+### Ensembles, vecteurs, analyse
+
+| On écrit | Pour |
+|---|---|
+| `\N \Z \Q \R \C`, `\NN \RR` | les ensembles de nombres |
+| `\intervalleff{a}{b}`, `\intff{a}{b}` | `[a ; b]` ; `ff`, `of`, `fo`, `oo` pour fermé ou ouvert |
+| `\vv{AB}`, `\wideparen{AB}`, `\norm{u}`, `\abs{x}` | vecteur, arc, norme, valeur absolue |
+| `\abs*{\frac{a}{b}}`, `\norm*{…}`, `\set*{…}` | les mêmes, à la taille du contenu |
+| `\dv{f}{x}`, `\pdv{f}{x}`, `\eval{F(x)}_{a}^{b}` | dérivée, dérivée partielle, barre d'évaluation |
+| `\Cnk{n}{k}`, `\binom{n}{k}`, `\PGCD`, `\congru{a}{b}{n}` | combinaisons, arithmétique |
+| `\indep`, `\mathbb{1}` | indépendance, indicatrice |
+
+### Systèmes, cas, opérations posées
+
+```latex
+\systeme{x+y=5,2x-y=1}
+```
+
+```latex
+\begin{cases} x+1 & \text{si } x\ge 0 \\ -x & \text{sinon} \end{cases}
+```
+
+```latex
+\polylongdiv{x^3-2x+1}{x-1}
+```
+
+```latex
+\opdiv{157}{12}
+```
+
+`\systeme` aligne les inconnues. `\polylongdiv` et `\opdiv` **calculent** la division et la
+posent à la française.
+
+### Tableaux
+
+```latex
+\begin{array}{|c|*{3}{c}|} \hline x & 0 & 1 & 2 \\ \hline f(x) & 1 & 3 & 9 \\ \hline \end{array}
+```
+
+`tabular`, `\toprule`, `\midrule`, `\bottomrule`, `\cline{2-3}` et `\multicolumn` sont compris.
+
+### Vos propres commandes
+
+```latex
+\newcommand{\pt}[2]{\left(#1\,;\,#2\right)} M\pt{2}{3}
+```
+
+`\DeclareMathOperator{\rg}{rg}` fonctionne aussi. La commande vaut pour la formule où elle est
+écrite.
+
+> **Dans une étiquette de figure**, les symboles et les commandes courtes (`\vv`, `\R`,
+> `\abs`…) marchent. Les commandes qui construisent un bloc (`\systeme`, `\qty`, `\ce`,
+> `\polylongdiv`, `tabular`) sont réservées au texte des fiches. `\num` y écrit un nombre calculé.
+
+## 2. Une première figure
+
+Dans le Studio, ouvrez la fiche, puis l'atelier TikZ de la figure : le code à gauche, l'aperçu
+à droite, des modèles prêts et l'aide des commandes. Une figure de chapitre est un fichier
+`public/data/<classe>/<chapitre>/figures/<nom>.tikz`, déclaré dans le `manifest.json`.
+
+```tikz
+%! description {Un triangle et sa hauteur}
+\coordinate (A) at (0,0);
+\coordinate (B) at (4,0);
+\coordinate (C) at (1.4,2.6);
+\coordinate (H) at ($(A)!(C)!(B)$);
+\filldraw[fill=blue!10,draw=blue,thick] (A) -- (B) -- (C) -- cycle;
+\draw[dashed] (C) -- (H);
+\pic[draw=gray,angle radius=2.6mm] {right angle=C--H--B};
+\node[left] at (A) {$A$};
+\node[right] at (B) {$B$};
+\node[above] at (C) {$C$};
+\node[below] at (H) {$H$};
+```
+
+À retenir :
+
+- `$(A)!.5!(B)$` est le milieu de `[AB]` ; `$(A)!(C)!(B)$` est le projeté de `C` sur `(AB)` ;
+- `(60:2)` est un point en coordonnées polaires ;
+- `node[above] {$f$}` écrit une formule au-dessus d'un point ou d'un trait.
+
+## 3. Rendre une figure vivante
+
+Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilable.
+
+```tikz
+%! description {Un point tourne sur le cercle ; son projeté donne le cosinus}
+%! vue -1.6:1.6 -1.35:1.35
+%! curseur a = 40 [0:360:1] {$\theta$}
+\draw[->,gray] (-1.5,0) -- (1.5,0);
+\draw[->,gray] (0,-1.25) -- (0,1.25);
+\draw (0,0) circle (1);
+\coordinate (M) at (\a:1);
+\coordinate (H) at ({cos(\a)},0);
+\draw[blue,thick] (0,0) -- (M) node[above right] {$M$};
+\draw[dashed,gray] (M) -- (H);
+\draw[blue,very thick] (0,0) -- (H);
+```
+
+| Ligne | Effet |
+|---|---|
+| `%! curseur a = 1 [0:5:0.1] {$a$}` | un curseur ; la valeur s'écrit `\a` |
+| `%! point M = (1,2) dans 0:4 0:3` | un point que l'on déplace ; `\Mx`, `\My` |
+| `%! calcule d = sqrt((\Mx)^2+(\My)^2)` | une valeur calculée |
+| `%! affiche {$d=\num{\d}$ \\ distance}` | une lecture sous la figure |
+| `%! etat x=0, v=3` puis `%! derive x=\v, v=-\x` | un mouvement donné par une équation différentielle |
+| `%! vue -5:5 -3:3` | un cadre fixe, à mettre dès que quelque chose bouge |
+
+### Animer
+
+Une valeur de 0 (absent) à 1 (en place) pilote chaque geste.
+
+| Option | Effet |
+|---|---|
+| `trace=\u`, `ecris=\u`, `pousse=\u`, `monte=\u` | le trait avance, le texte s'écrit, l'objet grandit ou apparaît |
+| `devient={…:\u}` | une forme ou une formule en devient une autre |
+| `suit={…:\u}`, `deforme={…:\u}`, `zoom={(1,1):1+\u}` | suivre un chemin, déformer le plan, agrandir |
+| `passe`, `flash`, `cerne`, `souligne` | attirer l'œil un instant |
+
+Dans les fiches, une figure animée démarre seule quand elle apparaît à l'écran. Une petite icône
+en haut à droite la met en pause. Le format des étapes est décrit dans
+[FORMAT_EXPRESS.md](FORMAT_EXPRESS.md).
+
+## 4. Courbes et repères
+
+Les repères sont ceux de `pgfplots`.
+
+```tikz
+%! description {Parabole et valeur remarquable}
+\begin{axis}[axis lines=middle,xmin=-1,xmax=3,ymin=-3,ymax=4,width=8cm,height=6cm,
+  extra x ticks={1.41},extra x tick labels={$\sqrt2$},extra x tick style={grid=major}]
+\addplot[blue,thick,domain=-1:2.4,samples=80] {x^2-2};
+\end{axis}
+```
+
+| Pour | On écrit |
+|---|---|
+| une échelle logarithmique | `\begin{semilogyaxis}`, `semilogxaxis`, `loglogaxis`, ou `ymode=log` |
+| une courbe polaire | `\begin{polaraxis}` |
+| plusieurs repères alignés | `\begin{groupplot}[group style={group size=2 by 1}]` puis `\nextgroupplot` |
+| une aire entre deux courbes | `\addplot[blue!15] fill between[of=f and g]` avec `name path=f` et `name path=g` |
+| des barres | `ybar`, `xbar`, `ybar stacked`, `ybar interval` (histogramme) |
+| des données | `coordinates {(0,1)(1,3)}` ou `table[x=t,y=v,row sep=\\] {…}` |
+| des incertitudes | `error bars/.cd,y dir=both,y explicit` et `(1,2)+-(0,.3)` |
+
+```tikz
+%! description {Histogramme}
+\begin{axis}[ybar interval,width=7cm,height=5cm]
+\addplot[fill=blue!20,draw=blue] coordinates {(0,2)(1,4)(2,6)(3,3)(4,0)};
+\end{axis}
+```
+
+```tikz
+%! description {Une rosace en coordonnées polaires}
+\begin{polaraxis}
+\addplot[domain=0:360,samples=240,blue,thick,fill=blue!12] {2*cos(3*x)};
+\end{polaraxis}
+```
+
+```tikz
+%! description {Croissance exponentielle : une droite en échelle logarithmique}
+\begin{semilogyaxis}[grid=both,width=7cm,height=5.4cm]
+\addplot[domain=0:5,blue,thick] {exp(x)};
+\end{semilogyaxis}
+```
+
+Une surface, une courbe de l'espace ou des lignes de niveau se tracent avec `\addplot3` :
+
+```tikz
+%! description {Selle de cheval}
+\begin{axis}[view={30}{30},grid=major,xlabel=$x$,ylabel=$y$,zlabel=$z$]
+\addplot3[surf,domain=-2:2,samples=17] {x^2-y^2};
+\end{axis}
+```
+
+```tikz
+%! description {Lignes de niveau}
+\begin{axis}[view={0}{90},width=7cm,height=7cm]
+\addplot3[contour gnuplot={number=8},domain=-2:2,samples=31] {x^2+2*y^2};
+\end{axis}
+```
+
+Champ de vecteurs : `\addplot3[quiver={u={-y},v={x},scale arrows=.16},-stealth] {0};`, ou le
+raccourci `\champ` de la partie 7. Sur un téléphone, gardez `samples` sous 25 pour une surface.
+
+## 5. Géométrie plane
+
+Les commandes sont celles de `tkz-euclide` : on définit, on récupère le point, on dessine, on code.
+
+```tikz
+%! description {Un triangle, son cercle circonscrit et un angle codé}
+\tkzDefPoints{0/0/A,4/0/B,1/3/C}
+\tkzDefTriangleCenter[circum](A,B,C) \tkzGetPoint{O}
+\tkzDrawPolygon[thick](A,B,C)
+\tkzDrawCircle[blue](O,A)
+\tkzMarkAngle[size=.6](B,A,C)
+\tkzDrawPoints(A,B,C,O)
+\tkzLabelPoints[below](A,B,O)
+\tkzLabelPoints[above](C)
+```
+
+| Besoin | Commande |
+|---|---|
+| milieu, barycentre | `\tkzDefMidPoint(A,B)`, `\tkzDefBarycentricPoint(A=1,B=2)` |
+| image par une transformation | `\tkzDefPointBy[rotation=center O angle 60](A)`, `translation`, `homothety`, `symmetry`… |
+| centre d'un triangle | `\tkzDefTriangleCenter[in \| circum \| ortho \| centroid](A,B,C)` |
+| médiatrice, bissectrice, tangente | `\tkzDefLine[mediator](A,B)`, `[bisector]`, `[tangent from=P]` |
+| intersection | `\tkzInterLL`, `\tkzInterLC`, `\tkzInterCC` |
+
+Après chaque définition : `\tkzGetPoint{M}`, ou `\tkzGetPoints{M}{N}` s'il y a deux points.
+
+## 6. Espace
+
+```tikz
+%! description {Section d'un cube par un plan}
+%! curseur t = 30 [0:90:1] {tour}
+\begin{scope}[3d view={\t}{20}]
+\solide[arete=2,fill=blue!10,coupe={(1,1,1):.4},style coupe={fill=blue!35}]{cube}
+\end{scope}
+```
+
+Les arêtes cachées passent seules en pointillés. Types : `cube pave prisme pyramide tronc
+tetraedre octaedre dodecaedre icosaedre cylindre cone sphere tore plan surface revolution`.
+`patron=\u` déplie le solide, `coupe={A,B,C}` le coupe par trois points, `garde=dessous` enlève
+un morceau.
+
+`\tdplotsetmaincoords{70}{110}` et `tdplot_main_coords` (paquet `tikz-3dplot`) sont aussi compris.
+
+## 7. Schémas
+
+### Raccourcis Mathix
+
+| On écrit | On obtient |
+|---|---|
+| `\droitegraduee[nom=$x$]{-4:4} \intervalle[blue]{[-2;3[}` | droite graduée et intervalle |
+| `\arbre{$A$:$0{,}3$ {…},$\bar A$:$0{,}7$}` | arbre de probabilités |
+| `\venn[region=inter]{$A$}{$B$}` | diagramme d'ensembles |
+| `\cercletrigo[valeurs]{60}` | cercle trigonométrique |
+| `\chaine{$x$/$\times 3$/$\div 3$,$3x$}` | programme de calcul, aller et retour |
+| `\accolade{(0,0)}{(4,0)}{$n$ termes}`, `\cote{…}{…}{…}` | accolade, cote |
+| `\champ{-\y,\x}{-2:2:.5}{-2:2:.5}` | champ de vecteurs |
+| `\pie{45/Maths,55/Autres}`, `\moustache{2,4,5,7,10}` | statistiques |
+| `\modeleaire{$a$,$b$}{$c$,$d$}` | produit lu comme une aire |
+
+```tikz
+%! description {Arbre de probabilités}
+\arbre{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}
+```
+
+### Diagramme de flèches
+
+```tikz
+%! description {Diagramme commutatif}
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[d,"g"'] & B \arrow[d,"h"] \\
+C \arrow[r,"k"'] & D
+\end{tikzcd}
+```
+
+L'apostrophe de `"g"'` fait passer l'étiquette de l'autre côté. Styles : `hook`, `two heads`,
+`dashed`, `Rightarrow`, `equal`, `bend left`, `shift left`.
+
+### Graphe
+
+```tikz
+%! description {Graphe complet à cinq sommets}
+\graph[nodes={draw,circle,inner sep=2pt},clockwise,radius=1.4cm] {subgraph K_n[n=5]};
+```
+
+Un graphe libre s'écrit `\graph {a -> {b,c} -> d};`.
+
+### Automate, chaîne de Markov
+
+```tikz
+%! description {Chaîne à deux états}
+\begin{tikzpicture}[node distance=2.4cm]
+\node[state] (a) {$A$};
+\node[state,right=of a] (b) {$B$};
+\path[->] (a) edge[loop left] node {$0{,}6$} (a) edge[bend left] node[above] {$0{,}4$} (b)
+  (b) edge[loop right] node {$0{,}7$} (b) edge[bend left] node[below] {$0{,}3$} (a);
+\end{tikzpicture}
+```
+
+### Étapes d'une méthode
+
+```tikz
+%! description {Trois étapes reliées}
+\begin{tikzpicture}[start chain=going right,node distance=7mm,
+  every node/.style={draw,rounded corners,inner sep=6pt},every join/.style={->}]
+\node[on chain] {Lire};
+\node[on chain,join] {Poser};
+\node[on chain,join] {Résoudre};
+\end{tikzpicture}
+```
+
+### Matrice annotée
+
+```tikz
+%! description {Matrice et sa diagonale}
+\matrix[matrix of math nodes,left delimiter=(,right delimiter=),row sep=3pt,column sep=5pt] (m)
+  {1&2&3\\4&5&6\\7&8&9\\};
+\draw[blue,thick] (m-1-1.north west) -- (m-3-3.south east);
+```
+
+### Aussi disponibles
+
+Carte mentale (`mindmap`, `concept`), bulles (`rectangle callout`, `ellipse callout`), cases
+découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlines` et
+`\spy on (…) in node at (…);`), texte le long d'une courbe (`text along path`), fractales
+(`lindenmayer system`).
+
+## 8. Tableaux de variations
+
+```tikz
+%! description {Tableau de variations avec une valeur intermédiaire}
+\begin{tikzpicture}
+\tkzTabInit[espcl=3]{$x$/1,$f'(x)$/1,$f$/2}{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$3$,-/$-\infty$}
+\tkzTabVal[draw]{1}{2}{0.5}{$0$}{$2$}
+\end{tikzpicture}
+```
+
+`\tkzTabIma` place une image entre deux colonnes, `\tkzTabVal` une valeur à un endroit choisi,
+`\tkzTabTan` une tangente horizontale, `\tkzTabSlope` les nombres dérivés à gauche et à droite.
+
+## 9. Programmer une figure
+
+```tikz
+%! description {Nombres pairs pleins, nombres impairs vides}
+\foreach \i in {1,...,8} {
+  \ifthenelse{\isodd{\i}}{\draw (\i,0) circle (3pt);}{\fill[blue] (\i,0) circle (3pt);}
+  \node[below=5pt] at (\i,0) {$\i$};
+}
+```
+
+| Besoin | Commande |
+|---|---|
+| répéter | `\foreach \x/\y [count=\i] in {…}`, `\whiledo`, `\loop … \repeat` |
+| calculer | `\pgfmathsetmacro{\r}{sqrt(2)}`, `\pgfmathparse{…}\pgfmathresult`, `\the\numexpr…\relax` |
+| choisir | `\ifnum`, `\ifodd`, `\ifthenelse`, `cond ? a : b` |
+| une liste | `\def\a{{2,3,5}}` puis `\a[1]` |
+| un compteur | `\newcounter{k}`, `\stepcounter{k}`, `\thek` |
+| une commande, un style | `\newcommand{\pt}[2][blue]{…}`, `\tikzset{regle/.style={…}}` |
+| une fonction | `\begin{tikzpicture}[declare function={f(\x)=\x^2;}]` |
+
+Écrivez `(\x)^2` plutôt que `\x^2` : avec `\x` négatif, LaTeX calculerait `-(x^2)`.
+
+## 10. Le style Mathix
+
+- **Une idée par figure.** Elle répond à une question que se pose l'élève et n'utilise aucune
+  notion qu'il n'a pas encore vue.
+- **Une seule couleur d'accent**, `blue`. Le reste est `black` ou `gray`. Les fonds vont de
+  `blue!8` à `blue!20`.
+- **De l'air** : peu d'étiquettes, aucune posée sur un trait. `fill=white,inner sep=1pt` détache
+  un texte d'une ligne.
+- **Pas de consigne dans la figure** : elle explique, l'exercice demande.
+- **Un mouvement lent et utile** : il montre ce qui change et ce qui ne change pas.
+- **Une phrase de description** (`%! description {…}`) pour les lecteurs d'écran.
+- **Le signe « : » d'une formule annoncée** s'ajoute seul dans les fiches : écrivez le nom sans
+  deux-points, par exemple `f'' ≥ 0 sur I`. Un nom qui finit par « si », « est » ou « donc »
+  n'en reçoit pas.
+
+## 11. Vérifier, exporter, dépanner
+
+| Message ou défaut | Que faire |
+|---|---|
+| une erreur avec un numéro de ligne | corriger cette ligne ; la dernière figure correcte reste affichée |
+| « option ignorée » | l'option n'est pas connue : vérifier l'orthographe, ou s'en passer |
+| une étiquette s'affiche en code | la commande n'est pas connue des formules : voir la partie 1 |
+| la figure saute quand elle bouge | ajouter `%! vue …` |
+| la figure est lente sur téléphone | baisser `samples`, ou le nombre d'objets des boucles |
+
+L'atelier exporte le code LaTeX complet, avec les paquets et bibliothèques nécessaires. Les
+raccourcis Mathix (`\solide`, `\arbre`…) y deviennent du TikZ ordinaire.
+
+Ce qui n'est pas pris en charge : `circuitikz`, la bibliothèque `turtle`, les données lues dans
+un fichier, et le code TeX de bas niveau (`\expandafter`, `\csname`…).
+
+```bash
+npm test
+```
+
+La liste complète des commandes du moteur est dans
+[engines/tikz/README.md](../../engines/tikz/README.md).

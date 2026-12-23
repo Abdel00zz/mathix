@@ -13,6 +13,7 @@ export const ALLURES = {
   lineaire: t => t,
   lance: t => 2 * lisse(t / 2), /* part doucement, arrive à pleine vitesse */
   pose: t => 2 * lisse((t + 1) / 2) - 1, /* part vite, se pose doucement */
+  elastique: t => 1 - (1 - t) * 2 ** (-8 * t) * Math.cos((2 * Math.PI * t) / 0.32), /* oscille autour de l'arrivée, de moins en moins */
   rebond: t => { const u = t - 1; return 1 + u * u * (2.4 * u + 1.4); }, /* dépasse un peu, puis revient */
 };
 /** Aller et retour : 0 au début et à la fin, 1 au milieu. */
@@ -96,4 +97,26 @@ export function portion(S, a, b) {
     for (const m of l) { const x = Math.max(A, pos), y = Math.min(B, pos + m.L); if (y - x > 1e-9) { const c = morceau(m, m.en(x - pos), m.en(y - pos)); if (!q) R.push((q = { p0: c.p0, g: [] })); q.g.push(c.g); } pos += m.L; }
   });
   return { S: R, L: B - A };
+}
+
+/* ---------- métamorphose ---------- */
+/* Une ligne brisée vue comme un parcours : en(t) pour t de 0 à 1, à vitesse constante. */
+function parcours(L) {
+  const C = [0]; for (let i = 1; i < L.length; i++) C.push(C[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+  const T = C.at(-1) || 1e-9, ferme = L.length > 2 && Math.hypot(L[0][0] - L.at(-1)[0], L[0][1] - L.at(-1)[1]) < 1e-6 * T + 1e-9; let aire = 0;
+  for (let i = 1; i < L.length; i++) aire += L[i - 1][0] * L[i][1] - L[i][0] * L[i - 1][1];
+  return { ferme, aire, sommets: C.map(c => c / T), en(t) { const l = Math.max(0, Math.min(1, t)) * T; let a = 0, b = C.length - 1; if (!b) return L[0]; while (b - a > 1) { const m = (a + b) >> 1; if (C[m] <= l) a = m; else b = m; } return mel(L[a], L[b], (l - C[a]) / (C[b] - C[a] || 1)); } };
+}
+const tour = t => t - Math.floor(t);
+/** Passe de la ligne A à la ligne B. Deux contours fermés tournent dans le même sens et partent du même côté ; les coins des deux sont gardés. */
+export function metamorphose(A, B, u) {
+  const a = parcours(A), b = parcours(B), rond = a.ferme && b.ferme; let sens = 1, dec = 0;
+  if (rond) {
+    if (a.aire * b.aire < 0) sens = -1;
+    const milieu = L => L.reduce((s, p) => [s[0] + p[0] / L.length, s[1] + p[1] / L.length], [0, 0]), ca = milieu(A), cb = milieu(B); let min = Infinity;
+    for (let j = 0; j < 48; j++) { let s = 0; for (let i = 0; i < 24; i++) { const p = a.en(i / 24), q = b.en(tour(sens * (i / 24) + j / 48)); s += (p[0] - ca[0] - q[0] + cb[0]) ** 2 + (p[1] - ca[1] - q[1] + cb[1]) ** 2; } if (s < min - 1e-9) { min = s; dec = j / 48; } }
+  }
+  const T = new Set([0, 1]); for (let i = 1; i < 48; i++) T.add(i / 48); a.sommets.forEach(t => T.add(t)); b.sommets.forEach(t => T.add(rond ? tour(sens * (t - dec)) : t));
+  const R = []; let der = -1; for (const t of [...T].sort((x, y) => x - y)) { if (t - der < 1e-7) continue; der = t; R.push(mel(a.en(t), b.en(rond ? (sens * t + dec === 1 ? 1 : tour(sens * t + dec)) : t), u)); }
+  return { p0: R[0], g: R.slice(1).map(p => ({ p })), ferme: rond ? 1 : 0 };
 }

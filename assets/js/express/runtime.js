@@ -336,9 +336,9 @@ function monter(root) {
       if (!b) return;
       if (b.hidden) {
         const isViewed = resolus.get(nom(b)) === 2;
-        t += `\\htmlData{xpb=${k},xps=${isViewed ? 'rv' : neuf === b ? 'rn' : 'r'}}{${b.dataset.ans}}`;
+        t += `\\htmlData{xpb=${k},xps=${isViewed ? 'rv' : neuf === b ? 'rn' : 'r'}}{\\rule[-0.4em]{0em}{1.35em}${b.dataset.ans}}`;
       } else {
-        t += `\\htmlData{xpb=${k},xps=${b.dataset.mode === 'choix' ? 'c' : 'q'}}{\\text{···}}`;
+        t += `\\htmlData{xpb=${k},xps=${b.dataset.mode === 'choix' ? 'c' : 'q'}}{\\rule[-0.4em]{0em}{1.35em}\\text{?}}`;
       }
     });
     putTex(f.querySelector('.xp-mk'), t + src.slice(last));
@@ -377,6 +377,8 @@ function monter(root) {
     r.className = 'rep' + (neuf ? ' neuf' : '') + (isViewed ? ' vue' : ' trouve');
     r.dataset.state = isViewed ? 'viewed' : 'found';
     r.setAttribute('aria-label', isViewed ? 'Réponse consultée' : 'Réponse trouvée');
+    // La réponse prend la largeur du trou : la ligne ne bouge pas.
+    r.style.setProperty('--l', b.style.getPropertyValue('--l'));
     ecrire(r, b, b.dataset.ans);
     b.hidden = true;
     b.dataset.state = isViewed ? 'viewed' : 'found';

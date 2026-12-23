@@ -60,7 +60,7 @@ Les anciens champs `depart` et `objectif` ne s'écrivent plus. Dans une fiche qu
 
 | `type` | Champs | Rendu |
 |---|---|---|
-| `idee` | `title`, `titleAr`, `body[]`, `trous{}` | une idée = une question courte en titre, un énoncé, au plus une figure |
+| `idee` | `title`, `titleAr`, `niveau?` (3), `body[]`, `trous{}` | une idée = une question courte en titre, un énoncé, au plus une figure |
 | `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré (« Cela permet de », méthode…) |
 | `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, puis « ▸ Solution » : la solution entière, ses trous à compléter |
 
@@ -82,9 +82,9 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 |---|---|---|
 | `p` | `text` | paragraphe |
 | `ul`, `ol` | `items[]` | listes |
-| `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` signale une formule à retenir : nom en bleu, ou trait de plume dessous si elle est seule. Aucun cadre |
+| `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` signale une formule à retenir : fin cadre bleu |
 | `lot` | `items[{text, label}]` | résultats côte à côte, nom dessous |
-| `lignes` | `items[{label, text, encadre}]` | une puce par idée : `label` tient en un ou deux mots (« Produit », « Somme : un réel »), sa formule s’aligne dessous ; une formule nommée toute seule n’a pas de puce |
+| `lignes` | `items[{label, text, encadre}]` | une puce par idée : `label` est un nom court (« Produit ») ou une phrase que la formule termine (« $OABC$ est un parallélogramme si »), puis la formule encadrée sur la même ligne, ou dessous si la place manque ; une formule nommée toute seule n’a pas de puce |
 | `table` | `head[]`, `rows[[…]]`, `rowHead`, `cols[]` (largeurs %) | tableau |
 | `tkz` | `src` : tableau LaTeX `\begin{array}…\end{array}` (flèches `\nearrow`, `\searrow`, signes, `\|\|`) | tableau de variations / signes (moteur tkz-tab) |
 | `triangle` | `rows[[…]]`, `aria` | triangle de nombres (Pascal), une rangée par ligne, trous permis |
@@ -113,12 +113,14 @@ Le texte suit les conventions Mathix : `$…$` pour les formules (KaTeX + macros
 
 ### 3.1 Trous
 
-Sans métadonnée, un trou se découvre au toucher (« clic »). Avec une entrée dans `trous` du bloc,
-il devient un choix :
+Un trou est une goutte mauve marquée « ? ». Au toucher, elle s'incline, passe au sauge et révèle la réponse
+en Newsreader italique. Les réglages `choix` et `erreurs` d'un trou sont gardés, mais ne servent que si
+`"mode": "choix"` est écrit : le trou propose alors une liste.
 
 ```jsonc
 "trous": {
   "c17": {
+    "mode": "choix",                      // sans cette ligne, la réponse se révèle au toucher
     "choix": ["x+iy", "-x+iy"],           // leurres (la bonne réponse est ajoutée)
     "indice": "On change le signe de la partie imaginaire.",
     "erreurs": { "x+iy": "C'est $z$ lui-même." }   // explication propre à chaque leurre
@@ -238,7 +240,7 @@ C'est du TikZ ordinaire. Les lignes `%!` rendent la figure vivante ; LaTeX les i
 | `%! choix k = 1 {Cas 1, Cas 2}` | boutons ; `\k` vaut 1, 2… |
 | `%! point M = (1,2) dans -3:3 -2:2 pas 0.5` | point à déplacer ; `\Mx`, `\My` sont ses coordonnées. Aussi `sur cercle (0,0) 2 angles 24`, `sur segment A B`, `sur courbe {…} dans a:b` |
 | `%! calcule d = expression` | grandeur calculée |
-| `%! affiche {valeur \\ note} si condition` | une lecture sous la figure ; un texte qui commence par `\\` complète la note de la précédente |
+| `%! affiche {valeur \\ note} si condition` | une valeur sous la figure, seule : la note aide l'auteur et ne s'affiche pas, donc la valeur se nomme elle-même (`$d=2$`) |
 | `%! rotation az el` | figure dans l'espace qu'on tourne, avec `[3d view={\az}{\el}]` |
 
 Angles en degrés ; dans `plot`, écrire `sin(deg(\x))` pour un angle en radians. Une ligne `%!`
@@ -279,10 +281,20 @@ répète pas la formule. Avant la liste, une seule phrase courte ; un petit exem
 L'essentiel, sans long discours : on part de ce que l'élève sait, puis on donne la règle. L'indice et les erreurs d'un trou parlent de ce trou-là : une clé de `erreurs` est toujours un
 des `choix`.
 
+**Titres.** Marcellus, secours Georgia, graisse 400, jamais de gras. Trois niveaux : « A. » pour le paragraphe
+(la section), « 1. » pour le sous-paragraphe (une `idee` titrée), « a. » pour le sous-sous-paragraphe (une
+`idee` avec `"niveau": 3`, qui précise celle d'avant). Les numéros sont automatiques ; un titre seul à son
+niveau n'en prend pas.
+
 **Calme.** Quatre espaces seulement (`--e1` à `--e4` : dans un bloc, entre deux blocs, entre deux idées,
-entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (`···` sur fond
-bleu pâle), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
+entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (la goutte
+mauve « ? », seule touche de mauve et de sauge), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
 (`~pose`) ; `~rebond` attire l'œil, on l'évite dans une leçon.
+
+**Géométrie, espace, schémas.** Le moteur connaît les commandes de `tkz-euclide` (`\tkzDefTriangleCenter`,
+`\tkzInterLC`…), les solides (`\solide[arete=2,coupe={A,C,F}]{cube}`, arêtes cachées en pointillés, `patron=\u`)
+et des schémas prêts (`\droitegraduee`, `\arbre`, `\chaine`, `\venn`, `\champ`…). La liste est dans
+`engines/tikz/README.md` ; l'Atelier du Studio en donne des modèles animés.
 
 **Gestes d'animation**, dans l'esprit de Manim. Une option TikZ dont la valeur va de 0 (absent) à 1 (en place) :
 
@@ -295,8 +307,13 @@ bleu pâle), un seul signe pour un mot à toucher (pointillé gris). Les mouveme
 | `vient={(x,y):\u}` | il part de `(x,y)` et rejoint sa place : un terme descend d'une ligne à l'autre |
 | `pulse=\u` | il grossit un instant, puis revient : « regardez ici » |
 | `cerne=\u` | un cadre se trace autour d'un nœud, puis s'efface |
+| `devient={(0,0) circle (1):\u}` | le tracé devient l'autre tracé ; sur un nœud, une formule en devient une autre |
+| `suit={(0,0) -- (3,1):\u}` | l'objet parcourt le chemin |
+| `deforme={\x+\y,\y:\u}` | le plan d'un `scope` se déforme : (x ; y) va en (x + y ; y) |
+| `zoom={(1,1):1+\u}`, `passe=\u` | agrandit autour d'un point ; un éclair parcourt le trait |
+| `flash=\u`, `secoue=\u`, `souligne=\u` | attirent l'œil un instant |
 
-Allures : `~lisse` (par défaut), `~lineaire`, `~lance`, `~pose`, `~rebond` ; `~cascade` décale les départs ;
+Allures : `~lisse` (par défaut), `~lineaire`, `~lance`, `~pose`, `~rebond`, `~elastique` ; `~cascade` décale les départs ;
 `1.5s` donne la durée ; un temps sans variable (`0.5s`) est une attente. Un geste par idée, dans l'ordre
 de la phrase : tracer l'objet, puis écrire sa valeur, puis la faire pulser au bilan.
 
@@ -315,8 +332,8 @@ Dans l'argument d'une commande (`\sqrt{…}`, `\dfrac{…}{…}`), entourer les 
 `\sqrt{\num{\s}}`, car `\sqrt{\s}` ne serait pas remplacé.
 
 Couleurs : `blue`, `violet`, `green`, `red`, `gray`, `darkgray` (axes), `lightgray` (quadrillage), aux teintes de la
-fiche. Les parties cachées des figures dans l'espace ne sont pas calculées : il faut les tracer
-en `dashed` (voir `geometrie-analytique-espace/figures/tetraedre.tikz`).
+fiche. Dans l'espace, `\solide` met seul ses arêtes cachées en pointillés ; celles d'une figure tracée à la main
+se tracent en `dashed` (voir `geometrie-analytique-espace/figures/tetraedre.tikz`).
 
 Une figure qui donne `ref` ou `code` est toujours dessinée en TikZ, même si une ancienne fiche
 publiée porte un autre nom dans `kind`.
@@ -377,6 +394,6 @@ méthode, « cela permet de », attention, résumé → `cadre` ; `\qst{…}` �
 `lexique` (un terme balisé par paragraphe) ; mots de consigne (`consignes.json`) → `\mot`.
 
 Ce que la conversion ne peut pas écrire, et qui reste à faire à la main dans le Studio :
-les formules à encadrer, les trous « ··· » (choix et erreurs expliquées) et les figures
+les formules à encadrer, les trous « ? » (choix et erreurs expliquées) et les figures
 annoncées par les anciennes fiches (`graphId`, jamais écrites), listées par le rapport.
 

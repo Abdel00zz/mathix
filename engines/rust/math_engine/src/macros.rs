@@ -1,4 +1,4 @@
-//! Registre statique des 209 macros KaTeX (portage de katexService.ts).
+//! Registre statique des macros KaTeX du site.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -105,6 +105,30 @@ pub static MACROS: &[(&str, &str)] = &[
     ("\\naf", "\\xrightarrow{\\;\\scriptstyle #1\\;}"), ("\\pchemin", "#1 \\times #2"),
     ("\\noeud", "\\htmlClass{tree-node}{#1}"),
     ("\\cosq", "\\cos^2\\!#1"), ("\\sinq", "\\sin^2\\!#1"), ("\\tanq", "\\tan^2\\!#1"),
+    // Notations d'usage dans les cours LaTeX (esvect, physics, mathtools, amssymb, TeX d'origine).
+    ("\\vv", "\\overrightarrow{#1}"), ("\\wideparen", "\\overgroup{#1}"), ("\\overarc", "\\overgroup{#1}"), ("\\widearc", "\\overgroup{#1}"),
+    ("\\ensuremath", "#1"), ("\\mathlarger", "{\\large #1}"), ("\\mathsmaller", "{\\small #1}"),
+    ("\\NN", "\\mathbb{N}"), ("\\RR", "\\mathbb{R}"), ("\\ZZ", "\\mathbb{Z}"), ("\\QQ", "\\mathbb{Q}"), ("\\CC", "\\mathbb{C}"), ("\\KK", "\\mathbb{K}"), ("\\E", "\\mathbb{E}"),
+    ("\\grad", "\\overrightarrow{\\operatorname{grad}}"), ("\\curl", "\\overrightarrow{\\operatorname{rot}}"), ("\\laplacian", "\\Delta"),
+    ("\\qq", "\\quad\\text{#1}\\quad"), ("\\vb", "\\mathbf{#1}"), ("\\va", "\\vec{\\mathbf{#1}}"), ("\\vu", "\\hat{\\mathbf{#1}}"),
+    ("\\innerproduct", "\\left\\langle #1\\,,#2 \\right\\rangle"), ("\\cancelto", "{\\cancel{#2}}^{#1}"),
+    ("\\idotsint", "\\int\\!\\cdots\\!\\int"), ("\\dotsint", "\\int\\!\\cdots\\!\\int"), ("\\fint", "\\mathop{\\rlap{\\kern.24em\\raisebox{.08em}{$-$}}\\int}"),
+    ("\\nequiv", "\\not\\equiv"), ("\\centernot", "\\not"), ("\\congru", "#1 \\equiv #2 \\;[#3]"),
+    ("\\hdots", "\\ldots"), ("\\iddots", "\\mathinner{\\kern1mu\\raisebox{.08em}{.}\\kern2mu\\raisebox{.38em}{.}\\kern2mu\\raisebox{.68em}{.}\\kern1mu}"), ("\\adots", "\\iddots"),
+    ("\\textsc", "\\text{#1}"), ("\\mbox", "\\text{#1}"), ("\\framebox", "\\fbox{#1}"), ("\\uuline", "\\underline{\\underline{#1}}"), ("\\dashuline", "\\underline{#1}"),
+    ("\\reflectbox", "#1"), ("\\longdiv", "\\big)\\overline{\\,#1\\,}"),
+    ("\\nicefrac", "{}^{#1}\\!/_{#2}"), ("\\sfrac", "{}^{#1}\\!/_{#2}"), ("\\degres", "^\\circ"), ("\\textdegree", "^\\circ"),
+    ("\\euro", "\\text{€}"), ("\\EUR", "#1\\,\\text{€}"), ("\\permil", "\\text{‰}"), ("\\perthousand", "\\text{‰}"),
+    ("\\xlongrightarrow", "\\xrightarrow{\\;\\;#1\\;\\;}"), ("\\mspace", "\\mskip{#1}"),
+    ("\\indep", "\\mathrel{\\perp\\!\\!\\!\\perp}"), ("\\independent", "\\mathrel{\\perp\\!\\!\\!\\perp}"),
+    ("\\cotan", "\\operatorname{cotan}"), ("\\sech", "\\operatorname{sech}"), ("\\arsinh", "\\operatorname{arsinh}"), ("\\arcosh", "\\operatorname{arcosh}"), ("\\artanh", "\\operatorname{artanh}"),
+    ("\\Arcsin", "\\operatorname{Arcsin}"), ("\\Arccos", "\\operatorname{Arccos}"), ("\\Arctan", "\\operatorname{Arctan}"),
+    ("\\llparenthesis", "(\\!("), ("\\rrparenthesis", ")\\!)"), ("\\upalpha", "\\alpha"), ("\\upbeta", "\\beta"), ("\\upmu", "\\mu"), ("\\uppi", "\\pi"),
+    ("\\cnp", "\\mathrm{C}_{#1}^{#2}"), ("\\Cnk", "\\mathrm{C}_{#1}^{#2}"), ("\\Anp", "\\mathrm{A}_{#1}^{#2}"),
+    ("\\intervalleff", "\\left[ #1\\,; #2 \\right]"), ("\\intervalleoo", "\\left] #1\\,; #2 \\right["), ("\\intervalleof", "\\left] #1\\,; #2 \\right]"), ("\\intervallefo", "\\left[ #1\\,; #2 \\right["),
+    ("\\intff", "\\left[ #1\\,; #2 \\right]"), ("\\intoo", "\\left] #1\\,; #2 \\right["), ("\\intof", "\\left] #1\\,; #2 \\right]"), ("\\intfo", "\\left[ #1\\,; #2 \\right["),
+    ("\\stackanchor", "\\substack{#1\\\\#2}"), ("\\qed", "\\blacksquare"), ("\\qedhere", "\\blacksquare"), ("\\textbullet", "\\bullet"), ("\\symbf", "\\boldsymbol{#1}"),
+    ("\\lcm", "\\operatorname{ppcm}"), ("\\PGCD", "\\operatorname{PGCD}"), ("\\PPCM", "\\operatorname{PPCM}"), ("\\tran", "{}^{t}\\!#1"),
 ];
 
 pub fn macro_map() -> &'static HashMap<&'static str, &'static str> {

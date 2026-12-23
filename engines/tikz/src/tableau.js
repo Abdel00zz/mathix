@@ -22,6 +22,16 @@ export function tableau(it, c, e, env) {
   const T = it.tab; if (!T) throw new ErreurTikz('\\tkzTabInit doit venir en premier.');
   it.envC = env;
   if (c.q === 'image') { const [i, j, k] = c.a.slice(0, 3).map(z => it.num(nu(z), env)), v = T.der; if (!v) return; const A = v[i - 1].d, B = v[j - 1].g; if (!A || !B) return; const x = T.X(k - 1), t = (x - A[0]) / (B[0] - A[0]); texte(it, e, env, it.texte(c.a[3], env), [x, A[1] + t * (B[1] - A[1])], 'fill=white,inner sep=2pt'); return; }
+  if (c.q === 'valeur') { /* \\tkzTabVal[draw]{départ}{arrivée}{position}{x}{image} : une valeur entre deux colonnes */
+    const [i, j] = c.a.slice(0, 2).map(z => Math.round(it.num(nu(z), env))), u = it.num(nu(c.a[2]), env), v = T.der; if (!v || !v[i - 1] || !v[j - 1]) throw new ErreurTikz('\\tkzTabVal suit une ligne de variations.');
+    const A = v[i - 1].d || v[i - 1].g, B = v[j - 1].g || v[j - 1].d; if (!A || !B) return; const x = A[0] + u * (B[0] - A[0]), y = A[1] + u * (B[1] - A[1]), h = T.lignes[0].h;
+    if (/draw/.test(c.o)) trait(it, etat(it, e, env, 'densely dashed,gray,line width=.4pt'), [[[x, -h], [x, y]]]);
+    texte(it, e, env, it.texte(c.a[3], env), [x, -h / 2], 'fill=white,inner sep=2pt'); texte(it, e, env, it.texte(c.a[4], env), [x, y], 'fill=white,inner sep=2pt'); return;
+  }
+  if (c.q === 'tangente') { const v = T.der, j = Math.round(it.num(nu(c.a[1]), env)), P = v && v[j - 1] && (v[j - 1].g || v[j - 1].d); if (!P) return; trait(it, etat(it, e, env, '<->,line width=.6pt'), [[[P[0] - T.esp * 0.3, P[1] + 0.21], [P[0] + T.esp * 0.3, P[1] + 0.21]]]); texte(it, e, env, it.texte(c.a[3], env), [P[0] + T.esp * 0.3, P[1] + 0.27], 'right=1pt,inner sep=2pt'); return; }
+  if (c.q === 'pente') { /* \\tkzTabSlope{i/gauche/droite,…} : nombres dérivés de part et d'autre d'une valeur */
+    const y = T.y + T.lignes[T.i - 1].h / 2; for (const s of coupe(it.texte(c.l, env), ',')) { const q = coupe(s, '/').map(nu), x = T.X(Math.round(+q[0]) - 1); if (q[1]) texte(it, e, env, q[1], [x, y], 'left=3pt,inner sep=1pt,font=\\small'); if (q[2]) texte(it, e, env, q[2], [x, y], 'right=3pt,inner sep=1pt,font=\\small'); } return;
+  }
   const l = T.lignes[T.i++]; if (!l) throw new ErreurTikz('Trop de lignes pour ce tableau.');
   const h = l.h, y0 = T.y, y1 = y0 - h, ym = y0 - h / 2; T.y = y1;
   const double = x => trait(it, etat(it, e, env, 'line width=.5pt'), [[[x - 0.035, y0], [x - 0.035, y1]], [[x + 0.035, y0], [x + 0.035, y1]]]);

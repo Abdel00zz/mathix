@@ -11,6 +11,7 @@
 pub mod analyze;
 pub mod answer;
 pub mod blank;
+pub mod latex;
 pub mod macros;
 pub mod mesure;
 mod metriques;
@@ -64,6 +65,7 @@ pub fn dispatch(input: &str) -> String {
         "unwrap-boxed-blanks" => op_unwrap_boxed_blanks(&parsed),
         "split-solution-steps" => op_split_solution_steps(&parsed),
         "parse-tkztab" => op_parse_tkztab(&parsed),
+        "latex" => op_latex(&parsed),
         "sanitize-math-bold" => op_sanitize_math_bold(&parsed),
         "normalize-bare-math" => op_normalize_bare_math(&parsed),
         "prepass-text-macros" => op_prepass_text_macros(&parsed),
@@ -118,6 +120,11 @@ fn op_normalize(v: &Value) -> Value {
         "expanded": expanded,
         "expansionDepth": depth,
     })
+}
+
+/// Réécrit le LaTeX que KaTeX ignore (`siunitx`, `systeme`, `tabular`…).
+fn op_latex(v: &Value) -> Value {
+    json!({ "ok": true, "engine": "math", "tex": latex::moderniser(v.get("tex").and_then(Value::as_str).unwrap_or("")) })
 }
 
 fn op_macros() -> Value {

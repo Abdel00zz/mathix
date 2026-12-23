@@ -7,7 +7,7 @@ import { palette } from '../src/couleurs.js';
 import { directives } from '../src/directives.js';
 import { Simulation } from '../src/simulation.js';
 import { portion, scenario, chronologie, ALLURES } from '../src/animation.js';
-import { versLatex } from '../src/latex.js';
+import { versLatex, equivalents } from '../src/latex.js';
 import { EXEMPLES } from '../exemples.js';
 
 const envDe = V => ({ lire: n => V[n], fonction: () => undefined, alea: () => 0.5, radians: false });
@@ -117,8 +117,105 @@ test('chronologie : temps successifs, cascade, attente, allures', () => {
   const c = chronologie(scenario('u=1 1s | 0.5s | v=2, w=3 ~cascade 1s | u=0 ~rebond 1s'), { u: 0, v: 0, w: 0 });
   assert.equal(c.duree, 3800); proche([c.a(0).u, c.a(500).u, c.a(1200).u, c.a(3800).u], [0, 0.5, 1, 0]); proche([c.a(1600).w, c.fin.w], [0, 3]);
   assert.equal(c.repos(1000), 500); assert.equal(c.repos(500), 0); assert.ok(c.a(1700).v > 0);
-  for (const [n, f] of Object.entries(ALLURES)) { proche([f(0), f(1)], [0, 1]); if (n !== 'rebond') for (let t = 0; t < 1; t += 0.05) assert.ok(f(t + 0.05) >= f(t), n); }
+  for (const [n, f] of Object.entries(ALLURES)) { proche([f(0), f(1)], [0, 1]); if (n !== 'rebond' && n !== 'elastique') for (let t = 0; t < 1; t += 0.05) assert.ok(f(t + 0.05) >= f(t), n); }
   assert.ok(ALLURES.rebond(0.7) > 1); assert.equal(chronologie(scenario('u=1, z=4'), { u: 1 }).duree, 0);
   assert.throws(() => scenario('u=1 ~vite'), /Allure inconnue/); assert.throws(() => scenario('u=\\a'), /Mouvement illisible/); assert.throws(() => scenario('u=1.2.3'), /Mouvement illisible/);
 });
 test('export LaTeX : les gestes sont définis dans le préambule', () => assert.match(versLatex('\\draw[trace=\\u] (0,0) -- (1,1);', { u: 1 }), /tikzset\{trace\/\.style=\{opacity/));
+
+/* ---------- géométrie plane, espace, schémas, gestes de la version 2.3 ---------- */
+const S = String.raw, TRI = S`\tkzDefPoints{0/0/A,5/0/B,1.4/3.6/C}`;
+const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const poses = (code, ...N) => { const P = rend(code).points; return N.map(n => P.get(n).p); };
+const distDroite = (m, a, b) => Math.abs((b[0] - a[0]) * (m[1] - a[1]) - (b[1] - a[1]) * (m[0] - a[0])) / d2(a, b);
+test('géométrie : centres d’un triangle, contrôlés par leur définition', () => {
+  const c = n => poses(S`${TRI}\tkzDefTriangleCenter[${n}](A,B,C)\tkzGetPoint{P}`, 'P', 'A', 'B', 'C');
+  { const [p, a, b, k] = c('circum'); proche([d2(p, a), d2(p, a)], [d2(p, b), d2(p, k)]); }
+  { const [p, a, b, k] = c('in'); proche([distDroite(p, a, b), distDroite(p, a, b)], [distDroite(p, b, k), distDroite(p, a, k)]); }
+  { const [p, a, b, k] = c('ortho'); proche([(p[0] - a[0]) * (k[0] - b[0]) + (p[1] - a[1]) * (k[1] - b[1]), (p[0] - k[0]) * (b[0] - a[0])], [0, 0]); }
+  { const [f, a, b, k] = c('feuerbach'), [i] = c('in'); proche(d2(f, i), distDroite(i, a, b)); }
+});
+test('géométrie : transformations, intersections, tangentes', () => {
+  const t = (o, m = 'C') => pt(S`${TRI}\tkzDefPointBy[${o}](${m})\tkzGetPoint{P}`);
+  proche(t('rotation=center A angle 90', 'B'), [0, 5]); proche(t('reflection=over A--B'), [1.4, -3.6]); proche(t('translation=from A to B'), [6.4, 3.6]); proche(t('homothety=center A ratio -2', 'B'), [-10, 0]); proche(t('symmetry=center B', 'A'), [10, 0]); proche(t('projection=onto A--B'), [1.4, 0]);
+  { const p = t('inversion=center A through B'); proche(Math.hypot(...p) * Math.hypot(1.4, 3.6), 25); }
+  { const [p, q] = poses(S`${TRI}\tkzInterCC(A,B)(B,A)\tkzGetPoints{P}{Q}`, 'P', 'Q'); proche([d2(p, [0, 0]), d2(p, [5, 0]), d2(q, [5, 0])], [5, 5, 5]); }
+  { const [s] = poses(S`\tkzDefPoints{0/0/O,1.5/0/R,4/1/P}\tkzDefTangent[from=P](O,R)\tkzGetPoints{S}{T}`, 'S'); proche([Math.hypot(...s), s[0] * (4 - s[0]) + s[1] * (1 - s[1])], [1.5, 0]); }
+  proche(pt(S`\begin{scope}[scale=2]\tkzDefPoints{0/0/A,1/0/B}\tkzDefEquilateral(A,B)\tkzGetPoint{P}\end{scope}`), [1, Math.sqrt(3)]);
+  assert.throws(() => rend(S`\tkzDefPoints{0/0/A,1/0/B,0/1/C,1/1/D}\tkzInterLL(A,B)(C,D)`), /parallèles/);
+  assert.throws(() => rend(S`\tkzTrucMachin(A,B)`), /non prise en charge/);
+});
+test('métamorphose : départ et arrivée exacts, contour toujours fermé', () => {
+  const c = u => traits(rend(S`\draw[devient={(0,0) circle (1):\u}] (-1,-1) rectangle (1,1);`, { variables: { u } }));
+  assert.equal(c(0), traits(rend(S`\draw (-1,-1) rectangle (1,1);\path (0,0) circle (1);`))); assert.match(c(0.5), /Z"/); assert.ok(!/NaN/.test(c(0.3)));
+  assert.equal(JSON.parse(c(1))[0].a.d, rend(S`\draw (0,0) circle (1);`).svg[0].a.d);
+});
+test('suit, zoom et deforme mènent au bon endroit', () => {
+  const b = (c, u) => rend(c, { variables: { u } }).svg;
+  assert.match(JSON.stringify(b(S`\fill[suit={(0,0) -- (3,0):\u}] (0,0) circle (3pt);`, 0.5)), /translate\(60 0\)/);
+  proche(pt(S`\begin{scope}[zoom={(1,1):2}]\coordinate (P) at (2,1);\end{scope}`), [3, 1]);
+  assert.match(b(S`\begin{scope}[deforme={\x+\y,\y:\u}]\draw (0,0) -- (0,1);\end{scope}`, 1)[0].a.d, /L40 -40$/);
+});
+const solide = (o, t, vue = '32}{22') => rend(S`\begin{scope}[3d view={${vue}}]\solide[${o}]{${t}}\end{scope}`);
+const segments = s => JSON.stringify(s.svg).split('"stroke-dasharray":"').length - 1;
+test('espace : les trois arêtes cachées d’un cube, et elles seules', () => {
+  const chemins = []; const va = L => L.forEach(n => (n.e ? va(n.e) : chemins.push(n.a))); va(solide('arete=2,fill=none', 'cube').svg);
+  const nb = a => a.d.split('M').length - 1; assert.deepEqual([chemins.filter(a => a['stroke-dasharray']).map(nb), chemins.filter(a => !a['stroke-dasharray']).map(nb)], [[3], [9]]);
+  assert.equal(segments(solide('arete=2,cachees=none', 'cube')), 0);
+});
+test('espace : section d’un cube par un plan', () => {
+  const n = o => { const P = solide(`arete=2,nom coupe=M,${o}`, 'cube').points; let k = 0; while (P.get('M' + (k + 1))) k++; return k; };
+  assert.equal(n('coupe={(1,-1,1):0}'), 6); assert.equal(n('coupe={(1,-1,1):2}'), 3); assert.equal(n('coupe={(0,0,1):0}'), 4); assert.equal(n('coupe={(0,0,1):5}'), 0);
+  assert.equal(n('sommets={A,B,C,D,E,F,G,H},coupe={A,C,F}'), 3);
+});
+test('espace : tous les solides se dessinent, de tous les côtés, sans valeur perdue', () => {
+  for (const t of ['cube', 'pave', 'prisme', 'pyramide', 'tronc', 'tetraedre', 'octaedre', 'dodecaedre', 'icosaedre', 'cylindre', 'cone', 'sphere', 'tore', 'plan', 'revolution', 'surface']) for (const v of ['0}{0', '32}{22', '-120}{-40', '10}{90']) { const s = solide('', t, v); assert.ok(s.svg.length, t); assert.ok(!/NaN|Infinity/.test(traits(s)), `${t} ${v}`); assert.deepEqual(s.ignores, [], t); }
+  for (const t of ['cube', 'pyramide', 'dodecaedre', 'cylindre', 'cone']) for (const u of [0.01, 0.5, 1]) assert.ok(!/NaN/.test(traits(solide(`patron=${u}`, t))), t);
+  assert.throws(() => solide('', 'patate'), /Solide inconnu/); assert.throws(() => solide('coupe={A,B,C}', 'cube'), /Point de l’espace inconnu/);
+});
+test('espace : le patron d’un cube à plat garde six carrés de même côté', () => {
+  const P = []; const va = L => L.forEach(n => (n.e ? va(n.e) : n.a.fill !== 'none' && P.push(n.a.d))); va(solide('arete=2,patron=1', 'cube', '0}{90').svg); assert.equal(P.length, 6);
+  for (const d of P) { const q = d.match(/-?[\d.]+/g).map(Number); fermes(Math.hypot(q[2] - q[0], q[3] - q[1]), 80, 0.1); }
+});
+test('schémas : dessinés sans option ignorée, erreurs claires, commande de l’auteur prioritaire', () => {
+  for (const c of [S`\droitegraduee[nom=$x$]{-4:4}`, S`\intervalle{]-2;3]}`, S`\intervalle{[2;+\infty[}`, S`\accolade{(0,0)}{(4,0)}{$n$}`, S`\cote{(0,0)}{(4,0)}{$4$}`, S`\cercletrigo[valeurs]{135}`, S`\chaine[avance=1.5]{$x$/f/g,$y$/h,$z$}`, S`\arbre[avance=1]{$A$:$1$ {$B$,$C$},$D$}`, S`\pie[avance=.6]{45/a,55/b}`, S`\champ{-\y,\x}{-1:1}{-1:1}`, S`\champ[pente]{\x-\y}{-1:1}{-1:1}`, ...['', 'A', 'B', 'inter', 'union', 'diff', 'sym', 'hors'].map(r => S`\venn[region=${r || '{}'},univers]{A}{B}`), S`\moustache{1,2,3,4,5}`, S`\modeleaire{$a$,$b$}{$c$}`]) { const s = rend(c); assert.ok(s.svg.length, c); assert.deepEqual(s.ignores, [], c); }
+  assert.throws(() => rend(S`\moustache{5,4,3,2,1}`), /dans l’ordre/); assert.throws(() => rend(S`\droitegraduee{0}`), /début:fin/); assert.throws(() => rend(S`\champ{\x,\y}{0:9:.01}{0:9:.01}`), /pas/);
+  assert.equal(rend(S`\newcommand{\arbre}[1]{\node at (0,0) {#1};}\arbre{ok}`).etiquettes[0].tx, 'ok');
+});
+test('export LaTeX : solides et schémas deviennent du TikZ ordinaire', () => {
+  const code = S`\begin{scope}[3d view={30}{20}]\solide[arete=2]{cube};\end{scope}
+\droitegraduee{0:3}
+\tkzDefPoints{0/0/A,1/0/B}\tkzDrawSegment(A,B)`;
+  rend(code); const s = versLatex(code, {}, {}, { equivalents: equivalents(code) });
+  assert.ok(!/\\solide|\\droitegraduee/.test(s), s); assert.match(s, /\\path\[line width=/); assert.match(s, /\\foreach \\mtx in \{0,1,2,3\}/); assert.match(s, /tkz-euclide/); assert.ok(!/NaN|undefined|null/.test(s), s);
+});
+test('une figure qui tourne ne garde pas en mémoire ses anciennes images', () => {
+  const m = moteur(), c = S`\begin{scope}[3d view={\a}{20}]\solide[arete=2]{cube}\end{scope}\cercletrigo{\a}`;
+  for (let a = 0; a < 200; a++) m.rend(c, { k: 40, variables: { a }, points: {} }); assert.ok(m.memo.size < 40, String(m.memo.size));
+});
+
+/* ---------- 2.4 : repères, diagrammes, programmation ---------- */
+const net = (code, o) => { const r = rend(code, o), s = JSON.stringify(r.svg); assert.ok(!/NaN|Infinity|undefined/.test(s), code); assert.deepEqual([...(r.ignores || [])], [], code); return r; };
+const textes = r => r.etiquettes.map(e => e.tx);
+test('repères : logarithme, polaire, groupe, 3D, niveaux', () => {
+  const L = net(S`\begin{semilogyaxis}[xmin=0,xmax=4,ymin=1,ymax=10000]\addplot[domain=0:4]{10^x};\coordinate (P) at (axis cs:2,100);\coordinate (A) at (axis cs:0,1);\coordinate (B) at (axis cs:4,10000);\end{semilogyaxis}`), p = n => L.points.get(n).p;
+  proche(p('P'), [(p('A')[0] + p('B')[0]) / 2, (p('A')[1] + p('B')[1]) / 2], 1e-6); assert.ok(textes(L).some(t => /10\^\{?2/.test(t)));
+  const O = net(S`\begin{polaraxis}[ymax=2]\addplot[domain=0:360]{2};\coordinate (O) at (axis cs:0,0);\coordinate (P) at (axis cs:0,2);\coordinate (Q) at (axis cs:90,2);\end{polaraxis}`), q = n => O.points.get(n).p;
+  proche(q('P')[0] - q('O')[0], q('Q')[1] - q('O')[1], 1e-6); proche(q('Q')[0], q('O')[0], 1e-6);
+  for (const c of [S`\begin{groupplot}[group style={group size=2 by 1}]\nextgroupplot\addplot{x};\nextgroupplot\addplot{x^2};\end{groupplot}`, S`\begin{axis}\addplot3[surf,samples=9]{x*y};\end{axis}`, S`\begin{axis}\addplot3[domain=0:360,samples=40,samples y=0]({cos(x)},{sin(x)},{x});\end{axis}`, S`\begin{axis}[view={0}{90}]\addplot3[contour gnuplot={number=5},samples=15]{x^2+y^2};\end{axis}`, S`\begin{axis}[ybar stacked]\addplot coordinates{(0,1)(1,2)};\addplot coordinates{(0,3)(1,1)};\end{axis}`]) net(c);
+  assert.throws(() => rend(S`\begin{semilogyaxis}[ymin=-1]\addplot{x};\end{semilogyaxis}`), /positif/);
+});
+test('diagrammes : tikzcd et graph', () => {
+  assert.deepEqual(textes(net(S`\begin{tikzcd}A \arrow[r,"f"] & B\end{tikzcd}`)).map(t => t.replace(/[${}\s]|\\small|\\scriptstyle|\\textstyle/g, '')).sort(), ['A', 'B', 'f']);
+  assert.equal(net(S`\graph[nodes={draw}]{subgraph K_n[n=5]};`).etiquettes.length, 5);
+});
+test('programmation : compteurs, tableaux, conditions et calculs dans une étiquette', () => {
+  assert.deepEqual(textes(rend(S`\def\a{{2,3,5}}\foreach \i in {0,1,2}\node at (\i,0){\pgfmathparse{\a[\i]}\pgfmathresult};`)), ['2', '3', '5']);
+  assert.deepEqual(textes(rend(S`\foreach \i in {1,2}\node at (\i,0){\ifnum\i>1 g\else p\fi};`)).map(t => t.trim()), ['p', 'g']);
+  proche(pt(S`\newcounter{k}\whiledo{\value{k}<4}{\stepcounter{k}}\coordinate (P) at (\value{k},0);`), [4, 0]);
+  proche(pt(S`\xdef\s{0}\foreach\i in{1,...,4}{\pgfmathparse{\s+\i}\xdef\s{\pgfmathresult}}\coordinate (P) at (\s,0);`), [10, 0]);
+});
+test('export LaTeX : paquets des nouvelles constructions', () => {
+  assert.match(versLatex(S`\begin{polaraxis}\addplot{1};\end{polaraxis}`), /usepgfplotslibrary\{polar\}/); assert.match(versLatex(S`\graph{a->b};`), /usetikzlibrary\{[^}]*graphs/);
+  const cd = versLatex(S`\begin{tikzcd}A\end{tikzcd}`); assert.match(cd, /usetikzlibrary\{[^}]*cd/); assert.ok(!/begin\{tikzpicture\}/.test(cd));
+});

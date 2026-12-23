@@ -26,6 +26,7 @@ export const FONCTIONS = {
   round: Math.round, floor: Math.floor, ceil: Math.ceil, int: Math.trunc, frac: a => a - Math.trunc(a),
   mod: (a, b) => a - b * Math.trunc(a / b), Mod: (a, b) => ((a % b) + b) % b,
   div: (a, b) => Math.trunc(a / b), divide: (a, b) => a / b, gcd: pgcd, factorial: factorielle,
+  sinr: Math.sin, cosr: Math.cos, tanr: Math.tan, cbrt: Math.cbrt, notequal: (a, b) => +(Math.abs(a - b) >= 1e-9), notgreater: (a, b) => +(a <= b), notless: (a, b) => +(a >= b), scalar: a => a,
   isodd: a => +(Math.abs(Math.trunc(a)) % 2 === 1), iseven: a => +(Math.trunc(a) % 2 === 0),
   deg: a => a / DEG, rad: a => a * DEG,
   not: a => (a ? 0 : 1), and: (a, b) => +(!!a && !!b), or: (a, b) => +(!!a || !!b),
@@ -35,7 +36,7 @@ export const FONCTIONS = {
 const TRIGO = new Set(['sin', 'cos', 'tan', 'sec', 'cosec', 'cot']);
 const ALEA = new Set(['rnd', 'rand', 'random']);
 
-const JETONS = /\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?|\\[A-Za-z]+|[A-Za-z_]\w*|<=|>=|==|!=|&&|\|\||[-+*/^(),?:<>!{}]|\S/g;
+const JETONS = /\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?|\\[A-Za-z]+|[A-Za-z_]\w*|<=|>=|==|!=|&&|\|\||[-+*/^(),?:<>!{}[\]]|\S/g;
 const cache = new Map();
 
 /**
@@ -66,9 +67,10 @@ function analyse(source) {
     const t = j[i++];
     let v;
     if (t === undefined) echec();
-    if (t === '(' || t === '{') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}')) echec(); }
+    if (t === '{') { const l = [ternaire()]; while (j[i] === ',') { i++; l.push(ternaire()); } if (j[i++] !== '}') echec(); if (l.length > 1 || j[i] === '[') { const k = indices(); if (k.length !== 1) echec(); v = e => { const f = l[rangDe(k[0](e), l.length)]; return f(e); }; } else v = l[0]; }
+    else if (t === '(') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}')) echec(); }
     else if (/^[\d.]/.test(t)) { const n = parseFloat(t); if (isNaN(n)) echec(); v = () => n; }
-    else if (t[0] === '\\') { const n = t.slice(1); v = e => valeur(e, n); }
+    else if (t[0] === '\\') { const n = t.slice(1), k = indices(); v = k.length ? e => element(e, n, k.map(x => x(e))) : e => valeur(e, n); }
     else if (t === 'pi') v = () => Math.PI;
     else if (t === 'e' && j[i] !== '(') v = () => Math.E;
     else if (t === 'true') v = () => 1;
@@ -78,6 +80,7 @@ function analyse(source) {
       if (t === 'rnd') v = e => e.alea();
       else if (t === 'rand') v = e => 2 * e.alea() - 1;
       else v = e => (a.length === 0 ? e.alea() : a.length === 1 ? 1 + Math.floor(e.alea() * a[0](e)) : a[0](e) + Math.floor(e.alea() * (a[1](e) - a[0](e) + 1)));
+    } else if (t === 'array' && j[i] === '(') { i++; const n = j[i++]; if (!n || n[0] !== '\\' || j[i++] !== ',') echec(); const k = ternaire(); if (j[i++] !== ')') echec(); v = e => element(e, n.slice(1), [k(e)]);
     } else if (/^[A-Za-z_]/.test(t)) {
       const g = FONCTIONS[t];
       if (g && Object.prototype.hasOwnProperty.call(FONCTIONS, t)) {
@@ -99,6 +102,7 @@ function analyse(source) {
       else return v;
     }
   };
+  const indices = () => { const l = []; while (j[i] === '[') { i++; l.push(ternaire()); if (j[i++] !== ']') echec(); } return l; };
   const arguments_ = () => {
     const a = [];
     if (j[i] !== '(') return a;
@@ -143,6 +147,18 @@ function valeur(env, nom) {
   if (typeof v === 'number') return v;
   if (v === undefined) throw new ErreurTikz(`Variable inconnue : \\${nom}`);
   return compile(String(v))(env);
+}
+const rangDe = (k, n) => { k = Math.round(k); if (!(k >= 0 && k < n)) throw new ErreurTikz(`Indice ${k} hors de la liste (de 0 à ${n - 1})`); return k; };
+/* \def\a{{1,2,3}} puis \a[1] : listes de pgfmath, imbriquées au besoin ; un texte s'écrit "ainsi". */
+function element(env, nom, K) {
+  let s = env.lire(nom); if (s === undefined) throw new ErreurTikz(`Variable inconnue : \\${nom}`);
+  s = String(s).trim();
+  for (const k of K) {
+    if (s[0] !== '{') throw new ErreurTikz(`\\${nom} n’est pas une liste : écrivez \\def\\${nom}{{1,2,3}}`);
+    const l = []; let p = 0, d = 1; for (let i = 0; i < s.length; i++) { const c = s[i]; if ('{(['.includes(c)) p++; else if ('})]'.includes(c)) p--; if ((c === ',' && p === 1) || (p === 0 && i)) { l.push(s.slice(d, i).trim()); d = i + 1; if (!p) break; } }
+    s = l[rangDe(k, l.length)];
+  }
+  return s[0] === '"' ? s.slice(1, -1) : s[0] === '{' ? s : compile(s)(env);
 }
 /** Vrai si l'expression, macros comprises, porte une unité. */
 export function porteUnite(source, env) {

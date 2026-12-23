@@ -1,4 +1,4 @@
-/* Mathix TikZ 2.2.1 */
+/* Mathix TikZ 2.4.0 */
 var e=String.raw,a=[{id:"angle-inscrit",groupe:"G\xE9om\xE9trie",titre:"Angle inscrit et angle au centre",code:e`%! description {Un point M se déplace sur un cercle. L'angle inscrit vaut la moitié de l'angle au centre.}
 %! point M = (-1,2) sur cercle (0,0) 2.5
 %! point B = (2,-1.5) sur cercle (0,0) 2.5
@@ -433,7 +433,75 @@ var e=String.raw,a=[{id:"angle-inscrit",groupe:"G\xE9om\xE9trie",titre:"Angle in
 \draw[dashed] (0,0) -- (0,{\d*.94}) node[midway,left] {$d$};
 \draw[dashed] (0,{\d*.94}) -- ({\r},{\d*.94}) node[midway,above] {$r$};
 \draw (0,0) -- ({\r},{\d*.94}) node[midway,below right] {$R$};
-\fill (0,0) circle (1.6pt) node[below left] {$O$} (0,{\d*.94}) circle (1.6pt) node[above left] {$H$};`},{id:"libre",groupe:"D\xE9buter",titre:"Premier exemple",code:e`% Les lignes %! rendent la figure interactive. LaTeX les ignore.
+\fill (0,0) circle (1.6pt) node[below left] {$O$} (0,{\d*.94}) circle (1.6pt) node[above left] {$H$};`},{id:"neuf-points",groupe:"G\xE9om\xE9trie",titre:"Cercle des neuf points",code:e`%! vue -1:6.5 -1.2:4.9
+%! description {Le cercle des neuf points passe par les milieux des côtés et les pieds des hauteurs}
+%! point C = (1.6,4) dans -0.5:6 1:4.6
+\tkzDefPoints{0/0/A,5.4/0/B}
+\tkzDefSpcTriangle[medial](A,B,C){Ma,Mb,Mc}
+\tkzDefSpcTriangle[orthic](A,B,C){Ha,Hb,Hc}
+\tkzDefTriangleCenter[ortho](A,B,C) \tkzGetPoint{H}
+\tkzDefTriangleCenter[euler](A,B,C) \tkzGetPoint{N}
+\tkzDrawSegments[gray,dashed](A,Ha B,Hb C,Hc)
+\tkzDrawPolygon[thick](A,B,C)
+\tkzDrawCircle[blue,thick](N,Ma)
+\tkzDrawPoints[color=blue,size=4](Ma,Mb,Mc,Ha,Hb,Hc)
+\tkzDrawPoints(H,N) \tkzLabelPoints[right](H,N)
+\tkzLabelPoints[below](A,B) \tkzLabelPoints[above](C)`},{id:"inversion-cercle",groupe:"G\xE9om\xE9trie",titre:"Inversion : une droite devient un cercle",code:e`%! vue -3:4.2 -2.9:2.9
+%! curseur d = 1.4 [0.6:3.6:0.1] {$d$}
+\coordinate (O) at (0,0); \coordinate (R) at (2,0);
+\tkzDrawCircle[gray,dashed](O,R)
+\draw[thick] (\d,-2.8) -- (\d,2.8);
+\draw[blue,thick] ({2/\d},0) circle ({2/\d});
+\foreach \y in {-2.4,-1.2,0,1.2,2.4} {
+  \coordinate (P) at (\d,\y);
+  \tkzDefPointBy[inversion=center O through R](P) \tkzGetPoint{Q}
+  \draw[gray!60] (O) -- (P); \fill (P) circle (1.6pt); \fill[blue] (Q) circle (1.6pt);
+}
+\tkzDrawPoints(O) \tkzLabelPoints[below left](O)`},{id:"section-pave",groupe:"Espace",titre:"Section, ar\xEAtes cach\xE9es en pointill\xE9s",code:e`%! rotation az el
+%! curseur az = 32 [-180:180:1] {tour}
+%! curseur el = 20 [-60:80:1] {hauteur}
+%! curseur h = 0.4 [-2:2:0.1] {$h$}
+%! vue -3.4:3.4 -2.8:3
+\begin{scope}[3d view={\az}{\el}]
+\solide[dims={3.4,2.6,2.6},coupe={(.5,-.4,1):\h},style coupe=blue,fill=gray!10,sommets={A,B,C,D,E,F,G,H},etiquettes]{pave}
+\end{scope}`},{id:"platon",groupe:"Espace",titre:"Les solides de Platon et leurs patrons",code:e`%! rotation az el
+%! choix s = 1 {tétraèdre, cube, octaèdre, dodécaèdre, icosaèdre}
+%! curseur u = 0 [0:1:0.02] {ouvrir}
+%! curseur az = 20 [-180:180:1] {tour}
+%! curseur el = 25 [-60:90:1] {hauteur}
+%! vue -5:5 -4.6:4.8
+\begin{scope}[3d view={\az}{\el}]
+\ifnum\s=1 \solide[arete=2.6,patron=\u,fill=blue!12]{tetraedre} \fi
+\ifnum\s=2 \solide[arete=1.9,patron=\u,fill=blue!12]{cube} \fi
+\ifnum\s=3 \solide[arete=2,patron=\u,fill=blue!12]{octaedre} \fi
+\ifnum\s=4 \solide[arete=1.1,patron=\u,fill=blue!12]{dodecaedre} \fi
+\ifnum\s=5 \solide[arete=1.6,patron=\u,fill=blue!12]{icosaedre} \fi
+\end{scope}`},{id:"coniques",groupe:"Espace",titre:"Un plan coupe un cylindre",code:e`%! curseur p = 0.4 [0:0.9:0.05] {pente}
+%! curseur az = 25 [-180:180:1] {tour}
+%! vue -2.6:2.6 -.8:4.6
+\begin{scope}[3d view={\az}{20}]
+\solide[rayon=1.6,hauteur=3.8,coupe={(\p,0,1):1.9},style coupe=blue,fill=gray!12]{cylindre}
+\end{scope}`},{id:"surface-pleine",groupe:"Espace",titre:"Surface pleine : une selle",code:e`%! rotation az el
+%! curseur az = 35 [-180:180:1] {tour}
+%! curseur el = 28 [-80:85:1] {hauteur}
+%! vue -3.6:3.6 -2.8:3
+\begin{scope}[3d view={\az}{\el}]
+\solide[z={(\x*\x-\y*\y)/3},domaine x={-2:2},domaine y={-2:2},maille={16},fill=blue!25,draw=blue!50,line width=.3pt]{surface}
+\end{scope}`},{id:"schemas",groupe:"Sch\xE9mas",titre:"Droite, intervalle, accolade, cote",code:e`\droitegraduee[nom=$x$]{-4:4}
+\intervalle[blue]{]-2;3]}
+\begin{scope}[yshift=-2.4cm]
+\draw[thick] (-3,0) -- (3,0); \accolade[blue]{(-3,0)}{(3,0)}{$n$ termes} \cote{(-3,0)}{(3,0)}{$6$ cm}
+\end{scope}`},{id:"ensembles",groupe:"Sch\xE9mas",titre:"Diagrammes d\u2019ensembles",code:e`%! choix q = 1 {intersection, union, A sans B, hors de A et B}
+\ifnum\q=1 \venn[region=inter,univers]{$A$}{$B$} \fi
+\ifnum\q=2 \venn[region=union,univers]{$A$}{$B$} \fi
+\ifnum\q=3 \venn[region=diff,univers]{$A$}{$B$} \fi
+\ifnum\q=4 \venn[region=hors,univers]{$A$}{$B$} \fi`},{id:"champ-vecteurs",groupe:"Sch\xE9mas",titre:"Champ de vecteurs",code:e`%! curseur a = 1 [-1:1:0.1] {$a$}
+%! vue -3.3:3.3 -3.1:3.1
+\champ{\a*\x-\y,\x+\a*\y}{-2.4:2.4:.6}{-2.4:2.4:.6}`},{id:"statistiques",groupe:"Sch\xE9mas",titre:"Secteurs et bo\xEEte \xE0 moustaches",code:e`\pie[radius=1.8]{45/Maths,30/Physique,15/SVT,10/Autres}
+\begin{scope}[xshift=-4cm,yshift=-3.6cm,xscale=.75]
+\moustache{2,4,5,7,10}
+\begin{scope}[yshift=-1cm]\droitegraduee{0:11}\end{scope}
+\end{scope}`},{id:"libre",groupe:"D\xE9buter",titre:"Premier exemple",code:e`% Les lignes %! rendent la figure interactive. LaTeX les ignore.
 %! point A = (0,0)
 %! point B = (4,0)
 %! point C = (1.4,2.6)

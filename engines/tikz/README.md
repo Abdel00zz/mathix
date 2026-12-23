@@ -65,9 +65,59 @@ Toute couleur de TikZ se redéfinit ainsi (`--mt-red`, `--mt-gray`…). Le nom d
 
 Des options, dans l'esprit de Manim, dont la valeur va de 0 (absent) à 1 (en place) : `trace` (le trait avance ;
 `trace=a:b` garde une portion), `ecris`, `pousse`, `monte`, `vient={(x,y):u}`, `pulse`, `cerne`.
-Allures : `~lisse`, `~lineaire`, `~lance`, `~pose`, `~rebond`, `~cascade` ; `0.8s` donne la durée ; un temps sans
+
+| Option | Effet |
+|---|---|
+| `devient={(0,0) circle (1):\u}` | le tracé devient l'autre tracé ; sur un nœud, `devient={$x^2$:\u}` passe d'une formule à l'autre |
+| `suit={(0,0) arc (0:180:2):\u}` | l'objet parcourt le chemin |
+| `deforme={\x+\y,\y:\u}` | (x ; y) va en (x + y ; y) : sur un `scope`, tout le plan se déforme |
+| `zoom={(1,1):1+\u}` | agrandit autour d'un point |
+| `passe=\u` | un éclair parcourt le trait |
+| `flash`, `secoue`, `souligne` | attirent l'œil un instant |
+
+Allures : `~lisse`, `~lineaire`, `~lance`, `~pose`, `~rebond`, `~elastique`, `~cascade` ; `0.8s` donne la durée ; un temps sans
 variable est une attente. Un nœud animé garde sa place pour les traits qui s'y attachent, et le cadre
 automatique est celui de la figure achevée. L'export LaTeX définit ces options dans le préambule.
+
+## Géométrie plane
+
+Les commandes sont celles de `tkz-euclide` : le même code se compile dans LaTeX.
+
+- **Points** : `\tkzDefPoint \tkzDefPoints \tkzDefMidPoint \tkzDefBarycentricPoint \tkzDefPointWith \tkzDefPointOnLine \tkzDefPointOnCircle`, puis `\tkzGetPoint{M}` ou `\tkzGetPoints{M}{N}`.
+- **Transformations** : `\tkzDefPointBy[…]` avec `translation`, `rotation`, `reflection`, `symmetry`, `homothety`, `projection`, `inversion`.
+- **Triangles** : `\tkzDefTriangleCenter[circum | in | ex | ortho | centroid | euler | symmedian | gergonne | nagel | spieker | feuerbach]`, `\tkzDefSpcTriangle[medial | orthic | intouch | excentral | tangential]`, `\tkzDefCircle[circum | in | ex | euler | apollonius | diameter]`.
+- **Droites** : `\tkzDefLine[mediator | bisector | perpendicular=through C | parallel=through C | tangent from=P]`, `\tkzInterLL \tkzInterLC \tkzInterCC`.
+- **Figures** : `\tkzDefEquilateral \tkzDefSquare \tkzDefParallelogram \tkzDefTriangle \tkzDefRegPolygon[side,sides=7]`.
+- **Dessin et codage** : `\tkzDraw…`, `\tkzFill…`, `\tkzMark…`, `\tkzLabel…`, `\tkzAutoLabelPoints[center=G]`. Les gestes d'animation s'y appliquent : `\tkzDrawCircle[trace=\u](O,A)`.
+
+## Espace
+
+`\solide[options]{type}` dans un `scope` avec `3d view={tour}{hauteur}`. Les arêtes cachées passent seules en pointillés.
+
+| | |
+|---|---|
+| Types | `cube pave prisme pyramide tronc tetraedre octaedre dodecaedre icosaedre cylindre cone sphere tore plan convexe polyedre surface revolution` |
+| Taille | `arete`, `dims={3,2,1}`, `rayon`, `rayon haut`, `petit rayon`, `hauteur`, `cotes` |
+| Place | `centre={(x,y,z)}`, `base=…`, `coin=…`, `axe=x`, `tourne={(0,0,1):30}` |
+| Noms | `sommets={A,B,C,D}` crée les points ; `etiquettes` les écrit |
+| Section | `coupe={A,B,C}` ou `coupe={(a,b,c):d}` ; `style coupe={…}` ; `nom coupe=M` nomme `M1`, `M2`… ; `garde=dessous` ou `dessus` enlève un morceau |
+| Patron | `patron=\u` : de 0 (fermé) à 1 (à plat) |
+| Aspect | `fill=…`, `cachees=none` ou un style, `ombrage=non` |
+| Surface | `z={expression de \x et \y}`, `domaine x={-2:2}`, `domaine y={-2:2}`, `maille={18}` |
+| Révolution | `profil={rayon en fonction de \t}`, `domaine={0:3}`, `angle=270` |
+
+Un point `\coordinate (P) at (1,2,3)` sert aussi à définir un plan de coupe.
+
+## Schémas
+
+`\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
+`\arbre{$A$:$0{,}3$ {…},…}` (nœuds `N-1`, `N-1-2` ; `avance=\u` le fait pousser étape par étape),
+`\chaine{$x$/aller/retour,$3x$}`, `\venn[region=inter]{$A$}{$B$}`, `\cercletrigo[valeurs]{60}`,
+`\champ{P,Q}{x0:x1:pas}{y0:y1:pas}` (`pente` pour y′ = f(x ; y)), `\pie{45/Maths,55/Autres}`,
+`\moustache{min,Q1,Me,Q3,max}`, `\modeleaire{$a$,$b$}{$c$,$d$}`.
+
+Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par les tracés TikZ équivalents
+(sauf dans une boucle, où un commentaire le signale).
 
 ## Piloter une figure
 
@@ -90,19 +140,26 @@ Une erreur de code s'affiche avec sa ligne (`erreur.ligne`) et la dernière figu
 ## TikZ pris en charge
 
 - **Chemins** : `\draw \fill \filldraw \path \clip \shade`, droites, `-|`, `|-`, courbes de Bézier, `to[bend…, out, in]`, `rectangle circle ellipse arc grid plot`, `cycle`, coins arrondis.
-- **Coordonnées** : polaires, relatives, `calc` (barycentres, projections), intersections de chemins, ancres, 3D avec `3d view`.
-- **Nœuds** : ancres, formes usuelles, `positioning`, arbres (`child`), matrices, `pic` d'angles et d'angles droits, étiquettes `"…"`.
-- **Styles** : `\tikzset`, styles à paramètre, flèches `arrows.meta`, tirets, motifs, dégradés, opacité, décorations (`brace snake coil zigzag markings`).
-- **Programmation** : `\foreach` (avec `remember`, `evaluate`, `count`), `\def`, `\newcommand`, `\pgfmathsetmacro`, `\ifnum`, fonctions déclarées.
-- **pgfplots** : `axis` en 2D, `\addplot` par expression, paramétrée ou par coordonnées, `fill between`, barres, légendes.
-- **tkz-tab** : `\tkzTabInit \tkzTabLine \tkzTabVar \tkzTabIma`.
+- **Coordonnées** : polaires, `svg`, relatives, `calc` (barycentres, projections), intersections de chemins, ancres, 3D avec `3d view`.
+- **Nœuds** : ancres, formes usuelles, `positioning`, arbres (`child`), matrices avec délimiteurs, `pic` d'angles et d'angles droits, vos propres `pics`, étiquettes `"…"`, automates (`state`), chaînes (`on chain`, `join`), bulles, cases découpées, ombres, cartes mentales, loupe (`spy`).
+- **Styles** : `\tikzset`, styles à paramètre, flèches `arrows.meta`, tirets, motifs, dégradés, opacité, décorations (`brace snake coil zigzag markings`, `text along path`), systèmes de Lindenmayer.
+- **Programmation** : `\foreach` (avec `remember`, `evaluate`, `count`), `\def`, `\newcommand`, `\pgfmathsetmacro`, `\pgfmathparse`, `\ifnum`, `\ifodd`, `\ifthenelse`, `\whiledo`, `\loop`, compteurs, longueurs, tableaux `\a[\i]`, fonctions déclarées.
+- **pgfplots** : `axis`, axes logarithmiques, `polaraxis`, `groupplot` ; `\addplot` par expression, paramétrée, par coordonnées ou par `table` écrite dans le code ; `fill between`, barres (groupées, empilées, horizontales, histogrammes), barres d'erreur, légendes ; `\addplot3` : `surf`, `mesh`, courbes, `contour gnuplot`, `contour filled`, `quiver`.
+- **Diagrammes** : `tikzcd`, `\graph` (`subgraph K_n, C_n, P_n…`).
+- **tkz-fct**, **tikz-3dplot** : `\tkzInit \tkzGrid \tkzAxeXY \tkzFct \tkzDrawTangentLine \tkzDrawArea`, `\tdplotsetmaincoords`.
+- **tkz-tab** : `\tkzTabInit \tkzTabLine \tkzTabVar \tkzTabIma \tkzTabVal \tkzTabTan \tkzTabSlope`.
+
+Guide illustré, exemples à copier : [doc/guides/Atelier.md](../../doc/guides/Atelier.md).
 
 Une option inconnue est ignorée et signalée dans `figure.scene.ignores` ; le studio l'affiche.
 
 ## Limites
 
-- Pas de `\addplot3`, d'axes logarithmiques, ni de données lues dans un fichier.
-- Pas d'élimination automatique des faces cachées en 3D.
+- Pas de `circuitikz`, de bibliothèque `turtle`, de données lues dans un fichier, ni de TeX de bas niveau (`\expandafter`, `\csname`).
+- Deux surfaces `\addplot3` qui se croisent se dessinent l'une après l'autre, dans l'ordre du code.
+- Les faces et arêtes cachées sont traitées solide par solide : deux solides qui se croisent, ou un trait qui en traverse un, se dessinent dans l'ordre du code.
+- `coupe` et `garde` demandent un solide convexe ; la sphère accepte `coupe` seulement.
+- L'export LaTeX n'a pas été recompilé avec une installation TeX pour les commandes de géométrie, d'espace, de schémas et de repères en 3D.
 - `\x^2` vaut 9 quand `\x` vaut −3 ; LaTeX donnerait −9. L'export ajoute les parenthèses, mais écrivez de préférence `(\x)^2`.
 - Le hasard et les graduations automatiques peuvent différer de ceux de LaTeX.
 - Les textes passent par KaTeX : une commande LaTeX que KaTeX ne connaît pas ne s'affichera pas.

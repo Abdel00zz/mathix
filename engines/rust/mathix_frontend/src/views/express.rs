@@ -19,7 +19,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "2.2.1";
+pub(crate) const TIKZ_V: &str = "2.4.0";
 
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
@@ -117,9 +117,11 @@ fn largeur_balisee(s: &str) -> f32 {
     s.split('$').enumerate().map(|(i, p)| if i % 2 == 1 { mesure_simple(p, false).w * KATEX } else { largeur_texte(p) }).sum()
 }
 
+/// Leurres d'un trou. Un trou se révèle au toucher ; seul `"mode": "choix"` lui fait proposer une liste.
 fn choix_du_trou<'a>(c: &Ctx<'a>, id: &str) -> Vec<&'a str> {
     c.trous
         .and_then(|t| t.get(id))
+        .filter(|m| m["mode"].as_str() == Some("choix"))
         .and_then(|m| m["choix"].as_array())
         .map(|a| a.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default()
@@ -140,7 +142,7 @@ fn boite(tex: &str, grand: bool, c: &Ctx) -> Boite {
     Boite { w: b.w * KATEX, h: b.h * KATEX, d: b.d * KATEX }
 }
 
-/// Un trou : une ligne à toucher (`clic`) ou une pastille qui ouvre des choix (`choix`).
+/// Un trou : une goutte « ? » qui révèle la réponse (`clic`) ou qui ouvre des choix (`choix`).
 fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
     let id = b.id.clone().unwrap_or_default();
     let meta = c.trous.and_then(|t| t.get(&id)).unwrap_or(&Value::Null);
@@ -166,13 +168,13 @@ fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
         let _ = write!(attrs, r#" data-err="{}""#, esc_attr(&Value::Object(e.clone()).to_string()));
     }
     let body = if choix.is_empty() {
-        format!(r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>···</button>"#)
+        format!(r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>?</button>"#)
     } else {
         let mut all = vec![b.answer.trim()];
         all.extend(choix);
         let list = serde_json::to_string(&all).unwrap_or_default();
         format!(
-            r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="choix" aria-label="Trou : choisir la réponse" title="Choisir" aria-haspopup="true" aria-expanded="false" data-choices="{}"{attrs}>···</button>"#,
+            r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="choix" aria-label="Trou : choisir la réponse" title="Choisir" aria-haspopup="true" aria-expanded="false" data-choices="{}"{attrs}>?</button>"#,
             esc_attr(&list)
         )
     };
@@ -414,12 +416,23 @@ fn formule_coupable(tex: &str, c: &Ctx) -> String {
 /// Membre d'égalité qui tient sur un téléphone, en em.
 const MEMBRE: f32 = 13.0;
 
+/// Largeur d'un passage de texte, en em : ses mots, plus ses trous.
+fn largeur_phrase(p: &str, c: &Ctx) -> f32 {
+    let trous: f32 = scan_blanks(p).iter().map(|b| boite_trou(b.answer.trim(), &choix_du_trou(c, b.id.as_deref().unwrap_or("")), false).w + 0.7).sum();
+    let mut net = p.to_string();
+    while let Some(k) = net.find("\\blank") {
+        let Some((_, fin)) = net[k..].find('{').and_then(|o| read_group(&net, k + o)) else { break };
+        net.replace_range(k..fin, "");
+    }
+    trous + largeur_texte(&net)
+}
+
 /// Largeurs d'une formule centrée : d'un seul tenant, puis celle de son plus long morceau.
 fn largeurs(text: &str, c: &Ctx) -> (f32, f32) {
     let (mut tout, mut max) = (0.0f32, 0.0f32);
     for (i, p) in text.split('$').enumerate() {
         if i % 2 == 0 {
-            tout += scan_blanks(p).first().map_or_else(|| largeur_texte(p), |b| boite_trou(b.answer.trim(), &choix_du_trou(c, b.id.as_deref().unwrap_or("")), false).w + 0.7);
+            tout += largeur_phrase(p, c);
             continue;
         }
         tout += boite(p, true, c).w;
@@ -715,7 +728,8 @@ fn majuscule(s: &str) -> String {
 }
 
 /// En-tête d'un bloc et classe de sa section : un genre devient un badge, tout autre titre reste un titre.
-fn entete(titre: &str, ar: &str, c: &Ctx, autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
+/// `rang` place un titre dans la page : `(2, "1.")` sous le paragraphe A., `(3, "a.")` sous le 1.
+fn entete(titre: &str, ar: &str, c: &Ctx, (niveau, rang): (u8, &str), autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
     if titre.trim().is_empty() && ar.trim().is_empty() {
         return (String::new(), String::new());
     }
@@ -727,12 +741,15 @@ fn entete(titre: &str, ar: &str, c: &Ctx, autre: impl Fn(&str) -> (bool, String)
         ),
         Some((famille, mot, reste)) => (
             String::new(),
-            format!(r#"<header class="titre"><h3><span class="et {famille}">{}</span> {}</h3>{badge}</header>"#, esc(&majuscule(mot)), mk(&majuscule(reste), c)),
+            format!(r#"<header class="titre n3"><h3><span class="et {famille}">{}</span> {}</h3>{badge}</header>"#, esc(&majuscule(mot)), mk(&majuscule(reste), c)),
         ),
         None => {
             let (question, h3) = autre(titre);
-            let cls = if question { "titre est-qst" } else { "titre" };
-            (String::new(), format!(r#"<header class="{cls}"><h3>{h3}</h3>{badge}</header>"#))
+            let qst = if question { " est-qst" } else { "" };
+            let num = if rang.is_empty() { String::new() } else { format!(r#"<span class="num">{rang}</span> "#) };
+            // Le sous-sous-paragraphe d'une idée est un h4.
+            let h = if niveau == 3 { 4 } else { 3 };
+            (String::new(), format!(r#"<header class="titre n{niveau}{qst}"><h{h}>{num}<span class="t">{h3}</span></h{h}>{badge}</header>"#))
         }
     }
 }
@@ -744,8 +761,20 @@ fn nom_formule(v: &Value) -> &str {
     text_of(v, "label").trim().trim_end_matches(':').trim_end()
 }
 
-/// Formule et la phrase qui l'annonce, sans numéro ni cadre. Nommée, elle s'aligne sous sa phrase
-/// (voir `lignes_html`) ; sans nom, elle est centrée.
+/// Mots qui mènent droit à la formule : « OABC est un parallélogramme si » se lit d'une traite.
+const LIAISONS: [&str; 20] = [
+    "si", "est", "sont", "vaut", "valent", "donne", "donnent", "donc", "alors", "que", "car", "par", "avec", "pour", "de", "à", "et", "ou", "où", "quand",
+];
+
+/// Phrase d'annonce, avec ses deux-points : ils séparent la condition ou le nom de ce qui est encadré.
+fn annonce(nom: &str) -> String {
+    let dernier = nom.rsplit(|c: char| c.is_whitespace() || c == '\u{a0}' || c == '\u{202f}').next().unwrap_or("");
+    let ponctue = nom.contains(" :") || nom.contains("\u{a0}:") || nom.contains("\u{202f}:") || nom.ends_with(['?', '!', '…']);
+    if ponctue || LIAISONS.contains(&dernier) { nom.to_string() } else { format!("{nom}\u{202f}:") }
+}
+
+/// Formule et la phrase qui l'annonce, sans numéro. Nommée, elle est encadrée au bout de sa phrase,
+/// sur la même ligne si la place suffit (voir `lignes_html`) ; sans nom, elle est centrée.
 /// `"encadre": true` signale les formules essentielles de la leçon.
 fn formule_html(v: &Value, c: &Ctx) -> String {
     let (nom, text) = (nom_formule(v), text_of(v, "text"));
@@ -754,8 +783,7 @@ fn formule_html(v: &Value, c: &Ctx) -> String {
     let encadre = v["encadre"].as_bool() == Some(true) || dedans.is_some();
     let text = dedans.as_deref().unwrap_or(text);
     let (tout, morceau) = largeurs(text, c);
-    // Seule, une formule à retenir est soulignée d'un trait qui la dépasse un peu.
-    let marge = if encadre && nom.is_empty() { 0.9 } else { 0.2 };
+    let marge = 0.2;
     let mut out = String::from(r#"<div class="formule"#);
     if !nom.is_empty() {
         out.push_str(" nommee");
@@ -764,7 +792,7 @@ fn formule_html(v: &Value, c: &Ctx) -> String {
     if let Some((famille, mot, "")) = genre(nom) {
         let _ = write!(out, r#"<p class="nom-f"><span class="et {famille}">{}</span></p>"#, esc(&majuscule(mot)));
     } else if !nom.is_empty() {
-        let _ = write!(out, r#"<p class="nom-f">{}</p>"#, mk(&majuscule(nom), c));
+        let _ = write!(out, r#"<p class="nom-f">{}</p>"#, mk(&majuscule(&annonce(nom)), c));
     }
     let _ = write!(
         out,
@@ -777,8 +805,12 @@ fn formule_html(v: &Value, c: &Ctx) -> String {
     out
 }
 
-/// Suite de formules. Nommées, elles deviennent des puces : une idée dite en une phrase, sa formule
-/// dessous. Une puce sépare des idées : une formule nommée toute seule n'en a pas.
+/// Au-delà (en em), un nom est une phrase : sa formule le suit, sans colonne commune.
+const NOM_COURT: f32 = 14.0;
+
+/// Suite de formules. Nommées, elles deviennent des puces : un nom ou une phrase, puis sa formule
+/// encadrée. Quand tous les noms sont courts, `--n` leur donne la même largeur et les cadres
+/// s'alignent. Une puce sépare des idées : une formule nommée toute seule n'en a pas.
 fn lignes_html(items: &[Value], c: &Ctx) -> String {
     if items.iter().all(|x| nom_formule(x).is_empty()) {
         return items.iter().map(|x| formule_html(x, c)).collect();
@@ -787,7 +819,9 @@ fn lignes_html(items: &[Value], c: &Ctx) -> String {
         return formule_html(seule, c);
     }
     let puces: String = items.iter().map(|x| format!("<li>{}</li>", formule_html(x, c))).collect();
-    format!(r#"<ul class="puces">{puces}</ul>"#)
+    let large = items.iter().map(|x| largeur_note(&annonce(nom_formule(x)))).fold(0.0, f32::max);
+    let colonne = if large <= NOM_COURT { format!(r#" style="--n:{:.1}""#, large + 0.5) } else { String::new() };
+    format!(r#"<ul class="puces"{colonne}>{puces}</ul>"#)
 }
 
 fn calc_cell(cell: &Value, c: &Ctx) -> String {
@@ -1128,19 +1162,48 @@ fn qst_h3_inner(raw: &str, c: &Ctx) -> (bool, String) {
     )
 }
 
-fn idee_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, |t| qst_h3_inner(t, c));
+/// Place des titres d'une section : les sous-paragraphes sont numérotés 1. 2. 3., et ceux qui portent
+/// `"niveau": 3` se rangent dessous, a. b. c. Un titre seul à son niveau ne prend pas de numéro.
+fn rangs(blocs: &[Value]) -> Vec<(u8, String)> {
+    let niveau = |b: &Value| {
+        let titre = text_of(b, "title");
+        let vrai = b["type"].as_str() == Some("idee") && !titre.trim().is_empty() && genre(titre).is_none();
+        if !vrai { 0u8 } else if b["niveau"].as_u64() == Some(3) { 3 } else { 2 }
+    };
+    let n: Vec<u8> = blocs.iter().map(niveau).collect();
+    let total = n.iter().filter(|&&x| x == 2).count();
+    let (mut deux, mut trois) = (0usize, 0usize);
+    n.iter()
+        .enumerate()
+        .map(|(i, &x)| match x {
+            2 => {
+                deux += 1;
+                trois = 0;
+                (2, if total > 1 { format!("{deux}.") } else { String::new() })
+            }
+            3 => {
+                trois += 1;
+                let suivant = n[i + 1..].iter().take_while(|&&y| y != 2).any(|&y| y == 3);
+                (3, if trois > 1 || suivant { format!("{}.", char::from(b'a' + ((trois - 1) % 26) as u8)) } else { String::new() })
+            }
+            _ => (2, String::new()),
+        })
+        .collect()
+}
+
+fn idee_html(blk: &Value, c: &Ctx, f: &Figs, place: (u8, &str)) -> String {
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, place, |t| qst_h3_inner(t, c));
     let cls = if head.is_empty() { " idee--intro" } else { &cls };
     format!(r#"<section class="idee{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
 fn cadre_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, |t| (false, mk(t, c)));
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, (3, ""), |t| (false, mk(t, c)));
     format!(r#"<section class="cadre{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
 fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize) -> String {
-    let title = blk["title"].as_str().filter(|t| !t.trim().is_empty()).map(|t| mk(t.trim().trim_end_matches(':').trim_end(), c)).unwrap_or_else(|| format!("Application {num}"));
+    let title = blk["title"].as_str().filter(|t| !t.trim().is_empty()).map(|t| mk(t.trim().trim_end_matches(':').trim_end(), c)).unwrap_or_else(|| format!(r#"Application <span class="nb">{num}</span>"#));
     let mut out = format!(r#"<section class="app" data-app="{num}"><h4 class="et app-n">{title}</h4><div class="enonce"><div>"#);
     out.push_str(&elements(&blk["enonce"], c, f));
     let but = text_of(blk, "but");
@@ -1360,6 +1423,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
             let _ = write!(body, r#"<p class="chapeau">{}</p>"#, mk(ouvre, &c0));
         }
         let mut in_apps = false;
+        let rangs = rangs(s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default());
         for (bi, blk) in s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
             g += 1;
             let sync = |h: String| if page.preview { with_sync(h, &format!("b-{i}-{bi}")) } else { h };
@@ -1373,7 +1437,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
                 in_apps = false;
             }
             match ty {
-                "idee" => body.push_str(&sync(idee_html(blk, &c, &f))),
+                "idee" => body.push_str(&sync(idee_html(blk, &c, &f, (rangs[bi].0, &rangs[bi].1)))),
                 "cadre" => body.push_str(&sync(cadre_html(blk, &c, &f))),
                 "application" => {
                     app_num += 1;
@@ -1460,7 +1524,7 @@ mod tests {
         let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [{ "id": "a", "title": "Q ?", "court": "Q", "blocks": [
             { "type": "idee", "title": "I", "body": ["\\blank[c1]{1}"] },
             { "type": "application", "enonce": ["E"], "etapes": [{ "q": 1, "body": [{ "t": "calc", "rows": [["", "x", "=", "\\blank[s1]{2}", "car"]] }] }],
-              "trous": { "s1": { "choix": ["3"], "erreurs": { "3": "non" } } } }
+              "trous": { "s1": { "mode": "choix", "choix": ["3"], "erreurs": { "3": "non" } } } }
         ] }] });
         let html = render_express_view(&doc, &page());
         let sh = json_engine::pedagogy::sheet_hash(page().path);
@@ -1468,7 +1532,28 @@ mod tests {
         assert!(html.contains(r#"data-id="s1""#) && !html.contains(&format!("b:{sh}:2:s1")));
         assert!(html.contains("data-mode=\"choix\"") && html.contains("data-choices=\"[&quot;2&quot;,&quot;3&quot;]\""));
         assert!(html.contains(r#"<span class="n">car</span>"#));
-        assert!(html.contains("Application 1") && html.contains(r#"data-xp-go="a""#));
+        assert!(html.contains(r#"Application <span class="nb">1</span>"#) && html.contains(r#"data-xp-go="a""#));
+    }
+
+    #[test]
+    fn un_trou_est_une_goutte_qui_revele_la_reponse() {
+        let trous = json!({ "a": { "choix": ["3"] } });
+        let c = Ctx { trous: trous.as_object(), bid_prefix: None, colonnes: None };
+        let h = mk(r"vaut \blank[a]{2}", &c);
+        assert!(h.contains(r#"data-mode="clic""#) && h.contains(">?</button>") && !h.contains("data-choices"), "{h}");
+    }
+
+    #[test]
+    fn sous_paragraphes_numerotes_sur_deux_niveaux() {
+        let i = |t: &str| json!({ "type": "idee", "title": t });
+        let s = |t: &str| json!({ "type": "idee", "title": t, "niveau": 3 });
+        let r = |b: &[Value]| rangs(b).into_iter().map(|(n, x)| format!("{n}{x}")).collect::<Vec<_>>();
+        assert_eq!(r(&[i(""), i("Un ?"), s("Aa ?"), i("Exemple"), s("Bb ?"), i("Deux ?"), s("Seul ?"), json!({ "type": "application" })]), ["2", "21.", "3a.", "2", "3b.", "22.", "3", "2"]);
+        assert_eq!(r(&[i("Seul ?")]), ["2"], "un titre seul ne prend pas de numéro");
+        let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [{ "id": "a", "title": "Q ?", "blocks": [i("Un"), i("Deux"), s("Sous")] }] });
+        let html = render_express_view(&doc, &page());
+        assert!(html.contains(r#"<header class="titre n2"><h3><span class="num">1.</span> <span class="t">Un</span></h3>"#), "{html}");
+        assert!(html.contains(r#"<header class="titre n3"><h4><span class="t">Sous</span></h4>"#), "{html}");
     }
 
     #[test]
@@ -1482,8 +1567,14 @@ mod tests {
         ] });
         let html = render_express_view(&doc, &page());
         // Seule, une formule nommée n'a pas de puce ; à plusieurs, une puce par idée.
-        assert!(html.contains(r#"<div class="formule nommee cle"><p class="nom-f">Module</p><div class="eq" style="--w:"#), "{html}");
-        assert!(html.contains(r#"<ul class="puces"><li><div class="formule nommee cle"><p class="nom-f">"#) && html.matches("<li><div class=\"formule nommee").count() == 2, "{html}");
+        assert!(html.contains("<div class=\"formule nommee cle\"><p class=\"nom-f\">Module\u{202f}:</p><div class=\"eq\" style=\"--w:"), "{html}");
+        assert!(html.contains(r#"<ul class="puces" style="--n:"#) && html.contains(r#"<li><div class="formule nommee cle"><p class="nom-f">"#) && html.matches("<li><div class=\"formule nommee").count() == 2, "{html}");
+        assert_eq!(annonce("$f''\\ge0$ sur $I$"), "$f''\\ge0$ sur $I$\u{202f}:");
+        assert_eq!(annonce("$OABC$ est un parallélogramme si"), "$OABC$ est un parallélogramme si");
+        assert_eq!(annonce("Somme : un réel"), "Somme : un réel");
+        let phrases = json!([{ "label": "$OABC$ est un parallélogramme si", "text": "$1$" }, { "label": "Somme", "text": "$2$" }]);
+        assert!(lignes_html(phrases.as_array().expect("liste"), &Ctx::plain()).starts_with(r#"<ul class="puces"><li>"#), "une phrase ne crée pas de colonne");
+        assert!(largeur_phrase(r"\blank[c]{cercle} de centre donné", &Ctx::plain()) > largeur_texte(" de centre donné") + 2.0, "le texte après un trou compte");
         assert!(!html.contains(r#"class="no""#) && !html.contains("(1)"), "les formules ne sont pas numérotées");
         assert!(html.contains(r#"<span class="let">A.</span>"#) && html.contains(r#"<span class="let">B.</span> <span class="t"><span class="q-corps">"#), "{html}");
         assert!(html.contains(r#"<b class="let">B.</b> Calculer</span>"#), "{html}");
@@ -1506,7 +1597,7 @@ mod tests {
         let f = Figs::new(&p);
         let h = cadre_html(&json!({ "title": "Attention", "body": ["Ne pas diviser."] }), &c, &f);
         assert!(h.starts_with(r#"<section class="cadre note att"><header class="titre"><h3 class="et att">Attention</h3>"#), "{h}");
-        assert!(idee_html(&json!({ "body": ["x"] }), &c, &f).starts_with(r#"<section class="idee idee--intro"><p>"#));
+        assert!(idee_html(&json!({ "body": ["x"] }), &c, &f, (2, "")).starts_with(r#"<section class="idee idee--intro"><p>"#));
     }
 
     #[test]

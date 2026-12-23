@@ -7,7 +7,7 @@ import { directives } from './directives.js';
 import { scenario, chronologie } from './animation.js';
 import { Simulation } from './simulation.js';
 import { html } from './texte.js';
-import { versLatex } from './latex.js';
+import { versLatex, equivalents } from './latex.js';
 
 let compteur = 0;
 const NS = 'http://www.w3.org/2000/svg';
@@ -293,7 +293,7 @@ export class Figure {
   sur(t, f) { if (!this.ecouteurs.has(t)) this.ecouteurs.set(t, new Set()); this.ecouteurs.get(t).add(f); return () => this.ecouteurs.get(t).delete(f); }
   emet(t, x) { if (t === 'change') this.touchee = true; const l = this.ecouteurs.get(t); if (l) for (const f of l) f(x, this); }
   /** Code LaTeX de la figure dans son état actuel. { document: true } pour un fichier complet. */
-  latex(o = {}) { return versLatex(this.code, this.variables, this.points, { vue: this.o.vue || (this.D && this.D.vue), ...o, traces: this.traces }); }
+  latex(o = {}) { return versLatex(this.code, this.variables, this.points, { vue: this.o.vue || (this.D && this.D.vue), ...o, traces: this.traces, equivalents: equivalents(this.code) }); }
   detruit() { this.arrete(); this.mort = true; this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.racine.remove(); }
 }
 export const creerFigure = (hote, o) => new Figure(hote, o);

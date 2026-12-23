@@ -99,6 +99,136 @@ export const MODELES = [
 \fill[blue] (2,1.5,2) circle (2.4pt) node[above] {$M$};
 \node[below] at (0,0,0) {$O$};
 \end{tikzpicture}` },
+  { id: 'euler', titre: 'Droite d’Euler, tracée pas à pas', code: R`%! vue -1.2:6.2 -1.9:4.3
+%! description {Dans un triangle, le centre du cercle circonscrit, le centre de gravité et l'orthocentre sont alignés}
+% etape {$O$ est à la même distance de $A$, $B$ et $C{.}$} : | a=1 1.6s | o=1 0.6s
+% etape {$H$ est le point commun des trois hauteurs.} : b=1 1.6s | h=1 0.6s
+% etape {$G$ est le centre de gravité.} : g=1 0.8s
+% bilan {$O$, $G$ et $H$ sont alignés.} : d=1 1.6s
+\tkzDefPoints{0/0/A,5/0/B,1.4/3.6/C}
+\tkzDefTriangleCenter[circum](A,B,C) \tkzGetPoint{O}
+\tkzDefTriangleCenter[ortho](A,B,C) \tkzGetPoint{H}
+\tkzDefTriangleCenter[centroid](A,B,C) \tkzGetPoint{G}
+\tkzDefSpcTriangle[orthic](A,B,C){Ha,Hb,Hc}
+\tkzDrawCircle[gray,trace=\a](O,A)
+\tkzDrawSegments[gray,dashed,trace=\b](A,Ha B,Hb C,Hc)
+\tkzDrawPolygon[thick](A,B,C)
+\tkzDrawLine[blue,very thick,add=.7 and .7,trace=\d](H,O)
+\tkzAutoLabelPoints[center=G,dist=.12](A,B,C)
+\fill[pousse=\o] (O) circle (2pt); \node[below,ecris=\o] at (O) {$O$};
+\fill[pousse=\h] (H) circle (2pt); \node[below,ecris=\h] at (H) {$H$};
+\fill[blue,pousse=\g] (G) circle (2pt); \node[blue,above,ecris=\g] at (G) {$G$};` },
+  { id: 'inscrit', titre: 'Cercle inscrit et bissectrices', code: R`%! vue -.7:5.7 -.8:4.2
+%! description {Les trois bissectrices se coupent au centre du cercle inscrit}
+% etape {Une bissectrice partage un angle en deux angles égaux.} : | b=1 1.8s
+% etape {Leur point commun $I$ est à la même distance des trois côtés.} : r=1 1s
+% bilan {C’est le centre du cercle inscrit.} : c=1 1.8s
+\tkzDefPoints{0/0/A,5/0/B,1.4/3.6/C}
+\tkzDefCircle[in](A,B,C) \tkzGetPoints{I}{T}
+\tkzDefPointBy[projection=onto A--B](I) \tkzGetPoint{K}
+\tkzDefPointBy[projection=onto A--C](I) \tkzGetPoint{L}
+\tkzDrawPolygon[thick](A,B,C)
+\tkzDrawSegments[gray,dashed,trace=\b](A,I B,I C,I)
+\tkzDrawSegments[blue,thick,trace=\r](I,T I,K I,L)
+\tkzDrawCircle[blue,very thick,trace=\c](I,T)
+\tkzMarkRightAngles[size=.2,opacity=\r](I,T,B I,K,B I,L,A)
+\tkzDrawPoints(I) \tkzLabelPoints[below left](I)
+\tkzAutoLabelPoints[center=I,dist=.1](A,B,C)` },
+  { id: 'morphose', titre: 'Un carré devient un disque', code: R`%! vue -2.2:2.2 -2:2
+%! description {Un carré se déforme en un disque de même aire}
+% etape {Un carré d’aire $\pi{.}$} : | c=1 1.4s
+% bilan {Un disque de rayon $1$ : même aire.} : u=1 2.4s | r=1 0.8s
+\draw[blue,very thick,fill=blue!12,trace=\c,devient={(0,0) circle (1.13):\u}] (-1,-1) rectangle (1,1);
+\draw[trace=\r] (0,0) -- (1.13,0) node[midway,above,ecris=\r] {$1$};` },
+  { id: 'matrice', titre: 'Le plan se déforme : application linéaire', code: R`%! vue -4:4 -3:3
+%! description {Une application linéaire déforme le quadrillage et envoie les vecteurs de base sur les colonnes de la matrice}
+% etape {Le quadrillage et les vecteurs $\vec{\imath}$ et $\vec{\jmath}{.}$} : | e=1 0.8s
+% etape {Tout le plan se déforme ; les droites restent des droites.} : u=1 2.6s
+% bilan {$\vec{\imath}$ et $\vec{\jmath}$ arrivent sur les colonnes de $\begin{pmatrix}1&1\\0&1\end{pmatrix}{.}$} : f=1 1s
+\draw[gray!35] (-4,-3) grid (4,3);
+\begin{scope}[deforme={\x+\y,\y:\u}]
+\draw[blue!45] (-7,-3) grid (7,3);
+\fill[blue,opacity=.15] (0,0) rectangle (1,1);
+\draw[->,very thick,trace=\e] (0,0) -- (1,0);
+\draw[->,blue,very thick,trace=\e] (0,0) -- (0,1);
+\end{scope}
+\node[below,flash=\f] at (.6,0) {$\vec{\imath}$};
+\node[blue,left] at ({\u*.5},.75) {$\vec{\jmath}$};` },
+  { id: 'patron', titre: 'Un cube s’ouvre : son patron', code: R`%! vue -3.5:3.5 -3.2:5
+%! description {Un cube s'ouvre et devient un patron de six carrés}
+% etape {Un cube a six faces.} : e=25, a=25 | 0.6s
+% etape {On l’ouvre le long de ses arêtes.} : u=1, e=90, a=0 3.4s
+% bilan {À plat : six carrés, donc une aire de $6a^2{.}$} : k=1 0.8s
+\begin{scope}[3d view={\a}{\e}]
+\solide[arete=1.9,patron=\u,fill=blue!12]{cube}
+\end{scope}` },
+  { id: 'section', titre: 'Section d’un cube par un plan', code: R`%! vue -3:3 -2.7:3
+%! description {La section d'un cube par un plan change de forme : triangle puis hexagone}
+% etape {Près d’un sommet, la section est un triangle.} : d=-2.6 | d=-1.6 1.8s
+% etape {Au centre, le plan coupe les six faces : un hexagone.} : d=0 2.4s
+% bilan {La section redevient un triangle de l’autre côté.} : d=2 2.6s
+\begin{scope}[3d view={28}{20}]
+\solide[arete=3,coupe={(1,-1,1):\d},style coupe={blue,very thick},fill=gray!8]{cube}
+\end{scope}` },
+  { id: 'revolution', titre: 'Un solide de révolution', code: R`%! vue -1.2:4.6 -2.4:2.6
+%! description {Une courbe tourne autour de l'axe des abscisses et engendre un solide}
+% etape {La courbe de $\sqrt{x}{.}$} : | c=1 1.4s
+% etape {Elle tourne autour de l’axe des $x{.}$} : a=360 4s
+% bilan {$V=\pi\displaystyle\int_0^3 f(x)^2\,\mathrm dx$} : k=1 0.8s
+\begin{scope}[3d view={22}{16}]
+\draw[->,gray] (-.6,0,0) -- (4.2,0,0) node[right] {$x$};
+\draw[->,gray] (0,0,0) -- (0,0,2.2) node[above] {$y$};
+\solide[profil={sqrt(\t)},domaine={0:3},axe=x,tourne={(1,0,0):90},angle=\a,fill=blue!25]{revolution}
+\draw[blue,very thick,domain=0:3,samples=40,trace=\c] plot (\x,0,{sqrt(\x)});
+\end{scope}` },
+  { id: 'suit', titre: 'Un point parcourt une courbe', code: R`%! vue -.8:7 -1.8:1.9
+%! description {Un point suit la sinusoïde, sa hauteur est le sinus}
+% etape {Le point suit la courbe.} : | u=1 ~lineaire 4s
+% bilan {Sa hauteur reste entre $-1$ et $1{.}$} : k=1 0.8s
+\draw[->,gray] (-.3,0) -- (6.8,0) node[below left] {$x$};
+\draw[->,gray] (0,-1.6) -- (0,1.7) node[below right] {$y$};
+\draw[gray!50,domain=0:6.283,samples=80] plot (\x,{sin(deg(\x))});
+\draw[blue,very thick,trace=\u,domain=0:6.283,samples=80] plot (\x,{sin(deg(\x))});
+\fill[blue,suit={plot[domain=0:6.283,samples=80] (\x,{sin(deg(\x))}):\u}] (0,0) circle (3pt);
+\draw[gray,dashed,opacity=\k] (0,1) -- (6.283,1) (0,-1) -- (6.283,-1);` },
+  { id: 'arbre', titre: 'Arbre de probabilités', code: R`%! vue -.5:6.3 -2:2
+%! description {Un arbre pondéré à deux étapes}
+% etape {D’abord $A$ ou $\bar A{.}$} : | u=1 1.2s
+% etape {Puis $B$ ou $\bar B{.}$} : u=2 1.2s
+% bilan {On multiplie le long d’un chemin : $P(A\cap B)=0{,}3\times0{,}2{.}$} : c=1 1.4s
+\arbre[avance=\u]{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}
+\draw[blue,very thick,trace=\c] (N.east) -- (N-1.west);
+\draw[blue,very thick,trace=\c] (N-1.east) -- (N-1-1.west);
+\node[blue,fill=white,inner sep=1.5pt,opacity=\c] at ($(N.east)!.5!(N-1.west)$) {\small $0{,}3$};
+\node[blue,fill=white,inner sep=1.5pt,opacity=\c] at ($(N-1.east)!.5!(N-1-1.west)$) {\small $0{,}2$};` },
+  { id: 'chaine', titre: 'Chaîne de calcul et chaîne retour', code: R`%! description {Une chaîne d'opérations et ses opérations contraires}
+\chaine{$x$/$\times 3$/$\div 3$,$3x$/$+5$/$-5$,$3x+5$}` },
+  { id: 'aires', titre: 'Identité remarquable par les aires', code: R`%! description {Un carré de côté a+b découpé en quatre rectangles}
+\modeleaire{$a$/2.2,$b$/1.1}{$a$/2.2,$b$/1.1}` },
+  { id: 'surface', titre: 'Surface en trois dimensions', code: R`%! description {Une surface en selle de cheval}
+\begin{axis}[view={30}{30},grid=major,xlabel=$x$,ylabel=$y$,zlabel=$z$]
+\addplot3[surf,domain=-2:2,samples=17] {x^2-y^2};
+\end{axis}` },
+  { id: 'polaire', titre: 'Courbe polaire', code: R`%! description {Une rosace à trois pétales}
+\begin{polaraxis}
+\addplot[domain=0:360,samples=240,blue,thick,fill=blue!12] {2*cos(3*x)};
+\end{polaraxis}` },
+  { id: 'histogramme', titre: 'Histogramme', code: R`%! description {Un histogramme}
+\begin{axis}[ybar interval,width=7cm,height=5cm]
+\addplot[fill=blue!20,draw=blue] coordinates {(0,2)(1,4)(2,6)(3,3)(4,0)};
+\end{axis}` },
+  { id: 'fleches', titre: 'Diagramme de flèches', code: R`%! description {Un diagramme commutatif}
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[d,"g"'] & B \arrow[d,"h"] \\
+C \arrow[r,"k"'] & D
+\end{tikzcd}` },
+  { id: 'etats', titre: 'Chaîne à deux états', code: R`%! description {Deux états et leurs probabilités de passage}
+\begin{tikzpicture}[node distance=2.4cm]
+\node[state] (a) {$A$};
+\node[state,right=of a] (b) {$B$};
+\path[->] (a) edge[loop left] node {$0{,}6$} (a) edge[bend left] node[above] {$0{,}4$} (b)
+  (b) edge[loop right] node {$0{,}7$} (b) edge[bend left] node[below] {$0{,}3$} (a);
+\end{tikzpicture}` },
 ];
 
 /** Éléments à ajouter : nom, lignes, et `dessin` si elles vont avec le tracé plutôt qu'en tête. */
@@ -126,6 +256,17 @@ export const BLOCS = [
   ['Axes', R`\draw[->] (-3,0) -- (3,0) node[below left] {$x$};
 \draw[->] (0,-3) -- (0,3) node[below right] {$y$};`, 'dessin'],
   ['Courbe', R`\draw[blue,very thick,domain=-2:2,samples=60] plot (\x,{(\x)^2/2});`, 'dessin'],
+  ['Triangle et son cercle', R`\tkzDefPoints{0/0/A,4/0/B,1/3/C}
+\tkzDefTriangleCenter[circum](A,B,C) \tkzGetPoint{O}
+\tkzDrawPolygon[thick](A,B,C) \tkzDrawCircle[blue](O,A)
+\tkzDrawPoints(A,B,C,O) \tkzLabelPoints[below](A,B,O) \tkzLabelPoints[above](C)`, 'dessin'],
+  ['Cube', R`\begin{scope}[3d view={30}{20}]
+\solide[arete=2,sommets={A,B,C,D,E,F,G,H},etiquettes,fill=blue!12]{cube}
+\end{scope}`, 'dessin'],
+  ['Droite graduée et intervalle', R`\droitegraduee[nom=$x$]{-4:4}
+\intervalle[blue]{[-2;3[}`, 'dessin'],
+  ['Arbre de probabilités', R`\arbre{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}`, 'dessin'],
+  ['Diagramme d’ensembles', R`\venn[region=inter,univers]{$A$}{$B$}`, 'dessin'],
 ];
 
 export const AIDE = [
@@ -156,11 +297,46 @@ export const AIDE = [
     [R`%! mission {Obtenez $d=2$.} : abs(\d-2)<0.05`, 'Objectif validé quand la condition devient vraie.']]],
   ['Animations', [
     [R`% etape {Voici $z$.} : a=0 | e=1`, 'À la première étape, ce qui précède « | » est l’état de départ ; la suite est jouée.'],
-    [R`… : u=1, v=1 ~cascade | k=2 ~rebond 0.8s`, 'Des temps joués l’un après l’autre. Allures : lisse, lineaire, lance, pose, rebond.'],
+    [R`… : u=1, v=1 ~cascade | k=2 ~rebond 0.8s`, 'Des temps joués l’un après l’autre. Allures : lisse, lineaire, lance, pose, rebond, elastique.'],
     [R`\draw[->,trace=\u] (0,0) -- (2,1);`, 'Le trait avance quand \\u va de 0 à 1. « trace=0.3:0.6 » : une portion.'],
     [R`\node[ecris=\u] at (2,1) {$z$};`, 'Le texte s’écrit. Aussi : pousse, monte.'],
     [R`\node[vient={(0,0):\u}] at (2,1) {$z$};`, 'Part du point donné et rejoint sa place.'],
-    [R`\node[pulse=\p] at (2,1) {$z$};`, 'Grossit un instant pour attirer l’œil ; « cerne » trace un cadre qui s’efface.']]],
+    [R`\node[pulse=\p] at (2,1) {$z$};`, 'Grossit un instant pour attirer l’œil. Aussi : cerne (un cadre), flash (des rayons), secoue, souligne.'],
+    [R`\draw[devient={(0,0) circle (1):\u}] (-1,-1) rectangle (1,1);`, 'Le tracé devient l’autre tracé. Sur un nœud : devient={$x^2$:\\u}.'],
+    [R`\fill[suit={(0,0) -- (3,1):\u}] (0,0) circle (3pt);`, 'L’objet parcourt le chemin.'],
+    [R`\begin{scope}[deforme={\x+\y,\y:\u}]`, 'Le plan se déforme, le point (x,y) va en (x+y,y).'],
+    [R`\begin{scope}[zoom={(1,1):1+\u}]`, 'Agrandit autour d’un point. Aussi : passe, un éclair le long d’un trait.']]],
+  ['Géométrie', [
+    [R`\tkzDefPoints{0/0/A,4/0/B,1/3/C}`, 'Place des points. Ces commandes sont celles de tkz-euclide.'],
+    [R`\tkzDefTriangleCenter[circum](A,B,C) \tkzGetPoint{O}`, 'Centre du triangle : circum, in, ortho, centroid, euler…'],
+    [R`\tkzDefPointBy[rotation=center O angle 60](A) \tkzGetPoint{B}`, 'Aussi : translation=from A to B, reflection=over A--B, symmetry=center O, homothety=center O ratio 2, projection=onto A--B, inversion=center O through A.'],
+    [R`\tkzDefLine[mediator](A,B) \tkzGetPoints{M}{N}`, 'Aussi : bisector (A,B,C), perpendicular=through C, parallel=through C, tangent from=P.'],
+    [R`\tkzInterLL(A,B)(C,D)`, 'Intersection de deux droites ; LC : droite et cercle ; CC : deux cercles.'],
+    [R`\tkzDrawPolygon(A,B,C) \tkzDrawCircle(O,A)`, 'Aussi : Segments, Lines, Points, Arc, Sector, SemiCircle.'],
+    [R`\tkzMarkRightAngle(A,B,C) \tkzMarkSegments[mark=||](A,B B,C)`, 'Codages : angle droit, longueurs et angles égaux.']]],
+  ['Espace', [
+    [R`\begin{scope}[3d view={30}{20}]`, 'Le regard : tour et hauteur, en degrés. Les arêtes cachées sont en pointillés.'],
+    [R`\solide[arete=2,fill=blue!12]{cube}`, 'Aussi : pave, prisme, pyramide, tronc, tetraedre, octaedre, dodecaedre, icosaedre, cylindre, cone, sphere, tore, plan, convexe.'],
+    [R`… sommets={A,B,C,D,E,F,G,H},etiquettes`, 'Nomme les sommets, puis les écrit.'],
+    [R`… coupe={A,C,F},style coupe=blue`, 'Section par un plan : trois points, ou {(a,b,c):d}. « garde=dessous » enlève un morceau.'],
+    [R`… patron=\u`, 'Le solide s’ouvre jusqu’à être à plat.'],
+    [R`\solide[z={(\x*\x-\y*\y)/3}]{surface}`, 'Surface ; « domaine x={-2:2} », « maille={18} ».'],
+    [R`\solide[profil={sqrt(\t)},domaine={0:3},axe=x,angle=\a]{revolution}`, 'Une courbe tourne autour d’un axe.']]],
+  ['Schémas', [
+    [R`\droitegraduee{-4:4} \intervalle[blue]{[-2;3[}`, 'Droite graduée et intervalle.'],
+    [R`\arbre{$A$:$0{,}3$ {$B$:…},$\bar A$:$0{,}7$}`, 'Arbre pondéré ; les nœuds s’appellent N-1, N-1-2…'],
+    [R`\chaine{$x$/$\times 3$/$\div 3$,$3x$}`, 'Étapes reliées par des flèches, et le retour.'],
+    [R`\venn[region=inter]{$A$}{$B$}`, 'Régions : A, B, inter, union, diff, sym, hors.'],
+    [R`\accolade{(0,0)}{(4,0)}{$n$ termes} \cote{(0,0)}{(4,0)}{$4$ cm}`, 'Accolade et cote.'],
+    [R`\cercletrigo[valeurs]{60}`, 'Cercle trigonométrique, angle en degrés.'],
+    [R`\champ{-\y,\x}{-2:2:.5}{-2:2:.5}`, 'Champ de vecteurs ; « pente » pour une équation différentielle.'],
+    [R`\pie{45/Maths,30/Physique,25/SVT} \moustache{2,4,5,7,10} \modeleaire{$a$,$b$}{$c$}`, 'Secteurs, boîte à moustaches, modèle d’aire.']]],
+  ['Repères et diagrammes', [
+    [R`\begin{semilogyaxis} \begin{polaraxis} \begin{groupplot}`, 'Échelle logarithmique, repère polaire, repères alignés.'],
+    [R`\addplot3[surf,domain=-2:2,samples=17] {x^2-y^2};`, 'Surface ; aussi mesh, contour gnuplot, quiver.'],
+    [R`\begin{tikzcd} A \arrow[r,"f"] & B \end{tikzcd}`, 'Diagramme de flèches.'],
+    [R`\graph {a -> {b,c} -> d};`, 'Graphe ; subgraph K_n[n=5] pour un graphe complet.'],
+    [R`\node[state] (a) {$A$}; \path (a) edge[loop above] (a);`, 'Automate, chaîne de Markov.']]],
   ['Simulations', [
     [R`%! etat x=0, v=3`, 'Valeurs de départ.'],
     [R`%! derive x=\v, v=-\x`, R`Équations différentielles ; \t est le temps.`],

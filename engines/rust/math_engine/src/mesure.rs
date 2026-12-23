@@ -114,7 +114,7 @@ pub fn largeur_texte(s: &str) -> f32 {
 /// Boîte d'une formule : `grand` compose en `\displaystyle`. `trou` donne la largeur d'un
 /// `\blank[…]{réponse}` à partir de son identifiant et de sa réponse.
 pub fn mesure(tex: &str, grand: bool, trou: &dyn Fn(&str, &str) -> Option<Boite>) -> Boite {
-    let (tex, _) = crate::normalize::expand(&proteger_trous(tex), 6);
+    let (tex, _) = crate::normalize::expand(&proteger_trous(&crate::latex::moderniser(tex)), 6);
     let mut l = Lecteur { s: &tex, i: 0, trou, police: Police::Math };
     l.liste(if grand { Style::D } else { Style::T }, Fin::Tout)
 }
@@ -207,6 +207,19 @@ impl<'a> Lecteur<'a> {
         &r[..n]
     }
     /// Groupe `{…}` brut, ou signe seul.
+    /// Longueur avec ou sans accolades : `{1em}`, `1mu`, `-.5em`.
+    fn dimension(&mut self) -> &'a str {
+        self.blancs();
+        let r = self.reste();
+        if r.starts_with('{') {
+            return self.brut();
+        }
+        let n = r.bytes().take_while(|c| c.is_ascii_digit() || b"+-. ".contains(c)).count();
+        let n = n + r.as_bytes()[n..].iter().take(2).take_while(|c| c.is_ascii_alphabetic()).count();
+        self.i += n;
+        &r[..n]
+    }
+
     fn brut(&mut self) -> &'a str {
         self.blancs();
         let r = self.reste();
@@ -308,7 +321,7 @@ impl<'a> Lecteur<'a> {
                     " " => { out.w += 0.25 * k; true }
                     "quad" => { out.w += k; true }
                     "qquad" => { out.w += 2.0 * k; true }
-                    "hspace" | "mspace" | "kern" => { let g = self.brut(); out.w += longueur(g) * k; true }
+                    "hspace" | "mspace" | "kern" | "mskip" | "mkern" | "hskip" => { let g = self.dimension(); out.w += longueur(g) * k; true }
                     "color" => { self.brut(); true }
                     "arraystretch" => true,
                     _ => false,
@@ -592,6 +605,15 @@ impl<'a> Lecteur<'a> {
                 let (a, b) = (self.brut(), self.brut());
                 (Ord, Boite { w: longueur(a), h: longueur(b), d: 0.0 }, false)
             }
+            "raisebox" => {
+                self.brut();
+                let g = self.brut();
+                (Ord, self.texte(g, st, Police::Droit), false)
+            }
+            "rlap" | "llap" | "clap" | "mathrlap" | "mathllap" | "mathclap" => {
+                let b = self.arg(st);
+                (Ord, Boite { w: 0.0, ..b }, false)
+            }
             "not" => (Rel, Boite::default(), false),
             "pmod" | "bmod" => {
                 let b = if nom == "pmod" { self.arg(st).w + if st == Style::D { 4.05 } else { 3.55 } } else { 2.4 };
@@ -738,7 +760,17 @@ pub fn morceaux(tex: &str, max: f32, large: &dyn Fn(&str) -> f32) -> Vec<String>
             coupes(&m, |n| matches!(n, "+" | "-" | "\\qquad" | "\\quad"))
         })
         .flat_map(|m| if large(&m) <= max { vec![m] } else { mots(&m) })
+        .map(sans_espace_coupe)
         .collect()
+}
+
+/// Un morceau rogné après `\ ` garderait un `\` seul, que KaTeX refuse : on l'enlève. `\\` reste.
+fn sans_espace_coupe(mut m: String) -> String {
+    m.truncate(m.trim_end().len());
+    if m.bytes().rev().take_while(|b| *b == b'\\').count() % 2 == 1 {
+        m.pop();
+    }
+    m
 }
 
 /// `\text{une phrase}` de premier niveau : un morceau tous les deux ou trois mots.
@@ -862,6 +894,7 @@ mod tests {
         assert_eq!(m("=\\blank[k]{a=b}"), ["=\\blank[k]{a=b}"]);
         assert_eq!(m("\\begin{array}{c}]0,1[&a=b\\end{array}").len(), 1);
         assert_eq!(morceaux("a=b+c-d", 1.0, &|_| 9.0), ["a", "=b", "+c", "-d"]);
+        assert_eq!(morceaux("u_n\\ \\Rightarrow P", 1.0, &|_| 9.0), ["u_n", "\\Rightarrow P"], "aucun antislash seul");
         assert_eq!(morceaux("\\text{la droite }D", 1.0, &|_| 9.0), ["\\text{la }\\text{droite }", "D"]);
     }
 

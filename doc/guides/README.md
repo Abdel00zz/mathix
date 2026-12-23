@@ -10,6 +10,7 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 | [GUIDE_EXERCICES.md](GUIDE_EXERCICES.md) | Exercices de chapitre (`exercises/*.json`) et sujets d'examen (`examen/*.json`) : fidélité à la source, questions et sous-questions, parties, indices, barème, figures | `node scripts/check-exercises.mjs` |
 | [GUIDE_QUIZ.md](GUIDE_QUIZ.md) | Quiz d'un chapitre (`quiz/*.json`) | `node scripts/check-quiz.mjs <quiz.json>` |
 | [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md) | Fiches de révision Express (`revisions/*.json`) : analyse de la source, résultats à trous, « Cela permet de », applications, lexique | trois relectures, aperçu sur téléphone |
+| [Atelier.md](Atelier.md) | Formules, figures TikZ et schémas : syntaxe, exemples à copier, style, dépannage | `npm test` (les exemples du guide y sont dessinés) |
 | [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | Blocs `intro` des fiches de révision (`revisions/*.json`) | relecture dans l'application |
 | [GUIDE_FICHE_LEXIQUE.md](GUIDE_FICHE_LEXIQUE.md) | Lexique interactif français–arabe des fiches | relecture dans l'application |
 
