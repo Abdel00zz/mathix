@@ -1,0 +1,12 @@
+% le thermomètre passe sous zéro
+%! vue -2:3.6 -0.7:5.2
+% etape {Il fait $4$ degrés.} : t=4 | a=1 1.2s
+% etape {Il fait de plus en plus froid.} : t=0 2s
+% etape {On passe \bleu{sous zéro} : $-1$, $-2$, $-3{.}$} : t=-3 2s
+% bilan {$\bleu{-3}$ : trois degrés sous zéro.} : p=1 1s
+\draw[thick,rounded corners=6pt,opacity=\a] (-.25,-.2) rectangle (.25,5);
+\fill[blue,opacity={.45*\a}] (-.13,-.05) rectangle (.13,{2.4+.55*\t});
+\foreach \i in {-4,...,4} { \draw[opacity=\a] (.25,{2.4+.55*\i}) -- (.42,{2.4+.55*\i}); \node[right,opacity=\a] at (.5,{2.4+.55*\i}) {$\i$}; }
+\draw[gray,dashed,opacity=\a] (-1.4,2.4) -- (-.3,2.4);
+\draw[blue,thick,->] (2.2,{2.4+.55*\t}) -- (1.45,{2.4+.55*\t});
+\node[blue,right,pulse=\p] at (2.25,{2.4+.55*\t}) {$\num[precision=0]{\t}$};

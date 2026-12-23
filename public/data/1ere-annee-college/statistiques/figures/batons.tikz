@@ -1,0 +1,16 @@
+% la hauteur du bâton est l'effectif
+%! vue -1:6.4 -1.1:4.4
+% etape {Un axe pour les effectifs.} : | g=1 1.2s
+% etape {La hauteur de chaque bâton est l’effectif.} : a=1, b=1, c=1 ~cascade 2.4s
+% bilan {Le plus haut bâton : le \bleu{football}.} : p=1 1s
+\begin{scope}[y=.42cm]
+\foreach \i in {2,4,6,8} { \draw[gray!30,opacity=\g] (0,\i) -- (6,\i); \node[left=3pt,gray,font=\small,opacity=\g] at (0,\i) {$\i$}; }
+\draw[->,gray,opacity=\g] (0,0) -- (0,10);
+\draw[gray,opacity=\g] (0,0) -- (6.1,0);
+\draw[blue,line width=9pt] (1.1,0) -- (1.1,{9*\a});
+\draw[gray,line width=9pt] (3,0) -- (3,{6*\b});
+\draw[gray,line width=9pt] (4.9,0) -- (4.9,{5*\c});
+\node[below=4pt,opacity=\g,pulse=\p] at (1.1,0) {football};
+\node[below=4pt,opacity=\g] at (3,0) {basket};
+\node[below=4pt,opacity=\g] at (4.9,0) {natation};
+\end{scope}

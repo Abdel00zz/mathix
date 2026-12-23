@@ -1,0 +1,430 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "La dérivation et ses applications",
+  "titleAr": "الاشتقاق وتطبيقاته",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Le compteur d’une voiture affiche une vitesse à un instant précis. Comment calculer une vitesse quand le temps ne passe pas ?",
+   "Newton a résolu ce problème en regardant des durées de plus en plus petites.",
+   "Sur une courbe, c’est la même idée : on zoome, et elle devient une droite."
+  ],
+  "portrait": {
+   "name": "Isaac Newton",
+   "dates": "1643–1727",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/GodfreyKneller-IsaacNewton-1689.jpg?width=480",
+   "alt": "Portrait d’Isaac Newton",
+   "quote": "« Si j’ai vu plus loin, c’est en me tenant sur les épaules de géants. »"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Nombre dérivé",
+   "title": "Quelle est la pente en un point ?",
+   "titleAr": "العدد المشتق",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "secante",
+       "recit": true,
+       "aspect": 0.9836,
+       "alt": "Sur la parabole y = x²/2, B glisse vers A et la sécante devient la tangente de pente 1",
+       "legend": "Comment passe-t-on de la sécante à la tangente ?"
+      },
+      {
+       "t": "eq",
+       "text": "$f'(a)=\\lim\\limits_{h\\to0}\\dfrac{f(a+h)-f(a)}{\\blank[c1]{h}}$",
+       "encadre": true
+      },
+      "$f$ est dérivable en $a$ si cette limite est un nombre \\blank[c2]{fini}."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "La tangente",
+     "body": [
+      {
+       "t": "eq",
+       "text": "$y=\\blank[c3]{f'(a)}(x-a)+\\blank[c4]{f(a)}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et si les deux côtés sont différents ?",
+     "body": [
+      "On a deux \\blank[c5]{demi-tangentes} et un point anguleux. Si la limite est infinie, la tangente est \\blank[c6]{verticale}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$f(x)=x^2$. \\mot{calculer}{Calculer} $f'(3)$ et donner la tangente au point d’abscisse $3$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire le taux",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{(3+h)^2-9}{h}",
+           "=",
+           "\\dfrac{6h+h^2}{h}=\\blank[a7]{6+h}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Passer à la limite",
+       "body": [
+        "$f'(3)=\\blank[a8]{6}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Écrire la tangente",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$y=6(x-3)+9=\\blank[a9]{6x-9}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Approximation",
+   "title": "Comment calculer $\\sqrt{1{,}02}$ de tête ?",
+   "titleAr": "التقريب التآلفي",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Près de $a$, la courbe et sa tangente se confondent :",
+      {
+       "t": "eq",
+       "text": "$f(a+h)\\approx f(a)+\\blank[c10]{h\\,f'(a)}$",
+       "encadre": true
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$(1+h)^2\\approx1+\\blank[c11]{2h}$"
+        },
+        {
+         "label": "",
+         "text": "$(1+h)^3\\approx1+\\blank[c12]{3h}$"
+        },
+        {
+         "label": "",
+         "text": "$\\dfrac{1}{1+h}\\approx1-\\blank[c13]{h}$"
+        },
+        {
+         "label": "",
+         "text": "$\\sqrt{1+h}\\approx1+\\blank[c14]{\\dfrac h2}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{donner}{Donner} une valeur approchée de $\\sqrt{1{,}02}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Choisir $h$",
+       "body": [
+        "$h=\\blank[a15]{0{,}02}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\sqrt{1{,}02}\\approx1+0{,}01=\\blank[a16]{1{,}01}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Calculer $f’$",
+   "title": "Comment calculer vite une dérivée ?",
+   "titleAr": "العمليات على الدوال المشتقة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "table",
+       "head": [
+        "$f(x)$",
+        "$f'(x)$"
+       ],
+       "rows": [
+        [
+         "$x^n$",
+         "$\\blank[c17]{nx^{n-1}}$"
+        ],
+        [
+         "$\\dfrac1x$",
+         "$\\blank[c18]{-\\dfrac{1}{x^2}}$"
+        ],
+        [
+         "$\\sqrt x$",
+         "$\\blank[c19]{\\dfrac{1}{2\\sqrt x}}$"
+        ],
+        [
+         "$\\sin x$",
+         "$\\blank[c20]{\\cos x}$"
+        ],
+        [
+         "$\\cos x$",
+         "$\\blank[c21]{-\\sin x}$"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Avec deux fonctions",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$(uv)'=u'v+\\blank[c22]{uv'}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\left(\\dfrac uv\\right)'=\\dfrac{u'v-uv'}{\\blank[c23]{v^2}}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$(u^n)'=n\\,\\blank[c24]{u'}\\,u^{n-1}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$(\\sqrt u)'=\\dfrac{u'}{\\blank[c25]{2\\sqrt u}}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\big(f(ax+b)\\big)'=\\blank[c26]{a}\\,f'(ax+b)$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Dériver $f(x)=\\dfrac{2x+1}{x-3}$ et $g(x)=(x^2+1)^3$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Un quotient",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "f’(x)",
+           "=",
+           "\\dfrac{2(x-3)-(2x+1)}{(x-3)^2}=\\dfrac{\\blank[a27]{-7}}{(x-3)^2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Une puissance",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "g’(x)",
+           "=",
+           "3\\times\\blank[a28]{2x}\\times(x^2+1)^2=\\blank[a29]{6x}(x^2+1)^2"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Variations",
+   "title": "Que dit le signe de $f’$ ?",
+   "titleAr": "رتابة دالة ومطاريفها",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "variations",
+       "recit": true,
+       "aspect": 1.2917,
+       "alt": "La tangente glisse sur la courbe de x³/3 − x : elle monte, est horizontale, descend, puis remonte",
+       "legend": "Dans quel sens penche la tangente ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$f'\\ge0$ sur $I$",
+         "text": "$f\\text{ est \\blank[c30]{croissante} sur }I$"
+        },
+        {
+         "label": "$f'\\le0$ sur $I$",
+         "text": "$f\\text{ est \\blank[c31]{décroissante} sur }I$"
+        },
+        {
+         "label": "$f'$ s’annule en $a$ et \\blank[c32]{change} de signe",
+         "text": "$f(a)\\text{ est un extremum}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Trouver le meilleur choix",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "boite",
+       "recit": true,
+       "aspect": 1.8197,
+       "alt": "Carton carré de côté 12 : on découpe des carrés de côté x aux coins, volume maximal 128 pour x = 2",
+       "legend": "Quelle boîte est la plus grande ?"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Dans un carton carré de côté $12$ cm, on enlève un carré de côté $x$ à chaque coin, puis on plie. Quelle valeur de $x$ donne le plus grand volume ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire le volume",
+       "body": [
+        "La base a pour côté $\\blank[a33]{12-2x}$ : $V(x)=x(12-2x)^2$, avec $0\\lt x\\lt6$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Dériver",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "V’(x)",
+           "=",
+           "(12-2x)^2-4x(12-2x)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "(12-2x)(\\blank[a34]{12-6x})"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "$V'$ est positive avant $2$, négative après.",
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=\\blank[a35]{2}$ cm, et $V(2)=\\blank[a36]{128}$ cm³"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Une équation à connaître",
+     "body": [
+      "Les solutions de $y''+\\omega^2y=0$, avec $\\omega\\neq0$, sont les fonctions :",
+      {
+       "t": "eq",
+       "text": "$y=A\\cos(\\omega x)+B\\blank[c37]{\\sin(\\omega x)}$",
+       "encadre": true
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je calcule un nombre dérivé et une tangente.",
+    "J’utilise une approximation affine.",
+    "Je dérive une fonction avec les formules.",
+    "J’étudie des variations et je résous un problème d’extremum."
+   ]
+  }
+ ]
+}

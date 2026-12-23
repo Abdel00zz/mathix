@@ -1,0 +1,367 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Étude des fonctions",
+  "titleAr": "دراسة الدوال",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Une formule cache une forme. Avec quelques calculs bien choisis, on peut la dessiner sans placer des dizaines de points.",
+   "Émilie du Châtelet a traduit Newton et montré la force de ces calculs pour décrire le mouvement.",
+   "On cherche ce qui compte vraiment : les bouts de la courbe, son sens, sa courbure, ses symétries."
+  ],
+  "portrait": {
+   "name": "Émilie du Châtelet",
+   "dates": "1706–1749",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Emilie_Chatelet_portrait_by_Latour.jpg?width=480",
+   "alt": "Portrait de Émilie du Châtelet"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Branches infinies",
+   "title": "Que fait la courbe au loin ?",
+   "titleAr": "الفروع اللانهائية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Droites verticales et horizontales",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$\\lim\\limits_{x\\to a}f=\\pm\\infty$",
+         "text": "$\\text{asymptote \\blank[c1]{verticale} }x=a$"
+        },
+        {
+         "label": "$\\lim\\limits_{x\\to\\infty}f=b$",
+         "text": "$\\text{asymptote \\blank[c2]{horizontale} }y=b$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et une droite penchée ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "oblique",
+       "recit": true,
+       "aspect": 1.4143,
+       "alt": "La courbe de x/2 + 1 + 1/x se colle à la droite y = x/2 + 1 quand x grandit",
+       "legend": "Que veut dire « asymptote oblique » ?"
+      },
+      {
+       "t": "eq",
+       "text": "$\\lim\\limits_{x\\to+\\infty}\\big[f(x)-(ax+b)\\big]=\\blank[c3]{0}$",
+       "encadre": true
+      },
+      {
+       "t": "reflexe",
+       "text": "Pour trouver $a$ et $b$ : $a=\\lim\\dfrac{f(x)}{x}$, puis $b=\\lim\\,[f(x)-ax]$."
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quand la limite de $f$ est infinie",
+     "body": [
+      "On regarde la limite de $\\dfrac{f(x)}{x}$ :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Elle est infinie",
+         "text": "$\\text{la courbe part dans la direction de }\\blank[c4]{(Oy)}$"
+        },
+        {
+         "label": "Elle est nulle",
+         "text": "$\\text{la courbe part dans la direction de }\\blank[c5]{(Ox)}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Trouver les asymptotes de $f(x)=\\dfrac{x^2+1}{x-1}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "En $1$",
+       "body": [
+        "Le haut tend vers $2$, le bas vers $0$ : asymptote verticale $x=\\blank[a6]{1}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Au loin",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "f(x)",
+           "=",
+           "x+1+\\dfrac{\\blank[a7]{2}}{x-1}"
+          ]
+         ]
+        },
+        "$\\dfrac{2}{x-1}$ tend vers $0$.",
+        {
+         "t": "resultat",
+         "parts": [
+          "Asymptote oblique : $y=\\blank[a8]{x+1}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Concavité",
+   "title": "Comment la courbe se courbe-t-elle ?",
+   "titleAr": "تقعر منحنى ونقط الانعطاف",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "concavite",
+       "recit": true,
+       "aspect": 1.0727,
+       "alt": "La tangente est au-dessus de la courbe de x³/4 à gauche de 0, au-dessous à droite",
+       "legend": "Où la courbe change-t-elle de courbure ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$f''\\ge0$",
+         "text": "$\\text{courbe \\blank[c9]{convexe}, au-dessus de ses tangentes}$"
+        },
+        {
+         "label": "$f''\\le0$",
+         "text": "$\\text{courbe \\blank[c10]{concave}, au-dessous de ses tangentes}$"
+        },
+        {
+         "label": "$f''$ change de signe",
+         "text": "$\\text{point d’\\blank[c11]{inflexion}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Étudier la concavité de la courbe de $f(x)=x^3-3x^2+2$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Dériver deux fois",
+       "body": [
+        "$f'(x)=3x^2-6x$ et $f''(x)=\\blank[a12]{6x-6}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Lire le signe",
+       "body": [
+        "$f''$ est négative avant $1$ et positive après : la courbe est concave, puis \\blank[a13]{convexe}.",
+        {
+         "t": "resultat",
+         "parts": [
+          "Point d’inflexion : $I(\\blank[a14]{1}\\,;\\blank[a15]{0})$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Symétries",
+   "title": "Peut-on n’étudier que la moitié ?",
+   "titleAr": "عناصر تماثل منحنى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "centre",
+       "recit": true,
+       "aspect": 1.1429,
+       "alt": "L’hyperbole y = 1 + 1/(x − 2) : le demi-tour autour du point (2, 1) échange les deux branches",
+       "legend": "Où est le centre de symétrie ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Axe $x=a$",
+         "text": "$f(2a-x)=\\blank[c16]{f(x)}$"
+        },
+        {
+         "label": "Centre $\\Omega(a\\,;b)$",
+         "text": "$f(2a-x)+f(x)=\\blank[c17]{2b}$"
+        },
+        {
+         "label": "Période $T$",
+         "text": "$\\text{on étudie sur un intervalle de longueur }\\blank[c18]{T}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $\\Omega(1\\,;2)$ est centre de symétrie de la courbe de $f(x)=\\dfrac{x^2+1}{x-1}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Calculer $f(2-x)$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "f(2-x)",
+           "=",
+           "(2-x)+1+\\dfrac{2}{(2-x)-1}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "3-x-\\dfrac{2}{\\blank[a19]{x-1}}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Ajouter $f(x)$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "f(2-x)+f(x)",
+           "=",
+           "(3-x)+(x+1)=\\blank[a20]{4}"
+          ]
+         ]
+        },
+        "C’est $2\\times2$ : $\\Omega$ est bien le centre."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Étude complète",
+   "title": "Dans quel ordre faire l’étude ?",
+   "titleAr": "تصميم دراسة دالة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "ol",
+       "items": [
+        "L’ensemble de définition, la parité ou la \\blank[c21]{période}.",
+        "Les \\blank[c22]{limites} aux bornes et les asymptotes.",
+        "La dérivée, son signe, le tableau de \\blank[c23]{variations}.",
+        "La concavité si elle est utile, puis la \\blank[c24]{courbe}."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Étudier $f(x)=\\dfrac{x^2+1}{x-1}$ sur $]1\\,;+\\infty[$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Limites",
+       "body": [
+        "$+\\infty$ à droite de $1$ et $\\blank[a25]{+\\infty}$ en $+\\infty$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Dérivée",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "f’(x)",
+           "=",
+           "\\dfrac{\\blank[a26]{x^2-2x-1}}{(x-1)^2}"
+          ]
+         ]
+        },
+        "Elle s’annule en $1+\\sqrt2$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Variations",
+       "body": [
+        "$f$ décroît sur $]1\\,;1+\\sqrt2]$, puis croît. Son minimum est :",
+        {
+         "t": "resultat",
+         "parts": [
+          "$f(1+\\sqrt2)=\\blank[a27]{2+2\\sqrt2}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je trouve les asymptotes d’une courbe.",
+    "J’étudie la concavité et je trouve un point d’inflexion.",
+    "Je prouve qu’une droite est un axe ou qu’un point est un centre.",
+    "Je mène une étude de fonction jusqu’à la courbe."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,330 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "La proportionnalité",
+  "titleAr": "التناسبية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "$3$ kg de tomates coûtent $18$ dirhams. Combien coûtent $5$ kg ? Pas $20$ ! On ne peut pas juste ajouter $2$.",
+   "Al-Khwarizmi expliquait déjà cette règle aux marchands : trois nombres connus, un quatrième à trouver.",
+   "Tout tient en une question : par combien multiplie-t-on ?"
+  ],
+  "portrait": {
+   "name": "Al-Khwarizmi",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_ibn_Musa_al-Khwarizmi.jpg",
+   "alt": "Portrait de Al-Khwarizmi",
+   "dates": "~780–850"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Reconnaître",
+   "title": "Quand deux grandeurs sont-elles proportionnelles ?",
+   "titleAr": "التناسبية ومعامل التناسب",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "double-droite",
+       "recit": true,
+       "aspect": 2.7273,
+       "alt": "Deux graduations côte à côte : les kilos et les dirhams ; chaque kilo ajoute 6 dirhams",
+       "legend": "Pourquoi ne faut-il pas ajouter ?"
+      },
+      "On passe de l’une à l’autre en \\blank[c1]{multipliant} toujours par le même nombre : le \\blank[c2]{coefficient} de proportionnalité."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Ce tableau est-il un tableau de proportionnalité ?",
+      {
+       "t": "table",
+       "head": [
+        "Durée (h)",
+        "$2$",
+        "$3$",
+        "$5$"
+       ],
+       "rows": [
+        [
+         "Prix (dirhams)",
+         "$50$",
+         "$75$",
+         "$120$"
+        ]
+       ],
+       "rowHead": true
+      }
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Diviser dans chaque colonne",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{50}{2}",
+           "=",
+           "25"
+          ],
+          [
+           "",
+           "\\dfrac{75}{3}",
+           "=",
+           "\\blank[a3]{25}"
+          ],
+          [
+           "",
+           "\\dfrac{120}{5}",
+           "=",
+           "\\blank[a4]{24}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "Les quotients ne sont pas tous égaux : \\blank[a5]{non}."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Quatrième nombre",
+   "title": "Comment trouver le nombre qui manque ?",
+   "titleAr": "الرابع المتناسب",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Dans un tableau de proportionnalité, les produits en croix sont égaux.",
+      {
+       "t": "eq",
+       "text": "$\\dfrac ab=\\dfrac cd\\quad\\text{donne}\\quad a\\times d=\\blank[c6]{b\\times c}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Une voiture consomme $6$ litres pour $100$ km. Combien consomme-t-elle pour $250$ km ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire l’égalité",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{6}{100}",
+           "=",
+           "\\dfrac{x}{250}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x",
+           "=",
+           "\\dfrac{6\\times250}{\\blank[a7]{100}}=\\blank[a8]{15}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "Elle consomme $15$ litres."
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On peut aussi passer par l’unité : $0{,}06$ L par km."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "S’en servir",
+   "title": "Pourcentage, échelle ou vitesse ?",
+   "titleAr": "النسبة المئوية والسلم والسرعة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "pourcentage",
+       "recit": true,
+       "aspect": 2.3056,
+       "alt": "Une bande de 100 % et une bande de 250 élèves : 30 % correspondent à 75",
+       "legend": "Que veut dire $30\\,\\%$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$p\\,\\%$ de $A$",
+         "text": "$\\dfrac{p}{\\blank[c9]{100}}\\times A$",
+         "encadre": true
+        },
+        {
+         "label": "Échelle",
+         "text": "$\\dfrac{\\text{distance sur le plan}}{\\text{distance \\blank[c10]{réelle}}}$",
+         "encadre": true
+        },
+        {
+         "label": "Vitesse moyenne",
+         "text": "$v=\\dfrac{\\blank[c11]{d}}{t}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Un pantalon à $240$ dirhams est soldé à $-25\\,\\%$. Quel est son nouveau prix ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La remise",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{25}{100}\\times240",
+           "=",
+           "\\blank[a12]{60}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le nouveau prix",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$240-60=\\blank[a13]{180}$ dirhams"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Sur une carte à l’échelle $\\dfrac{1}{200\\,000}$, deux villes sont à $6$ cm. Quelle est la distance réelle ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Multiplier",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "6\\times200\\,000",
+           "=",
+           "1\\,200\\,000\\text{ cm}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Convertir",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\blank[a14]{12}$ km"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Le graphique",
+   "title": "Que montre le graphique ?",
+   "titleAr": "التناسبية والتمثيل المبياني",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "graphique",
+       "recit": true,
+       "aspect": 1.3889,
+       "alt": "Les points d’un tableau de proportionnalité sont alignés avec l’origine",
+       "legend": "Que voit-on sur un graphique ?"
+      },
+      "Les points sont \\blank[c15]{alignés} avec l’origine du repère."
+     ]
+    }
+   ],
+   "bilan": [
+    "Je reconnais une situation de proportionnalité.",
+    "Je calcule une quatrième proportionnelle.",
+    "Je calcule un pourcentage, une distance réelle, une vitesse.",
+    "Je reconnais la proportionnalité sur un graphique."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+% les diagonales décident de la forme
+%! vue -2.7:2.7 -2.4:2.5
+% etape {Deux diagonales qui se coupent au milieu : un parallélogramme.} : u=2.4, v=1.5, t=60 | a=1 1.2s | q=1 1s
+% etape {De même longueur : c’est un \bleu{rectangle}.} : v=2.4 2.2s
+% etape {Perpendiculaires seulement : c’est un \bleu{losange}.} : v=1.4, t=90 2.4s
+% bilan {Égales et perpendiculaires : c’est un \bleu{carré}.} : v=2.4 2s | p=1 0.8s
+\draw[gray,opacity=\a] (-\u,0) -- (\u,0);
+\draw[gray,opacity=\a] ({180+\t}:\v) -- (\t:\v);
+\draw[blue,very thick,fill=blue!8,opacity=\q] (\u,0) -- (\t:\v) -- (-\u,0) -- ({180+\t}:\v) -- cycle;
+\fill[opacity=\a] (0,0) circle (2.2pt);

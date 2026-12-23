@@ -1,0 +1,12 @@
+% le tour de magie : un sac x et des jetons
+%! vue -0.5:6.2 -0.6:3
+% etape {Le nombre caché est dans un sac : $\bleu{x}{.}$ On ajoute $3{.}$} : | a=1 1s | b=1 0.9s
+% etape {On multiplie par $2{.}$} : d=1 1.2s
+% etape {On enlève $6{.}$} : r=1 1.2s
+% etape {On partage en $2{.}$} : h=1 1.2s
+% bilan {Il reste $\bleu{x}$ : le nombre de départ.} : p=1 1s
+\draw[blue,thick,rounded corners=5pt,fill=blue!12,opacity=\a] (0,1.6) rectangle (1.2,2.6);
+\node[blue,pulse=\p,opacity=\a] at (.6,2.1) {$x$};
+\draw[blue,thick,rounded corners=5pt,fill=blue!12,opacity={\d*(1-.85*\h)}] (0,0) rectangle (1.2,1);
+\node[blue,opacity={\d*(1-.85*\h)}] at (.6,.5) {$x$};
+\foreach \i in {0,1,2} { \fill[gray,opacity={\b*(1-.9*\r)}] ({2.3+.9*\i},2.1) circle (7pt); \fill[gray,opacity={\d*(1-.9*\r)}] ({2.3+.9*\i},.5) circle (7pt); }

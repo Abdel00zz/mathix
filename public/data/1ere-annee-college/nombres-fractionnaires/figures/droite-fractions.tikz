@@ -1,0 +1,11 @@
+% 7/4 sur la droite : on compte des quarts
+%! vue -0.5:8.7 -1.2:1.3
+% etape {On coupe chaque unité en $4{.}$} : | d=1 1.3s | t=1 0.8s
+% etape {On avance de $7$ quarts.} : x=7 2.6s
+% bilan {$\bleu{\dfrac74}$ est entre $1$ et $2{.}$} : p=1 1s
+\draw[->,thick,trace=\d] (-.2,0) -- (8.5,0);
+\foreach \i in {0,...,8} { \draw[opacity=\t] (\i,-.09) -- (\i,.09); }
+\foreach \i/\n in {0/0,4/1,8/2} { \draw[thick,opacity=\d] (\i,-.17) -- (\i,.17); \node[below=5pt,opacity=\d] at (\i,-.1) {$\n$}; }
+\draw[blue,very thick] (0,0) -- (\x,0);
+\fill[blue,opacity={min(1,\x)}] (\x,0) circle (3pt);
+\node[blue,opacity=\p,pulse=\p] at (7,.75) {$\frac74$};

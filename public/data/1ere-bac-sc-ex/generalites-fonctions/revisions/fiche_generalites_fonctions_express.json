@@ -1,0 +1,304 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Généralités sur les fonctions numériques",
+  "titleAr": "عموميات حول الدوال العددية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "La température d’une journée monte, descend, ne dépasse jamais une certaine valeur. Une fonction raconte tout cela.",
+   "Euler a donné aux fonctions l’écriture $f(x)$ que nous utilisons encore.",
+   "On va apprendre à lire une courbe, à la comparer à une autre, puis à enchaîner deux fonctions."
+  ],
+  "portrait": {
+   "name": "Leonhard Euler",
+   "dates": "1707–1783",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Leonhard_Euler.jpg?width=480",
+   "alt": "Portrait de Leonhard Euler"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Bornes et extremums",
+   "title": "Jusqu’où monte une fonction ?",
+   "titleAr": "الدالة المحدودة والقيم القصوى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "bornee",
+       "recit": true,
+       "aspect": 2.7436,
+       "alt": "La courbe de 2x/(1+x²) reste entre les droites y = −1 et y = 1",
+       "legend": "Que veut dire « bornée » ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Majorée par $M$",
+         "text": "$\\forall x\\in D,\\ f(x)\\ \\blank[c1]{\\le}\\ M$"
+        },
+        {
+         "label": "Minorée par $m$",
+         "text": "$\\forall x\\in D,\\ f(x)\\ \\blank[c2]{\\ge}\\ m$"
+        },
+        {
+         "label": "Bornée",
+         "text": "$\\text{majorée \\blank[c3]{et} minorée}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et un maximum ?",
+     "body": [
+      "$f(a)$ est le maximum de $f$ si $f(x)\\le f(a)$ pour tout $x$. Un maximum est un majorant \\blank[c4]{atteint}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $f(x)=\\dfrac{2x}{1+x^2}$ a pour maximum $1$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Étudier la différence",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "1-f(x)",
+           "=",
+           "\\dfrac{1+x^2-2x}{1+x^2}=\\dfrac{\\blank[a5]{(x-1)^2}}{1+x^2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "Cette différence est positive ou nulle, donc $f(x)\\le1$. De plus $f(\\blank[a6]{1})=1$ : la valeur $1$ est atteinte."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Comparer",
+   "title": "Comment comparer deux fonctions ?",
+   "titleAr": "مقارنة دالتين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "comparer",
+       "recit": true,
+       "aspect": 1.2619,
+       "alt": "√x est au-dessus de x sur ]0 ; 1[ et au-dessous après 1",
+       "legend": "Quelle courbe est au-dessus ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$f\\le g$ sur $I$",
+         "text": "$\\forall x\\in I,\\ f(x)\\blank[c7]{\\le}g(x)$"
+        },
+        {
+         "label": "Sur le graphique",
+         "text": "$\\mathcal C_f\\text{ est \\blank[c8]{au-dessous} de }\\mathcal C_g$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment faire ?",
+     "body": [
+      "On étudie le signe de $f(x)-g(x)$. Les solutions de $f(x)=g(x)$ sont les \\blank[c9]{abscisses} des points communs."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Variations",
+   "title": "Comment varient $f+\\lambda$ et $\\lambda f$ ?",
+   "titleAr": "رتابة دالة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "$f$ est croissante sur $I$ si :",
+      {
+       "t": "eq",
+       "text": "$\\forall a,b\\in I,\\quad a\\lt b\\Rightarrow f(a)\\blank[c10]{\\le}f(b)$",
+       "encadre": true
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$f+\\lambda$",
+         "text": "$\\text{\\blank[c11]{mêmes} variations que }f$"
+        },
+        {
+         "label": "$\\lambda f$, avec $\\lambda>0$",
+         "text": "$\\text{\\blank[c12]{mêmes} variations}$"
+        },
+        {
+         "label": "$\\lambda f$, avec $\\lambda\\lt0$",
+         "text": "$\\text{variations \\blank[c13]{contraires}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et la périodicité ?",
+     "body": [
+      "$f$ a pour période $T>0$ si $f(x+T)=\\blank[c14]{f(x)}$ : la courbe se répète."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Deux familles de courbes à connaître",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "translation",
+       "recit": true,
+       "aspect": 2.1579,
+       "alt": "La courbe de √x glisse de a vers la gauche",
+       "legend": "D’où vient la courbe de $\\sqrt{x+a}$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$x\\mapsto\\sqrt{x+a}$",
+         "text": "$\\text{croissante sur }[\\blank[c15]{-a}\\,;+\\infty[$"
+        },
+        {
+         "label": "$x\\mapsto ax^3$",
+         "text": "$\\text{croissante si }a>0,\\ \\text{\\blank[c16]{décroissante} si }a\\lt0$"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Composée",
+   "title": "Que veut dire $g\\circ f$ ?",
+   "titleAr": "مركب دالتين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "composee",
+       "recit": true,
+       "aspect": 2.9714,
+       "alt": "x = 3 entre dans f, donne 4, qui entre dans g et donne 2",
+       "legend": "Comment calculer $g(f(x))$ ?"
+      },
+      {
+       "t": "eq",
+       "text": "$(g\\circ f)(x)=\\blank[c17]{g(f(x))}$",
+       "encadre": true
+      },
+      "$x$ doit être dans $D_f$ et $f(x)$ dans $\\blank[c18]{D_g}$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quelles variations ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$f$ et $g$ de même sens",
+         "text": "$g\\circ f\\text{ est \\blank[c19]{croissante}}$",
+         "encadre": true
+        },
+        {
+         "label": "$f$ et $g$ de sens contraires",
+         "text": "$g\\circ f\\text{ est \\blank[c20]{décroissante}}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Soit $h(x)=\\sqrt{4-x}$. Écrire $h$ comme une composée, donner son ensemble de définition et ses variations."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Décomposer",
+       "body": [
+        "$f(x)=\\blank[a21]{4-x}$, puis $g(x)=\\sqrt x$ : $h=g\\circ f$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "L’ensemble de définition",
+       "body": [
+        "$4-x\\ge0$, donc $D_h=\\blank[a22]{]-\\infty\\,;4]}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Les variations",
+       "body": [
+        "$f$ est décroissante, $g$ est croissante : $h$ est \\blank[a23]{décroissante} sur $]-\\infty\\,;4]$."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je montre qu’une fonction est bornée et je trouve un extremum.",
+    "Je compare deux fonctions par le calcul et sur un graphique.",
+    "Je donne les variations sans tout recalculer.",
+    "Je calcule une composée et ses variations."
+   ]
+  }
+ ]
+}

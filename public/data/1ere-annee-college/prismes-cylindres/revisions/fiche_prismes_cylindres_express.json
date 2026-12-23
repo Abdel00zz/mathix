@@ -1,0 +1,242 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Prismes et cylindres droits",
+  "titleAr": "الموشور القائم والأسطوانة القائمة",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Une boîte de conserve, un toit de maison, un immeuble : ce sont des solides droits. Combien contiennent-ils ? Combien de papier pour les emballer ?",
+   "Cavalieri imaginait un solide comme une pile de feuilles très fines.",
+   "Une couche, puis combien de couches : c’est toute l’idée du volume."
+  ],
+  "portrait": {
+   "name": "Bonaventura Cavalieri",
+   "dates": "1598–1647",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bonaventura_Cavalieri.jpeg?width=480",
+   "alt": "Portrait de Bonaventura Cavalieri"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Les reconnaître",
+   "title": "Qu’est-ce qu’un solide droit ?",
+   "titleAr": "الموشور القائم والأسطوانة القائمة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Un prisme droit a deux bases \\blank[c1]{égales} et parallèles. Ses autres faces sont des \\blank[c2]{rectangles}.",
+        "Un cylindre droit a pour bases deux \\blank[c3]{disques} de même rayon.",
+        "La hauteur est la distance entre les deux bases."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Le pavé est-il un prisme ?",
+     "body": [
+      "Oui : ses bases sont des \\blank[c4]{rectangles}. Le cube aussi."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Aire",
+   "title": "Combien de papier pour l’emballer ?",
+   "titleAr": "المساحة الجانبية والمساحة الكلية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "patron-prisme",
+       "recit": true,
+       "aspect": 1.0923,
+       "alt": "Un prisme à base triangulaire déplié : trois rectangles et deux triangles",
+       "legend": "Comment déplier un prisme ?"
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "patron-cylindre",
+       "recit": true,
+       "aspect": 2.0227,
+       "alt": "L’étiquette d’un cylindre se déroule en rectangle : longueur 2πr, hauteur h",
+       "legend": "Quelle est la forme de l’étiquette ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Aire latérale",
+         "text": "$P\\times\\blank[c5]{h}$",
+         "encadre": true
+        },
+        {
+         "label": "Aire totale",
+         "text": "$P\\times h+\\blank[c6]{2}\\times B$",
+         "encadre": true
+        }
+       ]
+      },
+      "$P$ est le périmètre de la base et $B$ son aire."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Un prisme a pour base un triangle rectangle de côtés $3$, $4$ et $5$ cm, et pour hauteur $10$ cm. \\mot{calculer}{Calculer} son aire totale."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Le tour",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(3+4+5)\\times10",
+           "=",
+           "\\blank[a7]{120}\\text{ cm}^2"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Les deux bases",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "2\\times\\dfrac{3\\times4}{2}",
+           "=",
+           "\\blank[a8]{12}\\text{ cm}^2"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Ajouter",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$120+12=\\blank[a9]{132}$ cm²"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Volume",
+   "title": "Combien contient-il ?",
+   "titleAr": "الحجم",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "couches",
+       "recit": true,
+       "aspect": 1.1754,
+       "alt": "Une couche de 12 cubes ; quatre couches empilées ; 48 cubes",
+       "legend": "Pourquoi $V=B\\times h$ ?"
+      },
+      {
+       "t": "eq",
+       "text": "$V=\\blank[c10]{B}\\times h$",
+       "encadre": true
+      },
+      "Pour un cylindre, $B=\\blank[c11]{\\pi r^2}$. Et $1$ litre $=\\blank[c12]{1}$ dm³."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Un réservoir cylindrique a un rayon de $5$ dm et une hauteur de $12$ dm. Combien de litres contient-il ? On prend $\\pi\\approx3{,}14$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "L’aire de la base",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "B",
+           "=",
+           "3{,}14\\times5^2=\\blank[a13]{78{,}5}\\text{ dm}^2"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le volume",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "V",
+           "=",
+           "78{,}5\\times12=\\blank[a14]{942}\\text{ dm}^3"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "Il contient $942$ litres."
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On met toutes les longueurs dans la même unité avant de calculer."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je reconnais un prisme droit et un cylindre.",
+    "Je calcule l’aire latérale et l’aire totale.",
+    "Je calcule un volume et je le convertis en litres."
+   ]
+  }
+ ]
+}

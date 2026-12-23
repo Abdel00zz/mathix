@@ -1,0 +1,13 @@
+% la tangente glisse : sa pente donne le sens de variation
+%! vue -3:3.2 -2.3:2.5
+% etape {La courbe de $f(x)=\dfrac{x^3}{3}-x{.}$} : x=-2.1 | g=1 0.8s | c=1 1.8s
+% etape {La tangente monte : $f'>0{.}$ La fonction est croissante.} : s=1 0.5s | x=-1 2.2s
+% etape {La tangente descend : $f'<0{.}$ La fonction est décroissante.} : x=1 3s
+% etape {Elle remonte : $f'>0{.}$} : x=2.1 2s
+% bilan {$f'$ s’annule en changeant de signe : un \bleu{extremum}.} : e=1 0.8s | p=1 0.8s
+\repere[x=$x$,y=$y$,sans valeurs]{-2.8:2.9}{-2.1:2.3}
+\draw[very thick,trace=\c] plot[domain=-2.35:2.35,samples=80] (\x,{\x*\x*\x/3-\x});
+\draw[blue,thick,opacity=\s] ({\x-.9/sqrt(1+(\x*\x-1)^2)},{\x*\x*\x/3-\x-.9*(\x*\x-1)/sqrt(1+(\x*\x-1)^2)}) -- ({\x+.9/sqrt(1+(\x*\x-1)^2)},{\x*\x*\x/3-\x+.9*(\x*\x-1)/sqrt(1+(\x*\x-1)^2)});
+\fill[blue,opacity=\s] (\x,{\x*\x*\x/3-\x}) circle (2.6pt);
+\fill[blue,opacity=\e,pulse=\p] (-1,.667) circle (3pt);
+\fill[blue,opacity=\e,pulse=\p] (1,-.667) circle (3pt);

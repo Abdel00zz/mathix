@@ -1,0 +1,8 @@
+% √(x+a) : la courbe de √x glisse vers la gauche
+%! vue -3.6:4.6 -0.8:3
+% etape {La courbe de $\sqrt x$ part de $0{.}$} : a=0 | g=1 0.8s | c=1 1.6s
+% etape {Pour $\sqrt{x+2}$, elle part de $-2{.}$ Tout glisse à \bleu{gauche}.} : m=1 0.3s | a=2 2.6s
+% bilan {$\sqrt{x+a}$ commence en $x=\bleu{-a}{.}$} : p=1 1s
+\repere[x=$x$,y=$y$]{-3.5:4.4}{-0.7:2.9}
+\draw[gray,thick,trace=\c] plot[domain=0:2.05,samples=50] (\x*\x,\x);
+\begin{scope}[shift={(-\a,0)}] \draw[blue,very thick,opacity=\m] plot[domain=0:2.05,samples=50] (\x*\x,\x); \fill[blue,opacity=\m] (0,0) circle (2.6pt); \end{scope}

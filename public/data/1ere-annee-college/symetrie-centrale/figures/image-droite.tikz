@@ -1,0 +1,12 @@
+% l'image d'une droite est parallèle
+%! vue -3.4:3.4 -2.3:2.3
+% etape {La droite $(D)$ ne passe pas par $O{.}$} : t=0 | a=1 1.2s | o=1 0.5s
+% etape {Elle fait un demi-tour autour de $O{.}$} : g=1 0.3s | t=180 3.2s
+% bilan {Son image $\bleu{(D')}$ lui est \bleu{parallèle}.} : p=1 1s
+\draw[thick,trace=\a] (-3,.5) -- (3,1.7);
+\begin{scope}[rotate=\t] \draw[blue,very thick,opacity=\g] (-3,.5) -- (3,1.7); \draw[gray,dashed,opacity=\g] (0,0) -- (-.216,1.078); \end{scope}
+\draw[gray,dashed,opacity=\g] (0,0) -- (-.216,1.078);
+\fill[opacity=\o] (0,0) circle (2.4pt);
+\node[right=3pt,opacity=\o] at (0,0) {$O$};
+\node[above=2pt] at (2.6,1.65) {$(D)$};
+\node[blue,below=2pt,opacity=\p] at (-2.6,-1.65) {$(D')$};

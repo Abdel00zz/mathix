@@ -1,0 +1,14 @@
+% on déroule l'étiquette d'une boîte
+%! vue -1.5:7.4 -1:3.4
+% etape {Un cylindre, et son étiquette bleue.} : t=0 | a=1 1.2s
+% etape {On déroule l’étiquette.} : t=1 3s
+% etape {C’est un rectangle : une hauteur, et le \bleu{tour} du cercle.} : n=1 1s
+% bilan {Aire latérale $=\bleu{2\pi r}\times h$} : p=1 1s
+\draw[thick,fill=blue!16,opacity=\a] (-1,2.4) -- (-1,0) arc[start angle=180,end angle=360,x radius=1,y radius=.28] -- (1,2.4);
+\draw[thick,fill=white,opacity=\a] (0,2.4) ellipse (1 and .28);
+\draw[gray,dashed,opacity=\a] (1,0) arc[start angle=0,end angle=180,x radius=1,y radius=.28];
+\draw[blue,thick,fill=blue!16,opacity={min(1,8*\t)}] (1,0) rectangle ({1+6.1*\t},2.4);
+\node[blue,below=4pt,opacity=\n,pulse=\p] at (4.05,0) {$2\pi r$};
+\node[right=3pt,opacity=\n] at (1,1.2) {$h$};
+\draw[gray,opacity=\n] (0,2.4) -- (1,2.4);
+\node[above=4pt,opacity=\n] at (.5,2.6) {$r$};

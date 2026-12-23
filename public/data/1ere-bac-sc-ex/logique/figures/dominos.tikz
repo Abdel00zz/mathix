@@ -1,0 +1,9 @@
+% la récurrence : le premier tombe, chacun pousse le suivant
+%! vue -0.7:8.2 -0.9:2.3
+% etape {Des dominos numérotés $0$, $1$, $2$, $3$…} : t=0 | a=1 1s
+% etape {Le premier tombe : c’est l’\bleu{initialisation}.} : t=1 1.2s
+% etape {Chacun fait tomber le suivant : c’est l’\bleu{hérédité}.} : t=7 4s
+% bilan {Alors ils tombent \bleu{tous}.} : p=1 1s
+\draw[gray] (-.5,0) -- (8,0);
+\foreach \i in {0,...,6} { \begin{scope}[shift={({.95*\i+.18},0)},rotate={-(62-62*floor(\i/6)*0)*min(1,max(0,\t-\i))}] \draw[thick,fill=gray!15,opacity=\a] (-.18,0) rectangle (0,1.7); \end{scope} \node[below=3pt,opacity=\a] at ({.95*\i+.09},0) {$\i$}; }
+\begin{scope}[shift={(.18,0)},rotate={-62*min(1,max(0,\t))}] \draw[blue,very thick,fill=blue!15,opacity=\a] (-.18,0) rectangle (0,1.7); \end{scope}

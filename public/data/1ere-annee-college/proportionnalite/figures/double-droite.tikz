@@ -1,0 +1,16 @@
+% deux graduations qui avancent ensemble
+%! vue -2.1:6.9 -1.3:2
+% etape {Un kilo coûte $6$ dirhams.} : x=1 | d=1 1.2s | a=1 0.8s
+% etape {$3$ kilos : $18$ dirhams.} : x=3 1.8s
+% etape {$5$ kilos : on fait $5\times6{.}$} : x=5 1.8s
+% bilan {$5$ kg coûtent $\bleu{30}$ dirhams.} : p=1 1s
+\draw[->,thick,trace=\d] (0,1) -- (6.6,1);
+\draw[->,thick,trace=\d] (0,0) -- (6.6,0);
+\foreach \i in {0,...,6} { \draw[opacity=\d] (\i,.91) -- (\i,1.09) (\i,-.09) -- (\i,.09); \node[above=3pt,opacity=\d] at (\i,1.05) {$\i$}; }
+\foreach \i/\n in {0/0,1/6,2/12,3/18,4/24,5/30,6/36} { \node[below=3pt,opacity=\d] at (\i,-.05) {$\n$}; }
+\draw[blue,very thick] (0,1) -- (\x,1);
+\draw[blue,very thick] (0,0) -- (\x,0);
+\draw[blue,thick,opacity=\a] (\x,1) -- (\x,0);
+\fill[blue,opacity=\a] (\x,1) circle (3pt) (\x,0) circle (3pt);
+\node[left=4pt] at (0,1) {kg};
+\node[left=4pt] at (0,0) {dirhams};

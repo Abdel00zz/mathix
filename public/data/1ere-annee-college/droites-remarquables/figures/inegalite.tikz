@@ -1,0 +1,14 @@
+% les deux côtés doivent être assez longs pour se rejoindre
+%! vue -0.7:6.7 -0.9:3.1
+% etape {Un côté de $6{.}$ Les deux autres : $2$ et $3{.}$} : l=2, r=2, a=60, b=120 | g=1 1.2s
+% etape {On les rabat : ils ne se touchent \bleu{pas}. $2+3\lt6{.}$} : a=0, b=180 2.4s
+% etape {Avec $4$ et $3$ : $4+3>6{.}$ Ils se rejoignent.} : a=60, b=120 1.2s | l=4 1s | a=26.38, b=143.69 1.8s
+% bilan {La somme des deux petits côtés doit \bleu{dépasser} le grand.} : p=1 1s
+\draw[thick,trace=\g] (0,0) -- (6,0);
+\draw[blue,very thick,opacity=\g] (0,0) -- ++(\a:\l);
+\draw[blue,very thick,opacity=\g] (6,0) -- ++(\b:3);
+\draw[gray,dashed,opacity={.5*\g}] (\l,0) arc (0:70:\l);
+\draw[gray,dashed,opacity={.5*\g}] (3,0) arc (180:110:3);
+\fill[blue,opacity=\g] (\a:\l) circle (2.2pt);
+\fill[blue,opacity=\g] ($(6,0)+(\b:3)$) circle (2.2pt);
+\node[below=3pt] at (3,0) {$6$};

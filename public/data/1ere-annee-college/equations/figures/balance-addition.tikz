@@ -1,0 +1,18 @@
+% x+3 = 8 : on enlève 3 de chaque côté
+%! vue -3.9:3.9 -0.4:3.9
+% etape {$x+3$ pèse autant que $8{.}$} : r=0 | a=1 1.2s
+% etape {On enlève $3$ à gauche : la balance penche.} : u=1 1s | r=-6 0.9s
+% etape {On enlève $3$ à droite aussi : l’équilibre revient.} : v=1 1s | r=0 0.9s
+% bilan {$\bleu{x=5}$} : p=1 1s
+\draw[thick] (0,0) -- (0,1.5) (-.8,0) -- (.8,0);
+\begin{scope}[shift={(0,1.5)},rotate=\r]
+\draw[very thick] (-3.6,0) -- (3.6,0);
+\draw[blue,thick,rounded corners=4pt,fill=blue!12,opacity=\a] (-3.4,.05) rectangle (-2.3,1.05);
+\node[blue,opacity=\a,pulse=\p] at (-2.85,.55) {$x$};
+\foreach \i in {0,1,2} { \fill[gray,opacity={\a*(1-\u)}] ({-1.95+.55*\i},.27) circle (6pt); }
+\foreach \i in {0,...,4} { \fill[gray,opacity=\a] ({1+.55*\i},.27) circle (6pt); }
+\foreach \i in {0,1,2} { \fill[gray,opacity={\a*(1-\v)}] ({1.55+.55*\i},.75) circle (6pt); }
+\end{scope}
+\fill (0,1.5) circle (2.4pt);
+\node[opacity={\a*(1-\v)}] at (0,3.4) {$x+3=8$};
+\node[blue,opacity=\v] at (0,3.4) {$x=5$};

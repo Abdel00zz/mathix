@@ -1,0 +1,12 @@
+% ordre : plus à droite = plus grand
+%! vue -6.4:4.4 -1.2:1.4
+% etape {$2$ est plus petit que $3$ : il est plus à gauche.} : | d=1 1.2s | a=1 0.9s
+% etape {Et $-5$ et $-2$ ? On regarde aussi leur place.} : b=1 0.9s | c=1 0.9s
+% bilan {$-5$ est à gauche : $\bleu{-5\lt-2}{.}$} : p=1 1.2s
+\draw[->,thick,trace=\d] (-6.2,0) -- (4.2,0);
+\foreach \i in {-6,...,3} { \draw[opacity=\d] (\i,-.1) -- (\i,.1); \node[below=5pt,opacity=\d,font=\small] at (\i,0) {$\i$}; }
+\fill[gray,opacity=\a] (2,0) circle (3pt) (3,0) circle (3pt);
+\fill[blue,opacity=\b] (-5,0) circle (3pt);
+\fill[blue,opacity=\c] (-2,0) circle (3pt);
+\draw[->,blue,thick,trace=\p] (-4.8,.35) .. controls (-4.2,.85) and (-2.8,.85) .. (-2.2,.35);
+\node[blue,above,opacity=\p] at (-3.5,.72) {plus grand};

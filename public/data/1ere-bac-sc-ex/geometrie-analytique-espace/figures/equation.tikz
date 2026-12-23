@@ -1,0 +1,17 @@
+% l'équation est un test : dans le plan, la somme reste 3
+%! vue -3.3:3.9 -2.2:4
+% etape {Le plan coupe chaque axe en $3{.}$} : s=.2, h=0 | g=1 1.1s | a=1 1.4s
+% etape {$M$ se promène dans le plan : la somme ne bouge pas.} : m=1 0.5s | s=.8 2.4s | s=.45 1.6s
+% etape {$M$ sort du plan : la somme \bleu{change}.} : h=1.2 2s
+% bilan {L’équation est un \bleu{test} : $M$ est dans le plan, ou non.} : h=0 1.6s | p=1 0.8s
+\begin{scope}[3d view={125}{24},scale=.85]
+\draw[->,gray,opacity=\g] (0,0,0) -- (4,0,0) node[below left=1pt] {$x$};
+\draw[->,gray,opacity=\g] (0,0,0) -- (0,4,0) node[right=2pt] {$y$};
+\draw[->,gray,opacity=\g] (0,0,0) -- (0,0,4) node[above=2pt] {$z$};
+\draw[blue,thick,fill=blue!16,opacity={.85*\a}] (3,0,0) -- (0,3,0) -- (0,0,3) -- cycle;
+\node[above left=1pt,opacity=\a] at (3,0,0) {$3$}; \node[above right=1pt,opacity=\a] at (0,3,0) {$3$}; \node[left=3pt,opacity=\a] at (0,0,3) {$3$};
+\draw[gray,dashed,opacity=\m] ({2.2*(1-\s)},{2.2*\s},.8) -- ({2.2*(1-\s)},{2.2*\s},{.8+\h});
+\fill[opacity=\m] ({2.2*(1-\s)},{2.2*\s},{.8+\h}) circle (3.2pt);
+\node[right=4pt,opacity=\m] at ({2.2*(1-\s)},{2.2*\s},{.8+\h}) {$M$};
+\end{scope}
+\node[blue,opacity=\m,pulse=\p] at (.3,-1.85) {$x+y+z=\num[precision=1]{3+\h}$};

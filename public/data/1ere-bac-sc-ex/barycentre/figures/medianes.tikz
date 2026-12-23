@@ -1,0 +1,16 @@
+% trois regroupements, un même point
+%! vue -0.9:7.2 -1:5
+% etape {$(A,1)$, $(B,1)$, $(C,1){.}$ On regroupe $B$ et $C$ : $G$ est sur $(AA'){.}$} : | t=1 1.2s | a=1 1.2s
+% etape {On regroupe $A$ et $C$ : $G$ est sur $(BB'){.}$} : b=1 1.2s
+% etape {On regroupe $A$ et $B$ : $G$ est sur $(CC'){.}$} : c=1 1.2s
+% bilan {Un seul point $G$ : les médianes sont \bleu{concourantes}.} : g=1 0.7s | p=1 0.9s
+\coordinate (A) at (0,0); \coordinate (B) at (6,0); \coordinate (C) at (2.4,4.2);
+\coordinate (AA) at (4.2,2.1); \coordinate (BB) at (1.2,2.1); \coordinate (CC) at (3,0); \coordinate (G) at (2.8,1.4);
+\draw[thick,trace=\t] (A) -- (B) -- (C) -- cycle;
+\draw[blue,thick,trace=\a] (A) -- (AA);
+\draw[blue,thick,trace=\b] (B) -- (BB);
+\draw[blue,thick,trace=\c] (C) -- (CC);
+\fill[blue,opacity=\g,pulse=\p] (G) circle (3.4pt);
+\node[below left=1pt] at (A) {$A$}; \node[below right=1pt] at (B) {$B$}; \node[above=2pt] at (C) {$C$};
+\node[right=3pt,opacity=\a] at (AA) {$A'$}; \node[left=3pt,opacity=\b] at (BB) {$B'$}; \node[below=3pt,opacity=\c] at (CC) {$C'$};
+\node[blue,opacity=\g] at (3.35,1.02) {$G$};

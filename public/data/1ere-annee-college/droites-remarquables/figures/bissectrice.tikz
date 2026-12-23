@@ -1,0 +1,15 @@
+% M sur la bissectrice : même distance aux deux côtés
+%! vue -0.5:6 -0.6:3.9
+% etape {La bissectrice coupe l’angle en deux angles égaux.} : m=2 | a=1 1.2s | b=1 1.2s
+% etape {$M$ avance : ses distances aux deux côtés restent égales.} : d=1 0.8s | m=4.6 2.6s
+% bilan {$\bleu{MH=MK}$} : p=1 1s
+\fill[blue,opacity={.16*\b}] (0,0) -- (0:.9) arc (0:30:.9) -- cycle;
+\fill[gray,opacity={.25*\b}] (0,0) -- (30:.9) arc (30:60:.9) -- cycle;
+\draw[thick,trace=\a] (5.8,0) -- (0,0) -- (60:4.2);
+\draw[gray,trace=\b] (0,0) -- (30:5.6);
+\draw[blue,very thick,opacity=\d] (30:\m) -- ({\m*cos(30)},0);
+\draw[blue,very thick,opacity=\d] (30:\m) -- (60:{\m*cos(30)});
+\fill[blue,opacity=\d] (30:\m) circle (2.6pt);
+\node[blue,above right=1pt,opacity=\d] at (30:\m) {$M$};
+\node[below=2pt,opacity=\d] at ({\m*cos(30)},0) {$H$};
+\node[above left=1pt,opacity=\d] at (60:{\m*cos(30)}) {$K$};

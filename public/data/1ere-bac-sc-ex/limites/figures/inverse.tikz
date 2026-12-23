@@ -1,0 +1,13 @@
+% 1/x : près de 0, puis très loin
+%! vue -4.6:4.8 -3.7:3.8
+% etape {La courbe de $f(x)=\dfrac1x{.}$} : x=2 | g=1 0.8s | c=1 1.6s
+% etape {$x$ va vers $0$ par la droite : $f(x)$ monte vers $\bleu{+\infty}{.}$} : s=1 0.4s | x=.3 2.6s
+% etape {$x$ grandit : $f(x)$ se rapproche de $\bleu{0}{.}$} : x=4.4 3s
+% bilan {À gauche de $0$, $f(x)$ va vers $-\infty{.}$} : n=1 1.2s | p=1 0.8s
+\repere[x=$x$,y=$y$,sans valeurs]{-4.4:4.6}{-3.5:3.6}
+\draw[thick,trace=\c] plot[domain=.29:4.5,samples=80] (\x,{1/\x});
+\draw[thick,trace=\c] plot[domain=-4.4:-.29,samples=80] (\x,{1/\x});
+\draw[blue,very thick,opacity=\n] plot[domain=-1:-.29,samples=40] (\x,{1/\x});
+\draw[blue,dashed,opacity=\s] (\x,0) -- (\x,{1/\x}) -- (0,{1/\x});
+\fill[blue,opacity=\s] (\x,{1/\x}) circle (2.8pt);
+\fill[opacity=\s] (\x,0) circle (2pt);

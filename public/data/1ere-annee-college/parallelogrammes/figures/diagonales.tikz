@@ -1,0 +1,16 @@
+% un triangle et son demi-tour
+%! vue -0.8:6.3 -0.9:3.1
+% etape {Un triangle $ABC$, et $O$ le milieu de $[AC]{.}$} : t=0 | a=1 1.3s | o=1 0.5s
+% etape {On le fait tourner d’un demi-tour autour de $O{.}$} : g=1 0.3s | t=180 3s
+% etape {$ABCD$ est un parallélogramme, de centre $O{.}$} : d=1 1.1s
+% bilan {$O$ est le \bleu{milieu} de $[AC]$ et de $[BD]{.}$} : p=1 1s
+\coordinate (A) at (1.4,2.4); \coordinate (B) at (0,0); \coordinate (C) at (4,0); \coordinate (D) at (5.4,2.4); \coordinate (O) at (2.7,1.2);
+\begin{scope}[shift={(O)}] \begin{scope}[rotate=\t] \draw[blue,thick,fill=blue!10,opacity=\g] (-1.3,1.2) -- (-2.7,-1.2) -- (1.3,-1.2) -- cycle; \end{scope} \end{scope}
+\draw[thick,fill=gray!12,trace=\a] (A) -- (B) -- (C) -- cycle;
+\draw[blue,dashed,trace=\d] (B) -- (D);
+\fill[opacity=\o] (O) circle (2.4pt);
+\node[below=3pt,opacity=\o,pulse=\p] at (O) {$O$};
+\node[above=2pt] at (A) {$A$};
+\node[left=2pt] at (B) {$B$};
+\node[right=2pt] at (C) {$C$};
+\node[blue,right=2pt,opacity=\d] at (D) {$D$};

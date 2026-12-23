@@ -1,0 +1,11 @@
+% deux escaliers forment un rectangle
+%! vue -1.4:6.3 -0.9:4.9
+% etape {$1+2+3+4+5$ : un escalier.} : t=0 | a=1 1.3s
+% etape {On prend une copie et on la retourne.} : c=1 0.3s | t=1 3s
+% etape {Un rectangle de $5$ sur $6{.}$} : r=1 1.2s
+% bilan {$1+2+\cdots+5=\dfrac{\bleu{5\times6}}{2}=15$} : p=1 1s
+\foreach \i in {1,...,5} { \foreach \j in {1,...,\i} { \draw[blue,fill=blue!18,opacity=\a] ({.85*(\i-1)},{.85*(\j-1)}) rectangle ({.85*\i},{.85*\j}); } }
+\begin{scope}[shift={({2.125*(1-\t)*1.6},{2.5*(1-\t)})}] \foreach \i in {1,...,5} { \foreach \j in {1,...,\i} { \draw[gray,fill=gray!18,opacity=\c] ({.85*(5-\i)-.85},{.85*(5-\j)}) rectangle ({.85*(5-\i)},{.85*(6-\j)}); } } \end{scope}
+\draw[thick,trace=\r] (-.85,0) rectangle (4.25,4.25);
+\node[right=4pt,opacity=\r,pulse=\p] at (4.25,2.1) {$5$};
+\node[below=4pt,opacity=\r,pulse=\p] at (1.7,0) {$6$};

@@ -1,0 +1,14 @@
+% soustraire : mesurer l'écart de −2 à 4
+%! vue -3.4:5.4 -1.2:1.9
+% etape {$4-(-2)$ : combien faut-il pour aller de $-2$ à $4$ ?} : x=-2 | d=1 1s
+% etape {De $-2$ à $0$ : $2$ pas.} : x=0 1.5s | a=1 0.5s
+% etape {De $0$ à $4$ : $4$ pas.} : x=4 2s | b=1 0.5s
+% bilan {$4-(-2)=4+2=\bleu{6}$} : p=1 1s
+\draw[->,thick,trace=\d] (-3.2,0) -- (5.2,0);
+\foreach \i in {-3,...,4} { \draw[opacity=\d] (\i,-.1) -- (\i,.1); \node[below=5pt,opacity=\d] at (\i,0) {$\i$}; }
+\draw[blue,very thick] (-2,.6) -- (\x,.6);
+\draw[gray,dashed,opacity=\d] (-2,0) -- (-2,.6);
+\fill[blue] (\x,0) circle (3.2pt);
+\fill[opacity=\d] (-2,0) circle (2.6pt);
+\node[blue,above=2pt,opacity=\a,pulse=\p] at (-1,.65) {$2$};
+\node[blue,above=2pt,opacity=\b,pulse=\p] at (2,.65) {$4$};

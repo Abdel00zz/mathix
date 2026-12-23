@@ -1,0 +1,19 @@
+% le volume change avec la découpe
+%! vue -0.5:10.6 -1.2:4.9
+% etape {On découpe un carré de côté $x$ dans chaque coin d’un carton de $12{.}$} : x=.7 | a=1 1.2s | b=1 0.9s
+% etape {Trop petit : la boîte est plate. Trop grand : elle est étroite.} : g=1 1.2s | x=4.6 3.6s
+% etape {Entre les deux, il y a un maximum.} : x=2 2.4s
+% bilan {$V'(x)=0$ pour $\bleu{x=2}{.}$} : p=1 1s
+\draw[thick,opacity=\a,fill=gray!10] (0,0) rectangle (4.2,4.2);
+\fill[white,opacity=\b] (0,0) rectangle ({.35*\x},{.35*\x});
+\fill[white,opacity=\b] ({4.2-.35*\x},0) rectangle (4.2,{.35*\x});
+\fill[white,opacity=\b] (0,{4.2-.35*\x}) rectangle ({.35*\x},4.2);
+\fill[white,opacity=\b] ({4.2-.35*\x},{4.2-.35*\x}) rectangle (4.2,4.2);
+\draw[gray,dashed,opacity=\b] (0,0) rectangle (4.2,4.2);
+\draw[blue,thick,fill=blue!14,opacity=\b] ({.35*\x},{.35*\x}) rectangle ({4.2-.35*\x},{4.2-.35*\x});
+\node[blue,below=3pt,opacity=\b] at ({.175*\x},0) {$x$};
+\draw[->,gray,opacity=\g] (5.4,0) -- (10.2,0) node[below=3pt] {$x$};
+\draw[->,gray,opacity=\g] (5.6,-.2) -- (5.6,4.5) node[right=3pt] {$V$};
+\draw[thick,trace=\g] plot[domain=0:6,samples=60] ({5.6+.7*\x},{.029*\x*(12-2*\x)*(12-2*\x)});
+\fill[blue,opacity=\g,pulse=\p] ({5.6+.7*\x},{.029*\x*(12-2*\x)*(12-2*\x)}) circle (3pt);
+\draw[blue,dashed,opacity=\g] ({5.6+.7*\x},0) -- ({5.6+.7*\x},{.029*\x*(12-2*\x)*(12-2*\x)});

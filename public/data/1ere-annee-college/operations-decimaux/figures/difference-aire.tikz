@@ -1,0 +1,15 @@
+% 6×9 = 6×10 − 6
+%! vue -0.9:6.2 -0.9:3.1
+% etape {Un rectangle de $6$ sur $10{.}$} : | g=1 1.3s | a=1 0.6s
+% etape {On enlève une bande de largeur $1{.}$} : e=1 1.4s
+% etape {Il reste $6$ sur $9{.}$} : r=1 1s
+% bilan {$6\times9=6\times10-6\times1=\bleu{54}$} : p=1 1s
+\fill[blue,opacity={.14*\r}] (0,0) rectangle (4.95,2.4);
+\draw[thick,trace=\g] (0,0) rectangle (5.5,2.4);
+\begin{scope}[shift={({.35*\e},0)}] \draw[thick,fill=gray!20,opacity=\e] (4.95,0) rectangle (5.5,2.4); \end{scope}
+\draw[blue,thick,trace=\e] (4.95,0) -- (4.95,2.4);
+\node[left=4pt,opacity=\a] at (0,1.2) {$6$};
+\node[above=4pt,opacity={\a*(1-\r)}] at (2.75,2.4) {$10$};
+\node[blue,above=4pt,opacity=\r] at (2.47,2.4) {$9$};
+\node[above=4pt,opacity=\r] at (5.57,2.4) {$1$};
+\node[blue,ecris=\r,pulse=\p] at (2.47,1.2) {$6\times9$};

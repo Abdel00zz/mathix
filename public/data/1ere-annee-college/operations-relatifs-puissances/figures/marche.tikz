@@ -1,0 +1,12 @@
+% ajouter un négatif : reculer
+%! vue -4.4:5.4 -1.2:1.9
+% etape {On calcule $3+(-5){.}$ On part de $3{.}$} : x=3 | d=1 1s
+% etape {$-5$ : on recule de $5{.}$} : x=-2 3s
+% bilan {$3+(-5)=\bleu{-2}$} : p=1 1s
+\draw[->,thick,trace=\d] (-4.2,0) -- (5.2,0);
+\foreach \i in {-4,...,4} { \draw[opacity=\d] (\i,-.1) -- (\i,.1); \node[below=5pt,opacity=\d] at (\i,0) {$\i$}; }
+\draw[gray,dashed,opacity=\d] (3,0) -- (3,.7);
+\draw[blue,very thick,->] (3,.7) -- ({\x-.001},.7);
+\fill[gray,opacity=\d] (3,0) circle (2.6pt);
+\fill[blue] (\x,0) circle (3.4pt);
+\node[blue,above=3pt,opacity=\p] at (.5,.72) {$-5$};

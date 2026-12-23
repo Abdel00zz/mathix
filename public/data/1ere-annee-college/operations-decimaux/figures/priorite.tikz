@@ -1,0 +1,10 @@
+% 3 + 4×5 : quatre paquets de cinq, et trois points seuls
+%! vue -0.5:6.8 -1:2.9
+% etape {$4\times5$ : quatre paquets de $5{.}$} : a=1, b=1, c=1, d=1 ~cascade 2.2s
+% etape {On ajoute les $3$ autres.} : s=1 1s
+% bilan {$3+4\times5=3+20=\bleu{23}$} : n=1 1s
+\foreach \j/\o in {0/\a,1/\b,2/\c,3/\d} { \draw[blue,rounded corners=2pt,fill=blue!8,opacity=\o] (1.5,{.1+.65*\j}) rectangle (5.1,{.62+.65*\j}); \foreach \i in {0,...,4} { \fill[blue,opacity=\o] ({1.95+.68*\i},{.36+.65*\j}) circle (3pt); } }
+\foreach \j in {0,1,2} { \fill[opacity=\s] (.4,{.7+.65*\j}) circle (3pt); }
+\node[opacity=\s] at (.4,-.45) {$3$};
+\node[opacity=\s] at (1,-.45) {$+$};
+\node[blue,opacity=\d,pulse=\n] at (3.3,-.45) {$4\times5$};

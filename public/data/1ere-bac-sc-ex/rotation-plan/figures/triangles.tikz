@@ -1,0 +1,12 @@
+% une rotation de 60° envoie [DC] sur [BE]
+%! vue -3.4:4.6 -3:3.1
+% etape {$ABD$ et $ACE$ sont équilatéraux.} : t=0 | a=1 1.2s | b=1 1.2s
+% etape {Voici $[DC]{.}$ On tourne de $60°$ autour de $A{.}$} : s=1 0.9s | t=60 3.4s
+% bilan {$D$ arrive en $B$, $C$ arrive en $E$ : $\bleu{DC=BE}{.}$} : e=1 0.6s | p=1 0.8s
+\draw[thick,fill=gray!12,opacity=\a] (0,0) -- (180:2.6) -- (120:2.6) -- cycle;
+\draw[thick,fill=gray!12,opacity=\a] (0,0) -- (25:3.6) -- (-35:3.6) -- cycle;
+\draw[thick,opacity=\b] (120:2.6) -- (25:3.6);
+\draw[gray,thick,opacity=\s] (180:2.6) -- (25:3.6);
+\begin{scope}[rotate={-\t}] \draw[blue,very thick,opacity=\s] (180:2.6) -- (25:3.6); \end{scope}
+\node[below left=2pt,opacity=\a] at (0,0) {$A$}; \node[below=3pt,opacity=\a] at (180:2.6) {$D$};
+\node[above=2pt,opacity=\a] at (120:2.6) {$B$}; \node[right=2pt,opacity=\a] at (25:3.6) {$C$}; \node[below=3pt,opacity=\a] at (-35:3.6) {$E$};

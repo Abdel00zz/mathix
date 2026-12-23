@@ -1,0 +1,8 @@
+% 3x = 12 : on partage en trois
+%! vue -0.4:6.8 -0.7:3.7
+% etape {Trois sacs pèsent $12{.}$} : s=0 | a=1 1.2s
+% etape {On partage les deux côtés en $3{.}$} : s=1 2s
+% etape {Un sac pour $4$ jetons.} : q=1 1s
+% bilan {$3x=12$, donc $\bleu{x=\dfrac{12}{3}=4}{.}$} : p=1 1s
+\foreach \j in {0,1,2} { \draw[gray,dashed,opacity=\s] (-.2,{1.1*\j-.12}) rectangle (6.3,{1.1*\j+.88}); \draw[blue,thick,rounded corners=4pt,fill=blue!12,opacity={\a*(1-.6*\q*min(1,2-\j))}] (.2,{1.1*\j}) rectangle (1.2,{1.1*\j+.76}); \node[blue,opacity={\a*(1-.6*\q*min(1,2-\j))}] at (.7,{1.1*\j+.38}) {$x$}; \node[opacity=\a] at (2,{1.1*\j+.38}) {$=$}; }
+\foreach \j in {0,1,2} { \foreach \i in {0,...,3} { \fill[gray,opacity={\a*(1-.6*\q*min(1,2-\j))}] ({3+.75*\i},{1.1*\j+.38}) circle (6.5pt); } }

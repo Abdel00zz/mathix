@@ -1,0 +1,418 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Calcul trigonométrique",
+  "titleAr": "الحساب المثلثي",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "On connaît $\\cos30°$ et $\\cos45°$. Peut-on trouver $\\cos75°$ sans calculatrice ? Oui, mais ce n’est pas $\\cos30°+\\cos45°$ !",
+   "Al-Battani a remplacé les cordes des Grecs par le sinus et a dressé des tables pour les étoiles.",
+   "Une seule formule donne toutes les autres. On la voit sur le cercle."
+  ],
+  "portrait": {
+   "name": "Al-Battani",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bet%27s_al-Battani.jpg",
+   "alt": "Portrait de Al-Battani",
+   "dates": "~858–929"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Addition",
+   "title": "Comment calculer $\\cos(a-b)$ ?",
+   "titleAr": "صيغ التحويل: الجمع",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "cos-difference",
+       "recit": true,
+       "aspect": 1.25,
+       "alt": "Deux vecteurs unitaires d’angles a et b : on les fait tourner de −b, l’angle entre eux reste a − b",
+       "legend": "D’où vient $\\cos(a-b)$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$\\cos(a-b)=\\cos a\\cos b\\ \\blank[c1]{+}\\ \\sin a\\sin b$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\cos(a+b)=\\cos a\\cos b\\ \\blank[c2]{-}\\ \\sin a\\sin b$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\sin(a+b)=\\sin a\\cos b+\\blank[c3]{\\cos a\\sin b}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\sin(a-b)=\\sin a\\cos b\\ \\blank[c4]{-}\\ \\cos a\\sin b$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\tan(a+b)=\\dfrac{\\tan a+\\tan b}{1-\\blank[c5]{\\tan a\\tan b}}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\cos75°$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Couper l’angle",
+       "body": [
+        "$75°=45°+\\blank[a6]{30°}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Appliquer la formule",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\cos75°",
+           "=",
+           "\\dfrac{\\sqrt2}{2}\\times\\dfrac{\\sqrt3}{2}-\\dfrac{\\sqrt2}{2}\\times\\dfrac12"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\cos75°=\\blank[a7]{\\dfrac{\\sqrt6-\\sqrt2}{4}}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Angle double",
+   "title": "Et si $a=b$ ?",
+   "titleAr": "صيغ ضعف الزاوية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On remplace $b$ par $a$ :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$\\sin2a=\\blank[c8]{2\\sin a\\cos a}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\cos2a=\\cos^2a-\\sin^2a=\\blank[c9]{2\\cos^2a-1}=1-2\\sin^2a$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment enlever un carré ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$\\cos^2a=\\dfrac{1+\\cos2a}{\\blank[c10]{2}}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$\\sin^2a=\\dfrac{1\\blank[c11]{-}\\cos2a}{2}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\cos\\dfrac\\pi8$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Choisir la formule",
+       "body": [
+        "$\\dfrac\\pi8$ est la moitié de $\\blank[a12]{\\dfrac\\pi4}$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\cos^2\\dfrac\\pi8",
+           "=",
+           "\\dfrac{1+\\frac{\\sqrt2}{2}}{2}=\\dfrac{2+\\sqrt2}{4}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Choisir le signe",
+       "body": [
+        "$\\dfrac\\pi8$ est aigu : le cosinus est \\blank[a13]{positif}.",
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\cos\\dfrac\\pi8=\\blank[a14]{\\dfrac{\\sqrt{2+\\sqrt2}}{2}}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Produit et somme",
+   "title": "Comment passer d’un produit à une somme ?",
+   "titleAr": "تحويل جداء إلى مجموع",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On ajoute, ou on soustrait, les formules d’addition :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$\\cos a\\cos b=\\dfrac12\\big[\\cos(a+b)+\\blank[c15]{\\cos(a-b)}\\big]$"
+        },
+        {
+         "label": "",
+         "text": "$\\sin a\\sin b=-\\dfrac12\\big[\\cos(a+b)\\blank[c16]{-}\\cos(a-b)\\big]$"
+        },
+        {
+         "label": "",
+         "text": "$\\sin a\\cos b=\\dfrac12\\big[\\sin(a+b)+\\sin(a-b)\\big]$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et dans l’autre sens ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$\\cos p+\\cos q=2\\cos\\dfrac{p+q}{2}\\blank[c17]{\\cos\\dfrac{p-q}{2}}$"
+        },
+        {
+         "label": "",
+         "text": "$\\sin p+\\sin q=2\\blank[c18]{\\sin\\dfrac{p+q}{2}}\\cos\\dfrac{p-q}{2}$"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "$a\\cos x+b\\sin x$",
+   "title": "Comment écrire $a\\cos x+b\\sin x$ ?",
+   "titleAr": "تحويل $a\\cos x+b\\sin x$",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "onde",
+       "recit": true,
+       "aspect": 1.9024,
+       "alt": "cos x et sin x s’ajoutent en une seule onde, d’amplitude √2, décalée",
+       "legend": "Que devient $\\cos x+\\sin x$ ?"
+      },
+      "On met $r=\\sqrt{a^2+b^2}$ en facteur, et on cherche $\\alpha$ avec $\\cos\\alpha=\\dfrac ar$ et $\\sin\\alpha=\\blank[c19]{\\dfrac br}$ :",
+      {
+       "t": "eq",
+       "text": "$a\\cos x+b\\sin x=r\\cos(x-\\blank[c20]{\\alpha})$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Écrire $\\sqrt3\\cos x+\\sin x$ sous cette forme."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Calculer $r$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "r",
+           "=",
+           "\\sqrt{3+1}=\\blank[a21]{2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Trouver $\\alpha$",
+       "body": [
+        "$\\cos\\alpha=\\dfrac{\\sqrt3}{2}$ et $\\sin\\alpha=\\dfrac12$ : $\\alpha=\\blank[a22]{\\dfrac\\pi6}$.",
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\sqrt3\\cos x+\\sin x=2\\cos\\!\\left(x-\\dfrac\\pi6\\right)$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e",
+   "court": "Équations",
+   "title": "Comment résoudre une équation ?",
+   "titleAr": "المعادلات والمتراجحات المثلثية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "equation",
+       "recit": true,
+       "aspect": 1.1091,
+       "alt": "La droite verticale d’abscisse 1/2 coupe le cercle en deux points : π/3 et −π/3",
+       "legend": "Combien de solutions pour $\\cos x=\\dfrac12$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$\\cos x=\\cos\\alpha$",
+         "text": "$x=\\alpha+2k\\pi\\ \\text{ ou }\\ x=\\blank[c23]{-\\alpha}+2k\\pi$",
+         "encadre": true
+        },
+        {
+         "label": "$\\sin x=\\sin\\alpha$",
+         "text": "$x=\\alpha+2k\\pi\\ \\text{ ou }\\ x=\\blank[c24]{\\pi-\\alpha}+2k\\pi$",
+         "encadre": true
+        },
+        {
+         "label": "$\\tan x=\\tan\\alpha$",
+         "text": "$x=\\alpha+\\blank[c25]{k\\pi}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} dans $[0\\,;2\\pi[$ : $\\sqrt3\\cos x+\\sin x=1$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Transformer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\cos\\!\\left(x-\\dfrac\\pi6\\right)",
+           "=",
+           "\\blank[a26]{\\dfrac12}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Résoudre",
+       "body": [
+        "$x-\\dfrac\\pi6=\\dfrac\\pi3+2k\\pi$ ou $x-\\dfrac\\pi6=\\blank[a27]{-\\dfrac\\pi3}+2k\\pi$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Garder les solutions de l’intervalle",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=\\blank[a28]{\\dfrac\\pi2}$ ou $x=\\blank[a29]{\\dfrac{11\\pi}{6}}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "J’utilise les formules d’addition.",
+    "J’utilise les formules de l’angle double.",
+    "Je transforme un produit en somme et une somme en produit.",
+    "J’écris $a\\cos x+b\\sin x$ sous la forme $r\\cos(x-\\alpha)$.",
+    "Je résous une équation ou une inéquation sur le cercle."
+   ]
+  }
+ ]
+}

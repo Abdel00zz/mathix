@@ -1,0 +1,229 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Le cercle",
+  "titleAr": "الدائرة",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Une corde, un piquet, et tu tournes : voilà un cercle parfait. Les jardiniers font encore comme ça.",
+   "Archimède a enfermé le cercle entre des polygones pour mesurer son tour. Il a trouvé un nombre un peu plus grand que $3$ : c’est $\\pi$.",
+   "Tous les points d’un cercle sont à la même distance du centre. Presque tout vient de là."
+  ],
+  "portrait": {
+   "name": "Archimède",
+   "dates": "287–212 av. J.-C.",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico-Fetti_Archimedes_1620.jpg?width=480",
+   "alt": "Portrait de Archimède"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le cercle",
+   "title": "Qu’est-ce qu’un cercle ?",
+   "titleAr": "الدائرة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "compas",
+       "recit": true,
+       "aspect": 1.0545,
+       "alt": "Un point M tourne autour de O ; OM garde la même longueur et trace le cercle",
+       "legend": "Qu’est-ce qui ne change pas ?"
+      },
+      "Le cercle de centre $O$ et de rayon $r$ est l’ensemble des points $M$ tels que $OM=\\blank[c1]{r}$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quels mots faut-il connaître ?",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Un rayon joint le centre à un point du cercle.",
+        "Une corde joint \\blank[c2]{deux points} du cercle.",
+        "Un diamètre est une corde qui passe par le \\blank[c3]{centre} : $d=\\blank[c4]{2r}$.",
+        "Un arc est un morceau de cercle."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "À l’intérieur ou à l’extérieur ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$OM\\lt r$",
+         "text": "$M\\text{ est à \\blank[c5]{l’intérieur}}$"
+        },
+        {
+         "label": "$OM=r$",
+         "text": "$M\\text{ est \\blank[c6]{sur} le cercle}$"
+        },
+        {
+         "label": "$OM>r$",
+         "text": "$M\\text{ est à \\blank[c7]{l’extérieur}}$"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La tangente",
+   "title": "Comment une droite touche-t-elle un cercle ?",
+   "titleAr": "مماس دائرة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "tangente",
+       "recit": true,
+       "aspect": 1.2941,
+       "alt": "Une droite s’éloigne du centre : deux points communs, puis un seul, puis aucun",
+       "legend": "Qu’est-ce qu’une tangente ?"
+      },
+      "La tangente au cercle en $A$ est la droite qui passe par $A$ et qui est \\blank[c8]{perpendiculaire} au rayon $[OA]$. Elle touche le cercle en \\blank[c9]{un seul} point."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$C$ est un cercle de centre $O$. $(T)$ est la tangente en $A$ et $B$ est un point de $(T)$ tel que $\\widehat{AOB}=35°$. \\mot{calculer}{Calculer} $\\widehat{OBA}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver l’angle droit",
+       "body": [
+        "$(T)$ est tangente en $A$, donc $\\widehat{OAB}=\\blank[a10]{90°}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Utiliser le triangle",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\widehat{OBA}=90°-35°=\\blank[a11]{55°}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Les mesures",
+   "title": "Combien mesurent le tour et la surface ?",
+   "titleAr": "محيط الدائرة ومساحة القرص",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "derouler",
+       "recit": true,
+       "aspect": 2.7,
+       "alt": "Un cercle de diamètre d roule et déroule son tour : un peu plus de trois diamètres",
+       "legend": "Combien mesure le tour d’un cercle ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Le tour du cercle",
+         "text": "$L=\\pi\\times d=\\blank[c12]{2\\pi r}$",
+         "encadre": true
+        },
+        {
+         "label": "L’aire du disque",
+         "text": "$\\mathcal A=\\blank[c13]{\\pi r^2}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Une roue de vélo a un diamètre de $70$ cm. Quelle distance parcourt-elle en $100$ tours ? On prend $\\pi\\approx3{,}14$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Un tour",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "L",
+           "=",
+           "3{,}14\\times70=\\blank[a14]{219{,}8}\\text{ cm}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Cent tours",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "100\\times219{,}8",
+           "=",
+           "21\\,980\\text{ cm}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "Environ $\\blank[a15]{220}$ m."
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je connais les mots : rayon, diamètre, corde, arc.",
+    "Je construis une tangente et j’utilise l’angle droit.",
+    "Je calcule la longueur d’un cercle et l’aire d’un disque."
+   ]
+  }
+ ]
+}

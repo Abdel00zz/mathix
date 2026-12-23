@@ -1,0 +1,15 @@
+% une rotation : même distance, même angle pour tous
+%! vue -2.7:4.3 -0.9:4.2
+% etape {Un centre $\Omega$ et un point $M{.}$} : t=0 | a=1 1.1s
+% etape {On tourne de $\alpha$, sans changer la distance.} : s=1 0.4s | t=75 3s
+% bilan {$\Omega M'=\Omega M$ et l’angle vaut $\bleu{\alpha}{.}$} : p=1 1s
+\draw[gray,dashed,opacity=\s] (15:3.6) arc (15:{15+\t}:3.6);
+\fill[blue,opacity={.16*\s}] (0,0) -- (15:1) arc (15:{15+\t}:1) -- cycle;
+\draw[thick,opacity=\a] (0,0) -- (15:3.6);
+\draw[blue,thick,opacity=\s] (0,0) -- ({15+\t}:3.6);
+\fill[opacity=\a] (0,0) circle (2.4pt) (15:3.6) circle (2.6pt);
+\fill[blue,opacity=\s] ({15+\t}:3.6) circle (2.8pt);
+\node[below left=1pt,opacity=\a] at (0,0) {$\Omega$};
+\node[right=3pt,opacity=\a] at (15:3.6) {$M$};
+\node[blue,opacity={min(1,max(0,(\t-40)/20))}] at ({15+\t}:4) {$M'$};
+\node[blue,opacity={min(1,max(0,(\t-40)/20))},pulse=\p] at (52:1.4) {$\alpha$};

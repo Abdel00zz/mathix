@@ -1,0 +1,11 @@
+% de la liste au diagramme : chaque réponse va dans sa colonne
+%! vue -0.6:6.2 -1:5.5
+% etape {Vingt élèves répondent.} : t=0 | a=1 1.2s
+% etape {Chaque réponse va dans sa colonne.} : t=1 3s
+% etape {On compte : c’est l’\bleu{effectif}.} : nn=1 1s
+% bilan {$9+6+5=\bleu{20}$ : l’effectif total.} : p=1 1s
+\foreach \x/\y/\c/\r in {.3/4.1/0/0,1.5/3.2/0/1,2.6/4.6/0/2,4.4/3.9/0/3,5.2/2.4/0/4,.9/1.7/0/5,3.5/1.2/0/6,2.2/2.3/0/7,5.3/.6/0/8} { \fill[blue,opacity=\a] ({\x+(1-\x)*\t},{\y+(.25+.5*\r-\y)*\t}) circle (5.5pt); }
+\foreach \x/\y/\r in {.6/2.8/0,3.4/3.4/1,5.1/4.6/2,1.8/.7/3,4.3/2/4,2.9/.4/5} { \fill[gray,opacity=\a] ({\x+(3-\x)*\t},{\y+(.25+.5*\r-\y)*\t}) circle (5.5pt); }
+\foreach \x/\y/\r in {1.6/4.4/0,3.6/4.5/1,.4/.7/2,4.9/1.4/3,3/2.6/4} { \draw[thick,opacity=\a] ({\x+(5-\x)*\t},{\y+(.25+.5*\r-\y)*\t}) circle (5.2pt); }
+\draw[gray,opacity=\t] (.2,0) -- (5.8,0);
+\foreach \x/\n in {1/9,3/6,5/5} { \node[below=4pt,opacity=\nn] at (\x,0) {$\n$}; }

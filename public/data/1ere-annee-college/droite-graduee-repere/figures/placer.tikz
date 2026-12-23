@@ -1,0 +1,15 @@
+% deux nombres, un point : d'abord à droite, puis en haut
+%! vue -3.6:4.7 -2.7:3.6
+% etape {Deux droites graduées qui se coupent en $O{.}$} : x=0, y=0 | g=1 1s
+% etape {$M(3\,;2)$ : d’abord $3$ vers la droite.} : m=1 0.3s | x=3 1.6s
+% etape {Puis $2$ vers le haut.} : y=2 1.4s
+% etape {$N(-2\,;-1)$ : à gauche, puis en bas.} : n=1 1.6s
+% bilan {$3$ est l’\bleu{abscisse}, $2$ est l’\bleu{ordonnée}.} : p=1 1s
+\repere[x=$x$,y=$y$]{-3.5:4.5}{-2.5:3.5}
+\draw[blue,very thick,->,opacity=\m] (0,0) -- ({\x+.001},0);
+\draw[blue,very thick,opacity=\m] (3,0) -- (3,{\y*min(1,\x/3)});
+\fill[blue,opacity=\m] (\x,\y) circle (3pt);
+\node[blue,above right=1pt,opacity=\m,pulse=\p] at (\x,\y) {$M$};
+\draw[gray,thick,trace=\n] (0,0) -- (-2,0) -- (-2,-1);
+\fill[opacity=\n] (-2,-1) circle (3pt);
+\node[below left=1pt,opacity=\n] at (-2,-1) {$N$};

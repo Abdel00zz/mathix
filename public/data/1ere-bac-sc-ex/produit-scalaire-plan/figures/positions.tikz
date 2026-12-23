@@ -1,0 +1,14 @@
+% une droite et un cercle : tout dépend de la distance d
+%! vue -3.4:3.4 -1.9:3
+% etape {$d>R$ : aucun point commun.} : d=2.4 | c=1 1.3s | l=1 1s | h=1 0.7s
+% etape {$d=R$ : \bleu{un seul} point, la droite est tangente.} : d=1.5 2s
+% etape {$d\lt R$ : \bleu{deux} points.} : d=.6 2.4s
+% bilan {On compare la distance $d$ au rayon $R{.}$} : p=1 1s
+\draw[thick,trace=\c] (0,0) circle (1.5);
+\fill[opacity=\c] (0,0) circle (2pt);
+\node[below=3pt,opacity=\c] at (0,0) {$\Omega$};
+\draw[thick,opacity=\l] (-3.1,\d) -- (3.1,\d);
+\draw[blue,very thick,opacity=\h] (0,0) -- (0,\d);
+\node[blue,right=2pt,opacity=\h,pulse=\p] at (0,{\d/2}) {$d$};
+\fill[blue,opacity={min(1,max(0,60*(1.505-\d)))}] ({sqrt(max(0,2.25-\d*\d))},\d) circle (2.8pt);
+\fill[blue,opacity={min(1,max(0,60*(1.505-\d)))}] ({-sqrt(max(0,2.25-\d*\d))},\d) circle (2.8pt);

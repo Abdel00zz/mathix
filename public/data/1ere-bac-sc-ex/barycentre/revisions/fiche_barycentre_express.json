@@ -1,0 +1,274 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Le barycentre",
+  "titleAr": "المرجح في المستوى",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Une balance avec $1$ kg d’un côté et $3$ kg de l’autre : où placer l’appui pour qu’elle reste droite ?",
+   "Archimède a trouvé la règle du levier : plus la masse est grande, plus l’appui s’en rapproche.",
+   "Ce point d’équilibre a un nom : le barycentre. Il simplifie beaucoup de calculs avec les vecteurs."
+  ],
+  "portrait": {
+   "name": "Archimède",
+   "dates": "287–212 av. J.-C.",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico-Fetti_Archimedes_1620.jpg?width=480",
+   "alt": "Portrait de Archimède"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Deux points",
+   "title": "Où est le point d’équilibre ?",
+   "titleAr": "مرجح نقطتين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "levier",
+       "recit": true,
+       "aspect": 2.0833,
+       "alt": "Une barre porte 1 kg en A et 3 kg en B ; l’appui G est trois fois plus près de B",
+       "legend": "Vers quelle masse va l’appui ?"
+      },
+      "$G$ est le barycentre de $(A,a)$ et $(B,b)$, avec $a+b\\neq\\blank[c1]{0}$ :",
+      {
+       "t": "eq",
+       "text": "$a\\,\\overrightarrow{GA}+b\\,\\overrightarrow{GB}=\\blank[c2]{\\vec0}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment le construire ?",
+     "body": [
+      {
+       "t": "eq",
+       "text": "$\\overrightarrow{AG}=\\dfrac{\\blank[c3]{b}}{a+b}\\,\\overrightarrow{AB}$",
+       "encadre": true
+      },
+      {
+       "t": "ul",
+       "items": [
+        "$G$ est sur la droite $\\blank[c4]{(AB)}$.",
+        "Si $a=b$, $G$ est le \\blank[c5]{milieu} de $[AB]$.",
+        "Multiplier $a$ et $b$ par un même nombre non nul ne \\blank[c6]{change} pas $G$."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Construire le barycentre $G$ de $(A,2)$ et $(B,3)$, puis celui $K$ de $(A,-1)$ et $(B,3)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Le point $G$",
+       "body": [
+        "$\\overrightarrow{AG}=\\blank[a7]{\\dfrac35}\\overrightarrow{AB}$ : $G$ est entre $A$ et $B$, plus près de $B$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le point $K$",
+       "body": [
+        "$\\overrightarrow{AK}=\\dfrac{3}{-1+3}\\overrightarrow{AB}=\\blank[a8]{\\dfrac32}\\overrightarrow{AB}$ : $K$ est après $B$.",
+        {
+         "t": "reflexe",
+         "text": "Des poids de signes contraires mettent le point en dehors du segment."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Réduire",
+   "title": "À quoi sert un barycentre ?",
+   "titleAr": "الخاصية المميزة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Pour tout point $M$ :",
+      {
+       "t": "eq",
+       "text": "$a\\,\\overrightarrow{MA}+b\\,\\overrightarrow{MB}=(\\blank[c9]{a+b})\\,\\overrightarrow{MG}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Coordonnées",
+     "body": [
+      {
+       "t": "eq",
+       "text": "$x_G=\\dfrac{a\\,x_A+b\\,x_B}{\\blank[c10]{a+b}}$",
+       "encadre": true
+      },
+      "C’est la même formule pour $y_G$ : une moyenne avec des \\blank[c11]{poids}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$AB=8$. Trouver les points $M$ tels que $\\left\\|\\overrightarrow{MA}+3\\overrightarrow{MB}\\right\\|=12$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Réduire la somme",
+       "body": [
+        "$G$ est le barycentre de $(A,1)$ et $(B,3)$ : $\\overrightarrow{MA}+3\\overrightarrow{MB}=\\blank[a12]{4}\\,\\overrightarrow{MG}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "$4MG=12$, donc $MG=\\blank[a13]{3}$.",
+        {
+         "t": "resultat",
+         "parts": [
+          "Le \\blank[a14]{cercle} de centre $G$ et de rayon $3$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Trois ou quatre points",
+   "title": "Et avec plus de points ?",
+   "titleAr": "مرجح ثلاث نقط أو أربع نقط",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Avec $a+b+c\\neq0$ :",
+      {
+       "t": "eq",
+       "text": "$a\\,\\overrightarrow{GA}+b\\,\\overrightarrow{GB}+c\\,\\overrightarrow{GC}=\\blank[c15]{\\vec0}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Associativité",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "associativite",
+       "recit": true,
+       "aspect": 1.5,
+       "alt": "On remplace A et B par leur barycentre H de poids 3, puis G est au milieu de [HC]",
+       "legend": "Comment placer $G$ avec trois points ?"
+      },
+      "On peut remplacer des points par leur barycentre, avec la \\blank[c16]{somme} de leurs poids."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Poids égaux",
+     "body": [
+      "Avec trois poids égaux, $G$ est le centre de \\blank[c17]{gravité} du triangle."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Prouver",
+   "title": "Comment prouver un alignement ?",
+   "titleAr": "الاستقامية وتلاقي المستقيمات",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Points alignés",
+         "text": "$G\\text{ barycentre de }A\\text{ et }B\\ \\Rightarrow\\ G\\in\\blank[c18]{(AB)}$",
+         "encadre": true
+        },
+        {
+         "label": "Droites concourantes",
+         "text": "$\\text{on trouve un même point }G\\text{ sur \\blank[c19]{chaque} droite}$"
+        }
+       ]
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "medianes",
+       "recit": true,
+       "aspect": 1.35,
+       "alt": "Le centre de gravité est sur les trois médianes, aux deux tiers à partir du sommet",
+       "legend": "Pourquoi les médianes se coupent-elles ?"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ est un triangle, $\\overrightarrow{AI}=\\dfrac13\\overrightarrow{AB}$, $J$ est le milieu de $[BC]$, $\\overrightarrow{AK}=\\dfrac13\\overrightarrow{AC}$. \\mot{montrer}{Montrer que} $(CI)$, $(AJ)$ et $(BK)$ sont concourantes."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Traduire avec des poids",
+       "body": [
+        "$I$ est le barycentre de $(A,2)$, $(B,\\blank[a20]{1})$. $K$ est celui de $(A,2)$, $(C,1)$. $J$ est celui de $(B,1)$, $(C,1)$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Introduire un point",
+       "body": [
+        "Soit $G$ le barycentre de $(A,2)$, $(B,1)$, $(C,\\blank[a21]{1})$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Regrouper de trois façons",
+       "body": [
+        "$G\\in(CI)$, $G\\in(BK)$ et $G\\in(\\blank[a22]{AJ})$ : les trois droites passent par $G$."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je construis le barycentre de deux points.",
+    "Je remplace une somme de vecteurs par un seul vecteur.",
+    "Je construis un barycentre de trois ou quatre points.",
+    "Je prouve un alignement ou un concours avec des barycentres."
+   ]
+  }
+ ]
+}

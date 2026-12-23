@@ -1,0 +1,410 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Les suites numériques",
+  "titleAr": "المتتاليات العددية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Tu places $1\\,000$ dirhams. Chaque année, on ajoute $5\\,\\%$. Année après année, une liste de nombres apparaît : c’est une suite.",
+   "Fibonacci comptait des couples de lapins : $1$, $1$, $2$, $3$, $5$, $8$… Chaque nombre se calcule avec les précédents.",
+   "On va apprendre à prévoir n’importe quel terme, et à tout additionner d’un coup."
+  ],
+  "portrait": {
+   "name": "Leonardo Fibonacci",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Fibonacci.jpg",
+   "alt": "Portrait de Leonardo Fibonacci",
+   "dates": "~1170–1250"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Étudier",
+   "title": "Comment étudier une suite ?",
+   "titleAr": "المتتاليات: الرتابة والحصر",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "escalier",
+       "recit": true,
+       "aspect": 1.0317,
+       "alt": "La suite u(n+1) = u(n)/2 + 2 : escalier entre la courbe et la droite y = x, vers 4",
+       "legend": "Où va une suite récurrente ?"
+      },
+      "Une suite récurrente se calcule de proche en proche : chaque terme donne le \\blank[c1]{suivant}."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quels mots faut-il connaître ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Majorée par $M$",
+         "text": "$\\forall n,\\ u_n\\blank[c2]{\\le}M$"
+        },
+        {
+         "label": "Minorée par $m$",
+         "text": "$\\forall n,\\ u_n\\blank[c3]{\\ge}m$"
+        },
+        {
+         "label": "Croissante",
+         "text": "$\\forall n,\\ u_{n+1}-u_n\\blank[c4]{\\ge}0$",
+         "encadre": true
+        },
+        {
+         "label": "Décroissante",
+         "text": "$\\forall n,\\ u_{n+1}-u_n\\blank[c5]{\\le}0$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$u_0=0$ et $u_{n+1}=\\dfrac12u_n+2$. \\mot{montrer}{Montrer que} $u_n\\lt4$ pour tout $n$, puis que la suite est croissante."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Initialisation",
+       "body": [
+        "$u_0=0\\lt4$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Hérédité",
+       "body": [
+        "Si $u_n\\lt4$, alors $\\dfrac12u_n+2\\lt\\blank[a6]{4}$, donc $u_{n+1}\\lt4$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Étudier la différence",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "u_{n+1}-u_n",
+           "=",
+           "2-\\dfrac12u_n=\\dfrac12(\\blank[a7]{4-u_n})"
+          ]
+         ]
+        },
+        "Elle est positive, car $u_n\\lt4$ : la suite est \\blank[a8]{croissante}."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Arithmétique",
+   "title": "Et si on ajoute toujours le même nombre ?",
+   "titleAr": "المتتالية الحسابية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "$u_{n+1}-u_n=\\blank[c9]{r}$, une constante appelée raison.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Terme",
+         "text": "$u_n=u_0+\\blank[c10]{nr}$",
+         "encadre": true
+        },
+        {
+         "label": "Entre deux rangs",
+         "text": "$u_n=u_p+\\blank[c11]{(n-p)}r$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment additionner ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "somme-arith",
+       "recit": true,
+       "aspect": 1.3276,
+       "alt": "L’escalier 1+2+3+4+5 et sa copie retournée forment un rectangle de 5 sur 6",
+       "legend": "Pourquoi $\\dfrac{n(n+1)}{2}$ ?"
+      },
+      {
+       "t": "eq",
+       "text": "$S=\\dfrac{(\\text{nombre de termes})\\times(\\text{premier}+\\blank[c12]{\\text{dernier}})}{2}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$(u_n)$ est arithmétique avec $u_2=7$ et $u_6=19$. \\mot{calculer}{Calculer} $r$, $u_0$ et $S=u_0+u_1+\\cdots+u_{20}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La raison",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "19-7",
+           "=",
+           "\\blank[a13]{4}\\,r"
+          ],
+          [
+           "",
+           "r",
+           "=",
+           "\\blank[a14]{3}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le premier terme",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "u_0",
+           "=",
+           "7-2\\times3=\\blank[a15]{1}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "La somme",
+       "body": [
+        "De $0$ à $20$, il y a $\\blank[a16]{21}$ termes et $u_{20}=61$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "S",
+           "=",
+           "\\dfrac{21\\times(1+61)}{2}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$S=\\blank[a17]{651}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "De $u_p$ à $u_n$, il y a $n-p+1$ termes."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Géométrique",
+   "title": "Et si on multiplie toujours par le même nombre ?",
+   "titleAr": "المتتالية الهندسية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "$u_{n+1}=\\blank[c18]{q}\\,u_n$, où $q$ est la raison.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Terme",
+         "text": "$u_n=u_0\\times\\blank[c19]{q^n}$",
+         "encadre": true
+        },
+        {
+         "label": "Entre deux rangs",
+         "text": "$u_n=u_p\\times\\blank[c20]{q^{\\,n-p}}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment additionner ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "somme-geom",
+       "recit": true,
+       "aspect": 1.42,
+       "alt": "Un carré d’aire 1 rempli par moitiés successives",
+       "legend": "Que vaut $\\dfrac12+\\dfrac14+\\dfrac18+\\cdots$ ?"
+      },
+      "Si $q\\neq1$ :",
+      {
+       "t": "eq",
+       "text": "$S=\\text{premier}\\times\\dfrac{1-q^{\\,\\blank[c21]{\\text{nombre de termes}}}}{1-q}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "On place $1\\,000$ dirhams à $5\\,\\%$ par an. $C_n$ est la somme après $n$ ans. \\mot{exprimer}{Exprimer} $C_n$ et calculer $C_{10}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver la raison",
+       "body": [
+        "Ajouter $5\\,\\%$, c’est multiplier par $\\blank[a22]{1{,}05}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Exprimer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "C_n",
+           "=",
+           "1\\,000\\times\\blank[a23]{1{,}05^n}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$C_{10}\\approx\\blank[a24]{1\\,629}$ dirhams"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Suite auxiliaire",
+   "title": "Comment trouver $u_n$ quand elle n’est ni l’une ni l’autre ?",
+   "titleAr": "متتالية مساعدة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On cherche une autre suite, plus simple, liée à $(u_n)$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$u_0=0$, $u_{n+1}=\\dfrac12u_n+2$ et $v_n=u_n-4$. \\mot{montrer}{Montrer que} $(v_n)$ est géométrique, puis exprimer $u_n$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Calculer $v_{n+1}$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "v_{n+1}",
+           "=",
+           "\\dfrac12u_n+2-4=\\dfrac12(u_n-4)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a25]{\\dfrac12}\\,v_n"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Écrire $v_n$",
+       "body": [
+        "$v_0=\\blank[a26]{-4}$, donc $v_n=-4\\left(\\dfrac12\\right)^n$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Revenir à $u_n$",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$u_n=\\blank[a27]{4}-4\\left(\\dfrac12\\right)^n$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je montre qu’une suite est bornée et monotone.",
+    "Je calcule un terme et une somme d’une suite arithmétique.",
+    "Je calcule un terme et une somme d’une suite géométrique.",
+    "J’utilise une suite auxiliaire."
+   ]
+  }
+ ]
+}

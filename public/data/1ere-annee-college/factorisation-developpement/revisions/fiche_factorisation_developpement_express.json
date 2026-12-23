@@ -1,0 +1,304 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Développer et factoriser",
+  "titleAr": "النشر والتعميل",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Pense à un nombre. Ajoute $3$, multiplie par $2$, enlève $6$, puis divise par $2$. Tu retrouves ton nombre ! Pourquoi ?",
+   "François Viète a eu une idée simple : écrire une lettre à la place d’un nombre qu’on ne connaît pas.",
+   "Avec une lettre, on explique le tour de magie une fois pour toutes."
+  ],
+  "portrait": {
+   "name": "François Viète",
+   "dates": "1540–1603",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Francois_Viete.jpeg?width=480",
+   "alt": "Portrait de François Viète"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Écrire avec des lettres",
+   "title": "À quoi sert une lettre ?",
+   "titleAr": "التعبير الحرفي",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "tour-magie",
+       "recit": true,
+       "aspect": 1.8611,
+       "alt": "Un sac x et trois jetons, en double : on enlève six jetons, on partage en deux, il reste x",
+       "legend": "Pourquoi retrouve-t-on toujours son nombre ?"
+      },
+      "La lettre $x$ tient la place d’un \\blank[c1]{nombre}. On écrit $3x$ pour $3\\times x$, et $x^2$ pour $\\blank[c2]{x\\times x}$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment réduire ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "reduire",
+       "recit": true,
+       "aspect": 2.027,
+       "alt": "Trois bandes de longueur x et deux bandes de longueur x font cinq bandes ; les 4 restent à part",
+       "legend": "Pourquoi $3x+2x=5x$ ?"
+      },
+      "On ajoute les $x$ avec les $x$, les nombres avec les nombres. $5x+4$ ne se réduit \\blank[c3]{pas}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $A=2x^2-3x+1$ pour $x=-2$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Remplacer, avec des parenthèses",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "A",
+           "=",
+           "2\\times(-2)^2-3\\times(\\blank[a4]{-2})+1"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "A",
+           "=",
+           "2\\times4+6+1"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$A=\\blank[a5]{15}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Parenthèses",
+   "title": "Comment enlever des parenthèses ?",
+   "titleAr": "إزالة الأقواس",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Après un signe $+$",
+         "text": "$a+(b-c)=a+b-c$"
+        },
+        {
+         "label": "Après un signe $-$",
+         "text": "$a-(b-c)=a\\blank[c6]{-b+c}$",
+         "encadre": true
+        }
+       ]
+      },
+      "Après un signe $-$, tous les signes de la parenthèse \\blank[c7]{changent}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{simplifier}{Simplifier} $B=5x-(2x-7)+(x-3)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Enlever les parenthèses",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "B",
+           "=",
+           "5x-2x\\blank[a8]{+7}+x-3"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Regrouper",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "B",
+           "=",
+           "(5-2+1)x+7-3"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$B=\\blank[a9]{4x+4}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Développer, factoriser",
+   "title": "Comment passer d’une écriture à l’autre ?",
+   "titleAr": "النشر والتعميل",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "developper",
+       "recit": true,
+       "aspect": 1.7838,
+       "alt": "Un rectangle de côtés 3 et x + 4 : deux morceaux, 3x et 12 ; lus ensemble, 3(x + 4)",
+       "legend": "Que dit le rectangle ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Développer",
+         "text": "$k(a+b)=\\blank[c10]{ka+kb}$",
+         "encadre": true
+        },
+        {
+         "label": "Factoriser",
+         "text": "$ka+kb=\\blank[c11]{k(a+b)}$",
+         "encadre": true
+        }
+       ]
+      },
+      "Développer donne une somme. Factoriser donne un \\blank[c12]{produit}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Développer $C=-2(3x-5)$. \\mot{factoriser}{Factoriser} $D=6x+15$ et $E=x^2-4x$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Développer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "C",
+           "=",
+           "-2\\times3x+2\\times5"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$C=\\blank[a13]{-6x+10}$"
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Chercher le facteur commun",
+       "body": [
+        "$6x=3\\times2x$ et $15=3\\times5$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "D",
+           "=",
+           "\\blank[a14]{3(2x+5)}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Quand le facteur est $x$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "E",
+           "=",
+           "x\\times x-4\\times x=\\blank[a15]{x(x-4)}"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Pour vérifier une factorisation, on développe."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je réduis une expression et je calcule sa valeur.",
+    "J’enlève des parenthèses sans erreur de signe.",
+    "Je développe et je factorise."
+   ]
+  }
+ ]
+}

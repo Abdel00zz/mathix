@@ -1,0 +1,16 @@
+% perpendiculaire à deux droites sécantes : perpendiculaire à toutes
+%! vue -3.6:3.8 -1.6:3.7
+% etape {Un poteau et le sol.} : t=0 | a=1 1.1s | n=1 1s
+% etape {Il est perpendiculaire à \bleu{deux} droites sécantes.} : u=1 0.9s | v=1 0.9s
+% etape {Alors il l’est à \bleu{toutes} les droites du sol.} : s=1 0.5s | t=180 4s
+% bilan {$\vec n\cdot\vec u=0$ et $\vec n\cdot\vec v=0$ suffisent.} : p=1 1s
+\begin{scope}[3d view={25}{24}]
+\draw[gray,fill=gray!12,opacity=\a] (-2.5,-2.5,0) -- (2.5,-2.5,0) -- (2.5,2.5,0) -- (-2.5,2.5,0) -- cycle;
+\draw[blue,very thick,opacity=\s] ({-2.1*cos(\t)},{-2.1*sin(\t)},0) -- ({2.1*cos(\t)},{2.1*sin(\t)},0);
+\draw[thick,trace=\u] (-2.2,0,0) -- (2.2,0,0);
+\draw[thick,trace=\v] (0,-2.2,0) -- (0,2.2,0);
+\draw[->,line width=1.8pt,trace=\n] (0,0,0) -- (0,0,3);
+\draw[opacity=\u] (.35,0,0) -- (.35,0,.35) -- (0,0,.35);
+\draw[opacity=\v] (0,.35,0) -- (0,.35,.35) -- (0,0,.35);
+\node[right=4pt,opacity=\n,pulse=\p] at (0,0,2.8) {$\vec n$};
+\end{scope}

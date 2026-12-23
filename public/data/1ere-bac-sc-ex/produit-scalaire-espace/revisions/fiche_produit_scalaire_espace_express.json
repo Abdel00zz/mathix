@@ -1,0 +1,376 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Le produit scalaire dans l’espace",
+  "titleAr": "الجداء السلمي في الفضاء",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Comment être sûr qu’un poteau est bien droit ? On vérifie l’angle droit avec deux lignes du sol. Deux suffisent.",
+   "Josiah Willard Gibbs a donné au produit scalaire la forme simple que physiciens et ingénieurs utilisent encore.",
+   "Avec ce calcul, on teste un angle droit et on mesure une distance sans rien dessiner."
+  ],
+  "portrait": {
+   "name": "Josiah Willard Gibbs",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Josiah_Willard_Gibbs_-from_MMS-.jpg",
+   "alt": "Portrait de Josiah Willard Gibbs",
+   "dates": "1839–1903"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Calculer",
+   "title": "Comment calculer $\\vec u\\cdot\\vec v$ dans l’espace ?",
+   "titleAr": "الجداء السلمي وصيغته التحليلية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Deux vecteurs sont toujours dans un même plan. La définition ne change donc pas :",
+      {
+       "t": "eq",
+       "text": "$\\vec u\\cdot\\vec v=\\|\\vec u\\|\\,\\|\\vec v\\|\\,\\blank[c1]{\\cos(\\widehat{\\vec u,\\vec v})}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Avec des coordonnées",
+     "body": [
+      "Dans un repère orthonormé :",
+      {
+       "t": "eq",
+       "text": "$\\vec u\\cdot\\vec v=xx'+yy'+\\blank[c2]{zz'}$",
+       "encadre": true
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "diagonale",
+       "recit": true,
+       "aspect": 1.3542,
+       "alt": "Dans un pavé 4, 3, 2 : la diagonale du sol puis la grande diagonale forment deux triangles rectangles",
+       "legend": "Combien mesure la diagonale d’un pavé ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Norme",
+         "text": "$\\|\\vec u\\|=\\sqrt{x^2+y^2+\\blank[c3]{z^2}}$"
+        },
+        {
+         "label": "Orthogonaux",
+         "text": "$\\vec u\\cdot\\vec v=\\blank[c4]{0}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$A(1\\,;0\\,;1)$, $B(2\\,;1\\,;1)$, $C(1\\,;1\\,;2)$. \\mot{calculer}{Calculer} l’angle $\\widehat{BAC}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Les vecteurs",
+       "body": [
+        "$\\overrightarrow{AB}(1\\,;1\\,;0)$ et $\\overrightarrow{AC}(\\blank[a5]{0}\\,;\\blank[a6]{1}\\,;\\blank[a7]{1})$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le calcul",
+       "body": [
+        "$\\overrightarrow{AB}\\cdot\\overrightarrow{AC}=\\blank[a8]{1}$, $AB=AC=\\sqrt2$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "L’angle",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\cos\\widehat{BAC}",
+           "=",
+           "\\blank[a9]{\\dfrac12}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\widehat{BAC}=\\blank[a10]{60°}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Orthogonalité",
+   "title": "Comment prouver qu’une droite est perpendiculaire à un plan ?",
+   "titleAr": "التعامد في الفضاء",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "poteau",
+       "recit": true,
+       "aspect": 1.3962,
+       "alt": "Un poteau perpendiculaire à deux droites du sol qui se coupent l’est à toutes les droites du sol",
+       "legend": "Quand une droite est-elle perpendiculaire à un plan ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Deux droites",
+         "text": "$\\vec u\\cdot\\vec v=\\blank[c11]{0}$"
+        },
+        {
+         "label": "Une droite et un plan",
+         "text": "$\\text{on teste \\blank[c12]{deux} vecteurs non colinéaires du plan}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABCDEFGH$ est un cube de côté $1$. \\mot{montrer}{Montrer que} $(AG)$ est perpendiculaire au plan $(BDE)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Prendre un repère",
+       "body": [
+        "$A(0\\,;0\\,;0)$, $B(1\\,;0\\,;0)$, $D(0\\,;1\\,;0)$, $E(0\\,;0\\,;1)$ : $\\overrightarrow{AG}(\\blank[a13]{1}\\,;\\blank[a14]{1}\\,;\\blank[a15]{1})$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Tester deux vecteurs",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\overrightarrow{AG}\\cdot\\overrightarrow{BD}",
+           "=",
+           "-1+1+0=\\blank[a16]{0}"
+          ],
+          [
+           "",
+           "\\overrightarrow{AG}\\cdot\\overrightarrow{BE}",
+           "=",
+           "-1+0+1=\\blank[a17]{0}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "$\\overrightarrow{BD}$ et $\\overrightarrow{BE}$ ne sont pas colinéaires : $(AG)\\perp(BDE)$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Plans",
+   "title": "Que lit-on dans $ax+by+cz+d=0$ ?",
+   "titleAr": "معادلة مستوى معرف بنقطة ومتجهة منظمية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "$M$ est dans le plan passant par $A$ et de vecteur normal $\\vec n$ quand $\\overrightarrow{AM}\\cdot\\vec n=\\blank[c18]{0}$.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Vecteur normal",
+         "text": "$\\vec n(\\blank[c19]{a}\\,;\\blank[c20]{b}\\,;\\blank[c21]{c})$"
+        },
+        {
+         "label": "Plans parallèles",
+         "text": "$\\vec n\\text{ et }\\vec n'\\text{ \\blank[c22]{colinéaires}}$"
+        },
+        {
+         "label": "Plans perpendiculaires",
+         "text": "$\\vec n\\cdot\\vec n'=\\blank[c23]{0}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{donner}{Donner} l’équation du plan passant par $A(1\\,;2\\,;-1)$ et de vecteur normal $\\vec n(2\\,;-1\\,;3)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire la forme",
+       "body": [
+        "$2x-y+3z+d=0$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Trouver $d$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "2-2-3+d",
+           "=",
+           "0"
+          ],
+          [
+           "",
+           "d",
+           "=",
+           "\\blank[a24]{3}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$2x-y+3z+\\blank[a25]{3}=0$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Distances",
+   "title": "À quelle distance est un point ?",
+   "titleAr": "مسافة نقطة عن مستوى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "distance",
+       "recit": true,
+       "aspect": 1.3704,
+       "alt": "Du point A, plusieurs segments vers le plan ; le plus court est la perpendiculaire AH",
+       "legend": "Quel est le plus court chemin vers un plan ?"
+      },
+      {
+       "t": "eq",
+       "text": "$d(A,P)=\\dfrac{|\\blank[c26]{ax_A+by_A+cz_A+d}|}{\\sqrt{a^2+b^2+\\blank[c27]{c^2}}}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$P$ : $2x-y+2z-3=0$ et $A(3\\,;1\\,;2)$. \\mot{calculer}{Calculer} la distance de $A$ à $P$, puis le projeté $H$ de $A$ sur $P$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La distance",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "d",
+           "=",
+           "\\dfrac{|6-1+4-3|}{\\sqrt{4+1+4}}=\\dfrac63=\\blank[a28]{2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Descendre selon $\\vec n$",
+       "body": [
+        "$H(3+2t\\,;1-t\\,;2+2t)$ doit être dans $P$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "6+\\blank[a29]{9t}",
+           "=",
+           "0"
+          ],
+          [
+           "",
+           "t",
+           "=",
+           "\\blank[a30]{-\\dfrac23}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$H\\left(\\dfrac53\\,;\\blank[a31]{\\dfrac53}\\,;\\dfrac23\\right)$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je calcule un produit scalaire, une distance et un angle.",
+    "Je prouve qu’une droite est perpendiculaire à un plan.",
+    "J’écris l’équation d’un plan avec un vecteur normal.",
+    "Je calcule la distance d’un point à un plan."
+   ]
+  }
+ ]
+}

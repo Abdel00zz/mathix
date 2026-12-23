@@ -1,0 +1,233 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Droites remarquables d’un triangle",
+  "titleAr": "المستقيمات الهامة في المثلث",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Trois villages veulent un puits à la même distance de chacun. Où le creuser ? Il existe un seul endroit, et on le trouve avec une règle et un compas.",
+   "Euclide explique comment tracer le cercle qui passe par trois points.",
+   "Dans un triangle, des droites se croisent toujours au même point. Cherchons-les."
+  ],
+  "portrait": {
+   "name": "Euclide",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Euklid-von-Alexandria_1.jpg",
+   "alt": "Portrait de Euclide",
+   "dates": "~325–265 av. J.–C."
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "L’inégalité",
+   "title": "Quand peut-on construire un triangle ?",
+   "titleAr": "المتفاوتة المثلثية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "inegalite",
+       "recit": true,
+       "aspect": 1.85,
+       "alt": "Base de 6 ; avec 2 et 3, les bouts ne se touchent pas ; avec 4 et 3, le triangle se ferme",
+       "legend": "Peut-on toujours fermer le triangle ?"
+      },
+      "Dans un triangle, chaque côté est plus petit que la \\blank[c1]{somme} des deux autres.",
+      {
+       "t": "eq",
+       "text": "$BC\\lt AB+\\blank[c2]{AC}$",
+       "encadre": true
+      },
+      "Si $BC=AB+AC$, les trois points sont \\blank[c3]{alignés}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Peut-on construire un triangle de côtés $4$, $5$ et $10$ ? Et $6$, $5$ et $10$ ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Comparer le plus grand",
+       "body": [
+        "$4+5=9$ et $9\\lt10$ : \\blank[a4]{non}."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le second",
+       "body": [
+        "$6+5=11$ et $11>10$ : \\blank[a5]{oui}.",
+        {
+         "t": "reflexe",
+         "text": "On teste seulement le plus grand côté."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Les médiatrices",
+   "title": "À quoi sert une médiatrice ?",
+   "titleAr": "واسطات مثلث",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "mediatrice",
+       "recit": true,
+       "aspect": 1.2917,
+       "alt": "M se déplace sur la médiatrice de [AB] : MA et MB restent égales",
+       "legend": "Que voit-on depuis la médiatrice ?"
+      },
+      "La médiatrice d’un segment est la droite \\blank[c6]{perpendiculaire} à ce segment en son milieu. Ses points sont à \\blank[c7]{égale distance} des deux extrémités."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et dans un triangle ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "circonscrit",
+       "recit": true,
+       "aspect": 1.0351,
+       "alt": "Les trois médiatrices se coupent en O ; le cercle de centre O passe par A, B et C",
+       "legend": "Où creuser le puits ?"
+      },
+      "Les trois médiatrices se coupent en un point $O$ : le centre du cercle \\blank[c8]{circonscrit}."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Les hauteurs",
+   "title": "Qu’est-ce qu’une hauteur ?",
+   "titleAr": "ارتفاعات مثلث",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "hauteur",
+       "recit": true,
+       "aspect": 1.9024,
+       "alt": "A glisse : quand un angle à la base devient obtus, la hauteur sort du triangle",
+       "legend": "La hauteur est-elle toujours dans le triangle ?"
+      },
+      "Une hauteur passe par un sommet et est \\blank[c9]{perpendiculaire} au côté opposé."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que font les trois hauteurs ?",
+     "body": [
+      "Elles se coupent en un point : l’\\blank[c10]{orthocentre}. Dans un triangle rectangle, c’est le sommet de l’angle \\blank[c11]{droit}."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Les bissectrices",
+   "title": "À quoi sert une bissectrice ?",
+   "titleAr": "منصفات زوايا مثلث",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "bissectrice",
+       "recit": true,
+       "aspect": 1.4444,
+       "alt": "M avance sur la bissectrice : ses distances aux deux côtés restent égales",
+       "legend": "Que voit-on depuis la bissectrice ?"
+      },
+      "La bissectrice coupe un angle en deux angles \\blank[c12]{égaux}."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et dans un triangle ?",
+     "body": [
+      "Les trois bissectrices se coupent en un point $I$, à égale distance des trois côtés : le centre du cercle \\blank[c13]{inscrit}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ a pour angles $\\widehat A=80°$ et $\\widehat B=60°$. Les bissectrices de $\\widehat B$ et $\\widehat C$ se coupent en $I$. \\mot{calculer}{Calculer} $\\widehat{BIC}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Calculer $\\widehat C$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\widehat C",
+           "=",
+           "180°-140°=\\blank[a14]{40°}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Les moitiés",
+       "body": [
+        "Dans $BIC$, les angles en $B$ et $C$ mesurent $\\blank[a15]{30°}$ et $\\blank[a16]{20°}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\widehat{BIC}=180°-50°=\\blank[a17]{130°}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je sais si un triangle existe.",
+    "Je construis le cercle qui passe par trois points.",
+    "Je trace les hauteurs, même en dehors du triangle.",
+    "Je construis le cercle inscrit et je calcule des angles."
+   ]
+  }
+ ]
+}

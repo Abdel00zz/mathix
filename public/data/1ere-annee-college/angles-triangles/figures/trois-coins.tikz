@@ -1,0 +1,14 @@
+% les trois coins forment une ligne droite
+%! vue -0.8:5.8 -1.9:3.5
+% etape {Un triangle et ses trois coins.} : | t=1 1.4s | c=1 0.8s
+% etape {On détache les coins et on les met côte à côte.} : m=1 3s
+% bilan {Ils forment un angle plat : $\widehat A+\widehat B+\widehat C=\bleu{180°}$} : p=1 1s
+\coordinate (B) at (0,0); \coordinate (C) at (5,0); \coordinate (A) at (1.7,2.9);
+\draw[thick,trace=\t] (B) -- (C) -- (A) -- cycle;
+\begin{scope}[shift={({2.5*\m},{-1.5*\m})},rotate={0*\m}] \fill[blue,opacity={.35*\c}] (0,0) -- (0:.85) arc (0:59.6:.85) -- cycle; \end{scope}
+\begin{scope}[shift={({1.7+.8*\m},{2.9-4.4*\m})},rotate={239.6-180*\m}] \fill[gray,opacity={.45*\c}] (0,0) -- (0:.85) arc (0:79.1:.85) -- cycle; \end{scope}
+\begin{scope}[shift={({5-2.5*\m},{-1.5*\m})},rotate={138.7}] \fill[blue,opacity={.15*\c}] (0,0) -- (0:.85) arc (0:41.3:.85) -- cycle; \end{scope}
+\draw[blue,thick,opacity=\p] (1.2,-1.5) -- (3.8,-1.5);
+\node[above=2pt] at (A) {$A$};
+\node[left=2pt] at (B) {$B$};
+\node[right=2pt] at (C) {$C$};

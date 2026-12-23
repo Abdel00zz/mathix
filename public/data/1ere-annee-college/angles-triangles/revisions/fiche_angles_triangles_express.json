@@ -1,0 +1,299 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Angles et triangles",
+  "titleAr": "الزوايا والمثلثات",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Déchire les trois coins d’un triangle en papier. Pose-les côte à côte : ils forment une ligne droite. Ça marche avec tous les triangles !",
+   "Le triangle est la figure la plus simple, et la plus solide : on le voit dans les ponts, les grues, les toits.",
+   "On va mesurer ses angles, son tour et sa surface."
+  ],
+  "portrait": {
+   "name": "Euclide",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Euklid-von-Alexandria_1.jpg",
+   "alt": "Portrait de Euclide",
+   "dates": "~325–265 av. J.–C."
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Les angles",
+   "title": "Comment comparer deux angles ?",
+   "titleAr": "الزوايا",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Aigu",
+         "text": "$\\text{entre }0°\\text{ et }\\blank[c1]{90°}$"
+        },
+        {
+         "label": "Droit",
+         "text": "$90°$"
+        },
+        {
+         "label": "Obtus",
+         "text": "$\\text{entre }90°\\text{ et }\\blank[c2]{180°}$"
+        },
+        {
+         "label": "Plat",
+         "text": "$\\blank[c3]{180°}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quels angles vont ensemble ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "sommet",
+       "recit": true,
+       "aspect": 1.3333,
+       "alt": "Une droite tourne ; les angles opposés restent égaux",
+       "legend": "Que font deux droites qui se croisent ?"
+      },
+      {
+       "t": "ul",
+       "items": [
+        "Opposés par le sommet : ils sont \\blank[c4]{égaux}.",
+        "Complémentaires : leur somme fait \\blank[c5]{$90°$}.",
+        "Supplémentaires : leur somme fait \\blank[c6]{$180°$}.",
+        "Adjacents : même sommet, un côté commun, de part et d’autre de ce côté."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La somme",
+   "title": "Combien font les trois angles d’un triangle ?",
+   "titleAr": "مجموع زوايا مثلث",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "trois-coins",
+       "recit": true,
+       "aspect": 1.2222,
+       "alt": "Les trois coins du triangle sont placés côte à côte : ils forment un angle plat",
+       "legend": "Combien font les trois angles ?"
+      },
+      {
+       "t": "eq",
+       "text": "$\\widehat A+\\widehat B+\\widehat C=\\blank[c7]{180°}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ est un triangle avec $\\widehat A=50°$ et $\\widehat B=65°$. \\mot{calculer}{Calculer} $\\widehat C$. Que peut-on dire du triangle ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Enlever les deux angles connus",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\widehat C",
+           "=",
+           "180°-(50°+65°)=\\blank[a8]{65°}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "$\\widehat B=\\widehat C$ : le triangle est \\blank[a9]{isocèle} en $A$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Triangles particuliers",
+   "title": "Quels triangles faut-il connaître ?",
+   "titleAr": "المثلثات الخاصة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Isocèle en $A$",
+         "text": "$AB=AC\\ \\text{ et }\\ \\widehat B=\\blank[c10]{\\widehat C}$"
+        },
+        {
+         "label": "Équilatéral",
+         "text": "$\\text{trois côtés égaux, angles de }\\blank[c11]{60°}$"
+        },
+        {
+         "label": "Rectangle en $A$",
+         "text": "$\\widehat A=90°\\ \\text{ et }\\ \\widehat B+\\widehat C=\\blank[c12]{90°}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ est isocèle en $A$ et $\\widehat A=40°$. \\mot{calculer}{Calculer} $\\widehat B$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Deux angles égaux",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\widehat B+\\widehat C",
+           "=",
+           "180°-40°=140°"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Partager en deux",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\widehat B=\\blank[a13]{70°}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Périmètre et aire",
+   "title": "Comment mesurer un triangle ?",
+   "titleAr": "محيط ومساحة مثلث",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "aire",
+       "recit": true,
+       "aspect": 1.4651,
+       "alt": "Le sommet A glisse parallèlement à la base : l’aire reste la moitié du rectangle",
+       "legend": "Pourquoi divise-t-on par 2 ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Périmètre",
+         "text": "$P=AB+BC+CA$"
+        },
+        {
+         "label": "Aire",
+         "text": "$\\mathcal A=\\dfrac{b\\times h}{\\blank[c14]{2}}$",
+         "encadre": true
+        }
+       ]
+      },
+      "$h$ est la hauteur : elle est perpendiculaire à la base $b$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Un triangle rectangle a pour côtés $3$ cm, $4$ cm et $5$ cm. \\mot{calculer}{Calculer} son périmètre et son aire."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Le périmètre",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "P",
+           "=",
+           "3+4+5=\\blank[a15]{12}\\text{ cm}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "L’aire",
+       "body": [
+        "Les côtés de l’angle droit sont la base et la hauteur :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\mathcal A",
+           "=",
+           "\\dfrac{3\\times4}{2}=\\blank[a16]{6}\\text{ cm}^2"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je reconnais les angles et je calcule un angle manquant.",
+    "J’utilise la somme $180°$.",
+    "Je calcule les angles d’un triangle isocèle ou rectangle.",
+    "Je calcule le périmètre et l’aire d’un triangle."
+   ]
+  }
+ ]
+}

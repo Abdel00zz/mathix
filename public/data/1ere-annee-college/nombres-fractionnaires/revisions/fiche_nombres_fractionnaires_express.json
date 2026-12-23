@@ -1,0 +1,317 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Les nombres fractionnaires",
+  "titleAr": "الأعداد الكسرية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Une pizza, trois amis, deux parts mangées sur six. Est-ce autant qu’une part sur trois ? Oui : on peut écrire le même nombre de plusieurs façons.",
+   "La barre de fraction servait déjà au Maghreb, au XIIᵉ siècle, chez al-Hassar. Fibonacci l’a ensuite fait connaître en Europe.",
+   "On va voir les fractions comme des morceaux, puis comme des points d’une droite."
+  ],
+  "portrait": {
+   "name": "Leonardo Fibonacci",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Fibonacci.jpg",
+   "alt": "Portrait de Leonardo Fibonacci",
+   "dates": "~1170–1250"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Égalité",
+   "title": "Quand deux fractions sont-elles égales ?",
+   "titleAr": "تساوي عددين كسريين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "egalite",
+       "recit": true,
+       "aspect": 2.9231,
+       "alt": "Deux tiers d’une bande, recoupée en six : on lit quatre sixièmes",
+       "legend": "Pourquoi $\\dfrac23=\\dfrac46$ ?"
+      },
+      "On multiplie, ou on divise, en haut et en bas par le \\blank[c1]{même} nombre non nul :",
+      {
+       "t": "eq",
+       "text": "$\\dfrac ab=\\dfrac{a\\times k}{b\\times\\blank[c2]{k}}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment simplifier ?",
+     "body": [
+      "On divise en haut et en bas par le même nombre.",
+      {
+       "t": "eq",
+       "text": "$\\dfrac{18}{24}=\\dfrac{18\\div6}{24\\div6}=\\blank[c3]{\\dfrac34}$",
+       "encadre": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Comparer",
+   "title": "Comment comparer deux fractions ?",
+   "titleAr": "مقارنة عددين كسريين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "droite-fractions",
+       "recit": true,
+       "aspect": 3.68,
+       "alt": "Une droite graduée en quarts : sept quarts est entre 1 et 2",
+       "legend": "Où placer $\\dfrac74$ ?"
+      },
+      "$\\dfrac ab$ est le quotient de $a$ par $b$ : $\\dfrac74=7\\div4=\\blank[c4]{1{,}75}$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quelle est la règle ?",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Même dénominateur : la plus grande a le plus grand \\blank[c5]{numérateur}.",
+        "Sinon, on met au même \\blank[c6]{dénominateur}.",
+        "Si $a>b$, alors $\\dfrac ab$ est plus grande que $\\blank[c7]{1}$."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{comparer}{Comparer} $\\dfrac56$ et $\\dfrac79$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Un multiple commun",
+       "body": [
+        "$18$ est un multiple de $6$ et de $9$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Même dénominateur",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac56",
+           "=",
+           "\\dfrac{\\blank[a8]{15}}{18}"
+          ],
+          [
+           "",
+           "\\dfrac79",
+           "=",
+           "\\dfrac{\\blank[a9]{14}}{18}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\dfrac56>\\dfrac79$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Ajouter, soustraire",
+   "title": "Comment ajouter deux fractions ?",
+   "titleAr": "جمع وطرح الأعداد الكسرية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "somme",
+       "recit": true,
+       "aspect": 1.54,
+       "alt": "Un demi et un tiers : on coupe tout en sixièmes ; trois sixièmes plus deux sixièmes font cinq sixièmes",
+       "legend": "Pourquoi le même dénominateur ?"
+      },
+      "Avec le même dénominateur, on ajoute les numérateurs. Le dénominateur ne \\blank[c10]{change} pas.",
+      {
+       "t": "eq",
+       "text": "$\\dfrac ad+\\dfrac bd=\\dfrac{\\blank[c11]{a+b}}{d}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\dfrac34+\\dfrac56$ et $2-\\dfrac37$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La somme",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac34+\\dfrac56",
+           "=",
+           "\\dfrac{9}{12}+\\dfrac{\\blank[a12]{10}}{12}=\\blank[a13]{\\dfrac{19}{12}}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "La différence",
+       "body": [
+        "$2=\\dfrac{14}{7}$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "2-\\dfrac37",
+           "=",
+           "\\dfrac{14}{7}-\\dfrac37=\\blank[a14]{\\dfrac{11}{7}}"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On n’ajoute jamais les dénominateurs : $\\dfrac12+\\dfrac12=1$, pas $\\dfrac24$."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Multiplier, diviser",
+   "title": "Comment multiplier et diviser ?",
+   "titleAr": "ضرب وقسمة الأعداد الكسرية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "produit",
+       "recit": true,
+       "aspect": 1.3125,
+       "alt": "Les deux tiers des quatre cinquièmes d’un carré : huit cases sur quinze",
+       "legend": "Que veut dire $\\dfrac23\\times\\dfrac45$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Produit",
+         "text": "$\\dfrac ab\\times\\dfrac cd=\\dfrac{\\blank[c15]{a\\times c}}{\\blank[c16]{b\\times d}}$",
+         "encadre": true
+        },
+        {
+         "label": "Quotient",
+         "text": "$\\dfrac ab\\div\\dfrac cd=\\dfrac ab\\times\\blank[c17]{\\dfrac dc}$",
+         "encadre": true
+        }
+       ]
+      },
+      "Prendre « les $\\dfrac23$ de $60$ », c’est calculer $\\dfrac23\\times60$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\dfrac{5}{12}\\times\\dfrac{8}{15}$ et $\\dfrac34\\div\\dfrac98$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Simplifier avant de multiplier",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{5\\times8}{12\\times15}",
+           "=",
+           "\\dfrac{5\\times4\\times2}{4\\times3\\times5\\times3}=\\blank[a18]{\\dfrac29}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Multiplier par l’inverse",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac34\\times\\dfrac89",
+           "=",
+           "\\dfrac{24}{36}=\\blank[a19]{\\dfrac23}"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je simplifie une fraction.",
+    "Je compare deux fractions.",
+    "J’ajoute et je soustrais des fractions.",
+    "Je multiplie, je divise, je prends une fraction d’un nombre."
+   ]
+  }
+ ]
+}

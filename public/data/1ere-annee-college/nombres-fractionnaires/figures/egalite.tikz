@@ -1,0 +1,11 @@
+% deux tiers = quatre sixièmes : on recoupe, la surface ne bouge pas
+%! vue -0.4:7.2 -0.7:1.9
+% etape {Une bande coupée en $3{.}$ On en prend $2{.}$} : | g=1 1.2s | a=1 0.9s
+% etape {On recoupe chaque part en $2{.}$} : c=1 1.2s
+% etape {La partie bleue n’a pas changé : $4$ parts sur $6{.}$} : p=1 1s
+% bilan {$\dfrac23=\dfrac{2\times2}{3\times2}=\bleu{\dfrac46}$} : q=1 1s
+\fill[blue,opacity={.2*\a}] (0,0) rectangle (4.4,1.2);
+\draw[thick,trace=\g] (0,0) rectangle (6.6,1.2);
+\draw[thick,opacity=\g] (2.2,0) -- (2.2,1.2) (4.4,0) -- (4.4,1.2);
+\foreach \x in {1.1,3.3,5.5} { \draw[blue,dashed,trace=\c] (\x,0) -- (\x,1.2); }
+\foreach \x/\n in {.55/1,1.65/2,2.75/3,3.85/4} { \node[blue,opacity=\p,pulse=\q] at (\x,.6) {$\n$}; }

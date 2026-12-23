@@ -1,0 +1,12 @@
+% la sécante devient tangente
+%! vue -1.6:4.4 -1.2:4.9
+% etape {La droite $(AB)$ coupe la courbe en deux points.} : h=2 | g=1 0.8s | c=1 1.4s | s=1 1s
+% etape {$B$ glisse vers $A$ : la droite tourne.} : h=.02 4.2s
+% bilan {Position limite : la \bleu{tangente}. Sa pente est $\bleu{f'(1)}{.}$} : t=1 0.9s | p=1 0.8s
+\repere[x=$x$,y=$y$,sans valeurs]{-1.5:4.2}{-1.1:4.8}
+\draw[very thick,trace=\c] plot[domain=-1.4:3.05,samples=60] (\x,{\x*\x/2});
+\draw[blue,thick,opacity=\s] ({1-1.4},{.5-1.4*(1+\h/2)}) -- ({1+2.35},{.5+2.35*(1+\h/2)*min(1,1.75/(1+\h/2))}) ;
+\fill[opacity=\s] (1,.5) circle (2.8pt);
+\fill[blue,opacity=\s] ({1+\h},{(1+\h)*(1+\h)/2}) circle (2.8pt);
+\node[below right=2pt,opacity=\s] at (1,.5) {$A$};
+\node[blue,left=5pt,opacity={max(0,min(1,\s-\t))}] at ({1+\h},{(1+\h)*(1+\h)/2+.12}) {$B$};

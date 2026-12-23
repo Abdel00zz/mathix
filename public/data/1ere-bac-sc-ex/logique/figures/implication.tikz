@@ -1,0 +1,15 @@
+% P ⇒ Q : l'ensemble de P est à l'intérieur de celui de Q
+%! vue -3.4:3.4 -2.3:2.4
+% etape {Tous les nombres pairs.} : | q=1 1.3s
+% etape {Les multiples de $4$ sont tous à l’intérieur.} : r=1 1.3s
+% etape {$12$ est multiple de $4$, donc il est pair.} : a=1 0.8s
+% etape {$6$ est pair, mais \bleu{pas} multiple de $4{.}$} : b=1 0.8s
+% bilan {$P\Rightarrow Q$ est vraie, $Q\Rightarrow P$ est fausse.} : p=1 1s
+\draw[thick,fill=gray!8,opacity=\q] (0,0) ellipse (3.1 and 2);
+\draw[blue,very thick,fill=blue!10,opacity=\r] (-.85,-.15) ellipse (1.65 and 1.15);
+\node[opacity=\q] at (0,1.62) {pairs};
+\node[blue,opacity=\r] at (-.85,.55) {multiples de $4$};
+\fill[blue,opacity=\a] (-1.3,-.35) circle (2.4pt);
+\node[blue,right=3pt,opacity=\a] at (-1.3,-.35) {$12$};
+\fill[opacity=\b] (1.9,-.35) circle (2.4pt);
+\node[right=3pt,opacity=\b,pulse=\p] at (1.9,-.35) {$6$};

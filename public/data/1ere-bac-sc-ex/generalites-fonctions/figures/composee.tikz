@@ -1,0 +1,19 @@
+% la composée : la sortie de f est l'entrée de g
+%! vue -0.7:9.7 -1:2.5
+% etape {$f$ ajoute $1$, $g$ prend la racine carrée.} : x=.0 | a=1 1.2s
+% etape {$3$ entre dans $f$ : il en sort $4{.}$} : x=3.35 2s
+% etape {$4$ entre dans $g$ : il en sort $2{.}$} : x=6.35 2s | x=8.6 1.2s
+% bilan {$(g\circ f)(3)=g(\bleu{f(3)})=2$} : p=1 1s
+\draw[thick,rounded corners=5pt,fill=gray!12,opacity=\a] (1.4,0) rectangle (3.2,1.3);
+\draw[thick,rounded corners=5pt,fill=gray!12,opacity=\a] (5.4,0) rectangle (7.2,1.3);
+\draw[->,gray,thick,opacity=\a] (.4,.65) -- (1.35,.65);
+\draw[->,gray,thick,opacity=\a] (3.25,.65) -- (5.35,.65);
+\draw[->,gray,thick,opacity=\a] (7.25,.65) -- (8.2,.65);
+\node[opacity=\a] at (2.3,.65) {$x+1$};
+\node[opacity=\a] at (6.3,.65) {$\sqrt x$};
+\node[above=2pt,opacity=\a] at (2.3,1.3) {$f$};
+\node[above=2pt,opacity=\a] at (6.3,1.3) {$g$};
+\node[blue,opacity=\a] at (0,.65) {$3$};
+\node[blue,opacity={min(1,max(0,4*(\x-2.6)))},fill=white] at (4.25,.65) {$4$};
+\node[blue,opacity={min(1,max(0,3*(\x-8)))},pulse=\p] at (8.6,.65) {$2$};
+\draw[blue,very thick,opacity=\a] (.35,-.5) -- ({.35+max(.01,\x)},-.5);

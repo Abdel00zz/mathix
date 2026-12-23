@@ -1,0 +1,348 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Opérations sur les nombres décimaux",
+  "titleAr": "العمليات على الأعداد العشرية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Tu achètes un jus à $3$ dirhams et quatre gâteaux à $5$ dirhams. Combien paies-tu ? $3+4\\times5$ : attention, ce n’est pas $35$ !",
+   "Simon Stevin, un savant flamand, a rendu les nombres à virgule populaires en Europe.",
+   "Ici, on apprend dans quel ordre calculer, puis à calculer vite."
+  ],
+  "portrait": {
+   "name": "Simon Stevin",
+   "dates": "1548–1620",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Simon-stevin.jpeg?width=480",
+   "alt": "Portrait de Simon Stevin"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Les priorités",
+   "title": "Dans quel ordre calculer ?",
+   "titleAr": "أولويات العمليات",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "priorite",
+       "recit": true,
+       "aspect": 1.8718,
+       "alt": "3 + 4 × 5 : quatre paquets de cinq, plus trois, font 23",
+       "legend": "Pourquoi la multiplication passe-t-elle d’abord ?"
+      },
+      "Sans parenthèses, on fait d’abord les \\blank[c1]{multiplications} et les divisions, puis les additions et les soustractions."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et avec des parenthèses ?",
+     "body": [
+      "On commence par le calcul entre \\blank[c2]{parenthèses}. S’il y en a plusieurs, on commence par les plus \\blank[c3]{intérieures}.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Sans parenthèses",
+         "text": "$3+4\\times5=\\blank[c4]{23}$"
+        },
+        {
+         "label": "Avec parenthèses",
+         "text": "$(3+4)\\times5=\\blank[c5]{35}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et s’il n’y a que des $+$ et des $-$ ?",
+     "body": [
+      "On calcule de \\blank[c6]{gauche} à droite.",
+      {
+       "t": "eq",
+       "text": "$12-5+3=7+3=\\blank[c7]{10}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $A=25-2\\times(3+4{,}5)+6\\div2$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Les parenthèses",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "A",
+           "=",
+           "25-2\\times\\blank[a8]{7{,}5}+6\\div2"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "La multiplication et la division",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "A",
+           "=",
+           "25-\\blank[a9]{15}+3"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "De gauche à droite",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "A",
+           "=",
+           "10+3"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$A=\\blank[a10]{13}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Une étape par ligne : on se trompe moins."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La distributivité",
+   "title": "Comment calculer plus vite ?",
+   "titleAr": "توزيعية الضرب على الجمع والطرح",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "partage-aire",
+       "recit": true,
+       "aspect": 1.9,
+       "alt": "Sept colonnes de quatre points, séparées en cinq et deux : 4 × 7 = 4 × 5 + 4 × 2",
+       "legend": "Pourquoi $k(a+b)=ka+kb$ ?"
+      },
+      {
+       "t": "eq",
+       "text": "$k\\times(a+b)=k\\times a+\\blank[c11]{k\\times b}$",
+       "encadre": true
+      },
+      "Ça marche dans les deux sens."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et avec une soustraction ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "difference-aire",
+       "recit": true,
+       "aspect": 1.775,
+       "alt": "Un rectangle de longueur 10 dont on enlève une bande de largeur 1 : 6 × 9 = 6 × 10 − 6 × 1",
+       "legend": "Et avec une différence ?"
+      },
+      {
+       "t": "eq",
+       "text": "$k\\times(a-b)=k\\times a-\\blank[c12]{k\\times b}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} de tête $B=25\\times102$ et $C=6{,}3\\times47+6{,}3\\times53$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Séparer $102$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "B",
+           "=",
+           "25\\times(100+\\blank[a13]{2})"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "2\\,500+50"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$B=\\blank[a14]{2\\,550}$"
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Mettre $6{,}3$ en facteur",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "C",
+           "=",
+           "\\blank[a15]{6{,}3}\\times(47+53)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "6{,}3\\times100"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$C=\\blank[a16]{630}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Un problème",
+   "title": "Comment écrire un seul calcul ?",
+   "titleAr": "حل مسألة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On écrit un calcul qui raconte l’histoire, puis on le fait dans le bon ordre.",
+      {
+       "t": "ul",
+       "items": [
+        "« en tout » : on ajoute.",
+        "« fois », « chacun » : on multiplie.",
+        "« il reste » : on \\blank[c17]{soustrait}."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Salma a $200$ dirhams. Elle achète $3$ cahiers à $12{,}50$ dirhams et $2$ livres à $45$ dirhams. Combien lui reste-t-il ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire le calcul",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$200-(3\\times12{,}5+2\\times\\blank[a18]{45})$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "",
+           "=",
+           "200-(37{,}5+90)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "200-\\blank[a19]{127{,}5}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "Il lui reste $72{,}50$ dirhams."
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Vérifier",
+       "body": [
+        "$127{,}5+72{,}5=200$. C’est juste."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je calcule dans le bon ordre, avec ou sans parenthèses.",
+    "J’utilise $k(a+b)=ka+kb$ dans les deux sens.",
+    "Je traduis un problème par un seul calcul."
+   ]
+  }
+ ]
+}

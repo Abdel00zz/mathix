@@ -1,0 +1,262 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Les équations",
+  "titleAr": "المعادلات",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Un cadeau et $3$ kg de pommes pèsent $8$ kg. Combien pèse le cadeau ? On enlève les pommes… des deux côtés de la balance.",
+   "Al-Khwarizmi a écrit le premier grand livre sur les équations. Le mot « algèbre » vient de son titre : al-jabr.",
+   "Une équation est une balance en équilibre. On la garde toujours en équilibre."
+  ],
+  "portrait": {
+   "name": "Al-Khwarizmi",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_ibn_Musa_al-Khwarizmi.jpg",
+   "alt": "Portrait de Al-Khwarizmi",
+   "dates": "~780–850"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Une équation",
+   "title": "Qu’est-ce qu’une équation ?",
+   "titleAr": "ما هي المعادلة؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "C’est une égalité avec un nombre inconnu, souvent appelé $x$. Résoudre, c’est trouver \\blank[c1]{toutes} les valeurs de $x$ qui rendent l’égalité vraie."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$4$ est-il solution de $3x-2=x+6$ ? Et $5$ ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Tester $4$",
+       "body": [
+        "$3\\times4-2=\\blank[a2]{10}$ et $4+6=\\blank[a3]{10}$. Oui."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Tester $5$",
+       "body": [
+        "$3\\times5-2=13$ et $5+6=11$. \\blank[a4]{Non}."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Résoudre",
+   "title": "Comment trouver $x$ ?",
+   "titleAr": "حل معادلة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "balance-addition",
+       "recit": true,
+       "aspect": 1.814,
+       "alt": "Une balance : x + 3 = 8 ; on enlève 3 des deux côtés ; x = 5",
+       "legend": "Que faire sans casser l’équilibre ?"
+      },
+      "On peut ajouter ou enlever le \\blank[c5]{même} nombre des deux côtés.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$x+a=b\\quad\\text{donne}\\quad x=\\blank[c6]{b-a}$",
+         "encadre": true
+        },
+        {
+         "label": "",
+         "text": "$x-a=b\\quad\\text{donne}\\quad x=\\blank[c7]{b+a}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et si $x$ est multiplié ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "balance-produit",
+       "recit": true,
+       "aspect": 1.6364,
+       "alt": "Trois sacs x pèsent 12 : on partage en trois parts égales ; x = 4",
+       "legend": "Et quand $x$ est multiplié ?"
+      },
+      "On divise les deux côtés par le même nombre non nul.",
+      {
+       "t": "eq",
+       "text": "$ax=b\\quad\\text{donne}\\quad x=\\blank[c8]{\\dfrac ba}\\qquad(a\\neq0)$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} $5x-4=2x+11$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Les $x$ d’un côté",
+       "body": [
+        "On enlève $2x$ des deux côtés :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "3x-4",
+           "=",
+           "11"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Les nombres de l’autre",
+       "body": [
+        "On ajoute $4$ des deux côtés :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "3x",
+           "=",
+           "\\blank[a9]{15}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Diviser et vérifier",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=\\blank[a10]{5}$"
+         ]
+        },
+        "$5\\times5-4=21$ et $2\\times5+11=21$. C’est juste.",
+        {
+         "t": "reflexe",
+         "text": "On vérifie toujours dans l’équation de départ."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Un problème",
+   "title": "Comment traduire un problème ?",
+   "titleAr": "حل مسألة باستعمال معادلة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "ol",
+       "items": [
+        "On choisit l’inconnue : « soit $x$… ».",
+        "On écrit l’\\blank[c11]{équation}.",
+        "On la résout.",
+        "On vérifie, puis on \\blank[c12]{répond} par une phrase."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Yassine a $8$ ans de plus que sa sœur. À eux deux, ils ont $30$ ans. Quel âge a sa sœur ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Choisir l’inconnue",
+       "body": [
+        "Soit $x$ l’âge de la sœur. Yassine a $\\blank[a13]{x+8}$ ans."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Écrire et résoudre",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x+x+8",
+           "=",
+           "30"
+          ],
+          [
+           "",
+           "2x",
+           "=",
+           "\\blank[a14]{22}"
+          ],
+          [
+           "",
+           "x",
+           "=",
+           "\\blank[a15]{11}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Vérifier et répondre",
+       "body": [
+        "$11+19=30$. Sa sœur a $11$ ans."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je teste si un nombre est solution.",
+    "Je résous une équation et je vérifie.",
+    "Je traduis un problème par une équation."
+   ]
+  }
+ ]
+}

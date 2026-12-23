@@ -1,0 +1,15 @@
+% une droite glisse : deux points, un point, aucun
+%! vue -3:3.6 -2.5:2.6
+% etape {Une droite près du centre coupe le cercle en \bleu{deux} points.} : x=.7 | c=1 1.2s | d=1 1s
+% etape {Elle s’éloigne : les deux points se rapprochent.} : x=1.7 2s
+% etape {À distance $r$, il ne reste qu’\bleu{un} point.} : x=2.1 1.6s | r=1 0.8s
+% bilan {La tangente est \bleu{perpendiculaire} au rayon.} : p=1 1s
+\draw[thick,trace=\c] (0,0) circle (2.1);
+\draw[blue,very thick,opacity=\d] (\x,-2.35) -- (\x,2.4);
+\fill[blue,opacity=\d] (\x,{sqrt(max(0,4.41-\x*\x))}) circle (2.8pt) (\x,{-sqrt(max(0,4.41-\x*\x))}) circle (2.8pt);
+\draw[thick,opacity=\r] (0,0) -- (2.1,0);
+\draw[blue,opacity=\r] (1.84,0) -- (1.84,.26) -- (2.1,.26);
+\fill (0,0) circle (2.2pt);
+\node[left=3pt] at (0,0) {$O$};
+\node[right=4pt,opacity=\r] at (2.1,-.25) {$A$};
+\node[above=2pt,opacity=\r] at (1.05,0) {$r$};

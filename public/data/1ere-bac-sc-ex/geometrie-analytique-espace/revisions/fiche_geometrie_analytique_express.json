@@ -1,136 +1,513 @@
 {
-  "format": "express",
-  "version": 1,
-  "header": {
-    "title": "Géométrie analytique dans l'espace",
-    "subtitle": "Révision express",
-    "subtitleAr": "مراجعة سريعة",
-    "context": "1ère Bac Sciences Expérimentales"
-  },
-  "accueil": {
-    "intro": [
-      "Repérage, droites et plans dans l'espace"
-    ]
-  },
-  "sections": [
-    {
-      "id": "a",
-      "title": "Repérer un point dans l'espace",
-      "court": "Repérer un point dans l'espace",
-      "depart": "Dans un repère $(O,\\overrightarrow{i},\\overrightarrow{j},\\overrightarrow{k})$, chaque point $M$ possède trois coordonnées : $M(x_M,y_M,z_M)$. Elles permettent de traduire une situation géométrique en calculs rigoureux.",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Coordonnées d'un vecteur",
-          "body": [
-            "Si $A(x_A,y_A,z_A)$ et $B(x_B,y_B,z_B)$, alors",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overrightarrow{AB}(x_B-x_A,\\;y_B-y_A,\\;z_B-z_A)}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Milieu d'un segment",
-          "body": [
-            "Le milieu $I$ de $[AB]$ est donné par",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{I\\left(\\frac{x_A+x_B}{2},\\frac{y_A+y_B}{2},\\frac{z_A+z_B}{2}\\right)}$"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "b",
-      "title": "Droite de l'espace",
-      "court": "Droite de l'espace",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Une droite est déterminée par un point et un vecteur directeur non nul."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Représentation paramétrique",
-          "body": [
-            "La droite $(D)$ passant par $A(x_A,y_A,z_A)$ et de vecteur directeur $\\overrightarrow{u}(a,b,c)$ admet la représentation",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\begin{cases}x=x_A+at\\\\y=y_A+bt\\\\z=z_A+ct\\end{cases}\\quad(t\\in\\mathbb{R})}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Écrivons une \\mot{parametrique}{représentation paramétrique} de la droite passant par $A(1,-1,2)$ et de \\mot{directeur}{vecteur directeur} $\\overrightarrow{u}(2,3,-1)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "On obtient $x=\\blank[b1]{1+2t}$, $y=\\blank[b2]{-1+3t}$ et $z=\\blank[b3]{2-t}$, avec $t\\in\\mathbb{R}$."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "c",
-      "title": "Plan de l'espace",
-      "court": "Plan de l'espace",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Équation cartésienne",
-          "body": [
-            "Un plan $(P)$ d'équation $ax+by+cz+d=0$, où $(a,b,c)\\neq(0,0,0)$, possède pour vecteur normal $\\overrightarrow{n}(a,b,c)$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Appartenance à un plan",
-          "body": [
-            "Pour vérifier que $M(x_M,y_M,z_M)$ appartient à $(P)$, on remplace ses coordonnées dans l'équation du plan. L'égalité doit être vérifiée."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Un vecteur normal est perpendiculaire au plan. Ne pas le confondre avec un vecteur directeur d'une droite contenue dans le plan."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "d",
-      "title": "Positions relatives",
-      "court": "Positions relatives",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Droite et plan",
-          "body": [
-            "Si $\\overrightarrow{u}(a,b,c)$ est un vecteur directeur de $(D)$ et $\\overrightarrow{n}(\\alpha,\\beta,\\gamma)$ un vecteur normal de $(P)$, alors $\\overrightarrow{u}\\cdot\\overrightarrow{n}=0$ signifie que la droite est parallèle au plan ou incluse dans ce plan."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Distinguer les cas",
-          "body": [
-            "On calcule d'abord $\\overrightarrow{u}\\cdot\\overrightarrow{n}$. S'il est non nul, la droite coupe le plan en un unique point. S'il est nul, on teste un point de la droite dans l'équation du plan pour décider entre droite parallèle et droite incluse."
-          ]
-        }
-      ]
-    }
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Géométrie analytique dans l’espace",
+  "titleAr": "الهندسة التحليلية في الفضاء",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Un drone vole tout droit. Devant lui, un rideau laser invisible. Va-t-il le traverser ? Où, et quand ?",
+   "Gaspard Monge a appris aux ingénieurs à étudier l’espace sur une feuille plate.",
+   "Ici, trois nombres suffisent pour suivre le drone, décrire le rideau et trouver le point de passage."
   ],
-  "origine": "data/1ere-bac-sc-ex/geometrie-analytique-espace/revisions/fiche_geometrie_analytique_cours.json"
+  "portrait": {
+   "name": "Gaspard Monge",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Gaspard_monge.jpg",
+   "alt": "Portrait de Gaspard Monge",
+   "dates": "1746–1818"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Droites",
+   "title": "Où est le drone à l’instant $t$ ?",
+   "titleAr": "تمثيل بارامتري لمستقيم",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "drone",
+       "recit": true,
+       "aspect": 1.1905,
+       "alt": "Le drone part de A(1 ; 0 ; 1) et avance du vecteur u(1 ; 2 ; 1) à chaque seconde ; à t = 2 il est en (3 ; 4 ; 3)",
+       "legend": "Que se passe-t-il à chaque seconde ?"
+      },
+      "La droite passe par $A(x_A\\,;y_A\\,;z_A)$ et suit $\\vec u(a\\,;b\\,;c)$. On écrit $\\overrightarrow{AM}=t\\,\\vec u$, coordonnée par coordonnée :",
+      {
+       "t": "eq",
+       "text": "$\\begin{cases}x=x_A+\\blank[c1]{at}\\\\y=y_A+\\blank[c2]{bt}\\\\z=z_A+\\blank[c3]{ct}\\end{cases}\\qquad t\\in\\mathbb R$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment lire cette écriture ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Les nombres seuls",
+         "text": "$\\text{un \\blank[c4]{point} de la droite}$"
+        },
+        {
+         "label": "Les nombres devant $t$",
+         "text": "$\\text{un \\blank[c5]{vecteur directeur}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Le drone part de $A(1\\,;0\\,;1)$ avec $\\vec u(1\\,;2\\,;1)$.",
+      {
+       "t": "ol",
+       "items": [
+        "Écrire sa trajectoire.",
+        "Passe-t-il par $B(4\\,;6\\,;4)$ ? Et par $C(2\\,;2\\,;3)$ ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "La trajectoire",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=1+t,\\quad y=\\blank[a6]{2t},\\quad z=\\blank[a7]{1+t}$"
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Le point $B$",
+       "body": [
+        "$1+t=4$ donne $t=\\blank[a8]{3}$. Alors $y=6$ et $z=4$ : oui, à $t=3$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Le point $C$",
+       "body": [
+        "$1+t=2$ donne $t=1$. Mais alors $z=\\blank[a9]{2}$, et non $3$ : non.",
+        {
+         "t": "reflexe",
+         "text": "Le même $t$ doit marcher pour les trois coordonnées."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Plans",
+   "title": "Comment décrire le rideau laser ?",
+   "titleAr": "تمثيل بارامتري ومعادلة ديكارتية لمستوى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Avec deux directions",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "plan",
+       "recit": true,
+       "aspect": 1.8108,
+       "alt": "M part de A, avance de x fois u puis de y fois v, et parcourt tout le plan",
+       "legend": "Comment atteindre tous les points d’un plan ?"
+      },
+      "$P$ passe par $A$, avec $\\vec u$ et $\\vec v$ non colinéaires :",
+      {
+       "t": "eq",
+       "text": "$\\begin{cases}x=x_A+a\\,t+a'\\blank[c10]{t'}\\\\y=y_A+b\\,t+b'\\blank[c11]{t'}\\\\z=z_A+c\\,t+c'\\blank[c12]{t'}\\end{cases}\\qquad t,t'\\in\\mathbb R$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Avec une seule équation",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "equation",
+       "recit": true,
+       "aspect": 1.1613,
+       "alt": "Le plan x + y + z = 3 coupe les axes en 3 ; un point du plan garde la somme 3, un point qui sort du plan non",
+       "legend": "Que dit l’équation $x+y+z=3$ ?"
+      },
+      {
+       "t": "eq",
+       "text": "$ax+by+cz+d=0$",
+       "encadre": true
+      },
+      "Pour savoir si $M$ est dans le plan, on \\blank[c13]{remplace} $x$, $y$ et $z$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment trouver cette équation ?",
+     "body": [
+      "$M$ est dans le plan quand $\\overrightarrow{AM}$, $\\vec u$ et $\\vec v$ sont \\blank[c14]{coplanaires} :",
+      {
+       "t": "eq",
+       "text": "$\\det(\\overrightarrow{AM},\\vec u,\\vec v)=\\blank[c15]{0}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Trouver une équation du plan passant par $A(1\\,;1\\,;1)$, de directions $\\vec u(1\\,;0\\,;-1)$ et $\\vec v(0\\,;1\\,;-1)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire le déterminant",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(x-1)\\begin{vmatrix}0&1\\\\-1&-1\\end{vmatrix}-(y-1)\\begin{vmatrix}1&0\\\\-1&-1\\end{vmatrix}+(z-1)\\begin{vmatrix}1&0\\\\0&1\\end{vmatrix}",
+           "=",
+           "0"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(x-1)\\times\\blank[a16]{1}+(y-1)+(z-1)",
+           "=",
+           "0"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$x+y+z=\\blank[a17]{3}$"
+         ]
+        },
+        "C’est le plan de la figure."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Droite et plan",
+   "title": "Le drone traverse-t-il le rideau ?",
+   "titleAr": "الأوضاع النسبية لمستقيم ومستوى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "traversee",
+       "recit": true,
+       "aspect": 1.5102,
+       "alt": "Une droite penchée perce le plan en un point ; horizontale au-dessus, elle ne le touche pas ; posée dessus, elle y reste",
+       "legend": "La droite traverse-t-elle le plan ?"
+      },
+      "On remplace $x$, $y$, $z$ de la droite dans l’équation du plan. Il reste une équation en $t$ :",
+      {
+       "t": "table",
+       "head": [
+        "On trouve",
+        "Points communs",
+        "La droite est"
+       ],
+       "rows": [
+        [
+         "une valeur de $t$",
+         "\\blank[c18]{un}",
+         "sécante au plan"
+        ],
+        [
+         "$0=5$, impossible",
+         "\\blank[c19]{aucun}",
+         "parallèle au plan"
+        ],
+        [
+         "$0=0$, toujours vrai",
+         "\\blank[c20]{tous}",
+         "dans le plan"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Trajectoire du drone : $x=1+t$, $y=2t$, $z=1+t$. Rideau : $x+y+z=10$. Où et quand le traverse-t-il ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Remplacer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(1+t)+2t+(1+t)",
+           "=",
+           "10"
+          ],
+          [
+           "",
+           "2+\\blank[a21]{4t}",
+           "=",
+           "10"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Résoudre",
+       "body": [
+        "$t=\\blank[a22]{2}$ : il traverse au bout de $2$ secondes."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Trouver le point",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$I(3\\,;\\blank[a23]{4}\\,;3)$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On vérifie : $3+4+3=10$."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Deux plans",
+   "title": "Où deux plans se coupent-ils ?",
+   "titleAr": "الأوضاع النسبية لمستويين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "deux-plans",
+       "recit": true,
+       "aspect": 1.4151,
+       "alt": "Deux plans penchés l’un sur l’autre se coupent suivant une droite ; quand ils ont la même direction, ils ne se touchent plus",
+       "legend": "Quelle trace laissent deux plans ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Coefficients de $x$, $y$, $z$ proportionnels",
+         "text": "$\\text{plans \\blank[c24]{parallèles}, ou confondus}$"
+        },
+        {
+         "label": "Sinon",
+         "text": "$\\text{ils se coupent suivant une \\blank[c25]{droite}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Une droite peut donc avoir deux équations",
+     "body": [
+      {
+       "t": "eq",
+       "text": "$\\begin{cases}ax+by+cz+d=0\\\\a'x+b'y+c'z+d'=0\\end{cases}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$P$ : $x+y+z=3$ et $Q$ : $x-y=1$. Trouver leur intersection."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Comparer les coefficients",
+       "body": [
+        "$(1\\,;1\\,;1)$ et $(1\\,;-1\\,;0)$ ne sont pas \\blank[a26]{proportionnels} : les plans se coupent."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Choisir une lettre comme paramètre",
+       "body": [
+        "On pose $y=t$. Alors $x=\\blank[a27]{1+t}$, puis $z=3-x-y=\\blank[a28]{2-2t}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "C’est la droite passant par $(1\\,;0\\,;2)$, de vecteur directeur $(1\\,;1\\,;\\blank[a29]{-2})$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e",
+   "court": "Deux droites",
+   "title": "Sans point commun, sont-elles parallèles ?",
+   "titleAr": "الأوضاع النسبية لمستقيمين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "croisement",
+       "recit": true,
+       "aspect": 1.1132,
+       "alt": "Vues de dessus, deux droites semblent se couper ; de côté, on voit que l’une passe au-dessus de l’autre",
+       "legend": "Ces deux droites se coupent-elles ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Vecteurs directeurs colinéaires",
+         "text": "$\\text{droites \\blank[c30]{parallèles}, ou confondues}$"
+        },
+        {
+         "label": "Non colinéaires, un point commun",
+         "text": "$\\text{droites \\blank[c31]{sécantes}}$"
+        },
+        {
+         "label": "Non colinéaires, aucun point commun",
+         "text": "$\\text{droites \\blank[c32]{non coplanaires}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "Attention",
+     "body": [
+      "Donne deux lettres différentes aux paramètres : deux drones ne passent pas forcément au même point au même moment."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$D$ : $x=1+t$, $y=2t$, $z=1+t$ et $D'$ : $x=1+s$, $y=3-s$, $z=2$. Se coupent-elles ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Comparer les directions",
+       "body": [
+        "$(1\\,;2\\,;1)$ et $(1\\,;-1\\,;0)$ ne sont pas \\blank[a33]{colinéaires} : elles ne sont pas parallèles."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Chercher un point commun",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "1+t",
+           "=",
+           "2\\quad\\text{donc }t=\\blank[a34]{1}"
+          ],
+          [
+           "",
+           "1+t",
+           "=",
+           "1+s\\quad\\text{donc }s=\\blank[a35]{1}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Vérifier la dernière coordonnée",
+       "body": [
+        "$2t=2$ et $3-s=\\blank[a36]{2}$ : c’est bon.",
+        {
+         "t": "resultat",
+         "parts": [
+          "Elles se coupent en $(2\\,;2\\,;2)$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "J’écris une représentation paramétrique et je teste un point.",
+    "Je passe d’un point et de deux directions à l’équation d’un plan.",
+    "Je trouve le point d’intersection d’une droite et d’un plan.",
+    "Je trouve la droite commune à deux plans.",
+    "Je dis si deux droites sont parallèles, sécantes ou non coplanaires."
+   ]
+  }
+ ]
 }

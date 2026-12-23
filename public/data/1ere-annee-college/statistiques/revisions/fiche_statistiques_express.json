@@ -1,0 +1,224 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Statistiques",
+  "titleAr": "الإحصاء",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Quel est le sport préféré de ta classe ? Pour répondre, on demande, on compte, puis on dessine.",
+   "Florence Nightingale a dessiné des chiffres pour que tout le monde les comprenne d’un coup d’œil.",
+   "Compter, comparer, dessiner : voilà le programme."
+  ],
+  "portrait": {
+   "name": "Florence Nightingale",
+   "dates": "1820–1910",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Florence_Nightingale_(H_Hering_NPG_x82368).jpg?width=480",
+   "alt": "Portrait de Florence Nightingale"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Compter",
+   "title": "Comment organiser des réponses ?",
+   "titleAr": "الحصيص والحصيص الإجمالي",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "compter",
+       "recit": true,
+       "aspect": 1.0462,
+       "alt": "Vingt réponses mélangées se rangent en trois colonnes : 9, 6 et 5",
+       "legend": "Comment ranger les réponses ?"
+      },
+      {
+       "t": "ul",
+       "items": [
+        "L’effectif d’une valeur est le nombre de fois où elle \\blank[c1]{apparaît}.",
+        "L’effectif \\blank[c2]{total} est la somme de tous les effectifs."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Fréquence",
+   "title": "Comment comparer deux groupes ?",
+   "titleAr": "التردد والنسبة المئوية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On compare des fréquences, pas des effectifs :",
+      {
+       "t": "eq",
+       "text": "$f=\\dfrac{\\text{effectif}}{\\blank[c3]{\\text{effectif total}}}$",
+       "encadre": true
+      },
+      "On l’écrit aussi en \\blank[c4]{pourcentage}. La somme des fréquences est \\blank[c5]{$1$}, ou $100\\,\\%$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Voici les sports préférés de $20$ élèves. \\mot{calculer}{Calculer} les fréquences en pourcentage.",
+      {
+       "t": "table",
+       "head": [
+        "Sport",
+        "Football",
+        "Basket",
+        "Natation"
+       ],
+       "rows": [
+        [
+         "Effectif",
+         "$9$",
+         "$6$",
+         "$5$"
+        ]
+       ],
+       "rowHead": true
+      }
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Le football",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{9}{20}",
+           "=",
+           "0{,}45=\\blank[a6]{45}\\,\\%"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Les deux autres",
+       "body": [
+        "Basket : $\\dfrac{6}{20}=\\blank[a7]{30}\\,\\%$. Natation : $\\dfrac{5}{20}=\\blank[a8]{25}\\,\\%$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Vérifier",
+       "body": [
+        "$45+30+25=100$. C’est juste."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Dessiner",
+   "title": "Quel diagramme choisir ?",
+   "titleAr": "التمثيلات المبيانية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "batons",
+       "recit": true,
+       "aspect": 1.3455,
+       "alt": "Diagramme en bâtons : 9 pour le football, 6 pour le basket, 5 pour la natation",
+       "legend": "Comment lire un diagramme en bâtons ?"
+      },
+      "Dans un diagramme en bâtons, la \\blank[c9]{hauteur} donne l’effectif."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et le diagramme circulaire ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "disque",
+       "recit": true,
+       "aspect": 1.0943,
+       "alt": "Un disque partagé : 45 % soit 162°, 30 % soit 108°, 25 % soit 90°",
+       "legend": "Comment partager le disque ?"
+      },
+      "L’angle est proportionnel à l’effectif : $1\\,\\%$ correspond à $\\blank[c10]{3{,}6}°$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Dans une classe de $30$ élèves, $12$ viennent à pied. Quel angle faut-il dans un diagramme circulaire ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La fréquence",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{12}{30}",
+           "=",
+           "\\blank[a11]{0{,}4}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "L’angle",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "0{,}4\\times360",
+           "=",
+           "\\blank[a12]{144}°"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Bâtons pour comparer les effectifs, disque pour comparer des parts."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je construis un tableau d’effectifs.",
+    "Je calcule une fréquence et je compare deux groupes.",
+    "Je lis et je construis un diagramme."
+   ]
+  }
+ ]
+}

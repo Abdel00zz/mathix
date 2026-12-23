@@ -1,0 +1,17 @@
+% associativité : deux points remplacés par un seul
+%! vue -1.3:7.7 -1:5
+% etape {$(A,1)$, $(B,2)$ et $(C,3){.}$} : | t=1 1.3s
+% etape {$H$ remplace $A$ et $B$, avec le poids $1+2=3{.}$} : h=1 1.2s
+% etape {Il reste $(H,3)$ et $(C,3)$ : $G$ est au milieu.} : d=1 1.1s | g=1 0.8s
+% bilan {On remplace deux points par \bleu{un seul}.} : p=1 1s
+\coordinate (A) at (0,0); \coordinate (B) at (6.6,0); \coordinate (C) at (2.4,4.2); \coordinate (H) at (4.4,0); \coordinate (G) at (3.4,2.1);
+\draw[thick,trace=\t] (A) -- (B) -- (C) -- cycle;
+\draw[blue,thick,trace=\d] (H) -- (C);
+\fill (A) circle (2pt); \fill (B) circle (2pt); \fill (C) circle (2pt);
+\fill[blue,opacity=\h] (H) circle (3pt);
+\fill[blue,opacity=\g,pulse=\p] (G) circle (3.6pt);
+\node[below left=1pt] at (A) {$A(1)$};
+\node[below right=1pt] at (6.2,0) {$B(2)$};
+\node[above=2pt] at (C) {$C(3)$};
+\node[blue,below=4pt,opacity=\h] at (H) {$H(3)$};
+\node[blue,right=5pt,opacity=\g] at (G) {$G$};

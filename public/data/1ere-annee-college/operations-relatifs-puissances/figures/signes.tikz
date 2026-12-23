@@ -1,0 +1,8 @@
+% la table de −2 continue : à chaque ligne, on ajoute 2
+%! vue -0.4:5.4 -0.5:4.6
+% etape {La table de $-2{.}$ À chaque ligne, le résultat \bleu{augmente de $2$}.} : | a=1, b=1, c=1, d=1 ~cascade 3s
+% etape {On continue sous zéro, avec la même règle.} : e=1, f=1 ~cascade 2.2s
+% bilan {$(-2)\times(-2)=\bleu{4}$} : p=1 1.2s
+\foreach \n/\r/\y/\o in {3/-6/4.1/\a,2/-4/3.3/\b,1/-2/2.5/\c,0/0/1.7/\d} { \node[opacity=\o] at (1,\y) {$(-2)\times\n$}; \node[opacity=\o] at (2.6,\y) {$=$}; \node[opacity=\o] at (3.5,\y) {$\r$}; }
+\foreach \n/\r/\y/\o in {-1/2/.9/\e,-2/4/.1/\f} { \node[blue,opacity=\o] at (1,\y) {$(-2)\times(\n)$}; \node[blue,opacity=\o] at (2.6,\y) {$=$}; \node[blue,opacity=\o,pulse=\p] at (3.5,\y) {$\r$}; }
+\foreach \y/\o in {3.7/\b,2.9/\c,2.1/\d,1.3/\e,.5/\f} { \node[gray,font=\small,opacity=\o] at (4.7,\y) {$+2$}; }

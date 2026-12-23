@@ -1,0 +1,17 @@
+% 1/2 + 1/3 : il faut des parts de même taille
+%! vue -0.4:7.3 -0.6:4.4
+% etape {Une moitié et un tiers : les parts n’ont pas la même taille.} : | a=1 1s | b=1 1s
+% etape {On recoupe tout en $6{.}$} : c=1 1.4s
+% etape {On met les parts bout à bout.} : s=1 2s
+% bilan {$\dfrac12+\dfrac13=\dfrac36+\dfrac26=\bleu{\dfrac56}$} : p=1 1s
+\fill[blue,opacity={.22*\a*(1-.6*\s)}] (0,3) rectangle (3,3.9);
+\fill[gray,opacity={.35*\b*(1-.6*\s)}] (0,1.6) rectangle (2,2.5);
+\draw[thick,opacity=\a] (0,3) rectangle (6,3.9);
+\draw[thick,opacity=\b] (0,1.6) rectangle (6,2.5);
+\foreach \x in {1,2,3,4,5} { \draw[gray,opacity=\c] (\x,3) -- (\x,3.9) (\x,1.6) -- (\x,2.5) (\x,0) -- (\x,.9); }
+\draw[thick,opacity=\c] (0,0) rectangle (6,.9);
+\fill[blue,opacity={.22*min(1,3*\s)}] (0,{3-3*\s}) rectangle (3,{3.9-3*\s});
+\fill[gray,opacity={.35*min(1,3*\s)}] ({3*\s},{1.6-1.6*\s}) rectangle ({2+3*\s},{2.5-1.6*\s});
+\node[right,opacity=\a] at (6.2,3.45) {$\frac12$};
+\node[right,opacity=\b] at (6.2,2.05) {$\frac13$};
+\node[blue,right,opacity=\p,pulse=\p] at (6.2,.45) {$\frac56$};

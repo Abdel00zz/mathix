@@ -1,0 +1,400 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Limites d’une fonction numérique",
+  "titleAr": "نهاية دالة عددية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "$\\dfrac{\\sin x}{x}$ n’existe pas en $x=0$. Pourtant, tout près de $0$, ses valeurs se serrent autour d’un seul nombre.",
+   "Cauchy a donné un sens clair à cette idée : s’approcher autant qu’on veut.",
+   "On regarde d’abord où va la courbe. Le calcul vient ensuite."
+  ],
+  "portrait": {
+   "name": "Augustin-Louis Cauchy",
+   "dates": "1789–1857",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Augustin_Louis_Cauchy.jpg?width=480",
+   "alt": "Portrait d’Augustin-Louis Cauchy"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Lire une limite",
+   "title": "Où va la courbe ?",
+   "titleAr": "مفهوم النهاية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "inverse",
+       "recit": true,
+       "aspect": 1.2533,
+       "alt": "La courbe de 1/x : très haute à droite de 0, très basse à gauche, proche de 0 loin de l’origine",
+       "legend": "Où va $\\dfrac1x$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "À droite de $0$",
+         "text": "$\\lim\\limits_{x\\to0^+}\\dfrac1x=\\blank[c1]{+\\infty}$"
+        },
+        {
+         "label": "À gauche de $0$",
+         "text": "$\\lim\\limits_{x\\to0^-}\\dfrac1x=\\blank[c2]{-\\infty}$"
+        },
+        {
+         "label": "Très loin",
+         "text": "$\\lim\\limits_{x\\to+\\infty}\\dfrac1x=\\blank[c3]{0}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Les limites à connaître",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "En $+\\infty$",
+         "text": "$x^n\\to\\blank[c4]{+\\infty},\\quad\\sqrt x\\to\\blank[c5]{+\\infty},\\quad\\dfrac{1}{x^n}\\to\\blank[c6]{0}$"
+        },
+        {
+         "label": "En $-\\infty$",
+         "text": "$x^2\\to\\blank[c7]{+\\infty},\\quad x^3\\to\\blank[c8]{-\\infty}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Gauche et droite",
+     "body": [
+      "$f$ a une limite $\\ell$ en $a$ si les limites à gauche et à droite sont \\blank[c9]{égales}."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Calculer",
+   "title": "Comment calculer une limite ?",
+   "titleAr": "العمليات على النهايات",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On remplace $x$ par $a$. Si on trouve un nombre, c’est la \\blank[c10]{limite}. Sinon, on regarde de plus près.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$\\dfrac{\\ell}{0}$, avec $\\ell\\neq0$",
+         "text": "$\\text{limite \\blank[c11]{infinie} : on cherche le signe}$"
+        },
+        {
+         "label": "Formes indéterminées",
+         "text": "$\\dfrac00,\\quad\\dfrac\\infty\\infty,\\quad 0\\times\\infty,\\quad \\blank[c12]{+\\infty-\\infty}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "À l’infini",
+     "body": [
+      "Un polynôme a la même limite que son terme de plus \\blank[c13]{haut} degré. Une fraction a la même limite que le \\blank[c14]{quotient} de ces termes."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\lim\\limits_{x\\to+\\infty}\\dfrac{3x^2-5x}{2x^2+1}$ et $\\lim\\limits_{x\\to2^+}\\dfrac{x+1}{x-2}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "À l’infini",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{3x^2}{2x^2}",
+           "=",
+           "\\blank[a15]{\\dfrac32}"
+          ]
+         ]
+        },
+        "La limite est $\\dfrac32$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "À droite de $2$",
+       "body": [
+        "Le haut tend vers $\\blank[a16]{3}$, le bas vers $0$ en restant \\blank[a17]{positif}.",
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\lim\\limits_{x\\to2^+}\\dfrac{x+1}{x-2}=\\blank[a18]{+\\infty}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Indéterminations",
+   "title": "Que faire devant $\\dfrac00$ ?",
+   "titleAr": "إزالة الشكل غير المحدد",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "trou",
+       "recit": true,
+       "aspect": 1.1373,
+       "alt": "La droite y = x + 1 avec un trou au point (1, 2) ; deux points s’en approchent",
+       "legend": "Que vaut $\\dfrac{x^2-1}{x-1}$ près de $1$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Polynômes",
+         "text": "$\\text{on met }\\blank[c19]{(x-a)}\\text{ en facteur, en haut et en bas}$"
+        },
+        {
+         "label": "Racines",
+         "text": "$\\text{on multiplie par l’expression \\blank[c20]{conjuguée}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\lim\\limits_{x\\to3}\\dfrac{\\sqrt{x+1}-2}{x-3}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Reconnaître la forme",
+       "body": [
+        "En $3$ : $\\dfrac{2-2}{0}$, c’est $\\blank[a21]{\\dfrac00}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Multiplier par le conjugué",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{\\sqrt{x+1}-2}{x-3}",
+           "=",
+           "\\dfrac{(x+1)-4}{(x-3)(\\sqrt{x+1}+2)}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\dfrac{1}{\\blank[a22]{\\sqrt{x+1}+2}}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "La limite est $\\blank[a23]{\\dfrac14}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Trigonométrie",
+   "title": "Et avec $\\sin x$ ?",
+   "titleAr": "نهايات الدوال المثلثية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "sinus",
+       "recit": true,
+       "aspect": 1.2593,
+       "alt": "Dans le cercle unité, la hauteur sin x et l’arc x se confondent quand l’angle diminue",
+       "legend": "Pourquoi $\\dfrac{\\sin x}{x}\\to1$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=\\blank[c24]{1}$"
+        },
+        {
+         "label": "",
+         "text": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x}{x}=\\blank[c25]{1}$"
+        },
+        {
+         "label": "",
+         "text": "$\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{x^2}=\\blank[c26]{\\dfrac12}$"
+        },
+        {
+         "label": "",
+         "text": "$\\lim\\limits_{x\\to0}\\dfrac{\\sin ax}{x}=\\blank[c27]{a}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\lim\\limits_{x\\to0}\\dfrac{\\sin3x}{\\sin5x}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Faire apparaître les limites connues",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{\\sin3x}{\\sin5x}",
+           "=",
+           "\\dfrac{\\sin3x}{x}\\times\\dfrac{x}{\\sin5x}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "La limite est $3\\times\\dfrac15=\\blank[a28]{\\dfrac35}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e",
+   "court": "Encadrer",
+   "title": "Et si on ne sait pas calculer ?",
+   "titleAr": "النهايات والترتيب",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "gendarmes",
+       "recit": true,
+       "aspect": 3.125,
+       "alt": "La courbe de sin(x)/x coincée entre 1/x et −1/x tend vers 0",
+       "legend": "Que fait une courbe coincée ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Encadrement",
+         "text": "$u\\le f\\le v\\ \\text{ et }\\ u,v\\to\\ell\\ \\Rightarrow\\ f\\to\\blank[c29]{\\ell}$",
+         "encadre": true
+        },
+        {
+         "label": "Par dessous",
+         "text": "$f\\ge u\\ \\text{ et }\\ u\\to+\\infty\\ \\Rightarrow\\ f\\to\\blank[c30]{+\\infty}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $\\lim\\limits_{x\\to+\\infty}(x+\\cos x)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Encadrer",
+       "body": [
+        "$\\cos x\\ge\\blank[a31]{-1}$, donc $x+\\cos x\\ge x-1$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "$x-1$ tend vers $+\\infty$, donc $x+\\cos x$ tend vers $\\blank[a32]{+\\infty}$."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je lis une limite sur un graphique.",
+    "Je calcule une limite et je repère une forme indéterminée.",
+    "Je lève une indétermination.",
+    "J’utilise les limites trigonométriques.",
+    "Je trouve une limite par encadrement."
+   ]
+  }
+ ]
+}

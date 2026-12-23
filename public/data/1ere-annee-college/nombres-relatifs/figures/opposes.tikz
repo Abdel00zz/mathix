@@ -1,0 +1,12 @@
+% opposés : même distance à zéro
+%! vue -5.2:5.3 -1.3:1.3
+% etape {On part de $0$, vers la droite et vers la gauche.} : | d=1 1.2s
+% etape {On s’éloigne autant des deux côtés.} : x=3 2.4s
+% bilan {$\bleu{3}$ et $\bleu{-3}$ sont opposés : même distance à $0{.}$} : p=1 1s
+\draw[->,thick,trace=\d] (-4.9,0) -- (5,0);
+\foreach \i in {-4,...,4} { \draw[opacity=\d] (\i,-.1) -- (\i,.1); \node[below=5pt,opacity=\d] at (\i,0) {$\i$}; }
+\draw[blue,very thick] (-\x,.4) -- (\x,.4);
+\draw[gray,opacity=\d] (0,.1) -- (0,.62);
+\fill[blue] (\x,0) circle (3pt) (-\x,0) circle (3pt);
+\node[blue,opacity=\p] at (1.5,.75) {$3$};
+\node[blue,opacity=\p] at (-1.5,.75) {$3$};

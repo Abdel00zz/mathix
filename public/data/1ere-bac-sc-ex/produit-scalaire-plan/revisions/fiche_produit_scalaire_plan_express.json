@@ -1,0 +1,418 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Le produit scalaire dans le plan",
+  "titleAr": "الجداء السلمي في المستوى",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Tu tires une valise avec une corde penchée. Toute ta force ne sert pas à avancer : seule sa part horizontale compte.",
+   "Descartes a eu l’idée de repérer les points par deux nombres. La géométrie devient alors du calcul.",
+   "Avec les coordonnées, un angle droit, une distance, un cercle : tout se vérifie en une ligne."
+  ],
+  "portrait": {
+   "name": "René Descartes",
+   "dates": "1596–1650",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg?width=480",
+   "alt": "Portrait de René Descartes",
+   "quote": "« Diviser chacune des difficultés que j’examinerais en autant de parcelles qu’il se pourrait, et qu’il serait requis pour les mieux résoudre. »"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Avec des coordonnées",
+   "title": "Comment calculer $\\vec u\\cdot\\vec v$ ?",
+   "titleAr": "الصيغة التحليلية للجداء السلمي",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "angle",
+       "recit": true,
+       "aspect": 1.7234,
+       "alt": "Le vecteur v tourne ; sa projection sur u passe de positive à nulle puis négative",
+       "legend": "Que mesure $\\vec u\\cdot\\vec v$ ?"
+      },
+      "Dans un repère orthonormé, avec $\\vec u(x\\,;y)$ et $\\vec v(x'\\,;y')$ :",
+      {
+       "t": "eq",
+       "text": "$\\vec u\\cdot\\vec v=xx'+\\blank[c1]{yy'}$",
+       "encadre": true
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Norme",
+         "text": "$\\|\\vec u\\|=\\sqrt{x^2+y^2}$"
+        },
+        {
+         "label": "Distance",
+         "text": "$AB=\\sqrt{(x_B-x_A)^2+\\blank[c2]{(y_B-y_A)^2}}$",
+         "encadre": true
+        },
+        {
+         "label": "Orthogonaux",
+         "text": "$xx'+yy'=\\blank[c3]{0}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et les angles ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "",
+         "text": "$\\cos(\\widehat{\\vec u,\\vec v})=\\dfrac{\\vec u\\cdot\\vec v}{\\blank[c4]{\\|\\vec u\\|\\,\\|\\vec v\\|}}$"
+        },
+        {
+         "label": "",
+         "text": "$\\sin(\\widehat{\\vec u,\\vec v})=\\dfrac{\\det(\\vec u,\\vec v)}{\\|\\vec u\\|\\,\\|\\vec v\\|}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$A(1\\,;1)$, $B(4\\,;2)$, $C(2\\,;3)$. \\mot{calculer}{Calculer} l’angle $\\widehat{BAC}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Les vecteurs",
+       "body": [
+        "$\\overrightarrow{AB}(3\\,;1)$ et $\\overrightarrow{AC}(\\blank[a5]{1}\\,;\\blank[a6]{2})$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le produit scalaire et les longueurs",
+       "body": [
+        "$\\overrightarrow{AB}\\cdot\\overrightarrow{AC}=\\blank[a7]{5}$, $AB=\\sqrt{10}$ et $AC=\\sqrt5$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "L’angle",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\cos\\widehat{BAC}",
+           "=",
+           "\\dfrac{5}{\\sqrt{50}}=\\blank[a8]{\\dfrac{\\sqrt2}{2}}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\widehat{BAC}=\\blank[a9]{45°}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Droites",
+   "title": "Que lit-on dans $ax+by+c=0$ ?",
+   "titleAr": "المستقيم في المستوى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "normal",
+       "recit": true,
+       "aspect": 1.3443,
+       "alt": "Un vecteur normal n(1,2) est perpendiculaire à la droite x + 2y − 6 = 0 ; M glisse sur la droite",
+       "legend": "Quel vecteur donne l’équation d’une droite ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Vecteur normal",
+         "text": "$\\vec n(\\blank[c10]{a}\\,;\\blank[c11]{b})$"
+        },
+        {
+         "label": "Vecteur directeur",
+         "text": "$\\vec u(\\blank[c12]{-b}\\,;\\blank[c13]{a})$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "À quelle distance est un point ?",
+     "body": [
+      {
+       "t": "eq",
+       "text": "$d(A,D)=\\dfrac{|\\blank[c14]{ax_A+by_A+c}|}{\\sqrt{a^2+b^2}}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$A(2\\,;5)$ et $D$ : $3x-4y+4=0$. \\mot{calculer}{Calculer} la distance de $A$ à $D$, puis donner la droite $\\Delta$ perpendiculaire à $D$ passant par $A$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La distance",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "d",
+           "=",
+           "\\dfrac{|6-20+4|}{\\sqrt{9+16}}=\\dfrac{10}{5}=\\blank[a15]{2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "La perpendiculaire",
+       "body": [
+        "$\\vec u(4\\,;3)$ dirige $D$, donc il est \\blank[a16]{normal} à $\\Delta$ : $4x+3y+c=0$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "4\\times2+3\\times5+c",
+           "=",
+           "0"
+          ],
+          [
+           "",
+           "c",
+           "=",
+           "\\blank[a17]{-23}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\Delta$ : $4x+3y-23=0$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Cercles",
+   "title": "Quelle est l’équation d’un cercle ?",
+   "titleAr": "الدائرة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "$M(x\\,;y)$ est sur le cercle de centre $\\Omega(a\\,;b)$ et de rayon $R$ quand $\\Omega M=\\blank[c18]{R}$ :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Cartésienne",
+         "text": "$(x-a)^2+(y-b)^2=\\blank[c19]{R^2}$",
+         "encadre": true
+        },
+        {
+         "label": "Paramétrique",
+         "text": "$x=a+R\\cos t,\\quad y=b+\\blank[c20]{R\\sin t}$",
+         "encadre": true
+        },
+        {
+         "label": "Diamètre $[AB]$",
+         "text": "$\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=\\blank[c21]{0}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Que représente $x^2+y^2-4x+2y-4=0$ ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Former des carrés",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x^2-4x",
+           "=",
+           "(x-2)^2-4"
+          ],
+          [
+           "",
+           "y^2+2y",
+           "=",
+           "\\blank[a22]{(y+1)^2}-1"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Lire le centre et le rayon",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(x-2)^2+(y+1)^2",
+           "=",
+           "\\blank[a23]{9}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "Cercle de centre $\\Omega(\\blank[a24]{2}\\,;\\blank[a25]{-1})$ et de rayon $\\blank[a26]{3}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Si on trouve un nombre négatif à droite, il n’y a aucun point."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Droite et cercle",
+   "title": "Combien de points communs ?",
+   "titleAr": "الأوضاع النسبية والمماس",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "positions",
+       "recit": true,
+       "aspect": 1.3878,
+       "alt": "Une droite descend vers un cercle de rayon 1,5 : aucun point, un point, deux points communs",
+       "legend": "Que se passe-t-il quand la droite descend ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$d>R$",
+         "text": "$\\blank[c27]{\\text{aucun}}\\text{ point commun}$"
+        },
+        {
+         "label": "$d=R$",
+         "text": "$\\text{un point : la droite est \\blank[c28]{tangente}}$"
+        },
+        {
+         "label": "$d\\lt R$",
+         "text": "$\\blank[c29]{\\text{deux}}\\text{ points communs}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "La tangente en un point $A$ du cercle",
+     "body": [
+      "$M$ est sur la tangente quand :",
+      {
+       "t": "eq",
+       "text": "$\\overrightarrow{AM}\\cdot\\overrightarrow{A\\Omega}=\\blank[c30]{0}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{donner}{Donner} la tangente au cercle de centre $\\Omega(2\\,;-1)$ et de rayon $3$ au point $A(2\\,;2)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver un vecteur normal",
+       "body": [
+        "$\\overrightarrow{A\\Omega}(\\blank[a31]{0}\\,;\\blank[a32]{-3})$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Écrire l’équation",
+       "body": [
+        "$0\\times(x-2)-3(y-2)=0$.",
+        {
+         "t": "resultat",
+         "parts": [
+          "Tangente : $y=\\blank[a33]{2}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je calcule une distance et un angle avec des coordonnées.",
+    "J’écris une équation de droite avec un vecteur normal.",
+    "Je trouve le centre et le rayon d’un cercle.",
+    "Je situe une droite par rapport à un cercle et j’écris une tangente."
+   ]
+  }
+ ]
+}

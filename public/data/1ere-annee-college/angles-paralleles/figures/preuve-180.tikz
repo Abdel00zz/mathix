@@ -1,0 +1,17 @@
+% la preuve : une parallèle à la base, passant par A
+%! vue -0.7:5.8 -0.7:3.5
+% etape {Un triangle $ABC{.}$} : | t=1 1.3s | c=1 0.8s
+% etape {On trace la parallèle à $(BC)$ passant par $A{.}$} : d=1 1.2s
+% etape {Les angles alternes-internes sont égaux.} : u=1 1.2s | v=1 1.2s
+% bilan {En $A$, les trois angles forment un angle plat : $\bleu{180°}{.}$} : p=1 1s
+\coordinate (B) at (0,0); \coordinate (C) at (5,0); \coordinate (A) at (1.7,2.7);
+\fill[blue,opacity={.35*\c}] (B) -- ++(0:.75) arc (0:57.8:.75) -- cycle;
+\fill[blue,opacity={.15*\c}] (C) -- ++(140.7:.75) arc (140.7:180:.75) -- cycle;
+\fill[gray,opacity={.4*\c}] (A) -- ++(237.8:.75) arc (237.8:320.7:.75) -- cycle;
+\fill[blue,opacity={.35*\u}] (A) -- ++(180:.75) arc (180:237.8:.75) -- cycle;
+\fill[blue,opacity={.15*\v}] (A) -- ++(320.7:.75) arc (320.7:360:.75) -- cycle;
+\draw[thick,trace=\t] (B) -- (C) -- (A) -- cycle;
+\draw[blue,thick,trace=\d] (-.4,2.7) -- (5,2.7);
+\node[above=2pt] at (A) {$A$};
+\node[left=2pt] at (B) {$B$};
+\node[right=2pt] at (C) {$C$};

@@ -1,195 +1,530 @@
 {
-  "questions": [
+ "questions": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "difficulty": "facile",
+   "category": "Définition",
+   "notion": "Pair ou impair ?",
+   "prompt": "Un entier impair s’écrit :",
+   "options": [
     {
-      "id": "q1_fond_parite",
-      "type": "mcq",
-      "difficulty": "facile",
-      "category": "Définition",
-      "prompt": "Un entier naturel $a$ est dit impair s'il existe un entier naturel $k$ tel que :",
-      "options": [
-        { "id": "a", "text": "$a = 2k + 1$", "isCorrect": true },
-        { "id": "b", "text": "$a = 2k$", "isCorrect": false },
-        { "id": "c", "text": "$a = k + 1$", "isCorrect": false },
-        { "id": "d", "text": "$a = 2k - 1$", "isCorrect": false }
-      ],
-      "explanation": "La définition standard d'un entier impair dans $\\mathbb{N}$ est $2k+1$ (avec $k \\in \\mathbb{N}$). $2k-1$ donnerait $-1$ pour $k=0$, or $-1 \\notin \\mathbb{N}$."
+     "id": "a",
+     "text": "$2k$",
+     "isCorrect": false
     },
     {
-      "id": "q2_fond_ens",
-      "type": "boolean",
-      "difficulty": "facile",
-      "category": "Définition",
-      "prompt": "L'entier $0$ appartient à l'ensemble $\\mathbb{N}^*$.",
-      "isTrue": false,
-      "explanation": "L'ensemble $\\mathbb{N}^*$ est l'ensemble des entiers naturels non nuls, c'est-à-dire $\\{1, 2, 3, \\dots\\}$. Le $0$ en est donc exclu par définition."
+     "id": "b",
+     "text": "$k+1$",
+     "isCorrect": false
     },
     {
-      "id": "q3_fond_div",
-      "type": "mcq",
-      "difficulty": "facile",
-      "category": "Propriété",
-      "prompt": "Parmi ces propositions, laquelle est universellement vraie pour tout entier naturel $a$ ?",
-      "options": [
-        { "id": "a", "text": "$a$ est un multiple de $0$", "isCorrect": false },
-        { "id": "b", "text": "$1$ est un diviseur de $a$", "isCorrect": true },
-        { "id": "c", "text": "$a$ admet une infinité de diviseurs", "isCorrect": false },
-        { "id": "d", "text": "$a$ est premier", "isCorrect": false }
-      ],
-      "explanation": "$1$ divise tous les entiers naturels car $a = 1 \\times a$. Attention : c'est $0$ qui est un multiple de tout entier, et non l'inverse !"
+     "id": "c",
+     "text": "$3k$",
+     "isCorrect": false
     },
     {
-      "id": "q4_fond_1",
-      "type": "boolean",
-      "difficulty": "facile",
-      "category": "Définition",
-      "prompt": "Le nombre $1$ est un nombre premier car il n'est divisible que par $1$ et par lui-même.",
-      "isTrue": false,
-      "explanation": "C'est l'erreur la plus classique ! Un nombre premier doit avoir **exactement deux** diviseurs distincts : $1$ et lui-même. Or, le nombre $1$ n'a qu'un seul diviseur ($1$). Il n'est donc pas premier."
-    },
-    {
-      "id": "q5_fond_parite_somme",
-      "type": "mcq",
-      "difficulty": "facile",
-      "category": "Propriété",
-      "prompt": "Si $a$ est pair et $b$ est impair, quelle est la parité de $a+b$ ?",
-      "options": [
-        { "id": "a", "text": "Toujours paire", "isCorrect": false },
-        { "id": "b", "text": "Toujours impaire", "isCorrect": true },
-        { "id": "c", "text": "Paix si $a>b$, impaire sinon", "isCorrect": false },
-        { "id": "d", "text": "On ne peut pas savoir", "isCorrect": false }
-      ],
-      "explanation": "La somme (ou la différence) de deux entiers de parités opposées donne toujours un résultat impair. En effet, $2k + (2k'+1) = 2(k+k') + 1$."
-    },
-    {
-      "id": "q6_cons_critere_3",
-      "type": "boolean",
-      "difficulty": "moyen",
-      "category": "Application",
-      "prompt": "Le nombre $1\\,245$ est divisible par $3$ mais pas par $9$.",
-      "isTrue": true,
-      "explanation": "La somme des chiffres de $1\\,245$ est $1+2+4+5 = 12$. Or $12$ est un multiple de $3$ (donc $1\\,245$ est divisible par $3$), mais $12$ n'est pas un multiple de $9$ (donc $1\\,245$ n'est pas divisible par $9$)."
-    },
-    {
-      "id": "q7_cons_decomp",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Application",
-      "prompt": "Quelle est la décomposition correcte de $180$ en facteurs premiers ?",
-      "options": [
-        { "id": "a", "text": "$180 = 18 \\times 10$", "isCorrect": false },
-        { "id": "b", "text": "$180 = 2^2 \\times 3^2 \\times 5$", "isCorrect": true },
-        { "id": "c", "text": "$180 = 2 \\times 90$", "isCorrect": false },
-        { "id": "d", "text": "$180 = 4 \\times 9 \\times 5$", "isCorrect": false }
-      ],
-      "explanation": "La seule décomposition qui ne contient **que** des facteurs premiers (et avec de bons exposants) est $2^2 \\times 3^2 \\times 5$. Les propositions contenant 18, 10, 9 ou 4 sont fausses car ce sont des nombres composés."
-    },
-    {
-      "id": "q8_cons_pgcd",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Méthode",
-      "prompt": "Pour trouver le PGCD de deux nombres à partir de leurs décompositions en facteurs premiers, on multiplie les facteurs premiers :",
-      "options": [
-        { "id": "a", "text": "communs et non communs avec le plus grand exposant", "isCorrect": false },
-        { "id": "b", "text": "communs seulement avec le plus grand exposant", "isCorrect": false },
-        { "id": "c", "text": "communs et non communs avec le plus petit exposant", "isCorrect": false },
-        { "id": "d", "text": "communs seulement avec le plus petit exposant", "isCorrect": true }
-      ],
-      "explanation": "Le PGCD prend uniquement les facteurs strictement communs (présents dans les deux décompositions) et au plus **plus petit** exposant."
-    },
-    {
-      "id": "q9_cons_ppcm",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Application",
-      "prompt": "Sachant que $a \\times b = 22\\,680$ et que $\\operatorname{PGCD}(a;b) = 18$, que vaut $\\operatorname{PPCM}(a;b)$ ?",
-      "options": [
-        { "id": "a", "text": "$1\\,260$", "isCorrect": true },
-        { "id": "b", "text": "$22\\,680$", "isCorrect": false },
-        { "id": "c", "text": "$408\\,240$", "isCorrect": false },
-        { "id": "d", "text": "$18$", "isCorrect": false }
-      ],
-      "explanation": "Il faut appliquer la formule fondamentale $\\operatorname{PGCD} \\times \\operatorname{PPCM} = a \\times b$. Donc $\\displaystyle \\operatorname{PPCM} = \\frac{22680}{18} = 1260$."
-    },
-    {
-      "id": "q10_cons_order",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes de l'algorithme d'Euclide pour calculer le PGCD de a et b (a > b) :\\begin{enumerate}\\item Effectuer la division euclidienne $a = bq_1 + r$ avec $0 \\leq r < b$. \\item Déclarer que le PGCD est le dernier reste non nul. \\item Si $r \\neq 0$, diviser $b$ par $r$, jusqu'à obtenir un reste nul. \\item Vérifier la valeur du reste $r$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
-      "options": [
-        { "id": "a", "text": "1 → 4 → 3 → 2", "isCorrect": true },
-        { "id": "b", "text": "1 → 2 → 3 → 4", "isCorrect": false },
-        { "id": "c", "text": "4 → 1 → 3 → 2", "isCorrect": false },
-        { "id": "d", "text": "1 → 4 → 2 → 3", "isCorrect": false }
-      ],
-      "explanation": "L'algorithme consiste en une cascade de divisions en regardant chaque reste, jusqu'à l'obtention d'un 0. Le terme de l'étape précédente sera le PGCD."
-    },
-    {
-      "id": "q11_maitrise_produit",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Propriété",
-      "ambiguity_note": "L'élève doit identifier que n(n+1) représente le produit de deux nombres consécutifs.",
-      "prompt": "Pour tout $n \\in \\mathbb{N}$, le nombre $A = n(n+1)$ est :",
-      "options": [
-        { "id": "a", "text": "Toujours pair", "isCorrect": true },
-        { "id": "b", "text": "Toujours impair", "isCorrect": false },
-        { "id": "c", "text": "Pair si $n$ est pair, impair sinon", "isCorrect": false },
-        { "id": "d", "text": "Impair si $n$ est pair, pair sinon", "isCorrect": false }
-      ],
-      "explanation": "Les entiers $n$ et $n+1$ sont forcément consécutifs. S'ils sont consécutifs, l'un des deux au moins est pair. Le produit d'un pair par n'importe quoi donne un pair (car le facteur 2 est présent)."
-    },
-    {
-      "id": "q12_maitrise_error",
-      "type": "error",
-      "difficulty": "difficile",
-      "category": "Application",
-      "prompt": "On cherche à prouver que $n^2 + n + 1$ est toujours impair pour tout entier naturel $n$. Un élève rédige ce raisonnement sur la parité de $n^2 + n + 1$ :\\begin{enumerate}\\item On factorise l'expression sous la forme $n(n+1) + 1$. \\item Le terme $n(n+1)$ correspond au produit de deux entiers consécutifs, donc c'est un nombre pair. \\item Puisque $n(n+1)$ est pair, la somme de deux nombres pairs donne toujours un résultat pair. \\item L'expression $n^2+n+1$ est de la forme $2k + 1$ et ne peut donc jamais être paire.\\end{enumerate}Quelle étape contient l'erreur ?",
-      "options": [
-        { "id": "a", "text": "Étape 1", "isCorrect": false },
-        { "id": "b", "text": "Étape 2", "isCorrect": false },
-        { "id": "c", "text": "Étape 3", "isCorrect": true },
-        { "id": "d", "text": "Étape 4", "isCorrect": false }
-      ],
-      "explanation": "L'erreur est à l'étape 3. Correction : On additionne 1 (qui est impair) et non pas un nombre pair ! Pair + 1 = Impair. C'est l'erreur courante de perte de focus : l'étudiant trouve la parité de n(n+1) (=pair), puis utilise une règle ('pair+pair=pair') qui n'a pas rapport avec le '1' ajouté dans l'expression réelle."
-    },
-    {
-      "id": "q13_maitrise_diviseurs",
-      "type": "boolean",
-      "difficulty": "difficile",
-      "category": "Synthèse",
-      "prompt": "Si un nombre entier naturel $n$ est pair, alors il admet exactement un nombre pair de diviseurs.",
-      "isTrue": false,
-      "explanation": "C'est faux. L'astuce concerne plutôt les carrés parfaits. Par exemple, $n=16$ est pair, mais ses diviseurs sont $\\{1, 2, 4, 8, 16\\}$. Il y en a $5$ (donc un nombre impair de diviseurs !)."
-    },
-    {
-      "id": "q14_depassement_premiers",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Dépassement",
-      "prompt": "Combien existe-t-il de nombres premiers et pairs simultanément ?",
-      "options": [
-        { "id": "a", "text": "Aucun", "isCorrect": false },
-        { "id": "b", "text": "Exactement un : le nombre 2", "isCorrect": true },
-        { "id": "c", "text": "Une infinité", "isCorrect": false },
-        { "id": "d", "text": "Exactement deux : 0 et 2", "isCorrect": false }
-      ],
-      "explanation": "Voici un magnifique cas limite. Tout le monde pense que les premiers sont impairs. Or, $2$ n'a que deux diviseurs (1 et 2), il honore la définition stricte. Tout autre nombre pair supérieur (ex: 4, 6) aura obligatoirement 2 comme diviseur et sera donc composé. Par ailleurs, 0 a une infinité de diviseurs."
-    },
-    {
-      "id": "q15_depassement_euclid_fast",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Dépassement",
-      "prompt": "Si après une seule itération dans l'algorithme d'Euclide sur $a$ et $b$ ($a>b$), vous trouvez un reste $r_1=0$, que pouvez-vous affirmer ?",
-      "options": [
-        { "id": "a", "text": "$a$ et $b$ sont premiers entre eux.", "isCorrect": false },
-        { "id": "b", "text": "Le $\\operatorname{PGCD}(a;b)$ est $b$.", "isCorrect": true },
-        { "id": "c", "text": "Le $\\operatorname{PGCD}(a;b)$ vaut $0$.", "isCorrect": false },
-        { "id": "d", "text": "$b$ est un nombre premier.", "isCorrect": false }
-      ],
-      "explanation": "Si $a = b \\times q + 0$, cela signifie simplement que $b$ divise complètement $a$. Par conséquent, $b$ est le plus grand diviseur commun possible."
+     "id": "d",
+     "text": "$2k+1$",
+     "isCorrect": true
     }
-  ]
+   ],
+   "explanation": "Avec $k\\in\\mathbb N$."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "difficulty": "facile",
+   "category": "Définition",
+   "notion": "Quels nombres ne se coupent pas ?",
+   "prompt": "Lequel est un nombre premier ?",
+   "options": [
+    {
+     "id": "a",
+     "text": "$1$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$29$",
+     "isCorrect": true
+    },
+    {
+     "id": "c",
+     "text": "$27$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$51$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "$27=3\\times9$ et $51=3\\times17$ ; $1$ n’a qu’un diviseur."
+  },
+  {
+   "id": "q3",
+   "type": "boolean",
+   "difficulty": "facile",
+   "category": "Propriété",
+   "notion": "Qui divise qui ?",
+   "prompt": "$0$ est un multiple de $7$.",
+   "isTrue": true,
+   "explanation": "$0=7\\times0$."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "difficulty": "facile",
+   "category": "Application",
+   "notion": "Qui divise qui ?",
+   "prompt": "$1\\,245$ est divisible par :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$3$ et $5$",
+     "isCorrect": true
+    },
+    {
+     "id": "b",
+     "text": "$9$ et $5$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$2$ et $3$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$3$ et $4$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "La somme des chiffres est $12$, et il finit par $5$."
+  },
+  {
+   "id": "q5",
+   "type": "boolean",
+   "difficulty": "facile",
+   "category": "Propriété",
+   "notion": "Quels nombres ne se coupent pas ?",
+   "prompt": "$1$ est un nombre premier.",
+   "isTrue": false,
+   "explanation": "Il a un seul diviseur."
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "difficulty": "facile",
+   "category": "Propriété",
+   "notion": "Pair ou impair ?",
+   "prompt": "La somme de deux nombres impairs est :",
+   "options": [
+    {
+     "id": "a",
+     "text": "paire",
+     "isCorrect": true
+    },
+    {
+     "id": "b",
+     "text": "impaire",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "première",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "multiple de $4$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Les deux unités seules forment une paire."
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "difficulty": "moyen",
+   "category": "Application",
+   "notion": "Quels nombres ne se coupent pas ?",
+   "prompt": "La décomposition de $180$ est :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$2\\times3^2\\times10$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$2^2\\times3^2\\times5$",
+     "isCorrect": true
+    },
+    {
+     "id": "c",
+     "text": "$4\\times9\\times5$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$2^2\\times3\\times5$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Tous les facteurs doivent être premiers."
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "difficulty": "moyen",
+   "category": "Application",
+   "notion": "Qu’ont deux nombres en commun ?",
+   "prompt": "$\\mathrm{PGCD}(48\\,;36)$ vaut :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$12$",
+     "isCorrect": true
+    },
+    {
+     "id": "b",
+     "text": "$6$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$144$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$4$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "$2^4\\times3$ et $2^2\\times3^2$."
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "difficulty": "moyen",
+   "category": "Application",
+   "notion": "Qu’ont deux nombres en commun ?",
+   "prompt": "$\\mathrm{PPCM}(12\\,;15)$ vaut :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$60$",
+     "isCorrect": true
+    },
+    {
+     "id": "b",
+     "text": "$180$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$3$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$30$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "$2^2\\times3\\times5$."
+  },
+  {
+   "id": "q10",
+   "type": "boolean",
+   "difficulty": "moyen",
+   "category": "Propriété",
+   "notion": "Pair ou impair ?",
+   "prompt": "Si $n^2$ est pair, alors $n$ est pair.",
+   "isTrue": true,
+   "explanation": "Le carré d’un impair est impair."
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "difficulty": "moyen",
+   "category": "Application",
+   "notion": "Qui divise qui ?",
+   "prompt": "Dans la division de $245$ par $3$, le reste est :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$1$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$0$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$81$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$2$",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "$245=3\\times81+2$."
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "difficulty": "moyen",
+   "category": "Méthode",
+   "notion": "Quels nombres ne se coupent pas ?",
+   "prompt": "Pour savoir si $179$ est premier, il suffit d’essayer les nombres premiers jusqu’à :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$89$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$179$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$7$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$13$",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "$13^2=169$ et $17^2=289$."
+  },
+  {
+   "id": "q13",
+   "type": "boolean",
+   "difficulty": "moyen",
+   "category": "Propriété",
+   "notion": "Qui divise qui ?",
+   "prompt": "Si $a$ divise $b$ et $a$ divise $c$, alors $a$ divise $b+c$.",
+   "isTrue": true,
+   "explanation": "$b+c=a(k+k')$."
+  },
+  {
+   "id": "q14",
+   "type": "error",
+   "difficulty": "difficile",
+   "category": "Application",
+   "notion": "Qu’ont deux nombres en commun ?",
+   "prompt": "Un élève calcule $\\mathrm{PGCD}(126\\,;35)$ : \\begin{enumerate}\\item $126=35\\times3+21$ ; \\item $35=21\\times1+14$, puis $21=14\\times1+7$, puis $14=7\\times2+0$ ; \\item le dernier reste est $0$, donc le PGCD est $0{.}$ \\end{enumerate} Quelle étape est incorrecte ?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Étape 1",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "Étape 2",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "Étape 3",
+     "isCorrect": true
+    },
+    {
+     "id": "d",
+     "text": "Aucune étape n’est incorrecte",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "On prend le dernier reste non nul : $7$."
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "difficulty": "difficile",
+   "category": "Application",
+   "notion": "Qu’ont deux nombres en commun ?",
+   "prompt": "$a\\times b=22\\,680$ et $\\mathrm{PGCD}(a\\,;b)=18$. Le PPCM vaut :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$22\\,662$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$408\\,240$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$1\\,260$",
+     "isCorrect": true
+    },
+    {
+     "id": "d",
+     "text": "$630$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "$22\\,680\\div18$."
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "difficulty": "difficile",
+   "category": "Synthèse",
+   "notion": "Qu’ont deux nombres en commun ?",
+   "prompt": "Un bus passe toutes les $12$ min, un autre toutes les $18$ min. Ils passent ensemble à $8$ h. La prochaine fois, c’est à :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$8$ h $30$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$8$ h $36$",
+     "isCorrect": true
+    },
+    {
+     "id": "c",
+     "text": "$9$ h $12$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$8$ h $06$",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "$\\mathrm{PPCM}(12\\,;18)=36$."
+  },
+  {
+   "id": "q17",
+   "type": "boolean",
+   "difficulty": "difficile",
+   "category": "Synthèse",
+   "notion": "Pair ou impair ?",
+   "prompt": "Pour tout $n\\in\\mathbb N$, $n^2+n+1$ est pair.",
+   "isTrue": false,
+   "explanation": "$n(n+1)$ est pair, donc on ajoute $1$ : impair."
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "difficulty": "difficile",
+   "category": "Synthèse",
+   "notion": "Quels nombres ne se coupent pas ?",
+   "prompt": "Le nombre de diviseurs de $2^3\\times5^2$ est :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$6$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$5$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$10$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$12$",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "$(3+1)\\times(2+1)$.",
+   "ambiguity_note": "On ajoute $1$ à chaque exposant, car l’exposant $0$ compte."
+  },
+  {
+   "id": "q19",
+   "type": "boolean",
+   "difficulty": "difficile",
+   "category": "Synthèse",
+   "notion": "Quels nombres ne se coupent pas ?",
+   "prompt": "Pour tout $n\\in\\mathbb N$, $n^2+n+41$ est premier.",
+   "isTrue": false,
+   "explanation": "Vrai de $0$ à $39$. Mais $40^2+40+41=41^2$."
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "difficulty": "difficile",
+   "category": "Synthèse",
+   "notion": "Qui divise qui ?",
+   "prompt": "Pour tout $n\\in\\mathbb N$, $3^{n+2}+3^n$ est divisible par :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$9$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$4$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$6$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$10$",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "$3^n\\times(9+1)$."
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "difficulty": "difficile",
+   "category": "Dépassement",
+   "notion": "Quels nombres ne se coupent pas ?",
+   "prompt": "Le plus petit entier non nul à multiplier par $72$ pour obtenir un carré parfait est :",
+   "options": [
+    {
+     "id": "a",
+     "text": "$3$",
+     "isCorrect": false
+    },
+    {
+     "id": "b",
+     "text": "$6$",
+     "isCorrect": false
+    },
+    {
+     "id": "c",
+     "text": "$8$",
+     "isCorrect": false
+    },
+    {
+     "id": "d",
+     "text": "$2$",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "$72=2^3\\times3^2$ : il manque un $2$, et $144=12^2$."
+  }
+ ]
 }

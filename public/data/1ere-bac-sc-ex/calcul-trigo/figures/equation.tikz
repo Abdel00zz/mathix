@@ -1,0 +1,18 @@
+% cos x = 1/2 : deux points du cercle
+%! vue -2.9:3.2 -2.7:2.8
+% etape {On cherche les points du cercle d’abscisse $\dfrac12{.}$} : | c=1 1.3s | d=1 1.1s
+% etape {Il y en a \bleu{deux}.} : a=1 0.9s | b=1 0.9s
+% etape {Pour $\cos x\ge\dfrac12$, on prend l’arc à droite.} : i=1 1.4s
+% bilan {$x=\dfrac\pi3+2k\pi$ ou $x=-\dfrac\pi3+2k\pi$} : p=1 1s
+\draw[->,gray] (-2.7,0) -- (2.9,0);
+\draw[->,gray] (0,-2.6) -- (0,2.6);
+\draw[thick,trace=\c] (0,0) circle (2.2);
+\draw[blue,dashed,trace=\d] (1.1,-2.5) -- (1.1,2.5);
+\draw[blue,line width=3pt,opacity={.55*\i}] (-60:2.2) arc (-60:60:2.2);
+\draw[thick,opacity=\a] (0,0) -- (60:2.2);
+\draw[thick,opacity=\b] (0,0) -- (-60:2.2);
+\fill[blue,opacity=\a] (60:2.2) circle (3pt);
+\fill[blue,opacity=\b] (-60:2.2) circle (3pt);
+\node[opacity=\a,pulse=\p] at (57:2.68) {$\frac\pi3$};
+\node[opacity=\b,pulse=\p] at (-57:2.68) {$-\frac\pi3$};
+\node[below left=1pt] at (1.12,0) {$\frac12$};

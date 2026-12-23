@@ -1,0 +1,14 @@
+% segment, demi-droite, droite
+%! vue -2.6:6.6 -0.5:3.9
+% etape {Le \bleu{segment} $[AB]$ s’arrête en $A$ et en $B{.}$} : | a=1 1.3s
+% etape {La \bleu{demi-droite} $[AB)$ part de $A$ et continue.} : b=1 1.5s
+% etape {La \bleu{droite} $(AB)$ ne s’arrête jamais.} : c=1 1.7s
+% bilan {Un crochet s’arrête, une parenthèse continue.} : p=1 1s
+\draw[blue,very thick,trace=\a] (0,3) -- (4,3);
+\draw[blue,very thick,trace=\b] (0,1.6) -- (6.4,1.6);
+\draw[blue,very thick,trace=\c] (2,.2) -- (6.4,.2);
+\draw[blue,very thick,trace=\c] (2,.2) -- (-1.2,.2);
+\foreach \y/\o in {3/\a,1.6/\b,.2/\c} { \fill[opacity=\o] (0,\y) circle (2.4pt) (4,\y) circle (2.4pt); \node[above=3pt,opacity=\o] at (0,\y) {$A$}; \node[above=3pt,opacity=\o] at (4,\y) {$B$}; }
+\node[pulse=\p,opacity=\a] at (-1.9,3) {$[AB]$};
+\node[pulse=\p,opacity=\b] at (-1.9,1.6) {$[AB)$};
+\node[pulse=\p,opacity=\c] at (-1.9,.2) {$(AB)$};
