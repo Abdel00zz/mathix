@@ -4,7 +4,8 @@
    solutions entières dont les trous restent à compléter, bulles avec panneau bas,
    reprise isolée par profil. Rien n'est mesuré ni écrit pendant le défilement.
    ========================================================================== */
-import { monterFigure } from './tikz-kit.js';
+import { baisserRideau, monterFigure } from './tikz-kit.js';
+import { accorde, imagePrete } from '../stage.js';
 import { preparerMaths } from './maths.js';
 import {
   plainMathTitle,
@@ -151,6 +152,11 @@ function chargerConsignes(url) {
   return partages;
 }
 
+/* Ouverture d'une fiche : durée minimale du voile, attente maximale des fichiers, puis des dessins (ms). */
+const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '16px "Latin Modern"', '16px Marcellus'];
+const VOILE_MIN = 420, IMAGES_MAX = 1500, CHARGE_MAX = 6000, DESSIN_MAX = 900;
+const delai = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+
 /* Moteur de figures (vendor/mathix-tikz), chargé à la première figure de la page. */
 let moteur = null;
 function styleTikz(href) {
@@ -170,8 +176,11 @@ function chargerTikz(url) {
 }
 /** Un moment où le navigateur n'a rien d'autre à faire. */
 const momentLibre = () => new Promise((ok) => { if (window.requestIdleCallback) requestIdleCallback(ok, { timeout: 500 }); else setTimeout(ok, 40); });
+/** Rend la main au navigateur entre deux dessins, sans attendre l'image suivante. */
+const souffle = () => (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((ok) => { setTimeout(ok, 0); }));
 /** Code d'une figure : écrit dans la fiche, sinon lu dans le fichier .tikz du chapitre. */
-async function codeFigure(box) {
+const codeFigure = (box) => (box._code ??= lireCode(box).catch((e) => { box._code = null; throw e; }));
+async function lireCode(box) {
   if (box.dataset.code) return box.dataset.code;
   const r = await fetch(new URL(box.dataset.src, document.baseURI).href);
   if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error(`figure ${box.dataset.fig} introuvable (${r.status})`);
@@ -179,6 +188,8 @@ async function codeFigure(box) {
 }
 
 /* ======================================================================== */
+
+const voileDe = (root) => { const v = root.previousElementSibling; return v?.matches('.mx-voile') ? v : null; };
 
 function monter(root) {
   const D = JSON.parse(root.querySelector('.xp-data')?.textContent || '{}');
@@ -194,11 +205,19 @@ function monter(root) {
   const ou = root.querySelector('.ou');
   const marque = root.querySelector('.barre .marque');
   const pctEl = root.querySelector('.barre .pct');
+  /* Le voile posé par la vue (views/express.rs) : il se lève quand les figures sont prêtes. */
+  let voile = voileDe(root);
+  if (voile) {
+    baisserRideau(true);
+    if (document.querySelector('.mx-loader[data-leaving]')) voile.dataset.suite = ''; // l'attente continue, elle ne recommence pas
+    accorde(voile);
+  }
   const nom = (b) => b.dataset.id;
   const duCours = (b) => !!b.dataset.bid;
 
   const P = {
     root,
+    fiche: D.sheet || '',
     chaps,
     picker,
     bulle,
@@ -570,17 +589,8 @@ function monter(root) {
     surTrou.forEach((fn) => fn());
     b._ancre?.focus({ preventScroll: true });
   });
-  /* ---------- la goutte « ? » d'un titre : sa réponse courte ---------- */
-  root.addEventListener('click', (e) => {
-    const g = e.target.closest('.q-pt[role]');
-    const rep = g?.closest('header')?.querySelector('.q-rep');
-    if (!rep) return;
-    rep.hidden = !rep.hidden;
-    g.setAttribute('aria-expanded', String(!rep.hidden));
-  });
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    if (e.target.matches('.q-pt[role]')) { e.preventDefault(); e.target.click(); return; }
     const zb = zone(e);
     if (!zb) return;
     e.preventDefault();
@@ -901,7 +911,7 @@ function monter(root) {
     box._pret = Promise.all([chargerTikz(D.tikz), codeFigure(box).then((code) => preparerMaths(code, D.tikz).then(() => code))])
       .then(async ([MT, code]) => {
         if (P.destroyed || !box.isConnected) return;
-        await momentLibre(); // le dessin attend un moment libre : le défilement reste fluide
+        await (voile ? souffle() : momentLibre()); // page ouverte : le dessin attend un moment libre, le défilement reste fluide
         if (P.destroyed || !box.isConnected) return;
         note.remove();
         monterFigure(box, cible, code, { MT, tex: texHTML, fait });
@@ -915,6 +925,48 @@ function monter(root) {
         console.warn('[express] figure', box.dataset.fig, err);
       });
     return box._pret;
+  }
+
+  /* ---------- ouverture : les figures sont chargées et dessinées sous le voile ---------- */
+  // Un téléphone lent n'attend pas tout : au-delà de DESSIN_MAX, les figures du passage à
+  // lire suffisent ; les autres se dessinent ensuite, dans les moments libres.
+  async function preparer() {
+    const debut = performance.now();
+    const boites = $$('.fig-box[data-kind="tikz"]', root);
+    // Toute la page est mise en place une fois : mesurer une étiquette ne recalcule plus sa section.
+    root.classList.add('xp-prepare');
+    const images = Promise.race([Promise.all($$('img', root).map(imagePrete)), delai(IMAGES_MAX)]);
+    const charge = [chargerTikz(D.tikz), ...POLICES.map((f) => document.fonts?.load(f)), images, ...boites.map((b) => codeFigure(b).then((c) => preparerMaths(c, D.tikz)))];
+    await Promise.race([Promise.allSettled(charge), delai(CHARGE_MAX)]);
+    // D'abord ce que l'élève va voir : la page peut s'ouvrir au milieu de la leçon.
+    const loin = new Map(boites.map((b) => [b, Math.abs(b.getBoundingClientRect().top)]));
+    boites.sort((a, b) => loin.get(a) - loin.get(b));
+    const dessin = performance.now();
+    let n = 0;
+    for (; n < boites.length && !P.destroyed; n++) {
+      if (n > 1 && performance.now() - dessin > DESSIN_MAX) break;
+      await Promise.race([figure(boites[n]), delai(CHARGE_MAX)]);
+    }
+    await delai(VOILE_MIN - (performance.now() - debut));
+    lever();
+    for (; n < boites.length && !P.destroyed; n++) await figure(boites[n]);
+  }
+  /** L'onde s'aplatit en une ligne, le voile s'efface, les figures peuvent jouer. */
+  function lever() {
+    const v = voile;
+    if (!v) return;
+    voile = null;
+    P.pret = true;
+    // Chaque section garde sa vraie hauteur quand elle sort de l'écran : la page ne bouge plus.
+    const H = chaps.map((x) => x.offsetHeight);
+    chaps.forEach((x, k) => { if (x.dataset.k) x.style.containIntrinsicSize = `auto ${H[k]}px`; });
+    root.classList.remove('xp-prepare');
+    baisserRideau(false);
+    v.setAttribute('aria-hidden', 'true');
+    v.classList.add('mx-part');
+    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fin = () => { v.remove(); };
+    v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calme ? 0 : 380, delay: calme ? 0 : 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).finished.then(fin, fin);
   }
 
   /* ---------- impression : toute la fiche, figures comprises ---------- */
@@ -1010,6 +1062,7 @@ function monter(root) {
     cleanups.push(() => lu.disconnect());
   }
   for (const b of $$('.fig-box[data-kind="tikz"]', root)) {
+    if (voile) break; // tout se dessine avant l'ouverture (fn preparer)
     if (figIO) figIO.observe(b);
     else figure(b);
   }
@@ -1094,6 +1147,7 @@ function monter(root) {
   P.destroy = () => {
     if (P.destroyed) return;
     P.destroyed = true;
+    if (voile) { voile.remove(); voile = null; baisserRideau(false); }
     figIO?.disconnect();
     figVisIO?.disconnect();
     for (const box of P.figs) {
@@ -1123,6 +1177,7 @@ function monter(root) {
   progres();
   if (reprise || apercu) aller(reprise, false);
   else marquer(chaps[0]);
+  if (voile) preparer().catch((e) => { console.warn('[express] ouverture', e); lever(); });
   return P;
 }
 
@@ -1196,6 +1251,8 @@ function ecouter() {
 export function mountExpress(scope, h) {
   const root = scope?.id === 'xp' ? scope : scope?.querySelector?.('#xp');
   if (!root || root.dataset.xpMounted === '1') return;
+  // La même fiche remontée sous les yeux de l'élève (réglage, synchronisation) ne se voile pas.
+  if (cur && cur.root !== root && cur.pret && cur.fiche === root.dataset.sheet) voileDe(root)?.remove();
   if (cur && cur.root !== root) {
     try { cur.destroy?.(); } catch { /* ignore */ }
     cur = null;
@@ -1207,6 +1264,7 @@ export function mountExpress(scope, h) {
     cur = monter(root);
   } catch (err) {
     console.error('[express] montage impossible', err);
+    voileDe(root)?.remove();
     root.classList.remove('js');
   }
 }

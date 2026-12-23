@@ -2,7 +2,8 @@
    champs de vecteurs, repère polaire. */
 import { compile, ErreurTikz, DEG } from './expression.js';
 import { options, coupe, nu, liste } from './lecture.js';
-import { ap, comp, Chemin } from './interprete.js';
+import { ap, comp } from './geometrie.js';
+import { Chemin } from './chemin.js';
 import { pasRond } from './repere.js';
 
 const f2 = x => Math.round(x * 100) / 100, PT = 0.0351460;

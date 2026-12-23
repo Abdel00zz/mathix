@@ -3,10 +3,8 @@
    le dessin sort en TikZ ordinaire, comme les autres schémas. */
 import { compile, ErreurTikz } from './expression.js';
 import { coupe, nu } from './lecture.js';
+import { N, entier, etape, mod, monte, trait } from './outils-schemas.js';
 
-const N = x => String(+(+x).toFixed(4)), etape = (u, i) => `max(0,min(1,(${u})-${i}))`, mod = (a, n) => ((a % n) + n) % n;
-const entier = (s, i, a, b) => { const x = Math.round(s.num(s.arg(i))); if (!(x >= a && x <= b)) throw new ErreurTikz(`\\${s.n} : un entier entre ${a} et ${b}`); return x; };
-const monte = (u, i) => (u ? `,opacity={${etape(u, i)}}` : ''), trait = (u, i) => (u ? `,trace={${etape(u, i)}}` : '');
 export const facteurs = n => { const F = []; for (let p = 2; p * p <= n; p++) if (n % p === 0) { let e = 0; while (n % p === 0) { n /= p; e++; } F.push([p, e]); } if (n > 1) F.push([n, 1]); return F; };
 
 export const ALGEBRE = {

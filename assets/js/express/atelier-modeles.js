@@ -191,6 +191,30 @@ export const MODELES = [
 \draw[blue,very thick,trace=\u,domain=0:6.283,samples=80] plot (\x,{sin(deg(\x))});
 \fill[blue,suit={plot[domain=0:6.283,samples=80] (\x,{sin(deg(\x))}):\u}] (0,0) circle (3pt);
 \draw[gray,dashed,opacity=\k] (0,1) -- (6.283,1) (0,-1) -- (6.283,-1);` },
+  { id: 'escalier', titre: 'Une suite en escalier', code: R`%! vue -.6:4 -.6:3.4
+%! description {Les termes d'une suite récurrente, construits entre la courbe et la droite y=x}
+% etape {On part de $u_0{.}$ La courbe donne $u_1{.}$} : | u=1 1.6s
+% etape {La droite $y=x$ ramène $u_1$ sur l’axe, et on recommence.} : u=5 5s
+% bilan {La suite s’approche du point où $f(x)=x{.}$} : k=1 0.8s
+\draw[->,gray] (-.4,0) -- (3.8,0) node[below] {$x$};
+\draw[->,gray] (0,-.4) -- (0,3.2) node[left] {$y$};
+\escalier[termes=5,avance=\u]{sqrt(2*\x+.4)}{0:3}{.15}
+\fill[blue,opacity=\k] (2.183,2.183) circle (2.6pt);` },
+  { id: 'rectangles', titre: 'L’aire sous une courbe', code: R`%! vue -.5:4.6 -.5:4.6
+%! description {Des rectangles de plus en plus fins remplissent l'aire sous une courbe}
+% etape {Quatre rectangles : l’aire est mal remplie.} : n=4 | n=4 .4s
+% etape {Plus ils sont fins, plus ils remplissent l’aire.} : n=40 4s
+% bilan {Leur somme s’approche de $\displaystyle\int_0^4 f(x)\,\mathrm dx{.}$} : k=1 0.8s
+\rectangles[n=\n]{\x*\x/5+1}{0:4}
+\draw[->,gray] (-.4,0) -- (4.5,0) node[below] {$x$};
+\draw[->,gray] (0,-.4) -- (0,4.5) node[left] {$y$};` },
+  { id: 'racines', titre: 'Les racines de l’unité', code: R`%! vue -2.8:2.8 -2.7:2.7
+%! description {Les solutions de z puissance 5 égale 1 sont les sommets d'un pentagone régulier}
+% etape {Chaque solution est à $\frac{2\pi}5$ de la précédente.} : | u=5 4s
+% bilan {Elles forment un pentagone régulier.} : u=6 1s
+\draw[->,gray] (-2.7,0) -- (2.7,0) node[below left] {$\mathrm{Re}$};
+\draw[->,gray] (0,-2.6) -- (0,2.6) node[below right] {$\mathrm{Im}$};
+\racinesunite[module=2,avance=\u]{5}` },
   { id: 'arbre', titre: 'Arbre de probabilités', code: R`%! vue -.5:6.3 -2:2
 %! description {Un arbre pondéré à deux étapes}
 % etape {D’abord $A$ ou $\bar A{.}$} : | u=1 1.2s
@@ -358,6 +382,10 @@ export const AIDE = [
     [R`\cercletrigo[valeurs]{60}`, 'Cercle trigonométrique, angle en degrés.'],
     [R`\champ{-\y,\x}{-2:2:.5}{-2:2:.5}`, 'Champ de vecteurs ; « pente » pour une équation différentielle.'],
     [R`\pie{45/Maths,30/Physique,25/SVT} \moustache{2,4,5,7,10} \modeleaire{$a$,$b$}{$c$}`, 'Secteurs, boîte à moustaches, modèle d’aire.']]],
+  ['Études', [
+    [R`\escalier[termes=5]{sqrt(\x+2)}{0:3}{0.4}`, 'Suite u(n+1) = f(u(n)) : fonction, intervalle, premier terme.'],
+    [R`\rectangles[n=8,cote=gauche]{\x*\x/5+1}{0:4}`, 'Aire approchée ; « cote=droite » ou « milieu ».'],
+    [R`\racinesunite[module=2,argument=30]{5}`, 'Les 5 solutions de zⁿ = a, sur leur cercle.']]],
   ['Algèbre et arithmétique', [
     [R`\tableloi[nom=$\times$,modulo=5,classes,marque=1]{1,2,3,4}{\x*\y}`, 'Table calculée. Écrite à la main : {e,a}{e,a;a,e}.'],
     [R`\horloge[pas=3]{7}`, 'Classes modulo 7, en ajoutant 3. « fois=2 » multiplie par 2.'],

@@ -35,7 +35,7 @@ import { hasRemoteEngine } from './engine-capabilities.js';
 import { holdUpdate, initAppUpdate, settleAnimations } from './app-update.js';
 import { initPwaDisplay, setDeferredInstallPrompt, syncSystemBarTheme } from './pwa-display.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
-import { afterLoaderHold, flushHeldLoaders, mountLoaders, releaseLoader, runScene } from './stage.js';
+import { afterLoaderHold, flushHeldLoaders, imagesPretes, mountLoaders, pleinEcran, releaseLoader, runScene } from './stage.js';
 import { fitMedia } from './media-fit.js';
 import { mountExpress, syncExpress, showExpressSection } from './express/runtime.js';
 import { evaluateStepBatch } from './dashboard-progress.js';
@@ -4084,7 +4084,7 @@ function runEffects(effects) {
           if (holdResumeLoader(target, e.html || '')) return;
           const quick = performance.now() - quickNavAt < 6000;
           if (navKind === 'none') quickNavAt = -1e9;
-          releaseLoader(target, { hold: navKind === 'none' && !quick });
+          releaseLoader(target, { hold: navKind === 'none' && !quick, pret: imagesPretes });
           const typing = navKind === 'none' ? captureTyping(target) : null;
           const scrolls = navKind === 'none' ? captureScrollKeys(target) : null;
           const prevXpSec = IS_ADMIN && navKind === 'none' ? studioReadExpressSection(target.querySelector('.st-pane--preview')) : null;
@@ -4111,6 +4111,7 @@ function runEffects(effects) {
           markStepProgress(target);
           mountLoginStage(target);
           mountLoaders(target);
+          pleinEcran();
           finishResume();
         };
         const clearNav = () => {
@@ -4862,6 +4863,7 @@ function runEffects(effects) {
             sp.classList.add('fade-out');
             setTimeout(() => {
               sp.remove();
+              pleinEcran();
               // L'attente a déjà été vécue sous l'écran de démarrage : pas de second délai.
               mountLoaders(app || document, { since: 0 });
             }, 420);

@@ -69,6 +69,8 @@ class Lecteur {
   option() { this.blancs(); return this.c === '[' ? this.groupe() : ''; }
   argument() { this.blancs(); if (this.c !== '{') throw new ErreurTikz(`Accolade attendue après « ${this.avant()} »`); return this.groupe(); }
   commande() { const m = /^\\([A-Za-z]+)/.exec(this.s.slice(this.i, this.i + 60)); if (!m) return ''; this.i += m[0].length; return m[1]; }
+  /** Une commande obligatoire : « \\( » ou « \\$ » n'en est pas une. */
+  macro() { const m = this.commande(); if (!m) throw new ErreurTikz(`Commande illisible : « ${this.extrait()} »`); return m; }
   avant() { return this.s.slice(Math.max(0, this.i - 22), this.i).trim(); }
   extrait(n = 26) { return this.s.slice(this.i, this.i + n).trim(); }
   jusquePointVirgule(debut) {
@@ -256,7 +258,7 @@ function condition(s, c = 'si') {
 function pour(L, lisBloc, lisUne) {
   L.blancs();
   const v = [];
-  for (;;) { L.blancs(); if (L.c === '/' || L.c === ',') { L.i++; continue; } if (L.c !== '\\') break; v.push(L.commande()); }
+  for (;;) { L.blancs(); if (L.c === '/' || L.c === ',') { L.i++; continue; } if (L.c !== '\\') break; v.push(L.macro()); }
   const o = options(L.option());
   if (!L.mot('in')) throw new ErreurTikz('« in » attendu dans \\foreach');
   L.blancs();
@@ -455,7 +457,7 @@ function operations(L) {
       R.push({ op: 'bezier', c1, c2, a: cibleDe(L), n }); continue;
     }
     if (c === '\\') {
-      const m = L.commande();
+      const m = L.macro();
       if (m === 'foreach') { R.push({ op: 'pour', ...pour(L, s => chemin(s), () => { throw new ErreurTikz('Accolades attendues après \\foreach dans un chemin'); }) }); continue; }
       R.push({ op: 'macro', n: m }); continue;
     }
@@ -490,7 +492,7 @@ function operations(L) {
       R.push({ op: 'soit', def }, ...operations(reste)); continue;
     }
     if (L.mot('cycle')) { R.push({ op: 'ferme' }); continue; }
-    if (L.mot('svg')) { const o = L.option(); L.blancs(); let d; if (L.c === '"') { const f = L.s.indexOf('"', L.i + 1); d = L.s.slice(L.i + 1, f); L.i = f + 1; } else d = L.argument(); R.push({ op: 'svg', o, d }); continue; }
+    if (L.mot('svg')) { const o = L.option(); L.blancs(); let d; if (L.c === '"') { const f = L.s.indexOf('"', L.i + 1); if (f < 0) throw new ErreurTikz('svg : guillemet fermant attendu'); d = L.s.slice(L.i + 1, f); L.i = f + 1; } else d = L.argument(); R.push({ op: 'svg', o, d }); continue; }
     if (L.mot('lindenmayer') || L.mot('l-system')) { L.mot('system'); R.push({ op: 'lsysteme', o: L.option() }); continue; }
     if (L.mot('decorate')) { const o = L.option(); R.push({ op: 'decore', o, corps: chemin(L.argument()) }); continue; }
     throw new ErreurTikz(`Chemin illisible : « ${L.extrait()} »`);

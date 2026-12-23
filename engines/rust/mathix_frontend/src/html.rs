@@ -244,38 +244,24 @@ pub fn brand_logo_html(px: u32, cls: &str) -> String {
 /// commun à la page de connexion et aux écrans de chargement.
 pub const BRAND_GLYPH: &str = r#"<span class="mx-glyph" role="img" aria-label="Mathix"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>"#;
 
-/// Scène animée d'un écran de chargement (moteur : assets/js/stage.js).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Scene {
-    /// Lignes de crête de courbes de Gauss (celles de la page de connexion).
-    Ridges,
-    /// Harmonographe : courbes de Lissajous amorties.
-    Orbits,
-    /// Champ de vecteurs parcouru par des particules.
-    Flow,
-    /// Nappe ondulante en maillage filaire.
-    Surface,
-}
+/// Quatre périodes de sinus : l'onde que trace le point du cercle dans `attente`.
+const ONDE: &str = "M0 28C6.52 38.25 12.76 48 20 48S33.48 38.25 40 28C46.52 17.75 52.76 8 60 8S73.48 17.75 80 28C86.52 38.25 92.76 48 100 48S113.48 38.25 120 28C126.52 17.75 132.76 8 140 8S153.48 17.75 160 28C166.52 38.25 172.76 48 180 48S193.48 38.25 200 28C206.52 17.75 212.76 8 220 8S233.48 17.75 240 28C246.52 38.25 252.76 48 260 48S273.48 38.25 280 28C286.52 17.75 292.76 8 300 8S313.48 17.75 320 28";
 
-impl Scene {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Scene::Ridges => "ridges",
-            Scene::Orbits => "orbits",
-            Scene::Flow => "flow",
-            Scene::Surface => "surface",
-        }
-    }
-}
-
-/// Page intermédiaire affichée pendant qu'un document arrive : le logo gravé sur une
-/// scène animée, avec une ligne d'état. Elle n'apparaît qu'après un court délai (CSS)
-/// pour ne pas clignoter quand le document est déjà en cache.
-pub fn loader_page(label: &str, scene: Scene) -> String {
+/// Dessin d'attente : un point tourne sur un cercle, sa hauteur trace un sinus. Tout bouge par
+/// `transform` (assets/css/stage.css) : le mouvement reste fluide pendant que la page se prépare.
+pub fn attente(label: &str) -> String {
     format!(
-        r#"<main class="page-main page-main--loading"><div class="mx-loader" data-scene="{}" role="status" aria-live="polite"><canvas class="mx-cv" aria-hidden="true"></canvas><div class="mx-veil" aria-hidden="true"></div><div class="mx-loader-brand">{BRAND_GLYPH}<p class="mx-loader-label">{}</p></div></div></main>"#,
-        scene.as_str(),
+        r#"<div class="mx-attente"><div class="mx-onde" aria-hidden="true"><i class="mx-tour"></i><span class="mx-fil"><svg viewBox="0 0 320 56"><path d="{ONDE}"/></svg></span><i class="mx-pt"></i></div><p>{}</p></div>"#,
         esc(label)
+    )
+}
+
+/// Page intermédiaire affichée pendant qu'un document arrive. Elle n'apparaît qu'après un
+/// court délai (CSS) pour ne pas clignoter quand le document est déjà en cache.
+pub fn loader_page(label: &str) -> String {
+    format!(
+        r#"<main class="page-main page-main--loading"><div class="mx-loader" role="status" aria-live="polite">{}</div></main>"#,
+        attente(label)
     )
 }
 
@@ -445,14 +431,10 @@ mod tests {
     }
 
     #[test]
-    fn loader_page_carries_scene_glyph_and_escaped_label() {
-        let html = loader_page("Chargement <fiche>…", Scene::Flow);
-        assert!(html.contains(r#"class="mx-loader" data-scene="flow" role="status""#));
-        assert!(html.contains(BRAND_GLYPH));
+    fn la_page_d_attente_porte_son_dessin_et_un_texte_echappe() {
+        let html = loader_page("Chargement <fiche>…");
+        assert!(html.contains(r#"class="mx-loader" role="status""#));
+        assert!(html.contains(ONDE) && !html.contains("canvas"));
         assert!(html.contains("Chargement &lt;fiche&gt;…"));
-        assert_eq!(
-            [Scene::Ridges, Scene::Orbits, Scene::Flow, Scene::Surface].map(Scene::as_str),
-            ["ridges", "orbits", "flow", "surface"]
-        );
     }
 }

@@ -5,6 +5,12 @@
 export class ErreurTikz extends Error {
   constructor(message) { super(message); this.name = 'ErreurTikz'; }
 }
+/** Une erreur imprévue du programme devient une phrase utile ; l'originale reste dans `cause`. */
+export function enClair(e) {
+  if (e instanceof ErreurTikz) return e;
+  const x = new ErreurTikz(e instanceof RangeError ? 'Une définition s’appelle elle-même.' : 'Instruction incomplète : une valeur ou un point manque.');
+  x.cause = e; return x;
+}
 
 export const DEG = Math.PI / 180;
 /** Unités de longueur, en centimètres. */

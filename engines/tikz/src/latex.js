@@ -2,7 +2,7 @@
 import { palette } from './couleurs.js';
 import { groupe, programme } from './lecture.js';
 import { SCHEMAS } from './schemas.js';
-import { inv, ap } from './interprete.js';
+import { inv, ap } from './geometrie.js';
 
 /* ---------- commandes du moteur, écrites en TikZ ordinaire ---------- */
 const cleDe = (n, o, a) => [n, o, ...a].join('§').replace(/\s+/g, ' ');

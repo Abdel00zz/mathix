@@ -14,12 +14,16 @@ use json_engine::express::{self, read_group, scan_blanks, section_letter, BlankR
 use math_engine::mesure::{largeur_texte, mesure, mesure_simple, morceaux, Boite};
 use serde_json::{json, Map, Value};
 
-use crate::html::{esc, esc_attr};
+use crate::html::{attente, esc, esc_attr};
 use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_css_len, tex_slot, try_render_tkztab};
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "2.6.0";
+pub(crate) const TIKZ_V: &str = "2.7.0";
+
+fn tikz_url(root_prefix: &str) -> String {
+    format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
+}
 
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
@@ -729,7 +733,7 @@ fn majuscule(s: &str) -> String {
 
 /// En-tête d'un bloc et classe de sa section : un genre devient un badge, tout autre titre reste un titre.
 /// `rang` place un titre dans la page : `(2, "1.")` sous le paragraphe A., `(3, "a.")` sous le 1.
-fn entete(titre: &str, ar: &str, rep: &str, c: &Ctx, (niveau, rang): (u8, &str), autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
+fn entete(titre: &str, ar: &str, c: &Ctx, (niveau, rang): (u8, &str), autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
     if titre.trim().is_empty() && ar.trim().is_empty() {
         return (String::new(), String::new());
     }
@@ -749,7 +753,7 @@ fn entete(titre: &str, ar: &str, rep: &str, c: &Ctx, (niveau, rang): (u8, &str),
             let num = if rang.is_empty() { String::new() } else { format!(r#"<span class="num">{rang}</span> "#) };
             // Le sous-sous-paragraphe d'une idée est un h4.
             let h = if niveau == 3 { 4 } else { 3 };
-            (String::new(), format!(r#"<header class="titre n{niveau}{qst}"><h{h}>{num}<span class="t">{h3}</span></h{h}>{badge}{}</header>"#, if question { reponse_titre(rep, c) } else { String::new() }))
+            (String::new(), format!(r#"<header class="titre n{niveau}{qst}"><h{h}>{num}<span class="t">{h3}</span></h{h}>{badge}</header>"#))
         }
     }
 }
@@ -1173,14 +1177,8 @@ fn inversion_liee(s: &str) -> String {
         .join("$")
 }
 
-/// Réponse courte d'un titre en question, cachée sous lui : la goutte « ? » la révèle.
-fn reponse_titre(rep: &str, c: &Ctx) -> String {
-    if rep.trim().is_empty() { String::new() } else { format!(r#"<p class="q-rep" hidden>{}</p>"#, mk(rep.trim(), c)) }
-}
-
-/// Titre en question : le mot visé, puis un « ? » en forme de goutte. `rep` (champ `reponse`) en fait
-/// un bouton ; sans réponse, la goutte n'est qu'un signe.
-fn qst_h3_inner(raw: &str, rep: &str, c: &Ctx) -> (bool, String) {
+/// Titre en question : le mot visé, puis un « ? » dans sa pastille mauve.
+fn qst_h3_inner(raw: &str, c: &Ctx) -> (bool, String) {
     let raw = &*inversion_liee(raw);
     let trimmed = raw.trim();
     let is_q = trimmed.ends_with('?');
@@ -1203,10 +1201,7 @@ fn qst_h3_inner(raw: &str, rep: &str, c: &Ctx) -> (bool, String) {
     };
     (
         true,
-        format!(
-            r#"<span class="q-corps">{inner}&#x202f;<span class="q-pt"{}>?</span></span>"#,
-            if rep.trim().is_empty() { "" } else { r#" role="button" tabindex="0" aria-expanded="false" aria-label="Réponse courte" title="Réponse courte""# }
-        ),
+        format!(r#"<span class="q-corps">{inner}&#x202f;<span class="q-pt">?</span></span>"#),
     )
 }
 
@@ -1240,13 +1235,13 @@ fn rangs(blocs: &[Value]) -> Vec<(u8, String)> {
 }
 
 fn idee_html(blk: &Value, c: &Ctx, f: &Figs, place: (u8, &str)) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), text_of(blk, "reponse"), c, place, |t| qst_h3_inner(t, text_of(blk, "reponse"), c));
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, place, |t| qst_h3_inner(t, c));
     let cls = if head.is_empty() { " idee--intro" } else { &cls };
     format!(r#"<section class="idee{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
 fn cadre_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), "", c, (3, ""), |t| (false, mk(t, c)));
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, (3, ""), |t| (false, mk(t, c)));
     format!(r#"<section class="cadre{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
@@ -1356,7 +1351,7 @@ fn data_json(doc: &Value, page: &ExpressPage, sh: &str) -> String {
         "lex": lex,
         "mots": doc.get("consignes").cloned().unwrap_or_else(|| json!({})),
         "consignes": format!("{}public/data/consignes.json", page.root_prefix),
-        "tikz": format!("{}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}", page.root_prefix),
+        "tikz": tikz_url(page.root_prefix),
         "revealed": revealed,
         "preview": page.preview,
     });
@@ -1458,12 +1453,11 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         let c0 = Ctx::plain();
         let _ = write!(
             body,
-            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1"><span class="let">{}.</span> <span class="t">{}</span></h2>{}{}</header>"#,
+            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1"><span class="let">{}.</span> <span class="t">{}</span></h2>{}</header>"#,
             esc_attr(text_of(s, "court")),
             section_letter(i),
-            qst_h3_inner(text_of(s, "title"), text_of(s, "reponse"), &c0).1,
-            ar_badge(text_of(s, "titleAr"), "p", &c0),
-            reponse_titre(text_of(s, "reponse"), &c0)
+            qst_h3_inner(text_of(s, "title"), &c0).1,
+            ar_badge(text_of(s, "titleAr"), "p", &c0)
         );
         // Une ancienne fiche écrit parfois dans `depart` le texte d'ouverture de la section :
         // il se lit comme un paragraphe. Le couple « départ / objectif » n'est plus affiché.
@@ -1506,8 +1500,18 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let back = format!("{}#/eleve/{}", if page.root_prefix == "/" { "/" } else { "" }, esc_attr(page.class_id));
     let pct = page.pct;
     let plan = plan_html(sections);
+    // Une fiche à figures s'ouvre quand elles sont prêtes : le voile couvre la préparation (runtime.js).
+    let voile = if page.preview || !body.contains(r#"data-kind="tikz""#) {
+        String::new()
+    } else {
+        format!(
+            r#"<div class="mx-voile" role="status" aria-live="polite"><link rel="modulepreload" href="{}">{}</div>"#,
+            esc_attr(&tikz_url(page.root_prefix)),
+            attente("Chargement de la fiche…")
+        )
+    };
     format!(
-        r##"<main class="xp{pv_cls}" id="xp" data-sheet="{sh}" data-stage="{stage}" style="--rev-pct:{pct}">
+        r##"{voile}<main class="xp{pv_cls}" id="xp" data-sheet="{sh}" data-stage="{stage}" style="--rev-pct:{pct}">
 <header class="barre"><a class="retour" href="{back}" aria-label="Retour au programme" title="Retour au programme">{back_ic}</a><p class="titre-b"><button type="button" class="marque" data-xp-go="">{title_html}</button><span id="ou" class="ou"></span></p><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog" aria-label="Sommaire" title="Sommaire">{list_ic}</button><button type="button" class="plus" popovertarget="xp-options" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la fiche" title="Options">{dots_ic}</button></span></header>
 {body}
 <dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button><p>Sommaire</p>{plan}</dialog>
@@ -1632,14 +1636,13 @@ mod tests {
     }
 
     #[test]
-    fn la_goutte_d_un_titre_revele_sa_reponse() {
-        let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [{ "id": "a", "title": "Où est $z$ ?", "reponse": "Au point $M$.", "blocks": [
-            { "type": "idee", "title": "Avec réponse ?", "reponse": "Oui." }, { "type": "idee", "title": "Sans réponse ?" }, { "type": "idee", "title": "Pas une question", "reponse": "Rien." }
+    fn un_titre_en_question_finit_par_sa_pastille() {
+        let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [{ "id": "a", "title": "Où est $z$ ?", "blocks": [
+            { "type": "idee", "title": "Une question ?", "reponse": "Ancien champ." }, { "type": "idee", "title": "Pas une question" }
         ] }] });
         let html = render_express_view(&doc, &page());
-        assert_eq!(html.matches(r#"<p class="q-rep" hidden>"#).count(), 2, "{html}");
-        assert_eq!(html.matches(r#"<span class="q-pt" role="button""#).count(), 2, "{html}");
-        assert!(html.contains(r#"<span class="q-pt">?</span>"#) && html.contains(">Oui.</p></header>") && !html.contains("Rien."), "{html}");
+        assert_eq!(html.matches(r#"<span class="q-pt">?</span>"#).count(), 2, "{html}");
+        assert!(!html.contains("Ancien champ."), "un titre se suffit : rien ne s'ajoute dessous");
     }
 
     #[test]

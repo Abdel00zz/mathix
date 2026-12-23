@@ -1,0 +1,154 @@
+/* Nœuds, étiquettes, matrices et angles.
+   Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
+import { PT, ID, ap, lin, rot, dist, angle, f2, a2, unionBoite, arcs } from './geometrie.js';
+import { possede, POSITIONS, POLICES, lisse01, redresse } from './etat.js';
+import { borne01 } from './animation.js';
+import { DEG } from './expression.js';
+import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
+import { delimiteur } from './complements.js';
+
+export class Noeuds {
+  /* ---------- nœuds ---------- */
+  /** Pose un nœud déjà mis en style. N : { nom, tx, p, f (état), inc } */
+  noeud(N, env) {
+    const f = N.f, s = f.s, n = f.n, k = this.k, u1 = this.px;
+    let ch = null;
+    if (n.chaine) { /* start chain, on chain, join */
+      const z = env.lire('§chaine') || { nom: 'chain', dir: 'right', n: 0, av: null }; ch = { ...z, n: z.n + 1 };
+      if (z.av && !n.de) { const d = n.chaine === true ? z.dir : n.chaine; n.de = z.av; n.pos = possede(POSITIONS, d) ? d : 'right'; n.dist = f.nd ?? k; n.dist2 = null; n.anc = null; }
+      const nom = N.nom || n.nom || `${z.nom}-${ch.n}`; N = { ...N, nom }; ch.av = nom;
+    }
+    let parts = null; if (n.parts && N.tx) parts = N.tx.split(/\\nodepart\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/).map(z => z.trim());
+    let p = N.p, tx = N.tx, forme = n.forme || (s.trait && s.trait !== 'none' ? 'rectangle' : s.fond || s.motif || s.g2 ? 'rectangle' : null);
+    if (forme === 'coordinate' || N.coord) { this.nomme(N, n, { p, b: null }); return; }
+    if (n.dec) p = [p[0] + n.dec[0], p[1] + n.dec[1]];
+    const sx = n.sx ?? 3.333 * u1, sy = n.sy ?? (tx ? 2.6 : 3.333) * u1;
+    let w = 0, h = 0, fmt = null, rotation = (N.inc ?? 0) + (n.rot || 0), ech = n.ech || 1;
+    if (f.forme) { ech *= Math.sqrt(Math.abs(f.m[0] * f.m[3] - f.m[1] * f.m[2])); rotation += Math.atan2(f.m[1], f.m[0]) / DEG; }
+    if (tx) {
+      const t = f.police || '', g = /\\(tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge)\b/.exec(t);
+      fmt = { taille: f2(this.police * (g ? POLICES[g[1]] : 1) * ech), gras: /bfseries/.test(t), ital: /itshape/.test(t), sans: /sffamily/.test(t), largeur: n.tw ? n.tw * ech : null, align: n.al || (n.tw ? 'left' : null) };
+      if (parts) { /* rectangle split, circle split : une boîte par partie */
+        parts = parts.map(t => ({ tx: t, ...(t ? this.mesure(t, fmt) : { w: 0, h: this.police }) })); const H = n.parts.h, W = Math.max(...parts.map(q => q.w)), T = Math.max(...parts.map(q => q.h));
+        parts.forEach(q => { q.cw = H ? q.w + 2 * sx : W + 2 * sx; q.ch = H ? T + 2 * sy : q.h + 2 * sy; });
+        w = (H ? parts.reduce((a, q) => a + q.cw, 0) : W + 2 * sx) - 2 * sx; h = (H ? T + 2 * sy : parts.reduce((a, q) => a + q.ch, 0)) - 2 * sy;
+      } else { const q = this.mesure(tx, fmt); w = q.w; h = q.h; }
+    }
+    let bw = Math.max(w + 2 * sx * ech, (n.minw || 0) * ech), bh = Math.max(h + 2 * sy * ech, (n.minh || 0) * ech), pg = null;
+    if (n.fit) { let b = null; const re = /\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g; let m; while ((m = re.exec(n.fit))) { const q = this.coord(coordonnee(m[1]), f, env), z = this.P(q.p), d = q.q ? [q.q.b.w / 2, q.q.b.h / 2] : [0, 0]; b = unionBoite(b, [z[0] - d[0], z[1] - d[1], z[0] + d[0], z[1] + d[1]]); } if (b) { p = [(b[0] + b[2]) / 2 / k, -(b[1] + b[3]) / 2 / k]; bw = b[2] - b[0] + 2 * sx; bh = b[3] - b[1] + 2 * sy; n.pos = n.anc = null; } }
+    if (forme === 'circle') {
+      if (n.par) { const q = this.coord(coordonnee(n.par.trim().replace(/^\(|\)$/g, '')), f, env).p; bw = bh = 2 * dist(p, q) * k; } else if (n.fit) bw = bh = Math.hypot(bw, bh); else bw = bh = Math.max(Math.hypot(w + 2 * sx * ech, (tx ? h * 0.72 : 0) + 2 * sy * ech), Math.max(n.minw || 0, n.minh || 0) * ech);
+    } else if (forme === 'ellipse') { bw = Math.max(w * 1.41 + 2 * sx, n.minw || 0); bh = Math.max(h * 1.3 + 2 * sy, n.minh || 0); } else if (forme === 'diamond') { bw = Math.max((w + h) * 1.05 + 2 * sx, n.minw || 0); bh = Math.max(w * 0.55 + h + 2 * sy, n.minh || 0); if (n.minw && n.minw === n.minh) bw = bh = Math.max(bw, bh); pg = [[0, bh / 2], [-bw / 2, 0], [0, -bh / 2], [bw / 2, 0]]; } else if (forme === 'regular polygon' || forme === 'star' || forme === 'isosceles triangle') {
+      const c = forme === 'isosceles triangle' ? 3 : Math.min(200, Math.max(3, Math.round(n.cotes || 5))), R = Math.max(Math.hypot(w, h) / 2 + sx * 1.3, (n.minw || 0) / 2 / (forme === 'star' ? 1 : 1)), a0 = c % 2 ? 90 : 90 + 180 / c; pg = [];
+      for (let i = 0; i < c; i++) { const a = (a0 + (i * 360) / c) * DEG; pg.push([R * Math.cos(a), R * Math.sin(a)]); if (forme === 'star') { const b = a + (180 / c) * DEG; pg.push([R * 0.45 * Math.cos(b), R * 0.45 * Math.sin(b)]); } }
+      bw = bh = 2 * R;
+    } else if (forme === 'trapezium') { bw += bh * 0.7; pg = [[bw / 2 - bh * 0.35, bh / 2], [-bw / 2 + bh * 0.35, bh / 2], [-bw / 2, -bh / 2], [bw / 2, -bh / 2]]; }
+    /* placement : le point d'ancrage du nœud vient en p */
+    let c = this.P(p), dx = 0, dy = 0;
+    if (n.de) {
+      const q = this.pointNomme(n.de, f, env), u = POSITIONS[n.pos], d1 = n.dist, d2 = n.dist2 ?? d1, b = q.q ? q.q.b : { w: 0, h: 0 };
+      const o = this.P(q.p); c = [o[0] + u[0] * ((b.w + bw) / 2 + (u[1] && u[0] ? d2 : d1)), o[1] - u[1] * ((b.h + bh) / 2 + d1)];
+    } else {
+      if (n.pos) { const u = POSITIONS[n.pos], d = (n.dist || 0) * (u[0] && u[1] ? 0.7071 : 1); dx = u[0] * (bw / 2 + d); dy = u[1] * (bh / 2 + d); if (u[0] && u[1] && (forme === 'circle' || forme === 'ellipse')) { dx *= 0.7071; dy *= 0.7071; } } else if (n.anc) { const q = { p: [0, 0], b: { w: bw, h: bh, f: forme, pg } }, a = this.ancre(q, n.anc, env); dx = -a[0] * k; dy = -a[1] * k; } else if (n.vers) { const u = n.vers, t = Math.abs(u[0]) * bw / 2 + Math.abs(u[1]) * bh / 2; dx = u[0] * t; dy = u[1] * t; }
+      const d = rotation ? lin(rot(rotation), [dx, dy]) : [dx, dy];
+      c = [c[0] + d[0], c[1] - d[1]];
+    }
+    /* un nœud animé garde sa place pour le reste de la figure : seul son dessin bouge */
+    const an = s.an; if (an && an.def) { const z = this.deforme([{ p0: [c[0] / k, -c[1] / k], g: [{ p: [c[0] / k + 1e-3, -c[1] / k] }] }], an.def)[0]; if (z) c = this.P(z.p0); }
+    const q = an ? this.geste(an, [c[0] / k, -c[1] / k]) : null, mo = q ? q.op * (an.tr ? borne01((an.tr[1] - 0.6) / 0.4) : 1) * (an.ecris !== undefined ? borne01(an.ecris * 3) : 1) : 1;
+    const o = (s.of ?? s.op) * mo, od = (s.od ?? s.op) * mo;
+    if (mo > 0 && forme && ((s.trait && s.trait !== 'none') || s.fond || s.motif || s.g2)) {
+      const tour = rotation ? `rotate(${f2(-rotation)} ${a2(c)})` : null, ew = s.ep * u1 * 1.05;
+      const a = { fill: this.remplissage(s) || 'none', 'fill-opacity': o < 1 ? o : null, stroke: s.trait && s.trait !== 'none' ? s.trait : null, 'stroke-width': f2(ew), 'stroke-dasharray': this.tirets(s), 'stroke-opacity': od < 1 ? od : null, transform: tour };
+      const forme1 = q => (forme === 'circle' ? this.ajoute('circle', { cx: f2(c[0]), cy: f2(c[1]), r: f2(bw / 2), ...q }) : forme === 'ellipse' ? this.ajoute('ellipse', { cx: f2(c[0]), cy: f2(c[1]), rx: f2(bw / 2), ry: f2(bh / 2), ...q }) : forme === 'cross out' ? this.ajoute('path', { d: `M${a2([c[0] - bw / 2, c[1] - bh / 2])}L${a2([c[0] + bw / 2, c[1] + bh / 2])}M${a2([c[0] - bw / 2, c[1] + bh / 2])}L${a2([c[0] + bw / 2, c[1] - bh / 2])}`, ...q, fill: 'none' }) : pg ? this.ajoute('path', { d: 'M' + pg.map(v => a2([c[0] + v[0], c[1] - v[1]])).join('L') + 'Z', ...q }) : this.ajoute('rect', { x: f2(c[0] - bw / 2), y: f2(c[1] - bh / 2), width: f2(bw), height: f2(bh), rx: forme === 'rounded rectangle' ? f2(bh / 2) : s.rc ? f2(s.rc) : null, ...q }));
+      const contour = () => { if (s.dbl && a.stroke) { const d = s.dbl.d * u1; forme1({ ...a, 'stroke-width': f2(2 * ew + d) }); forme1({ ...a, fill: 'none', stroke: s.dbl.c, 'stroke-width': f2(d) }); } else forme1(a); };
+      if (n.ombre) { const O = Object.fromEntries(options(n.ombre === true ? '' : n.ombre)), d = (j, v) => (O[j] ? this.lon(O[j], env, PT) * k : v), r = this.isole(() => forme1({ fill: '#000', 'fill-opacity': f2((O.opacity ? this.num(O.opacity, env) : 0.16) * o), stroke: null, transform: tour })); this.ajoute('g', { transform: `translate(${f2(d('shadow xshift', 1.8 * u1))} ${f2(-d('shadow yshift', -1.8 * u1))})` }, r.g); }
+      const bulle = n.bulle && (() => { const b = n.bulle, v = b.a ? this.P(b.a) : [c[0] + Math.sign(b.r[0]) * bw / 2 + b.r[0] * k, c[1] - Math.sign(b.r[1]) * bh / 2 - b.r[1] * k], z = Math.hypot(v[0] - c[0], v[1] - c[1]) || 1, u = [-(v[1] - c[1]) / z, (v[0] - c[0]) / z], e = Math.min(bw, bh) * 0.24, X = m => `M${a2([c[0] + u[0] * e * m, c[1] + u[1] * e * m])}L${a2(v)}L${a2([c[0] - u[0] * e * m, c[1] - u[1] * e * m])}Z`; this.etend(v[0], v[1], v[0], v[1]); return [X(1), X(0.9)]; })();
+      if (bulle) this.ajoute('path', { ...a, d: bulle[0], 'stroke-linejoin': 'round' });
+      if (q) this.deplace(q, c, contour); else contour();
+      if (bulle && a.stroke) { const r = this.isole(() => forme1({ fill: '#000' })), id = this.def('b' + c + bw, id => ({ t: 'clipPath', a: { id }, e: r.g })); this.ajoute('g', { 'clip-path': id }, [{ t: 'path', a: { d: bulle[1], fill: a.fill, stroke: a.fill, 'stroke-width': f2(ew) } }]); this.ajoute('path', { d: bulle[1], fill: a.fill, 'fill-opacity': a['fill-opacity'] }); }
+      if (n.post) for (const z of n.post) this.ignores.add('postaction sur un nœud');
+    }
+    if (parts) {
+      const col = s.txt || s.col, ew = f2(s.ep * u1 * 1.05), tr_ = s.trait && s.trait !== 'none' ? s.trait : null; let x = c[0] - bw / 2, y = c[1] - bh / 2; const plus = n.parts.h ? (bw - (w + 2 * sx)) / parts.length : (bh - (h + 2 * sy)) / parts.length;
+      parts.forEach((q, i) => {
+        const cw = n.parts.h ? q.cw + plus : bw, chh = n.parts.h ? bh : n.parts.rond ? bh / parts.length : q.ch + plus;
+        if (i && tr_) this.ajoute('path', { d: n.parts.h ? `M${f2(x)} ${f2(y)}v${f2(bh)}` : `M${f2(x)} ${f2(y)}h${f2(bw)}`, stroke: tr_, 'stroke-width': ew, fill: 'none' });
+        if (q.tx) this.sortie.et.push({ x: f2(x + cw / 2), y: f2(y + chh / 2), rot: 0, tx: q.tx, fmt, coul: col, op: o, w: q.w, h: q.h });
+        if (n.parts.h) x += cw; else y += chh;
+      });
+    } else if (tx) {
+      const col = s.txt || s.col;
+      const l = { x: f2(c[0]), y: f2(c[1]), rot: f2(-redresse(rotation, N.inc != null)), tx, fmt, coul: col, op: s.ot != null ? s.ot * mo : o, w, h };
+      if (q) { l.x = f2(c[0] + q.x); l.y = f2(c[1] + q.y); if (q.z !== 1) l.z = +q.z.toFixed(4); if (an.ecris < 1) l.part = +borne01(an.ecris).toFixed(4); if (q.r) l.rot = f2(l.rot + q.r); }
+      if (an && an.dev && an.dev.tx !== undefined) { /* une formule en devient une autre : fondu, à la même place */
+        const u = an.dev.u, v = this.mesure(an.dev.tx, fmt), op = l.op; this.etend(c[0] - v.w / 2, c[1] - v.h / 2, c[0] + v.w / 2, c[1] + v.h / 2);
+        if (u < 1) this.sortie.et.push({ ...l, op: op * borne01(1 - 1.6 * u), z: +((l.z ?? 1) * (1 + 0.06 * u)).toFixed(4) }); if (u > 0) this.sortie.et.push({ ...l, tx: an.dev.tx, w: v.w, h: v.h, op: op * borne01(1.6 * u - 0.6), z: u < 1 ? +((l.z ?? 1) * (0.94 + 0.06 * u)).toFixed(4) : l.z });
+      } else this.sortie.et.push(l);
+    }
+    if (an && an.flash > 0 && an.flash < 1) this.eclat([c[0] + q.x, c[1] + q.y], (forme ? bw : w) / 2, (forme ? bh : h) / 2, an.flash, s);
+    if (an && an.souligne > 0) { const u = borne01(an.souligne), y = f2(c[1] + (forme ? bh : h) / 2 + 1.5 * u1), x = c[0] - w / 2; this.ajoute('path', { d: `M${f2(x)} ${y}L${f2(x + w * u)} ${y}`, fill: 'none', stroke: s.col, 'stroke-width': f2(1.3 * u1), 'stroke-linecap': 'round' }); }
+    if (an && an.suit) this.etendSuit(an.suit, () => this.etend(c[0] - bw / 2, c[1] - bh / 2, c[0] + bw / 2, c[1] + bh / 2));
+    if (an && an.cerne > 0 && an.cerne < 1) { /* le cadre se trace, puis s'efface par le même bout */
+      const u = lisse01(borne01(an.cerne * 2)), v = lisse01(borne01(an.cerne * 2 - 1)), x = (forme ? bw : w) / 2 + 4 * u1, y = (forme ? bh : h) / 2 + 2.5 * u1;
+      this.ajoute('rect', { x: f2(c[0] - x), y: f2(c[1] - y), width: f2(2 * x), height: f2(2 * y), rx: f2(4 * u1), fill: 'none', stroke: s.col, 'stroke-width': f2(1.1 * u1), pathLength: 1, 'stroke-dasharray': `${+(u - v).toFixed(4)} 2`, 'stroke-dashoffset': +(-v).toFixed(4), 'stroke-linecap': 'round' });
+    }
+    if (tx || forme) { const R = rotation ? Math.abs(Math.cos(rotation * DEG)) : 1, Q = rotation ? Math.abs(Math.sin(rotation * DEG)) : 0, W = forme ? bw : w, H = forme ? bh : h, x = (W * R + H * Q) / 2, y = (W * Q + H * R) / 2; this.etend(c[0] - x, c[1] - y, c[0] + x, c[1] + y); }
+    const pose = { p: [c[0] / k, -c[1] / k], b: { w: bw, h: bh, f: forme, pg, rot: rotation, o: n.out ?? (s.trait && s.trait !== 'none' ? (s.ep * u1) / 2 : 0) } };
+    this.nomme(N, n, pose);
+    if (n.dg || n.dd) { const D = [[n.dg, c[0] - bw / 2, -1], [n.dd, c[0] + bw / 2, 1]]; for (const [z, x, q] of D) if (z) delimiteur(this, z, x, c[1] - bh / 2, c[1] + bh / 2, q, s.txt || s.col); }
+    if (n.initial) { const z = N.nom || n.nom || '§initial', d = { left: ['west', '-.65cm,0', 'left'], right: ['east', '.65cm,0', 'right'], above: ['north', '0,.65cm', 'above'], below: ['south', '0,-.65cm', 'below'] }[n.initial.trim()] || ['west', '-.65cm,0', 'left']; if (z[0] === '§') this.ecrisPoint(z, pose); this.bloc(analyse(`\\draw[->] ($(${z}.${d[0]})+(${d[1]})$) node[${d[2]},inner sep=2pt] {\\small ${n.initTexte ?? 'début'}} -- (${z}.${d[0]});`), { ...this.e0, s: { ...this.e0.s, defFl: s.defFl, col: s.col } }, env.enfant()); }
+    if (ch) { const av = (env.lire('§chaine') || {}).av, q = n.joint; this.ecrisGlobal(env, '§chaine', ch); if (q !== undefined && av) { const m = /^(?:with\s+(\S+)\s*)?(?:by\s+([\s\S]+))?$/.exec(q.trim()) || [], j = env.lire('/every join'); this.bloc(analyse(`\\draw[${[j || (m[2] ? '' : '-'), m[2] && nu(m[2])].filter(Boolean).join(',')}] (${m[1] || av}) -- (${ch.av});`), { ...this.e0, s: { ...this.e0.s, defFl: s.defFl } }, env.enfant()); } }
+    if (n.labs) for (const l of n.labs) this.label(l, pose, f, env);
+    if (n.lib) this.label((n.libo ? `[${n.libo}]` : '') + 'above:' + n.lib, pose, f, env);
+    return pose;
+  }
+  nomme(N, n, q) { const nom = N.nom || n.nom; if (nom) this.ecrisPoint(nom, q); if (n.alias) this.ecrisPoint(n.alias, q); return q; }
+  label(brut, q, f, env) {
+    let t = brut.trim(), o = '';
+    if (t[0] === '[') { const g = groupe(t, 0); o = t.slice(1, g); t = t.slice(g + 1); }
+    const i = coupe(t, ':');
+    let pos = i.length > 1 ? this.subst(i[0].trim(), env) : 'above', tx = nu(i.length > 1 ? i.slice(1).join(':') : t);
+    const base = { ...f, n: {}, m: ID, s: { ...f.s, trait: null, fond: null, motif: null, g2: null, rc: 0 } };
+    let p, etat;
+    if (pos === 'center') { p = q.p; etat = this.applique(o, base, env, true); } else if (POSITIONS[pos]) { const u = POSITIONS[pos]; p = this.ancre(q, { '0,1': 'north', '0,-1': 'south', '-1,0': 'west', '1,0': 'east', '-1,1': 'north west', '1,1': 'north east', '-1,-1': 'south west', '1,-1': 'south east' }[u.join()], env); etat = this.applique(pos + (o ? ',' + o : ''), base, env, true); } else { const a = this.num(pos, env); p = this.ancre(q, String(a), env); const z = ((a % 360) + 360) % 360, w = z < 20 || z > 340 ? 'right' : z < 70 ? 'above right' : z < 110 ? 'above' : z < 160 ? 'above left' : z < 200 ? 'left' : z < 250 ? 'below left' : z < 290 ? 'below' : 'below right'; etat = this.applique(w + (o ? ',' + o : ''), base, env, true); }
+    this.noeud({ tx: this.texte(tx, env), p, f: etat }, env);
+  }
+  /** État de départ d'un nœud : il hérite la couleur, pas le trait ni le fond. */
+  etatNoeud(e, o, env) {
+    const base = { ...e, n: {}, s: { ...e.s, trait: null, fond: null, motif: null, g1: null, g2: null, gm: null, fl: null, rc: 0, dbl: null, tir: null, ot: null } };
+    const every = env.lire('/every node');
+    return this.applique((every ? every + ',' : '') + (e.nds ? e.nds + ',' : '') + o, base, env, true);
+  }
+  matrice(c, e, env) {
+    const f = this.applique(c.o, e, env), O = Object.fromEntries(options(c.o)), math = 'matrix of math nodes' in O, k = this.k, ori = k => /between origins/.test(O[k] || ''), sp = k => (O[k] ? this.lpx(O[k].replace(/,?\s*between origins/, ''), env) : 0), rs = sp('row sep'), cs = sp('column sep'), EC = { tiny: '.45em', small: '.9em', scriptsize: '1.35em', normal: '1.8em', large: '2.7em', huge: '3.6em' };
+    /* écart avant chaque ligne et chaque colonne ; « between origins » compte de centre à centre */
+    const ecart = (k, G, T, s, o) => T.map((x, i) => (i ? s + (G && G[i] ? this.lpx(EC[G[i]] || G[i], env) : 0) - (o ? (T[i - 1] + x) / 2 : 0) : 0));
+    ['matrix of math nodes', 'matrix of nodes', 'row sep', 'column sep', 'ampersand replacement', 'between origins'].forEach(x => this.ignores.delete(x));
+    const T = c.lignes.map(l => l.map(x => { let o = ''; const m = /^\|\[([\s\S]*?)\]\|\s*/.exec(x); if (m) { o = m[1]; x = x.slice(m[0].length); } x = this.texte(x, env); const g = this.etatNoeud({ ...f, n: {} }, o, env), q = x ? this.mesure(math ? `$${x}$` : x, { taille: this.police }) : { w: 0, h: 0 }; return { tx: x && math ? `$${x}$` : x, g, w: Math.max(q.w + 6.6 * this.px, g.n.minw || 0), h: Math.max(q.h + 5.2 * this.px, g.n.minh || 0) }; }));
+    const nc = Math.max(...T.map(l => l.length)), W = [...Array(nc)].map((_, j) => Math.max(...T.map(l => (l[j] ? l[j].w : 0)))), H = T.map(l => Math.max(...l.map(x => x.h))), GL = ecart('l', c.gl, H, rs, ori('row sep')), GC = ecart('c', c.gc, W, cs, ori('column sep')), tw = W.reduce((a, b) => a + b, 0) + GC.reduce((a, b) => a + b, 0), th = H.reduce((a, b) => a + b, 0) + GL.reduce((a, b) => a + b, 0);
+    const o = this.P(c.at ? this.coord(c.at, e, env).p : ap(e.m, [0, 0]));
+    let y = o[1] - th / 2;
+    T.forEach((l, i) => { let x = o[0] - tw / 2; y += GL[i]; l.forEach((z, j) => { x += GC[j]; if (z.tx) this.noeud({ nom: c.nom ? `${c.nom}-${i + 1}-${j + 1}` : null, tx: z.tx, p: [(x + W[j] / 2) / k, -(y + H[i] / 2) / k], f: z.g }, env); x += W[j]; }); y += H[i]; });
+    for (const [z, x, q] of [[f.n.dg, o[0] - tw / 2, -1], [f.n.dd, o[0] + tw / 2, 1]]) if (z) delimiteur(this, z, x, o[1] - th / 2, o[1] + th / 2, q, f.s.txt || f.s.col);
+    if (c.nom) this.ecrisPoint(c.nom, { p: [o[0] / k, -o[1] / k], b: { w: tw, h: th, f: 'rectangle' } });
+  }
+  /** Marque d'angle : angle=A--B--C ou right angle=A--B--C. */
+  angle(m, f, env) {
+    const [A, B, K] = m[2].split('--').map(z => this.coord(coordonnee(z.trim()), f, env).p), S = f.s, r = (f.n.ar ?? 14.2 * this.px) / this.k, a0 = angle(B, A);
+    let a1 = angle(B, K);
+    if (m[1]) {
+      const z = r, p = t => [B[0] + z * Math.cos(t * DEG), B[1] + z * Math.sin(t * DEG)], P = p(a0), R = p(a1), M = [P[0] + R[0] - B[0], P[1] + R[1] - B[1]];
+      if (S.fond || S.motif) this.trace([{ p0: B, g: [{ p: P }, { p: M }, { p: R }], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
+      this.trace([{ p0: P, g: [{ p: M }, { p: R }] }], { ...f, n: {}, s: { ...S, fond: null, motif: null, trait: S.trait || S.col, fl: null } }, 'draw');
+      a1 = a0 + ((((a1 - a0) % 360) + 540) % 360) - 180;
+    } else {
+      while (a1 <= a0 + 1e-9) a1 += 360;
+      while (a1 > a0 + 360 + 1e-9) a1 -= 360;
+      const g = arcs([1, 0], [0, 1], a0, a1).map(z => ({ c1: [B[0] + r * z.c1[0], B[1] + r * z.c1[1]], c2: [B[0] + r * z.c2[0], B[1] + r * z.c2[1]], p: [B[0] + r * z.p[0], B[1] + r * z.p[1]] })), p0 = [B[0] + r * Math.cos(a0 * DEG), B[1] + r * Math.sin(a0 * DEG)];
+      if (S.fond || S.motif || S.g2) this.trace([{ p0: B, g: [{ p: p0 }, ...g], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
+      if (S.trait) this.trace([{ p0, g }], { ...f, n: {}, s: { ...S, fond: null, motif: null, g2: null } }, 'draw');
+    }
+    if (f.n.lib) { const h = ((a0 + a1) / 2) * DEG, x = (f.n.ex ?? 0.6) * r; this.noeud({ tx: this.texte(f.n.lib, env), p: [B[0] + x * Math.cos(h), B[1] + x * Math.sin(h)], f: { ...f, n: { sx: 0, sy: 0 }, s: { ...S, trait: null, fond: null, motif: null, g2: null } } }, env); }
+  }
+}

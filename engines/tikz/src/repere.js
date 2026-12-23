@@ -1,9 +1,10 @@
 /* Repères pgfplots : \begin{axis} … \addplot … \end{axis}
    Première passe : on calcule les courbes et les bornes. Seconde passe : on trace,
    avec une base (x, y) telle que toute coordonnée du corps soit une coordonnée du repère. */
-import { compile, porteUnite, ErreurTikz } from './expression.js';
+import { compile, ErreurTikz } from './expression.js';
 import { options, coupe, nu, liste } from './lecture.js';
-import { ap, comp, inv, metre, Chemin } from './interprete.js';
+import { ap, comp, inv, metre } from './geometrie.js';
+import { Chemin } from './chemin.js';
 import { champ, dessine3, donnees3, polaire, repere3 } from './repere3.js';
 
 const PT = 0.0351460;

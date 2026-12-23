@@ -31,7 +31,7 @@ use maud::html;
 use serde_json::{json, Value};
 
 use crate::actions::Action;
-use crate::html::{format_class_short, loader_page, Scene};
+use crate::html::{format_class_short, loader_page};
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::{classify_transition, parse_route, Route};
 use crate::store::{storage_effect, Store, KEY_PRINT, KEY_PROFILE};
@@ -874,7 +874,7 @@ impl App {
                             false,
                         );
                     }
-                    return loader_page("Chargement des classes…", Scene::Orbits);
+                    return loader_page("Chargement des classes…");
                 }
                 render_role_picker(&self.classes, &self.role_filter, &self.store, self.is_dark())
             }
@@ -889,7 +889,7 @@ impl App {
                             true,
                         );
                     }
-                    return loader_page("Chargement du programme…", Scene::Ridges);
+                    return loader_page("Chargement du programme…");
                 };
                 let problems = if Self::has_problemes(class_id) {
                     self.get_doc(&format!("data/{class_id}/problemes/index.json"))
@@ -947,7 +947,7 @@ impl App {
                 let path = format!("data/{class_id}/examen/cadre_referentiel.json");
                 let cadre = self.get_doc(&path);
                 if cadre.is_none() && self.in_flight.contains(&path) {
-                    return loader_page("Chargement du cadre référentiel…", Scene::Surface);
+                    return loader_page("Chargement du cadre référentiel…");
                 }
                 render_cadre_view(class_id, cadre.as_ref(), &self.dash_state, &self.store)
             }
@@ -961,7 +961,7 @@ impl App {
                             true,
                         );
                     }
-                    return loader_page("Chargement de la fiche…", Scene::Orbits);
+                    return loader_page("Chargement de la fiche…");
                 };
                 if json_engine::express::is_express(&doc) {
                     return self.render_express(&doc);
@@ -970,7 +970,7 @@ impl App {
             }
             Route::Quiz { .. } | Route::Concours { .. } => {
                 if self.quiz_loaded_key.is_empty() && !self.in_flight.is_empty() {
-                    return loader_page("Préparation du quiz…", Scene::Flow);
+                    return loader_page("Préparation du quiz…");
                 }
                 if self.quiz_loaded_key.is_empty() && !self.failed_paths.is_empty() {
                     return load_error_card(
@@ -992,7 +992,7 @@ impl App {
                             true,
                         );
                     }
-                    return loader_page("Chargement de la série d’exercices…", Scene::Surface);
+                    return loader_page("Chargement de la série d’exercices…");
                 };
                 let ch_title = self
                     .get_doc(&self.class_manifest_path(class_id))
@@ -1017,7 +1017,7 @@ impl App {
                             true,
                         );
                     }
-                    return loader_page("Chargement de l’exercice…", Scene::Surface);
+                    return loader_page("Chargement de l’exercice…");
                 };
                 let mut man = self
                     .get_doc(&format!("data/{class_id}/{chapter_id}/manifest.json"))
@@ -1053,7 +1053,7 @@ impl App {
                 let canon = Self::canonical_path(path);
                 let Some(exam_doc) = self.get_doc(&canon) else {
                     if crate::views::simulation::simulation_id_from_path(&canon).is_some() {
-                        return loader_page("Composition de l’épreuve…", Scene::Flow);
+                        return loader_page("Composition de l’épreuve…");
                     }
                     if self.failed_paths.contains(&canon) || !self.in_flight.contains(&canon) {
                         return load_error_card(
@@ -1062,7 +1062,7 @@ impl App {
                             true,
                         );
                     }
-                    return loader_page("Chargement du sujet…", Scene::Surface);
+                    return loader_page("Chargement du sujet…");
                 };
                 let theme_nav = theme.as_deref().filter(|t| !t.is_empty()).map(|tid| {
                     let idx_doc = self.get_doc(&format!("data/{class_id}/examen/index.json"));

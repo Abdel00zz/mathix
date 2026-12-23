@@ -2,9 +2,11 @@
    l'export LaTeX reprend tel quel. */
 import { compile, ErreurTikz } from './expression.js';
 import { ALGEBRE } from './algebre.js';
+import { ETUDES } from './etudes.js';
+import { N, etape } from './outils-schemas.js';
 import { analyse, options, coupe, nu, groupe } from './lecture.js';
 
-const N = x => String(+(+x).toFixed(4)), par = s => { s = s.trim(); return s[0] === '(' ? s : `(${s})`; };
+const par = s => { s = s.trim(); return s[0] === '(' ? s : `(${s})`; };
 
 /** Trie les options : celles du schéma d'un côté, le style TikZ de l'autre. */
 class Schema {
@@ -21,11 +23,10 @@ class Schema {
   largeur(t) { return this.it.mesure(this.it.texte(t, this.env), { taille: this.it.police }).w / this.it.k; }
   suite([a, b, p]) { const L = []; for (let i = 0; a + i * p <= b + p * 1e-6; i++) L.push(N(a + i * p)); return L; }
 }
-/** Part d'une étape i quand l'avancement global est u : 0 avant, 1 après. */
-const etape = (u, i) => `max(0,min(1,(${u})-${i}))`;
 
 const S = {
   ...ALGEBRE,
+  ...ETUDES,
   droitegraduee: { o: ['nom', 'sans valeurs', 'marge'], f(s) {
     const B = s.bornes(s.arg(0), 1), m = s.opt('marge', 0.5), h = N(2.6 * s.u), L = s.suite(B);
     return `\\draw[->${s.plus}] (${N(B[0] - m)},0) -- (${N(B[1] + m)},0)${s.txt('nom') ? ` node[right] {${s.txt('nom')}}` : ''};

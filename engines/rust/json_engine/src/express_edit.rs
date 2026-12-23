@@ -167,7 +167,7 @@ pub fn set(doc: &mut Value, ptr: &str, raw: &str, fmt: &str) -> Result<bool, Str
             .and_then(Value::as_object)
             .cloned()
             .unwrap_or_default();
-            for k in ["type", "title", "titleAr", "reponse"] {
+            for k in ["type", "title", "titleAr"] {
                 fresh.remove(k);
                 if let Some(x) = cur.get(k) {
                     fresh.insert(k.into(), x.clone());
@@ -367,7 +367,7 @@ pub fn figures(doc: &Value) -> Vec<FigureSite> {
 /// Le bloc sans `type`, `title`, `titleAr` : ce que montre la zone JSON d'un bloc.
 pub fn block_body(blk: &Value) -> Value {
     let mut o = blk.as_object().cloned().unwrap_or_default();
-    for k in ["type", "title", "titleAr", "reponse"] {
+    for k in ["type", "title", "titleAr"] {
         o.remove(k);
     }
     Value::Object(o)

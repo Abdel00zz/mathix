@@ -87,8 +87,11 @@ const ICON_JOUER = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path
 /* Une seule figure s'anime à la fois : la première visible qui n'a pas encore été vue. */
 const films = new Set();
 let actif = null;
+/** Tant que la page se prépare sous son voile, aucune figure ne joue. */
+let rideau = false;
+export function baisserRideau(oui) { rideau = oui; if (!oui) releve(); }
 function releve() {
-  if (actif || document.hidden) return;
+  if (rideau || actif || document.hidden) return;
   const f = [...films].find((x) => x.voulu && !x.joue);
   if (f) { actif = f; f.lancer(); }
 }

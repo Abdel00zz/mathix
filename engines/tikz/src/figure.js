@@ -1,7 +1,8 @@
 /* Figure interactive : relie le code TikZ, les réglages, les points mobiles et le temps. */
 import { compile, FONCTIONS, ErreurTikz } from './expression.js';
 import { palette, NOMS_COULEURS } from './couleurs.js';
-import { Interprete, Env } from './interprete.js';
+import { Interprete } from './interprete.js';
+import { Env } from './etat.js';
 import { Rendu, oublieMesures } from './rendu.js';
 import { directives } from './directives.js';
 import { scenario, chronologie } from './animation.js';
@@ -170,18 +171,24 @@ export class Figure {
     if (!force && L === this.largeur) return;
     this.largeur = L; const Hm = Math.max(140, Math.min(this.o.hauteurMax, (globalThis.innerHeight || 900) * 0.72)), D = this.D; if (!D) return;
     const v = this.o.vue || D.vue;
-    if (v) { const w = v[1] - v[0], q = v[3] - v[2]; this.k = Math.min(L / w, Hm / q, this.o.echelleMax || Infinity); this.vue = v; this.r.cadre(v[0] * this.k, -v[3] * this.k, w * this.k, q * this.k); this.W = w * this.k; this.H = q * this.k; this.ox = v[0] * this.k; this.oy = -v[3] * this.k; this.recadre(); this.dessine(true); return; }
+    if (v) { const w = v[1] - v[0], q = v[3] - v[2]; this.k = Math.min(L / w, Hm / q, this.o.echelleMax || Infinity); this.vue = v; this.r.cadre(v[0] * this.k, -v[3] * this.k, w * this.k, q * this.k); this.W = w * this.k; this.H = q * this.k; this.ox = v[0] * this.k; this.oy = -v[3] * this.k; this.recadre(); this.prevoit(this.k); this.dessine(true); return; }
     /* vue automatique : l'échelle de LaTeX, réduite si la figure est trop large */
     let k = this.o.police * 2.845 * (this.o.echelle || 1); const m = 6;
     try {
       const mes = k0 => { const pts = {}; for (const n in this.P) pts[n] = this.P[n].p; this.resous(); return this.it.rend(this.code, { k: k0, variables: this.variables, points: pts, graine: this.graineFigure }); };
-      let b = mes(k).boite || [0, 0, 60, 40];
+      this.prevoit(k); let b = mes(k).boite || [0, 0, 60, 40];
       for (const n in this.P) { const p = this.P[n].p; b = [Math.min(b[0], p[0] * k - 14), Math.min(b[1], -p[1] * k - 14), Math.max(b[2], p[0] * k + 14), Math.max(b[3], -p[1] * k + 14)]; }
       for (let i = 0; i < 5; i++) { const w = b[2] - b[0] + 2 * m, q = b[3] - b[1] + 2 * m, r = Math.min((L - 1) / w, Hm / q); if (r >= 1 && (i || r < 1.02 || this.o.agrandir === false)) break; const z = r >= 1 ? Math.min(r, 1.25) : r * 0.985; k *= z; b = mes(k).boite || b; if (r >= 1) { const w2 = b[2] - b[0] + 2 * m; if (w2 <= L) break; } }
       this.k = k; this.ox = Math.floor(b[0] - m); this.oy = Math.floor(b[1] - m); this.W = Math.min(L, Math.ceil(b[2] - b[0] + 2 * m)); this.H = Math.ceil(b[3] - b[1] + 2 * m);
       this.vue = [this.ox / k, (this.ox + this.W) / k, -(this.oy + this.H) / k, -this.oy / k]; this.r.cadre(this.ox, this.oy, this.W, this.H); this.recadre();
     } catch (e) { this.erreur(e); return; }
     this.dessine(true);
+  }
+  /* Avant le premier dessin, un tour à blanc relève les textes à mesurer. */
+  prevoit(k) {
+    if (this.scene) return;
+    this.r.prevoit(() => { this.resous(); const pts = {}; for (const n in this.P) pts[n] = this.P[n].p; this.it.rend(this.code, { k, variables: this.variables, points: pts, graine: this.graineFigure }); });
+    this.it.oublie();
   }
   recadre() { if ((this.traces && this.traces.length) || this.peintre) { this.r.canevas(this.W, this.H); } for (const t of this.traces || []) t.dessine = 0; this.effaceToile = true; }
 
@@ -288,7 +295,7 @@ export class Figure {
     if (typeof ResizeObserver !== 'undefined') { const r = new ResizeObserver(() => { if (this.at) return; this.at = requestAnimationFrame(() => { this.at = 0; this.taille(); }); }); r.observe(this.racine); this.O.push(r); }
     if (typeof IntersectionObserver !== 'undefined' && this.o.pauseHorsEcran) { const i = new IntersectionObserver(l => { this.visible = l[l.length - 1].isIntersecting; if (this.visible && this.enRetard) { this.enRetard = false; this.marque(); } }, { rootMargin: '120px' }); i.observe(this.racine); this.O.push(i); }
     if (this.o.theme === 'auto' && typeof MutationObserver !== 'undefined') { const f = () => { this.theme(); clearTimeout(this.tth); this.tth = setTimeout(() => !this.mort && this.theme(), 380); }, m = new MutationObserver(f), q = { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-mode', 'data-palette', 'data-color-scheme'] }; m.observe(document.documentElement, q); if (document.body) m.observe(document.body, q); this.O.push(m); if (typeof matchMedia === 'function') { const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener && mq.addEventListener('change', f); this.O.push({ disconnect: () => mq.removeEventListener && mq.removeEventListener('change', f) }); } }
-    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (!this.mort) { oublieMesures(document.fonts.ready); this.it.oublie(); this.taille(true); } });
+    if (document.fonts && document.fonts.status !== 'loaded' && !['16px KaTeX_Main', 'italic 16px KaTeX_Math'].every(f => document.fonts.check(f))) document.fonts.ready.then(() => { if (!this.mort) { oublieMesures(document.fonts.ready); this.it.oublie(); this.taille(true); } });
   }
   sur(t, f) { if (!this.ecouteurs.has(t)) this.ecouteurs.set(t, new Set()); this.ecouteurs.get(t).add(f); return () => this.ecouteurs.get(t).delete(f); }
   emet(t, x) { if (t === 'change') this.touchee = true; const l = this.ecouteurs.get(t); if (l) for (const f of l) f(x, this); }

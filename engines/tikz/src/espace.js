@@ -3,7 +3,8 @@
    cachées, le contour apparent, la section par un plan et le patron s'en déduisent. */
 import { compile, ErreurTikz, DEG } from './expression.js';
 import { options, coupe, nu } from './lecture.js';
-import { ap, mel, STYLE } from './interprete.js';
+import { ap } from './geometrie.js';
+import { STYLE } from './etat.js';
 
 const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

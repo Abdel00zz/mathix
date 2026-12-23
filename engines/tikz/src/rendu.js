@@ -52,11 +52,23 @@ export class Rendu {
     const cle = `${f.taille}|${f.gras ? 1 : 0}${f.ital ? 1 : 0}${f.sans ? 1 : 0}|${f.largeur || ''}|${tx.replace(/\d/g, '0')}`;
     let m = f.sans ? null : MESURES.get(cle);
     if (m) return m;
+    if (this.attend && !f.sans) { this.attend.set(cle, [tx, f]); return { w: f.taille * 0.5 * Math.min(12, tx.length), h: f.taille * 1.2 }; }
     const s = document.createElement('span'); format(s, f); s.innerHTML = html(tx); this.jauge.appendChild(s);
     m = { w: s.offsetWidth, h: s.offsetHeight }; this.jauge.removeChild(s);
     if (MESURES.size > 4000) MESURES.clear();
     if (!f.sans && (m.w || m.h)) MESURES.set(cle, m);
     return m;
+  }
+  /** Mesure en une fois tous les textes que demande `tour`, un dessin à blanc : la page n'est
+      recalculée qu'une fois par figure, et non une fois par étiquette. */
+  prevoit(tour) {
+    const M = this.attend = new Map();
+    try { tour(); } catch (_) { /* le vrai dessin dira l'erreur */ } finally { this.attend = null; }
+    if (!M.size) return;
+    const S = [...M].map(([cle, [tx, f]]) => { const s = document.createElement('span'); format(s, f); s.innerHTML = html(tx); return [cle, s]; });
+    this.jauge.append(...S.map(x => x[1]));
+    for (const [cle, s] of S) { const m = { w: s.offsetWidth, h: s.offsetHeight }; if (m.w || m.h) MESURES.set(cle, m); }
+    this.jauge.replaceChildren();
   }
   cadre(x, y, w, h) {
     this.boite.style.width = w + 'px'; this.boite.style.height = h + 'px';

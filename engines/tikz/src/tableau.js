@@ -1,7 +1,7 @@
 /* Tableaux de signes et de variations, avec la syntaxe de tkz-tab. */
 import { ErreurTikz } from './expression.js';
 import { options, coupe, nu } from './lecture.js';
-import { ap } from './interprete.js';
+import { ap } from './geometrie.js';
 
 export function tableau(it, c, e, env) {
   if (c.q === 'init') {

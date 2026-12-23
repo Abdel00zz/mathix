@@ -1,12 +1,8 @@
 // ── Scènes de marque animées ──────────────────────────────────────────────────
-// Un seul moteur de canevas pour la page de connexion et les écrans de chargement
-// (démarrage et pages intermédiaires). Chaque scène est une abstraction
+// Un seul moteur de canevas pour la page de connexion et l'écran de démarrage. Chaque scène est une abstraction
 // mathématique sans symbole ni texte : on dessine des objets, pas des formules.
 //   ridges   · lignes de crête de courbes de Gauss (l'une rouge, comme l'icône)
 //   rings    · rosace de cercles concentriques qui respirent autour du logo
-//   orbits   · harmonographe : courbes de Lissajous amorties qui se déphasent
-//   flow     · champ de vecteurs : des particules tracent ses lignes de courant
-//   surface  · nappe ondulante en maillage filaire, vue en perspective
 // Les couleurs sont lues sur la scène elle-même (fond, encre) et sur le α rouge du
 // logo : tout reste accordé au thème clair / sombre sans table de couleurs en JS.
 
@@ -103,150 +99,6 @@ const SCENES = {
 
   // Harmonographe : chaque trace est la course d'un double pendule amorti ; les
   // phases glissent lentement, la figure se reforme sans jamais se répéter.
-  orbits(g, S) {
-    const R = rng(7);
-    const traces = Array.from({ length: 6 }, (_, i) => ({
-      fx: 2 + Math.floor(R() * 3),
-      fy: 3 + Math.floor(R() * 3),
-      dp: 0.01 + R() * 0.02,
-      ph: R() * TAU,
-      damp: 0.0016 + R() * 0.0012,
-      sc: 0.78 + i * 0.07,
-      red: i === 3,
-    }));
-    return (t) => {
-      const { W, H, col } = S;
-      g.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H * 0.5;
-      const A = Math.min(W * 0.46, H * 0.62);
-      const B = Math.min(H * 0.4, W * 0.36);
-      const n = S.narrow ? 700 : 1100;
-      for (const o of traces) {
-        const p1 = o.ph + t * o.dp * 6;
-        const p2 = o.ph * 0.5 - t * o.dp * 4;
-        g.beginPath();
-        for (let i = 0; i <= n; i++) {
-          const s = (i / n) * 60;
-          const e = Math.exp(-o.damp * i * 1.2);
-          const x = cx + A * o.sc * e * (Math.sin(o.fx * s * 0.18 + p1) * 0.82 + 0.18 * Math.sin(s * 0.09 + p2));
-          const y = cy + B * o.sc * e * Math.sin(o.fy * s * 0.18 + p2);
-          i ? g.lineTo(x, y) : g.moveTo(x, y);
-        }
-        g.globalAlpha = o.red ? 0.95 : 0.22;
-        g.strokeStyle = o.red ? col.red : col.ink;
-        g.lineWidth = o.red ? 1.6 : 0.9;
-        g.shadowColor = o.red ? col.red : 'transparent';
-        g.shadowBlur = o.red ? 10 : 0;
-        g.stroke();
-      }
-      g.shadowBlur = 0;
-      g.globalAlpha = 1;
-    };
-  },
-
-  // Champ de vecteurs : des particules suivent un champ lisse qui tourne doucement ;
-  // la traînée s'efface d'elle-même (voile de fond à chaque image).
-  flow(g, S) {
-    const R = rng(11);
-    const count = Math.min(S.narrow ? 420 : 900, Math.round((S.W * S.H) / 1500));
-    const ps = Array.from({ length: count }, (_, i) => ({ x: R() * S.W, y: R() * S.H, life: R() * 200, red: i % 37 === 0 }));
-    const field = (x, y, t) => {
-      const k = 0.0042;
-      return (
-        Math.sin(x * k + t * 0.07) * Math.cos(y * k * 1.3 - t * 0.05) * 2.2 +
-        Math.sin((x + y) * k * 0.6 + t * 0.03) * 1.1
-      );
-    };
-    return (t) => {
-      const { W, H, col } = S;
-      // Traînées estompées vers la transparence (et non vers la couleur du fond) :
-      // l'arrondi 8 bits laisserait sinon un voile teinté, décalé du vrai fond.
-      g.globalCompositeOperation = 'destination-out';
-      g.globalAlpha = 0.075;
-      g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'source-over';
-      g.lineCap = 'round';
-      for (const p of ps) {
-        const a = field(p.x, p.y, t);
-        const nx = p.x + Math.cos(a) * 1.4;
-        const ny = p.y + Math.sin(a) * 1.4;
-        g.globalAlpha = p.red ? 0.9 : 0.34;
-        g.strokeStyle = p.red ? col.red : col.ink;
-        g.lineWidth = p.red ? 1.5 : 0.8;
-        g.beginPath();
-        g.moveTo(p.x, p.y);
-        g.lineTo(nx, ny);
-        g.stroke();
-        p.x = nx;
-        p.y = ny;
-        if (--p.life < 0 || nx < -4 || ny < -4 || nx > W + 4 || ny > H + 4) {
-          p.x = R() * W;
-          p.y = R() * H;
-          p.life = 120 + R() * 220;
-        }
-      }
-      g.globalAlpha = 1;
-    };
-  },
-
-  // Nappe ondulante : z = onde radiale amortie + houle croisée, projetée en
-  // perspective ; une ligne du maillage est tracée en rouge.
-  surface(g, S) {
-    return (t) => {
-      const { W, H, col } = S;
-      g.clearRect(0, 0, W, H);
-      const nx = S.narrow ? 26 : 38;
-      const nz = S.narrow ? 18 : 24;
-      const span = 1.25;
-      // Écran étroit (portrait) : caméra plus haute et focale élargie pour que la
-      // nappe occupe la hauteur au lieu d'un bandeau.
-      const camY = S.narrow ? 1.7 : 0.95, camZ = 2.6;
-      const f = S.narrow ? W * 0.95 : Math.min(W, H * 1.4) * 0.62;
-      const cx = W / 2, cy = H * (S.narrow ? 0.34 : 0.36);
-      const P = [];
-      for (let j = 0; j < nz; j++) {
-        const row = [];
-        const z = (j / (nz - 1) - 0.5) * 2 * span;
-        for (let i = 0; i < nx; i++) {
-          const x = (i / (nx - 1) - 0.5) * 2 * span * 1.5;
-          const d = Math.hypot(x * 0.8, z);
-          const y = 0.22 * Math.cos(d * 4.2 - t * 0.9) * Math.exp(-d * 0.55) + 0.05 * Math.sin(x * 2.4 + t * 0.5) * Math.cos(z * 2.1 - t * 0.35);
-          const dz = z + camZ;
-          row.push([cx + (x * f) / dz, cy + ((camY - y) * f) / dz - f * 0.18, dz]);
-        }
-        P.push(row);
-      }
-      const depth = (dz) => Math.max(0, Math.min(1, (camZ + span - dz) / (2 * span)));
-      const RED = Math.round(nz * 0.42);
-      g.lineWidth = 0.9;
-      g.strokeStyle = col.ink;
-      for (let j = 0; j < nz; j++) {
-        if (j === RED) continue;
-        g.globalAlpha = 0.1 + 0.42 * (1 - depth(P[j][0][2]));
-        g.beginPath();
-        P[j].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-        g.stroke();
-      }
-      for (let i = 0; i < nx; i++) {
-        g.globalAlpha = 0.16;
-        g.beginPath();
-        for (let j = 0; j < nz; j++) {
-          const [x, y] = P[j][i];
-          j ? g.lineTo(x, y) : g.moveTo(x, y);
-        }
-        g.stroke();
-      }
-      g.globalAlpha = 1;
-      g.strokeStyle = col.red;
-      g.lineWidth = 2;
-      g.shadowColor = col.red;
-      g.shadowBlur = 10;
-      g.beginPath();
-      P[RED].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-      g.stroke();
-      g.shadowBlur = 0;
-    };
-  },
 };
 
 
@@ -333,8 +185,8 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
 }
 
 // ── Écrans de chargement ─────────────────────────────────────────────────────
-// <div class="mx-loader" data-scene="…"> : démarrage (#splash-screen) et pages
-// intermédiaires rendues par le moteur pendant qu'un document arrive.
+// <div class="mx-loader"> : démarrage (#splash-screen, scène sur canevas) et pages
+// intermédiaires rendues par le moteur pendant qu'un document arrive (dessin en CSS).
 // L'écran de démarrage reste au moins SPLASH_MIN_MS : le logo a le temps de s'écrire.
 // Une page intermédiaire, elle, ne doit pas ralentir la navigation : elle reste
 // invisible pendant LOADER_DELAY_MS (CSS, même valeur) et, si le document arrive
@@ -343,6 +195,7 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
 export const SPLASH_MIN_MS = 2200;
 export const LOADER_DELAY_MS = 200;
 export const LOADER_SHOW_MS = 480;
+const PRET_MAX_MS = 2500;
 /** Temps qu'un écran d'attente doit encore rester affiché, mesuré depuis son montage. */
 function holdLeft(el) {
   const since = Number(el.dataset.since || 0);
@@ -353,18 +206,44 @@ function holdLeft(el) {
 }
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** `html[data-plein]` : une scène plein écran (connexion, attente) occupe la page. */
+export function pleinEcran() {
+  document.documentElement.toggleAttribute('data-plein', !!document.querySelector('#login-stage, .mx-loader:not([data-leaving])'));
+}
+
+/** Les boucles d'attente partent toutes de l'origine des temps : l'une remplace l'autre sans à-coup. */
+export function accorde(el) {
+  for (const a of el.getAnimations?.({ subtree: true }) || []) {
+    if (a.effect?.getTiming().iterations === Infinity) a.startTime = 0;
+  }
+}
+
+/** Images d'une page : celles des deux premiers écrans sont prêtes avant l'ouverture, les autres suivent. */
+/** Une image arrivée, ou refusée : `decode()` ne finit jamais si l'image est retirée de la page. */
+export const imagePrete = (i) => new Promise((ok) => {
+  i.loading = 'eager';
+  if (i.complete) { ok(); return; }
+  for (const t of ['load', 'error']) i.addEventListener(t, ok, { once: true });
+});
+export function imagesPretes(root) {
+  const L = [...root.querySelectorAll('img')], haut = innerHeight * 2;
+  const pres = L.filter((i) => i.getBoundingClientRect().top < haut);
+  const attend = Promise.all(pres.map(imagePrete));
+  attend.then(() => { for (const i of L) i.loading = 'eager'; });
+  return attend;
+}
+
 export function mountLoaders(root = document, { since } = {}) {
   const splash = document.getElementById('splash-screen');
   for (const el of root.querySelectorAll?.('.mx-loader:not([data-live])') || []) {
     // Sous l'écran de démarrage, inutile d'animer une seconde scène invisible.
     if (splash && el !== splash && splash.isConnected) continue;
-    const cv = el.querySelector('.mx-cv');
-    if (!cv) continue;
     el.dataset.live = '1';
+    accorde(el);
     // Le démarrage compte depuis l'ouverture de la page.
     el.dataset.since = String(el === splash ? 0 : since ?? performance.now());
-    const name = SCENES[el.dataset.scene] ? el.dataset.scene : 'ridges';
-    runScene(el, [cv], [name], (t, [draw]) => draw(t));
+    const cv = el.querySelector('.mx-cv');
+    if (cv) runScene(el, [cv], ['ridges'], (t, [draw]) => draw(t));
   }
 }
 
@@ -388,7 +267,7 @@ function liftToBody(el) {
   document.body.append(el);
 }
 
-export function releaseLoader(target, { hold = false } = {}) {
+export function releaseLoader(target, { hold = false, pret } = {}) {
   const el = target?.querySelector?.(':scope > .mx-loader, :scope > * > .mx-loader');
   if (!el || reducedMotion()) return;
   el.dataset.leaving = '1';
@@ -413,7 +292,11 @@ export function releaseLoader(target, { hold = false } = {}) {
     }));
   };
   held.add(entry);
-  entry.timer = setTimeout(entry.go, left);
+  // `pret(target)` : ce que la nouvelle page doit avoir avant de se montrer, sans dépasser PRET_MAX_MS.
+  entry.timer = setTimeout(() => {
+    if (!pret) { entry.go(); return; }
+    Promise.race([pret(target), new Promise((r) => setTimeout(r, PRET_MAX_MS))]).then(entry.go, entry.go);
+  }, left);
 }
 
 // Une vraie navigation ouvre tout de suite les voiles encore retenus.

@@ -120,6 +120,9 @@ Arithmétique et algèbre (`src/algebre.js`), toutes animables avec `avance=\u` 
 `\horloge[pas=3]{7}` ou `[fois=2,depart=1]`, `\treillis{60}`, `\crible{50}`, `\pavage[largeur=8]{21}{6}`,
 `\produitmatrices[case=1-2]{1,2;3,4}{5,6;7,8}`, `\application[depart=$E$,arrivee=$F$]{…}{…}{1/1,2/1}`.
 
+Études (`src/etudes.js`), avec `avance=\u` aussi : `\escalier[termes=5]{sqrt(\x+2)}{0:3}{0.4}` (suite u(n+1) = f(u(n))),
+`\rectangles[n=8,cote=milieu]{\x*\x/5+1}{0:4}` (aire approchée), `\racinesunite[module=2,argument=30]{5}` (solutions de zⁿ = a).
+
 Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par les tracés TikZ équivalents
 (sauf dans une boucle, où un commentaire le signale).
 
@@ -169,6 +172,10 @@ Une option inconnue est ignorée et signalée dans `figure.scene.ignores` ; le s
 - Les textes passent par KaTeX. Dans Mathix, `assets/js/express/maths.js` fait d'abord réécrire par le moteur Rust ce que KaTeX ignore (`\systeme`, `\qty`, `\ce`…) ; hors de Mathix, une commande que KaTeX ne connaît pas ne s'affichera pas.
 
 ## Modifier la bibliothèque
+
+Un fichier, un sujet. Le cœur est `src/interprete.js`, qui réunit : `etat.js` (variables, mémoire), `textes.js` (étiquettes),
+`styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `noeuds.js` et `geometrie.js`.
+Les schémas sont dans `schemas.js`, `algebre.js` et `etudes.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
 
 1. Modifiez `src/` ou la galerie `exemples.js`.
 2. Montez `version` dans `src/index.js` et `TIKZ_V` dans `engines/rust/mathix_frontend/src/views/express.rs` : le navigateur garde l'ancienne version tant que le numéro ne change pas.

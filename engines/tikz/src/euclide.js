@@ -3,7 +3,7 @@
    \tkzGetPoint et \tkzGetPoints lui donnent un nom. Tout se calcule en centimètres absolus. */
 import { compile, ErreurTikz, DEG } from './expression.js';
 import { options, coupe, nu, coordonnee } from './lecture.js';
-import { arcs, dist, mel } from './interprete.js';
+import { arcs, dist, mel } from './geometrie.js';
 
 const plus = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1]];
 const vec = (a, b) => [b[0] - a[0], b[1] - a[1]];

@@ -98,7 +98,7 @@ est une question directe : « Comment diviser ? ». `court` est le nom donné da
 
 **Badges.** Un titre, un `label` ou un paragraphe qui commence par `\textbf{…}` reçoit un badge
 s'il annonce un genre : un petit mot sans fond ni cadre. Bleu pour ce qu'on garde (Définition, Propriété,
-Méthode, À retenir…), vert pour Exemple, rouge pour Attention (avec un filet rouge), gris pour Remarque et Démonstration. La liste est dans `views/express.rs` (`GENRES`).
+Méthode, À retenir…), mauve pour Exemple, rouge pour Attention (avec un filet rouge), gris pour Remarque et Démonstration. La liste est dans `views/express.rs` (`GENRES`).
 
 ## 3. Texte balisé
 
@@ -285,15 +285,14 @@ des `choix`.
 `idee` avec `"niveau": 3`, qui précise celle d'avant). Les numéros sont automatiques ; un titre seul à son
 niveau n'en prend pas.
 
-**La goutte.** Le « ? » qui termine un titre est une goutte mauve à signe clair. Le champ `reponse` (section ou
-`idee`) la rend tactile : elle s'incline, passe au sauge et révèle une réponse courte sous le titre, en Newsreader
-italique. Une phrase, l'idée seulement : jamais la réponse d'un trou qui suit. Sans `reponse`, la goutte n'est qu'un signe.
+**Le « ? ».** Celui qui termine un titre est mauve, seul, sans fond. C'est un signe, pas un bouton : rien
+ne s'ajoute sous un titre, la question suffit.
 
 **Tailles.** Sur téléphone et tablette, les textes sont 10 % plus petits que sur ordinateur (`--t` dans `express.css`).
 
 **Calme.** Quatre espaces seulement (`--e1` à `--e4` : dans un bloc, entre deux blocs, entre deux idées,
 entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (le cadre
-bleu pâle), une seule goutte (le « ? » des titres), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
+bleu pâle), un seul mauve (le « ? » des titres), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
 (`~pose`) ; `~rebond` attire l'œil, on l'évite dans une leçon.
 
 **Repère gradué.** Une figure de coordonnées commence par `\repere[complexe]{-0.8:5}{-0.8:4}` : quadrillage léger, axes,

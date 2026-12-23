@@ -290,6 +290,18 @@ un morceau.
 \arbre{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}
 ```
 
+### Études : suites, aires, racines n-ièmes
+
+La fonction s'écrit avec `\x`. Avec `avance=\u`, la construction avance quand `\u` grandit.
+
+| On écrit | On obtient |
+|---|---|
+| `\escalier[termes=5]{sqrt(\x+2)}{0:3}{0.4}` | suite $u_{n+1}=f(u_n)$ : courbe, droite $y=x$, termes sur l'axe ; options `nom=v`, `sans noms` |
+| `\rectangles[n=8,cote=milieu]{\x*\x/5+1}{0:4}` | aire approchée par des rectangles ; `cote=gauche`, `droite` ou `milieu` |
+| `\racinesunite[module=2,argument=30]{5}` | les 5 solutions de $z^5=a$ sur leur cercle |
+
+Ces schémas ne tracent pas les axes : ajoutez `\repere` ou vos propres flèches.
+
 ### Arithmétique et algèbre
 
 Le moteur calcule les valeurs ; on donne seulement les nombres. Avec `avance=\u`, le schéma se

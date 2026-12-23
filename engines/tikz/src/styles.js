@@ -1,0 +1,290 @@
+/* Les options de TikZ : longueurs, styles nommés, couleurs, clés, pointes de flèches.
+   Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
+import { PT, ID, ap, comp, inv, rot, tr, metre, vue3d } from './geometrie.js';
+import { possede, EPAISSEURS, TIRETS, POSITIONS, SUR, FORMES, MUETTES, TRACES, STYLE, Env, memoF } from './etat.js';
+import { Chemin } from './chemin.js';
+import { borne01 } from './animation.js';
+import { compile, porteUnite, ErreurTikz } from './expression.js';
+import { chemin, options, coupe, nu, groupe, coordonnee } from './lecture.js';
+
+export class Styles {
+  /* ---------- longueurs ---------- */
+  lireCoord(s) { return coordonnee(s); }
+  num(x, env) { return compile(x === true ? '1' : x)(env); }
+  /** Longueur en cm ; sans unité, elle est multipliée par def (en cm). */
+  lon(x, env, def = 1) { const v = compile(x)(env); return porteUnite(x, env) ? v : v * def; }
+  /** Longueur en pixels. Les pt suivent la taille du texte, les cm suivent la figure. */
+  lpx(x, env) {
+    if (x === true) return 0;
+    const v = compile(x)(env);
+    if (/cm|mm|\bin\b/.test(x) && porteUnite(x, env)) return v * this.k;
+    return (porteUnite(x, env) ? v / PT : v) * this.px;
+  }
+
+  /* ---------- styles ---------- */
+  definis(brut, env) {
+    for (const [k0, x] of options(brut)) {
+      const k = this.subst(k0, env);
+      const m = /^(.*?)\/\.(style|append style|default|initial|style args|pic|style 2 args|code)$/.exec(k);
+      if (!m) { this.ecrisVar(env, '/§defaut', ((env.lire('/§defaut') || '') + ',' + k + (x === true ? '' : `={${x}}`)).replace(/^,/, '')); continue; }
+      if (/^\/?(?:tikz\/)?pics\//.test(m[1]) && x !== true) { const p = options(x).find(z => z[0] === 'code'); if (p) this.ecrisVar(env, '/' + m[1].trim().replace(/^.*pics\//, '') + '§pic', p[1]); continue; }
+      const nom = '/' + m[1].trim().replace(/^\/?(tikz|pgfplots|pgf)\//, '');
+      if (m[2] === 'append style') this.ecrisVar(env, nom, ((env.lire(nom) || '') + ',' + x).replace(/^,/, ''));
+      else if (m[2] === 'default') this.ecrisVar(env, nom + '§d', x);
+      else if (m[2] === 'pic') this.ecrisVar(env, nom + '§pic', x);
+      else if (m[2] === 'style' || m[2] === 'style args') this.ecrisVar(env, nom, x === true ? '' : x);
+      else this.ignores.add(k);
+    }
+  }
+  couleur(x, env) {
+    const s = x.includes('\\') ? this.subst(x, env) : x, c = this.pal.couleur(s);
+    return c;
+  }
+  /** Applique une liste d'options à l'état e et renvoie un nouvel état. */
+  applique(brut, e, env, noeud = false) {
+    const r = { ...e, s: { ...e.s }, n: noeud ? {} : { ...e.n } };
+    this.pose_(brut, r, env, noeud, 0);
+    return r;
+  }
+  pose_(brut, r, env, noeud, prof) {
+    if (!brut) return;
+    if (prof > 12) throw new ErreurTikz('Styles imbriqués sans fin.');
+    for (const [k, x] of options(brut)) {
+      if (k.includes('\\')) { const t = this.subst(k, env); if (t !== k) { this.pose_(x === true ? t : `${t}={${x}}`, r, env, noeud, prof + 1); continue; } }
+      this.option(k, x, r, env, noeud, prof);
+    }
+  }
+  option(k, x, r, env, noeud, prof) {
+    const s = r.s, n = r.n, V = () => this.num(x, env);
+    if (k.startsWith('/tikz/')) k = k.slice(6);
+    const st = env.lire('/' + k);
+    if (st !== undefined) { const v = x === true ? env.lire('/' + k + '§d') || '' : x; this.pose_(st.includes('#') ? st.replace(/#1/g, v) : st, r, env, noeud, prof + 1); return; }
+    if (x === true) {
+      if (possede(EPAISSEURS, k)) { s.ep = EPAISSEURS[k]; return; }
+      if (possede(TIRETS, k)) { s.tir = TIRETS[k]; return; }
+      if (possede(SUR, k)) { n.t = SUR[k]; return; }
+      if (k[0] === '"') { const f = k.lastIndexOf('"'); n.lib = k.slice(1, f); n.libs = [...(n.libs || []), [n.lib, k.slice(f + 1).trim()]]; const q = k.slice(f + 1).trim(); if (q) n.libo = q[0] === '{' ? nu(q) : q.replace(/^'/, 'swap,'); return; }
+      if (k !== '-' ? /^[^"]*-[^"]*$/.test(k) && /[<>|]|Stealth|Latex|To\b|Bar|stealth|latex|Triangle|Circle|Hooks|Implies|\bto\b|^-?o$|-o$/.test(k) : true) { const f = this.fleches(k, s); if (f) { s.fl = f[0] || f[1] ? f : null; return; } }
+      if (k === 'concept color' || TRACES.has(k)) { if (TRACES.has(k)) n[k] = true; return; }
+      const c = this.couleur(k, env);
+      if (c) { if (s.trait && s.trait !== 'none') s.trait = c; if (s.fond) s.fond = c; s.col = c; s.txt = c; return; }
+    }
+    if (possede(POSITIONS, k)) { n.pos = k; n.anc = null; n.de = null; if (x === true) n.dist = 0; else { const m = /^([\s\S]*?)\s*of\s+([\s\S]+)$/.exec(x); if (m) { n.de = this.subst(m[2].replace(/^\(|\)$/g, ''), env).trim(); const q = m[1].trim().split(/\s+and\s+/); n.dist = q[0] ? this.lpx(q[0], env) : (r.nd ?? this.k); n.dist2 = q[1] ? this.lpx(q[1], env) : null; } else n.dist = this.lpx(x, env); } return; }
+    if (FORMES.has(k) && x === true) { n.forme = k; return; }
+    switch (k) {
+      case 'color': { const c = this.couleur(x, env); if (c) this.option(this.subst(x, env), true, r, env, noeud, prof); else this.ignores.add(`color=${x}`); return; }
+      case 'draw': s.trait = x === true ? s.col : x === 'none' ? 'none' : this.couleur(x, env) || (this.ignores.add(`draw=${x}`), s.col); return;
+      case 'fill': if (x === 'concept color') { s.fond = r.cc || s.col; return; } s.fond = x === true || x === '.' ? s.col : x === 'none' ? null : this.couleur(x, env) || (this.ignores.add(`fill=${x}`), s.col); if (x === 'none') { s.motif = null; s.g2 = null; } return;
+      case 'text': s.txt = this.couleur(x, env); return;
+      case 'opacity': s.op = V(); return;
+      /* gestes d'animation : la valeur va de 0 (absent) à 1 (en place) */
+      case 'trace': { const q = coupe(x === true ? '1' : x, ':').map(z => this.num(nu(z.trim()), env)); s.an = { ...s.an, tr: q.length > 1 ? [q[0], q[1]] : [0, q[0]] }; return; }
+      case 'ecris': case 'pousse': case 'monte': case 'pulse': case 'cerne': case 'flash': case 'souligne': case 'secoue': s.an = { ...s.an, [k]: V() || 0 }; return;
+      case 'vient': { const q = coupe(x === true ? '' : x, ':'), t = q[0].trim(); if (q.length < 2 || t[0] !== '(') throw new ErreurTikz('vient attend « {(x,y):avancement} »'); s.an = { ...s.an, vient: { p: this.coord(coordonnee(t.slice(1, -1)), { ...r, n: {} }, env).p, u: this.num(nu(q.slice(1).join(':').trim()), env) || 0 } }; return; }
+      case 'passe': { const u = V() || 0; s.an = { ...s.an, tr: [1.3 * u - 0.3, 1.3 * u] }; return; } /* un éclair parcourt le trait */
+      case 'devient': case 'suit': case 'deforme': case 'zoom': { /* « {objet:avancement} » */
+        const q = coupe(x === true ? '' : x, ':'), objet = nu(q.slice(0, -1).join(':')), u = q.length > 1 ? this.num(nu(q.at(-1)), env) || 0 : 0; if (!objet) throw new ErreurTikz(`${k} attend « {…:avancement} »`);
+        if (k === 'zoom') { const p = this.coord(coordonnee(objet.replace(/^\(|\)$/g, '')), r, env).p, l = ap(inv(r.m), p); r.m = comp(comp(comp(r.m, tr(l[0], l[1])), [u, 0, 0, u, 0, 0]), tr(-l[0], -l[1])); return; }
+        if (k === 'deforme') { const f = coupe(objet, ',').map(nu); if (f.length !== 2) throw new ErreurTikz('deforme attend « {x\' , y\' : avancement} »'); const B = comp(r.m, [r.x[0], r.x[1], r.y[0], r.y[1], 0, 0]); s.an = { ...s.an, def: { X: compile(f[0]), Y: compile(f[1]), u, B, I: inv(B), env: env.enfant() } }; return; }
+        if (k === 'devient' && noeud) { s.an = { ...s.an, dev: { tx: this.texte(objet, env), u: borne01(u) } }; return; }
+        const C = new Chemin(this, { ...r, n: {}, s: { ...STYLE, col: s.col } }, env, 'path'); C.execute(chemin(objet), env); const S = C.S.filter(z => z.g.length); if (!S.length) throw new ErreurTikz(`${k} : chemin vide`);
+        if (k === 'devient') s.an = { ...s.an, dev: { S, u: borne01(u) } }; else { const L = this.aplatit(S)[0], M = metre(L), p = M.en(borne01(u) * M.total).p, xs = L.map(z => z[0] - L[0][0]), ys = L.map(z => z[1] - L[0][1]); s.an = { ...s.an, suit: { d: [p[0] - L[0][0], p[1] - L[0][1]], b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] } }; }
+        return;
+      }
+      case 'fill opacity': s.of = V(); return;
+      case 'draw opacity': s.od = V(); return;
+      case 'text opacity': s.ot = V(); return;
+      case 'transparent': s.op = 0; return;
+      case 'semitransparent': s.op = 0.5; return;
+      case 'nearly transparent': s.op = 0.25; return;
+      case 'nearly opaque': s.op = 0.75; return;
+      case 'opaque': s.op = 1; return;
+      /* bibliothèques : automates, chaînes, bulles, ombres, cartes mentales */
+      case 'auto': n.auto = x === 'right' ? -1 : 1; return;
+      case 'swap': n.swap = true; return;
+      case 'initial': case 'initial above': case 'initial below': case 'initial left': case 'initial right': n.initial = k.slice(8) || (x === true ? 'left' : x); return;
+      case 'initial text': n.initTexte = x === true ? '' : x; return;
+      case 'initial where': case 'initial distance': if (k === 'initial where') n.initial = x; return;
+      case 'drop shadow': case 'circular drop shadow': case 'blur shadow': case 'copy shadow': case 'general shadow': n.ombre = x; return;
+      case 'rectangle callout': case 'ellipse callout': case 'cloud callout': n.forme = k[0] === 'r' ? 'rectangle' : 'ellipse'; n.bulle = n.bulle || { r: [1, 0.6] }; return;
+      case 'callout absolute pointer': n.bulle = { a: this.coord(coordonnee(nu(x).replace(/^\(|\)$/g, '')), { ...r, n: {} }, env).p }; return;
+      case 'callout relative pointer': n.bulle = { r: this.coord(coordonnee(nu(x).replace(/^\(|\)$/g, '')), { ...r, m: ID, n: {} }, env).p }; return;
+      case 'callout pointer width': case 'callout pointer arc': case 'callout pointer segments': return;
+      case 'rectangle split': case 'circle split': n.parts = { rond: k[0] === 'c', h: n.parts && n.parts.h }; n.forme = k[0] === 'c' ? 'circle' : 'rectangle'; return;
+      case 'rectangle split parts': case 'rectangle split draw splits': case 'rectangle split part align': case 'rectangle split part fill': n.parts = n.parts || {}; if (k.endsWith('fill')) n.parts.f = x; return;
+      case 'rectangle split horizontal': n.parts = { ...n.parts, h: true }; return;
+      case 'left delimiter': n.dg = x; return;
+      case 'right delimiter': n.dd = x; return;
+      case 'start chain': { const m = /^(\w+)?\s*(?:going\s+(.+))?$/.exec(x === true ? '' : x.trim()) || []; this.ecrisVar(env, '§chaine', { nom: m[1] && m[1] !== 'going' ? m[1] : 'chain', dir: (m[2] || (/^going\s/.test(x) ? x.slice(6) : 'right')).trim(), n: 0, av: null }); return; }
+      case 'on chain': n.chaine = x === true ? true : x.replace(/^.*going\s+/, ''); return;
+      case 'join': n.joint = x === true ? '' : x; return;
+      case 'mindmap': r.ld = 3.1; r.sd = 60; r.carte = true; r.cc = r.cc || this.pal.couleur('blue'); return;
+      case 'concept color': { const c = this.couleur(x, env); if (c) r.cc = c; return; }
+      case 'grow cyclic': r.cy = { a: 90, s: null, p: 1 }; return;
+      case 'clockwise from': r.cy = { a: V(), s: (r.cy && r.cy.s) || r.sa || null, p: -1 }; return;
+      case 'counterclockwise from': r.cy = { a: V(), s: (r.cy && r.cy.s) || r.sa || null, p: 1 }; return;
+      case 'sibling angle': r.sa = V(); if (r.cy) r.cy = { ...r.cy, s: r.sa }; return;
+      case 'spy using outlines': case 'spy using overlays': case 'spy scope': r.loupe = x === true ? '' : x; return;
+      case 'l-system': case 'lindenmayer system': r.lsys = (r.lsys ? r.lsys + ',' : '') + x; return;
+      case 'line width': { const v = V(); s.ep = porteUnite(x, env) ? v / PT : v; return; }
+      case 'dash pattern': { const l = []; const re = /(on|off)\s+([^\s]+(?:\s*(?:pt|cm|mm))?)/g; let m; while ((m = re.exec(x))) { const v = compile(m[2])(env); l.push(porteUnite(m[2], env) ? v / PT : v); } s.tir = l.length ? l : null; return; }
+      case 'line cap': s.cap = x === 'rect' ? 'square' : x; return;
+      case 'line join': s.join = x; return;
+      case 'rounded corners': s.rc = x === true ? 4 * this.px : this.lpx(x, env); return;
+      case 'sharp corners': s.rc = 0; return;
+      case 'pattern': s.motif = x === true ? s.motif : this.subst(x, env); return;
+      case 'pattern color': s.mcol = this.couleur(x, env); return;
+      case 'left color': case 'top color': case 'inner color': s.g1 = this.couleur(x, env); s.gd = k[0]; s.g2 = s.g2 || this.pal.couleur('white'); return;
+      case 'right color': case 'bottom color': case 'outer color': s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : 'i'; return;
+      case 'middle color': s.gm = this.couleur(x, env); return;
+      case 'ball color': { const c = this.subst(x, env); s.g1 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!60!black' : c + '!25'); s.gm = this.pal.couleur(c); s.g2 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!55!white' : c + '!60!black') || s.gm; s.gd = 'b!'; return; }
+      case 'shading': if (x === 'ball') this.option('ball color', 'blue', r, env, noeud, prof); return;
+      case 'shading angle': s.ga = V(); return;
+      case 'double': s.dbl = { c: x === true ? this.pal.couleur('white') : this.couleur(x, env), d: s.dbl ? s.dbl.d : 0.6 }; return;
+      case 'double distance': s.dbl = { c: s.dbl ? s.dbl.c : this.pal.couleur('white'), d: this.lon(x, env, PT) / PT }; return;
+      case 'even odd rule': s.er = 1; return;
+      case 'nonzero rule': s.er = 0; return;
+      case 'shorten >': s.sd = this.lpx(x, env); return;
+      case 'shorten <': s.sg = this.lpx(x, env); return;
+      case '>': { const f = this.fleches('-' + (x.includes('[') ? `{${x}}` : x), s); s.defFl = (f && f[1]) || s.defFl; return; }
+      case 'arrows': { const f = this.fleches(x, s); if (f) s.fl = f; return; }
+      /* transformations */
+      case 'scale': { const v = V(); if (noeud) n.ech = (n.ech || 1) * v; else r.m = comp(r.m, [v, 0, 0, v, 0, 0]); return; }
+      case 'xscale': r.m = comp(r.m, [V(), 0, 0, 1, 0, 0]); return;
+      case 'yscale': r.m = comp(r.m, [1, 0, 0, V(), 0, 0]); return;
+      case 'xslant': r.m = comp(r.m, [1, 0, V(), 1, 0, 0]); return;
+      case 'yslant': r.m = comp(r.m, [1, V(), 0, 1, 0, 0]); return;
+      case 'rotate': if (noeud) n.rot = V(); else r.m = comp(r.m, rot(V())); return;
+      case 'shift': { const c = this.coord(coordonnee(x.trim()[0] === '(' ? x.trim().slice(1, -1) : x), { ...r, m: ID }, env).p; if (noeud) n.dec = c; else r.m = comp(r.m, tr(c[0], c[1])); return; }
+      case 'xshift': { const v = this.lon(x, env, PT); if (noeud) n.dec = [(n.dec ? n.dec[0] : 0) + v, n.dec ? n.dec[1] : 0]; else r.m = comp(r.m, tr(v, 0)); return; }
+      case 'yshift': { const v = this.lon(x, env, PT); if (noeud) n.dec = [n.dec ? n.dec[0] : 0, (n.dec ? n.dec[1] : 0) + v]; else r.m = comp(r.m, tr(0, v)); return; }
+      case 'rotate around': { const i = coupe(x, ':'), p = this.coord(coordonnee(i.slice(1).join(':').trim().slice(1, -1)), { ...r, m: ID }, env).p; r.m = comp(comp(comp(r.m, tr(p[0], p[1])), rot(this.num(i[0], env))), tr(-p[0], -p[1])); return; }
+      case 'cm': { const q = coupe(x, ','), v = q.slice(0, 4).map(z => this.num(nu(z), env)), p = this.coord(coordonnee(q.slice(4).join(',').trim().slice(1, -1)), { ...r, m: ID }, env).p; r.m = comp(r.m, [v[0], v[1], v[2], v[3], p[0], p[1]]); return; }
+      case 'reset cm': r.m = ID; return;
+      case 'transform shape': r.forme = true; return;
+      case 'x': case 'y': case 'z': {
+        const t = x.trim();
+        if (t[0] === '(') { const q = coupe(t.slice(1, -1), ','); r[k] = [this.lon(nu(q[0]), env), this.lon(nu(q[1]), env)]; } else { const v = this.lon(t, env); r[k] = k === 'x' ? [v, 0] : k === 'y' ? [0, v] : [v, v]; }
+        return;
+      }
+      case '3d view': { const q = x === true ? [-30, 15] : (x[0] === '{' ? [nu(x.slice(0, groupe(x, 0) + 1)), nu(x.slice(groupe(x, 0) + 1))] : x.split(/\}\s*\{/).map(z => z.replace(/[{}]/g, ''))).map(z => this.num(z, env)); vue3d(r, q[0], q[1]); return; }
+      case 'isometric view': vue3d(r, -45, 35.26); return;
+      /* nœuds */
+      case 'anchor': n.anc = this.subst(x, env); n.pos = null; return;
+      case 'centered': n.pos = null; n.anc = null; return;
+      case 'pos': n.t = V(); return;
+      case 'sloped': n.inc = true; return;
+      case 'shape': n.forme = x; return;
+      case 'regular polygon sides': case 'star points': n.cotes = V(); return;
+      case 'inner sep': n.sx = n.sy = this.lpx(x, env); return;
+      case 'inner xsep': n.sx = this.lpx(x, env); return;
+      case 'inner ysep': n.sy = this.lpx(x, env); return;
+      case 'outer sep': n.out = this.lpx(x, env); return;
+      case 'minimum size': if (x === '\\mtconcept') { const m = [0, 62, 46, 34][Math.min(3, (r.niv || 0) + 1)] * this.px; n.minw = n.minh = m; return; } n.minw = n.minh = this.lpx(x, env); return;
+      case 'minimum width': n.minw = this.lpx(x, env); return;
+      case 'minimum height': n.minh = this.lpx(x, env); return;
+      case 'text width': n.tw = this.lpx(x, env); return;
+      case 'align': n.al = x.replace('flush ', ''); return;
+      case 'font': case 'node font': r.police = x; return;
+      case 'label': case 'pin': (n.labs = n.labs || []).push(x); return;
+      case 'fit': n.fit = x; return;
+      case 'at': n.at = x; return;
+      case 'name': n.nom = this.subst(x, env); return;
+      case 'alias': n.alias = this.subst(x, env); return;
+      case 'node distance': r.nd = this.lpx(x.split(/\s+and\s+/)[0], env); return;
+      case 'node contents': n.contenu = x; return;
+      case 'circle through': n.par = x; n.forme = 'circle'; return;
+      case 'nodes': r.nds = x; return;
+      /* grilles, courbes */
+      case 'step': n.pas = x; return;
+      case 'xstep': n.pasx = x; return;
+      case 'ystep': n.pasy = x; return;
+      case 'domain': n.dom = x; return;
+      case 'samples': n.ech_ = V(); return;
+      case 'samples at': n.en = x; return;
+      case 'variable': n.vari = x.trim().replace('\\', ''); return;
+      case 'smooth': case 'smooth cycle': case 'const plot': case 'ycomb': case 'xcomb': case 'ybar': case 'sharp plot': case 'sharp cycle': case 'only marks': n[k] = true; return;
+      case 'tension': n.tension = V(); return;
+      case 'mark': n.marque = x === true ? '*' : x; return;
+      case 'mark size': n.mtaille = this.lpx(x, env); return;
+      case 'mark options': n.mopt = x; return;
+      /* courbes de liaison */
+      case 'bend left': n.pli = x === true ? 30 : V(); return;
+      case 'bend right': n.pli = -(x === true ? 30 : V()); return;
+      case 'out': n.sort = V(); return;
+      case 'in': n.entre = V(); return;
+      case 'relative': n.relatif = true; return;
+      case 'looseness': n.mou = V(); return;
+      case 'loop': n.boucle = x === true ? 'above' : x; return;
+      case 'loop above': case 'loop below': case 'loop left': case 'loop right': n.boucle = k.slice(5); return;
+      case 'radius': n.r = x; return;
+      case 'x radius': n.rx = x; return;
+      case 'y radius': n.ry = x; return;
+      case 'start angle': n.a0 = V(); return;
+      case 'end angle': n.a1 = V(); return;
+      case 'delta angle': n.da = V(); return;
+      /* décorations */
+      case 'decorate': n.deco = n.deco || {}; n.decorer = true; return;
+      case 'decoration': { n.deco = { ...(n.deco || {}) }; for (const [a, b] of options(x)) { if (a === 'mark') (n.deco.marques = (n.deco.marques || []).slice()).push(b); else if (b === true && a === 'text along path') n.deco.type = 'texte'; else if (b === true && !['mirror', 'raise'].includes(a)) n.deco.type = a; else n.deco[a] = b; } return; }
+      case 'postaction': (n.post = (n.post || []).slice()).push(x); return;
+      case 'preaction': (n.pre = (n.pre || []).slice()).push(x); return;
+      /* angles */
+      case 'angle radius': n.ar = this.lpx(x, env); return;
+      case 'angle eccentricity': n.ex = V(); return;
+      /* arbres */
+      case 'level distance': r.ld = this.lon(x, env, PT); return;
+      case 'sibling distance': r.sd = this.lon(x, env, PT); return;
+      case 'grow': case "grow'": r.dir = { down: -90, up: 90, left: 180, right: 0, south: -90, north: 90, east: 0, west: 180 }[x] ?? this.num(x, env); r.dirInv = k !== 'grow'; return;
+      /* intersections */
+      case 'name path': case 'name path global': n.np = this.subst(x, env); return;
+      case 'name intersections': this.intersections(x, env); return;
+      case 'use as bounding box': n.cadre = true; return;
+      case 'declare function': for (const l of coupe(x, ';')) { const m = /^\s*([A-Za-z_]\w*)\s*\(([^)]*)\)\s*=\s*([\s\S]+)$/.exec(l); if (m) this.fonctionUtilisateur(m[1], m[2].split(',').map(z => z.trim().replace('\\', '')).filter(Boolean), nu(m[3]), env); } return;
+      case 'trig format': case 'trig format plots': env.radians = x === 'rad'; return;
+      case 'xyz view': case 'text format': return;
+      default: {
+        if (TRACES.has(k)) { n[k] = x; return; }
+        let m = /^canvas is ([xyz])([xyz]) plane at ([xyz])$/.exec(k);
+        if (m) { const v = V(), a = r[m[1]], b = r[m[2]], c = r[m[3]]; r.m = comp(r.m, [a[0], a[1], b[0], b[1], c[0] * v, c[1] * v]); r.x = [1, 0]; r.y = [0, 1]; return; }
+        if (/\/\.(style|append style|default|pic|style args)$/.test(k)) { this.definis(`${k}={${x === true ? '' : x}}`, env); return; }
+        if (!MUETTES.has(k) && !/^every /.test(k)) this.ignores.add(k);
+      }
+    }
+  }
+  fonctionUtilisateur(nom, args, corps, env) {
+    const f = compile(corps);
+    this.ecrisVar(env, 'f(' + nom, memoF(nom + '|' + args + '|' + corps, () => (e, a) => {
+      const w = new Env(e.it, Object.create(e.v), e.radians);
+      args.forEach((n, i) => { w.v[n] = a[i]; });
+      return f(w);
+    }));
+  }
+  /** « <-> », « -{Stealth[scale=2]} » → [début, fin] */
+  fleches(t, s) {
+    let p = 0, i = -1;
+    for (let k = 0; k < t.length; k++) { const c = t[k]; if ('{[('.includes(c)) p++; else if ('}])'.includes(c)) p--; else if (c === '-' && !p) { i = k; break; } }
+    if (i < 0) return null;
+    const lis = (b, debut) => {
+      b = nu(b).trim(); if (!b) return null;
+      const m = /^\[?\s*(>>|<<|>\||\|<|[<>|]|[A-Za-z][A-Za-z']*)\s*(\[[^\]]*\])?(\s*[A-Za-z>|<].*)?$/.exec(b);
+      if (!m) return null;
+      const q = {}; for (const [a, v] of options((m[2] || '').slice(1, -1))) q[a] = v;
+      let g = m[1], d = 1, ty;
+      if (g === '>>' || g === '<<') { d = 2; g = '>'; }
+      if (g === '>' || g === '<') ty = typeof s.defFl === 'string' ? s.defFl : null; else if (/^(Latex|latex)/.test(g)) ty = 'L'; else if (/^(Stealth|stealth)/.test(g)) ty = 'S'; else if (/^(To|to|Computer)/.test(g)) ty = 'T'; else if (/^Triangle/.test(g)) ty = 'G'; else if (/^Hooks?$/.test(g)) ty = 'H'; else if (g === 'Implies' || g === 'implies') ty = 'T'; else if (/^(Circle|o)$/.test(g)) ty = 'O'; else if (g[0] === '|' || g === '>|' || g === '|<' || g === 'Bar') ty = g.length > 1 && g !== 'Bar' ? 'SB' : 'B'; else return null;
+      const r = ty === null ? { ...s.defFl } : { t: ty };
+      if (d > 1) r.d = d;
+      if (g === (debut ? '>' : '<')) r.inv = 1; /* « >- » et « -< » : la pointe regarde le trait */
+      if (ty === 'H') r.cote = q.left ? -1 : 1;
+      if (/^[Ii]mplies$/.test(g)) r.e = 1.7;
+      if (q.open || g === 'o') r.o = 1;
+      const e = q.scale ? parseFloat(q.scale) : q.length ? (parseFloat(q.length) * (/mm/.test(q.length) ? 2.845 : /cm/.test(q.length) ? 28.45 : 1)) / 5 : 1;
+      if (e !== 1) r.e = e;
+      if (q.reversed) r.inv = 1;
+      return r;
+    };
+    const a = t.slice(0, i), b = t.slice(i + 1), A = lis(a, true), B = lis(b, false);
+    if ((a.trim() && !A) || (b.trim() && !B)) return null;
+    return [A, B];
+  }
+}

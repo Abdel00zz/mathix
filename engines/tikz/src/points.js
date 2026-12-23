@@ -1,0 +1,113 @@
+/* Où est un point : coordonnées, calculs de la bibliothèque calc, ancres, intersections.
+   Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
+import { ap, lin, comp, inv, rot, dist, croise, croiseSeg, segments } from './geometrie.js';
+import { ANCRES } from './etat.js';
+import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
+import { options, coupe, nu, coordonnee } from './lecture.js';
+import { relaxe } from './repere.js';
+
+export class Points {
+  /* ---------- coordonnées ---------- */
+  /** Renvoie { p: point absolu en cm, q: nœud éventuel }. */
+  coord(c, e, env) {
+    switch (c.t) {
+      case 'xy': {
+        const x = compile(c.x), y = compile(c.y), ux = porteUnite(c.x, env), uy = porteUnite(c.y, env), a = x(env), b = y(env);
+        if (e.ax && e.ax.nl && !ux && !uy && (c.z === null || c.z === undefined)) { const q = e.ax.nl([a, b]) || [0, 0]; return { p: ap(e.m, [q[0] * e.x[0] + q[1] * e.y[0], q[0] * e.x[1] + q[1] * e.y[1]]) }; }
+        let X = (ux ? a : a * e.x[0]) + (uy ? 0 : b * e.y[0]), Y = (ux ? 0 : a * e.x[1]) + (uy ? b : b * e.y[1]);
+        if (c.z !== null && c.z !== undefined) { const z = compile(c.z)(env); X += z * e.z[0]; Y += z * e.z[1]; }
+        return { p: ap(e.m, [X, Y]) };
+      }
+      case 'pol': {
+        const a = compile(c.a)(env) * DEG, r = compile(c.r)(env), u = porteUnite(c.r, env), r2 = c.r2 ? compile(c.r2)(env) : r, C = r * Math.cos(a), S = r2 * Math.sin(a);
+        return { p: ap(e.m, u ? [C, S] : [C * e.x[0] + S * e.y[0], C * e.x[1] + S * e.y[1]]) };
+      }
+      case 'nom': return this.pointNomme(c.n, e, env);
+      case 'calc': return { p: this.calc(c.l, e, env) };
+      case 'perp': { const a = this.coord(c.a, e, env).p, b = this.coord(c.b, e, env).p; return { p: c.s === '|-' ? [a[0], b[1]] : [b[0], a[1]] }; }
+      case 'opt': { const f = this.applique(c.o, e, env), q = this.coord(c.c, f, env); if (f.m === e.m || !/^(?:nom|calc|perp|inter)/.test(c.c.t)) return q; /* un point nommé suit aussi le décalage : ([xshift=1ex]A.east) */ const P = this.coord(c.c, e, env); if (Math.hypot(P.p[0] - q.p[0], P.p[1] - q.p[1]) > 1e-9) return q; return { p: ap(comp(f.m, inv(e.m)), P.p) }; }
+      case 'inter': { const [a, b, q, d] = c.l.map(x => this.coord(x, e, env).p), p = croise(a, b, q, d); if (!p) throw new ErreurTikz('Droites parallèles : pas d’intersection.'); return { p }; }
+      case 'bary': { let s = 0, x = 0, y = 0; for (const [n, v] of c.l) { const w = compile(v)(env), p = this.pointNomme(n, e, env).p; s += w; x += w * p[0]; y += w * p[1]; } return { p: [x / s, y / s] }; }
+      case 'relaxe': return { p: relaxe(this, c, e, env) };
+      default: throw new ErreurTikz('Coordonnée illisible.');
+    }
+  }
+  pointNomme(brut, e, env) {
+    let s = brut;
+    if (s.includes('\\')) { s = this.subst(s, env); if (/[,:$]/.test(s)) return this.coord(coordonnee(s), e, env); }
+    s = s.trim();
+    let q = this.lisPoint(s);
+    if (q) return { p: q.p, q: q.b ? q : null };
+    const i = s.lastIndexOf('.');
+    if (i > 0) {
+      const n = s.slice(0, i).trim(), a = s.slice(i + 1).trim();
+      if (n === 'current bounding box') { const b = this.derniereBoite, u = ANCRES[a] || [0, 0]; return { p: [((b[0] + b[2]) / 2 + (u[0] * (b[2] - b[0])) / 2) / this.k, -((b[1] + b[3]) / 2 - (u[1] * (b[3] - b[1])) / 2) / this.k] }; }
+      q = this.lisPoint(n);
+      if (q) return { p: this.ancre(q, a, env) };
+    }
+    throw new ErreurTikz(`Point inconnu : (${s})`);
+  }
+  calc(l, e, env) {
+    /* calc raisonne dans le repère local ; les points nommés y sont ramenés */
+    const M = inv(e.m), loc = c => ap(M, this.coord(c, e, env).p);
+    let R = [0, 0];
+    for (const t of l) {
+      let a = loc(t.c);
+      for (const m of t.m) {
+        const b = loc(m.b);
+        if (m.t === 'proj') { const c = loc(m.c), u = [b[0] - a[0], b[1] - a[1]], n = u[0] ** 2 + u[1] ** 2 || 1e-12, k = ((c[0] - a[0]) * u[0] + (c[1] - a[1]) * u[1]) / n; a = [a[0] + k * u[0], a[1] + k * u[1]]; } else {
+          let u = [b[0] - a[0], b[1] - a[1]];
+          if (m.a !== null) u = lin(rot(compile(m.a)(env)), u);
+          let k = compile(m.d)(env);
+          if (porteUnite(m.d, env)) k /= Math.hypot(u[0], u[1]) || 1;
+          a = [a[0] + k * u[0], a[1] + k * u[1]];
+        }
+      }
+      const k = t.signe * (t.k === null ? 1 : compile(t.k)(env));
+      R = [R[0] + k * a[0], R[1] + k * a[1]];
+    }
+    return ap(e.m, R);
+  }
+  /* ancres et bords d'un nœud : q.b = { w, h (px), f: forme, pg: polygone (px), rot } */
+  ancre(q, a, env) {
+    const b = q.b;
+    if (!b) return q.p;
+    if (/^corner \d+$/.test(a) && b.pg) { const v = b.pg[(+a.slice(7) - 1) % b.pg.length]; return [q.p[0] + v[0] / this.k, q.p[1] + v[1] / this.k]; }
+    const u = ANCRES[a];
+    if (!u) { const t = (compile(a)(env) + (b.rot || 0)) * DEG; return this.bord(q, [q.p[0] + 99 * Math.cos(t), q.p[1] + 99 * Math.sin(t)]); }
+    if (!u[0] && !u[1]) return q.p;
+    let v = [(u[0] * b.w) / 2, (u[1] * b.h) / 2];
+    if (b.f === 'circle' || b.f === 'ellipse') { const n = Math.hypot(u[0], u[1]); v = [v[0] / n, v[1] / n]; } else if (b.pg) { return this.bord(q, [q.p[0] + u[0] * 99, q.p[1] + u[1] * 99]); }
+    if (b.rot) v = lin(rot(b.rot), v);
+    return [q.p[0] + v[0] / this.k, q.p[1] + v[1] / this.k];
+  }
+  bord(q, vers) {
+    const b = q.b, k = this.k;
+    if (!b) return q.p;
+    let d = [(vers[0] - q.p[0]) * k, (vers[1] - q.p[1]) * k];
+    if (b.rot) d = lin(rot(-b.rot), d);
+    const L = Math.hypot(d[0], d[1]);
+    if (!L) return q.p;
+    let t;
+    const w = b.w / 2 + (b.o || 0), h = b.h / 2 + (b.o || 0);
+    if (b.f === 'circle' || b.f === 'ellipse') t = 1 / Math.hypot(d[0] / w, d[1] / h);
+    else if (b.pg) { t = Infinity; b.pg.forEach((p, i) => { const r = b.pg[(i + 1) % b.pg.length], x = croiseSeg([0, 0], d, p, r); if (x !== null && x < t) t = x; }); } else t = Math.min(d[0] ? w / Math.abs(d[0]) : Infinity, d[1] ? h / Math.abs(d[1]) : Infinity);
+    if (!(t < Infinity)) return q.p;
+    let v = [d[0] * t, d[1] * t];
+    if (b.rot) v = lin(rot(b.rot), v);
+    return [q.p[0] + v[0] / k, q.p[1] + v[1] / k];
+  }
+  intersections(brut, env) {
+    const o = Object.fromEntries(options(brut)), m = /^([\s\S]+?)\s+and\s+([\s\S]+)$/.exec(o.of || '');
+    if (!m) throw new ErreurTikz('name intersections attend of=A and B');
+    const A = this.lisPoint('§c' + this.subst(m[1], env).trim()), B = this.lisPoint('§c' + this.subst(m[2], env).trim());
+    if (!A || !B) throw new ErreurTikz(`Chemin inconnu : ${!A ? m[1] : m[2]}`);
+    const R = [];
+    A.l.forEach(a => { for (let i = 1; i < a.length; i++) { const p = a[i - 1], q = a[i], x0 = Math.min(p[0], q[0]) - 1e-9, x1 = Math.max(p[0], q[0]) + 1e-9, y0 = Math.min(p[1], q[1]) - 1e-9, y1 = Math.max(p[1], q[1]) + 1e-9; B.l.forEach(b => { for (let j = 1; j < b.length; j++) { const r = b[j - 1], s = b[j]; if ((r[0] < x0 && s[0] < x0) || (r[0] > x1 && s[0] > x1) || (r[1] < y0 && s[1] < y0) || (r[1] > y1 && s[1] > y1)) continue; const z = segments(p, q, r, s); if (z && !R.some(w => dist(w, z) < 1e-3)) R.push(z); } }); } });
+    this.compte(A.l.length * B.l.length);
+    const noms = o.by ? coupe(nu(o.by), ',').map(x => x.trim().replace(/^\[[^\]]*\]/, '')).filter(x => x && x !== '...') : [], base = o.name || 'intersection';
+    R.forEach((p, i) => { this.ecrisPoint(`${base}-${i + 1}`, { p, b: null }); if (noms[i]) this.ecrisPoint(noms[i], { p, b: null }); });
+    noms.slice(R.length).forEach(n => this.ecrisPoint(n, undefined));
+    if (o.total) this.ecrisVar(env, o.total.replace('\\', '').trim(), R.length);
+  }
+}
