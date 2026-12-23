@@ -5,1478 +5,2243 @@
     "title": "Structures algébriques",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "2BAC Sciences Mathématiques / Sciences Expérimentales"
+    "context": "2BAC Sciences Mathématiques BIOF",
+    "titleAr": "البنيات الجبرية"
   },
   "accueil": {
     "intro": [
-      "Les structures algébriques permettent d'organiser des ensembles munis d'opérations et de reconnaître les propriétés qui restent vraies dans des contextes différents. La \\textbf{difficulté} principale consiste à distinguer clairement loi interne, groupe, anneau et corps, puis à vérifier chaque condition dans le bon ordre. Les matrices fournissent ensuite un cadre concret pour appliquer ces structures. Évariste Galois a placé la notion de groupe au cœur de l'algèbre moderne et l'a reliée à l'étude des équations."
+      "Les nombres, les rotations et les matrices semblent très différents. Pourtant, on calcule avec eux en suivant les mêmes règles.",
+      "Vers 1830, le jeune Évariste Galois a une idée : étudier les règles plutôt que les objets. Il appelle « groupe » la plus importante de ces structures.",
+      "Ce qu’on démontre une fois pour un groupe devient alors vrai partout."
     ],
     "portrait": {
       "name": "Évariste Galois",
-      "src": "https://upload.wikimedia.org/wikipedia/commons/7/7b/%C3%89variste_Galois_par_son_fr%C3%A8re.jpg",
-      "alt": "Portrait de Évariste Galois",
-      "dates": "1811–1832"
+      "dates": "1811–1832",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/%C3%89variste_Galois_par_son_fr%C3%A8re.jpg?width=480",
+      "alt": "Portrait d’Évariste Galois"
     }
   },
   "sections": [
     {
       "id": "a",
-      "title": "Loi de composition interne sur $E$",
-      "court": "Loi de composition interne sur $E$",
+      "court": "Loi interne",
+      "title": "Que fait une \\mathqst{loi interne} ?",
+      "titleAr": "قانون التركيب الداخلي",
       "blocks": [
         {
           "type": "idee",
+          "rang": 2,
           "title": "",
           "body": [
-            "L'addition et la multiplication combinent deux éléments pour en produire un troisième. Cette section précise la condition nécessaire pour que le résultat reste dans le même ensemble."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce qu'une loi de composition interne sur $E$ ?",
-          "body": [
-            "Une \\textbf{loi de composition interne} sur un ensemble $E$ est une application de $E\\times E$ dans $E$ :",
+            "L’addition prend deux nombres et en donne un troisième. Une \\terme{lci}{loi de composition interne} fait la même chose dans un ensemble $E$ : le résultat doit \\textbf{rester dans} $E{.}$",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "loi",
+              "recit": true,
+              "aspect": 1.5,
+              "alt": "Dans un ensemble E, deux éléments x et y sont combinés ; le résultat est encore dans E",
+              "legend": "Où arrive le résultat ?"
+            },
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\star:E\\times E\\longrightarrow E,\\qquad (x,y)\\longmapsto x\\star y}$"
+              "text": "$\\forall x,y\\in E,\\quad x\\star y\\in E$",
+              "encadre": true
             },
-            "L'ensemble $E$ muni de cette loi est appelé un \\textbf{magma}, noté $(E,\\star)$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Les symboles $+$, $\\times$ ou $\\cdot$ peuvent désigner une loi abstraite. Leur écriture ne garantit pas qu'il s'agit de l'addition ou de la multiplication usuelles."
+            "On note $(E,\\star)$ l’ensemble avec sa loi. Le signe $\\star$ peut être $+$, $\\times$, $\\cap$, $\\circ$…"
           ]
         },
         {
           "type": "application",
+          "rang": 4,
           "enonce": [
-            "Déterminons, dans chaque cas, si l'opération proposée est une \\mot{loi}{loi} de \\mot{composition}{composition} interne.",
+            "Dans chaque cas, dire si l’opération est une \\mot{loi}{loi} interne :",
             {
               "t": "ol",
               "items": [
-                "L'addition sur $\\mathbb{R}$.",
-                "La division sur $\\mathbb{R}$.",
-                "La division sur $\\mathbb{R}^{*}$.",
-                "L'union et l'intersection sur $\\mathcal{P}(E)$."
+                "l’addition sur $\\mathbb{R}$ ;",
+                "la division sur $\\mathbb{R}$ ;",
+                "la division sur $\\mathbb{R}^*$ ;",
+                "la réunion et l’intersection sur $\\mathcal{P}(E)$, l’ensemble des parties de $E{.}$"
               ]
             }
           ],
+          "but": "نتحقق من أن النتيجة موجودة دائما، ومن أنها تبقى في المجموعة.",
           "etapes": [
             {
               "q": 1,
+              "titre": "Tester l’addition",
               "body": [
-                "Pour $x,y\\in\\mathbb{R}$, on a $x+y\\in\\blank[a1]{\\mathbb{R}}$. L'addition est donc une lci sur $\\mathbb{R}$."
+                "Pour $x$ et $y$ réels, $x+y\\in\\blank[a1]{\\mathbb{R}}{.}$ La loi est interne."
               ]
             },
             {
               "q": 2,
+              "titre": "Chercher un cas impossible",
               "body": [
-                "Le quotient $x/y$ n'est pas défini lorsque $\\blank[a2]{y=0}$. La division n'est donc pas une lci sur $\\mathbb{R}$."
+                "$\\dfrac xy$ n’existe pas si $\\blank[a2]{y=0}{.}$ La division n’est pas interne sur $\\mathbb{R}{.}$"
               ]
             },
             {
               "q": 3,
+              "titre": "Enlever ce cas",
               "body": [
-                "Pour $x,y\\in\\mathbb{R}^{*}$, le quotient $x/y$ est défini et \\blank[a3]{non nul}. La division est donc une lci sur $\\mathbb{R}^{*}$."
+                "Si $x$ et $y$ sont non nuls, $\\dfrac xy$ existe, et il est \\blank[a3]{non nul}. La loi est interne sur $\\mathbb{R}^*{.}$"
               ]
             },
             {
               "q": 4,
+              "titre": "Tester les ensembles",
               "body": [
-                "Pour $A,B\\in\\mathcal{P}(E)$, les ensembles $\\blank[a4]{A\\cup B}$ et $\\blank[a5]{A\\cap B}$ appartiennent encore à $\\mathcal{P}(E)$. Les deux opérations sont donc internes.",
+                "Si $A$ et $B$ sont des parties de $E$, alors $\\blank[a4]{A\\cup B}$ et $\\blank[a5]{A\\cap B}$ aussi. Les deux lois sont internes.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{+,\\ \\cup\\ \\text{et}\\ \\cap\\ \\text{sont internes dans les ensembles indiqués, tandis que }/\\text{ ne l'est pas sur }\\mathbb{R}.}$"
+                  "t": "reflexe",
+                  "text": "Un seul contre-exemple suffit pour dire non."
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "a2": {
+              "choix": [
+                "x=0",
+                "y=1"
+              ],
+              "indice": "On ne divise jamais par zéro.",
+              "erreurs": {
+                "x=0": "$0\\div5=0$ existe.",
+                "y=1": "Diviser par $1$ est permis."
+              }
+            },
+            "a4": {
+              "choix": [
+                "A\\times B",
+                "A\\in B"
+              ],
+              "indice": "La réunion.",
+              "erreurs": {
+                "A\\times B": "C’est un produit d’ensembles : il n’est pas dans $\\mathcal{P}(E)$.",
+                "A\\in B": "C’est une phrase, pas un ensemble."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "b",
-      "title": "Associativité et commutativité de $\\star$",
-      "court": "Associativité et commutativité de $\\star$",
+      "court": "Propriétés d’une loi",
+      "title": "Quelles \\mathqst{propriétés} peut avoir une loi ?",
+      "titleAr": "خاصيات قانون التركيب والعنصر المحايد والمماثل",
       "blocks": [
         {
           "type": "idee",
+          "rang": 6,
           "title": "",
           "body": [
-            "Une loi interne ne possède pas automatiquement les propriétés des opérations usuelles. On examine maintenant l'ordre des calculs et l'ordre des éléments."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand une loi est-elle associative dans un magma ?",
-          "body": [
-            "Dans un magma $(E,\\star)$, la loi $\\star$ est \\textbf{associative} lorsque :",
+            "Pour tous $x$, $y$ et $z$ de $E$ :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\forall x,y,z\\in E,\\quad (x\\star y)\\star z=x\\star(y\\star z)}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "\\terme{associative}{Associative}",
+                  "text": "$(x\\star y)\\star z=x\\star(y\\star z)$"
+                },
+                {
+                  "label": "\\terme{commutative}{Commutative}",
+                  "text": "$x\\star y=y\\star x$"
+                }
+              ]
             },
-            "Dans ce cas, les parenthèses peuvent être supprimées dans un produit de plusieurs éléments."
+            "Associative : on peut enlever les parenthèses. Commutative : on peut changer l’ordre.",
+            "\\textbf{Attention.} La soustraction n’est pas associative : $(5-3)-1=1$, mais $5-(3-1)=3{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Que signifie la commutativité de la loi $\\star$ ?",
+          "rang": 11,
+          "title": "Quel élément ne change rien ?",
           "body": [
-            "Dans un magma $(E,\\star)$, la loi $\\star$ est \\textbf{commutative} lorsque :",
+            "C’est l’\\terme{neutre}{élément neutre} : $0$ pour l’addition, $1$ pour la multiplication.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\forall x,y\\in E,\\quad x\\star y=y\\star x}$"
+              "text": "$\\forall x\\in E,\\quad x\\star e=e\\star x=x$",
+              "encadre": true
+            },
+            "Il est unique. Si $e$ et $e'$ sont neutres, $e\\star e'$ vaut à la fois $e'$ et $e{.}$ Donc $e=e'{.}$",
+            "\\textbf{Exemple.} Dans $\\mathcal{P}(E)$, $\\varnothing$ est le neutre de $\\cup$, et $E$ est le neutre de $\\cap{.}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 14,
+          "title": "Quel élément ramène au neutre ?",
+          "body": [
+            "C’est l’\\terme{symetrique}{inverse} de $x$, appelé aussi son symétrique. On le note $x^{-1}$, ou $-x$ si la loi est notée $+$ :",
+            {
+              "t": "eq",
+              "text": "$x\\star x^{-1}=x^{-1}\\star x=e$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "table",
+              "recit": true,
+              "aspect": 1.0099,
+              "alt": "Table de multiplication de 1, i, −1, −i : la ligne de 1 recopie l’en-tête, et chaque ligne contient un 1",
+              "legend": "Que lit-on dans la table d’une loi ?"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Pourquoi peut-on réordonner un produit fini ?",
+          "rang": 15,
+          "title": "Peut-il y avoir deux inverses ?",
           "body": [
-            "Si une loi est associative et commutative, on peut modifier librement le parenthésage et l'ordre des facteurs. Pour une famille finie $(x_i)_{i\\in I}$, on peut alors écrire $\\prod_{i\\in I}x_i$. En notation additive, on écrit plutôt $\\sum_{i\\in I}x_i$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Dans une loi notée additivement, $nx$ désigne la somme de $n$ exemplaires de $x$. Ce symbole ne représente pas nécessairement le produit réel de $n$ par $x$."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "c",
-      "title": "Élément neutre $e$ et inverse $x^{-1}$",
-      "court": "Élément neutre $e$ et inverse $x^{-1}$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Après l'ordre des calculs, on cherche les éléments qui ne modifient pas le résultat et ceux qui permettent d'annuler l'effet d'un élément."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce qu'un élément neutre pour $\\star$ ?",
-          "body": [
-            "Un élément $e\\in E$ est un \\textbf{élément neutre} du magma $(E,\\star)$ lorsque :",
+            "Non, si la loi est associative. Soient $y$ et $y'$ deux inverses de $x$ :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\forall x\\in E,\\quad x\\star e=e\\star x=x}$"
-            },
-            "Dans un magma non commutatif, les égalités à gauche et à droite doivent être vérifiées."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Pourquoi l'élément neutre est-il unique ?",
-          "body": [
-            "Lorsqu'un magma possède un élément neutre, celui-ci est unique."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Unicité de l'élément neutre",
-          "body": [
-            "Soient $e$ et $e'$ deux éléments neutres de $(E,\\star)$. Comme $e$ est neutre, on a $e\\star e'=e'$. Comme $e'$ est également neutre, on a $e\\star e'=e$. Les deux égalités donnent alors :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{e=e'}$"
-            },
-            "L'élément neutre, lorsqu'il existe, est donc unique."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand un élément possède-t-il un inverse dans un magma ?",
-          "body": [
-            "Supposons que $(E,\\star)$ possède un élément neutre $e$. Un élément $y\\in E$ est un \\textbf{inverse} de $x$ lorsque :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{x\\star y=y\\star x=e}$"
-            },
-            "Un élément qui possède un inverse est dit \\textbf{inversible}."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Pourquoi l'inverse est-il unique sous associativité ?",
-          "body": [
-            "Dans un magma associatif muni d'un élément neutre, l'inverse d'un élément, lorsqu'il existe, est unique."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Unicité de l'inverse d'un élément",
-          "body": [
-            "Soient $y$ et $y'$ deux inverses d'un élément $x$. En utilisant l'élément neutre et l'associativité :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle y=y\\star e=y\\star(x\\star y')=(y\\star x)\\star y'=e\\star y'=y'$"
-            },
-            "Ainsi :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{y=y'}$"
-            },
-            "L'inverse d'un élément, lorsqu'il existe, est donc unique."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles règles permet l'existence des inverses ?",
-          "body": [
-            "Dans un magma associatif muni d'un neutre, si les éléments concernés sont inversibles, on dispose des règles suivantes :",
-            {
-              "t": "ul",
-              "items": [
-                "$x\\star y=x\\star z$ entraîne $y=z$ ;",
-                "$y\\star x=z\\star x$ entraîne $y=z$ ;",
-                "$(x\\star y)^{-1}=y^{-1}\\star x^{-1}$ ;",
-                "$(x^{-1})^{-1}=x$."
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "y",
+                  "=",
+                  "y\\star e"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "y\\star(x\\star y')"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "(y\\star x)\\star y'"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "e\\star y'"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "y'"
+                ]
               ]
             }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Attention",
+          "type": "idee",
+          "rang": 17,
+          "title": "Quel est l’inverse d’un produit ?",
           "body": [
-            "Pour la loi $\\cap$ sur $\\mathcal{P}(E)$, seul $E$ est inversible. Pour la loi $\\cup$, seul $\\varnothing$ est inversible. Le complémentaire d'un ensemble n'est pas son inverse pour ces deux lois."
+            "Si la loi est associative :",
+            {
+              "t": "eq",
+              "text": "$(x\\star y)^{-1}=y^{-1}\\star x^{-1}$",
+              "encadre": true
+            },
+            "L’ordre change ! On met ses chaussettes, puis ses chaussures. Pour les enlever, on commence par les chaussures."
           ]
         },
         {
           "type": "application",
+          "rang": 19,
           "enonce": [
-            "Sur $\\mathbb{R}^{2}$, on définit $(x,y)\\star(x',y')=(xx'-yy',xy'+yx')$. Montrons que $\\star$ est interne, commutative, associative et possède un élément neutre."
+            "Sur $\\mathbb{R}^2$, on définit $(x,y)\\star(x',y')=(xx'-yy'\\,,\\,xy'+yx'){.}$ \\mot{montrer}{Montrer que} $\\star$ est interne, commutative, associative, et qu’elle a un neutre."
           ],
+          "but": "نتحقق من الخاصيات واحدة بعد الأخرى.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Loi interne",
               "body": [
-                "\\textbf{Stabilité :} pour deux couples réels, les deux coordonnées $xx'-yy'$ et $xy'+yx'$ sont réelles. La loi est donc interne.",
-                "\\textbf{Commutativité :}",
+                "$xx'-yy'$ et $xy'+yx'$ sont des réels : le résultat est dans $\\mathbb{R}^2{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Commutative",
+              "body": [
+                "Si on échange les deux couples, on trouve $(x'x-y'y\\,,\\,x'y+y'x)$ : c’est le même résultat."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Associative",
+              "body": [
+                "On calcule $(X\\star Y)\\star Z$ et $X\\star(Y\\star Z)$ avec $Z=(x'',y''){.}$ Des deux côtés, on trouve :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle (x,y)\\star(x',y')=(xx'-yy',xy'+yx')=(x',y')\\star(x,y).$"
+                  "t": "lignes",
+                  "items": [
+                    {
+                      "label": "Premier nombre",
+                      "text": "$xx'x''-yy'x''-xy'y''-yx'y''$"
+                    },
+                    {
+                      "label": "Second nombre",
+                      "text": "$xx'y''-yy'y''+xy'x''+yx'x''$"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Neutre",
+              "body": [
+                "On essaie $\\blank[c1]{(1,0)}$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(x,y)\\star(1,0)",
+                      "=",
+                      "(x\\times1-y\\times0\\,,\\,x\\times0+y\\times1)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(x,y)"
+                    ]
+                  ]
                 },
-                "\\textbf{Associativité :} pour $X=(x,y)$, $Y=(x',y')$ et $Z=(x'',y'')$, le calcul des deux membres donne :",
+                "La loi est commutative : l’autre côté est vrai aussi.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle (X\\star Y)\\star Z=\\bigl(xx'x''-yy'x''-xy'y''-yx'y'',\\ xx'y''-yy'y''+xy'x''+yx'x''\\bigr),$"
+                  "t": "resultat",
+                  "parts": [
+                    "Le neutre est $\\blank[c2]{(1,0)}$"
+                  ]
                 },
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle X\\star(Y\\star Z)=\\bigl(xx'x''-xy'y''-yx'y''-yy'x'',\\ xx'y''+xy'x''+yx'x''-yy'y''\\bigr).$"
-                },
-                "Les coordonnées sont égales, donc la loi est associative.",
-                "\\textbf{Neutre :} le couple $\\blank[c1]{(1,0)}$ vérifie :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle (x,y)\\star(1,0)=(1,0)\\star(x,y)=(x,y).$"
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\star\\text{ est une lci commutative et associative, de neutre }\\blank[c2]{(1,0)}.}$"
+                  "t": "reflexe",
+                  "text": "On reconnaît la multiplication de $x+iy$ par $x'+iy'{.}$"
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "c1": {
+              "choix": [
+                "(0,0)",
+                "(1,1)"
+              ],
+              "indice": "On veut $xa-yb=x$ et $xb+ya=y$.",
+              "erreurs": {
+                "(0,0)": "On obtiendrait $(0,0)$.",
+                "(1,1)": "On obtiendrait $(x-y,x+y)$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "d",
-      "title": "Groupe $(G,\\star)$ : définition et propriétés",
-      "court": "Groupe $(G,\\star)$ : définition et propriétés",
+      "court": "Groupes",
+      "title": "Quand peut-on toujours \\mathqst{revenir en arrière} ?",
+      "titleAr": "الزمرة وقواعد الحساب فيها",
       "blocks": [
         {
           "type": "idee",
+          "rang": 21,
           "title": "",
           "body": [
-            "Les notions précédentes se réunissent dans une structure centrale de l'algèbre. Un groupe est un magma dans lequel les calculs peuvent être composés et annulés."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles conditions définissent un groupe $(G,\\star)$ ?",
-          "body": [
-            "Un \\textbf{groupe} est un magma $(G,\\star)$ tel que :",
             {
-              "t": "ul",
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rotations",
+              "recit": true,
+              "aspect": 1.3617,
+              "alt": "Un triangle équilatéral tourne d’un tiers de tour trois fois et revient à sa position de départ",
+              "legend": "Comment ramener ce triangle à sa place ?"
+            },
+            "On peut enchaîner ces mouvements, et toujours revenir au départ. C’est un \\terme{groupe}{groupe} : $(G,\\star)$ est un groupe si",
+            {
+              "t": "ol",
               "items": [
-                "$G$ est non vide ;",
-                "la loi $\\star$ est associative ;",
-                "le groupe possède un élément neutre ;",
-                "tout élément de $G$ est inversible."
+                "la loi est interne et associative ;",
+                "il y a un neutre $e$ dans $G$ ;",
+                "chaque élément de $G$ a un inverse dans $G{.}$"
               ]
             },
-            "Si la loi est commutative, le groupe est dit \\textbf{commutatif} ou \\textbf{abélien}."
+            "Si la loi est aussi commutative, on parle de \\terme{abelien}{groupe commutatif}, ou abélien.",
+            "\\textbf{Exemple.} $(\\mathbb{Z},+)$ est un groupe. $(\\mathbb{N},+)$ n’en est pas un : $-3$ n’est pas dans $\\mathbb{N}{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Quelles propriétés sont toujours valables dans un groupe ?",
+          "rang": 22,
+          "title": "Que gagne-t-on avec un groupe ?",
           "body": [
-            "Dans tout groupe $(G,\\star)$ :",
+            "On peut simplifier, et résoudre des équations :",
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "le neutre et chaque inverse sont uniques ;",
-                "les simplifications à gauche et à droite sont valides ;",
-                "$(x\\star y)^{-1}=y^{-1}\\star x^{-1}$ ;",
-                "$(x^{-1})^{-1}=x$."
+                {
+                  "label": "Simplifier",
+                  "text": "$a\\star x=a\\star y\\implies x=y$"
+                },
+                {
+                  "label": "Résoudre",
+                  "text": "$a\\star x=b\\iff x=\\blank[d5]{a^{-1}\\star b}$",
+                  "encadre": true
+                }
               ]
+            },
+            "Il suffit de composer à gauche par $a^{-1}{.}$ La simplification à droite marche aussi."
+          ],
+          "trous": {
+            "d5": {
+              "choix": [
+                "b\\star a^{-1}",
+                "a\\star b"
+              ],
+              "indice": "Composez à gauche par l’inverse de $a$.",
+              "erreurs": {
+                "b\\star a^{-1}": "L’ordre compte : on compose à gauche.",
+                "a\\star b": "Il faut faire disparaître $a$."
+              }
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Simplification dans un groupe",
-          "body": [
-            "Supposons que $x\\star y=x\\star z$. En composant les deux membres à gauche par $x^{-1}$, on obtient :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle x^{-1}\\star(x\\star y)=x^{-1}\\star(x\\star z)$"
-            },
-            "L'associativité donne alors :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle (x^{-1}\\star x)\\star y=(x^{-1}\\star x)\\star z$"
-            },
-            "Donc $e\\star y=e\\star z$, puis :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{y=z}$"
-            },
-            "La simplification à droite s'établit de la même manière."
-          ]
+          }
         },
         {
           "type": "application",
+          "rang": 24,
           "enonce": [
-            "Sur $]-1,1[$, on définit $x\\star y=\\dfrac{x+y}{1+xy}$. Montrons que $(]-1,1[,\\star)$ est un groupe commutatif."
+            "Sur $\\left]-1,1\\right[$, on définit $x\\star y=\\dfrac{x+y}{1+xy}{.}$ \\mot{montrer}{Montrer que} c’est un groupe commutatif."
           ],
+          "but": "نبين أن القانون داخلي وتبادلي وتجميعي، ثم نحدد المحايد والمماثل.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Loi interne",
               "body": [
-                "\\textbf{Stabilité :} pour $x,y\\in]-1,1[$, on a $\\blank[d1]{1+xy>0}$. De plus, $x+y<1+xy$ et $x+y>-1-xy$. En divisant par le nombre positif $1+xy$, on obtient :",
+                "$|xy|\\lt1$, donc $\\blank[d1]{1+xy>0}{.}$ On compare $x+y$ avec $1+xy$ et avec $-(1+xy)$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle -1<\\frac{x+y}{1+xy}<1.$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(1+xy)-(x+y)",
+                      "=",
+                      "(1-x)(1-y)"
+                    ],
+                    [
+                      "",
+                      "(1+xy)+(x+y)",
+                      "=",
+                      "(1+x)(1+y)"
+                    ]
+                  ]
                 },
-                "Ainsi, $x\\star y\\in]-1,1[$.",
-                "\\textbf{Commutativité :} la symétrie de l'expression donne $x\\star y=y\\star x$.",
-                "\\textbf{Associativité :}",
+                "Ces deux produits sont strictement positifs, donc $-1\\lt x\\star y\\lt1{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Commutative et associative",
+              "body": [
+                "On échange $x$ et $y$ : rien ne change. Et des deux côtés :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle (x\\star y)\\star z=\\frac{x+y+z+xyz}{1+xy+xz+yz}=x\\star(y\\star z).$"
+                  "text": "$(x\\star y)\\star z=x\\star(y\\star z)=\\dfrac{x+y+z+xyz}{1+xy+xz+yz}$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Neutre et inverse",
+              "body": [
+                "$x\\star\\blank[d2]{0}=x$ et $x\\star\\blank[d3]{(-x)}=0{.}$ De plus, $-x$ est bien dans $\\left]-1,1\\right[{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Neutre : $0{.}$ Inverse de $x$ : $\\blank[d4]{-x}$"
+                  ]
                 },
-                "\\textbf{Neutre :} $x\\star\\blank[d2]{0}=x$, donc le neutre est $0$.",
-                "\\textbf{Inverse :} $x\\star\\blank[d3]{(-x)}=0$, et $-x\\in]-1,1[$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{(]-1,1[,\\star)\\text{ est un groupe commutatif de neutre }0\\text{ et }x^{-1}=\\blank[d4]{-x}.}$"
+                  "t": "reflexe",
+                  "text": "On vérifie toujours que le neutre et l’inverse sont \\textbf{dans} l’ensemble."
                 }
               ]
             }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "e",
-      "title": "Puissances $a^n$ dans un groupe",
-      "court": "Puissances $a^n$ dans un groupe",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "La répétition d'une même opération conduit à une notation de puissance. Cette notation reste valable pour les exposants positifs, nuls et négatifs."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment définir $a^n$ pour tout entier $n$ ?",
-          "body": [
-            "Soit $(G,\\cdot)$ un groupe de neutre $e$, avec $a\\in G$ et $n\\in\\mathbb{Z}$. On définit :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{a^{0}=e,\\qquad a^{n}=a\\cdot a^{n-1}\\ \\text{si }n>0,\\qquad a^{n}=(a^{-n})^{-1}\\ \\text{si }n<0.}$"
+          ],
+          "trous": {
+            "d1": {
+              "choix": [
+                "xy>0",
+                "1+xy>1"
+              ],
+              "indice": "$|xy|$ est plus petit que $1$.",
+              "erreurs": {
+                "xy>0": "$x$ et $y$ peuvent être de signes contraires.",
+                "1+xy>1": "$xy$ peut être négatif."
+              }
             },
-            "Pour $n<0$, on a aussi $a^{n}=(a^{-1})^{-n}$."
+            "d2": {
+              "choix": [
+                "1",
+                "x"
+              ],
+              "indice": "$\\dfrac{x+e}{1+xe}=x$.",
+              "erreurs": {
+                "1": "$1$ n’est pas dans $]-1,1[$.",
+                "x": "Le neutre ne dépend pas de $x$."
+              }
+            },
+            "d4": {
+              "choix": [
+                "\\dfrac1x",
+                "1-x"
+              ],
+              "indice": "On veut $x+x'=0$.",
+              "erreurs": {
+                "\\dfrac1x": "$\\dfrac1x$ n’est pas dans $]-1,1[$.",
+                "1-x": "On veut $x+x'=0$, pas $1$."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 26,
+          "title": "Que veut dire $a^n$ dans un groupe ?",
+          "body": [
+            "On compose $a$ avec lui-même. On note ici la loi comme un produit :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Pour $n>0$",
+                  "text": "$a^n=a\\,a\\cdots a$ ($n$ fois)"
+                },
+                {
+                  "label": "Pour $n=0$",
+                  "text": "$a^0=e$"
+                },
+                {
+                  "label": "Pour $n<0$",
+                  "text": "$a^n=(a^{-1})^{-n}$"
+                }
+              ]
+            },
+            "Si la loi est notée $+$, on écrit $na$ au lieu de $a^n{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Quelles règles vérifient les puissances dans un groupe ?",
+          "rang": 27,
+          "title": "Quelles règles restent vraies ?",
           "body": [
-            "Pour $a\\in G$ et $p,q\\in\\mathbb{Z}$ :",
+            "Pour $p$ et $q$ dans $\\mathbb{Z}$ :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{a^{p}a^{q}=a^{p+q}\\qquad\\text{et}\\qquad (a^{p})^{q}=a^{pq}.}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Produit",
+                  "text": "$a^p\\,a^q=a^{p+q}$"
+                },
+                {
+                  "label": "Puissance",
+                  "text": "$(a^p)^q=a^{pq}$"
+                },
+                {
+                  "label": "Si $ab=ba$",
+                  "text": "$(ab)^n=a^nb^n$"
+                }
+              ]
             },
-            "Si $a$ et $b$ commutent, alors $(ab)^n=a^nb^n$ pour tout entier $n$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Lorsque $a$ et $b$ ne commutent pas, la formule $(ab)^n=a^nb^n$ n'est pas valable en général."
+            "\\textbf{Attention.} Si $ab\\neq ba$, la dernière règle est fausse en général : $(ab)^2=abab{.}$"
           ]
         }
       ]
     },
     {
       "id": "f",
-      "title": "Sous-groupes de $(G,\\star)$",
-      "court": "Sous-groupes de $(G,\\star)$",
+      "court": "Sous-groupes",
+      "title": "Un groupe peut-il en \\mathqst{contenir un autre} ?",
+      "titleAr": "الزمرة الجزئية",
       "blocks": [
         {
           "type": "idee",
+          "rang": 30,
           "title": "",
           "body": [
-            "Un groupe peut contenir des parties qui conservent la même structure. Le critère suivant évite de reprendre séparément tous les axiomes."
+            "$\\mathbb{Z}$ est une partie de $\\mathbb{R}$, et $(\\mathbb{Z},+)$ est encore un groupe. C’est un \\terme{sousgroupe}{sous-groupe} de $(\\mathbb{R},+)$ : une partie qui est un groupe avec la même loi."
           ]
         },
         {
           "type": "idee",
-          "title": "Qu'est-ce qu'un sous-groupe de $(G,\\star)$ ?",
+          "rang": 31,
+          "title": "Comment le vérifier vite ?",
           "body": [
-            "Soit $(G,\\star)$ un groupe. Un \\textbf{sous-groupe} de $G$ est une partie $H\\subset G$ telle que $(H,\\star)$ soit un groupe pour la loi induite."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment reconnaître un sous-groupe avec un seul critère ?",
-          "body": [
-            "Soit $(G,\\star)$ un groupe de neutre $e$ et soit $H\\subset G$. Alors $(H,\\star)$ est un sous-groupe de $G$ si et seulement si :",
+            "Une seule condition remplace toutes les autres :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{e\\in H\\qquad\\text{et}\\qquad \\forall x,y\\in H,\\ x\\star y^{-1}\\in H.}$"
-            }
+              "text": "$H\\neq\\varnothing\\ \\text{ et }\\ \\forall x,y\\in H,\\ x\\star y^{-1}\\in H$",
+              "encadre": true
+            },
+            "Pour montrer que $H$ n’est pas vide, on vérifie que $e\\in H{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Critère de sous-groupe",
+          "rang": 32,
+          "title": "Pourquoi une seule condition suffit-elle ?",
           "body": [
             {
-              "t": "ol",
+              "t": "ul",
               "items": [
-                "\\textbf{Sens direct.} Supposons que $H$ soit un sous-groupe de $G$. Pour tous $x,y\\in H$, l'inverse $y^{-1}$ appartient à $H$, puis la stabilité de $H$ donne $x\\star y^{-1}\\in H$.",
-                "\\textbf{Réciproque.} Supposons que $H$ soit non vide et que $x\\star y^{-1}\\in H$ pour tous $x,y\\in H$. Choisissons $a\\in H$. En prenant $x=y=a$, on obtient $a\\star a^{-1}=e\\in H$. Pour $x\\in H$, en prenant $x=e$ et $y=x$, on obtient $x^{-1}=e\\star x^{-1}\\in H$. Enfin, si $x,y\\in H$, alors $y^{-1}\\in H$ et le critère appliqué à $x$ et $y^{-1}$ donne $x\\star(y^{-1})^{-1}=x\\star y\\in H$. L'associativité est héritée de $G$, donc $H$ est un sous-groupe."
+                "Avec $y=x$ : $x\\star x^{-1}=e$, donc $e\\in H{.}$",
+                "Avec $x=e$ : $e\\star y^{-1}=y^{-1}$, donc $y^{-1}\\in H{.}$",
+                "Avec $y^{-1}$ à la place de $y$ : $x\\star y\\in H{.}$"
               ]
-            }
+            },
+            "L’associativité est déjà vraie dans $G{.}$"
           ]
         },
         {
-          "type": "cadre",
-          "title": "Comment prouver efficacement qu'une partie est un sous-groupe ?",
+          "type": "idee",
+          "rang": 33,
+          "title": "Comment rédiger ?",
           "body": [
-            "Pour montrer qu'une partie $H$ est un sous-groupe, on procède ainsi :",
             {
               "t": "ol",
               "items": [
-                "identifier un groupe ambiant contenant $H$ ;",
-                "vérifier que son neutre appartient à $H$ ;",
-                "prendre $x,y\\in H$ et montrer que $xy^{-1}\\in H$."
+                "On trouve un groupe connu qui contient $H{.}$",
+                "On vérifie que son neutre est dans $H{.}$",
+                "On prend $x$ et $y$ dans $H$, et on montre que $x\\star y^{-1}\\in H{.}$"
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "cercle",
+              "recit": true,
+              "aspect": 1.2747,
+              "alt": "Deux nombres complexes de module 1 sur le cercle unité ; leur quotient est encore sur le cercle",
+              "legend": "Que devient le quotient de deux points du cercle ?"
             }
           ]
         },
         {
           "type": "application",
+          "rang": 34,
           "enonce": [
-            "Soit $U=\\{z\\in\\mathbb{C}\\mid |z|=1\\}$. Montrons que $(U,\\times)$ est un groupe."
+            "Soit $U=\\{z\\in\\mathbb{C}\\mid|z|=1\\}{.}$ \\mot{montrer}{Montrer que} $(U,\\times)$ est un groupe."
           ],
+          "but": "نبين أن $U$ زمرة جزئية من زمرة معروفة.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Choisir le grand groupe",
               "body": [
-                "On travaille dans le groupe $(\\mathbb{C}^{*},\\times)$. On a $\\blank[f1]{1}\\in U$ puisque $|1|=1$. Soient $z,w\\in U$. Alors :",
+                "$U$ est une partie de $\\mathbb{C}^*$, et $(\\mathbb{C}^*,\\times)$ est un groupe."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier le neutre",
+              "body": [
+                "$|1|=1$, donc $\\blank[f1]{1}\\in U{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier la condition",
+              "body": [
+                "Soient $z$ et $w$ dans $U$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\left|zw^{-1}\\right|=\\frac{|z|}{|w|}=\\frac{1}{1}=\\blank[f2]{1}.$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "|zw^{-1}|",
+                      "=",
+                      "\\dfrac{|z|}{|w|}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[f2]{1}"
+                    ]
+                  ]
                 },
-                "Donc $\\blank[f3]{zw^{-1}\\in U}$. Le critère de sous-groupe est vérifié, d'où :",
+                "Donc $\\blank[f3]{zw^{-1}\\in U}{.}$",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{(U,\\times)\\text{ est un sous-groupe de }(\\mathbb{C}^{*},\\times).}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$(U,\\times)$ est un sous-groupe de $(\\mathbb{C}^*,\\times)$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour montrer « groupe », on pense d’abord à « sous-groupe » : c’est plus court."
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "f1": {
+              "choix": [
+                "0",
+                "i"
+              ],
+              "indice": "C’est le neutre de la multiplication.",
+              "erreurs": {
+                "0": "$0$ est le neutre de l’addition, et $|0|=0$.",
+                "i": "$i$ est dans $U$, mais ce n’est pas le neutre."
+              }
+            },
+            "f2": {
+              "choix": [
+                "0",
+                "2"
+              ],
+              "indice": "$\\dfrac11$.",
+              "erreurs": {
+                "0": "Le module d’un quotient non nul n’est pas nul.",
+                "2": "On divise les modules, on ne les ajoute pas."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "g",
-      "title": "Morphismes de groupes $\\varphi:G\\to G'$",
-      "court": "Morphismes de groupes $\\varphi:G\\to G'$",
+      "court": "Morphismes",
+      "title": "Comment \\mathqst{passer d’un groupe} à un autre ?",
+      "titleAr": "التشاكل والتشاكل التقابلي بين زمرتين",
       "blocks": [
         {
           "type": "idee",
+          "rang": 36,
           "title": "",
           "body": [
-            "Deux groupes peuvent être reliés par une application qui respecte leur loi. Une telle application transporte automatiquement le neutre, les inverses et les puissances."
+            "Avec une application $f:G\\to G'$ qui respecte les deux lois. C’est un \\terme{morphisme}{morphisme de groupes} :",
+            {
+              "t": "eq",
+              "text": "$f(x\\star y)=f(x)\\star'f(y)$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "morphisme",
+              "recit": true,
+              "aspect": 1.7027,
+              "alt": "Un carré de flèches : calculer puis appliquer f, ou appliquer f puis calculer, mène au même résultat",
+              "legend": "Peut-on changer l’ordre des étapes ?"
+            },
+            "\\textbf{Attention.} À gauche, on calcule dans $G{.}$ À droite, on calcule dans $G'{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Quand une application est-elle un morphisme de groupes ?",
+          "rang": 104,
+          "title": "En connaît-on déjà un ?",
           "body": [
-            "Soient $(G,\\star)$ et $(G',\\star')$ deux groupes. Une application $\\varphi:G\\to G'$ est un \\textbf{morphisme de groupes} lorsque :",
+            "Oui : $\\ln$ va de $(\\mathbb{R}_+^*,\\times)$ dans $(\\mathbb{R},+){.}$",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\forall x,y\\in G,\\quad \\varphi(x\\star y)=\\varphi(x)\\star'\\varphi(y).}$"
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Les éléments $x$ et $y$ appartiennent au groupe de départ et utilisent sa loi. Les images $\\varphi(x)$ et $\\varphi(y)$ appartiennent au groupe d'arrivée et utilisent la loi de ce second groupe."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Que préserve un morphisme de groupes ?",
-          "body": [
-            "Si $\\varphi:(G,\\star)\\to(G',\\star')$ est un morphisme et si $e,e'$ sont les neutres, alors :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\varphi(e)=e'\\qquad\\text{et}\\qquad \\varphi(x^{-1})=\\varphi(x)^{-1}.}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Image du neutre et de l'inverse par un morphisme",
-          "body": [
-            "Soit $\\varphi:G\\to G'$ un morphisme de groupes. On a :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\varphi(e)=\\varphi(e\\star e)=\\varphi(e)\\star'\\varphi(e)$"
-            },
-            "La simplification dans $G'$ donne :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\varphi(e)=e'}$"
-            },
-            "Ensuite :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\varphi(x)\\star'\\varphi(x^{-1})=\\varphi(x\\star x^{-1})=\\varphi(e)=e'$"
-            },
-            "De même, $\\varphi(x^{-1})\\star'\\varphi(x)=e'$. Ainsi $\\varphi(x^{-1})$ est l'inverse de $\\varphi(x)$, donc :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\varphi(x^{-1})=\\varphi(x)^{-1}}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "regle",
+              "recit": true,
+              "aspect": 1.9,
+              "alt": "Deux règles alignées : multiplier par 2 en haut correspond à ajouter ln 2 en bas",
+              "legend": "Que fait $\\ln$ à une multiplication ?"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Comment un morphisme agit-il sur les puissances et les compositions ?",
+          "rang": 38,
+          "title": "Que garde un morphisme ?",
           "body": [
-            "Pour tout $p\\in\\mathbb{Z}$ et tout $x\\in G$ :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\varphi(x^{p})=\\varphi(x)^{p}.}$"
-            },
-            "La composée de deux morphismes de groupes est encore un morphisme de groupes."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment les morphismes transportent-ils les sous-groupes ?",
-          "body": [
-            "L'image d'un sous-groupe de $G$ par un morphisme $\\varphi:G\\to G'$ est un sous-groupe de $G'$. L'image réciproque d'un sous-groupe de $G'$ est un sous-groupe de $G$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $(G,\\cdot)$ un groupe et $a\\in G$. Montrons que $f:\\mathbb{Z}\\to G$, définie par $f(p)=a^{p}$, est un morphisme de groupes."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Le groupe de départ est $(\\mathbb{Z},+)$ et le groupe d'arrivée est $(G,\\cdot)$. Pour $p,q\\in\\mathbb{Z}$ :",
+              "t": "lignes",
+              "items": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle f(p+q)=a^{p+q}=\\blank[g1]{a^{p}a^{q}}=f(p)f(q).$"
+                  "label": "Le neutre",
+                  "text": "$f(e)=e'$",
+                  "encadre": true
                 },
-                "Ainsi :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{f:(\\mathbb{Z},+)\\longrightarrow(G,\\cdot)\\text{ est }\\blank[g2]{\\text{un morphisme de groupes}}.}$"
+                  "label": "L’inverse",
+                  "text": "$f(x^{-1})=f(x)^{-1}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Les puissances",
+                  "text": "$f(x^p)=f(x)^p$"
                 }
               ]
+            },
+            "L’image d’un sous-groupe est un sous-groupe, et l’image réciproque aussi.",
+            "La composée de deux morphismes est encore un morphisme :",
+            {
+              "t": "eq",
+              "width": "210",
+              "aspect": 1.4,
+              "alt": "Triangle de flèches : f de G vers G', g de G' vers G'', et g∘f de G vers G''",
+              "text": "\\begin{tikzcd}[column sep=huge,row sep=huge]G\\arrow[r,\"f\"]\\arrow[rd,blue,\"g\\circ f\"']&G'\\arrow[d,\"g\"]\\\\&G^{\\prime\\prime}\\end{tikzcd}"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "h",
-      "title": "Isomorphismes et automorphismes de groupes",
-      "court": "Isomorphismes et automorphismes de groupes",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Certains morphismes relient un groupe à lui-même ou permettent de transporter toute une structure vers un autre groupe. On distingue trois cas particuliers."
-          ]
         },
         {
           "type": "idee",
-          "title": "Comment distinguer endomorphisme, isomorphisme et automorphisme ?",
+          "rang": 39,
+          "title": "Pourquoi $f(e)=e'$ ?",
           "body": [
-            "Un \\textbf{endomorphisme} est un morphisme d'un groupe dans lui-même. Un \\textbf{isomorphisme} est un morphisme bijectif. Un \\textbf{automorphisme} est un isomorphisme d'un groupe dans lui-même."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Pourquoi l'inverse d'un isomorphisme reste un isomorphisme ?",
-          "body": [
-            "L'application réciproque d'un isomorphisme de groupes est encore un isomorphisme de groupes."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "La réciproque d'un isomorphisme est un morphisme",
-          "body": [
-            "Soit $\\varphi:G\\to G'$ un isomorphisme. Pour $x',y'\\in G'$, posons $x=\\varphi^{-1}(x')$ et $y=\\varphi^{-1}(y')$. Comme $\\varphi$ est un morphisme :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\varphi(x\\star y)=\\varphi(x)\\star'\\varphi(y)=x'\\star' y'$"
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "f(e)",
+                  "=",
+                  "f(e\\star e)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "f(e)\\star'f(e)"
+                ]
+              ]
             },
-            "En appliquant $\\varphi^{-1}$ aux deux membres :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\varphi^{-1}(x'\\star' y')=x\\star y=\\varphi^{-1}(x')\\star\\varphi^{-1}(y')$"
-            },
-            "Ainsi, $\\varphi^{-1}$ respecte les lois. C'est donc un morphisme."
+            "On simplifie par $f(e)$ dans $G'$ : il reste $e'=f(e){.}$",
+            "Pour l’inverse, on écrit $f(x)\\star'f(x^{-1})=f(e)=e'$, et la même chose dans l’autre sens."
           ]
         },
         {
           "type": "application",
+          "rang": 42,
           "enonce": [
-            "Montrons que l'ensemble $\\operatorname{Aut}(G)$ des automorphismes d'un groupe $(G,\\cdot)$ est un groupe pour la \\mot{composition}{composition}."
+            "Soit $(G,\\cdot)$ un groupe et $a\\in G{.}$ \\mot{montrer}{Montrer que} $f:p\\mapsto a^p$ est un morphisme de $(\\mathbb{Z},+)$ dans $(G,\\cdot){.}$"
           ],
+          "but": "نحسب صورة المجموع ونقارنها بجداء الصورتين.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer $f(p+q)$",
               "body": [
-                "La composée de deux automorphismes est un morphisme, et elle est bijective comme composée de bijections. La loi de composition est donc interne sur $\\operatorname{Aut}(G)$. Elle est associative. L'application identité $\\blank[h1]{\\operatorname{Id}_{G}}$ est le neutre. Enfin, l'application réciproque d'un automorphisme est encore un automorphisme et constitue \\blank[h2]{son inverse pour la composition}.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{(\\operatorname{Aut}(G),\\circ)\\text{ est }\\blank[h3]{\\text{un groupe}}.}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f(p+q)",
+                      "=",
+                      "a^{p+q}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[g1]{a^p\\,a^q}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "f(p)\\,f(q)"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est \\blank[g2]{un morphisme de groupes}"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On repère d’abord les deux lois : ici $+$ au départ, $\\cdot$ à l’arrivée."
                 }
               ]
             }
+          ],
+          "trous": {
+            "g1": {
+              "choix": [
+                "a^p+a^q",
+                "(a^p)^q"
+              ],
+              "indice": "On ajoute les exposants quand on multiplie.",
+              "erreurs": {
+                "a^p+a^q": "Dans $G$, la loi est notée comme un produit.",
+                "(a^p)^q": "Ce serait $a^{pq}$."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 44,
+          "title": "Quand deux groupes se ressemblent-ils vraiment ?",
+          "body": [
+            "Quand un morphisme \\textbf{bijectif} va de l’un à l’autre. On dit alors qu’ils sont isomorphes.",
+            {
+              "t": "ul",
+              "items": [
+                "\\terme{isomorphisme}{Isomorphisme} : un morphisme bijectif.",
+                "\\textbf{Endomorphisme} : un morphisme de $G$ dans $G{.}$",
+                "\\terme{automorphisme}{Automorphisme} : un isomorphisme de $G$ dans $G{.}$"
+              ]
+            }
           ]
+        },
+        {
+          "type": "idee",
+          "rang": 45,
+          "title": "Peut-on revenir avec $f^{-1}$ ?",
+          "body": [
+            "Oui, $f^{-1}$ est aussi un morphisme. On pose $x'=f(x)$ et $y'=f(y)$ :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "f^{-1}(x'\\star'y')",
+                  "=",
+                  "f^{-1}\\bigl(f(x\\star y)\\bigr)"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "x\\star y"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "f^{-1}(x')\\star f^{-1}(y')"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 47,
+          "enonce": [
+            "Soit $\\operatorname{Aut}(G)$ l’ensemble des automorphismes d’un groupe $G{.}$ \\mot{montrer}{Montrer que} c’est un groupe pour la \\mot{composition}{composition}."
+          ],
+          "but": "نتحقق من شروط الزمرة بالنسبة لتركيب التطبيقات.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Loi interne et associative",
+              "body": [
+                "La composée de deux morphismes bijectifs est un morphisme bijectif. La composition est toujours associative."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Neutre",
+              "body": [
+                "L’application $\\blank[h1]{\\operatorname{Id}_G}$ est un automorphisme, et elle ne change rien."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Inverse",
+              "body": [
+                "Si $f$ est un automorphisme, $f^{-1}$ aussi : c’est \\blank[h2]{son inverse}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(\\operatorname{Aut}(G),\\circ)$ est \\blank[h3]{un groupe}"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "h1": {
+              "choix": [
+                "f",
+                "0"
+              ],
+              "indice": "Elle ne change aucun élément.",
+              "erreurs": {
+                "f": "Une seule application ne change rien quand on la compose.",
+                "0": "L’application nulle n’est pas bijective."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "i",
-      "title": "Anneaux $(A,+,\\times)$ et intégrité",
-      "court": "Anneaux $(A,+,\\times)$ et intégrité",
+      "court": "Anneaux",
+      "title": "Comment réunir \\mathqst{addition et multiplication} ?",
+      "titleAr": "الحلقة وقواعد الحساب فيها",
       "blocks": [
         {
           "type": "idee",
+          "rang": 49,
           "title": "",
           "body": [
-            "Un anneau combine une addition de groupe et une multiplication associative. La distributivité relie ces deux opérations."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles conditions définissent un anneau unitaire ?",
-          "body": [
-            "Un ensemble $A$ muni de deux lois $+$ et $\\times$ est un \\textbf{anneau} lorsque :",
+            "Dans $\\mathbb{Z}$, on ajoute et on multiplie. Un \\terme{anneau}{anneau} $(A,+,\\times)$ garde ces règles :",
             {
               "t": "ul",
               "items": [
-                "$(A,+)$ est un groupe commutatif ;",
-                "la multiplication est associative ;",
-                "la multiplication est distributive sur l'addition à gauche et à droite ;",
-                "la multiplication possède un élément neutre, noté $1_A$."
+                "$(A,+)$ est un groupe commutatif, de neutre $0_A{.}$",
+                "$\\times$ est associative, de neutre $1_A{.}$",
+                "$\\times$ est \\terme{distributive}{distributive} sur $+{.}$"
               ]
             },
-            "Le neutre additif est noté $0_A$. Si la multiplication est commutative, l'anneau est commutatif."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "distributive",
+              "recit": true,
+              "aspect": 1.8806,
+              "alt": "Un rectangle de côtés a et b + c est coupé en deux rectangles d’aires ab et ac",
+              "legend": "Que veut dire « distributive » ?"
+            },
+            "Si $\\times$ est commutative, on dit que l’anneau est commutatif."
           ]
         },
         {
           "type": "idee",
-          "title": "Pourquoi le zéro est-il absorbant dans un anneau ?",
+          "rang": 50,
+          "title": "Que vaut un produit par zéro ?",
           "body": [
-            "Dans tout anneau et pour tous $x,y\\in A$ :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{0_Ax=x0_A=0_A\\qquad\\text{et}\\qquad (-x)y=-(xy)=x(-y).}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Zéro",
+                  "text": "$0_A\\times x=x\\times0_A=0_A$",
+                  "encadre": true
+                },
+                {
+                  "label": "Opposé",
+                  "text": "$(-x)y=x(-y)=-(xy)$"
+                }
+              ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Produit par zéro et produit par un opposé",
+          "rang": 51,
+          "title": "Pourquoi trouve-t-on zéro ?",
           "body": [
-            "Dans un anneau $A$, la distributivité donne :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle 0_Ax=(0_A+0_A)x=0_Ax+0_Ax$"
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "0_A\\times x",
+                  "=",
+                  "(0_A+0_A)\\times x"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "0_A\\times x+0_A\\times x"
+                ]
+              ]
             },
-            "En simplifiant dans le groupe additif $(A,+)$, on obtient :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{0_Ax=0_A}$"
-            },
-            "De même, $x0_A=0_A$.",
-            "Ensuite :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle (-x)y+xy=(-x+x)y=0_Ay=0_A$"
-            },
-            "Le terme $(-x)y$ est donc l'opposé de $xy$. Ainsi :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{(-x)y=-(xy)}$"
-            },
-            "De la même manière, $x(-y)=-(xy)$."
+            "On simplifie dans le groupe $(A,+)$ : il reste $0_A=0_A\\times x{.}$",
+            "Pour l’opposé : $(-x)y+xy=(-x+x)y=0_A{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Quand un anneau est-il intègre ?",
+          "rang": 52,
+          "title": "Si un produit est nul, un facteur est-il nul ?",
           "body": [
-            "Un anneau $A$ est \\textbf{intègre} lorsque :",
+            "Dans $\\mathbb{Z}$ et $\\mathbb{R}$, oui. On dit que l’anneau est \\terme{integre}{intègre} :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\forall a,b\\in A,\\quad ab=0_A\\Longrightarrow a=0_A\\ \\text{ou}\\ b=0_A.}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Les anneaux $\\mathbb{Z}$, $\\mathbb{Q}$, $\\mathbb{R}$, $\\mathbb{C}$ et $\\mathbb{R}[X]$ sont intègres. Un anneau de fonctions peut ne pas être intègre lorsque deux fonctions non nulles ont un produit nul."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "j",
-      "title": "Formules de calcul dans un anneau",
-      "court": "Formules de calcul dans un anneau",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "La distributivité s'étend aux sommes finies. Lorsque deux éléments commutent, les formules usuelles des puissances restent disponibles."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment distribuer un produit sur une somme finie ?",
-          "body": [
-            "Pour une famille finie $(a_i)_{i\\in I}$ d'éléments de $A$ et pour $x\\in A$ :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{x\\left(\\sum_{i\\in I}a_i\\right)=\\sum_{i\\in I}xa_i\\qquad\\text{et}\\qquad \\left(\\sum_{i\\in I}a_i\\right)x=\\sum_{i\\in I}a_ix.}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment factoriser $a^n-b^n$ dans un anneau ?",
-          "body": [
-            "Si $a$ et $b$ commutent et si $n\\in\\mathbb{N}^{*}$, alors :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{a^{n}-b^{n}=(a-b)\\sum_{i=0}^{n-1}a^{i}b^{n-i-1}.}$"
+              "text": "$ab=0_A\\implies a=0_A\\ \\text{ ou }\\ b=0_A$",
+              "encadre": true
             },
-            "En particulier, $a^{n}-1_A=(a-1_A)\\sum_{i=0}^{n-1}a^{i}$."
+            "\\textbf{Attention.} Ce n’est pas toujours vrai. Pour les fonctions $f(x)=x+|x|$ et $g(x)=x-|x|$, le produit est nul, mais aucune n’est nulle. Ce sont des \\terme{diviseurzero}{diviseurs de zéro}."
           ]
         },
         {
           "type": "idee",
-          "title": "Factorisation de $a^n-b^n$",
+          "rang": 58,
+          "title": "Peut-on encore développer $(a+b)^n$ ?",
           "body": [
-            "Dans un anneau commutatif, développons :",
+            "Oui, si $ab=ba$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle (a-b)\\sum_{i=0}^{n-1}a^{\\,n-1-i}b^i$"
+              "text": "$(a+b)^n=\\displaystyle\\sum_{i=0}^{n}\\binom ni a^i\\,b^{n-i}$",
+              "encadre": true
             },
-            "On obtient :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\sum_{i=0}^{n-1}a^{\\,n-i}b^i-\\sum_{i=0}^{n-1}a^{\\,n-1-i}b^{i+1}$"
-            },
-            "Tous les termes intermédiaires se compensent. Il reste seulement le premier terme de la première somme et le dernier terme de la seconde :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{a^n-b^n=(a-b)\\sum_{i=0}^{n-1}a^{\\,n-1-i}b^i}$"
-            }
+            "\\textbf{Attention.} Il faut toujours écrire que $a$ et $b$ commutent avant d’utiliser cette formule."
           ]
         },
         {
           "type": "idee",
-          "title": "Quand peut-on appliquer le binôme de Newton dans un anneau ?",
+          "rang": 56,
+          "title": "Et factoriser $a^n-b^n$ ?",
           "body": [
-            "Si $a$ et $b$ commutent et si $n\\in\\mathbb{N}$, alors la formule du binôme reste valable :",
+            "Oui, toujours si $ab=ba$ et $n\\geq1$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{(a+b)^n=\\sum_{i=0}^{n}\\binom{n}{i}a^ib^{n-i}.}$"
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "La commutation $ab=ba$ est indispensable dans les deux formules précédentes. Pour des matrices quelconques, elle doit être vérifiée avant d'utiliser le binôme."
+              "text": "$a^n-b^n=(a-b)\\displaystyle\\sum_{i=0}^{n-1}a^{n-1-i}\\,b^i$",
+              "encadre": true
+            },
+            "\\textbf{Exemple.} $a^3-b^3=(a-b)(a^2+ab+b^2){.}$ Quand on développe, tous les termes du milieu s’annulent."
           ]
         }
       ]
     },
     {
       "id": "k",
-      "title": "Sous-anneaux de $(A,+,\\times)$",
-      "court": "Sous-anneaux de $(A,+,\\times)$",
+      "court": "Sous-anneaux",
+      "title": "Qu’est-ce qu’un \\mathqst{sous-anneau} ?",
+      "titleAr": "الحلقة الجزئية والتشاكل الحلقي",
       "blocks": [
         {
           "type": "idee",
+          "rang": 62,
           "title": "",
           "body": [
-            "Comme pour les groupes, une partie d'un anneau peut conserver les deux opérations. Il faut contrôler simultanément la structure additive, l'unité et la multiplication."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce qu'un sous-anneau de $A$ ?",
-          "body": [
-            "Soit $(A,+,\\times)$ un anneau. Un \\textbf{sous-anneau} est une partie $B\\subset A$ telle que $(B,+,\\times)$ soit un anneau pour les lois induites."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment caractériser un sous-anneau de $A$ ?",
-          "body": [
-            "Une partie $B\\subset A$ est un sous-anneau si et seulement si :",
+            "Une partie $B$ de $A$ est un \\terme{sousanneau}{sous-anneau} quand elle contient $1_A$, et que, pour tous $x$ et $y$ de $B$ :",
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "$(B,+)$ est un sous-groupe de $(A,+)$ ;",
-                "$1_A\\in B$ ;",
-                "$B$ est stable par multiplication."
+                {
+                  "label": "Différence",
+                  "text": "$x-y\\in B$"
+                },
+                {
+                  "label": "Produit",
+                  "text": "$xy\\in B$"
+                }
               ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Pour un entier fixé $n\\geq1$, l'ensemble des polynômes de degré au plus $n$ n'est pas stable par multiplication. Il ne constitue donc pas un sous-anneau de $\\mathbb{R}[X]$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "L'ensemble des fonctions continues de $\\mathbb{R}$ dans $\\mathbb{R}$ et l'ensemble des suites réelles convergeant vers zéro sont stables pour l'addition et la multiplication usuelles."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "l",
-      "title": "Morphismes d'anneaux $\\varphi:A\\to A'$",
-      "court": "Morphismes d'anneaux $\\varphi:A\\to A'$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Un morphisme d'anneaux doit respecter l'addition, la multiplication et l'unité. Il transporte alors les sous-anneaux comme un morphisme de groupes transporte les sous-groupes."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand une application est-elle un morphisme d'anneaux ?",
-          "body": [
-            "Soient $(A,+,\\times)$ et $(A',+',\\times')$ deux anneaux. Une application $\\varphi:A\\to A'$ est un \\textbf{morphisme d'anneaux} lorsque :",
-            {
-              "t": "ul",
-              "items": [
-                "$\\varphi$ est un morphisme de groupes additifs ;",
-                "$\\varphi(1_A)=1_{A'}$ ;",
-                "$\\varphi(ab)=\\varphi(a)\\varphi(b)$ pour tous $a,b\\in A$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment un morphisme transporte-t-il les sous-anneaux ?",
-          "body": [
-            "L'image d'un sous-anneau par un morphisme d'anneaux est un sous-anneau. L'image réciproque d'un sous-anneau est aussi un sous-anneau."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quel morphisme relie $\\mathbb{Z}$ à tout anneau $A$ ?",
-          "body": [
-            "Pour tout anneau $A$, l'application",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\varphi:\\mathbb{Z}\\longrightarrow A,\\qquad n\\longmapsto n\\,1_A}$"
             },
-            "est un morphisme d'anneaux. Son noyau est de la forme $m\\mathbb{Z}$. L'entier $m$ est appelé la \\textbf{caractéristique} de $A$."
+            "\\textbf{Exemple.} Les fonctions continues sur $\\mathbb{R}$ forment un sous-anneau des fonctions de $\\mathbb{R}$ dans $\\mathbb{R}{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Exploration",
+          "rang": 63,
+          "title": "Quel piège faut-il éviter ?",
           "body": [
-            "La conjugaison complexe respecte $1$, l'addition et la multiplication : $\\overline{z+w}=\\overline z+\\overline w$ et $\\overline{zw}=\\overline z\\,\\overline w$. Elle constitue donc un automorphisme de l'anneau $\\mathbb{C}$."
+            "Il faut tester aussi le produit. Prenons les polynômes de degré au plus $2$ : leur somme reste dans l’ensemble, mais $X^2\\times X^2=\\blank[k1]{X^4}$ en sort."
+          ],
+          "trous": {
+            "k1": {
+              "choix": [
+                "X^2",
+                "2X^2"
+              ],
+              "indice": "Les exposants s’ajoutent.",
+              "erreurs": {
+                "X^2": "$X^2\\times X^2$.",
+                "2X^2": "C’est la somme."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 66,
+          "title": "Qu’est-ce qu’un morphisme d’anneaux ?",
+          "body": [
+            "C’est une application $f:A\\to A'$ qui respecte tout :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "La somme",
+                  "text": "$f(x+y)=f(x)+f(y)$"
+                },
+                {
+                  "label": "Le produit",
+                  "text": "$f(xy)=f(x)\\,f(y)$"
+                },
+                {
+                  "label": "L’unité",
+                  "text": "$f(1_A)=1_{A'}$"
+                }
+              ]
+            },
+            "L’image d’un sous-anneau est un sous-anneau, et l’image réciproque aussi."
           ]
+        },
+        {
+          "type": "idee",
+          "rang": 69,
+          "title": "Et la conjugaison dans $\\mathbb{C}$ ?",
+          "body": [
+            "C’est un morphisme d’anneaux :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Somme",
+                  "text": "$\\overline{z+w}=\\overline z+\\overline w$"
+                },
+                {
+                  "label": "Produit",
+                  "text": "$\\overline{zw}=\\overline z\\,\\overline w$"
+                }
+              ]
+            },
+            "Elle est bijective : c’est un automorphisme de l’anneau $\\mathbb{C}{.}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 68,
+          "title": "Et de $\\mathbb{Z}$ vers n’importe quel anneau ?",
+          "body": [
+            "L’application $n\\mapsto n\\,1_A$ est toujours un morphisme d’anneaux. Les entiers qui vont sur $0_A$ sont les multiples d’un même entier : la \\textbf{caractéristique} de $A{.}$"
+          ],
+          "niveau": 3
         }
       ]
     },
     {
       "id": "m",
-      "title": "L'anneau $\\mathbb{Z}/n\\mathbb{Z}$",
-      "court": "L'anneau $Z/nZ$",
+      "court": "L’anneau $\\mathbb{Z}/n\\mathbb{Z}$",
+      "title": "Que devient le calcul \\mathqst{modulo $n$} ?",
+      "titleAr": "الحلقة $\\mathbb{Z}/n\\mathbb{Z}$",
       "blocks": [
         {
           "type": "idee",
+          "rang": 71,
           "title": "",
           "body": [
-            "La congruence regroupe les entiers qui ont le même reste dans une division euclidienne. Les classes obtenues héritent naturellement d'une addition et d'une multiplication."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce que l'ensemble $\\mathbb{Z}/n\\mathbb{Z}$ ?",
-          "body": [
-            "Pour $n\\geq2$, on définit $k\\equiv\\ell\\pmod n$ lorsque $k-\\ell\\in n\\mathbb{Z}$. La classe de $k$ est notée $\\overline{k}$, et l'ensemble des classes est :",
+            "On réunit les entiers qui ont le même reste dans la division par $n{.}$ Il y a $n$ classes :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\mathbb{Z}/n\\mathbb{Z}=\\{\\overline0,\\overline1,\\ldots,\\overline{n-1}\\}.}$"
+              "text": "$\\mathbb{Z}/n\\mathbb{Z}=\\{\\overline0,\\overline1,\\ldots,\\overline{n-1}\\}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Comment définir les opérations dans $\\mathbb{Z}/n\\mathbb{Z}$ ?",
+          "rang": 72,
+          "title": "Comment calcule-t-on ?",
           "body": [
-            "On définit :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\overline{k}+\\overline{\\ell}=\\overline{k+\\ell},\\qquad \\overline{k}\\,\\overline{\\ell}=\\overline{k\\ell}.$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Somme",
+                  "text": "$\\overline k+\\overline l=\\overline{k+l}$"
+                },
+                {
+                  "label": "Produit",
+                  "text": "$\\overline k\\times\\overline l=\\overline{kl}$"
+                }
+              ]
             },
-            "Ces opérations font de $\\mathbb{Z}/n\\mathbb{Z}$ un anneau commutatif, de neutre additif $\\overline0$ et d'unité $\\overline1$. L'application $k\\mapsto\\overline{k}$ est un morphisme surjectif d'anneaux."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand une classe est-elle inversible modulo $n$ ?",
-          "body": [
-            "Pour $k\\in\\mathbb{Z}$, la classe $\\overline{k}$ est inversible dans $\\mathbb{Z}/n\\mathbb{Z}$ si et seulement si :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\gcd(k,n)=1.}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand $\\mathbb{Z}/n\\mathbb{Z}$ devient-il un corps ?",
-          "body": [
-            "L'anneau $\\mathbb{Z}/n\\mathbb{Z}$ est un corps si et seulement si $n$ est premier. Pour un nombre premier $p$, ce corps est noté $\\mathbb{F}_{p}$."
+            "Avec ces deux lois, $\\mathbb{Z}/n\\mathbb{Z}$ est un anneau commutatif. Son zéro est $\\overline0$, son unité est $\\overline1{.}$",
+            "\\textbf{Attention.} Modulo $6$, $\\overline2\\times\\overline3=\\overline6=\\overline0$ : cet anneau n’est pas intègre."
           ]
         },
         {
           "type": "application",
+          "rang": 75,
           "enonce": [
-            "Dans $\\mathbb{Z}/7\\mathbb{Z}$, calculons $\\overline9+\\overline3$ et $\\overline9\\,\\overline3$."
+            "Dans $\\mathbb{Z}/7\\mathbb{Z}$, \\mot{calculer}{calculer} $\\overline9+\\overline3$ et $\\overline9\\times\\overline3{.}$"
           ],
+          "but": "ننجز العملية ثم نأخذ الباقي على 7.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Ajouter",
               "body": [
-                "On réduit les résultats modulo $7$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overline9+\\overline3=\\overline{12}=\\blank[m1]{\\overline5},$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overline9+\\overline3",
+                      "=",
+                      "\\overline{12}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[m1]{\\overline5}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Multiplier",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overline9\\times\\overline3",
+                      "=",
+                      "\\overline{27}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[m2]{\\overline6}"
+                    ]
+                  ]
                 },
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overline9\\,\\overline3=\\overline{27}=\\blank[m2]{\\overline6}.$"
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\overline9+\\overline3=\\overline5\\qquad\\text{et}\\qquad \\overline9\\,\\overline3=\\overline6.}$"
+                  "t": "reflexe",
+                  "text": "On peut réduire avant : $\\overline9=\\overline2$, et $\\overline2\\times\\overline3=\\overline6{.}$"
                 }
               ]
             }
+          ],
+          "trous": {
+            "m1": {
+              "choix": [
+                "\\overline{12}",
+                "\\overline3"
+              ],
+              "indice": "$12-7$.",
+              "erreurs": {
+                "\\overline{12}": "On peut encore réduire.",
+                "\\overline3": "$12=7+5$."
+              }
+            },
+            "m2": {
+              "choix": [
+                "\\overline3",
+                "\\overline{13}"
+              ],
+              "indice": "$27=7\\times3+6$.",
+              "erreurs": {
+                "\\overline3": "C’est le quotient.",
+                "\\overline{13}": "$27-14=13$ : on peut encore enlever $7$."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 73,
+          "title": "Quelles classes ont un inverse ?",
+          "body": [
+            "Celles qui sont premières avec $n$ :",
+            {
+              "t": "eq",
+              "text": "$\\overline k\\text{ inversible}\\iff\\operatorname{PGCD}(k,n)=1$",
+              "encadre": true
+            },
+            "C’est Bézout : si $ku+nv=1$, alors $\\overline k\\times\\overline u=\\overline1{.}$"
           ]
         }
       ]
     },
     {
       "id": "n",
-      "title": "Corps commutatifs $(K,+,\\times)$",
-      "court": "Corps commutatifs $(K,+,\\times)$",
+      "court": "Corps",
+      "title": "Quand peut-on toujours \\mathqst{diviser} ?",
+      "titleAr": "الجسم والجسم الجزئي",
       "blocks": [
         {
           "type": "idee",
+          "rang": 77,
           "title": "",
           "body": [
-            "Un corps est un anneau dans lequel toute division par un élément non nul est possible. Cette structure affine les propriétés déjà rencontrées."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles conditions définissent un corps commutatif ?",
-          "body": [
-            "Un ensemble $K$ muni de $+$ et $\\times$ est un \\textbf{corps commutatif} lorsque :",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "emboites",
+              "recit": true,
+              "aspect": 1.4624,
+              "alt": "Quatre ensembles emboîtés : Z, Q, R et C ; dans Z, 2 n’a pas d’inverse, dans Q son inverse est un demi",
+              "legend": "Où peut-on diviser par $2$ ?"
+            },
+            "Un \\terme{corps}{corps} est un anneau où l’on peut diviser par tout élément non nul :",
             {
               "t": "ul",
               "items": [
-                "$(K,+,\\times)$ est un anneau commutatif ;",
-                "$0_K\\neq1_K$ ;",
-                "tout élément non nul possède un inverse multiplicatif."
+                "$(K,+,\\times)$ est un anneau, avec $0_K\\neq1_K{.}$",
+                "Chaque élément non nul a un inverse pour $\\times{.}$"
               ]
-            }
+            },
+            "Si $\\times$ est commutative, le corps est commutatif."
           ]
         },
         {
           "type": "idee",
-          "title": "Comment reconnaître un corps avec ses deux groupes ?",
+          "rang": 78,
+          "title": "Peut-on le voir avec des groupes ?",
           "body": [
-            "En notant $K^{*}=K\\setminus\\{0_K\\}$, une définition équivalente est :",
+            "Oui. $K$ est un corps commutatif quand :",
             {
               "t": "ul",
               "items": [
                 "$(K,+)$ est un groupe commutatif ;",
-                "$(K^{*},\\times)$ est un groupe commutatif ;",
-                "la multiplication est distributive sur l'addition."
+                "$(K\\setminus\\{0_K\\},\\times)$ est un groupe commutatif ;",
+                "$\\times$ est distributive sur $+{.}$"
               ]
-            }
+            },
+            "\\textbf{Conséquence.} Un corps est toujours intègre : si $ab=0_K$ et $a\\neq0_K$, on multiplie par $a^{-1}$, et $b=0_K{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 74,
+          "title": "$\\mathbb{Z}/n\\mathbb{Z}$ est-il un corps ?",
           "body": [
-            "Les ensembles $\\mathbb{Q}$, $\\mathbb{R}$ et $\\mathbb{C}$ sont des corps. L'anneau $\\mathbb{Z}$ et l'anneau $\\mathbb{R}[X]$ ne sont pas des corps, car certains éléments non nuls n'y sont pas inversibles. Le corps $\\mathbb{R}(X)$ des fractions rationnelles est un corps."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "o",
-      "title": "Sous-corps et morphismes de corps",
-      "court": "Sous-corps et morphismes de corps",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Les critères de sous-groupe et de sous-anneau se combinent pour reconnaître un sous-corps. Les morphismes de corps sont exactement les morphismes d'anneaux entre deux corps."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce qu'un sous-corps de $K$ ?",
-          "body": [
-            "Soit $(K,+,\\times)$ un corps. Un \\textbf{sous-corps} est une partie $K'\\subset K$ telle que $(K',+,\\times)$ soit un corps pour les lois induites."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment caractériser un sous-corps de $K$ ?",
-          "body": [
-            "Une partie $K'\\subset K$ est un sous-corps si et seulement si :",
             {
-              "t": "ul",
-              "items": [
-                "$1_K\\in K'$ ;",
-                "pour tous $x,y\\in K'$, $x-y\\in K'$ ;",
-                "pour tous $x,y\\in K'^{*}$, $xy^{-1}\\in K'^{*}$."
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "modulo",
+              "recit": true,
+              "aspect": 0.9008,
+              "alt": "Tables de multiplication modulo 6 puis modulo 5 ; modulo 6 il y a des zéros, modulo 5 chaque ligne contient un 1",
+              "legend": "Que change un nombre premier ?"
+            },
+            {
+              "t": "eq",
+              "text": "$\\mathbb{Z}/n\\mathbb{Z}\\text{ est un corps}\\iff n\\text{ est premier}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Quand une application est-elle un morphisme de corps ?",
+          "rang": 82,
+          "title": "Comment reconnaître un sous-corps ?",
           "body": [
-            "Une application entre deux corps est un \\textbf{morphisme de corps} lorsqu'elle est un morphisme d'anneaux. Elle préserve donc l'addition, la multiplication, l'unité et les inverses des éléments non nuls."
+            "Une partie $K'$ de $K$ est un \\terme{souscorps}{sous-corps} quand elle contient $1_K$, et que, pour tous $x$ et $y$ de $K'$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Différence",
+                  "text": "$x-y\\in K'$"
+                },
+                {
+                  "label": "Quotient, si $y\\neq0_K$",
+                  "text": "$xy^{-1}\\in K'$"
+                }
+              ]
+            },
+            "Un morphisme de corps est simplement un morphisme d’anneaux entre deux corps."
           ]
         },
         {
           "type": "application",
+          "rang": 84,
           "enonce": [
-            "Montrons que $K'=\\{a+ib\\mid a,b\\in\\mathbb{Q}\\}$ est un sous-corps de $\\mathbb{C}$."
+            "\\mot{montrer}{Montrer que} $K'=\\{a+ib\\mid a,b\\in\\mathbb{Q}\\}$ est un sous-corps de $\\mathbb{C}{.}$"
           ],
+          "but": "نتحقق من الوحدة ثم الفرق ثم الخارج.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Vérifier l’unité",
               "body": [
-                "On a $\\blank[o1]{1=1+i0}\\in K'$. Soient $z=a+ib$ et $w=c+id$ dans $K'$. Alors :",
+                "$\\blank[o1]{1=1+0i}$, donc $1\\in K'{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier la différence",
+              "body": [
+                "Soient $z=a+ib$ et $w=c+id$ dans $K'$ :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle z-w=\\blank[o2]{(a-c)+i(b-d)}\\in K'.$"
+                  "text": "$z-w=\\blank[o2]{(a-c)+i(b-d)}$"
                 },
-                "Si $w\\neq0$, alors :",
+                "$a-c$ et $b-d$ sont rationnels."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier le quotient",
+              "body": [
+                "Si $w\\neq0$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\frac{z}{w}=\\frac{(a+ib)(c-id)}{c^{2}+d^{2}}=\\frac{ac+bd}{c^{2}+d^{2}}+i\\frac{bc-ad}{c^{2}+d^{2}}.$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac zw",
+                      "=",
+                      "\\dfrac{(a+ib)(c-id)}{c^2+d^2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{ac+bd}{c^2+d^2}+i\\,\\dfrac{bc-ad}{c^2+d^2}"
+                    ]
+                  ]
                 },
-                "Les deux coefficients sont rationnels, donc $\\blank[o3]{zw^{-1}\\in K'}$. Ainsi :",
+                "Les deux nombres sont rationnels, donc $\\blank[o3]{zw^{-1}\\in K'}{.}$",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{K'\\text{ est un sous-corps de }\\mathbb{C}.}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$K'$ est un sous-corps de $\\mathbb{C}$"
+                  ]
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "o2": {
+              "choix": [
+                "(a+c)+i(b+d)",
+                "(a-b)+i(c-d)"
+              ],
+              "indice": "On regroupe les parties réelles, puis les parties imaginaires.",
+              "erreurs": {
+                "(a+c)+i(b+d)": "C’est la somme.",
+                "(a-b)+i(c-d)": "On regroupe $a$ avec $c$, et $b$ avec $d$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "p",
-      "title": "Matrices carrées $M_2(\\mathbb{R})$",
-      "court": "Matrices carrées $M_2(R)$",
+      "court": "Matrices",
+      "title": "Comment calculer avec des \\mathqst{matrices} ?",
+      "titleAr": "المصفوفات المربعة من الرتبة 2 و 3",
       "blocks": [
         {
           "type": "idee",
+          "rang": 86,
           "title": "",
           "body": [
-            "Les matrices fournissent un exemple concret d'anneau non commutatif. On commence par définir leurs opérations à l'ordre deux."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce qu'une matrice carrée d'ordre $2$ ?",
-          "body": [
-            "Une \\textbf{matrice carrée d'ordre $2$} à coefficients réels est un tableau de la forme :",
+            "Une \\terme{matrice}{matrice} est un tableau de nombres. Voici une matrice carrée d’ordre $2$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix},\\qquad a,b,c,d\\in\\mathbb{R}.}$"
+              "text": "$A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$"
             },
-            "L'ensemble de ces matrices est noté $M_2(\\mathbb{R})$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment calculer la somme et le produit de deux matrices ?",
-          "body": [
-            "Pour $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ et $B=\\begin{pmatrix}x&y\\\\z&t\\end{pmatrix}$ :",
+            "L’ensemble de ces matrices se note $\\mathcal{M}_2(\\mathbb{R}){.}$ Pour l’addition, on ajoute les nombres qui ont la même place :",
             {
               "t": "eq",
-              "text": "$\\displaystyle A+B=\\begin{pmatrix}a+x&b+y\\\\c+z&d+t\\end{pmatrix},$"
+              "text": "$\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}+\\begin{pmatrix}x&y\\\\z&t\\end{pmatrix}=\\begin{pmatrix}a+x&b+y\\\\c+z&d+t\\end{pmatrix}$"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 87,
+          "title": "Comment les multiplier ?",
+          "body": [
+            "On multiplie une \\textbf{ligne} de la première par une \\textbf{colonne} de la seconde :",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "produit",
+              "recit": true,
+              "aspect": 1.3111,
+              "alt": "La ligne 1 2 de la première matrice et la colonne 6 8 de la seconde donnent 1 × 6 + 2 × 8 = 22",
+              "legend": "D’où vient le nombre $22$ ?"
             },
             {
               "t": "eq",
-              "text": "$\\displaystyle AB=\\begin{pmatrix}ax+bz&ay+bt\\\\cx+dz&cy+dt\\end{pmatrix}.$"
-            },
-            "Deux matrices sont égales lorsque leurs coefficients placés aux mêmes positions sont égaux."
+              "text": "$\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\\begin{pmatrix}x&y\\\\z&t\\end{pmatrix}=\\begin{pmatrix}ax+bz&ay+bt\\\\cx+dz&cy+dt\\end{pmatrix}$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Quelles matrices jouent le rôle de neutres dans $M_2(\\mathbb{R})$ ?",
+          "rang": 88,
+          "title": "Quelles matrices jouent le rôle de $0$ et de $1$ ?",
           "body": [
-            "La matrice unité et la matrice nulle sont :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Matrice nulle",
+                  "text": "$O_2=\\begin{pmatrix}0&0\\\\0&0\\end{pmatrix}$"
+                },
+                {
+                  "label": "Matrice unité",
+                  "text": "$I_2=\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$"
+                }
+              ]
+            },
+            "On a toujours $A+O_2=A$ et $AI_2=I_2A=A{.}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 92,
+          "title": "Et avec trois lignes ?",
+          "body": [
+            "Dans $\\mathcal{M}_3(\\mathbb{R})$, c’est la même règle : ligne par colonne, avec trois produits à ajouter. La matrice unité est :",
             {
               "t": "eq",
-              "text": "$\\displaystyle I_2=\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix},\\qquad O_2=\\begin{pmatrix}0&0\\\\0&0\\end{pmatrix}.$"
-            },
-            "Elles vérifient $AI_2=I_2A=A$ et $A+O_2=A$."
+              "text": "$I_3=\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Quelle structure possède $M_2(\\mathbb{R})$ avec ses opérations ?",
+          "rang": 89,
+          "title": "Quelle structure obtient-on ?",
           "body": [
-            "Le groupe $(M_2(\\mathbb{R}),+)$ est commutatif. En revanche, toutes les matrices ne sont pas inversibles pour la multiplication, donc $(M_2(\\mathbb{R}),\\times)$ n'est pas un groupe. L'ensemble $(M_2(\\mathbb{R}),+,\\times)$ est un anneau unitaire."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "q",
-      "title": "Matrices carrées $M_3(\\mathbb{R})$",
-      "court": "Matrices carrées $M_3(R)$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Les mêmes opérations s'étendent aux tableaux de neuf coefficients. Le produit s'obtient en combinant chaque ligne de la première matrice avec chaque colonne de la seconde."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Qu'est-ce qu'une matrice carrée d'ordre $3$ ?",
-          "body": [
-            "Une \\textbf{matrice carrée d'ordre $3$} à coefficients réels est un tableau :",
+            "$(\\mathcal{M}_2(\\mathbb{R}),+,\\times)$ et $(\\mathcal{M}_3(\\mathbb{R}),+,\\times)$ sont des anneaux. Mais prenons :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{A=\\begin{pmatrix}a&d&g\\\\b&e&h\\\\c&f&i\\end{pmatrix}.}$"
+              "text": "$A=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}\\quad\\text{et}\\quad B=\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$"
             },
-            "L'ensemble de ces matrices est noté $M_3(\\mathbb{R})$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment obtenir chaque coefficient d'un produit matriciel ?",
-          "body": [
-            "L'addition se fait coefficient par coefficient. Pour le produit, le coefficient situé à la ligne $r$ et à la colonne $s$ est la somme des produits des coefficients de la ligne $r$ de la première matrice par ceux de la colonne $s$ de la seconde."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelles matrices sont l'unité et le zéro dans $M_3(\\mathbb{R})$ ?",
-          "body": [
-            "Les matrices neutres sont :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle I_3=\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&1\\end{pmatrix},\\qquad O_3=\\begin{pmatrix}0&0&0\\\\0&0&0\\\\0&0&0\\end{pmatrix}.$"
-            },
-            "On a $AI_3=I_3A=A$ et $A+O_3=A$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quelle structure possède $M_3(\\mathbb{R})$ avec ses opérations ?",
-          "body": [
-            "Le groupe $(M_3(\\mathbb{R}),+)$ est commutatif. Le magma multiplicatif n'est pas un groupe, car toutes les matrices ne sont pas inversibles. L'ensemble $(M_3(\\mathbb{R}),+,\\times)$ est un anneau unitaire."
+              "t": "ul",
+              "items": [
+                "$AB=O_2$ et $BA=A$ : la multiplication n’est \\textbf{pas commutative}.",
+                "$AB=O_2$ avec $A\\neq O_2$ et $B\\neq O_2$ : l’anneau n’est \\textbf{pas intègre}."
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "r",
-      "title": "Puissances matricielles $A^n$",
-      "court": "Puissances matricielles $A^n$",
+      "court": "Puissances",
+      "title": "Comment trouver la \\mathqst{puissance} $A^n$ ?",
+      "titleAr": "قوى مصفوفة",
       "blocks": [
         {
           "type": "idee",
+          "rang": 96,
           "title": "",
           "body": [
-            "Les premiers produits d'une matrice peuvent révéler une régularité. Une récurrence ou une identité nilpotente permet ensuite d'obtenir la puissance générale."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment déterminer une formule pour $A^n$ ?",
-          "body": [
-            "Pour déterminer $A^n$, on calcule d'abord quelques puissances afin de repérer une forme stable. On formule ensuite le résultat général et on le démontre par récurrence. Lorsque $A=I+B$ avec une puissance de $B$ nulle, on utilise le binôme de Newton après avoir vérifié que $I$ et $B$ commutent."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "On considère $A=\\begin{pmatrix}1&-1\\\\-1&1\\end{pmatrix}$ et $B=\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}$. Calculons $A^2$, $A^3$, $B^2$, $B^3$, puis déterminons $A^n$ et $B^n$ pour $n\\geq1$."
-          ],
-          "etapes": [
+            "Il y a deux méthodes :",
             {
-              "q": 0,
-              "body": [
-                "On obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A^2=\\begin{pmatrix}2&-2\\\\-2&2\\end{pmatrix},\\qquad A^3=\\begin{pmatrix}4&-4\\\\-4&4\\end{pmatrix}.$"
-                },
-                "La régularité conduit à :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A^n=\\blank[r1]{\\begin{pmatrix}2^{n-1}&-2^{n-1}\\\\-2^{n-1}&2^{n-1}\\end{pmatrix}}.$"
-                },
-                "La formule est vraie au rang $1$. Si elle est vraie au rang $n$, la multiplication par $A$ multiplie chaque coefficient non nul par $2$, ce qui donne le rang $n+1$.",
-                "De même :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle B^2=\\begin{pmatrix}1&3\\\\0&4\\end{pmatrix},\\qquad B^3=\\begin{pmatrix}1&7\\\\0&8\\end{pmatrix},$"
-                },
-                "puis une récurrence donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle B^n=\\blank[r2]{\\begin{pmatrix}1&2^n-1\\\\0&2^n\\end{pmatrix}}.$"
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A^n=\\begin{pmatrix}2^{n-1}&-2^{n-1}\\\\-2^{n-1}&2^{n-1}\\end{pmatrix},\\qquad B^n=\\begin{pmatrix}1&2^n-1\\\\0&2^n\\end{pmatrix}.}$"
-                }
+              "t": "ul",
+              "items": [
+                "\\textbf{Deviner.} On calcule $A^2$ et $A^3$, on devine la forme de $A^n$, puis on fait une récurrence.",
+                "\\textbf{Couper.} On écrit $A=I+B$, avec une puissance de $B$ nulle. On utilise le binôme, car $I$ et $B$ commutent."
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "decale",
+              "recit": true,
+              "aspect": 1.093,
+              "alt": "Dans une matrice 3 × 3, les 1 placés au-dessus de la diagonale montent d’un cran à chaque puissance, puis disparaissent",
+              "legend": "Que deviennent les puissances de $B$ ?"
             }
           ]
         },
         {
           "type": "application",
+          "rang": 97,
           "enonce": [
-            "Soit $A=\\begin{pmatrix}1&1&0\\\\0&1&1\\\\0&0&1\\end{pmatrix}$, $I=I_3$ et $B=A-I$. Calculons $B^n$, puis déterminons $A^n$."
+            "Soit $A=\\begin{pmatrix}1&-1\\\\-1&1\\end{pmatrix}$ et $B=\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}{.}$ \\mot{determiner}{Déterminer} $A^n$ et $B^n$ pour $n\\geq1{.}$"
           ],
+          "but": "نحسب القوى الأولى، نخمن الصيغة، ثم نبرهن بالترجع.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer $A^2$",
               "body": [
-                "On a :",
+                "On trouve ${A}^2=\\begin{pmatrix}2&-2\\\\-2&2\\end{pmatrix}$, donc $A^2=2A{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver $A^n$",
+              "body": [
+                "Chaque multiplication par $A$ ajoute un facteur $2$, donc $A^n=2^{n-1}A{.}$ On le démontre par récurrence :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle B=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix},\\qquad B^2=\\begin{pmatrix}0&0&1\\\\0&0&0\\\\0&0&0\\end{pmatrix},\\qquad B^3=\\blank[r3]{O_3}.$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A^{n+1}",
+                      "=",
+                      "2^{n-1}A\\times A"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2^{n-1}\\times2A"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2^nA"
+                    ]
+                  ]
                 },
-                "Par récurrence, $B^n=O_3$ pour tout $n\\geq3$. Puisque $A=I+B$ et que $IB=BI$, le binôme donne :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A^n=\\blank[r1]{\\begin{pmatrix}2^{n-1}&-2^{n-1}\\\\-2^{n-1}&2^{n-1}\\end{pmatrix}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer $B^2$ et $B^3$",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle A^n=\\blank[r4]{I+nB+\\binom n2B^2}.$"
+                  "text": "$B^2=\\begin{pmatrix}1&3\\\\0&4\\end{pmatrix}\\quad\\text{et}\\quad B^3=\\begin{pmatrix}1&7\\\\0&8\\end{pmatrix}$"
                 },
-                "Donc :",
+                "En haut à droite, on lit $1$, $3$, $7$ : c’est $2^n-1{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver $B^n$",
+              "body": [
+                "La récurrence marche, car $1\\times1+(2^n-1)\\times2=2^{n+1}-1$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A^n=\\begin{pmatrix}1&n&\\blank[r5]{\\dfrac{n(n-1)}2}\\\\0&1&n\\\\0&0&1\\end{pmatrix}.}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$B^n=\\blank[r2]{\\begin{pmatrix}1&2^n-1\\\\0&2^n\\end{pmatrix}}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On cherche d’abord un lien simple, comme $A^2=2A{.}$"
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "r2": {
+              "choix": [
+                "\\begin{pmatrix}1&n\\\\0&2^n\\end{pmatrix}",
+                "\\begin{pmatrix}1&2^n\\\\0&2^n\\end{pmatrix}"
+              ],
+              "indice": "Regardez $1$, $3$, $7$.",
+              "erreurs": {
+                "\\begin{pmatrix}1&n\\\\0&2^n\\end{pmatrix}": "Pour $n=2$, on trouve $3$, pas $2$.",
+                "\\begin{pmatrix}1&2^n\\\\0&2^n\\end{pmatrix}": "Pour $n=1$, on doit trouver $1$."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 98,
+          "enonce": [
+            "Soit $A=\\begin{pmatrix}1&1&0\\\\0&1&1\\\\0&0&1\\end{pmatrix}$ et $B=A-I_3{.}$ \\mot{calculer}{Calculer} $B^n$, puis \\mot{deduire}{en déduire} $A^n{.}$"
+          ],
+          "but": "نكتب المصفوفة على شكل مجموع، ثم نستعمل صيغة الحدانية.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Calculer les puissances de $B$",
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$B=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix}\\quad\\text{et}\\quad B^2=\\begin{pmatrix}0&0&1\\\\0&0&0\\\\0&0&0\\end{pmatrix}$"
+                },
+                "Ensuite $B^3=\\blank[r3]{O_3}$, donc $B^n=O_3$ pour $n\\geq3{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer le binôme",
+              "body": [
+                "$A=I_3+B$, et $I_3$ commute avec $B$ :",
+                {
+                  "t": "eq",
+                  "text": "$A^n=\\blank[r4]{I_3+nB+\\dbinom n2B^2}$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire la matrice",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A^n=\\begin{pmatrix}1&n&\\blank[r5]{\\dfrac{n(n-1)}2}\\\\0&1&n\\\\0&0&1\\end{pmatrix}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On vérifie avec $n=1$ : on doit retrouver $A{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "r3": {
+              "choix": [
+                "I_3",
+                "B"
+              ],
+              "indice": "Les $1$ sont sortis de la matrice.",
+              "erreurs": {
+                "I_3": "On ne revient pas à l’unité : tout devient nul.",
+                "B": "Les $1$ montent à chaque fois."
+              }
+            },
+            "r5": {
+              "choix": [
+                "n^2",
+                "\\dfrac{n(n+1)}2"
+              ],
+              "indice": "Le nombre de paires parmi $n$.",
+              "erreurs": {
+                "n^2": "Pour $n=2$, on trouve $1$.",
+                "\\dfrac{n(n+1)}2": "Pour $n=1$, on trouve $0$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "s",
-      "title": "Inversibilité d'une matrice $A$",
-      "court": "Inversibilité d'une matrice $A$",
+      "court": "Matrice inverse",
+      "title": "Quand une matrice a-t-elle un \\mathqst{inverse} ?",
+      "titleAr": "المصفوفة القابلة للقلب",
       "blocks": [
         {
           "type": "idee",
+          "rang": 100,
           "title": "",
           "body": [
-            "Une matrice inversible autorise la simplification dans une égalité matricielle. Une relation polynomiale peut aussi fournir directement son inverse."
+            "$A$ est \\terme{inversible}{inversible} s’il existe une matrice $A^{-1}$ telle que :",
+            {
+              "t": "eq",
+              "text": "$A\\,A^{-1}=A^{-1}A=I$",
+              "encadre": true
+            },
+            "On peut alors simplifier : si $AB=AC$, alors $B=C{.}$",
+            "\\textbf{Attention.} Si on trouve $AB=AC$ avec $B\\neq C$, alors $A$ n’est \\textbf{pas} inversible."
           ]
         },
         {
           "type": "idee",
-          "title": "Comment utiliser la simplification pour tester l'inversibilité ?",
+          "rang": 101,
+          "title": "Comment trouver $A^{-1}$ à partir d’une égalité ?",
           "body": [
-            "Si $A$ est inversible et si $AB=AC$, alors la multiplication à gauche par $A^{-1}$ donne $B=C$. Par contraposée, si $AB=AC$ avec $B\\neq C$, alors $A$ n'est pas inversible."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment déduire $A^{-1}$ d'une relation polynomiale ?",
-          "body": [
-            "Si une identité s'écrit $A\\,P(A)=I$, alors $A$ est inversible et $A^{-1}=P(A)$. Si elle s'écrit $A\\,P(A)=\\lambda I$ avec $\\lambda\\neq0$, alors $A^{-1}=\\lambda^{-1}P(A)$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "On considère $A=\\begin{pmatrix}1&0&0\\\\0&1&1\\\\3&1&1\\end{pmatrix}$, $B=\\begin{pmatrix}1&1&1\\\\0&1&0\\\\1&0&0\\end{pmatrix}$ et $C=\\begin{pmatrix}1&1&1\\\\1&2&1\\\\0&-1&-1\\end{pmatrix}$. Calculons $AB$, $AC$, décidons si $A$ est inversible, puis déterminons les matrices $F$ telles que $AF=O_3$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Le calcul donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\blank[s1]{AB=AC}=\\begin{pmatrix}1&1&1\\\\1&1&0\\\\4&4&3\\end{pmatrix}.$"
-                },
-                "Comme $\\blank[s2]{B\\neq C}$, la matrice $A$ ne peut pas être inversible.",
-                "Posons $F=\\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&i\\end{pmatrix}$. Alors :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle AF=\\begin{pmatrix}a&b&c\\\\d+g&e+h&f+i\\\\3a+d+g&3b+e+h&3c+f+i\\end{pmatrix}.$"
-                },
-                "L'égalité $AF=O_3$ impose $\\blank[s3]{a=b=c=0}$, puis $d=-g$, $e=-h$ et $f=-i$. Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{F=\\blank[s4]{\\begin{pmatrix}0&0&0\\\\d&e&f\\\\-d&-e&-f\\end{pmatrix}},\\qquad d,e,f\\in\\mathbb{R}.}$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Pour chacune des matrices suivantes, utilisons la relation indiquée pour établir l'inversibilité et \\mot{determiner}{déterminer} l'inverse.",
             {
               "t": "ol",
               "items": [
-                "$A=\\begin{pmatrix}-1&1&1\\\\1&-1&1\\\\1&1&-1\\end{pmatrix}$ et $A^2=2I_3-A$.",
-                "$A=\\begin{pmatrix}1&0&2\\\\0&-1&1\\\\1&-2&0\\end{pmatrix}$ et $A^3-A=4I_3$.",
-                "$A=\\begin{pmatrix}0&1&-1\\\\-1&2&-1\\\\1&-1&2\\end{pmatrix}$ et $A^2-3A+2I_3=O_3$."
+                "On laisse seulement $I$ d’un côté.",
+                "On met $A$ en facteur de l’autre côté.",
+                "On divise par le nombre placé devant $I{.}$"
+              ]
+            },
+            {
+              "t": "eq",
+              "text": "$A\\times P=\\lambda I,\\ \\lambda\\neq0\\implies A^{-1}=\\dfrac1\\lambda P$",
+              "encadre": true
+            },
+            "Ici, $P$ s’écrit avec $A$ et $I$ : elle commute avec $A$, et $PA=\\lambda I$ aussi."
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 102,
+          "enonce": [
+            "Soit $A=\\begin{pmatrix}1&0&0\\\\0&1&1\\\\3&1&1\\end{pmatrix}$, $B=\\begin{pmatrix}1&1&1\\\\0&1&0\\\\1&0&0\\end{pmatrix}$ et $C=\\begin{pmatrix}1&1&1\\\\1&2&1\\\\0&-1&-1\\end{pmatrix}{.}$",
+            {
+              "t": "ol",
+              "items": [
+                "Calculer $AB$ et $AC{.}$ La matrice $A$ est-elle inversible ?",
+                "\\mot{determiner}{Déterminer} les matrices $F$ telles que $AF=O_3{.}$"
               ]
             }
           ],
+          "but": "نقارن الجداءين، ثم نحل المعادلة المصفوفية معاملا بمعامل.",
           "etapes": [
             {
               "q": 1,
+              "titre": "Comparer $AB$ et $AC$",
               "body": [
-                "De $A^2=2I_3-A$, on déduit $A^2+A=2I_3$, donc :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle A\\left(\\frac{A+I_3}{2}\\right)=I_3.$"
+                  "text": "$\\blank[s1]{AB=AC}=\\begin{pmatrix}1&1&1\\\\1&1&0\\\\4&4&3\\end{pmatrix}$"
                 },
-                "Ainsi, $\\boxed{A^{-1}=\\blank[s5]{\\dfrac{A+I_3}{2}}}$."
+                "Mais $\\blank[s2]{B\\neq C}$ : on ne peut pas simplifier. $A$ n’est pas inversible."
               ]
             },
             {
               "q": 2,
+              "titre": "Écrire $AF$",
               "body": [
-                "De $A^3-A=4I_3$, on déduit :",
+                "On pose $F=\\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&i\\end{pmatrix}{.}$ On calcule $AF$ :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle A\\left(\\frac{A^2-I_3}{4}\\right)=I_3.$"
+                  "text": "$\\begin{pmatrix}a&b&c\\\\d+g&e+h&f+i\\\\3a+d+g&3b+e+h&3c+f+i\\end{pmatrix}$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Résoudre",
+              "body": [
+                "$AF=O_3$ donne $\\blank[s3]{a=b=c=0}$, puis $g=-d$, $h=-e$ et $i=-f{.}$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F=\\blank[s4]{\\begin{pmatrix}0&0&0\\\\d&e&f\\\\-d&-e&-f\\end{pmatrix}}$"
+                  ]
                 },
-                "Ainsi :",
+                "$d$, $e$ et $f$ sont des réels quelconques."
+              ]
+            }
+          ],
+          "trous": {
+            "s2": {
+              "choix": [
+                "B=C",
+                "BC=O"
+              ],
+              "indice": "On compare les deux matrices.",
+              "erreurs": {
+                "B=C": "Regardez la deuxième ligne.",
+                "BC=O": "On compare, on ne multiplie pas."
+              }
+            },
+            "s3": {
+              "choix": [
+                "d=e=f=0",
+                "a=b=c=1"
+              ],
+              "indice": "La première ligne de $AF$ est la première ligne de $F$.",
+              "erreurs": {
+                "d=e=f=0": "$d$, $e$ et $f$ restent libres.",
+                "a=b=c=1": "Le produit doit être nul."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 103,
+          "enonce": [
+            "\\mot{determiner}{Déterminer} l’inverse de $A$ dans chaque cas :",
+            {
+              "t": "ol",
+              "items": [
+                "$A=\\begin{pmatrix}-1&1&1\\\\1&-1&1\\\\1&1&-1\\end{pmatrix}$, avec $A^2=2I_3-A$ ;",
+                "$A=\\begin{pmatrix}1&0&2\\\\0&-1&1\\\\1&-2&0\\end{pmatrix}$, avec $A^3-A=4I_3$ ;",
+                "$A=\\begin{pmatrix}0&1&-1\\\\-1&2&-1\\\\1&-1&2\\end{pmatrix}$, avec $A^2-3A+2I_3=O_3{.}$"
+              ]
+            }
+          ],
+          "but": "نعزل المصفوفة الوحدة، ثم نعمل بـ $A$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Isoler $I_3$, factoriser",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A^2+A",
+                      "=",
+                      "2I_3"
+                    ],
+                    [
+                      "",
+                      "A(A+I_3)",
+                      "=",
+                      "2I_3"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A^{-1}=\\blank[s5]{\\dfrac{A+I_3}{2}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Factoriser",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A(A^2-I_3)",
+                      "=",
+                      "4I_3"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A^{-1}=\\blank[s6]{\\dfrac14(A^2-I_3)}$"
+                  ]
+                },
+                "On calcule :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A^{-1}=\\blank[s6]{\\frac14(A^2-I_3)}=\\frac14\\begin{pmatrix}2&-4&2\\\\1&-2&-1\\\\1&2&-1\\end{pmatrix}.}$"
+                  "text": "$A^{-1}=\\dfrac14\\begin{pmatrix}2&-4&2\\\\1&-2&-1\\\\1&2&-1\\end{pmatrix}$"
                 }
               ]
             },
             {
               "q": 3,
+              "titre": "Isoler, puis factoriser",
               "body": [
-                "De $A^2-3A+2I_3=O_3$, on obtient $A(A-3I_3)=-2I_3$, donc :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle A\\left(-\\frac12(A-3I_3)\\right)=I_3.$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A^2-3A",
+                      "=",
+                      "-2I_3"
+                    ],
+                    [
+                      "",
+                      "A(A-3I_3)",
+                      "=",
+                      "-2I_3"
+                    ]
+                  ]
                 },
-                "Ainsi, $\\boxed{A^{-1}=\\blank[s7]{-\\dfrac12(A-3I_3)}}$."
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A^{-1}=\\blank[s7]{-\\dfrac12(A-3I_3)}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Quand on factorise, $3A$ devient $3I_3$, pas $3{.}$"
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "s5": {
+              "choix": [
+                "A+I_3",
+                "\\dfrac{A-I_3}{2}"
+              ],
+              "indice": "$A(A+I_3)=2I_3$.",
+              "erreurs": {
+                "A+I_3": "On divise encore par $2$.",
+                "\\dfrac{A-I_3}{2}": "$A^2+A$ se factorise avec $+I_3$."
+              }
+            },
+            "s6": {
+              "choix": [
+                "A^2-I_3",
+                "\\dfrac14(A-I_3)"
+              ],
+              "indice": "$A(A^2-I_3)=4I_3$.",
+              "erreurs": {
+                "A^2-I_3": "On divise encore par $4$.",
+                "\\dfrac14(A-I_3)": "$A^3-A=A(A^2-I_3)$."
+              }
+            },
+            "s7": {
+              "choix": [
+                "\\dfrac12(A-3I_3)",
+                "A-3I_3"
+              ],
+              "indice": "$A(A-3I_3)=-2I_3$.",
+              "erreurs": {
+                "\\dfrac12(A-3I_3)": "Le nombre devant $I_3$ est $-2$.",
+                "A-3I_3": "On divise encore par $-2$."
+              }
+            }
+          }
         }
+      ],
+      "bilan": [
+        "Je vérifie qu’une loi est interne, associative ou commutative.",
+        "Je trouve le neutre et l’inverse d’un élément.",
+        "Je démontre qu’un ensemble est un groupe ou un sous-groupe.",
+        "Je reconnais un morphisme et ce qu’il garde.",
+        "Je fais la différence entre un anneau et un corps.",
+        "Je multiplie deux matrices et je calcule $A^n$.",
+        "Je trouve $A^{-1}$ à partir d’une égalité."
       ]
     }
   ],
-  "origine": "data/2eme-bac-sc-math/structures-algebriques/revisions/fiche_structures_cours.json"
+  "lexique": [
+    {
+      "key": "lci",
+      "term": "Loi de composition interne",
+      "arabic": "قانون تركيب داخلي",
+      "definition": "Opération qui prend deux éléments de $E$ et donne un élément de $E$.",
+      "definitionAr": "عملية تأخذ عنصرين من $E$ وتعطي عنصرا من $E$‏."
+    },
+    {
+      "key": "associative",
+      "term": "Loi associative",
+      "arabic": "قانون تجميعي",
+      "definition": "On peut déplacer les parenthèses : $(x\\star y)\\star z=x\\star(y\\star z)$.",
+      "definitionAr": "يمكن تغيير مكان الأقواس دون تغيير النتيجة."
+    },
+    {
+      "key": "commutative",
+      "term": "Loi commutative",
+      "arabic": "قانون تبادلي",
+      "definition": "On peut changer l’ordre : $x\\star y=y\\star x$.",
+      "definitionAr": "يمكن تغيير ترتيب العنصرين دون تغيير النتيجة."
+    },
+    {
+      "key": "neutre",
+      "term": "Élément neutre",
+      "arabic": "عنصر محايد",
+      "definition": "Élément $e$ qui ne change rien : $x\\star e=e\\star x=x$.",
+      "definitionAr": "العنصر $e$ الذي لا يغير شيئا: $x\\star e=e\\star x=x$‏."
+    },
+    {
+      "key": "symetrique",
+      "term": "Inverse, symétrique",
+      "arabic": "مماثل",
+      "definition": "Élément qui, composé avec $x$, donne le neutre.",
+      "definitionAr": "العنصر الذي يعطي العنصر المحايد عند تركيبه مع $x$‏."
+    },
+    {
+      "key": "groupe",
+      "term": "Groupe",
+      "arabic": "زمرة",
+      "definition": "Ensemble avec une loi interne, associative, un neutre, et un inverse pour chaque élément.",
+      "definitionAr": "مجموعة مزودة بقانون داخلي وتجميعي، له عنصر محايد، ولكل عنصر فيها مماثل."
+    },
+    {
+      "key": "abelien",
+      "term": "Groupe commutatif",
+      "arabic": "زمرة تبادلية",
+      "definition": "Groupe dont la loi est commutative. On dit aussi groupe abélien.",
+      "definitionAr": "زمرة قانونها تبادلي."
+    },
+    {
+      "key": "sousgroupe",
+      "term": "Sous-groupe",
+      "arabic": "زمرة جزئية",
+      "definition": "Partie d’un groupe qui est elle-même un groupe avec la même loi.",
+      "definitionAr": "جزء من زمرة يكون هو نفسه زمرة بالقانون نفسه."
+    },
+    {
+      "key": "morphisme",
+      "term": "Morphisme",
+      "arabic": "تشاكل",
+      "definition": "Application qui respecte les lois : $f(x\\star y)=f(x)\\star'f(y)$.",
+      "definitionAr": "تطبيق يحافظ على القانونين: $f(x\\star y)=f(x)\\star'f(y)$‏."
+    },
+    {
+      "key": "isomorphisme",
+      "term": "Isomorphisme",
+      "arabic": "تشاكل تقابلي",
+      "definition": "Morphisme bijectif.",
+      "definitionAr": "تشاكل يكون تقابلا."
+    },
+    {
+      "key": "automorphisme",
+      "term": "Automorphisme",
+      "arabic": "تشاكل ذاتي تقابلي",
+      "definition": "Isomorphisme d’un ensemble dans lui-même.",
+      "definitionAr": "تشاكل تقابلي من المجموعة نحو نفسها."
+    },
+    {
+      "key": "anneau",
+      "term": "Anneau",
+      "arabic": "حلقة",
+      "definition": "Ensemble avec une addition de groupe commutatif et une multiplication associative, distributive, qui a une unité.",
+      "definitionAr": "مجموعة مزودة بجمع يجعلها زمرة تبادلية، وبضرب تجميعي وتوزيعي له وحدة."
+    },
+    {
+      "key": "distributive",
+      "term": "Distributive",
+      "arabic": "توزيعي",
+      "definition": "$a(b+c)=ab+ac$ et $(b+c)a=ba+ca$.",
+      "definitionAr": "$a(b+c)=ab+ac$ و $(b+c)a=ba+ca$‏."
+    },
+    {
+      "key": "integre",
+      "term": "Anneau intègre",
+      "arabic": "حلقة كاملة",
+      "definition": "Anneau où un produit nul a toujours un facteur nul.",
+      "definitionAr": "حلقة إذا انعدم فيها جداء انعدم أحد عامليه."
+    },
+    {
+      "key": "diviseurzero",
+      "term": "Diviseurs de zéro",
+      "arabic": "قاسما الصفر",
+      "definition": "Deux éléments non nuls dont le produit est nul.",
+      "definitionAr": "عنصران غير منعدمين جداؤهما منعدم."
+    },
+    {
+      "key": "sousanneau",
+      "term": "Sous-anneau",
+      "arabic": "حلقة جزئية",
+      "definition": "Partie d’un anneau qui contient $1_A$ et qui est un anneau avec les mêmes lois.",
+      "definitionAr": "جزء من حلقة يحتوي على الوحدة ويكون حلقة بالقانونين نفسيهما."
+    },
+    {
+      "key": "corps",
+      "term": "Corps",
+      "arabic": "جسم",
+      "definition": "Anneau non nul où chaque élément non nul a un inverse.",
+      "definitionAr": "حلقة غير منعدمة لكل عنصر غير منعدم فيها مقلوب."
+    },
+    {
+      "key": "souscorps",
+      "term": "Sous-corps",
+      "arabic": "جسم جزئي",
+      "definition": "Partie d’un corps qui est un corps avec les mêmes lois.",
+      "definitionAr": "جزء من جسم يكون جسما بالقانونين نفسيهما."
+    },
+    {
+      "key": "matrice",
+      "term": "Matrice",
+      "arabic": "مصفوفة",
+      "definition": "Tableau de nombres rangés en lignes et en colonnes.",
+      "definitionAr": "جدول أعداد مرتبة في أسطر وأعمدة."
+    },
+    {
+      "key": "inversible",
+      "term": "Matrice inversible",
+      "arabic": "مصفوفة قابلة للقلب",
+      "definition": "Matrice $A$ pour laquelle il existe $A^{-1}$ avec $A\\,A^{-1}=A^{-1}A=I$.",
+      "definitionAr": "مصفوفة $A$ توجد لها مصفوفة $A^{-1}$ بحيث $A\\,A^{-1}=A^{-1}A=I$‏."
+    }
+  ]
 }

@@ -1,0 +1,10 @@
+% les diviseurs de 12 : un choix d'exposants
+%! vue -2.9:3.2 -0.6:4
+% etape {On part de $1{.}$} : | u=1 0.8s
+% etape {À gauche, on multiplie par $2$, au plus deux fois.} : a=2 1.8s
+% etape {À droite, on multiplie par $3$, au plus une fois.} : b=1 1.2s | b=3 1.4s
+% bilan {$12=2^2\times3$ a $(2+1)(1+1)=\bleu{6}$ diviseurs.} : k=1 0.8s
+\foreach \i in {0,1,2} \foreach \j in {0,1} { \pgfmathtruncatemacro{\n}{2^\i*3^\j} \coordinate (P\i\j) at ({1.1*(\j-\i)+.55},{1.12*(\i+\j)}); \node[opacity={ifthenelse(\j<1,ifthenelse(\i<1,\u,max(0,min(1,\a-\i+1))),max(0,min(1,\b-\i)))}] (N\i\j) at (P\i\j) {$\n$}; }
+\foreach \i/\m in {0/1,1/2} { \draw[trace={\a-\i}] (N\i0) -- node[below left=-1pt,opacity={max(0,min(1,\a-\i))}] {\small $\times2$} (N\m0); }
+\foreach \i in {0,1,2} { \draw[blue,trace={\b-\i}] (N\i0) -- node[below right=-1pt,opacity={max(0,min(1,\b-\i))}] {\small $\times3$} (N\i1); }
+\foreach \i/\m in {0/1,1/2} { \draw[gray!60,opacity={max(0,min(1,\b-\m))}] (N\i1) -- (N\m1); }

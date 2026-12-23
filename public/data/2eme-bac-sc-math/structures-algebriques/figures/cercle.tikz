@@ -1,0 +1,14 @@
+% le quotient de deux nombres de module 1 reste sur le cercle
+%! vue -2.9:2.9 -2.25:2.3
+% etape {$z$ et $w$ sont sur le cercle : leur module est $1{.}$} : | a=1, b=1 ~cascade 1.4s
+% etape {Diviser par $w$, c’est tourner dans l’autre sens.} : c=1 1.8s
+% bilan {$\bleu{\dfrac zw}$ est encore sur le cercle.} : d=1 0.7s | p=1 0.6s
+\draw[->,gray!70] (-2.6,0) -- (2.7,0);
+\draw[->,gray!70] (0,-2.15) -- (0,2.2);
+\draw (0,0) circle (1.75);
+\node[darkgray] at (-1.65,1.35) {$U$};
+\draw[->,trace=\a] (0,0) -- (110:1.75); \node[opacity=\a] at (110:2.08) {$z$};
+\draw[->,trace=\b] (0,0) -- (40:1.75); \node[opacity=\b] at (40:2.1) {$w$};
+\draw[blue,->,trace=\c] (110:1.18) arc (110:70:1.18);
+\draw[blue,very thick,->,opacity={min(1,5*\c)}] (0,0) -- ({110-40*\c}:1.75);
+\node[blue,ecris=\d,pulse=\p] at (69:2.12) {$z/w$};

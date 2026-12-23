@@ -32,6 +32,7 @@ export function palette(theme = 'clair', remplace = {}) {
   const lis = brut => {
     const s = brut.trim();
     if (s === 'none') return 'none';
+    const xc = /^\{?rgb\s*,\s*([\d.]+)\s*:\s*red\s*,\s*([\d.]+)\s*;\s*green\s*,\s*([\d.]+)\s*;\s*blue\s*,\s*([\d.]+)\}?$/.exec(s); if (xc) return `rgb(${[2, 3, 4].map(i => Math.round((255 * xc[i]) / xc[1])).join()})`; /* xcolor : rgb,255:red,92;green,92;blue,214 */
     if (s[0] === '#') { const c = enRVB(s); return c && `rgb(${c.join()})`; }
     if (s === '.') return undefined;
     const p = s.split('!'), nom = p[0].trim();

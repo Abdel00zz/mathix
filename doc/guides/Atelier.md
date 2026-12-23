@@ -83,9 +83,16 @@ posent à la française.
 `\DeclareMathOperator{\rg}{rg}` fonctionne aussi. La commande vaut pour la formule où elle est
 écrite.
 
-> **Dans une étiquette de figure**, les symboles et les commandes courtes (`\vv`, `\R`,
-> `\abs`…) marchent. Les commandes qui construisent un bloc (`\systeme`, `\qty`, `\ce`,
-> `\polylongdiv`, `tabular`) sont réservées au texte des fiches. `\num` y écrit un nombre calculé.
+> **Dans une étiquette de figure**, tout ce qui précède marche aussi : `\systeme`, `\qty`, `\ce`,
+> `\polylongdiv`, `\intff`… Le moteur de formules (Rust) est chargé par la figure seulement quand
+> elle en a besoin. Une seule différence : `\num` y écrit un nombre **calculé**, par exemple `\num{\a}`.
+
+```tikz
+%! description {Un système et une réaction chimique dans des étiquettes}
+\node[draw,rounded corners,inner sep=8pt] (s) at (0,0) {$\systeme{x+y=5,2x-y=1}$};
+\node[draw,rounded corners,inner sep=8pt] (c) at (5,0) {$\ce{2H2 + O2 -> 2H2O}$};
+\draw[->,blue] (s) -- (c);
+```
 
 ## 2. Une première figure
 
@@ -267,6 +274,7 @@ un morceau.
 
 | On écrit | On obtient |
 |---|---|
+| `\repere[complexe]{-1:5}{-1:4}` | repère gradué ; sans `complexe`, axes $x$ et $y$ ; options `pas=2`, `sans grille`, `sans valeurs` |
 | `\droitegraduee[nom=$x$]{-4:4} \intervalle[blue]{[-2;3[}` | droite graduée et intervalle |
 | `\arbre{$A$:$0{,}3$ {…},$\bar A$:$0{,}7$}` | arbre de probabilités |
 | `\venn[region=inter]{$A$}{$B$}` | diagramme d'ensembles |
@@ -282,6 +290,37 @@ un morceau.
 \arbre{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}
 ```
 
+### Arithmétique et algèbre
+
+Le moteur calcule les valeurs ; on donne seulement les nombres. Avec `avance=\u`, le schéma se
+construit étape par étape quand `\u` grandit.
+
+| On écrit | On obtient |
+|---|---|
+| `\tableloi[nom=$\times$,modulo=5,classes,marque=1]{1,2,3,4}{\x*\y}` | table d'une loi calculée, les `1` marqués |
+| `\tableloi{$e$,$a$}{$e$,$a$;$a$,$e$}` | table écrite à la main, une ligne par `;` |
+| `\horloge[pas=3]{7}`, `\horloge[fois=2,depart=1]{7}` | restes modulo 7 : on ajoute 3, ou on multiplie par 2 |
+| `\treillis{12}` | diviseurs de 12, reliés de proche en proche |
+| `\crible{50}` | crible d'Ératosthène |
+| `\pavage[largeur=8]{21}{6}` | algorithme d'Euclide avec des carrés |
+| `\produitmatrices[case=1-2]{1,2;3,4}{5,6;7,8}` | ligne fois colonne |
+| `\application[depart=$G$,arrivee=$G'$,nom=$f$]{$a$,$b$,$c$}{$1$,$2$}{1/1,2/1,3/2}` | application entre deux ensembles |
+
+```tikz
+%! description {Table de multiplication modulo 5, les 1 sont marqués}
+\tableloi[nom=$\times$,modulo=5,classes,marque=1]{1,2,3,4}{\x*\y}
+```
+
+```tikz
+%! description {Les diviseurs de 60 rangés}
+\treillis{60}
+```
+
+```tikz
+%! description {Les puissances de 2 modulo 7}
+\horloge[fois=2,depart=1]{7}
+```
+
 ### Diagramme de flèches
 
 ```tikz
@@ -293,7 +332,44 @@ C \arrow[r,"k"'] & D
 ```
 
 L'apostrophe de `"g"'` fait passer l'étiquette de l'autre côté. Styles : `hook`, `two heads`,
-`dashed`, `Rightarrow`, `equal`, `bend left`, `shift left`.
+`dashed`, `maps to`, `Rightarrow`, `equal`, `bend left`, `curve={height=18pt}`, `shift left`,
+`loop above`, `crossing over`. Une flèche va où l'on veut : `\arrow[from=1-1,to=2-3]`, ou `\rar`,
+`\dar`, `\drar`.
+
+Le théorème d'isomorphisme, avec une surjection et une injection :
+
+```tikz
+%! description {Théorème d'isomorphisme}
+\begin{tikzcd}
+G \arrow[r,"\varphi"] \arrow[d,two heads,"\pi"'] & \operatorname{im}\varphi \\
+G/\ker\varphi \arrow[ur,hook,dashed,blue,"\tilde\varphi"'] &
+\end{tikzcd}
+```
+
+Un diagramme dessiné sur [quiver](https://q.uiver.app) se colle tel quel, avec ses flèches entre
+flèches.
+
+### Diagramme en volume (`\xymatrix`)
+
+La syntaxe de `xy-pic` est comprise. `\ar'[d][dd]` passe **derrière** : la flèche se coupe au
+croisement. `^`, `_` et `|` placent l'étiquette ; `^(.3)` la fait glisser.
+
+```tikz
+%! description {Cube commutatif}
+\xymatrix@C=1.6em@R=1.6em{
+& K' \ar[rr] \ar[dl] \ar'[d][dd]^{e'} & & K \ar[dl] \ar[dd]^{e} \\
+L' \ar[rr] \ar[dd]_{F'} & & L \ar[dd]^(.3){F} & \\
+& P' \ar'[r][rr] \ar[dl] & & P \ar[dl] \\
+Q' \ar[rr] & & Q & }
+```
+
+**Dans une fiche**, un diagramme s'écrit comme une formule : un bloc `eq` (ou un paragraphe) qui ne
+contient que `tikzcd`, `\xymatrix` ou `tikzpicture` est dessiné, sans cadre.
+
+```json
+{ "t": "eq", "alt": "Composée de f et g", "aspect": 1.35, "width": "230",
+  "text": "\\begin{tikzcd}G\\arrow[r,\"f\"]&G'\\end{tikzcd}" }
+```
 
 ### Graphe
 

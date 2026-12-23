@@ -305,6 +305,7 @@ pub fn v_revision(doc: &Value, name: &str) -> Value {
                 push_err(&mut errors, &format!("{p}.title"), "titre de section manquant".into());
             }
             optional_str(s, "titleAr", &mut errors);
+            optional_str(s, "reponse", &mut errors);
             let Some(blocks) = s.get("blocks").and_then(Value::as_array) else {
                 push_err(&mut errors, &format!("{p}.blocks"), "tableau de blocs requis".into());
                 continue;

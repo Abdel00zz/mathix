@@ -1,0 +1,13 @@
+% deux chemins, un seul résultat
+%! vue -3.15:3.15 -1.85:1.85
+% etape {Premier chemin : on calcule dans $G$, puis on applique $f{.}$} : | a=1 1s | b=1 1s
+% etape {Deuxième chemin : on applique $f$, puis on calcule dans $G'{.}$} : c=1 1s | d=1 1s
+% bilan {Les deux chemins donnent le même résultat : $f$ est un \bleu{morphisme}.} : k=1 0.8s | p=1 0.6s
+\node (A) at (-2,1.3) {$(x\,,y)$};
+\node[opacity=\a] (B) at (1.95,1.3) {$x\star y$};
+\node[opacity=\c] (C) at (-2,-1.3) {$(f(x)\,,f(y))$};
+\draw[->,trace=\a] (A) -- (B); \node[opacity=\a] at (-.1,1.62) {$\star$};
+\draw[->,trace=\b] (1.95,.95) -- (1.95,-.9); \node[opacity=\b] at (2.3,.05) {$f$};
+\draw[->,blue,trace=\c] (-2,.95) -- (-2,-.9); \node[blue,opacity=\c] at (-2.35,.05) {$f$};
+\node[pulse=\p,opacity=\b] (D) at (1.95,-1.3) {$f(x\star y)$};
+\draw[->,blue,trace=\d] (-.85,-1.3) -- (1,-1.3); \node[blue,opacity=\d] at (.05,-.95) {$\star'$};

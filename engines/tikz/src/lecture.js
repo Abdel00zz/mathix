@@ -2,7 +2,8 @@
    Cette étape ne dépend d'aucune valeur : elle n'a lieu qu'une fois par figure. */
 import { ErreurTikz } from './expression.js';
 import { SCHEMAS } from './schemas.js';
-import { commutatif, graphe } from './diagrammes.js';
+import { graphe } from './diagrammes.js';
+import { commutatif, xymatrix } from './commutatif.js';
 
 const FERME = { '(': ')', '[': ']', '{': '}' };
 /** Indice du délimiteur qui ferme celui placé en i. */
@@ -120,6 +121,8 @@ function bloc(L, fermeture) {
   while (!L.fin) {
     if (L.c === ';') { L.i++; continue; }
     if (L.c === '{') { P.push({ c: 'scope', o: '', corps: sousProgramme(L.groupe()) }); continue; }
+    if (/^\\[[\]]/.test(L.s.slice(L.i, L.i + 2))) { L.i += 2; continue; }
+    if (L.c === '$') { L.i++; continue; }
     L.blancs(); const ou = (L.debut = L.i);
     const debut = L.extrait(), c = L.commande();
     if (!c) throw new ErreurTikz(`Instruction inconnue : « ${debut} »`);
@@ -139,6 +142,8 @@ function bloc(L, fermeture) {
       if (n === 'groupplot') { const G = []; for (const x of bloc(L, n)) if (x.c === 'suivant') G.push({ c: 'repere', o: x.o, corps: [] }); else if (G.length) G.at(-1).corps.push(x); else P.push(x); P.push({ c: 'reperes', o, l: G }); continue; }
       throw new ErreurTikz(`Environnement non pris en charge : ${n}`);
     }
+    if (c === 'xymatrix') { const f = L.s.indexOf('{', L.i), r = L.s.slice(L.i, f); L.i = f; P.push(...sousProgramme(xymatrix(r, L.argument()))); continue; }
+    if (c === 'tikzcdset') { L.argument(); continue; }
     if (c === 'tikz') { const o = L.option(); L.blancs(); P.push({ c: 'scope', o, corps: L.c === '{' ? sousProgramme(L.groupe()) : [instruction(L)] }); continue; }
     if (c === 'scoped') { P.push({ c: 'scope', o: L.option(), corps: [instruction(L)] }); continue; }
     const r = lisInstruction(L, c, debut);
@@ -264,13 +269,30 @@ function pour(L, lisBloc, lisUne) {
 /** Liste d'un \foreach : éléments découpés à l'avance quand c'est possible. */
 export const liste = l => ({ brut: l, l: /^\\[A-Za-z]+$/.test(l.trim()) ? null : coupe(l, ',').map(x => x.trim()) });
 
+/** Cases d'un tableau : « & » et « \\\\ » hors des accolades et des environnements, avec leurs écarts « &[1em] », « \\\\[1em] ». */
+export function cellules(s) {
+  const L = [[]], g = { L, l: {}, c: {} }; let t = '', p = 0, e = 0; const finCase = () => { L.at(-1).push(t.trim()); t = ''; }, ecart = i => { let k = i; while (/\s/.test(s[k] || '')) k++; if (s[k] !== '[') return [i, '']; const f = groupe(s, k), x = s.slice(k + 1, f).trim(); return /^-?[\d.]+\s*[a-z]{2}|^(?:tiny|small|scriptsize|normal|large|huge)$/.test(x) ? [f + 1, x] : [i, '']; };
+  for (let i = 0; i < s.length;) {
+    const c = s[i];
+    if (c === '\\') {
+      if (s[i + 1] === '\\' && !p && !e) { finCase(); const [k, x] = ecart(i + 2); i = k; if (x) g.l[L.length] = x; L.push([]); continue; }
+      const m = /^\\(begin|end)\s*\{/.exec(s.slice(i, i + 12)); if (m) e += m[1] === 'begin' ? 1 : -1;
+      t += s.slice(i, i + 2); i += 2; continue;
+    }
+    if (c === '{') p++; else if (c === '}') p--;
+    if (c === '&' && !p && !e) { finCase(); const [k, x] = ecart(i + 1); i = k; if (x) g.c[L.at(-1).length] = x; continue; }
+    t += c; i++;
+  }
+  finCase(); if (L.length > 1 && !L.at(-1).join('')) L.pop();
+  return g;
+}
 function matrice(s) {
   const L = new Lecteur(s);
   let o = '', nom = '', at = null;
   for (;;) { L.blancs(); if (L.c === '[') o += (o ? ',' : '') + L.groupe(); else if (L.c === '(') nom = L.groupe().trim(); else if (L.mot('at')) { L.blancs(); at = coordonnee(L.groupe()); } else break; }
   const corps = L.argument();
-  const lignes = corps.split(/\\\\(?:\[[^\]]*\])?/).filter(x => x.trim()).map(x => coupe(x, '&').map(y => y.trim()));
-  return { c: 'matrice', o, nom, at, lignes };
+  const g = cellules(/ampersand replacement\s*=\s*\\&/.test(o) ? corps.replace(/\\&/g, '&') : corps);
+  return { c: 'matrice', o, nom, at, lignes: g.L, gl: g.l, gc: g.c };
 }
 function courbe(L, plus) {
   L.blancs(); const trois = L.c === '3'; if (trois) { L.i++; if (L.blancs().c === '+') { L.i++; plus = true; } }

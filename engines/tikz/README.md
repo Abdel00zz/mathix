@@ -110,11 +110,15 @@ Un point `\coordinate (P) at (1,2,3)` sert aussi à définir un plan de coupe.
 
 ## Schémas
 
-`\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
+`\repere[complexe]{-1:5}{-1:4}` (repère gradué ; options `x=`, `y=`, `pas=`, `sans grille`, `sans valeurs`), `\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
 `\arbre{$A$:$0{,}3$ {…},…}` (nœuds `N-1`, `N-1-2` ; `avance=\u` le fait pousser étape par étape),
 `\chaine{$x$/aller/retour,$3x$}`, `\venn[region=inter]{$A$}{$B$}`, `\cercletrigo[valeurs]{60}`,
 `\champ{P,Q}{x0:x1:pas}{y0:y1:pas}` (`pente` pour y′ = f(x ; y)), `\pie{45/Maths,55/Autres}`,
 `\moustache{min,Q1,Me,Q3,max}`, `\modeleaire{$a$,$b$}{$c$,$d$}`.
+
+Arithmétique et algèbre (`src/algebre.js`), toutes animables avec `avance=\u` : `\tableloi[modulo=5,classes,marque=1]{0,1,2,3,4}{\x*\y}`,
+`\horloge[pas=3]{7}` ou `[fois=2,depart=1]`, `\treillis{60}`, `\crible{50}`, `\pavage[largeur=8]{21}{6}`,
+`\produitmatrices[case=1-2]{1,2;3,4}{5,6;7,8}`, `\application[depart=$E$,arrivee=$F$]{…}{…}{1/1,2/1}`.
 
 Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par les tracés TikZ équivalents
 (sauf dans une boucle, où un commentaire le signale).
@@ -145,7 +149,7 @@ Une erreur de code s'affiche avec sa ligne (`erreur.ligne`) et la dernière figu
 - **Styles** : `\tikzset`, styles à paramètre, flèches `arrows.meta`, tirets, motifs, dégradés, opacité, décorations (`brace snake coil zigzag markings`, `text along path`), systèmes de Lindenmayer.
 - **Programmation** : `\foreach` (avec `remember`, `evaluate`, `count`), `\def`, `\newcommand`, `\pgfmathsetmacro`, `\pgfmathparse`, `\ifnum`, `\ifodd`, `\ifthenelse`, `\whiledo`, `\loop`, compteurs, longueurs, tableaux `\a[\i]`, fonctions déclarées.
 - **pgfplots** : `axis`, axes logarithmiques, `polaraxis`, `groupplot` ; `\addplot` par expression, paramétrée, par coordonnées ou par `table` écrite dans le code ; `fill between`, barres (groupées, empilées, horizontales, histogrammes), barres d'erreur, légendes ; `\addplot3` : `surf`, `mesh`, courbes, `contour gnuplot`, `contour filled`, `quiver`.
-- **Diagrammes** : `tikzcd`, `\graph` (`subgraph K_n, C_n, P_n…`).
+- **Diagrammes** (`src/commutatif.js`) : `tikzcd` version 2 (`crossing over`, étiquettes nommées, flèches entre flèches, `from`/`to`, `curve`, `\rar \dar…`, collages de quiver), `\xymatrix` de xy-pic (flèches coupées `\ar'[d][dd]`, `|\hole`, `@{…}`, courbes, boucles), `\graph` (`subgraph K_n, C_n, P_n…`).
 - **tkz-fct**, **tikz-3dplot** : `\tkzInit \tkzGrid \tkzAxeXY \tkzFct \tkzDrawTangentLine \tkzDrawArea`, `\tdplotsetmaincoords`.
 - **tkz-tab** : `\tkzTabInit \tkzTabLine \tkzTabVar \tkzTabIma \tkzTabVal \tkzTabTan \tkzTabSlope`.
 
@@ -162,7 +166,7 @@ Une option inconnue est ignorée et signalée dans `figure.scene.ignores` ; le s
 - L'export LaTeX n'a pas été recompilé avec une installation TeX pour les commandes de géométrie, d'espace, de schémas et de repères en 3D.
 - `\x^2` vaut 9 quand `\x` vaut −3 ; LaTeX donnerait −9. L'export ajoute les parenthèses, mais écrivez de préférence `(\x)^2`.
 - Le hasard et les graduations automatiques peuvent différer de ceux de LaTeX.
-- Les textes passent par KaTeX : une commande LaTeX que KaTeX ne connaît pas ne s'affichera pas.
+- Les textes passent par KaTeX. Dans Mathix, `assets/js/express/maths.js` fait d'abord réécrire par le moteur Rust ce que KaTeX ignore (`\systeme`, `\qty`, `\ce`…) ; hors de Mathix, une commande que KaTeX ne connaît pas ne s'affichera pas.
 
 ## Modifier la bibliothèque
 

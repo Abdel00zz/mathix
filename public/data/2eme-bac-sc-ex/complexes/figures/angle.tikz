@@ -1,21 +1,22 @@
-% angle orienté (AB, CD) : argument de (z_D − z_C)/(z_B − z_A)
-%! vue 0:5.3 0:5
+% angle orienté (AB, CD) : argument de (z_D − z_C)/(z_B − z_A) ; ici (1+2i)/(3+i) a pour argument π/4
+%! vue -0.8:5.2 -0.8:5.7
 % etape {Ces deux vecteurs ne partent pas du même point.} : | e=1, f=1 ~cascade
-% etape {On fait glisser $\overrightarrow{CD}$ jusqu’en $A{.}$} : m=1 1.8s
+% etape {On ramène $\overrightarrow{CD}$ en $A{.}$} : m=1 1.8s
 % etape {L’angle $\bleu{\theta}$ apparaît.} : z=1 | t=1 0.6s
-% bilan {$\theta=\arg\dfrac{z_D-z_C}{z_B-z_A}$} : p=1 1.6s
-\coordinate (A) at (.7,2.4);
-\coordinate (B) at (3.7,3.4);
-\coordinate (C) at (3.7,.6);
-\coordinate (D) at (4.7,2.6);
+% bilan {$\theta=\arg\dfrac{z_D-z_C}{z_B-z_A}=\arg\dfrac{1+2i}{3+i}=\dfrac\pi4$} : p=1 1.6s
+\coordinate (A) at (1,3);
+\coordinate (B) at (4,4);
+\coordinate (C) at (3,1);
+\coordinate (D) at (4,3);
 %! calcule k = 18.43+45*\z
-\ifdim\z pt>0.02pt \fill[blue,opacity=.13] (A) -- ({.7+.95*cos(18.43)},{2.4+.95*sin(18.43)}) arc (18.43:\k:.95) -- cycle;\fi
-\draw[->,blue,very thick,opacity={min(1,6*\m)}] ({3.7-3*\m},{.6+1.8*\m}) -- ({4.7-3*\m},{2.6+1.8*\m});
+\repere[complexe]{-0.8:5.1}{-0.8:5.6}
+\ifdim\z pt>0.02pt \fill[blue,opacity=.13] (A) -- ({1+.95*cos(18.43)},{3+.95*sin(18.43)}) arc (18.43:\k:.95) -- cycle;\fi
+\draw[->,blue,very thick,opacity={min(1,6*\m)}] ({3-2*\m},{1+2*\m}) -- ({4-2*\m},{3+2*\m});
 \draw[->,very thick,trace=\e] (A) -- (B);
 \draw[->,very thick,trace=\f] (C) -- (D);
-\node[blue,ecris=\t,pulse=\p] at ({.7+1.25*cos(41)},{2.4+1.25*sin(41)}) {$\theta$};
+\node[blue,ecris=\t,pulse=\p] at ({1+1.3*cos(41)},{3+1.3*sin(41)}) {$\theta$};
 \fill (A) circle (1.7pt) (C) circle (1.7pt);
-\node[left=3pt] at (A) {$A$};
+\node[below left=1pt] at (A) {$A$};
 \node[right=3pt] at (B) {$B$};
-\node[below=3pt] at (C) {$C$};
-\node[above=3pt] at (D) {$D$};
+\node[below right=1pt] at (C) {$C$};
+\node[right=3pt] at (D) {$D$};

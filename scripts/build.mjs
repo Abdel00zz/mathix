@@ -43,12 +43,16 @@ fs.writeFileSync('assets/min/app.min.css', cssMin.code, 'utf8');
   fs.copyFileSync('engines/tikz/src/style.css', 'vendor/mathix-tikz/mathix-tikz.css');
 }
 
+// Le moteur math des figures est chargé à la demande : son empreinte suit son contenu (/engines/ est « immutable »).
+const __MATHS_V__ = JSON.stringify(crypto.createHash('sha256').update(fs.readFileSync('engines/math_engine.wasm')).digest('hex').slice(0, 10));
+
 // Atelier TikZ du Studio : chargé seulement quand on l'ouvre.
 await esbuild.build({
   entryPoints: ['assets/js/express/atelier-tikz.js'],
   bundle: true,
   format: 'esm',
   minify: true,
+  define: { __MATHS_V__ },
   outfile: 'assets/min/atelier-tikz.min.js',
 });
 const atelierV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/atelier-tikz.min.js')).digest('hex').slice(0, 10);
@@ -59,7 +63,7 @@ await esbuild.build({
   format: 'esm',
   minify: true,
   external: ['https://www.gstatic.com/*', '/assets/min/*'],
-  define: { __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`) },
+  define: { __MATHS_V__, __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`) },
   outfile: 'assets/min/host.min.js',
 });
 
@@ -69,6 +73,7 @@ await esbuild.build({
   bundle: true,
   format: 'esm',
   minify: true,
+  define: { __MATHS_V__ },
   outfile: 'assets/min/express-static.min.js',
 });
 

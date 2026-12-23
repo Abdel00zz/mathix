@@ -1,0 +1,21 @@
+% division euclidienne : le reste se compte toujours vers la droite
+%! vue -0.45:6.95 -3.4:1.3
+% etape {Pour $17$, on avance de $5$ en $5$ sans dépasser : trois sauts.} : | u=3 2.4s
+% etape {Il reste $\bleu{2}$ pour arriver à $17{.}$} : r=1 0.9s | p=1 0.6s
+% etape {Pour $-17$, on recule de $5$ en $5$ jusqu’à dépasser : quatre sauts.} : v=4 2.8s
+% etape {Puis on avance de $\bleu{3}$ : le reste est positif.} : s=1 0.9s | q=1 0.6s
+% bilan {$-17=5\times(-4)+\bleu{3}$} : k=1 0.8s
+\draw[->,gray] (-0.3,0) -- (6.85,0);
+\foreach \n in {0,5,10,15,20} { \draw[gray] ({.32*\n},-.09) -- ({.32*\n},.09); \node[darkgray] at ({.32*\n},-.38) {$\n$}; }
+\foreach \k in {1,2,3} { \draw[->,trace={\u-\k+1}] ({1.6*(\k-1)},.08) to[bend left=48] ({1.6*\k},.08); }
+\draw[blue,line width=2.4pt,trace=\r] (4.8,0) -- (5.44,0);
+\fill[opacity={min(1,1.4*\r)}] (5.44,0) circle (2.6pt);
+\node[opacity=\r] at (5.44,-.4) {$17$};
+\node[blue,ecris=\r,pulse=\p] at (5.12,.36) {$2$};
+\draw[->,gray] (-0.3,-2.3) -- (6.85,-2.3);
+\foreach \n in {-20,-15,-10,-5,0} { \draw[gray] ({6.4+.32*\n},-2.39) -- ({6.4+.32*\n},-2.21); \node[darkgray] at ({6.4+.32*\n},-2.68) {$\n$}; }
+\foreach \k in {1,2,3,4} { \draw[->,trace={\v-\k+1}] ({6.4-1.6*(\k-1)},-2.22) to[bend right=48] ({6.4-1.6*\k},-2.22); }
+\draw[blue,line width=2.4pt,trace=\s] (0,-2.3) -- (.96,-2.3);
+\fill[opacity={min(1,1.4*\s)}] (.96,-2.3) circle (2.6pt);
+\node[opacity=\s] at (.96,-3.08) {$-17$};
+\node[blue,ecris=\s,pulse=\q] at (.48,-1.5) {$3$};

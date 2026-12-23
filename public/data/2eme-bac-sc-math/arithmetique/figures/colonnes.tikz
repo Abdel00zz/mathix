@@ -1,0 +1,12 @@
+% congruence : même colonne, même reste
+%! vue -0.95:6.65 -4.05:0.75
+% etape {On range les entiers par lignes de $5{.}$} : | u=5 2.4s
+% etape {Dans une colonne, on ajoute $5$ à chaque pas : le reste ne change pas.} : c=1 1.2s
+% etape {$\bleu{6}$ et $\bleu{21}$ sont dans la même colonne : leur reste est $1{.}$} : m=1 0.8s | p=1, q=1 ~cascade 0.9s
+% bilan {$21\equiv6\pmod5$} : k=1 0.8s
+\fill[blue!9,rounded corners=6pt,opacity=\c] (1,.45) rectangle (2.2,-3.75);
+\foreach \i in {0,...,4} \foreach \j in {0,...,4} { \pgfmathtruncatemacro{\n}{5*\i+\j} \node[opacity={max(0,min(1,\u-\i))}] at ({.4+1.2*\j},{-.82*\i}) {$\n$}; }
+\draw[blue,thick,opacity=\m] (1.6,-.82) circle (.36);
+\draw[blue,thick,opacity=\m] (1.6,-3.28) circle (.36);
+\node[blue,opacity=\m,pulse=\p] at (1.6,-.82) {$6$};
+\node[blue,opacity=\m,pulse=\q] at (1.6,-3.28) {$21$};

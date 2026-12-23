@@ -1,0 +1,12 @@
+% modulo 6, puis modulo 5
+%! vue -0.7:4.75 -4.8:1.25
+% etape {Modulo $6$, deux classes non nulles peuvent donner $\bleu{\overline0}{.}$} : | s=1 0.8s | z=1 1s
+% etape {Modulo $5$, cela n’arrive jamais.} : z=0 0.3s | s=0, t=1 1s
+% etape {Et chaque ligne contient $\bleu{\overline1}$ : chaque classe a un inverse.} : w=4 1.8s
+% bilan {$\mathbb{Z}/5\mathbb{Z}$ est un corps, $\mathbb{Z}/6\mathbb{Z}$ n’en est pas un.} : k=1 0.8s
+\begin{scope}[opacity=\s] \node[darkgray] at (2.3,.92) {modulo $6$};
+\tableloi[nom=$\times$,modulo=6,classes,cote=.8]{1,2,3,4,5}{\x*\y} \end{scope}
+\begin{scope}[opacity=\t] \node[darkgray] at (2.3,.92) {modulo $5$};
+\tableloi[nom=$\times$,modulo=5,classes,cote=.95]{1,2,3,4}{\x*\y} \end{scope}
+\foreach \i/\j in {2/3,3/2,3/4,4/3} { \draw[blue,thick,rounded corners=4pt,opacity=\z] ({.8*\j-.35},{-.8*\i-.35}) rectangle ({.8*\j+.35},{-.8*\i+.35}); }
+\foreach \i/\j in {1/1,2/3,3/2,4/4} { \draw[blue,thick,rounded corners=4pt,opacity={max(0,min(1,\w-\i+1))}] ({.95*\j-.41},{-.95*\i-.41}) rectangle ({.95*\j+.41},{-.95*\i+.41}); }

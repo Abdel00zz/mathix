@@ -5,6 +5,7 @@
    reprise isolée par profil. Rien n'est mesuré ni écrit pendant le défilement.
    ========================================================================== */
 import { monterFigure } from './tikz-kit.js';
+import { preparerMaths } from './maths.js';
 import {
   plainMathTitle,
   profileStorageKey,
@@ -338,7 +339,7 @@ function monter(root) {
         const isViewed = resolus.get(nom(b)) === 2;
         t += `\\htmlData{xpb=${k},xps=${isViewed ? 'rv' : neuf === b ? 'rn' : 'r'}}{\\rule[-0.4em]{0em}{1.35em}${b.dataset.ans}}`;
       } else {
-        t += `\\htmlData{xpb=${k},xps=${b.dataset.mode === 'choix' ? 'c' : 'q'}}{\\rule[-0.4em]{0em}{1.35em}\\text{?}}`;
+        t += `\\htmlData{xpb=${k},xps=${b.dataset.mode === 'choix' ? 'c' : 'q'}}{\\rule[-0.4em]{0em}{1.35em}\\text{···}}`;
       }
     });
     putTex(f.querySelector('.xp-mk'), t + src.slice(last));
@@ -377,8 +378,6 @@ function monter(root) {
     r.className = 'rep' + (neuf ? ' neuf' : '') + (isViewed ? ' vue' : ' trouve');
     r.dataset.state = isViewed ? 'viewed' : 'found';
     r.setAttribute('aria-label', isViewed ? 'Réponse consultée' : 'Réponse trouvée');
-    // La réponse prend la largeur du trou : la ligne ne bouge pas.
-    r.style.setProperty('--l', b.style.getPropertyValue('--l'));
     ecrire(r, b, b.dataset.ans);
     b.hidden = true;
     b.dataset.state = isViewed ? 'viewed' : 'found';
@@ -571,8 +570,17 @@ function monter(root) {
     surTrou.forEach((fn) => fn());
     b._ancre?.focus({ preventScroll: true });
   });
+  /* ---------- la goutte « ? » d'un titre : sa réponse courte ---------- */
+  root.addEventListener('click', (e) => {
+    const g = e.target.closest('.q-pt[role]');
+    const rep = g?.closest('header')?.querySelector('.q-rep');
+    if (!rep) return;
+    rep.hidden = !rep.hidden;
+    g.setAttribute('aria-expanded', String(!rep.hidden));
+  });
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.matches('.q-pt[role]')) { e.preventDefault(); e.target.click(); return; }
     const zb = zone(e);
     if (!zb) return;
     e.preventDefault();
@@ -890,7 +898,7 @@ function monter(root) {
     note.append(msg);
     stage.append(note);
 
-    box._pret = Promise.all([chargerTikz(D.tikz), codeFigure(box)])
+    box._pret = Promise.all([chargerTikz(D.tikz), codeFigure(box).then((code) => preparerMaths(code, D.tikz).then(() => code))])
       .then(async ([MT, code]) => {
         if (P.destroyed || !box.isConnected) return;
         await momentLibre(); // le dessin attend un moment libre : le défilement reste fluide

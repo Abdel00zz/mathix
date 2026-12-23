@@ -5,215 +5,416 @@
     "title": "Arithmétique dans $\\mathbb{Z}$",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "2BAC Sciences Mathématiques BIOF"
+    "context": "2BAC Sciences Mathématiques BIOF",
+    "titleAr": "الحسابيات في $\\mathbb{Z}$"
   },
   "accueil": {
     "intro": [
-      "L'arithmétique dans $\\mathbb{Z}$ permet d'étudier la divisibilité, résoudre des équations entières et calculer modulo un entier. La \\textbf{difficulté} principale consiste à choisir entre division euclidienne, PGCD, identité de Bézout et congruences. Carl Friedrich Gauss donna à l'arithmétique moderne une organisation rigoureuse et développa la notation des congruences encore utilisée aujourd'hui."
+      "Votre carte bancaire, vos messages et les codes-barres reposent sur une question d’école primaire : quel est le reste de la division ?",
+      "À 24 ans, Gauss a réuni ces calculs dans un livre célèbre. Il y invente le signe $\\equiv$, qui veut dire « même reste ».",
+      "Ce chapitre apprend à trouver un reste, un diviseur commun, ou toutes les solutions entières d’une équation."
     ],
     "portrait": {
       "name": "Carl Friedrich Gauss",
-      "src": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Carl_Friedrich_Gauss.jpg",
-      "alt": "Portrait de Carl Friedrich Gauss",
-      "dates": "1777–1855"
+      "dates": "1777–1855",
+      "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Carl_Friedrich_Gauss.jpg?width=480",
+      "alt": "Portrait de Carl Friedrich Gauss"
     }
   },
   "sections": [
     {
       "id": "a",
-      "title": "Divisibilité et division euclidienne dans $\\mathbb{Z}$",
-      "court": "Divisibilité et division euclidienne dans $Z$",
+      "court": "Diviser dans $\\mathbb{Z}$",
+      "title": "Que veut dire \\mathqst{diviser} dans $\\mathbb{Z}$ ?",
+      "titleAr": "قابلية القسمة والقسمة الأقليدية",
       "blocks": [
         {
           "type": "idee",
+          "rang": 2,
           "title": "",
           "body": [
-            "L'arithmétique commence par la notion de multiple et de diviseur. La division euclidienne complète cette lecture en séparant un entier en quotient et reste."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand dit-on que $a$ divise $b$ ?",
-          "body": [
-            "Soient $a,b\\in\\mathbb{Z}$. On dit que $a$ \\textbf{divise} $b$, et on note $a\\mid b$, s'il existe $k\\in\\mathbb{Z}$ tel que :",
+            "$12=3\\times4$ : on dit que $3$ divise $12$, ou que $12$ est un \\terme{multiple}{multiple} de $3{.}$",
+            "De même, $a$ \\terme{diviseur}{divise} $b$ s’il existe un entier $k$ tel que $b=ka$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle b=ka$"
-            },
-            "On dit aussi que $a$ est un diviseur de $b$ ou que $b$ est un multiple de $a$."
+              "text": "$a\\mid b\\iff b=ka,\\ \\ k\\in\\mathbb{Z}$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Quelles sont les premières propriétés de la divisibilité ?",
+          "rang": 3,
+          "title": "Quelles règles faut-il connaître ?",
           "body": [
-            "Pour tous entiers $a,b,c$ :",
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "$a\\mid0$ et $1\\mid a$ ;",
-                "$a\\mid1$ implique $a\\in\\{-1,1\\}$ ;",
-                "$a\\mid b$ et $b\\mid a$ impliquent $a=\\pm b$ ;",
-                "$a\\mid b$ et $b\\mid c$ impliquent $a\\mid c$ ;",
-                "si $d\\mid a$ et $d\\mid b$, alors $d\\mid ma+nb$ pour tous $m,n\\in\\mathbb{Z}$."
+                {
+                  "label": "De proche en proche",
+                  "text": "$a\\mid b$ et $b\\mid c\\implies a\\mid c$"
+                },
+                {
+                  "label": "Dans les deux sens",
+                  "text": "$a\\mid b$ et $b\\mid a\\implies a=\\pm b$"
+                },
+                {
+                  "label": "Combinaison",
+                  "text": "$d\\mid a$ et $d\\mid b\\implies d\\mid ma+nb$",
+                  "encadre": true
+                }
               ]
-            }
+            },
+            "La dernière est la plus utile : un diviseur commun divise aussi les sommes et les différences.",
+            "\\textbf{Remarque.} $1$ divise tous les entiers, et tous les entiers divisent $0{.}$"
           ]
         },
         {
           "type": "application",
+          "rang": 4,
           "enonce": [
-            "Montrons que deux entiers consécutifs sont \\textbf{premiers entre eux}."
+            "Soit $n$ un entier naturel. \\mot{montrer}{Montrer que} $1$ est le seul \\mot{diviseur}{diviseur} commun positif de $n$ et $n+1{.}$"
           ],
+          "but": "نأخذ قاسما مشتركا موجبا للعددين، ونبين أنه يساوي 1.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Prendre un diviseur commun",
               "body": [
-                "Soit $d$ un diviseur commun de $n$ et $n+1$. Comme un diviseur commun divise toute combinaison linéaire, on a :",
+                "Soit $d$ un diviseur commun positif de $n$ et $n+1{.}$ Il divise aussi leur différence :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle d\\mid\\blank[a1]{(n+1)-n}$"
-                },
-                "Donc $d\\mid\\blank[a2]{1}$. Les seuls diviseurs entiers de $1$ sont $-1$ et $1$. Le seul diviseur commun positif est ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\blank[a3]{1}}$"
+                  "text": "$d\\mid\\blank[a1]{(n+1)-n}$"
                 }
               ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "Donc $d$ divise $\\blank[a2]{1}{.}$ Il n’y a qu’un choix :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$d=\\blank[a3]{1}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour un diviseur commun, on cherche une combinaison qui fait disparaître $n{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "a1": {
+              "choix": [
+                "(n+1)+n",
+                "n(n+1)"
+              ],
+              "indice": "Combinez $n+1$ et $n$ pour faire disparaître $n$.",
+              "erreurs": {
+                "(n+1)+n": "La somme garde $n$ : on ne peut pas conclure.",
+                "n(n+1)": "Le produit ne simplifie rien."
+              }
+            },
+            "a3": {
+              "choix": [
+                "n",
+                "2"
+              ],
+              "indice": "Quel est le seul entier positif qui divise $1$ ?",
+              "erreurs": {
+                "n": "$n$ ne divise pas toujours $n+1$.",
+                "2": "$2$ ne divise pas $1$."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 5,
+          "title": "Et quand la division ne tombe pas juste ?",
+          "body": [
+            "$17=5\\times3+2$ : le quotient est $3$ et le reste est $2{.}$",
+            "C’est la \\terme{euclidienne}{division euclidienne}. Pour tout entier $a$ et tout entier $b\\geq1$, il existe un seul couple d’entiers $(q\\,;r)$ tel que :",
+            {
+              "t": "eq",
+              "text": "$a=bq+r\\quad\\text{et}\\quad0\\leq r\\lt b$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "restes",
+              "recit": true,
+              "aspect": 1.5745,
+              "alt": "Sur une droite, 17 est à trois sauts de 5 plus 2 ; −17 est à quatre sauts de 5 vers la gauche, plus 3 vers la droite",
+              "legend": "Quel est le reste d’un nombre négatif ?"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Que garantit la division euclidienne de $a$ par $b$ ?",
+          "rang": 6,
+          "title": "Que faire si le reste est négatif ?",
           "body": [
-            "Soient $a\\in\\mathbb{Z}$ et $b\\in\\mathbb{N}^{*}$. Il existe un unique couple $(q,r)\\in\\mathbb{Z}^{2}$ tel que :",
+            "On ajoute $b$ au reste, et on enlève $1$ au quotient.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{a=bq+r\\quad\\text{et}\\quad0\\leq r<b}$"
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "-17",
+                  "=",
+                  "5\\times(-3)-2"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "5\\times(-4)+3"
+                ]
+              ]
             },
-            "L'entier $q$ est le quotient et $r$ le reste."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment déterminer correctement le quotient et le reste",
-          "body": [
-            "Écrire d'abord $a=bq+r$ avec un entier $q$ proche de $a/b$. Vérifier ensuite que le reste satisfait $0\\leq r<b$. Si le reste est négatif, diminuer le quotient d'une unité et ajouter $b$ au reste.",
-            "\\textbf{Attention :} une égalité de la forme $a=bq+r$ n'est pas encore une division euclidienne tant que l'encadrement du reste n'est pas vérifié."
+            "\\textbf{Attention.} La première ligne est vraie, mais ce n’est pas la division euclidienne : un reste n’est jamais négatif."
           ]
         },
         {
           "type": "application",
+          "rang": 7,
           "enonce": [
-            "Déterminons le \\mot{quotient}{quotient} et le reste de la division euclidienne de $-5000$ par $17$."
+            "\\mot{determiner}{Déterminer} le \\mot{quotient}{quotient} et le reste de la division euclidienne de $-5000$ par $17{.}$"
           ],
+          "but": "نقسم العدد 5000 أولا، ثم نصحح الباقي حتى يصبح موجبا.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Diviser $5000$",
               "body": [
-                "On part de :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "5000",
+                      "=",
+                      "17\\times\\blank[a4]{294}+2"
+                    ],
+                    [
+                      "",
+                      "-5000",
+                      "=",
+                      "17\\times(-294)-2"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Corriger le reste",
+              "body": [
+                "Le reste $-2$ est négatif. On ajoute $17$ au reste et on enlève $1$ au quotient :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle 5000=17\\times\\blank[a4]{294}+2$"
+                  "text": "$-5000=17\\times(-295)+\\blank[a5]{15}$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier",
+              "body": [
+                "On a bien $0\\leq15\\lt\\blank[a6]{17}$, donc :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$q=\\blank[a7]{-295}$ et $r=15$"
+                  ]
                 },
-                "Donc :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle -5000=17\\times(-294)-2$"
-                },
-                "Le reste $-2$ est négatif. On diminue alors le quotient d'une unité et on ajoute $17$ au reste :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle -5000=17\\times(-295)+\\blank[a5]{15}$"
-                },
-                "Comme $0\\leq15<\\blank[a6]{17}$, on obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{q=\\blank[a7]{-295}\\quad\\text{et}\\quad r=15}$"
+                  "t": "reflexe",
+                  "text": "Le reste est toujours entre $0$ et $b-1{.}$"
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Une erreur très fréquente, que vous ne devez pas commettre : ne pas confondre une identité algébrique avec une division euclidienne. Le reste doit toujours être positif ou nul et strictement inférieur au diviseur."
-          ]
+          ],
+          "trous": {
+            "a4": {
+              "choix": [
+                "295",
+                "284"
+              ],
+              "indice": "$17\\times300=5100$ : c’est un peu trop.",
+              "erreurs": {
+                "295": "$17\\times295=5015$ : trop grand.",
+                "284": "Il resterait $172$, plus grand que $17$."
+              }
+            },
+            "a5": {
+              "choix": [
+                "2",
+                "19"
+              ],
+              "indice": "On ajoute $17$ au reste $-2$.",
+              "erreurs": {
+                "2": "Le reste $-2$ change quand on ajoute $17$.",
+                "19": "On ajoute $17$ à $-2$, pas à $2$."
+              }
+            },
+            "a7": {
+              "choix": [
+                "-294",
+                "-293"
+              ],
+              "indice": "On enlève $1$ à $-294$.",
+              "erreurs": {
+                "-294": "Avec $-294$, le reste est $-2$ : il est négatif.",
+                "-293": "On diminue le quotient, on ne l’augmente pas."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "b",
-      "title": "PGCD, PPCM et algorithme d'Euclide",
-      "court": "PGCD, PPCM et algorithme d'Euclide",
+      "court": "PGCD et PPCM",
+      "title": "Quel est le plus grand \\mathqst{diviseur commun} ?",
+      "titleAr": "القاسم المشترك الأكبر والمضاعف المشترك الأصغر",
       "blocks": [
         {
           "type": "idee",
+          "rang": 10,
           "title": "",
           "body": [
-            "La divisibilité permet de comparer les facteurs de plusieurs entiers. Le PGCD mesure leurs diviseurs communs et l'algorithme d'Euclide le calcule efficacement."
+            "Les diviseurs positifs communs à $21$ et $15$ sont $1$ et $3{.}$ Le plus grand est $3$ : c’est leur \\terme{pgcd}{PGCD}.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "On écrit",
+                  "text": "$\\operatorname{PGCD}(21,15)=3$"
+                },
+                {
+                  "label": "Si $b$ divise $a$",
+                  "text": "$\\operatorname{PGCD}(a,b)=|b|$"
+                },
+                {
+                  "label": "Avec zéro",
+                  "text": "$\\operatorname{PGCD}(a,0)=|a|$"
+                },
+                {
+                  "label": "Avec des signes",
+                  "text": "$\\operatorname{PGCD}(a,b)=\\operatorname{PGCD}(|a|,|b|)$"
+                }
+              ]
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Qu'est-ce que le PGCD de deux entiers ?",
+          "rang": 11,
+          "title": "Comment aller vite avec de grands nombres ?",
           "body": [
-            "Soient $a,b\\in\\mathbb{Z}$, non tous deux nuls. Le \\textbf{plus grand diviseur commun positif} de $a$ et $b$ est appelé leur PGCD et se note $\\operatorname{PGCD}(a,b)$."
+            "On remplace le plus grand nombre par un reste. Si $a=bq+r$, alors :",
+            {
+              "t": "eq",
+              "text": "$\\operatorname{PGCD}(a,b)=\\operatorname{PGCD}(b,r)$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "euclide",
+              "recit": true,
+              "aspect": 1.4,
+              "alt": "Un rectangle 21 sur 15 est rempli par un carré de 15, deux carrés de 6 et deux carrés de 3",
+              "legend": "Quel est le plus grand carré qui remplit ce rectangle ?"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Comment réduire un PGCD par division euclidienne ?",
+          "rang": 12,
+          "title": "Pourquoi le PGCD ne change-t-il pas ?",
           "body": [
-            "On dispose des cas immédiats :",
             {
               "t": "ul",
               "items": [
-                "$\\operatorname{PGCD}(a,0)=|a|$ ;",
-                "$\\operatorname{PGCD}(a,1)=1$ ;",
-                "si $b\\mid a$, alors $\\operatorname{PGCD}(a,b)=|b|$ ;",
-                "$\\operatorname{PGCD}(a,b)=\\operatorname{PGCD}(|a|,|b|)$."
+                "Si $d$ divise $a$ et $b$, il divise $a-bq$, c’est-à-dire $r{.}$",
+                "Si $d$ divise $b$ et $r$, il divise $bq+r$, c’est-à-dire $a{.}$"
               ]
             },
-            "Si $a=bq+r$, alors :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{\\operatorname{PGCD}(a,b)=\\operatorname{PGCD}(b,r)}$"
-            }
+            "Les deux couples ont les mêmes diviseurs communs, donc le même PGCD."
           ]
         },
         {
           "type": "idee",
-          "title": "Pourquoi le PGCD reste-t-il inchangé ?",
+          "rang": 13,
+          "title": "Comment écrire l’algorithme d’Euclide ?",
           "body": [
-            "Supposons $a=bq+r$. Tout diviseur commun de $a$ et $b$ divise la combinaison linéaire $a-bq=r$. Il est donc aussi un diviseur commun de $b$ et $r$. Réciproquement, tout diviseur commun de $b$ et $r$ divise $bq+r=a$. Les couples $(a,b)$ et $(b,r)$ possèdent ainsi exactement les mêmes diviseurs communs positifs. On en déduit :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\operatorname{PGCD}(a,b)=\\operatorname{PGCD}(b,r)}$"
+              "t": "ol",
+              "items": [
+                "On divise le plus grand nombre par l’autre.",
+                "On recommence avec le diviseur et le reste.",
+                "On s’arrête quand le reste est $0{.}$"
+              ]
+            },
+            "Le PGCD est le \\textbf{dernier reste non nul}. Par exemple :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "84",
+                  "=",
+                  "60\\times1+24"
+                ],
+                [
+                  "",
+                  "60",
+                  "=",
+                  "24\\times2+12"
+                ],
+                [
+                  "",
+                  "24",
+                  "=",
+                  "12\\times2+0"
+                ]
+              ]
+            },
+            "Donc $\\operatorname{PGCD}(84,60)=\\blank[b7]{12}{.}$"
+          ],
+          "trous": {
+            "b7": {
+              "choix": [
+                "6",
+                "4"
+              ],
+              "indice": "$84=12\\times7$ et $60=12\\times5$.",
+              "erreurs": {
+                "6": "$6$ divise les deux, mais $12$ aussi.",
+                "4": "Cherchez plus grand."
+              }
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment calculer un PGCD par l'algorithme d'Euclide",
-          "body": [
-            "Diviser le plus grand entier par le plus petit. Remplacer ensuite le couple par le diviseur et le reste. Recommencer jusqu'à obtenir un reste nul. Le dernier reste non nul est le PGCD.",
-            "\\textbf{Avantage :} cette méthode évite de chercher tous les diviseurs."
-          ]
+          }
         },
         {
           "type": "application",
+          "rang": 14,
           "enonce": [
-            "Calculons $\\operatorname{PGCD}(9945,3003)$ par l'algorithme d'Euclide."
+            "\\mot{calculer}{Calculer} $\\operatorname{PGCD}(9945,3003){.}$"
           ],
+          "but": "ننجز القسمات المتتالية، والجواب هو آخر باق غير منعدم.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Diviser jusqu’à $0$",
               "body": [
-                "On effectue les divisions successives :",
                 {
                   "t": "calc",
                   "rows": [
@@ -221,72 +422,137 @@
                       "",
                       "9945",
                       "=",
-                      "3003\\times\\blank[b1]{3}+936,"
+                      "3003\\times\\blank[b1]{3}+936"
                     ],
                     [
                       "",
                       "3003",
                       "=",
-                      "936\\times3+195,"
+                      "936\\times3+195"
                     ],
                     [
                       "",
                       "936",
                       "=",
-                      "195\\times4+156,"
+                      "195\\times4+156"
                     ],
                     [
                       "",
                       "195",
                       "=",
-                      "156\\times1+\\blank[b2]{39},"
+                      "156\\times1+\\blank[b2]{39}"
                     ],
                     [
                       "",
                       "156",
                       "=",
-                      "39\\times4."
+                      "39\\times4+0"
                     ]
                   ]
-                },
-                "Le dernier reste non nul est $39$. Ainsi :",
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Lire le résultat",
+              "body": [
+                "Le dernier reste non nul est le PGCD :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\operatorname{PGCD}(9945,3003)=\\blank[b3]{39}}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$\\operatorname{PGCD}(9945,3003)=\\blank[b3]{39}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On n’a cherché aucun diviseur : quelques divisions suffisent."
                 }
               ]
             }
+          ],
+          "trous": {
+            "b2": {
+              "choix": [
+                "156",
+                "49"
+              ],
+              "indice": "$195-156$.",
+              "erreurs": {
+                "156": "C’est le reste d’avant.",
+                "49": "Refaites la soustraction $195-156$."
+              }
+            },
+            "b3": {
+              "choix": [
+                "0",
+                "156"
+              ],
+              "indice": "C’est le dernier reste non nul.",
+              "erreurs": {
+                "0": "Le dernier reste est $0$ : on prend celui d’avant.",
+                "156": "$156$ n’est pas le dernier reste non nul."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 15,
+          "title": "Et le plus petit multiple commun ?",
+          "body": [
+            "Le \\terme{ppcm}{PPCM} de $a$ et $b$ est leur plus petit multiple commun strictement positif. Par exemple, $\\operatorname{PPCM}(4,6)=12{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Qu'appelle-t-on le PPCM de deux entiers non nuls ?",
+          "rang": 16,
+          "title": "Quel est le lien entre les deux ?",
           "body": [
-            "Soient $a,b\\in\\mathbb{Z}^{*}$. Le \\textbf{plus petit multiple strictement positif} commun à $a$ et $b$ est appelé leur PPCM et se note $\\operatorname{PPCM}(a,b)$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quel lien unit le PGCD et le PPCM ?",
-          "body": [
-            "Pour tous $a,b\\in\\mathbb{Z}^{*}$ :",
+            "Pour $a$ et $b$ non nuls :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{\\operatorname{PGCD}(a,b)\\operatorname{PPCM}(a,b)=|ab|}$"
+              "text": "$\\operatorname{PGCD}(a,b)\\times\\operatorname{PPCM}(a,b)=|ab|$",
+              "encadre": true
             },
-            "En particulier, si $a$ et $b$ sont premiers entre eux, alors $\\operatorname{PPCM}(a,b)=|ab|$."
+            "On calcule donc d’abord le PGCD, puis on divise. Avec $4$ et $6$ : $\\dfrac{24}{2}=12{.}$"
           ]
         },
         {
           "type": "application",
+          "rang": 17,
           "enonce": [
-            "Calculons $\\operatorname{PPCM}(84,126)$."
+            "\\mot{calculer}{Calculer} $\\operatorname{PPCM}(84,126){.}$"
           ],
+          "but": "نحسب القاسم المشترك الأكبر، ثم نقسم الجداء عليه.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Trouver le PGCD",
               "body": [
-                "On a $126=84+42$ et $84=2\\times42$, donc $\\operatorname{PGCD}(84,126)=\\blank[b4]{42}$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "126",
+                      "=",
+                      "84\\times1+42"
+                    ],
+                    [
+                      "",
+                      "84",
+                      "=",
+                      "42\\times2+0"
+                    ]
+                  ]
+                },
+                "Donc $\\operatorname{PGCD}(84,126)=\\blank[b4]{42}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Diviser le produit",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -294,68 +560,145 @@
                       "",
                       "\\operatorname{PPCM}(84,126)",
                       "=",
-                      "\\dfrac{|84\\times126|}{\\blank[b5]{42}}"
+                      "\\dfrac{84\\times126}{\\blank[b5]{42}}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\boxed{\\blank[b6]{252}}."
+                      "2\\times126"
                     ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\operatorname{PPCM}(84,126)=\\blank[b6]{252}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "b4": {
+              "choix": [
+                "12",
+                "21"
+              ],
+              "indice": "$126=84+42$ et $84=2\\times42$.",
+              "erreurs": {
+                "12": "$12$ ne divise pas $126$.",
+                "21": "$21$ divise les deux, mais $42$ aussi."
+              }
+            },
+            "b6": {
+              "choix": [
+                "10584",
+                "126"
+              ],
+              "indice": "$84\\times126\\div42=2\\times126$.",
+              "erreurs": {
+                "10584": "C’est le produit : il faut le diviser par $42$.",
+                "126": "$84$ ne divise pas $126$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "c",
-      "title": "Identité de Bézout et théorème de Gauss",
-      "court": "Identité de Bézout et théorème de Gauss",
+      "court": "Bézout et Gauss",
+      "title": "Peut-on atteindre le PGCD avec \\mathqst{$a$ et $b$} ?",
+      "titleAr": "مبرهنتا بوزو وغوص",
       "blocks": [
         {
           "type": "idee",
+          "rang": 19,
           "title": "",
           "body": [
-            "L'algorithme d'Euclide fournit le PGCD, mais il peut aussi être remonté. Cette remontée produit une combinaison linéaire utile pour les inverses et les équations entières."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "bezout",
+              "recit": true,
+              "aspect": 2.2813,
+              "alt": "Deux sauts de +3 puis un saut de −5 mènent de 0 à 1",
+              "legend": "Peut-on arriver à $1$ avec des sauts de $3$ et de $5$ ?"
+            },
+            "C’est toujours possible. Si $d=\\operatorname{PGCD}(a,b)$, il existe deux entiers $u$ et $v$ tels que :",
+            {
+              "t": "eq",
+              "text": "$au+bv=d$",
+              "encadre": true
+            },
+            "C’est l’\\terme{bezout}{identité de Bézout}."
           ]
         },
         {
           "type": "idee",
-          "title": "Que fournit l'identité de Bézout ?",
+          "rang": 20,
+          "title": "Comment trouver $u$ et $v$ ?",
           "body": [
-            "Soient $a,b\\in\\mathbb{Z}$, non tous deux nuls, et $d=\\operatorname{PGCD}(a,b)$. Il existe $u,v\\in\\mathbb{Z}$ tels que :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{au+bv=d}$"
+              "t": "ol",
+              "items": [
+                "On écrit l’algorithme d’Euclide.",
+                "On isole le dernier reste non nul.",
+                "On remplace chaque reste par sa valeur, en remontant."
+              ]
             },
-            "Les entiers $u$ et $v$ sont appelés coefficients de Bézout."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment obtenir des coefficients de Bézout",
-          "body": [
-            "Appliquer l'algorithme d'Euclide à $a$ et $b$. Partir de l'égalité contenant le dernier reste non nul. Remplacer ensuite les restes successivement, de bas en haut. Regrouper enfin les coefficients de $a$ et de $b$."
+            "\\textbf{Remarque.} Il y a plusieurs couples $(u\\,;v)$ possibles. Un seul suffit."
           ]
         },
         {
           "type": "application",
+          "rang": 21,
           "enonce": [
-            "Déterminons des coefficients de Bézout pour $600$ et $124$."
+            "\\mot{determiner}{Déterminer} deux \\mot{entiers}{entiers} $u$ et $v$ tels que $600u+124v=\\operatorname{PGCD}(600,124){.}$"
           ],
+          "but": "نكتب خوارزمية أقليدس، ثم نصعد من آخر باق.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Descendre",
               "body": [
-                "L'algorithme d'Euclide donne :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 600=124\\times4+104,\\quad124=104+20,\\quad104=20\\times5+\\blank[c1]{4}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "600",
+                      "=",
+                      "124\\times4+104"
+                    ],
+                    [
+                      "",
+                      "124",
+                      "=",
+                      "104\\times1+20"
+                    ],
+                    [
+                      "",
+                      "104",
+                      "=",
+                      "20\\times5+\\blank[c1]{4}"
+                    ],
+                    [
+                      "",
+                      "20",
+                      "=",
+                      "4\\times5+0"
+                    ]
+                  ]
                 },
-                "On remonte :",
+                "Le PGCD est $4{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Remonter",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -381,477 +724,897 @@
                       "",
                       "",
                       "=",
-                      "6(600-4\\times124)-5\\times124"
+                      "6\\times(600-124\\times4)-5\\times124"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "6\\times600-29\\times124."
+                      "6\\times600-29\\times124"
                     ]
                   ]
-                },
-                "Ainsi :",
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{(u,v)=(6,\\blank[c4]{-29})}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$u=6$ et $v=\\blank[c4]{-29}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On garde $600$ et $124$ sans les multiplier : on compte seulement combien il y en a."
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "c1": {
+              "choix": [
+                "0",
+                "14"
+              ],
+              "indice": "$104-20\\times5$.",
+              "erreurs": {
+                "0": "$104$ n’est pas un multiple de $20$.",
+                "14": "$20\\times5=100$."
+              }
+            },
+            "c3": {
+              "choix": [
+                "5",
+                "4"
+              ],
+              "indice": "Il y a déjà un $104$, et on en ajoute $5$.",
+              "erreurs": {
+                "5": "N’oubliez pas le premier $104$.",
+                "4": "$1+5$."
+              }
+            },
+            "c4": {
+              "choix": [
+                "29",
+                "-24"
+              ],
+              "indice": "$6\\times(-4)-5$.",
+              "erreurs": {
+                "29": "Regardez le signe devant $124$.",
+                "-24": "Il reste encore $-5$ à ajouter."
+              }
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Quand deux entiers sont-ils premiers entre eux ?",
+          "rang": 22,
+          "title": "Quand deux nombres sont-ils premiers entre eux ?",
           "body": [
-            "Pour $a,b\\in\\mathbb{Z}$ non tous deux nuls :",
+            "Quand leur PGCD vaut $1$, comme $8$ et $15{.}$ On dit qu’ils sont \\terme{entreeux}{premiers entre eux}. Le théorème de Bézout donne un test :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{\\operatorname{PGCD}(a,b)=1\\quad\\Longleftrightarrow\\quad\\exists(u,v)\\in\\mathbb{Z}^{2},\\ au+bv=1}$"
+              "text": "$\\operatorname{PGCD}(a,b)=1\\iff\\exists\\,(u,v)\\in\\mathbb{Z}^2,\\ au+bv=1$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Démonstration de la caractérisation de Bézout",
+          "rang": 23,
+          "title": "Pourquoi ce test marche-t-il ?",
           "body": [
             {
-              "t": "ol",
+              "t": "ul",
               "items": [
-                "\\textbf{Sens direct.} Supposons $\\operatorname{PGCD}(a,b)=1$. L'identité de Bézout assure alors l'existence de $u,v\\in\\mathbb{Z}$ tels que : $\\displaystyle au+bv=1$",
-                "\\textbf{Réciproque.} Supposons qu'il existe $u,v\\in\\mathbb{Z}$ tels que $au+bv=1$. Tout diviseur commun positif de $a$ et $b$ divise alors $au+bv$, donc il divise $1$. Ce diviseur commun est nécessairement égal à $1$."
+                "Si le PGCD vaut $1$, l’identité de Bézout donne $au+bv=1{.}$",
+                "Si $au+bv=1$, un diviseur commun de $a$ et $b$ divise aussi $1{.}$ Le PGCD vaut donc $1{.}$"
               ]
-            },
-            "Ainsi :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\operatorname{PGCD}(a,b)=1\\iff\\exists(u,v)\\in\\mathbb{Z}^{2},\\ au+bv=1}$"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Quand le théorème de Gauss permet-il de simplifier ?",
+          "rang": 24,
+          "title": "Quand peut-on enlever un facteur ?",
           "body": [
-            "Soient $a,b,c\\in\\mathbb{Z}$. Si $a\\mid bc$ et $\\operatorname{PGCD}(a,b)=1$, alors :",
+            "$3$ divise $5\\times12$, et $3$ est premier avec $5{.}$ Alors $3$ divise $12{.}$ C’est le \\terme{gauss}{théorème de Gauss} :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{a\\mid c}$"
-            },
-            "En particulier, si un nombre premier $p$ divise un produit, alors il divise au moins l'un de ses facteurs."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Démonstration du théorème de Gauss",
-          "body": [
-            "Supposons $a\\mid bc$ et $\\operatorname{PGCD}(a,b)=1$. D'après Bézout, il existe $u,v\\in\\mathbb{Z}$ tels que :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle au+bv=1$"
-            },
-            "En multipliant par $c$, on obtient :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle acu+bcv=c$"
-            },
-            "Le nombre $a$ divise $acu$. Il divise aussi $bcv$, puisque $a\\mid bc$. Il divise donc leur somme $c$. Ainsi :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{a\\mid c}$"
+              "text": "$a\\mid bc\\ \\text{ et }\\ \\operatorname{PGCD}(a,b)=1\\implies a\\mid c$",
+              "encadre": true
             }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Attention",
+          "type": "idee",
+          "rang": 25,
+          "title": "Pourquoi est-ce vrai ?",
           "body": [
-            "Deux choses à ne surtout pas confondre : les conditions $a\\mid c$ et $b\\mid c$ ne suffisent pas pour conclure que $ab\\mid c$. Il faut aussi vérifier que $a$ et $b$ sont premiers entre eux."
+            "Bézout donne $au+bv=1{.}$ On multiplie par $c$ :",
+            {
+              "t": "eq",
+              "text": "$acu+bcv=c$"
+            },
+            "$a$ divise $acu{.}$ Il divise aussi $bcv$, puisque $a\\mid bc{.}$ Il divise donc la somme $c{.}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 26,
+          "title": "Deux diviseurs : peut-on les multiplier ?",
+          "body": [
+            "Oui, s’ils sont premiers entre eux :",
+            {
+              "t": "eq",
+              "text": "$a\\mid c,\\ \\ b\\mid c\\ \\text{ et }\\ \\operatorname{PGCD}(a,b)=1\\implies ab\\mid c$",
+              "encadre": true
+            },
+            "\\textbf{Attention.} $4$ et $6$ divisent $12$, mais $24$ ne divise pas $12$ : $4$ et $6$ ne sont pas premiers entre eux."
           ]
         }
       ]
     },
     {
       "id": "d",
-      "title": "Équations diophantiennes $ax+by=c$",
-      "court": "Équations diophantiennes $ax+by=c$",
+      "court": "Équations $ax+by=c$",
+      "title": "Comment trouver les \\mathqst{solutions entières} de $ax+by=c$ ?",
+      "titleAr": "المعادلات الديوفنتية من نوع $ax+by=c$",
       "blocks": [
         {
           "type": "idee",
+          "rang": 28,
           "title": "",
           "body": [
-            "Bézout transforme le PGCD en combinaison linéaire. Cette idée permet maintenant de décider l'existence des solutions entières et de les décrire toutes."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand l'équation $ax+by=c$ admet-elle des solutions entières ?",
-          "body": [
-            "Soient $a,b,c\\in\\mathbb{Z}$ et $d=\\operatorname{PGCD}(a,b)$. L'équation $ax+by=c$ admet des solutions entières si et seulement si $d\\mid c$. Si $(x_0,y_0)$ est une solution particulière, toutes les solutions sont :",
+            "On cherche $x$ et $y$ \\textbf{entiers} : c’est une \\terme{diophantienne}{équation diophantienne}. Sur le dessin, ce sont les points de la droite placés sur le quadrillage.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "droite",
+              "recit": true,
+              "aspect": 1.4063,
+              "alt": "Sur la droite 2x + 3y = 7, les points entiers sont espacés de 3 vers la droite et 2 vers le bas",
+              "legend": "Quelles sont les solutions entières de $2x+3y=7$ ?"
+            },
+            "Il y a des solutions exactement quand le PGCD de $a$ et $b$ divise $c$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{x=x_0+\\dfrac{b}{d}k,\\qquad y=y_0-\\dfrac{a}{d}k,\\qquad k\\in\\mathbb{Z}}$"
-            }
+              "text": "$\\operatorname{PGCD}(a,b)\\mid c$",
+              "encadre": true
+            },
+            "\\textbf{Exemple.} $6x+4y=5$ n’a pas de solution entière : $6x+4y$ est pair, et $5$ est impair."
           ]
         },
         {
           "type": "idee",
-          "title": "Pourquoi le PGCD décide-t-il de l'existence ?",
+          "rang": 30,
+          "title": "Comment les trouver toutes ?",
           "body": [
-            "Posons $d=\\operatorname{PGCD}(a,b)$.",
+            "On note $d=\\operatorname{PGCD}(a,b){.}$",
             {
               "t": "ol",
               "items": [
-                "\\textbf{Sens direct.} Supposons que $(x,y)$ soit une solution de $ax+by=c$. Comme $d\\mid a$ et $d\\mid b$, on a $d\\mid ax+by$. Donc $d\\mid c$.",
-                "\\textbf{Réciproque.} Supposons que $d\\mid c$ et écrivons $c=dt$. Bézout fournit $u,v\\in\\mathbb{Z}$ tels que $au+bv=d$. En multipliant par $t$, on obtient : $\\displaystyle a(ut)+b(vt)=c$ Le couple $(ut,vt)$ est donc une solution particulière."
+                "On vérifie que $d$ divise $c{.}$",
+                "On écrit $au+bv=d$ avec l’algorithme d’Euclide.",
+                "On multiplie par $\\dfrac cd$ : on obtient une solution $(x_0\\,;y_0){.}$",
+                "On écrit toutes les solutions, avec $k\\in\\mathbb{Z}$ :"
               ]
             },
-            "Soit maintenant $(x_0,y_0)$ une solution particulière et $(x,y)$ une autre solution. En soustrayant les deux égalités :",
             {
               "t": "eq",
-              "text": "$\\displaystyle a(x-x_0)+b(y-y_0)=0$"
-            },
-            "Après division par $d$, les entiers $a/d$ et $b/d$ sont premiers entre eux. Le théorème de Gauss montre alors que $a/d$ divise $y-y_0$. Il existe donc $k\\in\\mathbb{Z}$ tel que :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle y-y_0=-\\dfrac{a}{d}k$"
-            },
-            "En remplaçant dans l'égalité précédente, on obtient :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle x-x_0=\\dfrac{b}{d}k$"
-            },
-            "Ainsi, toutes les solutions sont :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{x=x_0+\\dfrac{b}{d}k,\\\\qquad y=y_0-\\dfrac{a}{d}k,\\qquad k\\in\\mathbb{Z}}$"
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment résoudre une équation diophantienne",
-          "body": [
-            "Calculer d'abord $d=\\operatorname{PGCD}(a,b)$ et vérifier que $d\\mid c$. Trouver ensuite une identité de Bézout pour $a$ et $b$. La multiplier par $c/d$ afin d'obtenir une solution particulière. Écrire enfin la famille complète des solutions avec un paramètre entier."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Résolvons dans $\\mathbb{Z}^{2}$ l'\\mot{equation}{équation} $161x+368y=115$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "On a $\\operatorname{PGCD}(161,368)=\\blank[d1]{23}$ et $115=5\\times23$. Des solutions existent. La remontée fournit :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 23=\\blank[d2]{7}\\times161-3\\times368$"
-                },
-                "Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 115=\\blank[d3]{35}\\times161-15\\times368$"
-                },
-                "Une solution particulière est $(35,-15)$. Toutes les solutions sont :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{x=35+\\blank[d4]{16}k,\\qquad y=-15-7k,\\qquad k\\in\\mathbb{Z}}$"
-                }
-              ]
+              "text": "$x=x_0+\\dfrac bd\\,k\\quad\\text{et}\\quad y=y_0-\\dfrac ad\\,k$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 29,
+          "title": "Pourquoi n’y en a-t-il pas d’autres ?",
           "body": [
-            "\\textbf{Lecture essentielle :} le PGCD décide d'abord de l'existence. Une identité de Bézout fournit ensuite une solution particulière, puis le paramètre entier décrit toute la famille."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "e",
-      "title": "Congruences et calculs modulo $n$",
-      "court": "Congruences et calculs modulo $n$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Une congruence conserve le reste utile et élimine le quotient. Elle simplifie ainsi les divisibilités, les grandes puissances et certaines équations."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand deux entiers sont-ils congrus modulo $n$ ?",
-          "body": [
-            "Soit $n\\in\\mathbb{N}^{*}$. Deux entiers $a$ et $b$ sont \\textbf{congrus modulo $n$} lorsque $n\\mid(a-b)$. On écrit :",
+            "Soit $(x\\,;y)$ une autre solution. On soustrait les deux égalités, puis on divise par $d$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle a\\equiv b\\pmod n$"
+              "text": "$\\dfrac ad(x-x_0)=-\\dfrac bd(y-y_0)$"
             },
-            "Cela équivaut à dire que $a$ et $b$ ont le même reste dans leur division euclidienne par $n$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Pourquoi la congruence est-elle une relation d'équivalence ?",
-          "body": [
-            "Pour tous $a,b,c\\in\\mathbb{Z}$ :",
             {
               "t": "ul",
               "items": [
-                "$a\\equiv a\\pmod n$ ;",
-                "$a\\equiv b\\pmod n$ implique $b\\equiv a\\pmod n$ ;",
-                "$a\\equiv b\\pmod n$ et $b\\equiv c\\pmod n$ impliquent $a\\equiv c\\pmod n$."
+                "$\\dfrac ad$ et $\\dfrac bd$ sont premiers entre eux.",
+                "D’après Gauss, $\\dfrac bd$ divise $x-x_0{.}$ Donc $x-x_0=\\dfrac bd\\,k{.}$",
+                "On remplace, et on trouve $y-y_0=-\\dfrac ad\\,k{.}$"
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 31,
           "enonce": [
-            "Comparons $21$ et $6$ modulo $5$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{Z}^2$ l’\\mot{equation}{équation} $161x+368y=115{.}$"
           ],
+          "but": "نتحقق من وجود الحلول، ثم نبحث عن حل خاص، ثم نكتب كل الحلول.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Chercher le PGCD",
               "body": [
-                "On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 21=5\\times4+\\blank[e1]{1}\\quad\\text{et}\\quad6=5\\times1+1$"
-                },
-                "Les deux entiers ont le même reste, égal à $\\blank[e2]{1}$. Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{21\\equiv\\blank[e3]{6}\\pmod5}$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment les congruences se combinent-elles avec les opérations ?",
-          "body": [
-            "Si $a\\equiv b\\pmod n$ et $a'\\equiv b'\\pmod n$, alors :",
-            {
-              "t": "ul",
-              "items": [
-                "$a+a'\\equiv b+b'\\pmod n$ ;",
-                "$a-a'\\equiv b-b'\\pmod n$ ;",
-                "$aa'\\equiv bb'\\pmod n$ ;",
-                "$a^{p}\\equiv b^{p}\\pmod n$ pour tout $p\\in\\mathbb{N}$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Pourquoi les opérations respectent-elles les congruences ?",
-          "body": [
-            "Supposons $a\\equiv b\\pmod n$ et $a'\\equiv b'\\pmod n$. Alors $n\\mid(a-b)$ et $n\\mid(a'-b')$.",
-            "Pour l'addition :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle (a+a')-(b+b')=(a-b)+(a'-b')$"
-            },
-            "Cette différence est divisible par $n$, donc $a+a'\\equiv b+b'\\pmod n$.",
-            "Pour la soustraction :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle (a-a')-(b-b')=(a-b)-(a'-b')$"
-            },
-            "On obtient ainsi $a-a'\\equiv b-b'\\pmod n$.",
-            "Pour le produit :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle aa'-bb'=a(a'-b')+b'(a-b)$"
-            },
-            "Chaque terme du second membre est divisible par $n$. Donc $aa'\\equiv bb'\\pmod n$.",
-            "La propriété sur les puissances s'en déduit par récurrence à partir de la compatibilité du produit."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment calculer le reste d'une grande puissance",
-          "body": [
-            "Réduire la base modulo $n$. Chercher ensuite une petite puissance congrue à $1$, à $-1$ ou à un reste simple. Décomposer l'exposant selon le cycle obtenu. Réduire enfin le produit modulo $n$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons les restes de $2^{456}$ modulo $5$ et de $2^{437}$ modulo $7$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Modulo $5$, $2^{\\blank[e4]{4}}\\equiv1$ et $456=4\\times114$, donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2^{456}\\equiv\\boxed{\\blank[e5]{1}}\\pmod5$"
-                },
-                "Modulo $7$, $2^{\\blank[e6]{3}}\\equiv1$ et $437=3\\times145+2$, donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2^{437}\\equiv(2^{3})^{145}2^{2}\\equiv\\boxed{\\blank[e7]{4}}\\pmod7$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons les \\mot{entiers}{entiers naturels} $n$ tels que $n+1$ divise $3n^{2}+15n+1$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Modulo $n+1$, on a $n\\equiv\\blank[e8]{-1}$. Donc :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "3n^{2}+15n+1",
+                      "368",
+                      "=",
+                      "161\\times2+46"
+                    ],
+                    [
                       "",
-                      "\\equiv3(-1)^{2}+15(-1)+1"
+                      "161",
+                      "=",
+                      "46\\times3+23"
+                    ],
+                    [
+                      "",
+                      "46",
+                      "=",
+                      "23\\times2+0"
+                    ]
+                  ]
+                },
+                "Le PGCD est $\\blank[d1]{23}{.}$ Comme $115=5\\times23$, il y a des solutions."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver une solution",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "23",
+                      "=",
+                      "161-46\\times3"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "161-(368-161\\times2)\\times3"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[d2]{7}\\times161-3\\times368"
+                    ]
+                  ]
+                },
+                "On multiplie par $5$ :",
+                {
+                  "t": "eq",
+                  "text": "$115=\\blank[d3]{35}\\times161-15\\times368$"
+                },
+                "Le couple $(35\\,;-15)$ convient."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire toutes les solutions",
+              "body": [
+                "On a $\\dfrac{368}{23}=16$ et $\\dfrac{161}{23}=7{.}$ Pour $k\\in\\mathbb{Z}$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=35+\\blank[d4]{16}\\,k$ et $y=-15-7k$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Le nombre devant $y$ sert pour $x$, et celui devant $x$ sert pour $y{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "d1": {
+              "choix": [
+                "7",
+                "46"
+              ],
+              "indice": "$161=7\\times23$ et $368=16\\times23$.",
+              "erreurs": {
+                "7": "$7$ ne divise pas $368$.",
+                "46": "$46$ ne divise pas $161$."
+              }
+            },
+            "d3": {
+              "choix": [
+                "7",
+                "12"
+              ],
+              "indice": "On multiplie $7$ par $5$.",
+              "erreurs": {
+                "7": "Il faut multiplier toute l’égalité par $5$.",
+                "12": "On multiplie, on n’ajoute pas."
+              }
+            },
+            "d4": {
+              "choix": [
+                "368",
+                "7"
+              ],
+              "indice": "$368\\div23$.",
+              "erreurs": {
+                "368": "On divise d’abord par le PGCD.",
+                "7": "$7=161\\div23$ va avec $y$."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Congruences",
+      "title": "Que faire de deux entiers de \\mathqst{même reste} ?",
+      "titleAr": "الموافقة بترديد $n$",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 34,
+          "title": "",
+          "body": [
+            "Il est $22$ h. Dans $5$ heures, il sera $3$ h, pas $27$ h : on a enlevé $24{.}$ On écrit $27\\equiv3\\pmod{24}{.}$",
+            "Deux entiers sont \\terme{congru}{congrus modulo} $n$ quand ils ont le même reste dans la division par $n$ :",
+            {
+              "t": "eq",
+              "text": "$a\\equiv b\\pmod n\\iff n\\mid a-b$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "colonnes",
+              "recit": true,
+              "aspect": 1.5833,
+              "alt": "Les entiers de 0 à 24 rangés par lignes de 5 ; la colonne de 1 contient 6 et 21",
+              "legend": "Où sont les nombres de même reste ?"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 36,
+          "enonce": [
+            "\\mot{comparer}{Comparer} les restes de $21$ et de $6$ dans la division par $5{.}$ Que peut-on écrire ?"
+          ],
+          "but": "نقارن باقيي قسمة العددين على 5.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Diviser",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "21",
+                      "=",
+                      "5\\times4+\\blank[e1]{1}"
+                    ],
+                    [
+                      "",
+                      "6",
+                      "=",
+                      "5\\times1+1"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "Les deux restes valent $\\blank[e2]{1}$, donc :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$21\\equiv\\blank[e3]{6}\\pmod5$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Autre vérification : $21-6=15$, et $5$ divise $15{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "e2": {
+              "choix": [
+                "4",
+                "6"
+              ],
+              "indice": "$21=5\\times4+\\ldots$",
+              "erreurs": {
+                "4": "$4$ est le quotient.",
+                "6": "Un reste est plus petit que $5$."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 37,
+          "title": "Peut-on calculer avec les restes ?",
+          "body": [
+            "Oui. Si $a\\equiv b$ et $a'\\equiv b'$ modulo $n$, alors :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Somme",
+                  "text": "$a+a'\\equiv b+b'$"
+                },
+                {
+                  "label": "Différence",
+                  "text": "$a-a'\\equiv b-b'$"
+                },
+                {
+                  "label": "Produit",
+                  "text": "$aa'\\equiv bb'$"
+                },
+                {
+                  "label": "Puissance",
+                  "text": "$a^p\\equiv b^p$ pour $p\\in\\mathbb{N}$",
+                  "encadre": true
+                }
+              ]
+            },
+            "\\textbf{Attention.} On ne divise pas comme on veut : $6\\equiv2\\pmod4$, mais $3$ et $1$ n’ont pas le même reste."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 35,
+          "title": "Peut-on l’utiliser comme une égalité ?",
+          "body": [
+            "Oui, modulo $n$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$a\\equiv a{.}$",
+                "Si $a\\equiv b$, alors $b\\equiv a{.}$",
+                "Si $a\\equiv b$ et $b\\equiv c$, alors $a\\equiv c{.}$"
+              ]
+            },
+            "On dit que c’est une relation d’équivalence."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 38,
+          "title": "Pourquoi le produit garde-t-il le reste ?",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$aa'-bb'=a(a'-b')+b'(a-b)$"
+            },
+            "$n$ divise $a'-b'$ et $a-b{.}$ Il divise donc le membre de droite. Pour les puissances, on recommence $p$ fois."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 39,
+          "title": "Comment trouver le reste d’une grande puissance ?",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "cycle",
+              "recit": true,
+              "aspect": 1.2653,
+              "alt": "Sur un cercle de sept points, multiplier par 2 mène de 1 à 2, puis à 4, puis de nouveau à 1",
+              "legend": "Que donnent les puissances de $2$ modulo $7$ ?"
+            },
+            {
+              "t": "ol",
+              "items": [
+                "On calcule les premières puissances, jusqu’à trouver $1{.}$",
+                "On divise l’exposant par la longueur du cycle.",
+                "Seul le reste de l’exposant compte."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 40,
+          "enonce": [
+            "\\mot{determiner}{Déterminer} le reste de :",
+            {
+              "t": "ol",
+              "items": [
+                "$2^{456}$ dans la division par $5$ ;",
+                "$2^{437}$ dans la division par $7{.}$"
+              ]
+            }
+          ],
+          "but": "نبحث عن أصغر قوة توافق 1، ثم نقسم الأس على طول الدورة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Trouver le cycle",
+              "body": [
+                "Modulo $5$ : $2^{\\blank[e4]{4}}=16\\equiv1{.}$"
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Diviser l’exposant",
+              "body": [
+                "$456=4\\times114$, donc :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2^{456}",
+                      "=",
+                      "(2^4)^{114}"
                     ],
                     [
                       "",
                       "",
                       "\\equiv",
-                      "\\blank[e9]{-11}\\pmod{n+1}."
+                      "1^{114}"
                     ]
                   ]
                 },
-                "La divisibilité équivaut à $n+1\\mid\\blank[e10]{11}$. Comme $n+1>0$, on a $n+1\\in\\{1,11\\}$. Ainsi :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{n\\in\\{\\blank[e11]{0},10\\}}$"
+                  "t": "resultat",
+                  "parts": [
+                    "Reste : $\\blank[e5]{1}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Refaire avec $7$",
+              "body": [
+                "Modulo $7$ : $2^{\\blank[e6]{3}}=8\\equiv1$, et $437=3\\times145+2{.}$",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2^{437}",
+                      "=",
+                      "(2^3)^{145}\\times2^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\equiv",
+                      "2^2"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Reste : $\\blank[e7]{4}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "On cherche $1$ : $1$ élevé à n’importe quelle puissance reste $1{.}$"
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "e4": {
+              "choix": [
+                "2",
+                "5"
+              ],
+              "indice": "$2^4=16$.",
+              "erreurs": {
+                "2": "$2^2=4$, et $4$ n’est pas congru à $1$.",
+                "5": "$2^5=32$, de reste $2$."
+              }
+            },
+            "e5": {
+              "choix": [
+                "2",
+                "4"
+              ],
+              "indice": "$1^{114}$.",
+              "erreurs": {
+                "2": "L’exposant est un multiple de $4$ : le reste est $1$.",
+                "4": "$1$ multiplié par lui-même donne $1$."
+              }
+            },
+            "e6": {
+              "choix": [
+                "7",
+                "2"
+              ],
+              "indice": "$2^3=8$.",
+              "erreurs": {
+                "7": "$2^7=128$, de reste $2$.",
+                "2": "$2^2=4$."
+              }
+            },
+            "e7": {
+              "choix": [
+                "1",
+                "2"
+              ],
+              "indice": "Il reste $2^2$.",
+              "erreurs": {
+                "1": "N’oubliez pas $2^2$.",
+                "2": "Le reste de l’exposant est $2$ : on calcule $2^2$."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 41,
+          "enonce": [
+            "\\mot{determiner}{Déterminer} les \\mot{entiers}{entiers naturels} $n$ tels que $n+1$ divise $3n^2+15n+1{.}$"
+          ],
+          "but": "نشتغل بترديد $n+1$‏ حتى يختفي المجهول من العبارة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Réduire modulo $n+1$",
+              "body": [
+                "Comme $n+1\\equiv0$, on a $n\\equiv\\blank[e8]{-1}{.}$ On remplace :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "3n^2+15n+1",
+                      "\\equiv",
+                      "3\\times(-1)^2+15\\times(-1)+1"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\equiv",
+                      "\\blank[e9]{-11}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Chercher les diviseurs",
+              "body": [
+                "$n+1$ doit diviser $\\blank[e10]{11}{.}$ Comme $n+1$ est positif, il vaut $1$ ou $11{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$n\\in\\{\\blank[e11]{0}\\,;10\\}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Pour diviser par $n+1$, on remplace $n$ par $-1{.}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "e8": {
+              "choix": [
+                "1",
+                "0"
+              ],
+              "indice": "$n+1\\equiv0$.",
+              "erreurs": {
+                "1": "Si $n\\equiv1$, alors $n+1\\equiv2$.",
+                "0": "C’est $n+1$ qui est congru à $0$."
+              }
+            },
+            "e9": {
+              "choix": [
+                "11",
+                "-17"
+              ],
+              "indice": "$3-15+1$.",
+              "erreurs": {
+                "11": "$3-15$ est négatif.",
+                "-17": "$3\\times(-1)^2$ vaut $+3$."
+              }
+            },
+            "e11": {
+              "choix": [
+                "1",
+                "11"
+              ],
+              "indice": "$n+1=1$.",
+              "erreurs": {
+                "1": "$n+1=1$ donne $n=0$.",
+                "11": "C’est $n+1$ qui vaut $11$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "f",
-      "title": "Simplification, classes modulo $n$ et inversibilité",
-      "court": "Simplification, classes modulo $n$ et…",
+      "court": "Classes et inverses",
+      "title": "Peut-on \\mathqst{simplifier} une congruence ?",
+      "titleAr": "أصناف التكافؤ في $\\mathbb{Z}/n\\mathbb{Z}$ والعناصر القابلة للقلب",
       "blocks": [
         {
           "type": "idee",
+          "rang": 43,
           "title": "",
           "body": [
-            "Les congruences peuvent être regroupées en classes ayant le même reste. La simplification et l'inversibilité demandent toutefois une condition de primalité relative."
+            "Parfois. Si $c$ et $n$ sont premiers entre eux, on simplifie par $c{.}$ Sinon, on divise aussi $n$ par $d=\\operatorname{PGCD}(c,n)$ :",
+            {
+              "t": "eq",
+              "text": "$ac\\equiv bc\\pmod n\\iff a\\equiv b\\pmod{\\tfrac nd}$",
+              "encadre": true
+            },
+            "\\textbf{Exemple.} $6\\equiv2\\pmod4{.}$ On divise par $2$, et le module aussi : $3\\equiv1\\pmod2{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Quand peut-on simplifier une congruence par $c$ ?",
+          "rang": 44,
+          "title": "Pourquoi changer le module ?",
           "body": [
-            "Soient $a,b,c\\in\\mathbb{Z}$, $n\\in\\mathbb{N}^{*}$ et $d=\\operatorname{PGCD}(c,n)$. Si $ac\\equiv bc\\pmod n$, alors :",
+            "On écrit $c=dc_1$ et $n=dn_1$, avec $c_1$ et $n_1$ premiers entre eux.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{a\\equiv b\\pmod{n/d}}$"
-            },
-            "En particulier, si $\\operatorname{PGCD}(c,n)=1$, on peut simplifier par $c$ modulo $n$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Démonstration de la simplification générale",
-          "body": [
-            "Supposons $ac\\equiv bc\\pmod n$ et posons $d=\\operatorname{PGCD}(c,n)$. Écrivons $c=dc_1$ et $n=dn_1$, avec $\\operatorname{PGCD}(c_1,n_1)=1$. La congruence donnée signifie que :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle n\\mid c(a-b)$"
-            },
-            "Ainsi :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle dn_1\\mid dc_1(a-b)$"
-            },
-            "Donc $n_1\\mid c_1(a-b)$. Comme $c_1$ et $n_1$ sont premiers entre eux, le théorème de Gauss donne $n_1\\mid(a-b)$. Or $n_1=n/d$. Ainsi :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{a\\equiv b\\pmod{n/d}}$"
+              "t": "ul",
+              "items": [
+                "$n$ divise $c(a-b)$, donc $n_1$ divise $c_1(a-b){.}$",
+                "D’après Gauss, $n_1$ divise $a-b{.}$ Or $n_1=\\dfrac nd{.}$"
+              ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 45,
           "enonce": [
-            "Résolvons la congruence $3x\\equiv5\\pmod4$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{Z}$ la congruence $3x\\equiv5\\pmod4{.}$"
           ],
+          "but": "نبحث عن عدد نضرب فيه 3 لنحصل على 1 بترديد 4.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Réduire",
               "body": [
-                "On réduit le second membre :",
+                "$5\\equiv\\blank[f1]{1}\\pmod4$, donc $3x\\equiv1\\pmod4{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Faire disparaître le $3$",
+              "body": [
+                "$3\\times\\blank[f2]{3}=9\\equiv1\\pmod4{.}$ On multiplie les deux membres par $3$ : $x\\equiv3\\pmod4{.}$",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 5\\equiv\\blank[f1]{1}\\pmod4$"
+                  "t": "resultat",
+                  "parts": [
+                    "$x=3+\\blank[f3]{4}\\,k,\\ k\\in\\mathbb{Z}$"
+                  ]
                 },
-                "Or $3\\times\\blank[f2]{3}=9\\equiv1\\pmod4$. En multipliant les deux membres par $3$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle x\\equiv3\\pmod4$"
+                  "t": "reflexe",
+                  "text": "On ne divise pas par $3$ : on multiplie par son inverse."
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "f1": {
+              "choix": [
+                "5",
+                "0"
+              ],
+              "indice": "$5=4+1$.",
+              "erreurs": {
+                "5": "On peut encore réduire.",
+                "0": "$5$ n’est pas un multiple de $4$."
+              }
+            },
+            "f2": {
+              "choix": [
+                "2",
+                "1"
+              ],
+              "indice": "Cherchez un produit congru à $1$ modulo $4$.",
+              "erreurs": {
+                "2": "$3\\times2=6\\equiv2$.",
+                "1": "$3\\times1=3$."
+              }
+            },
+            "f3": {
+              "choix": [
+                "3",
+                "1"
+              ],
+              "indice": "Le module est $4$.",
+              "erreurs": {
+                "3": "$3$ est le reste, pas le pas.",
+                "1": "$4$ et $5$ ne sont pas des solutions."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 46,
+          "title": "Qu’est-ce que la classe de $a$ ?",
+          "body": [
+            "On réunit tous les entiers qui ont le même reste que $a{.}$ C’est la \\terme{classe}{classe} de $a$ modulo $n$ :",
+            {
+              "t": "eq",
+              "text": "$\\overline a=\\{a+kn\\mid k\\in\\mathbb{Z}\\}$",
+              "encadre": true
+            },
+            "Il y a $n$ classes, une par reste : $\\overline0,\\overline1,\\ldots,\\overline{n-1}{.}$ Leur ensemble se note $\\mathbb{Z}/n\\mathbb{Z}{.}$",
+            "\\textbf{Exemple.} Modulo $3$ : $\\overline0$, $\\overline1$ et $\\overline2{.}$ Et $\\overline7=\\overline1$, car $7=3\\times2+1{.}$"
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 47,
+          "title": "Comment calculer avec des classes ?",
+          "body": [
+            "On calcule avec les nombres, puis on réduit :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Somme",
+                  "text": "$\\overline x+\\overline y=\\overline{x+y}$"
                 },
-                "Les solutions sont :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{x=3+\\blank[f3]{4}k,\\qquad k\\in\\mathbb{Z}}$"
+                  "label": "Produit",
+                  "text": "$\\overline x\\times\\overline y=\\overline{xy}$"
                 }
               ]
             }
           ]
         },
         {
-          "type": "idee",
-          "title": "Qu'est-ce que la classe de $a$ modulo $n$ ?",
-          "body": [
-            "Soient $n\\in\\mathbb{N}^{*}$ et $a\\in\\mathbb{Z}$. La \\textbf{classe de $a$ modulo $n$} est :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\overline a=\\{x\\in\\mathbb{Z}\\mid x\\equiv a\\pmod n\\}=\\{a+kn\\mid k\\in\\mathbb{Z}\\}$"
-            },
-            "Chaque entier appartient à une unique classe canonique parmi $\\overline0,\\overline1,\\ldots,\\overline{n-1}$.",
-            "Dans $\\mathbb{Z}/3\\mathbb{Z}$ : $\\overline0=\\{3k\\}$, $\\overline1=\\{3k+1\\}$ et $\\overline2=\\{3k+2\\}$, avec $k\\in\\mathbb{Z}$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment définir les opérations dans $\\mathbb{Z}/n\\mathbb{Z}$ ?",
-          "body": [
-            "Pour $x,y\\in\\mathbb{Z}$, on pose :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\overline x+\\overline y=\\overline{x+y}\\quad\\text{et}\\quad\\overline x\\,\\overline y=\\overline{xy}$"
-            },
-            "Ces définitions ne dépendent pas des représentants choisis."
-          ]
-        },
-        {
           "type": "application",
+          "rang": 48,
           "enonce": [
-            "Calculons $\\overline4+\\overline5$ et $\\overline4\\,\\overline5$ dans $\\mathbb{Z}/6\\mathbb{Z}$."
+            "Dans $\\mathbb{Z}/6\\mathbb{Z}$, \\mot{calculer}{calculer} $\\overline4+\\overline5$ et $\\overline4\\times\\overline5{.}$"
           ],
+          "but": "ننجز العملية على الأعداد، ثم نأخذ الباقي على 6.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Ajouter",
               "body": [
-                "On réduit chaque résultat modulo $6$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -859,386 +1622,770 @@
                       "",
                       "\\overline4+\\overline5",
                       "=",
-                      "\\overline9=\\overline{\\blank[f4]{3}},"
+                      "\\overline9"
                     ],
                     [
                       "",
-                      "\\overline4\\,\\overline5",
+                      "",
                       "=",
-                      "\\overline{20}=\\overline{\\blank[f5]{2}}."
+                      "\\overline{\\blank[f4]{3}}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Multiplier",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overline4\\times\\overline5",
+                      "=",
+                      "\\overline{20}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\overline{\\blank[f5]{2}}"
                     ]
                   ]
                 },
-                "Ainsi :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\overline4+\\overline5=\\overline{\\blank[f6]{3}}\\quad\\text{et}\\quad\\overline4\\,\\overline5=\\overline2}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$\\overline4+\\overline5=\\overline{\\blank[f6]{3}}$ et $\\overline4\\times\\overline5=\\overline2$"
+                  ]
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "f5": {
+              "choix": [
+                "0",
+                "4"
+              ],
+              "indice": "$20-18$.",
+              "erreurs": {
+                "0": "$20$ n’est pas un multiple de $6$.",
+                "4": "$20=6\\times3+2$."
+              }
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Quand une classe possède-t-elle un inverse modulo $n$ ?",
+          "rang": 49,
+          "title": "Quelles classes ont un inverse ?",
           "body": [
-            "Soient $a\\in\\mathbb{Z}$ et $n\\in\\mathbb{N}^{*}$. Les assertions suivantes sont équivalentes :",
+            "$\\overline b$ est l’\\terme{inverse}{inverse} de $\\overline a$ quand $\\overline a\\times\\overline b=\\overline1{.}$",
             {
-              "t": "ul",
-              "items": [
-                "$\\operatorname{PGCD}(a,n)=1$ ;",
-                "il existe $m\\in\\mathbb{Z}$ tel que $am\\equiv1\\pmod n$ ;",
-                "la classe $\\overline a$ est inversible dans $\\mathbb{Z}/n\\mathbb{Z}$."
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "inverses",
+              "recit": true,
+              "aspect": 1.0196,
+              "alt": "Table de multiplication modulo 6 : la classe 1 apparaît seulement sur les lignes de 1 et de 5",
+              "legend": "Où trouve-t-on $\\overline1$ dans la table ?"
             },
-            "Si $p$ est premier, toute classe non nulle de $\\mathbb{Z}/p\\mathbb{Z}$ est inversible."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Pourquoi l'inversibilité équivaut-elle à la primalité relative ?",
-          "body": [
-            {
-              "t": "ol",
-              "items": [
-                "\\textbf{Sens direct.} Supposons $\\operatorname{PGCD}(a,n)=1$. Bézout donne $u,v\\in\\mathbb{Z}$ tels que : $\\displaystyle au+nv=1$ En réduisant modulo $n$, on obtient $au\\equiv1\\pmod n$. La classe $\\overline u$ est donc un inverse de $\\overline a$.",
-                "\\textbf{Réciproque.} Supposons que $\\overline a$ soit inversible. Il existe alors $m\\in\\mathbb{Z}$ tel que $am\\equiv1\\pmod n$. On peut donc écrire $am-kn=1$ pour un certain $k\\in\\mathbb{Z}$. Tout diviseur commun de $a$ et $n$ divise le membre de gauche, donc il divise $1$. Ainsi $\\operatorname{PGCD}(a,n)=1$."
-              ]
-            },
-            "On obtient finalement :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overline a\\text{ est inversible dans }\\mathbb{Z}/n\\mathbb{Z}\\iff\\operatorname{PGCD}(a,n)=1}$"
-            }
+              "text": "$\\overline a\\text{ inversible}\\iff\\operatorname{PGCD}(a,n)=1$",
+              "encadre": true
+            },
+            "Si $n$ est un nombre premier, toutes les classes sauf $\\overline0$ ont un inverse."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 50,
+          "title": "Comment calculer cet inverse ?",
+          "body": [
+            "Bézout donne $au+nv=1{.}$ Modulo $n$, il reste $au\\equiv1$ :",
+            {
+              "t": "eq",
+              "text": "$\\overline a^{\\,-1}=\\overline u$",
+              "encadre": true
+            },
+            "Dans l’autre sens, si $au\\equiv1\\pmod n$, alors $au-kn=1$ : $a$ et $n$ sont premiers entre eux."
           ]
         },
         {
           "type": "application",
+          "rang": 51,
           "enonce": [
-            "Utilisons l'inversibilité dans deux situations.",
             {
               "t": "ol",
               "items": [
-                "Déterminons l'inverse de $\\overline5$ dans $\\mathbb{Z}/7\\mathbb{Z}$.",
-                "Résolvons $\\overline7\\,\\overline x=\\overline5$ dans $\\mathbb{Z}/11\\mathbb{Z}$."
+                "\\mot{determiner}{Déterminer} l’inverse de $\\overline5$ dans $\\mathbb{Z}/7\\mathbb{Z}{.}$",
+                "\\mot{resoudre}{Résoudre} $\\overline7\\,\\overline x=\\overline5$ dans $\\mathbb{Z}/11\\mathbb{Z}{.}$"
               ]
             }
           ],
+          "but": "نكتب متساوية بوزو، ثم نستعمل المقلوب لحل المعادلة.",
           "etapes": [
             {
               "q": 1,
+              "titre": "Écrire Bézout",
               "body": [
-                "L'identité $3\\times5-2\\times7=\\blank[f7]{1}$ donne $3\\times5\\equiv1\\pmod7$. Ainsi :",
+                "$3\\times5-2\\times7=\\blank[f7]{1}$, donc $3\\times5\\equiv1\\pmod7{.}$",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\overline5^{-1}=\\overline{\\blank[f8]{3}}}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$\\overline5^{\\,-1}=\\overline{\\blank[f8]{3}}$"
+                  ]
                 }
               ]
             },
             {
               "q": 2,
+              "titre": "Chercher l’inverse de $\\overline7$",
               "body": [
-                "Comme $8\\times7=56\\equiv1\\pmod{11}$, l'inverse de $\\overline7$ est $\\overline{\\blank[f9]{8}}$. Donc :",
+                "$8\\times7=56=55+1$, donc l’inverse de $\\overline7$ est $\\overline{\\blank[f9]{8}}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Multiplier",
+              "body": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overline x=\\overline8\\,\\overline5=\\overline{40}=\\boxed{\\overline{\\blank[f10]{7}}}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overline x",
+                      "=",
+                      "\\overline8\\times\\overline5"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\overline{40}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\overline x=\\overline{\\blank[f10]{7}}$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Multiplier par l’inverse remplace la division."
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "f7": {
+              "choix": [
+                "0",
+                "29"
+              ],
+              "indice": "$15-14$.",
+              "erreurs": {
+                "0": "$15-14$ n’est pas nul.",
+                "29": "C’est une soustraction."
+              }
+            },
+            "f8": {
+              "choix": [
+                "5",
+                "2"
+              ],
+              "indice": "$3\\times5\\equiv1$.",
+              "erreurs": {
+                "5": "$5\\times5=25\\equiv4$.",
+                "2": "$2\\times5=10\\equiv3$."
+              }
+            },
+            "f10": {
+              "choix": [
+                "40",
+                "4"
+              ],
+              "indice": "$40-33$.",
+              "erreurs": {
+                "40": "On réduit modulo $11$.",
+                "4": "$40=33+7$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "g",
-      "title": "Nombres premiers et petit théorème de Fermat",
-      "court": "Nombres premiers et petit théorème de Fermat",
+      "court": "Nombres premiers",
+      "title": "À quoi servent les \\mathqst{nombres premiers} ?",
+      "titleAr": "الأعداد الأولية ومبرهنة فيرما الصغرى",
       "blocks": [
         {
           "type": "idee",
+          "rang": 53,
           "title": "",
           "body": [
-            "Les nombres premiers sont les briques de la multiplication entière. Ils contrôlent les factorisations et créent des cycles simples dans les calculs modulo un nombre premier."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Quand un entier est-il un nombre premier ?",
-          "body": [
-            "Un entier naturel $p\\geq2$ est \\textbf{premier} lorsqu'il possède exactement deux diviseurs positifs : $1$ et $p$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Jusqu'où faut-il tester les diviseurs de $n$",
-          "body": [
-            "Si $n>1$ n'est pas premier, alors il possède un diviseur premier $p$ tel que $p\\leq\\sqrt n$. Pour tester la primalité de $n$, il suffit donc d'essayer les nombres premiers inférieurs ou égaux à $\\sqrt n$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons si $391$ est premier."
-          ],
-          "etapes": [
+            "Un \\terme{premier}{nombre premier} a exactement deux diviseurs positifs : $1$ et lui-même. Le nombre $1$ n’est pas premier.",
             {
-              "q": 0,
-              "body": [
-                "Comme $\\sqrt{391}\\approx\\blank[g1]{19{,}8}$, il suffit de tester les nombres premiers jusqu'à $\\blank[g2]{19}$. On trouve :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 391=\\blank[g3]{17}\\times23$"
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{391\\ \\text{n'est pas premier}}$"
-                }
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "crible",
+              "recit": true,
+              "aspect": 1.925,
+              "alt": "Dans la grille de 1 à 50, on barre les multiples de 2, 3, 5 et 7 ; il reste les nombres premiers",
+              "legend": "Comment les trouver sans rien diviser ?"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Que sait-on sur le nombre de nombres premiers ?",
+          "rang": 54,
+          "title": "Jusqu’où faut-il essayer ?",
           "body": [
-            "Il existe une infinité de nombres premiers."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Que permet le petit théorème de Fermat ?",
-          "body": [
-            "Si $p$ est premier, alors pour tout $a\\in\\mathbb{Z}$ :",
+            "Si $n\\geq2$ n’est pas premier, il a un diviseur premier $p$ tel que :",
             {
               "t": "eq",
-              "text": "$\\displaystyle a^{p}\\equiv a\\pmod p$"
+              "text": "$p\\leq\\sqrt n$",
+              "encadre": true
             },
-            "Si, de plus, $p\\nmid a$, alors :",
+            "On essaie donc seulement les nombres premiers jusqu’à $\\sqrt n{.}$ Pour $97$, on s’arrête à $\\blank[g8]{7}$ : aucun ne divise $97$, il est premier."
+          ],
+          "trous": {
+            "g8": {
+              "choix": [
+                "11",
+                "5"
+              ],
+              "indice": "Les nombres premiers jusqu’à $\\sqrt{97}\\approx9{,}8$.",
+              "erreurs": {
+                "11": "$11^2=121$ dépasse $97$.",
+                "5": "$7$ est encore plus petit que $9{,}8$."
+              }
+            }
+          }
+        },
+        {
+          "type": "application",
+          "rang": 55,
+          "enonce": [
+            "Le nombre $391$ est-il \\mot{premier}{premier} ?"
+          ],
+          "but": "نجرب الأعداد الأولية التي لا تتجاوز الجذر المربع للعدد.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Savoir où s’arrêter",
+              "body": [
+                "$\\sqrt{391}\\approx\\blank[g1]{19{,}8}{.}$ On essaie les nombres premiers jusqu’à $\\blank[g2]{19}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Essayer",
+              "body": [
+                "$2$, $3$, $5$, $7$, $11$ et $13$ ne divisent pas $391{.}$ Mais :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$391=\\blank[g3]{17}\\times23$"
+                  ]
+                },
+                "Donc $391$ n’est pas premier."
+              ]
+            }
+          ],
+          "trous": {
+            "g2": {
+              "choix": [
+                "17",
+                "23"
+              ],
+              "indice": "Le plus grand nombre premier avant $19{,}8$.",
+              "erreurs": {
+                "17": "$19$ est premier, et plus petit que $19{,}8$.",
+                "23": "$23$ dépasse $19{,}8$."
+              }
+            },
+            "g3": {
+              "choix": [
+                "13",
+                "19"
+              ],
+              "indice": "Essayez $13$, puis $17$.",
+              "erreurs": {
+                "13": "$13\\times30=390$.",
+                "19": "$19\\times20=380$."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "rang": 101,
+          "title": "Et si un nombre premier divise un produit ?",
+          "body": [
+            "Il divise au moins un des facteurs. C’est le théorème de Gauss, avec $p$ premier :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{a^{p-1}\\equiv1\\pmod p}$"
-            }
+              "text": "$p\\mid ab\\implies p\\mid a\\ \\text{ ou }\\ p\\mid b$",
+              "encadre": true
+            },
+            "\\textbf{Attention.} $6$ divise $4\\times9$, mais ni $4$ ni $9$ : $6$ n’est pas premier."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 56,
+          "title": "Y a-t-il un plus grand nombre premier ?",
+          "body": [
+            "Non, il y en a une infinité. Supposons que la liste $p_1,\\ldots,p_r$ soit complète, et regardons :",
+            {
+              "t": "eq",
+              "text": "$N=p_1\\times p_2\\times\\cdots\\times p_r+1$"
+            },
+            "$N$ a un diviseur premier. Mais aucun nombre de la liste ne divise $N$ : le reste est toujours $1{.}$ La liste n’était donc pas complète."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 57,
+          "title": "Que dit le petit théorème de Fermat ?",
+          "body": [
+            "Si $p$ est premier :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Pour tout entier $a$",
+                  "text": "$a^p\\equiv a\\pmod p$"
+                },
+                {
+                  "label": "Si $p$ ne divise pas $a$",
+                  "text": "$a^{p-1}\\equiv1\\pmod p$",
+                  "encadre": true
+                }
+              ]
+            },
+            "\\textbf{Exemple.} $7$ est premier, donc $2^6\\equiv1\\pmod7{.}$ En effet, $64=7\\times9+1{.}$",
+            "\\textbf{Attention.} Il faut vérifier les deux conditions : $p$ premier, et $p$ ne divise pas $a{.}$"
           ]
         },
         {
           "type": "application",
+          "rang": 58,
           "enonce": [
-            "Montrons que, pour tout $n\\in\\mathbb{N}$, le nombre $3^{6n}-\\blank[g4]{1}$ est divisible par $7$."
+            "\\mot{montrer}{Montrer que}, pour tout $n\\in\\mathbb{N}$, $7$ divise $3^{6n}-\\blank[g4]{1}{.}$"
           ],
+          "but": "نستعمل مبرهنة فيرما مع العدد الأولي 7.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Vérifier les conditions",
               "body": [
-                "Comme $7$ est premier et $7\\nmid\\blank[g5]{3}$, le petit théorème de Fermat donne :",
+                "$7$ est premier et ne divise pas $\\blank[g5]{3}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer Fermat",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle 3^{\\blank[g6]{6}}\\equiv1\\pmod7$"
+                  "text": "$3^{\\blank[g6]{6}}\\equiv1\\pmod7$"
                 },
-                "Donc :",
+                "On élève à la puissance $n$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 3^{6n}=(3^{6})^{\\blank[g7]{n}}\\equiv1^{n}\\equiv1\\pmod7$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "3^{6n}",
+                      "=",
+                      "(3^6)^{\\blank[g7]{n}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\equiv",
+                      "1"
+                    ]
+                  ]
                 },
-                "Ainsi :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{7\\mid(3^{6n}-1)}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$7\\mid3^{6n}-1$"
+                  ]
+                },
+                {
+                  "t": "reflexe",
+                  "text": "Un module premier et une puissance : on pense à Fermat."
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Attention, c’est une erreur très fréquente que vous devez absolument éviter : la relation $a^{p-1}\\equiv1\\pmod p$ exige que $p$ soit premier et que $p$ ne divise pas $a$."
-          ]
+          ],
+          "trous": {
+            "g6": {
+              "choix": [
+                "7",
+                "3"
+              ],
+              "indice": "$p-1$ avec $p=7$.",
+              "erreurs": {
+                "7": "$3^7\\equiv3$.",
+                "3": "$3^3=27\\equiv6$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "h",
-      "title": "Factorisation première, diviseurs, PGCD et PPCM",
-      "court": "Factorisation première, diviseurs, PGCD et PPCM",
+      "court": "Décomposer",
+      "title": "Comment \\mathqst{décomposer} un entier ?",
+      "titleAr": "التفكيك إلى جداء عوامل أولية",
       "blocks": [
         {
           "type": "idee",
+          "rang": 61,
           "title": "",
           "body": [
-            "La primalité permet de décomposer chaque entier en facteurs élémentaires. Les exposants obtenus décrivent alors les diviseurs, le PGCD et le PPCM."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Comment s'écrit la décomposition première d'un entier ?",
-          "body": [
-            "Tout entier naturel $n\\geq2$ s'écrit de manière unique, à l'ordre des facteurs près, sous la forme :",
+            "$84=2^2\\times3\\times7{.}$ Tout entier $n\\geq2$ s’écrit ainsi, avec des nombres premiers différents, et d’une seule façon :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\large\\boxed{n=p_1^{\\alpha_1}p_2^{\\alpha_2}\\cdots p_r^{\\alpha_r}}$"
+              "text": "$n=p_1^{\\alpha_1}\\times p_2^{\\alpha_2}\\times\\cdots\\times p_r^{\\alpha_r}$",
+              "encadre": true
             },
-            "Les nombres $p_i$ sont premiers distincts et les exposants $\\alpha_i$ sont strictement positifs."
+            "C’est sa \\terme{decomposition}{décomposition en facteurs premiers}."
           ]
         },
         {
           "type": "idee",
-          "title": "Comment lire les diviseurs, le PGCD et le PPCM ?",
+          "rang": 62,
+          "title": "Comment lire le PGCD et le PPCM ?",
           "body": [
-            "Si $a=\\prod p_i^{\\alpha_i}$ et $b=\\prod p_i^{\\beta_i}$, en autorisant des exposants nuls, alors :",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "facteurs",
+              "recit": true,
+              "aspect": 1.5,
+              "alt": "Deux cercles : 84 a les facteurs 2, 2, 3, 7 et 126 a les facteurs 2, 3, 3, 7 ; au milieu 2, 3, 7",
+              "legend": "Que partagent $84$ et $126$ ?"
+            },
             {
               "t": "ul",
               "items": [
-                "un diviseur positif de $a$ est de la forme $\\prod p_i^{\\gamma_i}$ avec $0\\leq\\gamma_i\\leq\\alpha_i$ ;",
-                "$\\operatorname{PGCD}(a,b)=\\prod p_i^{\\min(\\alpha_i,\\beta_i)}$ ;",
-                "$\\operatorname{PPCM}(a,b)=\\prod p_i^{\\max(\\alpha_i,\\beta_i)}$ ;",
-                "le nombre de diviseurs positifs de $a$ est $\\prod(\\alpha_i+1)$."
+                "Pour le PGCD, on garde le \\textbf{plus petit} exposant de chaque nombre premier.",
+                "Pour le PPCM, on garde le \\textbf{plus grand}."
               ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Pourquoi le nombre de diviseurs vaut-il un produit ?",
+          "rang": 63,
+          "title": "Combien un nombre a-t-il de diviseurs ?",
           "body": [
-            "Soit :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle a=p_1^{\\alpha_1}p_2^{\\alpha_2}\\cdots p_r^{\\alpha_r}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "diviseurs",
+              "recit": true,
+              "aspect": 1.3261,
+              "alt": "Les diviseurs de 12 : on part de 1, on multiplie par 2 vers la gauche et par 3 vers la droite",
+              "legend": "Comment construire tous les diviseurs de $12$ ?"
             },
-            "Tout diviseur positif de $a$ s'écrit de manière unique sous la forme :",
+            "Un diviseur choisit un exposant entre $0$ et $\\alpha_i$ : cela fait $\\alpha_i+1$ choix. On multiplie les choix :",
             {
               "t": "eq",
-              "text": "$\\displaystyle p_1^{\\gamma_1}p_2^{\\gamma_2}\\cdots p_r^{\\gamma_r}$"
-            },
-            "avec $0\\leq\\gamma_i\\leq\\alpha_i$. Pour chaque indice $i$, l'exposant $\\gamma_i$ possède donc $\\alpha_i+1$ valeurs possibles. Les choix des différents exposants sont indépendants. Le principe multiplicatif donne alors :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\operatorname{card}(D_a^{+})=\\prod_{i=1}^{r}(\\alpha_i+1)}$"
+              "text": "$(\\alpha_1+1)(\\alpha_2+1)\\cdots(\\alpha_r+1)$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 64,
           "enonce": [
-            "Déterminons tous les diviseurs positifs de $132$."
+            "\\mot{determiner}{Déterminer} tous les \\mot{diviseur}{diviseurs} positifs de $132{.}$"
           ],
+          "but": "نفكك العدد إلى عوامل أولية، ثم نعد الاختيارات الممكنة للأسس.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Décomposer",
               "body": [
-                "On factorise :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle 132=2^{\\blank[h1]{2}}\\times3\\times11$"
+                  "text": "$132=2^{\\blank[h1]{2}}\\times3\\times11$"
                 },
-                "Tout diviseur positif est de la forme $2^{\\alpha}3^{\\beta}11^{\\gamma}$ avec $0\\leq\\alpha\\leq\\blank[h2]{2}$ et $0\\leq\\beta,\\gamma\\leq1$. Le nombre de diviseurs vaut :",
+                "Un diviseur s’écrit $2^\\alpha\\times3^\\beta\\times11^\\gamma$, avec $\\alpha\\leq\\blank[h2]{2}$, $\\beta\\leq1$ et $\\gamma\\leq1{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Compter",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle (2+1)(1+1)(1+1)=\\blank[h3]{12}$"
+                  "text": "$(2+1)(1+1)(1+1)=\\blank[h3]{12}$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire la liste",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "Sans $11$ : $1$, $2$, $3$, $\\blank[h4]{4}$, $6$, $12{.}$",
+                    "Avec $11$ : $11$, $22$, $33$, $44$, $66$, $132{.}$"
+                  ]
                 },
-                "On obtient :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{1,2,3,\\blank[h4]{4},6,11,12,22,33,44,66,132}$"
+                  "t": "reflexe",
+                  "text": "On compte avant d’écrire : on est sûr de n’en oublier aucun."
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "h1": {
+              "choix": [
+                "1",
+                "3"
+              ],
+              "indice": "$132=4\\times33$.",
+              "erreurs": {
+                "1": "$132\\div2=66$ est encore pair.",
+                "3": "$33$ est impair."
+              }
+            },
+            "h3": {
+              "choix": [
+                "8",
+                "4"
+              ],
+              "indice": "$3\\times2\\times2$.",
+              "erreurs": {
+                "8": "$2$ est au carré : trois choix, pas deux.",
+                "4": "On multiplie les nombres de choix."
+              }
+            }
+          }
         },
         {
-          "type": "cadre",
-          "title": "Comment minimiser un entier ayant un nombre fixé de diviseurs",
+          "type": "idee",
+          "rang": 65,
+          "title": "Comment trouver le plus petit nombre qui a $N$ diviseurs ?",
           "body": [
-            "Décomposer d'abord le nombre de diviseurs sous forme de produits. Chaque facteur donne un exposant augmenté de $1$. Associer ensuite les plus grands exposants aux plus petits nombres premiers. Comparer enfin les entiers obtenus.",
-            "\\textbf{Principe :} pour minimiser le produit, les exposants décroissent quand les nombres premiers augmentent."
+            {
+              "t": "ol",
+              "items": [
+                "On écrit $N$ comme un produit, de toutes les façons possibles.",
+                "On enlève $1$ à chaque facteur : ce sont les exposants.",
+                "On donne les plus grands exposants aux plus petits nombres premiers."
+              ]
+            },
+            "Puis on compare les nombres obtenus."
           ]
         },
         {
           "type": "application",
+          "rang": 66,
           "enonce": [
-            "Déterminons le plus petit entier naturel possédant \\mot{exactement}{exactement} $28$ diviseurs positifs."
+            "\\mot{determiner}{Déterminer} le plus petit entier naturel qui a \\mot{exactement}{exactement} $28$ diviseurs positifs."
           ],
+          "but": "نكتب 28 على شكل جداء بكل الطرق، ونقارن الأعداد التي نحصل عليها.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire $28$ comme un produit",
               "body": [
-                "Les schémas d'exposants possibles sont :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 27,\\qquad(13,1),\\qquad(\\blank[h5]{6},3),\\qquad(6,1,1)$"
-                },
-                "Ils donnent respectivement :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2^{27},\\quad2^{13}\\times3,\\quad2^{6}\\times\\blank[h6]{3}^{3},\\quad2^{6}\\times3\\times5$"
-                },
-                "Le plus petit est $2^{6}\\times3\\times5=\\blank[h7]{960}$, et :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle (6+1)(1+1)(1+1)=\\blank[h8]{28}$"
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{960}$"
+                  "t": "table",
+                  "label": "Les exposants possibles pour 28 diviseurs",
+                  "head": [
+                    "Produit",
+                    "Exposants",
+                    "Plus petit nombre"
+                  ],
+                  "rows": [
+                    [
+                      "$28$",
+                      "$27$",
+                      "$2^{27}$"
+                    ],
+                    [
+                      "$14\\times2$",
+                      "$13$ et $1$",
+                      "$2^{13}\\times3$"
+                    ],
+                    [
+                      "$7\\times4$",
+                      "$\\blank[h5]{6}$ et $3$",
+                      "$2^6\\times\\blank[h6]{3}^3$"
+                    ],
+                    [
+                      "$7\\times2\\times2$",
+                      "$6$, $1$ et $1$",
+                      "$2^6\\times3\\times5$"
+                    ]
+                  ]
                 }
               ]
+            },
+            {
+              "q": 0,
+              "titre": "Comparer",
+              "body": [
+                "Le plus petit est le dernier :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$2^6\\times3\\times5=\\blank[h7]{960}$"
+                  ]
+                },
+                "On vérifie : $(6+1)(1+1)(1+1)=\\blank[h8]{28}{.}$"
+              ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Attention, c’est ici que vous risquez de vous tromper : la formule $\\prod(\\alpha_i+1)$ compte les diviseurs positifs. Elle ne donne ni la valeur de l'entier ni la somme de ses diviseurs."
-          ]
+          ],
+          "trous": {
+            "h5": {
+              "choix": [
+                "7",
+                "5"
+              ],
+              "indice": "$28=7\\times4$.",
+              "erreurs": {
+                "7": "L’exposant est $7-1$.",
+                "5": "$(5+1)(3+1)=24$."
+              }
+            },
+            "h7": {
+              "choix": [
+                "1728",
+                "480"
+              ],
+              "indice": "$64\\times15$.",
+              "erreurs": {
+                "1728": "$2^6\\times3^3=1728$ : c’est plus grand.",
+                "480": "$2^6=64$, pas $32$."
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "i",
-      "title": "Numération en base $b$ et critères de divisibilité",
-      "court": "Numération en base $b$ et critères de…",
+      "court": "Bases et critères",
+      "title": "Comment écrire un entier dans une \\mathqst{autre base} ?",
+      "titleAr": "أنظمة العد ومصاديق قابلية القسمة",
       "blocks": [
         {
           "type": "idee",
+          "rang": 69,
           "title": "",
           "body": [
-            "L'écriture d'un entier dépend de la base choisie. Les critères usuels de divisibilité proviennent ensuite de la réduction des puissances de la base modulo le diviseur."
+            "En \\terme{base}{base} $10$, $352=3\\times10^2+5\\times10+2{.}$ En base $b$, on remplace $10$ par $b$ :",
+            {
+              "t": "eq",
+              "text": "$\\overline{a_n\\ldots a_1a_0}^{(b)}=a_nb^n+\\cdots+a_1b+a_0$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "base2",
+              "recit": true,
+              "aspect": 2.027,
+              "alt": "Les chiffres 1 1 0 1 1 1 sous les poids 32, 16, 8, 4, 2, 1 ; la somme vaut 55",
+              "legend": "Que vaut $110111$ en base $2$ ?"
+            },
+            "\\textbf{Attention.} Chaque chiffre est plus petit que la base : $0\\leq a_i\\lt b{.}$"
           ]
         },
         {
           "type": "idee",
-          "title": "Comment s'écrit un entier naturel en base $b$ ?",
+          "rang": 70,
+          "title": "Comment passer de la base $10$ à la base $b$ ?",
           "body": [
-            "Soit $b\\geq2$. Tout entier naturel non nul s'écrit de manière unique :",
+            "On divise par $b$, encore et encore. Pour $55$ en base $2$ :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\overline{a_na_{n-1}\\cdots a_0}^{(b)}=a_nb^{n}+a_{n-1}b^{n-1}+\\cdots+a_1b+a_0$"
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "55",
+                  "=",
+                  "2\\times27+1"
+                ],
+                [
+                  "",
+                  "27",
+                  "=",
+                  "2\\times13+1"
+                ],
+                [
+                  "",
+                  "13",
+                  "=",
+                  "2\\times6+1"
+                ],
+                [
+                  "",
+                  "6",
+                  "=",
+                  "2\\times3+0"
+                ],
+                [
+                  "",
+                  "3",
+                  "=",
+                  "2\\times1+1"
+                ],
+                [
+                  "",
+                  "1",
+                  "=",
+                  "2\\times0+1"
+                ]
+              ]
             },
-            "avec $0\\leq a_i<b$ et $a_n\\neq0$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Comment convertir entre la base $10$ et la base $b$",
-          "body": [
-            "De la base $b$ vers la base $10$, développer selon les puissances de $b$. De la base $10$ vers la base $b$, effectuer des divisions euclidiennes successives par $b$. Lire les restes de la dernière division vers la première.",
-            "\\textbf{Attention :} chaque chiffre doit être strictement inférieur à la base."
+            "On lit les restes \\textbf{de bas en haut} : $55=110111_{(2)}{.}$"
           ]
         },
         {
           "type": "application",
+          "rang": 71,
           "enonce": [
-            "Convertissons $110111_{(2)}$ et $231_{(5)}$ en base $10$."
+            "Écrire en base $10$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$110111_{(2)}$ ;",
+                "$231_{(5)}{.}$"
+              ]
+            }
           ],
+          "but": "نضرب كل رقم في قوة الأساس المناسبة، ثم نجمع.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Développer en base $2$",
               "body": [
-                "Pour le premier nombre :",
+                "Le premier chiffre est multiplié par $2^{\\blank[i1]{5}}$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1246,17 +2393,22 @@
                       "",
                       "110111_{(2)}",
                       "=",
-                      "1\\times2^{\\blank[i1]{5}}+1\\times2^{4}+0\\times2^{3}+1\\times2^{2}+1\\times2+1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{\\blank[i2]{55}}."
+                      "2^5+2^4+2^2+2+1"
                     ]
                   ]
                 },
-                "Pour le second :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$110111_{(2)}=\\blank[i2]{55}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Développer en base $5$",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -1265,101 +2417,331 @@
                       "231_{(5)}",
                       "=",
                       "2\\times5^{\\blank[i3]{2}}+3\\times5+1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{\\blank[i4]{66}}."
                     ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$231_{(5)}=\\blank[i4]{66}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "i1": {
+              "choix": [
+                "6",
+                "4"
+              ],
+              "indice": "Six chiffres : on compte à partir de $0$.",
+              "erreurs": {
+                "6": "Le chiffre des unités a l’exposant $0$.",
+                "4": "Il y a six chiffres."
+              }
+            },
+            "i2": {
+              "choix": [
+                "63",
+                "47"
+              ],
+              "indice": "$32+16+4+2+1$.",
+              "erreurs": {
+                "63": "Un des chiffres est $0$.",
+                "47": "$16$ compte aussi."
+              }
+            },
+            "i4": {
+              "choix": [
+                "231",
+                "61"
+              ],
+              "indice": "$50+15+1$.",
+              "erreurs": {
+                "231": "C’est l’écriture en base $5$.",
+                "61": "$3\\times5=15$."
+              }
+            }
+          }
         },
         {
           "type": "idee",
-          "title": "Quels sont les critères usuels de divisibilité ?",
+          "rang": 72,
+          "title": "Comment reconnaître un multiple sans diviser ?",
           "body": [
-            "Pour un entier décimal $x$ :",
             {
-              "t": "ul",
-              "items": [
-                "$5\\mid x$ si et seulement si son dernier chiffre est $0$ ou $5$ ;",
-                "$4\\mid x$ si et seulement si ses deux derniers chiffres forment un multiple de $4$ ;",
-                "$25\\mid x$ si et seulement si ses deux derniers chiffres sont $00$, $25$, $50$ ou $75$ ;",
-                "$3\\mid x$ ou $9\\mid x$ si et seulement si la somme de ses chiffres est divisible par $3$ ou par $9$ ;",
-                "$11\\mid x$ si et seulement si la somme alternée de ses chiffres est divisible par $11$."
+              "t": "table",
+              "label": "Critères de divisibilité",
+              "head": [
+                "Par",
+                "On regarde"
+              ],
+              "rows": [
+                [
+                  "$5$",
+                  "le dernier chiffre : $0$ ou $5$"
+                ],
+                [
+                  "$4$ ou $25$",
+                  "les deux derniers chiffres"
+                ],
+                [
+                  "$3$ ou $9$",
+                  "la somme des chiffres"
+                ],
+                [
+                  "$11$",
+                  "la somme alternée des chiffres"
+                ]
               ]
-            }
+            },
+            "Tous ces critères viennent d’une seule idée : on remplace $10$ par son reste."
           ]
         },
         {
           "type": "application",
+          "rang": 73,
           "enonce": [
-            "Justifions le critère de divisibilité par $9$."
+            "Démontrer le critère de divisibilité par $9{.}$"
           ],
+          "but": "نعوض 10 بباقيه على 9 في كتابة العدد.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Réduire $10$",
               "body": [
-                "Comme $10\\equiv\\blank[i5]{1}\\pmod9$, on a pour tout $k\\in\\mathbb{N}$ :",
+                "$10\\equiv\\blank[i5]{1}\\pmod9$, donc $10^k\\equiv1\\pmod9$ pour tout $k\\in\\mathbb{N}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Remplacer",
+              "body": [
+                "Soit $x=a_n10^n+\\cdots+a_1\\times10+a_0{.}$ Alors :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle 10^{k}\\equiv1\\pmod9$"
+                  "text": "$x\\equiv\\blank[i6]{a_n+\\cdots+a_1+a_0}\\pmod9$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$9\\mid x\\iff9\\mid\\blank[i7]{(a_n+\\cdots+a_0)}$"
+                  ]
                 },
-                "Si $x=a_n10^{n}+\\cdots+a_1 10+a_0$, alors :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle x\\equiv\\blank[i6]{a_n+a_{n-1}+\\cdots+a_0}\\pmod9$"
-                },
-                "Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{9\\mid x\\quad\\Longleftrightarrow\\quad9\\mid\\blank[i7]{(a_n+\\cdots+a_0)}}$"
+                  "t": "reflexe",
+                  "text": "Le même calcul donne le critère par $3$, car $10\\equiv1\\pmod3{.}$"
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "i5": {
+              "choix": [
+                "0",
+                "-1"
+              ],
+              "indice": "$10=9+1$.",
+              "erreurs": {
+                "0": "$10$ n’est pas un multiple de $9$.",
+                "-1": "$10-9=1$."
+              }
+            }
+          }
         },
         {
           "type": "application",
+          "rang": 74,
           "enonce": [
-            "Déterminons le reste de $32064512$ dans la division euclidienne par $11$."
+            "\\mot{determiner}{Déterminer} le reste de $32\\,064\\,512$ dans la division par $11{.}$"
           ],
+          "but": "قوى 10 بترديد 11 تساوي 1 ثم 1- بالتناوب.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Réduire $10$",
               "body": [
-                "Modulo $11$, les puissances de $10$ alternent entre $1$ et $\\blank[i8]{-1}$. On calcule la somme alternée à partir du chiffre des unités :",
+                "$10\\equiv\\blank[i8]{-1}\\pmod{11}$ : les puissances de $10$ valent $1$, $-1$, $1$, $-1$…"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Faire la somme alternée",
+              "body": [
+                "On part du chiffre des unités :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2-1+5-4+6-0+2-3=\\blank[i9]{7}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2-1+5-4+6-0+2-3",
+                      "=",
+                      "\\blank[i9]{7}"
+                    ]
+                  ]
                 },
-                "Donc :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 32064512\\equiv7\\pmod{11}$"
+                  "t": "resultat",
+                  "parts": [
+                    "Reste : $\\blank[i10]{7}$"
+                  ]
                 },
-                "Le reste recherché est :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\blank[i10]{7}}$"
+                  "t": "reflexe",
+                  "text": "On commence toujours par le chiffre des unités, avec le signe $+{.}$"
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Beaucoup d’élèves se trompent ici, ne faites pas comme eux : dans une écriture en base $b$, aucun chiffre ne peut être supérieur ou égal à $b$. Un critère de divisibilité doit toujours être justifié par une congruence adaptée."
-          ]
+          ],
+          "trous": {
+            "i8": {
+              "choix": [
+                "1",
+                "0"
+              ],
+              "indice": "$10=11-1$.",
+              "erreurs": {
+                "1": "$10$ n’est pas congru à $1$ modulo $11$.",
+                "0": "$10$ n’est pas un multiple de $11$."
+              }
+            },
+            "i10": {
+              "choix": [
+                "4",
+                "0"
+              ],
+              "indice": "La somme est déjà entre $0$ et $10$.",
+              "erreurs": {
+                "4": "$7$ est déjà plus petit que $11$.",
+                "0": "$7$ n’est pas un multiple de $11$."
+              }
+            }
+          }
         }
+      ],
+      "bilan": [
+        "Je trouve le quotient et le reste, même pour un nombre négatif.",
+        "Je calcule un PGCD et je remonte l’algorithme d’Euclide.",
+        "Je sais quand utiliser Bézout, et quand utiliser Gauss.",
+        "Je résous $ax+by=c$ dans $\\mathbb{Z}^2$.",
+        "Je trouve le reste d’une grande puissance.",
+        "Je calcule dans $\\mathbb{Z}/n\\mathbb{Z}$ et je trouve un inverse.",
+        "Je décompose un entier et je compte ses diviseurs."
       ]
     }
   ],
-  "origine": "data/2eme-bac-sc-math/arithmetique/revisions/fiche_arithmetique_cours.json"
+  "lexique": [
+    {
+      "key": "diviseur",
+      "term": "Diviseur",
+      "arabic": "قاسم",
+      "definition": "Entier $a$ tel que $b=ka$, avec $k$ entier. On écrit $a\\mid b$.",
+      "definitionAr": "عدد صحيح $a$ بحيث $b=ka$ و $k$ عدد صحيح. نكتب $a\\mid b$‏."
+    },
+    {
+      "key": "multiple",
+      "term": "Multiple",
+      "arabic": "مضاعف",
+      "definition": "$b$ est un multiple de $a$ quand $b=ka$, avec $k$ entier.",
+      "definitionAr": "$b$ مضاعف للعدد $a$ إذا كان $b=ka$ حيث $k$ عدد صحيح."
+    },
+    {
+      "key": "euclidienne",
+      "term": "Division euclidienne",
+      "arabic": "القسمة الأقليدية",
+      "definition": "Écriture unique $a=bq+r$ avec $0\\leq r\\lt b$.",
+      "definitionAr": "الكتابة الوحيدة $a=bq+r$ حيث $0\\leq r\\lt b$‏."
+    },
+    {
+      "key": "pgcd",
+      "term": "PGCD",
+      "arabic": "القاسم المشترك الأكبر",
+      "definition": "Plus grand diviseur commun à deux entiers non tous deux nuls.",
+      "definitionAr": "أكبر عدد يقسم العددين معا."
+    },
+    {
+      "key": "ppcm",
+      "term": "PPCM",
+      "arabic": "المضاعف المشترك الأصغر",
+      "definition": "Plus petit multiple commun strictement positif de deux entiers non nuls.",
+      "definitionAr": "أصغر مضاعف مشترك موجب قطعا للعددين."
+    },
+    {
+      "key": "bezout",
+      "term": "Identité de Bézout",
+      "arabic": "متساوية بوزو",
+      "definition": "Égalité $au+bv=d$, où $d$ est le PGCD de $a$ et $b$, et $u,v$ deux entiers.",
+      "definitionAr": "المتساوية $au+bv=d$ حيث $d$ هو القاسم المشترك الأكبر، و $u$ و $v$ عددان صحيحان."
+    },
+    {
+      "key": "entreeux",
+      "term": "Premiers entre eux",
+      "arabic": "أوليان فيما بينهما",
+      "definition": "Deux entiers dont le PGCD vaut $1$.",
+      "definitionAr": "عددان قاسمهما المشترك الأكبر يساوي $1$‏."
+    },
+    {
+      "key": "gauss",
+      "term": "Théorème de Gauss",
+      "arabic": "مبرهنة غوص",
+      "definition": "Si $a$ divise $bc$ et si $a$ est premier avec $b$, alors $a$ divise $c$.",
+      "definitionAr": "إذا كان $a$ يقسم $bc$ وكان أوليا مع $b$، فإن $a$ يقسم $c$‏."
+    },
+    {
+      "key": "diophantienne",
+      "term": "Équation diophantienne",
+      "arabic": "معادلة ديوفنتية",
+      "definition": "Équation dont on cherche les solutions entières.",
+      "definitionAr": "معادلة نبحث عن حلولها في مجموعة الأعداد الصحيحة."
+    },
+    {
+      "key": "congru",
+      "term": "Congru modulo $n$",
+      "arabic": "موافق بترديد $n$",
+      "definition": "Deux entiers sont congrus modulo $n$ quand ils ont le même reste dans la division par $n$.",
+      "definitionAr": "عددان لهما الباقي نفسه في القسمة على $n$‏."
+    },
+    {
+      "key": "classe",
+      "term": "Classe modulo $n$",
+      "arabic": "صنف تكافؤ",
+      "definition": "Ensemble de tous les entiers qui ont le même reste que $a$.",
+      "definitionAr": "مجموعة كل الأعداد التي لها باقي $a$ نفسه."
+    },
+    {
+      "key": "inverse",
+      "term": "Inverse modulo $n$",
+      "arabic": "مقلوب بترديد $n$",
+      "definition": "Classe $\\overline b$ telle que $\\overline a\\times\\overline b=\\overline1$.",
+      "definitionAr": "الصنف $\\overline b$ الذي يحقق $\\overline a\\times\\overline b=\\overline1$‏."
+    },
+    {
+      "key": "premier",
+      "term": "Nombre premier",
+      "arabic": "عدد أولي",
+      "definition": "Entier naturel qui a exactement deux diviseurs positifs : $1$ et lui-même.",
+      "definitionAr": "عدد طبيعي له قاسمان موجبان بالضبط: $1$ والعدد نفسه."
+    },
+    {
+      "key": "decomposition",
+      "term": "Décomposition en facteurs premiers",
+      "arabic": "التفكيك إلى عوامل أولية",
+      "definition": "Écriture d’un entier comme produit de nombres premiers. Elle est unique.",
+      "definitionAr": "كتابة العدد على شكل جداء أعداد أولية، وهي كتابة وحيدة."
+    },
+    {
+      "key": "base",
+      "term": "Base de numération",
+      "arabic": "أساس نظمة العد",
+      "definition": "Nombre $b$ dont les puissances donnent la valeur de chaque chiffre.",
+      "definitionAr": "العدد $b$ الذي تعطي قواه قيمة كل رقم."
+    }
+  ]
 }

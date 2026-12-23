@@ -638,7 +638,7 @@ export class Interprete {
       case 'nom': return this.pointNomme(c.n, e, env);
       case 'calc': return { p: this.calc(c.l, e, env) };
       case 'perp': { const a = this.coord(c.a, e, env).p, b = this.coord(c.b, e, env).p; return { p: c.s === '|-' ? [a[0], b[1]] : [b[0], a[1]] }; }
-      case 'opt': { const f = this.applique(c.o, e, env); return this.coord(c.c, f, env); }
+      case 'opt': { const f = this.applique(c.o, e, env), q = this.coord(c.c, f, env); if (f.m === e.m || !/^(?:nom|calc|perp|inter)/.test(c.c.t)) return q; /* un point nommé suit aussi le décalage : ([xshift=1ex]A.east) */ const P = this.coord(c.c, e, env); if (Math.hypot(P.p[0] - q.p[0], P.p[1] - q.p[1]) > 1e-9) return q; return { p: ap(comp(f.m, inv(e.m)), P.p) }; }
       case 'inter': { const [a, b, q, d] = c.l.map(x => this.coord(x, e, env).p), p = croise(a, b, q, d); if (!p) throw new ErreurTikz('Droites parallèles : pas d’intersection.'); return { p }; }
       case 'bary': { let s = 0, x = 0, y = 0; for (const [n, v] of c.l) { const w = compile(v)(env), p = this.pointNomme(n, e, env).p; s += w; x += w * p[0]; y += w * p[1]; } return { p: [x / s, y / s] }; }
       case 'relaxe': return { p: relaxe(this, c, e, env) };
@@ -933,7 +933,7 @@ export class Interprete {
       if (f.t === 'B' || f.t === 'SB') this.ajoute('path', { d: `M${a(0, 5)}L${a(0, -5)}`, stroke: c, 'stroke-width': f2(w), fill: 'none', opacity: q });
       if (f.t === 'B') continue;
       if (f.t === 'O') { const r = 3 * e; this.ajoute('circle', { cx: f2(x - u[0] * r), cy: f2(y - u[1] * r), r: f2(r), fill: f.o ? 'none' : c, stroke: c, 'stroke-width': f2(w), opacity: q }); continue; }
-      if (f.t === 'H') { const h = 4.4 * (f.cote || 1); this.ajoute('path', { d: `M${a(0, 0)}C${a(-4.6 * 1, 0)} ${a(-4.6, h)} ${a(0, h)}`, fill: 'none', stroke: c, 'stroke-width': f2(w), 'stroke-linecap': 'round', opacity: q }); continue; }
+      if (f.t === 'H') { const h = 5.6 * (f.cote || 1); this.ajoute('path', { d: `M${a(0, 0)}C${a(-5.6, 0)} ${a(-5.6, h)} ${a(0, h)}`, fill: 'none', stroke: c, 'stroke-width': f2(w), 'stroke-linecap': 'round', opacity: q }); continue; }
       if (f.t === 'T') { this.ajoute('path', { d: `M${a(g + 5, 5)}C${a(g + 3.4, 1.8)} ${a(g + 1.6, 0.5)} ${a(g, 0)}C${a(g + 1.6, -0.5)} ${a(g + 3.4, -1.8)} ${a(g + 5, -5)}`, fill: 'none', stroke: c, 'stroke-width': f2(Math.max(w, 1)), 'stroke-linecap': 'round', opacity: q }); continue; }
       const d = f.t === 'L' ? `M${a(g, 0)}C${a(g + 4, 1)} ${a(g + 8, 2.4)} ${a(g + 11, 4)}L${a(g + 11, -4)}C${a(g + 8, -2.4)} ${a(g + 4, -1)} ${a(g, 0)}Z` : f.t === 'G' ? `M${a(g, 0)}L${a(g + 9, 4.5)}L${a(g + 9, -4.5)}Z` : `M${a(g, 0)}L${a(g + 10.5, 4)}L${a(g + 7.6, 0)}L${a(g + 10.5, -4)}Z`;
       this.ajoute('path', { d, fill: f.o ? this.pal.couleur('white') : c, stroke: f.o ? c : null, 'stroke-width': f.o ? f2(w) : null, opacity: q });
@@ -1113,13 +1113,15 @@ export class Interprete {
     return this.applique((every ? every + ',' : '') + (e.nds ? e.nds + ',' : '') + o, base, env, true);
   }
   matrice(c, e, env) {
-    const f = this.applique(c.o, e, env), O = Object.fromEntries(options(c.o)), math = 'matrix of math nodes' in O, k = this.k, rs = O['row sep'] ? this.lpx(O['row sep'].replace(/,?\s*between origins/, ''), env) : 0, cs = O['column sep'] ? this.lpx(O['column sep'].replace(/,?\s*between origins/, ''), env) : 0;
-    ['matrix of math nodes', 'matrix of nodes', 'row sep', 'column sep', 'ampersand replacement'].forEach(x => this.ignores.delete(x));
+    const f = this.applique(c.o, e, env), O = Object.fromEntries(options(c.o)), math = 'matrix of math nodes' in O, k = this.k, ori = k => /between origins/.test(O[k] || ''), sp = k => (O[k] ? this.lpx(O[k].replace(/,?\s*between origins/, ''), env) : 0), rs = sp('row sep'), cs = sp('column sep'), EC = { tiny: '.45em', small: '.9em', scriptsize: '1.35em', normal: '1.8em', large: '2.7em', huge: '3.6em' };
+    /* écart avant chaque ligne et chaque colonne ; « between origins » compte de centre à centre */
+    const ecart = (k, G, T, s, o) => T.map((x, i) => (i ? s + (G && G[i] ? this.lpx(EC[G[i]] || G[i], env) : 0) - (o ? (T[i - 1] + x) / 2 : 0) : 0));
+    ['matrix of math nodes', 'matrix of nodes', 'row sep', 'column sep', 'ampersand replacement', 'between origins'].forEach(x => this.ignores.delete(x));
     const T = c.lignes.map(l => l.map(x => { let o = ''; const m = /^\|\[([\s\S]*?)\]\|\s*/.exec(x); if (m) { o = m[1]; x = x.slice(m[0].length); } x = this.texte(x, env); const g = this.etatNoeud({ ...f, n: {} }, o, env), q = x ? this.mesure(math ? `$${x}$` : x, { taille: this.police }) : { w: 0, h: 0 }; return { tx: x && math ? `$${x}$` : x, g, w: Math.max(q.w + 6.6 * this.px, g.n.minw || 0), h: Math.max(q.h + 5.2 * this.px, g.n.minh || 0) }; }));
-    const nc = Math.max(...T.map(l => l.length)), W = [...Array(nc)].map((_, j) => Math.max(...T.map(l => (l[j] ? l[j].w : 0)))), H = T.map(l => Math.max(...l.map(x => x.h))), tw = W.reduce((a, b) => a + b, 0) + cs * (nc - 1), th = H.reduce((a, b) => a + b, 0) + rs * (T.length - 1);
+    const nc = Math.max(...T.map(l => l.length)), W = [...Array(nc)].map((_, j) => Math.max(...T.map(l => (l[j] ? l[j].w : 0)))), H = T.map(l => Math.max(...l.map(x => x.h))), GL = ecart('l', c.gl, H, rs, ori('row sep')), GC = ecart('c', c.gc, W, cs, ori('column sep')), tw = W.reduce((a, b) => a + b, 0) + GC.reduce((a, b) => a + b, 0), th = H.reduce((a, b) => a + b, 0) + GL.reduce((a, b) => a + b, 0);
     const o = this.P(c.at ? this.coord(c.at, e, env).p : ap(e.m, [0, 0]));
     let y = o[1] - th / 2;
-    T.forEach((l, i) => { let x = o[0] - tw / 2; l.forEach((z, j) => { if (z.tx) this.noeud({ nom: c.nom ? `${c.nom}-${i + 1}-${j + 1}` : null, tx: z.tx, p: [(x + W[j] / 2) / k, -(y + H[i] / 2) / k], f: z.g }, env); x += W[j] + cs; }); y += H[i] + rs; });
+    T.forEach((l, i) => { let x = o[0] - tw / 2; y += GL[i]; l.forEach((z, j) => { x += GC[j]; if (z.tx) this.noeud({ nom: c.nom ? `${c.nom}-${i + 1}-${j + 1}` : null, tx: z.tx, p: [(x + W[j] / 2) / k, -(y + H[i] / 2) / k], f: z.g }, env); x += W[j]; }); y += H[i]; });
     for (const [z, x, q] of [[f.n.dg, o[0] - tw / 2, -1], [f.n.dd, o[0] + tw / 2, 1]]) if (z) delimiteur(this, z, x, o[1] - th / 2, o[1] + th / 2, q, f.s.txt || f.s.col);
     if (c.nom) this.ecrisPoint(c.nom, { p: [o[0] / k, -o[1] / k], b: { w: tw, h: th, f: 'rectangle' } });
   }

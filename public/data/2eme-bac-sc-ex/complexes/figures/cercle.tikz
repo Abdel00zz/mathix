@@ -1,13 +1,15 @@
-% |z − a| = r : les points à la distance r de A
-%! vue -2.2:2.2 -1.95:1.95
-% etape {$M$ est à la distance $r$ de $A{.}$} : w=0 | e=1 | a=1 0.6s
-% etape {Il se déplace en gardant cette distance.} : w=360 3.2s
-% bilan {$|z-a|=r$ : un cercle de centre $A$} : p=1 1.4s
+% |z − 3 − 3i| = 2 : les points à la distance 2 du point A d'affixe 3+3i
+%! vue -0.8:6 -0.8:6
+% etape {$|z-(3+3i)|=2$ : $M$ est à la distance $2$ de $A(3+3i){.}$} : w=0 | e=1 | a=1 0.6s
+% etape {Il se déplace en gardant cette distance.} : w=360 3.4s
+% bilan {Un cercle de centre $A$, de rayon $2$} : p=1 1.4s
 %! calcule t = 37+\w
-\draw[gray!55,dashed] (0,0) circle (1.5);
-\ifdim\w pt>1pt \draw[blue,very thick] (37:1.5) arc (37:\t:1.5);\fi
-\draw[thick,trace=\e] (0,0) -- (\t:1.5);
-\fill (0,0) circle (1.4pt) node[below=4pt] {$A$};
-\fill (\t:1.5) circle (1.6pt);
-\node at (\t:1.8) {$M$};
-\node[ecris=\a,pulse=\p] at ({.78*cos(\t)-.2*sin(\t)},{.78*sin(\t)+.2*cos(\t)}) {$r$};
+\repere[complexe]{-0.8:5.9}{-0.8:5.9}
+\draw[gray!70,dashed] (3,3) circle (2);
+\ifdim\w pt>1pt \draw[blue,very thick] ({3+2*cos(37)},{3+2*sin(37)}) arc (37:\t:2);\fi
+\draw[thick,trace=\e] (3,3) -- ({3+2*cos(\t)},{3+2*sin(\t)});
+\fill (3,3) circle (1.8pt);
+\node[below right=1pt] at (3,3) {$A$};
+\fill ({3+2*cos(\t)},{3+2*sin(\t)}) circle (1.8pt);
+\node at ({3+2.36*cos(\t)},{3+2.36*sin(\t)}) {$M$};
+\node[ecris=\a,pulse=\p] at ({3+1.05*cos(\t)-.3*sin(\t)},{3+1.05*sin(\t)+.3*cos(\t)}) {$2$};

@@ -92,7 +92,7 @@ pub fn scan_blanks(s: &str) -> Vec<BlankRef> {
 /// d'une application (ses trous ne comptent pas dans la progression du cours).
 pub fn block_texts(block: &Value) -> Vec<(&str, bool)> {
     let mut out = Vec::new();
-    for key in ["title", "titleAr"] {
+    for key in ["title", "titleAr", "reponse"] {
         if let Some(s) = block.get(key).and_then(Value::as_str) {
             out.push((s, false));
         }
@@ -225,7 +225,7 @@ fn name_blanks_in(block: &mut Value, next: &mut dyn FnMut(&str) -> String) {
         }
     }
     let Some(obj) = block.as_object_mut() else { return };
-    for key in ["title", "titleAr"] {
+    for key in ["title", "titleAr", "reponse"] {
         if let Some(Value::String(s)) = obj.get_mut(key) {
             fix(s, next);
         }

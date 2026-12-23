@@ -510,7 +510,8 @@ fn block_card(named: &Value, doc: &Value, si: usize, bi: usize, n: usize, sites:
         opt = if ty == "application" { " (facultatif)" } else { "" },
         acts = list_acts(&list, bi, n, "le bloc", true),
         ins = ib(&arr_attrs(&list, "ins", bi, tpl), "plus", "Insérer un bloc du même type juste après", false, false),
-        title_ar = input("Titre arabe", &format!("{ptr}/titleAr"), txt(blk, "titleAr"), "opt", true, "العنوان بالعربية"),
+        title_ar = input("Titre arabe", &format!("{ptr}/titleAr"), txt(blk, "titleAr"), "opt", true, "العنوان بالعربية")
+            + &if ty == "idee" { input("Réponse courte (goutte « ? » du titre)", &format!("{ptr}/reponse"), txt(blk, "reponse"), "opt", false, "Une phrase, l'essentiel.") } else { String::new() },
         chips = blanks_chips(named.pointer(&ptr).unwrap_or(blk)),
         figs = figures_of(doc, Some((si, bi)), sites, ctx, root_prefix),
         encadre = formules_encadrees(blk, &ptr, target),
@@ -555,7 +556,8 @@ fn section_card(named: &Value, doc: &Value, si: usize, n: usize, sites: &[Figure
         nb = blocks.len(),
         acts = list_acts("/sections", si, n, "la section", n > 1),
         title = input("Question d'ouverture", &p("title"), txt(s, "title"), "str", false, "Comment … ?"),
-        title_ar = input("Question en arabe", &p("titleAr"), txt(s, "titleAr"), "opt", true, "كيف … ؟"),
+        title_ar = input("Question en arabe", &p("titleAr"), txt(s, "titleAr"), "opt", true, "كيف … ؟")
+            + &input("Réponse courte (goutte « ? » du titre)", &p("reponse"), txt(s, "reponse"), "opt", false, "Une phrase, l'essentiel."),
         bilan = lines_field("Auto-évaluation (une phrase « Je sais … » par ligne)", &p("bilan"), &s["bilan"], 3, "Je sais …"),
         id = input("Identifiant (lettre, unique)", &p("id"), txt(s, "id"), "str", false, "a"),
         a1 = add("idee", "Idée"),

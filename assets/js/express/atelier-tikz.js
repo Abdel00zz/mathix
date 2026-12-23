@@ -7,6 +7,7 @@
    ========================================================================== */
 import { monterFigure, developpe, commentaires, valeursEtape } from './tikz-kit.js';
 import { verifie } from './tikz-verif.js';
+import { moderniser, preparerMaths } from './maths.js';
 import { MODELES, BLOCS, AIDE, aEnregistrer } from './atelier-modeles.js';
 
 const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,6 +22,7 @@ function charge(url) {
   moteur ??= Promise.all([
     import(/* @vite-ignore */ src),
     import(/* @vite-ignore */ src.replace('mathix-tikz.js', 'exemples.js')),
+    preparerMaths('\\qty', src), // l'auteur peut écrire toutes les commandes dès l'ouverture
     document.getElementById('xp-tikz-css') ? null : new Promise((ok) => {
       const l = Object.assign(document.createElement('link'), { id: 'xp-tikz-css', rel: 'stylesheet', href: src.replace('mathix-tikz.js', 'mathix-tikz.css') });
       l.onload = l.onerror = ok;
@@ -115,7 +117,7 @@ export async function ouvreAtelier(o) {
   let MT, EXEMPLES, source = null, boite = null, faute = 0, delai = 0, onglet = 'apercu', valide = false, garder = true, jeton = 0, io = null, taille = null, premiere = null, altEcrit = false;
   const depart = { code: '', alt: alt.value };
   const tex = (s) => o.tex(s);
-  const prepare = () => MT.choisisKatex({ renderToString(s) { const h = tex(developpe(s)); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
+  const prepare = () => MT.choisisKatex({ renderToString(s) { const h = tex(developpe(moderniser(s))); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
 
   /* ---------- fermeture ---------- */
   const modifie = () => !!source && (zone.value !== depart.code || alt.value !== depart.alt);

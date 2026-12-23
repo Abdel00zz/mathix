@@ -1,0 +1,16 @@
+% les rotations d'un triangle équilatéral forment un groupe
+%! vue -3.2:3.2 -1.95:2.75
+% etape {On tourne ce triangle d’un tiers de tour : il reprend sa place.} : | a=120 1.8s
+% etape {Encore un tiers : c’est aussi une rotation du triangle.} : a=240 1.8s
+% etape {Au troisième, on est revenu au départ.} : a=360 1.8s
+% bilan {$r$, $r^2$ et $r^3=\bleu{e}$ : trois mouvements forment un groupe.} : k=1 0.9s
+\draw[gray!50] (0,0) circle (1.8);
+\foreach \n/\t in {1/90,2/210,3/330} { \draw[gray!60] (\t:1.72) -- (\t:1.88); }
+\begin{scope}[rotate=\a]
+\filldraw[fill=blue!9,draw=black,thick] (90:1.8) -- (210:1.8) -- (330:1.8) -- cycle;
+\fill[blue] (90:1.8) circle (3.6pt);
+\end{scope}
+\fill[gray] (0,0) circle (1.4pt);
+\node[opacity={max(0,min(1,(\a-60)/60))*max(0,min(1,(200-\a)/60))}] at (0,2.35) {$r$};
+\node[opacity={max(0,min(1,(\a-190)/50))*max(0,min(1,(320-\a)/60))}] at (0,2.35) {$r^2$};
+\node[blue,opacity={max(0,min(1,(\a-310)/50))}] at (0,2.35) {$r^3=e$};

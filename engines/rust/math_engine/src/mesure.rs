@@ -905,4 +905,15 @@ mod tests {
             let _ = morceaux(t, 5.0, &|_| 9.0);
         }
     }
+
+    /// Un saut de ligne suivi d'une lettre n'est pas un raccourci (`\\d`, `\\N`, `\\R`…).
+    #[test]
+    fn le_saut_de_ligne_n_est_pas_un_raccourci() {
+        for l in ["d", "N", "R", "Z"] {
+            let colle = format!(r"\begin{{pmatrix}}0\\{l}\end{{pmatrix}}");
+            let separe = format!(r"\begin{{pmatrix}}0\\ {l}\end{{pmatrix}}");
+            assert!((mesure_simple(&colle, true).w - mesure_simple(&separe, true).w).abs() < 0.001, "{l}");
+            assert_eq!(crate::normalize::expand(&colle, 6).0, colle);
+        }
+    }
 }

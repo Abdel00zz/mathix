@@ -222,6 +222,29 @@ export const MODELES = [
 A \arrow[r,"f"] \arrow[d,"g"'] & B \arrow[d,"h"] \\
 C \arrow[r,"k"'] & D
 \end{tikzcd}` },
+  { id: 'factorisation', titre: 'Morphisme et quotient', code: R`%! description {Le premier théorème d’isomorphisme}
+\begin{tikzcd}
+G \arrow[r,"\varphi"] \arrow[d,two heads,"\pi"'] & \operatorname{im}\varphi \\
+G/\ker\varphi \arrow[ur,hook,dashed,"\tilde\varphi"']
+\end{tikzcd}` },
+  { id: 'cube-commutatif', titre: 'Diagramme dans l’espace', code: R`%! description {Un cube commutatif, les flèches arrière coupées}
+\xymatrix@C=1.6em@R=1.6em{
+& K' \ar[rr] \ar[dl] \ar'[d][dd]^{e'} & & K \ar[dl] \ar[dd]^{e} \\
+L' \ar[rr] \ar[dd]_{F'} & & L \ar[dd]^(.3){F} & \\
+& P' \ar'[r][rr] \ar[dl] & & P \ar[dl]^{f} \\
+Q' \ar[rr]_{j} & & Q & }` },
+  { id: 'table-loi', titre: 'Table d’une loi', code: R`%! description {La multiplication modulo 5}
+\tableloi[nom=$\times$,modulo=5,classes,marque=1]{1,2,3,4}{\x*\y}` },
+  { id: 'horloge', titre: 'Classes modulo n', code: R`%! description {On ajoute 3 modulo 7}
+\horloge[pas=3,centre=$+3$]{7}` },
+  { id: 'diviseurs', titre: 'Diviseurs d’un nombre', code: R`%! description {Les diviseurs de 60}
+\treillis{60}` },
+  { id: 'crible', titre: 'Crible d’Ératosthène', code: R`%! description {Les nombres premiers jusqu’à 50}
+\crible{50}` },
+  { id: 'euclide', titre: 'Algorithme d’Euclide', code: R`%! description {Des carrés de plus en plus petits}
+\pavage{21}{15}` },
+  { id: 'produit-matrices', titre: 'Produit de deux matrices', code: R`%! description {Une ligne fois une colonne}
+\produitmatrices[case=1-2]{1,2;3,4}{5,6;7,8}` },
   { id: 'etats', titre: 'Chaîne à deux états', code: R`%! description {Deux états et leurs probabilités de passage}
 \begin{tikzpicture}[node distance=2.4cm]
 \node[state] (a) {$A$};
@@ -263,10 +286,13 @@ export const BLOCS = [
   ['Cube', R`\begin{scope}[3d view={30}{20}]
 \solide[arete=2,sommets={A,B,C,D,E,F,G,H},etiquettes,fill=blue!12]{cube}
 \end{scope}`, 'dessin'],
+  ['Repère gradué', R`\repere[complexe]{-1:5}{-1:4}`, 'dessin'],
   ['Droite graduée et intervalle', R`\droitegraduee[nom=$x$]{-4:4}
 \intervalle[blue]{[-2;3[}`, 'dessin'],
   ['Arbre de probabilités', R`\arbre{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}`, 'dessin'],
   ['Diagramme d’ensembles', R`\venn[region=inter,univers]{$A$}{$B$}`, 'dessin'],
+  ['Table d’une loi', R`\tableloi[nom=$+$,modulo=4,classes]{0,1,2,3}{\x+\y}`, 'dessin'],
+  ['Application', R`\application[depart=$E$,arrivee=$F$,nom=$f$]{$a$,$b$,$c$}{$1$,$2$}{1/1,2/1,3/2}`, 'dessin'],
 ];
 
 export const AIDE = [
@@ -323,6 +349,7 @@ export const AIDE = [
     [R`\solide[z={(\x*\x-\y*\y)/3}]{surface}`, 'Surface ; « domaine x={-2:2} », « maille={18} ».'],
     [R`\solide[profil={sqrt(\t)},domaine={0:3},axe=x,angle=\a]{revolution}`, 'Une courbe tourne autour d’un axe.']]],
   ['Schémas', [
+    [R`\repere[complexe]{-1:5}{-1:4}`, 'Repère gradué du plan complexe.'],
     [R`\droitegraduee{-4:4} \intervalle[blue]{[-2;3[}`, 'Droite graduée et intervalle.'],
     [R`\arbre{$A$:$0{,}3$ {$B$:…},$\bar A$:$0{,}7$}`, 'Arbre pondéré ; les nœuds s’appellent N-1, N-1-2…'],
     [R`\chaine{$x$/$\times 3$/$\div 3$,$3x$}`, 'Étapes reliées par des flèches, et le retour.'],
@@ -331,10 +358,22 @@ export const AIDE = [
     [R`\cercletrigo[valeurs]{60}`, 'Cercle trigonométrique, angle en degrés.'],
     [R`\champ{-\y,\x}{-2:2:.5}{-2:2:.5}`, 'Champ de vecteurs ; « pente » pour une équation différentielle.'],
     [R`\pie{45/Maths,30/Physique,25/SVT} \moustache{2,4,5,7,10} \modeleaire{$a$,$b$}{$c$}`, 'Secteurs, boîte à moustaches, modèle d’aire.']]],
+  ['Algèbre et arithmétique', [
+    [R`\tableloi[nom=$\times$,modulo=5,classes,marque=1]{1,2,3,4}{\x*\y}`, 'Table calculée. Écrite à la main : {e,a}{e,a;a,e}.'],
+    [R`\horloge[pas=3]{7}`, 'Classes modulo 7, en ajoutant 3. « fois=2 » multiplie par 2.'],
+    [R`\treillis[marque={1,2,6}]{12}`, 'Diviseurs reliés entre eux.'],
+    [R`\crible{50} \pavage{21}{15}`, 'Nombres premiers ; algorithme d’Euclide avec des carrés.'],
+    [R`\produitmatrices[case=1-2]{1,2;3,4}{5,6;7,8}`, 'Une ligne fois une colonne.'],
+    [R`\application[nom=$f$]{$a$,$b$}{$1$,$2$}{1/1,2/1}`, 'Flèches entre deux ensembles.'],
+    [R`… avance=\u`, 'Le schéma se construit quand \\u augmente.']]],
+  ['Maths dans une étiquette', [
+    [R`\node {$\qty{9.8}{\metre\per\second\squared}$};`, 'Unités. Aussi \\ce{H2O}, \\systeme{x+y=1,x-y=3}, \\polylongdiv, \\opdiv, \\dv{f}{x}.']]],
   ['Repères et diagrammes', [
     [R`\begin{semilogyaxis} \begin{polaraxis} \begin{groupplot}`, 'Échelle logarithmique, repère polaire, repères alignés.'],
     [R`\addplot3[surf,domain=-2:2,samples=17] {x^2-y^2};`, 'Surface ; aussi mesh, contour gnuplot, quiver.'],
-    [R`\begin{tikzcd} A \arrow[r,"f"] & B \end{tikzcd}`, 'Diagramme de flèches.'],
+    [R`\begin{tikzcd} A \arrow[r,"f"] & B \end{tikzcd}`, 'Diagramme de flèches. Un code copié de quiver.app marche tel quel.'],
+    [R`… two heads, hook, dashed, crossing over, bend left`, 'Styles des flèches ; « crossing over » passe devant.'],
+    [R`\xymatrix{A \ar[r]^f \ar'[d][dd] & B \\ …}`, 'Écriture xy-pic ; \\ar’[d][dd] passe derrière ce qu’elle croise.'],
     [R`\graph {a -> {b,c} -> d};`, 'Graphe ; subgraph K_n[n=5] pour un graphe complet.'],
     [R`\node[state] (a) {$A$}; \path (a) edge[loop above] (a);`, 'Automate, chaîne de Markov.']]],
   ['Simulations', [

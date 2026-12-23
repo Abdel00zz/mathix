@@ -1,0 +1,15 @@
+% B, B^2, B^3 : la diagonale de 1 sort de la matrice
+%! vue -2.35:2.35 -2:2.3
+% etape {Voici $B{.}$ Ses deux $1$ sont à droite de la diagonale.} : | a=1 0.9s
+% etape {$B^2$ : les $1$ avancent d’un cran, un seul reste.} : m=1 1.4s
+% etape {$B^3$ : il sort à son tour. Il ne reste que des zéros.} : m=2 1.4s
+% bilan {$B^3=O$ : la formule du binôme n’a que \bleu{trois} termes.} : k=1 0.8s
+\foreach \i in {-1,0} \foreach \j in {-1,0,1} { \node[gray!70,opacity={1-\a*max(0,1-1.6*abs(\j-(\i+1+\m)))}] at ({1.05*\j},{-.95*\i-.2}) {$0$}; }
+\foreach \j in {-1,0,1} { \node[gray!70] at ({1.05*\j},-1.15) {$0$}; }
+\draw[semithick] (-1.62,1.2) to[bend right=12] (-1.62,-1.6);
+\draw[semithick] (1.62,1.2) to[bend left=12] (1.62,-1.6);
+\foreach \c/\l in {0/-1,1/0} { \pgfmathsetmacro{\x}{1.05*(\c+\m)} \pgfmathsetmacro{\q}{\a*max(0,min(1,1-3*(\c+\m-1.05)))}
+  \fill[white,opacity=\q] (\x,{-.95*\l-.2}) circle (.36); \fill[blue!14,opacity=\q] (\x,{-.95*\l-.2}) circle (.36); \node[blue,opacity=\q] at (\x,{-.95*\l-.2}) {$1$}; }
+\node[opacity={max(0,1-3*\m)}] at (0,1.85) {$B$};
+\node[opacity={max(0,1-3*abs(\m-1))}] at (0,1.85) {$B^2$};
+\node[opacity={max(0,3*\m-5)}] at (0,1.85) {$B^3$};

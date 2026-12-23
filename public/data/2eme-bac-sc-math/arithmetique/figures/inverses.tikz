@@ -1,0 +1,9 @@
+% modulo 6 : quelles classes ont un inverse ?
+%! vue -0.65:4.55 -4.5:0.6
+% etape {Voici les produits modulo $6{.}$} : | t=1 0.8s
+% etape {Une classe est inversible si sa ligne contient $\bleu{\overline1}{.}$} : u=1 0.9s | u=5 1.6s
+% bilan {Seuls $\overline1$ et $\overline5$ : $1$ et $5$ sont premiers avec $6{.}$} : k=1 0.8s
+\begin{scope}[opacity=\t]
+\tableloi[nom=$\times$,modulo=6,classes,cote=.78]{1,2,3,4,5}{\x*\y}
+\end{scope}
+\foreach \i in {1,5} { \draw[blue,thick,rounded corners=4pt,opacity={max(0,min(1,\u-\i+1))}] ({.78*\i-.34},{-.78*\i-.34}) rectangle ({.78*\i+.34},{-.78*\i+.34}); }

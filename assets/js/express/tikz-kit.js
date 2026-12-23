@@ -24,6 +24,7 @@
      \cx{\num{a}}{\num{b}}        a + bi bien écrit ; \cxp ajoute les parenthèses utiles
      \radian{\num{60}}            π/3 (angle entier, en degrés)
    ========================================================================== */
+import { moderniser } from './maths.js';
 
 /* ---------- commandes de texte ---------- */
 const ARG = '\\{((?:[^{}]|\\{,\\})*)\\}';
@@ -129,7 +130,7 @@ function simple(t, tex) {
 export function monterFigure(box, cible, code, { MT, tex = () => null, fait = () => false, lectures = false }) {
   if (box._fig) return box._fig;
   const stage = box.querySelector('.stage'), C = commentaires(code);
-  MT.choisisKatex({ renderToString(s) { const h = tex(developpe(s)); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
+  MT.choisisKatex({ renderToString(s) { const h = tex(developpe(moderniser(s))); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
 
   const trouves = () => Object.fromEntries(C.trou.map((t) => [t.n, fait(t.rep) ? 1 : 0]));
   const large = box.clientWidth || cible.clientWidth || 500;

@@ -131,6 +131,12 @@ fn expand_once(tex: &str) -> (String, bool) {
     let map = macro_map();
 
     while i < chars.len() {
+        // `\\d` est un saut de ligne suivi de « d », pas la commande `\d` : le couple passe tel quel.
+        if chars[i] == '\\' && i + 1 < chars.len() && !chars[i + 1].is_ascii_alphabetic() {
+            out.extend([chars[i], chars[i + 1]]);
+            i += 2;
+            continue;
+        }
         if chars[i] == '\\' && i + 1 < chars.len() && chars[i + 1].is_ascii_alphabetic() {
             let start = i + 1;
             let mut end = start;

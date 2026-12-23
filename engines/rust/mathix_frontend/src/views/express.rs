@@ -19,7 +19,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "2.4.0";
+pub(crate) const TIKZ_V: &str = "2.6.0";
 
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
@@ -142,7 +142,7 @@ fn boite(tex: &str, grand: bool, c: &Ctx) -> Boite {
     Boite { w: b.w * KATEX, h: b.h * KATEX, d: b.d * KATEX }
 }
 
-/// Un trou : une goutte « ? » qui révèle la réponse (`clic`) ou qui ouvre des choix (`choix`).
+/// Un trou : un cadre bleu pâle qui révèle la réponse (`clic`) ou qui ouvre des choix (`choix`).
 fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
     let id = b.id.clone().unwrap_or_default();
     let meta = c.trous.and_then(|t| t.get(&id)).unwrap_or(&Value::Null);
@@ -168,13 +168,13 @@ fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
         let _ = write!(attrs, r#" data-err="{}""#, esc_attr(&Value::Object(e.clone()).to_string()));
     }
     let body = if choix.is_empty() {
-        format!(r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>?</button>"#)
+        format!(r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>···</button>"#)
     } else {
         let mut all = vec![b.answer.trim()];
         all.extend(choix);
         let list = serde_json::to_string(&all).unwrap_or_default();
         format!(
-            r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="choix" aria-label="Trou : choisir la réponse" title="Choisir" aria-haspopup="true" aria-expanded="false" data-choices="{}"{attrs}>?</button>"#,
+            r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="choix" aria-label="Trou : choisir la réponse" title="Choisir" aria-haspopup="true" aria-expanded="false" data-choices="{}"{attrs}>···</button>"#,
             esc_attr(&list)
         )
     };
@@ -571,7 +571,7 @@ impl<'a> Figs<'a> {
             return String::new();
         }
         self.figures.set(self.figures.get() + 1);
-        format!(r#"<{tag} class="legende"><b>Figure {}<span class="dp">&#8239;:</span></b> <em>{}</em></{tag}>"#, self.figures.get(), mk(texte, &Ctx::plain()))
+        format!(r#"<{tag} class="legende"><b>Figure {}<span class="dp">&#8239;:</span></b> <em>{}</em></{tag}>"#, self.figures.get(), mk(&inversion_liee(texte), &Ctx::plain()))
     }
     fn chapter_dir(&self) -> String {
         format!("data/{}/{}", self.page.class_id, self.page.chapter_id)
@@ -686,7 +686,7 @@ const GENRES: [(&str, &str); 27] = [
     ("definitions", "def"), ("definition", "def"), ("proprietes", "def"), ("propriete", "def"),
     ("theoreme", "def"), ("proposition", "def"), ("corollaire", "def"), ("regle", "def"), ("consequence", "def"),
     ("la methode pas a pas", "met"), ("methode", "met"), ("principe", "met"), ("astuce", "met"), ("cela permet de", "met"),
-    ("exemples", "ex"), ("exemple", "ex"), ("a retenir", "ret"), ("remarques", "ret"), ("remarque", "ret"), ("intuition", "ret"),
+    ("exemples", "ex"), ("exemple", "ex"), ("a retenir", "ret"), ("remarques", "rem"), ("remarque", "rem"), ("intuition", "rem"),
     ("cas particuliers", "ret"), ("cas particulier", "ret"), ("attention", "att"), ("piege", "att"), ("erreur frequente", "att"),
     ("demonstration", "neu"), ("preuve", "neu"),
 ];
@@ -729,7 +729,7 @@ fn majuscule(s: &str) -> String {
 
 /// En-tête d'un bloc et classe de sa section : un genre devient un badge, tout autre titre reste un titre.
 /// `rang` place un titre dans la page : `(2, "1.")` sous le paragraphe A., `(3, "a.")` sous le 1.
-fn entete(titre: &str, ar: &str, c: &Ctx, (niveau, rang): (u8, &str), autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
+fn entete(titre: &str, ar: &str, rep: &str, c: &Ctx, (niveau, rang): (u8, &str), autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
     if titre.trim().is_empty() && ar.trim().is_empty() {
         return (String::new(), String::new());
     }
@@ -749,7 +749,7 @@ fn entete(titre: &str, ar: &str, c: &Ctx, (niveau, rang): (u8, &str), autre: imp
             let num = if rang.is_empty() { String::new() } else { format!(r#"<span class="num">{rang}</span> "#) };
             // Le sous-sous-paragraphe d'une idée est un h4.
             let h = if niveau == 3 { 4 } else { 3 };
-            (String::new(), format!(r#"<header class="titre n{niveau}{qst}"><h{h}>{num}<span class="t">{h3}</span></h{h}>{badge}</header>"#))
+            (String::new(), format!(r#"<header class="titre n{niveau}{qst}"><h{h}>{num}<span class="t">{h3}</span></h{h}>{badge}{}</header>"#, if question { reponse_titre(rep, c) } else { String::new() }))
         }
     }
 }
@@ -762,8 +762,8 @@ fn nom_formule(v: &Value) -> &str {
 }
 
 /// Mots qui mènent droit à la formule : « OABC est un parallélogramme si » se lit d'une traite.
-const LIAISONS: [&str; 20] = [
-    "si", "est", "sont", "vaut", "valent", "donne", "donnent", "donc", "alors", "que", "car", "par", "avec", "pour", "de", "à", "et", "ou", "où", "quand",
+const LIAISONS: [&str; 22] = [
+    "le", "la", "si", "est", "sont", "vaut", "valent", "donne", "donnent", "donc", "alors", "que", "car", "par", "avec", "pour", "de", "à", "et", "ou", "où", "quand",
 ];
 
 /// Phrase d'annonce, avec ses deux-points : ils séparent la condition ou le nom de ce qui est encadré.
@@ -1030,6 +1030,15 @@ fn formule_seule(p: &str) -> Option<&str> {
     let t = p.trim().strip_prefix('$')?;
     (math_end(p.trim(), 0) == Some(p.trim().len() - 1)).then(|| t.strip_suffix('$')).flatten()
 }
+/// Un paragraphe ou une formule qui n'est qu'un diagramme (`tikzcd`, `\\xymatrix`, `tikzpicture`),
+/// entre `$…$` ou non : le moteur de figures le dessine.
+fn schema_seul(p: &str) -> Option<&str> {
+    let t = p.trim();
+    let t = formule_seule(t).or_else(|| t.strip_prefix("\\[").and_then(|t| t.strip_suffix("\\]"))).unwrap_or(t).trim();
+    let env = ["tikzcd", "tikzpicture"].iter().any(|e| t.starts_with(&format!("\\begin{{{e}}}")) && t.ends_with(&format!("\\end{{{e}}}")));
+    (env || t.starts_with("\\xymatrix") && t.ends_with('}')).then_some(t)
+}
+
 fn mk_resultat(p: &str, c: &Ctx) -> String {
     formule_seule(p).map_or_else(|| mk(p, c), |t| formule_coupable(t, c))
 }
@@ -1059,6 +1068,7 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
     }
     let items = || v["items"].as_array().map(Vec::as_slice).unwrap_or_default();
     match v["t"].as_str().unwrap_or("p") {
+        "p" | "eq" if schema_seul(text_of(v, "text")).is_some() => figure_html(&json!({ "kind": "tikz", "frame": false, "alt": text_of(v, "alt"), "width": v["width"], "aspect": v["aspect"], "code": schema_seul(text_of(v, "text")) }), f),
         "p" => paragraphe(text_of(v, "text"), c),
         "eq" => lignes_html(std::slice::from_ref(v), c),
         "ul" | "ol" => {
@@ -1136,7 +1146,42 @@ fn elements(v: &Value, c: &Ctx, f: &Figs) -> String {
 
 /* ── Blocs ──────────────────────────────────────────────────────────────── */
 
-fn qst_h3_inner(raw: &str, c: &Ctx) -> (bool, String) {
+/// « va-t-il », « est-elle », « peut-on » : un verbe et son sujet ne se séparent pas en fin de
+/// ligne. Un signe de liaison invisible suit chacun de leurs traits d'union, hors des formules.
+fn inversion_liee(s: &str) -> String {
+    const SUJETS: [&str; 9] = ["t", "il", "elle", "on", "ils", "elles", "ce", "je", "nous"];
+    s.split('$')
+        .enumerate()
+        .map(|(i, p)| {
+            if i % 2 == 1 || !p.contains('-') {
+                return p.to_string();
+            }
+            let mut out = String::with_capacity(p.len() + 8);
+            for (j, m) in p.split('-').enumerate() {
+                if j > 0 {
+                    out.push('-');
+                    let mot = m.split(|c: char| !c.is_alphabetic()).next().unwrap_or("");
+                    if SUJETS.contains(&mot) {
+                        out.push('\u{2060}');
+                    }
+                }
+                out.push_str(m);
+            }
+            out
+        })
+        .collect::<Vec<_>>()
+        .join("$")
+}
+
+/// Réponse courte d'un titre en question, cachée sous lui : la goutte « ? » la révèle.
+fn reponse_titre(rep: &str, c: &Ctx) -> String {
+    if rep.trim().is_empty() { String::new() } else { format!(r#"<p class="q-rep" hidden>{}</p>"#, mk(rep.trim(), c)) }
+}
+
+/// Titre en question : le mot visé, puis un « ? » en forme de goutte. `rep` (champ `reponse`) en fait
+/// un bouton ; sans réponse, la goutte n'est qu'un signe.
+fn qst_h3_inner(raw: &str, rep: &str, c: &Ctx) -> (bool, String) {
+    let raw = &*inversion_liee(raw);
     let trimmed = raw.trim();
     let is_q = trimmed.ends_with('?');
     if !is_q {
@@ -1158,7 +1203,10 @@ fn qst_h3_inner(raw: &str, c: &Ctx) -> (bool, String) {
     };
     (
         true,
-        format!(r#"<span class="q-corps">{inner}&#x202f;<span class="q-pt">?</span></span>"#),
+        format!(
+            r#"<span class="q-corps">{inner}&#x202f;<span class="q-pt"{}>?</span></span>"#,
+            if rep.trim().is_empty() { "" } else { r#" role="button" tabindex="0" aria-expanded="false" aria-label="Réponse courte" title="Réponse courte""# }
+        ),
     )
 }
 
@@ -1192,13 +1240,13 @@ fn rangs(blocs: &[Value]) -> Vec<(u8, String)> {
 }
 
 fn idee_html(blk: &Value, c: &Ctx, f: &Figs, place: (u8, &str)) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, place, |t| qst_h3_inner(t, c));
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), text_of(blk, "reponse"), c, place, |t| qst_h3_inner(t, text_of(blk, "reponse"), c));
     let cls = if head.is_empty() { " idee--intro" } else { &cls };
     format!(r#"<section class="idee{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
 fn cadre_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, (3, ""), |t| (false, mk(t, c)));
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), "", c, (3, ""), |t| (false, mk(t, c)));
     format!(r#"<section class="cadre{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
@@ -1410,11 +1458,12 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         let c0 = Ctx::plain();
         let _ = write!(
             body,
-            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1"><span class="let">{}.</span> <span class="t">{}</span></h2>{}</header>"#,
+            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1"><span class="let">{}.</span> <span class="t">{}</span></h2>{}{}</header>"#,
             esc_attr(text_of(s, "court")),
             section_letter(i),
-            qst_h3_inner(text_of(s, "title"), &c0).1,
-            ar_badge(text_of(s, "titleAr"), "p", &c0)
+            qst_h3_inner(text_of(s, "title"), text_of(s, "reponse"), &c0).1,
+            ar_badge(text_of(s, "titleAr"), "p", &c0),
+            reponse_titre(text_of(s, "reponse"), &c0)
         );
         // Une ancienne fiche écrit parfois dans `depart` le texte d'ouverture de la section :
         // il se lit comme un paragraphe. Le couple « départ / objectif » n'est plus affiché.
@@ -1536,11 +1585,11 @@ mod tests {
     }
 
     #[test]
-    fn un_trou_est_une_goutte_qui_revele_la_reponse() {
+    fn un_trou_revele_la_reponse_au_toucher() {
         let trous = json!({ "a": { "choix": ["3"] } });
         let c = Ctx { trous: trous.as_object(), bid_prefix: None, colonnes: None };
         let h = mk(r"vaut \blank[a]{2}", &c);
-        assert!(h.contains(r#"data-mode="clic""#) && h.contains(">?</button>") && !h.contains("data-choices"), "{h}");
+        assert!(h.contains(r#"data-mode="clic""#) && h.contains(">···</button>") && !h.contains("data-choices"), "{h}");
     }
 
     #[test]
@@ -1580,6 +1629,17 @@ mod tests {
         assert!(html.contains(r#"<b class="let">B.</b> Calculer</span>"#), "{html}");
         assert!(html.contains(r#"<p class="geste">Remplacer "#), "{html}");
         assert!(html.contains("Ouverture seule.") && !html.contains("Texte masqué.") && !html.contains("But masqué."));
+    }
+
+    #[test]
+    fn la_goutte_d_un_titre_revele_sa_reponse() {
+        let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [{ "id": "a", "title": "Où est $z$ ?", "reponse": "Au point $M$.", "blocks": [
+            { "type": "idee", "title": "Avec réponse ?", "reponse": "Oui." }, { "type": "idee", "title": "Sans réponse ?" }, { "type": "idee", "title": "Pas une question", "reponse": "Rien." }
+        ] }] });
+        let html = render_express_view(&doc, &page());
+        assert_eq!(html.matches(r#"<p class="q-rep" hidden>"#).count(), 2, "{html}");
+        assert_eq!(html.matches(r#"<span class="q-pt" role="button""#).count(), 2, "{html}");
+        assert!(html.contains(r#"<span class="q-pt">?</span>"#) && html.contains(">Oui.</p></header>") && !html.contains("Rien."), "{html}");
     }
 
     #[test]
@@ -1629,5 +1689,26 @@ mod tests {
         assert!(d.contains(r#"data-kind="tikz""#) && d.contains("figures/vieux.tikz"), "{d}");
         let m = figure_html(&json!({ "kind": "media", "src": "img/a.png", "align": "right" }), &f);
         assert!(m.contains("fig--right") && m.contains("<img src=\"public/data/2eme-bac-sc-ex/complexes/img/a.png\""), "{m}");
+    }
+
+    /// Un diagramme écrit comme une formule est dessiné, sans cadre ; une vraie formule reste une formule.
+    #[test]
+    fn diagramme_seul_devient_une_figure() {
+        let p = page();
+        let (f, c) = (Figs::new(&p), Ctx::plain());
+        for t in [r#"\begin{tikzcd}A\arrow[r,"f"]&B\end{tikzcd}"#, r"$\xymatrix{A \ar[r] & B}$", r"\[\begin{tikzpicture}\draw (0,0)--(1,1);\end{tikzpicture}\]"] {
+            let h = element(&json!({ "t": "eq", "text": t, "alt": "Une flèche", "aspect": 2 }), &c, &f);
+            assert!(h.contains(r#"data-kind="tikz""#) && h.contains("data-code=") && h.contains("aspect-ratio:2"), "{h}");
+        }
+        assert!(schema_seul(r"$x^2+1$").is_none());
+        assert!(schema_seul(r"Voici \begin{tikzcd}A\end{tikzcd}").is_none(), "du texte autour : paragraphe");
+    }
+
+    /// Dans un titre, le verbe reste avec son sujet ; les autres traits d'union restent libres.
+    #[test]
+    fn le_verbe_reste_avec_son_sujet() {
+        assert_eq!(inversion_liee("Pourquoi n’y en a-t-il pas d’autres ?"), "Pourquoi n’y en a-\u{2060}t-\u{2060}il pas d’autres ?");
+        assert_eq!(inversion_liee("Peut-on lire $a-il$ ?"), "Peut-\u{2060}on lire $a-il$ ?");
+        assert_eq!(inversion_liee("Qu’est-ce qu’un sous-anneau ?"), "Qu’est-\u{2060}ce qu’un sous-anneau ?");
     }
 }

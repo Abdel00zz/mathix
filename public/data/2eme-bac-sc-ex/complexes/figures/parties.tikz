@@ -1,16 +1,15 @@
-% partie réelle et partie imaginaire : deux pas pour aller de O à M
-%! vue -0.9:4.5 -0.9:3.3
+% partie réelle et partie imaginaire : lues sur les deux axes gradués
+%! vue -0.7:4.9 -0.8:3.4
 % etape {Voici le point $M$, d’affixe $z=3+2i{.}$} : | m=1 ~pose 0.8s
-% etape {Vers la droite : $\operatorname{Re}(z)=\bleu{3}{.}$} : u=1 | a=1 0.6s
-% etape {Vers le haut : $\operatorname{Im}(z)=\bleu{2}{.}$} : v=1 | b=1 0.6s
+% etape {Sur l’axe horizontal, on lit $\operatorname{Re}(z)=\bleu{3}{.}$} : p=1 | u=1 | a=1 0.6s
+% etape {Sur l’axe vertical, on lit $\operatorname{Im}(z)=\bleu{2}{.}$} : q=1 | v=1 | b=1 0.6s
 % bilan {$z=\operatorname{Re}(z)+i\operatorname{Im}(z)$} : c=1, d=1 ~cascade 1.4s
-\draw[->,gray] (-0.9,0) -- (4.4,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
-\draw[->,gray] (0,-0.9) -- (0,3.2) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
-\node[below left,font=\small,darkgray] at (0,0) {$O$};
-\draw[gray,dashed,trace=\v] (0,2) -- (3,2);
+\repere[complexe]{-0.7:4.8}{-0.8:3.3}
+\draw[gray,dashed,trace=\p] (3,2) -- (3,0);
+\draw[gray,dashed,trace=\q] (3,2) -- (0,2);
 \draw[->,blue,very thick,trace=\u] (0,0) -- (3,0);
-\draw[->,blue,very thick,trace=\v] (3,0) -- (3,1.93);
-\node[blue,below=4pt,ecris=\a,pulse=\c] at (1.5,0) {$3$};
-\node[blue,right=4pt,ecris=\b,pulse=\d] at (3,1) {$2$};
-\fill[pousse=\m] (3,2) circle (1.8pt);
-\node[above right,opacity=\m] at (3,2) {$M$};
+\draw[->,blue,very thick,trace=\v] (0,0) -- (0,2);
+\node[blue,above=3pt,ecris=\a,pulse=\c] at (1.5,0) {$3$};
+\node[blue,right=4pt,ecris=\b,pulse=\d] at (0,1) {$2$};
+\fill[pousse=\m] (3,2) circle (1.9pt);
+\node[above right=1pt,opacity=\m] at (3,2) {$M(z)$};

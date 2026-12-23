@@ -1,0 +1,16 @@
+% Bézout : des sauts de 3 et de 5 pour atteindre 1
+%! vue -0.55:6.75 -1.35:1.85
+% etape {Avec des sauts de $3$ et de $5$, peut-on arriver à $1$ ?} : | c=1 0.8s
+% etape {On avance deux fois de $3{.}$} : u=2 1.8s
+% etape {On recule une fois de $5$ : on est à $\bleu{1}{.}$} : v=1 1.4s | p=1 0.6s
+% bilan {$3\times2+5\times(-1)=\bleu{1}$} : k=1 0.8s
+\draw[->,gray] (-0.3,0) -- (6.65,0);
+\foreach \n in {0,1,...,7} { \draw[gray] ({.9*\n},-.08) -- ({.9*\n},.08); }
+\foreach \n in {0,3,6} { \node[darkgray] at ({.9*\n},-.4) {$\n$}; }
+\fill (0,0) circle (2.4pt);
+\foreach \k in {1,2} { \draw[->,thick,trace={\u-\k+1}] ({2.7*(\k-1)},.1) to[bend left=50] node[above,opacity={max(0,min(1,\u-\k+1))}] {$+3$} ({2.7*\k},.1); }
+\draw[->,blue,thick,trace=\v] (5.4,-.12) to[bend left=32] (.9,-.12);
+\node[blue,ecris=\v] at (3.15,-1.12) {$-5$};
+\draw[blue,opacity=\c] (.9,0) circle (4pt);
+\fill[blue,opacity=\v] (.9,0) circle (2.8pt);
+\node[blue,opacity=\c,pulse=\p] at (.9,.4) {$1$};

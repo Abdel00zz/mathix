@@ -1,0 +1,16 @@
+% ln change les produits en sommes
+%! vue -0.9:6.7 -2:2
+% etape {En haut, on multiplie par $2$ à chaque pas.} : | a=3 2s
+% etape {En bas, $\ln$ transforme chaque pas en une addition.} : b=3 2s
+% bilan {$\ln(x\times y)=\ln x+\ln y$ : $\ln$ est un \bleu{morphisme}.} : k=1 0.8s
+\draw[->,gray] (-.4,.55) -- (6.55,.55);
+\draw[->,gray] (-.4,-.75) -- (6.55,-.75);
+\foreach \i/\t/\s in {0/1/0,1/2/{\ln2},2/4/{2\ln2},3/8/{3\ln2}} {
+  \draw ({1.9*\i},.46) -- ({1.9*\i},.64); \node[above] at ({1.9*\i},.62) {$\t$};
+  \draw[gray!55,dashed,opacity={max(0,min(1,\b-\i+1))}] ({1.9*\i},.42) -- ({1.9*\i},-.6);
+  \draw ({1.9*\i},-.84) -- ({1.9*\i},-.66); \node[blue,below,opacity={max(0,min(1,\b-\i+1))}] at ({1.9*\i},-.86) {$\s$};
+}
+\foreach \i in {0,1,2} {
+  \draw[->,trace={\a-\i}] ({1.9*\i+.18},1.02) to[bend left=30] node[above,opacity={max(0,min(1,\a-\i))}] {\small $\times2$} ({1.9*\i+1.72},1.02);
+  \draw[->,blue,trace={\b-\i}] ({1.9*\i+.5},-1.35) to[bend right=24] node[below,opacity={max(0,min(1,\b-\i))}] {\small $+\ln2$} ({1.9*\i+1.4},-1.35);
+}

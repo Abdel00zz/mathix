@@ -82,7 +82,7 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 |---|---|---|
 | `p` | `text` | paragraphe |
 | `ul`, `ol` | `items[]` | listes |
-| `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` signale une formule à retenir : fin cadre bleu |
+| `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` signale une formule à retenir : fin cadre bleu. Un `text` qui n’est qu’un diagramme (`tikzcd`, `\xymatrix`, `tikzpicture`) est dessiné, sans cadre ; `alt`, `aspect` et `width` le décrivent et lui réservent sa place |
 | `lot` | `items[{text, label}]` | résultats côte à côte, nom dessous |
 | `lignes` | `items[{label, text, encadre}]` | une puce par idée : `label` est un nom court (« Produit ») ou une phrase que la formule termine (« $OABC$ est un parallélogramme si »), puis la formule encadrée sur la même ligne, ou dessous si la place manque ; une formule nommée toute seule n’a pas de puce |
 | `table` | `head[]`, `rows[[…]]`, `rowHead`, `cols[]` (largeurs %) | tableau |
@@ -97,8 +97,8 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 est une question directe : « Comment diviser ? ». `court` est le nom donné dans le sommaire.
 
 **Badges.** Un titre, un `label` ou un paragraphe qui commence par `\textbf{…}` reçoit un badge
-s'il annonce un genre : un petit mot sans fond ni cadre, bleu pour ce qu'on garde (Définition, Propriété,
-Méthode, À retenir…), gris pour Exemple et Démonstration, noir pour Attention. La liste est dans `views/express.rs` (`GENRES`).
+s'il annonce un genre : un petit mot sans fond ni cadre. Bleu pour ce qu'on garde (Définition, Propriété,
+Méthode, À retenir…), vert pour Exemple, rouge pour Attention (avec un filet rouge), gris pour Remarque et Démonstration. La liste est dans `views/express.rs` (`GENRES`).
 
 ## 3. Texte balisé
 
@@ -113,8 +113,7 @@ Le texte suit les conventions Mathix : `$…$` pour les formules (KaTeX + macros
 
 ### 3.1 Trous
 
-Un trou est une goutte mauve marquée « ? ». Au toucher, elle s'incline, passe au sauge et révèle la réponse
-en Newsreader italique. Les réglages `choix` et `erreurs` d'un trou sont gardés, mais ne servent que si
+Un trou est un cadre bleu pâle à trois points. Au toucher, il révèle la réponse en bleu. Les réglages `choix` et `erreurs` d'un trou sont gardés, mais ne servent que si
 `"mode": "choix"` est écrit : le trou propose alors une liste.
 
 ```jsonc
@@ -286,10 +285,20 @@ des `choix`.
 `idee` avec `"niveau": 3`, qui précise celle d'avant). Les numéros sont automatiques ; un titre seul à son
 niveau n'en prend pas.
 
+**La goutte.** Le « ? » qui termine un titre est une goutte mauve à signe clair. Le champ `reponse` (section ou
+`idee`) la rend tactile : elle s'incline, passe au sauge et révèle une réponse courte sous le titre, en Newsreader
+italique. Une phrase, l'idée seulement : jamais la réponse d'un trou qui suit. Sans `reponse`, la goutte n'est qu'un signe.
+
+**Tailles.** Sur téléphone et tablette, les textes sont 10 % plus petits que sur ordinateur (`--t` dans `express.css`).
+
 **Calme.** Quatre espaces seulement (`--e1` à `--e4` : dans un bloc, entre deux blocs, entre deux idées,
-entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (la goutte
-mauve « ? », seule touche de mauve et de sauge), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
+entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (le cadre
+bleu pâle), une seule goutte (le « ? » des titres), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
 (`~pose`) ; `~rebond` attire l'œil, on l'évite dans une leçon.
+
+**Repère gradué.** Une figure de coordonnées commence par `\repere[complexe]{-0.8:5}{-0.8:4}` : quadrillage léger, axes,
+graduations. On choisit des points à coordonnées entières, pour que l'élève lise le résultat sur les axes. L'animation montre
+la méthode, un geste à la fois : pour un vecteur, la différence des affixes sur chaque axe, puis le vecteur ramené en $O$.
 
 **Géométrie, espace, schémas.** Le moteur connaît les commandes de `tkz-euclide` (`\tkzDefTriangleCenter`,
 `\tkzInterLC`…), les solides (`\solide[arete=2,coupe={A,C,F}]{cube}`, arêtes cachées en pointillés, `patron=\u`)

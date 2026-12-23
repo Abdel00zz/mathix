@@ -1,46 +1,10 @@
-/* Diagrammes écrits en abrégé dans LaTeX : tikz-cd et la bibliothèque graphs.
-   Chacun devient du TikZ ordinaire dès la lecture ; l'export garde le code d'origine. */
+/* La bibliothèque graphs : « \graph { a -> {b, c} -> d }; » devient du TikZ ordinaire dès la
+   lecture ; l'export garde le code d'origine. */
 import { ErreurTikz } from './expression.js';
 import { options, coupe, nu, groupe } from './lecture.js';
 
 const par = (o, k, d) => { const x = o.find(e => e[0] === k); return x ? x[1] : d; };
 const N = x => String(+x.toFixed(4));
-
-/* ---------- tikz-cd ---------- */
-const LIGNE = { tiny: 0.45, small: 0.9, scriptsize: 1.35, normal: 1.8, large: 2.7, huge: 3.6 }, COLONNE = { tiny: 0.6, small: 1.2, scriptsize: 1.8, normal: 2.4, large: 3.6, huge: 4.8 };
-let rang = 0;
-/** « \arrow[r, "f"] » et l'ancienne forme « \arrow{r}{f} », retirées de la cellule. */
-function fleches(cel) {
-  const F = []; let t = '', i = 0, m; const re = /\\(?:arrow|ar)(?![A-Za-z])/g;
-  while ((m = re.exec(cel))) {
-    let k = re.lastIndex, o = ''; const saute = () => { while (/\s/.test(cel[k] || '')) k++; };
-    t += cel.slice(i, m.index); saute();
-    if (cel[k] === '[') { const f = groupe(cel, k); o = cel.slice(k + 1, f); k = f + 1; }
-    for (let n = 0; saute(), cel[k] === '{'; n++) { const f = groupe(cel, k), x = cel.slice(k + 1, f); o += (o ? ',' : '') + (n ? `"${x}"` : x); k = f + 1; }
-    F.push(o); i = re.lastIndex = k;
-  }
-  return [t + cel.slice(i), F];
-}
-export function commutatif(o, corps) {
-  const O = options(o), nom = `mtcd${++rang % 1e6}`, sep = par(O, 'sep'), em = (T, x) => (T[x] ? `${T[x]}em` : x || `${T.normal}em`), F = [];
-  const L = corps.split(/\\\\(?:\s*\[[^\]]*\])?/).map(l => coupe(l, '&')); if (L.length > 1 && !L.at(-1).join('').trim()) L.pop();
-  const M = L.map((l, i) => l.map((c, j) => { const [t, f] = fleches(c); f.forEach(x => F.push([i + 1, j + 1, x])); return t.trim() || '\\;'; }));
-  const autres = O.filter(([k]) => !/^(?:row sep|column sep|sep|cramped|ampersand replacement|arrows|cells|nodes)$/.test(k)).map(([k, x]) => (x === true ? k : `${k}={${x}}`)).join(',');
-  const T = F.map(([i, j, x]) => {
-    let li = i, co = j, bouts = ['', '>'], style = [], lien = [], E = [], dec = 0, mm;
-    for (const [k, v] of options(x)) {
-      if (v === true && /^[rlud]+$/.test(k)) { for (const c of k) if (c === 'r') co++; else if (c === 'l') co--; else if (c === 'd') li++; else li--; } else if (k === 'to' && (mm = /^(\d+)-(\d+)$/.exec(v))) { li = +mm[1]; co = +mm[2]; } else if (k === 'from' && (mm = /^(\d+)-(\d+)$/.exec(v))) { if (li === i && co === j) { li += +mm[1] - i; co += +mm[2] - j; } i = +mm[1]; j = +mm[2]; } else if (k[0] === '"') { const f = k.lastIndexOf('"'); E.push([k.slice(1, f), nu(k.slice(f + 1).trim() || ' ').replace(/^'\s*/, 'swap,') + (v === true ? '' : `={${v}}`)]); } else if (/^(?:shift left|shift right)$/.test(k)) dec += (k === 'shift left' ? 1 : -1) * (v === true ? 0.56 : /ex/.test(v) ? parseFloat(v) * 0.56 : /pt/.test(v) ? parseFloat(v) / 7.7 : parseFloat(v) * 0.56 || 0.56);
-      else if (k === 'hook') bouts[0] = '{Hooks[right]}'; else if (k === "hook'") bouts[0] = '{Hooks[left]}'; else if (k === 'two heads') bouts[1] = '>>'; else if (k === 'tail' || k === 'rightarrowtail') bouts[0] = '>'; else if (k === 'mapsto') bouts[0] = '|'; else if (k === 'leftrightarrow') bouts[0] = '<'; else if (k === 'leftarrow') bouts = ['<', '']; else if (k === 'no head' || k === 'dash') bouts[1] = ''; else if (k === 'no tail') bouts[0] = ''; else if (k === 'Rightarrow') { style.push('double', 'double distance=1.6pt'); bouts[1] = '{Implies}'; } else if (k === 'Leftrightarrow') { style.push('double', 'double distance=1.6pt'); bouts = ['{Implies}', '{Implies}']; } else if (k === 'equal' || k === 'equals') { style.push('double', 'double distance=1.6pt'); bouts = ['', '']; } else if (k === 'squiggly') style.push('decorate', 'decoration={snake,amplitude=1pt,segment length=5pt,post length=5pt}'); else if (k === 'dashrightarrow') style.push('dashed');
-      else if (/^(?:bend left|bend right|in|out|looseness|loop|loop above|loop below|loop left|loop right|relative)$/.test(k)) lien.push(v === true ? k : `${k}={${v}}`); else if (!/^(?:rightarrow|crossing over|phantom|start anchor|end anchor|pos|near start|near end|name)$/.test(k)) style.push(v === true ? k : `${k}={${v}}`); else if (k === 'phantom') style.push('draw=none');
-    }
-    if (!M[li - 1] || M[li - 1][co - 1] === undefined) throw new ErreurTikz(`tikzcd : la flèche « ${x} » sort du diagramme`);
-    const A = `${nom}-${i}-${j}`, B = `${nom}-${li}-${co}`, dx = co - j, dy = i - li, h = Math.hypot(dx, dy) || 1, u = [N(-dy / h * dec * 0.27), N(dx / h * dec * 0.27)];
-    const bord = (x, y) => (Math.abs(x) >= Math.abs(y) ? (x > 0 ? 'east' : 'west') : y > 0 ? 'north' : 'south'), P = (n, x, y) => (dec ? `($(${n}.${bord(x, y)})+(${u[0]}cm,${u[1]}cm)$)` : `(${n})`);
-    const mots = E.map(([t, q]) => `node[${/description/.test(q) ? 'midway,fill=white,inner sep=1.5pt,' : 'auto,inner sep=2.6pt,'}${q.replace(/\bdescription\b,?/, '')}] {\\small $${t.replace(/^\$|\$$/g, '')}$}`).join(' ');
-    return `\\draw[${bouts[0]}-${bouts[1]}${style.length ? ',' + style.join(',') : ''}] ${P(A, dx, dy)} to[${lien.join(',')}] ${mots} ${P(B, -dx, -dy)};`;
-  });
-  return `\\begin{scope}[>=To${autres ? ',' + autres : ''}]\n\\matrix (${nom}) [matrix of math nodes,row sep=${em(LIGNE, par(O, 'row sep', sep))},column sep=${em(COLONNE, par(O, 'column sep', sep))}] {${M.map(l => l.join(' & ')).join(' \\\\ ')}};\n${T.join('\n')}\n\\end{scope}`;
-}
 
 /* ---------- \graph { a -> {b, c} -> d } ---------- */
 const LIENS = /^(<->|->|<-|--|-!-)/;
