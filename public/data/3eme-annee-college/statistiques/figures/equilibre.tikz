@@ -1,0 +1,10 @@
+% la moyenne : tout partager également
+%! vue -0.9:5.4 -0.8:6.7
+% etape {Quatre élèves ont $2$, $5$, $3$ et $6$ livres.} : | a=1 1.3s
+% etape {On partage : ceux qui en ont plus en donnent.} : m=1 2.4s
+% etape {Chacun en a maintenant $\bleu{4}{.}$} : l=1 1s
+% bilan {$\dfrac{2+5+3+6}{4}=\dfrac{16}{4}=\bleu{4}$} : p=1 1s
+\draw[gray] (-.2,0) -- (5,0);
+\foreach \x/\h in {0/2,1.25/5,2.5/3,3.75/6} { \draw[thick,fill=gray!15,opacity=\a] (\x,0) rectangle ({\x+.95},{\h+(4-\h)*\m}); \draw[gray,dashed,opacity={\m*\a}] (\x,0) rectangle ({\x+.95},\h); \node[below=3pt,opacity=\a] at ({\x+.475},0) {$\h$}; }
+\draw[blue,very thick,trace=\l] (-.3,4) -- (5.1,4);
+\node[blue,left=2pt,opacity=\l,pulse=\p] at (-.3,4) {$4$};

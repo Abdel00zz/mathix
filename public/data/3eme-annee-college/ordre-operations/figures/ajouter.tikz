@@ -1,0 +1,15 @@
+% ajouter : les deux points glissent ensemble
+%! vue -3.6:6.5 -1:1.4
+% etape {$a$ est à gauche de $b$ : $a\lt b{.}$} : | a=1 0.9s
+% etape {On ajoute $3$ aux deux nombres.} : u=1 1s | s=3 1.8s
+% etape {Ils ont glissé ensemble : l’écart n’a pas changé.} : e=1 1s
+% bilan {$a+3\lt b+3$} : p=1 1s
+\droitegraduee{-3:6}
+\draw[->,gray,opacity=\u] (-2,.55) -- ({-2+\s},.55);
+\draw[->,blue,opacity=\u] (1,.55) -- ({1+\s},.55);
+\fill[pousse=\a] ({-2+\s},0) circle (2.4pt);
+\fill[blue,pousse=\a] ({1+\s},0) circle (2.4pt);
+\node[above=5pt,opacity={\a*(1-min(1,\s))}] at (-2,0) {$a$};
+\node[blue,above=5pt,opacity={\a*(1-min(1,\s))}] at (1,0) {$b$};
+\node[above=5pt,ecris=\e,pulse=\p] at (1.35,.35) {$a+3$};
+\node[blue,above=5pt,ecris=\e,pulse=\p] at (4.35,.35) {$b+3$};

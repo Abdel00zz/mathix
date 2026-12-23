@@ -1,0 +1,17 @@
+% un quart de tour : (2;1) devient (-1;2)
+%! vue -2.6:4.2 -0.9:4.2
+% etape {Pente $\dfrac12$ : $2$ à droite, $1$ en haut.} : r=0 | a=1 1.2s | t=1 0.8s
+% etape {On tourne d’un quart de tour.} : b=1 0.3s | r=90 2.2s
+% etape {Maintenant : $1$ à gauche, $2$ en haut. Pente $\bleu{-2}{.}$} : u=1 0.9s
+% bilan {$\dfrac12\times(-2)=-1$ : c’est la condition.} : p=1 1s
+\repere[x=$x$,y=$y$,sans valeurs]{-2.4:4}{-0.8:4}
+\draw[thick,trace=\a] (-1.5,-.75) -- (4,2);
+\fill[gray,opacity={.25*\t}] (0,0) -- (2,0) -- (2,1) -- cycle;
+\begin{scope}[rotate=\r]
+\fill[blue,opacity={.2*\b}] (0,0) -- (2,0) -- (2,1) -- cycle;
+\draw[blue,very thick,opacity=\b] (-.4,-.2) -- (3.6,1.8);
+\end{scope}
+\node[opacity=\t,above,fill=white,fill opacity=.7,text opacity=1] at (2.45,.25) {$1$};
+\node[opacity=\t,below=2pt] at (1,0) {$2$};
+\node[blue,opacity=\u,left=2pt,pulse=\p] at (-1,1.1) {$2$};
+\node[blue,opacity=\u,above=1pt,pulse=\p] at (-.5,2.05) {$1$};

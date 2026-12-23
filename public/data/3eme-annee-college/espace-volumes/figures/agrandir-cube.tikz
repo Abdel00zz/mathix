@@ -1,0 +1,12 @@
+% doubler les arêtes : huit cubes
+%! vue -0.5:4.6 -0.6:4.3
+% etape {Un cube d’arête $1{.}$} : k=1 | a=1 0.9s
+% etape {On double l’arête : quatre cubes par étage.} : u=1 1.6s
+% etape {Et deux étages.} : v=1 1.4s
+% bilan {Longueurs $\times2$, aires $\times4$, volume $\times\bleu{8}{.}$} : p=1 1s
+\newcommand{\cub}[3]{\draw[thick,fill=#3] (#1,#2) rectangle ++(1.3,1.3); \draw[thick,fill=#3] (#1,{#2+1.3}) -- ++(.55,.45) -- ++(1.3,0) -- ++(-.55,-.45) -- cycle; \draw[thick,fill=#3] ({#1+1.3},#2) -- ++(.55,.45) -- ++(0,1.3) -- ++(-.55,-.45) -- cycle;}
+\begin{scope}[opacity=\u] \cub{.55}{.45}{gray!12} \cub{1.85}{.45}{gray!12} \end{scope}
+\begin{scope}[opacity=\v] \cub{.55}{1.75}{gray!12} \cub{1.85}{1.75}{gray!12} \end{scope}
+\begin{scope}[opacity=\a] \cub{0}{0}{blue!15} \end{scope}
+\begin{scope}[opacity=\u] \cub{1.3}{0}{gray!12} \end{scope}
+\begin{scope}[opacity=\v] \cub{0}{1.3}{gray!12} \cub{1.3}{1.3}{gray!12} \end{scope}

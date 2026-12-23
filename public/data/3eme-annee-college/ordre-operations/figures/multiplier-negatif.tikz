@@ -1,0 +1,14 @@
+% multiplier par -1 : chaque point passe de l'autre côté de zéro
+%! vue -5.5:5.5 -0.95:2.4
+% etape {$1$ est à gauche de $4$ : $1\lt 4{.}$} : | a=1 0.9s
+% etape {On multiplie par $-1$ : chacun passe de l’autre côté de $0{.}$} : s=180 2.4s
+% etape {Maintenant, $-4$ est à gauche de $-1{.}$} : e=1 1s
+% bilan {$1\lt 4$ mais $\bleu{-1>-4}{.}$} : p=1 1s
+\droitegraduee{-5:5}
+\ifdim\s pt>1pt \draw[gray,dashed] (1,0) arc (0:\s:1); \draw[blue,dashed] (4,0) arc[start angle=0,end angle=\s,x radius=4,y radius=1.9];\fi
+\fill[pousse=\a] ({cos(\s)},{sin(\s)}) circle (2.4pt);
+\fill[blue,pousse=\a] ({4*cos(\s)},{1.9*sin(\s)}) circle (2.4pt);
+\node[above=5pt,opacity={\a*(1-min(1,\s/20))}] at (1,0) {$1$};
+\node[blue,above=5pt,opacity={\a*(1-min(1,\s/20))}] at (4,0) {$4$};
+\node[above=5pt,ecris=\e,pulse=\p,fill=white] at (-1.25,0) {$-1$};
+\node[blue,above left=3pt,ecris=\e,pulse=\p] at (-4,0) {$-4$};

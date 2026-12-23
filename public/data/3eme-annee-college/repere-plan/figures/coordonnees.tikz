@@ -1,0 +1,16 @@
+% coordonnées d'un vecteur : avancer, puis monter
+%! vue -0.8:6.4 -0.8:5.3
+% etape {$A(1\,;1)$ et $B(5\,;4){.}$} : | a=1 0.8s | b=1 0.8s
+% etape {On avance de $5-1=\bleu{4}{.}$} : u=1 1.2s | m=1 0.6s
+% etape {On monte de $4-1=\bleu{3}{.}$} : v=1 1.2s | n=1 0.6s
+% bilan {$\overrightarrow{AB}(4\,;3)$ : arrivée moins départ.} : w=1 1.2s | p=1 0.8s
+\repere[x=$x$,y=$y$]{-0.8:6.2}{-0.8:5}
+\draw[->,blue,very thick,trace=\u] (1,1) -- (5,1);
+\draw[->,blue,very thick,trace=\v] (5,1) -- (5,4);
+\draw[->,very thick,trace=\w] (1,1) -- (5,4);
+\fill[pousse=\a] (1,1) circle (1.8pt);
+\fill[pousse=\b] (5,4) circle (1.8pt);
+\node[above left=1pt,opacity=\a] at (1,1) {$A$};
+\node[above right=1pt,opacity=\b] at (5,4) {$B$};
+\node[blue,below=3pt,ecris=\m,pulse=\p,fill=white] at (3,1) {$4$};
+\node[blue,right=4pt,ecris=\n,pulse=\p,fill=white] at (5,2.5) {$3$};

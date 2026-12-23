@@ -1,0 +1,337 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Ordre et opérations",
+  "titleAr": "الترتيب والعمليات",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Deux amies ont des économies : l’une a moins que l’autre. Si chacune reçoit $50$ dirhams, l’ordre change-t-il ? Et si chacune doit le double ?",
+   "Comparer, encadrer, estimer : les ingénieurs le font avant chaque calcul. Simon Stevin, qui a répandu les nombres décimaux, voulait que tout le monde sache le faire.",
+   "On va voir ce qui garde l’ordre, et ce qui le renverse."
+  ],
+  "portrait": {
+   "name": "Simon Stevin",
+   "dates": "1548–1620",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Simon-stevin.jpeg?width=480",
+   "alt": "Portrait de Simon Stevin"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Comparer",
+   "title": "Comment comparer deux nombres ?",
+   "titleAr": "كيف نقارن عددين؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On regarde le signe de leur différence :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "$a\\lt b$ veut dire",
+         "text": "$a-b\\lt \\blank[c1]{0}$",
+         "encadre": true
+        },
+        {
+         "label": "$a>b$ veut dire",
+         "text": "$a-b>0$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et s’il y a des racines ou des fractions ?",
+     "body": [
+      "Pour deux nombres positifs :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Leurs carrés sont dans le même ordre",
+         "text": "$a\\lt b\\iff a^2\\blank[c2]{\\lt}b^2$"
+        },
+        {
+         "label": "Leurs inverses sont dans l’ordre contraire",
+         "text": "$0\\lt a\\lt b\\iff \\dfrac1a\\blank[c3]{>}\\dfrac1b$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{comparer}{Comparer} $5\\sqrt2$ et $7$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Comparer les carrés",
+       "body": [
+        "Les deux nombres sont positifs :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(5\\sqrt2)^2",
+           "=",
+           "25\\times2=50"
+          ],
+          [
+           "",
+           "7^2",
+           "=",
+           "49"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$5\\sqrt2\\blank[a4]{>}7$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Avec des racines, on compare les carrés, si les nombres sont positifs."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Opérations",
+   "title": "Quelles opérations gardent l’ordre ?",
+   "titleAr": "ما العمليات التي تحافظ على الترتيب؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Ajouter ou soustraire",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "ajouter",
+       "recit": true,
+       "aspect": 4.2083,
+       "alt": "Deux points a et b de la droite glissent ensemble de 3 : a reste à gauche de b",
+       "legend": "Ajouter le même nombre change-t-il l’ordre ?"
+      },
+      "Ajouter ou soustraire le même nombre garde l’ordre :",
+      {
+       "t": "eq",
+       "text": "$a\\lt b\\iff a+c\\blank[c5]{\\lt}b+c$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Multiplier ou diviser",
+     "body": [
+      "Par un nombre positif, l’ordre reste. Par un nombre négatif, il se renverse.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "multiplier-negatif",
+       "recit": true,
+       "aspect": 3.2836,
+       "alt": "Multiplier par −1 : chaque point passe de l’autre côté de 0, l’ordre se renverse",
+       "legend": "Pourquoi le signe se retourne-t-il ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Si $k>0$",
+         "text": "$a\\lt b\\iff ka\\blank[c6]{\\lt}kb$",
+         "encadre": true
+        },
+        {
+         "label": "Si $k\\lt 0$",
+         "text": "$a\\lt b\\iff ka\\blank[c7]{>}kb$",
+         "encadre": true
+        }
+       ]
+      },
+      "\\textbf{Attention.} C’est l’erreur la plus fréquente : on oublie de retourner le signe."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "On sait que $x\\lt 3$. \\mot{comparer}{Comparer} $-2x+1$ et $-5$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Multiplier par $-2$, qui est négatif",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x\\lt 3",
+           "\\Rightarrow",
+           "-2x\\blank[a8]{>}-6"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Ajouter $1$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "-2x>-6",
+           "\\Rightarrow",
+           "-2x+1>-5"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$-2x+1\\blank[a9]{>}-5$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Encadrer",
+   "title": "Comment encadrer un résultat ?",
+   "titleAr": "كيف نؤطر نتيجة؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Encadrer $x$, c’est le placer entre deux nombres : $a\\le x\\le b$. L’écart $b-a$ est l’\\blank[c10]{amplitude}.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "encadrement-somme",
+       "recit": true,
+       "aspect": 2.6133,
+       "alt": "Deux barres dont la longueur varie : bout à bout, la plus petite vaut 5 et la plus grande 8",
+       "legend": "Que donne la somme de deux encadrements ?"
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quelles sont les règles ?",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "On peut ajouter deux encadrements",
+         "text": "$a\\lt x\\lt b,\\ c\\lt y\\lt d\\Rightarrow a+c\\lt x+y\\lt b+d$"
+        },
+        {
+         "label": "On peut les multiplier s’ils sont positifs",
+         "text": "$ac\\lt xy\\lt bd$"
+        }
+       ]
+      },
+      "\\textbf{Attention.} On ne soustrait pas et on ne divise pas deux encadrements. On écrit $x-y=x+(-y)$ et $\\dfrac xy=x\\times\\dfrac1y$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "On donne $1\\lt x\\lt 2$ et $3\\lt y\\lt 5$. \\mot{encadrer}{Encadrer} $x+y$, $x-y$ et $\\dfrac xy$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La somme",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "1+3\\lt x+y\\lt 2+5",
+           "\\text{ donc }",
+           "\\blank[a11]{4\\lt x+y\\lt 7}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "La différence",
+       "body": [
+        "On encadre d’abord $-y$ : $-5\\lt -y\\lt -3$. Puis on ajoute :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "1-5\\lt x-y\\lt 2-3",
+           "\\text{ donc }",
+           "\\blank[a12]{-4\\lt x-y\\lt -1}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le quotient",
+       "body": [
+        "$\\dfrac15\\lt \\dfrac1y\\lt \\dfrac13$, puis on multiplie :",
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\dfrac15\\lt \\dfrac xy\\lt \\blank[a13]{\\dfrac23}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je compare deux nombres avec leur différence ou leurs carrés.",
+    "Je retourne le signe quand je multiplie par un nombre négatif.",
+    "J’encadre une somme, une différence, un produit et un quotient."
+   ]
+  }
+ ]
+}

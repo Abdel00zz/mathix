@@ -1,0 +1,345 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Équations et inéquations",
+  "titleAr": "المعادلات والمتراجحات",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Un club propose deux tarifs : $7$ dirhams par match, ou une carte à $35$ dirhams puis $4{,}20$ dirhams par match. À partir de combien de matchs la carte est-elle intéressante ?",
+   "Le mot « algèbre » vient d’un livre d’Al-Khwarizmi : « al-jabr », c’est remettre en place, faire passer un terme de l’autre côté.",
+   "On cherche un nombre inconnu, et on garde toujours l’équilibre."
+  ],
+  "portrait": {
+   "name": "Al-Khwarizmi",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_ibn_Musa_al-Khwarizmi.jpg",
+   "alt": "Portrait de Al-Khwarizmi",
+   "dates": "~780–850"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Premier degré",
+   "title": "Comment résoudre une équation ?",
+   "titleAr": "كيف نحل معادلة؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "balance",
+       "recit": true,
+       "aspect": 2.2,
+       "alt": "Une balance : trois boîtes x et 2 poids à gauche, 8 poids à droite ; on enlève 2 de chaque côté, puis on partage en trois",
+       "legend": "Comment garder l’équilibre ?"
+      },
+      "On fait la même opération des deux côtés, jusqu’à isoler \\blank[c1]{$x$}."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} $5x-7=2x+8$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Rassembler les $x$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "5x-2x",
+           "=",
+           "8+7"
+          ],
+          [
+           "",
+           "3x",
+           "=",
+           "\\blank[a2]{15}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Diviser par $3$",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=\\blank[a3]{5}$"
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Vérifier",
+       "body": [
+        "$5\\times5-7=18$ et $2\\times5+8=18$ : c’est juste."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et avec des fractions ?",
+     "body": [
+      "On met tout au même dénominateur, puis on le supprime.",
+      "\\textbf{Exemple.} $\\dfrac{x}{2}+1=\\dfrac{x}{3}$ devient $3x+6=2x$, donc $x=-6$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "A-t-on toujours une solution ?",
+     "body": [
+      "Non. $0x=5$ n’en a aucune, et $0x=0$ est vraie pour tous les nombres."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Produit nul",
+   "title": "Comment résoudre une équation produit ?",
+   "titleAr": "المعادلة من نوع جداء منعدم",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "produit-nul",
+       "recit": true,
+       "aspect": 1.383,
+       "alt": "L’aire du rectangle de côtés |x − 1| et |x + 2| s’annule quand un côté devient nul : x = 1 ou x = −2",
+       "legend": "Quand un produit est-il nul ?"
+      },
+      {
+       "t": "eq",
+       "text": "$(ax+b)(cx+d)=0\\iff ax+b=0\\ \\text{ \\blank[c4]{ou} }\\ cx+d=0$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} $(3x+8)(10-4x)=0$, puis $x^2=5x$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Un produit nul",
+       "body": [
+        "$3x+8=0$ ou $10-4x=0$ :",
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=-\\dfrac83$ ou $x=\\blank[a5]{\\dfrac52}$"
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Factoriser d’abord",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x^2-5x",
+           "=",
+           "0"
+          ],
+          [
+           "",
+           "\\blank[a6]{x(x-5)}",
+           "=",
+           "0"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=0$ ou $x=\\blank[a7]{5}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On ne divise pas par $x$ : on perdrait la solution $0$."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Inéquations",
+   "title": "Comment résoudre une inéquation ?",
+   "titleAr": "كيف نحل متراجحة؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "demi-droite",
+       "recit": true,
+       "aspect": 4.0889,
+       "alt": "Sur la droite graduée, tous les nombres à gauche de 3, 3 compris",
+       "legend": "Quelles sont les solutions de $x\\le 3$ ?"
+      },
+      "On résout comme une équation, avec une règle de plus : quand on multiplie ou divise par un nombre \\blank[c8]{négatif}, on retourne le signe."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} $2x+10\\ge 4x-7$ et représenter les solutions."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Isoler $x$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "2x-4x",
+           "\\ge",
+           "-7-10"
+          ],
+          [
+           "",
+           "-2x",
+           "\\ge",
+           "-17"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Diviser par $-2$",
+       "body": [
+        "Le signe se retourne :",
+        {
+         "t": "resultat",
+         "parts": [
+          "$x\\blank[a9]{\\le}\\dfrac{17}{2}$"
+         ]
+        },
+        "Ce sont tous les nombres à gauche de $8{,}5$, avec $8{,}5$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Mettre en équation",
+   "title": "Comment traduire un problème ?",
+   "titleAr": "كيف نحول مسألة إلى معادلة؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "ol",
+       "items": [
+        "On choisit l’inconnue et on la nomme.",
+        "On traduit la phrase par une égalité ou une inégalité.",
+        "On résout.",
+        "On vérifie, puis on répond par une phrase."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Le club propose $7$ dirhams par match, ou $35$ dirhams puis $4{,}20$ dirhams par match. À partir de combien de matchs la carte est-elle moins chère ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Choisir l’inconnue",
+       "body": [
+        "Soit $x$ le nombre de matchs. On paie $7x$ sans carte et $\\blank[a10]{35+4{,}2x}$ avec la carte."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Résoudre",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "35+4{,}2x",
+           "\\lt",
+           "7x"
+          ],
+          [
+           "",
+           "35",
+           "\\lt",
+           "2{,}8x"
+          ],
+          [
+           "",
+           "\\blank[a11]{12{,}5}",
+           "\\lt",
+           "x"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Répondre",
+       "body": [
+        "$x$ est un entier : la carte est moins chère à partir de \\blank[a12]{$13$} matchs."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je résous une équation et je vérifie ma réponse.",
+    "Je mets tout d’un côté, je factorise, puis j’utilise le produit nul.",
+    "Je résous une inéquation et je dessine ses solutions.",
+    "Je traduis un problème, je résous et je réponds par une phrase."
+   ]
+  }
+ ]
+}

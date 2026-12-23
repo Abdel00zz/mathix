@@ -1,0 +1,19 @@
+% a²−b² : on coupe, on déplace, l'aire ne change pas
+%! vue -0.9:4.8 -0.7:4
+% etape {Un carré de côté $a{.}$ On enlève un petit carré de côté $b{.}$} : | g=1 1.2s | e=1 1s
+% etape {Il reste $a^2-b^2{.}$ On coupe la bande du haut.} : k=1 0.9s
+% etape {On la fait glisser à droite : l’aire ne change pas.} : s=1 2s
+% etape {C’est un rectangle : $a-b$ d’un côté, $a+b$ de l’autre.} : n=1 0.9s
+% bilan {$a^2-b^2=(a-b)(a+b)$} : p=1 1.2s
+\draw[gray,dashed,opacity={\e*(1-.6*\s)}] (2,2) rectangle (3.2,3.2);
+\node[gray,opacity={\g*(1-\n)}] at (2.6,2.6) {$b^2$};
+\fill[gray,opacity={.13*\g}] (0,0) rectangle (3.2,2);
+\draw[thick,opacity=\g] (0,0) rectangle (3.2,2);
+\begin{scope}[shift={({1+2.8*\s},{2.6-1.6*\s})},rotate={-90*\s}]
+\fill[blue,opacity={.05*\g+.12*\k}] (-1,-.6) rectangle (1,.6);
+\draw[thick,opacity=\g] (-1,-.6) rectangle (1,.6);
+\end{scope}
+\node[left=4pt,opacity={\g*(1-\n)}] at (0,1.6) {$a$};
+\node[left=4pt,ecris=\n,pulse=\p] at (0,1) {$a-b$};
+\node[below=4pt,opacity=\g] at (1.6,0) {$a$};
+\node[below=4pt,opacity=\n] at (3.8,0) {$b$};

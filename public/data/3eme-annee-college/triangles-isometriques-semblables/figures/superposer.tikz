@@ -1,0 +1,12 @@
+% isométriques : on peut poser l'un sur l'autre
+%! vue -0.6:8.2 -0.9:3.8
+% etape {Deux triangles. Ont-ils les mêmes mesures ?} : | a=1 1s | b=1 1s
+% etape {On fait glisser le bleu, puis on le tourne.} : s=1 2.4s
+% bilan {Ils se recouvrent : ils sont \bleu{isométriques}.} : p=1 1s
+\draw[thick,trace=\a] (0,0) -- (3.4,0) -- (1.1,2.3) -- cycle;
+\begin{scope}[shift={({5.4*(1-\s)},{1*(1-\s)})},rotate={38*(1-\s)}]
+\draw[blue,very thick,fill=blue!12,fill opacity=.6,opacity=\b] (0,0) -- (3.4,0) -- (1.1,2.3) -- cycle;
+\end{scope}
+\node[left=3pt,opacity=\a] at (0,0) {$A$};
+\node[right=3pt,opacity=\a] at (3.4,0) {$B$};
+\node[above=3pt,opacity=\a] at (1.1,2.3) {$C$};

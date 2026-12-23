@@ -1,0 +1,14 @@
+% le triangle grandit, l'angle ne change pas, le rapport non plus
+%! vue -0.7:6.6 -0.85:4.3
+% etape {Un triangle rectangle avec un angle de $35°{.}$} : h=3 | a=1 1.2s
+% etape {$\dfrac{\text{opposé}}{\text{hypoténuse}}\approx 0{,}57$} : u=1 1s
+% etape {On l’agrandit : les côtés changent, pas le rapport.} : h=6.6 2.6s
+% bilan {Ce nombre ne dépend que de l’angle : c’est $\bleu{\sin 35°}{.}$} : p=1 1s
+\fill[blue,opacity={.12*\a}] (0,0) -- (0:.9) arc (0:35:.9) -- cycle;
+\draw[thick,trace=\a] (0,0) -- ({\h*cos(35)},0);
+\draw[gray,opacity=\a] ({\h*cos(35)-.25},0) -- ({\h*cos(35)-.25},.25) -- ({\h*cos(35)},.25);
+\draw[thick,trace=\a] (0,0) -- (35:\h);
+\draw[blue,very thick,trace=\a] ({\h*cos(35)},0) -- (35:\h);
+\node[opacity=\a] at (17.5:1.3) {$35°$};
+\node[blue,right=4pt,opacity=\u,pulse=\p] at ({\h*cos(35)},{\h*sin(35)/2}) {$\num[precision=1]{\h*sin(35)}$};
+\node[above left=3pt,opacity=\u,pulse=\p] at (35:{\h/2}) {$\num[precision=1]{\h}$};

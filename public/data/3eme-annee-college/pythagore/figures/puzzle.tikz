@@ -1,0 +1,21 @@
+% la preuve par déplacement : quatre triangles, le même vide
+%! vue -0.5:4.5 -0.5:4.7
+% etape {Quatre triangles rectangles égaux dans un grand carré.} : | g=1 1s | t=1 1.2s
+% etape {Le vide est un carré de côté $c$ : son aire est $c^2{.}$} : v=1 1s
+% etape {On fait glisser trois triangles : le vide garde la même aire.} : v=0 0.5s | s=1 2.4s
+% etape {Le vide est maintenant fait de deux carrés : $a^2$ et $b^2{.}$} : w=1 1s
+% bilan {$\bleu{a^2+b^2=c^2}$} : p=1 1.2s
+\draw[thick,trace=\g] (0,0) rectangle (4,4);
+\fill[blue,opacity={.14*\v}] (1.5,0) -- (4,1.5) -- (2.5,4) -- (0,2.5) -- cycle;
+\fill[blue,opacity={.14*\w}] (0,1.5) rectangle (2.5,4) (2.5,0) rectangle (4,1.5);
+\foreach \x/\y/\z/\t/\u/\v in {0/0/1.5/0/0/2.5} { }
+\begin{scope}[shift={(0,{1.5*\s})},opacity=\t]\end{scope}
+\begin{scope}[opacity=\t]
+\draw[thick,fill=gray!18] ({2.5*\s},{1.5*\s}) -- ({1.5+2.5*\s},{1.5*\s}) -- ({2.5*\s},{2.5+1.5*\s}) -- cycle;
+\draw[thick,fill=gray!18] ({4-1.5*\s*0},4) -- (4,1.5) -- (2.5,4) -- cycle;
+\draw[thick,fill=gray!18] ({4-1.5*\s},0) -- ({4-1.5*\s},1.5) -- ({1.5-1.5*\s},0) -- cycle;
+\draw[thick,fill=gray!18] (0,{4-2.5*\s}) -- (0,{2.5-2.5*\s}) -- (2.5,{4-2.5*\s}) -- cycle;
+\end{scope}
+\node[blue,opacity=\v] at (2,2) {$c^2$};
+\node[blue,ecris=\w,pulse=\p] at (1.25,2.75) {$a^2$};
+\node[blue,ecris=\w,pulse=\p] at (3.25,.75) {$b^2$};

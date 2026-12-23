@@ -1,0 +1,16 @@
+% y = mx + p : on part de p, on monte de m à chaque pas
+%! vue -1.4:4.6 -0.9:6
+% etape {On part de $p=1$ sur l’axe vertical.} : | a=1 0.9s
+% etape {Un pas à droite, on monte de $\bleu{m=2}{.}$} : u=1 0.9s | v=1 0.9s | n=1 0.5s
+% etape {On recommence : toujours la même montée.} : s=1 0.9s | t=1 0.9s
+% bilan {Tous ces points sont sur la droite $y=2x+1{.}$} : d=1 1.6s | p=1 0.8s
+\repere[x=$x$,y=$y$]{-1.4:4.4}{-0.8:5.7}
+\draw[thick,trace=\d] (-.85,-.7) -- (2.3,5.6);
+\draw[->,gray,thick,trace=\u] (0,1) -- (1,1);
+\draw[->,blue,very thick,trace=\v] (1,1) -- (1,3);
+\draw[->,gray,thick,trace=\s] (1,3) -- (2,3);
+\draw[->,blue,very thick,trace=\t] (2,3) -- (2,5);
+\fill[blue,pousse=\a] (0,1) circle (2.2pt);
+\node[left=6pt,blue,opacity=\a] at (-.15,1.25) {$p$};
+\node[blue,right=4pt,ecris=\n,pulse=\p,fill=white] at (1,2) {$2$};
+\node[blue,right=4pt,ecris=\t,pulse=\p,fill=white] at (2,4) {$2$};

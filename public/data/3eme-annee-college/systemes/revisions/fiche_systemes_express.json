@@ -1,0 +1,356 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Systèmes de deux équations",
+  "titleAr": "نظمة معادلتين من الدرجة الأولى بمجهولين",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Deux cafés et un gâteau coûtent $32$ dirhams ; un café et un gâteau coûtent $20$ dirhams. Quel est le prix de chacun ? On compare les deux additions : la différence, c’est un café.",
+   "Diophante, dans l’Antiquité, posait déjà des énigmes avec plusieurs nombres cachés.",
+   "Deux inconnues demandent deux renseignements."
+  ],
+  "portrait": {
+   "name": "Diophante",
+   "dates": "IIIᵉ siècle",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Diophantus-cover.jpg?width=480",
+   "alt": "Portrait de Diophante"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le système",
+   "title": "Qu’est-ce qu’un système ?",
+   "titleAr": "ما هي النظمة؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "cafes",
+       "recit": true,
+       "aspect": 1.75,
+       "alt": "2 cafés + 1 gâteau = 32 ; 1 café + 1 gâteau = 20 ; on retire : 1 café = 12",
+       "legend": "Comment retrouver chaque prix ?"
+      },
+      "Résoudre un système, c’est trouver les couples $(x\\,;y)$ qui vérifient les \\blank[c1]{deux} équations à la fois."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Combien une équation a-t-elle de solutions ?",
+     "body": [
+      "L’équation $x+y=5$ en a une infinité : $(1\\,;4)$, $(2\\,;3)$, $(0{,}5\\,;4{,}5)$… Une seconde équation permet de choisir."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Substitution",
+   "title": "Comment remplacer une inconnue ?",
+   "titleAr": "طريقة التعويض",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On isole une inconnue dans une équation, puis on la remplace dans l’autre. C’est pratique quand un coefficient vaut $1$ ou $-1$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} le système $\\begin{cases}x+2y=8\\\\3x-y=3\\end{cases}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Isoler $x$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x",
+           "=",
+           "\\blank[a2]{8-2y}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Remplacer dans l’autre équation",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "3(8-2y)-y",
+           "=",
+           "3"
+          ],
+          [
+           "",
+           "24-7y",
+           "=",
+           "3"
+          ],
+          [
+           "",
+           "y",
+           "=",
+           "\\blank[a3]{3}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Revenir à $x$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x",
+           "=",
+           "8-2\\times3=\\blank[a4]{2}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "La solution est $(2\\,;3)$."
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Vérifier",
+       "body": [
+        "$2+6=8$ et $6-3=3$. C’est juste."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Combinaison",
+   "title": "Comment éliminer une inconnue ?",
+   "titleAr": "طريقة التأليفة الخطية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "combinaison",
+       "recit": true,
+       "aspect": 1.55,
+       "alt": "Les deux lignes 2x + 3y = 13 et 5x − 3y = 1 s’ajoutent : 7x = 14",
+       "legend": "Comment faire disparaître $y$ ?"
+      },
+      "On multiplie les équations pour obtenir deux coefficients \\blank[c5]{opposés}, puis on ajoute."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} le système $\\begin{cases}3x+2y=16\\\\2x+5y=18\\end{cases}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Préparer l’élimination de $x$",
+       "body": [
+        "On multiplie la première par $2$ et la seconde par $\\blank[a6]{-3}$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "6x+4y",
+           "=",
+           "32"
+          ],
+          [
+           "",
+           "-6x-15y",
+           "=",
+           "-54"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Ajouter",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "-11y",
+           "=",
+           "-22"
+          ],
+          [
+           "",
+           "y",
+           "=",
+           "\\blank[a7]{2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Revenir à $x$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "3x+4",
+           "=",
+           "16"
+          ],
+          [
+           "",
+           "x",
+           "=",
+           "\\blank[a8]{4}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "La solution est $(4\\,;2)$."
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Le graphique",
+   "title": "Que montre le graphique ?",
+   "titleAr": "الحل المبياني",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "intersection",
+       "recit": true,
+       "aspect": 1.0746,
+       "alt": "Les droites x + y = 5 et y = x + 1 se coupent en (2 ; 3), solution du système",
+       "legend": "Que voit-on sur le graphique ?"
+      },
+      "Chaque équation est une droite :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Les droites se coupent",
+         "text": "$\\text{\\blank[c9]{une} solution}$"
+        },
+        {
+         "label": "Elles sont parallèles",
+         "text": "$\\text{\\blank[c10]{aucune} solution}$"
+        },
+        {
+         "label": "Elles sont confondues",
+         "text": "$\\text{une infinité de solutions}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Un parking contient $20$ véhicules, des voitures et des motos. On compte $64$ roues. Combien y a-t-il de voitures ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Traduire",
+       "body": [
+        "Soient $x$ le nombre de voitures et $y$ celui des motos : $x+y=20$ et $\\blank[a11]{4x+2y}=64$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Résoudre",
+       "body": [
+        "On remplace $y$ par $20-x$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "4x+40-2x",
+           "=",
+           "64"
+          ],
+          [
+           "",
+           "x",
+           "=",
+           "\\blank[a12]{12}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Répondre",
+       "body": [
+        "Il y a $12$ voitures et $8$ motos : $48+16=64$ roues."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je vérifie si un couple est solution d’un système.",
+    "Je résous un système par substitution.",
+    "Je résous un système par combinaison.",
+    "Je traduis un problème par un système et je vérifie."
+   ]
+  }
+ ]
+}

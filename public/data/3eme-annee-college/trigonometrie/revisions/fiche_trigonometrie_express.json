@@ -1,0 +1,346 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Trigonométrie",
+  "titleAr": "الحساب المثلثي",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Un avion décolle avec un angle de $10°$. Après $3$ km de vol, à quelle hauteur est-il ? Pythagore ne suffit pas : on connaît un angle, pas deux côtés.",
+   "Les astronomes ont eu le même besoin. Al-Battani a dressé des tables de sinus pour calculer la position des étoiles.",
+   "Aujourd’hui, ces tables tiennent dans une touche de la calculatrice."
+  ],
+  "portrait": {
+   "name": "Al-Battani",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bet%27s_al-Battani.jpg",
+   "alt": "Portrait de Al-Battani",
+   "dates": "~858–929"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Trois rapports",
+   "title": "Que sont le cosinus, le sinus et la tangente ?",
+   "titleAr": "جيب التمام والجيب والظل",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Comment nommer les côtés ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "trois-cotes",
+       "recit": true,
+       "aspect": 1.3696,
+       "alt": "Pour l’angle B : AC est opposé, AB est adjacent, BC est l’hypoténuse",
+       "legend": "Quel côté est opposé, lequel est adjacent ?"
+      },
+      "Les noms dépendent de l’angle choisi : le côté opposé à $\\widehat B$ est adjacent à $\\widehat C$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quelles sont les trois formules ?",
+     "body": [
+      "Dans un triangle rectangle, pour un angle aigu :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Cosinus",
+         "text": "$\\cos\\widehat B=\\dfrac{\\text{\\blank[c1]{adjacent}}}{\\text{hypoténuse}}$",
+         "encadre": true
+        },
+        {
+         "label": "Sinus",
+         "text": "$\\sin\\widehat B=\\dfrac{\\text{\\blank[c2]{opposé}}}{\\text{hypoténuse}}$",
+         "encadre": true
+        },
+        {
+         "label": "Tangente",
+         "text": "$\\tan\\widehat B=\\dfrac{\\text{opposé}}{\\text{\\blank[c3]{adjacent}}}$",
+         "encadre": true
+        }
+       ]
+      },
+      "Le cosinus et le sinus d’un angle aigu sont entre $0$ et $1$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et si le triangle est plus grand ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "rapports",
+       "recit": true,
+       "aspect": 1.4175,
+       "alt": "Un triangle rectangle d’angle 35° grandit ; le quotient du côté opposé par l’hypoténuse reste égal à 0,57",
+       "legend": "Pourquoi un angle donne-t-il toujours le même rapport ?"
+      },
+      "C’est le théorème de Thalès : agrandir multiplie tous les côtés par le même nombre."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Calculer un côté",
+   "title": "Comment calculer un côté avec un angle ?",
+   "titleAr": "كيف نحسب طول ضلع؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "avion",
+       "recit": true,
+       "aspect": 2.1429,
+       "alt": "Un avion a parcouru 3 km avec un angle de 10° : sa hauteur est 3 sin 10°, environ 0,52 km",
+       "legend": "À quelle hauteur est l’avion ?"
+      },
+      "On choisit la formule qui contient le côté connu et le côté cherché."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ est rectangle en $A$, $BC=8$ cm et $\\widehat B=35°$. \\mot{calculer}{Calculer} $AB$ et $AC$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Pour $AB$, adjacent à $\\widehat B$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\cos35°",
+           "=",
+           "\\dfrac{AB}{8}"
+          ],
+          [
+           "",
+           "AB",
+           "=",
+           "8\\times\\blank[a4]{\\cos 35°}\\approx 6{,}6"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Pour $AC$, opposé à $\\widehat B$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "AC",
+           "=",
+           "8\\times\\blank[a5]{\\sin 35°}\\approx 4{,}6"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On vérifie : les deux côtés sont plus courts que l’hypoténuse, et la calculatrice est en degrés."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Calculer un angle",
+   "title": "Comment calculer un angle ?",
+   "titleAr": "كيف نحسب قياس زاوية؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On calcule d’abord un rapport, puis la calculatrice retrouve l’angle avec $\\cos^{-1}$, $\\sin^{-1}$ ou $\\tan^{-1}$.",
+      "\\textbf{Attention.} On n’arrondit pas le rapport avant de chercher l’angle."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$EFG$ est rectangle en $E$, $EF=4$ et $EG=5$. \\mot{calculer}{Calculer} $\\widehat F$ au degré près."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Choisir la formule",
+       "body": [
+        "$EG$ est opposé à $\\widehat F$ et $EF$ est adjacent : c’est la \\blank[a6]{tangente}."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\tan\\widehat F",
+           "=",
+           "\\dfrac54=1{,}25"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\widehat F\\approx\\blank[a7]{51°}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Deux relations",
+   "title": "Comment passer du cosinus au sinus ?",
+   "titleAr": "العلاقة بين جيب التمام والجيب",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le théorème de Pythagore, divisé par le carré de l’hypoténuse, donne la première :",
+      {
+       "t": "eq",
+       "text": "$\\cos^2 x+\\sin^2 x=\\blank[c8]{1}$",
+       "encadre": true
+      },
+      {
+       "t": "eq",
+       "text": "$\\tan x=\\dfrac{\\blank[c9]{\\sin x}}{\\cos x}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que dire de deux angles complémentaires ?",
+     "body": [
+      "Si $x+y=90°$, le côté opposé à l’un est adjacent à l’autre :",
+      {
+       "t": "eq",
+       "text": "$\\sin x=\\cos y$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$x$ est un angle aigu et $\\cos x=\\dfrac35$. \\mot{calculer}{Calculer} $\\sin x$ et $\\tan x$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Le sinus",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\sin^2x",
+           "=",
+           "1-\\dfrac{9}{25}=\\dfrac{16}{25}"
+          ]
+         ]
+        },
+        "Un sinus d’angle aigu est positif, donc $\\sin x=\\blank[a10]{\\dfrac45}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "La tangente",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\tan x",
+           "=",
+           "\\dfrac{4/5}{3/5}=\\blank[a11]{\\dfrac43}"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quelles valeurs retenir ?",
+     "body": [
+      {
+       "t": "table",
+       "head": [
+        "$x$",
+        "$30°$",
+        "$45°$",
+        "$60°$"
+       ],
+       "rows": [
+        [
+         "$\\cos x$",
+         "$\\dfrac{\\sqrt3}{2}$",
+         "$\\dfrac{\\sqrt2}{2}$",
+         "$\\dfrac12$"
+        ],
+        [
+         "$\\sin x$",
+         "$\\dfrac12$",
+         "$\\dfrac{\\sqrt2}{2}$",
+         "$\\dfrac{\\sqrt3}{2}$"
+        ],
+        [
+         "$\\tan x$",
+         "$\\dfrac{\\sqrt3}{3}$",
+         "$1$",
+         "$\\sqrt3$"
+        ]
+       ],
+       "rowHead": true
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je nomme les côtés vus depuis un angle.",
+    "Je connais le cosinus, le sinus et la tangente.",
+    "Je calcule un côté avec la bonne formule.",
+    "Je calcule un angle avec la calculatrice.",
+    "J’utilise $\\cos^2x+\\sin^2x=1$ et les valeurs de $30°$, $45°$ et $60°$."
+   ]
+  }
+ ]
+}

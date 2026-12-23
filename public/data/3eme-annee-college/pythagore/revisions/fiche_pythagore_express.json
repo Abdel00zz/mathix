@@ -1,0 +1,280 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Théorème de Pythagore",
+  "titleAr": "مبرهنة فيثاغورس",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Une échelle de $5$ m est posée contre un mur, son pied à $3$ m du mur. À quelle hauteur arrive-t-elle ? On peut le savoir sans monter.",
+   "Il suffit que le mur soit bien droit. Le secret tient en une égalité entre trois carrés, connue depuis près de quatre mille ans et associée à Pythagore.",
+   "Elle relie une figure (l’angle droit) et un calcul (les longueurs)."
+  ],
+  "portrait": {
+   "name": "Pythagore",
+   "dates": "~570–495 av. J.-C.",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Kapitolinischer_Pythagoras_adjusted.jpg?width=480",
+   "alt": "Portrait de Pythagore"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le théorème",
+   "title": "Que dit le théorème de Pythagore ?",
+   "titleAr": "ما نص مبرهنة فيثاغورس؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Dans un triangle rectangle, le plus grand côté est en face de l’angle droit : c’est l’\\blank[c1]{hypoténuse}."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quelle est l’égalité ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "puzzle",
+       "recit": true,
+       "aspect": 0.9615,
+       "alt": "Quatre triangles rectangles dans un grand carré : le vide forme c², puis, après déplacement, a² et b²",
+       "legend": "Pourquoi $a^2+b^2=c^2$ ?"
+      },
+      "Si $ABC$ est rectangle en $A$, alors :",
+      {
+       "t": "eq",
+       "text": "$BC^2=AB^2+\\blank[c2]{AC^2}$",
+       "encadre": true
+      },
+      "Le carré de l’hypoténuse est la somme des carrés des deux autres côtés."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Calculer une longueur",
+   "title": "Comment calculer un côté ?",
+   "titleAr": "كيف نحسب طول ضلع؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "echelle",
+       "recit": true,
+       "aspect": 0.9444,
+       "alt": "Une échelle de 5 m, le pied à 3 m du mur, arrive à 4 m",
+       "legend": "À quelle hauteur arrive l’échelle ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "On cherche l’hypoténuse",
+         "text": "$BC=\\sqrt{AB^2+AC^2}$"
+        },
+        {
+         "label": "On cherche un autre côté",
+         "text": "$AC=\\sqrt{BC^2\\blank[c3]{-}AB^2}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ est rectangle en $A$, avec $AB=5$ cm et $AC=12$ cm. \\mot{calculer}{Calculer} $BC$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire l’égalité",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "BC^2",
+           "=",
+           "AB^2+AC^2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "25+144=169"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Prendre la racine",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$BC=\\blank[a4]{13}$ cm"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$EFG$ est rectangle en $F$, avec $EG=7$ cm et $EF=4$ cm. \\mot{calculer}{Calculer} $FG$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Repérer l’hypoténuse",
+       "body": [
+        "L’angle droit est en $F$, donc l’hypoténuse est $\\blank[a5]{[EG]}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "FG^2",
+           "=",
+           "7^2-4^2=33"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$FG=\\blank[a6]{\\sqrt{33}}$ cm, soit environ $5{,}7$ cm"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "L’hypoténuse est toujours la plus longue : on vérifie que $5{,}7\\lt 7$."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "La réciproque",
+   "title": "Comment prouver qu’un angle est droit ?",
+   "titleAr": "كيف نثبت أن المثلث قائم؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "reciproque",
+       "recit": true,
+       "aspect": 1.7907,
+       "alt": "Deux côtés de 3 et 4 : quand l’angle s’ouvre, le troisième côté grandit ; il vaut 5 pour un angle droit",
+       "legend": "Quand l’angle est-il droit ?"
+      },
+      "Si $BC^2=AB^2+AC^2$, alors le triangle $ABC$ est rectangle en \\blank[c7]{$A$}.",
+      "On calcule à part le carré du plus grand côté, puis la somme des deux autres carrés, et on compare."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Ces triangles sont-ils rectangles ?",
+      {
+       "t": "ol",
+       "items": [
+        "$EF=12$, $FG=5$, $EG=13$",
+        "$IJ=6$, $IK=7$, $JK=9$"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Comparer avec le plus grand côté $EG$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "EG^2",
+           "=",
+           "169"
+          ],
+          [
+           "",
+           "EF^2+FG^2",
+           "=",
+           "144+25=169"
+          ]
+         ]
+        },
+        "Les deux nombres sont égaux : $EFG$ est rectangle en \\blank[a8]{$F$}."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Comparer avec le plus grand côté $JK$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "JK^2",
+           "=",
+           "81"
+          ],
+          [
+           "",
+           "IJ^2+IK^2",
+           "=",
+           "36+49=85"
+          ]
+         ]
+        },
+        "Les deux nombres sont différents : $IJK$ \\blank[a9]{n’est pas} rectangle.",
+        {
+         "t": "reflexe",
+         "text": "L’angle droit est toujours en face du plus grand côté."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je repère l’hypoténuse et j’écris l’égalité de Pythagore.",
+    "Je calcule l’hypoténuse avec une somme, un autre côté avec une différence.",
+    "Je prouve qu’un triangle est rectangle, ou qu’il ne l’est pas."
+   ]
+  }
+ ]
+}

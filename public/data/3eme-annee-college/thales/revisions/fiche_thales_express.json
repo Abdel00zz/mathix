@@ -1,0 +1,284 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Théorème de Thalès",
+  "titleAr": "مبرهنة طاليس",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Comment mesurer une pyramide sans y monter ? On raconte que Thalès a comparé son ombre à celle d’un simple bâton.",
+   "L’idée : des droites parallèles découpent des longueurs proportionnelles. Agrandir une figure, c’est tout multiplier par le même nombre.",
+   "Avec un petit triangle, on mesure alors un grand."
+  ],
+  "portrait": {
+   "name": "Thalès de Milet",
+   "dates": "~625–547 av. J.-C.",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Illustrerad_Verldshistoria_band_I_Ill_107.jpg?width=480",
+   "alt": "Portrait de Thalès de Milet"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le théorème",
+   "title": "Que dit le théorème de Thalès ?",
+   "titleAr": "ما نص مبرهنة طاليس؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Deux droites se coupent en $A$. $M$ est sur $(AB)$, $N$ est sur $(AC)$, et $(MN)$ est \\blank[c1]{parallèle} à $(BC)$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "agrandir",
+       "recit": true,
+       "aspect": 1.3663,
+       "alt": "Le triangle AMN grandit jusqu’à ABC : les trois côtés sont multipliés par le même nombre",
+       "legend": "Que garde un agrandissement ?"
+      },
+      "Alors :",
+      {
+       "t": "eq",
+       "text": "$\\dfrac{AM}{AB}=\\dfrac{AN}{AC}=\\dfrac{\\blank[c2]{MN}}{BC}$",
+       "encadre": true
+      },
+      "En haut, les côtés du triangle $AMN$ ; en bas, ceux de $ABC$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Le papillon",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "papillon",
+       "recit": true,
+       "aspect": 1.3898,
+       "alt": "Le petit triangle tourne d’un demi-tour autour de A : la configuration papillon devient la configuration classique",
+       "legend": "Et si les triangles se touchent par la pointe ?"
+      },
+      "$A$ peut être entre les deux parallèles : les égalités sont les mêmes."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Calculer une longueur",
+   "title": "Comment calculer une longueur ?",
+   "titleAr": "كيف نحسب طولا؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "ombre",
+       "recit": true,
+       "aspect": 1.2805,
+       "alt": "Un bâton de 2 m a une ombre de 3 m ; l’arbre dont l’ombre mesure 9 m a pour hauteur 6 m",
+       "legend": "Comment mesurer un arbre avec un bâton ?"
+      },
+      "On garde deux rapports : celui qu’on connaît en entier et celui qui contient la longueur cherchée. Puis on fait un produit en croix."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$(MN)\\parallel(BC)$, $AM=3$, $AB=7{,}5$, $AC=10$ et $BC=6$. \\mot{calculer}{Calculer} $AN$ et $MN$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire les rapports",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{AM}{AB}",
+           "=",
+           "\\dfrac{3}{7{,}5}=0{,}4"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer $AN$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "AN",
+           "=",
+           "0{,}4\\times 10=\\blank[a3]{4}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer $MN$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "MN",
+           "=",
+           "0{,}4\\times 6=\\blank[a4]{2{,}4}"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "$0{,}4$ est le rapport de réduction : il multiplie les trois côtés."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$(MN)\\parallel(BC)$, $M\\in[AB]$, $AM=4$, $MB=2$ et $MN=5$. \\mot{calculer}{Calculer} $BC$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver $AB$ d’abord",
+       "body": [
+        "$AB=AM+MB=\\blank[a5]{6}$. Le rapport part toujours du point $A$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{4}{6}",
+           "=",
+           "\\dfrac{5}{BC}"
+          ],
+          [
+           "",
+           "BC",
+           "=",
+           "\\dfrac{5\\times 6}{4}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$BC=\\blank[a6]{7{,}5}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Parallèles ou non",
+   "title": "Comment prouver que deux droites sont parallèles ?",
+   "titleAr": "كيف نثبت توازي مستقيمين؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "$A$, $M$, $B$ et $A$, $N$, $C$ sont alignés dans le même ordre. On calcule séparément $\\dfrac{AM}{AB}$ et $\\dfrac{AN}{AC}$.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Les deux rapports sont égaux",
+         "text": "$(MN)\\blank[c7]{\\parallel}(BC)$"
+        },
+        {
+         "label": "Ils sont différents",
+         "text": "$(MN)\\text{ n’est pas parallèle à }(BC)$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$M\\in[AB]$ et $N\\in[AC]$ avec $AM=4{,}2$, $AB=7$, $AN=5{,}4$, $AC=9$. Les droites $(MN)$ et $(BC)$ sont-elles parallèles ?"
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Calculer chaque rapport",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{AM}{AB}",
+           "=",
+           "\\dfrac{4{,}2}{7}=0{,}6"
+          ],
+          [
+           "",
+           "\\dfrac{AN}{AC}",
+           "=",
+           "\\dfrac{5{,}4}{9}=0{,}6"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "Les rapports sont égaux et les points sont dans le même ordre.",
+        {
+         "t": "resultat",
+         "parts": [
+          "$(MN)$ et $(BC)$ sont \\blank[a8]{parallèles}."
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On compare des valeurs exactes : $\\dfrac13$ et $0{,}33$ ne sont pas égaux."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "J’écris les trois rapports égaux dans le bon ordre.",
+    "Je calcule une longueur avec un produit en croix.",
+    "Je prouve que deux droites sont parallèles, ou qu’elles ne le sont pas."
+   ]
+  }
+ ]
+}

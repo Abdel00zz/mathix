@@ -1,0 +1,638 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Identités remarquables et puissances",
+  "titleAr": "المتطابقات الهامة والقوى",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Combien font $101\\times 99$ ? Avec une seule formule, on répond de tête : $10\\,000-1=9\\,999$.",
+   "Il y a douze siècles, Al-Khwarizmi dessinait des carrés et des rectangles pour comprendre ses calculs. On fait comme lui : chaque formule de ce chapitre se voit sur un dessin.",
+   "Ces formules serviront ensuite partout : équations, racines carrées, fonctions."
+  ],
+  "portrait": {
+   "name": "Al-Khwarizmi",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_ibn_Musa_al-Khwarizmi.jpg",
+   "alt": "Portrait de Al-Khwarizmi",
+   "dates": "~780–850"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Développer",
+   "title": "Comment développer un produit ?",
+   "titleAr": "كيف ننشر جداء؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Développer, c’est transformer un produit en somme.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "distributivite",
+       "recit": true,
+       "aspect": 1.7105,
+       "alt": "Un rectangle de largeur k, coupé en deux : son aire est ka + kb",
+       "legend": "Pourquoi $k(a+b)=ka+kb$ ?"
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et avec deux parenthèses ?",
+     "body": [
+      "Chaque terme de la première multiplie chaque terme de la seconde :",
+      {
+       "t": "eq",
+       "text": "$(a+b)(c+d)=ac+ad+\\blank[c1]{bc}+\\blank[c2]{bd}$",
+       "encadre": true
+      },
+      "\\textbf{Exemple.} $(x+3)(x+2)=x^2+2x+3x+6=x^2+5x+6$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Développer et réduire $A=(2x-1)(x+4)$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Distribuer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "A",
+           "=",
+           "2x^2+8x-x-4"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Réduire",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$A=\\blank[a3]{2x^2+7x-4}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On garde le signe avec son nombre : ici, le second terme est $-1$."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je sais développer un produit de deux parenthèses."
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Identités remarquables",
+   "title": "Quelles sont les trois identités à connaître ?",
+   "titleAr": "المتطابقات الهامة الثلاث",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Que vaut $(a+b)^2$ ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "carre-somme",
+       "recit": true,
+       "aspect": 1.0385,
+       "alt": "Le carré de côté a + b contient un carré a², un carré b² et deux rectangles ab",
+       "legend": "Que contient le carré de côté $a+b$ ?"
+      },
+      {
+       "t": "eq",
+       "text": "$(a+b)^2=a^2+\\blank[c4]{2ab}+b^2$",
+       "encadre": true
+      },
+      "\\textbf{Attention.} $(a+b)^2$ n’est pas $a^2+b^2$ : on oublierait les deux rectangles."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que vaut $(a-b)^2$ ?",
+     "body": [
+      "On remplace $b$ par $-b$ :",
+      {
+       "t": "eq",
+       "text": "$(a-b)^2=a^2-\\blank[c5]{2ab}+b^2$",
+       "encadre": true
+      },
+      "Le dernier signe reste $+$, car un carré est positif."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que vaut $(a-b)(a+b)$ ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "difference-carres",
+       "recit": true,
+       "aspect": 1.2128,
+       "alt": "On ôte b² du carré a² ; la bande restante pivote et forme un rectangle de côtés a − b et a + b",
+       "legend": "Comment $a^2-b^2$ devient-il un rectangle ?"
+      },
+      {
+       "t": "eq",
+       "text": "$(a-b)(a+b)=\\blank[c6]{a^2-b^2}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Développer :",
+      {
+       "t": "ol",
+       "items": [
+        "$(3x+5)^2$",
+        "$(3x-9)^2$",
+        "$(2x-7)(2x+7)$"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Carré d’une somme",
+       "body": [
+        "Ici $a=3x$ et $b=5$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(3x+5)^2",
+           "=",
+           "(3x)^2+2\\times 3x\\times 5+5^2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a7]{9x^2+30x+25}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Carré d’une différence",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(3x-9)^2",
+           "=",
+           "\\blank[a8]{9x^2-54x+81}"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Le carré de $3x$ est $9x^2$ : on élève aussi le $3$ au carré."
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Produit de la somme et de la différence",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(2x-7)(2x+7)",
+           "=",
+           "\\blank[a9]{4x^2-49}"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{calculer}{Calculer} de tête $101\\times 99$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Reconnaître une identité",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "101\\times 99",
+           "=",
+           "(100+1)(100-1)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "100^2-1^2"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$101\\times 99=\\blank[a10]{9\\,999}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je connais les trois identités remarquables.",
+    "Je les utilise pour développer et pour calculer de tête."
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Factoriser",
+   "title": "Comment factoriser ?",
+   "titleAr": "كيف نعمل؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Factoriser, c’est le chemin inverse : on transforme une somme en produit.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Avec un facteur commun",
+         "text": "$ka+kb=\\blank[c11]{k(a+b)}$"
+        },
+        {
+         "label": "Avec un carré",
+         "text": "$a^2+2ab+b^2=(a+b)^2$"
+        },
+        {
+         "label": "Avec deux carrés",
+         "text": "$a^2-b^2=\\blank[c12]{(a-b)(a+b)}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Par où commencer ?",
+     "body": [
+      "On cherche d’abord un facteur commun. S’il n’y en a pas, on cherche deux carrés."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{factoriser}{Factoriser} :",
+      {
+       "t": "ol",
+       "items": [
+        "$B=(x+2)(3x-1)+5(x+2)$",
+        "$C=4x^2+16x+16$",
+        "$D=9-4x^2$"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Mettre $x+2$ en facteur",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "B",
+           "=",
+           "(x+2)(3x-1+5)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a13]{(x+2)(3x+4)}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Reconnaître un carré",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "C",
+           "=",
+           "(2x)^2+2\\times 2x\\times 4+4^2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a14]{(2x+4)^2}"
+          ]
+         ]
+        },
+        "On peut encore sortir le $2$ : $C=4(x+2)^2$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Reconnaître deux carrés",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "D",
+           "=",
+           "3^2-(2x)^2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a15]{(3-2x)(3+2x)}"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Pour vérifier une factorisation, on développe : on doit retrouver le départ."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je cherche un facteur commun, puis une identité."
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Puissances",
+   "title": "Comment calculer avec les puissances ?",
+   "titleAr": "كيف نحسب بالقوى؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Que veut dire $a^n$ ?",
+     "body": [
+      "Pour $n$ entier, $n\\ge 2$ :",
+      {
+       "t": "eq",
+       "text": "$a^n=\\underbrace{a\\times a\\times\\cdots\\times a}_{n\\text{ facteurs}}$",
+       "encadre": true
+      },
+      "On pose $a^1=a$ et, si $a\\neq 0$, $a^0=1$.",
+      "\\textbf{Exemple.} $\\left(-\\dfrac{2}{3}\\right)^2=\\dfrac{4}{9}$, mais $-3^2=-9$ : sans parenthèses, le carré ne touche que $3$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quelles sont les règles ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "puissances-produit",
+       "recit": true,
+       "aspect": 3.0,
+       "alt": "Trois facteurs 2 puis quatre facteurs 2 se rejoignent : sept facteurs 2",
+       "legend": "Pourquoi ajoute-t-on les exposants ?"
+      },
+      "Pour $a$ et $b$ non nuls :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Produit",
+         "text": "$a^m\\times a^n=a^{\\blank[c16]{m+n}}$",
+         "encadre": true
+        },
+        {
+         "label": "Quotient",
+         "text": "$\\dfrac{a^m}{a^n}=a^{\\blank[c17]{m-n}}$",
+         "encadre": true
+        },
+        {
+         "label": "Puissance d’une puissance",
+         "text": "$(a^m)^n=a^{\\blank[c18]{mn}}$",
+         "encadre": true
+        },
+        {
+         "label": "Même exposant",
+         "text": "$(ab)^n=a^n\\,b^n$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que veut dire $a^{-n}$ ?",
+     "body": [
+      "Quand l’exposant baisse de $1$, on divise par $a$ : $2^2=4$, $2^1=2$, $2^0=1$, puis $2^{-1}=\\dfrac12$.",
+      {
+       "t": "eq",
+       "text": "$a^{-n}=\\blank[c19]{\\dfrac{1}{a^n}}$",
+       "encadre": true
+      },
+      "\\textbf{Attention.} $2^{-3}=\\dfrac18$ : c’est un nombre positif."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{simplifier}{Simplifier} $E=\\dfrac{3^5\\times 3^{-2}}{3^4}$, puis $F=7^3+7^2$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Un seul exposant pour $E$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "E",
+           "=",
+           "3^{5-2-4}=3^{-1}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$E=\\blank[a20]{\\dfrac13}$"
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Une somme, donc on factorise $F$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "F",
+           "=",
+           "7^2(7+1)=49\\times 8"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$F=\\blank[a21]{392}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Les règles parlent de produits et de quotients. Pour une somme, on factorise."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je connais les règles des puissances et le sens de l’exposant négatif."
+   ]
+  },
+  {
+   "id": "e",
+   "court": "Écriture scientifique",
+   "title": "Comment écrire un très grand ou un très petit nombre ?",
+   "titleAr": "الكتابة العلمية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On l’écrit avec un nombre qui a un seul chiffre non nul avant la virgule, puis une puissance de $10$ :",
+      {
+       "t": "eq",
+       "text": "$a\\times 10^n\\quad\\text{avec}\\quad 1\\le a\\lt \\blank[c22]{10}$",
+       "encadre": true
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "virgule",
+       "recit": true,
+       "aspect": 2.0,
+       "alt": "La virgule de 45 200 recule de quatre rangs : 4,52 × 10⁴",
+       "legend": "Comment lire l’exposant de $10$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Grand nombre",
+         "text": "$45\\,200=4{,}52\\times 10^4$"
+        },
+        {
+         "label": "Petit nombre",
+         "text": "$0{,}003\\,7=3{,}7\\times 10^{\\blank[c23]{-3}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{donner}{Donner} l’écriture scientifique de $G=\\dfrac{6\\times 10^5\\times 4\\times 10^{-2}}{3\\times 10^{-4}}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Séparer les nombres et les puissances",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "G",
+           "=",
+           "\\dfrac{6\\times 4}{3}\\times 10^{5-2-(-4)}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "8\\times 10^{7}"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$G=\\blank[a24]{8\\times 10^7}$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je sais écrire un nombre en écriture scientifique."
+   ]
+  }
+ ]
+}

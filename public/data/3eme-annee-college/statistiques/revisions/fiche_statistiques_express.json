@@ -1,0 +1,287 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Statistiques",
+  "titleAr": "الإحصاء",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Dans un hôpital militaire, Florence Nightingale a compté les malades et dessiné ses résultats. Ses graphiques ont convaincu les responsables, et des vies ont été sauvées.",
+   "Résumer beaucoup de nombres par quelques-uns : c’est le travail des statistiques.",
+   "On va choisir le bon résumé : la moyenne, la médiane, le mode, l’étendue."
+  ],
+  "portrait": {
+   "name": "Florence Nightingale",
+   "dates": "1820–1910",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Florence_Nightingale_(H_Hering_NPG_x82368).jpg?width=480",
+   "alt": "Portrait de Florence Nightingale"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La moyenne",
+   "title": "Comment calculer une moyenne ?",
+   "titleAr": "المعدل الحسابي",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "equilibre",
+       "recit": true,
+       "aspect": 0.84,
+       "alt": "Les hauteurs 2, 5, 3 et 6 s’égalisent à 4 : la moyenne est un partage égal",
+       "legend": "Que veut dire la moyenne ?"
+      },
+      "On ajoute tout, puis on divise par l’\\blank[c1]{effectif total}."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et avec un tableau d’effectifs ?",
+     "body": [
+      "Chaque valeur est comptée autant de fois que son effectif :",
+      {
+       "t": "eq",
+       "text": "$\\overline{x}=\\dfrac{n_1x_1+n_2x_2+\\cdots+n_px_p}{\\blank[c2]{N}}$",
+       "encadre": true
+      },
+      "$N$ est l’effectif total."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Voici le nombre de frères et sœurs des $25$ élèves d’une classe. \\mot{calculer}{Calculer} la moyenne.",
+      {
+       "t": "table",
+       "head": [
+        "Nombre",
+        "$0$",
+        "$1$",
+        "$2$",
+        "$3$",
+        "$4$"
+       ],
+       "rows": [
+        [
+         "Effectif",
+         "$4$",
+         "$8$",
+         "$7$",
+         "$4$",
+         "$2$"
+        ]
+       ],
+       "rowHead": true
+      }
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Multiplier et ajouter",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "0\\times4+1\\times8+2\\times7+3\\times4+4\\times2",
+           "=",
+           "\\blank[a3]{42}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Diviser par l’effectif total",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$\\overline x=\\dfrac{42}{25}=\\blank[a4]{1{,}68}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Une moyenne est toujours entre la plus petite et la plus grande valeur."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La médiane",
+   "title": "Comment trouver la médiane ?",
+   "titleAr": "القيمة الوسطية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "mediane",
+       "recit": true,
+       "aspect": 1.6957,
+       "alt": "Sept tailles rangées : la médiane est celle du milieu, trois avant et trois après",
+       "legend": "Que veut dire la médiane ?"
+      },
+      "On range les valeurs. La médiane partage la série en deux moitiés de même effectif.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Effectif impair",
+         "text": "$\\text{la valeur du \\blank[c5]{milieu}}$"
+        },
+        {
+         "label": "Effectif pair",
+         "text": "$\\text{la \\blank[c6]{moyenne} des deux valeurs du milieu}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Dans le tableau des frères et sœurs, déterminer la médiane."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver la position",
+       "body": [
+        "$N=25$ : la médiane est la $\\blank[a7]{13}$ᵉ valeur."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Compter dans l’ordre",
+       "body": [
+        "Il y a $4$ zéros, puis $8$ uns : cela fait $12$ élèves. Le $13$ᵉ a donc $\\blank[a8]{2}$ frères et sœurs."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "La médiane est $2$."
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Les effectifs cumulés font le travail : $4$, $12$, $19$, $23$, $25$."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Mode et étendue",
+   "title": "Que disent le mode et l’étendue ?",
+   "titleAr": "المنوال والمدى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Le mode est la valeur la plus",
+         "text": "$\\text{\\blank[c9]{fréquente}}$"
+        },
+        {
+         "label": "L’étendue mesure l’écart",
+         "text": "$\\text{plus grande valeur}-\\blank[c10]{\\text{plus petite valeur}}$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Quel résumé choisir ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "moyenne-mediane",
+       "recit": true,
+       "aspect": 2.8974,
+       "alt": "Une valeur s’éloigne : la moyenne la suit, la médiane ne bouge pas",
+       "legend": "Moyenne ou médiane ?"
+      },
+      "Avec des valeurs très grandes ou très petites, la médiane décrit mieux la série."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Dans une entreprise, les salaires mensuels, en dirhams, sont : $4\\,000$ ; $4\\,200$ ; $4\\,500$ ; $4\\,800$ ; $22\\,500$. \\mot{comparer}{Comparer} la moyenne et la médiane."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La moyenne",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\overline x",
+           "=",
+           "\\dfrac{40\\,000}{5}=\\blank[a11]{8\\,000}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "La médiane",
+       "body": [
+        "La troisième valeur : $\\blank[a12]{4\\,500}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Interpréter",
+       "body": [
+        "Quatre salariés sur cinq gagnent bien moins que la moyenne. La médiane décrit mieux la situation."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je calcule une moyenne avec des effectifs.",
+    "Je trouve la médiane en rangeant ou en cumulant.",
+    "Je choisis le résumé adapté et je l’interprète."
+   ]
+  }
+ ]
+}

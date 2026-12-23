@@ -1,0 +1,377 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Racines carrées",
+  "titleAr": "الجذور المربعة",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Un carré a une aire de $2$ cm². Quel est son côté ? Ni $1{,}4$, ni $1{,}5$ : aucun nombre décimal ne convient.",
+   "Il y a plus de deux mille ans, les Grecs ont découvert ce nombre étrange. Euclide en parle déjà dans ses livres.",
+   "On lui a donné un nom, $\\sqrt2$, et on a appris à calculer avec lui."
+  ],
+  "portrait": {
+   "name": "Euclide",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Euklid-von-Alexandria_1.jpg",
+   "alt": "Portrait de Euclide",
+   "dates": "~325–265 av. J.–C."
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Définition",
+   "title": "Qu’est-ce que la racine carrée ?",
+   "titleAr": "ما هو الجذر المربع؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "cote-du-carre",
+       "recit": true,
+       "aspect": 1.8652,
+       "alt": "Trois carrés d’aires 4, 9 et 2 : leurs côtés mesurent 2, 3 et racine de 2",
+       "legend": "Quel est le côté d’un carré d’aire donnée ?"
+      },
+      "Soit $a$ un nombre positif. $\\sqrt a$ est le nombre \\blank[c1]{positif} dont le carré est $a$ :",
+      {
+       "t": "eq",
+       "text": "$\\left(\\sqrt a\\right)^2=\\blank[c2]{a}$",
+       "encadre": true
+      },
+      "\\textbf{Exemple.} $\\sqrt{0{,}81}=0{,}9$ et $\\sqrt{\\dfrac{4}{9}}=\\dfrac23$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que vaut $\\sqrt{a^2}$ ?",
+     "body": [
+      "Si $a$ est positif :",
+      {
+       "t": "eq",
+       "text": "$\\sqrt{a^2}=\\blank[c3]{a}$",
+       "encadre": true
+      },
+      "\\textbf{Attention.} Si $a$ est négatif, on trouve son opposé : $\\sqrt{(-5)^2}=\\sqrt{25}=5$.",
+      "$\\sqrt{-9}$ n’existe pas : aucun carré n’est négatif."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Où se trouve $\\sqrt2$ ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "racine-droite",
+       "recit": true,
+       "aspect": 1.8222,
+       "alt": "La diagonale d’un carré de côté 1 est reportée sur la droite graduée avec un compas",
+       "legend": "Où placer $\\sqrt2$ sur la droite graduée ?"
+      },
+      "$\\sqrt2$ n’est ni décimal ni une fraction. On garde l’écriture exacte $\\sqrt2$ et on arrondit seulement à la fin."
+     ]
+    }
+   ],
+   "bilan": [
+    "Je sais ce que veut dire $\\sqrt a$ et quand il existe."
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Calculer",
+   "title": "Quelles opérations respecte la racine carrée ?",
+   "titleAr": "العمليات والجذر المربع",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Quelles sont les règles ?",
+     "body": [
+      "Pour $a$ et $b$ positifs :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Produit",
+         "text": "$\\sqrt a\\times\\sqrt b=\\blank[c4]{\\sqrt{ab}}$",
+         "encadre": true
+        },
+        {
+         "label": "Quotient, avec $b\\neq0$",
+         "text": "$\\dfrac{\\sqrt a}{\\sqrt b}=\\blank[c5]{\\sqrt{\\dfrac ab}}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et pour une somme ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "racine-somme",
+       "recit": true,
+       "aspect": 1.3636,
+       "alt": "Dans le triangle rectangle de côtés 3 et 4, le chemin direct mesure 5 et le détour 7",
+       "legend": "$\\sqrt{9+16}$ ou $\\sqrt9+\\sqrt{16}$ ?"
+      },
+      "\\textbf{Attention.} En général, $\\sqrt{a+b}$ n’est pas $\\sqrt a+\\sqrt b$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment simplifier $\\sqrt{72}$ ?",
+     "body": [
+      "On cherche le plus grand carré parfait qui divise $72$ :",
+      {
+       "t": "calc",
+       "rows": [
+        [
+         "",
+         "\\sqrt{72}",
+         "=",
+         "\\sqrt{36\\times 2}"
+        ],
+        [
+         "",
+         "",
+         "=",
+         "\\sqrt{36}\\times\\sqrt2=\\blank[c6]{6\\sqrt2}"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{simplifier}{Simplifier} $A=\\sqrt{50}+3\\sqrt8-\\sqrt{18}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Faire apparaître $\\sqrt2$ partout",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\sqrt{50}",
+           "=",
+           "5\\sqrt2"
+          ],
+          [
+           "",
+           "3\\sqrt8",
+           "=",
+           "3\\times 2\\sqrt2=6\\sqrt2"
+          ],
+          [
+           "",
+           "\\sqrt{18}",
+           "=",
+           "3\\sqrt2"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Compter les $\\sqrt2$",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$A=(5+6-3)\\sqrt2=\\blank[a7]{8\\sqrt2}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "$5\\sqrt2+6\\sqrt2$ se calcule comme $5x+6x$."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je sais simplifier une racine carrée.",
+    "Je n’écris jamais $\\sqrt{a+b}=\\sqrt a+\\sqrt b$."
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Dénominateur",
+   "title": "Comment enlever la racine du dénominateur ?",
+   "titleAr": "إزالة الجذر من المقام",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Avec une seule racine",
+     "body": [
+      "On multiplie en haut et en bas par cette racine :",
+      {
+       "t": "eq",
+       "text": "$\\dfrac{1}{\\sqrt a}=\\dfrac{\\sqrt a}{\\blank[c8]{a}}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Avec une somme ou une différence",
+     "body": [
+      "On utilise $(x-y)(x+y)=x^2-y^2$ : les racines disparaissent.",
+      "\\textbf{Exemple.} $(\\sqrt5-2)(\\sqrt5+2)=5-4=\\blank[c9]{1}$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Écrire sans racine au dénominateur $B=\\dfrac{6}{\\sqrt3}$ et $C=\\dfrac{2}{\\sqrt5-\\sqrt3}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Pour $B$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "B",
+           "=",
+           "\\dfrac{6\\sqrt3}{3}=\\blank[a10]{2\\sqrt3}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Pour $C$",
+       "body": [
+        "On multiplie en haut et en bas par $\\sqrt5+\\sqrt3$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "C",
+           "=",
+           "\\dfrac{2(\\sqrt5+\\sqrt3)}{5-3}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a11]{\\sqrt5+\\sqrt3}"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je sais écrire une fraction sans racine au dénominateur."
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Équation $x^2=a$",
+   "title": "Comment résoudre $x^2=a$ ?",
+   "titleAr": "كيف نحل المعادلة؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "deux-solutions",
+       "recit": true,
+       "aspect": 1.1963,
+       "alt": "La parabole y = x² coupée par les droites y = 4, y = 0 et y = −2 : deux points, un point, aucun point",
+       "legend": "Combien de nombres ont pour carré $a$ ?"
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Si $a>0$",
+         "text": "$x=\\sqrt a\\ \\text{ ou }\\ x=\\blank[c12]{-\\sqrt a}$"
+        },
+        {
+         "label": "Si $a=0$",
+         "text": "$x=0$"
+        },
+        {
+         "label": "Si $a\\lt 0$",
+         "text": "$\\text{aucune solution}$"
+        }
+       ]
+      },
+      "\\textbf{Attention.} $\\sqrt{25}=5$ seulement, mais $x^2=25$ a deux solutions : $5$ et $-5$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} $4x^2=9$, puis $x^2+49=0$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Isoler $x^2$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "4x^2=9",
+           "\\iff",
+           "x^2=\\dfrac94"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$x=\\dfrac32$ ou $x=\\blank[a13]{-\\dfrac32}$"
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Regarder le signe",
+       "body": [
+        "$x^2=-49$ est impossible : un carré n’est jamais \\blank[a14]{négatif}. Pas de solution."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je résous $x^2=a$ en regardant d’abord le signe de $a$."
+   ]
+  }
+ ]
+}

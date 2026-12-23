@@ -1,0 +1,12 @@
+% 2^3 × 2^4 : on compte les facteurs
+%! vue -0.5:7.6 -1.5:1.2
+% etape {$2^3$, c’est trois facteurs $2{.}$} : | a=1 1s
+% etape {$2^4$, c’est quatre facteurs $2{.}$} : b=1 1s
+% etape {Côte à côte, on en compte \bleu{sept}.} : s=1 1.4s | c=1 0.8s
+% bilan {$2^3\times 2^4=2^{\bleu{3+4}}=2^7$} : p=1 1s
+\foreach \i in {0,1,2} { \draw[thick,blue,fill=blue!8,opacity=\a] (\i,-.4) rectangle ({\i+.8},.4); \node[blue,opacity=\a] at ({\i+.4},0) {$2$}; }
+\foreach \i in {0,1,2,3} { \draw[thick,fill=gray!10,opacity=\b] ({\i+3.6-.6*\s},-.4) rectangle ({\i+4.4-.6*\s},.4); \node[opacity=\b] at ({\i+4-.6*\s},0) {$2$}; }
+\node[above=2pt,blue,opacity=\a] at (1.4,.4) {$2^3$};
+\node[above=2pt,opacity=\b] at ({5.5-.6*\s},.4) {$2^4$};
+\draw[blue,thick,trace=\c] (0,-.6) -- (0,-.75) -- (6.8,-.75) -- (6.8,-.6);
+\node[blue,below=2pt,ecris=\c,pulse=\p] at (3.4,-.75) {$2^7$};

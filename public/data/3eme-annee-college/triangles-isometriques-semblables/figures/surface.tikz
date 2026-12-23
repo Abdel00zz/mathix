@@ -1,0 +1,17 @@
+% rapport 2 : quatre fois l'aire
+%! vue -0.5:6.5 -0.85:4
+% etape {On double tous les côtés.} : k=1 | a=1 0.8s | k=2 2s
+% etape {Combien de petits triangles tiennent dedans ?} : u=1 0.9s | v=1 0.9s | w=1 0.9s
+% bilan {Côtés $\times2$, aire $\times\bleu{4}$ : on multiplie par $2^2{.}$} : p=1 1s
+\fill[blue,opacity={.2*\a}] (0,0) -- (3,0) -- (1,1.7) -- cycle;
+\fill[gray,opacity={.18*\u}] (3,0) -- (6,0) -- (4,1.7) -- cycle;
+\fill[gray,opacity={.18*\v}] (1,1.7) -- (4,1.7) -- (2,3.4) -- cycle;
+\fill[gray,opacity={.32*\w}] (3,0) -- (4,1.7) -- (1,1.7) -- cycle;
+\draw[thick,opacity=\a] (0,0) -- ({3*\k},0) -- ({\k},{1.7*\k}) -- cycle;
+\draw[blue,opacity=\u] (3,0) -- (4,1.7);
+\draw[blue,opacity=\v] (4,1.7) -- (1,1.7);
+\draw[blue,opacity=\a] (1,1.7) -- (3,0);
+\node[opacity=\a] at (1.35,.55) {$1$};
+\node[opacity=\u] at (4.35,.55) {$2$};
+\node[opacity=\v] at (2.35,2.25) {$3$};
+\node[blue,opacity=\w,pulse=\p] at (2.65,1.15) {$4$};

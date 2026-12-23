@@ -1,0 +1,18 @@
+% M se promène, l'angle inscrit ne change pas
+%! vue -3.2:3.2 -3:3
+% etape {$A$ et $B$ sont sur le cercle. L’angle au centre mesure $100°{.}$} : t=90 | c=1 1.2s | o=1 1.2s
+% etape {Depuis $M$, sur le cercle, l’angle mesure $50°{.}$} : m=1 1.2s
+% etape {$M$ se déplace : l’angle reste le même.} : t=30 1.8s | t=150 2.6s
+% bilan {$\bleu{\widehat{AMB}}=\dfrac12\,\widehat{AOB}$} : t=100 1.4s | p=1 1s
+\draw[gray,trace=\c] (0,0) circle (2.4);
+\fill[gray,opacity={.2*\o}] (0,0) -- (220:.55) arc (220:320:.55) -- cycle;
+\draw[thick,trace=\o] (220:2.4) -- (0,0) -- (320:2.4);
+\draw[blue,very thick,trace=\m] (220:2.4) -- (\t:2.4) -- (320:2.4);
+\fill (220:2.4) circle (1.6pt) (320:2.4) circle (1.6pt) (0,0) circle (1.4pt);
+\fill[blue,opacity=\m] (\t:2.4) circle (2pt);
+\node at (220:2.75) {$A$};
+\node at (320:2.75) {$B$};
+\node[above=2pt,opacity=\o] at (0,0) {$O$};
+\node[blue,opacity=\m] at (\t:2.75) {$M$};
+\node[opacity=\o] at (270:.95) {$100°$};
+\node[blue,opacity=\m,pulse=\p] at ({1.62*cos(\t)},{1.62*sin(\t)-.12}) {$50°$};

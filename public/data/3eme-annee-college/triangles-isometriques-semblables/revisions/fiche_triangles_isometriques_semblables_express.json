@@ -1,0 +1,304 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Triangles isométriques et semblables",
+  "titleAr": "المثلثات المتقايسة والمتشابهة",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Deux photos du même visage, une petite et une grande : les longueurs changent, mais pas les angles. On reconnaît la même forme.",
+   "Euclide a classé ces situations : deux triangles peuvent être superposables, ou seulement avoir la même forme.",
+   "Il suffit de vérifier trois renseignements, pas six."
+  ],
+  "portrait": {
+   "name": "Euclide",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Euklid-von-Alexandria_1.jpg",
+   "alt": "Portrait de Euclide",
+   "dates": "~325–265 av. J.–C."
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Isométriques",
+   "title": "Quand deux triangles sont-ils superposables ?",
+   "titleAr": "المثلثات المتقايسة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "superposer",
+       "recit": true,
+       "aspect": 1.8723,
+       "alt": "Un triangle glisse et tourne jusqu’à recouvrir l’autre exactement",
+       "legend": "Quand deux triangles sont-ils isométriques ?"
+      },
+      "Deux triangles sont isométriques si leurs côtés sont deux à deux de même \\blank[c1]{longueur}. Leurs angles sont alors égaux aussi."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que faut-il vérifier ?",
+     "body": [
+      "Un seul de ces trois cas suffit :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Les trois côtés",
+         "text": "$AB=EF,\\ BC=FG,\\ AC=EG$"
+        },
+        {
+         "label": "Deux côtés et l’angle entre eux",
+         "text": "$AB=EF,\\ AC=EG,\\ \\widehat A=\\widehat E$"
+        },
+        {
+         "label": "Un côté et ses deux angles",
+         "text": "$AB=EF,\\ \\widehat A=\\widehat E,\\ \\widehat B=\\widehat F$"
+        }
+       ]
+      },
+      "\\textbf{Attention.} L’angle doit être \\blank[c2]{entre} les deux côtés."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ est isocèle en $A$. $M\\in[AB]$ et $N\\in[AC]$ avec $AM=AN$. \\mot{montrer}{Montrer que} $BN=CM$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Choisir deux triangles",
+       "body": [
+        "$[BN]$ est dans $ABN$ et $[CM]$ est dans $ACM$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Trouver trois égalités",
+       "body": [
+        {
+         "t": "ul",
+         "items": [
+          "$AB=AC$, car $ABC$ est isocèle ;",
+          "$AN=AM$, donnée de l’énoncé ;",
+          "$\\widehat A$ est commun aux deux triangles."
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "L’angle est entre les deux côtés : les triangles sont \\blank[a3]{isométriques}, donc $BN=CM$.",
+        {
+         "t": "reflexe",
+         "text": "Pour prouver que deux longueurs sont égales, on cherche deux triangles qui les contiennent."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Semblables",
+   "title": "Quand deux triangles ont-ils la même forme ?",
+   "titleAr": "المثلثات المتشابهة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "meme-forme",
+       "recit": true,
+       "aspect": 1.1667,
+       "alt": "Un triangle grandit : ses angles ne changent pas, ses côtés sont multipliés par 1,8",
+       "legend": "Quand deux triangles ont-ils la même forme ?"
+      },
+      "Deux triangles sont semblables si leurs \\blank[c4]{angles} sont deux à deux égaux. Leurs côtés sont alors proportionnels."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que faut-il vérifier ?",
+     "body": [
+      "Un seul de ces cas suffit :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Deux angles",
+         "text": "$\\widehat A=\\widehat E,\\ \\widehat B=\\widehat F$"
+        },
+        {
+         "label": "Un angle entre deux côtés proportionnels",
+         "text": "$\\widehat A=\\widehat E,\\ \\dfrac{AB}{EF}=\\dfrac{AC}{EG}$"
+        },
+        {
+         "label": "Trois côtés proportionnels",
+         "text": "$\\dfrac{AB}{EF}=\\dfrac{BC}{FG}=\\dfrac{AC}{EG}$"
+        }
+       ]
+      },
+      "Deux angles suffisent, car la somme des trois vaut toujours $\\blank[c5]{180°}$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABC$ est rectangle en $A$ avec $AB=6$, $AC=8$, $BC=10$. $H$ est le pied de la hauteur issue de $A$. \\mot{montrer}{Montrer que} $ABC$ et $HBA$ sont semblables, puis calculer $AH$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Comparer les angles",
+       "body": [
+        {
+         "t": "ul",
+         "items": [
+          "$\\widehat{BAC}=\\widehat{BHA}=90°$ ;",
+          "$\\widehat B$ est commun."
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Écrire les rapports",
+       "body": [
+        "$A$ correspond à $H$, $B$ à $B$ et $C$ à $A$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{HA}{AC}",
+           "=",
+           "\\dfrac{BA}{BC}=\\dfrac{6}{10}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$AH=0{,}6\\times8=\\blank[a6]{4{,}8}$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On écrit les sommets dans le même ordre : les rapports viennent tout seuls."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Le rapport",
+   "title": "Que devient l’aire ?",
+   "titleAr": "نسبة التشابه والمساحة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "surface",
+       "recit": true,
+       "aspect": 1.4433,
+       "alt": "Un triangle deux fois plus grand contient quatre petits triangles",
+       "legend": "Et les aires ?"
+      },
+      "Si les côtés sont multipliés par $k$ :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Le périmètre est multiplié par",
+         "text": "$\\blank[c7]{k}$"
+        },
+        {
+         "label": "L’aire est multipliée par",
+         "text": "$\\blank[c8]{k^2}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Deux triangles semblables ont pour aires $12$ cm² et $75$ cm². Un côté du petit mesure $4$ cm. \\mot{calculer}{Calculer} le côté correspondant du grand."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver $k$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "k^2",
+           "=",
+           "\\dfrac{75}{12}=6{,}25"
+          ],
+          [
+           "",
+           "k",
+           "=",
+           "\\blank[a9]{2{,}5}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$4\\times2{,}5=\\blank[a10]{10}$ cm"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je connais les trois cas d’isométrie.",
+    "Je prouve que deux triangles sont semblables et j’écris les rapports dans le bon ordre.",
+    "Je sais que l’aire est multipliée par $k^2$."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+% la réciproque : le troisième côté décide de l'angle
+%! vue -3.1:4.6 -0.8:3.5
+% etape {Deux côtés mesurent $4$ et $3{.}$ L’angle est aigu : $c^2\lt 25{.}$} : t=50 | a=1 1s | c=1 0.8s
+% etape {L’angle est obtus : $c^2>25{.}$} : t=125 2s
+% etape {Entre les deux, une seule position donne $c^2=25{.}$} : t=90 1.6s | r=1 0.7s
+% bilan {$c^2=a^2+b^2$ : l’angle est \bleu{droit}.} : p=1 1s
+\fill[blue,opacity={.12*\a}] (0,0) -- (0:.6) arc (0:\t:.6) -- cycle;
+\draw[thick,trace=\a] (0,0) -- (4,0);
+\draw[thick,trace=\a] (0,0) -- (\t:3);
+\draw[blue,very thick,opacity=\c] (4,0) -- (\t:3);
+\draw[gray] (4,0) circle (0pt);
+\node[below=4pt,opacity=\a] at (2,0) {$4$};
+\node[left=4pt,opacity=\a] at (\t:1.6) {$3$};
+\node[blue,above right=2pt,opacity=\c,pulse=\p] at ({2+1.5*cos(\t)},{1.5*sin(\t)}) {$\num[precision=1]{sqrt(25-24*cos(\t))}$};

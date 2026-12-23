@@ -1,0 +1,289 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Repère dans le plan",
+  "titleAr": "المعلم في المستوى",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Sur une carte, deux nombres suffisent pour trouver une ville. Sur un écran, deux nombres placent chaque point.",
+   "Au XVIIᵉ siècle, René Descartes a relié ainsi la géométrie et le calcul : une figure devient des nombres.",
+   "On peut alors trouver un milieu ou une distance sans règle."
+  ],
+  "portrait": {
+   "name": "René Descartes",
+   "dates": "1596–1650",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg?width=480",
+   "alt": "Portrait de René Descartes",
+   "quote": "« Diviser chacune des difficultés que j’examinerais en autant de parcelles qu’il se pourrait, et qu’il serait requis pour les mieux résoudre. »"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Coordonnées",
+   "title": "Comment repérer un point et un vecteur ?",
+   "titleAr": "إحداثيات نقطة ومتجهة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Dans un repère, $M(x\\,;y)$ : $x$ est l’\\blank[c1]{abscisse}, on la lit sur l’axe horizontal ; $y$ est l’\\blank[c2]{ordonnée}, sur l’axe vertical."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et un vecteur ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "coordonnees",
+       "recit": true,
+       "aspect": 1.1803,
+       "alt": "De A(1;1) à B(5;4) : on avance de 4 et on monte de 3",
+       "legend": "Comment lire les coordonnées d’un vecteur ?"
+      },
+      {
+       "t": "eq",
+       "text": "$\\overrightarrow{AB}(x_B-x_A\\,;\\ \\blank[c3]{y_B-y_A})$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Que devient le calcul ?",
+     "body": [
+      "Pour $\\vec u(x\\,;y)$ et $\\vec v(x'\\,;y')$ :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Égalité",
+         "text": "$\\vec u=\\vec v\\iff x=x'\\text{ et }y=y'$"
+        },
+        {
+         "label": "Somme",
+         "text": "$\\vec u+\\vec v\\,(\\blank[c4]{x+x'}\\,;\\ y+y')$"
+        },
+        {
+         "label": "Produit par un nombre",
+         "text": "$k\\vec u\\,(kx\\,;\\ \\blank[c5]{ky})$"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "On donne $A(1\\,;2)$, $B(4\\,;3)$ et $C(6\\,;7)$. \\mot{determiner}{Déterminer} $D$ tel que $ABCD$ soit un parallélogramme."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire l’égalité",
+       "body": [
+        "$\\overrightarrow{AB}=\\blank[a6]{\\overrightarrow{DC}}$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Passer aux coordonnées",
+       "body": [
+        "$\\overrightarrow{AB}(3\\,;1)$ et $\\overrightarrow{DC}(6-x\\,;7-y)$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "6-x",
+           "=",
+           "3"
+          ],
+          [
+           "",
+           "7-y",
+           "=",
+           "1"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$D(\\blank[a7]{3\\,;6})$"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Milieu",
+   "title": "Comment trouver le milieu ?",
+   "titleAr": "إحداثيتا المنتصف",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "milieu",
+       "recit": true,
+       "aspect": 1.4118,
+       "alt": "A(1;1), B(5;3) : le milieu a pour coordonnées la moyenne, (3;2)",
+       "legend": "Où est le milieu ?"
+      },
+      "Les coordonnées du milieu $I$ de $[AB]$ sont les \\blank[c8]{moyennes} :",
+      {
+       "t": "eq",
+       "text": "$I\\left(\\dfrac{x_A+x_B}{2}\\,;\\ \\dfrac{y_A+y_B}{2}\\right)$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$A(-2\\,;5)$ et $I(1\\,;3)$. \\mot{determiner}{Déterminer} $B$ tel que $I$ soit le milieu de $[AB]$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Écrire deux équations",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{-2+x_B}{2}",
+           "=",
+           "1"
+          ],
+          [
+           "",
+           "\\dfrac{5+y_B}{2}",
+           "=",
+           "3"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Résoudre",
+       "body": [
+        {
+         "t": "resultat",
+         "parts": [
+          "$B(\\blank[a9]{4\\,;1})$"
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On vérifie : la moyenne de $-2$ et $4$ est bien $1$."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Distance",
+   "title": "Comment calculer une distance ?",
+   "titleAr": "المسافة بين نقطتين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "distance",
+       "recit": true,
+       "aspect": 1.1803,
+       "alt": "De A(1;1) à B(5;4), un triangle rectangle de côtés 4 et 3 : AB = 5",
+       "legend": "Comment calculer une distance ?"
+      },
+      "Dans un repère orthonormé :",
+      {
+       "t": "eq",
+       "text": "$AB=\\sqrt{(x_B-x_A)^2+\\blank[c10]{(y_B-y_A)^2}}$",
+       "encadre": true
+      },
+      "\\textbf{Attention.} Cette formule demande un repère orthonormé : deux axes perpendiculaires, la même unité."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$A(1\\,;1)$, $B(5\\,;3)$ et $C(3\\,;7)$. \\mot{montrer}{Montrer que} $ABC$ est rectangle et isocèle."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Calculer les trois carrés",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "AB^2",
+           "=",
+           "4^2+2^2=20"
+          ],
+          [
+           "",
+           "BC^2",
+           "=",
+           "(-2)^2+4^2=20"
+          ],
+          [
+           "",
+           "AC^2",
+           "=",
+           "2^2+6^2=\\blank[a11]{40}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "$AB=BC$ : le triangle est isocèle en \\blank[a12]{$B$}. Et $AB^2+BC^2=AC^2$ : il est rectangle en $B$.",
+        {
+         "t": "reflexe",
+         "text": "On garde les carrés : les racines ne servent pas ici."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je lis et je calcule les coordonnées d’un point et d’un vecteur.",
+    "Je calcule les coordonnées d’un milieu.",
+    "Je calcule une distance et je trouve la nature d’un triangle."
+   ]
+  }
+ ]
+}

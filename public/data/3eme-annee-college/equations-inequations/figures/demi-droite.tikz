@@ -1,0 +1,12 @@
+% une inéquation a une infinité de solutions
+%! vue -2.6:6.6 -0.95:1.3
+% etape {On essaie quelques nombres : $1$ convient, $5$ ne convient pas.} : t=1 | m=1 0.7s | t=5 1.8s
+% etape {Au passage de $3$, tout change.} : t=3 1.3s
+% etape {Tous les nombres à gauche conviennent.} : u=1 1.5s | m=0 0.4s
+% bilan {$3$ est compris : le crochet est tourné vers les solutions.} : c=1 0.7s | p=1 0.8s
+\draw[blue,line width=3.4pt,opacity=.45,trace=\u] (3,0) -- (-2.4,0);
+\droitegraduee{-2:6}
+\ifdim\t pt>3.02pt \draw[red,very thick,opacity=\m] ({\t-.13},.42) -- ({\t+.13},.68) ({\t-.13},.68) -- ({\t+.13},.42);\else \fill[blue,opacity=\m] (\t,.55) circle (3pt);\fi
+\fill[opacity=\m] (\t,0) circle (2.2pt);
+\draw[blue,very thick,opacity=\c] (2.86,.3) -- (3,.3) -- (3,-.3) -- (2.86,-.3);
+\node[blue,above=9pt,opacity=\c,pulse=\p] at (3,0) {$3$};

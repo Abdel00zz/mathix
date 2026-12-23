@@ -1,0 +1,14 @@
+% l'échelle : on connaît l'hypoténuse et un côté
+%! vue -0.9:4.2 -0.8:4.6
+% etape {Le mur et le sol forment un angle droit.} : | m=1 1s
+% etape {L’échelle est l’hypoténuse : c’est le plus grand côté.} : e=1 1.2s | n=1 0.6s
+% etape {$h^2=5^2-3^2=25-9=16$} : u=1 1.2s
+% bilan {$h=\bleu{4}$ m} : k=1 0.8s | p=1 0.8s
+\draw[thick,trace=\m] (0,4.4) -- (0,0) -- (3.9,0);
+\draw[gray,opacity=\m] (.28,0) -- (.28,.28) -- (0,.28);
+\draw[very thick,trace=\e] (3,0) -- (0,4);
+\draw[blue,very thick,trace=\u] (0,0) -- (0,4);
+\node[below=4pt,opacity=\n] at (1.5,0) {$3$};
+\node[above right=2pt,opacity=\n] at (1.5,2) {$5$};
+\node[blue,left=5pt,opacity={\u*(1-\k)}] at (0,2) {$h$};
+\node[blue,left=5pt,opacity=\k,pulse=\p] at (0,2) {$4$};

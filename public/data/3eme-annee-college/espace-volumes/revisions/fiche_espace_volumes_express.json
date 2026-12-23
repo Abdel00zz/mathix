@@ -1,0 +1,307 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Géométrie dans l’espace et volumes",
+  "titleAr": "الهندسة الفضائية والحجوم",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Avec le même papier, on fait un cornet ou un verre. Combien de cornets faut-il pour remplir le verre ? Exactement trois.",
+   "Archimède était si fier de ses calculs de volumes qu’il voulut une sphère et un cylindre dessinés sur sa tombe.",
+   "On va mesurer des solides, puis voir ce qui se passe quand on les agrandit."
+  ],
+  "portrait": {
+   "name": "Archimède",
+   "dates": "287–212 av. J.-C.",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico-Fetti_Archimedes_1620.jpg?width=480",
+   "alt": "Portrait de Archimède"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Droites et plans",
+   "title": "Comment prouver qu’une droite est perpendiculaire à un plan ?",
+   "titleAr": "التعامد في الفضاء",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "droite-plan",
+       "recit": true,
+       "aspect": 1.4348,
+       "alt": "Une droite perpendiculaire à deux droites sécantes du plan",
+       "legend": "Quand une droite est-elle perpendiculaire à un plan ?"
+      },
+      "Une droite est perpendiculaire à un plan si elle est perpendiculaire à \\blank[c1]{deux} droites sécantes de ce plan. Elle est alors perpendiculaire à toutes les droites du plan qui passent par ce point."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et le parallélisme ?",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Deux droites sont parallèles si elles sont dans un même \\blank[c2]{plan} et ne se coupent pas.",
+        "Deux plans qui n’ont aucun point commun sont parallèles."
+       ]
+      },
+      "\\textbf{Attention.} Dans l’espace, deux droites peuvent ne pas se couper sans être parallèles : pense à deux arêtes d’un cube."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$ABCDEFGH$ est un cube d’arête $4$ cm, avec $ABCD$ en bas et $E$ au-dessus de $A$. \\mot{calculer}{Calculer} $AC$, puis $EC$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Dans la face $ABCD$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "AC^2",
+           "=",
+           "4^2+4^2=32"
+          ],
+          [
+           "",
+           "AC",
+           "=",
+           "\\blank[a3]{4\\sqrt2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Trouver un autre angle droit",
+       "body": [
+        "$(EA)$ est perpendiculaire au plan $(ABC)$, donc à $(AC)$ : le triangle $EAC$ est rectangle en \\blank[a4]{$A$}."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Pythagore encore",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "EC^2",
+           "=",
+           "16+32=48"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$EC=\\blank[a5]{4\\sqrt3}$ cm"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Volumes",
+   "title": "Comment calculer un volume ?",
+   "titleAr": "حساب الحجوم",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Les solides droits",
+     "body": [
+      "Prisme, pavé, cylindre : l’aire de la base multipliée par la hauteur.",
+      {
+       "t": "eq",
+       "text": "$V=\\blank[c6]{B\\times h}$",
+       "encadre": true
+      },
+      "Pour un cylindre, $B=\\pi r^2$."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Les solides pointus",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "cone-cylindre",
+       "recit": true,
+       "aspect": 1.6531,
+       "alt": "Un cône et un cylindre de même base et même hauteur : chaque cône versé monte le niveau d’un tiers",
+       "legend": "Combien de cônes remplissent le cylindre ?"
+      },
+      "Pyramide et cône : le tiers.",
+      {
+       "t": "eq",
+       "text": "$V=\\blank[c7]{\\dfrac13}\\times B\\times h$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Une pyramide a une base carrée de côté $6$ cm et une hauteur de $10$ cm. \\mot{calculer}{Calculer} son volume. Calculer aussi le volume d’un cône de rayon $3$ cm et de hauteur $7$ cm."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "La pyramide",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "V",
+           "=",
+           "\\dfrac13\\times36\\times10=\\blank[a8]{120}\\text{ cm}^3"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Le cône",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "V",
+           "=",
+           "\\dfrac13\\times\\pi\\times9\\times7=\\blank[a9]{21\\pi}\\approx66\\text{ cm}^3"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "On garde $\\pi$ jusqu’à la fin, puis on arrondit."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Agrandir, réduire",
+   "title": "Que change un agrandissement ?",
+   "titleAr": "التكبير والتصغير",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "agrandir-cube",
+       "recit": true,
+       "aspect": 1.0408,
+       "alt": "Un cube d’arête 1, puis d’arête 2 : il contient huit petits cubes",
+       "legend": "Que devient le volume quand on double les côtés ?"
+      },
+      "Dans un agrandissement ou une réduction de rapport $k$ :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Les longueurs sont multipliées par",
+         "text": "$\\blank[c10]{k}$"
+        },
+        {
+         "label": "Les aires sont multipliées par",
+         "text": "$\\blank[c11]{k^2}$",
+         "encadre": true
+        },
+        {
+         "label": "Les volumes sont multipliés par",
+         "text": "$\\blank[c12]{k^3}$",
+         "encadre": true
+        }
+       ]
+      },
+      "Les angles ne changent pas."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Un cône de hauteur $12$ cm et de volume $216$ cm³ est coupé à $4$ cm du sommet, parallèlement à la base. \\mot{calculer}{Calculer} le volume du petit cône."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver $k$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "k",
+           "=",
+           "\\dfrac{4}{12}=\\blank[a13]{\\dfrac13}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Calculer le volume",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "V",
+           "=",
+           "\\left(\\dfrac13\\right)^3\\times216=\\blank[a14]{8}\\text{ cm}^3"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "$k$ est toujours : nouvelle longueur sur ancienne longueur."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "J’utilise une droite perpendiculaire à un plan pour trouver un angle droit.",
+    "Je calcule le volume d’un prisme, d’un cylindre, d’une pyramide et d’un cône.",
+    "J’utilise $k$, $k^2$ et $k^3$."
+   ]
+  }
+ ]
+}

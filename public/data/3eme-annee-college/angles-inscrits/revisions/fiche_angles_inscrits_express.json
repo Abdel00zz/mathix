@@ -1,0 +1,227 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Angles au centre et angles inscrits",
+  "titleAr": "الزوايا المركزية والزوايا المحيطية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة"
+ },
+ "accueil": {
+  "intro": [
+   "Dans un théâtre en arc de cercle, tous les spectateurs du même rang voient la scène sous le même angle. Pourquoi ?",
+   "Ibn al-Haytham, grand savant de la vision, cherchait déjà comment un point voit une figure. La réponse est cachée dans le cercle.",
+   "Un seul angle, celui du centre, commande tous les autres."
+  ],
+  "portrait": {
+   "name": "Ibn al-Haytham",
+   "dates": "965–1040",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Hazan.png?width=480",
+   "alt": "Portrait de Ibn al-Haytham"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Reconnaître",
+   "title": "Comment reconnaître ces deux angles ?",
+   "titleAr": "كيف نميز الزاويتين؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On regarde où se trouve le sommet.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Le sommet est le centre $O$",
+         "text": "$\\widehat{AOB}\\text{ : angle \\blank[c1]{au centre}}$"
+        },
+        {
+         "label": "Le sommet est sur le cercle",
+         "text": "$\\widehat{AMB}\\text{ : angle \\blank[c2]{inscrit}}$"
+        }
+       ]
+      },
+      "L’arc entre $A$ et $B$ qui est dans l’angle est l’arc \\blank[c3]{intercepté}."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le double",
+   "title": "Quel est le lien entre les deux angles ?",
+   "titleAr": "العلاقة بين الزاويتين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "double",
+       "recit": true,
+       "aspect": 1.0667,
+       "alt": "Le sommet M se promène sur le cercle ; l’angle inscrit reste 50°, la moitié de l’angle au centre 100°",
+       "legend": "Quel lien entre l’angle inscrit et l’angle au centre ?"
+      },
+      "S’ils interceptent le même arc :",
+      {
+       "t": "eq",
+       "text": "$\\widehat{AOB}=\\blank[c4]{2}\\times\\widehat{AMB}$",
+       "encadre": true
+      },
+      "Donc deux angles inscrits qui interceptent le même arc sont \\blank[c5]{égaux}."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "D’où vient ce double ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "preuve",
+       "recit": true,
+       "aspect": 1.1273,
+       "alt": "Deux rayons forment un triangle isocèle ; l’angle au centre vaut deux fois l’angle inscrit",
+       "legend": "Pourquoi le double ?"
+      },
+      "Les autres positions se ramènent à celle-ci : on trace le diamètre passant par $M$."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$A$, $B$, $C$ sont sur un cercle de centre $O$. $\\widehat{BOC}=116°$, et $A$ est sur le grand arc $BC$. \\mot{calculer}{Calculer} $\\widehat{BAC}$, puis $\\widehat{OBC}$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "L’angle inscrit",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\widehat{BAC}",
+           "=",
+           "\\dfrac{116°}{2}=\\blank[a6]{58°}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Un triangle isocèle",
+       "body": [
+        "$OB=OC$, donc les angles de la base sont égaux :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\widehat{OBC}",
+           "=",
+           "\\dfrac{180°-116°}{2}=\\blank[a7]{32°}"
+          ]
+         ]
+        },
+        {
+         "t": "reflexe",
+         "text": "Deux rayons forment toujours un triangle isocèle."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Le diamètre",
+   "title": "Que se passe-t-il avec un diamètre ?",
+   "titleAr": "حالة القطر",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "diametre",
+       "recit": true,
+       "aspect": 1.561,
+       "alt": "AB est un diamètre : quel que soit M sur le cercle, l’angle AMB est droit",
+       "legend": "Que voit-on depuis un point du cercle ?"
+      },
+      "Si $[AB]$ est un diamètre et $M$ un autre point du cercle :",
+      {
+       "t": "eq",
+       "text": "$\\widehat{AMB}=\\blank[c8]{90°}$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$[AB]$ est un diamètre d’un cercle de rayon $5$ cm. $M$ est sur le cercle avec $AM=6$ cm. \\mot{calculer}{Calculer} $MB$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Trouver un angle droit",
+       "body": [
+        "$[AB]$ est un diamètre, donc $AMB$ est rectangle en \\blank[a9]{$M$}."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Appliquer Pythagore",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "MB^2",
+           "=",
+           "10^2-6^2=64"
+          ]
+         ]
+        },
+        {
+         "t": "resultat",
+         "parts": [
+          "$MB=\\blank[a10]{8}$ cm"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Et si l’angle inscrit est obtus ?",
+     "body": [
+      "Il intercepte alors le grand arc : l’angle au centre à doubler dépasse $180°$.",
+      "\\textbf{Exemple.} Si l’angle au centre du petit arc mesure $140°$, celui du grand arc mesure $220°$, et l’angle inscrit $\\blank[c11]{110°}$."
+     ]
+    }
+   ],
+   "bilan": [
+    "Je reconnais un angle inscrit, un angle au centre et l’arc intercepté.",
+    "Je calcule un angle inscrit à partir de l’angle au centre, et l’inverse.",
+    "Je vois un angle droit dès qu’il y a un diamètre."
+   ]
+  }
+ ]
+}
