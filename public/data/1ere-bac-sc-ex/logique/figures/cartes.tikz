@@ -1,0 +1,22 @@
+% seules les cartes « voyelle » et « impair » peuvent contredire la règle
+%! vue -1.1:7.1 -1.5:1.5
+% etape {La règle : « si voyelle, alors pair ».} : a=0, k=0, q=0, s=0 | g=1 1.3s
+% etape {$A$ : avec un impair derrière, la règle est fausse. À retourner.} : a=1 1.5s | u=1 0.6s
+% etape {$K$ : pas une voyelle. La règle n’en dit rien.} : a=0 1.1s | k=1 1.3s | k=0 1.1s | d=1 0.6s
+% etape {$4$ : même avec une consonne derrière, la règle tient.} : q=1 1.3s | q=0 1.1s | e=1 0.6s
+% etape {$7$ : avec une voyelle derrière, la règle est fausse. À retourner.} : s=1 1.5s | v=1 0.6s
+% bilan {On retourne $A$ et $7{.}$ Seul cas interdit : \bleu{voyelle et impair}.} : s=0 1.1s | p=1 0.8s
+\draw[thick,rounded corners=3pt,fill=gray!7,opacity={\g}] ({0-.75*abs(cos(180*\a))},-1.05) rectangle ({0+.75*abs(cos(180*\a))},1.05);
+\draw[blue,line width=1.7pt,rounded corners=3pt,opacity=\u] ({0-.75*abs(cos(180*\a))},-1.05) rectangle ({0+.75*abs(cos(180*\a))},1.05);
+\node[scale=1.9,opacity={(\g)*max(0,1-2.6*\a)}] at (0,0) {A};
+\node[blue,scale=1.9,opacity={(\g)*max(0,2.6*\a-1.6)}] at (0,0) {5};
+\draw[thick,rounded corners=3pt,fill=gray!7,opacity={\g*(1-.65*\d)}] ({2-.75*abs(cos(180*\k))},-1.05) rectangle ({2+.75*abs(cos(180*\k))},1.05);
+\node[scale=1.9,opacity={(\g*(1-.65*\d))*max(0,1-2.6*\k)}] at (2,0) {K};
+\node[blue,scale=1.9,opacity={(\g*(1-.65*\d))*max(0,2.6*\k-1.6)}] at (2,0) {3};
+\draw[thick,rounded corners=3pt,fill=gray!7,opacity={\g*(1-.65*\e)}] ({4-.75*abs(cos(180*\q))},-1.05) rectangle ({4+.75*abs(cos(180*\q))},1.05);
+\node[scale=1.9,opacity={(\g*(1-.65*\e))*max(0,1-2.6*\q)}] at (4,0) {4};
+\node[blue,scale=1.9,opacity={(\g*(1-.65*\e))*max(0,2.6*\q-1.6)}] at (4,0) {M};
+\draw[thick,rounded corners=3pt,fill=gray!7,opacity={\g}] ({6-.75*abs(cos(180*\s))},-1.05) rectangle ({6+.75*abs(cos(180*\s))},1.05);
+\draw[blue,line width=1.7pt,rounded corners=3pt,opacity=\v] ({6-.75*abs(cos(180*\s))},-1.05) rectangle ({6+.75*abs(cos(180*\s))},1.05);
+\node[scale=1.9,opacity={(\g)*max(0,1-2.6*\s)}] at (6,0) {7};
+\node[blue,scale=1.9,opacity={(\g)*max(0,2.6*\s-1.6)}] at (6,0) {E};

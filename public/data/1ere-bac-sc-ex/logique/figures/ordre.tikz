@@ -1,0 +1,12 @@
+% ∀x ∃y : y s'adapte à x. ∃y ∀x : y est fixé avant
+%! vue -0.7:9.2 -1.2:1.5
+% etape {$x$ est donné. On choisit $y=x+1$ : il est plus grand.} : x=1, y=2 | g=1 1s | a=1 0.8s | b=1 0.8s
+% etape {$x$ change, et $y$ \bleu{s’adapte}. Il reste devant.} : x=6, y=7 2.4s | x=3, y=4 1.8s
+% etape {Maintenant $y$ est choisi d’abord : il ne bouge \bleu{plus}.} : y=5 1.2s | f=1 0.7s
+% etape {$x$ avance… et le dépasse.} : x=7 2.6s
+% bilan {« $\forall x,\ \exists y$ » et « $\exists y,\ \forall x$ » ne disent \bleu{pas} la même chose.} : p=1 1s
+\draw[->,gray,thick,opacity=\g] (-.4,0) -- (9,0);
+\foreach \i in {0,...,8} { \draw[gray,opacity=\g] (\i,-.1) -- (\i,.1); \node[gray,below=5pt,opacity=\g] at (\i,0) {$\i$}; }
+\draw[blue,line width=1.4pt,opacity=\f] (\y,-.3) -- (\y,.3);
+\fill[opacity=\a] (\x,0) circle (3.6pt); \node[above=6pt,opacity=\a] at (\x,0) {$x$};
+\fill[blue,opacity=\b] (\y,0) circle (3.6pt); \node[blue,above=6pt,opacity=\b,pulse=\p] at (\y,0) {$y$};

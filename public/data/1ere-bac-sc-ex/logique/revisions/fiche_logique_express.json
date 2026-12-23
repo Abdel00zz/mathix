@@ -9,9 +9,9 @@
  },
  "accueil": {
   "intro": [
-   "« S’il pleut, je prends mon parapluie. » Tu me vois avec un parapluie : pleut-il ? Pas forcément. La logique évite ce genre de piège.",
+   "Quatre cartes sont posées : A, K, 4 et 7. On te dit : « si une face porte une voyelle, l’autre porte un nombre pair ». Quelles cartes retourner pour vérifier ? Presque tout le monde se trompe.",
    "Aristote a été le premier à étudier la forme des raisonnements, sans regarder de quoi ils parlent.",
-   "Ici, on apprend à écrire une phrase exacte, à dire son contraire et à choisir une façon de prouver."
+   "Ici, on apprend à lire une phrase exacte, à dire son contraire et à choisir une façon de prouver."
   ],
   "portrait": {
    "name": "Aristote",
@@ -31,63 +31,128 @@
      "type": "idee",
      "title": "",
      "body": [
-      "C’est une phrase qui est soit vraie, soit \\blank[c1]{fausse}, jamais les deux.",
+      "C’est une phrase qui est soit vraie, soit fausse, jamais les deux.",
       {
        "t": "lignes",
        "items": [
         {
-         "label": "$P$ et $Q$",
-         "text": "$\\text{vraie si les \\blank[c2]{deux} sont vraies}$"
+         "label": "« $7$ est un nombre premier »",
+         "text": "$\\text{\\blank[c1]{vraie}}$"
         },
         {
-         "label": "$P$ ou $Q$",
-         "text": "$\\text{vraie si \\blank[c3]{au moins une} est vraie}$"
+         "label": "« $\\sqrt{16}=5$ »",
+         "text": "$\\text{\\blank[c2]{fausse}}$"
         },
         {
-         "label": "non $P$",
-         "text": "$\\text{vraie si }P\\text{ est \\blank[c4]{fausse}}$"
+         "label": "« $x+1=3$ »",
+         "text": "$\\text{cela dépend de }\\blank[c3]{x}$"
+        }
+       ]
+      },
+      "La dernière se note $P(x)$ : c’est une fonction propositionnelle. $P(2)$ est vraie, $P(5)$ est fausse."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment relier deux phrases ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "lampes",
+       "recit": true,
+       "aspect": 1.78,
+       "alt": "Deux interrupteurs P et Q : l’un après l’autre, il faut les deux ; côte à côte, un seul suffit",
+       "legend": "Quand la lampe s’allume-t-elle ?"
+      },
+      {
+       "t": "table",
+       "head": [
+        "$P$",
+        "$Q$",
+        "$P$ et $Q$",
+        "$P$ ou $Q$"
+       ],
+       "rows": [
+        [
+         "V",
+         "V",
+         "V",
+         "V"
+        ],
+        [
+         "V",
+         "F",
+         "\\blank[c4]{F}",
+         "\\blank[c5]{V}"
+        ],
+        [
+         "F",
+         "V",
+         "\\blank[c6]{F}",
+         "\\blank[c7]{V}"
+        ],
+        [
+         "F",
+         "F",
+         "F",
+         "F"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "Attention",
+     "body": [
+      "En maths, « ou » accepte les deux à la fois."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment dire le contraire ?",
+     "body": [
+      "La négation de $P$ se note « non $P$ » ou $\\overline P$. Elle est vraie quand $P$ est \\blank[c8]{fausse}.",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "non ($P$ et $Q$)",
+         "text": "$(\\text{non }P)\\ \\blank[c9]{\\text{ou}}\\ (\\text{non }Q)$",
+         "encadre": true
+        },
+        {
+         "label": "non ($P$ ou $Q$)",
+         "text": "$(\\text{non }P)\\ \\blank[c10]{\\text{et}}\\ (\\text{non }Q)$",
+         "encadre": true
         }
        ]
       }
      ]
     },
     {
-     "type": "idee",
-     "title": "Que veut dire $P\\Rightarrow Q$ ?",
-     "body": [
+     "type": "application",
+     "enonce": [
+      "\\mot{donner}{Donner} la négation de « $x>1$ et $x\\lt5$ »."
+     ],
+     "etapes": [
       {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "implication",
-       "recit": true,
-       "aspect": 1.4468,
-       "alt": "Les multiples de 4 sont à l’intérieur des nombres pairs ; 12 est dans les deux, 6 est seulement pair",
-       "legend": "Pourquoi la réciproque peut-elle être fausse ?"
+       "q": 0,
+       "titre": "Nier chaque morceau",
+       "body": [
+        "$x>1$ devient $x\\blank[a11]{\\le}1$, et $x\\lt5$ devient $x\\blank[a12]{\\ge}5$."
+       ]
       },
-      "« Si $P$, alors $Q$ ». Elle est fausse dans un seul cas : $P$ vraie et $Q$ \\blank[c5]{fausse}."
-     ]
-    },
-    {
-     "type": "idee",
-     "title": "Comment nier ?",
-     "body": [
       {
-       "t": "lignes",
-       "items": [
+       "q": 0,
+       "titre": "Changer « et »",
+       "body": [
         {
-         "label": "non ($P$ et $Q$)",
-         "text": "$(\\text{non }P)\\ \\blank[c6]{\\text{ou}}\\ (\\text{non }Q)$",
-         "encadre": true
-        },
-        {
-         "label": "non ($P$ ou $Q$)",
-         "text": "$(\\text{non }P)\\ \\blank[c7]{\\text{et}}\\ (\\text{non }Q)$",
-         "encadre": true
-        },
-        {
-         "label": "non ($P\\Rightarrow Q$)",
-         "text": "$P\\ \\text{et}\\ \\blank[c8]{(\\text{non }Q)}$",
-         "encadre": true
+         "t": "resultat",
+         "parts": [
+          "$x\\le1\\ $ \\blank[a13]{ou} $\\ x\\ge5$"
+         ]
         }
        ]
       }
@@ -97,6 +162,167 @@
   },
   {
    "id": "b",
+   "court": "Implication",
+   "title": "Quelles cartes faut-il retourner ?",
+   "titleAr": "الاستلزام والتكافؤ",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "cartes",
+       "recit": true,
+       "aspect": 2.7333,
+       "alt": "Quatre cartes A, K, 4, 7 : seules la voyelle A et l’impair 7 peuvent montrer que la règle est fausse",
+       "legend": "Que peut cacher chaque carte ?"
+      },
+      "« Si $P$, alors $Q$ » s’écrit $P\\Rightarrow Q$. Ici, $P$ : « voyelle » et $Q$ : « pair ».",
+      {
+       "t": "table",
+       "head": [
+        "Les deux faces",
+        "$P$",
+        "$Q$",
+        "$P\\Rightarrow Q$"
+       ],
+       "rows": [
+        [
+         "A et 4",
+         "V",
+         "V",
+         "V"
+        ],
+        [
+         "A et 7",
+         "V",
+         "F",
+         "\\blank[c14]{F}"
+        ],
+        [
+         "K et 4",
+         "F",
+         "V",
+         "\\blank[c15]{V}"
+        ],
+        [
+         "K et 7",
+         "F",
+         "F",
+         "\\blank[c16]{V}"
+        ]
+       ]
+      },
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "non ($P\\Rightarrow Q$)",
+         "text": "$P\\ \\text{et}\\ \\blank[c17]{(\\text{non }Q)}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Peut-on échanger $P$ et $Q$ ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "implication",
+       "recit": true,
+       "aspect": 1.5455,
+       "alt": "Les multiples de 4 sont à l’intérieur des nombres pairs ; 12 est dans les deux, 6 est seulement pair",
+       "legend": "Tout nombre pair est-il multiple de $4$ ?"
+      },
+      "Échanger ne marche pas toujours. Mais « pas pair, donc pas multiple de $4$ » marche :",
+      {
+       "t": "lignes",
+       "items": [
+        {
+         "label": "Réciproque",
+         "text": "$Q\\Rightarrow P\\quad\\text{peut être \\blank[c18]{fausse}}$"
+        },
+        {
+         "label": "Contraposée",
+         "text": "$\\blank[c19]{\\text{non }Q}\\Rightarrow\\blank[c20]{\\text{non }P}\\quad\\text{vraie en même temps que }P\\Rightarrow Q$",
+         "encadre": true
+        }
+       ]
+      },
+      "Si $P\\Rightarrow Q$ et $Q\\Rightarrow P$ sont vraies, on écrit $P\\blank[c21]{\\iff}Q$ : « $P$ équivaut à $Q$ »."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $(P\\Rightarrow Q)\\iff\\big((\\text{non }P)\\text{ ou }Q\\big)$ est toujours vraie."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Remplir la table",
+       "body": [
+        {
+         "t": "table",
+         "head": [
+          "$P$",
+          "$Q$",
+          "$P\\Rightarrow Q$",
+          "non $P$",
+          "(non $P$) ou $Q$"
+         ],
+         "rows": [
+          [
+           "V",
+           "V",
+           "V",
+           "F",
+           "\\blank[a22]{V}"
+          ],
+          [
+           "V",
+           "F",
+           "F",
+           "F",
+           "\\blank[a23]{F}"
+          ],
+          [
+           "F",
+           "V",
+           "V",
+           "V",
+           "\\blank[a24]{V}"
+          ],
+          [
+           "F",
+           "F",
+           "V",
+           "V",
+           "\\blank[a25]{V}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Comparer",
+       "body": [
+        "Les colonnes $P\\Rightarrow Q$ et (non $P$) ou $Q$ sont \\blank[a26]{identiques}. Une phrase vraie dans tous les cas s’appelle une \\blank[a27]{loi logique}."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
    "court": "Quantificateurs",
    "title": "Pour tout, ou il existe ?",
    "titleAr": "المكممات",
@@ -110,11 +336,15 @@
        "items": [
         {
          "label": "$\\forall x\\in E$",
-         "text": "$\\text{pour \\blank[c9]{tout} }x\\text{ de }E$"
+         "text": "$\\text{pour \\blank[c28]{tout} }x\\text{ de }E$"
         },
         {
          "label": "$\\exists x\\in E$",
-         "text": "$\\text{il \\blank[c10]{existe} au moins un }x\\text{ de }E$"
+         "text": "$\\text{il existe \\blank[c29]{au moins un} }x\\text{ de }E$"
+        },
+        {
+         "label": "$\\exists!\\,x\\in E$",
+         "text": "$\\text{il existe \\blank[c30]{un seul} }x\\text{ de }E$"
         }
        ]
       }
@@ -122,48 +352,85 @@
     },
     {
      "type": "idee",
-     "title": "Quelle est la négation ?",
+     "title": "L’ordre compte-t-il ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "ordre",
+       "recit": true,
+       "aspect": 3.6667,
+       "alt": "Si y est choisi après x, il peut toujours le dépasser ; s’il est choisi avant, x finit par passer devant",
+       "legend": "Qui choisit en premier ?"
+      },
+      "On lit de gauche à droite : ce qui est écrit en premier est choisi en \\blank[c31]{premier}."
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment dire le contraire ?",
      "body": [
       {
        "t": "lignes",
        "items": [
         {
          "label": "",
-         "text": "$\\text{non}\\,(\\forall x,\\ P(x))\\iff \\blank[c11]{\\exists x},\\ \\text{non }P(x)$",
+         "text": "$\\text{non}\\,(\\forall x,\\ P(x))\\iff \\blank[c32]{\\exists x},\\ \\text{non }P(x)$",
          "encadre": true
         },
         {
          "label": "",
-         "text": "$\\text{non}\\,(\\exists x,\\ P(x))\\iff \\blank[c12]{\\forall x},\\ \\text{non }P(x)$",
+         "text": "$\\text{non}\\,(\\exists x,\\ P(x))\\iff \\blank[c33]{\\forall x},\\ \\text{non }P(x)$",
          "encadre": true
         }
        ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Comment prouver qu’un « pour tout » est faux ?",
+     "body": [
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "contre-exemple",
+       "recit": true,
+       "aspect": 1.791,
+       "alt": "La courbe de x² est au-dessus de la droite y = x, sauf entre 0 et 1 où elle passe en dessous",
+       "legend": "A-t-on toujours $x^2\\ge x$ ?"
       },
-      "Un seul contre-exemple suffit pour prouver qu’un « pour tout » est \\blank[c13]{faux}."
+      "Un seul \\blank[c34]{contre-exemple} suffit. Mais un seul exemple ne prouve jamais un « pour tout »."
      ]
     },
     {
      "type": "application",
      "enonce": [
-      "Dire si elles sont vraies : $P$ : « $\\forall x\\in\\mathbb R,\\ x^2\\ge x$ » et $Q$ : « $\\forall x\\in\\mathbb R,\\ \\exists y\\in\\mathbb R,\\ y>x$ »."
+      "$P$ : « $\\forall x\\in\\mathbb R,\\ \\exists y\\in\\mathbb R,\\ y^2=x$ ».",
+      {
+       "t": "ol",
+       "items": [
+        "Écrire la négation de $P$.",
+        "$P$ est-elle vraie ?"
+       ]
+      }
      ],
      "etapes": [
       {
-       "q": 0,
-       "titre": "Chercher un contre-exemple",
+       "q": 1,
+       "titre": "Nier de gauche à droite",
        "body": [
-        "Pour $x=\\dfrac12$ : $x^2=\\blank[a14]{\\dfrac14}$, plus petit que $\\dfrac12$. $P$ est fausse."
+        {
+         "t": "eq",
+         "text": "$\\blank[a35]{\\exists x}\\in\\mathbb R,\\ \\blank[a36]{\\forall y}\\in\\mathbb R,\\ y^2\\blank[a37]{\\neq}x$"
+        }
        ]
       },
       {
-       "q": 0,
-       "titre": "Construire $y$",
+       "q": 2,
+       "titre": "Chercher un $x$ qui bloque",
        "body": [
-        "$x$ est donné. On prend $y=\\blank[a15]{x+1}$ : $Q$ est vraie.",
-        {
-         "t": "reflexe",
-         "text": "L’ordre compte : « $\\exists y,\\ \\forall x,\\ y>x$ » est fausse."
-        }
+        "$x=-1$ : un carré n’est jamais \\blank[a38]{négatif}. $P$ est donc fausse."
        ]
       }
      ]
@@ -171,37 +438,116 @@
    ]
   },
   {
-   "id": "c",
+   "id": "d",
    "court": "Raisonnements",
-   "title": "Comment prouver ?",
-   "titleAr": "الاستدلالات",
+   "title": "Par où commencer une preuve ?",
+   "titleAr": "أنماط الاستدلال",
    "blocks": [
     {
      "type": "idee",
-     "title": "",
+     "title": "Par équivalences",
+     "body": [
+      "On transforme la phrase, sans rien perdre, jusqu’à une phrase évidente."
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} pour tout $x>0$ : $x+\\dfrac4x\\ge4$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Multiplier par $x$, qui est positif",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "x+\\dfrac4x\\ge4",
+           "\\iff",
+           "x^2+4\\ge\\blank[a39]{4x}"
+          ],
+          [
+           "",
+           "",
+           "\\iff",
+           "x^2-4x+4\\ge0"
+          ],
+          [
+           "",
+           "",
+           "\\iff",
+           "(\\blank[a40]{x-2})^2\\ge0"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclure",
+       "body": [
+        "Un carré est toujours positif ou nul : la dernière phrase est vraie, donc la première aussi."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Cas par cas",
      "body": [
       {
-       "t": "lignes",
-       "items": [
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "voisins",
+       "recit": true,
+       "aspect": 3.8462,
+       "alt": "Deux entiers voisins : l’un des deux est toujours pair",
+       "legend": "Pourquoi $n(n+1)$ est-il pair ?"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ : $|x-2|=2x+2$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Cas $x\\ge2$",
+       "body": [
+        "$x-2=2x+2$ donne $x=\\blank[a41]{-4}$. Ce n’est pas dans le cas $x\\ge2$ : on \\blank[a42]{rejette}."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Cas $x\\lt2$",
+       "body": [
+        "$2-x=2x+2$ donne $x=\\blank[a43]{0}$, et $0\\lt2$ : on garde."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Réunir les cas",
+       "body": [
         {
-         "label": "Contraposée",
-         "text": "$P\\Rightarrow Q\\ \\text{ équivaut à }\\ \\blank[c16]{\\text{non }Q}\\Rightarrow\\blank[c17]{\\text{non }P}$",
-         "encadre": true
-        },
-        {
-         "label": "Absurde",
-         "text": "$\\text{on suppose le contraire, on trouve une \\blank[c18]{contradiction}}$"
-        },
-        {
-         "label": "Cas par cas",
-         "text": "$\\text{on traite \\blank[c19]{tous} les cas séparément}$"
-        },
-        {
-         "label": "Équivalences",
-         "text": "$P\\iff\\cdots\\iff Q$"
+         "t": "resultat",
+         "parts": [
+          "$S=\\{\\blank[a44]{0}\\}$"
+         ]
         }
        ]
       }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Par contraposée",
+     "body": [
+      "C’est la carte $7$ : au lieu de $P\\Rightarrow Q$, on prouve $\\text{non }Q\\Rightarrow\\text{non }P$."
      ]
     },
     {
@@ -214,7 +560,7 @@
        "q": 0,
        "titre": "Écrire la contraposée",
        "body": [
-        "Si $n$ est \\blank[a20]{impair}, alors $n^2$ est \\blank[a21]{impair}."
+        "Si $n$ est \\blank[a45]{impair}, alors $n^2$ est \\blank[a46]{impair}."
        ]
       },
       {
@@ -229,13 +575,26 @@
            "",
            "n^2",
            "=",
-           "4k^2+4k+1=2(2k^2+2k)+\\blank[a22]{1}"
+           "4k^2+4k+1"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "2(2k^2+2k)+\\blank[a47]{1}"
           ]
          ]
         },
-        "$n^2$ est impair. La contraposée est vraie, donc l’implication aussi."
+        "$n^2$ est impair : c’est gagné."
        ]
       }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Par l’absurde",
+     "body": [
+      "On suppose le contraire, et on arrive à une \\blank[c48]{contradiction}."
      ]
     },
     {
@@ -248,21 +607,56 @@
        "q": 0,
        "titre": "Supposer le contraire",
        "body": [
-        "$\\sqrt2=\\dfrac ab$, fraction \\blank[a23]{irréductible}. Alors $a^2=2b^2$."
+        "$\\sqrt2=\\dfrac ab$, fraction \\blank[a49]{irréductible}. Alors $a^2=2b^2$."
        ]
       },
       {
        "q": 0,
        "titre": "Avancer",
        "body": [
-        "$a^2$ est pair, donc $a$ est pair : $a=2k$. Alors $b^2=\\blank[a24]{2k^2}$, donc $b$ est pair aussi."
+        "$a^2$ est pair, donc $a$ est pair : $a=2k$. Alors $b^2=\\blank[a50]{2k^2}$, donc $b$ est pair aussi."
        ]
       },
       {
        "q": 0,
        "titre": "Trouver la contradiction",
        "body": [
-        "$a$ et $b$ sont pairs : la fraction n’est pas irréductible. C’est \\blank[a25]{absurde}."
+        "$a$ et $b$ sont pairs : la fraction n’est pas irréductible. C’est \\blank[a51]{absurde}."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "idee",
+     "title": "Lequel choisir ?",
+     "body": [
+      {
+       "t": "table",
+       "head": [
+        "Je vois…",
+        "J’essaie…"
+       ],
+       "rows": [
+        [
+         "une égalité ou une inégalité à transformer",
+         "les \\blank[c52]{équivalences}"
+        ],
+        [
+         "une valeur absolue, pair ou impair",
+         "le \\blank[c53]{cas par cas}"
+        ],
+        [
+         "une conclusion plus simple une fois niée",
+         "la \\blank[c54]{contraposée}"
+        ],
+        [
+         "« n’est pas », « il n’existe pas »",
+         "l’\\blank[c55]{absurde}"
+        ],
+        [
+         "un « pour tout » qui paraît faux",
+         "un \\blank[c56]{contre-exemple}"
+        ]
        ]
       }
      ]
@@ -270,11 +664,18 @@
    ]
   },
   {
-   "id": "d",
+   "id": "e",
    "court": "Récurrence",
    "title": "Comment prouver pour tous les entiers ?",
    "titleAr": "الاستدلال بالترجع",
    "blocks": [
+    {
+     "type": "cadre",
+     "title": "Attention",
+     "body": [
+      "$n^2+n+41$ est premier pour $n=0$, $1$, $2$… jusqu’à $39$. Pour $n=40$, il vaut $41^2$. Tester ne prouve pas."
+     ]
+    },
     {
      "type": "idee",
      "title": "",
@@ -284,15 +685,15 @@
        "kind": "tikz",
        "ref": "dominos",
        "recit": true,
-       "aspect": 2.7812,
-       "alt": "Une file de dominos : le premier tombe et chacun fait tomber le suivant",
-       "legend": "Pourquoi la récurrence marche-t-elle ?"
+       "aspect": 2.871,
+       "alt": "Une file de dominos : le premier tombe et chacun fait tomber le suivant ; s’il en manque un, la chute s’arrête",
+       "legend": "Que faut-il pour que tout tombe ?"
       },
       {
        "t": "ol",
        "items": [
-        "Initialisation : on vérifie $P(\\blank[c26]{n_0})$.",
-        "Hérédité : on suppose $P(n)$ et on prouve $\\blank[c27]{P(n+1)}$.",
+        "Initialisation : on vérifie $P(\\blank[c57]{n_0})$.",
+        "Hérédité : on suppose $P(n)$ et on prouve $\\blank[c58]{P(n+1)}$.",
         "Conclusion : $P(n)$ est vraie pour tout $n\\ge n_0$."
        ]
       }
@@ -300,7 +701,7 @@
     },
     {
      "type": "idee",
-     "title": "Un exemple qui se voit",
+     "title": "Une somme qui se voit",
      "body": [
       {
        "t": "figure",
@@ -323,14 +724,14 @@
        "q": 0,
        "titre": "Initialisation",
        "body": [
-        "Pour $n=1$ : la somme vaut $1$ et $1^2=\\blank[a28]{1}$."
+        "Pour $n=1$ : la somme vaut $1$, et $1^2=\\blank[a59]{1}$."
        ]
       },
       {
        "q": 0,
        "titre": "Hérédité",
        "body": [
-        "On suppose l’égalité vraie pour $n$. On ajoute le nombre impair suivant, $\\blank[a29]{2n+1}$ :",
+        "On suppose l’égalité vraie pour $n$. On ajoute l’équerre suivante, $\\blank[a60]{2n+1}$ :",
         {
          "t": "calc",
          "rows": [
@@ -344,7 +745,7 @@
            "",
            "",
            "=",
-           "\\blank[a30]{(n+1)^2}"
+           "\\blank[a61]{(n+1)^2}"
           ]
          ]
         }
@@ -358,12 +759,59 @@
        ]
       }
      ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} pour tout entier naturel $n$, $4^n-1$ est divisible par $3$."
+     ],
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Initialisation",
+       "body": [
+        "Pour $n=0$ : $4^0-1=\\blank[a62]{0}$, divisible par $3$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Hérédité",
+       "body": [
+        "On suppose $4^n-1=3k$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "4^{n+1}-1",
+           "=",
+           "4(4^n-1)+\\blank[a63]{3}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "3(\\blank[a64]{4k+1})"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Conclusion",
+       "body": [
+        "$4^n-1$ est divisible par $3$ pour tout $n$."
+       ]
+      }
+     ]
     }
    ],
    "bilan": [
-    "Je donne la négation d’une proposition.",
+    "Je lis une table de vérité et je nie une proposition.",
+    "J’écris la réciproque, la contraposée et la négation d’une implication.",
     "Je lis, j’écris et je nie une phrase avec des quantificateurs.",
-    "Je choisis le bon raisonnement.",
+    "Je choisis le raisonnement qui convient.",
     "Je rédige une récurrence en trois temps."
    ]
   }
