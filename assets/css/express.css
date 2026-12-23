@@ -289,8 +289,10 @@
 /* Trou pris dans une formule entière (fraction, racine…) */
 #xp .xp-mf>.blank-wrap{display:none}
 #xp .xp-mk [data-xps]{cursor:pointer}
-#xp .xp-mk :is([data-xps="q"],[data-xps="c"]){display:inline-block;min-width:2.8em;text-align:center;color:var(--accent);border-radius:8px;background:var(--accent-p)}
-#xp .xp-mk :is([data-xps="q"],[data-xps="c"]):is(:hover,:focus-visible){outline:0;background:#dfe3f7}
+#xp .xp-mk :is([data-xps="q"],[data-xps="c"]){position:relative;isolation:isolate;display:inline-block;min-width:2.8em;text-align:center;color:var(--accent);--fond:var(--accent-p)}
+/* Le fond commence plus bas que la boîte : il ne passe pas sur la barre de fraction. */
+#xp .xp-mk :is([data-xps="q"],[data-xps="c"])::before{content:"";position:absolute;z-index:-1;inset:.37em 0 0;border-radius:7px;background:var(--fond)}
+#xp .xp-mk :is([data-xps="q"],[data-xps="c"]):is(:hover,:focus-visible){outline:0;--fond:#dfe3f7}
 #xp .xp-mk [data-xps^="r"]{color:var(--accent)}
 
 /* ── Bulles : choix de réponse, définitions, traductions ────────────────── */
@@ -543,7 +545,8 @@
 #xp .etape .resultat::before,#xp .etape .resultat::after{content:"";position:absolute;z-index:-1;width:24px;height:24px;border:solid var(--accent);pointer-events:none}
 #xp .etape .resultat::before{left:0;top:0;border-width:2.5px 0 0 2.5px;border-radius:16px 0 0 0}
 #xp .etape .resultat::after{right:0;bottom:0;border-width:0 2.5px 2.5px 0;border-radius:0 0 16px 0}
-#xp .resultat :is(.blank-input,.xp-mk :is([data-xps="q"],[data-xps="c"])){background:#fff}
+#xp .resultat .blank-input{background:#fff}
+#xp .resultat .xp-mk :is([data-xps="q"],[data-xps="c"]){--fond:#fff}
 #xp .etape>div{container-type:inline-size}
 #xp .resultat .part{font-size:max(.7em,min(1em,100cqi / var(--w,1)))}
 #xp .solution .blank-wrap:has(.rep){margin:0 0 0 .1em}
@@ -757,7 +760,7 @@
   #xp .blank-wrap{margin:0 .8mm}
   #xp .blank-input,#xp .xp-mk :is([data-xps="q"],[data-xps="c"]){border-radius:0;
     min-width:15mm;height:1.35em;color:transparent!important;-webkit-text-fill-color:transparent;
-    border:0!important;border-bottom:.9pt dotted #333!important;background:none!important;
+    border:0!important;border-bottom:.9pt dotted #333!important;background:none!important;--fond:transparent!important;
   }
   #xp .rep,#xp .rep .katex{color:var(--encre)!important}
   #xp :is(.terme,.mot-ar){border:0}
