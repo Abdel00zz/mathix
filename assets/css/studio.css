@@ -2114,7 +2114,34 @@
 .st-xp-sec__fields { display: grid; gap: 12px; margin: 8px 0 12px; }
 .st-xp-blk { display: grid; gap: 12px; }
 .st-xp-blk[data-type="cadre"] { border-left: 3px solid var(--accent); }
-.st-xp-blk[data-type="application"] { border-left: 3px solid var(--ok); }
+.st-xp-blk:is([data-type="question"], [data-type="application"]) { border-left: 3px solid var(--accent); }
+/* le numéro à côté du type, sans se couper ni passer sous le titre */
+.st-pane--edit .st-xp-blk .st-blk__hd > .st-blk__group-pill { min-width: max-content; }
+.st-xp-blk .st-blk__type { max-width: 200px; }
+.st-xp-blk .st-blk__num { white-space: nowrap; }
+.st-xp-ed .st-card__hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.st-xp-ed .st-grid2 > :only-child { grid-column: 1 / -1; }
+/* contenu saisi champ par champ (views/studio_contenu.rs) */
+.st-el-zone { display: grid; gap: 8px; }
+.st-el-zone__t { margin: 0; color: var(--muted); font: 600 12px/18px var(--sans); }
+.st-el { display: grid; gap: 8px; padding: 8px 10px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-recessed); }
+.st-el--etape { background: var(--surface); }
+.st-el:has(> .st-xp-fig) { padding: 0; border: 0; background: none; }
+.st-el__hd { display: flex; align-items: center; gap: 8px; min-height: 28px; color: var(--muted); font: 600 12px/18px var(--sans); }
+.st-el-li { display: flex; align-items: flex-start; gap: 8px; }
+.st-el-li > div:first-child { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.st-el-zone > .btn, .st-xp-blk > .btn { justify-self: start; }
+.st-el-add > summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; color: var(--accent); font: 600 12px/18px var(--sans); cursor: pointer; list-style: none; }
+.st-el-add > summary::-webkit-details-marker { display: none; }
+.st-el-add > summary:hover { background: var(--accent-soft); }
+.st-el-add > div { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+/* liste des problèmes (views/studio_problemes.rs) */
+.st-pbs { display: grid; gap: 8px; margin-top: 12px; }
+.st-pb { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.st-pb__hd { display: flex; align-items: center; gap: 10px; }
+.st-pb__hd > b { min-width: 20px; color: var(--muted); font: 600 13px/20px var(--sans); }
+.st-pb__t { flex: 1; min-width: 0; padding: 2px 0; border: 0; background: none; color: var(--ink); font: 600 14px/20px var(--sans); text-align: left; cursor: pointer; }
+.st-pb__t:hover { color: var(--accent); }
 .st-xp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .st-xp-chip { display: inline-flex; gap: 5px; align-items: baseline; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--ink); font: 500 12px/18px var(--mono); }
 .st-xp-chip b { color: var(--accent); font-weight: 600; }

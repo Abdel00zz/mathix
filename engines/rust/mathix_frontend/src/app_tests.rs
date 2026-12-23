@@ -510,11 +510,11 @@ fn route_parsing_student() {
         }
     );
     assert_eq!(
-        parse_route("#/eleve/2eme-bac-sc-math/revision/problemes/data/2eme-bac-sc-math/problemes/prob_vote.json", false, None, false),
+        parse_route("#/eleve/2eme-bac-sc-math/revision/problemes/data/2eme-bac-sc-math/problemes/prob_rsa.json", false, None, false),
         Route::Revision {
             class_id: "2eme-bac-sc-math".into(),
             chapter_id: "problemes".into(),
-            path: "data/2eme-bac-sc-math/problemes/prob_vote.json".into(),
+            path: "data/2eme-bac-sc-math/problemes/prob_rsa.json".into(),
         }
     );
     assert!(App::has_problemes("1ere-bac-sc-math"));

@@ -43,46 +43,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Traiter le cas $n=3$ et $r=1$ en écrivant les six ordres possibles.",
-        {
-         "text": "Le meilleur est à la place $k$, avec $k>r$. Montrer qu’on le choisit avec la probabilité $\\dfrac r{k-1}$.",
-         "indice": "Le meilleur des $k-1$ premiers doit se trouver parmi les $r$ appartements refusés."
-        },
-        "En déduire que $P_n(r)=\\dfrac rn\\left(\\dfrac1r+\\dfrac1{r+1}+\\dots+\\dfrac1{n-1}\\right)$.",
-        "Retrouver, pour $n=11$, le résultat de la figure : $P_{11}(4)$."
-       ]
-      }
+      "Traiter le cas $n=3$ et $r=1$ en écrivant les six ordres possibles."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Écrire les ordres",
        "body": [
         "On note $1$ le meilleur. On gagne avec $213$, $231$ et $312$ : $\\blank[a1]{3}$ ordres sur $6$, soit $\\dfrac12$. Choisir au hasard ne donne que $\\dfrac13$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Le meilleur est à la place $k$, avec $k>r$. Montrer qu’on le choisit avec la probabilité $\\dfrac r{k-1}$."
+     ],
+     "indice": "Le meilleur des $k-1$ premiers doit se trouver parmi les $r$ appartements refusés.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Attendre la place $k$",
        "body": [
         "On ne s’arrête pas avant $k$ si aucun des appartements $r+1$ à $k-1$ ne bat les $r$ premiers. Le meilleur des $k-1$ premiers a $\\blank[a2]{r}$ places favorables sur $\\blank[a3]{k-1}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire que $P_n(r)=\\dfrac rn\\left(\\dfrac1r+\\dfrac1{r+1}+\\dots+\\dfrac1{n-1}\\right)$."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Additionner les places",
        "body": [
         "Le meilleur est à la place $k$ avec la probabilité $\\dfrac1n$ : $P_n(r)=\\displaystyle\\sum_{k=r+1}^n\\dfrac1n\\times\\dfrac r{k-1}$. On met $\\blank[a4]{\\dfrac rn}$ en facteur."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Retrouver, pour $n=11$, le résultat de la figure : $P_{11}(4)$."
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Calculer",
        "body": [
         "$\\dfrac4{11}\\left(\\dfrac14+\\dfrac15+\\dfrac16+\\dfrac17+\\dfrac18+\\dfrac19+\\dfrac1{10}\\right)\\approx\\blank[a5]{0{,}40}$, contre $0{,}09$ au hasard."
@@ -106,46 +115,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "\\mot{montrer}{Montrer que} $\\ln\\dfrac nr\\le\\dfrac1r+\\dots+\\dfrac1{n-1}\\le\\ln\\dfrac{n-1}{r-1}$, pour $r\\ge2$.",
-         "indice": "$\\dfrac1{k+1}\\le\\displaystyle\\int_k^{k+1}\\dfrac{\\mathrm dt}t\\le\\dfrac1k$."
-        },
-        "Quand $n$ est très grand, $P_n(r)$ est donc proche de $g(x)=-x\\ln x$. Étudier $g$ sur $]0\\,;1]$.",
-        "Énoncer la meilleure stratégie. L’appliquer à $100$ appartements.",
-        "Quelle est la probabilité de finir sans avoir rien choisi ?"
-       ]
-      }
+      "\\mot{montrer}{Montrer que} $\\ln\\dfrac nr\\le\\dfrac1r+\\dots+\\dfrac1{n-1}\\le\\ln\\dfrac{n-1}{r-1}$, pour $r\\ge2$."
      ],
+     "indice": "$\\dfrac1{k+1}\\le\\displaystyle\\int_k^{k+1}\\dfrac{\\mathrm dt}t\\le\\dfrac1k$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Encadrer par des aires",
        "body": [
         "La somme de $\\dfrac1k$, pour $k$ de $r$ à $n-1$, est comprise entre $\\displaystyle\\int_r^n\\dfrac{\\mathrm dt}t=\\blank[a6]{\\ln\\dfrac nr}$ et $\\displaystyle\\int_{r-1}^{n-1}\\dfrac{\\mathrm dt}t$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Quand $n$ est très grand, $P_n(r)$ est donc proche de $g(x)=-x\\ln x$. Étudier $g$ sur $]0\\,;1]$."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Dériver",
        "body": [
         "$g'(x)=-\\ln x-1$ s’annule en $x=\\blank[a7]{\\dfrac1{\\mathrm e}}$. Le maximum vaut $g\\left(\\dfrac1{\\mathrm e}\\right)=\\dfrac1{\\mathrm e}\\approx\\blank[a8]{0{,}37}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Énoncer la meilleure stratégie. L’appliquer à $100$ appartements."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Donner la règle",
        "body": [
         "On regarde $37\\,\\%$ des offres sans choisir, puis on prend la première qui bat toutes les autres. Pour $100$ appartements, on en regarde $\\blank[a9]{37}$, et l’on obtient le meilleur $37$ fois sur $100$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Quelle est la probabilité de finir sans avoir rien choisi ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Voir le risque",
        "body": [
         "On ne choisit rien quand le meilleur est parmi les $r$ premiers : $\\dfrac rn\\approx\\blank[a10]{0{,}37}$. Le risque est réel : cette règle ne vise que le tout premier, pas un bon second."

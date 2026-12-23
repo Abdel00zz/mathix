@@ -2,8 +2,8 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Combien de litres dans un tonneau ?",
-  "titleAr": "كم لتراً في البرميل؟",
+  "title": "Tonneau, verre, amphore : combien de litres ?",
+  "titleAr": "برميل، كأس، جرة: كم لتراً؟",
   "subtitle": "",
   "subtitleAr": ""
  },
@@ -44,38 +44,27 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "\\mot{calculer}{Calculer} le rayon au milieu et le rayon aux deux bouts.",
-        {
-         "text": "Calculer le volume en litres.",
-         "indice": "$V=\\pi\\displaystyle\\int_{-40}^{40}r(x)^2\\,\\mathrm dx$, et la fonction est paire."
-        },
-        {
-         "text": "\\mot{comparer}{Comparer} avec un cylindre de rayon $35$ cm, puis de rayon $25$ cm.",
-         "indice": "$1$ litre $=1000$ cm³."
-        },
-        {
-         "text": "Kepler utilise la règle $V\\approx\\dfrac{\\pi L}3(2R^2+r^2)$, avec $R$ le rayon au milieu et $r$ le rayon au bout. Quelle est l’erreur ?",
-         "indice": "Calculer en litres, puis en pourcentage."
-        }
-       ]
-      }
+      "\\mot{calculer}{Calculer} le rayon au milieu et le rayon aux deux bouts."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Remplacer",
        "body": [
         "$r(0)=\\blank[a1]{35}$ cm et $r(40)=35-10=\\blank[a2]{25}$ cm."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Calculer le volume en litres."
+     ],
+     "indice": "$V=\\pi\\displaystyle\\int_{-40}^{40}r(x)^2\\,\\mathrm dx$, et la fonction est paire.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Développer puis intégrer",
        "body": [
         {
@@ -103,16 +92,32 @@
         },
         "Soit $254\\,260$ cm³, environ $\\blank[a3]{254}$ litres."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{comparer}{Comparer} avec un cylindre de rayon $35$ cm, puis de rayon $25$ cm."
+     ],
+     "indice": "$1$ litre $=1000$ cm³.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Encadrer",
        "body": [
         "$\\pi\\times35^2\\times80\\approx\\blank[a4]{308}$ L et $\\pi\\times25^2\\times80\\approx\\blank[a5]{157}$ L. Le tonneau est bien entre les deux."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Kepler utilise la règle $V\\approx\\dfrac{\\pi L}3(2R^2+r^2)$, avec $R$ le rayon au milieu et $r$ le rayon au bout. Quelle est l’erreur ?"
+     ],
+     "indice": "Calculer en litres, puis en pourcentage.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Mesurer l’erreur",
        "body": [
         "$\\dfrac{80\\pi}3(2450+625)\\approx257{,}6$ L : une erreur de $\\blank[a6]{1{,}3\\,\\%}$ seulement, sans aucune intégrale."
@@ -136,49 +141,182 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "\\mot{montrer}{Montrer que} le volume est $V(h)=\\dfrac{\\pi h^2}2$.",
-         "indice": "À la hauteur $y$, le disque a pour rayon $\\sqrt y$."
-        },
-        "À quelle hauteur le verre est-il à moitié plein ?",
-        "Même question pour un verre en forme de cône.",
-        "Quelqu’un remplit chaque verre jusqu’à la moitié de la hauteur. Quelle fraction du verre sert-il vraiment ?"
-       ]
-      }
+      "\\mot{montrer}{Montrer que} le volume est $V(h)=\\dfrac{\\pi h^2}2$."
      ],
+     "indice": "À la hauteur $y$, le disque a pour rayon $\\sqrt y$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Additionner des disques",
        "body": [
         "$V(h)=\\pi\\displaystyle\\int_0^h\\left(\\sqrt y\\right)^2\\mathrm dy=\\pi\\int_0^hy\\,\\mathrm dy=\\blank[a7]{\\dfrac{\\pi h^2}2}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "À quelle hauteur le verre est-il à moitié plein ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Résoudre",
        "body": [
         "$h^2=\\dfrac{H^2}2$, donc $h=\\dfrac H{\\sqrt2}\\approx\\blank[a8]{0{,}71}\\,H$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Même question pour un verre en forme de cône."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Changer de forme",
        "body": [
         "Le rayon est proportionnel à $y$, le volume à $h^3$. Il faut $h=\\dfrac H{\\sqrt[3]2}\\approx\\blank[a9]{0{,}79}\\,H$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Quelqu’un remplit chaque verre jusqu’à la moitié de la hauteur. Quelle fraction du verre sert-il vraiment ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Remplacer $h$ par la moitié",
        "body": [
         "Verre arrondi : $\\left(\\dfrac12\\right)^2=\\blank[a10]{\\dfrac14}$. Cône : $\\left(\\dfrac12\\right)^3=\\blank[a11]{\\dfrac18}$. L’œil regarde la hauteur et se trompe beaucoup."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "L’amphore",
+   "title": "Et une amphore ?",
+   "titleAr": "الجرة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Une amphore a un pied pointu, que l’on plante dans le sable, un ventre large et un col étroit. À la distance $x$ du pied, son rayon intérieur est $r(x)=2x\\,\\mathrm e^{-\\frac x2}$, avec $0\\le x\\le6$. Tout est en décimètres : $1$ dm³ $=1$ litre.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "contenants2",
+       "recit": true,
+       "aspect": 2.1333,
+       "alt": "Le profil d’une amphore tourne autour de son axe et des disques la remplissent",
+       "legend": "Pied pointu, ventre large, col étroit"
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Où l’amphore est-elle la plus large ? \\mot{calculer}{Calculer} son plus grand diamètre en centimètres."
+     ],
+     "etapes": [
+      {
+       "titre": "Dériver le rayon",
+       "body": [
+        "$r'(x)=(2-x)\\,\\mathrm e^{-\\frac x2}$ : positive avant $\\blank[ea1]{2}$, négative après. Le rayon maximal est $r(2)=\\dfrac4{\\mathrm e}\\approx1{,}47$ dm, donc un diamètre d’environ $\\blank[ea2]{29}$ cm."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} son volume est $V=4\\pi\\displaystyle\\int_0^6x^2\\mathrm e^{-x}\\,\\mathrm dx$."
+     ],
+     "etapes": [
+      {
+       "titre": "Additionner des disques",
+       "body": [
+        "$V=\\pi\\displaystyle\\int_0^6r(x)^2\\,\\mathrm dx$ et $r(x)^2=4x^2\\,\\blank[ea3]{\\mathrm e^{-x}}$. On sort $4$ de l’intégrale."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Montrer que $\\displaystyle\\int_0^6x^2\\mathrm e^{-x}\\,\\mathrm dx=2-50\\,\\mathrm e^{-6}$."
+     ],
+     "indice": "Deux intégrations par parties. À chaque fois, on dérive la puissance de $x$.",
+     "etapes": [
+      {
+       "titre": "Intégrer deux fois par parties",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\displaystyle\\int_0^6x^2\\mathrm e^{-x}\\,\\mathrm dx",
+           "=",
+           "\\left[-x^2\\mathrm e^{-x}\\right]_0^6+2\\displaystyle\\int_0^6x\\,\\mathrm e^{-x}\\,\\mathrm dx"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "-36\\,\\mathrm e^{-6}+2\\left(\\left[-x\\,\\mathrm e^{-x}\\right]_0^6+\\displaystyle\\int_0^6\\mathrm e^{-x}\\,\\mathrm dx\\right)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "-36\\,\\mathrm e^{-6}+2\\left(1-7\\,\\mathrm e^{-6}\\right)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "2-50\\,\\mathrm e^{-6}"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Calculer $V$. À Rome, l’amphore était aussi une unité, d’environ $26$ litres. \\mot{comparer}{Comparer}."
+     ],
+     "etapes": [
+      {
+       "titre": "Passer aux litres",
+       "body": [
+        "$V=4\\pi\\left(2-50\\,\\mathrm e^{-6}\\right)\\approx\\blank[ea4]{23{,}6}$ litres. C’est un peu moins que l’unité romaine, avec un écart de $9\\,\\%$ environ."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On allonge le col jusqu’à la longueur $h$. Le volume peut-il dépasser $26$ litres ?"
+     ],
+     "indice": "Remplacer $6$ par $h$, puis chercher la limite quand $h$ tend vers $+\\infty$.",
+     "etapes": [
+      {
+       "titre": "Allonger sans fin",
+       "body": [
+        "$V(h)=4\\pi\\left(2-(h^2+2h+2)\\,\\mathrm e^{-h}\\right)$. Comme $h^2\\mathrm e^{-h}$ tend vers $0$, $V(h)$ tend vers $\\blank[ea5]{8\\pi}\\approx25{,}1$ litres sans dépasser cette valeur. La réponse est \\blank[ea6]{non} : un col infiniment long ne contient presque rien de plus."
        ]
       }
      ]
@@ -191,7 +329,8 @@
        "t": "ul",
        "items": [
         "Volume d’un solide de révolution : $V=\\pi\\displaystyle\\int_a^br(x)^2\\,\\mathrm dx$.",
-        "Si le volume varie comme $h^3$, la moitié de la hauteur ne donne qu’un huitième."
+        "Si le volume varie comme $h^3$, la moitié de la hauteur ne donne qu’un huitième.",
+        "$\\displaystyle\\int_0^hx^2\\mathrm e^{-x}\\,\\mathrm dx$ : deux intégrations par parties, une par puissance de $x$."
        ]
       }
      ]

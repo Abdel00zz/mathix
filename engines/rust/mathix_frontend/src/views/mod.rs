@@ -21,3 +21,7 @@ pub mod admin_portfolio;
 pub mod studio;
 #[cfg(feature = "admin")]
 pub mod studio_express;
+#[cfg(feature = "admin")]
+mod studio_contenu;
+#[cfg(feature = "admin")]
+pub mod studio_problemes;

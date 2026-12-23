@@ -34,27 +34,26 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "\\mot{resoudre}{Résoudre} cette équation avec $y(0)=10$.",
-        "Combien de malades prévoit-on au jour $10$ ? Au jour $20$ ? Que penser du modèle ?"
-       ]
-      }
+      "\\mot{resoudre}{Résoudre} cette équation avec $y(0)=10$."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Appliquer le cours",
        "body": [
         "$y(t)=\\blank[a1]{10}\\,\\mathrm e^{\\frac t2}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Combien de malades prévoit-on au jour $10$ ? Au jour $20$ ? Que penser du modèle ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Confronter au réel",
        "body": [
         "$y(10)\\approx\\blank[a2]{1484}$ et $y(20)\\approx220\\,000$ : plus que d’\\blank[a3]{habitants}. Le modèle est bon au début, absurde ensuite."
@@ -87,36 +86,27 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "On pose $z=\\dfrac1y$. \\mot{montrer}{Montrer que} $z'=-\\dfrac12z+\\dfrac1{4000}$.",
-         "indice": "$z'=-\\dfrac{y'}{y^2}$."
-        },
-        "En déduire $z$, puis $y$.",
-        "\\mot{determiner}{Déterminer} la limite de $y$ quand $t$ tend vers $+\\infty$.",
-        {
-         "text": "À quel moment la vitesse $y'$ est-elle la plus grande ? Combien de nouveaux malades ce jour-là ?",
-         "indice": "$y'$ est un trinôme du second degré en $y$."
-        },
-        "Que se passe-t-il si l’on vaccine la moitié du village avant l’épidémie ?"
-       ]
-      }
+      "On pose $z=\\dfrac1y$. \\mot{montrer}{Montrer que} $z'=-\\dfrac12z+\\dfrac1{4000}$."
      ],
+     "indice": "$z'=-\\dfrac{y'}{y^2}$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Dériver l’inverse",
        "body": [
         "$z'=-\\dfrac1{y^2}\\times\\dfrac12y\\left(1-\\dfrac y{2000}\\right)=-\\dfrac1{2y}+\\blank[a4]{\\dfrac1{4000}}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire $z$, puis $y$."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Résoudre $z'=az+b$",
        "body": [
         "$z=C\\,\\mathrm e^{-\\frac t2}+\\blank[a5]{\\dfrac1{2000}}$, et $z(0)=\\dfrac1{10}$ donne $C=\\dfrac{199}{2000}$. Donc :",
@@ -126,23 +116,45 @@
          "encadre": true
         }
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{determiner}{Déterminer} la limite de $y$ quand $t$ tend vers $+\\infty$."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Passer à la limite",
        "body": [
         "$\\mathrm e^{-\\frac t2}$ tend vers $0$ : $y$ tend vers $\\blank[a6]{2000}$. Tout le village est touché."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "À quel moment la vitesse $y'$ est-elle la plus grande ? Combien de nouveaux malades ce jour-là ?"
+     ],
+     "indice": "$y'$ est un trinôme du second degré en $y$.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Chercher le sommet",
        "body": [
         "$\\dfrac12y\\left(1-\\dfrac y{2000}\\right)$ est maximal pour $y=\\blank[a7]{1000}$, la moitié. Cela arrive quand $199\\,\\mathrm e^{-\\frac t2}=1$, soit $t=2\\ln199\\approx\\blank[a8]{10{,}6}$ jours. La vitesse vaut alors $\\blank[a9]{250}$ malades par jour."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Que se passe-t-il si l’on vaccine la moitié du village avant l’épidémie ?"
+     ],
+     "etapes": [
       {
-       "q": 5,
        "titre": "Changer le modèle",
        "body": [
         "Un malade rencontre une personne protégée une fois sur deux : la vitesse de contagion passe de $\\dfrac12$ à $\\blank[a10]{\\dfrac14}$, et il n’y a plus que $1000$ personnes à toucher. Le pic tombe à $\\dfrac14\\times500\\times\\dfrac12\\approx\\blank[a11]{63}$ malades par jour, quatre fois moins."

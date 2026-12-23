@@ -1,6 +1,8 @@
 /* Affichage SVG incrémental : seuls les éléments et attributs modifiés sont touchés.
    Une branche de scène identique (même objet) est sautée sans être parcourue. */
-import { html } from './texte.js';
+import { html, htmlTermes } from './texte.js';
+import { borne01 } from './animation.js';
+import { f2 } from './geometrie.js';
 const NS = 'http://www.w3.org/2000/svg';
 const creeSvg = t => document.createElementNS(NS, t);
 
@@ -30,8 +32,8 @@ function compare(parent, R, L) {
 
 /* Tailles de texte communes à toutes les figures de la page : une étiquette déjà vue n'est
    plus jamais remesurée. Elles sont oubliées une fois quand les polices arrivent. */
-const MESURES = new Map(), polices = new WeakSet();
-export const oublieMesures = pret => { if (pret && polices.has(pret)) return; if (pret) polices.add(pret); MESURES.clear(); };
+const MESURES = new Map(), ROUTES = new Map(), polices = new WeakSet();
+export const oublieMesures = pret => { if (pret && polices.has(pret)) return; if (pret) polices.add(pret); MESURES.clear(); ROUTES.clear(); };
 
 export class Rendu {
   constructor(hote, description) {
@@ -110,7 +112,8 @@ export class Rendu {
       const e = E[i]; let l = L[i];
       if (!l) { const el = document.createElement('span'); this.et.appendChild(el); l = L[i] = { el, e: {} }; }
       const a = l.e; if (a === e) continue; const s = l.el;
-      if (a.tx !== e.tx) s.innerHTML = html(e.tx);
+      if (a.tx !== e.tx || (a.mor && a.mor.r) !== (e.mor && e.mor.r)) { s.innerHTML = e.mor ? htmlTermes(e.mor.c ? e.mor.r.B : e.mor.r.A) : html(e.tx); l.termes = e.mor ? s.querySelectorAll('[data-p]') : null; }
+      if (e.mor && a.mor !== e.mor) this.glisse(l.termes, e.mor, e.fmt);
       if (!a.fmt || !memeFormat(a.fmt, e.fmt)) format(s, e.fmt);
       if (a.coul !== e.coul) s.style.color = e.coul;
       if (a.op !== e.op) s.style.opacity = e.op < 1 ? e.op : '';
@@ -119,6 +122,21 @@ export class Rendu {
       l.e = e;
     }
     while (L.length > E.length) this.et.removeChild(L.pop().el);
+  }
+  /** Chemin de chaque terme commun, de l'ancienne formule à la nouvelle : mesuré une fois par paire de formules. */
+  routes(r, f) {
+    const cle = `${f.taille}|${f.gras ? 1 : 0}`; let C = ROUTES.get(r); if (!C) ROUTES.set(r, (C = new Map())); if (C.has(cle)) return C.get(cle);
+    const lit = T => { const s = document.createElement('span'); format(s, f); s.innerHTML = htmlTermes(T); this.jauge.appendChild(s); return s; }, a = lit(r.A), b = lit(r.B);
+    const centre = s => { const q = s.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, place = s => { const [x, y] = centre(s), M = {}; for (const e of s.querySelectorAll('[data-p]')) { const q = e.getBoundingClientRect(); M[e.dataset.p] = [q.left - x, q.top - y]; } return M; };
+    const pa = place(a), pb = place(b), R = r.P.map(([i, j, saute]) => ({ i, j, d: pa[i] && pb[j] ? [pa[i][0] - pb[j][0], pa[i][1] - pb[j][1]] : [0, 0], saute })); this.jauge.replaceChildren(); C.set(cle, R); return R;
+  }
+  /* Les termes communs glissent (en passant au-dessus s'ils changent de côté) ; les autres se fondent. */
+  glisse(E, { r, c, u }, f) {
+    const R = this.routes(r, f), M = new Map(R.map(q => [c ? q.j : q.i, q])), op = c ? borne01(1.6 * u - 0.6) : borne01(1 - 1.6 * u);
+    for (const e of E) {
+      const q = M.get(+e.dataset.p); if (!q || !c) { e.style.opacity = q ? 0 : op; continue; }
+      const h = q.saute ? Math.sin(Math.PI * u) * f.taille * 1.1 : 0; e.style.left = f2(q.d[0] * (1 - u)) + 'px'; e.style.top = f2(q.d[1] * (1 - u) - h) + 'px';
+    }
   }
   /** Toile pour les traces et les dessins libres, placée derrière la figure. */
   canevas(w, h) {

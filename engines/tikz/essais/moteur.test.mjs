@@ -245,3 +245,29 @@ test('scènes : lignes de courant, barres et réseau, toujours les mêmes', () =
   assert.deepEqual(textes(net(S`\barres{a/3,b/5}`)).sort(), ['$3$', '$5$', 'a', 'b']);
   const p = net(S`\reseau{A-B,B-C,C-D,D-A,A-C}`).points, P = ['A', 'B', 'C', 'D'].map(n => p.get(n).p); for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]) > 1, 'sommets séparés');
 });
+test('les courbes : fines où elles tournent, coupées où elles sautent', async () => {
+  const { echantillonne } = await import('../src/echantillons.js');
+  const X = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1)), f = g => x => { const y = g(x); return isFinite(y) && Math.abs(y) < 1e5 ? [x, y] : null; }, e = [40, 40];
+  assert.equal(echantillonne(X(0, 4, 40), f(x => 2 * x), e).length, 40, 'une droite ne coûte rien de plus');
+  const inv = echantillonne(X(-2, 2.1, 60), f(x => 1 / x), e), trou = inv.indexOf(null);
+  assert.ok(trou > 0 && inv[trou - 1][1] < 0 && inv[trou + 1][1] > 0, '1/x est coupée à son asymptote');
+  assert.equal(inv.filter(p => p === null).length, 1);
+  const Y = X(-2, 2.1, 60).map(x => 1 / x); assert.ok(inv.filter(Boolean).every(p => p[1] >= Math.min(...Y) && p[1] <= Math.max(...Y)), 'le cadre ne grandit pas');
+  const ent = echantillonne(X(0, 3.05, 50), f(Math.floor), e); assert.equal(ent.filter(p => p === null).length, 3, 'la partie entière a trois sauts');
+  assert.ok(!echantillonne(X(-2, 2, 40), f(x => 40 * x * x * x), e).includes(null), 'une courbe raide n’est pas coupée');
+  const rac = echantillonne(X(-1, 3, 41).map(x => x + 0.03), f(Math.sqrt), e).filter(Boolean); assert.ok(rac[0][0] < 1e-3, 'la racine commence à zéro');
+  const cos = echantillonne(X(0, 12.57, 25), f(x => 2 * Math.cos(x)), e); assert.ok(cos.length > 60); for (let i = 1; i < cos.length; i++) { const m = (cos[i][0] + cos[i - 1][0]) / 2; assert.ok(Math.abs(2 * Math.cos(m) - (cos[i][1] + cos[i - 1][1]) / 2) * 40 < 0.6, 'moins d’un pixel d’écart'); }
+  assert.equal(echantillonne(X(0, 6, 7), f(Math.sin), e).length, 7, 'une ligne brisée voulue le reste');
+});
+test('une formule en devient une autre, terme à terme', async () => {
+  const { termes, passage } = await import('../src/termes.js'), T = s => termes(s).map(x => x.t ?? x.muet);
+  assert.deepEqual(T('2x+\\frac{1}{3}=\\sqrt[3]{y}'), ['2', 'x', '+', '\\frac{1}{3}', '=', '\\sqrt[3]{y}']);
+  assert.deepEqual(T('u_{n+1}\\, =3{,}5\\left(x-1\\right)^2'), ['u_{n+1}', '\\,', '=', '3{,}5', '\\left(x-1\\right)^2']);
+  assert.deepEqual(T('\\dfrac12f\'(a)'), ['\\dfrac12', "f'", '(', 'a', ')']);
+  assert.deepEqual(T('{{x^2+1}}=0'), ['{{x^2+1}}', '=', '0']);
+  assert.equal(termes('\\begin{array}{c}1\\end{array}'), null);
+  const r = passage('$x+3=7$', '$x=7-3$'); assert.deepEqual(r.P, [[0, 0, 0], [3, 1, 0], [4, 2, 0], [2, 4, 1]], 'x, = et 7 glissent ; 3 change de côté');
+  assert.equal(passage('Aire', '$x$'), null); assert.equal(passage('$a$', '$b$'), null);
+  const S = rend('\\node[devient={$x=7-3$:0.5}] at (0,0) {$x+3=7$};').etiquettes; assert.deepEqual(S.map(x => x.mor && x.mor.c), [0, 1]);
+  assert.equal(rend('\\node[devient={$x=4$:1}] at (0,0) {$x+3=7$};').etiquettes[0].mor, undefined);
+});

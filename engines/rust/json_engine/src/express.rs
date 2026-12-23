@@ -4,6 +4,7 @@
 //! (`pedagogy`) et le Studio : lecture des trous `\blank[id]{…}`, identifiants stables,
 //! contrôle de cohérence d'une fiche. Spécification : `doc/guides/FORMAT_EXPRESS.md`.
 
+use crate::express_types;
 use serde_json::Value;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
@@ -102,8 +103,10 @@ pub fn block_texts(block: &Value) -> Vec<(&str, bool)> {
             collect_texts(v, false, &mut out);
         }
     }
-    if let Some(s) = block.get("but").and_then(Value::as_str) {
-        out.push((s, false));
+    for key in ["indice", "but"] {
+        if let Some(s) = block.get(key).and_then(Value::as_str) {
+            out.push((s, false));
+        }
     }
     if let Some(p) = block.get("prelim") {
         collect_texts(p, false, &mut out);
@@ -235,8 +238,10 @@ fn name_blanks_in(block: &mut Value, next: &mut dyn FnMut(&str) -> String) {
             walk(v, next);
         }
     }
-    if let Some(Value::String(s)) = obj.get_mut("but") {
-        fix(s, next);
+    for key in ["indice", "but"] {
+        if let Some(Value::String(s)) = obj.get_mut(key) {
+            fix(s, next);
+        }
     }
     if let Some(p) = obj.get_mut("prelim") {
         walk(p, next);
@@ -338,8 +343,9 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
         for (bi, blk) in sec["blocks"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
             let at = format!("Section {letter}, bloc {}", bi + 1);
             let ty = blk["type"].as_str().unwrap_or("");
-            if !matches!(ty, "idee" | "cadre" | "application") {
-                msgs.push(format!("{at} : type « {ty} » inconnu (idee, cadre ou application)."));
+            if express_types::bloc(ty).is_none() {
+                let connus: Vec<&str> = express_types::BLOCS.iter().map(|s| s.id).collect();
+                msgs.push(format!("{at} : type « {ty} » inconnu ({}).", connus.join(", ")));
             }
             let mut ids_here = BTreeSet::new();
             for (text, _) in block_texts(blk) {
@@ -378,8 +384,11 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
                     }
                 }
             }
-            if ty == "application" && blk["etapes"].as_array().is_none_or(Vec::is_empty) {
-                msgs.push(format!("{at} : application sans correction."));
+            if express_types::a_solution(ty) && blk["etapes"].as_array().is_none_or(Vec::is_empty) {
+                msgs.push(format!("{at} : {ty} sans correction."));
+            }
+            if ty == "question" && blk["enonce"].as_array().is_none_or(Vec::is_empty) {
+                msgs.push(format!("{at} : question sans énoncé."));
             }
             check_figures(blk, &at, &mut msgs);
         }

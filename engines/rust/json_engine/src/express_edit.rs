@@ -6,6 +6,7 @@
 //! section, d'un bloc, d'une étape ou d'une figure. Tout est pur et testé ici ; le Studio
 //! ne fait que relayer les saisies.
 
+use crate::express_types;
 use serde_json::{json, Map, Value};
 
 /// Décode un segment de pointeur (`~1` → `/`, `~0` → `~`).
@@ -121,6 +122,25 @@ fn merge(target: &mut Value, raw: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Donne à un bloc le type `ty` ; son texte passe dans le champ que ce type utilise.
+fn change_type(blk: &mut Value, ty: &str) -> Result<bool, String> {
+    let sorte = express_types::bloc(ty).ok_or_else(|| format!("type « {ty} » inconnu"))?;
+    let o = blk.as_object_mut().ok_or("la cible n'est pas un bloc")?;
+    if o.get("type").and_then(Value::as_str) == Some(ty) {
+        return Ok(false);
+    }
+    let cle = sorte.champs[0].cle;
+    let autre = if cle == "body" { "enonce" } else { "body" };
+    if !o.contains_key(cle) && let Some(v) = o.remove(autre) {
+        o.insert(cle.into(), v);
+    }
+    o.insert("type".into(), json!(ty));
+    if express_types::a_solution(ty) {
+        o.entry("etapes").or_insert_with(|| json!([]));
+    }
+    Ok(true)
+}
+
 /// Écrit `raw` au pointeur `ptr`, lu selon `fmt` :
 ///
 /// | fmt | effet |
@@ -131,6 +151,8 @@ fn merge(target: &mut Value, raw: &str) -> Result<(), String> {
 /// | `len` | largeur (px ou %) ; retirée si vide |
 /// | `aspect` | rapport largeur/hauteur ; retiré si vide |
 /// | `tri` | `true` / `false` ; retiré si vide (valeur par défaut) |
+/// | `type` | change le type d'un bloc en gardant son contenu (`body` ↔ `enonce`) |
+/// | `num` | nombre entier ; retiré si vide |
 /// | `json` | valeur JSON quelconque |
 /// | `body` | objet JSON qui remplace un bloc en gardant `type`, `title`, `titleAr` |
 /// | `merge` | objet JSON fondu dans l'objet visé (créé s'il manque) ; `null` retire le champ |
@@ -140,6 +162,9 @@ fn merge(target: &mut Value, raw: &str) -> Result<(), String> {
 /// Renvoie `Ok(true)` si le document a changé.
 pub fn set(doc: &mut Value, ptr: &str, raw: &str, fmt: &str) -> Result<bool, String> {
     let (parent, key) = split(ptr)?;
+    if fmt == "type" {
+        return change_type(parent_mut(doc, parent)?, raw);
+    }
     let val: Option<Value> = match fmt {
         "str" => Some(json!(raw)),
         "opt" => (!raw.trim().is_empty()).then(|| json!(raw)),
@@ -154,6 +179,10 @@ pub fn set(doc: &mut Value, ptr: &str, raw: &str, fmt: &str) -> Result<bool, Str
             "true" | "1" | "oui" => Some(json!(true)),
             "false" | "0" | "non" => Some(json!(false)),
             o => return Err(format!("valeur « {o} » : oui ou non")),
+        },
+        "num" => match raw.trim() {
+            "" => None,
+            t => Some(json!(t.parse::<u64>().map_err(|_| format!("« {t} » : un nombre entier"))?)),
         },
         "json" => Some(serde_json::from_str(raw).map_err(|e| format!("JSON : {e}"))?),
         "body" => {
@@ -288,6 +317,43 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
             "enonce": ["Énoncé de l’application."],
             "but": "",
             "etapes": [template("etape", doc)?]
+        }),
+        "question" => json!({
+            "type": "question",
+            "enonce": ["Énoncé de la question."],
+            "etapes": [template("etape-question", doc)?]
+        }),
+        "etape-question" => json!({ "titre": "Calculer", "body": ["Le raisonnement, avec \\blank{la réponse}."] }),
+        "el-p" => json!(""),
+        "el-ul" | "el-ol" => json!({ "t": &name[3..], "items": [""] }),
+        "el-eq" => json!({ "t": "eq", "text": "$ $" }),
+        "el-lignes" => json!({ "t": "lignes", "items": [template("formule", doc)?] }),
+        "formule" => json!({ "label": "", "text": "$ $" }),
+        "el-calc" => json!({ "t": "calc", "rows": [["", "A", "=", "B", ""]] }),
+        "el-resultat" => json!({ "t": "resultat", "parts": ["$ $"] }),
+        "el-reflexe" => json!({ "t": "reflexe", "text": "" }),
+        "el-table" => json!({ "t": "table", "head": ["$x$", "$y$"], "rows": [["0", "1"]] }),
+        "el-tkz" => json!({ "t": "tkz", "src": "" }),
+        "el-lot" => json!({ "t": "lot", "items": [{ "text": "", "label": "" }] }),
+        "el-triangle" => json!({ "t": "triangle", "rows": [["1"], ["1", "1"]] }),
+        "theme" => json!({ "id": "", "name": "" }),
+        // Un problème neuf : une situation, ses données, une question, ce qu'on retient.
+        "probleme" => json!({
+            "format": "express",
+            "version": 1,
+            "header": { "title": "Quelle question pose ce problème ?", "titleAr": "", "subtitle": "", "subtitleAr": "" },
+            "accueil": { "intro": ["Une situation concrète, puis ce que l’on cherche."] },
+            "sections": [{
+                "id": "a",
+                "court": "La situation",
+                "title": "Que cherche-t-on ?",
+                "titleAr": "",
+                "blocks": [
+                    { "type": "idee", "title": "", "body": ["Les données utiles."] },
+                    template("question", doc)?,
+                    { "type": "cadre", "title": "À retenir", "body": [{ "t": "ul", "items": ["…"] }] }
+                ]
+            }]
         }),
         "etape" => json!({ "q": 0, "titre": "Calculer", "body": ["Le raisonnement, avec \\blank{la réponse}."] }),
         "figure-tikz" => json!({ "t": "figure", "kind": "tikz", "ref": "", "alt": "" }),
@@ -454,6 +520,11 @@ mod tests {
         assert_eq!(d["accueil"]["figure"]["kind"], "media");
         set(&mut d, "/accueil/figure", "", "del").unwrap();
         assert!(d["accueil"].get("figure").is_none());
+        let pb = template("probleme", &json!({})).unwrap();
+        assert!(crate::express::lint(&pb, None).is_empty(), "{:?}", crate::express::lint(&pb, None));
+        set(&mut d, "/sections/0/blocks/0/niveau", "3", "num").unwrap();
+        assert_eq!(d["sections"][0]["blocks"][0]["niveau"], 3);
+        assert!(set(&mut d, "/sections/0/blocks/0/niveau", "x", "num").is_err());
         let f = template("fiche", &json!({})).unwrap();
         assert!(crate::express::is_express(&f));
         assert!(crate::express::lint(&f, None).is_empty(), "{:?}", crate::express::lint(&f, None));
@@ -489,6 +560,20 @@ mod tests {
         let avant = d.clone();
         assert!(arr_with(&mut d, "/sections/0/blocks/0/body", "add", 0, "figure-tikz", "{").is_err());
         assert_eq!(d, avant, "une valeur illisible n'ajoute rien");
+    }
+
+    #[test]
+    fn changer_de_type_garde_le_texte() {
+        let mut d = doc();
+        let p = "/sections/0/blocks/0";
+        assert!(set(&mut d, &format!("{p}/type"), "question", "type").unwrap());
+        let b = d.pointer(p).unwrap();
+        assert_eq!((&b["type"], &b["enonce"][0], &b["etapes"]), (&json!("question"), &json!("x"), &json!([])));
+        assert!(b.get("body").is_none());
+        set(&mut d, &format!("{p}/type"), "cadre", "type").unwrap();
+        assert_eq!(d.pointer(p).unwrap()["body"][0], "x");
+        assert!(!set(&mut d, &format!("{p}/type"), "cadre", "type").unwrap());
+        assert!(set(&mut d, &format!("{p}/type"), "autre", "type").is_err());
     }
 
     #[test]

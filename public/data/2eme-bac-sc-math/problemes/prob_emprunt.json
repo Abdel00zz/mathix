@@ -37,39 +37,41 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "\\mot{exprimer}{Exprimer} $u_{n+1}$. Que se passe-t-il si $M=800$ ?",
-        {
-         "text": "\\mot{montrer}{Montrer que} $u_n=(200\\,000-250M)\\times1{,}004^n+250M$.",
-         "indice": "Chercher le nombre $\\ell$ tel que $\\ell=1{,}004\\ell-M$."
-        },
-        "\\mot{calculer}{Calculer} $M$ pour finir en $120$ mois. Combien la famille paie-t-elle en tout ?",
-        "Elle peut verser $3000$ dirhams par mois. Quand aura-t-elle fini ?"
-       ]
-      }
+      "\\mot{exprimer}{Exprimer} $u_{n+1}$. Que se passe-t-il si $M=800$ ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Traduire",
        "body": [
         "$u_{n+1}=1{,}004\\,u_n-M$. Si $M=800$, on a $0{,}004\\times200\\,000=\\blank[a1]{800}$ : on ne paie que les intérêts, et la dette reste \\blank[a2]{constante} pour toujours."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $u_n=(200\\,000-250M)\\times1{,}004^n+250M$."
+     ],
+     "indice": "Chercher le nombre $\\ell$ tel que $\\ell=1{,}004\\ell-M$.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Utiliser le point fixe",
        "body": [
         "$0{,}004\\ell=M$ donne $\\ell=\\blank[a3]{250}M$. La suite $(u_n-\\ell)$ est géométrique de raison $1{,}004$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $M$ pour finir en $120$ mois. Combien la famille paie-t-elle en tout ?"
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Annuler la dette",
        "body": [
         "$u_{120}=0$ donne :",
@@ -80,9 +82,16 @@
         },
         "En tout : $120\\times2102\\approx\\blank[a4]{252\\,200}$ dirhams. Le crédit coûte environ $52\\,200$ dirhams, soit $26\\,\\%$ de la somme empruntée."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Elle peut verser $3000$ dirhams par mois. Quand aura-t-elle fini ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Prendre le logarithme",
        "body": [
         "$1{,}004^n\\ge\\dfrac{750\\,000}{550\\,000}$, donc $n\\ge\\dfrac{\\ln\\frac{15}{11}}{\\ln1{,}004}\\approx77{,}7$ : $\\blank[a5]{78}$ mois au lieu de $120$."
@@ -106,46 +115,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "\\mot{montrer}{Montrer que} les versements forment une suite arithmétique. \\mot{calculer}{Calculer} le premier et le dernier.",
-        {
-         "text": "Calculer le total des intérêts et comparer.",
-         "indice": "Les dettes successives sont $200\\,000\\times\\dfrac{120-k}{120}$."
-        },
-        "Pourquoi ce contrat coûte-t-il moins ? Quel est son inconvénient ?",
-        "La banque annonce « $0{,}4\\,\\%$ par mois, donc $4{,}8\\,\\%$ par an ». Est-ce exact ?"
-       ]
-      }
+      "\\mot{montrer}{Montrer que} les versements forment une suite arithmétique. \\mot{calculer}{Calculer} le premier et le dernier."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Calculer les bords",
        "body": [
         "Les intérêts baissent de $\\dfrac{800}{120}$ chaque mois. Premier versement : $1667+800\\approx\\blank[a6]{2467}$ dirhams. Dernier : environ $\\blank[a7]{1673}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Calculer le total des intérêts et comparer."
+     ],
+     "indice": "Les dettes successives sont $200\\,000\\times\\dfrac{120-k}{120}$.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Additionner",
        "body": [
         "$0{,}004\\times\\dfrac{200\\,000}{120}\\times(120+119+\\dots+1)=0{,}004\\times200\\,000\\times\\dfrac{121}2=\\blank[a8]{48\\,400}$ dirhams, contre $52\\,200$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Pourquoi ce contrat coûte-t-il moins ? Quel est son inconvénient ?"
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Expliquer",
        "body": [
         "On rembourse plus vite au début : la dette baisse plus tôt, elle produit moins d’intérêts. Mais les premiers mois sont plus \\blank[a9]{lourds}."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "La banque annonce « $0{,}4\\,\\%$ par mois, donc $4{,}8\\,\\%$ par an ». Est-ce exact ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Composer les taux",
        "body": [
         "$1{,}004^{12}\\approx1{,}0491$ : le taux annuel réel est $\\blank[a10]{4{,}91\\,\\%}$. Multiplier par $12$ oublie les intérêts des intérêts."

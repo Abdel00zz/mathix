@@ -437,6 +437,7 @@ impl StudioState {
 pub fn render_studio(
     classes: &[Value],
     class_doc: Option<&Value>,
+    problemes: Option<&Value>,
     st: &StudioState,
     store: &Store,
     root_prefix: &str,
@@ -461,6 +462,31 @@ pub fn render_studio(
         .map(Vec::as_slice)
         .unwrap_or_default();
     let q = st.filter_text.trim();
+    let act_open = data_action(Action::StudioOpen);
+    let file_btn = |lbl: &str, path: &str, ico: &str| -> String {
+        let is_active = st.current_path.as_deref() == Some(path);
+        let is_ov = store.get_override(path).is_some();
+        let ov_drift = is_ov && store.override_base_drift(path) == Some(true);
+        format!(
+            r##"<button type="button" class="st-cat-item{act}" {act_open} data-path="{pa}">
+              {ic}
+              <span class="st-cat-item__lbl">{le}</span>
+              {ov}
+            </button>"##,
+            act = if is_active { " is-active" } else { "" },
+            pa = esc_attr(path),
+            ic = icon(ico, 12, ""),
+            le = esc(lbl),
+            ov = if ov_drift {
+                r##"<span class="st-ov-dot is-drift" title="Publié · le fichier source a changé depuis la publication"></span>"##
+            } else if is_ov {
+                r##"<span class="st-ov-dot" title="Publié"></span>"##
+            } else {
+                ""
+            },
+        )
+    };
+
     let mut cat_html = String::new();
     for (idx, ch) in chapters.iter().enumerate() {
         let ch_id = ch["id"].as_str().unwrap_or("");
@@ -478,31 +504,6 @@ pub fn render_studio(
         }
 
         let is_open = !q.is_empty() || st.open_chapters.contains(ch_id);
-        let act_open = data_action(Action::StudioOpen);
-        let file_btn = |lbl: &str, path: &str, ico: &str| -> String {
-            let is_active = st.current_path.as_deref() == Some(path);
-            let is_ov = store.get_override(path).is_some();
-            let ov_drift = is_ov && store.override_base_drift(path) == Some(true);
-            format!(
-                r##"<button type="button" class="st-cat-item{act}" {act_open} data-path="{pa}">
-                  {ic}
-                  <span class="st-cat-item__lbl">{le}</span>
-                  {ov}
-                </button>"##,
-                act = if is_active { " is-active" } else { "" },
-                pa = esc_attr(path),
-                ic = icon(ico, 12, ""),
-                le = esc(lbl),
-                ov = if ov_drift {
-                    r##"<span class="st-ov-dot is-drift" title="Publié · le fichier source a changé depuis la publication"></span>"##
-                } else if is_ov {
-                    r##"<span class="st-ov-dot" title="Publié"></span>"##
-                } else {
-                    ""
-                },
-            )
-        };
-
         let files_html = if is_open {
             let mut f = String::new();
             if !revisions.is_empty() {
@@ -556,6 +557,33 @@ pub fn render_studio(
             ct_a = esc_attr(&ch_title),
             ico_ed = icon("edit", 13, ""),
         ));
+    }
+
+    if let Some(index) = problemes {
+        let list = index["problemes"].as_array().map(Vec::as_slice).unwrap_or_default();
+        let titre = |p: &Value| math_engine::analyze::plain_title(p["title"].as_str().unwrap_or(""));
+        let vus: Vec<&Value> = list.iter().filter(|p| q.is_empty() || search_matches(&titre(p), q)).collect();
+        if q.is_empty() || !vus.is_empty() {
+            let is_open = !q.is_empty() || st.open_chapters.contains("problemes");
+            let fichiers = if is_open {
+                let mut f = file_btn("Ordre, thèmes, difficulté", &json_engine::routing::index_des_problemes(&st.class_id), "list");
+                vus.iter().for_each(|p| f.push_str(&file_btn(&titre(p), p["path"].as_str().unwrap_or(""), "compass")));
+                format!(r##"<div class="st-cat-files">{f}</div>"##)
+            } else {
+                String::new()
+            };
+            cat_html.push_str(&format!(
+                r##"<div class="st-cat-group{op}"><div class="st-cat-group__hd">
+                  <button type="button" class="st-cat-group__toggle" {act} data-ch="problemes" aria-expanded="{is_open}"><span class="st-cat-group__chev">{chev}</span><span class="st-cat-group__title">Problèmes</span></button>
+                  <button type="button" class="st-cat-group__edit" {neuf} title="Nouveau problème" aria-label="Nouveau problème">{plus}</button>
+                </div>{fichiers}</div>"##,
+                op = if is_open { " is-open" } else { "" },
+                act = data_action(Action::StudioToggleCh),
+                chev = icon("chevron-right", 13, ""),
+                neuf = data_action(Action::StudioNewProbModal),
+                plus = icon("plus", 13, ""),
+            ));
+        }
     }
 
     let has_doc = st.draft_doc.is_some();
@@ -666,6 +694,7 @@ pub fn render_studio(
                 r##"<div class="st-pane st-pane--edit" data-scroll-key="edit:{sk}">{}</div>"##,
                 match xp {
                     Some(ctx) if st.kind == "express" => crate::views::studio_express::render_express_fields(doc, st, ctx, root_prefix),
+                    _ if st.kind == "problemes" => crate::views::studio_problemes::render_problemes_fields(doc, st),
                     _ => render_fields_editor(doc, st, &base_dir, root_prefix),
                 }
             ));
@@ -691,6 +720,7 @@ pub fn render_studio(
                         ctx,
                         root_prefix,
                     ),
+                    _ if st.kind == "problemes" => crate::views::studio_problemes::render_problemes_preview(doc, &st.class_id, store),
                     _ => render_live_preview_ext(doc, &st.kind, &base_dir, root_prefix),
                 }
             ));
@@ -765,6 +795,10 @@ pub fn render_studio(
                     file_lbl = l;
                 }
                 break;
+            }
+            if p.contains("/problemes/") {
+                ch_lbl = "Problèmes".into();
+                file_lbl = st.draft_doc.as_ref().and_then(|d| d["header"]["title"].as_str()).map_or_else(|| "Ordre, thèmes, difficulté".into(), math_engine::analyze::plain_title);
             }
             (ch_lbl, file_lbl)
         }

@@ -155,9 +155,13 @@ Une valeur de 0 (absent) à 1 (en place) pilote chaque geste.
 | Option | Effet |
 |---|---|
 | `trace=\u`, `ecris=\u`, `pousse=\u`, `monte=\u` | le trait avance, le texte s'écrit, l'objet grandit ou apparaît |
-| `devient={…:\u}` | une forme ou une formule en devient une autre |
+| `devient={…:\u}` | une forme ou une formule en devient une autre ; les termes communs d'une formule glissent à leur nouvelle place |
 | `suit={…:\u}`, `deforme={…:\u}`, `zoom={(1,1):1+\u}` | suivre un chemin, déformer le plan, agrandir |
 | `passe`, `flash`, `cerne`, `souligne` | attirer l'œil un instant |
+
+Pour montrer un calcul, écrivez la nouvelle formule dans `devient` : dans
+`\node[devient={$x=7-3$:\u}] {$x+3=7$};`, le $3$ passe de l'autre côté sous les yeux de l'élève. Les
+accolades doubles `{{x+1}}` gardent un groupe d'un seul tenant.
 
 Dans les fiches, une figure animée démarre seule quand elle apparaît à l'écran. Une petite icône
 en haut à droite la met en pause. Le format des étapes est décrit dans
@@ -165,7 +169,8 @@ en haut à droite la met en pause. Le format des étapes est décrit dans
 
 ## 4. Courbes et repères
 
-Les repères sont ceux de `pgfplots`.
+Les repères sont ceux de `pgfplots`. Le moteur ajoute seul des points là où la courbe tourne, et la
+coupe à une asymptote ou à un saut : `plot (\x,{1/\x})` ne trace pas de trait vertical en $0$.
 
 ```tikz
 %! description {Parabole et valeur remarquable}

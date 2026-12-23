@@ -43,52 +43,57 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Combien y a-t-il d’empreintes différentes dans ce modèle ?",
-         "indice": "Choisir d’abord les places, puis un type pour chaque place."
-        },
-        "Quelle est la probabilité $p$ que deux doigts donnés aient la même empreinte ?",
-        {
-         "text": "Il y a environ $n=8\\times10^{10}$ doigts sur Terre. \\mot{exprimer}{Exprimer} la probabilité qu’au moins un autre doigt ait la même empreinte que le mien.",
-         "indice": "Passer par l’événement contraire."
-        },
-        {
-         "text": "\\mot{montrer}{Montrer que} $(1-p)^n\\ge1-np$. Conclure.",
-         "indice": "Récurrence sur $n$."
-        }
-       ]
-      }
+      "Combien y a-t-il d’empreintes différentes dans ce modèle ?"
      ],
+     "indice": "Choisir d’abord les places, puis un type pour chaque place.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Choisir places et types",
        "body": [
         "$\\dbinom{40}{12}\\times\\blank[a1]{8^{12}}=5\\,586\\,853\\,480\\times68\\,719\\,476\\,736\\approx3{,}8\\times10^{20}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Quelle est la probabilité $p$ que deux doigts donnés aient la même empreinte ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Prendre l’inverse",
        "body": [
         "Le deuxième doigt doit tomber sur le dessin du premier : $p=\\dfrac1{\\text{nombre de dessins}}\\approx\\blank[a2]{2{,}6\\times10^{-21}}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Il y a environ $n=8\\times10^{10}$ doigts sur Terre. \\mot{exprimer}{Exprimer} la probabilité qu’au moins un autre doigt ait la même empreinte que le mien."
+     ],
+     "indice": "Passer par l’événement contraire.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Passer au contraire",
        "body": [
         "Aucun des $n$ doigts ne me ressemble : $(1-p)^n$. La probabilité cherchée est $\\blank[a3]{1-(1-p)^n}$. Une calculatrice affiche $0$ : $p$ est trop petit pour elle."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $(1-p)^n\\ge1-np$. Conclure."
+     ],
+     "indice": "Récurrence sur $n$.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Majorer",
        "body": [
         "Si $(1-p)^n\\ge1-np$, alors $(1-p)^{n+1}\\ge(1-np)(1-p)=1-(n+1)p+np^2\\ge1-(n+1)p$. La probabilité cherchée est donc au plus $np\\approx\\blank[a4]{2\\times10^{-10}}$ : moins d’une chance sur un milliard."
@@ -112,46 +117,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "\\mot{montrer}{Montrer que} la probabilité qu’un doigt pris au hasard ait des détails à ces $4$ places est $\\dfrac{\\binom{36}8}{\\binom{40}{12}}$.",
-         "indice": "Quatre places sont imposées. Il en reste à choisir parmi les autres."
-        },
-        "En déduire la probabilité $q$ que ces $4$ détails aient en plus les bons types.",
-        "Un fichier contient $10$ millions d’empreintes. Combien vont correspondre, en moyenne ?",
-        "Un suspect est trouvé dans ce fichier. Son avocat dit : « Ce n’est pas une preuve. » Que répondre ?"
-       ]
-      }
+      "\\mot{montrer}{Montrer que} la probabilité qu’un doigt pris au hasard ait des détails à ces $4$ places est $\\dfrac{\\binom{36}8}{\\binom{40}{12}}$."
      ],
+     "indice": "Quatre places sont imposées. Il en reste à choisir parmi les autres.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Imposer quatre places",
        "body": [
         "Il reste $12-4=8$ places à choisir parmi $\\blank[a5]{36}$. Le quotient vaut $\\dfrac{12\\times11\\times10\\times9}{40\\times39\\times38\\times37}\\approx\\blank[a6]{0{,}0054}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire la probabilité $q$ que ces $4$ détails aient en plus les bons types."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Ajouter les types",
        "body": [
         "$q\\approx\\dfrac{0{,}0054}{8^4}\\approx\\blank[a7]{1{,}3\\times10^{-6}}$, soit une chance sur $760\\,000$ environ."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un fichier contient $10$ millions d’empreintes. Combien vont correspondre, en moyenne ?"
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Calculer une espérance",
        "body": [
         "Le nombre de réponses suit une loi \\blank[a8]{binomiale}. Son espérance est $nq\\approx10^7\\times1{,}3\\times10^{-6}\\approx\\blank[a9]{13}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un suspect est trouvé dans ce fichier. Son avocat dit : « Ce n’est pas une preuve. » Que répondre ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Interpréter",
        "body": [
         "Une chance sur $760\\,000$ semble minuscule. Pourtant, une douzaine de personnes du fichier correspondent. L’avocat a raison : il faut d’autres \\blank[a10]{indices}."

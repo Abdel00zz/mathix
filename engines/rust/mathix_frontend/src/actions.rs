@@ -348,6 +348,10 @@ pub enum Action {
     #[cfg(feature = "admin")]
     StudioChCreate,
     #[cfg(feature = "admin")]
+    StudioNewProbModal,
+    #[cfg(feature = "admin")]
+    StudioProbCreate,
+    #[cfg(feature = "admin")]
     StudioOpenResManager,
     #[cfg(feature = "admin")]
     StudioResTab,
@@ -737,6 +741,10 @@ impl Action {
             #[cfg(feature = "admin")]
             Self::StudioChCreate => "studio-ch-create",
             #[cfg(feature = "admin")]
+            Self::StudioNewProbModal => "studio-new-prob-modal",
+            #[cfg(feature = "admin")]
+            Self::StudioProbCreate => "studio-prob-create",
+            #[cfg(feature = "admin")]
             Self::StudioOpenResManager => "studio-open-res-manager",
             #[cfg(feature = "admin")]
             Self::StudioResTab => "studio-res-tab",
@@ -1124,6 +1132,10 @@ impl Action {
             #[cfg(feature = "admin")]
             "studio-ch-create" => Self::StudioChCreate,
             #[cfg(feature = "admin")]
+            "studio-new-prob-modal" => Self::StudioNewProbModal,
+            #[cfg(feature = "admin")]
+            "studio-prob-create" => Self::StudioProbCreate,
+            #[cfg(feature = "admin")]
             "studio-open-res-manager" => Self::StudioOpenResManager,
             #[cfg(feature = "admin")]
             "studio-res-tab" => Self::StudioResTab,
@@ -1295,6 +1307,8 @@ impl Action {
                 | Self::StudioBlkMediaSave
                 | Self::StudioNewChapterModal
                 | Self::StudioChCreate
+                | Self::StudioNewProbModal
+                | Self::StudioProbCreate
                 | Self::StudioOpenResManager
                 | Self::StudioResTab
                 | Self::StudioChRename
@@ -1556,6 +1570,8 @@ mod tests {
         Action::StudioBlkMediaSave,
         Action::StudioNewChapterModal,
         Action::StudioChCreate,
+        Action::StudioNewProbModal,
+        Action::StudioProbCreate,
         Action::StudioOpenResManager,
         Action::StudioResTab,
         Action::StudioChRename,

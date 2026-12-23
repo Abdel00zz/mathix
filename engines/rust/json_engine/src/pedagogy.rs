@@ -540,7 +540,7 @@ fn extract_express_topology(doc: &Value, sheet_path: &str) -> SheetTopology {
             };
             let rang = crate::express::rang(blk, g);
             kinds.insert(rang, kind);
-            if blk["type"].as_str() == Some("application") {
+            if crate::express_types::a_solution(blk["type"].as_str().unwrap_or("")) {
                 interactive_blocks.push(InteractiveBlock { blk_idx: rang, sec_idx: si, weight: 1.30, is_application: true });
             }
             for (text, _) in crate::express::block_texts(blk) {

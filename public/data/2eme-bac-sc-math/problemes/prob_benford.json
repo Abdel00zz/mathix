@@ -44,49 +44,56 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "\\mot{calculer}{Calculer} $P(1)$ et $P(9)$, et comparer avec la figure.",
-        {
-         "text": "\\mot{montrer}{Montrer que} $P(1)+P(2)+\\dots+P(9)=1$.",
-         "indice": "$1+\\dfrac1d=\\dfrac{d+1}d$."
-        },
-        "Quelle est la probabilité que le premier chiffre soit $5$ ou plus ?",
-        {
-         "text": "Un nombre $x$ s’écrit $x=m\\times10^k$, avec $1\\le m<10$. Montrer que $x$ commence par $d$ quand la partie décimale de $\\log x$ est entre $\\log d$ et $\\log(d+1)$.",
-         "indice": "$\\log x=k+\\log m$."
-        }
-       ]
-      }
+      "\\mot{calculer}{Calculer} $P(1)$ et $P(9)$, et comparer avec la figure."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Calculer",
        "body": [
         "$P(1)=\\log2\\approx\\blank[a1]{0{,}301}$ et $P(9)=\\log\\dfrac{10}9\\approx\\blank[a2]{0{,}046}$. Sur mille puissances, on compte $301$ et $45$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $P(1)+P(2)+\\dots+P(9)=1$."
+     ],
+     "indice": "$1+\\dfrac1d=\\dfrac{d+1}d$.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Voir la somme se réduire",
        "body": [
         "$\\log\\dfrac21+\\log\\dfrac32+\\dots+\\log\\dfrac{10}9=\\log\\left(\\dfrac21\\times\\dfrac32\\times\\dots\\times\\dfrac{10}9\\right)=\\log\\blank[a3]{10}=1$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Quelle est la probabilité que le premier chiffre soit $5$ ou plus ?"
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Réduire encore",
        "body": [
         "$\\log\\dfrac65+\\dots+\\log\\dfrac{10}9=\\log\\dfrac{10}5=\\blank[a4]{\\log2}$ : autant que pour le seul chiffre $1$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un nombre $x$ s’écrit $x=m\\times10^k$, avec $1\\le m<10$. Montrer que $x$ commence par $d$ quand la partie décimale de $\\log x$ est entre $\\log d$ et $\\log(d+1)$."
+     ],
+     "indice": "$\\log x=k+\\log m$.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Séparer entier et décimales",
        "body": [
         "$k$ est entier et $0\\le\\log m<1$ : la partie décimale de $\\log x$ est $\\blank[a5]{\\log m}$. Or $m$ commence par $d$ quand $d\\le m<d+1$."
@@ -119,46 +126,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "On double tous les nombres d’une liste. Par quels chiffres commencent les nombres qui commençaient par $1$ ?",
-        "\\mot{verifier}{Vérifier} que $P(1)=P(2)+P(3)$. Pourquoi est-ce nécessaire ?",
-        {
-         "text": "Un comptable invente $1000$ montants. Combien devraient commencer par $1$, à peu près ? Il en a écrit $118$. Que penser ?",
-         "indice": "Loi binomiale : $\\sigma=\\sqrt{np(1-p)}$."
-        },
-        "\\mot{donner}{Donner} une liste de nombres qui ne suit sûrement pas cette loi."
-       ]
-      }
+      "On double tous les nombres d’une liste. Par quels chiffres commencent les nombres qui commençaient par $1$ ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Doubler",
        "body": [
         "Si $1\\le m<2$, alors $2\\le2m<4$ : le premier chiffre devient $\\blank[a6]{2}$ ou $\\blank[a7]{3}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{verifier}{Vérifier} que $P(1)=P(2)+P(3)$. Pourquoi est-ce nécessaire ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Comparer",
        "body": [
         "$\\log\\dfrac32+\\log\\dfrac43=\\log\\blank[a8]{2}=P(1)$. Les nombres en $1$ deviennent exactement les nombres en $2$ ou $3$ : la loi garde les mêmes proportions."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un comptable invente $1000$ montants. Combien devraient commencer par $1$, à peu près ? Il en a écrit $118$. Que penser ?"
+     ],
+     "indice": "Loi binomiale : $\\sigma=\\sqrt{np(1-p)}$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Mesurer l’écart",
        "body": [
         "On attend $301$, avec $\\sigma=\\sqrt{1000\\times0{,}301\\times0{,}699}\\approx\\blank[a9]{14{,}5}$. Il en manque $183$, plus de $\\blank[a10]{12}$ fois $\\sigma$ : ces comptes méritent un contrôle. Ce n’est pas encore une preuve."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{donner}{Donner} une liste de nombres qui ne suit sûrement pas cette loi."
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Trouver un contre-exemple",
        "body": [
         "Les tailles en centimètres des élèves : presque toutes commencent par $\\blank[a11]{1}$. La loi demande des nombres qui s’étalent sur plusieurs puissances de $10$."

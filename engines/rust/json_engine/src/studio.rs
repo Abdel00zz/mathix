@@ -19,6 +19,8 @@ pub fn detect_kind(doc: &Value) -> &'static str {
             .map(|q| quiz_markers.iter().any(|m| q.contains_key(*m)))
             .unwrap_or(false);
         if is_quiz { "quiz" } else { "exercise" }
+    } else if doc.get("problemes").and_then(Value::as_array).is_some() {
+        "problemes"
     } else if doc.get("chapters").and_then(Value::as_array).is_some() {
         "class"
     } else if doc.get("classes").and_then(Value::as_array).is_some() {

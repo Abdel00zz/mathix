@@ -1,4 +1,4 @@
-/* Mathix TikZ 2.8.0 */
+/* Mathix TikZ 2.9.0 */
 var e=String.raw,a=[{id:"angle-inscrit",groupe:"G\xE9om\xE9trie",titre:"Angle inscrit et angle au centre",code:e`%! description {Un point M se déplace sur un cercle. L'angle inscrit vaut la moitié de l'angle au centre.}
 %! point M = (-1,2) sur cercle (0,0) 2.5
 %! point B = (2,-1.5) sur cercle (0,0) 2.5

@@ -37,42 +37,42 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Expliquer pourquoi $f_{n+1}=3f_n-2$.",
-         "indice": "On empile trois paquets. Combien de fois deux pâtes se touchent-elles ?"
-        },
-        "\\mot{calculer}{Calculer} $f_1$, $f_2$ et $f_3$.",
-        {
-         "text": "On pose $b_n=f_n-1$. \\mot{montrer}{Montrer que} $(b_n)$ est géométrique. Que compte $b_n$ ?",
-         "indice": "Remplacer $f_{n+1}$ par $3f_n-2$ dans $b_{n+1}$."
-        },
-        "En déduire $f_n$ en fonction de $n$."
-       ]
-      }
+      "Expliquer pourquoi $f_{n+1}=3f_n-2$."
      ],
+     "indice": "On empile trois paquets. Combien de fois deux pâtes se touchent-elles ?",
      "etapes": [
       {
-       "q": 1,
        "titre": "Empiler trois paquets",
        "body": [
         "Trois paquets donnent $3f_n$ couches. Ils se touchent à \\blank[a1]{2} endroits, et chaque contact fait perdre une couche."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $f_1$, $f_2$ et $f_3$."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Calculer de proche en proche",
        "body": [
         "$f_1=\\blank[a2]{4}$, $f_2=10$, $f_3=\\blank[a3]{28}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On pose $b_n=f_n-1$. \\mot{montrer}{Montrer que} $(b_n)$ est géométrique. Que compte $b_n$ ?"
+     ],
+     "indice": "Remplacer $f_{n+1}$ par $3f_n-2$ dans $b_{n+1}$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Changer de suite",
        "body": [
         {
@@ -100,9 +100,16 @@
         },
         "La suite est géométrique, de raison $\\blank[a4]{3}$, avec $b_0=1$. Elle compte les couches de \\blank[a5]{beurre}."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire $f_n$ en fonction de $n$."
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Conclure",
        "body": [
         {
@@ -123,63 +130,72 @@
    "titleAr": "كم طية للوصول إلى الألف؟",
    "blocks": [
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Le pâtissier fait $6$ tours. Un mille-feuille contient $3$ plaques de pâte. Combien de feuilles en tout ?",
-         "indice": "Calculer $f_6$, puis multiplier."
-        },
-        "Combien de tours faut-il pour qu’une seule plaque dépasse $1000$ feuilles ?",
-        {
-         "text": "On plie maintenant en $p$ à chaque tour. \\mot{montrer}{Montrer que} $f_n=p^n+1$.",
-         "indice": "Les $p$ paquets se touchent à $p-1$ endroits."
-        },
-        {
-         "text": "Avec un pliage en quatre, combien de tours pour dépasser $1000$ feuilles dans une plaque ?",
-         "indice": "$4^5=1024$."
-        },
-        {
-         "text": "La plaque de départ fait $9$ mm d’épaisseur. On l’étale toujours à $9$ mm avant de plier en trois. Quelle est l’épaisseur moyenne d’une couche après $6$ tours ?",
-         "indice": "Compter toutes les couches, pâte et beurre."
-        }
-       ]
-      }
+      "Le pâtissier fait $6$ tours. Un mille-feuille contient $3$ plaques de pâte. Combien de feuilles en tout ?"
      ],
+     "indice": "Calculer $f_6$, puis multiplier.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Compter le gâteau",
        "body": [
         "$f_6=3^6+1=\\blank[a6]{730}$. Avec trois plaques : $3\\times730=\\blank[a7]{2190}$ feuilles. La promesse est tenue."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Combien de tours faut-il pour qu’une seule plaque dépasse $1000$ feuilles ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Encadrer",
        "body": [
         "$3^6=729$ et $3^7=2187$ : il faut \\blank[a8]{7} tours."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On plie maintenant en $p$ à chaque tour. \\mot{montrer}{Montrer que} $f_n=p^n+1$."
+     ],
+     "indice": "Les $p$ paquets se touchent à $p-1$ endroits.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Généraliser",
        "body": [
         "$f_{n+1}=pf_n-(p-1)$. Donc $f_{n+1}-1=p(f_n-1)$ : la suite $(f_n-1)$ est géométrique de raison $p$ et de premier terme $1$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Avec un pliage en quatre, combien de tours pour dépasser $1000$ feuilles dans une plaque ?"
+     ],
+     "indice": "$4^5=1024$.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Plier en quatre",
        "body": [
         "$4^5+1=1025$ : \\blank[a9]{5} tours suffisent."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "La plaque de départ fait $9$ mm d’épaisseur. On l’étale toujours à $9$ mm avant de plier en trois. Quelle est l’épaisseur moyenne d’une couche après $6$ tours ?"
+     ],
+     "indice": "Compter toutes les couches, pâte et beurre.",
+     "etapes": [
       {
-       "q": 5,
        "titre": "Partager l’épaisseur",
        "body": [
         "Il y a $730+729=1459$ couches : $9\\div1459\\approx0{,}006$ mm. Dix fois plus fin qu’un cheveu."

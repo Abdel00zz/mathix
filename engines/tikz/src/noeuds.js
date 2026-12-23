@@ -6,6 +6,7 @@ import { borne01 } from './animation.js';
 import { DEG } from './expression.js';
 import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
 import { delimiteur } from './complements.js';
+import { passage } from './termes.js';
 
 export class Noeuds {
   /* ---------- nœuds ---------- */
@@ -81,9 +82,10 @@ export class Noeuds {
       const col = s.txt || s.col;
       const l = { x: f2(c[0]), y: f2(c[1]), rot: f2(-redresse(rotation, N.inc != null)), tx, fmt, coul: col, op: s.ot != null ? s.ot * mo : o, w, h };
       if (q) { l.x = f2(c[0] + q.x); l.y = f2(c[1] + q.y); if (q.z !== 1) l.z = +q.z.toFixed(4); if (an.ecris < 1) l.part = +borne01(an.ecris).toFixed(4); if (q.r) l.rot = f2(l.rot + q.r); }
-      if (an && an.dev && an.dev.tx !== undefined) { /* une formule en devient une autre : fondu, à la même place */
-        const u = an.dev.u, v = this.mesure(an.dev.tx, fmt), op = l.op; this.etend(c[0] - v.w / 2, c[1] - v.h / 2, c[0] + v.w / 2, c[1] + v.h / 2);
-        if (u < 1) this.sortie.et.push({ ...l, op: op * borne01(1 - 1.6 * u), z: +((l.z ?? 1) * (1 + 0.06 * u)).toFixed(4) }); if (u > 0) this.sortie.et.push({ ...l, tx: an.dev.tx, w: v.w, h: v.h, op: op * borne01(1.6 * u - 0.6), z: u < 1 ? +((l.z ?? 1) * (0.94 + 0.06 * u)).toFixed(4) : l.z });
+      if (an && an.dev && an.dev.tx !== undefined) { /* une formule en devient une autre : terme à terme si possible, sinon en fondu */
+        const u = an.dev.u, r = u > 0 && u < 1 ? passage(tx, an.dev.tx) : null, v = this.mesure(an.dev.tx, fmt), op = l.op; this.etend(c[0] - v.w / 2, c[1] - v.h / 2, c[0] + v.w / 2, c[1] + v.h / 2);
+        if (r) this.sortie.et.push({ ...l, mor: { r, c: 0, u } }, { ...l, tx: an.dev.tx, w: v.w, h: v.h, mor: { r, c: 1, u } }); else {
+        if (u < 1) this.sortie.et.push({ ...l, op: op * borne01(1 - 1.6 * u), z: +((l.z ?? 1) * (1 + 0.06 * u)).toFixed(4) }); if (u > 0) this.sortie.et.push({ ...l, tx: an.dev.tx, w: v.w, h: v.h, op: op * borne01(1.6 * u - 0.6), z: u < 1 ? +((l.z ?? 1) * (0.94 + 0.06 * u)).toFixed(4) : l.z }); }
       } else this.sortie.et.push(l);
     }
     if (an && an.flash > 0 && an.flash < 1) this.eclat([c[0] + q.x, c[1] + q.y], (forme ? bw : w) / 2, (forme ? bh : h) / 2, an.flash, s);

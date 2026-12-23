@@ -43,49 +43,56 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Que valent $u_0$ et $u_N$ ?",
-        {
-         "text": "\\mot{montrer}{Montrer que} $u_k=p\\,u_{k+1}+q\\,u_{k-1}$ pour $1\\le k\\le N-1$.",
-         "indice": "Regarder ce qui se passe au premier coup : probabilités totales."
-        },
-        {
-         "text": "On pose $r=\\dfrac qp$ et $d_k=u_{k+1}-u_k$. Montrer que $d_k=r\\,d_{k-1}$.",
-         "indice": "Écrire $u_k=pu_k+qu_k$, car $p+q=1$."
-        },
-        "En déduire $u_k$ en fonction de $r$, $k$ et $N$."
-       ]
-      }
+      "Que valent $u_0$ et $u_N$ ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Lire les deux bouts",
        "body": [
         "$u_0=\\blank[a1]{0}$ : plus de jetons. $u_N=\\blank[a2]{1}$ : le but est atteint."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $u_k=p\\,u_{k+1}+q\\,u_{k-1}$ pour $1\\le k\\le N-1$."
+     ],
+     "indice": "Regarder ce qui se passe au premier coup : probabilités totales.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Jouer un coup",
        "body": [
         "Gagner mène à $k+1$, perdre mène à $\\blank[a3]{k-1}$. On additionne les deux chemins."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On pose $r=\\dfrac qp$ et $d_k=u_{k+1}-u_k$. Montrer que $d_k=r\\,d_{k-1}$."
+     ],
+     "indice": "Écrire $u_k=pu_k+qu_k$, car $p+q=1$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Faire apparaître les différences",
        "body": [
         "$p(u_{k+1}-u_k)=q(u_k-u_{k-1})$ : la suite $(d_k)$ est \\blank[a4]{géométrique} de raison $r=\\dfrac{19}{18}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire $u_k$ en fonction de $r$, $k$ et $N$."
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Additionner",
        "body": [
         "$u_k=d_0(1+r+\\dots+r^{k-1})=d_0\\dfrac{1-r^k}{1-r}$. Avec $u_N=1$, on trouve $d_0$, et :",
@@ -107,49 +114,56 @@
    "titleAr": "هل نلعب طويلاً أم مرة واحدة؟",
    "blocks": [
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "\\mot{calculer}{Calculer} la chance de passer de $10$ à $20$ jetons, puis de $50$ à $100$.",
-        {
-         "text": "\\mot{montrer}{Montrer que} $u_k$ pour $N=2k$ vaut $\\dfrac1{1+r^k}$. Quelle est sa limite quand $k$ tend vers $+\\infty$ ?",
-         "indice": "$1-r^{2k}=(1-r^k)(1+r^k)$."
-        },
-        "La joueuse a $10$ jetons et les mise tous en une seule fois. Quelle est sa chance d’en avoir $20$ ? Expliquer la différence.",
-        {
-         "text": "Et si le jeu était parfaitement équilibré, $p=q=\\dfrac12$ ?",
-         "indice": "La suite $(d_k)$ est alors constante."
-        }
-       ]
-      }
+      "\\mot{calculer}{Calculer} la chance de passer de $10$ à $20$ jetons, puis de $50$ à $100$."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Calculer",
        "body": [
         "$\\dfrac1{1+r^{10}}\\approx\\blank[a5]{0{,}37}$ et $\\dfrac1{1+r^{50}}\\approx\\blank[a6]{0{,}06}$. Avec plus de jetons, on perd davantage."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $u_k$ pour $N=2k$ vaut $\\dfrac1{1+r^k}$. Quelle est sa limite quand $k$ tend vers $+\\infty$ ?"
+     ],
+     "indice": "$1-r^{2k}=(1-r^k)(1+r^k)$.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Passer à la limite",
        "body": [
         "$r>1$, donc $r^k$ tend vers $+\\infty$ : la limite est $\\blank[a7]{0}$. La ruine est presque certaine."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "La joueuse a $10$ jetons et les mise tous en une seule fois. Quelle est sa chance d’en avoir $20$ ? Expliquer la différence."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Jouer une fois",
        "body": [
         "$\\dfrac{18}{37}\\approx\\blank[a8]{0{,}49}$, bien plus que $0{,}37$. Chaque coup laisse un petit avantage à la maison : plus on joue, plus ils s’\\blank[a9]{ajoutent}."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Et si le jeu était parfaitement équilibré, $p=q=\\dfrac12$ ?"
+     ],
+     "indice": "La suite $(d_k)$ est alors constante.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Équilibrer",
        "body": [
         "$u_k=\\dfrac kN$ : on passe de $50$ à $100$ une fois sur $\\blank[a10]{2}$. Un défaut de $1{,}4\\,\\%$ par coup fait tomber cette chance à $6\\,\\%$. La meilleure stratégie est de ne pas jouer."

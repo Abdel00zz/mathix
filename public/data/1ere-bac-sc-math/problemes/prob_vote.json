@@ -72,45 +72,42 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "\\textbf{Un tour.} On compte les premiers choix. Qui gagne ?",
-        {
-         "text": "\\textbf{Deux tours.} On élimine le dernier, puis on revote. Qui gagne ?",
-         "indice": "Les élèves dont le premier choix est éliminé votent pour leur deuxième choix."
-        },
-        {
-         "text": "\\textbf{Points.} Un premier choix vaut $2$ points, un deuxième $1$ point, un troisième $0$. Qui gagne ?",
-         "indice": "Vérifier que le total des points vaut $17\\times3$."
-        },
-        {
-         "text": "\\textbf{Duels.} On compare les idées deux par deux. Une idée bat-elle toutes les autres ?",
-         "indice": "Pour chaque bulletin, regarder laquelle des deux est placée avant l’autre."
-        }
-       ]
-      }
+      "\\textbf{Un tour.} On compte les premiers choix. Qui gagne ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Compter les premiers choix",
        "body": [
         "Mer $7$, musée $6$, montagne $4$ : la \\blank[a1]{mer} gagne."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\textbf{Deux tours.} On élimine le dernier, puis on revote. Qui gagne ?"
+     ],
+     "indice": "Les élèves dont le premier choix est éliminé votent pour leur deuxième choix.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Éliminer, puis recompter",
        "body": [
         "La montagne est éliminée. Ses $4$ voix vont au musée : $6+4=\\blank[a2]{10}$ contre $7$. Le \\blank[a3]{musée} gagne."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\textbf{Points.} Un premier choix vaut $2$ points, un deuxième $1$ point, un troisième $0$. Qui gagne ?"
+     ],
+     "indice": "Vérifier que le total des points vaut $17\\times3$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Donner des points",
        "body": [
         {
@@ -132,9 +129,17 @@
         },
         "La \\blank[a4]{montagne} gagne. Total : $14+21+16=51=17\\times3$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\textbf{Duels.} On compare les idées deux par deux. Une idée bat-elle toutes les autres ?"
+     ],
+     "indice": "Pour chaque bulletin, regarder laquelle des deux est placée avant l’autre.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Organiser les duels",
        "body": [
         "Montagne contre mer : $\\blank[a5]{10}$ à $7$. Montagne contre musée : $11$ à $6$. La montagne bat les deux autres, alors qu’elle était dernière au premier tour !"
@@ -187,52 +192,57 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Organiser les trois duels. Que remarque-t-on ?",
-         "indice": "Chaque duel se gagne $2$ à $1$."
-        },
-        "Avec $n$ films, combien de duels faut-il organiser ? Combien de bulletins différents existe-t-il ?",
-        {
-         "text": "Trois amis votent au hasard. Combien y a-t-il de façons de remplir les trois bulletins, pour $3$ films ?",
-         "indice": "Chaque ami a $3!$ bulletins possibles."
-        },
-        {
-         "text": "Parmi elles, combien donnent un cercle comme celui de la question 1 ?",
-         "indice": "Un cercle utilise trois bulletins qui tournent. Il y a deux sens de rotation."
-        }
-       ]
-      }
+      "Organiser les trois duels. Que remarque-t-on ?"
      ],
+     "indice": "Chaque duel se gagne $2$ à $1$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Faire les duels",
        "body": [
         "$A$ bat $B$, $B$ bat $C$, et \\blank[a6]{$C$ bat $A$}. Personne ne bat tout le monde : les préférences tournent en rond."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Avec $n$ films, combien de duels faut-il organiser ? Combien de bulletins différents existe-t-il ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Compter",
        "body": [
         "Duels : $C_n^2=\\dfrac{n(n-1)}2$. Bulletins : $\\blank[a7]{n!}$. Pour $n=5$ : $10$ duels et $120$ bulletins."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Trois amis votent au hasard. Combien y a-t-il de façons de remplir les trois bulletins, pour $3$ films ?"
+     ],
+     "indice": "Chaque ami a $3!$ bulletins possibles.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Multiplier",
        "body": [
         "$6\\times6\\times6=\\blank[a8]{216}$ façons."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Parmi elles, combien donnent un cercle, comme chez Aya, Badr et Chama ?"
+     ],
+     "indice": "Un cercle utilise trois bulletins qui tournent. Il y a deux sens de rotation.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Compter les cercles",
        "body": [
         "Un sens donne les bulletins $ABC$, $BCA$, $CAB$ ; l’autre $ACB$, $CBA$, $BAC$. Chaque groupe se distribue aux trois amis de $3!=6$ façons.",

@@ -43,49 +43,56 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Avec $3$ mots, combien d’essais au plus ? Avec $7$ mots ? Avec $15$ ?",
-         "indice": "Après un essai sur $7$ mots, il en reste $3$."
-        },
-        {
-         "text": "On note $N_p$ le plus grand nombre de mots que l’on peut traiter en $p$ essais. \\mot{montrer}{Montrer que} $N_{p+1}=2N_p+1$, puis que $N_p=2^p-1$.",
-         "indice": "Le mot du milieu, plus deux moitiés."
-        },
-        "Combien d’essais pour $65\\,535$ mots ? Et pour un milliard de mots ?",
-        "Un programme lit les mots l’un après l’autre. Combien en lit-il, en moyenne, sur $65\\,535$ ?"
-       ]
-      }
+      "Avec $3$ mots, combien d’essais au plus ? Avec $7$ mots ? Avec $15$ ?"
      ],
+     "indice": "Après un essai sur $7$ mots, il en reste $3$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Commencer petit",
        "body": [
         "$3$ mots : $\\blank[a1]{2}$ essais. $7$ mots : un essai, puis $3$ mots : $\\blank[a2]{3}$ essais. $15$ mots : $\\blank[a3]{4}$ essais."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On note $N_p$ le plus grand nombre de mots que l’on peut traiter en $p$ essais. \\mot{montrer}{Montrer que} $N_{p+1}=2N_p+1$, puis que $N_p=2^p-1$."
+     ],
+     "indice": "Le mot du milieu, plus deux moitiés.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Raisonner par récurrence",
        "body": [
         "Un premier essai au milieu laisse, au pire, une moitié de $N_p$ mots : $N_{p+1}=N_p+1+N_p$. Avec $N_1=1$, la suite $(N_p+1)$ est géométrique de raison $\\blank[a4]{2}$, donc $N_p=2^p-1$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Combien d’essais pour $65\\,535$ mots ? Et pour un milliard de mots ?"
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Prendre le logarithme",
        "body": [
         "$65\\,535=2^{16}-1$ : $\\blank[a5]{16}$ essais. Pour un milliard : $2^p\\ge10^9$ donne $p\\ge\\dfrac{9\\ln10}{\\ln2}\\approx29{,}9$, soit $\\blank[a6]{30}$ essais."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un programme lit les mots l’un après l’autre. Combien en lit-il, en moyenne, sur $65\\,535$ ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Faire la moyenne",
        "body": [
         "$\\dfrac{1+2+\\dots+n}n=\\dfrac{n+1}2=\\blank[a7]{32\\,768}$ mots. C’est deux mille fois plus."
@@ -109,42 +116,42 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Combien de mots sont trouvés exactement au $k$-ième essai ?",
-         "indice": "Au premier essai, un seul mot possible. Au deuxième, deux."
-        },
-        {
-         "text": "\\mot{montrer}{Montrer que} $1+2\\times2+3\\times2^2+\\dots+p\\times2^{p-1}=(p-1)2^p+1$.",
-         "indice": "Dériver $1+x+x^2+\\dots+x^p$, ou faire une récurrence."
-        },
-        "En déduire $E(X)$, puis sa valeur pour $p=16$.",
-        "Que dire de $E(X)$ quand $p$ est grand ? Pourquoi est-ce si proche du pire cas ?"
-       ]
-      }
+      "Combien de mots sont trouvés exactement au $k$-ième essai ?"
      ],
+     "indice": "Au premier essai, un seul mot possible. Au deuxième, deux.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Compter par étage",
        "body": [
         "$\\blank[a8]{2^{k-1}}$ mots : à chaque essai, le nombre de milieux possibles double."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $1+2\\times2+3\\times2^2+\\dots+p\\times2^{p-1}=(p-1)2^p+1$."
+     ],
+     "indice": "Dériver $1+x+x^2+\\dots+x^p$, ou faire une récurrence.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Passer de $p$ à $p+1$",
        "body": [
         "$(p-1)2^p+1+(p+1)2^p=2p\\times2^p+1=\\blank[a9]{p\\,2^{p+1}}+1$ : c’est la formule au rang $p+1$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire $E(X)$, puis sa valeur pour $p=16$."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Calculer l’espérance",
        "body": [
         {
@@ -154,9 +161,16 @@
         },
         "Pour $p=16$, $E(X)\\approx\\blank[a10]{15}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Que dire de $E(X)$ quand $p$ est grand ? Pourquoi est-ce si proche du pire cas ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Interpréter",
        "body": [
         "$E(X)$ est proche de $p-1$ : un seul essai de moins que le \\blank[a11]{pire} cas. La moitié des mots n’est trouvée qu’au tout dernier essai."

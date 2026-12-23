@@ -43,49 +43,56 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Estimer $N$ avec une proportion.",
-        {
-         "text": "On note $X$ le nombre de poissons marqués parmi $80$ tirages. Quelle est sa loi ? \\mot{exprimer}{Exprimer} $P(X=16)$.",
-         "indice": "Des tirages indépendants, deux issues."
-        },
-        {
-         "text": "On pose $L(p)=p^{16}(1-p)^{64}$. \\mot{montrer}{Montrer que} $L$ est maximale en $p=0{,}2$.",
-         "indice": "Étudier le signe de $L'$, ou celui de la dérivée de $\\ln L$."
-        },
-        "Que devient l’estimation de $N$ ? Que veut dire « la plus vraisemblable » ?"
-       ]
-      }
+      "Estimer $N$ avec une proportion."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Écrire la proportion",
        "body": [
         "$\\dfrac{120}N=\\dfrac{16}{80}$, donc $N=\\blank[a1]{600}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On note $X$ le nombre de poissons marqués parmi $80$ tirages. Quelle est sa loi ? \\mot{exprimer}{Exprimer} $P(X=16)$."
+     ],
+     "indice": "Des tirages indépendants, deux issues.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Reconnaître la loi",
        "body": [
         "$X$ suit la loi \\blank[a2]{binomiale} de paramètres $80$ et $p$ : $P(X=16)=\\dbinom{80}{16}p^{16}(1-p)^{64}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On pose $L(p)=p^{16}(1-p)^{64}$. \\mot{montrer}{Montrer que} $L$ est maximale en $p=0{,}2$."
+     ],
+     "indice": "Étudier le signe de $L'$, ou celui de la dérivée de $\\ln L$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Dériver le logarithme",
        "body": [
         "Sur $]0\\,;1[$, $(\\ln L)'(p)=\\dfrac{16}p-\\dfrac{64}{1-p}=\\dfrac{16-\\blank[a3]{80p}}{p(1-p)}$. Positif avant $\\dfrac{16}{80}=0{,}2$, négatif après : le maximum est en $\\blank[a4]{0{,}2}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Que devient l’estimation de $N$ ? Que veut dire « la plus vraisemblable » ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Interpréter",
        "body": [
         "$p=0{,}2$ donne encore $N=\\blank[a5]{600}$. C’est la taille du lac qui rend la pêche observée la plus \\blank[a6]{probable}."
@@ -109,46 +116,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "On suppose $p=0{,}2$. \\mot{calculer}{Calculer} $E(X)$ et $\\sigma(X)$.",
-        "Quel nombre de poissons marqués peut-on observer sans surprise ?",
-        "Quelles valeurs de $N$ obtient-on avec les deux nombres extrêmes ?",
-        {
-         "text": "Pour diviser par deux l’incertitude sur la fréquence $\\dfrac Xn$, combien de poissons faut-il pêcher ?",
-         "indice": "$\\sigma\\left(\\dfrac Xn\\right)=\\sqrt{\\dfrac{p(1-p)}n}$."
-        }
-       ]
-      }
+      "On suppose $p=0{,}2$. \\mot{calculer}{Calculer} $E(X)$ et $\\sigma(X)$."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Appliquer les formules",
        "body": [
         "$E(X)=80\\times0{,}2=\\blank[a7]{16}$ et $\\sigma(X)=\\sqrt{80\\times0{,}2\\times0{,}8}\\approx\\blank[a8]{3{,}6}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Quel nombre de poissons marqués peut-on observer sans surprise ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Écarter de $2\\sigma$",
        "body": [
         "Entre $16-7{,}2$ et $16+7{,}2$ : de $\\blank[a9]{9}$ à $\\blank[a10]{23}$ poissons marqués."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Quelles valeurs de $N$ obtient-on avec les deux nombres extrêmes ?"
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Recalculer $N$",
        "body": [
         "Avec $9$ : $\\dfrac{120\\times80}9\\approx\\blank[a11]{1067}$. Avec $23$ : $\\dfrac{120\\times80}{23}\\approx\\blank[a12]{417}$. On annonce « environ $600$ », mais l’incertitude est grande."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Pour diviser par deux l’incertitude sur la fréquence $\\dfrac Xn$, combien de poissons faut-il pêcher ?"
+     ],
+     "indice": "$\\sigma\\left(\\dfrac Xn\\right)=\\sqrt{\\dfrac{p(1-p)}n}$.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Lire la racine",
        "body": [
         "$\\sigma$ est divisé par $2$ quand $n$ est multiplié par $\\blank[a13]{4}$ : il faut $320$ poissons."

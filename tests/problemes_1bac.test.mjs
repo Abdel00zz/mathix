@@ -31,6 +31,8 @@ test('chaque index mène à des problèmes qui existent, avec un thème et une d
       assert.ok(['facile', 'moyen', 'difficile'].includes(p.difficulty), p.id);
       assert.ok(p.path.startsWith(`data/${c}/problemes/`), p.path);
     }
+    assert.deepEqual(fs.readdirSync(dossier(c)).filter((f) => f.endsWith('.json') && f !== 'index.json').sort(), L.map((p) => path.basename(p.path)).sort(), `${c} : fichier hors de la liste`);
+    for (const f of INDEX[c].figures) assert.ok(f.title && fs.existsSync(`public/${f.path}`), `${c} : figure ${f.id}`);
     for (const t of themes) assert.ok(L.some((p) => p.theme === t), `${c} : thème vide « ${t} »`);
   }
 });
@@ -39,17 +41,15 @@ test('un problème a une introduction, des questions corrigées une à une, des 
   for (const { p, d } of EXPRESS) {
     assert.equal(d.header.title, p.title, p.id);
     assert.ok(d.accueil.intro.length >= 2, `${p.id} : introduction`);
-    const A = blocs(d).filter((b) => b.type === 'application');
-    assert.ok(A.length >= 2 || d.sections.length >= 2, `${p.id} : parties`);
+    const Q = blocs(d).filter((b) => b.type === 'question');
+    assert.ok(d.sections.length >= 2 && Q.length >= 6, `${p.id} : ${Q.length} questions`);
+    assert.ok(!blocs(d).some((b) => b.type === 'application'), `${p.id} : les questions se déclarent une à une`);
     assert.ok(blocs(d).some((b) => b.type === 'cadre'), `${p.id} : résumé`);
-    let indices = 0;
-    for (const b of A) {
-      const items = b.enonce.filter((x) => x.items).flatMap((x) => x.items);
-      indices += items.filter((x) => x.indice).length;
-      for (const e of b.etapes) assert.ok(e.titre && e.body.length, `${p.id} : étape vide`);
-      if (items.length > 1) assert.deepEqual([...new Set(b.etapes.map((e) => e.q))], items.map((_, i) => i + 1), `${p.id} : une correction par question`);
+    for (const q of Q) {
+      assert.ok(q.enonce.length && q.etapes.length, `${p.id} : question sans énoncé ou sans correction`);
+      for (const e of q.etapes) assert.ok(e.titre && e.body.length, `${p.id} : étape vide`);
     }
-    assert.ok(indices >= 2, `${p.id} : ${indices} indice(s)`);
+    assert.ok(Q.filter((q) => q.indice).length >= 2, `${p.id} : indices`);
     const trous = [...JSON.stringify(d).matchAll(/\\\\blank\[(\w+)\]\{/g)].map((m) => m[1]);
     assert.ok(trous.length >= 4 && new Set(trous).size === trous.length, `${p.id} : trous`);
   }
@@ -71,7 +71,9 @@ test('toutes les formules des problèmes se composent', () => {
   let n = 0;
   for (const { c, p, d } of EXPRESS) {
     const F = blocs(d).flatMap(corps).filter((x) => x.t === 'figure').flatMap((f) => fs.readFileSync(`${dossier(c)}/figures/${f.ref}.tikz`, 'utf8').split('\n').filter((l) => /^% (etape|bilan)/.test(l)).map((l) => l.replace(/\} :.*$/, '')));
+    for (const x of blocs(d).flatMap(corps).filter((y) => y.t === 'calc')) for (const r of x.rows) assert.ok(r.length >= 4 && ['=', '<', '>', '\\approx', '\\le', '\\ge', '\\equiv'].includes(r[2]), `${p.id} : ligne de calcul ${JSON.stringify(r).slice(0, 80)}`);
     for (const t of [...textes(d), ...F]) {
+      assert.ok(!t.includes('$$'), `${p.id} : $$ dans « ${t.slice(0, 60)} »`);
       assert.equal((t.replace(/\\\$/g, '').match(/\$/g) || []).length % 2, 0, `${p.id} : $ seul dans « ${t.slice(0, 80)} »`);
       for (const [, f] of t.matchAll(/\$([^$]+)\$/g)) {
         n++;

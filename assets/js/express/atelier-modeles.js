@@ -140,6 +140,15 @@ export const MODELES = [
 % bilan {Un disque de rayon $1$ : même aire.} : u=1 2.4s | r=1 0.8s
 \draw[blue,very thick,fill=blue!12,trace=\c,devient={(0,0) circle (1.13):\u}] (-1,-1) rectangle (1,1);
 \draw[trace=\r] (0,0) -- (1.13,0) node[midway,above,ecris=\r] {$1$};` },
+  { id: 'equation', titre: 'Résoudre une équation, terme à terme', code: R`%! vue -2.6:2.6 -.8:.8
+%! description {Les termes d’une équation changent de côté : 2x + 3 = 11 devient 2x = 11 - 3, puis x = 4.}
+% etape {On veut $x$ seul.} : | g=1 0.8s
+% etape {Le $3$ passe de l’autre côté : il se soustrait.} : a=1 1.8s
+% etape {On calcule.} : b=1 1.2s
+% bilan {On divise par $2$.} : c=1 1.4s
+\node[scale=1.7,opacity={\g*(\a<1)},devient={$2x=11-3$:\a}] at (0,0) {$2x+3=11$};
+\node[scale=1.7,opacity={(\a>=1)*(\b<1)},devient={$2x=8$:\b}] at (0,0) {$2x=11-3$};
+\node[scale=1.7,opacity={(\b>=1)},devient={$x=4$:\c}] at (0,0) {$2x=8$};` },
   { id: 'matrice', titre: 'Le plan se déforme : application linéaire', code: R`%! vue -4:4 -3:3
 %! description {Une application linéaire déforme le quadrillage et envoie les vecteurs de base sur les colonnes de la matrice}
 % etape {Le quadrillage et les vecteurs $\vec{\imath}$ et $\vec{\jmath}{.}$} : | e=1 0.8s

@@ -11,6 +11,7 @@ pub mod domain;
 pub mod exercise;
 pub mod express;
 pub mod express_edit;
+pub mod express_types;
 pub mod helpers;
 pub mod index_stats;
 pub mod nudge;

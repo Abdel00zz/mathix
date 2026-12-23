@@ -43,39 +43,41 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Sur $1000$ personnes, combien de malades ? Combien de tests positifs, à peu près ?",
-        {
-         "text": "\\mot{calculer}{Calculer} $P(T)$.",
-         "indice": "Formule des probabilités totales, avec $M$ et $\\bar M$."
-        },
-        "Calculer $P_T(M)$. \\mot{comparer}{Comparer} avec $P_M(T)$.",
-        "Un test est négatif. Quelle est la probabilité d’être malade quand même ?"
-       ]
-      }
+      "Sur $1000$ personnes, combien de malades ? Combien de tests positifs, à peu près ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Compter",
        "body": [
         "$\\blank[a1]{10}$ malades et $990$ personnes saines. Tests positifs : environ $10+\\blank[a2]{50}=60$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $P(T)$."
+     ],
+     "indice": "Formule des probabilités totales, avec $M$ et $\\bar M$.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Additionner deux chemins",
        "body": [
         "$P(T)=0{,}01\\times0{,}99+0{,}99\\times0{,}05=0{,}0099+0{,}0495=\\blank[a3]{0{,}0594}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Calculer $P_T(M)$. \\mot{comparer}{Comparer} avec $P_M(T)$."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Retourner la condition",
        "body": [
         {
@@ -85,9 +87,16 @@
         },
         "$P_M(T)=0{,}99$, mais $P_T(M)\\approx\\blank[a4]{0{,}17}$ : ne pas échanger les deux."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un test est négatif. Quelle est la probabilité d’être malade quand même ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Rassurer",
        "body": [
         "$\\dfrac{0{,}01\\times0{,}01}{1-0{,}0594}\\approx\\blank[a5]{0{,}0001}$ : une chance sur dix mille. Un test négatif est très fiable."
@@ -111,46 +120,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "\\mot{montrer}{Montrer que} $P_T(M)=\\dfrac{99x}{94x+5}$.",
-         "indice": "Remplacer $0{,}01$ par $x$, puis multiplier par $100$."
-        },
-        "Étudier les variations de cette fonction sur $[0\\,;1]$.",
-        "Une personne positive refait le test, et il est encore positif. Quelle est maintenant la probabilité qu’elle soit malade ?",
-        "Un médecin ne teste que des patients qui ont déjà des signes de la maladie : $x=0{,}3$. Que devient $P_T(M)$ ?"
-       ]
-      }
+      "\\mot{montrer}{Montrer que} $P_T(M)=\\dfrac{99x}{94x+5}$."
      ],
+     "indice": "Remplacer $0{,}01$ par $x$, puis multiplier par $100$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Remplacer",
        "body": [
         "$\\dfrac{0{,}99x}{0{,}99x+0{,}05(1-x)}=\\dfrac{99x}{99x+5-\\blank[a6]{5x}}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Étudier les variations de cette fonction sur $[0\\,;1]$."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Dériver",
        "body": [
         "La dérivée vaut $\\dfrac{99\\times5}{(94x+5)^2}>0$ : la fonction est \\blank[a7]{croissante}. Plus la maladie est fréquente dans le groupe, plus un test positif compte."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Une personne positive refait le test, et il est encore positif. Quelle est maintenant la probabilité qu’elle soit malade ?"
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Recommencer avec $x=\\dfrac16$",
        "body": [
         "Le groupe des positifs contient $\\dfrac16$ de malades. Donc $\\dfrac{99\\times\\frac16}{94\\times\\frac16+5}=\\dfrac{99}{124}\\approx\\blank[a8]{0{,}80}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un médecin ne teste que des patients qui ont déjà des signes de la maladie : $x=0{,}3$. Que devient $P_T(M)$ ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Choisir qui tester",
        "body": [
         "$\\dfrac{29{,}7}{33{,}2}\\approx\\blank[a9]{0{,}89}$. Le même test, sur un autre groupe, dit autre chose."

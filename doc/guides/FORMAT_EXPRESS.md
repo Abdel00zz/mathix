@@ -58,10 +58,15 @@ Les anciens champs `depart` et `objectif` ne s'écrivent plus. Dans une fiche qu
 
 ### Blocs
 
+Les types de blocs et d'éléments sont déclarés une seule fois, avec leurs champs, dans
+`engines/rust/json_engine/src/express_types.rs`. Le Studio en tire ses formulaires et la vérification
+ses règles : un champ ajouté là devient modifiable partout.
+
 | `type` | Champs | Rendu |
 |---|---|---|
 | `idee` | `title`, `titleAr`, `niveau?` (3), `body[]`, `trous{}` | une idée = une question courte en titre, un énoncé, au plus une figure |
 | `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré (« Cela permet de », méthode…) |
+| `question` | `title?`, `enonce[]`, `indice?`, `etapes[]`, `trous{}` | une question d’un problème : « Question 1 », « Question 2 »… numérotées toutes seules d’une partie à l’autre (`title` remplace le numéro) ; « ? » ouvre l’indice, « ▸ Solution » la correction |
 | `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, puis « ▸ Solution » : la solution entière, ses trous à compléter |
 
 `rang` (nombre, facultatif) fixe le numéro du bloc dans les identifiants de progression. Pour
@@ -361,8 +366,9 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
 
 - **En-tête, accueil, sections** : champs simples ; une ligne par élément pour
   l'introduction et l'auto-évaluation.
-- **Blocs** : type (idée, cadre, application), titres, puis le contenu en JSON (éléments,
-  étapes, réglages des trous). Les trous du bloc sont listés (nom et réponse ; en pointillé,
+- **Blocs** : type (idée, cadre, question, application), titres, puis le contenu champ par champ :
+  texte, liste, formule, tableau, énoncé, indice, étapes. « Ajouter » propose les éléments déclarés ;
+  « Code JSON du bloc » reste disponible, replié. Les trous du bloc sont listés (nom et réponse ; en pointillé,
   ceux de la correction, qui ne comptent pas dans la progression).
 - **Figures** : pour chaque figure, sa sorte (TikZ ou image), la figure du chapitre
   (choisie parmi `figures[]` du manifeste) ou son code TikZ, ou l'image (chemin, URL ou médiathèque), le texte alternatif, la
@@ -380,6 +386,8 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
 - **Vérification** : le lint du format (trous sans réponse ou en double, mots de consigne et
   termes sans définition, applications sans correction, figures sans source ou absentes du
   manifeste), mis à jour à chaque frappe.
+- **Problèmes** : groupe à part dans la liste de gauche. « Ordre, thèmes, difficulté » règle
+  `problemes/index.json` ; le titre s’écrit dans le problème, la liste le reprend à la publication.
 - **Nouvelle fiche** : « Nouvelle révision » dans les ressources d'un chapitre crée une fiche
   express.
 
@@ -412,12 +420,12 @@ annoncées par les anciennes fiches (`graphId`, jamais écrites), listées par l
 ## Problèmes
 
 Un problème est une fiche `"format": "express"` rangée dans `public/data/<classe>/problemes/<fichier>.json` ; ses figures
-sont dans `problemes/figures/`. `problemes/index.json` donne l'ordre, le thème et la difficulté.
+sont dans `problemes/figures/`. `problemes/index.json` donne l'ordre, le thème et la difficulté, et déclare
+les figures (`figures: [{id, path, title}]`), comme le manifeste d'un chapitre.
 
 - **Introduction** (`intro`) : une situation concrète, puis la question ; le portrait à droite.
-- **Une ou deux parties** : les données, une figure animée, puis une `application` avec énoncé numéroté et solution à trous.
-- **Indice** : une question de l'énoncé peut être un objet `{"text": "Calculer $P(T)$.", "indice": "Formule des
-  probabilités totales."}`. Le bouton « ? » l'ouvre, comme dans un exercice (`views/indice.rs`) ; il donne une piste, jamais la réponse.
+- **Deux ou trois parties** : les données, une figure animée, puis un bloc `question` par question, avec sa solution à trous.
+- **Indice** : le champ `indice` d'une question (« Formule des probabilités totales. »). Le bouton « ? » l'ouvre, comme dans un exercice (`views/indice.rs`) ; il donne une piste, jamais la réponse.
 - **À retenir** : deux ou trois phrases.
 
 `node --test tests/problemes_1bac.test.mjs` vérifie les deux classes : index, indices, trous, formules et figures.

@@ -631,7 +631,7 @@ impl App {
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
                 // Manifeste du chapitre : figures TikZ des fiches express (repli : `figures/<id>.tikz`).
-                self.queue_fetch(effs, &format!("data/{class_id}/{chapter_id}/manifest.json"), true);
+                self.queue_fetch(effs, &json_engine::routing::figures_du_chapitre(class_id, chapter_id), true);
                 // Crédit initial mesuré (3 % à l'ouverture, calculé par le cerveau dès chargement de la fiche)
                 let guest_manifest_verified = self.is_admin
                     || self.store.is_authenticated()
@@ -828,7 +828,7 @@ impl App {
         let floor = self.store.revision_pct(&st.class_id, &st.chapter_id, Some(&st.path));
         let a = json_engine::pedagogy::evaluate_revision_progress(&topo, &signals, &revealed, floor);
         let figures = self
-            .get_doc(&format!("data/{}/{}/manifest.json", st.class_id, st.chapter_id))
+            .get_doc(&json_engine::routing::figures_du_chapitre(&st.class_id, &st.chapter_id))
             .and_then(|m| m["figures"].as_array().cloned())
             .unwrap_or_default()
             .iter()
@@ -1112,7 +1112,9 @@ impl App {
                     "studio" => {
                         let cdoc = class_cache.get(&self.studio_state.class_id);
                         let xp = (self.studio_state.kind == "express").then(|| self.xp_studio_ctx());
-                        render_studio(&self.classes, cdoc, &self.studio_state, &self.store, &self.root_prefix, xp.as_ref())
+                        let problemes = Self::has_problemes(&self.studio_state.class_id)
+                            .then(|| self.get_doc(&json_engine::routing::index_des_problemes(&self.studio_state.class_id)).unwrap_or_default());
+                        render_studio(&self.classes, cdoc, problemes.as_ref(), &self.studio_state, &self.store, &self.root_prefix, xp.as_ref())
                     }
                     _ => render_admin_dashboard(&self.classes, &class_cache, &self.store, &self.admin_state, self.now_ms),
                 };

@@ -133,6 +133,16 @@ pub fn resolve_cold_start_ancestors(raw: &str, max_depth: usize) -> Vec<String> 
     ancestors
 }
 
+/// Liste des problèmes d'une classe.
+pub fn index_des_problemes(class_id: &str) -> String {
+    format!("data/{class_id}/problemes/index.json")
+}
+
+/// Fichier où un chapitre déclare ses figures : son manifeste, ou la liste des problèmes.
+pub fn figures_du_chapitre(class_id: &str, chapter_id: &str) -> String {
+    if chapter_id == "problemes" { index_des_problemes(class_id) } else { format!("data/{class_id}/{chapter_id}/manifest.json") }
+}
+
 /// Construit le lien exact côté Élève pour un fichier JSON de contenu.
 pub fn build_student_href_for_path(data_path: &str, prefix: &str) -> String {
     let mut clean = data_path.trim_start_matches('/').to_string();

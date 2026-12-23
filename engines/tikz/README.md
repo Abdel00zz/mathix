@@ -68,7 +68,7 @@ Des options, dans l'esprit de Manim, dont la valeur va de 0 (absent) à 1 (en pl
 
 | Option | Effet |
 |---|---|
-| `devient={(0,0) circle (1):\u}` | le tracé devient l'autre tracé ; sur un nœud, `devient={$x^2$:\u}` passe d'une formule à l'autre |
+| `devient={(0,0) circle (1):\u}` | le tracé devient l'autre tracé ; sur un nœud, `devient={$x^2$:\u}` passe d'une formule à l'autre, terme à terme : les termes communs glissent, les autres se fondent (`{{…}}` garde un groupe) |
 | `suit={(0,0) arc (0:180:2):\u}` | l'objet parcourt le chemin |
 | `deforme={\x+\y,\y:\u}` | (x ; y) va en (x + y ; y) : sur un `scope`, tout le plan se déforme |
 | `zoom={(1,1):1+\u}` | agrandit autour d'un point |
@@ -165,6 +165,9 @@ Une erreur de code s'affiche avec sa ligne (`erreur.ligne`) et la dernière figu
 Guide illustré, exemples à copier : [doc/guides/Atelier.md](../../doc/guides/Atelier.md).
 
 Une option inconnue est ignorée et signalée dans `figure.scene.ignores` ; le studio l'affiche.
+
+Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne et se coupe à ses asymptotes et à ses sauts
+(`src/echantillons.js`). `samples` reste la grille de départ ; sous 20 points, la ligne brisée est gardée telle quelle.
 
 ## Limites
 

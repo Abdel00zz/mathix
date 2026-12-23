@@ -44,49 +44,56 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "On garde toujours sa porte. Quelle est la probabilité de gagner ?",
-        {
-         "text": "On change toujours. Quand gagne-t-on ?",
-         "indice": "Que se passe-t-il si le premier choix était bon ? Et s’il était mauvais ?"
-        },
-        {
-         "text": "Vous avez choisi la porte $1$, l’animateur a ouvert la $3$. \\mot{calculer}{Calculer} la probabilité que la voiture soit derrière la $2$.",
-         "indice": "Formule des probabilités totales sur la place de la voiture : $P_{V_1}(O_3)=\\dfrac12$."
-        },
-        "« Il reste deux portes, donc une chance sur deux. » Où est l’erreur ?"
-       ]
-      }
+      "On garde toujours sa porte. Quelle est la probabilité de gagner ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Garder",
        "body": [
         "L’ouverture d’une porte ne change pas le premier choix : $\\blank[a1]{\\dfrac13}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On change toujours. Quand gagne-t-on ?"
+     ],
+     "indice": "Que se passe-t-il si le premier choix était bon ? Et s’il était mauvais ?",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Changer",
        "body": [
         "Premier choix mauvais ($\\frac23$ des cas) : l’autre chèvre est montrée, et changer donne la voiture. On gagne donc avec la probabilité $\\blank[a2]{\\dfrac23}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Vous avez choisi la porte $1$, l’animateur a ouvert la $3$. \\mot{calculer}{Calculer} la probabilité que la voiture soit derrière la $2$."
+     ],
+     "indice": "Formule des probabilités totales sur la place de la voiture : $P_{V_1}(O_3)=\\dfrac12$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Conditionner",
        "body": [
         "$P_{V_1}(O_3)=\\dfrac12$, $P_{V_2}(O_3)=1$ et $P_{V_3}(O_3)=\\blank[a3]{0}$. Donc $P(O_3)=\\dfrac13\\left(\\dfrac12+1+0\\right)=\\dfrac12$, et $P_{O_3}(V_2)=\\dfrac{\\frac13}{\\frac12}=\\blank[a4]{\\dfrac23}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "« Il reste deux portes, donc une chance sur deux. » Où est l’erreur ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Trouver l’erreur",
        "body": [
         "Deux cas possibles ne sont pas toujours \\blank[a5]{équiprobables}. L’animateur n’a pas ouvert au hasard : son geste donne une information."
@@ -103,44 +110,43 @@
    "titleAr": "ماذا لو تغيّرت القاعدة؟",
    "blocks": [
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Il y a $n$ portes et une voiture. L’animateur ouvre $n-2$ portes avec des chèvres. Quelle est la probabilité de gagner en changeant ? Que devient-elle pour $n=100$ ?",
-         "indice": "Refaire le raisonnement : quand le premier choix est-il mauvais ?"
-        },
-        {
-         "text": "Avec $n$ portes, l’animateur n’en ouvre qu’une. On change au hasard parmi celles qui restent. \\mot{montrer}{Montrer que} l’on gagne avec la probabilité $\\dfrac{n-1}{n(n-2)}$. Est-ce mieux que garder ?",
-         "indice": "Il reste $n-2$ autres portes fermées."
-        },
-        {
-         "text": "Avec $3$ portes, l’animateur a oublié où est la voiture. Il ouvre au hasard une des deux autres portes : par chance, une chèvre. Faut-il changer ?",
-         "indice": "Maintenant $P_{V_1}(\\text{chèvre})=1$ et $P_{\\overline{V_1}}(\\text{chèvre})=\\dfrac12$."
-        }
-       ]
-      }
+      "Il y a $n$ portes et une voiture. L’animateur ouvre $n-2$ portes avec des chèvres. Quelle est la probabilité de gagner en changeant ? Que devient-elle pour $n=100$ ?"
      ],
+     "indice": "Refaire le raisonnement : quand le premier choix est-il mauvais ?",
      "etapes": [
       {
-       "q": 1,
        "titre": "Généraliser",
        "body": [
         "On gagne quand le premier choix est mauvais : $\\blank[a6]{\\dfrac{n-1}n}$. Pour $100$ portes, $99\\,\\%$ : le résultat devient évident."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Avec $n$ portes, l’animateur n’en ouvre qu’une. On change au hasard parmi celles qui restent. \\mot{montrer}{Montrer que} l’on gagne avec la probabilité $\\dfrac{n-1}{n(n-2)}$. Est-ce mieux que garder ?"
+     ],
+     "indice": "Il reste $n-2$ autres portes fermées.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Partager entre les portes",
        "body": [
         "$\\dfrac{n-1}n\\times\\dfrac1{n-2}$. C’est plus grand que $\\dfrac1n$, car $\\dfrac{n-1}{n-2}\\blank[a7]{>}1$. Changer est toujours meilleur."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Avec $3$ portes, l’animateur a oublié où est la voiture. Il ouvre au hasard une des deux autres portes : par chance, une chèvre. Faut-il changer ?"
+     ],
+     "indice": "Maintenant $P_{V_1}(\\text{chèvre})=1$ et $P_{\\overline{V_1}}(\\text{chèvre})=\\dfrac12$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Perdre l’information",
        "body": [
         "$P(\\text{chèvre})=\\dfrac13\\times1+\\dfrac23\\times\\dfrac12=\\dfrac23$, donc $P_{\\text{chèvre}}(V_1)=\\dfrac{\\frac13}{\\frac23}=\\blank[a8]{\\dfrac12}$. Changer ne sert plus à rien ! C’est le \\blank[a9]{savoir} de l’animateur qui aide."

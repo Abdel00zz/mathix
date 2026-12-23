@@ -2,6 +2,7 @@ import { PT, ap, lin, comp, inv, tr, mel, dist, angle, bez, f2, arcs, metre } fr
 import { possede, POSITIONS } from './etat.js';
 import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
 import { programme, chemin, options, coupe, nu, coordonnee, liste as decoupeListe } from './lecture.js';
+import { echantillonne } from './echantillons.js';
 import { contourSvg, lindenmayer } from './complements.js';
 
 export class Chemin {
@@ -178,7 +179,9 @@ export class Chemin {
       if (n.en) X = it.deplie(decoupeListe(it.subst(n.en, env)).l, env).map(z => (typeof z === 'number' ? z : compile(z)(env)));
       else { const [a, b] = coupe(n.dom || '-5:5', ':').map(z => compile(nu(z))(env)), N = Math.max(2, Math.min(4000, Math.round(n.ech_ || 25))); X = []; for (let i = 0; i < N; i++) X.push(a + ((b - a) * i) / (N - 1)); }
       it.compte(X.length);
-      for (const x of X) { w.v[v] = Math.abs(x) < 1e-12 ? 0 : x; const p = it.coord(o.c, this.e, w).p; L.push(isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[1]) < 1e5 ? p : null); }
+      const f1 = x => { w.v[v] = Math.abs(x) < 1e-12 ? 0 : x; const p = it.coord(o.c, this.e, w).p; return isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[1]) < 1e5 ? p : null; };
+      L = n.en || n.smooth || n['smooth cycle'] || n['sharp cycle'] || n['only marks'] || n.ycomb || n.ybar || n['const plot'] || (n.marque && n.marque !== 'none') ? X.map(f1) : echantillonne(X, f1, [it.k, it.k]);
+      it.compte(Math.max(0, L.length - X.length));
     }
     this.courbePoints(L, n, o.relie);
     const V = L.filter(Boolean);

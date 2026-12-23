@@ -44,41 +44,42 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Sara envoie $x=8$. Quel nombre $y$ voit-on passer ?",
-        {
-         "text": "Trouver $d$ entre $1$ et $40$. Pourquoi existe-t-il ?",
-         "indice": "Théorème de Bézout avec $3$ et $40$."
-        },
-        {
-         "text": "\\mot{calculer}{Calculer} $17^{27}$ modulo $55$, sans calculatrice.",
-         "indice": "Calculer $17^2$, $17^4$, $17^8$, $17^{16}$, et écrire $27=16+8+2+1$."
-        }
-       ]
-      }
+      "Sara envoie $x=8$. Quel nombre $y$ voit-on passer ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Fermer",
        "body": [
         "$8^3=512=9\\times55+\\blank[a1]{17}$ : on voit passer $17$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Trouver $d$ entre $1$ et $40$. Pourquoi existe-t-il ?"
+     ],
+     "indice": "Théorème de Bézout avec $3$ et $40$.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Résoudre une congruence",
        "body": [
         "$3$ et $40$ sont premiers entre eux, donc $3$ a un inverse modulo $40$. $3\\times27=81=2\\times40+1$ : $d=\\blank[a2]{27}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $17^{27}$ modulo $55$, sans calculatrice."
+     ],
+     "indice": "Calculer $17^2$, $17^4$, $17^8$, $17^{16}$, et écrire $27=16+8+2+1$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Élever au carré plusieurs fois",
        "body": [
         "Modulo $55$ : $17^2\\equiv14$, $17^4\\equiv31$, $17^8\\equiv26$, $17^{16}\\equiv\\blank[a3]{16}$. Donc :",
@@ -132,49 +133,56 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "\\mot{montrer}{Montrer que} $x^{81}\\equiv x\\pmod5$.",
-         "indice": "Petit théorème de Fermat : si $5$ ne divise pas $x$, alors $x^4\\equiv1\\pmod5$."
-        },
-        "Montrer que $x^{81}\\equiv x\\pmod{11}$.",
-        {
-         "text": "En déduire le résultat modulo $55$.",
-         "indice": "$5$ et $11$ sont premiers entre eux et divisent le même nombre."
-        },
-        "Dans le cas général, pourquoi suffit-il que $ed\\equiv1\\pmod{(p-1)(q-1)}$ ?"
-       ]
-      }
+      "\\mot{montrer}{Montrer que} $x^{81}\\equiv x\\pmod5$."
      ],
+     "indice": "Petit théorème de Fermat : si $5$ ne divise pas $x$, alors $x^4\\equiv1\\pmod5$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Utiliser Fermat",
        "body": [
         "Si $5$ ne divise pas $x$ : $x^{81}=x\\times(x^4)^{\\blank[a5]{20}}\\equiv x$. Si $5$ divise $x$, les deux côtés sont nuls modulo $5$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Montrer que $x^{81}\\equiv x\\pmod{11}$."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Recommencer",
        "body": [
         "$x^{81}=x\\times\\left(x^{\\blank[a6]{10}}\\right)^8\\equiv x\\pmod{11}$, et le cas où $11$ divise $x$ est évident."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire le résultat modulo $55$."
+     ],
+     "indice": "$5$ et $11$ sont premiers entre eux et divisent le même nombre.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Réunir avec Gauss",
        "body": [
         "$5$ et $11$ divisent $x^{81}-x$ et sont \\blank[a7]{premiers entre eux} : leur produit $55$ le divise aussi."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Dans le cas général, pourquoi suffit-il que $ed\\equiv1\\pmod{(p-1)(q-1)}$ ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Généraliser",
        "body": [
         "$ed=1+k(p-1)(q-1)$. Donc $x^{ed}=x\\times\\left(x^{p-1}\\right)^{k(q-1)}\\equiv x\\pmod p$, et de même modulo $\\blank[a8]{q}$."
@@ -191,30 +199,27 @@
    "titleAr": "هل يمكن كسر القفل؟",
    "blocks": [
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "On intercepte $19$. La clé publique est $n=33$, $e=3$. Les lettres sont codées par $A=1$, $B=2$, … Retrouver la lettre.",
-         "indice": "Décomposer $33$, trouver $d$, puis calculer $19^d$ modulo $33$."
-        },
-        "Pourquoi cette attaque ne marche-t-elle pas avec les vraies clés, où $n$ a plus de $600$ chiffres ?"
-       ]
-      }
+      "On intercepte $19$. La clé publique est $n=33$, $e=3$. Les lettres sont codées par $A=1$, $B=2$, … Retrouver la lettre."
      ],
+     "indice": "Décomposer $33$, trouver $d$, puis calculer $19^d$ modulo $33$.",
      "etapes": [
       {
-       "q": 1,
        "titre": "Décomposer",
        "body": [
         "$33=3\\times11$, donc $(p-1)(q-1)=\\blank[a9]{20}$ et $3\\times7=21$ : $d=\\blank[a10]{7}$. Modulo $33$ : $19^2\\equiv-2$, $19^4\\equiv4$, donc $19^7\\equiv4\\times(-2)\\times19=-152\\equiv\\blank[a11]{13}$. C’est la lettre $M$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Pourquoi cette attaque ne marche-t-elle pas avec les vraies clés, où $n$ a plus de $600$ chiffres ?"
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Mesurer la difficulté",
        "body": [
         "Multiplier deux grands nombres premiers est très rapide. Retrouver ces deux nombres à partir du \\blank[a12]{produit} est, avec les méthodes connues, beaucoup trop long, même pour les meilleurs ordinateurs actuels."

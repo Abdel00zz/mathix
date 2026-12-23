@@ -44,35 +44,27 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "\\mot{calculer}{Calculer} la probabilité que les $n$ dates soient toutes différentes.",
-         "indice": "La première personne est libre. La deuxième doit éviter un jour, la troisième deux…"
-        },
-        "En déduire $p_n$, puis calculer $p_3$.",
-        "Avec une calculatrice, $p_{22}\\approx0{,}476$ et $p_{23}\\approx0{,}507$. Interpréter.",
-        {
-         "text": "Et la probabilité qu’une des $22$ autres personnes soit née \\textbf{le même jour que moi} ?",
-         "indice": "Ici, on ne compare qu’avec une seule date."
-        }
-       ]
-      }
+      "\\mot{calculer}{Calculer} la probabilité que les $n$ dates soient toutes différentes."
      ],
+     "indice": "La première personne est libre. La deuxième doit éviter un jour, la troisième deux…",
      "etapes": [
       {
-       "q": 1,
        "titre": "Multiplier",
        "body": [
         "$\\dfrac{365}{365}\\times\\dfrac{364}{365}\\times\\dots\\times\\dfrac{365-n+1}{365}=\\dfrac{A_{365}^n}{\\blank[a1]{365^n}}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire $p_n$, puis calculer $p_3$."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Passer au contraire",
        "body": [
         {
@@ -82,16 +74,31 @@
         },
         "$p_3=1-\\dfrac{364\\times363}{365^2}\\approx\\blank[a2]{0{,}008}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Avec une calculatrice, $p_{22}\\approx0{,}476$ et $p_{23}\\approx0{,}507$. Interpréter."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Lire le seuil",
        "body": [
         "Dès $\\blank[a3]{23}$ personnes, on a plus d’une chance sur deux. Avec $30$, on atteint $0{,}71$ ; avec $50$, $0{,}97$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Et la probabilité qu’une des $22$ autres personnes soit née \\textbf{le même jour que moi} ?"
+     ],
+     "indice": "Ici, on ne compare qu’avec une seule date.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Fixer une date",
        "body": [
         "$1-\\left(\\dfrac{364}{365}\\right)^{22}\\approx\\blank[a4]{0{,}06}$. Les deux questions se ressemblent, mais la réponse est huit fois plus petite."
@@ -108,35 +115,27 @@
    "titleAr": "لماذا يكفي 23 شخصاً؟",
    "blocks": [
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Combien de paires peut-on former avec $23$ personnes ?",
-        {
-         "text": "\\mot{montrer}{Montrer que} $\\ln(1-x)\\le-x$ pour $0\\le x<1$. En déduire que $p_n\\ge1-\\mathrm e^{-\\frac{n(n-1)}{730}}$.",
-         "indice": "Prendre le logarithme du produit : il devient une somme."
-        },
-        {
-         "text": "Avec cette formule, retrouver le nombre $23$.",
-         "indice": "Résoudre $n(n-1)\\ge730\\ln2$."
-        },
-        "Un site donne à chaque client un code au hasard parmi un million. À partir de combien de clients risque-t-on, une fois sur deux, d’avoir deux codes égaux ?"
-       ]
-      }
+      "Combien de paires peut-on former avec $23$ personnes ?"
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Choisir deux personnes",
        "body": [
         "$\\dbinom{23}2=\\dfrac{23\\times22}2=\\blank[a5]{253}$. Chaque paire a une chance sur $365$ : on en attend $\\dfrac{253}{365}\\approx0{,}7$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{montrer}{Montrer que} $\\ln(1-x)\\le-x$ pour $0\\le x<1$. En déduire que $p_n\\ge1-\\mathrm e^{-\\frac{n(n-1)}{730}}$."
+     ],
+     "indice": "Prendre le logarithme du produit : il devient une somme.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Transformer le produit",
        "body": [
         "$x\\mapsto\\ln(1-x)+x$ est décroissante et nulle en $0$. Donc :",
@@ -164,16 +163,31 @@
          ]
         }
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Avec cette formule, retrouver le nombre $23$."
+     ],
+     "indice": "Résoudre $n(n-1)\\ge730\\ln2$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Résoudre",
        "body": [
         "$730\\ln2\\approx506=23\\times\\blank[a6]{22}$ : exactement $n=23$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un site donne à chaque client un code au hasard parmi un million. À partir de combien de clients risque-t-on, une fois sur deux, d’avoir deux codes égaux ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Changer l’année",
        "body": [
         "On remplace $365$ par $10^6$ : $n(n-1)\\ge2\\times10^6\\ln2\\approx1{,}39\\times10^6$, donc $n\\approx\\blank[a7]{1178}$ clients. Un million de codes, c’est très peu !"

@@ -16,6 +16,11 @@ function brut(s) {
   for (let i = 0; i < 5; i++) t = t.replace(/\\text(bf|it|rm|sf|tt|sc|up)?\s*\{([^{}]*)\}|\\(emph|underline|mbox)\s*\{([^{}]*)\}/g, (_, a, b, c, d) => (a === 'bf' ? `<b>${b}</b>` : a === 'it' ? `<em>${b}</em>` : c === 'emph' ? `<em>${d}</em>` : c === 'underline' ? `<u>${d}</u>` : b ?? d));
   return t.replace(/\\(?:tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge|bfseries|itshape|centering|strut)\b\s*/g, '').replace(/[{}]/g, '');
 }
+/** Formule dont chaque terme se retrouve par son rang (`data-p`) ; l'espacement de TeX ne change pas. */
+export function htmlTermes(T) {
+  const K = leKatex(), s = T.map((x, i) => x.muet ?? `\\htmlData{p=${i}}{${x.t}}`).join(' ');
+  return K ? K.renderToString(s, { throwOnError: false, strict: 'ignore', trust: c => c.command === '\\htmlData', output: 'html' }) : `<i>${echappe(T.map(x => x.t ?? '').join(''))}</i>`;
+}
 export function html(tx) {
   let h = memo.get(tx);
   if (h !== undefined) return h;

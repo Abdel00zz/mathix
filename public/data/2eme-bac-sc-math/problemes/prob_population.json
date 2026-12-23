@@ -37,42 +37,42 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Écrire $j_{n+1}$ et $a_{n+1}$ en fonction de $j_n$ et $a_n$, puis la matrice $A$ telle que $\\begin{pmatrix}j_{n+1}\\\\a_{n+1}\\end{pmatrix}=A\\begin{pmatrix}j_n\\\\a_n\\end{pmatrix}$.",
-        {
-         "text": "\\mot{verifier}{Vérifier} que $A^2=A+2I$. En déduire que $j_{n+2}=j_{n+1}+2j_n$, et la même relation pour $(a_n)$.",
-         "indice": "Multiplier l’égalité par la colonne $\\begin{pmatrix}j_n\\\\a_n\\end{pmatrix}$."
-        },
-        {
-         "text": "\\mot{determiner}{Déterminer} les suites géométriques qui vérifient $u_{n+2}=u_{n+1}+2u_n$, puis $j_n$ et $a_n$.",
-         "indice": "$q^2=q+2$, puis chercher $\\alpha2^n+\\beta(-1)^n$."
-        },
-        "Combien de lapins après un an ? Vers quoi tend le rapport $\\dfrac{j_n}{a_n}$ ?"
-       ]
-      }
+      "Écrire $j_{n+1}$ et $a_{n+1}$ en fonction de $j_n$ et $a_n$, puis la matrice $A$ telle que $\\begin{pmatrix}j_{n+1}\\\\a_{n+1}\\end{pmatrix}=A\\begin{pmatrix}j_n\\\\a_n\\end{pmatrix}$."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Traduire la règle",
        "body": [
         "$j_{n+1}=4a_n$ et $a_{n+1}=\\dfrac12j_n+a_n$. Donc $A=\\begin{pmatrix}0&\\blank[a1]{4}\\\\\\frac12&1\\end{pmatrix}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{verifier}{Vérifier} que $A^2=A+2I$. En déduire que $j_{n+2}=j_{n+1}+2j_n$, et la même relation pour $(a_n)$."
+     ],
+     "indice": "Multiplier l’égalité par la colonne $\\begin{pmatrix}j_n\\\\a_n\\end{pmatrix}$.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Multiplier",
        "body": [
         "$A^2=\\begin{pmatrix}2&4\\\\\\frac12&3\\end{pmatrix}=A+2I$. On multiplie à droite par la colonne du mois $n$ : le mois $n+2$ est le mois $n+1$ plus $\\blank[a2]{2}$ fois le mois $n$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{determiner}{Déterminer} les suites géométriques qui vérifient $u_{n+2}=u_{n+1}+2u_n$, puis $j_n$ et $a_n$."
+     ],
+     "indice": "$q^2=q+2$, puis chercher $\\alpha2^n+\\beta(-1)^n$.",
+     "etapes": [
       {
-       "q": 3,
        "titre": "Trouver les raisons",
        "body": [
         "$q^2-q-2=(q-2)(q+1)$ : $q=\\blank[a3]{2}$ ou $q=\\blank[a4]{-1}$. Avec $j_0=0$, $j_1=12$, $a_0=3$, $a_1=3$ :",
@@ -81,9 +81,16 @@
          "text": "$j_n=4\\times2^n-4(-1)^n\\qquad a_n=2\\times2^n+(-1)^n$"
         }
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Combien de lapins après un an ? Vers quoi tend le rapport $\\dfrac{j_n}{a_n}$ ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Prévoir",
        "body": [
         "$j_{12}=16\\,380$ et $a_{12}=8193$ : en tout $\\blank[a5]{24\\,573}$ lapins. Quand $n$ grandit, $\\dfrac{j_n}{a_n}$ tend vers $\\blank[a6]{2}$. Une vraie île finit par manquer d’herbe : ce modèle n’est bon qu’au début."
@@ -107,25 +114,12 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Écrire la matrice $B$ telle que $X_{n+1}=BX_n$.",
-        {
-         "text": "\\mot{calculer}{Calculer} $B^2$ et $B^3$.",
-         "indice": "Commencer par suivre un œuf, une chenille et un papillon pendant trois saisons."
-        },
-        "Que peut-on dire de la population ? Au départ, il y a $600$ œufs, $90$ chenilles et $5$ papillons : donner les trois saisons suivantes.",
-        "Un été chaud : un adulte pond $72$ œufs. Que devient la population après $3n$ saisons ?"
-       ]
-      }
+      "Écrire la matrice $B$ telle que $X_{n+1}=BX_n$."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Remplir les colonnes",
        "body": [
         {
@@ -133,23 +127,45 @@
          "text": "$B=\\begin{pmatrix}0&0&60\\\\\\frac1{10}&0&0\\\\0&\\frac16&0\\end{pmatrix}$"
         }
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{calculer}{Calculer} $B^2$ et $B^3$."
+     ],
+     "indice": "Commencer par suivre un œuf, une chenille et un papillon pendant trois saisons.",
+     "etapes": [
       {
-       "q": 2,
        "titre": "Suivre un œuf",
        "body": [
         "Un œuf donne $\\dfrac1{10}$ chenille, puis $\\dfrac1{60}$ papillon, puis $\\dfrac{60}{60}=\\blank[a7]{1}$ œuf. Même chose pour les deux autres : $B^3=\\blank[a8]{I}$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Que peut-on dire de la population ? Au départ, il y a $600$ œufs, $90$ chenilles et $5$ papillons : donner les trois saisons suivantes."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Lire la période",
        "body": [
         "Tout recommence toutes les $\\blank[a9]{3}$ saisons. On obtient $(300\\,;60\\,;15)$, puis $(900\\,;30\\,;10)$, puis de nouveau $(600\\,;90\\,;5)$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Un été chaud : un adulte pond $72$ œufs. Que devient la population après $3n$ saisons ?"
+     ],
+     "etapes": [
       {
-       "q": 4,
        "titre": "Changer un nombre",
        "body": [
         "$\\dfrac{72}{60}=1{,}2$ : $B^3=1{,}2\\,I$. Après $3n$ saisons, tout est multiplié par $\\blank[a10]{1{,}2^n}$ : la population explose, un peu plus à chaque cycle."

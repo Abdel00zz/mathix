@@ -43,46 +43,55 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        "Un partage « $4$ parts et $2$ parts » serait-il juste ? Penser à un arrêt à $1$ contre $0$.",
-        "\\mot{calculer}{Calculer} la probabilité que Badr gagne, puis celle d’Ali.",
-        "En déduire le partage.",
-        {
-         "text": "Refaire le calcul pour un arrêt à $3$ contre $2$.",
-         "indice": "Un seul coup mène à $4$–$2$ ou à $3$–$3$."
-        }
-       ]
-      }
+      "Un partage « $4$ parts et $2$ parts » serait-il juste ? Penser à un arrêt à $1$ contre $0$."
      ],
      "etapes": [
       {
-       "q": 1,
        "titre": "Tester la règle",
        "body": [
         "À $1$ contre $0$, Ali prendrait \\blank[a1]{tout}, alors qu’il est loin d’avoir gagné. Cette règle regarde le passé ; il faut regarder ce qui \\blank[a2]{manque}."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "\\mot{calculer}{Calculer} la probabilité que Badr gagne, puis celle d’Ali."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Suivre l’arbre",
        "body": [
         "Badr doit gagner trois coups de suite : $\\left(\\dfrac12\\right)^3=\\blank[a3]{\\dfrac18}$. Ali a donc $\\dfrac78$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "En déduire le partage."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Partager",
        "body": [
         "Ali reçoit $\\dfrac78\\times128=\\blank[a4]{112}$ dirhams, Badr $16$."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Refaire le calcul pour un arrêt à $3$ contre $2$."
+     ],
+     "indice": "Un seul coup mène à $4$–$2$ ou à $3$–$3$.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Reculer d’un coup",
        "body": [
         "À $4$–$2$, Ali gagne avec la probabilité $\\dfrac78$ ; à $3$–$3$, avec $\\dfrac12$. Donc $\\dfrac12\\times\\dfrac78+\\dfrac12\\times\\dfrac12=\\blank[a5]{\\dfrac{11}{16}}$ : Ali reçoit $\\blank[a6]{88}$ dirhams."
@@ -106,42 +115,41 @@
      ]
     },
     {
-     "type": "application",
-     "title": "Questions",
+     "type": "question",
      "enonce": [
-      {
-       "t": "ol",
-       "items": [
-        {
-         "text": "Montrer qu’après $4$ coups, la partie est forcément finie, avec un seul gagnant.",
-         "indice": "Si Ali a moins de $2$ points de plus, combien Badr en a-t-il ?"
-        },
-        "On note $X$ le nombre de coups gagnés par Ali parmi ces $4$. Retrouver $\\dfrac{11}{16}$.",
-        "Il manque $a$ points à Ali et $b$ à Badr. \\mot{exprimer}{Exprimer} la probabilité qu’Ali gagne.",
-        {
-         "text": "Ali joue mieux : il gagne chaque coup avec la probabilité $0{,}6$. Que devient le partage à $3$ contre $2$ ?",
-         "indice": "$P(X\\ge2)=1-P(X=0)-P(X=1)$."
-        }
-       ]
-      }
+      "Montrer qu’après $4$ coups, la partie est forcément finie, avec un seul gagnant."
      ],
+     "indice": "Si Ali a moins de $2$ points de plus, combien Badr en a-t-il ?",
      "etapes": [
       {
-       "q": 1,
        "titre": "Étudier les deux cas",
        "body": [
         "Si Ali gagne au moins $2$ coups, il atteint $5$. Sinon il en gagne $0$ ou $1$, et Badr en gagne au moins $\\blank[a7]{3}$ : il atteint $5$. Les deux ne peuvent pas arriver en $4$ coups."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "On note $X$ le nombre de coups gagnés par Ali parmi ces $4$. Retrouver $\\dfrac{11}{16}$."
+     ],
+     "etapes": [
       {
-       "q": 2,
        "titre": "Utiliser la loi binomiale",
        "body": [
         "$P(X\\ge2)=\\dfrac{\\binom42+\\binom43+\\binom44}{2^4}=\\dfrac{6+4+1}{16}=\\blank[a8]{\\dfrac{11}{16}}$. Pascal et Fermat sont d’accord."
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Il manque $a$ points à Ali et $b$ à Badr. \\mot{exprimer}{Exprimer} la probabilité qu’Ali gagne."
+     ],
+     "etapes": [
       {
-       "q": 3,
        "titre": "Généraliser",
        "body": [
         "On joue $n=a+b-1$ coups :",
@@ -151,9 +159,17 @@
          "encadre": true
         }
        ]
-      },
+      }
+     ]
+    },
+    {
+     "type": "question",
+     "enonce": [
+      "Ali joue mieux : il gagne chaque coup avec la probabilité $0{,}6$. Que devient le partage à $3$ contre $2$ ?"
+     ],
+     "indice": "$P(X\\ge2)=1-P(X=0)-P(X=1)$.",
+     "etapes": [
       {
-       "q": 4,
        "titre": "Changer la probabilité",
        "body": [
         "$P(X\\ge2)=1-0{,}4^4-4\\times0{,}6\\times0{,}4^3=1-0{,}0256-0{,}1536=\\blank[a9]{0{,}8208}$. Ali reçoit environ $\\blank[a10]{105}$ dirhams."

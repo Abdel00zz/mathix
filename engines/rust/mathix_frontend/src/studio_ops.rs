@@ -11,7 +11,9 @@ use crate::views::studio::{
     revision_ar_coverage, StudioMediaTarget, LATEX_MACROS,
 };
 use crate::views::studio_express::{err_id, lint_html, render_express_preview, XpStudioCtx};
+use crate::views::studio_problemes::{render_new_problem_modal, render_problemes_preview};
 use crate::App;
+use json_engine::routing::{figures_du_chapitre, index_des_problemes};
 
 /// Ancre de synchronisation éditeur ↔ aperçu pour un pointeur de liste express.
 fn xp_sync_key(list_ptr: &str, idx: usize) -> Option<String> {
@@ -55,6 +57,9 @@ impl App {
         if self.studio_state.kind == "express" {
             let path = self.studio_state.current_path.as_deref().unwrap_or("");
             return render_express_preview(doc, path, &self.xp_studio_ctx(), &self.root_prefix);
+        }
+        if self.studio_state.kind == "problemes" {
+            return render_problemes_preview(doc, &self.studio_state.class_id, &self.store);
         }
         render_live_preview_ext(doc, &self.studio_state.kind, &self.studio_state.base_dir(), &self.root_prefix)
     }
@@ -178,6 +183,26 @@ impl App {
         }
     }
 
+    /// Le titre d'un problème ne s'écrit que dans le problème : la liste le reprend à la publication.
+    fn sync_problem_title(&mut self, path: &str, title: &str, effs: &mut Vec<Value>) {
+        let Some((dir, _)) = path.rsplit_once('/').filter(|(d, _)| d.ends_with("/problemes")) else { return };
+        let index = format!("{dir}/index.json");
+        let Some(mut doc) = self.get_doc(&index).filter(|_| index != path) else { return };
+        let Some(p) = doc["problemes"].as_array_mut().and_then(|a| a.iter_mut().find(|p| p["path"].as_str() == Some(path))) else { return };
+        if p["title"].as_str() == Some(title) {
+            return;
+        }
+        p["title"] = json!(title);
+        self.publish_doc(&index, doc, title, effs);
+    }
+
+    /// Publie `doc` et le garde en mémoire : l'écran suivant lit la nouvelle version.
+    fn publish_doc(&mut self, path: &str, doc: Value, title: &str, effs: &mut Vec<Value>) {
+        let raw = serde_json::to_string_pretty(&doc).unwrap_or_default();
+        effs.append(&mut self.store.publish_override(path, &raw, title, self.now_ms));
+        self.data_cache.insert(path.to_string(), doc);
+    }
+
     pub(crate) fn op_media_result(&mut self, req: &Value) -> Value {
         let mut effs = Vec::new();
         self.admin_state.media_loading = false;
@@ -290,7 +315,7 @@ impl App {
                     self.studio_state.open_chapters.remove(&ch);
                 } else {
                     self.studio_state.open_chapters.insert(ch.clone());
-                    let mp = format!("data/{}/{ch}/manifest.json", self.studio_state.class_id);
+                    let mp = figures_du_chapitre(&self.studio_state.class_id, &ch);
                     self.queue_fetch(effs, &mp, true);
                 }
                 self.render_current_route(effs, "none");
@@ -1007,6 +1032,48 @@ impl App {
                 effs.push(json!({ "type": "toast", "message": format!("Chapitre « {title} » créé et publié"), "tone": "ok" }));
                 self.render_current_route(effs, "none");
             }
+            Action::StudioNewProbModal => {
+                let index = index_des_problemes(&self.studio_state.class_id);
+                if self.get_doc(&index).is_none() {
+                    self.queue_fetch(effs, &index, true);
+                }
+                effs.push(json!({
+                    "type": "modal", "open": true, "wide": false, "portfolio": false,
+                    "title": "Nouveau problème", "subtitle": self.studio_state.class_id,
+                    "body": render_new_problem_modal(self.get_doc(&index).as_ref()), "footer": ""
+                }));
+            }
+            Action::StudioProbCreate => {
+                let title = data["title"].as_str().unwrap_or("").trim().to_string();
+                let cid = self.studio_state.class_id.clone();
+                let index = index_des_problemes(&cid);
+                let Some(mut list) = self.get_doc(&index).filter(|_| !title.is_empty()) else {
+                    effs.push(json!({ "type": "toast", "message": "Liste des problèmes non chargée, ou titre vide", "tone": "err" }));
+                    return;
+                };
+                let slug = json_engine::studio::op_studio_slugify(&json!({ "text": title }))["slug"].as_str().unwrap_or("probleme").to_string();
+                let path = format!("data/{cid}/problemes/prob_{}.json", slug.replace('-', "_"));
+                let Some(entries) = list["problemes"].as_array_mut() else { return };
+                if entries.iter().any(|p| p["path"].as_str() == Some(path.as_str())) {
+                    effs.push(json!({ "type": "toast", "message": "Un problème porte déjà ce titre", "tone": "err" }));
+                    return;
+                }
+                entries.push(json!({
+                    "id": format!("prob-{slug}"), "title": title, "subtitle": "",
+                    "theme": data["theme"].as_str().unwrap_or(""), "difficulty": data["difficulty"].as_str().unwrap_or("facile"), "path": path
+                }));
+                let mut doc = json_engine::express_edit::template("probleme", &json!({})).unwrap_or_default();
+                doc["header"]["title"] = json!(title);
+                self.publish_doc(&path, doc.clone(), &title, effs);
+                self.publish_doc(&index, list, &title, effs);
+                self.studio_state.open_chapters.insert("problemes".into());
+                self.studio_state.open_doc(&path, doc);
+                self.studio_xp_prefetch(effs);
+                effs.push(json!({ "type": "cloud-push-now", "reason": "problem-create" }));
+                effs.push(json!({ "type": "modal", "open": false }));
+                effs.push(json!({ "type": "toast", "message": format!("Problème « {title} » créé et publié"), "tone": "ok" }));
+                self.render_current_route(effs, "none");
+            }
             Action::StudioOpenResManager => {
                 let ch_id = data["ch"].as_str().unwrap_or("").to_string();
                 if ch_id.is_empty() { return; }
@@ -1566,6 +1633,7 @@ impl App {
                         let q_len = doc["questions"].as_array().map(|a| a.len()).unwrap_or(0);
                         self.sync_studio_quiz_count_for_path(&canon, q_len, effs);
                     }
+                    self.sync_problem_title(&canon, &title, effs);
                     effs.push(json!({ "type": "cloud-push-now", "reason": "publish" }));
                     self.studio_state.original_doc = Some(doc);
                     self.studio_state.dirty = false;

@@ -12,6 +12,7 @@ use std::fmt::Write;
 
 use json_engine::express::{self, block_texts, scan_blanks, section_letter};
 use json_engine::express_edit::{self, FigureSite};
+use json_engine::express_types::{self, BLOCS};
 use serde_json::Value;
 
 use crate::actions::{data_action, Action};
@@ -20,6 +21,7 @@ use crate::math_html::resolve_media_src;
 use crate::views::express::{render_express_view, ExpressPage, TIKZ_V};
 
 use super::studio::{render_command_bar, StudioState};
+use super::studio_contenu::{champs, choix_des_trous};
 
 /// Ce que l'éditeur sait du chapitre de la fiche ouverte.
 #[derive(Debug, Clone, Default)]
@@ -46,7 +48,7 @@ impl XpStudioCtx {
     }
 
     pub fn manifest_path(&self) -> String {
-        format!("data/{}/{}/manifest.json", self.class_id, self.chapter_id)
+        json_engine::routing::figures_du_chapitre(&self.class_id, &self.chapter_id)
     }
 
     pub fn read_manifest(&mut self, man: Option<&Value>) {
@@ -86,7 +88,7 @@ fn set_attrs(ptr: &str, fmt: &str) -> String {
     format!(r#"{} data-ptr="{}" data-fmt="{fmt}""#, data_action(Action::StudioXpSet), esc_attr(ptr))
 }
 
-fn arr_attrs(ptr: &str, op: &str, idx: usize, tpl: &str) -> String {
+pub(super) fn arr_attrs(ptr: &str, op: &str, idx: usize, tpl: &str) -> String {
     format!(
         r#"{} data-ptr="{}" data-op="{op}" data-idx="{idx}" data-tpl="{tpl}""#,
         data_action(Action::StudioXpArr),
@@ -96,7 +98,7 @@ fn arr_attrs(ptr: &str, op: &str, idx: usize, tpl: &str) -> String {
 
 /// Bouton qui ouvre l'atelier TikZ (`assets/js/express/atelier-tikz.js`) pour ajouter une
 /// figure au pointeur `ptr` ; rien n'est ajouté avant la validation dans la fenêtre.
-fn atelier_attrs(ptr: &str, tpl: &str) -> String {
+pub(super) fn atelier_attrs(ptr: &str, tpl: &str) -> String {
     format!(r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="{}" data-tpl="{tpl}""#, esc_attr(ptr))
 }
 
@@ -128,15 +130,15 @@ pub fn err_id(ptr: &str) -> String {
     s
 }
 
-fn err_slot(ptr: &str) -> String {
+pub(super) fn err_slot(ptr: &str) -> String {
     format!(r#"<small class="st-xp-err" id="{}" role="alert"></small>"#, err_id(ptr))
 }
 
-fn txt<'a>(v: &'a Value, k: &str) -> &'a str {
+pub(super) fn txt<'a>(v: &'a Value, k: &str) -> &'a str {
     v[k].as_str().unwrap_or("")
 }
 
-fn input(label: &str, ptr: &str, val: &str, fmt: &str, ar: bool, ph: &str) -> String {
+pub(super) fn input(label: &str, ptr: &str, val: &str, fmt: &str, ar: bool, ph: &str) -> String {
     let (cls, dir) = if ar { (r#" class="st-inp-ar ar-auto""#, r#" dir="rtl" lang="ar""#) } else { ("", "") };
     format!(
         r#"<label class="fld{}">{}<input type="text"{cls}{dir} {} value="{}" placeholder="{}" /></label>"#,
@@ -148,7 +150,7 @@ fn input(label: &str, ptr: &str, val: &str, fmt: &str, ar: bool, ph: &str) -> St
     )
 }
 
-fn area(label: &str, ptr: &str, val: &str, fmt: &str, rows: usize, ph: &str) -> String {
+pub(super) fn area(label: &str, ptr: &str, val: &str, fmt: &str, rows: usize, ph: &str) -> String {
     format!(
         r#"<label class="fld">{}<textarea class="st-xp-ta" rows="{rows}" {} placeholder="{}" spellcheck="false">{}</textarea></label>"#,
         esc(label),
@@ -158,7 +160,7 @@ fn area(label: &str, ptr: &str, val: &str, fmt: &str, rows: usize, ph: &str) -> 
     )
 }
 
-fn select(label: &str, ptr: &str, cur: &str, fmt: &str, opts: &[(&str, &str)]) -> String {
+pub(super) fn select(label: &str, ptr: &str, cur: &str, fmt: &str, opts: &[(&str, &str)]) -> String {
     let o: String = opts
         .iter()
         .map(|(v, l)| format!(r#"<option value="{}"{}>{}</option>"#, esc_attr(v), if *v == cur { " selected" } else { "" }, esc(l)))
@@ -171,13 +173,13 @@ fn as_lines(v: &Value) -> Option<String> {
     match v {
         Value::Null => Some(String::new()),
         Value::String(s) => Some(s.clone()),
-        Value::Array(a) => a.iter().map(|x| x.as_str().map(str::to_string)).collect::<Option<Vec<_>>>().map(|l| l.join("\n")),
+        Value::Array(a) => a.iter().map(|x| x.as_str().filter(|s| !s.contains('\n')).map(str::to_string)).collect::<Option<Vec<_>>>().map(|l| l.join("\n")),
         _ => None,
     }
 }
 
 /// Champ « une ligne par élément », ou JSON si la liste contient autre chose que du texte.
-fn lines_field(label: &str, ptr: &str, v: &Value, rows: usize, ph: &str) -> String {
+pub(super) fn lines_field(label: &str, ptr: &str, v: &Value, rows: usize, ph: &str) -> String {
     match as_lines(v) {
         Some(s) => area(label, ptr, &s, "lines", rows, ph),
         None => {
@@ -187,7 +189,7 @@ fn lines_field(label: &str, ptr: &str, v: &Value, rows: usize, ph: &str) -> Stri
     }
 }
 
-fn json_field(label: &str, ptr: &str, v: &Value, fmt: &str, max_rows: usize) -> String {
+pub(super) fn json_field(label: &str, ptr: &str, v: &Value, fmt: &str, max_rows: usize) -> String {
     let raw = serde_json::to_string_pretty(v).unwrap_or_default();
     let rows = raw.lines().count().clamp(3, max_rows);
     format!(
@@ -210,7 +212,7 @@ fn ib(attrs: &str, ico: &str, title: &str, disabled: bool, danger: bool) -> Stri
 }
 
 /// Monter / descendre / supprimer un élément de liste.
-fn list_acts(list_ptr: &str, idx: usize, len: usize, what: &str, del_ok: bool) -> String {
+pub(super) fn list_acts(list_ptr: &str, idx: usize, len: usize, what: &str, del_ok: bool) -> String {
     format!(
         r#"<div class="st-row-acts"><div class="st-pos-pill">{}{}</div>{}</div>"#,
         ib(&arr_attrs(list_ptr, "up", idx, ""), "chevron-up", &format!("Monter {what}"), idx == 0, false),
@@ -226,7 +228,7 @@ const FLOAT: &[(&str, &str)] = &[("", "Aucun (bloc seul)"), ("left", "Texte à d
 const TRI: &[(&str, &str)] = &[("", "Par défaut"), ("true", "Oui"), ("false", "Non")];
 const FIT: &[(&str, &str)] = &[("", "Entière (contain)"), ("cover", "Remplir (cover)")];
 
-fn len_str(v: &Value) -> String {
+pub(super) fn len_str(v: &Value) -> String {
     match v {
         Value::Number(n) => n.to_string(),
         Value::String(s) => s.clone(),
@@ -283,7 +285,7 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
             set_attrs(&site.ptr, "del"),
             icon("trash", 13, "")
         )
-    } else if let Some((lp, i)) = parent_idx(&site.ptr) {
+    } else if let Some((lp, i)) = parent_idx(&site.ptr).filter(|_| in_row) {
         ib(&arr_attrs(lp, "del", i, ""), "trash", "Retirer la figure", false, true)
     } else {
         String::new()
@@ -420,7 +422,34 @@ fn figures_of(doc: &Value, at: Option<(usize, usize)>, sites: &[FigureSite], ctx
 
 /* ---------- blocs ---------- */
 
-const BLOCK_TYPES: &[(&str, &str)] = &[("idee", "Idée"), ("cadre", "Cadre (méthode, « cela permet de »)"), ("application", "Application corrigée")];
+/// Ce qui entoure un élément : la fiche, ses figures et le chapitre.
+pub(super) struct Place<'a> {
+    pub doc: &'a Value,
+    pub sites: &'a [FigureSite],
+    pub ctx: &'a XpStudioCtx,
+    pub root_prefix: &'a str,
+}
+
+/// Réglages de la figure (ou de la rangée de figures) écrite au pointeur `ptr`.
+pub(super) fn figure_card(ptr: &str, p: &Place) -> String {
+    let rang = format!("{ptr}/items/");
+    let mut out = if p.doc.pointer(&format!("{ptr}/items")).is_some() { row_card(ptr, p.doc) } else { String::new() };
+    for s in p.sites.iter().filter(|s| s.ptr == ptr || s.ptr.starts_with(&rang)) {
+        out.push_str(&fig_card(s, p.doc, p.ctx, p.root_prefix));
+    }
+    out
+}
+
+/// Rang d'une question dans la fiche : le numéro que lit l'élève.
+fn numero_de_question(doc: &Value, si: usize, bi: usize) -> usize {
+    let secs = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
+    secs.iter()
+        .take(si + 1)
+        .enumerate()
+        .flat_map(|(i, s)| s["blocks"].as_array().into_iter().flatten().take(if i == si { bi + 1 } else { usize::MAX }))
+        .filter(|b| b["type"] == "question")
+        .count()
+}
 
 fn blanks_chips(blk: &Value) -> String {
     let mut chips = String::new();
@@ -444,96 +473,54 @@ fn blanks_chips(blk: &Value) -> String {
     }
 }
 
-/// Formules centrées du bloc : un réglage par formule pour entourer celles à retenir.
-fn formules_encadrees(blk: &Value, ptr: &str, target: &str) -> String {
-    let mut rows = String::new();
-    let mut une = |v: &Value, p: String| {
-        let nom = [txt(v, "label"), txt(v, "text")].into_iter().find(|t| !t.trim().is_empty()).unwrap_or("Formule");
-        let court: String = nom.chars().take(60).collect();
-        let cur = if v["encadre"].as_bool() == Some(true) { "true" } else { "" };
-        rows.push_str(&select(&court, &format!("{p}/encadre"), cur, "tri", &[("", "Sans cadre"), ("true", "Encadrée")]));
-    };
-    for (i, v) in blk[target].as_array().into_iter().flatten().enumerate() {
-        match txt(v, "t") {
-            "eq" => une(v, format!("{ptr}/{target}/{i}")),
-            "lignes" => {
-                for (k, x) in v["items"].as_array().into_iter().flatten().enumerate().filter(|(_, x)| x.is_object()) {
-                    une(x, format!("{ptr}/{target}/{i}/items/{k}"));
-                }
-            }
-            _ => {}
-        }
-    }
-    if rows.is_empty() {
-        return rows;
-    }
-    format!(r#"<details class="st-xp-more"><summary>Formules à encadrer</summary><div class="st-grid2">{rows}</div></details>"#)
-}
-
-#[allow(clippy::too_many_arguments)]
-fn block_card(named: &Value, doc: &Value, si: usize, bi: usize, n: usize, sites: &[FigureSite], ctx: &XpStudioCtx, root_prefix: &str) -> String {
+fn block_card(named: &Value, si: usize, bi: usize, n: usize, p: &Place) -> String {
     let ptr = format!("/sections/{si}/blocks/{bi}");
-    let blk = doc.pointer(&ptr).unwrap_or(&Value::Null);
+    let blk = p.doc.pointer(&ptr).unwrap_or(&Value::Null);
     let ty = txt(blk, "type");
     let list = format!("/sections/{si}/blocks");
-    let target = if ty == "application" { "enonce" } else { "body" };
-    let add_fig = format!(
-        r#"<div class="st-xp-addfig"><button type="button" class="btn sm" {}>{} Figure TikZ</button><button type="button" class="btn sm" {}>{} Image</button></div>"#,
-        atelier_attrs(&format!("{ptr}/{target}"), "figure-tikz"),
-        icon("plus", 13, ""),
-        arr_attrs(&format!("{ptr}/{target}"), "add", 0, "figure-media"),
-        icon("plus", 13, ""),
-    );
     let tpl = if ty.is_empty() { "idee" } else { ty };
     format!(
         r#"<div class="st-blk st-xp-blk" data-sync="b-{si}-{bi}" data-type="{ty_a}">
   <div class="st-blk__hd">
-    <span class="st-blk__group-pill"><select class="st-blk__type" {type_attrs} data-rr="1">{type_opts}</select><span class="st-blk__num">#{num}</span></span>
-    <input class="st-blk__title" type="text" {title_attrs} value="{title}" placeholder="Titre du bloc{opt}…" />
+    <span class="st-blk__group-pill"><select class="st-blk__type" aria-label="Type du bloc" {type_attrs} data-rr="1">{type_opts}</select><span class="st-blk__num">{num}</span></span>
+    <input class="st-blk__title" type="text" aria-label="Titre du bloc" {title_attrs} value="{title}" placeholder="{ph}" />
     {acts}
     {ins}
   </div>
-  <div class="st-grid2">{title_ar}</div>
+  {champs}
   {chips}
-  {figs}
-  {add_fig}
-  {encadre}
-  {body}
+  <details class="st-xp-more"><summary>Titre arabe</summary>{title_ar}</details>
+  {choix}
+  <details class="st-xp-more"><summary>Code JSON du bloc</summary>{body}</details>
 </div>"#,
         ty_a = esc_attr(ty),
-        type_attrs = set_attrs(&format!("{ptr}/type"), "str"),
-        type_opts = BLOCK_TYPES
+        type_attrs = set_attrs(&format!("{ptr}/type"), "type"),
+        type_opts = BLOCS
             .iter()
-            .map(|(v, l)| format!(r#"<option value="{v}"{}>{l}</option>"#, if *v == ty { " selected" } else { "" }))
+            .map(|s| format!(r#"<option value="{}"{}>{}</option>"#, s.id, if s.id == ty { " selected" } else { "" }, s.nom))
             .collect::<String>(),
-        num = bi + 1,
+        num = if ty == "question" { format!("Question {}", numero_de_question(p.doc, si, bi)) } else { format!("#{}", bi + 1) },
         title_attrs = set_attrs(&format!("{ptr}/title"), "opt"),
         title = esc_attr(txt(blk, "title")),
-        opt = if ty == "application" { " (facultatif)" } else { "" },
+        ph = if ty == "question" { "Titre à la place de « Question n »…" } else if ty == "application" { "Titre du bloc (facultatif)…" } else { "Titre du bloc…" },
         acts = list_acts(&list, bi, n, "le bloc", true),
         ins = ib(&arr_attrs(&list, "ins", bi, tpl), "plus", "Insérer un bloc du même type juste après", false, false),
+        champs = express_types::bloc(ty).map(|s| champs(s, blk, &ptr, p)).unwrap_or_default(),
         title_ar = input("Titre arabe", &format!("{ptr}/titleAr"), txt(blk, "titleAr"), "opt", true, "العنوان بالعربية"),
         chips = blanks_chips(named.pointer(&ptr).unwrap_or(blk)),
-        figs = figures_of(doc, Some((si, bi)), sites, ctx, root_prefix),
-        encadre = formules_encadrees(blk, &ptr, target),
-        body = json_field(
-            if ty == "application" { "Contenu : énoncé, but, préliminaire, étapes, réglages des trous" } else { "Contenu : éléments et réglages des trous" },
-            &ptr,
-            &express_edit::block_body(blk),
-            "body",
-            26
-        ),
+        choix = choix_des_trous(blk, &ptr),
+        body = json_field("Tout le bloc, réglages des trous compris", &ptr, &express_edit::block_body(blk), "body", 26),
     )
 }
 
 /* ---------- sections ---------- */
 
-fn section_card(named: &Value, doc: &Value, si: usize, n: usize, sites: &[FigureSite], ctx: &XpStudioCtx, root_prefix: &str) -> String {
+fn section_card(named: &Value, si: usize, n: usize, place: &Place) -> String {
     let ptr = format!("/sections/{si}");
-    let s = doc.pointer(&ptr).unwrap_or(&Value::Null);
+    let s = place.doc.pointer(&ptr).unwrap_or(&Value::Null);
     let p = |k: &str| format!("{ptr}/{k}");
     let blocks = s["blocks"].as_array().map(Vec::as_slice).unwrap_or_default();
-    let b_html: String = (0..blocks.len()).map(|bi| block_card(named, doc, si, bi, blocks.len(), sites, ctx, root_prefix)).collect();
+    let b_html: String = (0..blocks.len()).map(|bi| block_card(named, si, bi, blocks.len(), place)).collect();
     let add = |tpl: &str, label: &str| format!(r#"<button type="button" class="btn sm" {}>{} {label}</button>"#, arr_attrs(&p("blocks"), "add", 0, tpl), icon("plus", 13, ""));
     format!(
         r#"<div class="st-sec st-xp-sec" id="st-sec-{si}" data-sync="s-{si}">
@@ -549,7 +536,7 @@ fn section_card(named: &Value, doc: &Value, si: usize, n: usize, sites: &[Figure
     <details class="st-xp-more"><summary>Identifiant de section</summary>{id}</details>
   </div>
   <div class="st-blocks">{b_html}</div>
-  <div class="st-add-bar">{a1}{a2}{a3}</div>
+  <div class="st-add-bar">{ajouts}</div>
 </div>"#,
         letter = section_letter(si),
         court_attrs = set_attrs(&p("court"), "opt"),
@@ -560,9 +547,7 @@ fn section_card(named: &Value, doc: &Value, si: usize, n: usize, sites: &[Figure
         title_ar = input("Question en arabe", &p("titleAr"), txt(s, "titleAr"), "opt", true, "كيف … ؟"),
         bilan = lines_field("Auto-évaluation (une phrase « Je sais … » par ligne)", &p("bilan"), &s["bilan"], 3, "Je sais …"),
         id = input("Identifiant (lettre, unique)", &p("id"), txt(s, "id"), "str", false, "a"),
-        a1 = add("idee", "Idée"),
-        a2 = add("cadre", "Cadre"),
-        a3 = add("application", "Application"),
+        ajouts = BLOCS.iter().map(|b| add(b.id, b.nom)).collect::<String>(),
     )
 }
 
@@ -652,7 +637,8 @@ pub fn render_express_fields(doc: &Value, st: &StudioState, ctx: &XpStudioCtx, r
             icon("plus", 13, "")
         )
     };
-    let secs: String = (0..sections.len()).map(|si| section_card(named, doc, si, sections.len(), &sites, ctx, root_prefix)).collect();
+    let place = Place { doc, sites: &sites, ctx, root_prefix };
+    let secs: String = (0..sections.len()).map(|si| section_card(named, si, sections.len(), &place)).collect();
     let n_lex = doc["lexique"].as_array().map(Vec::len).unwrap_or(0);
     let n_mots = doc["consignes"].as_object().map(|o| o.len()).unwrap_or(0);
 
@@ -772,6 +758,22 @@ mod tests {
         let html = render_express_fields(&d, &st, &ctx(), "");
         assert!(html.contains(r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="/accueil/figure""#));
         assert!(html.contains("&#10;\\draw (0,0);"), "les retours à la ligne du code restent dans l'attribut");
+    }
+
+    /// Une question se remplit champ par champ : énoncé, indice, étapes ; son numéro se calcule.
+    #[test]
+    fn une_question_a_ses_champs_et_son_numero() {
+        let mut d = doc();
+        d["sections"][0]["blocks"] = json!([
+            { "type": "question", "enonce": ["Calculer $f_1$."], "indice": "Remplacer $n$.", "etapes": [{ "titre": "Remplacer", "body": ["$f_1=4$"] }] },
+            { "type": "question", "enonce": ["Conclure."], "etapes": [] }
+        ]);
+        let html = render_express_fields(&d, &StudioState::default(), &ctx(), "");
+        for ptr in ["enonce/0", "indice", "etapes/0/titre", "etapes/0/body/0"] {
+            assert!(html.contains(&format!(r#"data-ptr="/sections/0/blocks/0/{ptr}""#)), "absent : {ptr}");
+        }
+        assert!(html.contains("Question 1") && html.contains("Question 2"));
+        assert!(html.contains(r#"data-tpl="etape-question""#) && html.contains(r#"data-tpl="question""#));
     }
 
     #[test]
