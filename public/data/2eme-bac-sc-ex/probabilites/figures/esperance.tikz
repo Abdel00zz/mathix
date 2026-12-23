@@ -1,20 +1,12 @@
-% X vaut 0 (0,5), 1 (0,5 − t) ou 5 (t) : E(X) = 0,5 + 4t
-%! vue 0:10 0:10
-
-%! curseur s = 0.1 [0:0.5:0.1] {$P(X=5)$}
-%! calcule q = 0.5-\s
-%! calcule e = 0.5+4*\s
-%! affiche {$E(X)=0\times0{,}5+1\times\q+5\times\s=\e$}
-\foreach \k/\w in {0/.5,1/\q,5/\s} {
-  \ifdim\w pt>0.01pt
-    \filldraw[fill=blue!30,draw=blue,thick] ({1.6+1.35*\k-.34},2.6) rectangle ({1.6+1.35*\k+.34},{2.6+11*\w});
-  \fi
-  \node[blue,above] at ({1.6+1.35*\k},{2.6+11*\w}) {$\num{\w}$};
-}
-\draw[very thick] (.6,2.6) -- (9.4,2.6);
-\foreach \k in {0,...,5} \draw ({1.6+1.35*\k},2.6) -- ({1.6+1.35*\k},2.46);
-\foreach \k in {0,1,5} \node at ({1.6+1.35*\k},1.3) {$\k$};
-\foreach \k in {2,3,4} \node[gray!60] at ({1.6+1.35*\k},1.3) {$\k$};
-\coordinate (E) at ({1.6+1.35*\e},2.57);
-\fill[red] (E) -- ($(E)+(-.42,-.77)$) -- ($(E)+(.42,-.77)$) -- cycle;
-\node[red,right] at ($(E)+(.4,-.42)$) {$E(X)$};
+% p(-2)=0,75-q, p(0)=0,25, p(4)=q, donc E(X)=6q-1,5
+%! vue -3.3:5.3 -1.7:3.7
+% etape {Un jeu : on perd $2$ DH, on gagne $0$ ou $4$ DH.} : q=0.25 | g=1 1.3s
+% etape {Le point d’équilibre est ici : c’est l’espérance $E(X){.}$} : e=1 0.8s
+% etape {Le gain $4$ devient rare : l’équilibre va vers les \bleu{pertes}.} : q=0.1 2.4s
+% etape {Il devient fréquent : l’équilibre va vers les \bleu{gains}.} : q=0.5 3s
+% bilan {En $0$, le jeu est \bleu{équitable}.} : q=0.25 2.4s | p=1 0.8s
+\foreach \x/\u in {-2/{.75-\q},0/.25,4/\q} \fill[gray!45,opacity=\g] ({\x-.3},0) rectangle ({\x+.3},{4.4*(\u)});
+\draw[thick,opacity=\g] (-2.9,0) -- (4.9,0);
+\node[above=3pt,opacity=\g] at (-2,{4.4*(.75-\q)}) {$-2$}; \node[above=3pt,opacity=\g] at (0,1.1) {$0$}; \node[above=3pt,opacity=\g] at (4,{4.4*\q}) {$4$};
+\fill[blue,opacity=\e] ({6*\q-1.5},0) -- ({6*\q-1.82},-.55) -- ({6*\q-1.18},-.55) -- cycle;
+\node[below=3pt,blue,opacity=\e,pulse=\p] at ({6*\q-1.5},-.55) {$E(X)$};

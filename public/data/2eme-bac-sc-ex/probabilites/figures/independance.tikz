@@ -1,22 +1,15 @@
-% carré unité : P(A) = 0,4 ; P_A(B) = 0,6 ; q = P_Ā(B)
-%! vue 0:10 0:10
-
-%! curseur q = 0.2 [0.1:1:0.1] {$P_{\overline A}(B)$}
-%! calcule b = 0.24+0.6*\q
-%! calcule o = abs(\q-0.6)<1e-6
-%! affiche {$P_A(B)=P(B)=0{,}6$ \\ $A$ et $B$ sont indépendants} si \o
-%! affiche {$P_A(B)=0{,}6\neq P(B)=\b$ \\ $A$ et $B$ ne sont pas indépendants} si not(\o)
-\begin{scope}[shift={(1.55,1.35)},x=7.6cm,y=7.6cm]
-  \fill[blue!42] (0,0) rectangle (.4,.6);
-  \fill[blue!20] (.4,0) rectangle (1,\q);
-  \draw[thick] (0,0) rectangle (1,1) (.4,0) -- (.4,1);
-  \draw[blue,very thick] (0,.6) -- (.4,.6) (.4,\q) -- (1,\q);
-  \ifnum\o=0 \draw[gray,dashed] (.4,.6) -- (1,.6);\fi
-  \node[above] at (.2,1) {$A$};
-  \node[above] at (.7,1) {$\overline A$};
-  \node[gray,below] at (.2,0) {$P(A)=0{,}4$};
-  \node[gray,below] at (.72,0) {$P(\overline A)=0{,}6$};
-  \node[blue,left] at (0,.6) {$0{,}6$};
-  \node at (.2,.3) {$A\cap B$};
-  \ifdim\q pt>0.15pt \node at (.7,{\q/2}) {$\overline A\cap B$};\fi
-\end{scope}
+% largeur : P(A). hauteurs bleues : probabilité de B avec A, puis sans A
+%! vue -1.8:6 -0.9:4.4
+% etape {Largeur : la probabilité de $A{.}$ Hauteur bleue : celle de $B{.}$} : h=3.4, k=1.2 | g=1 1.3s
+% etape {Avec $A$, la hauteur est grande. Sans $A$, elle est petite.} : a=1 0.8s
+% etape {Les deux hauteurs se rejoignent…} : h=2, k=2 2.6s
+% etape {$A$ ne change \bleu{plus rien} : $A$ et $B$ sont indépendants.} : b=1 0.8s
+% bilan {Rectangle foncé : largeur $\times$ hauteur, donc $P(A)\times P(B){.}$} : p=1 1s
+\fill[blue!45,opacity=\g] (0,0) rectangle (1.6,\h);
+\fill[blue!16,opacity=\g] (1.6,0) rectangle (4,\k);
+\draw[thick,opacity=\g] (0,0) rectangle (4,4);
+\draw[thick,opacity=\g] (1.6,0) -- (1.6,4);
+\draw[blue,line width=1.8pt,dashed,opacity=\b] (0,2) -- (4,2);
+\draw[blue,line width=2pt,opacity=\p] (0,0) rectangle (1.6,\h);
+\node[below=4pt,opacity=\g] at (.8,0) {$A$}; \node[below=4pt,opacity=\g] at (2.8,0) {$\overline A$};
+\node[left=4pt,opacity=\a] at (0,{\h/2}) {$P_A(B)$}; \node[right=4pt,opacity=\a] at (4,{\k/2}) {$P_{\overline A}(B)$};

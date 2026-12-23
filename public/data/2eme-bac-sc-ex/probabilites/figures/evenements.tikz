@@ -1,33 +1,14 @@
-% douze issues, deux événements A et B
-%! vue 0:10 0:10
-
-%! choix k = 4 {$A$, $B$, $A\cap B$, $A\cup B$, $\overline A$, $\overline{A\cup B}$}
-%! affiche {$5$ issues sur $12$ \\ $A$ est réalisé} si \k==1
-%! affiche {$4$ issues sur $12$ \\ $B$ est réalisé} si \k==2
-%! affiche {$2$ issues sur $12$ \\ $A$ et $B$} si \k==3
-%! affiche {$7$ issues sur $12$ \\ $A$ ou $B$, ou les deux} si \k==4
-%! affiche {$7$ issues sur $12$ \\ $A$ n’est pas réalisé} si \k==5
-%! affiche {$5$ issues sur $12$ \\ ni $A$, ni $B$} si \k==6
-\coordinate (A) at (3.9,4.75);
-\coordinate (B) at (6.1,4.75);
-\ifnum\k=1 \fill[blue!17] (A) circle (2.45);\fi
-\ifnum\k=2 \fill[blue!17] (B) circle (2.45);\fi
-\ifnum\k=3
-  \begin{scope} \clip (A) circle (2.45); \fill[blue!17] (B) circle (2.45); \end{scope}
-\fi
-\ifnum\k=4 \fill[blue!17] (A) circle (2.45);\fill[blue!17] (B) circle (2.45);\fi
-\ifnum\k>4
-  \fill[blue!17] (.45,.75) rectangle (9.55,9.25);
-  \fill[white] (A) circle (2.45);
-  \ifnum\k=6 \fill[white] (B) circle (2.45);\fi
-\fi
-\draw[thick] (.45,.75) rectangle (9.55,9.25);
-\draw[thick] (A) circle (2.45) (B) circle (2.45);
-% chaque issue : position, puis 1 si elle est dans A, 1 si elle est dans B
-\foreach \u/\v/\a/\b in {2.35/5.6/1/0,2.4/3.8/1/0,3.05/4.7/1/0,5/5.5/1/1,5/4/1/1,7.4/5.5/0/1,7.3/3.9/0/1,1.2/8/0/0,8.6/8.1/0/0,1.15/1.6/0/0,8.9/1.7/0/0,5/1.5/0/0} {
-  \pgfmathsetmacro{\o}{\k==1 ? \a : (\k==2 ? \b : (\k==3 ? \a*\b : (\k==4 ? max(\a,\b) : (\k==5 ? 1-\a : 1-max(\a,\b)))))}
-  \ifnum\o=1 \fill[blue] (\u,\v) circle (3.2pt);\else \fill[gray!70] (\u,\v) circle (3.2pt);\fi
-}
-\node at (2.35,7.35) {$A$};
-\node at (7.65,7.35) {$B$};
-\node at (9.1,8.75) {$\Omega$};
+% les boules communes sont comptées deux fois
+%! vue -4.6:4.6 -2.7:2.7
+% etape {Douze boules numérotées.} : | g=1 1.2s
+% etape {$A$ : multiples de $2{.}$ Il y en a $6{.}$} : a=1 1.2s
+% etape {$B$ : multiples de $3{.}$ Il y en a $4{.}$} : b=1 1.2s
+% etape {$6$ et $12$ sont comptées \bleu{deux fois}.} : c=1 1s
+% bilan {$A\cup B$ : $6+4-2=\bleu{8}$ boules.} : p=1 1s
+\draw[gray,rounded corners=6pt,opacity=\g] (-4.4,-2.5) rectangle (4.4,2.5);
+\draw[thick,fill=gray!12,fill opacity={.6*\a},opacity=\a] (-1.05,0) ellipse (2.25 and 1.65);
+\draw[blue,thick,fill=blue!14,fill opacity={.5*\b},opacity=\b] (1.25,0) ellipse (2 and 1.65);
+\foreach \n/\x/\y in {2/-2.6/.35,4/-1.5/.95,8/-2.3/-.6,10/-1.3/-1,3/2.2/.6,9/2.2/-.6,1/-3.8/1.9,5/3.7/1.9,7/-3.8/-1.9,11/3.7/-1.9} \node[opacity=\g] at (\x,\y) {$\n$};
+\node[opacity={\g*(1-\c)}] at (.2,.5) {$6$}; \node[opacity={\g*(1-\c)}] at (.2,-.5) {$12$};
+\node[blue,scale=1.3,opacity=\c,pulse=\p] at (.2,.5) {$6$}; \node[blue,scale=1.3,opacity=\c,pulse=\p] at (.2,-.5) {$12$};
+\node[opacity=\a] at (-1.9,2.05) {$A$}; \node[blue,opacity=\b] at (2.1,2.05) {$B$};

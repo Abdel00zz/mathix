@@ -1,0 +1,15 @@
+% E = 0 pour les deux ; écarts-types 1 et 4
+%! vue -5.2:5.2 -1.1:3.7
+% etape {Jeu $1$ : on gagne $1$ DH ou on perd $1$ DH.} : | g=1 0.8s | a=1 0.9s
+% etape {Jeu $2$ : on gagne $4$ DH ou on perd $4$ DH.} : b=1 0.9s
+% etape {La moyenne est la \bleu{même} : $0{.}$} : c=1 0.9s
+% etape {Mais le jeu $2$ s’en éloigne beaucoup plus.} : d=1 1.2s
+% bilan {L’\bleu{écart-type} $\sigma$ mesure cet éloignement.} : p=1 0.8s
+\draw[gray,opacity=\g] (-4.8,2) -- (4.8,2); \draw[gray,opacity=\g] (-4.8,0) -- (4.8,0);
+\draw[dashed,opacity=\c] (0,-.6) -- (0,2.9); \node[above=1pt,opacity=\c] at (0,2.8) {$0$};
+\draw[blue,line width=2.4pt,opacity=\d] (0,2) -- (1,2); \draw[blue,line width=2.4pt,opacity=\d] (0,0) -- (4,0);
+\fill[opacity=\a] (-1,2) circle (4pt); \fill[opacity=\a] (1,2) circle (4pt);
+\fill[opacity=\b] (-4,0) circle (4pt); \fill[opacity=\b] (4,0) circle (4pt);
+\node[below=5pt,opacity=\a] at (-1,2) {$-1$}; \node[below=5pt,opacity=\a] at (1,2) {$1$};
+\node[below=5pt,opacity=\b] at (-4,0) {$-4$}; \node[below=5pt,opacity=\b] at (4,0) {$4$};
+\node[blue,above=4pt,opacity=\d,pulse=\p] at (1.9,2) {$\sigma=1$}; \node[blue,above=4pt,opacity=\d,pulse=\p] at (2,0) {$\sigma=4$};

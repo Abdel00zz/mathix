@@ -1,0 +1,24 @@
+% les trois chemins ont la même probabilité
+%! vue -0.2:8.6 -2.9:2.9
+% etape {Trois essais. $S$ : succès, $E$ : échec.} : | g=1 1.8s
+% etape {Un premier chemin avec deux succès.} : a=1 1.4s
+% etape {Il y en a deux autres.} : b=1 1.4s | c=1 1.4s
+% etape {Les trois ont la \bleu{même} probabilité : $p^2(1-p){.}$} : p=1 0.9s
+% bilan {$3$ chemins, donc $\bleu{3}\,p^2(1-p){.}$} : p=0 0.4s | p=1 0.8s
+\draw[gray,thick,trace=\g] (0.00,0.00) -- (1.68,1.50); \node[opacity=\g] at (1.90,1.50) {$S$};
+\draw[gray,thick,trace=\g] (0.00,0.00) -- (1.68,-1.50); \node[opacity=\g] at (1.90,-1.50) {$E$};
+\draw[gray,thick,trace=\g] (2.12,1.50) -- (3.58,2.26); \node[opacity=\g] at (3.80,2.26) {$S$};
+\draw[gray,thick,trace=\g] (2.12,1.50) -- (3.58,0.74); \node[opacity=\g] at (3.80,0.74) {$E$};
+\draw[gray,thick,trace=\g] (2.12,-1.50) -- (3.58,-0.74); \node[opacity=\g] at (3.80,-0.74) {$S$};
+\draw[gray,thick,trace=\g] (2.12,-1.50) -- (3.58,-2.26); \node[opacity=\g] at (3.80,-2.26) {$E$};
+\draw[gray,thick,trace=\g] (4.02,2.26) -- (5.48,2.64); \node[opacity=\g] at (5.70,2.64) {$S$};
+\draw[gray,thick,trace=\g] (4.02,2.26) -- (5.48,1.88); \node[opacity=\g] at (5.70,1.88) {$E$};
+\draw[gray,thick,trace=\g] (4.02,0.74) -- (5.48,1.12); \node[opacity=\g] at (5.70,1.12) {$S$};
+\draw[gray,thick,trace=\g] (4.02,0.74) -- (5.48,0.36); \node[opacity=\g] at (5.70,0.36) {$E$};
+\draw[gray,thick,trace=\g] (4.02,-0.74) -- (5.48,-0.36); \node[opacity=\g] at (5.70,-0.36) {$S$};
+\draw[gray,thick,trace=\g] (4.02,-0.74) -- (5.48,-1.12); \node[opacity=\g] at (5.70,-1.12) {$E$};
+\draw[gray,thick,trace=\g] (4.02,-2.26) -- (5.48,-1.88); \node[opacity=\g] at (5.70,-1.88) {$S$};
+\draw[gray,thick,trace=\g] (4.02,-2.26) -- (5.48,-2.64); \node[opacity=\g] at (5.70,-2.64) {$E$};
+\draw[blue,line width=2pt,trace=\a] (0.00,0.00) -- (1.68,1.50);\draw[blue,line width=2pt,trace=\a] (2.12,1.50) -- (3.58,2.26);\draw[blue,line width=2pt,trace=\a] (4.02,2.26) -- (5.48,1.88);\node[right=4pt,blue,opacity=\a,pulse=\p] at (5.85,1.88) {$p\,p\,(1-p)$};
+\draw[blue,line width=2pt,trace=\b] (0.00,0.00) -- (1.68,1.50);\draw[blue,line width=2pt,trace=\b] (2.12,1.50) -- (3.58,0.74);\draw[blue,line width=2pt,trace=\b] (4.02,0.74) -- (5.48,1.12);\node[right=4pt,blue,opacity=\b,pulse=\p] at (5.85,1.12) {$p\,(1-p)\,p$};
+\draw[blue,line width=2pt,trace=\c] (0.00,0.00) -- (1.68,-1.50);\draw[blue,line width=2pt,trace=\c] (2.12,-1.50) -- (3.58,-0.74);\draw[blue,line width=2pt,trace=\c] (4.02,-0.74) -- (5.48,-0.36);\node[right=4pt,blue,opacity=\c,pulse=\p] at (5.85,-0.36) {$(1-p)\,p\,p$};
