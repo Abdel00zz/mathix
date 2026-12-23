@@ -679,7 +679,7 @@ export class Interprete {
     let op = 1, z = 1, x = 0, y = 0;
     if (an.pousse !== undefined) { const u = Math.max(0, an.pousse); z *= u; op *= borne01(4 * u); }
     if (an.monte !== undefined) { const u = borne01(an.monte); y += (1 - u) * this.police * 0.7; op *= u; }
-    if (an.pulse !== undefined) z *= 1 + 0.22 * allerRetour(an.pulse);
+    if (an.pulse !== undefined) z *= 1 + 0.12 * allerRetour(an.pulse);
     if (an.vient) { const u = an.vient.u, A = this.P(an.vient.p), B = this.P(de); x += (A[0] - B[0]) * (1 - u); y += (A[1] - B[1]) * (1 - u); op *= borne01(5 * u); }
     return { op, z, x, y };
   }

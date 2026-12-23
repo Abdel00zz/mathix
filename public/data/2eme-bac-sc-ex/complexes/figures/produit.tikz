@@ -1,18 +1,18 @@
 % multiplier : les arguments s'ajoutent (on tourne), les modules se multiplient (on agrandit)
-%! vue -1.4:2.7 -0.5:3.5
-% etape {$\bleu{z=[\,2\,;\frac\pi6\,]}$ est la flèche de longueur $2{.}$ Celle de $z'=[\,1{,}5\,;\frac\pi3\,]$ mesure $1{,}5{.}$} : | e=1 | f=1
-% etape {Les arguments s’ajoutent. On part de $z$ et on tourne de $\viol{\frac\pi3}$ : on arrive à $\frac\pi6+\frac\pi3=\frac\pi2{.}$} : s=60 1.8s | b=1 0.6s
-% etape {Les modules se multiplient. La longueur devient $2\times1{,}5=\vrai{3}{.}$} : k=1 1.4s | c=1 0.6s
-% bilan {$zz'=[\,3\,;\frac\pi2\,]{.}$ Multiplier, c’est tourner, puis agrandir.} : p=1 1.6s
-%! calcule a = 30+\s
+%! vue -1.6:2.7 -0.45:3.45
+% etape {Voici $z$ et $z'{.}$} : | e=1 | f=1
+% etape {On fait tourner $z$ de l’angle de $z'{.}$} : s=50 1.8s | b=1 0.6s
+% etape {On multiplie sa longueur par celle de $z'{.}$} : k=1 1.4s | c=1 0.6s
+% bilan {Les angles s’ajoutent, les longueurs se multiplient.} : p=1 1.6s
+%! calcule a = 25+\s
 %! calcule l = 2+\k
-\draw[->,gray] (-1.4,0) -- (2.6,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
-\draw[->,gray] (0,-0.5) -- (0,3.4) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
-\draw[->,blue,very thick,trace=\e] (0,0) -- (30:2);
-\node[blue,right=3pt,opacity={\e*\e*\e}] at (30:2) {$z$};
-\draw[->,thick,trace=\f] (0,0) -- (60:1.5);
-\node[right=3pt,opacity={\f*\f*\f}] at (60:1.5) {$z'$};
-\ifdim\s pt>2pt \draw[->,violet,thick] (30:.8) arc (30:\a:.8);\fi
-\node[violet,font=\small,ecris=\b] at (75:1.18) {$\dfrac{\pi}{3}$};
-\draw[->,green,very thick,opacity={min(1,\s/8)}] (0,0) -- (\a:\l);
-\node[green,left=3pt,ecris=\c,pulse=\p] at (0,2.85) {$zz'$};
+\draw[->,gray] (-1.5,0) -- (2.6,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-0.45) -- (0,3.4) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
+\fill[gray,opacity={.16*\f}] (0,0) -- (0:.5) arc (0:50:.5) -- cycle;
+\ifdim\s pt>1pt \fill[blue,opacity=.13] (0,0) -- (25:1) arc (25:\a:1) -- cycle;\fi
+\draw[->,very thick,trace=\e] (0,0) -- (25:2);
+\node[right=4pt,opacity={\e*\e*\e}] at (25:2) {$z$};
+\draw[->,thick,trace=\f] (0,0) -- (50:1.5);
+\node[above right=1pt,opacity={\f*\f*\f}] at (50:1.5) {$z'$};
+\draw[->,blue,very thick,opacity={min(1,\s/8)}] (0,0) -- (\a:\l);
+\node[blue,left=5pt,ecris=\c,pulse=\p] at (75:2.8) {$zz'$};

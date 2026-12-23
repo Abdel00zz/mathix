@@ -1,26 +1,26 @@
-% équation z² − 4z + c = 0 : les solutions selon le signe de Δ
-%! vue -0.7:4.9 -2.3:2.5
-% etape {\bleu{$\Delta>0$} : deux solutions réelles. Elles sont sur l’axe, à égale distance de $2{.}$} : d=5 | e=1, f=1 ~cascade ~rebond 0.7s
-% etape {\bleu{$\Delta=0$} : elles se sont rejointes. Il reste une seule solution, $2{.}$} : d=0 1.6s
-% etape {\bleu{$\Delta\lt0$} : elles quittent l’axe des réels, l’une vers le haut, l’autre vers le bas.} : d=-9 1.8s
-% bilan {Dans $\mathbb{C}$, il y a toujours des solutions. Quand $\Delta\lt0$, elles sont conjuguées.} : p=1 1.2s
+% équation z² − 4z + c = 0 : en haut la parabole, dessous les solutions dans le plan
+%! vue -0.75:4.85 -1.6:4.75
+% etape {$\Delta>0$ : la courbe coupe l’axe deux fois. Il y a deux solutions réelles.} : d=5 | z=1 1.4s | e=1
+% etape {$\Delta=0$ : la courbe touche l’axe. Il reste une solution.} : d=0 1.8s
+% etape {$\Delta\lt0$ : la courbe quitte l’axe, les solutions aussi.} : d=-5 2s
+% bilan {Elles deviennent conjuguées : $z_2=\overline{z_1}$} : p=1 1.2s
 %! calcule h = sqrt(abs(\d))/2
-\draw[->,gray] (-0.7,0) -- (4.8,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
-\draw[->,gray] (0,-2.3) -- (0,2.4) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
-\node[below left,font=\small,darkgray] at (0,0) {$O$};
+%! calcule w = sqrt(2+\d/4)
 \pgfmathsetmacro{\g}{\d<0 ? 0 : \h}
 \pgfmathsetmacro{\v}{\d<0 ? \h : 0}
 \pgfmathsetmacro{\k}{min(1,max(0,(\h-.25)*4))}
-\draw[gray!70,dashed] (2,-2.2) -- (2,2.3);
-\draw[blue!45,very thick,opacity=\f] ({2-\g},{-\v}) -- ({2+\g},\v);
-\fill[darkgray] (2,0) circle (1.6pt);
-\fill[blue,pousse=\e,pulse=\p] ({2-\g},{-\v}) circle (2.8pt);
-\fill[blue,pousse=\f,pulse=\p] ({2+\g},\v) circle (2.8pt);
-\node[font=\small,darkgray] at (1.76,-.28) {$2$};
+\draw[->,gray] (-.35,3.15) -- (4.8,3.15) node[below left,font=\small,darkgray] {$x$};
+\draw[->,gray] (-.35,0) -- (4.8,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-1.55) -- (0,1.7) node[right=3pt,font=\small,darkgray] {$\mathrm{Im}$};
+\draw[gray!70,dashed,opacity=\e] ({2-\g},3.15) -- ({2-\g},{-\v}) ({2+\g},3.15) -- ({2+\g},{-\v});
+\draw[thick,domain={2-\w}:{2+\w},samples=50,trace=\z] plot (\x,{3.15+.7*((\x-2)^2-\d/4)});
+\fill[opacity={\d<-.02 ? 0 : \e}] ({2-\g},3.15) circle (1.5pt) ({2+\g},3.15) circle (1.5pt);
+\fill[blue,pousse=\e,pulse=\p] ({2-\g},{-\v}) circle (2pt);
+\fill[blue,pousse=\e,pulse=\p] ({2+\g},\v) circle (2pt);
 \ifdim\d pt<0pt
-  \node[blue,right=6pt,opacity=\k] at (2,\v) {$z_2$};
-  \node[blue,right=6pt,opacity=\k] at (2,-\v) {$z_1=\overline{z_2}$};
+  \node[blue,right=6pt,opacity=\k] at (2,\v) {$z_1$};
+  \node[blue,right=6pt,opacity=\k] at (2,-\v) {$z_2$};
 \else
-  \node[blue,above=5pt,opacity={\k*\e}] at ({2-\g},0) {$z_1$};
-  \node[blue,above=5pt,opacity={\k*\f}] at ({2+\g},0) {$z_2$};
+  \node[blue,below=5pt,opacity={\k*\e}] at ({2-\g},0) {$z_1$};
+  \node[blue,below=5pt,opacity={\k*\e}] at ({2+\g},0) {$z_2$};
 \fi

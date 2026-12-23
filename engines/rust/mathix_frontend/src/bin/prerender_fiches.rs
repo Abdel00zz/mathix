@@ -329,6 +329,9 @@ fn render_express_html_page(fiche: &GeneratedFiche, body: &str) -> String {
                 meta property="og:image" content=(format!("{SITE_ORIGIN}/public/logo.png"));
                 link rel="icon" type="image/png" sizes="192x192" href="/public/icon-192.png";
                 script type="application/ld+json" { (PreEscaped(&json_ld_raw)) }
+                // Le texte arrive tout de suite dans sa police : il ne change pas de place après coup.
+                link rel="preload" href="/assets/fonts/lm-roman-regular.woff2" as="font" type="font/woff2" crossorigin;
+                link rel="preload" href="/assets/fonts/lm-roman-bold.woff2" as="font" type="font/woff2" crossorigin;
                 link rel="stylesheet" href="/vendor/katex/katex.min.css";
                 link rel="stylesheet" href="/assets/min/app.min.css";
                 link rel="preconnect" href="https://fonts.googleapis.com";

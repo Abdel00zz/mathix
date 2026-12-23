@@ -1,0 +1,15 @@
+% linéariser : cos² x est une vague deux fois plus rapide, centrée sur 1/2
+%! vue -0.6:6.9 -1.75:2.05
+% etape {$\cos x$ oscille entre $-1$ et $1{.}$} : | e=1 2s ~lisse
+% etape {Au carré, plus rien n’est négatif.} : o=1 0.4s | t=1 2s
+% etape {C’est encore une vague, deux fois plus rapide, autour de $\bleu{\frac12}{.}$} : h=1 1.2s | a=1 0.6s
+% bilan {$\cos^2x=\dfrac12+\dfrac12\cos(2x)$} : p=1 1.4s
+\draw[->,gray] (-.2,0) -- (6.8,0) node[below left,font=\small,darkgray] {$x$};
+\draw[->,gray] (0,-1.7) -- (0,1.95);
+\draw[gray] (-.06,1.4) -- (.06,1.4) (-.06,-1.4) -- (.06,-1.4);
+\node[left=3pt,font=\small] at (0,1.4) {$1$};
+\node[left=3pt,font=\small] at (0,-1.4) {$-1$};
+\draw[blue,dashed,trace=\h] (0,.7) -- (6.5,.7);
+\node[blue,left=3pt,ecris=\a,pulse=\p] at (0,.7) {$\frac12$};
+\draw[thick,opacity={1-.65*\o},trace=\e,domain=0:6.4,samples=80] plot (\x,{1.4*cos(\x r)});
+\draw[blue,very thick,opacity=\o,domain=0:6.4,samples=80] plot (\x,{1.4*((1-\t)*cos(\x r)+\t*cos(\x r)^2)});

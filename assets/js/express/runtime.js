@@ -167,6 +167,8 @@ function chargerTikz(url) {
     .catch((e) => { moteur = null; throw e; });
   return moteur;
 }
+/** Un moment où le navigateur n'a rien d'autre à faire. */
+const momentLibre = () => new Promise((ok) => { if (window.requestIdleCallback) requestIdleCallback(ok, { timeout: 500 }); else setTimeout(ok, 40); });
 /** Code d'une figure : écrit dans la fiche, sinon lu dans le fichier .tikz du chapitre. */
 async function codeFigure(box) {
   if (box.dataset.code) return box.dataset.code;
@@ -336,7 +338,7 @@ function monter(root) {
         const isViewed = resolus.get(nom(b)) === 2;
         t += `\\htmlData{xpb=${k},xps=${isViewed ? 'rv' : neuf === b ? 'rn' : 'r'}}{${b.dataset.ans}}`;
       } else {
-        t += `\\htmlData{xpb=${k},xps=${b.dataset.mode === 'choix' ? 'c' : 'q'}}{\\text{${b.dataset.mode === 'choix' ? '···' : '?'}}}`;
+        t += `\\htmlData{xpb=${k},xps=${b.dataset.mode === 'choix' ? 'c' : 'q'}}{\\text{···}}`;
       }
     });
     putTex(f.querySelector('.xp-mk'), t + src.slice(last));
@@ -857,7 +859,7 @@ function monter(root) {
         figIO.unobserve(e.target);
         figure(e.target);
       }
-    }), { rootMargin: '500px 0px' })
+    }), { rootMargin: '900px 0px' })
     : null;
 
   const figVisIO = 'IntersectionObserver' in window
@@ -882,7 +884,9 @@ function monter(root) {
     stage.append(note);
 
     box._pret = Promise.all([chargerTikz(D.tikz), codeFigure(box)])
-      .then(([MT, code]) => {
+      .then(async ([MT, code]) => {
+        if (P.destroyed || !box.isConnected) return;
+        await momentLibre(); // le dessin attend un moment libre : le défilement reste fluide
         if (P.destroyed || !box.isConnected) return;
         note.remove();
         monterFigure(box, cible, code, { MT, tex: texHTML, fait });
@@ -900,7 +904,7 @@ function monter(root) {
 
   /* ---------- impression : toute la fiche, figures comprises ---------- */
   // Largeur d'une figure sur la feuille (px CSS) selon leur nombre par rangée.
-  const LARGEUR_PAPIER = { recit: 640, n1: 270, n2: 250, n3: 208 };
+  const LARGEUR_PAPIER = { recit: 400, n1: 270, n2: 250, n3: 208 };
   let titreEcran = null;
   function miseEnPage() {
     for (const b of P.figs) b._fig?.papier(true);

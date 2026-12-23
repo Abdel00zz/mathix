@@ -1,18 +1,18 @@
 % e^{iθ} : le point du cercle de rayon 1 situé à l'angle θ
-%! vue -1.6:1.6 -1.35:1.65
-% etape {$e^{i\theta}$ est le point du cercle de rayon $1$ placé à l’angle $\viol{\theta}{.}$ Pour $\theta=0$, c’est $\bleu{1}{.}$} : a=0 | e=1
-% etape {Pour $\theta=\frac\pi2$, un quart de tour : $\bleu{e^{i\frac\pi2}=i}{.}$} : a=90
-% etape {Pour $\theta=\pi$, un demi-tour : $\bleu{e^{i\pi}=-1}{.}$} : a=180
-% bilan {Seul l’angle change. Le module de $e^{i\theta}$ vaut toujours $1{.}$} : a=315 2.6s
-\draw[->,gray] (-1.55,0) -- (1.55,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
-\draw[->,gray] (0,-1.35) -- (0,1.6) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
+%! vue -1.6:1.65 -1.3:1.55
+% etape {$\theta=0$ : on est en $1{.}$} : a=0 | e=1
+% etape {$\theta=\dfrac\pi2$ : on est en $i{.}$} : a=90 1.6s
+% etape {$\theta=\pi$ : on est en $-1{.}$} : a=180 1.6s
+% bilan {$e^{i\theta}$ : le point du cercle à l’angle $\theta$} : a=40 2s
+\draw[->,gray] (-1.55,0) -- (1.6,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-1.3) -- (0,1.5) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
+\ifdim\a pt>1pt \fill[blue,opacity=.1] (0,0) -- (0:.36) arc (0:\a:.36) -- cycle;\fi
 \draw[gray!70] (0,0) circle (1);
-\node[below right,font=\small] at (1,0) {$1$};
-\node[above right,font=\small] at (0,1) {$i$};
-\node[below left,font=\small] at (-1,0) {$-1$};
-\node[below right,font=\small] at (0,-1) {$-i$};
-\ifdim\a pt>3pt \draw[->,violet,thick] (.3,0) arc (0:\a:.3);\fi
-\ifdim\a pt>25pt \node[violet] at ({\a/2}:.46) {$\theta$};\fi
+\node[below right] at (1,0) {$1$};
+\node[above right] at (0,1) {$i$};
+\node[below left] at (-1,0) {$-1$};
+\node[below right] at (0,-1) {$-i$};
+\pgfmathsetmacro{\k}{max(0,min(1,(\a-22)/10))}
+\node[opacity=\k] at ({\a/2}:.52) {$\theta$};
 \draw[->,blue,very thick,trace=\e] (0,0) -- (\a:1);
-\pgfmathsetmacro{\k}{\a<20 ? 0 : min(1,(\a-20)/10)}
-\node[blue,opacity=\k] at ({\a+(abs(\a-90)<16 || abs(\a-180)<16 || abs(\a-270)<16 ? 17 : 0)}:1.26) {$e^{i\theta}$};
+\node[blue,opacity=\k] at ({\a+(abs(\a-90)<16 || abs(\a-180)<16 ? 17 : 0)}:1.25) {$e^{i\theta}$};

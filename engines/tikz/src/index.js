@@ -9,4 +9,4 @@ export { compile, ErreurTikz } from './expression.js';
 export { directives } from './directives.js';
 export { versLatex } from './latex.js';
 export { scenario, chronologie, ALLURES } from './animation.js';
-export const version = '2.2.0';
+export const version = '2.2.1';

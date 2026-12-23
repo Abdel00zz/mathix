@@ -1,21 +1,23 @@
 % forme trigonométrique : une distance r et un angle θ suffisent pour trouver M
-%! vue -3.3:3.5 -2.4:3.2
-% etape {On peut trouver $M$ sans $x$ ni $y$ : il suffit d’une distance et d’une direction.} : | m=1 ~rebond 0.8s
-% etape {La distance : $\bleu{r=|z|}{.}$ Tous les points de ce cercle sont à la distance $r$ de $O{.}$} : u=1 | c=1 1.6s
-% etape {La direction : l’angle $\viol{\theta}$, mesuré depuis l’axe des réels. Un seul point convient.} : v=1 | t=1 0.6s
-% etape {Le triangle rectangle redonne $x=\vrai{r\cos\theta}$ et $y=\vrai{r\sin\theta}{.}$} : p=1 | q=1
-% bilan {$z=x+iy=r(\cos\theta+i\sin\theta){.}$ C’est la forme trigonométrique.} : a=1, b=1 ~cascade 1.4s
-\draw[->,gray] (-3.3,0) -- (3.4,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
-\draw[->,gray] (0,-2.4) -- (0,3.1) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
+%! vue -2.9:3.4 -2.6:3
+% etape {La distance $r$ : $M$ est sur ce cercle.} : | u=1 | c=1 1.6s
+% etape {L’angle $\theta$ : $M$ est sur cette demi-droite.} : v=1 | t=1 0.6s
+% etape {Un seul point convient.} : m=1 ~pose 0.9s
+% etape {On retrouve $x=\bleu{r\cos\theta}$ et $y=\bleu{r\sin\theta}{.}$} : p=1 | q=1
+% bilan {$z=r(\cos\theta+i\sin\theta)$} : a=1, b=1 ~cascade 1.4s
+%! calcule k = 55*\v
+\draw[->,gray] (-2.9,0) -- (3.3,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
+\draw[->,gray] (0,-2.6) -- (0,2.9) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
+\ifdim\k pt>1pt \fill[blue,opacity=.1] (0,0) -- (0:.85) arc (0:\k:.85) -- cycle;\fi
 \draw[gray!70,trace=\c] (0,0) circle (2.3);
-\draw[green,very thick,trace=\p] (0,0) -- (1.6263,0);
-\draw[green,very thick,trace=\q] (1.6263,0) -- (1.6263,1.6263);
-\draw[->,violet,thick,trace=\v] (.8,0) arc (0:45:.8);
-\draw[->,blue,very thick,trace=\u] (0,0) -- (45:2.3);
-\fill[pousse=\m] (45:2.3) circle (2.4pt);
-\node[violet,ecris=\t,pulse=\b] at (22:1.1) {$\theta$};
-\node[green,below,ecris=\p] at (.85,0) {$r\cos\theta$};
-\node[green,right=2pt,ecris=\q] at (1.6263,.75) {$r\sin\theta$};
-\node[blue,ecris=\u,pulse=\a] at (.72,1.12) {$r$};
-\node[above right,opacity=\m] at (45:2.3) {$M$};
+\draw[gray,dashed,opacity={min(1,5*\v)}] (0,0) -- (\k:3.1);
+\draw[->,very thick,trace=\u] (0,0) -- (\k:2.3);
+\draw[blue,very thick,trace=\p] (0,0) -- (1.3192,0);
+\draw[blue,very thick,trace=\q] (1.3192,0) -- (1.3192,1.884);
+\fill[pousse=\m] (55:2.3) circle (1.9pt);
+\node[ecris=\t,pulse=\b] at (27:1.12) {$\theta$};
+\node[blue,below=3pt,ecris=\p] at (.72,0) {$r\cos\theta$};
+\node[blue,right=4pt,ecris=\q] at (1.3192,.72) {$r\sin\theta$};
+\node[ecris=\u,pulse=\a] at ({\k+13}:1.45) {$r$};
+\node[right=6pt,opacity=\m] at (55:2.3) {$M$};

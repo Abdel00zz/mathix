@@ -1,17 +1,16 @@
-% partie réelle et partie imaginaire : les projections de M sur les axes
+% partie réelle et partie imaginaire : deux pas pour aller de O à M
 %! vue -0.9:4.5 -0.9:3.3
-% etape {Le nombre $z=3+2i$ est le point $M{.}$ Il faut deux nombres pour le placer.} : | m=1 ~rebond 0.8s
-% etape {Sur l’axe horizontal, on lit $\bleu{3}$ : c’est la \bleu{partie réelle}.} : p=1 0.8s | u=1 | a=1 0.6s
-% etape {Sur l’axe vertical, on lit $\viol{2}$ : c’est la \viol{partie imaginaire}.} : q=1 0.8s | v=1 | b=1 0.6s
-% bilan {$\operatorname{Re}(z)=3$ et $\operatorname{Im}(z)=2{.}$ Ce sont deux réels : on n’écrit pas $2i{.}$} : c=1, d=1 ~cascade 1.4s
+% etape {Voici le point $M$, d’affixe $z=3+2i{.}$} : | m=1 ~pose 0.8s
+% etape {Vers la droite : $\operatorname{Re}(z)=\bleu{3}{.}$} : u=1 | a=1 0.6s
+% etape {Vers le haut : $\operatorname{Im}(z)=\bleu{2}{.}$} : v=1 | b=1 0.6s
+% bilan {$z=\operatorname{Re}(z)+i\operatorname{Im}(z)$} : c=1, d=1 ~cascade 1.4s
 \draw[->,gray] (-0.9,0) -- (4.4,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
 \draw[->,gray] (0,-0.9) -- (0,3.2) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
-\draw[blue,dashed,trace=\p] (3,2) -- (3,0);
-\draw[violet,dashed,trace=\q] (3,2) -- (0,2);
+\draw[gray,dashed,trace=\v] (0,2) -- (3,2);
 \draw[->,blue,very thick,trace=\u] (0,0) -- (3,0);
-\draw[->,violet,very thick,trace=\v] (0,0) -- (0,2);
-\node[blue,below=3pt,ecris=\a,pulse=\c] at (3,0) {$3$};
-\node[violet,left=3pt,ecris=\b,pulse=\d] at (0,2) {$2$};
-\fill[pousse=\m] (3,2) circle (2.4pt);
-\node[above right,opacity=\m] at (3,2) {$M(z)$};
+\draw[->,blue,very thick,trace=\v] (3,0) -- (3,1.93);
+\node[blue,below=4pt,ecris=\a,pulse=\c] at (1.5,0) {$3$};
+\node[blue,right=4pt,ecris=\b,pulse=\d] at (3,1) {$2$};
+\fill[pousse=\m] (3,2) circle (1.8pt);
+\node[above right,opacity=\m] at (3,2) {$M$};

@@ -1,24 +1,24 @@
 % pourquoi i² = −1 : multiplier par i, c'est tourner d'un quart de tour
 %! vue -1.75:1.75 -1.3:1.65
-% etape {La flèche bleue représente le nombre $1{.}$} : a=0 | e=1
-% etape {On multiplie par $i$ : $1\times i=\bleu{i}{.}$ La flèche a fait un \viol{quart de tour}.} : a=90 | p=1 0.6s
-% etape {On multiplie encore par $i$ : encore un \viol{quart de tour}. La flèche arrive sur $\bleu{-1}{.}$} : a=180 | q=1 0.6s
-% bilan {Donc $i\times i=-1{.}$ Voilà pourquoi $i^2=-1{.}$} : c=1 1.6s
+% etape {La flèche représente le nombre $1{.}$} : a=0 | e=1
+% etape {Multiplier par $i$, c’est tourner d’un quart de tour.} : a=90 | p=1 0.6s
+% etape {Encore une fois : on arrive à $\bleu{-1}{.}$} : a=180 | q=1 0.6s
+% bilan {$i\times i=\bleu{-1}$} : c=1 1.6s
 \draw[gray!45] (0,0) circle (1);
 \draw[->,gray] (-1.7,0) -- (1.7,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
 \draw[->,gray] (0,-1.25) -- (0,1.6) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
-\fill[darkgray] (1,0) circle (1pt) (0,1) circle (1pt) (-1,0) circle (1pt);
-\node[below right] at (1,0) {$1$};
-\node[above right] at (0,1) {$i$};
-\node[above left,pulse=\c] at (-1,0) {$-1$};
 \pgfmathsetmacro{\m}{min(\a,90)}
 \pgfmathsetmacro{\n}{max(\a,90)}
 \pgfmathsetmacro{\u}{max(0,min(1,(\a-60)/30))}
 \pgfmathsetmacro{\v}{max(0,min(1,(\a-150)/30))}
-\ifdim\a pt>4pt \draw[->,violet,thick] (4:.42) arc (4:{max(5,\m-4)}:.42);\fi
-\ifdim\a pt>98pt \draw[->,violet,thick] (94:.42) arc (94:{\n-4}:.42);\fi
-\node[violet,font=\small,ecris=\p] at (42:.68) {$\times\,i$};
-\node[violet,font=\small,ecris=\q] at (138:.68) {$\times\,i$};
-\draw[->,blue!35,thick,opacity=\u] (0,0) -- (1,0);
-\draw[->,blue!35,thick,opacity=\v] (0,0) -- (0,1);
+\ifdim\a pt>1pt \fill[blue,opacity=.07] (0,0) -- (0:.42) arc (0:\m:.42) -- cycle;\fi
+\ifdim\a pt>91pt \fill[blue,opacity=.14] (0,0) -- (90:.42) arc (90:\n:.42) -- cycle;\fi
+\fill[darkgray] (1,0) circle (1pt) (0,1) circle (1pt) (-1,0) circle (1pt);
+\node[below right] at (1,0) {$1$};
+\node[above right] at (0,1) {$i$};
+\node[above left,pulse=\c] at (-1,0) {$-1$};
+\node[font=\small,ecris=\p] at (42:.7) {$\times\,i$};
+\node[font=\small,ecris=\q] at (138:.7) {$\times\,i$};
+\draw[->,gray!70,thick,opacity=\u] (0,0) -- (1,0);
+\draw[->,gray!70,thick,opacity=\v] (0,0) -- (0,1);
 \draw[->,blue,very thick,trace=\e] (0,0) -- (\a:1);

@@ -1,19 +1,20 @@
 % angle orienté (AB, CD) : argument de (z_D − z_C)/(z_B − z_A)
-%! vue 0:5.3 0.1:5
-% etape {$\bleu{\overrightarrow{AB}}$ et $\overrightarrow{CD}$ ne partent pas du même point. Leur angle est difficile à voir.} : | e=1, f=1 ~cascade
-% etape {On fait glisser $\overrightarrow{CD}$ jusqu’en $A{.}$ Sa direction \vrai{ne change pas}.} : m=1 1.8s
-% etape {L’angle $\viol{\theta}$ apparaît : il va de $\overrightarrow{AB}$ vers $\overrightarrow{CD}{.}$} : z=1 | t=1 0.6s
-% bilan {$\theta$ est l’argument de $\dfrac{z_D-z_C}{z_B-z_A}{.}$} : p=1 1.6s
+%! vue 0:5.3 0:5
+% etape {Ces deux vecteurs ne partent pas du même point.} : | e=1, f=1 ~cascade
+% etape {On fait glisser $\overrightarrow{CD}$ jusqu’en $A{.}$} : m=1 1.8s
+% etape {L’angle $\bleu{\theta}$ apparaît.} : z=1 | t=1 0.6s
+% bilan {$\theta=\arg\dfrac{z_D-z_C}{z_B-z_A}$} : p=1 1.6s
 \coordinate (A) at (.7,2.4);
 \coordinate (B) at (3.7,3.4);
 \coordinate (C) at (3.7,.6);
 \coordinate (D) at (4.7,2.6);
-\draw[->,green,very thick,opacity={min(1,6*\m)}] ({3.7-3*\m},{.6+1.8*\m}) -- ({4.7-3*\m},{2.6+1.8*\m});
-\draw[->,blue,very thick,trace=\e] (A) -- (B);
+%! calcule k = 18.43+45*\z
+\ifdim\z pt>0.02pt \fill[blue,opacity=.13] (A) -- ({.7+.95*cos(18.43)},{2.4+.95*sin(18.43)}) arc (18.43:\k:.95) -- cycle;\fi
+\draw[->,blue,very thick,opacity={min(1,6*\m)}] ({3.7-3*\m},{.6+1.8*\m}) -- ({4.7-3*\m},{2.6+1.8*\m});
+\draw[->,very thick,trace=\e] (A) -- (B);
 \draw[->,very thick,trace=\f] (C) -- (D);
-\draw[->,violet,very thick,trace=\z] ({.7+.9*cos(18.43)},{2.4+.9*sin(18.43)}) arc (18.43:63.43:.9);
-\node[violet,ecris=\t,pulse=\p] at ({.7+1.25*cos(41)},{2.4+1.25*sin(41)}) {$\theta$};
-\fill (A) circle (2.2pt) (C) circle (2.2pt);
+\node[blue,ecris=\t,pulse=\p] at ({.7+1.25*cos(41)},{2.4+1.25*sin(41)}) {$\theta$};
+\fill (A) circle (1.7pt) (C) circle (1.7pt);
 \node[left=3pt] at (A) {$A$};
 \node[right=3pt] at (B) {$B$};
 \node[below=3pt] at (C) {$C$};

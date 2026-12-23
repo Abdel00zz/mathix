@@ -1,17 +1,16 @@
-% le conjugué : le symétrique par rapport à l'axe des réels
+% le conjugué : le reflet par rapport à l'axe des réels
 %! vue -0.9:4.9 -2.8:2.9
-% etape {Pour placer $\bleu{z=3+2i}$, on avance de $3$ et on monte de $2{.}$} : | e=1 | a=1 0.6s
-% etape {Pour son conjugué $\viol{\bar z=3-2i}$, on avance encore de $3$, mais on descend de $2{.}$} : s=1 1.6s | b=1 0.6s
-% bilan {$M$ et $M'$ sont symétriques par rapport à l’axe des réels, comme dans un miroir.} : p=1, q=1 ~cascade 1.2s
+% etape {On place $z=3+2i{.}$} : | e=1 | a=1 0.6s
+% etape {Pour $\bleu{\bar z=3-2i}$, on descend au lieu de monter.} : s=1 1.8s | b=1 0.6s
+% bilan {$\bleu{\bar z}$ est le reflet de $z{.}$} : p=1, q=1 ~cascade 1.2s
 \draw[->,gray] (-0.9,0) -- (4.8,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
 \draw[->,gray] (0,-2.8) -- (0,2.8) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
 \node[below left,font=\small,darkgray] at (0,0) {$O$};
 \draw[gray,dashed,trace=\a] (3,0) -- (3,2);
 \draw[gray,dashed,opacity={min(1,6*\s)}] (3,0) -- (3,{2-4*\s});
-\draw[->,violet,very thick,opacity={min(1,6*\s)}] (0,0) -- (3,{2-4*\s});
-\draw[->,blue,very thick,trace=\e] (0,0) -- (3,2);
-\node[below right,font=\small,darkgray] at (3,0) {$3$};
-\node[blue,right=2pt,ecris=\a] at (3,1) {$2$};
-\node[violet,right=2pt,ecris=\b] at (3,-1.15) {$-2$};
-\node[blue,above=2pt,opacity={\e*\e*\e},pulse=\p] at (3,2) {$M(z)$};
-\node[violet,below=2pt,ecris=\b,pulse=\q] at (3,{2-4*\s}) {$M'(\bar z)$};
+\draw[->,blue,very thick,opacity={min(1,6*\s)}] (0,0) -- (3,{2-4*\s});
+\draw[->,very thick,trace=\e] (0,0) -- (3,2);
+\node[right=4pt,ecris=\a] at (3,1) {$2$};
+\node[right=4pt,ecris=\b] at (3,-1) {$2$};
+\node[above=3pt,opacity={\e*\e*\e},pulse=\p] at (3,2) {$z$};
+\node[blue,below=3pt,opacity={max(0,2*\s-1)},pulse=\q] at (3,{2-4*\s}) {$\bar z$};

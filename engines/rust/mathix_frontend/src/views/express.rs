@@ -19,7 +19,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "2.2.0";
+pub(crate) const TIKZ_V: &str = "2.2.1";
 
 /// Ce que la vue doit savoir de la fiche ouverte, en plus du document.
 pub struct ExpressPage<'a> {
@@ -166,7 +166,7 @@ fn blank_html(b: &BlankRef, c: &Ctx, math: bool) -> String {
         let _ = write!(attrs, r#" data-err="{}""#, esc_attr(&Value::Object(e.clone()).to_string()));
     }
     let body = if choix.is_empty() {
-        format!(r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>?</button>"#)
+        format!(r#"<button type="button" class="blank-input{cls}" style="{style}" data-mode="clic" aria-label="Trou : toucher pour voir la réponse" title="Voir la réponse"{attrs}>···</button>"#)
     } else {
         let mut all = vec![b.answer.trim()];
         all.extend(choix);
@@ -611,8 +611,10 @@ fn fig_box(it: &Value, f: &Figs, extra_cls: &str) -> String {
         } else {
             format!(r#"data-code="{}""#, esc_attr(code).replace('\n', "&#10;"))
         };
+        // Figure racontée : la page connaît d'avance sa carte et ses proportions, rien ne bouge quand elle arrive.
+        let recit = if it["recit"].as_bool() == Some(true) { " recit" } else { "" };
         format!(
-            r#"<div class="fig-box{extra_cls}" data-kind="tikz" data-fig="{}" {source}{}><div class="stage"{}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div>{legend}</div>"#,
+            r#"<div class="fig-box{extra_cls}{recit}" data-kind="tikz" data-fig="{}" {source}{}><div class="stage"{}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div>{legend}</div>"#,
             esc_attr(r),
             style_attr(&box_style),
             style_attr(&stage_style),
@@ -737,30 +739,26 @@ fn entete(titre: &str, ar: &str, c: &Ctx, autre: impl Fn(&str) -> (bool, String)
 
 /* ── Éléments ───────────────────────────────────────────────────────────── */
 
-/// Formule centrée et son nom, sans numéro. Une formule nommée est une ligne de fiche : sur grand
-/// écran, nom à gauche, formule au centre ; si le nom ou la formule est trop long (classe
-/// `enligne` absente) ou sur téléphone, le nom passe au-dessus.
-/// `"encadre": true` met en valeur les formules essentielles de la leçon.
+/// Nom d'une formule, sans ses deux-points.
+fn nom_formule(v: &Value) -> &str {
+    text_of(v, "label").trim().trim_end_matches(':').trim_end()
+}
+
+/// Formule et son nom, sans numéro ni cadre. Nommée, elle est une ligne du formulaire
+/// (voir `lignes_html`) ; seule, elle est centrée.
+/// `"encadre": true` signale les formules essentielles de la leçon.
 fn formule_html(v: &Value, c: &Ctx) -> String {
-    /// Largeurs, en em, du nom (deux lignes au plus) et de la formule qui tiennent côte à côte.
-    const NOM: f32 = 18.0;
-    const NOM_GRAS: f32 = 14.5;
-    const COTE: f32 = 18.0;
-    let (label, text) = (text_of(v, "label"), text_of(v, "text"));
-    let nom = label.trim().trim_end_matches(':').trim_end();
+    let (nom, text) = (nom_formule(v), text_of(v, "text"));
     // `$\boxed{…}$` : le cadre de la fiche, qui sait passer à la ligne, remplace celui de LaTeX.
     let dedans = formule_seule(text).and_then(sans_cadre).map(|t| format!("${t}$"));
     let encadre = v["encadre"].as_bool() == Some(true) || dedans.is_some();
     let text = dedans.as_deref().unwrap_or(text);
     let (tout, morceau) = largeurs(text, c);
-    // Seule, une formule encadrée porte son propre cadre ; nommée, c'est toute la ligne qui l'entoure.
-    let marge = if encadre && nom.is_empty() { 1.9 } else { 0.2 };
+    // Seule, une formule à retenir est soulignée d'un trait qui la dépasse un peu.
+    let marge = if encadre && nom.is_empty() { 0.9 } else { 0.2 };
     let mut out = String::from(r#"<div class="formule"#);
     if !nom.is_empty() {
         out.push_str(" nommee");
-        if largeur_note(nom) <= if encadre { NOM_GRAS } else { NOM } && tout <= COTE {
-            out.push_str(" enligne");
-        }
     }
     out.push_str(if encadre { " cle\">" } else { "\">" });
     if let Some((famille, mot, "")) = genre(nom) {
@@ -779,10 +777,30 @@ fn formule_html(v: &Value, c: &Ctx) -> String {
     out
 }
 
-/// Suite de formules : les nommées forment des lignes réglées, dans un même groupe.
+/// Largeur, en em, de la colonne des noms d'un formulaire : assez pour les écrire sur une ligne, ou
+/// sur deux si une formule est longue. `None` : tout le groupe met ses noms au-dessus. La décision
+/// vaut pour le groupe entier, pour que ses lignes restent alignées.
+fn colonne_noms(items: &[Value], c: &Ctx) -> Option<f32> {
+    /// Largeur d'une page, espace entre les deux colonnes, colonne la plus large et la plus étroite.
+    const PAGE: f32 = 34.0;
+    const ESPACE: f32 = 1.8;
+    const NOM: (f32, f32) = (8.0, 17.0);
+    let nom = items.iter().map(|x| largeur_note(nom_formule(x)) + 0.6).fold(0.0, f32::max);
+    let formule = items.iter().map(|x| largeurs(text_of(x, "text"), c).0 + 0.2).fold(0.0, f32::max);
+    let place = nom.clamp(NOM.0, NOM.1).min(PAGE - ESPACE - formule);
+    (place >= nom.min(NOM.0.max(nom * 0.6))).then_some(place)
+}
+
+/// Suite de formules : les nommées forment un formulaire, noms à gauche, formules alignées à droite.
 fn lignes_html(items: &[Value], c: &Ctx) -> String {
     let corps: String = items.iter().map(|x| formule_html(x, c)).collect();
-    if items.iter().any(|x| !text_of(x, "label").trim().is_empty()) { format!(r#"<div class="lignes">{corps}</div>"#) } else { corps }
+    if items.iter().all(|x| nom_formule(x).is_empty()) {
+        return corps;
+    }
+    match colonne_noms(items, c) {
+        Some(n) => format!(r#"<div class="lignes face" style="--n:{n:.1}em">{corps}</div>"#),
+        None => format!(r#"<div class="lignes">{corps}</div>"#),
+    }
 }
 
 fn calc_cell(cell: &Value, c: &Ctx) -> String {
@@ -1065,7 +1083,7 @@ fn element(v: &Value, c: &Ctx, f: &Figs) -> String {
             let parts = v["parts"].as_array().map(Vec::as_slice).unwrap_or_default();
             let mots = v["mots"].as_array().map(Vec::as_slice).unwrap_or_default();
             let max = parts.iter().filter_map(Value::as_str).map(|p| if p.contains("\\mot") { 0.0 } else { largeur_resultat(p, c) }).fold(0.0, f32::max);
-            let mut out = format!(r#"<p class="resultat" style="--w:{:.1}">"#, max + 1.6);
+            let mut out = format!(r#"<p class="resultat" style="--w:{:.1}">"#, max + 0.4);
             for (k, p) in parts.iter().enumerate() {
                 if k > 0
                     && let Some(m) = mots.get(k - 1).and_then(Value::as_str)
@@ -1477,7 +1495,10 @@ mod tests {
             { "id": "b", "title": "Comment calculer ?", "court": "Calculer", "depart": "Texte masqué.", "objectif": "But masqué.", "blocks": [] }
         ] });
         let html = render_express_view(&doc, &page());
-        assert!(html.contains(r#"<div class="lignes"><div class="formule nommee enligne cle"><p class="nom-f">Module</p><div class="eq" style="--w:"#), "{html}");
+        assert!(html.contains(r#"<div class="lignes face" style="--n:8.0em"><div class="formule nommee cle"><p class="nom-f">Module</p><div class="eq" style="--w:"#), "{html}");
+        // Une formule trop longue met tous les noms du groupe au-dessus : les lignes restent alignées.
+        let long = json!([{ "label": "Court", "text": "$a=b$" }, { "label": "Un nom bien plus long que les autres", "text": format!("${}$", ["a+b"; 14].join("+")) }]);
+        assert!(lignes_html(long.as_array().unwrap(), &Ctx::plain()).starts_with(r#"<div class="lignes"><div class="formule nommee">"#));
         assert!(!html.contains(r#"class="no""#) && !html.contains("(1)"), "les formules ne sont pas numérotées");
         assert!(html.contains(r#"<span class="let">A.</span>"#) && html.contains(r#"<span class="let">B.</span> <span class="t"><span class="q-corps">"#), "{html}");
         assert!(html.contains(r#"<b class="let">B.</b> Calculer</span>"#), "{html}");
@@ -1518,6 +1539,9 @@ mod tests {
         let a = figure_html(&json!({ "kind": "tikz", "ref": "hero", "width": "320", "aspect": "4/3" }), &f);
         assert!(a.contains(r#"data-src="public/data/2eme-bac-sc-ex/complexes/figures/heros.tikz""#), "{a}");
         assert!(a.contains("width:320px") && a.contains("aspect-ratio:4/3"), "{a}");
+        assert!(!a.contains("recit"));
+        let r = figure_html(&json!({ "kind": "tikz", "ref": "hero", "recit": true, "aspect": 1.25 }), &f);
+        assert!(r.contains(r#"class="fig-box recit""#) && r.contains("aspect-ratio:1.25"), "{r}");
         let b = figure_html(&json!({ "ref": "milieu" }), &f);
         assert!(b.contains("figures/milieu.tikz"), "{b}");
         let c = figure_html(&json!({ "kind": "tikz", "code": "\\draw (0,0) -- (1,\"1\");\n% fin" }), &f);

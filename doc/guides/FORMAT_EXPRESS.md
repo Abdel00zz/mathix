@@ -82,9 +82,9 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 |---|---|---|
 | `p` | `text` | paragraphe |
 | `ul`, `ol` | `items[]` | listes |
-| `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` en fait une carte bleue, pour une formule à retenir |
+| `eq` | `text`, `label`, `encadre` | formule centrée, sans numéro ; `label` : son nom, à gauche (au-dessus sur téléphone) ; `"encadre": true` signale une formule à retenir : nom en bleu, ou trait de plume dessous si elle est seule. Aucun cadre |
 | `lot` | `items[{text, label}]` | résultats côte à côte, nom dessous |
-| `lignes` | `items[{label, text, encadre}]` | suite de formules nommées, chacune comme un `eq` |
+| `lignes` | `items[{label, text, encadre}]` | formulaire : noms à gauche, formules alignées en face ; si une ligne est trop longue, tout le groupe met ses noms au-dessus |
 | `table` | `head[]`, `rows[[…]]`, `rowHead`, `cols[]` (largeurs %) | tableau |
 | `tkz` | `src` : tableau LaTeX `\begin{array}…\end{array}` (flèches `\nearrow`, `\searrow`, signes, `\|\|`) | tableau de variations / signes (moteur tkz-tab) |
 | `triangle` | `rows[[…]]`, `aria` | triangle de nombres (Pascal), une rangée par ligne, trous permis |
@@ -96,10 +96,9 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 **Paragraphes.** Les sections portent une lettre (« A. », « B. »…), ajoutée par Rust, et leur `title`
 est une question directe : « Comment diviser ? ». `court` est le nom donné dans le sommaire.
 
-**Badges.** Un titre, un `label` ou un paragraphe qui commence par `\textbf{…}` reçoit un badge de
-couleur s'il annonce un genre : Définition, Propriété, Théorème… (bleu) ; Méthode, Astuce… (violet) ;
-Exemple (vert) ; À retenir, Remarque… (ocre) ; Attention, Piège (rouge) ; Démonstration (gris). La
-liste est dans `views/express.rs` (`GENRES`).
+**Badges.** Un titre, un `label` ou un paragraphe qui commence par `\textbf{…}` reçoit un badge
+s'il annonce un genre : un petit mot sans fond ni cadre, bleu pour ce qu'on garde (Définition, Propriété,
+Méthode, À retenir…), gris pour Exemple et Démonstration, noir pour Attention. La liste est dans `views/express.rs` (`GENRES`).
 
 ## 3. Texte balisé
 
@@ -193,6 +192,10 @@ Réglages communs (Studio) :
 | `aspect` | rapport largeur/hauteur (`1`, `1.5`, `"auto"` pour un média) | celui du dessin |
 | `frame` | `true` / `false` (cadre fin) | `true` |
 | `zoomable` | média seulement | `true` |
+| `recit` | `true` pour une figure à étapes : sa carte et sa place sont réservées avant l'arrivée du dessin | `false` |
+
+Une figure racontée donne toujours `recit: true` et `aspect` (largeur ÷ hauteur de sa ligne `%! vue`) :
+la page ne bouge pas pendant qu'on lit.
 
 ### 4.1 Figures TikZ : code et manifeste
 
@@ -251,17 +254,26 @@ Six commentaires de plus, propres aux fiches (`tikz-kit.js`) :
 | `% trou f : z_B-z_A` | `\f` vaut 1 quand l'élève a trouvé le trou dont la réponse est ce TeX : la figure peut alors montrer davantage |
 | `% etape {On tourne.} : a=90, M=(2,1)` | une étape : sa phrase, puis les valeurs où la figure va en douceur |
 | `% etape {…} : a=0 \| u=1, v=1 ~cascade \| k=2 ~rebond 0.8s` | `\|` sépare des temps joués l'un après l'autre ; à la première étape, ce qui la précède est l'état de départ |
-| `% bilan {Donc $i^2=-1{.}$}` | la conclusion, en dernier, sur fond vert |
+| `% bilan {Donc $i^2=-1{.}$}` | la formule ou la phrase à retenir, en dernier, un peu plus grande |
 
 **Figures racontées.** Une figure explique ; elle ne demande rien à l'élève : ni défi, ni curseur, ni
 point à déplacer. Son titre (`legend`) est une question, ses étapes y répondent une idée à la fois, et
 le `% bilan` donne la réponse avec la formule du cours. Deux à quatre étapes suffisent : ce qu'on
 regarde, ce qui change, pourquoi ; puis le bilan.
 
-Le dessin et l'explication sont côte à côte (l'un sous l'autre sur téléphone). La figure s'anime seule
-dès qu'elle est visible, une à la fois, laisse le temps de lire, puis s'arrête, achevée. Une petite
-icône la met en pause ou la rejoue ; toucher une phrase ramène à son étape. Une variable de 0 à 1 sert
-d'opacité (`opacity=\u`) ou d'avancement (`{3*\u}`). À l'impression, tout est montré.
+Le dessin occupe la largeur ; dessous, **une seule phrase à la fois**, courte (une dizaine de mots). Des
+petits traits disent où l'on en est ; toucher un trait rejoue son étape. Sur le papier, le dessin achevé
+est suivi de toutes ses phrases.
+
+**Choisir une figure.** Elle montre ce que la formule ne dit pas, et laisse une image à retenir :
+une aire pour un développement (une diagonale réelle, l'autre imaginaire), un milieu pour la formule
+d'Euler, des pas égaux pour une puissance, une parabole qui quitte l'axe pour $\Delta\lt0$. Si elle ne fait
+que répéter la formule, on s'en passe.
+
+**Calme.** Quatre espaces seulement (`--e1` à `--e4` : dans un bloc, entre deux blocs, entre deux idées,
+entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (`···` sur fond
+bleu pâle), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
+(`~pose`) ; `~rebond` attire l'œil, on l'évite dans une leçon.
 
 **Gestes d'animation**, dans l'esprit de Manim. Une option TikZ dont la valeur va de 0 (absent) à 1 (en place) :
 
@@ -279,8 +291,10 @@ Allures : `~lisse` (par défaut), `~lineaire`, `~lance`, `~pose`, `~rebond` ; `~
 `1.5s` donne la durée ; un temps sans variable (`0.5s`) est une attente. Un geste par idée, dans l'ordre
 de la phrase : tracer l'objet, puis écrire sa valeur, puis la faire pulser au bilan.
 
-`\bleu{…}`, `\viol{…}` et `\vrai{…}` donnent à un mot ou à un morceau de formule la couleur du trait
-dont on parle : `blue` pour ce qu'on étudie, `violet` pour l'explication, `green` pour le résultat.
+**Une seule couleur.** `black` pour ce qui est donné, `blue` pour ce qu'il faut voir ou trouver, `gray` pour
+les constructions ; un angle est un secteur bleu très pâle (`\fill[blue,opacity=.1]`). Dans une phrase,
+`\bleu{…}` reprend le bleu du trait dont on parle. `violet` et `green` (`\viol`, `\vrai`) restent possibles,
+pour un dessin où deux couleurs ne suffisent pas.
 Pas de quadrillage s'il ne sert pas à compter : seules les valeurs utiles sont écrites sur les axes.
 
 Dans les textes, trois commandes complètent `\num` : `\val{\num[precision=6]{…}}` écrit

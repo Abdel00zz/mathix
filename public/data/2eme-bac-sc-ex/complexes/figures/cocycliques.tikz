@@ -1,0 +1,29 @@
+% angle inscrit : du même côté de [BC], tous les points du cercle voient [BC] sous le même angle
+%! vue -2.2:2.2 -1.75:2.05
+% etape {Depuis $A$, on voit $[BC]$ sous l’angle $\bleu{\theta}{.}$} : t=125 | e=1 | a=1 0.6s
+% etape {$D$ avance sur le cercle : l’angle ne change pas.} : o=1 0.4s | t=48 3s
+% bilan {Du même côté de $[BC]$, l’angle est le même.} : p=1, q=1 ~cascade 1.4s
+%! calcule x = 1.6*cos(\t)
+%! calcule y = 1.6*sin(\t)
+%! calcule m = 125/2+90+205/2
+%! calcule b = \t/2+205/2+90
+%! calcule c = \t/2+335/2+90
+\coordinate (A) at (125:1.6);
+\coordinate (B) at (205:1.6);
+\coordinate (C) at (335:1.6);
+\coordinate (D) at (\x,\y);
+\draw[gray!70] (0,0) circle (1.6);
+\fill[blue,opacity={.13*\a}] (A) -- ($(A)+(255:.5)$) arc (255:320:.5) -- cycle;
+\draw[thick,trace=\e] (A) -- (B);
+\draw[thick,trace=\e] (A) -- (C);
+\draw[gray] (B) -- (C);
+\fill[blue,opacity={.13*\o}] (D) -- ({\x+.5*cos(\b)},{\y+.5*sin(\b)}) arc (\b:\c:.5) -- cycle;
+\draw[blue,thick,opacity=\o] (B) -- (D) -- (C);
+\node[blue,ecris=\a,pulse=\p] at ($(A)+(287:.74)$) {$\theta$};
+\node[blue,opacity=\o,pulse=\q] at ({\x+.74*cos((\b+\c)/2)},{\y+.74*sin((\b+\c)/2)}) {$\theta$};
+\fill (A) circle (1.3pt) (B) circle (1.3pt) (C) circle (1.3pt);
+\fill[blue,opacity=\o] (D) circle (1.5pt);
+\node at (125:1.85) {$A$};
+\node at (205:1.87) {$B$};
+\node at (335:1.87) {$C$};
+\node[blue,opacity={max(0,min(1,(112-\t)/15))}] at (\t:1.87) {$D$};

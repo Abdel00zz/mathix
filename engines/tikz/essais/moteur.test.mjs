@@ -107,7 +107,7 @@ test('gestes : le cadre automatique est celui de la figure achevée, à tout ins
 test('gestes sur un texte : place, taille, part écrite', () => {
   const e = (o, u) => rend(`\\node[${o}] at (2,1) {$x$};`, { variables: { u } }).etiquettes[0];
   proche([e('vient={(0,1):\\u}', 0.5).x, e('vient={(0,1):\\u}', 1).x], [40, 80]); assert.equal(e('ecris=\\u', 0.5).part, 0.5); assert.equal(e('ecris=\\u', 1).part, undefined);
-  assert.equal(e('ecris=\\u', 0).op, 0); assert.ok(e('pulse=\\u', 0.5).z > 1.2); assert.equal(e('pulse=\\u', 1).z, undefined); assert.equal(e('pousse=\\u', 0.5).z, 0.5);
+  assert.equal(e('ecris=\\u', 0).op, 0); proche(e('pulse=\\u', 0.5).z, 1.12); assert.equal(e('pulse=\\u', 1).z, undefined); assert.equal(e('pousse=\\u', 0.5).z, 0.5);
 });
 test('un nœud animé garde sa place pour les traits qui s’y attachent', () => {
   const p = u => rend('\\node[draw,pousse=\\u,vient={(9,9):\\u}] (A) at (1,1) {a};\\coordinate (P) at (A.east);', { variables: { u } }).points.get('P').p;

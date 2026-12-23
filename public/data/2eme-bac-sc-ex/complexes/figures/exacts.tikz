@@ -1,0 +1,26 @@
+% valeurs à connaître : √1/2, √2/2, √3/2, lues sur le quart de cercle
+%! vue -0.42:1.4 -0.36:1.24
+% etape {À $\dfrac\pi3$, le cosinus vaut $\dfrac{\sqrt1}2$, c’est-à-dire $\dfrac12{.}$} : a=60 | e=1 | p=1
+% etape {À $\dfrac\pi4$, il vaut $\dfrac{\sqrt2}2{.}$} : a=45 | q=1
+% etape {À $\dfrac\pi6$, il vaut $\dfrac{\sqrt3}2{.}$} : a=30 | r=1
+% bilan {Sous la racine : $1$, $2$, $3{.}$ Pour le sinus, l’ordre inverse.} : s=1, t=1, u=1 ~cascade 2s
+\draw[->,gray] (-.1,0) -- (1.36,0) node[below left,font=\small,darkgray] {$\cos$};
+\draw[->,gray] (0,-.1) -- (0,1.2) node[right=4pt,font=\small,darkgray] {$\sin$};
+\draw[gray!70] (1,0) arc (0:90:1);
+\foreach \b/\w/\z in {60/\p/\u,45/\q/\t,30/\r/\s} {
+  \draw[gray!70,dashed,opacity=\w] (\b:1) -- ({cos(\b)},0);
+  \draw[gray!70,dashed,trace=\z] (\b:1) -- (0,{sin(\b)});
+  \fill[darkgray,opacity=\w] (\b:1) circle (.6pt);
+}
+\draw[blue,very thick,trace=\e] (0,0) -- ({cos(\a)},0);
+\draw[blue,dashed,trace=\e] ({cos(\a)},0) -- (\a:1);
+\draw[->,very thick,trace=\e] (0,0) -- (\a:1);
+\node [font=\small] at (60:1.15) {$\dfrac\pi3$};
+\node [font=\small] at (45:1.15) {$\dfrac\pi4$};
+\node [font=\small] at (30:1.15) {$\dfrac\pi6$};
+\node[blue,font=\small,ecris=\p] at (.49,-.17) {$\dfrac{\sqrt1}2$};
+\node[blue,font=\small,ecris=\q] at (.69,-.17) {$\dfrac{\sqrt2}2$};
+\node[blue,font=\small,ecris=\r] at (.89,-.17) {$\dfrac{\sqrt3}2$};
+\node[font=\small,ecris=\s] at (-.15,.47) {$\dfrac{\sqrt1}2$};
+\node[font=\small,ecris=\t] at (-.15,.69) {$\dfrac{\sqrt2}2$};
+\node[font=\small,ecris=\u] at (-.15,.91) {$\dfrac{\sqrt3}2$};

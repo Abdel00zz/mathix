@@ -1,8 +1,8 @@
 % |z − a| = |z − b| : les points à égale distance de A et de B
 %! vue -0.8:4.1 -1.8:2.8
-% etape {$|z-a|$ est la distance $AM$, et $|z-b|$ la distance $BM{.}$ On veut \bleu{$AM=BM$}.} : w=0 | e=1, f=1 ~cascade | g=1 0.6s
-% etape {$M$ se déplace en restant aussi loin de $A$ que de $B{.}$ Il dessine une \vrai{droite}.} : w=1 2.6s | h=1 0.7s
-% bilan {$|z-a|=|z-b|$ décrit la médiatrice de $[AB]{.}$}
+% etape {$M$ est aussi loin de $A$ que de $B{.}$} : w=0 | e=1, f=1 ~cascade | g=1 0.6s
+% etape {Il se déplace en gardant $AM=BM{.}$} : w=1 2.6s | h=1 0.7s
+% bilan {$|z-a|=|z-b|$ : la médiatrice de $[AB]$}
 %! calcule u = 1.9-3.6*\w
 %! calcule p = 1.6-.24254*\u
 %! calcule q = .4+.97014*\u
@@ -13,13 +13,13 @@
 \coordinate (M) at (\p,\q);
 \coordinate (H) at ({1.6-.24254*1.9},{.4+.97014*1.9});
 \draw[gray!55,dashed] (1.0665,2.5343) -- (2.061,-1.4437);
-\draw[thick,gray] (A) -- (B);
-\draw[green,very thick] (H) -- (M);
-\pic[draw=green,angle radius=3mm,opacity=\h] {right angle=B--I--H};
-\draw[blue,very thick,trace=\e] (A) -- (M);
-\draw[blue,very thick,trace=\f] (B) -- (M);
-\draw[blue,very thick,trace=\g] ({\p/2-.1*\q/\L},{\q/2+.1*\p/\L}) -- ({\p/2+.1*\q/\L},{\q/2-.1*\p/\L});
-\draw[blue,very thick,trace=\g] ({(\p+3.2)/2-.1*(\q-.8)/\L},{(\q+.8)/2+.1*(\p-3.2)/\L}) -- ({(\p+3.2)/2+.1*(\q-.8)/\L},{(\q+.8)/2-.1*(\p-3.2)/\L});
-\fill (A) circle (2.2pt) node[left=3pt] {$A(a)$} (B) circle (2.2pt) node[right=3pt] {$B(b)$};
-\fill[blue] (M) circle (2.6pt);
+\draw[gray] (A) -- (B);
+\draw[blue,very thick] (H) -- (M);
+\pic[draw=darkgray,angle radius=3mm,opacity=\h] {right angle=B--I--H};
+\draw[thick,trace=\e] (A) -- (M);
+\draw[thick,trace=\f] (B) -- (M);
+\draw[thick,trace=\g] ({\p/2-.1*\q/\L},{\q/2+.1*\p/\L}) -- ({\p/2+.1*\q/\L},{\q/2-.1*\p/\L});
+\draw[thick,trace=\g] ({(\p+3.2)/2-.1*(\q-.8)/\L},{(\q+.8)/2+.1*(\p-3.2)/\L}) -- ({(\p+3.2)/2+.1*(\q-.8)/\L},{(\q+.8)/2-.1*(\p-3.2)/\L});
+\fill (A) circle (1.5pt) node[left=3pt] {$A$} (B) circle (1.5pt) node[right=3pt] {$B$};
+\fill (M) circle (1.7pt);
 \node[right=5pt] at (M) {$M$};
