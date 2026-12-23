@@ -32,11 +32,12 @@
   --e1:20px;--e2:34px;--e3:68px;--e4:112px;
   --ui:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   /* L'encre dit, le bleu montre ce qu'il faut voir, le gris construit. Le mauve n'appartient
-     qu'au « ? » des titres et aux exemples, le rouge aux pièges. Pas de vert. */
+     qu'au « ? » des titres et aux exemples, le rouge aux pièges, l'orange aux puces. Pas de vert. */
   /* Titres : Marcellus n'existe qu'en graisse 400, jamais de gras. */
   --titre:'Marcellus',Georgia,serif;
   --signe:'Newsreader',Georgia,serif;
   --mauve:#7458b4;
+  --orange:#ff6a1a;--pd:7px;
   --main:'Caveat','Segoe Print','Bradley Hand',cursive;
   --livre:'Latin Modern','CMU Serif',Georgia,serif;
   --cm:KaTeX_Main,'Latin Modern','CMU Serif',serif;
@@ -246,12 +247,14 @@
 #xp .puces>li{position:relative;margin:0;padding-left:var(--pu,34px);break-inside:avoid}
 #xp .puces>li+li{margin-top:22px}
 #xp .puces .formule{margin:0}
-/* La puce : un anneau bleu, le même pour toutes les listes. */
-#xp .puces .nom-f::before,#xp :is(.idee,.cadre,.app) ul:not(.puces)>li::before{
-  content:"";position:absolute;left:3px;top:calc(.8em - 5px);width:10px;height:10px;
-  border:2.5px solid var(--accent);border-radius:50%;
+/* La puce : un petit disque orange, posé dans la première ligne, à mi-hauteur des minuscules.
+   Il fait partie du texte (largeur nette nulle) : une grande fraction peut hausser la ligne, il
+   descend avec elle. */
+#xp .puces .nom-f::before,#xp :is(.idee,.cadre,.app) ul:not(.puces)>li>div:first-child::before{
+  content:"";display:inline-block;width:var(--pd);height:var(--pd);border-radius:50%;background:var(--orange);
+  margin-left:calc(4px - var(--pu,34px));margin-right:calc(var(--pu,34px) - var(--pd) - 4px);
+  vertical-align:calc(.225em - var(--pd)/2);
 }
-#xp .puces .nom-f::before{left:calc(3px - var(--pu,34px))}
 /* À peine trop large (86 % et plus), la formule rétrécit sur sa ligne ; au-delà, elle garde sa
    taille et passe à la ligne devant un signe (--m : son plus long morceau). */
 #xp .eq>div>span{
@@ -624,7 +627,7 @@
   #xp .ouverture h2{align-items:flex-start;gap:14px}
   #xp h2 .let{width:42px;height:42px;border-radius:13px;font-size:calc(25px*var(--t));margin-top:-3px}
   #xp .app{padding:22px 18px 16px;border-radius:18px;margin-inline:-6px}
-  #xp{--pu:28px}
+  #xp{--pu:26px;--pd:6px}
   #xp .fig-box.recit{padding:20px 16px 10px;border-radius:18px;margin-inline:-6px;width:calc(100% + 12px);max-width:none}
   #xp .fig-box .recit-t{margin-top:18px;font-size:calc(18px*var(--t))}
   #xp .fig-box.recit:not(:has(.recit-t))::after{height:calc(18px*var(--t)*3.9 + 18px + 40px)}
@@ -698,7 +701,7 @@
   #xp .enonce{margin-top:1.2mm}
   #xp .formule{margin-top:2mm;break-inside:avoid}
   #xp ul.puces.puces{margin-top:3mm}
-  #xp{--pu:6mm}
+  #xp{--pu:6mm;--pd:1.5mm}
   #xp .puces>li+li{margin-top:3mm}
   #xp .nommee{gap:1.4mm 4mm}
   #xp :is(.nommee,.cle) .eq{--cx:3mm}
@@ -707,8 +710,6 @@
   #xp :is(.nommee,.cle) .eq{flex:0 1 auto!important;width:fit-content!important}
   #xp :is(.nommee,.cle) .eq>div{container-type:normal;padding:1.2mm var(--cx) 1.8mm!important}
   #xp :is(.nommee,.cle) .eq>div>span{font-size:1em}
-  #xp .puces .nom-f::before{left:calc(.4mm - var(--pu))!important}
-  #xp .puces .nom-f::before,#xp :is(.idee,.cadre,.app) ul:not(.puces)>li::before{left:.4mm;top:calc(.8em - 1.2mm);width:2.1mm;height:2.1mm;border-width:.5mm}
   #xp .eq>div{padding:.6mm 0;line-height:1.6;overflow:visible}
   #xp .lot{margin-top:3mm;gap:2mm 9mm;break-inside:avoid}
   #xp li{break-inside:avoid}
