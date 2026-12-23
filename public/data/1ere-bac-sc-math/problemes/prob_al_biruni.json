@@ -1,0 +1,173 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Peut-on mesurer la Terre depuis une colline ?",
+  "titleAr": "هل يمكن قياس الأرض من فوق تلة؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Ératosthène avait besoin de deux villes éloignées. Vers 1020, Al-Biruni n’a pas envie de traverser un désert. Il monte sur une colline, au fort de Nandana, et regarde l’horizon.",
+   "Depuis le sommet, l’horizon est un tout petit peu plus bas que l’horizontale. Ce petit angle contient la taille de la Terre."
+  ],
+  "portrait": {
+   "name": "Al-Biruni",
+   "dates": "973–1048",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Al_biruni_28-02-2010.jpg?width=480",
+   "alt": "Portrait de Al-Biruni"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La colline",
+   "title": "Quelle hauteur ?",
+   "titleAr": "ارتفاع التلة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Al-Biruni ne peut pas creuser jusqu’au pied. Depuis la plaine, il vise le sommet : $20^\\circ$ au-dessus du sol. Il avance de $325$ m vers la colline et vise encore : $30^\\circ$."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "On note $h$ la hauteur et $x$ la distance entre la seconde position et le pied de la verticale du sommet. Écrire deux équations.",
+         "indice": "Une tangente dans chaque triangle rectangle."
+        },
+        "\\mot{calculer}{Calculer} $h$."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Écrire les tangentes",
+       "body": [
+        "$\\tan30^\\circ=\\dfrac hx$ et $\\tan20^\\circ=\\dfrac h{x+\\blank[a1]{325}}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Éliminer $x$",
+       "body": [
+        "$325=\\dfrac h{\\tan20^\\circ}-\\dfrac h{\\tan30^\\circ}\\approx h\\,(2{,}7475-1{,}7321)$. Donc $h\\approx\\blank[a2]{320}$ m."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La Terre",
+   "title": "Que dit l’horizon ?",
+   "titleAr": "ماذا يخبرنا الأفق؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Au sommet, la visée vers l’horizon descend de $\\alpha=0{,}57^\\circ$ sous l’horizontale.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "al_biruni",
+       "recit": true,
+       "aspect": 1.5385,
+       "alt": "Une colline, la ligne de visée tangente à la Terre et le rayon au point de tangence",
+       "legend": "L’horizon est plus bas que l’horizontale",
+       "width": "520px"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $\\widehat{SOT}=\\alpha$.",
+         "indice": "La visée est tangente à la Terre, donc perpendiculaire au rayon $[OT]$."
+        },
+        "Montrer que $\\cos\\alpha=\\dfrac R{R+h}$, puis exprimer $R$.",
+        "\\mot{calculer}{Calculer} $R$ en kilomètres.",
+        {
+         "text": "Montrer que $R=\\dfrac{h\\cos\\alpha}{2\\sin^2\\frac\\alpha2}$. Pourquoi une petite erreur sur $\\alpha$ compte-t-elle beaucoup ?",
+         "indice": "$1-\\cos\\alpha=2\\sin^2\\dfrac\\alpha2$, et pour un petit angle $\\sin\\dfrac\\alpha2$ est presque proportionnel à $\\alpha$."
+        },
+        "Quel rayon trouve-t-on avec $0{,}55^\\circ$ ? Avec $0{,}60^\\circ$ ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Suivre les angles",
+       "body": [
+        "En $S$, l’horizontale est perpendiculaire à $(OS)$, donc $\\widehat{OST}=90^\\circ-\\alpha$. Le triangle $OTS$ est rectangle en $T$ : $\\widehat{SOT}=90^\\circ-(90^\\circ-\\alpha)=\\blank[a3]{\\alpha}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Lire le cosinus",
+       "body": [
+        "$OT=R$ et $OS=R+h$. On isole $R$ :",
+        {
+         "t": "eq",
+         "text": "$R=\\frac{h\\cos\\alpha}{1-\\cos\\alpha}$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Calculer",
+       "body": [
+        "$R\\approx\\dfrac{0{,}320\\times0{,}99995}{0{,}0000495}\\approx\\blank[a4]{6470}$ km. La valeur moderne est $6371$ km."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Voir la fragilité",
+       "body": [
+        "$\\alpha$ est petit et il est au \\blank[a5]{carré} au dénominateur : une erreur de $5\\,\\%$ sur $\\alpha$ donne environ $\\blank[a6]{10\\,\\%}$ d’erreur sur $R$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Essayer",
+       "body": [
+        "Avec $0{,}55^\\circ$ : $\\blank[a7]{6945}$ km. Avec $0{,}60^\\circ$ : $\\blank[a8]{5836}$ km. Trois centièmes de degré déplacent le résultat de plus de $450$ km : la méthode est belle, mais il faut un instrument très précis."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "La tangente à un cercle est perpendiculaire au rayon.",
+        "$1-\\cos\\alpha=2\\sin^2\\dfrac\\alpha2$."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

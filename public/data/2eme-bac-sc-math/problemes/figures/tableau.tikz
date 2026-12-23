@@ -1,0 +1,18 @@
+% tableau de y=1 à y=4 en x=0 ; œil (x,0) ; cercle par (0,1),(0,4),(x,0) : centre (h,2.5), h=(x^2+4)/(2x)... 
+%! vue -1:7.3 -0.8:5.3
+%! calcule h = (\x*\x+4)/(2*\x)
+%! calcule r = sqrt(\h*\h+2.25)
+%! calcule b = atan(4/\x)
+%! calcule c = atan(1/\x)
+% etape {Le tableau est entre $1$ et $4$ m au-dessus des yeux.} : x=6 | g=1 1.4s | v=1 0.8s
+% etape {On avance : l’\orange{angle de vue} grandit.} : x=2 3.4s
+% etape {Trop près, il diminue.} : x=.8 1.8s | x=2 1.8s
+% bilan {Meilleure place : \bleu{$2$ m}, là où le cercle touche la ligne des yeux.} : k=1 1.4s | p=1 0.5s
+\draw[gray,dashed,opacity=\g] (0,0) -- (7,0); \draw[gray,opacity=\g] (0,-.5) -- (0,4.8);
+\filldraw[fill=blue!35,draw=blue,line width=1.4pt,opacity=\g] (-.22,1) rectangle (0,4);
+\draw[blue,thick,trace=\k] ($(\h,2.5)+(0,-\r)$) arc (-90:270:\r);
+\fill[orange!25,opacity=\v] (\x,0) -- (0,1) -- (0,4) -- cycle;
+\draw[orange,thick,opacity=\v] (0,1) -- (\x,0) -- (0,4);
+\draw[orange,line width=1.8pt,opacity=\v] ($(\x,0)+({180-\c}:.85)$) arc ({180-\c}:{180-\b}:.85);
+\fill[opacity=\g] (\x,0) circle (3.2pt); \node[orange,opacity=\v,pulse=\p] at ($(\x,0)+(50:1.1)$) {$\num[0]{\b-\c}^\circ$};
+\node[left,opacity=\g] at (-.2,1) {$1$}; \node[left,opacity=\g] at (-.2,4) {$4$}; \draw[<->,opacity=\k] (0,-.35) -- (\x,-.35); \node[right,opacity=\k] at (2.1,-.4) {$2$ m};

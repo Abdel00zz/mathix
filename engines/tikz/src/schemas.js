@@ -3,6 +3,7 @@
 import { compile, ErreurTikz } from './expression.js';
 import { ALGEBRE } from './algebre.js';
 import { ETUDES } from './etudes.js';
+import { SCENES } from './scenes.js';
 import { N, etape } from './outils-schemas.js';
 import { analyse, options, coupe, nu, groupe } from './lecture.js';
 
@@ -27,6 +28,7 @@ class Schema {
 const S = {
   ...ALGEBRE,
   ...ETUDES,
+  ...SCENES,
   droitegraduee: { o: ['nom', 'sans valeurs', 'marge'], f(s) {
     const B = s.bornes(s.arg(0), 1), m = s.opt('marge', 0.5), h = N(2.6 * s.u), L = s.suite(B);
     return `\\draw[->${s.plus}] (${N(B[0] - m)},0) -- (${N(B[1] + m)},0)${s.txt('nom') ? ` node[right] {${s.txt('nom')}}` : ''};

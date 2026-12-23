@@ -1,0 +1,174 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Peut-on retrouver un trésor sans le point de départ ?",
+  "titleAr": "هل نجد الكنز دون نقطة البداية؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "« Pars du puits. Marche jusqu’au palmier, tourne à droite, marche autant et plante un bâton. Reviens au puits. Marche jusqu’à l’olivier, tourne à gauche, marche autant et plante un second bâton. Le trésor est au milieu. »",
+   "Sur l’île, le palmier et l’olivier sont là. Mais le puits a disparu depuis longtemps. Le physicien George Gamow a rendu célèbre ce genre d’énigme en 1947. Les nombres complexes la résolvent en trois lignes."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le calcul",
+   "title": "Où est le trésor ?",
+   "titleAr": "أين الكنز؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On prend un repère orthonormé où le palmier $A$ a pour affixe $-2$ et l’olivier $B$ a pour affixe $2$ (une unité vaut $10$ m). Le puits $G$ a une affixe inconnue $g$. On note $P$ et $Q$ les deux bâtons, $T$ le trésor.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "tresor",
+       "recit": true,
+       "aspect": 1.3333,
+       "alt": "Deux arbres fixes, un puits mobile, deux bâtons mobiles et un milieu fixe",
+       "legend": "Le puits bouge, le trésor ne bouge pas"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quand on arrive en $A$ depuis $G$, on tourne à droite d’un quart de tour. \\mot{montrer}{Montrer que} $p=a-i(a-g)$.",
+         "indice": "Le vecteur qui prolonge la marche est $\\vec{GA}$. Tourner à droite, c’est multiplier par $-i$."
+        },
+        "Montrer de même que $q=b+i(b-g)$.",
+        "\\mot{calculer}{Calculer} l’affixe $t$ du milieu de $[PQ]$. Que remarque-t-on ?",
+        "Où faut-il creuser ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Tourner à droite",
+       "body": [
+        "$\\vec{AP}$ a pour affixe $\\blank[a1]{-i}\\,(a-g)$, donc $p=a-i(a-g)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Tourner à gauche",
+       "body": [
+        "Un quart de tour à gauche correspond à $\\blank[a2]{i}$ : $q=b+i(b-g)$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Prendre le milieu",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "t",
+           "=",
+           "\\dfrac{a-ia+ig+b+ib-ig}2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\dfrac{a+b}2+i\\,\\dfrac{b-a}2"
+          ]
+         ]
+        },
+        "L’affixe $\\blank[a3]{g}$ du puits a disparu."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Creuser",
+       "body": [
+        "Avec $a=-2$ et $b=2$ : $t=\\blank[a4]{2i}$. On part du milieu des deux arbres et l’on marche $20$ m, perpendiculairement à la ligne des arbres."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Les variantes",
+   "title": "Et si le pirate s’était trompé ?",
+   "titleAr": "ماذا لو أخطأ القرصان؟",
+   "blocks": [
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} le triangle $ATB$ est rectangle et isocèle en $T$.",
+         "indice": "Calculer $\\dfrac{b-t}{a-t}$."
+        },
+        {
+         "text": "Le pirate tourne \\textbf{à gauche} aux deux arbres. Où est alors le milieu ? Peut-on encore trouver le trésor ?",
+         "indice": "Refaire le calcul avec $p=a+i(a-g)$."
+        },
+        {
+         "text": "On garde « droite puis gauche », mais avec un angle $\\theta$ à la place d’un angle droit. Montrer que le trésor ne dépend toujours pas du puits quand $\\theta=\\dfrac\\pi2$ seulement, si $0<\\theta<\\pi$.",
+         "indice": "$p=a+\\mathrm e^{-i\\theta}(a-g)$ et $q=b+\\mathrm e^{i\\theta}(b-g)$. Regarder le coefficient de $g$."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Diviser",
+       "body": [
+        "$\\dfrac{2-2i}{-2-2i}=\\dfrac{(2-2i)(-2+2i)}{8}=\\blank[a5]{i}$ : module $1$, argument $\\dfrac\\pi2$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Garder $g$",
+       "body": [
+        "$t=\\dfrac{a+b}2+i\\,\\dfrac{a+b}2-\\blank[a6]{ig}$ : ici, $t=-ig$. Le trésor tourne avec le puits : il est \\blank[a7]{perdu}."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Isoler $g$",
+       "body": [
+        "Dans $p+q$, le coefficient de $g$ est $-\\left(\\mathrm e^{i\\theta}+\\mathrm e^{-i\\theta}\\right)=\\blank[a8]{-2\\cos\\theta}$. Il est nul seulement pour $\\theta=\\blank[a9]{\\dfrac\\pi2}$ : sans angle droit, pas de trésor."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Multiplier par $i$ : quart de tour à gauche. Par $-i$ : quart de tour à droite.",
+        "Quand une donnée manque, on lui donne un nom et on calcule : elle peut disparaître."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Trois points alignés : un calcul suffit-il ?",
+  "titleAr": "ثلاث نقط مستقيمية: هل يكفي الحساب؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Vers l’an 100, à Alexandrie, Ménélaüs coupe un triangle par une droite. Il trouve une relation entre trois rapports. Deux siècles plus tard, dans la même ville, Pappus croise des parallèles entre deux droites.",
+   "Leurs figures semblent compliquées. Deux idées simples suffisent : mesurer la distance à une droite, et multiplier un vecteur par un nombre."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La droite",
+   "title": "Quelle relation ?",
+   "titleAr": "مبرهنة مينيلاوس",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Une droite $(d)$ coupe $(BC)$ en $M$, $(CA)$ en $N$ et $(AB)$ en $P$, sans passer par un sommet. On écrit $\\vec{MB}=m\\,\\vec{MC}$, $\\vec{NC}=n\\,\\vec{NA}$ et $\\vec{PA}=p\\,\\vec{PB}$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "menelaus",
+       "recit": true,
+       "aspect": 1.58,
+       "alt": "Un triangle coupé par une droite en trois points, avec les distances des sommets à la droite",
+       "legend": "Trois distances à la même droite"
+      },
+      "Soit $ax+by+c=0$ une équation de $(d)$. Pour un point $X(x\\,;y)$, on pose $f(X)=ax+by+c$ : ce nombre est nul sur la droite, et il grandit avec la distance."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} si $\\vec{MB}=m\\,\\vec{MC}$ et $f(M)=0$, alors $f(B)=m\\,f(C)$.",
+         "indice": "Exprimer les coordonnées de $B$ avec celles de $M$ et de $C$."
+        },
+        {
+         "text": "En déduire la valeur du produit $mnp$.",
+         "indice": "Écrire les trois égalités l’une sous l’autre, puis les multiplier."
+        },
+        {
+         "text": "Réciproquement, on suppose $mnp=1$. Montrer que $M$, $N$ et $P$ sont alignés.",
+         "indice": "Nommer $P'$ le point où $(MN)$ coupe $(AB)$."
+        },
+        "Dans un triangle, $M$ est tel que $\\vec{MB}=4\\,\\vec{MC}$ et $N$ est le milieu de $[AC]$. Où la droite $(MN)$ coupe-t-elle $(AB)$ ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Passer aux coordonnées",
+       "body": [
+        "$x_B-x_M=m(x_C-x_M)$, et de même pour $y$. Donc $f(B)-f(M)=m\\,(f(C)-f(M))$. Comme $f(M)=\\blank[a1]{0}$, on obtient $f(B)=m\\,f(C)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Multiplier",
+       "body": [
+        "$f(B)=m\\,f(C)$, $f(C)=n\\,f(A)$ et $f(A)=p\\,f(B)$. On multiplie, puis on simplifie par $f(A)f(B)f(C)$, qui n’est pas nul :",
+        {
+         "t": "eq",
+         "text": "$m\\,n\\,p=1$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer deux points",
+       "body": [
+        "La droite $(MN)$ coupe $(AB)$ en $P'$, avec $\\vec{P'A}=p'\\,\\vec{P'B}$ et $mnp'=1$. Donc $p'=\\blank[a2]{p}$ : $P$ et $P'$ partagent $[AB]$ de la même façon, ils sont confondus. ($(MN)$ n’est pas parallèle à $(AB)$ : sinon on aurait $mn=1$, donc $p=1$, impossible car $A\\neq B$.)"
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Appliquer",
+       "body": [
+        "$m=4$ et $n=-1$ : $p=\\blank[a3]{-\\dfrac14}$. Donc $\\vec{PA}=-\\dfrac14\\,\\vec{PB}$ : $P$ est entre $A$ et $B$, avec $AP=\\blank[a4]{\\dfrac15}\\,AB$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Les parallèles",
+   "title": "Et entre deux droites ?",
+   "titleAr": "مبرهنة بابوس",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Deux droites se coupent en $O$. On place $A$, $B$, $C$ sur la première, $A'$, $B'$, $C'$ sur la seconde, tous différents de $O$. On sait que $(AB')\\parallel(BA')$ et $(BC')\\parallel(CB')$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "menelaus2",
+       "recit": true,
+       "aspect": 1.4902,
+       "alt": "Deux droites sécantes et trois paires de parallèles entre elles, pendant que les points bougent",
+       "legend": "Deux parallèles en donnent une troisième"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "On pose $\\vec{OB}=k\\,\\vec{OA}$. \\mot{montrer}{Montrer que} $\\vec{OA'}=k\\,\\vec{OB'}$.",
+         "indice": "Théorème de Thalès dans les triangles $OAB'$ et $OBA'$."
+        },
+        "On pose $\\vec{OC}=\\ell\\,\\vec{OB}$. Que peut-on dire de $\\vec{OB'}$ et de $\\vec{OC'}$ ?",
+        {
+         "text": "\\mot{exprimer}{Exprimer} $\\vec{OC}$ avec $\\vec{OA}$, puis $\\vec{OA'}$ avec $\\vec{OC'}$.",
+         "indice": "Enchaîner les deux multiplications."
+        },
+        "Conclure sur les droites $(AC')$ et $(CA')$."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Appliquer Thalès",
+       "body": [
+        "$(AB')\\parallel(BA')$ : le même nombre fait passer de $A$ à $B$ et de $B'$ à $A'$. Donc $\\vec{OA'}=\\blank[a5]{k}\\,\\vec{OB'}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Recommencer",
+       "body": [
+        "$(BC')\\parallel(CB')$ donne $\\vec{OB'}=\\blank[a6]{\\ell}\\,\\vec{OC'}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Enchaîner",
+       "body": [
+        "$\\vec{OC}=\\ell k\\,\\vec{OA}$ et $\\vec{OA'}=k\\ell\\,\\vec{OC'}$. L’ordre des facteurs ne compte pas : c’est \\blank[a7]{le même} nombre."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Soustraire",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\vec{CA’}",
+           "=",
+           "\\vec{OA’}-\\vec{OC}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "k\\ell\\,(\\vec{OC’}-\\vec{OA})"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "k\\ell\\,\\vec{AC’}"
+          ]
+         ]
+        },
+        "Les deux vecteurs sont \\blank[a8]{colinéaires} : $(AC')\\parallel(CA')$."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Alignement de $M$, $N$, $P$ sur les côtés d’un triangle : le produit des trois rapports vaut $1$.",
+        "Le théorème de Pappus dit, avec une figure, que $k\\ell=\\ell k$."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

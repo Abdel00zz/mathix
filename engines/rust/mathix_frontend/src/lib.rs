@@ -616,6 +616,7 @@ impl App {
                 self.rev_state.zoom = self.store.profile["revZoom"].as_i64().map(|z| z as i32).unwrap_or(100).clamp(80, 140);
                 self.rev_state.last_activity_at = self.now_ms;
                 if !same_sheet {
+                    self.exo_state.reset_hints();
                     self.rev_state.all_blanks = false;
                     self.rev_state.all_open = false;
                     self.rev_state.last_blank_at = 0;
@@ -687,9 +688,7 @@ impl App {
                 effs.push(json!({ "type": "timer", "active": false }));
                 self.exo_state.elapsed_sec = 0;
                 self.load_exo_prefs();
-                self.exo_state.open_hints.clear();
-                self.exo_state.all_hints = false;
-                self.exo_state.reset_hint_tracking();
+                self.exo_state.reset_hints();
                 let mp = self.class_manifest_path(class_id);
                 let ch_man = format!("data/{class_id}/{chapter_id}/manifest.json");
                 self.failed_paths.remove(&Self::canonical_path(&mp));
@@ -701,9 +700,7 @@ impl App {
                 self.exo_state.elapsed_sec = 0;
                 self.exo_state.session_at = self.now_ms;
                 self.load_exo_prefs();
-                self.exo_state.open_hints.clear();
-                self.exo_state.all_hints = false;
-                self.exo_state.reset_hint_tracking();
+                self.exo_state.reset_hints();
                 if !self.is_admin && !self.store.is_authenticated() {
                     let mp = self.class_manifest_path(class_id);
                     self.queue_fetch(effs, &mp, true);
@@ -720,9 +717,7 @@ impl App {
                 self.exo_state.session_at = self.now_ms;
                 self.load_exo_prefs();
                 self.exo_state.active_exam_idx = 0;
-                self.exo_state.open_hints.clear();
-                self.exo_state.all_hints = false;
-                self.exo_state.reset_hint_tracking();
+                self.exo_state.reset_hints();
                 let is_sim = crate::views::simulation::simulation_id_from_path(path).is_some();
                 self.failed_paths.remove(&Self::canonical_path(path));
                 if !is_sim {
@@ -850,6 +845,7 @@ impl App {
             pct_tip: &a.summary_tooltip,
             stage: a.mastery_stage,
             preview: false,
+            indices: self.exo_state.open_hints.clone(),
         };
         crate::views::express::render_express_view(doc, &page)
     }

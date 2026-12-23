@@ -1,0 +1,177 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Un test positif veut-il dire malade ?",
+  "titleAr": "هل التحليل الإيجابي يعني المرض؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Un test détecte $99\\,\\%$ des malades. Le vôtre est positif. Vous avez sûrement la maladie ? Non : dans l’exemple de ce problème, il y a cinq chances sur six que vous soyez en bonne santé.",
+   "Pour comprendre, il suffit d’imaginer mille personnes et de les compter. Laplace a donné la formule générale à la fin du XVIIIᵉ siècle."
+  ],
+  "portrait": {
+   "name": "Pierre-Simon de Laplace",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Pierre-Simon,_marquis_de_Laplace_(1745-1827)_-_Gu%C3%A9rin.jpg?width=480",
+   "alt": "Portrait de Pierre-Simon de Laplace",
+   "dates": "1749–1827"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le premier test",
+   "title": "Suis-je malade ?",
+   "titleAr": "الاختبار الأول",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Une maladie touche $1\\,\\%$ de la population. Le test est positif pour $99\\,\\%$ des malades. Il est aussi positif, par erreur, pour $5\\,\\%$ des personnes saines. On note $M$ « être malade » et $T$ « avoir un test positif ».",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "test_medical",
+       "recit": true,
+       "aspect": 1.8214,
+       "alt": "Mille points : dix malades en orange, cinquante faux positifs cerclés de bleu",
+       "legend": "Mille personnes, soixante tests positifs"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Sur $1000$ personnes, combien de malades ? Combien de tests positifs, à peu près ?",
+        {
+         "text": "\\mot{calculer}{Calculer} $P(T)$.",
+         "indice": "Formule des probabilités totales, avec $M$ et $\\bar M$."
+        },
+        "Calculer $P_T(M)$. \\mot{comparer}{Comparer} avec $P_M(T)$.",
+        "Un test est négatif. Quelle est la probabilité d’être malade quand même ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Compter",
+       "body": [
+        "$\\blank[a1]{10}$ malades et $990$ personnes saines. Tests positifs : environ $10+\\blank[a2]{50}=60$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Additionner deux chemins",
+       "body": [
+        "$P(T)=0{,}01\\times0{,}99+0{,}99\\times0{,}05=0{,}0099+0{,}0495=\\blank[a3]{0{,}0594}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Retourner la condition",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$P_T(M)=\\frac{P(M)\\,P_M(T)}{P(T)}=\\frac{0{,}0099}{0{,}0594}=\\frac16$",
+         "encadre": true
+        },
+        "$P_M(T)=0{,}99$, mais $P_T(M)\\approx\\blank[a4]{0{,}17}$ : ne pas échanger les deux."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Rassurer",
+       "body": [
+        "$\\dfrac{0{,}01\\times0{,}01}{1-0{,}0594}\\approx\\blank[a5]{0{,}0001}$ : une chance sur dix mille. Un test négatif est très fiable."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le second test",
+   "title": "Que change un deuxième test ?",
+   "titleAr": "الاختبار الثاني",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On note maintenant $x$ la proportion de malades dans le groupe testé. On suppose que deux tests faits sur la même personne se trompent indépendamment."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $P_T(M)=\\dfrac{99x}{94x+5}$.",
+         "indice": "Remplacer $0{,}01$ par $x$, puis multiplier par $100$."
+        },
+        "Étudier les variations de cette fonction sur $[0\\,;1]$.",
+        "Une personne positive refait le test, et il est encore positif. Quelle est maintenant la probabilité qu’elle soit malade ?",
+        "Un médecin ne teste que des patients qui ont déjà des signes de la maladie : $x=0{,}3$. Que devient $P_T(M)$ ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Remplacer",
+       "body": [
+        "$\\dfrac{0{,}99x}{0{,}99x+0{,}05(1-x)}=\\dfrac{99x}{99x+5-\\blank[a6]{5x}}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Dériver",
+       "body": [
+        "La dérivée vaut $\\dfrac{99\\times5}{(94x+5)^2}>0$ : la fonction est \\blank[a7]{croissante}. Plus la maladie est fréquente dans le groupe, plus un test positif compte."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Recommencer avec $x=\\dfrac16$",
+       "body": [
+        "Le groupe des positifs contient $\\dfrac16$ de malades. Donc $\\dfrac{99\\times\\frac16}{94\\times\\frac16+5}=\\dfrac{99}{124}\\approx\\blank[a8]{0{,}80}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Choisir qui tester",
+       "body": [
+        "$\\dfrac{29{,}7}{33{,}2}\\approx\\blank[a9]{0{,}89}$. Le même test, sur un autre groupe, dit autre chose."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "$P_T(M)$ et $P_M(T)$ sont deux nombres différents.",
+        "Quand une maladie est rare, les erreurs sur les personnes saines sont plus nombreuses que les malades."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

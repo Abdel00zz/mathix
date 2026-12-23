@@ -1,0 +1,10 @@
+% rectangle [0;pi] x [0;2,5] ; courbe 2 sin ; abscisse x2, ordonnée x1.3
+%! vue -1:7 -1:4
+% etape {Chaque lancer donne un point $(\theta\,;x){.}$} : n=0 | g=1 1.2s | n=1 3.4s ~lineaire
+% etape {Sous la courbe, l’aiguille \orange{touche}.} : c=1 1.6s | r=1 1s
+% bilan {La probabilité est un rapport de deux \bleu{aires}.} : p=1 0.8s
+\region[fill=orange!28,opacity=\r]{2.6*sin(deg(\x/2))-\y}{0:6.2832}{0:3.25}
+\foreach \i in {1,...,140} \fill[gray!80,opacity={borne(140*\n-\i)}] ({6.2832*hasard(\i)},{3.25*hasard(\i,1)}) circle (1.4pt);
+\draw[thick,trace=\g] (0,0) rectangle (6.2832,3.25);
+\draw[orange,line width=2pt,trace=\c,domain=0:6.2832,samples=60] plot (\x,{2.6*sin(deg(\x/2))});
+\node[opacity=\g] at (6.2832,-.42) {$\pi$}; \node[opacity=\g] at (0,-.42) {$0$}; \node[left=2pt,opacity=\g] at (0,3.1) {$\dfrac\ell2$}; \node[orange,fill=white,inner sep=2pt,above=3pt,opacity=\c] at (3.1416,2.55) {$\dfrac a2\sin\theta$};

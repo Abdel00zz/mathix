@@ -1,182 +1,83 @@
+// Les problèmes des classes de sciences mathématiques : 25 en 1re bac, 24 en 2e bac, au format
+// express, chacun avec ses questions, ses indices, sa correction et au moins une figure.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import * as MT from '../vendor/mathix-tikz/mathix-tikz.js';
+import { verifie } from '../assets/js/express/tikz-verif.js';
 
-const kMod = { exports: {} };
-vm.runInNewContext(fs.readFileSync(path.resolve('vendor/katex/katex.min.js'), 'utf8'), {
-  module: kMod,
-  exports: kMod.exports,
-  console,
-});
-const katex = kMod.exports;
+const k = { exports: {} };
+vm.runInNewContext(fs.readFileSync(path.resolve('vendor/katex/katex.min.js'), 'utf8'), { module: k, exports: k.exports, console });
+const katex = k.exports;
 
-const DIR = path.resolve('public/data/2eme-bac-sc-math/problemes');
-const INDEX_PATH = path.join(DIR, 'index.json');
-const indexData = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
+const lis = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const CLASSES = { '1ere-bac-sc-math': 25, '2eme-bac-sc-math': 24 };
+const dossier = (c) => `public/data/${c}/problemes`;
+const INDEX = Object.fromEntries(Object.keys(CLASSES).map((c) => [c, lis(`${dossier(c)}/index.json`)]));
+const EXPRESS = Object.keys(CLASSES).flatMap((c) => INDEX[c].problemes.map((p) => ({ c, p, d: lis(`public/${p.path}`) })).filter((x) => x.d.format === 'express'));
+const textes = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.entries(o).filter(([n]) => !['ref', 'src', 'id', 'kind'].includes(n)).flatMap(([, v]) => textes(v)) : []);
+const blocs = (d) => d.sections.flatMap((s) => s.blocks);
+const corps = (b) => [...(b.body ?? []), ...(b.enonce ?? []), ...(b.etapes ?? []).flatMap((e) => e.body)];
 
-// The 35 PDF-sourced problem files (Problème 1.1 through 1.35)
-const PDF_FILES = [
-  'prob_fleche.json', 'prob_empreintes.json', 'prob_lacet.json', 'prob_mille_feuille.json',
-  'prob_materiau_enroule.json', 'prob_phares.json', 'prob_drones.json', 'prob_robots.json',
-  'prob_planeur.json', 'prob_poissons.json', 'prob_population.json', 'prob_virus.json',
-  'prob_temperature.json', 'prob_pascal_fermat.json', 'prob_vote.json', 'prob_dictionnaire.json',
-  'prob_sudoku.json', 'prob_racine_carree.json', 'prob_base_douze.json', 'prob_toiture.json',
-  'prob_boite.json', 'prob_tirant_eau.json', 'prob_contenants.json', 'prob_empilement.json',
-  'prob_meridien.json', 'prob_terre_lune.json', 'prob_bitcoin.json', 'prob_emprunt.json',
-  'prob_impots.json', 'prob_voiture.json', 'prob_nicomaque.json', 'prob_euler.json',
-  'prob_menelaus.json', 'prob_buffon.json', 'prob_benford.json',
-];
-
-const VALID_BLOCK_TYPES = new Set([
-  'intro', 'text', 'definition', 'theorem', 'proposition', 'lemma', 'corollary',
-  'consequence', 'property', 'method', 'technique', 'strategy', 'proof', 'example',
-  'counterexample', 'remark', 'warning', 'tip', 'recall', 'rappel', 'summary',
-  'keypoint', 'intuition', 'algorithm', 'checklist', 'application', 'problem',
-  'hint', 'solution', 'exploration', 'objectif', 'conclusion', 'convention',
-  'notation', 'vocabulaire', 'culture', 'erreur', 'savoir', 'historique',
-]);
-
-function checkBalancedBracesForMacro(text, macro) {
-  let idx = 0;
-  while ((idx = text.indexOf(macro, idx)) !== -1) {
-    const after = idx + macro.length;
-    if (text[after] !== '{') { idx = after; continue; }
-    let depth = 0;
-    let closed = false;
-    for (let i = after; i < text.length; i++) {
-      if (text[i] === '\\') { i++; continue; }
-      if (text[i] === '{') depth++;
-      else if (text[i] === '}') {
-        depth--;
-        if (depth === 0) { closed = true; idx = i + 1; break; }
-      }
+test('chaque index mène à des problèmes qui existent, avec un thème et une difficulté connus', () => {
+  for (const [c, n] of Object.entries(CLASSES)) {
+    const themes = new Set(INDEX[c].themes.map((t) => t.id)), L = INDEX[c].problemes;
+    assert.equal(EXPRESS.filter((x) => x.c === c).length, n, c);
+    for (const cle of ['id', 'path', 'title']) assert.equal(new Set(L.map((p) => p[cle])).size, L.length, `${c} : ${cle} répété`);
+    for (const p of L) {
+      assert.ok(themes.has(p.theme), `${p.id} : thème « ${p.theme} »`);
+      assert.ok(['facile', 'moyen', 'difficile'].includes(p.difficulty), p.id);
+      assert.ok(p.path.startsWith(`data/${c}/problemes/`), p.path);
     }
-    if (!closed) return false;
-  }
-  return true;
-}
-
-function extractMathSegments(text) {
-  const segs = [];
-  let i = 0;
-  while (i < text.length) {
-    if (text[i] === '\\' && text[i + 1] === '$') { i += 2; continue; }
-    if (text[i] === '$' && text[i + 1] === '$') {
-      const end = text.indexOf('$$', i + 2);
-      assert.ok(end !== -1, `Unclosed $$ in: ${text.slice(i, i + 80)}`);
-      segs.push({ display: true, tex: text.slice(i + 2, end) });
-      i = end + 2;
-      continue;
-    }
-    if (text[i] === '$') {
-      const end = text.indexOf('$', i + 1);
-      assert.ok(end !== -1, `Unclosed $ in: ${text.slice(i, i + 80)}`);
-      segs.push({ display: false, tex: text.slice(i + 1, end) });
-      i = end + 1;
-      continue;
-    }
-    i++;
-  }
-  return segs;
-}
-
-test('index.json maps all 35 PDF problems with matching titles, subtitles, and valid themes', () => {
-  const validThemes = new Set((indexData.themes ?? []).map((t) => t.id));
-  const byFile = new Map((indexData.problemes ?? []).map((it) => [path.basename(it.path), it]));
-  assert.equal(PDF_FILES.length, 35);
-  for (let i = 0; i < PDF_FILES.length; i++) {
-    const file = PDF_FILES[i];
-    const entry = byFile.get(file);
-    assert.ok(entry, `Missing index.json entry for ${file}`);
-    assert.ok(validThemes.has(entry.theme), `Invalid theme "${entry.theme}" for ${file}`);
-    const data = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
-    assert.equal(data.header.title, entry.title, `Title mismatch for ${file}`);
-    assert.equal(data.header.subtitle, entry.subtitle, `Subtitle mismatch for ${file}`);
-    assert.ok(
-      data.header.subtitle.startsWith(`Problème 1.${i + 1} `),
-      `Expected subtitle starting with "Problème 1.${i + 1} " in ${file}, got "${data.header.subtitle}"`
-    );
+    for (const t of themes) assert.ok(L.some((p) => p.theme === t), `${c} : thème vide « ${t} »`);
   }
 });
 
-test('all 35 PDF problems have complete pedagogical A-to-Z structure and valid schema', () => {
-  for (const file of PDF_FILES) {
-    const data = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
-    assert.ok(data.header?.title?.length > 2, `${file}: missing header.title`);
-    assert.ok(data.header?.subtitle?.length > 5, `${file}: missing header.subtitle`);
-    assert.ok(Array.isArray(data.sections) && data.sections.length >= 3, `${file}: expected >= 3 sections`);
-
-    const types = new Set();
-    let blankCount = 0;
-    let totalChars = 0;
-
-    for (const sec of data.sections) {
-      assert.ok(sec.id && typeof sec.id === 'string', `${file}: missing section.id`);
-      assert.ok(Array.isArray(sec.blocks) && sec.blocks.length > 0, `${file}:${sec.id}: empty blocks`);
-      for (const blk of sec.blocks) {
-        assert.ok(VALID_BLOCK_TYPES.has(blk.type), `${file}:${sec.id}: invalid block type "${blk.type}"`);
-        assert.ok(typeof blk.content === 'string' && blk.content.trim().length > 10, `${file}:${sec.id}: empty block content`);
-        types.add(blk.type);
-        totalChars += blk.content.length;
-        blankCount += (blk.content.match(/\\blank\{/g) || []).length;
-
-        // No draft/informal English leftovers
-        assert.doesNotMatch(blk.content, /\bwait\b/i, `${file}:${sec.id}: draft word "wait" found`);
-        assert.doesNotMatch(blk.content, /\(Note\s*:/i, `${file}:${sec.id}: draft "(Note :" aside found`);
-        assert.doesNotMatch(blk.content, /\\begin\{tabular\}/, `${file}:${sec.id}: unsupported tabular environment`);
-
-        // Balanced braces on key macros
-        assert.ok(checkBalancedBracesForMacro(blk.content, '\\blank'), `${file}:${sec.id}: unbalanced \\blank{}`);
-        assert.ok(checkBalancedBracesForMacro(blk.content, '\\textbf'), `${file}:${sec.id}: unbalanced \\textbf{}`);
-        assert.ok(checkBalancedBracesForMacro(blk.content, '\\textit'), `${file}:${sec.id}: unbalanced \\textit{}`);
-
-        // Balanced enumerate/itemize environments
-        const openEnum = (blk.content.match(/\\begin\{enumerate\}/g) || []).length;
-        const closeEnum = (blk.content.match(/\\end\{enumerate\}/g) || []).length;
-        assert.equal(openEnum, closeEnum, `${file}:${sec.id}: unbalanced enumerate`);
-        const openItem = (blk.content.match(/\\begin\{itemize\}/g) || []).length;
-        const closeItem = (blk.content.match(/\\end\{itemize\}/g) || []).length;
-        assert.equal(openItem, closeItem, `${file}:${sec.id}: unbalanced itemize`);
-      }
+test('un problème a une introduction, des questions corrigées une à une, des indices et un résumé', () => {
+  for (const { p, d } of EXPRESS) {
+    assert.equal(d.header.title, p.title, p.id);
+    assert.ok(d.accueil.intro.length >= 2, `${p.id} : introduction`);
+    const A = blocs(d).filter((b) => b.type === 'application');
+    assert.ok(A.length >= 2 || d.sections.length >= 2, `${p.id} : parties`);
+    assert.ok(blocs(d).some((b) => b.type === 'cadre'), `${p.id} : résumé`);
+    let indices = 0;
+    for (const b of A) {
+      const items = b.enonce.filter((x) => x.items).flatMap((x) => x.items);
+      indices += items.filter((x) => x.indice).length;
+      for (const e of b.etapes) assert.ok(e.titre && e.body.length, `${p.id} : étape vide`);
+      if (items.length > 1) assert.deepEqual([...new Set(b.etapes.map((e) => e.q))], items.map((_, i) => i + 1), `${p.id} : une correction par question`);
     }
-
-    assert.ok(types.has('problem'), `${file}: missing problem block`);
-    assert.ok(types.has('hint'), `${file}: missing hint block`);
-    assert.ok(types.has('solution'), `${file}: missing solution block`);
-    assert.ok(types.has('summary'), `${file}: missing summary block`);
-    assert.ok(types.has('historique') || types.has('culture'), `${file}: missing historique/culture block`);
-    assert.ok(blankCount >= 2, `${file}: expected >= 2 interactive \\blank{} reveals, found ${blankCount}`);
-    assert.ok(totalChars >= 3500, `${file}: content too short (${totalChars} chars)`);
+    assert.ok(indices >= 2, `${p.id} : ${indices} indice(s)`);
+    const trous = [...JSON.stringify(d).matchAll(/\\\\blank\[(\w+)\]\{/g)].map((m) => m[1]);
+    assert.ok(trous.length >= 4 && new Set(trous).size === trous.length, `${p.id} : trous`);
   }
 });
 
-test('every inline $...$ and display $$...$$ formula in all 35 files compiles cleanly with KaTeX', () => {
-  let formulaCount = 0;
-  for (const file of PDF_FILES) {
-    const data = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
-    const allStrings = [data.header.title, data.header.subtitle];
-    for (const sec of data.sections) {
-      if (sec.title) allStrings.push(sec.title);
-      for (const blk of sec.blocks) {
-        if (blk.title) allStrings.push(blk.title);
-        allStrings.push(blk.content);
-      }
+test('chaque figure existe, se dessine et décrit ce qu’elle montre', () => {
+  for (const { c, p, d } of EXPRESS) {
+    const F = blocs(d).flatMap(corps).filter((x) => x.t === 'figure');
+    assert.ok(F.length >= 1, `${p.id} : aucune figure`);
+    for (const f of F) {
+      assert.ok(f.alt && f.legend, `${f.ref} : légende`);
+      const r = verifie(MT, fs.readFileSync(`${dossier(c)}/figures/${f.ref}.tikz`, 'utf8'), { complet: true });
+      assert.deepEqual([r.erreurs, r.ignores], [[], []], f.ref);
     }
-    for (const s of allStrings) {
-      const segs = extractMathSegments(s);
-      for (const { display, tex } of segs) {
-        formulaCount++;
-        const html = katex.renderToString(tex, {
-          displayMode: display,
-          throwOnError: true,
-          strict: false,
-          trust: true,
-        });
-        assert.ok(html.includes('katex'), `${file}: KaTeX failed on ${tex}`);
+  }
+});
+
+test('toutes les formules des problèmes se composent', () => {
+  let n = 0;
+  for (const { c, p, d } of EXPRESS) {
+    const F = blocs(d).flatMap(corps).filter((x) => x.t === 'figure').flatMap((f) => fs.readFileSync(`${dossier(c)}/figures/${f.ref}.tikz`, 'utf8').split('\n').filter((l) => /^% (etape|bilan)/.test(l)).map((l) => l.replace(/\} :.*$/, '')));
+    for (const t of [...textes(d), ...F]) {
+      assert.equal((t.replace(/\\\$/g, '').match(/\$/g) || []).length % 2, 0, `${p.id} : $ seul dans « ${t.slice(0, 80)} »`);
+      for (const [, f] of t.matchAll(/\$([^$]+)\$/g)) {
+        n++;
+        katex.renderToString(f.replace(/\\blank(\[\w+\])?\{/g, '{').replace(/\\(bleu|orange)\{/g, '{'), { throwOnError: true, strict: false });
       }
     }
   }
-  assert.ok(formulaCount > 1500, `Expected >1500 formulas verified, got ${formulaCount}`);
+  assert.ok(n > 2000, `${n} formules`);
 });

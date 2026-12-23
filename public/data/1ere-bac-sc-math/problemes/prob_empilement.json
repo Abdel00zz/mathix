@@ -1,0 +1,173 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Comment ranger le plus de canettes ?",
+  "titleAr": "كيف نرتّب أكبر عدد من العلب؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Range des pièces sur une table. En lignes et en colonnes, il reste de grands trous. Décale une rangée sur deux : tout se resserre.",
+   "En 1611, Johannes Kepler affirme que le rangement en quinconce est le meilleur, même pour des boulets dans l’espace. La preuve complète en trois dimensions attendra 1998."
+  ],
+  "portrait": {
+   "name": "Johannes Kepler",
+   "dates": "1571–1630",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/JKepler.jpg?width=480",
+   "alt": "Portrait de Johannes Kepler"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Deux rangements",
+   "title": "Quelle part remplie ?",
+   "titleAr": "نسبة الملء",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Vues de dessus, les canettes sont des disques de rayon $1$. La \\textbf{densité} est la part de surface couverte par les disques.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "empilement",
+       "recit": true,
+       "aspect": 2.36,
+       "alt": "Des disques en carré glissent jusqu’au rangement en quinconce",
+       "legend": "Le rangement carré se penche"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Rangement carré : les centres forment des carrés de côté $2$. \\mot{calculer}{Calculer} la densité.",
+         "indice": "Un carré contient quatre quarts de disque."
+        },
+        {
+         "text": "Rangement en quinconce : les centres forment des triangles équilatéraux de côté $2$. Calculer la densité.",
+         "indice": "Un triangle contient trois secteurs de $60^\\circ$."
+        },
+        "\\mot{comparer}{Comparer} les deux résultats en pourcentage."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Compter dans un carré",
+       "body": [
+        "Aire du carré : $4$. Aire couverte : $4\\times\\dfrac\\pi4=\\blank[a1]{\\pi}$. Densité : $\\dfrac\\pi4\\approx0{,}785$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Compter dans un triangle",
+       "body": [
+        "Aire du triangle : $\\dfrac12\\times2\\times\\sqrt3=\\sqrt3$. Les trois secteurs forment un \\blank[a2]{demi-disque}, d’aire $\\dfrac\\pi2$. Densité : $\\dfrac{\\pi}{2\\sqrt3}\\approx\\blank[a3]{0{,}907}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer",
+       "body": [
+        "$78{,}5\\,\\%$ contre $90{,}7\\,\\%$ : le quinconce gagne environ $12$ points."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Entre les deux",
+   "title": "Peut-on faire mieux ?",
+   "titleAr": "هل يوجد أفضل؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On penche les rangées d’un angle $\\theta$. Les centres forment des losanges de côté $2$ et d’angle $\\theta$."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Pourquoi faut-il $60^\\circ\\le\\theta\\le90^\\circ$ ?",
+         "indice": "Pour $\\theta<60^\\circ$, calculer la petite diagonale du losange. Pour $\\theta>90^\\circ$, on retrouve la même figure de l’autre côté."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} la densité vaut $d(\\theta)=\\dfrac{\\pi}{4\\sin\\theta}$.",
+         "indice": "L’aire du losange est $2\\times2\\times\\sin\\theta$. Ses quatre angles font $360^\\circ$."
+        },
+        "Étudier les variations de $d$ et conclure.",
+        {
+         "text": "Une caisse carrée mesure $80$ cm. Les canettes ont $8$ cm de diamètre. Combien en met-on en carré ? en quinconce ?",
+         "indice": "En quinconce, deux rangées sont distantes de $4\\sqrt3$ cm. Les rangées ont $10$ puis $9$ canettes."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Éviter le chevauchement",
+       "body": [
+        "La petite diagonale mesure $4\\sin\\dfrac\\theta2$. Deux disques ne se chevauchent pas si elle vaut au moins $2$ : $\\sin\\dfrac\\theta2\\ge\\blank[a4]{\\dfrac12}$, donc $\\theta\\ge60^\\circ$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Diviser les aires",
+       "body": [
+        "Les quatre secteurs forment un disque entier, d’aire $\\blank[a5]{\\pi}$. Donc $d(\\theta)=\\dfrac{\\pi}{4\\sin\\theta}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Dériver",
+       "body": [
+        "$d'(\\theta)=\\dfrac{-\\pi\\cos\\theta}{4\\sin^2\\theta}\\le0$ : la densité \\blank[a6]{diminue} de $60^\\circ$ à $90^\\circ$. Le maximum est atteint en $\\theta=\\blank[a7]{60^\\circ}$, le quinconce."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Remplir la caisse",
+       "body": [
+        "En carré : $10\\times10=100$. En quinconce : $1+\\dfrac{80-8}{4\\sqrt3}\\approx11{,}4$, donc $11$ rangées : $6$ de $10$ et $5$ de $9$. Total : $\\blank[a8]{105}$ canettes."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Densité du rangement carré : $\\dfrac\\pi4$. En quinconce : $\\dfrac{\\pi}{2\\sqrt3}$.",
+        "Les abeilles font le même choix : leurs alvéoles sont des hexagones."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

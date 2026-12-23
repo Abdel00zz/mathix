@@ -1,0 +1,20 @@
+% largeur 8 ; case d : de 8log d à 8log(d+1)
+%! vue -0.5:8.6 -2.2:1.7
+% etape {Une règle graduée avec les logarithmes.} : t=0 | g=1 1.4s
+% etape {Le \bleu{$1$} occupe $30\,\%$ de la règle.} : a=1 0.9s
+% etape {On double tous les prix : la bande se décale.} : b=1 0.6s | t=1 2.6s
+% bilan {La case du $1$ couvre \orange{exactement $2$ et $3$}.} : c=1 0.9s | p=1 0.5s
+\fill[blue!55,opacity=\g] (0.000,0) rectangle (2.408,.9); \node[opacity=\g] at (1.204,.45) {$1$};
+\fill[blue!44,opacity=\g] (2.408,0) rectangle (3.817,.9); \node[opacity=\g] at (3.113,.45) {$2$};
+\fill[blue!36,opacity=\g] (3.817,0) rectangle (4.816,.9); \node[opacity=\g] at (4.317,.45) {$3$};
+\fill[blue!30,opacity=\g] (4.816,0) rectangle (5.592,.9); \node[opacity=\g] at (5.204,.45) {$4$};
+\fill[blue!25,opacity=\g] (5.592,0) rectangle (6.225,.9); \node[opacity=\g] at (5.908,.45) {$5$};
+\fill[blue!21,opacity=\g] (6.225,0) rectangle (6.761,.9); \node[opacity=\g] at (6.493,.45) {$6$};
+\fill[blue!17,opacity=\g] (6.761,0) rectangle (7.225,.9); \node[opacity=\g] at (6.993,.45) {$7$};
+\fill[blue!14,opacity=\g] (7.225,0) rectangle (7.634,.9); \node[opacity=\g] at (7.429,.45) {$8$};
+\fill[blue!11,opacity=\g] (7.634,0) rectangle (8.000,.9);
+
+\draw[thick,opacity=\g] (0,0) rectangle (8,.9);
+\draw[blue,line width=2pt,opacity=\a] (0,0) rectangle (2.408,.9);
+\filldraw[fill=orange!55,draw=orange,thick,opacity=\b] ({2.408*\t},-1.3) rectangle ({2.408*(1+\t)},-.5); \node[opacity=\b] at ({2.408*(\t+.5)},-.9) {$1$ à $2$};
+\draw[orange,dashed,opacity=\c] (2.408,-1.7) -- (2.408,1.1) (4.816,-1.7) -- (4.816,1.1);

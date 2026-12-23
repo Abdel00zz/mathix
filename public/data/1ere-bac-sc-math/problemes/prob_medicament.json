@@ -1,0 +1,197 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Pourquoi prendre un médicament à heures fixes ?",
+  "titleAr": "لماذا نتناول الدواء في مواعيد ثابتة؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "« Un comprimé toutes les six heures. » Pourquoi pas deux d’un coup le matin ? Entre deux prises, le corps élimine une partie du produit. Puis on en rajoute.",
+   "Une perte proportionnelle, un ajout constant : c’est une suite. Elle monte, puis elle se stabilise toute seule. Les nombres de ce problème sont inventés : ils ne remplacent pas l’avis d’un médecin."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La suite",
+   "title": "Combien en reste ?",
+   "titleAr": "الكمية في الجسم",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Toutes les $6$ heures, on prend $300$ mg. Pendant ces $6$ heures, le corps élimine $60\\,\\%$ de ce qui est présent. On note $u_n$ la quantité juste après la prise numéro $n$, avec $u_0=300$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "medicament",
+       "recit": true,
+       "aspect": 1.931,
+       "alt": "Quantité de médicament au cours du temps, en dents de scie, qui se rapproche de 500 mg",
+       "legend": "Ça descend, on ajoute, ça se stabilise"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{calculer}{Calculer} $u_1$ et $u_2$.",
+        "\\mot{exprimer}{Exprimer} $u_{n+1}$ en fonction de $u_n$.",
+        {
+         "text": "On pose $v_n=u_n-500$. \\mot{montrer}{Montrer que} $(v_n)$ est géométrique.",
+         "indice": "$500$ est le nombre qui vérifie $\\ell=0{,}4\\ell+300$."
+        },
+        "En déduire $u_n$ et sa limite."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Perdre puis ajouter",
+       "body": [
+        "$u_1=0{,}4\\times300+300=\\blank[a1]{420}$ et $u_2=0{,}4\\times420+300=\\blank[a2]{468}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Écrire la règle",
+       "body": [
+        "S’il part $60\\,\\%$, il reste $40\\,\\%$ : $u_{n+1}=\\blank[a3]{0{,}4}\\,u_n+300$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Enlever $500$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "v_{n+1}",
+           "=",
+           "0{,}4u_n+300-500"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "0{,}4u_n-200"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "0{,}4(u_n-500)"
+          ]
+         ]
+        },
+        "La raison est $\\blank[a4]{0{,}4}$ et $v_0=-200$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$u_n=500-200\\times0{,}4^n$",
+         "encadre": true
+        },
+        "$0{,}4^n$ tend vers $0$ : la limite est $\\blank[a5]{500}$ mg."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le dosage",
+   "title": "Que change la première dose ?",
+   "titleAr": "تأثير الجرعة الأولى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le médicament soigne si, à tout moment, il y a au moins $180$ mg. Il est dangereux au-dessus de $700$ mg."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Quelle quantité reste-t-il juste avant la prise numéro $n+1$ ? Le médicament est-il efficace dès le début ?",
+        {
+         "text": "Un médecin propose une double première dose : $u_0=600$. Étudier la nouvelle suite.",
+         "indice": "Seul $v_0$ change."
+        },
+        "Un patient oublie une prise, quand la quantité s’est stabilisée. Combien reste-t-il après $12$ heures ? A-t-il raison de doubler la suivante ?",
+        {
+         "text": "Quelle dose, prise toutes les $6$ heures, donne des pics qui se stabilisent à $700$ mg ?",
+         "indice": "À l’équilibre, la dose remplace exactement ce qui est parti."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Regarder les creux",
+       "body": [
+        "Il reste $0{,}4u_n$. Au premier creux : $\\blank[a6]{120}$ mg, c’est moins que $180$. Au deuxième : $168$ mg. Au troisième : $0{,}4\\times468\\approx187$ mg. Il n’est efficace en continu qu’après la \\blank[a7]{troisième} prise."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Changer le départ",
+       "body": [
+        "$v_0=100$, donc $u_n=500+100\\times0{,}4^n$. Le premier creux vaut $0{,}4\\times600=\\blank[a8]{240}$ mg : efficace tout de suite, et toujours sous $700$ mg."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Laisser passer douze heures",
+       "body": [
+        "$500\\times0{,}4^2=\\blank[a9]{80}$ mg. Avec une double dose : $80+600=\\blank[a10]{680}$ mg. Ici, on reste juste sous le danger : la marge est très mince. Voilà pourquoi une notice dit de ne pas doubler sans avis médical."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Équilibrer",
+       "body": [
+        "$700=0{,}4\\times700+d$, donc $d=0{,}6\\times700=\\blank[a11]{420}$ mg."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Suite $u_{n+1}=au_n+b$ : chercher $\\ell$ tel que $\\ell=a\\ell+b$, puis poser $v_n=u_n-\\ell$.",
+        "Si $|a|<1$, la suite se rapproche de $\\ell$, quel que soit le départ."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

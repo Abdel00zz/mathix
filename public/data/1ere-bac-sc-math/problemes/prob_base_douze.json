@@ -1,0 +1,190 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Et si l’on comptait par douzaines ?",
+  "titleAr": "ماذا لو عددنا بالدزينات؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "On compte par dix parce qu’on a dix doigts. Mais les œufs, les heures et les mois vont par douze. Pourquoi ce nombre plaît-il tant ?",
+   "Regarde ta main : quatre doigts, trois phalanges chacun. Avec le pouce, on compte jusqu’à douze sur une seule main."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Écrire",
+   "title": "Comment l’écrire ?",
+   "titleAr": "الكتابة بالأساس 12",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "En base douze, il faut douze chiffres : $0,1,\\dots,9$, puis $A$ (dix) et $B$ (onze). On surligne les nombres écrits en base douze :",
+      {
+       "t": "eq",
+       "text": "$\\overline{2B7}=2\\times12^2+11\\times12+7$",
+       "encadre": true
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "base_douze",
+       "recit": true,
+       "aspect": 2.0392,
+       "alt": "Quatre doigts de trois phalanges numérotées 1 à 9, A, B, puis 10",
+       "legend": "Douze phalanges, douze nombres"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{calculer}{Calculer} $\\overline{2B7}$ et $\\overline{100}$ en base dix.",
+        {
+         "text": "Écrire $1000$ en base douze.",
+         "indice": "Diviser par $12$, garder le reste, recommencer avec le quotient."
+        },
+        {
+         "text": "Poser l’addition $\\overline{7A}+\\overline{58}$ en base douze.",
+         "indice": "On retient $1$ dès que l’on atteint douze."
+        },
+        {
+         "text": "Au marché : $\\overline{35}$ œufs à $7$ dirhams la pièce. \\mot{donner}{Donner} le prix en base douze, puis vérifier en base dix.",
+         "indice": "$7\\times5=35=2\\times12+11$."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Développer",
+       "body": [
+        "$\\overline{2B7}=288+132+7=\\blank[a1]{427}$ et $\\overline{100}=\\blank[a2]{144}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Diviser par douze",
+       "body": [
+        "$1000=12\\times83+4$, $\\ 83=12\\times6+11$, $\\ 6=12\\times0+6$. On lit les restes de bas en haut : $1000=\\overline{\\blank[a3]{6B4}}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Additionner avec retenue",
+       "body": [
+        "Unités : $10+8=18=12+6$, on pose $6$ et on retient $1$. Douzaines : $7+5+1=13=12+1$. Le résultat est $\\overline{\\blank[a4]{116}}$.",
+        "Vérification : $94+68=162=144+12+6$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Multiplier",
+       "body": [
+        "Unités : $35=2\\times12+11$, on pose $B$ et on retient $2$. Douzaines : $7\\times3+2=23=12+11$. Le prix est $\\overline{\\blank[a5]{1BB}}$.",
+        "En base dix : $41\\times7=287=144+11\\times12+11$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Diviser",
+   "title": "Pourquoi douze ?",
+   "titleAr": "لماذا العدد 12 مناسب؟",
+   "blocks": [
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{donner}{Donner} les diviseurs de $10$ et de $12$. Écrire $\\dfrac12$, $\\dfrac13$, $\\dfrac14$ et $\\dfrac16$ en base douze.",
+         "indice": "$\\dfrac13=\\dfrac4{12}$ s’écrit $\\overline{0{,}4}$."
+        },
+        {
+         "text": "Montrer qu’un nombre est divisible par $3$ si et seulement si son dernier chiffre en base douze est $0$, $3$, $6$ ou $9$.",
+         "indice": "$n=12q+r$ et $12\\equiv0\\ [3]$."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} $n$ et la somme de ses chiffres en base douze ont le même reste modulo $11$.",
+         "indice": "$12\\equiv1\\ [11]$."
+        },
+        "Quel est le reste de $\\overline{2B7}$ dans la division par $11$ ?",
+        {
+         "text": "La fraction $\\dfrac15$ a-t-elle une écriture finie en base douze ?",
+         "indice": "Si oui, $\\dfrac{12^k}5$ serait un entier."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Partager une douzaine",
+       "body": [
+        "$10$ a $4$ diviseurs : $1,2,5,10$. $12$ en a $\\blank[a6]{6}$ : $1,2,3,4,6,12$.",
+        "$\\dfrac12=\\overline{0{,}6}$, $\\dfrac13=\\overline{0{,}4}$, $\\dfrac14=\\overline{0{,}\\blank[a7]{3}}$, $\\dfrac16=\\overline{0{,}2}$ : que des écritures courtes."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Regarder le dernier chiffre",
+       "body": [
+        "$n=12q+r$ avec $r$ le dernier chiffre. Comme $12\\equiv0\\ [3]$, on a $n\\equiv\\blank[a8]{r}\\ [3]$. Donc $3$ divise $n$ si et seulement si $3$ divise $r$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Utiliser $12\\equiv1$",
+       "body": [
+        "$12\\equiv1\\ [11]$, donc $12^k\\equiv\\blank[a9]{1}\\ [11]$. Dans $n=\\sum a_k12^k$, chaque puissance se remplace par $1$ : $n\\equiv\\sum a_k\\ [11]$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Additionner les chiffres",
+       "body": [
+        "$2+11+7=20\\equiv\\blank[a10]{9}\\ [11]$. Vérification : $427=38\\times11+9$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Raisonner par l’absurde",
+       "body": [
+        "Si $\\dfrac15$ avait $k$ chiffres après la virgule, $5$ diviserait $12^k$. Or $12^k=2^{2k}\\times3^k$ ne contient pas le facteur \\blank[a11]{5}. L’écriture est infinie, comme $\\dfrac13$ en base dix."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Changer de base, c’est faire des divisions successives et lire les restes de bas en haut.",
+        "Une base avec beaucoup de diviseurs donne des fractions simples."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

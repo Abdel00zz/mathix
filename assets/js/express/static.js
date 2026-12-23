@@ -10,4 +10,9 @@ const tex = (s, display = false) => {
   } catch { return null; }
 };
 const monter = () => mountExpress(document, { send() {}, tex });
+// Sans moteur, l'indice « ? » d'une question s'ouvre ici (dans l'app : action exo-toggle-hint).
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('.exo-idx'), carte = b && document.getElementById(b.dataset.target);
+  if (carte) b.setAttribute('aria-expanded', String(!(carte.hidden = !carte.hidden)));
+});
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', monter); else monter();

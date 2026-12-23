@@ -1,0 +1,177 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Pourquoi n’y aura-t-il jamais 21 millions de bitcoins ?",
+  "titleAr": "لماذا لن يبلغ عدد البيتكوين 21 مليوناً؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Une banque peut fabriquer des billets. Pour le bitcoin, une règle écrite en 2008 fixe tout d’avance : combien, et à quel rythme.",
+   "La récompense est divisée par deux tous les quatre ans environ. On ajoute toujours, et pourtant un total ne sera jamais atteint. Une suite géométrique explique pourquoi."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Les périodes",
+   "title": "Combien par période ?",
+   "titleAr": "عدد القطع في كل مرحلة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On ajoute un bloc à la chaîne toutes les $10$ minutes environ. Chaque bloc crée des bitcoins : $50$ au début, en janvier 2009. Après $210\\,000$ blocs, la récompense est divisée par deux.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "bitcoin",
+       "recit": true,
+       "aspect": 1.875,
+       "alt": "Bande partagée en 10,5 puis 5,25 puis 2,625 millions",
+       "legend": "Chaque période remplit la moitié du reste"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Combien de temps durent $210\\,000$ blocs ?",
+        {
+         "text": "On note $b_n$ le nombre de bitcoins créés pendant la période $n$. \\mot{calculer}{Calculer} $b_1$, puis donner la nature de $(b_n)$.",
+         "indice": "Nombre de blocs $\\times$ récompense."
+        },
+        "\\mot{montrer}{Montrer que} le total après $n$ périodes est $S_n=21\\times10^6\\left(1-\\dfrac1{2^n}\\right)$.",
+        "Pourquoi le total n’atteint-il jamais $21$ millions ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Convertir",
+       "body": [
+        "$2\\,100\\,000$ minutes $=35\\,000$ heures $\\approx\\blank[a1]{1458}$ jours, soit environ $\\blank[a2]{4}$ ans."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Calculer une période",
+       "body": [
+        "$b_1=210\\,000\\times50=\\blank[a3]{10{,}5\\times10^6}$. La suite est géométrique, de raison $\\blank[a4]{\\dfrac12}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Additionner",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "S_n",
+           "=",
+           "10{,}5\\times10^6\\times\\dfrac{1-\\frac1{2^n}}{1-\\frac12}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "21\\times10^6\\left(1-\\dfrac1{2^n}\\right)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Regarder le reste",
+       "body": [
+        "Il manque toujours $\\dfrac{21\\times10^6}{2^n}$, un nombre strictement \\blank[a5]{positif}. Le total s’approche de $21$ millions sans y arriver."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Les dates",
+   "title": "Quand est-ce fini ?",
+   "titleAr": "متى ينتهي الإصدار؟",
+   "blocks": [
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "En avril 2024, la quatrième période s’est terminée. Quel pourcentage du total était déjà créé ?",
+        {
+         "text": "À partir de quelle période plus de $99\\,\\%$ du total est-il créé ? En quelle année environ ?",
+         "indice": "$\\dfrac1{2^n}<0{,}01$."
+        },
+        {
+         "text": "Un bitcoin se partage en $10^8$ morceaux. Montrer qu’à partir de la période $34$, la récompense d’un bloc est plus petite qu’un morceau.",
+         "indice": "À la période $n$, la récompense vaut $\\dfrac{50}{2^{n-1}}$."
+        },
+        "En quelle année, environ, la création s’arrêtera-t-elle ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Remplacer $n$",
+       "body": [
+        "$1-\\dfrac1{2^4}=\\dfrac{15}{16}=\\blank[a6]{93{,}75\\,\\%}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Encadrer",
+       "body": [
+        "$2^6=64$ et $2^7=128$ : à partir de $n=\\blank[a7]{7}$. Sept périodes font environ $28$ ans : vers $\\blank[a8]{2037}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer à un morceau",
+       "body": [
+        "Il faut $\\dfrac{50}{2^{n-1}}<10^{-8}$, donc $2^{n-1}>5\\times10^9$. Or $2^{32}\\approx4{,}3\\times10^9$ et $2^{33}\\approx8{,}6\\times10^9$ : $n-1=33$, donc $n=\\blank[a9]{34}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Dater",
+       "body": [
+        "Les récompenses existent pendant $33$ périodes, soit $132$ ans : vers $\\blank[a10]{2140}$."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Quand on divise chaque fois par deux : $\\dfrac12+\\dfrac14+\\dots+\\dfrac1{2^n}=1-\\dfrac1{2^n}$."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

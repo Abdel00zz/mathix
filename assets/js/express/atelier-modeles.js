@@ -200,6 +200,40 @@ export const MODELES = [
 \draw[->,gray] (0,-.4) -- (0,3.2) node[left] {$y$};
 \escalier[termes=5,avance=\u]{sqrt(2*\x+.4)}{0:3}{.15}
 \fill[blue,opacity=\k] (2.183,2.183) circle (2.6pt);` },
+  { id: 'secante', titre: 'De la sécante à la tangente', code: R`%! vue -.8:5 -1:4.6
+%! description {Une sécante pivote autour d'un point de la courbe et devient la tangente}
+% etape {Une droite coupe la courbe en deux points.} : h=2.4 | g=1 1.2s
+% etape {Le deuxième point se rapproche du premier.} : h=0 4s
+% bilan {La droite devient la \bleu{tangente}.} : k=1 0.8s
+\draw[->,gray] (-.6,0) -- (4.8,0) node[below] {$x$};
+\draw[->,gray] (0,-.8) -- (0,4.4) node[left] {$y$};
+\draw[thick,domain=-.6:4.1,samples=60] plot (\x,{\x*\x/4+.2});
+\secante[longueur=3]{\x*\x/4+.2}{1.4}{\h}` },
+  { id: 'lieu', titre: 'Le lieu d’un point', code: R`%! vue -2.4:4.4 -2.3:2.3
+%! description {Le milieu d'un segment dont une extrémité tourne sur un cercle décrit un cercle deux fois plus petit}
+% etape {$P$ tourne sur un cercle. $M$ est le milieu de $[AP]{.}$} : t=0 | g=1 1s
+% etape {$M$ laisse une trace.} : t=360 6s
+% bilan {C’est un cercle, deux fois plus petit.} : k=1 0.8s
+\coordinate (A) at (4,0); \coordinate (P) at (\t:2); \coordinate (M) at ($(A)!.5!(P)$);
+\draw[gray] (0,0) circle (2);
+\lieu[avance=\t/360]{\s}{0:360}{(mt-m)}{\coordinate (mt-p) at (\s:2); \coordinate (mt-m) at ($(A)!.5!(mt-p)$);}
+\draw (A) -- (P);
+\fill (A) circle (2pt) node[below] {$A$} (P) circle (2pt) node[above right] {$P$};
+\fill[blue] (M) circle (3pt) node[below] {$M$};` },
+  { id: 'courants', titre: 'Lignes de courant', code: R`%! vue -3.2:3.2 -2.2:2.2
+%! description {Un champ qui tourne autour de l'origine, dessiné par ses lignes de courant}
+% etape {En chaque point, le champ donne une direction.} : u=0 | g=1 1s
+% etape {On suit ces directions : l’eau tourne.} : u=2.6 ~lineaire 8s
+\courants[avance=\u]{-\y,\x-.3*\y}{-3:3}{-2:2}` },
+  { id: 'region', titre: 'Une région du plan', code: R`%! vue -2.6:2.6 -.7:3.4
+%! description {La région située au-dessus d'une parabole et sous une droite}
+% etape {Au-dessus de la parabole : $y>x^2{.}$} : | a=1 1.2s
+% etape {Et sous la droite : $y<x+1{,}5{.}$} : b=1 1.4s
+% bilan {Les deux à la fois : la région bleue.} : k=1 1s
+\region[opacity=\k]{min(\y-\x*\x,\x+1.5-\y)}{-2.4:2.4}{-.5:3.2}
+\draw[->,gray] (-2.5,0) -- (2.5,0); \draw[->,gray] (0,-.6) -- (0,3.3);
+\draw[thick,trace=\a,domain=-1.78:1.78,samples=60] plot (\x,{\x*\x});
+\draw[thick,trace=\b] (-2,-.5) -- (1.7,3.2);` },
   { id: 'rectangles', titre: 'L’aire sous une courbe', code: R`%! vue -.5:4.6 -.5:4.6
 %! description {Des rectangles de plus en plus fins remplissent l'aire sous une courbe}
 % etape {Quatre rectangles : l’aire est mal remplie.} : n=4 | n=4 .4s
@@ -386,6 +420,15 @@ export const AIDE = [
     [R`\escalier[termes=5]{sqrt(\x+2)}{0:3}{0.4}`, 'Suite u(n+1) = f(u(n)) : fonction, intervalle, premier terme.'],
     [R`\rectangles[n=8,cote=gauche]{\x*\x/5+1}{0:4}`, 'Aire approchée ; « cote=droite » ou « milieu ».'],
     [R`\racinesunite[module=2,argument=30]{5}`, 'Les 5 solutions de zⁿ = a, sur leur cercle.']]],
+  ['Scènes', [
+    [R`\implicite{\x*\x+4*\y*\y-4}{-3:3}{-2:2}`, 'La courbe d’équation F(x ; y) = 0.'],
+    [R`\region{min(\y-\x*\x,2-\y)}{-2:2}{-1:3}`, 'Là où F(x ; y) est positif ; min pour « et », max pour « ou ».'],
+    [R`\lieu{\t}{0:360}{M}{\coordinate (P) at (\t:2); \coordinate (M) at ($(A)!.5!(P)$);}`, 'La trace d’un point quand un autre bouge.'],
+    [R`\secante{\x*\x/4}{1}{\h} \tangente{\x*\x/4}{1}`, 'Sécante entre a et a+h ; pour h = 0, la tangente.'],
+    [R`\courants[avance=\u]{-\y,\x}{-3:3}{-2:2}`, 'Lignes de courant d’un champ, parcourues par un éclat.'],
+    [R`\barres[avance=\u,marque=2]{pile/12,face/18}`, 'Barres qui poussent l’une après l’autre.'],
+    [R`\reseau[marque={A-B,B-D}]{A-B/3,B-C,C-A,B-D}`, 'Graphe rangé tout seul ; « oriente » met des flèches.'],
+    [R`opacity={etale(\u,\i,8)}  (hasard(\i),hasard(\i,2))`, 'Dans une boucle : départs décalés, et hasard qui ne change jamais.']]],
   ['Algèbre et arithmétique', [
     [R`\tableloi[nom=$\times$,modulo=5,classes,marque=1]{1,2,3,4}{\x*\y}`, 'Table calculée. Écrite à la main : {e,a}{e,a;a,e}.'],
     [R`\horloge[pas=3]{7}`, 'Classes modulo 7, en ajoutant 3. « fois=2 » multiplie par 2.'],

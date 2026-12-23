@@ -7,7 +7,7 @@
 
 use std::borrow::Cow;
 use std::cell::Cell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
 use json_engine::express::{self, read_group, scan_blanks, section_letter, BlankRef};
@@ -15,11 +15,12 @@ use math_engine::mesure::{largeur_texte, mesure, mesure_simple, morceaux, Boite}
 use serde_json::{json, Map, Value};
 
 use crate::html::{attente, esc, esc_attr};
+use crate::views::indice;
 use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_css_len, tex_slot, try_render_tkztab};
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "2.7.0";
+pub(crate) const TIKZ_V: &str = "2.8.0";
 
 fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
@@ -40,6 +41,8 @@ pub struct ExpressPage<'a> {
     pub stage: &'a str,
     /// Aperçu du Studio : ni progression ni mémoire élève, ancres `data-sync` pour l'éditeur.
     pub preview: bool,
+    /// Indices ouverts (`ExerciseState::open_hints`).
+    pub indices: BTreeSet<String>,
 }
 
 /// Ajoute `data-sync="{key}"` à la première balise d'un fragment (aperçu Studio).
@@ -563,11 +566,12 @@ fn text_of<'a>(v: &'a Value, key: &str) -> &'a str {
 struct Figs<'a> {
     page: &'a ExpressPage<'a>,
     figures: Cell<usize>,
+    indices: Cell<usize>,
 }
 
 impl<'a> Figs<'a> {
     fn new(page: &'a ExpressPage<'a>) -> Self {
-        Figs { page, figures: Cell::new(0) }
+        Figs { page, figures: Cell::new(0), indices: Cell::new(0) }
     }
     /// Légende numérotée : « Figure 3 : … ».
     fn legende(&self, tag: &str, texte: &str) -> String {
@@ -1014,7 +1018,21 @@ fn list_item(v: &Value, c: &Ctx, f: &Figs) -> String {
     match v {
         Value::String(s) => format!("<li><div>{}</div></li>", mk(s, c)),
         Value::Array(_) => format!("<li><div>{}</div></li>", elements(v, c, f)),
-        other => format!("<li><div>{}</div></li>", element(other, c, f)),
+        other => {
+            let corps = element(other, c, f);
+            let aide = text_of(other, "indice");
+            if aide.trim().is_empty() {
+                return format!("<li><div>{corps}</div></li>");
+            }
+            f.indices.set(f.indices.get() + 1);
+            let id = format!("xp-indice-{}", f.indices.get());
+            let ouvert = f.page.indices.contains(&id);
+            format!(
+                r#"<li><div class="aidee"><div>{corps}</div>{}{}</div></li>"#,
+                indice::bouton(&id, ouvert),
+                indice::carte(&id, ouvert, &mk(aide, c))
+            )
+        }
     }
 }
 
@@ -1366,9 +1384,9 @@ fn accueil_html(doc: &Value, f: &Figs) -> String {
     let sub = h["subtitle"].as_str().unwrap_or("Révision express");
     let ar_line: Vec<&str> = [text_of(h, "titleAr"), text_of(h, "subtitleAr")].into_iter().filter(|s| !s.is_empty()).collect();
     let mut out = format!(
-        r#"<section class="chap vue" id="xp-accueil" data-k="" data-court="" data-sync="acc"><header class="une"><h1 tabindex="-1">{}</h1><p class="sous">{}</p>{}</header>"#,
+        r#"<section class="chap vue" id="xp-accueil" data-k="" data-court="" data-sync="acc"><header class="une"><h1 tabindex="-1">{}</h1>{}{}</header>"#,
         mk(title, &c),
-        mk(sub, &c),
+        if sub.trim().is_empty() { String::new() } else { format!(r#"<p class="sous">{}</p>"#, mk(sub, &c)) },
         ar_badge(&ar_line.join(" · "), "p", &c)
     );
     // Introduction et portrait du savant côte à côte : le portrait accompagne
@@ -1497,7 +1515,10 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     }
 
     // pages statiques (/fiches/…) : préfixe « / », le lien revient dans l'app
-    let back = format!("{}#/eleve/{}", if page.root_prefix == "/" { "/" } else { "" }, esc_attr(page.class_id));
+    // un problème revient à l'onglet « Problèmes », une fiche au programme
+    let probleme = page.chapter_id == "problemes";
+    let back = format!("{}#/eleve/{}{}", if page.root_prefix == "/" { "/" } else { "" }, esc_attr(page.class_id), if probleme { "?tab=problemes" } else { "" });
+    let retour = if probleme { "Retour aux problèmes" } else { "Retour au programme" };
     let pct = page.pct;
     let plan = plan_html(sections);
     // Une fiche à figures s'ouvre quand elles sont prêtes : le voile couvre la préparation (runtime.js).
@@ -1512,7 +1533,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     };
     format!(
         r##"{voile}<main class="xp{pv_cls}" id="xp" data-sheet="{sh}" data-stage="{stage}" style="--rev-pct:{pct}">
-<header class="barre"><a class="retour" href="{back}" aria-label="Retour au programme" title="Retour au programme">{back_ic}</a><p class="titre-b"><button type="button" class="marque" data-xp-go="">{title_html}</button><span id="ou" class="ou"></span></p><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog" aria-label="Sommaire" title="Sommaire">{list_ic}</button><button type="button" class="plus" popovertarget="xp-options" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la fiche" title="Options">{dots_ic}</button></span></header>
+<header class="barre"><a class="retour" href="{back}" aria-label="{retour}" title="{retour}">{back_ic}</a><p class="titre-b"><button type="button" class="marque" data-xp-go="">{title_html}</button><span id="ou" class="ou"></span></p><span class="barre-d"><span id="les-pct" class="pct" title="{tip}" aria-label="{tip}">{pct}%</span><button type="button" class="sommaire" data-xp-menu aria-haspopup="dialog" aria-label="Sommaire" title="Sommaire">{list_ic}</button><button type="button" class="plus" popovertarget="xp-options" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la fiche" title="Options">{dots_ic}</button></span></header>
 {body}
 <dialog class="xp-menu" aria-label="Sommaire"><button type="button" class="rond ferme-d" aria-label="Fermer">{close_ic}</button><p>Sommaire</p>{plan}</dialog>
 {options}
@@ -1549,6 +1570,7 @@ mod tests {
             pct_tip: "",
             stage: "",
             preview: false,
+            indices: BTreeSet::new(),
         }
     }
 
@@ -1607,6 +1629,24 @@ mod tests {
         let html = render_express_view(&doc, &page());
         assert!(html.contains(r#"<header class="titre n2"><h3><span class="num">1.</span> <span class="t">Un</span></h3>"#), "{html}");
         assert!(html.contains(r#"<header class="titre n3"><h4><span class="t">Sous</span></h4>"#), "{html}");
+    }
+
+    #[test]
+    fn un_probleme_a_ses_indices_et_revient_a_son_onglet() {
+        let doc = json!({ "format": "express", "header": { "title": "T", "subtitle": "" }, "sections": [{ "id": "a", "title": "A ?", "blocks": [
+            { "type": "application", "title": "Questions", "enonce": [{ "t": "ol", "items": ["Seule.", { "text": "Calculer $x$.", "indice": "Penser à $x^2$." }] }],
+              "etapes": [{ "q": 1, "body": ["R"] }] }] }] });
+        let mut p = page();
+        p.chapter_id = "problemes";
+        let html = render_express_view(&doc, &p);
+        // Le même bouton « ? » et la même carte que dans les exercices, fermés d'abord.
+        assert_eq!(html.matches(&indice::bouton("xp-indice-1", false)).count(), 1, "{html}");
+        assert!(html.contains(r#"<div class="exo-hint" id="xp-indice-1" hidden>"#), "{html}");
+        p.indices.insert("xp-indice-1".into());
+        assert!(render_express_view(&doc, &p).contains(r#"<div class="exo-hint" id="xp-indice-1">"#));
+        assert!(html.contains("Penser à ") && !html.contains(r#"<p class="sous">"#), "{html}");
+        assert!(html.contains("?tab=problemes") && html.contains("Retour aux problèmes"), "{html}");
+        assert!(render_express_view(&doc, &page()).contains("Retour au programme"));
     }
 
     #[test]

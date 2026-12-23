@@ -2282,13 +2282,13 @@ impl App {
             }
             Action::ExoToggleHint => {
                 let target = data["target"].as_str().unwrap_or("").to_string();
-                if self.exo_state.open_hints.contains(&target) {
-                    self.exo_state.open_hints.remove(&target);
-                } else {
+                // `open_hints` retient les exceptions à « tout afficher ».
+                if !self.exo_state.open_hints.remove(&target) {
                     self.exo_state.hints_seen.insert(target.clone());
-                    self.exo_state.open_hints.insert(target);
+                    self.exo_state.open_hints.insert(target.clone());
                 }
-                self.render_current_route(&mut effs, "none");
+                let ouvert = self.exo_state.all_hints ^ self.exo_state.open_hints.contains(&target);
+                effs.extend(crate::views::indice::bascule(&target, ouvert));
             }
             Action::ExoOpenEval => {
                 // « all » : pied d'une épreuve complète, l'auto-évaluation vaut pour tous ses exercices.

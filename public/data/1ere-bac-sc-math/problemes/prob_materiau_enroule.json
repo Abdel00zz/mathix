@@ -1,0 +1,214 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Quelle longueur de papier dans un rouleau ?",
+  "titleAr": "كم متراً من الورق في اللفافة؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Un rouleau de papier, de tissu ou de ruban adhésif : on voit son épaisseur, mais pas sa longueur. Le dérouler en entier serait long.",
+   "Une règle suffit. On mesure trois petites choses sur le rouleau, et une somme donne les mètres."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Tour par tour",
+   "title": "Que mesure un tour ?",
+   "titleAr": "طول كل لفة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le tube a pour rayon $r=2$ cm. Le rouleau plein a pour rayon $R=6$ cm. Le papier a une épaisseur $e=0{,}02$ cm. On considère chaque tour comme un cercle, pris au milieu du papier.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "materiau_enroule",
+       "recit": true,
+       "aspect": 1.8788,
+       "alt": "Un rouleau se déroule en une bande dont l’aire est la même",
+       "legend": "Le rouleau devient une longue bande"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Combien de tours $n$ y a-t-il ?",
+         "indice": "Les tours remplissent la largeur $R-r$."
+        },
+        {
+         "text": "Quel est le rayon du premier tour ? Du tour $k$ ?",
+         "indice": "Au milieu de l’épaisseur : $r+\\dfrac e2$, puis on ajoute $e$ à chaque tour."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} les longueurs $\\ell_1,\\ell_2,\\dots,\\ell_n$ forment une suite arithmétique. \\mot{donner}{Donner} sa raison.",
+         "indice": "Périmètre d’un cercle : $2\\pi\\times$ rayon."
+        },
+        {
+         "text": "Montrer que la longueur totale est $L=\\pi n(R+r)$.",
+         "indice": "Somme arithmétique : nombre de termes $\\times$ moyenne du premier et du dernier."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Compter les tours",
+       "body": [
+        "$n=\\dfrac{R-r}e=\\dfrac4{0{,}02}=\\blank[a1]{200}$ tours."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Placer le tour $k$",
+       "body": [
+        "Premier tour : $r+\\dfrac e2$. Tour $k$ : $r+\\left(k-\\dfrac12\\right)e$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Passer aux longueurs",
+       "body": [
+        "$\\ell_k=2\\pi\\left(r+\\left(k-\\frac12\\right)e\\right)$, donc $\\ell_{k+1}-\\ell_k=\\blank[a2]{2\\pi e}$ : la suite est arithmétique."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Additionner",
+       "body": [
+        "Le premier rayon est $r+\\dfrac e2$, le dernier est $R-\\dfrac e2$. Leur somme est $R+r$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "L",
+           "=",
+           "n\\times\\dfrac{\\ell_1+\\ell_n}2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "n\\times\\dfrac{2\\pi(R+r)}2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\pi n(R+r)"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La formule",
+   "title": "Peut-on aller plus vite ?",
+   "titleAr": "طريقة أسرع",
+   "blocks": [
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "En remplaçant $n$, montrer que $L=\\dfrac{\\pi(R^2-r^2)}e$.",
+         "indice": "$n=\\dfrac{R-r}e$ et une identité remarquable."
+        },
+        {
+         "text": "Retrouver cette formule avec des aires, sans aucune somme.",
+         "indice": "Regarder le rouleau de côté, puis la bande étalée."
+        },
+        "\\mot{calculer}{Calculer} la longueur du rouleau en mètres.",
+        {
+         "text": "On a utilisé la moitié du papier. Quel est le nouveau rayon ? Reste-t-il la moitié des tours ?",
+         "indice": "L’aire de la tranche est divisée par deux, pas le rayon."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Remplacer $n$",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "L",
+           "=",
+           "\\pi\\times\\dfrac{R-r}e\\times(R+r)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\dfrac{\\pi(R^2-r^2)}e"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Comparer deux aires",
+       "body": [
+        "De côté, le papier remplit une couronne d’aire $\\blank[a3]{\\pi R^2-\\pi r^2}$. Étalé, il forme un rectangle d’aire $\\blank[a4]{L\\times e}$. C’est le même papier, donc la même aire."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Calculer",
+       "body": [
+        "$L=\\dfrac{\\pi(36-4)}{0{,}02}\\approx5027$ cm, soit environ $\\blank[a5]{50}$ m."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Couper l’aire en deux",
+       "body": [
+        "$R'^2-4=\\dfrac{32}2=16$, donc $R'=\\sqrt{20}\\approx4{,}5$ cm.",
+        "Il reste $\\dfrac{4{,}47-2}{0{,}02}\\approx\\blank[a6]{124}$ tours sur $200$. Les tours extérieurs sont plus longs : le rouleau paraît encore bien plein quand la moitié est partie."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Longueur enroulée : $L=\\dfrac{\\pi(R^2-r^2)}e$.",
+        "Une même quantité calculée de deux façons donne souvent la formule la plus courte."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,203 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "À quelle vitesse un planeur va-t-il le plus loin ?",
+  "titleAr": "بأي سرعة يطير الشراعي أبعد؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Un planeur n’a pas de moteur : il descend toujours un peu. S’il vole trop lentement, il s’enfonce. S’il vole trop vite, l’air le freine.",
+   "Entre les deux, il existe une vitesse idéale. Otto Lilienthal, premier homme à planer souvent, mesurait déjà ces forces en 1889."
+  ],
+  "portrait": {
+   "name": "Otto Lilienthal",
+   "dates": "1848–1896",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Otto-lilienthal.jpg?width=480",
+   "alt": "Portrait de Otto Lilienthal"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La chute",
+   "title": "Quand planer lentement ?",
+   "titleAr": "أصغر سرعة هبوط",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "À la vitesse $v$ (en m/s), un planeur descend à la vitesse $c(v)=\\dfrac{v^3}{72\\,000}+\\dfrac{45}{4v}$, en m/s, pour $v\\in[18\\,;50]$. Le premier terme vient du frottement de l’air, le second de la portance.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "planeur",
+       "recit": true,
+       "aspect": 1.7667,
+       "alt": "Courbe de la vitesse de chute et tangente issue de l’origine à v=30",
+       "legend": "La tangente donne la meilleure vitesse"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{calculer}{Calculer} $c'(v)$ et montrer que son signe est celui de $v^4-270\\,000$.",
+         "indice": "Réduire au même dénominateur $24\\,000v^2$."
+        },
+        "Pour quelle vitesse la chute est-elle la plus lente ? \\mot{donner}{Donner} la réponse en km/h.",
+        "Calculer cette vitesse de chute. Combien de temps le planeur tient-il en l’air depuis $1000$ m ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Dériver",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "c’(v)",
+           "=",
+           "\\dfrac{v^2}{24\\,000}-\\dfrac{45}{4v^2}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\dfrac{v^4-270\\,000}{24\\,000\\,v^2}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Lire le signe",
+       "body": [
+        "$v^4=270\\,000$ donne $v^2\\approx519{,}6$ et $v\\approx\\blank[a1]{22{,}8}$ m/s. La dérivée est négative avant, positive après : c’est un \\blank[a2]{minimum}. En km/h : $22{,}8\\times3{,}6\\approx82$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Calculer la durée",
+       "body": [
+        "$c(22{,}8)\\approx0{,}66$ m/s. Depuis $1000$ m : $\\dfrac{1000}{0{,}66}\\approx1515$ s, soit environ $\\blank[a3]{25}$ minutes."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La distance",
+   "title": "Comment aller loin ?",
+   "titleAr": "أبعد مسافة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La \\textbf{finesse} est la distance parcourue pour $1$ m d’altitude perdue : $f(v)=\\dfrac v{c(v)}$."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $f(v)=\\dfrac{72\\,000\\,v^2}{v^4+810\\,000}$.",
+         "indice": "Multiplier le haut et le bas par $72\\,000v$."
+        },
+        {
+         "text": "Étudier les variations de $f$. Quelle est la meilleure vitesse ?",
+         "indice": "$810\\,000=30^4$."
+        },
+        "Le planeur est à $1000$ m d’altitude. Jusqu’où peut-il aller ?",
+        {
+         "text": "Montrer que la tangente à la courbe de $c$ au point d’abscisse $30$ passe par l’origine.",
+         "indice": "Comparer $c'(30)$ et $\\dfrac{c(30)}{30}$."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Simplifier",
+       "body": [
+        "$c(v)=\\dfrac{v^4+810\\,000}{72\\,000\\,v}$, puis on renverse la fraction."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Dériver un quotient",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "f’(v)",
+           "=",
+           "72\\,000\\times\\dfrac{2v(v^4+810\\,000)-4v^3\\cdot v^2}{(v^4+810\\,000)^2}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\dfrac{144\\,000\\,v\\,(810\\,000-v^4)}{(v^4+810\\,000)^2}"
+          ]
+         ]
+        },
+        "La finesse augmente jusqu’à $v=\\blank[a4]{30}$ m/s, puis diminue. C’est $108$ km/h."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Utiliser la finesse",
+       "body": [
+        "$f(30)=\\dfrac{72\\,000\\times900}{1\\,620\\,000}=\\blank[a5]{40}$. Depuis $1000$ m, il parcourt $\\blank[a6]{40}$ km sans vent."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Comparer deux pentes",
+       "body": [
+        "$c(30)=0{,}75$, donc $\\dfrac{c(30)}{30}=0{,}025$. Et $c'(30)=\\dfrac{810\\,000-270\\,000}{24\\,000\\times900}=\\blank[a7]{0{,}025}$. Même pente : la tangente passe par $O$. Les pilotes trouvent la vitesse idéale avec une règle, sur le graphique."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Rester longtemps en l’air et aller loin ne demandent pas la même vitesse.",
+        "$\\dfrac{c(v)}v$ est minimal quand la tangente passe par l’origine."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

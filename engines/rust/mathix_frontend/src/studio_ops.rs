@@ -35,6 +35,7 @@ impl App {
             ctx.read_manifest(man.as_ref());
         }
         ctx.consignes = self.get_doc("data/consignes.json");
+        ctx.indices = self.exo_state.open_hints.clone();
         ctx
     }
 

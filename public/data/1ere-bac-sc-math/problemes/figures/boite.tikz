@@ -1,0 +1,17 @@
+% V(x)=x(24-2x)(15-2x), max 486 en 3 ; feuille à l'échelle 0,17, courbe x*0,62, V/140
+%! vue -0.4:10.8 -1.1:4.6
+%! calcule v = \x*(24-2*\x)*(15-2*\x)
+% etape {On coupe quatre carrés de côté $x{,}$ puis on plie.} : x=.6 | g=1 1.3s
+% etape {Quand $x$ grandit, le volume augmente…} : x=3 3.4s | m=1 0.7s
+% etape {… puis diminue : le fond devient trop petit.} : x=6.6 3s
+% bilan {La meilleure découpe : \bleu{$x=3$ cm}.} : x=3 2.4s | p=1 0.6s
+\filldraw[fill=blue!10,draw=blue,thick,opacity=\g] (0,.6) rectangle (4.08,3.15);
+\foreach \i in {0,1} \foreach \j in {0,1} \filldraw[fill=white,draw=blue,dashed,opacity=\g] ({\i*(4.08-.17*\x)},{.6+\j*(2.55-.17*\x)}) rectangle ({\i*(4.08-.17*\x)+.17*\x},{.6+\j*(2.55-.17*\x)+.17*\x});
+\fill[blue!28,opacity=\g] ({.17*\x},{.6+.17*\x}) rectangle ({4.08-.17*\x},{3.15-.17*\x});
+\node[opacity=\g] at (2.04,3.5) {$24$ cm}; \node[opacity=\g] at (2.04,.2) {$x=\num[1]{\x}$ cm};
+\begin{scope}[shift={(5.5,0)}]
+\draw[->,opacity=\g] (0,0) -- (5,0) node[below] {$x$}; \draw[->,opacity=\g] (0,0) -- (0,4.2) node[left] {$V$};
+\draw[gray!45,line width=1.6pt,trace=\g,domain=0:7.5,samples=60,variable=\t] plot ({.62*\t},{\t*(24-2*\t)*(15-2*\t)/140});
+\fill[orange,opacity=\g] ({.62*\x},{\v/140}) circle (3.2pt); \draw[dashed,orange,opacity=\g] ({.62*\x},0) -- ({.62*\x},{\v/140});
+\node[blue,opacity=\p,pulse=\p] at (2.7,4.05) {$486$ cm³}; \node[opacity=\m] at (1.86,-.42) {$3$};
+\end{scope}

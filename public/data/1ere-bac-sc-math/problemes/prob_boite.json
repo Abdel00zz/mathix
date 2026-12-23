@@ -1,0 +1,188 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Quelle boîte contient le plus ?",
+  "titleAr": "أيّ علبة تتّسع أكثر؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Prends une feuille de carton. Coupe un carré dans chaque coin, plie les bords : tu as une boîte. Petits carrés, boîte plate. Grands carrés, boîte étroite.",
+   "Quelque part entre les deux se trouve la meilleure. Les fabricants d’emballages font ce calcul tous les jours : un millimètre de trop, répété un million de fois, coûte cher."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La découpe",
+   "title": "Quel carré couper ?",
+   "titleAr": "قصّ الورقة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La feuille mesure $24$ cm sur $15$ cm. On coupe dans chaque coin un carré de côté $x$, puis on plie. La boîte n’a pas de couvercle.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "boite",
+       "recit": true,
+       "aspect": 1.9649,
+       "alt": "Patron 24 sur 15 à coins coupés et courbe du volume, maximale pour x=3",
+       "legend": "Le volume selon la découpe"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Quelles sont les valeurs possibles de $x$ ?",
+        "\\mot{exprimer}{Exprimer} le volume $V(x)$, puis le développer.",
+        {
+         "text": "Étudier les variations de $V$ et trouver le volume maximal.",
+         "indice": "$V'(x)$ se factorise par $12$."
+        },
+        "Quelle fraction de la feuille est perdue ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Garder un fond",
+       "body": [
+        "Il faut $x>0$ et $15-2x>0$ : $x\\in\\left]0\\,;\\blank[a1]{7{,}5}\\right[$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Multiplier les trois dimensions",
+       "body": [
+        "$V(x)=x(24-2x)(15-2x)=4x^3-78x^2+\\blank[a2]{360x}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Dériver",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "V’(x)",
+           "=",
+           "12x^2-156x+360"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "12(x-3)(x-10)"
+          ]
+         ]
+        },
+        "Sur $]0\\,;7{,}5[$, la dérivée s’annule seulement en $x=\\blank[a3]{3}$. Elle est positive avant, négative après. Le maximum vaut $V(3)=3\\times18\\times9=\\blank[a4]{486}$ cm³."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Comparer les aires",
+       "body": [
+        "Quatre carrés de $9$ cm² : $\\dfrac{36}{360}=\\blank[a5]{10\\,\\%}$ de la feuille."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le carton",
+   "title": "Et si le volume est imposé ?",
+   "titleAr": "أقلّ كمية من الورق",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Une usine veut une boîte sans couvercle, à \\textbf{fond carré} de côté $c$, qui contient $500$ cm³. Elle veut le moins de carton possible."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{exprimer}{Exprimer} la hauteur $h$ en fonction de $c$, puis montrer que l’aire de carton est $S(c)=c^2+\\dfrac{2000}c$.",
+         "indice": "Un fond et quatre côtés."
+        },
+        {
+         "text": "Trouver la valeur de $c$ qui donne la plus petite aire.",
+         "indice": "$S'(c)=\\dfrac{2(c^3-1000)}{c^2}$."
+        },
+        "Quelle est la forme de cette boîte ?",
+        {
+         "text": "\\mot{montrer}{Montrer que}, pour tout volume $V$, la meilleure boîte à fond carré vérifie $h=\\dfrac c2$.",
+         "indice": "Refaire le calcul avec $S(c)=c^2+\\dfrac{4V}c$."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Écrire la contrainte",
+       "body": [
+        "$c^2h=500$, donc $h=\\dfrac{500}{c^2}$ et $S=c^2+4ch=c^2+\\dfrac{2000}c$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Dériver",
+       "body": [
+        "$S'(c)=2c-\\dfrac{2000}{c^2}$ s’annule quand $c^3=\\blank[a6]{1000}$, donc $c=\\blank[a7]{10}$. La dérivée est négative avant, positive après : c’est un minimum."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Lire la forme",
+       "body": [
+        "$h=\\dfrac{500}{100}=\\blank[a8]{5}$ cm, la moitié du côté. Aire : $S(10)=300$ cm²."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Généraliser",
+       "body": [
+        "$S'(c)=2c-\\dfrac{4V}{c^2}=0$ donne $c^3=2V$. Alors $h=\\dfrac V{c^2}=\\dfrac{c^3}{2c^2}=\\dfrac c2$. Le résultat ne dépend pas de la taille : c’est une \\blank[a9]{proportion}."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Optimiser : choisir une variable, écrire la contrainte, exprimer la quantité, dériver, lire le signe."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

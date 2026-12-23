@@ -325,9 +325,13 @@ Allures : `~lisse` (par défaut), `~lineaire`, `~lance`, `~pose`, `~rebond`, `~e
 `1.5s` donne la durée ; un temps sans variable (`0.5s`) est une attente. Un geste par idée, dans l'ordre
 de la phrase : tracer l'objet, puis écrire sa valeur, puis la faire pulser au bilan.
 
+**Scènes complexes.** Lieux de points (`\lieu`), courbes implicites et régions (`\implicite`, `\region`), flots
+(`\courants`), sécante et tangente (`\secante`, `\tangente`), diagrammes qui montent (`\barres`) et graphes
+(`\reseau`) : voir « Scènes » dans `doc/guides/Atelier.md`.
+
 **Une seule couleur.** `black` pour ce qui est donné, `blue` pour ce qu'il faut voir ou trouver, `gray` pour
 les constructions ; un angle est un secteur bleu très pâle (`\fill[blue,opacity=.1]`). Dans une phrase,
-`\bleu{…}` reprend le bleu du trait dont on parle. `violet` et `green` (`\viol`, `\vrai`) restent possibles,
+`\bleu{…}` et `\orange{…}` reprennent la couleur du trait dont on parle. `violet` et `green` (`\viol`, `\vrai`) restent possibles,
 pour un dessin où deux couleurs ne suffisent pas.
 Pas de quadrillage s'il ne sert pas à compter : seules les valeurs utiles sont écrites sur les axes.
 
@@ -405,3 +409,15 @@ Ce que la conversion ne peut pas écrire, et qui reste à faire à la main dans 
 les formules à encadrer, les trous « ? » (choix et erreurs expliquées) et les figures
 annoncées par les anciennes fiches (`graphId`, jamais écrites), listées par le rapport.
 
+## Problèmes
+
+Un problème est une fiche `"format": "express"` rangée dans `public/data/<classe>/problemes/<fichier>.json` ; ses figures
+sont dans `problemes/figures/`. `problemes/index.json` donne l'ordre, le thème et la difficulté.
+
+- **Introduction** (`intro`) : une situation concrète, puis la question ; le portrait à droite.
+- **Une ou deux parties** : les données, une figure animée, puis une `application` avec énoncé numéroté et solution à trous.
+- **Indice** : une question de l'énoncé peut être un objet `{"text": "Calculer $P(T)$.", "indice": "Formule des
+  probabilités totales."}`. Le bouton « ? » l'ouvre, comme dans un exercice (`views/indice.rs`) ; il donne une piste, jamais la réponse.
+- **À retenir** : deux ou trois phrases.
+
+`node --test tests/problemes_1bac.test.mjs` vérifie les deux classes : index, indices, trous, formules et figures.

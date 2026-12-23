@@ -1,0 +1,22 @@
+% y = x^2/4, foyer (0,1)
+%! vue -4.6:4.6 -1.3:4.4
+% etape {Le miroir est une parabole.} : | m=1 1.6s
+% etape {L’ampoule est placée au point $F{.}$} : f=1 0.8s
+% etape {Les rayons partent dans toutes les directions.} : a=1 1.6s
+% etape {Le miroir les renvoie tous dans \bleu{la même direction}.} : b=1 1.8s
+% bilan {Un point produit un faisceau droit.} : p=1 0.8s
+\draw[blue,line width=2pt,trace=\m,domain=-3.6:3.6,samples=60] plot (\x,{\x*\x/4});
+\draw[orange,thick,trace=\a] (0,1) -- (-3,2.2500);
+\draw[orange,thick,trace=\b,->] (-3,2.2500) -- (-3,4);
+\draw[orange,thick,trace=\a] (0,1) -- (-2.2,1.2100);
+\draw[orange,thick,trace=\b,->] (-2.2,1.2100) -- (-2.2,4);
+\draw[orange,thick,trace=\a] (0,1) -- (-1.4,0.4900);
+\draw[orange,thick,trace=\b,->] (-1.4,0.4900) -- (-1.4,4);
+\draw[orange,thick,trace=\a] (0,1) -- (1.4,0.4900);
+\draw[orange,thick,trace=\b,->] (1.4,0.4900) -- (1.4,4);
+\draw[orange,thick,trace=\a] (0,1) -- (2.2,1.2100);
+\draw[orange,thick,trace=\b,->] (2.2,1.2100) -- (2.2,4);
+\draw[orange,thick,trace=\a] (0,1) -- (3,2.2500);
+\draw[orange,thick,trace=\b,->] (3,2.2500) -- (3,4);
+
+\fill[orange,opacity=\f,pulse=\p] (0,1) circle (3.4pt); \node[right=5pt,opacity=\f] at (.1,.8) {$F$};

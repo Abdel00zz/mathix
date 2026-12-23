@@ -18,6 +18,7 @@ export const UNITES = { cm: 1, mm: 0.1, pt: 0.0351460, bp: 0.0352778, em: 0.3514
 
 const pgcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) [a, b] = [b, a % b]; return a; };
 const factorielle = n => { let r = 1; for (let i = 2; i <= n && i < 171; i++) r *= i; return r; };
+const adoucit = u => { const t = Math.min(1, Math.max(0, u)); return t * t * t * (10 + t * (6 * t - 15)); };
 const netteté = v => (Math.abs(v) < 1e-15 ? 0 : v);
 
 /** Fonctions reconnues. Les angles sont en degrés, comme dans pgfmath. */
@@ -38,6 +39,10 @@ export const FONCTIONS = {
   not: a => (a ? 0 : 1), and: (a, b) => +(!!a && !!b), or: (a, b) => +(!!a || !!b),
   equal: (a, b) => +(Math.abs(a - b) < 1e-9), greater: (a, b) => +(a > b), less: (a, b) => +(a < b),
   ifthenelse: (a, b, c) => (a ? b : c),
+  /* mouvement : borner, passer de a à b, adoucir, faire partir n objets l'un après l'autre, tirer au sort sans jamais changer */
+  borne: (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), va: (a, b, u) => a + (b - a) * u, adoucit: u => adoucit(u),
+  etale: (u, i, n) => adoucit(u * (1 + (n - 1) * 0.3) - i * 0.3),
+  hasard: (k, j = 0) => { let t = Math.imul(Math.round(k * 4096) ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(Math.round(j * 4096) + 0x3C6EF372, 0xC2B2AE35); t = Math.imul(t ^ (t >>> 15), 0x2C1B3C6D); t = Math.imul(t ^ (t >>> 12), 0x297A2D39); return ((t ^ (t >>> 15)) >>> 0) / 4294967296; },
 };
 const TRIGO = new Set(['sin', 'cos', 'tan', 'sec', 'cosec', 'cot']);
 const ALEA = new Set(['rnd', 'rand', 'random']);

@@ -1,0 +1,14 @@
+% aire constante 2 ; côtés u et 2/u ; échelle 1,9
+%! vue -0.6:8.2 -1.3:4.2
+%! calcule l = 2-.5*\a-.0833*\b
+%! calcule h = 2/\l
+% etape {Un rectangle d’aire $2{:}$ côtés $2$ et $1{.}$} : a=0, b=0 | g=1 1.3s | x=1 0.4s
+% etape {On prend la moyenne des côtés : $1{,}5{.}$ L’aire reste $2{.}$} : x=0 0.3s | a=1 1.8s | y=1 0.4s
+% etape {On recommence avec $1{,}5$ et $\frac43{.}$} : y=0 0.3s | b=1 1.8s | z=1 0.4s
+% bilan {Presque un carré : son côté est presque $\bleu{\sqrt2}{.}$} : p=1 0.8s
+\filldraw[fill=blue!12,draw=blue,line width=1.6pt,opacity=\g] (0,0) rectangle ({1.9*\l},{1.9*\h});
+\draw[dashed,gray,opacity=\g] (0,0) rectangle (2.687,2.687);
+\node[opacity=\g] at ({.95*\l},{.95*\h}) {aire $2$};
+\node[opacity=\x] at (1.9,-.5) {$2$}; \node[opacity=\y] at (1.42,-.5) {$1{,}5$}; \node[opacity=\z] at (1.35,-.5) {$1{,}4167$};
+\node[right,opacity=\x] at (3.95,.95) {$1$}; \node[right,opacity=\y] at (2.95,1.27) {$1{,}3333$}; \node[right,opacity=\z] at (2.85,1.34) {$1{,}4118$};
+\node[right,gray,opacity=\x] at (5.2,3.2) {moyenne : $1{,}5$}; \node[right,gray,opacity=\y] at (5.2,3.2) {moyenne : $1{,}4167$}; \node[right,blue,opacity=\z,pulse=\p] at (5.2,3.2) {$1{,}4142\dots$};

@@ -11,6 +11,7 @@ use crate::math_html::{
     render_inline_title, render_math, wrap_with_media,
 };
 use crate::store::Store;
+use crate::views::indice;
 
 #[derive(Clone, Debug)]
 pub struct ExerciseState {
@@ -42,8 +43,10 @@ impl ExerciseState {
         self.hints_seen.iter().filter(|h| h.starts_with(prefix)).count()
     }
 
-    /// Remise à zéro à chaque nouvelle feuille.
-    pub fn reset_hint_tracking(&mut self) {
+    /// Remise à zéro à chaque nouvelle feuille : tous les indices sont refermés.
+    pub fn reset_hints(&mut self) {
+        self.open_hints.clear();
+        self.all_hints = false;
         self.hints_seen.clear();
         self.hints_all_used = false;
     }
@@ -211,15 +214,7 @@ fn render_subquestion_row(
     let mut acts = String::new();
     acts.push_str(&pts_badge);
     if hint.is_some() {
-        let act_hint = data_action(Action::ExoToggleHint);
-        let h_lbl = if hint_open {
-            "Masquer l’indice"
-        } else {
-            "Afficher l’indice"
-        };
-        acts.push_str(&format!(
-            r##"<button type="button" class="exo-idx" {act_hint} data-target="{hint_id}" aria-expanded="{hint_open}" aria-controls="{hint_id}" title="{h_lbl}" aria-label="{h_lbl}">?</button>"##
-        ));
+        acts.push_str(&indice::bouton(&hint_id, hint_open));
     }
 
     let has_acts = !acts.is_empty();
@@ -230,14 +225,7 @@ fn render_subquestion_row(
         String::new()
     };
 
-    let hint_html = match hint {
-        Some(h) => format!(
-            r##"<div class="exo-hint" id="{hint_id}"{}>{}</div>"##,
-            if hint_open { "" } else { " hidden" },
-            if hint_open { render_math(h) } else { String::new() }
-        ),
-        None => String::new(),
-    };
+    let hint_html = hint.map(|h| indice::carte(&hint_id, hint_open, &render_math(h))).unwrap_or_default();
 
     let num_slot = match prefix_num {
         Some(n) => format!(r##"<span class="exo-q-num" aria-hidden="true">{n}.</span>"##),
@@ -423,25 +411,14 @@ fn render_exercise_parts(
                 let h_open = st.all_hints ^ st.open_hints.contains(&h_id);
                 let mut h_acts = String::new();
                 if parent_hint.is_some() {
-                    let act_hint = data_action(Action::ExoToggleHint);
-                    let h_lbl = if h_open { "Masquer l’indice" } else { "Afficher l’indice" };
-                    h_acts.push_str(&format!(
-                        r##"<button type="button" class="exo-idx" {act_hint} data-target="{h_id}" aria-expanded="{h_open}" aria-controls="{h_id}" title="{h_lbl}" aria-label="{h_lbl}">?</button>"##
-                    ));
+                    h_acts.push_str(&indice::bouton(&h_id, h_open));
                 }
                 let h_acts_html = if h_acts.is_empty() {
                     String::new()
                 } else {
                     format!(r##"<div class="exo-q-actions no-print">{h_acts}</div>"##)
                 };
-                let h_hint_html = match parent_hint {
-                    Some(h) => format!(
-                        r##"<div class="exo-hint" id="{h_id}"{}>{}</div>"##,
-                        if h_open { "" } else { " hidden" },
-                        if h_open { render_math(h) } else { String::new() }
-                    ),
-                    None => String::new(),
-                };
+                let h_hint_html = parent_hint.map(|h| indice::carte(&h_id, h_open, &render_math(h))).unwrap_or_default();
                 parts_html.push_str(&format!(
                     r##"<li class="exo-part is-q" data-qnum="{q_num}">
                       <div class="exo-q-head">

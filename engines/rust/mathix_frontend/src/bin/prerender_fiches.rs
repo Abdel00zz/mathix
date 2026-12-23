@@ -757,6 +757,7 @@ fn main() {
                         pct_tip: "",
                         stage: "",
                         preview: false,
+                        indices: BTreeSet::new(),
                     };
                     render_express_html_page(&fiche, &render_express_view(&rev_doc, &page))
                 } else {

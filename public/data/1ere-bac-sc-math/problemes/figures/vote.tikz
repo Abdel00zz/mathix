@@ -1,0 +1,15 @@
+% mer 7, montagne 4, musée 6 ; second tour mer 7, musée 10 ; points 14, 21, 16
+%! vue -0.7:8.2 -1.6:5.2
+%! calcule ha = 7*\a+0*\b+7*\c
+%! calcule hb = 4*\a-4*\b+21*\c
+%! calcule hc = 6*\a+4*\b+6*\c
+% etape {Un seul tour : la \bleu{mer} gagne avec $7$ voix.} : g=1 1s | a=1 1.6s | x=1 0.5s
+% etape {Deux tours : la montagne est éliminée, ses voix vont au \bleu{musée}.} : x=0 0.3s | b=1 1.8s | y=1 0.5s
+% etape {Aux points ($2$, $1$, $0$) : la \bleu{montagne} gagne.} : y=0 0.3s | c=1 2s | z=1 0.5s
+% bilan {Trois règles, trois vainqueurs.} : p=1 0.8s
+\draw[thick,gray,trace=\g] (-.4,0) -- (7.9,0);
+\fill[blue!18] (.4,0) rectangle (1.9,{.2*\ha}); \fill[blue!18] (3,0) rectangle (4.5,{.2*\hb}); \fill[blue!18] (5.6,0) rectangle (7.1,{.2*\hc});
+\fill[blue!65,opacity=\x] (.4,0) rectangle (1.9,{.2*\ha}); \fill[blue!65,opacity=\z] (3,0) rectangle (4.5,{.2*\hb}); \fill[blue!65,opacity=\y] (5.6,0) rectangle (7.1,{.2*\hc});
+\node[above,opacity=\a] at (1.15,{.2*\ha}) {$\num[0]{\ha}$}; \node[above,opacity={\a*(1-\b+\c)}] at (3.75,{.2*\hb}) {$\num[0]{\hb}$}; \node[above,opacity=\a] at (6.35,{.2*\hc}) {$\num[0]{\hc}$};
+\node[opacity=\g] at (1.15,-.45) {mer}; \node[opacity=\g] at (3.75,-.45) {montagne}; \node[opacity=\g] at (6.35,-.45) {musée};
+\node[gray,opacity=\x] at (3.75,-1.2) {un tour}; \node[gray,opacity=\y] at (3.75,-1.2) {deux tours}; \node[gray,opacity=\z] at (3.75,-1.2) {points};

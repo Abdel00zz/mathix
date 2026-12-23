@@ -302,6 +302,46 @@ La fonction s'écrit avec `\x`. Avec `avance=\u`, la construction avance quand `
 
 Ces schémas ne tracent pas les axes : ajoutez `\repere` ou vos propres flèches.
 
+### Scènes : lieux, régions, courants, réseaux
+
+| On écrit | On obtient |
+|---|---|
+| `\implicite{\x*\x+4*\y*\y-4}{-3:3}{-2:2}` | la courbe d'équation F(x ; y) = 0 |
+| `\region{min(\y-\x*\x,2-\y)}{-2:2}{-1:3}` | la région où F(x ; y) > 0 ; `min` pour « et », `max` pour « ou » |
+| `\lieu{\t}{0:360}{M}{…}` | la trace du point `M` quand `\t` varie ; le dernier groupe le construit |
+| `\secante{\x*\x/4}{1}{\h}`, `\tangente{\x*\x/4}{1}` | la sécante entre a et a + h ; quand `\h` va vers 0, elle devient la tangente |
+| `\courants[avance=\u]{-\y,\x}{-3:3}{-2:2}` | les lignes de courant d'un champ, parcourues par un éclat bleu |
+| `\barres[avance=\u,marque=2]{pile/12,face/18}` | des barres qui poussent l'une après l'autre |
+| `\reseau[marque={A-B}]{A-B/3,B-C,C-A}` | un graphe qui se range seul, avec un chemin en bleu |
+
+```tikz
+%! description {Le milieu d'un segment dont une extrémité tourne sur un cercle}
+\coordinate (A) at (4,0);
+\draw[gray] (0,0) circle (2);
+\lieu{\t}{0:360}{M}{\coordinate (P) at (\t:2); \coordinate (M) at ($(A)!.5!(P)$);}
+\fill (A) circle (2pt) node[right] {$A$};
+```
+
+```tikz
+%! description {La région au-dessus d'une parabole et sous une droite}
+\region{min(\y-\x*\x,\x+1.5-\y)}{-2:2}{-.5:3.2}
+\implicite[black]{\y-\x*\x}{-1.8:1.8}{0:3.2}
+```
+
+```tikz
+%! description {Un réseau de quatre villes et le plus court chemin}
+\reseau[marque={A-B,B-D}]{A-B/3,B-C/4,C-A/6,B-D/2,C-D/5}
+```
+
+Cinq fonctions aident à animer beaucoup d'objets : `borne(x,a,b)`, `va(a,b,u)` (de a à b), `adoucit(u)`,
+`etale(\u,\i,8)` (huit objets partent l'un après l'autre) et `hasard(\i,1)` (un nombre entre 0 et 1, tiré
+au sort une fois pour toutes : la figure ne tremble pas).
+
+```tikz
+%! description {Quarante points placés au hasard, toujours aux mêmes endroits}
+\foreach \i in {1,...,40} \fill[blue!60] ({5*hasard(\i)},{3*hasard(\i,1)}) circle (2pt);
+```
+
 ### Arithmétique et algèbre
 
 Le moteur calcule les valeurs ; on donne seulement les nombres. Avec `avance=\u`, le schéma se

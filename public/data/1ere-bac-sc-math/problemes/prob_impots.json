@@ -1,0 +1,220 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Peut-on perdre de l’argent en gagnant plus ?",
+  "titleAr": "هل نخسر المال إذا زاد دخلنا؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "« Je refuse l’augmentation : je vais changer de tranche et payer plus d’impôt ! » On entend souvent cette phrase. Est-elle vraie ?",
+   "Un impôt par tranches est une fonction affine par morceaux. Sa courbe répond à la question, et elle montre aussi pourquoi un couple a parfois intérêt à déclarer ensemble."
+  ]
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Les tranches",
+   "title": "Quel impôt payer ?",
+   "titleAr": "حساب الضريبة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Voici un barème simple, inventé pour ce problème. Les revenus sont en milliers de dirhams :",
+      {
+       "t": "table",
+       "head": [
+        "Part du revenu",
+        "Taux"
+       ],
+       "rows": [
+        [
+         "de $0$ à $10$",
+         "$0\\,\\%$"
+        ],
+        [
+         "de $10$ à $30$",
+         "$10\\,\\%$"
+        ],
+        [
+         "de $30$ à $80$",
+         "$30\\,\\%$"
+        ],
+        [
+         "au-delà de $80$",
+         "$40\\,\\%$"
+        ]
+       ]
+      },
+      "Chaque taux s’applique \\textbf{seulement à la part} qui se trouve dans la tranche."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{calculer}{Calculer} l’impôt pour un revenu de $50$.",
+        {
+         "text": "On note $I(r)$ l’impôt. \\mot{montrer}{Montrer que} $I(r)=0{,}3r-7$ pour $30\\le r\\le80$, et donner les autres expressions.",
+         "indice": "Additionner l’impôt des tranches déjà remplies, puis la part de la tranche en cours."
+        },
+        "La fonction $I$ est-elle continue en $10$, $30$ et $80$ ?",
+        {
+         "text": "On note $N(r)=r-I(r)$ ce qui reste. Montrer que $N$ est strictement croissante. Que répondre à la phrase de l’introduction ?",
+         "indice": "Regarder la pente de $N$ sur chaque morceau."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Remplir les tranches",
+       "body": [
+        "$20\\times0{,}1+20\\times0{,}3=\\blank[a1]{8}$. On ne paie pas $30\\,\\%$ de $50$, qui ferait $15$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Écrire les morceaux",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$I(r)=\\begin{cases}0&\\text{si }r\\le10\\\\0{,}1r-1&\\text{si }10\\le r\\le30\\\\0{,}3r-7&\\text{si }30\\le r\\le80\\\\0{,}4r-15&\\text{si }r\\ge80\\end{cases}$"
+        },
+        "Pour la troisième : $2+0{,}3(r-30)=0{,}3r-\\blank[a2]{7}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Vérifier les raccords",
+       "body": [
+        "En $30$ : $3-1=2$ et $9-7=2$. En $80$ : $24-7=\\blank[a3]{17}$ et $32-15=17$. En $10$ : $0$ des deux côtés. La fonction est \\blank[a4]{continue}."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Regarder ce qui reste",
+       "body": [
+        "Les pentes de $N$ sont $1$ ; $0{,}9$ ; $0{,}7$ ; $\\blank[a5]{0{,}6}$ : toutes positives. Gagner plus laisse toujours \\blank[a6]{plus} d’argent. La phrase est fausse."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le couple",
+   "title": "Faut-il déclarer ensemble ?",
+   "titleAr": "تصريح مشترك أم منفصل؟",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Un couple peut déclarer séparément, et payer $I(a)+I(b)$. Il peut aussi déclarer ensemble : on calcule l’impôt du \\textbf{revenu moyen}, puis on le multiplie par $2$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "impots",
+       "recit": true,
+       "aspect": 1.7031,
+       "alt": "Courbe de l’impôt, affine par morceaux, avec une corde entre 20 et 60",
+       "legend": "L’impôt monte par morceaux de droites"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Aya gagne $20$ et Badr $60$. \\mot{comparer}{Comparer} les deux impôts.",
+        {
+         "text": "\\mot{verifier}{Vérifier} que, pour tout $r\\ge0$, $I(r)$ est le plus grand des quatre nombres $0$, $0{,}1r-1$, $0{,}3r-7$, $0{,}4r-15$.",
+         "indice": "Comparer deux droites voisines : elles se croisent en $10$, $30$ et $80$."
+        },
+        {
+         "text": "En déduire que $I\\left(\\dfrac{a+b}2\\right)\\le\\dfrac{I(a)+I(b)}2$.",
+         "indice": "Pour chaque droite $d$ : $d\\left(\\dfrac{a+b}2\\right)=\\dfrac{d(a)+d(b)}2$."
+        },
+        "Que peut-on conclure pour les couples ? Quand la différence est-elle nulle ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Calculer les deux",
+       "body": [
+        "Séparés : $I(20)+I(60)=1+11=\\blank[a7]{12}$. Ensemble : $2\\times I(40)=2\\times5=\\blank[a8]{10}$. Ils économisent $2$, soit $2000$ dirhams."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Comparer les droites",
+       "body": [
+        "$0{,}3r-7\\ge0{,}1r-1$ équivaut à $r\\ge\\blank[a9]{30}$, et $0{,}4r-15\\ge0{,}3r-7$ équivaut à $r\\ge80$. Au début, $0{,}1r-1\\ge0$ équivaut à $r\\ge10$. Chaque droite passe devant exactement quand sa tranche commence."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Passer par une droite",
+       "body": [
+        "Soit $d$ la droite qui donne $I\\left(\\dfrac{a+b}2\\right)$. Alors :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "I\\left(\\frac{a+b}2\\right)",
+           "=",
+           "\\dfrac{d(a)+d(b)}2"
+          ],
+          [
+           "",
+           "",
+           "\\le",
+           "\\dfrac{I(a)+I(b)}2"
+          ]
+         ]
+        },
+        "car $I$ est au-dessus de chaque droite. On dit que $I$ est \\blank[a10]{convexe}."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Conclure",
+       "body": [
+        "Déclarer ensemble ne coûte jamais plus cher. La différence est nulle quand $a$ et $b$ sont dans la même \\blank[a11]{tranche}."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Changer de tranche ne change que le taux de la partie qui dépasse.",
+        "Une fonction convexe vérifie $f\\left(\\dfrac{a+b}2\\right)\\le\\dfrac{f(a)+f(b)}2$ : la corde est au-dessus de la courbe."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

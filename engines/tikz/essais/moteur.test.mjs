@@ -219,3 +219,29 @@ test('export LaTeX : paquets des nouvelles constructions', () => {
   assert.match(versLatex(S`\begin{polaraxis}\addplot{1};\end{polaraxis}`), /usepgfplotslibrary\{polar\}/); assert.match(versLatex(S`\graph{a->b};`), /usetikzlibrary\{[^}]*graphs/);
   const cd = versLatex(S`\begin{tikzcd}A\end{tikzcd}`); assert.match(cd, /usetikzlibrary\{[^}]*cd/); assert.ok(!/begin\{tikzpicture\}/.test(cd));
 });
+
+/* ---------- 2.8 : scènes ---------- */
+test('fonctions de mouvement : borner, étaler, tirer au sort sans changer', () => {
+  proche(val('borne(3)'), 1); proche(val('borne(-3,-1,1)'), -1); proche(val('va(2,6,.25)'), 3); proche(val('adoucit(.5)'), 0.5);
+  proche([val('etale(0,0,5)'), val('etale(1,0,5)'), val('etale(1,4,5)')], [0, 1, 1]); assert.ok(val('etale(.4,0,5)') > val('etale(.4,3,5)'));
+  const T = Array.from({ length: 400 }, (_, i) => val(`hasard(${i})`)); assert.deepEqual(T, Array.from({ length: 400 }, (_, i) => val(`hasard(${i})`)));
+  assert.ok(T.every(x => x >= 0 && x < 1) && new Set(T).size > 395); proche(T.reduce((a, b) => a + b) / 400, 0.5, 0.05); assert.notEqual(val('hasard(1,2)'), val('hasard(1,3)'));
+});
+test('scènes : courbe implicite et région, à leur place exacte', () => {
+  const s = net(S`\implicite{\x*\x+\y*\y-4}{-3:3}{-3:3}`); proche(s.boite.map(x => x / 40), [-2, -2, 2, 2], 0.03);
+  const d = net(S`\implicite{\x*\y-1}{-3:3}{-3:3}`); assert.equal(JSON.stringify(d.svg).match(/M/g).length, 2, 'deux branches');
+  proche(net(S`\region{min(\x,\y)}{-1:2}{-1:3}`).boite.map(x => x / 40), [0, -3, 2, 0], 0.03); /* le premier quadrant, coupé au cadre */
+  assert.equal(net(S`\region{-1}{0:1}{0:1}`).svg.length, 0); assert.throws(() => rend(S`\implicite[finesse=999]{\x}{0:1}{0:1}`), /finesse/);
+});
+test('scènes : lieu, sécante et tangente, contrôlés par le calcul', () => {
+  const r = net(S`\coordinate (A) at (3,0);\lieu{\t}{0:360}{M}{\coordinate (P) at (\t:2);\coordinate (M) at ($(A)!.5!(P)$);}`);
+  proche(r.boite.map(x => x / 40), [0.5, -1, 2.5, 1], 0.05); /* cercle de centre (1,5 ; 0) et de rayon 1 */
+  net(S`\lieu[avance=.5]{\t}{0:2}{(\t,{\t*\t})}`);
+  const b = net(S`\tangente[longueur=2,sans points]{\x*\x/2}{1}`).boite, pente = (b[3] - b[1]) / (b[2] - b[0]); proche(pente, 1, 1e-3);
+  assert.match(JSON.stringify(net(S`\secante{\x*\x}{0}{2}`).svg), /M/); assert.throws(() => rend(S`\tangente{1/\x}{0}`), /n’existe pas/);
+});
+test('scènes : lignes de courant, barres et réseau, toujours les mêmes', () => {
+  for (const c of [S`\courants{-\y,\x}{-3:3}{-2:2}`, S`\courants[avance=.7]{1,sin(deg(\x))}{-3:3}{-2:2}`, S`\barres[avance=.5,marque=2]{a/3,b/5,c/1}`, S`\reseau[marque=A-B]{A-B/3,B-C,C-A,C-D}`]) assert.equal(JSON.stringify(net(c).svg), JSON.stringify(net(c).svg));
+  assert.deepEqual(textes(net(S`\barres{a/3,b/5}`)).sort(), ['$3$', '$5$', 'a', 'b']);
+  const p = net(S`\reseau{A-B,B-C,C-D,D-A,A-C}`).points, P = ['A', 'B', 'C', 'D'].map(n => p.get(n).p); for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]) > 1, 'sommets séparés');
+});

@@ -123,6 +123,12 @@ Arithmétique et algèbre (`src/algebre.js`), toutes animables avec `avance=\u` 
 Études (`src/etudes.js`), avec `avance=\u` aussi : `\escalier[termes=5]{sqrt(\x+2)}{0:3}{0.4}` (suite u(n+1) = f(u(n))),
 `\rectangles[n=8,cote=milieu]{\x*\x/5+1}{0:4}` (aire approchée), `\racinesunite[module=2,argument=30]{5}` (solutions de zⁿ = a).
 
+Scènes (`src/scenes.js`), dans l'esprit de Manim, JSXGraph, Desmos et D3 : `\implicite{F(\x ; \y)}{x0:x1}{y0:y1}` (courbe F = 0),
+`\region{F}{…}{…}` (là où F > 0 ; `min` pour « et », `max` pour « ou »), `\lieu{\t}{0:360}{M}{constructions}` (trace d'un point),
+`\secante{f}{a}{h}` et `\tangente{f}{a}`, `\courants[avance=\u]{P,Q}{…}{…}` (lignes de courant), `\barres[avance=\u,marque=2]{nom/valeur,…}`,
+`\reseau[marque={A-B}]{A-B/3,B-C}` (graphe rangé par ressorts). Fonctions de calcul : `borne(x,a,b)`, `va(a,b,u)`, `adoucit(u)`,
+`etale(u,i,n)` (n objets partent l'un après l'autre), `hasard(i,j)` (un tirage qui ne change jamais).
+
 Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par les tracés TikZ équivalents
 (sauf dans une boucle, où un commentaire le signale).
 
@@ -175,7 +181,7 @@ Une option inconnue est ignorée et signalée dans `figure.scene.ignores` ; le s
 
 Un fichier, un sujet. Le cœur est `src/interprete.js`, qui réunit : `etat.js` (variables, mémoire), `textes.js` (étiquettes),
 `styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `noeuds.js` et `geometrie.js`.
-Les schémas sont dans `schemas.js`, `algebre.js` et `etudes.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
+Les schémas sont dans `schemas.js`, `algebre.js`, `etudes.js` et `scenes.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
 
 1. Modifiez `src/` ou la galerie `exemples.js`.
 2. Montez `version` dans `src/index.js` et `TIKZ_V` dans `engines/rust/mathix_frontend/src/views/express.rs` : le navigateur garde l'ancienne version tant que le numéro ne change pas.

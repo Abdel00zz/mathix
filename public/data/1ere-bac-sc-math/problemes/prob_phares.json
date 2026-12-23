@@ -1,0 +1,218 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Pourquoi un phare de voiture est-il creux ?",
+  "titleAr": "لماذا مصباح السيارة مقعّر؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Une ampoule éclaire dans toutes les directions. Un phare, lui, envoie la lumière droit devant. Le secret est dans la forme du miroir : une parabole.",
+   "Vers l’an 1000, Ibn al-Haytham étudie déjà les miroirs paraboliques qui rassemblent les rayons du soleil en un point. On va démontrer pourquoi ce point existe."
+  ],
+  "portrait": {
+   "name": "Ibn al-Haytham",
+   "dates": "965–1040",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Hazan.png?width=480",
+   "alt": "Portrait de Ibn al-Haytham"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le miroir",
+   "title": "Où arrive le rayon ?",
+   "titleAr": "المماس والبؤرة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le miroir a pour équation $y=\\dfrac{x^2}4$. On note $F(0\\,;1)$. Un rayon touche le miroir au point $A\\left(a\\,;\\dfrac{a^2}4\\right)$, avec $a\\ne0$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "phares",
+       "recit": true,
+       "aspect": 1.614,
+       "alt": "Des rayons partent du foyer d’une parabole et repartent tous verticaux",
+       "legend": "L’ampoule est au foyer"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{donner}{Donner} une équation de la tangente $(T)$ au miroir en $A$.",
+         "indice": "Le coefficient directeur est $f'(a)$."
+        },
+        "La tangente coupe l’axe $(Oy)$ en $S$. \\mot{calculer}{Calculer} les coordonnées de $S$, puis la distance $FS$.",
+        {
+         "text": "\\mot{montrer}{Montrer que} $FA=\\dfrac{a^2}4+1$.",
+         "indice": "Développer $a^2+\\left(\\dfrac{a^2}4-1\\right)^2$ et reconnaître un carré."
+        },
+        "Quelle est la nature du triangle $FAS$ ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Dériver",
+       "body": [
+        "$f'(x)=\\dfrac x2$, donc $(T)$ a pour pente $\\blank[a1]{\\dfrac a2}$ :",
+        {
+         "t": "eq",
+         "text": "$y=\\frac a2x-\\frac{a^2}4$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Couper l’axe",
+       "body": [
+        "Pour $x=0$ : $S\\left(0\\,;-\\dfrac{a^2}4\\right)$. Alors $FS=1+\\blank[a2]{\\dfrac{a^2}4}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Calculer une distance",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "FA^2",
+           "=",
+           "a^2+\\left(\\dfrac{a^2}4-1\\right)^2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\dfrac{a^4}{16}+\\dfrac{a^2}2+1"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\left(\\dfrac{a^2}4+1\\right)^2"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Comparer",
+       "body": [
+        "$FA=FS$ : le triangle est \\blank[a3]{isocèle} en $F$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le reflet",
+   "title": "Pourquoi tout droit ?",
+   "titleAr": "انعكاس الضوء",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Un miroir renvoie un rayon avec \\textbf{le même angle} de chaque côté de la tangente.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "phares2",
+       "recit": true,
+       "aspect": 1.2881,
+       "alt": "Le triangle FAS isocèle prouve que les deux angles avec la tangente sont égaux",
+       "legend": "Deux angles égaux de chaque côté",
+       "width": "520px"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $\\widehat{FAS}=\\widehat{FSA}$.",
+         "indice": "Un triangle isocèle a deux angles égaux."
+        },
+        {
+         "text": "On trace la verticale passant par $A$. Quel angle fait-elle avec la tangente ?",
+         "indice": "Cette verticale est parallèle à $(FS)$."
+        },
+        "Conclure : dans quelle direction part le rayon réfléchi ?",
+        {
+         "text": "Une antenne parabolique a pour profil $y=\\dfrac{x^2}{4}$, en mètres. Où faut-il placer le récepteur ?",
+         "indice": "Lire le problème à l’envers : les rayons arrivent verticaux."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Utiliser le triangle",
+       "body": [
+        "$FA=FS$, donc les angles à la base sont \\blank[a4]{égaux}."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Suivre la parallèle",
+       "body": [
+        "$(FS)$ et la verticale sont parallèles, coupées par $(T)$. Les angles \\blank[a5]{correspondants} sont égaux : la verticale fait aussi l’angle $\\widehat{FSA}$ avec $(T)$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Conclure",
+       "body": [
+        "Le rayon $[FA]$ et la verticale font le même angle avec la tangente : le rayon réfléchi est \\blank[a6]{vertical}. Cela marche pour tout $a$, donc pour tout le miroir."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Retourner la figure",
+       "body": [
+        "Les ondes venues du satellite arrivent parallèles à l’axe. Elles passent toutes par $F$ : le récepteur se place à $\\blank[a7]{1}$ m du fond."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "La parabole $y=\\dfrac{x^2}{4}$ a pour foyer $F(0\\,;1)$ : tout rayon venu de $F$ repart parallèle à l’axe.",
+        "Phare, antenne, four solaire : la même propriété, dans un sens ou dans l’autre."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

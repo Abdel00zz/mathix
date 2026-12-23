@@ -1,0 +1,14 @@
+% c(v)=v^3/72000+11,25/v ; x=v/6, y=2.2*c ; tangente depuis O au point v=30, c=0,75
+%! vue -1:9.6 -1:5
+%! calcule c = (\v)^3/72000+11.25/\v
+%! calcule d = \c/\v
+% etape {Pour chaque vitesse $v$, la vitesse de chute $c(v){.}$} : v=16 | g=1 1.2s | a=1 1.8s
+% etape {La pente de $(OM)$ vaut $\dfrac{c(v)}{v}{:}$ plus elle est faible, mieux on plane.} : m=1 0.8s | v=48 3.5s
+% etape {La plus petite pente : la droite \bleu{touche} la courbe.} : v=30 2.4s | t=1 0.8s
+% bilan {À $30$ m/s, le planeur fait $40$ m pour $1$ m perdu.} : p=1 0.8s
+\draw[->,opacity=\g] (0,0) -- (9.3,0) node[below] {$v$}; \draw[->,opacity=\g] (0,0) -- (0,4.7) node[left] {$c$};
+\foreach \k in {10,20,30,40,50} {\draw[gray,opacity=\g] (\k/6,-.07) -- (\k/6,.07); \node[gray,opacity=\g] at (\k/6,-.42) {$\k$};}
+\draw[blue,line width=1.8pt,trace=\a,domain=9:50,samples=80] plot ({\x/6},{2.2*(\x*\x*\x/72000+11.25/\x)});
+\draw[orange,thick,opacity=\m] (0,0) -- ({min(9,\v/6*1.7)},{2.2*\c*min(9,\v/6*1.7)/(\v/6)});
+\fill[orange,opacity=\m,pulse=\p] ({\v/6},{2.2*\c}) circle (3pt); \node[above=5pt,opacity=\m] at ({\v/6},{2.2*\c}) {$M$};
+\draw[dashed,gray,opacity=\t] (5,0) -- (5,1.65);

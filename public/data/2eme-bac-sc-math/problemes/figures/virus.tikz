@@ -1,0 +1,13 @@
+% y = 2000/(1+199 e^{-t/2}) ; 150 points
+%! vue -5.4:7.2 -1:4.8
+%! calcule y = 2000/(1+199*exp(-.5*\t))
+% etape {Quelques malades : presque rien ne se passe.} : t=0 | g=1 1.2s | t=5 2s ~lineaire
+% etape {Puis tout s’accélère.} : t=10.6 2.6s ~lineaire | i=1 0.6s
+% etape {À la moitié, l’épidémie commence à freiner.} : t=16 2.4s ~lineaire
+% bilan {Il ne reste plus personne à contaminer : \bleu{plateau}.} : t=22 2.2s ~lineaire | h=1 0.8s
+\foreach \j in {0,...,9} \foreach \i in {0,...,14} \fill[blue!22,opacity=\g] ({-5.1+.285*\i},{.2+.4*\j}) circle (.105);
+\foreach \j in {0,...,9} \foreach \i in {0,...,14} \fill[orange,opacity={borne(12*(\y/2000-hasard(\i+20*\j)*.98))}] ({-5.1+.285*\i},{.2+.4*\j}) circle (.115);
+\draw[->,opacity=\g] (.6,0) -- (6.8,0) node[below] {$t$}; \draw[->,opacity=\g] (.6,0) -- (.6,4.3) node[right] {malades};
+\draw[gray,dashed,opacity=\h] (.6,3.6) -- (6.7,3.6); \node[gray,opacity=\g] at (.02,3.6) {$2000$};
+\draw[orange,line width=2.2pt,domain=0:{max(.05,\t)},samples=70] plot ({.6+\x*.27},{3.6/(1+199*exp(-.5*\x))});
+\draw[gray,densely dotted,thick,opacity=\i] (3.459,0) -- (3.459,1.8) -- (.6,1.8); \fill[blue,opacity=\i] (3.459,1.8) circle (3pt); \node[opacity=\i] at (3.459,-.42) {$10{,}6$};

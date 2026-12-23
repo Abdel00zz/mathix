@@ -1,0 +1,23 @@
+% L=2 unités pour 50 cm ; la main va de (2,8;0,4) à (0,4;2,8)
+%! vue -2.2:5 -0.9:4.4
+%! calcule mx = 2.8-2.4*\u
+%! calcule my = .4+2.4*\u
+%! calcule t = -acos((\mx*\mx+\my*\my)/8-1)
+%! calcule q = atan2(\my,\mx)-\t/2
+% etape {L’épaule $F$ est fixe. Les deux bras ont la même longueur.} : u=0 | g=1 1.3s
+% etape {L’épaule tourne de $\theta_1$, le coude de $\theta_2{.}$} : a=1 0.8s
+% etape {La main va de $P$ à $Q$ en ligne droite.} : c=1 0.6s | u=1 4s
+% bilan {À chaque instant, le robot calcule ses deux angles.} : u=0 3.5s
+\coordinate (F) at (0,0); \coordinate (A) at (\q:2); \coordinate (M) at (\mx,\my);
+\fill[gray!25,opacity=\g] (-.7,-.45) rectangle (.7,0); \draw[thick,gray,opacity=\g] (-1.5,-.45) -- (4.6,-.45);
+\draw[dashed,gray,opacity=\a] (F) -- (3.4,0);
+\draw[dashed,orange,thick,trace=\c] (2.8,.4) -- (.4,2.8);
+\draw[dashed,gray,opacity=\a] (A) -- ($(F)!1.45!(A)$);
+\draw[blue,line width=9pt,line cap=round,opacity=\g] (F) -- (A);
+\draw[blue!55,line width=7pt,line cap=round,opacity=\g] (A) -- (M);
+\fill[white,opacity=\g] (F) circle (.13) (A) circle (.11); \draw[blue,thick,opacity=\g] (F) circle (.13) (A) circle (.11);
+\fill[orange,opacity=\g] (M) circle (.12);
+\draw[thick,opacity=\a] (.75,0) arc (0:\q:.75); \node[opacity=\a] at ({1.08*cos(\q/2)},{1.08*sin(\q/2)}) {$\theta_1$};
+\node[opacity=\a] at ($(A)+({\q+\t/2}:.75)$) {$\theta_2$};
+\node[left=6pt,opacity=\g] at (-.1,.25) {$F$}; \node[above left=3pt,opacity=\g] at (A) {$A$}; \node[right=5pt,opacity=\g] at (M) {$M$};
+\node[orange,opacity=\c] at (2.95,-.3) {$P$}; \node[orange,opacity=\c] at (.4,3.2) {$Q$};

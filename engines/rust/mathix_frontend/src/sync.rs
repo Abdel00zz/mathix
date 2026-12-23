@@ -257,9 +257,7 @@ impl App {
                         self.current_route = next_route;
                         self.current_hash = next_hash.clone();
                         self.exo_state.elapsed_sec = 0;
-                        self.exo_state.open_hints.clear();
-                        self.exo_state.all_hints = false;
-                        self.exo_state.reset_hint_tracking();
+                        self.exo_state.reset_hints();
                         self.failed_paths.remove(&Self::canonical_path(&ex_path));
                         self.queue_fetch(&mut effs, &ex_path, false);
                         effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));

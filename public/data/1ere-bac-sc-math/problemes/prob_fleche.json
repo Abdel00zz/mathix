@@ -1,0 +1,244 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "La flèche touche-t-elle la cible ?",
+  "titleAr": "هل يصل السهم إلى الهدف؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Pour toucher une cible, une flèche parcourt d’abord la moitié du chemin. Puis la moitié du reste. Puis encore la moitié du reste…",
+   "Il y a toujours un reste. Au Vᵉ siècle avant J.-C., Zénon d’Élée en conclut que la flèche n’arrive jamais. Pourtant, elle arrive. Où est l’erreur ?"
+  ],
+  "portrait": {
+   "name": "Zénon d’Élée",
+   "dates": "~490–430 av. J.-C.",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Portretbuste_van_Zeno_van_Elea_Paradigmata_graphices_variorum_artificum_%28serietitel%29%2C_RP-P-1907-4495.jpg?width=480",
+   "alt": "Portrait de Zénon d’Élée"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La flèche",
+   "title": "Quelle distance ?",
+   "titleAr": "مسافة السهم",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La cible est à $40$ m. La flèche vole à $50$ m/s. On note $d_n$ la distance parcourue pendant l’étape $n$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "fleche",
+       "recit": true,
+       "aspect": 2.4419,
+       "alt": "Un segment de 40 m partagé en 20, 10, 5, 2,5 mètres jusqu’à la cible",
+       "legend": "Quarante mètres, coupés en deux à chaque étape"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{calculer}{Calculer} $d_1$, $d_2$ et $d_3$.",
+        {
+         "text": "Quelle est la nature de la suite $(d_n)$ ? \\mot{exprimer}{Exprimer} $d_n$ en fonction de $n$.",
+         "indice": "Chaque étape vaut la moitié de la précédente."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} la distance totale après $n$ étapes est $D_n=40\\left(1-\\dfrac1{2^n}\\right)$.",
+         "indice": "Additionner les termes d’une suite géométrique."
+        },
+        {
+         "text": "À partir de quelle étape manque-t-il moins de $1$ cm ?",
+         "indice": "Il reste $40-D_n$. Chercher la première puissance de $2$ qui dépasse $4000$."
+        },
+        {
+         "text": "Calculer le temps total $T_n$ après $n$ étapes. Que se passe-t-il quand $n$ grandit ?",
+         "indice": "Durée $=$ distance $\\div$ vitesse."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Prendre la moitié du reste",
+       "body": [
+        "$d_1=20$ m, $d_2=\\blank[a1]{10}$ m, $d_3=\\blank[a2]{5}$ m."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Reconnaître la suite",
+       "body": [
+        "$d_{n+1}=\\dfrac12d_n$ : la suite est \\blank[a3]{géométrique}, de raison $\\dfrac12$.",
+        {
+         "t": "eq",
+         "text": "$d_n=20\\left(\\frac12\\right)^{n-1}=\\frac{40}{2^n}$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Additionner",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "D_n",
+           "=",
+           "20\\times\\dfrac{1-\\left(\\frac12\\right)^n}{1-\\frac12}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "40\\left(1-\\dfrac1{2^n}\\right)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Mesurer ce qui reste",
+       "body": [
+        "Il reste $40-D_n=\\dfrac{40}{2^n}$ mètres. On veut $\\dfrac{40}{2^n}<0{,}01$, donc $2^n>\\blank[a4]{4000}$.",
+        "$2^{11}=2048$ et $2^{12}=4096$ : à partir de l’étape \\blank[a5]{12}."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Passer au temps",
+       "body": [
+        "$T_n=\\dfrac{D_n}{50}=0{,}8\\left(1-\\dfrac1{2^n}\\right)$. Quand $n$ grandit, $\\dfrac1{2^n}$ devient aussi petit que l’on veut : $T_n$ s’approche de $\\blank[a6]{0{,}8}$ s.",
+        "C’est exactement le temps du vol, $40\\div50$. Les étapes sont infinies, la durée ne l’est pas."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Achille",
+   "title": "Et la tortue ?",
+   "titleAr": "أخيل والسلحفاة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Achille court à $10$ m/s, la tortue à $2$ m/s. Elle part avec $100$ m d’avance. Quand Achille arrive là où elle était, elle a déjà avancé un peu. Et cela recommence.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "fleche2",
+       "recit": true,
+       "aspect": 3.0811,
+       "alt": "Achille part 100 m derrière la tortue et la rejoint à 125 m",
+       "legend": "Achille court après la tortue"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "On note $t_n$ la durée de l’étape $n$. \\mot{calculer}{Calculer} $t_1$, $t_2$ et $t_3$.",
+         "indice": "À chaque étape, Achille doit courir l’avance que la tortue vient de prendre."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} $(t_n)$ est géométrique, puis calculer la durée totale $T_n$ de $n$ étapes.",
+         "indice": "La tortue va cinq fois moins vite."
+        },
+        {
+         "text": "\\mot{resoudre}{Résoudre} le problème autrement : écrire les positions au temps $t$, puis une équation.",
+         "indice": "Achille est à $10t$, la tortue à $100+2t$."
+        },
+        "\\mot{comparer}{Comparer} les deux réponses."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Courir l’avance",
+       "body": [
+        "$t_1=\\dfrac{100}{10}=10$ s. Pendant ce temps, la tortue fait $20$ m : $t_2=\\blank[a7]{2}$ s. Elle fait alors $4$ m : $t_3=\\blank[a8]{0{,}4}$ s."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Trouver la raison",
+       "body": [
+        "Pendant $t_n$, la tortue parcourt $2t_n$. Achille met $t_{n+1}=\\dfrac{2t_n}{10}=\\dfrac15t_n$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "T_n",
+           "=",
+           "10\\times\\dfrac{1-\\left(\\frac15\\right)^n}{1-\\frac15}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "12{,}5\\left(1-\\dfrac1{5^n}\\right)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Écrire une équation",
+       "body": [
+        "$10t=100+2t$ donne $t=\\blank[a9]{12{,}5}$ s. Achille est alors à $\\blank[a10]{125}$ m."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Relier les deux",
+       "body": [
+        "$T_n$ s’approche de $12{,}5$ s sans dépasser cette valeur. Zénon découpe la course en morceaux de plus en plus courts ; il ne regarde jamais l’instant $12{,}5$ s lui-même."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Une somme d’une infinité de morceaux peut rester finie.",
+        "Pour $0<q<1$ : $1+q+q^2+\\dots+q^{n-1}=\\dfrac{1-q^n}{1-q}$, et $q^n$ devient aussi petit que l’on veut."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

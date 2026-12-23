@@ -1,0 +1,21 @@
+% positions exactes : Achille 10t, tortue 100+2t ; ils se croisent à 125 m, à 12,5 s
+%! vue -0.8:10.6 -1.5:2.2
+%! calcule x = min(\s,16)*10/15
+%! calcule y = (100+2*min(\s,16))/15
+% etape {La tortue part avec $100$ m d’avance.} : s=0 | g=1 1.2s
+% etape {Après $10$ s, Achille est à $100$ m. La tortue a avancé de $20$ m.} : s=10 3s | a=1 0.5s
+% etape {Encore $2$ s : la tortue garde $4$ m d’avance.} : s=12 1.5s | b=1 0.5s
+% etape {À $12{,}5$ s, ils sont côte à côte.} : s=12.5 1s | d=1 0.6s
+% bilan {Ensuite, Achille passe devant.} : s=14 1.5s | p=1 0.4s
+\draw[thick,gray,trace=\g] (0,0) -- (10.2,0);
+\foreach \k in {0,50,100,150} {\draw[gray,opacity=\g] (\k/15,-.1) -- (\k/15,.1); \node[gray,opacity=\g] at (\k/15,-.45) {$\k$};}
+\begin{scope}[shift={(\x,0)},opacity=\g]
+\draw[blue,line width=1.8pt,line cap=round] (0,1.02) -- (0,.55) -- (.28,.28) -- (.2,.02) (0,.55) -- (-.24,.3) -- (-.46,.22) (0,.9) -- (.26,.74) -- (.42,.88) (0,.9) -- (-.26,.76);
+\fill[blue] (.05,1.22) circle (.15);
+\end{scope}
+\begin{scope}[shift={(\y,0)},opacity=\g]
+\fill[orange!75] (-.24,.1) .. controls (-.2,.42) and (.2,.42) .. (.24,.1) -- cycle; \fill[orange] (.33,.18) circle (.08);
+\fill[orange] (-.17,.04) circle (.05) (.15,.04) circle (.05);
+\end{scope}
+\draw[dashed,gray,opacity=\d] (8.333,-.2) -- (8.333,1.75); \node[blue,opacity=\d] at (8.333,-1) {$125$ m};
+\node[opacity=\g] at (4.6,1.85) {$t=\num{\s}$ s};

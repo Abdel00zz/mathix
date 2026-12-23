@@ -1,0 +1,19 @@
+% OB=k.OA, OC=l.OB ; OB'=l.OC', OA'=k.OB'
+%! vue -0.7:6.9 -1:4.1
+%! calcule b = 2*\k
+%! calcule c = 2*\k*\l
+%! calcule q = 1.7*\l
+%! calcule r = 1.7*\l*\k
+\coordinate (O) at (0,0); \coordinate (A) at (2,0); \coordinate (B) at (\b,0); \coordinate (C) at (\c,0); \coordinate (Z) at (48:1.7); \coordinate (Y) at (48:\q); \coordinate (X) at (48:\r);
+% etape {Trois points sur chaque droite.} : k=1.5, l=1.45 | g=1 1.2s
+% etape {$(AB')$ et $(BA')$ sont parallèles.} : a=1 1.2s
+% etape {$(BC')$ et $(CB')$ sont parallèles.} : m=1 1.2s
+% etape {Alors $(AC')$ et $(CA')$ le sont aussi.} : e=1 1.4s
+% bilan {On déplace les points : \bleu{toujours parallèles}.} : k=1.8 2s | k=1.35, l=1.7 2.4s | k=1.5, l=1.45 1.8s
+\draw[gray,opacity=\g] (-.5,0) -- (6.7,0); \draw[gray,opacity=\g] (48:-.5) -- (48:5);
+\draw[orange,thick,trace=\a] (A) -- (Y); \draw[orange,thick,trace=\a] (B) -- (X);
+\draw[gray,thick,densely dashed,trace=\m] (B) -- (Z); \draw[gray,thick,densely dashed,trace=\m] (C) -- (Y);
+\draw[blue,line width=2pt,trace=\e] (A) -- (Z); \draw[blue,line width=2pt,trace=\e] (C) -- (X);
+\fill (O) circle (2pt); \fill[opacity=\g] (A) circle (2.4pt) (B) circle (2.4pt) (C) circle (2.4pt) (X) circle (2.4pt) (Y) circle (2.4pt) (Z) circle (2.4pt);
+\node[below right] at (O) {$O$}; \node[below,opacity=\g] at (A) {$A$}; \node[below,opacity=\g] at (B) {$B$}; \node[below,opacity=\g] at (C) {$C$};
+\node[above left,opacity=\g] at (X) {$A'$}; \node[above left,opacity=\g] at (Y) {$B'$}; \node[above left,opacity=\g] at (Z) {$C'$};

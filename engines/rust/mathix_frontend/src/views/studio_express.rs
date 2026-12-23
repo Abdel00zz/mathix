@@ -32,6 +32,8 @@ pub struct XpStudioCtx {
     pub manifest_loaded: bool,
     /// Dictionnaire partagé des mots de consigne (`data/consignes.json`).
     pub consignes: Option<Value>,
+    /// Indices ouverts dans l'aperçu.
+    pub indices: BTreeSet<String>,
 }
 
 impl XpStudioCtx {
@@ -699,6 +701,7 @@ pub fn render_express_preview(doc: &Value, path: &str, ctx: &XpStudioCtx, root_p
         pct_tip: "Aperçu",
         stage: "",
         preview: true,
+        indices: ctx.indices.clone(),
     };
     render_express_view(doc, &page)
 }

@@ -1,0 +1,23 @@
+% B(0,0) C(6,0) A mobile ; O calculé, H=A+B+C-2O
+%! vue -1.2:7.4 -2.4:5.8
+%! calcule ax = 2+2.6*\u
+%! calcule ay = 4+.5*\u
+%! calcule oy = (\ax*\ax+\ay*\ay-6*\ax)/(2*\ay)
+%! calcule gx = (\ax+6)/3
+%! calcule gy = \ay/3
+%! calcule hx = \ax
+%! calcule hy = \ay-2*\oy
+% etape {$O{:}$ centre du cercle qui passe par $A{,}$ $B{,}$ $C{.}$} : u=0 | g=1 1.2s | o=1 1.2s
+% etape {$G{:}$ point d’équilibre, sur les médianes.} : m=1 1.1s
+% etape {$H{:}$ rencontre des hauteurs.} : h=1 1.1s
+% etape {Une droite passe par les trois.} : d=1 1.2s
+% bilan {On déplace $A{:}$ ils restent \bleu{alignés}.} : u=1 3s | u=0 3s
+\coordinate (A) at (\ax,\ay); \coordinate (B) at (0,0); \coordinate (C) at (6,0); \coordinate (O) at (3,\oy); \coordinate (G) at (\gx,\gy); \coordinate (H) at (\hx,\hy);
+\draw[gray!60,opacity=\o] (O) circle ({sqrt(9+\oy*\oy)});
+\filldraw[fill=blue!7,draw=black,thick,opacity=\g] (A) -- (B) -- (C) -- cycle;
+\draw[gray,opacity={.7*\m}] (A) -- (3,0) (B) -- ($(A)!.5!(C)$);
+\draw[orange,opacity={.8*\h}] (A) -- (\ax,0) (B) -- ($(A)!(B)!(C)$);
+\draw[blue,line width=1.8pt,opacity=\d] ($(O)!-0.7!(H)$) -- ($(O)!1.6!(H)$);
+\fill[opacity=\o] (O) circle (2.8pt); \fill[blue,opacity=\m] (G) circle (3pt); \fill[orange,opacity=\h] (H) circle (3pt);
+\node[above right,opacity=\o] at (O) {$O$}; \node[above=3pt,blue,opacity=\m] at ($(G)+(.15,0)$) {$G$}; \node[left=5pt,orange,opacity=\h] at (H) {$H$};
+\node[above] at (A) {$A$}; \node[below left] at (B) {$B$}; \node[below right] at (C) {$C$};

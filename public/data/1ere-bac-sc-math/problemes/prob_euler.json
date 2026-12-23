@@ -1,0 +1,206 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Trois centres sur une même droite ?",
+  "titleAr": "ثلاثة مراكز على مستقيم واحد؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Un triangle a plusieurs centres. Celui des médianes, où il tient en équilibre. Celui du cercle qui passe par les sommets. Celui des hauteurs.",
+   "Pendant deux mille ans, personne n’a vu qu’ils sont toujours alignés. Leonhard Euler le découvre en 1765, par un calcul."
+  ],
+  "portrait": {
+   "name": "Leonhard Euler",
+   "dates": "1707–1783",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Leonhard_Euler.jpg?width=480",
+   "alt": "Portrait de Leonhard Euler"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Un exemple",
+   "title": "Que donne le calcul ?",
+   "titleAr": "مثال عددي",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On prend $A(2\\,;4)$, $B(0\\,;0)$ et $C(6\\,;0)$. On note $O$ le centre du cercle circonscrit, $G$ le centre de gravité, $H$ l’orthocentre.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "euler",
+       "recit": true,
+       "aspect": 1.0488,
+       "alt": "Triangle dont un sommet bouge : O, G et H restent alignés",
+       "legend": "Le triangle change, l’alignement reste"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{calculer}{Calculer} les coordonnées de $G$.",
+        {
+         "text": "Calculer les coordonnées de $O$.",
+         "indice": "$O$ est sur la médiatrice de $[BC]$, et $OA=OB$."
+        },
+        {
+         "text": "Calculer les coordonnées de $H$.",
+         "indice": "La hauteur issue de $A$ est verticale. $\\vec{BH}\\cdot\\vec{AC}=0$."
+        },
+        "\\mot{montrer}{Montrer que} $O$, $G$ et $H$ sont alignés."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Prendre la moyenne",
+       "body": [
+        "$G\\left(\\dfrac{2+0+6}3\\,;\\dfrac{4}3\\right)=\\left(\\blank[a1]{\\dfrac83}\\,;\\dfrac43\\right)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Égaler deux distances",
+       "body": [
+        "$O(3\\,;y)$ avec $9+y^2=1+(4-y)^2$. On trouve $8y=8$, donc $O(3\\,;\\blank[a2]{1})$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Annuler un produit scalaire",
+       "body": [
+        "$H(2\\,;h)$ et $\\vec{AC}(4\\,;-4)$ : $8-4h=0$, donc $H(2\\,;\\blank[a3]{2})$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Comparer deux vecteurs",
+       "body": [
+        "$\\vec{OH}(-1\\,;1)$ et $\\vec{OG}\\left(-\\dfrac13\\,;\\dfrac13\\right)$ : $\\vec{OH}=\\blank[a4]{3}\\,\\vec{OG}$. Les trois points sont alignés."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La preuve",
+   "title": "Pourquoi est-ce toujours vrai ?",
+   "titleAr": "البرهان",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Dans un triangle quelconque, on définit le point $M$ par $\\vec{OM}=\\vec{OA}+\\vec{OB}+\\vec{OC}$."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $\\vec{OM}=3\\,\\vec{OG}$.",
+         "indice": "$G$ est l’isobarycentre de $A$, $B$, $C$."
+        },
+        {
+         "text": "Montrer que $\\vec{AM}\\cdot\\vec{BC}=0$.",
+         "indice": "$\\vec{AM}=\\vec{OB}+\\vec{OC}$ et $\\vec{BC}=\\vec{OC}-\\vec{OB}$."
+        },
+        "En déduire que $M=H$, puis conclure.",
+        "Où sont $O$, $G$ et $H$ dans un triangle rectangle ? Dans un triangle équilatéral ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Utiliser le barycentre",
+       "body": [
+        "$\\vec{GA}+\\vec{GB}+\\vec{GC}=\\vec0$ donne $\\vec{OA}+\\vec{OB}+\\vec{OC}=\\blank[a5]{3}\\,\\vec{OG}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Développer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\vec{AM}\\cdot\\vec{BC}",
+           "=",
+           "(\\vec{OC}+\\vec{OB})\\cdot(\\vec{OC}-\\vec{OB})"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "OC^2-OB^2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "0"
+          ]
+         ]
+        },
+        "car $OB=OC$ : ce sont deux \\blank[a6]{rayons} du même cercle."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Conclure",
+       "body": [
+        "$M$ est sur la hauteur issue de $A$. De même pour $B$ et $C$ : $M$ est l’\\blank[a7]{orthocentre} $H$. Donc :",
+        {
+         "t": "eq",
+         "text": "$\\vec{OH}=3\\,\\vec{OG}$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Regarder les cas simples",
+       "body": [
+        "Rectangle en $A$ : $H=A$ et $O$ est le milieu de l’hypoténuse ; la droite est une \\blank[a8]{médiane}. Équilatéral : les trois points sont \\blank[a9]{confondus}, il n’y a plus de droite."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "$\\vec{OH}=3\\,\\vec{OG}$ : les points $O$, $G$, $H$ sont alignés sur la droite d’Euler.",
+        "Pour montrer que trois points sont alignés, on cherche deux vecteurs colinéaires."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

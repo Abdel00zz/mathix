@@ -1,0 +1,176 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Pourquoi la maison gagne-t-elle toujours ?",
+  "titleAr": "لماذا يربح الكازينو دائماً؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "À la roulette, miser sur le rouge gagne $18$ fois sur $37$ : presque une fois sur deux. L’écart semble négligeable. Pourtant, celui qui joue longtemps perd presque sûrement.",
+   "Christian Huygens pose ce problème dès 1657. Une suite récurrente donne la réponse exacte, et montre que la durée est le vrai piège."
+  ],
+  "portrait": {
+   "name": "Christian Huygens",
+   "dates": "1629–1695",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Caspar_Netscher_-_Christiaan_Huygens%2C_the_astronomer%2C_1671.jpg?width=480",
+   "alt": "Portrait de Christian Huygens"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La suite",
+   "title": "Quelle est la chance ?",
+   "titleAr": "احتمال بلوغ الهدف",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Une joueuse mise $1$ jeton à chaque coup. Elle gagne avec la probabilité $p=\\dfrac{18}{37}$ et perd avec la probabilité $q=\\dfrac{19}{37}$. Elle s’arrête quand elle a $N$ jetons, ou plus rien. On note $u_k$ la probabilité d’atteindre $N$ en partant de $k$ jetons.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "ruine",
+       "recit": true,
+       "aspect": 1.9592,
+       "alt": "Six parties simulées : le capital monte et descend jusqu’à 20 ou 0",
+       "legend": "Six joueurs, quatre ruinés"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Que valent $u_0$ et $u_N$ ?",
+        {
+         "text": "\\mot{montrer}{Montrer que} $u_k=p\\,u_{k+1}+q\\,u_{k-1}$ pour $1\\le k\\le N-1$.",
+         "indice": "Regarder ce qui se passe au premier coup : probabilités totales."
+        },
+        {
+         "text": "On pose $r=\\dfrac qp$ et $d_k=u_{k+1}-u_k$. Montrer que $d_k=r\\,d_{k-1}$.",
+         "indice": "Écrire $u_k=pu_k+qu_k$, car $p+q=1$."
+        },
+        "En déduire $u_k$ en fonction de $r$, $k$ et $N$."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Lire les deux bouts",
+       "body": [
+        "$u_0=\\blank[a1]{0}$ : plus de jetons. $u_N=\\blank[a2]{1}$ : le but est atteint."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Jouer un coup",
+       "body": [
+        "Gagner mène à $k+1$, perdre mène à $\\blank[a3]{k-1}$. On additionne les deux chemins."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Faire apparaître les différences",
+       "body": [
+        "$p(u_{k+1}-u_k)=q(u_k-u_{k-1})$ : la suite $(d_k)$ est \\blank[a4]{géométrique} de raison $r=\\dfrac{19}{18}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Additionner",
+       "body": [
+        "$u_k=d_0(1+r+\\dots+r^{k-1})=d_0\\dfrac{1-r^k}{1-r}$. Avec $u_N=1$, on trouve $d_0$, et :",
+        {
+         "t": "eq",
+         "text": "$u_k=\\frac{1-r^k}{1-r^N}$",
+         "encadre": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le piège",
+   "title": "Faut-il jouer longtemps ?",
+   "titleAr": "هل نلعب طويلاً أم مرة واحدة؟",
+   "blocks": [
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{calculer}{Calculer} la chance de passer de $10$ à $20$ jetons, puis de $50$ à $100$.",
+        {
+         "text": "\\mot{montrer}{Montrer que} $u_k$ pour $N=2k$ vaut $\\dfrac1{1+r^k}$. Quelle est sa limite quand $k$ tend vers $+\\infty$ ?",
+         "indice": "$1-r^{2k}=(1-r^k)(1+r^k)$."
+        },
+        "La joueuse a $10$ jetons et les mise tous en une seule fois. Quelle est sa chance d’en avoir $20$ ? Expliquer la différence.",
+        {
+         "text": "Et si le jeu était parfaitement équilibré, $p=q=\\dfrac12$ ?",
+         "indice": "La suite $(d_k)$ est alors constante."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Calculer",
+       "body": [
+        "$\\dfrac1{1+r^{10}}\\approx\\blank[a5]{0{,}37}$ et $\\dfrac1{1+r^{50}}\\approx\\blank[a6]{0{,}06}$. Avec plus de jetons, on perd davantage."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Passer à la limite",
+       "body": [
+        "$r>1$, donc $r^k$ tend vers $+\\infty$ : la limite est $\\blank[a7]{0}$. La ruine est presque certaine."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Jouer une fois",
+       "body": [
+        "$\\dfrac{18}{37}\\approx\\blank[a8]{0{,}49}$, bien plus que $0{,}37$. Chaque coup laisse un petit avantage à la maison : plus on joue, plus ils s’\\blank[a9]{ajoutent}."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Équilibrer",
+       "body": [
+        "$u_k=\\dfrac kN$ : on passe de $50$ à $100$ une fois sur $\\blank[a10]{2}$. Un défaut de $1{,}4\\,\\%$ par coup fait tomber cette chance à $6\\,\\%$. La meilleure stratégie est de ne pas jouer."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Pour une suite où $u_k$ dépend de $u_{k-1}$ et $u_{k+1}$, on étudie les différences.",
+        "Un très petit désavantage, répété, devient une certitude."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

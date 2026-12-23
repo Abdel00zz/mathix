@@ -98,17 +98,17 @@ function releve() {
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) actif?.arreter(); else releve(); });
 const ICON_RAZ = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4.5V9H9"/></svg>';
 /* L'encre dit, le bleu montre ce qu'il faut voir, le gris construit. Violet et vert : à garder pour un cas où deux couleurs ne suffisent pas. */
-const COULEURS = { black: '#1b1818', blue: '#1414c8', violet: '#6a3d9a', green: '#1f7551', red: '#c0392b', gray: '#7A7E8C', darkgray: '#4A4D57', lightgray: '#E1E4EC', white: '#ffffff' };
+const COULEURS = { black: '#1b1818', blue: '#1414c8', violet: '#6a3d9a', green: '#1f7551', red: '#c0392b', orange: '#c25f00', gray: '#7A7E8C', darkgray: '#4A4D57', lightgray: '#E1E4EC', white: '#ffffff' };
 
 /** Valeurs simples d'une étape (les points se placent à part). */
 export const valeursEtape = (e) => Object.fromEntries(Object.entries(e?.v || {}).filter(([, x]) => !Array.isArray(x)));
 
 /* Les mots prennent la couleur du trait qu'ils expliquent. */
-const TEINTES = { bleu: 'blue', viol: 'violet', vrai: 'green' };
-/** Phrase où `$…$` est une formule ; `\bleu{…}`, `\viol{…}`, `\vrai{…}` colorent un mot ou un morceau de formule. */
+const TEINTES = { bleu: 'blue', viol: 'violet', vrai: 'green', orange: 'orange' };
+/** Phrase où `$…$` est une formule ; `\bleu{…}`, `\viol{…}`, `\orange{…}`, `\vrai{…}` colorent un mot ou un morceau de formule. */
 export function phrase(t, tex) {
   // Morceaux : un mot coloré (qui peut contenir des formules), une formule, ou du texte.
-  const R = /\\(bleu|viol|vrai)\{((?:[^{}$]|\$[^$]*\$)*)\}|\$[^$]*\$|[^$\\]+|\\/g;
+  const R = /\\(bleu|viol|vrai|orange)\{((?:[^{}$]|\$[^$]*\$)*)\}|\$[^$]*\$|[^$\\]+|\\/g;
   return [...t.matchAll(R)].flatMap(([x, c, mot]) => {
     if (!c) return simple(x, tex);
     const b = el('b', `t-${c}`);
@@ -119,7 +119,7 @@ export function phrase(t, tex) {
 function simple(t, tex) {
   return t.split('$').map((x, i) => {
     if (!(i % 2)) return document.createTextNode(x.replace(/ (?=[:;?!])/g, '\u202f'));
-    const m = el('span', 'mf'), h = tex(x.replace(/\\(bleu|viol|vrai)\{/g, (_, c) => `\\textcolor{${COULEURS[TEINTES[c]]}}{`));
+    const m = el('span', 'mf'), h = tex(x.replace(/\\(bleu|viol|vrai|orange)\{/g, (_, c) => `\\textcolor{${COULEURS[TEINTES[c]]}}{`));
     if (h === null || h === undefined) m.textContent = x; else m.innerHTML = h;
     return m;
   });

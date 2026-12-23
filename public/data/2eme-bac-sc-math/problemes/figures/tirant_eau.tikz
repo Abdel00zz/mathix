@@ -1,0 +1,16 @@
+% L=5, vol .4 puis .8 m3 ; aires .08 puis .16 ; échelle 1 m = 5 ; w multiplie la charge
+%! vue -4.6:8.6 -2.9:2.5
+%! calcule u = 5*.08*\w/1.2
+%! calcule v = 5*sqrt(.08*\w)
+%! calcule r = 5*(.06*\w)^(2/3)
+% etape {Trois barques, même longueur, même poids.} : w=.02 | g=1 1.2s
+% etape {On les charge de $400$ kg.} : w=1 2.4s | a=1 0.6s
+% etape {On double la charge.} : w=2 2.4s
+% bilan {La coque en \orange{V} descend le plus.} : b=1 0.6s | p=1 0.5s
+\fill[blue!12,opacity=\g] (-4.4,-2.7) rectangle (8.4,0);
+\begin{scope}[shift={(-1.6,-\u)},opacity=\g] \filldraw[fill=white,draw=blue,line width=2pt] (-1.5,2) -- (-1.5,0) .. controls (-1.5,0) and (1.5,0) .. (1.5,0) -- (1.5,2); \end{scope}
+\begin{scope}[shift={(2.1,-\v)},opacity=\g] \filldraw[fill=white,draw=orange,line width=2pt] (-2,2) -- (0,0) -- (2,2); \end{scope}
+\begin{scope}[shift={(5.9,-\r)},opacity=\g] \filldraw[fill=white,draw=gray,line width=2pt] plot[domain=-.632:.632,samples=40] ({3*\x},{5*\x*\x}); \end{scope}
+\draw[blue,thick,opacity=\g] (-4.4,0) -- (8.4,0);
+\draw[<->,opacity=\a] (-3.5,0) -- (-3.5,-\u); \draw[<->,opacity=\a] (2.1,0) -- (2.1,-\v); \draw[<->,opacity=\a] (5.9,0) -- (5.9,-\r);
+\node[opacity=\a,blue] at (-1.6,.95) {$\num[2]{\u/5}$ m}; \node[opacity=\a,orange] at (2.1,.95) {$\num[2]{\v/5}$ m}; \node[opacity=\a,gray] at (5.9,.95) {$\num[2]{\r/5}$ m};

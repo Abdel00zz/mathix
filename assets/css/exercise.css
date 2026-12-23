@@ -949,8 +949,9 @@ body:is([data-v="exo"], [data-v="exo-list"]) [tabindex="-1"]:focus {
   display: none;
 }
 
-/* Médaillon « ? » d'indice (écho à #xp .q-pt) */
-#exo .exo-idx {
+/* Indice : médaillon « ? » et carte, communs aux exercices (#exo) et aux problèmes (#xp).
+   Un seul rendu, views/indice.rs. */
+:is(#exo, #xp) .exo-idx {
   flex: none;
   display: grid;
   place-items: center;
@@ -970,18 +971,18 @@ body:is([data-v="exo"], [data-v="exo-list"]) [tabindex="-1"]:focus {
   transition: background 200ms ease, color 180ms ease, box-shadow 220ms ease, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-#exo .exo-idx:active {
+:is(#exo, #xp) .exo-idx:active {
   transform: scale(0.93);
 }
 
 @media (hover: hover) {
-  #exo .exo-idx:hover {
+  :is(#exo, #xp) .exo-idx:hover {
     background: linear-gradient(145deg, color-mix(in oklab, var(--accent) 18%, var(--surface)), var(--accent-soft));
     transform: translateY(-1px) rotate(4deg);
   }
 }
 
-#exo .exo-idx[aria-expanded="true"] {
+:is(#exo, #xp) .exo-idx[aria-expanded="true"] {
   background: linear-gradient(145deg, color-mix(in oklab, var(--accent) 88%, #fff), var(--accent));
   color: var(--on-accent);
   box-shadow:
@@ -990,7 +991,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) [tabindex="-1"]:focus {
 }
 
 /* Carte d'indice flottante épurée */
-#exo .exo-hint {
+:is(#exo, #xp) .exo-hint {
   position: relative;
   overflow: hidden;
   grid-column: 2 / -1;
@@ -1007,11 +1008,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) [tabindex="-1"]:focus {
   animation: exoHintIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-#exo .exo-hint:empty {
-  display: none;
-}
-
-#exo .exo-hint::before {
+:is(#exo, #xp) .exo-hint::before {
   content: "Indice";
   display: block;
   margin-bottom: 6px;
@@ -1019,7 +1016,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) [tabindex="-1"]:focus {
   color: var(--accent);
 }
 
-:root[dir="rtl"] #exo .exo-hint::before {
+:root[dir="rtl"] :is(#exo, #xp) .exo-hint::before {
   content: "تلميح";
   font: 600 16px/1.4 var(--arabic);
 }
@@ -1179,7 +1176,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
     white-space: nowrap;
   }
 
-  #exo .exo-hint {
+  :is(#exo, #xp) .exo-hint {
     grid-column: 1 / -1;
     padding: 18px 18px 20px;
     font-size: 17px;
@@ -1308,13 +1305,13 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
     }
   }
 
-  #exo .exo-idx {
+  :is(#exo, #xp) .exo-idx {
     position: relative;
     width: 36px;
     height: 36px;
   }
 
-  #exo .exo-idx::after {
+  :is(#exo, #xp) .exo-idx::after {
     content: "";
     position: absolute;
     inset: -5px;
@@ -1325,7 +1322,7 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
 @media (prefers-reduced-motion: reduce) {
   #exo .exo-sheet-head::after,
   #exo .exo-badge-num,
-  #exo .exo-hint,
+  :is(#exo, #xp) .exo-hint,
   #exo .exo-rail,
   #exo .exo-rail *,
   #exo .exo-rail ::before,
@@ -1342,10 +1339,10 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
     -webkit-text-fill-color: CanvasText !important;
   }
 
-  #exo .exo-idx,
+  :is(#exo, #xp) .exo-idx,
   #exo .exo-val,
   #exo .top .ib,
-  #exo .exo-hint {
+  :is(#exo, #xp) .exo-hint {
     border: 1px solid ButtonText;
   }
 
@@ -1404,20 +1401,20 @@ body:is([data-v="exo"], [data-v="exo-list"]) #dlg .eval-prompt {
     break-inside: avoid;
   }
 
-  #exo .exo-idx,
+  :is(#exo, #xp) .exo-idx,
   #exo .exo-foot,
   #exo .exo-rail,
   #exo .top {
     display: none !important;
   }
 
-  #exo .exo-hint {
+  :is(#exo, #xp) .exo-hint {
     box-shadow: none !important;
     border: 1px solid #d3d6dc !important;
     break-inside: avoid;
   }
 
-  body[data-print-ex-mode="statement"] #exo .exo-hint {
+  body[data-print-ex-mode="statement"] :is(#exo, #xp) .exo-hint {
     display: none !important;
   }
 }

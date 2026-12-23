@@ -127,7 +127,7 @@ fn collect_texts<'a>(v: &'a Value, sol: bool, out: &mut Vec<(&'a str, bool)>) {
         Value::Array(a) => a.iter().for_each(|x| collect_texts(x, sol, out)),
         Value::Object(o) => {
             // Ordre de lecture des éléments, pas l'ordre alphabétique des clés.
-            for key in ["label", "head", "text", "items", "rows", "parts", "caption", "title"] {
+            for key in ["label", "head", "text", "indice", "items", "rows", "parts", "caption", "title"] {
                 if let Some(x) = o.get(key) {
                     collect_texts(x, sol, out);
                 }
@@ -215,7 +215,7 @@ fn name_blanks_in(block: &mut Value, next: &mut dyn FnMut(&str) -> String) {
             Value::String(s) => fix(s, next),
             Value::Array(a) => a.iter_mut().for_each(|x| walk(x, next)),
             Value::Object(o) => {
-                for key in ["label", "head", "text", "items", "rows", "parts", "caption", "title"] {
+                for key in ["label", "head", "text", "indice", "items", "rows", "parts", "caption", "title"] {
                     if let Some(x) = o.get_mut(key) {
                         walk(x, next);
                     }

@@ -1,0 +1,187 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "D’où regarder un tableau au musée ?",
+  "titleAr": "من أين ننظر إلى اللوحة؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Un tableau est accroché au-dessus de vos yeux. Trop près, vous le voyez de travers, tout écrasé. Trop loin, il devient petit. Il existe une place idéale.",
+   "Regiomontanus pose cette question en 1471. On la considère comme le premier problème de maximum depuis les Grecs. Une fonction la résout ; un cercle la montre."
+  ],
+  "portrait": {
+   "name": "Regiomontanus",
+   "dates": "1436–1476",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Johannes_Regiomontanus.jpg?width=480",
+   "alt": "Portrait de Regiomontanus"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "L’angle",
+   "title": "Comment varie l’angle de vue ?",
+   "titleAr": "تغيّر زاوية الرؤية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le bas du tableau est à $1$ m au-dessus de la ligne des yeux, le haut à $4$ m. À la distance $x>0$ du mur, on voit le tableau sous l’angle $\\theta(x)=\\arctan\\dfrac4x-\\arctan\\dfrac1x$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "tableau",
+       "recit": true,
+       "aspect": 1.3607,
+       "alt": "Un œil qui avance vers un tableau, l’angle de vue et le cercle passant par le bas, le haut et l’œil",
+       "legend": "L’angle est le plus grand quand le cercle touche",
+       "width": "540px"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{determiner}{Déterminer} les limites de $\\theta$ en $0^+$ et en $+\\infty$. Interpréter.",
+        {
+         "text": "\\mot{montrer}{Montrer que} $\\theta'(x)=\\dfrac{3(4-x^2)}{(x^2+16)(x^2+1)}$.",
+         "indice": "La dérivée de $\\arctan\\dfrac bx$ est $-\\dfrac b{x^2+b^2}$."
+        },
+        "Dresser le tableau de variations. Quelle est la meilleure distance ?",
+        {
+         "text": "Montrer que l’angle maximal vérifie $\\tan\\theta=\\dfrac34$.",
+         "indice": "$\\tan(u-v)=\\dfrac{\\tan u-\\tan v}{1+\\tan u\\tan v}$."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Chercher les limites",
+       "body": [
+        "En $0^+$ : $\\dfrac\\pi2-\\dfrac\\pi2=\\blank[a1]{0}$. En $+\\infty$ : $0$. Collé au mur ou très loin, on ne voit rien."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Dériver",
+       "body": [
+        "$\\theta'(x)=\\dfrac1{x^2+1}-\\dfrac4{x^2+16}=\\dfrac{x^2+16-4x^2-4}{(x^2+1)(x^2+16)}$, et le numérateur vaut $\\blank[a2]{12-3x^2}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Lire le signe",
+       "body": [
+        "$\\theta'$ est positive avant $2$, négative après. Le maximum est atteint à $\\blank[a3]{2}$ mètres du mur."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Calculer l’angle",
+       "body": [
+        "$\\tan\\theta=\\dfrac{2-\\frac12}{1+2\\times\\frac12}=\\dfrac34$, donc $\\theta\\approx\\blank[a4]{37^\\circ}$. À $5$ m, il n’y a plus que $27^\\circ$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Le cercle",
+   "title": "Et sans dériver ?",
+   "titleAr": "حل هندسي",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le bas du tableau est maintenant à la hauteur $a$ et le haut à la hauteur $b$, avec $0<a<b$. Une ligne droite représente la hauteur des yeux."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $\\tan\\theta=\\dfrac{b-a}{x+\\frac{ab}x}$.",
+         "indice": "Refaire le calcul de la partie précédente avec $\\tan u=\\dfrac bx$ et $\\tan v=\\dfrac ax$."
+        },
+        {
+         "text": "Montrer que $x+\\dfrac{ab}x\\ge2\\sqrt{ab}$. En déduire la meilleure distance.",
+         "indice": "$\\left(\\sqrt x-\\sqrt{\\dfrac{ab}x}\\right)^2\\ge0$."
+        },
+        {
+         "text": "On trace le cercle qui passe par le haut et le bas du tableau et qui touche la ligne des yeux en $T$. Montrer que $T$ est la meilleure place.",
+         "indice": "Tous les points du cercle, du même côté, voient le tableau sous le même angle. Les points extérieurs le voient sous un angle plus petit."
+        },
+        "Un écran de cinéma commence à $2$ m au-dessus des yeux et finit à $8$ m. Où s’asseoir ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Refaire avec des lettres",
+       "body": [
+        "$\\tan\\theta=\\dfrac{\\frac bx-\\frac ax}{1+\\frac{ab}{x^2}}$, puis on multiplie en haut et en bas par $\\blank[a5]{x}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Minimiser le dénominateur",
+       "body": [
+        "L’égalité a lieu quand $x=\\dfrac{ab}x$ :",
+        {
+         "t": "eq",
+         "text": "$x=\\sqrt{ab}$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Regarder le cercle",
+       "body": [
+        "Sauf $T$, tous les points de la ligne des yeux sont à l’\\blank[a6]{extérieur} du cercle : ils voient le tableau sous un angle plus petit."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Appliquer",
+       "body": [
+        "$\\sqrt{2\\times8}=\\blank[a7]{4}$ mètres de l’écran, du point de vue de l’angle. (Le confort du cou demande souvent un peu plus loin.)"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "$(\\arctan u)'=\\dfrac{u'}{1+u^2}$.",
+        "$x+\\dfrac kx\\ge2\\sqrt k$ pour $x>0$ et $k>0$, avec égalité quand $x=\\sqrt k$."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

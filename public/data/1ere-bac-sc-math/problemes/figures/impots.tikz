@@ -1,0 +1,13 @@
+% I=0 ; 0,1r-1 ; 0,3r-7 ; 0,4r-15 ; corde entre r=20 (I=1) et r=60 (I=11), milieu 40 -> 5 contre 6
+%! vue -1.1:9.8 -1:5.4
+% etape {Chaque tranche ajoute sa propre pente.} : | g=1 1.2s | a=1 3s
+% etape {Aya gagne $20{,}$ Badr gagne $60{.}$} : b=1 0.8s
+% etape {Séparés, ils paient en moyenne $6{:}$ le milieu de la corde.} : c=1 1.2s | d=1 0.6s
+% bilan {Ensemble, chacun est taxé comme $40{:}$ \bleu{$5$ seulement}.} : e=1 0.8s | p=1 0.5s
+\draw[->,opacity=\g] (0,0) -- (9.5,0) node[below] {$r$}; \draw[->,opacity=\g] (0,0) -- (0,5) node[left] {$I$};
+\foreach \k in {10,30,80} {\draw[gray,opacity=\g] (.09*\k,-.07) -- (.09*\k,.07); \node[gray,opacity=\g] at (.09*\k,-.42) {$\k$};}
+\draw[blue,line width=2pt,trace=\a] (0,0) -- (.9,0) -- (2.7,.44) -- (7.2,3.74) -- (9,4.62);
+\draw[orange,thick,trace=\c] (1.8,.22) -- (5.4,2.42);
+\fill[opacity=\b] (1.8,.22) circle (2.6pt) (5.4,2.42) circle (2.6pt); \node[above left,opacity=\b] at (1.8,.22) {Aya}; \node[above left,opacity=\b] at (5.4,2.42) {Badr};
+\fill[orange,opacity=\d] (3.6,1.32) circle (3pt); \fill[blue,opacity=\e,pulse=\p] (3.6,1.1) circle (3pt);
+\node[orange,above=4pt,opacity=\d] at (3.45,1.32) {$6$}; \node[blue,below right,opacity=\e] at (3.6,1.1) {$5$};

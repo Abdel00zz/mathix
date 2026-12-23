@@ -2547,6 +2547,11 @@ fn eval_save_reports_hint_usage_for_admin_portfolio() {
     for target in ["ex0-p0-q0-hint", "ex0-p0-q0-hint", "exam-3-p0-q0-hint"] {
         app.handle("event", &json!({ "action": "exo-toggle-hint", "data": { "target": target }, "now": 1200 }));
     }
+    // Ouvrir un indice ne redessine pas la page : deux attributs changent.
+    let out = app.handle("event", &json!({ "action": "exo-toggle-hint", "data": { "target": "ex0-p0-q0-hint" }, "now": 1250 }));
+    let effs = out["effects"].as_array().unwrap();
+    assert!(effs.iter().all(|e| e["type"] != "mount"), "{out}");
+    assert_eq!(effs.iter().filter(|e| e["type"] == "set-attr").count(), 2, "{out}");
     app.handle("event", &json!({ "action": "eval-save", "data": { "lv": "medium" }, "now": 1300 }));
     let rec = &app.store.exercises["2eme-bac-sc-math::limites"]["exercises"]["ex1"];
     assert_eq!(rec["evaluated"], "medium");

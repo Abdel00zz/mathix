@@ -1,0 +1,205 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Comment mesurer 1000 km avec des angles ?",
+  "titleAr": "كيف نقيس 1000 كم بالزوايا؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "En 1791, la France veut une unité pour tous les peuples. Le mètre sera la dix-millionième partie du chemin entre le pôle et l’équateur.",
+   "Il faut donc mesurer la Terre. De 1792 à 1798, Delambre et Méchain vont de Dunkerque à Barcelone, de clocher en clocher. Ils mesurent très peu de longueurs, et beaucoup d’angles."
+  ],
+  "portrait": {
+   "name": "Jean-Baptiste Delambre",
+   "dates": "1749–1822",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jean_Baptiste_Joseph_Delambre.png?width=480",
+   "alt": "Portrait de Jean-Baptiste Delambre"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "La loi",
+   "title": "Comment trouver un côté ?",
+   "titleAr": "قانون الجيوب",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Dans un triangle $ABC$, on note $a=BC$, $b=AC$, $c=AB$."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{exprimer}{Exprimer} l’aire de $ABC$ de trois façons, avec $\\sin\\widehat A$, $\\sin\\widehat B$ et $\\sin\\widehat C$.",
+         "indice": "La hauteur issue de $B$ mesure $c\\sin\\widehat A$."
+        },
+        "En déduire la loi des sinus.",
+        "Dans un triangle, on connaît un côté et deux angles. Peut-on calculer tout le reste ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Calculer l’aire",
+       "body": [
+        "$S=\\dfrac12bc\\sin\\widehat A=\\dfrac12ac\\sin\\widehat B=\\dfrac12\\blank[a1]{ab}\\sin\\widehat C$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Diviser par $\\frac12abc$",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$\\frac{\\sin\\widehat A}a=\\frac{\\sin\\widehat B}b=\\frac{\\sin\\widehat C}c$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Compléter le triangle",
+       "body": [
+        "Oui. Le troisième angle vaut $180^\\circ$ moins les deux autres, puis la loi donne les deux côtés manquants. \\blank[a2]{Une seule} longueur suffit."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "La chaîne",
+   "title": "Comment continuer ?",
+   "titleAr": "التثليث",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La base mesure $AC=5$ km. Dans $ABC$ : $\\widehat A=62^\\circ$ et $\\widehat C=71^\\circ$. Dans $BCD$ : $\\widehat B=58^\\circ$ et $\\widehat C=66^\\circ$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "meridien",
+       "recit": true,
+       "aspect": 1.2195,
+       "alt": "Deux triangles accolés ABC et BCD, avec la base AC de 5 km",
+       "legend": "Une seule longueur, puis des angles"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{calculer}{Calculer} $\\widehat{ABC}$, puis $AB$ et $BC$.",
+         "indice": "$\\dfrac{AB}{\\sin71^\\circ}=\\dfrac{AC}{\\sin\\widehat{ABC}}$."
+        },
+        "Le côté $[BC]$ devient la nouvelle base. Calculer $BD$.",
+        {
+         "text": "Calculer la distance $AD$, que personne n’a mesurée.",
+         "indice": "Relation d’Al-Kashi dans $ABD$, avec $\\widehat{ABD}=\\widehat{ABC}+58^\\circ$."
+        },
+        {
+         "text": "L’arc de Dunkerque à Barcelone mesure $551\\,584$ toises et couvre environ $9{,}67^\\circ$ de latitude. Combien de toises vaut le mètre ?",
+         "indice": "Le quart du tour de la Terre fait $90^\\circ$ et dix millions de mètres."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Résoudre le premier triangle",
+       "body": [
+        "$\\widehat{ABC}=180^\\circ-62^\\circ-71^\\circ=\\blank[a3]{47^\\circ}$.",
+        {
+         "t": "lignes",
+         "items": [
+          {
+           "label": "$AB$",
+           "text": "$\\dfrac{5\\sin71^\\circ}{\\sin47^\\circ}\\approx6{,}46\\text{ km}$"
+          },
+          {
+           "label": "$BC$",
+           "text": "$\\dfrac{5\\sin62^\\circ}{\\sin47^\\circ}\\approx6{,}04\\text{ km}$"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Avancer d’un triangle",
+       "body": [
+        "$\\widehat{BDC}=180^\\circ-58^\\circ-66^\\circ=56^\\circ$, donc $BD=\\dfrac{6{,}04\\sin66^\\circ}{\\sin56^\\circ}\\approx\\blank[a4]{6{,}65}$ km."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Relier $A$ et $D$",
+       "body": [
+        "$\\widehat{ABD}=47^\\circ+58^\\circ=\\blank[a5]{105^\\circ}$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "AD^2",
+           "=",
+           "AB^2+BD^2-2\\,AB\\cdot BD\\cos105^\\circ"
+          ],
+          [
+           "",
+           "",
+           "\\approx",
+           "108{,}3"
+          ]
+         ]
+        },
+        "Donc $AD\\approx\\blank[a6]{10{,}4}$ km."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Définir le mètre",
+       "body": [
+        "Quart de méridien : $551\\,584\\times\\dfrac{90}{9{,}67}\\approx5\\,134\\,000$ toises. Un mètre vaut environ $\\blank[a7]{0{,}513}$ toise."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Loi des sinus : $\\dfrac a{\\sin\\widehat A}=\\dfrac b{\\sin\\widehat B}=\\dfrac c{\\sin\\widehat C}$.",
+        "Une longueur bien mesurée et des angles : la triangulation a dessiné toutes les cartes avant les satellites."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

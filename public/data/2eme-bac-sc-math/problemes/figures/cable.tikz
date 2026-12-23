@@ -1,0 +1,12 @@
+% poteaux x=±20 (échelle 1/5), hauteur 10,5 au point d'attache ; y = attache - a(cosh(20/a)-cosh(x/a))
+%! vue -4.9:4.9 -0.6:4.1
+%! calcule f = \a*((exp(20/\a)+exp(-20/\a))/2-1)
+% etape {Un câble entre deux poteaux distants de $40$ m.} : a=22 | g=1 1.4s
+% etape {On le tend : il devient presque droit.} : a=90 3.4s
+% etape {Réglage choisi : $a=40{.}$} : a=40 2.2s | h=1 0.9s
+% bilan {La \orange{flèche} mesure $5{,}1$ mètres.} : p=1 0.6s
+\draw[gray!70,thick,opacity=\g] (-4.7,0) -- (4.7,0);
+\draw[line width=3pt,gray,opacity=\g] (-4,0) -- (-4,3.4) (4,0) -- (4,3.4);
+\draw[blue,line width=2.2pt,trace=\g,domain=-20:20,samples=60] plot ({\x/5},{3.2-(\a*(exp(20/\a)+exp(-20/\a)-exp(\x/\a)-exp(-\x/\a))/2)/5});
+\draw[gray,dashed,opacity=\h] (-4,3.2) -- (4,3.2); \draw[orange,line width=1.6pt,<->,opacity=\h] (0,3.2) -- (0,{3.2-\f/5}); \node[orange,right=2pt,opacity=\h,pulse=\p] at (0,2.7) {$5{,}1$ m};
+\fill[opacity=\g] (-4,3.2) circle (2.6pt) (4,3.2) circle (2.6pt);

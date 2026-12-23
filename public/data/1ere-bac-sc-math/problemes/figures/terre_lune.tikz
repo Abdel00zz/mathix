@@ -1,0 +1,17 @@
+% centre O, Syène à 90°, Alexandrie décalée (angle exagéré : 24°)
+%! vue -3.6:5.6 -0.5:6.3
+\coordinate (O) at (0,0); \coordinate (S) at (0,4); \coordinate (A) at (66:4); \coordinate (G) at (66:5.1);
+% etape {Les rayons du Soleil arrivent parallèles.} : | g=1 1.3s | r=1 1.5s
+% etape {À Syène, midi : le Soleil éclaire le fond du puits.} : s=1 0.8s
+% etape {À Alexandrie, un bâton fait une ombre : angle de $7{,}2^\circ{.}$} : b=1 1s | a=1 0.7s
+% bilan {Le même angle se retrouve au \bleu{centre de la Terre}.} : c=1 1.2s | p=1 0.4s
+\fill[blue!7,opacity=\g] (O) -- (138:4) arc (138:42:4) -- cycle; \draw[blue,line width=1.8pt,trace=\g] (138:4) arc (138:42:4);
+\foreach \x in {-1.6,-.8,0,.8} \draw[orange,thick,->,trace=\r] (\x,6.1) -- (\x,4.35);
+\draw[orange,thick,->,trace=\r] (2.074,6.1) -- (2.074,4.75);
+\draw[line width=2.4pt,opacity=\b] (A) -- (G);
+\draw[orange,dashed,opacity=\a] (G) -- (2.074,3.42);
+\draw[thick,opacity=\a] ($(G)+(246:.75)$) arc (246:270:.75);
+\draw[dashed,gray,trace=\c] (S) -- (O); \draw[dashed,gray,trace=\c] (A) -- (O);
+\draw[thick,blue,opacity=\c] (0,1) arc (90:66:1); \node[blue,opacity=\c] at (.33,1.35) {$\alpha$}; \node[opacity=\a] at (2.35,3.75) {$\alpha$};
+\fill (O) circle (2pt); \fill[opacity=\s] (S) circle (2.6pt); \fill[opacity=\b] (A) circle (2.6pt);
+\node[below] at (O) {$O$}; \node[below left=2pt,opacity=\s] at (S) {Syène}; \node[right=8pt,opacity=\b] at (2.1,4.45) {Alexandrie};

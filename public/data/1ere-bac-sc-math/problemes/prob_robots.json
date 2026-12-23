@@ -1,0 +1,274 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Comment un robot atteint-il un point ?",
+  "titleAr": "كيف يصل الروبوت إلى نقطة؟",
+  "subtitle": "",
+  "subtitleAr": ""
+ },
+ "accueil": {
+  "intro": [
+   "Un bras de robot a deux moteurs : un à l’épaule, un au coude. Pour poser une vis, il faut lui donner deux angles, pas un point.",
+   "Léonard de Vinci dessinait déjà des mécanismes articulés vers 1495. Aujourd’hui, chaque robot d’usine résout ce problème des centaines de fois par seconde."
+  ],
+  "portrait": {
+   "name": "Léonard de Vinci",
+   "dates": "1452–1519",
+   "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Leonardo_self.jpg?width=480",
+   "alt": "Portrait de Léonard de Vinci"
+  }
+ },
+ "sections": [
+  {
+   "id": "a",
+   "court": "Le bras",
+   "title": "Jusqu’où va la main ?",
+   "titleAr": "مجال الذراع",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "L’épaule est en $F(0\\,;0)$. Les deux bras mesurent $FA=AM=50$ cm. L’épaule tourne d’un angle $\\theta_1$, le coude d’un angle $\\theta_2$ mesuré depuis le prolongement du premier bras.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "robots",
+       "recit": true,
+       "aspect": 1.3585,
+       "alt": "Bras articulé à deux segments égaux dont la main suit une droite",
+       "legend": "La main suit un segment, les deux angles s’adaptent"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{donner}{Donner} les coordonnées de $A$, puis de $M$.",
+         "indice": "Le deuxième bras fait l’angle $\\theta_1+\\theta_2$ avec l’horizontale."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} $FM^2=5000(1+\\cos\\theta_2)$.",
+         "indice": "$FM^2=\\|\\vec{FA}+\\vec{AM}\\|^2$ : développer avec le produit scalaire."
+        },
+        "Quelle est la plus grande valeur de $FM$ ? Décrire la zone que la main peut atteindre."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Ajouter deux vecteurs",
+       "body": [
+        "$A(50\\cos\\theta_1\\,;50\\sin\\theta_1)$ et :",
+        {
+         "t": "lignes",
+         "items": [
+          {
+           "label": "$x_M$",
+           "text": "$50\\cos\\theta_1+50\\cos(\\theta_1+\\theta_2)$"
+          },
+          {
+           "label": "$y_M$",
+           "text": "$50\\sin\\theta_1+50\\sin(\\theta_1+\\theta_2)$"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Développer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "FM^2",
+           "=",
+           "FA^2+AM^2+2\\,\\vec{FA}\\cdot\\vec{AM}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "2500+2500+2\\times2500\\cos\\theta_2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "5000(1+\\cos\\theta_2)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Encadrer le cosinus",
+       "body": [
+        "$\\cos\\theta_2\\le1$, donc $FM^2\\le\\blank[a1]{10\\,000}$ et $FM\\le\\blank[a2]{100}$ cm. La main atteint tout le \\blank[a3]{disque} de centre $F$ et de rayon $1$ m."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Les angles",
+   "title": "Quels angles donner ?",
+   "titleAr": "زاويتا المحركين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La main doit aller au point $P(70\\,;10)$ (en centimètres)."
+     ]
+    },
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{calculer}{Calculer} $FP^2$, puis $\\cos\\theta_2$. Quelles sont les valeurs possibles de $\\theta_2$ ?",
+         "indice": "Utiliser la formule de la partie A."
+        },
+        {
+         "text": "On choisit $\\theta_2=-\\dfrac\\pi2$. \\mot{montrer}{Montrer que} $\\cos\\theta_1+\\sin\\theta_1=1{,}4$ et $\\sin\\theta_1-\\cos\\theta_1=0{,}2$.",
+         "indice": "$\\cos\\left(\\theta_1-\\dfrac\\pi2\\right)=\\sin\\theta_1$."
+        },
+        "En déduire $\\cos\\theta_1$, $\\sin\\theta_1$ et une valeur approchée de $\\theta_1$ en degrés.",
+        "Trouver l’autre solution. Que change-t-elle pour le robot ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Trouver le coude",
+       "body": [
+        "$FP^2=70^2+10^2=\\blank[a4]{5000}$, donc $1+\\cos\\theta_2=1$ et $\\cos\\theta_2=\\blank[a5]{0}$. Le coude est à angle droit : $\\theta_2=\\dfrac\\pi2$ ou $\\theta_2=-\\dfrac\\pi2$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Remplacer",
+       "body": [
+        "$70=50\\cos\\theta_1+50\\sin\\theta_1$ et $10=50\\sin\\theta_1-50\\cos\\theta_1$. On divise par $50$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Résoudre le système",
+       "body": [
+        "En additionnant : $2\\sin\\theta_1=1{,}6$. Donc $\\sin\\theta_1=\\blank[a6]{0{,}8}$ et $\\cos\\theta_1=\\blank[a7]{0{,}6}$ : $\\theta_1\\approx53^\\circ$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Changer de coude",
+       "body": [
+        "Avec $\\theta_2=\\dfrac\\pi2$ : $\\cos\\theta_1=0{,}8$ et $\\sin\\theta_1=-0{,}6$, donc $\\theta_1\\approx-37^\\circ$.",
+        "Le coude passe de l’autre côté. Le robot choisit la position qui évite les \\blank[a8]{obstacles}."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Le trait",
+   "title": "Peut-elle aller droit ?",
+   "titleAr": "رسم خط مستقيم",
+   "blocks": [
+    {
+     "type": "application",
+     "title": "Questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Écrire les coordonnées de $M(t)$ qui va de $P(70\\,;10)$ à $Q(10\\,;70)$ quand $t$ va de $0$ à $1$.",
+         "indice": "$\\vec{PM}=t\\,\\vec{PQ}$."
+        },
+        {
+         "text": "\\mot{exprimer}{Exprimer} $FM^2$ en fonction de $t$. À quel moment la main est-elle la plus proche de l’épaule ?",
+         "indice": "Un polynôme du second degré en $t$."
+        },
+        "\\mot{calculer}{Calculer} $\\cos\\theta_2$ à cet instant. Le coude est-il plus plié qu’au départ ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Paramétrer",
+       "body": [
+        "$\\vec{PQ}(-60\\,;60)$, donc $M(t)$ a pour coordonnées $(70-60t\\,;\\ 10+60t)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Chercher le minimum",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "FM^2",
+           "=",
+           "(70-60t)^2+(10+60t)^2"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "7200t^2-7200t+5000"
+          ]
+         ]
+        },
+        "Le minimum est atteint pour $t=\\blank[a9]{\\dfrac12}$, au milieu du segment : $M(40\\,;40)$ et $FM^2=\\blank[a10]{3200}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Revenir à l’angle",
+       "body": [
+        "$1+\\cos\\theta_2=\\dfrac{3200}{5000}=0{,}64$, donc $\\cos\\theta_2=-0{,}36$ et l’angle mesure environ $111^\\circ$ : le coude est plus plié."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "cadre",
+     "title": "À retenir",
+     "body": [
+      {
+       "t": "ul",
+       "items": [
+        "Relation d’Al-Kashi, ou produit scalaire développé : deux façons d’écrire la même distance.",
+        "Un point peut correspondre à deux positions du bras."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

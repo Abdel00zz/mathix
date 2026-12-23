@@ -1,0 +1,16 @@
+% échelle 1/12 : S(0,25) N(80,-48) ; T(x)=sqrt(625+x^2)/6+sqrt(2304+(80-x)^2)/2.5
+%! vue -0.8:7.7 -4.6:2.9
+%! calcule t = sqrt(625+\x*\x)/6+sqrt(2304+(80-\x)*(80-\x))/2.5
+% etape {En haut le sable, en bas la mer.} : x=27.4 | g=1 1.2s
+% etape {Tout droit : $34{,}7$ secondes.} : d=1 1.4s | v=1 0.4s
+% etape {On entre dans l’eau plus loin.} : x=60 2.6s
+% etape {Trop loin, le temps remonte.} : x=80 1.8s | x=60 1.6s
+% bilan {Le plus rapide : $x=\bleu{60}$ mètres.} : i=1 1s | p=1 0.6s
+\fill[orange!12,opacity=\g] (-.6,0) rectangle (7.5,2.7); \fill[blue!12,opacity=\g] (-.6,0) rectangle (7.5,-4.5); \draw[blue,thick,opacity=\g] (-.6,0) -- (7.5,0);
+\draw[gray,dashed,opacity=\v] (0,2.083) -- (6.667,-4);
+\draw[line width=2pt,trace=\d] (0,2.083) -- ({\x/12},0) -- (6.667,-4);
+\draw[gray,densely dotted,thick,opacity=\i] ({\x/12},1.5) -- ({\x/12},-1.7);
+\draw[thick,opacity=\i] (5,.9) arc (90:157.4:.9); \draw[thick,opacity=\i] (5,-1.1) arc (270:292.6:1.1); \node[opacity=\i] at (4.55,1.2) {$i$}; \node[opacity=\i] at (5.27,-1.45) {$r$};
+\fill (0,2.083) circle (3pt); \fill[blue] (6.667,-4) circle (3pt); \fill[orange,opacity=\d] ({\x/12},0) circle (3pt);
+\node[above right] at (0,2.083) {$S$}; \node[right,blue] at (6.75,-4) {$N$}; \node[above right,opacity=\d] at ({\x/12},0) {$M$};
+\node[right,opacity=\v,pulse=\p] at (-.4,-2.6) {$\num[1]{\t}$ s};

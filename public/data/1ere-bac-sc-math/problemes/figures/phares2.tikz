@@ -1,0 +1,16 @@
+% a=2.4 : A(2,4;1,44), S(0;-1,44) ; pente de la tangente 1,2
+%! vue -2.6:5 -1.9:4
+% etape {Le rayon $[FA]$ et la tangente en $A{.}$} : | g=1 1.2s | t=1 1.2s
+% etape {$FA=FS$ : les deux angles bleus sont égaux.} : a=1 1.2s
+% etape {La verticale en $A$ est parallèle à $(FS)$ : le même angle revient.} : v=1 1.2s | b=1 0.8s
+% bilan {Le rayon repart \bleu{verticalement}.} : p=1 1s
+\coordinate (F) at (0,1); \coordinate (A) at (2.4,1.44); \coordinate (S) at (0,-1.44); \coordinate (V) at (2.4,3.7); \coordinate (U) at (4.2,3.6);
+\draw[blue!50,thick,trace=\g,domain=-2.4:3.7,samples=50] plot (\x,{\x*\x/4});
+\draw[thick,trace=\t] (-.35,-1.86) -- (4.3,3.72);
+\fill[blue!30,opacity=\a] (S) -- ($(S)+(90:.75)$) arc (90:50.19:.75) -- cycle;
+\fill[blue!30,opacity=\a] (A) -- ($(A)+(190.39:.75)$) arc (190.39:230.19:.75) -- cycle;
+\fill[orange!55,opacity=\b] (A) -- ($(A)+(90:.75)$) arc (90:50.19:.75) -- cycle;
+\draw[gray,trace=\a] (S) -- (F);
+\draw[orange,line width=1.6pt,trace=\g] (F) -- (A); \draw[orange,line width=1.6pt,trace=\v,->] (A) -- (V);
+\fill (F) circle (2pt) (A) circle (2pt); \fill[opacity=\a] (S) circle (2pt);
+\node[left] at (F) {$F$}; \node[below right] at (A) {$A$}; \node[left,opacity=\a] at (S) {$S$}; \node[opacity=\t] at (4.4,3.3) {$(T)$};
