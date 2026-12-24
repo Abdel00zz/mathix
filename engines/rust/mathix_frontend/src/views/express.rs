@@ -1462,6 +1462,26 @@ fn bilan_html(s: &Value) -> String {
     out
 }
 
+/// Largeur d'un titre dans la police Marcellus, en cadratins (1 = la taille du texte).
+/// Le style s'en sert pour garder les titres « A. » sur une seule ligne quand c'est possible.
+fn largeur_titre(titre: &str) -> f64 {
+    math_engine::analyze::plain_title(titre)
+        .chars()
+        .map(|c| match c {
+            '’' | '\'' | ',' | '.' | ':' | ';' => 0.21,
+            'i' | 'j' | 'l' | 'î' | 'ï' | 'I' | 'J' => 0.25,
+            ' ' | '(' | ')' | '[' | ']' | '1' | '|' => 0.3,
+            'f' | 'r' | 's' | 't' | '-' => 0.37,
+            'w' | 'A' | 'C' | 'D' | 'G' | 'H' | 'N' | 'U' | 'V' | 'X' => 0.71,
+            'm' | 'O' | 'Q' | '0' => 0.84,
+            'M' | 'W' => 1.02,
+            c if c.is_ascii_lowercase() || c.is_ascii_uppercase() || c.is_ascii_digit() => 0.55,
+            // Accents, signes et lettres de formules.
+            _ => 0.6,
+        })
+        .sum()
+}
+
 /// Page complète d'une fiche express.
 pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let named = express::assign_blank_ids(doc);
@@ -1477,9 +1497,12 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     for (i, s) in sections.iter().enumerate() {
         let k = sec_key(s, i);
         let c0 = Ctx::plain();
+        let lg = largeur_titre(text_of(s, "title")).max(4.0);
+        // Trop long pour une ligne de téléphone : deux lignes, à la taille normale.
+        let long = if lg > 17.6 { " data-long" } else { "" };
         let _ = write!(
             body,
-            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1"><span class="let">{}.</span> <span class="t">{}</span></h2>{}</header>"#,
+            r#"<section class="chap" id="xp-s-{k}" data-k="{k}" data-court="{}" data-sync="s-{i}" aria-labelledby="xp-t-{k}"><header class="ouverture"><h2 id="xp-t-{k}" tabindex="-1" style="--lg:{lg:.1}"{long}><span class="let">{}.</span> <span class="t">{}</span></h2>{}</header>"#,
             esc_attr(text_of(s, "court")),
             section_letter(i),
             qst_h3_inner(text_of(s, "title"), &c0).1,

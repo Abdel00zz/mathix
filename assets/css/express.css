@@ -167,14 +167,14 @@
 #xp blockquote{margin-top:18px;font-style:italic}
 
 /* ── Sections, titres, texte ────────────────────────────────────────────── */
-#xp .ouverture{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-top:var(--e4);padding-top:72px;border-top:1px solid var(--bord)}
-/* Trois niveaux, une seule police : A. 36 px, 1. 26 px, a. 21,5 px. */
+#xp .ouverture{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-top:var(--e4);padding-top:72px;border-top:1px solid var(--bord)}
+/* Trois niveaux, une seule police : A. 25 px, 1. 22,5 px, a. 20 px. La pastille de la lettre
+   suffit à marquer le premier niveau : le titre reste petit pour tenir sur une seule ligne. */
 #xp :is(.une h1,.ouverture h2,.titre :is(h3,h4):not(.et),.bilan h3,.app .app-n){font-family:var(--titre);font-weight:400;font-synthesis:none;letter-spacing:.002em}
 #xp :is(.une h1,.ouverture h2,.titre :is(h3,h4),.bilan h3) :is(b,strong,.q-cible){font-weight:400}
-#xp .ouverture h2{font-size:calc(29px*var(--t));line-height:1.32;text-wrap:balance}
-#xp .ouverture h2{display:flex;align-items:center;gap:18px}
+#xp .ouverture h2{display:flex;align-items:center;gap:14px;font-size:calc(25px*var(--t));line-height:1.32;text-wrap:balance}
 #xp .let{color:var(--accent)}
-#xp h2 .let{flex:none;display:grid;place-items:center;align-self:flex-start;width:50px;height:50px;padding-left:3px;border-radius:15px;background:var(--accent-p);font-size:calc(29px*var(--t));line-height:1}
+#xp h2 .let{flex:none;display:grid;place-items:center;align-self:flex-start;width:42px;height:42px;padding-left:3px;border-radius:13px;background:var(--accent-p);font-size:calc(25px*var(--t));line-height:1}
 /* La question visée est soulignée d'un trait de plume. */
 #xp h2 .q-cible{background:var(--plume) 0 100%/100% .3em no-repeat;padding-bottom:.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #xp :is(h2,h3,h4) .q-lead{font-weight:400}
@@ -633,17 +633,19 @@
   #xp .initiale{font-size:calc(52px*var(--t))}
   #xp{--e1:18px;--e2:30px;--e3:56px;--e4:84px}
   #xp :is(.ouverture,.bilan){padding-top:56px}
-  #xp :is(.ouverture h2,.bilan h3){font-size:calc(23.5px*var(--t))}
-  #xp .ouverture h2{align-items:flex-start;gap:14px}
-  #xp h2 .let{width:42px;height:42px;border-radius:13px;font-size:calc(25px*var(--t));margin-top:-3px}
+  #xp .bilan h3{font-size:calc(21.5px*var(--t))}
+  /* Le titre se réduit juste assez pour tenir sur une ligne (--lg : sa largeur en cadratins). */
+  #xp .ouverture h2{gap:10px;font-size:clamp(16.4px,calc((100cqi - 45px)/var(--lg)/1.05),19.6px);line-height:1.35}
+  #xp .ouverture h2[data-long]{font-size:18px}
+  #xp h2 .let{width:34px;height:34px;border-radius:11px;font-size:20px}
   #xp .app{padding:22px 18px 16px;border-radius:18px;margin-inline:-6px}
   #xp{--pu:26px;--pd:6px}
   #xp .fig-box.recit{padding:20px 16px 10px;border-radius:18px;margin-inline:-6px;width:calc(100% + 12px);max-width:none}
   #xp .fig-box .recit-t{margin-top:18px;font-size:calc(18px*var(--t))}
   #xp .fig-box.recit:not(:has(.recit-t))::after{height:calc(18px*var(--t)*3.9 + 18px + 40px)}
   #xp .recit .legende{font-size:calc(19.5px*var(--t))}
-  #xp .titre h3{font-size:calc(20.5px*var(--t))}
-  #xp :is(.titre.n3 :is(h3,h4),.app .app-n.et){font-size:calc(19.5px*var(--t))}
+  #xp .titre h3{font-size:calc(19.6px*var(--t))}
+  #xp :is(.titre.n3 :is(h3,h4),.app .app-n.et){font-size:calc(18.8px*var(--t))}
   #xp .note{padding-left:16px}
   #xp .lot:not(.live){flex-direction:column;align-items:center;gap:10px}
   #xp .nommee{gap:8px 12px}
