@@ -1524,7 +1524,8 @@ impl App {
             }
             Action::DashToggleChapter => {
                 let ch = data["ch"].as_str().unwrap_or("").to_string();
-                // Rien n'est déplié par défaut : sans choix de l'élève, aucun chapitre ouvert.
+                // L'accordéon ne change ni la navigation ni le thème. Seuls les
+                // chapitres concernés doivent être mis à jour à chaque clic.
                 let prev_open = self.dash_state.open_chapter_id.clone().unwrap_or_default();
                 let next_open = if prev_open == ch { String::new() } else { ch };
                 self.dash_state.open_chapter_id = Some(next_open.clone());
@@ -1556,7 +1557,6 @@ impl App {
                         "value": "true"
                     }));
                 }
-                self.push_shell_sync(&mut effs);
             }
             Action::ProbView => {
                 self.dash_state.prob_view = data["view"].as_str().unwrap_or("").to_string();

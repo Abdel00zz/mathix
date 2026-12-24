@@ -2,10 +2,7 @@
 
 #[cfg(feature = "admin")]
 use std::collections::BTreeMap;
-#[cfg(feature = "admin")]
 use serde_json::{json, Value};
-#[cfg(not(feature = "admin"))]
-use serde_json::json;
 
 use crate::actions::{data_action, Action};
 use crate::math_html::{render_inline_title, render_math};
@@ -1514,8 +1511,13 @@ fn dashboard_places_theme_toggle_next_to_changer() {
     assert!(html.contains(r#"<li class="ch" data-ch-id="limites""#) && !html.contains(r#"class="ch open"#), "{html}");
     let tog = app.handle("event", &json!({ "action": "dash-toggle-chapter", "data": { "ch": "limites" }, "now": 1120 }));
     assert!(tog["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == true && e["selector"] == r#".ch[data-ch-id="limites"]"#));
-    let tog = app.handle("event", &json!({ "action": "dash-toggle-chapter", "data": { "ch": "limites" }, "now": 1130 }));
-    assert!(tog["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == false));
+    let closed = app.handle("event", &json!({ "action": "dash-toggle-chapter", "data": { "ch": "limites" }, "now": 1130 }));
+    assert!(closed["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == false));
+    for (result, expanded) in [(&tog, "true"), (&closed, "false")] {
+        let effects = result["effects"].as_array().unwrap();
+        assert!(effects.iter().any(|e| e["type"] == "set-attr" && e["attr"] == "aria-expanded" && e["value"] == expanded));
+        assert!(!effects.iter().any(|e| matches!(e["type"].as_str(), Some("sync-shell" | "mount"))));
+    }
 
     // Language & class switching happen through the Paramètres modal in session
     let os = app.handle("event", &json!({ "action": "open-settings", "data": {}, "now": 1150 }));
