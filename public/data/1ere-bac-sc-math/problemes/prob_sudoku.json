@@ -2,56 +2,77 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Combien de petits sudokus existe-t-il ?",
-  "titleAr": "كم شبكة سودوكو صغيرة توجد؟",
+  "title": "Combien y a-t-il de grilles de sudoku ?",
+  "titleAr": "كم شبكة سودوكو توجد؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Un sudoku ordinaire a $81$ cases, et il existe plus de $6\\times10^{21}$ grilles remplies. Un ordinateur a été nécessaire pour les compter.",
-   "Le petit sudoku a $16$ cases. Mêmes règles, mais un crayon suffit. L’idée : profiter des symétries pour ne compter que trois cas."
+   "Un sudoku a une règle courte : chaque chiffre une seule fois par ligne, par colonne et par bloc.",
+   "Combien de grilles pleines respectent cette règle ? On commence par le petit sudoku : $4$ lignes, $4$ colonnes, $4$ blocs, et les chiffres de $1$ à $4$."
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Sans règle",
-   "title": "Combien sans les blocs ?",
+   "court": "Sans les règles",
+   "title": "Combien au hasard ?",
    "titleAr": "بدون قواعد",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un petit sudoku a $4$ lignes, $4$ colonnes et $4$ blocs de $2\\times2$ cases. Chaque ligne, chaque colonne et chaque bloc contient $1$, $2$, $3$, $4$."
+      "On remplit les $16$ cases avec quatre fois chaque chiffre."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "On remplit chaque case avec un chiffre de $1$ à $4$, sans règle. Combien de grilles ?"
-     ],
-     "etapes": [
       {
-       "titre": "Multiplier les choix",
-       "body": [
-        "$16$ cases, $4$ choix par case : $\\blank[a1]{4^{16}}$, plus de quatre milliards."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Combien de façons, sans aucune règle ?",
+         "indice": "Choisir les $4$ places du $1$, puis celles du $2$…"
+        },
+        {
+         "text": "Combien de façons si chaque bloc contient les quatre chiffres, sans règle pour les lignes et les colonnes ?",
+         "indice": "Un bloc : ranger $4$ chiffres dans $4$ cases."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On impose seulement que chaque \\textbf{ligne} contienne $1$, $2$, $3$, $4$. Combien de grilles ?"
      ],
-     "indice": "Une ligne est une permutation de quatre chiffres.",
      "etapes": [
       {
-       "titre": "Remplir ligne par ligne",
+       "q": 1,
+       "titre": "Choisir les places",
        "body": [
-        "Une ligne : $4!=\\blank[a2]{24}$ façons. Quatre lignes : $24^4=\\blank[a3]{331\\,776}$."
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dbinom{16}4\\times\\dbinom{12}4\\times\\dbinom84\\times\\dbinom44",
+           "=",
+           "\\dfrac{16!}{(4!)^4}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a1]{63\\,063\\,000}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Remplir les blocs",
+       "body": [
+        "$4!=24$ façons par bloc, et $4$ blocs : $24^4=\\blank[a2]{331\\,776}$."
        ]
       }
      ]
@@ -61,100 +82,143 @@
   {
    "id": "b",
    "court": "Avec les règles",
-   "title": "Combien de vraies grilles ?",
-   "titleAr": "مع القواعد",
+   "title": "Que peut-on déduire ?",
+   "titleAr": "القيود",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
+      "Voici les trois règles ensemble. On regarde les deux premiers chiffres de la ligne $3$, puis les deux premiers chiffres de la colonne $3$. Le bloc en bas à droite est au croisement.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "sudoku2",
+       "recit": true,
+       "aspect": 1.75,
+       "alt": "Les deux chiffres de la ligne 3 et les deux de la colonne 3 encadrent le bloc du coin",
+       "legend": "Le dernier bloc dépend de quatre cases"
+      }
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} la ligne $3$ et la colonne $3$ ne peuvent pas commencer par les deux mêmes chiffres.",
+         "indice": "Quels chiffres resteraient pour le bloc du coin ?"
+        },
+        {
+         "text": "Montrer que ces deux paires ont exactement un chiffre en commun.",
+         "indice": "S’il n’y en a aucun, que mettre dans la case du coin ?"
+        },
+        "Montrer que, si ces quatre cases sont connues, le bloc du coin l’est aussi."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Raisonner par l’absurde",
+       "body": [
+        "Supposons que les deux paires soient $1$ et $2$. Alors la ligne $3$ et la colonne $3$ finissent par $3$ et $4$. Dans le bloc du coin, la première ligne serait $3$, $4$ et la première colonne aussi : un même chiffre se trouverait dans deux cases du bloc. C’est impossible."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Regarder la case du croisement",
+       "body": [
+        "Cette case est différente des deux chiffres de la ligne et des deux de la colonne. Sans chiffre commun, les $\\blank[a3]{4}$ chiffres seraient interdits. Il y a donc un chiffre commun, et un seul."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Compléter",
+       "body": [
+        "Trois chiffres sont interdits au croisement : sa valeur est connue. La ligne $3$ et la colonne $3$ se complètent, et la dernière case du bloc aussi."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Compter",
+   "title": "Combien de grilles ?",
+   "titleAr": "عدّ الشبكات",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On fixe le bloc en haut à gauche : $1$, $2$ sur la première ligne, $3$, $4$ sur la deuxième. Puis on complète la grille pas à pas.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "sudoku",
        "recit": true,
        "aspect": 1.75,
-       "alt": "Grille 4 sur 4 remplie en cinq étapes : bloc, bords, puis le reste",
-       "legend": "Une grille se remplit"
-      },
-      "On note les quatre chiffres du premier bloc, dans l’ordre de lecture, $1$, $2$, $3$, $4$. Les autres cas s’en déduisent en échangeant les noms des chiffres."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "De combien de façons peut-on remplir le premier bloc ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Remplir le bloc",
-       "body": [
-        "Quatre chiffres dans quatre cases : $4!=\\blank[a4]{24}$ façons."
-       ]
+       "alt": "Une grille 4 sur 4 se remplit : premier bloc, première ligne, deuxième ligne, première colonne",
+       "legend": "On remplit la grille, un choix après l’autre"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Le premier bloc est $1\\,2$ au-dessus de $3\\,4$. De combien de façons peut-on finir la première ligne ? la première colonne ?"
-     ],
-     "indice": "Il manque $3$ et $4$ sur la ligne, $2$ et $4$ dans la colonne.",
-     "etapes": [
       {
-       "titre": "Finir les bords",
-       "body": [
-        "Ligne : $3\\,4$ ou $4\\,3$. Colonne : $2$ puis $4$, ou $4$ puis $2$. Cela fait $2\\times2=\\blank[a5]{4}$ façons."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On choisit la première ligne $1\\,2\\,3\\,4$ et la première colonne $1$, $3$, $2$, $4$. Combien d’essais reste-t-il pour la deuxième ligne et la deuxième colonne ?"
-     ],
-     "indice": "Deux ordres pour chacune.",
-     "etapes": [
-      {
-       "titre": "Compter les essais",
-       "body": [
-        "Deuxième ligne : $3\\,4\\,1\\,2$ ou $3\\,4\\,2\\,1$. Deuxième colonne : $2,4,1,3$ ou $2,4,3,1$. Cela fait $\\blank[a6]{4}$ essais."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} l’un de ces essais ne marche pas, et que les trois autres donnent chacun une seule grille."
-     ],
-     "indice": "Tester la case où se croisent la ligne $3$ et la colonne $4$, puis la ligne $3$ et la colonne $3$.",
-     "etapes": [
-      {
-       "titre": "Chercher l’impossible",
-       "body": [
-        "Prenons la ligne $3\\,4\\,2\\,1$ et la colonne $2,4,3,1$. La ligne $3$ commence par $2\\,3$ : il lui manque $1$ et $4$. Mais la colonne $4$ contient déjà $4$ et $1$ : la dernière case est \\blank[a7]{impossible}.",
-        "Dans les trois autres essais, chaque case du dernier bloc n’accepte qu’\\blank[a8]{un seul} chiffre. Il reste $3$ grilles."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire le nombre de petits sudokus."
-     ],
-     "etapes": [
-      {
-       "titre": "Multiplier",
-       "body": [
+       "t": "ol",
+       "items": [
+        "De combien de façons peut-on échanger les quatre chiffres entre eux ?",
+        "Le premier bloc est fixé. Combien de façons de finir la première ligne ?",
+        "On échange les colonnes $3$ et $4$ d’une grille juste. Est-elle encore juste ?",
         {
-         "t": "eq",
-         "text": "$24\\times4\\times3=288$",
-         "encadre": true
+         "text": "La première ligne est $1$, $2$, $3$, $4$. Combien de façons de finir la deuxième ? Pour chacune, combien de grilles ?",
+         "indice": "Compléter la première colonne, puis la deuxième case de la ligne $3$."
         },
-        "Une grille sur $1152$ respecte les colonnes et les blocs quand on ne s’occupe que des lignes."
+        "\\mot{deduire}{En déduire} le nombre total de grilles."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Permuter les chiffres",
+       "body": [
+        "$4!=\\blank[a4]{24}$ façons. Chacune donne une nouvelle grille juste."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Finir la première ligne",
+       "body": [
+        "Il manque $3$ et $4$ : $\\blank[a5]{2}$ façons."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Échanger deux colonnes",
+       "body": [
+        "Oui : ces colonnes sont dans les mêmes blocs. Les lignes, les colonnes et les blocs gardent leurs chiffres. On peut donc fixer la première ligne, et multiplier par $2$ à la fin."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Finir la deuxième ligne",
+       "body": [
+        "Il manque $1$ et $2$ : deux façons. Dans la première colonne, il manque $2$ et $4$ : deux façons. Dans la deuxième, il manque $1$ et $3$ : deux façons.",
+        "En tout, $2\\times2\\times2=8$ essais. Il faut un seul chiffre commun entre la ligne $3$ et la colonne $3$ : on élimine $2$ essais, il reste $\\blank[a6]{6}$ grilles."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Tout multiplier",
+       "body": [
+        "$24\\times2\\times6=\\blank[a7]{288}$ grilles."
        ]
       }
      ]
@@ -166,7 +230,8 @@
       {
        "t": "ul",
        "items": [
-        "Pour compter : on fixe un cas grâce aux symétries, on compte ce cas, puis on multiplie."
+        "Les choix faits l’un après l’autre se multiplient ; les règles en éliminent.",
+        "Pour le sudoku $9\\times9$, un ordinateur a compté $6\\,670\\,903\\,752\\,021\\,072\\,936\\,960$ grilles. Il faut au moins $17$ chiffres de départ pour qu’il n’y ait qu’une solution."
        ]
       }
      ]

@@ -2,7 +2,7 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "La flèche touche-t-elle la cible ?",
+  "title": "La flèche atteindra-t-elle la cible ?",
   "titleAr": "هل يصل السهم إلى الهدف؟",
   "subtitle": "",
   "subtitleAr": ""
@@ -23,67 +23,63 @@
   {
    "id": "a",
    "court": "La flèche",
-   "title": "Quelle distance ?",
+   "title": "Combien d’étapes ?",
    "titleAr": "مسافة السهم",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "La cible est à $40$ m. La flèche vole à $50$ m/s. On note $d_n$ la distance parcourue pendant l’étape $n$.",
+      "Zénon est à la distance $d$ de la cible. La flèche vole en ligne droite, à la vitesse constante $v$.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "fleche",
        "recit": true,
-       "aspect": 2.4419,
-       "alt": "Un segment de 40 m partagé en 20, 10, 5, 2,5 mètres jusqu’à la cible",
-       "legend": "Quarante mètres, coupés en deux à chaque étape"
+       "aspect": 2.234,
+       "alt": "Un segment de longueur d partagé en d/2, d/4, d/8 jusqu’à la cible",
+       "legend": "Une distance coupée en deux à chaque étape"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} $d_1$, $d_2$ et $d_3$."
-     ],
-     "etapes": [
       {
-       "titre": "Prendre la moitié du reste",
-       "body": [
-        "$d_1=20$ m, $d_2=\\blank[a1]{10}$ m, $d_3=\\blank[a2]{5}$ m."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quelle est la nature de la suite $(d_n)$ ? \\mot{exprimer}{Exprimer} $d_n$ en fonction de $n$."
-     ],
-     "indice": "Chaque étape vaut la moitié de la précédente.",
-     "etapes": [
-      {
-       "titre": "Reconnaître la suite",
-       "body": [
-        "$d_{n+1}=\\dfrac12d_n$ : la suite est \\blank[a3]{géométrique}, de raison $\\dfrac12$.",
+       "t": "ol",
+       "items": [
+        "Quelle distance la flèche parcourt-elle à l’étape $1$ ? à l’étape $2$ ? à l’étape $k$ ?",
         {
-         "t": "eq",
-         "text": "$d_n=20\\left(\\frac12\\right)^{n-1}=\\frac{40}{2^n}$",
-         "encadre": true
+         "text": "\\mot{deduire}{En déduire} la distance totale parcourue après $n$ étapes.",
+         "indice": "Additionner les termes d’une suite géométrique."
+        },
+        "Que se passe-t-il quand $n$ grandit ?",
+        {
+         "text": "\\mot{calculer}{Calculer} la durée de l’étape $k$.",
+         "indice": "Durée $=$ distance $\\div$ vitesse."
+        },
+        {
+         "text": "Calculer la durée totale de $n$ étapes.",
+         "indice": "Le même facteur $\\dfrac1v$ apparaît partout."
+        },
+        {
+         "text": "En combien de temps la flèche atteint-elle la cible ?",
+         "indice": "Regarder ce que devient $\\dfrac1{2^n}$."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} la distance totale après $n$ étapes est $D_n=40\\left(1-\\dfrac1{2^n}\\right)$."
      ],
-     "indice": "Additionner les termes d’une suite géométrique.",
      "etapes": [
       {
+       "q": 1,
+       "titre": "Prendre la moitié du reste",
+       "body": [
+        "Étape $1$ : $\\dfrac d2$. Il reste $\\dfrac d2$, donc étape $2$ : $\\blank[a1]{\\dfrac d4}$.",
+        "À chaque étape, la distance est divisée par $2$ : à l’étape $k$, la flèche parcourt $\\blank[a2]{\\dfrac d{2^k}}$."
+       ]
+      },
+      {
+       "q": 2,
        "titre": "Additionner",
        "body": [
         {
@@ -93,48 +89,49 @@
            "",
            "D_n",
            "=",
-           "20\\times\\dfrac{1-\\left(\\frac12\\right)^n}{1-\\frac12}"
+           "\\dfrac d2+\\dfrac d{2^2}+\\dots+\\dfrac d{2^n}"
           ],
           [
            "",
            "",
            "=",
-           "40\\left(1-\\dfrac1{2^n}\\right)"
+           "\\dfrac d2\\times\\dfrac{1-\\left(\\frac12\\right)^n}{1-\\frac12}"
           ]
          ]
+        },
+        {
+         "t": "eq",
+         "text": "$D_n=d\\left(1-\\frac1{2^n}\\right)$",
+         "encadre": true
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "À partir de quelle étape manque-t-il moins de $1$ cm ?"
-     ],
-     "indice": "Il reste $40-D_n$. Chercher la première puissance de $2$ qui dépasse $4000$.",
-     "etapes": [
+      },
       {
-       "titre": "Mesurer ce qui reste",
+       "q": 3,
+       "titre": "Regarder le reste",
        "body": [
-        "Il reste $40-D_n=\\dfrac{40}{2^n}$ mètres. On veut $\\dfrac{40}{2^n}<0{,}01$, donc $2^n>\\blank[a4]{4000}$.",
-        "$2^{11}=2048$ et $2^{12}=4096$ : à partir de l’étape \\blank[a5]{12}."
+        "Il reste $d-D_n=\\dfrac d{2^n}$. Ce reste n’est jamais nul, mais il devient aussi petit que l’on veut. $D_n$ s’approche de $\\blank[a3]{d}$ : la cible est atteinte au bout d’une infinité d’étapes."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer le temps total $T_n$ après $n$ étapes. Que se passe-t-il quand $n$ grandit ?"
-     ],
-     "indice": "Durée $=$ distance $\\div$ vitesse.",
-     "etapes": [
+      },
       {
+       "q": 4,
        "titre": "Passer au temps",
        "body": [
-        "$T_n=\\dfrac{D_n}{50}=0{,}8\\left(1-\\dfrac1{2^n}\\right)$. Quand $n$ grandit, $\\dfrac1{2^n}$ devient aussi petit que l’on veut : $T_n$ s’approche de $\\blank[a6]{0{,}8}$ s.",
-        "C’est exactement le temps du vol, $40\\div50$. Les étapes sont infinies, la durée ne l’est pas."
+        "L’étape $k$ dure $\\dfrac{d/2^k}v=\\blank[a4]{\\dfrac d{2^kv}}$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Additionner les durées",
+       "body": [
+        "$T_n=\\dfrac{D_n}v=\\dfrac dv\\left(1-\\dfrac1{2^n}\\right)$."
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Conclure",
+       "body": [
+        "Quand $n$ grandit, $T_n$ s’approche de $\\blank[a5]{\\dfrac dv}$. Une infinité d’étapes tient dans une durée finie : c’est exactement le temps du vol."
        ]
       }
      ]
@@ -151,44 +148,71 @@
      "type": "idee",
      "title": "",
      "body": [
-      "Achille court à $10$ m/s, la tortue à $2$ m/s. Elle part avec $100$ m d’avance. Quand Achille arrive là où elle était, elle a déjà avancé un peu. Et cela recommence.",
+      "Achille laisse une avance $d_0$ à la tortue. Il court à la vitesse $v_A$, elle marche à la vitesse $v_T$, plus petite. Quand il arrive là où elle était, elle a déjà avancé. Et cela recommence.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "fleche2",
        "recit": true,
-       "aspect": 3.0811,
-       "alt": "Achille part 100 m derrière la tortue et la rejoint à 125 m",
-       "legend": "Achille court après la tortue"
+       "aspect": 2.7,
+       "alt": "Achille parcourt l’avance de la tortue, qui avance encore un peu à chaque étape",
+       "legend": "À chaque étape, l’avance diminue"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "On note $t_n$ la durée de l’étape $n$. \\mot{calculer}{Calculer} $t_1$, $t_2$ et $t_3$."
-     ],
-     "indice": "À chaque étape, Achille doit courir l’avance que la tortue vient de prendre.",
-     "etapes": [
       {
-       "titre": "Courir l’avance",
-       "body": [
-        "$t_1=\\dfrac{100}{10}=10$ s. Pendant ce temps, la tortue fait $20$ m : $t_2=\\blank[a7]{2}$ s. Elle fait alors $4$ m : $t_3=\\blank[a8]{0{,}4}$ s."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Combien de temps $t_1$ dure la première étape ? Quelle est alors la distance $d_1$ entre Achille et la tortue ?",
+         "indice": "Pendant $t_1$, Achille parcourt $d_0$ ; la tortue avance aussi."
+        },
+        "Après $n$ étapes, la distance est $d_n$. \\mot{exprimer}{Exprimer} $t_{n+1}$, puis $d_{n+1}$, en fonction de $d_n$.",
+        {
+         "text": "En déduire $d_n$ et $t_n$ en fonction de $n$, $d_0$, $v_A$ et $v_T$.",
+         "indice": "Reconnaître une suite géométrique."
+        },
+        {
+         "text": "Calculer la durée totale $T_n$ des $n$ premières étapes.",
+         "indice": "C’est encore une somme géométrique."
+        },
+        "Que se passe-t-il quand $n$ grandit ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $(t_n)$ est géométrique, puis calculer la durée totale $T_n$ de $n$ étapes."
      ],
-     "indice": "La tortue va cinq fois moins vite.",
      "etapes": [
       {
-       "titre": "Trouver la raison",
+       "q": 1,
+       "titre": "Courir l’avance",
        "body": [
-        "Pendant $t_n$, la tortue parcourt $2t_n$. Achille met $t_{n+1}=\\dfrac{2t_n}{10}=\\dfrac15t_n$.",
+        "$t_1=\\dfrac{d_0}{v_A}$. Pendant ce temps, la tortue avance de $v_T\\,t_1$ : $d_1=\\blank[a6]{\\dfrac{v_T}{v_A}d_0}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Recommencer",
+       "body": [
+        "Achille doit courir $d_n$ : $t_{n+1}=\\dfrac{d_n}{v_A}$. La tortue avance de $d_{n+1}=v_T\\,t_{n+1}=\\dfrac{v_T}{v_A}d_n$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Reconnaître la suite",
+       "body": [
+        "$(d_n)$ est \\blank[a7]{géométrique}, de raison $q=\\dfrac{v_T}{v_A}$, avec $0<q<1$.",
+        {
+         "t": "eq",
+         "text": "$d_n=d_0\\,q^n\\qquad t_n=\\dfrac{d_0}{v_A}\\,q^{n-1}$"
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Additionner",
+       "body": [
         {
          "t": "calc",
          "rows": [
@@ -196,45 +220,29 @@
            "",
            "T_n",
            "=",
-           "10\\times\\dfrac{1-\\left(\\frac15\\right)^n}{1-\\frac15}"
+           "\\dfrac{d_0}{v_A}\\left(1+q+\\dots+q^{n-1}\\right)"
           ],
           [
            "",
            "",
            "=",
-           "12{,}5\\left(1-\\dfrac1{5^n}\\right)"
+           "\\dfrac{d_0}{v_A}\\times\\dfrac{1-q^n}{1-q}"
           ]
          ]
+        },
+        "Or $v_A(1-q)=v_A-v_T$, donc :",
+        {
+         "t": "eq",
+         "text": "$T_n=\\frac{d_0}{v_A-v_T}\\left(1-q^n\\right)$",
+         "encadre": true
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{resoudre}{Résoudre} le problème autrement : écrire les positions au temps $t$, puis une équation."
-     ],
-     "indice": "Achille est à $10t$, la tortue à $100+2t$.",
-     "etapes": [
+      },
       {
-       "titre": "Écrire une équation",
+       "q": 5,
+       "titre": "Conclure",
        "body": [
-        "$10t=100+2t$ donne $t=\\blank[a9]{12{,}5}$ s. Achille est alors à $\\blank[a10]{125}$ m."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{comparer}{Comparer} les deux réponses."
-     ],
-     "etapes": [
-      {
-       "titre": "Relier les deux",
-       "body": [
-        "$T_n$ s’approche de $12{,}5$ s sans dépasser cette valeur. Zénon découpe la course en morceaux de plus en plus courts ; il ne regarde jamais l’instant $12{,}5$ s lui-même."
+        "$q^n$ devient aussi petit que l’on veut : $T_n$ s’approche de $\\blank[a8]{\\dfrac{d_0}{v_A-v_T}}$. À cet instant précis, Achille rejoint la tortue. Ensuite, il la dépasse."
        ]
       }
      ]
@@ -247,7 +255,7 @@
        "t": "ul",
        "items": [
         "Une somme d’une infinité de morceaux peut rester finie.",
-        "Pour $0<q<1$ : $1+q+q^2+\\dots+q^{n-1}=\\dfrac{1-q^n}{1-q}$, et $q^n$ devient aussi petit que l’on veut."
+        "Pour $0<q<1$ : $1+q+\\dots+q^{n-1}=\\dfrac{1-q^n}{1-q}$, et $q^n$ devient aussi petit que l’on veut."
        ]
       }
      ]

@@ -8,8 +8,10 @@ import * as MT from '../vendor/mathix-tikz/mathix-tikz.js';
 import { EXEMPLES } from '../vendor/mathix-tikz/exemples.js';
 import { commentaires, developpe } from '../assets/js/express/tikz-kit.js';
 import { verifie } from '../assets/js/express/tikz-verif.js';
+import { brancher } from './formules.mjs';
 import { MODELES, BLOCS, aEnregistrer } from '../assets/js/express/atelier-modeles.js';
 
+brancher(MT);
 const DATA = path.resolve(import.meta.dirname, '../public/data');
 const chapitres = fs.readdirSync(DATA, { withFileTypes: true }).filter((d) => d.isDirectory())
   .flatMap((c) => fs.readdirSync(path.join(DATA, c.name)).map((h) => path.join(DATA, c.name, h)))
@@ -105,4 +107,20 @@ test('étapes d’une figure : valeurs cumulées, points à part', async () => {
   assert.deepEqual(MT.scenario(C.etape[0].jeu), [{ v: { e: 1 }, duree: 800, allure: 'rebond', cascade: false }]);
   assert.deepEqual(commentaires('%! curseur c = 3 [0:5]\n% etape {A.}\n% etape {B.} : c=4').depart, {}); // le curseur garde sa valeur
   assert.match(verifie(MT, '% etape {A.} : a=1 ~vite\n\\draw (0,0) -- (1,\\a);').erreurs[0].message, /Allure inconnue/);
+});
+
+test('une étiquette et une phrase lisent le LaTeX du texte, pas seulement celui des formules', () => {
+  const nu = (t) => MT.ecritTexte(t).replace(/<annotation[\s\S]*?<\/annotation>|<math[\s\S]*?<\/math>|<[^>]*>/g, '');
+  for (const [t, attendu] of [
+    ['\\textbf{Aire :} \\textit{un \\textbf{deux}}', 'Aire\u202f: un deux'], ['\\\'etape, c\\oe ur, gar\\c{c}on, \\`a', 'étape, cœur, garçon, à'],
+    ['50\\,\\%, 3~\\euro, 90\\degre', '50\u2009%, 3\u00a0€, 90°'], ['\\num{12500} m', '12\u202f500 m'], ['1\\ier{} et 2\\ieme', '1er et 2e'], ['\\og mot \\fg{} fin', '«\u00a0mot \u00a0» fin'],
+    ['{\\bfseries gras} net', 'gras net'], ['\\bleu{deux \\textbf{mots}}', 'deux mots'], ['a < b & c', 'a &lt; b &amp; c'],
+  ]) assert.equal(nu(t), attendu, t);
+  for (const t of ['\\bleu{$\\dfrac{3m}{2}$}', '\\bleu{l’aire $\\displaystyle\\int_{0}^{1} x\\,dx$}', '$\\bleu{x}+\\vv{AB}$', '$\\bleu x+\\orange2$', '$\\arc{AB}=30\\degre$', '\\frac{1}{2} et \\alpha', '$\\SI{3}{\\metre}$', '\\SI{3}{\\metre}', '$\\norme{u}=\\abs{x}$', '\\begin{tabular}{|c|c|}\\hline a & $x^2$ \\\\ \\hline\\end{tabular}', '\\shortstack{a\\\\b}', '\\textcolor{blue}{mot $x$}', '\\(x\\)', '$\\wideparen{AB}$', '\\color{red} fin'])
+    assert.deepEqual(MT.inconnues(t), [], t);
+  // Sans le moteur math : `\num` s'écrit quand même.
+  assert.match(nu('$\\num{12500.5}$'), /12500,5/);
+  assert.deepEqual(MT.inconnues('$\\commandeinconnue$'), ['\\commandeinconnue']);
+  assert.doesNotMatch(MT.ecritTexte('<img src=x onerror=alert(1)> \\textcolor{red;}{x} \\textcolor{"><img>}{x}'), /<img|red;/);
+  assert.match(verifie(MT, '\\node at (0,0) {$\\commandeinconnue$};').erreurs[0].message, /Commande LaTeX inconnue/);
 });

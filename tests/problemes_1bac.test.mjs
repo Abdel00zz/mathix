@@ -1,5 +1,5 @@
-// Les problèmes des classes de sciences mathématiques : 25 en 1re bac, 24 en 2e bac, au format
-// express, chacun avec ses questions, ses indices, sa correction et au moins une figure.
+// Les problèmes des classes de sciences mathématiques : 21 en 1re bac, 14 en 2e bac, au format
+// express, chacun avec ses questions numérotées, ses indices, sa correction et au moins une figure.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,13 +7,16 @@ import path from 'node:path';
 import vm from 'node:vm';
 import * as MT from '../vendor/mathix-tikz/mathix-tikz.js';
 import { verifie } from '../assets/js/express/tikz-verif.js';
+import { brancher } from './formules.mjs';
+
+brancher(MT);
 
 const k = { exports: {} };
 vm.runInNewContext(fs.readFileSync(path.resolve('vendor/katex/katex.min.js'), 'utf8'), { module: k, exports: k.exports, console });
 const katex = k.exports;
 
 const lis = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
-const CLASSES = { '1ere-bac-sc-math': 25, '2eme-bac-sc-math': 24 };
+const CLASSES = { '1ere-bac-sc-math': 21, '2eme-bac-sc-math': 14 };
 const dossier = (c) => `public/data/${c}/problemes`;
 const INDEX = Object.fromEntries(Object.keys(CLASSES).map((c) => [c, lis(`${dossier(c)}/index.json`)]));
 const EXPRESS = Object.keys(CLASSES).flatMap((c) => INDEX[c].problemes.map((p) => ({ c, p, d: lis(`public/${p.path}`) })).filter((x) => x.d.format === 'express'));
@@ -41,15 +44,21 @@ test('un problème a une introduction, des questions corrigées une à une, des 
   for (const { p, d } of EXPRESS) {
     assert.equal(d.header.title, p.title, p.id);
     assert.ok(d.accueil.intro.length >= 2, `${p.id} : introduction`);
-    const Q = blocs(d).filter((b) => b.type === 'question');
-    assert.ok(d.sections.length >= 2 && Q.length >= 6, `${p.id} : ${Q.length} questions`);
-    assert.ok(!blocs(d).some((b) => b.type === 'application'), `${p.id} : les questions se déclarent une à une`);
+    const Q = blocs(d).filter((b) => b.type === 'questions');
+    assert.ok(d.sections.length >= 2 && Q.length >= 1, `${p.id} : ${Q.length} blocs de questions`);
+    assert.ok(!blocs(d).some((b) => ['application', 'question'].includes(b.type)), `${p.id} : les questions vont dans un bloc « Questions »`);
     assert.ok(blocs(d).some((b) => b.type === 'cadre'), `${p.id} : résumé`);
+    let total = 0, indices = 0;
     for (const q of Q) {
-      assert.ok(q.enonce.length && q.etapes.length, `${p.id} : question sans énoncé ou sans correction`);
+      const l = q.enonce.find((x) => x.t === 'ol')?.items;
+      assert.ok(l?.length, `${p.id} : bloc sans question`);
+      total += l.length;
+      indices += l.filter((x) => x.indice).length;
+      // Chaque étape de la correction répond à une question de la liste, et chaque question a sa réponse.
+      assert.deepEqual([...new Set(q.etapes.map((e) => e.q))].sort((x, y) => x - y), l.map((_, i) => i + 1), `${p.id} : questions sans correction`);
       for (const e of q.etapes) assert.ok(e.titre && e.body.length, `${p.id} : étape vide`);
     }
-    assert.ok(Q.filter((q) => q.indice).length >= 2, `${p.id} : indices`);
+    assert.ok(total >= 6 && indices >= 2, `${p.id} : ${total} questions, ${indices} indices`);
     const trous = [...JSON.stringify(d).matchAll(/\\\\blank\[(\w+)\]\{/g)].map((m) => m[1]);
     assert.ok(trous.length >= 4 && new Set(trous).size === trous.length, `${p.id} : trous`);
   }

@@ -1,0 +1,12 @@
+% t = 1,9 ; demi-largeur 1,9/tan 25 = 4,07
+%! vue -5:5 -2.6:1.5
+% etape {La coupe de la coque est un V, incliné de $25^\circ{.}$} : | g=1 1.5s
+% etape {On regarde \bleu{une moitié}.} : a=1 1.2s
+% etape {C’est un triangle rectangle, de hauteur $t{.}$} : t=1 0.9s | w=1 0.9s
+% bilan {L’autre base vaut $\dfrac t{\tan25^\circ}{.}$} : b=1 0.9s | p=1 0.5s
+\fill[blue!12,opacity=\g] (-4.07,0) -- (0,-1.9) -- (4.07,0) -- cycle; \fill[blue!38,opacity=\a] (0,0) -- (0,-1.9) -- (4.07,0) -- cycle;
+\draw[blue,thick,opacity=\g] (-4.9,0) -- (4.9,0);
+\draw[line width=3pt,line cap=round,line join=round,trace=\g] (-4.8,.34) -- (0,-1.9) -- (4.8,.34);
+\draw[orange,line width=2.4pt,trace=\t] (0,0) -- (0,-1.9); \node[orange,left,opacity=\t] at (0,-.85) {$t$}; \draw[opacity=\t] (.25,0) -- (.25,-.25) -- (0,-.25);
+\draw[thick,opacity=\w] (2.97,0) arc (180:205:1.1); \node[opacity=\w] at (2.45,-.3) {$25^\circ$};
+\draw[<->,opacity=\b] (0,.3) -- (4.07,.3); \node[above,opacity=\b] at (2,.32) {$\dfrac t{\tan25^\circ}$};

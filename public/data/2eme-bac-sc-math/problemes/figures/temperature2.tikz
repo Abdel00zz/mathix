@@ -1,0 +1,12 @@
+% 52,5 -+ 47,5 e^(-1,2t) ; 1 min = 2, 100 degrés = 4,2
+%! vue -1.4:9 -0.8:5
+% etape {Deux verres dans une boîte isolée : $5^\circ$ et $100^\circ{.}$} : t=0 | g=1 1.3s
+% etape {Ce que l’un gagne, l’autre le perd.} : e=1 0.5s | t=1.2 3.4s ~lineaire
+% etape {L’écart devient presque nul.} : t=3.8 3.2s ~lineaire | e=0 0.3s
+% bilan {Ils se rejoignent au milieu : \bleu{$52{,}5^\circ$}.} : m=1 1.2s | p=1 0.5s
+\draw[->,opacity=\g] (0,0) -- (8.4,0) node[below] {min}; \draw[->,opacity=\g] (0,0) -- (0,4.7) node[right] {$^\circ$C};
+\draw[gray,dashed,thick,trace=\m] (0,2.205) -- (8.1,2.205); \node[left,opacity=\m] at (0,2.205) {$52{,}5$}; \node[left,orange,opacity=\g] at (0,4.2) {$100$}; \node[left,blue,opacity=\g] at (0,.21) {$5$};
+\foreach \k in {1,...,3} \draw[gray,opacity=\g] (2*\k,-.06) -- (2*\k,.06);
+\draw[<->,thick,opacity={\e*(1-\m)}] ({2*\t},{2.205-1.995*exp(-1.2*\t)}) -- ({2*\t},{2.205+1.995*exp(-1.2*\t)});
+\draw[orange,line width=2.4pt,opacity=\g,domain=0:{max(.02,\t)},samples=60] plot ({2*\x},{2.205+1.995*exp(-1.2*\x)}); \draw[blue,line width=2.4pt,opacity=\g,domain=0:{max(.02,\t)},samples=60] plot ({2*\x},{2.205-1.995*exp(-1.2*\x)});
+\fill[orange,opacity=\g] ({2*\t},{2.205+1.995*exp(-1.2*\t)}) circle (3.4pt); \fill[blue,opacity=\g] ({2*\t},{2.205-1.995*exp(-1.2*\t)}) circle (3.4pt);

@@ -2,78 +2,129 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Y a-t-il mille feuilles dans un mille-feuille ?",
-  "titleAr": "كم ورقة في الميلفاي؟",
+  "title": "Combien y a-t-il de feuilles dans un mille-feuille ?",
+  "titleAr": "كم ورقة في الميل فاي؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Pour faire une pâte feuilletée, on enferme du beurre dans une pâte. On étale, on plie en trois, on recommence. Ce geste s’appelle un tour.",
-   "Après quelques tours, la pâte cuite se sépare en feuilles très fines. Le gâteau promet mille feuilles. Tient-il sa promesse ?"
+   "Un mille-feuille, c’est trois plaques de pâte feuilletée avec de la crème entre elles. La recette est connue depuis 1651.",
+   "Une plaque contient beaucoup de feuilles très fines, séparées par du beurre. Y en a-t-il vraiment mille dans le gâteau ?"
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Les tours",
-   "title": "Combien de feuilles ?",
-   "titleAr": "عدد الأوراق بعد $n$ طية",
+   "court": "Plier",
+   "title": "Que fait un tour ?",
+   "titleAr": "ماذا تفعل الطية؟",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On note $f_n$ le nombre de couches de pâte après $n$ tours. Au départ, $f_0=2$. Quand deux couches de pâte se touchent, elles \\textbf{se collent} et n’en font plus qu’une.",
+      "On étale du beurre sur la pâte, puis on la replie : une couche de beurre entre deux feuilles de pâte. Ensuite, on fait des « tours » : on plie la plaque en $p$ parties, et on l’étale de nouveau.",
+      {
+       "t": "ul",
+       "items": [
+        "Tourage simple : $p=2$. Traditionnel : $p=3$. Double : $p=4$.",
+        "Deux feuilles de pâte qui se touchent n’en font plus qu’une. Le beurre et la pâte ne se mélangent pas."
+       ]
+      },
+      "On note $f_n$ le nombre de feuilles de pâte après $n$ tours.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "mille_feuille",
        "recit": true,
        "aspect": 1.8039,
-       "alt": "Coupe de la pâte : 1, 3 puis 9 couches de beurre foncées",
-       "legend": "À chaque tour, le beurre est coupé en trois"
+       "alt": "Trois plaques en coupe : 1, 3 puis 9 couches de beurre",
+       "legend": "Combien de couches après chaque tour ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Expliquer pourquoi $f_{n+1}=3f_n-2$."
-     ],
-     "indice": "On empile trois paquets. Combien de fois deux pâtes se touchent-elles ?",
-     "etapes": [
       {
-       "titre": "Empiler trois paquets",
-       "body": [
-        "Trois paquets donnent $3f_n$ couches. Ils se touchent à \\blank[a1]{2} endroits, et chaque contact fait perdre une couche."
+       "t": "ol",
+       "items": [
+        "Que vaut $f_0$ ?",
+        {
+         "text": "On plie la plaque en deux. Combien de feuilles gagne-t-on ?",
+         "indice": "Au milieu du pli, deux feuilles se touchent."
+        },
+        {
+         "text": "\\mot{calculer}{Calculer} $f_1$, puis $f_2$, en fonction de $p$.",
+         "indice": "On empile $p$ plaques : combien de fois deux feuilles se touchent-elles ?"
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} $f_{n+1}=pf_n-p+1$.",
+         "indice": "Refaire le même raisonnement avec $f_n$ feuilles."
+        },
+        "On pose $b_n=f_n-1$. Que compte $b_n$ dans la pâte ?",
+        "\\mot{exprimer}{Exprimer} $b_{n+1}$ en fonction de $b_n$. Quelle est la nature de $(b_n)$ ?",
+        "\\mot{deduire}{En déduire} $b_n$, puis $f_n$, en fonction de $n$ et $p$."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} $f_1$, $f_2$ et $f_3$."
      ],
      "etapes": [
       {
-       "titre": "Calculer de proche en proche",
+       "q": 1,
+       "titre": "Regarder le départ",
        "body": [
-        "$f_1=\\blank[a2]{4}$, $f_2=10$, $f_3=\\blank[a3]{28}$."
+        "Deux feuilles autour du beurre : $f_0=\\blank[a1]{2}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On pose $b_n=f_n-1$. \\mot{montrer}{Montrer que} $(b_n)$ est géométrique. Que compte $b_n$ ?"
-     ],
-     "indice": "Remplacer $f_{n+1}$ par $3f_n-2$ dans $b_{n+1}$.",
-     "etapes": [
+      },
       {
-       "titre": "Changer de suite",
+       "q": 2,
+       "titre": "Plier en deux",
+       "body": [
+        "On empile deux fois $f$ feuilles, et deux feuilles fusionnent : $2f-1$. On en gagne $\\blank[a2]{f-1}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Compter les fusions",
+       "body": [
+        "$p$ plaques empilées se touchent $p-1$ fois : $f_1=2p-(p-1)=\\blank[a3]{p+1}$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "f_2",
+           "=",
+           "p(p+1)-(p-1)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a4]{p^2+1}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Généraliser",
+       "body": [
+        "On empile $p$ plaques de $f_n$ feuilles, et $p-1$ feuilles disparaissent : $f_{n+1}=pf_n-(p-1)$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Interpréter",
+       "body": [
+        "Entre deux feuilles de pâte, il y a une couche de \\blank[a5]{beurre}. $b_n$ est le nombre de couches de beurre."
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Reconnaître la suite",
        "body": [
         {
          "t": "calc",
@@ -88,33 +139,27 @@
            "",
            "",
            "=",
-           "3f_n-3"
+           "pf_n-p"
           ],
           [
            "",
            "",
            "=",
-           "3b_n"
+           "p\\,b_n"
           ]
          ]
         },
-        "La suite est géométrique, de raison $\\blank[a4]{3}$, avec $b_0=1$. Elle compte les couches de \\blank[a5]{beurre}."
+        "$(b_n)$ est géométrique, de raison $\\blank[a6]{p}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire $f_n$ en fonction de $n$."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Conclure",
+       "q": 7,
+       "titre": "Exprimer",
        "body": [
+        "$b_0=1$, donc $b_n=p^n$.",
         {
          "t": "eq",
-         "text": "$f_n=3^n+1$",
+         "text": "$f_n=p^n+1$",
          "encadre": true
         }
        ]
@@ -125,80 +170,175 @@
   },
   {
    "id": "b",
-   "court": "Mille feuilles",
-   "title": "Combien de tours ?",
-   "titleAr": "كم طية للوصول إلى الألف؟",
+   "court": "Calculer",
+   "title": "Atteint-on mille ?",
+   "titleAr": "هل نصل إلى الألف؟",
    "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "Le pâtissier fait $6$ tours. Un mille-feuille contient $3$ plaques de pâte. Combien de feuilles en tout ?"
-     ],
-     "indice": "Calculer $f_6$, puis multiplier.",
-     "etapes": [
-      {
-       "titre": "Compter le gâteau",
-       "body": [
-        "$f_6=3^6+1=\\blank[a6]{730}$. Avec trois plaques : $3\\times730=\\blank[a7]{2190}$ feuilles. La promesse est tenue."
-       ]
-      }
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le gâteau contient trois plaques : il a $3f_n$ feuilles. En général, on fait $6$ tours."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Combien de tours faut-il pour qu’une seule plaque dépasse $1000$ feuilles ?"
+      {
+       "t": "ol",
+       "items": [
+        "Calculer le nombre de feuilles du gâteau après $6$ tours, pour chacun des trois tourages.",
+        {
+         "text": "Combien de tours faut-il, pour chaque tourage, pour avoir au moins $1000$ feuilles ?",
+         "indice": "Chercher la première puissance de $p$ assez grande."
+        },
+        {
+         "text": "Quel tourage donne $1000$ feuilles en seulement $4$ tours ?",
+         "indice": "Résoudre $3(p^4+1)\\ge1000$."
+        }
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Encadrer",
+       "q": 1,
+       "titre": "Remplacer",
        "body": [
-        "$3^6=729$ et $3^7=2187$ : il faut \\blank[a8]{7} tours."
+        {
+         "t": "table",
+         "head": [
+          "Tourage",
+          "Une plaque : $p^6+1$",
+          "Le gâteau"
+         ],
+         "rows": [
+          [
+           "Simple, $p=2$",
+           "$65$",
+           "$\\blank[a7]{195}$"
+          ],
+          [
+           "Traditionnel, $p=3$",
+           "$730$",
+           "$\\blank[a8]{2190}$"
+          ],
+          [
+           "Double, $p=4$",
+           "$4097$",
+           "$\\blank[a9]{12\\,291}$"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Chercher la puissance",
+       "body": [
+        "$3(p^n+1)\\ge1000$ donne $p^n\\ge332{,}3$.",
+        {
+         "t": "ul",
+         "items": [
+          "$p=2$ : $2^8=256$ et $2^9=512$, donc $\\blank[a10]{9}$ tours.",
+          "$p=3$ : $3^5=243$ et $3^6=729$, donc $\\blank[a11]{6}$ tours.",
+          "$p=4$ : $4^4=256$ et $4^5=1024$, donc $\\blank[a12]{5}$ tours."
+         ]
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Changer de tourage",
+       "body": [
+        "On veut $p^4\\ge332{,}3$. Or $4^4=256$ et $5^4=625$ : il faut plier en $\\blank[a13]{5}$ parties. Le gâteau a alors $3\\times626=1878$ feuilles."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Alterner",
+   "title": "Et si l’on alterne ?",
+   "titleAr": "التناوب بين طريقتين",
+   "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "On plie maintenant en $p$ à chaque tour. \\mot{montrer}{Montrer que} $f_n=p^n+1$."
-     ],
-     "indice": "Les $p$ paquets se touchent à $p-1$ endroits.",
-     "etapes": [
-      {
-       "titre": "Généraliser",
-       "body": [
-        "$f_{n+1}=pf_n-(p-1)$. Donc $f_{n+1}-1=p(f_n-1)$ : la suite $(f_n-1)$ est géométrique de raison $p$ et de premier terme $1$."
-       ]
-      }
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Certains pâtissiers alternent : un tour en $3$, puis un tour en $4$, et ainsi de suite. On note $u_n$ le nombre de feuilles d’une plaque après $n$ tours, avec $u_0=2$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Avec un pliage en quatre, combien de tours pour dépasser $1000$ feuilles dans une plaque ?"
-     ],
-     "indice": "$4^5=1024$.",
-     "etapes": [
       {
-       "titre": "Plier en quatre",
-       "body": [
-        "$4^5+1=1025$ : \\blank[a9]{5} tours suffisent."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Exprimer $u_{n+2}$ en fonction de $u_n$, pour $n$ pair.",
+         "indice": "Faire un tour avec $p=3$, puis un tour avec $p=4$."
+        },
+        {
+         "text": "On pose $g_n=u_{2n}-1$. Quelle est la nature de $(g_n)$ ?",
+         "indice": "Écrire $g_{n+1}$ avec $u_{2n+2}$."
+        },
+        "En déduire $g_n$, puis $u_{2n}$, en fonction de $n$.",
+        "Calculer le nombre de feuilles d’une plaque à chaque tour, jusqu’au sixième."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "La plaque de départ fait $9$ mm d’épaisseur. On l’étale toujours à $9$ mm avant de plier en trois. Quelle est l’épaisseur moyenne d’une couche après $6$ tours ?"
      ],
-     "indice": "Compter toutes les couches, pâte et beurre.",
      "etapes": [
       {
-       "titre": "Partager l’épaisseur",
+       "q": 1,
+       "titre": "Enchaîner deux tours",
        "body": [
-        "Il y a $730+729=1459$ couches : $9\\div1459\\approx0{,}006$ mm. Dix fois plus fin qu’un cheveu."
+        "$u_{n+1}=3u_n-2$, puis $u_{n+2}=4u_{n+1}-3$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "u_{n+2}",
+           "=",
+           "4(3u_n-2)-3"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a14]{12u_n-11}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Reconnaître la suite",
+       "body": [
+        "$g_{n+1}=u_{2n+2}-1=12u_{2n}-12=12g_n$ : suite géométrique de raison $\\blank[a15]{12}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Exprimer",
+       "body": [
+        "$g_0=1$, donc $g_n=12^n$.",
+        {
+         "t": "eq",
+         "text": "$u_{2n}=12^n+1$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Calculer tour par tour",
+       "body": [
+        "$2$ ; $4$ ; $13$ ; $37$ ; $145$ ; $433$ ; $\\blank[a16]{1729}$.",
+        "Après $6$ tours, le gâteau a $3\\times1729=5187$ feuilles : entre le traditionnel et le double."
        ]
       }
      ]
@@ -210,7 +350,8 @@
       {
        "t": "ul",
        "items": [
-        "Une relation $u_{n+1}=au_n+b$ se ramène à une suite géométrique en retirant le bon nombre."
+        "Une suite $u_{n+1}=pu_n-p+1$ devient géométrique quand on lui retire $1$.",
+        "Le mille-feuille dépasse mille feuilles avec le tourage traditionnel à six tours."
        ]
       }
      ]

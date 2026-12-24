@@ -440,14 +440,14 @@ pub(super) fn figure_card(ptr: &str, p: &Place) -> String {
     out
 }
 
-/// Rang d'une question dans la fiche : le numéro que lit l'élève.
-fn numero_de_question(doc: &Value, si: usize, bi: usize) -> usize {
+/// Rang d'un bloc de questions dans la fiche : le numéro que lit l'élève.
+fn numero_des_questions(doc: &Value, si: usize, bi: usize) -> usize {
     let secs = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
     secs.iter()
         .take(si + 1)
         .enumerate()
         .flat_map(|(i, s)| s["blocks"].as_array().into_iter().flatten().take(if i == si { bi + 1 } else { usize::MAX }))
-        .filter(|b| b["type"] == "question")
+        .filter(|b| b["type"] == "questions")
         .count()
 }
 
@@ -499,10 +499,10 @@ fn block_card(named: &Value, si: usize, bi: usize, n: usize, p: &Place) -> Strin
             .iter()
             .map(|s| format!(r#"<option value="{}"{}>{}</option>"#, s.id, if s.id == ty { " selected" } else { "" }, s.nom))
             .collect::<String>(),
-        num = if ty == "question" { format!("Question {}", numero_de_question(p.doc, si, bi)) } else { format!("#{}", bi + 1) },
+        num = if ty == "questions" { format!("Questions {}", numero_des_questions(p.doc, si, bi)) } else { format!("#{}", bi + 1) },
         title_attrs = set_attrs(&format!("{ptr}/title"), "opt"),
         title = esc_attr(txt(blk, "title")),
-        ph = if ty == "question" { "Titre à la place de « Question n »…" } else if ty == "application" { "Titre du bloc (facultatif)…" } else { "Titre du bloc…" },
+        ph = if ty == "questions" { "Titre à la place de « Questions n »…" } else if ty == "application" { "Titre du bloc (facultatif)…" } else { "Titre du bloc…" },
         acts = list_acts(&list, bi, n, "le bloc", true),
         ins = ib(&arr_attrs(&list, "ins", bi, tpl), "plus", "Insérer un bloc du même type juste après", false, false),
         champs = express_types::bloc(ty).map(|s| champs(s, blk, &ptr, p)).unwrap_or_default(),
@@ -760,20 +760,20 @@ mod tests {
         assert!(html.contains("&#10;\\draw (0,0);"), "les retours à la ligne du code restent dans l'attribut");
     }
 
-    /// Une question se remplit champ par champ : énoncé, indice, étapes ; son numéro se calcule.
+    /// Une suite de questions se remplit ligne par ligne : question, indice, étapes ; son numéro se calcule.
     #[test]
-    fn une_question_a_ses_champs_et_son_numero() {
+    fn une_suite_de_questions_a_ses_champs_et_son_numero() {
         let mut d = doc();
         d["sections"][0]["blocks"] = json!([
-            { "type": "question", "enonce": ["Calculer $f_1$."], "indice": "Remplacer $n$.", "etapes": [{ "titre": "Remplacer", "body": ["$f_1=4$"] }] },
-            { "type": "question", "enonce": ["Conclure."], "etapes": [] }
+            { "type": "questions", "enonce": [{ "t": "ol", "items": [{ "text": "Calculer $f_1$.", "indice": "Remplacer $n$." }, "Et $f_2$ ?"] }], "etapes": [{ "q": 1, "titre": "Remplacer", "body": ["$f_1=4$"] }] },
+            { "type": "questions", "enonce": ["Conclure."], "etapes": [] }
         ]);
         let html = render_express_fields(&d, &StudioState::default(), &ctx(), "");
-        for ptr in ["enonce/0", "indice", "etapes/0/titre", "etapes/0/body/0"] {
+        for ptr in ["enonce/0/items/0/text", "enonce/0/items/0", "enonce/0/items/1", "etapes/0/q", "etapes/0/titre", "etapes/0/body/0"] {
             assert!(html.contains(&format!(r#"data-ptr="/sections/0/blocks/0/{ptr}""#)), "absent : {ptr}");
         }
-        assert!(html.contains("Question 1") && html.contains("Question 2"));
-        assert!(html.contains(r#"data-tpl="etape-question""#) && html.contains(r#"data-tpl="question""#));
+        assert!(html.contains("Questions 1") && html.contains("Questions 2"));
+        assert!(html.contains(r#"data-tpl="etape""#) && html.contains(r#"data-tpl="questions""#));
     }
 
     #[test]

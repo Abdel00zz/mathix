@@ -5,8 +5,10 @@
 //! - [`helpers`]     : validation de champs, comptage math, normalisation et `excerpt` UTF-8 sûr.
 //! - [`schemas`]     : validation des 5 schémas (`manifest`, `class`, `exercise`, `quiz`, `revision`).
 //! - [`index_stats`] : indexation structurelle et agrégation statistique.
+//! - [`catalogue`]   : listes d'une classe (manifestes, problèmes) reprises de ses fichiers.
 //! - [`studio`]      : détection de type, audit qualité, diff structuré et formatage Studio Admin.
 
+pub mod catalogue;
 pub mod domain;
 pub mod exercise;
 pub mod express;
@@ -81,6 +83,7 @@ pub fn dispatch(input: &str) -> String {
         "problem-strip-prefix" => return domain::op_problem_strip_prefix(&parsed).to_string(),
         "problem-meta" => return domain::op_problem_meta(&parsed).to_string(),
         "problem-themes" => return domain::op_problem_themes(&parsed).to_string(),
+        "catalogue" => return catalogue::op_catalogue(&parsed).to_string(),
         "chapter-pct" => return domain::op_chapter_pct(&parsed).to_string(),
         "revision-brain" => return pedagogy::op_revision_brain(&parsed).to_string(),
         "inspect-image" => return domain::op_inspect_image(&parsed).to_string(),

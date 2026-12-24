@@ -15,8 +15,10 @@ pub enum Saisie {
     Contenu,
     /// Les étapes d'une correction.
     Etapes,
-    /// Une liste de textes, avec un indice facultatif pour chacun.
+    /// Une liste de textes.
     Liste,
+    /// Une liste numérotée : chaque ligne peut avoir son indice.
+    Numeros,
     /// Une liste de formules nommées, à encadrer ou non.
     Formules,
     /// Oui ou non ; absent = non.
@@ -51,11 +53,10 @@ pub const BLOCS: &[Sorte] = &[
     Sorte { id: "idee", nom: "Idée (cours, données)", champs: &[champ("body", "Contenu", Saisie::Contenu, "")] },
     Sorte { id: "cadre", nom: "Cadre (méthode, à retenir)", champs: &[champ("body", "Contenu", Saisie::Contenu, "")] },
     Sorte {
-        id: "question",
-        nom: "Question",
+        id: "questions",
+        nom: "Questions",
         champs: &[
-            champ("enonce", "Énoncé", Saisie::Contenu, ""),
-            champ("indice", "Indice", Saisie::Texte, "Une piste, jamais la réponse"),
+            champ("enonce", "Questions", Saisie::Contenu, ""),
             champ("etapes", "Solution", Saisie::Etapes, ""),
         ],
     },
@@ -74,7 +75,7 @@ pub const BLOCS: &[Sorte] = &[
 pub const ELEMENTS: &[Sorte] = &[
     Sorte { id: "p", nom: "Paragraphe", champs: &[champ("text", "Texte", Saisie::Texte, "")] },
     Sorte { id: "ul", nom: "Liste à puces", champs: &[champ("items", "Lignes", Saisie::Liste, "")] },
-    Sorte { id: "ol", nom: "Liste numérotée", champs: &[champ("items", "Lignes", Saisie::Liste, "")] },
+    Sorte { id: "ol", nom: "Liste numérotée", champs: &[champ("items", "Lignes", Saisie::Numeros, "")] },
     Sorte {
         id: "eq",
         nom: "Formule",
@@ -114,7 +115,7 @@ pub fn element(id: &str) -> Option<&'static Sorte> {
 
 /// Un bloc qui se travaille : un énoncé, puis une solution à ouvrir.
 pub fn a_solution(id: &str) -> bool {
-    matches!(id, "application" | "question")
+    matches!(id, "application" | "questions")
 }
 
 #[cfg(test)]

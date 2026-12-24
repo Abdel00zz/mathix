@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Peut-on trouver $\\pi$ en jetant des aiguilles ?",
-  "titleAr": "هل نجد $\\pi$ برمي الإبر؟",
+  "title": "L’aiguille de Buffon",
+  "titleAr": "إبرة بوفون",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Une aiguille tombe sur un parquet. Parfois elle touche une ligne entre deux planches, parfois non. Il n’y a aucun cercle dans cette histoire. Pourtant, le nombre $\\pi$ s’y cache.",
-   "En 1777, le comte de Buffon calcule la chance de toucher une ligne. Il faut une aire, donc une intégrale. Et en jetant beaucoup d’aiguilles, on mesure $\\pi$."
+   "On jette une aiguille sur un parquet, encore et encore. On compte combien de fois elle tombe à cheval sur deux lames.",
+   "Il n’y a aucun cercle dans cette histoire. Et pourtant, le nombre $\\pi$ apparaît. Buffon l’a découvert au dix-huitième siècle."
   ],
   "portrait": {
    "name": "Comte de Buffon",
@@ -22,51 +22,71 @@
  "sections": [
   {
    "id": "a",
-   "court": "Le jeu",
-   "title": "Où tombe l’aiguille ?",
-   "titleAr": "سقوط الإبرة",
+   "court": "L’aiguille",
+   "title": "Quand touche-t-elle ?",
+   "titleAr": "متى تقطع الإبرة الخط؟",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Les lignes sont espacées de $\\ell=5$ cm. L’aiguille mesure $a=4$ cm. On note $x$ la distance entre son milieu et la ligne la plus proche, et $\\theta$ l’angle qu’elle fait avec les lignes.",
+      "Les lames ont une largeur $\\ell$. L’aiguille a une longueur $a$, avec $a<\\ell$. On note :",
+      {
+       "t": "ul",
+       "items": [
+        "$d$ la distance entre le milieu $I$ de l’aiguille et la rainure la plus proche ;",
+        "$\\theta$ l’angle entre l’aiguille et les rainures."
+       ]
+      },
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "buffon",
        "recit": true,
-       "aspect": 1.3521,
-       "alt": "Un parquet à cinq lignes, des aiguilles bleues et des aiguilles orange qui touchent une ligne",
-       "legend": "Soixante aiguilles sur un parquet"
+       "aspect": 1.4643,
+       "alt": "Une aiguille tourne près d’une rainure ; elle la touche quand la distance d devient assez petite",
+       "legend": "À quel moment touche-t-elle la rainure ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Entre quelles valeurs varient $x$ et $\\theta$ ?"
-     ],
-     "etapes": [
       {
-       "titre": "Donner les intervalles",
-       "body": [
-        "$0\\le x\\le\\dfrac\\ell2=\\blank[a1]{2{,}5}$ et $0\\le\\theta\\le\\blank[a2]{\\pi}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Entre quelles valeurs $d$ et $\\theta$ varient-ils ?",
+         "indice": "L’aiguille n’a pas de sens : un demi-tour la remet en place."
+        },
+        {
+         "text": "Quand un bout de l’aiguille est juste sur la rainure, quelle égalité lie $d$ et $\\theta$ ?",
+         "indice": "Chercher un triangle rectangle d’hypoténuse $\\dfrac a2$."
+        },
+        "\\mot{deduire}{En déduire} la condition pour que l’aiguille coupe la rainure."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} l’aiguille touche une ligne quand $x\\le\\dfrac a2\\sin\\theta$."
      ],
-     "indice": "Projeter une demi-aiguille sur la direction perpendiculaire aux lignes.",
      "etapes": [
       {
-       "titre": "Projeter",
+       "q": 1,
+       "titre": "Utiliser les symétries",
        "body": [
-        "Une demi-aiguille monte de $\\dfrac a2\\blank[a3]{\\sin\\theta}$. Elle atteint la ligne si cette hauteur est au moins égale à $x$."
+        "$0\\le d\\le\\blank[a1]{\\dfrac\\ell2}$ et $0\\le\\theta\\le\\pi$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Écrire un sinus",
+       "body": [
+        "$\\sin\\theta=\\dfrac d{a/2}$, donc $d=\\blank[a2]{\\dfrac a2\\sin\\theta}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Rapprocher l’aiguille",
+       "body": [
+        "Elle coupe la rainure quand elle est plus près : $d\\le\\dfrac a2\\sin\\theta$."
        ]
       }
      ]
@@ -75,48 +95,74 @@
   },
   {
    "id": "b",
-   "court": "Le calcul",
-   "title": "Quelle est la probabilité ?",
-   "titleAr": "حساب الاحتمال",
+   "court": "Une aire",
+   "title": "Quelle probabilité ?",
+   "titleAr": "احتمال بالمساحات",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un lancer, c’est un point $(\\theta\\,;x)$ pris au hasard dans un rectangle. La probabilité de toucher est l’aire de la région « favorable » divisée par l’aire du rectangle.",
+      "Chaque lancer donne un point $(\\theta\\,;d)$ dans un rectangle. Tous les points ont la même chance. La probabilité est alors un rapport d’aires.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "buffon2",
        "recit": true,
-       "aspect": 1.6,
-       "alt": "Dans un rectangle, la région sous la courbe du sinus représente les aiguilles qui touchent",
-       "legend": "Un lancer, un point",
-       "width": "480px"
+       "aspect": 1.72,
+       "alt": "Des points tombent au hasard dans un rectangle ; ceux qui sont sous la courbe du sinus correspondent aux aiguilles qui touchent",
+       "legend": "Sous la courbe, l’aiguille touche"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} l’aire du rectangle, puis celle de la région sous la courbe."
-     ],
-     "etapes": [
       {
-       "titre": "Intégrer le sinus",
-       "body": [
-        "Rectangle : $\\dfrac{\\pi\\ell}2$. Région : $\\displaystyle\\int_0^\\pi\\dfrac a2\\sin\\theta\\,\\mathrm d\\theta=\\dfrac a2\\big[-\\cos\\theta\\big]_0^\\pi=\\blank[a4]{a}$."
+       "t": "ol",
+       "items": [
+        "Quelle est l’aire du rectangle ?",
+        {
+         "text": "\\mot{calculer}{Calculer} l’aire de la partie où l’aiguille coupe une rainure.",
+         "indice": "C’est l’aire sous une courbe."
+        },
+        "En déduire la probabilité $p$ que l’aiguille coupe une rainure."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire $p$ en fonction de $a$ et $\\ell$, puis sa valeur ici."
      ],
      "etapes": [
       {
+       "q": 1,
+       "titre": "Multiplier",
+       "body": [
+        "$\\pi\\times\\dfrac\\ell2=\\dfrac{\\pi\\ell}2$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Intégrer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\int_0^\\pi\\dfrac a2\\sin\\theta\\,d\\theta",
+           "=",
+           "\\dfrac a2\\big[-\\cos\\theta\\big]_0^\\pi"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a3]{a}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 3,
        "titre": "Diviser",
        "body": [
         {
@@ -124,36 +170,78 @@
          "text": "$p=\\frac{2a}{\\pi\\ell}$",
          "encadre": true
         },
-        "Ici, $p=\\dfrac8{5\\pi}\\approx\\blank[a5]{0{,}509}$."
+        "Voilà $\\pi$, sans aucun cercle."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Estimer π",
+   "title": "Combien de lancers ?",
+   "titleAr": "تقدير العدد π",
+   "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "Sur $1000$ lancers, $512$ aiguilles touchent. Quelle valeur de $\\pi$ obtient-on ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Retourner la formule",
-       "body": [
-        "$\\pi\\approx\\dfrac{2a}{p\\,\\ell}=\\dfrac8{5\\times0{,}512}=\\blank[a6]{3{,}125}$."
-       ]
-      }
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On pose $X=1$ si l’aiguille coupe une rainure, $X=0$ sinon. $Y$ est le nombre de coupures en $n$ lancers indépendants."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Quelle est la précision de cette méthode ? Pour $n$ lancers, on admet que l’erreur sur $p$ est de l’ordre de $\\dfrac1{2\\sqrt n}$."
+      {
+       "t": "ol",
+       "items": [
+        "Quelle est la loi de $X$ ? Calculer $E(X)$, $E(X^2)$ et $V(X)$.",
+        "Quelle est la loi de $Y$ ? De quelle valeur s’approche $\\dfrac Yn$ quand $n$ est grand ?",
+        {
+         "text": "\\mot{montrer}{Montrer que} $p(1-p)\\le\\dfrac14$.",
+         "indice": "Étudier $x\\mapsto x(1-x)$ sur $[0\\,;1]$."
+        },
+        "On admet que, dans $95 \\%$ des cas, l’écart entre $\\dfrac Yn$ et $p$ ne dépasse pas $1{,}96\\sqrt{\\dfrac{p(1-p)}n}$. Majorer cet écart en fonction de $n$ seulement.",
+        "Avec $a=5$ et $\\ell=10$, on a lancé $50$ aiguilles : $15$ ont coupé une rainure. Estimer $\\pi$, puis donner un encadrement."
+       ]
+      }
      ],
-     "indice": "Combien de lancers pour une erreur de $0{,}001$ ?",
      "etapes": [
       {
-       "titre": "Mesurer la lenteur",
+       "q": 1,
+       "titre": "Reconnaître la loi",
        "body": [
-        "$\\dfrac1{2\\sqrt n}=0{,}001$ donne $\\sqrt n=500$, donc $n=\\blank[a7]{250\\,000}$ lancers, pour deux ou trois chiffres justes. C’est très lent. Mais la même idée, faite par un ordinateur, calcule des aires impossibles à trouver autrement."
+        "Loi de \\blank[a4]{Bernoulli} de paramètre $p$. $E(X)=E(X^2)=p$ et $V(X)=p-p^2=p(1-p)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Répéter",
+       "body": [
+        "$Y$ suit la loi binomiale de paramètres $n$ et $p$. La fréquence $\\dfrac Yn$ s’approche de $\\blank[a5]{p}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Étudier le produit",
+       "body": [
+        "$\\dfrac14-p(1-p)=\\left(p-\\dfrac12\\right)^2\\ge0$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Majorer",
+       "body": [
+        "$\\sqrt{p(1-p)}\\le\\dfrac12$, donc l’écart est au plus $\\blank[a6]{\\dfrac{0{,}98}{\\sqrt n}}$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Estimer",
+       "body": [
+        "Ici $p=\\dfrac1\\pi$, et la fréquence vaut $0{,}3$ : $\\pi\\approx\\dfrac1{0{,}3}\\approx\\blank[a7]{3{,}33}$.",
+        "L’écart est au plus $0{,}139$ : $0{,}161\\le\\dfrac1\\pi\\le0{,}439$, donc $2{,}2\\le\\pi\\le6{,}3$. C’est très large : $50$ lancers ne suffisent pas."
        ]
       }
      ]
@@ -165,8 +253,8 @@
       {
        "t": "ul",
        "items": [
-        "Quand tous les points ont la même chance : $P=\\dfrac{\\text{aire favorable}}{\\text{aire totale}}$.",
-        "$\\displaystyle\\int_0^\\pi\\sin\\theta\\,\\mathrm d\\theta=2$."
+        "Quand il y a une infinité de cas, la probabilité devient un rapport d’aires.",
+        "Pour diviser l’erreur par $10$, il faut $100$ fois plus de lancers."
        ]
       }
      ]

@@ -2,110 +2,75 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Quelle boîte contient le plus ?",
-  "titleAr": "أيّ علبة تتّسع أكثر؟",
+  "title": "Optimiser la taille d’une boîte",
+  "titleAr": "تحسين حجم علبة",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Prends une feuille de carton. Coupe un carré dans chaque coin, plie les bords : tu as une boîte. Petits carrés, boîte plate. Grands carrés, boîte étroite.",
-   "Quelque part entre les deux se trouve la meilleure. Les fabricants d’emballages font ce calcul tous les jours : un millimètre de trop, répété un million de fois, coûte cher."
+   "On plie une feuille de carton pour faire une boîte sans couvercle. Où faut-il plier pour qu’elle contienne le plus possible ?",
+   "Et si l’on connaît déjà le volume, quelle est la plus petite feuille qui suffit ?"
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "La découpe",
-   "title": "Quel carré couper ?",
-   "titleAr": "قصّ الورقة",
+   "court": "Le patron",
+   "title": "Que perd-on ?",
+   "titleAr": "نشر العلبة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "La feuille mesure $24$ cm sur $15$ cm. On coupe dans chaque coin un carré de côté $x$, puis on plie. La boîte n’a pas de couvercle.",
+      "On note $L$, $\\ell$ et $h$ les trois dimensions de la boîte. On enlève un carré à chaque coin de la feuille, puis on relève les bords.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "boite",
        "recit": true,
-       "aspect": 1.9649,
-       "alt": "Patron 24 sur 15 à coins coupés et courbe du volume, maximale pour x=3",
-       "legend": "Le volume selon la découpe"
+       "aspect": 2.0238,
+       "alt": "Une feuille perd ses quatre coins carrés, puis ses bords se relèvent",
+       "legend": "On coupe, puis on plie"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Quelles sont les valeurs possibles de $x$ ?"
-     ],
-     "etapes": [
       {
-       "titre": "Garder un fond",
-       "body": [
-        "Il faut $x>0$ et $15-2x>0$ : $x\\in\\left]0\\,;\\blank[a1]{7{,}5}\\right[$."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{exprimer}{Exprimer} le volume $V(x)$, puis le développer."
-     ],
-     "etapes": [
-      {
-       "titre": "Multiplier les trois dimensions",
-       "body": [
-        "$V(x)=x(24-2x)(15-2x)=4x^3-78x^2+\\blank[a2]{360x}$."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Étudier les variations de $V$ et trouver le volume maximal."
-     ],
-     "indice": "$V'(x)$ se factorise par $12$.",
-     "etapes": [
-      {
-       "titre": "Dériver",
-       "body": [
+       "t": "ol",
+       "items": [
+        "Quelle face manque ?",
+        "\\mot{exprimer}{Exprimer} le volume $V$ de la boîte.",
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "V’(x)",
-           "=",
-           "12x^2-156x+360"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "12(x-3)(x-10)"
-          ]
-         ]
-        },
-        "Sur $]0\\,;7{,}5[$, la dérivée s’annule seulement en $x=\\blank[a3]{3}$. Elle est positive avant, négative après. Le maximum vaut $V(3)=3\\times18\\times9=\\blank[a4]{486}$ cm³."
+         "text": "Exprimer l’aire $S$ de la feuille, avec les coins.",
+         "indice": "La feuille mesure $L+2h$ sur $\\ell+2h$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quelle fraction de la feuille est perdue ?"
      ],
      "etapes": [
       {
-       "titre": "Comparer les aires",
+       "q": 1,
+       "titre": "Compter les faces",
        "body": [
-        "Quatre carrés de $9$ cm² : $\\dfrac{36}{360}=\\blank[a5]{10\\,\\%}$ de la feuille."
+        "Il y a un fond et quatre côtés : il manque le \\blank[a1]{couvercle}."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Multiplier",
+       "body": [
+        "$V=L\\,\\ell\\,h$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Lire le patron",
+       "body": [
+        "$S=(L+2h)(\\ell+2h)$."
        ]
       }
      ]
@@ -114,72 +79,219 @@
   },
   {
    "id": "b",
-   "court": "Le carton",
-   "title": "Et si le volume est imposé ?",
-   "titleAr": "أقلّ كمية من الورق",
+   "court": "Une feuille A4",
+   "title": "Où faut-il plier ?",
+   "titleAr": "ورقة قياس 21 على 29,7",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Une usine veut une boîte sans couvercle, à \\textbf{fond carré} de côté $c$, qui contient $500$ cm³. Elle veut le moins de carton possible."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{exprimer}{Exprimer} la hauteur $h$ en fonction de $c$, puis montrer que l’aire de carton est $S(c)=c^2+\\dfrac{2000}c$."
-     ],
-     "indice": "Un fond et quatre côtés.",
-     "etapes": [
+      "La feuille mesure $21$ cm sur $29{,}7$ cm.",
       {
-       "titre": "Écrire la contrainte",
-       "body": [
-        "$c^2h=500$, donc $h=\\dfrac{500}{c^2}$ et $S=c^2+4ch=c^2+\\dfrac{2000}c$."
-       ]
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "boite2",
+       "recit": true,
+       "aspect": 2.3542,
+       "alt": "La boîte change de hauteur pendant qu’un point monte puis descend sur la courbe du volume",
+       "legend": "Pour quelle hauteur est-ce le plus grand ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Trouver la valeur de $c$ qui donne la plus petite aire."
+      {
+       "t": "ol",
+       "items": [
+        "Exprimer $L$ et $\\ell$ en fonction de $h$. Entre quelles valeurs $h$ peut-il varier ?",
+        "\\mot{montrer}{Montrer que} $V(h)=4h^3-101{,}4h^2+623{,}7h$.",
+        {
+         "text": "\\mot{etudier}{Étudier} les variations de $V$.",
+         "indice": "Chercher les racines de $V'(h)$."
+        },
+        "\\mot{deduire}{En déduire} les dimensions de la boîte la plus grande, et l’aire perdue."
+       ]
+      }
      ],
-     "indice": "$S'(c)=\\dfrac{2(c^3-1000)}{c^2}$.",
      "etapes": [
       {
+       "q": 1,
+       "titre": "Lire la feuille",
+       "body": [
+        "$L=29{,}7-2h$ et $\\ell=21-2h$. Les longueurs sont positives : $0<h<\\blank[a2]{10{,}5}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Développer",
+       "body": [
+        "$V(h)=h(29{,}7-2h)(21-2h)=h(623{,}7-101{,}4h+4h^2)$."
+       ]
+      },
+      {
+       "q": 3,
        "titre": "Dériver",
        "body": [
-        "$S'(c)=2c-\\dfrac{2000}{c^2}$ s’annule quand $c^3=\\blank[a6]{1000}$, donc $c=\\blank[a7]{10}$. La dérivée est négative avant, positive après : c’est un minimum."
+        "$V'(h)=12h^2-202{,}8h+623{,}7$ et $\\Delta=11\\,190{,}24$. Les racines sont environ $\\blank[a3]{4{,}04}$ et $12{,}86$. La seconde est trop grande.",
+        "$V$ augmente jusqu’à $h\\approx4{,}04$, puis diminue."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Conclure",
+       "body": [
+        "$h\\approx4{,}04$ cm, $L\\approx21{,}62$ cm et $\\ell\\approx12{,}92$ cm. Le volume est $V\\approx\\blank[a4]{1128{,}5}$ cm³.",
+        "On perd quatre carrés : $4h^2\\approx65{,}4$ cm²."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Le volume est fixé",
+   "title": "Quelle feuille suffit ?",
+   "titleAr": "أصغر ورقة ممكنة",
+   "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "Quelle est la forme de cette boîte ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Lire la forme",
-       "body": [
-        "$h=\\dfrac{500}{100}=\\blank[a8]{5}$ cm, la moitié du côté. Aire : $S(10)=300$ cm²."
-       ]
-      }
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Maintenant, $V$ est donné, et on cherche la feuille la plus petite."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{montrer}{Montrer que}, pour tout volume $V$, la meilleure boîte à fond carré vérifie $h=\\dfrac c2$."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Montrer que $S=L\\ell+\\dfrac{2V}L+\\dfrac{2V}\\ell+\\dfrac{4V^2}{L^2\\ell^2}$.",
+         "indice": "$h=\\dfrac V{L\\ell}$."
+        },
+        "On fixe $\\ell$. Dériver $S$ par rapport à $L$. Quelle égalité obtient-on quand cette dérivée est nulle ?",
+        {
+         "text": "On fixe $L$ et on dérive par rapport à $\\ell$. Montrer que, si les deux dérivées sont nulles, alors $L=\\ell$.",
+         "indice": "Multiplier la première égalité par $L$, la seconde par $\\ell$."
+        },
+        "On pose $u=\\ell^3$. Montrer que $u^2-2Vu-8V^2=0$, puis trouver $\\ell$ et $h$.",
+        "L’appliquer à $V=1128{,}5$ cm³ et comparer avec la feuille A4."
+       ]
+      }
      ],
-     "indice": "Refaire le calcul avec $S(c)=c^2+\\dfrac{4V}c$.",
      "etapes": [
       {
-       "titre": "Généraliser",
+       "q": 1,
+       "titre": "Remplacer h",
        "body": [
-        "$S'(c)=2c-\\dfrac{4V}{c^2}=0$ donne $c^3=2V$. Alors $h=\\dfrac V{c^2}=\\dfrac{c^3}{2c^2}=\\dfrac c2$. Le résultat ne dépend pas de la taille : c’est une \\blank[a9]{proportion}."
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "S",
+           "=",
+           "L\\ell+2h(L+\\ell)+4h^2"
+          ]
+         ]
+        },
+        "et $2h(L+\\ell)=\\dfrac{2V}\\ell+\\dfrac{2V}L$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Dériver",
+       "body": [
+        "$\\ell-\\dfrac{2V}{L^2}-\\dfrac{8V^2}{L^3\\ell^2}=0$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer",
+       "body": [
+        "Par symétrie : $L-\\dfrac{2V}{\\ell^2}-\\dfrac{8V^2}{L^2\\ell^3}=0$. On multiplie par $L$ et par $\\ell$ :",
+        {
+         "t": "eq",
+         "text": "$L\\ell-\\dfrac{8V^2}{L^2\\ell^2}=\\dfrac{2V}L=\\dfrac{2V}\\ell$"
+        },
+        "Donc $L=\\blank[a5]{\\ell}$ : le fond est un carré."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Résoudre",
+       "body": [
+        "$\\ell-\\dfrac{2V}{\\ell^2}-\\dfrac{8V^2}{\\ell^5}=0$. On multiplie par $\\ell^5$ : $u^2-2Vu-8V^2=0$, donc $(u-4V)(u+2V)=0$ et $u=\\blank[a6]{4V}$.",
+        {
+         "t": "eq",
+         "text": "$\\ell=L=\\sqrt[3]{4V}\\quad\\text{et}\\quad h=\\frac\\ell4$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Calculer",
+       "body": [
+        "$\\ell\\approx16{,}53$ cm et $h\\approx4{,}13$ cm. La feuille est un carré de côté $\\ell+2h\\approx\\blank[a7]{24{,}8}$ cm, d’aire $614{,}5$ cm². La feuille A4 fait $623{,}7$ cm² : un carré demande un peu moins de carton."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "Un autre patron",
+   "title": "Est-il meilleur ?",
+   "titleAr": "نشر آخر",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Cette fois, les quatre côtés se suivent en bande, et le fond est attaché à l’un d’eux. La feuille mesure $2h+2\\ell$ sur $h+L$."
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Avec une feuille A4, exprimer $\\ell$ et $L$, puis $V(h)$.",
+        {
+         "text": "Pour quelle valeur de $h$ le volume est-il le plus grand ? Quel est ce volume ?",
+         "indice": "$h$ doit rester plus petit que $14{,}85$."
+        },
+        "Quelle aire perd-on ? \\mot{comparer}{Comparer} les deux patrons."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Lire la feuille",
+       "body": [
+        "$\\ell=14{,}85-h$ et $L=21-h$ : $V(h)=h(14{,}85-h)(21-h)=h^3-35{,}85h^2+311{,}85h$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Dériver",
+       "body": [
+        "$V'(h)=3h^2-71{,}7h+311{,}85$ s’annule pour $h\\approx\\blank[a8]{5{,}72}$ et $h\\approx18{,}18$. Seule la première valeur convient : $V\\approx\\blank[a9]{798}$ cm³."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer",
+       "body": [
+        "On perd un rectangle de $2h+\\ell$ sur $h$ : $117{,}6$ cm². Le premier patron donne plus de volume et perd moins de carton."
        ]
       }
      ]
@@ -191,7 +303,8 @@
       {
        "t": "ul",
        "items": [
-        "Optimiser : choisir une variable, écrire la contrainte, exprimer la quantité, dériver, lire le signe."
+        "Pour un maximum : écrire la grandeur avec une seule variable, dériver, puis étudier le signe.",
+        "Vérifier que la valeur trouvée est possible dans la situation."
        ]
       }
      ]

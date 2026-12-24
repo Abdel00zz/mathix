@@ -106,7 +106,7 @@ pub static MACROS: &[(&str, &str)] = &[
     ("\\noeud", "\\htmlClass{tree-node}{#1}"),
     ("\\cosq", "\\cos^2\\!#1"), ("\\sinq", "\\sin^2\\!#1"), ("\\tanq", "\\tan^2\\!#1"),
     // Notations d'usage dans les cours LaTeX (esvect, physics, mathtools, amssymb, TeX d'origine).
-    ("\\vv", "\\overrightarrow{#1}"), ("\\wideparen", "\\overgroup{#1}"), ("\\overarc", "\\overgroup{#1}"), ("\\widearc", "\\overgroup{#1}"),
+    ("\\vv", "\\overrightarrow{#1}"), ("\\wideparen", "\\overgroup{#1}"), ("\\overarc", "\\overgroup{#1}"), ("\\widearc", "\\overgroup{#1}"), ("\\arc", "\\overgroup{#1}"),
     ("\\ensuremath", "#1"), ("\\mathlarger", "{\\large #1}"), ("\\mathsmaller", "{\\small #1}"),
     ("\\NN", "\\mathbb{N}"), ("\\RR", "\\mathbb{R}"), ("\\ZZ", "\\mathbb{Z}"), ("\\QQ", "\\mathbb{Q}"), ("\\CC", "\\mathbb{C}"), ("\\KK", "\\mathbb{K}"), ("\\E", "\\mathbb{E}"),
     ("\\grad", "\\overrightarrow{\\operatorname{grad}}"), ("\\curl", "\\overrightarrow{\\operatorname{rot}}"), ("\\laplacian", "\\Delta"),
@@ -117,7 +117,7 @@ pub static MACROS: &[(&str, &str)] = &[
     ("\\hdots", "\\ldots"), ("\\iddots", "\\mathinner{\\kern1mu\\raisebox{.08em}{.}\\kern2mu\\raisebox{.38em}{.}\\kern2mu\\raisebox{.68em}{.}\\kern1mu}"), ("\\adots", "\\iddots"),
     ("\\textsc", "\\text{#1}"), ("\\mbox", "\\text{#1}"), ("\\framebox", "\\fbox{#1}"), ("\\uuline", "\\underline{\\underline{#1}}"), ("\\dashuline", "\\underline{#1}"),
     ("\\reflectbox", "#1"), ("\\longdiv", "\\big)\\overline{\\,#1\\,}"),
-    ("\\nicefrac", "{}^{#1}\\!/_{#2}"), ("\\sfrac", "{}^{#1}\\!/_{#2}"), ("\\degres", "^\\circ"), ("\\textdegree", "^\\circ"),
+    ("\\nicefrac", "{}^{#1}\\!/_{#2}"), ("\\sfrac", "{}^{#1}\\!/_{#2}"), ("\\degres", "^\\circ"), ("\\degre", "^\\circ"), ("\\textdegree", "^\\circ"),
     ("\\euro", "\\text{€}"), ("\\EUR", "#1\\,\\text{€}"), ("\\permil", "\\text{‰}"), ("\\perthousand", "\\text{‰}"),
     ("\\xlongrightarrow", "\\xrightarrow{\\;\\;#1\\;\\;}"), ("\\mspace", "\\mskip{#1}"),
     ("\\indep", "\\mathrel{\\perp\\!\\!\\!\\perp}"), ("\\independent", "\\mathrel{\\perp\\!\\!\\!\\perp}"),

@@ -66,7 +66,7 @@ ses règles : un champ ajouté là devient modifiable partout.
 |---|---|---|
 | `idee` | `title`, `titleAr`, `niveau?` (3), `body[]`, `trous{}` | une idée = une question courte en titre, un énoncé, au plus une figure |
 | `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré (« Cela permet de », méthode…) |
-| `question` | `title?`, `enonce[]`, `indice?`, `etapes[]`, `trous{}` | une question d’un problème : « Question 1 », « Question 2 »… numérotées toutes seules d’une partie à l’autre (`title` remplace le numéro) ; « ? » ouvre l’indice, « ▸ Solution » la correction |
+| `questions` | `title?`, `enonce[]`, `etapes[]`, `trous{}` | les questions d’une partie d’un problème, dans une liste `ol` (`"texte"` ou `{ text, indice }`). Le bloc s’appelle « Questions 1 », « Questions 2 »… d’une partie à l’autre (`title` remplace ce nom) ; « ? » ouvre l’indice, « ▸ Solution » la correction, où `q` dit à quelle question répond chaque étape |
 | `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, puis « ▸ Solution » : la solution entière, ses trous à compléter |
 
 `rang` (nombre, facultatif) fixe le numéro du bloc dans les identifiants de progression. Pour
@@ -423,8 +423,12 @@ Un problème est une fiche `"format": "express"` rangée dans `public/data/<clas
 sont dans `problemes/figures/`. `problemes/index.json` donne l'ordre, le thème et la difficulté, et déclare
 les figures (`figures: [{id, path, title}]`), comme le manifeste d'un chapitre.
 
+**Listes.** Les titres des problèmes, les figures déclarées et les nombres de questions et d'exercices ne se recopient pas :
+`npm run build` les reprend des fichiers (`json_engine::catalogue`), et `npm run audit` signale une liste en retard,
+un fichier oublié ou une entrée sans fichier. Seul : `node scripts/manifests.mjs [--check]`.
+
 - **Introduction** (`intro`) : une situation concrète, puis la question ; le portrait à droite.
-- **Deux ou trois parties** : les données, une figure animée, puis un bloc `question` par question, avec sa solution à trous.
+- **Deux ou trois parties** : les données, une figure animée, puis un bloc `questions` : la liste des questions, et une solution à trous.
 - **Indice** : le champ `indice` d'une question (« Formule des probabilités totales. »). Le bouton « ? » l'ouvre, comme dans un exercice (`views/indice.rs`) ; il donne une piste, jamais la réponse.
 - **À retenir** : deux ou trois phrases.
 

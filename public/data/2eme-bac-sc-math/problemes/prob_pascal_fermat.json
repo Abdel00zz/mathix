@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment partager une partie interrompue ?",
-  "titleAr": "كيف نقتسم رهان لعبة لم تكتمل؟",
+  "title": "Le problème des partis de Pascal et Fermat",
+  "titleAr": "مسألة تقسيم الرهان",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Deux amis jouent à pile ou face. Le premier à cinq points gagne tout. La pluie arrive : l’un a quatre points, l’autre deux. Que faire de l’argent ?",
-   "En 1654, Blaise Pascal et Pierre de Fermat s’écrivent à propos de cette question. L’un avance pas à pas, l’autre compte tous les cas. Ils trouvent la même réponse : le calcul des probabilités est né."
+   "Deux joueurs jouent de l’argent. La partie s’arrête avant la fin. Comment partager la somme avec justice ?",
+   "En 1654, Blaise Pascal et Pierre de Fermat en discutent par lettres. Leur réponse fonde le calcul des probabilités."
   ],
   "portrait": {
    "name": "Blaise Pascal",
@@ -22,79 +22,74 @@
  "sections": [
   {
    "id": "a",
-   "court": "Pas à pas",
-   "title": "Que propose Pascal ?",
-   "titleAr": "طريقة باسكال",
+   "court": "Le jeu",
+   "title": "Quels scores possibles ?",
+   "titleAr": "قواعد اللعبة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "À chaque coup, Ali et Badr ont la même chance. Le premier à $5$ points gagne la mise totale de $128$ dirhams. La partie s’arrête à $4$ contre $2$. On partage selon les chances de gagner si l’on continuait.",
+      "Le premier qui gagne $3$ manches remporte tout. Chaque joueur a misé la somme $m$ : il y a $2m$ à gagner. À chaque manche, les deux joueurs ont la même chance, et les manches sont indépendantes.",
+      "Partager selon les manches déjà gagnées n’est pas juste : à $1$ contre $0$, le premier prendrait tout. Pascal regarde plutôt ce qui reste à jouer.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "pascal_fermat",
        "recit": true,
-       "aspect": 1.4211,
-       "alt": "Un arbre : Ali gagne tout de suite, ou au coup suivant, ou au troisième",
-       "legend": "Trois coups au plus"
-      }
+       "aspect": 1.4722,
+       "alt": "Un arbre des scores possibles depuis 0 – 0 jusqu’à trois manches gagnées",
+       "legend": "Quels scores peuvent arriver ?"
+      },
+      "On note $i/j$ le score, et $G$ la somme que le joueur $1$ gagnerait si l’on finissait la partie. $E_{i/j}(G)$ est son espérance quand le score est $i/j$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Un partage « $4$ parts et $2$ parts » serait-il juste ? Penser à un arrêt à $1$ contre $0$."
-     ],
-     "etapes": [
       {
-       "titre": "Tester la règle",
-       "body": [
-        "À $1$ contre $0$, Ali prendrait \\blank[a1]{tout}, alors qu’il est loin d’avoir gagné. Cette règle regarde le passé ; il faut regarder ce qui \\blank[a2]{manque}."
+       "t": "ol",
+       "items": [
+        "Au score $1/2$, quelle est la probabilité que le joueur $1$ gagne la manche suivante ? Et au score $2/0$ ?",
+        {
+         "text": "Que valent $E_{3/0}(G)$, $E_{0/3}(G)$ et $E_{2/3}(G)$ ?",
+         "indice": "À ces scores, la partie est finie."
+        },
+        "Quelles sont les valeurs possibles de $G$ ? Combien gagne le joueur $2$ ?",
+        {
+         "text": "Combien de scores peuvent apparaître avant la fin de la partie ?",
+         "indice": "Personne n’a encore $3$ manches."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} la probabilité que Badr gagne, puis celle d’Ali."
      ],
      "etapes": [
       {
-       "titre": "Suivre l’arbre",
+       "q": 1,
+       "titre": "Utiliser l’indépendance",
        "body": [
-        "Badr doit gagner trois coups de suite : $\\left(\\dfrac12\\right)^3=\\blank[a3]{\\dfrac18}$. Ali a donc $\\dfrac78$."
+        "$\\blank[a1]{\\dfrac12}$ dans les deux cas : le passé ne compte pas."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire le partage."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Partager",
+       "q": 2,
+       "titre": "Regarder qui a gagné",
        "body": [
-        "Ali reçoit $\\dfrac78\\times128=\\blank[a4]{112}$ dirhams, Badr $16$."
+        "$E_{3/0}(G)=\\blank[a2]{2m}$ : le joueur $1$ a gagné. $E_{0/3}(G)=E_{2/3}(G)=0$ : il a perdu."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Refaire le calcul pour un arrêt à $3$ contre $2$."
-     ],
-     "indice": "Un seul coup mène à $4$–$2$ ou à $3$–$3$.",
-     "etapes": [
+      },
       {
-       "titre": "Reculer d’un coup",
+       "q": 3,
+       "titre": "Partager le tout",
        "body": [
-        "À $4$–$2$, Ali gagne avec la probabilité $\\dfrac78$ ; à $3$–$3$, avec $\\dfrac12$. Donc $\\dfrac12\\times\\dfrac78+\\dfrac12\\times\\dfrac12=\\blank[a5]{\\dfrac{11}{16}}$ : Ali reçoit $\\blank[a6]{88}$ dirhams."
+        "$G$ vaut $0$ ou $2m$. Le joueur $2$ gagne le reste : $2m-G$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Compter les scores",
+       "body": [
+        "$i$ et $j$ valent $0$, $1$ ou $2$ : $3\\times3=\\blank[a3]{9}$ scores."
        ]
       }
      ]
@@ -103,76 +98,130 @@
   },
   {
    "id": "b",
-   "court": "En comptant",
-   "title": "Que propose Fermat ?",
-   "titleAr": "طريقة فيرما",
+   "court": "Deux partout",
+   "title": "Que faire à 2 / 2 ?",
+   "titleAr": "التعادل",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Fermat imagine que l’on joue tous les coups qui restent, même si la partie est déjà gagnée. À $3$ contre $2$, il manque $2$ points à Ali et $3$ à Badr."
+      "La partie s’arrête à $2/2$. Il reste une seule manche, la cinquième."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Montrer qu’après $4$ coups, la partie est forcément finie, avec un seul gagnant."
-     ],
-     "indice": "Si Ali a moins de $2$ points de plus, combien Badr en a-t-il ?",
-     "etapes": [
       {
-       "titre": "Étudier les deux cas",
-       "body": [
-        "Si Ali gagne au moins $2$ coups, il atteint $5$. Sinon il en gagne $0$ ou $1$, et Badr en gagne au moins $\\blank[a7]{3}$ : il atteint $5$. Les deux ne peuvent pas arriver en $4$ coups."
+       "t": "ol",
+       "items": [
+        {
+         "text": "On note $A$ : « le joueur $1$ gagne la cinquième manche ». \\mot{exprimer}{Exprimer} $P_{2/2}(G=2m)$ avec $A$.",
+         "indice": "Probabilités totales : $A$ ou $\\bar A$."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer que} $E_{2/2}(G)=\\dfrac12E_{3/2}(G)+\\dfrac12E_{2/3}(G)$.",
+         "indice": "Une espérance est la somme des valeurs fois leurs probabilités."
+        },
+        "\\mot{calculer}{Calculer} $E_{2/2}(G)$. Quel est le partage ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On note $X$ le nombre de coups gagnés par Ali parmi ces $4$. Retrouver $\\dfrac{11}{16}$."
      ],
      "etapes": [
       {
-       "titre": "Utiliser la loi binomiale",
+       "q": 1,
+       "titre": "Séparer deux cas",
        "body": [
-        "$P(X\\ge2)=\\dfrac{\\binom42+\\binom43+\\binom44}{2^4}=\\dfrac{6+4+1}{16}=\\blank[a8]{\\dfrac{11}{16}}$. Pascal et Fermat sont d’accord."
+        "$P(G=2m)=P(A)\\times P_A(G=2m)+P(\\bar A)\\times P_{\\bar A}(G=2m)=\\dfrac12\\times1+\\dfrac12\\times0$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Il manque $a$ points à Ali et $b$ à Badr. \\mot{exprimer}{Exprimer} la probabilité qu’Ali gagne."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Généraliser",
+       "q": 2,
+       "titre": "Prendre l’espérance",
        "body": [
-        "On joue $n=a+b-1$ coups :",
+        "On multiplie par $2m$. Si $A$ arrive, le score devient $3/2$ ; sinon, il devient $2/3$ :",
         {
          "t": "eq",
-         "text": "$P=\\frac1{2^{\\,a+b-1}}\\sum_{k=a}^{a+b-1}\\binom{a+b-1}k$",
+         "text": "$E_{2/2}(G)=\\frac12E_{3/2}(G)+\\frac12E_{2/3}(G)$",
          "encadre": true
-        }
+        },
+        "L’espérance à un score est la moyenne des deux scores suivants."
        ]
+      },
+      {
+       "q": 3,
+       "titre": "Calculer",
+       "body": [
+        "$E_{2/2}(G)=\\dfrac12\\times2m+\\dfrac12\\times0=\\blank[a4]{m}$. Chacun reprend sa mise."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Deux contre une",
+   "title": "Et à 2 / 1 ?",
+   "titleAr": "النتيجة 2 مقابل 1",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "C’est le cas étudié par Pascal et Fermat : le joueur $1$ a gagné deux manches, le joueur $2$ une seule.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "pascal_fermat2",
+       "recit": true,
+       "aspect": 1.7966,
+       "alt": "L’arbre à partir de 2 – 1 : gain 2m avec la probabilité 1/2, ou 2 – 2 avec la probabilité 1/2",
+       "legend": "On remonte l’arbre, de droite à gauche"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Ali joue mieux : il gagne chaque coup avec la probabilité $0{,}6$. Que devient le partage à $3$ contre $2$ ?"
+      {
+       "t": "ol",
+       "items": [
+        "Exprimer $E_{2/1}(G)$ avec les deux scores suivants.",
+        "Calculer $E_{2/1}(G)$ et conclure."
+       ]
+      }
      ],
-     "indice": "$P(X\\ge2)=1-P(X=0)-P(X=1)$.",
      "etapes": [
       {
-       "titre": "Changer la probabilité",
+       "q": 1,
+       "titre": "Faire la moyenne",
        "body": [
-        "$P(X\\ge2)=1-0{,}4^4-4\\times0{,}6\\times0{,}4^3=1-0{,}0256-0{,}1536=\\blank[a9]{0{,}8208}$. Ali reçoit environ $\\blank[a10]{105}$ dirhams."
+        "La manche suivante mène à $3/1$ ou à $2/2$ : $E_{2/1}(G)=\\dfrac12E_{3/1}(G)+\\dfrac12E_{2/2}(G)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Remplacer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "E_{2/1}(G)",
+           "=",
+           "\\dfrac12\\times2m+\\dfrac12\\times m"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a5]{\\dfrac{3m}2}"
+          ]
+         ]
+        },
+        "Le joueur $1$ prend $\\dfrac{3m}2$, les trois quarts du total. Le joueur $2$ prend $\\blank[a6]{\\dfrac m2}$."
        ]
       }
      ]
@@ -184,8 +233,8 @@
       {
        "t": "ul",
        "items": [
-        "Un partage juste regarde ce qui peut arriver, pas ce qui est passé.",
-        "On peut ajouter des coups inutiles pour que tous les cas aient la même probabilité."
+        "On partage selon ce qui peut encore arriver, pas selon ce qui est déjà passé.",
+        "L’espérance se calcule en remontant l’arbre : à chaque nœud, la moyenne des deux suivants."
        ]
       }
      ]

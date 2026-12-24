@@ -2,109 +2,74 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Pourquoi n’y aura-t-il jamais 21 millions de bitcoins ?",
-  "titleAr": "لماذا لن يبلغ عدد البيتكوين 21 مليوناً؟",
+  "title": "Combien y a-t-il de bitcoins ?",
+  "titleAr": "كم عدد البيتكوين؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Une banque peut fabriquer des billets. Pour le bitcoin, une règle écrite en 2008 fixe tout d’avance : combien, et à quel rythme.",
-   "La récompense est divisée par deux tous les quatre ans environ. On ajoute toujours, et pourtant un total ne sera jamais atteint. Une suite géométrique explique pourquoi."
+   "Le bitcoin est une monnaie sans pièces ni billets. Des ordinateurs la créent, en écrivant des blocs dans un grand registre.",
+   "Leur nombre est limité d’avance. Pourquoi ? Une suite géométrique suffit pour le comprendre."
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Les périodes",
-   "title": "Combien par période ?",
-   "titleAr": "عدد القطع في كل مرحلة",
+   "court": "Les règles",
+   "title": "Combien de blocs ?",
+   "titleAr": "القواعد",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On ajoute un bloc à la chaîne toutes les $10$ minutes environ. Chaque bloc crée des bitcoins : $50$ au début, en janvier 2009. Après $210\\,000$ blocs, la récompense est divisée par deux.",
       {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "bitcoin",
-       "recit": true,
-       "aspect": 1.875,
-       "alt": "Bande partagée en 10,5 puis 5,25 puis 2,625 millions",
-       "legend": "Chaque période remplit la moitié du reste"
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Combien de temps durent $210\\,000$ blocs ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Convertir",
-       "body": [
-        "$2\\,100\\,000$ minutes $=35\\,000$ heures $\\approx\\blank[a1]{1458}$ jours, soit environ $\\blank[a2]{4}$ ans."
+       "t": "ul",
+       "items": [
+        "Le premier bloc date du 3 janvier 2009, à $11$ h. Il rapporte $50$ bitcoins.",
+        "Il faut environ $10$ minutes pour créer un bloc.",
+        "Tous les $210\\,000$ blocs, la récompense est divisée par $2$."
        ]
-      }
+      },
+      "On suppose ici que chaque bloc prend exactement $10$ minutes."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "On note $b_n$ le nombre de bitcoins créés pendant la période $n$. \\mot{calculer}{Calculer} $b_1$, puis donner la nature de $(b_n)$."
-     ],
-     "indice": "Nombre de blocs $\\times$ récompense.",
-     "etapes": [
       {
-       "titre": "Calculer une période",
-       "body": [
-        "$b_1=210\\,000\\times50=\\blank[a3]{10{,}5\\times10^6}$. La suite est géométrique, de raison $\\blank[a4]{\\dfrac12}$."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} le total après $n$ périodes est $S_n=21\\times10^6\\left(1-\\dfrac1{2^n}\\right)$."
-     ],
-     "etapes": [
-      {
-       "titre": "Additionner",
-       "body": [
+       "t": "ol",
+       "items": [
+        "La difficulté du calcul est réglée tous les $14$ jours. Combien de blocs sont créés entre deux réglages ?",
+        "Combien de temps dure une période de $210\\,000$ blocs ?",
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "S_n",
-           "=",
-           "10{,}5\\times10^6\\times\\dfrac{1-\\frac1{2^n}}{1-\\frac12}"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "21\\times10^6\\left(1-\\dfrac1{2^n}\\right)"
-          ]
-         ]
+         "text": "Combien de blocs ont été créés du début jusqu’au 14 juillet 2023 inclus ?",
+         "indice": "Compter les jours, sans oublier 2012, 2016 et 2020."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Pourquoi le total n’atteint-il jamais $21$ millions ?"
      ],
      "etapes": [
       {
-       "titre": "Regarder le reste",
+       "q": 1,
+       "titre": "Convertir",
        "body": [
-        "Il manque toujours $\\dfrac{21\\times10^6}{2^n}$, un nombre strictement \\blank[a5]{positif}. Le total s’approche de $21$ millions sans y arriver."
+        "$14\\times24\\times6=\\blank[a1]{2016}$ blocs."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Convertir",
+       "body": [
+        "$\\dfrac{210\\,000}{144}\\approx1458{,}3$ jours, soit presque $\\blank[a2]{4}$ ans."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Compter les minutes",
+       "body": [
+        "Du 3 janvier 2009, $11$ h, à la fin du 14 juillet 2023, il y a $7\\,639\\,980$ minutes : $\\blank[a3]{763\\,998}$ blocs."
        ]
       }
      ]
@@ -113,64 +78,137 @@
   },
   {
    "id": "b",
-   "court": "Les dates",
-   "title": "Quand est-ce fini ?",
-   "titleAr": "متى ينتهي الإصدار؟",
+   "court": "La récompense",
+   "title": "Combien en tout ?",
+   "titleAr": "المكافأة والمجموع",
    "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "En avril 2024, la quatrième période s’est terminée. Quel pourcentage du total était déjà créé ?"
-     ],
-     "etapes": [
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On compte par périodes de $210\\,000$ blocs : dans la première, un bloc rapporte $50$ bitcoins, dans la deuxième $25$, et ainsi de suite.",
       {
-       "titre": "Remplacer $n$",
-       "body": [
-        "$1-\\dfrac1{2^4}=\\dfrac{15}{16}=\\blank[a6]{93{,}75\\,\\%}$."
-       ]
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "bitcoin",
+       "recit": true,
+       "aspect": 1.6508,
+       "alt": "Des barres deux fois plus petites à chaque période s’ajoutent sans dépasser 21 millions",
+       "legend": "Chaque barre vaut la moitié de la précédente"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "À partir de quelle période plus de $99\\,\\%$ du total est-il créé ? En quelle année environ ?"
+      {
+       "t": "ol",
+       "items": [
+        "Combien rapporte un bloc pendant la $m$-ième période ?",
+        {
+         "text": "Combien rapportera le millionième bloc ? Combien de bitcoins existeront alors ?",
+         "indice": "$1\\,000\\,000=4\\times210\\,000+160\\,000$."
+        },
+        {
+         "text": "\\mot{montrer}{Montrer} qu’après $m$ périodes, il existe $21\\,000\\,000\\left(1-\\dfrac1{2^m}\\right)$ bitcoins.",
+         "indice": "Somme des termes d’une suite géométrique."
+        },
+        "Peut-on dépasser $21$ millions ?"
+       ]
+      }
      ],
-     "indice": "$\\dfrac1{2^n}<0{,}01$.",
      "etapes": [
       {
-       "titre": "Encadrer",
+       "q": 1,
+       "titre": "Reconnaître la suite",
        "body": [
-        "$2^6=64$ et $2^7=128$ : à partir de $n=\\blank[a7]{7}$. Sept périodes font environ $28$ ans : vers $\\blank[a8]{2037}$."
+        "Une suite géométrique de raison $\\dfrac12$ : $\\dfrac{50}{2^{m-1}}$ bitcoins."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Chercher la période",
+       "body": [
+        "Quatre périodes sont finies, il est dans la cinquième : $\\dfrac{50}{2^4}=\\blank[a4]{3{,}125}$ bitcoins.",
+        "$210\\,000\\,(50+25+12{,}5+6{,}25)+160\\,000\\times3{,}125=\\blank[a5]{20\\,187\\,500}$ bitcoins."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Additionner",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "210\\,000\\times50\\times\\dfrac{1-\\left(\\frac12\\right)^m}{1-\\frac12}",
+           "=",
+           "21\\,000\\,000\\left(1-\\dfrac1{2^m}\\right)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Regarder la parenthèse",
+       "body": [
+        "Elle est toujours plus petite que $\\blank[a6]{1}$. Le total s’approche de $21$ millions, sans jamais l’atteindre."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Les dates",
+   "title": "Et en 2140 ?",
+   "titleAr": "عبر الزمن",
+   "blocks": [
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Un bitcoin se partage en $10^8$ morceaux. Montrer qu’à partir de la période $34$, la récompense d’un bloc est plus petite qu’un morceau."
-     ],
-     "indice": "À la période $n$, la récompense vaut $\\dfrac{50}{2^{n-1}}$.",
-     "etapes": [
       {
-       "titre": "Comparer à un morceau",
-       "body": [
-        "Il faut $\\dfrac{50}{2^{n-1}}<10^{-8}$, donc $2^{n-1}>5\\times10^9$. Or $2^{32}\\approx4{,}3\\times10^9$ et $2^{33}\\approx8{,}6\\times10^9$ : $n-1=33$, donc $n=\\blank[a9]{34}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quand un bloc rapporte $6{,}25$ bitcoins, entre quels nombres est le total de bitcoins ? De quelle date à quelle date ?",
+         "indice": "C’est la quatrième période."
+        },
+        {
+         "text": "En janvier 2017, un bitcoin valait $1000$ €. Combien rapportait un bloc ? Combien valaient tous les bitcoins ?",
+         "indice": "Deux périodes viennent de finir."
+        },
+        {
+         "text": "Combien de blocs auront été créés au 1er janvier 2140 ? Combien rapportera alors un bloc ?",
+         "indice": "De 2009 à 2140, il y a $31$ années bissextiles."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En quelle année, environ, la création s’arrêtera-t-elle ?"
      ],
      "etapes": [
       {
-       "titre": "Dater",
+       "q": 1,
+       "titre": "Placer la période",
        "body": [
-        "Les récompenses existent pendant $33$ périodes, soit $132$ ans : vers $\\blank[a10]{2140}$."
+        "$\\dfrac{50}{2^3}=6{,}25$ : trois périodes sont finies. Le total est entre $\\blank[a7]{18\\,375\\,000}$ et $19\\,687\\,500$ bitcoins.",
+        "Avec un bloc toutes les $10$ minutes, cela va de fin décembre 2020 à fin décembre 2024."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Compter deux périodes",
+       "body": [
+        "Un bloc rapporte $\\dfrac{50}{2^2}=\\blank[a8]{12{,}5}$ bitcoins. Il en existe $21\\,000\\,000\\times\\dfrac34=15\\,750\\,000$, soit $15{,}75$ milliards d’euros."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Diviser",
+       "body": [
+        "Il y a $47\\,846$ jours, moins $59$ heures : $6\\,889\\,470$ blocs. Comme $6\\,889\\,470=\\blank[a9]{32}\\times210\\,000+169\\,470$, un bloc rapportera $\\dfrac{50}{2^{32}}\\approx1{,}2\\times10^{-8}$ bitcoin. Il ne restera presque plus rien à créer."
        ]
       }
      ]
@@ -182,7 +220,8 @@
       {
        "t": "ul",
        "items": [
-        "Quand on divise chaque fois par deux : $\\dfrac12+\\dfrac14+\\dots+\\dfrac1{2^n}=1-\\dfrac1{2^n}$."
+        "Diviser par $2$ sans fin, puis additionner, donne un total limité.",
+        "$1+q+\\dots+q^{m-1}=\\dfrac{1-q^m}{1-q}$ pour $q\\ne1$."
        ]
       }
      ]

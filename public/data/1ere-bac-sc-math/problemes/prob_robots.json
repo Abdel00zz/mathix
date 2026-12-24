@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment un robot atteint-il un point ?",
-  "titleAr": "كيف يصل الروبوت إلى نقطة؟",
+  "title": "Le mouvement des robots",
+  "titleAr": "حركة الروبوتات",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Un bras de robot a deux moteurs : un à l’épaule, un au coude. Pour poser une vis, il faut lui donner deux angles, pas un point.",
-   "Léonard de Vinci dessinait déjà des mécanismes articulés vers 1495. Aujourd’hui, chaque robot d’usine résout ce problème des centaines de fois par seconde."
+   "Un robot soude une voiture, une imprimante 3D dépose du plastique, un bras aide un chirurgien. Chacun doit amener sa main au bon endroit.",
+   "Le robot ne connaît que des nombres. Il faut lui dire, à chaque instant, où aller et comment tourner ses moteurs."
   ],
   "portrait": {
    "name": "Léonard de Vinci",
@@ -22,101 +22,108 @@
  "sections": [
   {
    "id": "a",
-   "court": "Le bras",
-   "title": "Jusqu’où va la main ?",
-   "titleAr": "مجال الذراع",
+   "court": "Dessiner",
+   "title": "Quel chemin suivre ?",
+   "titleAr": "الروبوت الديكارتي",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "L’épaule est en $F(0\\,;0)$. Les deux bras mesurent $FA=AM=50$ cm. L’épaule tourne d’un angle $\\theta_1$, le coude d’un angle $\\theta_2$ mesuré depuis le prolongement du premier bras.",
+      "Le premier robot glisse sur deux rails perpendiculaires : un pour $x$, un pour $y$. Sa main doit tracer un triangle équilatéral $ABC$, sa hauteur $[CH]$ et son cercle inscrit de centre $D$.",
+      "On prend le repère orthonormé d’origine $H$, avec $B(1\\,;0)$ et $C$ au-dessus de $H$. À l’instant $t$, la main est au point $\\gamma(t)$.",
       {
        "t": "figure",
        "kind": "tikz",
-       "ref": "robots",
+       "ref": "robots2",
        "recit": true,
-       "aspect": 1.3585,
-       "alt": "Bras articulé à deux segments égaux dont la main suit une droite",
-       "legend": "La main suit un segment, les deux angles s’adaptent"
+       "aspect": 1.7959,
+       "alt": "La main du robot trace un triangle équilatéral, sa hauteur et son cercle inscrit",
+       "legend": "La main trace le symbole, un morceau après l’autre"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{donner}{Donner} les coordonnées de $A$, puis de $M$."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{donner}{Donner} les coordonnées de $H$, $A$ et $C$.",
+         "indice": "$AC=AB=2$ ; utiliser le théorème de Pythagore."
+        },
+        {
+         "text": "$D$ est le centre de gravité de $A$, $B$ et $C$. \\mot{calculer}{Calculer} ses coordonnées et le rayon du cercle.",
+         "indice": "On fait la moyenne des coordonnées."
+        },
+        "On pose $\\gamma_{AB}(t)=A+t\\,\\overrightarrow{AB}$, avec $t\\in[0\\,;1]$. Où est la main pour $t=0$, $t=\\dfrac12$ et $t=1$ ? Écrire $\\gamma_{AB}(t)$ avec des coordonnées.",
+        "Faire de même pour les segments $[BC]$, $[CA]$ et $[CH]$.",
+        {
+         "text": "Écrire un mouvement $\\gamma(t)$ qui trace le cercle, pour $t\\in[0\\,;2\\pi]$.",
+         "indice": "Sur le cercle trigonométrique, le point d’angle $t$ est $(\\cos t\\,;\\sin t)$."
+        },
+        "Modifier ce mouvement pour partir de $H$."
+       ]
+      }
      ],
-     "indice": "Le deuxième bras fait l’angle $\\theta_1+\\theta_2$ avec l’horizontale.",
      "etapes": [
       {
-       "titre": "Ajouter deux vecteurs",
+       "q": 1,
+       "titre": "Placer les points",
        "body": [
-        "$A(50\\cos\\theta_1\\,;50\\sin\\theta_1)$ et :",
+        "$H(0\\,;0)$ et $A(-1\\,;0)$. $CH^2=2^2-1^2=3$, donc $C(0\\,;\\blank[a1]{\\sqrt3})$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Faire la moyenne",
+       "body": [
+        "$D\\left(\\dfrac{-1+1+0}3\\,;\\dfrac{0+0+\\sqrt3}3\\right)=\\left(0\\,;\\blank[a2]{\\dfrac{\\sqrt3}3}\\right)$. Le cercle touche $[AB]$ en $H$ : son rayon est $DH=\\dfrac{\\sqrt3}3$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Suivre un segment",
+       "body": [
+        "La main part de $A$, passe au milieu $H$ et arrive en $\\blank[a3]{B}$.",
+        "$\\overrightarrow{AB}(2\\,;0)$, donc $\\gamma_{AB}(t)=(-1+2t\\,;0)$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Suivre les autres",
+       "body": [
         {
-         "t": "lignes",
+         "t": "ul",
          "items": [
-          {
-           "label": "$x_M$",
-           "text": "$50\\cos\\theta_1+50\\cos(\\theta_1+\\theta_2)$"
-          },
-          {
-           "label": "$y_M$",
-           "text": "$50\\sin\\theta_1+50\\sin(\\theta_1+\\theta_2)$"
-          }
+          "$\\gamma_{BC}(t)=(1-t\\,;\\sqrt3\\,t)$",
+          "$\\gamma_{CA}(t)=(-t\\,;\\blank[a4]{\\sqrt3-\\sqrt3\\,t})$",
+          "$\\gamma_{CH}(t)=(0\\,;\\sqrt3-\\sqrt3\\,t)$"
          ]
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $FM^2=5000(1+\\cos\\theta_2)$."
-     ],
-     "indice": "$FM^2=\\|\\vec{FA}+\\vec{AM}\\|^2$ : développer avec le produit scalaire.",
-     "etapes": [
+      },
       {
-       "titre": "Développer",
+       "q": 5,
+       "titre": "Tourner",
        "body": [
+        "On agrandit de $\\dfrac{\\sqrt3}3$, puis on déplace le centre en $D$ :",
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "FM^2",
-           "=",
-           "FA^2+AM^2+2\\,\\vec{FA}\\cdot\\vec{AM}"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "2500+2500+2\\times2500\\cos\\theta_2"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "5000(1+\\cos\\theta_2)"
-          ]
-         ]
+         "t": "eq",
+         "text": "$\\gamma(t)=\\left(\\dfrac{\\sqrt3}3\\cos t\\,;\\dfrac{\\sqrt3}3+\\dfrac{\\sqrt3}3\\sin t\\right)$"
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quelle est la plus grande valeur de $FM$ ? Décrire la zone que la main peut atteindre."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Encadrer le cosinus",
+       "q": 6,
+       "titre": "Changer le départ",
        "body": [
-        "$\\cos\\theta_2\\le1$, donc $FM^2\\le\\blank[a1]{10\\,000}$ et $FM\\le\\blank[a2]{100}$ cm. La main atteint tout le \\blank[a3]{disque} de centre $F$ et de rayon $1$ m."
+        "$H$ est tout en bas du cercle : on part de l’angle $-\\dfrac\\pi2$. On remplace $t$ par $t-\\dfrac\\pi2$ :",
+        {
+         "t": "eq",
+         "text": "$\\gamma(t)=\\left(\\dfrac{\\sqrt3}3\\sin t\\,;\\dfrac{\\sqrt3}3-\\dfrac{\\sqrt3}3\\cos t\\right)$"
+        }
        ]
       }
      ]
@@ -125,7 +132,7 @@
   },
   {
    "id": "b",
-   "court": "Les angles",
+   "court": "Plier le bras",
    "title": "Quels angles donner ?",
    "titleAr": "زاويتا المحركين",
    "blocks": [
@@ -133,133 +140,123 @@
      "type": "idee",
      "title": "",
      "body": [
-      "La main doit aller au point $P(70\\,;10)$ (en centimètres)."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} $FP^2$, puis $\\cos\\theta_2$. Quelles sont les valeurs possibles de $\\theta_2$ ?"
-     ],
-     "indice": "Utiliser la formule de la partie A.",
-     "etapes": [
+      "Le second robot a deux bras de même longueur $L$, comme un bras humain. Le premier tourne autour du point fixe $F$ : c’est l’angle $\\theta_1$. Le second tourne autour du coude $A$ : c’est l’angle $\\theta_2$, ici négatif.",
+      "La main $M$ doit aller au point $(x\\,;y)$, dans un repère orthonormé d’origine $F$. On note $H$ le projeté orthogonal de $M$ sur l’axe des abscisses.",
       {
-       "titre": "Trouver le coude",
-       "body": [
-        "$FP^2=70^2+10^2=\\blank[a4]{5000}$, donc $1+\\cos\\theta_2=1$ et $\\cos\\theta_2=\\blank[a5]{0}$. Le coude est à angle droit : $\\theta_2=\\dfrac\\pi2$ ou $\\theta_2=-\\dfrac\\pi2$."
-       ]
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "robots",
+       "recit": true,
+       "aspect": 1.5686,
+       "alt": "Un bras en deux parties égales, puis le losange FAMA′ et les angles α et β",
+       "legend": "Deux angles suffisent pour déplacer la main"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "On choisit $\\theta_2=-\\dfrac\\pi2$. \\mot{montrer}{Montrer que} $\\cos\\theta_1+\\sin\\theta_1=1{,}4$ et $\\sin\\theta_1-\\cos\\theta_1=0{,}2$."
-     ],
-     "indice": "$\\cos\\left(\\theta_1-\\dfrac\\pi2\\right)=\\sin\\theta_1$.",
-     "etapes": [
       {
-       "titre": "Remplacer",
-       "body": [
-        "$70=50\\cos\\theta_1+50\\sin\\theta_1$ et $10=50\\sin\\theta_1-50\\cos\\theta_1$. On divise par $50$."
+       "t": "ol",
+       "items": [
+        "Calculer la longueur $FM$.",
+        {
+         "text": "Le coude peut aussi se placer de l’autre côté, en $A'$. Quelle est la nature de $FAMA'$ ?",
+         "indice": "Comparer les quatre côtés."
+        },
+        {
+         "text": "Les diagonales se coupent en $I$. Quelle est la nature du triangle $IFA$ ?",
+         "indice": "Propriété des diagonales du losange."
+        },
+        "On note $\\alpha=\\widehat{IFA}$. Calculer $\\cos\\alpha$ et $\\sin\\alpha$.",
+        {
+         "text": "\\mot{deduire}{En déduire} $\\cos\\theta_2$ et $\\sin\\theta_2$.",
+         "indice": "$\\theta_2=-2\\alpha$. Utiliser les formules de duplication."
+        },
+        {
+         "text": "On note $\\beta=\\widehat{HFM}$. Calculer $\\cos\\beta$ et $\\sin\\beta$, puis $\\cos\\theta_1$ et $\\sin\\theta_1$.",
+         "indice": "$\\theta_1=\\alpha+\\beta$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire $\\cos\\theta_1$, $\\sin\\theta_1$ et une valeur approchée de $\\theta_1$ en degrés."
      ],
      "etapes": [
       {
-       "titre": "Résoudre le système",
+       "q": 1,
+       "titre": "Mesurer",
        "body": [
-        "En additionnant : $2\\sin\\theta_1=1{,}6$. Donc $\\sin\\theta_1=\\blank[a6]{0{,}8}$ et $\\cos\\theta_1=\\blank[a7]{0{,}6}$ : $\\theta_1\\approx53^\\circ$."
+        "Dans le triangle $FHM$, rectangle en $H$ : $FM=\\blank[a5]{\\sqrt{x^2+y^2}}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Trouver l’autre solution. Que change-t-elle pour le robot ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Changer de coude",
+       "q": 2,
+       "titre": "Comparer les côtés",
        "body": [
-        "Avec $\\theta_2=\\dfrac\\pi2$ : $\\cos\\theta_1=0{,}8$ et $\\sin\\theta_1=-0{,}6$, donc $\\theta_1\\approx-37^\\circ$.",
-        "Le coude passe de l’autre côté. Le robot choisit la position qui évite les \\blank[a8]{obstacles}."
+        "$FA=AM=MA'=A'F=L$ : c’est un \\blank[a6]{losange}."
        ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "c",
-   "court": "Le trait",
-   "title": "Peut-elle aller droit ?",
-   "titleAr": "رسم خط مستقيم",
-   "blocks": [
-    {
-     "type": "question",
-     "enonce": [
-      "Écrire les coordonnées de $M(t)$ qui va de $P(70\\,;10)$ à $Q(10\\,;70)$ quand $t$ va de $0$ à $1$."
-     ],
-     "indice": "$\\vec{PM}=t\\,\\vec{PQ}$.",
-     "etapes": [
+      },
       {
-       "titre": "Paramétrer",
+       "q": 3,
+       "titre": "Utiliser les diagonales",
        "body": [
-        "$\\vec{PQ}(-60\\,;60)$, donc $M(t)$ a pour coordonnées $(70-60t\\,;\\ 10+60t)$."
+        "Elles sont perpendiculaires et se coupent en leur milieu : $IFA$ est rectangle en $\\blank[a7]{I}$, et $FI=\\dfrac{FM}2$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{exprimer}{Exprimer} $FM^2$ en fonction de $t$. À quel moment la main est-elle la plus proche de l’épaule ?"
-     ],
-     "indice": "Un polynôme du second degré en $t$.",
-     "etapes": [
+      },
       {
-       "titre": "Chercher le minimum",
+       "q": 4,
+       "titre": "Calculer",
        "body": [
+        "$\\cos\\alpha=\\dfrac{FI}{FA}=\\dfrac{\\sqrt{x^2+y^2}}{2L}$ et $\\sin\\alpha=\\sqrt{1-\\cos^2\\alpha}=\\sqrt{1-\\dfrac{x^2+y^2}{4L^2}}$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Doubler l’angle",
+       "body": [
+        "Le prolongement de $(FA)$ et le bras $[AM]$ font l’angle $2\\alpha$, dans le sens négatif.",
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "FM^2",
+           "\\cos\\theta_2",
            "=",
-           "(70-60t)^2+(10+60t)^2"
+           "2\\cos^2\\alpha-1"
           ],
           [
            "",
            "",
            "=",
-           "7200t^2-7200t+5000"
+           "\\dfrac{x^2+y^2}{2L^2}-1"
           ]
          ]
         },
-        "Le minimum est atteint pour $t=\\blank[a9]{\\dfrac12}$, au milieu du segment : $M(40\\,;40)$ et $FM^2=\\blank[a10]{3200}$."
+        "$\\sin\\theta_2=-2\\sin\\alpha\\cos\\alpha=-\\dfrac{\\sqrt{x^2+y^2}}L\\sqrt{1-\\dfrac{x^2+y^2}{4L^2}}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} $\\cos\\theta_2$ à cet instant. Le coude est-il plus plié qu’au départ ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Revenir à l’angle",
+       "q": 6,
+       "titre": "Additionner les angles",
        "body": [
-        "$1+\\cos\\theta_2=\\dfrac{3200}{5000}=0{,}64$, donc $\\cos\\theta_2=-0{,}36$ et l’angle mesure environ $111^\\circ$ : le coude est plus plié."
+        "$\\cos\\beta=\\dfrac x{\\sqrt{x^2+y^2}}$ et $\\sin\\beta=\\dfrac y{\\sqrt{x^2+y^2}}$.",
+        "$\\cos\\theta_1=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$ et $\\sin\\theta_1=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\cos\\theta_1",
+           "=",
+           "\\dfrac x{2L}-\\dfrac y{\\sqrt{x^2+y^2}}\\sqrt{1-\\dfrac{x^2+y^2}{4L^2}}"
+          ],
+          [
+           "",
+           "\\sin\\theta_1",
+           "=",
+           "\\dfrac y{2L}+\\dfrac x{\\sqrt{x^2+y^2}}\\sqrt{1-\\dfrac{x^2+y^2}{4L^2}}"
+          ]
+         ]
+        }
        ]
       }
      ]
@@ -271,8 +268,9 @@
       {
        "t": "ul",
        "items": [
-        "Relation d’Al-Kashi, ou produit scalaire développé : deux façons d’écrire la même distance.",
-        "Un point peut correspondre à deux positions du bras."
+        "$A+t\\,\\overrightarrow{AB}$, pour $t$ de $0$ à $1$, parcourt le segment $[AB]$.",
+        "$(a+R\\cos t\\,;b+R\\sin t)$ parcourt le cercle de centre $(a\\,;b)$ et de rayon $R$.",
+        "La main n’atteint $(x\\,;y)$ que si $\\sqrt{x^2+y^2}\\le2L$."
        ]
       }
      ]

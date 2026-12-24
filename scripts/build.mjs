@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
 import { buildOfflinePacks } from './offline-packs.mjs';
+import { reprendreManifestes } from './manifests.mjs';
 
 const withDist = process.argv.includes('--dist');
 
@@ -108,6 +109,11 @@ for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min
 }
 
 /* ── Packs hors ligne par classe + version du Service Worker ─────────────── */
+{
+  const { changes, erreurs } = reprendreManifestes();
+  if (erreurs.length) throw new Error(`Listes incohérentes :\n  ${erreurs.join('\n  ')}`);
+  console.log(`  ✓ Listes des classes reprises des fichiers (${changes.length ? changes.join(', ') : 'rien à changer'})`);
+}
 const packs = buildOfflinePacks();
 const packBytes = Object.values(packs.classes).reduce((n, p) => n + p.totalBytes, 0);
 console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).length} packs · ${(packBytes / 1048576).toFixed(1)} Mo de contenu)`);

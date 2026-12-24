@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "À quelle vitesse un planeur va-t-il le plus loin ?",
-  "titleAr": "بأي سرعة يطير الشراعي أبعد؟",
+  "title": "Le vol d’un planeur",
+  "titleAr": "طيران الطائرة الشراعية",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Un planeur n’a pas de moteur : il descend toujours un peu. S’il vole trop lentement, il s’enfonce. S’il vole trop vite, l’air le freine.",
-   "Entre les deux, il existe une vitesse idéale. Otto Lilienthal, premier homme à planer souvent, mesurait déjà ces forces en 1889."
+   "Un planeur n’a pas de moteur. Il avance parce qu’il descend un peu, tout le temps.",
+   "Le pilote choisit sa vitesse. Une vitesse le garde longtemps en l’air, une autre l’emmène loin. Ce n’est pas la même."
   ],
   "portrait": {
    "name": "Otto Lilienthal",
@@ -23,80 +23,69 @@
   {
    "id": "a",
    "court": "La chute",
-   "title": "Quand planer lentement ?",
-   "titleAr": "أصغر سرعة هبوط",
+   "title": "Vite ou lentement ?",
+   "titleAr": "سرعة الهبوط",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "À la vitesse $v$ (en m/s), un planeur descend à la vitesse $c(v)=\\dfrac{v^3}{72\\,000}+\\dfrac{45}{4v}$, en m/s, pour $v\\in[18\\,;50]$. Le premier terme vient du frottement de l’air, le second de la portance.",
+      "Le planeur LS1 avance à la vitesse $v$, en km/h. Il perd de l’altitude à la vitesse verticale $V_z$, en m/s. Elle est négative : il descend. Pour $v$ entre $65$ et $170$ km/h, les mesures donnent :",
+      {
+       "t": "eq",
+       "text": "$V_z(v)=\\frac{v^3}{av^4+bv^2+c}$",
+       "encadre": true
+      },
+      "avec $a=0{,}007$, $b=-290$ et $c=850\\,000$. À $65$ km/h, le planeur « décroche » : ses ailes ne le portent plus.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "planeur",
        "recit": true,
-       "aspect": 1.7667,
-       "alt": "Courbe de la vitesse de chute et tangente issue de l’origine à v=30",
-       "legend": "La tangente donne la meilleure vitesse"
+       "aspect": 2.0377,
+       "alt": "La courbe de la vitesse verticale en fonction de la vitesse, toujours négative, avec un sommet",
+       "legend": "Pour chaque vitesse, une vitesse de chute"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} $c'(v)$ et montrer que son signe est celui de $v^4-270\\,000$."
-     ],
-     "indice": "Réduire au même dénominateur $24\\,000v^2$.",
-     "etapes": [
       {
-       "titre": "Dériver",
-       "body": [
+       "t": "ol",
+       "items": [
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "c’(v)",
-           "=",
-           "\\dfrac{v^2}{24\\,000}-\\dfrac{45}{4v^2}"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\dfrac{v^4-270\\,000}{24\\,000\\,v^2}"
-          ]
-         ]
+         "text": "\\mot{calculer}{Calculer} $V_z(65)$, puis le résultat en km/h.",
+         "indice": "$1$ m/s $=3{,}6$ km/h."
+        },
+        "Calculer $V_z(170)$, puis le résultat en km/h.",
+        {
+         "text": "La pente du vol est le nombre $\\dfrac{V_z}v$, avec les deux vitesses dans la même unité. La calculer pour ces deux vitesses.",
+         "indice": "C’est la tangente de l’angle entre la trajectoire et l’horizontale."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Pour quelle vitesse la chute est-elle la plus lente ? \\mot{donner}{Donner} la réponse en km/h."
      ],
      "etapes": [
       {
-       "titre": "Lire le signe",
+       "q": 1,
+       "titre": "Remplacer",
        "body": [
-        "$v^4=270\\,000$ donne $v^2\\approx519{,}6$ et $v\\approx\\blank[a1]{22{,}8}$ m/s. La dérivée est négative avant, positive après : c’est un \\blank[a2]{minimum}. En km/h : $22{,}8\\times3{,}6\\approx82$."
+        "$V_z(65)\\approx-1{,}097$ m/s $\\approx\\blank[a1]{-3{,}95}$ km/h."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer cette vitesse de chute. Combien de temps le planeur tient-il en l’air depuis $1000$ m ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Calculer la durée",
+       "q": 2,
+       "titre": "Remplacer",
        "body": [
-        "$c(22{,}8)\\approx0{,}66$ m/s. Depuis $1000$ m : $\\dfrac{1000}{0{,}66}\\approx1515$ s, soit environ $\\blank[a3]{25}$ minutes."
+        "$V_z(170)\\approx-2{,}917$ m/s $\\approx\\blank[a2]{-10{,}50}$ km/h."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Diviser",
+       "body": [
+        "$\\dfrac{-3{,}95}{65}\\approx-0{,}061$ et $\\dfrac{-10{,}5}{170}\\approx-0{,}062$ : un angle d’environ $3{,}5^\\circ$ dans les deux cas."
        ]
       }
      ]
@@ -105,89 +94,175 @@
   },
   {
    "id": "b",
-   "court": "La distance",
-   "title": "Comment aller loin ?",
-   "titleAr": "أبعد مسافة",
+   "court": "Durer",
+   "title": "Comment tomber peu ?",
+   "titleAr": "أقل سرعة هبوط",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "La \\textbf{finesse} est la distance parcourue pour $1$ m d’altitude perdue : $f(v)=\\dfrac v{c(v)}$."
+      "Pour rester longtemps en l’air, on cherche la vitesse $v_m$ où $V_z$ est maximale, donc la plus proche de $0$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{montrer}{Montrer que} $f(v)=\\dfrac{72\\,000\\,v^2}{v^4+810\\,000}$."
-     ],
-     "indice": "Multiplier le haut et le bas par $72\\,000v$.",
-     "etapes": [
       {
-       "titre": "Simplifier",
-       "body": [
-        "$c(v)=\\dfrac{v^4+810\\,000}{72\\,000\\,v}$, puis on renverse la fraction."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Calculer la dérivée $V_z'(v)$.",
+         "indice": "Dérivée d’un quotient. Garder les lettres $a$, $b$ et $c$."
+        },
+        {
+         "text": "\\mot{resoudre}{Résoudre} $V_z'(v)=0$. \\mot{deduire}{En déduire} $v_m$ et $V_z(v_m)$.",
+         "indice": "Poser $X=v^2$."
+        },
+        "Calculer la pente à cette vitesse."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Étudier les variations de $f$. Quelle est la meilleure vitesse ?"
      ],
-     "indice": "$810\\,000=30^4$.",
      "etapes": [
       {
-       "titre": "Dériver un quotient",
+       "q": 1,
+       "titre": "Dériver le quotient",
        "body": [
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "f’(v)",
+           "V_z'(v)",
            "=",
-           "72\\,000\\times\\dfrac{2v(v^4+810\\,000)-4v^3\\cdot v^2}{(v^4+810\\,000)^2}"
+           "\\dfrac{3v^2(av^4+bv^2+c)-v^3(4av^3+2bv)}{(av^4+bv^2+c)^2}"
           ],
           [
            "",
            "",
            "=",
-           "\\dfrac{144\\,000\\,v\\,(810\\,000-v^4)}{(v^4+810\\,000)^2}"
+           "\\dfrac{v^2\\,(-av^4+bv^2+3c)}{(av^4+bv^2+c)^2}"
           ]
          ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Résoudre",
+       "body": [
+        "Avec $X=v^2$ : $-aX^2+bX+3c=0$, et $\\Delta=b^2+12ac=\\blank[a3]{155\\,500}$.",
+        "La seule solution positive est $X\\approx7452$, donc $v_m=\\sqrt X\\approx\\blank[a4]{86{,}3}$ km/h.",
+        "$V_z(v_m)\\approx-0{,}697$ m/s $\\approx-2{,}51$ km/h. Avant $v_m$, la dérivée est positive ; après, elle est négative : c’est bien un maximum."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Diviser",
+       "body": [
+        "$\\dfrac{-2{,}51}{86{,}3}\\approx-0{,}029$ : un angle d’environ $1{,}7^\\circ$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Aller loin",
+   "title": "Quelle vitesse choisir ?",
+   "titleAr": "أبعد مسافة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La finesse est la distance parcourue pour $1$ m de hauteur perdue. On note $f(v)$ ce rapport ; il est négatif, comme $V_z$. On veut la finesse la plus grande possible en valeur absolue.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "planeur2",
+       "recit": true,
+       "aspect": 2.0377,
+       "alt": "Une droite issue de l’origine pivote jusqu’à toucher la courbe",
+       "legend": "La droite la plus douce touche la courbe"
+      }
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $f(v)=\\dfrac v{V_z(v)}$, avec les vitesses dans la même unité.",
+         "indice": "Diviser les deux distances par la durée du vol."
         },
-        "La finesse augmente jusqu’à $v=\\blank[a4]{30}$ m/s, puis diminue. C’est $108$ km/h."
+        {
+         "text": "\\mot{exprimer}{Exprimer} $f'(v)$ avec $V_z(v)$ et $V_z'(v)$. Montrer que $f'(v)=0$ équivaut à $v^4=\\dfrac ca$.",
+         "indice": "Remplacer $V_z$ et $V_z'$ par leurs formules."
+        },
+        "Calculer la vitesse $v_f$ de meilleure finesse, la vitesse verticale et la finesse.",
+        {
+         "text": "\\mot{donner}{Donner} l’équation de la tangente à la courbe de $V_z$ au point d’abscisse $v_f$. Que remarque-t-on ?",
+         "indice": "Regarder l’ordonnée à l’origine."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Le planeur est à $1000$ m d’altitude. Jusqu’où peut-il aller ?"
      ],
      "etapes": [
       {
-       "titre": "Utiliser la finesse",
+       "q": 1,
+       "titre": "Diviser par la durée",
        "body": [
-        "$f(30)=\\dfrac{72\\,000\\times900}{1\\,620\\,000}=\\blank[a5]{40}$. Depuis $1000$ m, il parcourt $\\blank[a6]{40}$ km sans vent."
+        "En une durée $t$, le planeur parcourt $d=v\\,t$ et change de hauteur de $h=V_z\\,t$. Donc $\\dfrac dh=\\dfrac v{V_z}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que la tangente à la courbe de $c$ au point d’abscisse $30$ passe par l’origine."
-     ],
-     "indice": "Comparer $c'(30)$ et $\\dfrac{c(30)}{30}$.",
-     "etapes": [
+      },
       {
-       "titre": "Comparer deux pentes",
+       "q": 2,
+       "titre": "Dériver",
        "body": [
-        "$c(30)=0{,}75$, donc $\\dfrac{c(30)}{30}=0{,}025$. Et $c'(30)=\\dfrac{810\\,000-270\\,000}{24\\,000\\times900}=\\blank[a7]{0{,}025}$. Même pente : la tangente passe par $O$. Les pilotes trouvent la vitesse idéale avec une règle, sur le graphique."
+        "$f'(v)=\\dfrac{V_z(v)-v\\,V_z'(v)}{V_z(v)^2}$, nul quand $V_z(v)=v\\,V_z'(v)$ :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{v^3}{av^4+bv^2+c}",
+           "=",
+           "\\dfrac{v^3(-av^4+bv^2+3c)}{(av^4+bv^2+c)^2}"
+          ],
+          [
+           "\\iff",
+           "av^4+bv^2+c",
+           "=",
+           "-av^4+bv^2+3c"
+          ],
+          [
+           "\\iff",
+           "v^4",
+           "=",
+           "\\dfrac ca"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Calculer",
+       "body": [
+        "$v_f=\\sqrt[4]{\\dfrac{850\\,000}{0{,}007}}\\approx\\blank[a5]{105}$ km/h. $V_z(v_f)\\approx-0{,}773$ m/s $\\approx-2{,}78$ km/h.",
+        "$f(v_f)\\approx\\dfrac{104{,}97}{-2{,}78}\\approx-37{,}7$ : le planeur avance de $\\blank[a6]{37{,}7}$ m quand il descend de $1$ m."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Tracer la tangente",
+       "body": [
+        "$y=V_z'(v_f)\\,x+V_z(v_f)-v_f\\,V_z'(v_f)$. Le dernier terme est nul : $y=V_z'(v_f)\\,x$. La tangente passe par l’\\blank[a7]{origine}.",
+        "Les pilotes s’en servent : ils mesurent la courbe en vol, puis tracent la droite qui part de l’origine et touche la courbe."
        ]
       }
      ]
@@ -199,8 +274,8 @@
       {
        "t": "ul",
        "items": [
-        "Rester longtemps en l’air et aller loin ne demandent pas la même vitesse.",
-        "$\\dfrac{c(v)}v$ est minimal quand la tangente passe par l’origine."
+        "Rester longtemps : le sommet de la courbe, à $86$ km/h.",
+        "Aller loin : la tangente qui passe par l’origine, à $105$ km/h."
        ]
       }
      ]

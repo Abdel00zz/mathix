@@ -1,0 +1,14 @@
+% r1 = 20, r2 = 150, milieu 85 ; I(85) = 20.56 et milieu de la corde 24.15
+%! vue -0.9:9.7 -1:4.9
+% etape {Deux adultes gagnent $r_1$ et $r_2{.}$} : | g=1 1.2s | a=1 0.6s
+% etape {\orange{Séparés} : en moyenne, le milieu de la corde.} : c=1 1.4s | d=1 0.6s
+% etape {\bleu{Ensemble} : chacun est taxé sur le revenu moyen.} : e=1 1s
+% bilan {La corde est au-dessus : \bleu{ensemble, on paie moins}.} : h=1 0.9s | p=1 0.5s
+\draw[->,opacity=\g] (0,0) -- (9.3,0) node[above] {$r$}; \draw[->,opacity=\g] (0,0) -- (0,4.6) node[left] {$I$};
+\draw[blue!60,line width=2.4pt,trace=\g] (0,0) -- (0.47,0) -- (1.222,0.12) -- (3.525,1.119) -- (7.52,3.489) -- (8.695,4.254);
+\draw[gray,dashed,opacity=\a] (0.94,0) -- (0.94,0.075) (7.05,0) -- (7.05,3.21); \node[opacity=\a] at (0.94,-.45) {$r_1$}; \node[opacity=\a] at (7.05,-.45) {$r_2$};
+\draw[orange,line width=2pt,trace=\c] (0.94,0.075) -- (7.05,3.21);
+\draw[gray,dashed,trace=\e] (3.995,0) -- (3.995,1.643); \node[opacity=\e] at (3.995,-.6) {$\dfrac{r_1+r_2}2$};
+\draw[line width=3pt,trace=\h] (3.995,1.643) -- (3.995,1.398);
+\fill[opacity=\a] (0.94,0.075) circle (3pt) (7.05,3.21) circle (3pt); \fill[orange,opacity=\d] (3.995,1.643) circle (3.6pt); \fill[blue,opacity=\e] (3.995,1.398) circle (3.6pt);
+\node[orange,above left,opacity=\d] at (3.995,1.643) {séparés}; \node[blue,below right,opacity=\e] at (3.995,1.398) {ensemble};

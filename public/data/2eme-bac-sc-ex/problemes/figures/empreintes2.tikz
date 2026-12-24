@@ -1,0 +1,17 @@
+% probabilités totales : 0,504 x 0,539 + 0,496 x 0,547 = 0,543
+%! vue -0.7:9.6 -2.9:2.9
+% etape {On choisit une personne : homme ou femme.} : | g=1 0.6s | a=1 1.4s
+% etape {Puis une minutie : terminaison $T$ ou bifurcation $B{.}$} : b=1 1.6s
+% etape {\bleu{Deux chemins} mènent à $T{.}$} : c=1 1.6s
+% bilan {On multiplie le long d’un chemin, puis on additionne.} : d=1 0.9s | p=1 0.5s
+\draw[thick,gray,trace=\a] (.2,.1) -- (2.5,1.4); \draw[thick,gray,trace=\a] (.2,-.1) -- (2.5,-1.4);
+\draw[thick,gray,trace=\b] (3.1,1.55) -- (5.4,2.2); \draw[thick,gray,trace=\b] (3.1,1.35) -- (5.4,.7);
+\draw[thick,gray,trace=\b] (3.1,-1.35) -- (5.4,-.7); \draw[thick,gray,trace=\b] (3.1,-1.55) -- (5.4,-2.2);
+\draw[blue,line width=2.4pt,trace=\c] (.2,.1) -- (2.5,1.4); \draw[blue,line width=2.4pt,trace=\c] (3.1,1.55) -- (5.4,2.2);
+\draw[blue,line width=2.4pt,trace=\c] (.2,-.1) -- (2.5,-1.4); \draw[blue,line width=2.4pt,trace=\c] (3.1,-1.35) -- (5.4,-.7);
+\fill[opacity=\g] (0,0) circle (3pt);
+\node[opacity=\a] at (2.8,1.45) {$H$}; \node[opacity=\a] at (2.8,-1.45) {$F$};
+\node[opacity=\b] at (5.7,2.25) {$T$}; \node[opacity=\b] at (5.7,.65) {$B$}; \node[opacity=\b] at (5.7,-.65) {$T$}; \node[opacity=\b] at (5.7,-2.25) {$B$};
+\node[above left,opacity=\a] at (1.5,.85) {$0{,}504$}; \node[below left,opacity=\a] at (1.5,-.85) {$0{,}496$};
+\node[above,opacity=\b] at (4.1,1.95) {$0{,}539$}; \node[below,opacity=\b] at (4.1,.95) {$0{,}461$}; \node[above,opacity=\b] at (4.1,-.95) {$0{,}547$}; \node[below,opacity=\b] at (4.1,-1.95) {$0{,}453$};
+\node[blue,right,opacity=\d] at (6.1,2.25) {$0{,}504\times0{,}539$}; \node[blue,right,opacity=\d] at (6.1,-.65) {$0{,}496\times0{,}547$};

@@ -39,6 +39,8 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
     if (/NaN/.test(t)) defaut(etat, `Valeur impossible dans le texte « ${t} »`);
     for (const m of t.matchAll(/\\([A-Za-z]+)/g)) if (m[1] === 'num' || lire(m[1]) !== undefined) defaut(etat, `\\${m[1]} n’est pas remplacé dans « ${t} »`);
   };
+  /* Une commande que ni KaTeX ni le moteur math ne connaît resterait écrite telle quelle, en rouge. */
+  const ecrit = (t, etat) => { for (const c of MT.inconnues(t)) defaut(etat, `Commande LaTeX inconnue : ${c}, dans « ${t} »`); };
   const essai = (etat) => {
     if (R.essais >= max) return;
     R.essais++;
@@ -48,8 +50,8 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
       const s = it.rend(code, { k: 50, variables: v, points: pts });
       if (/NaN|Infinity/.test(JSON.stringify(s.svg))) defaut(etat, 'Une coordonnée n’est pas un nombre.');
       for (const o of s.ignores) if (!R.ignores.includes(o)) R.ignores.push(o);
-      for (const e of s.etiquettes) net(e.tx || '', etat);
-      for (const a of D.affiche) if (!a.si || ev(a.si)) net(it.texte(a.t, { lire }), etat);
+      for (const e of s.etiquettes) { net(e.tx || '', etat); ecrit(e.tx || '', etat); }
+      for (const a of D.affiche) if (!a.si || ev(a.si)) { const t = it.texte(a.t, { lire }); net(t, etat); ecrit(t, etat); }
     });
   };
 
@@ -68,6 +70,11 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
     return true;
   });
   if (!pret) return R;
+  R.C.etape.forEach((e, i) => ecrit(e.t, `étape ${i + 1}`));
+  for (const g of R.C.guide) ecrit(g.t, 'guide');
+  for (const m of D.missions) ecrit(m.t, 'mission');
+  for (const c of [...D.curseurs, ...D.bascules]) ecrit(c.nom || '', 'réglage');
+  for (const c of D.choix) for (const n of c.noms) ecrit(n, 'réglage');
   essai('départ');
   // Chaque étape, et le milieu du mouvement qui y mène ; les réglages s'essaient ensuite sur la figure achevée.
   R.C.etape.forEach((e, i) => {

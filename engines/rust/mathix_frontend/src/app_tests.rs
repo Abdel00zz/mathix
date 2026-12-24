@@ -936,7 +936,7 @@ fn examens_unboxed_clean_rows_and_filters() {
     // Tout est replié par défaut : le premier clic déplie, le second replie.
     let open = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1300 }));
     let effs = open["effects"].as_array().unwrap();
-    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#exam-results .acc[data-acc="l-1"]"# && e["on"] == true), "{effs:?}");
+    assert!(effs.iter().any(|e| e["type"] == "set-class" && e["selector"] == r#"#dash-panel .acc[data-acc="l-1"]"# && e["on"] == true), "{effs:?}");
     assert!(!effs.iter().any(|e| e["type"] == "patch"), "toggling an entry must not re-render");
     let close = app.handle("event", &json!({ "action": "exam-open", "data": { "key": "l-1" }, "now": 1350 }));
     assert!(close["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-class" && e["on"] == false));
@@ -952,7 +952,7 @@ fn examens_unboxed_clean_rows_and_filters() {
     // Une ligne par exercice du thème : ni titre ni barème, lien direct vers l'exercice.
     // Année, session au centre, difficulté en étoiles à droite ; le numéro reste lu par le lecteur d'écran.
     assert!(arith.contains(r#"<span class="thm-sess"><span class="sess" data-sess="n">Normale</span></span>"#), "{arith}");
-    assert!(arith.contains(r#"<span class="idx-stars" title="Moyen">★★☆</span>"#), "{arith}");
+    assert!(arith.contains(r#"<span class="idx-stars" title="Moyen" role="img" aria-label="Moyen">★★☆</span>"#), "{arith}");
     assert!(arith.contains("· Exercice 1 · Moyen") && !arith.contains(r#"class="idx-sub">Exercice"#), "{arith}");
     assert!(!arith.contains("Arithmétique dans Z"), "exercise title must not be listed");
     assert!(!arith.contains("Exercice 2"), "off-theme exercise must not be listed");
@@ -1258,7 +1258,37 @@ fn orientation_active_class_direct_and_patch_in_place() {
 }
 
 #[test]
-fn olympiads_and_problems_smart_facet_filtering_without_search_bar() {
+fn les_problemes_se_rangent_par_theme_ou_par_niveau() {
+    let app = guest_app();
+    let doc = json!({
+        "themes": [{ "id": "suites", "name": "Suites" }, { "id": "geo", "name": "Géométrie" }, { "id": "vide", "name": "Thème vide" }],
+        "problemes": [
+            { "title": "Problème ardu ?", "theme": "suites", "difficulty": "difficile", "path": "data/c/problemes/a.json" },
+            { "title": "Problème simple ?", "theme": "suites", "difficulty": "facile", "path": "data/c/problemes/b.json" },
+            { "title": "Problème plan ?", "theme": "geo", "difficulty": "facile", "path": "data/c/problemes/c.json" }
+        ]
+    });
+    let store = &app.store;
+    let st = crate::views::dashboard::DashboardState::default();
+    let themes = crate::views::dashboard::DashboardState { prob_view: "themes".into(), ..Default::default() };
+    let vue = |st: &_, d: &serde_json::Value| crate::views::dashboard::render_problems_view("c", Some(d), st, store);
+    let h = vue(&st, &doc);
+    let place = |x: &str| h.find(x).unwrap_or_else(|| panic!("absent : {x}"));
+    assert!(place(">Sujets<") < place(">Thèmes<") && place(">Thèmes<") < place(">Niveaux<"));
+    assert!(!h.contains("acc-hd") && h.matches("clean-it__t").count() == 3, "« Sujets » : tous les noms, sans dépli");
+    let h = vue(&themes, &doc);
+    assert!(h.contains(r#"data-acc="pt-suites""#) && h.contains(r#"data-acc="pt-geo""#) && !h.contains("Thème vide"));
+    assert!(h.find("Problème simple").unwrap() < h.find("Problème ardu").unwrap(), "du plus simple au plus difficile");
+    assert!(!h.contains(r#"class="acc open""#), "tout est replié au départ");
+    let h = vue(&crate::views::dashboard::DashboardState { prob_view: "niveaux".into(), exam_open: "pn-1".into(), ..Default::default() }, &doc);
+    assert!(h.contains(r#"class="acc open" data-acc="pn-1""#) && h.contains(r#"data-acc="pn-3""#) && !h.contains("pn-2"));
+    assert!(h.contains(r#"<li class="acc-sub">Géométrie</li>"#));
+    let un = json!({ "themes": [], "problemes": [doc["problemes"][0]] });
+    assert!(!vue(&st, &un).contains("acc-hd"), "un seul thème : la liste seule");
+}
+
+#[test]
+fn olympiads_smart_facet_filtering_without_search_bar() {
     let mut app = guest_app();
     let _ = app.handle("init", &json!({
         "isAdmin": false,

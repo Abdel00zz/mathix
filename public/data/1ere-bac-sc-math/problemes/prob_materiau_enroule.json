@@ -2,21 +2,21 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Quelle longueur de papier dans un rouleau ?",
-  "titleAr": "كم متراً من الورق في اللفافة؟",
+  "title": "La longueur d’un matériau enroulé",
+  "titleAr": "طول مادة ملفوفة",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Un rouleau de papier, de tissu ou de ruban adhésif : on voit son épaisseur, mais pas sa longueur. Le dérouler en entier serait long.",
-   "Une règle suffit. On mesure trois petites choses sur le rouleau, et une somme donne les mètres."
+   "Moquette, papier, ruban adhésif : on les range en rouleaux. Pour connaître la longueur, faut-il tout dérouler ?",
+   "Non. Trois mesures suffisent : le rayon du tube, le rayon du rouleau et l’épaisseur."
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Tour par tour",
+   "court": "Compter les tours",
    "title": "Que mesure un tour ?",
    "titleAr": "طول كل لفة",
    "blocks": [
@@ -24,96 +24,111 @@
      "type": "idee",
      "title": "",
      "body": [
-      "Le tube a pour rayon $r=2$ cm. Le rouleau plein a pour rayon $R=6$ cm. Le papier a une épaisseur $e=0{,}02$ cm. On considère chaque tour comme un cercle, pris au milieu du papier.",
+      "Le tube a un rayon $r$, le matériau une épaisseur $e$, et le rouleau plein un rayon $R$. On fait $n$ tours. On suppose que chaque tour est un cercle parfait, avec le rayon qu’il a au début du tour.",
       {
        "t": "figure",
        "kind": "tikz",
-       "ref": "materiau_enroule",
+       "ref": "materiau_enroule2",
        "recit": true,
-       "aspect": 1.8788,
-       "alt": "Un rouleau se déroule en une bande dont l’aire est la même",
-       "legend": "Le rouleau devient une longue bande"
+       "aspect": 2.4,
+       "alt": "Un tube de rayon r entouré de tours successifs d’épaisseur e",
+       "legend": "Le rayon grandit de $e$ à chaque tour"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Combien de tours $n$ y a-t-il ?"
-     ],
-     "indice": "Les tours remplissent la largeur $R-r$.",
-     "etapes": [
       {
-       "titre": "Compter les tours",
-       "body": [
-        "$n=\\dfrac{R-r}e=\\dfrac4{0{,}02}=\\blank[a1]{200}$ tours."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quelle est la longueur du premier tour ? Du deuxième ?",
+         "indice": "Périmètre d’un cercle : $2\\pi\\times$ rayon."
+        },
+        "Quelle est la longueur du tour $k$ ?",
+        {
+         "text": "\\mot{calculer}{Calculer} la longueur totale $L_1$ de $n$ tours, en fonction de $r$, $n$ et $e$.",
+         "indice": "$1+2+\\dots+(n-1)=\\dfrac{n(n-1)}2$."
+        },
+        "\\mot{exprimer}{Exprimer} $R-r$ en fonction de $n$ et $e$.",
+        {
+         "text": "\\mot{deduire}{En déduire} $L_1$ en fonction de $r$, $R$ et $e$.",
+         "indice": "Remplacer $n$ par $\\dfrac{R-r}e$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quel est le rayon du premier tour ? Du tour $k$ ?"
      ],
-     "indice": "Au milieu de l’épaisseur : $r+\\dfrac e2$, puis on ajoute $e$ à chaque tour.",
      "etapes": [
       {
-       "titre": "Placer le tour $k$",
+       "q": 1,
+       "titre": "Mesurer deux tours",
        "body": [
-        "Premier tour : $r+\\dfrac e2$. Tour $k$ : $r+\\left(k-\\dfrac12\\right)e$."
+        "Premier tour : $2\\pi r$. Au deuxième, le rayon a grandi de $e$ : $\\blank[a1]{2\\pi(r+e)}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} les longueurs $\\ell_1,\\ell_2,\\dots,\\ell_n$ forment une suite arithmétique. \\mot{donner}{Donner} sa raison."
-     ],
-     "indice": "Périmètre d’un cercle : $2\\pi\\times$ rayon.",
-     "etapes": [
+      },
       {
-       "titre": "Passer aux longueurs",
+       "q": 2,
+       "titre": "Généraliser",
        "body": [
-        "$\\ell_k=2\\pi\\left(r+\\left(k-\\frac12\\right)e\\right)$, donc $\\ell_{k+1}-\\ell_k=\\blank[a2]{2\\pi e}$ : la suite est arithmétique."
+        "Avant le tour $k$, on a déjà fait $k-1$ tours : $\\blank[a2]{2\\pi\\big(r+(k-1)e\\big)}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que la longueur totale est $L=\\pi n(R+r)$."
-     ],
-     "indice": "Somme arithmétique : nombre de termes $\\times$ moyenne du premier et du dernier.",
-     "etapes": [
+      },
       {
+       "q": 3,
        "titre": "Additionner",
        "body": [
-        "Le premier rayon est $r+\\dfrac e2$, le dernier est $R-\\dfrac e2$. Leur somme est $R+r$.",
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "L",
+           "L_1",
            "=",
-           "n\\times\\dfrac{\\ell_1+\\ell_n}2"
+           "2\\pi\\big(nr+e(1+2+\\dots+(n-1))\\big)"
           ],
           [
            "",
            "",
            "=",
-           "n\\times\\dfrac{2\\pi(R+r)}2"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\pi n(R+r)"
+           "2\\pi nr+\\pi e\\,n(n-1)"
           ]
          ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Lire l’épaisseur",
+       "body": [
+        "$n$ tours d’épaisseur $e$ : $R-r=\\blank[a3]{ne}$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Remplacer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "L_1",
+           "=",
+           "\\pi n\\big(2r+ne-e\\big)"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\pi\\,\\dfrac{R-r}e\\,\\big(2r+R-r-e\\big)"
+          ]
+         ]
+        },
+        {
+         "t": "eq",
+         "text": "$L_1=\\frac{\\pi(R-r)(R+r-e)}e$",
+         "encadre": true
         }
        ]
       }
@@ -123,82 +138,176 @@
   },
   {
    "id": "b",
-   "court": "La formule",
-   "title": "Peut-on aller plus vite ?",
-   "titleAr": "طريقة أسرع",
+   "court": "Mieux mesurer",
+   "title": "Peut-on être plus juste ?",
+   "titleAr": "نموذج أدق",
    "blocks": [
     {
-     "type": "question",
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Pendant un tour, le rayon augmente de $e$. On prend donc, pour chaque tour, le rayon moyen : la moyenne entre le début et la fin du tour.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "materiau_enroule",
+       "recit": true,
+       "aspect": 1.8788,
+       "alt": "Un rouleau se déroule en une longue bande mince",
+       "legend": "On déroule : la tranche garde la même aire"
+      }
+     ]
+    },
+    {
+     "type": "questions",
      "enonce": [
-      "En remplaçant $n$, montrer que $L=\\dfrac{\\pi(R^2-r^2)}e$."
+      {
+       "t": "ol",
+       "items": [
+        "Quel est le rayon moyen du premier tour ? Du tour $k$ ?",
+        {
+         "text": "Calculer la longueur totale $L_2$ en fonction de $r$, $n$ et $e$.",
+         "indice": "$1+3+5+\\dots+(2n-1)=n^2$."
+        },
+        "En déduire $L_2$ en fonction de $r$, $R$ et $e$."
+       ]
+      }
      ],
-     "indice": "$n=\\dfrac{R-r}e$ et une identité remarquable.",
      "etapes": [
       {
-       "titre": "Remplacer $n$",
+       "q": 1,
+       "titre": "Prendre la moyenne",
+       "body": [
+        "Premier tour : $r+\\dfrac e2$. Tour $k$ : $\\blank[a4]{r+(2k-1)\\dfrac e2}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Additionner",
        "body": [
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "L",
+           "L_2",
            "=",
-           "\\pi\\times\\dfrac{R-r}e\\times(R+r)"
+           "2\\pi nr+\\pi e\\big(1+3+\\dots+(2n-1)\\big)"
           ],
           [
            "",
            "",
            "=",
-           "\\dfrac{\\pi(R^2-r^2)}e"
+           "2\\pi nr+\\pi e\\,n^2"
           ]
          ]
         }
        ]
+      },
+      {
+       "q": 3,
+       "titre": "Remplacer",
+       "body": [
+        "$ne=R-r$, donc $L_2=\\pi n(2r+ne)=\\pi n(R+r)$.",
+        {
+         "t": "eq",
+         "text": "$L_2=\\frac{\\pi(R^2-r^2)}e$",
+         "encadre": true
+        },
+        "On le voit sur la figure : la tranche du rouleau a pour aire $\\pi(R^2-r^2)$, la bande déroulée $L_2\\times e$. C’est la même aire."
+       ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Trois rouleaux",
+   "title": "Quelle longueur ?",
+   "titleAr": "ثلاث لفات",
+   "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "Retrouver cette formule avec des aires, sans aucune somme."
-     ],
-     "indice": "Regarder le rouleau de côté, puis la bande étalée.",
-     "etapes": [
+     "type": "idee",
+     "title": "",
+     "body": [
       {
-       "titre": "Comparer deux aires",
-       "body": [
-        "De côté, le papier remplit une couronne d’aire $\\blank[a3]{\\pi R^2-\\pi r^2}$. Étalé, il forme un rectangle d’aire $\\blank[a4]{L\\times e}$. C’est le même papier, donc la même aire."
+       "t": "table",
+       "head": [
+        "Rouleau",
+        "$r$",
+        "$R$",
+        "$e$"
+       ],
+       "rows": [
+        [
+         "Moquette",
+         "$4$ cm",
+         "$20$ cm",
+         "$1$ cm"
+        ],
+        [
+         "Papier toilette",
+         "$2$ cm",
+         "$5{,}5$ cm",
+         "$0{,}4$ mm"
+        ],
+        [
+         "Ruban adhésif",
+         "$1{,}8$ cm",
+         "$2{,}5$ cm",
+         "$0{,}0028$ cm"
+        ]
        ]
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} la longueur du rouleau en mètres."
-     ],
-     "etapes": [
       {
-       "titre": "Calculer",
-       "body": [
-        "$L=\\dfrac{\\pi(36-4)}{0{,}02}\\approx5027$ cm, soit environ $\\blank[a5]{50}$ m."
+       "t": "ol",
+       "items": [
+        "Calculer la longueur de moquette avec les deux formules.",
+        {
+         "text": "Calculer la longueur de papier.",
+         "indice": "Tout écrire en centimètres."
+        },
+        "Calculer la longueur de ruban adhésif.",
+        {
+         "text": "\\mot{comparer}{Comparer} les deux formules. Quand sont-elles presque égales ?",
+         "indice": "Calculer $L_2-L_1$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On a utilisé la moitié du papier. Quel est le nouveau rayon ? Reste-t-il la moitié des tours ?"
      ],
-     "indice": "L’aire de la tranche est divisée par deux, pas le rayon.",
      "etapes": [
       {
-       "titre": "Couper l’aire en deux",
+       "q": 1,
+       "titre": "Dérouler la moquette",
        "body": [
-        "$R'^2-4=\\dfrac{32}2=16$, donc $R'=\\sqrt{20}\\approx4{,}5$ cm.",
-        "Il reste $\\dfrac{4{,}47-2}{0{,}02}\\approx\\blank[a6]{124}$ tours sur $200$. Les tours extérieurs sont plus longs : le rouleau paraît encore bien plein quand la moitié est partie."
+        "$L_1=\\pi\\times16\\times23\\approx1156$ cm et $L_2=\\pi\\times384\\approx1206$ cm : environ $\\blank[a5]{12}$ m."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Dérouler le papier",
+       "body": [
+        "$e=0{,}04$ cm. $L_1\\approx2051$ cm et $L_2\\approx2062$ cm : environ $\\blank[a6]{20{,}6}$ m."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Dérouler le ruban",
+       "body": [
+        "$L_1\\approx3375$ cm et $L_2\\approx3377$ cm : environ $\\blank[a7]{33{,}8}$ m. Les rouleaux de bureau font souvent $33$ m."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Comparer",
+       "body": [
+        "$L_2-L_1=\\pi(R-r)$ : l’écart ne dépend pas de $e$. Il vaut $50$ cm pour la moquette, $2$ cm pour le ruban. Il compte peu quand le matériau est très \\blank[a8]{fin}, car la longueur est alors très grande."
        ]
       }
      ]
@@ -210,8 +319,8 @@
       {
        "t": "ul",
        "items": [
-        "Longueur enroulée : $L=\\dfrac{\\pi(R^2-r^2)}e$.",
-        "Une même quantité calculée de deux façons donne souvent la formule la plus courte."
+        "$1+2+\\dots+n=\\dfrac{n(n+1)}2$ et $1+3+\\dots+(2n-1)=n^2$.",
+        "Longueur $=$ aire de la tranche $\\div$ épaisseur."
        ]
       }
      ]

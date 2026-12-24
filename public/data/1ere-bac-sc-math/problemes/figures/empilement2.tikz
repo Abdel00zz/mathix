@@ -1,0 +1,31 @@
+% angle q de 90 à 60 ; densité pi/(4 sin q)
+%! vue -1:10.8 -1:4
+%! calcule d = pi/(4*sin(\q))
+% etape {À $90^\circ{,}$ les centres forment un carré.} : q=90 | g=1 1.4s | a=1 0.6s
+% etape {On fait glisser les rangées : elles se rapprochent.} : q=60 4s
+% etape {À $60^\circ{,}$ chaque disque en touche six.} : b=1 0.8s
+% bilan {Le rangement en \bleu{quinconce} remplit $91\,\%$ de la place.} : p=1 0.8s
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({0+0*cos(\q)},{0*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({1+0*cos(\q)},{0*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({2+0*cos(\q)},{0*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({3+0*cos(\q)},{0*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({4+0*cos(\q)},{0*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({0+1*cos(\q)},{1*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({1+1*cos(\q)},{1*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({2+1*cos(\q)},{1*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({3+1*cos(\q)},{1*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({4+1*cos(\q)},{1*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({0+2*cos(\q)},{2*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({1+2*cos(\q)},{2*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({2+2*cos(\q)},{2*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({3+2*cos(\q)},{2*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({4+2*cos(\q)},{2*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({0+3*cos(\q)},{3*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({1+3*cos(\q)},{3*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({2+3*cos(\q)},{3*sin(\q)}) circle (.5);
+\filldraw[fill=blue!26,draw=blue,opacity=\g] ({3+3*cos(\q)},{3*sin(\q)}) circle (.5);
+\filldraw[fill=blue!16,draw=blue,opacity=\g] ({4+3*cos(\q)},{3*sin(\q)}) circle (.5);
+
+\draw[orange,line width=1.8pt,opacity=\a] (1,0) -- (2,0) -- ({2+cos(\q)},{sin(\q)}) -- ({1+cos(\q)},{sin(\q)}) -- cycle;
+\draw[orange,thick,opacity=\a] (1.32,0) arc (0:\q:.32);
+\node[right,opacity=\a] at (6.6,2.4) {$\theta=\num[0]{\q}^\circ$}; \node[right,blue,opacity=\a,pulse=\p] at (6.6,1.5) {densité : $\num[2]{\d}$};

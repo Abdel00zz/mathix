@@ -103,27 +103,17 @@ const COULEURS = { black: '#1b1818', blue: '#1414c8', violet: '#6a3d9a', green: 
 /** Valeurs simples d'une étape (les points se placent à part). */
 export const valeursEtape = (e) => Object.fromEntries(Object.entries(e?.v || {}).filter(([, x]) => !Array.isArray(x)));
 
-/* Les mots prennent la couleur du trait qu'ils expliquent. */
-const TEINTES = { bleu: 'blue', viol: 'violet', vrai: 'green', orange: 'orange' };
-/** Phrase où `$…$` est une formule ; `\bleu{…}`, `\viol{…}`, `\orange{…}`, `\vrai{…}` colorent un mot ou un morceau de formule. */
-export function phrase(t, tex) {
-  // Morceaux : un mot coloré (qui peut contenir des formules), une formule, ou du texte.
-  const R = /\\(bleu|viol|vrai|orange)\{((?:[^{}$]|\$[^$]*\$)*)\}|\$[^$]*\$|[^$\\]+|\\/g;
-  return [...t.matchAll(R)].flatMap(([x, c, mot]) => {
-    if (!c) return simple(x, tex);
-    const b = el('b', `t-${c}`);
-    b.append(...simple(mot, tex));
-    return b;
-  });
+/** Une phrase de la figure : le même LaTeX que ses étiquettes, et `\bleu{…}`, `\orange{…}`, `\viol{…}` pour la couleur du trait qu'elle explique. */
+function phrase(t, MT) {
+  const s = el('span');
+  s.innerHTML = MT.ecritTexte(t);
+  return [...s.childNodes];
 }
-function simple(t, tex) {
-  return t.split('$').map((x, i) => {
-    if (!(i % 2)) return document.createTextNode(x.replace(/ (?=[:;?!])/g, '\u202f'));
-    const m = el('span', 'mf'), h = tex(x.replace(/\\(bleu|viol|vrai|orange)\{/g, (_, c) => `\\textcolor{${COULEURS[TEINTES[c]]}}{`));
-    if (h === null || h === undefined) m.textContent = x; else m.innerHTML = h;
-    return m;
-  });
-}
+
+/** Le moteur écrit ses formules avec le KaTeX de la page, les commandes du moteur math et les couleurs des figures. */
+export const brancherFormules = (MT, tex) => MT.choisisKatex({
+  renderToString(s) { const h = tex(developpe(moderniser(s))); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; },
+}, COULEURS);
 
 /**
  * Monte la figure `code` dans `box` (.fig-box) ; `cible` (.xp-tikz) reçoit le dessin.
@@ -133,7 +123,7 @@ function simple(t, tex) {
 export function monterFigure(box, cible, code, { MT, tex = () => null, fait = () => false, lectures = false }) {
   if (box._fig) return box._fig;
   const stage = box.querySelector('.stage'), C = commentaires(code);
-  MT.choisisKatex({ renderToString(s) { const h = tex(developpe(moderniser(s))); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
+  brancherFormules(MT, tex);
 
   const trouves = () => Object.fromEntries(C.trou.map((t) => [t.n, fait(t.rep) ? 1 : 0]));
   const large = box.clientWidth || cible.clientWidth || 500;
@@ -280,7 +270,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     say.classList.toggle('la', !!t);
     if (!t || say.dataset.t === t) return;
     say.dataset.t = t;
-    say.replaceChildren(...phrase(t, tex));
+    say.replaceChildren(...phrase(t, MT));
   }
   if (C.guide.length) {
     const viser = (g) => { if (g !== vise) { vise = g; dire(g ? g.t : ''); } };
@@ -311,7 +301,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     const T = E.map((e, i) => {
       const li = el('li', e.bilan ? 'fin' : ''), b = el('button');
       b.type = 'button';
-      b.append(...phrase(e.t, tex));
+      b.append(...phrase(e.t, MT));
       li.append(b);
       pas.append(li);
       const q = el('button');

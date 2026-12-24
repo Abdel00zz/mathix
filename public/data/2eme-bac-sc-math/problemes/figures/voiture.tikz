@@ -1,13 +1,27 @@
-% C(t) = (160000(1-.85^t)+1000t^2)/t ; y = (C-22000)/900 ; min 7,28 -> 22526
-%! vue -2:9 -0.9:4.8
-%! calcule y = ((160000*(1-.85^\t)+1000*\t*\t)/\t-22000)/900
-% etape {Revendre très tôt coûte cher : la voiture neuve perd beaucoup.} : t=1.2 | g=1 1.2s | m=1 0.6s
-% etape {Chaque année gardée fait baisser le coût moyen.} : t=7.28 3.6s
-% etape {Puis les réparations l’emportent.} : t=14.4 2.6s | t=7.28 1.8s
-% bilan {Le bon moment : un peu après \bleu{sept ans}.} : i=1 0.8s | p=1 0.5s
-\draw[->,opacity=\g] (0,0) -- (8.6,0) node[below] {ans}; \draw[->,opacity=\g] (0,0) -- (0,4.3) node[right] {coût par an};
-\foreach \k in {2,4,10,12,14} {\draw[gray,opacity=\g] (.55*\k,-.07) -- (.55*\k,.07); \node[gray,opacity=\g] at (.55*\k,-.42) {$\k$};}
-\node[gray,left,opacity=\g] at (0,2.222) {$24\,000$}; \draw[gray,opacity=\g] (-.07,2.222) -- (.07,2.222);
-\draw[blue!55,line width=2pt,trace=\g] (0.660,3.138) -- (0.770,2.952) -- (0.880,2.775) -- (0.990,2.605) -- (1.100,2.444) -- (1.210,2.291) -- (1.320,2.146) -- (1.430,2.009) -- (1.540,1.878) -- (1.650,1.756) -- (1.760,1.640) -- (1.870,1.531) -- (1.980,1.429) -- (2.090,1.333) -- (2.200,1.244) -- (2.310,1.161) -- (2.420,1.085) -- (2.530,1.014) -- (2.640,0.949) -- (2.750,0.890) -- (2.860,0.837) -- (2.970,0.789) -- (3.080,0.747) -- (3.190,0.709) -- (3.300,0.677) -- (3.410,0.650) -- (3.520,0.627) -- (3.630,0.610) -- (3.740,0.597) -- (3.850,0.589) -- (3.960,0.585) -- (4.070,0.585) -- (4.180,0.590) -- (4.290,0.598) -- (4.400,0.611) -- (4.510,0.628) -- (4.620,0.649) -- (4.730,0.673) -- (4.840,0.702) -- (4.950,0.733) -- (5.060,0.769) -- (5.170,0.808) -- (5.280,0.850) -- (5.390,0.896) -- (5.500,0.944) -- (5.610,0.996) -- (5.720,1.052) -- (5.830,1.110) -- (5.940,1.171) -- (6.050,1.235) -- (6.160,1.302) -- (6.270,1.371) -- (6.380,1.444) -- (6.490,1.519) -- (6.600,1.596) -- (6.710,1.677) -- (6.820,1.759) -- (6.930,1.844) -- (7.040,1.932) -- (7.150,2.022) -- (7.260,2.114) -- (7.370,2.208) -- (7.480,2.305) -- (7.590,2.404) -- (7.700,2.505) -- (7.810,2.607) -- (7.920,2.712) -- (8.030,2.819);
-\draw[gray,dashed,opacity=\i] (4.004,0) -- (4.004,.584); \node[blue,opacity=\i] at (4.004,-.42) {$7{,}3$};
-\fill[orange,opacity=\m,pulse=\p] ({.55*\t},\y) circle (3.4pt);
+% 0,8 puis 0,85 puis 0,9 deux fois puis 0,93 par an ; C(5,33) = 0,5
+%! vue -1:9.9 -0.9:4.6
+% etape {Neuve, elle vaut \bleu{$100\,\%$} de son prix.} : n=0 | g=1 1.2s
+% etape {La première année, elle perd $20\,\%{.}$} : n=1 1.4s ~lineaire | a=1 0.6s
+% etape {Puis elle perd de moins en moins vite.} : n=15 5s ~lineaire
+% bilan {Après $5$ ans et $4$ mois : \orange{la moitié du prix}.} : h=1 1.3s | p=1 0.5s
+\draw[->,opacity=\g] (0,0) -- (9.4,0) node[above] {ans}; \draw[->,opacity=\g] (0,0) -- (0,4.4);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-0)}] (0,4) -- (0.15,3.783) -- (0.3,3.578) -- (0.45,3.384) -- (0.6,3.2);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-1)}] (0.6,3.2) -- (0.75,3.073) -- (0.9,2.95) -- (1.05,2.833) -- (1.2,2.72);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-2)}] (1.2,2.72) -- (1.35,2.649) -- (1.5,2.58) -- (1.65,2.513) -- (1.8,2.448);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-3)}] (1.8,2.448) -- (1.95,2.384) -- (2.1,2.322) -- (2.25,2.262) -- (2.4,2.203);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-4)}] (2.4,2.203) -- (2.55,2.164) -- (2.7,2.125) -- (2.85,2.086) -- (3,2.049);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-5)}] (3,2.049) -- (3.15,2.012) -- (3.3,1.976) -- (3.45,1.94) -- (3.6,1.906);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-6)}] (3.6,1.906) -- (3.75,1.871) -- (3.9,1.838) -- (4.05,1.805) -- (4.2,1.772);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-7)}] (4.2,1.772) -- (4.35,1.74) -- (4.5,1.709) -- (4.65,1.678) -- (4.8,1.648);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-8)}] (4.8,1.648) -- (4.95,1.618) -- (5.1,1.589) -- (5.25,1.561) -- (5.4,1.533);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-9)}] (5.4,1.533) -- (5.55,1.505) -- (5.7,1.478) -- (5.85,1.452) -- (6,1.425);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-10)}] (6,1.425) -- (6.15,1.4) -- (6.3,1.375) -- (6.45,1.35) -- (6.6,1.326);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-11)}] (6.6,1.326) -- (6.75,1.302) -- (6.9,1.278) -- (7.05,1.255) -- (7.2,1.233);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-12)}] (7.2,1.233) -- (7.35,1.211) -- (7.5,1.189) -- (7.65,1.168) -- (7.8,1.147);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-13)}] (7.8,1.147) -- (7.95,1.126) -- (8.1,1.106) -- (8.25,1.086) -- (8.4,1.066);
+\draw[blue,line width=2.4pt,line cap=round,trace={borne(\n-14)}] (8.4,1.066) -- (8.55,1.047) -- (8.7,1.028) -- (8.85,1.01) -- (9,0.992);
+\draw[gray,opacity=\g] (3,-.07) -- (3,.07); \node[gray,opacity=\g] at (3,-.42) {$5$};
+\draw[gray,opacity=\g] (6,-.07) -- (6,.07); \node[gray,opacity=\g] at (6,-.42) {$10$};
+\draw[gray,opacity=\g] (9,-.07) -- (9,.07); \node[gray,opacity=\g] at (9,-.42) {$15$};
+\fill[blue,opacity=\g] (0,4) circle (3.2pt); \node[left,opacity=\g] at (0,4) {$1$}; \draw[gray,dashed,opacity=\a] (0,3.2) -- (.6,3.2) -- (.6,0); \node[left,opacity=\a] at (0,3.2) {$0{,}8$}; \fill[blue,opacity=\a] (.6,3.2) circle (3pt);
+\draw[orange,line width=1.6pt,dashed,trace=\h] (0,2) -- (3.2,2) -- (3.2,0); \node[left,orange,opacity=\h] at (0,2) {$0{,}5$}; \fill[orange,opacity=\h] (3.2,2) circle (3.4pt);

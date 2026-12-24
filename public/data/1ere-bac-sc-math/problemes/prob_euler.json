@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Trois centres sur une même droite ?",
-  "titleAr": "ثلاثة مراكز على مستقيم واحد؟",
+  "title": "La droite d’Euler",
+  "titleAr": "مستقيم أويلر",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Un triangle a plusieurs centres. Celui des médianes, où il tient en équilibre. Celui du cercle qui passe par les sommets. Celui des hauteurs.",
-   "Pendant deux mille ans, personne n’a vu qu’ils sont toujours alignés. Leonhard Euler le découvre en 1765, par un calcul."
+   "Dans un triangle, on peut construire trois centres très différents : avec les médiatrices, les médianes et les hauteurs.",
+   "En 1767, Leonhard Euler montre une chose surprenante : ces trois points sont toujours alignés. Voici deux preuves."
   ],
   "portrait": {
    "name": "Leonhard Euler",
@@ -22,80 +22,97 @@
  "sections": [
   {
    "id": "a",
-   "court": "Un exemple",
-   "title": "Que donne le calcul ?",
-   "titleAr": "مثال عددي",
+   "court": "Trois centres",
+   "title": "Où sont-ils ?",
+   "titleAr": "ثلاثة مراكز",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On prend $A(2\\,;4)$, $B(0\\,;0)$ et $C(6\\,;0)$. On note $O$ le centre du cercle circonscrit, $G$ le centre de gravité, $H$ l’orthocentre.",
+      "$ABC$ est un triangle ni équilatéral ni rectangle.",
+      {
+       "t": "ul",
+       "items": [
+        "$O$ est le centre du cercle circonscrit : les médiatrices s’y coupent.",
+        "$G$ est le centre de gravité : les médianes s’y coupent.",
+        "$H$ est l’orthocentre : les hauteurs s’y coupent."
+       ]
+      },
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "euler",
        "recit": true,
        "aspect": 1.0488,
-       "alt": "Triangle dont un sommet bouge : O, G et H restent alignés",
+       "alt": "Un sommet du triangle se déplace ; O, G et H bougent et restent alignés",
        "legend": "Le triangle change, l’alignement reste"
-      }
+      },
+      "On part du vecteur $\\vec{OA}+\\vec{OB}+\\vec{OC}$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} les coordonnées de $G$."
-     ],
-     "etapes": [
       {
-       "titre": "Prendre la moyenne",
-       "body": [
-        "$G\\left(\\dfrac{2+0+6}3\\,;\\dfrac{4}3\\right)=\\left(\\blank[a1]{\\dfrac83}\\,;\\dfrac43\\right)$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $\\vec{OA}+\\vec{OB}+\\vec{OC}=3\\,\\vec{OG}$.",
+         "indice": "$\\vec{GA}+\\vec{GB}+\\vec{GC}=\\vec0$."
+        },
+        {
+         "text": "Le point $M$ vérifie $\\vec{OM}=\\vec{OA}+\\vec{OB}+\\vec{OC}$, et $I$ est le milieu de $[BC]$. Montrer que $(OI)$ est perpendiculaire à $(BC)$.",
+         "indice": "$OB=OC$."
+        },
+        {
+         "text": "Montrer que $\\vec{AM}=2\\,\\vec{OI}$.",
+         "indice": "$\\vec{OB}+\\vec{OC}=2\\,\\vec{OI}$."
+        },
+        "\\mot{deduire}{En déduire} que $M$ est sur la hauteur issue de $A$. Où se trouve $M$ ?",
+        "Écrire une égalité entre $\\vec{OH}$ et $\\vec{OG}$, puis conclure."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer les coordonnées de $O$."
      ],
-     "indice": "$O$ est sur la médiatrice de $[BC]$, et $OA=OB$.",
      "etapes": [
       {
-       "titre": "Égaler deux distances",
+       "q": 1,
+       "titre": "Passer par G",
        "body": [
-        "$O(3\\,;y)$ avec $9+y^2=1+(4-y)^2$. On trouve $8y=8$, donc $O(3\\,;\\blank[a2]{1})$."
+        "$\\vec{OA}+\\vec{OB}+\\vec{OC}=3\\,\\vec{OG}+\\vec{GA}+\\vec{GB}+\\vec{GC}=\\blank[a1]{3\\,\\vec{OG}}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer les coordonnées de $H$."
-     ],
-     "indice": "La hauteur issue de $A$ est verticale. $\\vec{BH}\\cdot\\vec{AC}=0$.",
-     "etapes": [
+      },
       {
-       "titre": "Annuler un produit scalaire",
+       "q": 2,
+       "titre": "Utiliser le cercle",
        "body": [
-        "$H(2\\,;h)$ et $\\vec{AC}(4\\,;-4)$ : $8-4h=0$, donc $H(2\\,;\\blank[a3]{2})$."
+        "$O$ et $I$ sont à égale distance de $B$ et de $C$ : $(OI)$ est la \\blank[a2]{médiatrice} de $[BC]$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $O$, $G$ et $H$ sont alignés."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Comparer deux vecteurs",
+       "q": 3,
+       "titre": "Soustraire",
        "body": [
-        "$\\vec{OH}(-1\\,;1)$ et $\\vec{OG}\\left(-\\dfrac13\\,;\\dfrac13\\right)$ : $\\vec{OH}=\\blank[a4]{3}\\,\\vec{OG}$. Les trois points sont alignés."
+        "$\\vec{AM}=\\vec{OM}-\\vec{OA}=\\vec{OB}+\\vec{OC}=2\\,\\vec{OI}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Reconnaître les hauteurs",
+       "body": [
+        "$(AM)$ est parallèle à $(OI)$, donc perpendiculaire à $(BC)$ : c’est la hauteur issue de $A$. De même avec $B$ et $C$. $M$ est sur les trois hauteurs : $M=\\blank[a3]{H}$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Conclure",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$\\vec{OH}=3\\,\\vec{OG}$",
+         "encadre": true
+        },
+        "Les deux vecteurs sont colinéaires : $O$, $G$ et $H$ sont alignés."
        ]
       }
      ]
@@ -104,99 +121,83 @@
   },
   {
    "id": "b",
-   "court": "La preuve",
-   "title": "Pourquoi est-ce toujours vrai ?",
-   "titleAr": "البرهان",
+   "court": "Avec une symétrie",
+   "title": "Sans calcul de vecteurs ?",
+   "titleAr": "برهان بالتماثل",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Dans un triangle quelconque, on définit le point $M$ par $\\vec{OM}=\\vec{OA}+\\vec{OB}+\\vec{OC}$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $\\vec{OM}=3\\,\\vec{OG}$."
-     ],
-     "indice": "$G$ est l’isobarycentre de $A$, $B$, $C$.",
-     "etapes": [
+      "Voici la seconde preuve. $D$ est le symétrique de $C$ par rapport à $O$, et $K$ est le milieu de $[AB]$.",
       {
-       "titre": "Utiliser le barycentre",
-       "body": [
-        "$\\vec{GA}+\\vec{GB}+\\vec{GC}=\\vec0$ donne $\\vec{OA}+\\vec{OB}+\\vec{OC}=\\blank[a5]{3}\\,\\vec{OG}$."
-       ]
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "euler2",
+       "recit": true,
+       "aspect": 1.2121,
+       "alt": "Le point D complète le parallélogramme AHBD, dont K est le centre",
+       "legend": "Un parallélogramme apparaît"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Montrer que $\\vec{AM}\\cdot\\vec{BC}=0$."
-     ],
-     "indice": "$\\vec{AM}=\\vec{OB}+\\vec{OC}$ et $\\vec{BC}=\\vec{OC}-\\vec{OB}$.",
-     "etapes": [
       {
-       "titre": "Développer",
-       "body": [
+       "t": "ol",
+       "items": [
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "\\vec{AM}\\cdot\\vec{BC}",
-           "=",
-           "(\\vec{OC}+\\vec{OB})\\cdot(\\vec{OC}-\\vec{OB})"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "OC^2-OB^2"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "0"
-          ]
-         ]
+         "text": "Quelle est la nature des triangles $ACD$ et $BCD$ ?",
+         "indice": "$[CD]$ est un diamètre."
         },
-        "car $OB=OC$ : ce sont deux \\blank[a6]{rayons} du même cercle."
+        "Montrer que $(DA)$ et $(BH)$ sont parallèles. En déduire la nature de $AHBD$. Que représente $K$ pour ce quadrilatère ?",
+        {
+         "text": "Soit $G'$ le centre de gravité du triangle $CHD$. Montrer que $G'=G$.",
+         "indice": "Dans les deux triangles, la médiane issue de $C$ va en $K$."
+        },
+        {
+         "text": "Conclure.",
+         "indice": "Quelle est la médiane issue de $H$ dans le triangle $CHD$ ?"
+        },
+        "Que se passe-t-il si $ABC$ est équilatéral ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire que $M=H$, puis conclure."
      ],
      "etapes": [
       {
+       "q": 1,
+       "titre": "Utiliser le diamètre",
+       "body": [
+        "$A$ et $B$ sont sur le cercle de diamètre $[CD]$ : les deux triangles sont \\blank[a4]{rectangles}, en $A$ et en $B$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Comparer les perpendiculaires",
+       "body": [
+        "$(DA)$ et $(BH)$ sont perpendiculaires à $(AC)$ : elles sont parallèles. De même, $(DB)$ et $(AH)$ sont perpendiculaires à $(BC)$. $AHBD$ est un \\blank[a5]{parallélogramme}, et $K$ est son centre : c’est aussi le milieu de $[HD]$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer les médianes",
+       "body": [
+        "$G$ et $G'$ sont tous deux le barycentre de $(C\\,;1)$ et $(K\\,;\\blank[a6]{2})$. Donc $G'=G$."
+       ]
+      },
+      {
+       "q": 4,
        "titre": "Conclure",
        "body": [
-        "$M$ est sur la hauteur issue de $A$. De même pour $B$ et $C$ : $M$ est l’\\blank[a7]{orthocentre} $H$. Donc :",
-        {
-         "t": "eq",
-         "text": "$\\vec{OH}=3\\,\\vec{OG}$",
-         "encadre": true
-        }
+        "$O$ est le milieu de $[CD]$ : $(HO)$ est une médiane du triangle $CHD$. Elle passe par son centre de gravité $G$. Les trois points sont alignés."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Où sont $O$, $G$ et $H$ dans un triangle rectangle ? Dans un triangle équilatéral ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Regarder les cas simples",
+       "q": 5,
+       "titre": "Regarder le cas particulier",
        "body": [
-        "Rectangle en $A$ : $H=A$ et $O$ est le milieu de l’hypoténuse ; la droite est une \\blank[a8]{médiane}. Équilatéral : les trois points sont \\blank[a9]{confondus}, il n’y a plus de droite."
+        "Chaque médiatrice est aussi une médiane et une hauteur : $O$, $G$ et $H$ sont \\blank[a7]{confondus}. Il n’y a plus de droite."
        ]
       }
      ]
@@ -208,8 +209,8 @@
       {
        "t": "ul",
        "items": [
-        "$\\vec{OH}=3\\,\\vec{OG}$ : les points $O$, $G$, $H$ sont alignés sur la droite d’Euler.",
-        "Pour montrer que trois points sont alignés, on cherche deux vecteurs colinéaires."
+        "$\\vec{OH}=3\\,\\vec{OG}$ : $G$ est au tiers de $[OH]$, du côté de $O$.",
+        "Pour montrer un alignement : deux vecteurs colinéaires, ou une droite connue qui contient les trois points."
        ]
       }
      ]

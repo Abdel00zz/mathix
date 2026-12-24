@@ -2,102 +2,92 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Et si l’on comptait par douzaines ?",
-  "titleAr": "ماذا لو عددنا بالدزينات؟",
+  "title": "Faire ses courses en comptant jusqu’à douze",
+  "titleAr": "التسوق بالعد حتى اثني عشر",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "On compte par dix parce qu’on a dix doigts. Mais les œufs, les heures et les mois vont par douze. Pourquoi ce nombre plaît-il tant ?",
-   "Regarde ta main : quatre doigts, trois phalanges chacun. Avec le pouce, on compte jusqu’à douze sur une seule main."
+   "Nous comptons par dix, car nous avons dix doigts. Mais on achète encore les œufs par douze, et la journée a deux fois douze heures.",
+   "On peut compter jusqu’à douze sur une seule main : le pouce touche les douze phalanges des quatre autres doigts. Et si l’on réapprenait à calculer ainsi ?"
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Écrire",
-   "title": "Comment l’écrire ?",
-   "titleAr": "الكتابة بالأساس 12",
+   "court": "Compter",
+   "title": "Quel nombre suit ?",
+   "titleAr": "العد بالأساس اثني عشر",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "En base douze, il faut douze chiffres : $0,1,\\dots,9$, puis $A$ (dix) et $B$ (onze). On surligne les nombres écrits en base douze :",
-      {
-       "t": "eq",
-       "text": "$\\overline{2B7}=2\\times12^2+11\\times12+7$",
-       "encadre": true
-      },
+      "Il faut douze chiffres. On en ajoute deux : $A$ vaut dix et $B$ vaut onze. Après $B$ vient $10$, qui vaut douze.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "base_douze",
        "recit": true,
        "aspect": 2.0392,
-       "alt": "Quatre doigts de trois phalanges numérotées 1 à 9, A, B, puis 10",
+       "alt": "Une main dont les douze phalanges portent les nombres de 1 à 10",
        "legend": "Douze phalanges, douze nombres"
-      }
+      },
+      "\\textbf{Attention.} Dans ce problème, tous les nombres écrits en chiffres sont en base douze. Les nombres écrits en lettres sont en base dix."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} $\\overline{2B7}$ et $\\overline{100}$ en base dix."
-     ],
-     "etapes": [
       {
-       "titre": "Développer",
-       "body": [
-        "$\\overline{2B7}=288+132+7=\\blank[a1]{427}$ et $\\overline{100}=\\blank[a2]{144}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quel nombre suit chacun de ceux-ci : $49$, $A0$, $AB$, $BB$, $3A9$ ?",
+         "indice": "$B$ est le dernier chiffre, comme $9$ d’habitude."
+        },
+        "Compléter la ligne du $7$ de la table d’addition, de $7+1$ à $7+B$.",
+        {
+         "text": "\\mot{calculer}{Calculer} $56+64$, $19+34$ et $AB+BA$.",
+         "indice": "Une retenue vaut douze."
+        },
+        "Calculer $AB-51$, $23-4$ et $1A9-BA$."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Écrire $1000$ en base douze."
      ],
-     "indice": "Diviser par $12$, garder le reste, recommencer avec le quotient.",
      "etapes": [
       {
-       "titre": "Diviser par douze",
+       "q": 1,
+       "titre": "Ajouter un",
        "body": [
-        "$1000=12\\times83+4$, $\\ 83=12\\times6+11$, $\\ 6=12\\times0+6$. On lit les restes de bas en haut : $1000=\\overline{\\blank[a3]{6B4}}$."
+        "$4A$, $A1$, $\\blank[a1]{B0}$, $\\blank[a2]{100}$ et $3AA$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Poser l’addition $\\overline{7A}+\\overline{58}$ en base douze."
-     ],
-     "indice": "On retient $1$ dès que l’on atteint douze.",
-     "etapes": [
+      },
       {
-       "titre": "Additionner avec retenue",
+       "q": 2,
+       "titre": "Avancer d’un pas",
        "body": [
-        "Unités : $10+8=18=12+6$, on pose $6$ et on retient $1$. Douzaines : $7+5+1=13=12+1$. Le résultat est $\\overline{\\blank[a4]{116}}$.",
-        "Vérification : $94+68=162=144+12+6$."
+        {
+         "t": "tkz",
+         "src": "\\begin{array}{c|ccccccccccc}+&1&2&3&4&5&6&7&8&9&A&B\\\\\\hline7&8&9&A&B&10&11&12&13&14&15&16\\end{array}"
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Au marché : $\\overline{35}$ œufs à $7$ dirhams la pièce. \\mot{donner}{Donner} le prix en base douze, puis vérifier en base dix."
-     ],
-     "indice": "$7\\times5=35=2\\times12+11$.",
-     "etapes": [
+      },
       {
-       "titre": "Multiplier",
+       "q": 3,
+       "titre": "Poser les additions",
        "body": [
-        "Unités : $35=2\\times12+11$, on pose $B$ et on retient $2$. Douzaines : $7\\times3+2=23=12+11$. Le prix est $\\overline{\\blank[a5]{1BB}}$.",
-        "En base dix : $41\\times7=287=144+11\\times12+11$."
+        "$6+4=A$ et $5+6=B$ : $56+64=\\blank[a3]{BA}$.",
+        "$9+4=11$ : on écrit $1$ et on retient $1$. $19+34=51$.",
+        "$B+A=19$ : on écrit $9$ et on retient $1$. $AB+BA=\\blank[a4]{1A9}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Poser les soustractions",
+       "body": [
+        "$AB-51=5A$. Pour $23-4$, on emprunte une douzaine : $13-4=B$, donc $23-4=\\blank[a5]{1B}$. Et $1A9-BA=AB$ : c’est l’addition d’avant, à l’envers."
        ]
       }
      ]
@@ -106,81 +96,174 @@
   },
   {
    "id": "b",
-   "court": "Diviser",
-   "title": "Pourquoi douze ?",
-   "titleAr": "لماذا العدد 12 مناسب؟",
+   "court": "Multiplier",
+   "title": "Et les tables ?",
+   "titleAr": "الضرب والقسمة",
    "blocks": [
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{donner}{Donner} les diviseurs de $10$ et de $12$. Écrire $\\dfrac12$, $\\dfrac13$, $\\dfrac14$ et $\\dfrac16$ en base douze."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Compléter la ligne du $7$ de la table de multiplication, de proche en proche.",
+         "indice": "$7\\times3=7\\times2+7$."
+        },
+        "Calculer $10\\times10$, $123\\times45$ et $A3\\times B2$.",
+        {
+         "text": "Écrire $\\dfrac12$, $\\dfrac13$, $\\dfrac14$ et $\\dfrac16$ avec une virgule.",
+         "indice": "Chercher une fraction de dénominateur $10$."
+        },
+        "Calculer $3636\\div73$ et $1\\div5$."
+       ]
+      }
      ],
-     "indice": "$\\dfrac13=\\dfrac4{12}$ s’écrit $\\overline{0{,}4}$.",
      "etapes": [
       {
-       "titre": "Partager une douzaine",
+       "q": 1,
+       "titre": "Ajouter sept",
        "body": [
-        "$10$ a $4$ diviseurs : $1,2,5,10$. $12$ en a $\\blank[a6]{6}$ : $1,2,3,4,6,12$.",
-        "$\\dfrac12=\\overline{0{,}6}$, $\\dfrac13=\\overline{0{,}4}$, $\\dfrac14=\\overline{0{,}\\blank[a7]{3}}$, $\\dfrac16=\\overline{0{,}2}$ : que des écritures courtes."
+        {
+         "t": "tkz",
+         "src": "\\begin{array}{c|ccccccccccc}\\times&1&2&3&4&5&6&7&8&9&A&B\\\\\\hline7&7&12&19&24&2B&36&41&48&53&5A&65\\end{array}"
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Poser les multiplications",
+       "body": [
+        "$10\\times10=\\blank[a6]{100}$ : une douzaine de douzaines.",
+        "$123\\times5=5B3$ et $123\\times40=4900$, donc $123\\times45=\\blank[a7]{52B3}$.",
+        "$A3\\times2=186$ et $A3\\times B0=9490$, donc $A3\\times B2=9656$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Passer au dénominateur 10",
+       "body": [
+        "$\\dfrac12=\\dfrac6{10}=0{,}6$ ; $\\dfrac13=\\blank[a8]{0{,}4}$ ; $\\dfrac14=0{,}3$ ; $\\dfrac16=0{,}2$.",
+        "En base douze, le tiers tombe juste. En base dix, il vaut $0{,}333$… sans fin."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Poser les divisions",
+       "body": [
+        "$363$ contient $5$ fois $73$, car $73\\times5=303$ ; il reste $60$. On descend le $6$ : $606=73\\times A$. Donc $3636\\div73=\\blank[a9]{5A}$.",
+        "$1\\div5=0{,}2497\\,2497$… : cette fois, la division ne s’arrête pas."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Les courses",
+   "title": "Combien payer ?",
+   "titleAr": "فاتورة السوق",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Au temps de Charlemagne, un sou valait douze deniers. Voici une liste de courses, écrite en base douze : $s$ pour les sous, $d$ pour les deniers.",
+      {
+       "t": "table",
+       "head": [
+        "Produit",
+        "Prix"
+       ],
+       "rows": [
+        [
+         "Beurre",
+         "$6\\,d$"
+        ],
+        [
+         "Oignons",
+         "$1\\,s$ et $6\\,d$"
+        ],
+        [
+         "Choux",
+         "$A\\,d$"
+        ],
+        [
+         "Eau",
+         "$A\\,d$"
+        ],
+        [
+         "Fromage",
+         "$B\\,d$"
+        ],
+        [
+         "Vin",
+         "$1\\,s$ et $8\\,d$"
+        ],
+        [
+         "Poissons",
+         "$3\\,s$ et $7\\,d$"
+        ]
        ]
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Montrer qu’un nombre est divisible par $3$ si et seulement si son dernier chiffre en base douze est $0$, $3$, $6$ ou $9$."
-     ],
-     "indice": "$n=12q+r$ et $12\\equiv0\\ [3]$.",
-     "etapes": [
       {
-       "titre": "Regarder le dernier chiffre",
-       "body": [
-        "$n=12q+r$ avec $r$ le dernier chiffre. Comme $12\\equiv0\\ [3]$, on a $n\\equiv\\blank[a8]{r}\\ [3]$. Donc $3$ divise $n$ si et seulement si $3$ divise $r$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Écrire chaque prix en sous.",
+         "indice": "$6$ deniers font $\\dfrac6{10}$ de sou."
+        },
+        "Calculer le montant total.",
+        "On paie avec $20$ sous. Combien rend le marchand ?",
+        {
+         "text": "Une grosse contient une douzaine de douzaines. La douzaine d’œufs coûte $4$ deniers. Combien coûtent $1A{,}6$ grosses ? Combien y a-t-il d’œufs ?",
+         "indice": "Multiplier par $10$ déplace la virgule."
+        },
+        "Quel est le prix d’un œuf ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $n$ et la somme de ses chiffres en base douze ont le même reste modulo $11$."
      ],
-     "indice": "$12\\equiv1\\ [11]$.",
      "etapes": [
       {
-       "titre": "Utiliser $12\\equiv1$",
+       "q": 1,
+       "titre": "Utiliser la virgule",
        "body": [
-        "$12\\equiv1\\ [11]$, donc $12^k\\equiv\\blank[a9]{1}\\ [11]$. Dans $n=\\sum a_k12^k$, chaque puissance se remplace par $1$ : $n\\equiv\\sum a_k\\ [11]$."
+        "$0{,}6$ ; $1{,}6$ ; $0{,}A$ ; $0{,}A$ ; $0{,}B$ ; $1{,}8$ ; $3{,}7$ sous. En base douze, les deniers sont les chiffres après la virgule."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quel est le reste de $\\overline{2B7}$ dans la division par $11$ ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Additionner les chiffres",
+       "q": 2,
+       "titre": "Additionner",
        "body": [
-        "$2+11+7=20\\equiv\\blank[a10]{9}\\ [11]$. Vérification : $427=38\\times11+9$."
+        "La facture est de $\\blank[a10]{9{,}A}$ sous, soit $9$ sous et $A$ deniers."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "La fraction $\\dfrac15$ a-t-elle une écriture finie en base douze ?"
-     ],
-     "indice": "Si oui, $\\dfrac{12^k}5$ serait un entier.",
-     "etapes": [
+      },
       {
-       "titre": "Raisonner par l’absurde",
+       "q": 3,
+       "titre": "Soustraire",
        "body": [
-        "Si $\\dfrac15$ avait $k$ chiffres après la virgule, $5$ diviserait $12^k$. Or $12^k=2^{2k}\\times3^k$ ne contient pas le facteur \\blank[a11]{5}. L’écriture est infinie, comme $\\dfrac13$ en base dix."
+        "$20-9{,}A=\\blank[a11]{12{,}2}$ : quatorze sous et deux deniers, dit en base dix."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Déplacer la virgule",
+       "body": [
+        "$1A{,}6$ grosses font $1A6$ douzaines. Le prix est $1A6\\times4=760$ deniers, soit $\\blank[a12]{76}$ sous.",
+        "Il y a $1A6\\times10=\\blank[a13]{1A60}$ œufs : trois mille deux cent quarante."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Diviser par 10",
+       "body": [
+        "$4\\div10=0{,}4$ denier."
        ]
       }
      ]
@@ -192,8 +275,8 @@
       {
        "t": "ul",
        "items": [
-        "Changer de base, c’est faire des divisions successives et lire les restes de bas en haut.",
-        "Une base avec beaucoup de diviseurs donne des fractions simples."
+        "Une base donne le nombre de chiffres. Les règles de calcul restent les mêmes.",
+        "Douze se divise par $2$, $3$, $4$ et $6$ : le tiers et le quart tombent juste."
        ]
       }
      ]

@@ -1,0 +1,15 @@
+% A(1.7;3.1) B(0;0) C(6;0) O(3;0.371) H(1.7;2.358) D(0;0.742) K(0.85;1.55) G(2.567;1.033)
+%! vue -1:7 -2.8:3.8
+\coordinate (A) at (1.7,3.1); \coordinate (B) at (0,0); \coordinate (C) at (6,0); \coordinate (O) at (3,.371); \coordinate (H) at (1.7,2.358); \coordinate (D) at (0,.742); \coordinate (K) at (.85,1.55); \coordinate (G) at (2.567,1.033);
+% etape {$D$ est le symétrique de $C$ par rapport à $O{.}$} : | g=1 1.3s | d=1 1.3s
+% etape {$AHBD$ est un \bleu{parallélogramme}, de centre $K{.}$} : h=1 0.6s | q=1 1.8s | k=1 0.6s
+% etape {Dans $DCH{,}$ $(CK)$ et $(HO)$ sont deux \orange{médianes}.} : m=1 1.6s
+% bilan {Elles se coupent en \orange{$G$} : $O{,}$ $G{,}$ $H$ sont alignés.} : r=1 0.8s | p=1 0.5s
+\draw[gray!55,opacity=\g] (O) circle (3.023);
+\fill[blue!18,opacity=\q] (A) -- (H) -- (B) -- (D) -- cycle;
+\draw[thick,trace=\g] (A) -- (B) -- (C) -- cycle;
+\draw[gray,densely dashed,trace=\d] (C) -- (D); \draw[blue,line width=2pt,trace=\q] (A) -- (H) -- (B) -- (D) -- cycle;
+\draw[gray,opacity=\m] (D) -- (H) -- (C);
+\draw[orange,line width=2.2pt,trace=\m] (C) -- (K); \draw[orange,line width=2.2pt,trace=\m] (H) -- (O);
+\fill[opacity=\g] (O) circle (3pt); \fill[opacity=\d] (D) circle (3pt); \fill[opacity=\h] (H) circle (3pt); \fill[opacity=\k] (K) circle (2.6pt); \fill[orange,opacity=\r,pulse=\p] (G) circle (3.4pt);
+\node[above] at (A) {$A$}; \node[below left] at (B) {$B$}; \node[below right] at (C) {$C$}; \node[above right,opacity=\g] at (O) {$O$}; \node[left=3pt,opacity=\d] at (D) {$D$}; \node[above right,opacity=\h] at (H) {$H$}; \node[above left,opacity=\k] at (K) {$K$}; \node[orange,above right,opacity=\r] at (G) {$G$};

@@ -1,0 +1,16 @@
+% triangle de côté 3,8 ; cercle de centre (0 ; 1,097) ; la main suit C, A, B, C, H puis le cercle
+%! vue -4.2:4.6 -0.9:4
+%! calcule x = -1.9*\c+3.8*\a-1.9*\b+1.097*sin(360*\e)
+%! calcule y = 3.291*(1-\c)+3.291*\b-3.291*\d+1.097*(1-cos(360*\e))
+% etape {La main glisse sur deux rails : un pour $x{,}$ un pour $y{.}$} : | g=1 1.2s
+% etape {D’abord les trois côtés du triangle.} : c=1 1.5s ~lineaire | a=1 1.5s ~lineaire | b=1 1.5s ~lineaire
+% etape {Puis la hauteur $[CH]{.}$} : d=1 1.3s ~lineaire
+% bilan {Et enfin le cercle de centre $D{.}$} : e=1 2.8s ~lineaire | p=1 0.5s
+\draw[gray!45,line width=6pt,line cap=round,opacity=\g] (-3.6,-.35) -- (-3.6,3.6);
+\draw[gray!45,line width=6pt,line cap=round,opacity=\g] (-3.6,\y) -- (3.4,\y);
+\draw[blue,line width=2.2pt,trace=\c] (0,3.291) -- (-1.9,0); \draw[blue,line width=2.2pt,trace=\a] (-1.9,0) -- (1.9,0); \draw[blue,line width=2.2pt,trace=\b] (1.9,0) -- (0,3.291);
+\draw[blue,line width=2.2pt,trace=\d] (0,3.291) -- (0,0); \draw[blue,line width=2.2pt,trace=\e] (0,0) arc (-90:270:1.097);
+\filldraw[fill=gray!60,draw=white,opacity=\g] (-3.8,{\y-.22}) rectangle (-3.4,{\y+.22});
+\fill[orange,opacity=\g] (\x,\y) circle (.16);
+\node[below left,opacity=\c] at (-1.9,0) {$A$}; \node[below right,opacity=\a] at (1.9,0) {$B$}; \node[right=6pt,opacity=\g] at (0,3.45) {$C$}; \node[below=3pt,opacity=\d] at (0,0) {$H$};
+\fill[opacity=\e] (0,1.097) circle (2.2pt); \node[right=2pt,opacity=\e] at (0,1.15) {$D$};

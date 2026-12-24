@@ -2,115 +2,120 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Peut-on perdre de l’argent en gagnant plus ?",
-  "titleAr": "هل نخسر المال إذا زاد دخلنا؟",
+  "title": "Déclarer ses impôts seul ou en famille ?",
+  "titleAr": "التصريح بالضريبة منفردا أم مع العائلة؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "« Je refuse l’augmentation : je vais changer de tranche et payer plus d’impôt ! » On entend souvent cette phrase. Est-elle vraie ?",
-   "Un impôt par tranches est une fonction affine par morceaux. Sa courbe répond à la question, et elle montre aussi pourquoi un couple a parfois intérêt à déclarer ensemble."
+   "En France, l’impôt sur le revenu avance par tranches : plus le revenu est grand, plus la dernière partie est taxée.",
+   "Une famille peut déclarer ses revenus ensemble ou séparément. Y a-t-il un meilleur choix ? La réponse tient dans la forme d’une courbe."
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Les tranches",
-   "title": "Quel impôt payer ?",
-   "titleAr": "حساب الضريبة",
+   "court": "Une personne",
+   "title": "Combien paie-t-on ?",
+   "titleAr": "شخص واحد",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Voici un barème simple, inventé pour ce problème. Les revenus sont en milliers de dirhams :",
+      "Les revenus et l’impôt sont en milliers d’euros. Voici les tranches de 2023, arrondies :",
       {
        "t": "table",
        "head": [
-        "Part du revenu",
+        "Partie du revenu",
         "Taux"
        ],
        "rows": [
         [
          "de $0$ à $10$",
-         "$0\\,\\%$"
+         "$0 \\%$"
         ],
         [
-         "de $10$ à $30$",
-         "$10\\,\\%$"
+         "de $10$ à $26$",
+         "$11 \\%$"
         ],
         [
-         "de $30$ à $80$",
-         "$30\\,\\%$"
+         "de $26$ à $75$",
+         "$30 \\%$"
         ],
         [
-         "au-delà de $80$",
-         "$40\\,\\%$"
+         "de $75$ à $160$",
+         "$41 \\%$"
+        ],
+        [
+         "au-dessus de $160$",
+         "$45 \\%$"
         ]
        ]
       },
-      "Chaque taux s’applique \\textbf{seulement à la part} qui se trouve dans la tranche."
+      "Le taux s’applique seulement à la partie du revenu qui est dans la tranche. $I(r)$ est l’impôt pour un revenu $r$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "impots",
+       "recit": true,
+       "aspect": 1.7966,
+       "alt": "Un revenu remplit les tranches l’une après l’autre et la courbe de l’impôt monte de plus en plus vite",
+       "legend": "Chaque tranche a sa pente"
+      }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} l’impôt pour un revenu de $50$."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer que} $I(r)=0{,}11r-1{,}1$ sur $[10\\,;26]$ et que $I(r)=0{,}3r-6{,}04$ sur $[26\\,;75]$.",
+         "indice": "Pour $r=30$ : rien sur $10$, puis $11 \\%$ de $16$, puis $30 \\%$ de $4$."
+        },
+        "\\mot{exprimer}{Exprimer} $I(r)$ sur les deux dernières tranches.",
+        {
+         "text": "La fonction $I$ est-elle continue ? Est-elle dérivable ?",
+         "indice": "Regarder aux points $10$, $26$, $75$ et $160$."
+        },
+        {
+         "text": "Montrer que $I$ est convexe.",
+         "indice": "Comparer les pentes, de gauche à droite."
+        }
+       ]
+      }
      ],
      "etapes": [
       {
+       "q": 1,
        "titre": "Remplir les tranches",
        "body": [
-        "$20\\times0{,}1+20\\times0{,}3=\\blank[a1]{8}$. On ne paie pas $30\\,\\%$ de $50$, qui ferait $15$."
+        "Sur $[10\\,;26]$ : $I(r)=0{,}11(r-10)$.",
+        "Sur $[26\\,;75]$ : $I(r)=0{,}11\\times16+0{,}3(r-26)=0{,}3r-6{,}04$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On note $I(r)$ l’impôt. \\mot{montrer}{Montrer que} $I(r)=0{,}3r-7$ pour $30\\le r\\le80$, et donner les autres expressions."
-     ],
-     "indice": "Additionner l’impôt des tranches déjà remplies, puis la part de la tranche en cours.",
-     "etapes": [
+      },
       {
-       "titre": "Écrire les morceaux",
+       "q": 2,
+       "titre": "Continuer",
        "body": [
-        {
-         "t": "eq",
-         "text": "$I(r)=\\begin{cases}0&\\text{si }r\\le10\\\\0{,}1r-1&\\text{si }10\\le r\\le30\\\\0{,}3r-7&\\text{si }30\\le r\\le80\\\\0{,}4r-15&\\text{si }r\\ge80\\end{cases}$"
-        },
-        "Pour la troisième : $2+0{,}3(r-30)=0{,}3r-\\blank[a2]{7}$."
+        "Sur $[75\\,;160]$ : $I(r)=\\blank[a1]{0{,}41r-14{,}29}$. Au-dessus : $I(r)=0{,}45r-20{,}69$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "La fonction $I$ est-elle continue en $10$, $30$ et $80$ ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Vérifier les raccords",
+       "q": 3,
+       "titre": "Regarder les raccords",
        "body": [
-        "En $30$ : $3-1=2$ et $9-7=2$. En $80$ : $24-7=\\blank[a3]{17}$ et $32-15=17$. En $10$ : $0$ des deux côtés. La fonction est \\blank[a4]{continue}."
+        "Les deux formules donnent la même valeur : $0$, $1{,}76$, $16{,}46$ et $51{,}31$. $I$ est \\blank[a2]{continue}. Mais la pente change d’un coup : $I$ n’est pas dérivable en ces quatre points."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On note $N(r)=r-I(r)$ ce qui reste. Montrer que $N$ est strictement croissante. Que répondre à la phrase de l’introduction ?"
-     ],
-     "indice": "Regarder la pente de $N$ sur chaque morceau.",
-     "etapes": [
+      },
       {
-       "titre": "Regarder ce qui reste",
+       "q": 4,
+       "titre": "Comparer les pentes",
        "body": [
-        "Les pentes de $N$ sont $1$ ; $0{,}9$ ; $0{,}7$ ; $\\blank[a5]{0{,}6}$ : toutes positives. Gagner plus laisse toujours \\blank[a6]{plus} d’argent. La phrase est fausse."
+        "$0$, puis $0{,}11$, $0{,}3$, $0{,}41$ et $0{,}45$ : la pente ne diminue jamais. $I$ est donc \\blank[a3]{convexe}."
        ]
       }
      ]
@@ -119,98 +124,135 @@
   },
   {
    "id": "b",
-   "court": "Le couple",
-   "title": "Faut-il déclarer ensemble ?",
-   "titleAr": "تصريح مشترك أم منفصل؟",
+   "court": "Deux adultes",
+   "title": "Ensemble ou séparés ?",
+   "titleAr": "زوجان",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un couple peut déclarer séparément, et payer $I(a)+I(b)$. Il peut aussi déclarer ensemble : on calcule l’impôt du \\textbf{revenu moyen}, puis on le multiplie par $2$.",
+      "Pour un couple, on divise le revenu total $r$ par $2$, on calcule l’impôt d’une personne, puis on multiplie par $2$. Cet impôt est noté $I_2(r)$.",
       {
        "t": "figure",
        "kind": "tikz",
-       "ref": "impots",
+       "ref": "impots2",
        "recit": true,
-       "aspect": 1.7031,
-       "alt": "Courbe de l’impôt, affine par morceaux, avec une corde entre 20 et 60",
-       "legend": "L’impôt monte par morceaux de droites"
+       "aspect": 1.7966,
+       "alt": "La corde entre deux points de la courbe est au-dessus de la courbe en son milieu",
+       "legend": "Au milieu, la corde est au-dessus"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Aya gagne $20$ et Badr $60$. \\mot{comparer}{Comparer} les deux impôts."
-     ],
-     "etapes": [
       {
-       "titre": "Calculer les deux",
-       "body": [
-        "Séparés : $I(20)+I(60)=1+11=\\blank[a7]{12}$. Ensemble : $2\\times I(40)=2\\times5=\\blank[a8]{10}$. Ils économisent $2$, soit $2000$ dirhams."
+       "t": "ol",
+       "items": [
+        "Exprimer $I_2(r)$ avec la fonction $I$, puis donner sa formule pour $52\\le r<150$.",
+        "Le couple déclare séparément, avec des revenus $r_1$ et $r_2$. Quel est l’impôt total ?",
+        {
+         "text": "Montrer que $I_2(r_1+r_2)\\le I(r_1)+I(r_2)$. Que conclure ?",
+         "indice": "$I$ est convexe : comparer le milieu de la corde et la courbe."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{verifier}{Vérifier} que, pour tout $r\\ge0$, $I(r)$ est le plus grand des quatre nombres $0$, $0{,}1r-1$, $0{,}3r-7$, $0{,}4r-15$."
      ],
-     "indice": "Comparer deux droites voisines : elles se croisent en $10$, $30$ et $80$.",
      "etapes": [
       {
-       "titre": "Comparer les droites",
+       "q": 1,
+       "titre": "Diviser, puis multiplier",
        "body": [
-        "$0{,}3r-7\\ge0{,}1r-1$ équivaut à $r\\ge\\blank[a9]{30}$, et $0{,}4r-15\\ge0{,}3r-7$ équivaut à $r\\ge80$. Au début, $0{,}1r-1\\ge0$ équivaut à $r\\ge10$. Chaque droite passe devant exactement quand sa tranche commence."
+        "$I_2(r)=2\\,I\\left(\\dfrac r2\\right)$. Si $52\\le r<150$, alors $26\\le\\dfrac r2<75$ et $I_2(r)=\\blank[a4]{0{,}3r-12{,}08}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire que $I\\left(\\dfrac{a+b}2\\right)\\le\\dfrac{I(a)+I(b)}2$."
-     ],
-     "indice": "Pour chaque droite $d$ : $d\\left(\\dfrac{a+b}2\\right)=\\dfrac{d(a)+d(b)}2$.",
-     "etapes": [
+      },
       {
-       "titre": "Passer par une droite",
+       "q": 2,
+       "titre": "Additionner",
        "body": [
-        "Soit $d$ la droite qui donne $I\\left(\\dfrac{a+b}2\\right)$. Alors :",
+        "$I(r_1)+I(r_2)$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Utiliser la convexité",
+       "body": [
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "I\\left(\\frac{a+b}2\\right)",
-           "=",
-           "\\dfrac{d(a)+d(b)}2"
-          ],
-          [
-           "",
-           "",
+           "I\\left(\\dfrac{r_1+r_2}2\\right)",
            "\\le",
-           "\\dfrac{I(a)+I(b)}2"
+           "\\dfrac{I(r_1)+I(r_2)}2"
           ]
          ]
         },
-        "car $I$ est au-dessus de chaque droite. On dit que $I$ est \\blank[a10]{convexe}."
+        "On multiplie par $2$ : c’est l’inégalité cherchée. Pour un couple, déclarer \\blank[a5]{ensemble} ne coûte jamais plus cher."
        ]
       }
      ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Un enfant qui gagne",
+   "title": "Faut-il le déclarer ?",
+   "titleAr": "راشد وطفل",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Un adulte gagne $r_1$ et son enfant $r_2=\\lambda r_1$, avec $0\\le\\lambda\\le\\dfrac12$. Ensemble, ils comptent pour $1{,}5$ part : on divise le revenu par $1{,}5$, puis on multiplie l’impôt par $1{,}5$. Cet impôt est noté $I_3$."
+     ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Que peut-on conclure pour les couples ? Quand la différence est-elle nulle ?"
+      {
+       "t": "ol",
+       "items": [
+        "Exprimer $I_3$ en fonction de $I$, $r_1$ et $\\lambda$.",
+        {
+         "text": "L’adulte gagne $50\\,000$ €. Montrer que $I_3=15\\lambda+5{,}94$.",
+         "indice": "Dans quelle tranche est le revenu par part ?"
+        },
+        "Que paierait l’adulte seul ? Jusqu’à quel revenu de l’enfant la déclaration commune est-elle meilleure pour l’adulte ?",
+        "Refaire l’étude pour un adulte qui gagne $150\\,000$ €."
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Conclure",
+       "q": 1,
+       "titre": "Compter les parts",
        "body": [
-        "Déclarer ensemble ne coûte jamais plus cher. La différence est nulle quand $a$ et $b$ sont dans la même \\blank[a11]{tranche}."
+        "$I_3=1{,}5\\times I\\left(\\dfrac{(1+\\lambda)r_1}{1{,}5}\\right)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Trouver la tranche",
+       "body": [
+        "Le revenu par part va de $33{,}3$ à $50$ : c’est la tranche à $30 \\%$.",
+        "$I_3=1{,}5\\left(0{,}3\\times\\dfrac{50(1+\\lambda)}{1{,}5}-6{,}04\\right)=15(1+\\lambda)-9{,}06$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer",
+       "body": [
+        "Seul, il paie $I(50)=\\blank[a6]{8{,}96}$. $15\\lambda+5{,}94<8{,}96$ donne $\\lambda<0{,}201$ : jusqu’à environ $\\blank[a7]{10\\,000}$ € pour l’enfant."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Recommencer",
+       "body": [
+        "Le revenu par part va de $100$ à $150$ : tranche à $41 \\%$, et $I_3=61{,}5\\lambda+40{,}065$. Seul, il paie $I(150)=47{,}21$. La limite est $\\lambda\\approx0{,}116$, soit environ $\\blank[a8]{17\\,400}$ € pour l’enfant."
        ]
       }
      ]
@@ -222,8 +264,8 @@
       {
        "t": "ul",
        "items": [
-        "Changer de tranche ne change que le taux de la partie qui dépasse.",
-        "Une fonction convexe vérifie $f\\left(\\dfrac{a+b}2\\right)\\le\\dfrac{f(a)+f(b)}2$ : la corde est au-dessus de la courbe."
+        "Une pente qui augmente donne une fonction convexe : la corde est au-dessus de la courbe.",
+        "Partager un revenu en parts égales donne l’impôt le plus petit."
        ]
       }
      ]

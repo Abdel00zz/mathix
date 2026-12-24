@@ -2,98 +2,87 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment une population grandit-elle ?",
-  "titleAr": "كيف ينمو عدد الحيوانات؟",
+  "title": "Évolution d’une population animale",
+  "titleAr": "تطور مجموعة من الحيوانات",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Trois lapins adultes arrivent sur une île. Un an plus tard, ils sont des milliers. Ailleurs, un papillon revient chaque printemps, toujours aussi nombreux.",
-   "Les jeunes et les adultes ne jouent pas le même rôle : il faut deux suites, ou trois. Une matrice les fait avancer toutes ensemble, et une égalité entre matrices suffit pour prévoir l’avenir."
+   "Pendant la guerre, les souris mangent les réserves de grain. En 1945, Patrick Leslie cherche à prévoir leur nombre.",
+   "Son idée : ranger les animaux par âge, et écrire dans un tableau ce que chaque groupe devient l’année suivante. Ce tableau est une matrice."
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Les lapins",
-   "title": "Combien dans un an ?",
-   "titleAr": "الأرانب بعد سنة",
+   "court": "Les souris",
+   "title": "Combien l’an prochain ?",
+   "titleAr": "الفئران بعد سنة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Chaque mois, un adulte donne $4$ jeunes en moyenne. La moitié des jeunes deviennent adultes le mois suivant, l’autre moitié meurt. Les adultes survivent. On note $j_n$ et $a_n$ les nombres de jeunes et d’adultes après $n$ mois, avec $j_0=0$ et $a_0=3$.",
+      "À l’année $n$, il y a $j_n$ jeunes et $a_n$ adultes. Chaque année :",
+      {
+       "t": "ul",
+       "items": [
+        "un jeune donne naissance à $1$ jeune ;",
+        "$25 \\%$ des jeunes deviennent adultes ;",
+        "un adulte donne naissance à $8$ jeunes, puis meurt."
+       ]
+      },
+      "Au départ, il n’y a que des jeunes : $a_0=0$.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "population",
        "recit": true,
-       "aspect": 1.75,
-       "alt": "Points donnant le nombre de jeunes et d’adultes, qui se rapprochent d’une droite",
-       "legend": "La population choisit une direction"
+       "aspect": 2.3846,
+       "alt": "Deux cercles, jeunes et adultes, reliés par des flèches : 1, 0,25 et 8",
+       "legend": "Qui devient quoi en un an ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Écrire $j_{n+1}$ et $a_{n+1}$ en fonction de $j_n$ et $a_n$, puis la matrice $A$ telle que $\\begin{pmatrix}j_{n+1}\\\\a_{n+1}\\end{pmatrix}=A\\begin{pmatrix}j_n\\\\a_n\\end{pmatrix}$."
-     ],
-     "etapes": [
       {
-       "titre": "Traduire la règle",
-       "body": [
-        "$j_{n+1}=4a_n$ et $a_{n+1}=\\dfrac12j_n+a_n$. Donc $A=\\begin{pmatrix}0&\\blank[a1]{4}\\\\\\frac12&1\\end{pmatrix}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{exprimer}{Exprimer} $j_{n+1}$ et $a_{n+1}$ en fonction de $j_n$ et $a_n$.",
+         "indice": "Suivre les flèches qui arrivent sur chaque groupe."
+        },
+        "On pose $X_n=\\begin{pmatrix}j_n\\\\a_n\\end{pmatrix}$. Écrire la matrice $L$ telle que $X_{n+1}=LX_n$.",
+        "Exprimer $X_1$, $X_2$, puis $X_n$, en fonction de $X_0$."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{verifier}{Vérifier} que $A^2=A+2I$. En déduire que $j_{n+2}=j_{n+1}+2j_n$, et la même relation pour $(a_n)$."
      ],
-     "indice": "Multiplier l’égalité par la colonne $\\begin{pmatrix}j_n\\\\a_n\\end{pmatrix}$.",
      "etapes": [
       {
-       "titre": "Multiplier",
+       "q": 1,
+       "titre": "Suivre les flèches",
        "body": [
-        "$A^2=\\begin{pmatrix}2&4\\\\\\frac12&3\\end{pmatrix}=A+2I$. On multiplie à droite par la colonne du mois $n$ : le mois $n+2$ est le mois $n+1$ plus $\\blank[a2]{2}$ fois le mois $n$."
+        "Les jeunes viennent des jeunes et des adultes : $j_{n+1}=j_n+\\blank[a1]{8}\\,a_n$. Les adultes viennent des jeunes : $a_{n+1}=0{,}25\\,j_n$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{determiner}{Déterminer} les suites géométriques qui vérifient $u_{n+2}=u_{n+1}+2u_n$, puis $j_n$ et $a_n$."
-     ],
-     "indice": "$q^2=q+2$, puis chercher $\\alpha2^n+\\beta(-1)^n$.",
-     "etapes": [
+      },
       {
-       "titre": "Trouver les raisons",
+       "q": 2,
+       "titre": "Écrire la matrice",
        "body": [
-        "$q^2-q-2=(q-2)(q+1)$ : $q=\\blank[a3]{2}$ ou $q=\\blank[a4]{-1}$. Avec $j_0=0$, $j_1=12$, $a_0=3$, $a_1=3$ :",
         {
          "t": "eq",
-         "text": "$j_n=4\\times2^n-4(-1)^n\\qquad a_n=2\\times2^n+(-1)^n$"
+         "text": "$L=\\begin{pmatrix}1&8\\\\0{,}25&0\\end{pmatrix}$"
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Combien de lapins après un an ? Vers quoi tend le rapport $\\dfrac{j_n}{a_n}$ ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Prévoir",
+       "q": 3,
+       "titre": "Répéter",
        "body": [
-        "$j_{12}=16\\,380$ et $a_{12}=8193$ : en tout $\\blank[a5]{24\\,573}$ lapins. Quand $n$ grandit, $\\dfrac{j_n}{a_n}$ tend vers $\\blank[a6]{2}$. Une vraie île finit par manquer d’herbe : ce modèle n’est bon qu’au début."
+        "$X_1=LX_0$ et $X_2=LX_1=L^2X_0$. Par récurrence, $X_n=\\blank[a2]{L^n}\\,X_0$."
        ]
       }
      ]
@@ -102,73 +91,212 @@
   },
   {
    "id": "b",
+   "court": "Calculer Lⁿ",
+   "title": "Et dans longtemps ?",
+   "titleAr": "حساب القوى",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On donne trois matrices :",
+      {
+       "t": "eq",
+       "text": "$P=\\begin{pmatrix}8&-4\\\\1&1\\end{pmatrix}\\quad D=\\begin{pmatrix}2&0\\\\0&-1\\end{pmatrix}\\quad Q=\\dfrac1{12}\\begin{pmatrix}1&4\\\\-1&8\\end{pmatrix}$"
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "population2",
+       "recit": true,
+       "aspect": 1.9815,
+       "alt": "Le point (jeunes, adultes) saute d’année en année et se rapproche d’une droite",
+       "legend": "Où va le point (jeunes ; adultes) ?"
+      }
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{calculer}{Calculer} $D^2$, $D^3$, puis $D^n$.",
+        "Calculer $QP$. Que représente $Q$ pour $P$ ?",
+        "Calculer $PDP^{-1}$.",
+        {
+         "text": "\\mot{deduire}{En déduire} $L^n$.",
+         "indice": "Dans $(PDP^{-1})(PDP^{-1})$, le produit $P^{-1}P$ disparaît."
+        },
+        {
+         "text": "Exprimer $j_n$ et $a_n$ en fonction de $j_0$.",
+         "indice": "$a_0=0$ : seule la première colonne de $L^n$ sert."
+        },
+        {
+         "text": "Calculer la limite de $\\dfrac{j_n}{a_n}$. Que signifie-t-elle ?",
+         "indice": "Diviser en haut et en bas par $2^n$."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Calculer les puissances",
+       "body": [
+        "Chaque nombre de la diagonale garde sa place :",
+        {
+         "t": "eq",
+         "text": "$D^n=\\begin{pmatrix}2^n&0\\\\0&\\blank[a3]{(-1)^n}\\end{pmatrix}$"
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Multiplier",
+       "body": [
+        "$QP=\\dfrac1{12}\\begin{pmatrix}8+4&-4+4\\\\-8+8&4+8\\end{pmatrix}=\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$ : $Q$ est l’\\blank[a4]{inverse} de $P$, donc $Q=P^{-1}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Multiplier encore",
+       "body": [
+        "$PD=\\begin{pmatrix}16&4\\\\2&-1\\end{pmatrix}$, puis :",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "PDP^{-1}",
+           "=",
+           "\\dfrac1{12}\\begin{pmatrix}12&96\\\\3&0\\end{pmatrix}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\blank[a5]{L}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Simplifier",
+       "body": [
+        "$L^2=PDP^{-1}PDP^{-1}=PD^2P^{-1}$, et ainsi de suite : $L^n=PD^nP^{-1}$.",
+        {
+         "t": "eq",
+         "text": "$L^n=\\dfrac1{12}\\begin{pmatrix}8\\times2^n+4(-1)^n&32\\times2^n-32(-1)^n\\\\2^n-(-1)^n&4\\times2^n+8(-1)^n\\end{pmatrix}$"
+        }
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Lire la première colonne",
+       "body": [
+        "$j_n=\\dfrac{2\\times2^n+(-1)^n}3\\,j_0$ et $a_n=\\dfrac{2^n-(-1)^n}{12}\\,j_0$."
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Prendre la limite",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{j_n}{a_n}",
+           "=",
+           "4\\times\\dfrac{2+\\left(-\\frac12\\right)^n}{1-\\left(-\\frac12\\right)^n}"
+          ]
+         ]
+        },
+        "$\\left(-\\dfrac12\\right)^n$ tend vers $0$ : la limite est $\\blank[a6]{8}$. À long terme, il y a $8$ jeunes pour $1$ adulte, et la population double chaque année."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
    "court": "Le papillon",
-   "title": "Où cela mène-t-il ?",
+   "title": "Que devient le cycle ?",
    "titleAr": "دورة الفراشة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un papillon vit trois saisons : œuf, chenille, adulte. Un œuf sur $10$ donne une chenille, une chenille sur $6$ donne un adulte. Un adulte pond $60$ œufs, puis meurt. On note $X_n=\\begin{pmatrix}o_n\\\\c_n\\\\p_n\\end{pmatrix}$ les nombres d’œufs, de chenilles et de papillons."
+      "Un papillon passe par trois états : œuf, chenille, papillon.",
+      {
+       "t": "ul",
+       "items": [
+        "$2 \\%$ des œufs deviennent chenilles.",
+        "$10 \\%$ des chenilles deviennent papillons.",
+        "Un papillon pond $864$ œufs, puis meurt."
+       ]
+      },
+      "À l’étape $n$, on compte $e_n$ œufs, $c_n$ chenilles et $p_n$ papillons.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "population3",
+       "recit": true,
+       "aspect": 1.2903,
+       "alt": "Trois cercles en cycle : œuf, chenille, papillon, avec les coefficients 0,02, 0,1 et 864",
+       "legend": "Un cycle en trois étapes"
+      }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Écrire la matrice $B$ telle que $X_{n+1}=BX_n$."
+      {
+       "t": "ol",
+       "items": [
+        "Exprimer $e_{n+1}$, $c_{n+1}$ et $p_{n+1}$.",
+        "Écrire la matrice $L$ telle que $V_{n+1}=LV_n$, avec $V_n=\\begin{pmatrix}e_n\\\\c_n\\\\p_n\\end{pmatrix}$.",
+        "Calculer $L^3$. En déduire $L^{3n}$.",
+        "En déduire $e_{3n}$, $c_{3n}$ et $p_{3n}$. Que se passe-t-il à long terme ?"
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Remplir les colonnes",
+       "q": 1,
+       "titre": "Suivre le cycle",
+       "body": [
+        "$e_{n+1}=864\\,p_n$, $c_{n+1}=0{,}02\\,e_n$ et $p_{n+1}=0{,}1\\,c_n$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Écrire la matrice",
        "body": [
         {
          "t": "eq",
-         "text": "$B=\\begin{pmatrix}0&0&60\\\\\\frac1{10}&0&0\\\\0&\\frac16&0\\end{pmatrix}$"
+         "text": "$L=\\begin{pmatrix}0&0&864\\\\0{,}02&0&0\\\\0&0{,}1&0\\end{pmatrix}$"
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} $B^2$ et $B^3$."
-     ],
-     "indice": "Commencer par suivre un œuf, une chenille et un papillon pendant trois saisons.",
-     "etapes": [
+      },
       {
-       "titre": "Suivre un œuf",
+       "q": 3,
+       "titre": "Faire un tour complet",
        "body": [
-        "Un œuf donne $\\dfrac1{10}$ chenille, puis $\\dfrac1{60}$ papillon, puis $\\dfrac{60}{60}=\\blank[a7]{1}$ œuf. Même chose pour les deux autres : $B^3=\\blank[a8]{I}$."
+        "$L^2=\\begin{pmatrix}0&86{,}4&0\\\\0&0&17{,}28\\\\0{,}002&0&0\\end{pmatrix}$, puis $L^3=1{,}728\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$.",
+        "$0{,}02\\times0{,}1\\times864=1{,}728$ : on a fait un tour du cycle. Donc $L^{3n}=\\blank[a7]{1{,}728^n}\\,I$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Que peut-on dire de la population ? Au départ, il y a $600$ œufs, $90$ chenilles et $5$ papillons : donner les trois saisons suivantes."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Lire la période",
+       "q": 4,
+       "titre": "Conclure",
        "body": [
-        "Tout recommence toutes les $\\blank[a9]{3}$ saisons. On obtient $(300\\,;60\\,;15)$, puis $(900\\,;30\\,;10)$, puis de nouveau $(600\\,;90\\,;5)$."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Un été chaud : un adulte pond $72$ œufs. Que devient la population après $3n$ saisons ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Changer un nombre",
-       "body": [
-        "$\\dfrac{72}{60}=1{,}2$ : $B^3=1{,}2\\,I$. Après $3n$ saisons, tout est multiplié par $\\blank[a10]{1{,}2^n}$ : la population explose, un peu plus à chaque cycle."
+        "$e_{3n}=1{,}728^n\\,e_0$, et de même pour $c_{3n}$ et $p_{3n}$. Toutes les trois étapes, chaque groupe est multiplié par $1{,}728$. La population \\blank[a8]{grandit} sans fin, mais les proportions reviennent les mêmes."
        ]
       }
      ]
@@ -180,8 +308,8 @@
       {
        "t": "ul",
        "items": [
-        "Une égalité comme $A^2=A+2I$ donne une relation entre trois termes qui se suivent.",
-        "Une matrice fait avancer plusieurs suites à la fois."
+        "Une matrice décrit le passage d’une année à la suivante : $X_n=L^nX_0$.",
+        "Si $L=PDP^{-1}$, alors $L^n=PD^nP^{-1}$."
        ]
       }
      ]

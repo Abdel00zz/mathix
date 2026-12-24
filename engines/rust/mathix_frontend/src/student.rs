@@ -1558,50 +1558,9 @@ impl App {
                 }
                 self.push_shell_sync(&mut effs);
             }
-            Action::ProbTheme => {
-                let theme = data["theme"].as_str().unwrap_or("").to_string();
-                if !theme.is_empty() && self.dash_state.prob_theme == theme {
-                    self.dash_state.prob_theme.clear();
-                } else {
-                    self.dash_state.prob_theme = theme;
-                }
-                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
-                    let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
-                    effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
-                    self.push_shell_sync(&mut effs);
-                }
-            }
-            Action::ProbDiff => {
-                let diff = data["diff"].as_str().unwrap_or("").to_string();
-                if !diff.is_empty() && self.dash_state.prob_diff == diff {
-                    self.dash_state.prob_diff.clear();
-                } else {
-                    self.dash_state.prob_diff = diff;
-                }
-                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
-                    let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
-                    effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
-                }
-            }
-            Action::ProbStatus => {
-                let status = data["status"].as_str().unwrap_or("").to_string();
-                if self.dash_state.prob_status == status {
-                    self.dash_state.prob_status.clear();
-                } else {
-                    self.dash_state.prob_status = status;
-                }
-                if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
-                    let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
-                    let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
-                    effs.push(json!({ "type": "patch", "selector": "#prob-view", "html": html }));
-                }
-            }
-            Action::ProbReset => {
-                self.dash_state.prob_theme.clear();
-                self.dash_state.prob_diff.clear();
-                self.dash_state.prob_status.clear();
+            Action::ProbView => {
+                self.dash_state.prob_view = data["view"].as_str().unwrap_or("").to_string();
+                self.dash_state.exam_open.clear();
                 if let Route::Dashboard { ref class_id, .. } = self.current_route.clone() {
                     let probs = self.get_doc(&format!("data/{class_id}/problemes/index.json"));
                     let html = render_problems_view(class_id, probs.as_ref(), &self.dash_state, &self.store);
@@ -1639,7 +1598,7 @@ impl App {
                         if k.is_empty() {
                             continue;
                         }
-                        let sel = format!(r#"#exam-results .acc[data-acc="{k}"]"#);
+                        let sel = format!(r#"#dash-panel .acc[data-acc="{k}"]"#);
                         effs.push(json!({ "type": "set-class", "selector": sel, "class": "open", "on": on }));
                         effs.push(json!({
                             "type": "set-attr",

@@ -1,5 +1,33 @@
-% 2^0 à 2^999 : 301,176,125,97,79,69,56,52,45
-%! vue -0.5:10.9 -0.9:4.9
-% etape {$1{,}$ $2{,}$ $4{,}$ $8{,}$ $16{,}$ $32{,}$ $64{,}$ $128$… On regarde le premier chiffre.} : u=0 | u=1 4s ~lineaire
-% bilan {Sur mille nombres, $301$ commencent \bleu{par un $1$}.} : p=1 1s
-\barres[avance=\u,marque=1,largeur=.8,ecart=.38,hauteur=3.7]{$1$/301,$2$/176,$3$/125,$4$/97,$5$/79,$6$/69,$7$/56,$8$/52,$9$/45}
+% log(1+1/i) en pour cent
+%! vue -0.5:9.8 -0.9:4.8
+% etape {Le premier chiffre est $1$ dans \bleu{$30\,\%$} des cas.} : u=0, v=0 | g=1 0.8s | v=1 1.4s
+% etape {Plus le chiffre est grand, plus il est rare.} : u=1 4s ~lineaire
+% bilan {Le $9{:}$ moins de $5\,\%{.}$} : p=1 0.8s
+\fill[blue!60,opacity=\g] (0,0) rectangle (0.8,{3.913*\v});
+\node[above,opacity=\v] at (0.4,3.913) {$30{,}1$};
+\node[opacity=\g] at (0.4,-.42) {$1$};
+\fill[blue!38,opacity=\g] (1.05,0) rectangle (1.85,{2.288*etale(\u,1,9)});
+\node[above,opacity={etale(\u,1,9)}] at (1.45,2.288) {$17{,}6$};
+\node[opacity=\g] at (1.45,-.42) {$2$};
+\fill[blue!38,opacity=\g] (2.1,0) rectangle (2.9,{1.625*etale(\u,2,9)});
+\node[above,opacity={etale(\u,2,9)}] at (2.5,1.625) {$12{,}5$};
+\node[opacity=\g] at (2.5,-.42) {$3$};
+\fill[blue!38,opacity=\g] (3.15,0) rectangle (3.95,{1.261*etale(\u,3,9)});
+\node[above,opacity={etale(\u,3,9)}] at (3.55,1.261) {$9{,}7$};
+\node[opacity=\g] at (3.55,-.42) {$4$};
+\fill[blue!38,opacity=\g] (4.2,0) rectangle (5,{1.027*etale(\u,4,9)});
+\node[above,opacity={etale(\u,4,9)}] at (4.6,1.027) {$7{,}9$};
+\node[opacity=\g] at (4.6,-.42) {$5$};
+\fill[blue!38,opacity=\g] (5.25,0) rectangle (6.05,{0.871*etale(\u,5,9)});
+\node[above,opacity={etale(\u,5,9)}] at (5.65,0.871) {$6{,}7$};
+\node[opacity=\g] at (5.65,-.42) {$6$};
+\fill[blue!38,opacity=\g] (6.3,0) rectangle (7.1,{0.754*etale(\u,6,9)});
+\node[above,opacity={etale(\u,6,9)}] at (6.7,0.754) {$5{,}8$};
+\node[opacity=\g] at (6.7,-.42) {$7$};
+\fill[blue!38,opacity=\g] (7.35,0) rectangle (8.15,{0.663*etale(\u,7,9)});
+\node[above,opacity={etale(\u,7,9)}] at (7.75,0.663) {$5{,}1$};
+\node[opacity=\g] at (7.75,-.42) {$8$};
+\fill[blue!38,opacity=\g] (8.4,0) rectangle (9.2,{0.598*etale(\u,8,9)});
+\node[above,opacity={etale(\u,8,9)}] at (8.8,0.598) {$4{,}6$};
+\node[opacity=\g] at (8.8,-.42) {$9$};
+\draw[gray,thick,opacity=\g] (-.15,0) -- (9.4,0);

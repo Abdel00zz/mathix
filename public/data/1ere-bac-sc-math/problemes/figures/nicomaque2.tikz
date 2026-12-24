@@ -1,0 +1,40 @@
+% S5 = 15 ; rectangle 5 x 6 = 30
+%! vue -0.7:9.6 -0.9:4.2
+% etape {Un escalier : $1+2+3+4+5$ carrés.} : x=4.3 | g=1 0.4s | a=1 2.4s
+% etape {Le même escalier, à l’envers.} : b=1 1s
+% etape {Les deux s’emboîtent.} : x=0 2.2s
+% bilan {Un rectangle de \bleu{$n$ sur $n+1$} : deux fois $S_n{.}$} : c=1 0.8s | p=1 0.5s
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,0,15)}] (0,2.88) rectangle (0.72,3.6);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,1,15)}] (0,2.16) rectangle (0.72,2.88);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,2,15)}] (0.72,2.16) rectangle (1.44,2.88);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,3,15)}] (0,1.44) rectangle (0.72,2.16);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,4,15)}] (0.72,1.44) rectangle (1.44,2.16);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,5,15)}] (1.44,1.44) rectangle (2.16,2.16);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,6,15)}] (0,0.72) rectangle (0.72,1.44);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,7,15)}] (0.72,0.72) rectangle (1.44,1.44);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,8,15)}] (1.44,0.72) rectangle (2.16,1.44);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,9,15)}] (2.16,0.72) rectangle (2.88,1.44);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,10,15)}] (0,0) rectangle (0.72,0.72);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,11,15)}] (0.72,0) rectangle (1.44,0.72);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,12,15)}] (1.44,0) rectangle (2.16,0.72);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,13,15)}] (2.16,0) rectangle (2.88,0.72);
+\filldraw[fill=blue!35,draw=white,line width=1.2pt,opacity={etale(\a,14,15)}] (2.88,0) rectangle (3.6,0.72);
+\begin{scope}[shift={(\x,0)},opacity=\b]
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (0.72,2.88) rectangle (1.44,3.6);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (1.44,2.88) rectangle (2.16,3.6);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (2.16,2.88) rectangle (2.88,3.6);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (2.88,2.88) rectangle (3.6,3.6);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (3.6,2.88) rectangle (4.32,3.6);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (1.44,2.16) rectangle (2.16,2.88);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (2.16,2.16) rectangle (2.88,2.88);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (2.88,2.16) rectangle (3.6,2.88);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (3.6,2.16) rectangle (4.32,2.88);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (2.16,1.44) rectangle (2.88,2.16);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (2.88,1.44) rectangle (3.6,2.16);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (3.6,1.44) rectangle (4.32,2.16);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (2.88,0.72) rectangle (3.6,1.44);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (3.6,0.72) rectangle (4.32,1.44);
+\filldraw[fill=orange!55,draw=white,line width=1.2pt] (3.6,0) rectangle (4.32,0.72);
+\end{scope}
+\draw[<->,opacity=\c] (-.22,0) -- (-.22,3.6); \node[left,opacity=\c] at (-.22,1.8) {$n$}; \draw[<->,opacity=\c] (0,-.22) -- (4.32,-.22); \node[below,opacity=\c] at (2.16,-.24) {$n+1$};
+\node[right,opacity=\c] at (4.72,1.8) {$S_n=\dfrac{n(n+1)}2$};

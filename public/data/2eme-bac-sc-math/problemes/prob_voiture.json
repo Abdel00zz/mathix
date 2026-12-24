@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Quand faut-il revendre sa voiture ?",
-  "titleAr": "متى يجب بيع السيارة؟",
+  "title": "Que vaut votre voiture ?",
+  "titleAr": "كم تساوي سيارتك؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Une voiture neuve perd de la valeur dès le premier jour. Une vieille voiture ne perd presque plus rien, mais elle va souvent au garage. Entre les deux, il y a un bon moment.",
-   "On additionne deux coûts : l’un ralentit, l’autre accélère. On cherche le minimum. L’équation ne se résout pas avec une formule, mais on peut prouver que la solution existe et la serrer de près."
+   "Une voiture neuve perd de la valeur dès la première année. Combien vaut-elle après trois ans ? après cinq ans et quatre mois ?",
+   "En France, un journal, l’Argus, publie ces prix depuis 1927. Sa règle tient en quelques pourcentages."
   ],
   "portrait": {
    "name": "Leonhard Euler",
@@ -22,55 +22,97 @@
  "sections": [
   {
    "id": "a",
-   "court": "La valeur",
-   "title": "Que vaut-elle ?",
-   "titleAr": "انخفاض القيمة",
+   "court": "Année par année",
+   "title": "Que perd-elle ?",
+   "titleAr": "سنة بعد سنة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Une voiture neuve vaut $160\\,000$ dirhams. Elle perd $15\\,\\%$ de sa valeur chaque année. Après $t$ années, elle vaut $v(t)=160\\,000\\times0{,}85^t$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Que vaut-elle après $1$ an ? Après $5$ ans ?"
-     ],
-     "etapes": [
+      "Chaque année, la voiture perd un pourcentage de sa valeur du début de l’année :",
       {
-       "titre": "Remplacer $t$",
-       "body": [
-        "$v(1)=\\blank[a1]{136\\,000}$ dirhams et $v(5)\\approx\\blank[a2]{70\\,990}$ dirhams."
+       "t": "ul",
+       "items": [
+        "$20 \\%$ la première année ;",
+        "$15 \\%$ la deuxième ;",
+        "$10 \\%$ la troisième, et encore $10 \\%$ la quatrième ;",
+        "$7 \\%$ chaque année suivante."
        ]
+      },
+      "$C(x)$ est sa valeur à l’âge $x$, en années. $C(0)$ est le prix neuf.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "voiture",
+       "recit": true,
+       "aspect": 1.9818,
+       "alt": "La courbe de la valeur descend vite, puis de plus en plus lentement",
+       "legend": "Elle perd beaucoup au début"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Quand a-t-elle perdu la moitié de sa valeur ?"
-     ],
-     "etapes": [
       {
-       "titre": "Prendre le logarithme",
-       "body": [
-        "$0{,}85^t=\\dfrac12$ donne $t=\\dfrac{\\ln2}{-\\ln0{,}85}\\approx\\blank[a3]{4{,}27}$ ans."
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{exprimer}{Exprimer} $C(1)$, $C(2)$, $C(3)$, $C(4)$ et $C(5)$ en fonction de $C(0)$.",
+         "indice": "Perdre $20 \\%$, c’est multiplier par $0{,}8$."
+        },
+        "Entre deux anniversaires, une perte de $d$ par an multiplie la valeur par $(1-d)^x$ après une fraction $x$ d’année. Exprimer $C(x)$ sur $[0\\,;1]$, $[1\\,;2]$, $[2\\,;4]$ et $[4\\,;15]$.",
+        {
+         "text": "La fonction $C$ est-elle continue ?",
+         "indice": "Comparer les formules aux points $1$, $2$ et $4$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $v'(t)=-k\\,v(t)$ avec $k=-\\ln0{,}85$. Quand la perte est-elle la plus rapide ?"
      ],
      "etapes": [
       {
-       "titre": "Dériver",
+       "q": 1,
+       "titre": "Multiplier",
        "body": [
-        "$0{,}85^t=\\mathrm e^{t\\ln0{,}85}$, donc $v'(t)=\\ln0{,}85\\times v(t)$ avec $k\\approx0{,}1625$. La perte est proportionnelle à la valeur : elle est la plus rapide au \\blank[a4]{début}."
+        {
+         "t": "table",
+         "head": [
+          "Âge",
+          "$1$",
+          "$2$",
+          "$3$",
+          "$4$",
+          "$5$"
+         ],
+         "rows": [
+          [
+           "$\\dfrac{C(x)}{C(0)}$",
+           "$0{,}8$",
+           "$\\blank[a1]{0{,}68}$",
+           "$0{,}612$",
+           "$0{,}5508$",
+           "$0{,}512$"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Partir de chaque anniversaire",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$C(x)=C(0)\\times\\begin{cases}0{,}8^x&\\text{si }0\\le x\\le1\\\\0{,}8\\times0{,}85^{x-1}&\\text{si }1\\le x\\le2\\\\0{,}68\\times0{,}9^{x-2}&\\text{si }2\\le x\\le4\\\\0{,}5508\\times0{,}93^{x-4}&\\text{si }4\\le x\\le15\\end{cases}$"
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Regarder les raccords",
+       "body": [
+        "Les deux formules donnent la même valeur en $1$, en $2$ et en $4$. $C$ est \\blank[a2]{continue}, et elle diminue."
        ]
       }
      ]
@@ -81,96 +123,127 @@
    "id": "b",
    "court": "Le bon moment",
    "title": "Quand la revendre ?",
-   "titleAr": "أفضل وقت للبيع",
+   "titleAr": "متى تباع؟",
+   "blocks": [
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Une voiture coûtait $10\\,000$ € neuve. Que vaut-elle après deux ans et demi ?",
+        {
+         "text": "Après combien de temps a-t-elle perdu la moitié de sa valeur ? Répondre en années et mois.",
+         "indice": "Après $4$ ans, elle vaut encore $55 \\%$ : résoudre avec $\\ln$."
+        },
+        "On achète une voiture neuve avec $40 \\%$ de réduction. Pendant combien de temps vaut-elle encore au moins ce que l’on a payé ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Choisir la bonne formule",
+       "body": [
+        "$C(2{,}5)=10\\,000\\times0{,}68\\times0{,}9^{0{,}5}\\approx\\blank[a3]{6451}$ €."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Résoudre",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "0{,}5508\\times0{,}93^{x-4}",
+           "=",
+           "0{,}5"
+          ],
+          [
+           "",
+           "x",
+           "=",
+           "4+\\dfrac{\\ln\\frac{0{,}5}{0{,}5508}}{\\ln0{,}93}\\approx5{,}33"
+          ]
+         ]
+        },
+        "Après \\blank[a4]{5} ans et \\blank[a5]{4} mois."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Résoudre encore",
+       "body": [
+        "On a payé $60 \\%$ du prix. $0{,}68\\times0{,}9^{x-2}=0{,}6$ donne $x=2+\\dfrac{\\ln\\frac{0{,}6}{0{,}68}}{\\ln0{,}9}\\approx3{,}19$ : pendant $3$ ans et $2$ mois."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Les kilomètres",
+   "title": "Et si l’on roule trop ?",
+   "titleAr": "المسافة المقطوعة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "L’entretien coûte en tout $1000\\,t^2$ dirhams après $t$ années : peu au début, beaucoup ensuite. Si l’on revend à la date $t$, le coût moyen par an est :",
+      "En moyenne, une voiture fait $15\\,000$ km par an. On corrige sa valeur, par tranche entière de $1000$ km d’écart avec cette moyenne :",
       {
-       "t": "eq",
-       "text": "$C(t)=\\frac{160\\,000\\,(1-0{,}85^t)+1000\\,t^2}t$"
+       "t": "ul",
+       "items": [
+        "$+0{,}25 \\%$ par tranche en moins ;",
+        "$-0{,}5 \\%$ par tranche en plus."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Exprimer la valeur corrigée en fonction de $C(x)$ et du nombre $n$ de tranches, dans les deux cas.",
+        {
+         "text": "La voiture de $10\\,000$ € a deux ans et demi. Que vaut-elle avec $42\\,000$ km ? et avec $30\\,000$ km ?",
+         "indice": "La moyenne pour $2{,}5$ ans est $37\\,500$ km."
+        },
+        "Combien de kilomètres peut-on faire en $x$ années sans perdre plus de $10 \\%$ de $C(x)$ ?"
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Écrire les deux cas",
+       "body": [
+        "$C(x)(1+0{,}0025n)$ si l’on roule moins, $C(x)(1-0{,}005n)$ si l’on roule plus."
+       ]
       },
       {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "voiture",
-       "recit": true,
-       "aspect": 1.9298,
-       "alt": "Courbe du coût moyen par an, minimale vers sept ans et trois mois",
-       "legend": "Le coût par an descend, puis remonte"
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $C'(t)=\\dfrac{g(t)}{t^2}$, avec $g(t)=160\\,000\\big(0{,}85^t(1+kt)-1\\big)+1000\\,t^2$."
-     ],
-     "indice": "Dériver un quotient, puis regrouper.",
-     "etapes": [
-      {
-       "titre": "Dériver un quotient",
+       "q": 2,
+       "titre": "Compter les tranches",
        "body": [
-        "Le numérateur $n(t)$ a pour dérivée $160\\,000\\,k\\,0{,}85^t+2000t$. On calcule $\\blank[a5]{t\\,n'(t)-n(t)}$ : les termes en $t^2$ donnent $2000t^2-1000t^2=1000t^2$."
+        {
+         "t": "ul",
+         "items": [
+          "$42\\,000$ km : $4500$ km de trop, donc $\\blank[a6]{4}$ tranches entières. $6451\\times0{,}98\\approx6322$ €.",
+          "$30\\,000$ km : $7500$ km de moins, donc $7$ tranches. $6451\\times1{,}0175\\approx\\blank[a7]{6564}$ €."
+         ]
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que $g'(t)=t\\left(2000-160\\,000\\,k^2\\,0{,}85^t\\right)$, puis dresser le tableau de variations de $g$."
-     ],
-     "indice": "$160\\,000\\,k^2\\approx4226$.",
-     "etapes": [
+      },
       {
-       "titre": "Étudier le signe de $g'$",
+       "q": 3,
+       "titre": "Résoudre",
        "body": [
-        "$g'(t)=0$ quand $0{,}85^t\\approx0{,}473$, soit $t\\approx\\blank[a6]{4{,}6}$. $g$ est \\blank[a7]{décroissante} avant, croissante après."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que l’équation $g(t)=0$ a une seule solution $\\alpha$ sur $]0\\,;+\\infty[$."
-     ],
-     "etapes": [
-      {
-       "titre": "Utiliser la continuité",
-       "body": [
-        "$g(0)=0$ et $g$ décroît jusqu’à $4{,}6$ : elle y est négative. Ensuite elle croît et tend vers $+\\infty$ : elle s’annule \\blank[a8]{une seule} fois, d’après le théorème des valeurs intermédiaires."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} $g(7)$ et $g(8)$, puis donner $\\alpha$ à $0{,}1$ près."
-     ],
-     "etapes": [
-      {
-       "titre": "Encadrer",
-       "body": [
-        "$g(7)\\approx-1360$ et $g(8)\\approx4280$ : $\\alpha$ est entre $7$ et $8$. En coupant l’intervalle, on trouve $\\alpha\\approx\\blank[a9]{7{,}3}$ ans."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quel conseil donner au propriétaire ? Se tromper d’un an est-il grave ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Conseiller",
-       "body": [
-        "$C(\\alpha)\\approx22\\,530$ dirhams par an. Avec $6$ ans : $22\\,610$. Avec $9$ ans : $22\\,660$. Près d’un minimum, la courbe est presque \\blank[a10]{plate} : se tromper d’un an coûte moins de $150$ dirhams par an."
+        "$1-0{,}005n\\ge0{,}9$ donne $n\\le20$. La vingt et unième tranche ne doit pas être complète : le compteur doit rester sous $15\\,000x+\\blank[a8]{21\\,000}$ km."
        ]
       }
      ]
@@ -182,8 +255,8 @@
       {
        "t": "ul",
        "items": [
-        "Quand une équation n’a pas de formule : variations, valeurs intermédiaires, encadrement.",
-        "Autour d’un minimum, une petite erreur change très peu le résultat."
+        "Perdre un pourcentage chaque année, c’est multiplier : la valeur suit une fonction $a^x$.",
+        "$a^x=b\\iff x=\\dfrac{\\ln b}{\\ln a}$."
        ]
       }
      ]

@@ -141,6 +141,16 @@ fn change_type(blk: &mut Value, ty: &str) -> Result<bool, String> {
     Ok(true)
 }
 
+/// Donne un indice à une ligne de liste, ou le retire s'il est vide. Une ligne sans indice reste un
+/// simple texte.
+fn change_indice(ligne: &mut Value, aide: &str) -> Result<bool, String> {
+    let texte = ligne.as_str().or_else(|| ligne["text"].as_str()).ok_or("la ligne n'a pas de texte")?;
+    let neuf = if aide.trim().is_empty() { json!(texte) } else { json!({ "text": texte, "indice": aide }) };
+    let change = *ligne != neuf;
+    *ligne = neuf;
+    Ok(change)
+}
+
 /// Écrit `raw` au pointeur `ptr`, lu selon `fmt` :
 ///
 /// | fmt | effet |
@@ -152,6 +162,7 @@ fn change_type(blk: &mut Value, ty: &str) -> Result<bool, String> {
 /// | `aspect` | rapport largeur/hauteur ; retiré si vide |
 /// | `tri` | `true` / `false` ; retiré si vide (valeur par défaut) |
 /// | `type` | change le type d'un bloc en gardant son contenu (`body` ↔ `enonce`) |
+/// | `indice` | indice d'une ligne de liste (`"texte"` ↔ `{ text, indice }`) |
 /// | `num` | nombre entier ; retiré si vide |
 /// | `json` | valeur JSON quelconque |
 /// | `body` | objet JSON qui remplace un bloc en gardant `type`, `title`, `titleAr` |
@@ -162,6 +173,9 @@ fn change_type(blk: &mut Value, ty: &str) -> Result<bool, String> {
 /// Renvoie `Ok(true)` si le document a changé.
 pub fn set(doc: &mut Value, ptr: &str, raw: &str, fmt: &str) -> Result<bool, String> {
     let (parent, key) = split(ptr)?;
+    if fmt == "indice" {
+        return change_indice(doc.pointer_mut(ptr).ok_or("ligne introuvable")?, raw);
+    }
     if fmt == "type" {
         return change_type(parent_mut(doc, parent)?, raw);
     }
@@ -318,12 +332,11 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
             "but": "",
             "etapes": [template("etape", doc)?]
         }),
-        "question" => json!({
-            "type": "question",
-            "enonce": ["Énoncé de la question."],
-            "etapes": [template("etape-question", doc)?]
+        "questions" => json!({
+            "type": "questions",
+            "enonce": [{ "t": "ol", "items": ["Première question."] }],
+            "etapes": [{ "q": 1, "titre": "Calculer", "body": ["Le raisonnement, avec \\blank{la réponse}."] }]
         }),
-        "etape-question" => json!({ "titre": "Calculer", "body": ["Le raisonnement, avec \\blank{la réponse}."] }),
         "el-p" => json!(""),
         "el-ul" | "el-ol" => json!({ "t": &name[3..], "items": [""] }),
         "el-eq" => json!({ "t": "eq", "text": "$ $" }),
@@ -350,7 +363,7 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
                 "titleAr": "",
                 "blocks": [
                     { "type": "idee", "title": "", "body": ["Les données utiles."] },
-                    template("question", doc)?,
+                    template("questions", doc)?,
                     { "type": "cadre", "title": "À retenir", "body": [{ "t": "ul", "items": ["…"] }] }
                 ]
             }]
@@ -563,12 +576,23 @@ mod tests {
     }
 
     #[test]
+    fn une_ligne_prend_et_perd_son_indice() {
+        let mut d = json!({ "items": ["Calculer."] });
+        assert!(set(&mut d, "/items/0", "Une piste.", "indice").unwrap());
+        assert_eq!(d["items"][0], json!({ "text": "Calculer.", "indice": "Une piste." }));
+        assert!(!set(&mut d, "/items/0", "Une piste.", "indice").unwrap());
+        set(&mut d, "/items/0", " ", "indice").unwrap();
+        assert_eq!(d["items"][0], "Calculer.");
+        assert!(set(&mut d, "/items/9", "x", "indice").is_err());
+    }
+
+    #[test]
     fn changer_de_type_garde_le_texte() {
         let mut d = doc();
         let p = "/sections/0/blocks/0";
-        assert!(set(&mut d, &format!("{p}/type"), "question", "type").unwrap());
+        assert!(set(&mut d, &format!("{p}/type"), "questions", "type").unwrap());
         let b = d.pointer(p).unwrap();
-        assert_eq!((&b["type"], &b["enonce"][0], &b["etapes"]), (&json!("question"), &json!("x"), &json!([])));
+        assert_eq!((&b["type"], &b["enonce"][0], &b["etapes"]), (&json!("questions"), &json!("x"), &json!([])));
         assert!(b.get("body").is_none());
         set(&mut d, &format!("{p}/type"), "cadre", "type").unwrap();
         assert_eq!(d.pointer(p).unwrap()["body"][0], "x");

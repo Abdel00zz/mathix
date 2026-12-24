@@ -103,10 +103,8 @@ pub fn block_texts(block: &Value) -> Vec<(&str, bool)> {
             collect_texts(v, false, &mut out);
         }
     }
-    for key in ["indice", "but"] {
-        if let Some(s) = block.get(key).and_then(Value::as_str) {
-            out.push((s, false));
-        }
+    if let Some(s) = block.get("but").and_then(Value::as_str) {
+        out.push((s, false));
     }
     if let Some(p) = block.get("prelim") {
         collect_texts(p, false, &mut out);
@@ -238,10 +236,8 @@ fn name_blanks_in(block: &mut Value, next: &mut dyn FnMut(&str) -> String) {
             walk(v, next);
         }
     }
-    for key in ["indice", "but"] {
-        if let Some(Value::String(s)) = obj.get_mut(key) {
-            fix(s, next);
-        }
+    if let Some(Value::String(s)) = obj.get_mut("but") {
+        fix(s, next);
     }
     if let Some(p) = obj.get_mut("prelim") {
         walk(p, next);
@@ -387,8 +383,8 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
             if express_types::a_solution(ty) && blk["etapes"].as_array().is_none_or(Vec::is_empty) {
                 msgs.push(format!("{at} : {ty} sans correction."));
             }
-            if ty == "question" && blk["enonce"].as_array().is_none_or(Vec::is_empty) {
-                msgs.push(format!("{at} : question sans énoncé."));
+            if ty == "questions" && blk["enonce"].as_array().is_none_or(Vec::is_empty) {
+                msgs.push(format!("{at} : questions sans énoncé."));
             }
             check_figures(blk, &at, &mut msgs);
         }

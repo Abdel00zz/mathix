@@ -47,9 +47,10 @@ test('étiquettes : le moteur math réécrit ce que KaTeX ne connaît pas', asyn
   assert.notEqual(lis(R`\qty{3.5}{\metre\per\second}`), R`\qty{3.5}{\metre\per\second}`);
   assert.match(lis(R`\systeme{x+y=1,x-y=3}`), /array|cases|aligned/);
   assert.equal(lis('x^2'), 'x^2');
-  // Toute commande que Rust réécrit fait charger le moteur, sauf celles sans objet dans une étiquette.
+  // Toute commande que Rust réécrit fait charger le moteur, sauf celles sans objet dans une étiquette
+  // et `\num`, que le moteur de figures écrit lui-même.
   const src = fs.readFileSync(new URL('../engines/rust/math_engine/src/latex.rs', import.meta.url), 'utf8');
   const L = [...src.slice(src.indexOf('COMMANDES'), src.indexOf('ENVIRONNEMENTS')).matchAll(/"(\w+)"/g)].map((m) => m[1]);
-  const hors = ['label', 'ref', 'eqref', 'newcommand', 'renewcommand', 'intertext', 'shortintertext', 'begin', 'mathbb', 'vspace', 'hfill'];
+  const hors = ['num', 'label', 'ref', 'eqref', 'newcommand', 'renewcommand', 'intertext', 'shortintertext', 'begin', 'mathbb', 'vspace', 'hfill'];
   assert.deepEqual(L.filter((n) => !aReecrire(`\\${n}{a}`)), hors.filter((n) => L.includes(n)).sort((a, b) => L.indexOf(a) - L.indexOf(b)));
 });

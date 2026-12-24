@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Deux personnes ont-elles la même empreinte ?",
-  "titleAr": "هل يتشابه شخصان في البصمة؟",
+  "title": "Avez-vous les mêmes empreintes qu’un autre ?",
+  "titleAr": "هل بصماتك مثل بصمات شخص آخر؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Une vitre cassée, une trace de doigt, et l’enquête avance. On croit la preuve parfaite. Mais comment sait-on que personne d’autre n’a le même dessin ?",
-   "On ne peut pas comparer tous les doigts du monde. On peut les compter, avec un modèle simple. Il montre aussi ce qui change quand la trace est incomplète."
+   "Le dessin des doigts se forme avant la naissance et ne change plus. Même deux vrais jumeaux n’ont pas le même.",
+   "La police compare de petits détails, les minuties : une ligne qui s’arrête (terminaison) ou qui se dédouble (bifurcation). Combien de détails faut-il pour être sûr ?"
   ],
   "portrait": {
    "name": "Pierre-Simon de Laplace",
@@ -22,7 +22,7 @@
  "sections": [
   {
    "id": "a",
-   "court": "Le modèle",
+   "court": "Compter",
    "title": "Combien d’empreintes ?",
    "titleAr": "عدد البصمات الممكنة",
    "blocks": [
@@ -30,73 +30,76 @@
      "type": "idee",
      "title": "",
      "body": [
-      "Voici un modèle simplifié : une empreinte a $40$ places. Sur $12$ d’entre elles, il y a un \\textbf{détail}, d’un type choisi parmi $8$. Tous les dessins ont la même probabilité.",
+      "On simplifie. À un endroit donné du doigt, il y a : aucune minutie, ou une terminaison, ou une bifurcation. Une minutie est tournée vers le haut ou vers le bas.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "empreintes",
        "recit": true,
-       "aspect": 1.8545,
-       "alt": "Une empreinte de doigt avec une grille de quarante cases et douze points repérés",
-       "legend": "Douze détails sur quarante places"
+       "aspect": 2.641,
+       "alt": "Cinq cases : vide, terminaison vers le haut et vers le bas, bifurcation vers le haut et vers le bas",
+       "legend": "Que peut-on voir à un endroit ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Combien y a-t-il d’empreintes différentes dans ce modèle ?"
-     ],
-     "indice": "Choisir d’abord les places, puis un type pour chaque place.",
-     "etapes": [
       {
-       "titre": "Choisir places et types",
-       "body": [
-        "$\\dbinom{40}{12}\\times\\blank[a1]{8^{12}}=5\\,586\\,853\\,480\\times68\\,719\\,476\\,736\\approx3{,}8\\times10^{20}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Combien de cas possibles pour un seul endroit ?",
+         "indice": "Ne pas oublier « aucune minutie »."
+        },
+        {
+         "text": "Combien de doigts différents avec $12$ endroits ?",
+         "indice": "Les choix se font l’un après l’autre : on multiplie."
+        },
+        {
+         "text": "Combien d’endroits faut-il pour dépasser $8$ milliards, la population mondiale en 2022 ?",
+         "indice": "Essayer $5^{13}$, puis $5^{14}$…"
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quelle est la probabilité $p$ que deux doigts donnés aient la même empreinte ?"
      ],
      "etapes": [
       {
-       "titre": "Prendre l’inverse",
+       "q": 1,
+       "titre": "Compter les cas",
        "body": [
-        "Le deuxième doigt doit tomber sur le dessin du premier : $p=\\dfrac1{\\text{nombre de dessins}}\\approx\\blank[a2]{2{,}6\\times10^{-21}}$."
+        "Aucune minutie : $1$ cas. Une minutie : $2$ types et $2$ sens, soit $4$ cas. En tout, $\\blank[a1]{5}$ cas."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Il y a environ $n=8\\times10^{10}$ doigts sur Terre. \\mot{exprimer}{Exprimer} la probabilité qu’au moins un autre doigt ait la même empreinte que le mien."
-     ],
-     "indice": "Passer par l’événement contraire.",
-     "etapes": [
+      },
       {
-       "titre": "Passer au contraire",
+       "q": 2,
+       "titre": "Multiplier",
        "body": [
-        "Aucun des $n$ doigts ne me ressemble : $(1-p)^n$. La probabilité cherchée est $\\blank[a3]{1-(1-p)^n}$. Une calculatrice affiche $0$ : $p$ est trop petit pour elle."
+        "Chaque endroit a $5$ cas, et il y en a $12$ : $5^{12}=\\blank[a2]{244\\,140\\,625}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $(1-p)^n\\ge1-np$. Conclure."
-     ],
-     "indice": "Récurrence sur $n$.",
-     "etapes": [
+      },
       {
-       "titre": "Majorer",
+       "q": 3,
+       "titre": "Encadrer",
        "body": [
-        "Si $(1-p)^n\\ge1-np$, alors $(1-p)^{n+1}\\ge(1-np)(1-p)=1-(n+1)p+np^2\\ge1-(n+1)p$. La probabilité cherchée est donc au plus $np\\approx\\blank[a4]{2\\times10^{-10}}$ : moins d’une chance sur un milliard."
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "5^{14}",
+           "\\approx",
+           "6{,}1\\times10^9"
+          ],
+          [
+           "",
+           "5^{15}",
+           "\\approx",
+           "30{,}5\\times10^9"
+          ]
+         ]
+        },
+        "Il faut $\\blank[a3]{15}$ endroits. Le fichier français des empreintes en garde justement $15$ par doigt."
        ]
       }
      ]
@@ -105,70 +108,209 @@
   },
   {
    "id": "b",
-   "court": "La trace",
-   "title": "Et une trace partielle ?",
-   "titleAr": "بصمة جزئية",
+   "court": "Une minutie",
+   "title": "Quel type est probable ?",
+   "titleAr": "نوع التفصيل",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Sur la vitre, on ne lit que $4$ détails : on connaît leur place et leur type. On ne sait rien du reste du doigt."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} la probabilité qu’un doigt pris au hasard ait des détails à ces $4$ places est $\\dfrac{\\binom{36}8}{\\binom{40}{12}}$."
-     ],
-     "indice": "Quatre places sont imposées. Il en reste à choisir parmi les autres.",
-     "etapes": [
+      "Les deux types de minuties n’ont pas la même fréquence chez les hommes et chez les femmes. La population compte $50{,}4 \\%$ d’hommes et $49{,}6 \\%$ de femmes.",
       {
-       "titre": "Imposer quatre places",
-       "body": [
-        "Il reste $12-4=8$ places à choisir parmi $\\blank[a5]{36}$. Le quotient vaut $\\dfrac{12\\times11\\times10\\times9}{40\\times39\\times38\\times37}\\approx\\blank[a6]{0{,}0054}$."
+       "t": "table",
+       "head": [
+        "| Hommes",
+        "Femmes"
+       ],
+       "rows": [
+        [
+         "Terminaison",
+         "$53{,}9 \\%$",
+         "$54{,}7 \\%$"
+        ],
+        [
+         "Bifurcation",
+         "$46{,}1 \\%$",
+         "$45{,}3 \\%$"
+        ]
        ]
+      },
+      "On choisit une personne au hasard, puis une de ses minuties. $H$ : « c’est un homme ». $F$ : « c’est une femme ». $T$ : « c’est une terminaison ». $B$ : « c’est une bifurcation ».",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "empreintes2",
+       "recit": true,
+       "aspect": 1.7759,
+       "alt": "Arbre : homme ou femme, puis terminaison ou bifurcation, avec les probabilités",
+       "legend": "Quels chemins mènent à une terminaison ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "En déduire la probabilité $q$ que ces $4$ détails aient en plus les bons types."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{donner}{Donner} $P_F(T)$ et $P_H(T)$. \\mot{calculer}{Calculer} $P(T)$.",
+         "indice": "Deux chemins de l’arbre mènent à $T$."
+        },
+        {
+         "text": "Calculer $P(B)$.",
+         "indice": "$B$ est le contraire de $T$."
+        }
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Ajouter les types",
+       "q": 1,
+       "titre": "Suivre les deux chemins",
        "body": [
-        "$q\\approx\\dfrac{0{,}0054}{8^4}\\approx\\blank[a7]{1{,}3\\times10^{-6}}$, soit une chance sur $760\\,000$ environ."
+        "$P_F(T)=0{,}547$ et $P_H(T)=0{,}539$.",
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "P(T)",
+           "=",
+           "0{,}496\\times0{,}547+0{,}504\\times0{,}539"
+          ],
+          [
+           "",
+           "",
+           "\\approx",
+           "\\blank[a4]{0{,}543}"
+          ]
+         ]
+        }
        ]
+      },
+      {
+       "q": 2,
+       "titre": "Prendre le contraire",
+       "body": [
+        "$P(B)=1-P(T)\\approx\\blank[a5]{0{,}457}$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Deux doigts",
+   "title": "Et avec deux doigts ?",
+   "titleAr": "مقارنة أصبعين",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On compare un doigt de deux personnes indépendantes. On partage chaque doigt en $100$ zones, avec au plus une minutie par zone. Le type et le sens d’une minutie ne dépendent pas de la zone.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "empreintes3",
+       "recit": true,
+       "aspect": 2.0833,
+       "alt": "Deux grilles de cent zones contenant chacune quatorze points",
+       "legend": "Les quatorze points tombent-ils aux mêmes places ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Un fichier contient $10$ millions d’empreintes. Combien vont correspondre, en moyenne ?"
-     ],
-     "etapes": [
       {
-       "titre": "Calculer une espérance",
-       "body": [
-        "Le nombre de réponses suit une loi \\blank[a8]{binomiale}. Son espérance est $nq\\approx10^7\\times1{,}3\\times10^{-6}\\approx\\blank[a9]{13}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Au même endroit, on voit une minutie sur chaque doigt. Quelle est la probabilité qu’elles aient le même sens ?",
+         "indice": "Haut-haut ou bas-bas."
+        },
+        {
+         "text": "Quelle est la probabilité qu’elles soient du même type ?",
+         "indice": "Deux terminaisons, ou deux bifurcations."
+        },
+        "Le type et le sens sont indépendants. Calculer la probabilité que les deux minuties soient identiques.",
+        {
+         "text": "De combien de façons $14$ minuties se placent-elles dans les $100$ zones ?",
+         "indice": "On choisit $14$ zones, sans ordre."
+        },
+        {
+         "text": "Quelle est la probabilité que les deux doigts aient leurs $14$ minuties aux mêmes places ?",
+         "indice": "Le premier doigt est fixé. Un seul choix convient pour le second."
+        },
+        {
+         "text": "\\mot{deduire}{En déduire} la probabilité que ces deux doigts soient identiques.",
+         "indice": "Il faut les mêmes places, et $14$ fois une minutie identique."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Un suspect est trouvé dans ce fichier. Son avocat dit : « Ce n’est pas une preuve. » Que répondre ?"
      ],
      "etapes": [
       {
-       "titre": "Interpréter",
+       "q": 1,
+       "titre": "Comparer les sens",
        "body": [
-        "Une chance sur $760\\,000$ semble minuscule. Pourtant, une douzaine de personnes du fichier correspondent. L’avocat a raison : il faut d’autres \\blank[a10]{indices}."
+        "$\\dfrac12\\times\\dfrac12+\\dfrac12\\times\\dfrac12=\\blank[a6]{\\dfrac12}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Comparer les types",
+       "body": [
+        "$P(T)^2+P(B)^2\\approx0{,}543^2+0{,}457^2\\approx\\blank[a7]{0{,}504}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Multiplier",
+       "body": [
+        "$0{,}504\\times\\dfrac12\\approx\\blank[a8]{0{,}252}$ : une chance sur quatre."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Choisir les zones",
+       "body": [
+        "$\\dbinom{100}{14}\\approx4{,}4\\times10^{16}$ façons."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Comparer les places",
+       "body": [
+        "$p=\\dfrac1{\\binom{100}{14}}\\approx2{,}3\\times10^{-17}$."
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Tout réunir",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "P",
+           "\\approx",
+           "2{,}3\\times10^{-17}\\times0{,}252^{14}"
+          ],
+          [
+           "",
+           "",
+           "\\approx",
+           "\\blank[a9]{10^{-25}}"
+          ]
+         ]
+        },
+        "C’est presque zéro. Sur huit milliards de personnes, on ne s’attend pas à trouver un double."
        ]
       }
      ]
@@ -180,8 +322,9 @@
       {
        "t": "ul",
        "items": [
-        "$P(\\text{au moins un})=1-P(\\text{aucun})$.",
-        "Un événement très rare devient probable quand on essaie des millions de fois."
+        "Des choix faits l’un après l’autre : on multiplie.",
+        "Des évènements indépendants : $P(A\\cap B)=P(A)\\times P(B)$.",
+        "La justice demande $12$ minuties identiques en France, $8$ aux États-Unis, $16$ en Italie."
        ]
       }
      ]

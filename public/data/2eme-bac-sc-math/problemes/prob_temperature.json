@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Quand mettre le lait dans le café ?",
-  "titleAr": "متى نضيف الحليب إلى القهوة؟",
+  "title": "Refroidir ou réchauffer un verre d’eau",
+  "titleAr": "تبريد أو تسخين كأس ماء",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Le café est brûlant et vous partez dans dix minutes. Pour le boire le plus frais possible, faut-il verser le lait froid tout de suite, ou à la dernière minute ?",
-   "Isaac Newton a remarqué qu’un objet chaud refroidit d’autant plus vite que l’écart avec la pièce est grand. Cette phrase est une équation différentielle, et elle tranche la question."
+   "Un verre d’eau chaude refroidit, un verre d’eau froide se réchauffe. Au début cela va vite, puis de plus en plus lentement.",
+   "Newton a trouvé la règle : la vitesse du changement est proportionnelle à l’écart avec la pièce."
   ],
   "portrait": {
    "name": "Isaac Newton",
@@ -23,70 +23,60 @@
  "sections": [
   {
    "id": "a",
-   "court": "Le refroidissement",
-   "title": "Combien après dix min ?",
-   "titleAr": "التبريد",
+   "court": "La loi",
+   "title": "Que dit Newton ?",
+   "titleAr": "قانون نيوتن",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "La pièce est à $20^\\circ$. On note $T(t)$ la température du café après $t$ minutes. La loi de Newton s’écrit $T'=-k(T-20)$, avec $k>0$. Le café sort à $90^\\circ$ ; après $5$ minutes, il est à $62^\\circ$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{resoudre}{Résoudre} l’équation."
-     ],
-     "etapes": [
+      "$T(t)$ est la température de l’eau après $t$ minutes, $T_p$ celle de la pièce, qui reste constante, et $r>0$ un coefficient :",
       {
-       "titre": "Appliquer le cours",
-       "body": [
-        "$T(t)=20+C\\mathrm e^{-kt}$, et $T(0)=90$ donne $C=\\blank[a1]{70}$."
-       ]
+       "t": "eq",
+       "text": "$T'(t)=-r\\,\\big(T(t)-T_p\\big)$",
+       "encadre": true
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} $\\mathrm e^{-5k}$, puis $k$."
-     ],
-     "etapes": [
       {
-       "titre": "Utiliser la mesure",
-       "body": [
-        "$20+70\\,\\mathrm e^{-5k}=62$ donne $\\mathrm e^{-5k}=\\blank[a2]{\\dfrac35}$, donc $k=\\dfrac{\\ln\\frac53}5\\approx0{,}102$."
+       "t": "ol",
+       "items": [
+        "\\mot{resoudre}{Résoudre} l’équation $y'=-ry$.",
+        {
+         "text": "Trouver une solution constante de l’équation de Newton.",
+         "indice": "Une fonction constante a une dérivée nulle."
+        },
+        {
+         "text": "\\mot{deduire}{En déduire} toutes les solutions.",
+         "indice": "Poser $y=T-T_p$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Sans utiliser $k$, calculer la température après $10$ minutes."
      ],
-     "indice": "$\\mathrm e^{-10k}=\\left(\\mathrm e^{-5k}\\right)^2$.",
      "etapes": [
       {
-       "titre": "Élever au carré",
+       "q": 1,
+       "titre": "Reconnaître l’équation",
        "body": [
-        "$T(10)=20+70\\times\\left(\\dfrac35\\right)^2=\\blank[a3]{45{,}2}^\\circ$."
+        "$y(t)=\\blank[a1]{\\lambda e^{-rt}}$, avec $\\lambda\\in\\mathbb R$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "À partir de quand le café est-il à moins de $40^\\circ$ ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Résoudre une inéquation",
+       "q": 2,
+       "titre": "Essayer une constante",
        "body": [
-        "$70\\,\\mathrm e^{-kt}\\le20$ équivaut à $t\\ge\\dfrac{\\ln3{,}5}k\\approx\\blank[a4]{12{,}3}$ minutes."
+        "$T'=0$ demande $T=\\blank[a2]{T_p}$ : l’eau est déjà à la température de la pièce."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Additionner",
+       "body": [
+        "$y=T-T_p$ vérifie $y'=-ry$. Donc $T(t)=T_p+\\lambda e^{-rt}$."
        ]
       }
      ]
@@ -95,102 +85,228 @@
   },
   {
    "id": "b",
-   "court": "Le lait",
-   "title": "Tout de suite ou à la fin ?",
-   "titleAr": "الآن أم في النهاية؟",
+   "court": "Un seul verre",
+   "title": "Combien de temps ?",
+   "titleAr": "كم من الوقت؟",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On verse un volume de lait à $5^\\circ$ pour quatre volumes de café. Le mélange prend la température moyenne $\\dfrac{4T+5}5$. On suppose que $k$ ne change pas. On boit au bout de $10$ minutes.",
+      "De l’eau bouillante, à $100$ °C, refroidit dans une pièce à $20$ °C. Après une minute, elle est à $64$ °C.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "temperature",
        "recit": true,
-       "aspect": 1.6786,
-       "alt": "Deux courbes de température : lait versé au début, lait versé à la fin",
-       "legend": "Deux façons de refroidir"
+       "aspect": 1.7759,
+       "alt": "Deux courbes, l’une descend de 100 degrés, l’autre monte de 5 degrés, vers 20 degrés",
+       "legend": "Les deux verres vont vers la température de la pièce"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Lait tout de suite : calculer la température finale."
-     ],
-     "etapes": [
       {
-       "titre": "Mélanger puis attendre",
-       "body": [
-        "$\\dfrac{4\\times90+5}5=\\blank[a5]{73}^\\circ$, puis $20+53\\times\\dfrac9{25}\\approx\\blank[a6]{39{,}1}^\\circ$."
+       "t": "ol",
+       "items": [
+        "\\mot{exprimer}{Exprimer} $T(t)$ avec $r$.",
+        {
+         "text": "\\mot{calculer}{Calculer} $r$, arrondi au dixième.",
+         "indice": "$T(1)=64$."
+        },
+        "Après combien de temps l’eau est-elle à moins de $1$ °C de la température de la pièce ?",
+        "Quand atteint-elle exactement $20$ °C ?",
+        "On sort maintenant une eau à $5$ °C du réfrigérateur, avec le même $r$. Exprimer sa température.",
+        {
+         "text": "Quand dépasse-t-elle $10$ °C ? Quand se réchauffe-t-elle deux fois moins vite qu’au début ?",
+         "indice": "La vitesse est $T'(t)$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Lait à la dernière minute : calculer la température finale."
      ],
      "etapes": [
       {
-       "titre": "Attendre puis mélanger",
+       "q": 1,
+       "titre": "Utiliser le départ",
        "body": [
-        "$45{,}2^\\circ$, puis $\\dfrac{4\\times45{,}2+5}5\\approx\\blank[a7]{37{,}2}^\\circ$. C’est plus frais de $2$ degrés."
+        "$T(0)=20+\\lambda=100$, donc $\\lambda=\\blank[a3]{80}$ et $T(t)=20+80e^{-rt}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Refaire le calcul avec des lettres : départ $T_0$, pièce $P$, lait $\\ell$, facteur $r=\\mathrm e^{-10k}$. \\mot{montrer}{Montrer que} l’écart entre les deux méthodes est $\\dfrac{(P-\\ell)(1-r)}5$."
-     ],
-     "indice": "Écrire les deux températures finales, puis soustraire : tout ce qui contient $T_0$ disparaît.",
-     "etapes": [
+      },
       {
-       "titre": "Soustraire",
+       "q": 2,
+       "titre": "Utiliser la mesure",
+       "body": [
+        "$80e^{-r}=44$, donc $r=-\\ln(0{,}55)\\approx0{,}598$. On garde $r=\\blank[a4]{0{,}6}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Résoudre l’inéquation",
        "body": [
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "\\text{début}",
-           "=",
-           "P+r\\left(\\dfrac{4T_0+\\ell}5-P\\right)"
+           "80e^{-0{,}6t}",
+           "<",
+           "1"
           ],
           [
-           "",
-           "\\text{fin}",
-           "=",
-           "\\dfrac{4(P+r(T_0-P))+\\ell}5"
-          ],
-          [
-           "",
-           "\\text{écart}",
-           "=",
-           "\\dfrac{(P-\\ell)(1-r)}5"
+           "\\iff",
+           "t",
+           ">",
+           "\\dfrac{\\ln80}{0{,}6}"
           ]
          ]
         },
-        "Ici : $\\dfrac{15\\times0{,}64}5=1{,}92$. L’écart ne dépend pas de $\\blank[a8]{T_0}$."
+        "$t\\approx\\blank[a5]{7{,}3}$ minutes, soit $7$ min $18$ s."
        ]
+      },
+      {
+       "q": 4,
+       "titre": "Regarder l’exponentielle",
+       "body": [
+        "$80e^{-0{,}6t}$ n’est jamais nul : \\blank[a6]{jamais}, dans ce modèle. L’eau s’en approche seulement : $\\displaystyle\\lim_{t\\to+\\infty}T(t)=20$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Changer le départ",
+       "body": [
+        "$20+\\lambda=5$, donc $\\lambda=-15$ : $T(t)=\\blank[a7]{20-15e^{-0{,}6t}}$."
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Résoudre",
+       "body": [
+        "$20-15e^{-0{,}6t}>10\\iff t>\\dfrac{\\ln1{,}5}{0{,}6}\\approx0{,}68$ : après $41$ secondes.",
+        "$T'(t)=9e^{-0{,}6t}$ et $T'(0)=9$ °C par minute. $e^{-0{,}6t}=\\dfrac12$ donne $t=\\dfrac{\\ln2}{0{,}6}\\approx\\blank[a8]{1{,}16}$ minute, quel que soit le départ."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Deux verres",
+   "title": "Qui réchauffe qui ?",
+   "titleAr": "تبادل الحرارة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "On enferme deux verres de même taille dans une boîte isolée : un froid, à $5$ °C, de température $T_1$, et un chaud, à $100$ °C, de température $T_2$. Chacun est la « pièce » de l’autre :",
+      {
+       "t": "eq",
+       "text": "$\\begin{cases}T_1'=-r\\,(T_1-T_2)\\\\T_2'=-r\\,(T_2-T_1)\\end{cases}$"
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "temperature2",
+       "recit": true,
+       "aspect": 1.7931,
+       "alt": "Deux courbes partent de 5 et 100 degrés et se rejoignent à 52,5 degrés",
+       "legend": "Où les deux verres se rejoignent-ils ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Que se passe-t-il si le lait est à la température de la pièce ?"
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Vers quelle température vont les deux verres ?",
+         "indice": "Ils ont la même taille, et la boîte ne perd rien."
+        },
+        "\\mot{donner}{Donner} un lien entre $T_1'$ et $T_2'$. En déduire que $T_1+T_2$ est constante.",
+        {
+         "text": "\\mot{montrer}{Montrer que} $T_1''=-2r\\,T_1'$.",
+         "indice": "Dériver la première équation, puis utiliser le lien."
+        },
+        {
+         "text": "Résoudre cette équation, avec $r=0{,}6$.",
+         "indice": "Équation caractéristique : $x^2+2rx=0$."
+        },
+        "En déduire $T_1(t)$ et $T_2(t)$.",
+        {
+         "text": "\\mot{comparer}{Comparer} le verre chaud de la boîte et le verre chaud laissé dans la pièce à $20$ °C. Lequel est le plus chaud ?",
+         "indice": "Poser $X=e^{-0{,}6t}$."
+        }
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Annuler l’écart",
+       "q": 1,
+       "titre": "Faire la moyenne",
        "body": [
-        "Si $\\ell=P$, l’écart est $\\blank[a9]{0}$ : le moment n’a plus d’importance. Tant que le lait est plus froid que la pièce, il faut le garder au frais et le verser à la fin."
+        "$\\dfrac{5+100}2=\\blank[a9]{52{,}5}$ °C."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Additionner",
+       "body": [
+        "$T_1'+T_2'=0$ : ce que l’un gagne, l’autre le perd. La somme reste égale à $\\blank[a10]{105}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Dériver",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "T_1''",
+           "=",
+           "-r\\,(T_1'-T_2')"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "-2r\\,T_1'",
+           "car $T_2'=-T_1'$"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Résoudre",
+       "body": [
+        "$x(x+1{,}2)=0$ : $x=0$ ou $x=-1{,}2$. Donc $T_1(t)=A+B\\,e^{-1{,}2t}$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Utiliser les données",
+       "body": [
+        "La limite est $A=52{,}5$ et $A+B=5$, donc $B=\\blank[a11]{-47{,}5}$.",
+        {
+         "t": "eq",
+         "text": "$T_1(t)=52{,}5-47{,}5e^{-1{,}2t}\\qquad T_2(t)=52{,}5+47{,}5e^{-1{,}2t}$"
+        }
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Comparer",
+       "body": [
+        "Avec $X=e^{-0{,}6t}$, on étudie $47{,}5X^2-80X+32{,}5$. $\\Delta=225$ : les racines sont $1$ et $\\dfrac{65}{95}\\approx0{,}684$.",
+        "Entre les racines, le trinôme est négatif : pendant les $38$ premières secondes, le verre de la \\blank[a12]{pièce} est le plus chaud. Ensuite, c’est l’autre."
        ]
       }
      ]
@@ -202,8 +318,8 @@
       {
        "t": "ul",
        "items": [
-        "$T'=-k(T-P)$ : $T=P+(T_0-P)\\,\\mathrm e^{-kt}$.",
-        "$\\mathrm e^{-2a}=\\left(\\mathrm e^{-a}\\right)^2$ : on peut souvent éviter de calculer $k$."
+        "$y'=-r(y-m)$ a pour solutions $y=m+\\lambda e^{-rt}$.",
+        "La vitesse est divisée par $2$ tous les $\\dfrac{\\ln2}r$, quel que soit le départ."
        ]
       }
      ]

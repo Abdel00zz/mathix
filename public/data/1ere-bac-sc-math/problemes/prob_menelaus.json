@@ -2,101 +2,81 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Trois points alignés : un calcul suffit-il ?",
-  "titleAr": "ثلاث نقط مستقيمية: هل يكفي الحساب؟",
+  "title": "Autour du théorème de Pappus",
+  "titleAr": "حول مبرهنة بابوس",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Vers l’an 100, à Alexandrie, Ménélaüs coupe un triangle par une droite. Il trouve une relation entre trois rapports. Deux siècles plus tard, dans la même ville, Pappus croise des parallèles entre deux droites.",
-   "Leurs figures semblent compliquées. Deux idées simples suffisent : mesurer la distance à une droite, et multiplier un vecteur par un nombre."
+   "On trace deux droites, trois points sur chacune, et on les relie en croix. Trois nouveaux points apparaissent. Ils sont alignés, toujours.",
+   "Pappus d’Alexandrie l’écrit au quatrième siècle. Pour le démontrer, on utilise un théorème plus ancien, celui de Ménélaos."
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "La droite",
-   "title": "Quelle relation ?",
+   "court": "Ménélaos",
+   "title": "Que donne une sécante ?",
    "titleAr": "مبرهنة مينيلاوس",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Une droite $(d)$ coupe $(BC)$ en $M$, $(CA)$ en $N$ et $(AB)$ en $P$, sans passer par un sommet. On écrit $\\vec{MB}=m\\,\\vec{MC}$, $\\vec{NC}=n\\,\\vec{NA}$ et $\\vec{PA}=p\\,\\vec{PB}$.",
+      "$ABC$ est un triangle. $X$ est un point de $(BC)$, $Y$ de $(AC)$ et $Z$ de $(AB)$, différents des sommets. On suppose que $X$, $Y$ et $Z$ sont alignés. On veut montrer :",
+      {
+       "t": "eq",
+       "text": "$\\frac{XB}{XC}\\times\\frac{YC}{YA}\\times\\frac{ZA}{ZB}=1$",
+       "encadre": true
+      },
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "menelaus",
        "recit": true,
-       "aspect": 1.58,
-       "alt": "Un triangle coupé par une droite en trois points, avec les distances des sommets à la droite",
-       "legend": "Trois distances à la même droite"
+       "aspect": 1.4167,
+       "alt": "Une droite coupe les trois côtés d’un triangle ; la parallèle à BC passant par A donne deux figures de Thalès",
+       "legend": "Une parallèle, deux fois Thalès"
       },
-      "Soit $ax+by+c=0$ une équation de $(d)$. Pour un point $X(x\\,;y)$, on pose $f(X)=ax+by+c$ : ce nombre est nul sur la droite, et il grandit avec la distance."
+      "On place $A'$ sur la droite $(XZ)$ tel que $(AA')$ soit parallèle à $(BC)$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{montrer}{Montrer que} si $\\vec{MB}=m\\,\\vec{MC}$ et $f(M)=0$, alors $f(B)=m\\,f(C)$."
-     ],
-     "indice": "Exprimer les coordonnées de $B$ avec celles de $M$ et de $C$.",
-     "etapes": [
       {
-       "titre": "Passer aux coordonnées",
-       "body": [
-        "$x_B-x_M=m(x_C-x_M)$, et de même pour $y$. Donc $f(B)-f(M)=m\\,(f(C)-f(M))$. Comme $f(M)=\\blank[a1]{0}$, on obtient $f(B)=m\\,f(C)$."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire la valeur du produit $mnp$."
-     ],
-     "indice": "Écrire les trois égalités l’une sous l’autre, puis les multiplier.",
-     "etapes": [
-      {
-       "titre": "Multiplier",
-       "body": [
-        "$f(B)=m\\,f(C)$, $f(C)=n\\,f(A)$ et $f(A)=p\\,f(B)$. On multiplie, puis on simplifie par $f(A)f(B)f(C)$, qui n’est pas nul :",
+       "t": "ol",
+       "items": [
         {
-         "t": "eq",
-         "text": "$m\\,n\\,p=1$",
-         "encadre": true
-        }
+         "text": "\\mot{exprimer}{Exprimer} $\\dfrac{XB}{AA'}$ avec les points $Z$, $A$ et $B$.",
+         "indice": "Thalès dans le triangle $ZXB$."
+        },
+        "Exprimer $\\dfrac{XC}{AA'}$ avec les points $Y$, $A$ et $C$.",
+        "\\mot{deduire}{En déduire} $\\dfrac{XB}{XC}$, puis conclure."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Réciproquement, on suppose $mnp=1$. Montrer que $M$, $N$ et $P$ sont alignés."
-     ],
-     "indice": "Nommer $P'$ le point où $(MN)$ coupe $(AB)$.",
-     "etapes": [
-      {
-       "titre": "Comparer deux points",
-       "body": [
-        "La droite $(MN)$ coupe $(AB)$ en $P'$, avec $\\vec{P'A}=p'\\,\\vec{P'B}$ et $mnp'=1$. Donc $p'=\\blank[a2]{p}$ : $P$ et $P'$ partagent $[AB]$ de la même façon, ils sont confondus. ($(MN)$ n’est pas parallèle à $(AB)$ : sinon on aurait $mn=1$, donc $p=1$, impossible car $A\\neq B$.)"
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Dans un triangle, $M$ est tel que $\\vec{MB}=4\\,\\vec{MC}$ et $N$ est le milieu de $[AC]$. Où la droite $(MN)$ coupe-t-elle $(AB)$ ?"
      ],
      "etapes": [
       {
-       "titre": "Appliquer",
+       "q": 1,
+       "titre": "Appliquer Thalès",
        "body": [
-        "$m=4$ et $n=-1$ : $p=\\blank[a3]{-\\dfrac14}$. Donc $\\vec{PA}=-\\dfrac14\\,\\vec{PB}$ : $P$ est entre $A$ et $B$, avec $AP=\\blank[a4]{\\dfrac15}\\,AB$."
+        "$\\dfrac{XB}{AA'}=\\blank[a1]{\\dfrac{ZB}{ZA}}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Encore Thalès",
+       "body": [
+        "$\\dfrac{XC}{AA'}=\\dfrac{YC}{YA}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Diviser",
+       "body": [
+        "$\\dfrac{XB}{XC}=\\dfrac{ZB}{ZA}\\times\\blank[a2]{\\dfrac{YA}{YC}}$. On passe tout du même côté : c’est l’égalité de Ménélaos."
        ]
       }
      ]
@@ -105,103 +85,162 @@
   },
   {
    "id": "b",
-   "court": "Les parallèles",
-   "title": "Et entre deux droites ?",
+   "court": "La réciproque",
+   "title": "Dans l’autre sens ?",
+   "titleAr": "العكس",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Maintenant, on suppose que le produit vaut $1$. On étudie le cas du dessin : $X$ est sur $[BC]$, $Y$ est sur $[AC]$, et $Z$ est hors de $[AB]$. On admet qu’une droite qui coupe un côté d’un triangle, sans passer par un sommet, en coupe exactement deux."
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "On suppose $(YZ)$ parallèle à $(BC)$. Où serait $Z$ ? Conclure.",
+        {
+         "text": "$(YZ)$ coupe donc $(BC)$ en un point $X'$. \\mot{montrer}{Montrer que} $\\dfrac{X'B}{X'C}=\\dfrac{XB}{XC}$.",
+         "indice": "$X'$, $Y$ et $Z$ sont alignés."
+        },
+        {
+         "text": "Montrer que $X'$ est sur $[BC]$, puis que $X'=X$.",
+         "indice": "Écrire $X$ comme un barycentre de $B$ et $C$."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Raisonner par l’absurde",
+       "body": [
+        "$(YZ)$ coupe $[AC]$ mais pas $[BC]$ : elle couperait $[AB]$, et $Z$ serait sur $[AB]$. C’est \\blank[a3]{impossible}."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Utiliser Ménélaos",
+       "body": [
+        "Le produit avec $X'$ vaut $1$. Le produit avec $X$ aussi. Les deux rapports sont donc égaux."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Identifier",
+       "body": [
+        "$(YZ)$ coupe $[AC]$ et pas $[AB]$ : elle coupe $[BC]$, donc $X'\\in[BC]$.",
+        "Si $\\dfrac{XB}{XC}=\\alpha$, alors $\\vec{XB}+\\alpha\\,\\vec{XC}=\\vec0$ : $X$ est le barycentre de $(B\\,;1)$ et $(C\\,;\\blank[a4]{\\alpha})$. $X'$ aussi. Donc $X=X'$, et $X$, $Y$, $Z$ sont alignés.",
+        "Quand les trois points sont hors des côtés, le même raisonnement marche avec le poids $-\\alpha$."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Pappus",
+   "title": "Pourquoi alignés ?",
    "titleAr": "مبرهنة بابوس",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Deux droites se coupent en $O$. On place $A$, $B$, $C$ sur la première, $A'$, $B'$, $C'$ sur la seconde, tous différents de $O$. On sait que $(AB')\\parallel(BA')$ et $(BC')\\parallel(CB')$.",
+      "$A_1$, $B_1$, $C_1$ sont alignés, et $A_2$, $B_2$, $C_2$ aussi. On relie en croix :",
+      {
+       "t": "ul",
+       "items": [
+        "$(A_1B_2)$ et $(A_2B_1)$ se coupent en $D$ ;",
+        "$(A_1C_2)$ et $(A_2C_1)$ se coupent en $E$ ;",
+        "$(B_1C_2)$ et $(B_2C_1)$ se coupent en $F$."
+       ]
+      },
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "menelaus2",
        "recit": true,
-       "aspect": 1.4902,
-       "alt": "Deux droites sécantes et trois paires de parallèles entre elles, pendant que les points bougent",
-       "legend": "Deux parallèles en donnent une troisième"
-      }
+       "aspect": 1.4444,
+       "alt": "Deux droites, six points reliés en croix, et les trois points D, E, F qui restent alignés",
+       "legend": "Les points bougent, l’alignement reste"
+      },
+      "On suppose que $(A_2B_1)$, $(B_2C_1)$ et $(A_1C_2)$ forment un triangle : $J=(A_2B_1)\\cap(B_2C_1)$, $K=(A_2B_1)\\cap(A_1C_2)$ et $L=(B_2C_1)\\cap(A_1C_2)$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "On pose $\\vec{OB}=k\\,\\vec{OA}$. \\mot{montrer}{Montrer que} $\\vec{OA'}=k\\,\\vec{OB'}$."
-     ],
-     "indice": "Théorème de Thalès dans les triangles $OAB'$ et $OBA'$.",
-     "etapes": [
       {
-       "titre": "Appliquer Thalès",
-       "body": [
-        "$(AB')\\parallel(BA')$ : le même nombre fait passer de $A$ à $B$ et de $B'$ à $A'$. Donc $\\vec{OA'}=\\blank[a5]{k}\\,\\vec{OB'}$."
+       "t": "ol",
+       "items": [
+        "Parmi les droites du dessin, trouver cinq droites qui coupent les trois côtés du triangle $JKL$, sans passer par ses sommets.",
+        {
+         "text": "Écrire l’égalité de Ménélaos pour chacune.",
+         "indice": "$A_1$, $C_2$, $E$ sont sur $(KL)$ ; $A_2$, $B_1$, $D$ sur $(JK)$ ; $B_2$, $C_1$, $F$ sur $(JL)$."
+        },
+        "Combiner ces cinq égalités pour montrer que $D$, $E$ et $F$ sont alignés."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On pose $\\vec{OC}=\\ell\\,\\vec{OB}$. Que peut-on dire de $\\vec{OB'}$ et de $\\vec{OC'}$ ?"
      ],
      "etapes": [
       {
-       "titre": "Recommencer",
+       "q": 1,
+       "titre": "Chercher les droites",
        "body": [
-        "$(BC')\\parallel(CB')$ donne $\\vec{OB'}=\\blank[a6]{\\ell}\\,\\vec{OC'}$."
+        "$(A_1C_1)$, $(A_2C_2)$, $(B_1C_2)$, $(A_2C_1)$ et $(A_1B_2)$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{exprimer}{Exprimer} $\\vec{OC}$ avec $\\vec{OA}$, puis $\\vec{OA'}$ avec $\\vec{OC'}$."
-     ],
-     "indice": "Enchaîner les deux multiplications.",
-     "etapes": [
+      },
       {
-       "titre": "Enchaîner",
-       "body": [
-        "$\\vec{OC}=\\ell k\\,\\vec{OA}$ et $\\vec{OA'}=k\\ell\\,\\vec{OC'}$. L’ordre des facteurs ne compte pas : c’est \\blank[a7]{le même} nombre."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Conclure sur les droites $(AC')$ et $(CA')$."
-     ],
-     "etapes": [
-      {
-       "titre": "Soustraire",
+       "q": 2,
+       "titre": "Appliquer Ménélaos",
        "body": [
         {
-         "t": "calc",
+         "t": "table",
+         "head": [
+          "Droite",
+          "Égalité"
+         ],
          "rows": [
           [
-           "",
-           "\\vec{CA’}",
-           "=",
-           "\\vec{OA’}-\\vec{OC}"
+           "$(A_1C_1)$",
+           "$\\dfrac{A_1K}{A_1L}\\times\\dfrac{C_1L}{C_1J}\\times\\dfrac{B_1J}{B_1K}=1$"
           ],
           [
-           "",
-           "",
-           "=",
-           "k\\ell\\,(\\vec{OC’}-\\vec{OA})"
+           "$(A_2C_2)$",
+           "$\\dfrac{A_2J}{A_2K}\\times\\dfrac{C_2K}{C_2L}\\times\\dfrac{B_2L}{B_2J}=1$"
           ],
           [
-           "",
-           "",
-           "=",
-           "k\\ell\\,\\vec{AC’}"
+           "$(B_1C_2)$",
+           "$\\dfrac{B_1K}{B_1J}\\times\\dfrac{FJ}{FL}\\times\\dfrac{C_2L}{C_2K}=1$"
+          ],
+          [
+           "$(A_2C_1)$",
+           "$\\dfrac{A_2K}{A_2J}\\times\\dfrac{C_1J}{C_1L}\\times\\dfrac{EL}{EK}=1$"
+          ],
+          [
+           "$(A_1B_2)$",
+           "$\\dfrac{A_1L}{A_1K}\\times\\dfrac{B_2J}{B_2L}\\times\\dfrac{DK}{DJ}=1$"
           ]
          ]
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Multiplier",
+       "body": [
+        "Presque tout se \\blank[a5]{simplifie}. Il reste :",
+        {
+         "t": "eq",
+         "text": "$\\dfrac{FJ}{FL}\\times\\dfrac{EL}{EK}\\times\\dfrac{DK}{DJ}=\\blank[a6]{1}$"
         },
-        "Les deux vecteurs sont \\blank[a8]{colinéaires} : $(AC')\\parallel(CA')$."
+        "Avec la réciproque de Ménélaos dans le triangle $JKL$, $D$, $E$ et $F$ sont alignés."
        ]
       }
      ]
@@ -213,8 +252,8 @@
       {
        "t": "ul",
        "items": [
-        "Alignement de $M$, $N$, $P$ sur les côtés d’un triangle : le produit des trois rapports vaut $1$.",
-        "Le théorème de Pappus dit, avec une figure, que $k\\ell=\\ell k$."
+        "Ménélaos : trois points sur les côtés d’un triangle sont alignés quand le produit des trois rapports vaut $1$, dans les cas étudiés ici.",
+        "Un théorème bien choisi remplace une longue construction."
        ]
       }
      ]

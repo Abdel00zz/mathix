@@ -1,5 +1,5 @@
 // Mathix Service Worker — App Shell hors ligne, packs par classe et rappels natifs.
-const SW_VERSION = '36964230f9';
+const SW_VERSION = '0b2ca6b8bf';
 const SHELL_CACHE = 'mathix-shell-v5';
 const ASSET_CACHE = 'mathix-assets-v5';
 const PACK_CACHE = 'mathix-packs-v2';
@@ -7,9 +7,9 @@ const NUDGE_CACHE = 'mx-nudge-v1';
 const META_KEY = '/__mx_pack_meta__';
 
 const VERSIONED_SHELL_ASSETS = /* @versioned-assets */ [
-  "engines/mathix_app.wasm?v=f195ac7404",
-  "assets/min/host.min.js?v=a885ba82e5",
-  "assets/min/app.min.css?v=263e539484"
+  "engines/mathix_app.wasm?v=4931659b37",
+  "assets/min/host.min.js?v=f03c922ff7",
+  "assets/min/app.min.css?v=d66128ed6b"
 ] /* @end-versioned-assets */;
 
 const SHELL_URLS = /* @build-assets */ [
@@ -19,10 +19,10 @@ const SHELL_URLS = /* @build-assets */ [
   "/assets/fonts/lm-roman-bolditalic.woff2",
   "/assets/fonts/lm-roman-italic.woff2",
   "/assets/fonts/lm-roman-regular.woff2",
-  "/assets/min/app.min.css?v=263e539484",
+  "/assets/min/app.min.css?v=d66128ed6b",
   "/assets/min/fleck-worklet.js?v=c97d7e2f3c",
-  "/assets/min/host.min.js?v=a885ba82e5",
-  "/engines/mathix_app.wasm?v=f195ac7404",
+  "/assets/min/host.min.js?v=f03c922ff7",
+  "/engines/mathix_app.wasm?v=4931659b37",
   "/index.html",
   "/manifest.webmanifest?v=20261219b",
   "/public/apple-touch-icon.png",
@@ -108,6 +108,43 @@ function collectPathsFromEntries(list, targetSet) {
   }
 }
 
+/* ── Empreintes : ne redemander que ce qui a changé ─────────────────────── */
+
+const EMPREINTES_MS = 5 * 60 * 1000;
+const ENTETE = 'X-Mx-Empreinte';
+/* En local, les fichiers changent sans être reconstruits : la liste n'y fait pas foi. */
+const EN_LOCAL = /^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(self.location?.hostname || '');
+const empreintes = new Map();
+
+/** Empreintes publiées de la classe de `url` ; null hors ligne. Relues à chaque ouverture de page. */
+function listeEmpreintes(url) {
+  const n = /^\/public\/data\/([^/]+)\//.exec(url)?.[1];
+  const nom = !n || n === 'classes' ? 'commun' : n;
+  let l = empreintes.get(nom);
+  if (!l || Date.now() - l.le > EMPREINTES_MS) {
+    l = { le: Date.now(), liste: fetch(`/public/data/empreintes/${nom}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null) };
+    empreintes.set(nom, l);
+  }
+  return l.liste;
+}
+
+/** Range un fichier avec son empreinte, la même que celle de scripts/offline-packs.mjs. */
+async function garde(cache, url, buf, type) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+  const empreinte = [...h.slice(0, 5)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  await cache.put(url, new Response(buf, {
+    status: 200,
+    headers: { 'Content-Type': type, 'Content-Length': String(buf.byteLength), [ENTETE]: empreinte },
+  }));
+}
+
+/** La copie gardée, si elle est celle qui est publiée. */
+async function aJour(cache, url) {
+  const hit = await cache.match(url);
+  const h = !EN_LOCAL && hit?.headers.get(ENTETE);
+  return h && (await listeEmpreintes(url))?.[url] === h ? hit : null;
+}
+
 /* ── Packs hors ligne par classe ────────────────────────────────────────── */
 
 async function readPackState() {
@@ -149,21 +186,20 @@ async function fetchAndCacheJson(cache, url) {
     const resp = await fetch(url, { cache: 'no-cache' });
     if (!resp.ok) return { ok: false, status: resp.status, data: null, bytes: 0, quota: false, reason: `http-${resp.status}` };
     const buf = await resp.clone().arrayBuffer();
-    const text = new TextDecoder().decode(buf);
-    if (!isLikelyJsonResponse(resp, text)) {
+    const type = resp.headers.get('content-type') || '';
+    const json = url.endsWith('.json');
+    const text = json ? new TextDecoder().decode(buf) : '';
+    if (json ? !isLikelyJsonResponse(resp, text) : type.includes('text/html')) {
       return { ok: false, status: resp.status, data: null, bytes: 0, quota: false, reason: 'invalid-content-type' };
     }
     let data = null;
     try {
-      data = JSON.parse(text);
+      if (json) data = JSON.parse(text);
     } catch {
       return { ok: false, status: resp.status, data: null, bytes: 0, quota: false, reason: 'invalid-json' };
     }
     try {
-      await cache.put(url, new Response(buf, {
-        status: 200,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      }));
+      await garde(cache, url, buf, json ? 'application/json; charset=utf-8' : type || 'text/plain; charset=utf-8');
     } catch (err) {
       return { ok: false, status: 0, data: null, bytes: 0, quota: isQuotaErr(err), reason: isQuotaErr(err) ? 'quota' : 'cache-write' };
     }
@@ -240,7 +276,7 @@ async function cacheClassPack(classId, { silent = false, onlyUrls = null } = {})
     let targetUrls = [];
 
     if (Array.isArray(onlyUrls) && onlyUrls.length) {
-      targetUrls = [...new Set(onlyUrls.filter((u) => typeof u === 'string' && u.startsWith('/public/data/')))];
+      targetUrls = [...new Set(onlyUrls.filter((u) => typeof u === 'string' && /^\/(?:public\/data|vendor)\//.test(u)))];
     } else {
       const contract = await loadPacksContract(cache);
       const clsPack = contract?.classes?.[classId];
@@ -283,9 +319,13 @@ async function cacheClassPack(classId, { silent = false, onlyUrls = null } = {})
       await broadcast({ type: 'PACK_PROGRESS', classId, done: 0, total });
     }
 
+    empreintes.clear();
     for (let i = 0; i < targetUrls.length; i += PACK_CONCURRENCY) {
       const slice = targetUrls.slice(i, i + PACK_CONCURRENCY);
-      const results = await Promise.all(slice.map(async (u) => ({ url: u, ...(await fetchAndCacheJson(cache, u)) })));
+      const results = await Promise.all(slice.map(async (u) => {
+        const hit = await aJour(cache, u);
+        return hit ? { url: u, ok: true, bytes: Number(hit.headers.get('Content-Length')) || 0 } : { url: u, ...(await fetchAndCacheJson(cache, u)) };
+      }));
       for (const r of results) {
         done += 1;
         if (r.ok) {
@@ -676,6 +716,7 @@ self.addEventListener('fetch', (event) => {
   // Navigation HTML : réseau d'abord avec repli instantané sur la coque hors ligne.
   if (req.mode === 'navigate') {
     if (url.pathname !== '/' && url.pathname !== '/index.html') return;
+    empreintes.clear();
     const prepared = preparedPage;
     preparedPage = null;
     if (prepared && Date.now() < prepared.until) {
@@ -713,20 +754,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Données pédagogiques (/public/data/...) : réseau avec repli immédiat sur PACK_CACHE / ASSET_CACHE.
+  // Données pédagogiques (/public/data/...) : la copie gardée si elle est celle publiée, sans attendre
+  // le réseau ; sinon le réseau, et la dernière copie connue s'il manque.
   if (url.pathname.startsWith('/public/data/')) {
-    event.respondWith(
-      fetch(req)
-        .then((resp) => {
-          const ct = String(resp.headers.get('content-type') || '').toLowerCase();
-          if (resp.ok && !ct.includes('text/html')) {
-            const copy = resp.clone();
-            caches.open(PACK_CACHE).then((c) => c.put(url.pathname, copy)).catch(() => {});
-          }
-          return resp;
-        })
-        .catch(() => matchAnyCache(req)),
-    );
+    const force = url.search || req.cache === 'reload' || req.cache === 'no-store';
+    event.respondWith((async () => {
+      const cache = await caches.open(PACK_CACHE);
+      const hit = force ? null : await aJour(cache, url.pathname);
+      if (hit) return hit;
+      try {
+        const resp = await fetch(req);
+        const type = resp.headers.get('content-type') || '';
+        if (resp.ok && !type.includes('text/html')) {
+          const copy = resp.clone();
+          event.waitUntil(copy.arrayBuffer().then((buf) => garde(cache, url.pathname, buf, type)).catch(() => {}));
+        }
+        return resp;
+      } catch {
+        return matchAnyCache(req);
+      }
+    })());
     return;
   }
 

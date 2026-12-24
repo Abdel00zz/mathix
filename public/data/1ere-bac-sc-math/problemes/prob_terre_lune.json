@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "À quelle distance est la Lune ?",
-  "titleAr": "كم يبعد عنا القمر؟",
+  "title": "Calculer la distance de la Terre à la Lune",
+  "titleAr": "حساب المسافة بين الأرض والقمر",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Personne n’avait quitté la Terre. Il n’y avait ni télescope, ni radar. Pourtant, les Grecs anciens connaissaient la distance de la Lune.",
-   "Ils avaient trois choses : l’ombre d’un bâton, une éclipse et des angles. Ératosthène mesure la Terre vers 240 av. J.-C. ; Aristarque avait déjà eu l’idée d’utiliser l’ombre de la Terre."
+   "Personne n’est allé sur la Lune avec une corde. Pourtant, les Grecs connaissaient déjà sa distance, il y a plus de $2000$ ans.",
+   "Il leur a suffi d’un bâton, de deux éclipses et de quelques triangles."
   ],
   "portrait": {
    "name": "Ératosthène",
@@ -22,68 +22,66 @@
  "sections": [
   {
    "id": "a",
-   "court": "La Terre",
-   "title": "Quel est le rayon de la Terre ?",
+   "court": "Un bâton",
+   "title": "Quel rayon a la Terre ?",
    "titleAr": "نصف قطر الأرض",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Le même jour, à midi, le Soleil est juste au-dessus de Syène. À Alexandrie, $800$ km plus au nord, ses rayons font un angle $\\alpha=7{,}2^\\circ$ avec un bâton vertical.",
+      "À midi, à Syène, le Soleil éclaire le fond d’un puits. Au même moment, à Alexandrie, $800$ km plus au nord, un bâton vertical de $1$ m a une ombre de $12{,}5$ cm. Les rayons du Soleil sont parallèles.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "terre_lune",
        "recit": true,
        "aspect": 1.3529,
-       "alt": "Rayons parallèles : verticaux à Syène, inclinés de 7,2 degrés à Alexandrie",
-       "legend": "Un puits sans ombre, un bâton avec ombre",
-       "width": "520px"
-      }
+       "alt": "Des rayons parallèles arrivent sur la Terre ; un bâton fait une ombre à Alexandrie et pas à Syène",
+       "legend": "Où retrouve-t-on l’angle du bâton ?"
+      },
+      "$O$ est le centre de la Terre, $S$ est Syène, $A$ est Alexandrie, $G$ est le haut du bâton et $B$ le bout de l’ombre."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Un bâton de $1$ m est planté à Alexandrie. Quelle est la longueur de son ombre ?"
-     ],
-     "indice": "L’ombre et le bâton forment un angle droit.",
-     "etapes": [
       {
-       "titre": "Lire la tangente",
-       "body": [
-        "$\\tan7{,}2^\\circ=\\dfrac{\\text{ombre}}1$ : l’ombre mesure environ $\\blank[a1]{12{,}6}$ cm."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quel angle est égal à $\\widehat{AOS}$ ?",
+         "indice": "Les rayons sont parallèles à $(OS)$."
+        },
+        "\\mot{calculer}{Calculer} $\\tan\\widehat{AGB}$, puis l’angle.",
+        {
+         "text": "On remplace l’arc de $A$ à $S$ par un segment de milieu $I$, et on prend $OI\\approx R_T$. \\mot{deduire}{En déduire} le rayon $R_T$ de la Terre.",
+         "indice": "Regarder le triangle $AOI$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Où retrouve-t-on l’angle $\\alpha$ au centre de la Terre ? Pourquoi ?"
      ],
-     "indice": "Les rayons du Soleil sont parallèles.",
      "etapes": [
       {
-       "titre": "Suivre les parallèles",
+       "q": 1,
+       "titre": "Utiliser les parallèles",
        "body": [
-        "C’est l’angle $\\widehat{SOA}$ entre Syène et Alexandrie. Les rayons sont parallèles : ces deux angles sont \\blank[a2]{alternes-internes}, donc égaux."
+        "$\\widehat{AOS}=\\blank[a1]{\\widehat{AGB}}$ : ce sont des angles alternes-internes."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} le tour de la Terre, puis son rayon."
-     ],
-     "indice": "$7{,}2^\\circ$ est une fraction simple de $360^\\circ$.",
-     "etapes": [
+      },
       {
-       "titre": "Passer au tour complet",
+       "q": 2,
+       "titre": "Lire l’ombre",
        "body": [
-        "$\\dfrac{360}{7{,}2}=\\blank[a3]{50}$ : le tour mesure $50\\times800=40\\,000$ km. Le rayon vaut $R=\\dfrac{40\\,000}{2\\pi}\\approx\\blank[a4]{6366}$ km."
+        "$\\tan\\widehat{AGB}=\\dfrac{12{,}5}{100}=0{,}125$, donc $\\widehat{AGB}\\approx\\blank[a2]{7{,}1}$ degrés."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Couper le triangle",
+       "body": [
+        "$\\tan\\left(\\dfrac{\\widehat{AOS}}2\\right)=\\dfrac{AI}{OI}=\\dfrac{400}{R_T}$, donc $R_T\\approx\\dfrac{400}{\\tan3{,}56°}\\approx\\blank[a3]{6425}$ km.",
+        "La vraie valeur est entre $6357$ et $6378$ km."
        ]
       }
      ]
@@ -92,80 +90,147 @@
   },
   {
    "id": "b",
-   "court": "La Lune",
-   "title": "Quelle est la taille de la Lune ?",
-   "titleAr": "حجم القمر",
+   "court": "Deux éclipses",
+   "title": "Quel rayon a la Lune ?",
+   "titleAr": "الكسوف والخسوف",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Vus de la Terre, le Soleil et la Lune ont \\textbf{le même diamètre apparent}, $\\delta\\approx0{,}52^\\circ$. Pendant une éclipse, on chronomètre la Lune : l’ombre de la Terre, à cet endroit, est large de $2{,}6$ fois la Lune.",
+      "Pendant une éclipse de Soleil, la Lune cache juste le Soleil. On note $R_S$ et $R_L$ les rayons du Soleil et de la Lune, $d_S$ et $d_L$ leurs distances à la Terre.",
+      "Pendant une éclipse de Lune, la Lune traverse l’ombre de la Terre. On note $c$ la moitié de la largeur de cette ombre, là où passe la Lune.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "terre_lune2",
        "recit": true,
-       "aspect": 2.0769,
-       "alt": "Le cône d’ombre de la Terre se rétrécit ; la Lune y passe",
-       "legend": "La Lune traverse l’ombre de la Terre"
-      }
+       "aspect": 1.9821,
+       "alt": "La Lune entre dans l’ombre de la Terre, la traverse, puis en sort",
+       "legend": "La Lune sert de règle pour mesurer l’ombre"
+      },
+      "Le 29 juin 2029, la Lune commence à entrer dans l’ombre à $1$ h $32$. Elle est entrée tout entière à $2$ h $31$. Elle est sortie tout entière à $5$ h $11$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "On note $D$ le diamètre de la Lune, $d$ sa distance, et $\\delta$ en radians. Pour un petit angle, montrer que $D\\approx\\delta d$."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Avec l’éclipse de Soleil, montrer que $\\dfrac{R_S}{R_L}=\\dfrac{d_S}{d_L}$.",
+         "indice": "Thalès, dans le triangle qui part de l’œil."
+        },
+        {
+         "text": "Le bord de l’ombre est une droite qui touche le Soleil et la Terre. \\mot{montrer}{Montrer que} $\\dfrac{d_S+d_L}{d_L}=\\dfrac{R_S-c}{R_T-c}$.",
+         "indice": "Tracer par le centre de la Lune la parallèle à ce bord."
+        },
+        "En déduire $c=R_T-R_L+\\dfrac{R_L}{R_S}R_T$. Le Soleil est très grand : que devient cette égalité ?",
+        {
+         "text": "Avec les heures de l’éclipse, exprimer $R_L$ en fonction de $c$.",
+         "indice": "La Lune avance toujours à la même vitesse."
+        },
+        "En déduire $c$ et $R_L$."
+       ]
+      }
      ],
-     "indice": "La Lune est presque un petit arc du cercle de centre la Terre et de rayon $d$.",
      "etapes": [
       {
-       "titre": "Approcher par un arc",
+       "q": 1,
+       "titre": "Appliquer Thalès",
        "body": [
-        "La longueur d’un arc est l’angle en radians fois le \\blank[a5]{rayon} : $D\\approx\\delta d$, avec $\\delta=0{,}52\\times\\dfrac\\pi{180}\\approx0{,}00908$."
+        "Vus de la Terre, les deux disques ont la même taille : les rayons sont proportionnels aux \\blank[a4]{distances}."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Appliquer encore Thalès",
+       "body": [
+        "La parallèle retire $c$ à chaque rayon. Il reste $R_S-c$ au Soleil et $R_T-c$ à la Terre, à des distances $d_S+d_L$ et $d_L$ de la Lune."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Simplifier",
+       "body": [
+        "$\\dfrac{d_S}{d_L}+1=\\dfrac{R_S}{R_L}+1$. On multiplie en croix, puis on isole $c$. Comme $\\dfrac{R_L}{R_S}$ est presque nul :",
+        {
+         "t": "eq",
+         "text": "$c\\approx R_T-\\blank[a5]{R_L}$"
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Compter les minutes",
+       "body": [
+        "En $59$ minutes, la Lune avance de son diamètre $2R_L$. En $160$ minutes, elle avance de la largeur $2c$ de l’ombre :",
+        {
+         "t": "eq",
+         "text": "$R_L=\\dfrac{59}{160}\\,c\\approx0{,}37\\,c$"
+        }
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Résoudre",
+       "body": [
+        "$c=\\dfrac{R_T}{1+\\frac{59}{160}}\\approx4694$ km, donc $R_L\\approx\\blank[a6]{1731}$ km. La vraie valeur est $1737$ km."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "La distance",
+   "title": "Est-elle loin ?",
+   "titleAr": "المسافة",
+   "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "Le cône d’ombre a lui aussi l’angle $\\delta$ à son sommet. Montrer qu’en parcourant la distance $d$, l’ombre rétrécit d’environ un diamètre de Lune."
-     ],
-     "indice": "La largeur du cône perdue sur une distance $d$ vaut $\\delta d$.",
-     "etapes": [
-      {
-       "titre": "Rétrécir le cône",
-       "body": [
-        "Sur la distance $d$, la largeur diminue de $\\delta d$. Et $\\delta d\\approx\\blank[a6]{D}$."
-       ]
-      }
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Vue de la Terre, la Lune a une largeur de $0{,}5333°$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "En déduire que le diamètre de la Terre vaut $3{,}6D$, puis calculer le rayon de la Lune."
-     ],
-     "etapes": [
       {
-       "titre": "Comparer les deux diamètres",
-       "body": [
-        "Ombre à la distance $d$ : $2R-D=2{,}6D$, donc $2R=\\blank[a7]{3{,}6}\\,D$. Le rayon de la Lune vaut $\\dfrac{6366}{3{,}6}\\approx\\blank[a8]{1768}$ km."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quel triangle rectangle utiliser ? Quel est son angle ?",
+         "indice": "Prendre la moitié de la Lune."
+        },
+        "Calculer la distance entre l’œil et le centre de la Lune.",
+        "En déduire la distance entre les deux centres."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} la distance de la Lune."
      ],
      "etapes": [
       {
-       "titre": "Conclure",
+       "q": 1,
+       "titre": "Couper en deux",
        "body": [
-        "$d=\\dfrac D\\delta\\approx\\dfrac{3537}{0{,}00908}\\approx\\blank[a9]{390\\,000}$ km. La vraie distance moyenne est $384\\,400$ km : à moins de $2\\,\\%$, avec un bâton et une éclipse."
+        "Le triangle formé par l’œil, le centre de la Lune et son bord, avec un angle de $\\blank[a7]{0{,}26665}$ degré."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Utiliser la tangente",
+       "body": [
+        "$d=\\dfrac{R_L}{\\tan0{,}26665°}\\approx\\blank[a8]{371\\,900}$ km."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Ajouter le rayon de la Terre",
+       "body": [
+        "Environ $378\\,300$ km. La vraie distance varie entre $356\\,410$ et $405\\,500$ km."
        ]
       }
      ]
@@ -177,8 +242,8 @@
       {
        "t": "ul",
        "items": [
-        "Des rayons parallèles transportent un angle.",
-        "Pour un petit angle $\\delta$ en radians : taille $\\approx\\delta\\times$ distance."
+        "De proche en proche : l’ombre d’un bâton donne la Terre, la Terre donne la Lune, la Lune donne la distance.",
+        "À chaque étape, il suffit de Thalès ou d’une tangente."
        ]
       }
      ]

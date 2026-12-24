@@ -1,18 +1,18 @@
-% A(0,0), C(5,0) ; angles 62 et 71 ; B ; puis angles 58 en B et 66 en C -> D (calculés)
-%! vue -1:9 -1.2:7
-\coordinate (A) at (0,0); \coordinate (C) at (4.2,0); \coordinate (B) at (2.549,4.794); \coordinate (D) at (7.993,3.537);
-% etape {La \bleu{base} $[AC]$ est la seule longueur mesurée.} : | g=1 1.4s | x=1 0.5s
-% etape {Depuis $A$ et $C{,}$ on vise le clocher $B{.}$} : a=1 1.6s
-% etape {Le côté $[BC]$ devient connu : il sert de nouvelle base.} : b=1 1s
-% etape {Depuis $B$ et $C{,}$ on vise $D{.}$} : c=1 1.6s
-% bilan {De triangle en triangle, on traverse un pays.} : p=1 1s
-\fill[blue!8,opacity=\a] (A) -- (B) -- (C) -- cycle; \fill[orange!14,opacity=\c] (C) -- (B) -- (D) -- cycle;
-\draw[blue,line width=2.6pt,trace=\g] (A) -- (C);
-\draw[thick,trace=\a] (A) -- (B); \draw[thick,trace=\a] (C) -- (B); \draw[thick,trace=\c] (B) -- (D); \draw[thick,trace=\c] (C) -- (D);
-\draw[blue,line width=2.6pt,trace=\b] (C) -- (B);
-\draw[dashed,gray,trace=\p] (A) -- (D);
-\draw[opacity=\a] (.7,0) arc (0:62:.7); \node[opacity=\a] at (.95,.55) {$62^\circ$};
-\draw[opacity=\a] (3.5,0) arc (180:109:.7); \node[opacity=\a] at (3.2,.6) {$71^\circ$};
-\fill (A) circle (2.4pt) (C) circle (2.4pt); \fill[opacity=\a] (B) circle (2.4pt); \fill[opacity=\c] (D) circle (2.4pt);
-\node[left] at (A) {$A$}; \node[below right] at (C) {$C$}; \node[above,opacity=\a] at (B) {$B$}; \node[right,opacity=\c] at (D) {$D$};
-\node[blue,opacity=\x] at (2.1,-.5) {$5$ km};
+% le méridien est couché : le nord est à gauche ; angles 43 74 63, 70 80 30, 39 63 78
+%! vue -0.8:5.767 -1.85:2.022
+% etape {Une seule longueur est mesurée au sol : $DW{.}$} : | g=1 1.2s | a=1 1.2s
+% etape {Avec les angles, on calcule le premier triangle.} : b=1 1.6s
+% etape {Un côté connu suffit pour le triangle suivant.} : c=1 1.6s | d=1 1.6s
+% bilan {On ajoute $DI{,}$ $IJ$ et $JK{:}$ \bleu{c’est $DK$}.} : e=1 1.8s | p=1 0.5s
+\fill[blue!8,opacity=\b] (0,0) -- (1.819,-1.05) -- (2.208,0.51) -- cycle; \fill[orange!12,opacity=\c] (1.819,-1.05) -- (2.208,0.51) -- (4.967,-0.719) -- cycle; \fill[blue!8,opacity=\d] (2.208,0.51) -- (4.967,-0.719) -- (4.866,1.222) -- cycle;
+\draw[gray,densely dashed,opacity=\g] (-.5,0) -- (5.467,0);
+\draw[thick,trace=\b] (1.819,-1.05) -- (2.208,0.51) -- (0,0); \draw[thick,trace=\c] (1.819,-1.05) -- (4.967,-0.719) -- (2.208,0.51); \draw[thick,trace=\d] (2.208,0.51) -- (4.866,1.222) -- (4.967,-0.719);
+\draw[orange,line width=2.8pt,trace=\a] (0,0) -- (1.819,-1.05); \draw[blue,line width=2.8pt,trace=\e] (0,0) -- (4.93,0);
+\fill[opacity=\g] (0,0) circle (2.8pt); \node[above left=2pt,opacity=\g] at (0,0) {$D$};
+\fill[opacity=\a] (1.819,-1.05) circle (2.8pt); \node[below=2pt,opacity=\a] at (1.819,-1.05) {$W$};
+\fill[opacity=\b] (2.208,0.51) circle (2.8pt); \node[above=2pt,opacity=\b] at (2.208,0.51) {$C$};
+\fill[opacity=\c] (4.967,-0.719) circle (2.8pt); \node[below=2pt,opacity=\c] at (4.967,-0.719) {$F$};
+\fill[opacity=\d] (4.866,1.222) circle (2.8pt); \node[above=2pt,opacity=\d] at (4.866,1.222) {$B$};
+\fill[blue,opacity=\b] (2.08,0) circle (2.8pt); \node[blue,above right,opacity=\b] at (2.08,0) {$I$};
+\fill[blue,opacity=\c] (3.352,0) circle (2.8pt); \node[blue,above right,opacity=\c] at (3.352,0) {$J$};
+\fill[blue,opacity=\d] (4.93,0) circle (2.8pt); \node[blue,above right,opacity=\d] at (4.93,0) {$K$};

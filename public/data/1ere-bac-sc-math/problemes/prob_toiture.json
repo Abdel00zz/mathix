@@ -2,110 +2,86 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Combien de tuiles pour un toit ?",
-  "titleAr": "كم قرميدة نحتاج للسقف؟",
+  "title": "Calculer la surface d’une toiture",
+  "titleAr": "حساب مساحة سقف",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Mesurer un toit en marchant dessus est dangereux. Le couvreur préfère rester au sol. Il mesure la maison, il lit la pente, et il calcule.",
-   "La surprise : la forme du toit ne compte presque pas. Seules comptent sa pente et l’ombre qu’il ferait à midi."
+   "Pour refaire un toit, il faut connaître sa surface. Pour chauffer ou aérer dessous, il faut connaître son volume.",
+   "On commence par un toit simple, à deux pans. Puis on mesure celui de Notre-Dame de Paris, détruit par le feu en 2019."
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Un toit simple",
-   "title": "Quelle est l’aire de deux pans ?",
-   "titleAr": "مساحة السقف",
+   "court": "Deux pans",
+   "title": "Quelle est la surface ?",
+   "titleAr": "سقف بجهتين",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Une maison mesure $10$ m sur $12$ m. Le toit a deux pans identiques, inclinés de $\\theta=30^\\circ$.",
+      "Les deux pans ont la même pente $\\theta$. On note $x$ la largeur du pignon, $y$ la longueur du toit, $h$ sa hauteur et $\\ell$ la longueur de la pente.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "toiture",
        "recit": true,
-       "aspect": 1.4426,
-       "alt": "Toit à deux pans incliné de 30 degrés au-dessus du rectangle qu’il couvre",
-       "legend": "Un toit et son ombre au sol"
+       "aspect": 1.5714,
+       "alt": "Un toit à deux pans, avec sa largeur x, sa longueur y, sa hauteur h et sa pente θ",
+       "legend": "Quel triangle donne la longueur ℓ ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} la largeur d’un pan, de la gouttière au sommet."
-     ],
-     "indice": "Triangle rectangle : la moitié de la maison mesure $5$ m.",
-     "etapes": [
       {
-       "titre": "Utiliser le cosinus",
-       "body": [
-        "$\\cos30^\\circ=\\dfrac5\\ell$, donc $\\ell=\\dfrac{5}{\\cos30^\\circ}=\\dfrac{10}{\\sqrt3}\\approx\\blank[a1]{5{,}77}$ m."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer l’aire totale du toit. Il faut $12$ tuiles par mètre carré. Combien de tuiles commander, avec $5\\,\\%$ de réserve ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Calculer et prévoir",
-       "body": [
-        "$2\\times5{,}77\\times12\\approx\\blank[a2]{138{,}6}$ m². Il faut $138{,}6\\times12\\approx1663$ tuiles, et avec la réserve environ $\\blank[a3]{1746}$."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que}, pour une maison de dimensions $x$ et $y$, l’aire du toit vaut $\\dfrac{xy}{\\cos\\theta}$."
-     ],
-     "indice": "Refaire le même calcul avec des lettres.",
-     "etapes": [
-      {
-       "titre": "Généraliser",
-       "body": [
+       "t": "ol",
+       "items": [
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "\\mathcal A",
-           "=",
-           "2\\times\\dfrac{x/2}{\\cos\\theta}\\times y"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\dfrac{xy}{\\cos\\theta}"
-          ]
-         ]
+         "text": "\\mot{exprimer}{Exprimer} $\\ell$ en fonction de $x$ et $\\theta$, puis en fonction de $x$ et $h$.",
+         "indice": "La hauteur coupe le pignon en deux triangles rectangles."
+        },
+        "\\mot{deduire}{En déduire} la surface $S$ du toit.",
+        {
+         "text": "Exprimer le volume $V$ sous le toit, avec $h$, puis avec $\\theta$.",
+         "indice": "C’est un prisme : aire du pignon fois longueur."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer la hauteur du toit et le volume du grenier."
      ],
      "etapes": [
       {
-       "titre": "Monter au sommet",
+       "q": 1,
+       "titre": "Regarder la moitié du pignon",
        "body": [
-        "$h=5\\tan30^\\circ\\approx\\blank[a4]{2{,}89}$ m. Le grenier est un prisme : $V=\\dfrac{10\\times2{,}89}2\\times12\\approx173$ m³."
+        "$\\cos\\theta=\\dfrac{x/2}\\ell$, donc $\\ell=\\blank[a1]{\\dfrac x{2\\cos\\theta}}$. Avec Pythagore : $\\ell=\\sqrt{h^2+\\dfrac{x^2}4}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Compter deux rectangles",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$S=2\\ell y=\\frac{xy}{\\cos\\theta}$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Utiliser le prisme",
+       "body": [
+        "L’aire du pignon est $\\dfrac{xh}2$, donc $V=\\blank[a2]{\\dfrac{xyh}2}$. Comme $h=\\dfrac x2\\tan\\theta$ :",
+        {
+         "t": "eq",
+         "text": "$V=\\dfrac{x^2y}4\\tan\\theta$"
+        }
        ]
       }
      ]
@@ -114,76 +90,160 @@
   },
   {
    "id": "b",
-   "court": "Un toit en croix",
-   "title": "Et si le toit est compliqué ?",
-   "titleAr": "سقف على شكل صليب",
+   "court": "Notre-Dame",
+   "title": "Quelle surface en tout ?",
+   "titleAr": "مساحة سقف نوتردام",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un grand bâtiment a la forme d’une croix. La grande allée mesure $30$ m sur $10$ m, l’allée qui la traverse $20$ m sur $10$ m. Tous les pans ont la pente $\\theta$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Un morceau plan d’aire $S$ est incliné de $\\theta$. \\mot{montrer}{Montrer que} son ombre verticale au sol a pour aire $S\\cos\\theta$."
-     ],
-     "indice": "Commencer par un rectangle dont un côté est horizontal, puis découper.",
-     "etapes": [
+      "Vu du dessus, le toit est une croix. Tous les pans ont une pente de $55°$ et tous les toits ont une largeur de $12$ m. En haut, la ligne du toit mesure :",
       {
-       "titre": "Projeter un rectangle",
-       "body": [
-        "Le côté horizontal garde sa longueur, l’autre est multiplié par $\\cos\\theta$. L’aire est donc multipliée par $\\blank[a5]{\\cos\\theta}$. Toute figure se découpe en rectangles très fins : le résultat reste vrai."
+       "t": "ul",
+       "items": [
+        "$60$ m pour la nef ;",
+        "$38$ m pour le chœur ;",
+        "$20$ m pour chacun des deux transepts."
        ]
+      },
+      "Le bout du chœur, l’abside, est un demi-hexagone régulier couvert par trois triangles.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "toiture2",
+       "recit": true,
+       "aspect": 2.0192,
+       "alt": "La croix vue du dessus : nef, chœur, deux transepts, et trois triangles au bout du chœur",
+       "legend": "La croix, vue du dessus"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "En déduire l’aire d’un toit quelconque dont tous les pans ont la même pente."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Les toits se coupent au milieu de la croix. Quelle est la forme de chaque pan ? \\mot{calculer}{Calculer} la longueur du bas de chaque pan.",
+         "indice": "La nef perd en bas la moitié de la largeur du transept."
+        },
+        "Calculer la surface du toit sans l’abside.",
+        {
+         "text": "Quelle est la nature des trois triangles de l’abside ? Calculer leurs côtés, puis leur aire.",
+         "indice": "Le côté d’un hexagone régulier est égal à son rayon."
+        },
+        "En déduire la surface totale."
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Additionner les ombres",
+       "q": 1,
+       "titre": "Reconnaître les trapèzes",
        "body": [
-        "Les ombres recouvrent exactement le sol, sans se chevaucher :",
+        "Chaque pan est un \\blank[a3]{trapèze}. Le bas mesure $60-6=54$ m pour la nef, $38-6=\\blank[a4]{32}$ m pour le chœur et $20-6=14$ m pour un transept."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Calculer les aires",
+       "body": [
+        "Deux pans ont pour aire $\\dfrac{12}{\\cos55°}\\times\\dfrac{\\text{haut}+\\text{bas}}2$ :",
+        {
+         "t": "ul",
+         "items": [
+          "nef : $\\dfrac{12}{\\cos55°}\\times57\\approx1192{,}5$ m² ;",
+          "chœur : $\\dfrac{12}{\\cos55°}\\times35\\approx\\blank[a5]{732{,}2}$ m² ;",
+          "chaque transept : $\\dfrac{12}{\\cos55°}\\times17\\approx355{,}7$ m²."
+         ]
+        },
+        "En tout : $1192{,}5+732{,}2+2\\times355{,}7=2636{,}1$ m²."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Étudier un triangle",
+       "body": [
+        "Ils sont \\blank[a6]{isocèles} : deux côtés de $\\ell=\\dfrac{12}{2\\cos55°}\\approx10{,}46$ m, et une base de $6$ m.",
+        "Leur hauteur est $\\sqrt{10{,}46^2-3^2}\\approx10{,}02$ m, leur aire $\\dfrac{6\\times10{,}02}2\\approx30{,}1$ m²."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Additionner",
+       "body": [
+        "$2636{,}1+3\\times30{,}1\\approx\\blank[a7]{2726}$ m² : plus d’un tiers d’un terrain de football."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Le volume",
+   "title": "Et sous le toit ?",
+   "titleAr": "الحجم تحت السقف",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Au milieu de la croix, les deux toits se rencontrent : cette partie appartient aux deux."
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        "Calculer le volume sous la nef et le chœur réunis, puis sous les deux transepts réunis.",
+        {
+         "text": "Quelle est la forme de la partie commune ? Calculer son volume.",
+         "indice": "Volume d’une pyramide : aire de la base fois hauteur, divisé par $3$."
+        },
+        {
+         "text": "Calculer le volume sous l’abside.",
+         "indice": "C’est la moitié d’une pyramide à base hexagonale."
+        },
+        "En déduire le volume total."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Appliquer la formule",
+       "body": [
+        "$V_1=\\dfrac{12^2\\times98}4\\tan55°\\approx5038{,}5$ m³ et $V_2=\\dfrac{12^2\\times40}4\\tan55°\\approx\\blank[a8]{2056{,}5}$ m³."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Reconnaître une pyramide",
+       "body": [
+        "Base carrée de côté $12$ m, hauteur $h=6\\tan55°\\approx8{,}57$ m : $V_3=\\dfrac{12^2\\times8{,}57}3\\approx\\blank[a9]{411{,}3}$ m³."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Couper l’hexagone",
+       "body": [
+        "La base est formée de trois triangles équilatéraux de côté $6$ m : $3\\times9\\sqrt3\\approx46{,}8$ m². Donc $V_4\\approx\\dfrac{46{,}8\\times8{,}57}3\\approx133{,}6$ m³."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Ne pas compter deux fois",
+       "body": [
+        "$V_1+V_2+V_4$ compte deux fois la partie commune : on la retire une fois.",
         {
          "t": "eq",
-         "text": "$\\mathcal A_{\\text{toit}}=\\frac{\\mathcal A_{\\text{sol}}}{\\cos\\theta}$",
-         "encadre": true
+         "text": "$V=V_1+V_2+V_4-V_3\\approx\\blank[a10]{6817}$ m³"
         }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{calculer}{Calculer} l’aire au sol de la croix."
-     ],
-     "indice": "Le carré du croisement est compté deux fois.",
-     "etapes": [
-      {
-       "titre": "Calculer le sol",
-       "body": [
-        "$30\\times10+20\\times10-10\\times10=\\blank[a6]{400}$ m²."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer l’aire du toit pour $\\theta=45^\\circ$. Quelle erreur fait-on si l’on ajoute simplement les deux toits ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Conclure",
-       "body": [
-        "$\\dfrac{400}{\\cos45^\\circ}=400\\sqrt2\\approx\\blank[a7]{566}$ m². En ajoutant les deux toits, on trouverait $500\\sqrt2\\approx707$ m² : on paierait $141$ m² de tuiles pour rien."
        ]
       }
      ]
@@ -195,7 +255,8 @@
       {
        "t": "ul",
        "items": [
-        "À pente constante : aire du toit $=\\dfrac{\\text{aire au sol}}{\\cos\\theta}$, quelle que soit la forme."
+        "Un toit se découpe en rectangles, trapèzes et triangles.",
+        "Quand deux volumes se coupent, on additionne, puis on retire la partie commune."
        ]
       }
      ]

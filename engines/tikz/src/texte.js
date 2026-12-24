@@ -1,35 +1,144 @@
-/* Étiquettes : texte TeX → HTML sûr. Tout texte est échappé ; les formules passent par KaTeX. */
+/* Étiquettes et phrases : texte LaTeX → HTML sûr. Tout texte est échappé ; les formules passent par KaTeX. */
+import { groupe } from './lecture.js';
+
 const echappe = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const memo = new Map();
-let katexGlobal = null;
-export const choisisKatex = k => { katexGlobal = k; memo.clear(); };
+let katexGlobal = null, teintes = {};
+/** `couleurs` : les teintes de la page (`{ blue: '#1414c8' }`), pour que `\textcolor{blue}` ait le bleu des traits. */
+export const choisisKatex = (k, couleurs = teintes) => { katexGlobal = k; teintes = couleurs; memo.clear(); };
 const leKatex = () => katexGlobal || (typeof globalThis !== 'undefined' && globalThis.katex) || null;
+
+/* Les mots de couleur des fiches : `\bleu{…}`, dans une phrase comme dans une formule. */
+const MOTS = { bleu: 'blue', orange: 'orange', viol: 'violet', vrai: 'green' };
+const teinte = c => { const x = teintes[c] || c; return /^(?:[a-z]+|#[0-9a-f]{3,8})$/i.test(x) ? x : /^[0-9a-f]{6}$/i.test(x) ? `#${x}` : null; };
+const enCouleur = s => s
+  .replace(/\\(bleu|orange|viol|vrai)(?![A-Za-z])\s*(\{|\\[A-Za-z]+|[^\\])/g, (_, m, x) => `\\textcolor{${teinte(MOTS[m])}}{${x === '{' ? '' : `${x}}`}`)
+  .replace(/\\(textcolor|color)\s*\{([A-Za-z]+)\}/g, (_, m, c) => `\\${m}{${teinte(c) || c}}`)
+  .replace(/\\num\s*\{\s*([\d.,]+)\s*\}/g, (_, x) => milliers(x).replace(',', '{,}').replaceAll('\u202f', '\\,'));
 
 function formule(s, bloc) {
   const K = leKatex();
   if (!K) return `<i>${echappe(s)}</i>`;
-  try { return K.renderToString((bloc ? '\\displaystyle ' : '') + s, { throwOnError: false, strict: 'ignore', trust: false, output: 'html' }); } catch (_) { return `<i>${echappe(s)}</i>`; }
+  try { return K.renderToString((bloc ? '\\displaystyle ' : '') + enCouleur(s), { throwOnError: false, strict: 'ignore', trust: false, output: 'html' }); } catch (_) { return `<i>${echappe(s)}</i>`; }
 }
-function brut(s) {
-  let t = echappe(s);
-  t = t.replace(/\{,\}/g, ',').replace(/\\\\(?:\[[^\]]*\])?/g, '<br>').replace(/~/g, '\u00a0').replace(/\\([%&#_{}])/g, '$1').replace(/\\(?:,|;|:| )/g, '\u2009').replace(/\\q?quad\b\s*/g, '\u2003').replace(/\\(?:og|fg)\b\s*(?:\{\})?/g, m => (m.includes('og') ? '«\u00a0' : '\u00a0»')).replace(/---/g, '—').replace(/--/g, '–').replace(/\\(?:l?dots)\b/g, '…');
-  for (let i = 0; i < 5; i++) t = t.replace(/\\text(bf|it|rm|sf|tt|sc|up)?\s*\{([^{}]*)\}|\\(emph|underline|mbox)\s*\{([^{}]*)\}/g, (_, a, b, c, d) => (a === 'bf' ? `<b>${b}</b>` : a === 'it' ? `<em>${b}</em>` : c === 'emph' ? `<em>${d}</em>` : c === 'underline' ? `<u>${d}</u>` : b ?? d));
-  return t.replace(/\\(?:tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge|bfseries|itshape|centering|strut)\b\s*/g, '').replace(/[{}]/g, '');
+
+/* ---------- le texte, hors des formules ---------- */
+const ENVELOPPES = {
+  textbf: ['<b>', '</b>'], textit: ['<em>', '</em>'], emph: ['<em>', '</em>'], textsl: ['<em>', '</em>'], underline: ['<u>', '</u>'], uline: ['<u>', '</u>'], sout: ['<s>', '</s>'],
+  texttt: ['<code>', '</code>'], textsc: ['<span style="font-variant:small-caps">', '</span>'], textsuperscript: ['<sup>', '</sup>'], up: ['<sup>', '</sup>'], textsubscript: ['<sub>', '</sub>'],
+  fbox: ['<span style="border:1px solid;padding:.1em .3em">', '</span>'], framebox: ['<span style="border:1px solid;padding:.1em .3em">', '</span>'], shortstack: ['<span style="display:inline-block;text-align:center">', '</span>'],
+  textrm: ['', ''], textsf: ['', ''], textup: ['', ''], textmd: ['', ''], textnormal: ['', ''], text: ['', ''], mbox: ['', ''], hbox: ['', ''], makebox: ['', ''],
+};
+/* Une déclaration vaut jusqu'à la fin de son groupe. */
+const DECLARE = { bfseries: ['<b>', '</b>'], bf: ['<b>', '</b>'], itshape: ['<em>', '</em>'], it: ['<em>', '</em>'], em: ['<em>', '</em>'], scshape: ENVELOPPES.textsc, ttfamily: ENVELOPPES.texttt };
+const SIGNES = {
+  degre: '°', degres: '°', textdegree: '°', euro: '€', texteuro: '€', EUR: '€', No: 'N°\u00a0', no: 'n°\u00a0', og: '«\u00a0', fg: '\u00a0»', guillemotleft: '«', guillemotright: '»', S: '§',
+  ldots: '…', dots: '…', textellipsis: '…', textbullet: '•', textendash: '–', textemdash: '—', textbackslash: '\\', textasciitilde: '~', textquoteright: '’', slash: '/', LaTeX: 'LaTeX', TeX: 'TeX',
+  oe: 'œ', OE: 'Œ', ae: 'æ', AE: 'Æ', ss: 'ß', quad: '\u2003', qquad: '\u2003\u2003', enspace: '\u2002', thinspace: '\u2009', nobreakspace: '\u00a0', space: ' ',
+  ier: '<sup>er</sup>', iers: '<sup>ers</sup>', iere: '<sup>re</sup>', ieres: '<sup>res</sup>', ieme: '<sup>e</sup>', iemes: '<sup>es</sup>', newline: '<br>', par: '<br>', linebreak: '<br>',
+};
+const MUETTES = /^(?:tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge|centering|strut|noindent|rmfamily|sffamily|mdseries|upshape|normalfont|relax|displaystyle|textstyle|raggedright|raggedleft)$/;
+const PONCTUATION = { ',': '\u2009', ';': '\u2009', ':': '\u2009', ' ': '\u2009', '!': '', '-': '', '/': '', '@': '' };
+const ACCENTS = { "'": '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308', '~': '\u0303', '=': '\u0304', '.': '\u0307', c: '\u0327', v: '\u030c' };
+const DEUX = /^(?:[dt]?frac|[dt]?binom|overset|underset|stackrel|SI|qty)$/, LONGUEUR = /^\s*-?[\d.]+\s*(?:em|ex|mm|cm|pt|px)\s*$/;
+
+function texte(s) {
+  let r = '', i = 0;
+  const blancs = () => { while (s[i] === ' ' || s[i] === '\n') i++; };
+  /* L'argument suivant : `{…}`, une commande ou un seul signe, comme TeX. */
+  const argument = () => {
+    blancs();
+    if (s[i] === '{') { const g = groupe(s, i); if (g > i) { const x = s.slice(i + 1, g); i = g + 1; return x; } }
+    const m = /^\\(?:[A-Za-z]+|[\s\S])|^[^\\]/.exec(s.slice(i)); if (!m) return ''; i += m[0].length; return m[0];
+  };
+  const option = () => { blancs(); if (s[i] !== '[') return null; const f = s.indexOf(']', i); if (f < 0) return null; const x = s.slice(i + 1, f); i = f + 1; return x; };
+  const jusque = fin => { const f = s.indexOf(fin, i), x = f < 0 ? s.slice(i) : s.slice(i, f); i = f < 0 ? s.length : f + fin.length; return x; };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '$') {
+      if (s[i + 1] === '$') { i += 2; r += formule(jusque('$$'), true); continue; }
+      const m = /^\$((?:\\[\s\S]|[^$\\])*)\$/.exec(s.slice(i));
+      if (!m) { r += '$'; i++; } else { r += m[1] ? formule(m[1]) : ''; i += m[0].length; }
+      continue;
+    }
+    if (c === '{') { const g = groupe(s, i); if (g > i) { r += texte(s.slice(i + 1, g)); i = g + 1; } else i++; continue; }
+    if (c === '}') { i++; continue; }
+    if (c === '~') { r += '\u00a0'; i++; continue; }
+    if (c !== '\\') { const m = /^[^\\${}~]+/.exec(s.slice(i))[0]; r += echappe(m).replace(/---/g, '—').replace(/--/g, '–').replace(/ (?=[:;?!])/g, '\u202f'); i += m.length; continue; }
+    const debut = i, m = /^\\([A-Za-z]+)\*?|^\\([\s\S])/.exec(s.slice(i));
+    if (!m) { r += '\\'; i++; continue; }
+    i += m[0].length;
+    if (m[2] !== undefined) {
+      const q = m[2];
+      if (q === '\\') { option(); r += '<br>'; } else if (q === '(') r += formule(jusque('\\)')); else if (q === '[') r += formule(jusque('\\]'), true);
+      else if (q in ACCENTS) { const a = argument().replace(/^\\([ij])$/, '$1'); r += echappe((a[0] || '') + ACCENTS[q] + a.slice(1)).normalize('NFC'); }
+      else r += PONCTUATION[q] ?? echappe(q);
+      continue;
+    }
+    const n = m[1];
+    if (n === 'begin') { r += cadre(argument()); continue; }
+    if ((n === 'c' || n === 'v') && /^\s*\{?[A-Za-z]/.test(s.slice(i))) { const a = argument(); r += echappe(a[0] + ACCENTS[n] + a.slice(1)).normalize('NFC'); continue; }
+    if (n in ENVELOPPES) { option(); const [a, b] = ENVELOPPES[n]; r += a + texte(argument()) + b; continue; }
+    if (n in MOTS) { const t = teinte(MOTS[n]); r += `<b class="t-${n}" style="color:${t}">${texte(argument())}</b>`; continue; }
+    if (n === 'textcolor' || n === 'colorbox') { const t = teinte(argument()), x = texte(argument()); r += t ? `<span style="${n === 'colorbox' ? 'background' : 'color'}:${t}">${x}</span>` : x; continue; }
+    if (n === 'color') { const t = teinte(argument()), x = texte(s.slice(i)); return r + (t ? `<span style="color:${t}">${x}</span>` : x); }
+    if (n in DECLARE) { blancs(); const [a, b] = DECLARE[n]; return r + a + texte(s.slice(i)) + b; }
+    if (n in SIGNES) { if (s.startsWith('{}', i)) i += 2; else blancs(); r += SIGNES[n]; continue; }
+    if (MUETTES.test(n)) { blancs(); continue; }
+    if (n === 'hspace' || n === 'vspace') { const l = argument(); if (n === 'hspace' && LONGUEUR.test(l)) r += `<span style="display:inline-block;width:${l.replace(/\s/g, '')}"></span>`; continue; }
+    if (n === 'ensuremath') { r += formule(argument()); continue; }
+    if (n === 'num' && !/^\s*\[?[^\]]*\]?\s*\{[^{}]*\\/.test(s.slice(i))) { option(); r += milliers(argument().trim()); continue; }
+    /* Une commande de formule écrite sans `$` (\frac12, \vec{u}, \alpha…) : ses arguments la suivent. */
+    if (DEUX.test(n)) { argument(); argument(); } else { option(); while (s[i] === '{') argument(); }
+    r += formule(s.slice(debut, i));
+  }
+  return r;
+
+  /* \begin{…} … \end{…} : un tableau de texte, une liste, sinon une formule. */
+  function cadre(e) {
+    const debut = i, fin = `\\end{${e}}`; let n = 1;
+    const re = new RegExp(`\\\\(begin|end)\\{${e.replace(/\*/g, '\\*')}\\}`, 'g'); re.lastIndex = i;
+    let q, f = s.length; while (n && (q = re.exec(s))) { n += q[1] === 'begin' ? 1 : -1; f = q.index; }
+    if (n) f = s.length;
+    i = Math.min(s.length, f + fin.length);
+    const d = s.slice(debut, f);
+    if (/^(?:center|flushleft|flushright|minipage)$/.test(e)) return texte(e === 'minipage' ? d.replace(/^\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/, '') : d);
+    if (e === 'itemize' || e === 'enumerate') return d.split(/\\item(?![A-Za-z])\s*/).slice(1).map((x, k) => `${e === 'itemize' ? '•' : `${k + 1}.`}\u00a0${texte(x.trim())}`).join('<br>');
+    if (e !== 'tabular') return formule(`\\begin{${e}}${d}${fin}`);
+    const g = groupe(d, d.indexOf('{')), col = d.slice(d.indexOf('{') + 1, g).replace(/[@!]\{[^{}]*\}/g, '').replace(/[pmb]\{[^{}]*\}/g, 'l').replace(/[^lcr]/g, '');
+    const filets = d.includes('\\hline'), bord = filets || /\|/.test(d.slice(0, g)) ? 'border:1px solid;' : '';
+    return `<table style="border-collapse:collapse;display:inline-table;vertical-align:middle">${coupe(d.slice(g + 1).replace(/\\(?:hline|toprule|midrule|bottomrule)(?![A-Za-z])/g, ''), '\\\\').filter(l => l.trim()).map(l => `<tr>${coupe(l, '&').map((x, k) => `<td style="${bord}padding:.1em .45em;text-align:${{ c: 'center', r: 'right' }[col[k]] || 'left'}">${texte(x.trim())}</td>`).join('')}</tr>`).join('')}</table>`;
+  }
 }
+/** 12500.5 → « 12 500,5 ». */
+const milliers = x => { const [e, d] = echappe(x).replace(',', '.').split('.'); return e.replace(/\B(?=(?:\d{3})+$)/g, e.length > 4 ? '\u202f' : '') + (d ? `,${d}` : ''); };
+/* Coupe `s` à chaque `par`, sauf dans un groupe ou une formule. */
+function coupe(s, par) {
+  const l = []; let d = 0, n = 0, f = false;
+  for (let i = 0; i < s.length; i++) {
+    if (!n && !f && s.startsWith(par, i)) { l.push(s.slice(d, i)); i += par.length - 1; d = i + 1; continue; }
+    if (s[i] === '\\') i++; else if (s[i] === '$') f = !f; else if (s[i] === '{') n++; else if (s[i] === '}') n--;
+  }
+  return [...l, s.slice(d)];
+}
+
+/** Ce que rien ne sait écrire dans une étiquette ou une phrase : `['\\foo']`. Vide sans KaTeX. */
+export function inconnues(tx) {
+  if (!leKatex() || !tx.includes('\\')) return [];
+  const h = html(tx), l = [...h.matchAll(/color:\s*#cc0000[^>]*>(?:<[^>]*>)*(\\[A-Za-z]+)/g)].map(m => m[1]);
+  for (const m of h.matchAll(/katex-error" title="([^"]*)"/g)) l.push(m[1].replace(/^ParseError: KaTeX parse error: /, ''));
+  return [...new Set(l)];
+}
+
 /** Formule dont chaque terme se retrouve par son rang (`data-p`) ; l'espacement de TeX ne change pas. */
 export function htmlTermes(T) {
-  const K = leKatex(), s = T.map((x, i) => x.muet ?? `\\htmlData{p=${i}}{${x.t}}`).join(' ');
+  const K = leKatex(), s = T.map((x, i) => x.muet ?? `\\htmlData{p=${i}}{${enCouleur(x.t)}}`).join(' ');
   return K ? K.renderToString(s, { throwOnError: false, strict: 'ignore', trust: c => c.command === '\\htmlData', output: 'html' }) : `<i>${echappe(T.map(x => x.t ?? '').join(''))}</i>`;
 }
 export function html(tx) {
   let h = memo.get(tx);
   if (h !== undefined) return h;
-  h = '';
-  let i = 0;
-  const re = /\$\$([\s\S]+?)\$\$|\$((?:\\.|[^$\\])+)\$|\\\(([\s\S]+?)\\\)/g;
-  let m;
-  while ((m = re.exec(tx))) { h += brut(tx.slice(i, m.index)) + formule(m[1] ?? m[2] ?? m[3], m[1] !== undefined); i = m.index + m[0].length; }
-  h += brut(tx.slice(i));
+  h = texte(tx);
   if (memo.size > 3000) memo.clear();
   memo.set(tx, h);
   return h;

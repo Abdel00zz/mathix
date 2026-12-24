@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Tonneau, verre, amphore : combien de litres ?",
-  "titleAr": "برميل، كأس، جرة: كم لتراً؟",
+  "title": "La taille des contenants de liquide",
+  "titleAr": "سعة أوعية السوائل",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "En 1613, Johannes Kepler achète du vin pour son mariage. Le marchand plonge un bâton dans le tonneau et annonce le prix. Kepler n’y croit pas : tous les tonneaux n’ont pas la même forme.",
-   "Il écrit un livre entier sur la question. Il découpe le tonneau en disques très fins, et les additionne. C’est l’idée de l’intégrale."
+   "On a rangé les liquides dans des amphores en terre, puis dans des tonneaux en bois, puis dans des bouteilles en verre.",
+   "Ces trois formes ont un point commun : on les obtient en faisant tourner une courbe autour d’un axe. Une intégrale donne alors leur volume."
   ],
   "portrait": {
    "name": "Johannes Kepler",
@@ -22,105 +22,108 @@
  "sections": [
   {
    "id": "a",
-   "court": "Le tonneau",
-   "title": "Quel est son volume ?",
-   "titleAr": "حجم البرميل",
+   "court": "L’amphore",
+   "title": "Combien contient-elle ?",
+   "titleAr": "الأمفورة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un tonneau couché mesure $80$ cm de long. À la distance $x$ du milieu, son rayon est $r(x)=35-\\dfrac{x^2}{160}$ (en cm, $-40\\le x\\le40$).",
+      "Quand la courbe de $f$ tourne autour de l’axe, elle dessine un solide. Entre $x=a$ et $x=b$, son volume est :",
+      {
+       "t": "eq",
+       "text": "$V=\\int_a^b\\pi\\,f(x)^2\\,dx$",
+       "encadre": true
+      },
+      "L’amphore est couchée sur l’axe. L’unité est le décimètre.",
+      {
+       "t": "ul",
+       "items": [
+        "La panse suit $f(x)=\\dfrac{x^2e^{2-x}}8$ pour $x$ entre $0$ et $2$.",
+        "Le col suit $g(x)=\\dfrac1{2(4x-7)}$ pour $x$ entre $2$ et $3$."
+       ]
+      },
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "contenants",
        "recit": true,
-       "aspect": 1.3214,
-       "alt": "La courbe du profil tourne autour de l’axe et forme un tonneau",
-       "legend": "Un profil qui tourne devient un tonneau",
-       "width": "480px"
+       "aspect": 2.2857,
+       "alt": "Le profil d’une amphore tourne autour de son axe et dessine le vase",
+       "legend": "Une courbe tourne, un vase apparaît"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} le rayon au milieu et le rayon aux deux bouts."
-     ],
-     "etapes": [
       {
-       "titre": "Remplacer",
-       "body": [
-        "$r(0)=\\blank[a1]{35}$ cm et $r(40)=35-10=\\blank[a2]{25}$ cm."
+       "t": "ol",
+       "items": [
+        "Écrire le volume $V_1$ de la panse avec une intégrale, constantes sorties.",
+        {
+         "text": "Faire une intégration par parties. Que remarque-t-on ?",
+         "indice": "Dériver $x^4$ et intégrer $e^{-2x}$."
+        },
+        {
+         "text": "Finir le calcul de $V_1$.",
+         "indice": "Recommencer jusqu’à ce que la puissance de $x$ disparaisse."
+        },
+        {
+         "text": "\\mot{calculer}{Calculer} le volume $V_2$ du col.",
+         "indice": "Poser $u=4x-7$."
+        },
+        "Combien de litres contient l’amphore ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer le volume en litres."
      ],
-     "indice": "$V=\\pi\\displaystyle\\int_{-40}^{40}r(x)^2\\,\\mathrm dx$, et la fonction est paire.",
      "etapes": [
       {
-       "titre": "Développer puis intégrer",
+       "q": 1,
+       "titre": "Mettre au carré",
+       "body": [
+        "$f(x)^2=\\dfrac{x^4e^{4-2x}}{64}$, donc $V_1=\\dfrac{\\pi e^4}{64}\\displaystyle\\int_0^2x^4e^{-2x}dx$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Intégrer par parties",
        "body": [
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "V",
-           "=",
-           "2\\pi\\displaystyle\\int_0^{40}\\left(1225-\\dfrac{7x^2}{16}+\\dfrac{x^4}{25\\,600}\\right)\\mathrm dx"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "2\\pi\\left(49\\,000-\\dfrac{28\\,000}3+800\\right)"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\dfrac{242\\,800\\,\\pi}3"
-          ]
-         ]
+         "t": "eq",
+         "text": "$\\displaystyle\\int_0^2x^4e^{-2x}dx=\\left[-\\dfrac{x^4}2e^{-2x}\\right]_0^2+2\\int_0^2x^3e^{-2x}dx$"
         },
-        "Soit $254\\,260$ cm³, environ $\\blank[a3]{254}$ litres."
+        "C’est la même intégrale, avec une puissance plus \\blank[a1]{petite}."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{comparer}{Comparer} avec un cylindre de rayon $35$ cm, puis de rayon $25$ cm."
-     ],
-     "indice": "$1$ litre $=1000$ cm³.",
-     "etapes": [
+      },
       {
-       "titre": "Encadrer",
+       "q": 3,
+       "titre": "Recommencer",
        "body": [
-        "$\\pi\\times35^2\\times80\\approx\\blank[a4]{308}$ L et $\\pi\\times25^2\\times80\\approx\\blank[a5]{157}$ L. Le tonneau est bien entre les deux."
+        "Trois autres intégrations par parties donnent $\\displaystyle\\int_0^2x^4e^{-2x}dx=\\dfrac34-\\dfrac{103}4e^{-4}$. Donc :",
+        {
+         "t": "eq",
+         "text": "$V_1=\\dfrac{\\pi(3e^4-103)}{256}\\approx\\blank[a2]{0{,}746}$ dm³"
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Kepler utilise la règle $V\\approx\\dfrac{\\pi L}3(2R^2+r^2)$, avec $R$ le rayon au milieu et $r$ le rayon au bout. Quelle est l’erreur ?"
-     ],
-     "indice": "Calculer en litres, puis en pourcentage.",
-     "etapes": [
+      },
       {
-       "titre": "Mesurer l’erreur",
+       "q": 4,
+       "titre": "Changer de variable",
        "body": [
-        "$\\dfrac{80\\pi}3(2450+625)\\approx257{,}6$ L : une erreur de $\\blank[a6]{1{,}3\\,\\%}$ seulement, sans aucune intégrale."
+        "$u=4x-7$ va de $1$ à $5$, et $dx=\\dfrac{du}4$ :",
+        {
+         "t": "eq",
+         "text": "$V_2=\\dfrac\\pi4\\displaystyle\\int_2^3\\dfrac{dx}{(4x-7)^2}=\\dfrac\\pi{16}\\left[-\\dfrac1u\\right]_1^5=\\dfrac\\pi{20}\\approx0{,}157$ dm³"
+        }
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Additionner",
+       "body": [
+        "$V_1+V_2\\approx0{,}903$ dm³, soit environ $\\blank[a3]{0{,}9}$ litre."
        ]
       }
      ]
@@ -129,70 +132,91 @@
   },
   {
    "id": "b",
-   "court": "Le verre",
-   "title": "Où est la moitié d’un verre ?",
-   "titleAr": "نصف الكأس",
+   "court": "Le tonneau",
+   "title": "Combien de litres ?",
+   "titleAr": "البرميل",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un verre a la forme obtenue en faisant tourner la courbe $y=x^2$ autour de l’axe vertical. Il a une hauteur $H$. On le remplit jusqu’à la hauteur $h$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} le volume est $V(h)=\\dfrac{\\pi h^2}2$."
-     ],
-     "indice": "À la hauteur $y$, le disque a pour rayon $\\sqrt y$.",
-     "etapes": [
+      "Un tonneau a une longueur de $L=80$ cm. Son diamètre est de $70$ cm au milieu et de $60$ cm aux deux bouts. Son bord suit $f(x)=a\\cos(bx)$, avec $a>0$ et $b>0$, pour $x$ entre $-40$ et $40$.",
       {
-       "titre": "Additionner des disques",
-       "body": [
-        "$V(h)=\\pi\\displaystyle\\int_0^h\\left(\\sqrt y\\right)^2\\mathrm dy=\\pi\\int_0^hy\\,\\mathrm dy=\\blank[a7]{\\dfrac{\\pi h^2}2}$."
-       ]
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "contenants2",
+       "recit": true,
+       "aspect": 1.2121,
+       "alt": "L’arc de cosinus tourne autour de l’axe et dessine un tonneau",
+       "legend": "Le tonneau vient d’un arc de cosinus"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "À quelle hauteur le verre est-il à moitié plein ?"
-     ],
-     "etapes": [
       {
-       "titre": "Résoudre",
-       "body": [
-        "$h^2=\\dfrac{H^2}2$, donc $h=\\dfrac H{\\sqrt2}\\approx\\blank[a8]{0{,}71}\\,H$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Trouver $a$ et une valeur approchée de $b$, en radians.",
+         "indice": "Utiliser le rayon au milieu, puis le rayon au bout."
+        },
+        {
+         "text": "Écrire le volume avec une intégrale sur $[0\\,;40]$.",
+         "indice": "Les deux moitiés sont symétriques."
+        },
+        {
+         "text": "Calculer cette intégrale.",
+         "indice": "$\\cos^2\\theta=\\dfrac{1+\\cos2\\theta}2$."
+        },
+        "\\mot{deduire}{En déduire} le volume du tonneau en litres."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Même question pour un verre en forme de cône."
      ],
      "etapes": [
       {
-       "titre": "Changer de forme",
+       "q": 1,
+       "titre": "Utiliser les rayons",
        "body": [
-        "Le rayon est proportionnel à $y$, le volume à $h^3$. Il faut $h=\\dfrac H{\\sqrt[3]2}\\approx\\blank[a9]{0{,}79}\\,H$."
+        "$f(0)=a=\\blank[a4]{35}$. Puis $35\\cos(40b)=30$ : $\\cos(40b)=\\dfrac67$, donc $40b\\approx0{,}5411$ et $b\\approx0{,}01353$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quelqu’un remplit chaque verre jusqu’à la moitié de la hauteur. Quelle fraction du verre sert-il vraiment ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Remplacer $h$ par la moitié",
+       "q": 2,
+       "titre": "Doubler une moitié",
        "body": [
-        "Verre arrondi : $\\left(\\dfrac12\\right)^2=\\blank[a10]{\\dfrac14}$. Cône : $\\left(\\dfrac12\\right)^3=\\blank[a11]{\\dfrac18}$. L’œil regarde la hauteur et se trompe beaucoup."
+        "$V=2\\pi a^2\\displaystyle\\int_0^{40}\\cos^2(bx)\\,dx$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Linéariser",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "V",
+           "=",
+           "\\pi a^2\\int_0^{40}\\big(1+\\cos(2bx)\\big)dx"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\pi a^2\\left(40+\\dfrac{\\sin(80b)}{2b}\\right)"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Calculer",
+       "body": [
+        "$\\sin(1{,}082)\\approx0{,}883$, donc $V\\approx35^2\\pi\\times72{,}6\\approx279\\,500$ cm³ : environ $\\blank[a5]{280}$ litres."
        ]
       }
      ]
@@ -201,122 +225,100 @@
   },
   {
    "id": "c",
-   "court": "L’amphore",
-   "title": "Et une amphore ?",
-   "titleAr": "الجرة",
+   "court": "La bouteille",
+   "title": "Quelle hauteur ?",
+   "titleAr": "القنينة",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Une amphore a un pied pointu, que l’on plante dans le sable, un ventre large et un col étroit. À la distance $x$ du pied, son rayon intérieur est $r(x)=2x\\,\\mathrm e^{-\\frac x2}$, avec $0\\le x\\le6$. Tout est en décimètres : $1$ dm³ $=1$ litre.",
+      "Une bouteille a un corps en forme de cylindre, de diamètre $7$ cm et de hauteur $\\ell$. Au-dessus, l’épaule suit $f(x)=0{,}5x^4-1{,}3x^3+3{,}5$ pour $x$ entre $0$ et $2$. En bas, un fond de $3$ cm de haut contient un creux. Les longueurs sont en cm.",
       {
        "t": "figure",
        "kind": "tikz",
-       "ref": "contenants2",
+       "ref": "contenants3",
        "recit": true,
-       "aspect": 2.1333,
-       "alt": "Le profil d’une amphore tourne autour de son axe et des disques la remplissent",
-       "legend": "Pied pointu, ventre large, col étroit"
+       "aspect": 1.2188,
+       "alt": "La bouteille se remplit : le fond avec son creux, le corps, puis l’épaule",
+       "legend": "Trois parties, trois volumes"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Où l’amphore est-elle la plus large ? \\mot{calculer}{Calculer} son plus grand diamètre en centimètres."
-     ],
-     "etapes": [
       {
-       "titre": "Dériver le rayon",
-       "body": [
-        "$r'(x)=(2-x)\\,\\mathrm e^{-\\frac x2}$ : positive avant $\\blank[ea1]{2}$, négative après. Le rayon maximal est $r(2)=\\dfrac4{\\mathrm e}\\approx1{,}47$ dm, donc un diamètre d’environ $\\blank[ea2]{29}$ cm."
+       "t": "ol",
+       "items": [
+        "\\mot{exprimer}{Exprimer} le volume du corps en fonction de $\\ell$.",
+        {
+         "text": "Calculer le volume de l’épaule, à $0{,}1$ près.",
+         "indice": "Développer le carré, puis intégrer terme à terme."
+        },
+        "Le creux est une bosse de hauteur $y=\\dfrac1{27}x^4-\\dfrac23x^2+3$, où $x$ est la distance à l’axe, de $0$ à $3$. \\mot{montrer}{Montrer que} $y=\\dfrac{(9-x^2)^2}{27}$, puis exprimer $x^2$ avec $y$.",
+        {
+         "text": "En déduire le volume du creux, puis celui du fond.",
+         "indice": "À la hauteur $y$, la coupe est un disque d’aire $\\pi x^2$."
+        },
+        "Pour quelle hauteur $\\ell$ la bouteille, sans son col, contient-elle $75$ cL ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} son volume est $V=4\\pi\\displaystyle\\int_0^6x^2\\mathrm e^{-x}\\,\\mathrm dx$."
      ],
      "etapes": [
       {
-       "titre": "Additionner des disques",
+       "q": 1,
+       "titre": "Le corps",
        "body": [
-        "$V=\\pi\\displaystyle\\int_0^6r(x)^2\\,\\mathrm dx$ et $r(x)^2=4x^2\\,\\blank[ea3]{\\mathrm e^{-x}}$. On sort $4$ de l’intégrale."
+        "$\\pi\\times3{,}5^2\\times\\ell\\approx\\blank[a6]{38{,}48\\,\\ell}$ cm³."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que $\\displaystyle\\int_0^6x^2\\mathrm e^{-x}\\,\\mathrm dx=2-50\\,\\mathrm e^{-6}$."
-     ],
-     "indice": "Deux intégrations par parties. À chaque fois, on dérive la puissance de $x$.",
-     "etapes": [
+      },
       {
-       "titre": "Intégrer deux fois par parties",
+       "q": 2,
+       "titre": "L’épaule",
+       "body": [
+        {
+         "t": "eq",
+         "text": "$\\pi\\displaystyle\\int_0^2\\left(0{,}25x^8-1{,}3x^7+1{,}69x^6+3{,}5x^4-9{,}1x^3+12{,}25\\right)dx\\approx\\blank[a7]{44{,}1}$ cm³"
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Factoriser",
+       "body": [
+        "$(9-x^2)^2=81-18x^2+x^4$ : on divise par $27$. Comme $9-x^2\\ge0$, on trouve $x^2=9-\\sqrt{27y}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Empiler des disques",
        "body": [
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "\\displaystyle\\int_0^6x^2\\mathrm e^{-x}\\,\\mathrm dx",
+           "\\int_0^3\\pi\\left(9-\\sqrt{27y}\\right)dy",
            "=",
-           "\\left[-x^2\\mathrm e^{-x}\\right]_0^6+2\\displaystyle\\int_0^6x\\,\\mathrm e^{-x}\\,\\mathrm dx"
+           "\\pi\\left(27-\\sqrt{27}\\times\\dfrac23\\times3\\sqrt3\\right)"
           ],
           [
            "",
            "",
            "=",
-           "-36\\,\\mathrm e^{-6}+2\\left(\\left[-x\\,\\mathrm e^{-x}\\right]_0^6+\\displaystyle\\int_0^6\\mathrm e^{-x}\\,\\mathrm dx\\right)"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "-36\\,\\mathrm e^{-6}+2\\left(1-7\\,\\mathrm e^{-6}\\right)"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "2-50\\,\\mathrm e^{-6}"
+           "\\blank[a8]{9\\pi}"
           ]
          ]
-        }
+        },
+        "Le creux mesure environ $28{,}3$ cm³. Le fond contient $3\\times3{,}5^2\\pi-9\\pi\\approx87{,}2$ cm³."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer $V$. À Rome, l’amphore était aussi une unité, d’environ $26$ litres. \\mot{comparer}{Comparer}."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Passer aux litres",
+       "q": 5,
+       "titre": "Résoudre",
        "body": [
-        "$V=4\\pi\\left(2-50\\,\\mathrm e^{-6}\\right)\\approx\\blank[ea4]{23{,}6}$ litres. C’est un peu moins que l’unité romaine, avec un écart de $9\\,\\%$ environ."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On allonge le col jusqu’à la longueur $h$. Le volume peut-il dépasser $26$ litres ?"
-     ],
-     "indice": "Remplacer $6$ par $h$, puis chercher la limite quand $h$ tend vers $+\\infty$.",
-     "etapes": [
-      {
-       "titre": "Allonger sans fin",
-       "body": [
-        "$V(h)=4\\pi\\left(2-(h^2+2h+2)\\,\\mathrm e^{-h}\\right)$. Comme $h^2\\mathrm e^{-h}$ tend vers $0$, $V(h)$ tend vers $\\blank[ea5]{8\\pi}\\approx25{,}1$ litres sans dépasser cette valeur. La réponse est \\blank[ea6]{non} : un col infiniment long ne contient presque rien de plus."
+        "$38{,}48\\,\\ell+44{,}1+87{,}2=750$, donc $\\ell\\approx\\blank[a9]{16{,}1}$ cm."
        ]
       }
      ]
@@ -328,9 +330,8 @@
       {
        "t": "ul",
        "items": [
-        "Volume d’un solide de révolution : $V=\\pi\\displaystyle\\int_a^br(x)^2\\,\\mathrm dx$.",
-        "Si le volume varie comme $h^3$, la moitié de la hauteur ne donne qu’un huitième.",
-        "$\\displaystyle\\int_0^hx^2\\mathrm e^{-x}\\,\\mathrm dx$ : deux intégrations par parties, une par puissance de $x$."
+        "Un solide de révolution a pour volume $\\displaystyle\\int_a^b\\pi f(x)^2dx$ : on empile des disques.",
+        "$1$ dm³ $=1$ litre $=1000$ cm³."
        ]
       }
      ]

@@ -1,19 +1,21 @@
-% f(z)=(1+i)z-2i, centre 2, rapport racine de 2, angle 45°
-%! vue -3.2:4.6 -4.6:3
-% etape {Le drone part de $3{.}$ Un seul point ne bouge pas : $\Omega{.}$} : n=0 | g=1 1.2s | c=1 0.6s
-% etape {Chaque fois : $45^\circ$ de plus, et $\sqrt2$ fois plus loin.} : n=2 2.6s ~lineaire
-% bilan {Il décrit une \bleu{spirale} autour de $\Omega{.}$} : n=5 3.4s ~lineaire
-\draw[->,gray,opacity=\g] (-3,0) -- (4.4,0) node[below] {$x$}; \draw[->,gray,opacity=\g] (0,-4.4) -- (0,2.8) node[left] {$y$};
-\draw[blue,line width=1.8pt,trace={borne(\n-0)}] (3.000,0.000) -- (3.027,0.067) -- (3.050,0.138) -- (3.070,0.213) -- (3.084,0.291) -- (3.094,0.371) -- (3.099,0.455) -- (3.098,0.541) -- (3.091,0.630) -- (3.078,0.720) -- (3.059,0.813) -- (3.033,0.906) -- (3.000,1.000);
-\draw[gray,opacity={borne(\n-0)}] (2,0) -- (3.00,1.00); \fill[blue,opacity={borne(3*(\n-0)-2)}] (3.00,1.00) circle (2.8pt);
-\draw[blue,line width=1.8pt,trace={borne(\n-1)}] (3.000,1.000) -- (2.960,1.094) -- (2.912,1.189) -- (2.857,1.282) -- (2.794,1.375) -- (2.723,1.465) -- (2.644,1.554) -- (2.556,1.639) -- (2.461,1.721) -- (2.358,1.799) -- (2.246,1.872) -- (2.127,1.939) -- (2.000,2.000);
-\draw[gray,opacity={borne(\n-1)}] (2,0) -- (2.00,2.00); \fill[blue,opacity={borne(3*(\n-1)-2)}] (2.00,2.00) circle (2.8pt);
-\draw[blue,line width=1.8pt,trace={borne(\n-2)}] (2.000,2.000) -- (1.865,2.054) -- (1.723,2.101) -- (1.575,2.139) -- (1.419,2.168) -- (1.257,2.188) -- (1.090,2.197) -- (0.917,2.196) -- (0.740,2.182) -- (0.559,2.157) -- (0.375,2.118) -- (0.188,2.066) -- (0.000,2.000);
-\draw[gray,opacity={borne(\n-2)}] (2,0) -- (0.00,2.00); \fill[blue,opacity={borne(3*(\n-2)-2)}] (0.00,2.00) circle (2.8pt);
-\draw[blue,line width=1.8pt,trace={borne(\n-3)}] (0.000,2.000) -- (-0.189,1.920) -- (-0.377,1.824) -- (-0.565,1.714) -- (-0.749,1.587) -- (-0.931,1.445) -- (-1.108,1.287) -- (-1.278,1.113) -- (-1.442,0.922) -- (-1.598,0.716) -- (-1.743,0.493) -- (-1.878,0.254) -- (-2.000,0.000);
-\draw[gray,opacity={borne(\n-3)}] (2,0) -- (-2.00,0.00); \fill[blue,opacity={borne(3*(\n-3)-2)}] (-2.00,0.00) circle (2.8pt);
-\draw[blue,line width=1.8pt,trace={borne(\n-4)}] (-2.000,0.000) -- (-2.108,-0.269) -- (-2.202,-0.553) -- (-2.278,-0.851) -- (-2.337,-1.162) -- (-2.376,-1.486) -- (-2.395,-1.820) -- (-2.391,-2.166) -- (-2.364,-2.520) -- (-2.313,-2.882) -- (-2.236,-3.250) -- (-2.132,-3.624) -- (-2.000,-4.000);
-\draw[gray,opacity={borne(\n-4)}] (2,0) -- (-2.00,-4.00); \fill[blue,opacity={borne(3*(\n-4)-2)}] (-2.00,-4.00) circle (2.8pt);
-
-\draw[gray,opacity=\g] (2,0) -- (3,0); \fill[orange,opacity=\g] (3,0) circle (3pt); \node[below,orange,opacity=\g] at (3.1,-.05) {$3$};
-\fill[opacity=\c] (2,0) circle (3pt); \node[below,opacity=\c] at (1.9,-.05) {$\Omega$};
+% h(z) = 2z + 2i : centre (0,-2), rapport 2 ; échelle 0,8
+%! vue -4.4:4.8 -2.4:3.9
+%! calcule k = 1+\u
+% etape {L’essaim, vu de dessus. Le drone $D_0$ ne bouge pas.} : u=0 | g=1 1.3s
+% etape {On relie $D_0$ à chaque drone.} : r=1 1.3s
+% etape {Chacun part tout droit, deux fois plus loin de $D_0{.}$} : u=1 3.4s
+% bilan {Même forme, \bleu{deux fois plus grande}.} : p=1 0.8s
+\draw[->,gray,opacity=\g] (-4.2,0) -- (4.4,0) node[below] {$x$}; \draw[->,gray,opacity=\g] (0,-2.2) -- (0,3.7) node[right] {$y$};
+\draw[orange!70,densely dashed,trace=\r] (0,-1.6) -- (-1.6,0);
+\draw[orange!70,densely dashed,trace=\r] (0,-1.6) -- (1.6,0);
+\draw[orange!70,densely dashed,trace=\r] (0,-1.6) -- (1.6,1.6);
+\draw[orange!70,densely dashed,trace=\r] (0,-1.6) -- (0,3.2);
+\draw[orange!70,densely dashed,trace=\r] (0,-1.6) -- (-1.6,1.6);
+\draw[gray,thick,fill=gray!15,fill opacity=.5,opacity=\g] (-0.8,-0.8) -- (0.8,-0.8) -- (0.8,0) -- (0,0.8) -- (-0.8,0) -- cycle;
+\draw[blue,line width=1.8pt,opacity=\g] ({-0.8*\k},{-1.6+0.8*\k}) -- ({0.8*\k},{-1.6+0.8*\k}) -- ({0.8*\k},{-1.6+1.6*\k}) -- ({0*\k},{-1.6+2.4*\k}) -- ({-0.8*\k},{-1.6+1.6*\k}) -- cycle;
+\fill[blue,opacity=\g] ({-0.8*\k},{-1.6+0.8*\k}) circle (3.2pt);
+\fill[blue,opacity=\g] ({0.8*\k},{-1.6+0.8*\k}) circle (3.2pt);
+\fill[blue,opacity=\g] ({0.8*\k},{-1.6+1.6*\k}) circle (3.2pt);
+\fill[blue,opacity=\g] ({0*\k},{-1.6+2.4*\k}) circle (3.2pt);
+\fill[blue,opacity=\g] ({-0.8*\k},{-1.6+1.6*\k}) circle (3.2pt);
+\fill[orange,opacity=\g] (0,-1.6) circle (3.6pt); \node[orange,right=5pt,opacity=\g] at (0,-1.75) {$D_0$};

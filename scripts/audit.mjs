@@ -3,6 +3,7 @@
 import { checkShell } from './lib/shell.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { reprendreManifestes } from './manifests.mjs';
 
 const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, 'public', 'data');
@@ -126,6 +127,12 @@ function main() {
         if (ch.manifestPath) checkRef(errors, `${ctx}.manifest`, ch.manifestPath);
       }
     }
+  }
+
+  // Les listes (classes, manifestes, problèmes) disent la même chose que les fichiers.
+  {
+    const r = reprendreManifestes({ root: ROOT, ecrit: false });
+    errors.push(...r.erreurs, ...r.changes.map((c) => `Liste à reprendre : ${c} (npm run build)`));
   }
 
   // 3. Intégrité du pack hors ligne généré

@@ -1,0 +1,20 @@
+% V(h) = h(21-2h)(29,7-2h) ; maximum 1128,5 cm3 pour h = 4,04
+%! vue -0.5:10.8 -0.9:3.9
+%! calcule a = 3.119-.21*\h
+%! calcule b = 2.205-.21*\h
+%! calcule c = .105*\h
+%! calcule y = \h*(21-2*\h)*(29.7-2*\h)/376.17
+% etape {Peu de hauteur : la boîte est large, mais plate.} : h=.8 | g=1 1.3s
+% etape {On plie plus haut : le volume augmente…} : h=4.04 3.4s ~lineaire
+% etape {…puis il diminue : la boîte devient étroite.} : h=9.6 4s ~lineaire
+% bilan {Le plus grand volume est vers \bleu{$h\approx4$ cm}.} : h=4.04 2.4s | p=1 0.7s
+\filldraw[fill=blue!18,draw=blue,thick,opacity=\g] ({.1+0+.5*(0)},{.4+.55*(0)+0}) -- ({.1+\a+.5*(0)},{.4+.55*(0)+0}) -- ({.1+\a+.5*(\b)},{.4+.55*(\b)+0}) -- ({.1+0+.5*(\b)},{.4+.55*(\b)+0}) -- cycle;
+\filldraw[fill=blue!9,draw=blue,thick,fill opacity=.8,opacity=\g] ({.1+0+.5*(\b)},{.4+.55*(\b)+0}) -- ({.1+\a+.5*(\b)},{.4+.55*(\b)+0}) -- ({.1+\a+.5*(\b)},{.4+.55*(\b)+\c}) -- ({.1+0+.5*(\b)},{.4+.55*(\b)+\c}) -- cycle;
+\filldraw[fill=blue!9,draw=blue,thick,fill opacity=.7,opacity=\g] ({.1+0+.5*(0)},{.4+.55*(0)+0}) -- ({.1+0+.5*(\b)},{.4+.55*(\b)+0}) -- ({.1+0+.5*(\b)},{.4+.55*(\b)+\c}) -- ({.1+0+.5*(0)},{.4+.55*(0)+\c}) -- cycle;
+\filldraw[fill=blue!9,draw=blue,thick,fill opacity=.6,opacity=\g] ({.1+\a+.5*(0)},{.4+.55*(0)+0}) -- ({.1+\a+.5*(\b)},{.4+.55*(\b)+0}) -- ({.1+\a+.5*(\b)},{.4+.55*(\b)+\c}) -- ({.1+\a+.5*(0)},{.4+.55*(0)+\c}) -- cycle;
+\filldraw[fill=blue!9,draw=blue,thick,fill opacity=.6,opacity=\g] ({.1+0+.5*(0)},{.4+.55*(0)+0}) -- ({.1+\a+.5*(0)},{.4+.55*(0)+0}) -- ({.1+\a+.5*(0)},{.4+.55*(0)+\c}) -- ({.1+0+.5*(0)},{.4+.55*(0)+\c}) -- cycle;
+\node[opacity=\g] at (1.9,-.45) {$h=\num[precision=1]{\h}$ cm};
+\draw[->,opacity=\g] (5.2,0) -- (10.5,0) node[below] {$h$}; \draw[->,opacity=\g] (5.2,0) -- (5.2,3.6) node[left] {$V$};
+\draw[gray!70,line width=1.6pt,opacity=\g,domain=0:10.5,samples=60] plot ({5.2+.46*\x},{\x*(21-2*\x)*(29.7-2*\x)/376.17});
+\draw[gray,dashed,opacity=\g] ({5.2+.46*\h},0) -- ({5.2+.46*\h},\y); \fill[orange,opacity=\g] ({5.2+.46*\h},\y) circle (3.4pt);
+\node[blue,opacity=\p] at (7.05,-.45) {$4$};

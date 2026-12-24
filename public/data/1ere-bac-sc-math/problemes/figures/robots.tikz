@@ -1,23 +1,21 @@
-% L=2 unités pour 50 cm ; la main va de (2,8;0,4) à (0,4;2,8)
-%! vue -2.2:5 -0.9:4.4
-%! calcule mx = 2.8-2.4*\u
-%! calcule my = .4+2.4*\u
-%! calcule t = -acos((\mx*\mx+\my*\my)/8-1)
-%! calcule q = atan2(\my,\mx)-\t/2
-% etape {L’épaule $F$ est fixe. Les deux bras ont la même longueur.} : u=0 | g=1 1.3s
-% etape {L’épaule tourne de $\theta_1$, le coude de $\theta_2{.}$} : a=1 0.8s
-% etape {La main va de $P$ à $Q$ en ligne droite.} : c=1 0.6s | u=1 4s
-% bilan {À chaque instant, le robot calcule ses deux angles.} : u=0 3.5s
-\coordinate (F) at (0,0); \coordinate (A) at (\q:2); \coordinate (M) at (\mx,\my);
-\fill[gray!25,opacity=\g] (-.7,-.45) rectangle (.7,0); \draw[thick,gray,opacity=\g] (-1.5,-.45) -- (4.6,-.45);
-\draw[dashed,gray,opacity=\a] (F) -- (3.4,0);
-\draw[dashed,orange,thick,trace=\c] (2.8,.4) -- (.4,2.8);
-\draw[dashed,gray,opacity=\a] (A) -- ($(F)!1.45!(A)$);
-\draw[blue,line width=9pt,line cap=round,opacity=\g] (F) -- (A);
-\draw[blue!55,line width=7pt,line cap=round,opacity=\g] (A) -- (M);
-\fill[white,opacity=\g] (F) circle (.13) (A) circle (.11); \draw[blue,thick,opacity=\g] (F) circle (.13) (A) circle (.11);
-\fill[orange,opacity=\g] (M) circle (.12);
-\draw[thick,opacity=\a] (.75,0) arc (0:\q:.75); \node[opacity=\a] at ({1.08*cos(\q/2)},{1.08*sin(\q/2)}) {$\theta_1$};
-\node[opacity=\a] at ($(A)+({\q+\t/2}:.75)$) {$\theta_2$};
-\node[left=6pt,opacity=\g] at (-.1,.25) {$F$}; \node[above left=3pt,opacity=\g] at (A) {$A$}; \node[right=5pt,opacity=\g] at (M) {$M$};
-\node[orange,opacity=\c] at (2.95,-.3) {$P$}; \node[orange,opacity=\c] at (.4,3.2) {$Q$};
+% L = 3.1, M(4.6 ; 2) ; alpha = 36.0, beta = 23.5
+%! vue -1:7 -1.3:3.8
+%! calcule p = 95+(-35.503)*\u
+%! calcule q = -95+(23.002)*\u
+%! calcule ax = 3.1*cos(\p)
+%! calcule ay = 3.1*sin(\p)
+%! calcule mx = \ax+3.1*cos(\p+\q)
+%! calcule my = \ay+3.1*sin(\p+\q)
+% etape {Deux moteurs, en $F$ et en $A{,}$ déplacent la main $M{.}$} : u=0 | g=1 1.3s | u=1 3s | h=1 0.8s
+% etape {$A'$ complète un \bleu{losange}.} : l=1 1.4s
+% etape {Ses diagonales se coupent en $I{,}$ à angle droit.} : d=1 1.3s
+% bilan {L’angle $\theta_1$ est la somme $\bleu{\alpha+\beta}{.}$} : a=1 0.9s | w=1 0.6s
+\fill[blue!25,opacity=\a] (0,0) -- (23.50:1.25) arc (23.50:59.50:1.25) -- cycle; \fill[orange!30,opacity=\a] (0,0) -- (1.25,0) arc (0:23.50:1.25) -- cycle;
+\draw[gray,->,opacity=\g] (-.7,0) -- (6.6,0); \draw[gray,dashed,trace=\h] (4.6,2) -- (4.6,0);
+\draw[blue!45,thick,densely dashed,trace=\l] (0,0) -- (3.027,-0.671) -- (4.6,2);
+\draw[gray,trace=\d] (0,0) -- (4.6,2); \draw[gray,trace=\d] (1.573,2.671) -- (3.027,-0.671);
+\draw[blue,line width=6pt,line cap=round,opacity=\g] (0,0) -- (\ax,\ay); \draw[blue!55,line width=5pt,line cap=round,opacity=\g] (\ax,\ay) -- (\mx,\my);
+\fill[opacity=\g] (0,0) circle (3pt) (\ax,\ay) circle (3pt); \fill[orange,opacity=\g] (\mx,\my) circle (3.6pt); \fill[opacity=\d] (2.3,1) circle (2.4pt); \fill[opacity=\l] (3.027,-0.671) circle (2.4pt);
+\node[below left,opacity=\g] at (0,0) {$F$}; \node[above=5pt,opacity=\g] at (\ax,\ay) {$A$}; \node[right=5pt,opacity=\g] at (\mx,\my) {$M$}; \node[below,opacity=\h] at (4.6,0) {$H$};
+\node[below=2pt,opacity=\l] at (3.027,-0.671) {$A'$}; \node[below=5pt,opacity=\d] at (2.5,1) {$I$};
+\node[blue,opacity=\a] at (41.50:1.62) {$\alpha$}; \node[orange,opacity=\a] at (11.75:1.62) {$\beta$};

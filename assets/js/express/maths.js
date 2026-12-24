@@ -9,7 +9,8 @@ const A_REECRIRE = /\\(?:num|ang|qty|SI|unit|si|pu|ce|systeme|o?dv|pdv|eval|side
 let moteur = null, pret = null;
 const memo = new Map();
 
-export const aReecrire = (code) => A_REECRIRE.test(code);
+/* `\num` d'une étiquette est calculé par le moteur de figures : seul, il ne vaut pas un téléchargement. */
+export const aReecrire = (code) => A_REECRIRE.test(code.replace(/\\num(?![A-Za-z])/g, ''));
 
 /** Appelle `math_engine` : une demande JSON, une réponse JSON. */
 export function appelle(E, demande) {
@@ -24,13 +25,16 @@ export function appelle(E, demande) {
   }
 }
 
+/** `exports` : le `math_engine.wasm` déjà instancié. */
+export const brancherMoteur = (exports) => { moteur = exports; memo.clear(); };
+
 /** Charge le moteur si `code` en a besoin ; `tikz` : adresse du moteur de figures. Sans lui, l'étiquette reste telle quelle. */
 export function preparerMaths(code, tikz) {
   if (moteur || !aReecrire(code)) return Promise.resolve();
   pret ??= fetch(new URL(`../../engines/math_engine.wasm${V}`, new URL(tikz, document.baseURI)).href)
     .then((r) => { if (!r.ok) throw new Error(`moteur math : ${r.status}`); return r.arrayBuffer(); })
     .then((b) => WebAssembly.instantiate(b, {}))
-    .then(({ instance }) => { moteur = instance.exports; })
+    .then(({ instance }) => brancherMoteur(instance.exports))
     .catch((e) => { pret = null; console.warn('[express] moteur math', e); });
   return pret;
 }

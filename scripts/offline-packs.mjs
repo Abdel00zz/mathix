@@ -74,11 +74,17 @@ export function buildOfflinePacks(options = {}) {
   };
 
   const commonCandidates = ['/public/data/manifest.json', '/public/data/consignes.json'];
+  // Le moteur de figures voyage avec les leçons : sans lui, une figure jamais vue resterait vide hors ligne.
+  const moteurFigures = ['/vendor/mathix-tikz/mathix-tikz.js', '/vendor/mathix-tikz/mathix-tikz.css'];
   const commonFiles = [];
   for (const u of commonCandidates) {
     const meta = inspectFile(u);
     if (!meta) throw new Error('Fichier commun obligatoire absent : ' + u);
     commonFiles.push(meta);
+  }
+  for (const u of moteurFigures) {
+    const meta = inspectFile(u);
+    if (meta) commonFiles.push(meta);
   }
 
   const classes = {};
@@ -155,7 +161,7 @@ export function buildOfflinePacks(options = {}) {
       }
     }
 
-    // Ajoute tout JSON existant dans les sous-dossiers de la classe (examens, exercices, etc.)
+    // Ajoute tout JSON et toute figure des sous-dossiers de la classe (examens, exercices, etc.)
     // pour garantir l'ouverture hors ligne complète sans dépendre d'un crawl runtime.
     const classDir = path.join(dataDir, classId);
     if (fs.existsSync(classDir)) {
@@ -163,7 +169,7 @@ export function buildOfflinePacks(options = {}) {
         for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
           const full = path.join(dir, d.name);
           if (d.isDirectory()) walk(full);
-          else if (d.isFile() && d.name.endsWith('.json')) {
+          else if (d.isFile() && /\.(?:json|tikz)$/.test(d.name)) {
             const rel = path.relative(root, full).replace(/\\/g, '/');
             requiredSet.add(`/${rel}`);
           }
@@ -226,6 +232,17 @@ export function buildOfflinePacks(options = {}) {
     throw new Error('[offline-packs] Packs obligatoires incomplets : ' + missingRefs.map(m => m.url).join(', '));
   }
   fs.writeFileSync(outFile, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  // L'empreinte de chaque fichier, une petite liste par classe : le service worker (sw.js) ne
+  // redemande que ce qui a changé.
+  const listes = { commun: {} };
+  for (const f of [...fileMetaCache.values()].filter(Boolean).sort((a, b) => (a.url < b.url ? -1 : 1))) {
+    const classe = /^\/public\/data\/([^/]+)\//.exec(f.url)?.[1];
+    (listes[classe in classes ? classe : 'commun'] ??= {})[f.url] = f.hash;
+  }
+  const dir = path.join(path.dirname(outFile), 'empreintes');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [n, l] of Object.entries(listes)) fs.writeFileSync(path.join(dir, `${n}.json`), `${JSON.stringify(l)}
+`, 'utf8');
 
   if (!quiet) {
     const summary = Object.values(classes)

@@ -1,31 +1,42 @@
-% angle q de 90 à 60 ; densité pi/(4 sin q)
-%! vue -1:10.8 -1:4
-%! calcule d = pi/(4*sin(\q))
-% etape {Rangement carré : les centres forment un carré.} : q=90 | g=1 1.4s | a=1 0.6s
-% etape {On fait glisser les rangées : elles se rapprochent.} : q=60 4s
-% etape {À $60^\circ{,}$ chaque disque en touche six.} : b=1 0.8s
-% bilan {Le rangement en \bleu{quinconce} remplit $91\,\%$ de la place.} : p=1 0.8s
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({0+0*cos(\q)},{0*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({1+0*cos(\q)},{0*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({2+0*cos(\q)},{0*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({3+0*cos(\q)},{0*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({4+0*cos(\q)},{0*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({0+1*cos(\q)},{1*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({1+1*cos(\q)},{1*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({2+1*cos(\q)},{1*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({3+1*cos(\q)},{1*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({4+1*cos(\q)},{1*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({0+2*cos(\q)},{2*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({1+2*cos(\q)},{2*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({2+2*cos(\q)},{2*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({3+2*cos(\q)},{2*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({4+2*cos(\q)},{2*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({0+3*cos(\q)},{3*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({1+3*cos(\q)},{3*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({2+3*cos(\q)},{3*sin(\q)}) circle (.5);
-\filldraw[fill=blue!26,draw=blue,opacity=\g] ({3+3*cos(\q)},{3*sin(\q)}) circle (.5);
-\filldraw[fill=blue!16,draw=blue,opacity=\g] ({4+3*cos(\q)},{3*sin(\q)}) circle (.5);
-
-\draw[orange,line width=1.8pt,opacity=\a] (1,0) -- (2,0) -- ({2+cos(\q)},{sin(\q)}) -- ({1+cos(\q)},{sin(\q)}) -- cycle;
-\draw[orange,thick,opacity=\a] (1.32,0) arc (0:\q:.32);
-\node[right,opacity=\a] at (6.6,2.4) {$\theta=\num[0]{\q}^\circ$}; \node[right,blue,opacity=\a,pulse=\p] at (6.6,1.5) {densité : $\num[2]{\d}$};
+% deux rangements de disques ; le morceau contient quatre parts qui font un disque entier
+%! vue -0.8:10.6 -0.7:4.6
+% etape {Rangement en carré : un \orange{carré} se répète.} : | a=1 1.3s | b=1 1.2s
+% etape {Dedans, quatre quarts : \bleu{un disque entier}.} : c=1 1s
+% etape {Rangement en hexagone : un \orange{parallélogramme} se répète.} : d=1 1.3s | e=1 1.2s
+% bilan {Dedans, encore un disque entier, mais \bleu{moins de vide}.} : f=1 1s | p=1 0.5s
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,1.34) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,1.34) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,1.34) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,1.34) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,2.58) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,2.58) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,2.58) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,2.58) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,3.82) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,3.82) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,3.82) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,3.82) circle (0.62);
+\begin{scope}[opacity=\c] \clip (1.24,0.1) -- (2.48,0.1) -- (2.48,1.34) -- (1.24,1.34) -- cycle; \fill[blue!55] (1.24,0.1) circle (0.62); \fill[blue!55] (2.48,0.1) circle (0.62); \fill[blue!55] (1.24,1.34) circle (0.62); \fill[blue!55] (2.48,1.34) circle (0.62); \end{scope}
+\draw[orange,line width=2.4pt,trace=\b] (1.24,0.1) -- (2.48,0.1) -- (2.48,1.34) -- (1.24,1.34) -- cycle;
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (5.4,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.64,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.88,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.12,0.1) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.02,1.174) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.26,1.174) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (8.5,1.174) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.74,1.174) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (5.4,2.248) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.64,2.248) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.88,2.248) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.12,2.248) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.02,3.322) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.26,3.322) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (8.5,3.322) circle (0.62);
+\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.74,3.322) circle (0.62);
+\begin{scope}[opacity=\f] \clip (6.64,0.1) -- (7.88,0.1) -- (8.5,1.174) -- (7.26,1.174) -- cycle; \fill[blue!55] (6.64,0.1) circle (0.62); \fill[blue!55] (7.88,0.1) circle (0.62); \fill[blue!55] (7.26,1.174) circle (0.62); \fill[blue!55] (8.5,1.174) circle (0.62); \end{scope}
+\draw[orange,line width=2.4pt,trace=\e] (6.64,0.1) -- (7.88,0.1) -- (8.5,1.174) -- (7.26,1.174) -- cycle;

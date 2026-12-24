@@ -16,13 +16,10 @@ use crate::store::{Store, EXERCISE_UNLOCK_THRESHOLD, QUIZ_UNLOCK_THRESHOLD};
 #[serde(default)]
 pub struct DashboardState {
     pub active_tab: String,
-    // Problèmes smart facets (no search bar)
-    pub prob_theme: String,
-    pub prob_diff: String,   // "" | "facile" | "moyen" | "difficile"
-    pub prob_status: String, // "" | "unread" | "started"
+    pub prob_view: String,   // Problèmes : "" (sujets) | "themes" | "niveaux"
     // Examens smart facets
     pub exam_filter: String, // "" | "themes" | "simulations"
-    pub exam_open: String,   // entrée d'accordéon ouverte : "" ou "-" = aucune (tout replié)
+    pub exam_open: String,   // entrée d'accordéon ouverte (examens, problèmes) : "" ou "-" = aucune
     // Olympiades smart facets (no search bar)
     pub oly_scope: String, // "" | "national" | "international" | ...
     pub oly_year: String,  // "" | "2025" | ...
@@ -762,7 +759,7 @@ fn render_learn_tab(
     )
 }
 
-/* ═══════════════════════════ PROBLÈMES (SMART FACET DOCK) ═══════════════════════════ */
+/* ═══════════════════════════ PROBLÈMES ═══════════════════════════ */
 
 fn norm_difficulty(raw: &str) -> &'static str {
     let l = raw.trim().to_lowercase();
@@ -777,6 +774,29 @@ fn norm_difficulty(raw: &str) -> &'static str {
     }
 }
 
+fn diff_level(code: &str) -> u8 {
+    match code { "facile" => 1, "moyen" => 2, "difficile" => 3, _ => 0 }
+}
+
+/// « ★★☆ » ; rien sans niveau.
+fn stars(level: u8) -> String {
+    if level == 0 {
+        return String::new();
+    }
+    let s: String = (1..=3).map(|i| if i <= level { '★' } else { '☆' }).collect();
+    let nom = diff_display(match level { 1 => "facile", 2 => "moyen", _ => "difficile" });
+    format!(r##"<span class="idx-stars" title="{nom}" role="img" aria-label="{nom}">{s}</span>"##)
+}
+
+/// Tête d'une entrée « niveau » : simulations et problèmes.
+fn niveau_head(level: u8, desc: &str, track: &str, n: usize) -> String {
+    let name = diff_display(match level { 1 => "facile", 2 => "moyen", _ => "difficile" });
+    format!(
+        r##"<span class="acc-tt"><span class="acc-t">{name}</span><span class="acc-desc">{desc}</span></span>{}{track}<span class="acc-n">{n}</span>"##,
+        stars(level)
+    )
+}
+
 fn diff_display(code: &str) -> &'static str {
     match code {
         "facile" => "Facile",
@@ -786,315 +806,137 @@ fn diff_display(code: &str) -> &'static str {
     }
 }
 
-pub fn render_problems_view(
-    class_id: &str,
-    problems_doc: Option<&Value>,
-    st: &DashboardState,
-    store: &Store,
-) -> String {
-    let list = problems_doc
-        .and_then(|d| d.get("problemes").or_else(|| d.get("problems")))
+/// Un problème de la liste. Tout vient de l'index, lui-même tiré de l'en-tête de chaque problème.
+struct Probleme<'a> {
+    title: &'a str,
+    theme: &'a str,
+    level: u8,
+    path: &'a str,
+    pct: u32,
+}
+
+fn problemes<'a>(class_id: &str, doc: Option<&'a Value>, store: &Store) -> Vec<Probleme<'a>> {
+    let txt = |p: &'a Value, k: &str| p.get(k).and_then(Value::as_str).unwrap_or("");
+    doc.and_then(|d| d.get("problemes").or_else(|| d.get("problems")))
         .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or_default();
+        .into_iter()
+        .flatten()
+        .map(|p| Probleme {
+            title: txt(p, "title"),
+            theme: txt(p, "theme"),
+            level: diff_level(norm_difficulty(txt(p, "difficulty"))),
+            path: txt(p, "path"),
+            pct: store.revision_pct(class_id, "problemes", Some(txt(p, "path"))) as u32,
+        })
+        .collect()
+}
+
+/// Les thèmes de l'index, dans leur ordre, puis ceux que seul un problème nomme.
+fn themes_problemes<'a>(doc: Option<&'a Value>, list: &[Probleme<'a>]) -> Vec<(&'a str, &'a str)> {
+    let mut th: Vec<(&str, &str)> = doc
+        .and_then(|d| d["themes"].as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|t| t["id"].as_str().map(|id| (id, t["name"].as_str().unwrap_or(id))))
+        .collect();
+    for p in list {
+        if !th.iter().any(|(id, _)| *id == p.theme) {
+            th.push((p.theme, if p.theme.is_empty() { "Autres" } else { p.theme }));
+        }
+    }
+    th.retain(|(id, _)| list.iter().any(|p| p.theme == *id));
+    th
+}
+
+/// Une rangée : le titre, l'avancement et, hors de la vue « Niveaux », les étoiles.
+fn prob_row(class_id: &str, i: usize, p: &Probleme, repere: &str) -> String {
+    let lu = match p.pct {
+        0 => String::new(),
+        100.. => r##"<span class="idx-meta is-done">Lu</span>"##.into(),
+        n => format!(r##"<span class="idx-meta is-started">{n}&nbsp;%</span>"##),
+    };
+    acc_row(
+        i,
+        &format!("#/eleve/{}/revision/problemes/{}", esc_attr(class_id), esc_attr(p.path)),
+        &format!(r##"<span class="clean-it__t">{}</span>{lu}{repere}"##, render_inline_title(p.title)),
+    )
+}
+
+/// Problèmes : les vues et l'accordéon des examens. « Sujets », tous les noms ; « Thèmes », chaque
+/// thème du plus simple au plus difficile ; « Niveaux », chaque niveau thème par thème.
+pub fn render_problems_view(class_id: &str, doc: Option<&Value>, st: &DashboardState, store: &Store) -> String {
+    let list = problemes(class_id, doc, store);
     if list.is_empty() {
         return format!(r##"<div class="empty">{}<div>Aucun problème publié.</div></div>"##, icon("compass", 22, ""));
     }
-
-    // Build theme map & order
-    let mut theme_labels: BTreeMap<String, String> = BTreeMap::new();
-    let mut theme_order: Vec<String> = Vec::new();
-    if let Some(arr) = problems_doc.and_then(|d| d.get("themes")).and_then(Value::as_array) {
-        for t in arr {
-            if let Some(id) = t.get("id").and_then(Value::as_str) {
-                let name = t.get("name").and_then(Value::as_str).unwrap_or(id);
-                theme_labels.insert(id.to_string(), name.to_string());
-                theme_order.push(id.to_string());
-            }
-        }
+    let themes = themes_problemes(doc, &list);
+    let par_theme = |l: &mut Vec<&Probleme>| l.sort_by_key(|p| p.level);
+    let sujets = || {
+        let rows: String = list.iter().enumerate().map(|(i, p)| prob_row(class_id, i, p, &stars(p.level))).collect();
+        format!(r##"<ul class="clean-lst prob-suite">{rows}</ul>"##)
+    };
+    if themes.len() < 2 {
+        return sujets();
     }
-    if theme_order.is_empty() {
-        let themes_val = json_engine::domain::op_problem_themes(&json!({ "problems": list }));
-        if let Some(arr) = themes_val.get("themes").and_then(Value::as_array) {
-            for v in arr {
-                if let Some(s) = v.as_str() {
-                    theme_labels.insert(s.to_string(), s.to_string());
-                    theme_order.push(s.to_string());
+
+    let open = exam_acc_open(st);
+    let avance = |l: &[&Probleme]| acc_track(&[(l.iter().filter(|p| p.pct >= 100).count(), l.len(), "")]);
+    let vue = match st.prob_view.as_str() { v @ ("themes" | "niveaux") => v, _ => "" };
+    let mut items = String::new();
+    if vue == "niveaux" {
+        for level in 1..=3u8 {
+            // Même niveau : un petit titre par thème, dans l'ordre de la classe.
+            let (mut l, mut rows): (Vec<&Probleme>, String) = Default::default();
+            for (id, nom) in &themes {
+                let debut = l.len();
+                l.extend(list.iter().filter(|p| p.theme == *id && p.level == level));
+                if l.len() > debut {
+                    rows.push_str(&format!(r##"<li class="acc-sub">{}</li>"##, esc(nom)));
+                    rows.extend(l[debut..].iter().enumerate().map(|(i, p)| prob_row(class_id, debut + i, p, "")));
                 }
             }
+            if l.is_empty() {
+                continue;
+            }
+            let desc = match level {
+                1 => "Une idée, quelques calculs.",
+                2 => "Plusieurs étapes à relier.",
+                _ => "Une vraie recherche, à prendre son temps.",
+            };
+            items.push_str(&acc_item(&format!("pn-{level}"), &open, &niveau_head(level, desc, &avance(&l), l.len()), &rows));
+        }
+    } else if vue == "themes" {
+        for (id, nom) in &themes {
+            let mut l: Vec<&Probleme> = list.iter().filter(|p| p.theme == *id).collect();
+            par_theme(&mut l);
+            let rows: String = l.iter().enumerate().map(|(i, p)| prob_row(class_id, i, p, &stars(p.level))).collect();
+            let head = format!(r##"<span class="acc-t">{}</span>{}<span class="acc-n">{}</span>"##, esc(nom), avance(&l), l.len());
+            items.push_str(&acc_item(&format!("pt-{id}"), &open, &head, &rows));
         }
     }
-
-    // Analyze available difficulties & progress across list
-    let mut present_diffs: BTreeSet<&'static str> = BTreeSet::new();
-    let mut any_started = false;
-    for p in list {
-        let d = norm_difficulty(p.get("difficulty").and_then(Value::as_str).unwrap_or(""));
-        if !d.is_empty() {
-            present_diffs.insert(d);
-        }
-        let path = p.get("path").and_then(Value::as_str).unwrap_or("");
-        if store.revision_pct(class_id, "problemes", Some(path)) > 0 {
-            any_started = true;
-        }
-    }
-
-    // Count matches per theme under active difficulty & status
-    let matches_lens = |p: &Value| -> bool {
-        if !st.prob_diff.is_empty() {
-            let d = norm_difficulty(p.get("difficulty").and_then(Value::as_str).unwrap_or(""));
-            if d != st.prob_diff {
-                return false;
-            }
-        }
-        if !st.prob_status.is_empty() {
-            let path = p.get("path").and_then(Value::as_str).unwrap_or("");
-            let pct = store.revision_pct(class_id, "problemes", Some(path));
-            if st.prob_status == "unread" && pct > 0 {
-                return false;
-            }
-            if st.prob_status == "started" && pct == 0 {
-                return false;
-            }
-        }
-        true
+    // Ce qui est commencé se reprend d'un geste.
+    let reprise = list
+        .iter()
+        .find(|p| (1..100).contains(&p.pct))
+        .map(|p| format!(r##"<div class="prob-suite"><p class="acc-sub">À reprendre</p><ul class="clean-lst">{}</ul></div>"##, prob_row(class_id, 0, p, "")))
+        .unwrap_or_default();
+    let act = data_action(Action::ProbView);
+    let boutons: String = [("", "Sujets"), ("themes", "Thèmes"), ("niveaux", "Niveaux")]
+        .iter()
+        .map(|(v, nom)| format!(r##"<button type="button" class="ef-btn" {act} data-view="{v}" aria-pressed="{}">{nom}</button>"##, *v == vue))
+        .collect();
+    let corps = match vue {
+        "" => sujets(),
+        "niveaux" => format!(r##"<ul class="acc-list acc-list--cards">{items}</ul>"##),
+        _ => format!(r##"<ul class="acc-list">{items}</ul>"##),
     };
-
-    let mut theme_counts: BTreeMap<String, usize> = BTreeMap::new();
-    let mut lens_total = 0usize;
-    for p in list {
-        if matches_lens(p) {
-            lens_total += 1;
-            let tid = p.get("theme").and_then(Value::as_str).unwrap_or("");
-            if !tid.is_empty() {
-                *theme_counts.entry(tid.to_string()).or_insert(0) += 1;
-            }
-        }
-    }
-
-    // Build difficulty + progress lens row (only when >1 difficulty exists or student started reading)
-    let mut lens_btns = String::new();
-    let act_pdiff = data_action(Action::ProbDiff);
-    if present_diffs.len() > 1 || any_started {
-        lens_btns.push_str(&format!(
-            r##"<button type="button" class="ef-btn" {act_pdiff} data-diff="" aria-pressed="{sel}">Tous</button>"##,
-            sel = st.prob_diff.is_empty() && st.prob_status.is_empty(),
-        ));
-        for code in ["facile", "moyen", "difficile"] {
-            if present_diffs.contains(code) {
-                let cnt = list
-                    .iter()
-                    .filter(|p| {
-                        let ok_t = st.prob_theme.is_empty()
-                            || p.get("theme").and_then(Value::as_str).unwrap_or("") == st.prob_theme;
-                        ok_t && norm_difficulty(p.get("difficulty").and_then(Value::as_str).unwrap_or("")) == code
-                    })
-                    .count();
-                lens_btns.push_str(&format!(
-                    r##"<button type="button" class="ef-btn{dim}" {act_pdiff} data-diff="{code}" aria-pressed="{sel}">{lbl} <em class="flt-cnt">{cnt}</em></button>"##,
-                    dim = if cnt == 0 && st.prob_diff != code { " is-dim" } else { "" },
-                    sel = st.prob_diff == code,
-                    lbl = diff_display(code),
-                ));
-            }
-        }
-        if any_started {
-            let act_pst = data_action(Action::ProbStatus);
-            for (code, lbl) in [("unread", "Non lus"), ("started", "Commencés")] {
-                let cnt = list
-                    .iter()
-                    .filter(|p| {
-                        let ok_t = st.prob_theme.is_empty()
-                            || p.get("theme").and_then(Value::as_str).unwrap_or("") == st.prob_theme;
-                        let pct = store.revision_pct(class_id, "problemes", Some(p.get("path").and_then(Value::as_str).unwrap_or("")));
-                        ok_t && ((code == "unread") == (pct == 0))
-                    })
-                    .count();
-                lens_btns.push_str(&format!(
-                    r##"<button type="button" class="ef-btn" {act_pst} data-status="{code}" aria-pressed="{sel}">{lbl} <em class="flt-cnt">{cnt}</em></button>"##,
-                    sel = st.prob_status == code,
-                ));
-            }
-        }
-    }
-
-    // Build theme ribbon
-    let act_pthm = data_action(Action::ProbTheme);
-    let mut theme_chip_n = 0usize;
-    let mut theme_chips = format!(
-        r##"<button type="button" class="flt-chip" {act_pthm} data-theme="" aria-pressed="{sel}">Tous <em class="flt-cnt">{lens_total}</em></button>"##,
-        sel = st.prob_theme.is_empty(),
-    );
-    for th_id in &theme_order {
-        let cnt = *theme_counts.get(th_id).unwrap_or(&0);
-        // Hide themes with 0 total problems in the catalog
-        let catalog_cnt = list
-            .iter()
-            .filter(|p| p.get("theme").and_then(Value::as_str).unwrap_or("") == th_id)
-            .count();
-        if catalog_cnt == 0 {
-            continue;
-        }
-        let lbl = theme_labels.get(th_id).map(|s| s.as_str()).unwrap_or(th_id);
-        theme_chip_n += 1;
-        theme_chips.push_str(&format!(
-            r##"<button type="button" class="flt-chip{dim}" {act_pthm} data-theme="{ta}" aria-pressed="{sel}">{te} <em class="flt-cnt">{cnt}</em></button>"##,
-            dim = if cnt == 0 && st.prob_theme != *th_id { " is-dim" } else { "" },
-            ta = esc_attr(th_id),
-            sel = st.prob_theme == *th_id,
-            te = esc(lbl),
-        ));
-    }
-
-    let (results_html, shown) = render_problems_results_counted(class_id, problems_doc, st, store);
-    let has_active = !st.prob_theme.is_empty() || !st.prob_diff.is_empty() || !st.prob_status.is_empty();
-    let total = list.len();
-    let count_lbl = if has_active {
-        format!(
-            r##"<button type="button" class="flt-reset" {act_prst} title="Tout afficher">{shown}/{total} · ×</button>"##,
-            act_prst = data_action(Action::ProbReset),
-        )
-    } else {
-        // Sans filtre actif, le total n'apporte rien : la liste parle d'elle-même.
-        String::new()
-    };
-
-    let top_row = if !lens_btns.is_empty() {
-        format!(
-            r##"<div class="flt-row">
-              <div class="exam-filters" role="group" aria-label="Niveau">{lens_btns}<span class="ef-morph-pill" aria-hidden="true"></span></div>
-              <div class="flt-meta">{count_lbl}</div>
-            </div>"##
-        )
-    } else {
-        String::new()
-    };
-
-    // Un seul thème : pas de rail de filtres, il ne filtrerait rien.
-    let show_rail = theme_chip_n > 1 || !st.prob_theme.is_empty();
-    let rail = if show_rail {
-        format!(
-            r##"<div class="flt-rail" role="group" aria-label="Thèmes">
-              {theme_chips}
-              {inline_meta}
-            </div>"##,
-            inline_meta = if lens_btns.is_empty() && !count_lbl.is_empty() {
-                format!(r##"<span class="flt-rail__meta">{count_lbl}</span>"##)
-            } else {
-                String::new()
-            },
-        )
-    } else {
-        String::new()
-    };
-    let dock = if top_row.is_empty() && rail.is_empty() {
-        String::new()
-    } else {
-        format!(r##"<div class="flt-dock">{top_row}{rail}</div>"##)
-    };
-    format!(r##"{dock}<div id="prob-results">{results_html}</div>"##)
+    format!(
+        r##"<div class="flt-dock"><div class="flt-row"><div class="exam-filters" role="group" aria-label="Vue"><span class="ef-morph-pill" aria-hidden="true"></span>{boutons}</div></div></div>{reprise}{corps}"##
+    )
 }
 
 fn render_problems_tab(class_id: &str, problems_doc: Option<&Value>, st: &DashboardState, store: &Store) -> String {
     format!(r##"<div id="prob-view">{}</div>"##, render_problems_view(class_id, problems_doc, st, store))
-}
-
-fn render_problems_results_counted(
-    class_id: &str,
-    problems_doc: Option<&Value>,
-    st: &DashboardState,
-    store: &Store,
-) -> (String, usize) {
-    let list = problems_doc
-        .and_then(|d| d.get("problemes").or_else(|| d.get("problems")))
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or_default();
-    let mut theme_labels: BTreeMap<String, String> = BTreeMap::new();
-    if let Some(arr) = problems_doc.and_then(|d| d.get("themes")).and_then(Value::as_array) {
-        for t in arr {
-            if let Some(id) = t.get("id").and_then(Value::as_str) {
-                let name = t.get("name").and_then(Value::as_str).unwrap_or(id);
-                theme_labels.insert(id.to_string(), name.to_string());
-            }
-        }
-    }
-
-    let mut rows = String::new();
-    let mut shown = 0usize;
-    for p in list {
-        let raw_title = p.get("title").and_then(Value::as_str).unwrap_or("");
-        let stripped = json_engine::domain::op_problem_strip_prefix(&json!({ "title": raw_title }));
-        let clean_title = stripped.get("title").and_then(Value::as_str).unwrap_or(raw_title);
-        let theme_id = p.get("theme").and_then(Value::as_str).unwrap_or("");
-        let theme_name = theme_labels.get(theme_id).map(|s| s.as_str()).unwrap_or(theme_id);
-        let diff_code = norm_difficulty(p.get("difficulty").and_then(Value::as_str).unwrap_or(""));
-        let path = p.get("path").and_then(Value::as_str).unwrap_or("");
-        let pct = store.revision_pct(class_id, "problemes", Some(path));
-
-        if !st.prob_theme.is_empty() && theme_id != st.prob_theme {
-            continue;
-        }
-        if !st.prob_diff.is_empty() && diff_code != st.prob_diff {
-            continue;
-        }
-        if st.prob_status == "unread" && pct > 0 {
-            continue;
-        }
-        if st.prob_status == "started" && pct == 0 {
-            continue;
-        }
-        shown += 1;
-
-        // Titre, puis le thème en étiquette ; à droite la difficulté en étoiles et
-        // l'avancement de lecture.
-        let tag = if theme_name.is_empty() {
-            String::new()
-        } else {
-            format!(r##"<span class="prob-tags"><span class="prob-tag">{}</span></span>"##, esc(theme_name))
-        };
-        let level = match diff_code { "facile" => 1, "moyen" => 2, "difficile" => 3, _ => 0 };
-        let stars = if level > 0 {
-            let s: String = (1..=3).map(|i| if i <= level { '★' } else { '☆' }).collect();
-            format!(r##"<span class="idx-stars" aria-label="{}">{s}</span>"##, diff_display(diff_code))
-        } else {
-            String::new()
-        };
-        let read = if pct >= 100 {
-            r##"<span class="idx-meta is-done">Lu</span>"##.to_string()
-        } else if pct > 0 {
-            format!(r##"<span class="idx-meta is-started">{pct}&nbsp;%</span>"##)
-        } else {
-            String::new()
-        };
-        rows.push_str(&format!(
-            r##"<li style="--i:{i}">
-              <a class="clean-it prob-it" href="#/eleve/{cid}/revision/problemes/{path_attr}">
-                <div class="clean-it__main">
-                  <span class="clean-it__t">{title_html}</span>
-                  {tag}
-                </div>
-                <span class="prob-side">{stars}{read}</span>
-                <span class="clean-it__ch">{chev}</span>
-              </a>
-            </li>"##,
-            i = shown - 1,
-            cid = esc_attr(class_id),
-            path_attr = esc_attr(path),
-            title_html = render_inline_title(clean_title),
-            chev = icon("chevron-right", 14, ""),
-        ));
-    }
-
-    let html = if shown == 0 {
-        format!(
-            r##"<div class="empty"><div>Aucun problème pour cette sélection.</div><button type="button" class="flt-reset" {act}>Tout afficher</button></div>"##,
-            act = data_action(Action::ProbReset),
-        )
-    } else {
-        format!(r##"<ul class="clean-lst">{rows}</ul>"##)
-    };
-    (html, shown)
 }
 
 /* ═══════════════════════════ EXAMENS NATIONAUX ═══════════════════════════ */
@@ -1250,7 +1092,7 @@ pub fn exam_theme_name(exams_doc: Option<&Value>, theme_id: &str) -> String {
         .unwrap_or_else(|| capitalize_word(&theme_id.replace('-', " ")))
 }
 
-/* ── Accordéon commun des trois vues d'examens ─────────────────────────────
+/* ── Accordéon commun des examens et des problèmes ─────────────────────────────
    Une liste d'entrées (années, thèmes, niveaux) ; un clic en déplie une seule
    à la fois. L'ouverture est mémorisée côté état et basculée par classes
    (set-class), sans re-rendu : la transition CSS joue dans les deux sens. */
@@ -1366,17 +1208,12 @@ fn render_simulations_list(
         if rows.is_empty() {
             continue;
         }
-        let stars: String = (1..=3u8).map(|i| if i <= level { '★' } else { '☆' }).collect();
-        let (name, desc) = match level {
-            1 => ("Facile", "Consolider les réflexes essentiels, notion par notion."),
-            2 => ("Moyen", "Le rythme et l’exigence de l’examen national."),
-            _ => ("Difficile", "Approfondir le raisonnement, viser une rédaction irréprochable."),
+        let desc = match level {
+            1 => "Consolider les réflexes essentiels, notion par notion.",
+            2 => "Le rythme et l’exigence de l’examen national.",
+            _ => "Approfondir le raisonnement, viser une rédaction irréprochable.",
         };
-        let head = format!(
-            r##"<span class="acc-tt"><span class="acc-t">{name}</span><span class="acc-desc">{desc}</span></span><span class="idx-stars" aria-label="Niveau {level} sur 3">{stars}</span>{tr}<span class="acc-n">{cnt}</span>"##,
-            tr = acc_track(&track),
-            cnt = track.len(),
-        );
+        let head = niveau_head(level, desc, &acc_track(&track), track.len());
         items.push_str(&acc_item(&format!("l-{level}"), &open, &head, &rows));
     }
     format!(r##"<ul class="acc-list acc-list--cards">{items}</ul>"##)
@@ -1478,8 +1315,6 @@ fn render_theme_accordion(
                 done_n += 1;
             }
             // Année à gauche, session au centre, difficulté en étoiles à droite.
-            let level = match it.difficulty { "facile" => 1, "moyen" => 2, "difficile" => 3, _ => 0 };
-            let stars: String = if level > 0 { (1..=3).map(|k| if k <= level { '★' } else { '☆' }).collect() } else { String::new() };
             let diff = diff_display(it.difficulty);
             let label = [esc(&it.year), esc(&it.session), format!("Exercice {}", it.number), diff.to_string()]
                 .into_iter()
@@ -1487,12 +1322,13 @@ fn render_theme_accordion(
                 .collect::<Vec<_>>()
                 .join(" · ");
             rows.push_str(&format!(
-                r##"<li style="--i:{i}"><a class="clean-it thm-row{dn}" href="{href}" aria-label="{label}{vd}"><span class="idx-yr">{yr}</span><span class="thm-sess">{sess}</span><span class="thm-end">{ok}<span class="idx-stars" title="{diff}">{stars}</span></span><span class="clean-it__ch">{chev}</span></a></li>"##,
+                r##"<li style="--i:{i}"><a class="clean-it thm-row{dn}" href="{href}" aria-label="{label}{vd}"><span class="idx-yr">{yr}</span><span class="thm-sess">{sess}</span><span class="thm-end">{ok}{niv}</span><span class="clean-it__ch">{chev}</span></a></li>"##,
                 dn = if done { " is-done" } else { "" },
                 href = exam_theme_href(class_id, &it.path, tid, &it.ex_id),
                 vd = if done { " · Validé" } else { "" },
                 yr = esc(&it.year),
                 sess = session_tag(&it.session),
+                niv = stars(diff_level(it.difficulty)),
                 ok = if done { format!(r##"<span class="thm-ok" aria-hidden="true">{}</span>"##, icon("check", 13, "")) } else { String::new() },
                 chev = icon("chevron-right", 14, ""),
             ));

@@ -1,14 +1,12 @@
-% positions exactes : Achille 10t, tortue 100+2t ; ils se croisent à 125 m, à 12,5 s
-%! vue -0.8:10.6 -1.5:2.2
-%! calcule x = min(\s,16)*10/15
-%! calcule y = (100+2*min(\s,16))/15
-% etape {La tortue part avec $100$ m d’avance.} : s=0 | g=1 1.2s
-% etape {Après $10$ s, Achille est à $100$ m. La tortue a avancé de $20$ m.} : s=10 3s | a=1 0.5s
-% etape {Encore $2$ s : la tortue garde $4$ m d’avance.} : s=12 1.5s | b=1 0.5s
-% etape {À $12{,}5$ s, ils sont côte à côte.} : s=12.5 1s | d=1 0.6s
-% bilan {Ensuite, Achille passe devant.} : s=14 1.5s | p=1 0.4s
-\draw[thick,gray,trace=\g] (0,0) -- (10.2,0);
-\foreach \k in {0,50,100,150} {\draw[gray,opacity=\g] (\k/15,-.1) -- (\k/15,.1); \node[gray,opacity=\g] at (\k/15,-.45) {$\k$};}
+% Achille : 0, 5.4, 7.2, 7.8 ; tortue : 5.4, 7.2, 7.8, 8 ; q = 1/3, rencontre en 8.1
+%! vue -0.8:10 -1.8:2.2
+%! calcule x = 5.4*\n+borne(\n-1)*0-(\n-borne(\n))*5.4+1.8*borne(\n-1)+.6*borne(\n-2)+.3*borne(\n-3)
+%! calcule y = 5.4+1.8*borne(\n)+.6*borne(\n-1)+.2*borne(\n-2)+.1*borne(\n-3)
+% etape {La tortue part avec une avance $d_0{.}$} : n=0 | g=1 1.2s | a=1 0.6s
+% etape {Achille court $d_0{.}$ La tortue a avancé de $d_1{.}$} : n=1 2.8s | b=1 0.5s
+% etape {Achille court $d_1{.}$ Elle a avancé de $d_2{,}$ plus petit encore.} : n=2 1.9s | c=1 0.5s
+% bilan {Les avances diminuent vite : \bleu{Achille la rattrape}.} : n=4 1.8s | p=1 0.6s
+\draw[thick,gray,trace=\g] (0,0) -- (9.8,0);
 \begin{scope}[shift={(\x,0)},opacity=\g]
 \draw[blue,line width=1.8pt,line cap=round] (0,1.02) -- (0,.55) -- (.28,.28) -- (.2,.02) (0,.55) -- (-.24,.3) -- (-.46,.22) (0,.9) -- (.26,.74) -- (.42,.88) (0,.9) -- (-.26,.76);
 \fill[blue] (.05,1.22) circle (.15);
@@ -17,5 +15,8 @@
 \fill[orange!75] (-.24,.1) .. controls (-.2,.42) and (.2,.42) .. (.24,.1) -- cycle; \fill[orange] (.33,.18) circle (.08);
 \fill[orange] (-.17,.04) circle (.05) (.15,.04) circle (.05);
 \end{scope}
-\draw[dashed,gray,opacity=\d] (8.333,-.2) -- (8.333,1.75); \node[blue,opacity=\d] at (8.333,-1) {$125$ m};
-\node[opacity=\g] at (4.6,1.85) {$t=\num{\s}$ s};
+\draw[<->,thick,opacity=\a] (0,-.4) -- (5.4,-.4); \node[opacity=\a] at (2.7,-.85) {$d_0$};
+\draw[<->,thick,opacity=\b] (5.4,-.4) -- (7.2,-.4); \node[opacity=\b] at (6.3,-.85) {$d_1$};
+\draw[<->,thick,opacity=\c] (7.2,-.4) -- (7.8,-.4); \node[opacity=\c] at (7.5,-.85) {$d_2$};
+\draw[gray,opacity=\a] (0,-.15) -- (0,.15) (5.4,-.15) -- (5.4,.15);
+\draw[blue,dashed,opacity=\p] (8.1,-1.3) -- (8.1,1.75);

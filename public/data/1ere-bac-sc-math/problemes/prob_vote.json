@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Le vainqueur dépend-il de la règle du vote ?",
-  "titleAr": "هل يتغيّر الفائز بتغيّر قاعدة التصويت؟",
+  "title": "Le vote parfait n’existe pas",
+  "titleAr": "لا يوجد تصويت مثالي",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Dix-sept élèves choisissent une sortie : la mer, la montagne ou le musée. Chacun range les trois idées par ordre de préférence. Il ne reste qu’à compter.",
-   "Compter, oui, mais comment ? En 1785, Condorcet montre que des règles raisonnables donnent des vainqueurs différents."
+   "Une classe élit son délégué. Il suffit de compter les voix… mais il y a plusieurs façons de compter.",
+   "Avec les mêmes bulletins, deux règles honnêtes peuvent élire deux personnes différentes. Laquelle est la bonne ?"
   ],
   "portrait": {
    "name": "Nicolas de Condorcet",
@@ -22,41 +22,43 @@
  "sections": [
   {
    "id": "a",
-   "court": "Trois règles",
-   "title": "Qui gagne ?",
-   "titleAr": "من يفوز؟",
+   "court": "Un seul tour",
+   "title": "Qui a le plus de voix ?",
+   "titleAr": "الأغلبية النسبية",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Voici les bulletins :",
+      "Chaque électeur classe les candidats. On écrit $A>B>C$ s’il préfère $A$, puis $B$, puis $C$. On attend d’une bonne règle quatre qualités :",
+      {
+       "t": "ul",
+       "items": [
+        "\\textbf{Majorité.} Un candidat placé premier par plus de la moitié des électeurs est élu.",
+        "\\textbf{Condorcet.} Un candidat qui gagne tous ses duels est élu.",
+        "\\textbf{Monotonie.} Changer d’avis sur un candidat ne change pas l’ordre final des autres.",
+        "\\textbf{Indépendance.} Changer d’avis entre deux perdants ne change pas l’élu."
+       ]
+      },
+      "Première règle : on ne regarde que le premier choix. Celui qui a le plus de voix est élu.",
       {
        "t": "table",
        "head": [
-        "Élèves",
-        "1ᵉʳ choix",
-        "2ᵉ choix",
-        "3ᵉ choix"
+        "Électeurs",
+        "Classement"
        ],
        "rows": [
         [
-         "$7$",
-         "mer",
-         "montagne",
-         "musée"
-        ],
-        [
-         "$6$",
-         "musée",
-         "montagne",
-         "mer"
-        ],
-        [
          "$4$",
-         "montagne",
-         "musée",
-         "mer"
+         "$A>B>C$"
+        ],
+        [
+         "$3$",
+         "$C>B>A$"
+        ],
+        [
+         "$3$",
+         "$B>C>A$"
         ]
        ]
       },
@@ -65,84 +67,54 @@
        "kind": "tikz",
        "ref": "vote",
        "recit": true,
-       "aspect": 1.3088,
-       "alt": "Barres : 7, 4, 6 voix au premier tour ; 7 contre 10 au second ; 14, 21, 16 points",
-       "legend": "Les mêmes bulletins, trois façons de compter"
+       "aspect": 1.6491,
+       "alt": "Des barres comparent les voix, puis les duels : A est élu mais B gagne tous ses duels",
+       "legend": "A est élu. Mais qui gagne les duels ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\textbf{Un tour.} On compte les premiers choix. Qui gagne ?"
+      {
+       "t": "ol",
+       "items": [
+        "Qui est élu ? A-t-il plus de la moitié des voix ?",
+        {
+         "text": "Compter les voix de chaque duel : $A$ contre $B$, $A$ contre $C$, $B$ contre $C$.",
+         "indice": "Dans un duel, on regarde seulement qui est placé avant l’autre."
+        },
+        "Quelle qualité cette règle n’a-t-elle pas ?"
+       ]
+      }
      ],
      "etapes": [
       {
+       "q": 1,
        "titre": "Compter les premiers choix",
        "body": [
-        "Mer $7$, musée $6$, montagne $4$ : la \\blank[a1]{mer} gagne."
+        "$A$ a $4$ voix, $B$ et $C$ en ont $3$ : $\\blank[a1]{A}$ est élu, avec moins de la moitié des voix."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\textbf{Deux tours.} On élimine le dernier, puis on revote. Qui gagne ?"
-     ],
-     "indice": "Les élèves dont le premier choix est éliminé votent pour leur deuxième choix.",
-     "etapes": [
+      },
       {
-       "titre": "Éliminer, puis recompter",
-       "body": [
-        "La montagne est éliminée. Ses $4$ voix vont au musée : $6+4=\\blank[a2]{10}$ contre $7$. Le \\blank[a3]{musée} gagne."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\textbf{Points.} Un premier choix vaut $2$ points, un deuxième $1$ point, un troisième $0$. Qui gagne ?"
-     ],
-     "indice": "Vérifier que le total des points vaut $17\\times3$.",
-     "etapes": [
-      {
-       "titre": "Donner des points",
+       "q": 2,
+       "titre": "Compter les duels",
        "body": [
         {
-         "t": "lignes",
+         "t": "ul",
          "items": [
-          {
-           "label": "mer",
-           "text": "$7\\times2=14$"
-          },
-          {
-           "label": "montagne",
-           "text": "$4\\times2+7+6=21$"
-          },
-          {
-           "label": "musée",
-           "text": "$6\\times2+4=16$"
-          }
+          "$A$ contre $B$ : $4$ à $\\blank[a2]{6}$.",
+          "$A$ contre $C$ : $4$ à $6$.",
+          "$B$ contre $C$ : $\\blank[a3]{7}$ à $3$."
          ]
-        },
-        "La \\blank[a4]{montagne} gagne. Total : $14+21+16=51=17\\times3$."
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\textbf{Duels.} On compare les idées deux par deux. Une idée bat-elle toutes les autres ?"
-     ],
-     "indice": "Pour chaque bulletin, regarder laquelle des deux est placée avant l’autre.",
-     "etapes": [
+      },
       {
-       "titre": "Organiser les duels",
+       "q": 3,
+       "titre": "Conclure",
        "body": [
-        "Montagne contre mer : $\\blank[a5]{10}$ à $7$. Montagne contre musée : $11$ à $6$. La montagne bat les deux autres, alors qu’elle était dernière au premier tour !"
+        "$B$ gagne tous ses duels et n’est pas élu : la règle n’a pas la qualité de \\blank[a4]{Condorcet}. L’élu, lui, perd tous les siens."
        ]
       }
      ]
@@ -151,102 +123,267 @@
   },
   {
    "id": "b",
-   "court": "Le cercle",
-   "title": "Et avec des duels ?",
-   "titleAr": "مفارقة كوندورسيه",
+   "court": "Plusieurs tours",
+   "title": "Éliminer le dernier ?",
+   "titleAr": "التصويت المتعدد",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Trois amis classent trois films $A$, $B$, $C$ :",
+      "Deuxième règle : à chaque tour, le dernier est éliminé. Ses électeurs votent alors pour leur choix suivant. On continue jusqu’à ce qu’il reste un seul candidat.",
       {
        "t": "table",
        "head": [
-        "Ami",
-        "1ᵉʳ",
-        "2ᵉ",
-        "3ᵉ"
+        "Électeurs",
+        "Classement"
        ],
        "rows": [
         [
-         "Aya",
-         "$A$",
-         "$B$",
-         "$C$"
+         "$7$",
+         "$A>B>C$"
         ],
         [
-         "Badr",
-         "$B$",
-         "$C$",
-         "$A$"
+         "$8$",
+         "$B>C>A$"
         ],
         [
-         "Chama",
-         "$C$",
-         "$A$",
-         "$B$"
+         "$10$",
+         "$C>A>B$"
+        ],
+        [
+         "$4$",
+         "$A>C>B$"
         ]
        ]
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Organiser les trois duels. Que remarque-t-on ?"
+      {
+       "t": "ol",
+       "items": [
+        "Qui est élu ?",
+        {
+         "text": "Les $4$ derniers électeurs échangent $A$ et $C$ : ils votent maintenant $C>A>B$. Qui est élu ?",
+         "indice": "Refaire les deux tours."
+        },
+        {
+         "text": "Quelle qualité cette règle n’a-t-elle pas ?",
+         "indice": "Le changement est en faveur de $C$."
+        }
+       ]
+      }
      ],
-     "indice": "Chaque duel se gagne $2$ à $1$.",
      "etapes": [
       {
-       "titre": "Faire les duels",
+       "q": 1,
+       "titre": "Faire les deux tours",
        "body": [
-        "$A$ bat $B$, $B$ bat $C$, et \\blank[a6]{$C$ bat $A$}. Personne ne bat tout le monde : les préférences tournent en rond."
+        "Premier tour : $A$ a $11$ voix, $B$ en a $8$, $C$ en a $10$. $B$ est éliminé.",
+        "Second tour : $A$ a $11$ voix, $C$ en a $8+10=18$. $\\blank[a5]{C}$ est élu."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Recommencer",
+       "body": [
+        "Premier tour : $A$ a $7$ voix, $B$ en a $8$, $C$ en a $14$. $A$ est éliminé.",
+        "Second tour : $B$ a $7+8=15$ voix, $C$ en a $14$. $\\blank[a6]{B}$ est élu."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Conclure",
+       "body": [
+        "$C$ a reçu quatre voix de plus, et il perd. La règle n’a pas la qualité de \\blank[a7]{monotonie}."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Des points",
+   "title": "Et avec des points ?",
+   "titleAr": "التصويت بالنقاط",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Troisième règle, tirée de Condorcet : pour chaque duel, un candidat reçoit $1$ point par électeur qui le préfère. Le plus grand total gagne.",
+      {
+       "t": "table",
+       "head": [
+        "Électeurs",
+        "Classement"
+       ],
+       "rows": [
+        [
+         "$1$",
+         "$A>B>C>D$"
+        ],
+        [
+         "$1$",
+         "$A>C>B>D$"
+        ],
+        [
+         "$2$",
+         "$B>D>A>C$"
+        ],
+        [
+         "$2$",
+         "$C>D>A>B$"
+        ]
+       ]
+      },
+      "Quatrième règle, celle de Borda : $5$ points au premier, puis $4$, $2$ et $1$.",
+      {
+       "t": "table",
+       "head": [
+        "Électeurs",
+        "Classement"
+       ],
+       "rows": [
+        [
+         "$6$",
+         "$A>B>C>D$"
+        ],
+        [
+         "$2$",
+         "$B>C>D>A$"
+        ],
+        [
+         "$3$",
+         "$C>D>B>A$"
+        ]
        ]
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Avec $n$ films, combien de duels faut-il organiser ? Combien de bulletins différents existe-t-il ?"
-     ],
-     "etapes": [
       {
-       "titre": "Compter",
-       "body": [
-        "Duels : $C_n^2=\\dfrac{n(n-1)}2$. Bulletins : $\\blank[a7]{n!}$. Pour $n=5$ : $10$ duels et $120$ bulletins."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Avec la troisième règle, calculer les points de chaque candidat. Qui est élu ?",
+         "indice": "Contre $B$, le candidat $A$ reçoit $4$ points."
+        },
+        "Les électeurs qui plaçaient $C$ avant $D$ échangent ces deux candidats. Qui est élu ? Quelle qualité manque ?",
+        "Avec la règle de Borda, qui est élu ?",
+        {
+         "text": "Quelle qualité manque à la règle de Borda ?",
+         "indice": "Regarder combien d’électeurs placent $A$ en tête."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Trois amis votent au hasard. Combien y a-t-il de façons de remplir les trois bulletins, pour $3$ films ?"
      ],
-     "indice": "Chaque ami a $3!$ bulletins possibles.",
      "etapes": [
       {
-       "titre": "Multiplier",
+       "q": 1,
+       "titre": "Compter les duels",
        "body": [
-        "$6\\times6\\times6=\\blank[a8]{216}$ façons."
+        {
+         "t": "table",
+         "head": [
+          "| $A$",
+          "$B$",
+          "$C$",
+          "$D$",
+          "Total"
+         ],
+         "rows": [
+          [
+           "$A$",
+           "–",
+           "$4$",
+           "$4$",
+           "$2$",
+           "$\\blank[a8]{10}$"
+          ],
+          [
+           "$B$",
+           "$2$",
+           "–",
+           "$3$",
+           "$4$",
+           "$9$"
+          ],
+          [
+           "$C$",
+           "$2$",
+           "$3$",
+           "–",
+           "$4$",
+           "$9$"
+          ],
+          [
+           "$D$",
+           "$4$",
+           "$2$",
+           "$2$",
+           "–",
+           "$8$"
+          ]
+         ]
+        },
+        "$A$ est élu."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Parmi elles, combien donnent un cercle, comme chez Aya, Badr et Chama ?"
-     ],
-     "indice": "Un cercle utilise trois bulletins qui tournent. Il y a deux sens de rotation.",
-     "etapes": [
+      },
       {
-       "titre": "Compter les cercles",
+       "q": 2,
+       "titre": "Échanger C et D",
        "body": [
-        "Un sens donne les bulletins $ABC$, $BCA$, $CAB$ ; l’autre $ACB$, $CBA$, $BAC$. Chaque groupe se distribue aux trois amis de $3!=6$ façons.",
-        "Il y a $2\\times6=\\blank[a9]{12}$ cercles, soit $\\dfrac{12}{216}=\\dfrac1{18}$ des cas."
+        "$A$ garde $10$ points, $B$ a $9$ points, $C$ n’en a plus que $4$, et $D$ monte à $\\blank[a9]{13}$ : $D$ est élu. Personne n’a changé d’avis sur $A$, et pourtant il perd. Il manque l’\\blank[a10]{indépendance}."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Compter les points",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "A",
+           "=",
+           "6\\times5+2\\times1+3\\times1=35"
+          ],
+          [
+           "",
+           "B",
+           "=",
+           "6\\times4+2\\times5+3\\times2=\\blank[a11]{40}"
+          ],
+          [
+           "",
+           "C",
+           "=",
+           "6\\times2+2\\times4+3\\times5=35"
+          ],
+          [
+           "",
+           "D",
+           "=",
+           "6\\times1+2\\times2+3\\times4=22"
+          ]
+         ]
+        },
+        "$B$ est élu."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Conclure",
+       "body": [
+        "$A$ est premier pour $6$ électeurs sur $11$ : plus de la moitié ! Il n’est pas élu. La règle n’a pas la qualité de \\blank[a12]{majorité}."
        ]
       }
      ]
@@ -258,8 +395,8 @@
       {
        "t": "ul",
        "items": [
-        "La règle se choisit avant le vote : elle peut changer le vainqueur.",
-        "$n$ objets : $n!$ classements et $\\dfrac{n(n-1)}2$ duels."
+        "Le résultat dépend des bulletins, et aussi de la règle.",
+        "Kenneth Arrow, 1951 : avec au moins trois candidats, aucune règle n’a toutes ces qualités, sauf si un seul électeur décide pour tous."
        ]
       }
      ]

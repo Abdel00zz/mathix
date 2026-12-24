@@ -5,9 +5,9 @@
    Chargé à la demande par wasm-host.js (bouton `data-atelier`). Rien n'est écrit
    dans la fiche avant le bouton principal ; fermer garde un brouillon.
    ========================================================================== */
-import { monterFigure, developpe, commentaires, valeursEtape } from './tikz-kit.js';
+import { monterFigure, brancherFormules, commentaires, valeursEtape } from './tikz-kit.js';
 import { verifie } from './tikz-verif.js';
-import { moderniser, preparerMaths } from './maths.js';
+import { preparerMaths } from './maths.js';
 import { MODELES, BLOCS, AIDE, aEnregistrer } from './atelier-modeles.js';
 
 const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -117,7 +117,7 @@ export async function ouvreAtelier(o) {
   let MT, EXEMPLES, source = null, boite = null, faute = 0, delai = 0, onglet = 'apercu', valide = false, garder = true, jeton = 0, io = null, taille = null, premiere = null, altEcrit = false;
   const depart = { code: '', alt: alt.value };
   const tex = (s) => o.tex(s);
-  const prepare = () => MT.choisisKatex({ renderToString(s) { const h = tex(developpe(moderniser(s))); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; } });
+  const prepare = () => brancherFormules(MT, tex);
 
   /* ---------- fermeture ---------- */
   const modifie = () => !!source && (zone.value !== depart.code || alt.value !== depart.alt);

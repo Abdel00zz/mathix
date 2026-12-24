@@ -1,0 +1,11 @@
+% f(x) = x^2 - 2 ; f(1) = -1, f(2) = 2 ; la corde coupe l'axe en 4/3
+%! vue -0.9:6.4 -2.3:3.6
+% etape {La courbe de $x^2-2$ coupe l’axe en $\sqrt2{.}$} : | g=1 1s | a=1 1.6s | s=1 0.6s
+% etape {On la remplace par une droite, de $1$ à $2{.}$} : b=1 0.6s | c=1 1.4s
+% etape {La droite coupe l’axe en $\dfrac43{.}$} : d=1 0.8s
+% bilan {$\dfrac43\approx1{,}33$ est \bleu{proche} de $\sqrt2\approx1{,}41{.}$} : p=1 0.8s
+\draw[->,opacity=\g] (-0.756,0) -- (6.216,0); 
+\draw[blue,line width=2.2pt,trace=\a,domain=.75:2.12,samples=60] plot ({4.2*(\x-.8)},{1.25*(\x*\x-2)});
+\draw[orange,line width=2pt,trace=\c] (0.84,-1.25) -- (5.04,2.5);
+\draw[gray,dashed,opacity=\b] (0.84,0) -- (0.84,-1.25) (5.04,0) -- (5.04,2.5); \fill[opacity=\b] (0.84,-1.25) circle (3pt) (5.04,2.5) circle (3pt); \node[above,opacity=\b] at (0.84,0.062) {$1$}; \node[below,opacity=\b] at (5.04,-0.062) {$2$};
+\fill[blue,opacity=\s] (2.58,0) circle (3.2pt); \node[blue,below right,opacity=\s] at (2.58,0) {$\sqrt2$}; \fill[orange,opacity=\d,pulse=\p] (2.24,0) circle (3.2pt); \node[orange,above left,opacity=\d] at (2.24,0.062) {$\dfrac43$};

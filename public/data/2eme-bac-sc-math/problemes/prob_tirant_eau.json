@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "De combien un navire s’enfonce-t-il ?",
-  "titleAr": "كم تغوص السفينة في الماء؟",
+  "title": "Le tirant d’eau des navires",
+  "titleAr": "غاطس السفن",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Un paquebot de $52\\,000$ tonnes flotte, un caillou coule. On charge le bateau, il descend un peu. De combien ? Un capitaine doit le savoir avant d’entrer dans un port peu profond.",
-   "Archimède donne le volume d’eau déplacé. Pour passer du volume à la profondeur, il faut la forme de la coque, donc une intégrale. Au XVIIIᵉ siècle, Pierre Bouguer en fait la science des navires."
+   "Le tirant d’eau est la hauteur de la partie du navire qui est sous l’eau. S’il est trop grand, le navire touche le fond du port.",
+   "Il dépend du poids du navire et de la forme de sa coque. On compare quatre formes sur trois bateaux connus."
   ],
   "portrait": {
    "name": "Pierre Bouguer",
@@ -22,103 +22,88 @@
  "sections": [
   {
    "id": "a",
-   "court": "Les coques",
-   "title": "Quelle profondeur ?",
-   "titleAr": "شكل الهيكل",
+   "court": "Le fond plat",
+   "title": "Jusqu’où s’enfonce-t-il ?",
+   "titleAr": "قاع مسطح",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Une barque de longueur $5$ m pèse $400$ kg, charge comprise. Sa coupe est la même sur toute la longueur. Un objet qui flotte déplace son propre poids d’eau, et $1$ m³ d’eau pèse $1000$ kg. On note $t$ le \\textbf{tirant d’eau} : la profondeur de la partie dans l’eau.",
+      "Un navire flotte quand l’eau qu’il déplace pèse autant que lui : c’est la poussée d’Archimède. L’eau de mer pèse $1027$ kg par m³. Un navire de masse $M$ déplace donc un volume :",
+      {
+       "t": "eq",
+       "text": "$V=\\frac M{1027}$",
+       "encadre": true
+      },
+      {
+       "t": "table",
+       "head": [
+        "Navire",
+        "Masse $M$",
+        "Largeur $\\ell$",
+        "Longueur $L$"
+       ],
+       "rows": [
+        [
+         "Titanic",
+         "$52\\,000$ t",
+         "$28$ m",
+         "$269$ m"
+        ],
+        [
+         "Santa Maria",
+         "$223$ t",
+         "$8$ m",
+         "$25$ m"
+        ],
+        [
+         "Canoë",
+         "$380$ kg",
+         "$1$ m",
+         "$5$ m"
+        ]
+       ]
+      },
+      "Pour simplifier, la coque a la même forme de l’avant à l’arrière. Le volume sous l’eau est l’aire de la coupe multipliée par $L$.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "tirant_eau",
        "recit": true,
-       "aspect": 2.4444,
-       "alt": "Trois coques qui s’enfoncent : en U, en V et arrondie",
-       "legend": "Même poids, trois profondeurs"
+       "aspect": 1.8431,
+       "alt": "Une coque à fond plat descend dans l’eau et s’arrête quand l’eau déplacée suffit",
+       "legend": "La coque descend, puis s’arrête"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{montrer}{Montrer que} la partie de la coupe sous l’eau a pour aire $0{,}08$ m²."
-     ],
-     "etapes": [
       {
-       "titre": "Passer du poids à l’aire",
-       "body": [
-        "$400$ kg déplacent $\\blank[a1]{0{,}4}$ m³. On divise par la longueur : $\\dfrac{0{,}4}5=0{,}08$ m²."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Coque plate, de largeur $1{,}2$ m : calculer $t$."
-     ],
-     "etapes": [
-      {
-       "titre": "Diviser par la largeur",
-       "body": [
-        "$t=\\dfrac{0{,}08}{1{,}2}\\approx\\blank[a2]{0{,}067}$ m, soit $7$ cm."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Coque en V, dont les deux bords montent à $45^\\circ$ : calculer $t$."
-     ],
-     "indice": "Au niveau de l’eau, la largeur est $2t$.",
-     "etapes": [
-      {
-       "titre": "Calculer un triangle",
-       "body": [
-        "$\\dfrac{2t\\times t}2=t^2=0{,}08$, donc $t\\approx\\blank[a3]{0{,}28}$ m."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Coque arrondie, d’équation $y=x^2$ en mètres : montrer que l’aire est $\\dfrac43t^{\\frac32}$, puis calculer $t$."
-     ],
-     "indice": "L’eau arrive à la hauteur $t$, entre $x=-\\sqrt t$ et $x=\\sqrt t$.",
-     "etapes": [
-      {
-       "titre": "Intégrer",
-       "body": [
+       "t": "ol",
+       "items": [
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "\\text{aire}",
-           "=",
-           "\\displaystyle\\int_{-\\sqrt t}^{\\sqrt t}(t-x^2)\\,\\mathrm dx"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "2\\left(t\\sqrt t-\\dfrac{t\\sqrt t}3\\right)"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\dfrac43\\,t^{\\frac32}"
-          ]
-         ]
+         "text": "\\mot{exprimer}{Exprimer} le tirant d’eau $t$ d’une coque à fond plat en fonction de $M$, $\\ell$ et $L$.",
+         "indice": "La coupe sous l’eau est un rectangle."
         },
-        "$t=(0{,}06)^{\\frac23}\\approx\\blank[a4]{0{,}15}$ m."
+        "\\mot{calculer}{Calculer} $t$ pour les trois navires."
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Égaler les volumes",
+       "body": [
+        "$\\ell\\,t\\,L=\\dfrac M{1027}$, donc $t=\\blank[a1]{\\dfrac M{1027\\,\\ell L}}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Calculer",
+       "body": [
+        "Titanic : $\\dfrac{52\\,000\\,000}{1027\\times28\\times269}\\approx\\blank[a2]{6{,}72}$ m. Santa Maria : $1{,}09$ m. Canoë : $7{,}4$ cm."
        ]
       }
      ]
@@ -127,70 +112,65 @@
   },
   {
    "id": "b",
-   "court": "La charge",
-   "title": "Et avec deux fois plus ?",
-   "titleAr": "مضاعفة الحمولة",
+   "court": "La coque en V",
+   "title": "Et en triangle ?",
+   "titleAr": "هيكل على شكل V",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On note $S(t)$ l’aire sous l’eau pour un tirant d’eau $t$, et $\\ell(t)$ la largeur de la coque au niveau de l’eau."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On double la charge totale. Par combien $t$ est-il multiplié, pour chacune des trois coques ?"
-     ],
-     "etapes": [
+      "La coupe est un triangle. Chaque côté fait un angle de $25°$ avec l’horizontale.",
       {
-       "titre": "Lire les puissances",
-       "body": [
-        "Plate : $S=1{,}2t$, donc $t$ est multiplié par $\\blank[a5]{2}$. En V : $S=t^2$, donc par $\\blank[a6]{\\sqrt2}$. Arrondie : $S=\\dfrac43t^{\\frac32}$, donc par $2^{\\frac23}\\approx\\blank[a7]{1{,}59}$."
-       ]
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "tirant_eau3",
+       "recit": true,
+       "aspect": 2.439,
+       "alt": "Une coque en V dans l’eau : la moitié de la coupe est un triangle rectangle de hauteur t",
+       "legend": "Quelle est l’aire sous l’eau ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{verifier}{Vérifier} sur les trois exemples que $S'(t)=\\ell(t)$. Expliquer avec un dessin."
-     ],
-     "indice": "Si l’eau monte de $h$, très petit, on ajoute une bande presque rectangulaire.",
-     "etapes": [
       {
-       "titre": "Dériver",
-       "body": [
-        "$(1{,}2t)'=1{,}2$ ; $(t^2)'=2t$ ; $\\left(\\dfrac43t^{\\frac32}\\right)'=\\blank[a8]{2\\sqrt t}$. Ce sont bien les largeurs : la bande ajoutée mesure $\\ell(t)\\times h$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Exprimer $t$ en fonction de $M$ et $L$.",
+         "indice": "Couper le triangle en deux : $\\tan25°=\\dfrac t{\\text{demi-largeur}}$."
+        },
+        "Calculer $t$ pour les trois navires.",
+        "Calculer la largeur de chaque coque au niveau de l’eau. Est-ce possible pour le Titanic ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Une petite charge de $20$ kg est ajoutée. De combien descend chaque barque de $400$ kg ?"
      ],
      "etapes": [
       {
-       "titre": "Utiliser l’approximation",
+       "q": 1,
+       "titre": "Calculer l’aire",
        "body": [
-        "L’aire augmente de $\\dfrac{0{,}02}5=0{,}004$ m², donc $t$ de $\\dfrac{0{,}004}{\\ell(t)}$. Plate : $3{,}3$ mm. En V ($\\ell=0{,}57$) : $\\blank[a9]{7}$ mm. Arrondie ($\\ell=0{,}78$) : $\\blank[a10]{5}$ mm."
+        "La demi-largeur est $\\dfrac t{\\tan25°}$, donc l’aire est $\\blank[a3]{\\dfrac{t^2}{\\tan25°}}$. On obtient :",
+        {
+         "t": "eq",
+         "text": "$\\dfrac{t^2L}{\\tan25°}=\\dfrac M{1027}\\quad\\text{donc}\\quad t=\\sqrt{\\dfrac{M\\tan25°}{1027\\,L}}$"
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Pourquoi les bateaux de charge sont-ils larges et plats, et non en V ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Conclure",
+       "q": 2,
+       "titre": "Calculer",
        "body": [
-        "Plus la coque est \\blank[a11]{large} au niveau de l’eau, moins elle descend. Dans un port ou un fleuve, quelques centimètres décident si le bateau passe."
+        "Titanic : $\\blank[a4]{9{,}37}$ m. Santa Maria : $2{,}01$ m. Canoë : $18{,}6$ cm."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Trouver la largeur",
+       "body": [
+        "$\\dfrac{2t}{\\tan25°}$ donne $40{,}2$ m, $8{,}6$ m et $80$ cm. Le Titanic ne fait que $28$ m de large : cette forme ne lui convient \\blank[a5]{pas}. La Santa Maria dépasse un peu, le canoë convient."
        ]
       }
      ]
@@ -199,169 +179,166 @@
   },
   {
    "id": "c",
-   "court": "Trois bateaux",
-   "title": "Et un vrai navire ?",
-   "titleAr": "سفن حقيقية",
+   "court": "Deux pentes",
+   "title": "Et une coque brisée ?",
+   "titleAr": "هيكل بميلين",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Dans la mer, $1$ m³ d’eau pèse $1027$ kg. Voici trois bateaux. On note $\\ell$ leur largeur au niveau de l’eau et l’on garde la même coupe sur toute la longueur.",
+      "Le fond est un V plus plat, à $18°$, large de $\\dfrac34\\ell$. Au-dessus, les côtés montent à $25°$. On appelle $x$ la hauteur d’eau au-dessus de l’angle : on cherche $x$.",
       {
-       "t": "table",
-       "head": [
-        "Bateau",
-        "Masse",
-        "Longueur",
-        "Largeur $\\ell$",
-        "Vrai tirant d’eau"
-       ],
-       "rows": [
-        [
-         "Titanic",
-         "$52\\,000$ t",
-         "$269$ m",
-         "$28$ m",
-         "$10{,}5$ m"
-        ],
-        [
-         "Santa-Maria",
-         "$223$ t",
-         "$25$ m",
-         "$8$ m",
-         "$3$ m"
-        ],
-        [
-         "Canoë",
-         "$380$ kg",
-         "$5$ m",
-         "$1$ m",
-         "$0{,}10$ m"
-        ]
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "tirant_eau4",
+       "recit": true,
+       "aspect": 2.0392,
+       "alt": "Une demi-coque découpée en trois morceaux : un triangle, un rectangle, un petit triangle",
+       "legend": "Trois morceaux faciles à calculer"
+      }
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Calculer l’aire du triangle du fond, d’un seul côté.",
+         "indice": "Sa base est $\\dfrac38\\ell$."
+        },
+        "Exprimer l’aire du rectangle et celle du petit triangle, avec $x$.",
+        "\\mot{montrer}{Montrer que} $x$ est solution de $\\dfrac{x^2}{2\\tan25°}+\\dfrac{3\\ell}8x+\\dfrac{9\\ell^2}{128}\\tan18°-\\dfrac M{2\\times1027\\,L}=0$.",
+        {
+         "text": "\\mot{deduire}{En déduire} $t$ pour les trois navires.",
+         "indice": "Seule la racine positive a un sens, puis on ajoute la hauteur du fond."
+        }
        ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Le fond",
+       "body": [
+        "Sa hauteur est $\\dfrac{3\\ell}8\\tan18°$, son aire $\\dfrac12\\left(\\dfrac{3\\ell}8\\right)^2\\tan18°=\\blank[a6]{\\dfrac{9\\ell^2}{128}\\tan18°}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Le dessus",
+       "body": [
+        "Rectangle : $\\dfrac{3\\ell}8x$. Petit triangle : $\\dfrac{x^2}{2\\tan25°}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Additionner",
+       "body": [
+        "Les deux moitiés, multipliées par $L$, font le volume $\\dfrac M{1027}$. On divise par $2L$ : c’est l’équation."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Résoudre",
+       "body": [
+        "Titanic : $x\\approx4{,}85$ m et le fond mesure $3{,}41$ m : $t\\approx\\blank[a7]{8{,}26}$ m.",
+        "Santa Maria : $t\\approx\\blank[a8]{1{,}73}$ m. Canoë : $t\\approx15{,}6$ cm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "court": "La coque courbe",
+   "title": "Et avec une courbe ?",
+   "titleAr": "هيكل منحن",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La demi-largeur de la coque à la hauteur $x$, en mètres, est donnée par :",
+      {
+       "t": "eq",
+       "text": "$f(x)=\\begin{cases}x^2&\\text{si }0\\le x\\le0{,}63\\\\\\sqrt{x-0{,}47}&\\text{si }x>0{,}63\\end{cases}$"
       },
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "tirant_eau2",
        "recit": true,
-       "aspect": 1.7627,
-       "alt": "La coupe d’un paquebot passe du V au U, et le bateau remonte",
-       "legend": "Même poids, même largeur, autre forme"
+       "aspect": 1.7407,
+       "alt": "La coupe d’une coque courbe se remplit d’eau et l’aire sous la courbe grandit",
+       "legend": "L’aire de la coupe est une intégrale"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} l’aire $S$ de la coupe sous l’eau pour chaque bateau."
-     ],
-     "indice": "Masse $\\div1027$ donne un volume. On divise ensuite par la longueur.",
-     "etapes": [
       {
-       "titre": "Passer de la masse à l’aire",
-       "body": [
+       "t": "ol",
+       "items": [
+        "\\mot{comparer}{Comparer} les deux formules en $x=0{,}63$, puis leurs dérivées. Que peut-on dire de la courbe ?",
         {
-         "t": "lignes",
-         "items": [
-          {
-           "label": "Titanic",
-           "text": "$S=\\dfrac{5{,}2\\times10^7}{1027\\times269}\\approx\\blank[ea1]{188}\\text{ m²}$"
-          },
-          {
-           "label": "Santa-Maria",
-           "text": "$S=\\dfrac{223\\,000}{1027\\times25}\\approx\\blank[ea2]{8{,}7}\\text{ m²}$"
-          },
-          {
-           "label": "Canoë",
-           "text": "$S=\\dfrac{380}{1027\\times5}\\approx0{,}074\\text{ m²}$"
-          }
-         ]
+         "text": "Exprimer l’aire de la demi-coupe quand $t>0{,}63$.",
+         "indice": "$\\sqrt{x-a}$ a pour primitive $\\dfrac23(x-a)^{3/2}$."
+        },
+        "En déduire $t$ en fonction de $M$ et $L$.",
+        {
+         "text": "Calculer $t$ pour les trois navires.",
+         "indice": "Le canoë est léger : l’eau reste dans la partie $x^2$."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On suppose la coque plate, de largeur $\\ell$. Calculer $t$ pour chaque bateau et comparer avec la réalité."
      ],
      "etapes": [
       {
-       "titre": "Diviser par la largeur",
+       "q": 1,
+       "titre": "Regarder le raccord",
        "body": [
-        "$t=\\dfrac S\\ell$ donne $\\blank[ea3]{6{,}7}$ m, $1{,}1$ m et $\\blank[ea4]{0{,}074}$ m. C’est trop peu à chaque fois : une vraie coque se resserre vers le bas, elle doit donc descendre plus."
+        "$0{,}63^2\\approx0{,}397$ et $\\sqrt{0{,}16}=0{,}4$. Les dérivées valent $1{,}26$ et $1{,}25$. À ces arrondis près, la courbe est continue et \\blank[a9]{lisse} : elle n’a pas de cassure."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On suppose la coque arrondie, d’équation $y=t\\left(\\dfrac{2x}\\ell\\right)^2$. \\mot{montrer}{Montrer que} $S=\\dfrac23\\,\\ell t$, puis calculer $t$."
-     ],
-     "indice": "L’eau arrive à la hauteur $t$, entre $x=-\\dfrac\\ell2$ et $x=\\dfrac\\ell2$. La coupe est symétrique.",
-     "etapes": [
+      },
       {
-       "titre": "Intégrer entre l’eau et la coque",
+       "q": 2,
+       "titre": "Intégrer",
        "body": [
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "S",
+           "\\int_0^{0{,}63}x^2\\,dx+\\int_{0{,}63}^t\\sqrt{x-0{,}47}\\,dx",
            "=",
-           "2\\displaystyle\\int_0^{\\frac\\ell2}\\left(t-\\frac{4t}{\\ell^2}x^2\\right)\\mathrm dx"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "2\\left(\\dfrac{\\ell t}2-\\dfrac{4t}{\\ell^2}\\times\\dfrac{\\ell^3}{24}\\right)"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\dfrac23\\,\\ell t"
+           "\\dfrac{0{,}63^3}3+\\dfrac23(t-0{,}47)^{3/2}-\\dfrac23\\times0{,}16^{3/2}"
           ]
          ]
-        },
-        "Donc $t=\\dfrac{3S}{2\\ell}$ : $\\blank[ea5]{10{,}1}$ m pour le Titanic, $1{,}6$ m pour la Santa-Maria, $\\blank[ea6]{0{,}11}$ m pour le canoë. Le Titanic et le canoë sont très près de la réalité. La Santa-Maria a, sous la coque, une quille haute que ce modèle oublie."
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On remplace le carré par une puissance $n\\ge1$ : $y=t\\left(\\dfrac{2x}\\ell\\right)^n$ pour $x\\ge0$, avec une coupe symétrique. Montrer que $S=\\dfrac n{n+1}\\,\\ell t$. Quelle coque obtient-on pour $n=1$ ? Quand $n$ tend vers $+\\infty$ ?"
-     ],
-     "indice": "Poser le même calcul que pour $n=2$ : seule la primitive change.",
-     "etapes": [
+      },
       {
-       "titre": "Changer la puissance",
+       "q": 3,
+       "titre": "Isoler t",
        "body": [
-        "$2\\displaystyle\\int_0^{\\frac\\ell2}t\\left(\\frac{2x}\\ell\\right)^n\\mathrm dx=\\dfrac{\\ell t}{n+1}$, donc $S=\\ell t-\\dfrac{\\ell t}{n+1}=\\dfrac n{n+1}\\,\\ell t$.",
-        "Pour $n=1$ : la coque en $\\blank[ea7]{\\text{V}}$, et $S=\\dfrac{\\ell t}2$. Quand $n$ tend vers $+\\infty$, $\\dfrac n{n+1}$ tend vers $\\blank[ea8]{1}$ : c’est la coque plate."
+        "Cette aire vaut $\\dfrac M{2\\times1027\\,L}$, donc :",
+        {
+         "t": "eq",
+         "text": "$t=0{,}47+\\left(\\dfrac{3M}{4\\times1027\\,L}+0{,}16^{3/2}-\\dfrac{0{,}63^3}2\\right)^{2/3}$"
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Le Titanic, à coque arrondie, passe de la mer à un fleuve, où $1$ m³ d’eau pèse $1000$ kg. De combien descend-il ?"
-     ],
-     "indice": "La masse et la forme ne changent pas : $t$ est proportionnel à $S$.",
-     "etapes": [
+      },
       {
-       "titre": "Changer l’eau",
+       "q": 4,
+       "titre": "Calculer",
        "body": [
-        "$S$ est multipliée par $\\dfrac{1027}{1000}=1{,}027$, donc $t$ aussi. Le navire descend de $0{,}027\\times10{,}1\\approx\\blank[ea9]{0{,}27}$ m. C’est pourquoi un bateau porte plusieurs marques de charge : une pour la mer, une pour l’eau douce."
+        "Titanic : $27{,}6$ m. Santa Maria : $\\blank[a10]{3{,}94}$ m.",
+        "Canoë : on reste dans la partie $x^2$. Les deux moitiés donnent $\\dfrac{2Lt^3}3=\\dfrac M{1027}$, donc $t\\approx\\blank[a11]{48}$ cm."
        ]
       }
      ]
@@ -373,9 +350,8 @@
       {
        "t": "ul",
        "items": [
-        "Aire entre une courbe et une droite : $\\displaystyle\\int_a^b(\\text{haut}-\\text{bas})\\,\\mathrm dx$.",
-        "La dérivée d’une aire est la longueur du bord qui avance.",
-        "Même poids, même largeur : plus la coque est pointue, plus elle descend."
+        "Un navire flotte quand le volume sous l’eau vaut $\\dfrac M{1027}$.",
+        "Les vraies valeurs : environ $10$ m pour le Titanic, $3$ m pour la Santa Maria, $10$ cm pour le canoë. Le Titanic ressemble à la coque en V ou brisée, le canoë au fond plat."
        ]
       }
      ]

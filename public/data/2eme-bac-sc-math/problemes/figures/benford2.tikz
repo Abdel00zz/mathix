@@ -1,20 +1,34 @@
-% largeur 8 ; case d : de 8log d à 8log(d+1)
-%! vue -0.5:8.6 -2.2:1.7
-% etape {Une règle graduée avec les logarithmes.} : t=0 | g=1 1.4s
-% etape {Le \bleu{$1$} occupe $30\,\%$ de la règle.} : a=1 0.9s
-% etape {On double tous les prix : la bande se décale.} : b=1 0.6s | t=1 2.6s
-% bilan {La case du $1$ couvre \orange{exactement $2$ et $3$}.} : c=1 0.9s | p=1 0.5s
-\fill[blue!55,opacity=\g] (0.000,0) rectangle (2.408,.9); \node[opacity=\g] at (1.204,.45) {$1$};
-\fill[blue!44,opacity=\g] (2.408,0) rectangle (3.817,.9); \node[opacity=\g] at (3.113,.45) {$2$};
-\fill[blue!36,opacity=\g] (3.817,0) rectangle (4.816,.9); \node[opacity=\g] at (4.317,.45) {$3$};
-\fill[blue!30,opacity=\g] (4.816,0) rectangle (5.592,.9); \node[opacity=\g] at (5.204,.45) {$4$};
-\fill[blue!25,opacity=\g] (5.592,0) rectangle (6.225,.9); \node[opacity=\g] at (5.908,.45) {$5$};
-\fill[blue!21,opacity=\g] (6.225,0) rectangle (6.761,.9); \node[opacity=\g] at (6.493,.45) {$6$};
-\fill[blue!17,opacity=\g] (6.761,0) rectangle (7.225,.9); \node[opacity=\g] at (6.993,.45) {$7$};
-\fill[blue!14,opacity=\g] (7.225,0) rectangle (7.634,.9); \node[opacity=\g] at (7.429,.45) {$8$};
-\fill[blue!11,opacity=\g] (7.634,0) rectangle (8.000,.9);
-
-\draw[thick,opacity=\g] (0,0) rectangle (8,.9);
-\draw[blue,line width=2pt,opacity=\a] (0,0) rectangle (2.408,.9);
-\filldraw[fill=orange!55,draw=orange,thick,opacity=\b] ({2.408*\t},-1.3) rectangle ({2.408*(1+\t)},-.5); \node[opacity=\b] at ({2.408*(\t+.5)},-.9) {$1$ à $2$};
-\draw[orange,dashed,opacity=\c] (2.408,-1.7) -- (2.408,1.1) (4.816,-1.7) -- (4.816,1.1);
+% réponses 15 14 5 2 5 4 4 5 6 sur 60, comparées à log(1+1/i)
+%! vue -0.5:9.8 -0.9:4.8
+% etape {En \bleu{bleu}, la loi de Benford.} : u=0, v=0 | g=1 0.8s | u=1 2.4s ~lineaire | a=1 0.4s
+% etape {En \orange{orange}, les $60$ réponses.} : v=1 3s ~lineaire | b=1 0.4s
+% bilan {Les écarts existent, mais \bleu{sont-ils trop grands} ?} : p=1 0.8s
+\fill[blue!38,opacity=\g] (0,0) rectangle (0.42,{3.913*etale(\u,0,9)});
+\fill[orange!70,opacity=\g] (0.44,0) rectangle (0.86,{3.250*etale(\v,0,9)});
+\node[opacity=\g] at (0.43,-.42) {$1$};
+\fill[blue!38,opacity=\g] (1.05,0) rectangle (1.47,{2.288*etale(\u,1,9)});
+\fill[orange!70,opacity=\g] (1.49,0) rectangle (1.91,{3.033*etale(\v,1,9)});
+\node[opacity=\g] at (1.48,-.42) {$2$};
+\fill[blue!38,opacity=\g] (2.1,0) rectangle (2.52,{1.625*etale(\u,2,9)});
+\fill[orange!70,opacity=\g] (2.54,0) rectangle (2.96,{1.083*etale(\v,2,9)});
+\node[opacity=\g] at (2.53,-.42) {$3$};
+\fill[blue!38,opacity=\g] (3.15,0) rectangle (3.57,{1.261*etale(\u,3,9)});
+\fill[orange!70,opacity=\g] (3.59,0) rectangle (4.01,{0.433*etale(\v,3,9)});
+\node[opacity=\g] at (3.58,-.42) {$4$};
+\fill[blue!38,opacity=\g] (4.2,0) rectangle (4.62,{1.027*etale(\u,4,9)});
+\fill[orange!70,opacity=\g] (4.64,0) rectangle (5.06,{1.083*etale(\v,4,9)});
+\node[opacity=\g] at (4.63,-.42) {$5$};
+\fill[blue!38,opacity=\g] (5.25,0) rectangle (5.67,{0.871*etale(\u,5,9)});
+\fill[orange!70,opacity=\g] (5.69,0) rectangle (6.11,{0.867*etale(\v,5,9)});
+\node[opacity=\g] at (5.68,-.42) {$6$};
+\fill[blue!38,opacity=\g] (6.3,0) rectangle (6.72,{0.754*etale(\u,6,9)});
+\fill[orange!70,opacity=\g] (6.74,0) rectangle (7.16,{0.867*etale(\v,6,9)});
+\node[opacity=\g] at (6.73,-.42) {$7$};
+\fill[blue!38,opacity=\g] (7.35,0) rectangle (7.77,{0.663*etale(\u,7,9)});
+\fill[orange!70,opacity=\g] (7.79,0) rectangle (8.21,{1.083*etale(\v,7,9)});
+\node[opacity=\g] at (7.78,-.42) {$8$};
+\fill[blue!38,opacity=\g] (8.4,0) rectangle (8.82,{0.598*etale(\u,8,9)});
+\fill[orange!70,opacity=\g] (8.84,0) rectangle (9.26,{1.300*etale(\v,8,9)});
+\node[opacity=\g] at (8.83,-.42) {$9$};
+\draw[gray,thick,opacity=\g] (-.15,0) -- (9.4,0);
+\node[blue,right,opacity=\a] at (5.2,3.9) {loi de Benford}; \node[orange,right,opacity=\b] at (5.2,3.2) {réponses};

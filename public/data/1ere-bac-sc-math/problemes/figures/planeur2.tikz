@@ -1,0 +1,12 @@
+% tangente issue de l'origine : v = 105 km/h, Vz = -0,773 m/s
+%! vue -1:9.8 -4.1:1.2
+% etape {Une droite part de l’origine et coupe la courbe.} : k=-.42 | g=1 1.2s | a=1 1.6s | d=1 1s
+% etape {On la relève : la pente devient plus douce.} : k=-0.1842 3.4s
+% etape {Au dernier moment, elle touche en \bleu{un seul point}.} : t=1 0.9s
+% bilan {À $105$ km/h, il avance de $37{,}7$ m pour $1$ m perdu.} : p=1 0.8s
+\draw[->,opacity=\g] (0,0) -- (9.3,0) node[above] {$v$}; \draw[->,opacity=\g] (0,-3.9) -- (0,.8) node[right] {$V_z$};
+\foreach \k in {50,100,150} {\draw[gray,opacity=\g] (\k/20,-.07) -- (\k/20,.07); \node[gray,above,opacity=\g] at (\k/20,.06) {$\k$};}
+\foreach \k in {1,2,3} {\draw[gray,opacity=\g] (-.07,-1.25*\k) -- (.07,-1.25*\k); \node[gray,left,opacity=\g] at (-.06,-1.25*\k) {$-\k$};}
+\draw[blue,line width=2.2pt,trace=\a,domain=65:170,samples=70] plot ({\x/20},{1.25*(\x)^3/(.007*(\x)^4-290*(\x)^2+850000)});
+\draw[orange,line width=2pt,trace=\d] (0,0) -- (8.6,{8.6*\k});
+\draw[gray,dashed,opacity=\t] (5.2485,0) -- (5.2485,-0.967); \fill[orange,opacity=\t,pulse=\p] (5.2485,-0.967) circle (3.4pt); \node[orange,below=5pt,opacity=\t] at (5.2485,-0.967) {$105$ km/h};

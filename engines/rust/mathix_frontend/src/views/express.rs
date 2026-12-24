@@ -21,7 +21,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "2.9.0";
+pub(crate) const TIKZ_V: &str = "2.10.0";
 
 fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
@@ -1021,24 +1021,20 @@ fn list_item(v: &Value, c: &Ctx, f: &Figs) -> String {
         Value::Array(_) => format!("<li><div>{}</div></li>", elements(v, c, f)),
         other => {
             let corps = element(other, c, f);
-            format!("<li>{}</li>", aidee(&corps, text_of(other, "indice"), c, f))
+            let aide = text_of(other, "indice");
+            if aide.trim().is_empty() {
+                return format!("<li><div>{corps}</div></li>");
+            }
+            f.indices.set(f.indices.get() + 1);
+            let id = format!("xp-indice-{}", f.indices.get());
+            let ouvert = f.page.indices.contains(&id);
+            format!(
+                r#"<li><div class="aidee"><div>{corps}</div>{}{}</div></li>"#,
+                indice::bouton(&id, ouvert),
+                indice::carte(&id, ouvert, &mk(aide, c))
+            )
         }
     }
-}
-
-/// Une question et, s'il y en a un, son indice : le bouton « ? » et la carte des exercices.
-fn aidee(corps: &str, aide: &str, c: &Ctx, f: &Figs) -> String {
-    if aide.trim().is_empty() {
-        return format!("<div>{corps}</div>");
-    }
-    f.indices.set(f.indices.get() + 1);
-    let id = format!("xp-indice-{}", f.indices.get());
-    let ouvert = f.page.indices.contains(&id);
-    format!(
-        r#"<div class="aidee"><div>{corps}</div>{}{}</div>"#,
-        indice::bouton(&id, ouvert),
-        indice::carte(&id, ouvert, &mk(aide, c))
-    )
 }
 
 /// Contenu d'une formule entièrement prise dans `\boxed{…}`.
@@ -1268,14 +1264,13 @@ fn cadre_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
     format!(r#"<section class="cadre{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
-/// Application ou question : un énoncé, puis la solution à ouvrir. `num` : le rang du bloc dans la
-/// fiche (identifiants de la page) ; `rang` : le numéro lu, « Question 1 », « Application 2 ».
+/// Application ou suite de questions : un énoncé, puis la solution à ouvrir. `num` : le rang du bloc dans la
+/// fiche (identifiants de la page) ; `rang` : le numéro lu, « Questions 1 », « Application 2 ».
 fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize, rang: usize) -> String {
-    let question = blk["type"].as_str() == Some("question");
-    let (mot, cls) = if question { ("Question", " question") } else { ("Application", "") };
+    let mot = if blk["type"].as_str() == Some("questions") { "Questions" } else { "Application" };
     let title = blk["title"].as_str().filter(|t| !t.trim().is_empty()).map(|t| mk(t.trim().trim_end_matches(':').trim_end(), c)).unwrap_or_else(|| format!(r#"{mot} <span class="nb">{rang}</span>"#));
-    let mut out = format!(r#"<section class="app{cls}" data-app="{num}"><h4 class="et app-n">{title}</h4><div class="enonce"><div>"#);
-    out.push_str(&aidee(&elements(&blk["enonce"], c, f), text_of(blk, "indice"), c, f));
+    let mut out = format!(r#"<section class="app" data-app="{num}"><h4 class="et app-n">{title}</h4><div class="enonce"><div>"#);
+    out.push_str(&elements(&blk["enonce"], c, f));
     let but = text_of(blk, "but");
     if !but.is_empty() {
         let _ = write!(out, r#"<p class="ar but-ar" lang="ar" dir="rtl"><b>المطلوب</b> {}</p>"#, mk(but, c));
@@ -1394,7 +1389,8 @@ fn accueil_html(doc: &Value, f: &Figs) -> String {
     let ar_line: Vec<&str> = [text_of(h, "titleAr"), text_of(h, "subtitleAr")].into_iter().filter(|s| !s.is_empty()).collect();
     let mut out = format!(
         r#"<section class="chap vue" id="xp-accueil" data-k="" data-court="" data-sync="acc"><header class="une"><h1 tabindex="-1">{}</h1>{}{}</header>"#,
-        mk(title, &c),
+        // « y a-t-il » reste sur une ligne.
+        mk(&title.replace("-t-", "\u{2060}-\u{2060}t\u{2060}-\u{2060}"), &c),
         if sub.trim().is_empty() { String::new() } else { format!(r#"<p class="sous">{}</p>"#, mk(sub, &c)) },
         ar_badge(&ar_line.join(" · "), "p", &c)
     );
@@ -1512,7 +1508,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
                 "cadre" => body.push_str(&sync(cadre_html(blk, &c, &f))),
                 _ if travail => {
                     app_num += 1;
-                    let rang = if ty == "question" { &mut questions } else { &mut applications };
+                    let rang = if ty == "questions" { &mut questions } else { &mut applications };
                     *rang += 1;
                     body.push_str(&sync(app_html(blk, &c, &f, app_num, *rang)));
                 }
@@ -1645,16 +1641,16 @@ mod tests {
 
     #[test]
     fn les_questions_se_numerotent_d_une_partie_a_l_autre() {
-        let q = |titre: &str| json!({ "type": "question", "title": titre, "enonce": ["Calculer."], "indice": "Une piste.", "etapes": [{ "titre": "Faire", "body": ["\\blank[z]{1}"] }] });
+        let q = |titre: &str| json!({ "type": "questions", "title": titre, "enonce": [{ "t": "ol", "items": [{ "text": "Calculer.", "indice": "Une piste." }, "Conclure."] }], "etapes": [{ "q": 1, "titre": "Faire", "body": ["\\blank[z]{1}"] }] });
         let doc = json!({ "format": "express", "header": { "title": "T" }, "sections": [
             { "id": "a", "title": "A ?", "blocks": [q(""), { "type": "application", "enonce": ["E"], "etapes": [] }, q("")] },
             { "id": "b", "title": "B ?", "blocks": [q(""), q("Pour finir")] }] });
         let html = render_express_view(&doc, &page());
         for n in 1..=3 {
-            assert_eq!(html.matches(&format!(r#"<h4 class="et app-n">Question <span class="nb">{n}</span></h4>"#)).count(), 1, "{html}");
+            assert_eq!(html.matches(&format!(r#"<h4 class="et app-n">Questions <span class="nb">{n}</span></h4>"#)).count(), 1, "{html}");
         }
         assert!(html.contains(r#"Application <span class="nb">1</span>"#) && html.contains(r#"<h4 class="et app-n">Pour finir</h4>"#), "{html}");
-        assert!(!html.contains(r#"Question <span class="nb">4</span>"#));
+        assert!(!html.contains(r#"Questions <span class="nb">4</span>"#));
         // Chacune a son bouton « ? » et sa solution, avec des identifiants différents.
         for n in 1..=4 {
             assert!(html.contains(&indice::bouton(&format!("xp-indice-{n}"), false)), "indice {n}");

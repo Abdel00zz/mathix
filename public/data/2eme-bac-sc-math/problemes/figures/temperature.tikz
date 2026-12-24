@@ -1,17 +1,11 @@
-% k=ln(5/3)/5 ; A : 73 -> 39,1 ; B : 90 -> 45,2 -> 37,2 ; échelle : 10 min = 6 ; 10° = .5 (origine 20°)
-%! vue -1.4:8 -0.9:4.7
-%! calcule a = 20+53*exp(-.102165*\t)
-%! calcule b = 20+70*exp(-.102165*\t)
-% etape {\orange{Lait d’abord} : le café passe à $73^\circ{.}$} : t=0 | g=1 1.2s | a=1 0.8s
-% etape {\bleu{Lait à la fin} : il reste à $90^\circ{.}$} : b=1 0.8s
-% etape {Le plus chaud refroidit plus vite.} : t=10 4.4s ~lineaire
-% etape {À dix minutes, on verse le lait froid.} : c=1 1s
-% bilan {$37^\circ$ contre $39^\circ{:}$ \bleu{le lait à la fin} gagne.} : v=1 0.7s | p=1 0.5s
-\draw[->,opacity=\g] (0,0) -- (7.4,0) node[below] {min}; \draw[->,opacity=\g] (0,0) -- (0,4.2) node[right] {$^\circ$C};
-\foreach \k in {5,10} {\draw[gray,opacity=\g] (.6*\k,-.07) -- (.6*\k,.07); \node[gray,opacity=\g] at (.6*\k,-.42) {$\k$};}
-\node[gray,opacity=\g] at (-.4,0) {$20$}; \node[orange,opacity=\a] at (-.4,2.65) {$73$}; \node[blue,opacity=\b] at (-.4,3.5) {$90$};
-\draw[orange,line width=2.2pt,opacity=\a,domain=0:{max(.02,\t)},samples=50] plot ({.6*\x},{2.65*exp(-.102165*\x)});
-\draw[blue,line width=2.2pt,opacity=\b,domain=0:{max(.02,\t)},samples=50] plot ({.6*\x},{3.5*exp(-.102165*\x)});
-\draw[blue,line width=2.2pt,trace=\c] (6,1.26) -- (6,.858);
-\fill[orange,opacity=\a] ({.6*\t},{2.65*exp(-.102165*\t)}) circle (3pt); \fill[blue,opacity={\b*(1-\c)}] ({.6*\t},{3.5*exp(-.102165*\t)}) circle (3pt); \fill[blue,opacity=\c] (6,.858) circle (3pt);
-\node[right=5pt,orange,opacity=\v] at (6,1.08) {$39^\circ$}; \node[right=5pt,blue,opacity=\v,pulse=\p] at (6,.6) {$37^\circ$};
+% 20+80e^(-0,6t) et 20-15e^(-0,6t) ; 1 min = 1, 100 degrés = 4,2
+%! vue -1.3:9 -0.8:5
+% etape {La pièce reste à $20^\circ{.}$} : t=0 | g=1 1.2s | r=1 1s
+% etape {L’eau à \orange{$100^\circ$} refroidit, l’eau à \bleu{$5^\circ$} se réchauffe.} : a=1 0.6s | t=3 3.4s ~lineaire
+% etape {Plus l’écart est petit, plus c’est lent.} : t=7.6 3.6s ~lineaire
+% bilan {Les deux vont vers la \bleu{température de la pièce}.} : p=1 0.8s
+\draw[->,opacity=\g] (0,0) -- (8.4,0) node[below] {min}; \draw[->,opacity=\g] (0,0) -- (0,4.7) node[right] {$^\circ$C};
+\draw[gray,dashed,thick,trace=\r] (0,.84) -- (8.1,.84); \node[left,gray,opacity=\r] at (0,.84) {$20$}; \node[left,orange,opacity=\g] at (0,4.2) {$100$}; \node[left,blue,opacity=\g] at (0,.21) {$5$};
+\foreach \k in {1,...,7} \draw[gray,opacity=\g] (\k,-.06) -- (\k,.06);
+\draw[orange,line width=2.4pt,opacity=\a,domain=0:{max(.02,\t)},samples=60] plot (\x,{.84+3.36*exp(-.6*\x)}); \draw[blue,line width=2.4pt,opacity=\a,domain=0:{max(.02,\t)},samples=60] plot (\x,{.84-.63*exp(-.6*\x)});
+\fill[orange,opacity=\g] (\t,{.84+3.36*exp(-.6*\t)}) circle (3.4pt); \fill[blue,opacity=\g] (\t,{.84-.63*exp(-.6*\t)}) circle (3.4pt);

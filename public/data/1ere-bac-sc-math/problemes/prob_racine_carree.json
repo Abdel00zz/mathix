@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment calculer $\\sqrt2$ à la main ?",
-  "titleAr": "كيف نحسب $\\sqrt2$ يدوياً؟",
+  "title": "Extraire une racine carrée à la main",
+  "titleAr": "حساب الجذر التربيعي باليد",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Une tablette d’argile babylonienne, vieille de $3700$ ans, donne $\\sqrt2$ avec cinq décimales justes. Sans calculatrice, bien sûr.",
-   "Au Iᵉʳ siècle, Héron d’Alexandrie écrit la méthode : on part d’un rectangle d’aire $2$ et on le rend de plus en plus carré."
+   "La diagonale d’un carré de côté $1$ mesure $\\sqrt2$. Mais combien vaut $\\sqrt2$ ?",
+   "Une tablette de Babylone en donne déjà une valeur, il y a plus de $3600$ ans. Voici trois méthodes sans calculatrice : une chinoise, une grecque, et celle des écoles d’autrefois."
   ],
   "portrait": {
    "name": "Héron d’Alexandrie",
@@ -22,101 +22,77 @@
  "sections": [
   {
    "id": "a",
-   "court": "La méthode",
-   "title": "Comment le rendre carré ?",
-   "titleAr": "طريقة هيرون",
+   "court": "Une droite",
+   "title": "Comment estimer ?",
+   "titleAr": "طريقة الموضع الخاطئ",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un rectangle a pour aire $2$ et pour côté $u$. L’autre côté vaut $\\dfrac2u$. Le nouveau côté est \\textbf{la moyenne des deux}. On part de $u_0=2$ :",
-      {
-       "t": "eq",
-       "text": "$u_{n+1}=\\frac12\\left(u_n+\\frac2{u_n}\\right)$",
-       "encadre": true
-      },
+      "$\\sqrt a$ est la solution positive de $x^2-a=0$. On choisit deux nombres $\\alpha$ et $\\beta$ avec $0<\\alpha<\\sqrt a<\\beta$. L’idée, connue en Chine il y a $2000$ ans : entre $\\alpha$ et $\\beta$, on remplace la courbe de $f(x)=x^2-a$ par une droite.",
       {
        "t": "figure",
        "kind": "tikz",
-       "ref": "racine_carree",
+       "ref": "racine_carree2",
        "recit": true,
-       "aspect": 1.6,
-       "alt": "Rectangles d’aire 2 : 2 par 1, puis 1,5 par 1,333, puis presque carré",
-       "legend": "Le rectangle devient un carré"
+       "aspect": 1.2373,
+       "alt": "La corde entre deux points de la parabole coupe l’axe tout près de la racine",
+       "legend": "Où la corde coupe-t-elle l’axe ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} $u_1$ et $u_2$ sous forme de fraction, puis $u_3$ à la calculatrice."
-     ],
-     "etapes": [
       {
-       "titre": "Calculer",
-       "body": [
-        "$u_1=\\dfrac12(2+1)=\\blank[a1]{\\dfrac32}$, $u_2=\\dfrac12\\left(\\dfrac32+\\dfrac43\\right)=\\blank[a2]{\\dfrac{17}{12}}$, $u_3=\\dfrac{577}{408}\\approx1{,}414216$."
+       "t": "ol",
+       "items": [
+        "\\mot{donner}{Donner} le signe de $f(\\alpha)$ et de $f(\\beta)$. Que vaut $f(\\sqrt a)$ ?",
+        {
+         "text": "On cherche $g(x)=mx+p$ avec $g(\\alpha)=f(\\alpha)$ et $g(\\beta)=f(\\beta)$. \\mot{calculer}{Calculer} $m$ et $p$.",
+         "indice": "Soustraire les deux égalités."
+        },
+        {
+         "text": "\\mot{deduire}{En déduire} une valeur approchée de $\\sqrt a$.",
+         "indice": "Résoudre $g(x)=0$."
+        },
+        "L’appliquer à $\\sqrt2$, avec les deux entiers qui l’encadrent."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $u_{n+1}-\\sqrt2=\\dfrac{(u_n-\\sqrt2)^2}{2u_n}$."
      ],
-     "indice": "Mettre $\\dfrac12\\left(u_n+\\dfrac2{u_n}\\right)-\\sqrt2$ sur le dénominateur $2u_n$.",
      "etapes": [
       {
-       "titre": "Faire apparaître un carré",
+       "q": 1,
+       "titre": "Regarder les signes",
        "body": [
+        "$f(\\alpha)<0$, $f(\\sqrt a)=\\blank[a1]{0}$ et $f(\\beta)>0$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Trouver la droite",
+       "body": [
+        "$m(\\beta-\\alpha)=\\beta^2-\\alpha^2$, donc $m=\\blank[a2]{\\alpha+\\beta}$. Puis $p=\\alpha^2-a-(\\alpha+\\beta)\\alpha=-a-\\alpha\\beta$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Résoudre",
+       "body": [
+        "$(\\alpha+\\beta)x=a+\\alpha\\beta$ :",
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "u_{n+1}-\\sqrt2",
-           "=",
-           "\\dfrac{u_n^2+2-2\\sqrt2\\,u_n}{2u_n}"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\dfrac{(u_n-\\sqrt2)^2}{2u_n}"
-          ]
-         ]
+         "t": "eq",
+         "text": "$\\sqrt a\\approx\\frac{a+\\alpha\\beta}{\\alpha+\\beta}$",
+         "encadre": true
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire que $u_n\\ge\\sqrt2$ pour tout $n$."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Lire le signe",
+       "q": 4,
+       "titre": "Calculer",
        "body": [
-        "$u_0=2\\ge\\sqrt2$. Ensuite, les termes sont positifs et un carré est toujours \\blank[a3]{positif} : $u_{n+1}\\ge\\sqrt2$."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que la suite $(u_n)$ est décroissante."
-     ],
-     "indice": "$u_{n+1}-u_n=\\dfrac{2-u_n^2}{2u_n}$.",
-     "etapes": [
-      {
-       "titre": "Comparer deux termes",
-       "body": [
-        "$u_n\\ge\\sqrt2$ donne $u_n^2\\ge2$, donc $u_{n+1}-u_n\\le0$ : la suite est \\blank[a4]{décroissante}."
+        "$1<\\sqrt2<2$ : $\\sqrt2\\approx\\dfrac{2+2}{1+2}=\\blank[a3]{\\dfrac43}\\approx1{,}333$. C’est encore loin de $1{,}414$."
        ]
       }
      ]
@@ -125,89 +101,242 @@
   },
   {
    "id": "b",
-   "court": "La vitesse",
-   "title": "À quelle vitesse ?",
-   "titleAr": "سرعة التقارب",
+   "court": "Une moyenne",
+   "title": "Que fait Héron ?",
+   "titleAr": "طريقة هيرون",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On note $e_n=u_n-\\sqrt2$ l’erreur à l’étape $n$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $e_{n+1}\\le\\dfrac{e_n^2}2$."
-     ],
-     "indice": "$u_n\\ge1$.",
-     "etapes": [
+      "Si $u$ est trop grand, $\\dfrac au$ est trop petit. Héron d’Alexandrie prend la moyenne des deux, puis recommence. On choisit $u_0>0$ et :",
       {
-       "titre": "Majorer",
-       "body": [
-        "$u_n\\ge\\sqrt2\\ge1$, donc $\\dfrac1{2u_n}\\le\\blank[a5]{\\dfrac12}$."
-       ]
+       "t": "eq",
+       "text": "$u_{n+1}=\\frac12\\left(u_n+\\frac a{u_n}\\right)$",
+       "encadre": true
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "racine_carree",
+       "recit": true,
+       "aspect": 1.6,
+       "alt": "Un rectangle d’aire 2 devient presque un carré",
+       "legend": "Même aire, de plus en plus carré"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Sachant que $e_1<10^{-1}$, donner une majoration de $e_2$, $e_3$ et $e_4$."
+      {
+       "t": "ol",
+       "items": [
+        "\\mot{montrer}{Montrer} par récurrence que $u_n>0$ pour tout $n$.",
+        {
+         "text": "Montrer que $u_{n+1}^2-a=\\dfrac14\\left(u_n-\\dfrac a{u_n}\\right)^2$. En déduire que $u_{n+1}\\ge\\sqrt a$.",
+         "indice": "Développer les deux membres."
+        },
+        {
+         "text": "Montrer que la suite $(u_n)_{n\\ge1}$ est décroissante.",
+         "indice": "Étudier le signe de $u_{n+1}-u_n$."
+        },
+        {
+         "text": "Montrer que, pour $n\\ge1$, $u_{n+1}-\\sqrt a\\le\\dfrac12(u_n-\\sqrt a)$. Que se passe-t-il quand $n$ grandit ?",
+         "indice": "$\\dfrac a{u_n}\\le\\sqrt a$, car $u_n\\ge\\sqrt a$."
+        },
+        "Pour $a=2$ et $u_0=1$, calculer $u_1$, $u_2$ et $u_3$."
+       ]
+      }
      ],
-     "indice": "À chaque étape, on élève au carré et on divise par $2$.",
      "etapes": [
       {
-       "titre": "Élever au carré",
+       "q": 1,
+       "titre": "Démontrer",
+       "body": [
+        "$u_0>0$. Si $u_n>0$, alors $\\dfrac a{u_n}>0$ et la moyenne est positive : $u_{n+1}>0$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Développer",
        "body": [
         {
-         "t": "lignes",
-         "items": [
-          {
-           "label": "$e_2$",
-           "text": "$<\\dfrac{10^{-2}}2=5\\times10^{-3}$"
-          },
-          {
-           "label": "$e_3$",
-           "text": "$<\\dfrac{(5\\times10^{-3})^2}2<1{,}3\\times10^{-5}$"
-          },
-          {
-           "label": "$e_4$",
-           "text": "$<\\dfrac{(1{,}3\\times10^{-5})^2}2<10^{-10}$"
-          }
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "u_{n+1}^2-a",
+           "=",
+           "\\dfrac14\\left(u_n^2+2a+\\dfrac{a^2}{u_n^2}\\right)-a"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "\\dfrac14\\left(u_n^2-2a+\\dfrac{a^2}{u_n^2}\\right)"
+          ]
          ]
         },
-        "À chaque étape, le nombre de décimales justes \\blank[a6]{double} à peu près."
+        "C’est un carré, donc positif : $u_{n+1}^2\\ge a$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Étudier le signe",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "u_{n+1}-u_n",
+           "=",
+           "\\dfrac{a-u_n^2}{2u_n}"
+          ]
+         ]
+        },
+        "Pour $n\\ge1$, $u_n^2\\ge a$ : la différence est \\blank[a4]{négative} ou nulle."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Mesurer l’erreur",
+       "body": [
+        "$u_{n+1}\\le\\dfrac12(u_n+\\sqrt a)$. On retire $\\sqrt a$ : l’erreur est au moins divisée par $\\blank[a5]{2}$ à chaque étape. $u_n$ s’approche donc de $\\sqrt a$ autant que l’on veut."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Calculer",
+       "body": [
+        "$u_1=\\dfrac32$, $u_2=\\blank[a6]{\\dfrac{17}{12}}\\approx1{,}4167$ et $u_3=\\dfrac{577}{408}\\approx1{,}414216$. La vraie valeur commence par $1{,}414213$."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Chiffre à chiffre",
+   "title": "Et sans fraction ?",
+   "titleAr": "طريقة استخراج الأرقام",
+   "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "Combien d’étapes suffisent pour une précision de $10^{-9}$ ?"
-     ],
-     "etapes": [
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La méthode de la potence ressemble à une division. On écrit $2{,}00\\,00\\,00$ et on descend les chiffres deux par deux. Voici le modèle pour $\\sqrt3$ :",
       {
-       "titre": "Conclure",
-       "body": [
-        "$e_4<10^{-10}$ : $\\blank[a7]{4}$ étapes suffisent."
+       "t": "table",
+       "head": [
+        "Reste",
+        "On cherche $d$",
+        "Résultat"
+       ],
+       "rows": [
+        [
+         "$3$",
+         "$1\\times1\\le3$",
+         "$1$"
+        ],
+        [
+         "$200$",
+         "$7\\times27\\le200$",
+         "$1{,}7$"
+        ],
+        [
+         "$1100$",
+         "$3\\times343\\le1100$",
+         "$1{,}73$"
+        ],
+        [
+         "$7100$",
+         "$2\\times3462\\le7100$",
+         "$1{,}732$"
+        ]
        ]
-      }
+      },
+      "À chaque ligne, $y$ est l’entier formé par les chiffres déjà trouvés et $R$ le reste. On cherche le plus grand chiffre $d$ tel que $d(20y+d)\\le R$. On soustrait, puis on descend $00$."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Adapter la méthode à $\\sqrt{10}$, en partant de $u_0=3$. \\mot{calculer}{Calculer} deux termes."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Faire les trois premières lignes pour $\\sqrt2$.",
+         "indice": "Deuxième ligne : $y=1$, on cherche $d(20+d)\\le100$."
+        },
+        "Montrer que $(10y+d)^2=100y^2+d(20y+d)$. Pourquoi ce calcul explique-t-il la méthode ?",
+        {
+         "text": "On note $y_n$ l’entier obtenu après $n$ lignes. Montrer que $y_n^2\\le2\\times100^{n-1}<(y_n+1)^2$.",
+         "indice": "$d$ est le plus grand chiffre possible."
+        },
+        "En déduire que $\\dfrac{y_n}{10^{n-1}}$ est la valeur de $\\sqrt2$ par défaut, à $\\dfrac1{10^{n-1}}$ près."
+       ]
+      }
      ],
-     "indice": "L’autre côté du rectangle est maintenant $\\dfrac{10}u$.",
      "etapes": [
       {
-       "titre": "Changer l’aire",
+       "q": 1,
+       "titre": "Poser le calcul",
        "body": [
-        "$u_1=\\dfrac12\\left(3+\\dfrac{10}3\\right)=\\blank[a8]{\\dfrac{19}6}\\approx3{,}1667$ et $u_2=\\dfrac{721}{228}\\approx3{,}16228$. La calculatrice affiche $\\sqrt{10}\\approx3{,}16228$."
+        {
+         "t": "table",
+         "head": [
+          "Reste",
+          "On cherche $d$",
+          "Résultat"
+         ],
+         "rows": [
+          [
+           "$2$",
+           "$1\\times1\\le2$",
+           "$1$"
+          ],
+          [
+           "$100$",
+           "$4\\times24=96\\le100$",
+           "$\\blank[a7]{1{,}4}$"
+          ],
+          [
+           "$400$",
+           "$1\\times281\\le400$",
+           "$\\blank[a8]{1{,}41}$"
+          ]
+         ]
+        },
+        "Ligne suivante : le reste est $11\\,900$, et $4\\times2824\\le11\\,900$. On trouve $1{,}414$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Développer",
+       "body": [
+        "$(10y+d)^2=100y^2+20yd+d^2$. Ajouter un chiffre $d$ à droite de $y$ augmente le carré de $d(20y+d)$ : c’est exactement ce que l’on \\blank[a9]{soustrait} du reste."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Encadrer",
+       "body": [
+        "Le reste est positif : $y_n^2\\le2\\times100^{n-1}$. Avec un chiffre $d$ de plus, le reste serait négatif : $2\\times100^{n-1}<(y_n+1)^2$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Diviser",
+       "body": [
+        "On prend la racine, puis on divise par $10^{n-1}$ :",
+        {
+         "t": "eq",
+         "text": "$\\dfrac{y_n}{10^{n-1}}\\le\\sqrt2<\\dfrac{y_n}{10^{n-1}}+\\dfrac1{10^{n-1}}$"
+        },
+        "Chaque ligne donne une décimale \\blank[a10]{exacte}."
        ]
       }
      ]
@@ -219,8 +348,8 @@
       {
        "t": "ul",
        "items": [
-        "Pour $\\sqrt a$ : $u_{n+1}=\\dfrac12\\left(u_n+\\dfrac a{u_n}\\right)$.",
-        "Quand l’erreur est élevée au carré à chaque étape, quelques étapes suffisent."
+        "La droite donne une première idée. Héron va très vite. La potence donne les décimales une à une.",
+        "$\\sqrt2$ n’est pas une fraction : aucune de ces méthodes ne s’arrête."
        ]
       }
      ]

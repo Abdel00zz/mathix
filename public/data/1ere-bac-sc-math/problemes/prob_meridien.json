@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment mesurer 1000 km avec des angles ?",
-  "titleAr": "كيف نقيس 1000 كم بالزوايا؟",
+  "title": "Comment a été défini le mètre ?",
+  "titleAr": "كيف عُرِّف المتر؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "En 1791, la France veut une unité pour tous les peuples. Le mètre sera la dix-millionième partie du chemin entre le pôle et l’équateur.",
-   "Il faut donc mesurer la Terre. De 1792 à 1798, Delambre et Méchain vont de Dunkerque à Barcelone, de clocher en clocher. Ils mesurent très peu de longueurs, et beaucoup d’angles."
+   "Avant 1791, la France utilise des centaines d’unités de longueur. On en veut une seule, la même pour tous.",
+   "On choisit la Terre : le mètre sera le dix-millionième de la distance du pôle à l’équateur. Delambre et Méchain mesurent alors le méridien, de Dunkerque à Barcelone, presque sans règle : avec des angles."
   ],
   "portrait": {
    "name": "Jean-Baptiste Delambre",
@@ -22,60 +22,63 @@
  "sections": [
   {
    "id": "a",
-   "court": "La loi",
-   "title": "Comment trouver un côté ?",
-   "titleAr": "قانون الجيوب",
+   "court": "La loi des sinus",
+   "title": "Comment s’en servir ?",
+   "titleAr": "قانون الجيب",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Dans un triangle $ABC$, on note $a=BC$, $b=AC$, $c=AB$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{exprimer}{Exprimer} l’aire de $ABC$ de trois façons, avec $\\sin\\widehat A$, $\\sin\\widehat B$ et $\\sin\\widehat C$."
-     ],
-     "indice": "La hauteur issue de $B$ mesure $c\\sin\\widehat A$.",
-     "etapes": [
+      "Dans un triangle $ABC$, on note $\\hat A$, $\\hat B$ et $\\hat C$ les angles. On veut montrer :",
       {
-       "titre": "Calculer l’aire",
-       "body": [
-        "$S=\\dfrac12bc\\sin\\widehat A=\\dfrac12ac\\sin\\widehat B=\\dfrac12\\blank[a1]{ab}\\sin\\widehat C$."
-       ]
+       "t": "eq",
+       "text": "$\\frac{BC}{\\sin\\hat A}=\\frac{AC}{\\sin\\hat B}=\\frac{AB}{\\sin\\hat C}$",
+       "encadre": true
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "meridien2",
+       "recit": true,
+       "aspect": 1.4902,
+       "alt": "Un triangle et sa hauteur, qui sert aux deux triangles rectangles",
+       "legend": "Une hauteur, deux triangles rectangles"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "En déduire la loi des sinus."
-     ],
-     "etapes": [
       {
-       "titre": "Diviser par $\\frac12abc$",
-       "body": [
-        {
-         "t": "eq",
-         "text": "$\\frac{\\sin\\widehat A}a=\\frac{\\sin\\widehat B}b=\\frac{\\sin\\widehat C}c$",
-         "encadre": true
-        }
+       "t": "ol",
+       "items": [
+        "On trace la hauteur $[AH]$. \\mot{exprimer}{Exprimer} $AH$ avec $\\sin\\hat C$, puis avec $\\sin\\hat B$.",
+        "\\mot{deduire}{En déduire} l’égalité entre $\\dfrac{AC}{\\sin\\hat B}$ et $\\dfrac{AB}{\\sin\\hat C}$.",
+        "Comment obtenir l’autre égalité ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Dans un triangle, on connaît un côté et deux angles. Peut-on calculer tout le reste ?"
      ],
      "etapes": [
       {
-       "titre": "Compléter le triangle",
+       "q": 1,
+       "titre": "Regarder les triangles rectangles",
        "body": [
-        "Oui. Le troisième angle vaut $180^\\circ$ moins les deux autres, puis la loi donne les deux côtés manquants. \\blank[a2]{Une seule} longueur suffit."
+        "$AH=AC\\,\\sin\\hat C$ et $AH=\\blank[a1]{AB}\\,\\sin\\hat B$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Égaler",
+       "body": [
+        "$AC\\,\\sin\\hat C=AB\\,\\sin\\hat B$. On divise par $\\sin\\hat B\\,\\sin\\hat C$, qui n’est pas nul."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Changer de hauteur",
+       "body": [
+        "On refait le même calcul avec la hauteur issue de $\\blank[a2]{B}$."
        ]
       }
      ]
@@ -84,112 +87,167 @@
   },
   {
    "id": "b",
-   "court": "La chaîne",
-   "title": "Comment continuer ?",
-   "titleAr": "التثليث",
+   "court": "Le premier triangle",
+   "title": "Combien jusqu’à I ?",
+   "titleAr": "المثلث الأول",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "La base mesure $AC=5$ km. Dans $ABC$ : $\\widehat A=62^\\circ$ et $\\widehat C=71^\\circ$. Dans $BCD$ : $\\widehat B=58^\\circ$ et $\\widehat C=66^\\circ$.",
+      "On place des points de chaque côté du méridien : Dunkerque $D$, Watten $W$, Cassel $C$, Fiefs $F$ et Béthune $B$. Le méridien coupe $[WC]$ en $I$, $[CF]$ en $J$ et $[FB]$ en $K$. On cherche $DK$.",
+      "Une seule longueur est mesurée au sol : $DW=13\\,237$ toises. La toise est l’unité de l’époque, un peu moins de $2$ m.",
+      {
+       "t": "table",
+       "head": [
+        "Triangle",
+        "Angles"
+       ],
+       "rows": [
+        [
+         "$DWC$",
+         "$\\hat D=43°$, $\\hat W=74°$, $\\hat C=63°$"
+        ],
+        [
+         "$WCF$",
+         "$\\hat W=70°$, $\\hat C=80°$, $\\hat F=30°$"
+        ],
+        [
+         "$CFB$",
+         "$\\hat C=39°$, $\\hat F=63°$, $\\hat B=78°$"
+        ]
+       ]
+      },
+      "L’angle entre $[DW]$ et le méridien vaut $30°$.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "meridien",
        "recit": true,
-       "aspect": 1.2195,
-       "alt": "Deux triangles accolés ABC et BCD, avec la base AC de 5 km",
-       "legend": "Une seule longueur, puis des angles"
+       "aspect": 1.696,
+       "alt": "Une chaîne de trois triangles suit le méridien, de Dunkerque jusqu’à Béthune",
+       "legend": "De triangle en triangle"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} $\\widehat{ABC}$, puis $AB$ et $BC$."
-     ],
-     "indice": "$\\dfrac{AB}{\\sin71^\\circ}=\\dfrac{AC}{\\sin\\widehat{ABC}}$.",
-     "etapes": [
       {
-       "titre": "Résoudre le premier triangle",
-       "body": [
-        "$\\widehat{ABC}=180^\\circ-62^\\circ-71^\\circ=\\blank[a3]{47^\\circ}$.",
+       "t": "ol",
+       "items": [
         {
-         "t": "lignes",
-         "items": [
-          {
-           "label": "$AB$",
-           "text": "$\\dfrac{5\\sin71^\\circ}{\\sin47^\\circ}\\approx6{,}46\\text{ km}$"
-          },
-          {
-           "label": "$BC$",
-           "text": "$\\dfrac{5\\sin62^\\circ}{\\sin47^\\circ}\\approx6{,}04\\text{ km}$"
-          }
-         ]
+         "text": "\\mot{calculer}{Calculer} l’angle $\\widehat{WID}$.",
+         "indice": "La somme des angles d’un triangle vaut $180°$."
+        },
+        "Calculer $DI$, puis $WI$.",
+        {
+         "text": "Calculer $WC$. En déduire $CI$.",
+         "indice": "Utiliser le grand triangle $DWC$."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Le côté $[BC]$ devient la nouvelle base. Calculer $BD$."
      ],
      "etapes": [
       {
-       "titre": "Avancer d’un triangle",
+       "q": 1,
+       "titre": "Compléter à 180°",
        "body": [
-        "$\\widehat{BDC}=180^\\circ-58^\\circ-66^\\circ=56^\\circ$, donc $BD=\\dfrac{6{,}04\\sin66^\\circ}{\\sin56^\\circ}\\approx\\blank[a4]{6{,}65}$ km."
+        "$180-74-30=\\blank[a3]{76}$ degrés."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer la distance $AD$, que personne n’a mesurée."
-     ],
-     "indice": "Relation d’Al-Kashi dans $ABD$, avec $\\widehat{ABD}=\\widehat{ABC}+58^\\circ$.",
-     "etapes": [
+      },
       {
-       "titre": "Relier $A$ et $D$",
+       "q": 2,
+       "titre": "Appliquer la loi",
        "body": [
-        "$\\widehat{ABD}=47^\\circ+58^\\circ=\\blank[a5]{105^\\circ}$.",
         {
          "t": "calc",
          "rows": [
           [
            "",
-           "AD^2",
+           "DI",
            "=",
-           "AB^2+BD^2-2\\,AB\\cdot BD\\cos105^\\circ"
+           "\\dfrac{\\sin74°}{\\sin76°}\\times13\\,237\\approx\\blank[a4]{13\\,114}"
           ],
           [
            "",
-           "",
-           "\\approx",
-           "108{,}3"
+           "WI",
+           "=",
+           "\\dfrac{\\sin30°}{\\sin76°}\\times13\\,237\\approx6821"
           ]
          ]
-        },
-        "Donc $AD\\approx\\blank[a6]{10{,}4}$ km."
+        }
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Changer de triangle",
+       "body": [
+        "$WC=\\dfrac{\\sin43°}{\\sin63°}\\times13\\,237\\approx10\\,132$, donc $CI=WC-WI\\approx\\blank[a5]{3311}$ toises."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Jusqu’au bout",
+   "title": "Et la longueur DK ?",
+   "titleAr": "الطول الكامل",
+   "blocks": [
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "L’arc de Dunkerque à Barcelone mesure $551\\,584$ toises et couvre environ $9{,}67^\\circ$ de latitude. Combien de toises vaut le mètre ?"
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Calculer les angles $\\widehat{CIJ}$ et $\\widehat{CJI}$, puis $IJ$ et $CJ$.",
+         "indice": "Deux angles opposés sont égaux."
+        },
+        "Calculer $CF$. En déduire $FJ$.",
+        "Calculer l’angle $\\widehat{FKJ}$, puis $JK$.",
+        "En déduire $DK$. Le comparer à la vraie valeur, environ $30\\,000$ toises.",
+        "La mesure complète a donné $1$ m $=0{,}513074$ toise. Convertir $551\\,584$ toises, la distance de Dunkerque à Barcelone."
+       ]
+      }
      ],
-     "indice": "Le quart du tour de la Terre fait $90^\\circ$ et dix millions de mètres.",
      "etapes": [
       {
-       "titre": "Définir le mètre",
+       "q": 1,
+       "titre": "Passer dans CIJ",
        "body": [
-        "Quart de méridien : $551\\,584\\times\\dfrac{90}{9{,}67}\\approx5\\,134\\,000$ toises. Un mètre vaut environ $\\blank[a7]{0{,}513}$ toise."
+        "$\\widehat{CIJ}=76°$ et $\\widehat{CJI}=180-80-76=\\blank[a6]{24}$ degrés.",
+        "$IJ=\\dfrac{\\sin80°}{\\sin24°}\\times3311\\approx8016$ et $CJ=\\dfrac{\\sin76°}{\\sin24°}\\times3311\\approx7898$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Passer dans WCF",
+       "body": [
+        "$CF=\\dfrac{\\sin70°}{\\sin30°}\\times10\\,132\\approx19\\,042$, donc $FJ\\approx11\\,144$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Passer dans FJK",
+       "body": [
+        "$\\widehat{FKJ}=180-24-63=93°$, donc $JK=\\dfrac{\\sin63°}{\\sin93°}\\times11\\,144\\approx9943$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Additionner",
+       "body": [
+        "$DK=DI+IJ+JK\\approx\\blank[a7]{31\\,073}$ toises. L’écart est d’environ $4 \\%$ : les angles sont arrondis au degré."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Convertir",
+       "body": [
+        "$\\dfrac{551\\,584}{0{,}513074}\\approx1\\,075\\,057$ m, soit $\\blank[a8]{1075}$ km."
        ]
       }
      ]
@@ -201,8 +259,8 @@
       {
        "t": "ul",
        "items": [
-        "Loi des sinus : $\\dfrac a{\\sin\\widehat A}=\\dfrac b{\\sin\\widehat B}=\\dfrac c{\\sin\\widehat C}$.",
-        "Une longueur bien mesurée et des angles : la triangulation a dessiné toutes les cartes avant les satellites."
+        "Avec une longueur et des angles, la loi des sinus donne toutes les autres longueurs.",
+        "Le vrai calcul a pris sept ans et environ $90$ triangles. Il ne manquait que $0{,}2$ mm à leur mètre."
        ]
       }
      ]

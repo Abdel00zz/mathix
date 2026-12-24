@@ -2,104 +2,78 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Quel laçage use le moins de lacet ?",
-  "titleAr": "أيّ ربط للحذاء هو الأقصر؟",
+  "title": "Comment lacer ses chaussures ?",
+  "titleAr": "كيف نربط الحذاء؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Une chaussure a deux rangées de trous. Le lacet passe par chaque trou une seule fois. On croise, on tire tout droit, on fait un zigzag…",
-   "Combien de façons y a-t-il ? Et laquelle demande le lacet le plus court ? Deux questions simples, deux belles idées : compter sans oublier, et comparer sans calculatrice."
+   "Deux rangées de trous, un lacet. On part d’en haut, on descend, on remonte. Cela semble simple.",
+   "Pourtant, il existe des dizaines de façons de le faire. Combien ? Et laquelle demande le moins de lacet ?"
   ]
  },
  "sections": [
   {
    "id": "a",
-   "court": "Compter",
-   "title": "Combien de laçages différents ?",
-   "titleAr": "عدد طرق الربط",
+   "court": "Les règles",
+   "title": "Que fait le lacet ?",
+   "titleAr": "قواعد الربط",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "La chaussure a $6$ rangées, donc $12$ trous. Le lacet part du trou en haut à gauche et finit en haut à droite. Il passe une fois dans chaque trou et \\textbf{change de côté à chaque fois}.",
+      "Une chaussure a deux rangées de $n$ œillets. Deux œillets voisins sont à la distance $d$ en hauteur, et $e$ en largeur.",
+      {
+       "t": "ul",
+       "items": [
+        "Le lacet part d’un œillet du haut et finit à l’autre.",
+        "Il passe une seule fois par chaque œillet, toujours en ligne droite.",
+        "Il change de côté à chaque pas. Il commence par descendre, et ne remonte pas avant d’être arrivé en bas."
+       ]
+      },
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "lacet",
        "recit": true,
-       "aspect": 1.1757,
-       "alt": "Trois laçages à six rangées : croisé 54 cm, droit 58,8 cm, magasin 60,5 cm",
-       "legend": "Trois laçages de la même chaussure"
+       "aspect": 1.5397,
+       "alt": "Trois laçages d’une chaussure à deux rangées de cinq œillets : zigzag, européen, gavage",
+       "legend": "Trois façons de lacer deux rangées de cinq œillets"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Dans quel ordre le lacet visite-t-il les côtés gauche et droit ?"
-     ],
-     "indice": "Écrire G ou D pour chacun des $12$ trous.",
-     "etapes": [
       {
-       "titre": "Suivre le lacet",
-       "body": [
-        "G, D, G, D… : six fois à gauche et six fois à droite, en alternance."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Combien d’ordres possibles pour les trous de gauche ? Pour ceux de droite ?"
-     ],
-     "indice": "Le premier trou de gauche est imposé, le dernier de droite aussi.",
-     "etapes": [
-      {
-       "titre": "Placer les trous",
-       "body": [
-        "À gauche, le premier est fixé. Il reste $5$ trous à ordonner : $5!=\\blank[a1]{120}$ façons. À droite, c’est le dernier qui est fixé : encore $\\blank[a2]{120}$ façons."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire le nombre de laçages."
-     ],
-     "etapes": [
-      {
-       "titre": "Multiplier les choix",
-       "body": [
-        "Chaque ordre de gauche va avec chaque ordre de droite :",
+       "t": "ol",
+       "items": [
         {
-         "t": "eq",
-         "text": "$120\\times120=14\\,400$",
-         "encadre": true
+         "text": "Pourquoi les deux œillets du bas sont-ils toujours reliés directement ?",
+         "indice": "Que se passe-t-il si le lacet remonte trop tôt ?"
+        },
+        {
+         "text": "Combien de segments le lacet trace-t-il entre les $2n$ œillets ?",
+         "indice": "Compter les segments d’un chemin qui passe par $3$ points, puis $4$."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{donner}{Donner} la formule pour $n$ rangées."
      ],
      "etapes": [
       {
-       "titre": "Généraliser",
+       "q": 1,
+       "titre": "Raisonner par l’absurde",
        "body": [
-        {
-         "t": "eq",
-         "text": "$\\big((n-1)!\\big)^2$",
-         "encadre": true,
-         "label": "Laçages pour $n$ rangées"
-        }
+        "Le lacet arrive à un œillet du bas. S’il remonte, il ne redescend plus : l’autre œillet du bas serait oublié. C’est impossible. Il va donc directement à l’autre."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Compter les segments",
+       "body": [
+        "Un chemin qui passe une fois par $2n$ points a $\\blank[a1]{2n-1}$ segments. Pour $n=5$, cela fait $9$."
        ]
       }
      ]
@@ -108,124 +82,191 @@
   },
   {
    "id": "b",
-   "court": "Mesurer",
-   "title": "Quel est le plus court ?",
+   "court": "Compter",
+   "title": "Combien de laçages ?",
+   "titleAr": "عدد طرق الربط",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Pour mieux voir, on déplie le lacet : à chaque pas, on avance d’une colonne vers la droite. Les colonnes représentent tour à tour le côté gauche et le côté droit. Le lacet devient une courbe.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "lacet2",
+       "recit": true,
+       "aspect": 1.8833,
+       "alt": "Le lacet déplié devient une courbe qui descend puis remonte sur une grille de cinq lignes et dix colonnes",
+       "legend": "Un laçage devient une courbe"
+      }
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Combien de colonnes faut-il pour $2n$ œillets ? Que peut-on dire de la courbe sur chaque ligne ?",
+         "indice": "Chaque ligne contient deux œillets de la chaussure."
+        },
+        {
+         "text": "On connaît seulement la descente. Pourquoi connaît-on toute la courbe ?",
+         "indice": "La remontée passe par ce qui reste."
+        },
+        "Le lacet va directement du haut au bas. Combien de courbes ?",
+        {
+         "text": "Il s’arrête à une seule hauteur intermédiaire. Combien de courbes ?",
+         "indice": "Choisir la hauteur. Puis choisir : un segment horizontal, ou non."
+        },
+        "Il s’arrête à $k$ hauteurs intermédiaires. Combien de courbes ? Quelles sont les valeurs possibles de $k$ ?",
+        {
+         "text": "\\mot{deduire}{En déduire} le nombre total de laçages.",
+         "indice": "Reconnaître la formule du binôme."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Lire la grille",
+       "body": [
+        "La courbe avance d’une colonne à chaque œillet : il faut $\\blank[a2]{2n}$ colonnes. Sur chaque ligne, elle passe par exactement deux œillets, un de chaque côté."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Compléter",
+       "body": [
+        "La remontée passe par tous les œillets que la descente a laissés, du bas vers le haut. Il n’y a pas de choix : la descente décide de tout."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Compter sans arrêt",
+       "body": [
+        "Un seul segment relie le haut au bas : $\\blank[a3]{1}$ courbe."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Compter avec un arrêt",
+       "body": [
+        "Il y a $n-2$ hauteurs entre le haut et le bas. À cette hauteur, le lacet repart aussitôt, ou il trace d’abord un segment horizontal : $2$ choix. En tout, $\\blank[a4]{2(n-2)}$ courbes."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Généraliser",
+       "body": [
+        "On choisit $k$ hauteurs parmi $n-2$, puis $2$ possibilités à chacune : $\\blank[a5]{2^k\\dbinom{n-2}k}$ courbes, avec $0\\le k\\le n-2$."
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Additionner",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "N",
+           "=",
+           "\\sum_{k=0}^{n-2}\\dbinom{n-2}k2^k"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "(2+1)^{n-2}"
+          ]
+         ]
+        },
+        {
+         "t": "eq",
+         "text": "$N=3^{\\,n-2}$",
+         "encadre": true
+        },
+        "Pour deux rangées de $5$ œillets : $3^3=\\blank[a6]{27}$ laçages."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "La longueur",
+   "title": "Lequel est plus court ?",
    "titleAr": "أقصر ربط",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Deux trous face à face sont à $4$ cm. Deux rangées voisines sont à $3$ cm."
+      "On note $\\ell_1=\\sqrt{e^2+d^2}$ la longueur d’un pas qui descend d’un œillet, $\\ell_2=\\sqrt{e^2+4d^2}$ celle d’un pas qui descend de deux œillets."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{calculer}{Calculer} la longueur d’une diagonale entre deux rangées voisines, puis le lacet du laçage croisé."
-     ],
-     "indice": "Un triangle rectangle de côtés $3$ et $4$.",
-     "etapes": [
       {
-       "titre": "Mesurer le croisé",
-       "body": [
-        "Diagonale : $\\sqrt{4^2+3^2}=\\blank[a3]{5}$ cm. Le croisé a un trait horizontal et $10$ diagonales : $4+10\\times5=\\blank[a4]{54}$ cm."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Calculer la longueur des laçages droit et magasin."
-     ],
-     "indice": "Compter les segments de chaque sorte sur la figure.",
-     "etapes": [
-      {
-       "titre": "Mesurer les deux autres",
-       "body": [
+       "t": "ol",
+       "items": [
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "\\text{droit}",
-           "=",
-           "5\\times4+2\\times5+4\\sqrt{4^2+6^2}"
-          ],
-          [
-           "",
-           "",
-           "\\approx",
-           "58{,}8\\text{ cm}"
-          ]
-         ]
+         "text": "\\mot{calculer}{Calculer} la longueur du zigzag pour $2\\times5$ œillets, puis pour $2n$ œillets.",
+         "indice": "Compter les diagonales, puis l’horizontale du bas."
         },
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "\\text{magasin}",
-           "=",
-           "5\\times4+5\\times5+\\sqrt{4^2+15^2}"
-          ],
-          [
-           "",
-           "",
-           "\\approx",
-           "60{,}5\\text{ cm}"
-          ]
-         ]
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On revient au cas général : largeur $e$, espacement $d$, $n$ rangées. On pose $s=\\sqrt{e^2+d^2}$ et $r=\\sqrt{e^2+4d^2}$. \\mot{montrer}{Montrer que} $\\text{droit}-\\text{croisé}=(n-2)(e+r-2s)$."
-     ],
-     "indice": "Le droit a $n-1$ traits horizontaux, $2$ petites diagonales et $n-2$ grandes.",
-     "etapes": [
-      {
-       "titre": "Soustraire",
-       "body": [
-        "Croisé : $e+2(n-1)s$. Droit : $(n-1)e+2s+(n-2)r$.",
+         "text": "Calculer la longueur du laçage européen pour $2\\times5$ œillets, puis pour $2n$ œillets avec $n$ impair.",
+         "indice": "Compter à part : les horizontales, les pas de $1$ œillet, les pas de $2$ œillets."
+        },
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "\\text{droit}-\\text{croisé}",
-           "=",
-           "(n-2)e+(n-2)r-2(n-2)s"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "(n-2)(e+r-2s)"
-          ]
-         ]
+         "text": "\\mot{comparer}{Comparer} ces deux laçages pour $2\\times5$ œillets.",
+         "indice": "Dans la grille dépliée, deux pas de $1$ forment un segment : le chemin direct."
+        },
+        {
+         "text": "Calculer la longueur du gavage pour $2\\times5$ œillets, puis pour $2n$ œillets.",
+         "indice": "Une seule grande diagonale remonte tout."
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que $2s\\le e+r$ sans calculer de racine. Conclure."
      ],
-     "indice": "Prendre $\\vec u(e\\,;0)$ et $\\vec v(e\\,;2d)$, puis comparer $\\|\\vec u+\\vec v\\|$ et $\\|\\vec u\\|+\\|\\vec v\\|$.",
      "etapes": [
       {
-       "titre": "Utiliser l’inégalité triangulaire",
+       "q": 1,
+       "titre": "Mesurer le zigzag",
        "body": [
-        "$\\vec u+\\vec v$ a pour coordonnées $(2e\\,;2d)$, donc $\\|\\vec u+\\vec v\\|=\\blank[a5]{2s}$. L’inégalité triangulaire donne $2s\\le e+r$.",
-        "Le croisé bat toujours le droit, pour toutes les chaussures."
+        "$4$ descentes, $4$ montées et une horizontale : $L=8\\ell_1+e$.",
+        "Pour $2n$ œillets : $L=\\blank[a7]{(2n-2)\\sqrt{e^2+d^2}+e}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Mesurer l’européen",
+       "body": [
+        "$4$ horizontales, $2$ pas de $1$ et $3$ pas de $2$ : $L=4e+2\\ell_1+3\\ell_2$.",
+        "Pour $n$ impair, il y a $n-1$ horizontales, $2$ pas de $1$ et $n-2$ pas de $2$ : $L=(n-1)e+2\\ell_1+\\blank[a8]{(n-2)}\\,\\ell_2$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer",
+       "body": [
+        "La différence vaut $3e+3\\ell_2-6\\ell_1=3(e+\\ell_2-2\\ell_1)$.",
+        "Sur la grille, deux pas de $1$ vont tout droit. Une horizontale puis un pas de $2$ mènent au même point en faisant un détour : $2\\ell_1<e+\\ell_2$. Le plus court est le \\blank[a9]{zigzag}."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Mesurer le gavage",
+       "body": [
+        "$4$ descentes de $1$, $4$ horizontales et une remontée de $4$ œillets : $L=4\\ell_1+4e+\\sqrt{e^2+16d^2}$.",
+        "Pour $2n$ œillets : $L=(n-1)(\\ell_1+e)+\\sqrt{e^2+\\blank[a10]{(n-1)^2}\\,d^2}$."
        ]
       }
      ]
@@ -237,8 +278,9 @@
       {
        "t": "ul",
        "items": [
-        "Pour compter des parcours : on fixe ce qui est imposé, puis on multiplie les choix.",
-        "L’inégalité triangulaire $\\|\\vec u+\\vec v\\|\\le\\|\\vec u\\|+\\|\\vec v\\|$ compare des longueurs sans les calculer."
+        "Changer de dessin aide à compter : ici, un lacet devient une courbe.",
+        "$\\displaystyle\\sum_{k=0}^m\\dbinom mk2^k=3^m$ : c’est la formule du binôme.",
+        "Avec des règles plus souples, une étude de 2002 trouve $51\\,840$ laçages pour $2\\times5$ œillets."
        ]
       }
      ]

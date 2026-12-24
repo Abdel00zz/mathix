@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment faire danser des drones ?",
-  "titleAr": "كيف نجعل الطائرات المسيّرة ترقص؟",
+  "title": "Le déplacement des drones",
+  "titleAr": "حركة الطائرات المسيّرة",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "La nuit tombe, des centaines de drones dessinent une étoile qui tourne et grandit. Personne ne pilote chaque drone. On envoie à tous la même formule.",
-   "Tourner, agrandir, décaler : chaque mouvement est une opération sur un nombre complexe. Un seul calcul remplace des cosinus et des sinus."
+   "En 2012, à Linz, $49$ drones volent ensemble dans la nuit. En 2021, à Shenzhen, ils sont $5200$.",
+   "Personne ne pilote chaque drone à la main. Un ordre est une formule : elle dit à chaque drone où aller. Lisons quelques ordres."
   ],
   "portrait": {
    "name": "Leonhard Euler",
@@ -22,81 +22,84 @@
  "sections": [
   {
    "id": "a",
-   "court": "Le cercle",
-   "title": "Comment placer huit drones ?",
-   "titleAr": "توزيع ثماني طائرات",
+   "court": "Décoller",
+   "title": "Quelle forme en l’air ?",
+   "titleAr": "الإقلاع",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Le plan est rapporté à un repère orthonormé, en mètres. Le premier drone est au point d’affixe $z_0=3$. On pose $\\omega=\\mathrm e^{i\\frac\\pi4}$ et $z_{n+1}=\\omega z_n$.",
+      "Chaque drone a trois coordonnées $(x\\,;y\\,;z)$, où $z$ est sa hauteur. Sa position vue de dessus est le nombre complexe $\\rho=x+iy$.",
+      "Au départ, tous les drones sont au sol. Ils reçoivent l’ordre $f(x,y,z)=(x\\,;y\\,;x^2+y^2+1)$.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "drones",
        "recit": true,
-       "aspect": 1.1579,
-       "alt": "Huit drones en cercle, chacun à 45 degrés du précédent",
-       "legend": "Multiplier, c’est tourner",
-       "width": "500px"
+       "aspect": 1.5439,
+       "alt": "Une grille de drones au sol s’élève et prend la forme d’un bol",
+       "legend": "Du sol à la forme : chacun monte à sa hauteur"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{exprimer}{Exprimer} $z_n$. Que vaut $z_8$ ?"
-     ],
-     "etapes": [
       {
-       "titre": "Reconnaître une suite",
-       "body": [
-        "$z_n=3\\,\\omega^n=3\\,\\mathrm e^{i\\frac{n\\pi}4}$. Pour $n=8$, l’angle vaut $2\\pi$ : $z_8=\\blank[a1]{3}=z_0$."
+       "t": "ol",
+       "items": [
+        "Que vaut $z$ au départ ?",
+        {
+         "text": "Où vont les drones alignés au sol sur la droite $y=x$ ?",
+         "indice": "Remplacer $y$ par $x$ dans $f$."
+        },
+        {
+         "text": "Quelle forme l’essaim prend-il ?",
+         "indice": "Tous les drones à la même distance $r$ de l’axe montent à la même hauteur."
+        },
+        "On applique ensuite $g(\\rho)=\\dfrac12(\\rho+\\bar\\rho)$, sans changer la hauteur. \\mot{resoudre}{Résoudre} $g(\\rho)=\\rho$. Quels drones ne bougent pas ?",
+        {
+         "text": "\\mot{donner}{Donner} $\\operatorname{Re}(g(\\rho))$ et $\\operatorname{Im}(g(\\rho))$. Quelle est la transformation $g$ ?",
+         "indice": "$\\rho+\\bar\\rho=2\\operatorname{Re}(\\rho)$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $z_0+z_1+\\dots+z_7=0$. Que dire du centre du groupe ?"
      ],
-     "indice": "Somme des termes d’une suite géométrique.",
      "etapes": [
       {
-       "titre": "Additionner",
+       "q": 1,
+       "titre": "Lire la hauteur",
        "body": [
-        "$3\\times\\dfrac{1-\\omega^8}{1-\\omega}=\\blank[a2]{0}$, car $\\omega^8=1$. Le centre du groupe est toujours $\\blank[a3]{O}$."
+        "Au sol, $z=\\blank[a1]{0}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Montrer que deux drones voisins sont à $6\\sin\\dfrac\\pi8$ mètres."
-     ],
-     "indice": "$|\\omega-1|=\\left|\\mathrm e^{i\\frac\\pi8}\\right|\\times\\left|\\mathrm e^{i\\frac\\pi8}-\\mathrm e^{-i\\frac\\pi8}\\right|$.",
-     "etapes": [
+      },
       {
-       "titre": "Factoriser par l’angle moitié",
+       "q": 2,
+       "titre": "Remplacer",
        "body": [
-        "$\\omega-1=\\mathrm e^{i\\frac\\pi8}\\times\\blank[a4]{2i\\sin\\dfrac\\pi8}$. Donc $|z_1-z_0|=3\\times2\\sin\\dfrac\\pi8\\approx2{,}30$ m."
+        "$(x\\,;x\\,;0)$ devient $(x\\,;x\\,;\\blank[a2]{2x^2+1})$. Ces drones dessinent une parabole, dans le plan $y=x$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Pour la sécurité, il faut au moins $2$ m entre deux drones. Combien peut-on en placer, au plus, sur ce cercle ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Résoudre",
+       "q": 3,
+       "titre": "Reconnaître la surface",
        "body": [
-        "Avec $n$ drones : $6\\sin\\dfrac\\pi n\\ge2$, donc $\\dfrac\\pi n\\ge\\arcsin\\dfrac13\\approx0{,}3398$ et $n\\le9{,}24$. Au plus $\\blank[a5]{9}$ drones."
+        "À la distance $r$ de l’axe, la hauteur est $r^2+1$. C’est une parabole qui tourne autour de l’axe $(Oz)$ : un paraboloïde, un grand bol."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Chercher les points fixes",
+       "body": [
+        "$\\dfrac12(\\rho+\\bar\\rho)=\\rho\\iff\\bar\\rho=\\rho$ : $\\rho$ est réel, donc $y=\\blank[a3]{0}$."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Reconnaître la transformation",
+       "body": [
+        "$\\operatorname{Re}(g(\\rho))=x$ et $\\operatorname{Im}(g(\\rho))=\\blank[a4]{0}$. Tous les drones arrivent dans le plan $y=0$, sans changer $x$ ni $z$ : $g$ est la \\blank[a5]{projection} orthogonale sur ce plan."
        ]
       }
      ]
@@ -105,81 +108,189 @@
   },
   {
    "id": "b",
-   "court": "La spirale",
-   "title": "Comment les faire partir ?",
-   "titleAr": "الحركة الحلزونية",
+   "court": "Agrandir",
+   "title": "Que fait l’ordre h ?",
+   "titleAr": "التكبير",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Au final, chaque drone suit la règle $z'=(1+i)z-2i$, une fois par seconde.",
+      "Le troisième ordre est $h(\\rho)=2\\rho+2i$. La hauteur ne change toujours pas.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "drones2",
        "recit": true,
-       "aspect": 1.0263,
-       "alt": "Les positions successives d’un drone forment une spirale autour du point d’affixe 2",
-       "legend": "Tourner et grandir : une spirale",
-       "width": "420px"
+       "aspect": 1.4603,
+       "alt": "Vue de dessus : chaque drone s’éloigne du drone D0 sur une droite, à une distance double",
+       "legend": "Que devient l’essaim vu de dessus ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Quel point $\\Omega$ reste immobile ?"
+      {
+       "t": "ol",
+       "items": [
+        "Résoudre $h(\\rho)=\\rho$. Quels drones ne bougent pas ?",
+        "Un drone $D$ est en $(x\\,;y\\,;2)$. Donner les coordonnées de sa nouvelle place $D'$.",
+        {
+         "text": "Le drone $D_0$ est en $(0\\,;-2\\,;2)$. \\mot{calculer}{Calculer} les coordonnées de $\\overrightarrow{D_0D}$ et de $\\overrightarrow{D_0D'}$.",
+         "indice": "Affixe d’un vecteur : arrivée moins départ."
+        },
+        "Calculer les distances $D_0D$ et $D_0D'$.",
+        "Quelle est la transformation $h$, à une hauteur donnée ?"
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Résoudre $z=z'$",
+       "q": 1,
+       "titre": "Résoudre",
        "body": [
-        "$z=(1+i)z-2i$ donne $iz=2i$, donc $z=\\blank[a6]{2}$."
+        "$2\\rho+2i=\\rho\\iff\\rho=\\blank[a6]{-2i}$ : les drones au-dessus du point $(0\\,;-2)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Séparer les coordonnées",
+       "body": [
+        "$h(\\rho)=2x+i(2y+2)$, donc $D'(2x\\,;\\blank[a7]{2y+2}\\,;2)$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Soustraire",
+       "body": [
+        "$\\overrightarrow{D_0D}(x\\,;y+2\\,;0)$ et $\\overrightarrow{D_0D'}(2x\\,;2y+4\\,;0)$ : $\\overrightarrow{D_0D'}=\\blank[a8]{2}\\,\\overrightarrow{D_0D}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Prendre le module",
+       "body": [
+        "$D_0D=\\sqrt{x^2+(y+2)^2}$ et $D_0D'=2\\sqrt{x^2+(y+2)^2}$ : la distance double."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Reconnaître",
+       "body": [
+        "$h$ est l’homothétie de centre $D_0$ et de rapport $\\blank[a9]{2}$. L’image dans le ciel est deux fois plus grande."
        ]
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Tourner",
+   "title": "Et dans l’espace ?",
+   "titleAr": "الدوران في الفضاء",
+   "blocks": [
     {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $z'-2=(1+i)(z-2)$. En déduire la nature du mouvement."
-     ],
-     "indice": "Soustraire les deux égalités $z'=(1+i)z-2i$ et $2=(1+i)\\times2-2i$.",
-     "etapes": [
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Le quatrième ordre multiplie les coordonnées par une matrice :",
       {
-       "titre": "Lire module et argument",
-       "body": [
-        "$1+i=\\sqrt2\\,\\mathrm e^{i\\frac\\pi4}$ : à chaque seconde, le drone tourne de $\\blank[a7]{\\dfrac\\pi4}$ autour de $\\Omega$ et sa distance à $\\Omega$ est multipliée par $\\blank[a8]{\\sqrt2}$."
-       ]
+       "t": "eq",
+       "text": "$M=\\dfrac14\\begin{pmatrix}2&-\\sqrt6&-\\sqrt6\\\\\\sqrt6&3&-1\\\\\\sqrt6&-1&3\\end{pmatrix}\\qquad\\varphi(x,y,z)=M\\begin{pmatrix}x\\\\y\\\\z\\end{pmatrix}$"
+      },
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "drones3",
+       "recit": true,
+       "aspect": 1.1429,
+       "alt": "Un drone tourne autour d’une droite fixe de l’espace, d’un angle de 60 degrés",
+       "legend": "Autour de quelle droite l’essaim tourne-t-il ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Le drone part de $z_0=3$. \\mot{calculer}{Calculer} sa position après $8$ secondes."
-     ],
-     "etapes": [
       {
-       "titre": "Prendre la puissance",
-       "body": [
-        "$z_8-2=(1+i)^8\\times1$. Or $(1+i)^2=2i$, donc $(1+i)^8=(2i)^4=\\blank[a9]{16}$ et $z_8=\\blank[a10]{18}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quels drones ne bougent pas ?",
+         "indice": "Résoudre le système $MX=X$."
+        },
+        "Le drone $D$ est en $(1\\,;-2\\,;2)$. Calculer sa nouvelle place $D'$.",
+        "Avec $D_0(0\\,;-2\\,;2)$, calculer $\\overrightarrow{D_0D}$, $\\overrightarrow{D_0D'}$, puis les longueurs $D_0D$ et $D_0D'$.",
+        {
+         "text": "Calculer l’angle entre $\\overrightarrow{D_0D}$ et $\\overrightarrow{D_0D'}$.",
+         "indice": "Utiliser le produit scalaire."
+        },
+        "Quelle semble être la transformation $\\varphi$ ?",
+        "Pour atterrir, chaque drone descend tout droit. Donner la formule $\\psi(x,y,z)$ de cet ordre."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Les drones doivent rester à moins de $50$ m de $\\Omega$. Quand faut-il arrêter le mouvement ?"
      ],
-     "indice": "La distance à $\\Omega$ après $n$ secondes est $(\\sqrt2)^n$.",
      "etapes": [
       {
-       "titre": "Utiliser le logarithme",
+       "q": 1,
+       "titre": "Résoudre le système",
        "body": [
-        "$(\\sqrt2)^n<50$ équivaut à $n<\\dfrac{2\\ln50}{\\ln2}\\approx11{,}3$. On arrête après $\\blank[a11]{11}$ secondes."
+        "$MX=X$ donne, après multiplication par $4$ :",
+        {
+         "t": "eq",
+         "text": "$\\begin{cases}-2x-\\sqrt6\\,y-\\sqrt6\\,z=0\\\\\\sqrt6\\,x-y-z=0\\end{cases}$"
+        },
+        "La seconde ligne donne $y+z=\\sqrt6\\,x$. La première devient $-2x-6x=0$, donc $x=\\blank[a10]{0}$ et $z=\\blank[a11]{-y}$.",
+        "Ces drones sont sur la droite qui passe par $O$, dirigée par $\\vec u(0\\,;1\\,;-1)$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Multiplier",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "M\\begin{pmatrix}1\\\\-2\\\\2\\end{pmatrix}",
+           "=",
+           "\\dfrac14\\begin{pmatrix}2+2\\sqrt6-2\\sqrt6\\\\\\sqrt6-6-2\\\\\\sqrt6+2+6\\end{pmatrix}"
+          ]
+         ]
+        },
+        "$D'\\left(\\dfrac12\\,;\\blank[a12]{\\dfrac{\\sqrt6}4-2}\\,;\\dfrac{\\sqrt6}4+2\\right)$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Comparer les longueurs",
+       "body": [
+        "$\\overrightarrow{D_0D}(1\\,;0\\,;0)$ et $\\overrightarrow{D_0D'}\\left(\\dfrac12\\,;\\dfrac{\\sqrt6}4\\,;\\dfrac{\\sqrt6}4\\right)$.",
+        "$D_0D=1$ et $D_0D'=\\sqrt{\\dfrac14+\\dfrac6{16}+\\dfrac6{16}}=\\blank[a13]{1}$ : la distance ne change pas."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Trouver l’angle",
+       "body": [
+        "$\\overrightarrow{D_0D}\\cdot\\overrightarrow{D_0D'}=\\dfrac12=1\\times1\\times\\cos\\theta$, donc $\\theta=\\blank[a14]{\\dfrac\\pi3}$, au signe près."
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Reconnaître",
+       "body": [
+        "$D_0$ est sur la droite fixe. $D$ tourne autour d’elle à distance constante : $\\varphi$ est la \\blank[a15]{rotation} d’axe $(O,\\vec u)$ et d’angle $\\dfrac\\pi3$."
+       ]
+      },
+      {
+       "q": 6,
+       "titre": "Atterrir",
+       "body": [
+        "$\\psi(x,y,z)=(x\\,;y\\,;0)$ : la projection orthogonale sur le sol."
        ]
       }
      ]
@@ -191,8 +302,9 @@
       {
        "t": "ul",
        "items": [
-        "Multiplier par $r\\,\\mathrm e^{i\\theta}$ : tourner de $\\theta$ et agrandir de $r$.",
-        "Pour étudier $z'=az+b$, on cherche le point fixe $\\omega$ : $z'-\\omega=a(z-\\omega)$."
+        "Points fixes : on résout « image $=$ départ ». Ils révèlent la transformation.",
+        "$h(\\rho)=a\\rho+b$, avec $a$ réel, $a\\ne0$ et $a\\ne1$ : homothétie de rapport $a$.",
+        "Une matrice agit sur tout l’essaim à la fois."
        ]
       }
      ]

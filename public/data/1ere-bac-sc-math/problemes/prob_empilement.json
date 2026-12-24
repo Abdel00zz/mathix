@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment ranger le plus de canettes ?",
-  "titleAr": "كيف نرتّب أكبر عدد من العلب؟",
+  "title": "Comment empiler des boulets ?",
+  "titleAr": "كيف نكدس الكرات؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Range des pièces sur une table. En lignes et en colonnes, il reste de grands trous. Décale une rangée sur deux : tout se resserre.",
-   "En 1611, Johannes Kepler affirme que le rangement en quinconce est le meilleur, même pour des boulets dans l’espace. La preuve complète en trois dimensions attendra 1998."
+   "Le marchand empile ses oranges en pyramide. Est-ce vraiment la meilleure façon de perdre peu de place ?",
+   "Kepler l’a affirmé en 1611. Il a fallu attendre 1998 pour en avoir la preuve. Ici, on étudie la même question à plat, avec des disques."
   ],
   "portrait": {
    "name": "Johannes Kepler",
@@ -22,66 +22,62 @@
  "sections": [
   {
    "id": "a",
-   "court": "Deux rangements",
-   "title": "Quelle part remplie ?",
-   "titleAr": "نسبة الملء",
+   "court": "En carré",
+   "title": "Quelle place est perdue ?",
+   "titleAr": "ترتيب مربع",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Vues de dessus, les canettes sont des disques de rayon $1$. La \\textbf{densité} est la part de surface couverte par les disques.",
+      "Tous les disques ont un rayon de $1$. Le dessin se répète sans fin. On choisit un morceau qui se répète, et on calcule la densité : l’aire couverte par les disques divisée par l’aire du morceau.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "empilement",
        "recit": true,
-       "aspect": 2.36,
-       "alt": "Des disques en carré glissent jusqu’au rangement en quinconce",
-       "legend": "Le rangement carré se penche"
-      }
+       "aspect": 2.1509,
+       "alt": "Des disques rangés en carré, puis en hexagone ; un morceau du plan est mis en avant",
+       "legend": "Un morceau suffit pour tout connaître"
+      },
+      "Ici, les centres des disques forment des carrés."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Rangement carré : les centres forment des carrés de côté $2$. \\mot{calculer}{Calculer} la densité."
-     ],
-     "indice": "Un carré contient quatre quarts de disque.",
-     "etapes": [
       {
-       "titre": "Compter dans un carré",
-       "body": [
-        "Aire du carré : $4$. Aire couverte : $4\\times\\dfrac\\pi4=\\blank[a1]{\\pi}$. Densité : $\\dfrac\\pi4\\approx0{,}785$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quel morceau peut-on choisir ? Quelle est son aire ?",
+         "indice": "Relier quatre centres voisins."
+        },
+        "Quelle aire les disques couvrent-ils dans ce morceau ?",
+        "\\mot{calculer}{Calculer} la densité."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Rangement en quinconce : les centres forment des triangles équilatéraux de côté $2$. Calculer la densité."
      ],
-     "indice": "Un triangle contient trois secteurs de $60^\\circ$.",
      "etapes": [
       {
-       "titre": "Compter dans un triangle",
+       "q": 1,
+       "titre": "Relier les centres",
        "body": [
-        "Aire du triangle : $\\dfrac12\\times2\\times\\sqrt3=\\sqrt3$. Les trois secteurs forment un \\blank[a2]{demi-disque}, d’aire $\\dfrac\\pi2$. Densité : $\\dfrac{\\pi}{2\\sqrt3}\\approx\\blank[a3]{0{,}907}$."
+        "Un carré de côté $2$ : son aire est $\\blank[a1]{4}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{comparer}{Comparer} les deux résultats en pourcentage."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Comparer",
+       "q": 2,
+       "titre": "Assembler les parts",
        "body": [
-        "$78{,}5\\,\\%$ contre $90{,}7\\,\\%$ : le quinconce gagne environ $12$ points."
+        "Quatre quarts de disque font un disque entier : $\\blank[a2]{\\pi}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Diviser",
+       "body": [
+        "$\\dfrac\\pi4\\approx\\blank[a3]{78{,}5} \\%$. Plus d’un cinquième de la place est perdu."
        ]
       }
      ]
@@ -90,72 +86,154 @@
   },
   {
    "id": "b",
-   "court": "Entre les deux",
-   "title": "Peut-on faire mieux ?",
-   "titleAr": "هل يوجد أفضل؟",
+   "court": "En hexagone",
+   "title": "Fait-on mieux ?",
+   "titleAr": "ترتيب سداسي",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On penche les rangées d’un angle $\\theta$. Les centres forment des losanges de côté $2$ et d’angle $\\theta$."
+      "On décale une ligne sur deux : chaque disque en touche six autres."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Pourquoi faut-il $60^\\circ\\le\\theta\\le90^\\circ$ ?"
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quel morceau peut-on choisir ? Quelle est son aire ?",
+         "indice": "Relier trois centres voisins."
+        },
+        "Quelle aire les disques couvrent-ils ?",
+        "Calculer la densité et la comparer à la précédente."
+       ]
+      }
      ],
-     "indice": "Pour $\\theta<60^\\circ$, calculer la petite diagonale du losange. Pour $\\theta>90^\\circ$, on retrouve la même figure de l’autre côté.",
      "etapes": [
       {
-       "titre": "Éviter le chevauchement",
+       "q": 1,
+       "titre": "Relier trois centres",
        "body": [
-        "La petite diagonale mesure $4\\sin\\dfrac\\theta2$. Deux disques ne se chevauchent pas si elle vaut au moins $2$ : $\\sin\\dfrac\\theta2\\ge\\blank[a4]{\\dfrac12}$, donc $\\theta\\ge60^\\circ$."
+        "Un triangle \\blank[a4]{équilatéral} de côté $2$. Sa hauteur est $\\sqrt3$, son aire $\\sqrt3$."
        ]
+      },
+      {
+       "q": 2,
+       "titre": "Assembler les parts",
+       "body": [
+        "Trois parts de $60°$ font un demi-disque : $\\blank[a5]{\\dfrac\\pi2}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Diviser",
+       "body": [
+        "$\\dfrac\\pi{2\\sqrt3}\\approx\\blank[a6]{90{,}7} \\%$ : c’est bien mieux."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "Entre les deux",
+   "title": "Quel angle choisir ?",
+   "titleAr": "أفضل زاوية",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Ces deux rangements sont de la même famille : les centres de quatre disques voisins forment un parallélogramme d’angle $\\theta$.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "empilement2",
+       "recit": true,
+       "aspect": 2.36,
+       "alt": "Le parallélogramme des centres se penche de 90 à 60 degrés et la densité augmente",
+       "legend": "On penche, et la place perdue diminue"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{montrer}{Montrer que} la densité vaut $d(\\theta)=\\dfrac{\\pi}{4\\sin\\theta}$."
-     ],
-     "indice": "L’aire du losange est $2\\times2\\times\\sin\\theta$. Ses quatre angles font $360^\\circ$.",
-     "etapes": [
       {
-       "titre": "Diviser les aires",
-       "body": [
-        "Les quatre secteurs forment un disque entier, d’aire $\\blank[a5]{\\pi}$. Donc $d(\\theta)=\\dfrac{\\pi}{4\\sin\\theta}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Entre quelles valeurs $\\theta$ peut-il varier ?",
+         "indice": "Deux disques ne se chevauchent pas : la petite diagonale mesure au moins $2$."
+        },
+        {
+         "text": "Calculer l’aire $A(\\theta)$ du parallélogramme.",
+         "indice": "Ses côtés mesurent $2$."
+        },
+        {
+         "text": "Quelle aire les disques couvrent-ils ?",
+         "indice": "Les angles d’un parallélogramme font $2\\pi$."
+        },
+        "\\mot{exprimer}{Exprimer} la densité $d(\\theta)$, puis étudier ses variations.",
+        "Quel est le meilleur rangement ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Étudier les variations de $d$ et conclure."
      ],
      "etapes": [
       {
+       "q": 1,
+       "titre": "Éviter les chevauchements",
+       "body": [
+        "$\\dfrac\\pi3\\le\\theta\\le\\blank[a7]{\\dfrac{2\\pi}3}$. À chaque bout, trois disques se touchent."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Calculer l’aire",
+       "body": [
+        "La hauteur est $2\\sin\\theta$, donc $A(\\theta)=\\blank[a8]{4\\sin\\theta}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Assembler les parts",
+       "body": [
+        "Les quatre parts font un disque entier : $\\pi$."
+       ]
+      },
+      {
+       "q": 4,
        "titre": "Dériver",
        "body": [
-        "$d'(\\theta)=\\dfrac{-\\pi\\cos\\theta}{4\\sin^2\\theta}\\le0$ : la densité \\blank[a6]{diminue} de $60^\\circ$ à $90^\\circ$. Le maximum est atteint en $\\theta=\\blank[a7]{60^\\circ}$, le quinconce."
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "d(\\theta)",
+           "=",
+           "\\dfrac\\pi{4\\sin\\theta}"
+          ],
+          [
+           "",
+           "d'(\\theta)",
+           "=",
+           "-\\dfrac{\\pi\\cos\\theta}{4\\sin^2\\theta}"
+          ]
+         ]
+        },
+        "$d$ diminue de $\\dfrac\\pi3$ à $\\dfrac\\pi2$, puis augmente de $\\dfrac\\pi2$ à $\\dfrac{2\\pi}3$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Une caisse carrée mesure $80$ cm. Les canettes ont $8$ cm de diamètre. Combien en met-on en carré ? en quinconce ?"
-     ],
-     "indice": "En quinconce, deux rangées sont distantes de $4\\sqrt3$ cm. Les rangées ont $10$ puis $9$ canettes.",
-     "etapes": [
+      },
       {
-       "titre": "Remplir la caisse",
+       "q": 5,
+       "titre": "Conclure",
        "body": [
-        "En carré : $10\\times10=100$. En quinconce : $1+\\dfrac{80-8}{4\\sqrt3}\\approx11{,}4$, donc $11$ rangées : $6$ de $10$ et $5$ de $9$. Total : $\\blank[a8]{105}$ canettes."
+        "Le maximum est aux deux bouts : $d\\left(\\dfrac\\pi3\\right)=\\dfrac\\pi{2\\sqrt3}$. C’est le rangement \\blank[a9]{hexagonal}. Le carré, à $\\dfrac\\pi2$, est le moins bon de la famille."
        ]
       }
      ]
@@ -167,8 +245,8 @@
       {
        "t": "ul",
        "items": [
-        "Densité du rangement carré : $\\dfrac\\pi4$. En quinconce : $\\dfrac{\\pi}{2\\sqrt3}$.",
-        "Les abeilles font le même choix : leurs alvéoles sont des hexagones."
+        "La densité se calcule sur un seul morceau qui se répète.",
+        "Axel Thue, 1890 : dans le plan, aucun rangement de disques égaux ne fait mieux que l’hexagone."
        ]
       }
      ]

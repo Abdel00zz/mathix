@@ -53,7 +53,11 @@ export class Figure {
 export function creerFigure(hote: HTMLElement, options?: Options | string): Figure;
 export function monteTout(racine?: ParentNode, options?: Omit<Options, 'code'>): Figure[];
 export function definisElement(nom?: string): void;
-export function choisisKatex(katex: unknown): void;
+export function choisisKatex(katex: unknown, couleurs?: Record<string, string>): void;
+/** Texte LaTeX (phrase ou étiquette) → HTML sûr. */
+export function ecritTexte(texte: string): string;
+/** Commandes que rien ne sait écrire dans ce texte. */
+export function inconnues(texte: string): string[];
 export function versLatex(code: string, valeurs?: Record<string, number>, points?: Record<string, Point>, o?: { document?: boolean; vue?: [number, number, number, number] }): string;
 export class ErreurTikz extends Error { /** Ligne fautive du code, à partir de 1. */ ligne?: number }
 export const version: string;

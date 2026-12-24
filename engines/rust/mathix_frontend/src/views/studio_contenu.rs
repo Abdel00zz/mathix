@@ -31,17 +31,18 @@ fn bouton(attrs: &str, nom: &str) -> String {
 
 /// Les champs d'un type, dans l'ordre de sa déclaration.
 pub(super) fn champs(sorte: &Sorte, v: &Value, ptr: &str, p: &Place) -> String {
-    sorte.champs.iter().map(|c| champ(sorte, c, &v[c.cle], &format!("{ptr}/{}", c.cle), p)).collect()
+    sorte.champs.iter().map(|c| champ(c, &v[c.cle], &format!("{ptr}/{}", c.cle), p)).collect()
 }
 
-fn champ(sorte: &Sorte, c: &Champ, v: &Value, ptr: &str, p: &Place) -> String {
+fn champ(c: &Champ, v: &Value, ptr: &str, p: &Place) -> String {
     let s = v.as_str().unwrap_or("");
     match c.saisie {
         Saisie::Court => input(c.nom, ptr, s, "opt", c.cle == "but", c.exemple),
-        Saisie::Texte => texte(c.nom, ptr, s, if c.cle == "indice" { "opt" } else { "str" }, c.exemple),
+        Saisie::Texte => texte(c.nom, ptr, s, "str", c.exemple),
         Saisie::Contenu => format!(r#"<div class="st-el-zone"><p class="st-el-zone__t">{}</p>{}</div>"#, esc(c.nom), contenu(v, ptr, p)),
-        Saisie::Etapes => format!(r#"<div class="st-el-zone"><p class="st-el-zone__t">{}</p>{}</div>"#, esc(c.nom), etapes(v, ptr, sorte.id == "application", p)),
-        Saisie::Liste => liste(c.nom, v, ptr),
+        Saisie::Etapes => format!(r#"<div class="st-el-zone"><p class="st-el-zone__t">{}</p>{}</div>"#, esc(c.nom), etapes(v, ptr, p)),
+        Saisie::Liste => liste(c.nom, v, ptr, false),
+        Saisie::Numeros => liste(c.nom, v, ptr, true),
         Saisie::Formules => formules(v, ptr),
         Saisie::Bascule => select(c.nom, ptr, if v.as_bool() == Some(true) { "true" } else { "" }, "tri", &[("", "Non"), ("true", "Oui")]),
         Saisie::Json => json_field(c.nom, ptr, v, "json", 14),
@@ -80,13 +81,13 @@ pub(super) fn contenu(v: &Value, ptr: &str, p: &Place) -> String {
     out
 }
 
-/// Les étapes d'une solution. Une application répond à plusieurs questions : chaque étape dit laquelle.
-fn etapes(v: &Value, ptr: &str, numero: bool, p: &Place) -> String {
+/// Les étapes d'une solution : chacune dit à quelle question elle répond.
+fn etapes(v: &Value, ptr: &str, p: &Place) -> String {
     let elems = v.as_array().map(Vec::as_slice).unwrap_or_default();
     let mut out = String::new();
     for (i, e) in elems.iter().enumerate() {
         let ep = format!("{ptr}/{i}");
-        let q = if numero { input("Question n°", &format!("{ep}/q"), &len_str(&e["q"]), "num", false, "0") + &err_slot(&format!("{ep}/q")) } else { String::new() };
+        let q = input("Question n°", &format!("{ep}/q"), &len_str(&e["q"]), "num", false, "0") + &err_slot(&format!("{ep}/q"));
         let _ = write!(
             out,
             r#"<div class="st-el st-el--etape"><div class="st-el__hd"><span>Étape {}</span>{}</div><div class="st-grid2">{}{q}</div>{}</div>"#,
@@ -96,11 +97,11 @@ fn etapes(v: &Value, ptr: &str, numero: bool, p: &Place) -> String {
             contenu(&e["body"], &format!("{ep}/body"), p)
         );
     }
-    out + &bouton(&arr_attrs(ptr, "add", 0, if numero { "etape" } else { "etape-question" }), "Étape")
+    out + &bouton(&arr_attrs(ptr, "add", 0, "etape"), "Étape")
 }
 
-/// Une liste de textes : une case par ligne, avec l'indice de celles qui en ont un.
-fn liste(nom: &str, v: &Value, ptr: &str) -> String {
+/// Une liste de textes : une case par ligne. `aide` : chaque ligne peut avoir son indice.
+fn liste(nom: &str, v: &Value, ptr: &str, aide: bool) -> String {
     let elems = v.as_array().map(Vec::as_slice).unwrap_or_default();
     let mut out = format!(r#"<p class="st-el-zone__t">{}</p>"#, esc(nom));
     for (i, x) in elems.iter().enumerate() {
@@ -109,11 +110,11 @@ fn liste(nom: &str, v: &Value, ptr: &str) -> String {
             Value::String(s) => texte("", &ip, s, "str", ""),
             Value::Object(o) if o.contains_key("text") => {
                 texte("", &format!("{ip}/text"), txt(x, "text"), "str", "")
-                    + &if o.contains_key("indice") { texte("Indice", &format!("{ip}/indice"), txt(x, "indice"), "opt", "") } else { String::new() }
             }
             _ => json_field("", &ip, x, "json", 10),
         };
-        let _ = write!(out, r#"<div class="st-el-li"><div>{corps}</div>{}</div>"#, list_acts(ptr, i, elems.len(), "la ligne", true));
+        let indice = if aide && !x.is_array() { texte("Indice", &ip, txt(x, "indice"), "indice", "Une piste, jamais la réponse") } else { String::new() };
+        let _ = write!(out, r#"<div class="st-el-li"><div>{corps}{indice}</div>{}</div>"#, list_acts(ptr, i, elems.len(), "la ligne", true));
     }
     out + &bouton(&arr_attrs(ptr, "add", 0, "ligne"), "Ligne")
 }

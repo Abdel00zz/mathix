@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Pourquoi un phare de voiture est-il creux ?",
-  "titleAr": "لماذا مصباح السيارة مقعّر؟",
+  "title": "Pourquoi les phares de voiture ont-ils cette forme ?",
+  "titleAr": "لماذا للمصابيح هذا الشكل؟",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Une ampoule éclaire dans toutes les directions. Un phare, lui, envoie la lumière droit devant. Le secret est dans la forme du miroir : une parabole.",
-   "Vers l’an 1000, Ibn al-Haytham étudie déjà les miroirs paraboliques qui rassemblent les rayons du soleil en un point. On va démontrer pourquoi ce point existe."
+   "Une ampoule éclaire dans toutes les directions. Un phare, lui, éclaire devant.",
+   "Le secret est au fond du phare : un miroir creux, en forme de parabole. L’ampoule est placée en un point précis, le foyer. Où est ce point ?"
   ],
   "portrait": {
    "name": "Ibn al-Haytham",
@@ -22,107 +22,92 @@
  "sections": [
   {
    "id": "a",
-   "court": "Le miroir",
-   "title": "Où arrive le rayon ?",
-   "titleAr": "المماس والبؤرة",
+   "court": "Le rayon",
+   "title": "Où touche le rayon ?",
+   "titleAr": "المماس والمنظم",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Le miroir a pour équation $y=\\dfrac{x^2}4$. On note $F(0\\,;1)$. Un rayon touche le miroir au point $A\\left(a\\,;\\dfrac{a^2}4\\right)$, avec $a\\ne0$.",
+      "Le fond du phare est la parabole d’équation $y=x^2$, dans un repère orthonormé. On suit la lumière à l’envers : un rayon vertical arrive par la droite $x=a$, avec $a\\ne0$.",
+      "Sur un miroir, la lumière repart de façon symétrique par rapport à la normale, la droite perpendiculaire à la tangente.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "phares",
        "recit": true,
        "aspect": 1.614,
-       "alt": "Des rayons partent du foyer d’une parabole et repartent tous verticaux",
-       "legend": "L’ampoule est au foyer"
+       "alt": "Des rayons partent du foyer et ressortent verticaux après réflexion sur la parabole",
+       "legend": "Où vont les rayons de l’ampoule ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{donner}{Donner} une équation de la tangente $(T)$ au miroir en $A$."
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "Quel est l’axe de symétrie de la parabole ? Quelle est l’abscisse du foyer ?",
+         "indice": "Tous les rayons passent par le foyer, ceux de gauche et ceux de droite."
+        },
+        "En quel point $I$ le rayon touche-t-il la parabole ?",
+        {
+         "text": "\\mot{donner}{Donner} l’équation de la tangente $(T)$ en $I$.",
+         "indice": "$y=f'(a)(x-a)+f(a)$."
+        },
+        {
+         "text": "Donner un vecteur directeur $\\vec v$ de $(T)$. \\mot{deduire}{En déduire} un vecteur directeur $\\vec w(1\\,;b)$ de la normale $(N)$.",
+         "indice": "$\\vec v\\cdot\\vec w=0$."
+        },
+        "En déduire l’équation de $(N)$."
+       ]
+      }
      ],
-     "indice": "Le coefficient directeur est $f'(a)$.",
      "etapes": [
       {
+       "q": 1,
+       "titre": "Utiliser la symétrie",
+       "body": [
+        "L’axe est la droite $x=0$. Le foyer est sur cet axe : son abscisse est $\\blank[a1]{0}$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Remplacer",
+       "body": [
+        "$x=a$ donne $y=a^2$ : $I(a\\,;a^2)$."
+       ]
+      },
+      {
+       "q": 3,
        "titre": "Dériver",
        "body": [
-        "$f'(x)=\\dfrac x2$, donc $(T)$ a pour pente $\\blank[a1]{\\dfrac a2}$ :",
+        "$f'(a)=2a$, donc $y=2a(x-a)+a^2$.",
         {
          "t": "eq",
-         "text": "$y=\\frac a2x-\\frac{a^2}4$",
-         "encadre": true
+         "text": "$(T):\\ y=\\blank[a2]{2ax-a^2}$"
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "La tangente coupe l’axe $(Oy)$ en $S$. \\mot{calculer}{Calculer} les coordonnées de $S$, puis la distance $FS$."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Couper l’axe",
+       "q": 4,
+       "titre": "Écrire la perpendiculaire",
        "body": [
-        "Pour $x=0$ : $S\\left(0\\,;-\\dfrac{a^2}4\\right)$. Alors $FS=1+\\blank[a2]{\\dfrac{a^2}4}$."
+        "$\\vec v(1\\,;2a)$. Alors $\\vec v\\cdot\\vec w=1+2ab=0$ donne $b=\\blank[a3]{-\\dfrac1{2a}}$."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $FA=\\dfrac{a^2}4+1$."
-     ],
-     "indice": "Développer $a^2+\\left(\\dfrac{a^2}4-1\\right)^2$ et reconnaître un carré.",
-     "etapes": [
+      },
       {
-       "titre": "Calculer une distance",
+       "q": 5,
+       "titre": "Écrire la normale",
        "body": [
+        "$(N)$ passe par $I$ et a pour pente $-\\dfrac1{2a}$ :",
         {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "FA^2",
-           "=",
-           "a^2+\\left(\\dfrac{a^2}4-1\\right)^2"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\dfrac{a^4}{16}+\\dfrac{a^2}2+1"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "\\left(\\dfrac{a^2}4+1\\right)^2"
-          ]
-         ]
+         "t": "eq",
+         "text": "$(N):\\ y=-\\dfrac x{2a}+a^2+\\dfrac12$"
         }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Quelle est la nature du triangle $FAS$ ?"
-     ],
-     "etapes": [
-      {
-       "titre": "Comparer",
-       "body": [
-        "$FA=FS$ : le triangle est \\blank[a3]{isocèle} en $F$."
        ]
       }
      ]
@@ -132,81 +117,118 @@
   {
    "id": "b",
    "court": "Le reflet",
-   "title": "Pourquoi tout droit ?",
-   "titleAr": "انعكاس الضوء",
+   "title": "Où repart le rayon ?",
+   "titleAr": "الشعاع المنعكس",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un miroir renvoie un rayon avec \\textbf{le même angle} de chaque côté de la tangente.",
+      "On prend un point $A$ sur le rayon et on cherche son symétrique $A'$ par rapport à $(N)$. Le rayon réfléchi est la droite $(IA')$.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "phares2",
        "recit": true,
-       "aspect": 1.2881,
-       "alt": "Le triangle FAS isocèle prouve que les deux angles avec la tangente sont égaux",
-       "legend": "Deux angles égaux de chaque côté",
-       "width": "520px"
+       "aspect": 1.5179,
+       "alt": "La tangente, la normale, le point A et son symétrique A’ par rapport à la normale",
+       "legend": "Comment construire le reflet ?"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "\\mot{montrer}{Montrer que} $\\widehat{FAS}=\\widehat{FSA}$."
-     ],
-     "indice": "Un triangle isocèle a deux angles égaux.",
-     "etapes": [
       {
-       "titre": "Utiliser le triangle",
-       "body": [
-        "$FA=FS$, donc les angles à la base sont \\blank[a4]{égaux}."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Le point $A(a\\,;a^2+1)$ est-il sur le rayon ? Donner l’équation de la parallèle $(P)$ à $(T)$ qui passe par $A$.",
+         "indice": "Deux parallèles ont la même pente."
+        },
+        {
+         "text": "\\mot{calculer}{Calculer} les coordonnées du point $S$, intersection de $(N)$ et de $(P)$.",
+         "indice": "Écrire que les deux ordonnées sont égales."
+        },
+        {
+         "text": "Calculer les coordonnées du point $A'$, symétrique de $A$ par rapport à $S$.",
+         "indice": "$S$ est le milieu de $[AA']$."
+        },
+        "Donner l’équation de la droite $(IA')$.",
+        {
+         "text": "Donner les coordonnées du foyer et conclure.",
+         "indice": "Faire $x=0$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On trace la verticale passant par $A$. Quel angle fait-elle avec la tangente ?"
      ],
-     "indice": "Cette verticale est parallèle à $(FS)$.",
      "etapes": [
       {
-       "titre": "Suivre la parallèle",
+       "q": 1,
+       "titre": "Tracer la parallèle",
        "body": [
-        "$(FS)$ et la verticale sont parallèles, coupées par $(T)$. Les angles \\blank[a5]{correspondants} sont égaux : la verticale fait aussi l’angle $\\widehat{FSA}$ avec $(T)$."
+        "$A$ est juste au-dessus de $I$, sur la droite $x=a$. La pente est $2a$ :",
+        {
+         "t": "eq",
+         "text": "$(P):\\ y=2ax-a^2+1$"
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Conclure : dans quelle direction part le rayon réfléchi ?"
-     ],
-     "etapes": [
+      },
       {
+       "q": 2,
+       "titre": "Trouver l’intersection",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "2ax-a^2+1",
+           "=",
+           "-\\dfrac x{2a}+a^2+\\dfrac12"
+          ],
+          [
+           "\\iff",
+           "x\\,\\dfrac{4a^2+1}{2a}",
+           "=",
+           "\\dfrac{4a^2-1}2"
+          ],
+          [
+           "\\iff",
+           "x",
+           "=",
+           "\\dfrac{a(4a^2-1)}{4a^2+1}"
+          ]
+         ]
+        },
+        "Puis $y_S=2ax_S-a^2+1=\\dfrac{4a^4+a^2+1}{4a^2+1}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Prendre le symétrique",
+       "body": [
+        "$x_{A'}=2x_S-a=\\blank[a4]{\\dfrac{a(4a^2-3)}{4a^2+1}}$ et $y_{A'}=2y_S-a^2-1=\\dfrac{4a^4-3a^2+1}{4a^2+1}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Trouver la pente",
+       "body": [
+        "$x_{A'}-a=\\dfrac{-4a}{4a^2+1}$ et $y_{A'}-a^2=\\dfrac{1-4a^2}{4a^2+1}$. La pente vaut $\\dfrac{4a^2-1}{4a}$.",
+        {
+         "t": "eq",
+         "text": "$(IA'):\\ y=\\frac{4a^2-1}{4a}\\,x+\\frac14$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 5,
        "titre": "Conclure",
        "body": [
-        "Le rayon $[FA]$ et la verticale font le même angle avec la tangente : le rayon réfléchi est \\blank[a6]{vertical}. Cela marche pour tout $a$, donc pour tout le miroir."
-       ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Une antenne parabolique a pour profil $y=\\dfrac{x^2}{4}$, en mètres. Où faut-il placer le récepteur ?"
-     ],
-     "indice": "Lire le problème à l’envers : les rayons arrivent verticaux.",
-     "etapes": [
-      {
-       "titre": "Retourner la figure",
-       "body": [
-        "Les ondes venues du satellite arrivent parallèles à l’axe. Elles passent toutes par $F$ : le récepteur se place à $\\blank[a7]{1}$ m du fond."
+        "Pour $x=0$, on trouve $y=\\dfrac14$, quel que soit $a$ : tous les rayons réfléchis passent par $F\\left(0\\,;\\blank[a5]{\\dfrac14}\\right)$.",
+        "La lumière suit le même chemin dans les deux sens. Une ampoule placée en $F$ envoie donc tous ses rayons droit devant."
        ]
       }
      ]
@@ -218,8 +240,9 @@
       {
        "t": "ul",
        "items": [
-        "La parabole $y=\\dfrac{x^2}{4}$ a pour foyer $F(0\\,;1)$ : tout rayon venu de $F$ repart parallèle à l’axe.",
-        "Phare, antenne, four solaire : la même propriété, dans un sens ou dans l’autre."
+        "La tangente en $a$ a pour pente $f'(a)$ ; la normale, perpendiculaire, a pour pente $-\\dfrac1{f'(a)}$.",
+        "Le foyer de $y=x^2$ est $F\\left(0\\,;\\dfrac14\\right)$.",
+        "Une antenne parabolique fait l’inverse : elle réunit les ondes au foyer."
        ]
       }
      ]

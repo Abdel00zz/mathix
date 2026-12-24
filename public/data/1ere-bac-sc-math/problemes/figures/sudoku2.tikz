@@ -1,0 +1,17 @@
+% ligne 3 : 2 1 4 3 ; colonne 3 : 3 1 4 2 ; chiffre commun 1
+%! vue -2.2:6.2 -0.4:4.4
+% etape {On connaît le début de la ligne $3$ et celui de la colonne $3{.}$} : | g=1 1.2s | a=1 0.9s
+% etape {Au croisement, $1{,}$ $2$ et $3$ sont interdits : c’est $4{.}$} : b=1 1.1s | c=1 0.7s
+% etape {La ligne se complète, la colonne aussi.} : d=1 0.9s
+% bilan {La dernière case suit : \bleu{tout le bloc est connu}.} : e=1 0.9s | p=1 0.5s
+\fill[orange!22,opacity=\a] (0,1) rectangle (2,2) (2,2) rectangle (3,4); \fill[blue!9,opacity=\b] (2,0) rectangle (4,2);
+\draw[gray,opacity=\g] (0,0) grid (4,4);
+\draw[line width=1.6pt,trace=\g] (0,0) rectangle (4,4); \draw[line width=1.6pt,trace=\g] (2,0) -- (2,4); \draw[line width=1.6pt,trace=\g] (0,2) -- (4,2);
+\node[black,scale=1.35,opacity=\a] at (0.5,1.5) {$2$};
+\node[black,scale=1.35,opacity=\a] at (1.5,1.5) {$1$};
+\node[black,scale=1.35,opacity=\a] at (2.5,3.5) {$3$};
+\node[black,scale=1.35,opacity=\a] at (2.5,2.5) {$1$};
+\node[blue,scale=1.35,opacity=\c] at (2.5,1.5) {$4$};
+\node[blue,scale=1.35,opacity=\d] at (3.5,1.5) {$3$};
+\node[blue,scale=1.35,opacity=\d] at (2.5,0.5) {$2$};
+\node[blue,scale=1.35,opacity=\e] at (3.5,0.5) {$1$};

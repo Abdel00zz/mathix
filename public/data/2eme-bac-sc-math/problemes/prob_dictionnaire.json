@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Comment trouver un mot en seize essais ?",
-  "titleAr": "كيف نجد كلمة في 16 محاولة؟",
+  "title": "Rechercher dans un dictionnaire",
+  "titleAr": "البحث في القاموس",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Un dictionnaire contient des dizaines de milliers de mots. On n’en lit pourtant que quelques-uns pour trouver le bon. Un ordinateur fait la même chose, mais mieux.",
-   "Il ouvre toujours au milieu, et jette une moitié. Combien d’essais faut-il ? La réponse est un logarithme, l’outil inventé par John Napier pour gagner du temps."
+   "Le Grand Robert contient $90\\,000$ mots, l’Oxford English Dictionary $200\\,000$. Pourtant, on trouve un mot en quelques secondes.",
+   "Tout dépend de la méthode. Un téléphone qui cherche un contact utilise la même idée."
   ],
   "portrait": {
    "name": "John Napier",
@@ -22,80 +22,63 @@
  "sections": [
   {
    "id": "a",
-   "court": "Les essais",
+   "court": "Un par un",
    "title": "Combien d’essais ?",
-   "titleAr": "عدد المحاولات",
+   "titleAr": "البحث المتتالي",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Les mots sont rangés. À chaque essai, on ouvre au milieu de la partie qui reste. Ou bien c’est le bon mot, ou bien on garde une seule moitié.",
-      {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "dictionnaire",
-       "recit": true,
-       "aspect": 2.7778,
-       "alt": "Quinze cases numérotées ; on cherche la case onze en trois essais supplémentaires",
-       "legend": "Chaque essai enlève la moitié"
-      }
+      "Première méthode : on compare le mot cherché au premier mot de la liste, puis au deuxième, et ainsi de suite. La liste contient $n$ mots."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Avec $3$ mots, combien d’essais au plus ? Avec $7$ mots ? Avec $15$ ?"
-     ],
-     "indice": "Après un essai sur $7$ mots, il en reste $3$.",
-     "etapes": [
       {
-       "titre": "Commencer petit",
-       "body": [
-        "$3$ mots : $\\blank[a1]{2}$ essais. $7$ mots : un essai, puis $3$ mots : $\\blank[a2]{3}$ essais. $15$ mots : $\\blank[a3]{4}$ essais."
+       "t": "ol",
+       "items": [
+        "Combien d’essais pour trouver le mot placé au rang $i$ ?",
+        "Combien d’essais dans le pire des cas ?",
+        {
+         "text": "Chaque mot a la même chance d’être cherché. \\mot{calculer}{Calculer} le nombre moyen d’essais.",
+         "indice": "$1+2+\\dots+n=\\dfrac{n(n+1)}2$."
+        }
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "On note $N_p$ le plus grand nombre de mots que l’on peut traiter en $p$ essais. \\mot{montrer}{Montrer que} $N_{p+1}=2N_p+1$, puis que $N_p=2^p-1$."
      ],
-     "indice": "Le mot du milieu, plus deux moitiés.",
      "etapes": [
       {
-       "titre": "Raisonner par récurrence",
+       "q": 1,
+       "titre": "Compter",
        "body": [
-        "Un premier essai au milieu laisse, au pire, une moitié de $N_p$ mots : $N_{p+1}=N_p+1+N_p$. Avec $N_1=1$, la suite $(N_p+1)$ est géométrique de raison $\\blank[a4]{2}$, donc $N_p=2^p-1$."
+        "$\\blank[a1]{i}$ essais."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Combien d’essais pour $65\\,535$ mots ? Et pour un milliard de mots ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Prendre le logarithme",
+       "q": 2,
+       "titre": "Aller au bout",
        "body": [
-        "$65\\,535=2^{16}-1$ : $\\blank[a5]{16}$ essais. Pour un milliard : $2^p\\ge10^9$ donne $p\\ge\\dfrac{9\\ln10}{\\ln2}\\approx29{,}9$, soit $\\blank[a6]{30}$ essais."
+        "Le mot cherché est le dernier : $\\blank[a2]{n}$ essais."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Un programme lit les mots l’un après l’autre. Combien en lit-il, en moyenne, sur $65\\,535$ ?"
-     ],
-     "etapes": [
+      },
       {
+       "q": 3,
        "titre": "Faire la moyenne",
        "body": [
-        "$\\dfrac{1+2+\\dots+n}n=\\dfrac{n+1}2=\\blank[a7]{32\\,768}$ mots. C’est deux mille fois plus."
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "\\dfrac{1+2+\\dots+n}n",
+           "=",
+           "\\blank[a3]{\\dfrac{n+1}2}"
+          ]
+         ]
+        },
+        "Avec le Grand Robert : $45\\,000$ essais en moyenne."
        ]
       }
      ]
@@ -104,76 +87,166 @@
   },
   {
    "id": "b",
-   "court": "La moyenne",
-   "title": "Combien d’essais en moyenne ?",
+   "court": "Par le milieu",
+   "title": "Peut-on faire mieux ?",
+   "titleAr": "البحث بالتنصيف",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "La liste est rangée. On regarde le mot du milieu. Si ce n’est pas le bon, le mot cherché est avant ou après : on garde la bonne moitié, et on recommence. C’est la dichotomie.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "ref": "dictionnaire",
+       "recit": true,
+       "aspect": 2.7778,
+       "alt": "Quinze cases rangées, la moitié de la liste disparaît à chaque essai",
+       "legend": "À chaque essai, la moitié disparaît"
+      }
+     ]
+    },
+    {
+     "type": "questions",
+     "enonce": [
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{montrer}{Montrer} par récurrence que, pour une liste de $2^p-1$ mots, toutes les moitiés successives ont une taille de la forme $2^k-1$.",
+         "indice": "Retirer le mot du milieu, puis couper en deux."
+        },
+        "\\mot{deduire}{En déduire} que chaque moitié a bien un mot au milieu.",
+        "Combien de mots reste-t-il après $k$ essais, dans une liste de $n=2^p-1$ mots ?",
+        {
+         "text": "Combien d’essais dans le pire des cas ? L’exprimer en fonction de $n$.",
+         "indice": "Il reste un seul mot quand $2^{p-k}-1=1$."
+        },
+        {
+         "text": "Combien d’essais pour le Grand Robert ? et pour l’Oxford ?",
+         "indice": "Chercher la première puissance de $2$ qui dépasse le nombre de mots."
+        }
+       ]
+      }
+     ],
+     "etapes": [
+      {
+       "q": 1,
+       "titre": "Démontrer",
+       "body": [
+        "Pour $p=1$, la liste a un seul mot : $2^1-1$. Supposons la propriété vraie pour $p$. Une liste de $2^{p+1}-1$ mots, sans le mot du milieu, a $2^{p+1}-2$ mots : deux moitiés de $\\blank[a4]{2^p-1}$ mots. La propriété est vraie pour $p$, donc elle l’est pour $p+1$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Regarder la parité",
+       "body": [
+        "$2^k-1$ est un nombre \\blank[a5]{impair} : il y a toujours un mot au milieu."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Répéter",
+       "body": [
+        "Un essai : $2^{p-1}-1$ mots. Après $k$ essais, il reste $\\blank[a6]{2^{p-k}-1}$ mots."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Aller au bout",
+       "body": [
+        "Il reste un seul mot après $p-1$ essais. On le regarde : $p$ essais en tout. Comme $2^p=n+1$ :",
+        {
+         "t": "eq",
+         "text": "$p=\\log_2(n+1)=\\frac{\\ln(n+1)}{\\ln2}$",
+         "encadre": true
+        }
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Calculer",
+       "body": [
+        "$2^{16}=65\\,536$ et $2^{17}=131\\,072$ : $\\blank[a7]{17}$ essais pour le Grand Robert.",
+        "$2^{18}=262\\,144$ : $\\blank[a8]{18}$ essais pour l’Oxford. La liste est deux fois plus longue, et il faut un seul essai de plus."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "En moyenne",
+   "title": "Est-ce souvent long ?",
    "titleAr": "المعدل",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "On prend $n=2^p-1$ mots, et l’on cherche l’un d’eux au hasard. On note $X$ le nombre d’essais."
+      "Peu de mots se trouvent vite, beaucoup se trouvent à la fin. On cherche la moyenne pour $n=2^p-1$ mots."
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Combien de mots sont trouvés exactement au $k$-ième essai ?"
-     ],
-     "indice": "Au premier essai, un seul mot possible. Au deuxième, deux.",
-     "etapes": [
       {
-       "titre": "Compter par étage",
-       "body": [
-        "$\\blank[a8]{2^{k-1}}$ mots : à chaque essai, le nombre de milieux possibles double."
+       "t": "ol",
+       "items": [
+        {
+         "text": "Combien de mots se trouvent exactement au $k$-ième essai ?",
+         "indice": "$1$ mot au premier essai, $2$ au deuxième…"
+        },
+        "On donne $\\displaystyle\\sum_{k=1}^pkx^{k-1}=\\dfrac{p(x-1)x^p+1-x^p}{(x-1)^2}$. Calculer le nombre total d’essais pour tous les mots.",
+        "En déduire le nombre moyen d’essais. Que devient-il quand $n$ est grand ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $1+2\\times2+3\\times2^2+\\dots+p\\times2^{p-1}=(p-1)2^p+1$."
      ],
-     "indice": "Dériver $1+x+x^2+\\dots+x^p$, ou faire une récurrence.",
      "etapes": [
       {
-       "titre": "Passer de $p$ à $p+1$",
+       "q": 1,
+       "titre": "Compter les milieux",
        "body": [
-        "$(p-1)2^p+1+(p+1)2^p=2p\\times2^p+1=\\blank[a9]{p\\,2^{p+1}}+1$ : c’est la formule au rang $p+1$."
+        "À chaque essai, il y a deux fois plus de moitiés, donc de milieux : $\\blank[a9]{2^{k-1}}$ mots."
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire $E(X)$, puis sa valeur pour $p=16$."
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Calculer l’espérance",
+       "q": 2,
+       "titre": "Additionner",
        "body": [
         {
-         "t": "eq",
-         "text": "$E(X)=\\sum_{k=1}^pk\\,\\frac{2^{k-1}}{2^p-1}=\\frac{(p-1)2^p+1}{2^p-1}$",
-         "encadre": true
-        },
-        "Pour $p=16$, $E(X)\\approx\\blank[a10]{15}$."
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "S",
+           "=",
+           "\\sum_{k=1}^pk\\,2^{k-1}"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "p\\,2^p+1-2^p",
+           "avec $x=2$"
+          ],
+          [
+           "",
+           "",
+           "=",
+           "(p-1)\\,2^p+1"
+          ]
+         ]
+        }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Que dire de $E(X)$ quand $p$ est grand ? Pourquoi est-ce si proche du pire cas ?"
-     ],
-     "etapes": [
+      },
       {
-       "titre": "Interpréter",
+       "q": 3,
+       "titre": "Diviser",
        "body": [
-        "$E(X)$ est proche de $p-1$ : un seul essai de moins que le \\blank[a11]{pire} cas. La moitié des mots n’est trouvée qu’au tout dernier essai."
+        "La moyenne est $\\dfrac{(p-1)2^p+1}{2^p-1}$. Quand $p$ est grand, elle est proche de $\\blank[a10]{p-1}$ : à peine un essai de moins que dans le pire des cas."
        ]
       }
      ]
@@ -185,8 +258,8 @@
       {
        "t": "ul",
        "items": [
-        "Couper en deux $p$ fois suffit pour $2^p-1$ objets.",
-        "$2^p\\ge n$ équivaut à $p\\ge\\dfrac{\\ln n}{\\ln2}$."
+        "Un par un : environ $\\dfrac n2$ essais. Par le milieu : environ $\\log_2n$ essais.",
+        "Doubler la liste ajoute un seul essai. C’est la force du logarithme."
        ]
       }
      ]

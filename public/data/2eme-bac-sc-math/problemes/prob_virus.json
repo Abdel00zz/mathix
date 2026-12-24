@@ -2,15 +2,15 @@
  "format": "express",
  "version": 1,
  "header": {
-  "title": "Quand une épidémie ralentit-elle ?",
-  "titleAr": "متى يتباطأ الوباء؟",
+  "title": "L’évolution d’un virus",
+  "titleAr": "تطور فيروس",
   "subtitle": "",
   "subtitleAr": ""
  },
  "accueil": {
   "intro": [
-   "Dix malades le lundi, seize le mardi, vingt-sept le mercredi. Si rien ne change, toute la Terre sera malade en quelques semaines. Pourtant, chaque épidémie ralentit.",
-   "En 1798, Thomas Malthus décrit une croissance sans frein. Quarante ans plus tard, on ajoute le frein : plus il y a de malades, moins il reste de personnes à contaminer."
+   "Au début, chaque malade en contamine d’autres, qui en contaminent d’autres. Puis le virus trouve de moins en moins de personnes à toucher.",
+   "Deux modèles racontent cette histoire. Celui de Malthus, vers 1800, grandit sans fin. Celui de Verhulst, vers 1838, ajoute un frein."
   ],
   "portrait": {
    "name": "Thomas Malthus",
@@ -22,41 +22,63 @@
  "sections": [
   {
    "id": "a",
-   "court": "Sans frein",
-   "title": "Que prévoit Malthus ?",
-   "titleAr": "النمو بدون كابح",
+   "court": "Malthus",
+   "title": "Sans aucun frein ?",
+   "titleAr": "نموذج مالتوس",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un village a $2000$ habitants. Au jour $0$, $10$ sont malades. On note $y(t)$ le nombre de personnes touchées après $t$ jours. Au début, chaque malade contamine une personne tous les deux jours : $y'=\\dfrac12y$."
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{resoudre}{Résoudre} cette équation avec $y(0)=10$."
-     ],
-     "etapes": [
+      "$M(t)$ est la taille de la population au temps $t$. Les naissances et les décès sont proportionnels à cette taille, avec les taux $\\alpha$ et $\\beta$ :",
       {
-       "titre": "Appliquer le cours",
-       "body": [
-        "$y(t)=\\blank[a1]{10}\\,\\mathrm e^{\\frac t2}$."
-       ]
+       "t": "eq",
+       "text": "$M'(t)=\\alpha M(t)-\\beta M(t)$"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "Combien de malades prévoit-on au jour $10$ ? Au jour $20$ ? Que penser du modèle ?"
+      {
+       "t": "ol",
+       "items": [
+        {
+         "text": "\\mot{resoudre}{Résoudre} cette équation différentielle.",
+         "indice": "Elle s’écrit $M'=kM$."
+        },
+        "On note $M_0$ la taille au temps $t=0$. \\mot{exprimer}{Exprimer} $M(t)$.",
+        "\\mot{calculer}{Calculer} la limite de $M(t)$ en $+\\infty$ dans les trois cas : $\\alpha>\\beta$, $\\alpha=\\beta$, $\\alpha<\\beta$."
+       ]
+      }
      ],
      "etapes": [
       {
-       "titre": "Confronter au réel",
+       "q": 1,
+       "titre": "Reconnaître l’équation",
        "body": [
-        "$y(10)\\approx\\blank[a2]{1484}$ et $y(20)\\approx220\\,000$ : plus que d’\\blank[a3]{habitants}. Le modèle est bon au début, absurde ensuite."
+        "$M'=(\\alpha-\\beta)M$, donc $M(t)=C\\,e^{(\\alpha-\\beta)t}$, où $C$ est une constante."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Utiliser le départ",
+       "body": [
+        "$M(0)=C=M_0$, donc $M(t)=\\blank[a1]{M_0\\,e^{(\\alpha-\\beta)t}}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Regarder le signe",
+       "body": [
+        {
+         "t": "ul",
+         "items": [
+          "$\\alpha>\\beta$ : la limite est $\\blank[a2]{+\\infty}$. La population explose.",
+          "$\\alpha=\\beta$ : elle reste égale à $M_0$.",
+          "$\\alpha<\\beta$ : la limite est $\\blank[a3]{0}$. La population disparaît."
+         ]
+        }
        ]
       }
      ]
@@ -65,99 +87,182 @@
   },
   {
    "id": "b",
-   "court": "Avec frein",
-   "title": "Comment ajouter le frein ?",
-   "titleAr": "النمو مع كابح",
+   "court": "Verhulst",
+   "title": "Comment freiner ?",
+   "titleAr": "نموذج فيرهولست",
    "blocks": [
     {
      "type": "idee",
      "title": "",
      "body": [
-      "Un malade ne contamine que les personnes encore saines. On remplace l’équation par $y'=\\dfrac12y\\left(1-\\dfrac y{2000}\\right)$, avec $0<y<2000$.",
+      "La place et la nourriture manquent quand la population $V$ devient grande. Verhulst suppose que les taux de naissance et de décès dépendent de $V$ par des fonctions affines.",
       {
        "t": "figure",
        "kind": "tikz",
        "ref": "virus",
        "recit": true,
        "aspect": 2.1724,
-       "alt": "À gauche des habitants qui tombent malades, à droite la courbe en S du nombre de malades",
-       "legend": "Ça explose, puis ça freine"
+       "alt": "Une courbe en S : départ lent, montée rapide, puis plateau à la hauteur K",
+       "legend": "Départ lent, montée, puis plateau"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "On pose $z=\\dfrac1y$. \\mot{montrer}{Montrer que} $z'=-\\dfrac12z+\\dfrac1{4000}$."
-     ],
-     "indice": "$z'=-\\dfrac{y'}{y^2}$.",
-     "etapes": [
       {
-       "titre": "Dériver l’inverse",
-       "body": [
-        "$z'=-\\dfrac1{y^2}\\times\\dfrac12y\\left(1-\\dfrac y{2000}\\right)=-\\dfrac1{2y}+\\blank[a4]{\\dfrac1{4000}}$."
+       "t": "ol",
+       "items": [
+        {
+         "text": "On écrit $V'=\\big(\\alpha(V)-\\beta(V)\\big)V$, où $\\alpha-\\beta$ est une fonction affine décroissante qui s’annule en $K$. \\mot{montrer}{Montrer que} $V'=\\dfrac rK(K-V)V$, avec $r>0$.",
+         "indice": "Une fonction affine nulle en $K$ s’écrit $c(K-V)$."
+        },
+        "Montrer que les fonctions constantes $V=0$ et $V=K$ sont solutions. Que signifient-elles ?",
+        {
+         "text": "On suppose $0<V<K$. Trouver $a$ et $b$ tels que $\\dfrac1{V(K-V)}=\\dfrac aV+\\dfrac b{K-V}$.",
+         "indice": "Mettre au même dénominateur."
+        },
+        {
+         "text": "\\mot{deduire}{En déduire} que $\\dfrac{V'}V+\\dfrac{V'}{K-V}=r$, puis une égalité sans $V'$.",
+         "indice": "Reconnaître la dérivée de $\\ln V$ et celle de $\\ln(K-V)$."
+        },
+        "Montrer que $V(t)=\\dfrac K{1+\\left(\\frac K{V(0)}-1\\right)e^{-rt}}$.",
+        "Calculer la limite de $V(t)$ en $+\\infty$. Que représente $K$ ?"
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "En déduire $z$, puis $y$."
      ],
      "etapes": [
       {
-       "titre": "Résoudre $z'=az+b$",
+       "q": 1,
+       "titre": "Écrire le taux",
        "body": [
-        "$z=C\\,\\mathrm e^{-\\frac t2}+\\blank[a5]{\\dfrac1{2000}}$, et $z(0)=\\dfrac1{10}$ donne $C=\\dfrac{199}{2000}$. Donc :",
+        "$\\alpha(V)-\\beta(V)=c(K-V)$ avec $c>0$. On pose $c=\\dfrac rK$ : $V'=\\dfrac rK(K-V)V$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Vérifier",
+       "body": [
+        "Une fonction constante a une dérivée nulle, et le second membre est nul aussi. Sans virus, rien ne se passe. À la hauteur $K$, plus rien ne bouge."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Identifier",
+       "body": [
+        "$a(K-V)+bV=1$ pour tout $V$ : $aK=1$ et $b=a$, donc $a=b=\\blank[a4]{\\dfrac1K}$."
+       ]
+      },
+      {
+       "q": 4,
+       "titre": "Intégrer",
+       "body": [
+        "$\\dfrac{V'}{V(K-V)}=\\dfrac rK$ devient $\\dfrac{V'}V+\\dfrac{V'}{K-V}=r$. On prend les primitives :",
         {
          "t": "eq",
-         "text": "$y(t)=\\frac{2000}{1+199\\,\\mathrm e^{-\\frac t2}}$",
+         "text": "$\\ln\\left(\\dfrac V{K-V}\\right)=rt+C$"
+        }
+       ]
+      },
+      {
+       "q": 5,
+       "titre": "Isoler V",
+       "body": [
+        "$\\dfrac{K-V}V=\\lambda\\,e^{-rt}$, avec $\\lambda=e^{-C}$. Donc $\\dfrac KV=1+\\lambda e^{-rt}$.",
+        "En $t=0$ : $\\lambda=\\blank[a5]{\\dfrac K{V(0)}-1}$. On obtient :",
+        {
+         "t": "eq",
+         "text": "$V(t)=\\frac K{1+\\left(\\frac K{V(0)}-1\\right)e^{-rt}}$",
          "encadre": true
         }
        ]
-      }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "\\mot{determiner}{Déterminer} la limite de $y$ quand $t$ tend vers $+\\infty$."
-     ],
-     "etapes": [
+      },
       {
+       "q": 6,
        "titre": "Passer à la limite",
        "body": [
-        "$\\mathrm e^{-\\frac t2}$ tend vers $0$ : $y$ tend vers $\\blank[a6]{2000}$. Tout le village est touché."
+        "$e^{-rt}$ tend vers $0$, donc $V(t)$ tend vers $\\blank[a6]{K}$. C’est la taille que la population ne peut pas dépasser."
        ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "court": "SARS-CoV-2",
+   "title": "Et en France ?",
+   "titleAr": "الحالة في فرنسا",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "",
+     "body": [
+      "Voici le nombre total de cas en France, en milliers. Le temps $t$ est en mois, à partir de septembre 2020.",
+      {
+       "t": "table",
+       "head": [
+        "Date",
+        "Cas (milliers)"
+       ],
+       "rows": [
+        [
+         "Septembre 2020",
+         "$470$"
+        ],
+        [
+         "Juillet 2021",
+         "$5814$"
+        ],
+        [
+         "Mai 2022",
+         "$28\\,540$"
+        ]
+       ]
+      },
+      "On admet que trois mesures régulières $V(0)$, $V(t)$ et $V(2t)$ donnent $K$ :",
+      {
+       "t": "eq",
+       "text": "$K=V(t)\\,\\dfrac{V(0)V(t)+V(t)V(2t)-2V(0)V(2t)}{V(t)^2-V(0)V(2t)}$"
       }
      ]
     },
     {
-     "type": "question",
+     "type": "questions",
      "enonce": [
-      "À quel moment la vitesse $y'$ est-elle la plus grande ? Combien de nouveaux malades ce jour-là ?"
-     ],
-     "indice": "$y'$ est un trinôme du second degré en $y$.",
-     "etapes": [
       {
-       "titre": "Chercher le sommet",
-       "body": [
-        "$\\dfrac12y\\left(1-\\dfrac y{2000}\\right)$ est maximal pour $y=\\blank[a7]{1000}$, la moitié. Cela arrive quand $199\\,\\mathrm e^{-\\frac t2}=1$, soit $t=2\\ln199\\approx\\blank[a8]{10{,}6}$ jours. La vitesse vaut alors $\\blank[a9]{250}$ malades par jour."
+       "t": "ol",
+       "items": [
+        "Quelle est la valeur de $t$ ? \\mot{donner}{Donner} $V(0)$, $V(t)$ et $V(2t)$.",
+        {
+         "text": "Calculer $K$, puis $r$.",
+         "indice": "Pour $r$, écrire la formule de $V(10)$."
+        },
+        "Estimer le nombre total de cas en septembre 2022."
        ]
       }
-     ]
-    },
-    {
-     "type": "question",
-     "enonce": [
-      "Que se passe-t-il si l’on vaccine la moitié du village avant l’épidémie ?"
      ],
      "etapes": [
       {
-       "titre": "Changer le modèle",
+       "q": 1,
+       "titre": "Compter les mois",
        "body": [
-        "Un malade rencontre une personne protégée une fois sur deux : la vitesse de contagion passe de $\\dfrac12$ à $\\blank[a10]{\\dfrac14}$, et il n’y a plus que $1000$ personnes à toucher. Le pic tombe à $\\dfrac14\\times500\\times\\dfrac12\\approx\\blank[a11]{63}$ malades par jour, quatre fois moins."
+        "De septembre à juillet, il y a $t=\\blank[a7]{10}$ mois, et encore $10$ jusqu’à mai. $V(0)=470$, $V(10)=5814$, $V(20)=28\\,540$."
+       ]
+      },
+      {
+       "q": 2,
+       "titre": "Calculer",
+       "body": [
+        "$K\\approx\\blank[a8]{40\\,446}$ milliers.",
+        "$1+\\left(\\dfrac K{470}-1\\right)e^{-10r}=\\dfrac K{5814}$ donne $e^{-10r}\\approx0{,}070$, donc $r\\approx\\blank[a9]{0{,}266}$."
+       ]
+      },
+      {
+       "q": 3,
+       "titre": "Prévoir",
+       "body": [
+        "Septembre 2022 : $t=24$. $V(24)\\approx35\\,354$ milliers, soit environ $\\blank[a10]{35}$ millions de cas."
        ]
       }
      ]
@@ -169,8 +274,9 @@
       {
        "t": "ul",
        "items": [
-        "Équation $y'=ay+b$, $a\\ne0$ : $y=C\\mathrm e^{at}-\\dfrac ba$.",
-        "Un changement d’inconnue, ici $z=\\dfrac1y$, ramène une équation nouvelle à une équation connue."
+        "$y'=ky$ : croissance sans frein, $y=Ce^{kt}$.",
+        "$y'=\\dfrac rK(K-y)y$ : courbe en S, qui s’arrête à la hauteur $K$.",
+        "Un modèle prévoit à partir de quelques mesures. De nouveaux variants ou un vaccin changent $r$ et $K$."
        ]
       }
      ]

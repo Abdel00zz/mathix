@@ -1,0 +1,13 @@
+% demi-coque : base 3l/8 = 4,2 ; fond 4,2 tan 18 = 1,365 ; x = 1,94 ; 1,94/tan 25 = 4,16
+%! vue -1.2:9.2 -0.9:4.2
+% etape {Une moitié de la coque : deux pentes, $18^\circ$ puis $25^\circ{.}$} : | g=1 1.6s | s=1 0.6s
+% etape {Au fond, un \bleu{triangle}.} : a=1 1s
+% etape {Au-dessus, un \orange{rectangle} de hauteur $x{.}$} : b=1 1s
+% etape {À côté, un \bleu{petit triangle}.} : c=1 1s
+% bilan {L’aire sous l’eau est la somme des trois.} : p=1 0.8s
+\fill[blue!30,opacity=\a] (0,0) -- (4.2,1.365) -- (0,1.365) -- cycle; \fill[orange!38,opacity=\b] (0,1.365) rectangle (4.2,3.305); \fill[blue!30,opacity=\c] (4.2,1.365) -- (8.36,3.305) -- (4.2,3.305) -- cycle;
+\draw[gray,densely dashed,opacity=\g] (0,-.5) -- (0,4); \draw[blue,thick,opacity=\g] (-.6,3.305) -- (9,3.305);
+\draw[gray,opacity=\a] (0,1.365) -- (4.2,1.365); \draw[gray,opacity=\b] (4.2,1.365) -- (4.2,3.305);
+\draw[line width=3pt,line cap=round,line join=round,trace=\g] (0,0) -- (4.2,1.365) -- (9,3.603);
+\draw[gray,opacity=\s] (0,0) -- (1.9,0); \draw[thick,opacity=\s] (1.5,0) arc (0:18:1.5); \node[opacity=\s] at (2.05,.28) {$18^\circ$}; \draw[gray,opacity=\s] (4.2,1.365) -- (6,1.365); \draw[thick,opacity=\s] (5.6,1.365) arc (0:25:1.4); \node[opacity=\s] at (6.15,1.7) {$25^\circ$};
+\draw[<->,opacity=\b] (-.3,1.365) -- (-.3,3.305); \node[left,opacity=\b] at (-.3,2.33) {$x$}; \node[above,opacity=\b] at (2.1,3.36) {$\frac38\ell$};

@@ -1,13 +1,27 @@
-% I=0 ; 0,1r-1 ; 0,3r-7 ; 0,4r-15 ; corde entre r=20 (I=1) et r=60 (I=11), milieu 40 -> 5 contre 6
-%! vue -1.1:9.8 -1:5.4
-% etape {Chaque tranche ajoute sa propre pente.} : | g=1 1.2s | a=1 3s
-% etape {Aya gagne $20{,}$ Badr gagne $60{.}$} : b=1 0.8s
-% etape {Séparés, ils paient en moyenne $6{:}$ le milieu de la corde.} : c=1 1.2s | d=1 0.6s
-% bilan {Ensemble, chacun est taxé comme $40{:}$ \bleu{$5$ seulement}.} : e=1 0.8s | p=1 0.5s
-\draw[->,opacity=\g] (0,0) -- (9.5,0) node[below] {$r$}; \draw[->,opacity=\g] (0,0) -- (0,5) node[left] {$I$};
-\foreach \k in {10,30,80} {\draw[gray,opacity=\g] (.09*\k,-.07) -- (.09*\k,.07); \node[gray,opacity=\g] at (.09*\k,-.42) {$\k$};}
-\draw[blue,line width=2pt,trace=\a] (0,0) -- (.9,0) -- (2.7,.44) -- (7.2,3.74) -- (9,4.62);
-\draw[orange,thick,trace=\c] (1.8,.22) -- (5.4,2.42);
-\fill[opacity=\b] (1.8,.22) circle (2.6pt) (5.4,2.42) circle (2.6pt); \node[above left,opacity=\b] at (1.8,.22) {Aya}; \node[above left,opacity=\b] at (5.4,2.42) {Badr};
-\fill[orange,opacity=\d] (3.6,1.32) circle (3pt); \fill[blue,opacity=\e,pulse=\p] (3.6,1.1) circle (3pt);
-\node[orange,above=4pt,opacity=\d] at (3.45,1.32) {$6$}; \node[blue,below right,opacity=\e] at (3.6,1.1) {$5$};
+% I : 0 ; 0,11 ; 0,30 ; 0,41 ; 0,45 ; valeurs 0 ; 1,76 ; 16,46 ; 51,31
+%! vue -0.9:9.7 -1:4.9
+%! calcule i = (.11*(max(0,min(\r,26)-10))+.3*(max(0,min(\r,75)-26))+.41*(max(0,min(\r,160)-75))+.45*max(0,\r-160))
+% etape {Jusqu’à $10{,}$ on ne paie rien.} : r=0 | g=1 1.2s | r=10 1s ~lineaire
+% etape {De tranche en tranche, le taux augmente.} : r=75 3.2s ~lineaire | r=160 3.2s ~lineaire
+% etape {Au-dessus de $160{,}$ le taux est de $45\,\%{.}$} : r=185 1.4s ~lineaire
+% bilan {La pente \bleu{ne diminue jamais}.} : p=1 0.8s
+\fill[blue!4,opacity=\g] (0,0) rectangle ({.047*max(0,min(10,\r))},4.3);
+\fill[blue!10,opacity=\g] (0.47,0) rectangle ({.047*max(10,min(26,\r))},4.3);
+\fill[blue!18,opacity=\g] (1.222,0) rectangle ({.047*max(26,min(75,\r))},4.3);
+\fill[blue!28,opacity=\g] (3.525,0) rectangle ({.047*max(75,min(160,\r))},4.3);
+\fill[blue!40,opacity=\g] (7.52,0) rectangle ({.047*max(160,min(185,\r))},4.3);
+\draw[->,opacity=\g] (0,0) -- (9.3,0) node[above] {$r$}; \draw[->,opacity=\g] (0,0) -- (0,4.6) node[left] {$I$};
+\draw[gray,opacity=\g] (0.47,-.07) -- (0.47,.07); \node[gray,opacity=\g] at (0.47,-.42) {$10$};
+\draw[gray,opacity=\g] (1.222,-.07) -- (1.222,.07); \node[gray,opacity=\g] at (1.222,-.42) {$26$};
+\draw[gray,opacity=\g] (3.525,-.07) -- (3.525,.07); \node[gray,opacity=\g] at (3.525,-.42) {$75$};
+\draw[gray,opacity=\g] (7.52,-.07) -- (7.52,.07); \node[gray,opacity=\g] at (7.52,-.42) {$160$};
+\draw[blue,line width=2.4pt,trace={borne((\r-0)/10)}] (0,0) -- (0.47,0);
+\draw[blue,line width=2.4pt,trace={borne((\r-10)/16)}] (0.47,0) -- (1.222,0.12);
+\draw[blue,line width=2.4pt,trace={borne((\r-26)/49)}] (1.222,0.12) -- (3.525,1.119);
+\draw[blue,line width=2.4pt,trace={borne((\r-75)/85)}] (3.525,1.119) -- (7.52,3.489);
+\draw[blue,line width=2.4pt,trace={borne((\r-160)/25)}] (7.52,3.489) -- (8.695,4.254);
+\node[opacity={borne((\r-40)/6)}] at (2.2,1.25) {$30\,\%$};
+\node[opacity={borne((\r-120)/6)}] at (4.95,2.75) {$41\,\%$};
+\node[opacity={borne((\r-172)/6)}] at (7.1,4.05) {$45\,\%$};
+\node[opacity={borne((\r-18)/6)}] at (0.75,0.7) {$11\,\%$};
+\fill[orange,opacity=\g] ({.047*\r},{.068*\i}) circle (3.4pt);
