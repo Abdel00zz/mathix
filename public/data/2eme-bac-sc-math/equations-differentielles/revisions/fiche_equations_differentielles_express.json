@@ -5,7 +5,8 @@
     "title": "Équations différentielles",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "2eme Bac Sciences Mathematiques"
+    "context": "2e Bac Sciences Mathématiques",
+    "titleAr": "المعادلات التفاضلية"
   },
   "accueil": {
     "intro": [
@@ -23,32 +24,750 @@
   "sections": [
     {
       "id": "a",
-      "title": "Introduction",
-      "court": "Introduction",
+      "court": "Équation $y^{\\prime}=ay+b$",
+      "title": "Équation différentielle $y^{\\prime}=ay+b$",
+      "titleAr": "المعادلة التفاضلية $y^{\\prime}=ay+b$",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "title": "Équation et solutions",
           "body": [
-            "Ce chapitre \"Equations differentielles\" regroupe les notions fondamentales a maitriser pour les exercices du bac."
-          ]
+            "Dans une \\terme{equation-differentielle}{équation différentielle}, l’inconnue $y$ n’est pas un nombre : c’est une \\blank[p1]{fonction}. L’équation relie $y$ à ses dérivées.",
+            "Une fonction $f$ est une solution si l’égalité est vraie pour tout $x$ quand on remplace $y$ par $f$. Résoudre, c’est trouver toutes les solutions.",
+            {
+              "t": "reflexe",
+              "title": "Exemple",
+              "text": "La fonction $f:x\\mapsto e^{2x}$ est une solution de $y^{\\prime}=2y$, car $f^{\\prime}(x)=2e^{2x}=2f(x)$."
+            }
+          ],
+          "rang": 101
+        },
+        {
+          "type": "idee",
+          "title": "Solutions de $y^{\\prime}=ay+b$",
+          "body": [
+            "Soit $a$ et $b$ deux réels. La \\terme{solution-generale}{solution générale} de $y^{\\prime}=ay+b$ dépend de $a$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Si $a\\neq0$",
+                  "text": "$y(x)=\\alpha\\,e^{ax}-\\blank[p2]{\\dfrac ba}$"
+                },
+                {
+                  "label": "Si $a=0$",
+                  "text": "$y(x)=\\blank[p3]{bx}+\\alpha$"
+                }
+              ]
+            },
+            "Le réel $\\alpha$ est quelconque : il y a une infinité de solutions.",
+            {
+              "t": "reflexe",
+              "title": "Pour s’en souvenir",
+              "text": "$-\\dfrac ba$ est la solution constante. Sa dérivée est nulle, et $a\\times\\left(-\\dfrac ba\\right)+b=0$."
+            }
+          ],
+          "rang": 102
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration pour $y^{\\prime}=ay$",
+          "body": [
+            "Soit $f$ une solution de $y^{\\prime}=ay$. On pose $g(x)=f(x)\\,e^{-ax}$. Alors :",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "g^{\\prime}(x)",
+                  "=",
+                  "f^{\\prime}(x)e^{-ax}-af(x)e^{-ax}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "\\left(f^{\\prime}(x)-af(x)\\right)e^{-ax}=\\blank[p4]{0}"
+                ]
+              ]
+            },
+            "Donc $g$ est \\blank[p5]{constante} : $g(x)=\\alpha$, et $f(x)=\\alpha\\,e^{ax}$. Inversement, ces fonctions sont bien des solutions.",
+            "Si $a\\neq0$, on passe à $y^{\\prime}=ay+b$ avec $z=y+\\dfrac ba$ : on obtient $z^{\\prime}=\\blank[p6]{az}$."
+          ],
+          "rang": 103
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} les équations différentielles :",
+            {
+              "t": "ol",
+              "items": [
+                "$y^{\\prime}=-3y$",
+                "$y^{\\prime}=2y+8$",
+                "$y^{\\prime}=5$"
+              ]
+            }
+          ],
+          "but": "نحدد $a$ و $b$‏، ثم نطبق الصيغة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Lire $a$ et $b$",
+              "body": [
+                "$a=-3$ et $b=0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=\\blank[p7]{\\alpha\\,e^{-3x}}$, avec $\\alpha\\in\\mathbb R$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Calculer la constante",
+              "body": [
+                "$a=2$ et $b=8$, donc $-\\dfrac ba=\\blank[p8]{-4}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=\\alpha\\,e^{2x}-4$, avec $\\alpha\\in\\mathbb R$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Intégrer",
+              "body": [
+                "Ici $a=\\blank[p9]{0}$ : on cherche les \\mot{primitive}{primitives} de $5$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=5x+\\alpha$, avec $\\alpha\\in\\mathbb R$."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 104
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Il faut d’abord isoler $y^{\\prime}$. L’équation $y^{\\prime}+2y=6$ s’écrit $y^{\\prime}=-2y+6$ : ici, $a=\\blank[p10]{-2}$."
+          ],
+          "rang": 105
+        },
+        {
+          "type": "idee",
+          "title": "Condition initiale",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "famille",
+              "recit": true,
+              "aspect": 1.6,
+              "alt": "Plusieurs courbes solutions, puis une seule reste : celle qui passe par le point donné",
+              "legend": "Que fait la condition initiale ?"
+            },
+            "Une \\terme{condition-initiale}{condition initiale} $y(x_0)=y_0$ donne la valeur de $\\alpha$. L’équation $y^{\\prime}=ay+b$ a alors \\blank[p11]{une seule} solution."
+          ],
+          "rang": 106
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} la solution $f$ de $y^{\\prime}+2y=6$ telle que $f(0)=1$."
+          ],
+          "but": "نعزل $y^{\\prime}$ أولا، ثم نستعمل الشرط البدئي.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Isoler $y^{\\prime}$",
+              "body": [
+                "$y^{\\prime}=-2y+6$, donc $a=-2$, $b=6$ et $-\\dfrac ba=3$.",
+                "La solution générale est $f(x)=\\blank[p12]{\\alpha\\,e^{-2x}+3}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser la condition",
+              "body": [
+                "$f(0)=\\alpha+3$ et on veut $f(0)=1$, donc $\\alpha=\\blank[p13]{-2}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f(x)=3-2e^{-2x}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 107
         }
       ]
     },
     {
-      "id": "b",
-      "title": "Points essentiels",
-      "court": "Points essentiels",
+      "id": "c",
+      "court": "Équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$",
+      "title": "Équation différentielle $y^{\\prime\\prime}+ay^{\\prime}+by=0$",
+      "titleAr": "المعادلة التفاضلية $y^{\\prime\\prime}+ay^{\\prime}+by=0$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Équation caractéristique",
+          "body": [
+            "L’équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$ contient la dérivée seconde. On lui associe son \\terme{equation-caracteristique}{équation caractéristique} :",
+            {
+              "t": "eq",
+              "text": "$r^2+ar+b=\\blank[p14]{0}$",
+              "encadre": true
+            },
+            "On remplace $y^{\\prime\\prime}$ par $r^2$, $y^{\\prime}$ par $r$ et $y$ par \\blank[p15]{$1$}. Puis on calcule $\\Delta=a^2-4b$."
+          ],
+          "rang": 108
+        },
+        {
+          "type": "idee",
+          "title": "Solutions selon le signe de $\\Delta$",
+          "body": [
+            "Dans chaque cas, $\\alpha$ et $\\beta$ sont deux réels quelconques :",
+            {
+              "t": "table",
+              "head": [
+                "$\\Delta$",
+                "Équation caractéristique",
+                "Solutions"
+              ],
+              "rows": [
+                [
+                  "$\\Delta>0$",
+                  "deux racines réelles $r_1$ et $r_2$",
+                  "$y(x)=\\alpha\\,e^{r_1x}+\\beta\\,e^{r_2x}$"
+                ],
+                [
+                  "$\\Delta=0$",
+                  "une racine double $r$",
+                  "$y(x)=(\\blank[p16]{\\alpha x+\\beta})\\,e^{rx}$"
+                ],
+                [
+                  "$\\Delta\\lt0$",
+                  "deux racines conjuguées $p+iq$ et $p-iq$",
+                  "$y(x)=(\\alpha\\cos qx+\\beta\\sin qx)\\,\\blank[p17]{e^{px}}$"
+                ]
+              ]
+            }
+          ],
+          "rang": 109
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} les équations différentielles :",
+            {
+              "t": "ol",
+              "items": [
+                "$y^{\\prime\\prime}+y^{\\prime}-6y=0$",
+                "$y^{\\prime\\prime}+6y^{\\prime}+9y=0$",
+                "$y^{\\prime\\prime}-4y^{\\prime}+13y=0$"
+              ]
+            }
+          ],
+          "but": "نحل المعادلة المميزة، ثم نختار الحالة المناسبة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Cas $\\Delta>0$",
+              "body": [
+                "$r^2+r-6=0$ a pour \\mot{discriminant}{discriminant} $\\Delta=25$. Ses racines sont $2$ et $\\blank[p18]{-3}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=\\alpha\\,e^{2x}+\\beta\\,e^{-3x}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Cas $\\Delta=0$",
+              "body": [
+                "$r^2+6r+9=(r+3)^2$ : la racine double est $-3$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=\\blank[p19]{(\\alpha x+\\beta)\\,e^{-3x}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Cas $\\Delta\\lt0$",
+              "body": [
+                "$r^2-4r+13=0$ a pour discriminant $\\Delta=-36=(6i)^2$. Ses racines sont $2+3i$ et $2-3i$, donc $p=2$ et $q=\\blank[p20]{3}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=(\\alpha\\cos3x+\\beta\\sin3x)\\,e^{2x}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 110
+        },
+        {
+          "type": "idee",
+          "title": "Deux conditions initiales",
+          "body": [
+            "La solution générale contient deux constantes. Il faut donc \\blank[p21]{deux} conditions, souvent $y(x_0)$ et $y^{\\prime}(x_0)$. La solution est alors unique."
+          ],
+          "rang": 111
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} la solution $f$ de $y^{\\prime\\prime}+2y^{\\prime}+5y=0$ telle que $f(0)=1$ et $f^{\\prime}(0)=1$."
+          ],
+          "but": "جذران عقديان مترافقان، ثم شرطان بدئيان.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Résoudre l’équation caractéristique",
+              "body": [
+                "$r^2+2r+5=0$ : $\\Delta=-16$, donc $r=-1\\pm2i$.",
+                "$f(x)=(\\alpha\\cos2x+\\beta\\sin2x)\\,\\blank[p22]{e^{-x}}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser les deux conditions",
+              "body": [
+                "$f(0)=\\alpha=1$.",
+                "En dérivant le produit, on trouve $f^{\\prime}(0)=2\\beta-\\alpha$. On veut $1$, donc $\\beta=\\blank[p23]{1}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f(x)=(\\cos2x+\\sin2x)\\,e^{-x}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 112
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Équation $y^{\\prime\\prime}+\\omega^2y=0$",
+      "title": "Équation différentielle $y^{\\prime\\prime}+\\omega^2y=0$",
+      "titleAr": "المعادلة التفاضلية $y^{\\prime\\prime}+\\omega^2y=0$",
       "blocks": [
         {
           "type": "idee",
           "title": "",
           "body": [
-            "Retenir les definitions, les proprietes principales et les conditions d application."
-          ]
+            "C’est un cas particulier très fréquent : il n’y a pas de terme en $y^{\\prime}$. Soit $\\omega$ un réel non nul. L’équation caractéristique $r^2+\\omega^2=0$ a pour racines $i\\omega$ et $-i\\omega$, donc $p=\\blank[p24]{0}$ et $q=\\omega$ :",
+            {
+              "t": "eq",
+              "text": "$y(x)=\\alpha\\cos(\\omega x)+\\blank[p25]{\\beta\\sin(\\omega x)}$",
+              "encadre": true
+            },
+            "Les solutions sont périodiques, de période $\\dfrac{2\\pi}{\\lvert\\omega\\rvert}$ : elles décrivent des oscillations."
+          ],
+          "rang": 113
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "Le signe compte. Pour $y^{\\prime\\prime}-4y=0$, on a $r^2=4$ : les racines $2$ et $-2$ sont réelles, et les solutions sont $\\alpha\\,e^{2x}+\\beta\\,\\blank[p26]{e^{-2x}}$."
+          ],
+          "rang": 114
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} la solution $f$ de $y^{\\prime\\prime}+4y=0$ telle que $f(0)=2$ et $f^{\\prime}(0)=6$."
+          ],
+          "but": "نحدد $\\omega$ من المعادلة، ثم نستعمل الشرطين.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Lire $\\omega$",
+              "body": [
+                "$\\omega^2=4$, donc $\\omega=\\blank[p27]{2}$ et $f(x)=\\alpha\\cos2x+\\beta\\sin2x$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser les deux conditions",
+              "body": [
+                "$f(0)=\\alpha=2$.",
+                "$f^{\\prime}(x)=-2\\alpha\\sin2x+2\\beta\\cos2x$, donc $f^{\\prime}(0)=2\\beta=6$ et $\\beta=\\blank[p28]{3}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f(x)=2\\cos2x+3\\sin2x$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 115
         }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Se ramener à une équation connue",
+      "title": "Se ramener à une équation connue",
+      "titleAr": "الرجوع إلى معادلة معروفة",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Beaucoup d’équations ne ressemblent pas aux modèles précédents. On les transforme pour retrouver une équation connue :",
+            {
+              "t": "ul",
+              "items": [
+                "on divise pour isoler $y^{\\prime}$ ou $y^{\\prime\\prime}$ ;",
+                "on cherche une \\terme{solution-particuliere}{solution constante} $c$, puis on pose $z=y-c$ ;",
+                "s’il n’y a pas de terme en $y$, on pose $z=y^{\\prime}$."
+              ]
+            }
+          ],
+          "rang": 116
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $(E)$ : $y^{\\prime\\prime}+4y^{\\prime}+3y=6$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} une solution constante $c$ de $(E)$.",
+                "On pose $z=y-c$. \\mot{montrer}{Montrer que} $z^{\\prime\\prime}+4z^{\\prime}+3z=0$.",
+                "\\mot{deduire}{En déduire} les solutions de $(E)$."
+              ]
+            }
+          ],
+          "but": "نبحث عن حل ثابت، ثم نرجع إلى معادلة بدون طرف ثان.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Chercher une constante",
+              "body": [
+                "Si $y=c$, alors $y^{\\prime}=y^{\\prime\\prime}=0$. L’équation devient $3c=6$, donc $c=\\blank[p29]{2}$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Remplacer $y$ par $z+2$",
+              "body": [
+                "$y=z+2$, donc $y^{\\prime}=z^{\\prime}$ et $y^{\\prime\\prime}=z^{\\prime\\prime}$.",
+                "$(E)$ s’écrit $z^{\\prime\\prime}+4z^{\\prime}+3z+6=6$, c’est-à-dire $z^{\\prime\\prime}+4z^{\\prime}+3z=\\blank[p30]{0}$."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Résoudre, puis revenir à $y$",
+              "body": [
+                "$r^2+4r+3=0$ a pour racines $-1$ et $-3$, donc $z(x)=\\alpha\\,e^{-x}+\\beta\\,e^{-3x}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=\\alpha\\,e^{-x}+\\beta\\,e^{-3x}+\\blank[p31]{2}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 117
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On cherche les fonctions $y$ strictement positives sur $\\mathbb R$ telles que $(E)$ : $y^{\\prime}=y(1-y)$.",
+            {
+              "t": "ol",
+              "items": [
+                "On pose $z=\\dfrac1y$. \\mot{montrer}{Montrer que} $z^{\\prime}=-z+1$.",
+                "\\mot{deduire}{En déduire} la solution de $(E)$ telle que $y(0)=\\dfrac12$."
+              ]
+            }
+          ],
+          "but": "تغيير المجهول $z=\\dfrac1y$ يعطي معادلة من الرتبة الأولى.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Dériver $\\dfrac1y$",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "z^{\\prime}",
+                      "=",
+                      "-\\dfrac{y^{\\prime}}{y^2}=-\\dfrac{y(1-y)}{y^2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-\\dfrac1y+1=\\blank[p32]{-z+1}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Résoudre, puis revenir à $y$",
+              "body": [
+                "$z(x)=\\alpha\\,e^{-x}+1$. Or $z(0)=\\dfrac1{y(0)}=2$, donc $\\alpha=\\blank[p33]{1}$.",
+                "On vérifie que $z(x)=e^{-x}+1$ est strictement positif pour tout réel $x$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=\\dfrac1{1+e^{-x}}$"
+                  ]
+                },
+                "Cette courbe en S décrit une population qui grandit, puis se stabilise."
+              ]
+            }
+          ],
+          "rang": 118
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Modéliser en physique",
+      "title": "Équations différentielles en physique",
+      "titleAr": "المعادلات التفاضلية في الفيزياء",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "En physique, en chimie ou en biologie, une loi donne souvent la vitesse de variation d’une grandeur. Traduire cette loi, c’est écrire une équation différentielle.",
+            {
+              "t": "table",
+              "head": [
+                "Situation",
+                "Équation différentielle"
+              ],
+              "rows": [
+                [
+                  "Refroidissement d’un corps",
+                  "$T^{\\prime}=-k(T-T_a)$"
+                ],
+                [
+                  "Désintégration radioactive",
+                  "$N^{\\prime}=-\\lambda N$"
+                ],
+                [
+                  "Charge d’un condensateur",
+                  "$u^{\\prime}+\\dfrac1{RC}\\,u=\\dfrac E{RC}$"
+                ],
+                [
+                  "Ressort sans frottement",
+                  "$x^{\\prime\\prime}+\\dfrac km\\,x=0$"
+                ]
+              ]
+            },
+            "Dans les trois premières, on reconnaît la forme $y^{\\prime}=\\blank[p34]{ay+b}$."
+          ],
+          "rang": 119
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Une tasse de thé est à $80\\,^\\circ$C dans une pièce à $20\\,^\\circ$C. Sa température $T$ vérifie $T^{\\prime}=-0{,}1(T-20)$, où $t$ est en minutes.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{exprimer}{Exprimer} $T(t)$ en fonction de $t$.",
+                "Après combien de temps le thé est-il à $50\\,^\\circ$C ?"
+              ]
+            }
+          ],
+          "but": "نكتب المعادلة على الشكل $y^{\\prime}=ay+b$‏، ثم نحل معادلة أسية.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Résoudre avec la condition initiale",
+              "body": [
+                "$T^{\\prime}=-0{,}1T+2$, donc $-\\dfrac ba=\\blank[p35]{20}$ : c’est la température de la pièce.",
+                "$T(t)=\\alpha\\,e^{-0{,}1t}+20$, et $T(0)=80$ donne $\\alpha=60$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$T(t)=60\\,e^{-0{,}1t}+20$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Résoudre $T(t)=50$",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "60\\,e^{-0{,}1t}",
+                      "=",
+                      "30"
+                    ],
+                    [
+                      "\\iff",
+                      "e^{-0{,}1t}",
+                      "=",
+                      "\\dfrac12"
+                    ],
+                    [
+                      "\\iff",
+                      "t",
+                      "=",
+                      "\\blank[p36]{10\\ln2}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Environ $7$ minutes."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 120
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Une masse accrochée à un ressort vérifie $x^{\\prime\\prime}+25x=0$, avec $x(0)=3$ et $x^{\\prime}(0)=20$ ($x$ en cm, $t$ en secondes).",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} $x(t)$.",
+                "\\mot{montrer}{Montrer que} $x(t)=5\\cos(5t-\\varphi)$, avec $\\cos\\varphi=\\dfrac35$ et $\\sin\\varphi=\\dfrac45$. Quelle est l’amplitude ?"
+              ]
+            }
+          ],
+          "but": "نجد حركة دورية، ثم نكتبها بجيب تمام واحد.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Lire $\\omega$, puis les conditions",
+              "body": [
+                "$\\omega=5$, donc $x(t)=\\alpha\\cos5t+\\beta\\sin5t$. On a $\\alpha=3$ et $5\\beta=20$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x(t)=3\\cos5t+\\blank[p37]{4\\sin5t}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Mettre $\\sqrt{3^2+4^2}$ en facteur",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x(t)",
+                      "=",
+                      "5\\left(\\dfrac35\\cos5t+\\dfrac45\\sin5t\\right)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "5(\\cos\\varphi\\cos5t+\\sin\\varphi\\sin5t)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "5\\cos(5t-\\varphi)"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "L’amplitude est $\\blank[p38]{5}$ cm."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 121
+        }
+      ],
+      "bilan": [
+        "Je sais vérifier qu’une fonction est solution d’une équation différentielle. \\voir{a}",
+        "Je sais résoudre $y^{\\prime}=ay+b$, même quand $a=0$. \\voir{a}",
+        "Je sais trouver la solution qui vérifie une condition initiale. \\voir{a}",
+        "Je sais résoudre $y^{\\prime\\prime}+ay^{\\prime}+by=0$ dans les trois cas. \\voir{c}",
+        "Je sais écrire directement les solutions de $y^{\\prime\\prime}+\\omega^2y=0$. \\voir{d}",
+        "Je sais transformer une équation pour en retrouver une connue. \\voir{e}",
+        "Je sais résoudre un problème de physique et interpréter la solution. \\voir{f}"
       ]
     }
   ],
-  "origine": "data/2eme-bac-sc-math/equations-differentielles/revisions/fiche_equations_differentielles_cours.json"
+  "origine": "data/2eme-bac-sc-math/equations-differentielles/revisions/fiche_equations_differentielles_cours.json",
+  "lexique": [
+    {
+      "key": "equation-differentielle",
+      "term": "Équation différentielle",
+      "arabic": "معادلة تفاضلية",
+      "definition": "Équation dont l’inconnue est une fonction, reliée à ses dérivées.",
+      "definitionAr": "معادلة مجهولها دالة، تربط هذه الدالة بمشتقاتها."
+    },
+    {
+      "key": "solution-generale",
+      "term": "Solution générale",
+      "arabic": "الحل العام",
+      "definition": "Écriture de toutes les solutions, avec des constantes quelconques.",
+      "definitionAr": "كتابة تعطي جميع الحلول، بثوابت اختيارية."
+    },
+    {
+      "key": "solution-particuliere",
+      "term": "Solution particulière",
+      "arabic": "حل خاص",
+      "definition": "Une solution précise, par exemple une constante.",
+      "definitionAr": "حل واحد محدد، مثل دالة ثابتة."
+    },
+    {
+      "key": "condition-initiale",
+      "term": "Condition initiale",
+      "arabic": "شرط بدئي",
+      "definition": "Valeur connue de la solution, ou de sa dérivée, en un point.",
+      "definitionAr": "قيمة معروفة للحل، أو لمشتقته، في نقطة معينة."
+    },
+    {
+      "key": "equation-caracteristique",
+      "term": "Équation caractéristique",
+      "arabic": "المعادلة المميزة",
+      "definition": "Équation du second degré associée à $y^{\\prime\\prime}+ay^{\\prime}+by=0$.",
+      "definitionAr": "معادلة من الدرجة الثانية مرتبطة بالمعادلة $y^{\\prime\\prime}+ay^{\\prime}+by=0$‏."
+    }
+  ]
 }

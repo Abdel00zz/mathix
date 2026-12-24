@@ -24,7 +24,7 @@
   "sections": [
     {
       "id": "a",
-      "court": "Diviser dans $\\mathbb{Z}$",
+      "court": "Divisibilité et division euclidienne",
       "title": "Divisibilité et division euclidienne dans $\\mathbb{Z}$",
       "titleAr": "قابلية القسمة والقسمة الأقليدية",
       "blocks": [
@@ -860,9 +860,9 @@
     },
     {
       "id": "d",
-      "court": "Équations diophantiennes $ax+by=c$",
-      "title": "Équations diophantiennes $ax+by=c$",
-      "titleAr": "المعادلات الديوفنتية من نوع $ax+by=c$",
+      "court": "Équations $ax+by=c$ dans $\\mathbb{Z}^2$",
+      "title": "Équations $ax+by=c$ dans $\\mathbb{Z}^2$",
+      "titleAr": "المعادلات $ax+by=c$ في $\\mathbb{Z}^2$",
       "blocks": [
         {
           "type": "idee",
@@ -1465,8 +1465,8 @@
     },
     {
       "id": "f",
-      "court": "Classes et inverses",
-      "title": "Simplification et classes d’équivalence",
+      "court": "Ensemble $\\mathbb{Z}/n\\mathbb{Z}$",
+      "title": "Classes d’équivalence et ensemble $\\mathbb{Z}/n\\mathbb{Z}$",
       "titleAr": "أصناف التكافؤ في $\\mathbb{Z}/n\\mathbb{Z}$ والعناصر القابلة للقلب",
       "blocks": [
         {
@@ -1818,6 +1818,57 @@
               }
             }
           }
+        },
+        {
+          "type": "application",
+          "title": "Message secret",
+          "enonce": [
+            "On remplace chaque lettre par son rang : $0$ pour A, $1$ pour B, et ainsi de suite jusqu’à $25$ pour Z. On code le rang $x$ par le rang $y$, avec $y\\equiv5x+8\\ [26]$.",
+            {
+              "t": "ol",
+              "items": [
+                "Coder la lettre M, de rang $12$.",
+                "\\mot{montrer}{Montrer que} $x\\equiv21y+14\\ [26]$, puis décoder la lettre Q, de rang $16$."
+              ]
+            }
+          ],
+          "but": "لفك التشفير نحتاج إلى مقلوب 5 بترديد 26.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Coder",
+              "body": [
+                "$5\\times12+8=68$ et $68\\equiv\\blank[p1]{16}\\ [26]$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "M devient Q."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Trouver l’inverse de $5$",
+              "body": [
+                "$5\\times21=105=4\\times26+1$, donc $5\\times21\\equiv\\blank[p2]{1}\\ [26]$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Décoder",
+              "body": [
+                "$5x\\equiv y-8$ donne $x\\equiv21(y-8)\\equiv21y-168\\ [26]$. Comme $-168=-7\\times26+14$, on a $x\\equiv21y+14\\ [26]$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Pour $y=16$ : $21\\times16+14=350\\equiv\\blank[p3]{12}\\ [26]$. On retrouve M."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 102
         }
       ]
     },
@@ -2049,7 +2100,7 @@
     },
     {
       "id": "h",
-      "court": "Décomposer",
+      "court": "Décomposition en facteurs premiers",
       "title": "Décomposition en facteurs premiers",
       "titleAr": "التفكيك إلى جداء عوامل أولية",
       "blocks": [
@@ -2289,7 +2340,7 @@
     },
     {
       "id": "i",
-      "court": "Bases et critères",
+      "court": "Numération et divisibilité",
       "title": "Systèmes de numération et critères de divisibilité",
       "titleAr": "أنظمة العد ومصاديق قابلية القسمة",
       "blocks": [
@@ -2467,6 +2518,73 @@
         },
         {
           "type": "idee",
+          "title": "Addition et multiplication en base $b$",
+          "body": [
+            "On pose l’opération comme en base $10$. On fait une retenue dès qu’on atteint \\blank[p4]{$b$}, et non $10$.",
+            "\\textbf{Exemple.} En base $5$, $4+3=7=1\\times5+2$ : on écrit $2$ et on retient $1$."
+          ],
+          "rang": 103
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} en base $5$, puis vérifier en base $10$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$234_{(5)}+143_{(5)}$ ;",
+                "$23_{(5)}\\times4_{(5)}$."
+              ]
+            }
+          ],
+          "but": "نحتفظ كلما بلغنا العدد 5.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Additionner",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$4+3=12_{(5)}$ : on écrit $2$, on retient $1$ ;",
+                    "$3+4+1=8=13_{(5)}$ : on écrit $3$, on retient $1$ ;",
+                    "$2+1+1=\\blank[p5]{4}$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$234_{(5)}+143_{(5)}=\\blank[p6]{432_{(5)}}$"
+                  ]
+                },
+                "En base $10$ : $69+48=117$ et $4\\times25+3\\times5+2=117$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Multiplier",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$4\\times3=12=22_{(5)}$ : on écrit $2$, on retient $2$ ;",
+                    "$4\\times2+2=10=20_{(5)}$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$23_{(5)}\\times4_{(5)}=\\blank[p7]{202_{(5)}}$"
+                  ]
+                },
+                "En base $10$ : $13\\times4=52$ et $2\\times25+2=52$."
+              ]
+            }
+          ],
+          "rang": 104
+        },
+        {
+          "type": "idee",
           "rang": 72,
           "title": "Critères de divisibilité",
           "body": [
@@ -2627,13 +2745,15 @@
         }
       ],
       "bilan": [
-        "Je trouve le quotient et le reste, même pour un nombre négatif.",
-        "Je calcule un PGCD et je remonte l’algorithme d’Euclide.",
-        "Je sais quand utiliser Bézout, et quand utiliser Gauss.",
-        "Je résous $ax+by=c$ dans $\\mathbb{Z}^2$.",
-        "Je trouve le reste d’une grande puissance.",
-        "Je calcule dans $\\mathbb{Z}/n\\mathbb{Z}$ et je trouve un inverse.",
-        "Je décompose un entier et je compte ses diviseurs."
+        "Je sais trouver le quotient et le reste, même pour un nombre négatif. \\voir{a}",
+        "Je sais calculer un PGCD et remonter l’algorithme d’Euclide. \\voir{b}",
+        "Je sais quand utiliser Bézout, et quand utiliser Gauss. \\voir{c}",
+        "Je sais résoudre $ax+by=c$ dans $\\mathbb{Z}^2$. \\voir{d}",
+        "Je sais trouver le reste d’une grande puissance. \\voir{e}",
+        "Je sais calculer dans $\\mathbb{Z}/n\\mathbb{Z}$ et trouver un inverse. \\voir{f}",
+        "Je sais décomposer un entier et compter ses diviseurs. \\voir{h}",
+        "Je sais montrer qu’un nombre est premier et utiliser le théorème de Fermat. \\voir{g}",
+        "Je sais écrire un entier et calculer dans une base $b$. \\voir{i}"
       ]
     }
   ],

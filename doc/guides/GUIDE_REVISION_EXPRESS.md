@@ -203,6 +203,23 @@ Le manuel ouvre souvent le chapitre par une liste de capacités attendues (le pr
 | Déterminer la limite d'une suite en utilisant la comparaison | Théorème de comparaison | Montrer qu'une suite tend vers $+\infty$ ou $-\infty$ par **comparaison** ; |
 | Résoudre des équations et inéquations avec $\ln$ | Monotonie de $\ln$ | Résoudre des **inéquations** dont les deux membres sont des logarithmes ; |
 
+**2e bac : la carte du programme.** `doc/programme/2eme-bac.json` reprend les attendus des
+« Recommandations pédagogiques » officielles (option française, juin 2015) et dit, pour chacun, quels
+paragraphes de quelle fiche le traitent. Avant d'écrire ou de couper une fiche, lire sa partie de la carte.
+
+1. **Contenu** : chaque attendu a au moins un paragraphe, avec une application corrigée si c'est une
+   capacité (« déterminer », « résoudre », « utiliser »).
+2. **Limites du programme** : un résultat plus fort que l'attendu se dit prolongement, ou ne s'écrit pas.
+   Les notions déclarées hors programme par le texte officiel n'entrent pas dans la fiche.
+3. **Situations** : le texte officiel demande des problèmes « de différents domaines ». Une fiche de 2e bac
+   en contient au moins un, avec de vrais ordres de grandeur.
+4. **Auto-évaluation** : les attendus deviennent les phrases « Je sais… » du `bilan`, chacune reliée à son
+   paragraphe par `\voir{id}` (FORMAT_EXPRESS § 2).
+
+`tests/programme_2bac.test.mjs` contrôle la carte : paragraphe présent, mot attendu trouvé dans le
+paragraphe, fiche proposée aux élèves, auto-évaluation complète. Le test ne juge pas la qualité du
+cours : c'est le rôle des trois relectures (§ 16.1).
+
 ### 2.5 Progression du programme et renvois en avant **[v3]**
 
 Une fiche ne s'appuie que sur ce que l'élève a **déjà étudié**. Ordre des chapitres traités dans cette collection (2BAC PC / SVT) :
@@ -507,7 +524,8 @@ Le rappel de mémoire vient des **trous** (§ 7), pas du titre.
 | 4 | **Exact** : le titre dit ce que le bloc contient, ni plus, ni moins. « Condition nécessaire » et « condition suffisante » ne s'échangent pas |
 | 5 | Une formule courte est permise : « Équation $x^n=a$ ». Pas de `\displaystyle`, pas de trou, pas de `\mathqst{}` |
 | 6 | Ni numéro (« 1. », « Partie 2 »), ni image (« Le papillon »), ni tournure orale (« Et si… », « Comment faire ») |
-| 7 | `court` (le sommaire) reprend le titre s'il a moins de 32 caractères ; sinon, un nom plus bref, jamais coupé par « … » |
+| 7 | En 2e bac, partir de l'**intitulé officiel** (`doc/programme/2eme-bac.json`) et l'écrire comme un manuel : « Produit scalaire dans l'espace », « Étude analytique de la sphère », « Théorème des accroissements finis » |
+| 8 | `court` (le sommaire) reprend le titre s'il a moins de 32 caractères ; sinon, un nom plus bref, jamais coupé par « … » |
 
 ### 5.4 Avant / après
 

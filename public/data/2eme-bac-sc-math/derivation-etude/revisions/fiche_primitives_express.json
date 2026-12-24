@@ -1,0 +1,625 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Fonctions primitives",
+    "titleAr": "الدوال الأصلية",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "2e Bac Sciences Mathématiques"
+  },
+  "accueil": {
+    "intro": [
+      "Les capteurs d’une Formule 1 envoient sa vitesse à chaque instant. L’équipe en déduit la distance parcourue, sans la mesurer.",
+      "Elle fait le chemin inverse de la dérivation : de la dérivée à la fonction. C’est aussi la clé du calcul intégral."
+    ],
+    "portrait": {
+      "photo": true,
+      "name": "Course de Formule 1",
+      "dates": "Morio · CC BY-SA 3.0",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/2010_Malaysian_GP_opening_lap.jpg/500px-2010_Malaysian_GP_opening_lap.jpg",
+      "alt": "Course de Formule 1"
+    }
+  },
+  "lexique": [
+    {
+      "key": "primitive",
+      "term": "Primitive",
+      "arabic": "دالة أصلية",
+      "definition": "Une fonction $F$ dont la dérivée est la fonction $f$ donnée.",
+      "definitionAr": "دالة $F$ مشتقتها هي الدالة المعطاة $f$‏."
+    },
+    {
+      "key": "condition",
+      "term": "Condition initiale",
+      "arabic": "شرط بدئي",
+      "definition": "Valeur imposée à la primitive en un point.",
+      "definitionAr": "قيمة مفروضة على الدالة الأصلية في نقطة."
+    },
+    {
+      "key": "constante",
+      "term": "À une constante près",
+      "arabic": "بإضافة ثابتة",
+      "definition": "Deux primitives de la même fonction ont une différence constante.",
+      "definitionAr": "الفرق بين دالتين أصليتين للدالة نفسها عدد ثابت."
+    },
+    {
+      "key": "forme",
+      "term": "Forme $u^{\\prime}g(u)$",
+      "arabic": "الشكل $u^{\\prime}g(u)$",
+      "definition": "Produit d’une fonction de $u$ par la dérivée de $u$.",
+      "definitionAr": "جداء دالة بدلالة $u$ في مشتقة $u$‏."
+    }
+  ],
+  "sections": [
+    {
+      "id": "a",
+      "court": "Primitives d’une fonction continue",
+      "title": "Primitives d’une fonction continue",
+      "titleAr": "الدوال الأصلية لدالة متصلة",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Définition d’une primitive",
+          "body": [
+            "Soit $f$ une fonction définie sur un intervalle $I$. Une fonction $F$ est une \\terme{primitive}{primitive} de $f$ sur $I$ si $F$ est dérivable sur $I$ et si, pour tout $x$ de $I$ :",
+            {
+              "t": "eq",
+              "text": "$F^{\\prime}(x)=\\blank[p1]{f(x)}$",
+              "encadre": true
+            },
+            "Chercher une primitive, c’est donc faire le chemin inverse de la \\blank[p2]{dérivation}."
+          ],
+          "rang": 101
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} $F$ est une primitive de $f$ sur $I$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$F(x)=x^4+5x$, $f(x)=4x^3+5$ et $I=\\mathbb R$.",
+                "$F(x)=\\sqrt{x^2+1}$, $f(x)=\\dfrac x{\\sqrt{x^2+1}}$ et $I=\\mathbb R$."
+              ]
+            }
+          ],
+          "but": "يكفي أن نشتق $F$ ونجد $f$‏.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Dériver un polynôme",
+              "body": [
+                "$F$ est dérivable sur $\\mathbb R$ et $F^{\\prime}(x)=\\blank[p3]{4x^3+5}=f(x)$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Dériver $\\sqrt u$",
+              "body": [
+                "Ici $u(x)=x^2+1$ est strictement positif et $u^{\\prime}(x)=2x$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "F^{\\prime}(x)",
+                      "=",
+                      "\\dfrac{u^{\\prime}(x)}{2\\sqrt{u(x)}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\blank[p4]{2x}}{2\\sqrt{x^2+1}}=f(x)"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 102
+        },
+        {
+          "type": "idee",
+          "title": "Existence des primitives",
+          "body": [
+            "Toute fonction \\blank[p5]{continue} sur un intervalle $I$ admet des primitives sur $I$.",
+            "C’est une condition suffisante : on l’écrit toujours avant de parler d’une primitive."
+          ],
+          "rang": 103
+        },
+        {
+          "type": "idee",
+          "title": "Ensemble des primitives",
+          "body": [
+            "Si $F$ est une primitive de $f$ sur un intervalle $I$, les primitives de $f$ sur $I$ sont les fonctions :",
+            {
+              "t": "eq",
+              "text": "$x\\mapsto F(x)+\\lambda\\qquad(\\lambda\\in\\mathbb R)$",
+              "encadre": true
+            },
+            "En effet, si $G$ est une autre primitive, alors $(G-F)^{\\prime}=f-f=0$ sur l’intervalle $I$ : la fonction $G-F$ est \\blank[p6]{constante}. On dit que $f$ a une seule primitive, \\terme{constante}{à une constante près}."
+          ],
+          "rang": 104
+        },
+        {
+          "type": "idee",
+          "title": "Primitive vérifiant une condition",
+          "body": [
+            "Soit $x_0\\in I$ et $y_0\\in\\mathbb R$. Si $f$ admet des primitives sur $I$, \\blank[p7]{une seule} vérifie $F(x_0)=y_0$. Cette \\terme{condition}{condition initiale} donne la valeur de $\\lambda$."
+          ],
+          "rang": 105
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} la primitive $F$ de $f:x\\mapsto3x^2-4x$ sur $\\mathbb R$ telle que $F(1)=5$."
+          ],
+          "but": "نكتب كل الدوال الأصلية، ثم نحسب الثابتة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire toutes les primitives",
+              "body": [
+                "$F(x)=\\blank[p8]{x^3-2x^2}+\\lambda$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer $\\lambda$",
+              "body": [
+                "$F(1)=-1+\\lambda=5$, donc $\\lambda=\\blank[p9]{6}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=x^3-2x^2+6$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 106
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Primitives des fonctions usuelles",
+      "title": "Primitives des fonctions usuelles",
+      "titleAr": "الدوال الأصلية للدوال الاعتيادية",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "Tableau des primitives usuelles",
+          "body": [
+            "Le tableau des dérivées se lit dans les deux sens. De gauche à droite, on dérive ; de droite à gauche, on trouve une primitive.",
+            {
+              "t": "table",
+              "head": [
+                "Fonction $f$",
+                "Une primitive $F$",
+                "Sur"
+              ],
+              "rows": [
+                [
+                  "$k$",
+                  "$kx$",
+                  "$\\mathbb R$"
+                ],
+                [
+                  "$x^n\\ (n\\in\\mathbb N^*)$",
+                  "$\\blank[p10]{\\dfrac{x^{n+1}}{n+1}}$",
+                  "$\\mathbb R$"
+                ],
+                [
+                  "$\\dfrac1{x^2}$",
+                  "$\\blank[p11]{-\\dfrac1x}$",
+                  "$]0\\,;+\\infty[$ ou $]-\\infty\\,;0[$"
+                ],
+                [
+                  "$\\dfrac1{\\sqrt x}$",
+                  "$2\\sqrt x$",
+                  "$]0\\,;+\\infty[$"
+                ],
+                [
+                  "$x^r\\ (r\\in\\mathbb Q,\\ r\\neq-1)$",
+                  "$\\dfrac{x^{r+1}}{r+1}$",
+                  "$]0\\,;+\\infty[$"
+                ],
+                [
+                  "$\\cos x$",
+                  "$\\blank[p12]{\\sin x}$",
+                  "$\\mathbb R$"
+                ],
+                [
+                  "$\\sin x$",
+                  "$\\blank[p13]{-\\cos x}$",
+                  "$\\mathbb R$"
+                ],
+                [
+                  "$1+\\tan^2x=\\dfrac1{\\cos^2x}$",
+                  "$\\tan x$",
+                  "$\\left]-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right[$"
+                ],
+                [
+                  "$\\dfrac1{1+x^2}$",
+                  "$\\blank[p14]{\\operatorname{Arctan}x}$",
+                  "$\\mathbb R$"
+                ]
+              ]
+            },
+            "Pour toutes les primitives, on ajoute une constante $\\lambda$."
+          ],
+          "rang": 107
+        },
+        {
+          "type": "idee",
+          "title": "Somme et produit par un réel",
+          "body": [
+            "Soit $F$ une primitive de $f$, $G$ une primitive de $g$ sur $I$, et $k$ un réel. Sur $I$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$F+G$ est une primitive de $\\blank[p15]{f+g}$ ;",
+                "$kF$ est une primitive de $kf$."
+              ]
+            },
+            {
+              "t": "reflexe",
+              "text": "On calcule donc une primitive terme par terme."
+            }
+          ],
+          "rang": 108
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "body": [
+            "La règle ne marche pas pour un produit : $FG$ n’est pas une primitive de $fg$. Il faut d’abord \\blank[p16]{développer}, ou reconnaître une forme connue."
+          ],
+          "rang": 109
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} une \\mot{primitive}{primitive} de $f$ sur $I$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$f(x)=(2x-1)^2$, avec $I=\\mathbb R$.",
+                "$f(x)=\\sqrt[3]x+\\dfrac3{x^2}$, avec $I=]0\\,;+\\infty[$.",
+                "$f(x)=\\dfrac{x^2}{1+x^2}$, avec $I=\\mathbb R$."
+              ]
+            }
+          ],
+          "but": "نحسب دالة أصلية لكل حد.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Développer",
+              "body": [
+                "$(2x-1)^2=4x^2-4x+1$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\dfrac43x^3-\\blank[p17]{2x^2}+x$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Écrire une puissance rationnelle",
+              "body": [
+                "$\\sqrt[3]x=x^{\\frac13}$, dont une primitive est $\\blank[p18]{\\dfrac34}x^{\\frac43}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\dfrac34x\\sqrt[3]x-\\dfrac3x$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Ajouter et retirer $1$",
+              "body": [
+                "$\\dfrac{x^2}{1+x^2}=\\dfrac{(1+x^2)-1}{1+x^2}=1-\\dfrac1{1+x^2}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=x-\\blank[p19]{\\operatorname{Arctan}x}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 110
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Primitives des fonctions composées",
+      "title": "Primitives des fonctions composées",
+      "titleAr": "الدوال الأصلية للدوال المركبة",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "La dérivée d’une fonction composée contient toujours le facteur $u^{\\prime}$. On lit cette formule à l’envers :",
+            {
+              "t": "table",
+              "head": [
+                "On reconnaît",
+                "Une primitive"
+              ],
+              "rows": [
+                [
+                  "$u^{\\prime}\\,u^n\\ (n\\in\\mathbb N^*)$",
+                  "$\\blank[p20]{\\dfrac{u^{n+1}}{n+1}}$"
+                ],
+                [
+                  "$\\dfrac{u^{\\prime}}{u^2}$",
+                  "$-\\dfrac1u$"
+                ],
+                [
+                  "$\\dfrac{u^{\\prime}}{\\sqrt u}\\ (u>0)$",
+                  "$\\blank[p21]{2\\sqrt u}$"
+                ],
+                [
+                  "$u^{\\prime}\\,u^r\\ (r\\in\\mathbb Q,\\ r\\neq-1,\\ u>0)$",
+                  "$\\dfrac{u^{r+1}}{r+1}$"
+                ],
+                [
+                  "$u^{\\prime}\\cos u$",
+                  "$\\sin u$"
+                ],
+                [
+                  "$u^{\\prime}\\sin u$",
+                  "$\\blank[p22]{-\\cos u}$"
+                ],
+                [
+                  "$\\dfrac{u^{\\prime}}{1+u^2}$",
+                  "$\\blank[p23]{\\operatorname{Arctan}u}$"
+                ]
+              ]
+            }
+          ],
+          "rang": 111
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Reconnaître la forme $u^{\\prime}g(u)$",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Choisir $u$ : ce qui est sous la racine, dans la parenthèse, au \\mot{denominateur}{dénominateur} ou dans le cosinus.",
+                "Calculer $u^{\\prime}$.",
+                "Faire apparaître $u^{\\prime}$ en multipliant par un nombre, jamais par une expression en $x$.",
+                "Lire la primitive, puis la \\blank[p24]{dériver} pour vérifier."
+              ]
+            }
+          ],
+          "rang": 112
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} une primitive de $f$ sur $\\mathbb R$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$f(x)=x\\sqrt[3]{x^2+1}$",
+                "$f(x)=\\sin x\\cos^4x$",
+                "$f(x)=\\dfrac1{x^2+2x+2}$"
+              ]
+            }
+          ],
+          "but": "نحدد $u$‏، نحسب $u^{\\prime}$‏، ثم نطبق الصيغة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Reconnaître $u^{\\prime}u^{\\frac13}$",
+              "body": [
+                "$u(x)=x^2+1$ et $u^{\\prime}(x)=2x$. Donc $f=\\dfrac12u^{\\prime}u^{\\frac13}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\dfrac12\\times\\dfrac34u^{\\frac43}=\\blank[p25]{\\dfrac38}(x^2+1)\\sqrt[3]{x^2+1}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Reconnaître $u^{\\prime}u^4$",
+              "body": [
+                "$u(x)=\\cos x$ et $u^{\\prime}(x)=\\blank[p26]{-\\sin x}$. Donc $f=-u^{\\prime}u^4$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=-\\dfrac{\\cos^5x}5$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Mettre sous forme canonique",
+              "body": [
+                "$x^2+2x+2=(x+1)^2+1$. Avec $u(x)=x+1$, on a $f=\\dfrac{u^{\\prime}}{1+u^2}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\blank[p27]{\\operatorname{Arctan}(x+1)}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 113
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Primitives avec $\\ln$ et $\\exp$",
+      "title": "Primitives avec $\\ln$ et $\\exp$",
+      "titleAr": "دوال أصلية تتضمن $\\ln$ و $\\exp$",
+      "blocks": [
+        {
+          "type": "idee",
+          "title": "",
+          "body": [
+            "Ces formules viennent des dérivées de $\\ln$ et de $\\exp$, étudiées dans leurs chapitres :",
+            {
+              "t": "table",
+              "head": [
+                "On reconnaît",
+                "Une primitive",
+                "Condition"
+              ],
+              "rows": [
+                [
+                  "$\\dfrac1x$",
+                  "$\\ln\\lvert x\\rvert$",
+                  "$x\\neq0$"
+                ],
+                [
+                  "$\\dfrac{u^{\\prime}}u$",
+                  "$\\blank[p28]{\\ln\\lvert u\\rvert}$",
+                  "$u$ ne s’annule pas sur $I$"
+                ],
+                [
+                  "$e^x$",
+                  "$e^x$",
+                  ""
+                ],
+                [
+                  "$u^{\\prime}e^u$",
+                  "$\\blank[p29]{e^u}$",
+                  ""
+                ]
+              ]
+            },
+            "Si $u>0$ sur $I$, on écrit simplement $\\ln u$."
+          ],
+          "rang": 114
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} une primitive de $f$ sur $I$ :",
+            {
+              "t": "ol",
+              "items": [
+                "$f(x)=\\dfrac{e^x}{1+e^x}$, avec $I=\\mathbb R$.",
+                "$f(x)=x\\,e^{-x^2}$, avec $I=\\mathbb R$.",
+                "$f(x)=\\dfrac{x+3}{x^2-1}$, avec $I=]1\\,;+\\infty[$. On cherchera $a$ et $b$ tels que $f(x)=\\dfrac a{x-1}+\\dfrac b{x+1}$."
+              ]
+            }
+          ],
+          "but": "نبحث عن الشكل $\\dfrac{u^{\\prime}}u$ أو $u^{\\prime}e^u$‏.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Reconnaître $\\dfrac{u^{\\prime}}u$",
+              "body": [
+                "$u(x)=1+e^x>0$ et $u^{\\prime}(x)=\\blank[p30]{e^x}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\ln(1+e^x)$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Reconnaître $u^{\\prime}e^u$",
+              "body": [
+                "$u(x)=-x^2$ et $u^{\\prime}(x)=-2x$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\blank[p31]{-\\dfrac12}e^{-x^2}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Décomposer la fraction",
+              "body": [
+                "On réduit au même dénominateur : $a(x+1)+b(x-1)=x+3$. Pour $x=1$, $a=\\blank[p32]{2}$ ; pour $x=-1$, $b=-1$.",
+                "Sur $]1\\,;+\\infty[$, $x-1$ et $x+1$ sont strictement positifs.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=2\\ln(x-1)-\\blank[p33]{\\ln(x+1)}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 115
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\sin^2x$ et $g(x)=\\sin^3x$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{lineariser}{Linéariser} $\\sin^2x$, puis déterminer une primitive de $f$ sur $\\mathbb R$.",
+                "Écrire $\\sin^3x=\\sin x(1-\\cos^2x)$. \\mot{deduire}{En déduire} une primitive de $g$ sur $\\mathbb R$."
+              ]
+            }
+          ],
+          "but": "نغير كتابة الدالة قبل البحث عن دالتها الأصلية.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Baisser la puissance",
+              "body": [
+                "$\\sin^2x=\\dfrac{1-\\cos2x}2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\dfrac x2-\\blank[p34]{\\dfrac{\\sin2x}4}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Reconnaître $u^{\\prime}u^2$",
+              "body": [
+                "$g(x)=\\sin x-\\sin x\\cos^2x$. Avec $u=\\cos x$, $-\\sin x\\cos^2x=\\blank[p35]{u^{\\prime}u^2}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$G(x)=-\\cos x+\\dfrac{\\cos^3x}3$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 116
+        }
+      ],
+      "bilan": [
+        "Je sais vérifier que $F$ est une primitive de $f$, en dérivant $F$. \\voir{a}",
+        "Je sais trouver la primitive qui vérifie une condition $F(x_0)=y_0$. \\voir{a}",
+        "Je sais lire le tableau des dérivées à l’envers pour trouver une primitive. \\voir{d}",
+        "Je sais calculer une primitive d’une somme, terme par terme. \\voir{d}",
+        "Je sais reconnaître les formes $u^{\\prime}u^r$, $u^{\\prime}\\cos u$ et $\\dfrac{u^{\\prime}}{1+u^2}$. \\voir{e}",
+        "Je sais utiliser $\\dfrac{u^{\\prime}}u$ et $u^{\\prime}e^u$. Je pense à décomposer une fraction. \\voir{f}"
+      ]
+    }
+  ]
+}

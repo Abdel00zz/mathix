@@ -50,9 +50,15 @@ l'emportent). `lexique` alimente les infobulles `\terme{…}`.
   "title": "Ensemble $\\mathbb{C}$ et forme algébrique",
   "titleAr": "المجموعة $\\mathbb{C}$ والشكل الجبري",
   "blocks": [ /* idee | cadre | application */ ],
-  "bilan": ["Je sais lire $\\operatorname{Re}(z)$…", "…"]
+  "bilan": ["Je sais lire $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$. \\voir{a}", "…"]
 }
 ```
+
+`bilan` est l'**auto-évaluation**, écrite sur la dernière section : quatre à neuf phrases « Je sais… »,
+une par savoir-faire du programme. `\voir{a}`, à la fin d'une phrase, donne l'`id` de la section qui
+l'enseigne. L'élève voit une case à cocher et, à côté, un bouton « Revoir A » qui le ramène au bon
+paragraphe. La vérification refuse un `\voir` qui ne mène nulle part. L'ordre des phrases ne change
+pas après la mise en ligne : les cases cochées sont retenues par leur rang.
 
 Les anciens champs `depart` et `objectif` ne s'écrivent plus. Dans une fiche qui les a encore,
 `depart` seul s'affiche comme un paragraphe ; le couple `depart` + `objectif` est masqué.

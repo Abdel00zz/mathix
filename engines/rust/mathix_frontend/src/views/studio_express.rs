@@ -543,9 +543,9 @@ fn section_card(named: &Value, si: usize, n: usize, place: &Place) -> String {
         court = esc_attr(txt(s, "court")),
         nb = blocks.len(),
         acts = list_acts("/sections", si, n, "la section", n > 1),
-        title = input("Question d'ouverture", &p("title"), txt(s, "title"), "str", false, "Comment … ?"),
-        title_ar = input("Question en arabe", &p("titleAr"), txt(s, "titleAr"), "opt", true, "كيف … ؟"),
-        bilan = lines_field("Auto-évaluation (une phrase « Je sais … » par ligne)", &p("bilan"), &s["bilan"], 3, "Je sais …"),
+        title = input("Titre du paragraphe (un nom ou un verbe à l’infinitif)", &p("title"), txt(s, "title"), "str", false, "Théorème des valeurs intermédiaires"),
+        title_ar = input("Titre en arabe", &p("titleAr"), txt(s, "titleAr"), "opt", true, "مبرهنة القيم الوسيطية"),
+        bilan = lines_field("Auto-évaluation (une phrase « Je sais … » par ligne, puis \\voir{a} pour le paragraphe à relire)", &p("bilan"), &s["bilan"], 3, "Je sais … \\voir{a}"),
         id = input("Identifiant (lettre, unique)", &p("id"), txt(s, "id"), "str", false, "a"),
         ajouts = BLOCS.iter().map(|b| add(b.id, b.nom)).collect::<String>(),
     )

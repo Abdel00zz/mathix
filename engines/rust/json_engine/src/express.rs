@@ -303,6 +303,18 @@ pub fn macro_keys(s: &str, cmd: &str) -> Vec<String> {
     out
 }
 
+/// Sépare une ligne d'auto-évaluation « Je sais … \voir{c} » en sa phrase et l'identifiant du
+/// paragraphe qui l'enseigne. Sans `\voir`, la ligne est rendue telle quelle.
+pub fn bilan_lien(ligne: &str) -> (&str, Option<&str>) {
+    let l = ligne.trim_end();
+    if let Some(i) = l.rfind("\\voir{") {
+        if let Some(id) = l[i + "\\voir{".len()..].strip_suffix('}') {
+            return (l[..i].trim_end(), Some(id.trim()));
+        }
+    }
+    (l, None)
+}
+
 /// Contrôle de cohérence d'une fiche express : trous en double, métadonnées orphelines,
 /// mots de consigne et termes sans définition, figures sans référence. Chaque message
 /// est autonome (lisible tel quel dans le Studio ou la console d'audit).
@@ -334,7 +346,7 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
             msgs.push(format!("Section {letter} : identifiant « {sid} » déjà employé."));
         }
         if sec["title"].as_str().is_none_or(|t| t.trim().is_empty()) {
-            msgs.push(format!("Section {letter} : question d’ouverture manquante."));
+            msgs.push(format!("Section {letter} : titre manquant."));
         }
         for (bi, blk) in sec["blocks"].as_array().map(Vec::as_slice).unwrap_or_default().iter().enumerate() {
             let at = format!("Section {letter}, bloc {}", bi + 1);
@@ -387,6 +399,19 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
                 msgs.push(format!("{at} : questions sans énoncé."));
             }
             check_figures(blk, &at, &mut msgs);
+        }
+    }
+    for (si, sec) in sections.iter().enumerate() {
+        for l in sec["bilan"].as_array().map(Vec::as_slice).unwrap_or_default() {
+            let Some(l) = l.as_str() else {
+                msgs.push(format!("Section {}, auto-évaluation : chaque ligne est un texte.", section_letter(si)));
+                continue;
+            };
+            if let (_, Some(id)) = bilan_lien(l) {
+                if !sec_ids.contains(id) {
+                    msgs.push(format!("Section {}, auto-évaluation : « \\voir{{{id}}} » ne mène à aucun paragraphe.", section_letter(si)));
+                }
+            }
         }
     }
     for (id, n) in seen {
@@ -480,6 +505,19 @@ mod tests {
         assert!(m.iter().any(|s| s.contains("« x » absent du lexique")));
         let m2 = lint(&doc, Some(&json!({ "voir": {} })));
         assert!(m2.iter().all(|s| !s.contains("« voir »")), "{m2:?}");
+    }
+
+    #[test]
+    fn bilan_links_to_an_existing_section() {
+        assert_eq!(bilan_lien("Je sais dériver $e^{u}$. \\voir{c}"), ("Je sais dériver $e^{u}$.", Some("c")));
+        assert_eq!(bilan_lien("Je sais dériver $e^{u}$"), ("Je sais dériver $e^{u}$", None));
+        let doc = |lien: &str| {
+            json!({ "format": "express", "header": { "title": "T" }, "sections": [
+                { "id": "a", "title": "Suites", "blocks": [], "bilan": [format!("Je sais calculer. \\voir{{{lien}}}")] }
+            ] })
+        };
+        assert!(lint(&doc("a"), None).is_empty());
+        assert!(lint(&doc("z"), None).iter().any(|s| s.contains("\\voir{z}")));
     }
 }
 

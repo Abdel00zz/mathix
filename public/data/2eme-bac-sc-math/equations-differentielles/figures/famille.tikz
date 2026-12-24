@@ -1,0 +1,13 @@
+% solutions de y' = 1 - y/2 : y = 2 + a e^(-x/2) ; celle qui passe par (0 ; 4)
+%! vue -1.2:9.2 -0.7:5.3
+% etape {Une équation différentielle a une infinité de solutions.} : g=1 0.5s | c=1 2.2s
+% etape {On impose un point de départ : $y(0)=4{.}$} : m=1 1s
+% bilan {Une \bleu{seule} courbe passe par ce point.} : d=1 0.6s | b=1 1.8s
+\begin{tikzpicture}[x=1.35cm,y=.95cm]
+\draw[->,darkgray,opacity=\g] (-.3,0) -- (6.4,0) node[below left] {$x$};
+\draw[->,darkgray,opacity=\g] (0,-.4) -- (0,5.2) node[right] {$y$};
+\foreach \a in {-2,-1,0,1,2,3} { \draw[gray,thick,trace=\c,opacity=1-.6*\d] plot[domain=0:6,samples=50] (\x,{2+\a*exp(-\x/2)}); }
+\draw[blue,line width=1.8pt,trace=\b] plot[domain=0:6,samples=60] (\x,{2+2*exp(-\x/2)});
+\fill[blue,opacity=\m,pulse=\m] (0,4) circle (3pt);
+\node[left,blue,opacity=\m] at (0,4) {$4$};
+\end{tikzpicture}

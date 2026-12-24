@@ -1446,7 +1446,9 @@ fn accueil_html(doc: &Value, f: &Figs) -> String {
     out
 }
 
-fn bilan_html(s: &Value) -> String {
+/// Auto-évaluation : une case par savoir-faire et, à côté, le paragraphe à relire quand la case
+/// reste vide. Le bouton est hors de l'étiquette : l'ouvrir ne coche rien.
+fn bilan_html(s: &Value, sections: &[Value]) -> String {
     let items = s["bilan"].as_array().map(Vec::as_slice).unwrap_or_default();
     if items.is_empty() {
         return String::new();
@@ -1456,7 +1458,17 @@ fn bilan_html(s: &Value) -> String {
         r#"<section class="bilan"><h3><span>Auto-évaluation <em class="maitrise" hidden>tout est acquis</em></span><span class="ar badge" lang="ar" dir="rtl">أقيّم نفسي</span></h3>"#
     );
     for it in items {
-        let _ = write!(out, r#"<label><input type="checkbox" class="eval-check">{CASE}<span class="txt">{}</span></label>"#, mk(it.as_str().unwrap_or(""), &c));
+        let (phrase, lien) = express::bilan_lien(it.as_str().unwrap_or(""));
+        let _ = write!(out, r#"<div class="acquis"><label><input type="checkbox" class="eval-check">{CASE}<span class="txt">{}</span></label>"#, mk(phrase, &c));
+        if let Some(i) = lien.and_then(|id| sections.iter().position(|x| text_of(x, "id") == id)) {
+            let _ = write!(
+                out,
+                r#"<button type="button" class="revoir" data-xp-go="{}">Revoir {}</button>"#,
+                sec_key(&sections[i], i),
+                section_letter(i)
+            );
+        }
+        out.push_str("</div>");
     }
     out.push_str("</section>");
     out
@@ -1544,7 +1556,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         if in_apps {
             body.push_str("</div>");
         }
-        body.push_str(&bilan_html(s));
+        body.push_str(&bilan_html(s, sections));
         body.push_str("</section>");
     }
 
@@ -1606,6 +1618,19 @@ mod tests {
             preview: false,
             indices: BTreeSet::new(),
         }
+    }
+
+    #[test]
+    fn bilan_offers_the_paragraph_to_read_again_outside_the_checkbox_label() {
+        let doc = serde_json::json!({ "format": "express", "header": { "title": "Suites" }, "sections": [
+            { "id": "a", "title": "Suites", "blocks": [] },
+            { "id": "k", "title": "Critères de convergence", "blocks": [], "bilan": [r"Je sais encadrer $u_n$. \voir{k}", "Je sais conclure."] }
+        ] });
+        let h = render_express_view(&doc, &page());
+        assert!(h.contains(r#"</span></label><button type="button" class="revoir" data-xp-go="k">Revoir B</button></div>"#), "{h}");
+        assert_eq!(h.matches("class=\"eval-check\"").count(), 2);
+        assert_eq!(h.matches("class=\"revoir\"").count(), 1);
+        assert!(!h.contains("voir{"));
     }
 
     #[test]

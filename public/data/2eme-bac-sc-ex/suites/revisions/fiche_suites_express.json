@@ -141,7 +141,7 @@
     {
       "id": "a",
       "title": "Suites arithmétiques, géométriques et monotonie",
-      "court": "Calculer avec les suites de référence",
+      "court": "Suites arithmétiques, géométriques et monotonie",
       "titleAr": "المتتاليات الحسابية والهندسية والرتابة",
       "depart": "Une suite est une liste ordonnée de nombres $u_0$, $u_1$, $u_2$, … repérés par un indice entier. Cette section rappelle les suites arithmétiques et géométriques, le sens de variation et les suites bornées.",
       "blocks": [
@@ -157,7 +157,8 @@
                 "Somme de $n-p+1$ termes consécutifs : $\\displaystyle \\boxed{u_p+u_{p+1}+\\dots+u_n=\\dfrac{\\blank[a2]{n-p+1}}{2}\\left(\\blank[a3]{u_p+u_n}\\right)}$"
               ]
             }
-          ]
+          ],
+          "rang": 1
         },
         {
           "type": "cadre",
@@ -171,7 +172,8 @@
                 "Exprimer $u_n$ en fonction de $n$ à l'aide d'une \\textbf{suite auxiliaire} arithmétique."
               ]
             }
-          ]
+          ],
+          "rang": 2
         },
         {
           "type": "application",
@@ -202,7 +204,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 3
         },
         {
           "type": "application",
@@ -231,7 +234,8 @@
                 "On a $v_n=v_0+\\dfrac{n}{2}=-\\dfrac{1}{3}+\\dfrac{n}{2}=\\dfrac{3n-2}{6}$ (non nul pour tout $n\\in\\mathbb{N}$). Comme $u_n=5+\\dfrac{1}{v_n}$, on obtient $u_n=\\blank[a11]{5+\\dfrac{6}{3n-2}}$."
               ]
             }
-          ]
+          ],
+          "rang": 4
         },
         {
           "type": "idee",
@@ -245,7 +249,8 @@
                 "Somme de $n-p+1$ termes consécutifs si $q\\neq1$ (si $q=1$, la suite est constante et la somme vaut $(n-p+1)u_p$) : $\\displaystyle \\boxed{u_p+u_{p+1}+\\dots+u_n=u_p\\times\\dfrac{\\blank[a13]{1-q^{\\,n-p+1}}}{1-q}}$"
               ]
             }
-          ]
+          ],
+          "rang": 5
         },
         {
           "type": "cadre",
@@ -259,7 +264,8 @@
                 "Étudier une suite $u_{n+1}=au_n+b$ ou homographique à l'aide d'une \\textbf{suite auxiliaire}."
               ]
             }
-          ]
+          ],
+          "rang": 6
         },
         {
           "type": "application",
@@ -290,7 +296,73 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 7
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Un coureur fait $10$ km la première semaine, puis $5\\,\\%$ de plus chaque semaine. On note $u_n$ la distance, en km, de la semaine $n$ : $u_1=10$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(u_n)$ est géométrique. \\mot{exprimer}{Exprimer} $u_n$ en fonction de $n$.",
+                "\\mot{calculer}{Calculer} la distance de la vingtième semaine, puis la distance totale en vingt semaines."
+              ]
+            }
+          ],
+          "but": "نترجم النسبة المئوية إلى أساس متتالية هندسية.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Traduire le pourcentage",
+              "body": [
+                "Ajouter $5\\,\\%$, c’est multiplier par $1+\\dfrac5{100}=\\blank[p1]{1{,}05}$. Donc $u_{n+1}=1{,}05\\,u_n$ : la suite est géométrique.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$u_n=10\\times1{,}05^{\\,\\blank[p2]{n-1}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Calculer le terme, puis la somme",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$u_{20}=10\\times1{,}05^{19}\\approx25{,}3$ km"
+                  ]
+                },
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u_1+\\dots+u_{20}",
+                      "=",
+                      "10\\times\\dfrac{1-1{,}05^{\\,\\blank[p3]{20}}}{1-1{,}05}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\approx",
+                      "331"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "En vingt semaines, il court environ $331$ km."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 101
         },
         {
           "type": "idee",
@@ -304,7 +376,8 @@
                 "Suite décroissante : $\\displaystyle \\boxed{u_{n+1}-u_n\\le 0\\quad\\forall n\\ge n_0\\quad\\implies\\quad u_n\\le u_{n_0}}$"
               ]
             }
-          ]
+          ],
+          "rang": 8
         },
         {
           "type": "idee",
@@ -319,7 +392,8 @@
                 "$(u_n)$ est bornée lorsqu'elle est à la fois majorée et minorée : $\\displaystyle \\boxed{\\exists\\,m,M\\in\\mathbb{R},\\quad \\forall n\\ge n_0,\\quad \\blank[a20]{m\\le u_n\\le M}}$"
               ]
             }
-          ]
+          ],
+          "rang": 9
         },
         {
           "type": "application",
@@ -351,14 +425,15 @@
                 "Puisque $(u_n)$ est croissante, on a pour tout $n\\in\\mathbb{N}$ : $u_n\\ge\\blank[a23]{u_0}=\\dfrac{1}{2}$."
               ]
             }
-          ]
+          ],
+          "rang": 10
         }
       ]
     },
     {
       "id": "b",
-      "title": "Convergence et limites des suites de référence",
-      "court": "Calculer la limite d’une suite",
+      "title": "Limite d’une suite numérique",
+      "court": "Limite d’une suite numérique",
       "titleAr": "تقارب ونهايات المتتاليات المرجعية",
       "depart": "Chercher la limite d'une suite, c'est étudier vers quoi se rapprochent ses termes quand $n$ tend vers $+\\infty$. Cette section définit la convergence, rappelle les limites usuelles et montre comment lever une forme indéterminée.",
       "blocks": [
@@ -374,7 +449,8 @@
                 "Dans tous les autres cas (limite $+\\infty$, limite $-\\infty$, ou absence de limite comme pour $u_n=(-1)^{n}$), on dit que $(u_n)$ est \\blank[b2]{divergente}."
               ]
             }
-          ]
+          ],
+          "rang": 11
         },
         {
           "type": "idee",
@@ -388,7 +464,8 @@
                 "Pour tout réel $k$ et tout entier $p\\ge 1$, $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{k}{n^{p}}=0$ et $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{k}{\\sqrt{n}}=0$."
               ]
             }
-          ]
+          ],
+          "rang": 12
         },
         {
           "type": "cadre",
@@ -401,7 +478,8 @@
                 "Repérer le \\textbf{terme dominant} d'une expression en $n$."
               ]
             }
-          ]
+          ],
+          "rang": 13
         },
         {
           "type": "idee",
@@ -416,7 +494,8 @@
                 "Pour une différence comportant une racine carrée ($\\sqrt{A_n}-B_n$), on multiplie et on divise par la \\terme{quantite-conjuguee}{quantité conjuguée} $\\blank[b7]{\\sqrt{A_n}+B_n}$."
               ]
             }
-          ]
+          ],
+          "rang": 14
         },
         {
           "type": "application",
@@ -439,7 +518,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 15
         },
         {
           "type": "application",
@@ -463,15 +543,16 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 16
         }
       ]
     },
     {
       "id": "c",
-      "title": "Convergence des suites monotones",
-      "court": "Suites monotones",
-      "titleAr": "تقارب المتتاليات الرتيبة",
+      "title": "Suites monotones et critères de convergence",
+      "court": "Suites monotones et critères de convergence",
+      "titleAr": "المتتاليات الرتيبة ومصاديق التقارب",
       "depart": "Souvent, on ne dispose pas d'une expression explicite de $u_n$ en fonction de $n$. Le théorème de la convergence monotone permet tout de même d'affirmer que la suite converge, à partir de son sens de variation et d'une borne.",
       "blocks": [
         {
@@ -486,7 +567,8 @@
                 "Attention : ce théorème prouve l'existence d'une limite finie $\\ell$, mais il ne donne pas sa valeur (une \\terme{suite-numerique}{suite} simplement bornée peut diverger, comme $(-1)^{n}$)."
               ]
             }
-          ]
+          ],
+          "rang": 17
         },
         {
           "type": "cadre",
@@ -500,7 +582,8 @@
                 "Préparer le calcul de la limite d'une \\textbf{suite récurrente}."
               ]
             }
-          ]
+          ],
+          "rang": 18
         },
         {
           "type": "application",
@@ -532,7 +615,8 @@
                 "La suite $(u_n)$ est croissante et majorée par $\\blank[c5]{2}$, donc elle est convergente."
               ]
             }
-          ]
+          ],
+          "rang": 19
         },
         {
           "type": "application",
@@ -571,7 +655,8 @@
                 "La suite $(u_n)$ est décroissante et minorée par $\\blank[c8]{1}$, donc elle converge."
               ]
             }
-          ]
+          ],
+          "rang": 20
         },
         {
           "type": "idee",
@@ -585,7 +670,8 @@
                 "Attention : une inégalité stricte peut devenir \\blank[c10]{large} à la limite (par exemple, $\\dfrac{1}{n}>0$ \\terme{pour-tout}{pour tout} $n\\ge1$, mais $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{1}{n}=0$). En particulier, si $a\\le u_n\\le b$, alors $a\\le\\ell\\le b$."
               ]
             }
-          ]
+          ],
+          "rang": 21
         },
         {
           "type": "cadre",
@@ -598,14 +684,15 @@
                 "Trouver le \\textbf{signe} d'une limite et éliminer une solution parasite."
               ]
             }
-          ]
+          ],
+          "rang": 22
         }
       ]
     },
     {
       "id": "d",
-      "title": "Critères d’encadrement et de comparaison",
-      "court": "Utiliser une inégalité pour trouver une limite",
+      "title": "Limites par comparaison et par encadrement",
+      "court": "Limites par comparaison et par encadrement",
       "titleAr": "مصاديق التقارب بالتأطير والمقارنة",
       "depart": "Lorsqu'une suite contient un terme oscillant comme $\\sin n$, $\\cos n$ ou $(-1)^{n}$, les opérations directes ne suffisent pas. On conclut alors par comparaison vers l'infini ou par encadrement.",
       "blocks": [
@@ -621,7 +708,8 @@
                 "Divergence vers $-\\infty$ (majoration) : $\\displaystyle \\boxed{\\lim_{n\\to+\\infty}v_n=-\\infty\\quad\\implies\\quad\\lim_{n\\to+\\infty}u_n=\\blank[d2]{-\\infty}}$"
               ]
             }
-          ]
+          ],
+          "rang": 23
         },
         {
           "type": "cadre",
@@ -634,7 +722,8 @@
                 "Traiter les suites contenant un terme \\textbf{borné}, comme $\\sin n$, $\\cos n$ ou $(-1)^{n}$."
               ]
             }
-          ]
+          ],
+          "rang": 24
         },
         {
           "type": "application",
@@ -661,7 +750,8 @@
                 "Or $\\displaystyle\\lim_{n\\to+\\infty}(5n-4)=\\blank[d4]{+\\infty}$, et $u_n\\ge5n-4$. Par comparaison, $\\displaystyle\\lim_{n\\to+\\infty} u_n=+\\infty$."
               ]
             }
-          ]
+          ],
+          "rang": 25
         },
         {
           "type": "application",
@@ -688,7 +778,8 @@
                 "Comme $\\displaystyle\\lim_{n\\to+\\infty}\\sqrt{n}=+\\infty$, on a $\\displaystyle\\lim_{n\\to+\\infty}\\left(-4\\sqrt{n}+5\\right)=\\blank[d6]{-\\infty}$. La suite $(u_n)$ étant majorée par une suite qui tend vers $-\\infty$, on obtient $\\displaystyle\\lim_{n\\to+\\infty} u_n=\\blank[d7]{-\\infty}$."
               ]
             }
-          ]
+          ],
+          "rang": 26
         },
         {
           "type": "idee",
@@ -700,7 +791,8 @@
               "text": "$\\displaystyle \\boxed{\\lim_{n\\to+\\infty}v_n=\\lim_{n\\to+\\infty}w_n=\\ell\\quad\\implies\\quad\\lim_{n\\to+\\infty}u_n=\\blank[d9]{\\ell}}$"
             },
             "Les deux bornes doivent converger vers la \\blank[d10]{même} limite finie $\\ell$."
-          ]
+          ],
+          "rang": 27
         },
         {
           "type": "cadre",
@@ -713,7 +805,8 @@
                 "Calculer la limite d'une \\textbf{somme} dont le nombre de termes dépend de $n$."
               ]
             }
-          ]
+          ],
+          "rang": 28
         },
         {
           "type": "application",
@@ -733,7 +826,8 @@
                 "D'après le théorème des gendarmes, $\\displaystyle\\lim_{n\\to+\\infty} w_n=\\blank[d13]{\\dfrac{5}{3}}$."
               ]
             }
-          ]
+          ],
+          "rang": 29
         },
         {
           "type": "application",
@@ -769,7 +863,8 @@
                 "Les deux bornes tendent vers $\\blank[d16]{1}$. D'après le théorème des gendarmes, $\\displaystyle\\lim_{n\\to+\\infty} u_n=1$."
               ]
             }
-          ]
+          ],
+          "rang": 30
         },
         {
           "type": "idee",
@@ -781,7 +876,8 @@
               "text": "$\\displaystyle \\boxed{\\lim_{n\\to+\\infty}v_n=\\blank[d18]{0}\\quad\\implies\\quad\\lim_{n\\to+\\infty}u_n=\\ell}$"
             },
             "En effet, $0\\le|u_n-\\ell|\\le v_n$, ce qui conclut par encadrement."
-          ]
+          ],
+          "rang": 31
         },
         {
           "type": "cadre",
@@ -794,7 +890,8 @@
                 "Conclure après une \\textbf{majoration} de l'écart $|u_n-\\ell|$."
               ]
             }
-          ]
+          ],
+          "rang": 32
         },
         {
           "type": "application",
@@ -821,15 +918,16 @@
                 "Or $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{1}{n}=0$. Par comparaison de l'écart à $3$, $\\displaystyle\\lim_{n\\to+\\infty} v_n=\\blank[d21]{3}$."
               ]
             }
-          ]
+          ],
+          "rang": 33
         }
       ]
     },
     {
       "id": "e",
-      "title": "Limite de la suite géométrique $(q^{n})$",
-      "court": "Trouver la limite d’une suite géométrique",
-      "titleAr": "نهاية المتتالية الهندسية $(q^{n})$",
+      "title": "Suites $(q^{n})$ et $u_{n+1}=au_n+b$",
+      "court": "Suites $(q^{n})$ et $u_{n+1}=au_n+b$",
+      "titleAr": "نهاية $(q^{n})$ والمتتاليات $u_{n+1}=au_n+b$",
       "depart": "Les suites $q^{n}$ reviennent dans la majorité des exercices d'examen (suites auxiliaires, contractions, quotients de puissances). Leur limite dépend uniquement de la position de $q$ par rapport à $-1$ et à $1$.",
       "blocks": [
         {
@@ -841,7 +939,8 @@
               "t": "eq",
               "text": "$\\displaystyle \\begin{array}{|c|cccc|}\\hline q&q\\le-1&-1<q<1&q=1&q>1\\\\\\hline\\displaystyle\\lim_{n\\to+\\infty}q^{n}&\\blank[e1]{\\text{pas de limite}}&\\blank[e2]{0}&1&\\blank[e3]{+\\infty}\\\\\\hline\\end{array}$"
             }
-          ]
+          ],
+          "rang": 34
         },
         {
           "type": "cadre",
@@ -855,7 +954,8 @@
                 "Conclure après une majoration de l'écart par une suite \\textbf{géométrique} $|u_n-\\ell|\\le k^{n}|u_0-\\ell|$."
               ]
             }
-          ]
+          ],
+          "rang": 35
         },
         {
           "type": "application",
@@ -874,7 +974,8 @@
                 "Comme $-1<\\dfrac{2}{5}<1$ et $-1<\\dfrac{3}{5}<1$, on a $\\displaystyle\\lim_{n\\to+\\infty}\\left(\\dfrac{2}{5}\\right)^{n}=\\blank[e5]{0}$ et $\\displaystyle\\lim_{n\\to+\\infty}\\left(\\dfrac{3}{5}\\right)^{n}=0$. Ainsi la limite vaut $\\dfrac{1}{-1}=\\blank[e6]{-1}$."
               ]
             }
-          ]
+          ],
+          "rang": 36
         },
         {
           "type": "application",
@@ -907,7 +1008,8 @@
                 "Comme $\\blank[e8]{-1<\\dfrac{1}{5}<1}$, on a $\\displaystyle\\lim_{n\\to+\\infty}\\left(\\dfrac{1}{5}\\right)^{n}=0$. Par encadrement, $\\displaystyle\\lim_{n\\to+\\infty}(u_n-1)=0$, d'où $\\displaystyle\\lim_{n\\to+\\infty} u_n=\\blank[e9]{1}$."
               ]
             }
-          ]
+          ],
+          "rang": 37
         },
         {
           "type": "application",
@@ -936,15 +1038,115 @@
                 "Puisque $-1<\\dfrac{1}{5}<1$, on a $\\displaystyle\\lim_{n\\to+\\infty} v_n=\\blank[e13]{0}$, d'où $\\displaystyle\\lim_{n\\to+\\infty} u_n=\\dfrac{1+0}{1-0}=1$."
               ]
             }
-          ]
+          ],
+          "rang": 38
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Étudier une suite $u_{n+1}=au_n+b$",
+          "body": [
+            "Soit $a\\neq1$ et $a\\neq0$. On retire à $u_n$ le nombre qui ne bouge pas :",
+            {
+              "t": "ol",
+              "items": [
+                "résoudre $c=ac+b$ : on trouve $c$ ;",
+                "poser $v_n=u_n-c$, et montrer que $(v_n)$ est \\blank[p4]{géométrique} de raison $a$ ;",
+                "écrire $v_n=v_0\\,a^n$, puis $u_n=v_0\\,a^n+c$ ;",
+                "si $-1\\lt a\\lt1$, conclure que $\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[p5]{c}$."
+              ]
+            }
+          ],
+          "rang": 102
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Un médicament est donné toutes les heures. Sa concentration dans le sang, en mg/L, vérifie $u_0=2$ et $u_{n+1}=0{,}7\\,u_n+1{,}8$ : en une heure, le corps élimine $30\\,\\%$, puis on ajoute $1{,}8$ mg/L.",
+            {
+              "t": "ol",
+              "items": [
+                "On pose $v_n=u_n-6$. \\mot{montrer}{Montrer que} $(v_n)$ est géométrique.",
+                "\\mot{exprimer}{Exprimer} $u_n$ en fonction de $n$, puis calculer $\\displaystyle\\lim_{n\\to+\\infty}u_n$.",
+                "Le traitement agit à partir de $5$ mg/L. Après combien d’heures ?"
+              ]
+            }
+          ],
+          "but": "نضع $v_n=u_n-c$ لنحصل على متتالية هندسية، ثم نؤول النتيجة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Exprimer $v_{n+1}$",
+              "body": [
+                "Le nombre $6$ vérifie $6=0{,}7\\times6+1{,}8$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "v_{n+1}",
+                      "=",
+                      "0{,}7\\,u_n+1{,}8-6"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "0{,}7\\,u_n-4{,}2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "0{,}7\\,(u_n-6)=\\blank[p6]{0{,}7}\\,v_n"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Revenir à $u_n$",
+              "body": [
+                "$v_0=2-6=-4$, donc $v_n=-4\\times0{,}7^n$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$u_n=6-\\blank[p7]{4}\\times0{,}7^n$"
+                  ]
+                },
+                "Comme $-1\\lt0{,}7\\lt1$, $\\displaystyle\\lim_{n\\to+\\infty}0{,}7^n=0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[p8]{6}$ : la concentration se stabilise."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Comparer au seuil",
+              "body": [
+                "$u_n\\geq5\\iff4\\times0{,}7^n\\leq1\\iff0{,}7^n\\leq0{,}25$.",
+                "À la calculatrice : $0{,}7^3\\approx0{,}343$ et $0{,}7^4\\approx0{,}240$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Le traitement agit à partir de la $\\blank[p9]{4}$ᵉ heure."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 103
         }
       ]
     },
     {
       "id": "f",
-      "title": "Suites récurrentes de la forme $u_{n+1}=f(u_n)$",
-      "court": "Étudier une suite définie par $u_{n+1}=f(u_n)$",
-      "titleAr": "المتتاليات الترجعية من الشكل $u_{n+1}=f(u_n)$",
+      "title": "Suites récurrentes $u_{n+1}=f(u_n)$",
+      "court": "Suites récurrentes $u_{n+1}=f(u_n)$",
+      "titleAr": "المتتاليات الترجعية $u_{n+1}=f(u_n)$",
       "depart": "De nombreux sujets du baccalauréat associent une suite récurrente $u_{n+1}=f(u_n)$ à une fonction $f$ étudiée auparavant. La continuité de $f$, un intervalle stable $I$ et l'équation $f(x)=x$ permettent de conclure rigoureusement.",
       "blocks": [
         {
@@ -956,7 +1158,8 @@
               "t": "eq",
               "text": "$\\displaystyle \\boxed{\\lim_{n\\to+\\infty}f(u_n)=\\blank[f2]{f(\\ell)}}$"
             }
-          ]
+          ],
+          "rang": 39
         },
         {
           "type": "cadre",
@@ -969,7 +1172,8 @@
                 "Combiner la limite d'une suite rationnelle et la \\textbf{continuité} d'une fonction de référence."
               ]
             }
-          ]
+          ],
+          "rang": 40
         },
         {
           "type": "application",
@@ -992,7 +1196,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 41
         },
         {
           "type": "idee",
@@ -1006,7 +1211,8 @@
                 "Attention : il faut toujours prouver que $(u_n)$ converge avant de passer à la limite dans $u_{n+1}=f(u_n)$."
               ]
             }
-          ]
+          ],
+          "rang": 42
         },
         {
           "type": "cadre",
@@ -1019,7 +1225,8 @@
                 "Choisir la bonne limite parmi \\textbf{plusieurs} solutions de $f(x)=x$ grâce à la condition $\\ell\\in I$."
               ]
             }
-          ]
+          ],
+          "rang": 43
         },
         {
           "type": "idee",
@@ -1036,7 +1243,8 @@
                 "Résoudre $f(\\ell)=\\ell$ et retenir l'unique solution appartenant à $I$."
               ]
             }
-          ]
+          ],
+          "rang": 44
         },
         {
           "type": "application",
@@ -1075,8 +1283,18 @@
                 "La suite $(u_n)$ est décroissante et minorée par $2$, donc elle converge vers une limite $\\ell\\in[2\\,;3]$. Comme $f$ est continue sur $[2\\,;3]$, $\\ell$ vérifie $f(\\ell)=\\ell$, soit $\\dfrac{\\ell^{2}+4}{2\\ell}=\\ell\\iff\\ell^{2}=\\blank[f12]{4}$. Comme $\\ell\\ge2$, on obtient $\\ell=\\blank[f13]{2}$."
               ]
             }
-          ]
+          ],
+          "rang": 45
         }
+      ],
+      "bilan": [
+        "Je sais exprimer $u_n$ en fonction de $n$ et calculer une somme de termes. \\voir{a}",
+        "Je sais traduire un problème concret par une suite. \\voir{a}",
+        "Je sais calculer une limite avec les suites de référence et les opérations. \\voir{b}",
+        "Je sais prouver qu’une suite monotone converge, sans connaître sa limite. \\voir{c}",
+        "Je sais trouver une limite par comparaison ou par encadrement. \\voir{d}",
+        "Je sais étudier $u_{n+1}=au_n+b$ avec une suite auxiliaire. \\voir{e}",
+        "Je sais trouver la limite d’une suite $u_{n+1}=f(u_n)$. \\voir{f}"
       ]
     }
   ],

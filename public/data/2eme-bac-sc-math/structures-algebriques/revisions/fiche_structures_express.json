@@ -25,8 +25,8 @@
     {
       "id": "a",
       "court": "Loi de composition interne",
-      "title": "Loi de composition interne",
-      "titleAr": "قانون التركيب الداخلي",
+      "title": "Loi de composition interne et partie stable",
+      "titleAr": "قانون التركيب الداخلي والجزء المستقر",
       "blocks": [
         {
           "type": "idee",
@@ -125,13 +125,52 @@
               }
             }
           }
+        },
+        {
+          "type": "idee",
+          "title": "Partie stable et loi extraite",
+          "body": [
+            "Soit $\\star$ une loi interne sur $E$, et $H$ une partie de $E$. $H$ est \\textbf{stable} si, pour tous $x$ et $y$ de $H$, $x\\star y$ est encore dans \\blank[p1]{$H$}.",
+            "La loi $\\star$ devient alors une loi interne sur $H$. On l’appelle la \\textbf{loi extraite} de $E$ sur $H$, et on la note encore $\\star$."
+          ],
+          "rang": 105
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $I$ l’ensemble des entiers \\mot{impaire}{impairs}. Est-il une partie stable de $(\\mathbb{Z},+)$ ? de $(\\mathbb{Z},\\times)$ ?"
+          ],
+          "but": "نحسب مجموع وجداء عددين فرديين.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Tester l’addition",
+              "body": [
+                "$1+3=4$, et $4$ est pair. $I$ \\blank[p2]{n’est pas} stable pour $+$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Tester la multiplication",
+              "body": [
+                "$(2p+1)(2q+1)=2(\\blank[p3]{2pq+p+q})+1$, un nombre impair.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$I$ est stable pour $\\times$."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 106
         }
       ]
     },
     {
       "id": "b",
-      "court": "Propriétés d’une loi interne",
-      "title": "Propriétés d’une loi interne",
+      "court": "Neutre et symétrique",
+      "title": "Associativité, élément neutre et symétrique",
       "titleAr": "خاصيات قانون التركيب والعنصر المحايد والمماثل",
       "blocks": [
         {
@@ -722,7 +761,7 @@
     {
       "id": "g",
       "court": "Morphisme de groupes",
-      "title": "Morphisme de groupes",
+      "title": "Morphisme et isomorphisme de groupes",
       "titleAr": "التشاكل والتشاكل التقابلي بين زمرتين",
       "blocks": [
         {
@@ -825,6 +864,67 @@
             "On simplifie par $f(e)$ dans $G'$ : il reste $e'=f(e){.}$",
             "Pour l’inverse, on écrit $f(x)\\star'f(x^{-1})=f(e)=e'$, et la même chose dans l’autre sens."
           ]
+        },
+        {
+          "type": "idee",
+          "title": "Image d’un groupe par un morphisme",
+          "body": [
+            "Soit $(G,\\star)$ un groupe, et $f$ un morphisme de $(G,\\star)$ dans $(E,\\top)$, où $\\top$ est une loi interne sur $E$. Alors $(f(G),\\top)$ est un \\blank[p4]{groupe}.",
+            {
+              "t": "ul",
+              "items": [
+                "Son neutre est $\\blank[p5]{f(e)}$.",
+                "L’inverse de $f(x)$ est $f(x^{-1})$.",
+                "Si $G$ est commutatif, $f(G)$ l’est aussi."
+              ]
+            },
+            "Si $f$ est \\blank[p6]{bijective}, $(E,\\top)$ est lui-même un groupe : on transporte la structure de $G$ vers $E$."
+          ],
+          "rang": 107
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Sur $\\mathbb{R}$, on définit $x\\top y=x+y-1$, et on pose $f(x)=x+1$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $f$ est un isomorphisme de $(\\mathbb{R},+)$ dans $(\\mathbb{R},\\top)$.",
+                "\\mot{deduire}{En déduire} que $(\\mathbb{R},\\top)$ est un groupe commutatif. \\mot{donner}{Donner} son neutre et l’inverse de $x$."
+              ]
+            }
+          ],
+          "but": "ننقل بنية الزمرة بواسطة التشاكل التقابلي.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Comparer $f(x)\\top f(y)$ et $f(x+y)$",
+              "body": [
+                "$f(x)\\top f(y)=(x+1)+(y+1)-1=x+y+\\blank[p7]{1}=f(x+y)$. De plus, $f$ est bijective."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Transporter la structure",
+              "body": [
+                "$(\\mathbb{R},+)$ est un groupe commutatif, donc $(\\mathbb{R},\\top)$ aussi. Le neutre est $f(0)=\\blank[p8]{1}$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Trouver l’inverse",
+              "body": [
+                "$x=f(x-1)$. Son inverse est $f\\bigl(-(x-1)\\bigr)=\\blank[p9]{2-x}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Vérification : $x\\top(2-x)=x+2-x-1=1$."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 108
         },
         {
           "type": "application",
@@ -1118,7 +1218,7 @@
     },
     {
       "id": "k",
-      "court": "Sous-anneaux",
+      "court": "Sous-anneau et morphisme d’anneaux",
       "title": "Sous-anneau et morphisme d’anneaux",
       "titleAr": "الحلقة الجزئية والتشاكل الحلقي",
       "blocks": [
@@ -1367,8 +1467,8 @@
     },
     {
       "id": "n",
-      "court": "Corps",
-      "title": "Corps",
+      "court": "Corps et sous-corps",
+      "title": "Corps et sous-corps",
       "titleAr": "الجسم والجسم الجزئي",
       "blocks": [
         {
@@ -2092,13 +2192,13 @@
         }
       ],
       "bilan": [
-        "Je vérifie qu’une loi est interne, associative ou commutative.",
-        "Je trouve le neutre et l’inverse d’un élément.",
-        "Je démontre qu’un ensemble est un groupe ou un sous-groupe.",
-        "Je reconnais un morphisme et ce qu’il garde.",
-        "Je fais la différence entre un anneau et un corps.",
-        "Je multiplie deux matrices et je calcule $A^n$.",
-        "Je trouve $A^{-1}$ à partir d’une égalité."
+        "Je sais montrer qu’une loi est interne, associative ou commutative. \\voir{a}",
+        "Je sais trouver le neutre et l’inverse d’un élément. \\voir{b}",
+        "Je sais démontrer qu’un ensemble est un groupe ou un sous-groupe. \\voir{f}",
+        "Je sais utiliser un morphisme pour transporter une structure de groupe. \\voir{g}",
+        "Je sais faire la différence entre un anneau et un corps. \\voir{n}",
+        "Je sais multiplier deux matrices et calculer $A^n$. \\voir{r}",
+        "Je sais trouver $A^{-1}$ à partir d’une égalité. \\voir{s}"
       ]
     }
   ],
