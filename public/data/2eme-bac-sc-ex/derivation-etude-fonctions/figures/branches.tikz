@@ -1,25 +1,19 @@
-% vue de plus en plus lointaine : à l’échelle S, on trace Y = f(SX)/S ; la courbe s’aligne sur sa direction
-%! vue -1.0236:8.9764 -1.0236:8.9764
-%! choix k = 1 {$x^2$, $\sqrt x$, $x+\sqrt x$}
-%! curseur n = 2 [0:8:1] {Recul}
-%! calcule S = 2^\n
-%! calcule q = \k==1 ? \S : (\k==2 ? 1/sqrt(\S) : 1+1/sqrt(\S))
-%! calcule d = sqrt(\S)
-%! affiche {$f(x)/x\val{\num[precision=6]{\q}}$ \\ pour $x=\S$}
-%! affiche {$+\infty$ \\ limite de $f(x)/x$} si \k==1
-%! affiche {$0$ \\ limite de $f(x)/x$} si \k==2
-%! affiche {$f(x)-x\val{\num[precision=6]{\d}}$ \\ grandit sans fin} si \k==3
-\begin{tikzpicture}[x=7.874cm,y=7.874cm]
-\draw[->,darkgray] (-.105,0) -- (1.115,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-.105) -- (0,1.115) node[below right] {$y$};
-\node[below left] at (0,0) {$O$};
-\pgfmathsetmacro{\e}{\k==1 ? 1/sqrt(\S) : (\k==2 ? 1 : ((sqrt(1+4*\S)-1)/2)^2/\S)}
-\draw[blue!28,line width=4pt] (0,0) -- ({\k==1 ? 0 : 1},{\k==2 ? 0 : 1});
-\draw[line width=1.6pt,domain=0:1,samples=110] plot ({\e*(\x)^2},{\k==1 ? \S*(\e*(\x)^2)^2 : (\k==2 ? \x*sqrt(\e/\S) : \e*(\x)^2+\x*sqrt(\e/\S))});
-\draw (1,-.012) -- (1,.012) (-.012,1) -- (.012,1);
-\node[below] at (1,-.01) {$\S$};
-\node[left] at (-.01,1) {$\S$};
-\ifnum\k=1 \ifnum\n>4 \node[blue,right] at (.09,.62) {direction $(Oy)$};\fi\fi
-\ifnum\k=2 \ifnum\n>4 \node[blue] at (.62,.19) {direction $(Ox)$};\fi\fi
-\ifnum\k=3 \node[blue,right] at (.6,.42) {direction $y=x$};\fi
+% à l'échelle S, on trace Y = f(SX)/S : chaque courbe prend sa direction
+%! vue -0.8:7.6 -0.9:7.4
+% etape {Trois courbes, vues de près : $x^2$, $\sqrt x$ et $x+\sqrt x{.}$} : n=0 | g=1 0.6s | c=1 1.8s
+% etape {On recule : chacune prend une \bleu{direction}.} : n=3 3.4s
+% etape {On recule encore : \bleu{trois directions} apparaissent.} : n=7.5 3.4s
+% bilan {$x^2$ suit $(Oy)$, $\sqrt x$ suit $(Ox)$, $x+\sqrt x$ suit $y=x{.}$} : d=1 1.2s
+\begin{tikzpicture}[x=6.6cm,y=6.4cm]
+\pgfmathsetmacro{\S}{2^\n}
+\pgfmathsetmacro{\e}{((sqrt(1+4*\S)-1)/2)^2/\S}
+\draw[->,darkgray,opacity=\g] (-.06,0) -- (1.1,0) node[below] {$x$};
+\draw[->,darkgray,opacity=\g] (0,-.06) -- (0,1.1) node[left] {$y$};
+\draw[blue!35,line width=6pt,opacity=\d] (0,0) -- (0,1) (0,0) -- (1,0) (0,0) -- (1,1);
+\draw[blue,very thick,trace=\c] plot[domain=0:1,samples=70] ({\x/sqrt(\S)},{\x*\x});
+\draw[blue,very thick,trace=\c] plot[domain=0:1,samples=70] ({\x*\x},{\x/sqrt(\S)});
+\draw[blue,very thick,trace=\c] plot[domain=0:1,samples=70] ({\e*\x*\x},{\e*\x*\x+\x*sqrt(\e/\S)});
+\node[right=3pt,opacity=\c] at ({.92/sqrt(\S)},.85) {$x^2$};
+\node[above left=1pt,opacity=\c] at (.66,{.8/sqrt(\S)}) {$\sqrt x$};
+\node[above=1pt,opacity=\c] at (\e,1) {$x+\sqrt x$};
 \end{tikzpicture}

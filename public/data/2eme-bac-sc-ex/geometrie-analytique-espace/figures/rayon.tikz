@@ -1,0 +1,17 @@
+% rayon
+%! vue -3.6:3.6 -2.3:3.4
+%! calcule r = sqrt(max(0,4-(\h)^2))
+% etape {Un rayon laser traverse la sphère : \bleu{deux points}.} : h=1 | s=1 1s | l=1 1.6s | p=1 0.5s
+% etape {Il s’éloigne du centre : les deux points se rapprochent.} : d=1 0.7s | h=1.7 2.4s
+% etape {$d=R$ : un seul point, la droite est \bleu{tangente}.} : h=2 1.8s
+% bilan {Plus loin que $R{,}$ il ne touche \bleu{rien}.} : p=0 0.3s | h=2.6 1.6s
+\draw[thick,fill=blue!7,opacity=\s] (0,0) circle (2);
+\draw[gray,opacity=\s] plot[domain=180:360,samples=50] ({2*cos(\x)},{.6*sin(\x)}); \draw[gray,dashed,opacity=\s] plot[domain=0:180,samples=50] ({2*cos(\x)},{.6*sin(\x)});
+\begin{scope}[rotate=9]
+\draw[orange,very thick,trace=\l] (-3.3,\h) -- (3.3,\h);
+\draw[blue!7,line width=2.6pt,opacity={\l*(\h<1.98)}] (-\r,\h) -- (\r,\h); \draw[orange,dashed,thick,opacity={\l*(\h<1.98)}] (-\r,\h) -- (\r,\h);
+\draw[very thick,opacity=\d] (0,0) -- (0,\h); \draw[opacity=\d] (0,{\h-.22}) -- (.22,{\h-.22}) -- (.22,\h);
+\fill[blue,opacity=\p] (-\r,\h) circle (3.2pt) (\r,\h) circle (3.2pt);
+\node[left=2pt,opacity=\d] at (0,.6) {$d$};
+\end{scope}
+\fill[opacity=\s] (0,0) circle (2.4pt); \node[below=3pt,opacity=\s] at (0,0) {$\Omega$};

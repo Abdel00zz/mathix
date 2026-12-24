@@ -1,0 +1,18 @@
+% angle
+%! vue -2.5:4 -.9:3.3
+%! calcule vx = 2.4*cos(\c)
+%! calcule vy = 2.4*sin(\c)
+% etape {$\vec v$ penche vers l’avant : son \bleu{ombre} sur $\vec u$ aussi.} : c=48 | u=1 0.8s | v=1 0.8s | o=1 1s | i=1 0.5s
+% etape {Angle droit : l’ombre disparaît.} : i=0 0.3s | c=90 2.4s | j=1 0.5s
+% etape {$\vec v$ part en arrière : l’ombre aussi.} : j=0 0.3s | c=140 2.4s | k=1 0.5s
+% bilan {Produit nul : les vecteurs sont \bleu{orthogonaux}.} : k=0 0.3s | c=90 2.2s | j=1 0.5s
+\draw[gray,dashed,opacity=\u] (-2.2,0) -- (3.7,0);
+\fill[orange,opacity={.16*\v}] (0,0) -- (.62,0) arc[start angle=0,end angle=\c,radius=.62] -- cycle;
+\draw[->,line width=1.7pt,trace=\u] (0,0) -- (3,0);
+\draw[->,line width=1.7pt,trace=\v] (0,0) -- (\vx,\vy);
+\draw[gray,dashed,opacity=\o] (\vx,\vy) -- (\vx,0);
+\draw[blue,line width=3.4pt,opacity=\o] (0,0) -- (\vx,0);
+\fill (0,0) circle (2pt);
+\node[below=5pt,opacity=\u] at (2.7,0) {$\vec u$}; \node[opacity=\v] at ({2.75*cos(\c)},{2.75*sin(\c)}) {$\vec v$};
+\node[orange,opacity=\v] at ({.95*cos(\c/2)},{.95*sin(\c/2)}) {$\theta$};
+\node[blue,opacity=\i] at (3,2.6) {$\vec u\cdot\vec v>0$}; \node[blue,opacity=\j] at (3,2.6) {$\vec u\cdot\vec v=0$}; \node[blue,opacity=\k] at (3,2.6) {$\vec u\cdot\vec v\lt0$};

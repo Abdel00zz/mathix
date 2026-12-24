@@ -1,43 +1,21 @@
-% sphère de centre Ω et de rayon 2, diamètre [AB] ; M parcourt un cercle de la sphère
-%! vue -2.75:2.75 -2.75:2.75
-%! rotation az el
-%! calcule A = \az+0
-%! calcule E = min(72,max(6,\el-2))
-%! curseur m = 60 [0:345:15] {Position de $M$}
-%! calcule X = cos(\E)*sin(\A)
-%! calcule Y = -cos(\E)*cos(\A)
-%! calcule Z = sin(\E)
-%! calcule p = 1.9365*(-0.156*\X+0.9878*\Y)
-%! calcule q = 1.9365*(-0.2761*\X-0.0436*\Y+0.9601*\Z)
-%! calcule f = atan2(\q,\p)
-%! calcule b = acos(max(-1,min(1,-0.5*(0.9484*\X+0.1497*\Y+0.2795*\Z)/max(0.001,veclen(\p,\q)))))
-%! affiche {$\overrightarrow{MA}\cdot\overrightarrow{MB}=0$ \\ toujours nul}
-%! affiche {$\Omega M=2$ \\ le rayon}
-\begin{tikzpicture}[3d view={\A}{\E},shift={(0,0,0)}]
-
-% le cercle décrit par M : centre a/2, rayon 1,9365, dans la base (b, c) ; a dirige le diamètre
-\tikzset{declare function={
-  u(\t)=.4742+1.9365*(-.156*cos(\t)-.2761*sin(\t));
-  v(\t)=.0749+1.9365*(.9878*cos(\t)-.0436*sin(\t));
-  w(\t)=.1398+1.9365*.9601*sin(\t);}}
-\coordinate (O) at (0,0,0);
-\coordinate (A) at (-1.8968,-.2994,-.559);
-\coordinate (B) at (1.8968,.2994,.559);
-\coordinate (M) at ({u(\m)},{v(\m)},{w(\m)});
-\filldraw[fill=blue!6,draw=black,thick] (O) circle (2cm);
-% traits pleins : la moitié de la sphère tournée vers nous
-\draw[gray,domain={\A-180}:\A,samples=60] plot ({2*cos(\x)},{2*sin(\x)},0);
-\draw[gray!80,dashed,domain=\A:{\A+180},samples=60] plot ({2*cos(\x)},{2*sin(\x)},0);
-\draw[blue!55,domain={\f-\b}:{\f+\b},samples=60] plot ({u(\x)},{v(\x)},{w(\x)});
-\draw[blue!45,dashed,domain={\f+\b}:{\f+360-\b},samples=60] plot ({u(\x)},{v(\x)},{w(\x)});
-\fill[blue,opacity=.12] (A) -- (B) -- (M) -- cycle;
-\draw[thick] (A) -- (B);
-\draw[blue,very thick] (A) -- (M) -- (B);
-\draw[red,thick] ($(M)!.075!(A)$) -- ($(M)!.075!(A)+.075*(B)-.075*(M)$) -- ($(M)!.075!(B)$);
-\fill (O) circle (2.2pt) (A) circle (2.2pt) (B) circle (2.2pt);
-\fill[blue] (M) circle (2.4pt);
-\node at ($(A)!-.3cm!(O)$) {$A$};
-\node at ($(B)!-.3cm!(O)$) {$B$};
-\node[blue] at ($(M)!-.3cm!(O)$) {$M$};
-\node[below=4pt] at (O) {$\Omega$};
-\end{tikzpicture}
+% diametre
+%! vue -2.8:2.8 -2.4:2.4
+%! calcule X = 1.86*cos(\m)+0.16*sin(\m)
+%! calcule Y = -0.42*cos(\m)+1.7*sin(\m)
+% etape {$[AB]$ est un diamètre, $M$ un point de la sphère.} : m=68 | s=1 1s | b=1 1s | q=1 0.5s | t=1 1.2s
+% etape {On trace le diamètre qui part de $M{.}$} : d=1 1.4s | n=1 0.4s
+% etape {Deux diagonales égales, même milieu : un \bleu{rectangle}.} : f=1 1.8s
+% etape {Où que soit $M{,}$ il reste un rectangle.} : m=112 2.2s | m=50 2.4s
+% bilan {L’angle en $M$ est droit : $\bleu{\overrightarrow{MA}\cdot\overrightarrow{MB}=0}{.}$} : c=1 0.8s
+\draw[thick,fill=blue!5,opacity=\s] (0,0) circle (2);
+\draw[gray,opacity={.7*\s}] plot[domain=180:360,samples=50] ({2*cos(\x)},{.62*sin(\x)}); \draw[gray,dashed,opacity={.7*\s}] plot[domain=0:180,samples=50] ({2*cos(\x)},{.62*sin(\x)});
+\draw[blue!35,opacity=\t] plot[domain=0:360,samples=70] ({1.86*cos(\x)+.16*sin(\x)},{-.42*cos(\x)+1.7*sin(\x)});
+\fill[blue,opacity={.16*\f}] (1.86,-.42) -- (\X,\Y) -- (-1.86,.42) -- ({-\X},{-\Y}) -- cycle;
+\draw[blue,opacity=\f] (1.86,-.42) -- ({-\X},{-\Y}) -- (-1.86,.42);
+\draw[very thick,trace=\b] (-1.86,.42) -- (1.86,-.42);
+\draw[orange,very thick,trace=\d] (\X,\Y) -- ({-\X},{-\Y});
+\draw[blue,very thick,trace=\t] (-1.86,.42) -- (\X,\Y) -- (1.86,-.42);
+\draw[orange,thick,opacity=\c] ({\X+.12*(-1.86-\X)},{\Y+.12*(.42-\Y)}) -- ({\X-.24*\X},{\Y-.24*\Y}) -- ({\X+.12*(1.86-\X)},{\Y+.12*(-.42-\Y)});
+\fill[opacity=\b] (-1.86,.42) circle (2.4pt) (1.86,-.42) circle (2.4pt) (0,0) circle (2.4pt); \fill[blue,opacity=\q] (\X,\Y) circle (3.2pt); \fill[orange,opacity=\n] ({-\X},{-\Y}) circle (2.8pt);
+\node[left=3pt,opacity=\b] at (-1.86,.5) {$A$}; \node[right=3pt,opacity=\b] at (1.86,-.5) {$B$}; \node[below left=2pt,opacity=\b] at (0,0) {$\Omega$};
+\node[blue,opacity=\q] at ({1.34*\X},{1.34*\Y}) {$M$}; \node[orange,opacity=\n] at ({-1.36*\X},{-1.36*\Y}) {$M^{\prime}$};

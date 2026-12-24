@@ -1,0 +1,36 @@
+% coupe
+%! vue -3.6:3.8 -3.8:2.3
+%! calcule r = sqrt(max(0,4-(\d)^2))
+%! calcule o = \d<1.995
+%! calcule e = asin(max(-1,-\d/(2*cos(16))))
+%! calcule b = acos(min(1,\d*tan(16)/max(\r,0.001)))
+% etape {Le plan est loin du centre : $d>R{,}$ aucun point commun.} : d=2.65 | s=1 1s | g=1 1s
+% etape {Il monte : $d=R{,}$ il \bleu{touche} la sphère en $H{.}$} : d=2 2.4s | h=1 0.5s
+% etape {Encore : $d\lt R{,}$ il coupe un \bleu{cercle} de centre $H{.}$} : d=1.2 2.6s | c=1 0.6s
+% bilan {Pythagore donne le rayon : $\bleu{r^2=R^2-d^2}{.}$} : t=1 1s
+\begin{scope}[3d view={25}{16}]
+\tikzset{declare function={
+  u(\t)=2*(cos(25)*cos(\t)-sin(25)*sin(16)*sin(\t));
+  v(\t)=2*(sin(25)*cos(\t)+cos(25)*sin(16)*sin(\t));
+  w(\t)=2*cos(16)*sin(\t);}}
+\filldraw[fill=blue!7,draw=black,thick,opacity=\s] (0,0,0) circle (2cm);
+\draw[gray,fill=white,opacity=\g] (-2.8,-2.5,-\d) -- (2.8,-2.5,-\d) -- (2.8,2.5,-\d) -- (-2.8,2.5,-\d) -- cycle;
+\fill[gray,opacity={.16*\g}] (-2.8,-2.5,-\d) -- (2.8,-2.5,-\d) -- (2.8,2.5,-\d) -- (-2.8,2.5,-\d) -- cycle;
+\ifnum\o=1
+  \fill[white] plot[domain=\e:{180-\e},samples=70] ({u(\x)},{v(\x)},{w(\x)}) -- plot[domain={-65-\b}:{-65+\b},samples=50] ({\r*cos(\x)},{\r*sin(\x)},-\d) -- cycle;
+  \fill[blue!7] plot[domain=\e:{180-\e},samples=70] ({u(\x)},{v(\x)},{w(\x)}) -- plot[domain={-65-\b}:{-65+\b},samples=50] ({\r*cos(\x)},{\r*sin(\x)},-\d) -- cycle;
+  \draw[thick,domain=\e:{180-\e},samples=70] plot ({u(\x)},{v(\x)},{w(\x)});
+  \draw[blue,very thick,domain={-65-\b}:{-65+\b},samples=60] plot ({\r*cos(\x)},{\r*sin(\x)},-\d);
+  \draw[blue,thick,dashed,domain={-65+\b}:{295-\b},samples=60] plot ({\r*cos(\x)},{\r*sin(\x)},-\d);
+\else
+  \fill[white,opacity=\s] (0,0,0) circle (2cm); \filldraw[fill=blue!7,draw=black,thick,opacity=\s] (0,0,0) circle (2cm);
+\fi
+\fill[blue,opacity={.18*\t}] (0,0,0) -- (0,0,-\d) -- (\r,0,-\d) -- cycle;
+\draw[very thick,opacity=\g] (0,0,0) -- (0,0,-\d);
+\draw[blue,very thick,trace=\t] (0,0,-\d) -- (\r,0,-\d); \draw[orange,very thick,trace=\t] (0,0,0) -- (\r,0,-\d);
+\draw[opacity=\t] (0,0,{-\d+.24}) -- (.24,0,{-\d+.24}) -- (.24,0,-\d);
+\fill[opacity=\s] (0,0,0) circle (2.4pt); \fill[blue,opacity=\h] (0,0,-\d) circle (3pt);
+\node[above=3pt,opacity=\s] at (0,0,0) {$\Omega$}; \node[left=2pt,opacity=\g] at (0,0,-.75) {$d$};
+\node[blue,below left=1pt,opacity=\h] at (0,0,-\d) {$H$};
+\node[blue,below=2pt,opacity=\t] at (.6,0,-\d) {$r$}; \node[orange,right=3pt,opacity=\t] at (.8,0,{-.45*\d}) {$R$};
+\end{scope}

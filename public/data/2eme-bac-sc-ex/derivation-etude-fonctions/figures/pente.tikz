@@ -1,0 +1,19 @@
+% la sécante tourne et devient la tangente
+%! vue -1:6.1 -1:5.7
+% etape {Une droite coupe la courbe en $M_0$ et en $M{.}$} : h=2 | g=1 0.6s | c=1 1.5s | s=1 0.8s
+% etape {$M$ se rapproche de $M_0$ : la droite tourne.} : h=.3 3.2s
+% etape {À la limite, elle ne fait plus que toucher : c’est la \orange{tangente}.} : h=.001 1s | t=1 0.7s
+% bilan {Sa pente est le nombre dérivé $\orange{f'(x_0)}{.}$} : p=1 1s
+\begin{tikzpicture}[x=1.25cm,y=1.05cm]
+\pgfmathsetmacro{\m}{1+\h/4}
+\repere[x=$x$,y=$y$,sans valeurs,sans grille]{-.6:4.7}{-.7:5.2}
+\draw[blue,very thick,trace=\c] plot[domain=-.5:4.3,samples=70] (\x,{\x*\x/4+.5});
+\draw[gray,dashed,opacity=\s] (2,0) -- (2,1.5);
+\draw[thick,opacity=\s*(1-\t)] ({2-1.7/sqrt(1+\m*\m)},{1.5-1.7*\m/sqrt(1+\m*\m)}) -- ({2+3.5/sqrt(1+\m*\m)},{1.5+3.5*\m/sqrt(1+\m*\m)});
+\draw[orange,very thick,opacity=\t,pulse=\p] ({2-1.7/sqrt(2)},{1.5-1.7/sqrt(2)}) -- ({2+3.5/sqrt(2)},{1.5+3.5/sqrt(2)});
+\fill (2,1.5) circle (2.6pt);
+\fill[blue,opacity=\s*(1-\t)] ({2+\h},{(2+\h)^2/4+.5}) circle (2.6pt);
+\node[below right=1pt,opacity=\s] at (2.02,1.5) {$M_0$};
+\node[left=5pt,opacity=\s*(\h>.6)] at ({2+\h},{(2+\h)^2/4+.55}) {$M$};
+\node[below=2pt,opacity=\s] at (2,0) {$x_0$};
+\end{tikzpicture}

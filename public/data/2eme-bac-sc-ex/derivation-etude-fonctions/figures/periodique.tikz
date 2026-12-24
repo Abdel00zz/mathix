@@ -1,0 +1,22 @@
+% cos²x sin 2x : un seul morceau suffit
+%! vue -5.3:5.5 -2.8:3.2
+% etape {On travaille seulement sur $\left[0\,;\frac\pi2\right]{.}$} : r=0, q=0 | g=1 0.6s | b=1 0.8s
+% etape {Le sommet en $\frac\pi6$ ; en $\frac\pi2$, la courbe \orange{touche} l’axe.} : s=1 0.6s | t=1 0.8s
+% etape {On trace ce seul morceau.} : c=1 1.8s
+% etape {Impaire : un \bleu{demi-tour} autour de $O{.}$} : o=1 0.2s | r=180 2.6s
+% bilan {Période $\pi$ : on recopie le \bleu{motif}, sans fin.} : w=1 0.2s | q=1 2.4s
+\begin{tikzpicture}[x=1cm,y=3.3cm]
+\tikzset{declare function={f(\x)=cos(deg(\x))^2*sin(deg(2*\x));}}
+\fill[blue,opacity=.1*\b] (0,-.78) rectangle (1.5708,.78);
+\draw[->,darkgray,opacity=\g] (-5.1,0) -- (5.2,0) node[below] {$x$};
+\draw[->,darkgray,opacity=\g] (0,-.82) -- (0,.94) node[right] {$y$};
+\draw[blue,very thick,opacity=\w] plot[domain=-1.5708:1.5708,samples=80] ({\x+pi*\q},{f(\x)});
+\draw[blue,very thick,opacity=\w] plot[domain=-1.5708:1.5708,samples=80] ({\x-pi*\q},{f(\x)});
+\draw[blue,very thick,trace=\c] plot[domain=0:1.5708,samples=60] (\x,{f(\x)});
+\draw[blue,very thick,opacity=\o] plot[domain=0:1.5708,samples=60] ({\x*cos(\r)-f(\x)*3.3*sin(\r)},{\x*sin(\r)/3.3+f(\x)*cos(\r)});
+\draw[<->,orange,very thick,trace=\t] (-.02,.6495) -- (1.07,.6495);
+\draw[<->,orange,very thick,trace=\t] (1.02,0) -- (2.12,0);
+\draw[gray,dashed,opacity=\s] (.5236,0) -- (.5236,.6495);
+\fill[opacity=\s] (.5236,.6495) circle (2.8pt); \fill[opacity=\s] (1.5708,0) circle (2.8pt); \fill[opacity=\s] (0,0) circle (2.8pt);
+\node[below=2pt,opacity=\s] at (.5236,0) {$\frac\pi6$}; \node[below=3pt,opacity=\s] at (1.5708,0) {$\frac\pi2$};
+\end{tikzpicture}
