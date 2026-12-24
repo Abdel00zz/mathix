@@ -9,7 +9,8 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 |---|---|---|
 | [GUIDE_EXERCICES.md](GUIDE_EXERCICES.md) | Exercices de chapitre (`exercises/*.json`) et sujets d'examen (`examen/*.json`) : fidélité à la source, questions et sous-questions, parties, indices, barème, figures | `node scripts/check-exercises.mjs` |
 | [GUIDE_QUIZ.md](GUIDE_QUIZ.md) | Quiz d'un chapitre (`quiz/*.json`) | `node scripts/check-quiz.mjs <quiz.json>` |
-| [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md) | Fiches de révision Express (`revisions/*.json`) : analyse de la source, titres de manuel (§ 5), résultats à trous, « Cela permet de », applications, lexique | trois relectures, aperçu sur téléphone |
+| **[GUIDE_REVISION_EXPRESS_V2.md](GUIDE_REVISION_EXPRESS_V2.md)** | Fiches de révision Express (`revisions/*.json`) : **commencer ici**. Feuille de route en huit étapes, d'un exemplaire à une fiche rectifiée et illustrée ; banque d'images par chapitre, exemple complet, grille de notation, consigne prête à copier | `node scripts/check-revision.mjs <fiche.json>` |
+| [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md) | Le détail des règles des fiches Express : titres (§ 5), paragraphes (§ 6), trous (§ 7), notations (§ 10), tableaux (§ 11), lexique et dictionnaire arabe (§ 13, annexe B) | trois relectures, aperçu sur téléphone |
 | [Atelier.md](Atelier.md) | Formules, figures TikZ et schémas : syntaxe, exemples à copier, schémas pas à pas, animation claire, budget de clarté, dépannage | `npm test` (les exemples du guide y sont dessinés) |
 | [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | Blocs `intro` des fiches de révision (`revisions/*.json`) | relecture dans l'application |
 | [GUIDE_FICHE_LEXIQUE.md](GUIDE_FICHE_LEXIQUE.md) | Lexique interactif français–arabe des fiches | relecture dans l'application |

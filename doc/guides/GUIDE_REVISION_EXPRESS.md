@@ -1,6 +1,8 @@
 # GUIDE RÉVISION EXPRESS · version 3
 ### Analyser un chapitre en profondeur, puis le transformer en fiche de révision active en JSON
 
+> **Pour créer ou refaire une fiche, commencer par [GUIDE_REVISION_EXPRESS_V2.md](GUIDE_REVISION_EXPRESS_V2.md)** : la feuille de route, les figures, l'exemple complet au format actuel. Le présent guide garde le détail des règles ; ses blocs `text`, `cela_permet_de` et `\etape` sont ceux d'un format plus ancien, et la V2 donne leur équivalent.
+>
 > **Statut.** Ce guide remplace la version 2 (`GUIDE_REVISION_EXPRESS_COMPLET.md`). Il reprend toutes ses règles techniques (JSON, trous, tableaux, figures, échappement) et y ajoute les rectifications demandées pendant la production des fiches de 2BAC PC / SVT : continuité, dérivation, suites, logarithmes, exponentielles, calcul intégral, dénombrement et probabilités. Le journal ci-dessous relie chaque rectification à la règle qui la met en œuvre.
 >
 > **Adaptation à ce dépôt.** L'introduction principale de la fiche et l'introduction de chaque section s'écrivent en bloc **`intro`**, jamais en paragraphe `text` sans titre (§ 4, § 13.1). Le `text` sert uniquement aux résultats titrés. Les blocs `intro` sont rendus dans toutes les fiches, Express comprises ; voir aussi `GUIDE_FICHE_INTRO.md`.
@@ -1559,7 +1561,7 @@ Un JSON valide n'est pas une bonne fiche, et une fiche sans avertissement du lin
 
 ### 16.2 `lint_express.mjs` (version 2)
 
-Script sans dépendance (Node 18 ou plus), fourni avec ce guide. **[À fournir]** Il n'est pas encore dans ce dépôt : en attendant, appliquer cette grille à la main. **Objectif : 0 erreur et 0 avertissement.** Un avertissement accepté en connaissance de cause se justifie dans le compte rendu.
+Script sans dépendance (Node 18 ou plus), fourni avec ce guide. **[À fournir]** Il n'est pas dans ce dépôt : pour une fiche au format actuel, utiliser `node scripts/check-revision.mjs <fiche.json>`, puis appliquer le reste de cette grille à la main. **Objectif : 0 erreur et 0 avertissement.** Un avertissement accepté en connaissance de cause se justifie dans le compte rendu.
 
 ```bash
 node lint_express.mjs public/fiche_continuite_express.json
